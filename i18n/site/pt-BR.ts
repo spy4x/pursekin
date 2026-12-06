@@ -969,7 +969,7 @@ export default {
     "Qualquer combinação de moedas, além de Bitcoin e Ethereum em uma conta cripto. Cada lançamento guarda o valor original ao lado do convertido, e os totais aparecem na moeda principal da família. As criptomoedas entram com uma transferência de outra conta que guarda os dois valores, o que foi pago e o que entrou, e os totais as avaliam pelo preço de hoje da CoinGecko, com a data dele.",
   "HomeFaq.ratesQuestion": "De onde vêm as taxas de câmbio?",
   "HomeFaq.ratesAnswer":
-    "Do Banco Central Europeu, buscadas a cada dia útil pelo Frankfurter, um serviço público e gratuito. Todo total convertido mostra a data das taxas que usou. Uma moeda sem taxa aparece pelo nome e fica fora do total; nunca conta como 1. Em construção.",
+    "Do Banco Central Europeu, buscadas a cada dia útil pelo Frankfurter, um serviço público e gratuito. Todo total convertido mostra a data das taxas que usou. Uma moeda sem taxa aparece pelo nome e fica fora do total; nunca conta como 1.",
   "HomeFaq.bankQuestion": "O Pursekin se conecta ao meu banco?",
   "HomeFaq.bankAnswer":
     "Não. A importação de extratos bancários está planejada para a primeira versão.",
@@ -996,7 +996,7 @@ export default {
   "FeaturesHero.note":
     "O resumo do mês ainda não existe. <status>Veja em que ponto está a reconstrução</status>.",
   "HomeFaq.useAnswer":
-    "Ainda não. Login, famílias, sincronização e contas em qualquer moeda funcionam; os lançamentos estão sendo feitos agora.",
+    "Sim, no seu próprio servidor. Contas em qualquer moeda, receitas e despesas, transferências, categorias, orçamentos e lançamentos recorrentes já funcionam, ao vivo para todos da família. A importação de extratos bancários e a nuvem paga vêm depois.",
   "Catalog.title": "Catálogo",
   "Catalog.intro": "Tudo o que vendemos, com preços, tamanhos e cores.",
   "Catalog.categories": "Categorias",

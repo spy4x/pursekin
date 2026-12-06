@@ -987,7 +987,7 @@ export default {
     "N’importe quel mélange de devises, plus le Bitcoin et l’Ethereum sur un compte crypto. Chaque opération garde son montant d’origine à côté du montant converti, et les totaux s’affichent dans la devise principale du foyer. Les cryptomonnaies arrivent par un virement depuis un autre compte, qui garde les deux montants : ce qui a été payé et ce qui est arrivé. Les totaux les valorisent au prix du jour de CoinGecko, avec sa date.",
   "HomeFaq.ratesQuestion": "D’où viennent les taux de change ?",
   "HomeFaq.ratesAnswer":
-    "De la Banque centrale européenne, récupérés chaque jour ouvré via Frankfurter, un service public et gratuit. Chaque total converti affiche la date des taux utilisés. Une devise sans taux est signalée et laissée hors du total, jamais comptée à 1. En cours de construction.",
+    "De la Banque centrale européenne, récupérés chaque jour ouvré via Frankfurter, un service public et gratuit. Chaque total converti affiche la date des taux utilisés. Une devise sans taux est signalée et laissée hors du total, jamais comptée à 1.",
   "HomeFaq.bankQuestion": "Pursekin se connecte-t-il à ma banque ?",
   "HomeFaq.bankAnswer": "Non. L’import de relevés bancaires est prévu pour la première version.",
   "HomeFaq.stopsQuestion": "Que se passe-t-il si Pursekin est abandonné ?",
@@ -1013,7 +1013,7 @@ export default {
   "FeaturesHero.note":
     "Le résumé du mois n’est pas encore là. <status>Voir où en est la reconstruction</status>.",
   "HomeFaq.useAnswer":
-    "Pas encore. La connexion, les foyers, la synchro et les comptes dans toutes les devises fonctionnent ; les opérations sont en cours.",
+    "Oui, sur votre propre serveur. Les comptes dans n’importe quelle devise, les revenus et dépenses, les virements, les catégories, les budgets et les opérations récurrentes fonctionnent déjà, en direct pour tout le foyer. L’import de relevés bancaires et le cloud payant viendront ensuite.",
   "Catalog.title": "Catalogue",
   "Catalog.intro": "Tout ce que nous vendons, avec les prix, les tailles et les couleurs.",
   "Catalog.categories": "Catégories",
