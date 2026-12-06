@@ -1060,8 +1060,6 @@ export default {
     "Ein umgerechneter Betrag wird einmal gespeichert, zum Kurs seines eigenen Datums, und nie überschrieben",
   "FeatureMultiCurrency.fact3":
     "Eine Währung ohne Kurs bleibt aus einer Summe heraus und wird genannt, nie als 0 gezählt",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Budgetzahlen, die aus einer anderen Währung umgerechnet sind, zeigen noch kein „etwa“ und kein Kursdatum",
   "FeatureMultiCurrency.notYetOffline": "Wechselkurse, die du ohne Netz lesen kannst",
   "FeatureMultiCurrency.code": "Code der Geldbeträge lesen",
   "FeatureTransactions.nav": "Buchungen",

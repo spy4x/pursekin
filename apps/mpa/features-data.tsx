@@ -124,7 +124,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           ],
           notYet: [
             { label: t.t(`FeatureBudgets.notYetEnvelopes`), issue: issue(208) },
-            { label: t.t(`FeatureMultiCurrency.notYetBudgets`), issue: issue(317) },
           ],
           code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
         },
@@ -151,7 +150,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureMultiCurrency.fact3`),
           ],
           notYet: [
-            { label: t.t(`FeatureMultiCurrency.notYetBudgets`), issue: issue(317) },
             { label: t.t(`FeatureMultiCurrency.notYetOffline`), issue: issue(226) },
           ],
           code: { label: t.t(`FeatureMultiCurrency.code`), href: source(`libs/domain/money/`) },

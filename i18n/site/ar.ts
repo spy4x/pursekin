@@ -1010,8 +1010,6 @@ export default {
   "FeatureMultiCurrency.fact2": "يُخزَّن المبلغ المحوَّل مرة واحدة، بسعر صرف تاريخه، ولا يُعاد حسابه أبدًا",
   "FeatureMultiCurrency.fact3":
     "العملة التي لا سعر لها تُستبعد من المجموع وتُذكر باسمها، ولا تُحسب صفرًا أبدًا",
-  "FeatureMultiCurrency.notYetBudgets":
-    "أرقام الميزانية المحوّلة من عملة أخرى لا تقول «تقريبًا» ولا تذكر تاريخ السعر بعد",
   "FeatureMultiCurrency.notYetOffline": "أسعار صرف يمكنك قراءتها دون اتصال",
   "FeatureMultiCurrency.code": "اقرأ شيفرة المال",
   "FeatureTransactions.nav": "المعاملات",

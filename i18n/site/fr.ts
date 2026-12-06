@@ -1077,8 +1077,6 @@ export default {
     "Un montant converti est enregistré une seule fois, au taux de sa propre date, et jamais réécrit",
   "FeatureMultiCurrency.fact3":
     "Une devise sans taux est exclue d’un total et nommée, jamais comptée pour 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Les montants de budget convertis depuis une autre devise n’indiquent pas encore « environ » ni la date du taux",
   "FeatureMultiCurrency.notYetOffline": "Des taux de change consultables hors ligne",
   "FeatureMultiCurrency.code": "Lire le domaine de la monnaie",
   "FeatureTransactions.nav": "Opérations",

@@ -1069,8 +1069,6 @@ export default {
     "Un importe convertido se guarda una sola vez, al tipo de cambio de su propia fecha, y nunca se reescribe",
   "FeatureMultiCurrency.fact3":
     "Una moneda sin tipo de cambio queda fuera del total y se nombra; nunca cuenta como 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Las cifras del presupuesto convertidas de otra moneda aún no dicen «aprox.» ni la fecha del tipo de cambio",
   "FeatureMultiCurrency.notYetOffline": "Tipos de cambio que puedas consultar sin conexión",
   "FeatureMultiCurrency.code": "Ver el dominio del dinero",
   "FeatureTransactions.nav": "Movimientos",

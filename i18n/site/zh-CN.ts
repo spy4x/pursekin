@@ -946,7 +946,6 @@ export default {
   "FeatureMultiCurrency.fact1": "每日参考汇率来自欧洲央行，通过 Frankfurter 获取，无需密钥",
   "FeatureMultiCurrency.fact2": "换算金额按其自身日期的汇率只保存一次，从不改写",
   "FeatureMultiCurrency.fact3": "没有汇率的货币会被排除在合计之外并列出，绝不按 0 计算",
-  "FeatureMultiCurrency.notYetBudgets": "从其他货币换算的预算数字，还不会标注“约”或汇率日期",
   "FeatureMultiCurrency.notYetOffline": "离线查看汇率",
   "FeatureMultiCurrency.code": "阅读资金领域代码",
   "FeatureTransactions.nav": "交易",

@@ -1027,8 +1027,6 @@ export default {
     "A converted amount is stored once, at the rate of its own date, and never rewritten",
   "FeatureMultiCurrency.fact3":
     "A currency with no rate is left out of a total and named, never counted as 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Budget figures converted from another currency don't say “about” or the rate's date yet",
   "FeatureMultiCurrency.notYetOffline": "Exchange rates you can read with no network",
   "FeatureMultiCurrency.code": "Read the money domain",
   "FeatureTransactions.nav": "Transactions",
