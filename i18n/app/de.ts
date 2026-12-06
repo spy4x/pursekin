@@ -3003,6 +3003,7 @@ export default {
   },
   "GroupImport.categories": { "one": "{count} Kategorie", "other": "{count} Kategorien" },
   "GroupImport.transactions": { "one": "{count} Buchung", "other": "{count} Buchungen" },
+  "GroupImport.transfers": { "one": "{count} Umbuchung", "other": "{count} Umbuchungen" },
   "PlanRefusalNotice.categoriesTitle": "{group} hat sein Kategorienlimit erreicht",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Diese Gruppe hat ihr Kategorienlimit erreicht",
   "PlanRefusalNotice.categoriesText": {

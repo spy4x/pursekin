@@ -2520,6 +2520,7 @@ export default {
   },
   "GroupImport.categories": { "other": "{count} 个分类" },
   "GroupImport.transactions": { "other": "{count} 笔交易" },
+  "GroupImport.transfers": { "other": "{count} 笔转账" },
   "PlanRefusalNotice.categoriesTitle": "{group}的分类数量已达上限",
   "PlanRefusalNotice.categoriesTitleUnnamed": "此群组的分类数量已达上限",
   "PlanRefusalNotice.categoriesText": {
