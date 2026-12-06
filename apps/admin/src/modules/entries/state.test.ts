@@ -11,6 +11,7 @@ const overview: AdminEntriesOverview = {
   lastEntryDate: `2026-11-05`,
   months: [{ month: `2026-11`, entries: 3, households: 1 }],
   topHouseholds: [],
+  botDays: [{ day: `2026-11-05`, entries: 2 }],
 }
 
 it("reads the overview from the admin API", async () => {

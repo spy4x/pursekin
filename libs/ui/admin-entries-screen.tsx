@@ -1,5 +1,6 @@
 import type { JSX } from "preact"
 import { Kpi, KpiGrid } from "@spy4x/preact-charts/kpi"
+import { LineChart } from "@spy4x/preact-charts/line-chart"
 import { Button } from "@spy4x/preact-ui/button"
 import { Card, CardBody, CardHeader } from "@spy4x/preact-ui/card"
 import { EmptyState } from "@spy4x/preact-ui/empty-state"
@@ -10,7 +11,8 @@ import { Link } from "@spy4x/preact-ui/link"
 import { LoadingSkeleton } from "@spy4x/preact-ui/loading-skeleton"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
-import type { AdminEntriesOverview } from "@domain/transactions"
+import type { AdminBotDay, AdminEntriesOverview } from "@domain/transactions"
+import { COUNT_AXIS_STEPS, countAxisTop } from "./admin-dashboard-screen.tsx"
 import { ADMIN_GROUP_PATHS } from "./admin-groups-list.tsx"
 import type { Navigate } from "./progressive.tsx"
 import { useAdminText } from "./i18n.ts"
@@ -29,7 +31,8 @@ export interface AdminEntriesScreenProps {
 
 /**
  * How households use the ledger: how many entries, per month and per household, how many have a
- * tag, and the latest entry day. Counts and dates only: never an amount, a currency, a memo or a
+ * tag, the latest entry day, and how many entries the Telegram bot saved each day. Counts and dates
+ * only: never an amount, a currency, a memo or a
  * tag's name, since they say what a household spends and on what.
  */
 export function AdminEntriesScreen(props: AdminEntriesScreenProps): JSX.Element {
@@ -78,6 +81,58 @@ export function AdminEntriesScreen(props: AdminEntriesScreenProps): JSX.Element 
   )
 }
 
+/**
+ * Entries saved through the Telegram bot per UTC day, as a line over the last days with their
+ * total in the header, or a short note when the bot saved none in those days.
+ */
+function BotDays({ days }: { days: readonly AdminBotDay[] }): JSX.Element {
+  const t = useAdminText()
+  const format = useFormat()
+  // The server counts each UTC day, so its label is that UTC day, in the operator's format.
+  const utc = format.utc()
+  const title = t.t(`AdminEntries.byBotDay`)
+  const total = days.reduce((sum, day) => sum + day.entries, 0)
+  return (
+    <Card data-e2e="admin-entries-bot">
+      <CardHeader
+        title={title}
+        headingLevel={2}
+        action={total > 0 && (
+          <span class="text-sm text-muted tabular-nums">
+            {t.t(`AdminEntries.entryCount`, { count: total })}
+          </span>
+        )}
+      />
+      <CardBody>
+        {total === 0
+          ? (
+            <div data-e2e="admin-entries-bot-empty">
+              <EmptyState
+                title={t.t(`AdminEntries.botNone`)}
+                description={t.t(`AdminEntries.botNoneHint`)}
+                headingLevel={3}
+              />
+            </div>
+          )
+          : (
+            <LineChart
+              series={[{
+                name: t.t(`AdminEntries.entries`),
+                points: days.map((day) => ({ x: day.day, y: day.entries })),
+              }]}
+              height={200}
+              yDomain={[0, countAxisTop(days.map((day) => day.entries))]}
+              yTicks={COUNT_AXIS_STEPS}
+              xFormat={(x) => utc.dayMonth(typeof x === `string` ? `${x}T00:00:00Z` : x)}
+              valueFormat={(value) => format.number(value)}
+              ariaLabel={title}
+            />
+          )}
+      </CardBody>
+    </Card>
+  )
+}
+
 function Body(
   { overview, navigate }: { overview: AdminEntriesOverview; navigate?: Navigate },
 ): JSX.Element {
@@ -119,29 +174,32 @@ function Body(
         </KpiGrid>
       </section>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-        <Card data-e2e="admin-entries-months">
-          <CardHeader title={t.t(`AdminEntries.byMonth`)} headingLevel={2} />
-          <CardBody>
-            <dl class="flex flex-col divide-y divide-subtle">
-              {months.map((row) => (
-                <div
-                  key={row.month}
-                  class="flex min-h-10 flex-wrap items-center justify-between gap-x-3 py-2"
-                >
-                  <dt class="text-sm">{row.long}</dt>
-                  <dd class="flex flex-col items-end text-sm tabular-nums">
-                    <span class="font-medium">
-                      {t.t(`AdminEntries.entryCount`, { count: row.entries })}
-                    </span>
-                    <span class="text-xs text-muted">
-                      {t.t(`AdminEntries.householdCount`, { count: row.households })}
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </CardBody>
-        </Card>
+        <div class="flex min-w-0 flex-col gap-4">
+          <Card data-e2e="admin-entries-months">
+            <CardHeader title={t.t(`AdminEntries.byMonth`)} headingLevel={2} />
+            <CardBody>
+              <dl class="flex flex-col divide-y divide-subtle">
+                {months.map((row) => (
+                  <div
+                    key={row.month}
+                    class="flex min-h-10 flex-wrap items-center justify-between gap-x-3 py-2"
+                  >
+                    <dt class="text-sm">{row.long}</dt>
+                    <dd class="flex flex-col items-end text-sm tabular-nums">
+                      <span class="font-medium">
+                        {t.t(`AdminEntries.entryCount`, { count: row.entries })}
+                      </span>
+                      <span class="text-xs text-muted">
+                        {t.t(`AdminEntries.householdCount`, { count: row.households })}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </CardBody>
+          </Card>
+          <BotDays days={overview.botDays} />
+        </div>
         <Card data-e2e="admin-entries-households">
           <CardHeader title={t.t(`AdminEntries.topHouseholds`)} headingLevel={2} />
           <CardBody>

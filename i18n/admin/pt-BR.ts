@@ -2502,6 +2502,9 @@ export default {
     "many": "{count} de lançamentos com etiqueta",
     "other": "{count} lançamentos com etiqueta",
   },
+  "AdminEntries.byBotDay": "Bot do Telegram, últimos 30 dias",
+  "AdminEntries.botNone": "Nenhum lançamento pelo bot",
+  "AdminEntries.botNoneHint": "Os lançamentos salvos no bot do Telegram são contados aqui por dia.",
   "AdminNav.transfers": "Transferências",
   "AdminTransfers.title": "Transferências",
   "AdminTransfers.subtitle":

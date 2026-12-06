@@ -2345,6 +2345,9 @@ export default {
   },
   "AdminEntries.householdLastEntry": "Latest entry {date}",
   "AdminEntries.taggedCount": { "one": "{count} tagged", "other": "{count} tagged" },
+  "AdminEntries.byBotDay": "Telegram bot, last 30 days",
+  "AdminEntries.botNone": "No entries through the bot",
+  "AdminEntries.botNoneHint": "Entries saved in the Telegram bot are counted here by day.",
   "AdminNav.transfers": "Transfers",
   "AdminTransfers.title": "Transfers",
   "AdminTransfers.subtitle":

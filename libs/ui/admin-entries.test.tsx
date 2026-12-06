@@ -73,6 +73,15 @@ const overview: AdminEntriesOverview = {
     months: [0, 0, 0, 0, 0, 4],
     lastEntryDate: `2026-11-01`,
   }],
+  botDays: botDays(() => 0),
+}
+
+/** Thirty UTC days ending 2026-11-30, each with the count `entries` gives its index. */
+function botDays(entries: (index: number) => number) {
+  return Array.from({ length: 30 }, (_, index) => ({
+    day: `2026-11-${String(index + 1).padStart(2, `0`)}`,
+    entries: entries(index),
+  }))
 }
 
 /** The text of each listed household's row, in order. */
@@ -194,6 +203,7 @@ describe("AdminEntriesScreen", () => {
           lastEntryDate: null,
           months: months.map((month) => ({ month, entries: 0, households: 0 })),
           topHouseholds: [],
+          botDays: botDays(() => 0),
         }}
         error={null}
         onRetry={() => {}}
@@ -203,6 +213,37 @@ describe("AdminEntriesScreen", () => {
     expect(text("[data-e2e=admin-entries-empty]")).toContain("No entries yet")
     expect(document.querySelector("[data-e2e=admin-entries-months]")).toBe(null)
     expect(document.querySelector("[data-e2e=admin-entries-households]")).toBe(null)
+  })
+
+  it("charts the bot's entries per day with their total, on whole-number axis steps", async () => {
+    await mount(
+      <AdminEntriesScreen
+        overview={{ ...overview, botDays: botDays((index) => [3, 1234][index - 28] ?? 0) }}
+        error={null}
+        onRetry={() => {}}
+      />,
+    )
+
+    const card = text("[data-e2e=admin-entries-bot]")
+    expect(card).toContain("Telegram bot, last 30 days")
+    expect(card).toContain("1,237 entries")
+    expect(document.querySelector("[data-e2e=admin-entries-bot] svg")).not.toBe(null)
+    expect(document.querySelector("[data-e2e=admin-entries-bot-empty]")).toBe(null)
+    const axis = [
+      ...document.querySelectorAll(`[data-e2e=admin-entries-bot] [aria-hidden=true] > span`),
+    ]
+      .map((label) => label.textContent ?? ``)
+      .filter((label) => /^[\d,.]+$/.test(label))
+    expect(axis).toEqual([`0`, `400`, `800`, `1,200`, `1,600`, `2,000`])
+  })
+
+  it("says the bot saved nothing instead of a flat chart when every day is zero", async () => {
+    await mount(<AdminEntriesScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const card = text("[data-e2e=admin-entries-bot]")
+    expect(text("[data-e2e=admin-entries-bot-empty]")).toContain("No entries through the bot")
+    expect(card).not.toContain("0 entries")
+    expect(document.querySelector("[data-e2e=admin-entries-bot] svg")).toBe(null)
   })
 
   it("says it is loading until the counts arrive, and offers a retry when they fail", async () => {

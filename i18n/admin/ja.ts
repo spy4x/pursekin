@@ -2268,6 +2268,9 @@ export default {
   "AdminEntries.monthCount": { "other": "{month}：取引 {count} 件" },
   "AdminEntries.householdLastEntry": "最新の取引：{date}",
   "AdminEntries.taggedCount": { "other": "タグ付き {count} 件" },
+  "AdminEntries.byBotDay": "Telegram ボット（直近30日）",
+  "AdminEntries.botNone": "ボットからの取引はありません",
+  "AdminEntries.botNoneHint": "Telegram ボットで保存された取引の件数を、ここに日ごとに表示します。",
   "AdminNav.transfers": "振替",
   "AdminTransfers.title": "振替",
   "AdminTransfers.subtitle":

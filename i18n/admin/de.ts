@@ -2426,6 +2426,9 @@ export default {
     "one": "{count} Buchung mit Tags",
     "other": "{count} Buchungen mit Tags",
   },
+  "AdminEntries.byBotDay": "Telegram-Bot, letzte 30 Tage",
+  "AdminEntries.botNone": "Keine Buchungen über den Bot",
+  "AdminEntries.botNoneHint": "Im Telegram-Bot gespeicherte Buchungen werden hier pro Tag gezählt.",
   "AdminNav.transfers": "Umbuchungen",
   "AdminTransfers.title": "Umbuchungen",
   "AdminTransfers.subtitle":

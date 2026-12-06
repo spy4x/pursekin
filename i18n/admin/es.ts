@@ -2513,6 +2513,10 @@ export default {
     "many": "{count} de movimientos etiquetados",
     "other": "{count} movimientos etiquetados",
   },
+  "AdminEntries.byBotDay": "Bot de Telegram, últimos 30 días",
+  "AdminEntries.botNone": "Ningún movimiento desde el bot",
+  "AdminEntries.botNoneHint":
+    "Aquí se cuentan por día los movimientos guardados en el bot de Telegram.",
   "AdminNav.transfers": "Transferencias",
   "AdminTransfers.title": "Transferencias",
   "AdminTransfers.subtitle":

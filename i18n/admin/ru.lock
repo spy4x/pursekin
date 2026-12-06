@@ -1172,6 +1172,9 @@ AdminDataExports.loading	3c2efe2fb90c15df
 AdminDataExports.preparing	cf1aa6cc5951b3f4
 AdminDataExports.ready	5fa7aac5375c5815
 AdminDataExports.requested	e3d04e0df202f152
+AdminEntries.botNone	f660eb95f9a3a290
+AdminEntries.botNoneHint	6a6bf9acde83826c
+AdminEntries.byBotDay	11177f6e699e20cb
 AdminEntries.byMonth	87d3cac8d028044e
 AdminEntries.entries	7cb76b4af12abb80
 AdminEntries.entryCount	492457e2548e867a
