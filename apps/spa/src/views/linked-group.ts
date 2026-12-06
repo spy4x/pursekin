@@ -1,6 +1,6 @@
 import type { ReadonlySignal } from "@preact/signals"
 import { useEffect, useRef } from "preact/hooks"
-import { useSearchParams } from "wouter-preact"
+import { useLocation, useSearchParams } from "wouter-preact"
 import { calendarMonth } from "@domain/budgets"
 import { LINKED_GROUP_PARAM, LINKED_MONTH_PARAM } from "@ui/progressive.tsx"
 import { groupsStore } from "../state/groups.ts"
@@ -24,27 +24,41 @@ const STORES: LinkedGroupDependencies = {
 }
 
 /**
+ * The address's parameters, and a function that drops one of them in place (no history entry),
+ * keeping the others. With none left the address ends at its path: wouter's `setSearchParams`
+ * would leave a bare `?`.
+ */
+function useDroppableParams(): [URLSearchParams, (name: string) => void] {
+  const [path, navigate] = useLocation()
+  const [params] = useSearchParams()
+  const drop = (name: string) => {
+    const next = new URLSearchParams(params)
+    next.delete(name)
+    const query = next.toString()
+    navigate(query === `` ? path : `${path}?${query}`, { replace: true })
+  }
+  return [params, drop]
+}
+
+/**
  * The household a page of the selected household shows: the one its address names
  * (`?group=<id>`, {@link LINKED_GROUP_PARAM}) when the person belongs to it, else the selected one.
  * A named household is selected and the parameter dropped, so the address never names a household
  * the switcher no longer shows; one the person is not in is dropped once the groups have loaded.
+ * Dropping keeps the other parameters and leaves no bare `?`.
  * The overview's money cards link to the transactions list this way, so they open the overview's
  * household even when another one is selected.
  */
 export function useLinkedGroup(dependencies: LinkedGroupDependencies = STORES): string | null {
   const { groups, loading, selection } = dependencies
-  const [params, setParams] = useSearchParams()
+  const [params, drop] = useDroppableParams()
   const linked = params.get(LINKED_GROUP_PARAM)
   const member = linked !== null && groups.value.some((group) => group.id === linked)
   const waiting = linked !== null && !member && loading.value
   useEffect(() => {
     if (linked === null || waiting) return
     if (member) void selection.select(linked)
-    setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      next.delete(LINKED_GROUP_PARAM)
-      return next
-    }, { replace: true })
+    drop(LINKED_GROUP_PARAM)
   }, [linked, member, waiting])
   return member ? linked : selection.groupId.value
 }
@@ -54,14 +68,15 @@ export function useLinkedGroup(dependencies: LinkedGroupDependencies = STORES): 
  * shows one month of a household: the overview's budgets card links to the Budgets screen this
  * way. Returns the named month while the address holds it, else `null`: the page's first read of a
  * household asks for it. Once the household is known (no `?group=` left to choose), the parameter
- * is dropped, so the page's own stepper moves on from there; an invalid month is dropped unread. A
+ * is dropped (the other parameters kept, no bare `?` left), so the page's own stepper moves on from
+ * there; an invalid month is dropped unread. A
  * month named later, on a household the page has already read, is passed to `open`.
  */
 export function useLinkedMonth(
   groupId: string | null,
   open: (groupId: string, month: string) => void,
 ): string | null {
-  const [params, setParams] = useSearchParams()
+  const [params, drop] = useDroppableParams()
   const asked = params.get(LINKED_MONTH_PARAM)
   const linked = asked !== null && calendarMonth.allows(asked) ? asked : null
   const choosing = params.has(LINKED_GROUP_PARAM)
@@ -72,11 +87,7 @@ export function useLinkedMonth(
     seen.current = { groupId, asked }
     if (asked === null || groupId === null || choosing) return
     if (linked !== null && later) open(groupId, linked)
-    setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      next.delete(LINKED_MONTH_PARAM)
-      return next
-    }, { replace: true })
+    drop(LINKED_MONTH_PARAM)
   }, [groupId, asked, choosing])
   return linked
 }
