@@ -2214,6 +2214,13 @@ export default {
     "other":
       "{count} 项预算中 {onTrack} 项未超支；{category}超支 {amount}，另有 {more} 项也已超支。",
   },
+  "BudgetWidgets.oneOverAbout": {
+    "other": "{count} 项预算中 {onTrack} 项未超支；{category}超支约 {amount}。",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "other":
+      "{count} 项预算中 {onTrack} 项未超支；{category}超支约 {amount}，另有 {more} 项也已超支。",
+  },
   "BudgetWidgets.none": "{month}没有预算。",
   "BudgetWidgets.setLink": "设置预算",
   "BudgetWidgets.link": "修改限额或查看其他月份",
@@ -2372,6 +2379,16 @@ export default {
   "Budgets.removeLimitOn": "移除{name}的限额",
   "Budgets.meterOver": "超出限额 {over}",
   "Budgets.meterValueTextOver": "{used} / {limit}，超出限额 {over}",
+  "Budgets.spentAbout": "已支出约 {amount}",
+  "Budgets.meterValueAbout": "约 {used} / {limit}，{percent}",
+  "Budgets.meterValueOverAbout": "约 {used} / {limit}",
+  "Budgets.meterLeftAbout": "剩余约 {left}",
+  "Budgets.meterNearAbout": "接近上限，剩余约 {left}",
+  "Budgets.meterOverAbout": "超出限额约 {over}",
+  "Budgets.meterValueTextAbout": "约 {used} / {limit}，{percent}，剩余约 {left}",
+  "Budgets.meterValueTextNearAbout": "约 {used} / {limit}，{percent}，接近上限，剩余约 {left}",
+  "Budgets.meterValueTextReachedAbout": "约 {used} / {limit}，已达上限",
+  "Budgets.meterValueTextOverAbout": "约 {used} / {limit}，超出限额约 {over}",
   "BudgetDialog.title": "{name}的限额",
   "BudgetDialog.amount": "每月限额",
   "BudgetDialog.hint": "从{month}起生效，直到之后某个月有自己的限额。之前的月份保持不变。",

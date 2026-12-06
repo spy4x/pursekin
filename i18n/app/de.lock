@@ -379,8 +379,10 @@ BudgetWidgets.error	b1ec669f596551ea
 BudgetWidgets.link	8a6f1bf072c774c5
 BudgetWidgets.loading	8fbce32e49c1ed8b
 BudgetWidgets.moreOver	fe2ba3d1a02074af
+BudgetWidgets.moreOverAbout	5eeae5860d662514
 BudgetWidgets.none	e4414e76d78cd743
 BudgetWidgets.oneOver	4b02c8583939cbc8
+BudgetWidgets.oneOverAbout	074021a013eedbe4
 BudgetWidgets.setLink	9d10afc151bedab5
 BudgetWidgets.title	a1a06e046b0b9ad3
 Budgets.changeLimitOn	e45da265a77b7cf7
@@ -394,8 +396,17 @@ Budgets.leftOut	e7622e23e5e2249a
 Budgets.leftOutMonth	27d5d1b0c068e252
 Budgets.loadError	b1ec669f596551ea
 Budgets.loading	4bef6e4925552b39
+Budgets.meterLeftAbout	2ea8584d4940954d
+Budgets.meterNearAbout	ce6a3b08ce98418b
 Budgets.meterOver	91df8a754591d982
+Budgets.meterOverAbout	cf4a18b00beb6a54
+Budgets.meterValueAbout	c1f660d67453d843
+Budgets.meterValueOverAbout	1c5cd365a6e95179
+Budgets.meterValueTextAbout	543c8ff1cef777da
+Budgets.meterValueTextNearAbout	55732b9daca597ae
 Budgets.meterValueTextOver	27cabb59614fc0e8
+Budgets.meterValueTextOverAbout	80594373ad9f30ad
+Budgets.meterValueTextReachedAbout	ddbe1e6485be3d2d
 Budgets.noLimits	1dbf9968c888eb9b
 Budgets.noLimitsViewer	e627468120904894
 Budgets.past	ff18fd766166e20e
@@ -410,6 +421,7 @@ Budgets.savedTitle	899bbf2a1972ccf7
 Budgets.setLimit	9f3e46f4440e81c6
 Budgets.setLimitOn	a1d2d97290399385
 Budgets.spent	f287dd9260b6f168
+Budgets.spentAbout	9897add716234656
 Budgets.title	a1a06e046b0b9ad3
 Budgets.tooLarge	2cd9b82410da7ab5
 BudgetsView.removed	abc687101d05749d

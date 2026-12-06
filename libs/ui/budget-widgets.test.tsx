@@ -78,6 +78,7 @@ function limitRow(
     band: banded?.band ?? null,
     percent: banded?.percent ?? null,
     leftOut: [],
+    rateDate: null,
     ...extra,
   }
 }
@@ -104,6 +105,7 @@ function result(rows: BudgetRow[], extra: Partial<BudgetMonth> = {}): BudgetWidg
     rows,
     method: BudgetMethod.LIMITS,
     methodVersion: null,
+    rateDate: null,
     ...extra,
   }
   return {
@@ -174,6 +176,41 @@ describe("the overview's budgets widget", () => {
     expect(drawn.line("sentence")).toBe(
       "1 of 4 budgets on track; Rent is US$300.00 over, and 2 more.",
     )
+  })
+
+  it("says about before the over amount when that budget's figures were converted, and names the newest rate's day", () => {
+    const converted = { rateDate: "2026-11-28" }
+    const one = card(result(
+      [limitRow(FOOD, 58000, 50000, converted), limitRow(RENT, 100000, 120000)],
+      converted,
+    ))
+    const more = card(result(
+      [
+        limitRow(FOOD, 52000, 50000),
+        limitRow(RENT, 150000, 120000, converted),
+        limitRow(CAFES, 9000, 5000),
+      ],
+      converted,
+    ))
+
+    expect(one.line("sentence")).toBe("1 of 2 budgets on track; Food is about US$80.00 over.")
+    expect(more.line("sentence")).toBe(
+      "0 of 3 budgets on track; Rent is about US$300.00 over, and 2 more.",
+    )
+    expect(one.line("rates")).toBe("Converted at each day's exchange rate, the latest from 28 Nov")
+    expect(one.root.querySelector(`[data-e2e=budget-${FOOD}] [role=meter] p`)?.textContent)
+      .toBe("About $80.00 over the limit")
+  })
+
+  it("keeps the over amount plain and has no rates line when nothing was converted", () => {
+    const drawn = card(result(
+      [limitRow(FOOD, 58000, 50000), limitRow(RENT, 100000, 120000, { rateDate: "2026-11-28" })],
+      { rateDate: "2026-11-28" },
+    ))
+    const none = card(result([limitRow(FOOD, 58000, 50000)]))
+
+    expect(drawn.line("sentence")).toBe("1 of 2 budgets on track; Food is US$80.00 over.")
+    expect(none.line("rates")).toBe(null)
   })
 
   it("counts an envelope with less than nothing left as over, in the main currency", () => {

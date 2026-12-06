@@ -111,11 +111,32 @@ export const BUDGET_WARN_AT = 80
 /** `YYYY-MM` of a period. */
 const monthOf = (from: string) => from.slice(0, 7)
 
-/** The meter's words, with "over the limit" in place of the library's plain "over". */
-function meterLabels(t: Translator<string>): Partial<UsageMeterLabels> {
+/**
+ * The meter's words, with "over the limit" in place of the library's plain "over". `about` puts
+ * "about" before what was spent, what is left and what is over, never before the limit: a figure
+ * converted from another currency is not exact.
+ */
+function meterLabels(t: Translator<string>, about: boolean): Partial<UsageMeterLabels> {
+  if (!about) {
+    return {
+      over: (over) => t.t(`Budgets.meterOver`, { over }),
+      valueTextOver: (used, limit, over) =>
+        t.t(`Budgets.meterValueTextOver`, { used, limit, over }),
+    }
+  }
   return {
-    over: (over) => t.t(`Budgets.meterOver`, { over }),
-    valueTextOver: (used, limit, over) => t.t(`Budgets.meterValueTextOver`, { used, limit, over }),
+    value: (used, limit, percent) => t.t(`Budgets.meterValueAbout`, { used, limit, percent }),
+    valueOver: (used, limit) => t.t(`Budgets.meterValueOverAbout`, { used, limit }),
+    left: (left) => t.t(`Budgets.meterLeftAbout`, { left }),
+    near: (left) => t.t(`Budgets.meterNearAbout`, { left }),
+    over: (over) => t.t(`Budgets.meterOverAbout`, { over }),
+    valueText: (used, limit, percent, left) =>
+      t.t(`Budgets.meterValueTextAbout`, { used, limit, percent, left }),
+    valueTextNear: (used, limit, percent, left) =>
+      t.t(`Budgets.meterValueTextNearAbout`, { used, limit, percent, left }),
+    valueTextReached: (used, limit) => t.t(`Budgets.meterValueTextReachedAbout`, { used, limit }),
+    valueTextOver: (used, limit, over) =>
+      t.t(`Budgets.meterValueTextOverAbout`, { used, limit, over }),
   }
 }
 
@@ -130,6 +151,7 @@ function meterLabels(t: Translator<string>): Partial<UsageMeterLabels> {
 export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   const { group, budgets, navigate, form } = props
   const t = useAppText()
+  const format = useFormat()
   const page = useRef<HTMLDivElement>(null)
   const [confirming, setConfirming] = useState(false)
   /** The row whose button opened the dialog: focus goes back to it when the dialog closes. */
@@ -250,6 +272,14 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
           canSet={canSet}
           onEdit={edit}
         />
+        {
+          // A copy saved before months had a rate date has none: nothing reads as converted.
+          budgets?.rateDate && (
+            <p class="text-sm text-muted" data-e2e="budgets-rates">
+              {t.t(`MoneyWidgets.rates`, { date: format.utc().date(budgets.rateDate) })}
+            </p>
+          )
+        }
       </Stack>
       {form && !confirming && (
         <BudgetDialog
@@ -441,6 +471,8 @@ function Row(
     formatMoney(amount, row.currency, format.locale, { decimals: amountDecimals(row.currency) })
   const name = isolate(category.name)
   const own = row.source === BudgetLimitSource.OWN
+  // A copy saved on the device before rows had a rate date has none: it reads as not converted.
+  const about = Boolean(row.rateDate)
   const button = !editable ? null : canSet && own
     ? (
       <Button
@@ -515,7 +547,7 @@ function Row(
               format={money}
               label={category.name}
               warnAt={BUDGET_WARN_AT}
-              labels={meterLabels(t)}
+              labels={meterLabels(t, about)}
               locale={format.locale}
             />
           )
@@ -525,7 +557,9 @@ function Row(
                 <bdi>{category.name}</bdi>
               </span>
               <span class="pc-num text-xs text-muted" data-e2e="budget-spent">
-                {t.t(`Budgets.spent`, { amount: money(row.spending) })}
+                {t.t(about ? `Budgets.spentAbout` : `Budgets.spent`, {
+                  amount: money(row.spending),
+                })}
               </span>
             </div>
           )}

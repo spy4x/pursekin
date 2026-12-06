@@ -2946,6 +2946,28 @@ export default {
     "other":
       "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
   },
+  "BudgetWidgets.oneOverAbout": {
+    "zero": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "one": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "two": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "few": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "many": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "other": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "zero":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "one":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "two":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "few":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "many":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "other":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+  },
   "BudgetWidgets.none": "لا توجد ميزانيات لشهر {month}.",
   "BudgetWidgets.setLink": "تعيين ميزانية",
   "BudgetWidgets.link": "تغيير الحدود أو عرض أشهر أخرى",
@@ -3117,6 +3139,17 @@ export default {
   "Budgets.removeLimitOn": "إزالة حد {name}",
   "Budgets.meterOver": "{over} فوق الحد",
   "Budgets.meterValueTextOver": "{used} من {limit}، {over} فوق الحد",
+  "Budgets.spentAbout": "المُنفَق حوالي {amount}",
+  "Budgets.meterValueAbout": "حوالي {used} من {limit}، {percent}",
+  "Budgets.meterValueOverAbout": "حوالي {used} من {limit}",
+  "Budgets.meterLeftAbout": "المتبقي حوالي {left}",
+  "Budgets.meterNearAbout": "قريب من الحد، المتبقي حوالي {left}",
+  "Budgets.meterOverAbout": "حوالي {over} فوق الحد",
+  "Budgets.meterValueTextAbout": "حوالي {used} من {limit}، {percent}، المتبقي حوالي {left}",
+  "Budgets.meterValueTextNearAbout":
+    "حوالي {used} من {limit}، {percent}، قريب من الحد، المتبقي حوالي {left}",
+  "Budgets.meterValueTextReachedAbout": "حوالي {used} من {limit}، تم بلوغ الحد",
+  "Budgets.meterValueTextOverAbout": "حوالي {used} من {limit}، حوالي {over} فوق الحد",
   "BudgetDialog.title": "حد {name}",
   "BudgetDialog.amount": "الحد الشهري",
   "BudgetDialog.hint":
