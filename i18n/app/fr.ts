@@ -3193,6 +3193,11 @@ export default {
     "many": "{count} d’opérations",
     "other": "{count} opérations",
   },
+  "GroupImport.transfers": {
+    "one": "{count} virement",
+    "many": "{count} de virements",
+    "other": "{count} virements",
+  },
   "PlanRefusalNotice.categoriesTitle": "{group} a atteint sa limite de catégories",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Ce groupe a atteint sa limite de catégories",
   "PlanRefusalNotice.categoriesText": {
