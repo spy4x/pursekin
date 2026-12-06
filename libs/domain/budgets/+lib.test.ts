@@ -650,6 +650,26 @@ describe("the rate date of a month of bars", () => {
     expect(row(newerLimitRate, food)?.rateDate).toBe("2026-11-30")
   })
 
+  it("is null on a row and the month when the converted spending is too large", async () => {
+    const r = readers([spent(rent, 50000, "EUR", "2026-11-20")], { "EUR:USD:2026-11-20": "1.1" })
+    // The real ledger, marked too large, keeps its converted entry and its spending rate date.
+    const tooLarge = {
+      ...r,
+      ledger: async (c: string) => ({ ...await r.ledger(c), tooLarge: true }),
+    }
+
+    const month = await budgetMonth(
+      november({ [rent]: { amount: 100000, currency: "USD" } }),
+      tooLarge,
+    )
+
+    expect((await r.ledger("USD")).categories).toContainEqual(
+      expect.objectContaining({ categoryId: rent, converted: true }),
+    )
+    expect(row(month, rent)).toMatchObject({ spending: null, rateDate: null })
+    expect(month.rateDate).toBeNull()
+  })
+
   it("is the newest of its rows' dates on the month", async () => {
     const month = await budgetMonth(
       november({
