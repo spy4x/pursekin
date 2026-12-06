@@ -2934,17 +2934,17 @@ export default {
   },
   "BudgetWidgets.moreOver": {
     "zero":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "one":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "two":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "few":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "many":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "other":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
   },
   "BudgetWidgets.none": "لا توجد ميزانيات لشهر {month}.",
   "BudgetWidgets.setLink": "تعيين ميزانية",
