@@ -2980,7 +2980,7 @@ export default {
     "Impossible de joindre le serveur. Voici les budgets enregistrés sur cet appareil : {time}. Les dépenses et plafonds modifiés depuis n’y figurent pas.",
   "Budgets.emptyTitle": "Ajoutez d’abord une catégorie de dépenses",
   "Budgets.emptyText":
-    "Un budget est un plafond mensuel sur une catégorie de dépenses, comme les courses ou le loyer.",
+    "Chaque catégorie de dépenses devient une enveloppe, comme les courses ou le loyer.",
   "Budgets.emptyAction": "Ajouter une catégorie",
   "Budgets.emptyViewer": "Pas encore de catégorie de dépenses",
   "Budgets.noLimits": "Fixez un plafond mensuel sur une catégorie pour voir ce qui reste.",
@@ -3036,6 +3036,99 @@ export default {
   "BudgetsView.saved": "{name} : {amount} par mois à partir de {month}.",
   "BudgetsView.removedTitle": "Plafond retiré",
   "BudgetsView.removed": "{name} n’a plus de plafond à partir de {month}.",
+  "BudgetsView.assignedTitle": "Affecté à {name}",
+  "BudgetsView.assigned": "{available} disponible, {ready} encore à affecter.",
+  "BudgetMethod.section": "Budgets",
+  "BudgetMethod.label": "Méthode de budget",
+  "BudgetMethod.limits": "Plafonds mensuels",
+  "BudgetMethod.envelopes": "Enveloppes",
+  "BudgetMethod.limitsHint":
+    "Fixez un plafond pour chaque catégorie. Il se répète chaque mois jusqu’à ce que vous le changiez.",
+  "BudgetMethod.envelopesHint":
+    "Chaque mois, affectez vos revenus aux catégories. Ce qui reste est reporté.",
+  "BudgetMethod.hint":
+    "S’applique à partir du mois en cours. Les mois passés gardent leur méthode.",
+  "BudgetMethod.change": "Changer<hidden> de méthode de budget</hidden>",
+  "BudgetMethod.changeCommand": "Changer de méthode de budget",
+  "BudgetMethod.readOnly":
+    "Seuls les administrateurs et le propriétaire peuvent changer la méthode de budget.",
+  "BudgetMethod.offline": "Vous devez être connecté pour changer la méthode de budget.",
+  "BudgetMethod.from": "À partir de {month} :",
+  "BudgetMethod.effectPast": "Les mois avant {month} restent tels qu’ils étaient.",
+  "BudgetMethod.effectStart":
+    "Les enveloppes démarrent vides, et ce qui a déjà été dépensé en {month} y est déduit. Les anciens plafonds ne servent plus ; un plafond fixé en {month} devient le montant affecté de sa catégorie.",
+  "BudgetMethod.effectIncome":
+    "Le montant à affecter part des revenus de {month}. L’argent déjà sur les comptes n’est pas compté.",
+  "BudgetMethod.effectContinue":
+    "Les enveloppes reprennent à partir de {previous} : ce que chacune contenait est reporté, tout comme le montant à affecter.",
+  "BudgetMethod.effectLimits":
+    "Le dernier montant de chaque catégorie, affecté ou plafond, devient son plafond et se répète chaque mois jusqu’à ce que vous le changiez. Une catégorie dont le dernier montant a été effacé n’en a pas.",
+  "BudgetMethod.effectCarry": "Les soldes des enveloppes ne sont plus reportés.",
+  "BudgetMethod.effectEveryone": "Tout le monde dans le groupe voit le changement aussitôt.",
+  "BudgetMethod.useEnvelopes": "Utiliser les enveloppes à partir de {month}",
+  "BudgetMethod.useLimits": "Utiliser les plafonds mensuels à partir de {month}",
+  "BudgetMethod.inUse": "Utilisée",
+  "BudgetMethod.changedElsewhere":
+    "Quelqu’un d’autre a changé la méthode de budget. Vous voyez maintenant son choix.",
+  "BudgetMethod.savedEnvelopes": "Les budgets utilisent les enveloppes à partir de {month}.",
+  "BudgetMethod.savedLimits": "Les budgets utilisent les plafonds mensuels à partir de {month}.",
+  "BudgetMethod.failed": "Impossible de changer la méthode de budget. Réessayez.",
+  "BudgetMethod.loadFailed":
+    "Impossible de charger la méthode de budget. Vérifiez votre connexion et réessayez.",
+  "Envelopes.methodLine": "Méthode de budget : {method}",
+  "Envelopes.ready": "À affecter",
+  "Envelopes.readyHelp": "Comment fonctionne le montant à affecter",
+  "Envelopes.readyHelpBody":
+    "Le montant à affecter correspond aux revenus de chaque mois en enveloppes jusqu’ici, moins ce qui a été affecté. Quand une enveloppe finit le mois en dépassement, ce montant est retiré du montant à affecter du mois suivant.",
+  "Envelopes.readyHint":
+    "Des revenus qui ne sont dans aucune enveloppe. Affectez-les aux enveloppes ci-dessous.",
+  "Envelopes.readyZero": "Tout l’argent de {month} est affecté.",
+  "Envelopes.readyOver":
+    "Vous avez affecté {amount} de plus que ce que vous avez. Baissez une enveloppe ou attendez des revenus.",
+  "Envelopes.tooLarge": "Trop grand pour être affiché.",
+  "Envelopes.assignMoney": "Affecter de l’argent",
+  "Envelopes.assignOn": "Affecter<hidden> à {name}</hidden>",
+  "Envelopes.rowName": "{name} : {available} disponible, {assigned} affecté, {spent} dépensé.",
+  "Envelopes.includesChildren": "Inclut ses sous-catégories.",
+  "Envelopes.assignedSpent": "Affecté {assigned} · Dépensé {spent}",
+  "Envelopes.movedIn": "{amount} reçu d’une autre enveloppe",
+  "Envelopes.movedOut": "{amount} déplacé vers une autre enveloppe",
+  "Envelopes.nothing": "Rien d’affecté",
+  "Envelopes.overspent":
+    "Dépassement de {amount}. Il est retiré du montant à affecter du mois suivant.",
+  "Envelopes.start":
+    "Les enveloppes commencent en {month}. Le montant à affecter correspond aux revenus de {month} jusqu’ici. Utilisez Affecter pour donner sa part à chaque catégorie.",
+  "Envelopes.startViewer":
+    "Rien n’est encore affecté pour {month}. Un éditeur peut affecter de l’argent.",
+  "Envelopes.past": "{month} est terminé. Ses enveloppes s’affichent telles qu’elles étaient.",
+  "Envelopes.usedLimits": "{month} utilisait les plafonds mensuels.",
+  "Envelopes.usedEnvelopes": "{month} utilisait les enveloppes.",
+  "Envelopes.leftOut":
+    "Les montants en {currencies} ne sont pas comptés : pas encore de taux de change.",
+  "Envelopes.archived": "Catégories archivées avec de l’argent ({count})",
+  "Envelopes.interruptedEnvelopes":
+    "Les budgets utilisent maintenant les enveloppes. Votre modification n’a pas été enregistrée.",
+  "Envelopes.interruptedLimits":
+    "Les budgets utilisent maintenant les plafonds mensuels. Votre modification n’a pas été enregistrée.",
+  "AssignDialog.title": "Affecter à {name}",
+  "AssignDialog.category": "Catégorie",
+  "AssignDialog.chooseCategory": "Choisissez une catégorie",
+  "AssignDialog.categoryRequired": "Choisissez une catégorie.",
+  "AssignDialog.amount": "Affecté en {month}",
+  "AssignDialog.hint": "Pour {month} seulement. Ce qui reste est reporté au mois suivant.",
+  "AssignDialog.parentHint":
+    "L’argent pour {name} qu’aucune sous-catégorie ne couvre. Les sous-catégories ont leurs propres enveloppes.",
+  "AssignDialog.amountRange": "Saisissez un montant de zéro ou plus.",
+  "AssignDialog.availableNow": "Disponible maintenant {amount}",
+  "AssignDialog.ready": "À affecter {amount}",
+  "AssignDialog.after": "Après : {name} avec {available} disponible, {ready} encore à affecter.",
+  "AssignDialog.over": "C’est {amount} de plus que le montant à affecter.",
+  "AssignDialog.conflict":
+    "Quelqu’un d’autre a modifié ce montant. Vous voyez maintenant sa modification.",
+  "AssignDialog.gone":
+    "Cette catégorie a été archivée ou supprimée, vous ne pouvez donc rien lui affecter.",
+  "AssignDialog.failed": "Impossible d’affecter l’argent. Réessayez.",
+  "AssignDialog.assign": "Affecter",
   "Categories.title": "Catégories",
   "Categories.add": "Nouvelle catégorie",
   "Categories.addFirst": "Ajouter une catégorie",

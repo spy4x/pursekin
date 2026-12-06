@@ -2884,8 +2884,7 @@ export default {
   "Budgets.savedBody":
     "Não foi possível falar com o servidor. Mostrando os orçamentos salvos neste dispositivo: {time}. Gastos e limites alterados desde então não aparecem.",
   "Budgets.emptyTitle": "Adicione primeiro uma categoria de despesa",
-  "Budgets.emptyText":
-    "Um orçamento é um limite mensal para uma categoria de despesa, como mercado ou aluguel.",
+  "Budgets.emptyText": "Cada categoria de despesa vira um envelope, como mercado ou aluguel.",
   "Budgets.emptyAction": "Adicionar categoria",
   "Budgets.emptyViewer": "Ainda não há categorias de despesa",
   "Budgets.noLimits": "Defina um limite mensal em uma categoria para ver quanto resta.",
@@ -2937,6 +2936,94 @@ export default {
   "BudgetsView.saved": "{name}: {amount} por mês a partir de {month}.",
   "BudgetsView.removedTitle": "Limite removido",
   "BudgetsView.removed": "{name} fica sem limite a partir de {month}.",
+  "BudgetsView.assignedTitle": "Atribuído a {name}",
+  "BudgetsView.assigned": "{available} disponível, {ready} ainda para atribuir.",
+  "BudgetMethod.section": "Orçamentos",
+  "BudgetMethod.label": "Método de orçamento",
+  "BudgetMethod.limits": "Limites mensais",
+  "BudgetMethod.envelopes": "Envelopes",
+  "BudgetMethod.limitsHint":
+    "Defina um limite para cada categoria. Ele se repete todo mês até você mudar.",
+  "BudgetMethod.envelopesHint":
+    "Todo mês, atribua sua receita às categorias. O que sobrar passa para o mês seguinte.",
+  "BudgetMethod.hint": "Vale a partir do mês atual. Os meses passados mantêm o método deles.",
+  "BudgetMethod.change": "Mudar<hidden> método de orçamento</hidden>",
+  "BudgetMethod.changeCommand": "Mudar método de orçamento",
+  "BudgetMethod.readOnly": "Só administradores e o dono podem mudar o método de orçamento.",
+  "BudgetMethod.offline": "Você precisa de conexão para mudar o método de orçamento.",
+  "BudgetMethod.from": "A partir de {month}:",
+  "BudgetMethod.effectPast": "Os meses antes de {month} continuam como estavam.",
+  "BudgetMethod.effectStart":
+    "Os envelopes começam vazios, e o que já foi gasto em {month} sai deles. Limites antigos não são usados; um limite definido em {month} vira o valor atribuído da categoria.",
+  "BudgetMethod.effectIncome":
+    "O pronto para atribuir começa com a receita de {month}. O dinheiro que já está nas contas não conta.",
+  "BudgetMethod.effectContinue":
+    "Os envelopes continuam a partir de {previous}: o que cada um tinha passa adiante, assim como o pronto para atribuir.",
+  "BudgetMethod.effectLimits":
+    "O último valor de cada categoria, atribuído ou limite, vira o limite dela e se repete todo mês até você mudar. Uma categoria cujo último valor foi apagado fica sem limite.",
+  "BudgetMethod.effectCarry": "Os saldos dos envelopes deixam de passar para o mês seguinte.",
+  "BudgetMethod.effectEveryone": "Todos no grupo veem a mudança na hora.",
+  "BudgetMethod.useEnvelopes": "Usar envelopes a partir de {month}",
+  "BudgetMethod.useLimits": "Usar limites mensais a partir de {month}",
+  "BudgetMethod.inUse": "Em uso",
+  "BudgetMethod.changedElsewhere":
+    "Outra pessoa mudou o método de orçamento. Agora você vê a escolha dela.",
+  "BudgetMethod.savedEnvelopes": "Os orçamentos usam envelopes a partir de {month}.",
+  "BudgetMethod.savedLimits": "Os orçamentos usam limites mensais a partir de {month}.",
+  "BudgetMethod.failed": "Não foi possível mudar o método de orçamento. Tente de novo.",
+  "BudgetMethod.loadFailed":
+    "Não foi possível carregar o método de orçamento. Verifique sua conexão e tente de novo.",
+  "Envelopes.methodLine": "Método de orçamento: {method}",
+  "Envelopes.ready": "Pronto para atribuir",
+  "Envelopes.readyHelp": "Como funciona o pronto para atribuir",
+  "Envelopes.readyHelpBody":
+    "Pronto para atribuir é a receita de cada mês com envelopes até agora, menos o que foi atribuído. Quando um envelope fecha o mês com gasto a mais, esse valor sai do pronto para atribuir do mês seguinte.",
+  "Envelopes.readyHint": "Receita que ainda não está em um envelope. Atribua aos envelopes abaixo.",
+  "Envelopes.readyZero": "Todo o dinheiro de {month} está atribuído.",
+  "Envelopes.readyOver":
+    "Você atribuiu {amount} a mais do que tem. Diminua algum envelope ou espere entrar receita.",
+  "Envelopes.tooLarge": "Grande demais para mostrar.",
+  "Envelopes.assignMoney": "Atribuir dinheiro",
+  "Envelopes.assignOn": "Atribuir<hidden> a {name}</hidden>",
+  "Envelopes.rowName": "{name}: {available} disponível, {assigned} atribuído, {spent} gasto.",
+  "Envelopes.includesChildren": "Inclui as subcategorias.",
+  "Envelopes.assignedSpent": "Atribuído {assigned} · Gasto {spent}",
+  "Envelopes.movedIn": "{amount} recebido de outro envelope",
+  "Envelopes.movedOut": "{amount} movido para outro envelope",
+  "Envelopes.nothing": "Nada atribuído",
+  "Envelopes.overspent": "{amount} gasto a mais. Isso sai do pronto para atribuir do mês seguinte.",
+  "Envelopes.start":
+    "Os envelopes começam em {month}. O pronto para atribuir é a receita de {month} até agora. Use Atribuir para dar a cada categoria a parte dela.",
+  "Envelopes.startViewer":
+    "Ainda não há nada atribuído em {month}. Um editor pode atribuir dinheiro.",
+  "Envelopes.past": "{month} já terminou. Os envelopes aparecem como estavam.",
+  "Envelopes.usedLimits": "{month} usou limites mensais.",
+  "Envelopes.usedEnvelopes": "{month} usou envelopes.",
+  "Envelopes.leftOut": "Valores em {currencies} ficam de fora: ainda não há cotação.",
+  "Envelopes.archived": "Categorias arquivadas com dinheiro ({count})",
+  "Envelopes.interruptedEnvelopes":
+    "Os orçamentos agora usam envelopes. Sua alteração não foi salva.",
+  "Envelopes.interruptedLimits":
+    "Os orçamentos agora usam limites mensais. Sua alteração não foi salva.",
+  "AssignDialog.title": "Atribuir a {name}",
+  "AssignDialog.category": "Categoria",
+  "AssignDialog.chooseCategory": "Escolha uma categoria",
+  "AssignDialog.categoryRequired": "Escolha uma categoria.",
+  "AssignDialog.amount": "Atribuído em {month}",
+  "AssignDialog.hint": "Só para {month}. O que sobrar passa para o mês seguinte.",
+  "AssignDialog.parentHint":
+    "Dinheiro para {name} que nenhuma subcategoria cobre. As subcategorias têm envelopes próprios.",
+  "AssignDialog.amountRange": "Digite um valor de zero ou mais.",
+  "AssignDialog.availableNow": "Disponível agora {amount}",
+  "AssignDialog.ready": "Pronto para atribuir {amount}",
+  "AssignDialog.after":
+    "Depois disso: {name} com {available} disponível, {ready} ainda para atribuir.",
+  "AssignDialog.over": "São {amount} a mais do que o pronto para atribuir.",
+  "AssignDialog.conflict": "Outra pessoa alterou este valor. Agora você vê a alteração dela.",
+  "AssignDialog.gone":
+    "Esta categoria foi arquivada ou excluída, então você não pode atribuir dinheiro a ela.",
+  "AssignDialog.failed": "Não foi possível atribuir o dinheiro. Tente de novo.",
+  "AssignDialog.assign": "Atribuir",
   "Categories.title": "Categorias",
   "Categories.add": "Nova categoria",
   "Categories.addFirst": "Adicionar categoria",

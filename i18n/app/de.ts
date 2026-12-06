@@ -2812,7 +2812,7 @@ export default {
     "Der Server ist nicht erreichbar. Angezeigt werden die auf diesem Gerät gespeicherten Budgets: {time}. Seitdem geänderte Ausgaben und Limits fehlen.",
   "Budgets.emptyTitle": "Leg zuerst eine Ausgabenkategorie an",
   "Budgets.emptyText":
-    "Ein Budget ist ein monatliches Limit für eine Ausgabenkategorie, etwa Lebensmittel oder Miete.",
+    "Jede Ausgabenkategorie wird zu einem Umschlag, etwa Lebensmittel oder Miete.",
   "Budgets.emptyAction": "Kategorie anlegen",
   "Budgets.emptyViewer": "Noch keine Ausgabenkategorien",
   "Budgets.noLimits": "Setz ein Monatslimit für eine Kategorie, um zu sehen, wie viel übrig ist.",
@@ -2866,6 +2866,96 @@ export default {
   "BudgetsView.saved": "{name}: {amount} im Monat ab {month}.",
   "BudgetsView.removedTitle": "Limit entfernt",
   "BudgetsView.removed": "{name} hat ab {month} kein Limit.",
+  "BudgetsView.assignedTitle": "{name} zugewiesen",
+  "BudgetsView.assigned": "{available} verfügbar, {ready} noch zuzuweisen.",
+  "BudgetMethod.section": "Budgets",
+  "BudgetMethod.label": "Budgetmethode",
+  "BudgetMethod.limits": "Monatslimits",
+  "BudgetMethod.envelopes": "Umschläge",
+  "BudgetMethod.limitsHint":
+    "Setze für jede Kategorie ein Limit. Es gilt jeden Monat, bis du es änderst.",
+  "BudgetMethod.envelopesHint":
+    "Weise dein Einkommen jeden Monat den Kategorien zu. Was übrig bleibt, wird übertragen.",
+  "BudgetMethod.hint": "Gilt ab dem aktuellen Monat. Vergangene Monate behalten ihre Methode.",
+  "BudgetMethod.change": "Ändern<hidden>: Budgetmethode</hidden>",
+  "BudgetMethod.changeCommand": "Budgetmethode ändern",
+  "BudgetMethod.readOnly": "Nur Admins und der Inhaber können die Budgetmethode ändern.",
+  "BudgetMethod.offline": "Du brauchst eine Verbindung, um die Budgetmethode zu ändern.",
+  "BudgetMethod.from": "Ab {month}:",
+  "BudgetMethod.effectPast": "Monate vor {month} bleiben, wie sie waren.",
+  "BudgetMethod.effectStart":
+    "Umschläge starten leer, und was in {month} schon ausgegeben wurde, wird von ihnen abgezogen. Ältere Limits werden nicht verwendet; ein Limit für {month} wird zum zugewiesenen Betrag seiner Kategorie.",
+  "BudgetMethod.effectIncome":
+    "Bereit zum Zuweisen startet mit den Einnahmen von {month}. Geld, das schon auf Konten liegt, zählt nicht.",
+  "BudgetMethod.effectContinue":
+    "Umschläge machen ab {previous} weiter: Was jeder hatte, wird übertragen, ebenso das, was bereit zum Zuweisen ist.",
+  "BudgetMethod.effectLimits":
+    "Der letzte Betrag jeder Kategorie, zugewiesen oder Limit, wird ihr Limit und gilt jeden Monat, bis du ihn änderst. Eine Kategorie, deren letzter Betrag gelöscht wurde, hat keins.",
+  "BudgetMethod.effectCarry": "Umschlagsalden werden nicht mehr übertragen.",
+  "BudgetMethod.effectEveryone": "Alle in der Gruppe sehen die Änderung sofort.",
+  "BudgetMethod.useEnvelopes": "Umschläge ab {month} nutzen",
+  "BudgetMethod.useLimits": "Monatslimits ab {month} nutzen",
+  "BudgetMethod.inUse": "Aktiv",
+  "BudgetMethod.changedElsewhere":
+    "Jemand anderes hat die Budgetmethode geändert. Du siehst jetzt diese Wahl.",
+  "BudgetMethod.savedEnvelopes": "Budgets nutzen ab {month} Umschläge.",
+  "BudgetMethod.savedLimits": "Budgets nutzen ab {month} Monatslimits.",
+  "BudgetMethod.failed": "Die Budgetmethode konnte nicht geändert werden. Versuch es noch einmal.",
+  "BudgetMethod.loadFailed":
+    "Die Budgetmethode konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
+  "Envelopes.methodLine": "Budgetmethode: {method}",
+  "Envelopes.ready": "Bereit zum Zuweisen",
+  "Envelopes.readyHelp": "So funktioniert „Bereit zum Zuweisen“",
+  "Envelopes.readyHelpBody":
+    "Bereit zum Zuweisen sind die bisherigen Einnahmen jedes Umschlagsmonats, abzüglich des Zugewiesenen. Endet ein Umschlag den Monat überzogen, wird dieser Betrag vom Bereit-zum-Zuweisen des nächsten Monats abgezogen.",
+  "Envelopes.readyHint":
+    "Einnahmen, die noch in keinem Umschlag sind. Weise sie den Umschlägen unten zu.",
+  "Envelopes.readyZero": "Das ganze Geld von {month} ist zugewiesen.",
+  "Envelopes.readyOver":
+    "Du hast {amount} mehr zugewiesen, als du hast. Senke einen Umschlag oder warte auf Einnahmen.",
+  "Envelopes.tooLarge": "Zu groß zum Anzeigen.",
+  "Envelopes.assignMoney": "Geld zuweisen",
+  "Envelopes.assignOn": "Zuweisen<hidden>: {name}</hidden>",
+  "Envelopes.rowName": "{name}: {available} verfügbar, {assigned} zugewiesen, {spent} ausgegeben.",
+  "Envelopes.includesChildren": "Mit Unterkategorien.",
+  "Envelopes.assignedSpent": "Zugewiesen {assigned} · Ausgegeben {spent}",
+  "Envelopes.movedIn": "{amount} hineinverschoben",
+  "Envelopes.movedOut": "{amount} herausverschoben",
+  "Envelopes.nothing": "Nichts zugewiesen",
+  "Envelopes.overspent":
+    "{amount} überzogen. Das geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",
+  "Envelopes.start":
+    "Umschläge starten im {month}. Bereit zum Zuweisen sind die bisherigen Einnahmen von {month}. Mit „Zuweisen“ gibst du jeder Kategorie ihren Anteil.",
+  "Envelopes.startViewer":
+    "Für {month} ist noch nichts zugewiesen. Bearbeitende können Geld zuweisen.",
+  "Envelopes.past": "{month} ist vorbei. Die Umschläge stehen so da, wie sie waren.",
+  "Envelopes.usedLimits": "{month} nutzte Monatslimits.",
+  "Envelopes.usedEnvelopes": "{month} nutzte Umschläge.",
+  "Envelopes.leftOut": "Beträge in {currencies} fehlen: Noch kein Wechselkurs.",
+  "Envelopes.archived": "Archivierte Kategorien mit Restgeld ({count})",
+  "Envelopes.interruptedEnvelopes":
+    "Budgets nutzen jetzt Umschläge. Deine Änderung wurde nicht gespeichert.",
+  "Envelopes.interruptedLimits":
+    "Budgets nutzen jetzt Monatslimits. Deine Änderung wurde nicht gespeichert.",
+  "AssignDialog.title": "{name} Geld zuweisen",
+  "AssignDialog.category": "Kategorie",
+  "AssignDialog.chooseCategory": "Kategorie wählen",
+  "AssignDialog.categoryRequired": "Wähle eine Kategorie.",
+  "AssignDialog.amount": "Zugewiesen im {month}",
+  "AssignDialog.hint": "Nur für {month}. Was übrig bleibt, wird in den nächsten Monat übertragen.",
+  "AssignDialog.parentHint":
+    "Geld für {name}, das keine Unterkategorie abdeckt. Unterkategorien haben eigene Umschläge.",
+  "AssignDialog.amountRange": "Gib einen Betrag von null oder mehr ein.",
+  "AssignDialog.availableNow": "Jetzt verfügbar {amount}",
+  "AssignDialog.ready": "Bereit zum Zuweisen {amount}",
+  "AssignDialog.after": "Danach: {name} {available} verfügbar, {ready} noch zuzuweisen.",
+  "AssignDialog.over": "Das sind {amount} mehr, als bereit zum Zuweisen ist.",
+  "AssignDialog.conflict":
+    "Jemand anderes hat diesen Betrag geändert. Du siehst jetzt diese Änderung.",
+  "AssignDialog.gone":
+    "Diese Kategorie wurde archiviert oder gelöscht, daher kannst du ihr nichts zuweisen.",
+  "AssignDialog.failed": "Das Geld konnte nicht zugewiesen werden. Versuch es noch einmal.",
+  "AssignDialog.assign": "Zuweisen",
   "Categories.title": "Kategorien",
   "Categories.add": "Neue Kategorie",
   "Categories.addFirst": "Kategorie hinzufügen",
