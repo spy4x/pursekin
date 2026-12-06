@@ -89,6 +89,7 @@ function budgetRow(categoryId: string, limit: number, spending: number): BudgetR
     band: spending > limit ? BudgetBand.RED : BudgetBand.GREEN,
     percent: Math.floor((spending * 100) / limit),
     leftOut: [],
+    rateDate: null,
   } as BudgetRow
 }
 

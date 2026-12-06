@@ -57,6 +57,7 @@ const NO_BUDGETS: BudgetWidgetResult = {
     rows: [],
     method: BudgetMethod.LIMITS,
     methodVersion: null,
+    rateDate: null,
   },
   categories: [],
 }

@@ -303,6 +303,7 @@ for (const [via, open] of TRANSPORTS) {
         band: BudgetBand.YELLOW,
         percent: 84,
         leftOut: [],
+        rateDate: null,
       })
       expect(rowOf(month, groceries)).toMatchObject({ limit: null, spending: 30000, band: null })
       expect(monthOf(month).rows.map((row) => row.categoryId)).toEqual([food, groceries])

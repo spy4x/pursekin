@@ -297,6 +297,7 @@ describe("a month of bars", () => {
         band: BudgetBand.GREEN,
         percent: 10,
         leftOut: [],
+        rateDate: null,
       },
       {
         categoryId: groceries,
@@ -308,6 +309,7 @@ describe("a month of bars", () => {
         band: BudgetBand.GREEN,
         percent: 16,
         leftOut: [],
+        rateDate: null,
         allowance: { amount: 50000, currency: "EUR", leftOut: [] },
       },
     ])
@@ -433,6 +435,7 @@ describe("a month of bars", () => {
       band: null,
       percent: null,
       leftOut: [],
+      rateDate: null,
     })
   })
 
@@ -558,6 +561,114 @@ describe("a month of bars", () => {
       band: null,
       percent: null,
     })
+  })
+})
+
+describe("the rate date of a month of bars", () => {
+  /** `r` with every limit rate it answers dated `date`, as a lookup of the latest earlier day. */
+  const ratesDated = (r: ReturnType<typeof readers>, date: string) => ({
+    ...r,
+    rate: async (base: string, quote: string, day: string) => {
+      const found = await r.rate(base, quote, day)
+      return found && { ...found, date }
+    },
+  })
+  const row = (month: BudgetMonth, id: string) => month.rows.find((row) => row.categoryId === id)
+
+  it("is null on a row and a month when spending and limits are in one currency", async () => {
+    const month = await budgetMonth(
+      november({ [rent]: eur(100000), [groceries]: eur(30000) }),
+      readers([spent(rent, 50000), spent(groceries, 5000)]),
+    )
+
+    expect(month.rows.map((row) => row.rateDate)).toEqual([null, null, null, null])
+    expect(month.rateDate).toBeNull()
+  })
+
+  it("is the ledger's spending rate date on a row whose spending was converted", async () => {
+    const month = await budgetMonth(
+      november({ [rent]: { amount: 100000, currency: "USD" }, [cafes]: eur(20000) }),
+      readers(
+        [spent(rent, 50000, "EUR", "2026-11-03"), spent(rent, 10000, "EUR", "2026-11-20")],
+        { "EUR:USD:2026-11-03": "1.1", "EUR:USD:2026-11-20": "1.2" },
+      ),
+    )
+
+    expect(row(month, rent)).toMatchObject({ spending: 67000, rateDate: "2026-11-20" })
+    expect(row(month, cafes)?.rateDate).toBeNull()
+  })
+
+  it("is null from a parent's limit summed from children in one shared currency", async () => {
+    const month = await budgetMonth(
+      november({
+        [groceries]: { amount: 10000, currency: "USD" },
+        [cafes]: { amount: 5000, currency: "USD" },
+      }),
+      readers([spent(groceries, 6000, "USD")]),
+    )
+
+    expect(row(month, food)).toMatchObject({ limit: { amount: 15000, currency: "USD" } })
+    expect(row(month, food)?.rateDate).toBeNull()
+  })
+
+  it("is the date of the newest rate a parent's limit from mixed-currency children used", async () => {
+    const month = await budgetMonth(
+      november({
+        [groceries]: { amount: 10000, currency: "USD" },
+        [cafes]: { amount: 5000, currency: "EUR" },
+      }),
+      ratesDated(readers([spent(groceries, 6000)], { "USD:EUR:2026-11-30": "0.9" }), "2026-11-28"),
+    )
+
+    expect(row(month, food)).toMatchObject({ limit: eur(14000), rateDate: "2026-11-28" })
+  })
+
+  it("takes no date from a child limit with no rate, and still names its currency", async () => {
+    const month = await budgetMonth(
+      november({
+        [groceries]: { amount: 10000, currency: "JPY" },
+        [cafes]: { amount: 5000, currency: "EUR" },
+      }),
+      readers([spent(cafes, 1000)]),
+    )
+
+    expect(row(month, food)).toMatchObject({ limit: eur(5000), leftOut: ["JPY"], rateDate: null })
+  })
+
+  it("is the newer of the converted spending's date and the derived limit's", async () => {
+    const limits = november({
+      [groceries]: { amount: 10000, currency: "USD" },
+      [cafes]: { amount: 5000, currency: "EUR" },
+    })
+    const rates = { "USD:EUR:2026-11-30": "0.9", "USD:EUR:2026-11-10": "0.9" }
+    const rows = [spent(groceries, 6000, "USD", "2026-11-10")]
+
+    const olderLimitRate = await budgetMonth(limits, ratesDated(readers(rows, rates), "2026-11-05"))
+    const newerLimitRate = await budgetMonth(limits, readers(rows, rates))
+
+    expect(row(olderLimitRate, food)).toMatchObject({ spending: 5400, rateDate: "2026-11-10" })
+    expect(row(newerLimitRate, food)?.rateDate).toBe("2026-11-30")
+  })
+
+  it("is the newest of its rows' dates on the month", async () => {
+    const month = await budgetMonth(
+      november({
+        [rent]: { amount: 100000, currency: "USD" },
+        [groceries]: { amount: 10000, currency: "USD" },
+        [cafes]: { amount: 5000, currency: "EUR" },
+      }),
+      ratesDated(
+        readers([spent(rent, 50000, "EUR", "2026-11-20")], {
+          "EUR:USD:2026-11-20": "1.1",
+          "USD:EUR:2026-11-30": "0.9",
+        }),
+        "2026-11-28",
+      ),
+    )
+
+    expect(row(month, rent)?.rateDate).toBe("2026-11-20")
+    expect(row(month, food)?.rateDate).toBe("2026-11-28")
+    expect(month.rateDate).toBe("2026-11-28")
   })
 })
 
@@ -1073,6 +1184,7 @@ describe("how a month's budgets stand", () => {
       band: banded?.band ?? null,
       percent: banded?.percent ?? null,
       leftOut: [],
+      rateDate: null,
       ...extra,
     }
   }
@@ -1084,6 +1196,7 @@ describe("how a month's budgets stand", () => {
     rows,
     method: BudgetMethod.LIMITS,
     methodVersion: null,
+    rateDate: null,
     ...extra,
   })
 
