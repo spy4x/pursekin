@@ -1,5 +1,6 @@
 import { accountsStore } from "./accounts.ts"
 import { billingStore } from "./billing.ts"
+import { budgetMethodStore } from "./budget-method.ts"
 import { budgetsStore } from "./budgets.ts"
 import { categoriesStore } from "./categories.ts"
 import { emailStore } from "./email.ts"
@@ -37,6 +38,7 @@ export function resetSignedInStores(): void {
   transfersStore.reset()
   recurringStore.reset()
   budgetsStore.reset()
+  budgetMethodStore.reset()
   overviewStore.reset()
   householdTotalStore.reset()
   householdSettingsStore.reset()

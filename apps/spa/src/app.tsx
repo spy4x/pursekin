@@ -23,6 +23,7 @@ import { notesStore } from "./state/notes.ts"
 import { tagsStore } from "./state/tags.ts"
 import { accountsStore } from "./state/accounts.ts"
 import { budgetsStore } from "./state/budgets.ts"
+import { budgetMethodStore } from "./state/budget-method.ts"
 import { overviewStore } from "./state/overview.ts"
 import { categoriesStore } from "./state/categories.ts"
 import { transactionsStore } from "./state/transactions.ts"
@@ -398,14 +399,25 @@ export function App() {
       transactions: transactionsStore,
       transfers: transfersStore,
       recurring: recurringStore,
-      budgets: budgetsStore,
+      // The budgeting method is read with the month on screen: a partner's switch moves the
+      // group's sequence, and the page draws the month and the method line from both.
+      budgets: {
+        groupId: budgetsStore.groupId,
+        refresh: async () => {
+          await Promise.all([budgetsStore.refresh(), budgetMethodStore.refresh()])
+        },
+      },
       overview: overviewStore,
-      // The main currency is read with the members of the group whose settings are open: a save
-      // moves the group's sequence, and the same page shows both.
+      // The main currency and the budgeting method are read with the members of the group whose
+      // settings are open: a save moves the group's sequence, and the same page shows them all.
       members: {
         groupId: membersStore.groupId,
         refresh: async () => {
-          await Promise.all([membersStore.refresh(), householdSettingsStore.refresh()])
+          await Promise.all([
+            membersStore.refresh(),
+            householdSettingsStore.refresh(),
+            budgetMethodStore.refresh(),
+          ])
         },
       },
       imports: importsStore,

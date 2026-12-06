@@ -295,6 +295,41 @@ export default {
     "Someone else changed this to {code} while you were choosing. Use yours, or Cancel.",
   "GroupCurrency.loadFailed":
     "Couldn't load the main currency. Check your connection and try again.",
+  "BudgetMethod.section": "Budgets",
+  "BudgetMethod.label": "Budgeting method",
+  "BudgetMethod.limits": "Monthly limits",
+  "BudgetMethod.envelopes": "Envelopes",
+  "BudgetMethod.limitsHint":
+    "Set a limit on each category. It repeats every month until you change it.",
+  "BudgetMethod.envelopesHint":
+    "Each month, assign your income to categories. What's left carries over.",
+  "BudgetMethod.hint": "Applies from the current month. Past months keep their method.",
+  "BudgetMethod.change": "Change<hidden> budgeting method</hidden>",
+  "BudgetMethod.changeCommand": "Change budgeting method",
+  "BudgetMethod.readOnly": "Only admins and the owner can change the budgeting method.",
+  "BudgetMethod.offline": "You need a connection to change the budgeting method.",
+  "BudgetMethod.from": "From {month}:",
+  "BudgetMethod.effectPast": "Months before {month} stay as they were.",
+  "BudgetMethod.effectStart":
+    "Envelopes start empty, and what was already spent in {month} counts against them. Older limits are not used; a limit set in {month} becomes its category's assigned amount.",
+  "BudgetMethod.effectIncome":
+    "Ready to assign starts with {month}'s income. Money already in accounts is not counted.",
+  "BudgetMethod.effectContinue":
+    "Envelopes continue from {previous}: what each one held carries over, and so does ready to assign.",
+  "BudgetMethod.effectLimits":
+    "Each category's latest amount, assigned or a limit, becomes its limit and repeats every month until you change it. A category whose latest amount was cleared has none.",
+  "BudgetMethod.effectCarry": "Envelope balances stop carrying over.",
+  "BudgetMethod.effectEveryone": "Everyone in the group sees the change at once.",
+  "BudgetMethod.useEnvelopes": "Use envelopes from {month}",
+  "BudgetMethod.useLimits": "Use monthly limits from {month}",
+  "BudgetMethod.inUse": "In use",
+  "BudgetMethod.changedElsewhere":
+    "Someone else changed the budgeting method. You now see their choice.",
+  "BudgetMethod.savedEnvelopes": "Budgets use envelopes from {month} on.",
+  "BudgetMethod.savedLimits": "Budgets use monthly limits from {month} on.",
+  "BudgetMethod.failed": "Couldn't change the budgeting method. Try again.",
+  "BudgetMethod.loadFailed":
+    "Couldn't load the budgeting method. Check your connection and try again.",
   "GroupEditor.nameRequired": "Enter a name.",
   "GroupEditor.nameInvalid":
     "Use at most 100 characters, with no line breaks or hidden characters.",
