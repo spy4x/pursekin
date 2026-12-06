@@ -161,12 +161,12 @@ export class PostgresCategoryRepository implements CategoryRepository {
       const current = await repository.lockCurrent(input)
       // An entry's kind matched its category's when it was written (R12): the kind stays while any
       // entry, live or in the trash, or any live repeating rule names the category. The
-      // household's lock keeps new ones out.
+      // household's lock keeps new ones out. The refusal names no field: the kind is valid, the
+      // stored entries are what refuse it, and a screen words it by its reason.
       if (current.kind !== input.kind && await repository.inUse(input.groupId, input.id)) {
         throw new CategoryError(
           "KIND_LOCKED",
           "A category's kind is fixed once entries or repeating entries use it",
-          { kind: { code: "locked" } },
         )
       }
       const household = await repository.nodes(input.groupId)
