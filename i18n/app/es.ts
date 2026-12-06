@@ -2927,18 +2927,16 @@ export default {
   "Budgets.removeLimitOn": "Quitar el límite de {name}",
   "Budgets.meterOver": "{over} por encima del límite",
   "Budgets.meterValueTextOver": "{used} de {limit}, {over} por encima del límite",
-  "Budgets.spentAbout": "aprox. {amount} gastado",
-  "Budgets.meterValueAbout": "aprox. {used} de {limit}, {percent}",
-  "Budgets.meterValueOverAbout": "aprox. {used} de {limit}",
+  "Budgets.spentAbout": "Aprox. {amount} gastado",
   "Budgets.meterLeftAbout": "Quedan aprox. {left}",
   "Budgets.meterNearAbout": "Cerca del límite, quedan aprox. {left}",
   "Budgets.meterOverAbout": "Aprox. {over} por encima del límite",
-  "Budgets.meterValueTextAbout": "aprox. {used} de {limit}, {percent}, quedan aprox. {left}",
+  "Budgets.meterValueTextAbout": "Aprox. {used} de {limit}, {percent}, quedan aprox. {left}",
   "Budgets.meterValueTextNearAbout":
-    "aprox. {used} de {limit}, {percent}, cerca del límite, quedan aprox. {left}",
-  "Budgets.meterValueTextReachedAbout": "aprox. {used} de {limit}, límite alcanzado",
+    "Aprox. {used} de {limit}, {percent}, cerca del límite, quedan aprox. {left}",
+  "Budgets.meterValueTextReachedAbout": "Aprox. {used} de {limit}, límite alcanzado",
   "Budgets.meterValueTextOverAbout":
-    "aprox. {used} de {limit}, aprox. {over} por encima del límite",
+    "Aprox. {used} de {limit}, aprox. {over} por encima del límite",
   "BudgetDialog.title": "Límite de {name}",
   "BudgetDialog.amount": "Límite mensual",
   "BudgetDialog.hint":

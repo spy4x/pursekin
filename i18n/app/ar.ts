@@ -3140,8 +3140,6 @@ export default {
   "Budgets.meterOver": "{over} فوق الحد",
   "Budgets.meterValueTextOver": "{used} من {limit}، {over} فوق الحد",
   "Budgets.spentAbout": "المُنفَق حوالي {amount}",
-  "Budgets.meterValueAbout": "حوالي {used} من {limit}، {percent}",
-  "Budgets.meterValueOverAbout": "حوالي {used} من {limit}",
   "Budgets.meterLeftAbout": "المتبقي حوالي {left}",
   "Budgets.meterNearAbout": "قريب من الحد، المتبقي حوالي {left}",
   "Budgets.meterOverAbout": "حوالي {over} فوق الحد",

@@ -2380,8 +2380,6 @@ export default {
   "Budgets.meterOver": "超出限额 {over}",
   "Budgets.meterValueTextOver": "{used} / {limit}，超出限额 {over}",
   "Budgets.spentAbout": "已支出约 {amount}",
-  "Budgets.meterValueAbout": "约 {used} / {limit}，{percent}",
-  "Budgets.meterValueOverAbout": "约 {used} / {limit}",
   "Budgets.meterLeftAbout": "剩余约 {left}",
   "Budgets.meterNearAbout": "接近上限，剩余约 {left}",
   "Budgets.meterOverAbout": "超出限额约 {over}",

@@ -112,9 +112,11 @@ export const BUDGET_WARN_AT = 80
 const monthOf = (from: string) => from.slice(0, 7)
 
 /**
- * The meter's words, with "over the limit" in place of the library's plain "over". `about` puts
- * "about" before what was spent, what is left and what is over, never before the limit: a figure
- * converted from another currency is not exact.
+ * The meter's words, with "over the limit" in place of the library's plain "over". `about` marks a
+ * row with a converted figure (its spending, or a parent limit summed from children in other
+ * currencies), which is not exact. The figure above the bar stays plain, since it cannot wrap on a
+ * phone, and screen readers hear "about" in the meter's text; the lines under the bar say "about"
+ * in sight, and the screen's rates line says the month was converted.
  */
 function meterLabels(t: Translator<string>, about: boolean): Partial<UsageMeterLabels> {
   if (!about) {
@@ -125,8 +127,6 @@ function meterLabels(t: Translator<string>, about: boolean): Partial<UsageMeterL
     }
   }
   return {
-    value: (used, limit, percent) => t.t(`Budgets.meterValueAbout`, { used, limit, percent }),
-    valueOver: (used, limit) => t.t(`Budgets.meterValueOverAbout`, { used, limit }),
     left: (left) => t.t(`Budgets.meterLeftAbout`, { left }),
     near: (left) => t.t(`Budgets.meterNearAbout`, { left }),
     over: (over) => t.t(`Budgets.meterOverAbout`, { over }),

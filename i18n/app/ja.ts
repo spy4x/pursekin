@@ -2581,8 +2581,6 @@ export default {
   "Budgets.meterOver": "上限を {over} 超過",
   "Budgets.meterValueTextOver": "{limit} 中 {used}、上限を {over} 超過",
   "Budgets.spentAbout": "使った額 約{amount}",
-  "Budgets.meterValueAbout": "{limit} 中 約{used}、{percent}",
-  "Budgets.meterValueOverAbout": "{limit} 中 約{used}",
   "Budgets.meterLeftAbout": "残り約{left}",
   "Budgets.meterNearAbout": "上限間近、残り約{left}",
   "Budgets.meterOverAbout": "上限を約{over}超過",

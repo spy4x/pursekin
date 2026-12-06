@@ -2994,18 +2994,16 @@ export default {
   "Budgets.removeLimitOn": "Retirer le plafond de {name}",
   "Budgets.meterOver": "{over} au-dessus du plafond",
   "Budgets.meterValueTextOver": "{used} sur {limit}, {over} au-dessus du plafond",
-  "Budgets.spentAbout": "environ {amount} dépensé",
-  "Budgets.meterValueAbout": "environ {used} sur {limit}, {percent}",
-  "Budgets.meterValueOverAbout": "environ {used} sur {limit}",
+  "Budgets.spentAbout": "Environ {amount} dépensé",
   "Budgets.meterLeftAbout": "Reste environ {left}",
   "Budgets.meterNearAbout": "Proche du plafond, reste environ {left}",
   "Budgets.meterOverAbout": "Environ {over} au-dessus du plafond",
-  "Budgets.meterValueTextAbout": "environ {used} sur {limit}, {percent}, reste environ {left}",
+  "Budgets.meterValueTextAbout": "Environ {used} sur {limit}, {percent}, reste environ {left}",
   "Budgets.meterValueTextNearAbout":
-    "environ {used} sur {limit}, {percent}, proche du plafond, reste environ {left}",
-  "Budgets.meterValueTextReachedAbout": "environ {used} sur {limit}, plafond atteint",
+    "Environ {used} sur {limit}, {percent}, proche du plafond, reste environ {left}",
+  "Budgets.meterValueTextReachedAbout": "Environ {used} sur {limit}, plafond atteint",
   "Budgets.meterValueTextOverAbout":
-    "environ {used} sur {limit}, environ {over} au-dessus du plafond",
+    "Environ {used} sur {limit}, environ {over} au-dessus du plafond",
   "BudgetDialog.title": "Plafond de {name}",
   "BudgetDialog.amount": "Plafond mensuel",
   "BudgetDialog.hint":

@@ -322,7 +322,7 @@ describe("BudgetsScreen", () => {
     expect(count("[role=meter]")).toBe(0)
   })
 
-  it("says about before each converted amount, never the limit, and names the newest rate's day once", async () => {
+  it("keeps the figure above a converted bar plain, says about under it and to screen readers, and names the newest rate's day once", async () => {
     const converted = (rows: BudgetRow[]) => ({
       ...defaults.budgets!,
       rows: rows.map((r) => ({ ...r, rateDate: "2026-11-28" })),
@@ -337,16 +337,16 @@ describe("BudgetsScreen", () => {
     })
 
     expect(drawn("food")).toEqual({
-      value: "about €412.00 of €350.00",
+      value: "€412.00 of €350.00",
       line: "About €62.00 over the limit",
-      heard: "about €412.00 of €350.00, about €62.00 over the limit",
+      heard: "About €412.00 of €350.00, about €62.00 over the limit",
     })
     expect(drawn("market")).toEqual({
-      value: "about €300.00 of €350.00, 85%",
+      value: "€300.00 of €350.00, 85%",
       line: "Close to the limit, about €50.00 left",
-      heard: "about €300.00 of €350.00, 85%, close to the limit, about €50.00 left",
+      heard: "About €300.00 of €350.00, 85%, close to the limit, about €50.00 left",
     })
-    expect(text("[data-e2e=budget-rent] [data-e2e=budget-spent]")).toBe("about €900.00 spent")
+    expect(text("[data-e2e=budget-rent] [data-e2e=budget-spent]")).toBe("About €900.00 spent")
     expect(count("[data-e2e=budgets-rates]")).toBe(1)
     expect(text("[data-e2e=budgets-rates]"))
       .toBe("Converted at each day's exchange rate, the latest from Nov 28, 2026")
@@ -358,17 +358,17 @@ describe("BudgetsScreen", () => {
       ]),
     })
     expect(drawn("market")).toEqual({
-      value: "about €100.00 of €350.00, 28%",
+      value: "€100.00 of €350.00, 28%",
       line: "About €250.00 left",
-      heard: "about €100.00 of €350.00, 28%, about €250.00 left",
+      heard: "About €100.00 of €350.00, 28%, about €250.00 left",
     })
-    expect(drawn("rent").heard).toBe("about €350.00 of €350.00, limit reached")
+    expect(drawn("rent").heard).toBe("About €350.00 of €350.00, limit reached")
   })
 
   it("says no about and has no rates line when nothing was converted, or the copy predates rate dates", async () => {
     await mount()
     expect(count("[data-e2e=budgets-rates]")).toBe(0)
-    expect(document.body.textContent).not.toContain("about")
+    expect(document.body.textContent).not.toMatch(/about/i)
 
     // A month saved on the device before rows carried a rate date has none at all.
     const { rateDate: _month, ...saved } = defaults.budgets!
@@ -379,7 +379,7 @@ describe("BudgetsScreen", () => {
       } as BudgetMonth,
     })
     expect(count("[data-e2e=budgets-rates]")).toBe(0)
-    expect(document.body.textContent).not.toContain("about")
+    expect(document.body.textContent).not.toMatch(/about/i)
   })
 
   it("draws only the too-large line on a converted row whose spending is too large", async () => {
