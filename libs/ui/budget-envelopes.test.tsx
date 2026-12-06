@@ -10,7 +10,6 @@ import { render } from "preact"
 import { act } from "preact/test-utils"
 import {
   type BudgetEnvelope,
-  BudgetLimitSource,
   BudgetMethod,
   type BudgetMonth,
   type BudgetRow,
