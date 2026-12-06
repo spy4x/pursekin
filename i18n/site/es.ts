@@ -978,7 +978,7 @@ export default {
     "Cualquier combinación de monedas, además de Bitcoin y Ethereum en una cuenta cripto. Cada movimiento guarda su importe original junto al convertido, y los totales se muestran en la moneda principal del hogar. Las criptomonedas llegan con una transferencia desde otra cuenta que guarda ambos importes, lo que se pagó y lo que entró, y los totales las valoran al precio de hoy de CoinGecko, con su fecha.",
   "HomeFaq.ratesQuestion": "¿De dónde salen los tipos de cambio?",
   "HomeFaq.ratesAnswer":
-    "Del Banco Central Europeo: los consultamos cada día hábil a través de Frankfurter, un servicio público y gratuito. Cada total convertido muestra la fecha de los tipos que usó. Una moneda sin tipo de cambio aparece nombrada y queda fuera del total; nunca se cuenta como 1. En construcción.",
+    "Del Banco Central Europeo: los consultamos cada día hábil a través de Frankfurter, un servicio público y gratuito. Cada total convertido muestra la fecha de los tipos que usó. Una moneda sin tipo de cambio aparece nombrada y queda fuera del total; nunca se cuenta como 1.",
   "HomeFaq.bankQuestion": "¿Pursekin se conecta a mi banco?",
   "HomeFaq.bankAnswer":
     "No. La importación de extractos bancarios está prevista para la primera versión.",
@@ -1005,7 +1005,7 @@ export default {
   "FeaturesHero.note":
     "El resumen del mes aún no está. <status>Mira en qué punto va la reconstrucción</status>.",
   "HomeFaq.useAnswer":
-    "Todavía no. El inicio de sesión, los hogares, la sincronización y las cuentas en cualquier moneda funcionan; los movimientos están en marcha.",
+    "Sí, en tu propio servidor. Las cuentas en cualquier moneda, los ingresos y gastos, las transferencias, las categorías, los presupuestos y los movimientos recurrentes ya funcionan, al instante para todos en el hogar. La importación de extractos bancarios y la nube de pago llegan después.",
   "Catalog.title": "Catálogo",
   "Catalog.intro": "Todo lo que vendemos, con precios, tallas y colores.",
   "Catalog.categories": "Categorías",

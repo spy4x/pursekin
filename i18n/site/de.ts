@@ -970,7 +970,7 @@ export default {
     "Jede Mischung von Währungen, dazu Bitcoin und Ethereum in einem Krypto-Konto. Jede Buchung behält ihren ursprünglichen Betrag neben dem umgerechneten, und Summen erscheinen in der Hauptwährung des Haushalts. Kryptowährungen kommen per Umbuchung von einem anderen Konto dazu, mit beiden Beträgen: was bezahlt wurde und was ankam. Summen bewerten sie zum heutigen Kurs von CoinGecko, mit dessen Datum.",
   "HomeFaq.ratesQuestion": "Woher kommen die Wechselkurse?",
   "HomeFaq.ratesAnswer":
-    "Von der Europäischen Zentralbank, an jedem Werktag über Frankfurter abgerufen, einen kostenlosen öffentlichen Dienst. Jede umgerechnete Summe zeigt das Datum der Kurse, mit denen sie gerechnet wurde. Eine Währung ohne Kurs wird genannt und aus der Summe herausgelassen, nie mit 1 gerechnet. Wird gerade gebaut.",
+    "Von der Europäischen Zentralbank, an jedem Werktag über Frankfurter abgerufen, einen kostenlosen öffentlichen Dienst. Jede umgerechnete Summe zeigt das Datum der Kurse, mit denen sie gerechnet wurde. Eine Währung ohne Kurs wird genannt und aus der Summe herausgelassen, nie mit 1 gerechnet.",
   "HomeFaq.bankQuestion": "Verbindet sich Pursekin mit meiner Bank?",
   "HomeFaq.bankAnswer": "Nein. Der Import von Kontoauszügen ist für die erste Version geplant.",
   "HomeFaq.stopsQuestion": "Was passiert, wenn Pursekin eingestellt wird?",
@@ -996,7 +996,7 @@ export default {
   "FeaturesHero.note":
     "Den Monatsüberblick gibt es noch nicht. <status>Sieh nach, wie weit der Neubau ist</status>.",
   "HomeFaq.useAnswer":
-    "Noch nicht. Anmeldung, Haushalte, Synchronisierung und Konten in jeder Währung funktionieren; Buchungen werden gerade gebaut.",
+    "Ja, auf deinem eigenen Server. Konten in jeder Währung, Einnahmen und Ausgaben, Umbuchungen, Kategorien, Budgets und wiederkehrende Buchungen funktionieren schon heute, live auf den Geräten aller im Haushalt. Der Import von Kontoauszügen und die kostenpflichtige Cloud kommen später.",
   "Catalog.title": "Katalog",
   "Catalog.intro": "Alles, was wir verkaufen, mit Preisen, Größen und Farben.",
   "Catalog.categories": "Kategorien",

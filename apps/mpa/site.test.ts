@@ -619,6 +619,19 @@ describe("the public website", () => {
     for (const question of questions) expect(html).toContain(`>${question}<`)
   })
 
+  it("answers on the home page that what the status card lists as built works today", async () => {
+    const { html } = await page("/")
+    const faq = jsonLdGraph(html).find((entity) => entity["@type"] === "FAQPage")!
+    const answers = faq.mainEntity as { name: string; acceptedAnswer: { text: string } }[]
+    const use = answers.find((answer) => answer.name === `Can I use Pursekin today?`)!
+
+    expect(use.acceptedAnswer.text).toMatch(/^Yes/)
+    for (const built of [`income and expenses`, `transfers`, `categories`, `budgets`]) {
+      expect(use.acceptedAnswer.text).toContain(built)
+    }
+    for (const answer of answers) expect(answer.acceptedAnswer.text).not.toMatch(/being built/i)
+  })
+
   it("describes Pursekin as one product, with one id that the pages about it point at", async () => {
     const home = graphIds(jsonLdGraph((await page("/")).html))
 

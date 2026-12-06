@@ -952,13 +952,13 @@ export default {
   "HomeWays.cloudText": "Not open yet. The same code, run for you, as a paid plan.",
   "HomeFaq.useQuestion": "Can I use Pursekin today?",
   "HomeFaq.useAnswer":
-    "Not yet. Sign-in, households, sync and accounts in any currency work; transactions are being built now.",
+    "Yes, on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets and repeating entries work today, synced live for everyone in the household. Bank statement import and the paid cloud come later.",
   "HomeFaq.currencyQuestion": "Which currencies does it handle?",
   "HomeFaq.currencyAnswer":
     "Any mix of currencies, plus Bitcoin and Ethereum held in a crypto account. Each transaction keeps its original amount next to the converted one, and totals show in the household's main currency. Coins arrive with a transfer from another account that keeps both amounts, what was paid and what came in, and totals value them at today's CoinGecko price, with its date.",
   "HomeFaq.ratesQuestion": "Where do the exchange rates come from?",
   "HomeFaq.ratesAnswer":
-    "From the European Central Bank, fetched each working day through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1. Being built now.",
+    "From the European Central Bank, fetched each working day through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1.",
   "HomeFaq.bankQuestion": "Does Pursekin connect to my bank?",
   "HomeFaq.bankAnswer": "No. Bank statement import is planned for the first version.",
   "HomeFaq.stopsQuestion": "What happens if Pursekin stops?",
