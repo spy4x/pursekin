@@ -155,6 +155,24 @@ describe("SPA keyboard shortcuts", () => {
     expect(rows(null).list.map((row) => row.keys)).not.toContain("u")
   })
 
+  it("opens Assign money with a on a budgets month that takes it, and binds no a elsewhere", () => {
+    let opened = 0
+    const page = spaShortcutRows({
+      navigate: () => {},
+      openShortcuts: () => {},
+      openNewNote: () => {},
+      openNewTransaction: null,
+      activityGroupId: null,
+      budgetsPage: { assign: () => void opened++ },
+    }).filter((row) => row.group === SHORTCUT_GROUPS.page)
+    expect(page.map((row) => [row.keys, row.description])).toEqual([
+      ["a", `Envelopes.assignMoney`],
+    ])
+    page[0].run!()
+    expect(opened).toBe(1)
+    expect(rows(null).list.map((row) => row.keys)).not.toContain("a")
+  })
+
   it("lists search's keys, Undo's and the New note dialog's without binding them here", () => {
     const listed = rows(null).list.filter((row) => !row.run).map((row) => row.keys)
     expect(listed).toEqual(["mod+k", "/", "mod+z", "esc", "enter", "mod+enter"])
@@ -232,6 +250,19 @@ describe("the tag and group pages' commands in the search palette", () => {
     expect(commands?.[0].label).toBe(RU.t(`AppShell.deleteTag`))
     expect(commands?.[0].englishWords).toEqual(["Delete this tag"])
     expect(commands?.[0].aliases).toContain("удалить метку")
+  })
+
+  it("offer the budgets page's Assign money and Change budgeting method only while it offers them", () => {
+    const both = { assign: noop, changeMethod: noop }
+    const commands = pageCommands(RU, { ...closed, budgets: both }, [])
+    expect(commands?.map((c) => c.id)).toEqual(["budgets-assign", "budgets-method"])
+    expect(commands?.map((c) => c.englishWords)).toEqual([
+      ["Assign money"],
+      ["Change budgeting method"],
+    ])
+    expect(pageCommands(RU, { ...closed, budgets: { changeMethod: noop } }, [])?.map((c) => c.id))
+      .toEqual(["budgets-method"])
+    expect(pageCommands(RU, { ...closed, budgets: {} }, [])).toEqual([])
   })
 
   it("offer a tag page that offers nothing an empty This page", () => {
@@ -346,9 +377,11 @@ describe("runActionCommand", () => {
 const EN = createTranslator({ language: `en`, catalogs: [{ source: app }] })
 
 /** The palette's commands, with every submenu's rows, for the shortcut rows of one page. */
-function commandsFor(page: "none" | "overview" | "benchmark") {
+function commandsFor(page: "none" | "overview" | "benchmark" | "budgets") {
   const navigated: string[] = []
+  const budgets = page === "budgets" ? { assign: () => {}, changeMethod: () => {} } : null
   const list = spaShortcutRows({
+    budgetsPage: budgets,
     navigate: (href) => void navigated.push(href),
     openShortcuts: () => {},
     openNewNote: () => {},
@@ -357,7 +390,12 @@ function commandsFor(page: "none" | "overview" | "benchmark") {
     overviewPage: page === "overview" ? { openRange: () => {}, openCustomise: () => {} } : null,
     benchmarkPage: page === "benchmark",
   })
-  const open = { overview: page === "overview", benchmark: page === "benchmark", noteEditor: null }
+  const open = {
+    overview: page === "overview",
+    benchmark: page === "benchmark",
+    noteEditor: null,
+    budgets,
+  }
   const commands = paletteCommands({
     t: EN,
     locale: `en`,
@@ -377,7 +415,7 @@ function commandsFor(page: "none" | "overview" | "benchmark") {
 }
 
 describe("the palette and the keyboard shortcuts", () => {
-  for (const page of ["none", "overview", "benchmark"] as const) {
+  for (const page of ["none", "overview", "benchmark", "budgets"] as const) {
     it(`has a command for the keys of every shortcut that acts (page: ${page})`, () => {
       const { list, commands } = commandsFor(page)
       const missing = list.filter((row) => row.run)

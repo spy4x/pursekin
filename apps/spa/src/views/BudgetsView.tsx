@@ -9,7 +9,6 @@ import { amountDecimals } from "@domain/money"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { formatMoney } from "@spy4x/platform/universal/money"
-import type { Translator } from "@spy4x/platform/universal/i18n"
 import { currentPeriod, periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
 import { type BudgetActions, BudgetsScreen } from "@ui/budgets-screen.tsx"
 import type { AssignActions } from "@ui/budget-envelopes.tsx"
@@ -18,11 +17,12 @@ import { GROUP_PATHS } from "@ui/progressive.tsx"
 import { useAppText } from "@ui/i18n.ts"
 import { billingStore } from "../state/billing.ts"
 import { budgetMethodStore } from "../state/budget-method.ts"
-import { budgetsStore, type BudgetsStore } from "../state/budgets.ts"
+import { budgetsStore } from "../state/budgets.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { toasts } from "../state/toasts.ts"
 import { categoryRow } from "./CategoriesView.tsx"
+import { announceInterruption } from "./budget-interruption.ts"
 import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
 import type { BudgetsPageActions } from "./shortcuts.ts"
 
@@ -30,29 +30,6 @@ import type { BudgetsPageActions } from "./shortcuts.ts"
 export const budgetsPageActions = signal<BudgetsPageActions | null>(null)
 
 const online = createOnlineStatus()
-
-/**
- * Says once that a partner's method switch closed a dialog unsaved, then forgets it. The month
- * already redrew in its new method.
- */
-export function announceInterruption(
-  store: Pick<BudgetsStore, "interrupted">,
-  t: Translator<string>,
-): void {
-  const method = store.interrupted.value
-  if (method === null) return
-  store.interrupted.value = null
-  toasts.info({
-    id: `budgets-method-changed`,
-    title: t.t(`BudgetMethod.label`),
-    body: t.t(
-      method === BudgetMethod.ENVELOPES
-        ? `Envelopes.interruptedEnvelopes`
-        : `Envelopes.interruptedLimits`,
-    ),
-    dataE2E: "budgets-method-changed",
-  })
-}
 
 /**
  * Wires the budgets page to its store for `/budgets`: one month of the selected household's
@@ -88,7 +65,7 @@ export function BudgetsView() {
     if (billingStore.current.value?.groupId !== groupId) void billingStore.load(groupId)
   }, [groupId])
   const interrupted = store.interrupted.value
-  useEffect(() => announceInterruption(store, t), [interrupted])
+  useEffect(() => announceInterruption(store.interrupted, t, toasts), [interrupted])
   const canWrite = membership ? canMutateNotes(membership.role) : false
   const canChangeMethod = membership ? canRename(membership.role) : false
   const current = billingStore.current.value

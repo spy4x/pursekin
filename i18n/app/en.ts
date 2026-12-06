@@ -2698,8 +2698,7 @@ export default {
   "Budgets.savedBody":
     "Can't reach the server. Showing the budgets saved on this device: {time}. Spending and limits changed since then are missing.",
   "Budgets.emptyTitle": "Add an expense category first",
-  "Budgets.emptyText":
-    "Each expense category becomes an envelope, like groceries or rent.",
+  "Budgets.emptyText": "Each expense category becomes an envelope, like groceries or rent.",
   "Budgets.emptyAction": "Add category",
   "Budgets.emptyViewer": "No expense categories yet",
   "Budgets.noLimits": "Set a monthly limit on a category to see how much is left.",

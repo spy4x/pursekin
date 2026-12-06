@@ -65,9 +65,11 @@ export interface AssignActions {
 export const ASSIGN_MONEY_ACTION = `assign-money`
 
 /** The category's envelope figures as one figure each, or `null` when any is past the safe range. */
-function figuresOf(envelope: BudgetEnvelope | undefined): Required<
-  { [key in keyof BudgetEnvelope]: number }
-> | null {
+function figuresOf(envelope: BudgetEnvelope | undefined):
+  | Required<
+    { [key in keyof BudgetEnvelope]: number }
+  >
+  | null {
   const figures = envelope ?? { assigned: 0, movedIn: 0, movedOut: 0, spent: 0, available: 0 }
   const values = Object.values(figures)
   return values.some((value) => value === null)
@@ -319,15 +321,13 @@ function EnvelopeRow(
         )}
         {figures && (
           <span class="pc-num text-xs text-muted" data-e2e="envelope-figures">
-            {empty
-              ? t.t(`Envelopes.nothing`)
-              : [
-                t.t(`Envelopes.assignedSpent`, {
-                  assigned: isolate(money(figures.assigned)),
-                  spent: isolate(money(figures.spent)),
-                }),
-                ...moved!,
-              ].join(` · `)}
+            {empty ? t.t(`Envelopes.nothing`) : [
+              t.t(`Envelopes.assignedSpent`, {
+                assigned: isolate(money(figures.assigned)),
+                spent: isolate(money(figures.spent)),
+              }),
+              ...moved!,
+            ].join(` · `)}
           </span>
         )}
       </div>
@@ -376,12 +376,15 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
   const currency = budgets.baseCurrency
   const row = budgets.rows.find((candidate) => candidate.categoryId === form.categoryId)
   const name = form.categoryId ? named.get(form.categoryId)?.name ?? `` : ``
-  const parent = row !== undefined && budgets.rows.some((other) => other.parentId === row.categoryId)
+  const parent = row !== undefined &&
+    budgets.rows.some((other) => other.parentId === row.categoryId)
   const available = row?.envelope?.available ?? null
   const ready = budgets.readyToAssign ?? null
   const delta = form.base === null ? null : (form.amount ?? 0) - form.base
   const placed = placeCategories(
-    [...named.values()].filter((category) => budgets.rows.some((r) => r.categoryId === category.id)),
+    [...named.values()].filter((category) =>
+      budgets.rows.some((r) => r.categoryId === category.id)
+    ),
     t.language,
   )
   const amountRow = useRef<HTMLDivElement>(null)
@@ -496,7 +499,13 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
                 navigate={props.navigate}
               />
             )
-            : <ErrorState message={messageText(t, form.error)} focusOnAppear dataE2E="assign-error" />}
+            : (
+              <ErrorState
+                message={messageText(t, form.error)}
+                focusOnAppear
+                dataE2E="assign-error"
+              />
+            )}
           <DialogActions>
             <Button type="button" variant="ghost" onClick={actions.onCancel}>
               {t.t(`BudgetDialog.cancel`)}

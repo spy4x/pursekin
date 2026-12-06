@@ -195,7 +195,11 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   const open = form !== null || confirming || assignForm !== null
   useEffect(() => {
     if (open || returnTo === null) return
-    page.current?.querySelector<HTMLElement>(`[data-budget-action="${returnTo}"]`)?.focus()
+    // A partner's method switch can take the button away with its mode: the heading takes focus.
+    const target = page.current?.querySelector<HTMLElement>(`[data-budget-action="${returnTo}"]`) ??
+      page.current?.querySelector<HTMLElement>(`h1`)
+    if (target && !target.matches(`button, a`)) target.tabIndex = -1
+    target?.focus()
     setReturnTo(null)
   }, [open, returnTo, budgets])
   const period = periodOf(PeriodUnit.Month, `${props.month}-01`)
