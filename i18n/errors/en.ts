@@ -259,7 +259,7 @@ export default {
     "There's no exchange rate for this date yet. Enter the amount in the account's currency too.",
   "Reason.CURRENCY_LOCKED": "This account already has transactions, so its currency can't change.",
   "Reason.KIND_LOCKED":
-    "This category already has transactions, so it can't switch between expense and income.",
+    "Transactions or repeating entries already use this category, so it can't switch between expense and income.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "This account has transactions, so it can't be deleted. Archive it instead.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":

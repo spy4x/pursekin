@@ -286,7 +286,7 @@ export default {
   "Reason.CURRENCY_LOCKED":
     "Dieses Konto hat schon Buchungen, deshalb lässt sich seine Währung nicht mehr ändern.",
   "Reason.KIND_LOCKED":
-    "Diese Kategorie hat schon Buchungen, deshalb kann sie nicht zwischen Ausgaben und Einnahmen wechseln.",
+    "Buchungen oder wiederkehrende Buchungen nutzen diese Kategorie schon, deshalb kann sie nicht zwischen Ausgaben und Einnahmen wechseln.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "Dieses Konto hat Buchungen und lässt sich nicht löschen. Archiviere es stattdessen.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":

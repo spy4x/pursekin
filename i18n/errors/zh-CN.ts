@@ -228,7 +228,7 @@ export default {
   "Reason.CATEGORY_KIND_MISMATCH": "支出需要选择支出分类，请选择其他分类。",
   "Reason.NO_RATE": "这个日期还没有汇率，请同时填写账户货币的金额。",
   "Reason.CURRENCY_LOCKED": "这个账户已有交易，无法再更改货币。",
-  "Reason.KIND_LOCKED": "这个分类已有交易，无法在支出和收入之间切换。",
+  "Reason.KIND_LOCKED": "已有交易或定期交易使用这个分类，无法在支出和收入之间切换。",
   "Reason.ACCOUNT_HAS_TRANSACTIONS": "这个账户有交易，无法删除。请改为归档。",
   "Reason.ACCOUNT_HAS_RECURRING_RULES": "有定期交易使用这个账户，无法删除。请改为归档。",
   "Reason.RECURRING_RULE_NOT_FOUND": "这笔定期交易已不存在。",

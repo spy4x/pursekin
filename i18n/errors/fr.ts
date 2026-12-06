@@ -285,7 +285,7 @@ export default {
     "Il n’y a pas encore de taux de change pour cette date. Indiquez aussi le montant dans la devise du compte.",
   "Reason.CURRENCY_LOCKED": "Ce compte a déjà des opérations : sa devise ne peut plus changer.",
   "Reason.KIND_LOCKED":
-    "Cette catégorie a déjà des opérations : elle ne peut plus passer des dépenses aux revenus, ni l’inverse.",
+    "Des opérations ou des opérations récurrentes utilisent déjà cette catégorie : elle ne peut plus passer des dépenses aux revenus, ni l’inverse.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "Ce compte a des opérations : il ne peut pas être supprimé. Archivez-le plutôt.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
