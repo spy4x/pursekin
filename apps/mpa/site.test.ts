@@ -1057,7 +1057,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-05T00:00:00.000Z",
+      "/privacy": "2026-12-06T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
   })

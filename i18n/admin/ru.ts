@@ -2588,6 +2588,9 @@ export default {
     "many": "{count} операций с метками",
     "other": "{count} операции с метками",
   },
+  "AdminEntries.byBotDay": "Бот в Telegram, последние 30 дней",
+  "AdminEntries.botNone": "Операций через бота нет",
+  "AdminEntries.botNoneHint": "Здесь по дням считаются операции, сохранённые в боте Telegram.",
   "AdminNav.transfers": "Переводы",
   "AdminTransfers.title": "Переводы",
   "AdminTransfers.subtitle":

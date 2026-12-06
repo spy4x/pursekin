@@ -206,6 +206,12 @@ the webhook handling come from `@spy4x/integrations/telegram`.
 Seed keeps the Telegram user id only: no Telegram name and no messages. The person's data export
 ([data-export.md](data-export.md)) lists it with the time it was linked.
 
+Pursekin also counts each expense, income and transfer the bot saves, in `bot_entries`: the entry's
+id, its kind and the time, keyed by the id so a second Save counts nothing twice
+(`libs/server/transactions/bot-entries.ts`). No amount, account, category, household or person, so
+the row is in no data export, and it stays when the entry is deleted. The admin Entries page shows
+the count per day over the last 30 days.
+
 A product that turns the bot on adds it to its privacy page, for example: "Your Telegram user ID (a
 number, not your phone number), only if you link Telegram. Unlinking removes it." Seed's own demo
 runs without a bot, so its page does not list it.

@@ -26,6 +26,7 @@ import {
 } from "@domain/groups"
 import { DEFAULT_PREFERENCES, LANGUAGES, UserMFAStatus } from "@domain/identity"
 import {
+  BotEntryKind,
   type Transaction,
   TransactionCreateCommand,
   TransactionKind,
@@ -34,6 +35,7 @@ import {
 import { translatorFor } from "@server/telegram/words.ts"
 import { TEST_FREE_PLAN, TEST_PLANS, testUsage } from "../../../libs/domain/billing/test-plans.ts"
 import { MemoryAccountRepository } from "../_testing/memory-accounts.ts"
+import { memoryBotEntries } from "../_testing/memory-bot-entries.ts"
 import { MemoryCategoryRepository } from "../_testing/memory-categories.ts"
 import { MemoryTransactionRepository } from "../_testing/memory-transactions.ts"
 import { createSessionGate } from "../cqrs/session-gate.ts"
@@ -303,13 +305,14 @@ function entryBot(options: Options = {}) {
   }
   const telegram = fakeTelegram()
   const store = memoryStore()
+  const botEntries = memoryBotEntries()
   const bot = createSeedBot({
     client: telegram.client,
     username: `pursekin_bot`,
     store,
     webAppUrl: `https://app.example.com`,
     links,
-    product: createTelegramProduct({ queryBus, commandBus, store }),
+    product: createTelegramProduct({ queryBus, commandBus, store, botEntries }),
   })
 
   /** The buttons of the last message the bot sent or edited with buttons. */
@@ -340,6 +343,8 @@ function entryBot(options: Options = {}) {
     accounts,
     transactions,
     entries,
+    /** What the bot recorded for the operators' count of bot entries, in order. */
+    counted: botEntries.calls,
     selected,
     buttons,
     data,
@@ -508,6 +513,7 @@ describe(`/expense and /income in the Telegram bot`, () => {
       expect(bot.sent()).toEqual([
         `Expense: $12.50 · ${iso(`Cash`)} · ${iso(`Groceries`)} · today\n${EN.saved}`,
       ])
+      expect(bot.counted).toEqual([{ id: saved.id, kind: BotEntryKind.EXPENSE }])
     })
 
     it(`follows only the person's own last entry of the command's kind`, async () => {
@@ -791,6 +797,7 @@ describe(`/expense and /income in the Telegram bot`, () => {
 
       expect(bot.sent().at(-1)).toBe(EN.notMember)
       expect(bot.entries()).toHaveLength(1)
+      expect(bot.counted).toEqual([])
     })
 
     it(`gives a removed member nothing from the household they left`, async () => {
@@ -928,6 +935,8 @@ describe(`/expense and /income in the Telegram bot`, () => {
       )
       expect(bot.entries()).toHaveLength(2)
       expect(bot.store.values.size).toBe(0)
+      // Recorded again under the same id: the count's table keeps it once.
+      expect(bot.counted).toEqual([{ id: draft.id, kind: BotEntryKind.EXPENSE }])
     })
 
     it(`takes the buttons off the summary once saved`, async () => {
@@ -958,6 +967,7 @@ describe(`/expense and /income in the Telegram bot`, () => {
           categoryId: bot.f.salary.id,
         } satisfies Partial<Transaction>,
       )
+      expect(bot.counted).toEqual([{ id: bot.entries().at(-1)!.id, kind: BotEntryKind.INCOME }])
     })
   })
 })

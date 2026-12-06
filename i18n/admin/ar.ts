@@ -2703,6 +2703,9 @@ export default {
     "many": "{count} معاملة موسومة",
     "other": "{count} معاملة موسومة",
   },
+  "AdminEntries.byBotDay": "بوت Telegram، آخر 30 يومًا",
+  "AdminEntries.botNone": "لا معاملات عبر البوت",
+  "AdminEntries.botNoneHint": "تُحسب هنا يومًا بيوم المعاملات المحفوظة في بوت Telegram.",
   "AdminNav.transfers": "التحويلات",
   "AdminTransfers.title": "التحويلات",
   "AdminTransfers.subtitle":

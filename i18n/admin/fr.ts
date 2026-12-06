@@ -2531,6 +2531,10 @@ export default {
     "many": "{count} d’opérations étiquetées",
     "other": "{count} opérations étiquetées",
   },
+  "AdminEntries.byBotDay": "Bot Telegram, 30 derniers jours",
+  "AdminEntries.botNone": "Aucune opération via le bot",
+  "AdminEntries.botNoneHint":
+    "Les opérations enregistrées dans le bot Telegram sont comptées ici par jour.",
   "AdminNav.transfers": "Virements",
   "AdminTransfers.title": "Virements",
   "AdminTransfers.subtitle":
