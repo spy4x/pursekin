@@ -1,6 +1,6 @@
 /**
  * The operator area's read over entries: counts per month and per household, how many entries have
- * a tag, and the latest entry day. No amount, currency, memo, account, category, tag name or person
+ * a tag, the latest entry day, and how many entries the Telegram bot saved per day. No amount, currency, memo, account, category, tag name or person
  * leaves here: they say what a household spends and on what (product.md §5). Reads no environment
  * and imports no singleton.
  *
@@ -9,6 +9,7 @@
 
 import type postgres from "postgres"
 import {
+  ADMIN_BOT_DAYS,
   ADMIN_ENTRIES_HOUSEHOLD_LIMIT,
   ADMIN_ENTRIES_MONTHS,
   type AdminEntriesOverview,
@@ -17,7 +18,7 @@ import {
 /**
  * Counts every household's live entries as {@link AdminEntriesOverview}.
  *
- * @param today `YYYY-MM-DD`, the day whose month comes last. Default: the database's day in UTC.
+ * @param today `YYYY-MM-DD`, the day whose month and whose bot entries come last. Default: the database's day in UTC.
  */
 export async function readAdminEntries(
   sql: postgres.Sql,
@@ -37,8 +38,8 @@ export async function readAdminEntries(
   // Whether entry `t` has a tag. EXISTS counts an entry once however many tags it has, where a
   // join would count it once per tag; a deleted entry keeps its links, so callers filter it out.
   const tagged = sql`EXISTS (SELECT 1 FROM transaction_tags tt WHERE tt.transaction_id = t.id)`
-  const [[totals], monthRows, households] = await Promise.all([
-    sql<Omit<AdminEntriesOverview, "months" | "topHouseholds">[]>`
+  const [[totals], monthRows, households, botDays] = await Promise.all([
+    sql<Omit<AdminEntriesOverview, "months" | "topHouseholds" | "botDays">[]>`
       SELECT
         COUNT(*)::int AS entries,
         COUNT(DISTINCT t.group_id)::int AS households,
@@ -94,6 +95,22 @@ export async function readAdminEntries(
       FROM per_group p JOIN groups g ON g.id = p.group_id
       ORDER BY p.recent DESC, p.entries DESC, p.group_id
     `,
+    // The last days in UTC, oldest first, made in SQL so a day without bot entries is still a row.
+    // A bot entry counts on the UTC day it was saved, even when the entry was deleted since.
+    sql<AdminEntriesOverview["botDays"]>`
+      WITH days AS (
+        SELECT (
+          COALESCE(${today ?? null}::date, (now() AT TIME ZONE 'UTC')::date) - step
+        )::date AS day
+        FROM generate_series(0, ${ADMIN_BOT_DAYS - 1}::int) AS step
+      )
+      SELECT to_char(d.day, 'YYYY-MM-DD') AS day, COUNT(b.id)::int AS entries
+      FROM days d
+      LEFT JOIN bot_entries b ON b.created_at >= d.day::timestamp AT TIME ZONE 'UTC'
+        AND b.created_at < (d.day + 1)::timestamp AT TIME ZONE 'UTC'
+      GROUP BY d.day
+      ORDER BY d.day
+    `,
   ])
   return {
     ...totals,
@@ -101,5 +118,6 @@ export async function readAdminEntries(
     topHouseholds: households.map((
       { groupId, groupName, entries, taggedEntries, months, lastEntryDate },
     ) => ({ groupId, groupName, entries, taggedEntries, months, lastEntryDate })),
+    botDays: botDays.map(({ day, entries }) => ({ day, entries })),
   }
 }

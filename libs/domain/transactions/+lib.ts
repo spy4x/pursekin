@@ -1302,6 +1302,33 @@ export const ADMIN_ENTRIES_MONTHS = 6
 /** How many households the operator's entries page lists, the busiest in those months. */
 export const ADMIN_ENTRIES_HOUSEHOLD_LIMIT = 20
 
+/** How many UTC days the operator's chart of bot entries covers, today included. */
+export const ADMIN_BOT_DAYS = 30
+
+/** What an entry the Telegram bot saved was, the one thing kept about it besides its time. */
+export enum BotEntryKind {
+  EXPENSE = 1,
+  INCOME = 2,
+  TRANSFER = 3,
+}
+
+/**
+ * Where the Telegram bot counts each entry it saves, so operators see how much the bot is used
+ * (spy4x/pursekin#489). Keeps the entry's id, kind and time: no amount, account, category,
+ * household or person.
+ */
+export interface BotEntryLog {
+  /** Counts entry `id` once, however often a repeated Save records it again. */
+  record(id: string, kind: BotEntryKind): Promise<void>
+}
+
+/** One UTC day of {@link AdminEntriesOverview.botDays}: how many entries the bot saved. */
+export interface AdminBotDay {
+  /** `YYYY-MM-DD`. */
+  day: string
+  entries: number
+}
+
 /** One calendar month of {@link AdminEntriesOverview}, by the entries' own date. */
 export interface AdminEntriesMonth {
   /** `YYYY-MM`. */
@@ -1346,5 +1373,11 @@ export interface AdminEntriesOverview {
    * first, then the most entries overall, then by id.
    */
   topHouseholds: AdminEntriesHousehold[]
+  /**
+   * Entries saved through the Telegram bot per UTC day of saving, oldest first, the last
+   * {@link ADMIN_BOT_DAYS} days ending today, each present. An entry deleted later still counts:
+   * this measures use of the bot, not the ledger.
+   */
+  botDays: AdminBotDay[]
 }
 // #endregion Admin
