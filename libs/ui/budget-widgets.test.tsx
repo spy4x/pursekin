@@ -202,6 +202,13 @@ describe("the overview's budgets widget", () => {
     expect(drawn.link.getAttribute("href")).toBe("/budgets?group=g-a&month=2026-11")
   })
 
+  it("takes a number's height when the month has no budgets, and its widget's own with any", () => {
+    const draw = BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month].draw
+
+    expect(draw(result([bareRow(FOOD, 4000)]), CONTEXT).size).toBe("stat")
+    expect(draw(result([limitRow(FOOD, 500, 500)]), CONTEXT).size).toBe(undefined)
+  })
+
   it("names a currency with no rate instead of a sentence that would be untrue", () => {
     const drawn = card(result([
       limitRow(FOOD, 58000, 50000, { leftOut: ["VND"] }),

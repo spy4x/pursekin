@@ -572,8 +572,9 @@ function OverviewWidgetCard(
       // Fills its grid cell, so the cards of a row share one height and their figures line up.
       class="h-full"
       title={t.t(widget.titleKey)}
-      // An empty chart is one line: it takes a number's height, not the chart's.
-      size={drawing?.status === "empty" ? "stat" : widget.size}
+      // An empty chart is one line: it takes a number's height, not the chart's. A drawing that
+      // needs less than its widget's height says so.
+      size={drawing?.size ?? (drawing?.status === "empty" ? "stat" : widget.size)}
       status={drawing ? drawing.status : load.status === "error" ? "error" : "loading"}
       caption={savedAt === null
         ? drawing?.caption

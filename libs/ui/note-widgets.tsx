@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact"
 import { changeText } from "@spy4x/preact-charts/change"
 import { LineChart } from "@spy4x/preact-charts/line-chart"
 import { niceStep, ticks } from "@spy4x/preact-charts/scales"
-import { WidgetStat } from "@spy4x/preact-ui/widget-card"
+import { type WidgetSize, WidgetStat } from "@spy4x/preact-ui/widget-card"
 import type { Formatters } from "@spy4x/time/format"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { CountWidgetResult, OverviewPeriods, SeriesWidgetResult } from "@domain/groups"
@@ -39,6 +39,8 @@ export interface WidgetDrawing {
   content?: ComponentChildren
   /** The `app` catalog key of what an empty widget says. */
   emptyKey?: string
+  /** The card's height when the drawing needs less than its widget's: a short note in a chart's card. */
+  size?: WidgetSize
 }
 
 /**

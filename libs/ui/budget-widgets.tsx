@@ -129,9 +129,14 @@ export const BUDGET_WIDGET_VIEWS: Readonly<Record<string, WidgetView>> = {
   [BUDGET_WIDGET_IDS.month]: {
     loadingKey: `BudgetWidgets.loading`,
     errorKey: `BudgetWidgets.error`,
-    draw: (data, context) => ({
-      status: "ready",
-      content: <BudgetBody result={data as BudgetWidgetResult} context={context} />,
-    }),
+    draw: (data, context) => {
+      const result = data as BudgetWidgetResult
+      return {
+        status: "ready",
+        // With no budgets the card is a line and a link: a number's height, not the bars'.
+        ...(budgetStanding(result.budgets).total === 0 && { size: "stat" as const }),
+        content: <BudgetBody result={result} context={context} />,
+      }
+    },
   },
 }
