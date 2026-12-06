@@ -200,12 +200,12 @@ function MethodDialog(
                 onChange={() => props.onChoose(method)}
                 aria-describedby={`budget-method-hint-${method}`}
                 labelClass="min-h-11 items-start! py-2"
-                class="mt-0.5"
+                class="mt-1"
                 data-e2e={`budget-method-${
                   method === BudgetMethod.LIMITS ? "limits" : "envelopes"
                 }`}
               >
-                <span class="flex flex-col gap-0.5">
+                <span class="flex flex-col gap-1">
                   <span class="font-medium">{methodName(t, method)}</span>
                   <span id={`budget-method-hint-${method}`} class="text-sm font-normal text-muted">
                     {t.t(hint)}
@@ -217,7 +217,7 @@ function MethodDialog(
           {!inUse && (
             <div class="text-sm" data-e2e="budget-method-effects">
               <p class="font-medium">{t.t(`BudgetMethod.from`, { month })}</p>
-              <ul class="mt-1 list-disc space-y-1 ps-5">
+              <ul class="mt-1 list-disc space-y-1 ps-6">
                 {methodEffects(t, view, choice).map((effect) => <li key={effect}>{effect}</li>)}
               </ul>
             </div>

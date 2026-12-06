@@ -520,8 +520,7 @@ export interface BudgetMonth {
   archivedEnvelopes?: ArchivedEnvelope[]
   /**
    * The newest of its rows' {@link BudgetRow.rateDate}, `null` when no row converted anything. The
-   * envelope screen has no rates line yet (#525), so the envelope figures' conversions do not count
-   * here.
+   * envelope screen has no rates line yet, so the envelope figures' conversions do not count here.
    */
   rateDate: string | null
 }
