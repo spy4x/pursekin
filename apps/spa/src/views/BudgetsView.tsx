@@ -1,29 +1,67 @@
+import { signal } from "@preact/signals"
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
+import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { entitlementsOf } from "@domain/billing"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
+import { BudgetMethod } from "@domain/budgets"
+import { canMutateNotes, canRename, groupTimeZone } from "@domain/groups"
 import { amountDecimals } from "@domain/money"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { formatMoney } from "@spy4x/platform/universal/money"
+import type { Translator } from "@spy4x/platform/universal/i18n"
 import { currentPeriod, periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
 import { type BudgetActions, BudgetsScreen } from "@ui/budgets-screen.tsx"
+import type { AssignActions } from "@ui/budget-envelopes.tsx"
+import { CHOOSE_METHOD_QUERY } from "@ui/budget-method.tsx"
+import { GROUP_PATHS } from "@ui/progressive.tsx"
 import { useAppText } from "@ui/i18n.ts"
 import { billingStore } from "../state/billing.ts"
-import { budgetsStore } from "../state/budgets.ts"
+import { budgetMethodStore } from "../state/budget-method.ts"
+import { budgetsStore, type BudgetsStore } from "../state/budgets.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { toasts } from "../state/toasts.ts"
 import { categoryRow } from "./CategoriesView.tsx"
 import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
+import type { BudgetsPageActions } from "./shortcuts.ts"
+
+/** The budgets page's palette commands and its `a`, while it offers them; `null` elsewhere. */
+export const budgetsPageActions = signal<BudgetsPageActions | null>(null)
+
+const online = createOnlineStatus()
+
+/**
+ * Says once that a partner's method switch closed a dialog unsaved, then forgets it. The month
+ * already redrew in its new method.
+ */
+export function announceInterruption(
+  store: Pick<BudgetsStore, "interrupted">,
+  t: Translator<string>,
+): void {
+  const method = store.interrupted.value
+  if (method === null) return
+  store.interrupted.value = null
+  toasts.info({
+    id: `budgets-method-changed`,
+    title: t.t(`BudgetMethod.label`),
+    body: t.t(
+      method === BudgetMethod.ENVELOPES
+        ? `Envelopes.interruptedEnvelopes`
+        : `Envelopes.interruptedLimits`,
+    ),
+    dataE2E: "budgets-method-changed",
+  })
+}
 
 /**
  * Wires the budgets page to its store for `/budgets`: one month of the selected household's
  * expense categories, the current month in the household's time zone first. Whoever may write
- * notes may change limits; a viewer reads them. The plan is read once per household, and while it
- * is unknown setting stays offered: the server refuses it if the plan does not allow it. The
- * overview's budgets card links here with its household (`useLinkedGroup`) and its month
- * (`useLinkedMonth`), which opens that month once and leaves the address.
+ * notes may change limits and assign money; a viewer reads them. The plan is read once per
+ * household, and while it is unknown setting stays offered: the server refuses it if the plan does
+ * not allow it. The overview's budgets card links here with its household (`useLinkedGroup`) and
+ * its month (`useLinkedMonth`), which opens that month once and leaves the address. The method in
+ * the current month comes from the method store, so a past month under the other method says so.
  */
 export function BudgetsView() {
   const [, navigate] = useLocation()
@@ -46,14 +84,24 @@ export function BudgetsView() {
     if (!groupId) return
     void store.open(groupId, month)
     void categoriesStore.open(groupId)
+    void budgetMethodStore.open(groupId)
     if (billingStore.current.value?.groupId !== groupId) void billingStore.load(groupId)
   }, [groupId])
+  const interrupted = store.interrupted.value
+  useEffect(() => announceInterruption(store, t), [interrupted])
   const canWrite = membership ? canMutateNotes(membership.role) : false
+  const canChangeMethod = membership ? canRename(membership.role) : false
   const current = billingStore.current.value
   const billing = current?.groupId === groupId ? current.billing : null
   const monthName = (at: string) => periodLabel(periodOf(PeriodUnit.Month, `${at}-01`), t.language)
   const nameOf = (categoryId: string) =>
     isolate(categoriesStore.categories.value.find((item) => item.id === categoryId)?.name ?? "")
+  const budgets = store.groupId.value === groupId ? store.budgets.value : null
+  const methodView = budgetMethodStore.groupId.value === groupId
+    ? budgetMethodStore.view.value
+    : null
+  const assignable = canWrite && budgets?.method === BudgetMethod.ENVELOPES &&
+    month >= thisMonth && store.savedAt.value === null
 
   const actions: BudgetActions = {
     onEdit: store.startEdit,
@@ -97,6 +145,52 @@ export function BudgetsView() {
     },
   }
 
+  const assignActions: AssignActions = {
+    onAssign: store.startAssign,
+    onChooseCategory: store.chooseAssignCategory,
+    onChange: store.changeAssign,
+    onCancel: store.closeAssign,
+    async onSave() {
+      const categoryId = store.assignForm.value?.categoryId
+      const assigned = await store.assign()
+      const after = store.budgets.value
+      const available = after?.rows.find((row) => row.categoryId === categoryId)?.envelope
+        ?.available
+      if (assigned && categoryId && after) {
+        const money = (amount: number | null | undefined) =>
+          typeof amount === "number"
+            ? isolate(formatMoney(amount, after.baseCurrency, format.locale, {
+              decimals: amountDecimals(after.baseCurrency),
+            }))
+            : t.t(`Envelopes.tooLarge`)
+        toasts.success({
+          id: `budget-assigned`,
+          title: t.t(`BudgetsView.assignedTitle`, { name: nameOf(categoryId) }),
+          body: t.t(`BudgetsView.assigned`, {
+            available: money(available),
+            ready: money(after.readyToAssign),
+          }),
+          dataE2E: "budget-assigned",
+        })
+      }
+      return assigned
+    },
+  }
+
+  // The palette's commands and `a`: Assign money while the month takes assignments here, and
+  // Change budgeting method for an admin or the owner.
+  const assignNow = assignable && online.online.value
+  useEffect(() => {
+    if (!groupId || (!assignNow && !canChangeMethod)) return
+    budgetsPageActions.value = {
+      ...(assignNow && { assign: () => store.startAssign(null) }),
+      ...(canChangeMethod && {
+        changeMethod: () => navigate(`${GROUP_PATHS.settings(groupId)}?${CHOOSE_METHOD_QUERY}`),
+      }),
+    }
+    return () => budgetsPageActions.value = null
+  }, [groupId, assignNow, canChangeMethod])
+
   return (
     <BudgetsScreen
       group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
@@ -104,7 +198,7 @@ export function BudgetsView() {
       now={now}
       timeZone={timeZone}
       onMonth={(next) => groupId && void store.open(groupId, next)}
-      budgets={store.groupId.value === groupId ? store.budgets.value : null}
+      budgets={budgets}
       categories={categoriesStore.categories.value.map(categoryRow)}
       loading={store.loading.value || groupsStore.loading.value || groupId === null}
       error={store.error.value}
@@ -117,6 +211,10 @@ export function BudgetsView() {
       form={store.form.value}
       saving={store.saving.value}
       actions={canWrite ? actions : undefined}
+      assignForm={store.assignForm.value}
+      assignActions={canWrite && online.online.value ? assignActions : undefined}
+      currentMethod={methodView?.method ?? null}
+      canChangeMethod={canChangeMethod}
       navigate={navigate}
     />
   )

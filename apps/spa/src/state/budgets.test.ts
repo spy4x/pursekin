@@ -5,6 +5,7 @@ import {
   BudgetBand,
   type BudgetLimit,
   BudgetLimitSource,
+  BudgetMethod,
   type BudgetMonth,
   type BudgetRow,
 } from "@domain/budgets"
@@ -338,5 +339,154 @@ describe("budgets store", () => {
     refuse(new Error("Down"))
     await store.remove()
     expect(store.form.value?.error).toBe(BUDGET_MESSAGES.remove)
+  })
+})
+
+/** An envelope row: `assigned` is the envelope's total, its subcategories' included. */
+function envelopeRow(categoryId: string, assigned: number, parentId: string | null = null) {
+  return row(categoryId, null, {
+    parentId,
+    envelope: { assigned, movedIn: 0, movedOut: 0, spent: 0, available: assigned },
+  })
+}
+
+/**
+ * A fake server in envelope mode for 2026-12: `assigned` holds each category's own amount, and
+ * a parent's envelope sums its children's, as `budget.month` does. `method` can be switched.
+ */
+function envelopeHarness() {
+  const state = {
+    method: BudgetMethod.ENVELOPES,
+    assigned: new Map<string, number>([["food", 10_000], ["eating-out", 5_000]]),
+    archived: 2_000,
+  }
+  const writes: BudgetSetInput[] = []
+  const refusals: Error[] = []
+  const own = (id: string) => state.assigned.get(id) ?? 0
+  const store = createBudgetsStore({
+    month: (_group, at) =>
+      Promise.resolve({
+        ...month(at, [
+          envelopeRow("food", own("food") + own("eating-out") + state.archived),
+          envelopeRow("eating-out", own("eating-out"), "food"),
+          envelopeRow("rent", own("rent")),
+        ]),
+        method: state.method,
+        methodVersion: null,
+        readyToAssign: 100_000,
+        archivedEnvelopes: [{
+          categoryId: "snacks",
+          envelope: { assigned: 2_000, movedIn: 0, movedOut: 0, spent: 0, available: 2_000 },
+        }],
+      }),
+    set(input) {
+      writes.push(input)
+      const refusal = refusals.shift()
+      if (refusal) return Promise.reject(refusal)
+      if (input.amount === null) state.assigned.delete(input.categoryId)
+      else state.assigned.set(input.categoryId, input.amount)
+      return Promise.resolve({ budget: { version: writes.length + 1 } })
+    },
+    parentOf: (id) => id === "snacks" || id === "eating-out" ? "food" : null,
+  })
+  return { store, state, writes, refuse: (error: Error) => refusals.push(error) }
+}
+
+describe("budgets store in envelope mode", () => {
+  it("opens the assign dialog on a parent's own amount, without its subcategories' and archived ones'", async () => {
+    const { store } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("food")
+    expect(store.assignForm.value?.amount).toBe(10_000)
+    expect(store.assignForm.value?.base).toBe(10_000)
+    store.chooseAssignCategory("rent")
+    expect(store.assignForm.value).toMatchObject({ categoryId: "rent", amount: null, base: 0 })
+  })
+
+  it("asks for a category before sending, when the dialog opened with none", async () => {
+    const { store, writes } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign(null)
+    store.changeAssign(3_000)
+    expect(await store.assign()).toBe(false)
+    expect(store.assignForm.value?.categoryError).toBe(BUDGET_MESSAGES.assignCategory)
+    expect(writes).toEqual([])
+  })
+
+  it("assigns an amount in the main currency for the month on screen", async () => {
+    const { store, writes } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    store.changeAssign(80_000)
+    expect(await store.assign()).toBe(true)
+    expect(writes).toEqual([{
+      groupId,
+      categoryId: "rent",
+      month: "2026-12",
+      amount: 80_000,
+      currency: "EUR",
+      expectedVersion: null,
+    }])
+    expect(store.assignForm.value).toBeNull()
+    expect(store.budgets.value?.rows[2].envelope?.assigned).toBe(80_000)
+  })
+
+  it("clears the assignment for 0 or an empty field, sending no amount", async () => {
+    const { store, writes } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("eating-out")
+    store.changeAssign(0)
+    await store.assign()
+    store.startAssign("food")
+    store.changeAssign(null)
+    await store.assign()
+    expect(writes.map(({ amount, currency }) => ({ amount, currency }))).toEqual([
+      { amount: null, currency: undefined },
+      { amount: null, currency: undefined },
+    ])
+  })
+
+  it("keeps the dialog open on someone else's amount when it changed meanwhile", async () => {
+    const { store, state, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    store.changeAssign(40_000)
+    state.assigned.set("rent", 60_000)
+    refuse(conflict(3))
+    expect(await store.assign()).toBe(false)
+    expect(store.assignForm.value).toMatchObject({ amount: 60_000, base: 60_000, conflict: true })
+  })
+
+  it("says the category is gone when it was archived meanwhile, and anything else as a failure", async () => {
+    const { store, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    store.changeAssign(1_000)
+    refuse(new RealtimeRequestError("not_found", "Archived", { code: "CATEGORY_ARCHIVED" }))
+    await store.assign()
+    expect(store.assignForm.value?.error).toBe(BUDGET_MESSAGES.assignGone)
+    refuse(new Error("Down"))
+    await store.assign()
+    expect(store.assignForm.value?.error).toBe(BUDGET_MESSAGES.assign)
+  })
+
+  it("closes an open dialog unsaved when a partner switched the month's method, and says which", async () => {
+    const { store, state } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    state.method = BudgetMethod.LIMITS
+    await store.refresh()
+    expect(store.assignForm.value).toBeNull()
+    expect(store.interrupted.value).toBe(BudgetMethod.LIMITS)
+    expect(store.budgets.value?.method).toBe(BudgetMethod.LIMITS)
+  })
+
+  it("redraws a switched month with no dialog open without saying anything", async () => {
+    const { store, state } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    state.method = BudgetMethod.LIMITS
+    await store.refresh()
+    expect(store.budgets.value?.method).toBe(BudgetMethod.LIMITS)
+    expect(store.interrupted.value).toBeNull()
   })
 })

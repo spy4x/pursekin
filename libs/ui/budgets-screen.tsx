@@ -25,11 +25,24 @@ import {
   type BudgetBound,
   type BudgetLimit,
   BudgetLimitSource,
+  BudgetMethod,
   type BudgetMonth,
   type BudgetRow,
 } from "@domain/budgets"
 import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals } from "@domain/money"
+import { Link } from "@spy4x/preact-ui/link"
+import { Rich } from "@spy4x/preact-ui/i18n"
+import {
+  ASSIGN_MONEY_ACTION,
+  type AssignActions,
+  AssignDialog,
+  type AssignFormView,
+  EnvelopeList,
+  nothingAssigned,
+  ReadyToAssign,
+} from "./budget-envelopes.tsx"
+import { CHOOSE_METHOD_QUERY, methodName } from "./budget-method.tsx"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
 import { CategoryChip, type CategoryRow, placeCategories } from "./category-parts.tsx"
 import { useWaited } from "./tag-editor-screen.tsx"
@@ -99,6 +112,14 @@ export interface BudgetsScreenProps {
   form: BudgetFormView | null
   saving: boolean
   actions?: BudgetActions
+  /** The assign dialog of an envelope month, or `null` while it is closed. */
+  assignForm?: AssignFormView | null
+  /** The assign changes; left out for a viewer, like {@link actions}. */
+  assignActions?: AssignActions
+  /** The household's method in its current month, once known: a past month may differ. */
+  currentMethod?: BudgetMethod | null
+  /** An admin or the owner, who may change the method: the method line links to it. */
+  canChangeMethod?: boolean
   navigate?: Navigate
 }
 
@@ -110,6 +131,10 @@ export const BUDGET_WARN_AT = 80
 
 /** `YYYY-MM` of a period. */
 const monthOf = (from: string) => from.slice(0, 7)
+
+/** The household's month now, `YYYY-MM`. */
+const currentMonthOf = ({ now, timeZone }: { now: Date; timeZone: string }) =>
+  monthOf(currentPeriod(PeriodUnit.Month, { now, timeZone }).from)
 
 /**
  * The meter's words, with "over the limit" in place of the library's plain "over". `about` marks a
@@ -150,13 +175,24 @@ function meterLabels(t: Translator<string>, about: boolean): Partial<UsageMeterL
  */
 export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   const { group, budgets, navigate, form } = props
+  const assignForm = props.assignForm ?? null
   const t = useAppText()
   const format = useFormat()
   const page = useRef<HTMLDivElement>(null)
   const [confirming, setConfirming] = useState(false)
   /** The row whose button opened the dialog: focus goes back to it when the dialog closes. */
   const [returnTo, setReturnTo] = useState<string | null>(null)
-  const open = form !== null || confirming
+  /** The assign dialog opened with no row, so it keeps its category select while open. */
+  const [withSelect, setWithSelect] = useState(false)
+  const selecting = withSelect || assignForm?.categoryId === null
+  useEffect(() => {
+    if (assignForm === null) setWithSelect(false)
+    else if (assignForm.categoryId === null && !withSelect) {
+      setWithSelect(true)
+      setReturnTo((before) => before ?? ASSIGN_MONEY_ACTION)
+    }
+  }, [assignForm])
+  const open = form !== null || confirming || assignForm !== null
   useEffect(() => {
     if (open || returnTo === null) return
     page.current?.querySelector<HTMLElement>(`[data-budget-action="${returnTo}"]`)?.focus()
@@ -200,12 +236,23 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   const formName = form ? named.get(form.categoryId)?.name ?? "" : ""
   const formRow = form ? rows.find((row) => row.categoryId === form.categoryId) : undefined
   const parentName = formRow?.parentId ? named.get(formRow.parentId)?.name ?? "" : ""
-  const leftOut = [...new Set(rows.flatMap((row) => row.leftOut))].sort()
+  const envelopes = budgets?.method === BudgetMethod.ENVELOPES
+  const leftOut = envelopes
+    ? [...budgets.envelopeLeftOut ?? []].sort()
+    : [...new Set(rows.flatMap((row) => row.leftOut))].sort()
+  const canAssign = editable && envelopes && props.assignActions !== undefined
+  const otherMethod = past && budgets !== null && props.currentMethod != null &&
+    budgets.method !== props.currentMethod
 
   function edit(categoryId: string, remove: boolean): void {
     setReturnTo(categoryId)
     props.actions!.onEdit(categoryId)
     if (remove) setConfirming(true)
+  }
+
+  function assign(categoryId: string | null): void {
+    setReturnTo(categoryId ?? ASSIGN_MONEY_ACTION)
+    props.assignActions!.onAssign(categoryId)
   }
 
   return (
@@ -218,17 +265,54 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
       />
       <div class="-mt-4 sm:hidden" data-e2e="budgets-stepper-narrow">{stepper}</div>
       <Stack>
+        {envelopes && !past && (
+          <p class="text-sm text-muted" data-e2e="budgets-method">
+            {t.t(`Envelopes.methodLine`, { method: methodName(t, budgets.method) })}
+            {props.canChangeMethod && (
+              <>
+                {` · `}
+                <Link
+                  href={`${GROUP_PATHS.settings(group.id)}?${CHOOSE_METHOD_QUERY}`}
+                  navigate={navigate}
+                  class="pc-link inline-flex min-h-11 items-center sm:min-h-9"
+                  data-e2e="budgets-method-change"
+                >
+                  <Rich
+                    parts={t.parts(`BudgetMethod.change`)}
+                    tags={{ hidden: (text: string) => <span class="sr-only">{text}</span> }}
+                  />
+                </Link>
+              </>
+            )}
+          </p>
+        )}
         {leftOut.length > 0 && (
           <Notice tone="warning" data-e2e="budgets-left-out">
-            {t.t(past || props.month > thisMonth ? `Budgets.leftOutMonth` : `Budgets.leftOut`, {
-              month: monthName,
-              currencies: new Intl.ListFormat(t.language, { type: "conjunction" }).format(leftOut),
-            })}
+            {t.t(
+              envelopes
+                ? `Envelopes.leftOut`
+                : past || props.month > thisMonth
+                ? `Budgets.leftOutMonth`
+                : `Budgets.leftOut`,
+              {
+                month: monthName,
+                currencies: new Intl.ListFormat(t.language, { type: "conjunction" }).format(
+                  leftOut,
+                ),
+              },
+            )}
           </Notice>
         )}
         {past && (
           <p class="text-sm text-muted" data-e2e="budgets-past">
-            {t.t(`Budgets.past`, { month: monthName })}
+            {t.t(envelopes ? `Envelopes.past` : `Budgets.past`, { month: monthName })}
+          </p>
+        )}
+        {otherMethod && (
+          <p class="text-sm text-muted" data-e2e="budgets-other-method">
+            {t.t(envelopes ? `Envelopes.usedEnvelopes` : `Envelopes.usedLimits`, {
+              month: monthName,
+            })}
           </p>
         )}
         {props.month > thisMonth && (
@@ -236,7 +320,7 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
             {t.t(`Budgets.future`, { month: monthName })}
           </p>
         )}
-        {group.canWrite && !props.plan.allows && (
+        {group.canWrite && !props.plan.allows && !envelopes && (
           <Notice
             tone="warning"
             title={t.t(`Budgets.planTitle`)}
@@ -271,16 +355,32 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
           editable={editable}
           canSet={canSet}
           onEdit={edit}
+          monthName={monthName}
+          onAssign={canAssign ? assign : undefined}
         />
         {
           // A copy saved before months had a rate date has none: nothing reads as converted.
-          budgets?.rateDate && (
+          // Envelope figures are left out of the rate date (#525), so envelope months say nothing.
+          !envelopes && budgets?.rateDate && (
             <p class="text-sm text-muted" data-e2e="budgets-rates">
               {t.t(`MoneyWidgets.rates`, { date: format.utc().date(budgets.rateDate) })}
             </p>
           )
         }
       </Stack>
+      {assignForm && budgets && props.assignActions && (
+        <AssignDialog
+          form={assignForm}
+          budgets={budgets}
+          named={named}
+          monthName={monthName}
+          withSelect={selecting}
+          saving={props.saving}
+          groupId={group.id}
+          actions={props.assignActions}
+          navigate={navigate}
+        />
+      )}
       {form && !confirming && (
         <BudgetDialog
           form={form}
@@ -331,6 +431,9 @@ type Listed = BudgetsScreenProps & {
   editable: boolean
   canSet: boolean
   onEdit(categoryId: string, remove: boolean): void
+  monthName: string
+  /** Opens the assign dialog; left out when the envelope month cannot be changed here. */
+  onAssign?: (categoryId: string | null) => void
 }
 
 /** The month's rows, or the page's loading, error and empty states. */
@@ -383,6 +486,33 @@ function List(props: Listed): JSX.Element | null {
           </Button>
         )}
       />
+    )
+  }
+  if (budgets.method === BudgetMethod.ENVELOPES) {
+    const onAssign = props.onAssign
+    const thisOrLater = props.month >= currentMonthOf(props)
+    const start = thisOrLater && nothingAssigned(budgets)
+    return (
+      <>
+        <ReadyToAssign
+          budgets={budgets}
+          monthName={props.monthName}
+          onAssign={onAssign && (() => onAssign(null))}
+        />
+        {start && (onAssign || !group?.canWrite) && (
+          <p class="text-sm text-muted" data-e2e="envelopes-start">
+            {onAssign
+              ? t.t(`Envelopes.start`, { month: props.monthName })
+              : t.t(`Envelopes.startViewer`, { month: props.monthName })}
+          </p>
+        )}
+        <EnvelopeList
+          budgets={budgets}
+          named={named}
+          categories={props.categories}
+          onAssign={onAssign}
+        />
+      </>
     )
   }
   const noLimits = budgets.rows.every((row) => row.limit === null)

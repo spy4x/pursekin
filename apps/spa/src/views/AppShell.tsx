@@ -78,6 +78,7 @@ import { install } from "../install.ts"
 import { noteEditorPageActions } from "./NoteEditorView.tsx"
 import { tagEditorPageActions } from "./TagEditorView.tsx"
 import { groupEditorPageActions } from "./GroupEditorView.tsx"
+import { budgetsPageActions } from "./BudgetsView.tsx"
 import { useAppText } from "@ui/i18n.ts"
 
 /**
@@ -89,6 +90,7 @@ function actionPages(notes: boolean): ActionPages {
     noteEditor: notes ? noteEditorPageActions.value : null,
     tagEditor: tagEditorPageActions.value,
     groupEditor: groupEditorPageActions.value,
+    budgets: budgetsPageActions.value,
   }
 }
 
@@ -305,6 +307,9 @@ export function AppShell(
     activityGroupId,
     overviewPage: overviewPageActions.value,
     accountPage: accountPageActions.value,
+    budgetsPage: budgetsPageActions.value?.assign
+      ? { assign: budgetsPageActions.value.assign }
+      : null,
     benchmarkPage: benchmarkPageActions.value !== null,
     notes,
   })

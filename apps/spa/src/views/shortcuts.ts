@@ -33,6 +33,11 @@ export interface SpaShortcutPorts {
    */
   accountPage?: { openValue(): void } | null
   /**
+   * The budgets page's `a` while the month on screen takes assignments from this person; `null`
+   * or left out otherwise, where `a` does nothing.
+   */
+  budgetsPage?: { assign(): void } | null
+  /**
    * Whether the benchmark page is open; left out, it is not. Its Run and Copy buttons bind `r` and
    * `c` themselves (`BenchmarkScreen`), so these rows are listed only.
    */
@@ -119,6 +124,14 @@ export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
         description: `Shortcuts.updateValue`,
         group: page,
         run: ports.accountPage.openValue,
+      }]
+      : []),
+    ...(ports.budgetsPage
+      ? [{
+        keys: "a",
+        description: `Envelopes.assignMoney`,
+        group: page,
+        run: ports.budgetsPage.assign,
       }]
       : []),
     ...(ports.benchmarkPage
@@ -262,11 +275,34 @@ const GROUP_COMMANDS: readonly ActionCommand<GroupAction>[] = [
   },
 ]
 
+/**
+ * What the open budgets page lets the palette do: assign while the month on screen takes
+ * assignments from this person, change the method for an admin or the owner.
+ */
+export type BudgetsPageActions = Partial<Record<"assign" | "changeMethod", () => void>>
+
+/** The budgets page's commands in the palette, as {@link NOTE_COMMANDS}. */
+const BUDGETS_COMMANDS: readonly ActionCommand<"assign" | "changeMethod">[] = [
+  {
+    id: "budgets-assign",
+    action: "assign",
+    label: `Envelopes.assignMoney`,
+    aliases: [`envelope`, `ready to assign`, `распределить`, `конверт`],
+  },
+  {
+    id: "budgets-method",
+    action: "changeMethod",
+    label: `BudgetMethod.changeCommand`,
+    aliases: [`envelopes`, `monthly limits`, `способ бюджета`, `конверты`],
+  },
+]
+
 /** The pages whose palette commands each run one of the page's actions; `null` while not open. */
 export interface ActionPages {
   noteEditor: NotePageActions | null
   tagEditor?: TagPageActions | null
   groupEditor?: GroupPageActions | null
+  budgets?: BudgetsPageActions | null
 }
 
 /** Each open action page's commands that it offers now, with the action each runs. */
@@ -285,6 +321,7 @@ function offeredCommands(
     ...offered(NOTE_COMMANDS, open.noteEditor),
     ...offered(TAG_COMMANDS, open.tagEditor),
     ...offered(GROUP_COMMANDS, open.groupEditor),
+    ...offered(BUDGETS_COMMANDS, open.budgets),
   ]
 }
 
@@ -310,7 +347,7 @@ export function pageCommands(
       ? OVERVIEW_COMMANDS
       : open.benchmark
       ? BENCHMARK_COMMANDS
-      : open.noteEditor || open.tagEditor || open.groupEditor
+      : open.noteEditor || open.tagEditor || open.groupEditor || open.budgets
       ? actions
       : undefined
   return commands?.map((command) => ({
