@@ -294,7 +294,7 @@ test.describe("group overview", () => {
       await page.screenshot({ path: test.info().outputPath(`overview-budgets-390.png`) })
 
       await card.getByRole("link", { name: "Change limits or see other months" }).click()
-      await expect(page).toHaveURL(/\/budgets\??$/)
+      await expect(page).toHaveURL(/\/budgets$/)
       await expect(page.locator(`[data-e2e=budget-${supplies}]`).getByRole("meter"))
         .toContainText("₫125,000,000 of ₫1,000,000")
     } finally {
@@ -586,7 +586,7 @@ test.describe("group overview", () => {
       // and drops the parameter.
       await expect(link).toHaveAttribute("href", `/accounts?group=${home}`)
       await link.click()
-      await expect(page).toHaveURL(/\/accounts\??$/)
+      await expect(page).toHaveURL(/\/accounts$/)
       await expect(page.locator(`[data-e2e=account-${joint}]`)).toBeVisible()
     } finally {
       const response = await request.post(`${appBase}/api/test/cleanup-user`, {
