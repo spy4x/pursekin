@@ -3336,6 +3336,14 @@ export default {
     "many": "{count} معاملة",
     "other": "{count} معاملة",
   },
+  "GroupImport.transfers": {
+    "zero": "لا تحويلات",
+    "one": "تحويل واحد",
+    "two": "تحويلان",
+    "few": "{count} تحويلات",
+    "many": "{count} تحويلًا",
+    "other": "{count} تحويل",
+  },
   "PlanRefusalNotice.categoriesTitle": "بلغت {group} حدّ الفئات",
   "PlanRefusalNotice.categoriesTitleUnnamed": "بلغت هذه المجموعة حدّ الفئات",
   "PlanRefusalNotice.categoriesText": {

@@ -3220,6 +3220,12 @@ export default {
     "many": "{count} операций",
     "other": "{count} операции",
   },
+  "GroupImport.transfers": {
+    "one": "{count} перевод",
+    "few": "{count} перевода",
+    "many": "{count} переводов",
+    "other": "{count} перевода",
+  },
   "PlanRefusalNotice.categoriesTitle": "{group}: достигнут предел категорий",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Группа достигла предела категорий",
   "PlanRefusalNotice.categoriesText": {

@@ -425,6 +425,35 @@ describe("an entry file's wording", () => {
     expect(fileContents(RU, [entries(3)], "unit")).toBe("3 записи")
   })
 
+  describe("of transfers", () => {
+    const RU_APP = createTranslator({
+      language: `ru`,
+      catalogs: [{ source: appEn, translation: appRu }],
+    })
+    const transfers = (count: number) => ({
+      kind: "transfers",
+      count,
+      one: "the server's transfer",
+      other: "the server's transfers",
+    })
+
+    it("counts one transfer in English", () => {
+      expect(fileContents(EN, [transfers(1)], "unit")).toBe("1 transfer")
+    })
+
+    it("counts three transfers in English", () => {
+      expect(fileContents(EN, [transfers(3)], "unit")).toBe("3 transfers")
+    })
+
+    it("counts one transfer in Russian", () => {
+      expect(fileContents(RU_APP, [transfers(1)], "unit")).toBe("1 перевод")
+    })
+
+    it("counts three transfers in Russian", () => {
+      expect(fileContents(RU_APP, [transfers(3)], "unit")).toBe("3 перевода")
+    })
+  })
+
   it("counts a part this app does not know in the server's words", () => {
     expect(fileContents(RU, [{ kind: "goals", count: 3, one: "goal", other: "goals" }], "unit"))
       .toBe("3 goals")

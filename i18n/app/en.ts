@@ -2846,6 +2846,7 @@ export default {
   },
   "GroupImport.categories": { "one": "{count} category", "other": "{count} categories" },
   "GroupImport.transactions": { "one": "{count} entry", "other": "{count} entries" },
+  "GroupImport.transfers": { "one": "{count} transfer", "other": "{count} transfers" },
   "PlanRefusalNotice.categoriesTitle": "{group} has reached its category limit",
   "PlanRefusalNotice.categoriesTitleUnnamed": "This group has reached its category limit",
   "PlanRefusalNotice.categoriesText": {

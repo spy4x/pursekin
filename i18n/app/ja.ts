@@ -2741,6 +2741,7 @@ export default {
   },
   "GroupImport.categories": { "other": "{count}件のカテゴリ" },
   "GroupImport.transactions": { "other": "取引 {count} 件" },
+  "GroupImport.transfers": { "other": "振替 {count} 件" },
   "PlanRefusalNotice.categoriesTitle": "{group}はカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesTitleUnnamed": "このグループはカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesText": {

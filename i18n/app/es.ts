@@ -3113,6 +3113,11 @@ export default {
     "many": "{count} de movimientos",
     "other": "{count} movimientos",
   },
+  "GroupImport.transfers": {
+    "one": "{count} transferencia",
+    "many": "{count} de transferencias",
+    "other": "{count} transferencias",
+  },
   "PlanRefusalNotice.categoriesTitle": "{group} llegó a su límite de categorías",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Este grupo llegó a su límite de categorías",
   "PlanRefusalNotice.categoriesText": {
