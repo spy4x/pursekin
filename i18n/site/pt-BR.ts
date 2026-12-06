@@ -1059,8 +1059,6 @@ export default {
     "Um valor convertido é gravado uma vez, pela cotação da própria data, e nunca é reescrito",
   "FeatureMultiCurrency.fact3":
     "Uma moeda sem cotação fica fora do total e é nomeada, nunca contada como 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Valores de orçamento convertidos de outra moeda ainda não dizem “cerca de” nem a data da cotação",
   "FeatureMultiCurrency.notYetOffline": "Ver as cotações sem internet",
   "FeatureMultiCurrency.code": "Ler o domínio de dinheiro",
   "FeatureTransactions.nav": "Lançamentos",

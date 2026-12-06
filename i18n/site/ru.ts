@@ -1042,8 +1042,6 @@ export default {
     "Пересчитанная сумма сохраняется один раз, по курсу на свою дату, и больше не перезаписывается",
   "FeatureMultiCurrency.fact3":
     "Валюта без курса не входит в итог и называется по имени, а не считается нулём",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Суммы бюджета, пересчитанные из другой валюты, пока не помечены «примерно» и не показывают дату курса",
   "FeatureMultiCurrency.notYetOffline": "Курсы валют, доступные без сети",
   "FeatureMultiCurrency.code": "Код денег и валют",
   "FeatureTransactions.nav": "Операции",

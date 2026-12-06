@@ -1021,8 +1021,6 @@ export default {
     "欧州中央銀行の日次参照レートを Frankfurter 経由で取得（APIキー不要）",
   "FeatureMultiCurrency.fact2": "換算した金額はその日付のレートで一度だけ保存し、書き換えません",
   "FeatureMultiCurrency.fact3": "レートのない通貨は名前を示して合計から外し、0 として数えません",
-  "FeatureMultiCurrency.notYetBudgets":
-    "別の通貨から換算した予算の数字に、まだ「約」やレートの日付が表示されません",
   "FeatureMultiCurrency.notYetOffline": "ネットワークなしで見られる為替レート",
   "FeatureMultiCurrency.code": "お金のドメインのコードを読む",
   "FeatureTransactions.nav": "取引",

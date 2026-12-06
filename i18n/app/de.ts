@@ -2646,6 +2646,16 @@ export default {
     "other":
       "{onTrack} von {count} Budgets im Rahmen; {category} liegt {amount} darüber, dazu {more} weitere.",
   },
+  "BudgetWidgets.oneOverAbout": {
+    "one": "{onTrack} von {count} Budget im Rahmen; {category} liegt rund {amount} darüber.",
+    "other": "{onTrack} von {count} Budgets im Rahmen; {category} liegt rund {amount} darüber.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "{onTrack} von {count} Budget im Rahmen; {category} liegt rund {amount} darüber, dazu {more} weitere.",
+    "other":
+      "{onTrack} von {count} Budgets im Rahmen; {category} liegt rund {amount} darüber, dazu {more} weitere.",
+  },
   "BudgetWidgets.none": "Keine Budgets für {month}.",
   "BudgetWidgets.setLink": "Budget festlegen",
   "BudgetWidgets.link": "Limits ändern oder andere Monate ansehen",
@@ -2816,6 +2826,15 @@ export default {
   "Budgets.removeLimitOn": "Limit für {name} entfernen",
   "Budgets.meterOver": "{over} über dem Limit",
   "Budgets.meterValueTextOver": "{used} von {limit}, {over} über dem Limit",
+  "Budgets.spentAbout": "Rund {amount} ausgegeben",
+  "Budgets.meterLeftAbout": "Rund {left} übrig",
+  "Budgets.meterNearAbout": "Fast am Limit, rund {left} übrig",
+  "Budgets.meterOverAbout": "Rund {over} über dem Limit",
+  "Budgets.meterValueTextAbout": "Rund {used} von {limit}, {percent}, rund {left} übrig",
+  "Budgets.meterValueTextNearAbout":
+    "Rund {used} von {limit}, {percent}, fast am Limit, rund {left} übrig",
+  "Budgets.meterValueTextReachedAbout": "Rund {used} von {limit}, Limit erreicht",
+  "Budgets.meterValueTextOverAbout": "Rund {used} von {limit}, rund {over} über dem Limit",
   "BudgetDialog.title": "Limit für {name}",
   "BudgetDialog.amount": "Monatslimit",
   "BudgetDialog.hint":

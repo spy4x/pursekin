@@ -2833,6 +2833,26 @@ export default {
     "other":
       "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение на {amount}, и ещё {more}.",
   },
+  "BudgetWidgets.oneOverAbout": {
+    "one":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}.",
+    "few":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}.",
+    "many":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}.",
+    "other":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}, и ещё {more}.",
+    "few":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}, и ещё {more}.",
+    "many":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}, и ещё {more}.",
+    "other":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}, и ещё {more}.",
+  },
   "BudgetWidgets.none": "На {month} бюджетов нет.",
   "BudgetWidgets.setLink": "Задать бюджет",
   "BudgetWidgets.link": "Изменить лимиты или открыть другие месяцы",
@@ -3003,6 +3023,15 @@ export default {
   "Budgets.removeLimitOn": "Убрать лимит для «{name}»",
   "Budgets.meterOver": "Лимит превышен на {over}",
   "Budgets.meterValueTextOver": "{used} из {limit}, лимит превышен на {over}",
+  "Budgets.spentAbout": "Потрачено около {amount}",
+  "Budgets.meterLeftAbout": "Осталось около {left}",
+  "Budgets.meterNearAbout": "Почти у лимита, осталось около {left}",
+  "Budgets.meterOverAbout": "Лимит превышен примерно на {over}",
+  "Budgets.meterValueTextAbout": "Около {used} из {limit}, {percent}, осталось около {left}",
+  "Budgets.meterValueTextNearAbout":
+    "Около {used} из {limit}, {percent}, почти у лимита, осталось около {left}",
+  "Budgets.meterValueTextReachedAbout": "Около {used} из {limit}, лимит исчерпан",
+  "Budgets.meterValueTextOverAbout": "Около {used} из {limit}, лимит превышен примерно на {over}",
   "BudgetDialog.title": "Лимит для «{name}»",
   "BudgetDialog.amount": "Месячный лимит",
   "BudgetDialog.hint":

@@ -2054,6 +2054,16 @@ export default {
     "one": "{onTrack} of {count} budget on track; {category} is {amount} over, and {more} more.",
     "other": "{onTrack} of {count} budgets on track; {category} is {amount} over, and {more} more.",
   },
+  "BudgetWidgets.oneOverAbout": {
+    "one": "{onTrack} of {count} budget on track; {category} is about {amount} over.",
+    "other": "{onTrack} of {count} budgets on track; {category} is about {amount} over.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "{onTrack} of {count} budget on track; {category} is about {amount} over, and {more} more.",
+    "other":
+      "{onTrack} of {count} budgets on track; {category} is about {amount} over, and {more} more.",
+  },
   "BudgetWidgets.none": "No budgets for {month}.",
   "BudgetWidgets.setLink": "Set a budget",
   "BudgetWidgets.link": "Change limits or see other months",
@@ -2668,6 +2678,15 @@ export default {
   "Budgets.removeLimitOn": "Remove the limit on {name}",
   "Budgets.meterOver": "{over} over the limit",
   "Budgets.meterValueTextOver": "{used} of {limit}, {over} over the limit",
+  "Budgets.spentAbout": "About {amount} spent",
+  "Budgets.meterLeftAbout": "About {left} left",
+  "Budgets.meterNearAbout": "Close to the limit, about {left} left",
+  "Budgets.meterOverAbout": "About {over} over the limit",
+  "Budgets.meterValueTextAbout": "About {used} of {limit}, {percent}, about {left} left",
+  "Budgets.meterValueTextNearAbout":
+    "About {used} of {limit}, {percent}, close to the limit, about {left} left",
+  "Budgets.meterValueTextReachedAbout": "About {used} of {limit}, limit reached",
+  "Budgets.meterValueTextOverAbout": "About {used} of {limit}, about {over} over the limit",
   "BudgetDialog.title": "{name} limit",
   "BudgetDialog.amount": "Monthly limit",
   "BudgetDialog.hint":

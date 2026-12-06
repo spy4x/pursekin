@@ -2738,6 +2738,22 @@ export default {
     "other":
       "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en {amount}, y {more} más.",
   },
+  "BudgetWidgets.oneOverAbout": {
+    "one":
+      "{onTrack} de {count} presupuesto dentro del límite; {category} lo supera en aprox. {amount}.",
+    "many":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}.",
+    "other":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "{onTrack} de {count} presupuesto dentro del límite; {category} lo supera en aprox. {amount}, y {more} más.",
+    "many":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}, y {more} más.",
+    "other":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}, y {more} más.",
+  },
   "BudgetWidgets.none": "No hay presupuestos para {month}.",
   "BudgetWidgets.setLink": "Crear un presupuesto",
   "BudgetWidgets.link": "Cambiar límites o ver otros meses",
@@ -2911,6 +2927,16 @@ export default {
   "Budgets.removeLimitOn": "Quitar el límite de {name}",
   "Budgets.meterOver": "{over} por encima del límite",
   "Budgets.meterValueTextOver": "{used} de {limit}, {over} por encima del límite",
+  "Budgets.spentAbout": "Aprox. {amount} gastado",
+  "Budgets.meterLeftAbout": "Quedan aprox. {left}",
+  "Budgets.meterNearAbout": "Cerca del límite, quedan aprox. {left}",
+  "Budgets.meterOverAbout": "Aprox. {over} por encima del límite",
+  "Budgets.meterValueTextAbout": "Aprox. {used} de {limit}, {percent}, quedan aprox. {left}",
+  "Budgets.meterValueTextNearAbout":
+    "Aprox. {used} de {limit}, {percent}, cerca del límite, quedan aprox. {left}",
+  "Budgets.meterValueTextReachedAbout": "Aprox. {used} de {limit}, límite alcanzado",
+  "Budgets.meterValueTextOverAbout":
+    "Aprox. {used} de {limit}, aprox. {over} por encima del límite",
   "BudgetDialog.title": "Límite de {name}",
   "BudgetDialog.amount": "Límite mensual",
   "BudgetDialog.hint":

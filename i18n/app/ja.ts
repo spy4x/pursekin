@@ -2410,6 +2410,13 @@ export default {
     "other":
       "{count}件中{onTrack}件が上限内。{category}が{amount}超過、ほか{more}件も超過しています。",
   },
+  "BudgetWidgets.oneOverAbout": {
+    "other": "{count}件中{onTrack}件が上限内。{category}が約{amount}超過しています。",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "other":
+      "{count}件中{onTrack}件が上限内。{category}が約{amount}超過、ほか{more}件も超過しています。",
+  },
   "BudgetWidgets.none": "{month}の予算はありません。",
   "BudgetWidgets.setLink": "予算を設定",
   "BudgetWidgets.link": "上限の変更・ほかの月を見る",
@@ -2573,6 +2580,14 @@ export default {
   "Budgets.removeLimitOn": "{name}の上限を削除",
   "Budgets.meterOver": "上限を {over} 超過",
   "Budgets.meterValueTextOver": "{limit} 中 {used}、上限を {over} 超過",
+  "Budgets.spentAbout": "使った額 約{amount}",
+  "Budgets.meterLeftAbout": "残り約{left}",
+  "Budgets.meterNearAbout": "上限間近、残り約{left}",
+  "Budgets.meterOverAbout": "上限を約{over}超過",
+  "Budgets.meterValueTextAbout": "{limit} 中 約{used}、{percent}、残り約{left}",
+  "Budgets.meterValueTextNearAbout": "{limit} 中 約{used}、{percent}、上限間近、残り約{left}",
+  "Budgets.meterValueTextReachedAbout": "{limit} 中 約{used}、上限に達しました",
+  "Budgets.meterValueTextOverAbout": "{limit} 中 約{used}、上限を約{over}超過",
   "BudgetDialog.title": "{name}の上限",
   "BudgetDialog.amount": "毎月の上限",
   "BudgetDialog.hint":
