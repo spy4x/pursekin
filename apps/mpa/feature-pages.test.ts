@@ -14,6 +14,7 @@ import {
   tiers,
 } from "./features-data.tsx"
 import type { Site } from "./use-site.tsx"
+import type { Language } from "@domain/identity"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
@@ -312,13 +313,31 @@ describe("the feature pages", () => {
     }
   })
 
-  it("starts every answer with Yes, No or Not yet, in words that stand alone", () => {
+  it("starts every answer with Yes, No or Not yet in every language, in words that stand alone", () => {
     for (const page of FEATURE_PAGES) {
       expect(page.questions.length, page.slug).toBeGreaterThanOrEqual(3)
       expect(page.questions.length, page.slug).toBeLessThanOrEqual(5)
       for (const { answer } of [...page.questions, { answer: page.answer }]) {
-        expect(answer, page.slug).toMatch(/^(Yes|No|Not yet)\. /)
         expect(answer, page.slug).not.toMatch(/\b(above|below|see)\b/i)
+      }
+    }
+    // Chinese echoes the question's verb instead of a fixed yes or no.
+    const openings: Record<Language, RegExp> = {
+      en: /^(Yes|No|Not yet)\. /,
+      ru: /^(Да|Нет|Пока нет)\. /,
+      es: /^(Sí|No|Todavía no)\. /,
+      de: /^(Ja|Nein|Noch nicht)\. /,
+      "pt-BR": /^(Sim|Não|Ainda não)\. /,
+      ar: /^(نعم|لا|ليس بعد)\. /,
+      fr: /^(Oui|Non|Pas encore)\. /,
+      ja: /^(はい|いいえ|まだです)。\S/,
+      "zh-CN": /^(可以|不会|是的|不能|还不能|还没有|需要|不是|能|不用|会)。\S/,
+    }
+    for (const language of SITE_LANGUAGES) {
+      for (const page of KEYED_PAGES.map((keys) => featurePageIn(siteTranslator(language), keys))) {
+        for (const { answer } of [...page.questions, { answer: page.answer }]) {
+          expect(answer, `${language} ${page.slug}`).toMatch(openings[language])
+        }
       }
     }
   })
