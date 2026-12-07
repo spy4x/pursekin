@@ -886,10 +886,12 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
         expect(december.archivedEnvelopes).toEqual([
           {
             categoryId: gifts,
+            parentId: null,
             envelope: expect.objectContaining({ spent: 1000, available: 4000 }),
           },
           {
             categoryId: h.groceries,
+            parentId: h.food,
             envelope: expect.objectContaining({ assigned: 0, available: 5000 }),
           },
         ])
