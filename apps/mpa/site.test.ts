@@ -26,7 +26,9 @@ import { handler as theme } from "./routes/theme.js.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
-import { languageMiddleware, pageMiddleware } from "./middleware.ts"
+import { pageMiddleware } from "./middleware.ts"
+import { handler as optionalLanguageGuard } from "./routes/[[lang]]/_middleware.ts"
+import { handler as languageGuard } from "./routes/[lang]/_middleware.ts"
 import { machineText, ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
 import { NotYetList } from "./components/features-section.tsx"
 import { SiteLanguage } from "./use-site.tsx"
@@ -67,6 +69,9 @@ const neverCalled = () => Promise.reject(new Error("the website called the API")
 /** A page component, typed for `App.route`: `define.page` types its props for one handler. */
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
+/** The language guard of the pages under `routes/[[lang]]/`, which the file router adds to each. */
+const guarded = { middlewares: [optionalLanguageGuard] }
+
 /** The website's pages behind its middleware and its `_app` document, as in production. */
 function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
   return new App<State>()
@@ -74,12 +79,12 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
-    .route("{/:lang}?/features", { component: view(Features) })
-    .get("{/:lang}?/features/:slug", featurePage.GET!)
+    .route("{/:lang}?/features", { component: view(Features) }, guarded)
+    .get("{/:lang}?/features/:slug", optionalLanguageGuard, featurePage.GET!)
     .get("{/:lang}?/for/:slug", audiencePage.GET!)
     .get("{/:lang}?/alternatives", alternativesHub.GET!)
     .get("{/:lang}?/alternatives/:slug", alternativePage.GET!)
-    .route("/pricing", { component: view(Pricing) })
+    .route("{/:lang}?/pricing", { component: view(Pricing) }, guarded)
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
@@ -95,7 +100,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .get("/llms.txt", llms.GET!)
     .get("/unsubscribe", unsubscribe.GET!)
     // Last: the server takes the first route that fits, and `/:lang` fits `/llms.txt` too.
-    .route("/:lang", { component: view(Home) }, { middlewares: [languageMiddleware] })
+    .route("/:lang", { component: view(Home) }, { middlewares: [languageGuard] })
     .handler()
 }
 const handler = siteWith(() => true)
@@ -236,6 +241,34 @@ describe("the public website", () => {
       expect(heading, path).toContain("Pursekin")
       expect(heading, path).toContain("AGPL\u20113.0")
     }
+  })
+
+  it("opens the Russian home page with the Russian sentence, not the English one", async () => {
+    const { html } = await page("/ru")
+
+    expect(headingOne(html)).toBe(
+      "Pursekin \u2014 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0439 \u0443\u0447\u0451\u0442 \u0444\u0438\u043d\u0430\u043d\u0441\u043e\u0432 \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c (AGPL\u20113.0) \u0434\u043b\u044f \u0441\u0435\u0431\u044f \u0438\u043b\u0438 \u0441\u0435\u043c\u044c\u0438, \u0432 \u043b\u044e\u0431\u044b\u0445 \u0432\u0430\u043b\u044e\u0442\u0430\u0445. \u0421\u0442\u0430\u0432\u044c\u0442\u0435 \u0435\u0433\u043e \u043d\u0430 \u0441\u0432\u043e\u0439 \u0441\u0435\u0440\u0432\u0435\u0440 \u0438\u043b\u0438 \u0434\u043e\u0436\u0434\u0438\u0442\u0435\u0441\u044c \u043f\u043b\u0430\u0442\u043d\u043e\u0433\u043e \u043e\u0431\u043b\u0430\u043a\u0430.",
+    )
+  })
+
+  it("answers an unknown language prefix with 404 and the default language's own prefix with a redirect", async () => {
+    for (const path of ["/xx", "/xx/pricing", "/xx/features", "/xx/features/self-hosting"]) {
+      expect((await page(path)).status, path).toBe(404)
+    }
+    for (
+      const [path, location] of [
+        ["/en", "/"],
+        ["/en/pricing?ref=a", "/pricing?ref=a"],
+        ["/en/features/self-hosting", "/features/self-hosting"],
+      ]
+    ) {
+      const response = await handler(new Request(`${site}${path}`), info)
+      await response.body?.cancel()
+
+      expect(response.status, path).toBe(301)
+      expect(response.headers.get("location"), path).toBe(location)
+    }
+    expect((await page("/de/pricing")).status).toBe(200)
   })
 
   it("answers the home page with self-hosting first and GitHub second while the newsletter is off", async () => {
@@ -1352,15 +1385,19 @@ describe("the public website", () => {
     expect(text).toContain(`(${REPOSITORY_URL})`)
   })
 
-  it("keeps AGPL-3.0 on one line in every language, and gives machines its plain hyphen", async () => {
+  it("keeps AGPL-3.0 on one line on the home, pricing and feature pages in every language, and gives machines its plain hyphen", async () => {
+    const pages = ["/", "/pricing", "/features", "/features/self-hosting"]
     for (const language of SITE_LANGUAGES) {
-      const path = localePath(language, "/")
-      const { html } = await page(path)
-      const [head, body] = html.split("<body")
+      for (const address of pages) {
+        const path = localePath(language, address)
+        const { html } = await page(path)
+        const [head, body] = html.split("<body")
 
-      expect(headingOne(html), path).toContain("AGPL\u20113.0")
-      expect(body, path).not.toContain("AGPL-3.0")
-      expect(head, path).not.toContain("\u2011")
+        expect(element(body, "main"), path).toContain("AGPL\u20113.0")
+        expect(body, path).not.toContain("AGPL-3.0")
+        expect(head, path).not.toContain("\u2011")
+      }
+      expect(headingOne((await page(localePath(language, "/"))).html)).toContain("AGPL\u20113.0")
     }
     const llms = await (await handler(new Request(`${site}/llms.txt`), info)).text()
     expect(llms).not.toContain("\u2011")

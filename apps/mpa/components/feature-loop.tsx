@@ -26,7 +26,7 @@ const LOOP_KEYS: Record<LoopName, { name: string; title: string; caption: string
 
 /**
  * A feature loop in a plain frame, with its caption under it: the light clip in both page themes.
- * `data-no-zoom` keeps its poster out of the screenshot lightbox (`islands/shot-lightbox.tsx`).
+ * No page draws it yet; https://github.com/spy4x/pursekin/issues/404 puts the loops back on pages.
  */
 export function FeatureLoop(
   { loop, sizes = `(min-width: 1280px) 600px, (min-width: 768px) 672px, 100vw`, caption = true }: {
@@ -39,7 +39,7 @@ export function FeatureLoop(
   const { t } = useSite()
   const keys = LOOP_KEYS[loop]
   return (
-    <div data-no-zoom data-e2e={`loop-${loop}`}>
+    <div data-e2e={`loop-${loop}`}>
       <WindowFrame variant="plain" caption={caption ? shortcutKeys(t.t(keys.caption)) : undefined}>
         <LoopClip
           poster={{
