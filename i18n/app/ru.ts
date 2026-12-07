@@ -2808,6 +2808,23 @@ export default {
     "many": "И ещё {count} категорий",
     "other": "И ещё {count} категории",
   },
+  "MoneyWidgets.monthTitle": "Расходы в этом месяце",
+  "MoneyWidgets.monthLoading": "Загружаем расходы этого месяца…",
+  "MoneyWidgets.monthError": "Не удалось загрузить расходы этого месяца.",
+  "MoneyWidgets.monthEmpty": "В этом месяце расходов пока нет",
+  "MoneyWidgets.monthSoFar": "К {date} вы потратили {amount}.",
+  "MoneyWidgets.monthLess":
+    "К {date} вы потратили {amount}, на {difference} меньше, чем к {previous}.",
+  "MoneyWidgets.monthMore":
+    "К {date} вы потратили {amount}, на {difference} больше, чем к {previous}.",
+  "MoneyWidgets.monthSame": "К {date} вы потратили {amount}, столько же, сколько к {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "К {date} вы потратили {amount}, на {difference} меньше, чем за весь {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "К {date} вы потратили {amount}, на {difference} больше, чем за весь {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "К {date} вы потратили {amount}, столько же, сколько за весь {month}.",
+  "MoneyWidgets.monthDay": "День месяца",
   "BudgetWidgets.title": "Бюджеты",
   "BudgetWidgets.loading": "Загружаем бюджеты…",
   "BudgetWidgets.error": "Не удалось загрузить бюджеты.",
