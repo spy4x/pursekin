@@ -512,7 +512,7 @@ describe("the public website", () => {
     expect((await page("/")).html).toContain(`Categories with one level of subcategories`)
   })
 
-  it("lists transactions on /features as built, right after categories, and no longer calls them unbuilt", async () => {
+  it("lists transactions on /features as built, right after categories, and calls neither them nor the monthly overview unbuilt", async () => {
     const { html } = await page("/features")
 
     expect(html.indexOf(`<section id="transactions"`)).toBeGreaterThan(
