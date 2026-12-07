@@ -847,7 +847,6 @@ export default {
   "HomeHero.selfHost": "自托管 Pursekin",
   "HomeProof.languages": "种语言，覆盖应用和本网站",
   "HomeStatus.selfHost": "用 Docker Compose 在自己的服务器上运行",
-  "HomeStatus.building": "正在开发",
   "HomeStatus.accounts": "任意货币的账户",
   "HomeStatus.transactions": "收入和支出，保留原始金额",
   "HomeStatus.transfers": "在你自己的账户间转账，包括跨币种，两边金额都会保留",
@@ -893,7 +892,6 @@ export default {
   "Features.title": "Pursekin 功能：账户、家庭、同步、离线",
   "FeaturesHero.lead":
     "Pursekin 正在重建。今天已经可用的：任意币种的账户、它们的分类、交易、账户间转账和每月预算，以及下面的基础：登录、按角色共享访问、实时更新、离线应用、导出、九种语言和你自己的服务器。每一节都链接到它的代码。",
-  "FeaturesHero.note": "月度概览还没有做好。<status>看看重建进行到哪一步了</status>。",
   "HomeFaq.useAnswer":
     "可以，部署在你自己的服务器上。任意货币的账户、收入和支出、转账、分类、预算和定期交易都已可用，家庭成员之间实时同步。银行流水导入和付费云服务稍后推出。",
   "Catalog.title": "商品目录",

@@ -340,8 +340,6 @@ export default {
   "FeaturesHero.title": "What Pursekin does today, and what comes next",
   "FeaturesHero.lead":
     "Pursekin is being rebuilt. What works today: accounts in any currency, their categories, transactions, transfers between accounts and monthly budgets, and the ground under them: sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
-  "FeaturesHero.note":
-    "The monthly overview is not built yet. <status>See where the rebuild stands</status>.",
   "FeaturesFaq.title": "Can Pursekin do that?",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "For developers",
@@ -926,7 +924,6 @@ export default {
   "HomeHero.selfHost": "Self-host Pursekin",
   "HomeProof.languages": "languages in the app and on this site",
   "HomeStatus.selfHost": "Running on your own server with Docker Compose",
-  "HomeStatus.building": "Building now",
   "HomeStatus.accounts": "Accounts in any currency",
   "HomeStatus.transactions": "Income and expenses, with the original amount kept",
   "HomeStatus.transfers":
