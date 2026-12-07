@@ -702,10 +702,10 @@ export default {
   "FeaturePage.comingFrom": "{name} からの乗り換えですか？<compare>比較を読む</compare>",
   "SiteFooter.alternatives": "他のツールとの比較",
   "Alternatives.crumb": "他のツールとの比較",
-  "Alternatives.title": "Pursekin と他の家計簿アプリの比較",
+  "Alternatives.title": "YNAB・Monarch Money のオープンソース代替アプリ",
   "Alternatives.description":
     "Pursekin と他の家計簿アプリを並べて比較します。どの比較も、相手のツールのほうが合う場合を先に書き、出典と日付つきの事実だけを載せています。",
-  "Alternatives.h1": "Pursekin と、よく知られたツールの比較",
+  "Alternatives.h1": "YNAB や Monarch Money などのオープンソース代替アプリ",
   "Alternatives.lead":
     "どのページも、相手のツールのほうが合う場合をまず書き、そのツールについての事実はすべて、そのツール自身のページにリンクしています。",
   "Alternative.checked": "<time>{date}</time> に確認",
@@ -717,6 +717,8 @@ export default {
   "Alternative.demo": "デモを試す",
   "Alternative.selfHost": "セルフホストのガイドを読む",
   "Alternative.all": "すべての比較",
+  "Alternative.notify":
+    "クラウド版はまだ提供していません。<notify>提供開始のお知らせを受け取る</notify>",
   "AlternativeYnab.title": "複数通貨対応の YNAB 代替アプリ",
   "AlternativeYnab.description":
     "YNAB は 1 つの予算計画につき通貨が 1 つです。Pursekin なら、どの通貨の口座も管理でき、為替レートのある通貨を合計します。",

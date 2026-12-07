@@ -724,10 +724,10 @@ export default {
   "FeaturePage.comingFrom": "Vem do {name}? <compare>Leia a comparação</compare>.",
   "SiteFooter.alternatives": "Alternativas",
   "Alternatives.crumb": "Alternativas",
-  "Alternatives.title": "Pursekin comparado a outros apps de finanças",
+  "Alternatives.title": "Alternativas open source ao YNAB e Monarch Money",
   "Alternatives.description":
     "Comparações do Pursekin com outros apps de controle financeiro. Cada uma diz quando a outra ferramenta é a melhor escolha, com fatos datados e fonte.",
-  "Alternatives.h1": "Pursekin comparado às ferramentas que você conhece",
+  "Alternatives.h1": "Alternativas de código aberto ao YNAB, ao Monarch Money e mais",
   "Alternatives.lead":
     "Cada página diz primeiro quando a outra ferramenta combina mais com você, e cada fato sobre ela tem link para as páginas da própria ferramenta.",
   "Alternative.checked": "Verificado em <time>{date}</time>",
@@ -739,6 +739,7 @@ export default {
   "Alternative.demo": "Testar a demo",
   "Alternative.selfHost": "Ler o guia de hospedagem própria",
   "Alternative.all": "Todas as comparações",
+  "Alternative.notify": "A nuvem ainda não abriu. <notify>Saiba quando abrir</notify>",
   "AlternativeYnab.title": "Alternativa ao YNAB com várias moedas",
   "AlternativeYnab.description":
     "O YNAB aceita uma só moeda por plano de gastos. O Pursekin mantém contas em qualquer moeda e soma as que têm cotação.",

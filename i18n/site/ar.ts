@@ -692,10 +692,10 @@ export default {
   "FeaturePage.comingFrom": "هل تنتقل من {name}؟ <compare>اقرأ المقارنة</compare>.",
   "SiteFooter.alternatives": "البدائل",
   "Alternatives.crumb": "البدائل",
-  "Alternatives.title": "مقارنة Pursekin بتطبيقات المال الأخرى",
+  "Alternatives.title": "بدائل مفتوحة المصدر لـ YNAB وMonarch Money",
   "Alternatives.description":
     "مقارنات بين Pursekin وتطبيقات أخرى لإدارة المال. تذكر كل مقارنة أولًا متى تكون الأداة الأخرى الخيار الأفضل، بحقائق موثّقة ومؤرّخة.",
-  "Alternatives.h1": "مقارنة Pursekin بالأدوات التي تعرفها",
+  "Alternatives.h1": "بدائل مفتوحة المصدر لـ YNAB وMonarch Money وغيرهما",
   "Alternatives.lead":
     "تذكر كل صفحة أولًا متى تناسبك الأداة الأخرى أكثر، وتربط كل معلومة عنها بصفحات تلك الأداة نفسها.",
   "Alternative.checked": "تم التحقق في <time>{date}</time>",
@@ -707,6 +707,7 @@ export default {
   "Alternative.demo": "جرّب النسخة التجريبية",
   "Alternative.selfHost": "اقرأ دليل الاستضافة الذاتية",
   "Alternative.all": "كل المقارنات",
+  "Alternative.notify": "السحابة لم تُفتح بعد. <notify>أعلمني عند افتتاحها</notify>",
   "AlternativeYnab.title": "بديل YNAB يدعم عدة عملات",
   "AlternativeYnab.description":
     "يعتمد YNAB عملة واحدة لكل خطة ميزانية. أما Pursekin فيحتفظ بحساباتك بأي عملة، ويحسب مجموع العملات التي يتوفر لها سعر صرف.",
