@@ -256,11 +256,15 @@ function CoinPrices(
   const t = useAdminText()
   const dates = useRateDates()
   const euros = new Intl.NumberFormat(t.language, { style: `currency`, currency: ECB_BASE })
-  // Under 1 euro, 2 decimals would read €0.00 for a coin worth a fraction of a cent.
+  // Under 1 euro, 2 decimals would read €0.00 for a coin worth a fraction of a cent. At least 2
+  // significant digits keep €0.50 from reading €0.5, and cutting instead of rounding keeps
+  // €0.99999 from reading €1.
   const cents = new Intl.NumberFormat(t.language, {
     style: `currency`,
     currency: ECB_BASE,
+    minimumSignificantDigits: 2,
     maximumSignificantDigits: 4,
+    roundingMode: `trunc`,
   })
   const { prices, unpriced, calls } = coins
   return (
