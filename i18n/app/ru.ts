@@ -3453,6 +3453,12 @@ export default {
   "Transactions.transfers": "Переводы",
   "Search.newTransfer": "Новый перевод",
   "Search.importStatement": "Импорт выписки",
+  "Transfers.count": {
+    "one": "{count} перевод",
+    "few": "{count} перевода",
+    "many": "{count} переводов",
+    "other": "{count} перевода",
+  },
   "Transfers.new": "Новый перевод",
   "Transfers.empty": "Нет переводов за эти даты",
   "Transfers.emptyHint":

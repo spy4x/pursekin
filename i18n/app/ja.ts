@@ -2937,6 +2937,9 @@ export default {
   "Transactions.transfers": "振替",
   "Search.newTransfer": "新しい振替",
   "Search.importStatement": "明細をインポート",
+  "Transfers.count": {
+    "other": "振替{count}件",
+  },
   "Transfers.new": "新しい振替",
   "Transfers.empty": "この期間の振替はありません",
   "Transfers.emptyHint":
