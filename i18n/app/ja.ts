@@ -2317,6 +2317,7 @@ export default {
   "AccountEditor.assetHint": "今日の価値です。評価額はいつでも更新できます。",
   "AccountValue.titleAsset": "評価額を更新",
   "AccountValue.titleLiability": "残高を更新",
+  "AccountValue.close": "閉じる",
   "AccountValue.assetHint": "今日の価値です。残高だけが変わり、収入や支出は記録されません。",
   "AccountValue.liabilityHint":
     "借りている分はマイナスで入力します（例：−1,200）。残高だけが変わり、収入や支出は記録されません。",

@@ -2808,6 +2808,7 @@ export default {
   "AccountEditor.assetHint": "ما يساويه اليوم. يمكنك تحديث القيمة في أي وقت.",
   "AccountValue.titleAsset": "تحديث القيمة",
   "AccountValue.titleLiability": "تحديث الرصيد",
+  "AccountValue.close": "إغلاق",
   "AccountValue.assetHint": "ما يساويه اليوم. يتغير الرصيد فقط: لا يُسجَّل دخل ولا مصروف.",
   "AccountValue.liabilityHint":
     "ما عليك من دَين مبلغ سالب، مثل −1200. يتغير الرصيد فقط: لا يُسجَّل دخل ولا مصروف.",

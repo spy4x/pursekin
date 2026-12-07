@@ -2680,6 +2680,7 @@ export default {
     "Ce qu’il vaut aujourd’hui. Vous pouvez mettre à jour la valeur à tout moment.",
   "AccountValue.titleAsset": "Mettre à jour la valeur",
   "AccountValue.titleLiability": "Mettre à jour le solde",
+  "AccountValue.close": "Fermer",
   "AccountValue.assetHint":
     "Ce qu’il vaut aujourd’hui. Seul le solde change : aucun revenu ni aucune dépense n’est enregistré.",
   "AccountValue.liabilityHint":
