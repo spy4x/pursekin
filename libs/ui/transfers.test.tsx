@@ -289,6 +289,23 @@ describe("TransactionsScreen with transfers", () => {
     expect(has("[data-e2e=transactions-recurring]")).toBe(true)
   })
 
+  it("counts transfers under the Transfers filter, and transactions under any other", async () => {
+    const count = () => text(document.querySelector("[data-e2e=transactions-count]"))
+    await mount(
+      <TransactionsScreen {...listDefaults} filters={{ ...NO_FILTERS, kind: TRANSFERS_KIND }} />,
+    )
+    expect(count()).toBe("2 transfers")
+    await mount(
+      <TransactionsScreen
+        {...listDefaults}
+        filters={{ ...NO_FILTERS, kind: TRANSFERS_KIND, accountId: card.id }}
+      />,
+    )
+    expect(count()).toBe("1 transfer")
+    await mount(<TransactionsScreen {...listDefaults} />)
+    expect(count()).toBe("3 transactions")
+  })
+
   it("says no transfer is in the dates under the Transfers filter, offering one to an editor only", async () => {
     const filters = { ...NO_FILTERS, kind: TRANSFERS_KIND }
     await mount(<TransactionsScreen {...listDefaults} rows={[latte]} filters={filters} />)

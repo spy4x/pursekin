@@ -2706,6 +2706,9 @@ export default {
   "Transactions.transfers": "转账",
   "Search.newTransfer": "新建转账",
   "Search.importStatement": "导入对账单",
+  "Transfers.count": {
+    "other": "{count} 笔转账",
+  },
   "Transfers.new": "新建转账",
   "Transfers.empty": "这段日期内没有转账",
   "Transfers.emptyHint": "转账是在你的两个账户之间转移资金，比如用卡取现金。",

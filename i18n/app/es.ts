@@ -3337,6 +3337,11 @@ export default {
   "Transactions.transfers": "Transferencias",
   "Search.newTransfer": "Nueva transferencia",
   "Search.importStatement": "Importar extracto",
+  "Transfers.count": {
+    "one": "{count} transferencia",
+    "many": "{count} transferencias",
+    "other": "{count} transferencias",
+  },
   "Transfers.new": "Nueva transferencia",
   "Transfers.empty": "No hay transferencias en estas fechas",
   "Transfers.emptyHint":

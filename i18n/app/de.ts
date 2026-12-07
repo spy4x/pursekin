@@ -3214,6 +3214,10 @@ export default {
   "Transactions.transfers": "Umbuchungen",
   "Search.newTransfer": "Neue Umbuchung",
   "Search.importStatement": "Kontoauszug importieren",
+  "Transfers.count": {
+    "one": "{count} Umbuchung",
+    "other": "{count} Umbuchungen",
+  },
   "Transfers.new": "Neue Umbuchung",
   "Transfers.empty": "Keine Umbuchungen in diesem Zeitraum",
   "Transfers.emptyHint":

@@ -3052,6 +3052,10 @@ export default {
   "Transactions.transfers": "Transfers",
   "Search.newTransfer": "New transfer",
   "Search.importStatement": "Import statement",
+  "Transfers.count": {
+    "one": "{count} transfer",
+    "other": "{count} transfers",
+  },
   "Transfers.new": "New transfer",
   "Transfers.empty": "No transfers in these dates",
   "Transfers.emptyHint":

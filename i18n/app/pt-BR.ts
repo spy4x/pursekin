@@ -3312,6 +3312,11 @@ export default {
   "Transactions.transfers": "Transferências",
   "Search.newTransfer": "Nova transferência",
   "Search.importStatement": "Importar extrato",
+  "Transfers.count": {
+    "one": "{count} transferência",
+    "many": "{count} de transferências",
+    "other": "{count} transferências",
+  },
   "Transfers.new": "Nova transferência",
   "Transfers.empty": "Nenhuma transferência nessas datas",
   "Transfers.emptyHint":

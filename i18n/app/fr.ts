@@ -3422,6 +3422,11 @@ export default {
   "Transactions.transfers": "Virements",
   "Search.newTransfer": "Nouveau virement",
   "Search.importStatement": "Importer un relevé",
+  "Transfers.count": {
+    "one": "{count} virement",
+    "many": "{count} virements",
+    "other": "{count} virements",
+  },
   "Transfers.new": "Nouveau virement",
   "Transfers.empty": "Aucun virement à ces dates",
   "Transfers.emptyHint":
