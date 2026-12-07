@@ -189,15 +189,13 @@ export class PostgresAccountRepository implements AccountRepository {
       const repository = new PostgresAccountRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
       // Under the household's lock no entry or transfer can be added in between: a currency change
-      // is refused while any entry or transfer, live or in the trash, names the account (R10).
+      // is refused while any entry or transfer, live or in the trash, names the account (R10). The
+      // refusal names no field: the currency is valid, the stored entries are what refuse it.
       const current = await repository.usage(input)
       if (current?.hasEntries && current.currency !== input.currency) {
         throw new AccountError(
           "CURRENCY_LOCKED",
           "An account's currency is fixed once it has entries",
-          {
-            currency: { code: "locked" },
-          },
         )
       }
       const [previous] = await transaction<{ name: string }[]>`

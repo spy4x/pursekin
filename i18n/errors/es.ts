@@ -275,7 +275,7 @@ export default {
   "Reason.CURRENCY_LOCKED":
     "Esta cuenta ya tiene movimientos, así que su moneda no se puede cambiar.",
   "Reason.KIND_LOCKED":
-    "Esta categoría ya tiene movimientos, así que no puede pasar de gastos a ingresos ni al revés.",
+    "Hay movimientos o movimientos recurrentes que ya usan esta categoría, así que no puede pasar de gastos a ingresos ni al revés.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "Esta cuenta tiene movimientos, así que no se puede eliminar. Archívala en su lugar.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":

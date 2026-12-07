@@ -1,6 +1,8 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { RealtimeRequestError } from "@spy4x/realtime"
+import type { CallPort } from "@spy4x/realtime/calls"
+import errors from "@i18n/errors/en.ts"
 import { ACCOUNT_MAX_PER_GROUP, AccountKind } from "@domain/accounts"
 import {
   ACCOUNT_MESSAGES,
@@ -8,6 +10,7 @@ import {
   type AccountsDependencies,
   createAccountsStore,
 } from "./accounts.ts"
+import { withTranslatedErrors } from "./realtime-call.ts"
 
 const groupId = "g-1"
 
@@ -33,6 +36,13 @@ function item(id: string, over: Partial<AccountItem> = {}): AccountItem {
 
 function refused(code: string) {
   return new RealtimeRequestError("conflict", "Refused", { code })
+}
+
+/** A call answered with `error`, as the app's calls port hands it to the store: worded already. */
+function throughCallPort(error: RealtimeRequestError): Promise<never> {
+  const refuse = () => Promise.reject(error)
+  const port = withTranslatedErrors({ command: refuse, query: refuse } as unknown as CallPort)
+  return port.command("account.update", {}) as Promise<never>
 }
 
 /** The refusal a household without a paid plan gets for a new account. */
@@ -261,6 +271,23 @@ describe("accounts store", () => {
 
     expect(store.form.value?.name).toBe("Cash")
     expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.conflict)
+  })
+
+  it("says why a used account cannot change its currency, not that the currency is invalid", async () => {
+    const locked = new RealtimeRequestError("conflict", "An account's currency is fixed", {
+      code: "CURRENCY_LOCKED",
+    }, { reason: "CURRENCY_LOCKED" })
+    const { store } = harness({ update: () => throughCallPort(locked) })
+    await store.open(groupId)
+    store.startEdit("a")
+    store.change({ ...store.form.value!, currency: "EUR" })
+
+    expect(await store.save()).toBe(null)
+
+    expect(store.formErrors.value).toMatchObject({
+      currency: null,
+      form: errors["Reason.CURRENCY_LOCKED"],
+    })
   })
 
   it("says how many accounts a household may have when the server refuses one more", async () => {
