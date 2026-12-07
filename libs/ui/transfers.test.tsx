@@ -254,7 +254,7 @@ describe("TransactionsScreen with transfers", () => {
     expect(arrow.classList.contains("whitespace-nowrap")).toBe(true)
     expect(arrow.querySelector("svg")).not.toBe(null)
     // A no-break space joins the arrow to the name after it; a plain one before lets a line end.
-    expect(arrow.textContent).toBe(" ")
+    expect(arrow.textContent).toBe(String.fromCharCode(0xa0))
     expect(arrow.nextElementSibling?.tagName).toBe("BDI")
     expect(text(arrow.nextElementSibling)).toBe("Wallet")
     expect(arrow.previousSibling?.textContent).toBe(" ")

@@ -73,7 +73,7 @@ export function TransferAccounts({ row }: { row: TransferRow }): JSX.Element {
       <bdi>{row.fromAccountName}</bdi>{" "}
       <span class="whitespace-nowrap" data-e2e="transfer-arrow">
         <IconArrowRight class="inline size-4 align-[-0.125em] text-muted rtl:rotate-180" />
-        {" "}
+        &nbsp;
       </span>
       <bdi>{row.toAccountName}</bdi>
     </span>
