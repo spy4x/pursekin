@@ -165,7 +165,7 @@ describe("AdminBudgetsScreen", () => {
     expect(retried).toBe(1)
   })
 
-  it("gives each household link a touch target at least 44 px wide and tall, however short its name", async () => {
+  it("gives each household link a phone touch target at least 44 px wide and tall, however short its name", async () => {
     await mount(<AdminBudgetsScreen overview={overview} error={null} onRetry={() => {}} />)
 
     const links = [...document.querySelectorAll("[data-e2e=admin-budgets-households] a")]
