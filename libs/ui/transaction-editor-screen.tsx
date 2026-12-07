@@ -269,7 +269,8 @@ function Editor(props: Shown): JSX.Element {
   const saved = transaction !== null && value.accountId === transaction.accountId &&
     value.currency === transaction.currency && value.amount === Math.abs(transaction.amount) &&
     value.date === transaction.date
-  const accountAmountHint = !converted
+  // With no rate, the error asks for the amount, so no hint may offer to leave it empty.
+  const accountAmountHint = !converted || noRateText
     ? null
     : value.accountAmount !== null && value.amount
     ? t.t(`TransactionEditor.ownRate`, {
