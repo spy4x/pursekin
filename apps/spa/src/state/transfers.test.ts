@@ -134,6 +134,62 @@ describe("transfers store", () => {
       expect(store.form.value?.receivedAmount).toBe(7000000)
     })
 
+    it("on a saved transfer, a sent amount changed and changed back restores the saved received amount", async () => {
+      const { store } = harness()
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ sentAmount: 30000 })
+      store.change({ sentAmount: 20000 })
+      expect(store.form.value?.receivedAmount).toBe(6500000)
+      expect(store.unsaved.value).toBe(false)
+    })
+
+    it("on a saved transfer, a received amount cleared by hand stays empty", async () => {
+      const { store } = harness()
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ receivedAmount: null })
+      expect(store.form.value?.receivedAmount).toBe(null)
+    })
+
+    it("on a converted transfer, a sent amount changed and changed back leaves the received amount empty", async () => {
+      const { store } = harness({}, [transfer("x-1", { converted: true })])
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ sentAmount: 30000 })
+      store.change({ sentAmount: 20000 })
+      expect(store.form.value?.receivedAmount).toBe(null)
+      expect(store.unsaved.value).toBe(false)
+    })
+
+    it("on a saved transfer, the sent amount changed back on another date leaves the received amount empty", async () => {
+      const { store } = harness()
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ sentAmount: 30000 })
+      store.change({ date: "2026-11-11" })
+      store.change({ sentAmount: 20000 })
+      expect(store.form.value?.receivedAmount).toBe(null)
+    })
+
+    it("on a new transfer across currencies, a typed sent amount leaves the received amount empty", async () => {
+      const { store } = harness()
+      await store.open(groupId)
+      store.startCreate({ ...blank, toAccountId: "a-vnd" })
+      store.change({ sentAmount: 100 })
+      expect(store.form.value?.receivedAmount).toBe(null)
+    })
+
+    it("on a saved transfer, a newly typed received amount stays when the sent amount changes and changes back", async () => {
+      const { store } = harness()
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ receivedAmount: 7000000 })
+      store.change({ sentAmount: 30000 })
+      store.change({ sentAmount: 20000 })
+      expect(store.form.value?.receivedAmount).toBe(7000000)
+    })
+
     it("opens a converted transfer with the received amount empty, so the server's stays", async () => {
       const { store } = harness({}, [transfer("x-1", { converted: true })])
       await store.open(groupId)

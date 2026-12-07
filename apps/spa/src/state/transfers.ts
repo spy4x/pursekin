@@ -285,8 +285,10 @@ export function createTransfersStore(
    * so the two never match. A new account on either side drops the received amount, which was in
    * the old pair's terms, and so do two accounts of one currency. On a saved transfer, a new sent
    * amount drops a received amount the person has not typed since opening it, so the server
-   * converts the new amount at the date's rate and what is saved is what the form says. A new
-   * account, sent amount or date drops the rate prompt.
+   * converts the new amount at the date's rate and what is saved is what the form says; the sent
+   * amount changed back to the saved one, on the saved accounts and date, brings the saved received
+   * amount back, since the server keeps it then. A new account, sent amount or date drops the rate
+   * prompt.
    */
   function change(next: Partial<TransferFormValue>): void {
     const current = form.value
@@ -307,6 +309,12 @@ export function createTransfersStore(
       sentMoved && current.id !== null && next.receivedAmount === undefined &&
       current.receivedAmount === current.base.receivedAmount
     ) merged.receivedAmount = null
+    const base = current.base
+    if (
+      sentMoved && next.receivedAmount === undefined && merged.receivedAmount === null &&
+      merged.fromAccountId === base.fromAccountId && merged.toAccountId === base.toAccountId &&
+      merged.sentAmount === base.sentAmount && merged.date === base.date
+    ) merged.receivedAmount = base.receivedAmount
     form.value = merged
     if (accountsMoved || sentMoved || (next.date !== undefined && next.date !== current.date)) {
       formErrors.value = { ...formErrors.value, noRate: false, receivedAmount: null }

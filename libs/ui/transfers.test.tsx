@@ -628,6 +628,52 @@ describe("rateLine", () => {
     expect(rateLine(t, { ...base, transfer: atm, value: { ...savedAtm, sentAmount: 100 } }))
       .toContain("when you save")
   })
+
+  describe("with the received amount empty, says what the server keeps", () => {
+    // Saved with a received amount the person typed: US$200.00 → €185.00.
+    const typedAtm = { ...atm, converted: false }
+    const later = "Converted at the rate of November 13, 2026 when you save."
+
+    it("converts later once the sent amount of a typed transfer changed", () => {
+      expect(
+        rateLine(t, { ...base, transfer: typedAtm, value: { ...savedAtm, sentAmount: 30000 } }),
+      )
+        .toBe(later)
+    })
+
+    it("names the saved own rate once the store restored the received amount", () => {
+      const value = { ...savedAtm, receivedAmount: 18500 }
+      expect(rateLine(t, { ...base, transfer: typedAtm, value }))
+        .toBe("Your own rate: 1 USD = 0.925 EUR.")
+    })
+
+    it("names the saved own rate when the person cleared the received amount and changed nothing else", () => {
+      expect(rateLine(t, { ...base, transfer: typedAtm, value: savedAtm }))
+        .toBe("Your own rate: 1 USD = 0.925 EUR.")
+    })
+
+    it("names the rate a converted transfer used when its sent amount is back to the saved one", () => {
+      expect(rateLine(t, { ...base, transfer: atm, value: savedAtm }))
+        .toBe("≈ Converted at the rate of November 13, 2026: 1 USD = 0.925 EUR.")
+    })
+
+    it("converts later when the date of a typed transfer differs from the saved one", () => {
+      expect(
+        rateLine(t, { ...base, transfer: typedAtm, value: { ...savedAtm, date: "2026-11-12" } }),
+      )
+        .toBe("Converted at the rate of November 12, 2026 when you save.")
+    })
+
+    it("converts later on a new transfer", () => {
+      expect(rateLine(t, { ...base, value: savedAtm })).toBe(later)
+    })
+
+    it("names the person's newly typed rate over the saved one", () => {
+      const value = { ...savedAtm, receivedAmount: 19000 }
+      expect(rateLine(t, { ...base, transfer: typedAtm, value }))
+        .toBe("Your own rate: 1 USD = 0.95 EUR.")
+    })
+  })
 })
 
 describe("TransactionEditorScreen's Transfer kind", () => {
