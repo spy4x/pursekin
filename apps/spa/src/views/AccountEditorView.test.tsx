@@ -129,4 +129,34 @@ describe("AccountEditorView", () => {
 
     expect(toasts.list.value.map((toast) => toast.dataE2E)).toEqual(["account-saved"])
   })
+
+  describe("opened from the palette's Update value, with `?value`", () => {
+    const car: AccountItem = { ...wallet, kind: AccountKind.ASSET, name: "Car" }
+    const dialogShown = () => root!.querySelector("[data-e2e=account-value-submit]") !== null
+
+    beforeEach(() => {
+      accountsStore.accounts.value = [car]
+      window.history.replaceState(null, ``, `/accounts/${car.id}?value`)
+    })
+
+    afterEach(() => {
+      Reflect.deleteProperty(globalThis.navigator, `onLine`)
+      window.history.replaceState(null, ``, `/accounts/new`)
+    })
+
+    it("opens the value dialog while online and drops the query", async () => {
+      await mount(car.id)
+
+      expect(dialogShown()).toBe(true)
+      expect(window.location.search).toBe(``)
+    })
+
+    it("opens no dialog offline, where Update cannot save, and still drops the query", async () => {
+      Object.defineProperty(globalThis.navigator, `onLine`, { value: false, configurable: true })
+      await mount(car.id)
+
+      expect(dialogShown()).toBe(false)
+      expect(window.location.search).toBe(``)
+    })
+  })
 })
