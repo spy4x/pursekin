@@ -311,8 +311,9 @@ export function createTransfersStore(
     ) merged.receivedAmount = null
     const base = current.base
     if (
-      sentMoved && next.receivedAmount === undefined && merged.receivedAmount === null &&
-      merged.fromAccountId === base.fromAccountId && merged.toAccountId === base.toAccountId &&
+      sentMoved && current.id !== null && next.receivedAmount === undefined &&
+      merged.receivedAmount === null && merged.fromAccountId === base.fromAccountId &&
+      merged.toAccountId === base.toAccountId &&
       merged.sentAmount === base.sentAmount && merged.date === base.date
     ) merged.receivedAmount = base.receivedAmount
     form.value = merged

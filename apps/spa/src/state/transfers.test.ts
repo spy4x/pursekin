@@ -180,6 +180,16 @@ describe("transfers store", () => {
       expect(store.form.value?.receivedAmount).toBe(null)
     })
 
+    it("on a new transfer, a received amount cleared by hand stays empty when the sent amount changes and changes back", async () => {
+      const { store } = harness()
+      await store.open(groupId)
+      store.startCreate({ ...blank, toAccountId: "a-vnd", sentAmount: 100, receivedAmount: 50 })
+      store.change({ receivedAmount: null })
+      store.change({ sentAmount: 200 })
+      store.change({ sentAmount: 100 })
+      expect(store.form.value?.receivedAmount).toBe(null)
+    })
+
     it("on a saved transfer, a newly typed received amount stays when the sent amount changes and changes back", async () => {
       const { store } = harness()
       await store.open(groupId)
