@@ -248,6 +248,18 @@ describe("TransactionsScreen with transfers", () => {
     expect(names.map(text)).toEqual(["Card", "Wallet"])
   })
 
+  it("keeps the arrow on the line where the second account's name starts", async () => {
+    await mount(<TransactionsScreen {...listDefaults} />)
+    const arrow = rowOf(atm.id)!.querySelector("[data-e2e=transfer-arrow]")!
+    expect(arrow.classList.contains("whitespace-nowrap")).toBe(true)
+    expect(arrow.querySelector("svg")).not.toBe(null)
+    // A no-break space joins the arrow to the name after it; a plain one before lets a line end.
+    expect(arrow.textContent).toBe(" ")
+    expect(arrow.nextElementSibling?.tagName).toBe("BDI")
+    expect(text(arrow.nextElementSibling)).toBe("Wallet")
+    expect(arrow.previousSibling?.textContent).toBe(" ")
+  })
+
   it("shows the sent amount without a sign, and the received one marked converted", async () => {
     await mount(<TransactionsScreen {...listDefaults} />)
     expect(text(rowOf(atm.id)!.querySelector("[data-e2e=transfer-amount]"))).toBe("US$200.00")
