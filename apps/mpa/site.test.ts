@@ -474,7 +474,7 @@ describe("the public website", () => {
     expect(links).toEqual([{ href: tracked.issue, number: `215` }])
   })
 
-  it("says on /features that Pursekin is translated, and names every language (#276)", async () => {
+  it("says on /features that Pursekin is translated, and names every language", async () => {
     const { html } = await page("/features")
 
     expect(html).toContain(`In nine languages`)
@@ -1092,7 +1092,7 @@ describe("the public website", () => {
     })
   })
 
-  it("names on the privacy page the controller, every company that handles data and every kind of record Pursekin stores (#86)", async () => {
+  it("names on the privacy page the controller, every company that handles data and every kind of record Pursekin stores", async () => {
     const { html } = await page("/privacy", withAnalytics)
 
     expect(html).toContain(`NeatSoft PTE LTD in Singapore`)
@@ -1141,7 +1141,7 @@ describe("the public website", () => {
     expect(html).toContain(`It is not end-to-end encrypted`)
   })
 
-  it("says on the privacy page what passes through Telegram's servers when you use the bot, and that Telegram keeps that chat (#348)", async () => {
+  it("says on the privacy page what passes through Telegram's servers when you use the bot, and that Telegram keeps that chat", async () => {
     const { html } = await page("/privacy")
     const connections = html.slice(
       html.indexOf(`>Connections</h3>`),
@@ -1160,7 +1160,7 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
-  it("says on the privacy page what a statement import keeps and when its file is deleted (#370)", async () => {
+  it("says on the privacy page what a statement import keeps and when its file is deleted", async () => {
     const { html } = await page("/privacy")
     const imports = html.slice(html.indexOf(`>Imports</h3>`), html.indexOf(`>Connections</h3>`))
     const text = imports.replace(/\s+/g, ` `).replaceAll(`&#39;`, `'`)
@@ -1178,7 +1178,7 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
-  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about seven months after the delete (#86)", async () => {
+  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about seven months after the delete", async () => {
     const { html } = await page("/privacy")
     const summary = html.slice(html.indexOf(`data-e2e="tldr-box"`), html.indexOf(`</section>`))
 
@@ -1192,7 +1192,7 @@ describe("the public website", () => {
     )
   })
 
-  it("lists on the privacy page what operators see in the admin panel, uploaded files included, and when anyone looks at a household's finances (#86)", async () => {
+  it("lists on the privacy page what operators see in the admin panel, uploaded files included, and when anyone looks at a household's finances", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(
@@ -1211,13 +1211,13 @@ describe("the public website", () => {
     )
   })
 
-  it("says on the privacy page that a sign-in cookie holds a reference to the code, never the code (#86)", async () => {
+  it("says on the privacy page that a sign-in cookie holds a reference to the code, never the code", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(`a signed reference to the code we sent you (never the code itself)`)
   })
 
-  it("says on the privacy page that the app's search runs on the device and sends nothing typed (#80)", async () => {
+  it("says on the privacy page that the app's search runs on the device and sends nothing typed", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(
@@ -1225,7 +1225,7 @@ describe("the public website", () => {
     )
   })
 
-  it("states on the terms page the price in US dollars, the renewal, the 30-day money-back guarantee and that Pursekin gives no financial advice (#86)", async () => {
+  it("states on the terms page the price in US dollars, the renewal, the 30-day money-back guarantee and that Pursekin gives no financial advice", async () => {
     const { html } = await page("/terms")
 
     expect(html).toContain(`$4 a month or $40 a year, in US dollars, per household of up to 6`)
@@ -1240,7 +1240,7 @@ describe("the public website", () => {
     expect(html).toContain(`A total in your base currency is an estimate`)
   })
 
-  it("says on the privacy page that data stays in Singapore on an unencrypted disk, with no EU representative yet (#86)", async () => {
+  it("says on the privacy page that data stays in Singapore on an unencrypted disk, with no EU representative yet", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(`stored in Singapore, on a server NeatSoft runs itself`)
@@ -1260,7 +1260,7 @@ describe("the public website", () => {
     expect(html).toContain(`href="mailto:privacy@pursekin.com"`)
   })
 
-  it("states on the terms page the renewal refund windows, Singapore law and the contact address (#86)", async () => {
+  it("states on the terms page the renewal refund windows, Singapore law and the contact address", async () => {
     const { html } = await page("/terms")
 
     expect(html).toContain(`If you have not used Pursekin since the renewal, ask within 14 days`)
@@ -1271,7 +1271,7 @@ describe("the public website", () => {
     expect(html).toContain(`href="mailto:hi@pursekin.com"`)
   })
 
-  it("keeps Seed's site, Seed's demo and any trial offer off both legal pages (#86)", async () => {
+  it("keeps Seed's site, Seed's demo and any trial offer off both legal pages", async () => {
     for (const path of ["/privacy", "/terms"]) {
       const { html } = await page(path, withAnalytics)
       const article = html.slice(html.indexOf("<h1"), html.indexOf("<footer"))
