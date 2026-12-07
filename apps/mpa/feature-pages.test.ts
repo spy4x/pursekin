@@ -363,4 +363,24 @@ describe("the feature pages", () => {
       }
     }
   })
+
+  it("plays the realtime and offline loops beside live sync and the shortcuts loop beside transactions on /features", async () => {
+    const { html } = await get(`/features`)
+    const loopsIn = (id: string) =>
+      [...(html.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))?.[0] ?? ``)
+        .matchAll(/data-e2e="loop-([a-z]+)"/g)].map((match) => match[1])
+
+    expect(loopsIn(`live-sync`)).toEqual([`realtime`, `offline`])
+    expect(loopsIn(`transactions`)).toEqual([`shortcuts`])
+    expect([...html.matchAll(/data-e2e="loop-/g)].length).toBe(3)
+  })
+
+  it("plays the realtime and offline loops on the live sync page, and no loop on any other feature page", async () => {
+    for (const page of KEYED_PAGES) {
+      const { html } = await get(`/features/${page.slug}`)
+      const loops = [...html.matchAll(/data-e2e="loop-([a-z]+)"/g)].map((match) => match[1])
+
+      expect(loops, page.slug).toEqual(page.slug === `live-sync` ? [`realtime`, `offline`] : [])
+    }
+  })
 })
