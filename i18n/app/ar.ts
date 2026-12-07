@@ -2736,6 +2736,9 @@ export default {
   "Search.benchmarkDetail": "قياس أداء مجموعة كبيرة على هذا الجهاز",
   "Shortcuts.runBenchmark": "تشغيل اختبار الأداء",
   "Shortcuts.copyResults": "نسخ النتائج",
+  "Shortcuts.previousMonth": "الشهر السابق",
+  "Shortcuts.nextMonth": "الشهر التالي",
+  "Shortcuts.thisMonth": "هذا الشهر",
   "AccountEditor.amountDecimals": {
     "zero": "لا تقبل {currency} أي خانة عشرية.",
     "one": "تقبل {currency} خانة عشرية واحدة على الأكثر.",

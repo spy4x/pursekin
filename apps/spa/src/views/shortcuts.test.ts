@@ -98,6 +98,25 @@ describe("SPA keyboard shortcuts", () => {
     expect(page.map((row) => [row.keys, row.run])).toEqual([["r", undefined], ["c", undefined]])
   })
 
+  it("lists the budgets' [, ] and . while its month stepper shows, without binding them, since the stepper does", () => {
+    const monthKeys = (budgetsPage?: boolean) =>
+      spaShortcutRows({
+        navigate: () => {},
+        openShortcuts: () => {},
+        openNewNote: () => {},
+        openNewTransaction: null,
+        activityGroupId: null,
+        budgetsPage,
+      }).filter((row) => row.group === SHORTCUT_GROUPS.page)
+        .map((row) => [row.keys, row.description, row.run])
+    expect(monthKeys(true)).toEqual([
+      ["[", `Shortcuts.previousMonth`, undefined],
+      ["]", `Shortcuts.nextMonth`, undefined],
+      [".", `Shortcuts.thisMonth`, undefined],
+    ])
+    expect([monthKeys(false), monthKeys()]).toEqual([[], []])
+  })
+
   it("lists Activity only while the rail shows it", () => {
     expect(rows(null).list.some((row) => row.keys === "g a")).toBe(false)
   })

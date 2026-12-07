@@ -2462,6 +2462,9 @@ export default {
   "Search.benchmarkDetail": "Messen, wie sich eine große Gruppe auf diesem Gerät verhält",
   "Shortcuts.runBenchmark": "Benchmark starten",
   "Shortcuts.copyResults": "Ergebnisse kopieren",
+  "Shortcuts.previousMonth": "Vorheriger Monat",
+  "Shortcuts.nextMonth": "Nächster Monat",
+  "Shortcuts.thisMonth": "Dieser Monat",
   "AccountEditor.amountDecimals": {
     "one": "{currency} hat höchstens {count} Nachkommastelle.",
     "other": "{currency} hat höchstens {count} Nachkommastellen.",

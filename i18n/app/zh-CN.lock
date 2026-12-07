@@ -2040,14 +2040,17 @@ Shortcuts.inFields	13ecdb55cb2675a3
 Shortcuts.newNote	65172f113ffe39ad
 Shortcuts.newNoteRow	76ea482f843e76e4
 Shortcuts.newTransaction	3caca320b9c18c07
+Shortcuts.nextMonth	74e53211fef4b4d4
 Shortcuts.notifications	788011833a5a0f22
 Shortcuts.off	4843b39d64098842
 Shortcuts.page	ebf2023c7ca044e4
+Shortcuts.previousMonth	6a2769502a5dda78
 Shortcuts.profile	d696a35bdd1883da
 Shortcuts.runBenchmark	81b01f25070d76fc
 Shortcuts.search	307374ce6cbe1d84
 Shortcuts.show	3d0ced5dc621bc9e
 Shortcuts.switchLabel	c50ee5352512fb8d
+Shortcuts.thisMonth	fd787ef3d46c9b82
 Shortcuts.undo	dfb2212d137a15a6
 Shortcuts.updateValue	fffd60b0763191ac
 SignInCodeScreen.confirmDescription	b751b5983b048f54
