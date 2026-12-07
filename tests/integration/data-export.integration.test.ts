@@ -3,6 +3,7 @@ import { expect } from "@std/expect"
 import type postgres from "postgres"
 import { unzipSync } from "fflate"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { ACCOUNT_KINDS, AccountKind } from "@domain/accounts"
 import { DataExportStatus, TELEGRAM_METHOD } from "@domain/identity"
 import { NotificationKind } from "@domain/notifications"
 import {
@@ -237,6 +238,7 @@ Deno.test("data export: lists the finance accounts the person created, the kind 
         kind: `liability`,
         currency: `BHD`,
         startingBalance: `-1234`,
+        valueSetOn: null,
         aliases: [`Purse`, `Наличка`],
         isDefault: false,
         archivedAt: null,
@@ -244,10 +246,49 @@ Deno.test("data export: lists the finance accounts the person created, the kind 
       }),
     ])
     expect(files[`finance_accounts.csv`].split(`\r\n`)[0]).toBe(
-      `\uFEFFid,groupId,name,kind,currency,startingBalance,aliases,isDefault,archivedAt,createdAt,updatedAt,deletedAt`,
+      `\uFEFFid,groupId,name,kind,currency,startingBalance,valueSetOn,aliases,isDefault,archivedAt,createdAt,updatedAt,deletedAt`,
     )
     expect(files[`finance_accounts.csv`].split(`\r\n`)[1])
       .toContain(`"[""Purse"",""Наличка""]"`)
+  })
+})
+
+Deno.test("data export: names every account kind by its own word and gives the day the value was set", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor } = await team(sql)
+    const words: Record<AccountKind, string> = {
+      [AccountKind.CASH]: `cash`,
+      [AccountKind.BANK]: `bank`,
+      [AccountKind.CARD]: `card`,
+      [AccountKind.SAVINGS]: `savings`,
+      [AccountKind.ASSET]: `asset`,
+      [AccountKind.LIABILITY]: `liability`,
+      [AccountKind.CRYPTO]: `crypto`,
+    }
+    for (const kind of ACCOUNT_KINDS) {
+      await sql`
+        INSERT INTO accounts (
+          id, group_id, name, kind, currency, starting_balance, change_sequence,
+          created_by_user_id, value_set_on
+        ) VALUES (${uuidV7()}, ${groupId}, ${`Kind ${kind}`}, ${kind},
+          ${kind === AccountKind.CRYPTO ? `BTC` : `BHD`}, 0, 1, ${editor},
+          ${kind === AccountKind.ASSET ? `2026-11-30` : null})
+      `
+    }
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+    const rows: { name: string; kind: string; valueSetOn: string | null }[] =
+      JSON.parse(files[`data.json`]).sections.finance_accounts
+
+    expect(rows).toHaveLength(ACCOUNT_KINDS.length)
+    for (const kind of ACCOUNT_KINDS) {
+      expect(rows.find((row) => row.name === `Kind ${kind}`)).toEqual(
+        expect.objectContaining({
+          kind: words[kind],
+          valueSetOn: kind === AccountKind.ASSET ? `2026-11-30` : null,
+        }),
+      )
+    }
   })
 })
 
