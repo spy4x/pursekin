@@ -625,7 +625,7 @@ describe("AppFrame", () => {
       run: () => {},
       href,
     })
-    /** An editor's rows with the notes on; a viewer's lack `g x`, and the notes off `g n` and `g t`. */
+    /** Everyone's `g` rows with the notes on; the notes off lack `g n` and `g t`. */
     const editorRows = [
       go("g o", OVERVIEW_PATHS.root),
       go("g x", TRANSACTION_PATHS.list),
@@ -721,7 +721,7 @@ describe("AppFrame", () => {
       expect(document.querySelectorAll("[data-hotkey-hint]").length).toBe(0)
     })
 
-    it("shows no Transactions keys for a viewer, whose rows have no g x", async () => {
+    it("shows no keys on an entry whose page no row names", async () => {
       await mount(frame(true, editorRows.filter((row) => row.keys !== "g x")))
       expect(tips()).toEqual([
         "Overview (G O)",
