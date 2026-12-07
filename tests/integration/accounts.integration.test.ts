@@ -720,3 +720,24 @@ Deno.test("the operator's accounts read counts live accounts by kind, currency a
     expect(text).not.toContain("Rainy day")
   })
 })
+
+Deno.test("the operator's busiest households leave out a household in the trash", async () => {
+  await withSchema(async (sql) => {
+    const { commands } = buses(sql)
+    const live = await team(sql)
+    const trashed = await team(sql)
+    const add = (owner: number, groupId: string, name: string) =>
+      commands.execute(
+        new AccountCreateCommand({ actor: actor(owner), groupId, id: uuidV7(), ...fields, name }),
+      )
+    await add(live.owner, live.groupId, "Wallet")
+    // The trashed household has more accounts, so it would head the list.
+    await add(trashed.owner, trashed.groupId, "Wallet")
+    await add(trashed.owner, trashed.groupId, "Savings")
+    await sql`UPDATE groups SET deleted_at = now() WHERE id = ${trashed.groupId}`
+
+    const { topHouseholds } = await readAdminAccounts(sql)
+
+    expect(topHouseholds.map((row) => row.groupId)).toEqual([live.groupId])
+  })
+})
