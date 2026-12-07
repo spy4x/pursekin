@@ -63,7 +63,7 @@ export function transferRowName(
 }
 
 /**
- * "Card → Cash": the two accounts of a transfer, the arrow turned for right-to-left text. The
+ * "Card → Cash": the two accounts of a transfer; the icon mirrors itself in right-to-left text. The
  * names flow as text, and a no-break space keeps the arrow on the line where the second name
  * starts, so a long name never leaves "Card →" alone on a line.
  */
@@ -72,7 +72,7 @@ export function TransferAccounts({ row }: { row: TransferRow }): JSX.Element {
     <span class="min-w-0 break-words font-medium" data-e2e="transfer-accounts">
       <bdi>{row.fromAccountName}</bdi>{" "}
       <span class="whitespace-nowrap" data-e2e="transfer-arrow">
-        <IconArrowRight class="inline size-4 align-[-0.125em] text-muted rtl:rotate-180" />
+        <IconArrowRight class="inline size-4 align-[-0.125em] text-muted" />
         &nbsp;
       </span>
       <bdi>{row.toAccountName}</bdi>
