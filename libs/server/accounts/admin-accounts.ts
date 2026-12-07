@@ -15,22 +15,28 @@ import {
   type AdminAccountsOverview,
 } from "@domain/accounts"
 
-/** Counts the live accounts, archived ones included, as {@link AdminAccountsOverview}. */
+/**
+ * Counts the live accounts of households not in the trash, archived accounts included, as
+ * {@link AdminAccountsOverview}.
+ */
 export async function readAdminAccounts(sql: postgres.Sql): Promise<AdminAccountsOverview> {
   const [[totals], kinds, currencies, households, [updates]] = await Promise.all([
     sql<{ accounts: number; withAliases: number; households: number }[]>`
       SELECT COUNT(*)::int AS accounts,
-        COUNT(*) FILTER (WHERE cardinality(aliases) > 0)::int AS with_aliases,
-        COUNT(DISTINCT group_id)::int AS households
-      FROM accounts WHERE deleted_at IS NULL
+        COUNT(*) FILTER (WHERE cardinality(a.aliases) > 0)::int AS with_aliases,
+        COUNT(DISTINCT a.group_id)::int AS households
+      FROM accounts a JOIN groups g ON g.id = a.group_id AND g.deleted_at IS NULL
+      WHERE a.deleted_at IS NULL
     `,
     sql<{ kind: AccountKind; accounts: number }[]>`
-      SELECT kind, COUNT(*)::int AS accounts FROM accounts
-      WHERE deleted_at IS NULL GROUP BY kind
+      SELECT a.kind, COUNT(*)::int AS accounts
+      FROM accounts a JOIN groups g ON g.id = a.group_id AND g.deleted_at IS NULL
+      WHERE a.deleted_at IS NULL GROUP BY a.kind
     `,
     sql<{ currency: string; accounts: number }[]>`
-      SELECT currency, COUNT(*)::int AS accounts FROM accounts
-      WHERE deleted_at IS NULL GROUP BY currency ORDER BY accounts DESC, currency
+      SELECT a.currency, COUNT(*)::int AS accounts
+      FROM accounts a JOIN groups g ON g.id = a.group_id AND g.deleted_at IS NULL
+      WHERE a.deleted_at IS NULL GROUP BY a.currency ORDER BY accounts DESC, a.currency
     `,
     sql<AdminAccountsOverview["topHouseholds"]>`
       SELECT g.id AS group_id, g.name AS group_name, COUNT(*)::int AS accounts,
