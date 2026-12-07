@@ -13,6 +13,7 @@ import {
 import { endOfMonth } from "@spy4x/time/date"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import {
+  type ArchivedEnvelope,
   assertBudgetCategory,
   assertBudgetFits,
   assertCanReadBudgets,
@@ -971,8 +972,8 @@ describe("a month of envelopes", () => {
     expect(after[1].readyToAssign).toBe(64000)
     // Rent still holds 200 and Groceries 30, and Food's envelope still counts Groceries'.
     expect(after[1].archived).toEqual([
-      { categoryId: groceries, envelope: before[1].envelopes.get(groceries) },
-      { categoryId: rent, envelope: before[1].envelopes.get(rent) },
+      { categoryId: groceries, parentId: food, envelope: before[1].envelopes.get(groceries) },
+      { categoryId: rent, parentId: null, envelope: before[1].envelopes.get(rent) },
     ])
     expect(after[1].envelopes.get(food)).toMatchObject({ spent: 2000, available: 4000 })
     expect(before[1].archived).toEqual([])
@@ -990,6 +991,23 @@ describe("a month of envelopes", () => {
 
     expect(november.archived.map((held) => held.categoryId)).toEqual([rent])
     expect(december.archived).toEqual([])
+  })
+
+  it("names an archived envelope's parent only when that parent is listed", async () => {
+    const spending = { rows: [spent(groceries, 1000), spent(rent, 1000)] }
+    const listed = await run({ ...spending, categories: archiving(groceries, rent) })
+    const orphan = await run({
+      ...spending,
+      categories: archiving(groceries).filter((category) => category.id !== food),
+    })
+
+    expect(listed.archived.map(({ categoryId, parentId }) => [categoryId, parentId])).toEqual([
+      [groceries, food],
+      [rent, null],
+    ])
+    expect(orphan.archived.map(({ categoryId, parentId }) => [categoryId, parentId])).toEqual([
+      [groceries, null],
+    ])
   })
 
   it("makes every figure null when a sum in the run is past the safe range", async () => {
@@ -1279,27 +1297,32 @@ describe("how a month's budgets stand", () => {
     })
   })
 
+  const envelope = (available: number | null, assigned = 0, movedIn = 0, movedOut = 0) => ({
+    assigned,
+    movedIn,
+    movedOut,
+    spent: 0,
+    available,
+  })
+  const row = (
+    categoryId: string,
+    env: BudgetRow["envelope"],
+    parentId: string | null = null,
+  ) => ({
+    ...limitRow(categoryId, 0, 1),
+    limit: null,
+    source: null,
+    band: null,
+    percent: null,
+    parentId,
+    envelope: env,
+  })
+  const gifts = "019a5b0e-1af5-7f04-8ae4-b1ee5d114006"
+  /** An envelope month of `rows` with `archived` as its archived envelopes. */
+  const envelopes = (rows: BudgetRow[], archived: ArchivedEnvelope[]): BudgetMonth =>
+    month(rows, { method: BudgetMethod.ENVELOPES, archivedEnvelopes: archived })
+
   it("counts top-level envelopes that hold or moved money, over when below zero, the most over first", () => {
-    const envelope = (available: number | null, assigned = 0, movedIn = 0, movedOut = 0) => ({
-      assigned,
-      movedIn,
-      movedOut,
-      spent: 0,
-      available,
-    })
-    const row = (
-      categoryId: string,
-      env: BudgetRow["envelope"],
-      parentId: string | null = null,
-    ) => ({
-      ...limitRow(categoryId, 0, 1),
-      limit: null,
-      source: null,
-      band: null,
-      percent: null,
-      parentId,
-      envelope: env,
-    })
     const standing = budgetStanding(month([
       row(food, envelope(-30, 100)),
       row(groceries, envelope(-130, 0), food),
@@ -1320,6 +1343,79 @@ describe("how a month's budgets stand", () => {
         method: BudgetMethod.ENVELOPES,
       })).tooLarge,
     ).toBe(true)
+  })
+
+  it("counts an archived top-level envelope that is overspent, so archiving hides nothing (#478)", () => {
+    const standing = budgetStanding(envelopes([row(food, envelope(50, 100))], [
+      { categoryId: gifts, parentId: null, envelope: envelope(-10, 20) },
+    ]))
+    expect(standing.total).toBe(2)
+    expect(standing.onTrack).toBe(1)
+    expect(standing.over).toEqual([{ categoryId: gifts, amount: 10, currency: "USD" }])
+  })
+
+  it("counts an archived top-level envelope with money left as on track", () => {
+    const standing = budgetStanding(envelopes([], [
+      { categoryId: gifts, parentId: null, envelope: envelope(30, 30) },
+    ]))
+    expect(standing).toMatchObject({ total: 1, onTrack: 1, over: [] })
+  })
+
+  it("leaves out an archived top-level envelope whose every figure is zero", () => {
+    const standing = budgetStanding(envelopes([], [
+      { categoryId: gifts, parentId: null, envelope: envelope(0) },
+    ]))
+    expect(standing.total).toBe(0)
+  })
+
+  it("says a figure is too large when an archived top-level envelope's balance is past the safe range", () => {
+    const standing = budgetStanding(envelopes([], [
+      { categoryId: gifts, parentId: null, envelope: envelope(null, 5) },
+    ]))
+    expect(standing.tooLarge).toBe(true)
+  })
+
+  it("does not count an archived child of a live parent again, as the parent's envelope holds it", () => {
+    const standing = budgetStanding(envelopes([row(food, envelope(-10, 100))], [
+      { categoryId: groceries, parentId: food, envelope: envelope(-10, 0) },
+    ]))
+    expect(standing.total).toBe(1)
+    expect(standing.over).toEqual([{ categoryId: food, amount: 10, currency: "USD" }])
+  })
+
+  it("counts only the archived parent when its child is archived too", () => {
+    const standing = budgetStanding(envelopes([], [
+      { categoryId: food, parentId: null, envelope: envelope(-40, 10) },
+      { categoryId: groceries, parentId: food, envelope: envelope(-40, 0) },
+    ]))
+    expect(standing.total).toBe(1)
+    expect(standing.over).toEqual([{ categoryId: food, amount: 40, currency: "USD" }])
+  })
+
+  it("does not count a live child of a counted archived parent on its own, as the parent's envelope holds it", () => {
+    const standing = budgetStanding(envelopes([row(groceries, envelope(-25, 5), food)], [
+      { categoryId: food, parentId: null, envelope: envelope(-25, 5) },
+    ]))
+    expect(standing.total).toBe(1)
+    expect(standing.over).toEqual([{ categoryId: food, amount: 25, currency: "USD" }])
+  })
+
+  it("does not count an archived envelope saved before it had a parent, and does not throw", () => {
+    const cached = { categoryId: gifts, envelope: envelope(-10, 5) } as ArchivedEnvelope
+    const standing = budgetStanding(envelopes([row(food, envelope(50, 100))], [cached]))
+    expect(standing).toMatchObject({ total: 1, onTrack: 1, over: [] })
+    expect(
+      budgetStanding(month([row(food, envelope(50, 100))], {
+        method: BudgetMethod.ENVELOPES,
+      })).total,
+    ).toBe(1)
+  })
+
+  it("ignores archived envelopes under monthly limits", () => {
+    const standing = budgetStanding(month([limitRow(food, 100, 500)], {
+      archivedEnvelopes: [{ categoryId: gifts, parentId: null, envelope: envelope(-10, 5) }],
+    }))
+    expect(standing).toEqual({ total: 1, onTrack: 1, over: [], leftOut: [], tooLarge: false })
   })
 })
 

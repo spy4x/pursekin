@@ -536,6 +536,12 @@ function newestDate(dates: readonly (string | null)[]): string | null {
 /** An archived category's envelope in an envelope month. */
 export interface ArchivedEnvelope {
   categoryId: string
+  /**
+   * The category's parent when the month lists that parent, so its envelope already holds this
+   * one; `null` for a top-level category or one whose parent is not listed. A copy saved before
+   * this field existed lacks it, and is read as not top-level.
+   */
+  parentId: string | null
   envelope: BudgetEnvelope
 }
 
@@ -1005,8 +1011,11 @@ export async function envelopeMonth(
   }
   const archived = categories.flatMap((category) => {
     const envelope = category.archived ? envelopes.get(category.id) : undefined
+    const parentId = category.parentId !== null && listed.has(category.parentId)
+      ? category.parentId
+      : null
     return envelope && Object.values(envelope).some((figure) => figure !== 0)
-      ? [{ categoryId: category.id, envelope }]
+      ? [{ categoryId: category.id, parentId, envelope }]
       : []
   })
   return {
@@ -1137,29 +1146,35 @@ export interface BudgetStanding {
  * whose limit is its children's sum is not counted again, as its children are. It is over when its
  * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
  * parent's holds its children's) that holds or moved money this month, or was spent from; it is
- * over when what is available is below zero. Every other budget is on track. The most over comes
- * first: by amount when every over one shares a currency, else by how far past its limit it is.
+ * over when what is available is below zero. An archived category's envelope counts the same way
+ * when it is top-level, so archiving an overspent one hides nothing; a live category whose parent
+ * is such an archived envelope is inside it and not counted again. An archived envelope with no
+ * `parentId`, cached before it had one, is not counted. Every other budget is on track. The most
+ * over comes first: by amount when every over one shares a currency, else by how far past its
+ * limit it is.
  */
 export function budgetStanding(month: BudgetMonth): BudgetStanding {
   const over: (BudgetOver & { limit: number })[] = []
   let total = 0
   let tooLarge = false
   if (month.method === BudgetMethod.ENVELOPES) {
-    const listed = new Set(month.rows.map((row) => row.categoryId))
-    for (const row of month.rows) {
-      const envelope = row.envelope
-      if (!envelope || (row.parentId !== null && listed.has(row.parentId))) continue
+    // A copy cached before `parentId` existed lacks it: read as not top-level, as before.
+    const archived = (month.archivedEnvelopes ?? []).filter((held) => held.parentId === null)
+    const listed = new Set(
+      [...month.rows, ...archived].map((budget) => budget.categoryId),
+    )
+    const live = month.rows.flatMap((row) =>
+      row.envelope && (row.parentId === null || !listed.has(row.parentId))
+        ? [{ categoryId: row.categoryId, envelope: row.envelope }]
+        : []
+    )
+    for (const { categoryId, envelope } of [...live, ...archived]) {
       const { assigned, movedIn, movedOut, available } = envelope
       if (assigned === 0 && movedIn === 0 && movedOut === 0 && available === 0) continue
       total++
       if (available === null) tooLarge = true
       else if (available < 0) {
-        over.push({
-          categoryId: row.categoryId,
-          amount: -available,
-          currency: month.baseCurrency,
-          limit: 0,
-        })
+        over.push({ categoryId, amount: -available, currency: month.baseCurrency, limit: 0 })
       }
     }
   } else {
