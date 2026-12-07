@@ -294,8 +294,19 @@ describe("AdminRatesScreen", () => {
   it("shows a price under 1 euro with 4 significant digits, so it never reads €0.00", async () => {
     await draw({ snapshot: withPrices([{ coin: "SHIB", price: "0.0000123456", date: TODAY }]) })
     const shib = text("[data-e2e=admin-rates-coin-SHIB]")
-    expect(shib).toContain("€0.00001235 on ")
+    // Cut, never rounded up: a price is never shown higher than it is.
+    expect(shib).toContain("€0.00001234 on ")
     expect(shib).not.toContain("Not updated today")
+  })
+
+  it("shows a price under 1 euro with at least 2 decimals", async () => {
+    await draw({ snapshot: withPrices([{ coin: "XRP", price: "0.5", date: TODAY }]) })
+    expect(text("[data-e2e=admin-rates-coin-XRP]")).toContain("€0.50 on ")
+  })
+
+  it("shows a price just under 1 euro below €1", async () => {
+    await draw({ snapshot: withPrices([{ coin: "DAI", price: "0.99999", date: TODAY }]) })
+    expect(text("[data-e2e=admin-rates-coin-DAI]")).toContain("€0.9999 on ")
   })
 
   it("shows a price of exactly 1 euro with 2 decimals", async () => {
