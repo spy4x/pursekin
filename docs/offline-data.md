@@ -101,6 +101,11 @@ answers from the copy.
 - **Refusals.** A pull the server refuses (the person left, or the group is gone) deletes that
   group's copy. An unreachable server leaves the copy as it is.
 - **Tabs.** One pull at a time across the browser's tabs (`navigator.locks`).
+- **Tags the copy does not hold.** A note or an entry is read with only the tags the copy holds,
+  so a deleted tag never shows. A tag another device just made may not have arrived yet, so an
+  offline edit of a note or an entry sends the tags the person picked plus those hidden ones, as
+  long as the total stays within the tag limit (20): the edit never takes off a tag the person
+  could not see. The server ignores the id of a tag that was really deleted.
 
 Without the layer, the notes store pages the REST list (`/api/groups/:groupId/notes`) instead.
 
