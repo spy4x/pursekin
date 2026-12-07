@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from "preact"
+import { Badge } from "@spy4x/preact-ui/badge"
 import { Button } from "@spy4x/preact-ui/button"
 import { Card, CardBody, CardHeader } from "@spy4x/preact-ui/card"
 import { DataTable, type DataTableColumn } from "@spy4x/preact-ui/data-table"
@@ -14,6 +15,7 @@ import { UsageMeter } from "@spy4x/preact-ui/usage-meter"
 import { useFormat } from "@spy4x/preact-ui/format"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { type AdminRatesSnapshot, ECB_BASE, RATE_SOURCES } from "@domain/money"
+import { COINGECKO_URL } from "./accounts-total.tsx"
 import { ADMIN_JOB_PATHS } from "./admin-jobs-screen.tsx"
 import type { Navigate } from "./progressive.tsx"
 import { useAdminText } from "./i18n.ts"
@@ -237,7 +239,7 @@ function RatesBody(
             )}
         </FactCard>
       </section>
-      <CoinPrices coins={snapshot.coins} />
+      <CoinPrices coins={snapshot.coins} today={snapshot.days[0]?.date ?? ``} />
       <RatesByDay snapshot={snapshot} />
     </>
   )
@@ -248,10 +250,18 @@ function RatesBody(
  * that have no price, and the calls this month against the monthly limit, or a notice that coin
  * prices are off while no key is set. CoinGecko's terms ask for its credit next to its data.
  */
-function CoinPrices({ coins }: { coins: AdminRatesSnapshot["coins"] }): JSX.Element {
+function CoinPrices(
+  { coins, today }: { coins: AdminRatesSnapshot["coins"]; today: string },
+): JSX.Element {
   const t = useAdminText()
   const dates = useRateDates()
   const euros = new Intl.NumberFormat(t.language, { style: `currency`, currency: ECB_BASE })
+  // Under 1 euro, 2 decimals would read €0.00 for a coin worth a fraction of a cent.
+  const cents = new Intl.NumberFormat(t.language, {
+    style: `currency`,
+    currency: ECB_BASE,
+    maximumSignificantDigits: 4,
+  })
   const { prices, unpriced, calls } = coins
   return (
     <FactCard title={t.t(`AdminRates.coinsTitle`)} dataE2E="admin-rates-coins">
@@ -266,13 +276,20 @@ function CoinPrices({ coins }: { coins: AdminRatesSnapshot["coins"] }): JSX.Elem
           facts={prices.map((price) => ({
             label: price.coin,
             value: (
-              <span class="flex flex-col gap-1">
-                <span class="tabular-nums">
-                  {t.t(`AdminRates.coinPrice`, {
-                    // A display only: the stored decimal string, formatted, never computed with.
-                    price: euros.format(price.price as Intl.StringNumericLiteral),
-                    date: dates.long(price.date),
-                  })}
+              <span class="flex flex-col gap-1" data-e2e={`admin-rates-coin-${price.coin}`}>
+                <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span class="tabular-nums">
+                    {t.t(`AdminRates.coinPrice`, {
+                      // A display only: the stored decimal string, formatted, never computed with.
+                      price: (Number(price.price) < 1 ? cents : euros).format(
+                        price.price as Intl.StringNumericLiteral,
+                      ),
+                      date: dates.long(price.date),
+                    })}
+                  </span>
+                  {price.date < today && (
+                    <Badge text={t.t(`AdminRates.coinOld`)} tone="warning" variant="outline" />
+                  )}
                 </span>
                 <span class="text-xs text-muted">
                   {t.t(`AdminRates.coinFetched`, { time: dates.at(price.fetchedAt) })}
@@ -313,7 +330,15 @@ function CoinPrices({ coins }: { coins: AdminRatesSnapshot["coins"] }): JSX.Elem
             )}
         </>
       )}
-      <p class="text-xs text-muted">{t.t(`AdminRates.coinsCredit`)}</p>
+      <a
+        href={COINGECKO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="pc-link inline-flex min-h-11 items-center self-start text-xs sm:min-h-9"
+        data-e2e="admin-rates-coins-credit"
+      >
+        {t.t(`AdminRates.coinsCredit`)}
+      </a>
     </FactCard>
   )
 }

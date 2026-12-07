@@ -2125,6 +2125,7 @@ export default {
     "每次调用获取一种加密货币的价格，每天一次。计数将于 {date} 重新开始。",
   "AdminRates.coinsCapped": "已达到每月上限。{date} 之前不再获取加密货币价格。",
   "AdminRates.coinsCredit": "数据由 CoinGecko 提供",
+  "AdminRates.coinOld": "今日未更新",
   "AdminAuditEvent.categoryCreated": "添加了分类",
   "AdminAuditEvent.categoryUpdated": "更改了分类",
   "AdminAuditEvent.categoryArchived": "归档了分类",
