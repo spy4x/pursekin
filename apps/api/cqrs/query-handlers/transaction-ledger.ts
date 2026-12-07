@@ -1,12 +1,14 @@
 import type {
   TransactionCategoryWidgetQuery,
   TransactionLedgerQuery,
+  TransactionMonthWidgetQuery,
   TransactionWidgetQuery,
 } from "@domain/transactions"
 import type { QueryHandler } from "@spy4x/platform/cqrs"
 import {
   createTransactionCategoryWidgetHandler,
   createTransactionLedgerHandler,
+  createTransactionMonthWidgetHandler,
   createTransactionWidgetHandler,
 } from "../../features/transactions/handlers.ts"
 import { transactionDependencies } from "../transaction-dependencies.ts"
@@ -26,4 +28,11 @@ export const transactionCategoryWidgetHandler: QueryHandler<TransactionCategoryW
     ...transactionDependencies,
     settings: db.householdSettings,
     categories: db.category,
+  })
+
+/** "Spending so far" reads the same ledger, one day at a time. */
+export const transactionMonthWidgetHandler: QueryHandler<TransactionMonthWidgetQuery> =
+  createTransactionMonthWidgetHandler({
+    ...transactionDependencies,
+    settings: db.householdSettings,
   })

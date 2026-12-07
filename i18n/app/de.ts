@@ -2629,6 +2629,24 @@ export default {
     "one": "Und {count} weitere Kategorie",
     "other": "Und {count} weitere Kategorien",
   },
+  "MoneyWidgets.monthTitle": "Ausgaben in diesem Monat",
+  "MoneyWidgets.monthLoading": "Ausgaben dieses Monats werden geladen…",
+  "MoneyWidgets.monthError": "Die Ausgaben dieses Monats konnten nicht geladen werden.",
+  "MoneyWidgets.monthEmpty": "Noch keine Ausgaben in diesem Monat",
+  "MoneyWidgets.monthSoFar": "Bis zum {date} hast du {amount} ausgegeben.",
+  "MoneyWidgets.monthLess":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} weniger als bis zum {previous}.",
+  "MoneyWidgets.monthMore":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} mehr als bis zum {previous}.",
+  "MoneyWidgets.monthSame":
+    "Bis zum {date} hast du {amount} ausgegeben, genauso viel wie bis zum {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} weniger als im ganzen {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} mehr als im ganzen {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, genauso viel wie im ganzen {month}.",
+  "MoneyWidgets.monthDay": "Tag des Monats",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Budgets werden geladen…",
   "BudgetWidgets.error": "Die Budgets konnten nicht geladen werden.",
