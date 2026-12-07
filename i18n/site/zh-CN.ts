@@ -647,10 +647,10 @@ export default {
   "FeaturePage.comingFrom": "从 {name} 迁移过来？<compare>阅读对比</compare>。",
   "SiteFooter.alternatives": "替代方案对比",
   "Alternatives.crumb": "替代方案对比",
-  "Alternatives.title": "Pursekin 与其他记账应用对比",
+  "Alternatives.title": "YNAB 和 Monarch Money 的开源替代方案",
   "Alternatives.description":
     "Pursekin 与其他记账应用的逐项对比。每篇都先说明什么情况下另一款工具更合适，所有事实都注明出处和日期。",
-  "Alternatives.h1": "Pursekin 与你熟悉的工具对比",
+  "Alternatives.h1": "YNAB、Monarch Money 等应用的开源替代方案",
   "Alternatives.lead":
     "每一页都先说明另一款工具在什么情况下更适合你，并把关于它的每条事实链接到它自己的页面。",
   "Alternative.checked": "核实于 <time>{date}</time>",
@@ -662,6 +662,7 @@ export default {
   "Alternative.demo": "试用演示版",
   "Alternative.selfHost": "阅读自托管指南",
   "Alternative.all": "所有对比",
+  "Alternative.notify": "云服务尚未开放。<notify>开放时通知我</notify>",
   "AlternativeYnab.title": "YNAB 多币种替代方案",
   "AlternativeYnab.description":
     "YNAB 每个预算计划只能用一种货币。Pursekin 的账户支持任意币种，有汇率的币种会汇总成一个总额。",

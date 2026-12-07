@@ -6,6 +6,7 @@ Alternative.demo	6e5fe4ca7c07142f
 Alternative.glance	46b396c85919af7d
 Alternative.moving	d41832db4c3e9003
 Alternative.next	db1007ee494e5b5f
+Alternative.notify	f0e7efd4c2e52e82
 Alternative.selfHost	e0960e5c3a8ed983
 AlternativeActual.answer	fe9077a328e886eb
 AlternativeActual.better	83d292aaa3879782
@@ -144,9 +145,9 @@ AlternativeYnab.sourceTogether	58e7bb09fb6fe85f
 AlternativeYnab.title	d8e71be511fc8cb9
 Alternatives.crumb	41055f72edad1559
 Alternatives.description	49eddaa54ca23b46
-Alternatives.h1	9a09c2f35f9966d1
+Alternatives.h1	aad988b287dc4eb2
 Alternatives.lead	28a994b56c0c8b59
-Alternatives.title	75ef249e66458e64
+Alternatives.title	216282b74bb1a86c
 Architecture.api	c8e5998f6a3955c2
 Architecture.apiNote	7ee5f40192f1a402
 Architecture.caption	5a468537f0280955

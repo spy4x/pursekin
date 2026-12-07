@@ -743,10 +743,10 @@ export default {
   "FeaturePage.comingFrom": "Vous venez de {name} ? <compare>Lisez la comparaison</compare>.",
   "SiteFooter.alternatives": "Alternatives",
   "Alternatives.crumb": "Alternatives",
-  "Alternatives.title": "Pursekin comparé aux autres applis de budget",
+  "Alternatives.title": "Alternatives open source à YNAB et Monarch Money",
   "Alternatives.description":
     "Pursekin comparé à d’autres applis de suivi des dépenses. Chaque page dit quand l’autre outil vous convient mieux, avec des faits sourcés et datés.",
-  "Alternatives.h1": "Pursekin comparé aux outils que vous connaissez",
+  "Alternatives.h1": "Alternatives open source à YNAB, Monarch Money et autres",
   "Alternatives.lead":
     "Chaque page dit d’abord quand l’autre outil vous convient mieux, et relie chaque fait le concernant aux pages de cet outil.",
   "Alternative.checked": "Vérifié le <time>{date}</time>",
@@ -758,6 +758,8 @@ export default {
   "Alternative.demo": "Essayer la démo",
   "Alternative.selfHost": "Lire le guide d’auto-hébergement",
   "Alternative.all": "Toutes les comparaisons",
+  "Alternative.notify":
+    "Le cloud n’est pas encore ouvert. <notify>Être prévenu à son ouverture</notify>",
   "AlternativeYnab.title": "Alternative multidevises à YNAB",
   "AlternativeYnab.description":
     "YNAB se limite à une seule devise par plan de dépenses. Pursekin tient vos comptes en toute devise et totalise celles qui ont un taux de change.",
