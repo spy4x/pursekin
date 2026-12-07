@@ -121,7 +121,8 @@ describe(`the overview's "Spending this month" widget`, () => {
     const c = card(result())
 
     expect(c.line("sentence")).toBe("By 8 Dec you spent €240.00, €80.00 less than by 8 Nov.")
-    expect(c.label).toContain("By 8 Dec you spent €240.00, €80.00 less than by 8 Nov.")
+    // In a browser the chart adds ". Use the arrow keys…", so the label drops the full stop.
+    expect(c.label).toBe("By 8 Dec you spent €240.00, €80.00 less than by 8 Nov")
     expect(c.columns).toEqual(["Day of the month", "December", "November"])
     expect(c.rows[0]).toEqual(["1", "€30.00", "€40.00"])
     expect(c.rows[7]).toEqual(["8", "€240.00", "€320.00"])

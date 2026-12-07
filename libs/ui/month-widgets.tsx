@@ -124,7 +124,8 @@ export function MonthBody(
         yDomain={[0, 100]}
         xFormat={(x) => context.format.number(Number(x))}
         valueFormat={(value) => moneyText(value, result.currency, locale)}
-        ariaLabel={sentence}
+        // The chart ends its label with its own ". Use the arrow keys…": no full stop twice.
+        ariaLabel={sentence.replace(/[.。]$/, ``)}
         xLabel={t.t(`MoneyWidgets.monthDay`)}
         showLegend={result.previous !== null}
       />
