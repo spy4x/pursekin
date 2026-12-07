@@ -3,6 +3,7 @@ import { describe, it } from "@std/testing/bdd"
 import { Hono } from "hono"
 import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
+import { createIdempotencyMiddleware, MemoryIdempotencyStore } from "@spy4x/server/idempotency"
 import { FREE_PLAN_ID } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
 import {
@@ -75,7 +76,11 @@ const VIEWER = 2
 const EDITOR = 3
 const STRANGER = 9
 
-function stack() {
+/**
+ * With `idempotent`, the command bus also replays a retried command, as `cqrs/+init.ts` wires it
+ * over Postgres. It is off by default: most scenarios send several writes under one key.
+ */
+function stack({ idempotent = false } = {}) {
   const memberships: Record<string, GroupRole> = {
     [`${groupId}:${OWNER}`]: GroupRole.OWNER,
     [`${groupId}:${VIEWER}`]: GroupRole.VIEWER,
@@ -90,6 +95,9 @@ function stack() {
   const dependencies = { accounts, groups }
   const commands = new CommandBus()
   commands.use(createSessionGate([]))
+  if (idempotent) {
+    commands.use(createIdempotencyMiddleware({ store: new MemoryIdempotencyStore({}) }))
+  }
   commands.use(createEntitlementGate({
     billingEnabled: true,
     plans: TEST_PLANS,
@@ -652,6 +660,58 @@ for (const [via, open] of TRANSPORTS) {
         details: { code: "ACCOUNT_NOT_VALUED" },
       })
       expect(s.accounts.accounts.get(secondAccountId)?.version).toBe(1)
+      as.shutdown()
+    })
+
+    it("sets an asset's value once when the same value is sent twice under one idempotency key", async () => {
+      const s = stack({ idempotent: true })
+      await s.accounts.create({ ...input, kind: AccountKind.ASSET }, OWNER)
+      s.accounts.writes = 0
+      const as = open(s, EDITOR)
+      const payload = { groupId, id: accountId, value: 9_000, version: 1 }
+
+      const first = await as.command("account.setValue", payload)
+      const retry = await as.command("account.setValue", payload)
+
+      expect(first).toMatchObject({
+        kind: "server.result",
+        payload: { account: { balance: 9_000, version: 2 } },
+      })
+      expect(retry).toEqual(first)
+      expect(s.accounts.writes).toBe(1)
+      expect(s.accounts.accounts.get(accountId)?.version).toBe(2)
+      as.shutdown()
+    })
+
+    it("refuses to set the value of another household's asset and leaves that asset unchanged", async () => {
+      const s = stack()
+      const foreign = uuidV7()
+      await s.accounts.create(
+        { ...input, kind: AccountKind.ASSET, groupId: otherGroupId, id: foreign },
+        OWNER,
+      )
+      s.accounts.writes = 0
+      const before = s.accounts.accounts.get(foreign)
+      // The editor is a member of `groupId` only: named by its own household, the asset is not
+      // found; named by the other household, that household does not exist for the editor.
+      const as = open(s, EDITOR)
+
+      const answers = [
+        await as.command("account.setValue", { groupId, id: foreign, value: 1, version: 1 }),
+        await as.command("account.setValue", {
+          groupId: otherGroupId,
+          id: foreign,
+          value: 1,
+          version: 1,
+        }),
+      ]
+
+      expect(answers).toMatchObject([
+        { kind: "server.error", code: "not_found", details: { code: "ACCOUNT_NOT_FOUND" } },
+        { kind: "server.error", code: "not_found", details: { code: "GROUP_NOT_FOUND" } },
+      ])
+      expect(s.accounts.writes).toBe(0)
+      expect(s.accounts.accounts.get(foreign)).toEqual(before)
       as.shutdown()
     })
 
