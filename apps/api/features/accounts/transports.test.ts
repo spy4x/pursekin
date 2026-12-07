@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { Hono } from "hono"
-import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
+import { FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import { createIdempotencyMiddleware, MemoryIdempotencyStore } from "@spy4x/server/idempotency"
 import { FREE_PLAN_ID } from "@domain/billing"
@@ -180,21 +180,23 @@ function socket(stack: Stack, userId: number): Transport {
     log: () => {},
   })
   const ws = new FakeSocket("wss://app.example.com/api/ws")
+  // The test waits for the answer frame itself, not for a number of microtask turns: the
+  // idempotency store hashes the command with Web Crypto, which settles outside microtasks.
+  const waiting = new Map<string, (frame: Record<string, unknown>) => void>()
+  const deliver = ws.send.bind(ws)
+  ws.send = (data: string) => {
+    deliver(data)
+    const frame = JSON.parse(data) as Record<string, unknown>
+    waiting.get(String(frame.requestId))?.(frame)
+  }
   ws.openFromPeer()
   realtime.attach(ws, auth)
   let sent = 0
   const send = async (frame: Record<string, unknown>) => {
     const id = `request-${++sent}`
+    const answered = new Promise<Record<string, unknown>>((resolve) => waiting.set(id, resolve))
     ws.receive(JSON.stringify({ ...frame, id }))
-    let answer: Record<string, unknown> | undefined
-    for (let drains = 0; !answer && drains < 10; drains++) {
-      await drainMicrotasks()
-      answer = ws.frames().find((candidate) =>
-        (candidate as { requestId?: string }).requestId === id
-      ) as Record<string, unknown> | undefined
-    }
-    if (!answer) return undefined
-    const { requestId: _requestId, ...rest } = answer
+    const { requestId: _requestId, ...rest } = await answered
     return rest as Answer
   }
   return {
