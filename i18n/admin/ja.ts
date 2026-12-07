@@ -2342,7 +2342,7 @@ export default {
   "AdminNav.goals": "貯蓄目標",
   "AdminGoals.title": "貯蓄目標",
   "AdminGoals.subtitle":
-    "世帯での貯蓄目標の使われ方。件数のみで、名前・金額・通貨・日付は表示しません。",
+    "世帯での貯蓄目標の使われ方。件数のみで、目標名・金額・通貨・日付は表示しません。",
   "AdminGoals.retry": "再試行",
   "AdminGoals.loading": "件数を読み込み中",
   "AdminGoals.none": "貯蓄目標はまだありません",

@@ -2428,7 +2428,7 @@ export default {
   "AdminNav.goals": "Savings goals",
   "AdminGoals.title": "Savings goals",
   "AdminGoals.subtitle":
-    "How households use savings goals. Counts only: no names, amounts, currencies or dates.",
+    "How households use savings goals. Counts only: no goal names, amounts, currencies or dates.",
   "AdminGoals.retry": "Try again",
   "AdminGoals.loading": "Loading the counts",
   "AdminGoals.none": "No savings goals yet",
