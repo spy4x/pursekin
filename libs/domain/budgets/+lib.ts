@@ -1104,7 +1104,7 @@ export interface BudgetWidgetCategory {
 
 /**
  * The budgets widget's answer: exactly what `budget.month` answers for the month, and the names
- * of its rows' categories, which the overview has no other way to read.
+ * of its rows' and archived envelopes' categories, which the overview has no other way to read.
  */
 export interface BudgetWidgetResult {
   budgets: BudgetMonth
