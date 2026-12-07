@@ -717,10 +717,10 @@ export default {
   "FeaturePage.comingFrom": "Coming from {name}? <compare>Read the comparison</compare>.",
   "SiteFooter.alternatives": "Alternatives",
   "Alternatives.crumb": "Alternatives",
-  "Alternatives.title": "Pursekin compared with other finance trackers",
+  "Alternatives.title": "Open-source YNAB and Monarch Money alternatives",
   "Alternatives.description":
     "Side-by-side comparisons of Pursekin with other money trackers. Each names when the other tool is the better pick, with sourced, dated facts.",
-  "Alternatives.h1": "Pursekin compared with the tools you know",
+  "Alternatives.h1": "Open-source alternatives to YNAB, Monarch Money and more",
   "Alternatives.lead":
     "Each page says first when the other tool suits you better, and links every fact about it to that tool's own pages.",
   "Alternative.checked": "Checked on <time>{date}</time>",
@@ -732,6 +732,7 @@ export default {
   "Alternative.demo": "Try the demo",
   "Alternative.selfHost": "Read the self-hosting guide",
   "Alternative.all": "All comparisons",
+  "Alternative.notify": "The cloud is not open yet. <notify>Hear when it opens</notify>",
   "AlternativeYnab.title": "YNAB alternative for multiple currencies",
   "AlternativeYnab.description":
     "YNAB keeps one currency per plan. Pursekin keeps accounts in any currency and totals those with an exchange rate.",

@@ -28,24 +28,35 @@ const info = {
 
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
-const handler = new App<State>()
-  .use(
-    pageMiddleware(
-      { apiUrl: "http://api:8000", webAppOrigin: site, apiOrigin: "https://app.example.com" },
-      () => Promise.reject(new Error("the page called the API")),
-      () => true,
-    ),
-  )
-  .appWrapper(view(AppWrapper))
-  .layout("*", view(Layout))
-  .get("{/:lang}?/alternatives", hub.GET!)
-  .get("{/:lang}?/alternatives/:slug", comparison.GET!)
-  .get("{/:lang}?/features/:slug", feature.GET!)
-  .handler()
+/** The comparison pages behind the website's middleware, with the newsletter on or off. */
+function siteWith(newsletter: () => boolean) {
+  return new App<State>()
+    .use(
+      pageMiddleware(
+        { apiUrl: "http://api:8000", webAppOrigin: site, apiOrigin: "https://app.example.com" },
+        () => Promise.reject(new Error("the page called the API")),
+        newsletter,
+      ),
+    )
+    .appWrapper(view(AppWrapper))
+    .layout("*", view(Layout))
+    .get("{/:lang}?/alternatives", hub.GET!)
+    .get("{/:lang}?/alternatives/:slug", comparison.GET!)
+    .get("{/:lang}?/features/:slug", feature.GET!)
+    .handler()
+}
+const handler = siteWith(() => true)
+/** The same pages while the API takes no subscriptions. */
+const withoutNewsletter = siteWith(() => false)
 
-async function get(path: string) {
-  const response = await handler(new Request(`${site}${path}`), info)
+async function get(path: string, app = handler) {
+  const response = await app(new Request(`${site}${path}`), info)
   return { status: response.status, html: await response.text() }
+}
+
+/** The opening tag of the link marked `data-e2e="<name>"`, if the page has one. */
+function linkMarked(html: string, name: string): string | undefined {
+  return html.match(new RegExp(`<a\\b[^>]*data-e2e="${name}"[^>]*>`))?.[0]
 }
 
 function jsonLdGraph(html: string): Record<string, unknown>[] {
@@ -72,6 +83,42 @@ describe("the comparison pages", () => {
         expect(new URL(href).protocol, `${page.slug} ${tag}`).toBe(`https:`)
       }
     }
+  })
+
+  it("makes the demo the header's one filled button, followed by the note that it needs no account", async () => {
+    const { html } = await get(`/alternatives/actual-budget`)
+    const header = html.match(/<header class="flex min-w-0[\s\S]*?<\/header>/)?.[0] ?? ``
+    const demo = linkMarked(header, `alternative-demo`)
+
+    expect(demo).toContain(`href="https://app.example.com/try"`)
+    expect(demo).toContain(`rel="nofollow"`)
+    expect(demo).toContain(`bg-accent-900`)
+    expect(demo).toContain(`min-h-11`)
+    expect(demo).toContain(`data-umami-event="try-demo"`)
+    expect(demo).toContain(`data-umami-event-from="alternative-actual-budget"`)
+    expect(header).toContain(english.t(`AudiencePage.demoNote`))
+    // The site's own header keeps its self-host button; the page's content has one filled button.
+    const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? ``
+    expect(main.match(/<a\b[^>]*bg-accent-900[^>]*>/g)).toHaveLength(1)
+  })
+
+  it("tells the visitor in the closing band where to hear when the cloud opens, while the newsletter is on", async () => {
+    const { html } = await get(`/alternatives/actual-budget`)
+    const band = html.match(/<section[^>]*id="next-steps"[\s\S]*?<\/section>/)?.[0] ?? ``
+    const notify = band.match(/<p[^>]*data-e2e="alternative-notify"[\s\S]*?<\/p>/)?.[0] ?? ``
+
+    expect(notify).toContain(`The cloud is not open yet.`)
+    expect(notify).toMatch(/<a href="#footer-news"[^>]*>Hear when it opens<\/a>/)
+    expect(html).toContain(`id="footer-news"`)
+  })
+
+  it("leaves the cloud's notify line out of the closing band while the newsletter is off", async () => {
+    const { status, html } = await get(`/alternatives/actual-budget`, withoutNewsletter)
+
+    expect(status).toBe(200)
+    expect(html).toContain(`id="next-steps"`)
+    expect(html).not.toContain(`data-e2e="alternative-notify"`)
+    expect(html).not.toContain(`#footer-news`)
   })
 
   it("draws every row's source as a link in the table", async () => {
@@ -103,6 +150,17 @@ describe("the comparison pages", () => {
     expect(ALTERNATIVES_UPDATED).toBe(`2026-11-29`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
       [`2026-11-19`, `2026-11-19`, `2026-11-18`, `2026-11-29`],
+    )
+  })
+
+  it("titles the hub and its heading for people searching for alternatives to YNAB and Monarch Money", async () => {
+    const { html } = await get(`/alternatives`)
+
+    expect(html).toContain(
+      `<title>Open-source YNAB and Monarch Money alternatives · Pursekin</title>`,
+    )
+    expect(html).toMatch(
+      /<h1[^>]*>\s*Open-source alternatives to YNAB, Monarch Money and more\s*<\/h1>/,
     )
   })
 

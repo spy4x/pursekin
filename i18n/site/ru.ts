@@ -715,10 +715,10 @@ export default {
   "FeaturePage.comingFrom": "Переходите с {name}? <compare>Прочитайте сравнение</compare>.",
   "SiteFooter.alternatives": "Альтернативы",
   "Alternatives.crumb": "Альтернативы",
-  "Alternatives.title": "Pursekin и другие приложения для учёта финансов",
+  "Alternatives.title": "Аналоги YNAB и Monarch Money с открытым кодом",
   "Alternatives.description":
     "Сравнения Pursekin с другими приложениями для учёта денег. В каждом сказано, когда лучше выбрать другое, а у фактов есть источник и дата.",
-  "Alternatives.h1": "Pursekin в сравнении с привычными инструментами",
+  "Alternatives.h1": "Аналоги YNAB, Monarch Money и других приложений с открытым кодом",
   "Alternatives.lead":
     "На каждой странице мы сначала говорим, когда вам лучше подойдёт другой инструмент, а каждый факт о нём подтверждаем ссылкой на его собственные страницы.",
   "Alternative.checked": "Проверено <time>{date}</time>",
@@ -730,6 +730,7 @@ export default {
   "Alternative.demo": "Открыть демо",
   "Alternative.selfHost": "Руководство по установке на свой сервер",
   "Alternative.all": "Все сравнения",
+  "Alternative.notify": "Облако ещё не открыто. <notify>Узнать о запуске</notify>",
   "AlternativeYnab.title": "Аналог YNAB: учёт в нескольких валютах",
   "AlternativeYnab.description":
     "В YNAB одна валюта на бюджетный план. В Pursekin счета могут быть в любой валюте, а в итог входят валюты, для которых есть курс.",
