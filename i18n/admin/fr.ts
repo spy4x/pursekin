@@ -2636,7 +2636,7 @@ export default {
   "AdminNav.goals": "Objectifs d’épargne",
   "AdminGoals.title": "Objectifs d’épargne",
   "AdminGoals.subtitle":
-    "Comment les foyers utilisent les objectifs d’épargne. Des chiffres seulement, sans noms, montants, devises ni dates.",
+    "Comment les foyers utilisent les objectifs d’épargne. Des chiffres seulement, sans noms d’objectifs, montants, devises ni dates.",
   "AdminGoals.retry": "Réessayer",
   "AdminGoals.loading": "Chargement des chiffres",
   "AdminGoals.none": "Aucun objectif d’épargne pour l’instant",

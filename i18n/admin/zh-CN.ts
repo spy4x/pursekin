@@ -2241,7 +2241,7 @@ export default {
   "AdminRecurring.householdLastChange": "最近更改 {date}",
   "AdminNav.goals": "储蓄目标",
   "AdminGoals.title": "储蓄目标",
-  "AdminGoals.subtitle": "各家庭如何使用储蓄目标。只显示数量：不含名称、金额、币种和日期。",
+  "AdminGoals.subtitle": "各家庭如何使用储蓄目标。只显示数量：不含目标名称、金额、币种和日期。",
   "AdminGoals.retry": "重试",
   "AdminGoals.loading": "正在加载数量",
   "AdminGoals.none": "还没有储蓄目标",

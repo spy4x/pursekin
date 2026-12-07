@@ -2514,7 +2514,7 @@ export default {
   "AdminNav.goals": "Sparziele",
   "AdminGoals.title": "Sparziele",
   "AdminGoals.subtitle":
-    "Wie Haushalte Sparziele nutzen. Nur Zahlen: keine Namen, Beträge, Währungen oder Daten.",
+    "Wie Haushalte Sparziele nutzen. Nur Zahlen: keine Zielnamen, Beträge, Währungen oder Daten.",
   "AdminGoals.retry": "Erneut versuchen",
   "AdminGoals.loading": "Zahlen werden geladen",
   "AdminGoals.none": "Noch keine Sparziele",

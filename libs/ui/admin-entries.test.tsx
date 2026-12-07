@@ -262,4 +262,24 @@ describe("AdminEntriesScreen", () => {
     })
     expect(retried).toBe(1)
   })
+
+  it("gives each household link a touch target at least 44 px wide and tall, however short its name", async () => {
+    await mount(<AdminEntriesScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const links = [...document.querySelectorAll("[data-e2e=admin-entries-households] a")]
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link.classList.contains("min-w-11")).toBe(true)
+      expect(link.classList.contains("min-h-11")).toBe(true)
+    }
+  })
+
+  it("centres the retry button under the centred error box", async () => {
+    await mount(<AdminEntriesScreen overview={null} error="Server error" onRetry={() => {}} />)
+
+    const wrapper = document.querySelector("[data-e2e=admin-entries-error]")!.parentElement!
+    expect(wrapper.querySelector("button")).not.toBe(null)
+    expect(wrapper.classList.contains("items-center")).toBe(true)
+    expect(wrapper.classList.contains("items-start")).toBe(false)
+  })
 })

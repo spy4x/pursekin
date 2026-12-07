@@ -2617,7 +2617,7 @@ export default {
   "AdminNav.goals": "Metas de ahorro",
   "AdminGoals.title": "Metas de ahorro",
   "AdminGoals.subtitle":
-    "Cómo usan los hogares las metas de ahorro. Solo cifras: sin nombres, importes, monedas ni fechas.",
+    "Cómo usan los hogares las metas de ahorro. Solo cifras: sin nombres de metas, importes, monedas ni fechas.",
   "AdminGoals.retry": "Reintentar",
   "AdminGoals.loading": "Cargando las cifras",
   "AdminGoals.none": "Aún no hay metas de ahorro",

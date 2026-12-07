@@ -2606,7 +2606,7 @@ export default {
   "AdminNav.goals": "Metas de economia",
   "AdminGoals.title": "Metas de economia",
   "AdminGoals.subtitle":
-    "Como as casas usam metas de economia. Só números: sem nomes, valores, moedas ou datas.",
+    "Como as casas usam metas de economia. Só números: sem nomes de metas, valores, moedas ou datas.",
   "AdminGoals.retry": "Tentar de novo",
   "AdminGoals.loading": "Carregando os números",
   "AdminGoals.none": "Nenhuma meta de economia ainda",
