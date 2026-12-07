@@ -2,6 +2,7 @@ import type { JSX } from "preact"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { LineChart } from "@spy4x/preact-charts/line-chart"
 import type { Translator } from "@spy4x/platform/universal/i18n"
+import { periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
 import { MONEY_WIDGET_IDS, type MonthWidgetResult } from "@domain/transactions"
 import { moneyText, rateDay } from "./money-widgets.tsx"
 import type { WidgetDrawContext, WidgetView } from "./note-widgets.tsx"
@@ -21,10 +22,9 @@ function day({ format, days }: WidgetDrawContext, iso: string): string {
   return (days ?? format.utc()).dayMonth(`${iso}T00:00:00Z`)
 }
 
-/** The full name of the month `iso` falls in, in the person's language: "November". */
+/** The month `iso` falls in, as the budgets card names it: "November 2026". */
 function monthName(t: Translator<string>, iso: string): string {
-  return new Intl.DateTimeFormat(t.language, { month: `long`, timeZone: `UTC` })
-    .format(Date.parse(`${iso}T00:00:00Z`))
+  return periodLabel(periodOf(PeriodUnit.Month, `${iso.slice(0, 7)}-01`), t.language)
 }
 
 /** The sentence's keys by change: against the same day, then against the whole of last month. */

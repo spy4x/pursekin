@@ -123,12 +123,12 @@ describe(`the overview's "Spending this month" widget`, () => {
     expect(c.line("sentence")).toBe("By 8 Dec you spent €240.00, €80.00 less than by 8 Nov.")
     // In a browser the chart adds ". Use the arrow keys…", so the label drops the full stop.
     expect(c.label).toBe("By 8 Dec you spent €240.00, €80.00 less than by 8 Nov")
-    expect(c.columns).toEqual(["Day of the month", "December", "November"])
+    expect(c.columns).toEqual(["Day of the month", "December 2026", "November 2026"])
     expect(c.rows[0]).toEqual(["1", "€30.00", "€40.00"])
     expect(c.rows[7]).toEqual(["8", "€240.00", "€320.00"])
     expect(c.rows[29]).toEqual(["30", "–", "€1,200.00"])
     expect(c.rows).toHaveLength(30)
-    expect(c.legend?.textContent).toBe("DecemberNovember")
+    expect(c.legend?.textContent).toBe("December 2026November 2026")
     expect(c.line("rates")).toBeNull()
     expect(c.line("left-out")).toBeNull()
   })
@@ -158,18 +158,18 @@ describe(`the overview's "Spending this month" widget`, () => {
     const whole = (amount: number) => ({ date: "2027-02-28", amount, wholeMonth: true })
 
     expect(card(result({ ...base, compare: whole(28000) })).line("sentence")).toBe(
-      "By 31 Mar you spent €310.00, €30.00 more than in all of February.",
+      "By 31 Mar you spent €310.00, €30.00 more than in all of February 2027.",
     )
     expect(card(result({ ...base, compare: whole(40000) })).line("sentence")).toBe(
-      "By 31 Mar you spent €310.00, €90.00 less than in all of February.",
+      "By 31 Mar you spent €310.00, €90.00 less than in all of February 2027.",
     )
     expect(card(result({ ...base, compare: whole(31000) })).line("sentence")).toBe(
-      "By 31 Mar you spent €310.00, the same as in all of February.",
+      "By 31 Mar you spent €310.00, the same as in all of February 2027.",
     )
     expect(card(result({ ...base, compare: whole(28000) })).columns).toEqual([
       "Day of the month",
-      "March",
-      "February",
+      "March 2027",
+      "February 2027",
     ])
   })
 
@@ -177,7 +177,7 @@ describe(`the overview's "Spending this month" widget`, () => {
     const c = card(result({ previous: null, compare: null }))
 
     expect(c.line("sentence")).toBe("By 8 Dec you spent €240.00.")
-    expect(c.columns).toEqual(["Day of the month", "December"])
+    expect(c.columns).toEqual(["Day of the month", "December 2026"])
     expect(c.rows).toHaveLength(8)
     expect(c.legend).toBeNull()
   })
