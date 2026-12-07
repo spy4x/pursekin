@@ -1,7 +1,8 @@
 /**
  * Entries made with no network, in a household of two: the entry reaches the partner's open tab
  * once the device is back online, and an entry whose account the partner deleted meanwhile is kept
- * as a conflict on the list, where the person picks another account or discards it.
+ * as a conflict on the list, where the person picks another account or discards it. When such
+ * entries are all that is left at sign-out, Review changes opens that list.
  */
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
@@ -292,6 +293,45 @@ test.describe("transactions offline", () => {
       expect(selected.ok(), await selected.text()).toBe(true)
       await gotoApp(ownerPage, "/transactions", row(ownerPage, "Market stall"))
       await expect(row(ownerPage, "Flowers")).toHaveCount(0)
+    } finally {
+      await ownerContext.close()
+      await partnerContext.close()
+      for (const email of [owner, partner]) await cleanup(request, email)
+    }
+  })
+
+  test("Review changes at sign-out opens the transactions list when only entries of a deleted account wait", async ({ browser, request }) => {
+    const owner = "e2e_transactions_review_owner@example.com"
+    const partner = "e2e_transactions_review_partner@example.com"
+    for (const email of [owner, partner]) await cleanup(request, email)
+    const baseURL = test.info().project.use.baseURL
+    const ownerContext = await browser.newContext({ baseURL })
+    const partnerContext = await browser.newContext({ baseURL })
+    try {
+      for (const email of [owner, partner]) await signUp(request, email)
+      const ownerPage = await ownerContext.newPage()
+      const partnerPage = await partnerContext.newPage()
+      await slowReconnect(partnerPage)
+      await signIn(ownerPage, owner, password)
+      await signIn(partnerPage, partner, password)
+      const { groupId, cash } = await household(ownerPage, request, partner)
+      await openTransactions(partnerPage, groupId)
+
+      await goOffline(request, partnerContext, partnerPage, partner)
+      await addExpense(partnerPage, "5", "Cash", "Market stall")
+      await call(ownerPage, `account.delete`, { groupId, id: cash, version: 1 })
+      await partnerContext.setOffline(false)
+      const stall = row(partnerPage, "Market stall")
+      const conflict = stall.locator("[data-e2e=transaction-conflict-message]")
+      await expect(conflict).toHaveCount(1, { timeout: 20_000 })
+
+      // The notes page could not resolve this entry, so the question sends the person to the list.
+      await partnerPage.locator("[data-e2e=account-menu-button]").click()
+      await partnerPage.getByRole("menuitem", { name: "Sign out" }).click()
+      await partnerPage.locator("[data-e2e=unsent-review]").press("Enter")
+
+      await expect(partnerPage).toHaveURL(/\/transactions$/)
+      await expect(conflict).toBeVisible()
     } finally {
       await ownerContext.close()
       await partnerContext.close()
