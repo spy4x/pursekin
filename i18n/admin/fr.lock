@@ -1667,6 +1667,7 @@ AdminPreferences.zoneSignedUp	02823cafa830bcf6
 AdminRates.coinCalls	9018115bd820fc57
 AdminRates.coinCallsHint	4aacd10081197d10
 AdminRates.coinFetched	f45094d59e2fd016
+AdminRates.coinOld	8e905bf8683c28e7
 AdminRates.coinPrice	60738f9db53d244f
 AdminRates.coinsCapped	604ffc96dfabf35b
 AdminRates.coinsCredit	41241791667d1bc9

@@ -2372,6 +2372,7 @@ export default {
     "Jeder Aufruf liefert den Preis einer Krypto, einmal am Tag. Die Zählung beginnt am {date} neu.",
   "AdminRates.coinsCapped": "Das Monatslimit ist erreicht. Keine Krypto-Preise bis {date}.",
   "AdminRates.coinsCredit": "Daten bereitgestellt von CoinGecko",
+  "AdminRates.coinOld": "Heute nicht aktualisiert",
   "AdminAuditEvent.categoryCreated": "Kategorie hinzugefügt",
   "AdminAuditEvent.categoryUpdated": "Kategorie geändert",
   "AdminAuditEvent.categoryArchived": "Kategorie archiviert",

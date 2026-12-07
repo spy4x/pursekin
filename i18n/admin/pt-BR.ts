@@ -2434,6 +2434,7 @@ export default {
     "Cada chamada traz o preço de uma cripto, uma vez por dia. A contagem recomeça em {date}.",
   "AdminRates.coinsCapped": "O limite mensal foi atingido. Sem preços de cripto até {date}.",
   "AdminRates.coinsCredit": "Dados fornecidos pela CoinGecko",
+  "AdminRates.coinOld": "Não atualizado hoje",
   "AdminAuditEvent.categoryCreated": "Categoria adicionada",
   "AdminAuditEvent.categoryUpdated": "Categoria alterada",
   "AdminAuditEvent.categoryArchived": "Categoria arquivada",

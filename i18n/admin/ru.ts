@@ -2515,6 +2515,7 @@ export default {
     "Каждый запрос даёт цену одной криптовалюты, раз в день. {date} счёт начнётся заново.",
   "AdminRates.coinsCapped": "Месячный лимит исчерпан: до {date} цен криптовалют не будет.",
   "AdminRates.coinsCredit": "Данные предоставлены CoinGecko",
+  "AdminRates.coinOld": "Сегодня не обновлялась",
   "AdminAuditEvent.categoryCreated": "Добавлена категория",
   "AdminAuditEvent.categoryUpdated": "Изменена категория",
   "AdminAuditEvent.categoryArchived": "Категория убрана в архив",

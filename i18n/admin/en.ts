@@ -2295,6 +2295,7 @@ export default {
     "Each call prices one coin, once a day. The count starts again on {date}.",
   "AdminRates.coinsCapped": "The monthly limit is reached. No coin prices until {date}.",
   "AdminRates.coinsCredit": "Data provided by CoinGecko",
+  "AdminRates.coinOld": "Not updated today",
   "AdminAuditEvent.categoryCreated": "Category added",
   "AdminAuditEvent.categoryUpdated": "Category changed",
   "AdminAuditEvent.categoryArchived": "Category archived",
