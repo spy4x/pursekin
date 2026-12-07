@@ -922,3 +922,21 @@ Deno.test("data export: with the notes on, the build job writes the person's not
     }
   })
 })
+
+Deno.test("data export: leaves out an account the person created in a household they have since left", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const left = uuidV7()
+    // A household the editor has left: only the owner belongs to it now.
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    const kept = await account(sql, groupId, editor, `Wallet`)
+    await account(sql, left, editor, `Old wallet`)
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const accounts: { id: string }[] = JSON.parse(files[`data.json`]).sections.finance_accounts
+    expect(accounts.map((row) => row.id)).toEqual([kept])
+  })
+})

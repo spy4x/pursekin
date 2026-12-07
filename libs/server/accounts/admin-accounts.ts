@@ -35,7 +35,7 @@ export async function readAdminAccounts(sql: postgres.Sql): Promise<AdminAccount
     sql<AdminAccountsOverview["topHouseholds"]>`
       SELECT g.id AS group_id, g.name AS group_name, COUNT(*)::int AS accounts,
         ARRAY_AGG(DISTINCT a.currency ORDER BY a.currency) AS currencies
-      FROM accounts a JOIN groups g ON g.id = a.group_id
+      FROM accounts a JOIN groups g ON g.id = a.group_id AND g.deleted_at IS NULL
       WHERE a.deleted_at IS NULL
       GROUP BY g.id, g.name
       ORDER BY accounts DESC, g.id
