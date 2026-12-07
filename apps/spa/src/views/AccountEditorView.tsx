@@ -78,11 +78,13 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
       return next
     }, { replace: true })
   }, [asked, account === undefined, canValue])
+  // The `u` key follows the page's Update value button, which is disabled offline.
+  const online = network.online.value
   useEffect(() => {
-    if (!canValue) return
+    if (!canValue || !online) return
     accountPageActions.value = { openValue: () => setValueOpen(true) }
     return () => accountPageActions.value = null
-  }, [canValue])
+  }, [canValue, online])
   return (
     <>
       <AccountEditorScreen
@@ -135,7 +137,7 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
             if (!store.byId.value.has(account.id)) navigate(ACCOUNT_PATHS.list)
           }
           : undefined}
-        offline={!network.online.value}
+        offline={!online}
         onUpdateValue={canValue ? () => setValueOpen(true) : undefined}
         valueKey={singleKeys.on.value && hasFinePointer()}
         navigate={navigate}
