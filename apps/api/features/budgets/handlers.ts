@@ -250,7 +250,8 @@ export interface BudgetWidgetDependencies extends BudgetHandlerDependencies {
  * The budgets widget on the overview: the month the range ends in, never past the household's
  * current month in its time zone ({@link budgetWidgetMonth}), read by the very handler that answers
  * `budget.month`, so its figures are the Budgets screen's. Adds the names of the month's
- * categories. A stranger is told the household does not exist before anything is read.
+ * categories, its archived envelopes' included. A stranger is told the household does not exist
+ * before anything is read.
  */
 export function createBudgetWidgetHandler(
   dependencies: BudgetWidgetDependencies,
@@ -265,7 +266,12 @@ export function createBudgetWidgetHandler(
       readMonth(new BudgetMonthQuery({ actor: data.actor, groupId: data.groupId, month })),
       categories.list(data.groupId),
     ])
-    const listed = new Set(read.budgets.rows.map((row) => row.categoryId))
+    // An archived envelope draws no bar, but the sentence may name it as over.
+    const listed = new Set(
+      [...read.budgets.rows, ...read.budgets.archivedEnvelopes ?? []].map((item) =>
+        item.categoryId
+      ),
+    )
     return {
       budgets: read.budgets,
       categories: named.filter((category) => listed.has(category.id)).map((category) => ({

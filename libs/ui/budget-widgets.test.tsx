@@ -229,6 +229,31 @@ describe("the overview's budgets widget", () => {
     expect(drawn.line("sentence")).toBe("1 of 2 budgets on track; Food is US$30.00 over.")
   })
 
+  it("still names an overspent envelope after its category is archived (#478)", () => {
+    const gifts = "019a5b0e-1af5-7f04-8ae4-b1ee5d114005"
+    const envelope = (available: number, assigned = 0) => ({
+      assigned,
+      movedIn: 0,
+      movedOut: 0,
+      spent: assigned - available,
+      available,
+    })
+    const data = result([{ ...bareRow(FOOD), envelope: envelope(500, 10000) }], {
+      method: BudgetMethod.ENVELOPES,
+      envelopeLeftOut: [],
+      archivedEnvelopes: [{ categoryId: gifts, parentId: null, envelope: envelope(-1000, 5000) }],
+    })
+    data.categories.push({
+      id: gifts,
+      name: "Gifts",
+      icon: "tag",
+      color: "#336699",
+      parentId: null,
+    })
+
+    expect(card(data).line("sentence")).toBe("1 of 2 budgets on track; Gifts is US$10.00 over.")
+  })
+
   it("says the month has no budgets and offers to set one, on the household's Budgets screen", () => {
     const drawn = card(result([bareRow(FOOD, 4000), bareRow(RENT)]))
 
