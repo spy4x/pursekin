@@ -771,6 +771,23 @@ describe("the public website", () => {
     )
   })
 
+  it("offers only free self-hosting in the structured data of every page but pricing, while the cloud cannot be bought", async () => {
+    for (
+      const path of ["/", "/features/multi-currency", "/alternatives/actual-budget", "/for/expats"]
+    ) {
+      const graph = jsonLdGraph((await page(path)).html)
+
+      const software = graph.find((entity) => isType(entity, "SoftwareApplication"))!
+      expect(software.offers, path).toEqual([{
+        "@type": "Offer",
+        name: "Self-hosted",
+        description: "Free to run on your own server under AGPL-3.0.",
+        price: 0,
+        priceCurrency: "USD",
+      }])
+    }
+  })
+
   it("shows the API reference from docs/token-api.md, with its sections and the footer link to it", async () => {
     const { status, html } = await page("/docs/api")
 
