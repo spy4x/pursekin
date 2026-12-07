@@ -284,6 +284,38 @@ describe("BudgetsScreen", () => {
     expect(text("[data-e2e=budgets-future]")).toBe("December 2026 hasn't started yet.")
   })
 
+  it("steps the month with [, ] and . only while the single keys are on", async () => {
+    const months: string[] = []
+    const press = (key: string) =>
+      act(() => {
+        document.dispatchEvent(
+          new window.KeyboardEvent("keydown", { key, bubbles: true }) as unknown as Event,
+        )
+      })
+    // The page draws the stepper twice, wide and narrow, and CSS shows one.
+    const keyed = () => count("[data-e2e=budgets-stepper-wide] button[aria-keyshortcuts]")
+    await mount({ month: "2026-10", onMonth: (month) => months.push(month), singleKeys: true })
+    expect(keyed()).toBe(3)
+    // The month prop stays October, so each key steps from there. Both drawn steppers answer a key
+    // here (happy-dom has no CSS), each with the same month.
+    for (const [key, month] of [["[", "2026-09"], ["]", "2026-11"], [".", "2026-11"]]) {
+      months.length = 0
+      await press(key)
+      expect([...new Set(months)]).toEqual([month])
+    }
+
+    months.length = 0
+    for (const singleKeys of [false, undefined]) {
+      await mount({ month: "2026-10", onMonth: (month) => months.push(month), singleKeys })
+      expect(count("button[aria-keyshortcuts]")).toBe(0)
+      expect(count("[data-hotkey-hint]")).toBe(0)
+      await press("[")
+      await press("]")
+      await press(".")
+      expect(months).toEqual([])
+    }
+  })
+
   it("takes the current month from the household's time zone, not the device's", async () => {
     // 23:30 UTC on 31 October is already 1 November in Tokyo.
     await mount({ now: new Date("2026-10-31T23:30:00Z"), timeZone: "Asia/Tokyo" })
