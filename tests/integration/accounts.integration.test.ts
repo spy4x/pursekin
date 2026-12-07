@@ -347,6 +347,30 @@ Deno.test("accounts against Postgres", async (t) => {
       },
     )
 
+    await t.step("setting a default leaves another household's default as it was", async () => {
+      const mine = await team(sql)
+      const theirs = await team(sql)
+      const set = (owner: number, groupId: string, id: string) =>
+        commands.execute(
+          new AccountSetDefaultCommand({
+            actor: actor(owner),
+            groupId,
+            id,
+            version: 1,
+            isDefault: true,
+          }),
+        )
+      const their = (await create(theirs.owner, theirs.groupId)).account
+      await set(theirs.owner, theirs.groupId, their.id)
+      const own = (await create(mine.owner, mine.groupId)).account
+      await set(mine.owner, mine.groupId, own.id)
+
+      const [row] = await sql<{ isDefault: boolean; version: number }[]>`
+        SELECT is_default, version FROM accounts WHERE id = ${their.id}
+      `
+      expect(row).toEqual({ isDefault: true, version: 2 })
+    })
+
     await t.step(
       "answers another household's account as not found and leaves it as it was (R17)",
       async () => {
