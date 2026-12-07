@@ -21,6 +21,7 @@ import { installLocalStorage } from "@spy4x/platform/browser/testing"
 import { createMemoryStorage } from "./memory-storage.ts"
 import type { NoteEntry } from "./notes-cache.ts"
 import { notesCollection } from "./notes-collection.ts"
+import { TransactionKind } from "@domain/transactions"
 
 const realFetch = globalThis.fetch
 const globals = globalThis as { document?: unknown }
@@ -1205,5 +1206,82 @@ describe("two people on one device", () => {
     expect(tried).toBe(2)
     expect(warned.length).toBe(1)
     expect(kept.getItem(OWED)).toBe("[7]")
+  })
+})
+
+describe("the notice that a tag was taken off", () => {
+  /** A device of user 7 whose queue holds tag `t-1`, unsent, and `notes` and `entries` naming it. */
+  async function namingQueuedTag(notes: number, entries: number) {
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    const queued = {
+      kind: "create" as const,
+      baseVersion: 0,
+      attempted: false,
+      status: "pending" as const,
+      queuedAt: "2026-10-01T08:00:00.000Z",
+    }
+    await device.tagsQueue.putEntry({
+      ...queued,
+      key: "tag-key",
+      entityId: "t-1",
+      payload: { groupId: "g-1", name: "Urgent", color: "#b91c1c" },
+    })
+    for (let i = 0; i < notes; i++) {
+      await device.queue.putEntry({
+        ...queued,
+        key: `note-key-${i}`,
+        entityId: `n-${i}`,
+        payload: { groupId: "g-1", title: "Plan", body: "", tagIds: ["t-1"] },
+      })
+    }
+    for (let i = 0; i < entries; i++) {
+      await device.transactionsQueue.putEntry({
+        ...queued,
+        key: `entry-key-${i}`,
+        entityId: `e-${i}`,
+        payload: {
+          groupId: "g-1",
+          accountId: "a-1",
+          categoryId: "c-1",
+          kind: TransactionKind.EXPENSE,
+          amount: 500,
+          currency: "EUR",
+          accountAmount: null,
+          memo: "",
+          date: "2026-10-01",
+          tagIds: ["t-1"],
+          accountCurrency: "EUR",
+        },
+      })
+    }
+    const calls = server()
+    startPage(7, storage)
+    // The cookie belongs to someone else, so nothing is sent and the tag can still be taken back.
+    sessionState.value = { ...signedOut, user: user(8) }
+    await settle()
+    expect(calls).toEqual([])
+    expect(await currentLayer()!.tags.outbox.withdraw("t-1")).toBe(true)
+    await settle()
+    return currentLayer()!.notices.value
+  }
+
+  it("counts the notes that lost the tag under the notes' wording", async () => {
+    expect(await namingQueuedTag(2, 0)).toEqual([
+      { key: `OfflineStatus.tagTakenOff`, values: { count: 2 } },
+    ])
+  })
+
+  it("counts the entries that lost the tag under the entries' wording", async () => {
+    expect(await namingQueuedTag(0, 3)).toEqual([
+      { key: `OfflineStatus.tagTakenOffEntries`, values: { count: 3 } },
+    ])
+  })
+
+  it("gives notes and entries a notice each, with their own count", async () => {
+    expect(await namingQueuedTag(2, 1)).toEqual([
+      { key: `OfflineStatus.tagTakenOff`, values: { count: 2 } },
+      { key: `OfflineStatus.tagTakenOffEntries`, values: { count: 1 } },
+    ])
   })
 })
