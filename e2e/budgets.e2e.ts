@@ -231,9 +231,24 @@ test.describe("budgets", () => {
       await expect(page.locator("[data-e2e=budgets-past]")).toBeVisible()
       await expect(page.getByRole("button", { name: /limit on Groceries/ })).toHaveCount(0)
 
+      // The shortcuts dialog names the stepper's keys, which hovering it was the only way to learn.
+      await page.keyboard.press("?")
+      const list = page.getByRole("dialog", { name: "Keyboard shortcuts" })
+      for (const name of ["Previous month", "Next month", "This month"]) {
+        await expect(list.getByText(name, { exact: true })).toBeVisible()
+      }
+      await page.keyboard.press("Escape")
+      await expect(list).toBeHidden()
+
       await page.keyboard.press(".")
       await expect(meter).toContainText("€0.00 of €600.00, 0%")
       await expect(page.locator("[data-e2e=budgets-past]")).toHaveCount(0)
+
+      // On a past month the stepper binds "this month" too, and `t` still opens a new transaction.
+      await page.keyboard.press("[")
+      await expect(page.locator("[data-e2e=budgets-past]")).toBeVisible()
+      await page.keyboard.press("t")
+      await expect(page).toHaveURL(/^[^?]*\/transactions\/new(\?|$)/)
     } finally {
       await cleanup(request, owner)
     }

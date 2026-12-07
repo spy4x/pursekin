@@ -2605,6 +2605,9 @@ export default {
   "Search.benchmarkDetail": "Mesurer les performances d’un grand groupe sur cet appareil",
   "Shortcuts.runBenchmark": "Lancer le benchmark",
   "Shortcuts.copyResults": "Copier les résultats",
+  "Shortcuts.previousMonth": "Mois précédent",
+  "Shortcuts.nextMonth": "Mois suivant",
+  "Shortcuts.thisMonth": "Ce mois-ci",
   "AccountEditor.amountDecimals": {
     "one": "{currency} accepte au plus {count} décimale.",
     "many": "{currency} accepte au plus {count} de décimales.",

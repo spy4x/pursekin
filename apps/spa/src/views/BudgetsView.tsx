@@ -1,3 +1,4 @@
+import { signal } from "@preact/signals"
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { entitlementsOf } from "@domain/billing"
@@ -16,6 +17,9 @@ import { groupsStore } from "../state/groups.ts"
 import { toasts } from "../state/toasts.ts"
 import { categoryRow } from "./CategoriesView.tsx"
 import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
+
+/** Whether the budgets page shows its month stepper, which binds `[`, `]` and `.`. */
+export const budgetsMonthKeys = signal(false)
 
 /**
  * Wires the budgets page to its store for `/budgets`: one month of the selected household's
@@ -48,6 +52,13 @@ export function BudgetsView() {
     void categoriesStore.open(groupId)
     if (billingStore.current.value?.groupId !== groupId) void billingStore.load(groupId)
   }, [groupId])
+  // The stepper shows only with a household, so the shortcuts dialog lists its keys only then.
+  const hasGroup = membership !== undefined
+  useEffect(() => {
+    if (!hasGroup) return
+    budgetsMonthKeys.value = true
+    return () => budgetsMonthKeys.value = false
+  }, [hasGroup])
   const canWrite = membership ? canMutateNotes(membership.role) : false
   const current = billingStore.current.value
   const billing = current?.groupId === groupId ? current.billing : null

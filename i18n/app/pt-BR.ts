@@ -2525,6 +2525,9 @@ export default {
   "Search.benchmarkDetail": "Medir como um grupo grande se comporta neste dispositivo",
   "Shortcuts.runBenchmark": "Executar o benchmark",
   "Shortcuts.copyResults": "Copiar os resultados",
+  "Shortcuts.previousMonth": "Mês anterior",
+  "Shortcuts.nextMonth": "Próximo mês",
+  "Shortcuts.thisMonth": "Este mês",
   "AccountEditor.amountDecimals": {
     "one": "{currency} aceita no máximo {count} casa decimal.",
     "many": "{currency} aceita no máximo {count} de casas decimais.",

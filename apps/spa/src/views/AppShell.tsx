@@ -71,6 +71,7 @@ import {
 import { benchmarkOpen, benchmarkPageActions, demoMode } from "../state/demo.ts"
 import { guestRefusal } from "../state/guest-refusal.ts"
 import { GuestRefusalDialog } from "@ui/guest-profile.tsx"
+import { budgetsMonthKeys } from "./BudgetsView.tsx"
 import { overviewPageActions } from "./OverviewView.tsx"
 import { accountPageActions } from "./AccountEditorView.tsx"
 import { themeStore } from "../state/theme.ts"
@@ -306,6 +307,7 @@ export function AppShell(
     overviewPage: overviewPageActions.value,
     accountPage: accountPageActions.value,
     benchmarkPage: benchmarkPageActions.value !== null,
+    budgetsPage: budgetsMonthKeys.value,
     notes,
   })
   useShortcuts(rows, singleKeys.on.value)

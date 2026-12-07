@@ -2638,6 +2638,9 @@ export default {
   "Search.benchmarkDetail": "Измерить, как большая группа работает на этом устройстве",
   "Shortcuts.runBenchmark": "Запустить бенчмарк",
   "Shortcuts.copyResults": "Скопировать результаты",
+  "Shortcuts.previousMonth": "Предыдущий месяц",
+  "Shortcuts.nextMonth": "Следующий месяц",
+  "Shortcuts.thisMonth": "Этот месяц",
   "AccountEditor.amountDecimals": {
     "one": "В {currency} не больше {count} знака после запятой.",
     "few": "В {currency} не больше {count} знаков после запятой.",
