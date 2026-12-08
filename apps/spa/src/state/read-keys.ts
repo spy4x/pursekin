@@ -24,6 +24,7 @@ export const READ_KEYS = {
   categories: (groupId: string) => `categories:${groupId}`,
   /** One month's bars of a household, `YYYY-MM`: each month keeps its own copy. */
   budgets: (groupId: string, month: string) => `budgets:${groupId}:${month}`,
+  goals: (groupId: string) => `goals:${groupId}`,
   apiTokens: "api-tokens",
   devices: "devices",
 } as const

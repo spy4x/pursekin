@@ -9,6 +9,7 @@ import { createActivityStore } from "./activity.ts"
 import { createApiTokensStore } from "./api-tokens.ts"
 import { createBillingStore } from "./billing.ts"
 import { createDevicesStore } from "./devices.ts"
+import { createGoalsStore } from "./goals.ts"
 import { createInvitationsStore } from "./invitations.ts"
 import { createMembersStore } from "./members.ts"
 import { memoryReads } from "./memory-reads.ts"
@@ -136,6 +137,25 @@ const CASES: ListCase[] = [
         newId: () => "unused",
       }, device)
       return { load: () => store.open(groupId), shown: () => store.categories.value }
+    },
+    expected: (answer) => answer,
+    empty: [],
+  },
+  {
+    name: "the savings goals of a household",
+    answers: [[{ id: "s-1", name: "Trip" }], [{ id: "s-1", name: "Trip" }, {
+      id: "s-2",
+      name: "Laptop",
+    }]],
+    open(read, device) {
+      const store = createGoalsStore({
+        fetchList: read as never,
+        create: unused,
+        update: unused,
+        delete: unused,
+        newId: () => "unused",
+      }, device)
+      return { load: () => store.open(groupId), shown: () => store.goals.value }
     },
     expected: (answer) => answer,
     empty: [],
