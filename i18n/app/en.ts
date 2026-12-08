@@ -338,6 +338,7 @@ export default {
   "GroupImport.tooLarge": "The file is larger than {size} MB.",
   "GroupImport.checking": "Checking the file…",
   "GroupImport.contains": "Contains: {contents}.",
+  "GroupImport.skipped": "Not imported, because this app has them turned off: {contents}.",
   "GroupImport.refused": "This file can't be imported. Nothing was saved.",
   "GroupImport.unchecked": "We could not check the file.",
   "GroupImport.title": "Import a group",
@@ -784,6 +785,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "{plan} ends when this period does. Then the group moves to the free plan.",
   "GroupBillingPanel.renew": "Renew {plan}",
+  "GroupBillingPanel.gift": "This plan is a gift until {date}.",
+  "GroupBillingPanel.giftNoEnd": "This plan is a gift, with no end date.",
   "GroupBillingPanel.planHeading": "<plan>{plan}</plan> plan",
   "GroupBillingPanel.confirming":
     "Stripe is confirming your plan. This page will update on its own.",
@@ -1442,6 +1445,12 @@ export default {
   },
   "OfflineStatus.mine": "Your version",
   "OfflineStatus.noteGone": "The note is no longer in this group.",
+  "OfflineStatus.otherGroup": {
+    "one": "1 change in {group} needs your choice.",
+    "other": "{count} changes in {group} need your choice.",
+  },
+  "OfflineStatus.review": "Review changes",
+  "OfflineStatus.reviewIn": "Review changes in {group}",
   "OfflineStatus.sync": "Sync",
   "OfflineStatus.tag": "Tag {name}",
   "OfflineStatus.tagGone": "The tag is no longer in this group.",
@@ -1830,6 +1839,7 @@ export default {
       "It took longer than {count} minutes, or the code was entered wrong too many times. Nothing was created.",
   },
   "SignUpCodeScreen.startAgain": "Start again",
+  "SignUpCodeScreen.label": "Use only the email marked <label>{label}</label>.",
   "SignedInDevices.failed": "Could not sign that device out",
   "SignedInDevices.savedTitle": "Saved copy of your devices",
   "SignedInDevices.savedBody":

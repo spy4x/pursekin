@@ -362,6 +362,8 @@ export default {
   "GroupImport.tooLarge": "Файл больше {size} МБ.",
   "GroupImport.checking": "Проверяем файл…",
   "GroupImport.contains": "Внутри: {contents}.",
+  "GroupImport.skipped":
+    "Не будет импортировано, потому что в этом приложении это выключено: {contents}.",
   "GroupImport.refused": "Этот файл нельзя импортировать. Ничего не сохранено.",
   "GroupImport.unchecked": "Не удалось проверить файл.",
   "GroupImport.title": "Импорт группы",
@@ -893,6 +895,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "Тариф {plan} закончится вместе с текущим периодом, и группа перейдёт на бесплатный.",
   "GroupBillingPanel.renew": "Продлить {plan}",
+  "GroupBillingPanel.gift": "До {date} этот тариф у вас в подарок.",
+  "GroupBillingPanel.giftNoEnd": "Этот тариф подарен вам бессрочно.",
   "GroupBillingPanel.planHeading": "Тариф <plan>{plan}</plan>",
   "GroupBillingPanel.confirming": "Stripe подтверждает оплату. Страница обновится сама.",
   "GroupBillingPanel.paymentMethod": "Способ оплаты",
@@ -1103,7 +1107,7 @@ export default {
   "OverviewScreen.customRange": "Свой период",
   "OverviewScreen.rangeTooLong": "Выберите период не длиннее года.",
   "OverviewScreen.asOf": "Данные на {time}",
-  "OverviewScreen.zoneNote": "время: {city}",
+  "OverviewScreen.zoneNote": "часовой пояс: {city}",
   "OverviewScreen.hide": "Скрыть виджет",
   "OverviewView.opening": "Открываем обзор…",
   "OverviewView.saveFailed":
@@ -1632,6 +1636,14 @@ export default {
   },
   "OfflineStatus.mine": "Ваша версия",
   "OfflineStatus.noteGone": "Этой заметки больше нет в группе.",
+  "OfflineStatus.otherGroup": {
+    "one": "{count} изменение в {group} ждёт вашего выбора.",
+    "few": "{count} изменения в {group} ждут вашего выбора.",
+    "many": "{count} изменений в {group} ждут вашего выбора.",
+    "other": "{count} изменения в {group} ждут вашего выбора.",
+  },
+  "OfflineStatus.review": "Посмотреть изменения",
+  "OfflineStatus.reviewIn": "Посмотреть изменения в {group}",
   "OfflineStatus.sync": "Синхронизация",
   "OfflineStatus.tag": "Метка {name}",
   "OfflineStatus.tagGone": "Этой метки больше нет в группе.",
@@ -2057,6 +2069,7 @@ export default {
       "Прошло больше {count} минуты или код слишком много раз ввели неверно. Аккаунт не создан.",
   },
   "SignUpCodeScreen.startAgain": "Начать заново",
+  "SignUpCodeScreen.label": "Используйте только письмо с меткой <label>{label}</label>.",
   "SignedInDevices.failed": "Не удалось выйти из аккаунта на том устройстве",
   "SignedInDevices.savedTitle": "Сохранённый список устройств",
   "SignedInDevices.savedBody":

@@ -212,6 +212,7 @@ export default {
   "AdminAuditEvent.cancellationUndone": "オペレーターが解約を取り消し",
   "AdminAuditEvent.planGiven": "オペレーターが有料プランを無償で提供",
   "AdminAuditEvent.giftEnded": "オペレーターが無償提供を終了",
+  "AdminAuditEvent.giftExpired": "無償提供が終了日を迎えた",
   "AdminAuditEvent.catalogItemCreated": "カタログのアイテムを追加",
   "AdminAuditEvent.catalogItemUpdated": "カタログのアイテムを保存",
   "AdminAuditEvent.catalogItemPublished": "カタログのアイテムを公開",
@@ -371,6 +372,8 @@ export default {
   "AdminBillingCustomer.cancellationUndone": "解約を取り消し",
   "AdminBillingCustomer.planGiven": "有料プランを無償で提供",
   "AdminBillingCustomer.giftEnded": "無償提供を終了",
+  "AdminBillingCustomer.giftExpired": "無償提供の期限切れ",
+  "AdminBillingCustomer.onEndDate": "終了日に自動で終了。",
   "AdminBillingCustomer.by": "実行者：{operator}。",
   "AdminBillingCustomer.byRemoved": "実行者：削除されたオペレーター。",
   "AdminBillingCustomer.note": "メモ：{note}",
@@ -493,10 +496,10 @@ export default {
   "AdminBlogChannels.signInOk": "LinkedInのログインは{date}まで有効です。",
   "AdminBlogChannels.signInSoon": {
     "other":
-      "LinkedInのログインはあと{count}日、{date}に期限が切れます。<cmd>{command}</cmd>で更新してください。",
+      "LinkedInのログインはあと{count}日、{date}に期限が切れます。<cmd>{command}</cmd>で更新し、表示された行をサーバーのenvファイルに貼り付けてデプロイしてください。",
   },
   "AdminBlogChannels.signInExpired":
-    "LinkedInのログインは{date}に期限が切れました。<cmd>{command}</cmd>を実行するまで、投稿は保留されます。",
+    "LinkedInのログインは{date}に期限が切れました。<cmd>{command}</cmd>を実行し、表示された行をサーバーのenvファイルに貼り付けてデプロイするまで、投稿は保留されます。",
   "AdminBlogChannels.loading": "共有チャンネルを読み込み中",
   "AdminBlogChannels.listError":
     "共有チャンネルを読み込めませんでした。少し待ってから、もう一度お試しください。",
@@ -622,8 +625,11 @@ export default {
   "AdminBlogSharing.presetLanguage": "言語が違う",
   "AdminBlogSharing.presetLater": "あとで",
   "AdminBlogSharing.linkRequired": "リンクを入力してください。",
-  "AdminBlogSharing.autoHint": "記事が公開されると自動で投稿されます。",
+  "AdminBlogSharing.autoIdle":
+    "ここへの投稿は予約されていません。今すぐ投稿するか、自分で投稿してから投稿済みにしてください。",
+  "AdminBlogSharing.postNow": "今すぐ投稿",
   "AdminBlogSharing.posting": "投稿中…",
+  "AdminBlogSharing.postingAgain": "もう一度投稿しています",
   "AdminBlogSharing.autoFailed":
     "投稿できませんでした：{reason}。もう一度お試しいただくか、手動で投稿して投稿済みにしてください。",
   "AdminBlogSharing.autoNoKey":
@@ -835,7 +841,7 @@ export default {
     "ブログページで記事をまとめる単位です。一覧から選ぶか、新しく入力してください。",
   "AdminBlogEditor.authorUrl": "著者のリンク",
   "AdminBlogEditor.authorUrlHint":
-    "記事に表示される著者名のリンク先です。「自己紹介」ページなどを指定すると、読者や検索エンジンに誰が書いたかが伝わります。リンクが不要なら空欄のままにします。",
+    "記事の著者名のリンク先です（「自己紹介」ページなど）。不要なら空欄のままにします。",
   "AdminBlogEditor.relatedFeature": "関連する機能",
   "AdminBlogEditor.relatedFeatureHint":
     "この記事が扱うサイトの機能ページです。たとえば /features/realtime なら realtime。記事の著者行の下にリンクされます。なければ空欄のままにします。",
@@ -1973,6 +1979,9 @@ export default {
   "AdminSystem.developmentBuild": "開発ビルド",
   "AdminSystem.commit": "コミット",
   "AdminSystem.runtime": "ランタイム",
+  "AdminSystem.signUp": "新規登録",
+  "AdminSystem.signUpOpen": "誰でも登録可能",
+  "AdminSystem.signUpInvite": "招待制のみ",
   "AdminUser.notFound": "ユーザーが見つかりません",
   "AdminUser.thePerson": "このユーザー",
   "AdminUser.doneBlock": "{name}をブロックし、すべてのデバイスからログアウトさせました。",

@@ -461,6 +461,7 @@ Deno.test("an export imported by another person gives the same notes, tags, acco
         ["transfers", 2],
       ]),
     )
+    expect(result.skipped).toEqual([])
     expect(await contents(sql, copy)).toEqual(await contents(sql, source.groupId))
     // The default and the archived account keep their state and each its aliases; the one in the
     // trash stays behind.
@@ -2013,7 +2014,7 @@ Deno.test("with the notes off, a group's export file holds its tags and no note,
   })
 })
 
-Deno.test("with the notes off, an import skips a file's notes: it writes the group and its tags, no note, and lists the tags only", async () => {
+Deno.test("with the notes off, an import skips a file's notes: it writes the group and its tags, no note, and lists the tags only, its notes as skipped", async () => {
   await withSchema(async (sql) => {
     const source = await seed(sql)
     const file = await exportAs(sql, source.groupId, source.owner)
@@ -2027,6 +2028,8 @@ Deno.test("with the notes off, an import skips a file's notes: it writes the gro
     expect(kinds(checked.parts)).toContain("accounts")
     expect(kinds(checked.parts)).not.toContain("notes")
     expect(checked.parts.find((part) => part.kind === "tags")?.count).toBe(2)
+    const skipped = [{ kind: "notes", count: 3, one: "note", other: "notes" }]
+    expect(checked.skipped).toEqual(skipped)
     const importer = await insertUser(sql)
     const result = await porter.importGroup(
       { file, name: null, requestId: "req-import" },
@@ -2035,6 +2038,7 @@ Deno.test("with the notes off, an import skips a file's notes: it writes the gro
     )
 
     expect(kinds(result.parts)).toEqual(kinds(checked.parts))
+    expect(result.skipped).toEqual(skipped)
     const after = await counts(sql)
     expect(after).toMatchObject({
       groups: before.groups + 1,

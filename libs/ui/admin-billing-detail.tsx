@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from "preact"
 import { useState } from "preact/hooks"
-import { formatMoney } from "@spy4x/platform/universal/money"
+import { formatMoney } from "@spy4x/platform/universal/money-core"
 import { IconExternalLink } from "@spy4x/preact-icons"
 import { Button, buttonClasses } from "@spy4x/preact-ui/button"
 import { DialogActions } from "@spy4x/preact-ui/dialog-actions"
@@ -520,10 +520,14 @@ export function historyTitle(
       return t.t(`AdminBillingCustomer.planGiven`)
     case BILLING_AUDIT_EVENTS.giftEnded:
       return t.t(`AdminBillingCustomer.giftEnded`)
+    case BILLING_AUDIT_EVENTS.giftExpired:
+      return t.t(`AdminBillingCustomer.giftExpired`)
   }
 }
 
 function historyDescription(t: Translator<string>, entry: AdminBillingHistoryEntry): string {
+  // Nobody ended it: the row names no operator.
+  if (entry.event === BILLING_AUDIT_EVENTS.giftExpired) return t.t(`AdminBillingCustomer.onEndDate`)
   const by = entry.operator
     ? t.t(`AdminBillingCustomer.by`, { operator: isolate(entry.operator) })
     : t.t(`AdminBillingCustomer.byRemoved`)

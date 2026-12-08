@@ -222,6 +222,7 @@ export default {
   "AdminAuditEvent.cancellationUndone": "Cancelamento desfeito por um operador",
   "AdminAuditEvent.planGiven": "Plano pago dado de presente por um operador",
   "AdminAuditEvent.giftEnded": "Presente encerrado por um operador",
+  "AdminAuditEvent.giftExpired": "Presente chegou à data de término",
   "AdminAuditEvent.catalogItemCreated": "Item do catálogo adicionado",
   "AdminAuditEvent.catalogItemUpdated": "Item do catálogo salvo",
   "AdminAuditEvent.catalogItemPublished": "Item do catálogo publicado",
@@ -386,6 +387,8 @@ export default {
   "AdminBillingCustomer.cancellationUndone": "Cancelamento desfeito",
   "AdminBillingCustomer.planGiven": "Plano pago dado de presente",
   "AdminBillingCustomer.giftEnded": "Presente encerrado",
+  "AdminBillingCustomer.giftExpired": "Presente expirado",
+  "AdminBillingCustomer.onEndDate": "Automaticamente, na data de término.",
   "AdminBillingCustomer.by": "Por {operator}.",
   "AdminBillingCustomer.byRemoved": "Por um operador que já foi removido.",
   "AdminBillingCustomer.note": "Observação: {note}",
@@ -514,14 +517,14 @@ export default {
   "AdminBlogChannels.signInOk": "O login no LinkedIn vale até {date}.",
   "AdminBlogChannels.signInSoon": {
     "one":
-      "O login no LinkedIn expira daqui a {count} dia, em {date}. Renove com <cmd>{command}</cmd>.",
+      "O login no LinkedIn expira daqui a {count} dia, em {date}. Renove com <cmd>{command}</cmd>, cole as linhas que ele mostra no arquivo env do servidor e faça o deploy.",
     "many":
-      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>.",
+      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>, cole as linhas que ele mostra no arquivo env do servidor e faça o deploy.",
     "other":
-      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>.",
+      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>, cole as linhas que ele mostra no arquivo env do servidor e faça o deploy.",
   },
   "AdminBlogChannels.signInExpired":
-    "O login no LinkedIn expirou em {date}. Os posts ficam esperando até você rodar <cmd>{command}</cmd>.",
+    "O login no LinkedIn expirou em {date}. Os posts ficam esperando até você rodar <cmd>{command}</cmd>, colar as linhas que ele mostra no arquivo env do servidor e fazer o deploy.",
   "AdminBlogChannels.loading": "Carregando canais de divulgação",
   "AdminBlogChannels.listError":
     "Não foi possível carregar os canais de divulgação. Tente de novo daqui a pouco.",
@@ -658,8 +661,11 @@ export default {
   "AdminBlogSharing.presetLanguage": "Idioma errado",
   "AdminBlogSharing.presetLater": "Mais tarde",
   "AdminBlogSharing.linkRequired": "Adicione o link.",
-  "AdminBlogSharing.autoHint": "Publica automaticamente quando o post for ao ar.",
+  "AdminBlogSharing.autoIdle":
+    "Nada está na fila para publicar aqui. Publique agora, ou publique você mesmo e marque como publicado.",
+  "AdminBlogSharing.postNow": "Publicar agora",
   "AdminBlogSharing.posting": "Publicando…",
+  "AdminBlogSharing.postingAgain": "Publicando de novo",
   "AdminBlogSharing.autoFailed":
     "Não foi possível publicar: {reason}. Tente de novo ou publique manualmente e marque como publicado.",
   "AdminBlogSharing.autoNoKey":
@@ -897,7 +903,7 @@ export default {
   "AdminBlogEditor.topicHint": "Agrupa os posts na página do blog. Escolha um ou digite um novo.",
   "AdminBlogEditor.authorUrl": "Link do autor",
   "AdminBlogEditor.authorUrlHint":
-    "O nome do autor no post vai levar para cá, como a página “Sobre mim”, para que leitores e buscadores saibam quem o escreveu. Deixe em branco se não quiser link.",
+    "Link no nome do autor no post, como a página “Sobre mim”. Deixe em branco se não quiser link.",
   "AdminBlogEditor.relatedFeature": "Recurso relacionado",
   "AdminBlogEditor.relatedFeatureHint":
     "A página de recurso do site de que o post trata, como realtime para /features/realtime. O post leva a ela abaixo da linha do autor. Deixe em branco se não houver.",
@@ -2173,6 +2179,9 @@ export default {
   "AdminSystem.developmentBuild": "Build de desenvolvimento",
   "AdminSystem.commit": "Commit",
   "AdminSystem.runtime": "Runtime",
+  "AdminSystem.signUp": "Cadastro",
+  "AdminSystem.signUpOpen": "Aberto a todos",
+  "AdminSystem.signUpInvite": "Somente por convite",
   "AdminUser.notFound": "Usuário não encontrado",
   "AdminUser.thePerson": "A pessoa",
   "AdminUser.doneBlock":

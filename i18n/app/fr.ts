@@ -362,6 +362,7 @@ export default {
   "GroupImport.tooLarge": "Le fichier dépasse {size} Mo.",
   "GroupImport.checking": "Vérification du fichier…",
   "GroupImport.contains": "Contenu : {contents}.",
+  "GroupImport.skipped": "Non importé, car désactivé dans cette application : {contents}.",
   "GroupImport.refused": "Ce fichier ne peut pas être importé. Rien n’a été enregistré.",
   "GroupImport.unchecked": "Impossible de vérifier le fichier.",
   "GroupImport.title": "Importer un groupe",
@@ -859,6 +860,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "{plan} se termine à la fin de la période en cours. Le groupe passera ensuite au forfait Gratuit.",
   "GroupBillingPanel.renew": "Renouveler {plan}",
+  "GroupBillingPanel.gift": "Ce forfait vous est offert jusqu’au {date}.",
+  "GroupBillingPanel.giftNoEnd": "Ce forfait vous est offert, sans date de fin.",
   "GroupBillingPanel.planHeading": "Forfait <plan>{plan}</plan>",
   "GroupBillingPanel.confirming":
     "Stripe confirme votre forfait. Cette page se mettra à jour d’elle-même.",
@@ -1596,6 +1599,13 @@ export default {
   },
   "OfflineStatus.mine": "Votre version",
   "OfflineStatus.noteGone": "La note ne fait plus partie de ce groupe.",
+  "OfflineStatus.otherGroup": {
+    "one": "{count} modification dans {group} attend votre choix.",
+    "many": "{count} modifications dans {group} attendent votre choix.",
+    "other": "{count} modifications dans {group} attendent votre choix.",
+  },
+  "OfflineStatus.review": "Examiner les modifications",
+  "OfflineStatus.reviewIn": "Examiner les modifications dans {group}",
   "OfflineStatus.sync": "Synchroniser",
   "OfflineStatus.tag": "Étiquette {name}",
   "OfflineStatus.tagGone": "L’étiquette ne fait plus partie de ce groupe.",
@@ -2029,6 +2039,7 @@ export default {
       "Elle a pris plus de {count} minutes, ou le code a été mal saisi trop de fois. Rien n’a été créé.",
   },
   "SignUpCodeScreen.startAgain": "Recommencer",
+  "SignUpCodeScreen.label": "Utilisez uniquement l’e-mail marqué <label>{label}</label>.",
   "SignedInDevices.failed": "Impossible de déconnecter cet appareil",
   "SignedInDevices.savedTitle": "Copie enregistrée de vos appareils",
   "SignedInDevices.savedBody":

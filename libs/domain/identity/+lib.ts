@@ -152,6 +152,9 @@ const mailLanguageSchema = type({ "language?": "string <= 35" })
  */
 export const SIGN_UP_CLOSED = "SIGN_UP_CLOSED"
 
+/** `SIGN_UP`: `open`, anyone may make an account; `invite`, only a person a member invited. */
+export type SignUpMode = `open` | `invite`
+
 /** The English sentence of {@link SIGN_UP_CLOSED}. */
 export const SIGN_UP_CLOSED_MESSAGE = "Sign-up is by invitation on this server."
 
@@ -695,6 +698,8 @@ export interface WaitingPasswordSignUp {
   email: string
   /** ISO 8601. After this the sign-up no longer works. */
   expiresAt: string
+  /** Three emoji that its code mail shows too, so the person can tell that mail from others. */
+  label: string
 }
 
 /** What `GET /api/auth/password/sign-up` answers: the sign-up that waits, or `null`. */
