@@ -138,6 +138,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   fallback and its cap, and how a rate is chosen.
 - [The Android app](pursekin/android.md): its app id, name and address, and how its icon and
   splash are made from Pursekin's logo.
+- [Pursekin on Google Play](pursekin/google-play.md): the store listing in nine languages, the
+  data safety and content rating answers, and the listing's pictures.
 - [The iOS app](pursekin/ios.md): its bundle id, address, icon and splash, made from the logo.
 - [What we are building](pursekin/product.md): who Pursekin is for, the first version, the price,
   and the owner's decisions.
