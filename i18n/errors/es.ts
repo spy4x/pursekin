@@ -275,7 +275,7 @@ export default {
   "Reason.CURRENCY_LOCKED":
     "Esta cuenta ya tiene movimientos, así que su moneda no se puede cambiar.",
   "Reason.KIND_LOCKED":
-    "Esta categoría ya tiene movimientos, así que no puede pasar de gastos a ingresos ni al revés.",
+    "Hay movimientos o movimientos recurrentes que ya usan esta categoría, así que no puede pasar de gastos a ingresos ni al revés.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "Esta cuenta tiene movimientos, así que no se puede eliminar. Archívala en su lugar.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
@@ -298,6 +298,14 @@ export default {
   },
   "ImportPlace.categories": "Categorías",
   "ImportPlace.categoriesEntry": "Categoría {index}",
+  "ImportIssue.notFound": "Apunta a algo que no está en el archivo.",
+  "ImportIssue.kindMismatch": "Su categoría no es del tipo que le corresponde.",
+  "ImportIssue.mismatch": "No coincide con los demás campos.",
+  "ImportIssue.sign":
+    "Su signo es incorrecto: un gasto va por debajo de cero y un ingreso, por encima.",
+  "ImportIssue.union": "No es uno de los valores permitidos.",
+  "ImportPlace.transactions": "Movimientos",
+  "ImportPlace.transactionsEntry": "Movimiento {index}",
   "Reason.BUDGET_INCOME_CATEGORY": "Solo una categoría de gastos puede tener presupuesto.",
   "Reason.BUDGET_OVER_PARENT":
     "Este límite supera lo que deja el límite de su categoría principal.",

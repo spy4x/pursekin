@@ -5,6 +5,7 @@ import type { Actor } from "@domain/identity"
 import {
   canMutateNotes,
   canRead,
+  daysOf,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -803,7 +804,9 @@ function newer(a: string | null, b: string | null): string | null {
 /**
  * Sums `rows` into one {@link Ledger} per calendar month, from the month of `period.from` to the
  * month of `period.to`, oldest first. Each month reads exactly as {@link summarizeLedger} reads it
- * alone, so one database read of a run of months serves every month in it.
+ * alone, so one database read of a run of months serves every month in it. `lookupRate` is asked
+ * once per foreign currency and day of each month, so a run should pass a lookup that read the
+ * run's rates at once, as the transaction repository does.
  */
 export async function summarizeLedgerMonths(
   rows: readonly LedgerRow[],
@@ -814,7 +817,9 @@ export async function summarizeLedgerMonths(
   const byMonth = new Map<string, LedgerRow[]>()
   for (const row of rows) {
     const month = row.date.slice(0, 7)
-    byMonth.set(month, [...byMonth.get(month) ?? [], row])
+    const monthRows = byMonth.get(month)
+    if (monthRows) monthRows.push(row)
+    else byMonth.set(month, [row])
   }
   const ledgers: Ledger[] = []
   for (let first = startOfMonth(period.from);; first = shiftMonth(first, 1)) {
@@ -829,6 +834,32 @@ export async function summarizeLedgerMonths(
     )
     if (last >= period.to) return ledgers
   }
+}
+
+/**
+ * Sums `rows` into one {@link Ledger} per calendar day from `period.from` to `period.to`, oldest
+ * first, each exactly as {@link summarizeLedger} reads that day alone. A row is converted once, so
+ * the days' spending added up equals the spending of the run read as one ledger.
+ */
+export async function summarizeLedgerDays(
+  rows: readonly LedgerRow[],
+  categories: readonly LedgerCategory[],
+  period: { currency: string; from: string; to: string },
+  lookupRate: EntryRateLookup,
+): Promise<Ledger[]> {
+  const byDay = Map.groupBy(rows, (row) => row.date)
+  const ledgers: Ledger[] = []
+  for (const day of daysOf(period)) {
+    ledgers.push(
+      await summarizeLedger(
+        byDay.get(day) ?? [],
+        categories,
+        { currency: period.currency, from: day, to: day },
+        lookupRate,
+      ),
+    )
+  }
+  return ledgers
 }
 // #endregion Ledger
 
@@ -847,6 +878,7 @@ export const MONEY_WIDGET_IDS = {
   income: "money.income",
   spending: "money.spending",
   categories: "money.categories",
+  month: "money.month",
 } as const
 
 /**
@@ -1020,6 +1052,125 @@ export class TransactionCategoryWidgetQuery
   __resultType?: CategoryWidgetResult
   constructor(public data: TransactionWidgetPayload) {}
 }
+
+/** The query operation of "Spending so far": this month's running spending against last month's. */
+export const MONTH_WIDGET_OPERATION = "transaction.widget.month"
+
+/**
+ * "Spending so far", full width: this month's spending day by day against last month's. It comes
+ * right after Net, Income and Spending, so it has its own list.
+ */
+export const MONTH_WIDGETS: readonly WidgetDefinition[] = [{
+  id: MONEY_WIDGET_IDS.month,
+  titleKey: "MoneyWidgets.monthTitle",
+  size: "full",
+  canView: canRead,
+  operation: MONTH_WIDGET_OPERATION,
+  operatorView: "never",
+}]
+
+/** The day of last month that today is set against, and last month's running total on it. */
+export interface MonthWidgetComparison {
+  date: string
+  amount: number
+  /** Whether today's day number is past last month's length, so `date` is its last day. */
+  wholeMonth: boolean
+}
+
+/**
+ * "Spending so far": the household's spending since the first of its current month, added up day
+ * by day, and last month's the same way. It ignores the overview's range. Every value is the sum of
+ * the days' ledgers, so the last one equals the Spending widget's figure for the first of the month
+ * to today. With `tooLarge`, the lists are empty and nothing is compared.
+ */
+export interface MonthWidgetResult {
+  currency: string
+  /** Today in the household's zone. */
+  today: string
+  /** This month's days, from the first to {@link today}. */
+  days: string[]
+  /** The running total on each of {@link days}; below zero when refunds outweigh spending. */
+  current: number[]
+  /** Every day of last month. */
+  previousDays: string[]
+  /**
+   * The running total on each of {@link previousDays}; `null` when the household's first entry is
+   * dated this month, so it had not started recording last month.
+   */
+  previous: number[] | null
+  /** `null` when {@link previous} is. */
+  compare: MonthWidgetComparison | null
+  /** Whether any counted spending needed a rate. */
+  converted: boolean
+  /** The currencies left out of either drawn month for lack of a rate, by code. */
+  spendingLeftOut: string[]
+  /** The newest rate date either drawn month used. */
+  spendingRateDate: string | null
+  tooLarge: boolean
+}
+
+/** The days "Spending so far" reads: from the first of last month to `today`. */
+export function monthWidgetDays(today: string): { from: string; monthStart: string; to: string } {
+  const monthStart = startOfMonth(today)
+  return { from: shiftMonth(monthStart, -1), monthStart, to: today }
+}
+
+/**
+ * "Spending so far" from one ledger per day of {@link monthWidgetDays}. `previous` says whether
+ * the household recorded before this month; without it last month is neither drawn nor counted in
+ * the left-out currencies and rate date. Today is compared with the same day number of last month,
+ * or with its whole total when last month is shorter.
+ */
+export function monthWidgetResult(
+  ledgers: readonly Ledger[],
+  options: { currency: string; today: string; previous: boolean },
+): MonthWidgetResult {
+  const { monthStart } = monthWidgetDays(options.today)
+  const thisMonth = ledgers.filter((ledger) => ledger.from >= monthStart)
+  const lastMonth = ledgers.filter((ledger) => ledger.from < monthStart)
+  const drawn = options.previous ? ledgers : thisMonth
+  const limit = BigInt(Number.MAX_SAFE_INTEGER)
+  let tooLarge = drawn.some((ledger) => ledger.tooLarge || ledger.spending === null)
+  const running = (month: readonly Ledger[]) => {
+    let sum = 0n
+    return month.map((ledger) => {
+      sum += BigInt(ledger.spending ?? 0)
+      if (sum > limit || sum < -limit) tooLarge = true
+      return Number(sum)
+    })
+  }
+  const current = running(thisMonth)
+  const before = options.previous ? running(lastMonth) : null
+  const spendingRateDate = drawn.reduce<string | null>(
+    (date, ledger) => newer(date, ledger.spendingRateDate),
+    null,
+  )
+  const day = Number(options.today.slice(8))
+  const wholeMonth = day > lastMonth.length
+  const at = wholeMonth ? lastMonth.length - 1 : day - 1
+  return {
+    currency: options.currency,
+    today: options.today,
+    days: thisMonth.map((ledger) => ledger.from),
+    current: tooLarge ? [] : current,
+    previousDays: lastMonth.map((ledger) => ledger.from),
+    previous: tooLarge ? null : before,
+    compare: tooLarge || !before
+      ? null
+      : { date: lastMonth[at].from, amount: before[at], wholeMonth },
+    converted: spendingRateDate !== null,
+    spendingLeftOut: [...new Set(drawn.flatMap((ledger) => ledger.spendingLeftOut))].sort(),
+    spendingRateDate,
+    tooLarge,
+  }
+}
+
+/** "Spending so far": this month's running spending against last month's. */
+export class TransactionMonthWidgetQuery
+  implements Query<TransactionWidgetPayload, MonthWidgetResult> {
+  __resultType?: MonthWidgetResult
+  constructor(public data: TransactionWidgetPayload) {}
+}
 // #endregion Overview widgets
 
 // #region Ports
@@ -1093,6 +1244,11 @@ export interface TransactionRepository {
    * months), in `currency`, from one read: {@link summarizeLedgerMonths}.
    */
   ledgerMonths(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]>
+  /**
+   * One {@link Ledger} per day from `from` to `to`, in `currency`, from one read:
+   * {@link summarizeLedgerDays}.
+   */
+  ledgerDays(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]>
 }
 // #endregion Ports
 
@@ -1298,6 +1454,33 @@ export const ADMIN_ENTRIES_MONTHS = 6
 /** How many households the operator's entries page lists, the busiest in those months. */
 export const ADMIN_ENTRIES_HOUSEHOLD_LIMIT = 20
 
+/** How many UTC days the operator's chart of bot entries covers, today included. */
+export const ADMIN_BOT_DAYS = 30
+
+/** What an entry the Telegram bot saved was, the one thing kept about it besides its time. */
+export enum BotEntryKind {
+  EXPENSE = 1,
+  INCOME = 2,
+  TRANSFER = 3,
+}
+
+/**
+ * Where the Telegram bot counts each entry it saves, so operators see how much the bot is used
+ * (spy4x/pursekin#489). Keeps the entry's id, kind and time: no amount, account, category,
+ * household or person.
+ */
+export interface BotEntryLog {
+  /** Counts entry `id` once, however often a repeated Save records it again. */
+  record(id: string, kind: BotEntryKind): Promise<void>
+}
+
+/** One UTC day of {@link AdminEntriesOverview.botDays}: how many entries the bot saved. */
+export interface AdminBotDay {
+  /** `YYYY-MM-DD`. */
+  day: string
+  entries: number
+}
+
 /** One calendar month of {@link AdminEntriesOverview}, by the entries' own date. */
 export interface AdminEntriesMonth {
   /** `YYYY-MM`. */
@@ -1313,6 +1496,8 @@ export interface AdminEntriesHousehold {
   groupName: string
   /** Every live entry the household has, whatever its date. */
   entries: number
+  /** The household's live entries with at least one tag, whatever their date. */
+  taggedEntries: number
   /** Entries per month, aligned to {@link AdminEntriesOverview.months}. */
   months: number[]
   /** `YYYY-MM-DD`, the latest date among its live entries. */
@@ -1321,14 +1506,16 @@ export interface AdminEntriesHousehold {
 
 /**
  * What the operator's entries page shows: counts and dates only. Never an amount, a currency, a
- * memo, an account, a category or a person: they say what a household spends and on what. Deleted
- * entries count nowhere.
+ * memo, an account, a category, a tag's name or a person: they say what a household spends and on
+ * what. Deleted entries count nowhere.
  */
 export interface AdminEntriesOverview {
   /** Live entries across every household. */
   entries: number
   /** Households with at least one live entry. */
   households: number
+  /** Live entries with at least one tag, each counted once however many tags it has. */
+  taggedEntries: number
   /** `YYYY-MM-DD`, the latest date among live entries, or `null` when there are none. */
   lastEntryDate: string | null
   /** The last {@link ADMIN_ENTRIES_MONTHS} calendar months in UTC, oldest first, each present. */
@@ -1338,5 +1525,11 @@ export interface AdminEntriesOverview {
    * first, then the most entries overall, then by id.
    */
   topHouseholds: AdminEntriesHousehold[]
+  /**
+   * Entries saved through the Telegram bot per UTC day of saving, oldest first, the last
+   * {@link ADMIN_BOT_DAYS} days ending today, each present. An entry deleted later still counts:
+   * this measures use of the bot, not the ledger.
+   */
+  botDays: AdminBotDay[]
 }
 // #endregion Admin

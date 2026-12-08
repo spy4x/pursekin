@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-01`,
+  updated: `2026-12-06`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="1 December 2026"
+      updated="6 December 2026"
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -199,7 +199,16 @@ export default define.page(function Privacy({ state }) {
       <ul>
         <li>
           If you link the Telegram bot: your Telegram account's id and the messages the bot sends
-          you, so it can add transactions and answer with balances.
+          you, so it can add transactions and answer with balances. For each entry the bot saves,
+          Pursekin also notes that it came from the bot: its kind (expense, income or transfer) and
+          when, with no amount, name or household. That note stays when the entry is deleted.
+        </li>
+        <li>
+          What you type to the bot and what it answers pass through Telegram's servers: the amounts
+          you send, your household's name, the account and category names on its buttons and in its
+          replies, and your balances and the month's totals in its answers. Telegram, not Pursekin,
+          keeps that chat history, under Telegram's own privacy policy. Deleting an entry in
+          Pursekin does not remove it from the chat.
         </li>
       </ul>
       <h3 class={GROUP}>Payments</h3>
@@ -221,11 +230,12 @@ export default define.page(function Privacy({ state }) {
         To run the service and answer support, the operators can see in the admin panel each
         account's details, its sign-in records with IP addresses, its devices, notifications and API
         tokens, and each household's members, plan and overview, and how many accounts and
-        categories a household has, never their names. They can also open and download a household's
-        uploaded files, and each time they open one, it is recorded. The small image previews in the
-        file list are not recorded. Nobody at NeatSoft looks at a household's accounts or
-        transactions, except when the household asks for help with a problem, or when the law
-        requires it.
+        categories a household has, never their names. They also see how many entries were made
+        through the Telegram bot each day, across all households, as counts only. They can also open
+        and download a household's uploaded files, and each time they open one, it is recorded. The
+        small image previews in the file list are not recorded. Nobody at NeatSoft looks at a
+        household's accounts or transactions, except when the household asks for help with a
+        problem, or when the law requires it.
       </p>
 
       <h2 id="processors">Companies that handle it</h2>
@@ -426,6 +436,11 @@ export default define.page(function Privacy({ state }) {
         <li>6 November 2026: the first version, for Pursekin's cloud.</li>
         <li>
           1 December 2026: what a bank statement import keeps, and when its file is deleted.
+        </li>
+        <li>5 December 2026: what passes through Telegram when you use the bot.</li>
+        <li>
+          6 December 2026: the note kept for each entry the Telegram bot saves, and the daily counts
+          of those entries the operators see.
         </li>
       </ul>
       <p>

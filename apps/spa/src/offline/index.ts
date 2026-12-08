@@ -111,7 +111,8 @@ export interface OfflineLayer {
   /** The queued transfer writes, for the screen. */
   transferEntries: Signal<readonly TransferEntry[]>
   /**
-   * What the layer did without asking: a tag that will never exist was taken off queued notes.
+   * What the layer did without asking: a tag that will never exist was taken off queued notes or
+   * entries.
    * Each is a key of the `app` catalog with its values; the screen shows it in the person's
    * language until they dismiss it.
    */

@@ -283,6 +283,22 @@ describe("the group overview", () => {
     expect(document.querySelectorAll(`${card(series)} .min-h-60`).length).toBe(0)
   })
 
+  it("draws a card at the height its drawing asks for, its content kept", async () => {
+    const short: WidgetView = {
+      ...NOTE_WIDGET_VIEWS[series],
+      draw: () => ({
+        status: "ready",
+        size: "stat",
+        content: <a href="/budgets" data-e2e="kept" />,
+      }),
+    }
+    await mount(READY, { views: { ...NOTE_WIDGET_VIEWS, [series]: short } })
+
+    expect(document.querySelectorAll(`${card(series)} .min-h-60`).length).toBe(0)
+    expect(document.querySelectorAll(`${card(series)} .min-h-16`).length).toBe(1)
+    expect(document.querySelectorAll(`${card(series)} [data-e2e=kept]`).length).toBe(1)
+  })
+
   it("gives the range picker's trigger a 44 px touch target on a phone", async () => {
     await mount()
 

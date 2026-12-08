@@ -108,26 +108,6 @@ export default {
   "NewsletterOff.lead":
     "Pour savoir quand {site} évolue, suivez ses versions sur GitHub. Ou découvrez ce qu’il fait aujourd’hui.",
   "NewsletterOff.releases": "Versions sur GitHub",
-  "Architecture.webApp": "Application web",
-  "Architecture.website": "Site web",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "Worker",
-  "Architecture.mail": "E-mail, push",
-  "Architecture.webAppNote": "Preact, dans le navigateur",
-  "Architecture.websiteNote": "Preact, côté serveur",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "chaque modification",
-  "Architecture.workerNote": "les tâches lentes",
-  "Architecture.mailNote": "et le nettoyage",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "événements, même transaction",
-  "Architecture.caption": "Le tout sur un seul serveur, derrière Traefik, avec Valkey et Grafana",
-  "Architecture.captionTop": "Le tout sur un seul serveur, derrière Traefik,",
-  "Architecture.captionBottom": "avec Valkey et Grafana",
-  "Architecture.label":
-    "Comment Seed s’articule : l’application web et le site web appellent l’API, l’API écrit chaque modification et ses événements dans Postgres, et le worker envoie les e-mails et les notifications push à partir de ces événements. Tout tourne sur un seul serveur.",
   "Home.title": "Pursekin : finances personnelles multidevises, auto-hébergé",
   "Home.description":
     "Suivez vos finances gratuitement, seul ou en famille, dans toutes vos devises. Open source (AGPL‑3.0) et auto-hébergeable ; cloud payant plus tard. En reconstruction.",
@@ -296,15 +276,14 @@ export default {
   "FeatureTelegramBot.nav": "Bot Telegram",
   "FeatureTelegramBot.title": "Ajoutez une dépense depuis une conversation Telegram",
   "FeatureTelegramBot.lead":
-    "Associez votre compte Telegram une seule fois, puis envoyez /expense ou /income pour ajouter une opération, ou /balance et /month pour consulter vos chiffres. Le bot agit en votre nom, avec votre rôle dans le foyer.",
+    "Associez votre compte Telegram une seule fois, puis envoyez /expense ou /income pour ajouter une opération, /transfer pour déplacer de l’argent entre vos comptes, ou /balance et /month pour consulter vos chiffres. Le bot agit en votre nom, avec votre rôle dans le foyer.",
   "FeatureTelegramBot.fact1":
     "/expense 12,50 enregistre la dépense aussitôt si la précédente fournit la catégorie",
   "FeatureTelegramBot.fact2":
     "/balance et /month ne modifient rien, et un lecteur peut aussi les utiliser",
   "FeatureTelegramBot.fact3":
-    "/expense, /income, /balance et /month ne fonctionnent qu’en conversation privée. Dans un groupe, le bot vous invite à lui écrire en privé",
+    "/expense, /income, /transfer, /balance et /month ne fonctionnent qu’en conversation privée. Dans un groupe, le bot vous invite à lui écrire en privé",
   "FeatureTelegramBot.fact4": "L’association passe par un code à usage unique valable 10 minutes",
-  "FeatureTelegramBot.notYetTransfer": "Enregistrer un virement depuis le bot",
   "FeatureTelegramBot.notYetVoice":
     "Des notes vocales et des photos de tickets transformées en opérations",
   "FeatureTelegramBot.notYetSentences": "Écrire une phrase entière au lieu d’une commande",
@@ -368,20 +347,6 @@ export default {
     "T puis Enter ajoutent une opération. Ctrl+K retrouve ensuite un paiement d’hôtel à partir d’un mot mal orthographié, d’un mot en cyrillique et d’un mot tapé avec la mauvaise disposition de clavier, et Enter l’ouvre.",
   "Loops.shortcutsCaption":
     "Appuyez sur T pour ajouter une opération et sur Ctrl+K (⌘K sur Mac) pour en retrouver une. La recherche pardonne les fautes de frappe, le cyrillique et la mauvaise disposition de clavier.",
-  "Outbox.change": "La modification",
-  "Outbox.changeNote": "une note, un membre",
-  "Outbox.event": "Son événement",
-  "Outbox.eventNote": "une ligne d’outbox",
-  "Outbox.workerNote": "vide l’outbox",
-  "Outbox.mail": "E-mail",
-  "Outbox.mailNote": "codes, avis",
-  "Outbox.push": "Push",
-  "Outbox.pushNote": "téléphone, ordinateur",
-  "Outbox.live": "Direct",
-  "Outbox.liveNote": "autres onglets",
-  "Outbox.label":
-    "L’outbox : une modification et son événement sont écrits dans une seule transaction de base de données ; le worker lit l’événement et envoie les e-mails, les notifications push et les mises à jour en direct vers les autres onglets.",
-  "Outbox.transaction": "Une seule transaction : les deux sont enregistrés, ou aucun",
   "Blog.title": "Blog",
   "Blog.intro": "Ce que nous construisons, et ce que nous apprenons en chemin.",
   "Blog.rssLabel": "S’abonner au flux RSS du blog",
@@ -672,26 +637,26 @@ export default {
   "FeaturePageTelegramBot.name": "Bot Telegram",
   "FeaturePageTelegramBot.title": "Dépenses et soldes sur Telegram",
   "FeaturePageTelegramBot.description":
-    "Ajoutez une dépense ou un revenu dans une conversation Telegram privée, et consultez vos soldes et l’argent du mois. Tout arrive dans votre foyer.",
+    "Ajoutez dépenses, revenus et virements dans une conversation Telegram privée, et consultez vos soldes et l’argent du mois.",
   "FeaturePageTelegramBot.h1": "Puis-je ajouter une dépense depuis Telegram ?",
   "FeaturePageTelegramBot.answer":
     "Oui. Associez votre compte Telegram depuis votre profil Pursekin, puis envoyez /expense dans une conversation privée. Le bot demande le montant, affiche le compte et la catégorie, et enregistre l’opération quand vous appuyez sur « Enregistrer ».",
   "FeaturePageTelegramBot.summary":
-    "Ajoutez des opérations et consultez vos soldes depuis une conversation privée.",
+    "Ajoutez des opérations et des virements, et consultez vos soldes depuis une conversation privée.",
   "FeaturePageTelegramBot.how1":
     "Sur votre profil Pursekin, appuyez sur « Associer Telegram » et ouvrez la conversation. Le code fonctionne une seule fois, pendant 10 minutes, et le bot vous indique le compte utilisateur concerné avant que vous appuyiez sur « Associer ».",
   "FeaturePageTelegramBot.how2":
-    "Envoyez /expense ou /income, et le bot demande le montant. Des boutons changent le compte ou la catégorie, et « Enregistrer » ajoute l’opération. /balance et /month affichent vos chiffres sans rien modifier.",
+    "Envoyez /expense ou /income, et le bot demande le montant. Des boutons changent le compte ou la catégorie, et « Enregistrer » ajoute l’opération. /transfer demande les deux comptes et le montant. /balance et /month affichent vos chiffres sans rien modifier.",
   "FeaturePageTelegramBot.selfHostQuestion":
     "Le bot fonctionne-t-il sur un serveur que j’héberge moi-même ?",
   "FeaturePageTelegramBot.selfHostAnswer":
     "Oui. Créez un bot avec BotFather, l’outil de Telegram, et ajoutez son jeton, son nom d’utilisateur et un secret de webhook aux paramètres de votre serveur. Tant qu’aucun jeton n’est défini, le bot reste désactivé et le reste de Pursekin fonctionne sans lui.",
   "FeaturePageTelegramBot.groupQuestion": "Puis-je utiliser le bot dans un groupe Telegram ?",
   "FeaturePageTelegramBot.groupAnswer":
-    "Non. /expense, /income, /balance et /month ne fonctionnent qu’en conversation privée, car une réponse montrerait les chiffres de votre foyer à tout le groupe.",
+    "Non. /expense, /income, /transfer, /balance et /month ne fonctionnent qu’en conversation privée, car une réponse montrerait les chiffres de votre foyer à tout le groupe.",
   "FeaturePageTelegramBot.transferQuestion": "Puis-je enregistrer un virement depuis le bot ?",
   "FeaturePageTelegramBot.transferAnswer":
-    "Pas encore. Le bot ajoute des dépenses et des revenus. Pour enregistrer un virement entre comptes, passez par l’app Pursekin.",
+    "Oui. Envoyez /transfer, choisissez le compte que l’argent quitte puis celui où il arrive, et saisissez le montant parti. Entre deux devises, saisissez le montant arrivé ou appuyez sur « Utiliser le taux du jour ». « Enregistrer » ajoute le virement à la date du jour. Un membre qui peut seulement consulter le foyer ne peut pas enregistrer de virement.",
   "FeaturePageTelegramBot.voiceQuestion":
     "Puis-je envoyer une note vocale ou la photo d’un ticket de caisse ?",
   "FeaturePageTelegramBot.voiceAnswer":
@@ -744,10 +709,10 @@ export default {
   "FeaturePage.comingFrom": "Vous venez de {name} ? <compare>Lisez la comparaison</compare>.",
   "SiteFooter.alternatives": "Alternatives",
   "Alternatives.crumb": "Alternatives",
-  "Alternatives.title": "Pursekin comparé aux autres applis de budget",
+  "Alternatives.title": "Alternatives open source à YNAB et Monarch Money",
   "Alternatives.description":
     "Pursekin comparé à d’autres applis de suivi des dépenses. Chaque page dit quand l’autre outil vous convient mieux, avec des faits sourcés et datés.",
-  "Alternatives.h1": "Pursekin comparé aux outils que vous connaissez",
+  "Alternatives.h1": "Alternatives open source à YNAB, Monarch Money et autres",
   "Alternatives.lead":
     "Chaque page dit d’abord quand l’autre outil vous convient mieux, et relie chaque fait le concernant aux pages de cet outil.",
   "Alternative.checked": "Vérifié le <time>{date}</time>",
@@ -759,6 +724,8 @@ export default {
   "Alternative.demo": "Essayer la démo",
   "Alternative.selfHost": "Lire le guide d’auto-hébergement",
   "Alternative.all": "Toutes les comparaisons",
+  "Alternative.notify":
+    "Le cloud n’est pas encore ouvert. <notify>Être prévenu à son ouverture</notify>",
   "AlternativeYnab.title": "Alternative multidevises à YNAB",
   "AlternativeYnab.description":
     "YNAB se limite à une seule devise par plan de dépenses. Pursekin tient vos comptes en toute devise et totalise celles qui ont un taux de change.",
@@ -988,7 +955,7 @@ export default {
     "N’importe quel mélange de devises, plus le Bitcoin et l’Ethereum sur un compte crypto. Chaque opération garde son montant d’origine à côté du montant converti, et les totaux s’affichent dans la devise principale du foyer. Les cryptomonnaies arrivent par un virement depuis un autre compte, qui garde les deux montants : ce qui a été payé et ce qui est arrivé. Les totaux les valorisent au prix du jour de CoinGecko, avec sa date.",
   "HomeFaq.ratesQuestion": "D’où viennent les taux de change ?",
   "HomeFaq.ratesAnswer":
-    "De la Banque centrale européenne, récupérés chaque jour ouvré via Frankfurter, un service public et gratuit. Chaque total converti affiche la date des taux utilisés. Une devise sans taux est signalée et laissée hors du total, jamais comptée à 1. En cours de construction.",
+    "De la Banque centrale européenne, récupérés chaque jour ouvré via Frankfurter, un service public et gratuit. Chaque total converti affiche la date des taux utilisés. Une devise sans taux est signalée et laissée hors du total, jamais comptée à 1.",
   "HomeFaq.bankQuestion": "Pursekin se connecte-t-il à ma banque ?",
   "HomeFaq.bankAnswer": "Non. L’import de relevés bancaires est prévu pour la première version.",
   "HomeFaq.stopsQuestion": "Que se passe-t-il si Pursekin est abandonné ?",
@@ -1014,7 +981,7 @@ export default {
   "FeaturesHero.note":
     "Le résumé du mois n’est pas encore là. <status>Voir où en est la reconstruction</status>.",
   "HomeFaq.useAnswer":
-    "Pas encore. La connexion, les foyers, la synchro et les comptes dans toutes les devises fonctionnent ; les opérations sont en cours.",
+    "Oui, sur votre propre serveur. Les comptes dans n’importe quelle devise, les revenus et dépenses, les virements, les catégories, les budgets et les opérations récurrentes fonctionnent déjà, en direct pour tout le foyer. L’import de relevés bancaires et le cloud payant viendront ensuite.",
   "Catalog.title": "Catalogue",
   "Catalog.intro": "Tout ce que nous vendons, avec les prix, les tailles et les couleurs.",
   "Catalog.categories": "Catégories",
@@ -1078,8 +1045,6 @@ export default {
     "Un montant converti est enregistré une seule fois, au taux de sa propre date, et jamais réécrit",
   "FeatureMultiCurrency.fact3":
     "Une devise sans taux est exclue d’un total et nommée, jamais comptée pour 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Les montants de budget convertis depuis une autre devise n’indiquent pas encore « environ » ni la date du taux",
   "FeatureMultiCurrency.notYetOffline": "Des taux de change consultables hors ligne",
   "FeatureMultiCurrency.code": "Lire le domaine de la monnaie",
   "FeatureTransactions.nav": "Opérations",

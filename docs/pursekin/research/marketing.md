@@ -159,7 +159,7 @@ already is), sitemap with real `lastmod` (Seed's `pages.ts` does this), hreflang
 
 | Page type | What gets it quoted | Label |
 | --- | --- | --- |
-| Home | First sentence = the entity description above; `SoftwareApplication` + `SoftwareSourceCode` JSON-LD with two `Offer`s (self-host 0, cloud at its price), `Organization`/`Person` with `sameAs` GitHub and the Telegram channel | documented (structured data gallery) |
+| Home | First sentence = the entity description above; `SoftwareApplication` + `SoftwareSourceCode` JSON-LD with two `Offer`s (self-host 0, cloud at its price; while sign-up is invite-only, only /pricing lists the cloud's), `Organization`/`Person` with `sameAs` GitHub and the Telegram channel | documented (structured data gallery) |
 | Feature | Question as H2, answer in the first sentence ("Yes. Pursekin…"), quotable alone; one screenshot with alt text | documented (Google people-first content) / likely (answer-first shape) |
 | Use case | Names the person's situation in the first sentence; links to the two features it uses | likely |
 | Alternative | Comparison table in HTML (not an image), "Checked on" date, source link per row; the lead names when the competitor wins | likely; freshness for comparisons: documented in Microsoft's guidance |

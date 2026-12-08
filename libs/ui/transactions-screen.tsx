@@ -431,7 +431,9 @@ function TransactionsFilterBar(
           />
         </div>
         <p aria-live="polite" class="text-muted tabular-nums" data-e2e="transactions-count">
-          {t.t(`Transactions.count`, { count: props.count })}
+          {t.t(filters.kind === TRANSFERS_KIND ? `Transfers.count` : `Transactions.count`, {
+            count: props.count,
+          })}
         </p>
       </div>
     </div>

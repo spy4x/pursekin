@@ -67,22 +67,25 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
   const canValue = canWrite && account !== undefined && isValuedKind(account.kind) &&
     account.archivedAt === null
   // The palette's "Update value of …" opens this page with `?value`: the dialog opens once, and
-  // the query goes, so Back or a reload does not open it again.
+  // the query goes, so Back or a reload does not open it again. Offline it opens nothing, since
+  // the dialog's Update is disabled there.
   const asked = params.has(ACCOUNT_VALUE_QUERY)
   useEffect(() => {
     if (!asked || !account) return
-    if (canValue) setValueOpen(true)
+    if (canValue && network.online.value) setValueOpen(true)
     setParams((previous) => {
       const next = new URLSearchParams(previous)
       next.delete(ACCOUNT_VALUE_QUERY)
       return next
     }, { replace: true })
   }, [asked, account === undefined, canValue])
+  // The `u` key follows the page's Update value button, which is disabled offline.
+  const online = network.online.value
   useEffect(() => {
-    if (!canValue) return
+    if (!canValue || !online) return
     accountPageActions.value = { openValue: () => setValueOpen(true) }
     return () => accountPageActions.value = null
-  }, [canValue])
+  }, [canValue, online])
   return (
     <>
       <AccountEditorScreen
@@ -135,7 +138,7 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
             if (!store.byId.value.has(account.id)) navigate(ACCOUNT_PATHS.list)
           }
           : undefined}
-        offline={!network.online.value}
+        offline={!online}
         onUpdateValue={canValue ? () => setValueOpen(true) : undefined}
         valueKey={singleKeys.on.value && hasFinePointer()}
         navigate={navigate}

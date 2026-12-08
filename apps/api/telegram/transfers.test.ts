@@ -24,6 +24,7 @@ import {
 import { DEFAULT_PREFERENCES, UserMFAStatus } from "@domain/identity"
 import { defaultHouseholdSettings } from "@domain/money"
 import {
+  BotEntryKind,
   TransactionCreateCommand,
   TransactionLatestQuery,
   TransactionLedgerQuery,
@@ -37,6 +38,7 @@ import {
 } from "@domain/transfers"
 import { TEST_FREE_PLAN, TEST_PLANS, testUsage } from "../../../libs/domain/billing/test-plans.ts"
 import { MemoryAccountRepository } from "../_testing/memory-accounts.ts"
+import { memoryBotEntries } from "../_testing/memory-bot-entries.ts"
 import { MemoryCategoryRepository } from "../_testing/memory-categories.ts"
 import { MemoryTransactionRepository } from "../_testing/memory-transactions.ts"
 import { MemoryTransferRepository } from "../_testing/memory-transfers.ts"
@@ -370,13 +372,14 @@ function transferBot(options: Options = {}) {
   }
   const telegram = fakeTelegram(options.answer)
   const store = memoryStore()
+  const botEntries = memoryBotEntries()
   const bot = createSeedBot({
     client: telegram.client,
     username: `pursekin_bot`,
     store,
     webAppUrl: `https://app.example.com`,
     links,
-    product: createTelegramProduct({ queryBus, commandBus: recordingBus, store }),
+    product: createTelegramProduct({ queryBus, commandBus: recordingBus, store, botEntries }),
   })
 
   /** The buttons of the last message the bot sent or edited with buttons. */
@@ -408,6 +411,8 @@ function transferBot(options: Options = {}) {
     transfers,
     transactions,
     commands,
+    /** What the bot recorded for the operators' count of bot entries, in order. */
+    counted: botEntries.calls,
     failure,
     day,
     selected,
@@ -475,6 +480,7 @@ describe(`/transfer in the Telegram bot`, () => {
         queryBus: new QueryBus(),
         commandBus: new CommandBus(),
         store: memoryStore(),
+        botEntries: memoryBotEntries(),
       })
 
       expect(product.commands.map((command) => command.name)).toEqual([
@@ -523,6 +529,7 @@ describe(`/transfer in the Telegram bot`, () => {
         receivedAmount: 1250,
         converted: false,
       })
+      expect(bot.counted).toEqual([{ id: bot.stored()[0].id, kind: BotEntryKind.TRANSFER }])
     })
 
     it(`sends the typed received amount across currencies and stores both amounts`, async () => {
@@ -1104,6 +1111,7 @@ describe(`/transfer in the Telegram bot`, () => {
         await expect(bot.press(save)).rejects.toThrow(failure.message)
       }
       expect(bot.draft().step).toBe(`summary`)
+      expect(bot.counted).toEqual([])
     })
 
     it(`saves under the same key after a refused first try, through the idempotency middleware`, async () => {
@@ -1292,6 +1300,11 @@ describe(`/transfer in the Telegram bot`, () => {
         }),
       )
       expect(bot.draft().step).toBe(`finished`)
+      // Both Saves record the one id: the count's table keeps it once.
+      expect(bot.counted).toEqual([
+        { id: draft.id, kind: BotEntryKind.TRANSFER },
+        { id: draft.id, kind: BotEntryKind.TRANSFER },
+      ])
     })
 
     it(`answers a Save pressed after the finished talk expired as stale and stores nothing more`, async () => {

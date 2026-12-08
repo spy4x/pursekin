@@ -4,6 +4,7 @@
  * the test's output folder for the design review, a group page's own commands per role, the
  * risky account commands, which only open their confirmation, the quick-create rows, which
  * make a note, tag or group from the typed text, or open the quick entry with its memo and amount,
+ * the plain New transaction command, whose quick entry links back to the page it was picked on,
  * and Export group, which downloads the group's file.
  */
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
@@ -439,7 +440,7 @@ test.describe("the palette's commands", () => {
     }
   })
 
-  test("New transaction from the typed text opens the quick entry with the memo and a comma-decimal amount filled in", async ({ page, request }) => {
+  test("New transaction from the palette opens the quick entry with a way back to the page, and from the typed text with the memo and a comma-decimal amount filled in", async ({ page, request }) => {
     test.setTimeout(180_000)
     const email = `e2e-palette-entry-${uuidV7().slice(-8)}@example.com`
     await cleanup(request, email)
@@ -469,7 +470,21 @@ test.describe("the palette's commands", () => {
       await page.locator("[data-e2e=account-save]").click()
       await expect(page.locator("[data-e2e=account-save]")).toHaveCount(0)
 
+      // The plain New transaction command opens the quick entry with a way back to the new
+      // account's page, where saving it landed.
+      const account = new URL(page.url()).pathname
+      expect(account).toMatch(/^\/accounts\/[0-9a-f-]{36}$/)
       const palette = page.locator("[data-e2e=search]")
+      await page.keyboard.press("Control+k")
+      await palette.getByRole("combobox").fill("new transaction")
+      await palette.getByRole("option", { name: "New transaction", exact: true }).click()
+      await expect(page).toHaveURL(/\/transactions\/new\?/)
+      const opened = new URL(page.url())
+      expect([opened.pathname, opened.searchParams.get("next")])
+        .toEqual(["/transactions/new", account])
+      await page.goBack()
+      await expect(page).toHaveURL(new RegExp(`${account}$`))
+
       await page.keyboard.press("Control+k")
       await palette.getByRole("combobox").fill("coffee 4,50")
       const entry = palette.getByRole("option", {

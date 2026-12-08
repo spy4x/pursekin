@@ -14,12 +14,14 @@ import { GroupGetQuery, GroupListQuery, GroupSelectedQuery } from "@domain/group
 import { DEFAULT_PREFERENCES, UserMFAStatus } from "@domain/identity"
 import { defaultHouseholdSettings } from "@domain/money"
 import {
+  BotEntryKind,
   TransactionCreateCommand,
   TransactionKind,
   TransactionLatestQuery,
   TransactionLedgerQuery,
 } from "@domain/transactions"
-import { TransferCreateCommand } from "@domain/transfers"
+import { TransferCreateCommand, TransferGetQuery } from "@domain/transfers"
+import { createBotEntryLog } from "@server/transactions/bot-entries.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { PostgresGroupRepository } from "@server/groups/postgres-group-repository.ts"
@@ -44,7 +46,10 @@ import {
   createTransactionLatestHandler,
   createTransactionLedgerHandler,
 } from "../../apps/api/features/transactions/handlers.ts"
-import { createTransferCreateHandler } from "../../apps/api/features/transfers/handlers.ts"
+import {
+  createTransferCreateHandler,
+  createTransferGetHandler,
+} from "../../apps/api/features/transfers/handlers.ts"
 import { createSeedBot, type TelegramLinkService } from "../../apps/api/telegram/bot.ts"
 import { createTelegramProduct } from "../../apps/api/telegram/commands.ts"
 import {
@@ -60,7 +65,8 @@ import { team, withSchema } from "./group-team.ts"
  * `transaction.created` outbox row as the app's, which is what reaches the other members' screens
  * and pushes, and the latest-entry read the bot's defaults come from. `/month` stays the same when
  * money moves between accounts, and `/transfer` across currencies stores both amounts and moves
- * both balances. The bot's branches are in `apps/api/telegram/entries.test.ts`,
+ * both balances. Each expense, income and transfer the bot saves is counted once in `bot_entries`,
+ * even when Save runs twice. The bot's branches are in `apps/api/telegram/entries.test.ts`,
  * `apps/api/telegram/transfers.test.ts` and `apps/api/telegram/reads.test.ts`. Needs `DB_HOST`,
  * `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md); it fails when they are missing
  * rather than skipping.
@@ -228,7 +234,12 @@ Deno.test("Telegram entries against Postgres", async (t) => {
           store,
           webAppUrl: "https://app.example.com",
           links,
-          product: createTelegramProduct({ queryBus, commandBus, store }),
+          product: createTelegramProduct({
+            queryBus,
+            commandBus,
+            store,
+            botEntries: createBotEntryLog(sql),
+          }),
         })
         const app = await entry(members.editor)
 
@@ -254,6 +265,35 @@ Deno.test("Telegram entries against Postgres", async (t) => {
         expect(rows.map(({ sequence }) => sequence)).toEqual([app.changeSequence, saved.sequence])
         expect(rows[1].row).toBe(rows[0].row)
         expect(rows[1].row).toMatch(/^transaction\.created /)
+
+        // The bot counts what it saved: an expense, an income, and a Save pressed twice once.
+        await bot.handleUpdate(textUpdate("/income 5", { from: TELEGRAM_USER_ID }))
+        await bot.handleUpdate(textUpdate("/expense", { from: TELEGRAM_USER_ID }))
+        await bot.handleUpdate(textUpdate("3.00", { from: TELEGRAM_USER_ID }))
+        const markup = telegram.calls.filter((call) => call.params.reply_markup).at(-1)?.params
+          .reply_markup as { inline_keyboard: { text: string; callback_data: string }[][] }
+        const save = markup.inline_keyboard.flat().find((one) => one.text === "Save")!
+        // A second press that read the draft before the first Save dropped it.
+        const draft = new Map(values)
+        await bot.handleUpdate(callbackUpdate(save.callback_data, { from: TELEGRAM_USER_ID }))
+        for (const [key, value] of draft) values.set(key, value)
+        await bot.handleUpdate(callbackUpdate(save.callback_data, { from: TELEGRAM_USER_ID }))
+
+        // /expense 12.50, /income 5, and both presses of Save.
+        const savedReplies = telegram.calls
+          .filter((call) => call.method === "sendMessage" || call.method === "editMessageText")
+          .filter((call) => String(call.params.text).endsWith("Saved."))
+        expect(savedReplies).toHaveLength(4)
+        const counted = await sql<{ id: string; kind: number }[]>`
+          SELECT b.id, b.kind, t.kind AS entry_kind, t.amount::text AS amount
+          FROM bot_entries b JOIN transactions t ON t.id = b.id
+          ORDER BY b.created_at, b.id
+        `
+        expect(counted).toEqual([
+          { id: saved.id, kind: BotEntryKind.EXPENSE, entryKind: 1, amount: "-1250" },
+          { id: expect.any(String), kind: BotEntryKind.INCOME, entryKind: 2, amount: "500" },
+          { id: expect.any(String), kind: BotEntryKind.EXPENSE, entryKind: 1, amount: "-300" },
+        ])
       },
     )
 
@@ -325,6 +365,7 @@ Deno.test("Telegram entries against Postgres", async (t) => {
           queryBus,
           commandBus: new CommandBus(),
           store: { get: () => Promise.resolve(null), set: async () => {}, del: async () => {} },
+          botEntries: createBotEntryLog(sql),
           now,
         }),
       })
@@ -394,6 +435,14 @@ Deno.test("Telegram entries against Postgres", async (t) => {
         queryBus.register(AccountListQuery, createAccountListHandler({ accounts, groups }))
         queryBus.register(AccountGetQuery, createAccountGetHandler({ accounts, groups }))
         queryBus.register(
+          TransferGetQuery,
+          createTransferGetHandler({
+            transfers: new PostgresTransferRepository(sql),
+            groups,
+            now,
+          }),
+        )
+        queryBus.register(
           AccountWidgetQuery,
           createAccountWidgetHandler({
             accounts,
@@ -450,7 +499,13 @@ Deno.test("Telegram entries against Postgres", async (t) => {
             link: () => Promise.resolve("stale"),
             unlink: () => Promise.resolve(false),
           },
-          product: createTelegramProduct({ queryBus, commandBus, store, now }),
+          product: createTelegramProduct({
+            queryBus,
+            commandBus,
+            store,
+            now,
+            botEntries: createBotEntryLog(sql),
+          }),
         })
         const send = async (text: string) => {
           await bot.handleUpdate(textUpdate(text, { from: TELEGRAM_USER_ID }))
@@ -471,7 +526,13 @@ Deno.test("Telegram entries against Postgres", async (t) => {
         await press("Yen · JPY")
         await send("77.00")
         await send("11500")
+        // A second press that read the draft before the first Save finished it.
+        const draft = new Map(values)
         await press("Save")
+        const transferSaved = telegram.calls.at(-1)?.params.text
+        for (const [key, value] of draft) values.set(key, value)
+        await press("Save")
+        expect(telegram.calls.at(-1)?.params.text).toBe(transferSaved)
 
         const rows = await sql<{ sent: string; received: string; converted: boolean }[]>`
           SELECT sent_amount::text AS sent, received_amount::text AS received, converted
@@ -480,6 +541,11 @@ Deno.test("Telegram entries against Postgres", async (t) => {
             AND to_account_id = ${yen.id}
         `
         expect(rows).toEqual([{ sent: "7700", received: "11500", converted: false }])
+        const counted = await sql<{ kind: number }[]>`
+          SELECT b.kind FROM bot_entries b JOIN transfers t ON t.id = b.id
+          WHERE t.from_account_id = ${dollars.id}
+        `
+        expect(counted).toEqual([{ kind: BotEntryKind.TRANSFER }])
         expect(balanceBefore).toContain("$1,000.00")
         expect(balanceBefore).toContain("¥100,000")
         const balanceAfter = await send("/balance")

@@ -7,7 +7,7 @@ import { BUDGET_WIDGET_IDS, budgetStanding, type BudgetWidgetResult } from "@dom
 import { CategoryKind } from "@domain/categories"
 import { BudgetBars } from "./budgets-screen.tsx"
 import type { CategoryRow } from "./category-parts.tsx"
-import { moneyText } from "./money-widgets.tsx"
+import { moneyText, rateDay } from "./money-widgets.tsx"
 import type { WidgetDrawContext, WidgetView } from "./note-widgets.tsx"
 import { BUDGET_PATHS, LINKED_GROUP_PARAM, LINKED_MONTH_PARAM } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
@@ -49,9 +49,17 @@ export function budgetSentence(
     category: isolate(name),
     amount: moneyText(most.amount, most.currency, locale),
   }
-  return standing.over.length === 1
-    ? t.t(`BudgetWidgets.oneOver`, values)
-    : t.t(`BudgetWidgets.moreOver`, { ...values, more: standing.over.length - 1 })
+  // A converted over amount is not exact. A copy saved before rows had a rate date reads as exact.
+  const about = Boolean(
+    result.budgets.rows.find((row) => row.categoryId === most.categoryId)?.rateDate,
+  )
+  if (standing.over.length === 1) {
+    return t.t(about ? `BudgetWidgets.oneOverAbout` : `BudgetWidgets.oneOver`, values)
+  }
+  return t.t(about ? `BudgetWidgets.moreOverAbout` : `BudgetWidgets.moreOver`, {
+    ...values,
+    more: standing.over.length - 1,
+  })
 }
 
 const LINK_CLASS = `pc-link inline-flex min-h-11 items-center self-start text-sm sm:min-h-9`
@@ -112,6 +120,11 @@ export function BudgetBody(
           <BudgetBars rows={drawn} named={named} flush />
         </ul>
       )}
+      {budgets.rateDate && (
+        <p class="text-sm text-muted" data-e2e="budget-widget-rates">
+          {t.t(`MoneyWidgets.rates`, { date: rateDay(context, budgets.rateDate) })}
+        </p>
+      )}
       <Link
         href={href}
         navigate={context.navigate}
@@ -129,9 +142,14 @@ export const BUDGET_WIDGET_VIEWS: Readonly<Record<string, WidgetView>> = {
   [BUDGET_WIDGET_IDS.month]: {
     loadingKey: `BudgetWidgets.loading`,
     errorKey: `BudgetWidgets.error`,
-    draw: (data, context) => ({
-      status: "ready",
-      content: <BudgetBody result={data as BudgetWidgetResult} context={context} />,
-    }),
+    draw: (data, context) => {
+      const result = data as BudgetWidgetResult
+      return {
+        status: "ready",
+        // With no budgets the card is a line and a link: a number's height, not the bars'.
+        ...(budgetStanding(result.budgets).total === 0 && { size: "stat" as const }),
+        content: <BudgetBody result={result} context={context} />,
+      }
+    },
   },
 }

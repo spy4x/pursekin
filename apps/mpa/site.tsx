@@ -129,10 +129,11 @@ export function softwareId(origin: string): string {
 }
 
 /**
- * What Pursekin costs, as JSON-LD offers: self-hosting at no cost, then each paid plan of the catalog
- * (`PAID_PLANS`) once per period it is sold for, its price in the currency's main unit, before tax.
+ * What Pursekin costs, as JSON-LD offers: self-hosting at no cost, then, with `withPaidPlans`, each
+ * paid plan of the catalog (`PAID_PLANS`) once per period it is sold for, its price in the
+ * currency's main unit, before tax.
  */
-function softwareOffers(): unknown[] {
+function softwareOffers(withPaidPlans: boolean): unknown[] {
   const paid = PAID_PLANS.flatMap((plan) =>
     periodsOf(plan).map((period) => {
       const yearly = period === BillingPeriod.Yearly
@@ -160,15 +161,21 @@ function softwareOffers(): unknown[] {
     price: 0,
     // Self-hosting is priced in the currency the paid plans are sold in, so every offer agrees.
     priceCurrency: PAID_PLANS[0].currency,
-  }, ...paid]
+  }, ...(withPaidPlans ? paid : [])]
 }
 
 /**
  * Pursekin as one JSON-LD entity: free software and its source code under one id. Every page that
  * describes the product draws this node, so all copies agree; `extra` adds what only that page
- * shows, such as the feature list or the description in the page's language.
+ * shows, such as the feature list or the description in the page's language. The node offers only
+ * free self-hosting; `withPaidPlans` adds the paid plans, which only the pricing page sets, since
+ * it is the one page that shows their prices and sign-up is still invite-only.
  */
-export function softwareJsonLd(origin: string, extra: Record<string, unknown> = {}): unknown {
+export function softwareJsonLd(
+  origin: string,
+  extra: Record<string, unknown> = {},
+  { withPaidPlans = false } = {},
+): unknown {
   return {
     "@type": [`SoftwareApplication`, `SoftwareSourceCode`],
     "@id": softwareId(origin),
@@ -182,7 +189,7 @@ export function softwareJsonLd(origin: string, extra: Record<string, unknown> = 
     programmingLanguage: `TypeScript`,
     runtimePlatform: [`Deno`, `Node.js`, `Bun`],
     author: { "@id": PERSON_JSON_LD["@id"] },
-    offers: softwareOffers(),
+    offers: softwareOffers(withPaidPlans),
     ...extra,
   }
 }

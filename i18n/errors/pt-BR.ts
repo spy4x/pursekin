@@ -270,7 +270,7 @@ export default {
     "Ainda não há taxa de câmbio para esta data. Informe também o valor na moeda da conta.",
   "Reason.CURRENCY_LOCKED": "Esta conta já tem lançamentos, então a moeda dela não pode mudar.",
   "Reason.KIND_LOCKED":
-    "Esta categoria já tem lançamentos, então não pode trocar entre despesas e receitas.",
+    "Lançamentos ou lançamentos recorrentes já usam esta categoria, então ela não pode trocar entre despesas e receitas.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "Esta conta tem lançamentos, então não pode ser excluída. Arquive-a em vez disso.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
@@ -294,6 +294,13 @@ export default {
   },
   "ImportPlace.categories": "Categorias",
   "ImportPlace.categoriesEntry": "Categoria {index}",
+  "ImportIssue.notFound": "Aponta para algo que não está no arquivo.",
+  "ImportIssue.kindMismatch": "A categoria é do tipo errado para ele.",
+  "ImportIssue.mismatch": "Não corresponde aos outros campos.",
+  "ImportIssue.sign": "O sinal está errado: uma despesa fica abaixo de zero, uma receita acima.",
+  "ImportIssue.union": "Não é um dos valores permitidos.",
+  "ImportPlace.transactions": "Lançamentos",
+  "ImportPlace.transactionsEntry": "Lançamento {index}",
   "Reason.BUDGET_INCOME_CATEGORY": "Só uma categoria de despesas pode ter orçamento.",
   "Reason.BUDGET_OVER_PARENT": "Este limite passa do que o limite da categoria principal deixa.",
   "Reason.GOAL_LIMIT_REACHED": "Esta casa não pode ter mais metas. Exclua uma antes.",

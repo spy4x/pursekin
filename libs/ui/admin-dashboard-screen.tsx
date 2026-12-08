@@ -51,7 +51,7 @@ export function countAxisTop(counts: readonly number[]): number {
 }
 
 /** How many steps a count chart's Y axis takes from 0 to {@link countAxisTop}. */
-const COUNT_AXIS_STEPS = 5
+export const COUNT_AXIS_STEPS = 5
 
 /** A growth number's colour: up is good, down is a warning, flat is neutral. */
 export function changeTone(change: AdminStatChange): KpiTone {

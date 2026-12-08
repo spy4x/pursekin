@@ -50,19 +50,44 @@ function text(selector: string): string {
 }
 
 const groupId = "019a0000-0000-7000-8000-000000000001"
+const plainId = "019a0000-0000-7000-8000-000000000002"
 const months = [`2026-06`, `2026-07`, `2026-08`, `2026-09`, `2026-10`, `2026-11`]
 const overview: AdminEntriesOverview = {
   entries: 1234,
   households: 2,
+  taggedEntries: 1021,
   lastEntryDate: `2026-11-01`,
   months: months.map((month, index) => ({ month, entries: index, households: index ? 1 : 0 })),
   topHouseholds: [{
     groupId,
     groupName: "Home",
     entries: 1230,
+    taggedEntries: 1021,
     months: [0, 1, 2, 3, 4, 5],
     lastEntryDate: `2026-11-01`,
+  }, {
+    groupId: plainId,
+    groupName: "Plain",
+    entries: 4,
+    taggedEntries: 0,
+    months: [0, 0, 0, 0, 0, 4],
+    lastEntryDate: `2026-11-01`,
   }],
+  botDays: botDays(() => 0),
+}
+
+/** Thirty UTC days ending 2026-11-30, each with the count `entries` gives its index. */
+function botDays(entries: (index: number) => number) {
+  return Array.from({ length: 30 }, (_, index) => ({
+    day: `2026-11-${String(index + 1).padStart(2, `0`)}`,
+    entries: entries(index),
+  }))
+}
+
+/** The text of each listed household's row, in order. */
+function householdRows(): string[] {
+  return [...document.querySelectorAll("[data-e2e=admin-entries-household]")]
+    .map((row) => row.textContent ?? "")
 }
 
 describe("AdminEntriesScreen", () => {
@@ -89,7 +114,9 @@ describe("AdminEntriesScreen", () => {
     const households = text("[data-e2e=admin-entries-households]")
     expect(households).toContain("1,230 entries")
     expect(households).toContain("Latest entry 1 Nov 2026")
-    const cells = [...document.querySelectorAll("[data-e2e=admin-entries-households] ol li")]
+    const cells = [
+      ...document.querySelectorAll("[data-e2e=admin-entries-household]:first-child ol li"),
+    ]
     expect(cells.map((cell) => cell.querySelector(".sr-only")?.textContent)).toEqual([
       "June 2026: 0 entries",
       "July 2026: 1 entry",
@@ -102,6 +129,37 @@ describe("AdminEntriesScreen", () => {
     const link = document.querySelector("[data-e2e=admin-entries-households] a")
     expect(link?.getAttribute("href")).toBe(`/groups/${groupId}`)
     expect(link?.textContent).toBe("Home")
+  })
+
+  it("shows the tagged entries as a key number, and a tagged line only for a household with one", async () => {
+    await mount(<AdminEntriesScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const stats = text("[data-e2e=admin-entries-stats]")
+    expect(stats).toContain("Tagged entries1,021With at least one tag")
+    const [home, plain] = householdRows()
+    expect(home).toContain("1,021 tagged")
+    expect(plain).toContain("4 entries")
+    expect(plain).not.toContain("tagged")
+    expect(document.querySelectorAll("[data-e2e=admin-entries-household-tagged]").length).toBe(1)
+  })
+
+  it("shows zero tagged entries and no tagged line when no entry has a tag", async () => {
+    await mount(
+      <AdminEntriesScreen
+        overview={{
+          ...overview,
+          taggedEntries: 0,
+          topHouseholds: overview.topHouseholds.map((row) => ({ ...row, taggedEntries: 0 })),
+        }}
+        error={null}
+        onRetry={() => {}}
+      />,
+    )
+
+    expect(text("[data-e2e=admin-entries-stats]")).toContain("Tagged entries0")
+    expect(householdRows()).toHaveLength(2)
+    for (const row of householdRows()) expect(row).not.toContain("tagged")
+    expect(document.querySelector("[data-e2e=admin-entries-household-tagged]")).toBe(null)
   })
 
   it("draws no amount, currency or memo, even when the answer carries them", async () => {
@@ -141,9 +199,11 @@ describe("AdminEntriesScreen", () => {
         overview={{
           entries: 0,
           households: 0,
+          taggedEntries: 0,
           lastEntryDate: null,
           months: months.map((month) => ({ month, entries: 0, households: 0 })),
           topHouseholds: [],
+          botDays: botDays(() => 0),
         }}
         error={null}
         onRetry={() => {}}
@@ -153,6 +213,37 @@ describe("AdminEntriesScreen", () => {
     expect(text("[data-e2e=admin-entries-empty]")).toContain("No entries yet")
     expect(document.querySelector("[data-e2e=admin-entries-months]")).toBe(null)
     expect(document.querySelector("[data-e2e=admin-entries-households]")).toBe(null)
+  })
+
+  it("charts the bot's entries per day with their total, on whole-number axis steps", async () => {
+    await mount(
+      <AdminEntriesScreen
+        overview={{ ...overview, botDays: botDays((index) => [3, 1234][index - 28] ?? 0) }}
+        error={null}
+        onRetry={() => {}}
+      />,
+    )
+
+    const card = text("[data-e2e=admin-entries-bot]")
+    expect(card).toContain("Telegram bot, last 30 days")
+    expect(card).toContain("1,237 entries")
+    expect(document.querySelector("[data-e2e=admin-entries-bot] svg")).not.toBe(null)
+    expect(document.querySelector("[data-e2e=admin-entries-bot-empty]")).toBe(null)
+    const axis = [
+      ...document.querySelectorAll(`[data-e2e=admin-entries-bot] [aria-hidden=true] > span`),
+    ]
+      .map((label) => label.textContent ?? ``)
+      .filter((label) => /^[\d,.]+$/.test(label))
+    expect(axis).toEqual([`0`, `400`, `800`, `1,200`, `1,600`, `2,000`])
+  })
+
+  it("says the bot saved nothing instead of a flat chart when every day is zero", async () => {
+    await mount(<AdminEntriesScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const card = text("[data-e2e=admin-entries-bot]")
+    expect(text("[data-e2e=admin-entries-bot-empty]")).toContain("No entries through the bot")
+    expect(card).not.toContain("0 entries")
+    expect(document.querySelector("[data-e2e=admin-entries-bot] svg")).toBe(null)
   })
 
   it("says it is loading until the counts arrive, and offers a retry when they fail", async () => {
@@ -170,5 +261,25 @@ describe("AdminEntriesScreen", () => {
       )
     })
     expect(retried).toBe(1)
+  })
+
+  it("gives each household link a phone touch target at least 44 px wide and tall, however short its name", async () => {
+    await mount(<AdminEntriesScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const links = [...document.querySelectorAll("[data-e2e=admin-entries-households] a")]
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link.classList.contains("min-w-11")).toBe(true)
+      expect(link.classList.contains("min-h-11")).toBe(true)
+    }
+  })
+
+  it("centres the retry button under the centred error box", async () => {
+    await mount(<AdminEntriesScreen overview={null} error="Server error" onRetry={() => {}} />)
+
+    const wrapper = document.querySelector("[data-e2e=admin-entries-error]")!.parentElement!
+    expect(wrapper.querySelector("button")).not.toBe(null)
+    expect(wrapper.classList.contains("items-center")).toBe(true)
+    expect(wrapper.classList.contains("items-start")).toBe(false)
   })
 })

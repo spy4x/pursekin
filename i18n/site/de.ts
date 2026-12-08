@@ -110,26 +110,6 @@ export default {
   "NewsletterOff.lead":
     "Wenn du wissen willst, was sich bei {site} tut, folge den Releases auf GitHub. Oder schau dir an, was es heute schon kann.",
   "NewsletterOff.releases": "Releases auf GitHub",
-  "Architecture.webApp": "Web-App",
-  "Architecture.website": "Website",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "Worker",
-  "Architecture.mail": "Mail, Push",
-  "Architecture.webAppNote": "Preact, im Browser",
-  "Architecture.websiteNote": "Preact, auf dem Server",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "jede Änderung",
-  "Architecture.workerNote": "die langsame Arbeit",
-  "Architecture.mailNote": "und Aufräumen",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "Events, gleiche Transaktion",
-  "Architecture.caption": "Alles auf einem Server, hinter Traefik, mit Valkey und Grafana",
-  "Architecture.captionTop": "Alles auf einem Server, hinter Traefik,",
-  "Architecture.captionBottom": "mit Valkey und Grafana",
-  "Architecture.label":
-    "So hängt Seed zusammen: Die Web-App und die Website rufen die API auf, die API schreibt jede Änderung samt ihren Events in Postgres, und der Worker verschickt daraus Mails und Push-Nachrichten. Alles läuft auf einem Server.",
   "Home.title": "Pursekin: Haushaltsbuch für mehrere Währungen, selbst gehostet",
   "Home.description":
     "Kostenloses Open-Source-Haushaltsbuch für dich oder deine Familie, in beliebig vielen Währungen. Selbst hosten unter AGPL‑3.0; eine bezahlte Cloud folgt. Wird gerade neu gebaut.",
@@ -294,14 +274,13 @@ export default {
   "FeatureTelegramBot.nav": "Telegram-Bot",
   "FeatureTelegramBot.title": "Ausgaben direkt im Telegram-Chat eintragen",
   "FeatureTelegramBot.lead":
-    "Verknüpfe dein Telegram-Konto einmal, dann trägst du mit /expense oder /income Buchungen ein und rufst mit /balance und /month deine Zahlen ab. Der Bot handelt in deinem Namen, mit deiner Rolle im Haushalt.",
+    "Verknüpfe dein Telegram-Konto einmal, dann trägst du mit /expense oder /income Buchungen ein, verschiebst mit /transfer Geld zwischen deinen Konten und rufst mit /balance und /month deine Zahlen ab. Der Bot handelt in deinem Namen, mit deiner Rolle im Haushalt.",
   "FeatureTelegramBot.fact1":
     "/expense 12,50 speichert sofort, wenn deine letzte Ausgabe die Kategorie vorgibt",
   "FeatureTelegramBot.fact2": "/balance und /month ändern nichts und stehen auch Betrachtern offen",
   "FeatureTelegramBot.fact3":
-    "/expense, /income, /balance und /month funktionieren nur im privaten Chat; in einer Gruppe bittet dich der Bot, ihm privat zu schreiben",
+    "/expense, /income, /transfer, /balance und /month funktionieren nur im privaten Chat; in einer Gruppe bittet dich der Bot, ihm privat zu schreiben",
   "FeatureTelegramBot.fact4": "Zum Verknüpfen dient ein Einmalcode, der 10 Minuten gilt",
-  "FeatureTelegramBot.notYetTransfer": "Umbuchungen über den Bot eintragen",
   "FeatureTelegramBot.notYetVoice": "Sprachnachrichten und Belegfotos, aus denen Buchungen werden",
   "FeatureTelegramBot.notYetSentences": "Ganze Sätze statt eines Befehls eintippen",
   "FeatureTelegramBot.code": "Code des Bots lesen",
@@ -362,20 +341,6 @@ export default {
     "T und Enter fügen eine Buchung hinzu. Danach findet Ctrl+K eine Hotelzahlung über ein falsch geschriebenes Wort, ein kyrillisches Wort und ein Wort im falschen Tastaturlayout, und Enter öffnet sie.",
   "Loops.shortcutsCaption":
     "Drück T, um eine Buchung hinzuzufügen, und Ctrl+K (⌘K auf dem Mac), um eine zu finden. Die Suche verzeiht Tippfehler, Kyrillisch und das falsche Tastaturlayout.",
-  "Outbox.change": "Die Änderung",
-  "Outbox.changeNote": "eine Notiz, ein Mitglied",
-  "Outbox.event": "Ihr Event",
-  "Outbox.eventNote": "eine Outbox-Zeile",
-  "Outbox.workerNote": "arbeitet die Outbox ab",
-  "Outbox.mail": "Mail",
-  "Outbox.mailNote": "Codes, Hinweise",
-  "Outbox.push": "Push",
-  "Outbox.pushNote": "Handy, Desktop",
-  "Outbox.live": "Live",
-  "Outbox.liveNote": "andere Tabs",
-  "Outbox.label":
-    "Die Outbox: Eine Änderung und ihr Event werden in einer Datenbanktransaktion geschrieben; der Worker liest das Event und verschickt Mails, Push-Benachrichtigungen und Live-Updates an andere Tabs.",
-  "Outbox.transaction": "Eine Transaktion: Beides wird gespeichert oder keins von beiden",
   "Blog.title": "Blog",
   "Blog.intro": "Was wir bauen und was wir dabei lernen.",
   "Blog.rssLabel": "RSS-Feed des Blogs abonnieren",
@@ -657,25 +622,25 @@ export default {
   "FeaturePageTelegramBot.name": "Telegram-Bot",
   "FeaturePageTelegramBot.title": "Telegram-Bot für Ausgaben und Kontostände",
   "FeaturePageTelegramBot.description":
-    "Trag Ausgaben und Einnahmen im privaten Telegram-Chat ein und frag Kontostände und Monatszahlen ab. Alles landet direkt in deinem Haushalt.",
+    "Trag Ausgaben, Einnahmen und Umbuchungen im privaten Telegram-Chat ein und frag Kontostände und Monatszahlen ab.",
   "FeaturePageTelegramBot.h1": "Kann ich Ausgaben per Telegram eintragen?",
   "FeaturePageTelegramBot.answer":
     "Ja. Verknüpfe dein Telegram-Konto in deinem Pursekin-Profil und sende dann /expense im privaten Chat. Der Bot fragt nach dem Betrag, zeigt Konto und Kategorie und speichert die Buchung, sobald du auf „Speichern“ tippst.",
   "FeaturePageTelegramBot.summary":
-    "Buchungen eintragen und Kontostände abrufen, direkt im privaten Chat.",
+    "Buchungen und Umbuchungen eintragen und Kontostände abrufen, direkt im privaten Chat.",
   "FeaturePageTelegramBot.how1":
     "Tippe in deinem Pursekin-Profil auf „Telegram verknüpfen“ und öffne den Chat. Der Code gilt 10 Minuten und funktioniert einmal, und der Bot nennt das Benutzerkonto, zu dem der Code gehört, bevor du auf „Verknüpfen“ tippst.",
   "FeaturePageTelegramBot.how2":
-    "Sende /expense oder /income, und der Bot fragt nach dem Betrag. Über Buttons änderst du Konto oder Kategorie, und „Speichern“ legt die Buchung an. /balance und /month zeigen deine Zahlen und ändern nichts.",
+    "Sende /expense oder /income, und der Bot fragt nach dem Betrag. Über Buttons änderst du Konto oder Kategorie, und „Speichern“ legt die Buchung an. /transfer fragt nach den beiden Konten und dem Betrag. /balance und /month zeigen deine Zahlen und ändern nichts.",
   "FeaturePageTelegramBot.selfHostQuestion": "Funktioniert der Bot auch auf meinem eigenen Server?",
   "FeaturePageTelegramBot.selfHostAnswer":
     "Ja. Erstelle mit dem BotFather von Telegram einen Bot und trag sein Token, seinen Benutzernamen und ein Webhook-Secret in die Einstellungen deines Servers ein. Solange kein Token gesetzt ist, bleibt der Bot aus, und der Rest von Pursekin läuft ohne ihn.",
   "FeaturePageTelegramBot.groupQuestion": "Kann ich den Bot in einem Gruppenchat nutzen?",
   "FeaturePageTelegramBot.groupAnswer":
-    "Nein. /expense, /income, /balance und /month funktionieren nur im privaten Chat, denn sonst sähen alle in der Gruppe die Zahlen deines Haushalts.",
+    "Nein. /expense, /income, /transfer, /balance und /month funktionieren nur im privaten Chat, denn sonst sähen alle in der Gruppe die Zahlen deines Haushalts.",
   "FeaturePageTelegramBot.transferQuestion": "Kann ich mit dem Bot eine Umbuchung eintragen?",
   "FeaturePageTelegramBot.transferAnswer":
-    "Noch nicht. Der Bot trägt Ausgaben und Einnahmen ein. Umbuchungen zwischen Konten erfasst du in der Pursekin-App.",
+    "Ja. Sende /transfer, wähle das Konto, von dem das Geld abgeht, und das, auf dem es ankommt, und gib den abgebuchten Betrag ein. Bei zwei Währungen gibst du den angekommenen Betrag ein oder tippst auf „Tageskurs verwenden“. „Speichern“ legt die Umbuchung mit dem heutigen Datum an. Wer den Haushalt nur ansehen darf, kann keine Umbuchung eintragen.",
   "FeaturePageTelegramBot.voiceQuestion":
     "Kann ich eine Sprachnachricht oder ein Belegfoto schicken?",
   "FeaturePageTelegramBot.voiceAnswer":
@@ -728,10 +693,10 @@ export default {
   "FeaturePage.comingFrom": "Kommst du von {name}? <compare>Lies den Vergleich</compare>.",
   "SiteFooter.alternatives": "Alternativen",
   "Alternatives.crumb": "Alternativen",
-  "Alternatives.title": "Pursekin im Vergleich mit anderen Finanz-Apps",
+  "Alternatives.title": "Open-Source-Alternativen zu YNAB & Monarch Money",
   "Alternatives.description":
     "Pursekin im direkten Vergleich mit anderen Haushaltsbuch-Apps. Jeder Vergleich sagt, wann das andere Tool besser passt, mit belegten, datierten Fakten.",
-  "Alternatives.h1": "Pursekin im Vergleich mit den Tools, die du kennst",
+  "Alternatives.h1": "Open-Source-Alternativen zu YNAB, Monarch Money und mehr",
   "Alternatives.lead":
     "Jede Seite sagt zuerst, wann das andere Tool besser zu dir passt, und verlinkt jede Aussage darüber mit den eigenen Seiten dieses Tools.",
   "Alternative.checked": "Geprüft am <time>{date}</time>",
@@ -743,6 +708,8 @@ export default {
   "Alternative.demo": "Demo ausprobieren",
   "Alternative.selfHost": "Anleitung zum Selbsthosten lesen",
   "Alternative.all": "Alle Vergleiche",
+  "Alternative.notify":
+    "Die Cloud ist noch nicht offen. <notify>Erfahre, wann sie startet</notify>",
   "AlternativeYnab.title": "YNAB-Alternative für mehrere Währungen",
   "AlternativeYnab.description":
     "Bei YNAB hat jeder Plan genau eine Währung. Pursekin führt Konten in jeder Währung und summiert alle, für die es einen Kurs gibt.",
@@ -971,7 +938,7 @@ export default {
     "Jede Mischung von Währungen, dazu Bitcoin und Ethereum in einem Krypto-Konto. Jede Buchung behält ihren ursprünglichen Betrag neben dem umgerechneten, und Summen erscheinen in der Hauptwährung des Haushalts. Kryptowährungen kommen per Umbuchung von einem anderen Konto dazu, mit beiden Beträgen: was bezahlt wurde und was ankam. Summen bewerten sie zum heutigen Kurs von CoinGecko, mit dessen Datum.",
   "HomeFaq.ratesQuestion": "Woher kommen die Wechselkurse?",
   "HomeFaq.ratesAnswer":
-    "Von der Europäischen Zentralbank, an jedem Werktag über Frankfurter abgerufen, einen kostenlosen öffentlichen Dienst. Jede umgerechnete Summe zeigt das Datum der Kurse, mit denen sie gerechnet wurde. Eine Währung ohne Kurs wird genannt und aus der Summe herausgelassen, nie mit 1 gerechnet. Wird gerade gebaut.",
+    "Von der Europäischen Zentralbank, an jedem Werktag über Frankfurter abgerufen, einen kostenlosen öffentlichen Dienst. Jede umgerechnete Summe zeigt das Datum der Kurse, mit denen sie gerechnet wurde. Eine Währung ohne Kurs wird genannt und aus der Summe herausgelassen, nie mit 1 gerechnet.",
   "HomeFaq.bankQuestion": "Verbindet sich Pursekin mit meiner Bank?",
   "HomeFaq.bankAnswer": "Nein. Der Import von Kontoauszügen ist für die erste Version geplant.",
   "HomeFaq.stopsQuestion": "Was passiert, wenn Pursekin eingestellt wird?",
@@ -997,7 +964,7 @@ export default {
   "FeaturesHero.note":
     "Den Monatsüberblick gibt es noch nicht. <status>Sieh nach, wie weit der Neubau ist</status>.",
   "HomeFaq.useAnswer":
-    "Noch nicht. Anmeldung, Haushalte, Synchronisierung und Konten in jeder Währung funktionieren; Buchungen werden gerade gebaut.",
+    "Ja, auf deinem eigenen Server. Konten in jeder Währung, Einnahmen und Ausgaben, Umbuchungen, Kategorien, Budgets und wiederkehrende Buchungen funktionieren schon heute, live auf den Geräten aller im Haushalt. Der Import von Kontoauszügen und die kostenpflichtige Cloud kommen später.",
   "Catalog.title": "Katalog",
   "Catalog.intro": "Alles, was wir verkaufen, mit Preisen, Größen und Farben.",
   "Catalog.categories": "Kategorien",
@@ -1061,8 +1028,6 @@ export default {
     "Ein umgerechneter Betrag wird einmal gespeichert, zum Kurs seines eigenen Datums, und nie überschrieben",
   "FeatureMultiCurrency.fact3":
     "Eine Währung ohne Kurs bleibt aus einer Summe heraus und wird genannt, nie als 0 gezählt",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Budgetzahlen, die aus einer anderen Währung umgerechnet sind, zeigen noch kein „etwa“ und kein Kursdatum",
   "FeatureMultiCurrency.notYetOffline": "Wechselkurse, die du ohne Netz lesen kannst",
   "FeatureMultiCurrency.code": "Code der Geldbeträge lesen",
   "FeatureTransactions.nav": "Buchungen",

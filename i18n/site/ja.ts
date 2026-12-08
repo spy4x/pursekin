@@ -109,26 +109,6 @@ export default {
   "NewsletterOff.lead":
     "{site}の変更を知りたい場合は、GitHubでリリースをウォッチしてください。今できることを見ることもできます。",
   "NewsletterOff.releases": "GitHubのリリース",
-  "Architecture.webApp": "Webアプリ",
-  "Architecture.website": "Webサイト",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "ワーカー",
-  "Architecture.mail": "メール、プッシュ",
-  "Architecture.webAppNote": "ブラウザで動くPreact",
-  "Architecture.websiteNote": "サーバーで動くPreact",
-  "Architecture.apiNote": "Deno・Node・Bun",
-  "Architecture.postgresNote": "すべての変更",
-  "Architecture.workerNote": "時間のかかる処理",
-  "Architecture.mailNote": "とクリーンアップ",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "イベントも同じトランザクションで",
-  "Architecture.caption": "すべて1台のサーバー上で、Traefikの背後にValkeyとGrafanaとともに稼働",
-  "Architecture.captionTop": "すべて1台のサーバー上で、Traefikの背後に",
-  "Architecture.captionBottom": "ValkeyとGrafanaとともに稼働",
-  "Architecture.label":
-    "Seedの構成：WebアプリとWebサイトがAPIを呼び出し、APIはすべての変更とそのイベントをPostgresに書き込み、ワーカーがそのイベントからメールとプッシュ通知を送ります。すべてが1台のサーバーで動きます。",
   "Home.title": "Pursekin：複数通貨に対応した家計簿（セルフホスト・無料）",
   "Home.description":
     "一人でも家族でも、複数の通貨をまとめて管理できるオープンソースの家計簿（AGPL‑3.0）。自分のサーバーで無料で動かせます。有料クラウドは今後提供予定。現在作り直し中です。",
@@ -283,14 +263,13 @@ export default {
   "FeatureTelegramBot.nav": "Telegram ボット",
   "FeatureTelegramBot.title": "Telegram のチャットから支出を追加",
   "FeatureTelegramBot.lead":
-    "Telegram アカウントを一度連携すれば、/expense や /income を送って記録を追加でき、/balance や /month で数字を確認できます。ボットは本人として動き、世帯でのロールもそのまま適用されます。",
+    "Telegram アカウントを一度連携すれば、/expense や /income を送って記録を追加でき、/transfer で口座の間の振替を記録し、/balance や /month で数字を確認できます。ボットは本人として動き、世帯でのロールもそのまま適用されます。",
   "FeatureTelegramBot.fact1":
     "/expense 1200 と送ると、直前の支出からカテゴリがわかる場合はすぐに保存します",
   "FeatureTelegramBot.fact2": "/balance と /month は何も変更しないので、閲覧者も使えます",
   "FeatureTelegramBot.fact3":
-    "/expense、 /income、 /balance、 /month を使えるのは個別チャットだけで、グループではボットが個別チャットへ案内します",
+    "/expense、 /income、 /transfer、 /balance、 /month を使えるのは個別チャットだけで、グループではボットが個別チャットへ案内します",
   "FeatureTelegramBot.fact4": "連携には、10分間有効なワンタイムコードを使います",
-  "FeatureTelegramBot.notYetTransfer": "ボットからの振替の記録",
   "FeatureTelegramBot.notYetVoice": "音声メッセージやレシートの写真からの記録",
   "FeatureTelegramBot.notYetSentences": "コマンドの代わりに文章で入力すること",
   "FeatureTelegramBot.code": "ボットのコードを読む",
@@ -351,20 +330,6 @@ export default {
     "T と Enter で取引を追加します。続いて Ctrl+K で、打ち間違えた語、キリル文字の語、間違ったキーボード配列で打った語からホテルの支払いを見つけ、Enter で開きます。",
   "Loops.shortcutsCaption":
     "T で取引を追加し、Ctrl+K（Macでは⌘K）で取引を探せます。検索は打ち間違い、キリル文字、間違ったキーボード配列も受け付けます。",
-  "Outbox.change": "変更",
-  "Outbox.changeNote": "メモ、メンバーなど",
-  "Outbox.event": "そのイベント",
-  "Outbox.eventNote": "アウトボックスの1行",
-  "Outbox.workerNote": "アウトボックスを処理",
-  "Outbox.mail": "メール",
-  "Outbox.mailNote": "コード、お知らせ",
-  "Outbox.push": "プッシュ",
-  "Outbox.pushNote": "スマホ、デスクトップ",
-  "Outbox.live": "ライブ",
-  "Outbox.liveNote": "ほかのタブ",
-  "Outbox.label":
-    "アウトボックス：変更とそのイベントは1つのデータベーストランザクションで書き込まれ、ワーカーがイベントを読み取って、メール、プッシュ通知、ほかのタブへのライブ更新を送ります。",
-  "Outbox.transaction": "1つのトランザクション：両方保存されるか、どちらも保存されないか",
   "Blog.title": "ブログ",
   "Blog.intro": "今作っているもの、そしてその過程で学んだこと。",
   "Blog.rssLabel": "ブログのRSSフィードを購読",
@@ -637,24 +602,24 @@ export default {
   "FeaturePageTelegramBot.name": "Telegram ボット",
   "FeaturePageTelegramBot.title": "Telegram から支出を追加、残高も確認できる家計簿",
   "FeaturePageTelegramBot.description":
-    "Telegram の個別チャットから支出や収入を追加し、残高や今月の収支を確認できます。記録はそのまま世帯に反映されます。",
+    "Telegram の個別チャットから支出、収入、振替を記録し、残高や今月の収支を確認できます。",
   "FeaturePageTelegramBot.h1": "Telegram から支出を追加できますか？",
   "FeaturePageTelegramBot.answer":
     "はい。Pursekin のプロフィールで Telegram アカウントを連携し、個別チャットで /expense を送ります。ボットが金額を尋ねて口座とカテゴリを表示し、「保存」を押すと記録します。",
-  "FeaturePageTelegramBot.summary": "個別チャットで記録を追加し、残高を確認できます。",
+  "FeaturePageTelegramBot.summary": "個別チャットで記録や振替を追加し、残高を確認できます。",
   "FeaturePageTelegramBot.how1":
     "Pursekin のプロフィールで「Telegramと連携」を押し、チャットを開きます。コードは10分間、1回だけ有効です。「連携する」を押す前に、ボットが連携先のアカウントを表示します。",
   "FeaturePageTelegramBot.how2":
-    "/expense か /income を送ると、ボットが金額を尋ねます。ボタンで口座やカテゴリを変更でき、「保存」で記録します。/balance と /month は数字を表示するだけで、何も変更しません。",
+    "/expense か /income を送ると、ボットが金額を尋ねます。ボタンで口座やカテゴリを変更でき、「保存」で記録します。/transfer は移動元と移動先の口座、金額を尋ねます。/balance と /month は数字を表示するだけで、何も変更しません。",
   "FeaturePageTelegramBot.selfHostQuestion": "セルフホストしたサーバーでもボットを使えますか？",
   "FeaturePageTelegramBot.selfHostAnswer":
     "はい。Telegram の BotFather でボットを作成し、そのトークン、ユーザー名、Webhook シークレットをサーバーの設定に追加します。トークンを設定するまでボットはオフのままで、Pursekin のほかの機能はボットなしで動きます。",
   "FeaturePageTelegramBot.groupQuestion": "グループチャットでボットを使えますか？",
   "FeaturePageTelegramBot.groupAnswer":
-    "いいえ。/expense、 /income、 /balance、 /month を使えるのは個別チャットだけです。グループで返信すると、世帯の数字が全員に見えてしまうためです。",
+    "いいえ。/expense、 /income、 /transfer、 /balance、 /month を使えるのは個別チャットだけです。グループで返信すると、世帯の数字が全員に見えてしまうためです。",
   "FeaturePageTelegramBot.transferQuestion": "ボットから振替を記録できますか？",
   "FeaturePageTelegramBot.transferAnswer":
-    "まだです。ボットで追加できるのは支出と収入です。口座の間の振替は Pursekin のアプリで記録してください。",
+    "はい。/transfer を送り、お金が出ていく口座と入る口座を選んで、出ていった金額を入力します。通貨が異なる場合は、入ってきた金額を入力するか「その日の為替レートを使う」を押します。「保存」で今日の日付の振替として記録されます。世帯を閲覧するだけのメンバーは振替を記録できません。",
   "FeaturePageTelegramBot.voiceQuestion": "音声メッセージやレシートの写真を送って記録できますか？",
   "FeaturePageTelegramBot.voiceAnswer":
     "まだです。ボットが読み取るのは入力した金額とボタン操作だけなので、音声メッセージや写真を送っても記録は追加されません。",
@@ -703,10 +668,10 @@ export default {
   "FeaturePage.comingFrom": "{name} からの乗り換えですか？<compare>比較を読む</compare>",
   "SiteFooter.alternatives": "他のツールとの比較",
   "Alternatives.crumb": "他のツールとの比較",
-  "Alternatives.title": "Pursekin と他の家計簿アプリの比較",
+  "Alternatives.title": "YNAB・Monarch Money のオープンソース代替アプリ",
   "Alternatives.description":
     "Pursekin と他の家計簿アプリを並べて比較します。どの比較も、相手のツールのほうが合う場合を先に書き、出典と日付つきの事実だけを載せています。",
-  "Alternatives.h1": "Pursekin と、よく知られたツールの比較",
+  "Alternatives.h1": "YNAB や Monarch Money などのオープンソース代替アプリ",
   "Alternatives.lead":
     "どのページも、相手のツールのほうが合う場合をまず書き、そのツールについての事実はすべて、そのツール自身のページにリンクしています。",
   "Alternative.checked": "<time>{date}</time> に確認",
@@ -718,6 +683,8 @@ export default {
   "Alternative.demo": "デモを試す",
   "Alternative.selfHost": "セルフホストのガイドを読む",
   "Alternative.all": "すべての比較",
+  "Alternative.notify":
+    "クラウド版はまだ提供していません。<notify>提供開始のお知らせを受け取る</notify>",
   "AlternativeYnab.title": "複数通貨対応の YNAB 代替アプリ",
   "AlternativeYnab.description":
     "YNAB は 1 つの予算計画につき通貨が 1 つです。Pursekin なら、どの通貨の口座も管理でき、為替レートのある通貨を合計します。",
@@ -938,7 +905,7 @@ export default {
     "どんな通貨の組み合わせにも対応し、暗号資産口座でビットコインとイーサリアムも持てます。各取引は換算後の金額の隣に元の金額を残し、合計は世帯のメイン通貨で表示します。暗号資産は別の口座からの振替で入り、支払った額と受け取った額の両方を記録します。合計では CoinGecko の今日の価格で評価し、その日付も表示します。",
   "HomeFaq.ratesQuestion": "為替レートはどこから取得していますか？",
   "HomeFaq.ratesAnswer":
-    "欧州中央銀行のレートを、無料の公開サービス Frankfurter を通じて営業日ごとに取得します。換算した合計には、使ったレートの日付を表示します。レートのない通貨は名前を示したうえで合計から外し、1 として数えることはありません。現在開発中です。",
+    "欧州中央銀行のレートを、無料の公開サービス Frankfurter を通じて営業日ごとに取得します。換算した合計には、使ったレートの日付を表示します。レートのない通貨は名前を示したうえで合計から外し、1 として数えることはありません。",
   "HomeFaq.bankQuestion": "Pursekin は銀行と連携しますか？",
   "HomeFaq.bankAnswer": "いいえ。銀行明細の取り込みは最初のバージョンで予定しています。",
   "HomeFaq.stopsQuestion": "Pursekin の開発が止まったら？",
@@ -963,7 +930,7 @@ export default {
     "Pursekin は作り直しの最中です。今日使えるもの：どの通貨でも使える口座、そのカテゴリ、取引、口座間の振替、月ごとの予算、そしてそれを支える土台。ログイン、ロールによる共有、リアルタイムの更新、オフラインアプリ、エクスポート、9 言語、そしてあなた自身のサーバー。各セクションから、そのコードに飛べます。",
   "FeaturesHero.note": "月の概要はまだできていません。<status>作り直しの進み具合を見る</status>。",
   "HomeFaq.useAnswer":
-    "まだです。ログイン、世帯、同期、どの通貨でも使える口座は動いています。取引はいま作っているところです。",
+    "はい、ご自身のサーバーで使えます。どの通貨でも使える口座、収入と支出、振替、カテゴリ、予算、定期取引はもう動いていて、世帯の全員にすぐ反映されます。銀行明細の取り込みと有料クラウドはその後です。",
   "Catalog.title": "カタログ",
   "Catalog.intro": "販売中のすべての商品を、価格・サイズ・カラーとあわせて掲載しています。",
   "Catalog.categories": "カテゴリ",
@@ -1022,8 +989,6 @@ export default {
     "欧州中央銀行の日次参照レートを Frankfurter 経由で取得（APIキー不要）",
   "FeatureMultiCurrency.fact2": "換算した金額はその日付のレートで一度だけ保存し、書き換えません",
   "FeatureMultiCurrency.fact3": "レートのない通貨は名前を示して合計から外し、0 として数えません",
-  "FeatureMultiCurrency.notYetBudgets":
-    "別の通貨から換算した予算の数字に、まだ「約」やレートの日付が表示されません",
   "FeatureMultiCurrency.notYetOffline": "ネットワークなしで見られる為替レート",
   "FeatureMultiCurrency.code": "お金のドメインのコードを読む",
   "FeatureTransactions.nav": "取引",

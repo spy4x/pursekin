@@ -1711,6 +1711,10 @@ export default {
   "OfflineStatus.copyFailed": "تعذّر النسخ. حدّد النص أعلاه وانسخه بنفسك.",
   "OfflineStatus.deletedNote": "ملاحظة محذوفة",
   "OfflineStatus.deletedTag": "وسم محذوف",
+  "OfflineStatus.discardCancel": "إبقاؤه",
+  "OfflineStatus.discardConfirm": "حذف التغيير",
+  "OfflineStatus.discardMessage": "هذا التغيير موجود على هذا الجهاز فقط. بعد حذفه لا يمكن استعادته.",
+  "OfflineStatus.discardTitle": "حذف هذا التغيير؟",
   "OfflineStatus.dismiss": "إخفاء",
   "OfflineStatus.held": {
     "zero": "لا ملاحظات تنتظر قرارك بشأن وسم أدناه. لم يضِع شيء.",
@@ -2804,6 +2808,7 @@ export default {
   "AccountEditor.assetHint": "ما يساويه اليوم. يمكنك تحديث القيمة في أي وقت.",
   "AccountValue.titleAsset": "تحديث القيمة",
   "AccountValue.titleLiability": "تحديث الرصيد",
+  "AccountValue.close": "إغلاق",
   "AccountValue.assetHint": "ما يساويه اليوم. يتغير الرصيد فقط: لا يُسجَّل دخل ولا مصروف.",
   "AccountValue.liabilityHint":
     "ما عليك من دَين مبلغ سالب، مثل −1200. يتغير الرصيد فقط: لا يُسجَّل دخل ولا مصروف.",
@@ -2909,6 +2914,24 @@ export default {
     "many": "و{count} فئة أخرى",
     "other": "و{count} فئة أخرى",
   },
+  "MoneyWidgets.monthTitle": "مصروفات هذا الشهر",
+  "MoneyWidgets.monthLoading": "جارٍ تحميل مصروفات هذا الشهر…",
+  "MoneyWidgets.monthError": "تعذّر تحميل مصروفات هذا الشهر.",
+  "MoneyWidgets.monthEmpty": "لا مصروفات في هذا الشهر حتى الآن",
+  "MoneyWidgets.monthSoFar": "حتى {date} أنفقت {amount}.",
+  "MoneyWidgets.monthLess":
+    "حتى {date} أنفقت {amount}، أي أقل بمقدار {difference} مما أنفقته حتى {previous}.",
+  "MoneyWidgets.monthMore":
+    "حتى {date} أنفقت {amount}، أي أكثر بمقدار {difference} مما أنفقته حتى {previous}.",
+  "MoneyWidgets.monthSame":
+    "حتى {date} أنفقت {amount}، وهو المبلغ نفسه الذي أنفقته حتى {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "حتى {date} أنفقت {amount}، أي أقل بمقدار {difference} مما أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthMoreWhole":
+    "حتى {date} أنفقت {amount}، أي أكثر بمقدار {difference} مما أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthSameWhole":
+    "حتى {date} أنفقت {amount}، وهو المبلغ نفسه الذي أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthDay": "يوم الشهر",
   "BudgetWidgets.title": "الميزانيات",
   "BudgetWidgets.loading": "جارٍ تحميل الميزانيات…",
   "BudgetWidgets.error": "تعذّر تحميل الميزانيات.",
@@ -2930,17 +2953,39 @@ export default {
   },
   "BudgetWidgets.moreOver": {
     "zero":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "one":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "two":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "few":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "many":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "other":
-      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، وتجاوزه غيرها: {more}.",
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "zero": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "one": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "two": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "few": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "many": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "other": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "zero":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "one":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "two":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "few":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "many":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "other":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
   },
   "BudgetWidgets.none": "لا توجد ميزانيات لشهر {month}.",
   "BudgetWidgets.setLink": "تعيين ميزانية",
@@ -3113,6 +3158,15 @@ export default {
   "Budgets.removeLimitOn": "إزالة حد {name}",
   "Budgets.meterOver": "{over} فوق الحد",
   "Budgets.meterValueTextOver": "{used} من {limit}، {over} فوق الحد",
+  "Budgets.spentAbout": "المُنفَق حوالي {amount}",
+  "Budgets.meterLeftAbout": "المتبقي حوالي {left}",
+  "Budgets.meterNearAbout": "قريب من الحد، المتبقي حوالي {left}",
+  "Budgets.meterOverAbout": "حوالي {over} فوق الحد",
+  "Budgets.meterValueTextAbout": "حوالي {used} من {limit}، {percent}، المتبقي حوالي {left}",
+  "Budgets.meterValueTextNearAbout":
+    "حوالي {used} من {limit}، {percent}، قريب من الحد، المتبقي حوالي {left}",
+  "Budgets.meterValueTextReachedAbout": "حوالي {used} من {limit}، تم بلوغ الحد",
+  "Budgets.meterValueTextOverAbout": "حوالي {used} من {limit}، حوالي {over} فوق الحد",
   "BudgetDialog.title": "حد {name}",
   "BudgetDialog.amount": "الحد الشهري",
   "BudgetDialog.hint":
@@ -3324,6 +3378,22 @@ export default {
     "many": "{count} فئة",
     "other": "{count} فئة",
   },
+  "GroupImport.transactions": {
+    "zero": "لا معاملات",
+    "one": "معاملة واحدة",
+    "two": "معاملتان",
+    "few": "{count} معاملات",
+    "many": "{count} معاملة",
+    "other": "{count} معاملة",
+  },
+  "GroupImport.transfers": {
+    "zero": "لا تحويلات",
+    "one": "تحويل واحد",
+    "two": "تحويلان",
+    "few": "{count} تحويلات",
+    "many": "{count} تحويلًا",
+    "other": "{count} تحويل",
+  },
   "PlanRefusalNotice.categoriesTitle": "بلغت {group} حدّ الفئات",
   "PlanRefusalNotice.categoriesTitleUnnamed": "بلغت هذه المجموعة حدّ الفئات",
   "PlanRefusalNotice.categoriesText": {
@@ -3470,6 +3540,7 @@ export default {
   "TransactionEditor.ownRate": "سعرك الخاص: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.account": "الحساب",
   "TransactionEditor.category": "الفئة",
+  "TransactionEditor.chooseAccount": "اختر حسابًا",
   "TransactionEditor.chooseCategory": "اختر فئة",
   "TransactionEditor.refundGroup": "استرداد إلى فئة مصروفات",
   "TransactionEditor.refundHint": "الدخل في فئة مصروفات استرداد. يقلّل إنفاق تلك الفئة.",
@@ -3520,6 +3591,14 @@ export default {
   "Transactions.transfers": "التحويلات",
   "Search.newTransfer": "تحويل جديد",
   "Search.importStatement": "استيراد كشف حساب",
+  "Transfers.count": {
+    "zero": "لا تحويلات",
+    "one": "تحويل واحد",
+    "two": "تحويلان",
+    "few": "{count} تحويلات",
+    "many": "{count} تحويلًا",
+    "other": "{count} تحويل",
+  },
   "Transfers.new": "تحويل جديد",
   "Transfers.empty": "لا توجد تحويلات في هذه التواريخ",
   "Transfers.emptyHint": "التحويل ينقل المال بين حسابين من حساباتك، مثل سحب نقد من بطاقة.",

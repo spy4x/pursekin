@@ -2227,3 +2227,15 @@ CREATE TABLE blog_upload_tokens (
 
 -- The cascade from a deleted operator, and a password change revoking that operator's tokens.
 CREATE INDEX idx_blog_upload_tokens_created_by ON blog_upload_tokens (created_by, created_at DESC);
+
+-- Each entry the Telegram bot saved, counted for the operators' entries page: the entry's id, its
+-- kind (1 expense, 2 income, 3 transfer) and when. No foreign key: the count stays when the entry
+-- is deleted.
+CREATE TABLE bot_entries (
+    id UUID PRIMARY KEY,
+    kind INT2 NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT bot_entries_kind_check CHECK (kind BETWEEN 1 AND 3)
+);
+
+CREATE INDEX idx_bot_entries_created_at ON bot_entries (created_at);

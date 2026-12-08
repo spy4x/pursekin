@@ -95,26 +95,6 @@ export default {
   "NewsletterOff.lead":
     "想了解 {site} 的更新，可以在 GitHub 上关注它的版本发布，或者看看它现在能做什么。",
   "NewsletterOff.releases": "GitHub 上的版本发布",
-  "Architecture.webApp": "Web 应用",
-  "Architecture.website": "网站",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "Worker",
-  "Architecture.mail": "邮件、推送",
-  "Architecture.webAppNote": "Preact，运行在浏览器中",
-  "Architecture.websiteNote": "Preact，运行在服务端",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "每一次更改",
-  "Architecture.workerNote": "耗时的工作",
-  "Architecture.mailNote": "以及清理",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "事件，同一事务",
-  "Architecture.caption": "全部运行在一台服务器上，由 Traefik 统一入口，搭配 Valkey 和 Grafana",
-  "Architecture.captionTop": "全部运行在一台服务器上，由 Traefik 统一入口，",
-  "Architecture.captionBottom": "搭配 Valkey 和 Grafana",
-  "Architecture.label":
-    "Seed 的整体结构：Web 应用和网站调用 API，API 把每一次更改及其事件写入 Postgres，Worker 根据这些事件发送邮件和推送。所有服务都运行在一台服务器上。",
   "Home.title": "Pursekin：支持多币种的家庭记账软件，可自托管",
   "Home.description":
     "免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币。可部署在自己的服务器上；付费云服务稍后推出。目前正在重写。",
@@ -258,13 +238,12 @@ export default {
   "FeatureTelegramBot.nav": "Telegram 机器人",
   "FeatureTelegramBot.title": "在 Telegram 聊天里记一笔支出",
   "FeatureTelegramBot.lead":
-    "只需关联一次 Telegram 账号，之后发送 /expense 或 /income 就能记一笔，发送 /balance 或 /month 就能查看你的余额和本月收支。机器人以你的身份操作，权限与你在家庭中的角色相同。",
+    "只需关联一次 Telegram 账号，之后发送 /expense 或 /income 就能记一笔，发送 /transfer 就能在账户之间转账，发送 /balance 或 /month 就能查看你的余额和本月收支。机器人以你的身份操作，权限与你在家庭中的角色相同。",
   "FeatureTelegramBot.fact1": "上一笔支出能确定分类时，/expense 12.50 会立即保存",
   "FeatureTelegramBot.fact2": "/balance 和 /month 不会改动任何内容，查看者也能使用",
   "FeatureTelegramBot.fact3":
-    "/expense、 /income、 /balance 和 /month 只能在私聊中使用，在群聊中机器人会提示你改用私聊",
+    "/expense、 /income、 /transfer、 /balance 和 /month 只能在私聊中使用，在群聊中机器人会提示你改用私聊",
   "FeatureTelegramBot.fact4": "关联码只能使用一次，10 分钟内有效",
-  "FeatureTelegramBot.notYetTransfer": "通过机器人记录转账",
   "FeatureTelegramBot.notYetVoice": "把语音消息和小票照片变成交易",
   "FeatureTelegramBot.notYetSentences": "直接输入一整句话，不用命令",
   "FeatureTelegramBot.code": "阅读机器人代码",
@@ -318,20 +297,6 @@ export default {
     "按 T 再按 Enter 即可添加一笔交易。随后按 Ctrl+K，无论输入拼错的词、西里尔字母的词，还是用错键盘布局打出的词，都能找到同一笔酒店付款，再按 Enter 打开。",
   "Loops.shortcutsCaption":
     "按 T 添加交易，按 Ctrl+K（Mac 上为 ⌘K）查找交易。搜索能容忍拼写错误、西里尔字母和用错的键盘布局。",
-  "Outbox.change": "更改",
-  "Outbox.changeNote": "一条笔记、一位成员",
-  "Outbox.event": "它的事件",
-  "Outbox.eventNote": "outbox 中的一行",
-  "Outbox.workerNote": "消费 outbox",
-  "Outbox.mail": "邮件",
-  "Outbox.mailNote": "验证码、通知",
-  "Outbox.push": "推送",
-  "Outbox.pushNote": "手机、桌面",
-  "Outbox.live": "实时",
-  "Outbox.liveNote": "其他标签页",
-  "Outbox.label":
-    "Outbox 模式：更改及其事件在同一个数据库事务中写入；Worker 读取事件，然后发送邮件、推送通知，并向其他标签页发送实时更新。",
-  "Outbox.transaction": "同一事务：要么都保存，要么都不保存",
   "Blog.title": "博客",
   "Blog.intro": "我们在做什么，以及一路上学到了什么。",
   "Blog.rssLabel": "订阅博客的 RSS",
@@ -586,24 +551,24 @@ export default {
   "FeaturePageTelegramBot.name": "Telegram 机器人",
   "FeaturePageTelegramBot.title": "在 Telegram 里记账、查余额",
   "FeaturePageTelegramBot.description":
-    "在 Telegram 私聊中添加支出或收入，查询余额和本月收支。每一笔都会直接记入你的家庭账本。",
+    "在 Telegram 私聊中添加支出、收入和转账，查询余额和本月收支。",
   "FeaturePageTelegramBot.h1": "能在 Telegram 里记一笔支出吗？",
   "FeaturePageTelegramBot.answer":
     "可以。在 Pursekin 的个人资料中关联 Telegram 账号，然后在私聊中发送 /expense。机器人会询问金额，并显示账户和分类，你点击“保存”后这笔交易就记好了。",
-  "FeaturePageTelegramBot.summary": "在私聊中记账、查看余额。",
+  "FeaturePageTelegramBot.summary": "在私聊中记账、记录转账、查看余额。",
   "FeaturePageTelegramBot.how1":
     "在 Pursekin 的个人资料中点击“关联 Telegram”，然后打开聊天。关联码 10 分钟内有效，只能使用一次；在你点击“关联”之前，机器人会告诉你这个关联码属于哪个账号。",
   "FeaturePageTelegramBot.how2":
-    "发送 /expense 或 /income，机器人会询问金额。用按钮可以更换账户或分类，点击“保存”就记好了。/balance 和 /month 只读取你的数字，不会改动任何内容。",
+    "发送 /expense 或 /income，机器人会询问金额。用按钮可以更换账户或分类，点击“保存”就记好了。/transfer 会询问转出账户、转入账户和金额。/balance 和 /month 只读取你的数字，不会改动任何内容。",
   "FeaturePageTelegramBot.selfHostQuestion": "在自己托管的服务器上也能用机器人吗？",
   "FeaturePageTelegramBot.selfHostAnswer":
     "可以。用 Telegram 的 BotFather 创建一个机器人，把它的令牌、用户名和 Webhook 密钥填入服务器的设置。设置令牌之前，机器人保持关闭，Pursekin 的其他功能照常可用。",
   "FeaturePageTelegramBot.groupQuestion": "能在群聊里使用机器人吗？",
   "FeaturePageTelegramBot.groupAnswer":
-    "不能。/expense、 /income、 /balance 和 /month 只能在私聊中使用，因为在群聊里回复会让所有群成员看到你家庭的财务数字。",
+    "不能。/expense、 /income、 /transfer、 /balance 和 /month 只能在私聊中使用，因为在群聊里回复会让所有群成员看到你家庭的财务数字。",
   "FeaturePageTelegramBot.transferQuestion": "能通过机器人记录转账吗？",
   "FeaturePageTelegramBot.transferAnswer":
-    "还不能。机器人可以添加支出和收入。账户之间的转账请在 Pursekin 应用中记录。",
+    "能。发送 /transfer，选择转出账户和转入账户，再输入转出的金额。如果两个账户币种不同，可以输入实际到账的金额，或点击“使用当日汇率”。点击“保存”即记下这笔转账，日期为今天。只能查看家庭账本的成员无法记录转账。",
   "FeaturePageTelegramBot.voiceQuestion": "能发语音消息或小票照片吗？",
   "FeaturePageTelegramBot.voiceAnswer":
     "还不能。机器人只读取输入的金额和按钮操作，发送语音消息或照片不会添加任何内容。",
@@ -648,10 +613,10 @@ export default {
   "FeaturePage.comingFrom": "从 {name} 迁移过来？<compare>阅读对比</compare>。",
   "SiteFooter.alternatives": "替代方案对比",
   "Alternatives.crumb": "替代方案对比",
-  "Alternatives.title": "Pursekin 与其他记账应用对比",
+  "Alternatives.title": "YNAB 和 Monarch Money 的开源替代方案",
   "Alternatives.description":
     "Pursekin 与其他记账应用的逐项对比。每篇都先说明什么情况下另一款工具更合适，所有事实都注明出处和日期。",
-  "Alternatives.h1": "Pursekin 与你熟悉的工具对比",
+  "Alternatives.h1": "YNAB、Monarch Money 等应用的开源替代方案",
   "Alternatives.lead":
     "每一页都先说明另一款工具在什么情况下更适合你，并把关于它的每条事实链接到它自己的页面。",
   "Alternative.checked": "核实于 <time>{date}</time>",
@@ -663,6 +628,7 @@ export default {
   "Alternative.demo": "试用演示版",
   "Alternative.selfHost": "阅读自托管指南",
   "Alternative.all": "所有对比",
+  "Alternative.notify": "云服务尚未开放。<notify>开放时通知我</notify>",
   "AlternativeYnab.title": "YNAB 多币种替代方案",
   "AlternativeYnab.description":
     "YNAB 每个预算计划只能用一种货币。Pursekin 的账户支持任意币种，有汇率的币种会汇总成一个总额。",
@@ -873,7 +839,7 @@ export default {
     "任意货币组合，另外还支持放在加密货币账户里的比特币和以太坊。每笔交易都会在换算金额旁保留原始金额，合计以家庭的主货币显示。加密货币通过从另一个账户转账转入，两边金额都会保留：付了多少、到账多少。合计按 CoinGecko 当天的价格计算，并注明日期。",
   "HomeFaq.ratesQuestion": "汇率从哪里来？",
   "HomeFaq.ratesAnswer":
-    "来自欧洲央行，每个工作日通过免费公共服务 Frankfurter 获取。每个换算后的总额都会标明所用汇率的日期。没有汇率的货币会被列出并排除在总额之外，绝不会按 1 计算。正在开发中。",
+    "来自欧洲央行，每个工作日通过免费公共服务 Frankfurter 获取。每个换算后的总额都会标明所用汇率的日期。没有汇率的货币会被列出并排除在总额之外，绝不会按 1 计算。",
   "HomeFaq.bankQuestion": "Pursekin 会连接我的银行吗？",
   "HomeFaq.bankAnswer": "不会。银行流水导入计划在第一个版本中提供。",
   "HomeFaq.stopsQuestion": "如果 Pursekin 停止开发怎么办？",
@@ -894,7 +860,8 @@ export default {
   "FeaturesHero.lead":
     "Pursekin 正在重建。今天已经可用的：任意币种的账户、它们的分类、交易、账户间转账和每月预算，以及下面的基础：登录、按角色共享访问、实时更新、离线应用、导出、九种语言和你自己的服务器。每一节都链接到它的代码。",
   "FeaturesHero.note": "月度概览还没有做好。<status>看看重建进行到哪一步了</status>。",
-  "HomeFaq.useAnswer": "还不行。登录、家庭、同步和任意币种的账户已经可用；交易正在开发中。",
+  "HomeFaq.useAnswer":
+    "可以，部署在你自己的服务器上。任意货币的账户、收入和支出、转账、分类、预算和定期交易都已可用，家庭成员之间实时同步。银行流水导入和付费云服务稍后推出。",
   "Catalog.title": "商品目录",
   "Catalog.intro": "在售的全部商品，附价格、尺码和颜色。",
   "Catalog.categories": "分类",
@@ -946,7 +913,6 @@ export default {
   "FeatureMultiCurrency.fact1": "每日参考汇率来自欧洲央行，通过 Frankfurter 获取，无需密钥",
   "FeatureMultiCurrency.fact2": "换算金额按其自身日期的汇率只保存一次，从不改写",
   "FeatureMultiCurrency.fact3": "没有汇率的货币会被排除在合计之外并列出，绝不按 0 计算",
-  "FeatureMultiCurrency.notYetBudgets": "从其他货币换算的预算数字，还不会标注“约”或汇率日期",
   "FeatureMultiCurrency.notYetOffline": "离线查看汇率",
   "FeatureMultiCurrency.code": "阅读资金领域代码",
   "FeatureTransactions.nav": "交易",

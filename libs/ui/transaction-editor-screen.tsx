@@ -261,7 +261,7 @@ function Editor(props: Shown): JSX.Element {
   const noRateText = errors.noRate && converted
     ? t.t(`TransactionMessages.noRate`, {
       currency: value.currency!,
-      date: value.date,
+      date: dayLabel(value.date, locale),
       account: accountName,
       accountCurrency: accountCurrency!,
     })
@@ -269,7 +269,8 @@ function Editor(props: Shown): JSX.Element {
   const saved = transaction !== null && value.accountId === transaction.accountId &&
     value.currency === transaction.currency && value.amount === Math.abs(transaction.amount) &&
     value.date === transaction.date
-  const accountAmountHint = !converted
+  // With no rate, the error asks for the amount, so no hint may offer to leave it empty.
+  const accountAmountHint = !converted || noRateText
     ? null
     : value.accountAmount !== null && value.amount
     ? t.t(`TransactionEditor.ownRate`, {
@@ -281,7 +282,7 @@ function Editor(props: Shown): JSX.Element {
     ? t.t(`Transactions.convertLater`)
     : saved && transaction.converted && transaction.accountAmount !== 0
     ? t.t(`TransactionEditor.convertedAt`, {
-      date: transaction.date,
+      date: dayLabel(transaction.date, locale),
       currency: transaction.currency,
       accountCurrency: accountCurrency!,
       rate: rateText(
@@ -292,7 +293,7 @@ function Editor(props: Shown): JSX.Element {
         locale,
       ),
     })
-    : t.t(`TransactionEditor.accountAmountHint`, { date: value.date })
+    : t.t(`TransactionEditor.accountAmountHint`, { date: dayLabel(value.date, locale) })
 
   const showFooter = transaction === null || props.dirty
   const menu = transaction && (props.onDelete || props.repeatHref) && (
@@ -449,29 +450,41 @@ function Editor(props: Shown): JSX.Element {
                 </Field>
               </div>
             )}
+            {
+              /* Like the category below: no native `required`, so Save shows the editor's own
+                "Choose an account." with its focus move, not the browser's bubble. A deleted
+                account is no option, so the placeholder stands in for it as for none. */
+            }
             <Field
               id="transaction-account"
               label={t.t(`TransactionEditor.account`)}
               error={messageText(t, errors.account)}
               required
             >
-              <select
-                class="pc-select"
-                name="accountId"
-                data-e2e="transaction-account"
-                value={value.accountId ?? ""}
-                onChange={(e) => change({ accountId: e.currentTarget.value || null })}
-                required
-              >
-                {value.accountId === null && <option value="" />}
-                {props.accounts
-                  .filter((candidate) => !candidate.archived || candidate.id === value.accountId)
-                  .map((candidate) => (
-                    <option key={candidate.id} value={candidate.id}>
-                      {`${candidate.name} · ${candidate.currency}`}
-                    </option>
-                  ))}
-              </select>
+              {(wiring) => (
+                <select
+                  id={wiring.id}
+                  aria-describedby={wiring["aria-describedby"]}
+                  aria-invalid={errors.account !== null}
+                  aria-required="true"
+                  class="pc-select"
+                  name="accountId"
+                  data-e2e="transaction-account"
+                  value={account ? account.id : ""}
+                  onChange={(e) => change({ accountId: e.currentTarget.value || null })}
+                >
+                  {!account && (
+                    <option value="" disabled>{t.t(`TransactionEditor.chooseAccount`)}</option>
+                  )}
+                  {props.accounts
+                    .filter((candidate) => !candidate.archived || candidate.id === value.accountId)
+                    .map((candidate) => (
+                      <option key={candidate.id} value={candidate.id}>
+                        {`${candidate.name} · ${candidate.currency}`}
+                      </option>
+                    ))}
+                </select>
+              )}
             </Field>
             {
               /* A function child, so `Field` draws the `*` but hands the select no native
@@ -494,7 +507,10 @@ function Editor(props: Shown): JSX.Element {
                   class="pc-select"
                   name="categoryId"
                   data-e2e="transaction-category"
-                  value={value.categoryId ?? ""}
+                  // A deleted category, or one of the other kind, is no option: the placeholder.
+                  value={[...groups.own, ...groups.refund].some((c) => c.id === value.categoryId)
+                    ? value.categoryId!
+                    : ""}
                   onChange={(e) => change({ categoryId: e.currentTarget.value || null })}
                 >
                   <option value="">{t.t(`TransactionEditor.chooseCategory`)}</option>

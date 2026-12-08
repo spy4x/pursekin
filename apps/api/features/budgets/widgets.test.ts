@@ -2,7 +2,9 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import {
   BUDGET_WIDGET_OPERATION,
+  BudgetMethod,
   BudgetMonthQuery,
+  budgetStanding,
   BudgetWidgetQuery,
   type BudgetWidgetResult,
 } from "@domain/budgets"
@@ -116,6 +118,7 @@ function household(now = NOV_16) {
     ledgerMonths: (group: string, currency: string, from: string, to: string) =>
       transactions.ledgerMonths(group, currency, from, to),
     rate: () => Promise.resolve(null),
+    rateRun: () => Promise.resolve(() => Promise.resolve(null)),
     now: () => now,
   }
   const widget = createBudgetWidgetHandler({ ...dependencies, categories })
@@ -150,7 +153,16 @@ function household(now = NOV_16) {
       date,
       allowance: null,
     }, OWNER)
-  return { read, screen, limit, spend, reads }
+  /** Budgets the household's `at` month with envelopes. */
+  const envelopes = (at: string) =>
+    budgets.setMethod({
+      groupId,
+      month: at,
+      method: BudgetMethod.ENVELOPES,
+      expectedVersion: null,
+    }, OWNER)
+  const archive = (id: string) => categoryMap.set(id, { ...categoryMap.get(id)!, archived: true })
+  return { read, screen, limit, spend, reads, envelopes, archive }
 }
 
 describe("the overview's budgets widget", () => {
@@ -200,6 +212,22 @@ describe("the overview's budgets widget", () => {
       { id: groceries, name: "Groceries", parentId: food },
       { id: rent, name: "Rent", parentId: null },
     ])
+  })
+
+  it("names an archived envelope that is overspent, so the sentence can say it is over (#478)", async () => {
+    const h = household()
+    await h.envelopes("2026-11")
+    await h.limit(food, "2026-11", 50000)
+    await h.spend(rent, 1000, "2026-11-05")
+    h.archive(rent)
+
+    const answer: BudgetWidgetResult = await h.read({ from: "2026-11-01", to: "2026-11-30" })
+
+    expect(answer.budgets.rows.map((row) => row.categoryId)).not.toContain(rent)
+    expect(budgetStanding(answer.budgets).over).toEqual([
+      { categoryId: rent, amount: 1000, currency: "USD" },
+    ])
+    expect(answer.categories.find((category) => category.id === rent)?.name).toBe("Rent")
   })
 
   it("never counts another household's limits or spending", async () => {

@@ -286,7 +286,7 @@ export default {
   "Reason.CURRENCY_LOCKED":
     "Dieses Konto hat schon Buchungen, deshalb lässt sich seine Währung nicht mehr ändern.",
   "Reason.KIND_LOCKED":
-    "Diese Kategorie hat schon Buchungen, deshalb kann sie nicht zwischen Ausgaben und Einnahmen wechseln.",
+    "Buchungen oder wiederkehrende Buchungen nutzen diese Kategorie schon, deshalb kann sie nicht zwischen Ausgaben und Einnahmen wechseln.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "Dieses Konto hat Buchungen und lässt sich nicht löschen. Archiviere es stattdessen.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
@@ -308,6 +308,13 @@ export default {
   },
   "ImportPlace.categories": "Kategorien",
   "ImportPlace.categoriesEntry": "Kategorie {index}",
+  "ImportIssue.notFound": "Der Wert verweist auf etwas, das nicht in der Datei steht.",
+  "ImportIssue.kindMismatch": "Die Kategorie hat dafür die falsche Art.",
+  "ImportIssue.mismatch": "Der Wert passt nicht zu den anderen Feldern.",
+  "ImportIssue.sign": "Das Vorzeichen ist falsch: Ausgaben sind negativ, Einnahmen positiv.",
+  "ImportIssue.union": "Das ist keiner der erlaubten Werte.",
+  "ImportPlace.transactions": "Buchungen",
+  "ImportPlace.transactionsEntry": "Buchung {index}",
   "Reason.BUDGET_INCOME_CATEGORY": "Nur eine Ausgabenkategorie kann ein Budget haben.",
   "Reason.BUDGET_OVER_PARENT":
     "Dieses Limit ist höher als das, was das Limit der übergeordneten Kategorie übrig lässt.",

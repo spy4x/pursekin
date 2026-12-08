@@ -33,6 +33,8 @@ import { GroupError, GroupListQuery, GroupSelectCommand, GroupSelectedQuery } fr
 import { type Language, LANGUAGES } from "@domain/identity"
 import { amountDecimals } from "@domain/money"
 import {
+  BotEntryKind,
+  type BotEntryLog,
   entryDefaults,
   TransactionCreateCommand,
   TransactionError,
@@ -51,6 +53,8 @@ export interface EntryDeps {
   commandBus: Pick<CommandBus, `execute`>
   /** Valkey, as the bot's conversations use it. */
   store: TelegramConversationStore
+  /** Where each saved entry is counted for the operators (spy4x/pursekin#489). */
+  botEntries: BotEntryLog
 }
 
 /** The `callback_data` prefix of every entry button. */
@@ -256,7 +260,9 @@ export const talkKey = (ctx: TelegramContext, { userId }: TelegramAccount): stri
   `pursekin:telegram:entry:${ctx.from?.id}:${userId}`
 
 /** `/expense`, `/income`, their buttons and the conversation that reads a typed amount. */
-export function createEntryCommands({ queryBus, commandBus, store }: EntryDeps): TelegramProduct {
+export function createEntryCommands(
+  { queryBus, commandBus, store, botEntries }: EntryDeps,
+): TelegramProduct {
   const keyOf = talkKey
 
   async function load(ctx: TelegramContext, account: TelegramAccount): Promise<Draft | null> {
@@ -362,6 +368,11 @@ export function createEntryCommands({ queryBus, commandBus, store }: EntryDeps):
       // The same id answered with a different entry: only an earlier Save of this talk made it.
       if (!(error instanceof TransactionError && error.code === `ID_ALREADY_EXISTS`)) throw error
     }
+    // Recorded on both paths: an earlier Save may have stored the entry and failed before this.
+    await botEntries.record(
+      draft.id,
+      draft.kind === TransactionKind.INCOME ? BotEntryKind.INCOME : BotEntryKind.EXPENSE,
+    )
     await drop(ctx, account)
     return `${text}\n${textOf(ctx).saved}`
   }

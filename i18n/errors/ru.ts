@@ -283,7 +283,7 @@ export default {
   "Reason.NO_RATE": "На эту дату курса пока нет. Укажите сумму и в валюте счёта.",
   "Reason.CURRENCY_LOCKED": "По этому счёту уже есть операции, поэтому его валюту не поменять.",
   "Reason.KIND_LOCKED":
-    "В этой категории уже есть операции, поэтому её нельзя переключить между расходами и доходами.",
+    "Эту категорию уже используют операции или регулярные операции, поэтому её нельзя переключить между расходами и доходами.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "По этому счёту есть операции, поэтому его нельзя удалить. Уберите его в архив.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
@@ -306,6 +306,13 @@ export default {
   },
   "ImportPlace.categories": "Категории",
   "ImportPlace.categoriesEntry": "Категория {index}",
+  "ImportIssue.notFound": "Это ссылка на то, чего нет в файле.",
+  "ImportIssue.kindMismatch": "Тип категории не подходит: доход и расход перепутаны.",
+  "ImportIssue.mismatch": "Не сходится с другими полями.",
+  "ImportIssue.sign": "Неверный знак: у расхода сумма должна быть меньше нуля, у дохода — больше.",
+  "ImportIssue.union": "Такого значения нет среди допустимых.",
+  "ImportPlace.transactions": "Операции",
+  "ImportPlace.transactionsEntry": "Операция {index}",
   "Reason.BUDGET_INCOME_CATEGORY": "Бюджет можно задать только для категории расходов.",
   "Reason.BUDGET_OVER_PARENT": "Этот лимит больше, чем оставляет лимит родительской категории.",
   "Reason.GOAL_LIMIT_REACHED": "В этом хозяйстве больше нет места для целей. Сначала удалите одну.",

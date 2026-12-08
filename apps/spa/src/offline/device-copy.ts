@@ -190,6 +190,14 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
     await copy.apply(groupId, { upserts: NO_ROWS, tombstones: [{ kind, id }], through })
   }
 
+  /** The tag ids the stored row `id` names that the copy holds no tag for: those a read hides. */
+  async function hiddenTagIds(kind: "notes" | "transactions", groupId: string, id: string) {
+    const [rows, tags] = await Promise.all([copy.read(kind, groupId), copy.read("tags", groupId)])
+    const held = new Set(tags.map((tag) => tag.id))
+    const row = rows.find((stored) => stored.id === id)
+    return (row?.tagIds ?? []).filter((tagId) => !held.has(tagId))
+  }
+
   async function removeEverywhere(kind: keyof ChangesRows & string, id: string) {
     for (const groupId of known) await remove(kind, id, groupId)
   }
@@ -215,6 +223,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           .map((note) => ({ ...note, tagIds: note.tagIds.filter((id) => held.has(id)) }))
           .sort(byNewest)
       },
+      hiddenTagIds: (groupId, noteId) => hiddenTagIds("notes", groupId, noteId),
       putNote: (note) => put("notes", note),
       removeNote: (noteId) => removeEverywhere("notes", noteId),
       clear: () => copy.clear(),
@@ -253,6 +262,8 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           }))
           .sort(byDate)
       },
+      hiddenTagIds: (groupId, transactionId) =>
+        hiddenTagIds("transactions", groupId, transactionId),
       putTransaction: (transaction) => put("transactions", transaction),
       removeTransaction: (transactionId) => removeEverywhere("transactions", transactionId),
       clear: () => copy.clear(),
@@ -274,6 +285,26 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
       removeRule: (ruleId) => removeEverywhere("recurring_rules", ruleId),
     },
   }
+}
+
+/**
+ * The tag ids an offline edit of a note or an entry sends: the picked `tagIds`, then each tag the
+ * stored row names that the copy holds no tag for yet (`hiddenTagIds`), so an edit made before a
+ * new tag reached this device does not take that tag off. The picked ones come first and win: a
+ * hidden one is added only while the list stays within `max`, so the edit is never refused for it.
+ * An edit that names no tags (`undefined`) still names none, which leaves the tags as they are.
+ */
+export async function withHiddenTags(
+  cache: { hiddenTagIds(groupId: string, id: string): Promise<string[]> },
+  input: { groupId: string; id: string; tagIds?: string[] },
+  max: number,
+): Promise<string[] | undefined> {
+  if (input.tagIds === undefined) return undefined
+  const kept = [...new Set(input.tagIds)]
+  for (const id of await cache.hiddenTagIds(input.groupId, input.id)) {
+    if (kept.length < max && !kept.includes(id)) kept.push(id)
+  }
+  return kept
 }
 
 /**

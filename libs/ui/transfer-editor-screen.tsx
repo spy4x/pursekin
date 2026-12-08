@@ -181,8 +181,9 @@ function useSettled(value: string): string {
 }
 
 /**
- * The muted line under the amounts across currencies: the rate the two typed amounts imply, the
- * rate a saved converted transfer used, or that the server converts on save.
+ * The muted line under the amounts across currencies: the rate the two typed amounts imply, or
+ * with the received amount empty, what the server keeps on save. That is the saved transfer's rate
+ * while its accounts, sent amount and date are unchanged, else a conversion at the date's rate.
  */
 export function rateLine(
   t: Translator<string>,
@@ -194,16 +195,19 @@ export function rateLine(
     locale: string
   },
 ): string {
-  if (value.sentAmount && value.receivedAmount) {
-    return t.t(`TransferEditor.ownRate`, {
+  const ownRate = (sent: number, received: number) =>
+    t.t(`TransferEditor.ownRate`, {
       from: from.currency,
       to: to.currency,
-      rate: impliedRate(value.sentAmount, from.currency, value.receivedAmount, to.currency, locale),
+      rate: impliedRate(sent, from.currency, received, to.currency, locale),
     })
+  if (value.sentAmount && value.receivedAmount) {
+    return ownRate(value.sentAmount, value.receivedAmount)
   }
-  const saved = transfer !== null && transfer.converted &&
+  const saved = transfer !== null &&
     value.fromAccountId === transfer.fromAccountId && value.toAccountId === transfer.toAccountId &&
     value.sentAmount === transfer.sentAmount && value.date === transfer.date
+  if (saved && !transfer.converted) return ownRate(transfer.sentAmount, transfer.receivedAmount)
   return saved
     ? t.t(`TransferEditor.convertedAt`, {
       date: dayLabel(transfer.date, locale),

@@ -207,6 +207,16 @@ describe("the bank statement import kind", () => {
     expect(document.querySelector(`[data-e2e=statement-no-categories]`)).toBeNull()
   })
 
+  it("describes both category selects by the hint that they fill rows without a category", async () => {
+    await form(statementImportView(data()))
+    const hint = (selector: string) => {
+      const ids = document.querySelector(selector)?.getAttribute(`aria-describedby`) ?? ``
+      return ids.split(` `).map((id) => id && document.getElementById(id)?.textContent).join(` `)
+    }
+    expect(hint(`[data-e2e=statement-expense-category]`)).toContain(`no category yet`)
+    expect(hint(`[data-e2e=statement-income-category]`)).toContain(`no category yet`)
+  })
+
   it("passes each choice in the form on with the others kept", async () => {
     const changes = await form()
     await change(`[data-e2e=statement-expense-category]`, `groceries`)
