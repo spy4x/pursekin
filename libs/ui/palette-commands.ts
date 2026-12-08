@@ -21,6 +21,7 @@ import {
   ACCOUNT_PATHS,
   BUDGET_PATHS,
   CATEGORY_PATHS,
+  GOAL_PATHS,
   GROUP_PATHS,
   IMPORT_PATHS,
   NOTE_PATHS,
@@ -235,6 +236,13 @@ const GO_TO: readonly {
     href: (context) => context.currentGroup ? RECURRING_PATHS.list : null,
     open: `Search.openRecurring`,
     aliases: [`recurring`, `subscriptions`, `rent`, `salary`, `регулярные`, `подписки`],
+  },
+  {
+    id: "goals",
+    key: `Frame.goals`,
+    href: (context) => context.currentGroup ? GOAL_PATHS.list : null,
+    open: `Search.openGoals`,
+    aliases: [`goals`, `savings`, `targets`, `цели`, `накопления`],
   },
   {
     id: "notes",

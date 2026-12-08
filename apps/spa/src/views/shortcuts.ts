@@ -2,6 +2,7 @@ import {
   ACCOUNT_PATHS,
   BUDGET_PATHS,
   CATEGORY_PATHS,
+  GOAL_PATHS,
   GROUP_PATHS,
   NOTE_PATHS,
   OVERVIEW_PATHS,
@@ -91,6 +92,7 @@ export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
     go("g c", `Frame.categories`, CATEGORY_PATHS.list),
     go("g b", `Frame.budgets`, BUDGET_PATHS.list),
     go("g r", `Frame.recurring`, RECURRING_PATHS.list),
+    go("g s", `Frame.goals`, GOAL_PATHS.list),
     ...(ports.activityGroupId === null
       ? []
       : [go("g a", `Frame.activity`, GROUP_PATHS.activity(ports.activityGroupId))]),
