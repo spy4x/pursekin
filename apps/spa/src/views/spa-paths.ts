@@ -71,6 +71,10 @@ export const SPA_ROUTES = {
   // Before the rule's page, or "new" would be read as a rule's id.
   "/recurring/new": { open: false, title: "RecurringEditor.new" },
   "/recurring/:ruleId": { open: false, title: "RecurringEditor.title" },
+  "/goals": { open: false, title: "Goals.title" },
+  // Before the goal's page, or "new" would be read as a goal's id.
+  "/goals/new": { open: false, title: "GoalEditor.new" },
+  "/goals/:goalId": { open: false, title: "GoalEditor.title" },
   "/tags": { open: false, title: "Tags.title" },
   // Before the tag's page, or "new" would be read as a tag's id.
   "/tags/new": { open: false, title: "TagEditor.new" },
