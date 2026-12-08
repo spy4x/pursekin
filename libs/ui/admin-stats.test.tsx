@@ -405,6 +405,9 @@ describe("stats screen states", () => {
     expect(text).toContain("UMAMI_API_URL, UMAMI_API_TOKEN and MPA_UMAMI_WEBSITE_ID")
     expect(has("[role=radiogroup]")).toBe(false)
     const setup = find<HTMLAnchorElement>("[data-e2e=admin-stats-off] a")
+    expect(setup.getAttribute("href")).toBe(
+      "https://github.com/spy4x/pursekin/blob/main/docs/analytics.md#stats-in-the-admin-app",
+    )
     expect(setup.getAttribute("target")).toBe("_blank")
     expect(setup.getAttribute("aria-label")).toBe("Read the stats setup (opens in a new tab)")
   })

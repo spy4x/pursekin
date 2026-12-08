@@ -8,7 +8,7 @@ import type { ChangesRows } from "./device-copy.ts"
  * Deno has no IndexedDB. `device-copies.test.ts` runs the IndexedDB copy itself.
  */
 
-const KINDS = ["notes", "tags"] as const
+const KINDS = ["notes", "tags", "transactions", "transfers", "recurring_rules"] as const
 
 /** A {@link ChangesCopy} in memory with the IndexedDB one's behaviour, except that `clear` does not finish it. */
 export function createMemoryChangesCopy(): ChangesCopy<ChangesRows> {

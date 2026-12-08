@@ -166,8 +166,8 @@ Order: 1 → (2, 5, 6 in parallel) → 7 → (3, 4, 11 in parallel) → 9 → (8
 
 - **Files.** `apps/mpa/brand.ts` (`SITE_NAME`, `SITE_ICON`, `REPOSITORY_URL`, `TRY_ENTRY`,
   `AUTHOR_URL`, `appAddress`); `apps/spa/index.html`, `apps/spa/vite.config.ts` (manifest names),
-  `apps/admin/index.html`, `libs/ui/frame.tsx` (`BrandMark`), `libs/ui/admin-frame.tsx`
-  (`ADMIN_PRODUCT`) and their tests (`libs/ui/admin-frame.test.tsx`, `libs/ui/account.test.tsx`,
+  `apps/admin/index.html`, `libs/ui/frame.tsx` (`BrandMark`), `libs/ui/brand.ts`
+  (`PRODUCT_NAME`) and their tests (`libs/ui/admin-frame.test.tsx`, `libs/ui/account.test.tsx`,
   `e2e/pwa.e2e.ts`, `e2e/app-shell-parity.e2e.ts`); the brand hue in the design tokens; the
   author's offer: `apps/mpa/hire.ts`, `routes/mvp.ts`, `e2e/mpa/mvp.mpa.ts`,
   `components/founders-handoff.tsx`, `components/pricing-ways.tsx`, `NAV_LINKS`, `footerGroups`,

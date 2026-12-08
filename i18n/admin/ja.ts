@@ -2221,6 +2221,7 @@ export default {
     "1回の呼び出しで1つの暗号資産の価格を1日1回取得します。カウントは{date}にリセットされます。",
   "AdminRates.coinsCapped": "月間上限に達しました。{date}まで暗号資産の価格は取得されません。",
   "AdminRates.coinsCredit": "データ提供: CoinGecko",
+  "AdminRates.coinOld": "本日は未更新",
   "AdminAuditEvent.categoryCreated": "カテゴリを追加",
   "AdminAuditEvent.categoryUpdated": "カテゴリを変更",
   "AdminAuditEvent.categoryArchived": "カテゴリをアーカイブ",

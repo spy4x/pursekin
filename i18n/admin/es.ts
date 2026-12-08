@@ -2445,6 +2445,7 @@ export default {
   "AdminRates.coinsCapped":
     "Se alcanzó el límite mensual. No habrá precios de cripto hasta el {date}.",
   "AdminRates.coinsCredit": "Datos proporcionados por CoinGecko",
+  "AdminRates.coinOld": "Sin actualizar hoy",
   "AdminAuditEvent.categoryCreated": "Categoría añadida",
   "AdminAuditEvent.categoryUpdated": "Categoría cambiada",
   "AdminAuditEvent.categoryArchived": "Categoría archivada",

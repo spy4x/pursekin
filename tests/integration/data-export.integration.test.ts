@@ -322,7 +322,7 @@ Deno.test("data export: lists the finance categories the person created, archive
   })
 })
 
-Deno.test("data export: lists the finance entries the person created, deleted ones included, never another member's", async () => {
+Deno.test("data export: lists the finance entries the person created, deleted ones included, never another member's or a former household's", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)
     const accountId = await account(sql, groupId, owner, `Shared wallet`)
@@ -336,6 +336,27 @@ Deno.test("data export: lists the finance entries the person created, deleted on
     const mine = await entry(sql, { ...refs, userId: editor }, `Editor's lunch`)
     const binned = await entry(sql, { ...refs, userId: editor }, `Editor's binned`, true)
     await entry(sql, { ...refs, userId: owner }, `Owner's dinner`)
+    // The editor entered lunch in a household, then left it: the entry stays there, out of reach.
+    const left = uuidV7()
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    await sql`
+      INSERT INTO group_members (group_id, user_id, role, added_by_user_id)
+      VALUES (${left}, ${editor}, 2, ${owner})
+    `
+    const oldFood = uuidV7()
+    await sql`
+      INSERT INTO categories (id, group_id, name, kind, icon, color, change_sequence)
+      VALUES (${oldFood}, ${left}, 'Food', 1, 'tag', '#c2410c', 1)
+    `
+    await entry(sql, {
+      groupId: left,
+      userId: editor,
+      accountId: await account(sql, left, owner, `Old wallet`),
+      categoryId: oldFood,
+    }, `Former household's lunch`)
+    await sql`DELETE FROM group_members WHERE group_id = ${left} AND user_id = ${editor}`
     // The entry's tags the person made are listed; another member's tag id stays out, as notes do.
     const [editorsTag, ownersTag] = [uuidV7(), uuidV7()]
     await sql`
@@ -374,6 +395,7 @@ Deno.test("data export: lists the finance entries the person created, deleted on
       deletedAt: expect.stringMatching(/^\d{4}-/),
     })
     expect(Object.values(files).join(`\n`)).not.toContain(`Owner's dinner`)
+    expect(Object.values(files).join(`\n`)).not.toContain(`Former household's lunch`)
     expect(files[`finance_entries.csv`].split(`\r\n`)[0]).toBe(
       `\uFEFFid,groupId,accountId,categoryId,kind,amount,currency,accountAmount,converted,memo,date,tagIds,createdAt,updatedAt,deletedAt`,
     )
@@ -920,5 +942,23 @@ Deno.test("data export: with the notes on, the build job writes the person's not
     for (const word of [`My own note`, `My own tag`, `my-scan.pdf`, `Notes and tags`]) {
       expect(text, word).toContain(word)
     }
+  })
+})
+
+Deno.test("data export: leaves out an account the person created in a household they have since left", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const left = uuidV7()
+    // A household the editor has left: only the owner belongs to it now.
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    const kept = await account(sql, groupId, editor, `Wallet`)
+    await account(sql, left, editor, `Old wallet`)
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const accounts: { id: string }[] = JSON.parse(files[`data.json`]).sections.finance_accounts
+    expect(accounts.map((row) => row.id)).toEqual([kept])
   })
 })

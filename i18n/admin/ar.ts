@@ -2622,6 +2622,7 @@ export default {
     "كل طلب يجلب سعر عملة رقمية واحدة، مرة في اليوم. يبدأ العدّ من جديد في {date}.",
   "AdminRates.coinsCapped": "بلغ الحد الشهري. لا أسعار للعملات الرقمية حتى {date}.",
   "AdminRates.coinsCredit": "البيانات مقدّمة من CoinGecko",
+  "AdminRates.coinOld": "لم يُحدَّث اليوم",
   "AdminAuditEvent.categoryCreated": "أُضيفت فئة",
   "AdminAuditEvent.categoryUpdated": "غُيّرت فئة",
   "AdminAuditEvent.categoryArchived": "أُرشفت فئة",

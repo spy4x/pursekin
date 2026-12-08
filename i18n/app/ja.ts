@@ -2397,6 +2397,22 @@ export default {
   "MoneyWidgets.categoriesMore": {
     "other": "ほか{count}件のカテゴリ",
   },
+  "MoneyWidgets.monthTitle": "今月の支出",
+  "MoneyWidgets.monthLoading": "今月の支出を読み込んでいます…",
+  "MoneyWidgets.monthError": "今月の支出を読み込めませんでした。",
+  "MoneyWidgets.monthEmpty": "今月の支出はまだありません",
+  "MoneyWidgets.monthSoFar": "{date}までの支出は{amount}です。",
+  "MoneyWidgets.monthLess":
+    "{date}までの支出は{amount}で、{previous}までより{difference}少なくなっています。",
+  "MoneyWidgets.monthMore":
+    "{date}までの支出は{amount}で、{previous}までより{difference}多くなっています。",
+  "MoneyWidgets.monthSame": "{date}までの支出は{amount}で、{previous}までと同じです。",
+  "MoneyWidgets.monthLessWhole":
+    "{date}までの支出は{amount}で、{month}全体より{difference}少なくなっています。",
+  "MoneyWidgets.monthMoreWhole":
+    "{date}までの支出は{amount}で、{month}全体より{difference}多くなっています。",
+  "MoneyWidgets.monthSameWhole": "{date}までの支出は{amount}で、{month}全体と同じです。",
+  "MoneyWidgets.monthDay": "日",
   "BudgetWidgets.title": "予算",
   "BudgetWidgets.loading": "予算を読み込み中…",
   "BudgetWidgets.error": "予算を読み込めませんでした。",
@@ -2937,6 +2953,9 @@ export default {
   "Transactions.transfers": "振替",
   "Search.newTransfer": "新しい振替",
   "Search.importStatement": "明細をインポート",
+  "Transfers.count": {
+    "other": "振替{count}件",
+  },
   "Transfers.new": "新しい振替",
   "Transfers.empty": "この期間の振替はありません",
   "Transfers.emptyHint":

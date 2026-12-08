@@ -24,7 +24,7 @@ import {
   type BudgetWidgetResult,
 } from "@domain/budgets"
 import { overviewPeriods } from "@domain/groups"
-import { MONEY_WIDGETS } from "@domain/transactions"
+import { MONEY_WIDGET_IDS, MONEY_WIDGETS } from "@domain/transactions"
 import { createTranslator } from "@spy4x/platform/universal/i18n"
 import app from "@i18n/app/en.ts"
 import appFr from "@i18n/app/fr.ts"
@@ -146,9 +146,13 @@ function card(data: BudgetWidgetResult, context = CONTEXT) {
 }
 
 describe("the overview's budgets widget", () => {
-  it("comes right after the money widgets, across the overview, and never on the operator's page", () => {
-    expect(OVERVIEW_WIDGETS.slice(0, MONEY_WIDGETS.length + 1).map((widget) => widget.id))
-      .toEqual([...MONEY_WIDGETS.map((widget) => widget.id), BUDGET_WIDGET_IDS.month])
+  it("comes right after the money widgets and this month's spending, across the overview, and never on the operator's page", () => {
+    expect(OVERVIEW_WIDGETS.slice(0, MONEY_WIDGETS.length + 2).map((widget) => widget.id))
+      .toEqual([
+        ...MONEY_WIDGETS.map((widget) => widget.id),
+        MONEY_WIDGET_IDS.month,
+        BUDGET_WIDGET_IDS.month,
+      ])
     expect(BUDGET_WIDGETS).toMatchObject([{ size: "full", operatorView: "never" }])
     expect(OVERVIEW_VIEWS[BUDGET_WIDGET_IDS.month]).toBe(
       BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month],

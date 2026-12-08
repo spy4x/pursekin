@@ -197,7 +197,6 @@ function buildApp(
   return { app: mountRoute("/admin", route, auth), calls, emitted }
 }
 
-/** Every path of the area, and one it does not have. */
 /** The Exchange rates page of a server that has fetched nothing yet. */
 const EMPTY_RATES: AdminRatesSnapshot = {
   lastRun: null,
@@ -208,6 +207,7 @@ const EMPTY_RATES: AdminRatesSnapshot = {
   coins: { prices: [], unpriced: [], calls: { used: 0, cap: 10_000, resetsOn: `2026-12-01` } },
 }
 
+/** Every path of the area, and one it does not have. */
 const ROUTES = [
   { method: "GET", path: "/admin/users" },
   { method: "GET", path: "/admin/users?q=ada&role=2&blocked=blocked&page=2" },
