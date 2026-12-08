@@ -113,6 +113,7 @@ function budgetRow(overrides: Partial<BudgetRow> = {}): BudgetRow {
     band: null,
     percent: 3,
     leftOut: [],
+    rateDate: null,
     ...overrides,
   }
 }
@@ -126,6 +127,7 @@ function month(rows: BudgetRow[]): BudgetMonth {
     rows,
     method: 1,
     methodVersion: null,
+    rateDate: null,
   } as BudgetMonth
 }
 

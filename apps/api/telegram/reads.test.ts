@@ -13,6 +13,7 @@ import { defaultHouseholdSettings, type RateLookup } from "@domain/money"
 import { TransactionKind, TransactionLedgerQuery } from "@domain/transactions"
 import { translatorFor } from "@server/telegram/words.ts"
 import { MemoryAccountRepository } from "../_testing/memory-accounts.ts"
+import { memoryBotEntries } from "../_testing/memory-bot-entries.ts"
 import { MemoryCategoryRepository } from "../_testing/memory-categories.ts"
 import { MemoryTransactionRepository } from "../_testing/memory-transactions.ts"
 import { createSessionGate } from "../cqrs/session-gate.ts"
@@ -224,7 +225,13 @@ function readBot(options: Options = {}) {
     store,
     webAppUrl: `https://app.example.com`,
     links,
-    product: createTelegramProduct({ queryBus, commandBus: new CommandBus(), store, now }),
+    product: createTelegramProduct({
+      queryBus,
+      commandBus: new CommandBus(),
+      store,
+      now,
+      botEntries: memoryBotEntries(),
+    }),
   })
 
   return {

@@ -58,22 +58,3 @@
     transform: translateY(-1px);
   }
 }
-
-/* The boxes of the architecture diagram (components/architecture-diagram.tsx), in both themes. */
-.arch-box {
-  fill: var(--color-surface);
-  stroke: var(--color-border-strong);
-  stroke-width: 1;
-}
-.arch-accent {
-  stroke: var(--color-primary-muted);
-  stroke-width: 2;
-}
-.arch-frame {
-  fill: none;
-  stroke: var(--color-border-strong);
-  stroke-dasharray: 6 6;
-}
-.arch-note {
-  fill: var(--color-muted-foreground);
-}

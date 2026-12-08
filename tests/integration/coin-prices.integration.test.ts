@@ -4,7 +4,7 @@ import type postgres from "postgres"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { ExchangeRateSource } from "@spy4x/integrations/exchange-rates"
 import { COIN_PRICE_MONTHLY_CAP, COIN_PRICE_SOURCE, RATE_SOURCES } from "@domain/money"
-import { ratesFetchJob, type RatesJobDeps } from "@server/jobs/exchange-rates.ts"
+import { RatesFetchError, ratesFetchJob, type RatesJobDeps } from "@server/jobs/exchange-rates.ts"
 import type { JobHandler } from "@server/jobs/jobs.ts"
 import { coinsInUse, readCoinPrices, storeCoinPrice } from "@server/money/coin-prices.ts"
 import { monthOf, PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
@@ -43,19 +43,25 @@ interface FakeReply {
   body: unknown
 }
 
+/** Frankfurter's answer when the ECB call fails. */
+const ECB_DOWN: FakeReply = { status: 503, body: { message: `unavailable` } }
+
 /**
- * A fetch that answers Frankfurter with a recorded ECB day and CoinGecko by coin id, and records
- * each URL asked of CoinGecko. A coin with no reply gets CoinGecko's 404.
+ * A fetch that answers Frankfurter with `ecb` (a recorded ECB day by default) and CoinGecko by
+ * coin id, and records each URL asked of CoinGecko. A coin with no reply gets CoinGecko's 404.
  */
-function fakeFetch(coins: Record<string, FakeReply> = {
-  bitcoin: { status: 200, body: bitcoinHistory },
-  ethereum: { status: 200, body: ethereumHistory },
-}) {
+function fakeFetch(
+  coins: Record<string, FakeReply> = {
+    bitcoin: { status: 200, body: bitcoinHistory },
+    ethereum: { status: 200, body: ethereumHistory },
+  },
+  ecb: FakeReply = { status: 200, body: saturdayEcb },
+) {
   const asked: string[] = []
   const fetch: typeof globalThis.fetch = (input) => {
     const url = new URL(input instanceof Request ? input.url : String(input))
     let reply: FakeReply = { status: 404, body: {} }
-    if (url.host === ECB_HOST) reply = { status: 200, body: saturdayEcb }
+    if (url.host === ECB_HOST) reply = ecb
     if (url.host === COIN_HOST) {
       asked.push(url.pathname)
       const id = url.pathname.split(`/`)[4]
@@ -337,5 +343,44 @@ Deno.test("coin prices: a failed statement is logged by its error's name, and th
     expect(log).toEqual([`coin prices: failed with PostgresError`])
     expect(fake.asked).toEqual([])
     expect(await ecbRows(sql)).toBeGreaterThan(0)
+  })
+})
+
+Deno.test("coin prices: a thrown value that is not an Error is logged by its type, and the ECB step still runs", async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    await addAccount(sql, groupId, `BTC`)
+    const source: ExchangeRateSource = { id: COIN_PRICE_SOURCE, daily: () => Promise.reject(null) }
+    const log: string[] = []
+    await ratesFetchJob({
+      sql,
+      setup: { ...readRatesSetup(env({}), fakeFetch().fetch), coins: source },
+      log: (line) => log.push(line),
+      now: () => FRIDAY_16H,
+    })({} as Parameters<JobHandler>[0])
+    expect(log).toEqual([`coin prices: failed with object`])
+    expect(await ecbRows(sql)).toBeGreaterThan(0)
+  })
+})
+
+Deno.test("coin prices: with the key removed and the ECB down, every stored price is still deleted, and the job throws", async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    await addAccount(sql, groupId, `BTC`)
+    await storeCoinPrice(sql, { coin: `BTC`, price: BTC_EUR, date: `2026-10-29` }, FRIDAY_16H)
+    const fake = fakeFetch(undefined, ECB_DOWN)
+    await expect(fetchOnce(sql, fake, { key: false })).rejects.toThrow(RatesFetchError)
+    expect(await prices(sql)).toEqual([])
+    expect(await ecbRows(sql)).toBe(0)
+  })
+})
+
+Deno.test("coin prices: with the key set and the ECB down, today's coin prices are still stored", async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    await addAccount(sql, groupId, `BTC`)
+    const fake = fakeFetch(undefined, ECB_DOWN)
+    await expect(fetchOnce(sql, fake)).rejects.toThrow(RatesFetchError)
+    expect(await prices(sql)).toEqual([{ coin: `BTC`, price: BTC_EUR, date: `2026-10-30` }])
   })
 })

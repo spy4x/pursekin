@@ -33,6 +33,7 @@ import { createAdminEntriesRoutes } from "./entries.ts"
 import { createAdminTransfersRoutes } from "./transfers.ts"
 import { createAdminBudgetsRoutes } from "./budgets.ts"
 import { createAdminRecurringRoutes } from "./recurring.ts"
+import { createAdminGoalsRoutes } from "./goals.ts"
 import { ADMIN_API_MODULES } from "./registry.ts"
 import { CATALOG_DEFAULT_SETTINGS } from "@domain/catalog"
 import type { AdminRatesSnapshot } from "@domain/money"
@@ -173,6 +174,11 @@ function buildApp(
           limit: passThrough,
           read: () => (calls.push(["recurring"]), Promise.reject(new Error("not used"))),
         })
+      case `goals`:
+        return createAdminGoalsRoutes({
+          limit: passThrough,
+          read: () => (calls.push(["goals"]), Promise.reject(new Error("not used"))),
+        })
       case `rates`:
         return createAdminRatesRoutes({
           limit: passThrough,
@@ -191,7 +197,6 @@ function buildApp(
   return { app: mountRoute("/admin", route, auth), calls, emitted }
 }
 
-/** Every path of the area, and one it does not have. */
 /** The Exchange rates page of a server that has fetched nothing yet. */
 const EMPTY_RATES: AdminRatesSnapshot = {
   lastRun: null,
@@ -202,6 +207,7 @@ const EMPTY_RATES: AdminRatesSnapshot = {
   coins: { prices: [], unpriced: [], calls: { used: 0, cap: 10_000, resetsOn: `2026-12-01` } },
 }
 
+/** Every path of the area, and one it does not have. */
 const ROUTES = [
   { method: "GET", path: "/admin/users" },
   { method: "GET", path: "/admin/users?q=ada&role=2&blocked=blocked&page=2" },
@@ -262,6 +268,7 @@ const ROUTES = [
   { method: "GET", path: "/admin/transfers" },
   { method: "GET", path: "/admin/budgets" },
   { method: "GET", path: "/admin/recurring" },
+  { method: "GET", path: "/admin/goals" },
 ]
 
 function send(
@@ -368,6 +375,7 @@ describe("operator area routes", () => {
       "transfers",
       "budgets",
       "recurring",
+      "goals",
       "billing",
       "newsletter",
       "blog",

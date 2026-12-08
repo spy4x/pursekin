@@ -528,6 +528,23 @@ describe("AccountsScreen", () => {
       .toContain("0.50000000")
   })
 
+  it("shows a loan's owed balance in the plain text colour, but an overdrawn bank account's in red", async () => {
+    const overdrawn = account({
+      id: "019a0000-0000-7000-8000-0000000000b7",
+      name: "Overdrawn",
+      kind: AccountKind.BANK,
+      currency: "USD",
+      balance: -2500,
+    })
+    await mount(<AccountsScreen {...listDefaults} accounts={[loan, overdrawn]} />)
+
+    const red = (id: string) =>
+      find(`[data-e2e=account-${id}] [data-e2e=account-balance]`)
+        .querySelector(`.text-danger`) !== null
+    expect(red(loan.id)).toBe(false)
+    expect(red(overdrawn.id)).toBe(true)
+  })
+
   it("groups accounts by kind in a fixed order, cash first and liabilities last, and marks the default", async () => {
     await mount(<AccountsScreen {...listDefaults} accounts={[loan, dinars, wallet, checking]} />)
 

@@ -268,6 +268,10 @@ describe("an account in an export file", () => {
     expect(() => parseAccountExportEntry({ ...entry, currency: "vnd" })).toThrow()
   })
 
+  it("trims the name of an imported account", () => {
+    expect(parseAccountExportEntry({ ...entry, name: "  Wallet  " }).name).toBe("Wallet")
+  })
+
   it("reads an older entry without aliases, and cleans and counts the aliases of a newer one", () => {
     expect(parseAccountExportEntry(entry).aliases).toBeUndefined()
     expect(parseAccountExportEntry({ ...entry, aliases: [" Card", "card", ""] }).aliases)

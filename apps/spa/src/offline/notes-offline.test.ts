@@ -1,6 +1,8 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { NOTE_TAG_MAX } from "@domain/notes"
 import type { NoteItem, NotePage, NotesDependencies } from "../state/notes.ts"
+import type { TagItem } from "../state/tags.ts"
 import type { CallPort } from "@spy4x/realtime/calls"
 import { createCollections } from "@spy4x/realtime/collections"
 import { RealtimeRequestError } from "@spy4x/realtime"
@@ -59,9 +61,13 @@ function layerWith(online: { socket: boolean }, net?: Network) {
     },
   })
   const cache = copy.notes
+  /** Every command the server received, in order. */
+  const sent: { name: string; payload: Record<string, unknown> }[] = []
   const calls: CallPort = {
-    command: (_name, payload) =>
-      Promise.resolve({ note: note(String((payload as { id: string }).id), 1, "sent") }),
+    command: (name, payload) => {
+      sent.push({ name, payload: payload as Record<string, unknown> })
+      return Promise.resolve({ note: note(String((payload as { id: string }).id), 1, "sent") })
+    },
     query: () => Promise.reject(new Error("the test reads no note for a conflict")),
   }
   const definition = notesCollection({
@@ -83,16 +89,16 @@ function layerWith(online: { socket: boolean }, net?: Network) {
   const notes = collections.get(definition)
   const entries = signal<readonly NoteEntry[]>([])
   notes.outbox.subscribe((all) => entries.value = all)
-  /** Puts `held` on the device as the copy of `group`, as a pull would have. */
-  const seed = (held: NoteItem[], group = groupId) =>
+  /** Puts `held` and `tags` on the device as the copy of `group`, as a pull would have. */
+  const seed = (held: NoteItem[], group = groupId, tags: TagItem[] = []) =>
     changes.replace(group, {
       notes: held,
-      tags: [],
+      tags,
       transactions: [],
       transfers: [],
       recurring_rules: [],
     }, 1)
-  return { copy, cache, notes, entries, seed }
+  return { copy, cache, notes, entries, seed, sent }
 }
 
 /**
@@ -280,6 +286,76 @@ describe("offline notes writes", () => {
     })
     expect(created.title).toBe("T")
     expect(layer.entries.value.length).toBe(1)
+  })
+})
+
+describe("an offline edit of a note naming a tag the device does not hold yet", () => {
+  function tag(id: string): TagItem {
+    return { ...note(id), name: id, color: "#4b5563" }
+  }
+
+  /**
+   * Edits note `n` with `tagIds` on a device whose copy holds `stored` as `n` (none: the note is
+   * not in the copy) and the tags `held`, and answers the tag ids the server was sent.
+   */
+  async function sentTagIds(
+    tagIds: string[] | undefined,
+    stored: string[] | undefined,
+    held: string[] = [],
+  ): Promise<unknown> {
+    const layer = layerWith({ socket: true })
+    await layer.seed(
+      stored === undefined ? [] : [{ ...note("n"), tagIds: stored }],
+      groupId,
+      held.map(tag),
+    )
+    const { online } = network([[]])
+    await offlineNotes(online, () => layer).update({
+      groupId,
+      id: "n",
+      title: "T",
+      body: "",
+      // The store always names the tags; the queue also takes an update that names none.
+      tagIds: tagIds as string[],
+      version: 1,
+    })
+    const update = layer.sent.find((call) => call.name === "note.update")
+    if (!update) throw new Error("the update was not sent")
+    return update.payload.tagIds
+  }
+
+  it("names no tags when the edit names none", async () => {
+    expect(await sentTagIds(undefined, ["x"])).toBeUndefined()
+  })
+
+  it("sends the picked tags as they are when the copy hides none", async () => {
+    expect(await sentTagIds(["a"], ["a"], ["a"])).toEqual(["a"])
+  })
+
+  it("keeps a tag the device does not hold yet next to the picked ones", async () => {
+    expect(await sentTagIds(["a"], ["a", "x"], ["a"])).toEqual(["a", "x"])
+  })
+
+  it("keeps a tag the device does not hold yet when every shown tag was taken off", async () => {
+    expect(await sentTagIds([], ["a", "x"], ["a"])).toEqual(["x"])
+  })
+
+  it("names a kept tag once when the edit already names it", async () => {
+    expect(await sentTagIds(["a", "x"], ["a", "x"], ["a"])).toEqual(["a", "x"])
+  })
+
+  it("sends the picked tags as they are for a note the copy does not hold", async () => {
+    expect(await sentTagIds(["a"], undefined, ["a"])).toEqual(["a"])
+  })
+
+  it("keeps the picked tags, and drops a hidden one, when a note would go over its tag limit", async () => {
+    const picked = Array.from({ length: NOTE_TAG_MAX }, (_, i) => `t-${i}`)
+    expect(await sentTagIds(picked, [...picked, "x"], picked)).toEqual(picked)
+  })
+
+  it("keeps hidden tags only up to the note's tag limit", async () => {
+    const picked = Array.from({ length: NOTE_TAG_MAX - 1 }, (_, i) => `t-${i}`)
+    expect(await sentTagIds(picked, [...picked, "x", "y"], picked)).toEqual([...picked, "x"])
   })
 })
 

@@ -13,6 +13,7 @@
  */
 
 import type postgres from "postgres"
+import { AccountKind } from "@domain/accounts"
 import { TELEGRAM_METHOD } from "@domain/identity"
 import type { NotesSetup } from "../notes/setup.ts"
 
@@ -24,6 +25,17 @@ export interface DataExportSection {
   columns: readonly string[]
   /** The person's rows, oldest first, with exactly {@link columns} as fields. */
   rows(sql: postgres.Sql, userId: number): postgres.PendingQuery<postgres.Row[]>
+}
+
+/** The export's word for each account kind; the type makes a new kind name its own word. */
+const ACCOUNT_KIND_WORDS: Record<AccountKind, string> = {
+  [AccountKind.CASH]: `cash`,
+  [AccountKind.BANK]: `bank`,
+  [AccountKind.CARD]: `card`,
+  [AccountKind.SAVINGS]: `savings`,
+  [AccountKind.ASSET]: `asset`,
+  [AccountKind.LIABILITY]: `liability`,
+  [AccountKind.CRYPTO]: `crypto`,
 }
 
 /** Groups the person belongs to now: the only groups whose notes and tags the export reads. */
@@ -187,7 +199,8 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
   },
   {
     // The finance accounts the person created, in households they still belong to. The starting
-    // balance is in the currency's smallest unit, as decimal text, as every BIGINT crosses.
+    // balance is in the currency's smallest unit, as decimal text, as every BIGINT crosses. The
+    // value date is the day an asset's or a liability's worth was last set, as `YYYY-MM-DD`.
     name: `finance_accounts`,
     columns: [
       `id`,
@@ -196,6 +209,7 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       `kind`,
       `currency`,
       `startingBalance`,
+      `valueSetOn`,
       `aliases`,
       `isDefault`,
       `archivedAt`,
@@ -205,12 +219,9 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
     ],
     rows: (sql, userId) =>
       sql`SELECT id, group_id, name,
-        CASE kind
-          WHEN 1 THEN 'cash' WHEN 2 THEN 'bank' WHEN 3 THEN 'card' WHEN 4 THEN 'savings'
-          WHEN 5 THEN 'asset' ELSE 'liability'
-        END AS kind,
-        currency, starting_balance::text AS starting_balance, aliases, is_default, archived_at,
-        created_at, updated_at, deleted_at
+        ${sql.json(ACCOUNT_KIND_WORDS)} ->> kind::text AS kind,
+        currency, starting_balance::text AS starting_balance, value_set_on::text AS value_set_on,
+        aliases, is_default, archived_at, created_at, updated_at, deleted_at
       FROM accounts
       WHERE created_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
       ORDER BY created_at, id`,

@@ -294,7 +294,7 @@ test.describe("group overview", () => {
       await page.screenshot({ path: test.info().outputPath(`overview-budgets-390.png`) })
 
       await card.getByRole("link", { name: "Change limits or see other months" }).click()
-      await expect(page).toHaveURL(/\/budgets\??$/)
+      await expect(page).toHaveURL(/\/budgets$/)
       await expect(page.locator(`[data-e2e=budget-${supplies}]`).getByRole("meter"))
         .toContainText("₫125,000,000 of ₫1,000,000")
     } finally {
@@ -470,6 +470,111 @@ test.describe("group overview", () => {
     }
   })
 
+  test("spending this month says in one sentence how far this month is from last month by the same day, names the chart with it and draws both months on a phone without sideways scrolling", async ({ page, request }) => {
+    test.setTimeout(120_000)
+    const email = `e2e-overview-month-${uuidV7().slice(-8)}@example.com`
+    try {
+      const signUp = await signUpWithCode(request, `${appBase}/api/auth/password/sign-up`, {
+        headers,
+        data: { email, password },
+      })
+      expect(signUp.ok(), await signUp.text()).toBe(true)
+      await page.setViewportSize({ width: 390, height: 844 })
+      await signIn(page, email, password)
+
+      /** Runs one operation as the signed-in person, the way the app's HTTP transport does. */
+      const call = async (name: string, data: unknown) => {
+        const me = await page.request.get(`${appBase}/api/auth/me`)
+        const response = await page.request.post(`${appBase}/api/call/${name}`, {
+          headers: {
+            ...headers,
+            "x-realtime-user": String((await me.json()).id),
+            "idempotency-key": uuidV7(),
+          },
+          data,
+        })
+        expect(response.ok(), `${name}: ${await response.text()}`).toBe(true)
+        return (await response.json()).result
+      }
+      const home = uuidV7()
+      const created = await page.request.post(`${appBase}/api/groups`, {
+        headers,
+        // In UTC, the zone this spec picks today and last month in.
+        data: { id: home, name: "Home", timeZone: `UTC` },
+      })
+      expect(created.status(), await created.text()).toBe(201)
+      await payForGroup(page.request, appBase, home)
+      // In dong, so no rate is needed and no figure says "about".
+      const { settings } = await call(`household.settings`, { groupId: home })
+      await call(`household.updateSettings`, {
+        groupId: home,
+        baseCurrency: "VND",
+        version: settings.version,
+      })
+      const accountId = uuidV7()
+      await call(`account.create`, {
+        groupId: home,
+        id: accountId,
+        name: "Ví",
+        kind: 1,
+        currency: "VND",
+        startingBalance: 0,
+      })
+      const categoryId = uuidV7()
+      await call(`category.create`, {
+        groupId: home,
+        id: categoryId,
+        name: "Food",
+        kind: 1,
+        icon: "shopping-cart",
+        color: "#c2410c",
+        parentId: null,
+      })
+      const now = new Date()
+      const lastMonthFirst = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+        .toISOString().slice(0, 10)
+      const spend = (amount: number, date?: string) =>
+        call(`transaction.create`, {
+          groupId: home,
+          id: uuidV7(),
+          accountId,
+          categoryId,
+          kind: 1,
+          amount,
+          currency: "VND",
+          ...(date ? { date } : {}),
+        })
+      // On the 1st of last month, so last month is drawn and its first day is always compared.
+      await spend(20_000_000, lastMonthFirst)
+      await spend(50_000_000)
+
+      const card = page.locator(`[data-e2e="overview-widget-money.month"]`)
+      await gotoApp(page, `/overview/${home}`, card)
+      const sentence = card.locator(`[data-e2e=month-widget-sentence]`)
+      await expect(sentence).toHaveText(/^By .+ you spent .?₫50,000,000.?, .?₫30,000,000.? more /)
+      // The chart is named by the sentence, then its own hint, with one full stop between.
+      const said = ((await sentence.textContent()) ?? "").replace(/\.$/, "")
+      await expect.poll(async () =>
+        (await card.locator(`[role=img]`).getAttribute("aria-label"))?.slice(0, said.length + 2)
+      ).toBe(`${said}. `)
+      await expect(card.locator(`[role=img]`)).not.toHaveAttribute("aria-label", /\.\./)
+      // Two lines, so the legend names both months.
+      await expect(card.locator(`.flex-wrap`).first()).toBeVisible()
+      expect(
+        await page.evaluate(() =>
+          document.documentElement.scrollWidth <= document.documentElement.clientWidth
+        ),
+      ).toBe(true)
+      await card.scrollIntoViewIfNeeded()
+      await page.screenshot({ path: test.info().outputPath(`overview-month-390.png`) })
+    } finally {
+      const response = await request.post(`${appBase}/api/test/cleanup-user`, {
+        data: { login: email },
+      })
+      expect.soft(response.status(), await response.text()).toBe(200)
+    }
+  })
+
   test("how much do we have shows a long dong total and a long account name whole on a phone, without sideways scrolling, moves two balances on a transfer, and opens its own household's accounts", async ({ page, request }) => {
     test.setTimeout(120_000)
     const email = `e2e-overview-balances-${uuidV7().slice(-8)}@example.com`
@@ -586,7 +691,7 @@ test.describe("group overview", () => {
       // and drops the parameter.
       await expect(link).toHaveAttribute("href", `/accounts?group=${home}`)
       await link.click()
-      await expect(page).toHaveURL(/\/accounts\??$/)
+      await expect(page).toHaveURL(/\/accounts$/)
       await expect(page.locator(`[data-e2e=account-${joint}]`)).toBeVisible()
     } finally {
       const response = await request.post(`${appBase}/api/test/cleanup-user`, {

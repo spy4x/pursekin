@@ -99,26 +99,6 @@ export default {
   "NewsletterOff.lead":
     "لتعرف متى يتغيّر {site}، تابع إصداراته على GitHub. أو اطّلع على ما يقدّمه اليوم.",
   "NewsletterOff.releases": "الإصدارات على GitHub",
-  "Architecture.webApp": "تطبيق الويب",
-  "Architecture.website": "الموقع",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "العامل",
-  "Architecture.mail": "البريد والإشعارات",
-  "Architecture.webAppNote": "Preact، في المتصفح",
-  "Architecture.websiteNote": "Preact، على الخادم",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "كل تغيير",
-  "Architecture.workerNote": "المهام البطيئة",
-  "Architecture.mailNote": "والتنظيف",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "الأحداث، في المعاملة نفسها",
-  "Architecture.caption": "كل شيء على خادم واحد، خلف Traefik، مع Valkey وGrafana",
-  "Architecture.captionTop": "كل شيء على خادم واحد، خلف Traefik،",
-  "Architecture.captionBottom": "مع Valkey وGrafana",
-  "Architecture.label":
-    "كيف تترابط أجزاء Seed: تطبيق الويب والموقع يتصلان بالـAPI، والـAPI يكتب كل تغيير وأحداثه في Postgres، والعامل يرسل البريد والإشعارات انطلاقًا من تلك الأحداث. وكل ذلك يعمل على خادم واحد.",
   "Home.title": "Pursekin: إدارة الأموال الشخصية بعدة عملات، باستضافة ذاتية",
   "Home.description":
     "تطبيق مجاني ومفتوح المصدر (AGPL‑3.0) لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات. استضفه على خادمك؛ وتأتي سحابة مدفوعة لاحقًا. قيد إعادة البناء.",
@@ -279,14 +259,13 @@ export default {
   "FeatureTelegramBot.nav": "بوت Telegram",
   "FeatureTelegramBot.title": "أضف مصروفًا من محادثة على Telegram",
   "FeatureTelegramBot.lead":
-    "اربط حساب Telegram الخاص بك مرة واحدة، ثم أرسل ‎/expense أو ‎/income لإضافة معاملة، أو ‎/balance أو ‎/month للاطلاع على أرقامك. يتصرّف البوت باسمك، وبدورك نفسه في الأسرة.",
+    "اربط حساب Telegram الخاص بك مرة واحدة، ثم أرسل ‎/expense أو ‎/income لإضافة معاملة، أو ‎/transfer لنقل المال بين حساباتك، أو ‎/balance أو ‎/month للاطلاع على أرقامك. يتصرّف البوت باسمك، وبدورك نفسه في الأسرة.",
   "FeatureTelegramBot.fact1":
     "يحفظ الأمر ‎/expense 12.50 المصروف فورًا إن كان آخر مصروف لك يحدّد الفئة",
   "FeatureTelegramBot.fact2": "لا يغيّر الأمران ‎/balance و‎/month شيئًا، ويستطيع القارئ استخدامهما أيضًا",
   "FeatureTelegramBot.fact3":
-    "تعمل الأوامر ‎/expense و‎/income و‎/balance و‎/month في المحادثة الخاصة فقط، وفي المجموعات يطلب منك البوت مراسلته في محادثة خاصة",
+    "تعمل الأوامر ‎/expense و‎/income و‎/transfer و‎/balance و‎/month في المحادثة الخاصة فقط، وفي المجموعات يطلب منك البوت مراسلته في محادثة خاصة",
   "FeatureTelegramBot.fact4": "يتطلب الربط رمزًا لمرة واحدة صالحًا لمدة 10 دقائق",
-  "FeatureTelegramBot.notYetTransfer": "تسجيل تحويل من البوت",
   "FeatureTelegramBot.notYetVoice": "رسائل صوتية وصور إيصالات تتحوّل إلى معاملات",
   "FeatureTelegramBot.notYetSentences": "كتابة جملة كاملة بدلًا من أمر",
   "FeatureTelegramBot.code": "اقرأ شيفرة البوت",
@@ -345,20 +324,6 @@ export default {
     "يضيف T ثم Enter معاملة. ثم يجد Ctrl+K دفعة لفندق من كلمة بها خطأ إملائي، وكلمة بالسيريلية، وكلمة كُتبت بتخطيط لوحة مفاتيح خاطئ، ويفتحها Enter.",
   "Loops.shortcutsCaption":
     "اضغط T لإضافة معاملة وCtrl+K (‏⌘K على Mac) للعثور على واحدة. يتسامح البحث مع الأخطاء الإملائية والسيريلية وتخطيط لوحة المفاتيح الخاطئ.",
-  "Outbox.change": "التغيير",
-  "Outbox.changeNote": "ملاحظة، عضو",
-  "Outbox.event": "حدثه",
-  "Outbox.eventNote": "صف في صندوق الصادر",
-  "Outbox.workerNote": "يفرّغ صندوق الصادر",
-  "Outbox.mail": "البريد",
-  "Outbox.mailNote": "رموز، تنبيهات",
-  "Outbox.push": "الإشعارات",
-  "Outbox.pushNote": "الهاتف، سطح المكتب",
-  "Outbox.live": "مباشر",
-  "Outbox.liveNote": "علامات تبويب أخرى",
-  "Outbox.label":
-    "صندوق الصادر: يُكتب التغيير وحدثه في معاملة واحدة في قاعدة البيانات، ثم يقرأ العامل الحدث ويرسل البريد والإشعارات والتحديثات الحية إلى علامات التبويب الأخرى.",
-  "Outbox.transaction": "معاملة واحدة: يُحفظ الاثنان، أو لا يُحفظ أي منهما",
   "Blog.title": "المدونة",
   "Blog.intro": "ما نبنيه، وما نتعلمه في الطريق.",
   "Blog.rssLabel": "اشترك في موجز RSS للمدونة",
@@ -627,24 +592,24 @@ export default {
   "FeaturePageTelegramBot.name": "بوت Telegram",
   "FeaturePageTelegramBot.title": "أضف مصروفاتك وتابع أرصدتك من Telegram",
   "FeaturePageTelegramBot.description":
-    "أضف مصروفًا أو دخلًا من محادثة خاصة على Telegram، واطلب أرصدتك وأرقام هذا الشهر. وتُسجَّل المعاملات في بيانات أسرتك مباشرةً.",
+    "أضف مصروفًا أو دخلًا أو تحويلًا من محادثة خاصة على Telegram، واطلب أرصدتك وأرقام هذا الشهر.",
   "FeaturePageTelegramBot.h1": "هل يمكنني إضافة مصروف من Telegram؟",
   "FeaturePageTelegramBot.answer":
     "نعم. اربط حساب Telegram من ملفك الشخصي في Pursekin، ثم أرسل ‎/expense في محادثة خاصة. يسألك البوت عن المبلغ، ويعرض الحساب والفئة، ويحفظ المعاملة حين تضغط «حفظ».",
-  "FeaturePageTelegramBot.summary": "أضف معاملاتك واطّلع على أرصدتك من محادثة خاصة.",
+  "FeaturePageTelegramBot.summary": "أضف معاملاتك وتحويلاتك واطّلع على أرصدتك من محادثة خاصة.",
   "FeaturePageTelegramBot.how1":
     "في ملفك الشخصي في Pursekin، اضغط «ربط Telegram» وافتح المحادثة. يعمل الرمز مرة واحدة لمدة 10 دقائق، ويذكر البوت حساب المستخدم الذي يخصّه الرمز قبل أن تضغط «ربط».",
   "FeaturePageTelegramBot.how2":
-    "أرسل ‎/expense أو ‎/income فيسألك البوت عن المبلغ. تغيّر الأزرار الحساب أو الفئة، ويسجّل زر «حفظ» المعاملة. أما ‎/balance و‎/month فيعرضان أرقامك دون تغيير أي شيء.",
+    "أرسل ‎/expense أو ‎/income فيسألك البوت عن المبلغ. تغيّر الأزرار الحساب أو الفئة، ويسجّل زر «حفظ» المعاملة. ويسألك ‎/transfer عن الحسابين والمبلغ. أما ‎/balance و‎/month فيعرضان أرقامك دون تغيير أي شيء.",
   "FeaturePageTelegramBot.selfHostQuestion": "هل يعمل البوت على خادم أستضيفه بنفسي؟",
   "FeaturePageTelegramBot.selfHostAnswer":
     "نعم. أنشئ بوتًا عبر BotFather في Telegram، وضع رمزه المميز واسم المستخدم الخاص به وسرّ webhook في إعدادات خادمك. وإلى أن تضيف الرمز المميز يبقى البوت معطّلًا، ويعمل باقي Pursekin دونه.",
   "FeaturePageTelegramBot.groupQuestion": "هل يمكنني استخدام البوت في محادثة جماعية؟",
   "FeaturePageTelegramBot.groupAnswer":
-    "لا. لا تعمل الأوامر ‎/expense و‎/income و‎/balance و‎/month إلا في محادثة خاصة، لأن الرد في مجموعة سيكشف أرقام أسرتك لكل من فيها.",
+    "لا. لا تعمل الأوامر ‎/expense و‎/income و‎/transfer و‎/balance و‎/month إلا في محادثة خاصة، لأن الرد في مجموعة سيكشف أرقام أسرتك لكل من فيها.",
   "FeaturePageTelegramBot.transferQuestion": "هل يمكنني تسجيل تحويل من البوت؟",
   "FeaturePageTelegramBot.transferAnswer":
-    "ليس بعد. يضيف البوت المصروفات والدخل فقط. سجّل التحويل بين الحسابات في تطبيق Pursekin.",
+    "نعم. أرسل ‎/transfer، واختر الحساب الذي يخرج منه المال والحساب الذي يصل إليه، ثم اكتب المبلغ الذي خرج. وإذا اختلفت العملتان، فاكتب المبلغ الذي وصل أو اضغط «استخدام سعر صرف اليوم». ويسجّل زر «حفظ» التحويل بتاريخ اليوم. ولا يستطيع العضو الذي يملك صلاحية العرض فقط تسجيل تحويل.",
   "FeaturePageTelegramBot.voiceQuestion": "هل يمكنني إرسال رسالة صوتية أو صورة إيصال؟",
   "FeaturePageTelegramBot.voiceAnswer":
     "ليس بعد. يقرأ البوت المبالغ المكتوبة وضغطات الأزرار، فلا تضيف الرسالة الصوتية أو الصورة شيئًا.",
@@ -693,10 +658,10 @@ export default {
   "FeaturePage.comingFrom": "هل تنتقل من {name}؟ <compare>اقرأ المقارنة</compare>.",
   "SiteFooter.alternatives": "البدائل",
   "Alternatives.crumb": "البدائل",
-  "Alternatives.title": "مقارنة Pursekin بتطبيقات المال الأخرى",
+  "Alternatives.title": "بدائل مفتوحة المصدر لـ YNAB وMonarch Money",
   "Alternatives.description":
     "مقارنات بين Pursekin وتطبيقات أخرى لإدارة المال. تذكر كل مقارنة أولًا متى تكون الأداة الأخرى الخيار الأفضل، بحقائق موثّقة ومؤرّخة.",
-  "Alternatives.h1": "مقارنة Pursekin بالأدوات التي تعرفها",
+  "Alternatives.h1": "بدائل مفتوحة المصدر لـ YNAB وMonarch Money وغيرهما",
   "Alternatives.lead":
     "تذكر كل صفحة أولًا متى تناسبك الأداة الأخرى أكثر، وتربط كل معلومة عنها بصفحات تلك الأداة نفسها.",
   "Alternative.checked": "تم التحقق في <time>{date}</time>",
@@ -708,6 +673,7 @@ export default {
   "Alternative.demo": "جرّب النسخة التجريبية",
   "Alternative.selfHost": "اقرأ دليل الاستضافة الذاتية",
   "Alternative.all": "كل المقارنات",
+  "Alternative.notify": "السحابة لم تُفتح بعد. <notify>أعلمني عند افتتاحها</notify>",
   "AlternativeYnab.title": "بديل YNAB يدعم عدة عملات",
   "AlternativeYnab.description":
     "يعتمد YNAB عملة واحدة لكل خطة ميزانية. أما Pursekin فيحتفظ بحساباتك بأي عملة، ويحسب مجموع العملات التي يتوفر لها سعر صرف.",
@@ -925,7 +891,7 @@ export default {
     "أي مزيج من العملات، إضافةً إلى البيتكوين والإيثريوم في حساب عملات مشفّرة. تحفظ كل معاملة مبلغها الأصلي بجانب المبلغ المحوَّل، وتظهر المجاميع بالعملة الرئيسية للأسرة. تصل العملات المشفّرة بتحويل من حساب آخر يحفظ المبلغين: ما دُفع وما وصل، وتُحسب في المجاميع بسعر اليوم من CoinGecko مع تاريخه.",
   "HomeFaq.ratesQuestion": "من أين تأتي أسعار الصرف؟",
   "HomeFaq.ratesAnswer":
-    "من البنك المركزي الأوروبي، نجلبها كل يوم عمل عبر Frankfurter، وهي خدمة عامة مجانية. يُظهر كل مجموع محوَّل تاريخ الأسعار التي استخدمها. والعملة التي لا سعر لها تُذكر باسمها وتُستبعد من المجموع، ولا تُحسب أبدًا على أنها 1. قيد البناء الآن.",
+    "من البنك المركزي الأوروبي، نجلبها كل يوم عمل عبر Frankfurter، وهي خدمة عامة مجانية. يُظهر كل مجموع محوَّل تاريخ الأسعار التي استخدمها. والعملة التي لا سعر لها تُذكر باسمها وتُستبعد من المجموع، ولا تُحسب أبدًا على أنها 1.",
   "HomeFaq.bankQuestion": "هل يتصل Pursekin بمصرفي؟",
   "HomeFaq.bankAnswer": "لا. استيراد كشوف الحساب البنكية مخطط له في الإصدار الأول.",
   "HomeFaq.stopsQuestion": "ماذا يحدث إذا توقف تطوير Pursekin؟",
@@ -950,7 +916,7 @@ export default {
   "FeaturesHero.note":
     "النظرة الشهرية على أموالك لم تُبنَ بعد. <status>اطّلع على مرحلة إعادة البناء</status>.",
   "HomeFaq.useAnswer":
-    "ليس بعد. تسجيل الدخول والأُسر والمزامنة والحسابات بأي عملة تعمل، والمعاملات قيد البناء الآن.",
+    "نعم، على خادمك الخاص. الحسابات بأي عملة والدخل والمصروفات والتحويلات والفئات والميزانيات والمعاملات المتكررة تعمل اليوم، وتظهر فورًا لكل أفراد الأسرة. استيراد كشوف الحساب البنكية والسحابة المدفوعة يأتيان لاحقًا.",
   "Catalog.title": "الكتالوج",
   "Catalog.intro": "كل ما نبيعه، مع الأسعار والمقاسات والألوان.",
   "Catalog.categories": "الفئات",
@@ -1011,8 +977,6 @@ export default {
   "FeatureMultiCurrency.fact2": "يُخزَّن المبلغ المحوَّل مرة واحدة، بسعر صرف تاريخه، ولا يُعاد حسابه أبدًا",
   "FeatureMultiCurrency.fact3":
     "العملة التي لا سعر لها تُستبعد من المجموع وتُذكر باسمها، ولا تُحسب صفرًا أبدًا",
-  "FeatureMultiCurrency.notYetBudgets":
-    "أرقام الميزانية المحوّلة من عملة أخرى لا تقول «تقريبًا» ولا تذكر تاريخ السعر بعد",
   "FeatureMultiCurrency.notYetOffline": "أسعار صرف يمكنك قراءتها دون اتصال",
   "FeatureMultiCurrency.code": "اقرأ شيفرة المال",
   "FeatureTransactions.nav": "المعاملات",

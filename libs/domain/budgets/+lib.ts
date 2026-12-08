@@ -450,6 +450,13 @@ export interface BudgetRow {
   percent: number | null
   /** Currencies left out for lack of a rate, in the spending or in a child's limit (R8). */
   leftOut: string[]
+  /**
+   * The newest date of a rate the row's figures used (R6), so a screen can say "about"; `null` when
+   * nothing was converted. Converted spending gives its ledger's `spendingRateDate`, the newest
+   * across the whole ledger's spending rather than this category's alone: an accepted
+   * approximation. A limit summed from children in mixed currencies gives the newest rate it used.
+   */
+  rateDate: string | null
   /** The category's envelope, only in a month the household budgets with envelopes. */
   envelope?: BudgetEnvelope
   /**
@@ -511,11 +518,30 @@ export interface BudgetMonth {
    * figures, so what such an envelope still holds stays in view; one that is all zeros is left out.
    */
   archivedEnvelopes?: ArchivedEnvelope[]
+  /**
+   * The newest of its rows' {@link BudgetRow.rateDate}, `null` when no row converted anything. The
+   * envelope figures have no screen yet, so their conversions do not count here.
+   */
+  rateDate: string | null
+}
+
+/** The latest of `dates`, ISO days, ignoring `null`; `null` when there is none. */
+function newestDate(dates: readonly (string | null)[]): string | null {
+  return dates.reduce<string | null>(
+    (newest, date) => date !== null && (newest === null || date > newest) ? date : newest,
+    null,
+  )
 }
 
 /** An archived category's envelope in an envelope month. */
 export interface ArchivedEnvelope {
   categoryId: string
+  /**
+   * The category's parent when the month lists that parent, so its envelope already holds this
+   * one; `null` for a top-level category or one whose parent is not listed. A copy saved before
+   * this field existed lacks it, and is read as not top-level.
+   */
+  parentId: string | null
   envelope: BudgetEnvelope
 }
 
@@ -548,61 +574,67 @@ export interface BudgetMonthReaders {
  * A parent's limit from its children's (R13). One shared currency is summed as it is. Mixed
  * currencies are each converted to `baseCurrency` at the rate of `rateDate`; a limit with no rate
  * is left out and named, never counted as zero. `null` when nothing could be counted or the sum is
- * past the safe range.
+ * past the safe range. `rateDate` in the result is the newest rate's date the limit used, `null`
+ * with no limit or when nothing was converted.
  */
 async function childrenLimit(
   limits: readonly BudgetLimit[],
   baseCurrency: string,
   rateDate: string,
   rate: EntryRateLookup,
-): Promise<{ limit: BudgetLimit | null; leftOut: string[] }> {
+): Promise<{ limit: BudgetLimit | null; leftOut: string[]; rateDate: string | null }> {
   const currencies = new Set(limits.map((limit) => limit.currency))
   const currency = currencies.size === 1 ? limits[0].currency : baseCurrency
-  const { sum, counted, leftOut } = await limitsSum(limits, currency, rateDate, rate)
+  const summed = await limitsSum(limits, currency, rateDate, rate)
+  const { sum, counted, leftOut } = summed
   const usable = counted > 0 && sum > 0n && sum <= BigInt(Number.MAX_SAFE_INTEGER)
-  return { limit: usable ? { amount: Number(sum), currency } : null, leftOut }
+  return usable
+    ? { limit: { amount: Number(sum), currency }, leftOut, rateDate: summed.rateDate }
+    : { limit: null, leftOut, rateDate: null }
 }
 
 /**
  * `limits` summed in `currency`, each other currency converted at the rate of `rateDate`; a limit
- * with no rate is left out and its currency named, never counted as zero (R8).
+ * with no rate is left out and its currency named, never counted as zero (R8). `rateDate` in the
+ * result is the newest date of a rate used, `null` when none was.
  */
 async function limitsSum(
   limits: readonly BudgetLimit[],
   currency: string,
   rateDate: string,
   rate: EntryRateLookup,
-): Promise<{ sum: bigint; counted: number; leftOut: string[] }> {
+): Promise<{ sum: bigint; counted: number; leftOut: string[]; rateDate: string | null }> {
   const leftOut = new Set<string>()
   let sum = 0n
   let counted = 0
+  let newest: string | null = null
   for (const limit of limits) {
     const converted = await convertLimit(limit, currency, rateDate, rate)
     if (converted === null) {
       leftOut.add(limit.currency)
       continue
     }
-    sum += BigInt(converted)
+    sum += BigInt(converted.amount)
     counted++
+    newest = newestDate([newest, converted.rateDate])
   }
-  return { sum, counted, leftOut: [...leftOut].sort() }
+  return { sum, counted, leftOut: [...leftOut].sort(), rateDate: newest }
 }
 
-/** `limit` in `currency` at the rate of `rateDate`; `null` when there is no rate. */
+/**
+ * `limit` in `currency` at the rate of `rateDate`, with the date of the rate used (`null` in its
+ * own currency); `null` when there is no rate.
+ */
 async function convertLimit(
   limit: BudgetLimit,
   currency: string,
   rateDate: string,
   rate: EntryRateLookup,
-): Promise<number | null> {
-  if (limit.currency === currency) return limit.amount
-  const converted = convertMoney(
-    limit.amount,
-    limit.currency,
-    currency,
-    await rate(limit.currency, currency, rateDate),
-  )
-  return converted.ok ? converted.value : null
+): Promise<{ amount: number; rateDate: string | null } | null> {
+  if (limit.currency === currency) return { amount: limit.amount, rateDate: null }
+  const used = await rate(limit.currency, currency, rateDate)
+  const converted = convertMoney(limit.amount, limit.currency, currency, used)
+  return converted.ok && used ? { amount: converted.value, rateDate: used.date } : null
 }
 
 /**
@@ -659,7 +691,7 @@ export async function assertBudgetFits(
   const allowance = await budgetAllowance(categoryId, input, rate)
   if (allowance) {
     const asked = await convertLimit(limit, allowance.currency, rateDate, rate)
-    if (asked !== null && asked > allowance.amount) {
+    if (asked !== null && asked.amount > allowance.amount) {
       throw new BudgetBoundError("BUDGET_OVER_PARENT", allowance)
     }
   }
@@ -712,9 +744,13 @@ export async function budgetMonth(
 
   const bars = await Promise.all(ordered.map(async (category) => {
     const own = limits.get(category.id)
-    if (own) return { category, limit: own, source: BudgetLimitSource.OWN, leftOut: [] }
+    if (own) {
+      return { category, limit: own, source: BudgetLimitSource.OWN, leftOut: [], rateDate: null }
+    }
     const childLimits = childrenOf(category.id).flatMap((child) => limits.get(child.id) ?? [])
-    if (childLimits.length === 0) return { category, limit: null, source: null, leftOut: [] }
+    if (childLimits.length === 0) {
+      return { category, limit: null, source: null, leftOut: [], rateDate: null }
+    }
     const derived = await childrenLimit(childLimits, baseCurrency, rateDate, readers.rate)
     return { category, ...derived, source: BudgetLimitSource.CHILDREN }
   }))
@@ -730,11 +766,11 @@ export async function budgetMonth(
       currencies.map(async (currency) => [currency, await readers.ledger(currency)] as const),
     ),
   )
-  const rows = bars.map(({ category, limit, source, leftOut }, index): BudgetRow => {
+  const rows = bars.map(({ category, limit, source, leftOut, rateDate }, index): BudgetRow => {
     const currency = limit?.currency ?? baseCurrency
     const ledger = ledgers.get(currency)!
-    const spentIn = (id: string) =>
-      ledger.categories.find((entry) => entry.categoryId === id)?.spending ?? 0
+    const entryOf = (id: string) => ledger.categories.find((entry) => entry.categoryId === id)
+    const spentIn = (id: string) => entryOf(id)?.spending ?? 0
     const archivedChildren = source === BudgetLimitSource.CHILDREN
       ? categories.filter((child) => child.archived && child.parentId === category.id)
       : []
@@ -742,6 +778,9 @@ export async function budgetMonth(
       ? null
       : archivedChildren.reduce((sum, child) => sum - spentIn(child.id), spentIn(category.id))
     const band = limit && spending !== null ? budgetBand(spending, limit.amount) : null
+    // The category's entry includes its children's, archived ones too, so it is converted whenever
+    // an archived child's subtracted spending was.
+    const converted = spending !== null && entryOf(category.id)?.converted === true
     return {
       categoryId: category.id,
       parentId: category.parentId,
@@ -752,6 +791,7 @@ export async function budgetMonth(
       band: band?.band ?? null,
       percent: band?.percent ?? null,
       leftOut: [...new Set([...ledger.leftOut, ...leftOut])].sort(),
+      rateDate: newestDate([rateDate, converted ? ledger.spendingRateDate : null]),
       ...(allowances[index] && { allowance: allowances[index] }),
     }
   })
@@ -763,6 +803,7 @@ export async function budgetMonth(
     rows,
     method: BudgetMethod.LIMITS,
     methodVersion: null,
+    rateDate: newestDate(rows.map((row) => row.rateDate)),
   }
 }
 
@@ -970,8 +1011,11 @@ export async function envelopeMonth(
   }
   const archived = categories.flatMap((category) => {
     const envelope = category.archived ? envelopes.get(category.id) : undefined
+    const parentId = category.parentId !== null && listed.has(category.parentId)
+      ? category.parentId
+      : null
     return envelope && Object.values(envelope).some((figure) => figure !== 0)
-      ? [{ categoryId: category.id, envelope }]
+      ? [{ categoryId: category.id, parentId, envelope }]
       : []
   })
   return {
@@ -1060,7 +1104,7 @@ export interface BudgetWidgetCategory {
 
 /**
  * The budgets widget's answer: exactly what `budget.month` answers for the month, and the names
- * of its rows' categories, which the overview has no other way to read.
+ * of its rows' and archived envelopes' categories, which the overview has no other way to read.
  */
 export interface BudgetWidgetResult {
   budgets: BudgetMonth
@@ -1102,29 +1146,35 @@ export interface BudgetStanding {
  * whose limit is its children's sum is not counted again, as its children are. It is over when its
  * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
  * parent's holds its children's) that holds or moved money this month, or was spent from; it is
- * over when what is available is below zero. Every other budget is on track. The most over comes
- * first: by amount when every over one shares a currency, else by how far past its limit it is.
+ * over when what is available is below zero. An archived category's envelope counts the same way
+ * when it is top-level, so archiving an overspent one hides nothing; a live category whose parent
+ * is such an archived envelope is inside it and not counted again. An archived envelope with no
+ * `parentId`, cached before it had one, is not counted. Every other budget is on track. The most
+ * over comes first: by amount when every over one shares a currency, else by how far past its
+ * limit it is.
  */
 export function budgetStanding(month: BudgetMonth): BudgetStanding {
   const over: (BudgetOver & { limit: number })[] = []
   let total = 0
   let tooLarge = false
   if (month.method === BudgetMethod.ENVELOPES) {
-    const listed = new Set(month.rows.map((row) => row.categoryId))
-    for (const row of month.rows) {
-      const envelope = row.envelope
-      if (!envelope || (row.parentId !== null && listed.has(row.parentId))) continue
+    // A copy cached before `parentId` existed lacks it: read as not top-level, as before.
+    const archived = (month.archivedEnvelopes ?? []).filter((held) => held.parentId === null)
+    const listed = new Set(
+      [...month.rows, ...archived].map((budget) => budget.categoryId),
+    )
+    const live = month.rows.flatMap((row) =>
+      row.envelope && (row.parentId === null || !listed.has(row.parentId))
+        ? [{ categoryId: row.categoryId, envelope: row.envelope }]
+        : []
+    )
+    for (const { categoryId, envelope } of [...live, ...archived]) {
       const { assigned, movedIn, movedOut, available } = envelope
       if (assigned === 0 && movedIn === 0 && movedOut === 0 && available === 0) continue
       total++
       if (available === null) tooLarge = true
       else if (available < 0) {
-        over.push({
-          categoryId: row.categoryId,
-          amount: -available,
-          currency: month.baseCurrency,
-          limit: 0,
-        })
+        over.push({ categoryId, amount: -available, currency: month.baseCurrency, limit: 0 })
       }
     }
   } else {

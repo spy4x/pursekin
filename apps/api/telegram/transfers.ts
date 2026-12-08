@@ -22,6 +22,7 @@ import { type Account, AccountGetQuery, AccountListQuery } from "@domain/account
 import { GroupListQuery, GroupSelectCommand, GroupSelectedQuery } from "@domain/groups"
 import { type Language, LANGUAGES } from "@domain/identity"
 import { amountDecimals } from "@domain/money"
+import { BotEntryKind } from "@domain/transactions"
 import {
   type Transfer,
   TransferCreateCommand,
@@ -150,7 +151,7 @@ const textOf = (ctx: TelegramContext) =>
 
 /** `/transfer`, its buttons and the conversation that reads the typed amounts. */
 export function createTransferCommands(
-  { queryBus, commandBus, store }: EntryDeps,
+  { queryBus, commandBus, store, botEntries }: EntryDeps,
 ): TelegramProduct {
   async function load(
     ctx: TelegramContext,
@@ -426,6 +427,8 @@ export function createTransferCommands(
       )
       stored = found.transfer
     }
+    // Recorded on both paths: an earlier Save may have stored the transfer and failed before this.
+    await botEntries.record(draft.id, BotEntryKind.TRANSFER)
     const text = words.stored({
       sent: money(draft, stored.sentAmount, from.currency),
       from: isolate(from.name),

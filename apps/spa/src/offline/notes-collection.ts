@@ -9,7 +9,8 @@ import type { OutboxStore } from "@spy4x/realtime/outbox"
 import type { NoteItem, NotePage, NotesDependencies } from "../state/notes.ts"
 import { TAGS_COLLECTION } from "./tags-collection.ts"
 import { databasePrefix, type NoteEntry, type NotePayload, type NotesCache } from "./notes-cache.ts"
-import { type DeviceCopy, pullOrKeep } from "./device-copy.ts"
+import { type DeviceCopy, pullOrKeep, withHiddenTags } from "./device-copy.ts"
+import { NOTE_TAG_MAX } from "@domain/notes"
 
 /**
  * The notes adapter: everything that is the notes' own about being offline-writable (ADR 003,
@@ -199,7 +200,7 @@ export function offlineNotes(
           groupId: input.groupId,
           title: input.title,
           body: input.body,
-          tagIds: input.tagIds,
+          tagIds: await withHiddenTags(layer.cache, input, NOTE_TAG_MAX),
         },
         version: input.version,
       })

@@ -27,6 +27,10 @@ e2e/mpa/mvp.mpa.ts
 apps/mpa/components/pricing-ways.tsx
 apps/mpa/components/pricing-demo-plans.tsx
 apps/mpa/components/pricing-demo-plans.test.tsx
+apps/mpa/components/architecture-diagram.tsx
+apps/mpa/components/shot-viewer.tsx
+apps/mpa/islands/shot-lightbox.tsx
+apps/mpa/islands/shot-lightbox.test.ts
 apps/mpa/changelog-overrides.ts
 libs/server/blog/seed-posts/*.md
 libs/server/blog/seed-posts/covers/*

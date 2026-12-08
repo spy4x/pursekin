@@ -3,7 +3,6 @@
 import type { JSX } from "preact"
 import type { Language } from "@domain/identity"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
-import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { useFormat } from "@spy4x/preact-ui/format"
@@ -18,6 +17,7 @@ import {
   audiencePath,
 } from "../../../audience-data.ts"
 import { Band } from "../../../components/band.tsx"
+import { DemoButton } from "../../../components/demo-button.tsx"
 import { LINK, Section } from "../../../components/page-section.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
 import { featurePage, featurePageIn, featurePath } from "../../../features-data.tsx"
@@ -89,25 +89,6 @@ function pageJsonLd(origin: string, page: AudiencePage, language: Language): unk
   ]
 }
 
-/** The page's one filled button: the public demo, counted with the page it was pressed on. */
-function DemoButton({ slug, demo, e2e }: { slug: string; demo: string; e2e: string }) {
-  const { t } = useSite()
-  // Declared apart: `ButtonLinkProps` passes `data-*` through, but an object literal written in
-  // place would fail TypeScript's excess-property check on the hyphenated names.
-  const link = {
-    href: demo,
-    rel: `nofollow`,
-    size: `lg` as const,
-    // `lg` alone is 40 px tall; a touch target needs 44.
-    class: `min-h-11 w-full sm:w-auto`,
-    children: t.t(`AudiencePage.demo`),
-    "data-e2e": e2e,
-    "data-umami-event": `try-demo`,
-    "data-umami-event-from": `for-${slug}`,
-  }
-  return <Button {...link} />
-}
-
 /** The block only this page has, as a paragraph, a list of terms or two columns. */
 function Block({ block }: { block: AudienceBlock }): JSX.Element {
   if (block.kind === `text`) return <p class="text-pretty wrap-anywhere">{block.body}</p>
@@ -172,7 +153,7 @@ function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX
             <p class="font-medium text-pretty" data-e2e="audience-disclaimer">{page.disclaimer}</p>
           )}
           <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <DemoButton slug={page.slug} demo={demo} e2e="audience-demo" />
+            <DemoButton demo={demo} from={`for-${page.slug}`} e2e="audience-demo" />
             <p class="text-sm text-muted">{t.t(`AudiencePage.demoNote`)}</p>
           </div>
           <p class="text-sm text-muted" data-e2e="audience-updated">
@@ -210,7 +191,7 @@ function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX
             />
           </Section>
           <div>
-            <DemoButton slug={page.slug} demo={demo} e2e="audience-demo-end" />
+            <DemoButton demo={demo} from={`for-${page.slug}`} e2e="audience-demo-end" />
           </div>
         </div>
       </article>

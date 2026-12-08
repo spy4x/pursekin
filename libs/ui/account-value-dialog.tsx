@@ -74,7 +74,7 @@ export function AccountValueDialog(props: AccountValueDialogProps): JSX.Element 
       open={open}
       onClose={props.onClose}
       title={liability ? t.t(`AccountValue.titleLiability`) : t.t(`AccountValue.titleAsset`)}
-      cancelLabel={t.t(`AccountEditor.cancel`)}
+      cancelLabel={t.t(`AccountValue.close`)}
       dataE2E="account-value-dialog"
     >
       {account && (

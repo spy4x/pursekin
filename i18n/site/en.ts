@@ -100,26 +100,6 @@ export default {
   "NewsletterOff.lead":
     "To hear when {site} changes, watch its releases on GitHub. Or see what it does today.",
   "NewsletterOff.releases": "Releases on GitHub",
-  "Architecture.webApp": "Web app",
-  "Architecture.website": "Website",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "Worker",
-  "Architecture.mail": "Mail, push",
-  "Architecture.webAppNote": "Preact, in the browser",
-  "Architecture.websiteNote": "Preact, on the server",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "every change",
-  "Architecture.workerNote": "the slow work",
-  "Architecture.mailNote": "and clean-up",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "events, same transaction",
-  "Architecture.caption": "All on one server, behind Traefik, with Valkey and Grafana",
-  "Architecture.captionTop": "All on one server, behind Traefik,",
-  "Architecture.captionBottom": "with Valkey and Grafana",
-  "Architecture.label":
-    "How Seed fits together: the web app and the website call the API, the API writes every change and its events to Postgres, and the worker sends mail and push from those events. Everything runs on one server.",
   "Home.title": "Pursekin: self-hosted multi-currency finance tracker",
   "Home.description":
     "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0; a paid cloud follows. Being rebuilt.",
@@ -291,14 +271,13 @@ export default {
   "FeatureTelegramBot.nav": "Telegram bot",
   "FeatureTelegramBot.title": "Add an expense from a Telegram chat",
   "FeatureTelegramBot.lead":
-    "Link your Telegram account once, then send /expense or /income to add an entry, or /balance and /month to read your figures. The bot acts as you, with your role in the household.",
+    "Link your Telegram account once, then send /expense or /income to add an entry, /transfer to move money between your accounts, or /balance and /month to read your figures. The bot acts as you, with your role in the household.",
   "FeatureTelegramBot.fact1":
     "/expense 12.50 saves at once when your last expense gives the category",
   "FeatureTelegramBot.fact2": "/balance and /month change nothing, and a viewer can use them too",
   "FeatureTelegramBot.fact3":
-    "/expense, /income, /balance and /month work only in a private chat; in a group the bot asks you to message it privately",
+    "/expense, /income, /transfer, /balance and /month work only in a private chat; in a group the bot asks you to message it privately",
   "FeatureTelegramBot.fact4": "Linking takes a one-time code that lasts 10 minutes",
-  "FeatureTelegramBot.notYetTransfer": "Recording a transfer from the bot",
   "FeatureTelegramBot.notYetVoice": "Voice notes and receipt photos that become entries",
   "FeatureTelegramBot.notYetSentences": "Typing a whole sentence instead of a command",
   "FeatureTelegramBot.code": "Read the bot's code",
@@ -366,20 +345,6 @@ export default {
     "T and Enter add a transaction. Ctrl+K then finds a hotel payment from a misspelled word, a Cyrillic word and a wrong-layout word, and Enter opens it.",
   "Loops.shortcutsCaption":
     "Press T to add a transaction and Ctrl+K (⌘K on a Mac) to find one. Search forgives typos, Cyrillic and the wrong keyboard layout.",
-  "Outbox.change": "The change",
-  "Outbox.changeNote": "a note, a member",
-  "Outbox.event": "Its event",
-  "Outbox.eventNote": "an outbox row",
-  "Outbox.workerNote": "drains the outbox",
-  "Outbox.mail": "Mail",
-  "Outbox.mailNote": "codes, notices",
-  "Outbox.push": "Push",
-  "Outbox.pushNote": "phone, desktop",
-  "Outbox.live": "Live",
-  "Outbox.liveNote": "other tabs",
-  "Outbox.label":
-    "The outbox: a change and its event are written in one database transaction; the worker reads the event and sends mail, push notifications and live updates to other tabs.",
-  "Outbox.transaction": "One transaction: both are saved, or neither",
   "Blog.title": "Blog",
   "Blog.intro": "What we are building, and what we learn on the way.",
   "Blog.rssLabel": "Subscribe to the blog's RSS feed",
@@ -649,24 +614,25 @@ export default {
   "FeaturePageTelegramBot.name": "Telegram bot",
   "FeaturePageTelegramBot.title": "Add expenses and check balances from Telegram",
   "FeaturePageTelegramBot.description":
-    "Add an expense or income from a private Telegram chat, and ask for your balances and this month's money. Entries go straight into your household.",
+    "Add expenses, income and transfers from a private Telegram chat, and ask for your balances and this month's money.",
   "FeaturePageTelegramBot.h1": "Can I add an expense from Telegram?",
   "FeaturePageTelegramBot.answer":
     "Yes. Link your Telegram account from your Pursekin profile, then send /expense in a private chat. The bot asks for the amount, shows the account and category, and saves the entry when you press Save.",
-  "FeaturePageTelegramBot.summary": "Add entries and read your balances from a private chat.",
+  "FeaturePageTelegramBot.summary":
+    "Add entries and transfers, and read your balances, from a private chat.",
   "FeaturePageTelegramBot.how1":
     "On your Pursekin profile, press Link Telegram and open the chat. The code lasts 10 minutes and works once, and the bot names the account it belongs to before you press Link.",
   "FeaturePageTelegramBot.how2":
-    "Send /expense or /income and the bot asks for the amount. Buttons change the account or the category, and Save writes the entry. /balance and /month read your figures and change nothing.",
+    "Send /expense or /income and the bot asks for the amount. Buttons change the account or the category, and Save writes the entry. /transfer asks for the two accounts and the amount. /balance and /month read your figures and change nothing.",
   "FeaturePageTelegramBot.selfHostQuestion": "Does the bot work on a server I host myself?",
   "FeaturePageTelegramBot.selfHostAnswer":
     "Yes. Create a bot with Telegram's BotFather, then put its token, its username and a webhook secret in your server's settings. Until a token is set, the bot stays off and the rest of Pursekin works without it.",
   "FeaturePageTelegramBot.groupQuestion": "Can I use the bot in a group chat?",
   "FeaturePageTelegramBot.groupAnswer":
-    "No. /expense, /income, /balance and /month work only in a private chat, because a reply would show your household's figures to everyone in the group.",
+    "No. /expense, /income, /transfer, /balance and /month work only in a private chat, because a reply would show your household's figures to everyone in the group.",
   "FeaturePageTelegramBot.transferQuestion": "Can I record a transfer from the bot?",
   "FeaturePageTelegramBot.transferAnswer":
-    "Not yet. The bot adds expenses and income. Record a transfer between accounts in the Pursekin app.",
+    "Yes. Send /transfer, pick the account the money leaves and the one it reaches, and type the amount that left. Between two currencies, type the amount that arrived or press Use the day's rate. Save records the transfer, dated today. A member who can only view the household cannot record one.",
   "FeaturePageTelegramBot.voiceQuestion": "Can I send a voice note or a receipt photo?",
   "FeaturePageTelegramBot.voiceAnswer":
     "Not yet. The bot reads typed amounts and button presses, so a voice note or a photo adds nothing.",
@@ -717,10 +683,10 @@ export default {
   "FeaturePage.comingFrom": "Coming from {name}? <compare>Read the comparison</compare>.",
   "SiteFooter.alternatives": "Alternatives",
   "Alternatives.crumb": "Alternatives",
-  "Alternatives.title": "Pursekin compared with other finance trackers",
+  "Alternatives.title": "Open-source YNAB and Monarch Money alternatives",
   "Alternatives.description":
     "Side-by-side comparisons of Pursekin with other money trackers. Each names when the other tool is the better pick, with sourced, dated facts.",
-  "Alternatives.h1": "Pursekin compared with the tools you know",
+  "Alternatives.h1": "Open-source alternatives to YNAB, Monarch Money and more",
   "Alternatives.lead":
     "Each page says first when the other tool suits you better, and links every fact about it to that tool's own pages.",
   "Alternative.checked": "Checked on <time>{date}</time>",
@@ -732,6 +698,7 @@ export default {
   "Alternative.demo": "Try the demo",
   "Alternative.selfHost": "Read the self-hosting guide",
   "Alternative.all": "All comparisons",
+  "Alternative.notify": "The cloud is not open yet. <notify>Hear when it opens</notify>",
   "AlternativeYnab.title": "YNAB alternative for multiple currencies",
   "AlternativeYnab.description":
     "YNAB keeps one currency per plan. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
@@ -952,13 +919,13 @@ export default {
   "HomeWays.cloudText": "Not open yet. The same code, run for you, as a paid plan.",
   "HomeFaq.useQuestion": "Can I use Pursekin today?",
   "HomeFaq.useAnswer":
-    "Not yet. Sign-in, households, sync and accounts in any currency work; transactions are being built now.",
+    "Yes, on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets and repeating entries work today, synced live for everyone in the household. Bank statement import and the paid cloud come later.",
   "HomeFaq.currencyQuestion": "Which currencies does it handle?",
   "HomeFaq.currencyAnswer":
     "Any mix of currencies, plus Bitcoin and Ethereum held in a crypto account. Each transaction keeps its original amount next to the converted one, and totals show in the household's main currency. Coins arrive with a transfer from another account that keeps both amounts, what was paid and what came in, and totals value them at today's CoinGecko price, with its date.",
   "HomeFaq.ratesQuestion": "Where do the exchange rates come from?",
   "HomeFaq.ratesAnswer":
-    "From the European Central Bank, fetched each working day through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1. Being built now.",
+    "From the European Central Bank, fetched each working day through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1.",
   "HomeFaq.bankQuestion": "Does Pursekin connect to my bank?",
   "HomeFaq.bankAnswer": "No. Bank statement import is planned for the first version.",
   "HomeFaq.stopsQuestion": "What happens if Pursekin stops?",
@@ -1027,8 +994,6 @@ export default {
     "A converted amount is stored once, at the rate of its own date, and never rewritten",
   "FeatureMultiCurrency.fact3":
     "A currency with no rate is left out of a total and named, never counted as 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Budget figures converted from another currency don't say “about” or the rate's date yet",
   "FeatureMultiCurrency.notYetOffline": "Exchange rates you can read with no network",
   "FeatureMultiCurrency.code": "Read the money domain",
   "FeatureTransactions.nav": "Transactions",

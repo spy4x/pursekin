@@ -3,6 +3,8 @@ import {
   assertCanReadTransactions,
   assertCanWriteTransactions,
   categoryWidgetResult,
+  monthWidgetDays,
+  monthWidgetResult,
   TRANSACTION_DELETED_LIST_MAX,
   type TransactionCategoryWidgetQuery,
   TransactionCreateCommand,
@@ -13,6 +15,7 @@ import {
   TransactionLatestQuery,
   TransactionLedgerQuery,
   TransactionListDeletedQuery,
+  type TransactionMonthWidgetQuery,
   type TransactionRepository,
   type TransactionRequestFields,
   TransactionRestoreCommand,
@@ -271,5 +274,34 @@ export function createTransactionCategoryWidgetHandler(
       categories.list(data.groupId),
     ])
     return categoryWidgetResult(ledger, named)
+  }
+}
+
+/**
+ * "Spending so far" on the overview: one ledger per day from the first of last month to today,
+ * through the repository's `ledgerDays`, run into totals by {@link monthWidgetResult}. Today is the
+ * household's (R14), as a new entry's date is, so a member whose device sits in another zone sees
+ * the household's month; the overview's range and zone are checked and otherwise unused. Last
+ * month is drawn only when the household's first entry is dated before this month. A stranger is
+ * told the household does not exist before anything is read.
+ */
+export function createTransactionMonthWidgetHandler(
+  { transactions, groups, settings, now }: TransactionLedgerDependencies,
+): QueryHandler<TransactionMonthWidgetQuery> {
+  return async ({ data }) => {
+    assertCanReadTransactions(await groups.roleOf(data.groupId, data.actor.userId))
+    const zone = groupTimeZone({ timeZone: await transactions.timeZoneOf(data.groupId) })
+    const today = isoDateInTz(now(), zone)
+    const { from, monthStart } = monthWidgetDays(today)
+    const { baseCurrency } = await settings.get(data.groupId)
+    const [ledgers, first] = await Promise.all([
+      transactions.ledgerDays(data.groupId, baseCurrency, from, today),
+      transactions.firstDate(data.groupId),
+    ])
+    return monthWidgetResult(ledgers, {
+      currency: baseCurrency,
+      today,
+      previous: first !== null && first < monthStart,
+    })
   }
 }

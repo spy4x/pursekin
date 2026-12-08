@@ -262,6 +262,20 @@ describe("the transfers queue", () => {
     expect((await cache.readTransfers(groupId)).map((row) => row.id)).toEqual(["tr-new"])
   })
 
+  it("drops a transfer deleted offline from the device once the server takes the delete", async () => {
+    const { dependencies, state, cache, transfers } = harness()
+    await cache.putTransfer(transfer("tr-1"))
+    state.online = false
+    await dependencies.delete({ groupId, id: "tr-1", version: 1 })
+    state.online = true
+
+    await transfers.outbox.flush()
+
+    expect(transfers.outbox.entries()).toEqual([])
+    expect(await cache.readTransfers(groupId)).toEqual([])
+    expect(await dependencies.fetchList(groupId)).toEqual([])
+  })
+
   it("takes back a delete still on the device without asking the server", async () => {
     const { dependencies, state, cache, restored } = harness()
     await cache.putTransfer(transfer("tr-1"))

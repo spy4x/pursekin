@@ -125,6 +125,15 @@ describe("AccountValueDialog", () => {
     expect(find("[data-e2e=account-value-submit]").textContent).toBe("Update balance")
   })
 
+  it("names the × button Close, so Cancel names only the footer button", async () => {
+    await draw()
+
+    const names = [...document.querySelectorAll("button")]
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+    expect(names.filter((name) => name === "Cancel")).toHaveLength(1)
+    expect(names).toContain("Close")
+  })
+
   it("disables Update and says why while offline", async () => {
     await draw({ offline: true })
 

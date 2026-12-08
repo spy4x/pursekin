@@ -9,6 +9,7 @@ import { formatMoney } from "@spy4x/platform/universal/money"
 import { currentPeriod, periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
 import { type BudgetActions, BudgetsScreen } from "@ui/budgets-screen.tsx"
 import { useAppText } from "@ui/i18n.ts"
+import { singleKeys } from "@platform/shortcuts.ts"
 import { billingStore } from "../state/billing.ts"
 import { budgetsStore } from "../state/budgets.ts"
 import { categoriesStore } from "../state/categories.ts"
@@ -103,6 +104,7 @@ export function BudgetsView() {
       month={month}
       now={now}
       timeZone={timeZone}
+      singleKeys={singleKeys.on.value}
       onMonth={(next) => groupId && void store.open(groupId, next)}
       budgets={store.groupId.value === groupId ? store.budgets.value : null}
       categories={categoriesStore.categories.value.map(categoryRow)}
