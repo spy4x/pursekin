@@ -1953,6 +1953,7 @@ export default {
   "AccountEditor.assetHint": "What it is worth today. You can update the value any time.",
   "AccountValue.titleAsset": "Update value",
   "AccountValue.titleLiability": "Update balance",
+  "AccountValue.close": "Close",
   "AccountValue.assetHint":
     "What it is worth today. Only the balance changes: no income or expense is recorded.",
   "AccountValue.liabilityHint":

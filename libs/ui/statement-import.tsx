@@ -210,6 +210,7 @@ function OptionsForm({ data, value, onChange, disabled }: OptionsFormProps): JSX
       <Field
         id="statement-income-category"
         label={t.t(`ImportStatement.incomeCategory`)}
+        hint={t.t(`ImportStatement.categoryHint`)}
         required
       >
         <select

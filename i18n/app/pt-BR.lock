@@ -75,6 +75,7 @@ AccountSpreadsheet.type	baaddf70fb5d432b
 AccountValue.archived	05d11bea48924c74
 AccountValue.assetHint	4098a564e09d2f48
 AccountValue.change	b8fb169f8474af6d
+AccountValue.close	7d9eb7acb13e2462
 AccountValue.conflict	6eb687aed88fd512
 AccountValue.done	7c24a8ef276da82f
 AccountValue.doneLiability	f101fa8ff7ca1868

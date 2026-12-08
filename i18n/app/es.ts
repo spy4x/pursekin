@@ -2617,6 +2617,7 @@ export default {
   "AccountEditor.assetHint": "Lo que vale hoy. Puedes actualizar el valor cuando quieras.",
   "AccountValue.titleAsset": "Actualizar valor",
   "AccountValue.titleLiability": "Actualizar saldo",
+  "AccountValue.close": "Cerrar",
   "AccountValue.assetHint":
     "Lo que vale hoy. Solo cambia el saldo: no se registra ningún ingreso ni gasto.",
   "AccountValue.liabilityHint":

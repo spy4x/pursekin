@@ -2536,6 +2536,7 @@ export default {
   "AccountEditor.assetHint": "Was es heute wert ist. Du kannst den Wert jederzeit aktualisieren.",
   "AccountValue.titleAsset": "Wert aktualisieren",
   "AccountValue.titleLiability": "Saldo aktualisieren",
+  "AccountValue.close": "Schließen",
   "AccountValue.assetHint":
     "Was es heute wert ist. Nur der Saldo ändert sich: Es wird keine Einnahme und keine Ausgabe erfasst.",
   "AccountValue.liabilityHint":

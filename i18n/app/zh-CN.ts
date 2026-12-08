@@ -2124,6 +2124,7 @@ export default {
   "AccountEditor.assetHint": "它今天值多少。估值随时可以更新。",
   "AccountValue.titleAsset": "更新估值",
   "AccountValue.titleLiability": "更新余额",
+  "AccountValue.close": "关闭",
   "AccountValue.assetHint": "它今天值多少。只改变余额，不记录收入或支出。",
   "AccountValue.liabilityHint": "欠款填负数，例如 −1,200。只改变余额，不记录收入或支出。",
   "AccountValue.change": "变化：{change}，原为 {from}",

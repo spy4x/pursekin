@@ -190,6 +190,13 @@ const noErrors: TransactionEditorErrors = {
   plan: null,
 }
 
+/** A fixed locale for a date in words: the default follows the machine, and CI's differs. */
+const britishFormat = createFormatters({
+  locale: `en-GB`,
+  timeZone: `Europe/Berlin`,
+  hourCycle: `h23`,
+})
+
 const editorDefaults: TransactionEditorScreenProps = {
   group: home,
   loading: false,
@@ -662,20 +669,54 @@ describe("TransactionEditorScreen", () => {
 
   it("asks for the account amount, required, when the server has no rate for the date", async () => {
     await mount(
-      <TransactionEditorScreen
-        {...editorDefaults}
-        value={{ ...editorDefaults.value, currency: "USD", amount: 2000 }}
-        errors={{ ...noErrors, noRate: true }}
-      />,
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen
+          {...editorDefaults}
+          value={{ ...editorDefaults.value, currency: "USD", amount: 2000 }}
+          errors={{ ...noErrors, noRate: true }}
+        />
+      </FormatContext.Provider>,
     )
     const field = document.querySelector("[data-e2e=transaction-account-amount-field]")!
     expect(text(field)).toContain(
-      "There's no exchange rate for USD on 2026-11-13 yet. Type what Wallet was charged in EUR.",
+      "There's no exchange rate for USD on 13 November 2026 yet. Type what Wallet was charged in EUR.",
     )
     // The hint would tell the person to leave the field empty, which the error just refused.
     expect(text(field)).not.toContain("Leave it empty")
     expect(field.querySelector("input")?.required).toBe(true)
     expect(field.querySelector("label [aria-hidden=true]")?.textContent).toBe("*")
+  })
+
+  it("writes the date in words in the hint of a new foreign-currency entry, never as 2026-11-13", async () => {
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen
+          {...editorDefaults}
+          value={{ ...editorDefaults.value, currency: "USD", amount: 2000 }}
+        />
+      </FormatContext.Provider>,
+    )
+    expect(text(document.querySelector("[data-e2e=transaction-account-amount-field]")))
+      .toContain("convert at the rate of 13 November 2026.")
+  })
+
+  it("writes the date in words in a converted entry's rate hint, never as 2026-11-12", async () => {
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen
+          {...editorDefaults}
+          transaction={train}
+          value={{
+            ...editorDefaults.value,
+            amount: 2000,
+            currency: "USD",
+            date: train.date,
+          }}
+        />
+      </FormatContext.Provider>,
+    )
+    expect(text(document.querySelector("[data-e2e=transaction-account-amount-field]")))
+      .toContain("Converted at the rate of 12 November 2026:")
   })
 
   it("lists expense categories under Refund on an income", async () => {

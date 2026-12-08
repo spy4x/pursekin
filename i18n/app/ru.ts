@@ -2710,6 +2710,7 @@ export default {
   "AccountEditor.assetHint": "Сколько это стоит сегодня. Стоимость можно обновить в любой момент.",
   "AccountValue.titleAsset": "Обновить стоимость",
   "AccountValue.titleLiability": "Обновить остаток",
+  "AccountValue.close": "Закрыть",
   "AccountValue.assetHint":
     "Сколько это стоит сегодня. Меняется только баланс: ни доход, ни расход не записывается.",
   "AccountValue.liabilityHint":
