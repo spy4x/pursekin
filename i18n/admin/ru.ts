@@ -2515,6 +2515,7 @@ export default {
     "Каждый запрос даёт цену одной криптовалюты, раз в день. {date} счёт начнётся заново.",
   "AdminRates.coinsCapped": "Месячный лимит исчерпан: до {date} цен криптовалют не будет.",
   "AdminRates.coinsCredit": "Данные предоставлены CoinGecko",
+  "AdminRates.coinOld": "Сегодня не обновлялась",
   "AdminAuditEvent.categoryCreated": "Добавлена категория",
   "AdminAuditEvent.categoryUpdated": "Изменена категория",
   "AdminAuditEvent.categoryArchived": "Категория убрана в архив",
@@ -2698,7 +2699,7 @@ export default {
   "AdminNav.goals": "Цели накоплений",
   "AdminGoals.title": "Цели накоплений",
   "AdminGoals.subtitle":
-    "Как семьи используют цели накоплений. Только числа: без названий, сумм, валют и дат.",
+    "Как семьи используют цели накоплений. Только числа: без названий целей, сумм, валют и дат.",
   "AdminGoals.retry": "Повторить",
   "AdminGoals.loading": "Загружаем цифры",
   "AdminGoals.none": "Целей накоплений пока нет",

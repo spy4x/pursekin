@@ -681,6 +681,8 @@ describe("TransactionEditorScreen", () => {
     expect(text(field)).toContain(
       "There's no exchange rate for USD on 13 November 2026 yet. Type what Wallet was charged in EUR.",
     )
+    // The hint would tell the person to leave the field empty, which the error just refused.
+    expect(text(field)).not.toContain("Leave it empty")
     expect(field.querySelector("input")?.required).toBe(true)
     expect(field.querySelector("label [aria-hidden=true]")?.textContent).toBe("*")
   })

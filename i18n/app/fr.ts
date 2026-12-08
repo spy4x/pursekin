@@ -2783,6 +2783,23 @@ export default {
     "many": "Et {count} autres catégories",
     "other": "Et {count} autres catégories",
   },
+  "MoneyWidgets.monthTitle": "Dépenses de ce mois",
+  "MoneyWidgets.monthLoading": "Chargement des dépenses de ce mois…",
+  "MoneyWidgets.monthError": "Les dépenses de ce mois n'ont pas pu être chargées.",
+  "MoneyWidgets.monthEmpty": "Aucune dépense ce mois-ci pour l'instant",
+  "MoneyWidgets.monthSoFar": "Au {date}, vous avez dépensé {amount}.",
+  "MoneyWidgets.monthLess":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins qu'au {previous}.",
+  "MoneyWidgets.monthMore":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus qu'au {previous}.",
+  "MoneyWidgets.monthSame": "Au {date}, vous avez dépensé {amount}, autant qu'au {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins que sur tout le mois de {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus que sur tout le mois de {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Au {date}, vous avez dépensé {amount}, autant que sur tout le mois de {month}.",
+  "MoneyWidgets.monthDay": "Jour du mois",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Chargement des budgets…",
   "BudgetWidgets.error": "Impossible de charger les budgets.",
@@ -2792,31 +2809,31 @@ export default {
     "other": "Les {count} budgets sont dans les clous.",
   },
   "BudgetWidgets.oneOver": {
-    "one": "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "many": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "other": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
+    "other": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
   },
   "BudgetWidgets.moreOver": {
     "one":
-      "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "many":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
   },
   "BudgetWidgets.oneOverAbout": {
-    "one": "{onTrack} budget sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
-    "many": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
   },
   "BudgetWidgets.moreOverAbout": {
     "one":
-      "{onTrack} budget sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
     "many":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
   },
   "BudgetWidgets.none": "Aucun budget pour {month}.",
   "BudgetWidgets.setLink": "Définir un budget",
@@ -3423,6 +3440,11 @@ export default {
   "Transactions.transfers": "Virements",
   "Search.newTransfer": "Nouveau virement",
   "Search.importStatement": "Importer un relevé",
+  "Transfers.count": {
+    "one": "{count} virement",
+    "many": "{count} virements",
+    "other": "{count} virements",
+  },
   "Transfers.new": "Nouveau virement",
   "Transfers.empty": "Aucun virement à ces dates",
   "Transfers.emptyHint":

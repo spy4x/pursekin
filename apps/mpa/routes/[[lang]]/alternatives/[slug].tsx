@@ -13,6 +13,7 @@ import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { Band } from "../../../components/band.tsx"
+import { DemoButton } from "../../../components/demo-button.tsx"
 import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
 import {
   type Alternative,
@@ -61,7 +62,11 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(t, ctx.state.webAppOrigin, page, language),
         }}
       >
-        <AlternativeBody page={page} demo={demoHref(ctx.state)} />
+        <AlternativeBody
+          page={page}
+          demo={demoHref(ctx.state)}
+          newsletter={ctx.state.newsletter}
+        />
       </SiteFrame>,
     )
   },
@@ -112,7 +117,9 @@ const SECTIONS = [
  * stay on the other tool, the table, the other tools, the way over, the questions, then the next
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
-function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): JSX.Element {
+function AlternativeBody(
+  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
   const label = (id: (typeof SECTIONS)[number][0]) =>
@@ -155,11 +162,10 @@ function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): J
               }, { date: format.date(STATUS_UPDATED) })}
             </span>
           </p>
-          <p>
-            <a href={demo} rel="nofollow" class={LINK} data-e2e="alternative-demo">
-              {t.t(`FeaturePage.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
-            </a>
-          </p>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <DemoButton demo={demo} from={`alternative-${page.slug}`} e2e="alternative-demo" />
+            <p class="text-sm text-muted">{t.t(`AudiencePage.demoNote`)}</p>
+          </div>
         </header>
         <div class="mt-8 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0">
           <OnThisPage
@@ -206,14 +212,19 @@ function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): J
           </Section>
         </div>
       </article>
-      <NextSteps page={page} demo={demo} />
+      <NextSteps page={page} demo={demo} newsletter={newsletter} />
     </>
   )
 }
 
-/** The demo and the self-hosting guide, the feature pages the comparison is about, every comparison. */
-function NextSteps({ page, demo }: { page: Alternative; demo: string }): JSX.Element {
-  const { t, language, href } = useSite()
+/**
+ * The demo and the self-hosting guide, while the newsletter is on a way to hear when the cloud
+ * opens (the footer's form), the feature pages the comparison is about, every comparison.
+ */
+function NextSteps(
+  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+): JSX.Element {
+  const { t, language, href, rich } = useSite()
   const features = page.features.map((slug) => featurePageIn(t, featurePage(slug)!))
   return (
     <Band id="next-steps" labelledBy="next-steps-title">
@@ -227,6 +238,15 @@ function NextSteps({ page, demo }: { page: Alternative; demo: string }): JSX.Ele
             {t.t(`Alternative.selfHost`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
         </p>
+        {newsletter && (
+          <p class="text-pretty" data-e2e="alternative-notify">
+            {rich(`Alternative.notify`, {
+              notify: (text) => (
+                <a href="#footer-news" class="text-primary underline underline-offset-4">{text}</a>
+              ),
+            })}
+          </p>
+        )}
         <div class="grid gap-6 lg:grid-cols-2">
           {features.map((feature) => (
             <FeatureCard

@@ -1260,6 +1260,18 @@ MoneyWidgets.incomeLoading	ce9b23341bcdb7a7
 MoneyWidgets.incomeNone	057dc055e0adb5d6
 MoneyWidgets.incomeTitle	51595db919140d6d
 MoneyWidgets.incomeTooLarge	aff65a22267a300e
+MoneyWidgets.monthDay	0d3c19009f3f0824
+MoneyWidgets.monthEmpty	45c62d72be7240bc
+MoneyWidgets.monthError	7d61e7a6f30c4301
+MoneyWidgets.monthLess	68b19429ac1964f6
+MoneyWidgets.monthLessWhole	a1abddef48024bf6
+MoneyWidgets.monthLoading	a31c676f34ee4db6
+MoneyWidgets.monthMore	3949b126c203993e
+MoneyWidgets.monthMoreWhole	37e117d44bd15dce
+MoneyWidgets.monthSame	3188c105e46f04aa
+MoneyWidgets.monthSameWhole	cd3e4f834859c94d
+MoneyWidgets.monthSoFar	45d700bddd16d026
+MoneyWidgets.monthTitle	8b257b8820841492
 MoneyWidgets.netError	779209783e951a2d
 MoneyWidgets.netEven	508fcb51f17dee0b
 MoneyWidgets.netEvenAbout	38e2eecad2e42cbb
@@ -2470,6 +2482,7 @@ TransferToasts.restored	2c01ad436fa62372
 TransferToasts.restoredTitle	f99ab9507bd7dc43
 TransferToasts.saved	12847b2458d28e7e
 TransferToasts.savedTitle	23fee696aaf956ee
+Transfers.count	44d61ddf2c282781
 Transfers.empty	42378d151554fd56
 Transfers.emptyHint	283cd6669b4a7db8
 Transfers.new	dfde42c390832b91

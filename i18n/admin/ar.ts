@@ -2622,6 +2622,7 @@ export default {
     "كل طلب يجلب سعر عملة رقمية واحدة، مرة في اليوم. يبدأ العدّ من جديد في {date}.",
   "AdminRates.coinsCapped": "بلغ الحد الشهري. لا أسعار للعملات الرقمية حتى {date}.",
   "AdminRates.coinsCredit": "البيانات مقدّمة من CoinGecko",
+  "AdminRates.coinOld": "لم يُحدَّث اليوم",
   "AdminAuditEvent.categoryCreated": "أُضيفت فئة",
   "AdminAuditEvent.categoryUpdated": "غُيّرت فئة",
   "AdminAuditEvent.categoryArchived": "أُرشفت فئة",
@@ -2826,7 +2827,7 @@ export default {
   "AdminNav.goals": "أهداف الادخار",
   "AdminGoals.title": "أهداف الادخار",
   "AdminGoals.subtitle":
-    "كيف تستخدم الأُسر أهداف الادخار. أعداد فقط: لا أسماء ولا مبالغ ولا عملات ولا تواريخ.",
+    "كيف تستخدم الأُسر أهداف الادخار. أعداد فقط: لا أسماء أهداف ولا مبالغ ولا عملات ولا تواريخ.",
   "AdminGoals.retry": "إعادة المحاولة",
   "AdminGoals.loading": "جارٍ تحميل الأعداد",
   "AdminGoals.none": "لا أهداف ادخار بعد",

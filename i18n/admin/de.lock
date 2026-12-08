@@ -1234,7 +1234,7 @@ AdminGoals.reached	1dfd43176a2c20eb
 AdminGoals.reachedCount	871fac44695e4639
 AdminGoals.reachedHint	cf028ebe8e25fc48
 AdminGoals.retry	d8b8392e2c542950
-AdminGoals.subtitle	0b670d95ef790da6
+AdminGoals.subtitle	2f68f3e31f832a6b
 AdminGoals.title	17ba2a1698eb41c5
 AdminGoals.topHouseholds	d357087bd8f6fee2
 AdminGroup.about	6d5bd482f01b4f53
@@ -1667,6 +1667,7 @@ AdminPreferences.zoneSignedUp	02823cafa830bcf6
 AdminRates.coinCalls	9018115bd820fc57
 AdminRates.coinCallsHint	4aacd10081197d10
 AdminRates.coinFetched	f45094d59e2fd016
+AdminRates.coinOld	8e905bf8683c28e7
 AdminRates.coinPrice	60738f9db53d244f
 AdminRates.coinsCapped	604ffc96dfabf35b
 AdminRates.coinsCredit	41241791667d1bc9

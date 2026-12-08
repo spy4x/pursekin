@@ -2372,6 +2372,7 @@ export default {
     "Jeder Aufruf liefert den Preis einer Krypto, einmal am Tag. Die Zählung beginnt am {date} neu.",
   "AdminRates.coinsCapped": "Das Monatslimit ist erreicht. Keine Krypto-Preise bis {date}.",
   "AdminRates.coinsCredit": "Daten bereitgestellt von CoinGecko",
+  "AdminRates.coinOld": "Heute nicht aktualisiert",
   "AdminAuditEvent.categoryCreated": "Kategorie hinzugefügt",
   "AdminAuditEvent.categoryUpdated": "Kategorie geändert",
   "AdminAuditEvent.categoryArchived": "Kategorie archiviert",
@@ -2514,7 +2515,7 @@ export default {
   "AdminNav.goals": "Sparziele",
   "AdminGoals.title": "Sparziele",
   "AdminGoals.subtitle":
-    "Wie Haushalte Sparziele nutzen. Nur Zahlen: keine Namen, Beträge, Währungen oder Daten.",
+    "Wie Haushalte Sparziele nutzen. Nur Zahlen: keine Zielnamen, Beträge, Währungen oder Daten.",
   "AdminGoals.retry": "Erneut versuchen",
   "AdminGoals.loading": "Zahlen werden geladen",
   "AdminGoals.none": "Noch keine Sparziele",

@@ -2221,6 +2221,7 @@ export default {
     "1回の呼び出しで1つの暗号資産の価格を1日1回取得します。カウントは{date}にリセットされます。",
   "AdminRates.coinsCapped": "月間上限に達しました。{date}まで暗号資産の価格は取得されません。",
   "AdminRates.coinsCredit": "データ提供: CoinGecko",
+  "AdminRates.coinOld": "本日は未更新",
   "AdminAuditEvent.categoryCreated": "カテゴリを追加",
   "AdminAuditEvent.categoryUpdated": "カテゴリを変更",
   "AdminAuditEvent.categoryArchived": "カテゴリをアーカイブ",
@@ -2342,7 +2343,7 @@ export default {
   "AdminNav.goals": "貯蓄目標",
   "AdminGoals.title": "貯蓄目標",
   "AdminGoals.subtitle":
-    "世帯での貯蓄目標の使われ方。件数のみで、名前・金額・通貨・日付は表示しません。",
+    "世帯での貯蓄目標の使われ方。件数のみで、目標名・金額・通貨・日付は表示しません。",
   "AdminGoals.retry": "再試行",
   "AdminGoals.loading": "件数を読み込み中",
   "AdminGoals.none": "貯蓄目標はまだありません",

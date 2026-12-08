@@ -2695,6 +2695,23 @@ export default {
     "many": "E mais {count} categorias",
     "other": "E mais {count} categorias",
   },
+  "MoneyWidgets.monthTitle": "Gastos deste mês",
+  "MoneyWidgets.monthLoading": "Carregando os gastos deste mês…",
+  "MoneyWidgets.monthError": "Não foi possível carregar os gastos deste mês.",
+  "MoneyWidgets.monthEmpty": "Nenhum gasto neste mês ainda",
+  "MoneyWidgets.monthSoFar": "Até {date} você gastou {amount}.",
+  "MoneyWidgets.monthLess":
+    "Até {date} você gastou {amount}, {difference} a menos do que até {previous}.",
+  "MoneyWidgets.monthMore":
+    "Até {date} você gastou {amount}, {difference} a mais do que até {previous}.",
+  "MoneyWidgets.monthSame": "Até {date} você gastou {amount}, o mesmo que até {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Até {date} você gastou {amount}, {difference} a menos do que em todo o mês de {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Até {date} você gastou {amount}, {difference} a mais do que em todo o mês de {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Até {date} você gastou {amount}, o mesmo que em todo o mês de {month}.",
+  "MoneyWidgets.monthDay": "Dia do mês",
   "BudgetWidgets.title": "Orçamentos",
   "BudgetWidgets.loading": "Carregando os orçamentos…",
   "BudgetWidgets.error": "Não foi possível carregar os orçamentos.",
@@ -3313,6 +3330,11 @@ export default {
   "Transactions.transfers": "Transferências",
   "Search.newTransfer": "Nova transferência",
   "Search.importStatement": "Importar extrato",
+  "Transfers.count": {
+    "one": "{count} transferência",
+    "many": "{count} de transferências",
+    "other": "{count} transferências",
+  },
   "Transfers.new": "Nova transferência",
   "Transfers.empty": "Nenhuma transferência nessas datas",
   "Transfers.emptyHint":

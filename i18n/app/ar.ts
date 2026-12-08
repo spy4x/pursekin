@@ -2914,6 +2914,24 @@ export default {
     "many": "و{count} فئة أخرى",
     "other": "و{count} فئة أخرى",
   },
+  "MoneyWidgets.monthTitle": "مصروفات هذا الشهر",
+  "MoneyWidgets.monthLoading": "جارٍ تحميل مصروفات هذا الشهر…",
+  "MoneyWidgets.monthError": "تعذّر تحميل مصروفات هذا الشهر.",
+  "MoneyWidgets.monthEmpty": "لا مصروفات في هذا الشهر حتى الآن",
+  "MoneyWidgets.monthSoFar": "حتى {date} أنفقت {amount}.",
+  "MoneyWidgets.monthLess":
+    "حتى {date} أنفقت {amount}، أي أقل بمقدار {difference} مما أنفقته حتى {previous}.",
+  "MoneyWidgets.monthMore":
+    "حتى {date} أنفقت {amount}، أي أكثر بمقدار {difference} مما أنفقته حتى {previous}.",
+  "MoneyWidgets.monthSame":
+    "حتى {date} أنفقت {amount}، وهو المبلغ نفسه الذي أنفقته حتى {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "حتى {date} أنفقت {amount}، أي أقل بمقدار {difference} مما أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthMoreWhole":
+    "حتى {date} أنفقت {amount}، أي أكثر بمقدار {difference} مما أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthSameWhole":
+    "حتى {date} أنفقت {amount}، وهو المبلغ نفسه الذي أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthDay": "يوم الشهر",
   "BudgetWidgets.title": "الميزانيات",
   "BudgetWidgets.loading": "جارٍ تحميل الميزانيات…",
   "BudgetWidgets.error": "تعذّر تحميل الميزانيات.",
@@ -3573,6 +3591,14 @@ export default {
   "Transactions.transfers": "التحويلات",
   "Search.newTransfer": "تحويل جديد",
   "Search.importStatement": "استيراد كشف حساب",
+  "Transfers.count": {
+    "zero": "لا تحويلات",
+    "one": "تحويل واحد",
+    "two": "تحويلان",
+    "few": "{count} تحويلات",
+    "many": "{count} تحويلًا",
+    "other": "{count} تحويل",
+  },
   "Transfers.new": "تحويل جديد",
   "Transfers.empty": "لا توجد تحويلات في هذه التواريخ",
   "Transfers.emptyHint": "التحويل ينقل المال بين حسابين من حساباتك، مثل سحب نقد من بطاقة.",

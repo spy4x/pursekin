@@ -67,11 +67,12 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
   const canValue = canWrite && account !== undefined && isValuedKind(account.kind) &&
     account.archivedAt === null
   // The palette's "Update value of …" opens this page with `?value`: the dialog opens once, and
-  // the query goes, so Back or a reload does not open it again.
+  // the query goes, so Back or a reload does not open it again. Offline it opens nothing, since
+  // the dialog's Update is disabled there.
   const asked = params.has(ACCOUNT_VALUE_QUERY)
   useEffect(() => {
     if (!asked || !account) return
-    if (canValue) setValueOpen(true)
+    if (canValue && network.online.value) setValueOpen(true)
     setParams((previous) => {
       const next = new URLSearchParams(previous)
       next.delete(ACCOUNT_VALUE_QUERY)

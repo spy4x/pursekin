@@ -2434,6 +2434,7 @@ export default {
     "Cada chamada traz o preço de uma cripto, uma vez por dia. A contagem recomeça em {date}.",
   "AdminRates.coinsCapped": "O limite mensal foi atingido. Sem preços de cripto até {date}.",
   "AdminRates.coinsCredit": "Dados fornecidos pela CoinGecko",
+  "AdminRates.coinOld": "Não atualizado hoje",
   "AdminAuditEvent.categoryCreated": "Categoria adicionada",
   "AdminAuditEvent.categoryUpdated": "Categoria alterada",
   "AdminAuditEvent.categoryArchived": "Categoria arquivada",
@@ -2606,7 +2607,7 @@ export default {
   "AdminNav.goals": "Metas de economia",
   "AdminGoals.title": "Metas de economia",
   "AdminGoals.subtitle":
-    "Como as casas usam metas de economia. Só números: sem nomes, valores, moedas ou datas.",
+    "Como as casas usam metas de economia. Só números: sem nomes de metas, valores, moedas ou datas.",
   "AdminGoals.retry": "Tentar de novo",
   "AdminGoals.loading": "Carregando os números",
   "AdminGoals.none": "Nenhuma meta de economia ainda",

@@ -63,7 +63,7 @@ is measured from the dialog, so only its height in `features-data.tsx` is writte
 ## Feature loops
 
 `loops.ts` (`deno task loops`, or `deno task loops offline` for one) records the three silent
-loops the feature pages and the home page play: realtime sync, offline editing and the keyboard
+loops `/features` and the live sync page play: realtime sync, offline editing and the keyboard
 shortcuts, once, in the light theme, which the site shows in both of its themes. It needs the same
 running stack, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
 

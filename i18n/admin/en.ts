@@ -2295,6 +2295,7 @@ export default {
     "Each call prices one coin, once a day. The count starts again on {date}.",
   "AdminRates.coinsCapped": "The monthly limit is reached. No coin prices until {date}.",
   "AdminRates.coinsCredit": "Data provided by CoinGecko",
+  "AdminRates.coinOld": "Not updated today",
   "AdminAuditEvent.categoryCreated": "Category added",
   "AdminAuditEvent.categoryUpdated": "Category changed",
   "AdminAuditEvent.categoryArchived": "Category archived",
@@ -2428,7 +2429,7 @@ export default {
   "AdminNav.goals": "Savings goals",
   "AdminGoals.title": "Savings goals",
   "AdminGoals.subtitle":
-    "How households use savings goals. Counts only: no names, amounts, currencies or dates.",
+    "How households use savings goals. Counts only: no goal names, amounts, currencies or dates.",
   "AdminGoals.retry": "Try again",
   "AdminGoals.loading": "Loading the counts",
   "AdminGoals.none": "No savings goals yet",

@@ -2445,6 +2445,7 @@ export default {
   "AdminRates.coinsCapped":
     "Se alcanzó el límite mensual. No habrá precios de cripto hasta el {date}.",
   "AdminRates.coinsCredit": "Datos proporcionados por CoinGecko",
+  "AdminRates.coinOld": "Sin actualizar hoy",
   "AdminAuditEvent.categoryCreated": "Categoría añadida",
   "AdminAuditEvent.categoryUpdated": "Categoría cambiada",
   "AdminAuditEvent.categoryArchived": "Categoría archivada",
@@ -2617,7 +2618,7 @@ export default {
   "AdminNav.goals": "Metas de ahorro",
   "AdminGoals.title": "Metas de ahorro",
   "AdminGoals.subtitle":
-    "Cómo usan los hogares las metas de ahorro. Solo cifras: sin nombres, importes, monedas ni fechas.",
+    "Cómo usan los hogares las metas de ahorro. Solo cifras: sin nombres de metas, importes, monedas ni fechas.",
   "AdminGoals.retry": "Reintentar",
   "AdminGoals.loading": "Cargando las cifras",
   "AdminGoals.none": "Aún no hay metas de ahorro",
