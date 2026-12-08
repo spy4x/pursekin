@@ -178,7 +178,6 @@ function Editor(props: Shown): JSX.Element {
                   aria-invalid={errors.targetAmount !== null}
                   name="targetAmount"
                   class="text-lg"
-                  data-e2e="goal-target"
                   value={value.targetAmount}
                   onChange={(targetAmount) => change({ targetAmount })}
                   currency={value.currency}
@@ -201,7 +200,6 @@ function Editor(props: Shown): JSX.Element {
                   aria-describedby={wiring["aria-describedby"]}
                   aria-invalid={errors.savedAmount !== null}
                   name="savedAmount"
-                  data-e2e="goal-saved"
                   value={value.savedAmount}
                   onChange={(savedAmount) => change({ savedAmount })}
                   currency={value.currency}
