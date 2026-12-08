@@ -1581,6 +1581,11 @@ export default {
     "Impossible de copier. Sélectionnez le texte ci-dessus et copiez-le vous-même.",
   "OfflineStatus.deletedNote": "Note supprimée",
   "OfflineStatus.deletedTag": "Étiquette supprimée",
+  "OfflineStatus.discardCancel": "La garder",
+  "OfflineStatus.discardConfirm": "Supprimer la modification",
+  "OfflineStatus.discardMessage":
+    "Cette modification n’existe que sur cet appareil. Une fois supprimée, elle ne peut plus être récupérée.",
+  "OfflineStatus.discardTitle": "Supprimer cette modification ?",
   "OfflineStatus.dismiss": "Fermer",
   "OfflineStatus.held": {
     "one": "Une note attend votre décision au sujet d’une étiquette ci-dessous. Rien n’est perdu.",
@@ -2688,6 +2693,7 @@ export default {
     "Ce qu’il vaut aujourd’hui. Vous pouvez mettre à jour la valeur à tout moment.",
   "AccountValue.titleAsset": "Mettre à jour la valeur",
   "AccountValue.titleLiability": "Mettre à jour le solde",
+  "AccountValue.close": "Fermer",
   "AccountValue.assetHint":
     "Ce qu’il vaut aujourd’hui. Seul le solde change : aucun revenu ni aucune dépense n’est enregistré.",
   "AccountValue.liabilityHint":
@@ -2790,6 +2796,23 @@ export default {
     "many": "Et {count} autres catégories",
     "other": "Et {count} autres catégories",
   },
+  "MoneyWidgets.monthTitle": "Dépenses de ce mois",
+  "MoneyWidgets.monthLoading": "Chargement des dépenses de ce mois…",
+  "MoneyWidgets.monthError": "Les dépenses de ce mois n'ont pas pu être chargées.",
+  "MoneyWidgets.monthEmpty": "Aucune dépense ce mois-ci pour l'instant",
+  "MoneyWidgets.monthSoFar": "Au {date}, vous avez dépensé {amount}.",
+  "MoneyWidgets.monthLess":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins qu'au {previous}.",
+  "MoneyWidgets.monthMore":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus qu'au {previous}.",
+  "MoneyWidgets.monthSame": "Au {date}, vous avez dépensé {amount}, autant qu'au {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins que sur tout le mois de {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus que sur tout le mois de {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Au {date}, vous avez dépensé {amount}, autant que sur tout le mois de {month}.",
+  "MoneyWidgets.monthDay": "Jour du mois",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Chargement des budgets…",
   "BudgetWidgets.error": "Impossible de charger les budgets.",
@@ -2799,17 +2822,31 @@ export default {
     "other": "Les {count} budgets sont dans les clous.",
   },
   "BudgetWidgets.oneOver": {
-    "one": "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "many": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "other": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
+    "other": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
   },
   "BudgetWidgets.moreOver": {
     "one":
-      "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "many":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
+    "other":
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
+    "many":
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
+    "other":
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
   },
   "BudgetWidgets.none": "Aucun budget pour {month}.",
   "BudgetWidgets.setLink": "Définir un budget",
@@ -2988,6 +3025,16 @@ export default {
   "Budgets.removeLimitOn": "Retirer le plafond de {name}",
   "Budgets.meterOver": "{over} au-dessus du plafond",
   "Budgets.meterValueTextOver": "{used} sur {limit}, {over} au-dessus du plafond",
+  "Budgets.spentAbout": "Environ {amount} dépensé",
+  "Budgets.meterLeftAbout": "Reste environ {left}",
+  "Budgets.meterNearAbout": "Proche du plafond, reste environ {left}",
+  "Budgets.meterOverAbout": "Environ {over} au-dessus du plafond",
+  "Budgets.meterValueTextAbout": "Environ {used} sur {limit}, {percent}, reste environ {left}",
+  "Budgets.meterValueTextNearAbout":
+    "Environ {used} sur {limit}, {percent}, proche du plafond, reste environ {left}",
+  "Budgets.meterValueTextReachedAbout": "Environ {used} sur {limit}, plafond atteint",
+  "Budgets.meterValueTextOverAbout":
+    "Environ {used} sur {limit}, environ {over} au-dessus du plafond",
   "BudgetDialog.title": "Plafond de {name}",
   "BudgetDialog.amount": "Plafond mensuel",
   "BudgetDialog.hint":
@@ -3196,6 +3243,16 @@ export default {
     "many": "{count} catégories",
     "other": "{count} catégories",
   },
+  "GroupImport.transactions": {
+    "one": "{count} opération",
+    "many": "{count} d’opérations",
+    "other": "{count} opérations",
+  },
+  "GroupImport.transfers": {
+    "one": "{count} virement",
+    "many": "{count} de virements",
+    "other": "{count} virements",
+  },
   "PlanRefusalNotice.categoriesTitle": "{group} a atteint sa limite de catégories",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Ce groupe a atteint sa limite de catégories",
   "PlanRefusalNotice.categoriesText": {
@@ -3339,6 +3396,7 @@ export default {
   "TransactionEditor.ownRate": "Votre propre taux : 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.account": "Compte",
   "TransactionEditor.category": "Catégorie",
+  "TransactionEditor.chooseAccount": "Choisissez un compte",
   "TransactionEditor.chooseCategory": "Choisissez une catégorie",
   "TransactionEditor.refundGroup": "Remboursement dans une catégorie de dépenses",
   "TransactionEditor.refundHint":
@@ -3395,6 +3453,11 @@ export default {
   "Transactions.transfers": "Virements",
   "Search.newTransfer": "Nouveau virement",
   "Search.importStatement": "Importer un relevé",
+  "Transfers.count": {
+    "one": "{count} virement",
+    "many": "{count} virements",
+    "other": "{count} virements",
+  },
   "Transfers.new": "Nouveau virement",
   "Transfers.empty": "Aucun virement à ces dates",
   "Transfers.emptyHint":

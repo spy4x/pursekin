@@ -14,6 +14,7 @@ import {
   tiers,
 } from "./features-data.tsx"
 import type { Site } from "./use-site.tsx"
+import type { Language } from "@domain/identity"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
@@ -312,13 +313,31 @@ describe("the feature pages", () => {
     }
   })
 
-  it("starts every answer with Yes, No or Not yet, in words that stand alone", () => {
+  it("starts every answer with Yes, No or Not yet in every language, in words that stand alone", () => {
     for (const page of FEATURE_PAGES) {
       expect(page.questions.length, page.slug).toBeGreaterThanOrEqual(3)
       expect(page.questions.length, page.slug).toBeLessThanOrEqual(5)
       for (const { answer } of [...page.questions, { answer: page.answer }]) {
-        expect(answer, page.slug).toMatch(/^(Yes|No|Not yet)\. /)
         expect(answer, page.slug).not.toMatch(/\b(above|below|see)\b/i)
+      }
+    }
+    // Chinese echoes the question's verb instead of a fixed yes or no.
+    const openings: Record<Language, RegExp> = {
+      en: /^(Yes|No|Not yet)\. /,
+      ru: /^(Да|Нет|Пока нет)\. /,
+      es: /^(Sí|No|Todavía no)\. /,
+      de: /^(Ja|Nein|Noch nicht)\. /,
+      "pt-BR": /^(Sim|Não|Ainda não)\. /,
+      ar: /^(نعم|لا|ليس بعد)\. /,
+      fr: /^(Oui|Non|Pas encore)\. /,
+      ja: /^(はい|いいえ|まだです)。\S/,
+      "zh-CN": /^(可以|不会|是的|不能|还不能|还没有|需要|不是|能|不用|会)。\S/,
+    }
+    for (const language of SITE_LANGUAGES) {
+      for (const page of KEYED_PAGES.map((keys) => featurePageIn(siteTranslator(language), keys))) {
+        for (const { answer } of [...page.questions, { answer: page.answer }]) {
+          expect(answer, `${language} ${page.slug}`).toMatch(openings[language])
+        }
       }
     }
   })
@@ -335,6 +354,20 @@ describe("the feature pages", () => {
     }
   })
 
+  it("names every bot command, /transfer included, on the Telegram bot page and its /features section, with transfers no longer under Limits (#348)", async () => {
+    const page = (await get(`/features/telegram-bot`)).html
+    const section = (await get(`/features`)).html
+      .match(/<section id="telegram-bot"[\s\S]*?<\/section>/)?.[0] ?? ``
+    const limits = page.match(/<section id="limits"[\s\S]*?<\/section>/)?.[0] ?? ``
+
+    for (const command of [`/expense`, `/income`, `/transfer`, `/balance`, `/month`]) {
+      expect(page, command).toContain(command)
+      expect(section, command).toContain(command)
+    }
+    expect(limits).not.toMatch(/transfer/i)
+    expect(section).not.toMatch(/Recording a transfer/)
+  })
+
   it("links every feature page from its section on /features, in the page's language", async () => {
     for (const [path, prefix] of [[`/features`, ``], [`/de/features`, `/de`]]) {
       const { html } = await get(path)
@@ -347,6 +380,26 @@ describe("the feature pages", () => {
           new RegExp(`<a href="${prefix}/features/${keys.slug}"[^>]*data-e2e="feature-more-link"`),
         )
       }
+    }
+  })
+
+  it("plays the realtime and offline loops beside live sync and the shortcuts loop beside transactions on /features", async () => {
+    const { html } = await get(`/features`)
+    const loopsIn = (id: string) =>
+      [...(html.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))?.[0] ?? ``)
+        .matchAll(/data-e2e="loop-([a-z]+)"/g)].map((match) => match[1])
+
+    expect(loopsIn(`live-sync`)).toEqual([`realtime`, `offline`])
+    expect(loopsIn(`transactions`)).toEqual([`shortcuts`])
+    expect([...html.matchAll(/data-e2e="loop-/g)].length).toBe(3)
+  })
+
+  it("plays the realtime and offline loops on the live sync page, and no loop on any other feature page", async () => {
+    for (const page of KEYED_PAGES) {
+      const { html } = await get(`/features/${page.slug}`)
+      const loops = [...html.matchAll(/data-e2e="loop-([a-z]+)"/g)].map((match) => match[1])
+
+      expect(loops, page.slug).toEqual(page.slug === `live-sync` ? [`realtime`, `offline`] : [])
     }
   })
 })

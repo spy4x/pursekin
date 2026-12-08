@@ -1528,6 +1528,11 @@ export default {
     "Não foi possível copiar. Selecione o texto acima e copie você mesmo.",
   "OfflineStatus.deletedNote": "Nota excluída",
   "OfflineStatus.deletedTag": "Etiqueta excluída",
+  "OfflineStatus.discardCancel": "Manter",
+  "OfflineStatus.discardConfirm": "Descartar alteração",
+  "OfflineStatus.discardMessage":
+    "Esta alteração só existe neste dispositivo. Depois de descartada, não dá para recuperá-la.",
+  "OfflineStatus.discardTitle": "Descartar esta alteração?",
   "OfflineStatus.dismiss": "Fechar",
   "OfflineStatus.held": {
     "one": "Uma nota está esperando você decidir sobre uma etiqueta abaixo. Nada foi perdido.",
@@ -2603,6 +2608,7 @@ export default {
   "AccountEditor.assetHint": "Quanto vale hoje. Você pode atualizar o valor quando quiser.",
   "AccountValue.titleAsset": "Atualizar valor",
   "AccountValue.titleLiability": "Atualizar saldo",
+  "AccountValue.close": "Fechar",
   "AccountValue.assetHint":
     "Quanto vale hoje. Só o saldo muda: nenhuma receita ou despesa é registrada.",
   "AccountValue.liabilityHint":
@@ -2701,6 +2707,23 @@ export default {
     "many": "E mais {count} categorias",
     "other": "E mais {count} categorias",
   },
+  "MoneyWidgets.monthTitle": "Gastos deste mês",
+  "MoneyWidgets.monthLoading": "Carregando os gastos deste mês…",
+  "MoneyWidgets.monthError": "Não foi possível carregar os gastos deste mês.",
+  "MoneyWidgets.monthEmpty": "Nenhum gasto neste mês ainda",
+  "MoneyWidgets.monthSoFar": "Até {date} você gastou {amount}.",
+  "MoneyWidgets.monthLess":
+    "Até {date} você gastou {amount}, {difference} a menos do que até {previous}.",
+  "MoneyWidgets.monthMore":
+    "Até {date} você gastou {amount}, {difference} a mais do que até {previous}.",
+  "MoneyWidgets.monthSame": "Até {date} você gastou {amount}, o mesmo que até {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Até {date} você gastou {amount}, {difference} a menos do que em todo o mês de {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Até {date} você gastou {amount}, {difference} a mais do que em todo o mês de {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Até {date} você gastou {amount}, o mesmo que em todo o mês de {month}.",
+  "MoneyWidgets.monthDay": "Dia do mês",
   "BudgetWidgets.title": "Orçamentos",
   "BudgetWidgets.loading": "Carregando os orçamentos…",
   "BudgetWidgets.error": "Não foi possível carregar os orçamentos.",
@@ -2721,6 +2744,21 @@ export default {
       "{onTrack} de {count} orçamentos dentro do limite; {category} passou {amount}, e mais {more}.",
     "other":
       "{onTrack} de {count} orçamentos dentro do limite; {category} passou {amount}, e mais {more}.",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "one": "{onTrack} de {count} orçamento dentro do limite; {category} passou cerca de {amount}.",
+    "many":
+      "{onTrack} de {count} orçamentos dentro do limite; {category} passou cerca de {amount}.",
+    "other":
+      "{onTrack} de {count} orçamentos dentro do limite; {category} passou cerca de {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "{onTrack} de {count} orçamento dentro do limite; {category} passou cerca de {amount}, e mais {more}.",
+    "many":
+      "{onTrack} de {count} orçamentos dentro do limite; {category} passou cerca de {amount}, e mais {more}.",
+    "other":
+      "{onTrack} de {count} orçamentos dentro do limite; {category} passou cerca de {amount}, e mais {more}.",
   },
   "BudgetWidgets.none": "Nenhum orçamento para {month}.",
   "BudgetWidgets.setLink": "Definir um orçamento",
@@ -2891,6 +2929,15 @@ export default {
   "Budgets.removeLimitOn": "Remover o limite de {name}",
   "Budgets.meterOver": "{over} acima do limite",
   "Budgets.meterValueTextOver": "{used} de {limit}, {over} acima do limite",
+  "Budgets.spentAbout": "Cerca de {amount} gasto",
+  "Budgets.meterLeftAbout": "Restam cerca de {left}",
+  "Budgets.meterNearAbout": "Perto do limite, restam cerca de {left}",
+  "Budgets.meterOverAbout": "Cerca de {over} acima do limite",
+  "Budgets.meterValueTextAbout": "Cerca de {used} de {limit}, {percent}, restam cerca de {left}",
+  "Budgets.meterValueTextNearAbout":
+    "Cerca de {used} de {limit}, {percent}, perto do limite, restam cerca de {left}",
+  "Budgets.meterValueTextReachedAbout": "Cerca de {used} de {limit}, limite atingido",
+  "Budgets.meterValueTextOverAbout": "Cerca de {used} de {limit}, cerca de {over} acima do limite",
   "BudgetDialog.title": "Limite de {name}",
   "BudgetDialog.amount": "Limite mensal",
   "BudgetDialog.hint":
@@ -3090,6 +3137,16 @@ export default {
     "many": "{count} de categorias",
     "other": "{count} categorias",
   },
+  "GroupImport.transactions": {
+    "one": "{count} lançamento",
+    "many": "{count} de lançamentos",
+    "other": "{count} lançamentos",
+  },
+  "GroupImport.transfers": {
+    "one": "{count} transferência",
+    "many": "{count} de transferências",
+    "other": "{count} transferências",
+  },
   "PlanRefusalNotice.categoriesTitle": "{group} atingiu o limite de categorias",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Este grupo atingiu o limite de categorias",
   "PlanRefusalNotice.categoriesText": {
@@ -3228,6 +3285,7 @@ export default {
   "TransactionEditor.ownRate": "Sua própria cotação: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.account": "Conta",
   "TransactionEditor.category": "Categoria",
+  "TransactionEditor.chooseAccount": "Escolha uma conta",
   "TransactionEditor.chooseCategory": "Escolha uma categoria",
   "TransactionEditor.refundGroup": "Reembolso em uma categoria de despesa",
   "TransactionEditor.refundHint":
@@ -3284,6 +3342,11 @@ export default {
   "Transactions.transfers": "Transferências",
   "Search.newTransfer": "Nova transferência",
   "Search.importStatement": "Importar extrato",
+  "Transfers.count": {
+    "one": "{count} transferência",
+    "many": "{count} de transferências",
+    "other": "{count} transferências",
+  },
   "Transfers.new": "Nova transferência",
   "Transfers.empty": "Nenhuma transferência nessas datas",
   "Transfers.emptyHint":

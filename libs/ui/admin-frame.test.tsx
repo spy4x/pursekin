@@ -16,6 +16,7 @@ import {
   IconServer,
   IconShieldCheck,
   IconUsers,
+  IconWallet,
 } from "@spy4x/preact-icons"
 import { AdminFrame, adminPageTitle, AdminShell, ComingSoonPanel } from "./admin-frame.tsx"
 import { SHORTCUT_GROUPS } from "./shortcuts.tsx"
@@ -346,7 +347,13 @@ describe("AdminFrame", () => {
     )
     const brand = find("header [data-e2e=admin-mark]").closest("a")!
     expect(brand.getAttribute("href")).toBe("/")
-    expect(brand.querySelector("[data-e2e=brand-mark] [aria-hidden=true] svg")).not.toBeNull()
+    const icon = brand.querySelector("[data-e2e=brand-mark] [aria-hidden=true] svg")!
+    // The wallet's own paths, so another icon in its place fails.
+    const wallet = document.createElement("div")
+    render(<IconWallet />, wallet)
+    const paths = (svg: Element) => [...svg.querySelectorAll("path")].map((p) => p.outerHTML)
+    expect(paths(icon)).toEqual(paths(wallet))
+    expect(paths(icon).length).toBeGreaterThan(0)
     expect(brand.textContent).toBe(`${PRODUCT_NAME}Admin`)
     expect(find("[data-e2e=admin-mark] span").className).not.toMatch(/accent|primary/)
   })

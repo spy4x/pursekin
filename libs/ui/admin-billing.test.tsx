@@ -23,11 +23,7 @@ import {
   PRO_PLAN_ID,
 } from "@domain/billing"
 import { UserRole } from "@domain/identity"
-import {
-  ADMIN_BILLING_SETUP_URL,
-  AdminBillingListScreen,
-  type AdminBillingListScreenProps,
-} from "./admin-billing-list.tsx"
+import { AdminBillingListScreen, type AdminBillingListScreenProps } from "./admin-billing-list.tsx"
 import { ADMIN_SEARCH_DELAY } from "./admin-frame.tsx"
 import {
   AdminBillingCustomerScreen,
@@ -356,7 +352,9 @@ describe(`the admin billing list`, () => {
     ])
     expect(has(`[data-e2e=admin-billing-off] h2`)).toBe(true)
     const setup = find(`[data-e2e=admin-billing-setup]`)
-    expect(setup.getAttribute(`href`)).toBe(ADMIN_BILLING_SETUP_URL)
+    expect(setup.getAttribute(`href`)).toBe(
+      `https://github.com/spy4x/pursekin/blob/main/docs/billing.md`,
+    )
     expect(setup.getAttribute(`target`)).toBe(`_blank`)
     expect(has(`[data-e2e=admin-billing-filters]`)).toBe(false)
     expect(has(`[data-e2e=admin-billing-figures]`)).toBe(false)

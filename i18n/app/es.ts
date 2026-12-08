@@ -1536,6 +1536,11 @@ export default {
   "OfflineStatus.copyFailed": "No se pudo copiar. Selecciona el texto de arriba y cópialo tú.",
   "OfflineStatus.deletedNote": "Nota eliminada",
   "OfflineStatus.deletedTag": "Etiqueta eliminada",
+  "OfflineStatus.discardCancel": "Conservarlo",
+  "OfflineStatus.discardConfirm": "Descartar cambio",
+  "OfflineStatus.discardMessage":
+    "Este cambio solo existe en este dispositivo. Una vez descartado, no se puede recuperar.",
+  "OfflineStatus.discardTitle": "¿Descartar este cambio?",
   "OfflineStatus.dismiss": "Cerrar",
   "OfflineStatus.held": {
     "one": "Una nota espera a que decidas qué hacer con una etiqueta (abajo). No se perdió nada.",
@@ -2624,6 +2629,7 @@ export default {
   "AccountEditor.assetHint": "Lo que vale hoy. Puedes actualizar el valor cuando quieras.",
   "AccountValue.titleAsset": "Actualizar valor",
   "AccountValue.titleLiability": "Actualizar saldo",
+  "AccountValue.close": "Cerrar",
   "AccountValue.assetHint":
     "Lo que vale hoy. Solo cambia el saldo: no se registra ningún ingreso ni gasto.",
   "AccountValue.liabilityHint":
@@ -2722,6 +2728,22 @@ export default {
     "many": "Y {count} categorías más",
     "other": "Y {count} categorías más",
   },
+  "MoneyWidgets.monthTitle": "Gastos de este mes",
+  "MoneyWidgets.monthLoading": "Cargando los gastos de este mes…",
+  "MoneyWidgets.monthError": "No se pudieron cargar los gastos de este mes.",
+  "MoneyWidgets.monthEmpty": "Aún no hay gastos este mes",
+  "MoneyWidgets.monthSoFar": "Hasta el {date} gastaste {amount}.",
+  "MoneyWidgets.monthLess":
+    "Hasta el {date} gastaste {amount}, {difference} menos que hasta el {previous}.",
+  "MoneyWidgets.monthMore":
+    "Hasta el {date} gastaste {amount}, {difference} más que hasta el {previous}.",
+  "MoneyWidgets.monthSame": "Hasta el {date} gastaste {amount}, lo mismo que hasta el {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Hasta el {date} gastaste {amount}, {difference} menos que en todo {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Hasta el {date} gastaste {amount}, {difference} más que en todo {month}.",
+  "MoneyWidgets.monthSameWhole": "Hasta el {date} gastaste {amount}, lo mismo que en todo {month}.",
+  "MoneyWidgets.monthDay": "Día del mes",
   "BudgetWidgets.title": "Presupuestos",
   "BudgetWidgets.loading": "Cargando los presupuestos…",
   "BudgetWidgets.error": "No se pudieron cargar los presupuestos.",
@@ -2744,6 +2766,22 @@ export default {
       "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en {amount}, y {more} más.",
     "other":
       "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en {amount}, y {more} más.",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "one":
+      "{onTrack} de {count} presupuesto dentro del límite; {category} lo supera en aprox. {amount}.",
+    "many":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}.",
+    "other":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "{onTrack} de {count} presupuesto dentro del límite; {category} lo supera en aprox. {amount}, y {more} más.",
+    "many":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}, y {more} más.",
+    "other":
+      "{onTrack} de {count} presupuestos dentro del límite; {category} lo supera en aprox. {amount}, y {more} más.",
   },
   "BudgetWidgets.none": "No hay presupuestos para {month}.",
   "BudgetWidgets.setLink": "Crear un presupuesto",
@@ -2918,6 +2956,16 @@ export default {
   "Budgets.removeLimitOn": "Quitar el límite de {name}",
   "Budgets.meterOver": "{over} por encima del límite",
   "Budgets.meterValueTextOver": "{used} de {limit}, {over} por encima del límite",
+  "Budgets.spentAbout": "Aprox. {amount} gastado",
+  "Budgets.meterLeftAbout": "Quedan aprox. {left}",
+  "Budgets.meterNearAbout": "Cerca del límite, quedan aprox. {left}",
+  "Budgets.meterOverAbout": "Aprox. {over} por encima del límite",
+  "Budgets.meterValueTextAbout": "Aprox. {used} de {limit}, {percent}, quedan aprox. {left}",
+  "Budgets.meterValueTextNearAbout":
+    "Aprox. {used} de {limit}, {percent}, cerca del límite, quedan aprox. {left}",
+  "Budgets.meterValueTextReachedAbout": "Aprox. {used} de {limit}, límite alcanzado",
+  "Budgets.meterValueTextOverAbout":
+    "Aprox. {used} de {limit}, aprox. {over} por encima del límite",
   "BudgetDialog.title": "Límite de {name}",
   "BudgetDialog.amount": "Límite mensual",
   "BudgetDialog.hint":
@@ -3115,6 +3163,16 @@ export default {
     "many": "{count} de categorías",
     "other": "{count} categorías",
   },
+  "GroupImport.transactions": {
+    "one": "{count} movimiento",
+    "many": "{count} de movimientos",
+    "other": "{count} movimientos",
+  },
+  "GroupImport.transfers": {
+    "one": "{count} transferencia",
+    "many": "{count} de transferencias",
+    "other": "{count} transferencias",
+  },
   "PlanRefusalNotice.categoriesTitle": "{group} llegó a su límite de categorías",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Este grupo llegó a su límite de categorías",
   "PlanRefusalNotice.categoriesText": {
@@ -3254,6 +3312,7 @@ export default {
   "TransactionEditor.ownRate": "Tu propio tipo: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.account": "Cuenta",
   "TransactionEditor.category": "Categoría",
+  "TransactionEditor.chooseAccount": "Elige una cuenta",
   "TransactionEditor.chooseCategory": "Elige una categoría",
   "TransactionEditor.refundGroup": "Reembolso a una categoría de gastos",
   "TransactionEditor.refundHint":
@@ -3307,6 +3366,11 @@ export default {
   "Transactions.transfers": "Transferencias",
   "Search.newTransfer": "Nueva transferencia",
   "Search.importStatement": "Importar extracto",
+  "Transfers.count": {
+    "one": "{count} transferencia",
+    "many": "{count} transferencias",
+    "other": "{count} transferencias",
+  },
   "Transfers.new": "Nueva transferencia",
   "Transfers.empty": "No hay transferencias en estas fechas",
   "Transfers.emptyHint":

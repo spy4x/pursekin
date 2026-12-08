@@ -36,7 +36,7 @@ the device keeps. [aggregates.md](aggregates.md#choosing-the-offline-level) has 
 | Level               | What works with no network                         | Which lists                                                                                                                                              |
 | ------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Online only      | Nothing: the screen says the server is unreachable | Deleted notes, transactions, transfers and groups, sign-in, two-factor set-up, every write but a note's, a tag's, a transaction's or a transfer's  |
-| 2. Offline-readable | The last list the server sent                      | Groups, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, signed-in devices, budgets, repeating rules |
+| 2. Offline-readable | The last list the server sent                      | Groups, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, signed-in devices, budgets, repeating rules, household settings (main currency, exchange rates and coin prices with their dates) |
 | 3. Offline-writable | The last list, and create, edit and delete         | Notes, tags, transactions, transfers                                                                                                                     |
 
 The selected group can be switched offline only among groups already on the device.
@@ -101,6 +101,11 @@ answers from the copy.
 - **Refusals.** A pull the server refuses (the person left, or the group is gone) deletes that
   group's copy. An unreachable server leaves the copy as it is.
 - **Tabs.** One pull at a time across the browser's tabs (`navigator.locks`).
+- **Tags the copy does not hold.** A note or an entry is read with only the tags the copy holds,
+  so a deleted tag never shows. A tag another device just made may not have arrived yet, so an
+  offline edit of a note or an entry sends the tags the person picked plus those hidden ones, as
+  long as the total stays within the tag limit (20): the edit never takes off a tag the person
+  could not see. The server ignores the id of a tag that was really deleted.
 
 Without the layer, the notes store pages the REST list (`/api/groups/:groupId/notes`) instead.
 

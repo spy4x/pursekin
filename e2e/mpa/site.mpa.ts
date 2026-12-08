@@ -39,6 +39,33 @@ test("the home page fits a 375 px phone with no sideways scroll", async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
 
+test("the features page fits a 320 px phone in every site language, menu button included", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto("/features")
+  // Every served language, as the site's own `hreflang` alternates list them (`SITE_LANGUAGES`).
+  const paths = await page.locator(`link[rel=alternate][hreflang]:not([hreflang=x-default])`)
+    .evaluateAll((links) => links.map((link) => new URL((link as HTMLLinkElement).href).pathname))
+  expect(paths.length).toBeGreaterThan(1)
+
+  const misfits: string[] = []
+  for (const path of paths) {
+    await page.goto(path)
+    const overflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth - document.documentElement.clientWidth
+    )
+    const menu = await page.locator(`header [data-e2e=site-header-menu-button]`).boundingBox()
+    // Arabic puts the button on the left, so both edges must be on screen.
+    const left = menu?.x ?? NaN
+    const right = menu ? menu.x + menu.width : NaN
+    if (overflow > 0 || !(left >= 0 && right <= 320)) {
+      misfits.push(
+        `${path}: scrolls ${overflow} px sideways, menu button spans ${left}–${right} px`,
+      )
+    }
+  }
+  expect(misfits).toEqual([])
+})
+
 test("a keyboard user skips the header: the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {
   await page.goto("/privacy")
 

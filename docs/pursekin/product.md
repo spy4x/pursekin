@@ -105,7 +105,7 @@ description the option carried, or the owner's words.
 | Demo, self-hosting and the guarantee replace the trial | "I like this." |
 | AI providers: any OpenAI-compatible one, at least the three most used; DeepSeek allowed | "Can. We need to support OpenAI API-compatible providers, at least top 3 most popular. I'm ok with deepSeek [...]" |
 | hi@pursekin.com on the owner's existing mail server, which the lead found possible and light | "If it's technically possible to have hi@financy.dev there and it makes sense - I would love to reuse existing server [...]" |
-| The first deploy runs on the home server that also runs Seed's live demo, and reuses its Traefik and shared monitoring; what runs on the cloud server, and a move to Pursekin's own EU server before the public launch, are open for the owner to decide | "yes, we can use my [...] home server for now (same as for Seed) and something from cloud's server." |
+| The first deploy runs on the home server that also runs Seed's live demo, and reuses its Traefik and shared monitoring; what runs on the cloud server is open for the owner to decide, and the move to Pursekin's own server is set by the decision of 2026-11-06 below | "yes, we can use my [...] home server for now (same as for Seed) and something from cloud's server." |
 | Family free as a gift, friends a free year as founding testers, a founding price of $3 or $30 for the first 100 kept while subscribed, no lifetime deals or fake scarcity (2026-11-04) | "I like and agree with what you wrote in Family, friends and launch offers - let's keep those decisions as strategy." |
 | Referral not held back until 30 households; the lead sets its priority and milestone (2026-11-04) | "`It should be built after launch, once about 30 households are past the 30-day guarantee.` Just set correct priority and milestone. No need to limit." |
 | Stripe Tax for EU and UK VAT (2026-11-04) | "`Stripe Tax at about $0.02 per $4 charge.` sounds fair, i pick this." |
@@ -122,10 +122,10 @@ description the option carried, or the owner's words.
 Not the owner's decisions: defaults the lead took on 2026-11-03 and 2026-11-04, which the owner
 can change.
 
-- Hosting in the EU (Hetzner, like the owner's other projects), with NeatSoft PTE LTD as the data
-  controller, since it contracts and invoices for the owner. The first deploy shares Seed's server
-  as the owner chose; the lead suggests a server of its own before the public launch
-  (https://github.com/spy4x/pursekin/issues/88).
+- NeatSoft PTE LTD as the data controller, since it contracts and invoices for the owner. Where
+  Pursekin runs is the owner's decision of 2026-11-06: the home server in Singapore first, then a
+  Hetzner dedicated server in the EU once 10 households pay
+  (https://github.com/spy4x/pursekin/issues/140).
 - Every sum and conversion throws instead of rounding when it passes JavaScript's safe-integer
   range, and each coin gets only the decimals its price needs, so a real holding fits in 8
   decimals without bigint (the owner asked whether 8 decimals is enough: "Whatever makes more

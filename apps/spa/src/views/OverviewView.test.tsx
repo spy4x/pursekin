@@ -14,6 +14,7 @@ import {
   type CategoryWidgetResult,
   type LedgerFigures,
   MONEY_WIDGET_IDS,
+  type MonthWidgetResult,
 } from "@domain/transactions"
 import { OVERVIEW_PATHS } from "@ui/progressive.tsx"
 import { groupsStore } from "../state/groups.ts"
@@ -57,6 +58,7 @@ const NO_BUDGETS: BudgetWidgetResult = {
     rows: [],
     method: BudgetMethod.LIMITS,
     methodVersion: null,
+    rateDate: null,
   },
   categories: [],
 }
@@ -73,6 +75,21 @@ const WHERE_IT_WENT: CategoryWidgetResult = {
     converted: false,
   }],
   more: 1,
+  spendingLeftOut: [],
+  spendingRateDate: null,
+  tooLarge: false,
+}
+
+/** Two days of December, against two days of November. */
+const SO_FAR: MonthWidgetResult = {
+  currency: `EUR`,
+  today: `2026-12-02`,
+  days: [`2026-12-01`, `2026-12-02`],
+  current: [500, 1000],
+  previousDays: [`2026-11-01`, `2026-11-02`],
+  previous: [800, 1600],
+  compare: { date: `2026-11-02`, amount: 1600, wholeMonth: false },
+  converted: false,
   spendingLeftOut: [],
   spendingRateDate: null,
   tooLarge: false,
@@ -116,6 +133,7 @@ function overviewOfA(): string {
     [MONEY_WIDGET_IDS.net]: ready({ current: EMPTY, previous: null }),
     [MONEY_WIDGET_IDS.income]: ready({ current: EMPTY, previous: null }),
     [MONEY_WIDGET_IDS.spending]: ready({ current: EMPTY, previous: null }),
+    [MONEY_WIDGET_IDS.month]: ready(SO_FAR),
     [BUDGET_WIDGET_IDS.month]: ready(NO_BUDGETS),
     [MONEY_WIDGET_IDS.categories]: ready(WHERE_IT_WENT),
     [ACCOUNT_WIDGET_IDS.balances]: ready(BALANCES),
@@ -143,11 +161,13 @@ describe("the overview with its money cards", () => {
     for (const href of hrefs) expect(href).toContain(`group=${A}`)
   })
 
-  it("puts the budgets card after the money cards and before where the money went, linked to the overview's household and month", () => {
+  it("puts this month's spending right after Spending, then the budgets card, then where the money went, linked to the overview's household and month", () => {
     const html = overviewOfA()
     const at = (id: string) => html.indexOf(`data-e2e="overview-widget-${id}"`)
 
-    expect(at(BUDGET_WIDGET_IDS.month)).toBeGreaterThan(at(MONEY_WIDGET_IDS.spending))
+    expect(at(MONEY_WIDGET_IDS.month)).toBeGreaterThan(at(MONEY_WIDGET_IDS.spending))
+    expect(at(BUDGET_WIDGET_IDS.month)).toBeGreaterThan(at(MONEY_WIDGET_IDS.month))
+    expect(html).toContain(`data-e2e="month-widget-sentence"`)
     expect(at(MONEY_WIDGET_IDS.spending)).toBeGreaterThan(-1)
     expect(at(MONEY_WIDGET_IDS.categories)).toBeGreaterThan(at(BUDGET_WIDGET_IDS.month))
     expect(html).not.toContain(`data-e2e="overview-empty-group"`)

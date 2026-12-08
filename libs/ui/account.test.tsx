@@ -12,6 +12,7 @@ import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
 import { act } from "preact/test-utils"
 import { renderToString } from "preact-render-to-string"
+import { IconWallet } from "@spy4x/preact-icons"
 import {
   AccountDeletionBlockReason,
   type EmailStatus,
@@ -626,7 +627,7 @@ describe("AppFrame", () => {
       run: () => {},
       href,
     })
-    /** An editor's rows with the notes on; a viewer's lack `g x`, and the notes off `g n` and `g t`. */
+    /** Everyone's `g` rows with the notes on; the notes off lack `g n` and `g t`. */
     const editorRows = [
       go("g o", OVERVIEW_PATHS.root),
       go("g x", TRANSACTION_PATHS.list),
@@ -722,7 +723,7 @@ describe("AppFrame", () => {
       expect(document.querySelectorAll("[data-hotkey-hint]").length).toBe(0)
     })
 
-    it("shows no Transactions keys for a viewer, whose rows have no g x", async () => {
+    it("shows no keys on an entry whose page no row names", async () => {
       await mount(frame(true, editorRows.filter((row) => row.keys !== "g x")))
       expect(tips()).toEqual([
         "Overview (G O)",
@@ -996,7 +997,12 @@ describe("PublicFrame", () => {
 
     const mark = find('a[href="/"] [data-e2e=brand-mark]')
     expect(mark.textContent).toBe("Pursekin")
-    expect(mark.querySelector("[aria-hidden=true] svg")).not.toBeNull()
+    // The wallet's own paths, so another icon in its place fails.
+    const wallet = document.createElement("div")
+    render(<IconWallet />, wallet)
+    const paths = (root: Element) => [...root.querySelectorAll("svg path")].map((p) => p.outerHTML)
+    expect(paths(mark.querySelector("[aria-hidden=true]")!)).toEqual(paths(wallet))
+    expect(paths(wallet).length).toBeGreaterThan(0)
   })
 })
 

@@ -123,6 +123,7 @@ import { createPostgresSubscriberStore } from "@spy4x/server/subscribers/postgre
 import { createErrorReporter } from "@spy4x/platform"
 import { processEnv } from "@spy4x/platform/server/process"
 import { readTelegramSetup, telegramOffNote } from "@server/telegram/setup.ts"
+import { createBotEntryLog } from "@server/transactions/bot-entries.ts"
 import { readAdminCoinPrices, readAdminFallbackCap } from "@server/money/admin-rates.ts"
 import { createTelegramRoute, createTelegramWebhookRoute } from "./routes/telegram.ts"
 import { createTelegramAccounts, createTelegramRuntime } from "./services/telegram.ts"
@@ -500,7 +501,12 @@ const telegram = telegramSetup
     db,
     store: kv,
     webAppUrl: config.webAppUrl,
-    product: createTelegramProduct({ queryBus, commandBus, store: kv }),
+    product: createTelegramProduct({
+      queryBus,
+      commandBus,
+      store: kv,
+      botEntries: createBotEntryLog(sql),
+    }),
     log,
   })
   : null

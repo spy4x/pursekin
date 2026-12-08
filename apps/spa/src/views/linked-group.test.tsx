@@ -107,6 +107,12 @@ describe("a link that names a household", () => {
     expect(page.address()).toBe("/transactions?kind=1")
   })
 
+  it("leaves no question mark when the name was the address's only parameter", async () => {
+    const page = await open(`/transactions?group=${A}`)
+
+    expect(page.address()).toBe("/transactions")
+  })
+
   it("keeps the name while the groups load, as the household may yet turn up", async () => {
     const page = await open(`/transactions?group=${STRANGER}`, true)
 
@@ -130,7 +136,7 @@ describe("a link that names a month", () => {
     expect(page.months.filter((entry) => entry.startsWith(A))).toContain(`${A} 2026-10`)
     expect(page.months.some((entry) => entry.startsWith(B))).toBe(false)
     expect(page.opened).toEqual([])
-    expect(page.address()).toBe("/budgets?")
+    expect(page.address()).toBe("/budgets")
   })
 
   it("drops a month that is no month, unread", async () => {
@@ -138,7 +144,13 @@ describe("a link that names a month", () => {
 
     expect(page.months.every((entry) => entry === `${B} null`)).toBe(true)
     expect(page.opened).toEqual([])
-    expect(page.address()).toBe("/budgets?")
+    expect(page.address()).toBe("/budgets")
+  })
+
+  it("keeps the address's other parameters when it drops the month", async () => {
+    const page = await open(`/budgets?month=2026-10&x=1`)
+
+    expect(page.address()).toBe("/budgets?x=1")
   })
 
   it("keeps the month while the groups load, until the named household is known", async () => {
@@ -154,6 +166,6 @@ describe("a link that names a month", () => {
     await page.go(`/budgets?month=2026-09`)
 
     expect(page.opened).toEqual([`${B} 2026-09`])
-    expect(page.address()).toBe("/budgets?")
+    expect(page.address()).toBe("/budgets")
   })
 })

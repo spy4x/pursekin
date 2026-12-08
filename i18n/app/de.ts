@@ -1476,6 +1476,11 @@ export default {
     "Kopieren hat nicht geklappt. Markiere den Text oben und kopiere ihn selbst.",
   "OfflineStatus.deletedNote": "Gelöschte Notiz",
   "OfflineStatus.deletedTag": "Gelöschter Tag",
+  "OfflineStatus.discardCancel": "Behalten",
+  "OfflineStatus.discardConfirm": "Änderung verwerfen",
+  "OfflineStatus.discardMessage":
+    "Diese Änderung existiert nur auf diesem Gerät. Einmal verworfen, lässt sie sich nicht zurückholen.",
+  "OfflineStatus.discardTitle": "Diese Änderung verwerfen?",
   "OfflineStatus.dismiss": "Schließen",
   "OfflineStatus.held": {
     "one":
@@ -2543,6 +2548,7 @@ export default {
   "AccountEditor.assetHint": "Was es heute wert ist. Du kannst den Wert jederzeit aktualisieren.",
   "AccountValue.titleAsset": "Wert aktualisieren",
   "AccountValue.titleLiability": "Saldo aktualisieren",
+  "AccountValue.close": "Schließen",
   "AccountValue.assetHint":
     "Was es heute wert ist. Nur der Saldo ändert sich: Es wird keine Einnahme und keine Ausgabe erfasst.",
   "AccountValue.liabilityHint":
@@ -2636,6 +2642,24 @@ export default {
     "one": "Und {count} weitere Kategorie",
     "other": "Und {count} weitere Kategorien",
   },
+  "MoneyWidgets.monthTitle": "Ausgaben in diesem Monat",
+  "MoneyWidgets.monthLoading": "Ausgaben dieses Monats werden geladen…",
+  "MoneyWidgets.monthError": "Die Ausgaben dieses Monats konnten nicht geladen werden.",
+  "MoneyWidgets.monthEmpty": "Noch keine Ausgaben in diesem Monat",
+  "MoneyWidgets.monthSoFar": "Bis zum {date} hast du {amount} ausgegeben.",
+  "MoneyWidgets.monthLess":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} weniger als bis zum {previous}.",
+  "MoneyWidgets.monthMore":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} mehr als bis zum {previous}.",
+  "MoneyWidgets.monthSame":
+    "Bis zum {date} hast du {amount} ausgegeben, genauso viel wie bis zum {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} weniger als im ganzen {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} mehr als im ganzen {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, genauso viel wie im ganzen {month}.",
+  "MoneyWidgets.monthDay": "Tag des Monats",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Budgets werden geladen…",
   "BudgetWidgets.error": "Die Budgets konnten nicht geladen werden.",
@@ -2652,6 +2676,16 @@ export default {
       "{onTrack} von {count} Budget im Rahmen; {category} liegt {amount} darüber, dazu {more} weitere.",
     "other":
       "{onTrack} von {count} Budgets im Rahmen; {category} liegt {amount} darüber, dazu {more} weitere.",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "one": "{onTrack} von {count} Budget im Rahmen; {category} liegt rund {amount} darüber.",
+    "other": "{onTrack} von {count} Budgets im Rahmen; {category} liegt rund {amount} darüber.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "{onTrack} von {count} Budget im Rahmen; {category} liegt rund {amount} darüber, dazu {more} weitere.",
+    "other":
+      "{onTrack} von {count} Budgets im Rahmen; {category} liegt rund {amount} darüber, dazu {more} weitere.",
   },
   "BudgetWidgets.none": "Keine Budgets für {month}.",
   "BudgetWidgets.setLink": "Budget festlegen",
@@ -2823,6 +2857,15 @@ export default {
   "Budgets.removeLimitOn": "Limit für {name} entfernen",
   "Budgets.meterOver": "{over} über dem Limit",
   "Budgets.meterValueTextOver": "{used} von {limit}, {over} über dem Limit",
+  "Budgets.spentAbout": "Rund {amount} ausgegeben",
+  "Budgets.meterLeftAbout": "Rund {left} übrig",
+  "Budgets.meterNearAbout": "Fast am Limit, rund {left} übrig",
+  "Budgets.meterOverAbout": "Rund {over} über dem Limit",
+  "Budgets.meterValueTextAbout": "Rund {used} von {limit}, {percent}, rund {left} übrig",
+  "Budgets.meterValueTextNearAbout":
+    "Rund {used} von {limit}, {percent}, fast am Limit, rund {left} übrig",
+  "Budgets.meterValueTextReachedAbout": "Rund {used} von {limit}, Limit erreicht",
+  "Budgets.meterValueTextOverAbout": "Rund {used} von {limit}, rund {over} über dem Limit",
   "BudgetDialog.title": "Limit für {name}",
   "BudgetDialog.amount": "Monatslimit",
   "BudgetDialog.hint":
@@ -3009,6 +3052,8 @@ export default {
       "<who>{who}</who> hat die Kategorie „<value>{name}</value>“ mit {count} Unterkategorien aus dem Archiv geholt",
   },
   "GroupImport.categories": { "one": "{count} Kategorie", "other": "{count} Kategorien" },
+  "GroupImport.transactions": { "one": "{count} Buchung", "other": "{count} Buchungen" },
+  "GroupImport.transfers": { "one": "{count} Umbuchung", "other": "{count} Umbuchungen" },
   "PlanRefusalNotice.categoriesTitle": "{group} hat sein Kategorienlimit erreicht",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Diese Gruppe hat ihr Kategorienlimit erreicht",
   "PlanRefusalNotice.categoriesText": {
@@ -3145,6 +3190,7 @@ export default {
   "TransactionEditor.ownRate": "Dein eigener Kurs: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.account": "Konto",
   "TransactionEditor.category": "Kategorie",
+  "TransactionEditor.chooseAccount": "Konto wählen",
   "TransactionEditor.chooseCategory": "Kategorie wählen",
   "TransactionEditor.refundGroup": "Erstattung in eine Ausgabenkategorie",
   "TransactionEditor.refundHint":
@@ -3199,6 +3245,10 @@ export default {
   "Transactions.transfers": "Umbuchungen",
   "Search.newTransfer": "Neue Umbuchung",
   "Search.importStatement": "Kontoauszug importieren",
+  "Transfers.count": {
+    "one": "{count} Umbuchung",
+    "other": "{count} Umbuchungen",
+  },
   "Transfers.new": "Neue Umbuchung",
   "Transfers.empty": "Keine Umbuchungen in diesem Zeitraum",
   "Transfers.emptyHint":

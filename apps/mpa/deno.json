@@ -2,6 +2,7 @@
   "tasks": {
     "build": "deno run -A --node-modules-dir=auto npm:vite@7.3.6 build && deno bundle --platform deno -o dist/start.js start.ts",
     "check": "deno fmt --check . && deno lint . && deno check",
+    // Needs ENV, DOMAIN, API_URL and MPA_DOMAIN set: config.ts reads them on the first request.
     "dev": "deno run -A --node-modules-dir=auto npm:vite@7.3.6",
     // Needs the MPA and the API at MPA_BASE_URL (default http://app.localhost), /api going to the API.
     "e2e": "deno run -A --node-modules-dir npm:playwright@1.57.0 test --config=../../e2e/mpa/playwright.config.ts",

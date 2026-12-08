@@ -75,6 +75,7 @@ AccountSpreadsheet.type	baaddf70fb5d432b
 AccountValue.archived	05d11bea48924c74
 AccountValue.assetHint	4098a564e09d2f48
 AccountValue.change	b8fb169f8474af6d
+AccountValue.close	7d9eb7acb13e2462
 AccountValue.conflict	6eb687aed88fd512
 AccountValue.done	7c24a8ef276da82f
 AccountValue.doneLiability	f101fa8ff7ca1868
@@ -382,8 +383,10 @@ BudgetWidgets.error	b1ec669f596551ea
 BudgetWidgets.link	8a6f1bf072c774c5
 BudgetWidgets.loading	8fbce32e49c1ed8b
 BudgetWidgets.moreOver	fe2ba3d1a02074af
+BudgetWidgets.moreOverAbout	5eeae5860d662514
 BudgetWidgets.none	e4414e76d78cd743
 BudgetWidgets.oneOver	4b02c8583939cbc8
+BudgetWidgets.oneOverAbout	074021a013eedbe4
 BudgetWidgets.setLink	9d10afc151bedab5
 BudgetWidgets.title	a1a06e046b0b9ad3
 Budgets.changeLimitOn	e45da265a77b7cf7
@@ -397,8 +400,15 @@ Budgets.leftOut	e7622e23e5e2249a
 Budgets.leftOutMonth	27d5d1b0c068e252
 Budgets.loadError	b1ec669f596551ea
 Budgets.loading	4bef6e4925552b39
+Budgets.meterLeftAbout	2ea8584d4940954d
+Budgets.meterNearAbout	ce6a3b08ce98418b
 Budgets.meterOver	91df8a754591d982
+Budgets.meterOverAbout	cf4a18b00beb6a54
+Budgets.meterValueTextAbout	c4efdf4ef4c715c7
+Budgets.meterValueTextNearAbout	b9712727e8eabe06
 Budgets.meterValueTextOver	27cabb59614fc0e8
+Budgets.meterValueTextOverAbout	80ce4a39102c4d13
+Budgets.meterValueTextReachedAbout	9f24953da30b20b0
 Budgets.noLimits	1dbf9968c888eb9b
 Budgets.noLimitsViewer	e627468120904894
 Budgets.past	ff18fd766166e20e
@@ -413,6 +423,7 @@ Budgets.savedTitle	899bbf2a1972ccf7
 Budgets.setLimit	9f3e46f4440e81c6
 Budgets.setLimitOn	a1d2d97290399385
 Budgets.spent	f287dd9260b6f168
+Budgets.spentAbout	157a2dce53e2935e
 Budgets.title	a1a06e046b0b9ad3
 Budgets.tooLarge	2cd9b82410da7ab5
 BudgetsView.removed	abc687101d05749d
@@ -876,6 +887,8 @@ GroupImport.submit	501b4e188eea4834
 GroupImport.tags	8e6c534bd60862b0
 GroupImport.title	45a975796dd81277
 GroupImport.tooLarge	acdcb46e3120582e
+GroupImport.transactions	492457e2548e867a
+GroupImport.transfers	44d61ddf2c282781
 GroupImport.unchecked	e8668d07ac7dcb1c
 GroupImport.uncheckedHint	d6d1d9b8e73ab448
 GroupInvitations.accept	7e17aadc3039da77
@@ -1255,6 +1268,18 @@ MoneyWidgets.incomeLoading	ce9b23341bcdb7a7
 MoneyWidgets.incomeNone	057dc055e0adb5d6
 MoneyWidgets.incomeTitle	51595db919140d6d
 MoneyWidgets.incomeTooLarge	aff65a22267a300e
+MoneyWidgets.monthDay	0d3c19009f3f0824
+MoneyWidgets.monthEmpty	45c62d72be7240bc
+MoneyWidgets.monthError	7d61e7a6f30c4301
+MoneyWidgets.monthLess	68b19429ac1964f6
+MoneyWidgets.monthLessWhole	a1abddef48024bf6
+MoneyWidgets.monthLoading	a31c676f34ee4db6
+MoneyWidgets.monthMore	3949b126c203993e
+MoneyWidgets.monthMoreWhole	37e117d44bd15dce
+MoneyWidgets.monthSame	3188c105e46f04aa
+MoneyWidgets.monthSameWhole	cd3e4f834859c94d
+MoneyWidgets.monthSoFar	45d700bddd16d026
+MoneyWidgets.monthTitle	8b257b8820841492
 MoneyWidgets.netError	779209783e951a2d
 MoneyWidgets.netEven	508fcb51f17dee0b
 MoneyWidgets.netEvenAbout	38e2eecad2e42cbb
@@ -1523,6 +1548,10 @@ OfflineStatus.deletedNote	9852f5a39390b6d0
 OfflineStatus.deletedTag	0730471150c3c974
 OfflineStatus.deletedTransaction	e1481990c84ec564
 OfflineStatus.deletedTransfer	b448e76274eccc8c
+OfflineStatus.discardCancel	fdce5da2cec2ff02
+OfflineStatus.discardConfirm	46be8fa7c0b5fa6b
+OfflineStatus.discardMessage	39119e814a29cb3b
+OfflineStatus.discardTitle	a0577b1b64e3c796
 OfflineStatus.dismiss	48845bff334a50a5
 OfflineStatus.held	07e61588db6db0c2
 OfflineStatus.mine	f06cf159ad184289
@@ -2259,6 +2288,7 @@ TransactionEditor.amountHint	3a63124a1fa23f19
 TransactionEditor.cancel	19766ed6ccb2f4a3
 TransactionEditor.category	292c06f0045a45d0
 TransactionEditor.changedBy	2305e5db3bc21cda
+TransactionEditor.chooseAccount	0e4dbf48c2e075e2
 TransactionEditor.chooseCategory	42d2f266dffd35c6
 TransactionEditor.convertedAt	13b026a82e891f81
 TransactionEditor.currency	3ac1a9ec4fa7a9fa
@@ -2462,6 +2492,7 @@ TransferToasts.restored	2c01ad436fa62372
 TransferToasts.restoredTitle	f99ab9507bd7dc43
 TransferToasts.saved	12847b2458d28e7e
 TransferToasts.savedTitle	23fee696aaf956ee
+Transfers.count	44d61ddf2c282781
 Transfers.empty	42378d151554fd56
 Transfers.emptyHint	283cd6669b4a7db8
 Transfers.new	dfde42c390832b91

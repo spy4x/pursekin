@@ -148,6 +148,7 @@ const ON_MAIN: readonly string[] = [
   "2027_01_04_0002_blog_reading_minutes_cjk.sql",
   "2027_01_05_0001_recurring_rules_ended.sql",
   "2027_01_05_0002_account_value_date.sql",
+  "2027_01_05_0003_bot_entries.sql",
   "2027_01_06_0001_weekly_digests.sql",
   "2027_01_06_0002_attachments_any_record.sql",
   "2027_01_06_0003_billing_gifts.sql",

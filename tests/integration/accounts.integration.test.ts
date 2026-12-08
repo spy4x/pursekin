@@ -347,6 +347,30 @@ Deno.test("accounts against Postgres", async (t) => {
       },
     )
 
+    await t.step("setting a default leaves another household's default as it was", async () => {
+      const mine = await team(sql)
+      const theirs = await team(sql)
+      const set = (owner: number, groupId: string, id: string) =>
+        commands.execute(
+          new AccountSetDefaultCommand({
+            actor: actor(owner),
+            groupId,
+            id,
+            version: 1,
+            isDefault: true,
+          }),
+        )
+      const their = (await create(theirs.owner, theirs.groupId)).account
+      await set(theirs.owner, theirs.groupId, their.id)
+      const own = (await create(mine.owner, mine.groupId)).account
+      await set(mine.owner, mine.groupId, own.id)
+
+      const [row] = await sql<{ isDefault: boolean; version: number }[]>`
+        SELECT is_default, version FROM accounts WHERE id = ${their.id}
+      `
+      expect(row).toEqual({ isDefault: true, version: 2 })
+    })
+
     await t.step(
       "answers another household's account as not found and leaves it as it was (R17)",
       async () => {
@@ -694,5 +718,51 @@ Deno.test("the operator's accounts read counts live accounts by kind, currency a
     expect(text).not.toContain("Secret savings")
     expect(text).not.toContain("987654")
     expect(text).not.toContain("Rainy day")
+  })
+})
+
+Deno.test("the operator's accounts overview leaves out a household in the trash", async () => {
+  await withSchema(async (sql) => {
+    const { commands } = buses(sql)
+    const live = await team(sql)
+    const trashed = await team(sql)
+    const add = (owner: number, groupId: string, more: More) =>
+      commands.execute(
+        new AccountCreateCommand({
+          actor: actor(owner),
+          groupId,
+          id: uuidV7(),
+          ...fields,
+          ...more,
+        }),
+      )
+    await add(live.owner, live.groupId, { name: "Wallet", currency: "EUR" })
+    // The trashed household has more accounts, an alias, and a kind and a currency of its own,
+    // so each number on the page would change if it were counted.
+    await add(trashed.owner, trashed.groupId, {
+      name: "Wallet",
+      kind: AccountKind.CARD,
+      currency: "USD",
+      aliases: ["Visa"],
+    })
+    await add(trashed.owner, trashed.groupId, { name: "Savings", currency: "USD" })
+    await sql`UPDATE groups SET deleted_at = now() WHERE id = ${trashed.groupId}`
+
+    const overview = await readAdminAccounts(sql)
+
+    expect(overview).toEqual({
+      accounts: 1,
+      withAliases: 0,
+      households: 1,
+      valueUpdates: 0,
+      byKind: [{ kind: AccountKind.BANK, accounts: 1 }],
+      byCurrency: [{ currency: "EUR", accounts: 1 }],
+      topHouseholds: [{
+        groupId: live.groupId,
+        groupName: "Team",
+        accounts: 1,
+        currencies: ["EUR"],
+      }],
+    })
   })
 })

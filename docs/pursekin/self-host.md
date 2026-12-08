@@ -101,6 +101,17 @@ What a household leaves out:
   administrator as [Give operators access](../operator-access.md#the-first-operator) says.
 - **Monitoring** is optional too: add `monitoring` to `COMPOSE_PROFILES` for Grafana, metrics and
   logs on the server.
+- **The Telegram bot** is optional, and off while `TELEGRAM_BOT_TOKEN` is empty. To turn it on, set
+  all three of these, or the API refuses to start and names the one that is wrong:
+
+  | Variable                  | Value                                                          |
+  | ------------------------- | -------------------------------------------------------------- |
+  | `TELEGRAM_BOT_TOKEN`      | The token [@BotFather](https://t.me/BotFather) gives your bot. |
+  | `TELEGRAM_BOT_USERNAME`   | The bot's username, without `@`, such as `household_bot`.      |
+  | `TELEGRAM_WEBHOOK_SECRET` | A secret of your own: run `openssl rand -hex 32`.              |
+
+  The API registers `https://money.example.com/api/webhooks/telegram` with Telegram at start.
+  [Telegram bot](../telegram.md) says how people link their accounts and what the bot does.
 
 Exchange rates work with no setting: [Exchange rates](exchange-rates.md) says where they come from
 and what a key adds.

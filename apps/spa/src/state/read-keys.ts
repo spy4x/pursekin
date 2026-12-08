@@ -19,6 +19,8 @@ export const READ_KEYS = {
   /** One overview widget's last answer, whatever its range: the value names the range it was for. */
   overviewWidget: (groupId: string, widgetId: string) => `overview:${groupId}:${widgetId}`,
   billing: (groupId: string) => `billing:${groupId}`,
+  /** The main currency, latest ECB rates and coin prices with their dates; never fallback rates. */
+  householdSettings: (groupId: string) => `household-settings:${groupId}`,
   accounts: (groupId: string) => `accounts:${groupId}`,
   categories: (groupId: string) => `categories:${groupId}`,
   /** One month's bars of a household, `YYYY-MM`: each month keeps its own copy. */

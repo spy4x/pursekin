@@ -286,7 +286,8 @@ export default {
   "Reason.CATEGORY_KIND_MISMATCH": "المصروف يحتاج إلى فئة مصروفات. اختر فئة أخرى.",
   "Reason.NO_RATE": "لا يوجد سعر صرف لهذا التاريخ بعد. أدخل المبلغ بعملة الحساب أيضًا.",
   "Reason.CURRENCY_LOCKED": "لهذا الحساب معاملات بالفعل، لذلك لا يمكن تغيير عملته.",
-  "Reason.KIND_LOCKED": "لهذه الفئة معاملات بالفعل، لذلك لا يمكن تحويلها بين المصروفات والدخل.",
+  "Reason.KIND_LOCKED":
+    "تستخدم معاملات أو معاملات متكررة هذه الفئة بالفعل، لذلك لا يمكن تحويلها بين المصروفات والدخل.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS": "لهذا الحساب معاملات، لذلك لا يمكن حذفه. أرشفه بدلًا من ذلك.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "تستخدم معاملات متكررة هذا الحساب، لذلك لا يمكن حذفه. أرشفه بدلًا من ذلك.",
@@ -308,6 +309,13 @@ export default {
   },
   "ImportPlace.categories": "الفئات",
   "ImportPlace.categoriesEntry": "الفئة {index}",
+  "ImportIssue.notFound": "يشير إلى شيء غير موجود في الملف.",
+  "ImportIssue.kindMismatch": "فئته من نوع لا يناسبه.",
+  "ImportIssue.mismatch": "لا يتوافق مع الحقول الأخرى.",
+  "ImportIssue.sign": "إشارته خاطئة: المصروف يجب أن يكون أقل من صفر، والدخل أكبر منه.",
+  "ImportIssue.union": "ليس من القيم المسموح بها.",
+  "ImportPlace.transactions": "المعاملات",
+  "ImportPlace.transactionsEntry": "المعاملة {index}",
   "Reason.BUDGET_INCOME_CATEGORY": "يمكن تحديد ميزانية لفئة مصروفات فقط.",
   "Reason.BUDGET_OVER_PARENT": "هذا الحد أكبر مما يتركه حد الفئة الرئيسية.",
   "Reason.GOAL_LIMIT_REACHED": "لا يمكن إضافة المزيد من الأهداف إلى هذه الأسرة. احذف هدفًا أولًا.",

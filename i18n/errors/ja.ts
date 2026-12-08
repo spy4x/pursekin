@@ -265,7 +265,8 @@ export default {
     "支出には支出カテゴリーが必要です。別のカテゴリーを選んでください。",
   "Reason.NO_RATE": "この日付の為替レートはまだありません。口座の通貨での金額も入力してください。",
   "Reason.CURRENCY_LOCKED": "この口座にはすでに取引があるため、通貨を変更できません。",
-  "Reason.KIND_LOCKED": "このカテゴリーにはすでに取引があるため、支出と収入を切り替えられません。",
+  "Reason.KIND_LOCKED":
+    "取引または定期取引がすでにこのカテゴリーを使っているため、支出と収入を切り替えられません。",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "この口座には取引があるため、削除できません。代わりにアーカイブしてください。",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
@@ -284,6 +285,13 @@ export default {
   },
   "ImportPlace.categories": "カテゴリ",
   "ImportPlace.categoriesEntry": "カテゴリ{index}",
+  "ImportIssue.notFound": "ファイルにない項目を参照しています。",
+  "ImportIssue.kindMismatch": "カテゴリの種類（収入・支出）が合っていません。",
+  "ImportIssue.mismatch": "他の項目と一致しません。",
+  "ImportIssue.sign": "符号が正しくありません。支出はマイナス、収入はプラスである必要があります。",
+  "ImportIssue.union": "使用できる値のいずれでもありません。",
+  "ImportPlace.transactions": "取引",
+  "ImportPlace.transactionsEntry": "取引{index}",
   "Reason.BUDGET_INCOME_CATEGORY": "予算を設定できるのは支出カテゴリーだけです。",
   "Reason.BUDGET_OVER_PARENT": "この上限は、親カテゴリーの上限の残りを超えています。",
   "Reason.GOAL_LIMIT_REACHED":

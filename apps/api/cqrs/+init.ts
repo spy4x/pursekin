@@ -206,6 +206,7 @@ import {
   TransactionLatestQuery,
   TransactionLedgerQuery,
   TransactionListDeletedQuery,
+  TransactionMonthWidgetQuery,
   TransactionRestoreCommand,
   TransactionUpdateCommand,
   TransactionWidgetQuery,
@@ -218,6 +219,7 @@ import { transactionGetHandler } from "@api/cqrs/query-handlers/transaction-get.
 import {
   transactionCategoryWidgetHandler,
   transactionLedgerHandler,
+  transactionMonthWidgetHandler,
   transactionWidgetHandler,
 } from "@api/cqrs/query-handlers/transaction-ledger.ts"
 import { transactionLatestHandler } from "@api/cqrs/query-handlers/transaction-latest.ts"
@@ -487,6 +489,7 @@ queryBus.register(TransactionGetQuery, transactionGetHandler)
 queryBus.register(TransactionLedgerQuery, transactionLedgerHandler)
 queryBus.register(TransactionWidgetQuery, transactionWidgetHandler)
 queryBus.register(TransactionCategoryWidgetQuery, transactionCategoryWidgetHandler)
+queryBus.register(TransactionMonthWidgetQuery, transactionMonthWidgetHandler)
 queryBus.register(TransactionListDeletedQuery, transactionListDeletedHandler)
 queryBus.register(TransactionLatestQuery, transactionLatestHandler)
 queryBus.register(TransferGetQuery, transferGetHandler)

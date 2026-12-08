@@ -1618,6 +1618,11 @@ export default {
   "OfflineStatus.copyFailed": "Не удалось скопировать. Выделите текст выше и скопируйте вручную.",
   "OfflineStatus.deletedNote": "Удалённая заметка",
   "OfflineStatus.deletedTag": "Удалённая метка",
+  "OfflineStatus.discardCancel": "Оставить",
+  "OfflineStatus.discardConfirm": "Удалить изменение",
+  "OfflineStatus.discardMessage":
+    "Это изменение есть только на этом устройстве. После удаления его не вернуть.",
+  "OfflineStatus.discardTitle": "Удалить это изменение?",
   "OfflineStatus.dismiss": "Скрыть",
   "OfflineStatus.held": {
     "one": "{count} заметка ждёт вашего решения насчёт метки ниже. Ничего не потеряно.",
@@ -2716,6 +2721,7 @@ export default {
   "AccountEditor.assetHint": "Сколько это стоит сегодня. Стоимость можно обновить в любой момент.",
   "AccountValue.titleAsset": "Обновить стоимость",
   "AccountValue.titleLiability": "Обновить остаток",
+  "AccountValue.close": "Закрыть",
   "AccountValue.assetHint":
     "Сколько это стоит сегодня. Меняется только баланс: ни доход, ни расход не записывается.",
   "AccountValue.liabilityHint":
@@ -2814,6 +2820,23 @@ export default {
     "many": "И ещё {count} категорий",
     "other": "И ещё {count} категории",
   },
+  "MoneyWidgets.monthTitle": "Расходы в этом месяце",
+  "MoneyWidgets.monthLoading": "Загружаем расходы этого месяца…",
+  "MoneyWidgets.monthError": "Не удалось загрузить расходы этого месяца.",
+  "MoneyWidgets.monthEmpty": "В этом месяце расходов пока нет",
+  "MoneyWidgets.monthSoFar": "К {date} вы потратили {amount}.",
+  "MoneyWidgets.monthLess":
+    "К {date} вы потратили {amount}, на {difference} меньше, чем к {previous}.",
+  "MoneyWidgets.monthMore":
+    "К {date} вы потратили {amount}, на {difference} больше, чем к {previous}.",
+  "MoneyWidgets.monthSame": "К {date} вы потратили {amount}, столько же, сколько к {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "К {date} вы потратили {amount}, на {difference} меньше, чем за весь {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "К {date} вы потратили {amount}, на {difference} больше, чем за весь {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "К {date} вы потратили {amount}, столько же, сколько за весь {month}.",
+  "MoneyWidgets.monthDay": "День месяца",
   "BudgetWidgets.title": "Бюджеты",
   "BudgetWidgets.loading": "Загружаем бюджеты…",
   "BudgetWidgets.error": "Не удалось загрузить бюджеты.",
@@ -2838,6 +2861,26 @@ export default {
       "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение на {amount}, и ещё {more}.",
     "other":
       "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение на {amount}, и ещё {more}.",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "one":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}.",
+    "few":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}.",
+    "many":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}.",
+    "other":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "one":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}, и ещё {more}.",
+    "few":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}, и ещё {more}.",
+    "many":
+      "В пределах лимита {onTrack} из {count} бюджетов; {category}: превышение примерно на {amount}, и ещё {more}.",
+    "other":
+      "В пределах лимита {onTrack} из {count} бюджета; {category}: превышение примерно на {amount}, и ещё {more}.",
   },
   "BudgetWidgets.none": "На {month} бюджетов нет.",
   "BudgetWidgets.setLink": "Задать бюджет",
@@ -3009,6 +3052,15 @@ export default {
   "Budgets.removeLimitOn": "Убрать лимит для «{name}»",
   "Budgets.meterOver": "Лимит превышен на {over}",
   "Budgets.meterValueTextOver": "{used} из {limit}, лимит превышен на {over}",
+  "Budgets.spentAbout": "Потрачено около {amount}",
+  "Budgets.meterLeftAbout": "Осталось около {left}",
+  "Budgets.meterNearAbout": "Почти у лимита, осталось около {left}",
+  "Budgets.meterOverAbout": "Лимит превышен примерно на {over}",
+  "Budgets.meterValueTextAbout": "Около {used} из {limit}, {percent}, осталось около {left}",
+  "Budgets.meterValueTextNearAbout":
+    "Около {used} из {limit}, {percent}, почти у лимита, осталось около {left}",
+  "Budgets.meterValueTextReachedAbout": "Около {used} из {limit}, лимит исчерпан",
+  "Budgets.meterValueTextOverAbout": "Около {used} из {limit}, лимит превышен примерно на {over}",
   "BudgetDialog.title": "Лимит для «{name}»",
   "BudgetDialog.amount": "Месячный лимит",
   "BudgetDialog.hint":
@@ -3220,6 +3272,18 @@ export default {
     "many": "{count} категорий",
     "other": "{count} категории",
   },
+  "GroupImport.transactions": {
+    "one": "{count} операция",
+    "few": "{count} операции",
+    "many": "{count} операций",
+    "other": "{count} операции",
+  },
+  "GroupImport.transfers": {
+    "one": "{count} перевод",
+    "few": "{count} перевода",
+    "many": "{count} переводов",
+    "other": "{count} перевода",
+  },
   "PlanRefusalNotice.categoriesTitle": "{group}: достигнут предел категорий",
   "PlanRefusalNotice.categoriesTitleUnnamed": "Группа достигла предела категорий",
   "PlanRefusalNotice.categoriesText": {
@@ -3363,6 +3427,7 @@ export default {
   "TransactionEditor.ownRate": "Ваш курс: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.account": "Счёт",
   "TransactionEditor.category": "Категория",
+  "TransactionEditor.chooseAccount": "Выберите счёт",
   "TransactionEditor.chooseCategory": "Выберите категорию",
   "TransactionEditor.refundGroup": "Возврат в категорию расходов",
   "TransactionEditor.refundHint":
@@ -3417,6 +3482,12 @@ export default {
   "Transactions.transfers": "Переводы",
   "Search.newTransfer": "Новый перевод",
   "Search.importStatement": "Импорт выписки",
+  "Transfers.count": {
+    "one": "{count} перевод",
+    "few": "{count} перевода",
+    "many": "{count} переводов",
+    "other": "{count} перевода",
+  },
   "Transfers.new": "Новый перевод",
   "Transfers.empty": "Нет переводов за эти даты",
   "Transfers.emptyHint":

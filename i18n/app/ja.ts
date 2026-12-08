@@ -1330,6 +1330,10 @@ export default {
     "コピーできませんでした。上のテキストを選択して、手動でコピーしてください。",
   "OfflineStatus.deletedNote": "削除されたメモ",
   "OfflineStatus.deletedTag": "削除されたタグ",
+  "OfflineStatus.discardCancel": "残す",
+  "OfflineStatus.discardConfirm": "変更を破棄",
+  "OfflineStatus.discardMessage": "この変更はこの端末にしかありません。破棄すると元に戻せません。",
+  "OfflineStatus.discardTitle": "この変更を破棄しますか？",
   "OfflineStatus.dismiss": "閉じる",
   "OfflineStatus.held": {
     "other": "メモ{count}件が、下のタグについての判断を待っています。データは失われていません。",
@@ -2324,6 +2328,7 @@ export default {
   "AccountEditor.assetHint": "今日の価値です。評価額はいつでも更新できます。",
   "AccountValue.titleAsset": "評価額を更新",
   "AccountValue.titleLiability": "残高を更新",
+  "AccountValue.close": "閉じる",
   "AccountValue.assetHint": "今日の価値です。残高だけが変わり、収入や支出は記録されません。",
   "AccountValue.liabilityHint":
     "借りている分はマイナスで入力します（例：−1,200）。残高だけが変わり、収入や支出は記録されません。",
@@ -2404,6 +2409,22 @@ export default {
   "MoneyWidgets.categoriesMore": {
     "other": "ほか{count}件のカテゴリ",
   },
+  "MoneyWidgets.monthTitle": "今月の支出",
+  "MoneyWidgets.monthLoading": "今月の支出を読み込んでいます…",
+  "MoneyWidgets.monthError": "今月の支出を読み込めませんでした。",
+  "MoneyWidgets.monthEmpty": "今月の支出はまだありません",
+  "MoneyWidgets.monthSoFar": "{date}までの支出は{amount}です。",
+  "MoneyWidgets.monthLess":
+    "{date}までの支出は{amount}で、{previous}までより{difference}少なくなっています。",
+  "MoneyWidgets.monthMore":
+    "{date}までの支出は{amount}で、{previous}までより{difference}多くなっています。",
+  "MoneyWidgets.monthSame": "{date}までの支出は{amount}で、{previous}までと同じです。",
+  "MoneyWidgets.monthLessWhole":
+    "{date}までの支出は{amount}で、{month}全体より{difference}少なくなっています。",
+  "MoneyWidgets.monthMoreWhole":
+    "{date}までの支出は{amount}で、{month}全体より{difference}多くなっています。",
+  "MoneyWidgets.monthSameWhole": "{date}までの支出は{amount}で、{month}全体と同じです。",
+  "MoneyWidgets.monthDay": "日",
   "BudgetWidgets.title": "予算",
   "BudgetWidgets.loading": "予算を読み込み中…",
   "BudgetWidgets.error": "予算を読み込めませんでした。",
@@ -2416,6 +2437,13 @@ export default {
   "BudgetWidgets.moreOver": {
     "other":
       "{count}件中{onTrack}件が上限内。{category}が{amount}超過、ほか{more}件も超過しています。",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "other": "{count}件中{onTrack}件が上限内。{category}が約{amount}超過しています。",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "other":
+      "{count}件中{onTrack}件が上限内。{category}が約{amount}超過、ほか{more}件も超過しています。",
   },
   "BudgetWidgets.none": "{month}の予算はありません。",
   "BudgetWidgets.setLink": "予算を設定",
@@ -2580,6 +2608,14 @@ export default {
   "Budgets.removeLimitOn": "{name}の上限を削除",
   "Budgets.meterOver": "上限を {over} 超過",
   "Budgets.meterValueTextOver": "{limit} 中 {used}、上限を {over} 超過",
+  "Budgets.spentAbout": "使った額 約{amount}",
+  "Budgets.meterLeftAbout": "残り約{left}",
+  "Budgets.meterNearAbout": "上限間近、残り約{left}",
+  "Budgets.meterOverAbout": "上限を約{over}超過",
+  "Budgets.meterValueTextAbout": "{limit} 中 約{used}、{percent}、残り約{left}",
+  "Budgets.meterValueTextNearAbout": "{limit} 中 約{used}、{percent}、上限間近、残り約{left}",
+  "Budgets.meterValueTextReachedAbout": "{limit} 中 約{used}、上限に達しました",
+  "Budgets.meterValueTextOverAbout": "{limit} 中 約{used}、上限を約{over}超過",
   "BudgetDialog.title": "{name}の上限",
   "BudgetDialog.amount": "毎月の上限",
   "BudgetDialog.hint":
@@ -2747,6 +2783,8 @@ export default {
       "<who>{who}</who>がカテゴリ「<value>{name}</value>」と{count}件のサブカテゴリのアーカイブを解除しました",
   },
   "GroupImport.categories": { "other": "{count}件のカテゴリ" },
+  "GroupImport.transactions": { "other": "取引 {count} 件" },
+  "GroupImport.transfers": { "other": "振替 {count} 件" },
   "PlanRefusalNotice.categoriesTitle": "{group}はカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesTitleUnnamed": "このグループはカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesText": {
@@ -2872,6 +2910,7 @@ export default {
   "TransactionEditor.ownRate": "自分のレート：1 {currency} = {rate} {accountCurrency}。",
   "TransactionEditor.account": "口座",
   "TransactionEditor.category": "カテゴリ",
+  "TransactionEditor.chooseAccount": "口座を選択",
   "TransactionEditor.chooseCategory": "カテゴリを選択",
   "TransactionEditor.refundGroup": "支出カテゴリへの返金",
   "TransactionEditor.refundHint":
@@ -2926,6 +2965,9 @@ export default {
   "Transactions.transfers": "振替",
   "Search.newTransfer": "新しい振替",
   "Search.importStatement": "明細をインポート",
+  "Transfers.count": {
+    "other": "振替{count}件",
+  },
   "Transfers.new": "新しい振替",
   "Transfers.empty": "この期間の振替はありません",
   "Transfers.emptyHint":

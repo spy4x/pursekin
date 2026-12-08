@@ -2289,3 +2289,15 @@ CREATE TABLE billing_gifts (
 
 -- At most one gift per group that is not ended.
 CREATE UNIQUE INDEX idx_billing_gifts_open ON billing_gifts (group_id) WHERE ended_at IS NULL;
+
+-- Each entry the Telegram bot saved, counted for the operators' entries page: the entry's id, its
+-- kind (1 expense, 2 income, 3 transfer) and when. No foreign key: the count stays when the entry
+-- is deleted.
+CREATE TABLE bot_entries (
+    id UUID PRIMARY KEY,
+    kind INT2 NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT bot_entries_kind_check CHECK (kind BETWEEN 1 AND 3)
+);
+
+CREATE INDEX idx_bot_entries_created_at ON bot_entries (created_at);

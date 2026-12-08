@@ -262,7 +262,7 @@ export default {
     "There's no exchange rate for this date yet. Enter the amount in the account's currency too.",
   "Reason.CURRENCY_LOCKED": "This account already has transactions, so its currency can't change.",
   "Reason.KIND_LOCKED":
-    "This category already has transactions, so it can't switch between expense and income.",
+    "Transactions or repeating entries already use this category, so it can't switch between expense and income.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "This account has transactions, so it can't be deleted. Archive it instead.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
@@ -283,6 +283,13 @@ export default {
   },
   "ImportPlace.categories": "Categories",
   "ImportPlace.categoriesEntry": "Category {index}",
+  "ImportIssue.notFound": "It points to something that isn't in the file.",
+  "ImportIssue.kindMismatch": "Its category is the wrong kind for it.",
+  "ImportIssue.mismatch": "It doesn't match the other fields.",
+  "ImportIssue.sign": "Its sign is wrong: an expense is below zero, an income above.",
+  "ImportIssue.union": "It isn't one of the allowed values.",
+  "ImportPlace.transactions": "Entries",
+  "ImportPlace.transactionsEntry": "Entry {index}",
   "Reason.BUDGET_INCOME_CATEGORY": "Only an expense category can have a budget.",
   "Reason.BUDGET_OVER_PARENT": "This limit is more than its parent category's limit leaves for it.",
   "Reason.GOAL_LIMIT_REACHED": "This household can't have any more goals. Delete one first.",

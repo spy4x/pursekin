@@ -4,6 +4,8 @@ import {
   type Ledger,
   MONEY_WIDGET_OPERATION,
   type MoneyWidgetResult,
+  MONTH_WIDGET_OPERATION,
+  type MonthWidgetResult,
   parseTransactionRequest,
   parseTransactionWidgetRequest,
   type Transaction,
@@ -18,6 +20,7 @@ import {
   TransactionLedgerQuery,
   transactionListDeletedPayloadSchema,
   TransactionListDeletedQuery,
+  TransactionMonthWidgetQuery,
   TransactionRestoreCommand,
   transactionRestorePayloadSchema,
   TransactionUpdateCommand,
@@ -41,6 +44,8 @@ export interface TransactionOperationDependencies {
   widget(query: TransactionWidgetQuery): Promise<MoneyWidgetResult>
   /** "Where did the money go?", the range's spending by category. */
   categoryWidget(query: TransactionCategoryWidgetQuery): Promise<CategoryWidgetResult>
+  /** "Spending so far", this month's running spending against last month's. */
+  monthWidget(query: TransactionMonthWidgetQuery): Promise<MonthWidgetResult>
 }
 
 /**
@@ -121,6 +126,13 @@ export function createTransactionOperations(
       handle: async ({ actor, payload }) =>
         await dependencies.categoryWidget(
           new TransactionCategoryWidgetQuery({ actor, ...parseTransactionWidgetRequest(payload) }),
+        ),
+    },
+    [MONTH_WIDGET_OPERATION]: {
+      kind: "query",
+      handle: async ({ actor, payload }) =>
+        await dependencies.monthWidget(
+          new TransactionMonthWidgetQuery({ actor, ...parseTransactionWidgetRequest(payload) }),
         ),
     },
   }

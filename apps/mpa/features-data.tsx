@@ -11,6 +11,7 @@
 import type { FeatureSectionProps, FeatureTierProps } from "./components/features-section.tsx"
 import type { PhoneShot } from "./components/shot.tsx"
 import { DeployVisual } from "./components/features-visuals.tsx"
+import { FeatureLoop } from "./components/feature-loop.tsx"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { Language } from "@domain/identity"
 import { DOCS_PATH } from "./docs-site.ts"
@@ -43,7 +44,7 @@ export interface Tier extends Omit<FeatureTierProps, "children"> {
  * What works in Pursekin today, one tier, each claim checked against the code on 2026-11-16, the
  * currencies, households, live sync and self-hosting sections on 2026-11-18, and the transfers,
  * budgets and Telegram bot sections on 2026-11-19, and the statement import section on
- * 2026-12-01; the "where in the code" link of each section
+ * 2026-12-01, and the Telegram bot section again on 2026-12-05; the "where in the code" link of each section
  * points at it.
  */
 export function tiers({ t, language }: Site): readonly Tier[] {
@@ -97,6 +98,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             label: t.t(`FeatureTransactions.code`),
             href: source(`libs/domain/transactions/`),
           },
+          visual: <FeatureLoop loop="shortcuts" />,
         },
         {
           id: `transfers`,
@@ -124,7 +126,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           ],
           notYet: [
             { label: t.t(`FeatureBudgets.notYetEnvelopes`), issue: issue(208) },
-            { label: t.t(`FeatureMultiCurrency.notYetBudgets`), issue: issue(317) },
           ],
           code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
         },
@@ -151,7 +152,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureMultiCurrency.fact3`),
           ],
           notYet: [
-            { label: t.t(`FeatureMultiCurrency.notYetBudgets`), issue: issue(317) },
             { label: t.t(`FeatureMultiCurrency.notYetOffline`), issue: issue(226) },
           ],
           code: { label: t.t(`FeatureMultiCurrency.code`), href: source(`libs/domain/money/`) },
@@ -206,6 +206,12 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             label: t.t(`FeatureLiveSync.code`),
             href: source(`docs/decisions/002-realtime-transport-and-sync.md`),
           },
+          visual: (
+            <div class="grid gap-6">
+              <FeatureLoop loop="realtime" />
+              <FeatureLoop loop="offline" />
+            </div>
+          ),
         },
         {
           id: `telegram-bot`,
@@ -219,7 +225,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureTelegramBot.fact4`),
           ],
           notYet: [
-            { label: t.t(`FeatureTelegramBot.notYetTransfer`), issue: issue(347) },
             { label: t.t(`FeatureTelegramBot.notYetVoice`), issue: issue(295) },
             { label: t.t(`FeatureTelegramBot.notYetSentences`) },
           ],
@@ -352,7 +357,7 @@ export interface FeaturePage {
  * The feature pages, in the order "Other features" lists them, with their words as catalog keys.
  * Every claim was checked against the code and docs on `main` on 2026-11-18, and those of the
  * transfers, budgets and Telegram bot pages on 2026-11-19, and those of the statement import page
- * on 2026-12-01; the pull request that added each page
+ * on 2026-12-01, and the Telegram bot page again on 2026-12-05; the pull request that added each page
  * lists its claims with the file behind them.
  */
 export const FEATURE_PAGES: readonly FeaturePage[] = [
@@ -651,7 +656,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageTelegramBot.alt`,
       caption: `FeaturePageTelegramBot.caption`,
     },
-    updated: `2026-11-19`,
+    updated: `2026-12-05`,
   },
   {
     slug: `import`,

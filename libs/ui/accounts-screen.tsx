@@ -377,7 +377,7 @@ function Row(
           amount={account.balance}
           currency={account.currency}
           decimals={amountDecimals(account.currency)}
-          tone="negative"
+          tone={account.kind === AccountKind.LIABILITY ? `plain` : `negative`}
         />
       </span>
       {children && <div class="relative -my-2 -me-2 shrink-0">{children}</div>}

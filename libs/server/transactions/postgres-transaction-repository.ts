@@ -9,6 +9,7 @@ import {
   type LedgerCategory,
   type LedgerRow,
   summarizeLedger,
+  summarizeLedgerDays,
   summarizeLedgerMonths,
   type Transaction,
   TRANSACTION_EVENTS,
@@ -67,6 +68,7 @@ async function setTransactionTags(
 /** Reads a rate on a day, as the rate repository does. */
 interface RateReader {
   lookup: PostgresRateRepository["lookup"]
+  lookupRun: PostgresRateRepository["lookupRun"]
 }
 
 /**
@@ -383,7 +385,8 @@ export class PostgresTransactionRepository implements TransactionRepository {
    */
   async ledger(groupId: string, currency: string, from: string, to: string): Promise<Ledger> {
     const { rows, categories } = await this.ledgerRows(groupId, currency, from, to)
-    return await summarizeLedger(rows, categories, { currency, from, to }, this.rate)
+    const rate = await this.ratesOf(rows, currency, from, to)
+    return await summarizeLedger(rows, categories, { currency, from, to }, rate)
   }
 
   /**
@@ -398,7 +401,36 @@ export class PostgresTransactionRepository implements TransactionRepository {
     to: string,
   ): Promise<Ledger[]> {
     const { rows, categories } = await this.ledgerRows(groupId, currency, from, to)
-    return await summarizeLedgerMonths(rows, categories, { currency, from, to }, this.rate)
+    const rate = await this.ratesOf(rows, currency, from, to)
+    return await summarizeLedgerMonths(rows, categories, { currency, from, to }, rate)
+  }
+
+  /**
+   * {@link ledger} for each day from `from` to `to`, from one read of the entries and one of the
+   * rates: {@link summarizeLedgerDays} cuts the sums into days.
+   */
+  async ledgerDays(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]> {
+    const { rows, categories } = await this.ledgerRows(groupId, currency, from, to)
+    const rate = await this.ratesOf(rows, currency, from, to)
+    return await summarizeLedgerDays(rows, categories, { currency, from, to }, rate)
+  }
+
+  /**
+   * The rates a ledger's `rows` convert at into `currency`, from one read of the period's rates
+   * ({@link PostgresRateRepository.lookupRun}); no read when every row is in `currency`.
+   */
+  private async ratesOf(
+    rows: readonly LedgerRow[],
+    currency: string,
+    from: string,
+    to: string,
+  ): Promise<EntryRateLookup> {
+    const foreign = [...new Set(rows.map((row) => row.currency))].filter((code) =>
+      code !== currency
+    )
+    return foreign.length === 0
+      ? this.rate
+      : await this.rates.lookupRun(foreign, currency, from, to)
   }
 
   /** The sums a ledger converts, per category, day and currency, and the household's categories. */

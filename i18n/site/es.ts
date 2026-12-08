@@ -106,26 +106,6 @@ export default {
   "NewsletterOff.lead":
     "Para enterarte de los cambios en {site}, sigue sus versiones en GitHub. O mira lo que ya hace hoy.",
   "NewsletterOff.releases": "Versiones en GitHub",
-  "Architecture.webApp": "Aplicación web",
-  "Architecture.website": "Sitio web",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "Worker",
-  "Architecture.mail": "Correo, push",
-  "Architecture.webAppNote": "Preact, en el navegador",
-  "Architecture.websiteNote": "Preact, en el servidor",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "cada cambio",
-  "Architecture.workerNote": "el trabajo lento",
-  "Architecture.mailNote": "y la limpieza",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "eventos, misma transacción",
-  "Architecture.caption": "Todo en un servidor, detrás de Traefik, con Valkey y Grafana",
-  "Architecture.captionTop": "Todo en un servidor, detrás de Traefik,",
-  "Architecture.captionBottom": "con Valkey y Grafana",
-  "Architecture.label":
-    "Cómo encaja Seed: la aplicación web y el sitio web llaman a la API, la API guarda cada cambio y sus eventos en Postgres, y el worker envía correos y notificaciones push a partir de esos eventos. Todo funciona en un solo servidor.",
   "Home.title": "Pursekin: finanzas personales en varias monedas, autoalojado",
   "Home.description":
     "Control de finanzas gratis y de código abierto para ti o tu familia, en varias monedas. Alójalo tú bajo AGPL‑3.0; la nube de pago llegará después. En plena reconstrucción.",
@@ -292,16 +272,15 @@ export default {
   "FeatureTelegramBot.nav": "Bot de Telegram",
   "FeatureTelegramBot.title": "Añade un gasto desde un chat de Telegram",
   "FeatureTelegramBot.lead":
-    "Vincula tu Telegram una sola vez y envía /expense o /income para añadir un movimiento, o /balance y /month para consultar tus cifras. El bot actúa en tu nombre, con tu rol en el hogar.",
+    "Vincula tu Telegram una sola vez y envía /expense o /income para añadir un movimiento, /transfer para mover dinero entre tus cuentas, o /balance y /month para consultar tus cifras. El bot actúa en tu nombre, con tu rol en el hogar.",
   "FeatureTelegramBot.fact1":
     "/expense 12,50 guarda al momento cuando tu último gasto ya indica la categoría",
   "FeatureTelegramBot.fact2":
     "/balance y /month no cambian nada, y también puede usarlos un lector",
   "FeatureTelegramBot.fact3":
-    "/expense, /income, /balance y /month solo funcionan en un chat privado; en un grupo, el bot te pide que le escribas en privado",
+    "/expense, /income, /transfer, /balance y /month solo funcionan en un chat privado; en un grupo, el bot te pide que le escribas en privado",
   "FeatureTelegramBot.fact4":
     "Para vincularlo hace falta un código de un solo uso que dura 10 minutos",
-  "FeatureTelegramBot.notYetTransfer": "Registrar una transferencia desde el bot",
   "FeatureTelegramBot.notYetVoice":
     "Notas de voz y fotos de recibos que se convierten en movimientos",
   "FeatureTelegramBot.notYetSentences": "Escribir una frase entera en lugar de un comando",
@@ -365,20 +344,6 @@ export default {
     "T y Enter añaden un movimiento. Después, Ctrl+K encuentra un pago de hotel con una palabra mal escrita, otra en cirílico y otra escrita con la distribución de teclado equivocada, y Enter lo abre.",
   "Loops.shortcutsCaption":
     "Pulsa T para añadir un movimiento y Ctrl+K (⌘K en un Mac) para encontrar uno. La búsqueda perdona erratas, el cirílico y la distribución de teclado equivocada.",
-  "Outbox.change": "El cambio",
-  "Outbox.changeNote": "una nota, un miembro",
-  "Outbox.event": "Su evento",
-  "Outbox.eventNote": "una fila del outbox",
-  "Outbox.workerNote": "vacía el outbox",
-  "Outbox.mail": "Correo",
-  "Outbox.mailNote": "códigos, avisos",
-  "Outbox.push": "Push",
-  "Outbox.pushNote": "teléfono, escritorio",
-  "Outbox.live": "En vivo",
-  "Outbox.liveNote": "otras pestañas",
-  "Outbox.label":
-    "El outbox: un cambio y su evento se escriben en una sola transacción de base de datos; el worker lee el evento y envía correos, notificaciones push y actualizaciones en vivo a las demás pestañas.",
-  "Outbox.transaction": "Una transacción: se guardan los dos o ninguno",
   "Blog.title": "Blog",
   "Blog.intro": "Lo que estamos construyendo y lo que aprendemos por el camino.",
   "Blog.rssLabel": "Suscríbete al feed RSS del blog",
@@ -663,25 +628,25 @@ export default {
   "FeaturePageTelegramBot.name": "Bot de Telegram",
   "FeaturePageTelegramBot.title": "Añade gastos y consulta saldos desde Telegram",
   "FeaturePageTelegramBot.description":
-    "Añade un gasto o un ingreso desde un chat privado de Telegram y consulta tus saldos y el dinero de este mes. Todo va directo a tu hogar.",
+    "Añade gastos, ingresos y transferencias desde un chat privado de Telegram y consulta tus saldos y el dinero de este mes.",
   "FeaturePageTelegramBot.h1": "¿Puedo añadir un gasto desde Telegram?",
   "FeaturePageTelegramBot.answer":
     "Sí. Vincula tu Telegram desde tu perfil de Pursekin y envía /expense en un chat privado. El bot te pide el importe, te muestra la cuenta y la categoría, y guarda el movimiento cuando pulsas «Guardar».",
   "FeaturePageTelegramBot.summary":
-    "Añade movimientos y consulta tus saldos desde un chat privado.",
+    "Añade movimientos y transferencias, y consulta tus saldos desde un chat privado.",
   "FeaturePageTelegramBot.how1":
     "En tu perfil de Pursekin, pulsa «Vincular Telegram» y abre el chat. El código sirve una sola vez, durante 10 minutos, y el bot te dice a qué cuenta de usuario pertenece ese código antes de que pulses «Vincular».",
   "FeaturePageTelegramBot.how2":
-    "Envía /expense o /income y el bot te pide el importe. Con los botones cambias la cuenta o la categoría, y «Guardar» anota el movimiento. /balance y /month consultan tus cifras y no cambian nada.",
+    "Envía /expense o /income y el bot te pide el importe. Con los botones cambias la cuenta o la categoría, y «Guardar» anota el movimiento. /transfer te pide las dos cuentas y el importe. /balance y /month consultan tus cifras y no cambian nada.",
   "FeaturePageTelegramBot.selfHostQuestion": "¿El bot funciona en un servidor propio?",
   "FeaturePageTelegramBot.selfHostAnswer":
     "Sí. Crea un bot con BotFather, de Telegram, y pon su token, su nombre de usuario y un secreto de webhook en los ajustes de tu servidor. Mientras no haya un token, el bot sigue apagado y el resto de Pursekin funciona sin él.",
   "FeaturePageTelegramBot.groupQuestion": "¿Puedo usar el bot en un chat de grupo?",
   "FeaturePageTelegramBot.groupAnswer":
-    "No. /expense, /income, /balance y /month solo funcionan en un chat privado, porque una respuesta mostraría las cifras de tu hogar a todo el grupo.",
+    "No. /expense, /income, /transfer, /balance y /month solo funcionan en un chat privado, porque una respuesta mostraría las cifras de tu hogar a todo el grupo.",
   "FeaturePageTelegramBot.transferQuestion": "¿Puedo registrar una transferencia desde el bot?",
   "FeaturePageTelegramBot.transferAnswer":
-    "Todavía no. El bot añade gastos e ingresos. Las transferencias entre cuentas se registran en la app de Pursekin.",
+    "Sí. Envía /transfer, elige la cuenta de la que sale el dinero y la cuenta a la que llega, y escribe el importe que salió. Entre dos monedas, escribe el importe que llegó o pulsa «Usar tipo de cambio del día». «Guardar» registra la transferencia con la fecha de hoy. Quien solo puede ver el hogar no puede registrar transferencias.",
   "FeaturePageTelegramBot.voiceQuestion": "¿Puedo enviar una nota de voz o la foto de un recibo?",
   "FeaturePageTelegramBot.voiceAnswer":
     "Todavía no. El bot lee importes escritos y pulsaciones de botones, así que una nota de voz o una foto no añaden nada.",
@@ -733,10 +698,10 @@ export default {
   "FeaturePage.comingFrom": "¿Vienes de {name}? <compare>Lee la comparativa</compare>.",
   "SiteFooter.alternatives": "Alternativas",
   "Alternatives.crumb": "Alternativas",
-  "Alternatives.title": "Pursekin frente a otras apps de finanzas",
+  "Alternatives.title": "Alternativas open source a YNAB y Monarch Money",
   "Alternatives.description":
     "Comparativas de Pursekin con otras apps para controlar tu dinero. Cada una dice cuándo te conviene más la otra, con datos fechados y con fuente.",
-  "Alternatives.h1": "Pursekin frente a las herramientas que ya conoces",
+  "Alternatives.h1": "Alternativas de código abierto a YNAB, Monarch Money y más",
   "Alternatives.lead":
     "Cada página dice primero cuándo te conviene más la otra herramienta, y enlaza cada dato sobre ella a sus propias páginas.",
   "Alternative.checked": "Comprobado el <time>{date}</time>",
@@ -748,6 +713,7 @@ export default {
   "Alternative.demo": "Probar la demo",
   "Alternative.selfHost": "Leer la guía para alojarlo tú",
   "Alternative.all": "Todas las comparativas",
+  "Alternative.notify": "La nube aún no está abierta. <notify>Entérate cuando abra</notify>",
   "AlternativeYnab.title": "Alternativa a YNAB con varias monedas",
   "AlternativeYnab.description":
     "YNAB admite una sola moneda por plan de gastos. Pursekin lleva cuentas en cualquier moneda y suma las que tienen tipo de cambio.",
@@ -979,7 +945,7 @@ export default {
     "Cualquier combinación de monedas, además de Bitcoin y Ethereum en una cuenta cripto. Cada movimiento guarda su importe original junto al convertido, y los totales se muestran en la moneda principal del hogar. Las criptomonedas llegan con una transferencia desde otra cuenta que guarda ambos importes, lo que se pagó y lo que entró, y los totales las valoran al precio de hoy de CoinGecko, con su fecha.",
   "HomeFaq.ratesQuestion": "¿De dónde salen los tipos de cambio?",
   "HomeFaq.ratesAnswer":
-    "Del Banco Central Europeo: los consultamos cada día hábil a través de Frankfurter, un servicio público y gratuito. Cada total convertido muestra la fecha de los tipos que usó. Una moneda sin tipo de cambio aparece nombrada y queda fuera del total; nunca se cuenta como 1. En construcción.",
+    "Del Banco Central Europeo: los consultamos cada día hábil a través de Frankfurter, un servicio público y gratuito. Cada total convertido muestra la fecha de los tipos que usó. Una moneda sin tipo de cambio aparece nombrada y queda fuera del total; nunca se cuenta como 1.",
   "HomeFaq.bankQuestion": "¿Pursekin se conecta a mi banco?",
   "HomeFaq.bankAnswer":
     "No. La importación de extractos bancarios está prevista para la primera versión.",
@@ -1006,7 +972,7 @@ export default {
   "FeaturesHero.note":
     "El resumen del mes aún no está. <status>Mira en qué punto va la reconstrucción</status>.",
   "HomeFaq.useAnswer":
-    "Todavía no. El inicio de sesión, los hogares, la sincronización y las cuentas en cualquier moneda funcionan; los movimientos están en marcha.",
+    "Sí, en tu propio servidor. Las cuentas en cualquier moneda, los ingresos y gastos, las transferencias, las categorías, los presupuestos y los movimientos recurrentes ya funcionan, al instante para todos en el hogar. La importación de extractos bancarios y la nube de pago llegan después.",
   "Catalog.title": "Catálogo",
   "Catalog.intro": "Todo lo que vendemos, con precios, tallas y colores.",
   "Catalog.categories": "Categorías",
@@ -1070,8 +1036,6 @@ export default {
     "Un importe convertido se guarda una sola vez, al tipo de cambio de su propia fecha, y nunca se reescribe",
   "FeatureMultiCurrency.fact3":
     "Una moneda sin tipo de cambio queda fuera del total y se nombra; nunca cuenta como 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Las cifras del presupuesto convertidas de otra moneda aún no dicen «aprox.» ni la fecha del tipo de cambio",
   "FeatureMultiCurrency.notYetOffline": "Tipos de cambio que puedas consultar sin conexión",
   "FeatureMultiCurrency.code": "Ver el dominio del dinero",
   "FeatureTransactions.nav": "Movimientos",
