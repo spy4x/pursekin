@@ -1120,7 +1120,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-06T00:00:00.000Z",
+      "/privacy": "2026-12-09T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
   })
@@ -1256,6 +1256,18 @@ describe("the public website", () => {
     expect(html).toContain(
       `The app&#39;s search looks through that copy on your device: what you type into it is never sent to Pursekin or anyone else.`,
     )
+  })
+
+  it("names in the privacy page's deletion section an address for a deletion request without the app", async () => {
+    const { html } = await page("/privacy")
+    const rights = html.slice(
+      html.indexOf(`id="rights"`),
+      html.indexOf(`<h2`, html.indexOf(`id="rights"`)),
+    )
+
+    expect(rights).toContain(`href="mailto:privacy@pursekin.com"`)
+    expect(rights).toContain(`from the e-mail address of your account`)
+    expect(rights).toContain(`within 30 days`)
   })
 
   it("states on the terms page the price in US dollars, the renewal, the 30-day money-back guarantee and that Pursekin gives no financial advice", async () => {

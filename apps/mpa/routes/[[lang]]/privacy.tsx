@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-06`,
+  updated: `2026-12-09`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="6 December 2026"
+      updated="9 December 2026"
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -360,6 +360,12 @@ export default define.page(function Privacy({ state }) {
         stops the deletion until you hand the household over or cancel the plan.
       </p>
       <p>
+        Without the app, write to <a href="mailto:privacy@pursekin.com">privacy@pursekin.com</a>
+        {" "}
+        from the e-mail address of your account and ask for it to be deleted. I delete it within 30
+        days, by the same rules as the deletion in the app, and reply when it is done.
+      </p>
+      <p>
         Deleting the account removes the households you own with everything in them, your sessions,
         your profile and settings. What you entered in a household someone else owns stays there,
         shown as entered by "Deleted user".
@@ -442,6 +448,7 @@ export default define.page(function Privacy({ state }) {
           6 December 2026: the note kept for each entry the Telegram bot saves, and the daily counts
           of those entries the operators see.
         </li>
+        <li>9 December 2026: how to ask for your account's deletion without the app.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

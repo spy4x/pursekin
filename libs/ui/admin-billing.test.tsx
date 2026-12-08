@@ -447,6 +447,7 @@ function detail(overrides: Partial<AdminBillingDetail> = {}): AdminBillingDetail
     }],
     operatorIsMember: false,
     graceDays: 7,
+    gift: null,
     ...overrides,
   }
 }
