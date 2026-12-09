@@ -294,11 +294,10 @@ from the bytes, never the file name.
   `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
   below preamble lines padded to the header's width; the header key stays the asked one. A header
   line past the end of the file, or one with fewer cells than a chosen column needs, fails the
-  import in words. A partial answer,
-  a column named twice, or a header key no import of the household waits on with `map-columns`
-  is refused with 400, and so is a column past that import's header. The options request names
-  the import, but the kind's `readOptions` only sees the household, so the header key finds the
-  question. An answer for another header than the file's asks again.
+  import in words. A partial answer, a column named twice, or a header key no import of the
+  household waits on with `map-columns` is refused with 400, and so is a column past that import's
+  header. The options request names the import, but the kind's `readOptions` only sees the
+  household, so the header key finds the question. An answer for another header than the file's asks again.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
   replaces it. A saved format reads the header on the line where this file has the key's header,
