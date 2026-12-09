@@ -348,14 +348,16 @@ file, at most 5 MiB and 20,000 rows. The app comes from the bytes, never the fil
 two header columns only that app's export has together.
 
 The screen is "Import from another app" (`libs/ui/history-import.tsx`): it lists the eight apps
-above the picker, asks for the optional currency, and "Check the rows" names the account and
-category each row goes to, or "New: <name>" for one the save creates, as read-only text, since the
-kind takes no choices. An editor or above opens it from the Accounts page's "More actions", from
+above the picker, each with the export to make in it (the browser never translates the app names,
+only the hints), asks for the optional currency, and leaves out the picker's "The first row can name the
+columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows" names the
+account and category each row goes to, or "New: <name>" for one the save creates, as read-only
+text, since the kind takes no choices. An editor or above opens it from the Accounts page's "More actions", from
 the link under an empty account list, or from the palette's "Import from another app".
 
 - **Upload options.** `currency`, optional: the currency of a YNAB or Actual export, which name
-  none. Left out, it is the household's base currency. Firefly III and the phone apps name each
-  row's currency, and that wins.
+  none. Left out, it is the household's base currency. Firefly III and the five phone apps above
+  name each row's currency, and that wins.
 - **Dates.** A phone app's short dates (`03/04/2024`) are read in the order the file's dates
   tell; a file where no date has a part over 12 is refused, since the kind takes no date order
   yet.
@@ -385,11 +387,15 @@ the link under an empty account list, or from the palette's "Import from another
 - **Save.** New accounts and categories first, then the entries (with the import's id in
   `transactions.import_batch_id`) and transfers. The household's own caps (100 accounts, 100
   categories) and its plan's are checked; past one, nothing is saved and the import fails in
-  words. Tags are not imported.
+  words. Tags are not imported. The import's `savedCount` is its rows saved, entries and transfers,
+  as every kind's is: the new accounts and categories go into `import_records` for the undo, but
+  are not counted, so "3 entries imported" follows "Import 3 entries".
 - **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones,
   then deletes the accounts and archives the categories the import created. An account or category
   that the household used since (an entry or transfer outside the batch, a budget, a recurring
-  rule, a subcategory) is kept.
+  rule, a subcategory) is kept. The line after an undo gives no total, since no stored number
+  matches what it removed: it says the entries were removed and the accounts and categories used
+  since stay.
 
 An export leaves both new columns out; a move between households keeps them.
 
