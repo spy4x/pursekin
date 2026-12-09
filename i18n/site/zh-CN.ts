@@ -804,6 +804,62 @@ export default {
   "AlternativeMonarch.costQuestion": "两者各要多少钱？",
   "AlternativeMonarch.costAnswer":
     "Monarch 的 Core 套餐每年 $99.99 或每月 $14.99，Plus 套餐每年 $199.99。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+  "AlternativeCopilot.title": "适合 Android 和欧洲用户的 Copilot Money 替代方案",
+  "AlternativeCopilot.description":
+    "Copilot Money 只支持 Apple 设备和美国银行，只用美元。Pursekin 能在 Android 上用，欧洲和英国都能用，账户支持任意币种。",
+  "AlternativeCopilot.h1": "适合 Android、欧洲和英国用户的 Copilot Money 替代方案",
+  "AlternativeCopilot.answer":
+    "如果你住在美国，用的是美国的银行，用 iPhone 或 Mac，又想要自动银行同步和投资跟踪，就继续用 Copilot Money。如果你用 Android，住在欧洲或英国，或者你家的钱分布在多种货币里，又想看到一个总额，就选 Pursekin。",
+  "AlternativeCopilot.rowAndroid": "支持 Android",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot：提供 iPhone、iPad 和 Mac 应用，以及专为桌面浏览器设计的网页版。Pursekin：在 Android 上通过浏览器使用；Google Play 应用尚未上线。",
+  "AlternativeCopilot.rowEurope": "在欧洲和英国可用",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot：仅支持美国银行，且只在美国 App Store 上架。Pursekin：可在任何地方自托管；云服务尚未开放。",
+  "AlternativeCopilot.rowCurrencies": "多种货币的账户",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot 只支持美元。",
+  "AlternativeCopilot.rowTotal": "换算成一种主货币的总额",
+  "AlternativeCopilot.rowTotalNote": "Copilot 不会换算任何外币交易。",
+  "AlternativeCopilot.rowLogins": "家里每个人都用自己的账号登录",
+  "AlternativeCopilot.rowLoginsNote": "Copilot：你和最多另外两人，不额外收费。",
+  "AlternativeCopilot.rowBankSync": "自动银行同步",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot：仅限美国金融机构，通过 Plaid、Mastercard、MX 和 Akoya。",
+  "AlternativeCopilot.rowInvestments": "投资持仓及其收益表现",
+  "AlternativeCopilot.rowOpenSource": "开源，可免费自托管",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Copilot 的服务条款禁止对其进行逆向工程或反编译。",
+  "AlternativeCopilot.rowPrice": "每年费用低于 $50",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin：可免费自托管；云服务将每年 $40，目前尚未开放。Copilot：限时优惠每年 $109（原价 $119），或每月 $18。",
+  "AlternativeCopilot.sourceWeb": "Copilot 帮助：网页版常见问题",
+  "AlternativeCopilot.sourceCurrencies": "Copilot 帮助：国际货币",
+  "AlternativeCopilot.sourceHouseholds": "Copilot 帮助：家庭",
+  "AlternativeCopilot.sourceData": "Copilot 帮助：你的财务数据",
+  "AlternativeCopilot.sourceSite": "Copilot 官网",
+  "AlternativeCopilot.sourceTerms": "Copilot 服务条款",
+  "AlternativeCopilot.sourcePricing": "Copilot 价格",
+  "AlternativeCopilot.method":
+    "关于 Copilot Money 的每条信息都来自 Copilot 的官网、帮助中心、价格页面或服务条款，并在对应行中附有链接。Pursekin 的各行只列出应用里现在就能用的功能。我们每三个月重新核对一次每一行，只有那时才更新日期。发现有过时的信息？请写信到 <mail>{email}</mail>。",
+  "AlternativeCopilot.fit": "Pursekin 没有自动银行同步，也没有投资跟踪。",
+  "AlternativeCopilot.better":
+    "如果你住在美国，用的是 Apple 设备，想在一个应用里管理银行同步和投资，就继续用 <copilot>Copilot Money</copilot>。如果你想找一款和 Pursekin 类似的开源记账应用，<sure>Sure</sure> 最接近：同样采用 AGPL-3.0，也可以用 Docker 自托管。",
+  "AlternativeCopilot.moving":
+    "Pursekin 目前还不能导入 Copilot 的导出文件，所以现在无法把你的历史记录迁移到应用中。如果你很看重历史记录，就先继续用 Copilot 吧。",
+  "AlternativeCopilot.androidQuestion": "Copilot Money 有 Android 版吗？",
+  "AlternativeCopilot.androidAnswer":
+    "没有。Copilot 的帮助中心说，它支持 Mac、iPad、iPhone 和网页版，而网页版是为桌面浏览器设计的。Pursekin 可以在 Android 的浏览器中运行；它的 Google Play 应用尚未上线。",
+  "AlternativeCopilot.europeQuestion": "Copilot Money 在欧洲或英国能用吗？",
+  "AlternativeCopilot.europeAnswer":
+    "不能。Copilot 的帮助中心说，它只支持美国的金融机构，也只在美国 App Store 上架。Pursekin 部署在哪里都能运行；它的云服务尚未开放。",
+  "AlternativeCopilot.currenciesQuestion": "Copilot Money 支持多种货币吗？",
+  "AlternativeCopilot.currenciesAnswer":
+    "不支持。Copilot 的帮助中心说，它只支持美元，也不会换算外币交易。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
+  "AlternativeCopilot.dataQuestion": "我能把 Copilot 的数据迁移到 Pursekin 吗？",
+  "AlternativeCopilot.dataAnswer": "暂时不行。目前 Pursekin 还不能导入 Copilot 的导出文件。",
+  "AlternativeCopilot.costQuestion": "两者各要多少钱？",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money 每月 $18，或限时优惠每年 $109（原价 $119）。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
   "AlternativeFireflyActualSure.title": "Firefly III、Actual Budget 与 Sure 对比",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget 和 Sure 与 Pursekin 并排对比：货币、家庭成员登录、银行同步和导入，每条事实都有来源和核对日期。",

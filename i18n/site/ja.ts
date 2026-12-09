@@ -869,6 +869,64 @@ export default {
   "AlternativeMonarch.costQuestion": "それぞれの料金は？",
   "AlternativeMonarch.costAnswer":
     "Monarch の Core プランは年 $99.99 または月 $14.99、Plus プランは年 $199.99 です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeCopilot.title": "Android とヨーロッパで使える Copilot Money 代替アプリ",
+  "AlternativeCopilot.description":
+    "Copilot Money は Apple 製品と米国の銀行向けで、金額はドルのみです。Pursekin は Android でも、ヨーロッパや英国でも使え、どの通貨の口座も管理できます。",
+  "AlternativeCopilot.h1": "Android・ヨーロッパ・英国で使える Copilot Money の代替アプリ",
+  "AlternativeCopilot.answer":
+    "米国に住んでいて、米国の金融機関を使い、iPhone か Mac を持っていて、銀行との自動同期と資産運用の管理が必要なら、Copilot Money のままがおすすめです。Android を使っている場合や、ヨーロッパや英国に住んでいる場合、世帯のお金が複数の通貨にまたがっていて合計を 1 つにまとめて見たい場合は、Pursekin を選んでください。",
+  "AlternativeCopilot.rowAndroid": "Android で使える",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot：iPhone、iPad、Mac 向けのアプリと、パソコンのブラウザ向けの Web アプリ。Pursekin：Android ではブラウザで使えます。Google Play 版アプリはまだ公開していません。",
+  "AlternativeCopilot.rowEurope": "ヨーロッパと英国で使える",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストでき、クラウド版はまだ公開していません。",
+  "AlternativeCopilot.rowCurrencies": "複数の通貨の口座",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot は米ドルにしか対応していません。",
+  "AlternativeCopilot.rowTotal": "1 つのメイン通貨に換算した合計",
+  "AlternativeCopilot.rowTotalNote": "Copilot は外貨建ての取引を換算しません。",
+  "AlternativeCopilot.rowLogins": "世帯の一人ひとりが自分のアカウントでログインできる",
+  "AlternativeCopilot.rowLoginsNote":
+    "Copilot：本人のほかに最大 2 人まで、追加料金なしで使えます。",
+  "AlternativeCopilot.rowBankSync": "銀行との自動同期",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot：米国の金融機関のみ。Plaid、Mastercard、MX、Akoya を使います。",
+  "AlternativeCopilot.rowInvestments": "保有銘柄とその運用成績",
+  "AlternativeCopilot.rowOpenSource": "オープンソースで、セルフホストなら無料",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Copilot の利用規約は、リバースエンジニアリングや逆コンパイルを禁じています。",
+  "AlternativeCopilot.rowPrice": "年間 $50 未満で使える",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin：セルフホストなら無料。クラウド版は年 $40 の予定で、まだ公開していません。Copilot：期間限定で年 $109（通常 $119）、または月 $18。",
+  "AlternativeCopilot.sourceWeb": "Copilot ヘルプ：Web 版の FAQ",
+  "AlternativeCopilot.sourceCurrencies": "Copilot ヘルプ：外貨",
+  "AlternativeCopilot.sourceHouseholds": "Copilot ヘルプ：世帯",
+  "AlternativeCopilot.sourceData": "Copilot ヘルプ：金融データ",
+  "AlternativeCopilot.sourceSite": "Copilot の公式サイト",
+  "AlternativeCopilot.sourceTerms": "Copilot の利用規約",
+  "AlternativeCopilot.sourcePricing": "Copilot の料金",
+  "AlternativeCopilot.method":
+    "Copilot Money に関する情報はすべて、Copilot の公式サイト、ヘルプセンター、料金ページ、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeCopilot.fit": "Pursekin にはまだ、銀行との自動同期も資産運用の管理もありません。",
+  "AlternativeCopilot.better":
+    "米国に住んでいて Apple 製品を使い、銀行同期と資産運用を 1 つのアプリで管理したいなら、<copilot>Copilot Money</copilot> を使い続けてください。Pursekin に近いオープンソースのアプリなら、<sure>Sure</sure> がいちばん近い選択肢です。こちらも AGPL-3.0 で、Docker でセルフホストできます。",
+  "AlternativeCopilot.moving":
+    "Pursekin はまだ Copilot からエクスポートしたデータを取り込めないため、現時点では履歴をアプリに移せません。履歴が大切な場合は、当面 Copilot を使い続けてください。",
+  "AlternativeCopilot.androidQuestion": "Copilot Money は Android で使えますか？",
+  "AlternativeCopilot.androidAnswer":
+    "使えません。Copilot のヘルプセンターによると、対応しているのは Mac、iPad、iPhone と Web で、Web アプリはパソコンのブラウザ向けです。Pursekin は Android のブラウザで動きます。Google Play 版アプリはまだ公開していません。",
+  "AlternativeCopilot.europeQuestion": "Copilot Money はヨーロッパや英国で使えますか？",
+  "AlternativeCopilot.europeAnswer":
+    "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はセルフホストすればどこでも動きます。クラウド版はまだ公開していません。",
+  "AlternativeCopilot.currenciesQuestion": "Copilot Money は複数通貨に対応していますか？",
+  "AlternativeCopilot.currenciesAnswer":
+    "対応していません。Copilot のヘルプセンターによると、対応しているのは米ドルだけで、外貨建ての取引も換算しません。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
+  "AlternativeCopilot.dataQuestion": "Copilot のデータを Pursekin に移せますか？",
+  "AlternativeCopilot.dataAnswer":
+    "まだできません。現時点では、Copilot からエクスポートしたデータを Pursekin に取り込むことはできません。",
+  "AlternativeCopilot.costQuestion": "それぞれの料金は？",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money は月 $18、または期間限定で年 $109（通常 $119）です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
   "AlternativeFireflyActualSure.title": "Firefly III・Actual Budget・Sure の比較",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget、Sure を Pursekin と比較。通貨、世帯のログイン、銀行同期、取り込みを、出典と確認日つきで並べました。",

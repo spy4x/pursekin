@@ -885,6 +885,63 @@ export default {
   "AlternativeMonarch.costQuestion": "Сколько они стоят?",
   "AlternativeMonarch.costAnswer":
     "Тариф Core в Monarch стоит $99,99 в год или $14,99 в месяц, а Plus — $199,99 в год. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако будет стоить $40 в год за семью и пока не открыто.",
+  "AlternativeCopilot.title": "Аналог Copilot Money для Android и Европы",
+  "AlternativeCopilot.description":
+    "Copilot Money — только для техники Apple и банков США, в долларах. Pursekin работает на Android, в Европе и Великобритании, со счетами в любой валюте.",
+  "AlternativeCopilot.h1": "Аналог Copilot Money для Android, Европы и Великобритании",
+  "AlternativeCopilot.answer":
+    "Оставайтесь на Copilot Money, если живёте в США, пользуетесь американскими банками, iPhone или Mac и вам нужны автоматическая синхронизация с банком и учёт инвестиций. Выбирайте Pursekin, если у вас Android, вы живёте в Европе или Великобритании или если деньги вашей семьи лежат в нескольких валютах и вам нужен один общий итог.",
+  "AlternativeCopilot.rowAndroid": "Работает на Android",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot: приложения для iPhone, iPad и Mac и веб-версия для браузеров на компьютере. Pursekin: в браузере на Android; приложение в Google Play пока не вышло.",
+  "AlternativeCopilot.rowEurope": "Работает в Европе и Великобритании",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot: только банки США и только американский App Store. Pursekin: на своём сервере где угодно; облако пока не открыто.",
+  "AlternativeCopilot.rowCurrencies": "Счета в разных валютах",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot поддерживает только доллары США.",
+  "AlternativeCopilot.rowTotal": "Итог, пересчитанный в одну основную валюту",
+  "AlternativeCopilot.rowTotalNote": "Copilot не пересчитывает операции в иностранной валюте.",
+  "AlternativeCopilot.rowLogins": "Каждый в семье входит под своим логином",
+  "AlternativeCopilot.rowLoginsNote": "Copilot: вы и ещё до двух человек без доплаты.",
+  "AlternativeCopilot.rowBankSync": "Автоматическая синхронизация с банком",
+  "AlternativeCopilot.rowBankSyncNote": "Copilot: банки США, через Plaid, Mastercard, MX и Akoya.",
+  "AlternativeCopilot.rowInvestments": "Инвестиционный портфель и его доходность",
+  "AlternativeCopilot.rowOpenSource": "Открытый код и бесплатно на своём сервере",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Условия Copilot запрещают декомпилировать приложение и применять к нему обратную разработку.",
+  "AlternativeCopilot.rowPrice": "Стоит меньше $50 в год",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin: бесплатно на своём сервере; облако будет стоить $40 в год и пока не открыто. Copilot: $18 в месяц или $109 в год по временной акции вместо $119.",
+  "AlternativeCopilot.sourceWeb": "Справка Copilot: веб-версия",
+  "AlternativeCopilot.sourceCurrencies": "Справка Copilot: иностранные валюты",
+  "AlternativeCopilot.sourceHouseholds": "Справка Copilot: семья",
+  "AlternativeCopilot.sourceData": "Справка Copilot: ваши финансовые данные",
+  "AlternativeCopilot.sourceSite": "Сайт Copilot",
+  "AlternativeCopilot.sourceTerms": "Условия использования Copilot",
+  "AlternativeCopilot.sourcePricing": "Цены Copilot",
+  "AlternativeCopilot.method":
+    "Каждый факт о Copilot Money взят с сайта, из справочного центра, со страницы цен или из условий использования Copilot, ссылка — в строке таблицы. В строках Pursekin указано только то, что работает в приложении сегодня. Мы перепроверяем каждую строку раз в три месяца и только тогда меняем дату. Заметили устаревшее? Напишите на <mail>{email}</mail>.",
+  "AlternativeCopilot.fit":
+    "В Pursekin пока нет автоматической синхронизации с банком и учёта инвестиций.",
+  "AlternativeCopilot.better":
+    "Если вы живёте в США, пользуетесь техникой Apple и хотите синхронизацию с банком и инвестиции в одном приложении, оставайтесь на <copilot>Copilot Money</copilot>. Если вам нужно приложение с открытым кодом, похожее на Pursekin, ближе всего <sure>Sure</sure>: тоже AGPL-3.0 и тоже на своём сервере через Docker.",
+  "AlternativeCopilot.moving":
+    "Pursekin пока не умеет импортировать выгрузку из Copilot, поэтому перенести историю в приложение сегодня нельзя. Если история для вас важна, пока оставайтесь на Copilot.",
+  "AlternativeCopilot.androidQuestion": "Есть ли Copilot Money на Android?",
+  "AlternativeCopilot.androidAnswer":
+    "Нет. В справке Copilot сказано, что он доступен на Mac, iPad, iPhone и в вебе, а веб-версия рассчитана на браузеры на компьютере. Pursekin работает в браузере на Android; его приложение в Google Play пока не вышло.",
+  "AlternativeCopilot.europeQuestion": "Работает ли Copilot Money в Европе или Великобритании?",
+  "AlternativeCopilot.europeAnswer":
+    "Нет. В справке Copilot сказано, что он поддерживает только финансовые организации США и есть только в американском App Store. Pursekin работает там, где вы его развернёте; его облако пока не открыто.",
+  "AlternativeCopilot.currenciesQuestion": "Поддерживает ли Copilot Money несколько валют?",
+  "AlternativeCopilot.currenciesAnswer":
+    "Нет. В справке Copilot сказано, что он поддерживает только доллары США и не пересчитывает операции в иностранной валюте. Pursekin ведёт каждый счёт в его валюте и показывает один общий итог по валютам, для которых есть курс, а валюты без курса называет.",
+  "AlternativeCopilot.dataQuestion": "Можно ли перенести данные из Copilot в Pursekin?",
+  "AlternativeCopilot.dataAnswer":
+    "Пока нет. Сейчас Pursekin не умеет импортировать выгрузку из Copilot.",
+  "AlternativeCopilot.costQuestion": "Сколько они стоят?",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money стоит $18 в месяц или $109 в год по временной акции вместо $119. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако будет стоить $40 в год за семью и пока не открыто.",
   "AlternativeFireflyActualSure.title": "Firefly III, Actual Budget или Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget и Sure рядом с Pursekin: валюты, логины для семьи, синхронизация с банком и импорт. Факты со ссылками и датой проверки.",
