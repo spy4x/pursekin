@@ -77,6 +77,8 @@ export const COLUMN_OPTIONS = {
   "memoColumn?": COLUMN,
   "balanceColumn?": COLUMN,
   "decimalMark?": `'.' | ','`,
+  /** The 1-based line of the header, when it is not the asked one; at most 99,999. */
+  "headerLine?": /^[1-9][0-9]{0,4}$/,
 } as const
 
 const columnAnswer = type(COLUMN_OPTIONS)
@@ -93,6 +95,7 @@ export const COLUMN_KEYS = [
   `memoColumn`,
   `balanceColumn`,
   `decimalMark`,
+  `headerLine`,
 ] as const
 
 /** Which column of a CSV holds what, as a person answered {@link MAP_COLUMNS}. Columns are 0-based. */
@@ -107,6 +110,8 @@ export interface ColumnMapping {
   balance?: number
   /** The decimal mark of the amounts; detected from the rows when left out. */
   decimalMark?: `.` | `,`
+  /** The 1-based line of the header; the asked layout's when left out. */
+  headerLine?: number
 }
 
 /**
@@ -124,13 +129,14 @@ export async function readStatementFile(
   }
   if (format === `unknown`) return err(`The file is not a bank statement. ${FORMATS}`)
   let profile
+  let askAgain: ((problem: string) => Result<never, string> | ImportNeedsInput) | undefined
   if (format === `csv`) {
     const sample = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES)).text
     profile = matchProfile(sample, builtInProfiles).find((match) => match.score === 1)?.profile
     if (!profile) {
       const chosen = await csvProfile(bytes, context)
       if (`needsInput` in chosen || !chosen.ok) return chosen
-      profile = chosen.value
+      ;({ profile, askAgain } = chosen.value)
     }
   }
   let statement: ParsedStatement
@@ -146,7 +152,10 @@ export async function readStatementFile(
     throw error
   }
   const verification = verifyStatement(statement)
-  if (verification.status === `failed`) return err(balanceProblem(verification.failures))
+  if (verification.status === `failed`) {
+    const problem = balanceProblem(verification.failures)
+    return askAgain ? askAgain(problem) : err(problem)
+  }
   if (statement.rows.length === 0) return err(`The statement has no entries to import.`)
   return ok({ statement })
 }
@@ -168,11 +177,13 @@ export interface CsvLayout {
 /**
  * The layout of a CSV file, read from its first {@link SAMPLE_BYTES}: the delimiter and header
  * line `guessProfile` finds, or the sniffed delimiter and line 1 when it finds no profile, and
- * that guess. `null` when the sample is no CSV `parseCsv` reads.
+ * that guess; the header on `line` instead when given. `null` when the sample is no CSV
+ * `parseCsv` reads, or has no `line`.
  */
 function csvLayout(
   bytes: Uint8Array,
   currency: string,
+  line?: number,
 ): { layout: CsvLayout; guess: StatementProfile | null } | null {
   const decoded = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES))
   // A sample cut inside a line ends at the last whole one.
@@ -181,7 +192,7 @@ function csvLayout(
     : decoded.text
   const guess = guessProfile(text, currency)
   const delimiter = guess?.delimiter ?? sniffCsv(text).delimiter
-  const headerLine = guess?.headerLine ?? 1
+  const headerLine = line ?? guess?.headerLine ?? 1
   const parsed = parseCsv(text.split(`\n`).slice(headerLine - 1).join(`\n`), { delimiter })
   if (!parsed.ok || parsed.value.length === 0) return null
   const [header, ...rows] = parsed.value
@@ -199,51 +210,95 @@ async function headerKeyOf(layout: CsvLayout): Promise<string> {
 }
 
 /**
- * The profile a CSV no built-in profile reads goes through: the household's saved format for its
- * header, else the person's answer when it names this header, else the question
- * {@link MAP_COLUMNS}. A saved format reads in the import account's currency, since it was made
- * for an account's. Only the import's own household's formats are looked at.
+ * The profile a CSV no built-in profile reads goes through: the person's answer when it names this
+ * header, else the household's saved format for its header, else the question {@link MAP_COLUMNS}.
+ * A saved format reads in the import account's currency, since it was made for an account's, and
+ * comes with `askAgain`, the question with it as the guess, for a read it fails. Only the import's
+ * own household's formats are looked at.
  */
 async function csvProfile(
   bytes: Uint8Array,
   context: ImportReadContext,
-): Promise<Result<StatementProfile, string> | ImportNeedsInput> {
+): Promise<
+  | Result<{
+    profile: StatementProfile
+    askAgain?: (problem: string) => Result<never, string> | ImportNeedsInput
+  }, string>
+  | ImportNeedsInput
+> {
   const options = context.options as StatementOptions | null
   if (!options) return err(`Choose the account the statement belongs to.`)
   const found = csvLayout(bytes, options.currency)
   if (!found) return err(`The file is not a valid CSV statement.`)
   const { layout, guess } = found
   const headerKey = await headerKeyOf(layout)
+  if (options.columns?.headerKey === headerKey) {
+    const answered = answeredLayout(bytes, layout, options.columns, options.currency)
+    if (!answered.ok) return answered
+    return ok({ profile: statementFormat(options.columns, answered.value, options.currency) })
+  }
   const [saved] = await context.tx<{ profile: unknown }[]>`
     SELECT profile FROM statement_formats
     WHERE group_id = ${context.groupId} AND header_key = ${headerKey}
   `
-  const profile = saved ? statementProfile(saved.profile) : null
-  if (profile && !(profile instanceof type.errors)) {
-    return ok({ ...profile, headerLine: layout.headerLine, currency: { code: options.currency } })
-  }
-  if (options.columns?.headerKey === headerKey) {
-    return ok(statementFormat(options.columns, layout, options.currency))
+  const stored = saved ? statementProfile(saved.profile) : null
+  if (stored && !(stored instanceof type.errors)) {
+    // A format answered with a header below the key's line keeps that line; one whose header is
+    // the key's follows it, wherever this file has it.
+    const folded = layout.header.map(foldHeader)
+    const ownLine = stored.fingerprint.headers.length !== folded.length ||
+      stored.fingerprint.headers.some((cell, index) => cell !== folded[index])
+    const profile = {
+      ...stored,
+      headerLine: ownLine ? stored.headerLine : layout.headerLine,
+      currency: { code: options.currency },
+    }
+    return ok({
+      profile,
+      askAgain: (problem) => columnQuestion(layout, headerKey, profile, problem),
+    })
   }
   return columnQuestion(layout, headerKey, guess)
 }
 
 /**
+ * The layout an answer reads: the asked `layout`, or the sample read again with the header on the
+ * answer's line. Refused in words when the file has no such line or a chosen column is past it.
+ */
+function answeredLayout(
+  bytes: Uint8Array,
+  layout: CsvLayout,
+  columns: ColumnMapping,
+  currency: string,
+): Result<CsvLayout, string> {
+  const line = columns.headerLine ?? layout.headerLine
+  const chosen = line === layout.headerLine ? layout : csvLayout(bytes, currency, line)?.layout
+  if (!chosen) return err(`The chosen header line is past the end of the file.`)
+  if (columnsOf(columns).some((column) => column >= chosen.header.length)) {
+    return err(`A chosen column is past the end of the chosen header line.`)
+  }
+  return ok(chosen)
+}
+
+/**
  * The question {@link MAP_COLUMNS}: the header key, the header's cells, as many of the first rows
- * as keep the payload within {@link IMPORT_INPUT_PAYLOAD_MAX_BYTES} as JSON, and `guessProfile`'s
- * guess as an answer, or `null`. Only cells of the file, which the uploader already has. A header
- * that alone is past the cap is refused in words.
+ * as keep the payload within {@link IMPORT_INPUT_PAYLOAD_MAX_BYTES} as JSON, and a guess as an
+ * answer (`guessProfile`'s, or the saved format's), or `null`; with `problem`, the words why the
+ * saved format failed. Only cells of the file, which the uploader already has. A header that alone
+ * is past the cap is refused in words.
  */
 function columnQuestion(
   layout: CsvLayout,
   headerKey: string,
   guess: StatementProfile | null,
+  problem?: string,
 ): Result<never, string> | ImportNeedsInput {
   const payload = {
     headerKey,
     header: layout.header,
     rows: [] as string[][],
     guess: guess && answerOf(guess, headerKey),
+    ...(problem ? { problem } : {}),
   }
   const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength
   let size = bytes(payload)
@@ -282,6 +337,7 @@ function answerOf(guess: StatementProfile, headerKey: string): Record<string, st
   ] as const
   for (const [key, column] of optional) if (column !== undefined) answer[key] = String(column)
   answer.decimalMark = guess.numberFormat.decimal
+  answer.headerLine = String(guess.headerLine)
   return answer
 }
 
@@ -365,6 +421,7 @@ export function columnMapping(parsed: typeof columnAnswer.infer): ColumnMapping 
   if (parsed.memoColumn !== undefined) columns.memo = Number(parsed.memoColumn)
   if (parsed.balanceColumn !== undefined) columns.balance = Number(parsed.balanceColumn)
   if (parsed.decimalMark !== undefined) columns.decimalMark = parsed.decimalMark
+  if (parsed.headerLine !== undefined) columns.headerLine = Number(parsed.headerLine)
   const named = columnsOf(columns)
   if (new Set(named).size !== named.length) {
     throw new ImportError(`INVALID_REQUEST`, `Each column can be chosen once`)
@@ -413,10 +470,13 @@ export async function saveFormat(
   const [stored] = await tx<{ file: Uint8Array | null }[]>`
     SELECT file FROM imports WHERE id = ${importId} AND group_id = ${groupId}
   `
-  const found = stored?.file ? csvLayout(stored.file, options.currency) : null
-  if (!found || !options.columns) return
+  const file = stored?.file
+  const found = file ? csvLayout(file, options.currency) : null
+  if (!file || !found || !options.columns) return
   if (await headerKeyOf(found.layout) !== options.columns.headerKey) return
-  const profile = statementFormat(options.columns, found.layout, options.currency)
+  const answered = answeredLayout(file, found.layout, options.columns, options.currency)
+  if (!answered.ok) return
+  const profile = statementFormat(options.columns, answered.value, options.currency)
   await tx`
     INSERT INTO statement_formats (id, group_id, header_key, profile, updated_by_user_id)
     VALUES (${uuidV7()}, ${groupId}, ${options.columns.headerKey},

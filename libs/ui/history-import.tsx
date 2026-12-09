@@ -73,7 +73,8 @@ function historyWords(t: Translator<string>): ImportKindWords {
     undoTitle: (count) => t.t(`ImportHistory.undoTitle`, { count }),
     undoText: (days) => t.t(`ImportHistory.undoText`, { count: days }),
     undoConfirm: (count) => t.t(`ImportHistory.undoConfirm`, { count }),
-    undone: (count) => t.t(`ImportHistory.undone`, { count }),
+    // No total: the undo keeps what was used since and skips entries deleted since.
+    undone: () => t.t(`ImportHistory.undone`),
     showRemoved: t.t(`ImportStatement.showRemoved`),
     goTo: t.t(`ImportStatement.goTo`),
     viewerTitle: t.t(`ImportHistory.viewerTitle`),
@@ -88,19 +89,31 @@ interface OptionsFormProps {
 }
 
 /**
- * The part above the picker: the apps whose exports it reads, then the export's currency, which
+ * The part above the picker: the apps whose exports it reads, each with the export to make, then
+ * the export's currency, which
  * only a YNAB or Actual Budget export needs. Cleared, the upload sends no option at all, since
  * the server refuses an empty currency and uses the household's own.
  */
 function OptionsForm({ value, onChange, disabled }: OptionsFormProps): JSX.Element {
   const t = useAppText()
   const options = useMemo(() => currencyOptions(t.language, []), [t.language])
+  // The export to make in each app; the phone apps share one.
+  const exports: Record<string, string> = {
+    "Firefly III": t.t(`ImportHistory.exportFirefly`),
+    "YNAB": t.t(`ImportHistory.exportYnab`),
+    "Actual Budget": t.t(`ImportHistory.exportActual`),
+  }
+  const csv = t.t(`ImportHistory.exportCsv`)
   return (
     <>
       <div class="flex flex-col gap-2 text-sm">
         <p>{t.t(`ImportHistory.apps`)}</p>
-        <ul class="list-disc ps-6" translate={false} data-e2e="history-apps">
-          {HISTORY_APPS.map((app) => <li key={app}>{app}</li>)}
+        <ul class="list-disc ps-6" data-e2e="history-apps">
+          {HISTORY_APPS.map((app) => (
+            <li key={app}>
+              <span translate={false} data-e2e="history-app">{app}</span> — {exports[app] ?? csv}
+            </li>
+          ))}
         </ul>
       </div>
       <Field
@@ -165,6 +178,7 @@ export function historyImportView(data: StatementImportData): ImportKindView {
     // An undo moves the entries to the deleted transactions, which have their own page.
     removed: { href: TRANSACTION_PATHS.deleted },
     words: historyWords,
+    fixedColumns: true,
     options: {
       initial: {},
       render: (props) => <OptionsForm {...props} />,

@@ -144,30 +144,49 @@ describe("the app history import kind", () => {
     expect(importKindView(`another-app`, { notes: false })).toBeNull()
   })
 
-  it("counts the rows to import as entries and what a save wrote as records, the count choosing the plural", () => {
-    // A save also counts the accounts and categories it created, so its count is no row count.
+  it("counts the rows to import and the rows saved as entries, the count choosing the plural", () => {
     const words = VIEW.words(ENGLISH)
     expect(words.title).toBe(`Import from another app`)
     expect([words.submit(1), words.submit(18)]).toEqual([`Import 1 entry`, `Import 18 entries`])
-    expect(words.committed(21)).toBe(`21 records imported`)
-    expect(words.undoConfirm(1)).toBe(`Delete 1 record`)
-    expect(words.undone(2)).toBe(`2 records removed.`)
+    expect([words.committed(1), words.committed(21)]).toEqual([
+      `1 entry imported`,
+      `21 entries imported`,
+    ])
+    expect([words.undoTitle(1), words.undoTitle(3)]).toEqual([
+      `Delete the entry from this import?`,
+      `Delete the 3 entries from this import?`,
+    ])
+    expect([words.undoConfirm(1), words.undoConfirm(3)]).toEqual([
+      `Delete 1 entry`,
+      `Delete 3 entries`,
+    ])
     expect(words.field(`toAccount`, `To account`)).toBe(`To account`)
     expect(words.field(`unknown`, `Server label`)).toBe(`Server label`)
   })
 
-  it("lists every supported app by name above the file picker", async () => {
+  it("says the undo removed the entries without a total, since it keeps what was used since", () => {
+    const words = VIEW.words(ENGLISH)
+    const removed =
+      `The entries from this import were removed. Accounts and categories you used since stay.`
+    expect([words.undone(1), words.undone(6)]).toEqual([removed, removed])
+  })
+
+  it("lists every supported app by its untranslated name and the export to upload from it", async () => {
     await mount(<ImportNewScreen kind={VIEW} groupName="Family" recent={[]} />)
+    const csv = `its CSV export`
     expect(texts(`[data-e2e="history-apps"] li`)).toEqual([
-      `Firefly III`,
-      `YNAB`,
-      `Actual Budget`,
-      `Wallet by BudgetBakers`,
-      `Toshl`,
-      `Spendee`,
-      `Cashew`,
-      `Zenmoney`,
+      `Firefly III — its transactions CSV export`,
+      `YNAB — its register CSV, or the “Export budget” zip`,
+      `Actual Budget — its “Export data” zip`,
+      `Wallet by BudgetBakers — ${csv}`,
+      `Toshl — ${csv}`,
+      `Spendee — ${csv}`,
+      `Cashew — ${csv}`,
+      `Zenmoney — ${csv}`,
     ])
+    // Each name is its own element, kept from the browser's translation (`e2e/imports.e2e.ts`
+    // checks the attribute, which happy-dom does not draw), so the hints can be translated.
+    expect(texts(`[data-e2e="history-app"]`)).toEqual([...HISTORY_APPS])
     expect(HISTORY_APPS).toHaveLength(8)
     const options = find(`[data-e2e="import-options"]`)
     expect(options.compareDocumentPosition(find(`input[type=file]`)))
@@ -192,8 +211,14 @@ describe("the app history import kind", () => {
     expect(input.required).toBe(false)
     const hint = find(`#${input.getAttribute(`aria-describedby`)!.split(` `)[0]}`).textContent
     expect(hint).toBe(
-      `Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III and the phone apps name each row's currency.`,
+      `Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney name each row's currency.`,
     )
+  })
+
+  it("describes the file without saying its first row can name the columns, since each app's are known", async () => {
+    await mount(<ImportNewScreen kind={VIEW} groupName="Family" recent={[]} />)
+    expect(document.body.textContent).toContain(`A .csv or .zip file, up to 5 MB and 20,000 rows.`)
+    expect(document.body.textContent).not.toContain(`The first row can name the columns.`)
   })
 
   it("sends the currency chosen, and no option at all once it is cleared", async () => {

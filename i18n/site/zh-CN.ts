@@ -649,11 +649,11 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB 价格",
   "AlternativeYnab.method":
     "关于 YNAB 的每条事实都来自 YNAB 自己的网站，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeYnab.fit": "Pursekin 没有自动银行同步，没有信封预算，也还没有导入银行对账单的界面。",
+  "AlternativeYnab.fit": "Pursekin 没有自动银行同步，也没有信封预算。",
   "AlternativeYnab.better":
     "如果你只用一种货币做预算，就继续用 <ynab>YNAB</ynab>。如果想要可以自己托管的免费信封预算，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
-    "Pursekin 应用里还没有导入 YNAB 导出文件的界面，所以现在无法通过应用把你的历史记录迁移过来。如果你很看重历史记录，就先继续用 YNAB 吧。",
+    "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeYnab.currenciesQuestion": "YNAB 支持多币种吗？",
   "AlternativeYnab.currenciesAnswer":
     "同一个预算计划里不支持。YNAB 的价格页面说明，不能在单个支出计划中同时使用多种货币，它的帮助文档也建议每种货币单独建一个预算。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
@@ -662,7 +662,7 @@ export default {
     "可以。Pursekin 家庭里的每个人都用自己的账号和角色登录，看到同样的账户。YNAB Together 同样不需要共用密码。",
   "AlternativeYnab.dataQuestion": "能把 YNAB 的数据搬到 Pursekin 吗？",
   "AlternativeYnab.dataAnswer":
-    "暂时无法通过应用迁移。Pursekin 应用目前还没有导入 YNAB 导出文件的界面。",
+    "可以。在 YNAB 中导出预算或某个账户的交易记录，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
   "AlternativeYnab.costQuestion": "两者各要多少钱？",
   "AlternativeYnab.costAnswer":
     "YNAB 每年 $109，适用税费另计。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
@@ -695,12 +695,11 @@ export default {
   "AlternativeActual.sourceReadme": "Actual Budget README",
   "AlternativeActual.method":
     "关于 Actual Budget 的每条事实都来自 Actual Budget 自己的网站、文档或代码仓库，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeActual.fit":
-    "Pursekin 没有信封预算，也没有自动银行同步，还没有导入银行对账单的界面，而且需要服务器才能运行。",
+  "AlternativeActual.fit": "Pursekin 没有信封预算，也没有自动银行同步，而且需要服务器才能运行。",
   "AlternativeActual.better":
     "如果你想用一种货币做信封预算，就继续用 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeActual.moving":
-    "Pursekin 应用里还没有导入 Actual Budget 导出文件的界面，所以现在无法通过应用把你的历史记录迁移过来。如果你很看重历史记录，就先继续用 Actual Budget 吧。",
+    "你可以把 Actual Budget 的历史记录带过来。在 Actual Budget 的设置中把数据导出为 zip 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。这个导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeActual.currenciesQuestion": "Actual Budget 支持多币种吗？",
   "AlternativeActual.currenciesAnswer":
     "暂时不支持。它的文档说明目前不支持多币种，有人正在开发这项功能，并介绍了一种借助规则模板的实验性变通方案。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
@@ -709,7 +708,7 @@ export default {
     "不是。Pursekin 应用目前没有信封预算。如果需要信封预算，就继续用 Actual Budget。",
   "AlternativeActual.dataQuestion": "能把 Actual Budget 的数据搬到 Pursekin 吗？",
   "AlternativeActual.dataAnswer":
-    "暂时无法通过应用迁移。Pursekin 应用目前还没有导入 Actual Budget 导出文件的界面。",
+    "可以。在 Actual Budget 的设置中导出数据，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
   "AlternativeActual.costQuestion": "两者各要多少钱？",
   "AlternativeActual.costAnswer":
     "两者都可免费自托管。Actual Budget 采用 MIT 许可证，Pursekin 采用 AGPL-3.0。Pursekin 的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
@@ -738,12 +737,11 @@ export default {
   "AlternativeFirefly.sourceImporter": "Firefly III 文档：导入数据",
   "AlternativeFirefly.method":
     "关于 Firefly III 的每条事实都来自 Firefly III 自己的文档或 README，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeFirefly.fit":
-    "Pursekin 不是复式记账软件，没有自动银行同步，目前也还不能导入银行对账单。",
+  "AlternativeFirefly.fit": "Pursekin 不是复式记账软件，也没有自动银行同步。",
   "AlternativeFirefly.better":
     "如果需要复式记账，就继续用 <firefly>Firefly III</firefly>，或者看看 <gnucash>GnuCash</gnucash>、<beancount>Beancount</beancount> 或 <hledger>hledger</hledger>。如果你想要一款形态和 Pursekin 相近的开源应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeFirefly.moving":
-    "Pursekin 目前还不能导入 Firefly III 的导出文件，所以现在无法把你的历史记录迁移到应用中。如果你很看重历史记录，就先继续用 Firefly III 吧。",
+    "你可以把 Firefly III 的历史记录带过来。在 Firefly III 中把交易导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入，每笔金额保留原来的货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeFirefly.loginQuestion": "我和伴侣能各用自己的账号使用 Firefly III 吗？",
   "AlternativeFirefly.loginAnswer":
     "目前不能。Firefly III 的常见问题里说，每个账本只绑定一个用户，所以两个人只能共用一个用户名和密码；共享模式在计划中。在 Pursekin 里，你们每人用自己的账号和角色登录，看到同样的账户。",
@@ -752,7 +750,7 @@ export default {
     "不是。在 Pursekin 里，账户存放资金，分类说明钱为什么流动，转账是一条有两端的记录。如果需要复式记账，就继续用 Firefly III，或者试试 GnuCash、Beancount 或 hledger。",
   "AlternativeFirefly.dataQuestion": "能把 Firefly III 的数据搬到 Pursekin 吗？",
   "AlternativeFirefly.dataAnswer":
-    "暂时不行。目前无法在 Pursekin 应用中导入 Firefly III 的导出文件。",
+    "可以。在 Firefly III 中把交易导出为 CSV 文件，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
   "AlternativeFirefly.costQuestion": "两者各要多少钱？",
   "AlternativeFirefly.costAnswer":
     "两者都基于 AGPL-3.0，可免费自托管。根据 Firefly III 的常见问题，它的作者不提供托管版本。Pursekin 的云服务将是付费套餐。",
@@ -789,8 +787,7 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch 价格",
   "AlternativeMonarch.method":
     "关于 Monarch Money 的每条信息都来自 Monarch 的帮助中心、价格页面或服务条款，并在对应行中附有链接。Pursekin 的各行只列出应用里现在就能用的功能。我们每三个月重新核对一次每一行，只有那时才更新日期。发现有过时的信息？请写信到 <mail>{email}</mail>。",
-  "AlternativeMonarch.fit":
-    "Pursekin 没有自动银行同步，没有投资跟踪，也还没有导入银行对账单的界面。",
+  "AlternativeMonarch.fit": "Pursekin 没有自动银行同步，也没有投资跟踪。",
   "AlternativeMonarch.better":
     "如果你住在美国或加拿大，想在一个应用里管理银行同步和投资，就继续用 <monarch>Monarch Money</monarch>。如果你想找一款和 Pursekin 类似的开源记账应用，<sure>Sure</sure> 最接近：同样采用 AGPL-3.0，也可以用 Docker 自托管。",
   "AlternativeMonarch.moving":

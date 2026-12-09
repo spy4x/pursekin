@@ -188,17 +188,18 @@ async function snapshot(sql: postgres.Sql, groupId: string) {
 
 for (
   const [app, file, currency, saved] of [
+    // The saved count is the rows alone, never the accounts and categories the save created.
     // Four rows; new: Checking and Savings, Books (Food and Salary are starter categories).
-    [`Firefly III`, fireflyCsv(FIREFLY_ROWS), `EUR`, 4 + 2 + 1],
+    [`Firefly III`, fireflyCsv(FIREFLY_ROWS), `EUR`, 4],
     // Three rows; new: Checking, Savings, Food: Eating out and Uncategorized.
-    [`YNAB`, ynabZip(), `USD`, 3 + 2 + 2],
+    [`YNAB`, ynabZip(), `USD`, 3],
     // Two rows; new: Checking, Savings and Rent.
-    [`Actual Budget`, actualZip(), `USD`, 2 + 2 + 1],
+    [`Actual Budget`, actualZip(), `USD`, 2],
     // Each three rows; new: Checking and Savings (Food and Salary are starter categories).
-    ...PHONE_APP_EXPORTS.map(({ app, csv }) => [app, csv(), `EUR`, 3 + 2] as const),
+    ...PHONE_APP_EXPORTS.map(({ app, csv }) => [app, csv(), `EUR`, 3] as const),
   ] as const
 ) {
-  Deno.test(`history imports: an export of ${app} saves its rows with the records it needs, and undo removes them all`, async () => {
+  Deno.test(`history imports: an export of ${app} saves its rows with the records it needs, counts only the rows, and undo removes them all`, async () => {
     await withSchema(async (sql) => {
       const h = await household(sql)
       const before = await snapshot(sql, h.groupId)

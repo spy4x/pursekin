@@ -7,13 +7,20 @@ import { handler as hub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as comparison } from "./routes/[[lang]]/alternatives/[slug].tsx"
 import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
 import { planPrice } from "./routes/[[lang]]/pricing.tsx"
-import { alternativeIn, ALTERNATIVES as KEYED, ALTERNATIVES_UPDATED } from "./alternatives-data.ts"
+import {
+  alternativeIn,
+  alternativePath,
+  ALTERNATIVES as KEYED,
+  ALTERNATIVES_UPDATED,
+} from "./alternatives-data.ts"
+import { featurePath } from "./features-data.tsx"
 import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
 import { siteEnglishText } from "@ui/site-text.ts"
 import { importKindView } from "@ui/import-kinds.ts"
+import { HISTORY_APPS } from "@ui/history-import.tsx"
 import { findPlan, PRO_PLAN_ID } from "@domain/billing"
 
 const english = siteEnglishText()
@@ -282,6 +289,28 @@ describe("the comparison pages", () => {
     for (const key of [`AlternativeFirefly.rowImport`, `AlternativeActual.rowImport`]) {
       const row = rows.find((row) => row.capability === key)
       expect(row?.values[0], key).toBe(screen === null ? `no` : `yes`)
+    }
+  })
+
+  it("never says statement import is missing once the app has a screen for it", () => {
+    const screen = importKindView(`bank-statement`, { notes: true })
+    for (const page of ALTERNATIVES) {
+      if (screen !== null) expect(page.fit, page.slug).not.toMatch(/import/i)
+    }
+  })
+
+  it("links the moving paragraph to the history import only for an app the import reads, in every language", async () => {
+    for (const language of SITE_LANGUAGES) {
+      for (const page of ALTERNATIVES) {
+        const label = `${language} ${page.slug}`
+        const { html } = await get(alternativePath(page.slug, language))
+        const moving = html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0]
+        const link = `href="${featurePath(`import`, language)}#faq-history"`
+
+        expect(moving, label).toBeDefined()
+        if (HISTORY_APPS.includes(page.competitor)) expect(moving, label).toContain(link)
+        else expect(moving, label).not.toContain(link)
+      }
     }
   })
 

@@ -627,6 +627,8 @@ interface ColumnQuestion {
   header: string[]
   rows: string[][]
   guess: Record<string, string> | null
+  /** Why a saved format failed this file, when the question asks again because of it. */
+  problem?: string
 }
 
 /** The payload of the column question `read` asks; fails when it asks none. */
@@ -736,6 +738,113 @@ Deno.test("column choice: a household's saved format reads the next file of the 
     )
     expect(next.status).toBe(ImportStatus.READY)
     expect(next.rowCount).toBe(1)
+  })
+})
+
+// spy4x/pursekin#587: a wrong date order saved from a file whose days were all 12 or less.
+Deno.test("column choice: a saved format whose read fails asks again with it as the guess, and the answer replaces it", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const first = await uploaded(
+      sql,
+      h,
+      encode(`Datum;Text;Betrag;Saldo\n02/01/2026;Example Gehalt;2500,00;2500,00\n`),
+    )
+    const key = asked(first).headerKey
+    const slashes = { datePattern: `MM/DD/YYYY` }
+    expect((await answered(sql, h, first.id, columns(h, key, slashes))).status)
+      .toBe(ImportStatus.READY)
+    await confirm(sql, h, first.id)
+
+    const next = await uploaded(
+      sql,
+      h,
+      encode(`Datum;Text;Betrag;Saldo\n13/01/2026;Example Secret;-84,37;2415,63\n`),
+    )
+    const again = asked(next)
+    expect(again.headerKey).toBe(key)
+    expect(again.guess).toMatchObject({ datePattern: `MM/DD/YYYY`, headerLine: `1` })
+    expect(again.problem).toContain(`line 2`)
+    expect(again.problem).not.toContain(`Secret`)
+
+    const done = await answered(sql, h, next.id, columns(h, key, { datePattern: `DD/MM/YYYY` }))
+    expect(done.status).toBe(ImportStatus.READY)
+    await confirm(sql, h, next.id)
+    const saved = await sql<{ pattern: string }[]>`
+      SELECT profile->'date'->>'pattern' AS pattern FROM statement_formats
+      WHERE group_id = ${h.groupId}
+    `
+    expect(saved.map((row) => row.pattern)).toEqual([`DD/MM/YYYY`])
+  })
+})
+
+Deno.test("column choice: a saved format that is no valid profile is passed over, and the file asks with no problem named", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await savedFormat(sql, h)
+    await sql`UPDATE statement_formats SET profile = '{}'::jsonb WHERE group_id = ${h.groupId}`
+    const question = asked(await uploaded(sql, h, UNKNOWN))
+    expect(question.problem).toBeUndefined()
+  })
+})
+
+/** A CSV whose two preamble lines are padded to the header's width, so line 1 looks like a header. */
+function padded(rows: string): Uint8Array {
+  return encode(`Bank export;;;\nKonto Example;;;\nDatum;Text;Betrag;Saldo\n${rows}`)
+}
+
+Deno.test("column choice: an answer naming a later header line skips a padded preamble, and its saved format reads the next such file", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(
+      sql,
+      h,
+      padded(
+        `02.01.2026;Example Gehalt;2500,00;2500,00\n03.01.2026;Example Laden;-84,37;2415,63\n`,
+      ),
+    )
+    const question = asked(read)
+    expect(question.header).toEqual([`Bank export`, ``, ``, ``])
+    const done = await answered(
+      sql,
+      h,
+      read.id,
+      columns(h, question.headerKey, { headerLine: `3` }),
+    )
+    expect(done.status).toBe(ImportStatus.READY)
+    expect(done.rowCount).toBe(2)
+    expect((await confirm(sql, h, read.id)).status).toBe(ImportStatus.COMMITTED)
+    expect((await entries(sql, h.groupId)).map((row) => [row.date, row.amount]))
+      .toEqual([[`2026-01-02`, 250_000], [`2026-01-03`, -8437]])
+
+    const next = await uploaded(sql, h, padded(`04.01.2026;Example Kino;-12,00;2403,63\n`))
+    expect(next.status).toBe(ImportStatus.READY)
+    expect(next.rowCount).toBe(1)
+  })
+})
+
+Deno.test("column choice: a header line past the file's end or narrower than the chosen columns fails the import in words, and a lone header line is refused", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const key = asked(read).headerKey
+    expect(await codeOf(() => answered(sql, h, read.id, { ...h.options, headerLine: `3` })))
+      .toBe(`INVALID_REQUEST`)
+    const failed = await answered(sql, h, read.id, columns(h, key, { headerLine: `99999` }))
+    expect(failed.status).toBe(ImportStatus.FAILED)
+    expect(failed.failure).toContain(`past the end of the file`)
+    expect(failed.failure).not.toContain(`Example`)
+
+    const narrow = await uploaded(
+      sql,
+      h,
+      padded(`02.01.2026;Example Gehalt;2500,00;2500,00\nEnde\n`),
+    )
+    const narrowKey = asked(narrow).headerKey
+    // The columns lie in the asked header of four cells but past line 5's one.
+    const refused = await answered(sql, h, narrow.id, columns(h, narrowKey, { headerLine: `5` }))
+    expect(refused.status).toBe(ImportStatus.FAILED)
+    expect(refused.failure).toContain(`past the end of the chosen header line`)
   })
 })
 

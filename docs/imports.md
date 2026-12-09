@@ -278,27 +278,34 @@ from the bytes, never the file name.
   expense category, an income category that is not an income category, or a crypto account is
   refused.
 - **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it.
-  Any other CSV is read through the household's saved format for its header, when there is one.
-  Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, header, rows,
-  guess }`: the header key is the SHA-256, in hex, of the header cells after `foldHeader` and the
-  delimiter; `rows` are as many of the first rows as keep the payload within 16 KiB; `guess` is
-  the library's guess as an answer, or `null`. A header too long to fit the payload alone fails
-  the import in words.
+  Any other CSV is read through the person's answer when it names the file's header key, else
+  through the household's saved format for that header, when there is one. Otherwise the import
+  asks with reason `map-columns` and the payload `{ headerKey, header, rows, guess }`: the header
+  key is the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the header
+  is the line the library's guess names, or line 1 when it has none; `rows` are as many of the
+  first rows as keep the payload within 16 KiB; `guess` is the library's guess as an answer, or
+  `null`. A header too long to fit the payload alone fails the import in words. A saved format
+  whose read has rows it cannot read or balances that do not add up asks again, with the saved
+  format as `guess` and a `problem` field holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn` and `decimalMark` (`.` or `,`). Columns count from 0 and differ. A partial answer,
-  a column named twice, or a header key no import of the household waits on with `map-columns`
-  is refused with 400, and so is a column past that import's header. The options request names
-  the import, but the kind's `readOptions` only sees the household, so the header key finds the
-  question. An answer for another header than the file's asks again.
+  `balanceColumn`, `decimalMark` (`.` or `,`) and `headerLine`. Columns count from 0 and differ.
+  `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
+  below preamble lines padded to the header's width; the header key stays the asked one. A header
+  line past the end of the file, or one with fewer cells than a chosen column needs, fails the
+  import in words. A partial answer, a column named twice, or a header key no import of the
+  household waits on with `map-columns` is refused with 400, and so is a column past that import's
+  header. The options request names the import, but the kind's `readOptions` only sees the
+  household, so the header key finds the question. An answer for another header than the file's asks again.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
-  replaces it and makes its saver the format's author. Only the household's own formats are
-  read. They move with "move all data" (a header the target household already saved keeps the
-  target's format), and the member who saved one last finds it in their data export
-  (`finance_statement_formats`). A format saved before authors were kept has none and is in no
-  one's export. A household's export file does not hold them yet.
+  replaces it and makes its saver the format's author. A saved format reads the header on the line
+  where this file has the key's header, unless its answer named another line; then it keeps that
+  line. Only the household's own formats are read. They move with "move all data" (a header the
+  target household already saved keeps the target's format), and the member who saved one last
+  finds it in their data export (`finance_statement_formats`). A format saved before authors were
+  kept has none and is in no one's export. A household's export file does not hold them yet.
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.
@@ -351,14 +358,16 @@ file, at most 5 MiB and 20,000 rows. The app comes from the bytes, never the fil
 two header columns only that app's export has together.
 
 The screen is "Import from another app" (`libs/ui/history-import.tsx`): it lists the eight apps
-above the picker, asks for the optional currency, and "Check the rows" names the account and
-category each row goes to, or "New: <name>" for one the save creates, as read-only text, since the
-kind takes no choices. An editor or above opens it from the Accounts page's "More actions", from
+above the picker, each with the export to make in it (the browser never translates the app names,
+only the hints), asks for the optional currency, and leaves out the picker's "The first row can name the
+columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows" names the
+account and category each row goes to, or "New: <name>" for one the save creates, as read-only
+text, since the kind takes no choices. An editor or above opens it from the Accounts page's "More actions", from
 the link under an empty account list, or from the palette's "Import from another app".
 
 - **Upload options.** `currency`, optional: the currency of a YNAB or Actual export, which name
-  none. Left out, it is the household's base currency. Firefly III and the phone apps name each
-  row's currency, and that wins.
+  none. Left out, it is the household's base currency. Firefly III and the five phone apps above
+  name each row's currency, and that wins.
 - **Dates.** A phone app's short dates (`03/04/2024`) are read in the order the file's dates
   tell; a file where no date has a part over 12 is refused, since the kind takes no date order
   yet.
@@ -388,11 +397,15 @@ the link under an empty account list, or from the palette's "Import from another
 - **Save.** New accounts and categories first, then the entries (with the import's id in
   `transactions.import_batch_id`) and transfers. The household's own caps (100 accounts, 100
   categories) and its plan's are checked; past one, nothing is saved and the import fails in
-  words. Tags are not imported.
+  words. Tags are not imported. The import's `savedCount` is its rows saved, entries and transfers,
+  as every kind's is: the new accounts and categories go into `import_records` for the undo, but
+  are not counted, so "3 entries imported" follows "Import 3 entries".
 - **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones,
   then deletes the accounts and archives the categories the import created. An account or category
   that the household used since (an entry or transfer outside the batch, a budget, a recurring
-  rule, a subcategory) is kept.
+  rule, a subcategory) is kept. The line after an undo gives no total, since no stored number
+  matches what it removed: it says the entries were removed and the accounts and categories used
+  since stay.
 
 An export leaves both new columns out; a move between households keeps them.
 
