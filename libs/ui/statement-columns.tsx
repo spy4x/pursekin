@@ -41,7 +41,11 @@ import type { StatementImportData } from "./statement-import.tsx"
 /** The upload's options the answer keeps, since it replaces the stored options. */
 const UPLOAD_KEYS = [`accountId`, `expenseCategoryId`, `incomeCategoryId`] as const
 
-/** The option keys of an answer, as `COLUMN_KEYS` in `libs/server/transactions/statement-file.ts`. */
+/**
+ * The option keys of an answer: `COLUMN_KEYS` in `libs/server/transactions/statement-file.ts`
+ * without `headerLine`. The screen answers on the header line the server asked about, so its
+ * preview of `rows` reads what the server will read.
+ */
 const ANSWER_KEYS = [
   `headerKey`,
   `dateColumn`,

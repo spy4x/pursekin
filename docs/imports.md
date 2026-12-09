@@ -305,7 +305,7 @@ from the bytes, never the file name.
   (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the
   date order and the number format, a select per field, and the first rows read in the browser as
   the server will read them, with a sentence for each row that would not read. It starts on the
-  guess, and always carries the upload's account and categories, since the answer replaces the
+  guess, without its `headerLine`, since it answers on the asked line, and always carries the upload's account and categories, since the answer replaces the
   stored options. "Read again" stays off until the date and the amount columns are chosen, each
   column once.
 - **Saved formats.** Saving an import read through an answer stores its profile in
