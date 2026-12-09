@@ -67,6 +67,32 @@ async function mountStrip(storage: ReturnType<typeof createMemoryStorage>) {
 
 const text = () => root!.textContent ?? ""
 
+/**
+ * What `check` returns once it stops throwing, retried for up to five seconds. The layer reads and
+ * writes its queues in a number of timer turns that grows on a loaded machine, so a fixed count of
+ * turns misses the result in CI.
+ */
+async function eventually<T>(check: () => T | Promise<T>): Promise<T> {
+  const deadline = Date.now() + 5_000
+  for (;;) {
+    try {
+      return await check()
+    } catch (error) {
+      if (Date.now() > deadline) throw error
+    }
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)))
+  }
+}
+
+/** The element `selector` names, once the strip draws it. */
+function shown(selector: string): Promise<HTMLElement> {
+  return eventually(() => {
+    const element = root!.querySelector(selector) as HTMLElement | null
+    if (!element) throw new Error(`${selector} never showed`)
+    return element
+  })
+}
+
 /** A queued entry the server refused, with `message` as the conflict's reason. */
 function refusedEntry(id: string, memo: string, message: string) {
   return {
@@ -178,8 +204,10 @@ describe("OfflineStatus, a household's entries and transfers", () => {
       conflict: { reason: "version", message: `TransferSync.version`, server },
     })
     await mountStrip(storage)
-    const click = (choice: string) =>
-      act(() => (root!.querySelector(`[data-conflict-choice=${choice}]`) as HTMLElement).click())
+    const click = async (choice: string) => {
+      const button = await shown(`[data-conflict-choice=${choice}]`)
+      await act(() => button.click())
+    }
     return { storage, click }
   }
 
@@ -187,20 +215,22 @@ describe("OfflineStatus, a household's entries and transfers", () => {
     const { storage, click } = await transferConflict()
 
     await click("mine")
-    await settle()
 
-    expect(await storage.of(7).transfersQueue.readOutbox()).toMatchObject([
-      { entityId: "x-2", status: "pending", baseVersion: 3 },
-    ])
+    await eventually(async () =>
+      expect(await storage.of(7).transfersQueue.readOutbox()).toMatchObject([
+        { entityId: "x-2", status: "pending", baseVersion: 3 },
+      ])
+    )
   })
 
   it("drops a queued transfer edit when the person uses the server's", async () => {
     const { storage, click } = await transferConflict()
 
     await click("theirs")
-    await settle()
 
-    expect(await storage.of(7).transfersQueue.readOutbox()).toEqual([])
+    await eventually(async () =>
+      expect(await storage.of(7).transfersQueue.readOutbox()).toEqual([])
+    )
   })
 
   it("leaves out entries refused for a deleted account or category, which the list handles", async () => {
