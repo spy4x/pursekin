@@ -164,9 +164,10 @@ export function importCommitJob(sql: postgres.Sql, setup: ImportJobSetup): JobHa
             ON CONFLICT DO NOTHING
           `
         }
+        // The rows saved, never `ids`: a kind may also create records its rows need (accounts).
         await tx`
           UPDATE imports SET status = ${ImportStatus.COMMITTED}, file = NULL,
-            saved_count = ${ids.length}, error_count = ${checked.result.withErrors},
+            saved_count = ${values.length}, error_count = ${checked.result.withErrors},
             skipped_count = ${kind.review ? skipped : null},
             committed_at = CURRENT_TIMESTAMP
           WHERE id = ${id}
