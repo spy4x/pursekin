@@ -570,6 +570,7 @@ Deno.test("moving all of a group's data", async (t) => {
             budgetMoves: 0,
             goals: 0,
             payeeMemory: 0,
+            statementFormats: 0,
             transactionTags: 0,
             tags: 4,
             notes: 1,
@@ -1274,6 +1275,49 @@ Deno.test("moving all of a group's data", async (t) => {
     )
 
     await t.step(
+      "moves saved statement formats keeping their ids; a header the target saved keeps the target's format; a refused move leaves them in the source",
+      async () => {
+        const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+        const { editor, from, to } = await seed(sql, [])
+        await insertCategory(sql, from, "Food", editor)
+        const save = async (groupId: string, key: string, amount: number) => {
+          const id = uuidV7()
+          await sql`
+            INSERT INTO statement_formats (id, group_id, header_key, profile, updated_by_user_id)
+            VALUES (${id}, ${groupId}, ${key.repeat(64)}, ${sql.json({ amount })}, ${editor})
+          `
+          return id
+        }
+        const moving = await save(from, "a", 1)
+        await save(from, "b", 2)
+        const kept = await save(to, "b", 3)
+        const formatsOf = async (groupId: string) => [
+          ...await sql`
+            SELECT id, header_key, profile FROM statement_formats
+            WHERE group_id = ${groupId} ORDER BY header_key
+          `,
+        ]
+
+        // A category of the same name in the target refuses the categories' move, and with it all.
+        const clash = await insertCategory(sql, to, "Food", editor)
+        const before = await formatsOf(from)
+        expect(await refusal(app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)))
+          .toMatchObject({ code: "CATEGORY_NAME_TAKEN" })
+        expect(await formatsOf(from)).toEqual(before)
+        await sql`UPDATE categories SET name = 'Food elsewhere' WHERE id = ${clash}`
+
+        const result = await app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)
+
+        expect(result.counts).toMatchObject({ statementFormats: 1 })
+        expect(await formatsOf(from)).toEqual([])
+        expect(await formatsOf(to)).toEqual([
+          { id: moving, headerKey: "a".repeat(64), profile: { amount: 1 } },
+          { id: kept, headerKey: "b".repeat(64), profile: { amount: 3 } },
+        ])
+      },
+    )
+
+    await t.step(
       "moves every budget limit and envelope move with the categories they name, ids and authors kept",
       async () => {
         const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
@@ -1407,6 +1451,7 @@ Deno.test("moving all of a group's data", async (t) => {
             budgetMoves: 0,
             goals: 0,
             payeeMemory: 0,
+            statementFormats: 0,
           },
         })
         expect(await accountsOf(sql, from)).toEqual([])

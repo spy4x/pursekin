@@ -294,8 +294,11 @@ from the bytes, never the file name.
   question. An answer for another header than the file's asks again.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
-  replaces it. Only the household's own formats are read. They are not in the data export or a
-  move of the household's data.
+  replaces it and makes its saver the format's author. Only the household's own formats are
+  read. They move with "move all data" (a header the target household already saved keeps the
+  target's format), and the member who saved one last finds it in their data export
+  (`finance_statement_formats`). A format saved before authors were kept has none and is in no
+  one's export. A household's export file does not hold them yet.
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.

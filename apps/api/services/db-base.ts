@@ -68,6 +68,7 @@ import { transactionMovable } from "@server/transactions/transaction-movable.ts"
 import { transactionTagMovable } from "@server/transactions/transaction-tag-movable.ts"
 import { payeeMemoryMovable } from "@server/transactions/payee-memory-movable.ts"
 import { payeeMemoryPortable } from "@server/transactions/payee-memory-portable.ts"
+import { statementFormatMovable } from "@server/transactions/statement-format-movable.ts"
 import { transferMovable } from "@server/transfers/transfer-movable.ts"
 import { transferPortable } from "@server/transfers/transfer-portable.ts"
 import { transactionChanges } from "@server/transactions/transaction-changes.ts"
@@ -240,6 +241,7 @@ export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
   budgetMoveMovable,
   goalMovable,
   payeeMemoryMovable,
+  statementFormatMovable,
   accountMovable,
   categoryMovable,
 ]
