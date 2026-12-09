@@ -11,6 +11,7 @@ import { useState } from "preact/hooks"
 import { act } from "preact/test-utils"
 import { FormatContext } from "@spy4x/preact-ui/format"
 import { createFormatters } from "@spy4x/time/format"
+import { DATE_PATTERNS } from "@spy4x/time/date"
 import { AccountKind } from "@domain/accounts"
 import { MAP_COLUMNS } from "@domain/transactions"
 import type { ImportOptions } from "./import-kinds.ts"
@@ -242,10 +243,10 @@ describe(`the column choice's first value`, () => {
     expect(value().datePattern).toBe(`DD.MM.YYYY`)
   })
 
-  it(`writes each date order as 31 December 2026 in it, then the pattern`, () => {
-    expect(datePatternLabel(`DD.MM.YYYY`).replace(/[⁦⁩]/g, ``))
-      .toBe(`31.12.2026 (DD.MM.YYYY)`)
-    expect(datePatternLabel(`MM/DD/YY`).replace(/[⁦⁩]/g, ``)).toBe(`12/31/26 (MM/DD/YY)`)
+  it(`writes each date order as 31 December 2026 in it, each one different`, () => {
+    expect(datePatternLabel(`DD.MM.YYYY`).replace(/[⁦⁩]/g, ``)).toBe(`31.12.2026`)
+    expect(datePatternLabel(`MM/DD/YY`).replace(/[⁦⁩]/g, ``)).toBe(`12/31/26`)
+    expect(new Set(DATE_PATTERNS.map(datePatternLabel)).size).toBe(DATE_PATTERNS.length)
   })
 })
 

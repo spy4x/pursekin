@@ -124,12 +124,15 @@ export function columnsReady(value: ImportOptions): boolean {
   return new Set(chosen).size === chosen.length
 }
 
-/** A date order as its option reads: 31 December 2026 in it, then the pattern. */
+/**
+ * A date order as its option reads: 31 December 2026 written in it. The 31st tells day from month,
+ * so each pattern reads differently, and the label stays short enough for the settings' grid.
+ */
 export function datePatternLabel(pattern: DatePattern): string {
   const example = pattern.replace(`YYYY`, `2026`).replace(`YY`, `26`).replace(`MM`, `12`)
     .replace(`DD`, `31`)
   // Digits and dots read left to right in any language.
-  return `⁦${example}⁩ (⁦${pattern}⁩)`
+  return `⁦${example}⁩`
 }
 
 /**
@@ -310,8 +313,9 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
       label: t.t(`ImportStatement.numberFormat`),
       value: value.decimalMark ?? `.`,
       options: [
-        { value: `.`, label: t.t(`ImportStatement.numberPoint`) },
-        { value: `,`, label: t.t(`ImportStatement.numberComma`) },
+        // The examples say it in any language; isolated, as digits read left to right.
+        { value: `.`, label: `⁦1,234.56⁩` },
+        { value: `,`, label: `⁦1.234,56⁩` },
       ],
     },
   ]

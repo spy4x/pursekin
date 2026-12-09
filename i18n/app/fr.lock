@@ -1228,8 +1228,8 @@ ImportStatement.accountHint	05ea16349c838b82
 ImportStatement.addAccount	e9cd49a1ea6af670
 ImportStatement.addCategory	76a5b54962790ed8
 ImportStatement.amountsIn	6aff190de800ec6f
-ImportStatement.amountsOne	fd3a15a5a676b412
-ImportStatement.amountsTwo	7aaab897b1be8c5d
+ImportStatement.amountsOne	4af4c82acab48774
+ImportStatement.amountsTwo	ff4a0135d7733397
 ImportStatement.categoryHint	d2d9d7b556a84f84
 ImportStatement.chooseAccount	0e4dbf48c2e075e2
 ImportStatement.chooseCategory	42d2f266dffd35c6
@@ -1256,9 +1256,7 @@ ImportStatement.goTo	99a35b45dba3fdaa
 ImportStatement.incomeCategory	a83cd8eec69068a8
 ImportStatement.noAccounts	4515f08b848ff8bb
 ImportStatement.noCategories	5a15660d19934406
-ImportStatement.numberComma	89af01a4b43aad97
 ImportStatement.numberFormat	457421f8b5d4c967
-ImportStatement.numberPoint	a7ce43ef08553d5c
 ImportStatement.rowBadAmount	bb0f4aba449ce963
 ImportStatement.rowBadDate	455b41aecb64c945
 ImportStatement.rowBothAmounts	ef48f71f82bf0929

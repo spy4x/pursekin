@@ -228,9 +228,9 @@ async function csvProfile(
 }
 
 /**
- * The question {@link MAP_COLUMNS}: the header key, the header's line and cells, as many of the first rows
- * as keep the payload within {@link IMPORT_INPUT_PAYLOAD_MAX_BYTES} as JSON, and `guessProfile`'s
- * guess as an answer, or `null`. Only cells of the file, which the uploader already has. A header
+ * The question {@link MAP_COLUMNS}: the header key, the header's line and cells, as many of the
+ * first rows as keep the payload within {@link IMPORT_INPUT_PAYLOAD_MAX_BYTES} as JSON, and
+ * `guessProfile`'s guess as an answer, or `null`. Only cells of the file, which the uploader already has. A header
  * that alone is past the cap is refused in words.
  */
 function columnQuestion(

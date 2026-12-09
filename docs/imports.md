@@ -282,9 +282,9 @@ from the bytes, never the file name.
   Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, headerLine,
   header, rows, guess }` (`columnQuestionSchema` in `libs/domain/transactions`): the header key is
   the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; `headerLine` is
-  the header's 1-based line, so a page can name each row's line in the file; `rows` are as many of the first rows as keep the payload within 16 KiB; `guess` is
-  the library's guess as an answer, or `null`. A header too long to fit the payload alone fails
-  the import in words.
+  the header's 1-based line, so a page can name each row's line in the file; `rows` are as many
+  of the first rows as keep the payload within 16 KiB; `guess` is the library's guess as an
+  answer, or `null`. A header too long to fit the payload alone fails the import in words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
