@@ -828,7 +828,7 @@ Deno.test("column choice: a viewer's answer to an editor's import is refused as 
   })
 })
 
-Deno.test("column choice: two saves of one header keep one format, the last save's", async () => {
+Deno.test("column choice: two saves of one header keep one format, the last save's, made by the last importer", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
     const first = await uploaded(sql, h, UNKNOWN)
@@ -842,8 +842,16 @@ Deno.test("column choice: two saves of one header keep one format, the last save
     await answered(sql, h, first.id, columns(h, key))
     const { memoColumn: _, ...withoutMemo } = columns(h, key)
     await answered(sql, h, second.id, { ...withoutMemo, payeeColumn: `1` })
+    const authors = async () =>
+      (await sql<{ userId: number | null }[]>`
+        SELECT updated_by_user_id AS user_id FROM statement_formats WHERE group_id = ${h.groupId}
+      `).map((row) => row.userId)
     await confirm(sql, h, first.id)
+    expect(await authors()).toEqual([h.editor])
+    // Another member's earlier save of the header: the later save makes the importer its author.
+    await sql`UPDATE statement_formats SET updated_by_user_id = ${h.owner}`
     await confirm(sql, h, second.id)
+    expect(await authors()).toEqual([h.editor])
     const saved = await formats(sql, h.groupId)
     expect(saved.map((row) => [row.headerKey, row.profile.payee, row.profile.description]))
       .toEqual([[key, 1, undefined]])
