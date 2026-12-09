@@ -1,10 +1,13 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import { BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
+import { IMPORT_INPUT_PAYLOAD_MAX_BYTES } from "@domain/imports"
 import { checkRows, type ImportReadContext, readRows } from "@server/imports/import-kind.ts"
 import {
   type Counterpart,
   counterpartFits,
+  MAP_COLUMNS,
+  statementFormat,
   statementImportKind,
   type StatementOptions,
   type StatementValue,
@@ -86,13 +89,136 @@ Deno.test("statement read: a file without balances is read", async () => {
   expect(result.ok).toBe(true)
 })
 
-Deno.test("statement read: a CSV whose header matches no built-in profile in full is refused in words", async () => {
-  const result = await read(`Date,Text,Sum\n2026-01-02,Salary,2500.00\n`)
-  expect(result.ok).toBe(false)
-  if (!result.ok) expect(result.error).toContain(`match no bank layout`)
+const UNKNOWN = `Datum;Text;Betrag;Saldo\n02.01.2026;Gehalt;2500,00;3500,00\n` +
+  `03.01.2026;Laden;-84,37;3415,63\n`
+
+/** A read of `text` as the kind answers it, needs input included, with `options` and saved `formats`. */
+async function answer(
+  text: string,
+  options: StatementOptions = EUR,
+  formats: unknown[] = [],
+) {
+  const tx = (() => Promise.resolve(formats.map((profile) => ({ profile })))) as unknown
+  return await statementImportKind.read(encode(text), {
+    ...CONTEXT,
+    tx: tx as ImportReadContext[`tx`],
+    options,
+  })
+}
+
+/** The question a read of `text` asks; fails the test when it asks none. */
+async function question(text: string, options: StatementOptions = EUR) {
+  const read = await answer(text, options)
+  if (!(`needsInput` in read)) throw new Error(`the read asked nothing`)
+  expect(read.needsInput.reason).toBe(MAP_COLUMNS)
+  return read.needsInput.payload as {
+    headerKey: string
+    header: string[]
+    rows: string[][]
+    guess: Record<string, string> | null
+  }
+}
+
+/** The stored options of an answer naming the columns of {@link UNKNOWN}. */
+function mapped(headerKey: string): StatementOptions {
+  return {
+    ...EUR,
+    columns: {
+      headerKey,
+      date: 0,
+      datePattern: `DD.MM.YYYY`,
+      amount: { column: 2 },
+      memo: 1,
+      balance: 3,
+      decimalMark: `,`,
+    },
+  }
+}
+
+Deno.test("statement read: a CSV whose header matches no built-in profile asks for its columns, with its header, rows and a guess", async () => {
+  const payload = await question(UNKNOWN)
+  expect(payload.headerKey).toMatch(/^[0-9a-f]{64}$/)
+  expect(payload.header).toEqual([`Datum`, `Text`, `Betrag`, `Saldo`])
+  expect(payload.rows).toEqual([
+    [`02.01.2026`, `Gehalt`, `2500,00`, `3500,00`],
+    [`03.01.2026`, `Laden`, `-84,37`, `3415,63`],
+  ])
+  expect(payload.guess).toEqual({
+    headerKey: payload.headerKey,
+    dateColumn: `0`,
+    datePattern: `DD.MM.YYYY`,
+    amountColumn: `2`,
+    balanceColumn: `3`,
+    decimalMark: `,`,
+  })
   // Four of five header names is not enough: a misread column would save wrong amounts.
-  const partial = await read(`Date,Description,Amount,Currency,Saldo\n2026-01-02,A,1.00,EUR,1.00\n`)
-  expect(partial.ok).toBe(false)
+  const partial = await answer(
+    `Date,Description,Amount,Currency,Saldo\n2026-01-02,A,1.00,EUR,1.00\n`,
+  )
+  expect(`needsInput` in partial).toBe(true)
+})
+
+Deno.test("statement read: the header key ignores case and spacing, and differs by delimiter and cells", async () => {
+  const key = (await question(UNKNOWN)).headerKey
+  expect((await question(UNKNOWN.replace(`Datum;Text`, ` DATUM ;text`))).headerKey).toBe(key)
+  expect((await question(UNKNOWN.replace(`Saldo`, `Rest`))).headerKey).not.toBe(key)
+  expect((await question(UNKNOWN.replaceAll(`;`, `\t`))).headerKey).not.toBe(key)
+})
+
+Deno.test("statement read: an answer naming this header's columns reads the rows", async () => {
+  const { headerKey } = await question(UNKNOWN)
+  const read = await answer(UNKNOWN, mapped(headerKey))
+  if (`needsInput` in read || !read.ok) throw new Error(`not read`)
+  expect(read.value.rows).toEqual([
+    [`2026-01-02`, `2500.00`, `EUR`, ``, `Gehalt`, ``],
+    [`2026-01-03`, `-84.37`, `EUR`, ``, `Laden`, ``],
+  ])
+})
+
+Deno.test("statement read: an answer for another header is not applied, and the read asks again", async () => {
+  const other = await question(UNKNOWN.replace(`Saldo`, `Rest`))
+  const read = await answer(UNKNOWN, mapped(other.headerKey))
+  expect(`needsInput` in read).toBe(true)
+})
+
+Deno.test("statement read: a format the household saved for the header reads without asking", async () => {
+  const { headerKey } = await question(UNKNOWN)
+  const saved = statementFormat(mapped(headerKey).columns!, {
+    header: [`Datum`, `Text`, `Betrag`, `Saldo`],
+    rows: [[`02.01.2026`, `Gehalt`, `2500,00`, `3500,00`]],
+    delimiter: `;`,
+    headerLine: 1,
+    encoding: `utf-8`,
+  }, `EUR`)
+  const read = await answer(UNKNOWN, EUR, [saved])
+  if (`needsInput` in read || !read.ok) throw new Error(`not read`)
+  expect(read.value.rows.length).toBe(2)
+})
+
+Deno.test("statement read: an answer whose balances do not add up refuses the file, quoting nothing", async () => {
+  const text = UNKNOWN.replace(`3415,63`, `9999,00`).replace(`Laden`, `Secret Shop`)
+  const { headerKey } = await question(text)
+  const read = await answer(text, mapped(headerKey))
+  if (`needsInput` in read || read.ok) throw new Error(`not refused`)
+  expect(read.error).toContain(`do not add up on line 3`)
+  expect(read.error).not.toContain(`Secret`)
+})
+
+Deno.test("statement read: the question stays within the payload cap, trimming rows, and a header past it is refused in words", async () => {
+  const long = `x`.repeat(5_000)
+  const many = `Datum;Text;Betrag\n` + `02.01.2026;${long};1,00\n`.repeat(20)
+  const payload = await question(many)
+  const bytes = new TextEncoder().encode(JSON.stringify(payload)).byteLength
+  expect(bytes).toBeLessThanOrEqual(IMPORT_INPUT_PAYLOAD_MAX_BYTES)
+  expect(payload.rows.length).toBeGreaterThan(0)
+  expect(payload.rows.length).toBeLessThan(20)
+
+  // 20 cells of 1,000 characters: past the 16 KiB cap, within the 64 KiB a format is told by.
+  const wide = Array.from({ length: 20 }, (_, index) => `${`x`.repeat(1_000)}${index}`).join(`;`)
+  const read = await answer(`${wide}\n${`1;`.repeat(19)}1\n`)
+  if (`needsInput` in read || read.ok) throw new Error(`not refused`)
+  expect(read.error).toContain(`header is too long`)
+  expect(read.error).not.toContain(`xxx`)
 })
 
 Deno.test("statement read: a PDF, an unknown file and an empty statement are refused in words", async () => {
