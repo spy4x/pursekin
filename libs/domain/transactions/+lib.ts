@@ -70,8 +70,9 @@ export const MAP_COLUMNS = `map-columns`
 
 /**
  * What a read asking {@link MAP_COLUMNS} sends: the header key, the header's 1-based line (absent
- * from questions asked before it was added), its cells, the first rows, and the guess as option
- * keys of an answer, or `null`. The server writes it; the import page reads it.
+ * from questions asked before it was added), its cells, the first rows, the guess as option keys
+ * of an answer, or `null`, and, when a saved format failed, `problem` with the words why. The
+ * server writes it; the import page reads it.
  */
 export const columnQuestionSchema = type({
   headerKey: `string`,
@@ -79,6 +80,7 @@ export const columnQuestionSchema = type({
   header: `string[]`,
   rows: `string[][]`,
   guess: type({ "[string]": `string` }).or(`null`),
+  "problem?": `string`,
 })
 
 /** A question {@link MAP_COLUMNS} as {@link columnQuestionSchema} reads it. */

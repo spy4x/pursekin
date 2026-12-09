@@ -297,6 +297,7 @@ export default {
   "Import.title": "导入",
   "Import.file": "文件",
   "Import.fileHint": "{types} 文件，最大 {size} MB、{rows} 行。第一行可以是列名。",
+  "Import.fileHintNoHeader": "{types} 文件，最大 {size} MB、{rows} 行。",
   "Import.optionsFirst": "请先填写上面的字段。",
   "Import.browse": "选择文件",
   "Import.tooLarge": "{name} 超过了 {size} MB。",
@@ -462,9 +463,13 @@ export default {
   "ImportStatement.rowBothAmounts": "支出和收入都已填写。每行只能有其中一个。",
   "ImportHistory.title": "从其他应用导入",
   "ImportHistory.apps": "上传以下任一应用的导出文件：",
+  "ImportHistory.exportFirefly": "交易的 CSV 导出文件",
+  "ImportHistory.exportYnab": "交易登记的 CSV，或“Export budget”导出的 zip 文件",
+  "ImportHistory.exportActual": "“Export data”导出的 zip 文件",
+  "ImportHistory.exportCsv": "CSV 导出文件",
   "ImportHistory.currency": "导出文件的货币",
   "ImportHistory.currencyHint":
-    "仅用于不注明货币的 YNAB 或 Actual Budget 导出文件。留空则使用家庭的主要货币。Firefly III 和手机应用会注明每一行的货币。",
+    "仅用于不注明货币的 YNAB 或 Actual Budget 导出文件。留空则使用家庭的主要货币。Firefly III、Wallet by BudgetBakers、Toshl、Spendee、Cashew 和 Zenmoney 会注明每一行的货币。",
   "ImportHistory.newRecord": "新建：{name}",
   "ImportHistory.fieldKind": "类型",
   "ImportHistory.fieldWholeAmount": "完整金额",
@@ -499,9 +504,7 @@ export default {
   "ImportHistory.undoConfirm": {
     "other": "删除 {count} 条记录",
   },
-  "ImportHistory.undone": {
-    "other": "已删除 {count} 条记录。",
-  },
+  "ImportHistory.undone": "已删除此次导入的记录。之后用过的账户和分类会保留。",
   "ImportHistory.viewerTitle": "你不能在这里导入历史记录",
   "Accounts.importHistory": "从其他应用导入…",
   "Accounts.importHistoryEmpty": "或者从其他应用导入你的历史记录",

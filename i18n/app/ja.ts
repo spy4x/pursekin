@@ -333,6 +333,7 @@ export default {
   "Import.file": "ファイル",
   "Import.fileHint":
     "{types} ファイル、{size} MB・{rows} 行まで。1 行目に列名を書くこともできます。",
+  "Import.fileHintNoHeader": "{types} ファイル、{size} MB・{rows} 行まで。",
   "Import.optionsFirst": "先に上の項目を入力してください。",
   "Import.browse": "ファイルを選択",
   "Import.tooLarge": "{name} は {size} MB を超えています。",
@@ -503,9 +504,13 @@ export default {
     "出金と入金の両方に値があります。1行に入るのはどちらか一方だけです。",
   "ImportHistory.title": "ほかのアプリからインポート",
   "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
+  "ImportHistory.exportFirefly": "取引の CSV エクスポート",
+  "ImportHistory.exportYnab": "レジスターの CSV、または「Export budget」の zip",
+  "ImportHistory.exportActual": "「Export data」の zip",
+  "ImportHistory.exportCsv": "CSV エクスポート",
   "ImportHistory.currency": "エクスポートの通貨",
   "ImportHistory.currencyHint":
-    "通貨が書かれていない YNAB または Actual Budget のエクスポートの場合だけ指定します。空欄のままなら世帯のメイン通貨になります。Firefly III とスマホアプリは行ごとに通貨を記録しています。",
+    "通貨が書かれていない YNAB または Actual Budget のエクスポートの場合だけ指定します。空欄のままなら世帯のメイン通貨になります。Firefly III、Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney は行ごとに通貨を記録しています。",
   "ImportHistory.newRecord": "新規：{name}",
   "ImportHistory.fieldKind": "種類",
   "ImportHistory.fieldWholeAmount": "金額（全体）",
@@ -540,9 +545,8 @@ export default {
   "ImportHistory.undoConfirm": {
     "other": "{count}件を削除",
   },
-  "ImportHistory.undone": {
-    "other": "{count}件の記録を削除しました。",
-  },
+  "ImportHistory.undone":
+    "このインポートの記録を削除しました。その後使った口座とカテゴリは残ります。",
   "ImportHistory.viewerTitle": "ここでは履歴をインポートできません",
   "Accounts.importHistory": "ほかのアプリからインポート…",
   "Accounts.importHistoryEmpty": "またはほかのアプリから履歴をインポート",

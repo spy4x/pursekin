@@ -563,7 +563,12 @@ test.describe("importing another app's history", () => {
       await expect(page.getByRole("heading", { level: 1, name: "Import from another app" }))
         .toBeVisible()
       await expect(page.locator("[data-e2e=history-apps] li")).toHaveCount(8)
-      await expect(page.locator("[data-e2e=history-apps]")).toHaveAttribute("translate", "no")
+      // The app names stay untranslated; the export each names can be translated.
+      await expect(page.locator("[data-e2e=history-app][translate=no]")).toHaveCount(8)
+      await expect(page.locator("[data-e2e=history-apps] [translate=no]")).toHaveCount(8)
+      await expect(page.locator("[data-e2e=history-apps] li").first()).toHaveText(
+        "Firefly III — its transactions CSV export",
+      )
 
       await page.locator("input[type=file]").setInputFiles({
         name: "wallet.csv",
@@ -586,14 +591,17 @@ test.describe("importing another app's history", () => {
         "data-status",
         "committed",
       )
-      // The save counts the Savings account and the Food and Salary categories it created too.
-      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("6 records imported")
+      // The count is the entries alone, never the account and categories the save created.
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("3 entries imported")
 
       // Undo, behind a confirmation, moves the entries to the deleted transactions.
       await page.locator("[data-e2e=import-undo]").click()
       const dialog = page.locator("[data-e2e=import-undo-dialog]")
-      await dialog.getByRole("button", { name: "Delete 6 records", exact: true }).click()
+      await dialog.getByRole("button", { name: "Delete 3 entries", exact: true }).click()
       await expect(page.locator("[data-e2e=import-heading]")).toHaveText("Import undone")
+      await expect(page.locator("[data-e2e=import-undone]")).toHaveText(
+        "The entries from this import were removed. Accounts and categories you used since stay.",
+      )
       await page.locator("[data-e2e=import-show-removed]").click()
       await expect(page).toHaveURL("/transactions?deleted=1")
     } finally {

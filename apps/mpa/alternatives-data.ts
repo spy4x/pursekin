@@ -54,7 +54,10 @@ export interface Alternative {
   better: string
   /** The address of each tool `better` names, each the tool's own site or repository. */
   betterLinks: Readonly<Record<string, string>>
-  /** "Moving from …": one honest paragraph. */
+  /**
+   * "Moving from …": one honest paragraph. When the app imports the other tool's export, an
+   * `<import>` tag links the import page's question about bringing your history.
+   */
   moving: string
   /** 3 to 5 questions people type, with answers that stand alone. */
   questions: readonly FeatureQuestion[]
@@ -472,7 +475,7 @@ export const ALTERNATIVES_UPDATED: string = ALTERNATIVES.map(({ checked }) => ch
 
 /**
  * One of {@link ALTERNATIVES} in the language of `t`: every key replaced by its words, except
- * `method` and `better`, which carry links and stay keys for the page's `rich`.
+ * `method`, `better` and `moving`, which carry links and stay keys for the page's `rich`.
  */
 export function alternativeIn(t: Translator<string>, page: Alternative): Alternative {
   return {
@@ -488,7 +491,6 @@ export function alternativeIn(t: Translator<string>, page: Alternative): Alterna
       source: { ...row.source, label: t.t(row.source.label) },
     })),
     fit: t.t(page.fit),
-    moving: t.t(page.moving),
     questions: page.questions.map(({ id, question, answer }) => ({
       id,
       question: t.t(question),

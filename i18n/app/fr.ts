@@ -402,6 +402,7 @@ export default {
   "Import.file": "Fichier",
   "Import.fileHint":
     "Un fichier {types}, jusqu’à {size} Mo et {rows} lignes. La première ligne peut nommer les colonnes.",
+  "Import.fileHintNoHeader": "Un fichier {types}, jusqu’à {size} Mo et {rows} lignes.",
   "Import.optionsFirst": "Remplissez d’abord les champs ci-dessus.",
   "Import.browse": "Choisir un fichier",
   "Import.tooLarge": "{name} dépasse {size} Mo.",
@@ -618,9 +619,13 @@ export default {
     "Les sorties et les entrées sont toutes deux remplies. Une ligne ne peut en avoir qu’une.",
   "ImportHistory.title": "Importer depuis une autre application",
   "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
+  "ImportHistory.exportFirefly": "son export des opérations en CSV",
+  "ImportHistory.exportYnab": "son registre en CSV, ou le zip « Export budget »",
+  "ImportHistory.exportActual": "le zip « Export data »",
+  "ImportHistory.exportCsv": "son export CSV",
   "ImportHistory.currency": "Devise de l'export",
   "ImportHistory.currencyHint":
-    "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III et les applications mobiles indiquent la devise de chaque ligne.",
+    "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew et Zenmoney indiquent la devise de chaque ligne.",
   "ImportHistory.newRecord": "À créer : {name}",
   "ImportHistory.fieldKind": "Type",
   "ImportHistory.fieldWholeAmount": "Montant entier",
@@ -669,11 +674,8 @@ export default {
     "many": "Supprimer {count} entrées",
     "other": "Supprimer {count} entrées",
   },
-  "ImportHistory.undone": {
-    "one": "{count} entrée supprimée.",
-    "many": "{count} entrées supprimées.",
-    "other": "{count} entrées supprimées.",
-  },
+  "ImportHistory.undone":
+    "Les entrées de cet import ont été supprimées. Les comptes et catégories que vous avez utilisés depuis restent.",
   "ImportHistory.viewerTitle": "Vous ne pouvez pas importer d'historique ici",
   "Accounts.importHistory": "Importer depuis une autre application…",
   "Accounts.importHistoryEmpty": "Ou importez votre historique depuis une autre application",
