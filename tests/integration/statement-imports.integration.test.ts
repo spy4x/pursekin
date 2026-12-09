@@ -783,11 +783,10 @@ Deno.test("column choice: a header key no import of the household asks for is re
     const other = await household(sql)
     const elsewhere = asked(await uploaded(sql, other, OTHER_LAYOUT))
     for (const headerKey of [`0`.repeat(64), elsewhere.headerKey]) {
-      expect(
-        await codeOf(() =>
-          answered(sql, h, read.id, columns(h, headerKey, { balanceColumn: `2`, memoColumn: `1` }))
-        ),
-      ).toBe(`INVALID_REQUEST`)
+      // Date, memo and amount only: an answer that fits the other household's three columns, so
+      // only the household check can refuse it.
+      const { balanceColumn: _, ...fits } = columns(h, headerKey)
+      expect(await codeOf(() => answered(sql, h, read.id, fits))).toBe(`INVALID_REQUEST`)
     }
     asked(await get(sql, h, read.id))
   })
