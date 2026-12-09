@@ -21,6 +21,7 @@ import {
   alternativeIn,
   alternativePath,
   alternativesPath,
+  rivals,
 } from "../../../alternatives-data.ts"
 import { CONTACT_EMAIL } from "../../../brand.ts"
 import { featurePage, featurePageIn, featurePath } from "../../../features-data.tsx"
@@ -123,6 +124,7 @@ function AlternativeBody(
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
   const label = (id: (typeof SECTIONS)[number][0]) =>
+    (id === `moving` && page.movingTitle) ||
     t.t(SECTIONS.find(([section]) => section === id)![1], { name: page.competitor })
   const external = (link: string) => (text: string) => (
     <a href={link} class="font-medium text-primary underline underline-offset-4">{text}</a>
@@ -176,8 +178,8 @@ function AlternativeBody(
         <div class="mt-12 flex min-w-0 flex-col gap-12 xl:col-start-2">
           <Section id="glance" label={label(`glance`)}>
             <ComparisonTable
-              caption={t.t(`Alternative.caption`, { name: page.competitor })}
-              products={[SITE_NAME, page.competitor]}
+              caption={page.caption ?? t.t(`Alternative.caption`, { name: page.competitor })}
+              products={[SITE_NAME, ...rivals(page).map(({ name, column }) => column ?? name)]}
               rows={page.rows}
               checkedOn={new Date(page.checked)}
               method={rich(page.method, {
@@ -187,6 +189,7 @@ function AlternativeBody(
               }, { email: CONTACT_EMAIL })}
               fit={page.fit}
             />
+            {page.competitors && <Sources page={page} />}
           </Section>
           <Section id="better" label={label(`better`)}>
             <p class="text-pretty" data-e2e="alternative-better">
@@ -225,6 +228,38 @@ function AlternativeBody(
       </article>
       <NextSteps page={page} demo={demo} newsletter={newsletter} />
     </>
+  )
+}
+
+/**
+ * A page that compares several other tools gives each row one source per tool, too many for the
+ * table's capability cell: they are listed under the table instead, one row each, a link per tool.
+ * Each link is small and muted like the table's own source links, 44 px tall on a phone.
+ */
+function Sources({ page }: { page: Alternative }): JSX.Element {
+  const { t } = useSite()
+  return (
+    <div class="flex flex-col gap-3 text-sm" data-e2e="alternative-sources">
+      <h3 class="font-semibold text-foreground">{t.t(`Alternative.sources`)}</h3>
+      <dl class="flex flex-col gap-2">
+        {page.rows.map((row) => (
+          <div key={row.capability}>
+            <dt class="font-medium text-foreground">{row.capability}</dt>
+            <dd class="flex flex-wrap gap-x-4">
+              {row.sources?.map((source) => (
+                <a
+                  key={source.href}
+                  href={source.href}
+                  class="inline-flex min-h-11 items-center rounded-sm text-muted underline underline-offset-2 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus sm:min-h-9"
+                >
+                  {source.label}
+                </a>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
 

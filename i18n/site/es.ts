@@ -712,6 +712,7 @@ export default {
   "Alternative.selfHost": "Leer la guía para alojarlo tú",
   "Alternative.all": "Todas las comparativas",
   "Alternative.notify": "La nube aún no está abierta. <notify>Entérate cuando abra</notify>",
+  "Alternative.sources": "Fuentes",
   "AlternativeYnab.title": "Alternativa a YNAB con varias monedas",
   "AlternativeYnab.description":
     "YNAB admite una sola moneda por plan de gastos. Pursekin lleva cuentas en cualquier moneda y suma las que tienen tipo de cambio.",
@@ -906,6 +907,64 @@ export default {
   "AlternativeMonarch.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeMonarch.costAnswer":
     "El plan Core de Monarch cuesta $99,99 al año o $14,99 al mes, y el Plus $199,99 al año. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube costará $40 al año por hogar y aún no está abierta.",
+  "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
+  "AlternativeFireflyActualSure.description":
+    "Firefly III, Actual Budget y Sure frente a Pursekin: monedas, accesos en el hogar, sincronización bancaria e importación, con datos citados y fechados.",
+  "AlternativeFireflyActualSure.h1":
+    "Firefly III vs Actual Budget vs Sure: qué app autoalojada te conviene",
+  "AlternativeFireflyActualSure.answer":
+    "Elige Firefly III para la contabilidad por partida doble, Actual Budget para el presupuesto por sobres o una app que funcione sin servidor, y Sure para cuentas de inversión y sincronización bancaria con más proveedores. Elige Pursekin si el dinero de tu hogar está en varias monedas, cada persona entra con su propio acceso e importas extractos desde archivo en lugar de conectar el banco.",
+  "AlternativeFireflyActualSure.sureColumn": "{name} (el fork de Maybe Finance)",
+  "AlternativeFireflyActualSure.caption":
+    "Pursekin, Firefly III, Actual Budget y Sure, cara a cara",
+  "AlternativeFireflyActualSure.movingTitle":
+    "Cómo pasarte desde Firefly III, Actual Budget o Sure",
+  "AlternativeFireflyActualSure.rowCurrencies": "Cuentas en varias monedas",
+  "AlternativeFireflyActualSure.rowCurrenciesNote":
+    "Elige Firefly III, Sure o Pursekin. Actual Budget aún no lo admite.",
+  "AlternativeFireflyActualSure.rowTotal": "Un total convertido a una moneda principal",
+  "AlternativeFireflyActualSure.rowTotalNote":
+    "Elige Sure o Pursekin, o Firefly III cuando actives sus tipos de cambio. Actual Budget: un apaño experimental.",
+  "AlternativeFireflyActualSure.rowLogins": "Cada persona del hogar entra con su propio acceso",
+  "AlternativeFireflyActualSure.rowLoginsNote":
+    "Elige Sure o Pursekin. Firefly III: un acceso por administración. Actual Budget: necesita un proveedor OpenID.",
+  "AlternativeFireflyActualSure.rowBankSync": "Sincronización automática con el banco",
+  "AlternativeFireflyActualSure.rowBankSyncNote":
+    "Elige Sure: su documentación cita más proveedores. Actual Budget: los proveedores cambian según la región. Firefly III: con su Data Importer, que va aparte.",
+  "AlternativeFireflyActualSure.rowImport": "Importar extractos bancarios desde archivo",
+  "AlternativeFireflyActualSure.rowImportNote":
+    "Elige Pursekin o Actual Budget: los dos leen archivos CSV, OFX, QIF y CAMT. Firefly III: con su Data Importer, que va aparte.",
+  "AlternativeFireflyActualSure.rowNoServer": "Funciona sin servidor",
+  "AlternativeFireflyActualSure.rowNoServerNote":
+    "Elige Actual Budget: también funciona solo en el navegador o como app de escritorio.",
+  "AlternativeFireflyActualSure.rowOpenSource": "Gratis y de código abierto",
+  "AlternativeFireflyActualSure.rowOpenSourceNote":
+    "Empate. Actual Budget: MIT. Pursekin, Firefly III y Sure: AGPL-3.0.",
+  "AlternativeFireflyActualSure.sourceArchitecture": "Docs de Sure: arquitectura",
+  "AlternativeFireflyActualSure.sourceGuide": "Docs de Sure: primeros pasos",
+  "AlternativeFireflyActualSure.sourceImports": "Docs de Sure: importaciones",
+  "AlternativeFireflyActualSure.sourceDocker": "Docs de Sure: Docker",
+  "AlternativeFireflyActualSure.sourceReadme": "README de Sure",
+  "AlternativeFireflyActualSure.method":
+    "Cada dato de Firefly III, Actual Budget y Sure sale de la documentación o el README de esa herramienta, enlazados bajo la tabla. Las filas de Pursekin solo recogen lo que ya funciona en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
+  "AlternativeFireflyActualSure.fit":
+    "Pursekin no tiene sincronización automática con el banco, ni presupuesto por sobres, ni seguimiento de inversiones, y necesita un servidor.",
+  "AlternativeFireflyActualSure.better":
+    "Para la contabilidad por partida doble, elige <firefly>Firefly III</firefly>. Para el presupuesto por sobres, o una app que funcione sin servidor, elige <actual>Actual Budget</actual>. Para cuentas de inversión y sincronización bancaria con más proveedores, elige <sure>Sure</sure>.",
+  "AlternativeFireflyActualSure.moving":
+    "Puedes traer tu historial de Firefly III o de Actual Budget. En Firefly III, exporta tus transacciones como archivo CSV; en Actual Budget, elige Exportar datos en los ajustes para obtener un archivo zip. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo: también se importan tus cuentas, categorías y transferencias. <import>Más sobre cómo importar tu historial</import>. Pursekin aún no puede importar una exportación de Sure, así que hoy tu historial de Sure no puede pasar a la app.",
+  "AlternativeFireflyActualSure.householdQuestion": "¿Cuál le conviene a una pareja o una familia?",
+  "AlternativeFireflyActualSure.householdAnswer":
+    "Sure o Pursekin. En los dos, cada persona entra con su propio acceso y ve las cuentas del hogar. Actual Budget necesita un proveedor OpenID para más de un acceso, y las FAQ de Firefly III dicen que cada administración está ligada a un solo usuario.",
+  "AlternativeFireflyActualSure.currenciesQuestion": "¿Cuáles admiten varias monedas?",
+  "AlternativeFireflyActualSure.currenciesAnswer":
+    "Firefly III, Sure y Pursekin. Firefly III convierte a tu moneda principal cuando activas los tipos de cambio, y usa un tipo de 1 si no tiene ninguno. Sure convierte a la moneda de la familia con tipos de cambio fechados. La documentación de Actual Budget dice que aún no admite varias monedas. Pursekin muestra un total y nombra cada moneda para la que no tiene tipo de cambio.",
+  "AlternativeFireflyActualSure.dataQuestion": "¿Puedo llevar mis datos a Pursekin?",
+  "AlternativeFireflyActualSure.dataAnswer":
+    "Desde Firefly III y Actual Budget, sí: en la página Cuentas de Pursekin, abre el menú de tres puntos y elige Importar desde otra app. Desde Sure, todavía no.",
+  "AlternativeFireflyActualSure.costQuestion": "¿Cuánto cuesta cada una?",
+  "AlternativeFireflyActualSure.costAnswer":
+    "Las cuatro son gratis si las alojas tú. Firefly III, Sure y Pursekin tienen licencia AGPL-3.0, y Actual Budget, MIT. La nube de Pursekin costará $40 al año por hogar y aún no está abierta.",
   "ErrorPage.status": "Ver qué funciona hoy",
   "HomeHero.notify": "Avísame",
   "HomeHero.selfHost": "Aloja Pursekin tú mismo",
