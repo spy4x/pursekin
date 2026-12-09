@@ -599,7 +599,7 @@ Notes (English):
 ```text
 Sign in with the email and password above. The account belongs to a household with sample accounts and transactions. No other step is needed.
 
-Delete account: on iPhone, tap "Account" in the bottom bar; on iPad, tap the avatar at the bottom of the side rail. Then open "Delete account" and tap "Delete my account". The app asks for the password, and the account is deleted for good after a 7-day grace period.
+Delete account: on iPhone, tap "Account" in the bottom bar; on iPad, tap the avatar at the bottom of the side rail. In the menu that opens, tap your name to open the Profile. Then open "Delete account" and tap "Delete". The app asks for the password; tap "Delete my account", and the account is deleted for good after a 7-day grace period.
 
 The app sells nothing: it shows no price or plan and has no in-app purchase or link to one. Households that pay for Pursekin do so on the website, and the app only signs in to an existing account.
 
