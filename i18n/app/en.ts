@@ -548,6 +548,60 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Default category",
   "ImportStatement.transferWith": "Transfer with {account}",
   "ImportStatement.transferUnknown": "Save as a transfer",
+  "ImportHistory.title": "Import from another app",
+  "ImportHistory.apps": "Upload the export file of one of these apps:",
+  "ImportHistory.currency": "Currency of the export",
+  "ImportHistory.currencyHint":
+    "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III and the phone apps name each row's currency.",
+  "ImportHistory.newRecord": "New: {name}",
+  "ImportHistory.fieldKind": "Kind",
+  "ImportHistory.fieldWholeAmount": "Whole amount",
+  "ImportHistory.fieldAccount": "Account",
+  "ImportHistory.fieldAccountIban": "Account IBAN",
+  "ImportHistory.fieldAccountType": "Account type",
+  "ImportHistory.fieldToAccount": "To account",
+  "ImportHistory.fieldToAccountIban": "To account IBAN",
+  "ImportHistory.fieldToAccountType": "To account type",
+  "ImportHistory.fieldForeignAmount": "Foreign amount",
+  "ImportHistory.fieldForeignCurrency": "Foreign currency",
+  "ImportHistory.fieldDescription": "Description",
+  "ImportHistory.fieldNotes": "Notes",
+  "ImportHistory.fieldLine": "Line in the export",
+  "ImportHistory.submit": {
+    "one": "Import {count} entry",
+    "other": "Import {count} entries",
+  },
+  "ImportHistory.committing": {
+    "one": "Importing {count} entry…",
+    "other": "Importing {count} entries…",
+  },
+  "ImportHistory.committingUncounted": "Importing the entries…",
+  "ImportHistory.committed": {
+    "one": "{count} entry imported",
+    "other": "{count} entries imported",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Delete the entry from this import?",
+    "other": "Delete the {count} entries from this import?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "They move to deleted transactions, where anyone in the group can restore them for {count} day. The accounts and categories this import added go too, unless you have used them since.",
+    "other":
+      "They move to deleted transactions, where anyone in the group can restore them for {count} days. The accounts and categories this import added go too, unless you have used them since.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Delete {count} entry",
+    "other": "Delete {count} entries",
+  },
+  "ImportHistory.undone": {
+    "one": "{count} entry moved to deleted transactions.",
+    "other": "{count} entries moved to deleted transactions.",
+  },
+  "ImportHistory.viewerTitle": "You can't import history here",
+  "Accounts.importHistory": "Import from another app…",
+  "Accounts.importHistoryEmpty": "Or import your history from another app",
+  "Search.importHistory": "Import from another app",
   "GroupInvitations.viewersOnly":
     "On this group's plan, invitations can add viewers only. Upgrade to a paid plan to invite editors and admins too.",
   "GroupInvitations.copyNow": "Copy this link now. You won't see it again.",
