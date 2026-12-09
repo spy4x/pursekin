@@ -4,6 +4,8 @@
  * `@spy4x/bank-statements` and checks its balances, the check marks the rows saved before, and
  * the save writes the rest as one batch that one undo removes: entries, and a transfer for each row
  * that the person accepted as the other side of an entry in another of the household's accounts.
+ * A CSV in a layout no built-in profile reads asks for its columns once; the save keeps the answer
+ * as the household's format for that header.
  *
  * @module
  */

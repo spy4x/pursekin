@@ -266,7 +266,7 @@ of `kind=notes` is refused, and a notes import made before the switch fails when
 
 Pursekin's `bank-statement` kind (`libs/server/transactions/statement-import.ts`) turns a bank's
 export into entries of one account, and into transfers where a row is the other side of an entry
-in another of the household's accounts. `@spy4x/bank-statements` reads the file: CSV in a built-in bank
+in another of the household's accounts. `@spy4x/bank-statements` reads the file: CSV in any
 layout, OFX or QFX, QIF, CAMT.053 and MT940, at most 5 MiB and 5,000 entries. The format comes
 from the bytes, never the file name.
 
@@ -274,9 +274,28 @@ from the bytes, never the file name.
   An account or category of another household is "not found"; an expense category that is not an
   expense category, an income category that is not an income category, or a crypto account is
   refused.
-- **Refused files.** A PDF, a file in no known format, a CSV whose header matches no built-in
-  layout in full, a statement whose balances do not add up, and one without entries are refused
-  in words. A refusal names line numbers only, never a cell, because the admin panel shows it.
+- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it.
+  Any other CSV is read through the household's saved format for its header, when there is one.
+  Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, header, rows,
+  guess }`: the header key is the SHA-256, in hex, of the header cells after `foldHeader` and the
+  delimiter; `rows` are as many of the first rows as keep the payload within 16 KiB; `guess` is
+  the library's guess as an answer, or `null`. A header too long to fit the payload alone fails
+  the import in words.
+- **Answering the columns.** The answer adds these options to the three above, as strings:
+  `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
+  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
+  `balanceColumn` and `decimalMark` (`.` or `,`). Columns count from 0 and differ. A partial answer,
+  a column named twice, or a header key no import of the household waits on with `map-columns`
+  is refused with 400, and so is a column past that import's header. The options request names
+  the import, but the kind's `readOptions` only sees the household, so the header key finds the
+  question. An answer for another header than the file's asks again.
+- **Saved formats.** Saving an import read through an answer stores its profile in
+  `statement_formats`, one row per household and header key; a later save of the same header
+  replaces it. Only the household's own formats are read. They are not in the data export or a
+  move of the household's data.
+- **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
+  and one without entries are refused in words. A refusal names line numbers only, never a cell,
+  because the admin panel shows it.
 - **Each row.** A statement in another currency than the account's is refused, and so is an
   amount with more decimals than the account's currency has (QIF names no currency, so its
   amounts are read in the account's). Money in becomes income, money out an expense. The payee
