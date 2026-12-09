@@ -13,6 +13,7 @@ import {
   ImportCreateCommand,
   ImportError,
   ImportGetQuery,
+  ImportOptionsCommand,
   ImportStatus,
   type ImportSummary,
   ImportUndoCommand,
@@ -33,6 +34,7 @@ import {
 } from "@server/imports/import-jobs.ts"
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import {
+  MAP_COLUMNS,
   SKIP_SAVED_BEFORE,
   SKIP_TRANSFER,
   statementImportKind,
@@ -44,6 +46,7 @@ import {
   createImportCommitHandler,
   createImportCreateHandler,
   createImportGetHandler,
+  createImportOptionsHandler,
   createImportUndoHandler,
   type ImportHandlerDependencies,
 } from "../../apps/api/features/imports/handlers.ts"
@@ -59,7 +62,7 @@ import { holdMemberChange, stillWaiting, team, withSchema } from "./group-team.t
  * The bank statement import against a real Postgres built from schema.sql: a preview that writes
  * nothing, a save of exactly the previewed rows, a second import of the same file that adds
  * nothing, rows that match a transfer, an undo of one batch only, the plan's read-only state, the
- * options a household may name, payee memory, and an admin list that holds no row content. Every statement is
+ * options a household may name, the columns of an unknown CSV, payee memory, and an admin list that holds no row content. Every statement is
  * synthetic (`tests/integration/statements/`). Needs "DB_HOST", "DB_USER", "DB_PASS" and "DB_NAME"
  * (recipe in docs/handoff.md); it fails when they are missing.
  */
@@ -90,6 +93,7 @@ function handlers(sql: postgres.Sql) {
     get: createImportGetHandler(dependencies),
     check: createImportCheckHandler(dependencies),
     commit: createImportCommitHandler(dependencies),
+    options: createImportOptionsHandler(dependencies),
     undo: createImportUndoHandler(dependencies),
   }
 }
@@ -602,6 +606,279 @@ Deno.test("statement imports: the admin list shows the kind and the counts, and 
     }
   })
 })
+
+// #region Column choice
+
+const encode = (text: string) => new TextEncoder().encode(text)
+
+/** A CSV no built-in profile reads: date, text, amount and balance, German style. */
+const UNKNOWN = encode(
+  `Datum;Text;Betrag;Saldo\n02.01.2026;Example Gehalt;2500,00;2500,00\n` +
+    `03.01.2026;Example Laden;-84,37;2415,63\n`,
+)
+
+/** Another layout no built-in profile reads, with another header. */
+const OTHER_LAYOUT = encode(
+  `Buchung;Zweck;Wert\n02.01.2026;Example Miete;-900,00\n`,
+)
+
+interface ColumnQuestion {
+  headerKey: string
+  header: string[]
+  rows: string[][]
+  guess: Record<string, string> | null
+}
+
+/** The payload of the column question `read` asks; fails when it asks none. */
+function asked(read: ImportSummary): ColumnQuestion {
+  expect(read.status).toBe(ImportStatus.NEEDS_INPUT)
+  expect(read.input?.reason).toBe(MAP_COLUMNS)
+  return read.input!.payload as ColumnQuestion
+}
+
+/** The answer naming {@link UNKNOWN}'s columns for `headerKey`, with `extra` keys over it. */
+function columns(h: Household, headerKey: string, extra: Record<string, string> = {}) {
+  return {
+    ...h.options,
+    headerKey,
+    dateColumn: `0`,
+    datePattern: `DD.MM.YYYY`,
+    amountColumn: `2`,
+    memoColumn: `1`,
+    balanceColumn: `3`,
+    decimalMark: `,`,
+    ...extra,
+  }
+}
+
+/** Answers the import's question as `userId` (its editor by default) and runs the read job. */
+async function answered(
+  sql: postgres.Sql,
+  h: Household,
+  importId: string,
+  options: Record<string, string>,
+  userId = h.editor,
+): Promise<ImportSummary> {
+  await handlers(sql).options(
+    new ImportOptionsCommand({ actor: actor(userId), groupId: h.groupId, importId, options }),
+  )
+  await importReadJob(sql, KINDS)(job(importId))
+  return await get(sql, h, importId)
+}
+
+/** The household's saved statement formats. */
+async function formats(sql: postgres.Sql, groupId: string) {
+  return await sql<{ headerKey: string; profile: { payee?: number; description?: number } }[]>`
+    SELECT header_key, profile FROM statement_formats WHERE group_id = ${groupId}
+  `
+}
+
+/** Uploads {@link UNKNOWN}, answers its question and saves it: the household then has its format. */
+async function savedFormat(sql: postgres.Sql, h: Household): Promise<string> {
+  const read = await uploaded(sql, h, UNKNOWN)
+  const { headerKey } = asked(read)
+  await answered(sql, h, read.id, columns(h, headerKey))
+  await confirm(sql, h, read.id)
+  return headerKey
+}
+
+Deno.test("column choice: a CSV no built-in profile reads asks for its columns with its header key, header and rows within the cap", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const question = asked(await uploaded(sql, h, UNKNOWN))
+    expect(question.headerKey).toMatch(/^[0-9a-f]{64}$/)
+    expect(question.header).toEqual([`Datum`, `Text`, `Betrag`, `Saldo`])
+    expect(question.rows).toEqual([
+      [`02.01.2026`, `Example Gehalt`, `2500,00`, `2500,00`],
+      [`03.01.2026`, `Example Laden`, `-84,37`, `2415,63`],
+    ])
+    expect(encode(JSON.stringify(question)).byteLength).toBeLessThanOrEqual(16 * 1024)
+  })
+})
+
+Deno.test("column choice: a valid answer for the header reads the rows, and the save adds them", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const done = await answered(sql, h, read.id, columns(h, asked(read).headerKey))
+    expect(done.status).toBe(ImportStatus.READY)
+    expect(done.rowCount).toBe(2)
+    expect((await confirm(sql, h, read.id)).status).toBe(ImportStatus.COMMITTED)
+    expect((await entries(sql, h.groupId)).map((row) => [row.date, row.amount, row.memo]))
+      .toEqual([[`2026-01-02`, 250_000, `Example Gehalt`], [`2026-01-03`, -8437, `Example Laden`]])
+  })
+})
+
+Deno.test("column choice: an answer carrying another pending import's header key asks again", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const other = asked(await uploaded(sql, h, OTHER_LAYOUT))
+    const again = await answered(sql, h, read.id, {
+      ...h.options,
+      headerKey: other.headerKey,
+      dateColumn: `0`,
+      datePattern: `DD.MM.YYYY`,
+      amountColumn: `2`,
+    })
+    expect(asked(again).headerKey).toBe(asked(read).headerKey)
+  })
+})
+
+Deno.test("column choice: a household's saved format reads the next file of the header without asking", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await savedFormat(sql, h)
+    const next = await uploaded(
+      sql,
+      h,
+      encode(`datum ; TEXT ; Betrag ; Saldo\n04.01.2026;Example Kino;-12,00;2403,63\n`),
+    )
+    expect(next.status).toBe(ImportStatus.READY)
+    expect(next.rowCount).toBe(1)
+  })
+})
+
+Deno.test("column choice: another household's saved format is never used, and the file asks", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await savedFormat(sql, h)
+    const other = await household(sql)
+    asked(await uploaded(sql, other, UNKNOWN))
+    expect(await formats(sql, other.groupId)).toEqual([])
+  })
+})
+
+Deno.test("column choice: an answer whose balances do not add up fails the import in words, quoting no cell", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = encode(
+      `Datum;Text;Betrag;Saldo\n02.01.2026;Example Secret;2500,00;2500,00\n` +
+        `03.01.2026;Example Secret;-84,37;9999,99\n`,
+    )
+    const read = await uploaded(sql, h, file)
+    const failed = await answered(sql, h, read.id, columns(h, asked(read).headerKey))
+    expect(failed.status).toBe(ImportStatus.FAILED)
+    expect(failed.failure).toContain(`line 3`)
+    expect(failed.failure).not.toContain(`Secret`)
+    expect(failed.failure).not.toContain(`9999`)
+  })
+})
+
+Deno.test("column choice: an answer naming a column past the asked header is refused, and the import still asks", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const key = asked(read).headerKey
+    expect(await codeOf(() => answered(sql, h, read.id, columns(h, key, { memoColumn: `4` }))))
+      .toBe(`INVALID_REQUEST`)
+    asked(await get(sql, h, read.id))
+  })
+})
+
+Deno.test("column choice: a header key no import of the household asks for is refused, even when another household's does", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const other = await household(sql)
+    const elsewhere = asked(await uploaded(sql, other, OTHER_LAYOUT))
+    for (const headerKey of [`0`.repeat(64), elsewhere.headerKey]) {
+      expect(
+        await codeOf(() =>
+          answered(sql, h, read.id, columns(h, headerKey, { balanceColumn: `2`, memoColumn: `1` }))
+        ),
+      ).toBe(`INVALID_REQUEST`)
+    }
+    asked(await get(sql, h, read.id))
+  })
+})
+
+Deno.test("column choice: a partial answer, a column named twice or an unknown date order is refused", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const key = asked(read).headerKey
+    const { amountColumn: _, ...noAmount } = columns(h, key)
+    const { headerKey: __, ...noKey } = columns(h, key)
+    for (
+      const answer of [
+        noAmount,
+        noKey,
+        columns(h, key, { debitColumn: `2` }),
+        columns(h, key, { memoColumn: `2` }),
+        columns(h, key, { datePattern: `YY.DD.MM` }),
+        columns(h, key, { dateColumn: `-1` }),
+      ]
+    ) {
+      expect(await codeOf(() => answered(sql, h, read.id, answer))).toBe(`INVALID_REQUEST`)
+    }
+    asked(await get(sql, h, read.id))
+  })
+})
+
+Deno.test("column choice: a viewer's answer to an editor's import is refused as not found and changes nothing", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const key = asked(read).headerKey
+    expect(await codeOf(() => answered(sql, h, read.id, columns(h, key), h.viewer)))
+      .toBe(`ITEM_NOT_FOUND`)
+    const still = await get(sql, h, read.id)
+    expect(asked(still)).toEqual(asked(read))
+    expect(still.options).toEqual(read.options)
+  })
+})
+
+Deno.test("column choice: two saves of one header keep one format, the last save's", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const first = await uploaded(sql, h, UNKNOWN)
+    const second = await uploaded(
+      sql,
+      h,
+      encode(`Datum;Text;Betrag;Saldo\n05.01.2026;Example Bar;-5,00;2410,63\n`),
+    )
+    const key = asked(first).headerKey
+    expect(asked(second).headerKey).toBe(key)
+    await answered(sql, h, first.id, columns(h, key))
+    const { memoColumn: _, ...withoutMemo } = columns(h, key)
+    await answered(sql, h, second.id, { ...withoutMemo, payeeColumn: `1` })
+    await confirm(sql, h, first.id)
+    await confirm(sql, h, second.id)
+    const saved = await formats(sql, h.groupId)
+    expect(saved.map((row) => [row.headerKey, row.profile.payee, row.profile.description]))
+      .toEqual([[key, 1, undefined]])
+
+    await confirm(sql, h, first.id)
+    expect(await formats(sql, h.groupId)).toEqual(saved)
+  })
+})
+
+Deno.test("column choice: a header past the question's cap fails the import in words, quoting none of it", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const header = Array.from({ length: 20 }, (_, index) => `Example${`x`.repeat(1_000)}${index}`)
+    const failed = await uploaded(sql, h, encode(`${header.join(`;`)}\n${`1;`.repeat(19)}1\n`))
+    expect(failed.status).toBe(ImportStatus.FAILED)
+    expect(failed.failure).toContain(`header is too long`)
+    expect(failed.failure).not.toContain(`Example`)
+  })
+})
+
+Deno.test("column choice: the admin list shows the question's reason and none of its header or rows", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    asked(await uploaded(sql, h, UNKNOWN))
+    const page = await listAdminImports(sql, { status: `all`, page: 1 })
+    expect(page.imports.map((row) => row.inputReason)).toEqual([MAP_COLUMNS])
+    const text = JSON.stringify(page)
+    for (const content of [`Example`, `Datum`, `Betrag`, `headerKey`]) {
+      expect(text).not.toContain(content)
+    }
+  })
+})
+
+// #endregion
 
 // #region Payee memory
 
