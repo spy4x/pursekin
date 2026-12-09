@@ -12,7 +12,7 @@ import { applyMigrations, migrationNames } from "./migrations.ts"
  * fails when they are missing rather than skipping.
  */
 
-const BACKUP_ELIGIBLE_MIGRATION = "2027_01_07_0002_passkey_backup_eligible.sql"
+const BACKUP_ELIGIBLE_MIGRATION = "2027_01_08_0003_passkey_backup_eligible.sql"
 
 Deno.test("a backed-up passkey stored before the migration becomes backup eligible, and any other stays unknown", async () => {
   const settings = buildPostgresOptions(requireDbConnection())

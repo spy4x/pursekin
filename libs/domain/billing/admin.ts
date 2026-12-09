@@ -56,7 +56,7 @@ export const BILLING_AUDIT_EVENTS = {
   /**
    * A gift reached its end date. Nobody acted, so the row is on the group owner's trail, written
    * by the daily `billing.gift-endings` job or by the next gift, whichever closes it first.
-   * Migration `2027_01_07_0001_billing_gift_endings.sql` lets the table take it.
+   * Migration `2027_01_08_0002_billing_gift_endings.sql` lets the table take it.
    */
   giftExpired: 43,
 } as const

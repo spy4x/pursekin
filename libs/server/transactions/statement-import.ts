@@ -4,6 +4,8 @@
  * `@spy4x/bank-statements` and checks its balances, the check marks the rows saved before, and
  * the save writes the rest as one batch that one undo removes: entries, and a transfer for each row
  * that the person accepted as the other side of an entry in another of the household's accounts.
+ * A CSV in a layout no built-in profile reads asks for its columns once; the save keeps the answer
+ * as the household's format for that header.
  *
  * @module
  */
@@ -22,24 +24,12 @@ import {
   TransactionKind,
 } from "@domain/transactions"
 import {
-  type BalanceFailure,
-  builtInProfiles,
-  detectFormat,
-  matchProfile,
-  type ParsedStatement,
-  readStatement,
-  StatementError,
-  type StatementFormat,
-  verifyStatement,
-} from "@spy4x/bank-statements"
-import { decodeTextFile } from "@spy4x/platform/universal/csv"
-import {
   currencyDecimals,
   isCurrencyCode,
   moneyDecimalString,
   parseAmount,
 } from "@spy4x/platform/universal/money"
-import { err, ok, type Result } from "@spy4x/platform/universal/result"
+import { err, ok } from "@spy4x/platform/universal/result"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { UUID_PATTERN, uuidV7 } from "@spy4x/platform/universal/uuid"
 import { parseIsoDate } from "@spy4x/time/date"
@@ -52,26 +42,25 @@ import {
 } from "@server/imports/import-kind.ts"
 import { memoryKey, rememberedCategories, rememberPayees } from "./payee-memory.ts"
 import { countPlanTransactions } from "./plan-count.ts"
+import {
+  assertColumnsAsked,
+  COLUMN_KEYS,
+  COLUMN_OPTIONS,
+  type ColumnMapping,
+  columnMapping,
+  readStatementFile,
+  saveFormat,
+} from "./statement-file.ts"
 
 /** The columns every statement reads into, whatever its format, and the mapping they take. */
 export const COLUMNS = [`Date`, `Amount`, `Currency`, `Payee`, `Memo`, `Reference`]
 export const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 }
-
-/**
- * QIF names no currency, and the read job does not know the account yet. Its amounts are read in
- * a currency with four decimals, the most ISO 4217 has, so nothing is lost; the check reads them
- * again in the account's currency and refuses digits that currency lacks.
- */
-const QIF_READ_CURRENCY = `CLF`
 
 /** Rows one statement writes: well under Postgres's 65,535 parameters at sixteen columns a row. */
 const WRITE_BATCH = 1_000
 
 /** How far apart, in days, a statement row and a transfer side may be to match. */
 const TRANSFER_MATCH_DAYS = 3
-
-/** The most lines a refusal names. */
-const LINES_NAMED = 10
 
 /** Why a review leaves a row out, in words. */
 export const SKIP_SAVED_BEFORE = `Saved before`
@@ -81,15 +70,18 @@ const optionsSchema = type({
   accountId: UUID_PATTERN,
   expenseCategoryId: UUID_PATTERN,
   incomeCategoryId: UUID_PATTERN,
+  ...COLUMN_OPTIONS,
   "+": `reject`,
 })
 
-/** What `readOptions` stores: the account, its currency, and the category of each sign. */
+/** What `readOptions` stores: the account, its currency, the category of each sign, the columns. */
 export interface StatementOptions {
   accountId: string
   currency: string
   expenseCategoryId: string
   incomeCategoryId: string
+  /** The person's answer to {@link MAP_COLUMNS}, absent until they give one. */
+  columns?: ColumnMapping
 }
 
 /** One checked row, as `commit` writes it. */
@@ -120,9 +112,9 @@ export const statementImportKind = importKind<StatementValue>({
     { key: `transfer`, label: `Transfer`, choice: true },
   ],
   canCreate: canMutateNotes,
-  read(bytes) {
-    const read = readStatementFile(bytes)
-    if (!read.ok) return read
+  async read(bytes, context) {
+    const read = await readStatementFile(bytes, context)
+    if (`needsInput` in read || !read.ok) return read
     const { statement } = read.value
     const rows: ImportRow[] = statement.rows.map((row) => [
       row.date,
@@ -176,9 +168,12 @@ export const statementImportKind = importKind<StatementValue>({
     if (parsed instanceof type.errors) {
       throw new ImportError(
         `INVALID_REQUEST`,
-        `Choose the account and the categories for expenses and income`,
+        COLUMN_KEYS.some((key) => key in raw)
+          ? `Choose the account, the categories, and valid columns`
+          : `Choose the account and the categories for expenses and income`,
       )
     }
+    const columns = columnMapping(parsed)
     const [account] = await tx<{ currency: string }[]>`
       SELECT currency FROM accounts
       WHERE id = ${parsed.accountId} AND group_id = ${context.groupId} AND deleted_at IS NULL
@@ -205,7 +200,14 @@ export const statementImportKind = importKind<StatementValue>({
     if (income !== CategoryKind.INCOME) {
       throw new ImportError(`INVALID_REQUEST`, `Income needs an income category`)
     }
-    return { ...parsed, currency: account.currency } satisfies StatementOptions
+    if (columns) await assertColumnsAsked(tx, context.groupId, columns)
+    return {
+      accountId: parsed.accountId,
+      currency: account.currency,
+      expenseCategoryId: parsed.expenseCategoryId,
+      incomeCategoryId: parsed.incomeCategoryId,
+      ...(columns ? { columns } : {}),
+    } satisfies StatementOptions
   },
   async review(tx, values, context) {
     return await reviewStatement(tx, values, context.groupId, context.options as StatementOptions)
@@ -223,6 +225,7 @@ export const statementImportKind = importKind<StatementValue>({
         `The account's currency changed to ${account.currency} since the upload`,
       )
     }
+    if (options.columns) await saveFormat(tx, context.importId, context.groupId, options)
     const others = await chosenCounterparts(tx, values, context.choices, context.groupId, options)
     const categoryIds = values.map((value, index) =>
       context.choices[index]?.category ||
@@ -393,89 +396,6 @@ export const statementImportKind = importKind<StatementValue>({
     `
   },
 })
-
-/**
- * Reads a statement file: its format by content, a CSV through the built-in profile whose header
- * it matches in full, then the balance check. Every refusal is in words that name lines, never the
- * file's text, since the admin panel shows why an import failed.
- */
-function readStatementFile(bytes: Uint8Array): Result<{ statement: ParsedStatement }, string> {
-  const format = detectFormat(bytes)
-  if (format === `pdf`) {
-    return err(`PDF statements cannot be imported yet. ${FORMATS}`)
-  }
-  if (format === `unknown`) return err(`The file is not a bank statement. ${FORMATS}`)
-  let profile
-  if (format === `csv`) {
-    const sample = decodeTextFile(bytes.subarray(0, 65_536)).text
-    profile = matchProfile(sample, builtInProfiles).find((match) => match.score === 1)?.profile
-    if (!profile) {
-      return err(
-        `This CSV file's columns match no bank layout Pursekin knows yet. ` +
-          `Export the statement as OFX, QIF, CAMT.053 or MT940 if the bank offers one.`,
-      )
-    }
-  }
-  let statement: ParsedStatement
-  try {
-    statement = readStatement(bytes, {
-      profile,
-      currency: QIF_READ_CURRENCY,
-      maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
-      maxRows: BANK_STATEMENT_IMPORT_KIND.maxRows,
-    })
-  } catch (error) {
-    if (error instanceof StatementError) return err(statementProblem(error, format))
-    throw error
-  }
-  const verification = verifyStatement(statement)
-  if (verification.status === `failed`) return err(balanceProblem(verification.failures))
-  if (statement.rows.length === 0) return err(`The statement has no entries to import.`)
-  return ok({ statement })
-}
-
-/** The formats the kind reads, for a refusal. */
-const FORMATS = `Use a CSV, OFX, QIF, CAMT.053 or MT940 export from the bank.`
-
-/** Why a whole file was refused, in words that quote nothing from it. */
-function statementProblem(error: StatementError, format: StatementFormat): string {
-  switch (error.code) {
-    case `too-large`:
-      return `The statement holds more than ${BANK_STATEMENT_IMPORT_KIND.maxRows} entries ` +
-        `or is too deeply nested. Split it into smaller files.`
-    case `forbidden`:
-      return `The file declares XML entities, which Pursekin does not read.`
-    case `malformed`:
-      return `The file is not a valid ${FORMAT_NAMES[format]} statement.`
-    case `unsupported`:
-      return `Pursekin cannot read this ${FORMAT_NAMES[format]} statement: it may hold several ` +
-        `accounts or investments. Export one bank account at a time.`
-  }
-}
-
-const FORMAT_NAMES: Record<StatementFormat, string> = {
-  ofx: `OFX`,
-  qif: `QIF`,
-  camt053: `CAMT.053`,
-  mt940: `MT940`,
-  csv: `CSV`,
-  pdf: `PDF`,
-  unknown: `bank`,
-}
-
-/** A failed balance check in words: the lines that do not read or do not add up. */
-function balanceProblem(failures: readonly BalanceFailure[]): string {
-  const unread = failures.filter((failure) => failure.type === `row-error`)
-  const wrong = unread.length > 0 ? unread : failures
-  const lines = [...new Set(wrong.map((failure) => failure.line))].sort((a, b) => a - b)
-  const named = lines.slice(0, LINES_NAMED).join(`, `) +
-    (lines.length > LINES_NAMED ? ` and ${lines.length - LINES_NAMED} more` : ``)
-  const where = lines.length === 1 ? `line ${named}` : `lines ${named}`
-  return unread.length > 0
-    ? `The statement could not be read on ${where}.`
-    : `The statement's balances do not add up on ${where}. ` +
-      `Check that the file is the bank's own export, unchanged.`
-}
 
 /** Text from a statement on one line: line breaks and runs of spaces become one space. */
 export function oneLine(text: string): string {
