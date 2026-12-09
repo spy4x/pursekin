@@ -873,9 +873,9 @@ export default {
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget、Sure を Pursekin と比較。通貨、世帯のログイン、銀行同期、取り込みを、出典と確認日つきで並べました。",
   "AlternativeFireflyActualSure.h1":
-    "Firefly III・Actual Budget・Sure：あなたに合うセルフホストのアプリは",
+    "Firefly III・Actual Budget・Sure：自分に合うセルフホストのアプリはどれ？",
   "AlternativeFireflyActualSure.answer":
-    "複式簿記なら Firefly III、袋分けの予算管理やサーバーなしで使えるアプリなら Actual Budget、投資口座や対応プロバイダーの多い銀行同期なら Sure がおすすめです。世帯のお金が複数の通貨にまたがり、一人ひとりが自分のログインで入り、銀行とつなぐ代わりに明細ファイルを取り込むなら、Pursekin を選んでください。",
+    "複式簿記なら Firefly III、袋分けの予算管理やサーバーなしで使えるアプリなら Actual Budget、投資口座や対応プロバイダーが最も多い銀行同期なら Sure がおすすめです。世帯のお金が複数の通貨にまたがり、一人ひとりが自分のログインで入り、銀行とつなぐ代わりに明細ファイルを取り込むなら、Pursekin を選んでください。",
   "AlternativeFireflyActualSure.sureColumn": "{name}（Maybe Finance のフォーク）",
   "AlternativeFireflyActualSure.caption": "Pursekin、Firefly III、Actual Budget、Sure の比較",
   "AlternativeFireflyActualSure.movingTitle": "Firefly III・Actual Budget・Sure からの移行",
@@ -884,8 +884,8 @@ export default {
     "Firefly III、Sure、Pursekin がおすすめです。Actual Budget はまだ対応していません。",
   "AlternativeFireflyActualSure.rowTotal": "1 つのメイン通貨に換算した合計",
   "AlternativeFireflyActualSure.rowTotalNote":
-    "Sure か Pursekin、または為替レートを有効にした Firefly III がおすすめです。Actual Budget：実験的な回避策です。",
-  "AlternativeFireflyActualSure.rowLogins": "世帯の一人ひとりが自分のアカウントでログインできる",
+    "Sure か Pursekin、または為替レートを有効にした Firefly III がおすすめです。Actual Budget：実験的な回避策があるだけです。",
+  "AlternativeFireflyActualSure.rowLogins": "世帯の一人ひとりが自分のログインで入れる",
   "AlternativeFireflyActualSure.rowLoginsNote":
     "Sure か Pursekin がおすすめです。Firefly III：帳簿 1 つにログイン 1 つ。Actual Budget：OpenID プロバイダーが必要です。",
   "AlternativeFireflyActualSure.rowBankSync": "銀行との自動同期",
@@ -910,7 +910,7 @@ export default {
   "AlternativeFireflyActualSure.fit":
     "Pursekin には銀行との自動同期、袋分けの予算管理、投資の管理がなく、サーバーも必要です。",
   "AlternativeFireflyActualSure.better":
-    "複式簿記なら <firefly>Firefly III</firefly> を選んでください。袋分けの予算管理や、サーバーなしで使えるアプリなら <actual>Actual Budget</actual> です。投資口座や対応プロバイダーの多い銀行同期なら <sure>Sure</sure> です。",
+    "複式簿記なら <firefly>Firefly III</firefly> を選んでください。袋分けの予算管理や、サーバーなしで使えるアプリなら <actual>Actual Budget</actual> です。投資口座や対応プロバイダーが最も多い銀行同期なら <sure>Sure</sure> です。",
   "AlternativeFireflyActualSure.moving":
     "Firefly III や Actual Budget の履歴はそのまま持ってこられます。Firefly III では取引を CSV ファイルとしてエクスポートし、Actual Budget では設定の「データをエクスポート」で zip ファイルを作ります。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。<import>履歴のインポートについて詳しく見る</import>。Sure のエクスポートはまだ Pursekin に取り込めないため、今のところ Sure の履歴はアプリに移せません。",
   "AlternativeFireflyActualSure.householdQuestion": "夫婦や家族に向いているのはどれですか？",
@@ -918,13 +918,13 @@ export default {
     "Sure か Pursekin です。どちらも一人ひとりが自分のログインで入り、世帯の口座を見られます。Actual Budget で複数のログインを使うには OpenID プロバイダーが必要で、Firefly III の FAQ には、帳簿は 1 人のユーザーに固定されていると書かれています。",
   "AlternativeFireflyActualSure.currenciesQuestion": "複数の通貨に対応しているのはどれですか？",
   "AlternativeFireflyActualSure.currenciesAnswer":
-    "Firefly III、Sure、Pursekin です。Firefly III は為替レートを有効にするとメイン通貨に換算し、レートがないときは 1 を使います。Sure は日付つきの為替レートで家族の通貨に換算します。Actual Budget のドキュメントには、まだ複数の通貨に対応していないと書かれています。Pursekin は合計を 1 つ表示し、為替レートのない通貨はその名前を示します。",
+    "Firefly III、Sure、Pursekin です。Firefly III は為替レートを有効にするとメイン通貨に換算し、レートがないときは 1 を使います。Sure は日付つきの為替レートで家族の通貨に換算します。Actual Budget のドキュメントには、まだ複数の通貨に対応していないと書かれています。Pursekin は合計を 1 つにまとめて表示し、為替レートがない通貨があれば、その通貨名を示します。",
   "AlternativeFireflyActualSure.dataQuestion": "データを Pursekin に移せますか？",
   "AlternativeFireflyActualSure.dataAnswer":
     "Firefly III と Actual Budget からは移せます。Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでください。Sure からはまだ移せません。",
   "AlternativeFireflyActualSure.costQuestion": "それぞれの料金は？",
   "AlternativeFireflyActualSure.costAnswer":
-    "4 つともセルフホストなら無料です。Firefly III、Sure、Pursekin は AGPL-3.0、Actual Budget は MIT ライセンスです。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "4 つともセルフホストなら無料です。Firefly III、Sure、Pursekin は AGPL-3.0、Actual Budget は MIT ライセンスです。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ提供を始めていません。",
   "ErrorPage.status": "今できることを見る",
   "HomeHero.notify": "通知を受け取る",
   "HomeHero.selfHost": "Pursekin をセルフホスト",

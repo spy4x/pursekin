@@ -909,11 +909,11 @@ export default {
     "El plan Core de Monarch cuesta $99,99 al año o $14,99 al mes, y el Plus $199,99 al año. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube costará $40 al año por hogar y aún no está abierta.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
-    "Firefly III, Actual Budget y Sure frente a Pursekin: monedas, accesos en el hogar, sincronización bancaria e importación, con datos citados y fechados.",
+    "Firefly III, Actual Budget y Sure frente a Pursekin: monedas, un acceso por persona, sincronización bancaria e importación, con datos citados y fechados.",
   "AlternativeFireflyActualSure.h1":
     "Firefly III vs Actual Budget vs Sure: qué app autoalojada te conviene",
   "AlternativeFireflyActualSure.answer":
-    "Elige Firefly III para la contabilidad por partida doble, Actual Budget para el presupuesto por sobres o una app que funcione sin servidor, y Sure para cuentas de inversión y sincronización bancaria con más proveedores. Elige Pursekin si el dinero de tu hogar está en varias monedas, cada persona entra con su propio acceso e importas extractos desde archivo en lugar de conectar el banco.",
+    "Elige Firefly III para la contabilidad por partida doble, Actual Budget para el presupuesto por sobres o una app que funcione sin servidor, y Sure para cuentas de inversión y sincronización bancaria con el mayor número de proveedores. Elige Pursekin si el dinero de tu hogar está en varias monedas, cada persona entra con su propio acceso e importas extractos desde archivo en lugar de conectar el banco.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (el fork de Maybe Finance)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget y Sure, cara a cara",
@@ -930,13 +930,13 @@ export default {
     "Elige Sure o Pursekin. Firefly III: un acceso por administración. Actual Budget: necesita un proveedor OpenID.",
   "AlternativeFireflyActualSure.rowBankSync": "Sincronización automática con el banco",
   "AlternativeFireflyActualSure.rowBankSyncNote":
-    "Elige Sure: su documentación cita más proveedores. Actual Budget: los proveedores cambian según la región. Firefly III: con su Data Importer, que va aparte.",
+    "Elige Sure: su documentación es la que más proveedores cita. Actual Budget: los proveedores cambian según la región. Firefly III: con su Data Importer, que va aparte.",
   "AlternativeFireflyActualSure.rowImport": "Importar extractos bancarios desde archivo",
   "AlternativeFireflyActualSure.rowImportNote":
     "Elige Pursekin o Actual Budget: los dos leen archivos CSV, OFX, QIF y CAMT. Firefly III: con su Data Importer, que va aparte.",
   "AlternativeFireflyActualSure.rowNoServer": "Funciona sin servidor",
   "AlternativeFireflyActualSure.rowNoServerNote":
-    "Elige Actual Budget: también funciona solo en el navegador o como app de escritorio.",
+    "Elige Actual Budget: también funciona por sí sola, en el navegador o como app de escritorio.",
   "AlternativeFireflyActualSure.rowOpenSource": "Gratis y de código abierto",
   "AlternativeFireflyActualSure.rowOpenSourceNote":
     "Empate. Actual Budget: MIT. Pursekin, Firefly III y Sure: AGPL-3.0.",
@@ -950,7 +950,7 @@ export default {
   "AlternativeFireflyActualSure.fit":
     "Pursekin no tiene sincronización automática con el banco, ni presupuesto por sobres, ni seguimiento de inversiones, y necesita un servidor.",
   "AlternativeFireflyActualSure.better":
-    "Para la contabilidad por partida doble, elige <firefly>Firefly III</firefly>. Para el presupuesto por sobres, o una app que funcione sin servidor, elige <actual>Actual Budget</actual>. Para cuentas de inversión y sincronización bancaria con más proveedores, elige <sure>Sure</sure>.",
+    "Para la contabilidad por partida doble, elige <firefly>Firefly III</firefly>. Para el presupuesto por sobres, o una app que funcione sin servidor, elige <actual>Actual Budget</actual>. Para cuentas de inversión y sincronización bancaria con el mayor número de proveedores, elige <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
     "Puedes traer tu historial de Firefly III o de Actual Budget. En Firefly III, exporta tus transacciones como archivo CSV; en Actual Budget, elige Exportar datos en los ajustes para obtener un archivo zip. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo: también se importan tus cuentas, categorías y transferencias. <import>Más sobre cómo importar tu historial</import>. Pursekin aún no puede importar una exportación de Sure, así que hoy tu historial de Sure no puede pasar a la app.",
   "AlternativeFireflyActualSure.householdQuestion": "¿Cuál le conviene a una pareja o una familia?",

@@ -809,11 +809,11 @@ export default {
     "Firefly III、Actual Budget 和 Sure 与 Pursekin 并排对比：货币、家庭成员登录、银行同步和导入，每条事实都有来源和核对日期。",
   "AlternativeFireflyActualSure.h1": "Firefly III、Actual Budget 还是 Sure：哪款自托管应用适合你",
   "AlternativeFireflyActualSure.answer":
-    "想要复式记账就选 Firefly III，想要信封预算或无需服务器的应用就选 Actual Budget，想要投资账户和支持服务商最多的银行同步就选 Sure。如果你家的钱分布在多种货币里，每个人都用自己的账号登录，而且你们导入银行对账单文件而不是连接银行，就选 Pursekin。",
+    "想要复式记账就选 Firefly III，想要信封预算或无需服务器的应用就选 Actual Budget，想要投资账户和支持服务商最多的银行同步就选 Sure。如果你家的钱分散在多种货币中，每个人都用自己的账号登录，而且你更愿意导入银行对账单文件而不是直接连接银行，就选 Pursekin。",
   "AlternativeFireflyActualSure.sureColumn": "{name}（Maybe Finance 的分支）",
   "AlternativeFireflyActualSure.caption": "Pursekin、Firefly III、Actual Budget 与 Sure 对比",
   "AlternativeFireflyActualSure.movingTitle": "从 Firefly III、Actual Budget 或 Sure 迁移",
-  "AlternativeFireflyActualSure.rowCurrencies": "多种货币的账户",
+  "AlternativeFireflyActualSure.rowCurrencies": "多币种账户",
   "AlternativeFireflyActualSure.rowCurrenciesNote":
     "选 Firefly III、Sure 或 Pursekin。Actual Budget 目前还不支持。",
   "AlternativeFireflyActualSure.rowTotal": "换算成一种主货币的总额",
@@ -830,7 +830,7 @@ export default {
     "选 Pursekin 或 Actual Budget：两者都能读取 CSV、OFX、QIF 和 CAMT 文件。Firefly III：需通过单独的 Data Importer。",
   "AlternativeFireflyActualSure.rowNoServer": "无需服务器即可使用",
   "AlternativeFireflyActualSure.rowNoServerNote":
-    "选 Actual Budget：它也能单独在浏览器或桌面应用中运行。",
+    "选 Actual Budget：它也能不依赖服务器，直接在浏览器或桌面应用中运行。",
   "AlternativeFireflyActualSure.rowOpenSource": "免费开源",
   "AlternativeFireflyActualSure.rowOpenSourceNote":
     "不分高下。Actual Budget：MIT。Pursekin、Firefly III 和 Sure：AGPL-3.0。",
@@ -840,7 +840,7 @@ export default {
   "AlternativeFireflyActualSure.sourceDocker": "Sure 文档：Docker",
   "AlternativeFireflyActualSure.sourceReadme": "Sure README",
   "AlternativeFireflyActualSure.method":
-    "关于 Firefly III、Actual Budget 和 Sure 的每条事实都来自该工具自己的文档或 README，链接列在表格下方。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请写信到 <mail>{email}</mail>。",
+    "关于 Firefly III、Actual Budget 和 Sure 的每条事实都来自该工具自己的文档或 README，链接列在表格下方。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
   "AlternativeFireflyActualSure.fit":
     "Pursekin 没有自动银行同步，没有信封预算，也不跟踪投资，而且需要服务器。",
   "AlternativeFireflyActualSure.better":
@@ -849,10 +849,10 @@ export default {
     "你可以把 Firefly III 或 Actual Budget 的历史记录带过来。在 Firefly III 中把交易导出为 CSV 文件；在 Actual Budget 的设置中选择“导出数据”，得到一个 zip 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。<import>进一步了解如何导入历史记录</import>。Pursekin 暂时还不能导入 Sure 的导出文件，所以目前无法把 Sure 的历史记录迁移到应用中。",
   "AlternativeFireflyActualSure.householdQuestion": "哪一款适合情侣或家庭？",
   "AlternativeFireflyActualSure.householdAnswer":
-    "Sure 或 Pursekin。在这两款中，每个人都用自己的账号登录，并能看到家庭的账户。Actual Budget 要有多个账号需要 OpenID 提供商，而 Firefly III 的常见问题说每个账本只绑定一个用户。",
+    "Sure 或 Pursekin。在这两款中，每个人都用自己的账号登录，并能看到家庭的账户。Actual Budget 要支持多个账号登录，需要接入 OpenID 提供商；而 Firefly III 的常见问题写明，每个账本只绑定一个用户。",
   "AlternativeFireflyActualSure.currenciesQuestion": "哪些支持多种货币？",
   "AlternativeFireflyActualSure.currenciesAnswer":
-    "Firefly III、Sure 和 Pursekin。Firefly III 在你开启汇率后换算成主货币，没有汇率时按 1 计算。Sure 用带日期的汇率换算成家庭的货币。Actual Budget 的文档说它还不支持多种货币。Pursekin 显示一个总额，并注明每一种没有汇率的货币。",
+    "Firefly III、Sure 和 Pursekin。Firefly III 在你开启汇率后换算成主货币，没有汇率时按 1 计算。Sure 用带日期的汇率换算成家庭的货币。Actual Budget 的文档说它还不支持多种货币。Pursekin 显示一个总额，并标出缺少汇率的货币。",
   "AlternativeFireflyActualSure.dataQuestion": "我能把数据带到 Pursekin 吗？",
   "AlternativeFireflyActualSure.dataAnswer":
     "从 Firefly III 和 Actual Budget 可以：在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。从 Sure 暂时还不行。",

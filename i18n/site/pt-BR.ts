@@ -899,27 +899,28 @@ export default {
     "O plano Core do Monarch custa $99,99 por ano ou $14,99 por mês, e o Plus $199,99 por ano. O Pursekin é grátis para hospedar você mesmo, sob AGPL-3.0. A nuvem do Pursekin vai custar $40 por ano por família e ainda não está aberta.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
-    "Firefly III, Actual Budget e Sure lado a lado com o Pursekin: moedas, logins da família, sincronização com o banco e importação, com fatos datados.",
+    "Firefly III, Actual Budget e Sure lado a lado com o Pursekin: moedas, logins da família, sincronização com o banco e importação, com fontes e datas.",
   "AlternativeFireflyActualSure.h1":
     "Firefly III vs Actual Budget vs Sure: qual app auto-hospedado combina com você",
   "AlternativeFireflyActualSure.answer":
-    "Escolha o Firefly III para contabilidade de partidas dobradas, o Actual Budget para orçamento por envelopes ou um app que funciona sem servidor, e o Sure para contas de investimento e sincronização com o banco pelo maior número de provedores. Escolha o Pursekin se o dinheiro da sua família está em várias moedas, cada pessoa entra com o próprio login e vocês importam arquivos de extrato em vez de conectar o banco.",
+    "Escolha o Firefly III para contabilidade de partidas dobradas, o Actual Budget para orçamento por envelopes ou um app que funcione sem servidor, e o Sure para contas de investimento e sincronização bancária com o maior número de provedores. Escolha o Pursekin se o dinheiro da sua família estiver em várias moedas, cada pessoa entrar com o próprio login e vocês importarem arquivos de extrato em vez de conectar o banco.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (o fork do Maybe Finance)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget e Sure, lado a lado",
-  "AlternativeFireflyActualSure.movingTitle": "Como sair do Firefly III, Actual Budget ou Sure",
+  "AlternativeFireflyActualSure.movingTitle":
+    "Como migrar do Firefly III, do Actual Budget ou do Sure",
   "AlternativeFireflyActualSure.rowCurrencies": "Contas em várias moedas",
   "AlternativeFireflyActualSure.rowCurrenciesNote":
     "Escolha o Firefly III, o Sure ou o Pursekin. O Actual Budget ainda não tem isso.",
   "AlternativeFireflyActualSure.rowTotal": "Um total convertido para uma moeda principal",
   "AlternativeFireflyActualSure.rowTotalNote":
-    "Escolha o Sure ou o Pursekin, ou o Firefly III depois de ativar as cotações. Actual Budget: uma solução experimental.",
+    "Escolha o Sure ou o Pursekin, ou o Firefly III depois de ativar as cotações. Actual Budget: só com uma solução alternativa experimental.",
   "AlternativeFireflyActualSure.rowLogins": "Cada pessoa da família entra com o próprio login",
   "AlternativeFireflyActualSure.rowLoginsNote":
     "Escolha o Sure ou o Pursekin. Firefly III: um login por administração. Actual Budget: exige um provedor OpenID.",
   "AlternativeFireflyActualSure.rowBankSync": "Sincronização automática com o banco",
   "AlternativeFireflyActualSure.rowBankSyncNote":
-    "Escolha o Sure: a documentação dele lista mais provedores. Actual Budget: os provedores variam por região. Firefly III: pelo Data Importer, que é separado.",
+    "Escolha o Sure: a documentação dele lista o maior número de provedores. Actual Budget: os provedores variam por região. Firefly III: pelo Data Importer, que é separado.",
   "AlternativeFireflyActualSure.rowImport": "Importar arquivos de extrato bancário",
   "AlternativeFireflyActualSure.rowImportNote":
     "Escolha o Pursekin ou o Actual Budget: os dois leem arquivos CSV, OFX, QIF e CAMT. Firefly III: pelo Data Importer, que é separado.",
@@ -939,9 +940,9 @@ export default {
   "AlternativeFireflyActualSure.fit":
     "O Pursekin não tem sincronização automática com o banco, nem orçamento por envelopes, nem acompanhamento de investimentos, e precisa de um servidor.",
   "AlternativeFireflyActualSure.better":
-    "Para contabilidade de partidas dobradas, escolha o <firefly>Firefly III</firefly>. Para orçamento por envelopes, ou um app que funciona sem servidor, escolha o <actual>Actual Budget</actual>. Para contas de investimento e sincronização com o banco pelo maior número de provedores, escolha o <sure>Sure</sure>.",
+    "Para contabilidade de partidas dobradas, escolha o <firefly>Firefly III</firefly>. Para orçamento por envelopes, ou um app que funcione sem servidor, escolha o <actual>Actual Budget</actual>. Para contas de investimento e sincronização bancária com o maior número de provedores, escolha o <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
-    "Você pode trazer seu histórico do Firefly III ou do Actual Budget. No Firefly III, exporte suas transações como arquivo CSV; no Actual Budget, escolha Exportar dados nas configurações para obter um arquivo zip. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. <import>Mais sobre como importar seu histórico</import>. O Pursekin ainda não importa uma exportação do Sure, então hoje seu histórico do Sure não pode vir para o app.",
+    "Você pode trazer seu histórico do Firefly III ou do Actual Budget. No Firefly III, exporte suas transações como arquivo CSV; no Actual Budget, escolha Exportar dados nas configurações para obter um arquivo zip. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. <import>Mais sobre como importar seu histórico</import>. O Pursekin ainda não importa exportações do Sure, então, por enquanto, não dá para trazer seu histórico do Sure.",
   "AlternativeFireflyActualSure.householdQuestion": "Qual serve para um casal ou uma família?",
   "AlternativeFireflyActualSure.householdAnswer":
     "O Sure ou o Pursekin. Nos dois, cada pessoa entra com o próprio login e vê as contas da família. O Actual Budget exige um provedor OpenID para mais de um login, e o FAQ do Firefly III diz que cada administração fica presa a um único usuário.",

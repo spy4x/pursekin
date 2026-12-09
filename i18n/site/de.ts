@@ -902,11 +902,11 @@ export default {
     "Der Core-Tarif von Monarch kostet $99,99 im Jahr oder $14,99 im Monat, der Plus-Tarif $199,99 im Jahr. Pursekin kannst du unter AGPL-3.0 kostenlos selbst hosten. Die Cloud von Pursekin wird $40 im Jahr pro Haushalt kosten und ist noch nicht verfügbar.",
   "AlternativeFireflyActualSure.title": "Firefly III vs. Actual Budget vs. Sure",
   "AlternativeFireflyActualSure.description":
-    "Firefly III, Actual Budget und Sure im Vergleich mit Pursekin: Währungen, Logins im Haushalt, Banksync und Import, mit belegten, datierten Fakten.",
+    "Firefly III, Actual Budget und Sure im Vergleich mit Pursekin: Währungen, Logins im Haushalt, Bank-Synchronisierung und Import, belegt und datiert.",
   "AlternativeFireflyActualSure.h1":
     "Firefly III vs. Actual Budget vs. Sure: Welche selbst gehostete App passt zu dir",
   "AlternativeFireflyActualSure.answer":
-    "Nimm Firefly III für doppelte Buchführung, Actual Budget für die Umschlagmethode oder eine App, die ohne Server läuft, und Sure für Depots und Banksync mit den meisten Anbietern. Wähle Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt, sich jede Person mit eigenem Login anmeldet und ihr Kontoauszüge als Datei importiert, statt die Bank zu verbinden.",
+    "Nimm Firefly III für doppelte Buchführung, Actual Budget für die Umschlagmethode oder eine App, die ohne Server läuft, und Sure für Depots und die Synchronisierung mit der Bank über die meisten Anbieter. Wähle Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt, sich jede Person mit eigenem Login anmeldet und ihr eure Kontoauszüge als Datei importiert, statt die Bank zu verbinden.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (der Fork von Maybe Finance)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget und Sure im Vergleich",
@@ -939,24 +939,24 @@ export default {
   "AlternativeFireflyActualSure.sourceDocker": "Sure-Doku: Docker",
   "AlternativeFireflyActualSure.sourceReadme": "README von Sure",
   "AlternativeFireflyActualSure.method":
-    "Jeder Fakt zu Firefly III, Actual Budget und Sure stammt aus der eigenen Doku oder dem README des Tools, verlinkt unter der Tabelle. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist etwas veraltet? Schreib an <mail>{email}</mail>.",
+    "Jede Angabe zu Firefly III, Actual Budget und Sure stammt aus der eigenen Doku oder dem README des Tools, verlinkt unter der Tabelle. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist dir etwas Veraltetes aufgefallen? Schreib an <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
     "Pursekin hat keine automatische Synchronisierung mit der Bank, keine Umschlagmethode und keine Depotverwaltung, und es braucht einen Server.",
   "AlternativeFireflyActualSure.better":
-    "Für doppelte Buchführung nimm <firefly>Firefly III</firefly>. Für die Umschlagmethode oder eine App, die ohne Server läuft, nimm <actual>Actual Budget</actual>. Für Depots und Banksync mit den meisten Anbietern nimm <sure>Sure</sure>.",
+    "Für doppelte Buchführung nimm <firefly>Firefly III</firefly>. Für die Umschlagmethode oder eine App, die ohne Server läuft, nimm <actual>Actual Budget</actual>. Für Depots und die Synchronisierung mit der Bank über die meisten Anbieter nimm <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
     "Deine Historie aus Firefly III oder Actual Budget kannst du mitnehmen. Exportiere in Firefly III deine Buchungen als CSV-Datei; in Actual Budget wählst du in den Einstellungen Daten exportieren und bekommst eine ZIP-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. <import>Mehr zum Import deiner Historie</import>. Einen Export aus Sure kann Pursekin noch nicht importieren, deine Historie aus Sure kommt also heute nicht in die App.",
   "AlternativeFireflyActualSure.householdQuestion":
     "Welche passt zu einem Paar oder einer Familie?",
   "AlternativeFireflyActualSure.householdAnswer":
     "Sure oder Pursekin. In beiden meldet sich jede Person mit eigenem Login an und sieht die Konten des Haushalts. Actual Budget braucht für mehr als einen Login einen OpenID-Anbieter, und laut den FAQ von Firefly III gehört jede Verwaltung genau einem Nutzer.",
-  "AlternativeFireflyActualSure.currenciesQuestion": "Welche können mehrere Währungen?",
+  "AlternativeFireflyActualSure.currenciesQuestion": "Welche unterstützen mehrere Währungen?",
   "AlternativeFireflyActualSure.currenciesAnswer":
-    "Firefly III, Sure und Pursekin. Firefly III rechnet in deine Hauptwährung um, sobald du die Wechselkurse einschaltest, und nimmt den Kurs 1, wenn es keinen hat. Sure rechnet mit datierten Wechselkursen in die Währung der Familie um. Laut seiner Doku kann Actual Budget noch keine mehreren Währungen. Pursekin zeigt eine Gesamtsumme und nennt jede Währung, für die es keinen Wechselkurs hat.",
+    "Firefly III, Sure und Pursekin. Firefly III rechnet in deine Hauptwährung um, sobald du die Wechselkurse einschaltest, und nimmt den Kurs 1, wenn es keinen hat. Sure rechnet mit datierten Wechselkursen in die Währung der Familie um. Laut seiner Doku unterstützt Actual Budget noch nicht mehrere Währungen. Pursekin zeigt eine Gesamtsumme und nennt jede Währung, für die es keinen Wechselkurs hat.",
   "AlternativeFireflyActualSure.dataQuestion": "Kann ich meine Daten zu Pursekin mitnehmen?",
   "AlternativeFireflyActualSure.dataAnswer":
     "Aus Firefly III und Actual Budget ja: Öffne in Pursekin auf der Seite Konten das Drei-Punkte-Menü und wähle Aus einer anderen App importieren. Aus Sure noch nicht.",
-  "AlternativeFireflyActualSure.costQuestion": "Was kostet jede?",
+  "AlternativeFireflyActualSure.costQuestion": "Was kosten die Apps?",
   "AlternativeFireflyActualSure.costAnswer":
     "Alle vier kannst du kostenlos selbst hosten. Firefly III, Sure und Pursekin stehen unter AGPL-3.0, Actual Budget unter MIT. Die Cloud von Pursekin wird $40 im Jahr pro Haushalt kosten und ist noch nicht verfügbar.",
   "ErrorPage.status": "Ansehen, was heute funktioniert",

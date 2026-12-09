@@ -891,7 +891,7 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III, Actual Budget или Sure: какое приложение на своём сервере вам подойдёт",
   "AlternativeFireflyActualSure.answer":
-    "Выбирайте Firefly III для двойной записи, Actual Budget для бюджета по методу конвертов или приложения без сервера, а Sure для инвестиционных счетов и синхронизации с банком через больше всего провайдеров. Выбирайте Pursekin, если деньги семьи лежат в нескольких валютах, каждый входит под своим логином, а выписки вы импортируете файлами, а не подключаете банк.",
+    "Выбирайте Firefly III для двойной записи, Actual Budget для бюджета по методу конвертов или приложения без сервера, а Sure — для инвестиционных счетов и синхронизации с банком через самое большое число провайдеров. Выбирайте Pursekin, если деньги семьи лежат в нескольких валютах, каждый входит под своим логином и вы загружаете файлы выписок, а не подключаете банк.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (форк Maybe Finance)",
   "AlternativeFireflyActualSure.caption": "Pursekin, Firefly III, Actual Budget и Sure: сравнение",
   "AlternativeFireflyActualSure.movingTitle": "Переход с Firefly III, Actual Budget или Sure",
@@ -926,21 +926,21 @@ export default {
   "AlternativeFireflyActualSure.fit":
     "В Pursekin нет автоматической синхронизации с банком, бюджета по методу конвертов и учёта инвестиций, и ему нужен сервер.",
   "AlternativeFireflyActualSure.better":
-    "Для двойной записи выбирайте <firefly>Firefly III</firefly>. Для бюджета по методу конвертов или приложения без сервера — <actual>Actual Budget</actual>. Для инвестиционных счетов и синхронизации с банком через больше всего провайдеров — <sure>Sure</sure>.",
+    "Для двойной записи выбирайте <firefly>Firefly III</firefly>. Для бюджета по методу конвертов или приложения без сервера — <actual>Actual Budget</actual>. Для инвестиционных счетов и синхронизации с банком через самое большое число провайдеров — <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
-    "Историю из Firefly III или Actual Budget можно взять с собой. В Firefly III выгрузите операции в CSV-файл; в Actual Budget выберите в настройках «Экспорт данных» и получите ZIP-файл. Затем на странице «Счета» в Pursekin откройте меню с тремя точками, выберите «Импорт из другого приложения» и загрузите файл: счета, категории и переводы перенесутся вместе с ним. <import>Подробнее об импорте истории</import>. Выгрузку из Sure Pursekin пока импортировать не умеет, поэтому историю из Sure сегодня в приложение не перенести.",
+    "Историю из Firefly III или Actual Budget можно взять с собой. В Firefly III выгрузите операции в CSV-файл; в Actual Budget выберите в настройках «Экспорт данных» и получите ZIP-файл. Затем на странице «Счета» в Pursekin откройте меню с тремя точками, выберите «Импорт из другого приложения» и загрузите файл: счета, категории и переводы перенесутся вместе с ним. <import>Подробнее об импорте истории</import>. Импортировать выгрузку из Sure Pursekin пока не умеет, так что перенести историю из Sure сейчас не получится.",
   "AlternativeFireflyActualSure.householdQuestion": "Что подойдёт паре или семье?",
   "AlternativeFireflyActualSure.householdAnswer":
-    "Sure или Pursekin. В обоих каждый входит под своим логином и видит счета семьи. Actual Budget нужен провайдер OpenID для нескольких логинов, а в FAQ Firefly III сказано, что каждый учёт привязан к одному пользователю.",
+    "Sure или Pursekin. В обоих каждый входит под своим логином и видит счета семьи. Actual Budget для нескольких логинов требует провайдера OpenID, а в FAQ Firefly III сказано, что каждый учёт привязан к одному пользователю.",
   "AlternativeFireflyActualSure.currenciesQuestion": "Какие из них поддерживают несколько валют?",
   "AlternativeFireflyActualSure.currenciesAnswer":
-    "Firefly III, Sure и Pursekin. Firefly III пересчитывает в основную валюту, когда вы включите курсы валют, а без курса берёт 1. Sure пересчитывает в валюту семьи по курсам на дату. В документации Actual Budget сказано, что несколько валют он пока не поддерживает. Pursekin показывает один итог и называет каждую валюту, для которой у него нет курса.",
+    "Firefly III, Sure и Pursekin. Firefly III пересчитывает в основную валюту, когда вы включите курсы валют, а без курса берёт 1. Sure пересчитывает в валюту семьи по курсам на конкретные даты. В документации Actual Budget сказано, что несколько валют он пока не поддерживает. Pursekin показывает один итог и называет каждую валюту, для которой у него нет курса.",
   "AlternativeFireflyActualSure.dataQuestion": "Можно ли перенести данные в Pursekin?",
   "AlternativeFireflyActualSure.dataAnswer":
     "Из Firefly III и Actual Budget — да: на странице «Счета» в Pursekin откройте меню с тремя точками и выберите «Импорт из другого приложения». Из Sure — пока нет.",
-  "AlternativeFireflyActualSure.costQuestion": "Сколько стоит каждый?",
+  "AlternativeFireflyActualSure.costQuestion": "Сколько стоит каждое из них?",
   "AlternativeFireflyActualSure.costAnswer":
-    "Все четыре бесплатны на своём сервере. Firefly III, Sure и Pursekin распространяются под AGPL-3.0, а Actual Budget — под MIT. Облако Pursekin будет стоить $40 в год за семью и пока не открыто.",
+    "Все четыре можно бесплатно развернуть на своём сервере. Firefly III, Sure и Pursekin распространяются под AGPL-3.0, а Actual Budget — под MIT. Облако Pursekin будет стоить $40 в год за семью и пока не открыто.",
   "ErrorPage.status": "Что работает сегодня",
   "HomeHero.notify": "Сообщить о запуске",
   "HomeHero.selfHost": "Развернуть Pursekin у себя",

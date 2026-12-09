@@ -862,9 +862,9 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III أم Actual Budget أم Sure: أي تطبيق مستضاف ذاتيًا يناسبك",
   "AlternativeFireflyActualSure.answer":
-    "اختر Firefly III للقيد المزدوج، وActual Budget للميزانية بالمظاريف أو لتطبيق يعمل بلا خادم، وSure لحسابات الاستثمار وللمزامنة مع البنك عبر أكبر عدد من المزوّدين. واختر Pursekin إن كانت أموال أسرتك موزعة على عدة عملات، ويسجّل كل فرد الدخول بحسابه الخاص، وتستوردون ملفات كشوف الحساب بدل ربط البنك.",
+    "اختر Firefly III للقيد المزدوج، وActual Budget للميزانية بالمظاريف أو لتطبيق يعمل بلا خادم، وSure لحسابات الاستثمار وللمزامنة مع البنك عبر أكبر عدد من المزوّدين. واختر Pursekin إن كانت أموال أسرتك موزعة على عدة عملات، ويسجّل كل فرد الدخول بحساب المستخدم الخاص به، وتستوردون ملفات كشوف الحساب بدل ربط البنك.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (النسخة المشتقة من Maybe Finance)",
-  "AlternativeFireflyActualSure.caption": "Pursekin مقابل Firefly III وActual Budget وSure",
+  "AlternativeFireflyActualSure.caption": "Pursekin وFirefly III وActual Budget وSure جنبًا إلى جنب",
   "AlternativeFireflyActualSure.movingTitle": "الانتقال من Firefly III أو Actual Budget أو Sure",
   "AlternativeFireflyActualSure.rowCurrencies": "حسابات بعدة عملات",
   "AlternativeFireflyActualSure.rowCurrenciesNote":
@@ -893,16 +893,16 @@ export default {
   "AlternativeFireflyActualSure.sourceDocker": "وثائق Sure: ‏Docker",
   "AlternativeFireflyActualSure.sourceReadme": "ملف README لـ Sure",
   "AlternativeFireflyActualSure.method":
-    "كل معلومة عن Firefly III وActual Budget وSure مأخوذة من وثائق الأداة نفسها أو من ملف README الخاص بها، ومربوطة تحت الجدول. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
+    "كل معلومة عن Firefly III وActual Budget وSure مأخوذة من وثائق الأداة نفسها أو من ملف README الخاص بها، وروابطها تحت الجدول. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
     "لا يقدّم Pursekin مزامنة تلقائية مع البنك ولا ميزانية بالمظاريف ولا متابعة للاستثمارات، ويحتاج إلى خادم.",
   "AlternativeFireflyActualSure.better":
     "للقيد المزدوج، اختر <firefly>Firefly III</firefly>. وللميزانية بالمظاريف، أو لتطبيق يعمل بلا خادم، اختر <actual>Actual Budget</actual>. ولحسابات الاستثمار والمزامنة مع البنك عبر أكبر عدد من المزوّدين، اختر <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
-    "يمكنك أن تنقل سجلك المالي من Firefly III أو Actual Budget معك. في Firefly III، صدِّر معاملاتك ملفَّ CSV؛ وفي Actual Budget، اختر تصدير البيانات من الإعدادات لتحصل على ملف zip. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف: تنتقل معه حساباتك وفئاتك وتحويلاتك. <import>المزيد عن استيراد سجلك المالي</import>. لا يستطيع Pursekin استيراد ملف تصدير من Sure بعد، لذا لا يمكن نقل سجلك المالي من Sure إلى التطبيق اليوم.",
+    "يمكنك أن تنقل سجلك المالي من Firefly III أو Actual Budget معك. في Firefly III، صدِّر معاملاتك في ملف CSV؛ وفي Actual Budget، اختر تصدير البيانات من الإعدادات لتحصل على ملف zip. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف: تنتقل معه حساباتك وفئاتك وتحويلاتك. <import>المزيد عن استيراد سجلك المالي</import>. لا يستطيع Pursekin استيراد ملف تصدير من Sure بعد، لذا لا يمكن نقل سجلك المالي من Sure إلى التطبيق اليوم.",
   "AlternativeFireflyActualSure.householdQuestion": "أيها يناسب زوجين أو أسرة؟",
   "AlternativeFireflyActualSure.householdAnswer":
-    "Sure أو Pursekin. ففي كليهما يسجّل كل فرد الدخول بحسابه الخاص ويرى حسابات الأسرة. ويحتاج Actual Budget إلى مزوّد OpenID لأكثر من حساب، وتقول الأسئلة الشائعة لـ Firefly III إن كل إدارة مالية مقفلة على مستخدم واحد.",
+    "Sure أو Pursekin. ففي كليهما يسجّل كل فرد الدخول بحساب المستخدم الخاص به ويرى حسابات الأسرة. ويحتاج Actual Budget إلى مزوّد OpenID لأكثر من حساب مستخدم واحد، وتقول الأسئلة الشائعة لـ Firefly III إن كل إدارة مالية مقفلة على مستخدم واحد.",
   "AlternativeFireflyActualSure.currenciesQuestion": "أيها يدعم عدة عملات؟",
   "AlternativeFireflyActualSure.currenciesAnswer":
     "Firefly III وSure وPursekin. يحوّل Firefly III إلى عملتك الرئيسية بعد أن تفعّل أسعار الصرف، ويستخدم سعر 1 حين لا يجد سعرًا. ويحوّل Sure إلى عملة الأسرة بأسعار صرف مؤرّخة. وتقول وثائق Actual Budget إنه لا يدعم عدة عملات بعد. ويعرض Pursekin مجموعًا واحدًا ويذكر كل عملة لا سعر صرف لها عنده.",
