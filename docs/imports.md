@@ -38,14 +38,17 @@ shows the "Check the rows" section below, with no choice fields:
   first row it adds. Each row shows its line, its mapped values, and "Will be imported" or the
   review's reason. An overridable skip has an "Import anyway" checkbox that adds the row to
   `keep`. Each row the save writes gets `review.choice(field, { row, value, suggestion, onChange,
-  disabled, id, label })` per choice field, or the suggestion as text without one. The store sends
+  disabled, id, label })` per choice field, or the suggestion as text without one. A mapped column
+  shows `review.cell(field, { row, text })` in place of the file's text when the kind gives one,
+  such as the name of the account a row matched. The store sends
   only the choices that differ from the suggestion, with `keep`, and forgets both when another
   import opens. The save button counts the valid rows less the skipped ones plus the kept ones.
   Below `sm` each row is a card with its controls at full width. While the review shows, the
   page takes `AppFrame`'s wide column, so every column fits.
 
 The notes menu's "Import notes…" and the palette's "Import notes" open the picker, for an editor
-or above with the notes on. The screens are `libs/ui/import-screen.tsx`, their words per kind are
+or above with the notes on. The app history kind's ways in are in "The app history kind" below.
+The screens are `libs/ui/import-screen.tsx`, their words per kind are
 `libs/ui/import-kinds.ts`, and the state is `apps/spa/src/state/imports.ts`.
 
 The admin app's Imports module (`/imports`) lists every group's imports by status: the group, the
@@ -323,8 +326,13 @@ history over from another finance app: Firefly III's transactions CSV, YNAB's re
 the "Export budget" zip), Actual Budget's "Export data" zip, and the CSV exports of the phone apps
 Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney. `@spy4x/bank-statements` reads the
 file, at most 5 MiB and 20,000 rows. The app comes from the bytes, never the file name: a zip, or
-two header columns only that app's export has together. There is no
-screen for it yet; the API takes it like any kind.
+two header columns only that app's export has together.
+
+The screen is "Import from another app" (`libs/ui/history-import.tsx`): it lists the eight apps
+above the picker, asks for the optional currency, and "Check the rows" names the account and
+category each row goes to, or "New: <name>" for one the save creates, as read-only text, since the
+kind takes no choices. An editor or above opens it from the Accounts page's "More actions", from
+the link under an empty account list, or from the palette's "Import from another app".
 
 - **Upload options.** `currency`, optional: the currency of a YNAB or Actual export, which name
   none. Left out, it is the household's base currency. Firefly III and the phone apps name each

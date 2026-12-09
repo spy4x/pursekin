@@ -642,6 +642,36 @@ describe("AccountsScreen", () => {
     expect(count("[data-e2e=accounts-read-only]")).toBe(1)
   })
 
+  /** Opens the page header's "More actions" menu. */
+  async function openMenu(): Promise<void> {
+    const trigger = find("[data-e2e=accounts-menu]")
+    await act(() => {
+      trigger.dispatchEvent(new window.MouseEvent("click", { bubbles: true }) as unknown as Event)
+    })
+  }
+
+  it("offers an editor Import from another app in More actions and on an empty list, and a viewer neither", async () => {
+    // The viewer first: an opened menu's items outlive the next mount.
+    await mount(<AccountsScreen {...listDefaults} group={viewerOfHome} accounts={[wallet]} />)
+    await openMenu()
+    // The menu is open: its other items show.
+    expect(count("[data-e2e=accounts-show-deleted]")).toBe(1)
+    expect(count("[data-e2e=accounts-import-history]")).toBe(0)
+    await mount(<AccountsScreen {...listDefaults} group={viewerOfHome} />)
+    expect(count("[data-e2e=accounts-import-history-empty]")).toBe(0)
+
+    await mount(<AccountsScreen {...listDefaults} />)
+    const link = find("[data-e2e=accounts-import-history-empty]")
+    expect(link.textContent).toBe("Or import your history from another app")
+    expect(link.getAttribute("href")).toBe("/imports/new?kind=app-history")
+
+    await mount(<AccountsScreen {...listDefaults} accounts={[wallet]} />)
+    await openMenu()
+    const item = find("[data-e2e=accounts-import-history]")
+    expect(item.textContent).toBe("Import from another app…")
+    expect(item.getAttribute("href")).toBe("/imports/new?kind=app-history")
+  })
+
   it("gives an editor a menu on every row and a link to each account's page", async () => {
     await mount(<AccountsScreen {...listDefaults} accounts={[wallet, checking]} />)
 

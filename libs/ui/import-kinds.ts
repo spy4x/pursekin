@@ -10,7 +10,8 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { canMutateNotes, type GroupRole } from "@domain/groups"
 import type { ImportKindLimits, ImportRowReview } from "@domain/imports"
 import { NOTE_IMPORT_KIND, NOTE_RESTORE_DAYS } from "@domain/notes"
-import { BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
+import { APP_HISTORY_IMPORT_KIND, BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
+import { historyImportView } from "./history-import.tsx"
 import { NOTE_PATHS } from "./progressive.tsx"
 import {
   NO_STATEMENT_DATA,
@@ -114,6 +115,11 @@ export interface ImportKindReview {
    * (`min-h-11 w-full sm:min-h-9 sm:w-auto`). Without it, the suggestion shows as text.
    */
   choice?(field: string, props: ImportChoiceProps): ComponentChildren
+  /**
+   * What a mapped column of one row shows in place of the file's `text`, such as the name of the
+   * account the review matched. `null` or `undefined` shows the file's text.
+   */
+  cell?(field: string, props: { row: ImportRowReview; text: string }): ComponentChildren
 }
 
 /** Where the records an undo removed can be seen, such as the deleted notes. */
@@ -135,7 +141,10 @@ export interface ImportKindApp {
   notes: boolean
   /** Turns on the notes list's deleted notes, which the notes' "Show removed" opens. */
   showDeletedNotes?(): void | Promise<void>
-  /** What Pursekin's bank statement kind reads: the household's accounts and categories. */
+  /**
+   * What Pursekin's bank statement kind reads: the household's accounts and categories. The app
+   * history kind reads them too, to name the account and category each row goes to.
+   */
   statement?: StatementImportData
 }
 
@@ -189,6 +198,9 @@ function noteWords(t: Translator<string>): ImportKindWords {
 export function importKindView(kind: string | null, app: ImportKindApp): ImportKindView | null {
   if (kind === BANK_STATEMENT_IMPORT_KIND.id) {
     return statementImportView(app.statement ?? NO_STATEMENT_DATA)
+  }
+  if (kind === APP_HISTORY_IMPORT_KIND.id) {
+    return historyImportView(app.statement ?? NO_STATEMENT_DATA)
   }
   if (kind === NOTE_IMPORT_KIND.id && app.notes) {
     return {

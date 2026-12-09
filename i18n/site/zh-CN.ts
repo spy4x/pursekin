@@ -255,8 +255,6 @@ export default {
   "FeatureImport.fact3": "每一行按收款方自动带出分类，其他账户里对应的一笔会变成转账",
   "FeatureImport.fact4": "一次撤销即可移除整次导入",
   "FeatureImport.notYetPdf": "PDF 对账单，以及 Pursekin 不认识的银行格式",
-  "FeatureImport.notYetHistory": "从 Firefly III、YNAB 或 Actual Budget 迁移历史记录",
-  "FeatureImport.notYetPhoneApps": "Wallet、Toshl、Spendee 等手机应用导出的 CSV",
   "FeatureImport.code": "阅读对账单导入的代码",
   "FeatureDeploy.nav": "自托管",
   "FeatureDeploy.title": "运行在你自己的服务器上",
@@ -601,7 +599,7 @@ export default {
     "会。它会记住你为每个收款方选的分类，下次遇到同一收款方时自动建议。导入前，任何一行的分类都可以修改。",
   "FeaturePageImport.historyQuestion": "能从 Firefly III、YNAB 或 Actual Budget 迁移历史记录吗？",
   "FeaturePageImport.historyAnswer":
-    "还不能。目前一次只能导入一个账户的银行对账单。导入这些应用导出数据的页面还在路上。",
+    "可以。在账户页面打开三点菜单，选择“从其他应用导入”。它接受 Firefly III、YNAB、Actual Budget、Wallet by BudgetBakers、Toshl、Spendee、Cashew 或 Zenmoney 的导出文件，连同其中的账户、分类和转账。",
   "FeaturePageImport.pdfQuestion": "可以导入 PDF 对账单吗？",
   "FeaturePageImport.pdfAnswer":
     "不能。Pursekin 不接受 PDF，需要银行导出的 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 文件。",

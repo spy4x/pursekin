@@ -12,7 +12,8 @@ import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
  * finds the import in the admin app by its status and counts, without the file's content. A second
  * upload of the same file skips the titles the group has, until the person imports one anyway.
  * Importing a bank statement: an owner opens it from the account's menu, imports and undoes it,
- * and a viewer of the same household gets no upload and no Undo.
+ * and a viewer of the same household gets no upload and no Undo. Importing another app's history:
+ * a member opens it from the Accounts page, sees what the save creates by name, and undoes it.
  */
 
 const apiBase = "http://app.localhost"
@@ -345,6 +346,92 @@ test.describe("importing a bank statement", () => {
     } finally {
       await viewerContext?.close()
       for (const login of [email, viewer]) await cleanup(request, login)
+    }
+  })
+})
+
+/**
+ * Wallet by BudgetBakers' export of one month, as `PHONE_APP_EXPORTS` in
+ * `libs/server/transactions/history-fixtures.ts` writes it: lunch in Food, a salary, and 100.00
+ * moved from Checking to Savings as the transfer's two rows.
+ */
+const WALLET = [
+  `account;category;currency;amount;ref_currency_amount;type;payment_type;note;date;transfer;payee;labels`,
+  `Checking;Food;EUR;12.34;12.34;Expenses;CASH;Lunch;2024-03-15T12:00:00.000Z;false;Cafe;work`,
+  `Checking;Salary;EUR;2500.00;2500.00;Income;TRANSFER;March salary;2024-03-16T09:00:00.000Z;false;Employer;`,
+  `Checking;Transfer, withdraw;EUR;100.00;100.00;Expenses;TRANSFER;Saving;2024-03-17T10:00:00.000Z;true;;`,
+  `Savings;Transfer, withdraw;EUR;100.00;100.00;Income;TRANSFER;Saving;2024-03-17T10:00:00.000Z;true;;`,
+].join(`\n`) + `\n`
+
+test.describe("importing another app's history", () => {
+  test("a member imports another app's history from the Accounts page and undoes it", async ({ page, request }) => {
+    const email = `e2e-history-${uuidV7().slice(-8)}@example.com`
+    try {
+      const signedUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+        headers,
+        data: { email, password },
+      })
+      expect(signedUp.ok(), await signedUp.text()).toBe(true)
+      await signIn(page, email, password)
+      const groupId = uuidV7()
+      const created = await page.request.post(`${apiBase}/api/groups`, {
+        headers,
+        data: { id: groupId, name: `History ${uuidV7().slice(-6)}` },
+      })
+      expect(created.status(), await created.text()).toBe(201)
+      await payForGroup(page.request, apiBase, groupId)
+      await call(page, `account.create`, {
+        groupId,
+        id: uuidV7(),
+        name: "Checking",
+        kind: BANK,
+        currency: "EUR",
+        startingBalance: 0,
+      })
+
+      // The Accounts page's More actions lead to the picker, which names the apps it reads.
+      await openApp(page, groupId, `/accounts`)
+      await page.locator("[data-e2e=accounts-menu]").click()
+      await page.locator("[data-e2e=accounts-import-history]").click()
+      await expect(page).toHaveURL(`/imports/new?kind=app-history`)
+      await expect(page.getByRole("heading", { level: 1, name: "Import from another app" }))
+        .toBeVisible()
+      await expect(page.locator("[data-e2e=history-apps] li")).toHaveCount(8)
+      await expect(page.locator("[data-e2e=history-apps]")).toHaveAttribute("translate", "no")
+
+      await page.locator("input[type=file]").setInputFiles({
+        name: "wallet.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(WALLET),
+      })
+      await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+
+      // The review names the account a row matched and what a save creates, never an id.
+      const review = page.locator("[data-e2e=import-review]")
+      await expect(review).toContainText("New: Savings")
+      await expect(review).toContainText("New: Food")
+      await expect(review).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-7/)
+
+      const submit = page.locator("[data-e2e=import-submit]")
+      await expect(submit).toHaveText("Import 3 entries")
+      await submit.click()
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute(
+        "data-status",
+        "committed",
+      )
+      // The save counts the Savings account and the Food and Salary categories it created too.
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("6 records imported")
+
+      // Undo, behind a confirmation, moves the entries to the deleted transactions.
+      await page.locator("[data-e2e=import-undo]").click()
+      const dialog = page.locator("[data-e2e=import-undo-dialog]")
+      await dialog.getByRole("button", { name: "Delete 6 records", exact: true }).click()
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("Import undone")
+      await page.locator("[data-e2e=import-show-removed]").click()
+      await expect(page).toHaveURL("/transactions?deleted=1")
+    } finally {
+      await cleanup(request, email)
     }
   })
 })

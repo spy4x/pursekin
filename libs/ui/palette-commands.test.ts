@@ -177,6 +177,7 @@ describe(`the palette's commands`, () => {
     expect(new Set(dimmed(false))).toEqual(
       new Set([
         `Import statement`,
+        `Import from another app`,
         `Import notes`,
         `New group`,
         `Keep your account`,
@@ -212,6 +213,18 @@ describe(`the palette's commands`, () => {
     }
     expect(importStatement({ online: false })?.disabledReason).toBe(`Needs a connection`)
     expect(importStatement({ currentGroup: { ...HOME, canWrite: false } })).toBeUndefined()
+  })
+
+  it(`offer Import from another app to a writer, not a reader, opening the app history import`, () => {
+    const importHistory = (overrides: Partial<PaletteContext> = {}) =>
+      paletteCommands(context(overrides), () => {})
+        .find((o) => o.label === `Import from another app`)
+    expect(importHistory()?.choice).toEqual({ kind: `page`, href: `/imports/new?kind=app-history` })
+    for (const words of [`ynab`, `firefly`, `импорт истории`]) {
+      expect(top(words)).toBe(`Import from another app`)
+    }
+    expect(importHistory({ online: false })?.disabledReason).toBe(`Needs a connection`)
+    expect(importHistory({ currentGroup: { ...HOME, canWrite: false } })).toBeUndefined()
   })
 
   it(`ask the app to sign out through its own sign-out, never directly`, () => {

@@ -291,8 +291,6 @@ export default {
     "Each row gets a category from its payee, and a match in another account becomes a transfer",
   "FeatureImport.fact4": "One Undo removes the whole import",
   "FeatureImport.notYetPdf": "PDF statements and bank layouts Pursekin does not know",
-  "FeatureImport.notYetHistory": "Your history from Firefly III, YNAB or Actual Budget",
-  "FeatureImport.notYetPhoneApps": "CSV exports of phone apps such as Wallet, Toshl and Spendee",
   "FeatureImport.code": "Read the statement import",
   "FeatureDeploy.nav": "Self-hosting",
   "FeatureDeploy.title": "Runs on your own server",
@@ -669,7 +667,7 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Can I bring my history from Firefly III, YNAB or Actual Budget?",
   "FeaturePageImport.historyAnswer":
-    "Not yet. The app imports one account's bank statement at a time. A screen for those apps' exports is still to come.",
+    "Yes. On the Accounts page, open the three-dot menu and choose Import from another app. It takes the export of Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew or Zenmoney, with its accounts, categories and transfers.",
   "FeaturePageImport.pdfQuestion": "Can I import a PDF statement?",
   "FeaturePageImport.pdfAnswer":
     "No. Pursekin refuses a PDF and asks for the file your bank exports as CSV, OFX, QFX, QIF, CAMT.053 or MT940.",
