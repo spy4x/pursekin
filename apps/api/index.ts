@@ -27,6 +27,8 @@ import { createCategoriesRoute } from "./routes/categories.ts"
 import { createImportsRoute } from "./routes/imports.ts"
 import { createApiTokensRoute } from "./routes/api-tokens.ts"
 import { mountNotesRoutes } from "./features/notes/switch.ts"
+import { createTokenApiRoute } from "./routes/token-api.ts"
+import { tokenApiResources } from "./services/token-api.ts"
 import { createTagsRoute } from "./routes/tags.ts"
 import { createDataExportRoute } from "./routes/data-export.ts"
 import { createPictureRoute } from "./routes/pictures.ts"
@@ -352,6 +354,7 @@ app.route(
       fileStoreReachable: config.files ? files.isReachable : null,
       readFile: files.read,
       build: config.build,
+      signUp: config.signUp,
       billing: billingSetup,
       catalog: catalogSetup,
       notes: config.notes,
@@ -404,20 +407,35 @@ app.route(
 // Before "/groups": its authentication middleware would otherwise answer for these paths too.
 // Tags stay on with NOTES=false: a product tags its own records without the notes.
 app.route("/groups/:groupId/tags", createTagsRoute({ list: (query) => queryBus.execute(query) }))
-// Off with NOTES=false: no note or token-API route is mounted, so their paths answer 404.
+// Off with NOTES=false: no note route is mounted, so their paths answer 404.
 mountNotesRoutes(app, config.notes, {
   commandBus,
   queryBus,
   cursor: noteListCursor,
   noteCreated: (userId) => signIn.guests.remind(userId, GuestReminderKind.FirstNote),
   expectedOrigin,
-  tokenApi: {
+})
+// The only routes that accept a token, and they accept nothing else. On whatever NOTES says: the
+// resource list (`features/token-api-resources.ts`) leaves the notes' routes out while they are off.
+app.route(
+  "/v1",
+  createTokenApiRoute({
+    commandBus,
+    queryBus,
     authenticate: (c, presented) => apiTokens.authenticate(c, presented),
     auditRefusal: (c, tokenId, reason) => apiTokens.auditRefusal(c, tokenId, reason),
     limitByIp: tokenRateLimits.failuresByIp,
     limitByToken: tokenRateLimits.byToken,
-  },
-})
+    // As the request log reports a route's 500 (`createApiApp`), for a tool's error answered 200.
+    reportError: (c, error) => {
+      log(`error: unhandled exception in an MCP tool on ${c.req.method} ${c.req.path}`, error)
+      void errorReporter.report(error, {
+        tags: { request_id: c.get("requestId") ?? "" },
+        request: { method: c.req.method, path: c.req.path },
+      })
+    },
+  }, tokenApiResources),
+)
 app.route(
   "/groups/:groupId/imports",
   createImportsRoute({

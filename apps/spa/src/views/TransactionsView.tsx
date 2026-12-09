@@ -42,6 +42,7 @@ import {
 } from "./transaction-rows.ts"
 import { transferRow, transferUndoText, transferWhat } from "./transfer-rows.ts"
 import { useLinkedGroup } from "./linked-group.ts"
+import { reviewEntries } from "./review-entries.ts"
 import { useUndoToast } from "./use-undo-toast.ts"
 
 const network = createOnlineStatus()
@@ -149,10 +150,12 @@ export function TransactionsView() {
       intro={groupId && (
         <OfflineStatus
           groupId={groupId}
+          groups={groupsStore.groups.value}
           onResolved={() => {
             void store.refresh().catch(() => {})
             void transfersStore.refresh()
           }}
+          onReview={(id) => reviewEntries(id, navigate)}
         />
       )}
       rows={[

@@ -201,7 +201,7 @@ function heroActions(html: string): [string, string | undefined, string][] {
     .map(([tag, name]) => {
       const look = tag.includes(`bg-accent-900`)
         ? `primary`
-        : tag.includes(`border-control`)
+        : tag.includes(`border-button`)
         ? `outline`
         : `other`
       return [name, hrefOf(tag), look]
@@ -1113,7 +1113,7 @@ describe("the public website", () => {
           `${checked}T00:00:00.000Z`,
         ]),
       ),
-      "/docs/api": "2026-10-23T00:00:00.000Z",
+      "/docs/api": "2026-12-05T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
       "/docs": "2026-11-01T00:00:00.000Z",

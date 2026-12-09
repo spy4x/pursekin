@@ -299,6 +299,7 @@ export default {
   "GroupImport.tooLarge": "ファイルが{size} MBを超えています。",
   "GroupImport.checking": "ファイルを確認しています…",
   "GroupImport.contains": "内容：{contents}。",
+  "GroupImport.skipped": "このアプリではオフになっているため、インポートされません：{contents}。",
   "GroupImport.refused": "このファイルはインポートできません。何も保存されていません。",
   "GroupImport.unchecked": "ファイルを確認できませんでした。",
   "GroupImport.title": "グループをインポート",
@@ -756,6 +757,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "{plan}は今の期間の終わりに終了し、その後グループは無料プランに切り替わります。",
   "GroupBillingPanel.renew": "{plan}を更新",
+  "GroupBillingPanel.gift": "このプランは{date}までギフトとして提供されています。",
+  "GroupBillingPanel.giftNoEnd": "このプランはギフトとして提供されています。終了日はありません。",
   "GroupBillingPanel.planHeading": "<plan>{plan}</plan>プラン",
   "GroupBillingPanel.confirming":
     "Stripeがプランを確認しています。このページは自動で更新されます。",
@@ -1386,6 +1389,11 @@ export default {
   },
   "OfflineStatus.mine": "自分のバージョン",
   "OfflineStatus.noteGone": "このメモはもうこのグループにありません。",
+  "OfflineStatus.otherGroup": {
+    "other": "{group} の変更{count}件があなたの選択を待っています。",
+  },
+  "OfflineStatus.review": "変更を確認",
+  "OfflineStatus.reviewIn": "{group} の変更を確認",
   "OfflineStatus.sync": "同期",
   "OfflineStatus.tag": "タグ「{name}」",
   "OfflineStatus.tagGone": "このタグはもうこのグループにありません。",
@@ -1774,6 +1782,7 @@ export default {
     "other": "{count}分以上かかったか、コードの入力ミスが多すぎました。何も作成されていません。",
   },
   "SignUpCodeScreen.startAgain": "最初からやり直す",
+  "SignUpCodeScreen.label": "<label>{label}</label> のマークが付いたメールだけを使ってください。",
   "SignedInDevices.failed": "そのデバイスをログアウトできませんでした",
   "SignedInDevices.savedTitle": "保存されたデバイス一覧",
   "SignedInDevices.savedBody":

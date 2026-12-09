@@ -340,6 +340,7 @@ export default {
   "GroupImport.tooLarge": "O arquivo tem mais de {size} MB.",
   "GroupImport.checking": "Verificando o arquivo…",
   "GroupImport.contains": "Contém: {contents}.",
+  "GroupImport.skipped": "Não será importado, porque está desativado neste app: {contents}.",
   "GroupImport.refused": "Não dá para importar este arquivo. Nada foi salvo.",
   "GroupImport.unchecked": "Não conseguimos verificar o arquivo.",
   "GroupImport.title": "Importar um grupo",
@@ -893,6 +894,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "O {plan} termina junto com este período. Depois, o grupo volta para o plano gratuito.",
   "GroupBillingPanel.renew": "Renovar o {plan}",
+  "GroupBillingPanel.gift": "Este plano é um presente até {date}.",
+  "GroupBillingPanel.giftNoEnd": "Este plano é um presente, sem data de término.",
   "GroupBillingPanel.planHeading": "Plano <plan>{plan}</plan>",
   "GroupBillingPanel.confirming":
     "O Stripe está confirmando seu plano. Esta página se atualiza sozinha.",
@@ -1605,6 +1608,13 @@ export default {
   },
   "OfflineStatus.mine": "Sua versão",
   "OfflineStatus.noteGone": "A nota não está mais neste grupo.",
+  "OfflineStatus.otherGroup": {
+    "one": "{count} alteração em {group} precisa da sua escolha.",
+    "many": "{count} de alterações em {group} precisam da sua escolha.",
+    "other": "{count} alterações em {group} precisam da sua escolha.",
+  },
+  "OfflineStatus.review": "Revisar alterações",
+  "OfflineStatus.reviewIn": "Revisar alterações em {group}",
   "OfflineStatus.sync": "Sincronizar",
   "OfflineStatus.tag": "Etiqueta {name}",
   "OfflineStatus.tagGone": "A etiqueta não está mais neste grupo.",
@@ -2022,6 +2032,7 @@ export default {
       "Levou mais de {count} minutos, ou o código foi digitado errado vezes demais. Nada foi criado.",
   },
   "SignUpCodeScreen.startAgain": "Começar de novo",
+  "SignUpCodeScreen.label": "Use só o e-mail marcado com <label>{label}</label>.",
   "SignedInDevices.failed": "Não foi possível desconectar esse dispositivo",
   "SignedInDevices.savedTitle": "Cópia salva dos seus dispositivos",
   "SignedInDevices.savedBody":

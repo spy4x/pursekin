@@ -1,7 +1,7 @@
 /**
  * The SPA with the notes example off (`SPA_NOTES=false`, docs/start-a-product.md): every piece that
- * could lead a person to the notes or API tokens is checked here, so one coming back fails this file.
- * The tags stay, so each piece that leads to them is checked to stay too.
+ * could lead a person to the notes is checked here, so one coming back fails this file.
+ * The tags and the API tokens stay, so each piece that leads to them is checked to stay too.
  * The screens' own tests check what each draws with `notes={false}` (`libs/ui`).
  */
 import { expect } from "@std/expect"
@@ -173,7 +173,7 @@ describe("the SPA with the notes off", () => {
     ])
   })
 
-  it("offers no API token page, profile section or palette command, as with the notes on", () => {
+  it("offers the API token page, profile section and palette command, as with the notes on", () => {
     const settings = (notes?: boolean) =>
       paletteCommands({
         t: ENGLISH,
@@ -192,12 +192,13 @@ describe("the SPA with the notes off", () => {
     const offers = (notes: boolean) => ({
       route: spaRoutePaths(notes).includes(`/tokens/new`),
       signIn: isMembersOnlyPath(`/tokens/new`, notes),
-      section: isProfileSection(`api-tokens`, notes),
+      section: isProfileSection(`api-tokens`),
       palette: settings(notes ? undefined : false).length > 0,
     })
 
+    // The token API stays on with the notes off: a product serves its own routes there.
     expect(offers(true)).toEqual({ route: true, signIn: true, section: true, palette: true })
-    expect(offers(false)).toEqual({ route: false, signIn: false, section: false, palette: false })
+    expect(offers(false)).toEqual(offers(true))
   })
 
   it("lands every signed-in person on the overview, never the notes", () => {
@@ -395,6 +396,7 @@ describe("the billing screen with the notes off", () => {
       hasCustomer: false,
       seatPrice: null,
       period: null,
+      gift: null,
     }
     const pro: GroupBilling = {
       ...free,

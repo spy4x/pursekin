@@ -345,6 +345,7 @@ export default {
   "GroupImport.tooLarge": "El archivo ocupa más de {size} MB.",
   "GroupImport.checking": "Revisando el archivo…",
   "GroupImport.contains": "Contiene: {contents}.",
+  "GroupImport.skipped": "No se importará, porque está desactivado en esta app: {contents}.",
   "GroupImport.refused": "Este archivo no se puede importar. No se guardó nada.",
   "GroupImport.unchecked": "No pudimos revisar el archivo.",
   "GroupImport.title": "Importar un grupo",
@@ -898,6 +899,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "{plan} termina al final de este periodo. Luego el grupo pasa al plan gratuito.",
   "GroupBillingPanel.renew": "Renovar {plan}",
+  "GroupBillingPanel.gift": "Este plan es un regalo hasta el {date}.",
+  "GroupBillingPanel.giftNoEnd": "Este plan es un regalo, sin fecha de fin.",
   "GroupBillingPanel.planHeading": "Plan <plan>{plan}</plan>",
   "GroupBillingPanel.confirming":
     "Stripe está confirmando tu plan. Esta página se actualizará sola.",
@@ -1613,6 +1616,13 @@ export default {
   },
   "OfflineStatus.mine": "Tu versión",
   "OfflineStatus.noteGone": "La nota ya no está en este grupo.",
+  "OfflineStatus.otherGroup": {
+    "one": "1 cambio en {group} necesita tu decisión.",
+    "many": "{count} cambios en {group} necesitan tu decisión.",
+    "other": "{count} cambios en {group} necesitan tu decisión.",
+  },
+  "OfflineStatus.review": "Revisar cambios",
+  "OfflineStatus.reviewIn": "Revisar cambios en {group}",
   "OfflineStatus.sync": "Sincronizar",
   "OfflineStatus.tag": "Etiqueta {name}",
   "OfflineStatus.tagGone": "La etiqueta ya no está en este grupo.",
@@ -2036,6 +2046,7 @@ export default {
       "Pasaron más de {count} minutos o el código se escribió mal demasiadas veces. No se creó nada.",
   },
   "SignUpCodeScreen.startAgain": "Empezar de nuevo",
+  "SignUpCodeScreen.label": "Usa solo el correo marcado con <label>{label}</label>.",
   "SignedInDevices.failed": "No se pudo cerrar la sesión en ese dispositivo",
   "SignedInDevices.savedTitle": "Copia guardada de tus dispositivos",
   "SignedInDevices.savedBody":

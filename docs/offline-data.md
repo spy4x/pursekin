@@ -7,7 +7,8 @@ treats the server as unreachable.
 
 ## The pieces
 
-All of the layer lives in `apps/spa/src/offline/`. The queue, its rules and the read cache come
+Most of the layer lives in `apps/spa/src/offline/`; the table names the few files beside it, in
+`apps/spa/src/`. The queue, its rules and the read cache come
 from the shared library `@spy4x/realtime`.
 
 | Piece                         | What it does                                                                                |
@@ -19,7 +20,7 @@ from the shared library `@spy4x/realtime`.
 | `offline/transactions-collection.ts` | The same for a household's entries (transactions).                                  |
 | `offline/transfers-collection.ts` | The same for a household's transfers.                                               |
 | `offline/recurring-rules.ts`  | The device copy of a household's repeating rules. They are level 2, so they have no queue.  |
-| `offline/OfflineStatus.tsx`   | The sync line (offline, waiting, syncing, failed with Retry) and the conflict chooser.      |
+| `offline/OfflineStatus.tsx`   | The sync line, the conflict chooser, and a line per other group with conflicts.             |
 | `state/read-keys.ts`          | The key of every offline-readable list in the read cache.                                   |
 | `modules.ts`                  | The composition root: decides which modules run, and remembers who was signed in.           |
 | `sw.ts`, `sw-options.ts`      | The service worker that caches the app's files ([the app shell](offline-app-shell.md)).     |
