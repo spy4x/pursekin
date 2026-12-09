@@ -375,6 +375,7 @@ export default {
   "Import.file": "File",
   "Import.fileHint":
     "A {types} file, up to {size} MB and {rows} rows. The first row can name the columns.",
+  "Import.fileHintNoHeader": "A {types} file, up to {size} MB and {rows} rows.",
   "Import.optionsFirst": "Fill in the fields above first.",
   "Import.browse": "Choose a file",
   "Import.tooLarge": "{name} is larger than {size} MB.",
@@ -550,9 +551,13 @@ export default {
   "ImportStatement.transferUnknown": "Save as a transfer",
   "ImportHistory.title": "Import from another app",
   "ImportHistory.apps": "Upload the export file of one of these apps:",
+  "ImportHistory.exportFirefly": "its transactions CSV export",
+  "ImportHistory.exportYnab": "its register CSV, or the “Export budget” zip",
+  "ImportHistory.exportActual": "its “Export data” zip",
+  "ImportHistory.exportCsv": "its CSV export",
   "ImportHistory.currency": "Currency of the export",
   "ImportHistory.currencyHint":
-    "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III and the phone apps name each row's currency.",
+    "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney name each row's currency.",
   "ImportHistory.newRecord": "New: {name}",
   "ImportHistory.fieldKind": "Kind",
   "ImportHistory.fieldWholeAmount": "Whole amount",
@@ -577,12 +582,12 @@ export default {
   },
   "ImportHistory.committingUncounted": "Importing the entries…",
   "ImportHistory.committed": {
-    "one": "{count} record imported",
-    "other": "{count} records imported",
+    "one": "{count} entry imported",
+    "other": "{count} entries imported",
   },
   "ImportHistory.undoTitle": {
-    "one": "Delete the record from this import?",
-    "other": "Delete the {count} records from this import?",
+    "one": "Delete the entry from this import?",
+    "other": "Delete the {count} entries from this import?",
   },
   "ImportHistory.undoText": {
     "one":
@@ -591,13 +596,11 @@ export default {
       "They move to deleted transactions, where anyone in the group can restore them for {count} days. The accounts and categories this import added go too, unless you have used them since.",
   },
   "ImportHistory.undoConfirm": {
-    "one": "Delete {count} record",
-    "other": "Delete {count} records",
+    "one": "Delete {count} entry",
+    "other": "Delete {count} entries",
   },
-  "ImportHistory.undone": {
-    "one": "{count} record removed.",
-    "other": "{count} records removed.",
-  },
+  "ImportHistory.undone":
+    "The entries from this import were removed. Accounts and categories you used since stay.",
   "ImportHistory.viewerTitle": "You can't import history here",
   "Accounts.importHistory": "Import from another app…",
   "Accounts.importHistoryEmpty": "Or import your history from another app",

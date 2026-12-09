@@ -405,6 +405,7 @@ export default {
   "Import.file": "Файл",
   "Import.fileHint":
     "Файл {types}, до {size} МБ и {rows} строк. В первой строке могут быть названия столбцов.",
+  "Import.fileHintNoHeader": "Файл {types}, до {size} МБ и {rows} строк.",
   "Import.optionsFirst": "Сначала заполните поля выше.",
   "Import.browse": "Выбрать файл",
   "Import.tooLarge": "{name} больше {size} МБ.",
@@ -626,9 +627,13 @@ export default {
   "ImportStatement.transferUnknown": "Сохранить как перевод",
   "ImportHistory.title": "Импорт из другого приложения",
   "ImportHistory.apps": "Загрузите файл экспорта одного из этих приложений:",
+  "ImportHistory.exportFirefly": "экспорт операций в CSV",
+  "ImportHistory.exportYnab": "реестр в CSV или zip из «Export budget»",
+  "ImportHistory.exportActual": "zip из «Export data»",
+  "ImportHistory.exportCsv": "экспорт в CSV",
   "ImportHistory.currency": "Валюта экспорта",
   "ImportHistory.currencyHint":
-    "Только для экспорта из YNAB или Actual Budget, где валюта не указана. Если оставить пустой, будет основная валюта семьи. Firefly III и мобильные приложения указывают валюту каждой строки.",
+    "Только для экспорта из YNAB или Actual Budget, где валюта не указана. Если оставить пустой, будет основная валюта семьи. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew и Zenmoney указывают валюту каждой строки.",
   "ImportHistory.newRecord": "Будет создано: {name}",
   "ImportHistory.fieldKind": "Тип",
   "ImportHistory.fieldWholeAmount": "Сумма целиком",
@@ -684,12 +689,8 @@ export default {
     "many": "Удалить {count} записей",
     "other": "Удалить {count} записи",
   },
-  "ImportHistory.undone": {
-    "one": "Удалена {count} запись.",
-    "few": "Удалено {count} записи.",
-    "many": "Удалено {count} записей.",
-    "other": "Удалено {count} записи.",
-  },
+  "ImportHistory.undone":
+    "Записи этого импорта удалены. Счета и категории, которыми вы с тех пор пользовались, остаются.",
   "ImportHistory.viewerTitle": "Здесь вы не можете импортировать историю",
   "Accounts.importHistory": "Импорт из другого приложения…",
   "Accounts.importHistoryEmpty": "Или импортируйте историю из другого приложения",

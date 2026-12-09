@@ -385,6 +385,7 @@ export default {
   "Import.file": "Archivo",
   "Import.fileHint":
     "Un archivo {types}, de hasta {size} MB y {rows} filas. La primera fila puede nombrar las columnas.",
+  "Import.fileHintNoHeader": "Un archivo {types}, de hasta {size} MB y {rows} filas.",
   "Import.optionsFirst": "Primero completa los campos de arriba.",
   "Import.browse": "Elegir un archivo",
   "Import.tooLarge": "{name} ocupa más de {size} MB.",
@@ -584,9 +585,13 @@ export default {
   "ImportStatement.transferUnknown": "Guardar como transferencia",
   "ImportHistory.title": "Importar desde otra app",
   "ImportHistory.apps": "Sube el archivo de exportación de una de estas apps:",
+  "ImportHistory.exportFirefly": "su exportación de movimientos en CSV",
+  "ImportHistory.exportYnab": "su registro en CSV, o el zip de «Export budget»",
+  "ImportHistory.exportActual": "el zip de «Export data»",
+  "ImportHistory.exportCsv": "su exportación en CSV",
   "ImportHistory.currency": "Moneda de la exportación",
   "ImportHistory.currencyHint":
-    "Solo para una exportación de YNAB o Actual Budget, que no indica moneda. Si lo dejas vacío, se usa la moneda principal del hogar. Firefly III y las apps del móvil indican la moneda de cada fila.",
+    "Solo para una exportación de YNAB o Actual Budget, que no indica moneda. Si lo dejas vacío, se usa la moneda principal del hogar. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew y Zenmoney indican la moneda de cada fila.",
   "ImportHistory.newRecord": "Nueva: {name}",
   "ImportHistory.fieldKind": "Tipo",
   "ImportHistory.fieldWholeAmount": "Importe completo",
@@ -635,11 +640,8 @@ export default {
     "many": "Eliminar {count} registros",
     "other": "Eliminar {count} registros",
   },
-  "ImportHistory.undone": {
-    "one": "{count} registro eliminado.",
-    "many": "{count} registros eliminados.",
-    "other": "{count} registros eliminados.",
-  },
+  "ImportHistory.undone":
+    "Se eliminaron los registros de esta importación. Las cuentas y categorías que hayas usado desde entonces se quedan.",
   "ImportHistory.viewerTitle": "No puedes importar historial aquí",
   "Accounts.importHistory": "Importar desde otra app…",
   "Accounts.importHistoryEmpty": "O importa tu historial desde otra app",
