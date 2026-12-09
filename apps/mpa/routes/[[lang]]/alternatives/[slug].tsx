@@ -199,7 +199,18 @@ function AlternativeBody(
             </p>
           </Section>
           <Section id="moving" label={label(`moving`)}>
-            <p class="text-pretty">{page.moving}</p>
+            <p class="text-pretty">
+              {rich(page.moving, {
+                import: (text) => (
+                  <a
+                    href={`${href(featurePath(`import`))}#faq-history`}
+                    class="font-medium text-primary underline underline-offset-4"
+                  >
+                    {text}
+                  </a>
+                ),
+              })}
+            </p>
           </Section>
           <Section id="questions" label={label(`questions`)}>
             <FaqList

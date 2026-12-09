@@ -748,11 +748,11 @@ export default {
   "AlternativeYnab.method":
     "Chaque fait sur YNAB provient du site de YNAB, en lien dans sa ligne. Les lignes de Pursekin ne listent que ce qui fonctionne déjà dans l’appli. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une info dépassée ? Écrivez à <mail>{email}</mail>.",
   "AlternativeYnab.fit":
-    "Pursekin n’a ni synchronisation bancaire automatique ni budget par enveloppes, et n’a pas encore d’écran pour importer des relevés bancaires.",
+    "Pursekin n’a ni synchronisation bancaire automatique ni budget par enveloppes.",
   "AlternativeYnab.better":
     "Si votre budget tient dans une seule devise, restez sur <ynab>YNAB</ynab>. Pour un budget par enveloppes gratuit que vous hébergez vous-même, regardez <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeYnab.moving":
-    "L’application Pursekin n’a pas encore d’écran pour importer un export de YNAB : vous ne pouvez donc pas transférer votre historique depuis l’application aujourd’hui. Si votre historique compte pour vous, restez sur YNAB pour le moment.",
+    "Vous pouvez emporter votre historique YNAB. Dans YNAB, exportez votre budget en fichier zip, ou un registre en fichier CSV. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent. Un export YNAB n’indique pas de devise, donc l’import vous en demande une ; laissée vide, c’est la devise principale de votre foyer. <import>En savoir plus sur l’import de votre historique</import>.",
   "AlternativeYnab.currenciesQuestion": "YNAB gère-t-il plusieurs devises ?",
   "AlternativeYnab.currenciesAnswer":
     "Pas dans un même plan. La page des tarifs de YNAB indique qu’on ne peut pas utiliser plusieurs devises ensemble dans un seul plan de dépenses, et son aide recommande un budget distinct pour chaque devise. Pursekin conserve chaque compte dans sa propre devise et affiche un total unique, en nommant toute devise pour laquelle il n’a pas de taux de change.",
@@ -762,7 +762,7 @@ export default {
     "Oui. Dans un foyer Pursekin, chacun se connecte avec son propre identifiant et son rôle, et voit les mêmes comptes. YNAB Together ne demande pas non plus de mot de passe partagé.",
   "AlternativeYnab.dataQuestion": "Puis-je importer mes données YNAB dans Pursekin ?",
   "AlternativeYnab.dataAnswer":
-    "Pas depuis l’application pour le moment. Aujourd’hui, l’application Pursekin n’a pas d’écran pour importer un export de YNAB.",
+    "Oui. Exportez votre budget ou un registre depuis YNAB, puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Vos comptes, vos catégories et vos virements suivent.",
   "AlternativeYnab.costQuestion": "Combien coûte chacun ?",
   "AlternativeYnab.costAnswer":
     "YNAB coûte $109 par an, plus taxes le cas échéant. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûtera $40 par an et par foyer, et n’est pas encore ouvert.",
@@ -799,11 +799,11 @@ export default {
   "AlternativeActual.method":
     "Chaque fait sur Actual Budget provient de son site, de sa documentation ou de son dépôt, en lien dans sa ligne. Les lignes de Pursekin ne listent que ce qui fonctionne déjà dans l’appli. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une info dépassée ? Écrivez à <mail>{email}</mail>.",
   "AlternativeActual.fit":
-    "Pursekin n’a ni budget par enveloppes ni synchronisation bancaire automatique, n’a pas encore d’écran pour importer des relevés bancaires et nécessite un serveur.",
+    "Pursekin n’a ni budget par enveloppes ni synchronisation bancaire automatique, et nécessite un serveur.",
   "AlternativeActual.better":
     "Pour un budget par enveloppes dans une seule devise, restez sur <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeActual.moving":
-    "L’application Pursekin n’a pas encore d’écran pour importer un export d’Actual Budget : vous ne pouvez donc pas transférer votre historique depuis l’application aujourd’hui. Si votre historique compte pour vous, restez sur Actual Budget pour le moment.",
+    "Vous pouvez emporter votre historique Actual Budget. Dans les paramètres d’Actual Budget, exportez vos données en fichier zip. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent. L’export n’indique pas de devise, donc l’import vous en demande une ; laissée vide, c’est la devise principale de votre foyer. <import>En savoir plus sur l’import de votre historique</import>.",
   "AlternativeActual.currenciesQuestion": "Actual Budget gère-t-il plusieurs devises ?",
   "AlternativeActual.currenciesAnswer":
     "Pas encore. Sa documentation indique qu’il ne prend pas en charge le multidevises, que des personnes y travaillent, et décrit une solution de contournement expérimentale, à base de modèles de règles. Pursekin conserve chaque compte dans sa propre devise et affiche un total unique, en nommant toute devise pour laquelle il n’a pas de taux de change.",
@@ -813,7 +813,7 @@ export default {
     "Non. L’appli Pursekin ne propose pas de budget par enveloppes aujourd’hui. Pour les enveloppes, restez sur Actual Budget.",
   "AlternativeActual.dataQuestion": "Puis-je importer mes données Actual Budget dans Pursekin ?",
   "AlternativeActual.dataAnswer":
-    "Pas depuis l’application pour le moment. Aujourd’hui, l’application Pursekin n’a pas d’écran pour importer un export d’Actual Budget.",
+    "Oui. Exportez vos données depuis les paramètres d’Actual Budget, puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Vos comptes, vos catégories et vos virements suivent.",
   "AlternativeActual.costQuestion": "Combien coûte chacun ?",
   "AlternativeActual.costAnswer":
     "Les deux sont gratuits en auto-hébergement. Actual Budget est sous licence MIT et Pursekin sous AGPL-3.0. Le cloud de Pursekin coûtera $40 par an et par foyer, et n’est pas encore ouvert.",
@@ -846,11 +846,11 @@ export default {
   "AlternativeFirefly.method":
     "Chaque fait sur Firefly III provient de sa propre documentation ou de son README, en lien dans sa ligne. Les lignes de Pursekin ne listent que ce qui fonctionne déjà dans l’appli. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une info dépassée ? Écrivez à <mail>{email}</mail>.",
   "AlternativeFirefly.fit":
-    "Pursekin n’est pas une comptabilité en partie double, n’a pas de synchronisation bancaire automatique et ne peut pas encore importer de relevés bancaires.",
+    "Pursekin n’est pas une comptabilité en partie double et n’a pas de synchronisation bancaire automatique.",
   "AlternativeFirefly.better":
     "Pour la partie double, restez sur <firefly>Firefly III</firefly> ou regardez <gnucash>GnuCash</gnucash>, <beancount>Beancount</beancount> ou <hledger>hledger</hledger>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeFirefly.moving":
-    "Pursekin ne peut pas encore importer un export de Firefly III : vous ne pouvez donc pas transférer votre historique dans l’application aujourd’hui. Si votre historique compte pour vous, restez sur Firefly III pour le moment.",
+    "Vous pouvez emporter votre historique Firefly III. Dans Firefly III, exportez vos opérations en fichier CSV. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent, chaque montant dans sa propre devise. <import>En savoir plus sur l’import de votre historique</import>.",
   "AlternativeFirefly.loginQuestion":
     "Peut-on utiliser Firefly III à deux, chacun avec son identifiant ?",
   "AlternativeFirefly.loginAnswer":
@@ -860,7 +860,7 @@ export default {
     "Non. Dans Pursekin, un compte contient de l’argent, une catégorie dit pourquoi il a bougé, et un virement est une seule opération à deux côtés. Pour la partie double, restez sur Firefly III ou essayez GnuCash, Beancount ou hledger.",
   "AlternativeFirefly.dataQuestion": "Puis-je importer mes données Firefly III dans Pursekin ?",
   "AlternativeFirefly.dataAnswer":
-    "Pas encore. Aujourd’hui, Pursekin ne peut pas importer un export de Firefly III dans l’application.",
+    "Oui. Exportez vos opérations depuis Firefly III en fichier CSV, puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Vos comptes, vos catégories et vos virements suivent.",
   "AlternativeFirefly.costQuestion": "Combien coûte chacun ?",
   "AlternativeFirefly.costAnswer":
     "Les deux sont gratuits en auto-hébergement, sous AGPL-3.0. D’après la FAQ de Firefly III, son créateur ne propose pas de version hébergée. Le cloud de Pursekin sera une offre payante.",
@@ -899,7 +899,7 @@ export default {
   "AlternativeMonarch.method":
     "Chaque information sur Monarch Money vient du centre d’aide, de la page des tarifs ou des conditions d’utilisation de Monarch, en lien dans sa ligne. Les lignes de Pursekin ne listent que ce qui fonctionne aujourd’hui dans l’application. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une information est périmée ? Écrivez à <mail>{email}</mail>.",
   "AlternativeMonarch.fit":
-    "Pursekin n’a ni synchronisation bancaire automatique ni suivi des placements, et n’a pas encore d’écran pour importer des relevés bancaires.",
+    "Pursekin n’a ni synchronisation bancaire automatique ni suivi des placements.",
   "AlternativeMonarch.better":
     "Si vous vivez aux États-Unis ou au Canada et voulez la synchronisation bancaire et vos placements dans une seule application, restez sur <monarch>Monarch Money</monarch>. Si vous cherchez une application open source conçue comme Pursekin, <sure>Sure</sure> est la plus proche : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeMonarch.moving":
