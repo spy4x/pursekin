@@ -683,6 +683,7 @@ export default {
   "Alternative.all": "すべての比較",
   "Alternative.notify":
     "クラウド版はまだ提供していません。<notify>提供開始のお知らせを受け取る</notify>",
+  "Alternative.sources": "出典",
   "AlternativeYnab.title": "複数通貨対応の YNAB 代替アプリ",
   "AlternativeYnab.description":
     "YNAB は 1 つの予算計画につき通貨が 1 つです。Pursekin なら、どの通貨の口座も管理でき、為替レートのある通貨を合計します。",
@@ -868,6 +869,62 @@ export default {
   "AlternativeMonarch.costQuestion": "それぞれの料金は？",
   "AlternativeMonarch.costAnswer":
     "Monarch の Core プランは年 $99.99 または月 $14.99、Plus プランは年 $199.99 です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeFireflyActualSure.title": "Firefly III・Actual Budget・Sure の比較",
+  "AlternativeFireflyActualSure.description":
+    "Firefly III、Actual Budget、Sure を Pursekin と比較。通貨、世帯のログイン、銀行同期、取り込みを、出典と確認日つきで並べました。",
+  "AlternativeFireflyActualSure.h1":
+    "Firefly III・Actual Budget・Sure：自分に合うセルフホストのアプリはどれ？",
+  "AlternativeFireflyActualSure.answer":
+    "複式簿記なら Firefly III、袋分けの予算管理やサーバーなしで使えるアプリなら Actual Budget、投資口座や対応プロバイダーが最も多い銀行同期なら Sure がおすすめです。世帯のお金が複数の通貨にまたがり、一人ひとりが自分のログインで入り、銀行とつなぐ代わりに明細ファイルを取り込むなら、Pursekin を選んでください。",
+  "AlternativeFireflyActualSure.sureColumn": "{name}（Maybe Finance のフォーク）",
+  "AlternativeFireflyActualSure.caption": "Pursekin、Firefly III、Actual Budget、Sure の比較",
+  "AlternativeFireflyActualSure.movingTitle": "Firefly III・Actual Budget・Sure からの移行",
+  "AlternativeFireflyActualSure.rowCurrencies": "複数の通貨の口座",
+  "AlternativeFireflyActualSure.rowCurrenciesNote":
+    "Firefly III、Sure、Pursekin がおすすめです。Actual Budget はまだ対応していません。",
+  "AlternativeFireflyActualSure.rowTotal": "1 つのメイン通貨に換算した合計",
+  "AlternativeFireflyActualSure.rowTotalNote":
+    "Sure か Pursekin、または為替レートを有効にした Firefly III がおすすめです。Actual Budget：実験的な回避策があるだけです。",
+  "AlternativeFireflyActualSure.rowLogins": "世帯の一人ひとりが自分のログインで入れる",
+  "AlternativeFireflyActualSure.rowLoginsNote":
+    "Sure か Pursekin がおすすめです。Firefly III：帳簿 1 つにログイン 1 つ。Actual Budget：OpenID プロバイダーが必要です。",
+  "AlternativeFireflyActualSure.rowBankSync": "銀行との自動同期",
+  "AlternativeFireflyActualSure.rowBankSyncNote":
+    "Sure がおすすめです。ドキュメントに載っているプロバイダーがいちばん多いです。Actual Budget：プロバイダーは地域によって異なります。Firefly III：別アプリの Data Importer を使います。",
+  "AlternativeFireflyActualSure.rowImport": "銀行の明細ファイルの取り込み",
+  "AlternativeFireflyActualSure.rowImportNote":
+    "Pursekin か Actual Budget がおすすめです。どちらも CSV、OFX、QIF、CAMT のファイルを読み込めます。Firefly III：別アプリの Data Importer を使います。",
+  "AlternativeFireflyActualSure.rowNoServer": "サーバーなしで使える",
+  "AlternativeFireflyActualSure.rowNoServerNote":
+    "Actual Budget がおすすめです。ブラウザーやデスクトップアプリだけでも動きます。",
+  "AlternativeFireflyActualSure.rowOpenSource": "無料のオープンソース",
+  "AlternativeFireflyActualSure.rowOpenSourceNote":
+    "互角です。Actual Budget：MIT。Pursekin、Firefly III、Sure：AGPL-3.0。",
+  "AlternativeFireflyActualSure.sourceArchitecture": "Sure ドキュメント：アーキテクチャ",
+  "AlternativeFireflyActualSure.sourceGuide": "Sure ドキュメント：はじめに",
+  "AlternativeFireflyActualSure.sourceImports": "Sure ドキュメント：インポート",
+  "AlternativeFireflyActualSure.sourceDocker": "Sure ドキュメント：Docker",
+  "AlternativeFireflyActualSure.sourceReadme": "Sure の README",
+  "AlternativeFireflyActualSure.method":
+    "Firefly III、Actual Budget、Sure についての事実は、どれもそのツール自身のドキュメントか README から取り、表の下にリンクを載せています。Pursekin の行には、今アプリで使えることだけを書いています。各行は 3 か月ごとに確認し直し、そのときだけ日付を更新します。古くなった情報に気づいたら、<mail>{email}</mail> までお知らせください。",
+  "AlternativeFireflyActualSure.fit":
+    "Pursekin には銀行との自動同期、袋分けの予算管理、投資の管理がなく、サーバーも必要です。",
+  "AlternativeFireflyActualSure.better":
+    "複式簿記なら <firefly>Firefly III</firefly> を選んでください。袋分けの予算管理や、サーバーなしで使えるアプリなら <actual>Actual Budget</actual> です。投資口座や対応プロバイダーが最も多い銀行同期なら <sure>Sure</sure> です。",
+  "AlternativeFireflyActualSure.moving":
+    "Firefly III や Actual Budget の履歴はそのまま持ってこられます。Firefly III では取引を CSV ファイルとしてエクスポートし、Actual Budget では設定の「データをエクスポート」で zip ファイルを作ります。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。<import>履歴のインポートについて詳しく見る</import>。Sure のエクスポートはまだ Pursekin に取り込めないため、今のところ Sure の履歴はアプリに移せません。",
+  "AlternativeFireflyActualSure.householdQuestion": "夫婦や家族に向いているのはどれですか？",
+  "AlternativeFireflyActualSure.householdAnswer":
+    "Sure か Pursekin です。どちらも一人ひとりが自分のログインで入り、世帯の口座を見られます。Actual Budget で複数のログインを使うには OpenID プロバイダーが必要で、Firefly III の FAQ には、帳簿は 1 人のユーザーに固定されていると書かれています。",
+  "AlternativeFireflyActualSure.currenciesQuestion": "複数の通貨に対応しているのはどれですか？",
+  "AlternativeFireflyActualSure.currenciesAnswer":
+    "Firefly III、Sure、Pursekin です。Firefly III は為替レートを有効にするとメイン通貨に換算し、レートがないときは 1 を使います。Sure は日付つきの為替レートで家族の通貨に換算します。Actual Budget のドキュメントには、まだ複数の通貨に対応していないと書かれています。Pursekin は合計を 1 つにまとめて表示し、為替レートがない通貨があれば、その通貨名を示します。",
+  "AlternativeFireflyActualSure.dataQuestion": "データを Pursekin に移せますか？",
+  "AlternativeFireflyActualSure.dataAnswer":
+    "Firefly III と Actual Budget からは移せます。Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでください。Sure からはまだ移せません。",
+  "AlternativeFireflyActualSure.costQuestion": "それぞれの料金は？",
+  "AlternativeFireflyActualSure.costAnswer":
+    "4 つともセルフホストなら無料です。Firefly III、Sure、Pursekin は AGPL-3.0、Actual Budget は MIT ライセンスです。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ提供を始めていません。",
   "ErrorPage.status": "今できることを見る",
   "HomeHero.notify": "通知を受け取る",
   "HomeHero.selfHost": "Pursekin をセルフホスト",

@@ -12,6 +12,7 @@ import {
   alternativePath,
   ALTERNATIVES as KEYED,
   ALTERNATIVES_UPDATED,
+  rivals,
 } from "./alternatives-data.ts"
 import { featurePath } from "./features-data.tsx"
 import { SITE_PAGES } from "./pages.ts"
@@ -77,14 +78,21 @@ function escaped(text: string): string {
 }
 
 describe("the comparison pages", () => {
-  it("gives every row a source on the other tool's own https site, never on Pursekin's", () => {
+  it("gives every row a source on each other tool's own https site, never on Pursekin's", () => {
     for (const page of KEYED) {
       for (const row of page.rows) {
         const label = `${page.slug}: ${row.capability}`
-        expect(row.source?.label, label).toBeTruthy()
-        const url = new URL(row.source?.href ?? ``)
-        expect(url.protocol, label).toBe(`https:`)
-        expect(url.hostname, label).not.toMatch(/(^|\.)pursekin\.com$/)
+        // A page with one rival dates a row by one source in the table; a page with several gives
+        // one per rival, in column order, under it.
+        const sources = page.competitors ? row.sources : row.source && [row.source]
+        expect(sources?.length, label).toBe(rivals(page).length)
+        expect(page.competitors ? row.source : row.sources, label).toBeUndefined()
+        for (const source of sources ?? []) {
+          expect(source.label, label).toBeTruthy()
+          const url = new URL(source.href)
+          expect(url.protocol, label).toBe(`https:`)
+          expect(url.hostname, label).not.toMatch(/(^|\.)pursekin\.com$/)
+        }
       }
       for (const [tag, href] of Object.entries(page.betterLinks)) {
         expect(new URL(href).protocol, `${page.slug} ${tag}`).toBe(`https:`)
@@ -128,21 +136,63 @@ describe("the comparison pages", () => {
     expect(html).not.toContain(`#footer-news`)
   })
 
-  it("draws every row's source as a link in the table", async () => {
-    for (const page of ALTERNATIVES) {
+  it("draws every row's source as a link in the table of a page with one other tool", async () => {
+    for (const page of ALTERNATIVES.filter(({ competitors }) => !competitors)) {
       const { html } = await get(`/alternatives/${page.slug}`)
+      const table = html.match(/<table[\s\S]*?<\/table>/)?.[0] ?? ``
       for (const row of page.rows) {
-        expect(html, row.capability).toContain(`href="${row.source.href}"`)
-        expect(html, row.capability).toContain(escaped(row.source.label))
+        expect(table, row.capability).toContain(`href="${row.source!.href}"`)
+        expect(table, row.capability).toContain(escaped(row.source!.label))
+      }
+      expect(html, page.slug).not.toContain(`data-e2e="alternative-sources"`)
+    }
+  })
+
+  it("lists under the table, for each row of a page with several other tools, a link to each one's source, in every language", async () => {
+    const pages = KEYED.filter(({ competitors }) => competitors)
+    expect(pages.map(({ slug }) => slug)).toEqual([`firefly-iii-vs-actual-budget-vs-sure`])
+    for (const language of SITE_LANGUAGES) {
+      for (const page of pages.map((keys) => alternativeIn(siteTranslator(language), keys))) {
+        const { html } = await get(alternativePath(page.slug, language))
+        const glance = html.match(/<section id="glance"[\s\S]*?<\/section>/)?.[0] ?? ``
+        const table = glance.match(/<table[\s\S]*?<\/table>/)?.[0] ?? ``
+        const list = glance.match(/data-e2e="alternative-sources"[\s\S]*?<\/dl>/)?.[0] ?? ``
+        const items = [...list.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)]
+
+        expect(glance.indexOf(`data-e2e="alternative-sources"`)).toBeGreaterThan(
+          glance.indexOf(`</table>`),
+        )
+        expect(table, `${language}: the table links no source`).not.toContain(`<a `)
+        expect(items.map(([, capability]) => capability), language).toEqual(
+          page.rows.map(({ capability }) => escaped(capability)),
+        )
+        for (const [index, row] of page.rows.entries()) {
+          const links = [...items[index][2].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+          expect(links.map(([, href, text]) => [href, text]), `${language} ${row.capability}`)
+            .toEqual(row.sources!.map(({ href, label }) => [href, escaped(label)]))
+        }
       }
     }
   })
 
-  it("names the other tool in the answer's first sentence, in every language", () => {
+  it("titles the columns Pursekin, Firefly III, Actual Budget and Sure (the Maybe Finance fork)", async () => {
+    const { html } = await get(`/alternatives/firefly-iii-vs-actual-budget-vs-sure`)
+    const head = html.match(/<thead[\s\S]*?<\/thead>/)?.[0] ?? ``
+    const columns = [...head.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)]
+      .map(([, cell]) => cell.replace(/<span[\s\S]*?<\/span>/g, ``).trim())
+
+    expect(columns).toEqual(
+      [`Capability`, `Pursekin`, `Firefly III`, `Actual Budget`, `Sure (the Maybe Finance fork)`],
+    )
+  })
+
+  it("names every other tool in the answer's first sentence, in every language", () => {
     for (const language of SITE_LANGUAGES) {
       for (const page of KEYED.map((keys) => alternativeIn(siteTranslator(language), keys))) {
         const first = page.answer.split(/(?<=[.。!?؟])\s*/)[0]
-        expect(first, `${language} ${page.slug}: ${page.answer}`).toContain(page.competitor)
+        for (const { name } of rivals(page)) {
+          expect(first, `${language} ${page.slug}: ${page.answer}`).toContain(name)
+        }
       }
     }
   })
@@ -154,9 +204,9 @@ describe("the comparison pages", () => {
     for (const page of KEYED) {
       expect(listed.get(`/alternatives/${page.slug}`), page.slug).toBe(page.checked)
     }
-    expect(ALTERNATIVES_UPDATED).toBe(`2026-11-29`)
+    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-10`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
-      [`2026-11-19`, `2026-11-19`, `2026-11-18`, `2026-11-29`],
+      [`2026-11-19`, `2026-11-19`, `2026-11-18`, `2026-11-29`, `2026-12-10`],
     )
   })
 
@@ -171,12 +221,18 @@ describe("the comparison pages", () => {
     )
   })
 
-  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money on the hub", async () => {
+  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then the three self-hosted tools on the hub", async () => {
     const { html } = await get(`/alternatives`)
     const list = html.match(/data-e2e="alternatives-list"[\s\S]*?<\/ul>/)?.[0] ?? ``
 
     expect([...list.matchAll(/href="\/alternatives\/([^"]+)"/g)].map((match) => match[1])).toEqual(
-      [`ynab-multiple-currencies`, `actual-budget`, `firefly-iii`, `monarch-money-europe`],
+      [
+        `ynab-multiple-currencies`,
+        `actual-budget`,
+        `firefly-iii`,
+        `monarch-money-europe`,
+        `firefly-iii-vs-actual-budget-vs-sure`,
+      ],
     )
   })
 
@@ -192,6 +248,7 @@ describe("the comparison pages", () => {
         `AlternativeActual.costAnswer`,
         `AlternativeMonarch.rowPriceNote`,
         `AlternativeMonarch.costAnswer`,
+        `AlternativeFireflyActualSure.costAnswer`,
       ]
     ) {
       expect(english.t(key), key).toContain(`${price} a year`)
@@ -286,7 +343,13 @@ describe("the comparison pages", () => {
   it("claims statement import for Pursekin only once the app has a screen for it", () => {
     const rows = KEYED.flatMap((page) => page.rows)
     const screen = importKindView(`bank-statement`, { notes: true })
-    for (const key of [`AlternativeFirefly.rowImport`, `AlternativeActual.rowImport`]) {
+    for (
+      const key of [
+        `AlternativeFirefly.rowImport`,
+        `AlternativeActual.rowImport`,
+        `AlternativeFireflyActualSure.rowImport`,
+      ]
+    ) {
       const row = rows.find((row) => row.capability === key)
       expect(row?.values[0], key).toBe(screen === null ? `no` : `yes`)
     }
@@ -306,12 +369,27 @@ describe("the comparison pages", () => {
         const { html } = await get(alternativePath(page.slug, language))
         const moving = html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0]
         const link = `href="${featurePath(`import`, language)}#faq-history"`
+        const importable = ({ name }: { name: string }) => HISTORY_APPS.includes(name)
 
         expect(moving, label).toBeDefined()
-        if (HISTORY_APPS.includes(page.competitor)) expect(moving, label).toContain(link)
+        if (rivals(page).some(importable)) expect(moving, label).toContain(link)
         else expect(moving, label).not.toContain(link)
+        // On a page with several tools, no sentence about one the import cannot read links to it.
+        const sentences = moving!.split(/(?<=[.。!?؟])\s*/)
+        for (const { name } of rivals(page).filter((rival) => !importable(rival))) {
+          for (const sentence of sentences.filter((sentence) => sentence.includes(name))) {
+            expect(sentence, `${label} ${name}`).not.toContain(link)
+          }
+        }
       }
     }
+  })
+
+  it("says plainly on the three-tool page that a Sure history cannot be imported yet", () => {
+    expect(HISTORY_APPS).not.toContain(`Sure`)
+    expect(english.t(`AlternativeFireflyActualSure.moving`)).toContain(
+      `Pursekin cannot import a Sure export yet`,
+    )
   })
 
   it("links each feature page to the first comparison on the hub that names it, in the page's language", async () => {
