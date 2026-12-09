@@ -278,8 +278,6 @@ export default {
   "FeatureImport.fact3": "يأخذ كل سطر فئة حسب المستفيد، والسطر المقابل في حساب آخر يصبح تحويلًا",
   "FeatureImport.fact4": "تراجع واحد يزيل الاستيراد كله",
   "FeatureImport.notYetPdf": "كشوف PDF وصيغ البنوك التي لا يعرفها Pursekin",
-  "FeatureImport.notYetHistory": "نقل سجلك من Firefly III أو YNAB أو Actual Budget",
-  "FeatureImport.notYetPhoneApps": "ملفات CSV من تطبيقات الهاتف مثل Wallet وToshl وSpendee",
   "FeatureImport.code": "اقرأ شيفرة استيراد كشوف الحساب",
   "FeatureDeploy.nav": "الاستضافة الذاتية",
   "FeatureDeploy.title": "يعمل على خادمك الخاص",
@@ -644,7 +642,7 @@ export default {
   "FeaturePageImport.historyQuestion":
     "هل يمكنني نقل سجلي من Firefly III أو YNAB أو Actual Budget؟",
   "FeaturePageImport.historyAnswer":
-    "ليس بعد. يستورد التطبيق كشف حساب واحد في كل مرة. أما شاشة لملفات تلك التطبيقات فلم تأتِ بعد.",
+    "نعم. في صفحة الحسابات، افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. يقبل ملف التصدير من Firefly III أو YNAB أو Actual Budget أو Wallet by BudgetBakers أو Toshl أو Spendee أو Cashew أو Zenmoney، مع حساباته وفئاته وتحويلاته.",
   "FeaturePageImport.pdfQuestion": "هل يمكنني استيراد كشف حساب بصيغة PDF؟",
   "FeaturePageImport.pdfAnswer":
     "لا. يرفض Pursekin ملفات PDF ويطلب الملف الذي يصدّره بنكك بصيغة CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940.",

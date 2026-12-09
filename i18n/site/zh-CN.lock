@@ -286,13 +286,6 @@ Blog.title	8c6bc099534a0251
 Blog.topicEmpty	6cfb7f485099f080
 Blog.topics	e22820fcf5cd90e3
 Blog.updated	5df6f8767b337d4e
-BuiltOnSeed.eyebrow	ad0762277feb8140
-BuiltOnSeed.pursekin	bb548cf873f745eb
-BuiltOnSeed.pursekinDemo	622b351fbe7356b1
-BuiltOnSeed.ringmaster	014d138269337c3a
-BuiltOnSeed.ringmasterLink	03d59d417df7cd09
-BuiltOnSeed.status	41ade84bebeee1bd
-BuiltOnSeed.title	20cd21d653f61f14
 Catalog.all	a52ace420f2175d0
 Catalog.categories	b8b1d894c6837252
 Catalog.categoryIntro	ffdacc45b09c9865
@@ -366,9 +359,7 @@ FeatureImport.fact3	78e28fc94bc1bf32
 FeatureImport.fact4	5ddf74e2b174411a
 FeatureImport.lead	64947c67602cb975
 FeatureImport.nav	853fdb47fa9fcee7
-FeatureImport.notYetHistory	0ec945ca8846b58f
 FeatureImport.notYetPdf	df003a0375378c34
-FeatureImport.notYetPhoneApps	abc9e86e2d1d2e65
 FeatureImport.title	859452032a16c124
 FeatureLanguages.code	cf2efaf06efc7511
 FeatureLanguages.fact1	db00fc8aca4b3760
@@ -455,7 +446,7 @@ FeaturePageImport.description	8620dd7e4bd8e454
 FeaturePageImport.duplicatesAnswer	e57beb4958c00b96
 FeaturePageImport.duplicatesQuestion	220ac82a10c1bf1d
 FeaturePageImport.h1	20be783701a76e4f
-FeaturePageImport.historyAnswer	4bc770d4ec72ac3e
+FeaturePageImport.historyAnswer	46128b5a07a3aae5
 FeaturePageImport.historyQuestion	de4d19d940d459ea
 FeaturePageImport.how1	6603108e8920cf50
 FeaturePageImport.how2	76b0ec16a01ed5a9

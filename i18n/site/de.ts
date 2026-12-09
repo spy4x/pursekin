@@ -294,8 +294,6 @@ export default {
     "Jede Zeile bekommt die Kategorie ihres Empfängers, ein Gegenstück in einem anderen Konto wird zur Umbuchung",
   "FeatureImport.fact4": "Ein Klick auf Rückgängig entfernt den ganzen Import",
   "FeatureImport.notYetPdf": "PDF-Auszüge und Bankformate, die Pursekin nicht kennt",
-  "FeatureImport.notYetHistory": "Deine Daten aus Firefly III, YNAB oder Actual Budget",
-  "FeatureImport.notYetPhoneApps": "CSV-Exporte von Handy-Apps wie Wallet, Toshl und Spendee",
   "FeatureImport.code": "Code des Kontoauszug-Imports lesen",
   "FeatureDeploy.nav": "Selbst hosten",
   "FeatureDeploy.title": "Läuft auf deinem eigenen Server",
@@ -678,7 +676,7 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Kann ich meine Daten aus Firefly III, YNAB oder Actual Budget übernehmen?",
   "FeaturePageImport.historyAnswer":
-    "Noch nicht. Die App importiert jeweils den Kontoauszug eines Kontos. Eine Ansicht für die Exporte dieser Apps kommt noch.",
+    "Ja. Öffne auf der Seite Konten das Drei-Punkte-Menü und wähle Aus einer anderen App importieren. Die App nimmt den Export von Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew oder Zenmoney, mit seinen Konten, Kategorien und Umbuchungen.",
   "FeaturePageImport.pdfQuestion": "Kann ich einen Kontoauszug als PDF importieren?",
   "FeaturePageImport.pdfAnswer":
     "Nein. Pursekin lehnt PDFs ab und bittet um die Datei, die deine Bank als CSV, OFX, QFX, QIF, CAMT.053 oder MT940 exportiert.",
