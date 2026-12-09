@@ -144,12 +144,14 @@ describe("the app history import kind", () => {
     expect(importKindView(`another-app`, { notes: false })).toBeNull()
   })
 
-  it("speaks of entries from another app, the count choosing the plural", () => {
+  it("counts the rows to import as entries and what a save wrote as records, the count choosing the plural", () => {
+    // A save also counts the accounts and categories it created, so its count is no row count.
     const words = VIEW.words(ENGLISH)
     expect(words.title).toBe(`Import from another app`)
     expect([words.submit(1), words.submit(18)]).toEqual([`Import 1 entry`, `Import 18 entries`])
-    expect(words.committed(18)).toBe(`18 entries imported`)
-    expect(words.undone(2)).toBe(`2 entries moved to deleted transactions.`)
+    expect(words.committed(21)).toBe(`21 records imported`)
+    expect(words.undoConfirm(1)).toBe(`Delete 1 record`)
+    expect(words.undone(2)).toBe(`2 records removed.`)
     expect(words.field(`toAccount`, `To account`)).toBe(`To account`)
     expect(words.field(`unknown`, `Server label`)).toBe(`Server label`)
   })

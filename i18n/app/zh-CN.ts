@@ -486,7 +486,7 @@ export default {
     "other": "删除 {count} 条记录",
   },
   "ImportHistory.undone": {
-    "other": "已将 {count} 条记录移到已删除的交易。",
+    "other": "已删除 {count} 条记录。",
   },
   "ImportHistory.viewerTitle": "你不能在这里导入历史记录",
   "Accounts.importHistory": "从其他应用导入…",

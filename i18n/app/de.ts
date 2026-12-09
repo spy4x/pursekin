@@ -600,8 +600,8 @@ export default {
     "other": "{count} Einträge löschen",
   },
   "ImportHistory.undone": {
-    "one": "{count} Eintrag zu den gelöschten Buchungen verschoben.",
-    "other": "{count} Einträge zu den gelöschten Buchungen verschoben.",
+    "one": "{count} Eintrag gelöscht.",
+    "other": "{count} Einträge gelöscht.",
   },
   "ImportHistory.viewerTitle": "Du kannst hier keinen Verlauf importieren",
   "Accounts.importHistory": "Aus einer anderen App importieren…",

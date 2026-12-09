@@ -654,9 +654,9 @@ export default {
     "other": "Supprimer {count} entrées",
   },
   "ImportHistory.undone": {
-    "one": "{count} entrée déplacée vers les opérations supprimées.",
-    "many": "{count} entrées déplacées vers les opérations supprimées.",
-    "other": "{count} entrées déplacées vers les opérations supprimées.",
+    "one": "{count} entrée supprimée.",
+    "many": "{count} entrées supprimées.",
+    "other": "{count} entrées supprimées.",
   },
   "ImportHistory.viewerTitle": "Vous ne pouvez pas importer d'historique ici",
   "Accounts.importHistory": "Importer depuis une autre application…",

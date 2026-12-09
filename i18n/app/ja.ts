@@ -526,7 +526,7 @@ export default {
     "other": "{count}件を削除",
   },
   "ImportHistory.undone": {
-    "other": "{count}件の記録を削除した取引に移動しました。",
+    "other": "{count}件の記録を削除しました。",
   },
   "ImportHistory.viewerTitle": "ここでは履歴をインポートできません",
   "Accounts.importHistory": "ほかのアプリからインポート…",

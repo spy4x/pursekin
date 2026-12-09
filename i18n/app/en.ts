@@ -577,12 +577,12 @@ export default {
   },
   "ImportHistory.committingUncounted": "Importing the entries…",
   "ImportHistory.committed": {
-    "one": "{count} entry imported",
-    "other": "{count} entries imported",
+    "one": "{count} record imported",
+    "other": "{count} records imported",
   },
   "ImportHistory.undoTitle": {
-    "one": "Delete the entry from this import?",
-    "other": "Delete the {count} entries from this import?",
+    "one": "Delete the record from this import?",
+    "other": "Delete the {count} records from this import?",
   },
   "ImportHistory.undoText": {
     "one":
@@ -591,12 +591,12 @@ export default {
       "They move to deleted transactions, where anyone in the group can restore them for {count} days. The accounts and categories this import added go too, unless you have used them since.",
   },
   "ImportHistory.undoConfirm": {
-    "one": "Delete {count} entry",
-    "other": "Delete {count} entries",
+    "one": "Delete {count} record",
+    "other": "Delete {count} records",
   },
   "ImportHistory.undone": {
-    "one": "{count} entry moved to deleted transactions.",
-    "other": "{count} entries moved to deleted transactions.",
+    "one": "{count} record removed.",
+    "other": "{count} records removed.",
   },
   "ImportHistory.viewerTitle": "You can't import history here",
   "Accounts.importHistory": "Import from another app…",

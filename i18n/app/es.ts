@@ -636,9 +636,9 @@ export default {
     "other": "Eliminar {count} registros",
   },
   "ImportHistory.undone": {
-    "one": "{count} registro movido a los movimientos eliminados.",
-    "many": "{count} registros movidos a los movimientos eliminados.",
-    "other": "{count} registros movidos a los movimientos eliminados.",
+    "one": "{count} registro eliminado.",
+    "many": "{count} registros eliminados.",
+    "other": "{count} registros eliminados.",
   },
   "ImportHistory.viewerTitle": "No puedes importar historial aquí",
   "Accounts.importHistory": "Importar desde otra app…",

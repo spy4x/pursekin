@@ -1183,7 +1183,7 @@ Import.viewer	fe48be6ead6c5c73
 Import.willImport	7f76a559d075f67f
 Import.wrongType	7c76da0d712ed3e6
 ImportHistory.apps	d85f9db6007b9190
-ImportHistory.committed	a35eecf8e19e0ff4
+ImportHistory.committed	58ed7bea6a10cbb6
 ImportHistory.committing	69de6e62cff9af28
 ImportHistory.committingUncounted	4a1f9cc4b9bea040
 ImportHistory.currency	b64b92eda78807a8
@@ -1204,10 +1204,10 @@ ImportHistory.fieldWholeAmount	b4bd712eb49c4d5f
 ImportHistory.newRecord	fc710131f45ba50f
 ImportHistory.submit	c10decb07477603b
 ImportHistory.title	1dbbc83a09d79075
-ImportHistory.undoConfirm	70173438651f4861
+ImportHistory.undoConfirm	48badb5738c32156
 ImportHistory.undoText	80a6b32202649458
-ImportHistory.undoTitle	e0d541940aa73073
-ImportHistory.undone	e79e7c20899bd842
+ImportHistory.undoTitle	c734f7bb4dc1b4fe
+ImportHistory.undone	9455406dfe4abefb
 ImportHistory.viewerTitle	fce360a23f0fc27d
 ImportNotes.committed	4df1fc3f41cf2e81
 ImportNotes.committing	d2c535ca77236cf4

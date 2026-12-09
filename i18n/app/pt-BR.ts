@@ -631,9 +631,9 @@ export default {
     "other": "Excluir {count} registros",
   },
   "ImportHistory.undone": {
-    "one": "{count} registro movido para os lançamentos excluídos.",
-    "many": "{count} registros movidos para os lançamentos excluídos.",
-    "other": "{count} registros movidos para os lançamentos excluídos.",
+    "one": "{count} registro excluído.",
+    "many": "{count} registros excluídos.",
+    "other": "{count} registros excluídos.",
   },
   "ImportHistory.viewerTitle": "Você não pode importar histórico aqui",
   "Accounts.importHistory": "Importar de outro app…",
