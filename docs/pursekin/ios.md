@@ -43,5 +43,6 @@ done
 
 ## Next steps
 
-The App Store listing's texts and screenshots (spy4x/pursekin#500), then the owner's Apple
-Developer Program membership and the first upload (spy4x/pursekin#501).
+The App Store listing's texts, answers and screenshots are ready in [app-store.md](app-store.md).
+Next are the owner's Apple Developer Program membership and the first upload
+(spy4x/pursekin#501), following its "Before the first submission".
