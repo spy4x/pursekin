@@ -149,6 +149,7 @@ Deno.test("statement read: a CSV whose header matches no built-in profile asks f
     amountColumn: `2`,
     balanceColumn: `3`,
     decimalMark: `,`,
+    headerLine: `1`,
   })
   // Four of five header names is not enough: a misread column would save wrong amounts.
   const partial = await answer(
