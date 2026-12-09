@@ -2089,6 +2089,19 @@ CREATE TABLE payee_memory (
 CREATE INDEX idx_payee_memory_category ON payee_memory (category_id);
 CREATE INDEX idx_payee_memory_updated_by ON payee_memory (updated_by_user_id);
 
+-- Statement formats: the columns a household chose for a bank's CSV layout, one per header
+-- (migration 2027_01_08_0001_import_formats.sql explains each column).
+CREATE TABLE statement_formats (
+    id UUID PRIMARY KEY,
+    group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    header_key CHAR(64) NOT NULL,
+    profile JSONB NOT NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT statement_formats_group_header_key UNIQUE (group_id, header_key),
+    CONSTRAINT statement_formats_header_key_check CHECK (header_key ~ '^[0-9a-f]{64}$')
+);
+
 -- Savings goals (migration 2027_01_01_0001_goals.sql explains each column).
 CREATE TABLE goals (
     id UUID PRIMARY KEY,
