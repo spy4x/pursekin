@@ -447,6 +447,52 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "默认分类",
   "ImportStatement.transferWith": "与 {account} 之间的转账",
   "ImportStatement.transferUnknown": "保存为转账",
+  "ImportHistory.title": "从其他应用导入",
+  "ImportHistory.apps": "上传以下任一应用的导出文件：",
+  "ImportHistory.currency": "导出文件的货币",
+  "ImportHistory.currencyHint":
+    "仅用于不注明货币的 YNAB 或 Actual Budget 导出文件。留空则使用家庭的主要货币。Firefly III 和手机应用会注明每一行的货币。",
+  "ImportHistory.newRecord": "新建：{name}",
+  "ImportHistory.fieldKind": "类型",
+  "ImportHistory.fieldWholeAmount": "完整金额",
+  "ImportHistory.fieldAccount": "账户",
+  "ImportHistory.fieldAccountIban": "账户 IBAN",
+  "ImportHistory.fieldAccountType": "账户类型",
+  "ImportHistory.fieldToAccount": "转入账户",
+  "ImportHistory.fieldToAccountIban": "转入账户 IBAN",
+  "ImportHistory.fieldToAccountType": "转入账户类型",
+  "ImportHistory.fieldForeignAmount": "外币金额",
+  "ImportHistory.fieldForeignCurrency": "外币",
+  "ImportHistory.fieldDescription": "描述",
+  "ImportHistory.fieldNotes": "备注",
+  "ImportHistory.fieldLine": "导出文件中的行",
+  "ImportHistory.submit": {
+    "other": "导入 {count} 条记录",
+  },
+  "ImportHistory.committing": {
+    "other": "正在导入 {count} 条记录…",
+  },
+  "ImportHistory.committingUncounted": "正在导入记录…",
+  "ImportHistory.committed": {
+    "other": "已导入 {count} 条记录",
+  },
+  "ImportHistory.undoTitle": {
+    "other": "删除此次导入的 {count} 条记录？",
+  },
+  "ImportHistory.undoText": {
+    "other":
+      "它们会移到已删除的交易中，群组里的任何成员都可以在 {count} 天内恢复。此次导入新增的账户和分类也会一并删除，除非你之后用过它们。",
+  },
+  "ImportHistory.undoConfirm": {
+    "other": "删除 {count} 条记录",
+  },
+  "ImportHistory.undone": {
+    "other": "已删除 {count} 条记录。",
+  },
+  "ImportHistory.viewerTitle": "你不能在这里导入历史记录",
+  "Accounts.importHistory": "从其他应用导入…",
+  "Accounts.importHistoryEmpty": "或者从其他应用导入你的历史记录",
+  "Search.importHistory": "从其他应用导入",
   "GroupInvitations.viewersOnly":
     "在这个群组的套餐下，邀请只能添加查看者。升级到付费套餐后，还可以邀请编辑者和管理员。",
   "GroupInvitations.copyNow": "请立即复制这个链接，之后将无法再次查看。",

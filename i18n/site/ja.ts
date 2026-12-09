@@ -283,8 +283,6 @@ export default {
     "各行には支払先からカテゴリが付き、別の口座に対になる行があれば振替になります",
   "FeatureImport.fact4": "1 回の取り消しでインポート全体を元に戻せます",
   "FeatureImport.notYetPdf": "PDF の明細や、Pursekin が知らない銀行の形式",
-  "FeatureImport.notYetHistory": "Firefly III、YNAB、Actual Budget からの履歴の移行",
-  "FeatureImport.notYetPhoneApps": "Wallet、Toshl、Spendee などスマホアプリの CSV 書き出し",
   "FeatureImport.code": "明細インポートのコードを読む",
   "FeatureDeploy.nav": "セルフホスト",
   "FeatureDeploy.title": "あなたのサーバーで動く",
@@ -653,7 +651,7 @@ export default {
     "はい。支払先ごとに選んだカテゴリを覚えていて、次にその支払先が出てきたときに提案します。どの行のカテゴリも、インポート前に変更できます。",
   "FeaturePageImport.historyQuestion": "Firefly III、YNAB、Actual Budget から履歴を移せますか？",
   "FeaturePageImport.historyAnswer":
-    "まだです。今は 1 つの口座の銀行明細を 1 回ずつ取り込めます。これらのアプリの書き出しを取り込む画面はこれからです。",
+    "はい。口座のページで三点メニューを開き、「ほかのアプリからインポート」を選びます。Firefly III、YNAB、Actual Budget、Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney の書き出しを、口座・カテゴリ・振替ごと取り込めます。",
   "FeaturePageImport.pdfQuestion": "PDF の明細はインポートできますか？",
   "FeaturePageImport.pdfAnswer":
     "いいえ。Pursekin は PDF を受け付けず、銀行が CSV、OFX、QFX、QIF、CAMT.053、MT940 で書き出したファイルを求めます。",

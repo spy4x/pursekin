@@ -487,6 +487,52 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "既定のカテゴリ",
   "ImportStatement.transferWith": "{account}との振替",
   "ImportStatement.transferUnknown": "振替として保存",
+  "ImportHistory.title": "ほかのアプリからインポート",
+  "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
+  "ImportHistory.currency": "エクスポートの通貨",
+  "ImportHistory.currencyHint":
+    "通貨が書かれていない YNAB または Actual Budget のエクスポートの場合だけ指定します。空欄のままなら世帯のメイン通貨になります。Firefly III とスマホアプリは行ごとに通貨を記録しています。",
+  "ImportHistory.newRecord": "新規：{name}",
+  "ImportHistory.fieldKind": "種類",
+  "ImportHistory.fieldWholeAmount": "金額（全体）",
+  "ImportHistory.fieldAccount": "口座",
+  "ImportHistory.fieldAccountIban": "口座の IBAN",
+  "ImportHistory.fieldAccountType": "口座の種類",
+  "ImportHistory.fieldToAccount": "振替先の口座",
+  "ImportHistory.fieldToAccountIban": "振替先口座の IBAN",
+  "ImportHistory.fieldToAccountType": "振替先口座の種類",
+  "ImportHistory.fieldForeignAmount": "外貨の金額",
+  "ImportHistory.fieldForeignCurrency": "外貨",
+  "ImportHistory.fieldDescription": "説明",
+  "ImportHistory.fieldNotes": "メモ",
+  "ImportHistory.fieldLine": "エクスポートの行",
+  "ImportHistory.submit": {
+    "other": "{count}件の記録をインポート",
+  },
+  "ImportHistory.committing": {
+    "other": "{count}件の記録をインポート中…",
+  },
+  "ImportHistory.committingUncounted": "記録をインポート中…",
+  "ImportHistory.committed": {
+    "other": "{count}件の記録をインポートしました",
+  },
+  "ImportHistory.undoTitle": {
+    "other": "このインポートの{count}件の記録を削除しますか？",
+  },
+  "ImportHistory.undoText": {
+    "other":
+      "削除した取引に移動し、グループのメンバーなら誰でも{count}日間は元に戻せます。このインポートで追加された口座とカテゴリも、その後使っていなければ削除されます。",
+  },
+  "ImportHistory.undoConfirm": {
+    "other": "{count}件を削除",
+  },
+  "ImportHistory.undone": {
+    "other": "{count}件の記録を削除しました。",
+  },
+  "ImportHistory.viewerTitle": "ここでは履歴をインポートできません",
+  "Accounts.importHistory": "ほかのアプリからインポート…",
+  "Accounts.importHistoryEmpty": "またはほかのアプリから履歴をインポート",
+  "Search.importHistory": "ほかのアプリからインポート",
   "GroupInvitations.viewersOnly":
     "このグループのプランでは、招待で追加できるのは閲覧者のみです。編集者や管理者も招待するには、有料プランにアップグレードしてください。",
   "GroupInvitations.copyNow": "今すぐこのリンクをコピーしてください。二度と表示されません。",

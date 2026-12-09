@@ -554,6 +554,60 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Standardkategorie",
   "ImportStatement.transferWith": "Umbuchung mit {account}",
   "ImportStatement.transferUnknown": "Als Umbuchung speichern",
+  "ImportHistory.title": "Aus einer anderen App importieren",
+  "ImportHistory.apps": "Lade die Exportdatei einer dieser Apps hoch:",
+  "ImportHistory.currency": "Währung des Exports",
+  "ImportHistory.currencyHint":
+    "Nur für einen Export aus YNAB oder Actual Budget, der keine Währung nennt. Bleibt das Feld leer, gilt die Hauptwährung des Haushalts. Firefly III und die Handy-Apps nennen die Währung jeder Zeile.",
+  "ImportHistory.newRecord": "Neu: {name}",
+  "ImportHistory.fieldKind": "Art",
+  "ImportHistory.fieldWholeAmount": "Ganzer Betrag",
+  "ImportHistory.fieldAccount": "Konto",
+  "ImportHistory.fieldAccountIban": "IBAN des Kontos",
+  "ImportHistory.fieldAccountType": "Kontoart",
+  "ImportHistory.fieldToAccount": "Zielkonto",
+  "ImportHistory.fieldToAccountIban": "IBAN des Zielkontos",
+  "ImportHistory.fieldToAccountType": "Art des Zielkontos",
+  "ImportHistory.fieldForeignAmount": "Betrag in Fremdwährung",
+  "ImportHistory.fieldForeignCurrency": "Fremdwährung",
+  "ImportHistory.fieldDescription": "Beschreibung",
+  "ImportHistory.fieldNotes": "Notizen",
+  "ImportHistory.fieldLine": "Zeile im Export",
+  "ImportHistory.submit": {
+    "one": "{count} Eintrag importieren",
+    "other": "{count} Einträge importieren",
+  },
+  "ImportHistory.committing": {
+    "one": "{count} Eintrag wird importiert…",
+    "other": "{count} Einträge werden importiert…",
+  },
+  "ImportHistory.committingUncounted": "Einträge werden importiert…",
+  "ImportHistory.committed": {
+    "one": "{count} Eintrag importiert",
+    "other": "{count} Einträge importiert",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Den Eintrag aus diesem Import löschen?",
+    "other": "Die {count} Einträge aus diesem Import löschen?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Sie kommen zu den gelöschten Buchungen, wo jedes Mitglied der Gruppe sie {count} Tag lang wiederherstellen kann. Die Konten und Kategorien, die dieser Import angelegt hat, werden auch gelöscht, außer du hast sie seitdem benutzt.",
+    "other":
+      "Sie kommen zu den gelöschten Buchungen, wo jedes Mitglied der Gruppe sie {count} Tage lang wiederherstellen kann. Die Konten und Kategorien, die dieser Import angelegt hat, werden auch gelöscht, außer du hast sie seitdem benutzt.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "{count} Eintrag löschen",
+    "other": "{count} Einträge löschen",
+  },
+  "ImportHistory.undone": {
+    "one": "{count} Eintrag gelöscht.",
+    "other": "{count} Einträge gelöscht.",
+  },
+  "ImportHistory.viewerTitle": "Du kannst hier keinen Verlauf importieren",
+  "Accounts.importHistory": "Aus einer anderen App importieren…",
+  "Accounts.importHistoryEmpty": "Oder importiere deinen Verlauf aus einer anderen App",
+  "Search.importHistory": "Aus einer anderen App importieren",
   "GroupInvitations.viewersOnly":
     "Im Tarif dieser Gruppe können Einladungen nur Betrachter hinzufügen. Wechsle auf einen bezahlten Tarif, um auch Bearbeiter und Admins einzuladen.",
   "GroupInvitations.copyNow": "Kopiere diesen Link jetzt. Du siehst ihn nicht noch einmal.",

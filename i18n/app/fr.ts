@@ -601,6 +601,68 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Catégorie par défaut",
   "ImportStatement.transferWith": "Virement avec {account}",
   "ImportStatement.transferUnknown": "Enregistrer comme virement",
+  "ImportHistory.title": "Importer depuis une autre application",
+  "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
+  "ImportHistory.currency": "Devise de l'export",
+  "ImportHistory.currencyHint":
+    "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III et les applications mobiles indiquent la devise de chaque ligne.",
+  "ImportHistory.newRecord": "À créer : {name}",
+  "ImportHistory.fieldKind": "Type",
+  "ImportHistory.fieldWholeAmount": "Montant entier",
+  "ImportHistory.fieldAccount": "Compte",
+  "ImportHistory.fieldAccountIban": "IBAN du compte",
+  "ImportHistory.fieldAccountType": "Type de compte",
+  "ImportHistory.fieldToAccount": "Vers le compte",
+  "ImportHistory.fieldToAccountIban": "IBAN du compte de destination",
+  "ImportHistory.fieldToAccountType": "Type du compte de destination",
+  "ImportHistory.fieldForeignAmount": "Montant en devise étrangère",
+  "ImportHistory.fieldForeignCurrency": "Devise étrangère",
+  "ImportHistory.fieldDescription": "Description",
+  "ImportHistory.fieldNotes": "Notes",
+  "ImportHistory.fieldLine": "Ligne dans l'export",
+  "ImportHistory.submit": {
+    "one": "Importer {count} entrée",
+    "many": "Importer {count} entrées",
+    "other": "Importer {count} entrées",
+  },
+  "ImportHistory.committing": {
+    "one": "Import de {count} entrée…",
+    "many": "Import de {count} entrées…",
+    "other": "Import de {count} entrées…",
+  },
+  "ImportHistory.committingUncounted": "Import des entrées…",
+  "ImportHistory.committed": {
+    "one": "{count} entrée importée",
+    "many": "{count} entrées importées",
+    "other": "{count} entrées importées",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Supprimer l'entrée de cet import ?",
+    "many": "Supprimer les {count} entrées de cet import ?",
+    "other": "Supprimer les {count} entrées de cet import ?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jour. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+    "many":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jours. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+    "other":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jours. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Supprimer {count} entrée",
+    "many": "Supprimer {count} entrées",
+    "other": "Supprimer {count} entrées",
+  },
+  "ImportHistory.undone": {
+    "one": "{count} entrée supprimée.",
+    "many": "{count} entrées supprimées.",
+    "other": "{count} entrées supprimées.",
+  },
+  "ImportHistory.viewerTitle": "Vous ne pouvez pas importer d'historique ici",
+  "Accounts.importHistory": "Importer depuis une autre application…",
+  "Accounts.importHistoryEmpty": "Ou importez votre historique depuis une autre application",
+  "Search.importHistory": "Importer depuis une autre application",
   "GroupInvitations.viewersOnly":
     "Avec le forfait de ce groupe, les invitations ne peuvent ajouter que des lecteurs. Passez à un forfait payant pour inviter aussi des éditeurs et des administrateurs.",
   "GroupInvitations.copyNow": "Copiez ce lien maintenant. Vous ne pourrez plus le revoir.",

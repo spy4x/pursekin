@@ -298,8 +298,6 @@ export default {
     "Chaque ligne reçoit une catégorie selon son bénéficiaire, et une correspondance dans un autre compte devient un virement",
   "FeatureImport.fact4": "Une seule annulation retire tout l’import",
   "FeatureImport.notYetPdf": "Les relevés PDF et les formats de banque que Pursekin ne connaît pas",
-  "FeatureImport.notYetHistory": "Votre historique depuis Firefly III, YNAB ou Actual Budget",
-  "FeatureImport.notYetPhoneApps": "Les exports CSV d’apps mobiles comme Wallet, Toshl et Spendee",
   "FeatureImport.code": "Lire le code de l’import de relevés",
   "FeatureDeploy.nav": "Auto-hébergement",
   "FeatureDeploy.title": "Tourne sur votre propre serveur",
@@ -694,7 +692,7 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Puis-je reprendre mon historique de Firefly III, YNAB ou Actual Budget ?",
   "FeaturePageImport.historyAnswer":
-    "Pas encore. L’app importe le relevé d’un seul compte à la fois. Un écran pour les exports de ces apps reste à venir.",
+    "Oui. Sur la page Comptes, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Elle prend l’export de Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, avec ses comptes, ses catégories et ses virements.",
   "FeaturePageImport.pdfQuestion": "Puis-je importer un relevé en PDF ?",
   "FeaturePageImport.pdfAnswer":
     "Non. Pursekin refuse les PDF et vous demande le fichier que votre banque exporte en CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",

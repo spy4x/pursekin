@@ -287,8 +287,6 @@ export default {
     "Каждая строка получает категорию по получателю, а пара на другом счёте становится переводом",
   "FeatureImport.fact4": "Одна кнопка отмены убирает весь импорт",
   "FeatureImport.notYetPdf": "Выписки в PDF и форматы банков, которых Pursekin не знает",
-  "FeatureImport.notYetHistory": "Перенос истории из Firefly III, YNAB или Actual Budget",
-  "FeatureImport.notYetPhoneApps": "CSV из мобильных приложений вроде Wallet, Toshl и Spendee",
   "FeatureImport.code": "Код импорта выписок",
   "FeatureDeploy.nav": "Свой сервер",
   "FeatureDeploy.title": "Работает на вашем сервере",
@@ -666,7 +664,7 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Можно ли перенести историю из Firefly III, YNAB или Actual Budget?",
   "FeaturePageImport.historyAnswer":
-    "Пока нет. Приложение импортирует выписку одного счёта за раз. Экран для выгрузок этих приложений ещё впереди.",
+    "Да. На странице «Счета» откройте меню с тремя точками и выберите «Импорт из другого приложения». Он принимает выгрузку Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew или Zenmoney вместе со счетами, категориями и переводами.",
   "FeaturePageImport.pdfQuestion": "Можно ли импортировать выписку в PDF?",
   "FeaturePageImport.pdfAnswer":
     "Нет. Pursekin не принимает PDF и просит файл, который банк выгружает в CSV, OFX, QFX, QIF, CAMT.053 или MT940.",

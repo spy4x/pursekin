@@ -578,6 +578,68 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Categoria padrão",
   "ImportStatement.transferWith": "Transferência com {account}",
   "ImportStatement.transferUnknown": "Salvar como transferência",
+  "ImportHistory.title": "Importar de outro app",
+  "ImportHistory.apps": "Envie o arquivo de exportação de um destes apps:",
+  "ImportHistory.currency": "Moeda da exportação",
+  "ImportHistory.currencyHint":
+    "Só para uma exportação do YNAB ou do Actual Budget, que não informa a moeda. Se ficar vazio, vale a moeda principal da casa. O Firefly III e os apps de celular informam a moeda de cada linha.",
+  "ImportHistory.newRecord": "Nova: {name}",
+  "ImportHistory.fieldKind": "Tipo",
+  "ImportHistory.fieldWholeAmount": "Valor inteiro",
+  "ImportHistory.fieldAccount": "Conta",
+  "ImportHistory.fieldAccountIban": "IBAN da conta",
+  "ImportHistory.fieldAccountType": "Tipo de conta",
+  "ImportHistory.fieldToAccount": "Para a conta",
+  "ImportHistory.fieldToAccountIban": "IBAN da conta de destino",
+  "ImportHistory.fieldToAccountType": "Tipo da conta de destino",
+  "ImportHistory.fieldForeignAmount": "Valor em outra moeda",
+  "ImportHistory.fieldForeignCurrency": "Outra moeda",
+  "ImportHistory.fieldDescription": "Descrição",
+  "ImportHistory.fieldNotes": "Notas",
+  "ImportHistory.fieldLine": "Linha na exportação",
+  "ImportHistory.submit": {
+    "one": "Importar {count} registro",
+    "many": "Importar {count} registros",
+    "other": "Importar {count} registros",
+  },
+  "ImportHistory.committing": {
+    "one": "Importando {count} registro…",
+    "many": "Importando {count} registros…",
+    "other": "Importando {count} registros…",
+  },
+  "ImportHistory.committingUncounted": "Importando os registros…",
+  "ImportHistory.committed": {
+    "one": "{count} registro importado",
+    "many": "{count} registros importados",
+    "other": "{count} registros importados",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Excluir o registro desta importação?",
+    "many": "Excluir os {count} registros desta importação?",
+    "other": "Excluir os {count} registros desta importação?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Eles vão para os lançamentos excluídos, onde qualquer membro do grupo pode restaurá-los por {count} dia. As contas e categorias que esta importação criou também saem, a menos que você as tenha usado desde então.",
+    "many":
+      "Eles vão para os lançamentos excluídos, onde qualquer membro do grupo pode restaurá-los por {count} dias. As contas e categorias que esta importação criou também saem, a menos que você as tenha usado desde então.",
+    "other":
+      "Eles vão para os lançamentos excluídos, onde qualquer membro do grupo pode restaurá-los por {count} dias. As contas e categorias que esta importação criou também saem, a menos que você as tenha usado desde então.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Excluir {count} registro",
+    "many": "Excluir {count} registros",
+    "other": "Excluir {count} registros",
+  },
+  "ImportHistory.undone": {
+    "one": "{count} registro excluído.",
+    "many": "{count} registros excluídos.",
+    "other": "{count} registros excluídos.",
+  },
+  "ImportHistory.viewerTitle": "Você não pode importar histórico aqui",
+  "Accounts.importHistory": "Importar de outro app…",
+  "Accounts.importHistoryEmpty": "Ou importe seu histórico de outro app",
+  "Search.importHistory": "Importar de outro app",
   "GroupInvitations.viewersOnly":
     "No plano deste grupo, os convites só podem adicionar leitores. Mude para um plano pago para convidar editores e administradores também.",
   "GroupInvitations.copyNow": "Copie este link agora. Ele não vai aparecer de novo.",
