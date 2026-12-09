@@ -1,4 +1,6 @@
 import { Buffer } from "node:buffer"
+import { readFile } from "node:fs/promises"
+import { AxeBuilder } from "@axe-core/playwright"
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -12,7 +14,9 @@ import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
  * finds the import in the admin app by its status and counts, without the file's content. A second
  * upload of the same file skips the titles the group has, until the person imports one anyway.
  * Importing a bank statement: an owner opens it from the account's menu, imports and undoes it,
- * and a viewer of the same household gets no upload and no Undo. Importing another app's history:
+ * and a viewer of the same household gets no upload and no Undo. A statement no built-in layout
+ * reads asks for its columns, which the owner answers by keyboard; the next file with that header
+ * skips the question. Importing another app's history:
  * a member opens it from the Accounts page, sees what the save creates by name, and undoes it.
  */
 
@@ -348,8 +352,170 @@ test.describe("importing a bank statement", () => {
       for (const login of [email, viewer]) await cleanup(request, login)
     }
   })
+
+  test("an owner maps an unknown statement's columns by keyboard, and the next file with its header skips the question", async ({ browser, page, request }) => {
+    // Two signed-in devices, two axe runs, a read, a save and a second read.
+    test.setTimeout(180_000)
+    const email = `e2e-statement-map-${uuidV7().slice(-8)}@example.com`
+    let arabic: BrowserContext | null = null
+    try {
+      const signedUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+        headers,
+        data: { email, password },
+      })
+      expect(signedUp.ok(), await signedUp.text()).toBe(true)
+      await signIn(page, email, password)
+      const groupId = uuidV7()
+      const created = await page.request.post(`${apiBase}/api/groups`, {
+        headers,
+        data: { id: groupId, name: `Harbour ${uuidV7().slice(-6)}` },
+      })
+      expect(created.status(), await created.text()).toBe(201)
+      await payForGroup(page.request, apiBase, groupId)
+      const accountId = uuidV7()
+      await call(page, `account.create`, {
+        groupId,
+        id: accountId,
+        name: "Harbour",
+        kind: BANK,
+        currency: "EUR",
+        startingBalance: 100_000,
+      })
+      for (const [name, kind] of [["Food", EXPENSE], ["Pay", INCOME]] as const) {
+        await call(page, `category.create`, {
+          groupId,
+          id: uuidV7(),
+          name,
+          kind,
+          icon: "tag",
+          color: "#3b82f6",
+          parentId: null,
+        })
+      }
+
+      // No built-in profile reads these headers, so the column screen asks, with the guess filled.
+      await page.setViewportSize({ width: 390, height: 800 })
+      const picker = `/imports/new?kind=bank-statement&accountId=${accountId}`
+      await openApp(page, groupId, picker)
+      await chooseCategories(page)
+      await page.locator("input[type=file]").setInputFiles(HARBOUR_CSV)
+      await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+      const importUrl = new URL(page.url()).pathname
+      await expect(page.locator("[data-e2e=import-input-reason]"))
+        .toHaveAttribute("data-reason", "map-columns")
+      const mapper = page.locator("[data-e2e=statement-columns]")
+      await expect(mapper.locator("#statement-columns-dateColumn")).toHaveValue("0")
+      await expect(mapper.locator("#statement-columns-amountColumn")).toHaveValue("3")
+      await expect(mapper.locator("#statement-columns-payeeColumn")).toHaveValue("")
+      expect(await axeViolations(page)).toEqual([])
+
+      // The same screen in Arabic, on a device that chose it.
+      arabic = await browser.newContext({
+        baseURL: test.info().project.use.baseURL,
+        locale: "ar-EG",
+        viewport: { width: 390, height: 800 },
+      })
+      await arabic.addInitScript(() => localStorage.setItem("language", "ar"))
+      const peek = await arabic.newPage()
+      await signIn(peek, email, password)
+      await gotoApp(peek, importUrl, peek.locator("[data-e2e=statement-columns]"))
+      await expect(peek.locator("html")).toHaveAttribute("lang", "ar")
+      await expect(peek.locator("#statement-columns-dateColumn")).toHaveValue("0")
+      expect(await axeViolations(peek)).toEqual([])
+      // Signing in there saved Arabic for the person, the first language their record got; English
+      // comes back for the rest, so the steps below read the English words.
+      await expect(page.locator("html")).toHaveAttribute("lang", "ar")
+      await call(page, `preferences.save`, {
+        version: 1,
+        value: {
+          theme: "system",
+          language: "en",
+          locale: null,
+          timeZone: null,
+          hourCycle: null,
+          firstDay: null,
+          overview: [],
+        },
+      })
+      await expect(page.locator("html")).toHaveAttribute("lang", "en")
+
+      // Keyboard only: each select moves down its options to the column the field reads.
+      await mapper.locator("#statement-columns-payeeColumn").focus()
+      for (
+        const [key, steps] of [["payeeColumn", 2], ["memoColumn", 3], ["balanceColumn", 5]] as const
+      ) {
+        const select = mapper.locator(`#statement-columns-${key}`)
+        await expect(select).toBeFocused()
+        for (let step = 0; step < steps; step++) await page.keyboard.press("ArrowDown")
+        await page.keyboard.press("Tab")
+      }
+      await expect(mapper.locator("#statement-columns-payeeColumn")).toHaveValue("1")
+      await expect(mapper.locator("#statement-columns-memoColumn")).toHaveValue("2")
+      await expect(mapper.locator("#statement-columns-balanceColumn")).toHaveValue("4")
+      await expect(mapper).toContainText("Example Employer")
+      const readAgain = page.locator("[data-e2e=import-read-again]")
+      await readAgain.focus()
+      await page.keyboard.press("Enter")
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+
+      // The answer kept the upload's categories: each row offers its sign's one as the default.
+      const categories = page.locator("[data-e2e=statement-row-category]")
+      await expect(categories).toHaveCount(2)
+      await expect(categories.nth(0).locator("option").first()).toHaveText("Pay (default)")
+      await expect(categories.nth(1).locator("option").first()).toHaveText("Food (default)")
+      const submit = page.locator("[data-e2e=import-submit]")
+      await expect(submit).toHaveText("Import 2 transactions")
+      await submit.click()
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("2 transactions imported")
+
+      // Saving kept the format: a later file with the same header goes straight to its rows.
+      const header = (await readFile(HARBOUR_CSV, "utf8")).split("\n")[0]
+      await openApp(page, groupId, picker)
+      await chooseCategories(page)
+      await page.locator("input[type=file]").setInputFiles({
+        name: "december.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(`${header}\n01.12.2026;Corner Shop;Bread;-3,10;3.412,53\n`),
+      })
+      await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+      await expect(page.locator("[data-e2e=statement-columns]")).toHaveCount(0)
+      await expect(page.locator("[data-e2e=import-submit]")).toHaveText("Import 1 transaction")
+    } finally {
+      await arabic?.close()
+      await cleanup(request, email)
+    }
+  })
 })
 
+/**
+ * An invented bank's export whose headers no built-in profile knows. The path is relative to the
+ * repository root, where Playwright runs (see `newestMigration` in `admin-system.e2e.ts`).
+ */
+const HARBOUR_CSV = `e2e/fixtures/harbour-bank.csv`
+
+/**
+ * Picks Food and Pay as the statement picker's categories. Both arrive with the household's data,
+ * which can re-draw the selects, so each choice is checked to have held.
+ */
+async function chooseCategories(page: Page): Promise<void> {
+  for (const [kind, label] of [["expense", "Food"], ["income", "Pay"]] as const) {
+    const select = page.locator(`[data-e2e=statement-${kind}-category]`)
+    await expect(select.locator("option", { hasText: label })).toHaveCount(1)
+    await select.selectOption({ label })
+    await expect(select.locator("option:checked")).toHaveText(label)
+  }
+}
+
+/** The page's axe-core violations at WCAG 2.1 A and AA plus best practice, as `id: targets`. */
+async function axeViolations(page: Page): Promise<string[]> {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+    .analyze()
+  return result.violations.map((violation) =>
+    `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`
+  )
+}
 /**
  * Wallet by BudgetBakers' export of one month, as `PHONE_APP_EXPORTS` in
  * `libs/server/transactions/history-fixtures.ts` writes it: lunch in Food, a salary, and 100.00
