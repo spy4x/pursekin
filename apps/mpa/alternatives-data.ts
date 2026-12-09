@@ -20,12 +20,29 @@ export interface AlternativeSource {
   href: string
 }
 
-/** One capability of a comparison: a value per product, Pursekin first. */
+/**
+ * One capability of a comparison: a value per product, Pursekin first. A page with one other tool
+ * gives the row one `source`, linked in the table; a page with several gives `sources`, one per
+ * other tool in column order, listed under the table.
+ */
 export interface AlternativeRow {
   capability: string
-  values: readonly [ComparisonValue, ComparisonValue]
+  values: readonly ComparisonValue[]
+  /** On a page with several other tools, it names which tool is the better pick. */
   note?: string
-  source: AlternativeSource
+  source?: AlternativeSource
+  sources?: readonly AlternativeSource[]
+}
+
+/** One other tool of a page that compares several. */
+export interface AlternativeRival {
+  /** The tool's name, as its makers write it. */
+  name: string
+  /**
+   * The column's title, a message with `{name}`, when the name alone could mean something else,
+   * such as "{name} (the Maybe Finance fork)". Absent, the column is the name.
+   */
+  column?: string
 }
 
 /**
@@ -36,8 +53,17 @@ export interface AlternativeRow {
 export interface Alternative {
   /** The page's address: `/alternatives/<slug>`. Never renamed. */
   slug: string
-  /** The other tool's name, as its makers write it: the table's column and the last crumb. */
+  /**
+   * The other tool's name, as its makers write it: the table's column and the last crumb. A page
+   * with several other tools names them all here, for the crumb, and lists them in `competitors`.
+   */
   competitor: string
+  /** The other tools, one column each, when the page compares several. */
+  competitors?: readonly AlternativeRival[]
+  /** The table's title, when "Pursekin and {name}, side by side" reads badly with `competitor`. */
+  caption?: string
+  /** The "Moving from …" heading, when "Moving from {name}" reads badly with `competitor`. */
+  movingTitle?: string
   /** The `<title>`, under 60 characters with " · Pursekin" after it, in the words people search. */
   title: string
   /** The meta description, under 155 characters. */
@@ -119,12 +145,23 @@ const MONARCH = {
 /** Sure's repository: the open-source tracker closest to Pursekin, named on every comparison. */
 const SURE = `https://github.com/we-promise/sure`
 
+/** Sure's own documentation in its repository, the pages each row and answer was read on. */
+const SURE_DOCS = {
+  architecture: `${SURE}/blob/main/docs/llm-guides/architecture.md`,
+  guide: `${SURE}/blob/main/docs/onboarding/guide.md`,
+  imports: `${SURE}/blob/main/docs/api/imports.md`,
+  docker: `${SURE}/blob/main/docs/hosting/docker.md`,
+} as const
+
 /**
- * The comparisons, in the order the hub lists them: the largest search first. Each YNAB and Actual
- * Budget fact was read on that tool's own pages on 2026-11-19 (pursekin#381 has each quote), each
- * Firefly III fact in Firefly III's docs and README on 2026-11-18 (pursekin#107 has each quote),
- * each Monarch Money fact on Monarch's help center, pricing page and terms on 2026-11-29
- * (pursekin#435 has each quote), and each Pursekin row in the app on the day its page was checked.
+ * The comparisons, in the order the hub lists them: the largest search first, then the guide that
+ * compares several tools last, so each feature page's "Coming from …" keeps naming one tool. Each
+ * YNAB and Actual Budget fact was read on that tool's own pages on 2026-11-19 (pursekin#381 has
+ * each quote), each Firefly III fact in Firefly III's docs and README on 2026-11-18 (pursekin#107
+ * has each quote), each Monarch Money fact on Monarch's help center, pricing page and terms on
+ * 2026-11-29 (pursekin#435 has each quote), each fact of the three-tool guide on its tools' own
+ * pages on 2026-12-10 (pursekin#598 has each quote), and each Pursekin row in the app on the day
+ * its page was checked.
  */
 export const ALTERNATIVES: readonly Alternative[] = [
   {
@@ -449,6 +486,135 @@ export const ALTERNATIVES: readonly Alternative[] = [
     features: [`multi-currency`, `self-hosting`],
     checked: `2026-11-29`,
   },
+  {
+    slug: `firefly-iii-vs-actual-budget-vs-sure`,
+    competitor: `Firefly III, Actual Budget, Sure`,
+    competitors: [
+      { name: `Firefly III` },
+      { name: `Actual Budget` },
+      { name: `Sure`, column: `AlternativeFireflyActualSure.sureColumn` },
+    ],
+    caption: `AlternativeFireflyActualSure.caption`,
+    movingTitle: `AlternativeFireflyActualSure.movingTitle`,
+    title: `AlternativeFireflyActualSure.title`,
+    description: `AlternativeFireflyActualSure.description`,
+    h1: `AlternativeFireflyActualSure.h1`,
+    answer: `AlternativeFireflyActualSure.answer`,
+    rows: [
+      {
+        capability: `AlternativeFireflyActualSure.rowCurrencies`,
+        values: [`yes`, `yes`, `no`, `yes`],
+        note: `AlternativeFireflyActualSure.rowCurrenciesNote`,
+        sources: [
+          { label: `AlternativeFirefly.sourceCurrencies`, href: FIREFLY.currencies },
+          { label: `AlternativeActual.sourceCurrencies`, href: ACTUAL.currencies },
+          {
+            label: `AlternativeFireflyActualSure.sourceArchitecture`,
+            href: SURE_DOCS.architecture,
+          },
+        ],
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowTotal`,
+        values: [`yes`, `yes`, `partial`, `yes`],
+        note: `AlternativeFireflyActualSure.rowTotalNote`,
+        sources: [
+          { label: `AlternativeFirefly.sourceRates`, href: FIREFLY.rates },
+          { label: `AlternativeActual.sourceCurrencies`, href: ACTUAL.currencies },
+          {
+            label: `AlternativeFireflyActualSure.sourceArchitecture`,
+            href: SURE_DOCS.architecture,
+          },
+        ],
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowLogins`,
+        values: [`yes`, `no`, `partial`, `yes`],
+        note: `AlternativeFireflyActualSure.rowLoginsNote`,
+        sources: [
+          { label: `AlternativeFirefly.sourceFaq`, href: FIREFLY.faq },
+          { label: `AlternativeActual.sourceMultiUser`, href: ACTUAL.multiUser },
+          {
+            label: `AlternativeFireflyActualSure.sourceArchitecture`,
+            href: SURE_DOCS.architecture,
+          },
+        ],
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowBankSync`,
+        values: [`no`, `partial`, `yes`, `yes`],
+        note: `AlternativeFireflyActualSure.rowBankSyncNote`,
+        sources: [
+          { label: `AlternativeFirefly.sourceImporter`, href: FIREFLY.importer },
+          { label: `AlternativeActual.sourceBankSync`, href: ACTUAL.bankSync },
+          { label: `AlternativeFireflyActualSure.sourceGuide`, href: SURE_DOCS.guide },
+        ],
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowImport`,
+        values: [`yes`, `partial`, `yes`, `yes`],
+        note: `AlternativeFireflyActualSure.rowImportNote`,
+        sources: [
+          { label: `AlternativeFirefly.sourceImporter`, href: FIREFLY.importer },
+          { label: `AlternativeActual.sourceImporting`, href: ACTUAL.importing },
+          { label: `AlternativeFireflyActualSure.sourceImports`, href: SURE_DOCS.imports },
+        ],
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowNoServer`,
+        values: [`no`, `no`, `yes`, `no`],
+        note: `AlternativeFireflyActualSure.rowNoServerNote`,
+        sources: [
+          { label: `AlternativeFirefly.sourceFaq`, href: FIREFLY.faq },
+          { label: `AlternativeActual.sourceInstall`, href: ACTUAL.install },
+          { label: `AlternativeFireflyActualSure.sourceDocker`, href: SURE_DOCS.docker },
+        ],
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowOpenSource`,
+        values: [`yes`, `yes`, `yes`, `yes`],
+        note: `AlternativeFireflyActualSure.rowOpenSourceNote`,
+        sources: [
+          { label: `AlternativeFirefly.sourceReadme`, href: FIREFLY.readme },
+          { label: `AlternativeActual.sourceReadme`, href: ACTUAL.readme },
+          { label: `AlternativeFireflyActualSure.sourceReadme`, href: SURE },
+        ],
+      },
+    ],
+    method: `AlternativeFireflyActualSure.method`,
+    fit: `AlternativeFireflyActualSure.fit`,
+    better: `AlternativeFireflyActualSure.better`,
+    betterLinks: {
+      firefly: FIREFLY.readme,
+      actual: ACTUAL.site,
+      sure: SURE,
+    },
+    moving: `AlternativeFireflyActualSure.moving`,
+    questions: [
+      {
+        id: `faq-household`,
+        question: `AlternativeFireflyActualSure.householdQuestion`,
+        answer: `AlternativeFireflyActualSure.householdAnswer`,
+      },
+      {
+        id: `faq-multiple-currencies`,
+        question: `AlternativeFireflyActualSure.currenciesQuestion`,
+        answer: `AlternativeFireflyActualSure.currenciesAnswer`,
+      },
+      {
+        id: `faq-bring-data`,
+        question: `AlternativeFireflyActualSure.dataQuestion`,
+        answer: `AlternativeFireflyActualSure.dataAnswer`,
+      },
+      {
+        id: `faq-cost`,
+        question: `AlternativeFireflyActualSure.costQuestion`,
+        answer: `AlternativeFireflyActualSure.costAnswer`,
+      },
+    ],
+    features: [`households`, `self-hosting`],
+    checked: `2026-12-10`,
+  },
 ]
 
 /** The hub's address in `language`: `/alternatives`, `/de/alternatives`. */
@@ -478,8 +644,15 @@ export const ALTERNATIVES_UPDATED: string = ALTERNATIVES.map(({ checked }) => ch
  * `method`, `better` and `moving`, which carry links and stay keys for the page's `rich`.
  */
 export function alternativeIn(t: Translator<string>, page: Alternative): Alternative {
+  const source = ({ label, href }: AlternativeSource) => ({ label: t.t(label), href })
   return {
     ...page,
+    competitors: page.competitors?.map(({ name, column }) => ({
+      name,
+      column: column && t.t(column, { name }),
+    })),
+    caption: page.caption && t.t(page.caption),
+    movingTitle: page.movingTitle && t.t(page.movingTitle),
     title: t.t(page.title),
     description: t.t(page.description),
     h1: t.t(page.h1),
@@ -488,7 +661,8 @@ export function alternativeIn(t: Translator<string>, page: Alternative): Alterna
       ...row,
       capability: t.t(row.capability),
       note: row.note && t.t(row.note),
-      source: { ...row.source, label: t.t(row.source.label) },
+      source: row.source && source(row.source),
+      sources: row.sources?.map(source),
     })),
     fit: t.t(page.fit),
     questions: page.questions.map(({ id, question, answer }) => ({
@@ -497,6 +671,11 @@ export function alternativeIn(t: Translator<string>, page: Alternative): Alterna
       answer: t.t(answer),
     })),
   }
+}
+
+/** The other tools of a page, one column each: `competitors`, or else `competitor` alone. */
+export function rivals(page: Alternative): readonly AlternativeRival[] {
+  return page.competitors ?? [{ name: page.competitor }]
 }
 
 /** The hub's title and description in the language of `t`. */

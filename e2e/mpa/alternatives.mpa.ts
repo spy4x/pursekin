@@ -53,6 +53,30 @@ const COMPARISONS = [
       `https://www.monarch.com/pricing`,
     ],
   },
+  {
+    slug: `firefly-iii-vs-actual-budget-vs-sure`,
+    name: `Firefly III, Actual Budget and Sure`,
+    names: [`Firefly III`, `Actual Budget`, `Sure`],
+    checked: `2026-12-10`,
+    sources: [
+      `https://docs.firefly-iii.org/how-to/firefly-iii/features/currencies/`,
+      `https://docs.firefly-iii.org/explanation/financial-concepts/exchange-rates/`,
+      `https://docs.firefly-iii.org/references/faq/firefly-iii/general/`,
+      `https://docs.firefly-iii.org/tutorials/firefly-iii/importing-data/`,
+      `https://github.com/firefly-iii/firefly-iii`,
+      `https://actualbudget.org/docs/budgeting/multi-currency/`,
+      `https://actualbudget.org/docs/config/multi-user/`,
+      `https://actualbudget.org/docs/advanced/bank-sync/`,
+      `https://actualbudget.org/docs/transactions/importing/`,
+      `https://actualbudget.org/docs/install/`,
+      `https://github.com/actualbudget/actual`,
+      `https://github.com/we-promise/sure/blob/main/docs/llm-guides/architecture.md`,
+      `https://github.com/we-promise/sure/blob/main/docs/onboarding/guide.md`,
+      `https://github.com/we-promise/sure/blob/main/docs/api/imports.md`,
+      `https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md`,
+      `https://github.com/we-promise/sure`,
+    ],
+  },
 ]
 /** English and the one right-to-left language: each prefix the pages are checked under. */
 const LANGUAGES = [{ prefix: ``, dir: `ltr` }, { prefix: `/ar`, dir: `rtl` }] as const
@@ -80,16 +104,19 @@ for (const { prefix, dir } of LANGUAGES) {
       }
     })
 
-    for (const { slug, name, sources } of COMPARISONS) {
+    for (const { slug, name, sources, ...comparison } of COMPARISONS) {
       test(`the ${name} page links every fact to its source and fits a 360 px phone`, async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 800 })
         await page.goto(`${prefix}/alternatives/${slug}`)
         await expect(page.locator(`html`)).toHaveAttribute(`dir`, dir)
         await expect(page.getByRole(`heading`, { level: 1 })).toHaveCount(1)
-        await expect(page.locator(`[data-e2e=alternative-answer]`)).toContainText(name)
-        const table = page.locator(`table`)
+        for (const other of comparison.names ?? [name]) {
+          await expect(page.locator(`[data-e2e=alternative-answer]`)).toContainText(other)
+        }
+        // The table, or on a page with several other tools the list under it, links each source.
+        const glance = page.locator(`#glance`)
         for (const href of sources) {
-          await expect(table.locator(`a[href="${href}"]`).first(), href).toBeVisible()
+          await expect(glance.locator(`a[href="${href}"]`).first(), href).toBeVisible()
         }
         // The table scrolls in its own box; the page itself never scrolls sideways.
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

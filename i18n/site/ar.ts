@@ -672,6 +672,7 @@ export default {
   "Alternative.selfHost": "اقرأ دليل الاستضافة الذاتية",
   "Alternative.all": "كل المقارنات",
   "Alternative.notify": "السحابة لم تُفتح بعد. <notify>أعلمني عند افتتاحها</notify>",
+  "Alternative.sources": "المصادر",
   "AlternativeYnab.title": "بديل YNAB يدعم عدة عملات",
   "AlternativeYnab.description":
     "يعتمد YNAB عملة واحدة لكل خطة ميزانية. أما Pursekin فيحتفظ بحساباتك بأي عملة، ويحسب مجموع العملات التي يتوفر لها سعر صرف.",
@@ -855,6 +856,62 @@ export default {
   "AlternativeMonarch.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeMonarch.costAnswer":
     "تبلغ تكلفة خطة Core من Monarch ⁦$99.99⁩ سنويًا أو ⁦$14.99⁩ شهريًا، وخطة Plus ⁦$199.99⁩ سنويًا. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+  "AlternativeFireflyActualSure.title": "Firefly III أم Actual Budget أم Sure",
+  "AlternativeFireflyActualSure.description":
+    "مقارنة Firefly III وActual Budget وSure مع Pursekin: العملات، وتسجيل دخول كل فرد في الأسرة، والمزامنة مع البنك، والاستيراد، بمعلومات موثّقة ومؤرّخة.",
+  "AlternativeFireflyActualSure.h1":
+    "Firefly III أم Actual Budget أم Sure: أي تطبيق مستضاف ذاتيًا يناسبك",
+  "AlternativeFireflyActualSure.answer":
+    "اختر Firefly III للقيد المزدوج، وActual Budget للميزانية بالمظاريف أو لتطبيق يعمل بلا خادم، وSure لحسابات الاستثمار وللمزامنة مع البنك عبر أكبر عدد من المزوّدين. واختر Pursekin إن كانت أموال أسرتك موزعة على عدة عملات، ويسجّل كل فرد الدخول بحساب المستخدم الخاص به، وتستوردون ملفات كشوف الحساب بدل ربط البنك.",
+  "AlternativeFireflyActualSure.sureColumn": "{name} (النسخة المشتقة من Maybe Finance)",
+  "AlternativeFireflyActualSure.caption": "Pursekin وFirefly III وActual Budget وSure جنبًا إلى جنب",
+  "AlternativeFireflyActualSure.movingTitle": "الانتقال من Firefly III أو Actual Budget أو Sure",
+  "AlternativeFireflyActualSure.rowCurrencies": "حسابات بعدة عملات",
+  "AlternativeFireflyActualSure.rowCurrenciesNote":
+    "اختر Firefly III أو Sure أو Pursekin. لا يدعمها Actual Budget بعد.",
+  "AlternativeFireflyActualSure.rowTotal": "مجموع محوَّل إلى عملة رئيسية واحدة",
+  "AlternativeFireflyActualSure.rowTotalNote":
+    "اختر Sure أو Pursekin، أو Firefly III بعد أن تفعّل أسعار الصرف فيه. Actual Budget: حل بديل تجريبي.",
+  "AlternativeFireflyActualSure.rowLogins": "يسجّل كل فرد في الأسرة الدخول بحساب المستخدم الخاص به",
+  "AlternativeFireflyActualSure.rowLoginsNote":
+    "اختر Sure أو Pursekin. Firefly III: تسجيل دخول واحد لكل إدارة مالية. Actual Budget: يتطلب مزوّد OpenID.",
+  "AlternativeFireflyActualSure.rowBankSync": "مزامنة تلقائية مع البنك",
+  "AlternativeFireflyActualSure.rowBankSyncNote":
+    "اختر Sure: تذكر وثائقه أكبر عدد من المزوّدين. Actual Budget: يختلف المزوّدون حسب المنطقة. Firefly III: عبر أداة Data Importer المنفصلة.",
+  "AlternativeFireflyActualSure.rowImport": "استيراد ملفات كشوف الحساب البنكية",
+  "AlternativeFireflyActualSure.rowImportNote":
+    "اختر Pursekin أو Actual Budget: كلاهما يقرأ ملفات CSV وOFX وQIF وCAMT. Firefly III: عبر أداة Data Importer المنفصلة.",
+  "AlternativeFireflyActualSure.rowNoServer": "يعمل بلا خادم",
+  "AlternativeFireflyActualSure.rowNoServerNote":
+    "اختر Actual Budget: يعمل أيضًا وحده في المتصفح أو كتطبيق سطح مكتب.",
+  "AlternativeFireflyActualSure.rowOpenSource": "مجاني ومفتوح المصدر",
+  "AlternativeFireflyActualSure.rowOpenSourceNote":
+    "تعادل. Actual Budget بترخيص MIT، وPursekin وFirefly III وSure بترخيص AGPL-3.0.",
+  "AlternativeFireflyActualSure.sourceArchitecture": "وثائق Sure: البنية",
+  "AlternativeFireflyActualSure.sourceGuide": "وثائق Sure: البدء",
+  "AlternativeFireflyActualSure.sourceImports": "وثائق Sure: الاستيراد",
+  "AlternativeFireflyActualSure.sourceDocker": "وثائق Sure: ‏Docker",
+  "AlternativeFireflyActualSure.sourceReadme": "ملف README لـ Sure",
+  "AlternativeFireflyActualSure.method":
+    "كل معلومة عن Firefly III وActual Budget وSure مأخوذة من وثائق الأداة نفسها أو من ملف README الخاص بها، وروابطها تحت الجدول. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
+  "AlternativeFireflyActualSure.fit":
+    "لا يقدّم Pursekin مزامنة تلقائية مع البنك ولا ميزانية بالمظاريف ولا متابعة للاستثمارات، ويحتاج إلى خادم.",
+  "AlternativeFireflyActualSure.better":
+    "للقيد المزدوج، اختر <firefly>Firefly III</firefly>. وللميزانية بالمظاريف، أو لتطبيق يعمل بلا خادم، اختر <actual>Actual Budget</actual>. ولحسابات الاستثمار والمزامنة مع البنك عبر أكبر عدد من المزوّدين، اختر <sure>Sure</sure>.",
+  "AlternativeFireflyActualSure.moving":
+    "يمكنك أن تنقل سجلك المالي من Firefly III أو Actual Budget معك. في Firefly III، صدِّر معاملاتك في ملف CSV؛ وفي Actual Budget، اختر تصدير البيانات من الإعدادات لتحصل على ملف zip. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف: تنتقل معه حساباتك وفئاتك وتحويلاتك. <import>المزيد عن استيراد سجلك المالي</import>. لا يستطيع Pursekin استيراد ملف تصدير من Sure بعد، لذا لا يمكن نقل سجلك المالي من Sure إلى التطبيق اليوم.",
+  "AlternativeFireflyActualSure.householdQuestion": "أيها يناسب زوجين أو أسرة؟",
+  "AlternativeFireflyActualSure.householdAnswer":
+    "Sure أو Pursekin. ففي كليهما يسجّل كل فرد الدخول بحساب المستخدم الخاص به ويرى حسابات الأسرة. ويحتاج Actual Budget إلى مزوّد OpenID لأكثر من حساب مستخدم واحد، وتقول الأسئلة الشائعة لـ Firefly III إن كل إدارة مالية مقفلة على مستخدم واحد.",
+  "AlternativeFireflyActualSure.currenciesQuestion": "أيها يدعم عدة عملات؟",
+  "AlternativeFireflyActualSure.currenciesAnswer":
+    "Firefly III وSure وPursekin. يحوّل Firefly III إلى عملتك الرئيسية بعد أن تفعّل أسعار الصرف، ويستخدم سعر 1 حين لا يجد سعرًا. ويحوّل Sure إلى عملة الأسرة بأسعار صرف مؤرّخة. وتقول وثائق Actual Budget إنه لا يدعم عدة عملات بعد. ويعرض Pursekin مجموعًا واحدًا ويذكر كل عملة لا سعر صرف لها عنده.",
+  "AlternativeFireflyActualSure.dataQuestion": "هل يمكنني نقل بياناتي إلى Pursekin؟",
+  "AlternativeFireflyActualSure.dataAnswer":
+    "من Firefly III وActual Budget، نعم: في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. ومن Sure، ليس بعد.",
+  "AlternativeFireflyActualSure.costQuestion": "كم تكلفة كل منها؟",
+  "AlternativeFireflyActualSure.costAnswer":
+    "الأربعة مجانية للاستضافة الذاتية. يصدر Firefly III وSure وPursekin بترخيص AGPL-3.0، وActual Budget بترخيص MIT. وستبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
   "ErrorPage.status": "اطّلع على ما يعمل اليوم",
   "HomeHero.notify": "أعلمني",
   "HomeHero.selfHost": "استضف Pursekin بنفسك",

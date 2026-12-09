@@ -697,6 +697,7 @@ export default {
   "Alternative.selfHost": "Read the self-hosting guide",
   "Alternative.all": "All comparisons",
   "Alternative.notify": "The cloud is not open yet. <notify>Hear when it opens</notify>",
+  "Alternative.sources": "Sources",
   "AlternativeYnab.title": "YNAB alternative for multiple currencies",
   "AlternativeYnab.description":
     "YNAB keeps one currency per plan. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
@@ -883,6 +884,64 @@ export default {
   "AlternativeMonarch.costQuestion": "What does each cost?",
   "AlternativeMonarch.costAnswer":
     "Monarch's Core plan costs $99.99 a year or $14.99 a month, and Plus $199.99 a year. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
+  "AlternativeFireflyActualSure.description":
+    "Firefly III, Actual Budget and Sure side by side with Pursekin: currencies, household logins, bank sync and import, with sourced, dated facts.",
+  "AlternativeFireflyActualSure.h1":
+    "Firefly III vs Actual Budget vs Sure: which self-hosted app fits you",
+  "AlternativeFireflyActualSure.answer":
+    "Pick Firefly III for double-entry bookkeeping, Actual Budget for envelope budgeting or an app that runs without a server, and Sure for investment accounts and bank sync with the most providers. Choose Pursekin if your household's money sits in several currencies, each of you signs in with your own login, and you import bank statement files rather than connect your bank.",
+  "AlternativeFireflyActualSure.sureColumn": "{name} (the Maybe Finance fork)",
+  "AlternativeFireflyActualSure.caption":
+    "Pursekin, Firefly III, Actual Budget and Sure, side by side",
+  "AlternativeFireflyActualSure.movingTitle": "Moving from Firefly III, Actual Budget or Sure",
+  "AlternativeFireflyActualSure.rowCurrencies": "Accounts in several currencies",
+  "AlternativeFireflyActualSure.rowCurrenciesNote":
+    "Pick Firefly III, Sure or Pursekin. Actual Budget does not support it yet.",
+  "AlternativeFireflyActualSure.rowTotal": "A total converted to one main currency",
+  "AlternativeFireflyActualSure.rowTotalNote":
+    "Pick Sure or Pursekin, or Firefly III once you turn on its exchange rates. Actual Budget: an experimental workaround.",
+  "AlternativeFireflyActualSure.rowLogins":
+    "Each person in the household signs in with their own login",
+  "AlternativeFireflyActualSure.rowLoginsNote":
+    "Pick Sure or Pursekin. Firefly III: one login per administration. Actual Budget: needs an OpenID provider.",
+  "AlternativeFireflyActualSure.rowBankSync": "Automatic bank sync",
+  "AlternativeFireflyActualSure.rowBankSyncNote":
+    "Pick Sure: its docs list the most providers. Actual Budget: providers differ by region. Firefly III: through its separate Data Importer.",
+  "AlternativeFireflyActualSure.rowImport": "Import bank statement files",
+  "AlternativeFireflyActualSure.rowImportNote":
+    "Pick Pursekin or Actual Budget: each reads CSV, OFX, QIF and CAMT files. Firefly III: through its separate Data Importer.",
+  "AlternativeFireflyActualSure.rowNoServer": "Works without a server",
+  "AlternativeFireflyActualSure.rowNoServerNote":
+    "Pick Actual Budget: it also runs in a browser or a desktop app on its own.",
+  "AlternativeFireflyActualSure.rowOpenSource": "Free and open source",
+  "AlternativeFireflyActualSure.rowOpenSourceNote":
+    "A tie. Actual Budget: MIT. Pursekin, Firefly III and Sure: AGPL-3.0.",
+  "AlternativeFireflyActualSure.sourceArchitecture": "Sure docs: architecture",
+  "AlternativeFireflyActualSure.sourceGuide": "Sure docs: getting started",
+  "AlternativeFireflyActualSure.sourceImports": "Sure docs: imports",
+  "AlternativeFireflyActualSure.sourceDocker": "Sure docs: Docker",
+  "AlternativeFireflyActualSure.sourceReadme": "Sure README",
+  "AlternativeFireflyActualSure.method":
+    "Every Firefly III, Actual Budget and Sure fact comes from that tool's own documentation or README, linked under the table. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeFireflyActualSure.fit":
+    "Pursekin has no automatic bank sync, no envelope budgeting and no investment tracking, and it needs a server.",
+  "AlternativeFireflyActualSure.better":
+    "For double-entry bookkeeping, pick <firefly>Firefly III</firefly>. For envelope budgeting, or an app that runs without a server, pick <actual>Actual Budget</actual>. For investment accounts and bank sync with the most providers, pick <sure>Sure</sure>.",
+  "AlternativeFireflyActualSure.moving":
+    "You can bring your Firefly III or Actual Budget history with you. In Firefly III, export your transactions as a CSV file; in Actual Budget, choose Export data in its settings to get a zip file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. <import>More about importing your history</import>. Pursekin cannot import a Sure export yet, so your Sure history cannot move into the app today.",
+  "AlternativeFireflyActualSure.householdQuestion": "Which one suits a couple or a family?",
+  "AlternativeFireflyActualSure.householdAnswer":
+    "Sure or Pursekin. In both, each person signs in with their own login and sees the household's accounts. Actual Budget needs an OpenID provider for more than one login, and Firefly III's FAQ says each administration is locked to one user.",
+  "AlternativeFireflyActualSure.currenciesQuestion": "Which ones support multiple currencies?",
+  "AlternativeFireflyActualSure.currenciesAnswer":
+    "Firefly III, Sure and Pursekin. Firefly III converts to your primary currency once you turn on exchange rates, and uses a rate of 1 when it has none. Sure converts to the family's currency with dated exchange rates. Actual Budget's docs say it does not support multiple currencies yet. Pursekin shows one total and names any currency it has no exchange rate for.",
+  "AlternativeFireflyActualSure.dataQuestion": "Can I bring my data to Pursekin?",
+  "AlternativeFireflyActualSure.dataAnswer":
+    "From Firefly III and Actual Budget, yes: on Pursekin's Accounts page, open the three-dot menu and choose Import from another app. From Sure, not yet.",
+  "AlternativeFireflyActualSure.costQuestion": "What does each cost?",
+  "AlternativeFireflyActualSure.costAnswer":
+    "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT. Pursekin's cloud will cost $40 a year per household and is not open yet.",
   "ErrorPage.status": "See what works today",
   "HomeHero.notify": "Get notified",
   "HomeHero.selfHost": "Self-host Pursekin",
