@@ -907,7 +907,7 @@ export default {
   "AlternativeMonarch.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeMonarch.costAnswer":
     "El plan Core de Monarch cuesta $99,99 al año o $14,99 al mes, y el Plus $199,99 al año. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube costará $40 al año por hogar y aún no está abierta.",
-  "AlternativeCopilot.title": "Alternativa a Copilot Money para Android y Europa",
+  "AlternativeCopilot.title": "Alternativa a Copilot Money en Android y Europa",
   "AlternativeCopilot.description":
     "Copilot Money es solo para Apple y bancos de EE. UU., en dólares. Pursekin funciona en Android, en Europa y Reino Unido, con cuentas en cualquier moneda.",
   "AlternativeCopilot.h1": "Una alternativa a Copilot Money para Android, Europa y el Reino Unido",
