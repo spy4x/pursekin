@@ -2096,9 +2096,9 @@ CREATE TABLE statement_formats (
     group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
     header_key CHAR(64) NOT NULL,
     profile JSONB NOT NULL,
-    updated_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
     CONSTRAINT statement_formats_group_header_key UNIQUE (group_id, header_key),
     CONSTRAINT statement_formats_header_key_check CHECK (header_key ~ '^[0-9a-f]{64}$')
 );
