@@ -455,6 +455,17 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       ORDER BY created_at, id`,
   },
   {
+    // The bank statement formats the person saved last, in households they still belong to: the
+    // header's key, a hash of its cells, and the columns chosen for it, as JSON text in the CSV.
+    name: `finance_statement_formats`,
+    columns: [`id`, `groupId`, `headerKey`, `profile`, `createdAt`, `updatedAt`],
+    rows: (sql, userId) =>
+      sql`SELECT id, group_id, header_key, profile, created_at, updated_at
+      FROM statement_formats
+      WHERE updated_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, id`,
+  },
+  {
     // What the person did in their groups, by kind and id. `details` and the person acted on are
     // left out: they can name other people.
     name: `group_activity`,
