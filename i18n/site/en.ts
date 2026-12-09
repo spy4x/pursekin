@@ -719,12 +719,11 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB pricing",
   "AlternativeYnab.method":
     "Every YNAB fact comes from YNAB's own website, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeYnab.fit":
-    "Pursekin has no automatic bank sync, no envelope budgeting and no screen for importing bank statements yet.",
+  "AlternativeYnab.fit": "Pursekin has no automatic bank sync and no envelope budgeting.",
   "AlternativeYnab.better":
     "If you budget in one currency, stay on <ynab>YNAB</ynab>. For a free envelope budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeYnab.moving":
-    "Pursekin's app has no screen for importing a YNAB export yet, so you cannot bring your history over from the app today. If your history matters to you, stay on YNAB for now.",
+    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeYnab.currenciesQuestion": "Does YNAB support multiple currencies?",
   "AlternativeYnab.currenciesAnswer":
     "Not in one plan. YNAB's pricing page says you can't use multiple currencies together in a single spending plan, and its help recommends a separate budget for each currency. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
@@ -733,7 +732,7 @@ export default {
     "Yes. Everyone in a Pursekin household signs in with their own login and role, and sees the same accounts. YNAB Together also needs no shared password.",
   "AlternativeYnab.dataQuestion": "Can I bring my YNAB data to Pursekin?",
   "AlternativeYnab.dataAnswer":
-    "Not from the app yet. Pursekin's app has no screen for importing a YNAB export today.",
+    "Yes. Export your budget or a register from YNAB, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeYnab.costQuestion": "What does each cost?",
   "AlternativeYnab.costAnswer":
     "YNAB costs $109 a year, plus tax where applicable. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
@@ -769,11 +768,11 @@ export default {
   "AlternativeActual.method":
     "Every Actual Budget fact comes from Actual Budget's own website, documentation or repository, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
   "AlternativeActual.fit":
-    "Pursekin has no envelope budgeting, no automatic bank sync and no screen for importing bank statements yet, and it needs a server.",
+    "Pursekin has no envelope budgeting and no automatic bank sync, and it needs a server.",
   "AlternativeActual.better":
     "For an envelope budget in one currency, stay on <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeActual.moving":
-    "Pursekin's app has no screen for importing an Actual Budget export yet, so you cannot bring your history over from the app today. If your history matters to you, stay on Actual Budget for now.",
+    "You can bring your Actual Budget history with you. In Actual Budget's settings, choose Export data to get a zip file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. The export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeActual.currenciesQuestion": "Does Actual Budget support multiple currencies?",
   "AlternativeActual.currenciesAnswer":
     "Not yet. Its documentation says it does not support multi-currency, that people are working on it, and describes an experimental workaround with rule templates. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
@@ -782,7 +781,7 @@ export default {
     "No. Pursekin's app has no envelope budgeting today. For envelopes, stay on Actual Budget.",
   "AlternativeActual.dataQuestion": "Can I bring my Actual Budget data to Pursekin?",
   "AlternativeActual.dataAnswer":
-    "Not from the app yet. Pursekin's app has no screen for importing an Actual Budget export today.",
+    "Yes. Choose Export data in Actual Budget's settings, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeActual.costQuestion": "What does each cost?",
   "AlternativeActual.costAnswer":
     "Both are free to self-host. Actual Budget is MIT-licensed and Pursekin is AGPL-3.0. Pursekin's cloud will cost $40 a year per household and is not open yet.",
@@ -816,11 +815,11 @@ export default {
   "AlternativeFirefly.method":
     "Every Firefly III fact comes from Firefly III's own documentation or README, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
   "AlternativeFirefly.fit":
-    "Pursekin is not double-entry accounting, has no automatic bank sync and cannot import bank statements yet.",
+    "Pursekin is not double-entry accounting and has no automatic bank sync.",
   "AlternativeFirefly.better":
     "For double-entry bookkeeping, stay on <firefly>Firefly III</firefly>, or look at <gnucash>GnuCash</gnucash>, <beancount>Beancount</beancount> or <hledger>hledger</hledger>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeFirefly.moving":
-    "Pursekin cannot import a Firefly III export yet, so you cannot move your history into the app today. If your history matters to you, stay on Firefly III for now.",
+    "You can bring your Firefly III history with you. In Firefly III, export your transactions as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it, each amount in its own currency. <import>More about importing your history</import>.",
   "AlternativeFirefly.loginQuestion":
     "Can my partner and I use Firefly III, each with our own login?",
   "AlternativeFirefly.loginAnswer":
@@ -830,7 +829,7 @@ export default {
     "No. In Pursekin an account holds money, a category says why it moved, and a transfer is one record with two sides. For double-entry, stay on Firefly III, or try GnuCash, Beancount or hledger.",
   "AlternativeFirefly.dataQuestion": "Can I bring my Firefly III data to Pursekin?",
   "AlternativeFirefly.dataAnswer":
-    "Not yet. Pursekin cannot import a Firefly III export in the app today.",
+    "Yes. Export your transactions from Firefly III as a CSV file, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeFirefly.costQuestion": "What does each cost?",
   "AlternativeFirefly.costAnswer":
     "Both are free to self-host under AGPL-3.0. Firefly III's FAQ says its maker runs no hosted version. Pursekin's cloud will be a paid plan.",
@@ -868,8 +867,7 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch pricing",
   "AlternativeMonarch.method":
     "Every Monarch Money fact comes from Monarch's own help center, pricing page or terms, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeMonarch.fit":
-    "Pursekin has no automatic bank sync, no investment tracking and no screen for importing bank statements yet.",
+  "AlternativeMonarch.fit": "Pursekin has no automatic bank sync and no investment tracking.",
   "AlternativeMonarch.better":
     "If you live in the US or Canada and want bank sync and investments in one app, stay on <monarch>Monarch Money</monarch>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeMonarch.moving":

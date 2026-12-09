@@ -706,12 +706,11 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB の料金",
   "AlternativeYnab.method":
     "YNAB についての事実は、すべて YNAB 自身のウェブサイトから取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
-  "AlternativeYnab.fit":
-    "Pursekin にはまだ、銀行との自動同期も袋分け予算の機能も、銀行の明細を取り込む画面もありません。",
+  "AlternativeYnab.fit": "Pursekin にはまだ、銀行との自動同期も袋分け予算の機能もありません。",
   "AlternativeYnab.better":
     "1 つの通貨で予算を立てるなら、<ynab>YNAB</ynab> のままがおすすめです。自分でホストできる無料の袋分け予算アプリなら、<actual>Actual Budget</actual> を検討してください。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeYnab.moving":
-    "Pursekin のアプリには、YNAB からエクスポートしたデータを取り込む画面がまだないため、現時点ではアプリから履歴を移せません。履歴が大切な場合は、当面 YNAB を使い続けてください。",
+    "YNAB の履歴はそのまま持ってこられます。YNAB で予算を zip ファイルとして、または口座の取引一覧を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。YNAB のエクスポートには通貨が書かれていないため、インポート時に通貨を尋ねます。空欄のままなら世帯のメイン通貨になります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeYnab.currenciesQuestion": "YNAB は複数通貨に対応していますか？",
   "AlternativeYnab.currenciesAnswer":
     "1 つの予算計画の中では対応していません。YNAB の料金ページには、1 つの支出計画で複数の通貨を一緒に使うことはできないと書かれており、ヘルプでは通貨ごとに別々の予算を作ることをすすめています。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
@@ -720,7 +719,7 @@ export default {
     "はい。Pursekin では、世帯の全員が自分のログインとロールで入り、同じ口座を見られます。YNAB Together も、パスワードを共有せずに使えます。",
   "AlternativeYnab.dataQuestion": "YNAB のデータを Pursekin に移せますか？",
   "AlternativeYnab.dataAnswer":
-    "アプリからはまだ移せません。Pursekin のアプリには、YNAB からエクスポートしたデータを取り込む画面が今のところありません。",
+    "はい。YNAB で予算または口座の取引一覧をエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeYnab.costQuestion": "それぞれの料金は？",
   "AlternativeYnab.costAnswer":
     "YNAB は年 $109 で、該当する場合は別途税金がかかります。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
@@ -755,11 +754,11 @@ export default {
   "AlternativeActual.method":
     "Actual Budget についての事実は、すべて Actual Budget 自身のウェブサイト、ドキュメント、リポジトリから取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
   "AlternativeActual.fit":
-    "Pursekin にはまだ、袋分け予算の機能も銀行との自動同期も、銀行の明細を取り込む画面もありません。また、動かすにはサーバーが必要です。",
+    "Pursekin にはまだ、袋分け予算の機能も銀行との自動同期もありません。また、動かすにはサーバーが必要です。",
   "AlternativeActual.better":
     "1 つの通貨で袋分け予算を使うなら、<actual>Actual Budget</actual> のままがおすすめです。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeActual.moving":
-    "Pursekin のアプリには、Actual Budget からエクスポートしたデータを取り込む画面がまだないため、現時点ではアプリから履歴を移せません。履歴が大切な場合は、当面 Actual Budget を使い続けてください。",
+    "Actual Budget の履歴はそのまま持ってこられます。Actual Budget の設定から、データを zip ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。このエクスポートには通貨が書かれていないため、インポート時に通貨を尋ねます。空欄のままなら世帯のメイン通貨になります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeActual.currenciesQuestion": "Actual Budget は複数通貨に対応していますか？",
   "AlternativeActual.currenciesAnswer":
     "まだ対応していません。Actual Budget のドキュメントには、複数通貨には対応していないこと、対応に取り組んでいる人たちがいることが書かれており、ルールテンプレートを使った実験的な回避策も紹介されています。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
@@ -769,7 +768,7 @@ export default {
     "いいえ。Pursekin のアプリには、今のところ袋分け予算の機能はありません。袋分け予算を使いたいなら、Actual Budget のままがおすすめです。",
   "AlternativeActual.dataQuestion": "Actual Budget のデータを Pursekin に移せますか？",
   "AlternativeActual.dataAnswer":
-    "アプリからはまだ移せません。Pursekin のアプリには、Actual Budget からエクスポートしたデータを取り込む画面が今のところありません。",
+    "はい。Actual Budget の設定からデータをエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeActual.costQuestion": "それぞれの料金は？",
   "AlternativeActual.costAnswer":
     "どちらもセルフホストなら無料です。Actual Budget は MIT ライセンス、Pursekin は AGPL-3.0 です。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
@@ -801,11 +800,11 @@ export default {
   "AlternativeFirefly.method":
     "Firefly III についての事実は、すべて Firefly III 自身のドキュメントか README から取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
   "AlternativeFirefly.fit":
-    "Pursekin は複式簿記の会計ソフトではなく、銀行との自動同期もなく、銀行の明細の取り込みにもまだ対応していません。",
+    "Pursekin は複式簿記の会計ソフトではなく、銀行との自動同期もありません。",
   "AlternativeFirefly.better":
     "複式簿記が必要なら、<firefly>Firefly III</firefly> のままにするか、<gnucash>GnuCash</gnucash>、<beancount>Beancount</beancount>、<hledger>hledger</hledger> を検討してください。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeFirefly.moving":
-    "Pursekin はまだ Firefly III からエクスポートしたデータを取り込めないため、現時点では履歴をアプリに移せません。履歴が大切な場合は、当面 Firefly III を使い続けてください。",
+    "Firefly III の履歴はそのまま持ってこられます。Firefly III で取引を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれ、金額はそれぞれの通貨のまま残ります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeFirefly.loginQuestion": "Firefly III を夫婦で、それぞれ自分のログインで使えますか？",
   "AlternativeFirefly.loginAnswer":
     "今はできません。Firefly III の FAQ によると、帳簿は 1 人のユーザーに固定されているため、夫婦は 1 つのユーザー名とパスワードを共有することになります。共有の仕組みは計画中です。Pursekin なら、それぞれが自分のログインとロールで入り、2 人とも同じ口座を見られます。",
@@ -814,7 +813,7 @@ export default {
     "いいえ。Pursekin では、口座がお金を持ち、カテゴリがお金の動いた理由を表し、振替は 2 つの側を持つ 1 件の記録です。複式簿記が必要なら、Firefly III のままにするか、GnuCash、Beancount、hledger を試してください。",
   "AlternativeFirefly.dataQuestion": "Firefly III のデータを Pursekin に移せますか？",
   "AlternativeFirefly.dataAnswer":
-    "まだできません。現時点では、Firefly III からエクスポートしたデータを Pursekin のアプリに取り込むことはできません。",
+    "はい。Firefly III で取引を CSV ファイルとしてエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeFirefly.costQuestion": "それぞれの料金は？",
   "AlternativeFirefly.costAnswer":
     "どちらも AGPL-3.0 で、セルフホストなら無料です。Firefly III の FAQ によると、開発者はホスティング版を提供していません。Pursekin のクラウドは有料プランになる予定です。",
@@ -852,8 +851,7 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch の料金",
   "AlternativeMonarch.method":
     "Monarch Money に関する情報はすべて、Monarch のヘルプセンター、料金ページ、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
-  "AlternativeMonarch.fit":
-    "Pursekin にはまだ、銀行との自動同期も資産運用の管理も、銀行の明細を取り込む画面もありません。",
+  "AlternativeMonarch.fit": "Pursekin にはまだ、銀行との自動同期も資産運用の管理もありません。",
   "AlternativeMonarch.better":
     "米国かカナダに住んでいて、銀行同期と資産運用を 1 つのアプリで管理したいなら、<monarch>Monarch Money</monarch> を使い続けてください。Pursekin に近いオープンソースのアプリなら、<sure>Sure</sure> がいちばん近い選択肢です。こちらも AGPL-3.0 で、Docker でセルフホストできます。",
   "AlternativeMonarch.moving":
