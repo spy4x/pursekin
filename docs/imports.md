@@ -278,23 +278,31 @@ from the bytes, never the file name.
   expense category, an income category that is not an income category, or a crypto account is
   refused.
 - **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it.
-  Any other CSV is read through the household's saved format for its header, when there is one.
-  Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, header, rows,
-  guess }`: the header key is the SHA-256, in hex, of the header cells after `foldHeader` and the
-  delimiter; `rows` are as many of the first rows as keep the payload within 16 KiB; `guess` is
-  the library's guess as an answer, or `null`. A header too long to fit the payload alone fails
-  the import in words.
+  Any other CSV is read through the person's answer when it names the file's header key, else
+  through the household's saved format for that header, when there is one. Otherwise the import
+  asks with reason `map-columns` and the payload `{ headerKey, header, rows, guess }`: the header
+  key is the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the header
+  is the line the library's guess names, or line 1 when it has none; `rows` are as many of the
+  first rows as keep the payload within 16 KiB; `guess` is the library's guess as an answer, or
+  `null`. A header too long to fit the payload alone fails the import in words. A saved format
+  whose read has rows it cannot read or balances that do not add up asks again, with the saved
+  format as `guess` and a `problem` field holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn` and `decimalMark` (`.` or `,`). Columns count from 0 and differ. A partial answer,
-  a column named twice, or a header key no import of the household waits on with `map-columns`
-  is refused with 400, and so is a column past that import's header. The options request names
-  the import, but the kind's `readOptions` only sees the household, so the header key finds the
-  question. An answer for another header than the file's asks again.
+  `balanceColumn`, `decimalMark` (`.` or `,`) and `headerLine`. Columns count from 0 and differ.
+  `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
+  below preamble lines padded to the header's width; the header key stays the asked one. A header
+  line past the end of the file, or one with fewer cells than a chosen column needs, fails the
+  import in words. A partial answer, a column named twice, or a header key no import of the
+  household waits on with `map-columns` is refused with 400, and so is a column past that import's
+  header. The options request names the import, but the kind's `readOptions` only sees the
+  household, so the header key finds the question. An answer for another header than the file's asks again.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
-  replaces it. Only the household's own formats are read. They are not in the data export or a
+  replaces it. A saved format reads the header on the line where this file has the key's header,
+  unless its answer named another line; then it keeps that line. Only the household's own formats
+  are read. They are not in the data export or a
   move of the household's data.
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
