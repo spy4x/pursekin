@@ -279,9 +279,10 @@ from the bytes, never the file name.
   refused.
 - **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it.
   Any other CSV is read through the household's saved format for its header, when there is one.
-  Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, header, rows,
-  guess }`: the header key is the SHA-256, in hex, of the header cells after `foldHeader` and the
-  delimiter; `rows` are as many of the first rows as keep the payload within 16 KiB; `guess` is
+  Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, headerLine,
+  header, rows, guess }` (`columnQuestionSchema` in `libs/domain/transactions`): the header key is
+  the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; `headerLine` is
+  the header's 1-based line, so a page can name each row's line in the file; `rows` are as many of the first rows as keep the payload within 16 KiB; `guess` is
   the library's guess as an answer, or `null`. A header too long to fit the payload alone fails
   the import in words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
@@ -292,6 +293,13 @@ from the bytes, never the file name.
   is refused with 400, and so is a column past that import's header. The options request names
   the import, but the kind's `readOptions` only sees the household, so the header key finds the
   question. An answer for another header than the file's asks again.
+- **The column screen.** The import page draws the question with the shared `ImportMapper`
+  (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the
+  date order and the number format, a select per field, and the first rows read in the browser as
+  the server will read them, with a sentence for each row that would not read. It starts on the
+  guess, and always carries the upload's account and categories, since the answer replaces the
+  stored options. "Read again" stays off until the date and the amount columns are chosen, each
+  column once.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
   replaces it. Only the household's own formats are read. They are not in the data export or a
