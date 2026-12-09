@@ -33,8 +33,8 @@ import {
   importReadJob,
 } from "@server/imports/import-jobs.ts"
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
+import { MAP_COLUMNS } from "@server/transactions/statement-file.ts"
 import {
-  MAP_COLUMNS,
   SKIP_SAVED_BEFORE,
   SKIP_TRANSFER,
   statementImportKind,

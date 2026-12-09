@@ -6,14 +6,13 @@ import { checkRows, type ImportReadContext, readRows } from "@server/imports/imp
 import {
   type Counterpart,
   counterpartFits,
-  MAP_COLUMNS,
-  statementFormat,
   statementImportKind,
   type StatementOptions,
   type StatementValue,
   takeNearest,
   transferSides,
 } from "./statement-import.ts"
+import { MAP_COLUMNS, statementFormat } from "./statement-file.ts"
 
 const encode = (text: string) => new TextEncoder().encode(text)
 
