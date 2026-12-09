@@ -10,7 +10,7 @@
 import type postgres from "postgres"
 import { type } from "arktype"
 import { IMPORT_INPUT_PAYLOAD_MAX_BYTES, ImportError, ImportStatus } from "@domain/imports"
-import { BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
+import { BANK_STATEMENT_IMPORT_KIND, type ColumnQuestion, MAP_COLUMNS } from "@domain/transactions"
 import {
   type BalanceFailure,
   builtInProfiles,
@@ -55,8 +55,7 @@ const QIF_READ_CURRENCY = `CLF`
 /** The most lines a refusal names. */
 const LINES_NAMED = 10
 
-/** The reason a read asks the person which column holds what (`docs/imports.md`). */
-export const MAP_COLUMNS = `map-columns`
+export { MAP_COLUMNS }
 
 /** A 0-based column in an answer, as text: below 1,000, as a statement profile takes. */
 const COLUMN = /^(0|[1-9][0-9]{0,2})$/
@@ -229,7 +228,7 @@ async function csvProfile(
 }
 
 /**
- * The question {@link MAP_COLUMNS}: the header key, the header's cells, as many of the first rows
+ * The question {@link MAP_COLUMNS}: the header key, the header's line and cells, as many of the first rows
  * as keep the payload within {@link IMPORT_INPUT_PAYLOAD_MAX_BYTES} as JSON, and `guessProfile`'s
  * guess as an answer, or `null`. Only cells of the file, which the uploader already has. A header
  * that alone is past the cap is refused in words.
@@ -239,10 +238,11 @@ function columnQuestion(
   headerKey: string,
   guess: StatementProfile | null,
 ): Result<never, string> | ImportNeedsInput {
-  const payload = {
+  const payload: ColumnQuestion & { rows: string[][] } = {
     headerKey,
+    headerLine: layout.headerLine,
     header: layout.header,
-    rows: [] as string[][],
+    rows: [],
     guess: guess && answerOf(guess, headerKey),
   }
   const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength

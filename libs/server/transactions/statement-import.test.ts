@@ -112,6 +112,7 @@ async function question(text: string, options: StatementOptions = EUR) {
   expect(read.needsInput.reason).toBe(MAP_COLUMNS)
   return read.needsInput.payload as {
     headerKey: string
+    headerLine: number
     header: string[]
     rows: string[][]
     guess: Record<string, string> | null
@@ -137,6 +138,7 @@ function mapped(headerKey: string): StatementOptions {
 Deno.test("statement read: a CSV whose header matches no built-in profile asks for its columns, with its header, rows and a guess", async () => {
   const payload = await question(UNKNOWN)
   expect(payload.headerKey).toMatch(/^[0-9a-f]{64}$/)
+  expect(payload.headerLine).toBe(1)
   expect(payload.header).toEqual([`Datum`, `Text`, `Betrag`, `Saldo`])
   expect(payload.rows).toEqual([
     [`02.01.2026`, `Gehalt`, `2500,00`, `3500,00`],

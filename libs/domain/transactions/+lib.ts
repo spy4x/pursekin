@@ -65,6 +65,25 @@ export const BANK_STATEMENT_IMPORT_KIND: ImportKindLimits = {
   maxRows: 5_000,
 }
 
+/** The reason a bank statement's read asks which column of a CSV holds what (`docs/imports.md`). */
+export const MAP_COLUMNS = `map-columns`
+
+/**
+ * What a read asking {@link MAP_COLUMNS} sends: the header key, the header's 1-based line (absent
+ * from questions asked before it was added), its cells, the first rows, and the guess as option
+ * keys of an answer, or `null`. The server writes it; the import page reads it.
+ */
+export const columnQuestionSchema = type({
+  headerKey: `string`,
+  "headerLine?": `number.integer >= 1`,
+  header: `string[]`,
+  rows: `string[][]`,
+  guess: type({ "[string]": `string` }).or(`null`),
+})
+
+/** A question {@link MAP_COLUMNS} as {@link columnQuestionSchema} reads it. */
+export type ColumnQuestion = typeof columnQuestionSchema.infer
+
 /**
  * The app history import kind's limits: Firefly III's transactions CSV, YNAB's export (the zip or
  * its register CSV), Actual Budget's export zip and the CSV exports of Wallet by BudgetBakers,
