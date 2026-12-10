@@ -627,6 +627,32 @@ export default {
   "ImportStatement.transferUnknown": "Сохранить как перевод",
   "ImportStatement.describeColumns":
     "Pursekin пока не знает столбцы этого банка. Выберите, что в каком столбце. Группа запомнит выбор, и следующий файл с такими столбцами прочитается без вопросов.",
+  "ImportStatement.aiOffer":
+    "Pursekin может спросить у {provider}, что в каком столбце. Перед отправкой вы увидите всё, что уйдёт.",
+  "ImportStatement.aiOfferButton": "Распознать формат с помощью ИИ",
+  "ImportStatement.aiConsentTitle": "Что получит {provider}",
+  "ImportStatement.aiMasking":
+    "Каждая буква в строках заменяется на x, а каждая цифра — на 9. Остаются только названия столбцов.",
+  "ImportStatement.aiSampleLabel": "Образец для {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin прочитает этот файл сам, поэтому {provider} ничего не получит.",
+  "ImportStatement.aiSend": "Отправить образец",
+  "ImportStatement.aiReadFile": "Прочитать файл",
+  "ImportStatement.aiSending": "Отправляем…",
+  "ImportStatement.aiCancel": "Отмена",
+  "ImportStatement.aiRefused":
+    "ИИ разобрал не все строки. Проверьте столбцы ниже и нажмите «Прочитать снова».",
+  "ImportStatement.aiUnusable": "Ответ ИИ не удалось использовать. Выберите столбцы ниже.",
+  "ImportStatement.aiHouseholdLimit":
+    "Ваша семья уже израсходовала лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiServerLimit":
+    "Этот сервер уже израсходовал лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} не ответил, но попытка засчитана в месячный лимит запросов к ИИ. Выберите столбцы ниже или попробуйте позже.",
+  "ImportStatement.aiUnavailable":
+    "Распознавание с помощью ИИ на этом сервере отключено. Выберите столбцы ниже.",
+  "ImportStatement.aiFailed":
+    "Не удалось распознать файл с помощью ИИ. Попробуйте ещё раз или выберите столбцы ниже.",
   "ImportStatement.fieldMoneyOut": "Расход",
   "ImportStatement.fieldMoneyIn": "Приход",
   "ImportStatement.fieldBalance": "Остаток",

@@ -556,6 +556,33 @@ export default {
   "ImportStatement.transferUnknown": "Als Umbuchung speichern",
   "ImportStatement.describeColumns":
     "Pursekin kennt die Spalten dieser Bank noch nicht. Wähle, welche Spalte was enthält. Deine Gruppe merkt sich die Auswahl, damit die nächste Datei mit diesen Spalten ohne Nachfrage gelesen wird.",
+  "ImportStatement.aiOffer":
+    "Pursekin kann {provider} fragen, welche Spalte was enthält. Du siehst genau, was gesendet wird, bevor etwas Pursekin verlässt.",
+  "ImportStatement.aiOfferButton": "Format von KI lesen lassen",
+  "ImportStatement.aiConsentTitle": "Das wird an {provider} gesendet",
+  "ImportStatement.aiMasking":
+    "Jeder Buchstabe in den Zeilen wird zu x und jede Ziffer zu 9. Nur die Spaltennamen bleiben erhalten.",
+  "ImportStatement.aiSampleLabel": "Der Ausschnitt für {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin kann diese Datei selbst lesen, deshalb wird nichts an {provider} gesendet.",
+  "ImportStatement.aiSend": "Ausschnitt senden",
+  "ImportStatement.aiReadFile": "Datei lesen",
+  "ImportStatement.aiSending": "Wird gesendet …",
+  "ImportStatement.aiCancel": "Abbrechen",
+  "ImportStatement.aiRefused":
+    "Mit der Antwort der KI ließen sich nicht alle Zeilen lesen. Prüfe die Spalten unten und wähle dann „Erneut lesen“.",
+  "ImportStatement.aiUnusable":
+    "Die Antwort der KI war nicht brauchbar. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiHouseholdLimit":
+    "Dein Haushalt hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiServerLimit":
+    "Dieser Server hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} hat nicht geantwortet, und der Versuch zählt trotzdem zu den KI-Lesevorgängen dieses Monats. Wähle die Spalten unten selbst oder versuche es später noch einmal.",
+  "ImportStatement.aiUnavailable":
+    "Das Lesen per KI ist auf diesem Server ausgeschaltet. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiFailed":
+    "Das Lesen per KI hat nicht geklappt. Versuche es noch einmal oder wähle die Spalten unten selbst.",
   "ImportStatement.fieldMoneyOut": "Ausgang",
   "ImportStatement.fieldMoneyIn": "Eingang",
   "ImportStatement.fieldBalance": "Kontostand",

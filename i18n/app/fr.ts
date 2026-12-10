@@ -603,6 +603,33 @@ export default {
   "ImportStatement.transferUnknown": "Enregistrer comme virement",
   "ImportStatement.describeColumns":
     "Pursekin ne connaît pas encore les colonnes de cette banque. Choisissez ce que contient chaque colonne. Votre groupe garde ce choix : le prochain fichier avec ces colonnes sera lu sans rien vous demander.",
+  "ImportStatement.aiOffer":
+    "Pursekin peut demander à {provider} ce que contient chaque colonne. Vous voyez exactement ce qui sera envoyé avant que rien ne parte.",
+  "ImportStatement.aiOfferButton": "Laisser l’IA lire le format",
+  "ImportStatement.aiConsentTitle": "Ce qui sera envoyé à {provider}",
+  "ImportStatement.aiMasking":
+    "Chaque lettre des lignes devient x et chaque chiffre 9 ; seuls les noms de colonnes restent.",
+  "ImportStatement.aiSampleLabel": "L’extrait pour {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin sait lire ce fichier tout seul : rien n’est envoyé à {provider}.",
+  "ImportStatement.aiSend": "Envoyer cet extrait",
+  "ImportStatement.aiReadFile": "Lire le fichier",
+  "ImportStatement.aiSending": "Envoi en cours…",
+  "ImportStatement.aiCancel": "Annuler",
+  "ImportStatement.aiRefused":
+    "La réponse de l’IA n’a pas permis de lire toutes les lignes. Vérifiez les colonnes ci-dessous, puis appuyez sur « Relire ».",
+  "ImportStatement.aiUnusable":
+    "La réponse de l’IA est inutilisable. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiHouseholdLimit":
+    "Votre foyer a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiServerLimit":
+    "Ce serveur a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} n’a pas répondu, et cet essai compte dans les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous, ou réessayez plus tard.",
+  "ImportStatement.aiUnavailable":
+    "La lecture par IA est désactivée sur ce serveur. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiFailed":
+    "La lecture par IA n’a pas abouti. Réessayez, ou choisissez les colonnes ci-dessous.",
   "ImportStatement.fieldMoneyOut": "Sorties",
   "ImportStatement.fieldMoneyIn": "Entrées",
   "ImportStatement.fieldBalance": "Solde",

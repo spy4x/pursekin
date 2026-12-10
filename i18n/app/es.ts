@@ -585,6 +585,33 @@ export default {
   "ImportStatement.transferUnknown": "Guardar como transferencia",
   "ImportStatement.describeColumns":
     "Pursekin aún no conoce las columnas de este banco. Elige qué contiene cada columna. Tu grupo guarda la elección, así que el próximo archivo con estas columnas se lee sin preguntar.",
+  "ImportStatement.aiOffer":
+    "Pursekin puede preguntar a {provider} qué contiene cada columna. Antes de enviar nada, verás exactamente qué se envía.",
+  "ImportStatement.aiOfferButton": "Dejar que la IA lea el formato",
+  "ImportStatement.aiConsentTitle": "Lo que se enviará a {provider}",
+  "ImportStatement.aiMasking":
+    "Cada letra de las filas se convierte en x y cada dígito en 9; solo se mantienen los nombres de las columnas.",
+  "ImportStatement.aiSampleLabel": "La muestra para {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin puede leer este archivo por sí solo, así que no se envía nada a {provider}.",
+  "ImportStatement.aiSend": "Enviar esta muestra",
+  "ImportStatement.aiReadFile": "Leer el archivo",
+  "ImportStatement.aiSending": "Enviando…",
+  "ImportStatement.aiCancel": "Cancelar",
+  "ImportStatement.aiRefused":
+    "Con la respuesta de la IA no se pudieron leer todas las filas. Revisa las columnas de abajo y pulsa «Leer de nuevo».",
+  "ImportStatement.aiUnusable":
+    "No se pudo usar la respuesta de la IA. Elige las columnas de abajo.",
+  "ImportStatement.aiHouseholdLimit":
+    "Tu hogar ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiServerLimit":
+    "Este servidor ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} no respondió, y el intento cuenta para las lecturas con IA de este mes. Elige las columnas de abajo o inténtalo de nuevo más tarde.",
+  "ImportStatement.aiUnavailable":
+    "La lectura con IA está desactivada en este servidor. Elige las columnas de abajo.",
+  "ImportStatement.aiFailed":
+    "La lectura con IA no se completó. Inténtalo de nuevo o elige las columnas de abajo.",
   "ImportStatement.fieldMoneyOut": "Salidas",
   "ImportStatement.fieldMoneyIn": "Entradas",
   "ImportStatement.fieldBalance": "Saldo",
