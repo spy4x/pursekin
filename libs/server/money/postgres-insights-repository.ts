@@ -8,20 +8,41 @@ import type {
 } from "@domain/insights"
 
 /**
- * The key of the transaction-scoped advisory lock every review's count takes, so the server's
- * monthly total is read and raised by one review at a time. Any fixed number works; this one is
- * the issue's.
+ * Where an AI feature's monthly counts live: the table, its count column, and the key of the
+ * transaction-scoped advisory lock every count of it takes, so the server's monthly total is read
+ * and raised by one call at a time. Any fixed lock number works; the review's is its issue's.
  */
-const COUNT_LOCK = 111_0001
+export interface AiCountTable {
+  table: string
+  column: string
+  lock: number
+}
+
+/** The household review's counts. */
+export const AI_REVIEW_COUNTS: AiCountTable = {
+  table: `ai_review_counts`,
+  column: `reviews`,
+  lock: 111_0001,
+}
+
+/** The AI statement read's counts. */
+export const AI_IMPORT_COUNTS: AiCountTable = {
+  table: `ai_import_counts`,
+  column: `reads`,
+  lock: 101_0001,
+}
 
 /**
- * The review's monthly counts in `ai_review_counts`. A reservation locks the counts, reads the
- * household's and the server's count for the month, and adds one only when both are under their
- * caps, all in one transaction: two reviews at once cannot both take the last slot. A count is
+ * An AI feature's monthly counts, the review's by default. A reservation locks the counts, reads
+ * the household's and the server's count for the month, and adds one only when both are under
+ * their caps, all in one transaction: two calls at once cannot both take the last slot. A count is
  * never given back.
  */
 export class PostgresAiReviewCounter implements AiReviewCounter {
-  constructor(private readonly sql: postgres.Sql) {}
+  constructor(
+    private readonly sql: postgres.Sql,
+    private readonly counts: AiCountTable = AI_REVIEW_COUNTS,
+  ) {}
 
   async reserve(
     groupId: string,
@@ -29,19 +50,21 @@ export class PostgresAiReviewCounter implements AiReviewCounter {
     caps: { perHousehold: number; server: number },
   ): Promise<`ok` | `household` | `server`> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      await transaction`SELECT pg_advisory_xact_lock(${COUNT_LOCK})`
+      const table = transaction(this.counts.table)
+      const column = transaction(this.counts.column)
+      await transaction`SELECT pg_advisory_xact_lock(${this.counts.lock})`
       const [row] = await transaction<{ household: number; server: number }[]>`
         SELECT
-          COALESCE(sum(reviews) FILTER (WHERE group_id = ${groupId}), 0)::int AS household,
-          COALESCE(sum(reviews), 0)::int AS server
-        FROM ai_review_counts WHERE month = ${month}::date
+          COALESCE(sum(${column}) FILTER (WHERE group_id = ${groupId}), 0)::int AS household,
+          COALESCE(sum(${column}), 0)::int AS server
+        FROM ${table} WHERE month = ${month}::date
       `
       if (row.household >= caps.perHousehold) return `household`
       if (row.server >= caps.server) return `server`
       await transaction`
-        INSERT INTO ai_review_counts (group_id, month, reviews)
+        INSERT INTO ${table} (group_id, month, ${column})
         VALUES (${groupId}, ${month}::date, 1)
-        ON CONFLICT (group_id, month) DO UPDATE SET reviews = ai_review_counts.reviews + 1
+        ON CONFLICT (group_id, month) DO UPDATE SET ${column} = ${table}.${column} + 1
       `
       return `ok`
     })
