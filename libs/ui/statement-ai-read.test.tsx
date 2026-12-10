@@ -141,6 +141,11 @@ function query(selector: string): HTMLElement | null {
   return document.querySelector(selector) as HTMLElement | null
 }
 
+/** Whether anything matches; a boolean, so a failing check never prints a DOM node. */
+function shows(selector: string): boolean {
+  return query(selector) !== null
+}
+
 function find<T extends HTMLElement = HTMLElement>(selector: string): T {
   const element = query(selector)
   if (!element) throw new Error(`nothing matches ${selector}`)
@@ -172,9 +177,9 @@ describe(`when the AI read is offered`, () => {
   it(`shows only the column choice when the server has no AI provider`, async () => {
     const { aiProvider: _, ...noProvider } = QUESTION
     await page(noProvider, port().ai)
-    expect(query(`[data-e2e=statement-ai]`)).toBeNull()
-    expect(buttonNamed(`Let AI read the format`)).toBeUndefined()
-    expect(query(`[data-e2e=statement-columns]`)).not.toBeNull()
+    expect(shows(`[data-e2e=statement-ai]`)).toBe(false)
+    expect(buttonNamed(`Let AI read the format`) === undefined).toBe(true)
+    expect(shows(`[data-e2e=statement-columns]`)).toBe(true)
   })
 
   it(`offers the AI read, naming the provider, when the question names one`, async () => {
@@ -183,7 +188,7 @@ describe(`when the AI read is offered`, () => {
       `Pursekin can ask deepseek which column holds what. You see exactly what is sent before anything leaves.`,
     )
     expect(buttonNamed(`Let AI read the format`)?.disabled).toBe(false)
-    expect(query(`[data-e2e=statement-columns]`)).not.toBeNull()
+    expect(shows(`[data-e2e=statement-columns]`)).toBe(true)
   })
 
   it(`disables the offer while the page is offline`, async () => {
@@ -217,7 +222,7 @@ describe(`the consent panel`, () => {
     })
     await page(QUESTION, ai)
     await press(`Let AI read the format`)
-    expect(query(`[data-e2e=statement-ai-sample]`)).toBeNull()
+    expect(shows(`[data-e2e=statement-ai-sample]`)).toBe(false)
     expect(find(`[data-e2e=statement-ai-consent]`).textContent).toContain(
       `Pursekin can read this file on its own, so nothing is sent to deepseek.`,
     )
@@ -231,7 +236,7 @@ describe(`the consent panel`, () => {
     await page(QUESTION, ai)
     await press(`Let AI read the format`)
     await press(`Cancel`)
-    expect(query(`[data-e2e=statement-ai-consent]`)).toBeNull()
+    expect(shows(`[data-e2e=statement-ai-consent]`)).toBe(false)
     expect(calls.send).toBe(0)
     expect(document.activeElement).toBe(buttonNamed(`Let AI read the format`))
   })
@@ -263,7 +268,7 @@ describe(`sending the sample`, () => {
     await press(`Let AI read the format`)
     await press(`Send this sample`)
     expect(calls.send).toBe(1)
-    expect(query(`[data-e2e=statement-ai-consent]`)).toBeNull()
+    expect(shows(`[data-e2e=statement-ai-consent]`)).toBe(false)
     expect(notice()).toBeNull()
   })
 
@@ -275,7 +280,7 @@ describe(`sending the sample`, () => {
     expect(value().dateColumn).toBeUndefined()
     await press(`Let AI read the format`)
     await press(`Send this sample`)
-    expect(query(`[data-e2e=statement-ai-consent]`)).toBeNull()
+    expect(shows(`[data-e2e=statement-ai-consent]`)).toBe(false)
     expect({
       dateColumn: value().dateColumn,
       amountColumn: value().amountColumn,
@@ -329,7 +334,7 @@ describe(`when the AI read is refused`, () => {
       await press(`Let AI read the format`)
       await press(`Send this sample`)
       expect(notice()).toBe(sentence)
-      expect(query(`[data-e2e=statement-ai-consent]`)).toBeNull()
+      expect(shows(`[data-e2e=statement-ai-consent]`)).toBe(false)
       expect(find<HTMLFieldSetElement>(`[data-e2e=statement-columns]`).disabled).toBe(false)
     })
   }
@@ -340,7 +345,7 @@ describe(`when the AI read is refused`, () => {
     })
     await page(QUESTION, ai)
     await press(`Let AI read the format`)
-    expect(buttonNamed(`Let AI read the format`)).toBeUndefined()
+    expect(buttonNamed(`Let AI read the format`) === undefined).toBe(true)
     expect(notice()).toBe(`AI reading is turned off on this server. Choose the columns below.`)
   })
 
