@@ -22,7 +22,7 @@ import {
   alternativePath,
   alternativesPath,
   rivals,
-} from "../../../alternatives-data.ts"
+} from "../../../alternatives.ts"
 import { CONTACT_EMAIL } from "../../../brand.ts"
 import { featurePage, featurePageIn, featurePath } from "../../../features-data.tsx"
 import { localePath, siteTranslator } from "../../../languages.ts"

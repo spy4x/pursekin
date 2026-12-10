@@ -7,13 +7,8 @@ import { handler as hub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as comparison } from "./routes/[[lang]]/alternatives/[slug].tsx"
 import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
 import { planPrice } from "./routes/[[lang]]/pricing.tsx"
-import {
-  alternativeIn,
-  alternativePath,
-  ALTERNATIVES as KEYED,
-  ALTERNATIVES_UPDATED,
-  rivals,
-} from "./alternatives-data.ts"
+import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED, rivals } from "./alternatives.ts"
+import { ALTERNATIVES as KEYED } from "./alternatives-data.ts"
 import { featurePath } from "./features-data.tsx"
 import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
