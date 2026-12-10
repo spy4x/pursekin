@@ -280,13 +280,15 @@ from the bytes, never the file name.
 - **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it.
   Any other CSV is read through the person's answer when it names the file's header key, else
   through the household's saved format for that header, when there is one. Otherwise the import
-  asks with reason `map-columns` and the payload `{ headerKey, header, rows, guess }`: the header
-  key is the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the header
-  is the line the library's guess names, or line 1 when it has none; `rows` are as many of the
-  first rows as keep the payload within 16 KiB; `guess` is the library's guess as an answer, or
-  `null`. A header too long to fit the payload alone fails the import in words. A saved format
-  whose read has rows it cannot read or balances that do not add up asks again, with the saved
-  format as `guess` and a `problem` field holding the refusal's words.
+  asks with reason `map-columns` and the payload `{ headerKey, headerLine, header, rows, guess }`
+  (`columnQuestionSchema` in `libs/domain/transactions`): the header key is the SHA-256, in hex, of
+  the header cells after `foldHeader` and the delimiter; the header is the line the library's guess
+  names, or line 1 when it has none, and `headerLine` is that line, counted from 1, so a page can
+  name each row's line in the file; `rows` are as many of the first rows as keep the payload within
+  16 KiB; `guess` is the library's guess as an answer, or `null`. A header too long to fit the
+  payload alone fails the import in words. A saved format whose read has rows it cannot read or
+  balances that do not add up asks again, with the saved format as `guess` and a `problem` field
+  holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
@@ -297,7 +299,15 @@ from the bytes, never the file name.
   import in words. A partial answer, a column named twice, or a header key no import of the
   household waits on with `map-columns` is refused with 400, and so is a column past that import's
   header. The options request names the import, but the kind's `readOptions` only sees the
-  household, so the header key finds the question. An answer for another header than the file's asks again.
+  household, so the header key finds the question. An answer for another header than the file's
+  asks again.
+- **The column screen.** The import page draws the question with the shared `ImportMapper`
+  (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the
+  date order and the number format, a select per field, and the first rows read in the browser as
+  the server will read them, with a sentence for each row that would not read. It starts on the
+  guess, without its `headerLine`, since it answers on the asked line, and always carries the upload's account and categories, since the answer replaces the
+  stored options. "Read again" stays off until the date and the amount columns are chosen, each
+  column once.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
   replaces it. A saved format reads the header on the line where this file has the key's header,
