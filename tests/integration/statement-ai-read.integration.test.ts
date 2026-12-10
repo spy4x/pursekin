@@ -416,6 +416,23 @@ Deno.test(`statement AI read: a viewer, a removed member and another household's
   })
 })
 
+Deno.test(`statement AI read: the owner of another household naming this import under their own household gets NOT_FOUND, and nothing is counted or called`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const other = await household(sql)
+    const llm = provider()
+    const a = api(sql, llm.fetch)
+    const read = await uploaded(sql, a, h)
+    // An owner may act on any import of their own household, so only the household scope stops this.
+    expect(await codeOf(() => sample(a, other, read.id, other.owner))).toMatch(/NOT_FOUND$/)
+    expect(await codeOf(() => send(a, other, read.id, other.owner))).toMatch(/NOT_FOUND$/)
+    expect(llm.sent).toEqual([])
+    expect(await counted(sql, other.groupId)).toBe(0)
+    expect(await counted(sql, h.groupId)).toBe(0)
+    await stillAsks(sql, a, h, read.id)
+  })
+})
+
 Deno.test(`statement AI read: a member whose role may not add entries is refused before any count, even on an import they can see`, async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
