@@ -551,6 +551,32 @@ export default {
   "ImportStatement.transferUnknown": "Save as a transfer",
   "ImportStatement.describeColumns":
     "Pursekin doesn't know this bank's columns yet. Choose which column holds what. Your group keeps the choice, so the next file with these columns is read without asking.",
+  "ImportStatement.aiOffer":
+    "Pursekin can ask {provider} which column holds what. You see exactly what is sent before anything leaves.",
+  "ImportStatement.aiOfferButton": "Let AI read the format",
+  "ImportStatement.aiConsentTitle": "What will be sent to {provider}",
+  "ImportStatement.aiMasking":
+    "Every letter in the rows becomes x and every digit 9; only the column names stay.",
+  "ImportStatement.aiSampleLabel": "The sample for {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin can read this file on its own, so nothing is sent to {provider}.",
+  "ImportStatement.aiSend": "Send this sample",
+  "ImportStatement.aiReadFile": "Read the file",
+  "ImportStatement.aiSending": "Sending…",
+  "ImportStatement.aiCancel": "Cancel",
+  "ImportStatement.aiRefused":
+    'The AI\'s answer did not read every row. Check the columns below, then press "Read again".',
+  "ImportStatement.aiUnusable": "The AI's answer could not be used. Choose the columns below.",
+  "ImportStatement.aiHouseholdLimit":
+    "Your household has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiServerLimit":
+    "This server has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.",
+  "ImportStatement.aiUnavailable":
+    "AI reading is turned off on this server. Choose the columns below.",
+  "ImportStatement.aiFailed":
+    "The AI read did not go through. Try again, or choose the columns below.",
   "ImportStatement.fieldMoneyOut": "Money out",
   "ImportStatement.fieldMoneyIn": "Money in",
   "ImportStatement.fieldBalance": "Balance",
