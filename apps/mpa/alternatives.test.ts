@@ -104,7 +104,7 @@ describe("the comparison pages", () => {
       "YNAB": [`ynab.com`],
       "Monarch Money": [`monarch.com`],
       "Copilot Money": [`copilot.money`],
-      "Zenmoney": [`zenmoney.ru`, `zenmoney.app`],
+      "Zenmoney": [`zenmoney.ru`],
       "CoinKeeper": [`coinkeeper.me`],
     }
     /** The host of `href`, followed by the account on GitHub. */
@@ -454,6 +454,13 @@ describe("the comparison pages", () => {
     expect(english.t(`AlternativeCoinkeeper.moving`)).toContain(
       `Pursekin cannot import a CoinKeeper export yet`,
     )
+  })
+
+  it("says on the Zenmoney page that Zenmoney's free plan syncs banks, citing its AI page", () => {
+    const page = ALTERNATIVES.find(({ slug }) => slug === `zenmoney-alternative`)
+    const row = page?.rows.find(({ note }) => note?.includes(`banks`))
+    expect(row?.source?.href).toBe(`https://zenmoney.ru/ai/`)
+    expect(row?.note).toContain(`on its free plan`)
   })
 
   it("answers “Zenmoney or CoinKeeper?” on both the Zenmoney and the CoinKeeper page, in every language", () => {

@@ -964,7 +964,7 @@ export default {
   "AlternativeZenmoney.answer":
     "ابقَ على Zenmoney إذا أردت مزامنة بنوكك تلقائيًا، في روسيا أو خارجها، وتطبيقًا من App Store أو Google Play. واختر Pursekin إذا كانت أموال أسرتك موزعة على عدة عملات، ويدخل كل فرد منكم بحسابه الخاص، وتريد تطبيقًا مفتوح المصدر على خادمك الخاص، مع استيراد سجلك المالي من Zenmoney.",
   "AlternativeZenmoney.rowBankSyncNote":
-    "Zenmoney: أي بنك من أكثر من 3300 بنك حول العالم، مع اشتراكه المدفوع.",
+    "Zenmoney: تُزامِن خطته المجانية بنوك الشريحة الناطقة بالروسية، باستثناء البنوك المخصّصة للشركات؛ أما البنوك الأوروبية فتحتاج إلى خطته المدفوعة.",
   "AlternativeZenmoney.rowApps": "تطبيقات في App Store وGoogle Play",
   "AlternativeZenmoney.rowAppsNote": "Pursekin ليس في المتاجر بعد، ويُثبَّت من متصفح هاتفك.",
   "AlternativeZenmoney.rowComputer": "يعمل على الحاسوب، في المتصفح",
@@ -979,9 +979,9 @@ export default {
   "AlternativeZenmoney.method":
     "كل معلومة عن Zenmoney مأخوذة من موقعه أو نسخة الويب منه أو اتفاقية المستخدم الخاصة به، ومربوطة في صفها. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
   "AlternativeZenmoney.fit":
-    "لا يوفّر Pursekin مزامنة تلقائية مع البنوك، ولا تطبيقات في المتاجر بعد، ولا مساعد ذكاء اصطناعي.",
+    "يناسب Pursekin أسرة لديها أموال بعدة عملات وتريد تطبيقًا مفتوح المصدر على خادمها الخاص. لا يوفّر مزامنة تلقائية مع البنوك، ولا تطبيقات في المتاجر بعد، ولا مساعد ذكاء اصطناعي.",
   "AlternativeZenmoney.better":
-    "إذا أردت مزامنة بنوكك تلقائيًا، في روسيا أو خارجها، فابقَ على <zenmoney>Zenmoney</zenmoney>: خطته المدفوعة تربط أي بنك من أكثر من 3300 بنك حول العالم، وتطبيقاته في App Store وGoogle Play. وإذا كنت تتعامل مع بنوك روسية فقط مثل Sberbank أو T-Bank، فإن <coinkeeper>CoinKeeper</coinkeeper> يستورد معاملاتك منها أيضًا.",
+    "إذا أردت مزامنة بنوكك تلقائيًا، فابقَ على <zenmoney>Zenmoney</zenmoney>: خطته المجانية تُزامِن بالفعل بنوك الشريحة الناطقة بالروسية، وتضيف خطته المدفوعة البنوك الأوروبية، وتطبيقاته موجودة في App Store وGoogle Play. ويستورد <coinkeeper>CoinKeeper</coinkeeper> أيضًا معاملاتك من Sberbank وT-Bank وبنوك روسية أخرى، لكن في خطته المدفوعة Platinum فقط.",
   "AlternativeZenmoney.moving":
     "يمكنك أن تنقل سجلك المالي من Zenmoney معك. في Zenmoney، صدِّر معاملاتك ملفَّ CSV. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف: تنتقل معه حساباتك وفئاتك وتحويلاتك، وكل مبلغ بعملته. <import>المزيد عن استيراد سجلك المالي</import>.",
   "AlternativeZenmoney.computerQuestion": "هل يمكنني استخدام Pursekin على حاسوبي؟",
@@ -989,15 +989,15 @@ export default {
     "نعم. يعمل Pursekin في المتصفح على الحاسوب أو الهاتف، وإذا ثبّته من المتصفح فإنه يفتح دون اتصال. ولدى Zenmoney أيضًا نسخة ويب.",
   "AlternativeZenmoney.abroadQuestion": "هل يعمل Pursekin مع بنوك خارج روسيا؟",
   "AlternativeZenmoney.abroadAnswer":
-    "لا يتصل Pursekin بأي بنك، لا في روسيا ولا في غيرها. تنزّل من بنكك كشف حساب بصيغة CSV أو OFX أو QIF أو CAMT.053 أو MT940 وتستورده، فيصلح أي بنك يوفّر ذلك. أما Zenmoney فيربط بنوكًا في بلدان كثيرة ضمن خطته المدفوعة.",
+    "لا يتصل Pursekin بأي بنك، لا في روسيا ولا في غيرها. تنزّل من بنكك كشف حساب بصيغة CSV أو OFX أو QIF أو CAMT.053 أو MT940 وتستورده، فيصلح أي بنك يوفّر ذلك. أما Zenmoney فيُزامِن بنوك الشريحة الناطقة بالروسية في خطته المجانية، والبنوك الأوروبية في خطته المدفوعة.",
   "AlternativeZenmoney.dataQuestion": "هل يمكنني نقل بياناتي من Zenmoney إلى Pursekin؟",
   "AlternativeZenmoney.dataAnswer":
     "نعم. صدِّر معاملاتك من Zenmoney ملفَّ CSV، ثم في صفحة الحسابات في Pursekin افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. تنتقل معه حساباتك وفئاتك وتحويلاتك.",
   "AlternativeZenmoney.versusQuestion": "Zenmoney أم CoinKeeper؟",
   "AlternativeZenmoney.versusAnswer":
-    "لكليهما تطبيقات لـ iPhone وAndroid، وخطة مجانية، ومزامنة مع البنوك في خطة مدفوعة. يربط Zenmoney بنوكًا في بلدان كثيرة. أما CoinKeeper فلا يستورد إلا من البنوك الروسية التي يذكرها، وفي خطة Platinum PLUS يتشارك ما يصل إلى خمسة أشخاص ميزانية واحدة. إذا كنت تعيش خارج روسيا، فـ Zenmoney أنسب لك. وإذا كنت تفضّل استيراد كشوف الحساب على ربط بنك، وتريد تطبيقًا مفتوح المصدر لعملات أسرتك، فاختر Pursekin.",
+    "لكليهما تطبيقات لـ iPhone وAndroid وخطة مجانية. تُزامِن خطة Zenmoney المجانية بنوك الشريحة الناطقة بالروسية، باستثناء البنوك المخصّصة للشركات، وتضيف خطته المدفوعة البنوك الأوروبية. أما CoinKeeper فيستورد من البنوك الروسية التي يذكرها في خطته المدفوعة Platinum، وفي خطة Platinum PLUS يقرأ أيضًا كشف حساب بصيغة PDF أو لقطة شاشة من البنك، ويتشارك فيها ما يصل إلى خمسة أشخاص ميزانية واحدة. إذا أردت مزامنة بنوكك مجانًا أو كنت تعيش خارج روسيا، فـ Zenmoney أنسب لك. وإذا أردت تطبيقًا مفتوح المصدر لعملات أسرتك على خادمك الخاص، فاختر Pursekin.",
   "AlternativeZenmoney.costAnswer":
-    "Zenmoney مجاني مع الإدخال اليدوي. ويختلف سعر اشتراكه، الذي يربط بنوكك، قليلًا من بلد إلى آخر. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0، وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "Zenmoney مجاني، وخطته المجانية تُزامِن بالفعل بنوك الشريحة الناطقة بالروسية. ويضيف اشتراكه البنوك الأوروبية، ويختلف سعره قليلًا من بلد إلى آخر. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0، وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
   "AlternativeCoinkeeper.title": "بديل لتطبيق CoinKeeper على حاسوبك",
   "AlternativeCoinkeeper.description":
     "مقارنة بين CoinKeeper وPursekin: الاستيراد من البنوك الروسية والتطبيقات والحاسوب والعملات والأسرة والسعر، بمعلومات موثقة ومؤرخة.",
@@ -1005,7 +1005,7 @@ export default {
   "AlternativeCoinkeeper.answer":
     "ابقَ على CoinKeeper إذا كان بنكك Sberbank أو T-Bank أو بنكًا روسيًا آخر يستورد منه، وتريد تطبيقيه لـ iPhone وAndroid. واختر Pursekin إذا كانت أموالك في بنوك خارج روسيا أو بعدة عملات، وتريد متابعتها مجانًا على الحاسوب، وتبحث عن تطبيق مفتوح المصدر على خادمك الخاص.",
   "AlternativeCoinkeeper.rowBankSyncNote":
-    "CoinKeeper: Sberbank وVTB وGazprombank وAlfa-Bank وT-Bank وRaiffeisen وOzon Bank وYandex Pay، في خطته المدفوعة Platinum.",
+    "CoinKeeper: Sberbank وVTB وGazprombank وAlfa-Bank وT-Bank وRaiffeisen وOzon Bank وYandex Pay، في خطته المدفوعة Platinum. وفي خطة Platinum PLUS يقرأ أيضًا كشف حساب بصيغة PDF أو لقطة شاشة من البنك.",
   "AlternativeCoinkeeper.rowComputerNote":
     "CoinKeeper: نسخة ويب في خطته المدفوعة Platinum، وأعلن عن تطبيق لسطح المكتب.",
   "AlternativeCoinkeeper.rowCurrenciesNote":
@@ -1014,7 +1014,8 @@ export default {
     "يحوّل CoinKeeper بأسعار صرف يومية من Yahoo Finance. ويذكر Pursekin كل عملة ليس لديه سعر صرف لها.",
   "AlternativeCoinkeeper.rowLoginsNote":
     "CoinKeeper: حتى خمسة أشخاص في Platinum PLUS، لكل منهم حساباته وميزانية مشتركة.",
-  "AlternativeCoinkeeper.rowAssistantNote": "CoinKeeper: في Telegram، ضمن خطة Platinum PLUS.",
+  "AlternativeCoinkeeper.rowAssistantNote":
+    "CoinKeeper: ضمن خطة Platinum PLUS. تضيف المعاملات بالصوت في تطبيق iOS وبوت Telegram، وبالنص فيهما وفي نسخة الويب أيضًا.",
   "AlternativeCoinkeeper.rowOpenSourceNote":
     "Pursekin بترخيص AGPL-3.0. وتمنع اتفاقية ترخيص CoinKeeper تفكيك شيفرة خدمته.",
   "AlternativeCoinkeeper.sourceSite": "موقع CoinKeeper",
@@ -1025,7 +1026,7 @@ export default {
   "AlternativeCoinkeeper.method":
     "كل معلومة عن CoinKeeper مأخوذة من موقعه أو مركز المساعدة أو اتفاقية الترخيص الخاصة به، ومربوطة في صفها. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
   "AlternativeCoinkeeper.better":
-    "إذا كان بنكك Sberbank أو T-Bank أو بنكًا روسيًا آخر، فابقَ على <coinkeeper>CoinKeeper</coinkeeper>: خطته Platinum تستورد معاملاتك منها، وتطبيقاته في App Store وGoogle Play. وإذا كانت بنوكك خارج روسيا، فإن <zenmoney>Zenmoney</zenmoney> يربط بنوكًا في بلدان كثيرة.",
+    "إذا كان بنكك Sberbank أو T-Bank أو بنكًا روسيًا آخر، فابقَ على <coinkeeper>CoinKeeper</coinkeeper>: تستورد خطته Platinum معاملاتك منها، وتطبيقاته موجودة في App Store وGoogle Play. أما <zenmoney>Zenmoney</zenmoney> فيُزامِن بنوك الشريحة الناطقة بالروسية في خطته المجانية، والبنوك الأوروبية في خطته المدفوعة.",
   "AlternativeCoinkeeper.moving":
     "لا يستطيع Pursekin بعد استيراد ملف مُصدَّر من CoinKeeper، لذا لا يمكنك اليوم نقل سجلك المالي من CoinKeeper إلى التطبيق. إذا كان هذا السجل مهمًا لك، فابقَ على CoinKeeper في الوقت الحالي.",
   "AlternativeCoinkeeper.computerQuestion": "هل يمكنني استخدام Pursekin على حاسوبي مجانًا؟",
@@ -1033,7 +1034,7 @@ export default {
     "نعم. يعمل Pursekin في المتصفح على الحاسوب أو الهاتف، وهو مجاني للاستضافة الذاتية. أما نسخة الويب من CoinKeeper فتأتي مع خطته المدفوعة Platinum، وتطبيقه لسطح المكتب أُعلن عنه لكنه لم يصدر بعد.",
   "AlternativeCoinkeeper.abroadQuestion": "انتقلت إلى الخارج. هل يعمل Pursekin مع بنكي الجديد؟",
   "AlternativeCoinkeeper.abroadAnswer":
-    "نعم، إذا كان بنكك يتيح تنزيل كشف حساب بصيغة CSV أو OFX أو QIF أو CAMT.053 أو MT940: يستورده Pursekin ولا يتصل بأي بنك مباشرة. أما CoinKeeper فلا يستورد إلا من البنوك الروسية التي يذكرها.",
+    "نعم، إذا كان بنكك يتيح تنزيل كشف حساب بصيغة CSV أو OFX أو QIF أو CAMT.053 أو MT940: يستورده Pursekin ولا يتصل بأي بنك مباشرة. أما CoinKeeper فيستورد تلقائيًا من البنوك الروسية التي يذكرها، وفي خطة Platinum PLUS يقرأ أيضًا كشف حساب بصيغة PDF أو لقطة شاشة من البنك.",
   "AlternativeCoinkeeper.dataQuestion": "هل يمكنني نقل بياناتي من CoinKeeper إلى Pursekin؟",
   "AlternativeCoinkeeper.dataAnswer":
     "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من CoinKeeper.",

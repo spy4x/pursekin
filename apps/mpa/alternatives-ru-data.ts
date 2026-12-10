@@ -46,7 +46,7 @@ export const RUSSIAN_ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeFireflyActualSure.rowBankSync`,
         values: [`no`, `yes`],
         note: `AlternativeZenmoney.rowBankSyncNote`,
-        source: { label: `AlternativeZenmoney.sourceSite`, href: ZENMONEY.site },
+        source: { label: `AlternativeZenmoney.sourceAi`, href: ZENMONEY.ai },
       },
       {
         capability: `AlternativeZenmoney.rowApps`,

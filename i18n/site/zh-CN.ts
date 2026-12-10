@@ -910,7 +910,7 @@ export default {
   "AlternativeZenmoney.answer":
     "如果你想让银行自动同步，无论在俄罗斯还是国外，并想要 App Store 或 Google Play 上的应用，就继续用 Zenmoney。如果你家的钱分布在多种货币中，每个人用自己的账号登录，而且你想在自己的服务器上用开源记账工具，并把 Zenmoney 的历史记录导入进来，就选 Pursekin。",
   "AlternativeZenmoney.rowBankSyncNote":
-    "Zenmoney：付费订阅后可连接全球 3,300 多家银行中的任意一家。",
+    "Zenmoney：免费方案可同步俄语区的银行（面向企业的银行除外）；欧洲银行需要付费方案。",
   "AlternativeZenmoney.rowApps": "App Store 和 Google Play 上的应用",
   "AlternativeZenmoney.rowAppsNote": "Pursekin：应用商店里还没有，可以从手机浏览器安装。",
   "AlternativeZenmoney.rowComputer": "能在电脑的浏览器中使用",
@@ -925,9 +925,9 @@ export default {
   "AlternativeZenmoney.method":
     "关于 Zenmoney 的每条事实都来自 Zenmoney 自己的官网、网页版或用户协议，并在对应行中附有链接。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
   "AlternativeZenmoney.fit":
-    "Pursekin 没有自动银行同步，应用商店里暂时还没有应用，也没有 AI 助手。",
+    "Pursekin 适合资金分布在多种货币、想在自己的服务器上使用开源记账工具的家庭。它没有自动银行同步，应用商店里暂时还没有应用，也没有 AI 助手。",
   "AlternativeZenmoney.better":
-    "如果你想让银行自动同步，无论在俄罗斯还是国外，就继续用 <zenmoney>Zenmoney</zenmoney>：它的付费方案可连接全球 3,300 多家银行中的任意一家，应用在 App Store 和 Google Play 上都有。如果你只用 Sberbank 或 T-Bank 这样的俄罗斯银行，<coinkeeper>CoinKeeper</coinkeeper> 也能从这些银行导入交易。",
+    "如果你想让银行自动同步，就继续用 <zenmoney>Zenmoney</zenmoney>：它的免费方案已能同步俄语区的银行，付费方案再加上欧洲银行，应用也在 App Store 和 Google Play 上架。<coinkeeper>CoinKeeper</coinkeeper> 也能从 Sberbank、T-Bank 等俄罗斯银行导入交易，但仅限付费的 Platinum 方案。",
   "AlternativeZenmoney.moving":
     "你可以把 Zenmoney 的历史记录带过来。在 Zenmoney 中把交易导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入，每笔金额保留原来的货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeZenmoney.computerQuestion": "能在电脑上用 Pursekin 吗？",
@@ -935,15 +935,15 @@ export default {
     "能。Pursekin 在电脑或手机的浏览器中运行，从浏览器安装后还能离线打开。Zenmoney 也有网页版。",
   "AlternativeZenmoney.abroadQuestion": "Pursekin 支持俄罗斯以外的银行吗？",
   "AlternativeZenmoney.abroadAnswer":
-    "Pursekin 不连接任何银行，无论是俄罗斯的还是其他地方的。你从银行下载 CSV、OFX、QIF、CAMT.053 或 MT940 格式的对账单再导入，所以只要银行提供对账单就能用。Zenmoney 的付费方案可连接许多国家的银行。",
+    "Pursekin 不连接任何银行，无论是俄罗斯的还是其他地方的。你从银行下载 CSV、OFX、QIF、CAMT.053 或 MT940 格式的对账单再导入，所以只要银行提供对账单就能用。Zenmoney 的免费方案可同步俄语区的银行，付费方案可同步欧洲银行。",
   "AlternativeZenmoney.dataQuestion": "能把 Zenmoney 的数据带到 Pursekin 吗？",
   "AlternativeZenmoney.dataAnswer":
     "可以。在 Zenmoney 中把交易导出为 CSV 文件，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
   "AlternativeZenmoney.versusQuestion": "Zenmoney 还是 CoinKeeper？",
   "AlternativeZenmoney.versusAnswer":
-    "两者都有 iPhone 和 Android 应用、免费方案，以及付费方案中的银行同步。Zenmoney 可连接许多国家的银行。CoinKeeper 只能从它列出的俄罗斯银行导入交易，在 Platinum PLUS 中最多五人可以共用一个预算。如果你住在俄罗斯以外，Zenmoney 更合适。如果你更愿意导入对账单文件而不是连接银行，并想要一个能管理全家各种货币的开源记账工具，就选 Pursekin。",
+    "两者都有 iPhone 和 Android 应用以及免费方案。Zenmoney 的免费方案可同步俄语区的银行（面向企业的银行除外），付费方案再加上欧洲银行。CoinKeeper 在付费的 Platinum 方案中从它列出的俄罗斯银行导入交易；Platinum PLUS 还能读取银行的 PDF 对账单或截图，最多五人可以共用一个预算。如果你想免费同步银行，或者住在俄罗斯以外，Zenmoney 更合适。如果你想在自己的服务器上用一个能管理全家各种货币的开源记账工具，就选 Pursekin。",
   "AlternativeZenmoney.costAnswer":
-    "Zenmoney 手动记账免费。连接银行的订阅在不同国家价格略有不同。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+    "Zenmoney 免费，免费方案已能同步俄语区的银行。订阅再加上欧洲银行，在不同国家价格略有不同。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
   "AlternativeCoinkeeper.title": "能在电脑上用的 CoinKeeper 替代品",
   "AlternativeCoinkeeper.description":
     "CoinKeeper 与 Pursekin 对比：俄罗斯银行导入、应用、电脑、货币、家庭和价格。每条事实都有来源和核对日期。",
@@ -951,7 +951,7 @@ export default {
   "AlternativeCoinkeeper.answer":
     "如果你用的是 Sberbank、T-Bank 或其他 CoinKeeper 能导入的俄罗斯银行，并想要它的 iPhone 和 Android 应用，就继续用 CoinKeeper。如果你的钱存在俄罗斯以外的银行或分布在多种货币中，你想在电脑上免费记账，并想找一个在自己服务器上运行的开源记账工具，就选 Pursekin。",
   "AlternativeCoinkeeper.rowBankSyncNote":
-    "CoinKeeper：付费 Platinum 方案支持 Sberbank、VTB、Gazprombank、Alfa-Bank、T-Bank、Raiffeisen、Ozon Bank 和 Yandex Pay。",
+    "CoinKeeper：付费 Platinum 方案支持 Sberbank、VTB、Gazprombank、Alfa-Bank、T-Bank、Raiffeisen、Ozon Bank 和 Yandex Pay。Platinum PLUS 还能读取银行的 PDF 对账单或截图。",
   "AlternativeCoinkeeper.rowComputerNote":
     "CoinKeeper：付费 Platinum 方案提供网页版，桌面应用已宣布推出。",
   "AlternativeCoinkeeper.rowCurrenciesNote": "CoinKeeper：免费方案的账户和货币数量不限。",
@@ -959,7 +959,8 @@ export default {
     "CoinKeeper 按 Yahoo Finance 的每日汇率换算。Pursekin 会列出它没有汇率的每种货币。",
   "AlternativeCoinkeeper.rowLoginsNote":
     "CoinKeeper：Platinum PLUS 最多五人，每人有自己的账户，并共用一个预算。",
-  "AlternativeCoinkeeper.rowAssistantNote": "CoinKeeper：在 Telegram 中，属于 Platinum PLUS 方案。",
+  "AlternativeCoinkeeper.rowAssistantNote":
+    "CoinKeeper：属于 Platinum PLUS 方案。可在 iOS 应用和 Telegram 机器人中用语音添加交易，文字输入在这两处和网页版中都可以。",
   "AlternativeCoinkeeper.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。CoinKeeper 的许可协议禁止反编译其服务。",
   "AlternativeCoinkeeper.sourceSite": "CoinKeeper 官网",
@@ -970,7 +971,7 @@ export default {
   "AlternativeCoinkeeper.method":
     "关于 CoinKeeper 的每条事实都来自 CoinKeeper 自己的官网、帮助中心或许可协议，并在对应行中附有链接。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
   "AlternativeCoinkeeper.better":
-    "如果你用的是 Sberbank、T-Bank 或其他俄罗斯银行，就继续用 <coinkeeper>CoinKeeper</coinkeeper>：它的 Platinum 方案能从这些银行导入交易，应用在 App Store 和 Google Play 上都有。如果你的银行在俄罗斯以外，<zenmoney>Zenmoney</zenmoney> 可连接许多国家的银行。",
+    "如果你用的是 Sberbank、T-Bank 或其他俄罗斯银行，就继续用 <coinkeeper>CoinKeeper</coinkeeper>：它的 Platinum 方案可以从这些银行导入交易，应用也在 App Store 和 Google Play 上架。<zenmoney>Zenmoney</zenmoney> 的免费方案可同步俄语区的银行，付费方案可同步欧洲银行。",
   "AlternativeCoinkeeper.moving":
     "Pursekin 暂时还不能导入 CoinKeeper 的导出文件，所以目前无法把你在 CoinKeeper 里的历史记录迁移到应用中。如果你很看重历史记录，现在先继续用 CoinKeeper。",
   "AlternativeCoinkeeper.computerQuestion": "能在电脑上免费用 Pursekin 吗？",
@@ -978,7 +979,7 @@ export default {
     "能。Pursekin 在电脑或手机的浏览器中运行，自托管免费。CoinKeeper 的网页版包含在付费的 Platinum 方案中，它的桌面应用已宣布但还没推出。",
   "AlternativeCoinkeeper.abroadQuestion": "我搬到了国外。Pursekin 能用于我的新银行吗？",
   "AlternativeCoinkeeper.abroadAnswer":
-    "能，只要你的银行可以下载 CSV、OFX、QIF、CAMT.053 或 MT940 格式的对账单：Pursekin 会导入它，不直接连接任何银行。CoinKeeper 只能从它列出的俄罗斯银行导入交易。",
+    "能，只要你的银行可以下载 CSV、OFX、QIF、CAMT.053 或 MT940 格式的对账单：Pursekin 会导入它，不直接连接任何银行。CoinKeeper 会自动从它列出的俄罗斯银行导入交易，在 Platinum PLUS 中还能读取银行的 PDF 对账单或截图。",
   "AlternativeCoinkeeper.dataQuestion": "能把 CoinKeeper 的数据带到 Pursekin 吗？",
   "AlternativeCoinkeeper.dataAnswer": "暂时不行。目前 Pursekin 还不能导入 CoinKeeper 的导出文件。",
   "AlternativeCoinkeeper.costAnswer":

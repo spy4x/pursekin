@@ -89,7 +89,8 @@ const SURE_DOCS = {
  * Finance fact of the Maybe Finance page in their own repositories on 2026-12-10 (pursekin#438 has
  * each quote), each Zenmoney and CoinKeeper fact on that app's own website, help center and legal
  * pages on 2026-12-11 (pursekin#439 has each quote), each fact of the three-tool guide on its
- * tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each Pursekin row in the app on the day its page was checked.
+ * tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each Pursekin row in the app
+ * on the day its page was checked.
  */
 export const ALTERNATIVES: readonly Alternative[] = [
   {
