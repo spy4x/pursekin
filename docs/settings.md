@@ -296,6 +296,12 @@ category names, never a memo, a bank reference, the payee memory, an account's n
 name or address. A review is counted before its one call, which is never retried; a failed call
 keeps its count.
 
+The same provider reads a bank statement CSV the import cannot read, when the person sends it
+after seeing exactly what would be sent: a masked sample in which every letter is an x and every
+digit a 9, except the header's column names ([Imports](imports.md), "Reading an unknown format
+with AI"). It has no household switch, since the person's send is the consent, and caps of its
+own, counted and kept the same way.
+
 | Variable                         | What it does                                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `AI_PROVIDER`                    | `openai`, `deepseek`, `gemini` or `ollama`. Empty turns AI off: the server makes no call.                        |
@@ -304,6 +310,8 @@ keeps its count.
 | `AI_MODEL`                       | The model name, such as `deepseek-chat`. Required with a provider.                                               |
 | `AI_REVIEWS_PER_HOUSEHOLD_MONTH` | The most reviews one household gets in a UTC month, `0` to `1000000`. Empty: `10`.                               |
 | `AI_REVIEWS_SERVER_MONTH`        | The most reviews the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                          |
+| `AI_IMPORTS_PER_HOUSEHOLD_MONTH` | The most statement reads one household sends in a UTC month, `0` to `1000000`. Empty: `20`.                      |
+| `AI_IMPORTS_SERVER_MONTH`        | The most statement reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                  |
 
 ## Error tracking and the SPA's modules
 

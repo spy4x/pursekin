@@ -292,7 +292,9 @@ from the bytes, never the file name.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn`, `decimalMark` (`.` or `,`) and `headerLine`. Columns count from 0 and differ.
+  `balanceColumn`, `decimalMark` (`.` or `,`), `headerLine` and `learnedBy` (`ai`, which the AI
+  read below sets; sent by hand, it only labels the household's own format). Columns count from 0
+  and differ.
   `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
   below preamble lines padded to the header's width; the header key stays the asked one. A header
   line past the end of the file, or one with fewer cells than a chosen column needs, fails the
@@ -315,7 +317,11 @@ from the bytes, never the file name.
   line. Only the household's own formats are read. They move with "move all data" (a header the
   target household already saved keeps the target's format), and the member who saved one last
   finds it in their data export (`finance_statement_formats`). A format saved before authors were
-  kept has none and is in no one's export. A household's export file does not hold them yet.
+  kept has none and is in no one's export. A household's export file does not hold them yet. A
+  format whose answer came from the AI read (below) is saved with `learned_by_ai` true and
+  `masked_sample`, the masked sample that was sent, made again from the stored file by the
+  function that made the request; no row's text is stored. Both are in the export too
+  (`learnedByAi`, `maskedSample`).
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.
@@ -357,6 +363,42 @@ from the bytes, never the file name.
 - **Undo.** Moves exactly this batch's live entries and transfers to the deleted list, with their
   tombstones, and brings back every entry the batch replaced, stamped with the undo's change so
   devices put it back. An entry purged since, or saved by an import undone since, stays gone.
+
+### Reading an unknown format with AI
+
+A CSV that asks `map-columns` can be read by the server's AI provider instead (docs/settings.md,
+"AI"), in two requests over the socket and `POST /api/call/<name>`, each with
+`{ groupId, importId }`. API tokens cannot send them.
+
+| Request              | Answer                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `statement.aiSample` | `{ provider, prompt }`: the exact text the send would send, or `prompt: null` for none.    |
+| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. |
+
+- **What leaves the server.** Only `inferProfile`'s prompt from `@spy4x/bank-statements/infer`:
+  at most 20 lines from a few lines above the header, every letter an x and every digit a 9 except
+  the header's column-name words. The sample and the send both come from
+  `inferStatementProfile` (`libs/server/transactions/statement-ai-read.ts`), so the person sees
+  exactly what is sent. The sample sends and counts nothing. Seeing it and then sending is the
+  consent; there is no household switch.
+- **Who.** The uploader, or an admin, whose role may add entries, as for `/options`. A stranger, a
+  removed member and a member who may not see the import get not-found; a member whose role may
+  not add entries gets `ROLE_INSUFFICIENT`. Then a server without a provider is refused with
+  `AI_UNAVAILABLE`, and an import that is not waiting on `map-columns` with `VERSION_CONFLICT`.
+  All before anything is counted or sent.
+- **The send.** When a built-in profile or the library's guess reads the file and its balances
+  add up, that is the answer, with no call. Otherwise one read is counted against
+  `AI_IMPORTS_PER_HOUSEHOLD_MONTH` and `AI_IMPORTS_SERVER_MONTH` in its own transaction
+  (`HOUSEHOLD_LIMIT`, `SERVER_LIMIT`), then the one call is made, capped at 1,000 reply tokens and
+  never retried. A failed call keeps its count (`PROVIDER_FAILED`); only its error code is logged.
+- **An accepted reply.** A proposal that reads every row and makes the balances add up becomes
+  the import's answer, as `/options` takes it, with `learnedBy: "ai"`, and the file is read again.
+  Saving the import saves the format as learned by AI. A send can set no other option.
+- **A refused reply.** The import keeps asking. `failure` is `inferProfile`'s code:
+  `invalid-reply` (no profile at all; `guess` is `null`), `parse-errors` (rows it leaves unread),
+  `failed` (balances that do not add up) or `unverifiable` (the file has no balance); or
+  `not-asked`, a proposal the question cannot take. `guess` is the proposal as the option keys of
+  an answer, for the column screen.
 
 ## The app history kind
 

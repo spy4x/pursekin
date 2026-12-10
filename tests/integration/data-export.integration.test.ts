@@ -707,15 +707,17 @@ Deno.test("data export: lists the statement formats the person saved last, never
       INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
     `
     const profile = { date: 0, amount: 2, description: 1, datePattern: `DD.MM.YYYY` }
-    const format = async (groupId: string, key: string, userId: number) => {
+    const format = async (groupId: string, key: string, userId: number, sample?: string) => {
       const id = uuidV7()
       await sql`
-        INSERT INTO statement_formats (id, group_id, header_key, profile, updated_by_user_id)
-        VALUES (${id}, ${groupId}, ${key.repeat(64)}, ${sql.json(profile)}, ${userId})
+        INSERT INTO statement_formats
+          (id, group_id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample)
+        VALUES (${id}, ${groupId}, ${key.repeat(64)}, ${sql.json(profile)}, ${userId},
+          ${sample !== undefined}, ${sample ?? null})
       `
       return id
     }
-    const mine = await format(groupId, `a`, editor)
+    const mine = await format(groupId, `a`, editor, `Date;Sum\n00.00.0000;-00,00`)
     await format(groupId, `b`, owner)
     await format(left, `c`, editor)
 
@@ -726,11 +728,15 @@ Deno.test("data export: lists the statement formats the person saved last, never
       groupId,
       headerKey: `a`.repeat(64),
       profile,
+      learnedByAi: true,
+      maskedSample: `Date;Sum\n00.00.0000;-00,00`,
       createdAt: expect.stringMatching(/^\d{4}-/),
       updatedAt: expect.stringMatching(/^\d{4}-/),
     }])
     const csv = files[`finance_statement_formats.csv`].split(`\r\n`)
-    expect(csv[0]).toBe(`﻿id,groupId,headerKey,profile,createdAt,updatedAt`)
+    expect(csv[0]).toBe(
+      `﻿id,groupId,headerKey,profile,learnedByAi,maskedSample,createdAt,updatedAt`,
+    )
     expect(csv[1]).toContain(`"{""date"":0,`)
   })
 })

@@ -44,6 +44,7 @@ import {
   needsInput,
 } from "@server/imports/import-kind.ts"
 import type { StatementOptions } from "./statement-import.ts"
+import { aiReadPrompt, maskedSampleOf } from "./statement-ai-read.ts"
 
 /**
  * QIF names no currency, and the read job does not know the account yet. Its amounts are read in
@@ -78,6 +79,8 @@ export const COLUMN_OPTIONS = {
   "decimalMark?": `'.' | ','`,
   /** The 1-based line of the header, when it is not the asked one; at most 99,999. */
   "headerLine?": /^[1-9][0-9]{0,4}$/,
+  /** `ai` when the columns came from the AI read (`statement.aiSend`), not from the person. */
+  "learnedBy?": `'ai'`,
 } as const
 
 const columnAnswer = type(COLUMN_OPTIONS)
@@ -95,6 +98,7 @@ export const COLUMN_KEYS = [
   `balanceColumn`,
   `decimalMark`,
   `headerLine`,
+  `learnedBy`,
 ] as const
 
 /** Which column of a CSV holds what, as a person answered {@link MAP_COLUMNS}. Columns are 0-based. */
@@ -111,6 +115,8 @@ export interface ColumnMapping {
   decimalMark?: `.` | `,`
   /** The 1-based line of the header; the asked layout's when left out. */
   headerLine?: number
+  /** The columns came from the AI read; the saved format says so. */
+  learnedByAi?: true
 }
 
 /**
@@ -318,8 +324,8 @@ function columnQuestion(
   return needsInput(MAP_COLUMNS, payload)
 }
 
-/** A guessed profile as the option keys of an answer to {@link MAP_COLUMNS}. */
-function answerOf(guess: StatementProfile, headerKey: string): Record<string, string> {
+/** A guessed or proposed profile as the option keys of an answer to {@link MAP_COLUMNS}. */
+export function answerOf(guess: StatementProfile, headerKey: string): Record<string, string> {
   const answer: Record<string, string> = {
     headerKey,
     dateColumn: String(guess.date.column),
@@ -422,6 +428,7 @@ export function columnMapping(parsed: typeof columnAnswer.infer): ColumnMapping 
   if (parsed.balanceColumn !== undefined) columns.balance = Number(parsed.balanceColumn)
   if (parsed.decimalMark !== undefined) columns.decimalMark = parsed.decimalMark
   if (parsed.headerLine !== undefined) columns.headerLine = Number(parsed.headerLine)
+  if (parsed.learnedBy === `ai`) columns.learnedByAi = true
   const named = columnsOf(columns)
   if (new Set(named).size !== named.length) {
     throw new ImportError(`INVALID_REQUEST`, `Each column can be chosen once`)
@@ -477,12 +484,19 @@ export async function saveFormat(
   const answered = answeredLayout(file, found.layout, options.columns, options.currency)
   if (!answered.ok) return
   const profile = statementFormat(options.columns, answered.value, options.currency)
+  const learnedByAi = options.columns.learnedByAi === true
+  // What was sent, made again by the function that made it, so no row text is stored.
+  const sent = learnedByAi ? await aiReadPrompt(file, options.currency) : null
+  const maskedSample = sent === null ? null : maskedSampleOf(sent)
   await tx`
-    INSERT INTO statement_formats (id, group_id, header_key, profile, updated_by_user_id)
+    INSERT INTO statement_formats
+      (id, group_id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample)
     VALUES (${uuidV7()}, ${groupId}, ${options.columns.headerKey},
-      ${tx.json(profile as unknown as postgres.JSONValue)}, ${actorId})
+      ${tx.json(profile as unknown as postgres.JSONValue)}, ${actorId}, ${learnedByAi},
+      ${maskedSample})
     ON CONFLICT (group_id, header_key) DO UPDATE
     SET profile = EXCLUDED.profile, updated_by_user_id = EXCLUDED.updated_by_user_id,
+      learned_by_ai = EXCLUDED.learned_by_ai, masked_sample = EXCLUDED.masked_sample,
       updated_at = CURRENT_TIMESTAMP
   `
 }

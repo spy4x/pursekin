@@ -155,6 +155,7 @@ const ON_MAIN: readonly string[] = [
   "2027_01_06_0004_import_needs_input.sql",
   "2027_01_08_0001_import_formats.sql",
   "2027_01_09_0001_statement_formats_author.sql",
+  "2027_01_10_0001_statement_ai_read.sql",
 ]
 
 // `.no_transaction.sql` is the runner's ending for a statement that cannot run in a transaction.

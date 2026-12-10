@@ -1,6 +1,6 @@
 import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
-import { IMPORT_FILE_MAX_BYTES, type ImportKindLimits } from "@domain/imports"
+import { IMPORT_FILE_MAX_BYTES, type ImportKindLimits, type ImportSummary } from "@domain/imports"
 import type { Actor } from "@domain/identity"
 import {
   canMutateNotes,
@@ -85,6 +85,86 @@ export const columnQuestionSchema = type({
 
 /** A question {@link MAP_COLUMNS} as {@link columnQuestionSchema} reads it. */
 export type ColumnQuestion = typeof columnQuestionSchema.infer
+
+export type StatementAiErrorCode =
+  | `INVALID_REQUEST`
+  /** The server has no AI provider set. */
+  | `AI_UNAVAILABLE`
+  /** The household used its AI reads for this month. */
+  | `HOUSEHOLD_LIMIT`
+  /** The server used its AI reads for this month. */
+  | `SERVER_LIMIT`
+  /** The provider's call failed. The read still counts. */
+  | `PROVIDER_FAILED`
+
+/** A refusal of `statement.aiSample` or `statement.aiSend` of its own; the import's are `ImportError`. */
+export class StatementAiError extends Error {
+  constructor(
+    public readonly code: StatementAiErrorCode,
+    message: string,
+    public readonly fields?: FieldErrors,
+  ) {
+    super(message)
+    this.name = `StatementAiError`
+  }
+}
+
+/** The payload of `statement.aiSample` and `statement.aiSend`: the import that asks its columns. */
+export const statementAiPayloadSchema = type({
+  groupId: UUID_PATTERN,
+  importId: UUID_PATTERN,
+  "+": `reject`,
+})
+
+/** Validates the payload; throws `StatementAiError("INVALID_REQUEST")` naming the failed fields. */
+export function parseStatementAiRequest(value: unknown): typeof statementAiPayloadSchema.infer {
+  const result = statementAiPayloadSchema(value)
+  if (result instanceof type.errors) {
+    throw new StatementAiError(`INVALID_REQUEST`, result.summary, fieldErrors(result))
+  }
+  return result
+}
+
+export interface StatementAiPayload {
+  actor: Actor
+  groupId: string
+  importId: string
+  /** The request this came from. */
+  requestId?: string
+  /** Makes a retried send safe; see the idempotency middleware on the command bus. */
+  idempotencyKey?: string
+}
+
+/**
+ * What would be sent to the AI provider for an import that asks {@link MAP_COLUMNS}: the
+ * provider's name and the exact prompt, or `null` when the library reads the file without one.
+ */
+export interface StatementAiSample {
+  provider: string
+  prompt: string | null
+}
+
+/**
+ * What `statement.aiSend` answers: the import, read again with the columns the AI proposed; or,
+ * when the proposal does not read the file and make its balances add up, why (the `inferProfile`
+ * failure code of @spy4x/bank-statements) and the proposal as a guess in the option keys of an
+ * answer to {@link MAP_COLUMNS}, `null` when the reply was no profile at all.
+ */
+export type StatementAiResult =
+  | { status: `read`; import: ImportSummary }
+  | { status: `refused`; failure: string; guess: Record<string, string> | null }
+
+/** Shows the masked sample `statement.aiSend` would send; sends and counts nothing. */
+export class StatementAiSampleQuery implements Query<StatementAiPayload, StatementAiSample> {
+  __resultType?: StatementAiSample
+  constructor(public data: StatementAiPayload) {}
+}
+
+/** Sends the masked sample once, counted, and reads the import with the columns proposed. */
+export class StatementAiSendCommand implements Command<StatementAiPayload, StatementAiResult> {
+  __resultType?: StatementAiResult
+  constructor(public data: StatementAiPayload) {}
+}
 
 /**
  * The app history import kind's limits: Firefly III's transactions CSV, YNAB's export (the zip or

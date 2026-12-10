@@ -17,7 +17,7 @@ import {
 import type { HouseholdSettings } from "@domain/money"
 import type { GroupRoleLookup } from "@domain/notes"
 import { assertCanReadTransactions, type Ledger } from "@domain/transactions"
-import type { AiReviewCaps } from "@server/money/ai-setup.ts"
+import type { AiCaps } from "@server/money/ai-setup.ts"
 
 /** The cap on the reply's tokens: seven short findings, with room for a model that thinks first. */
 export const REVIEW_MAX_TOKENS = 4_000
@@ -29,7 +29,7 @@ export const REVIEW_MAX_TOKENS = 4_000
 export interface InsightsHandlerDependencies {
   groups: GroupRoleLookup
   settings: { get(groupId: string): Promise<Pick<HouseholdSettings, `baseCurrency` | `aiReview`>> }
-  ai: { client: ChatClient; review: AiReviewCaps } | null
+  ai: { client: ChatClient; review: AiCaps } | null
   counter: AiReviewCounter
   source: InsightsSource
   /** `TransactionRepository.ledgerMonths`: one ledger per month of a run, from one read. */

@@ -2090,7 +2090,8 @@ CREATE INDEX idx_payee_memory_category ON payee_memory (category_id);
 CREATE INDEX idx_payee_memory_updated_by ON payee_memory (updated_by_user_id);
 
 -- Statement formats: the columns a household chose for a bank's CSV layout, one per header
--- (migration 2027_01_08_0001_import_formats.sql explains each column).
+-- (migration 2027_01_08_0001_import_formats.sql explains each column; 2027_01_10_0001 the
+-- AI read's two).
 CREATE TABLE statement_formats (
     id UUID PRIMARY KEY,
     group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
@@ -2099,8 +2100,11 @@ CREATE TABLE statement_formats (
     created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
+    learned_by_ai BOOLEAN DEFAULT false NOT NULL,
+    masked_sample TEXT,
     CONSTRAINT statement_formats_group_header_key UNIQUE (group_id, header_key),
-    CONSTRAINT statement_formats_header_key_check CHECK (header_key ~ '^[0-9a-f]{64}$')
+    CONSTRAINT statement_formats_header_key_check CHECK (header_key ~ '^[0-9a-f]{64}$'),
+    CONSTRAINT statement_formats_masked_sample_check CHECK (char_length(masked_sample) <= 65536)
 );
 
 CREATE INDEX idx_statement_formats_updated_by ON statement_formats (updated_by_user_id);
@@ -2148,6 +2152,19 @@ CREATE TABLE ai_review_counts (
 );
 
 CREATE INDEX idx_ai_review_counts_month ON ai_review_counts (month);
+
+-- #101: the AI statement read's monthly count of each household (2027_01_10_0001_statement_ai_read.sql),
+-- kept like the review's: counted before its call, never given back, no foreign key on `group_id`.
+CREATE TABLE ai_import_counts (
+    group_id UUID NOT NULL,
+    month DATE NOT NULL,
+    reads INT4 DEFAULT 0 NOT NULL,
+    PRIMARY KEY (group_id, month),
+    CONSTRAINT ai_import_counts_month_check CHECK (EXTRACT(DAY FROM month) = 1),
+    CONSTRAINT ai_import_counts_reads_check CHECK (reads >= 0)
+);
+
+CREATE INDEX idx_ai_import_counts_month ON ai_import_counts (month);
 
 -- #1130: a blog post's video and Short, their uploads in progress, and the upload tokens. See
 -- migration 2027_01_04_0001_post_videos.sql.
