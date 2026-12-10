@@ -100,6 +100,39 @@ describe("the comparison pages", () => {
     }
   })
 
+  it("links each row's source to the site of the tool in that column", () => {
+    /** The sites each tool owns: a domain with its subdomains, or a GitHub account. */
+    const ownSites: Record<string, string[]> = {
+      "Firefly III": [`firefly-iii.org`, `github.com/firefly-iii`],
+      "Actual Budget": [`actualbudget.org`, `github.com/actualbudget`],
+      "Sure": [`sure.am`, `github.com/we-promise`],
+      "YNAB": [`ynab.com`],
+      "Monarch Money": [`monarch.com`],
+      "Copilot Money": [`copilot.money`],
+    }
+    /** The host of `href`, followed by the account on GitHub. */
+    const siteOf = (href: string) => {
+      const url = new URL(href)
+      return url.hostname === `github.com`
+        ? `github.com/${url.pathname.split(`/`)[1]}`
+        : url.hostname
+    }
+    for (const page of KEYED) {
+      for (const row of page.rows) {
+        const sources = row.sources ?? (row.source ? [row.source] : [])
+        rivals(page).forEach(({ name }, i) => {
+          const label = `${page.slug}: ${row.capability}: ${name}`
+          const site = siteOf(sources[i]?.href ?? ``)
+          expect(ownSites[name], `${label} has no sites listed in this test`).toBeDefined()
+          expect(
+            ownSites[name].some((own) => site === own || site.endsWith(`.${own}`)),
+            `${label} links to ${site}`,
+          ).toBe(true)
+        })
+      }
+    }
+  })
+
   it("makes the demo the header's one filled button, followed by the note that it needs no account", async () => {
     const { html } = await get(`/alternatives/actual-budget`)
     const header = html.match(/<header class="flex min-w-0[\s\S]*?<\/header>/)?.[0] ?? ``
