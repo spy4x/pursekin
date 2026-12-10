@@ -7,7 +7,7 @@
  * @module
  */
 import type { JSX } from "preact"
-import { useEffect, useId, useRef, useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
 import { Notice } from "@spy4x/preact-ui/notice"
 import {
@@ -62,7 +62,7 @@ export function StatementAiRead(
   { ai, provider, disabled, onGuess }: StatementAiReadProps,
 ): JSX.Element {
   const t = useAppText()
-  const offerId = useId()
+  const offer = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const backToOffer = useRef(false)
   const [step, setStep] = useState<Step>({ at: `offer` })
@@ -73,7 +73,7 @@ export function StatementAiRead(
     if (step.at === `consent`) heading.current?.focus()
     if (step.at === `offer` && backToOffer.current) {
       backToOffer.current = false
-      document.getElementById(offerId)?.focus()
+      offer.current?.focus()
     }
   }, [step.at])
 
@@ -132,7 +132,7 @@ export function StatementAiRead(
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-sm text-muted">{t.t(`ImportStatement.aiOffer`, { provider })}</p>
           <Button
-            id={offerId}
+            ref={offer}
             variant="secondary"
             class={`${WIDE} shrink-0`}
             busy={step.at === `loading`}
