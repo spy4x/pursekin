@@ -927,6 +927,52 @@ export default {
   "AlternativeCopilot.costQuestion": "それぞれの料金は？",
   "AlternativeCopilot.costAnswer":
     "Copilot Money は月 $18、または期間限定で年 $109（通常 $119）です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeMaybe.title": "Maybe Finance の代替アプリ：Sure と Pursekin",
+  "AlternativeMaybe.description":
+    "Maybe Finance は開発を終え、リポジトリはアーカイブ済みです。後を継ぐのはコミュニティフォークの Sure、もう 1 つの選択肢はセルフホストの Pursekin。出典と確認日つきで比べました。",
+  "AlternativeMaybe.h1": "Maybe Finance の代替アプリ：コミュニティフォークの Sure か、Pursekin か",
+  "AlternativeMaybe.answer":
+    "Maybe Finance を使っていて、同じアプリを使い続けたいなら Sure がおすすめです。Maybe のコミュニティフォークで、銀行との自動同期、投資口座、AI アシスタントがあります。銀行とつなぐより銀行の明細ファイルを取り込みたい、そして複数の通貨にまたがる世帯の毎日のお金を管理したいなら、Pursekin を選んでください。",
+  "AlternativeMaybe.movingTitle": "Maybe Finance・Sure からの移行",
+  "AlternativeMaybe.rowFork": "Maybe Finance のコードがベース",
+  "AlternativeMaybe.rowForkNote":
+    "Sure は Maybe Finance のコミュニティフォークで、Maybe Finance のリポジトリはアーカイブされています。Pursekin はまったく別のアプリです。",
+  "AlternativeMaybe.rowMaintained": "今も開発が続いている",
+  "AlternativeMaybe.rowMaintainedNote":
+    "Sure の最新リリース v2026.11.30 は 2026 年 12 月 1 日に公開されました。",
+  "AlternativeMaybe.rowOpenSource": "オープンソースで、セルフホストなら無料",
+  "AlternativeMaybe.rowOpenSourceNote":
+    "互角です。どちらも AGPL-3.0 です。Sure は Docker、Pursekin は Docker Compose で動きます。",
+  "AlternativeMaybe.rowTotalNote":
+    "Sure は家族で選んだ通貨に換算します。Pursekin は為替レートのない通貨があれば、その通貨名を表示します。",
+  "AlternativeMaybe.rowBankSyncNote":
+    "Sure：Plaid（米国・EU）、SimpleFIN、Enable Banking（ベータ版）、英国の銀行向けの TrueLayer（アルファ版）など。接続できるのは管理者だけです。",
+  "AlternativeMaybe.rowInvestments": "投資口座と保有銘柄",
+  "AlternativeMaybe.rowInvestmentsNote": "Sure は銘柄ごとの取得価額も記録します。",
+  "AlternativeMaybe.rowAssistant": "お金のことを質問できる AI アシスタント",
+  "AlternativeMaybe.rowAssistantNote": "Sure：自分で設定した AI プロバイダーを使います。",
+  "AlternativeMaybe.sourceReleases": "Sure のリリース",
+  "AlternativeMaybe.sourceAi": "Sure ドキュメント：AI アシスタント",
+  "AlternativeMaybe.method":
+    "Sure に関する情報はすべて Sure 自身のリポジトリから、Maybe Finance に関する情報はアーカイブされた Maybe のリポジトリから取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeMaybe.fit":
+    "Pursekin には、銀行との自動同期も、投資の管理も、AI アシスタントもありません。",
+  "AlternativeMaybe.better":
+    "Maybe Finance を使っていて、その機能をそのまま使い続けたいなら <sure>Sure</sure> を選んでください。Maybe のコードから生まれたコミュニティフォークで、こちらも AGPL-3.0、Docker でセルフホストでき、銀行同期、投資口座、AI アシスタントがそろっています。",
+  "AlternativeMaybe.moving":
+    "Pursekin はまだ Maybe Finance や Sure からエクスポートしたデータを取り込めないため、現時点では Maybe の履歴をアプリに移せません。履歴が大切な場合は、当面 Sure に移るほうが安心です。",
+  "AlternativeMaybe.maintainedQuestion": "Maybe Finance は今も開発が続いていますか？",
+  "AlternativeMaybe.maintainedAnswer":
+    "続いていません。Maybe Finance の README には、リポジトリはもう積極的にメンテナンスされていないと書かれていて、最後のリリース v0.6.0 は 2025 年 7 月に公開されました。コードを引き継いでいるのはコミュニティフォークの Sure で、最新リリースの v2026.11.30 は 2026 年 12 月 1 日に公開されています。",
+  "AlternativeMaybe.sureQuestion": "Sure とは何ですか？Pursekin とはどう違いますか？",
+  "AlternativeMaybe.sureAnswer":
+    "Sure は Maybe Finance のコミュニティフォークで、ライセンスも同じ AGPL-3.0 です。Plaid や SimpleFIN などのプロバイダーを通じて銀行と接続し、投資口座を管理でき、AI アシスタントもあります。Pursekin にはこうした機能がなく、代わりに銀行の明細ファイルを読み込みます。どちらも複数の通貨の口座を管理でき、世帯の一人ひとりが自分のログインで入れます。",
+  "AlternativeMaybe.dataQuestion": "Maybe Finance や Sure のデータを Pursekin に移せますか？",
+  "AlternativeMaybe.dataAnswer":
+    "まだできません。現時点では、Maybe Finance や Sure からエクスポートしたデータを Pursekin に取り込むことはできません。",
+  "AlternativeMaybe.costQuestion": "それぞれの料金は？",
+  "AlternativeMaybe.costAnswer":
+    "どちらも AGPL-3.0 のもと、セルフホストなら無料です。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
   "AlternativeFireflyActualSure.title": "Firefly III・Actual Budget・Sure の比較",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget、Sure を Pursekin と比較。通貨、世帯のログイン、銀行同期、取り込みを、出典と確認日つきで並べました。",
