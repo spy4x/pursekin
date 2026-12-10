@@ -456,11 +456,22 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
   },
   {
     // The bank statement formats the person saved last, in households they still belong to: the
-    // header's key, a hash of its cells, and the columns chosen for it, as JSON text in the CSV.
+    // header's key, a hash of its cells, and the columns chosen for it, as JSON text in the CSV;
+    // for a format the AI read learned, the masked sample that was sent.
     name: `finance_statement_formats`,
-    columns: [`id`, `groupId`, `headerKey`, `profile`, `createdAt`, `updatedAt`],
+    columns: [
+      `id`,
+      `groupId`,
+      `headerKey`,
+      `profile`,
+      `learnedByAi`,
+      `maskedSample`,
+      `createdAt`,
+      `updatedAt`,
+    ],
     rows: (sql, userId) =>
-      sql`SELECT id, group_id, header_key, profile, created_at, updated_at
+      sql`SELECT id, group_id, header_key, profile, learned_by_ai, masked_sample, created_at,
+        updated_at
       FROM statement_formats
       WHERE updated_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
       ORDER BY created_at, id`,
