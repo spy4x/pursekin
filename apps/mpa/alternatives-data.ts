@@ -9,6 +9,7 @@
  * @module
  */
 import type { Alternative } from "./alternatives.ts"
+import { RUSSIAN_ALTERNATIVES } from "./alternatives-ru-data.ts"
 
 /** Firefly III's own documentation, the pages each row and answer was read on. */
 const FIREFLY = {
@@ -86,8 +87,10 @@ const SURE_DOCS = {
  * 2026-11-29 (pursekin#435 has each quote), each Copilot Money fact on Copilot's website, help
  * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each Sure and Maybe
  * Finance fact of the Maybe Finance page in their own repositories on 2026-12-10 (pursekin#438 has
- * each quote), each fact of the three-tool guide on its tools' own pages on 2026-12-10
- * (pursekin#598 has each quote), and each Pursekin row in the app on the day its page was checked.
+ * each quote), each Zenmoney and CoinKeeper fact on that app's own website, help center and legal
+ * pages on 2026-12-11 (pursekin#439 has each quote), each fact of the three-tool guide on its
+ * tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each Pursekin row in the app
+ * on the day its page was checked.
  */
 export const ALTERNATIVES: readonly Alternative[] = [
   {
@@ -610,6 +613,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
     features: [`self-hosting`, `households`],
     checked: `2026-12-10`,
   },
+  ...RUSSIAN_ALTERNATIVES,
   {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     competitor: `Firefly III, Actual Budget, Sure`,

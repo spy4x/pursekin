@@ -104,6 +104,8 @@ describe("the comparison pages", () => {
       "YNAB": [`ynab.com`],
       "Monarch Money": [`monarch.com`],
       "Copilot Money": [`copilot.money`],
+      "Zenmoney": [`zenmoney.ru`],
+      "CoinKeeper": [`coinkeeper.me`],
     }
     /** The host of `href`, followed by the account on GitHub. */
     const siteOf = (href: string) => {
@@ -232,7 +234,7 @@ describe("the comparison pages", () => {
     for (const page of KEYED) {
       expect(listed.get(`/alternatives/${page.slug}`), page.slug).toBe(page.checked)
     }
-    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-10`)
+    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-11`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
       [
         `2026-11-19`,
@@ -241,6 +243,8 @@ describe("the comparison pages", () => {
         `2026-11-29`,
         `2026-12-10`,
         `2026-12-10`,
+        `2026-12-11`,
+        `2026-12-11`,
         `2026-12-10`,
       ],
     )
@@ -257,7 +261,7 @@ describe("the comparison pages", () => {
     )
   })
 
-  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then Maybe Finance, then the three self-hosted tools on the hub", async () => {
+  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then Maybe Finance, then Zenmoney, then CoinKeeper, then the three self-hosted tools on the hub", async () => {
     const { html } = await get(`/alternatives`)
     const list = html.match(/data-e2e="alternatives-list"[\s\S]*?<\/ul>/)?.[0] ?? ``
 
@@ -269,6 +273,8 @@ describe("the comparison pages", () => {
         `monarch-money-europe`,
         `copilot-money-android-europe`,
         `maybe-finance-alternative`,
+        `zenmoney-alternative`,
+        `coinkeeper-alternative`,
         `firefly-iii-vs-actual-budget-vs-sure`,
       ],
     )
@@ -289,6 +295,8 @@ describe("the comparison pages", () => {
         `AlternativeCopilot.rowPriceNote`,
         `AlternativeCopilot.costAnswer`,
         `AlternativeMaybe.costAnswer`,
+        `AlternativeZenmoney.costAnswer`,
+        `AlternativeCoinkeeper.costAnswer`,
         `AlternativeFireflyActualSure.costAnswer`,
       ]
     ) {
@@ -439,6 +447,34 @@ describe("the comparison pages", () => {
     expect(english.t(`AlternativeMaybe.moving`)).toContain(
       `Pursekin cannot import a Maybe Finance or Sure export yet`,
     )
+  })
+
+  it("says plainly on the CoinKeeper page that a CoinKeeper history cannot be imported yet", () => {
+    expect(HISTORY_APPS).not.toContain(`CoinKeeper`)
+    expect(english.t(`AlternativeCoinkeeper.moving`)).toContain(
+      `Pursekin cannot import a CoinKeeper export yet`,
+    )
+  })
+
+  it("says on the Zenmoney page that Zenmoney's free plan syncs banks, citing its AI page", () => {
+    const page = ALTERNATIVES.find(({ slug }) => slug === `zenmoney-alternative`)
+    const row = page?.rows.find(({ note }) => note?.includes(`banks`))
+    expect(row?.source?.href).toBe(`https://zenmoney.ru/ai/`)
+    expect(row?.note).toContain(`on its free plan`)
+  })
+
+  it("answers “Zenmoney or CoinKeeper?” on both the Zenmoney and the CoinKeeper page, in every language", () => {
+    for (const slug of [`zenmoney-alternative`, `coinkeeper-alternative`]) {
+      const keys = KEYED.find((page) => page.slug === slug)
+      expect(keys, slug).toBeDefined()
+      for (const language of SITE_LANGUAGES) {
+        const page = alternativeIn(siteTranslator(language), keys!)
+        const versus = page.questions.find(({ id }) => id === `faq-zenmoney-or-coinkeeper`)
+        expect(versus?.question, `${language} ${slug}`).toContain(`CoinKeeper`)
+        expect(versus?.answer, `${language} ${slug}`).toContain(`CoinKeeper`)
+        if (language === `ru`) expect(versus?.question).toBe(`Дзен-мани или CoinKeeper?`)
+      }
+    }
   })
 
   it("links each feature page to the first comparison on the hub that names it, in the page's language", async () => {
