@@ -149,6 +149,11 @@ export interface JobDeps {
    * the imports offer no notes kind, and a new account gets no welcome note.
    */
   notes?: NotesSetup
+  /**
+   * The server's AI provider by name (`readAiProviderName`), `null` or left out for none. The
+   * import read's question for a CSV's columns names it, so the page offers the AI read.
+   */
+  aiProvider?: string | null
 }
 
 /**
@@ -525,7 +530,8 @@ export const JOBS: readonly JobDefinition[] = [
     kind: IMPORT_READ_JOB,
     label: `Read an imported file`,
     about: { userIn: `imports` },
-    handler: ({ sql, notes = NOTES_ON }) => importReadJob(sql, importKinds(notes)),
+    handler: ({ sql, notes = NOTES_ON, aiProvider = null }) =>
+      importReadJob(sql, importKinds(notes, aiProvider)),
   }),
   defineJob({
     kind: IMPORT_COMMIT_JOB,
