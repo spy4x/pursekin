@@ -15,6 +15,7 @@
 #   - the API, the worker and the Vite dev server of this checkout (`E2E_SPA=built` puts the
 #     built SPA there instead, see below);
 #   - a file store in memory for the API (`e2e-local-files.ts`), so a spec can upload a file;
+#   - a fake AI provider for the API (`e2e-local-llm.ts`), so a spec can run the AI read;
 #   - a proxy that serves them at one origin, `http://app.localhost:<port>`, and sets the client
 #     address headers itself, as Traefik does (`e2e-local-proxy.ts`);
 #   - the admin app's Vite dev server, and a second proxy that serves it with the API at
@@ -296,8 +297,8 @@ else
 fi
 
 # After the containers start: an engine that listens on the ports it publishes holds them by now.
-PORTS=$(spare_ports 6)
-read -r API_PORT SPA_PORT FRONT_PORT ADMIN_PORT ADMIN_FRONT_PORT FILES_PORT <<<"$PORTS"
+PORTS=$(spare_ports 7)
+read -r API_PORT SPA_PORT FRONT_PORT ADMIN_PORT ADMIN_FRONT_PORT FILES_PORT LLM_PORT <<<"$PORTS"
 # The installed nginx listens where apps/spa/nginx.conf says.
 [ "$BUILT_SERVER" = nginx ] && SPA_PORT=8080
 
@@ -327,6 +328,11 @@ export RATE_LIMITER_OTP_LIMIT=1000
 # Every guest spec comes from one loopback address, so they would share one guest budget.
 export GUEST_OPERATION_COMMANDS_PER_MINUTE=6000
 export GUEST_OPERATION_QUERIES_PER_MINUTE=30000
+# The AI provider is the fake one below (docs/imports.md, "Reading an unknown format with AI"):
+# the API calls it, the worker names it in a column question, and a spec reads its request count
+# at E2E_LLM_URL. The key is no secret: the fake checks none.
+export AI_PROVIDER=deepseek AI_BASE_URL=http://127.0.0.1:$LLM_PORT AI_MODEL=e2e-model
+export AI_API_KEY=e2e-no-key E2E_LLM_URL=http://127.0.0.1:$LLM_PORT
 
 log "migrating the database"
 timeout 300 deno task db:migrate
@@ -345,6 +351,11 @@ log "starting the file store on 127.0.0.1:$FILES_PORT"
 start files env FILES_PORT="$FILES_PORT" deno run --allow-net=127.0.0.1 \
   --allow-env=FILES_PORT,S3_BUCKET infra/scripts/e2e-local-files.ts
 wait_for files "${PIDS[-1]}" 30 answers "http://127.0.0.1:$FILES_PORT/$S3_BUCKET"
+
+log "starting the AI provider on 127.0.0.1:$LLM_PORT"
+start llm env LLM_PORT="$LLM_PORT" deno run --allow-net=127.0.0.1 --allow-env=LLM_PORT \
+  infra/scripts/e2e-local-llm.ts
+wait_for llm "${PIDS[-1]}" 30 answers "http://127.0.0.1:$LLM_PORT/count"
 
 log "starting the API on 127.0.0.1:$API_PORT"
 start api env API_HOST=127.0.0.1 API_PORT="$API_PORT" deno run --allow-all apps/api/+main.ts
