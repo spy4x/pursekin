@@ -907,6 +907,64 @@ export default {
   "AlternativeMonarch.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeMonarch.costAnswer":
     "El plan Core de Monarch cuesta $99,99 al año o $14,99 al mes, y el Plus $199,99 al año. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube costará $40 al año por hogar y aún no está abierta.",
+  "AlternativeCopilot.title": "Alternativa a Copilot Money en Android y Europa",
+  "AlternativeCopilot.description":
+    "Copilot Money es solo para Apple y bancos de EE. UU., en dólares. Pursekin funciona en Android, en Europa y Reino Unido, con cuentas en cualquier moneda.",
+  "AlternativeCopilot.h1": "Una alternativa a Copilot Money para Android, Europa y el Reino Unido",
+  "AlternativeCopilot.answer":
+    "Quédate en Copilot Money si vives en EE. UU., tienes tus cuentas en bancos estadounidenses, usas un iPhone o un Mac y quieres sincronización automática con el banco y seguimiento de inversiones. Elige Pursekin si usas Android, vives en Europa o en el Reino Unido, o si el dinero de tu hogar está en varias monedas y quieres un único total.",
+  "AlternativeCopilot.rowAndroid": "Funciona en Android",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot: apps para iPhone, iPad y Mac, y una app web pensada para navegadores de escritorio. Pursekin: en el navegador de Android; la app de Google Play aún no ha salido.",
+  "AlternativeCopilot.rowEurope": "Disponible en Europa y el Reino Unido",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot: solo bancos de EE. UU. y la App Store de EE. UU. Pursekin: alójalo donde quieras; la nube aún no está abierta.",
+  "AlternativeCopilot.rowCurrencies": "Cuentas en varias monedas",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot solo admite dólares estadounidenses.",
+  "AlternativeCopilot.rowTotal": "Un total convertido a una moneda principal",
+  "AlternativeCopilot.rowTotalNote": "Copilot no convierte las transacciones en moneda extranjera.",
+  "AlternativeCopilot.rowLogins": "Cada persona del hogar entra con su propio acceso",
+  "AlternativeCopilot.rowLoginsNote": "Copilot: tú y hasta dos personas más, sin coste adicional.",
+  "AlternativeCopilot.rowBankSync": "Sincronización automática con el banco",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot: entidades de EE. UU., a través de Plaid, Mastercard, MX y Akoya.",
+  "AlternativeCopilot.rowInvestments": "Carteras de inversión y su rentabilidad",
+  "AlternativeCopilot.rowOpenSource": "Código abierto y gratis si lo alojas tú",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Las condiciones de Copilot prohíben aplicarle ingeniería inversa o descompilarlo.",
+  "AlternativeCopilot.rowPrice": "Cuesta menos de $50 al año",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin: gratis si lo alojas tú; la nube costará $40 al año y aún no está abierta. Copilot: $109 al año en una oferta por tiempo limitado en lugar de $119, o $18 al mes.",
+  "AlternativeCopilot.sourceWeb": "Ayuda de Copilot: FAQ de la web",
+  "AlternativeCopilot.sourceCurrencies": "Ayuda de Copilot: monedas internacionales",
+  "AlternativeCopilot.sourceHouseholds": "Ayuda de Copilot: hogares",
+  "AlternativeCopilot.sourceData": "Ayuda de Copilot: tus datos financieros",
+  "AlternativeCopilot.sourceSite": "Web de Copilot",
+  "AlternativeCopilot.sourceTerms": "Condiciones de servicio de Copilot",
+  "AlternativeCopilot.sourcePricing": "Precios de Copilot",
+  "AlternativeCopilot.method":
+    "Cada dato sobre Copilot Money viene de la web, el centro de ayuda, la página de precios o las condiciones de Copilot, enlazados en su fila. Las filas de Pursekin solo indican lo que funciona hoy en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
+  "AlternativeCopilot.fit":
+    "Pursekin no tiene sincronización automática con el banco ni seguimiento de inversiones.",
+  "AlternativeCopilot.better":
+    "Si vives en EE. UU., usas dispositivos Apple y quieres sincronización bancaria e inversiones en una sola app, quédate en <copilot>Copilot Money</copilot>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
+  "AlternativeCopilot.moving":
+    "Pursekin todavía no puede importar una exportación de Copilot, así que hoy no puedes pasar tu historial a la app. Si tu historial te importa, quédate en Copilot por ahora.",
+  "AlternativeCopilot.androidQuestion": "¿Copilot Money está disponible para Android?",
+  "AlternativeCopilot.androidAnswer":
+    "No. El centro de ayuda de Copilot dice que está disponible en Mac, iPad, iPhone y la web, y que su app web está pensada para navegadores de escritorio. Pursekin funciona en el navegador de Android; su app de Google Play aún no ha salido.",
+  "AlternativeCopilot.europeQuestion": "¿Copilot Money está disponible en Europa o el Reino Unido?",
+  "AlternativeCopilot.europeAnswer":
+    "No. El centro de ayuda de Copilot dice que solo admite entidades financieras de EE. UU. y que solo está en la App Store de EE. UU. Pursekin funciona donde lo alojes; su nube aún no está abierta.",
+  "AlternativeCopilot.currenciesQuestion": "¿Copilot Money admite varias monedas?",
+  "AlternativeCopilot.currenciesAnswer":
+    "No. El centro de ayuda de Copilot dice que solo admite dólares estadounidenses y que no convierte las transacciones en moneda extranjera. Pursekin mantiene cada cuenta en su propia moneda, muestra un único total e indica qué monedas no tienen tipo de cambio.",
+  "AlternativeCopilot.dataQuestion": "¿Puedo llevar mis datos de Copilot a Pursekin?",
+  "AlternativeCopilot.dataAnswer":
+    "Todavía no. Hoy Pursekin no puede importar una exportación de Copilot.",
+  "AlternativeCopilot.costQuestion": "¿Cuánto cuesta cada uno?",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money cuesta $18 al mes, o $109 al año en una oferta por tiempo limitado en lugar de $119. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube costará $40 al año por hogar y aún no está abierta.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget y Sure frente a Pursekin: monedas, un acceso por persona, sincronización bancaria e importación, con datos citados y fechados.",

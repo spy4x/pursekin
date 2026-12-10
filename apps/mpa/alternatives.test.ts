@@ -206,7 +206,7 @@ describe("the comparison pages", () => {
     }
     expect(ALTERNATIVES_UPDATED).toBe(`2026-12-10`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
-      [`2026-11-19`, `2026-11-19`, `2026-11-18`, `2026-11-29`, `2026-12-10`],
+      [`2026-11-19`, `2026-11-19`, `2026-11-18`, `2026-11-29`, `2026-12-10`, `2026-12-10`],
     )
   })
 
@@ -221,7 +221,7 @@ describe("the comparison pages", () => {
     )
   })
 
-  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then the three self-hosted tools on the hub", async () => {
+  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then the three self-hosted tools on the hub", async () => {
     const { html } = await get(`/alternatives`)
     const list = html.match(/data-e2e="alternatives-list"[\s\S]*?<\/ul>/)?.[0] ?? ``
 
@@ -231,6 +231,7 @@ describe("the comparison pages", () => {
         `actual-budget`,
         `firefly-iii`,
         `monarch-money-europe`,
+        `copilot-money-android-europe`,
         `firefly-iii-vs-actual-budget-vs-sure`,
       ],
     )
@@ -248,6 +249,8 @@ describe("the comparison pages", () => {
         `AlternativeActual.costAnswer`,
         `AlternativeMonarch.rowPriceNote`,
         `AlternativeMonarch.costAnswer`,
+        `AlternativeCopilot.rowPriceNote`,
+        `AlternativeCopilot.costAnswer`,
         `AlternativeFireflyActualSure.costAnswer`,
       ]
     ) {

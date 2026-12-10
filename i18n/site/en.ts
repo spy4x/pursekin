@@ -884,6 +884,62 @@ export default {
   "AlternativeMonarch.costQuestion": "What does each cost?",
   "AlternativeMonarch.costAnswer":
     "Monarch's Core plan costs $99.99 a year or $14.99 a month, and Plus $199.99 a year. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeCopilot.title": "Copilot Money alternative for Android and Europe",
+  "AlternativeCopilot.description":
+    "Copilot Money is for Apple devices and US banks, in dollars. Pursekin runs on Android, in Europe and the UK, with accounts in any currency.",
+  "AlternativeCopilot.h1": "A Copilot Money alternative for Android, Europe and the UK",
+  "AlternativeCopilot.answer":
+    "Stay on Copilot Money if you live in the US, bank with US institutions, use an iPhone or a Mac, and want automatic bank sync and investment tracking. Choose Pursekin if you use Android, live in Europe or the UK, or your household's money sits in several currencies and you want one total.",
+  "AlternativeCopilot.rowAndroid": "Works on Android",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot: apps for iPhone, iPad and Mac, and a web app made for desktop browsers. Pursekin: in the browser on Android; the Play Store app is not out yet.",
+  "AlternativeCopilot.rowEurope": "Available in Europe and the UK",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere; the cloud is not open yet.",
+  "AlternativeCopilot.rowCurrencies": "Accounts in several currencies",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot supports only US dollars.",
+  "AlternativeCopilot.rowTotal": "A total converted to one main currency",
+  "AlternativeCopilot.rowTotalNote": "Copilot converts no foreign currency transactions.",
+  "AlternativeCopilot.rowLogins": "Each person in the household signs in with their own login",
+  "AlternativeCopilot.rowLoginsNote": "Copilot: you and up to two other people, at no extra cost.",
+  "AlternativeCopilot.rowBankSync": "Automatic bank sync",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot: US institutions, through Plaid, Mastercard, MX and Akoya.",
+  "AlternativeCopilot.rowInvestments": "Investment holdings and their performance",
+  "AlternativeCopilot.rowOpenSource": "Open source and free to self-host",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Copilot's terms forbid reverse engineering or decompiling it.",
+  "AlternativeCopilot.rowPrice": "Costs under $50 a year",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin: free to self-host; the cloud will be $40 a year and is not open yet. Copilot: $109 a year on a limited-time offer instead of $119, or $18 a month.",
+  "AlternativeCopilot.sourceWeb": "Copilot help: web FAQ",
+  "AlternativeCopilot.sourceCurrencies": "Copilot help: international currency",
+  "AlternativeCopilot.sourceHouseholds": "Copilot help: households",
+  "AlternativeCopilot.sourceData": "Copilot help: your financial data",
+  "AlternativeCopilot.sourceSite": "Copilot website",
+  "AlternativeCopilot.sourceTerms": "Copilot terms of service",
+  "AlternativeCopilot.sourcePricing": "Copilot pricing",
+  "AlternativeCopilot.method":
+    "Every Copilot Money fact comes from Copilot's own website, help center, pricing page or terms, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeCopilot.fit": "Pursekin has no automatic bank sync and no investment tracking.",
+  "AlternativeCopilot.better":
+    "If you live in the US, use Apple devices and want bank sync and investments in one app, stay on <copilot>Copilot Money</copilot>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
+  "AlternativeCopilot.moving":
+    "Pursekin cannot import a Copilot export yet, so you cannot move your history into the app today. If your history matters to you, stay on Copilot for now.",
+  "AlternativeCopilot.androidQuestion": "Is Copilot Money on Android?",
+  "AlternativeCopilot.androidAnswer":
+    "No. Copilot's help center says it is available on Mac, iPad, iPhone and the web, and that its web app is made for desktop browsers. Pursekin runs in the browser on Android; its Play Store app is not out yet.",
+  "AlternativeCopilot.europeQuestion": "Is Copilot Money available in Europe or the UK?",
+  "AlternativeCopilot.europeAnswer":
+    "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs wherever you host it; its cloud is not open yet.",
+  "AlternativeCopilot.currenciesQuestion": "Does Copilot Money support multiple currencies?",
+  "AlternativeCopilot.currenciesAnswer":
+    "No. Copilot's help center says it supports only US dollars and does not convert foreign currency transactions. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
+  "AlternativeCopilot.dataQuestion": "Can I bring my Copilot data to Pursekin?",
+  "AlternativeCopilot.dataAnswer": "Not yet. Pursekin cannot import a Copilot export today.",
+  "AlternativeCopilot.costQuestion": "What does each cost?",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money costs $18 a month, or $109 a year on a limited-time offer instead of $119. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget and Sure side by side with Pursekin: currencies, household logins, bank sync and import, with sourced, dated facts.",

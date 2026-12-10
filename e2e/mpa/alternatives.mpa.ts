@@ -54,6 +54,20 @@ const COMPARISONS = [
     ],
   },
   {
+    slug: `copilot-money-android-europe`,
+    name: `Copilot Money`,
+    checked: `2026-12-10`,
+    sources: [
+      `https://help.copilot.money/en/articles/13157382-web-faq`,
+      `https://help.copilot.money/en/articles/10715424-international-currency`,
+      `https://help.copilot.money/en/articles/16543806-households-overview`,
+      `https://help.copilot.money/en/articles/10768078-how-do-you-get-my-financial-data`,
+      `https://copilot.money/`,
+      `https://copilot.money/terms-of-service`,
+      `https://copilot.money/pricing`,
+    ],
+  },
+  {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     name: `Firefly III, Actual Budget and Sure`,
     names: [`Firefly III`, `Actual Budget`, `Sure`],
