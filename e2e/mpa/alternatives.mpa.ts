@@ -68,6 +68,18 @@ const COMPARISONS = [
     ],
   },
   {
+    slug: `maybe-finance-alternative`,
+    name: `Sure`,
+    checked: `2026-12-10`,
+    sources: [
+      `https://github.com/we-promise/sure`,
+      `https://github.com/we-promise/sure/releases`,
+      `https://github.com/we-promise/sure/blob/main/docs/llm-guides/architecture.md`,
+      `https://github.com/we-promise/sure/blob/main/docs/onboarding/guide.md`,
+      `https://github.com/we-promise/sure/blob/main/docs/hosting/ai.md`,
+    ],
+  },
+  {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     name: `Firefly III, Actual Budget and Sure`,
     names: [`Firefly III`, `Actual Budget`, `Sure`],

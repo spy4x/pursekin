@@ -162,6 +162,8 @@ const SURE_DOCS = {
   guide: `${SURE}/blob/main/docs/onboarding/guide.md`,
   imports: `${SURE}/blob/main/docs/api/imports.md`,
   docker: `${SURE}/blob/main/docs/hosting/docker.md`,
+  ai: `${SURE}/blob/main/docs/hosting/ai.md`,
+  releases: `${SURE}/releases`,
 } as const
 
 /**
@@ -171,9 +173,10 @@ const SURE_DOCS = {
  * each quote), each Firefly III fact in Firefly III's docs and README on 2026-11-18 (pursekin#107
  * has each quote), each Monarch Money fact on Monarch's help center, pricing page and terms on
  * 2026-11-29 (pursekin#435 has each quote), each Copilot Money fact on Copilot's website, help
- * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each fact of the
- * three-tool guide on its tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each
- * Pursekin row in the app on the day its page was checked.
+ * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each Sure and Maybe
+ * Finance fact of the Maybe Finance page in their own repositories on 2026-12-10 (pursekin#438 has
+ * each quote), each fact of the three-tool guide on its tools' own pages on 2026-12-10
+ * (pursekin#598 has each quote), and each Pursekin row in the app on the day its page was checked.
  */
 export const ALTERNATIVES: readonly Alternative[] = [
   {
@@ -593,6 +596,107 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
     ],
     features: [`multi-currency`, `self-hosting`],
+    checked: `2026-12-10`,
+  },
+  {
+    slug: `maybe-finance-alternative`,
+    competitor: `Sure`,
+    movingTitle: `AlternativeMaybe.movingTitle`,
+    title: `AlternativeMaybe.title`,
+    description: `AlternativeMaybe.description`,
+    h1: `AlternativeMaybe.h1`,
+    answer: `AlternativeMaybe.answer`,
+    rows: [
+      {
+        capability: `AlternativeMaybe.rowFork`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowForkNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceReadme`, href: SURE },
+      },
+      {
+        capability: `AlternativeMaybe.rowMaintained`,
+        values: [`yes`, `yes`],
+        note: `AlternativeMaybe.rowMaintainedNote`,
+        source: { label: `AlternativeMaybe.sourceReleases`, href: SURE_DOCS.releases },
+      },
+      {
+        capability: `AlternativeMaybe.rowOpenSource`,
+        values: [`yes`, `yes`],
+        note: `AlternativeMaybe.rowOpenSourceNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceReadme`, href: SURE },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowCurrencies`,
+        values: [`yes`, `yes`],
+        source: {
+          label: `AlternativeFireflyActualSure.sourceArchitecture`,
+          href: SURE_DOCS.architecture,
+        },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowTotal`,
+        values: [`yes`, `yes`],
+        note: `AlternativeMaybe.rowTotalNote`,
+        source: {
+          label: `AlternativeFireflyActualSure.sourceArchitecture`,
+          href: SURE_DOCS.architecture,
+        },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowLogins`,
+        values: [`yes`, `yes`],
+        source: {
+          label: `AlternativeFireflyActualSure.sourceArchitecture`,
+          href: SURE_DOCS.architecture,
+        },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowBankSync`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowBankSyncNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceGuide`, href: SURE_DOCS.guide },
+      },
+      {
+        capability: `AlternativeMaybe.rowInvestments`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowInvestmentsNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceGuide`, href: SURE_DOCS.guide },
+      },
+      {
+        capability: `AlternativeMaybe.rowAssistant`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowAssistantNote`,
+        source: { label: `AlternativeMaybe.sourceAi`, href: SURE_DOCS.ai },
+      },
+    ],
+    method: `AlternativeMaybe.method`,
+    fit: `AlternativeMaybe.fit`,
+    better: `AlternativeMaybe.better`,
+    betterLinks: { sure: SURE },
+    moving: `AlternativeMaybe.moving`,
+    questions: [
+      {
+        id: `faq-maintained`,
+        question: `AlternativeMaybe.maintainedQuestion`,
+        answer: `AlternativeMaybe.maintainedAnswer`,
+      },
+      {
+        id: `faq-sure`,
+        question: `AlternativeMaybe.sureQuestion`,
+        answer: `AlternativeMaybe.sureAnswer`,
+      },
+      {
+        id: `faq-bring-data`,
+        question: `AlternativeMaybe.dataQuestion`,
+        answer: `AlternativeMaybe.dataAnswer`,
+      },
+      {
+        id: `faq-cost`,
+        question: `AlternativeMaybe.costQuestion`,
+        answer: `AlternativeMaybe.costAnswer`,
+      },
+    ],
+    features: [`self-hosting`, `households`],
     checked: `2026-12-10`,
   },
   {
