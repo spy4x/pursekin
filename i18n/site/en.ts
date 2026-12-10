@@ -959,7 +959,7 @@ export default {
   "AlternativeMaybe.rowTotalNote":
     "Sure converts to the family's preferred currency. Pursekin names any currency it has no exchange rate for.",
   "AlternativeMaybe.rowBankSyncNote":
-    "Sure: Plaid (US and EU), SimpleFIN, Enable Banking, TrueLayer for UK banks and more. Only an admin can connect one.",
+    "Sure: Plaid (US and EU), SimpleFIN, Enable Banking (beta), TrueLayer for UK banks (alpha) and more. Only an admin can connect one.",
   "AlternativeMaybe.rowInvestments": "Investment accounts and their holdings",
   "AlternativeMaybe.rowInvestmentsNote": "Sure also tracks each holding's cost basis.",
   "AlternativeMaybe.rowAssistant": "An AI assistant that answers questions about your money",
