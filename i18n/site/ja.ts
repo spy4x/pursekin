@@ -973,6 +973,92 @@ export default {
   "AlternativeMaybe.costQuestion": "それぞれの料金は？",
   "AlternativeMaybe.costAnswer":
     "どちらも AGPL-3.0 のもと、セルフホストなら無料です。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeZenmoney.title": "Zenmoney のオープンソースの代わり",
+  "AlternativeZenmoney.description":
+    "Zenmoney と Pursekin を比較：銀行同期、アプリ、パソコン、通貨、料金。出典と確認日つきの事実と、Zenmoney のままがよい場合。",
+  "AlternativeZenmoney.h1": "複数の通貨を使う家庭のための Zenmoney の代わり",
+  "AlternativeZenmoney.answer":
+    "ロシアでも海外でも銀行を自動で同期したい、App Store や Google Play のアプリがほしいなら、Zenmoney のままにしましょう。家庭のお金が複数の通貨に分かれていて、一人ひとりが自分のログインで入り、自分のサーバーでオープンソースの家計簿を使いたいなら、Pursekin を選んでください。Zenmoney の履歴も取り込めます。",
+  "AlternativeZenmoney.rowBankSyncNote":
+    "Zenmoney：有料サブスクリプションで、世界の 3,300 以上の銀行のどれでも。",
+  "AlternativeZenmoney.rowApps": "App Store と Google Play のアプリ",
+  "AlternativeZenmoney.rowAppsNote":
+    "Pursekin：ストアにはまだありません。スマホのブラウザからインストールできます。",
+  "AlternativeZenmoney.rowComputer": "パソコンのブラウザで使える",
+  "AlternativeZenmoney.rowComputerNote":
+    "Zenmoney の Web 版では、取引のインポートとエクスポートもできます。",
+  "AlternativeZenmoney.rowAssistantNote":
+    "Zenmoney：サブスクリプションで ChatGPT や Claude とつながります。",
+  "AlternativeZenmoney.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Zenmoney の利用規約は、アプリの逆コンパイルを禁じています。",
+  "AlternativeZenmoney.sourceSite": "Zenmoney の Web サイト",
+  "AlternativeZenmoney.sourceWeb": "Zenmoney の Web 版",
+  "AlternativeZenmoney.sourceAi": "Zenmoney：AI アシスタント",
+  "AlternativeZenmoney.sourceAgreement": "Zenmoney の利用規約",
+  "AlternativeZenmoney.method":
+    "Zenmoney に関する情報はすべて Zenmoney 自身の Web サイト、Web 版、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeZenmoney.fit":
+    "Pursekin には、銀行との自動同期も AI アシスタントもなく、ストアのアプリもまだありません。",
+  "AlternativeZenmoney.better":
+    "ロシアでも海外でも銀行を自動で同期したいなら、<zenmoney>Zenmoney</zenmoney> のままにしましょう。有料プランで世界の 3,300 以上の銀行のどれでもつなげられ、アプリは App Store と Google Play にあります。Sberbank や T-Bank などロシアの銀行だけを使っているなら、<coinkeeper>CoinKeeper</coinkeeper> もそこから取引を取り込めます。",
+  "AlternativeZenmoney.moving":
+    "Zenmoney の履歴はそのまま持ってこられます。Zenmoney で取引を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれ、金額はそれぞれの通貨のまま残ります。<import>履歴のインポートについて詳しく見る</import>。",
+  "AlternativeZenmoney.computerQuestion": "Pursekin はパソコンで使えますか？",
+  "AlternativeZenmoney.computerAnswer":
+    "はい。Pursekin はパソコンでもスマホでもブラウザで動き、ブラウザからインストールすればオフラインでも開けます。Zenmoney にも Web 版があります。",
+  "AlternativeZenmoney.abroadQuestion": "Pursekin はロシア国外の銀行でも使えますか？",
+  "AlternativeZenmoney.abroadAnswer":
+    "Pursekin はロシアでもそれ以外でも、どの銀行ともつながりません。銀行から CSV、OFX、QIF、CAMT.053、MT940 のいずれかの明細ファイルをダウンロードして取り込むので、明細を出せる銀行ならどこでも使えます。Zenmoney は有料プランで多くの国の銀行とつながります。",
+  "AlternativeZenmoney.dataQuestion": "Zenmoney のデータを Pursekin に移せますか？",
+  "AlternativeZenmoney.dataAnswer":
+    "はい。Zenmoney で取引を CSV ファイルとしてエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
+  "AlternativeZenmoney.versusQuestion": "Zenmoney と CoinKeeper、どちらがいい？",
+  "AlternativeZenmoney.versusAnswer":
+    "どちらも iPhone と Android のアプリ、無料プラン、有料プランでの銀行同期があります。Zenmoney は多くの国の銀行とつながります。CoinKeeper が取引を取り込めるのは、挙げているロシアの銀行だけで、Platinum PLUS では最大 5 人で予算を共有できます。ロシア国外に住んでいるなら、Zenmoney のほうが合います。銀行をつなぐより明細ファイルを取り込みたい、家庭の通貨をまとめて扱えるオープンソースの家計簿がほしいなら、Pursekin を選んでください。",
+  "AlternativeZenmoney.costAnswer":
+    "Zenmoney は手入力なら無料です。銀行とつなぐサブスクリプションの料金は国によって少しずつ違います。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeCoinkeeper.title": "パソコンで使える CoinKeeper の代わり",
+  "AlternativeCoinkeeper.description":
+    "CoinKeeper と Pursekin を比較：ロシアの銀行からの取り込み、アプリ、パソコン、通貨、家族、料金。出典と確認日つきの事実です。",
+  "AlternativeCoinkeeper.h1": "パソコンと複数の通貨のための CoinKeeper の代わり",
+  "AlternativeCoinkeeper.answer":
+    "Sberbank、T-Bank など CoinKeeper が取引を取り込めるロシアの銀行を使っていて、iPhone と Android のアプリがほしいなら、CoinKeeper のままにしましょう。お金がロシア国外の銀行や複数の通貨にあり、パソコンで無料で管理したくて、自分のサーバーで動くオープンソースの家計簿を探しているなら、Pursekin を選んでください。",
+  "AlternativeCoinkeeper.rowBankSyncNote":
+    "CoinKeeper：有料の Platinum プランで、Sberbank、VTB、Gazprombank、Alfa-Bank、T-Bank、Raiffeisen、Ozon Bank、Yandex Pay。",
+  "AlternativeCoinkeeper.rowComputerNote":
+    "CoinKeeper：有料の Platinum プランで Web 版。デスクトップアプリは予告されています。",
+  "AlternativeCoinkeeper.rowCurrenciesNote":
+    "CoinKeeper：無料プランでも口座と通貨の数に制限はありません。",
+  "AlternativeCoinkeeper.rowTotalNote":
+    "CoinKeeper は Yahoo Finance の毎日のレートで換算します。Pursekin は、為替レートがない通貨を名前で示します。",
+  "AlternativeCoinkeeper.rowLoginsNote":
+    "CoinKeeper：Platinum PLUS で最大 5 人。それぞれ自分の口座を持ち、予算を共有します。",
+  "AlternativeCoinkeeper.rowAssistantNote": "CoinKeeper：Platinum PLUS で、Telegram 上で使えます。",
+  "AlternativeCoinkeeper.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。CoinKeeper の使用許諾契約は、サービスの逆コンパイルを禁じています。",
+  "AlternativeCoinkeeper.sourceSite": "CoinKeeper の Web サイト",
+  "AlternativeCoinkeeper.sourcePricing": "CoinKeeper のプラン",
+  "AlternativeCoinkeeper.sourceFaq": "CoinKeeper：よくある質問",
+  "AlternativeCoinkeeper.sourceCurrencies": "CoinKeeper ヘルプ：通貨",
+  "AlternativeCoinkeeper.sourceTerms": "CoinKeeper の使用許諾契約",
+  "AlternativeCoinkeeper.method":
+    "CoinKeeper に関する情報はすべて CoinKeeper 自身の Web サイト、ヘルプ、使用許諾契約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeCoinkeeper.better":
+    "Sberbank、T-Bank などロシアの銀行を使っているなら、<coinkeeper>CoinKeeper</coinkeeper> のままにしましょう。Platinum プランでそこから取引を取り込め、アプリは App Store と Google Play にあります。銀行がロシア国外にあるなら、<zenmoney>Zenmoney</zenmoney> が多くの国の銀行とつながります。",
+  "AlternativeCoinkeeper.moving":
+    "Pursekin はまだ CoinKeeper からエクスポートしたデータを取り込めないため、現時点では CoinKeeper の履歴をアプリに移せません。履歴が大切な場合は、当面 CoinKeeper のままにしましょう。",
+  "AlternativeCoinkeeper.computerQuestion": "Pursekin はパソコンで無料で使えますか？",
+  "AlternativeCoinkeeper.computerAnswer":
+    "はい。Pursekin はパソコンでもスマホでもブラウザで動き、セルフホストなら無料です。CoinKeeper の Web 版は有料の Platinum プランに含まれ、デスクトップアプリは予告されていますがまだ出ていません。",
+  "AlternativeCoinkeeper.abroadQuestion":
+    "海外に引っ越しました。新しい銀行でも Pursekin は使えますか？",
+  "AlternativeCoinkeeper.abroadAnswer":
+    "はい。銀行から CSV、OFX、QIF、CAMT.053、MT940 のいずれかの明細をダウンロードできれば、Pursekin が取り込みます。Pursekin は銀行と直接にはつながりません。CoinKeeper が取引を取り込めるのは、挙げているロシアの銀行だけです。",
+  "AlternativeCoinkeeper.dataQuestion": "CoinKeeper のデータを Pursekin に移せますか？",
+  "AlternativeCoinkeeper.dataAnswer":
+    "まだできません。現時点では、CoinKeeper からエクスポートしたデータを Pursekin に取り込むことはできません。",
+  "AlternativeCoinkeeper.costAnswer":
+    "CoinKeeper はカテゴリ 10 個までなら無料です。Platinum は年 1,490 ₽、Platinum PLUS は年 3,990 ₽ で、どちらも月払いや買い切りもできます。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
   "AlternativeFireflyActualSure.title": "Firefly III・Actual Budget・Sure の比較",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget、Sure を Pursekin と比較。通貨、世帯のログイン、銀行同期、取り込みを、出典と確認日つきで並べました。",

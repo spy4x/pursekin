@@ -80,6 +80,29 @@ const COMPARISONS = [
     ],
   },
   {
+    slug: `zenmoney-alternative`,
+    name: `Zenmoney`,
+    checked: `2026-12-11`,
+    sources: [
+      `https://zenmoney.ru/`,
+      `https://zenmoney.ru/a/`,
+      `https://zenmoney.ru/ai/`,
+      `https://zenmoney.ru/legal/agreement/`,
+    ],
+  },
+  {
+    slug: `coinkeeper-alternative`,
+    name: `CoinKeeper`,
+    checked: `2026-12-11`,
+    sources: [
+      `https://coinkeeper.me/#pricing`,
+      `https://coinkeeper.me/`,
+      `https://ruhelp.coinkeeper.me/f5fdc592747f4f159c10c2ab7446890e`,
+      `https://coinkeeper.me/#faq`,
+      `https://about.coinkeeper.me/terms`,
+    ],
+  },
+  {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     name: `Firefly III, Actual Budget and Sure`,
     names: [`Firefly III`, `Actual Budget`, `Sure`],

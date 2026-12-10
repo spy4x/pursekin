@@ -986,6 +986,90 @@ export default {
   "AlternativeMaybe.costQuestion": "What does each cost?",
   "AlternativeMaybe.costAnswer":
     "Both are free to self-host under AGPL-3.0. Pursekin's cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeZenmoney.title": "Open-source Zenmoney alternative",
+  "AlternativeZenmoney.description":
+    "Zenmoney and Pursekin side by side: bank sync, apps, a computer, currencies and price. Sourced, dated facts, and when to stay on Zenmoney.",
+  "AlternativeZenmoney.h1": "A Zenmoney alternative for a household in several currencies",
+  "AlternativeZenmoney.answer":
+    "Stay on Zenmoney if you want your banks synced automatically, in Russia or abroad, and an app from the App Store or Google Play. Choose Pursekin if your household's money sits in several currencies, each of you signs in with your own login, and you want an open-source tracker on your own server, with your Zenmoney history imported.",
+  "AlternativeZenmoney.rowBankSyncNote":
+    "Zenmoney: any of 3,300+ banks worldwide, with its paid subscription.",
+  "AlternativeZenmoney.rowApps": "Apps in the App Store and Google Play",
+  "AlternativeZenmoney.rowAppsNote":
+    "Pursekin: not in a store yet. It installs from your phone's browser.",
+  "AlternativeZenmoney.rowComputer": "Works on a computer, in the browser",
+  "AlternativeZenmoney.rowComputerNote":
+    "Zenmoney's web version also imports and exports your transactions.",
+  "AlternativeZenmoney.rowAssistantNote":
+    "Zenmoney: connects to ChatGPT or Claude, with a subscription.",
+  "AlternativeZenmoney.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Zenmoney's user agreement forbids decompiling its app.",
+  "AlternativeZenmoney.sourceSite": "Zenmoney website",
+  "AlternativeZenmoney.sourceWeb": "Zenmoney web version",
+  "AlternativeZenmoney.sourceAi": "Zenmoney: AI assistant",
+  "AlternativeZenmoney.sourceAgreement": "Zenmoney user agreement",
+  "AlternativeZenmoney.method":
+    "Every Zenmoney fact comes from Zenmoney's own website, web version or user agreement, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeZenmoney.fit":
+    "Pursekin has no automatic bank sync, no store apps yet and no AI assistant.",
+  "AlternativeZenmoney.better":
+    "If you want your banks synced automatically, in Russia or abroad, stay on <zenmoney>Zenmoney</zenmoney>: its paid plan connects any of 3,300+ banks worldwide, and its apps are in the App Store and Google Play. If you bank only with Russian banks such as Sberbank or T-Bank, <coinkeeper>CoinKeeper</coinkeeper> imports your transactions from them too.",
+  "AlternativeZenmoney.moving":
+    "You can bring your Zenmoney history with you. In Zenmoney, export your transactions as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it, each amount in its own currency. <import>More about importing your history</import>.",
+  "AlternativeZenmoney.computerQuestion": "Can I use Pursekin on my computer?",
+  "AlternativeZenmoney.computerAnswer":
+    "Yes. Pursekin runs in the browser on a computer or a phone, and installs from the browser so it opens with no network. Zenmoney also has a web version.",
+  "AlternativeZenmoney.abroadQuestion": "Does Pursekin work with banks outside Russia?",
+  "AlternativeZenmoney.abroadAnswer":
+    "Pursekin connects to no bank, in Russia or anywhere else. You download a statement file from your bank, in CSV, OFX, QIF, CAMT.053 or MT940, and import it, so any bank that offers one works. Zenmoney connects banks in many countries on its paid plan.",
+  "AlternativeZenmoney.dataQuestion": "Can I bring my Zenmoney data to Pursekin?",
+  "AlternativeZenmoney.dataAnswer":
+    "Yes. Export your transactions from Zenmoney as a CSV file, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
+  "AlternativeZenmoney.versusQuestion": "Zenmoney or CoinKeeper?",
+  "AlternativeZenmoney.versusAnswer":
+    "Both have iPhone and Android apps, a free plan and bank sync on a paid plan. Zenmoney connects banks in many countries. CoinKeeper imports only from the Russian banks it lists, and on Platinum PLUS up to five people share a budget. If you live outside Russia, Zenmoney fits better. If you would rather import statement files than connect a bank, and want an open-source tracker for your household's currencies, choose Pursekin.",
+  "AlternativeZenmoney.costAnswer":
+    "Zenmoney is free with manual entry. Its subscription, which connects your banks, costs a little differently in each country. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeCoinkeeper.title": "CoinKeeper alternative for your computer",
+  "AlternativeCoinkeeper.description":
+    "CoinKeeper and Pursekin side by side: Russian bank import, apps, a computer, currencies, family and price, with sourced, dated facts.",
+  "AlternativeCoinkeeper.h1": "A CoinKeeper alternative for your computer and several currencies",
+  "AlternativeCoinkeeper.answer":
+    "Stay on CoinKeeper if you bank with Sberbank, T-Bank or another Russian bank it imports from, and want its iPhone and Android apps. Choose Pursekin if your money sits in banks outside Russia or in several currencies, you want to track it on a computer for free, and you want an open-source tracker on your own server.",
+  "AlternativeCoinkeeper.rowBankSyncNote":
+    "CoinKeeper: Sberbank, VTB, Gazprombank, Alfa-Bank, T-Bank, Raiffeisen, Ozon Bank and Yandex Pay, on its paid Platinum plan.",
+  "AlternativeCoinkeeper.rowComputerNote":
+    "CoinKeeper: a web version on its paid Platinum plan. A desktop app is announced.",
+  "AlternativeCoinkeeper.rowCurrenciesNote":
+    "CoinKeeper: any number of accounts and currencies on its free plan.",
+  "AlternativeCoinkeeper.rowTotalNote":
+    "CoinKeeper converts at daily Yahoo Finance rates. Pursekin names any currency it has no exchange rate for.",
+  "AlternativeCoinkeeper.rowLoginsNote":
+    "CoinKeeper: up to five people on Platinum PLUS, each with their own accounts and a shared budget.",
+  "AlternativeCoinkeeper.rowAssistantNote": "CoinKeeper: in Telegram, on Platinum PLUS.",
+  "AlternativeCoinkeeper.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. CoinKeeper's licence agreement forbids decompiling its service.",
+  "AlternativeCoinkeeper.sourceSite": "CoinKeeper website",
+  "AlternativeCoinkeeper.sourcePricing": "CoinKeeper plans",
+  "AlternativeCoinkeeper.sourceFaq": "CoinKeeper FAQ",
+  "AlternativeCoinkeeper.sourceCurrencies": "CoinKeeper help: currencies",
+  "AlternativeCoinkeeper.sourceTerms": "CoinKeeper licence agreement",
+  "AlternativeCoinkeeper.method":
+    "Every CoinKeeper fact comes from CoinKeeper's own website, help center or licence agreement, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeCoinkeeper.better":
+    "If you bank with Sberbank, T-Bank or another Russian bank, stay on <coinkeeper>CoinKeeper</coinkeeper>: its Platinum plan imports your transactions from them, and its apps are in the App Store and Google Play. If your banks are outside Russia, <zenmoney>Zenmoney</zenmoney> connects banks in many countries.",
+  "AlternativeCoinkeeper.moving":
+    "Pursekin cannot import a CoinKeeper export yet, so your CoinKeeper history cannot move into the app today. If your history matters to you, stay on CoinKeeper for now.",
+  "AlternativeCoinkeeper.computerQuestion": "Can I use Pursekin on my computer for free?",
+  "AlternativeCoinkeeper.computerAnswer":
+    "Yes. Pursekin runs in the browser on a computer or a phone and is free to self-host. CoinKeeper's web version comes with its paid Platinum plan, and its desktop app is announced but not out yet.",
+  "AlternativeCoinkeeper.abroadQuestion": "I moved abroad. Will Pursekin work with my new bank?",
+  "AlternativeCoinkeeper.abroadAnswer":
+    "Yes, if your bank lets you download a statement file in CSV, OFX, QIF, CAMT.053 or MT940: Pursekin imports it and connects to no bank directly. CoinKeeper imports only from the Russian banks it lists.",
+  "AlternativeCoinkeeper.dataQuestion": "Can I bring my CoinKeeper data to Pursekin?",
+  "AlternativeCoinkeeper.dataAnswer": "Not yet. Pursekin cannot import a CoinKeeper export today.",
+  "AlternativeCoinkeeper.costAnswer":
+    "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget and Sure side by side with Pursekin: currencies, household logins, bank sync and import, with sourced, dated facts.",

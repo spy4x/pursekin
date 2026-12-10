@@ -989,6 +989,92 @@ export default {
   "AlternativeMaybe.costQuestion": "Сколько они стоят?",
   "AlternativeMaybe.costAnswer":
     "Оба можно бесплатно развернуть на своём сервере под AGPL-3.0. Облако Pursekin будет стоить $40 в год за семью и пока не открыто.",
+  "AlternativeZenmoney.title": "Аналог Zenmoney (Дзен-мани) с открытым кодом",
+  "AlternativeZenmoney.description":
+    "Сравнение Дзен-мани и Pursekin: синхронизация с банками, приложения, работа на компьютере, несколько валют и цена. Факты со ссылками и датой проверки.",
+  "AlternativeZenmoney.h1": "Альтернатива Дзен-мани (Zenmoney) для семьи и нескольких валют",
+  "AlternativeZenmoney.answer":
+    "Оставайтесь на Дзен-мани (Zenmoney), если вам нужна автоматическая синхронизация с банками — российскими или зарубежными — и приложение из App Store или Google Play. Выбирайте Pursekin, если деньги семьи лежат в нескольких валютах, каждый из вас входит под своим логином и вам нужен учёт с открытым кодом на своём сервере — с перенесённой историей из Дзен-мани.",
+  "AlternativeZenmoney.rowBankSyncNote":
+    "Дзен-мани: любой из 3300+ банков по всему миру, в платной подписке «Полный Дзен».",
+  "AlternativeZenmoney.rowApps": "Приложения в App Store и Google Play",
+  "AlternativeZenmoney.rowAppsNote":
+    "Pursekin: в магазинах приложений его пока нет. Он устанавливается из браузера телефона.",
+  "AlternativeZenmoney.rowComputer": "Работает на компьютере, в браузере",
+  "AlternativeZenmoney.rowComputerNote":
+    "В веб-версии Дзен-мани также есть импорт и экспорт операций.",
+  "AlternativeZenmoney.rowAssistantNote":
+    "Дзен-мани: подключается к ChatGPT или Claude, по подписке.",
+  "AlternativeZenmoney.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Пользовательское соглашение Дзен-мани запрещает декомпилировать приложение.",
+  "AlternativeZenmoney.sourceSite": "Сайт Дзен-мани",
+  "AlternativeZenmoney.sourceWeb": "Веб-версия Дзен-мани",
+  "AlternativeZenmoney.sourceAi": "Дзен-мани: ИИ-ассистент",
+  "AlternativeZenmoney.sourceAgreement": "Пользовательское соглашение Дзен-мани",
+  "AlternativeZenmoney.method":
+    "Каждый факт о Дзен-мани взят с сайта Дзен-мани, из её веб-версии или пользовательского соглашения, ссылка — в строке таблицы. В строках Pursekin указано только то, что работает в приложении сегодня. Мы перепроверяем каждую строку раз в три месяца и только тогда меняем дату. Заметили устаревшее? Напишите на <mail>{email}</mail>.",
+  "AlternativeZenmoney.fit":
+    "В Pursekin нет автоматической синхронизации с банками и ИИ-ассистента, а в магазинах приложений его пока нет.",
+  "AlternativeZenmoney.better":
+    "Если вам нужна автоматическая синхронизация с банками, в России или за рубежом, оставайтесь на <zenmoney>Дзен-мани</zenmoney>: платная подписка подключает любой из 3300+ банков по всему миру, а приложения есть в App Store и Google Play. Если все ваши банки российские, например Сбер или Т-Банк, операции из них умеет загружать и <coinkeeper>CoinKeeper</coinkeeper>.",
+  "AlternativeZenmoney.moving":
+    "Историю из Дзен-мани можно взять с собой. В Дзен-мани выгрузите операции в CSV-файл. Затем на странице «Счета» в Pursekin откройте меню с тремя точками, выберите «Импорт из другого приложения» и загрузите файл: счета, категории и переводы перенесутся вместе с ним, каждая сумма — в своей валюте. <import>Подробнее об импорте истории</import>.",
+  "AlternativeZenmoney.computerQuestion": "Можно ли вести учёт в Pursekin на ПК?",
+  "AlternativeZenmoney.computerAnswer":
+    "Да. Pursekin работает в браузере на компьютере и на телефоне, а если установить его из браузера, открывается и без сети. У Дзен-мани тоже есть веб-версия.",
+  "AlternativeZenmoney.abroadQuestion": "Работает ли Pursekin с зарубежными банками?",
+  "AlternativeZenmoney.abroadAnswer":
+    "Pursekin не подключается ни к одному банку — ни к российскому, ни к зарубежному. Вы скачиваете в банке выписку в формате CSV, OFX, QIF, CAMT.053 или MT940 и загружаете её, поэтому подойдёт любой банк, который её даёт. Дзен-мани в платной подписке подключает банки многих стран.",
+  "AlternativeZenmoney.dataQuestion": "Можно ли перенести данные из Дзен-мани в Pursekin?",
+  "AlternativeZenmoney.dataAnswer":
+    "Да. Выгрузите операции из Дзен-мани в CSV-файл, затем на странице «Счета» в Pursekin откройте меню с тремя точками и выберите «Импорт из другого приложения». Счета, категории и переводы перенесутся вместе с историей.",
+  "AlternativeZenmoney.versusQuestion": "Дзен-мани или CoinKeeper?",
+  "AlternativeZenmoney.versusAnswer":
+    "У обоих есть приложения для iPhone и Android, бесплатный тариф и синхронизация с банками в платной подписке. Дзен-мани подключает банки многих стран. CoinKeeper загружает операции только из перечисленных российских банков, а в Platinum PLUS вести общий бюджет могут до пяти человек. Если вы живёте не в России, лучше подойдёт Дзен-мани. Если вам удобнее загружать файлы выписок, чем подключать банк, и нужен учёт с открытым кодом для всех валют семьи, выбирайте Pursekin.",
+  "AlternativeZenmoney.costAnswer":
+    "В Дзен-мани можно бесплатно вести учёт вручную. Подписка «Полный Дзен», которая подключает банки, стоит немного по-разному в разных странах. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако будет стоить $40 в год за семью и пока не открыто.",
+  "AlternativeCoinkeeper.title": "Аналог CoinKeeper на ПК и в браузере",
+  "AlternativeCoinkeeper.description":
+    "Сравнение CoinKeeper и Pursekin: загрузка из Сбера и Т-Банка, приложения, учёт на компьютере, несколько валют, семья и цена. Факты со ссылками.",
+  "AlternativeCoinkeeper.h1": "Альтернатива CoinKeeper для компьютера и нескольких валют",
+  "AlternativeCoinkeeper.answer":
+    "Оставайтесь на CoinKeeper, если ваш банк — Сбер, Т-Банк или другой российский банк, из которого он загружает операции, и вам нужны его приложения для iPhone и Android. Выбирайте Pursekin, если деньги лежат в зарубежных банках или в нескольких валютах и вы хотите вести учёт на компьютере — бесплатно, на своём сервере и с открытым кодом.",
+  "AlternativeCoinkeeper.rowBankSyncNote":
+    "CoinKeeper: Сбербанк, ВТБ, Газпромбанк, Альфа-Банк, Т-Банк, Райффайзен, Озон Банк и Яндекс Пэй, в платном тарифе Platinum.",
+  "AlternativeCoinkeeper.rowComputerNote":
+    "CoinKeeper: веб-версия в платном тарифе Platinum. Десктоп-приложение анонсировано.",
+  "AlternativeCoinkeeper.rowCurrenciesNote":
+    "CoinKeeper: сколько угодно счетов и валют на бесплатном тарифе.",
+  "AlternativeCoinkeeper.rowTotalNote":
+    "CoinKeeper пересчитывает по ежедневным курсам Yahoo Finance. Pursekin называет каждую валюту, для которой у него нет курса.",
+  "AlternativeCoinkeeper.rowLoginsNote":
+    "CoinKeeper: до пяти человек в Platinum PLUS, у каждого свои счета и общий бюджет.",
+  "AlternativeCoinkeeper.rowAssistantNote": "CoinKeeper: в Telegram, в тарифе Platinum PLUS.",
+  "AlternativeCoinkeeper.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Лицензионное соглашение CoinKeeper запрещает декомпилировать сервис.",
+  "AlternativeCoinkeeper.sourceSite": "Сайт CoinKeeper",
+  "AlternativeCoinkeeper.sourcePricing": "Тарифы CoinKeeper",
+  "AlternativeCoinkeeper.sourceFaq": "CoinKeeper: частые вопросы",
+  "AlternativeCoinkeeper.sourceCurrencies": "Справка CoinKeeper: валюты",
+  "AlternativeCoinkeeper.sourceTerms": "Лицензионное соглашение CoinKeeper",
+  "AlternativeCoinkeeper.method":
+    "Каждый факт о CoinKeeper взят с его собственного сайта, из справки или лицензионного соглашения, ссылка — в строке таблицы. В строках Pursekin указано только то, что работает в приложении сегодня. Мы перепроверяем каждую строку раз в три месяца и только тогда меняем дату. Заметили устаревшее? Напишите на <mail>{email}</mail>.",
+  "AlternativeCoinkeeper.better":
+    "Если ваш банк — Сбер, Т-Банк или другой российский банк, оставайтесь на <coinkeeper>CoinKeeper</coinkeeper>: тариф Platinum загружает из них операции, а приложения есть в App Store и Google Play. Если ваши банки за рубежом, <zenmoney>Дзен-мани</zenmoney> подключает банки многих стран.",
+  "AlternativeCoinkeeper.moving":
+    "Pursekin пока не умеет импортировать выгрузку из CoinKeeper, поэтому перенести историю из CoinKeeper в приложение сегодня нельзя. Если история для вас важна, пока оставайтесь на CoinKeeper.",
+  "AlternativeCoinkeeper.computerQuestion": "Можно ли бесплатно вести учёт в Pursekin на ПК?",
+  "AlternativeCoinkeeper.computerAnswer":
+    "Да. Pursekin работает в браузере на компьютере и на телефоне и бесплатен на своём сервере. Веб-версия CoinKeeper входит в платный тариф Platinum, а его десктоп-приложение анонсировано, но ещё не вышло.",
+  "AlternativeCoinkeeper.abroadQuestion":
+    "Я переехал за границу. Подойдёт ли Pursekin для нового банка?",
+  "AlternativeCoinkeeper.abroadAnswer":
+    "Да, если банк даёт скачать выписку в формате CSV, OFX, QIF, CAMT.053 или MT940: Pursekin загружает её, а напрямую к банкам не подключается. CoinKeeper загружает операции только из перечисленных российских банков.",
+  "AlternativeCoinkeeper.dataQuestion": "Можно ли перенести данные из CoinKeeper в Pursekin?",
+  "AlternativeCoinkeeper.dataAnswer":
+    "Пока нет. Сейчас Pursekin не умеет импортировать выгрузку из CoinKeeper.",
+  "AlternativeCoinkeeper.costAnswer":
+    "CoinKeeper бесплатен до 10 категорий. Platinum стоит 1 490 ₽ в год, Platinum PLUS — 3 990 ₽ в год; за каждый можно также платить помесячно или один раз навсегда. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако будет стоить $40 в год за семью и пока не открыто.",
   "AlternativeFireflyActualSure.title": "Firefly III, Actual Budget или Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget и Sure рядом с Pursekin: валюты, логины для семьи, синхронизация с банком и импорт. Факты со ссылками и датой проверки.",
