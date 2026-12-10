@@ -979,6 +979,54 @@ export default {
   "AlternativeCopilot.costQuestion": "Combien coûte chacun ?",
   "AlternativeCopilot.costAnswer":
     "Copilot Money coûte $18 par mois, ou $109 par an en offre limitée au lieu de $119. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûtera $40 par an et par foyer, et n’est pas encore ouvert.",
+  "AlternativeMaybe.title": "Alternative à Maybe Finance : Sure et Pursekin",
+  "AlternativeMaybe.description":
+    "Maybe Finance est archivé. Sure, son fork communautaire, prend le relais, et Pursekin est une autre option auto-hébergée. Comparatif sourcé et daté.",
+  "AlternativeMaybe.h1":
+    "Une alternative à Maybe Finance : Sure, son fork communautaire, ou Pursekin",
+  "AlternativeMaybe.answer":
+    "Choisissez Sure si vous utilisiez Maybe Finance et voulez continuer avec la même app : c’est le fork communautaire de Maybe, avec synchro bancaire, comptes d’investissement et assistant IA. Choisissez Pursekin si vous préférez importer les relevés de votre banque en fichier plutôt que de connecter votre banque, et voulez suivre l’argent du quotidien de votre foyer, quelles que soient ses devises.",
+  "AlternativeMaybe.movingTitle": "Migrer depuis Maybe Finance ou Sure",
+  "AlternativeMaybe.rowFork": "Basé sur le code de Maybe Finance",
+  "AlternativeMaybe.rowForkNote":
+    "Sure est le fork communautaire de Maybe Finance, dont le dépôt est archivé. Pursekin est une application distincte.",
+  "AlternativeMaybe.rowMaintained": "Maintenu activement",
+  "AlternativeMaybe.rowMaintainedNote":
+    "La dernière version de Sure, v2026.11.30, est sortie le 1er décembre 2026.",
+  "AlternativeMaybe.rowOpenSource": "Open source et gratuit en auto-hébergement",
+  "AlternativeMaybe.rowOpenSourceNote":
+    "Égalité : les deux sont sous AGPL-3.0. Sure tourne avec Docker, Pursekin avec Docker Compose.",
+  "AlternativeMaybe.rowTotalNote":
+    "Sure convertit dans la devise préférée de la famille. Pursekin signale chaque devise dont il n’a pas le taux de change.",
+  "AlternativeMaybe.rowBankSyncNote":
+    "Sure : Plaid (États-Unis et UE), SimpleFIN, Enable Banking (bêta), TrueLayer pour les banques britanniques (alpha), entre autres. Seul un administrateur peut en connecter un.",
+  "AlternativeMaybe.rowInvestments": "Comptes d’investissement et leurs positions",
+  "AlternativeMaybe.rowInvestmentsNote": "Sure suit aussi le prix de revient de chaque position.",
+  "AlternativeMaybe.rowAssistant": "Un assistant IA qui répond à vos questions sur votre argent",
+  "AlternativeMaybe.rowAssistantNote": "Sure : utilise le fournisseur d’IA que vous configurez.",
+  "AlternativeMaybe.sourceReleases": "Versions de Sure",
+  "AlternativeMaybe.sourceAi": "Docs Sure : assistant IA",
+  "AlternativeMaybe.method":
+    "Chaque fait sur Sure vient du dépôt de Sure lui-même, en lien dans sa ligne, et chaque fait sur Maybe Finance du dépôt archivé de Maybe. Les lignes de Pursekin ne listent que ce qui marche dans l’application aujourd’hui. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une information dépassée ? Écrivez à <mail>{email}</mail>.",
+  "AlternativeMaybe.fit":
+    "Pursekin n’a ni synchronisation bancaire automatique, ni suivi des investissements, ni assistant IA.",
+  "AlternativeMaybe.better":
+    "Si vous utilisiez Maybe Finance et voulez garder ses fonctionnalités, choisissez <sure>Sure</sure> : le fork communautaire du code de Maybe, lui aussi sous AGPL-3.0 et auto-hébergé avec Docker, avec synchro bancaire, comptes d’investissement et assistant IA.",
+  "AlternativeMaybe.moving":
+    "Pursekin ne sait pas encore importer un export de Maybe Finance ou de Sure : votre historique Maybe ne peut donc pas encore rejoindre l’application. Si votre historique compte pour vous, Sure est le choix le plus sûr pour l’instant.",
+  "AlternativeMaybe.maintainedQuestion": "Maybe Finance est-il encore maintenu ?",
+  "AlternativeMaybe.maintainedAnswer":
+    "Non. Le README de Maybe Finance indique que son dépôt n’est plus maintenu activement, et sa dernière version, v0.6.0, est sortie en juillet 2025. Sure, un fork communautaire, fait vivre le code : sa dernière version, v2026.11.30, est sortie le 1er décembre 2026.",
+  "AlternativeMaybe.sureQuestion": "Qu’est-ce que Sure, et en quoi diffère-t-il de Pursekin ?",
+  "AlternativeMaybe.sureAnswer":
+    "Sure est le fork communautaire de Maybe Finance, sous la même licence AGPL-3.0. Il se connecte aux banques via des fournisseurs comme Plaid et SimpleFIN, suit les comptes d’investissement et propose un assistant IA. Pursekin n’a rien de tout cela et lit plutôt les relevés de votre banque en fichier. Les deux gèrent des comptes dans plusieurs devises et donnent à chaque membre du foyer son propre identifiant.",
+  "AlternativeMaybe.dataQuestion":
+    "Puis-je importer mes données Maybe Finance ou Sure dans Pursekin ?",
+  "AlternativeMaybe.dataAnswer":
+    "Pas encore. Aujourd’hui, Pursekin ne peut pas importer un export de Maybe Finance ou de Sure.",
+  "AlternativeMaybe.costQuestion": "Combien coûte chacun ?",
+  "AlternativeMaybe.costAnswer":
+    "Les deux sont gratuits en auto-hébergement, sous AGPL-3.0. Le cloud de Pursekin coûtera $40 par an et par foyer, et n’est pas encore ouvert.",
   "AlternativeFireflyActualSure.title": "Firefly III, Actual Budget ou Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget et Sure face à Pursekin : devises, identifiants du foyer, synchro bancaire et import, avec des faits sourcés et datés.",

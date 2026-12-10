@@ -860,6 +860,49 @@ export default {
   "AlternativeCopilot.costQuestion": "两者各要多少钱？",
   "AlternativeCopilot.costAnswer":
     "Copilot Money 每月 $18，或限时优惠每年 $109（原价 $119）。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+  "AlternativeMaybe.title": "Maybe Finance 替代方案：Sure 与 Pursekin",
+  "AlternativeMaybe.description":
+    "Maybe Finance 已归档停更，社区分支 Sure 接手继续开发，Pursekin 是另一款可自托管的选择。带来源和核对日期的事实并排对比。",
+  "AlternativeMaybe.h1": "Maybe Finance 的替代方案：社区分支 Sure，还是 Pursekin",
+  "AlternativeMaybe.answer":
+    "如果你用过 Maybe Finance，想继续用同一款应用，就选 Sure：它是 Maybe 的社区分支，有银行同步、投资账户和 AI 助手。如果你更愿意导入银行对账单文件而不是直接连接银行，想用一款记账应用管好家里的日常收支，不管涉及几种货币，就选 Pursekin。",
+  "AlternativeMaybe.movingTitle": "从 Maybe Finance 或 Sure 迁移",
+  "AlternativeMaybe.rowFork": "基于 Maybe Finance 的代码",
+  "AlternativeMaybe.rowForkNote":
+    "Sure 是 Maybe Finance 的社区分支，Maybe Finance 的代码仓库已归档。Pursekin 是一款独立的应用。",
+  "AlternativeMaybe.rowMaintained": "仍在积极维护",
+  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+  "AlternativeMaybe.rowOpenSource": "开源，可免费自托管",
+  "AlternativeMaybe.rowOpenSourceNote":
+    "不分高下：两者都采用 AGPL-3.0。Sure 用 Docker 运行，Pursekin 用 Docker Compose 运行。",
+  "AlternativeMaybe.rowTotalNote": "Sure 换算成家庭的首选货币。Pursekin 会标出缺少汇率的货币。",
+  "AlternativeMaybe.rowBankSyncNote":
+    "Sure：支持 Plaid（美国和欧盟）、SimpleFIN、Enable Banking（测试版）、面向英国银行的 TrueLayer（alpha 版）等。只有管理员可以设置银行连接。",
+  "AlternativeMaybe.rowInvestments": "投资账户及其持仓",
+  "AlternativeMaybe.rowInvestmentsNote": "Sure 还会记录每项持仓的成本。",
+  "AlternativeMaybe.rowAssistant": "能回答你财务问题的 AI 助手",
+  "AlternativeMaybe.rowAssistantNote": "Sure：使用你自己配置的 AI 服务商。",
+  "AlternativeMaybe.sourceReleases": "Sure 版本发布",
+  "AlternativeMaybe.sourceAi": "Sure 文档：AI 助手",
+  "AlternativeMaybe.method":
+    "关于 Sure 的每条事实都来自 Sure 自己的代码仓库，并在对应行中附有链接；关于 Maybe Finance 的每条事实都来自 Maybe 已归档的仓库。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
+  "AlternativeMaybe.fit": "Pursekin 没有自动银行同步，不跟踪投资，也没有 AI 助手。",
+  "AlternativeMaybe.better":
+    "如果你用过 Maybe Finance，想保留它的功能，就选 <sure>Sure</sure>：它是 Maybe 代码的社区分支，同样采用 AGPL-3.0，也用 Docker 自托管，有银行同步、投资账户和 AI 助手。",
+  "AlternativeMaybe.moving":
+    "Pursekin 暂时还不能导入 Maybe Finance 或 Sure 的导出文件，所以目前无法把你在 Maybe 里的历史记录迁移到应用中。如果你很看重历史记录，现在选 Sure 更稳妥。",
+  "AlternativeMaybe.maintainedQuestion": "Maybe Finance 还在维护吗？",
+  "AlternativeMaybe.maintainedAnswer":
+    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+  "AlternativeMaybe.sureQuestion": "Sure 是什么？它和 Pursekin 有什么不同？",
+  "AlternativeMaybe.sureAnswer":
+    "Sure 是 Maybe Finance 的社区分支，同样采用 AGPL-3.0 许可证。它通过 Plaid、SimpleFIN 等服务商连接银行，能跟踪投资账户，还有 AI 助手。这些 Pursekin 都没有，它改为读取你的银行对账单文件。两者都支持多种货币的账户，也都让家里每个人用自己的账号登录。",
+  "AlternativeMaybe.dataQuestion": "我能把 Maybe Finance 或 Sure 的数据迁移到 Pursekin 吗？",
+  "AlternativeMaybe.dataAnswer":
+    "暂时不行。目前 Pursekin 还不能导入 Maybe Finance 或 Sure 的导出文件。",
+  "AlternativeMaybe.costQuestion": "两者各要多少钱？",
+  "AlternativeMaybe.costAnswer":
+    "两者都基于 AGPL-3.0，可免费自托管。Pursekin 的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
   "AlternativeFireflyActualSure.title": "Firefly III、Actual Budget 与 Sure 对比",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget 和 Sure 与 Pursekin 并排对比：货币、家庭成员登录、银行同步和导入，每条事实都有来源和核对日期。",

@@ -4,100 +4,11 @@
  * every fact about the other tool links the page of its own documentation it was read on. Every
  * word is a key of the `site` catalog (`i18n/site/`), so each page exists in every language the
  * site serves; product names are not keys, since they stay in Latin letters in every language.
+ * The shape of a page and its helpers are in `alternatives.ts`.
  *
  * @module
  */
-import type { ComparisonValue } from "@spy4x/preact-ui/comparison-table"
-import type { Language } from "@domain/identity"
-import type { Translator } from "@spy4x/platform/universal/i18n"
-import type { FeatureQuestion } from "./features-data.tsx"
-import { DEFAULT_LANGUAGE, localePath } from "./languages.ts"
-
-/** The page a row's facts about the other tool were read on. */
-export interface AlternativeSource {
-  /** A short name of the page, such as "Firefly III FAQ": the page dates the whole table. */
-  label: string
-  href: string
-}
-
-/**
- * One capability of a comparison: a value per product, Pursekin first. A page with one other tool
- * gives the row one `source`, linked in the table; a page with several gives `sources`, one per
- * other tool in column order, listed under the table.
- */
-export interface AlternativeRow {
-  capability: string
-  values: readonly ComparisonValue[]
-  /** On a page with several other tools, it names which tool is the better pick. */
-  note?: string
-  source?: AlternativeSource
-  sources?: readonly AlternativeSource[]
-}
-
-/** One other tool of a page that compares several. */
-export interface AlternativeRival {
-  /** The tool's name, as its makers write it. */
-  name: string
-  /**
-   * The column's title, a message with `{name}`, when the name alone could mean something else,
-   * such as "{name} (the Maybe Finance fork)". Absent, the column is the name.
-   */
-  column?: string
-}
-
-/**
- * One comparison page. In {@link ALTERNATIVES} every text field is a key of the `site` catalog;
- * {@link alternativeIn} turns them into the words of one language. `competitor` and the `href`s
- * are never translated.
- */
-export interface Alternative {
-  /** The page's address: `/alternatives/<slug>`. Never renamed. */
-  slug: string
-  /**
-   * The other tool's name, as its makers write it: the table's column and the last crumb. A page
-   * with several other tools names them all here, for the crumb, and lists them in `competitors`.
-   */
-  competitor: string
-  /** The other tools, one column each, when the page compares several. */
-  competitors?: readonly AlternativeRival[]
-  /** The table's title, when "Pursekin and {name}, side by side" reads badly with `competitor`. */
-  caption?: string
-  /** The "Moving from …" heading, when "Moving from {name}" reads badly with `competitor`. */
-  movingTitle?: string
-  /** The `<title>`, under 60 characters with " · Pursekin" after it, in the words people search. */
-  title: string
-  /** The meta description, under 155 characters. */
-  description: string
-  h1: string
-  /** Two sentences: when to stay on the other tool, then when to choose Pursekin. */
-  answer: string
-  rows: readonly AlternativeRow[]
-  /** How the table was made: a message with a `<mail>` tag around `{email}`. */
-  method: string
-  /** What Pursekin is not, for a reader it does not fit. */
-  fit: string
-  /** "When another tool fits better": a message whose tags are the keys of `betterLinks`. */
-  better: string
-  /** The address of each tool `better` names, each the tool's own site or repository. */
-  betterLinks: Readonly<Record<string, string>>
-  /**
-   * "Moving from …": one honest paragraph. When the app imports the other tool's export, an
-   * `<import>` tag links the import page's question about bringing your history.
-   */
-  moving: string
-  /** 3 to 5 questions people type, with answers that stand alone. */
-  questions: readonly FeatureQuestion[]
-  /**
-   * The feature pages the page's closing band shows as cards, by slug. Each of them links back
-   * with "Coming from …? Read the comparison", to the first comparison that names it.
-   */
-  features: readonly string[]
-  /**
-   * The day every row was last read against the other tool's own pages: the page's "Checked on"
-   * line, the table's footer and the sitemap's `lastmod`. Changed only when every row is re-read.
-   */
-  checked: string
-}
+import type { Alternative } from "./alternatives.ts"
 
 /** Firefly III's own documentation, the pages each row and answer was read on. */
 const FIREFLY = {
@@ -162,6 +73,8 @@ const SURE_DOCS = {
   guide: `${SURE}/blob/main/docs/onboarding/guide.md`,
   imports: `${SURE}/blob/main/docs/api/imports.md`,
   docker: `${SURE}/blob/main/docs/hosting/docker.md`,
+  ai: `${SURE}/blob/main/docs/hosting/ai.md`,
+  releases: `${SURE}/releases`,
 } as const
 
 /**
@@ -171,9 +84,10 @@ const SURE_DOCS = {
  * each quote), each Firefly III fact in Firefly III's docs and README on 2026-11-18 (pursekin#107
  * has each quote), each Monarch Money fact on Monarch's help center, pricing page and terms on
  * 2026-11-29 (pursekin#435 has each quote), each Copilot Money fact on Copilot's website, help
- * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each fact of the
- * three-tool guide on its tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each
- * Pursekin row in the app on the day its page was checked.
+ * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each Sure and Maybe
+ * Finance fact of the Maybe Finance page in their own repositories on 2026-12-10 (pursekin#438 has
+ * each quote), each fact of the three-tool guide on its tools' own pages on 2026-12-10
+ * (pursekin#598 has each quote), and each Pursekin row in the app on the day its page was checked.
  */
 export const ALTERNATIVES: readonly Alternative[] = [
   {
@@ -596,6 +510,107 @@ export const ALTERNATIVES: readonly Alternative[] = [
     checked: `2026-12-10`,
   },
   {
+    slug: `maybe-finance-alternative`,
+    competitor: `Sure`,
+    movingTitle: `AlternativeMaybe.movingTitle`,
+    title: `AlternativeMaybe.title`,
+    description: `AlternativeMaybe.description`,
+    h1: `AlternativeMaybe.h1`,
+    answer: `AlternativeMaybe.answer`,
+    rows: [
+      {
+        capability: `AlternativeMaybe.rowFork`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowForkNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceReadme`, href: SURE },
+      },
+      {
+        capability: `AlternativeMaybe.rowMaintained`,
+        values: [`yes`, `yes`],
+        note: `AlternativeMaybe.rowMaintainedNote`,
+        source: { label: `AlternativeMaybe.sourceReleases`, href: SURE_DOCS.releases },
+      },
+      {
+        capability: `AlternativeMaybe.rowOpenSource`,
+        values: [`yes`, `yes`],
+        note: `AlternativeMaybe.rowOpenSourceNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceReadme`, href: SURE },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowCurrencies`,
+        values: [`yes`, `yes`],
+        source: {
+          label: `AlternativeFireflyActualSure.sourceArchitecture`,
+          href: SURE_DOCS.architecture,
+        },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowTotal`,
+        values: [`yes`, `yes`],
+        note: `AlternativeMaybe.rowTotalNote`,
+        source: {
+          label: `AlternativeFireflyActualSure.sourceArchitecture`,
+          href: SURE_DOCS.architecture,
+        },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowLogins`,
+        values: [`yes`, `yes`],
+        source: {
+          label: `AlternativeFireflyActualSure.sourceArchitecture`,
+          href: SURE_DOCS.architecture,
+        },
+      },
+      {
+        capability: `AlternativeFireflyActualSure.rowBankSync`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowBankSyncNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceGuide`, href: SURE_DOCS.guide },
+      },
+      {
+        capability: `AlternativeMaybe.rowInvestments`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowInvestmentsNote`,
+        source: { label: `AlternativeFireflyActualSure.sourceGuide`, href: SURE_DOCS.guide },
+      },
+      {
+        capability: `AlternativeMaybe.rowAssistant`,
+        values: [`no`, `yes`],
+        note: `AlternativeMaybe.rowAssistantNote`,
+        source: { label: `AlternativeMaybe.sourceAi`, href: SURE_DOCS.ai },
+      },
+    ],
+    method: `AlternativeMaybe.method`,
+    fit: `AlternativeMaybe.fit`,
+    better: `AlternativeMaybe.better`,
+    betterLinks: { sure: SURE },
+    moving: `AlternativeMaybe.moving`,
+    questions: [
+      {
+        id: `faq-maintained`,
+        question: `AlternativeMaybe.maintainedQuestion`,
+        answer: `AlternativeMaybe.maintainedAnswer`,
+      },
+      {
+        id: `faq-sure`,
+        question: `AlternativeMaybe.sureQuestion`,
+        answer: `AlternativeMaybe.sureAnswer`,
+      },
+      {
+        id: `faq-bring-data`,
+        question: `AlternativeMaybe.dataQuestion`,
+        answer: `AlternativeMaybe.dataAnswer`,
+      },
+      {
+        id: `faq-cost`,
+        question: `AlternativeMaybe.costQuestion`,
+        answer: `AlternativeMaybe.costAnswer`,
+      },
+    ],
+    features: [`self-hosting`, `households`],
+    checked: `2026-12-10`,
+  },
+  {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     competitor: `Firefly III, Actual Budget, Sure`,
     competitors: [
@@ -725,69 +740,3 @@ export const ALTERNATIVES: readonly Alternative[] = [
     checked: `2026-12-10`,
   },
 ]
-
-/** The hub's address in `language`: `/alternatives`, `/de/alternatives`. */
-export function alternativesPath(language: Language = DEFAULT_LANGUAGE): string {
-  return localePath(language, `/alternatives`)
-}
-
-/** The address of the comparison `slug` in `language`: `/alternatives/<slug>`. */
-export function alternativePath(slug: string, language: Language = DEFAULT_LANGUAGE): string {
-  return localePath(language, `/alternatives/${slug}`)
-}
-
-/** The comparison at `/alternatives/<slug>`, or `undefined` for an address that has none. */
-export function alternative(slug: string): Alternative | undefined {
-  return ALTERNATIVES.find((page) => page.slug === slug)
-}
-
-/**
- * The day the hub last changed: the newest comparison's check, since the hub shows each one's
- * date.
- */
-export const ALTERNATIVES_UPDATED: string = ALTERNATIVES.map(({ checked }) => checked).sort()
-  .at(-1)!
-
-/**
- * One of {@link ALTERNATIVES} in the language of `t`: every key replaced by its words, except
- * `method`, `better` and `moving`, which carry links and stay keys for the page's `rich`.
- */
-export function alternativeIn(t: Translator<string>, page: Alternative): Alternative {
-  const source = ({ label, href }: AlternativeSource) => ({ label: t.t(label), href })
-  return {
-    ...page,
-    competitors: page.competitors?.map(({ name, column }) => ({
-      name,
-      column: column && t.t(column, { name }),
-    })),
-    caption: page.caption && t.t(page.caption),
-    movingTitle: page.movingTitle && t.t(page.movingTitle),
-    title: t.t(page.title),
-    description: t.t(page.description),
-    h1: t.t(page.h1),
-    answer: t.t(page.answer),
-    rows: page.rows.map((row) => ({
-      ...row,
-      capability: t.t(row.capability),
-      note: row.note && t.t(row.note),
-      source: row.source && source(row.source),
-      sources: row.sources?.map(source),
-    })),
-    fit: t.t(page.fit),
-    questions: page.questions.map(({ id, question, answer }) => ({
-      id,
-      question: t.t(question),
-      answer: t.t(answer),
-    })),
-  }
-}
-
-/** The other tools of a page, one column each: `competitors`, or else `competitor` alone. */
-export function rivals(page: Alternative): readonly AlternativeRival[] {
-  return page.competitors ?? [{ name: page.competitor }]
-}
-
-/** The hub's title and description in the language of `t`. */
-export function alternativesHead(t: Translator<string>): { title: string; description: string } {
-  return { title: t.t(`Alternatives.title`), description: t.t(`Alternatives.description`) }
-}

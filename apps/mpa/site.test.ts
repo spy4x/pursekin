@@ -36,7 +36,8 @@ import { SITE_PAGES, type SitePage } from "./pages.ts"
 import { DOC_SLUGS } from "./docs-site.ts"
 import { AUDIENCE_PAGES } from "./audience-data.ts"
 import { FEATURE_PAGES } from "./features-data.tsx"
-import { ALTERNATIVES, ALTERNATIVES_UPDATED } from "./alternatives-data.ts"
+import { ALTERNATIVES } from "./alternatives-data.ts"
+import { ALTERNATIVES_UPDATED } from "./alternatives.ts"
 import { localePath, pathLanguage, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
@@ -1094,6 +1095,8 @@ describe("the public website", () => {
     expect(lastmods["/ar"]).toBe("2026-11-16T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
+      .toBe("2026-12-10T00:00:00.000Z")
+    expect(lastmods["/es/alternatives/maybe-finance-alternative"])
       .toBe("2026-12-10T00:00:00.000Z")
     expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
       .toBe("2026-12-10T00:00:00.000Z")

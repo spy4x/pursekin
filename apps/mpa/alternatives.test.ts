@@ -7,13 +7,8 @@ import { handler as hub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as comparison } from "./routes/[[lang]]/alternatives/[slug].tsx"
 import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
 import { planPrice } from "./routes/[[lang]]/pricing.tsx"
-import {
-  alternativeIn,
-  alternativePath,
-  ALTERNATIVES as KEYED,
-  ALTERNATIVES_UPDATED,
-  rivals,
-} from "./alternatives-data.ts"
+import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED, rivals } from "./alternatives.ts"
+import { ALTERNATIVES as KEYED } from "./alternatives-data.ts"
 import { featurePath } from "./features-data.tsx"
 import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
@@ -239,7 +234,15 @@ describe("the comparison pages", () => {
     }
     expect(ALTERNATIVES_UPDATED).toBe(`2026-12-10`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
-      [`2026-11-19`, `2026-11-19`, `2026-11-18`, `2026-11-29`, `2026-12-10`, `2026-12-10`],
+      [
+        `2026-11-19`,
+        `2026-11-19`,
+        `2026-11-18`,
+        `2026-11-29`,
+        `2026-12-10`,
+        `2026-12-10`,
+        `2026-12-10`,
+      ],
     )
   })
 
@@ -254,7 +257,7 @@ describe("the comparison pages", () => {
     )
   })
 
-  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then the three self-hosted tools on the hub", async () => {
+  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then Maybe Finance, then the three self-hosted tools on the hub", async () => {
     const { html } = await get(`/alternatives`)
     const list = html.match(/data-e2e="alternatives-list"[\s\S]*?<\/ul>/)?.[0] ?? ``
 
@@ -265,6 +268,7 @@ describe("the comparison pages", () => {
         `firefly-iii`,
         `monarch-money-europe`,
         `copilot-money-android-europe`,
+        `maybe-finance-alternative`,
         `firefly-iii-vs-actual-budget-vs-sure`,
       ],
     )
@@ -284,6 +288,7 @@ describe("the comparison pages", () => {
         `AlternativeMonarch.costAnswer`,
         `AlternativeCopilot.rowPriceNote`,
         `AlternativeCopilot.costAnswer`,
+        `AlternativeMaybe.costAnswer`,
         `AlternativeFireflyActualSure.costAnswer`,
       ]
     ) {
@@ -425,6 +430,14 @@ describe("the comparison pages", () => {
     expect(HISTORY_APPS).not.toContain(`Sure`)
     expect(english.t(`AlternativeFireflyActualSure.moving`)).toContain(
       `Pursekin cannot import a Sure export yet`,
+    )
+  })
+
+  it("says plainly on the Maybe Finance page that neither a Maybe nor a Sure history can be imported yet", () => {
+    expect(HISTORY_APPS).not.toContain(`Maybe Finance`)
+    expect(HISTORY_APPS).not.toContain(`Sure`)
+    expect(english.t(`AlternativeMaybe.moving`)).toContain(
+      `Pursekin cannot import a Maybe Finance or Sure export yet`,
     )
   })
 

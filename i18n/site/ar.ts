@@ -912,6 +912,51 @@ export default {
   "AlternativeCopilot.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeCopilot.costAnswer":
     "تبلغ تكلفة Copilot Money ⁦$18⁩ شهريًا، أو ⁦$109⁩ سنويًا بعرض لفترة محدودة بدلًا من ⁦$119⁩. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+  "AlternativeMaybe.title": "بدائل Maybe Finance: ‏Sure وPursekin",
+  "AlternativeMaybe.description":
+    "أُرشف Maybe Finance، ويواصله Sure، نسخته المجتمعية المشتقة، ويُعد Pursekin خيارًا آخر للاستضافة الذاتية. مقارنة بمعلومات موثّقة ومؤرّخة.",
+  "AlternativeMaybe.h1": "بديل Maybe Finance: ‏Sure، نسخته المجتمعية المشتقة، أو Pursekin",
+  "AlternativeMaybe.answer":
+    "اختر Sure إن كنت تستخدم Maybe Finance وتريد أن يستمر التطبيق نفسه: فهو النسخة المجتمعية المشتقة من Maybe، وفيه المزامنة مع البنك وحسابات الاستثمار ومساعد ذكاء اصطناعي. واختر Pursekin إن كنت تفضّل استيراد ملفات كشوف الحساب من بنكك بدل ربط البنك، وتريد تطبيقًا لمتابعة أموال أسرتك اليومية، بأي مزيج من العملات.",
+  "AlternativeMaybe.movingTitle": "الانتقال من Maybe Finance أو Sure",
+  "AlternativeMaybe.rowFork": "مبني على شيفرة Maybe Finance",
+  "AlternativeMaybe.rowForkNote":
+    "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، الذي أُرشف مستودعه. أما Pursekin فتطبيق مستقل.",
+  "AlternativeMaybe.rowMaintained": "يُطوَّر بنشاط",
+  "AlternativeMaybe.rowMaintainedNote": "صدر آخر إصدار من Sure، وهو v2026.11.30، في 1 ديسمبر 2026.",
+  "AlternativeMaybe.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
+  "AlternativeMaybe.rowOpenSourceNote":
+    "تعادل: كلاهما بترخيص AGPL-3.0. يعمل Sure عبر Docker، وPursekin عبر Docker Compose.",
+  "AlternativeMaybe.rowTotalNote":
+    "يحوّل Sure إلى العملة المفضّلة للأسرة. ويذكر Pursekin كل عملة لا سعر صرف لها عنده.",
+  "AlternativeMaybe.rowBankSyncNote":
+    "Sure: ‏Plaid (الولايات المتحدة والاتحاد الأوروبي)، وSimpleFIN، وEnable Banking (إصدار تجريبي)، وTrueLayer للبنوك البريطانية (إصدار ألفا)، وغيرها. ولا يستطيع ربط أيٍّ منها إلا المسؤول.",
+  "AlternativeMaybe.rowInvestments": "حسابات الاستثمار وحيازاتها",
+  "AlternativeMaybe.rowInvestmentsNote": "ويتابع Sure أيضًا تكلفة شراء كل حيازة.",
+  "AlternativeMaybe.rowAssistant": "مساعد ذكاء اصطناعي يجيب عن أسئلتك حول أموالك",
+  "AlternativeMaybe.rowAssistantNote": "Sure: يستخدم مزوّد ذكاء اصطناعي تُعدّه بنفسك.",
+  "AlternativeMaybe.sourceReleases": "إصدارات Sure",
+  "AlternativeMaybe.sourceAi": "وثائق Sure: مساعد الذكاء الاصطناعي",
+  "AlternativeMaybe.method":
+    "كل معلومة عن Sure مأخوذة من مستودع Sure نفسه، ومربوطة في صفها، وكل معلومة عن Maybe Finance من مستودع Maybe المؤرشف. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
+  "AlternativeMaybe.fit":
+    "لا يوفّر Pursekin مزامنة تلقائية مع البنك ولا متابعة للاستثمارات ولا مساعد ذكاء اصطناعي.",
+  "AlternativeMaybe.better":
+    "إن كنت تستخدم Maybe Finance وتريد الاحتفاظ بميزاته، فاختر <sure>Sure</sure>: النسخة المجتمعية المشتقة من شيفرة Maybe، بترخيص AGPL-3.0 أيضًا، ويُستضاف ذاتيًا عبر Docker، وفيه المزامنة مع البنك وحسابات الاستثمار ومساعد ذكاء اصطناعي.",
+  "AlternativeMaybe.moving":
+    "لا يستطيع Pursekin بعد استيراد ملف مُصدَّر من Maybe Finance أو Sure، لذا لا يمكنك اليوم نقل سجلك المالي من Maybe إلى التطبيق. إذا كان هذا السجل مهمًا لك، فالانتقال إلى Sure أضمن في الوقت الحالي.",
+  "AlternativeMaybe.maintainedQuestion": "هل ما زال Maybe Finance قيد التطوير؟",
+  "AlternativeMaybe.maintainedAnswer":
+    "لا. يذكر ملف README الخاص بـ Maybe Finance أن مستودعه لم يعد يُطوَّر بنشاط، وقد صدر إصداره الأخير، v0.6.0، في يوليو 2025. ويواصل Sure، وهو نسخة مجتمعية مشتقة منه، تطوير الشيفرة: صدر آخر إصدار منه، v2026.11.30، في 1 ديسمبر 2026.",
+  "AlternativeMaybe.sureQuestion": "ما هو Sure، وبماذا يختلف عن Pursekin؟",
+  "AlternativeMaybe.sureAnswer":
+    "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، بترخيص AGPL-3.0 نفسه. يتصل بالبنوك عبر مزوّدين مثل Plaid وSimpleFIN، ويتابع حسابات الاستثمار، وفيه مساعد ذكاء اصطناعي. لا يوفّر Pursekin أيًّا من ذلك، بل يقرأ ملفات كشوف الحساب من بنكك. وكلاهما يحتفظ بحسابات بعدة عملات، ويسجّل فيهما كل فرد في الأسرة الدخول بحساب المستخدم الخاص به.",
+  "AlternativeMaybe.dataQuestion": "هل يمكنني نقل بياناتي من Maybe Finance أو Sure إلى Pursekin؟",
+  "AlternativeMaybe.dataAnswer":
+    "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من Maybe Finance أو Sure.",
+  "AlternativeMaybe.costQuestion": "كم تكلفة كلٍّ منهما؟",
+  "AlternativeMaybe.costAnswer":
+    "كلاهما مجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
   "AlternativeFireflyActualSure.title": "Firefly III أم Actual Budget أم Sure",
   "AlternativeFireflyActualSure.description":
     "مقارنة Firefly III وActual Budget وSure مع Pursekin: العملات، وتسجيل دخول كل فرد في الأسرة، والمزامنة مع البنك، والاستيراد، بمعلومات موثّقة ومؤرّخة.",
