@@ -142,6 +142,17 @@ const MONARCH = {
   investments: `https://help.monarch.com/hc/en-us/articles/41855507661076-Investments-in-Monarch`,
 } as const
 
+/** Copilot Money's own website, help center and terms: each row's and answer's source. */
+const COPILOT = {
+  site: `https://copilot.money/`,
+  pricing: `https://copilot.money/pricing`,
+  terms: `https://copilot.money/terms-of-service`,
+  web: `https://help.copilot.money/en/articles/13157382-web-faq`,
+  currencies: `https://help.copilot.money/en/articles/10715424-international-currency`,
+  data: `https://help.copilot.money/en/articles/10768078-how-do-you-get-my-financial-data`,
+  households: `https://help.copilot.money/en/articles/16543806-households-overview`,
+} as const
+
 /** Sure's repository: the open-source tracker closest to Pursekin, named on every comparison. */
 const SURE = `https://github.com/we-promise/sure`
 
@@ -159,9 +170,10 @@ const SURE_DOCS = {
  * YNAB and Actual Budget fact was read on that tool's own pages on 2026-11-19 (pursekin#381 has
  * each quote), each Firefly III fact in Firefly III's docs and README on 2026-11-18 (pursekin#107
  * has each quote), each Monarch Money fact on Monarch's help center, pricing page and terms on
- * 2026-11-29 (pursekin#435 has each quote), each fact of the three-tool guide on its tools' own
- * pages on 2026-12-10 (pursekin#598 has each quote), and each Pursekin row in the app on the day
- * its page was checked.
+ * 2026-11-29 (pursekin#435 has each quote), each Copilot Money fact on Copilot's website, help
+ * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each fact of the
+ * three-tool guide on its tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each
+ * Pursekin row in the app on the day its page was checked.
  */
 export const ALTERNATIVES: readonly Alternative[] = [
   {
@@ -485,6 +497,103 @@ export const ALTERNATIVES: readonly Alternative[] = [
     ],
     features: [`multi-currency`, `self-hosting`],
     checked: `2026-11-29`,
+  },
+  {
+    slug: `copilot-money-android-europe`,
+    competitor: `Copilot Money`,
+    title: `AlternativeCopilot.title`,
+    description: `AlternativeCopilot.description`,
+    h1: `AlternativeCopilot.h1`,
+    answer: `AlternativeCopilot.answer`,
+    rows: [
+      {
+        capability: `AlternativeCopilot.rowAndroid`,
+        values: [`yes`, `partial`],
+        note: `AlternativeCopilot.rowAndroidNote`,
+        source: { label: `AlternativeCopilot.sourceWeb`, href: COPILOT.web },
+      },
+      {
+        capability: `AlternativeCopilot.rowEurope`,
+        values: [`yes`, `no`],
+        note: `AlternativeCopilot.rowEuropeNote`,
+        source: { label: `AlternativeCopilot.sourceCurrencies`, href: COPILOT.currencies },
+      },
+      {
+        capability: `AlternativeCopilot.rowCurrencies`,
+        values: [`yes`, `no`],
+        note: `AlternativeCopilot.rowCurrenciesNote`,
+        source: { label: `AlternativeCopilot.sourceCurrencies`, href: COPILOT.currencies },
+      },
+      {
+        capability: `AlternativeCopilot.rowTotal`,
+        values: [`yes`, `no`],
+        note: `AlternativeCopilot.rowTotalNote`,
+        source: { label: `AlternativeCopilot.sourceCurrencies`, href: COPILOT.currencies },
+      },
+      {
+        capability: `AlternativeCopilot.rowLogins`,
+        values: [`yes`, `yes`],
+        note: `AlternativeCopilot.rowLoginsNote`,
+        source: { label: `AlternativeCopilot.sourceHouseholds`, href: COPILOT.households },
+      },
+      {
+        capability: `AlternativeCopilot.rowBankSync`,
+        values: [`no`, `yes`],
+        note: `AlternativeCopilot.rowBankSyncNote`,
+        source: { label: `AlternativeCopilot.sourceData`, href: COPILOT.data },
+      },
+      {
+        capability: `AlternativeCopilot.rowInvestments`,
+        values: [`no`, `yes`],
+        source: { label: `AlternativeCopilot.sourceSite`, href: COPILOT.site },
+      },
+      {
+        capability: `AlternativeCopilot.rowOpenSource`,
+        values: [`yes`, `no`],
+        note: `AlternativeCopilot.rowOpenSourceNote`,
+        source: { label: `AlternativeCopilot.sourceTerms`, href: COPILOT.terms },
+      },
+      {
+        capability: `AlternativeCopilot.rowPrice`,
+        values: [`yes`, `no`],
+        note: `AlternativeCopilot.rowPriceNote`,
+        source: { label: `AlternativeCopilot.sourcePricing`, href: COPILOT.pricing },
+      },
+    ],
+    method: `AlternativeCopilot.method`,
+    fit: `AlternativeCopilot.fit`,
+    better: `AlternativeCopilot.better`,
+    betterLinks: { copilot: COPILOT.site, sure: SURE },
+    moving: `AlternativeCopilot.moving`,
+    questions: [
+      {
+        id: `faq-android`,
+        question: `AlternativeCopilot.androidQuestion`,
+        answer: `AlternativeCopilot.androidAnswer`,
+      },
+      {
+        id: `faq-europe`,
+        question: `AlternativeCopilot.europeQuestion`,
+        answer: `AlternativeCopilot.europeAnswer`,
+      },
+      {
+        id: `faq-multiple-currencies`,
+        question: `AlternativeCopilot.currenciesQuestion`,
+        answer: `AlternativeCopilot.currenciesAnswer`,
+      },
+      {
+        id: `faq-bring-data`,
+        question: `AlternativeCopilot.dataQuestion`,
+        answer: `AlternativeCopilot.dataAnswer`,
+      },
+      {
+        id: `faq-cost`,
+        question: `AlternativeCopilot.costQuestion`,
+        answer: `AlternativeCopilot.costAnswer`,
+      },
+    ],
+    features: [`multi-currency`, `self-hosting`],
+    checked: `2026-12-10`,
   },
   {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,

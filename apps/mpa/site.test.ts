@@ -1093,6 +1093,8 @@ describe("the public website", () => {
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
     expect(lastmods["/ar"]).toBe("2026-11-16T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
+    expect(lastmods["/de/alternatives/copilot-money-android-europe"])
+      .toBe("2026-12-10T00:00:00.000Z")
     expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
       .toBe("2026-12-10T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)

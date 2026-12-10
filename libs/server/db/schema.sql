@@ -2099,12 +2099,15 @@ CREATE TABLE statement_formats (
     profile JSONB NOT NULL,
     created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
     learned_by_ai BOOLEAN DEFAULT false NOT NULL,
     masked_sample TEXT,
     CONSTRAINT statement_formats_group_header_key UNIQUE (group_id, header_key),
     CONSTRAINT statement_formats_header_key_check CHECK (header_key ~ '^[0-9a-f]{64}$'),
     CONSTRAINT statement_formats_masked_sample_check CHECK (char_length(masked_sample) <= 65536)
 );
+
+CREATE INDEX idx_statement_formats_updated_by ON statement_formats (updated_by_user_id);
 
 -- Savings goals (migration 2027_01_01_0001_goals.sql explains each column).
 CREATE TABLE goals (

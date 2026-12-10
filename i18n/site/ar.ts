@@ -856,6 +856,62 @@ export default {
   "AlternativeMonarch.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeMonarch.costAnswer":
     "تبلغ تكلفة خطة Core من Monarch ⁦$99.99⁩ سنويًا أو ⁦$14.99⁩ شهريًا، وخطة Plus ⁦$199.99⁩ سنويًا. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+  "AlternativeCopilot.title": "بديل Copilot Money لـ Android وأوروبا",
+  "AlternativeCopilot.description":
+    "Copilot Money مخصص لأجهزة Apple والبنوك الأمريكية وبالدولار فقط. أما Pursekin فيعمل على Android وفي أوروبا والمملكة المتحدة، وبحسابات بأي عملة.",
+  "AlternativeCopilot.h1": "بديل Copilot Money لـ Android وأوروبا والمملكة المتحدة",
+  "AlternativeCopilot.answer":
+    "ابقَ على Copilot Money إن كنت تعيش في الولايات المتحدة، وتتعامل مع مؤسسات مالية أمريكية، وتستخدم iPhone أو Mac، وتريد مزامنة تلقائية مع البنك ومتابعة لاستثماراتك. واختر Pursekin إن كنت تستخدم Android، أو تعيش في أوروبا أو المملكة المتحدة، أو كانت أموال أسرتك موزعة على عدة عملات وأردت مجموعًا واحدًا.",
+  "AlternativeCopilot.rowAndroid": "يعمل على Android",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot: تطبيقات لـ iPhone وiPad وMac، وتطبيق ويب مصمَّم لمتصفحات سطح المكتب. Pursekin: في المتصفح على Android، وتطبيقه على Google Play لم يصدر بعد.",
+  "AlternativeCopilot.rowEurope": "متاح في أوروبا والمملكة المتحدة",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot: البنوك الأمريكية وApp Store الأمريكي فقط. Pursekin: تستضيفه بنفسك في أي مكان، والسحابة لم تُفتح بعد.",
+  "AlternativeCopilot.rowCurrencies": "حسابات بعدة عملات",
+  "AlternativeCopilot.rowCurrenciesNote": "لا يدعم Copilot إلا الدولار الأمريكي.",
+  "AlternativeCopilot.rowTotal": "مجموع محوَّل إلى عملة رئيسية واحدة",
+  "AlternativeCopilot.rowTotalNote": "لا يحوّل Copilot المعاملات بالعملات الأجنبية.",
+  "AlternativeCopilot.rowLogins": "يسجّل كل فرد في الأسرة الدخول بحساب المستخدم الخاص به",
+  "AlternativeCopilot.rowLoginsNote": "Copilot: أنت وشخصان آخران كحد أقصى، دون تكلفة إضافية.",
+  "AlternativeCopilot.rowBankSync": "مزامنة تلقائية مع البنك",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot: مؤسسات مالية أمريكية، عبر Plaid وMastercard وMX وAkoya.",
+  "AlternativeCopilot.rowInvestments": "الحيازات الاستثمارية وأداؤها",
+  "AlternativeCopilot.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin بترخيص AGPL-3.0. وتمنع شروط Copilot الهندسة العكسية لتطبيقه أو تفكيك شيفرته.",
+  "AlternativeCopilot.rowPrice": "التكلفة أقل من ⁦$50⁩ سنويًا",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin: مجاني للاستضافة الذاتية، وستكلّف السحابة ⁦$40⁩ سنويًا ولم تُفتح بعد. Copilot: ⁦$109⁩ سنويًا بعرض لفترة محدودة بدلًا من ⁦$119⁩، أو ⁦$18⁩ شهريًا.",
+  "AlternativeCopilot.sourceWeb": "مساعدة Copilot: أسئلة شائعة عن نسخة الويب",
+  "AlternativeCopilot.sourceCurrencies": "مساعدة Copilot: العملات الأجنبية",
+  "AlternativeCopilot.sourceHouseholds": "مساعدة Copilot: الأسر",
+  "AlternativeCopilot.sourceData": "مساعدة Copilot: بياناتك المالية",
+  "AlternativeCopilot.sourceSite": "موقع Copilot",
+  "AlternativeCopilot.sourceTerms": "شروط خدمة Copilot",
+  "AlternativeCopilot.sourcePricing": "أسعار Copilot",
+  "AlternativeCopilot.method":
+    "كل معلومة عن Copilot Money مأخوذة من موقع Copilot أو مركز المساعدة أو صفحة الأسعار أو شروط الخدمة لديه، ومربوطة في صفها. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
+  "AlternativeCopilot.fit": "لا يوفّر Pursekin مزامنة تلقائية مع البنك ولا متابعة للاستثمارات.",
+  "AlternativeCopilot.better":
+    "إن كنت تعيش في الولايات المتحدة، وتستخدم أجهزة Apple، وتريد مزامنة البنك والاستثمارات في تطبيق واحد، فابقَ على <copilot>Copilot Money</copilot>. وإن أردت تطبيقًا مفتوح المصدر يشبه Pursekin في شكله، فأقرب خيار هو <sure>Sure</sure>: بترخيص AGPL-3.0 أيضًا، ويُستضاف ذاتيًا عبر Docker.",
+  "AlternativeCopilot.moving":
+    "لا يستطيع Pursekin بعد استيراد ملف مُصدَّر من Copilot، لذا لا يمكنك اليوم نقل سجلك المالي إلى التطبيق. إذا كان هذا السجل مهمًا لك، فابقَ على Copilot في الوقت الحالي.",
+  "AlternativeCopilot.androidQuestion": "هل يتوفر Copilot Money على Android؟",
+  "AlternativeCopilot.androidAnswer":
+    "لا. يذكر مركز مساعدة Copilot أنه متاح على Mac وiPad وiPhone والويب، وأن تطبيق الويب مصمَّم لمتصفحات سطح المكتب. أما Pursekin فيعمل في المتصفح على Android، ولم يصدر تطبيقه على Google Play بعد.",
+  "AlternativeCopilot.europeQuestion": "هل يتوفر Copilot Money في أوروبا أو المملكة المتحدة؟",
+  "AlternativeCopilot.europeAnswer":
+    "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا المؤسسات المالية الأمريكية، وأنه متاح في App Store الأمريكي فقط. أما Pursekin فيعمل أينما استضفته، ولم تُفتح سحابته بعد.",
+  "AlternativeCopilot.currenciesQuestion": "هل يدعم Copilot Money عدة عملات؟",
+  "AlternativeCopilot.currenciesAnswer":
+    "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا الدولار الأمريكي، ولا يحوّل المعاملات بالعملات الأجنبية. أما Pursekin فيحتفظ بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف.",
+  "AlternativeCopilot.dataQuestion": "هل يمكنني نقل بياناتي من Copilot إلى Pursekin؟",
+  "AlternativeCopilot.dataAnswer": "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من Copilot.",
+  "AlternativeCopilot.costQuestion": "كم تكلفة كلٍّ منهما؟",
+  "AlternativeCopilot.costAnswer":
+    "تبلغ تكلفة Copilot Money ⁦$18⁩ شهريًا، أو ⁦$109⁩ سنويًا بعرض لفترة محدودة بدلًا من ⁦$119⁩. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
   "AlternativeFireflyActualSure.title": "Firefly III أم Actual Budget أم Sure",
   "AlternativeFireflyActualSure.description":
     "مقارنة Firefly III وActual Budget وSure مع Pursekin: العملات، وتسجيل دخول كل فرد في الأسرة، والمزامنة مع البنك، والاستيراد، بمعلومات موثّقة ومؤرّخة.",

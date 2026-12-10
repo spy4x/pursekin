@@ -225,7 +225,9 @@ export const statementImportKind = importKind<StatementValue>({
         `The account's currency changed to ${account.currency} since the upload`,
       )
     }
-    if (options.columns) await saveFormat(tx, context.importId, context.groupId, options)
+    if (options.columns) {
+      await saveFormat(tx, context.importId, context.groupId, options, context.actorId)
+    }
     const others = await chosenCounterparts(tx, values, context.choices, context.groupId, options)
     const categoryIds = values.map((value, index) =>
       context.choices[index]?.category ||

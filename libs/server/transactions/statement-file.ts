@@ -464,13 +464,15 @@ export async function assertColumnsAsked(
 /**
  * Saves the import's column choice as the household's format for its header, in the save's
  * transaction: one row per household and header, the last save's profile kept. Built again from
- * the stored file, as the read built it; a choice made for another header saves nothing.
+ * the stored file, as the read built it; a choice made for another header saves nothing. The
+ * saving member, `actorId`, becomes the format's author, for their data export.
  */
 export async function saveFormat(
   tx: postgres.TransactionSql,
   importId: string,
   groupId: string,
   options: StatementOptions,
+  actorId: number,
 ): Promise<void> {
   const [stored] = await tx<{ file: Uint8Array | null }[]>`
     SELECT file FROM imports WHERE id = ${importId} AND group_id = ${groupId}
@@ -487,12 +489,15 @@ export async function saveFormat(
   const sent = learnedByAi ? await aiReadPrompt(file, options.currency) : null
   const maskedSample = sent === null ? null : maskedSampleOf(sent)
   await tx`
-    INSERT INTO statement_formats (id, group_id, header_key, profile, learned_by_ai, masked_sample)
+    INSERT INTO statement_formats
+      (id, group_id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample)
     VALUES (${uuidV7()}, ${groupId}, ${options.columns.headerKey},
-      ${tx.json(profile as unknown as postgres.JSONValue)}, ${learnedByAi}, ${maskedSample})
+      ${tx.json(profile as unknown as postgres.JSONValue)}, ${actorId}, ${learnedByAi},
+      ${maskedSample})
     ON CONFLICT (group_id, header_key) DO UPDATE
-    SET profile = EXCLUDED.profile, learned_by_ai = EXCLUDED.learned_by_ai,
-      masked_sample = EXCLUDED.masked_sample, updated_at = CURRENT_TIMESTAMP
+    SET profile = EXCLUDED.profile, updated_by_user_id = EXCLUDED.updated_by_user_id,
+      learned_by_ai = EXCLUDED.learned_by_ai, masked_sample = EXCLUDED.masked_sample,
+      updated_at = CURRENT_TIMESTAMP
   `
 }
 
