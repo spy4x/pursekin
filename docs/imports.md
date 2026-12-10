@@ -285,7 +285,9 @@ from the bytes, never the file name.
   the header cells after `foldHeader` and the delimiter; the header is the line the library's guess
   names, or line 1 when it has none, and `headerLine` is that line, counted from 1, so a page can
   name each row's line in the file; `rows` are as many of the first rows as keep the payload within
-  16 KiB; `guess` is the library's guess as an answer, or `null`. A header too long to fit the
+  16 KiB; `guess` is the library's guess as an answer, or `null`. `aiProvider`, the server's AI
+  provider's name, is there only when `AI_PROVIDER` is set, so the page offers the AI read below;
+  the worker builds the question, so it gets that name and nothing else of the AI settings. A header too long to fit the
   payload alone fails the import in words. A saved format whose read has rows it cannot read or
   balances that do not add up asks again, with the saved format as `guess` and a `problem` field
   holding the refusal's words.
@@ -399,6 +401,14 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
   `failed` (balances that do not add up) or `unverifiable` (the file has no balance); or
   `not-asked`, a proposal the question cannot take. `guess` is the proposal as the option keys of
   an answer, for the column screen.
+- **The screen.** Above the column screen, when the question names `aiProvider`, the page offers
+  "Let AI read the format" (`libs/ui/statement-ai-read.tsx`). Pressing it asks for the sample and
+  shows it in a consent panel: the provider's name, the masked text verbatim, and "Send this
+  sample" or "Cancel"; with `prompt: null` the panel says Pursekin reads the file on its own. Only
+  "Send this sample" sends, with one idempotency key per press. A read moves the page to the rows;
+  a refused reply fills the column screen with `guess` and asks the person to check it; each
+  refusal code shows as a sentence that quotes nothing from the file, and `AI_UNAVAILABLE` also
+  hides the offer. The column screen stays usable throughout.
 
 ## The app history kind
 
