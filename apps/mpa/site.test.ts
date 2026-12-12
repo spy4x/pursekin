@@ -196,6 +196,19 @@ function element(html: string, tag: string): string | undefined {
   return html.match(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`))?.[0]
 }
 
+/** The home page's status card, which ends with its one paragraph, the plan's line. */
+function statusCard(html: string): string {
+  const start = html.indexOf(`data-e2e="home-status"`)
+  return html.slice(start, html.indexOf(`</p>`, start))
+}
+
+/** The status card's "Works today" list: from its heading to the end of its list. */
+function worksToday(html: string): string {
+  const card = statusCard(html)
+  const start = card.indexOf(`Works today`)
+  return card.slice(start, card.indexOf(`</ul>`, start))
+}
+
 /** The home hero's buttons in order: each one's `data-e2e`, address and look (`Button`'s fill). */
 function heroActions(html: string): [string, string | undefined, string][] {
   return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|notify|github))"[^>]*>/g)]
@@ -533,7 +546,7 @@ describe("the public website", () => {
     expect((await page("/")).html).toContain(`Categories with one level of subcategories`)
   })
 
-  it("lists transactions on /features as built, right after categories, and no longer calls them unbuilt", async () => {
+  it("lists transactions on /features as built, right after categories, and calls neither them nor the monthly overview unbuilt", async () => {
     const { html } = await page("/features")
 
     expect(html.indexOf(`<section id="transactions"`)).toBeGreaterThan(
@@ -546,44 +559,34 @@ describe("the public website", () => {
     expect(html).toContain(`/tree/main/libs/domain/transactions"`)
     expect(html).not.toContain(`Transactions are not built yet`)
     expect(html).not.toContain(`Transfers are not built yet`)
-    expect(html).toContain(`The monthly overview is not built yet`)
+    expect(html).not.toContain(`The monthly overview is not built yet`)
     expect(html).toContain(`transactions, transfers between accounts and monthly budgets`)
   })
 
-  it("lists transactions on the home page's Works today, not under Building now", async () => {
+  it("lists transactions on the home page's Works today, without an issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const building = card.indexOf(`Building now`)
-    const transactions = card.indexOf(`Income and expenses, with the original amount kept`)
 
-    expect(transactions).toBeGreaterThan(card.indexOf(`Works today`))
-    expect(transactions).toBeLessThan(building)
-    expect(card.indexOf(`Income and expenses`, building)).toBe(-1)
-    expect(card).not.toContain(`/issues/96"`)
+    expect(worksToday(html)).toContain(`Income and expenses, with the original amount kept`)
+    expect(statusCard(html)).not.toContain(`/issues/96"`)
   })
 
-  it("lists transfers on the home page's Works today, not under Building now", async () => {
+  it("lists transfers on the home page's Works today, without an issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const building = card.indexOf(`Building now`)
-    const transfers = card.indexOf(
+
+    expect(worksToday(html)).toContain(
       `Transfers between your own accounts, across currencies, with both amounts kept`,
     )
-
-    expect(transfers).toBeGreaterThan(card.indexOf(`Works today`))
-    expect(transfers).toBeLessThan(building)
-    expect(card).not.toContain(`/issues/97"`)
+    expect(statusCard(html)).not.toContain(`/issues/97"`)
   })
 
-  it("says under Building now that the overview shows each account's balance and the household total", async () => {
+  it("lists the month overview on the home page's Works today, with no Building now list or issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const line = card.indexOf(
+
+    expect(worksToday(html)).toContain(
       `This month's money and each account's balance at a glance, with the household total in one currency`,
     )
-
-    expect(line).toBeGreaterThan(card.indexOf(`Building now`))
-    expect(card.indexOf(`/issues/99"`)).toBeGreaterThan(line)
+    expect(statusCard(html)).not.toContain(`Building now`)
+    expect(statusCard(html)).not.toContain(`/issues/99"`)
   })
 
   it("lists budgets on /features as built, right after transactions, and on the home page's Works today, not under Later", async () => {
@@ -614,8 +617,7 @@ describe("the public website", () => {
     expect(html).toContain(`Rent, salary and subscriptions that add themselves`)
     expect(html).toContain(`/tree/main/libs/domain/recurring"`)
     const home = (await page("/")).html
-    const card = home.slice(home.indexOf(`data-e2e="home-status"`), home.indexOf(`Building now`))
-    expect(card).toContain(`Repeating entries for rent, salary and subscriptions`)
+    expect(worksToday(home)).toContain(`Repeating entries for rent, salary and subscriptions`)
   })
 
   it("lists passkeys on /features as built, not under Not built yet", async () => {
@@ -1092,7 +1094,7 @@ describe("the public website", () => {
 
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-11-16T00:00:00.000Z")
+    expect(lastmods["/ar"]).toBe("2026-12-07T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
       .toBe("2026-12-10T00:00:00.000Z")
@@ -1107,8 +1109,8 @@ describe("the public website", () => {
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
     )
     expect(english).toEqual({
-      "/": "2026-11-16T00:00:00.000Z",
-      "/features": "2026-12-05T00:00:00.000Z",
+      "/": "2026-12-07T00:00:00.000Z",
+      "/features": "2026-12-07T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
       ),

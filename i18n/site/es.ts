@@ -1162,7 +1162,6 @@ export default {
   "HomeHero.selfHost": "Aloja Pursekin tú mismo",
   "HomeProof.languages": "idiomas en la app y en este sitio",
   "HomeStatus.selfHost": "Funciona en tu propio servidor con Docker Compose",
-  "HomeStatus.building": "En construcción",
   "HomeStatus.accounts": "Cuentas en cualquier moneda",
   "HomeStatus.transactions": "Ingresos y gastos, con el importe original guardado",
   "HomeStatus.transfers":
@@ -1218,8 +1217,6 @@ export default {
   "Features.title": "Funciones de Pursekin: cuentas, hogares, sincronización",
   "FeaturesHero.lead":
     "Pursekin se está reconstruyendo desde cero. Lo que funciona hoy: cuentas en cualquier moneda, sus categorías, movimientos, transferencias entre cuentas y presupuestos mensuales, y la base que hay debajo: inicio de sesión, uso compartido con roles, cambios en tiempo real, una app sin conexión, exportación, nueve idiomas y tu propio servidor. Cada sección enlaza al código que la hace.",
-  "FeaturesHero.note":
-    "El resumen del mes aún no está. <status>Mira en qué punto va la reconstrucción</status>.",
   "HomeFaq.useAnswer":
     "Sí, en tu propio servidor. Las cuentas en cualquier moneda, los ingresos y gastos, las transferencias, las categorías, los presupuestos y los movimientos recurrentes ya funcionan, al instante para todos en el hogar. La importación de extractos bancarios y la nube de pago llegan después.",
   "Catalog.title": "Catálogo",

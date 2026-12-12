@@ -1180,7 +1180,6 @@ export default {
   "HomeHero.selfHost": "Héberger Pursekin soi-même",
   "HomeProof.languages": "langues dans l’app et sur ce site",
   "HomeStatus.selfHost": "Fonctionne sur votre propre serveur avec Docker Compose",
-  "HomeStatus.building": "En cours",
   "HomeStatus.accounts": "Des comptes dans n’importe quelle devise",
   "HomeStatus.transactions": "Revenus et dépenses, avec le montant d’origine conservé",
   "HomeStatus.transfers":
@@ -1234,8 +1233,6 @@ export default {
   "Features.title": "Fonctions de Pursekin : comptes, foyers, synchro",
   "FeaturesHero.lead":
     "Pursekin est en cours de reconstruction. Ce qui fonctionne aujourd’hui : les comptes dans toutes les devises, leurs catégories, les opérations, les virements entre comptes et les budgets mensuels, et la base en dessous : connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
-  "FeaturesHero.note":
-    "Le résumé du mois n’est pas encore là. <status>Voir où en est la reconstruction</status>.",
   "HomeFaq.useAnswer":
     "Oui, sur votre propre serveur. Les comptes dans n’importe quelle devise, les revenus et dépenses, les virements, les catégories, les budgets et les opérations récurrentes fonctionnent déjà, en direct pour tout le foyer. L’import de relevés bancaires et le cloud payant viendront ensuite.",
   "Catalog.title": "Catalogue",

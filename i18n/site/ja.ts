@@ -1121,7 +1121,6 @@ export default {
   "HomeHero.selfHost": "Pursekin をセルフホスト",
   "HomeProof.languages": "言語（アプリとこのサイト）",
   "HomeStatus.selfHost": "Docker Compose で自分のサーバーで動かす",
-  "HomeStatus.building": "開発中",
   "HomeStatus.accounts": "どの通貨でも使える口座",
   "HomeStatus.transactions": "元の金額を残したままの収入と支出",
   "HomeStatus.transfers": "自分の口座間の振替（通貨をまたいでも）。両方の金額を記録",
@@ -1172,7 +1171,6 @@ export default {
   "Features.title": "Pursekin の機能：口座、世帯、同期、オフライン",
   "FeaturesHero.lead":
     "Pursekin は作り直しの最中です。今日使えるもの：どの通貨でも使える口座、そのカテゴリ、取引、口座間の振替、月ごとの予算、そしてそれを支える土台。ログイン、ロールによる共有、リアルタイムの更新、オフラインアプリ、エクスポート、9 言語、そしてあなた自身のサーバー。各セクションから、そのコードに飛べます。",
-  "FeaturesHero.note": "月の概要はまだできていません。<status>作り直しの進み具合を見る</status>。",
   "HomeFaq.useAnswer":
     "はい、ご自身のサーバーで使えます。どの通貨でも使える口座、収入と支出、振替、カテゴリ、予算、定期取引はもう動いていて、世帯の全員にすぐ反映されます。銀行明細の取り込みと有料クラウドはその後です。",
   "Catalog.title": "カタログ",

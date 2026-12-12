@@ -30,7 +30,7 @@ import { define } from "../../utils.ts"
  * The day this page's feature list or wording last changed: the hero's "Updated" line and the
  * sitemap's `lastmod`. Change it with them.
  */
-export const FEATURES_UPDATED = `2026-12-05`
+export const FEATURES_UPDATED = `2026-12-07`
 
 /** The page's title and description in the language of `t`. */
 export function featuresHead(t: Translator<string>): { title: string; description: string } {
@@ -79,9 +79,9 @@ function featuresJsonLd(site: Site, origin: string): unknown[] {
   ]
 }
 
-/** The hero: what works today, a note that the money itself is not built yet, and the code. */
+/** The hero: what works today and the code. */
 function Hero(): JSX.Element {
-  const { t, rich, href } = useSite()
+  const { t } = useSite()
   return (
     <PageHero
       class="site-glow"
@@ -90,9 +90,6 @@ function Hero(): JSX.Element {
       lead={t.t(`FeaturesHero.lead`)}
       author={SITE_AUTHOR}
       updated={FEATURES_UPDATED}
-      note={rich(`FeaturesHero.note`, {
-        status: (text) => <a href={`${href(`/`)}#status`} class="text-primary underline">{text}</a>,
-      })}
     >
       <div class="flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
         <Button

@@ -6,7 +6,6 @@ import {
   IconCheck,
   IconCloudArrowUp,
   IconGitHub,
-  IconMinus,
   IconServer,
 } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
@@ -46,13 +45,13 @@ export function homeHead(t: Translator<string>): { title: string; description: s
 }
 
 /** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-11-16`
+export const HOME_UPDATED = `2026-12-07`
 
 /**
  * The day the rebuild's status (the hero's line and the "Where the rebuild stands" card) was last
  * checked against the issues. Change it whenever an item moves.
  */
-export const STATUS_UPDATED = `2026-11-16`
+export const STATUS_UPDATED = `2026-12-07`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead(siteEnglishText())
@@ -77,17 +76,13 @@ const WORKS_TODAY = [
   `HomeStatus.transfers`,
   `HomeStatus.budgets`,
   `HomeStatus.recurring`,
+  `HomeStatus.month`,
   `HomeStatus.signIn`,
   `HomeStatus.groups`,
   `HomeStatus.realtime`,
   `HomeStatus.export`,
   `HomeStatus.languages`,
   `HomeStatus.selfHost`,
-] as const
-
-/** What is being built now, each with the issue that tracks it. */
-const BUILDING_NOW = [
-  { key: `HomeStatus.month`, issue: 99 },
 ] as const
 
 /** Who Pursekin is for, by catalog key. */
@@ -193,7 +188,7 @@ function HeroActions({ newsletter }: { newsletter: boolean }): JSX.Element {
   )
 }
 
-/** "Where the rebuild stands": what works, what is being built with its issue, and the plan. */
+/** "Where the rebuild stands": what works today, and the plan for what comes later. */
 function StatusCard(): JSX.Element {
   const { t, rich } = useSite()
   return (
@@ -213,22 +208,6 @@ function StatusCard(): JSX.Element {
           <li key={item} class="flex items-start gap-2">
             <IconCheck class="mt-1 size-4 shrink-0 text-primary" />
             <span class="text-pretty">{t.t(item)}</span>
-          </li>
-        ))}
-      </ul>
-      <h3 class="mt-4 text-sm font-semibold">
-        <StatusMark status="wip" label={t.t(`HomeStatus.building`)} />
-      </h3>
-      <ul class="mt-3 flex flex-col gap-2 text-sm">
-        {BUILDING_NOW.map(({ key, issue }) => (
-          <li key={key} class="flex items-start gap-2">
-            <IconMinus class="mt-1 size-4 shrink-0 text-muted" />
-            <span class="flex flex-wrap gap-x-2 text-pretty">
-              {t.t(key)}
-              <a href={`${REPOSITORY_URL}/issues/${issue}`} class="text-primary underline">
-                {t.t(`FeatureSection.issue`, { number: issue })}
-              </a>
-            </span>
           </li>
         ))}
       </ul>
