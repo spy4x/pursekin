@@ -32,6 +32,7 @@ import { ProfileScreen, type ProfileScreenProps } from "./profile-screen.tsx"
 import {
   ACCOUNT_PATHS,
   CATEGORY_PATHS,
+  GOAL_PATHS,
   GROUP_PATHS,
   NOTE_PATHS,
   OVERVIEW_PATHS,
@@ -602,7 +603,7 @@ describe("AppFrame", () => {
     atTop()
   })
 
-  it("names the account entry after the person, heads its menu with their name and address, and offers Repeating entries, Tags, Notes and Sign out with no Profile, Theme, Categories or Budgets item", async () => {
+  it("names the account entry after the person, heads its menu with their name and address, and offers Repeating entries, Goals, Tags, Notes and Sign out with no Profile, Theme, Categories or Budgets item", async () => {
     await mount(<AppFrame user={ada} onSignOut={() => {}}>page</AppFrame>)
     expect(find(ACCOUNT).getAttribute("aria-label")).toBe("Account: Ada Lovelace")
     expect(find("[data-e2e=account-menu-header]").textContent).toContain(
@@ -611,6 +612,7 @@ describe("AppFrame", () => {
     expect(menuItems(ACCOUNT)).toEqual([
       HEADER,
       "Repeating entries",
+      "Goals",
       "Tags",
       "Notes",
       "Sign out",
@@ -636,6 +638,7 @@ describe("AppFrame", () => {
       go("g t", TAG_PATHS.list),
       go("g c", CATEGORY_PATHS.list),
       go("g r", RECURRING_PATHS.list),
+      go("g s", GOAL_PATHS.list),
       go("g a", GROUP_PATHS.activity("g-1")),
       go("g g", SCREEN_PATHS.groups),
       go("g i", SCREEN_PATHS.notifications),
@@ -697,12 +700,13 @@ describe("AppFrame", () => {
         .toBe(0)
     })
 
-    it("shows the profile's keys on the account header and those of Repeating entries, Tags and Notes on their menu items", async () => {
+    it("shows the profile's keys on the account header and those of Repeating entries, Goals, Tags and Notes on their menu items", async () => {
       await mount(frame(true))
       expect(hint("[data-e2e=account-menu-header]")).toBe("G then P")
       expect(menuHints()).toEqual([
         `${HEADER}: G then P`,
         "Repeating entries: G then R",
+        "Goals: G then S",
         "Tags: G then T",
         "Notes: G then N",
         "Sign out",
@@ -734,12 +738,13 @@ describe("AppFrame", () => {
       ])
     })
 
-    it("shows the keys of Repeating entries and Tags in the menu with the notes off", async () => {
+    it("shows the keys of Repeating entries, Goals and Tags in the menu with the notes off", async () => {
       const rows = editorRows.filter((row) => row.keys !== "g n")
       await mount(frame(true, rows, false))
       expect(menuHints()).toEqual([
         `${HEADER}: G then P`,
         "Repeating entries: G then R",
+        "Goals: G then S",
         "Tags: G then T",
         "Sign out",
       ])
@@ -758,7 +763,13 @@ describe("AppFrame", () => {
     expect(off.filter((href) => /^\/notes(\/|$)/.test(href))).toEqual([])
     expect(off).toContain("/overview")
     expect(off).toContain("/categories")
-    expect(menuItems(ACCOUNT)).toEqual([HEADER, "Repeating entries", "Tags", "Sign out"])
+    expect(menuItems(ACCOUNT)).toEqual([
+      HEADER,
+      "Repeating entries",
+      "Goals",
+      "Tags",
+      "Sign out",
+    ])
   })
 
   it("names a person with no name by their e-mail address, written once", async () => {

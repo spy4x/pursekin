@@ -24,6 +24,7 @@ import { GroupPicker, type GroupPickerData, GroupSheet } from "./group-picker.ts
 import {
   ACCOUNT_PATHS,
   CATEGORY_PATHS,
+  GOAL_PATHS,
   type Navigate,
   NOTE_PATHS,
   OVERVIEW_PATHS,
@@ -43,7 +44,7 @@ import { useAppText } from "./i18n.ts"
  * Transactions, Accounts and Categories. The phone bar shows the first four and keeps its last slot
  * for Account, so all four fit. The groups list and the selected group's Activity open from the
  * group switcher ({@link GroupPicker}, {@link GroupSheet}); Budgets from the Overview's Budgets card,
- * `g b` and the search. Profile, Repeating entries, Tags and Notes are in the account menu (Notes
+ * `g b` and the search. Profile, Repeating entries, Goals, Tags and Notes are in the account menu (Notes
  * left out with the notes off); Tags is in Notes' "More actions" too, and Repeating entries in
  * Transactions'. Labels come from `t`, the app's translator. Each entry names the keys `keys` holds
  * for its address ({@link entryKeys}): its tooltip reads "Transactions (G X)".
@@ -190,7 +191,7 @@ export function shortcutsMenuItems(
  * - The middle is the destinations ({@link navItems}).
  * - The bottom is the connection while it is not live, Notifications with its unread count, and the
  *   account menu: the person's name and portrait, which open the profile, then Repeating entries,
- *   Tags and Notes, Keyboard shortcuts on a device with a fine pointer, then Sign out. The theme is chosen on the profile only.
+ *   Goals, Tags and Notes, Keyboard shortcuts on a device with a fine pointer, then Sign out. The theme is chosen on the profile only.
  *
  * On a phone the tab bar's last slot is "Account": the avatar with the unread count, opening a sheet
  * with "Search", the groups ({@link GroupSheet}), Notifications and the account's choices.
@@ -296,6 +297,11 @@ export function AppFrame(
             label: t.t("Frame.recurring"),
             href: RECURRING_PATHS.list,
             keyshortcuts: keys.get(RECURRING_PATHS.list),
+          },
+          {
+            label: t.t("Frame.goals"),
+            href: GOAL_PATHS.list,
+            keyshortcuts: keys.get(GOAL_PATHS.list),
           },
           {
             label: t.t("Frame.tags"),
