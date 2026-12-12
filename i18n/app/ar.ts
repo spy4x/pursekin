@@ -694,6 +694,31 @@ export default {
   "ImportStatement.transferUnknown": "حفظ كتحويل",
   "ImportStatement.describeColumns":
     "لا يعرف Pursekin أعمدة هذا البنك بعد. اختر ما يحتويه كل عمود. تحتفظ مجموعتك بهذا الاختيار، فيُقرأ الملف التالي بهذه الأعمدة دون سؤال.",
+  "ImportStatement.aiOffer":
+    "يمكن لـ Pursekin أن يسأل {provider} عمّا يحتويه كل عمود. سترى بالضبط ما سيُرسل قبل أن يغادر أي شيء.",
+  "ImportStatement.aiOfferButton": "دع الذكاء الاصطناعي يقرأ التنسيق",
+  "ImportStatement.aiConsentTitle": "ما سيُرسل إلى {provider}",
+  "ImportStatement.aiMasking": "يصبح كل حرف في الصفوف x وكل رقم 9، ولا تبقى إلا أسماء الأعمدة.",
+  "ImportStatement.aiSampleLabel": "العينة المرسلة إلى {provider}",
+  "ImportStatement.aiNoCall":
+    "يستطيع Pursekin قراءة هذا الملف بنفسه، لذلك لن يُرسل شيء إلى {provider}.",
+  "ImportStatement.aiSend": "إرسال هذه العينة",
+  "ImportStatement.aiReadFile": "قراءة الملف",
+  "ImportStatement.aiSending": "جارٍ الإرسال…",
+  "ImportStatement.aiCancel": "إلغاء",
+  "ImportStatement.aiRefused":
+    "لم يكفِ ردّ الذكاء الاصطناعي لقراءة كل الصفوف. راجع الأعمدة أدناه، ثم اضغط «إعادة القراءة».",
+  "ImportStatement.aiUnusable": "تعذّر استخدام ردّ الذكاء الاصطناعي. اختر الأعمدة أدناه.",
+  "ImportStatement.aiHouseholdLimit":
+    "استنفدت أسرتك قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
+  "ImportStatement.aiServerLimit":
+    "استنفد هذا الخادم قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
+  "ImportStatement.aiProviderFailed":
+    "لم يردّ {provider}، وتُحتسب هذه المحاولة ضمن قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه، أو حاول مرة أخرى لاحقًا.",
+  "ImportStatement.aiUnavailable":
+    "القراءة بالذكاء الاصطناعي متوقفة على هذا الخادم. اختر الأعمدة أدناه.",
+  "ImportStatement.aiFailed":
+    "لم تكتمل القراءة بالذكاء الاصطناعي. حاول مرة أخرى، أو اختر الأعمدة أدناه.",
   "ImportStatement.fieldMoneyOut": "المبالغ الصادرة",
   "ImportStatement.fieldMoneyIn": "المبالغ الواردة",
   "ImportStatement.fieldBalance": "الرصيد",

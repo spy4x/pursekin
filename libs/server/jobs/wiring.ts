@@ -72,6 +72,8 @@ export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
  *
  * `lane` limits the rows this processor claims to one of {@link OUTBOX_LANES}, so the worker runs
  * one processor per lane side by side. Without it, the processor claims every row.
+ * `aiProvider`, the server's AI provider by name, lets an import's question for a CSV's columns
+ * offer the AI read; without it, none is offered.
  *
  * @throws Error when two jobs share a kind: one handler would silently replace the other.
  */
@@ -96,6 +98,7 @@ export function createOutboxProcessor(
   catalogPages: JobDeps["catalogPages"] = undefined,
   notes: JobDeps["notes"] = NOTES_ON,
   lane?: OutboxKindFilter,
+  aiProvider: JobDeps["aiProvider"] = null,
 ): OutboxProcessor {
   const notifier = new GroupChangeNotifier(sql)
   const deps: JobDeps = {
@@ -115,6 +118,7 @@ export function createOutboxProcessor(
     autoPost,
     catalogPages,
     notes,
+    aiProvider,
     fetch: fetcher,
     rates,
   }

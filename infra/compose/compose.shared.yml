@@ -1197,6 +1197,9 @@ services:
       - RATES_FALLBACK_MONTHLY_CAP=${RATES_FALLBACK_MONTHLY_CAP:-}
       - RATES_COINGECKO_KEY=${RATES_COINGECKO_KEY:-}
       - RATES_COINGECKO_PLAN=${RATES_COINGECKO_PLAN:-}
+      # The AI statement read (docs/imports.md): the read job's question for a CSV's columns says
+      # the AI read is on offer. Only the API calls the provider, so the worker gets only its name.
+      - AI_PROVIDER=${AI_PROVIDER:-}
     deploy:
       resources:
         limits:

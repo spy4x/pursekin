@@ -489,6 +489,32 @@ export default {
   "ImportStatement.transferUnknown": "振替として保存",
   "ImportStatement.describeColumns":
     "Pursekinはこの銀行の列をまだ知りません。どの列に何が入っているかを選んでください。選んだ内容はグループに保存され、同じ列のファイルは次回から確認なしで読み込まれます。",
+  "ImportStatement.aiOffer":
+    "どの列に何が入っているかを、Pursekinから{provider}に問い合わせることができます。送信される内容は、送る前にすべて確認できます。",
+  "ImportStatement.aiOfferButton": "AIで形式を読み取る",
+  "ImportStatement.aiConsentTitle": "{provider}に送信される内容",
+  "ImportStatement.aiMasking":
+    "行の中の文字はすべてxに、数字はすべて9に置き換えられます。列名だけはそのまま送信されます。",
+  "ImportStatement.aiSampleLabel": "{provider}に送るサンプル",
+  "ImportStatement.aiNoCall":
+    "このファイルはPursekinだけで読み込めるため、{provider}には何も送信されません。",
+  "ImportStatement.aiSend": "このサンプルを送信",
+  "ImportStatement.aiReadFile": "ファイルを読み込む",
+  "ImportStatement.aiSending": "送信中…",
+  "ImportStatement.aiCancel": "キャンセル",
+  "ImportStatement.aiRefused":
+    "AIの回答では、すべての行を読み取れませんでした。下の列を確認してから「もう一度読み込む」を押してください。",
+  "ImportStatement.aiUnusable": "AIの回答を使用できませんでした。下で列を選んでください。",
+  "ImportStatement.aiHouseholdLimit":
+    "この世帯は今月のAI読み取り回数をすべて使いました。下で列を選んでください。",
+  "ImportStatement.aiServerLimit":
+    "このサーバーは今月のAI読み取り回数をすべて使いました。下で列を選んでください。",
+  "ImportStatement.aiProviderFailed":
+    "{provider}から応答がありませんでした。この試行も今月のAI読み取り回数に含まれます。下で列を選ぶか、しばらくしてからもう一度お試しください。",
+  "ImportStatement.aiUnavailable":
+    "このサーバーではAI読み取りがオフになっています。下で列を選んでください。",
+  "ImportStatement.aiFailed":
+    "AI読み取りを完了できませんでした。もう一度お試しいただくか、下で列を選んでください。",
   "ImportStatement.fieldMoneyOut": "出金",
   "ImportStatement.fieldMoneyIn": "入金",
   "ImportStatement.fieldBalance": "残高",

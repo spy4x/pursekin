@@ -61,6 +61,22 @@ Deno.test("the worker hands the notes switch from its environment to its jobs", 
   )
 })
 
+// The worker's read asks a CSV's columns and says whether the AI read is on offer; it never calls
+// the provider, so it gets the provider's name and neither its key nor its address.
+Deno.test("the worker container receives the AI provider's name but not its key or address", async () => {
+  const names = await environmentOf("worker")
+  expect(names).toContain("AI_PROVIDER")
+  for (const name of ["AI_API_KEY", "AI_BASE_URL", "AI_MODEL"]) expect(names).not.toContain(name)
+})
+
+Deno.test("the worker hands the AI provider's name from its environment to its jobs", async () => {
+  const worker = await Deno.readTextFile(new URL("../apps/worker/+main.ts", import.meta.url))
+  const processor = worker.slice(worker.indexOf(`createOutboxProcessor(`))
+  expect(processor.slice(0, processor.indexOf(`\n)\n`))).toMatch(
+    /^\s+readAiProviderName\(processEnv\),$/m,
+  )
+})
+
 // Without the secret in its container, a worker that asked for webhooks would refuse to start.
 Deno.test("the worker reads the billing setup without webhooks", async () => {
   const worker = await Deno.readTextFile(new URL("../apps/worker/+main.ts", import.meta.url))

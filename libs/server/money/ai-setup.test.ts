@@ -1,6 +1,11 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { AI_IMPORT_DEFAULT_CAPS, AI_REVIEW_DEFAULT_CAPS, readAiSetup } from "./ai-setup.ts"
+import {
+  AI_IMPORT_DEFAULT_CAPS,
+  AI_REVIEW_DEFAULT_CAPS,
+  readAiProviderName,
+  readAiSetup,
+} from "./ai-setup.ts"
 
 const SECRET = "test-test-test"
 
@@ -82,6 +87,12 @@ describe("the AI provider from the environment", () => {
       expect(message).toContain(variable)
       expect(message).not.toContain(SECRET)
     }
+  })
+
+  it("gives the worker only the provider's name: none while AI_PROVIDER is empty, else the preset", () => {
+    expect(readAiProviderName(env({ AI_PROVIDER: " " }))).toBeNull()
+    expect(readAiProviderName(env({ AI_PROVIDER: "deepseek" }))).toBe("deepseek")
+    expect(() => readAiProviderName(env({ AI_PROVIDER: "mystery" }))).toThrow("AI_PROVIDER")
   })
 
   it("refuses to send a key over plain http to another host, without printing the key", () => {

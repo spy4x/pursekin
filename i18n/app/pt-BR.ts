@@ -580,6 +580,33 @@ export default {
   "ImportStatement.transferUnknown": "Salvar como transferência",
   "ImportStatement.describeColumns":
     "O Pursekin ainda não conhece as colunas deste banco. Escolha o que cada coluna contém. Seu grupo guarda a escolha, então o próximo arquivo com essas colunas é lido sem perguntar.",
+  "ImportStatement.aiOffer":
+    "O Pursekin pode perguntar ao {provider} o que cada coluna contém. Você vê exatamente o que será enviado antes de qualquer coisa sair daqui.",
+  "ImportStatement.aiOfferButton": "Deixar a IA ler o formato",
+  "ImportStatement.aiConsentTitle": "O que será enviado ao {provider}",
+  "ImportStatement.aiMasking":
+    "Nas linhas, toda letra vira x e todo dígito vira 9; só os nomes das colunas ficam como estão.",
+  "ImportStatement.aiSampleLabel": "A amostra para o {provider}",
+  "ImportStatement.aiNoCall":
+    "O Pursekin consegue ler este arquivo sozinho, então nada é enviado ao {provider}.",
+  "ImportStatement.aiSend": "Enviar esta amostra",
+  "ImportStatement.aiReadFile": "Ler o arquivo",
+  "ImportStatement.aiSending": "Enviando…",
+  "ImportStatement.aiCancel": "Cancelar",
+  "ImportStatement.aiRefused":
+    "Com a resposta da IA, não deu para ler todas as linhas. Confira as colunas abaixo e clique em “Ler de novo”.",
+  "ImportStatement.aiUnusable":
+    "Não foi possível usar a resposta da IA. Escolha as colunas abaixo.",
+  "ImportStatement.aiHouseholdLimit":
+    "Sua família já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
+  "ImportStatement.aiServerLimit":
+    "Este servidor já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
+  "ImportStatement.aiProviderFailed":
+    "O {provider} não respondeu, e a tentativa conta nas leituras por IA deste mês. Escolha as colunas abaixo ou tente de novo mais tarde.",
+  "ImportStatement.aiUnavailable":
+    "A leitura por IA está desativada neste servidor. Escolha as colunas abaixo.",
+  "ImportStatement.aiFailed":
+    "A leitura por IA não deu certo. Tente de novo ou escolha as colunas abaixo.",
   "ImportStatement.fieldMoneyOut": "Saídas",
   "ImportStatement.fieldMoneyIn": "Entradas",
   "ImportStatement.fieldBalance": "Saldo",

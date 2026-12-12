@@ -35,6 +35,7 @@ import {
 import { amountDecimals } from "@domain/money"
 import { type ColumnQuestion, columnQuestionSchema, MAP_COLUMNS } from "@domain/transactions"
 import { useAppText } from "./i18n.ts"
+import { StatementAiRead } from "./statement-ai-read.tsx"
 import type { ImportKindInput, ImportOptions } from "./import-kinds.ts"
 import type { StatementImportData } from "./statement-import.tsx"
 
@@ -374,6 +375,33 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
   )
 }
 
+/**
+ * The AI read's step, when the question names the server's AI provider and the app can ask it,
+ * above the column choice. A refused reply's guess replaces the choice: the form is drawn anew, so
+ * "Amounts are" follows the guess.
+ */
+function ColumnsStep(props: ColumnsFormProps): JSX.Element {
+  const { data, question, onChange, disabled } = props
+  const [drawn, setDrawn] = useState(0)
+  const guess = (guess: Record<string, string>) => {
+    onChange(columnsInitial(data.saved, MAP_COLUMNS, { ...question, guess }))
+    setDrawn((count) => count + 1)
+  }
+  return (
+    <>
+      {question.aiProvider && data.ai && (
+        <StatementAiRead
+          ai={data.ai}
+          provider={question.aiProvider}
+          disabled={disabled}
+          onGuess={guess}
+        />
+      )}
+      <ColumnsForm key={drawn} {...props} />
+    </>
+  )
+}
+
 /** The statement kind's answer to what its read asked, with the household's `data`. */
 export function statementColumnsInput(data: StatementImportData): ImportKindInput {
   return {
@@ -386,7 +414,7 @@ export function statementColumnsInput(data: StatementImportData): ImportKindInpu
       const question = questionOf(reason, payload)
       if (!question) return null
       return (
-        <ColumnsForm
+        <ColumnsStep
           data={data}
           question={question}
           value={value}
