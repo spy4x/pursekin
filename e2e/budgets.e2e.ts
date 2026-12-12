@@ -2,7 +2,7 @@ import { type APIRequestContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { signIn } from "./fixtures/app.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
-import { openBudgets } from "./fixtures/groups.ts"
+import { openBudgets, openGroup, openGroups } from "./fixtures/groups.ts"
 import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
 
 const apiBase = "http://app.localhost"
@@ -181,6 +181,109 @@ test.describe("budgets", () => {
       await expect(meter).toHaveAttribute("data-state", "under", { timeout: 5_000 })
       await expect(meter).toContainText("€300.00 of €500.00, 60%")
       await expect(meter).toContainText("€200.00 left")
+
+      expect(viewerLoads).toBe(loadsBefore)
+    } finally {
+      await ownerContext.close()
+      await viewerContext.close()
+      for (const email of [owner, viewer]) await cleanup(request, email)
+    }
+  })
+
+  test("an owner's switch to envelopes redraws a partner's open tab, and assigning, spending and clearing move both figures there", async ({ browser, request }) => {
+    const owner = "e2e_budgets_envelopes_owner@example.com"
+    const viewer = "e2e_budgets_envelopes_viewer@example.com"
+    const baseURL = test.info().project.use.baseURL
+    for (const email of [owner, viewer]) await cleanup(request, email)
+    const ownerContext = await browser.newContext({ baseURL })
+    const viewerContext = await browser.newContext({ baseURL })
+    try {
+      for (const email of [owner, viewer]) await signUp(request, email)
+      const ownerPage = await ownerContext.newPage()
+      await signInOnline(ownerPage, owner)
+      const { groupId, accountId, groceries } = await household(
+        ownerPage,
+        request,
+        "Envelope team",
+        viewer,
+      )
+      const salary = uuidV7()
+      await call(ownerPage, `category.create`, {
+        groupId,
+        id: salary,
+        name: "Salary",
+        kind: INCOME,
+        icon: "briefcase",
+        color: "#2563eb",
+        parentId: null,
+      })
+      const entry = (categoryId: string, kind: number, amount: number) =>
+        call(ownerPage, `transaction.create`, {
+          groupId,
+          id: uuidV7(),
+          accountId,
+          categoryId,
+          kind,
+          amount,
+          currency: "EUR",
+        })
+      await entry(salary, INCOME, 100_000)
+
+      // The partner's tab counts its page loads: a reload would read the month on its own.
+      const viewerPage = await viewerContext.newPage()
+      let viewerLoads = 0
+      viewerPage.on("load", () => viewerLoads++)
+      await signInOnline(viewerPage, viewer)
+      await openBudgets(viewerPage, "Envelope team")
+      await expect(viewerPage.locator(`[data-e2e=budget-${groceries}]`)).toBeVisible()
+      await expect(viewerPage.locator("[data-e2e=envelopes-ready]")).toHaveCount(0)
+      const loadsBefore = viewerLoads
+
+      await openGroups(ownerPage)
+      await openGroup(ownerPage, "Envelope team")
+      await ownerPage.locator("[data-e2e=budget-method-change]").click()
+      await ownerPage.getByRole("radio", { name: /^Envelopes/ }).check()
+      await ownerPage.locator("[data-e2e=budget-method-use]").click()
+      await expect(ownerPage.locator("[data-e2e=budget-method-value]")).toHaveText("Envelopes")
+
+      const ready = viewerPage.locator("[data-e2e=envelopes-ready-amount]")
+      const row = viewerPage.locator(`[data-e2e=envelope-${groceries}]`)
+      await expect(ready).toHaveText("€1,000.00", { timeout: 5_000 })
+      await expect(row.locator("[data-e2e=envelope-figures]")).toHaveText("Nothing assigned")
+      // A viewer reads the envelopes but cannot assign.
+      await expect(viewerPage.locator("[data-e2e=envelopes-assign-money]")).toHaveCount(0)
+      await expect(row.getByRole("button")).toHaveCount(0)
+
+      await openBudgets(ownerPage, "Envelope team")
+      const assign = async (amount: string) => {
+        await ownerPage.getByRole("button", { name: named("Assign to") }).click()
+        await ownerPage.locator("#assign-amount").fill(amount)
+        await ownerPage.locator("[data-e2e=assign-save]").click()
+        await expect(ownerPage.locator("#assign-amount")).toHaveCount(0)
+      }
+      await assign("300")
+      await expect(ready).toHaveText("€700.00", { timeout: 5_000 })
+      await expect(row.locator("[data-e2e=envelope-available]")).toHaveText("€300.00")
+
+      await entry(groceries, EXPENSE, 10_000)
+      await expect(row.locator("[data-e2e=envelope-available]")).toHaveText("€200.00", {
+        timeout: 5_000,
+      })
+      await expect(row.locator("[data-e2e=envelope-figures]")).toHaveText(
+        /^Assigned ⁨?€300\.00⁩? · Spent ⁨?€100\.00⁩?$/,
+      )
+      await expect(ready).toHaveText("€700.00")
+
+      // A refund takes the spending back, and clearing the envelope gives its money back.
+      await entry(groceries, INCOME, 10_000)
+      await expect(row.locator("[data-e2e=envelope-available]")).toHaveText("€300.00", {
+        timeout: 5_000,
+      })
+      await assign("0")
+      await expect(row.locator("[data-e2e=envelope-figures]")).toHaveText("Nothing assigned", {
+        timeout: 5_000,
+      })
+      await expect(ready).toHaveText("€1,000.00")
 
       expect(viewerLoads).toBe(loadsBefore)
     } finally {

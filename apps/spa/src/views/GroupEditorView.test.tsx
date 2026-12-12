@@ -15,12 +15,16 @@ import { createHouseholdSettingsStore } from "../state/household-settings.ts"
 import { memoryReads } from "../state/memory-reads.ts"
 import {
   createAndOpen,
+  GroupBudgetMethod,
   GroupCurrency,
   GroupEditorView,
   GroupTransfer,
   saveAndAnnounce,
+  saveMethodAndAnnounce,
   transferAndRefresh,
 } from "./GroupEditorView.tsx"
+import { BudgetMethod } from "@domain/budgets"
+import { type BudgetMethodStore, createBudgetMethodStore } from "../state/budget-method.ts"
 
 const known = {
   id: "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111001",
@@ -370,6 +374,78 @@ describe("saveAndAnnounce", () => {
     }, EN)
 
     expect(done).toBe(false)
+    expect(notices).toEqual([])
+  })
+})
+
+describe("GroupBudgetMethod", () => {
+  /** A method store read over a server whose current month uses envelopes. */
+  async function envelopes() {
+    const store = createBudgetMethodStore({
+      month: () =>
+        Promise.resolve({
+          month: "2026-12",
+          from: "2026-12-01",
+          to: "2026-12-31",
+          baseCurrency: "EUR",
+          rows: [],
+          method: BudgetMethod.ENVELOPES,
+          methodVersion: null,
+          rateDate: null,
+        }),
+      set: () => Promise.resolve({}),
+    })
+    await store.open(known.id)
+    return store
+  }
+
+  const section = (store: BudgetMethodStore, role: GroupRole) =>
+    renderToString(
+      <Router ssrPath="/">
+        <GroupBudgetMethod groupId={known.id} group={{ ...known, role }} store={store} />
+      </Router>,
+    )
+
+  it("gives an admin Change next to the household's method", async () => {
+    const html = section(await envelopes(), GroupRole.ADMIN)
+    expect(html).toContain(`data-e2e="budget-method-value">Envelopes<`)
+    expect(html).toContain(`data-e2e="budget-method-change"`)
+  })
+
+  it("shows an editor the method and who may change it, with no button", async () => {
+    const html = section(await envelopes(), GroupRole.EDITOR)
+    expect(html).not.toContain(`data-e2e="budget-method-change"`)
+    expect(html).toContain(`data-e2e="budget-method-read-only"`)
+  })
+})
+
+describe("saveMethodAndAnnounce", () => {
+  const store = (saved: BudgetMethod | null) =>
+    ({
+      save: () => Promise.resolve(saved),
+      view: { value: { month: "2026-12", method: BudgetMethod.ENVELOPES } },
+    }) as unknown as BudgetMethodStore
+
+  it("says from which month budgets use envelopes, once the switch worked", async () => {
+    const notices: unknown[] = []
+    const done = await saveMethodAndAnnounce(store(BudgetMethod.ENVELOPES), {
+      success: (notice) => String(notices.push(notice)),
+    }, EN)
+    expect(done).toBe(true)
+    expect(notices).toEqual([{
+      title: "Budgeting method",
+      body: "Budgets use envelopes from December 2026 on.",
+      dataE2E: "budget-method-saved",
+    }])
+  })
+
+  it("says nothing when the switch was refused", async () => {
+    const notices: unknown[] = []
+    expect(
+      await saveMethodAndAnnounce(store(null), {
+        success: (notice) => String(notices.push(notice)),
+      }, EN),
+    ).toBe(false)
     expect(notices).toEqual([])
   })
 })

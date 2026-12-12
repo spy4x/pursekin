@@ -42,6 +42,15 @@ word where the language has a pair: ru аккаунт and счёт, zh-CN 账号
 | limit (of a budget)     | лимит               | límite                 | Limit             | limite             | الحد                | 限额     | 上限           | plafond             |
 | spent                   | потрачено           | gastado                | ausgegeben        | gasto              | المُنفَق            | 已支出   | 使った額       | dépensé             |
 | left (to spend)         | осталось            | disponible             | übrig             | restante           | المتبقي             | 剩余     | 残り           | restant             |
+| envelope | конверт | sobre | Umschlag | envelope | ظرف | 信封 | 袋 | enveloppe |
+| ready to assign | к распределению | listo para asignar | bereit zum Zuweisen | pronto para atribuir | جاهز للتخصيص | 待分配 | 割り当て可能 | à affecter |
+| assign | распределить | asignar | zuweisen | atribuir | خصّص | 分配 | 割り当てる | affecter |
+| assigned | распределено | asignado | zugewiesen | atribuído | المُخصَّص | 已分配 | 割り当て額 | affecté |
+| available | доступно | disponible | verfügbar | disponível | المتاح | 可用 | 使える額 | disponible |
+| overspent | перерасход | gastado de más | überzogen | gasto a mais | تجاوز الإنفاق | 超支 | 使いすぎ | dépassement |
+| move money | переложить деньги | mover dinero | Geld verschieben | mover dinheiro | نقل المال | 挪用资金 | お金を移す | déplacer de l'argent |
+| budgeting method | способ ведения бюджета | método de presupuesto | Budgetmethode | método de orçamento | طريقة الميزانية | 预算方式 | 予算の方式 | méthode de budget |
+| monthly limits | месячные лимиты | límites mensuales | Monatslimits | limites mensais | الحدود الشهرية | 每月限额 | 月ごとの上限 | plafonds mensuels |
 | base currency           | основная валюта     | moneda principal       | Hauptwährung      | moeda principal    | العملة الأساسية     | 本位币   | 基準通貨       | devise principale   |
 | exchange rate           | курс                | tipo de cambio         | Wechselkurs       | cotação            | سعر الصرف           | 汇率     | 為替レート     | taux de change      |
 | smallest unit (of money) | наименьшая единица | unidad más pequeña     | kleinste Einheit  | menor unidade      | أصغر وحدة           | 最小单位 | 最小単位       | plus petite unité   |

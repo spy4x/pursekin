@@ -3124,7 +3124,7 @@ export default {
     "Нет связи с сервером. Показаны бюджеты, сохранённые на этом устройстве: {time}. Расходов и лимитов, изменённых с тех пор, здесь нет.",
   "Budgets.emptyTitle": "Сначала добавьте категорию расходов",
   "Budgets.emptyText":
-    "Бюджет — это месячный лимит на категорию расходов, например продукты или аренду.",
+    "Каждая категория расходов становится конвертом, например продукты или аренда.",
   "Budgets.emptyAction": "Добавить категорию",
   "Budgets.emptyViewer": "Категорий расходов пока нет",
   "Budgets.noLimits": "Задайте категории месячный лимит, чтобы видеть, сколько осталось.",
@@ -3177,6 +3177,96 @@ export default {
   "BudgetsView.saved": "«{name}»: {amount} в месяц, начиная с месяца {month}.",
   "BudgetsView.removedTitle": "Лимит убран",
   "BudgetsView.removed": "У «{name}» нет лимита, начиная с месяца {month}.",
+  "BudgetsView.assignedTitle": "Распределено в «{name}»",
+  "BudgetsView.assigned": "Доступно {available}, к распределению осталось {ready}.",
+  "BudgetMethod.section": "Бюджеты",
+  "BudgetMethod.label": "Способ ведения бюджета",
+  "BudgetMethod.limits": "Месячные лимиты",
+  "BudgetMethod.envelopes": "Конверты",
+  "BudgetMethod.limitsHint":
+    "Задайте лимит для каждой категории. Он повторяется каждый месяц, пока вы его не измените.",
+  "BudgetMethod.envelopesHint":
+    "Каждый месяц распределяйте доход по категориям. Остаток переходит на следующий месяц.",
+  "BudgetMethod.hint": "Действует с текущего месяца. Прошлые месяцы сохраняют свой способ.",
+  "BudgetMethod.change": "Изменить<hidden> способ ведения бюджета</hidden>",
+  "BudgetMethod.changeCommand": "Изменить способ ведения бюджета",
+  "BudgetMethod.readOnly": "Менять способ ведения бюджета могут только администраторы и владелец.",
+  "BudgetMethod.offline": "Чтобы изменить способ ведения бюджета, нужно подключение к интернету.",
+  "BudgetMethod.from": "С месяца {month}:",
+  "BudgetMethod.effectPast": "Месяцы до месяца {month} останутся такими, как были.",
+  "BudgetMethod.effectStart":
+    "Конверты начинаются пустыми, а то, что уже потрачено в месяце {month}, списывается с них. Прежние лимиты не используются; лимит на месяц {month} становится суммой, распределённой в его категорию.",
+  "BudgetMethod.effectIncome":
+    "Сумма к распределению начинается с дохода за месяц {month}. Деньги, которые уже лежат на счетах, не учитываются.",
+  "BudgetMethod.effectContinue":
+    "Конверты продолжаются с месяца {previous}: остаток каждого переходит дальше, как и сумма к распределению.",
+  "BudgetMethod.effectLimits":
+    "Последняя сумма каждой категории, распределённая или лимит, становится её лимитом и повторяется каждый месяц, пока вы её не измените. У категории, чью последнюю сумму очистили, лимита нет.",
+  "BudgetMethod.effectCarry": "Остатки в конвертах больше не переходят на следующий месяц.",
+  "BudgetMethod.effectEveryone": "Все в группе сразу увидят изменение.",
+  "BudgetMethod.useEnvelopes": "Перейти на конверты с месяца {month}",
+  "BudgetMethod.useLimits": "Перейти на месячные лимиты с месяца {month}",
+  "BudgetMethod.inUse": "Используется",
+  "BudgetMethod.changedElsewhere":
+    "Кто-то другой изменил способ ведения бюджета. Теперь вы видите его выбор.",
+  "BudgetMethod.savedEnvelopes": "Бюджеты ведутся конвертами, начиная с месяца {month}.",
+  "BudgetMethod.savedLimits": "Бюджеты ведутся с месячными лимитами, начиная с месяца {month}.",
+  "BudgetMethod.failed": "Не удалось изменить способ ведения бюджета. Попробуйте ещё раз.",
+  "BudgetMethod.loadFailed":
+    "Не удалось загрузить способ ведения бюджета. Проверьте подключение и попробуйте ещё раз.",
+  "Envelopes.methodLine": "Способ ведения бюджета: {method}",
+  "Envelopes.ready": "К распределению",
+  "Envelopes.readyHelp": "Как считается сумма к распределению",
+  "Envelopes.readyHelpBody":
+    "К распределению — это доход каждого месяца с конвертами на сегодня минус то, что уже распределено. Если конверт закончил месяц с перерасходом, эта сумма вычитается из суммы к распределению следующего месяца.",
+  "Envelopes.readyHint":
+    "Доход, который ещё не лежит в конвертах. Распределите его по конвертам ниже.",
+  "Envelopes.readyZero": "Все деньги месяца {month} распределены.",
+  "Envelopes.readyOver":
+    "Вы распределили на {amount} больше, чем у вас есть. Уменьшите какой-нибудь конверт или дождитесь дохода.",
+  "Envelopes.tooLarge": "Сумма слишком большая, чтобы её показать.",
+  "Envelopes.assignMoney": "Распределить деньги",
+  "Envelopes.assignOn": "Распределить<hidden> в «{name}»</hidden>",
+  "Envelopes.rowName": "{name}: доступно {available}, распределено {assigned}, потрачено {spent}.",
+  "Envelopes.includesChildren": "Включая подкатегории.",
+  "Envelopes.assignedSpent": "Распределено {assigned} · Потрачено {spent}",
+  "Envelopes.movedIn": "Переложено сюда {amount}",
+  "Envelopes.movedOut": "Переложено отсюда {amount}",
+  "Envelopes.nothing": "Ничего не распределено",
+  "Envelopes.overspent":
+    "Перерасход {amount}. Он вычитается из суммы к распределению следующего месяца.",
+  "Envelopes.start":
+    "Конверты начинаются с месяца {month}. К распределению — доход за месяц {month} на сегодня. Нажмите «Распределить», чтобы дать каждой категории её долю.",
+  "Envelopes.startViewer":
+    "На месяц {month} пока ничего не распределено. Распределять деньги может редактор.",
+  "Envelopes.past": "Месяц {month} прошёл. Конверты показаны такими, какими были.",
+  "Envelopes.usedLimits": "В месяце {month} использовались месячные лимиты.",
+  "Envelopes.usedEnvelopes": "В месяце {month} использовались конверты.",
+  "Envelopes.leftOut": "Суммы в {currencies} не учтены: для них ещё нет курса.",
+  "Envelopes.archived": "Категории в архиве с остатком ({count})",
+  "Envelopes.interruptedEnvelopes":
+    "Теперь бюджеты ведутся конвертами. Ваше изменение не сохранено.",
+  "Envelopes.interruptedLimits":
+    "Теперь бюджеты ведутся с месячными лимитами. Ваше изменение не сохранено.",
+  "AssignDialog.title": "Распределить в «{name}»",
+  "AssignDialog.category": "Категория",
+  "AssignDialog.chooseCategory": "Выберите категорию",
+  "AssignDialog.categoryRequired": "Выберите категорию.",
+  "AssignDialog.amount": "Распределено на месяц {month}",
+  "AssignDialog.hint": "Только на месяц {month}. Остаток перейдёт на следующий месяц.",
+  "AssignDialog.parentHint":
+    "Деньги для «{name}», которые не покрывает ни одна подкатегория. У подкатегорий свои конверты.",
+  "AssignDialog.amountRange": "Введите сумму от нуля и больше.",
+  "AssignDialog.availableNow": "Сейчас доступно {amount}",
+  "AssignDialog.ready": "К распределению {amount}",
+  "AssignDialog.after":
+    "После этого: в «{name}» доступно {available}, к распределению останется {ready}.",
+  "AssignDialog.over": "Это на {amount} больше, чем есть к распределению.",
+  "AssignDialog.conflict": "Кто-то другой изменил эту сумму. Теперь вы видите его изменение.",
+  "AssignDialog.gone":
+    "Эта категория убрана в архив или удалена, поэтому в неё нельзя распределять деньги.",
+  "AssignDialog.failed": "Не удалось распределить деньги. Попробуйте ещё раз.",
+  "AssignDialog.assign": "Распределить",
   "Categories.title": "Категории",
   "Categories.add": "Новая категория",
   "Categories.addFirst": "Добавить категорию",

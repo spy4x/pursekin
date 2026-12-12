@@ -15,6 +15,9 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { PendingInvitations } from "@ui/group-invitations.tsx"
 import { GroupCurrencySection } from "@ui/group-currency.tsx"
 import { CHOOSE_CURRENCY_QUERY } from "@ui/onboarding-card.tsx"
+import { BudgetMethodSection, CHOOSE_METHOD_QUERY, monthLabel } from "@ui/budget-method.tsx"
+import { BudgetMethod } from "@domain/budgets"
+import { type BudgetMethodStore, budgetMethodStore } from "../state/budget-method.ts"
 import { currencyOptions } from "@spy4x/platform/universal/money-core"
 import { GroupTransferForm } from "@ui/group-transfer.tsx"
 import { canManageInvitations, canRename, type GroupExportFormat, GroupRole } from "@domain/groups"
@@ -205,6 +208,77 @@ export function GroupCurrency(
       saving={household.saving.value}
       error={household.saveError.value}
       changedElsewhere={household.changedElsewhere.value}
+    />
+  )
+}
+
+/**
+ * Switches to the dialog's method and, when it worked, says from which month in a toast. Resolves
+ * to whether it switched.
+ */
+export async function saveMethodAndAnnounce(
+  store: Pick<BudgetMethodStore, "save" | "view">,
+  notices: Pick<typeof toasts, "success">,
+  t: Translator<string>,
+): Promise<boolean> {
+  const saved = await store.save()
+  const month = store.view.value?.month
+  if (saved === null || !month) return false
+  notices.success({
+    title: t.t(`BudgetMethod.label`),
+    body: t.t(
+      saved === BudgetMethod.ENVELOPES ? `BudgetMethod.savedEnvelopes` : `BudgetMethod.savedLimits`,
+      { month: monthLabel(t, month) },
+    ),
+    dataE2E: "budget-method-saved",
+  })
+  return true
+}
+
+/**
+ * The "Budgets" section of a group's General tab, wired to the method store. The address
+ * `?method=choose` (the budgets page's and the palette's way here) opens the dialog once the method
+ * is read, for an admin or the owner, then leaves the address.
+ */
+export function GroupBudgetMethod(
+  { groupId, group, store = budgetMethodStore }: {
+    groupId: string
+    group: GroupRow
+    /** The store to read and switch through; tests pass one over a fake server. */
+    store?: BudgetMethodStore
+  },
+) {
+  const [, navigate] = useLocation()
+  const t = useAppText()
+  const asked = useSearch().split(`&`).includes(CHOOSE_METHOD_QUERY)
+  const canChange = canRename(group.role)
+  const ours = store.groupId.value === groupId
+  const view = ours ? store.view.value : null
+  const loadError = ours ? store.loadError.value : null
+  useEffect(() => {
+    void store.open(groupId)
+    return () => store.reset()
+  }, [groupId])
+  useEffect(() => {
+    if (!asked || (view === null && loadError === null)) return
+    if (view !== null && canChange) store.openDialog()
+    navigate(GROUP_PATHS.settings(groupId), { replace: true })
+  }, [asked, view !== null, loadError !== null, canChange])
+  const dialog = ours ? store.dialog.value : null
+  return (
+    <BudgetMethodSection
+      view={view}
+      loadError={loadError}
+      canChange={canChange}
+      offline={!network.online.value}
+      choice={dialog?.choice ?? null}
+      onOpen={() => store.openDialog()}
+      onClose={() => store.closeDialog()}
+      onChoose={(method) => store.choose(method)}
+      onSave={() => void saveMethodAndAnnounce(store, toasts, t)}
+      saving={store.saving.value}
+      error={store.saveError.value}
+      changedElsewhere={store.changedElsewhere.value}
     />
   )
 }
@@ -438,7 +512,12 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
         />
       )}
       activity={<GroupActivityView groupId={groupId} />}
-      settings={group && <GroupCurrency groupId={groupId} group={group} />}
+      settings={group && (
+        <>
+          <GroupCurrency groupId={groupId} group={group} />
+          <GroupBudgetMethod groupId={groupId} group={group} />
+        </>
+      )}
       pendingInvitations={group && (
         <PendingInvitations
           actorRole={group.role}
