@@ -14,7 +14,11 @@ import {
 import { CategoryKind } from "@domain/categories"
 import { accountCurrencyCode, convertAmount } from "@domain/money"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
-import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
+import {
+  hasUnsafeTextCharacters,
+  hasUnstorableTextCharacters,
+} from "@spy4x/platform/universal/text"
+import { statementProfile } from "@spy4x/bank-statements"
 import { isValidTimeZone } from "@spy4x/time/tz"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
 import { endOfMonth, parseIsoDate, shiftMonth, startOfMonth } from "@spy4x/time/date"
@@ -1543,6 +1547,92 @@ export function payeeMemoryExportProblems(
   entries.forEach((entry, index) => {
     if (seen.has(entry.payeeKey)) problems.push({ index, problem: `the payee is remembered twice` })
     seen.add(entry.payeeKey)
+  })
+  return problems
+}
+
+/** The longest masked sample `statement_formats.masked_sample` keeps, in characters. */
+export const STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH = 65_536
+
+/**
+ * One saved bank statement format of a household, in its export file: the header key (64 hex
+ * characters), the parsed CSV profile, whether the AI read learned it and the masked sample it
+ * sent. Never the member who saved it.
+ */
+export const statementFormatExportEntrySchema = type({
+  id: UUID_PATTERN,
+  headerKey: /^[0-9a-f]{64}$/,
+  profile: statementProfile,
+  "learnedByAi?": `boolean`,
+  "maskedSample?": `string <= ${STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH} | null`,
+  createdAt: `string.date.iso.parse`,
+  updatedAt: `string.date.iso.parse`,
+  "+": `reject`,
+})
+export type StatementFormatExportEntry = typeof statementFormatExportEntrySchema.infer
+
+/** What a refusal calls each field of a saved statement format in a file. */
+const STATEMENT_FORMAT_EXPORT_LABELS = {
+  id: `id`,
+  headerKey: `header key`,
+  profile: `format`,
+  learnedByAi: `AI flag`,
+  maskedSample: `masked sample`,
+  createdAt: `creation date`,
+  updatedAt: `last change date`,
+}
+
+/** Whether any string nested inside `value` holds characters Postgres cannot store (NUL, lone surrogates). */
+function hasUnstorableStrings(value: unknown): boolean {
+  if (typeof value === `string`) return hasUnstorableTextCharacters(value)
+  if (Array.isArray(value)) return value.some(hasUnstorableStrings)
+  if (value !== null && typeof value === `object`) {
+    return Object.values(value).some(hasUnstorableStrings)
+  }
+  return false
+}
+
+/** Checks one saved statement format of a file: its shape, its profile and storable text. */
+export function parseStatementFormatExportEntry(entry: unknown): StatementFormatExportEntry {
+  const parsed = statementFormatExportEntrySchema(entry)
+  if (parsed instanceof type.errors) {
+    const problem = String(parsed[0].path[0]) === `profile` && parsed[0].path.length > 1
+      ? `the format is not valid`
+      : plainEntryProblem(parsed, `saved statement format`, STATEMENT_FORMAT_EXPORT_LABELS)
+    throw new TransactionError(`INVALID_REQUEST`, problem, fieldErrors(parsed))
+  }
+  if (hasUnstorableStrings(parsed.profile)) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `the format holds characters that cannot be stored`,
+      { profile: { code: `unsafe` } },
+    )
+  }
+  if (typeof parsed.maskedSample === `string` && hasUnstorableTextCharacters(parsed.maskedSample)) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `the masked sample holds characters that cannot be stored`,
+      { maskedSample: { code: `unsafe` } },
+    )
+  }
+  return parsed
+}
+
+/** A file's saved statement formats with a repeated header, by index: one format per header. */
+export function statementFormatExportProblems(
+  entries: readonly Pick<StatementFormatExportEntry, `headerKey`>[],
+): { index: number; problem: string; issue: GroupImportIssue }[] {
+  const seen = new Set<string>()
+  const problems: { index: number; problem: string; issue: GroupImportIssue }[] = []
+  entries.forEach((entry, index) => {
+    if (seen.has(entry.headerKey)) {
+      problems.push({
+        index,
+        problem: `another saved statement format has the same header`,
+        issue: { code: `duplicate`, field: `headerKey` },
+      })
+    }
+    seen.add(entry.headerKey)
   })
   return problems
 }

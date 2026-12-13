@@ -16,10 +16,13 @@ import {
   monthWidgetDays,
   monthWidgetResult,
   parsePayeeMemoryExportEntry,
+  parseStatementFormatExportEntry,
   parseTransactionExportEntry,
   parseTransactionRequest,
   PAYEE_KEY_MAX_LENGTH,
   payeeMemoryExportProblems,
+  STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH,
+  statementFormatExportProblems,
   summarizeLedger,
   summarizeLedgerDays,
   summarizeLedgerMonths,
@@ -1073,5 +1076,99 @@ describe("a remembered payee in a household's export file", () => {
   it("names each payee a file remembers twice", () => {
     expect(payeeMemoryExportProblems([entry, { ...entry }, { ...entry, payeeKey: "other" }]))
       .toEqual([{ index: 1, problem: "the payee is remembered twice" }])
+  })
+})
+
+describe(`a saved statement format in a household's export file`, () => {
+  const headerKey = `a`.repeat(64)
+  const otherHeaderKey = `b`.repeat(64)
+  const profile = {
+    id: `0190a000-0000-7000-8000-000000000010`,
+    name: `Columns chosen in Pursekin`,
+    encoding: `utf-8`,
+    delimiter: `,`,
+    headerLine: 1,
+    date: { column: 0, pattern: `YYYY-MM-DD` },
+    amount: { column: 1 },
+    numberFormat: { decimal: `.`, group: `` },
+    negatives: [`minus`],
+    currency: { code: `EUR` },
+    fingerprint: { headers: [`date`, `amount`], columns: 2, delimiter: `,` },
+  }
+  const entry = {
+    id: `0190a000-0000-7000-8000-000000000011`,
+    headerKey,
+    profile,
+    learnedByAi: true,
+    maskedSample: `Date,Amount\n9999-99-99,-99.99`,
+    createdAt: `2026-11-02T10:00:00.000Z`,
+    updatedAt: `2026-11-02T10:00:00.000Z`,
+  }
+
+  it(`keeps the header key, profile, AI fields and timestamps`, () => {
+    const parsed = parseStatementFormatExportEntry(entry)
+    expect(parsed).toMatchObject({
+      id: entry.id,
+      headerKey,
+      profile,
+      learnedByAi: true,
+      maskedSample: entry.maskedSample,
+    })
+    expect(parsed.createdAt).toBeInstanceOf(Date)
+    expect(parsed.updatedAt).toBeInstanceOf(Date)
+  })
+
+  it(`accepts a format written without the optional AI fields`, () => {
+    const { learnedByAi: _, maskedSample: __, ...minimal } = entry
+    expect(parseStatementFormatExportEntry(minimal)).toMatchObject({
+      id: entry.id,
+      headerKey,
+      profile,
+    })
+  })
+
+  it(`refuses a bad header key, an invalid profile, unstorable characters and extra fields`, () => {
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `abc` })).toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `A`.repeat(64) }))
+      .toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `g`.repeat(64) }))
+      .toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, profile: {} })).toThrow(
+      `the format is not valid`,
+    )
+    expect(() =>
+      parseStatementFormatExportEntry({ ...entry, profile: { ...profile, headerLine: 0 } })
+    ).toThrow(`the format is not valid`)
+    expect(() =>
+      parseStatementFormatExportEntry({
+        ...entry,
+        profile: { ...profile, name: `Bad\u0000Bank` },
+      })
+    ).toThrow(`cannot be stored`)
+    expect(() =>
+      parseStatementFormatExportEntry({
+        ...entry,
+        maskedSample: `x`.repeat(STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH + 1),
+      })
+    ).toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, maskedSample: `Date\u0000Amount` }))
+      .toThrow(`cannot be stored`)
+    expect(() => parseStatementFormatExportEntry({ ...entry, updatedByUserId: 3 })).toThrow(
+      `does not have`,
+    )
+  })
+
+  it(`names each format whose header key repeats`, () => {
+    expect(
+      statementFormatExportProblems([
+        entry,
+        { ...entry },
+        { ...entry, headerKey: otherHeaderKey },
+      ]),
+    ).toEqual([{
+      index: 1,
+      problem: `another saved statement format has the same header`,
+      issue: { code: `duplicate`, field: `headerKey` },
+    }])
   })
 })
