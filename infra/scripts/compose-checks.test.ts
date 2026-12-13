@@ -160,3 +160,13 @@ Deno.test("every product service is a service of the shared Compose file", async
   expect(services.length).toBeGreaterThan(PRODUCT_SERVICES.length)
   for (const service of PRODUCT_SERVICES) expect(services).toContain(service)
 })
+
+Deno.test(`PgBouncer is a product service, started after db and before api and worker`, () => {
+  const db = PRODUCT_SERVICES.indexOf(`db`)
+  const pgbouncer = PRODUCT_SERVICES.indexOf(`pgbouncer`)
+  const api = PRODUCT_SERVICES.indexOf(`api`)
+  const worker = PRODUCT_SERVICES.indexOf(`worker`)
+  expect(pgbouncer, `infra/scripts/compose-checks.ts: add "pgbouncer" to PRODUCT_SERVICES after "db"`).toBeGreaterThan(db)
+  expect(pgbouncer).toBeLessThan(api)
+  expect(pgbouncer).toBeLessThan(worker)
+})
