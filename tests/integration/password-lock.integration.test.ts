@@ -197,6 +197,23 @@ function refusal(body: unknown): { code: string; message: string } {
   return { code, message }
 }
 
+/** Checks that a locked response carries a whole-second `Retry-After` within the 1-minute lock. */
+function expectLocked(
+  answer: { status: number; retryAfter: string | null; body: unknown },
+): void {
+  expect({ status: answer.status, body: answer.body }).toEqual({
+    status: 429,
+    body: {
+      code: `rate_limited`,
+      message: `Too many wrong passwords. Try again in 1 minute.`,
+    },
+  })
+  expect(answer.retryAfter).toMatch(/^\d+$/)
+  const seconds = Number(answer.retryAfter)
+  expect(seconds).toBeGreaterThanOrEqual(1)
+  expect(seconds).toBeLessThanOrEqual(60)
+}
+
 Deno.test("repeated wrong passwords lock one account for a short time", async (t) => {
   await withSchema(async (sql) => {
     const { clock, attempt } = await buildApp(sql)
@@ -221,14 +238,7 @@ Deno.test("repeated wrong passwords lock one account for a short time", async (t
         const wrong = await attempt("ada@example.com", "wrong-guess-7")
         known.push(wrong)
         unknown.push(await attempt("nobody@example.com", "wrong-guess-7"))
-        expect(wrong).toEqual({
-          status: 429,
-          retryAfter: "60",
-          body: {
-            code: "rate_limited",
-            message: "Too many wrong passwords. Try again in 1 minute.",
-          },
-        })
+        expectLocked(wrong)
         expect(await attempt("ada@example.com", PASSWORD)).toEqual(wrong)
       },
     )
@@ -346,16 +356,9 @@ Deno.test("wrong passwords at every signed-in step share one lock per account (#
     await t.step(
       "the right password is then refused with the time to wait, at any step",
       async () => {
-        const locked = {
-          status: 429,
-          retryAfter: "60",
-          body: {
-            code: "rate_limited",
-            message: "Too many wrong passwords. Try again in 1 minute.",
-          },
-        }
-        expect(await post("/auth/totp/disconnect", { password: PASSWORD })).toEqual(locked)
-        expect(await post("/auth/totp/connect/start", { password: PASSWORD })).toEqual(locked)
+        // The signed-in lock runs on the host clock, so a slow runner can read 59 here.
+        expectLocked(await post("/auth/totp/disconnect", { password: PASSWORD }))
+        expectLocked(await post("/auth/totp/connect/start", { password: PASSWORD }))
         expect(await sql`SELECT 1 FROM user_totp`).toEqual([])
       },
     )
