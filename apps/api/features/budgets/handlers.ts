@@ -204,7 +204,10 @@ export function createBudgetMonthHandler(
       budgets.limitsAt(data.groupId, month),
       budgets.methodsUpTo(data.groupId, month),
     ])
-    const limits = limitsOf(rows)
+    const method = budgetMethodAt(methods, month)
+    // An envelope's assignment is no limit: an envelope month's rows carry no limit, band or
+    // allowance (R20 holds in a month of limits only).
+    const limits = limitsOf(method === BudgetMethod.LIMITS ? rows : [])
     const today = isoDateInTz(clock.now, timeZone)
     const start = envelopeRunStart(methods, month)
     // An envelope month reads the run's ledgers anyway: its own base-currency ledger is the last.
@@ -221,13 +224,8 @@ export function createBudgetMonthHandler(
         rate,
       },
     )
-    const method = budgetMethodAt(methods, month)
     const read: BudgetMonth = {
       ...limitsMonth,
-      // R20 holds in a month of limits only: an envelope's assignment is never capped.
-      rows: method === BudgetMethod.LIMITS
-        ? limitsMonth.rows
-        : limitsMonth.rows.map(({ allowance: _allowance, ...row }) => row),
       method,
       methodVersion: methods.find((row) => row.month === month)?.version ?? null,
     }
