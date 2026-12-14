@@ -2389,6 +2389,7 @@ export default {
   "AdminAccounts.topHouseholds": "Hogares con más cuentas",
   "AdminAuditEvent.financeAccountArchived": "Cuenta archivada",
   "AdminAuditEvent.mainCurrencyChanged": "Moneda principal cambiada",
+  "AdminAuditEvent.aiReviewChanged": "Revisión con IA activada o desactivada",
   "AdminAuditEvent.financeAccountCreated": "Cuenta añadida",
   "AdminAuditEvent.financeAccountDefaultCleared": "Cuenta predeterminada quitada",
   "AdminAuditEvent.financeAccountValueSet": "Valor de la cuenta actualizado",
