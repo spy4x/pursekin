@@ -46,7 +46,7 @@ The ZIP has three kinds of file:
 A group's owner downloads the group's own spreadsheets apart from this, from the group's "More
 actions" menu: one CSV per aggregate, also in UTF-8 with a byte order mark, its headings in the
 person's language ([Make it exportable](aggregate-lifecycle.md#make-it-exportable)). Pursekin adds
-five:
+six:
 
 - `accounts.csv`: each live account with its starting balance and its balance today, the one the
   accounts screen shows;
@@ -69,10 +69,10 @@ five:
   Adding up the rounded rows can differ slightly from a screen's total, because the ledger rounds
   once per day and category. The last column names the entry's tags, sorted and joined with `, `;
 - `transfers.csv`: each live transfer, oldest first, with both amounts and, between two currencies,
-  how much of the received currency one unit of the sent currency bought.
-
-Savings goals are in the group's export file but have no spreadsheet yet; the ZIP's `README.txt`
-names them.
+  how much of the received currency one unit of the sent currency bought;
+- `goals.csv`: each live savings goal, in the goals screen's order, with its target and saved
+  amounts in the goal's currency, its target date when it has one, and whether the saved amount has
+  reached the target.
 
 Every amount is an exact decimal in its currency's own decimals. A balance too large for a safe
 integer is left empty rather than rounded.
