@@ -662,7 +662,7 @@ for (const [via, open] of TRANSPORTS) {
 
       expect(child).toMatchObject({ payload: { budget: { amount: 20000 } } })
       expect(rowOf(month, groceries)).not.toHaveProperty("allowance")
-      // An assignment is no limit: the rows carry no Limits-mode figures (#615).
+      // An assignment is no limit: the rows carry no Limits-mode figures.
       for (const category of [food, groceries]) {
         expect(rowOf(month, category)).toMatchObject({
           limit: null,
