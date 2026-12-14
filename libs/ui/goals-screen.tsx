@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from "preact"
 import { Badge } from "@spy4x/preact-ui/badge"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import { Button } from "@spy4x/preact-ui/button"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { useFormat } from "@spy4x/preact-ui/format"
@@ -114,7 +115,7 @@ function GoalItem(
     reached
       ? t.t(`Goals.savedOnly`, { saved })
       : t.t(`Goals.savedLeft`, { saved, left: goalAmount(left, goal.currency, locale) }),
-    goal.targetDate && t.t(`Goals.by`, { date: dayLabel(goal.targetDate, locale) }),
+    goal.targetDate && t.t(`Goals.by`, { date: isolate(dayLabel(goal.targetDate, locale)) }),
   ].filter(Boolean).join(` · `)
   const name = <bdi>{goal.name}</bdi>
   return (
@@ -152,7 +153,7 @@ function GoalItem(
         value={percent}
         showValue={false}
         tone={reached ? `success` : `primary`}
-        ariaLabel={t.t(`Goals.progressLabel`, { name: goal.name, percent: percentText })}
+        ariaLabel={t.t(`Goals.progressLabel`, { name: isolate(goal.name), percent: percentText })}
       />
     </li>
   )

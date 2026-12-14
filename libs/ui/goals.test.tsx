@@ -165,7 +165,15 @@ describe("GoalsScreen", () => {
     expect(text("[data-e2e=goal-s-1] [data-e2e=goal-percent]")).toBe("25%")
     const bar = find("[data-e2e=goal-s-1] [role=progressbar]")
     expect(bar.getAttribute("aria-valuenow")).toBe("25")
-    expect(bar.getAttribute("aria-label")).toBe("Trip to Japan: 25% saved")
+    expect(bar.getAttribute("aria-label")?.replace(/[⁨⁩]/g, "")).toBe("Trip to Japan: 25% saved")
+  })
+
+  it("isolates the date and the name it puts into a sentence", async () => {
+    await mount(<GoalsScreen {...list} />)
+    expect(find("[data-e2e=goal-s-1] [data-e2e=goal-meta]").textContent)
+      .toContain(`By ⁨${dayLabel("2027-06-01", "en")}⁩`)
+    expect(find("[data-e2e=goal-s-1] [role=progressbar]").getAttribute("aria-label"))
+      .toBe("⁨Trip to Japan⁩: 25% saved")
   })
 
   it("caps a goal saved past its target at 100% and says it is reached, with no date", async () => {

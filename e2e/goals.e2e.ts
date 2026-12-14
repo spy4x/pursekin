@@ -52,7 +52,7 @@ test.describe("savings goals", () => {
         /^⁨?€250\.00⁩? saved · ⁨?€750\.00⁩? left/,
       )
       await expect(row.locator("[data-e2e=goal-percent]")).toHaveText("25%")
-      await expect(row.getByRole("progressbar", { name: "Trip to Japan: 25% saved" }))
+      await expect(row.getByRole("progressbar", { name: /^⁨?Trip to Japan⁩?: 25% saved$/ }))
         .toBeVisible()
 
       await row.getByRole("link", { name: "Trip to Japan" }).click()
