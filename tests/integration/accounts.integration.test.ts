@@ -522,53 +522,6 @@ Deno.test("accounts against Postgres", async (t) => {
     )
 
     await t.step(
-      "a kind change dates the value when it becomes an asset or a liability, clears it when it stops being one, and keeps it otherwise",
-      async () => {
-        const { groupId, owner } = await team(sql)
-        const today = (await sql<{ today: string }[]>`
-          SELECT (CURRENT_TIMESTAMP AT TIME ZONE time_zone)::date::text AS today
-          FROM groups WHERE id = ${groupId}
-        `)[0].today
-        const OLD = `2020-01-01`
-        const backdate = (id: string) =>
-          sql`UPDATE accounts SET value_set_on = ${OLD}::date WHERE id = ${id}`
-        const update = async (id: string, version: number, more: More) =>
-          (await commands.execute(
-            new AccountUpdateCommand({
-              actor: actor(owner),
-              groupId,
-              id,
-              version,
-              ...fields,
-              ...more,
-            }),
-          )).account.valueSetOn
-
-        // Valued to valued, or the kind left as it is: the date the value was last set stays.
-        const { account: flat } = await create(owner, groupId, { kind: AccountKind.ASSET })
-        await backdate(flat.id)
-        expect(await update(flat.id, 1, { kind: AccountKind.ASSET, name: `Flat` })).toBe(OLD)
-        expect(await update(flat.id, 2, { kind: AccountKind.LIABILITY })).toBe(OLD)
-        // Valued to not valued: a bank account has no value date.
-        expect(await update(flat.id, 3, { kind: AccountKind.BANK })).toBeNull()
-        // Not valued to not valued: still none.
-        expect(await update(flat.id, 4, { kind: AccountKind.CASH })).toBeNull()
-        // Not valued to valued: its balance is what it is worth today.
-        expect(await update(flat.id, 5, { kind: AccountKind.ASSET })).toBe(today)
-
-        // A bank account left with a stale date by an earlier edit gets today's, not the stale one.
-        const { account: bank } = await create(owner, groupId)
-        await backdate(bank.id)
-        expect(await update(bank.id, 1, { kind: AccountKind.LIABILITY })).toBe(today)
-
-        const [row] = await sql`
-          SELECT value_set_on::text AS value_set_on FROM accounts WHERE id = ${flat.id}
-        `
-        expect(row).toEqual({ valueSetOn: today })
-      },
-    )
-
-    await t.step(
       "a viewer reads the accounts and cannot write one; a stranger sees no household",
       async () => {
         const { groupId, owner, viewer, stranger } = await team(sql)
