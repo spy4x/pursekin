@@ -314,6 +314,42 @@ Deno.test(`statement AI read: an accepted reply reads the file, Confirm saves th
   })
 })
 
+Deno.test(`statement AI read: a reply naming a header line wider than the asked one reads the file, counts one read and saves the format as learned by AI`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const llm = provider([{ status: 200, content: { ...GOOD, headerLine: 6 } }])
+    const a = api(sql, llm.fetch)
+    // More two-cell lines than table lines, so the library sniffs `;` but guesses no header.
+    const title = `Kontoauszug Example;\nKonto;Example\nZeitraum;Januar 2026\nWaehrung;EUR\n` +
+      `Stand;Example\n`
+    const read = await uploaded(sql, a, h, encode(title + HEADER + ROWS))
+    // The file asks on line 1, two cells wide, and the reply's columns lie past it.
+    expect(read.input?.payload).toMatchObject({
+      headerLine: 1,
+      header: [`Kontoauszug Example`, ``],
+    })
+
+    expect((await send(a, h, read.id)).status).toBe(`read`)
+    expect(await counted(sql, h.groupId)).toBe(1)
+    await importReadJob(sql, KINDS)(job(read.id))
+    const ready = await get(a, h, read.id)
+    expect(ready.status).toBe(ImportStatus.READY)
+    expect(ready.rowCount).toBe(3)
+
+    await a.commit(
+      new ImportCommitCommand({
+        actor: actor(h.editor),
+        groupId: h.groupId,
+        importId: read.id,
+        mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
+      }),
+    )
+    await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(read.id))
+    expect((await get(a, h, read.id)).status).toBe(ImportStatus.COMMITTED)
+    expect((await formats(sql, h.groupId)).map((format) => format.learnedByAi)).toEqual([true])
+  })
+})
+
 Deno.test(`statement AI read: a reply that leaves a row unread saves nothing, keeps the question and comes back as the guess`, async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)

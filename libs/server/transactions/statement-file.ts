@@ -444,16 +444,20 @@ export function columnMapping(parsed: typeof columnAnswer.infer): ColumnMapping 
 
 /**
  * Refuses a column choice no import of the household asks for: one in `NEEDS_INPUT` for
- * {@link MAP_COLUMNS} with the same header key, which every column must lie within. The options
- * context names no import, so the header key finds it; another household's never counts.
+ * {@link MAP_COLUMNS} with the same header key. Every column must lie within its header, unless
+ * the choice names another header line: the read checks that line, as {@link answeredLayout}
+ * does. The options context names no import, so the header key finds it; another household's
+ * never counts.
  */
 export async function assertColumnsAsked(
   tx: postgres.TransactionSql,
   groupId: string,
   columns: ColumnMapping,
 ): Promise<void> {
-  const [asked] = await tx<{ width: number }[]>`
-    SELECT jsonb_array_length(input_payload->'header') AS width FROM imports
+  const [asked] = await tx<{ width: number; line: string | null }[]>`
+    SELECT jsonb_array_length(input_payload->'header') AS width,
+      input_payload->>'headerLine' AS line
+    FROM imports
     WHERE group_id = ${groupId} AND kind = ${BANK_STATEMENT_IMPORT_KIND.id}
       AND status = ${ImportStatus.NEEDS_INPUT} AND input_reason = ${MAP_COLUMNS}
       AND input_payload->>'headerKey' = ${columns.headerKey}
@@ -462,7 +466,8 @@ export async function assertColumnsAsked(
   if (!asked) {
     throw new ImportError(`INVALID_REQUEST`, `No statement of the household asks for these columns`)
   }
-  if (columnsOf(columns).some((column) => column >= asked.width)) {
+  const otherLine = columns.headerLine !== undefined && String(columns.headerLine) !== asked.line
+  if (!otherLine && columnsOf(columns).some((column) => column >= asked.width)) {
     throw new ImportError(`INVALID_REQUEST`, `A chosen column is not in the file`)
   }
 }

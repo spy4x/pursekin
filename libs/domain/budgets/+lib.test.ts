@@ -1345,6 +1345,14 @@ describe("how a month's budgets stand", () => {
     ).toBe(true)
   })
 
+  it("counts an envelope whose carryover was spent down to zero as on track (#619)", () => {
+    // Carried 40 in: nothing assigned or moved, 40 spent, 0 left.
+    const standing = budgetStanding(month([row(food, { ...envelope(0), spent: 40 })], {
+      method: BudgetMethod.ENVELOPES,
+    }))
+    expect(standing).toMatchObject({ total: 1, onTrack: 1, over: [] })
+  })
+
   it("counts an archived top-level envelope that is overspent, so archiving hides nothing (#478)", () => {
     const standing = budgetStanding(envelopes([row(food, envelope(50, 100))], [
       { categoryId: gifts, parentId: null, envelope: envelope(-10, 20) },

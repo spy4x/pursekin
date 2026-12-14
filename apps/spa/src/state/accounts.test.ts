@@ -326,6 +326,20 @@ describe("accounts store", () => {
       .toEqual(["b"])
   })
 
+  it("keeps a balance too large to show as none after an archive and an edit, never the starting balance (#617)", async () => {
+    const huge = item("a", { name: "Vault", balance: null, startingBalance: 500 })
+    const { store } = harness({ fetchList: () => Promise.resolve([huge]) })
+    await store.open(groupId)
+
+    const archived = await store.archive("a", true)
+    store.startEdit("a")
+    store.change({ ...store.form.value!, startingBalance: 600 })
+    const saved = await store.save()
+
+    expect([archived?.balance, saved?.balance, store.byId.value.get("a")?.balance])
+      .toEqual([null, null, null])
+  })
+
   it("archives an account and keeps the balance it had", async () => {
     const { store, calls } = harness()
     await store.open(groupId)

@@ -2410,6 +2410,7 @@ export default {
   "AccountsTotal.split": "資産 {assets} · 負債 {debts}",
   "Accounts.valueAsOf": "{date}時点の評価額",
   "Accounts.balanceAsOf": "{date}時点の残高",
+  "Accounts.balanceTooLarge": "大きすぎて表示できません",
   "Accounts.updateValue": "評価額を更新…",
   "Accounts.updateBalance": "残高を更新…",
   "AccountEditor.valueSummary": "評価額 {amount} · {date}時点",

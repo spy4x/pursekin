@@ -390,6 +390,26 @@ describe("AccountEditorScreen", () => {
     expect(asked).toBe(1)
   })
 
+  it("says a saved account's balance is too large to show instead of an amount, also on a dated value (#617)", async () => {
+    for (const valueSetOn of [null, "2026-12-01"]) {
+      const vault = account({
+        id: "019a0000-0000-7000-8000-0000000000a3",
+        name: "Vault",
+        kind: AccountKind.ASSET,
+        currency: "EUR",
+        balance: null,
+        valueSetOn,
+      })
+      const start = { ...NEW_FORM, name: "Vault", kind: AccountKind.ASSET, currency: "EUR" }
+      await mount(<Editor account={vault} start={start} seen={[]} />)
+
+      // Each pass mounts a screen of its own: read only the one just drawn.
+      const summary = root!.querySelector("[data-e2e=account-summary]")
+      expect(summary?.textContent).toBe("Balance Too large to show")
+      expect(summary?.querySelector(".text-muted")?.textContent).toBe("Too large to show")
+    }
+  })
+
   it("asks a new asset for its value now, with the hint under the field", async () => {
     await mount(<Editor start={{ ...NEW_FORM, kind: AccountKind.ASSET }} seen={[]} />)
 
@@ -512,6 +532,21 @@ describe("AccountsScreen", () => {
     expect(balance(wallet.id)).not.toContain("500.")
     expect(balance(checking.id)).toContain("12.34")
     expect(balance(dinars.id)).toContain("1.234")
+  })
+
+  it("says a balance too large to show in muted words instead of an amount, and keeps the other amounts (#617)", async () => {
+    const vault = account({
+      id: "019a0000-0000-7000-8000-0000000000b7",
+      name: "Vault",
+      balance: null,
+    })
+    await mount(<AccountsScreen {...listDefaults} accounts={[checking, vault]} />)
+
+    const balance = (id: string) => find(`[data-e2e=account-${id}] [data-e2e=account-balance]`)
+    expect(balance(vault.id).textContent).toBe("Too large to show")
+    expect(balance(vault.id).querySelector(".text-muted")).not.toBeNull()
+    expect(balance(vault.id).classList.contains(`shrink-0`)).toBe(false)
+    expect(balance(checking.id).textContent).toContain("12.34")
   })
 
   it("shows a coin's balance with its 8 decimals: 50000000 BTC units is 0.50000000", async () => {

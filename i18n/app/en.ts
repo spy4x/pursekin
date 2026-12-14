@@ -2048,6 +2048,7 @@ export default {
   "AccountsTotal.split": "Assets {assets} · Debts {debts}",
   "Accounts.valueAsOf": "Value as of {date}",
   "Accounts.balanceAsOf": "Balance as of {date}",
+  "Accounts.balanceTooLarge": "Too large to show",
   "Accounts.updateValue": "Update value…",
   "Accounts.updateBalance": "Update balance…",
   "AccountEditor.valueSummary": "Value {amount} · as of {date}",

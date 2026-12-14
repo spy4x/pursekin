@@ -353,6 +353,20 @@ describe(`/balance in the Telegram bot`, () => {
     expect(reply).not.toContain(`Net worth:`)
   })
 
+  it(`says an account's balance is too large to show instead of failing (#617)`, async () => {
+    // Past the safe range, as entries can sum to: the repository answers no balance for it.
+    const bot = readBot({
+      accounts: [cash(), account(`Vault`, `USD`, { startingBalance: Number.MAX_SAFE_INTEGER + 2 })],
+    })
+
+    const reply = await bot.ask(`/balance`)
+
+    expect(reply).toContain(`${iso(`Cash`)}: ${usd(10_000)}`)
+    expect(reply).toContain(`${iso(`Vault`)}: ${EN.t(`Accounts.balanceTooLarge`)}`)
+    expect(reply).toContain(EN.t(`AccountsTotal.tooLarge`))
+    expect(reply).not.toContain(`Net worth:`)
+  })
+
   it(`counts an archived account in the total and does not list it`, async () => {
     const bot = readBot({
       accounts: [cash(), account(`Old`, `USD`, { startingBalance: 2_500, archivedAt: AT })],

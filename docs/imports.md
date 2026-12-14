@@ -302,8 +302,9 @@ from the bytes, never the file name.
   line past the end of the file, or one with fewer cells than a chosen column needs, fails the
   import in words. A partial answer, a column named twice, or a header key no import of the
   household waits on with `map-columns` is refused with 400, and so is a column past that import's
-  header. The options request names the import, but the kind's `readOptions` only sees the
-  household, so the header key finds the question. An answer for another header than the file's
+  header when the answer names no other header line; with another line, a column past that line
+  fails the import in words, as above. The options request names the import, but the kind's
+  `readOptions` only sees the household, so the header key finds the question. An answer for another header than the file's
   asks again.
 - **The column screen.** The import page draws the question with the shared `ImportMapper`
   (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the
@@ -316,14 +317,14 @@ from the bytes, never the file name.
   `statement_formats`, one row per household and header key; a later save of the same header
   replaces it and makes its saver the format's author. A saved format reads the header on the line
   where this file has the key's header, unless its answer named another line; then it keeps that
-  line. Only the household's own formats are read. They move with "move all data" (a header the
-  target household already saved keeps the target's format), and the member who saved one last
-  finds it in their data export (`finance_statement_formats`). A format saved before authors were
-  kept has none and is in no one's export. A household's export file does not hold them yet. A
-  format whose answer came from the AI read (below) is saved with `learned_by_ai` true and
-  `masked_sample`, the masked sample that was sent, made again from the stored file by the
-  function that made the request; no row's text is stored. Both are in the export too
-  (`learnedByAi`, `maskedSample`).
+  line. Only the household's own formats are read. They go into a household's export file
+  (`statementFormats`, each imported with a new id and the importer as author), move with "move all
+  data" (a header the target household already saved keeps the target's format), and the member who
+  saved one last finds it in their data export (`finance_statement_formats`). A format saved before
+  authors were kept has none and is in no one's export. A format whose answer came from the AI read
+  (below) is saved with `learned_by_ai` true and `masked_sample`, the masked sample that was sent,
+  made again from the stored file by the function that made the request; no row's text is stored.
+  Both are in both exports too (`learnedByAi`, `maskedSample`).
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.

@@ -1,6 +1,7 @@
 import type { JSX } from "preact"
 import { Link } from "@spy4x/preact-ui/link"
 import { ACCOUNT_KINDS, ACCOUNT_WIDGET_IDS, type AccountWidgetResult } from "@domain/accounts"
+import { balanceColumn, BalanceTooLarge } from "./account-parts.tsx"
 import { TotalText } from "./accounts-total.tsx"
 import type { WidgetDrawContext, WidgetView } from "./note-widgets.tsx"
 import { ACCOUNT_PATHS, LINKED_GROUP_PARAM } from "./progressive.tsx"
@@ -82,10 +83,12 @@ export function BalancesBody(
                 <bdi>{account.name}</bdi>
               </span>
               <span
-                class="shrink-0 text-end font-medium tabular-nums"
+                class={`${balanceColumn(account.balance)} text-end font-medium tabular-nums`}
                 data-e2e="account-widget-balance"
               >
-                <bdi>{moneyText(account.balance, account.currency, locale)}</bdi>
+                {account.balance === null
+                  ? <BalanceTooLarge />
+                  : <bdi>{moneyText(account.balance, account.currency, locale)}</bdi>}
               </span>
             </li>
           ))}
