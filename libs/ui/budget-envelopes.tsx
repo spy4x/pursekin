@@ -142,7 +142,7 @@ export function ReadyToAssign({ budgets, monthName, onAssign }: ReadyToAssignPro
             )
             : (
               <p
-                class={`pc-num text-3xl font-semibold ${ready === 0 ? "text-muted" : ""}`}
+                class={`text-3xl font-semibold tabular-nums ${ready === 0 ? "text-muted" : ""}`}
                 data-e2e="envelopes-ready-amount"
               >
                 <bdi>{money(ready)}</bdi>
@@ -391,7 +391,8 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
   useEffect(() => {
     if (form.conflict) amountRow.current?.querySelector(`input`)?.focus()
   }, [form.conflict])
-  const isolated = (amount: number) => isolate(money(amount))
+  // A word joiner keeps a minus on the line of its amount when the sentence wraps.
+  const isolated = (amount: number) => isolate(money(amount).replace(/[-\u2212]/g, `$&\u2060`))
   return (
     <Modal
       open
@@ -470,7 +471,7 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
             </Field>
           </div>
           {form.categoryId && (
-            <div class="pc-num flex flex-col gap-1 text-sm" data-e2e="assign-figures">
+            <div class="flex flex-col gap-1 text-sm tabular-nums" data-e2e="assign-figures">
               {available !== null && (
                 <p>{t.t(`AssignDialog.availableNow`, { amount: isolated(available) })}</p>
               )}

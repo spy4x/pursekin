@@ -388,7 +388,6 @@ function envelopeHarness() {
       else state.assigned.set(input.categoryId, input.amount)
       return Promise.resolve({ budget: { version: writes.length + 1 } })
     },
-    parentOf: (id) => id === "snacks" || id === "eating-out" ? "food" : null,
   })
   return { store, state, writes, refuse: (error: Error) => refusals.push(error) }
 }

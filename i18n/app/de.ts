@@ -2997,7 +2997,7 @@ export default {
   "BudgetsView.saved": "{name}: {amount} im Monat ab {month}.",
   "BudgetsView.removedTitle": "Limit entfernt",
   "BudgetsView.removed": "{name} hat ab {month} kein Limit.",
-  "BudgetsView.assignedTitle": "{name} zugewiesen",
+  "BudgetsView.assignedTitle": "Zugewiesen an {name}",
   "BudgetsView.assigned": "{available} verfügbar, {ready} noch zuzuweisen.",
   "BudgetMethod.section": "Budgets",
   "BudgetMethod.label": "Budgetmethode",
@@ -3015,11 +3015,11 @@ export default {
   "BudgetMethod.from": "Ab {month}:",
   "BudgetMethod.effectPast": "Monate vor {month} bleiben, wie sie waren.",
   "BudgetMethod.effectStart":
-    "Umschläge starten leer, und was in {month} schon ausgegeben wurde, wird von ihnen abgezogen. Ältere Limits werden nicht verwendet; ein Limit für {month} wird zum zugewiesenen Betrag seiner Kategorie.",
+    "Umschläge starten leer, und was im {month} schon ausgegeben wurde, wird von ihnen abgezogen. Ältere Limits werden nicht verwendet; ein Limit für {month} wird zum zugewiesenen Betrag seiner Kategorie.",
   "BudgetMethod.effectIncome":
     "Bereit zum Zuweisen startet mit den Einnahmen von {month}. Geld, das schon auf Konten liegt, zählt nicht.",
   "BudgetMethod.effectContinue":
-    "Umschläge machen ab {previous} weiter: Was jeder hatte, wird übertragen, ebenso das, was bereit zum Zuweisen ist.",
+    "Umschläge knüpfen an {previous} an: Was jeder enthielt, wird übertragen, ebenso der Betrag „Bereit zum Zuweisen“.",
   "BudgetMethod.effectLimits":
     "Der letzte Betrag jeder Kategorie, zugewiesen oder Limit, wird ihr Limit und gilt jeden Monat, bis du ihn änderst. Eine Kategorie, deren letzter Betrag gelöscht wurde, hat keins.",
   "BudgetMethod.effectCarry": "Umschlagsalden werden nicht mehr übertragen.",

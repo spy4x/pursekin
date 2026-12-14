@@ -3195,7 +3195,7 @@ export default {
   "BudgetMethod.from": "À partir de {month} :",
   "BudgetMethod.effectPast": "Les mois avant {month} restent tels qu’ils étaient.",
   "BudgetMethod.effectStart":
-    "Les enveloppes démarrent vides, et ce qui a déjà été dépensé en {month} y est déduit. Les anciens plafonds ne servent plus ; un plafond fixé en {month} devient le montant affecté de sa catégorie.",
+    "Les enveloppes démarrent vides, et ce qui a déjà été dépensé en {month} en est déduit. Les anciens plafonds ne servent plus ; un plafond fixé en {month} devient le montant affecté de sa catégorie.",
   "BudgetMethod.effectIncome":
     "Le montant à affecter part des revenus de {month}. L’argent déjà sur les comptes n’est pas compté.",
   "BudgetMethod.effectContinue":
@@ -3206,7 +3206,7 @@ export default {
   "BudgetMethod.effectEveryone": "Tout le monde dans le groupe voit le changement aussitôt.",
   "BudgetMethod.useEnvelopes": "Utiliser les enveloppes à partir de {month}",
   "BudgetMethod.useLimits": "Utiliser les plafonds mensuels à partir de {month}",
-  "BudgetMethod.inUse": "Utilisée",
+  "BudgetMethod.inUse": "Méthode actuelle",
   "BudgetMethod.changedElsewhere":
     "Quelqu’un d’autre a changé la méthode de budget. Vous voyez maintenant son choix.",
   "BudgetMethod.savedEnvelopes": "Les budgets utilisent les enveloppes à partir de {month}.",
@@ -3220,7 +3220,7 @@ export default {
   "Envelopes.readyHelpBody":
     "Le montant à affecter correspond aux revenus de chaque mois en enveloppes jusqu’ici, moins ce qui a été affecté. Quand une enveloppe finit le mois en dépassement, ce montant est retiré du montant à affecter du mois suivant.",
   "Envelopes.readyHint":
-    "Des revenus qui ne sont dans aucune enveloppe. Affectez-les aux enveloppes ci-dessous.",
+    "Des revenus qui ne sont encore dans aucune enveloppe. Affectez-les aux enveloppes ci-dessous.",
   "Envelopes.readyZero": "Tout l’argent de {month} est affecté.",
   "Envelopes.readyOver":
     "Vous avez affecté {amount} de plus que ce que vous avez. Baissez une enveloppe ou attendez des revenus.",

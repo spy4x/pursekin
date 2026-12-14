@@ -3155,7 +3155,7 @@ export default {
   "Envelopes.rowName": "{name}: {available} disponible, {assigned} asignado, {spent} gastado.",
   "Envelopes.includesChildren": "Incluye sus subcategorías.",
   "Envelopes.assignedSpent": "Asignado {assigned} · Gastado {spent}",
-  "Envelopes.movedIn": "{amount} recibido",
+  "Envelopes.movedIn": "{amount} recibido de otro sobre",
   "Envelopes.movedOut": "{amount} movido a otro sobre",
   "Envelopes.nothing": "Nada asignado",
   "Envelopes.overspent":

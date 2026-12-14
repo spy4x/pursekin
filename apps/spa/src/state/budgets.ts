@@ -13,7 +13,6 @@ import type { AssignFormView as AssignForm } from "@ui/budget-envelopes.tsx"
 import type { Message } from "@ui/message.ts"
 import { callCommand, callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
 import { READ_KEYS } from "./read-keys.ts"
-import { categoriesStore } from "./categories.ts"
 
 /** What `budget.set` takes: an amount above zero sets a limit from `month` on, `null` removes it. */
 export interface BudgetSetInput {
@@ -31,11 +30,6 @@ export interface BudgetsDependencies {
   month(groupId: string, month: string): Promise<BudgetMonth>
   /** Sets or removes a limit; resolves the month's row version. */
   set(input: BudgetSetInput): Promise<{ budget: { version: number } }>
-  /**
-   * The parent of a category, archived ones included, or `null`: an archived subcategory is in a
-   * month's archived envelopes, not its rows. Left out, none is known.
-   */
-  parentOf?(categoryId: string): string | null
 }
 
 /**
@@ -43,16 +37,12 @@ export interface BudgetsDependencies {
  * envelope sums its own and its children's, archived ones included. `null` when a figure is past
  * the safe range.
  */
-export function ownAssigned(
-  shown: BudgetMonth,
-  categoryId: string,
-  parentOf: (categoryId: string) => string | null = () => null,
-): number | null {
+export function ownAssigned(shown: BudgetMonth, categoryId: string): number | null {
   const total = shown.rows.find((row) => row.categoryId === categoryId)?.envelope?.assigned
   if (total === undefined || total === null) return total ?? 0
   const children = [
     ...shown.rows.filter((row) => row.parentId === categoryId).map((row) => row.envelope),
-    ...(shown.archivedEnvelopes ?? []).filter((item) => parentOf(item.categoryId) === categoryId)
+    ...(shown.archivedEnvelopes ?? []).filter((item) => item.parentId === categoryId)
       .map((item) => item.envelope),
   ]
   let own = total
@@ -248,7 +238,7 @@ export function createBudgetsStore(
   /** What the category assigned itself in the month shown; 0 when nothing, `null` past range. */
   function assignedOwn(categoryId: string): number | null {
     const shown = budgets.value
-    return shown ? ownAssigned(shown, categoryId, dependencies.parentOf) : 0
+    return shown ? ownAssigned(shown, categoryId) : 0
   }
 
   /** A fresh assign form on `categoryId`, its field holding what the category assigned itself. */
@@ -495,9 +485,4 @@ export const onlineBudgets: BudgetsDependencies = {
 }
 
 /** The page's own store, reading through the device's copy of each month. */
-export const budgetsStore = createBudgetsStore({
-  ...onlineBudgets,
-  parentOf: (categoryId) =>
-    categoriesStore.categories.value.find((category) => category.id === categoryId)?.parentId ??
-      null,
-}, localReads)
+export const budgetsStore = createBudgetsStore(onlineBudgets, localReads)

@@ -386,7 +386,7 @@ describe("BudgetsScreen in envelope mode", () => {
       assignActions: { ...assignActions, onSave: () => (saved++, Promise.resolve(true)) },
     })
     expect(text("[data-e2e=assign-after]")).toBe(
-      "After this: Rent €250.00 available, -€50.00 left to assign.",
+      `After this: Rent €250.00 available, -\u2060€50.00 left to assign.`,
     )
     expect(text("[data-e2e=assign-over]")).toBe("That's €50.00 more than ready to assign.")
     await click("[data-e2e=assign-save]")
