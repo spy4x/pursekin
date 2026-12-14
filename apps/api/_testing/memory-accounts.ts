@@ -93,6 +93,11 @@ export class MemoryAccountRepository implements AccountRepository {
       currency: input.currency,
       startingBalance: input.startingBalance,
       aliases: input.aliases ?? account.aliases,
+      valueSetOn: !isValuedKind(input.kind)
+        ? null
+        : isValuedKind(account.kind)
+        ? account.valueSetOn
+        : TODAY,
     }))
   }
 
