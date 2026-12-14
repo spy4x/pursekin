@@ -3,18 +3,23 @@ import type { StatementImportData } from "@ui/statement-import.tsx"
 import type { Navigate } from "@ui/progressive.tsx"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
+import { importsStore } from "../state/imports.ts"
+import { createStatementAiPort } from "../state/statement-ai.ts"
+import { callCommand, callQuery } from "../modules.ts"
 import { transactionsStore } from "../state/transactions.ts"
 import { transactionCategories } from "./transaction-rows.ts"
 
 /**
  * What the bank statement kind of the import pages reads from the app: the selected household's
  * accounts and categories, opened here so the form and the review have them, and the account of
- * an entry a transfer proposal names. `saved` is the open import's stored options.
+ * an entry a transfer proposal names. `saved` is the open import's stored options, and
+ * `importId` the open import, which the AI read of its columns asks about.
  */
 export function useStatementImportData(
   groupId: string | null,
-  { saved, navigate }: {
+  { saved, importId, navigate }: {
     saved?: unknown
+    importId?: string
     navigate?: Navigate
   },
 ): StatementImportData {
@@ -40,5 +45,13 @@ export function useStatementImportData(
       return entry ? accountsStore.byId.value.get(entry.accountId)?.name ?? null : null
     },
     navigate,
+    ai: groupId && importId
+      ? createStatementAiPort(
+        groupId,
+        importId,
+        { query: callQuery, command: callCommand },
+        () => importsStore.refresh(),
+      )
+      : undefined,
   }
 }

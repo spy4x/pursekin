@@ -385,6 +385,7 @@ export default {
   "Import.file": "Archivo",
   "Import.fileHint":
     "Un archivo {types}, de hasta {size} MB y {rows} filas. La primera fila puede nombrar las columnas.",
+  "Import.fileHintNoHeader": "Un archivo {types}, de hasta {size} MB y {rows} filas.",
   "Import.optionsFirst": "Primero completa los campos de arriba.",
   "Import.browse": "Elegir un archivo",
   "Import.tooLarge": "{name} ocupa más de {size} MB.",
@@ -395,12 +396,17 @@ export default {
   "Import.statusReading": "Leyendo",
   "Import.statusReady": "Columnas por relacionar",
   "Import.statusFailed": "Falló",
+  "Import.statusNeedsInput": "Necesita tu respuesta",
   "Import.statusCommitting": "Importando",
   "Import.statusCommitted": "Importado",
   "Import.statusUndone": "Deshecho",
   "Import.reading": "Leyendo {file}…",
   "Import.readFailed": "No se pudo leer este archivo",
   "Import.chooseAnother": "Elegir otro archivo",
+  "Import.needsInput": "Este archivo necesita algo más de ti",
+  "Import.needsInputCode": "No se puede leer el archivo hasta que respondas. Motivo: {reason}",
+  "Import.readAgain": "Leer de nuevo",
+  "Import.readingAgain": "Leyendo de nuevo…",
   "Import.match": "Relaciona las columnas",
   "Import.checked": {
     "one": "Se puede importar {valid} de {count} fila.",
@@ -577,6 +583,111 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Categoría predeterminada",
   "ImportStatement.transferWith": "Transferencia con {account}",
   "ImportStatement.transferUnknown": "Guardar como transferencia",
+  "ImportStatement.describeColumns":
+    "Pursekin aún no conoce las columnas de este banco. Elige qué contiene cada columna. Tu grupo guarda la elección, así que el próximo archivo con estas columnas se lee sin preguntar.",
+  "ImportStatement.aiOffer":
+    "Pursekin puede preguntar a {provider} qué contiene cada columna. Antes de enviar nada, verás exactamente qué se envía.",
+  "ImportStatement.aiOfferButton": "Dejar que la IA lea el formato",
+  "ImportStatement.aiConsentTitle": "Lo que se enviará a {provider}",
+  "ImportStatement.aiMasking":
+    "Cada letra de las filas se convierte en x y cada dígito en 9; solo se mantienen los nombres de las columnas.",
+  "ImportStatement.aiSampleLabel": "La muestra para {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin puede leer este archivo por sí solo, así que no se envía nada a {provider}.",
+  "ImportStatement.aiSend": "Enviar esta muestra",
+  "ImportStatement.aiReadFile": "Leer el archivo",
+  "ImportStatement.aiSending": "Enviando…",
+  "ImportStatement.aiCancel": "Cancelar",
+  "ImportStatement.aiRefused":
+    "Con la respuesta de la IA no se pudieron leer todas las filas. Revisa las columnas de abajo y pulsa «Leer de nuevo».",
+  "ImportStatement.aiUnusable":
+    "No se pudo usar la respuesta de la IA. Elige las columnas de abajo.",
+  "ImportStatement.aiHouseholdLimit":
+    "Tu hogar ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiServerLimit":
+    "Este servidor ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} no respondió, y el intento cuenta para las lecturas con IA de este mes. Elige las columnas de abajo o inténtalo de nuevo más tarde.",
+  "ImportStatement.aiUnavailable":
+    "La lectura con IA está desactivada en este servidor. Elige las columnas de abajo.",
+  "ImportStatement.aiFailed":
+    "La lectura con IA no se completó. Inténtalo de nuevo o elige las columnas de abajo.",
+  "ImportStatement.fieldMoneyOut": "Salidas",
+  "ImportStatement.fieldMoneyIn": "Entradas",
+  "ImportStatement.fieldBalance": "Saldo",
+  "ImportStatement.amountsIn": "Los importes están en",
+  "ImportStatement.amountsOne": "Una columna",
+  "ImportStatement.amountsTwo": "Dos columnas",
+  "ImportStatement.dateOrder": "Orden de la fecha",
+  "ImportStatement.numberFormat": "Formato de número",
+  "ImportStatement.rowBadDate": "«{value}» no es una fecha en el orden elegido.",
+  "ImportStatement.rowBadAmount": "«{value}» no es un número. Revisa el formato de número.",
+  "ImportStatement.rowNoAmount": "Las salidas y las entradas están vacías.",
+  "ImportStatement.rowBothAmounts":
+    "Las salidas y las entradas tienen valor. Una fila solo puede tener una de las dos.",
+  "ImportHistory.title": "Importar desde otra app",
+  "ImportHistory.apps": "Sube el archivo de exportación de una de estas apps:",
+  "ImportHistory.exportFirefly": "su exportación de movimientos en CSV",
+  "ImportHistory.exportYnab": "su registro en CSV, o el zip de «Export budget»",
+  "ImportHistory.exportActual": "el zip de «Export data»",
+  "ImportHistory.exportCsv": "su exportación en CSV",
+  "ImportHistory.currency": "Moneda de la exportación",
+  "ImportHistory.currencyHint":
+    "Solo para una exportación de YNAB o Actual Budget, que no indica moneda. Si lo dejas vacío, se usa la moneda principal del hogar. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew y Zenmoney indican la moneda de cada fila.",
+  "ImportHistory.newRecord": "Nueva: {name}",
+  "ImportHistory.fieldKind": "Tipo",
+  "ImportHistory.fieldWholeAmount": "Importe completo",
+  "ImportHistory.fieldAccount": "Cuenta",
+  "ImportHistory.fieldAccountIban": "IBAN de la cuenta",
+  "ImportHistory.fieldAccountType": "Tipo de cuenta",
+  "ImportHistory.fieldToAccount": "A la cuenta",
+  "ImportHistory.fieldToAccountIban": "IBAN de la cuenta de destino",
+  "ImportHistory.fieldToAccountType": "Tipo de la cuenta de destino",
+  "ImportHistory.fieldForeignAmount": "Importe en otra moneda",
+  "ImportHistory.fieldForeignCurrency": "Otra moneda",
+  "ImportHistory.fieldDescription": "Descripción",
+  "ImportHistory.fieldNotes": "Notas",
+  "ImportHistory.fieldLine": "Línea en la exportación",
+  "ImportHistory.submit": {
+    "one": "Importar {count} registro",
+    "many": "Importar {count} registros",
+    "other": "Importar {count} registros",
+  },
+  "ImportHistory.committing": {
+    "one": "Importando {count} registro…",
+    "many": "Importando {count} registros…",
+    "other": "Importando {count} registros…",
+  },
+  "ImportHistory.committingUncounted": "Importando los registros…",
+  "ImportHistory.committed": {
+    "one": "{count} registro importado",
+    "many": "{count} registros importados",
+    "other": "{count} registros importados",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "¿Eliminar el registro de esta importación?",
+    "many": "¿Eliminar los {count} registros de esta importación?",
+    "other": "¿Eliminar los {count} registros de esta importación?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Pasan a los movimientos eliminados, donde cualquier miembro del grupo puede restaurarlos durante {count} día. Las cuentas y categorías que añadió esta importación también se eliminan, salvo que las hayas usado desde entonces.",
+    "many":
+      "Pasan a los movimientos eliminados, donde cualquier miembro del grupo puede restaurarlos durante {count} días. Las cuentas y categorías que añadió esta importación también se eliminan, salvo que las hayas usado desde entonces.",
+    "other":
+      "Pasan a los movimientos eliminados, donde cualquier miembro del grupo puede restaurarlos durante {count} días. Las cuentas y categorías que añadió esta importación también se eliminan, salvo que las hayas usado desde entonces.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Eliminar {count} registro",
+    "many": "Eliminar {count} registros",
+    "other": "Eliminar {count} registros",
+  },
+  "ImportHistory.undone":
+    "Se eliminaron los registros de esta importación. Las cuentas y categorías que hayas usado desde entonces se quedan.",
+  "ImportHistory.viewerTitle": "No puedes importar historial aquí",
+  "Accounts.importHistory": "Importar desde otra app…",
+  "Accounts.importHistoryEmpty": "O importa tu historial desde otra app",
+  "Search.importHistory": "Importar desde otra app",
   "GroupInvitations.viewersOnly":
     "Con el plan de este grupo, las invitaciones solo pueden añadir lectores. Pasa a un plan de pago para invitar también a editores y administradores.",
   "GroupInvitations.copyNow": "Copia este enlace ahora. No podrás volver a verlo.",
@@ -1815,6 +1926,8 @@ export default {
     "other": "Esperando a Telegram… El código sirve una sola vez, durante {count} minutos.",
   },
   "ProfileView.codeMissing": "Escribe el código de tu app de autenticación",
+  "ProfileView.nameInvalid":
+    "Usa de 1 a {max} caracteres en una sola línea, sin caracteres ocultos.",
   "ProfileView.telegramLinked": "Telegram vinculado",
   "ProfileView.telegramLinkedBody": "Ahora tus notificaciones llegan a Telegram.",
   "ProfileView.switched": "Iniciaste sesión en tu cuenta de usuario",
@@ -2128,6 +2241,7 @@ export default {
   "Tags.actions": "Acciones para {name}",
   "Tags.editTag": "Editar etiqueta",
   "Tags.deleteTag": "Eliminar etiqueta",
+  "Tags.deleting": "Eliminando…",
   "Tags.deleteTitle": "¿Eliminar la etiqueta «{name}»?",
   "Tags.cancel": "Cancelar",
   "TagToasts.deletedTitle": "Etiqueta eliminada",
@@ -2362,6 +2476,10 @@ export default {
   "AuthScreen.invitedSignIn": "Inicia sesión para ver la invitación y unirte.",
   "AuthScreen.invitedSignUp":
     "Crea una cuenta para ver la invitación y unirte. ¿Ya tienes una? Inicia sesión.",
+  "AuthScreen.inviteOnlyTitle": "Necesitas una invitación",
+  "AuthScreen.inviteOnly":
+    "En este servidor solo puedes registrarte con una invitación. Pide a un miembro que te envíe un enlace de invitación.",
+  "AuthScreen.signIn": "Iniciar sesión",
   "AuthScreen.loginOrUsername": "Correo electrónico o nombre de usuario",
   "AuthScreen.email": "Correo electrónico",
   "AuthScreen.signInTitle": "Hola de nuevo",
@@ -2608,6 +2726,7 @@ export default {
   "AccountsTotal.split": "Activos {assets} · Deudas {debts}",
   "Accounts.valueAsOf": "Valor al {date}",
   "Accounts.balanceAsOf": "Saldo al {date}",
+  "Accounts.balanceTooLarge": "Demasiado grande",
   "Accounts.updateValue": "Actualizar valor…",
   "Accounts.updateBalance": "Actualizar saldo…",
   "AccountEditor.valueSummary": "Valor {amount} · al {date}",
@@ -2617,6 +2736,7 @@ export default {
   "AccountEditor.assetHint": "Lo que vale hoy. Puedes actualizar el valor cuando quieras.",
   "AccountValue.titleAsset": "Actualizar valor",
   "AccountValue.titleLiability": "Actualizar saldo",
+  "AccountValue.close": "Cerrar",
   "AccountValue.assetHint":
     "Lo que vale hoy. Solo cambia el saldo: no se registra ningún ingreso ni gasto.",
   "AccountValue.liabilityHint":
@@ -2715,6 +2835,22 @@ export default {
     "many": "Y {count} categorías más",
     "other": "Y {count} categorías más",
   },
+  "MoneyWidgets.monthTitle": "Gastos de este mes",
+  "MoneyWidgets.monthLoading": "Cargando los gastos de este mes…",
+  "MoneyWidgets.monthError": "No se pudieron cargar los gastos de este mes.",
+  "MoneyWidgets.monthEmpty": "Aún no hay gastos este mes",
+  "MoneyWidgets.monthSoFar": "Hasta el {date} gastaste {amount}.",
+  "MoneyWidgets.monthLess":
+    "Hasta el {date} gastaste {amount}, {difference} menos que hasta el {previous}.",
+  "MoneyWidgets.monthMore":
+    "Hasta el {date} gastaste {amount}, {difference} más que hasta el {previous}.",
+  "MoneyWidgets.monthSame": "Hasta el {date} gastaste {amount}, lo mismo que hasta el {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Hasta el {date} gastaste {amount}, {difference} menos que en todo {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Hasta el {date} gastaste {amount}, {difference} más que en todo {month}.",
+  "MoneyWidgets.monthSameWhole": "Hasta el {date} gastaste {amount}, lo mismo que en todo {month}.",
+  "MoneyWidgets.monthDay": "Día del mes",
   "BudgetWidgets.title": "Presupuestos",
   "BudgetWidgets.loading": "Cargando los presupuestos…",
   "BudgetWidgets.error": "No se pudieron cargar los presupuestos.",
@@ -3337,6 +3473,11 @@ export default {
   "Transactions.transfers": "Transferencias",
   "Search.newTransfer": "Nueva transferencia",
   "Search.importStatement": "Importar extracto",
+  "Transfers.count": {
+    "one": "{count} transferencia",
+    "many": "{count} transferencias",
+    "other": "{count} transferencias",
+  },
   "Transfers.new": "Nueva transferencia",
   "Transfers.empty": "No hay transferencias en estas fechas",
   "Transfers.emptyHint":

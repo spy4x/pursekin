@@ -26,7 +26,7 @@ import {
 } from "@domain/accounts"
 import { amountDecimals, COINS, isCoin } from "@domain/money"
 import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
-import { type AccountRow, kindOptions } from "./account-parts.tsx"
+import { type AccountRow, BalanceTooLarge, kindOptions } from "./account-parts.tsx"
 import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
 import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
@@ -494,7 +494,13 @@ function Summary({ account }: { account: AccountRow }): JSX.Element {
   const dated = !!account.valueSetOn && isValuedKind(account.kind)
   return (
     <span>
-      {dated
+      {account.balance === null
+        ? (
+          <>
+            {t.t(`AccountEditor.balance`)} <BalanceTooLarge />
+          </>
+        )
+        : dated
         ? t.t(
           account.kind === AccountKind.LIABILITY
             ? `AccountEditor.balanceSummary`

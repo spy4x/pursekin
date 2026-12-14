@@ -8,20 +8,22 @@ import {
 /** A provider the server may send AI requests to: a preset of the ts-libs chat client. */
 export type AiProviderName = keyof typeof LLM_PRESETS
 
-/** The monthly caps of the household review: per household, and for the whole server. */
-export interface AiReviewCaps {
+/** The monthly caps of one AI feature: per household, and for the whole server. */
+export interface AiCaps {
   perHousehold: number
   server: number
 }
 
 /**
  * The server's AI provider, set by the operator in the environment, or `null` when none is set:
- * then no AI feature runs and the server makes no call. Any later AI feature shares it.
+ * then no AI feature runs and the server makes no call. Every AI feature shares it, each with its
+ * own caps: the household review, and the AI read of a statement the import cannot read.
  */
 export interface AiSetup {
   provider: AiProviderName
   client: ChatClient
-  review: AiReviewCaps
+  review: AiCaps
+  imports: AiCaps
 }
 
 /** The environment variables of the AI provider, by name; docs/settings.md lists them. */
@@ -32,12 +34,17 @@ export const AI_ENV = {
   model: `AI_MODEL`,
   reviewsPerHousehold: `AI_REVIEWS_PER_HOUSEHOLD_MONTH`,
   reviewsServer: `AI_REVIEWS_SERVER_MONTH`,
+  importsPerHousehold: `AI_IMPORTS_PER_HOUSEHOLD_MONTH`,
+  importsServer: `AI_IMPORTS_SERVER_MONTH`,
 } as const
 
-/** The caps while their variables are empty. */
-export const AI_REVIEW_DEFAULT_CAPS: AiReviewCaps = { perHousehold: 10, server: 500 }
+/** The review's caps while their variables are empty. */
+export const AI_REVIEW_DEFAULT_CAPS: AiCaps = { perHousehold: 10, server: 500 }
 
-/** The largest cap either variable takes. */
+/** The statement read's caps while their variables are empty. */
+export const AI_IMPORT_DEFAULT_CAPS: AiCaps = { perHousehold: 20, server: 500 }
+
+/** The largest cap any variable takes. */
 const MAX_CAP = 1_000_000
 
 function readCap(
@@ -59,6 +66,24 @@ function isProvider(name: string): name is AiProviderName {
 }
 
 /**
+ * Only the provider's name from `AI_PROVIDER`, `null` while it is empty: what the worker reads, so
+ * its question for a CSV's columns can say the AI read is on offer. The worker never calls the
+ * provider, so it gets no key.
+ *
+ * @throws Error when the name is not a preset.
+ */
+export function readAiProviderName(
+  env: { get(name: string): string | undefined },
+): AiProviderName | null {
+  const provider = env.get(AI_ENV.provider)?.trim() ?? ``
+  if (provider === ``) return null
+  if (!isProvider(provider)) {
+    throw new Error(`${AI_ENV.provider} must be one of ${Object.keys(LLM_PRESETS).join(`, `)}`)
+  }
+  return provider
+}
+
+/**
  * The AI provider from the environment, or `null` while `AI_PROVIDER` is empty. `AI_PROVIDER` is
  * a preset (`openai`, `deepseek`, `gemini`, `ollama`); `AI_BASE_URL` moves it to another host,
  * such as Ollama in another container; `AI_MODEL` is required, and `AI_API_KEY` too unless the
@@ -71,11 +96,8 @@ export function readAiSetup(
   env: { get(name: string): string | undefined },
   fetch?: typeof globalThis.fetch,
 ): AiSetup | null {
-  const provider = env.get(AI_ENV.provider)?.trim() ?? ``
-  if (provider === ``) return null
-  if (!isProvider(provider)) {
-    throw new Error(`${AI_ENV.provider} must be one of ${Object.keys(LLM_PRESETS).join(`, `)}`)
-  }
+  const provider = readAiProviderName(env)
+  if (provider === null) return null
   const preset = LLM_PRESETS[provider]
   const model = env.get(AI_ENV.model)?.trim() ?? ``
   if (model === ``) throw new Error(`${AI_ENV.model} is required when ${AI_ENV.provider} is set`)
@@ -109,6 +131,14 @@ export function readAiSetup(
         AI_REVIEW_DEFAULT_CAPS.perHousehold,
       ),
       server: readCap(env, AI_ENV.reviewsServer, AI_REVIEW_DEFAULT_CAPS.server),
+    },
+    imports: {
+      perHousehold: readCap(
+        env,
+        AI_ENV.importsPerHousehold,
+        AI_IMPORT_DEFAULT_CAPS.perHousehold,
+      ),
+      server: readCap(env, AI_ENV.importsServer, AI_IMPORT_DEFAULT_CAPS.server),
     },
   }
 }

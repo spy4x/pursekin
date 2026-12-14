@@ -115,9 +115,11 @@ describe("SPA keyboard shortcuts", () => {
     expect(seen.newTransaction).toBe(1)
   })
 
-  it("gives a viewer neither t nor g x", () => {
-    const keys = rows(null, false, false).list.map((row) => row.keys)
-    expect([keys.includes("t"), keys.includes("g x")]).toEqual([false, false])
+  it("gives a viewer g x to Transactions but no t", () => {
+    const { list, seen } = rows(null, false, false)
+    expect(list.some((row) => row.keys === "t")).toBe(false)
+    list.find((row) => row.keys === "g x")!.run!()
+    expect(seen.navigated).toEqual([TRANSACTION_PATHS.list])
   })
 
   it("opens the range picker with d and Customise with c while the overview is open", () => {

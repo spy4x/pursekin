@@ -20,6 +20,8 @@ export type NoteEntry = OutboxEntry<NotePayload, NoteItem>
 export interface NotesCache {
   /** A group's notes on the device, newest change first, as the server lists them. */
   readNotes(groupId: string): Promise<NoteItem[]>
+  /** The tags the stored note names that `readNotes` leaves out: the device holds none for them. */
+  hiddenTagIds(groupId: string, noteId: string): Promise<string[]>
   /** Keeps a note a write or a read answered with, in its own group and in no other. */
   putNote(note: NoteItem): Promise<void>
   removeNote(noteId: string): Promise<void>

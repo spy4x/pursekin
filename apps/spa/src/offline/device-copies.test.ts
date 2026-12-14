@@ -371,6 +371,30 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
     expect((await tagsOf(7, "g-2")).map((t) => t.id)).toEqual(["u"])
   })
 
+  it("removes a transfer from the device for the next start", async () => {
+    const { copyOf } = browser()
+    const entry = (id: string) => ({
+      id,
+      groupId,
+      fromAccountId: "a-1",
+      toAccountId: "a-2",
+      sentAmount: 450,
+      receivedAmount: 450,
+      converted: false,
+      memo: "",
+      date: "2026-11-12",
+      ...stamps,
+      deletedAt: null,
+    })
+    const copy = copyOf(7)
+    await copy.transfers.putTransfer(entry("a"))
+    await copy.transfers.putTransfer(entry("b"))
+
+    await copy.transfers.removeTransfer("a")
+
+    expect((await copyOf(7).transfers.readTransfers(groupId)).map((row) => row.id)).toEqual(["b"])
+  })
+
   it("drops a deleted tag from the notes that named it, and counts each tag's notes", async () => {
     const { copyOf, notesOf, tagsOf } = browser()
     const copy = copyOf(7, [

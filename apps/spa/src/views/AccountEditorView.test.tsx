@@ -14,23 +14,25 @@ import { type AccountItem, accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
-import { AccountEditorView } from "./AccountEditorView.tsx"
+import { AccountEditorView, accountPageActions } from "./AccountEditorView.tsx"
 
 const window = new Window({ url: "http://app.localhost/accounts/new" })
-const NAMES = ["document", "location", "history", "getComputedStyle", "FormData"] as const
+const NAMES = ["document", "location", "history", "getComputedStyle", "FormData", "window"] as const
 const own = Object.fromEntries(
   NAMES.map((name) => [name, (globalThis as Record<string, unknown>)[name]]),
 )
 
 beforeAll(() => {
   // Preact draws into `document`, the router reads `location` and `history`, a dropdown reads the
-  // page's style and the form is read with the DOM's own FormData.
+  // page's style and the form is read with the DOM's own FormData. The page follows the network
+  // through `online` and `offline` events on `window`.
   Object.assign(globalThis, {
     document: window.document,
     location: window.location,
     history: window.history,
     getComputedStyle: window.getComputedStyle.bind(window),
     FormData: window.FormData,
+    window,
   })
 })
 
@@ -128,5 +130,56 @@ describe("AccountEditorView", () => {
     await save()
 
     expect(toasts.list.value.map((toast) => toast.dataE2E)).toEqual(["account-saved"])
+  })
+
+  it("binds the Update value key only while online, like the page's own button", async () => {
+    const car: AccountItem = { ...wallet, kind: AccountKind.ASSET, name: "Car" }
+    accountsStore.accounts.value = [car]
+    const network = (event: "online" | "offline") =>
+      act(() => {
+        window.dispatchEvent(new window.Event(event))
+      })
+    try {
+      await mount(car.id)
+      expect(accountPageActions.value).not.toBe(null)
+
+      await network("offline")
+      expect(accountPageActions.value).toBe(null)
+
+      await network("online")
+      expect(accountPageActions.value).not.toBe(null)
+    } finally {
+      await network("online")
+    }
+  })
+
+  describe("opened from the palette's Update value, with `?value`", () => {
+    const car: AccountItem = { ...wallet, kind: AccountKind.ASSET, name: "Car" }
+    const dialogShown = () => root!.querySelector("[data-e2e=account-value-submit]") !== null
+
+    beforeEach(() => {
+      accountsStore.accounts.value = [car]
+      window.history.replaceState(null, ``, `/accounts/${car.id}?value`)
+    })
+
+    afterEach(() => {
+      Reflect.deleteProperty(globalThis.navigator, `onLine`)
+      window.history.replaceState(null, ``, `/accounts/new`)
+    })
+
+    it("opens the value dialog while online and drops the query", async () => {
+      await mount(car.id)
+
+      expect(dialogShown()).toBe(true)
+      expect(window.location.search).toBe(``)
+    })
+
+    it("opens no dialog offline, where Update cannot save, and still drops the query", async () => {
+      Object.defineProperty(globalThis.navigator, `onLine`, { value: false, configurable: true })
+      await mount(car.id)
+
+      expect(dialogShown()).toBe(false)
+      expect(window.location.search).toBe(``)
+    })
   })
 })

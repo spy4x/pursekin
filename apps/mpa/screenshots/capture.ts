@@ -19,6 +19,7 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { gotoApp } from "../../../e2e/fixtures/app.ts"
 import { stripeSignature, subscriptionEvent } from "../../../e2e/fixtures/billing.ts"
 import { signUpWithCode } from "../../../e2e/fixtures/sign-up.ts"
+import { IOS_APP_MARKER } from "../../spa/src/ios-app.ts"
 
 export const APP = Deno.env.get("SHOTS_APP_URL") ?? "http://app.localhost"
 const ADMIN = Deno.env.get("SHOTS_ADMIN_URL") ?? "http://admin.localhost"
@@ -27,6 +28,8 @@ export const MASTERS = `${MPA}screenshots/.out/masters`
 export const CACHE = `${MPA}screenshots/.out/cache`
 const SHOTS = `${MPA}static/shots`
 const OG = `${MPA}static/og`
+const PLAY = new URL(`../../../docs/pursekin/google-play`, import.meta.url).pathname
+const APP_STORE = new URL(`../../../docs/pursekin/app-store`, import.meta.url).pathname
 
 /**
  * The fonts of the Open Graph images: the `geist` npm package at an exact version, checked against
@@ -304,10 +307,10 @@ export async function seedHousehold(ada: Page, adaId: number, now: Date): Promis
   await account("Dollar savings", 4, "USD", 1_250_000)
   await account("London account", 2, "GBP", 184_000)
   const bangkok = await account("Bangkok account", 2, "THB", 8_650_000)
-  const income = await category("Salary", 2, "shopping-cart", "#16a34a")
-  const home = await category("Rent", 1, "shopping-cart", "#2563eb")
+  const income = await category("Salary", 2, "briefcase", "#16a34a")
+  const home = await category("Rent", 1, "house", "#2563eb")
   const groceriesId = await category("Groceries", 1, "shopping-cart", "#d97706")
-  const travel = await category("Travel", 1, "shopping-cart", "#9333ea")
+  const travel = await category("Travel", 1, "plane", "#9333ea")
   const entries = [
     { categoryId: income, kind: 2, amount: 380_000, currency: "EUR", memo: "Monthly salary" },
     { categoryId: home, kind: 1, amount: 110_000, currency: "EUR", memo: "Rent" },
@@ -815,6 +818,107 @@ async function captureScreens(browser: Browser, contexts: BrowserContext[], seed
   }
 }
 
+/** The store screenshots, in their order: a file name and the screen of `SCREENS` it shows. */
+const STORE_SCREENS = [
+  [`overview`, `for-couples`],
+  [`accounts`, `for-expats`],
+  [`transactions`, `for-small-business`],
+  [`budgets`, `feature-budgets`],
+  [`transfer`, `feature-transfers`],
+  [`members`, `for-families`],
+] as const
+
+/** A store's screenshots: the folder they go to, and each device by its file prefix. */
+interface StoreTarget {
+  dir: string
+  devices: Record<string, BrowserContextOptions>
+}
+
+/**
+ * Google Play: 1080×1920, because Play refuses a picture whose long side is over twice the short.
+ * At 360 px wide the app cuts account names and the tab bar's labels short.
+ */
+const PLAY_TARGET: StoreTarget = {
+  dir: PLAY,
+  devices: { phone: { viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 } },
+}
+
+/**
+ * The iOS app's webview: `apps/ios/capacitor.config.json` appends the marker, and with it the SPA
+ * sells nothing (docs/ios.md, "The app sells nothing").
+ */
+const IOS_USER_AGENT = `Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) ` +
+  `AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 ${IOS_APP_MARKER}`
+
+/**
+ * The App Store: the iPhone sizes with Dynamic Island, large (6.9-inch, 1320×2868) and medium
+ * (6.3-inch, 1206×2622, the one App Store Connect requires), and the 13-inch iPad (2064×2752),
+ * which shows the app's wide layout.
+ */
+const APP_STORE_TARGET: StoreTarget = {
+  dir: APP_STORE,
+  devices: {
+    "iphone-large": {
+      viewport: { width: 440, height: 956 },
+      deviceScaleFactor: 3,
+      userAgent: IOS_USER_AGENT,
+    },
+    "iphone-medium": {
+      viewport: { width: 402, height: 874 },
+      deviceScaleFactor: 3,
+      userAgent: IOS_USER_AGENT,
+    },
+    ipad: {
+      viewport: { width: 1032, height: 1376 },
+      deviceScaleFactor: 2,
+      isMobile: false,
+      userAgent: IOS_USER_AGENT,
+    },
+  },
+}
+
+/**
+ * Photographs `STORE_SCREENS` in light on each of the target's devices, the whole viewport, as
+ * `<prefix>-<n>-<file>.png` without metadata.
+ */
+async function captureStore(
+  browser: Browser,
+  contexts: BrowserContext[],
+  seeded: Seeded,
+  target: StoreTarget,
+) {
+  for (const [prefix, device] of Object.entries(target.devices)) {
+    for (const [index, [file, screenName]] of STORE_SCREENS.entries()) {
+      const screen = SCREENS.find((candidate) => candidate.name === screenName)!
+      const name = `${prefix}-${index + 1}-${file}`
+      await attempt(name, async () => {
+        const page = await openPage(browser, contexts, seeded, {
+          theme: `light`,
+          state: seeded.appState,
+          baseURL: APP,
+          device,
+        })
+        // The install offer shows until its first "Not now" (`apps/spa/src/install.ts`), and the
+        // iOS app's webview gets it too: the pictures show the app after that first answer.
+        await page.addInitScript(() => localStorage.setItem(`install-prompt-dismissed`, `1`))
+        try {
+          await selectGroup(page, seeded.householdId)
+          await screen.open(page, seeded)
+          await expectRates(page)
+          await screen.check(page)
+          await settle(page)
+          const path = `${target.dir}/${name}.png`
+          await page.screenshot({ path, animations: `disabled`, caret: `hide` })
+          await run(`magick`, [path, `-strip`, `-define`, `png:exclude-chunks=date,time`, path])
+        } finally {
+          await screen.after?.(seeded)
+          await page.context().close()
+        }
+      })
+    }
+  }
+}
+
 /** Runs a command and throws with its error output when it fails. */
 export async function run(command: string, args: string[]): Promise<void> {
   const { code, stderr } = await new Deno.Command(command, { args, stdout: "null" }).output()
@@ -973,8 +1077,16 @@ async function renderOgImages(browser: Browser, contexts: BrowserContext[]): Pro
 
 async function main(): Promise<void> {
   const ogOnly = Deno.args.includes("--og-only")
-  for (const dir of [MASTERS, CACHE, SHOTS, OG]) await Deno.mkdir(dir, { recursive: true })
-  const browser = await chromium.launch()
+  const store = Deno.args.includes(`--play`)
+    ? PLAY_TARGET
+    : Deno.args.includes(`--app-store`)
+    ? APP_STORE_TARGET
+    : null
+  const dirs = store ? [store.dir] : [MASTERS, CACHE, SHOTS, OG]
+  for (const dir of dirs) await Deno.mkdir(dir, { recursive: true })
+  // A date field follows the process's language, not the context's locale: dd/mm/yyyy for a store.
+  const british = { env: { ...Deno.env.toObject(), LANG: `en_GB.UTF-8`, LANGUAGE: `en_GB` } }
+  const browser = await chromium.launch(store ? british : {})
   const contexts: BrowserContext[] = []
   try {
     if (!ogOnly) {
@@ -984,13 +1096,14 @@ async function main(): Promise<void> {
       await cleanupPeople(ada)
       try {
         const seeded = await seed(browser, contexts, ada)
-        await captureScreens(browser, contexts, seeded)
+        if (store) await captureStore(browser, contexts, seeded, store)
+        else await captureScreens(browser, contexts, seeded)
       } finally {
         await cleanupPeople(ada)
       }
-      await encodeShots()
+      if (!store) await encodeShots()
     }
-    await renderOgImages(browser, contexts)
+    if (!store) await renderOgImages(browser, contexts)
   } finally {
     for (const context of contexts) await context.close().catch(() => {})
     await browser.close()
@@ -999,7 +1112,7 @@ async function main(): Promise<void> {
     console.error(`\n${failures.length} failed:\n${failures.join("\n")}`)
     Deno.exit(1)
   }
-  console.log(`Done: ${SHOTS} and ${OG}`)
+  console.log(store ? `Done: ${store.dir}` : `Done: ${SHOTS} and ${OG}`)
 }
 
 if (import.meta.main) await main()

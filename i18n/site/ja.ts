@@ -109,26 +109,6 @@ export default {
   "NewsletterOff.lead":
     "{site}の変更を知りたい場合は、GitHubでリリースをウォッチしてください。今できることを見ることもできます。",
   "NewsletterOff.releases": "GitHubのリリース",
-  "Architecture.webApp": "Webアプリ",
-  "Architecture.website": "Webサイト",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "ワーカー",
-  "Architecture.mail": "メール、プッシュ",
-  "Architecture.webAppNote": "ブラウザで動くPreact",
-  "Architecture.websiteNote": "サーバーで動くPreact",
-  "Architecture.apiNote": "Deno・Node・Bun",
-  "Architecture.postgresNote": "すべての変更",
-  "Architecture.workerNote": "時間のかかる処理",
-  "Architecture.mailNote": "とクリーンアップ",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "イベントも同じトランザクションで",
-  "Architecture.caption": "すべて1台のサーバー上で、Traefikの背後にValkeyとGrafanaとともに稼働",
-  "Architecture.captionTop": "すべて1台のサーバー上で、Traefikの背後に",
-  "Architecture.captionBottom": "ValkeyとGrafanaとともに稼働",
-  "Architecture.label":
-    "Seedの構成：WebアプリとWebサイトがAPIを呼び出し、APIはすべての変更とそのイベントをPostgresに書き込み、ワーカーがそのイベントからメールとプッシュ通知を送ります。すべてが1台のサーバーで動きます。",
   "Home.title": "Pursekin：複数通貨に対応した家計簿（セルフホスト・無料）",
   "Home.description":
     "一人でも家族でも、複数の通貨をまとめて管理できるオープンソースの家計簿（AGPL‑3.0）。自分のサーバーで無料で動かせます。有料クラウドは今後提供予定。現在作り直し中です。",
@@ -303,8 +283,6 @@ export default {
     "各行には支払先からカテゴリが付き、別の口座に対になる行があれば振替になります",
   "FeatureImport.fact4": "1 回の取り消しでインポート全体を元に戻せます",
   "FeatureImport.notYetPdf": "PDF の明細や、Pursekin が知らない銀行の形式",
-  "FeatureImport.notYetHistory": "Firefly III、YNAB、Actual Budget からの履歴の移行",
-  "FeatureImport.notYetPhoneApps": "Wallet、Toshl、Spendee などスマホアプリの CSV 書き出し",
   "FeatureImport.code": "明細インポートのコードを読む",
   "FeatureDeploy.nav": "セルフホスト",
   "FeatureDeploy.title": "あなたのサーバーで動く",
@@ -350,20 +328,6 @@ export default {
     "T と Enter で取引を追加します。続いて Ctrl+K で、打ち間違えた語、キリル文字の語、間違ったキーボード配列で打った語からホテルの支払いを見つけ、Enter で開きます。",
   "Loops.shortcutsCaption":
     "T で取引を追加し、Ctrl+K（Macでは⌘K）で取引を探せます。検索は打ち間違い、キリル文字、間違ったキーボード配列も受け付けます。",
-  "Outbox.change": "変更",
-  "Outbox.changeNote": "メモ、メンバーなど",
-  "Outbox.event": "そのイベント",
-  "Outbox.eventNote": "アウトボックスの1行",
-  "Outbox.workerNote": "アウトボックスを処理",
-  "Outbox.mail": "メール",
-  "Outbox.mailNote": "コード、お知らせ",
-  "Outbox.push": "プッシュ",
-  "Outbox.pushNote": "スマホ、デスクトップ",
-  "Outbox.live": "ライブ",
-  "Outbox.liveNote": "ほかのタブ",
-  "Outbox.label":
-    "アウトボックス：変更とそのイベントは1つのデータベーストランザクションで書き込まれ、ワーカーがイベントを読み取って、メール、プッシュ通知、ほかのタブへのライブ更新を送ります。",
-  "Outbox.transaction": "1つのトランザクション：両方保存されるか、どちらも保存されないか",
   "Blog.title": "ブログ",
   "Blog.intro": "今作っているもの、そしてその過程で学んだこと。",
   "Blog.rssLabel": "ブログのRSSフィードを購読",
@@ -687,7 +651,7 @@ export default {
     "はい。支払先ごとに選んだカテゴリを覚えていて、次にその支払先が出てきたときに提案します。どの行のカテゴリも、インポート前に変更できます。",
   "FeaturePageImport.historyQuestion": "Firefly III、YNAB、Actual Budget から履歴を移せますか？",
   "FeaturePageImport.historyAnswer":
-    "まだです。今は 1 つの口座の銀行明細を 1 回ずつ取り込めます。これらのアプリの書き出しを取り込む画面はこれからです。",
+    "はい。口座のページで三点メニューを開き、「ほかのアプリからインポート」を選びます。Firefly III、YNAB、Actual Budget、Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney の書き出しを、口座・カテゴリ・振替ごと取り込めます。",
   "FeaturePageImport.pdfQuestion": "PDF の明細はインポートできますか？",
   "FeaturePageImport.pdfAnswer":
     "いいえ。Pursekin は PDF を受け付けず、銀行が CSV、OFX、QFX、QIF、CAMT.053、MT940 で書き出したファイルを求めます。",
@@ -719,6 +683,7 @@ export default {
   "Alternative.all": "すべての比較",
   "Alternative.notify":
     "クラウド版はまだ提供していません。<notify>提供開始のお知らせを受け取る</notify>",
+  "Alternative.sources": "出典",
   "AlternativeYnab.title": "複数通貨対応の YNAB 代替アプリ",
   "AlternativeYnab.description":
     "YNAB は 1 つの予算計画につき通貨が 1 つです。Pursekin なら、どの通貨の口座も管理でき、為替レートのある通貨を合計します。",
@@ -742,12 +707,11 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB の料金",
   "AlternativeYnab.method":
     "YNAB についての事実は、すべて YNAB 自身のウェブサイトから取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
-  "AlternativeYnab.fit":
-    "Pursekin にはまだ、銀行との自動同期も袋分け予算の機能も、銀行の明細を取り込む画面もありません。",
+  "AlternativeYnab.fit": "Pursekin にはまだ、銀行との自動同期も袋分け予算の機能もありません。",
   "AlternativeYnab.better":
     "1 つの通貨で予算を立てるなら、<ynab>YNAB</ynab> のままがおすすめです。自分でホストできる無料の袋分け予算アプリなら、<actual>Actual Budget</actual> を検討してください。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeYnab.moving":
-    "Pursekin のアプリには、YNAB からエクスポートしたデータを取り込む画面がまだないため、現時点ではアプリから履歴を移せません。履歴が大切な場合は、当面 YNAB を使い続けてください。",
+    "YNAB の履歴はそのまま持ってこられます。YNAB で予算を zip ファイルとして、または口座の取引一覧を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。YNAB のエクスポートには通貨が書かれていないため、インポート時に通貨を尋ねます。空欄のままなら世帯のメイン通貨になります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeYnab.currenciesQuestion": "YNAB は複数通貨に対応していますか？",
   "AlternativeYnab.currenciesAnswer":
     "1 つの予算計画の中では対応していません。YNAB の料金ページには、1 つの支出計画で複数の通貨を一緒に使うことはできないと書かれており、ヘルプでは通貨ごとに別々の予算を作ることをすすめています。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
@@ -756,7 +720,7 @@ export default {
     "はい。Pursekin では、世帯の全員が自分のログインとロールで入り、同じ口座を見られます。YNAB Together も、パスワードを共有せずに使えます。",
   "AlternativeYnab.dataQuestion": "YNAB のデータを Pursekin に移せますか？",
   "AlternativeYnab.dataAnswer":
-    "アプリからはまだ移せません。Pursekin のアプリには、YNAB からエクスポートしたデータを取り込む画面が今のところありません。",
+    "はい。YNAB で予算または口座の取引一覧をエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeYnab.costQuestion": "それぞれの料金は？",
   "AlternativeYnab.costAnswer":
     "YNAB は年 $109 で、該当する場合は別途税金がかかります。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
@@ -791,11 +755,11 @@ export default {
   "AlternativeActual.method":
     "Actual Budget についての事実は、すべて Actual Budget 自身のウェブサイト、ドキュメント、リポジトリから取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
   "AlternativeActual.fit":
-    "Pursekin にはまだ、袋分け予算の機能も銀行との自動同期も、銀行の明細を取り込む画面もありません。また、動かすにはサーバーが必要です。",
+    "Pursekin にはまだ、袋分け予算の機能も銀行との自動同期もありません。また、動かすにはサーバーが必要です。",
   "AlternativeActual.better":
     "1 つの通貨で袋分け予算を使うなら、<actual>Actual Budget</actual> のままがおすすめです。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeActual.moving":
-    "Pursekin のアプリには、Actual Budget からエクスポートしたデータを取り込む画面がまだないため、現時点ではアプリから履歴を移せません。履歴が大切な場合は、当面 Actual Budget を使い続けてください。",
+    "Actual Budget の履歴はそのまま持ってこられます。Actual Budget の設定から、データを zip ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。このエクスポートには通貨が書かれていないため、インポート時に通貨を尋ねます。空欄のままなら世帯のメイン通貨になります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeActual.currenciesQuestion": "Actual Budget は複数通貨に対応していますか？",
   "AlternativeActual.currenciesAnswer":
     "まだ対応していません。Actual Budget のドキュメントには、複数通貨には対応していないこと、対応に取り組んでいる人たちがいることが書かれており、ルールテンプレートを使った実験的な回避策も紹介されています。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
@@ -805,7 +769,7 @@ export default {
     "いいえ。Pursekin のアプリには、今のところ袋分け予算の機能はありません。袋分け予算を使いたいなら、Actual Budget のままがおすすめです。",
   "AlternativeActual.dataQuestion": "Actual Budget のデータを Pursekin に移せますか？",
   "AlternativeActual.dataAnswer":
-    "アプリからはまだ移せません。Pursekin のアプリには、Actual Budget からエクスポートしたデータを取り込む画面が今のところありません。",
+    "はい。Actual Budget の設定からデータをエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeActual.costQuestion": "それぞれの料金は？",
   "AlternativeActual.costAnswer":
     "どちらもセルフホストなら無料です。Actual Budget は MIT ライセンス、Pursekin は AGPL-3.0 です。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
@@ -837,11 +801,11 @@ export default {
   "AlternativeFirefly.method":
     "Firefly III についての事実は、すべて Firefly III 自身のドキュメントか README から取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
   "AlternativeFirefly.fit":
-    "Pursekin は複式簿記の会計ソフトではなく、銀行との自動同期もなく、銀行の明細の取り込みにもまだ対応していません。",
+    "Pursekin は複式簿記の会計ソフトではなく、銀行との自動同期もありません。",
   "AlternativeFirefly.better":
     "複式簿記が必要なら、<firefly>Firefly III</firefly> のままにするか、<gnucash>GnuCash</gnucash>、<beancount>Beancount</beancount>、<hledger>hledger</hledger> を検討してください。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeFirefly.moving":
-    "Pursekin はまだ Firefly III からエクスポートしたデータを取り込めないため、現時点では履歴をアプリに移せません。履歴が大切な場合は、当面 Firefly III を使い続けてください。",
+    "Firefly III の履歴はそのまま持ってこられます。Firefly III で取引を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれ、金額はそれぞれの通貨のまま残ります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeFirefly.loginQuestion": "Firefly III を夫婦で、それぞれ自分のログインで使えますか？",
   "AlternativeFirefly.loginAnswer":
     "今はできません。Firefly III の FAQ によると、帳簿は 1 人のユーザーに固定されているため、夫婦は 1 つのユーザー名とパスワードを共有することになります。共有の仕組みは計画中です。Pursekin なら、それぞれが自分のログインとロールで入り、2 人とも同じ口座を見られます。",
@@ -850,7 +814,7 @@ export default {
     "いいえ。Pursekin では、口座がお金を持ち、カテゴリがお金の動いた理由を表し、振替は 2 つの側を持つ 1 件の記録です。複式簿記が必要なら、Firefly III のままにするか、GnuCash、Beancount、hledger を試してください。",
   "AlternativeFirefly.dataQuestion": "Firefly III のデータを Pursekin に移せますか？",
   "AlternativeFirefly.dataAnswer":
-    "まだできません。現時点では、Firefly III からエクスポートしたデータを Pursekin のアプリに取り込むことはできません。",
+    "はい。Firefly III で取引を CSV ファイルとしてエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeFirefly.costQuestion": "それぞれの料金は？",
   "AlternativeFirefly.costAnswer":
     "どちらも AGPL-3.0 で、セルフホストなら無料です。Firefly III の FAQ によると、開発者はホスティング版を提供していません。Pursekin のクラウドは有料プランになる予定です。",
@@ -888,8 +852,7 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch の料金",
   "AlternativeMonarch.method":
     "Monarch Money に関する情報はすべて、Monarch のヘルプセンター、料金ページ、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
-  "AlternativeMonarch.fit":
-    "Pursekin にはまだ、銀行との自動同期も資産運用の管理も、銀行の明細を取り込む画面もありません。",
+  "AlternativeMonarch.fit": "Pursekin にはまだ、銀行との自動同期も資産運用の管理もありません。",
   "AlternativeMonarch.better":
     "米国かカナダに住んでいて、銀行同期と資産運用を 1 つのアプリで管理したいなら、<monarch>Monarch Money</monarch> を使い続けてください。Pursekin に近いオープンソースのアプリなら、<sure>Sure</sure> がいちばん近い選択肢です。こちらも AGPL-3.0 で、Docker でセルフホストできます。",
   "AlternativeMonarch.moving":
@@ -906,6 +869,253 @@ export default {
   "AlternativeMonarch.costQuestion": "それぞれの料金は？",
   "AlternativeMonarch.costAnswer":
     "Monarch の Core プランは年 $99.99 または月 $14.99、Plus プランは年 $199.99 です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeCopilot.title": "Android とヨーロッパで使える Copilot Money 代替アプリ",
+  "AlternativeCopilot.description":
+    "Copilot Money は Apple 製品と米国の銀行向けで、金額はドルのみです。Pursekin は Android でも、ヨーロッパや英国でも使え、どの通貨の口座も管理できます。",
+  "AlternativeCopilot.h1": "Android・ヨーロッパ・英国で使える Copilot Money の代替アプリ",
+  "AlternativeCopilot.answer":
+    "米国に住んでいて、米国の金融機関を使い、iPhone か Mac を持っていて、銀行との自動同期と資産運用の管理が必要なら、Copilot Money のままがおすすめです。Android を使っている場合や、ヨーロッパや英国に住んでいる場合、世帯のお金が複数の通貨にまたがっていて合計を 1 つにまとめて見たい場合は、Pursekin を選んでください。",
+  "AlternativeCopilot.rowAndroid": "Android で使える",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot：iPhone、iPad、Mac 向けのアプリと、パソコンのブラウザ向けの Web アプリ。Pursekin：Android ではブラウザで使えます。Google Play 版アプリはまだ公開していません。",
+  "AlternativeCopilot.rowEurope": "ヨーロッパと英国で使える",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストでき、クラウド版はまだ公開していません。",
+  "AlternativeCopilot.rowCurrencies": "複数の通貨の口座",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot は米ドルにしか対応していません。",
+  "AlternativeCopilot.rowTotal": "1 つのメイン通貨に換算した合計",
+  "AlternativeCopilot.rowTotalNote": "Copilot は外貨建ての取引を換算しません。",
+  "AlternativeCopilot.rowLogins": "世帯の一人ひとりが自分のアカウントでログインできる",
+  "AlternativeCopilot.rowLoginsNote":
+    "Copilot：本人のほかに最大 2 人まで、追加料金なしで使えます。",
+  "AlternativeCopilot.rowBankSync": "銀行との自動同期",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot：米国の金融機関のみ。Plaid、Mastercard、MX、Akoya を使います。",
+  "AlternativeCopilot.rowInvestments": "保有銘柄とその運用成績",
+  "AlternativeCopilot.rowOpenSource": "オープンソースで、セルフホストなら無料",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Copilot の利用規約は、リバースエンジニアリングや逆コンパイルを禁じています。",
+  "AlternativeCopilot.rowPrice": "年間 $50 未満で使える",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin：セルフホストなら無料。クラウド版は年 $40 の予定で、まだ公開していません。Copilot：期間限定で年 $109（通常 $119）、または月 $18。",
+  "AlternativeCopilot.sourceWeb": "Copilot ヘルプ：Web 版の FAQ",
+  "AlternativeCopilot.sourceCurrencies": "Copilot ヘルプ：外貨",
+  "AlternativeCopilot.sourceHouseholds": "Copilot ヘルプ：世帯",
+  "AlternativeCopilot.sourceData": "Copilot ヘルプ：金融データ",
+  "AlternativeCopilot.sourceSite": "Copilot の公式サイト",
+  "AlternativeCopilot.sourceTerms": "Copilot の利用規約",
+  "AlternativeCopilot.sourcePricing": "Copilot の料金",
+  "AlternativeCopilot.method":
+    "Copilot Money に関する情報はすべて、Copilot の公式サイト、ヘルプセンター、料金ページ、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeCopilot.fit": "Pursekin にはまだ、銀行との自動同期も資産運用の管理もありません。",
+  "AlternativeCopilot.better":
+    "米国に住んでいて Apple 製品を使い、銀行同期と資産運用を 1 つのアプリで管理したいなら、<copilot>Copilot Money</copilot> を使い続けてください。Pursekin に近いオープンソースのアプリなら、<sure>Sure</sure> がいちばん近い選択肢です。こちらも AGPL-3.0 で、Docker でセルフホストできます。",
+  "AlternativeCopilot.moving":
+    "Pursekin はまだ Copilot からエクスポートしたデータを取り込めないため、現時点では履歴をアプリに移せません。履歴が大切な場合は、当面 Copilot を使い続けてください。",
+  "AlternativeCopilot.androidQuestion": "Copilot Money は Android で使えますか？",
+  "AlternativeCopilot.androidAnswer":
+    "使えません。Copilot のヘルプセンターによると、対応しているのは Mac、iPad、iPhone と Web で、Web アプリはパソコンのブラウザ向けです。Pursekin は Android のブラウザで動きます。Google Play 版アプリはまだ公開していません。",
+  "AlternativeCopilot.europeQuestion": "Copilot Money はヨーロッパや英国で使えますか？",
+  "AlternativeCopilot.europeAnswer":
+    "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はセルフホストすればどこでも動きます。クラウド版はまだ公開していません。",
+  "AlternativeCopilot.currenciesQuestion": "Copilot Money は複数通貨に対応していますか？",
+  "AlternativeCopilot.currenciesAnswer":
+    "対応していません。Copilot のヘルプセンターによると、対応しているのは米ドルだけで、外貨建ての取引も換算しません。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
+  "AlternativeCopilot.dataQuestion": "Copilot のデータを Pursekin に移せますか？",
+  "AlternativeCopilot.dataAnswer":
+    "まだできません。現時点では、Copilot からエクスポートしたデータを Pursekin に取り込むことはできません。",
+  "AlternativeCopilot.costQuestion": "それぞれの料金は？",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money は月 $18、または期間限定で年 $109（通常 $119）です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeMaybe.title": "Maybe Finance の代替アプリ：Sure と Pursekin",
+  "AlternativeMaybe.description":
+    "Maybe Finance は開発を終え、リポジトリはアーカイブ済みです。後を継ぐのはコミュニティフォークの Sure、もう 1 つの選択肢はセルフホストの Pursekin。出典と確認日つきで比べました。",
+  "AlternativeMaybe.h1": "Maybe Finance の代替アプリ：コミュニティフォークの Sure か、Pursekin か",
+  "AlternativeMaybe.answer":
+    "Maybe Finance を使っていて、同じアプリを使い続けたいなら Sure がおすすめです。Maybe のコミュニティフォークで、銀行との自動同期、投資口座、AI アシスタントがあります。銀行とつなぐより銀行の明細ファイルを取り込みたい、そして複数の通貨にまたがる世帯の毎日のお金を管理したいなら、Pursekin を選んでください。",
+  "AlternativeMaybe.movingTitle": "Maybe Finance・Sure からの移行",
+  "AlternativeMaybe.rowFork": "Maybe Finance のコードがベース",
+  "AlternativeMaybe.rowForkNote":
+    "Sure は Maybe Finance のコミュニティフォークで、Maybe Finance のリポジトリはアーカイブされています。Pursekin はまったく別のアプリです。",
+  "AlternativeMaybe.rowMaintained": "今も開発が続いている",
+  "AlternativeMaybe.rowMaintainedNote":
+    "Sure の最新リリース v2026.11.30 は 2026 年 12 月 1 日に公開されました。",
+  "AlternativeMaybe.rowOpenSource": "オープンソースで、セルフホストなら無料",
+  "AlternativeMaybe.rowOpenSourceNote":
+    "互角です。どちらも AGPL-3.0 です。Sure は Docker、Pursekin は Docker Compose で動きます。",
+  "AlternativeMaybe.rowTotalNote":
+    "Sure は家族で選んだ通貨に換算します。Pursekin は為替レートのない通貨があれば、その通貨名を表示します。",
+  "AlternativeMaybe.rowBankSyncNote":
+    "Sure：Plaid（米国・EU）、SimpleFIN、Enable Banking（ベータ版）、英国の銀行向けの TrueLayer（アルファ版）など。接続できるのは管理者だけです。",
+  "AlternativeMaybe.rowInvestments": "投資口座と保有銘柄",
+  "AlternativeMaybe.rowInvestmentsNote": "Sure は銘柄ごとの取得価額も記録します。",
+  "AlternativeMaybe.rowAssistant": "お金のことを質問できる AI アシスタント",
+  "AlternativeMaybe.rowAssistantNote": "Sure：自分で設定した AI プロバイダーを使います。",
+  "AlternativeMaybe.sourceReleases": "Sure のリリース",
+  "AlternativeMaybe.sourceAi": "Sure ドキュメント：AI アシスタント",
+  "AlternativeMaybe.method":
+    "Sure に関する情報はすべて Sure 自身のリポジトリから、Maybe Finance に関する情報はアーカイブされた Maybe のリポジトリから取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeMaybe.fit":
+    "Pursekin には、銀行との自動同期も、投資の管理も、AI アシスタントもありません。",
+  "AlternativeMaybe.better":
+    "Maybe Finance を使っていて、その機能をそのまま使い続けたいなら <sure>Sure</sure> を選んでください。Maybe のコードから生まれたコミュニティフォークで、こちらも AGPL-3.0、Docker でセルフホストでき、銀行同期、投資口座、AI アシスタントがそろっています。",
+  "AlternativeMaybe.moving":
+    "Pursekin はまだ Maybe Finance や Sure からエクスポートしたデータを取り込めないため、現時点では Maybe の履歴をアプリに移せません。履歴が大切な場合は、当面 Sure に移るほうが安心です。",
+  "AlternativeMaybe.maintainedQuestion": "Maybe Finance は今も開発が続いていますか？",
+  "AlternativeMaybe.maintainedAnswer":
+    "続いていません。Maybe Finance の README には、リポジトリはもう積極的にメンテナンスされていないと書かれていて、最後のリリース v0.6.0 は 2025 年 7 月に公開されました。コードを引き継いでいるのはコミュニティフォークの Sure で、最新リリースの v2026.11.30 は 2026 年 12 月 1 日に公開されています。",
+  "AlternativeMaybe.sureQuestion": "Sure とは何ですか？Pursekin とはどう違いますか？",
+  "AlternativeMaybe.sureAnswer":
+    "Sure は Maybe Finance のコミュニティフォークで、ライセンスも同じ AGPL-3.0 です。Plaid や SimpleFIN などのプロバイダーを通じて銀行と接続し、投資口座を管理でき、AI アシスタントもあります。Pursekin にはこうした機能がなく、代わりに銀行の明細ファイルを読み込みます。どちらも複数の通貨の口座を管理でき、世帯の一人ひとりが自分のログインで入れます。",
+  "AlternativeMaybe.dataQuestion": "Maybe Finance や Sure のデータを Pursekin に移せますか？",
+  "AlternativeMaybe.dataAnswer":
+    "まだできません。現時点では、Maybe Finance や Sure からエクスポートしたデータを Pursekin に取り込むことはできません。",
+  "AlternativeMaybe.costQuestion": "それぞれの料金は？",
+  "AlternativeMaybe.costAnswer":
+    "どちらも AGPL-3.0 のもと、セルフホストなら無料です。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeZenmoney.title": "Zenmoney のオープンソースの代わり",
+  "AlternativeZenmoney.description":
+    "Zenmoney と Pursekin を比較：銀行同期、アプリ、パソコン、通貨、料金。出典と確認日つきの事実と、Zenmoney のままがよい場合。",
+  "AlternativeZenmoney.h1": "複数の通貨を使う家庭のための Zenmoney の代わり",
+  "AlternativeZenmoney.answer":
+    "ロシアでも海外でも銀行を自動で同期したい、App Store や Google Play のアプリがほしいなら、Zenmoney のままにしましょう。家庭のお金が複数の通貨に分かれていて、一人ひとりが自分のログインで入り、自分のサーバーでオープンソースの家計簿を使いたいなら、Pursekin を選んでください。Zenmoney の履歴も取り込めます。",
+  "AlternativeZenmoney.rowBankSyncNote":
+    "Zenmoney：無料プランでロシア語圏の銀行（法人向け銀行を除く）と同期できます。ヨーロッパの銀行には有料プランが必要です。",
+  "AlternativeZenmoney.rowApps": "App Store と Google Play のアプリ",
+  "AlternativeZenmoney.rowAppsNote":
+    "Pursekin：ストアにはまだありません。スマホのブラウザからインストールできます。",
+  "AlternativeZenmoney.rowComputer": "パソコンのブラウザで使える",
+  "AlternativeZenmoney.rowComputerNote":
+    "Zenmoney の Web 版では、取引のインポートとエクスポートもできます。",
+  "AlternativeZenmoney.rowAssistantNote":
+    "Zenmoney：サブスクリプションで ChatGPT や Claude とつながります。",
+  "AlternativeZenmoney.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Zenmoney の利用規約は、アプリの逆コンパイルを禁じています。",
+  "AlternativeZenmoney.sourceSite": "Zenmoney の Web サイト",
+  "AlternativeZenmoney.sourceWeb": "Zenmoney の Web 版",
+  "AlternativeZenmoney.sourceAi": "Zenmoney：AI アシスタント",
+  "AlternativeZenmoney.sourceAgreement": "Zenmoney の利用規約",
+  "AlternativeZenmoney.method":
+    "Zenmoney に関する情報はすべて Zenmoney 自身の Web サイト、Web 版、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeZenmoney.fit":
+    "Pursekin は、複数の通貨でお金を持ち、自分のサーバーでオープンソースの家計簿を使いたい家庭に向いています。銀行との自動同期も AI アシスタントもなく、ストアのアプリもまだありません。",
+  "AlternativeZenmoney.better":
+    "銀行を自動で同期したいなら、<zenmoney>Zenmoney</zenmoney> を使い続けてください。無料プランでもロシア語圏の銀行と同期でき、有料プランではヨーロッパの銀行が加わります。アプリは App Store と Google Play にあります。<coinkeeper>CoinKeeper</coinkeeper> も Sberbank や T-Bank などロシアの銀行から取引を取り込めますが、有料の Platinum プランだけです。",
+  "AlternativeZenmoney.moving":
+    "Zenmoney の履歴はそのまま持ってこられます。Zenmoney で取引を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれ、金額はそれぞれの通貨のまま残ります。<import>履歴のインポートについて詳しく見る</import>。",
+  "AlternativeZenmoney.computerQuestion": "Pursekin はパソコンで使えますか？",
+  "AlternativeZenmoney.computerAnswer":
+    "はい。Pursekin はパソコンでもスマホでもブラウザで動き、ブラウザからインストールすればオフラインでも開けます。Zenmoney にも Web 版があります。",
+  "AlternativeZenmoney.abroadQuestion": "Pursekin はロシア国外の銀行でも使えますか？",
+  "AlternativeZenmoney.abroadAnswer":
+    "Pursekin はロシアでもそれ以外でも、どの銀行ともつながりません。銀行から CSV、OFX、QIF、CAMT.053、MT940 のいずれかの明細ファイルをダウンロードして取り込むので、明細を出せる銀行ならどこでも使えます。Zenmoney は無料プランでロシア語圏の銀行と、有料プランでヨーロッパの銀行と同期します。",
+  "AlternativeZenmoney.dataQuestion": "Zenmoney のデータを Pursekin に移せますか？",
+  "AlternativeZenmoney.dataAnswer":
+    "はい。Zenmoney で取引を CSV ファイルとしてエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
+  "AlternativeZenmoney.versusQuestion": "Zenmoney と CoinKeeper、どちらがいい？",
+  "AlternativeZenmoney.versusAnswer":
+    "どちらも iPhone と Android のアプリと無料プランがあります。Zenmoney の無料プランはロシア語圏の銀行（法人向け銀行を除く）と同期し、有料プランではヨーロッパの銀行が加わります。CoinKeeper は有料の Platinum プランで、挙げているロシアの銀行から取引を取り込みます。Platinum PLUS では銀行の PDF 明細やスクリーンショットも読み取れ、最大 5 人で予算を共有できます。銀行を無料で同期したい、またはロシア国外に住んでいるなら、Zenmoney のほうが合います。家庭の通貨をまとめて扱えるオープンソースの家計簿を自分のサーバーで使いたいなら、Pursekin を選んでください。",
+  "AlternativeZenmoney.costAnswer":
+    "Zenmoney は無料で、無料プランでもロシア語圏の銀行と同期できます。サブスクリプションではヨーロッパの銀行が加わり、料金は国によって少しずつ違います。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeCoinkeeper.title": "パソコンで使える CoinKeeper の代わり",
+  "AlternativeCoinkeeper.description":
+    "CoinKeeper と Pursekin を比較：ロシアの銀行からの取り込み、アプリ、パソコン、通貨、家族、料金。出典と確認日つきの事実です。",
+  "AlternativeCoinkeeper.h1": "パソコンと複数の通貨のための CoinKeeper の代わり",
+  "AlternativeCoinkeeper.answer":
+    "Sberbank、T-Bank など CoinKeeper が取引を取り込めるロシアの銀行を使っていて、iPhone と Android のアプリがほしいなら、CoinKeeper のままにしましょう。お金がロシア国外の銀行や複数の通貨にあり、パソコンで無料で管理したくて、自分のサーバーで動くオープンソースの家計簿を探しているなら、Pursekin を選んでください。",
+  "AlternativeCoinkeeper.rowBankSyncNote":
+    "CoinKeeper：有料の Platinum プランで、Sberbank、VTB、Gazprombank、Alfa-Bank、T-Bank、Raiffeisen、Ozon Bank、Yandex Pay。Platinum PLUS では銀行の PDF 明細やスクリーンショットも読み取れます。",
+  "AlternativeCoinkeeper.rowComputerNote":
+    "CoinKeeper：有料の Platinum プランで Web 版。デスクトップアプリは予告されています。",
+  "AlternativeCoinkeeper.rowCurrenciesNote":
+    "CoinKeeper：無料プランでも口座と通貨の数に制限はありません。",
+  "AlternativeCoinkeeper.rowTotalNote":
+    "CoinKeeper は Yahoo Finance の毎日のレートで換算します。Pursekin は、為替レートがない通貨を名前で示します。",
+  "AlternativeCoinkeeper.rowLoginsNote":
+    "CoinKeeper：Platinum PLUS で最大 5 人。それぞれ自分の口座を持ち、予算を共有します。",
+  "AlternativeCoinkeeper.rowAssistantNote":
+    "CoinKeeper：Platinum PLUS で使えます。音声での入力は iOS アプリと Telegram ボット、テキストでの入力はそれに加えてウェブ版でもできます。",
+  "AlternativeCoinkeeper.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。CoinKeeper の使用許諾契約は、サービスの逆コンパイルを禁じています。",
+  "AlternativeCoinkeeper.sourceSite": "CoinKeeper の Web サイト",
+  "AlternativeCoinkeeper.sourcePricing": "CoinKeeper のプラン",
+  "AlternativeCoinkeeper.sourceFaq": "CoinKeeper：よくある質問",
+  "AlternativeCoinkeeper.sourceCurrencies": "CoinKeeper ヘルプ：通貨",
+  "AlternativeCoinkeeper.sourceTerms": "CoinKeeper の使用許諾契約",
+  "AlternativeCoinkeeper.method":
+    "CoinKeeper に関する情報はすべて CoinKeeper 自身の Web サイト、ヘルプ、使用許諾契約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
+  "AlternativeCoinkeeper.better":
+    "Sberbank や T-Bank などロシアの銀行を使っているなら、<coinkeeper>CoinKeeper</coinkeeper> を使い続けてください。Platinum プランでそれらの銀行から取引を取り込め、アプリは App Store と Google Play にあります。<zenmoney>Zenmoney</zenmoney> は無料プランでロシア語圏の銀行と、有料プランでヨーロッパの銀行と同期します。",
+  "AlternativeCoinkeeper.moving":
+    "Pursekin はまだ CoinKeeper からエクスポートしたデータを取り込めないため、現時点では CoinKeeper の履歴をアプリに移せません。履歴が大切な場合は、当面 CoinKeeper のままにしましょう。",
+  "AlternativeCoinkeeper.computerQuestion": "Pursekin はパソコンで無料で使えますか？",
+  "AlternativeCoinkeeper.computerAnswer":
+    "はい。Pursekin はパソコンでもスマホでもブラウザで動き、セルフホストなら無料です。CoinKeeper の Web 版は有料の Platinum プランに含まれ、デスクトップアプリは予告されていますがまだ出ていません。",
+  "AlternativeCoinkeeper.abroadQuestion":
+    "海外に引っ越しました。新しい銀行でも Pursekin は使えますか？",
+  "AlternativeCoinkeeper.abroadAnswer":
+    "はい。銀行から CSV、OFX、QIF、CAMT.053、MT940 のいずれかの明細をダウンロードできれば、Pursekin が取り込みます。Pursekin は銀行と直接にはつながりません。CoinKeeper は挙げているロシアの銀行から取引を自動で取り込み、Platinum PLUS では銀行の PDF 明細やスクリーンショットも読み取れます。",
+  "AlternativeCoinkeeper.dataQuestion": "CoinKeeper のデータを Pursekin に移せますか？",
+  "AlternativeCoinkeeper.dataAnswer":
+    "まだできません。現時点では、CoinKeeper からエクスポートしたデータを Pursekin に取り込むことはできません。",
+  "AlternativeCoinkeeper.costAnswer":
+    "CoinKeeper はカテゴリ 10 個までなら無料です。Platinum は年 1,490 ₽、Platinum PLUS は年 3,990 ₽ で、どちらも月払いや買い切りもできます。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+  "AlternativeFireflyActualSure.title": "Firefly III・Actual Budget・Sure の比較",
+  "AlternativeFireflyActualSure.description":
+    "Firefly III、Actual Budget、Sure を Pursekin と比較。通貨、世帯のログイン、銀行同期、取り込みを、出典と確認日つきで並べました。",
+  "AlternativeFireflyActualSure.h1":
+    "Firefly III・Actual Budget・Sure：自分に合うセルフホストのアプリはどれ？",
+  "AlternativeFireflyActualSure.answer":
+    "複式簿記なら Firefly III、袋分けの予算管理やサーバーなしで使えるアプリなら Actual Budget、投資口座や対応プロバイダーが最も多い銀行同期なら Sure がおすすめです。世帯のお金が複数の通貨にまたがり、一人ひとりが自分のログインで入り、銀行とつなぐ代わりに明細ファイルを取り込むなら、Pursekin を選んでください。",
+  "AlternativeFireflyActualSure.sureColumn": "{name}（Maybe Finance のフォーク）",
+  "AlternativeFireflyActualSure.caption": "Pursekin、Firefly III、Actual Budget、Sure の比較",
+  "AlternativeFireflyActualSure.movingTitle": "Firefly III・Actual Budget・Sure からの移行",
+  "AlternativeFireflyActualSure.rowCurrencies": "複数の通貨の口座",
+  "AlternativeFireflyActualSure.rowCurrenciesNote":
+    "Firefly III、Sure、Pursekin がおすすめです。Actual Budget はまだ対応していません。",
+  "AlternativeFireflyActualSure.rowTotal": "1 つのメイン通貨に換算した合計",
+  "AlternativeFireflyActualSure.rowTotalNote":
+    "Sure か Pursekin、または為替レートを有効にした Firefly III がおすすめです。Actual Budget：実験的な回避策があるだけです。",
+  "AlternativeFireflyActualSure.rowLogins": "世帯の一人ひとりが自分のログインで入れる",
+  "AlternativeFireflyActualSure.rowLoginsNote":
+    "Sure か Pursekin がおすすめです。Firefly III：帳簿 1 つにログイン 1 つ。Actual Budget：OpenID プロバイダーが必要です。",
+  "AlternativeFireflyActualSure.rowBankSync": "銀行との自動同期",
+  "AlternativeFireflyActualSure.rowBankSyncNote":
+    "Sure がおすすめです。ドキュメントに載っているプロバイダーがいちばん多いです。Actual Budget：プロバイダーは地域によって異なります。Firefly III：別アプリの Data Importer を使います。",
+  "AlternativeFireflyActualSure.rowImport": "銀行の明細ファイルの取り込み",
+  "AlternativeFireflyActualSure.rowImportNote":
+    "Pursekin か Actual Budget がおすすめです。どちらも CSV、OFX、QIF、CAMT のファイルを読み込めます。Firefly III：別アプリの Data Importer を使います。",
+  "AlternativeFireflyActualSure.rowNoServer": "サーバーなしで使える",
+  "AlternativeFireflyActualSure.rowNoServerNote":
+    "Actual Budget がおすすめです。ブラウザーやデスクトップアプリだけでも動きます。",
+  "AlternativeFireflyActualSure.rowOpenSource": "無料のオープンソース",
+  "AlternativeFireflyActualSure.rowOpenSourceNote":
+    "互角です。Actual Budget：MIT。Pursekin、Firefly III、Sure：AGPL-3.0。",
+  "AlternativeFireflyActualSure.sourceArchitecture": "Sure ドキュメント：アーキテクチャ",
+  "AlternativeFireflyActualSure.sourceGuide": "Sure ドキュメント：はじめに",
+  "AlternativeFireflyActualSure.sourceImports": "Sure ドキュメント：インポート",
+  "AlternativeFireflyActualSure.sourceDocker": "Sure ドキュメント：Docker",
+  "AlternativeFireflyActualSure.sourceReadme": "Sure の README",
+  "AlternativeFireflyActualSure.method":
+    "Firefly III、Actual Budget、Sure についての事実は、どれもそのツール自身のドキュメントか README から取り、表の下にリンクを載せています。Pursekin の行には、今アプリで使えることだけを書いています。各行は 3 か月ごとに確認し直し、そのときだけ日付を更新します。古くなった情報に気づいたら、<mail>{email}</mail> までお知らせください。",
+  "AlternativeFireflyActualSure.fit":
+    "Pursekin には銀行との自動同期、袋分けの予算管理、投資の管理がなく、サーバーも必要です。",
+  "AlternativeFireflyActualSure.better":
+    "複式簿記なら <firefly>Firefly III</firefly> を選んでください。袋分けの予算管理や、サーバーなしで使えるアプリなら <actual>Actual Budget</actual> です。投資口座や対応プロバイダーが最も多い銀行同期なら <sure>Sure</sure> です。",
+  "AlternativeFireflyActualSure.moving":
+    "Firefly III や Actual Budget の履歴はそのまま持ってこられます。Firefly III では取引を CSV ファイルとしてエクスポートし、Actual Budget では設定の「データをエクスポート」で zip ファイルを作ります。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。<import>履歴のインポートについて詳しく見る</import>。Sure のエクスポートはまだ Pursekin に取り込めないため、今のところ Sure の履歴はアプリに移せません。",
+  "AlternativeFireflyActualSure.householdQuestion": "夫婦や家族に向いているのはどれですか？",
+  "AlternativeFireflyActualSure.householdAnswer":
+    "Sure か Pursekin です。どちらも一人ひとりが自分のログインで入り、世帯の口座を見られます。Actual Budget で複数のログインを使うには OpenID プロバイダーが必要で、Firefly III の FAQ には、帳簿は 1 人のユーザーに固定されていると書かれています。",
+  "AlternativeFireflyActualSure.currenciesQuestion": "複数の通貨に対応しているのはどれですか？",
+  "AlternativeFireflyActualSure.currenciesAnswer":
+    "Firefly III、Sure、Pursekin です。Firefly III は為替レートを有効にするとメイン通貨に換算し、レートがないときは 1 を使います。Sure は日付つきの為替レートで家族の通貨に換算します。Actual Budget のドキュメントには、まだ複数の通貨に対応していないと書かれています。Pursekin は合計を 1 つにまとめて表示し、為替レートがない通貨があれば、その通貨名を示します。",
+  "AlternativeFireflyActualSure.dataQuestion": "データを Pursekin に移せますか？",
+  "AlternativeFireflyActualSure.dataAnswer":
+    "Firefly III と Actual Budget からは移せます。Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでください。Sure からはまだ移せません。",
+  "AlternativeFireflyActualSure.costQuestion": "それぞれの料金は？",
+  "AlternativeFireflyActualSure.costAnswer":
+    "4 つともセルフホストなら無料です。Firefly III、Sure、Pursekin は AGPL-3.0、Actual Budget は MIT ライセンスです。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ提供を始めていません。",
   "ErrorPage.status": "今できることを見る",
   "HomeHero.notify": "通知を受け取る",
   "HomeHero.selfHost": "Pursekin をセルフホスト",

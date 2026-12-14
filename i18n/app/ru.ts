@@ -405,6 +405,7 @@ export default {
   "Import.file": "Файл",
   "Import.fileHint":
     "Файл {types}, до {size} МБ и {rows} строк. В первой строке могут быть названия столбцов.",
+  "Import.fileHintNoHeader": "Файл {types}, до {size} МБ и {rows} строк.",
   "Import.optionsFirst": "Сначала заполните поля выше.",
   "Import.browse": "Выбрать файл",
   "Import.tooLarge": "{name} больше {size} МБ.",
@@ -415,12 +416,17 @@ export default {
   "Import.statusReading": "Читаем",
   "Import.statusReady": "Нужно сопоставить столбцы",
   "Import.statusFailed": "Ошибка",
+  "Import.statusNeedsInput": "Ждёт вашего ответа",
   "Import.statusCommitting": "Импортируем",
   "Import.statusCommitted": "Импортировано",
   "Import.statusUndone": "Отменено",
   "Import.reading": "Читаем {file}…",
   "Import.readFailed": "Не удалось прочитать этот файл",
   "Import.chooseAnother": "Выбрать другой файл",
+  "Import.needsInput": "Этому файлу нужно кое-что от вас",
+  "Import.needsInputCode": "Файл нельзя прочитать, пока вы не ответите. Причина: {reason}",
+  "Import.readAgain": "Прочитать снова",
+  "Import.readingAgain": "Читаем снова…",
   "Import.match": "Сопоставьте столбцы",
   "Import.checked": {
     "one": "Можно импортировать {valid} из {count} строки.",
@@ -619,6 +625,117 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Категория по умолчанию",
   "ImportStatement.transferWith": "Перевод: {account}",
   "ImportStatement.transferUnknown": "Сохранить как перевод",
+  "ImportStatement.describeColumns":
+    "Pursekin пока не знает столбцы этого банка. Выберите, что в каком столбце. Группа запомнит выбор, и следующий файл с такими столбцами прочитается без вопросов.",
+  "ImportStatement.aiOffer":
+    "Pursekin может спросить у {provider}, что в каком столбце. Перед отправкой вы увидите всё, что уйдёт.",
+  "ImportStatement.aiOfferButton": "Распознать формат с помощью ИИ",
+  "ImportStatement.aiConsentTitle": "Что получит {provider}",
+  "ImportStatement.aiMasking":
+    "Каждая буква в строках заменяется на x, а каждая цифра — на 9. Остаются только названия столбцов.",
+  "ImportStatement.aiSampleLabel": "Образец для {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin прочитает этот файл сам, поэтому {provider} ничего не получит.",
+  "ImportStatement.aiSend": "Отправить образец",
+  "ImportStatement.aiReadFile": "Прочитать файл",
+  "ImportStatement.aiSending": "Отправляем…",
+  "ImportStatement.aiCancel": "Отмена",
+  "ImportStatement.aiRefused":
+    "ИИ разобрал не все строки. Проверьте столбцы ниже и нажмите «Прочитать снова».",
+  "ImportStatement.aiUnusable": "Ответ ИИ не удалось использовать. Выберите столбцы ниже.",
+  "ImportStatement.aiHouseholdLimit":
+    "Ваша семья уже израсходовала лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiServerLimit":
+    "Этот сервер уже израсходовал лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} не ответил, но попытка засчитана в месячный лимит запросов к ИИ. Выберите столбцы ниже или попробуйте позже.",
+  "ImportStatement.aiUnavailable":
+    "Распознавание с помощью ИИ на этом сервере отключено. Выберите столбцы ниже.",
+  "ImportStatement.aiFailed":
+    "Не удалось распознать файл с помощью ИИ. Попробуйте ещё раз или выберите столбцы ниже.",
+  "ImportStatement.fieldMoneyOut": "Расход",
+  "ImportStatement.fieldMoneyIn": "Приход",
+  "ImportStatement.fieldBalance": "Остаток",
+  "ImportStatement.amountsIn": "Суммы указаны",
+  "ImportStatement.amountsOne": "Один столбец",
+  "ImportStatement.amountsTwo": "Два столбца",
+  "ImportStatement.dateOrder": "Формат даты",
+  "ImportStatement.numberFormat": "Формат чисел",
+  "ImportStatement.rowBadDate": "«{value}» — не дата в выбранном формате даты.",
+  "ImportStatement.rowBadAmount": "«{value}» — не число. Проверьте формат чисел.",
+  "ImportStatement.rowNoAmount": "И расход, и приход пусты.",
+  "ImportStatement.rowBothAmounts":
+    "Заполнены и расход, и приход. В строке может быть только что-то одно.",
+  "ImportHistory.title": "Импорт из другого приложения",
+  "ImportHistory.apps": "Загрузите файл экспорта одного из этих приложений:",
+  "ImportHistory.exportFirefly": "экспорт операций в CSV",
+  "ImportHistory.exportYnab": "реестр в CSV или zip из «Export budget»",
+  "ImportHistory.exportActual": "zip из «Export data»",
+  "ImportHistory.exportCsv": "экспорт в CSV",
+  "ImportHistory.currency": "Валюта экспорта",
+  "ImportHistory.currencyHint":
+    "Только для экспорта из YNAB или Actual Budget, где валюта не указана. Если оставить пустой, будет основная валюта семьи. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew и Zenmoney указывают валюту каждой строки.",
+  "ImportHistory.newRecord": "Будет создано: {name}",
+  "ImportHistory.fieldKind": "Тип",
+  "ImportHistory.fieldWholeAmount": "Сумма целиком",
+  "ImportHistory.fieldAccount": "Счёт",
+  "ImportHistory.fieldAccountIban": "IBAN счёта",
+  "ImportHistory.fieldAccountType": "Тип счёта",
+  "ImportHistory.fieldToAccount": "На счёт",
+  "ImportHistory.fieldToAccountIban": "IBAN счёта получателя",
+  "ImportHistory.fieldToAccountType": "Тип счёта получателя",
+  "ImportHistory.fieldForeignAmount": "Сумма в другой валюте",
+  "ImportHistory.fieldForeignCurrency": "Другая валюта",
+  "ImportHistory.fieldDescription": "Описание",
+  "ImportHistory.fieldNotes": "Заметки",
+  "ImportHistory.fieldLine": "Строка в экспорте",
+  "ImportHistory.submit": {
+    "one": "Импортировать {count} запись",
+    "few": "Импортировать {count} записи",
+    "many": "Импортировать {count} записей",
+    "other": "Импортировать {count} записи",
+  },
+  "ImportHistory.committing": {
+    "one": "Импортируем {count} запись…",
+    "few": "Импортируем {count} записи…",
+    "many": "Импортируем {count} записей…",
+    "other": "Импортируем {count} записи…",
+  },
+  "ImportHistory.committingUncounted": "Импортируем записи…",
+  "ImportHistory.committed": {
+    "one": "Импортирована {count} запись",
+    "few": "Импортировано {count} записи",
+    "many": "Импортировано {count} записей",
+    "other": "Импортировано {count} записи",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Удалить {count} запись этого импорта?",
+    "few": "Удалить {count} записи этого импорта?",
+    "many": "Удалить {count} записей этого импорта?",
+    "other": "Удалить {count} записи этого импорта?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Они переместятся в удалённые операции, где любой участник группы сможет восстановить их в течение {count} дня. Счета и категории, добавленные этим импортом, тоже удалятся, если вы ими с тех пор не пользовались.",
+    "few":
+      "Они переместятся в удалённые операции, где любой участник группы сможет восстановить их в течение {count} дней. Счета и категории, добавленные этим импортом, тоже удалятся, если вы ими с тех пор не пользовались.",
+    "many":
+      "Они переместятся в удалённые операции, где любой участник группы сможет восстановить их в течение {count} дней. Счета и категории, добавленные этим импортом, тоже удалятся, если вы ими с тех пор не пользовались.",
+    "other":
+      "Они переместятся в удалённые операции, где любой участник группы сможет восстановить их в течение {count} дня. Счета и категории, добавленные этим импортом, тоже удалятся, если вы ими с тех пор не пользовались.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Удалить {count} запись",
+    "few": "Удалить {count} записи",
+    "many": "Удалить {count} записей",
+    "other": "Удалить {count} записи",
+  },
+  "ImportHistory.undone":
+    "Записи этого импорта удалены. Счета и категории, которыми вы с тех пор пользовались, остаются.",
+  "ImportHistory.viewerTitle": "Здесь вы не можете импортировать историю",
+  "Accounts.importHistory": "Импорт из другого приложения…",
+  "Accounts.importHistoryEmpty": "Или импортируйте историю из другого приложения",
+  "Search.importHistory": "Импорт из другого приложения",
   "GroupInvitations.viewersOnly":
     "На тарифе этой группы можно приглашать только читателей. Чтобы приглашать редакторов и администраторов, перейдите на платный тариф.",
   "GroupInvitations.copyNow": "Скопируйте ссылку сейчас — больше вы её не увидите.",
@@ -1897,6 +2014,7 @@ export default {
     "other": "Ждём ответа от Telegram… Код сработает один раз и действует {count} минуты.",
   },
   "ProfileView.codeMissing": "Введите код из приложения-аутентификатора",
+  "ProfileView.nameInvalid": "От 1 до {max} символов в одну строку, без скрытых символов.",
   "ProfileView.telegramLinked": "Telegram привязан",
   "ProfileView.telegramLinkedBody": "Теперь уведомления приходят в Telegram.",
   "ProfileView.switched": "Вы вошли в свой аккаунт",
@@ -2217,6 +2335,7 @@ export default {
   "Tags.actions": "Действия с меткой {name}",
   "Tags.editTag": "Изменить метку",
   "Tags.deleteTag": "Удалить метку",
+  "Tags.deleting": "Удаляем…",
   "Tags.deleteTitle": "Удалить метку «{name}»?",
   "Tags.cancel": "Отмена",
   "TagToasts.deletedTitle": "Метка удалена",
@@ -2461,6 +2580,10 @@ export default {
   "AuthScreen.invitedSignIn": "Войдите, чтобы увидеть приглашение и вступить в группу.",
   "AuthScreen.invitedSignUp":
     "Создайте аккаунт, чтобы увидеть приглашение и вступить в группу. Уже есть аккаунт? Тогда войдите.",
+  "AuthScreen.inviteOnlyTitle": "Нужно приглашение",
+  "AuthScreen.inviteOnly":
+    "На этом сервере зарегистрироваться можно только по приглашению. Попросите участника прислать вам ссылку-приглашение.",
+  "AuthScreen.signIn": "Войти",
   "AuthScreen.loginOrUsername": "Почта или логин",
   "AuthScreen.email": "Почта",
   "AuthScreen.signInTitle": "С возвращением",
@@ -2701,6 +2824,7 @@ export default {
   "AccountsTotal.split": "Активы {assets} · Долги {debts}",
   "Accounts.valueAsOf": "Стоимость на {date}",
   "Accounts.balanceAsOf": "Остаток на {date}",
+  "Accounts.balanceTooLarge": "Слишком большая сумма",
   "Accounts.updateValue": "Обновить стоимость…",
   "Accounts.updateBalance": "Обновить остаток…",
   "AccountEditor.valueSummary": "Стоимость {amount} · на {date}",
@@ -2710,6 +2834,7 @@ export default {
   "AccountEditor.assetHint": "Сколько это стоит сегодня. Стоимость можно обновить в любой момент.",
   "AccountValue.titleAsset": "Обновить стоимость",
   "AccountValue.titleLiability": "Обновить остаток",
+  "AccountValue.close": "Закрыть",
   "AccountValue.assetHint":
     "Сколько это стоит сегодня. Меняется только баланс: ни доход, ни расход не записывается.",
   "AccountValue.liabilityHint":
@@ -2808,6 +2933,23 @@ export default {
     "many": "И ещё {count} категорий",
     "other": "И ещё {count} категории",
   },
+  "MoneyWidgets.monthTitle": "Расходы в этом месяце",
+  "MoneyWidgets.monthLoading": "Загружаем расходы этого месяца…",
+  "MoneyWidgets.monthError": "Не удалось загрузить расходы этого месяца.",
+  "MoneyWidgets.monthEmpty": "В этом месяце расходов пока нет",
+  "MoneyWidgets.monthSoFar": "К {date} вы потратили {amount}.",
+  "MoneyWidgets.monthLess":
+    "К {date} вы потратили {amount}, на {difference} меньше, чем к {previous}.",
+  "MoneyWidgets.monthMore":
+    "К {date} вы потратили {amount}, на {difference} больше, чем к {previous}.",
+  "MoneyWidgets.monthSame": "К {date} вы потратили {amount}, столько же, сколько к {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "К {date} вы потратили {amount}, на {difference} меньше, чем за весь {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "К {date} вы потратили {amount}, на {difference} больше, чем за весь {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "К {date} вы потратили {amount}, столько же, сколько за весь {month}.",
+  "MoneyWidgets.monthDay": "День месяца",
   "BudgetWidgets.title": "Бюджеты",
   "BudgetWidgets.loading": "Загружаем бюджеты…",
   "BudgetWidgets.error": "Не удалось загрузить бюджеты.",
@@ -3453,6 +3595,12 @@ export default {
   "Transactions.transfers": "Переводы",
   "Search.newTransfer": "Новый перевод",
   "Search.importStatement": "Импорт выписки",
+  "Transfers.count": {
+    "one": "{count} перевод",
+    "few": "{count} перевода",
+    "many": "{count} переводов",
+    "other": "{count} перевода",
+  },
   "Transfers.new": "Новый перевод",
   "Transfers.empty": "Нет переводов за эти даты",
   "Transfers.emptyHint":

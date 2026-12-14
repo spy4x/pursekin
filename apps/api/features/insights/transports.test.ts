@@ -330,15 +330,15 @@ for (const [via, open] of TRANSPORTS) {
       admin.shutdown()
     })
 
-    it("answers PROVIDER_FAILED for an HTTP 500, a timeout or a reply that is not JSON, keeps the count and never retries", async () => {
-      const failures: (() => Response)[] = [
-        () => new Response(`upstream echo: ${SECRET}`, { status: 500 }),
-        () => {
+    it("answers PROVIDER_FAILED for an HTTP 500, a timeout or a reply that is not JSON, logs the failure's code, keeps the count and never retries", async () => {
+      const failures: [string, () => Response][] = [
+        ["unavailable", () => new Response(`upstream echo: ${SECRET}`, { status: 500 })],
+        ["timeout", () => {
           throw new DOMException("The signal has been aborted", "TimeoutError")
-        },
-        () => completion("not json at all"),
+        }],
+        ["invalid-reply", () => completion("not json at all")],
       ]
-      for (const failure of failures) {
+      for (const [code, failure] of failures) {
         const s = stack({ reply: failure })
         const as = open(s, OWNER)
         const answer = await as.review()
@@ -351,6 +351,7 @@ for (const [via, open] of TRANSPORTS) {
         expect(JSON.stringify(answer)).not.toContain("upstream")
         expect(s.sent.length).toBe(1)
         expect(s.counter.household).toBe(1)
+        expect(s.logs).toContain(`insights.review: the AI provider call failed (${code})`)
         expect(s.logs.join(" ")).not.toContain(SECRET)
         expect(s.logs.join(" ")).not.toContain("upstream")
         as.shutdown()

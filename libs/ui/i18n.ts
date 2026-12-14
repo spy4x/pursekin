@@ -1,8 +1,8 @@
 /**
- * The translator Seed's own screens read. Inside an app it is the app's, from the nearest
+ * The translator the screens in `libs/ui` read. Inside an app it is the app's, from the nearest
  * `I18nContext`. Without a provider, as in a test that renders one screen, the preact-components
- * default knows no key and would show the keys themselves, so the screens fall back to Seed's
- * English catalog of their namespace instead.
+ * default knows no key and would show the keys themselves, so the screens fall back to their
+ * namespace's English catalog instead.
  *
  * Each namespace's English is built on first use, in a function of its own, so a bundle that never
  * draws an admin screen leaves the admin catalog out.

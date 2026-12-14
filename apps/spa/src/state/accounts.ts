@@ -24,8 +24,11 @@ export interface AccountItem {
    * before aliases existed, so read it as `account.aliases ?? []`.
    */
   aliases?: string[]
-  /** Derived by the server; a write's answer carries none, so the store keeps the one it had. */
-  balance?: number
+  /**
+   * Derived by the server; a write's answer carries none, so the store keeps the one it had.
+   * `null` when it is past the safe-integer range: kept as `null`, never replaced by a number.
+   */
+  balance?: number | null
   archivedAt: string | null
   isDefault: boolean
   /**
@@ -286,7 +289,8 @@ export function createAccountsStore(
 
   /** Puts `account` in the list in place of its old copy, keeping the balance the list had. */
   function keep(account: AccountItem, balance = byId.value.get(account.id)?.balance): AccountItem {
-    const kept = { ...account, balance: balance ?? account.startingBalance }
+    // Only a missing balance falls back: a `null` one is too large to show and stays so.
+    const kept = { ...account, balance: balance === undefined ? account.startingBalance : balance }
     accounts.value = sorted([kept, ...accounts.value.filter((other) => other.id !== account.id)])
     return kept
   }
@@ -331,6 +335,8 @@ export function createAccountsStore(
       // list's balance moves by the same amount.
       const balance = old?.balance === undefined
         ? account.startingBalance
+        : old.balance === null
+        ? null
         : old.balance - old.startingBalance + account.startingBalance
       const saved = keep(account, balance)
       form.value = toForm(saved)

@@ -24,9 +24,17 @@ import {
   NoGroup,
   type NotesGroup,
 } from "./notes-screen.tsx"
-import { type AccountRow, KindIcon, kindName, valueDateLine } from "./account-parts.tsx"
+import {
+  type AccountRow,
+  balanceColumn,
+  BalanceTooLarge,
+  KindIcon,
+  kindName,
+  valueDateLine,
+} from "./account-parts.tsx"
 import { AccountsTotal } from "./accounts-total.tsx"
-import { ACCOUNT_PATHS, type Navigate } from "./progressive.tsx"
+import { APP_HISTORY_IMPORT_KIND } from "@domain/transactions"
+import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
 import { PlanRefusalNotice } from "./plan-refusal.tsx"
@@ -124,6 +132,15 @@ export function AccountsScreen(props: AccountsScreenProps): JSX.Element {
             >
               {t.t(`Accounts.showDeleted`)}
             </DropdownItem>
+            {canWrite && (
+              <DropdownItem
+                href={IMPORT_PATHS.new(APP_HISTORY_IMPORT_KIND.id)}
+                navigate={navigate}
+                dataE2E="accounts-import-history"
+              >
+                {t.t(`Accounts.importHistory`)}
+              </DropdownItem>
+            )}
           </>
         )}
       />
@@ -173,14 +190,25 @@ function Live(props: Listed): JSX.Element {
           : t.t(`Accounts.emptyViewer`)}
         description={props.loading || !canWrite || hidden ? undefined : t.t(`Accounts.emptyHint`)}
         action={!props.loading && canWrite && !hidden && (
-          <Button
-            href={ACCOUNT_PATHS.new}
-            navigate={navigate}
-            variant="secondary"
-            data-e2e="account-new-empty"
-          >
-            {t.t(`Accounts.add`)}
-          </Button>
+          <div class="flex flex-col items-center gap-2">
+            <Button
+              href={ACCOUNT_PATHS.new}
+              navigate={navigate}
+              variant="secondary"
+              data-e2e="account-new-empty"
+            >
+              {t.t(`Accounts.add`)}
+            </Button>
+            {/* Someone moving from another app starts here, before any account exists. */}
+            <Link
+              href={IMPORT_PATHS.new(APP_HISTORY_IMPORT_KIND.id)}
+              navigate={navigate}
+              class="inline-flex min-h-11 items-center rounded-sm text-sm text-accent underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9"
+              data-e2e="accounts-import-history-empty"
+            >
+              {t.t(`Accounts.importHistoryEmpty`)}
+            </Link>
+          </div>
         )}
       />
     )
@@ -372,13 +400,18 @@ function Row(
           )}
         </div>
       </div>
-      <span class="shrink-0 text-end font-medium" data-e2e="account-balance">
-        <MoneyDisplay
-          amount={account.balance}
-          currency={account.currency}
-          decimals={amountDecimals(account.currency)}
-          tone="negative"
-        />
+      <span
+        class={`${balanceColumn(account.balance)} text-end font-medium`}
+        data-e2e="account-balance"
+      >
+        {account.balance === null ? <BalanceTooLarge /> : (
+          <MoneyDisplay
+            amount={account.balance}
+            currency={account.currency}
+            decimals={amountDecimals(account.currency)}
+            tone={account.kind === AccountKind.LIABILITY ? `plain` : `negative`}
+          />
+        )}
       </span>
       {children && <div class="relative -my-2 -me-2 shrink-0">{children}</div>}
     </li>

@@ -9,6 +9,7 @@ import {
   type LedgerCategory,
   type LedgerRow,
   summarizeLedger,
+  summarizeLedgerDays,
   summarizeLedgerMonths,
   type Transaction,
   TRANSACTION_EVENTS,
@@ -402,6 +403,16 @@ export class PostgresTransactionRepository implements TransactionRepository {
     const { rows, categories } = await this.ledgerRows(groupId, currency, from, to)
     const rate = await this.ratesOf(rows, currency, from, to)
     return await summarizeLedgerMonths(rows, categories, { currency, from, to }, rate)
+  }
+
+  /**
+   * {@link ledger} for each day from `from` to `to`, from one read of the entries and one of the
+   * rates: {@link summarizeLedgerDays} cuts the sums into days.
+   */
+  async ledgerDays(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]> {
+    const { rows, categories } = await this.ledgerRows(groupId, currency, from, to)
+    const rate = await this.ratesOf(rows, currency, from, to)
+    return await summarizeLedgerDays(rows, categories, { currency, from, to }, rate)
   }
 
   /**

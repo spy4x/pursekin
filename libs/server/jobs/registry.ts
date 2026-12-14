@@ -93,6 +93,12 @@ import {
   telegramNotificationJob,
 } from "./telegram-notification.ts"
 import {
+  WEEKLY_DIGEST_MAIL_JOB,
+  WEEKLY_DIGEST_SCHEDULE_JOB,
+  weeklyDigestMailJob,
+  weeklyDigestScheduleJob,
+} from "./weekly-digest-mail.ts"
+import {
   SUBSCRIBER_CONFIRM_MAIL_JOB,
   SUBSCRIBER_SEND_ISSUE_JOB,
   SUBSCRIBER_WELCOME_MAIL_JOB,
@@ -143,6 +149,11 @@ export interface JobDeps {
    * the imports offer no notes kind, and a new account gets no welcome note.
    */
   notes?: NotesSetup
+  /**
+   * The server's AI provider by name (`readAiProviderName`), `null` or left out for none. The
+   * import read's question for a CSV's columns names it, so the page offers the AI read.
+   */
+  aiProvider?: string | null
 }
 
 /**
@@ -380,6 +391,20 @@ export const JOBS: readonly JobDefinition[] = [
         log: mail.log,
       }),
   }),
+  // Claims each due digest and moves it a week on in one transaction: a rerun queues nothing.
+  defineJob({
+    kind: WEEKLY_DIGEST_SCHEDULE_JOB,
+    label: `Queue due weekly digests`,
+    repeat: { cron: `5 * * * *` },
+    handler: ({ sql }) => weeklyDigestScheduleJob({ sql }),
+  }),
+  defineJob({
+    kind: WEEKLY_DIGEST_MAIL_JOB,
+    label: `Weekly digest email`,
+    sendsMail: true,
+    about: { userIn: `weekly_digests` },
+    handler: ({ sql, mail, subscribers }) => weeklyDigestMailJob({ sql, ...mail, subscribers }),
+  }),
   ...[BillingNoticeKind.TrialEnding, BillingNoticeKind.PaymentFailed, BillingNoticeKind.PlanEnding]
     .map((notice) =>
       defineJob({
@@ -505,7 +530,8 @@ export const JOBS: readonly JobDefinition[] = [
     kind: IMPORT_READ_JOB,
     label: `Read an imported file`,
     about: { userIn: `imports` },
-    handler: ({ sql, notes = NOTES_ON }) => importReadJob(sql, importKinds(notes)),
+    handler: ({ sql, notes = NOTES_ON, aiProvider = null }) =>
+      importReadJob(sql, importKinds(notes, aiProvider)),
   }),
   defineJob({
     kind: IMPORT_COMMIT_JOB,

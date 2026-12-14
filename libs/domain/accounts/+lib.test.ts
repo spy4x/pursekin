@@ -268,6 +268,10 @@ describe("an account in an export file", () => {
     expect(() => parseAccountExportEntry({ ...entry, currency: "vnd" })).toThrow()
   })
 
+  it("trims the name of an imported account", () => {
+    expect(parseAccountExportEntry({ ...entry, name: "  Wallet  " }).name).toBe("Wallet")
+  })
+
   it("reads an older entry without aliases, and cleans and counts the aliases of a newer one", () => {
     expect(parseAccountExportEntry(entry).aliases).toBeUndefined()
     expect(parseAccountExportEntry({ ...entry, aliases: [" Card", "card", ""] }).aliases)
@@ -454,6 +458,23 @@ describe("the household total in its base currency", () => {
     expect(total.amount).toBeNull()
     expect(total.tooLarge).toBe(true)
   })
+
+  it("gives no number when an account's balance is too large to give, never leaving it out (#617)", () => {
+    // `null` is a balance the server could not give as a number: its entries sum past the bound.
+    const total = householdTotal(
+      [{ currency: "USD", balance: null }, { currency: "EUR", balance: 1_00 }],
+      "EUR",
+      rates,
+    )
+
+    expect(total).toMatchObject({
+      amount: null,
+      tooLarge: true,
+      leftOut: [],
+      assets: null,
+      debts: null,
+    })
+  })
 })
 
 describe("the household total with coins at today's price", () => {
@@ -631,6 +652,14 @@ describe("setting an asset's or a liability's value", () => {
     })
     expect(startingBalanceFor({ startingBalance: -Number.MAX_SAFE_INTEGER, balance: 0 }, -1))
       .toBeNull()
+  })
+
+  it("counts exactly from a balance past the safe range, so its value can still be set (#617)", () => {
+    // The bound plus 1000, as entries can sum to; a number would round it.
+    const huge = { ...flat, startingBalance: Number.MAX_SAFE_INTEGER, balance: 9007199254741991n }
+    expect(revaluedStartingBalance(huge, 5_000)).toBe(4_000)
+    expect(codeOf(() => revaluedStartingBalance({ ...huge, balance: -huge.balance }, 0)).code)
+      .toBe("INVALID_REQUEST")
   })
 
   it("refuses an archived account and every kind but an asset and a liability", () => {

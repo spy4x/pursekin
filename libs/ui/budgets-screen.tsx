@@ -100,6 +100,12 @@ export interface BudgetsScreenProps {
   saving: boolean
   actions?: BudgetActions
   navigate?: Navigate
+  /**
+   * Whether the month stepper's single keys (`[`, `]` and `.`) work: the app passes its
+   * single-keys setting. Only then does the stepper bind them and show their hints. Left out, no
+   * key is bound or shown.
+   */
+  singleKeys?: boolean
 }
 
 /**
@@ -172,6 +178,7 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
       timeZone={props.timeZone}
       // `t` opens a new transaction everywhere in the app, so this month is `.` here.
       currentHotkey="."
+      singleKeys={props.singleKeys ?? false}
     />
   )
   if (!group) {

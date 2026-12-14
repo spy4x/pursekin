@@ -95,26 +95,6 @@ export default {
   "NewsletterOff.lead":
     "想了解 {site} 的更新，可以在 GitHub 上关注它的版本发布，或者看看它现在能做什么。",
   "NewsletterOff.releases": "GitHub 上的版本发布",
-  "Architecture.webApp": "Web 应用",
-  "Architecture.website": "网站",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "Worker",
-  "Architecture.mail": "邮件、推送",
-  "Architecture.webAppNote": "Preact，运行在浏览器中",
-  "Architecture.websiteNote": "Preact，运行在服务端",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "每一次更改",
-  "Architecture.workerNote": "耗时的工作",
-  "Architecture.mailNote": "以及清理",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "事件，同一事务",
-  "Architecture.caption": "全部运行在一台服务器上，由 Traefik 统一入口，搭配 Valkey 和 Grafana",
-  "Architecture.captionTop": "全部运行在一台服务器上，由 Traefik 统一入口，",
-  "Architecture.captionBottom": "搭配 Valkey 和 Grafana",
-  "Architecture.label":
-    "Seed 的整体结构：Web 应用和网站调用 API，API 把每一次更改及其事件写入 Postgres，Worker 根据这些事件发送邮件和推送。所有服务都运行在一台服务器上。",
   "Home.title": "Pursekin：支持多币种的家庭记账软件，可自托管",
   "Home.description":
     "免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币。可部署在自己的服务器上；付费云服务稍后推出。目前正在重写。",
@@ -275,8 +255,6 @@ export default {
   "FeatureImport.fact3": "每一行按收款方自动带出分类，其他账户里对应的一笔会变成转账",
   "FeatureImport.fact4": "一次撤销即可移除整次导入",
   "FeatureImport.notYetPdf": "PDF 对账单，以及 Pursekin 不认识的银行格式",
-  "FeatureImport.notYetHistory": "从 Firefly III、YNAB 或 Actual Budget 迁移历史记录",
-  "FeatureImport.notYetPhoneApps": "Wallet、Toshl、Spendee 等手机应用导出的 CSV",
   "FeatureImport.code": "阅读对账单导入的代码",
   "FeatureDeploy.nav": "自托管",
   "FeatureDeploy.title": "运行在你自己的服务器上",
@@ -317,20 +295,6 @@ export default {
     "按 T 再按 Enter 即可添加一笔交易。随后按 Ctrl+K，无论输入拼错的词、西里尔字母的词，还是用错键盘布局打出的词，都能找到同一笔酒店付款，再按 Enter 打开。",
   "Loops.shortcutsCaption":
     "按 T 添加交易，按 Ctrl+K（Mac 上为 ⌘K）查找交易。搜索能容忍拼写错误、西里尔字母和用错的键盘布局。",
-  "Outbox.change": "更改",
-  "Outbox.changeNote": "一条笔记、一位成员",
-  "Outbox.event": "它的事件",
-  "Outbox.eventNote": "outbox 中的一行",
-  "Outbox.workerNote": "消费 outbox",
-  "Outbox.mail": "邮件",
-  "Outbox.mailNote": "验证码、通知",
-  "Outbox.push": "推送",
-  "Outbox.pushNote": "手机、桌面",
-  "Outbox.live": "实时",
-  "Outbox.liveNote": "其他标签页",
-  "Outbox.label":
-    "Outbox 模式：更改及其事件在同一个数据库事务中写入；Worker 读取事件，然后发送邮件、推送通知，并向其他标签页发送实时更新。",
-  "Outbox.transaction": "同一事务：要么都保存，要么都不保存",
   "Blog.title": "博客",
   "Blog.intro": "我们在做什么，以及一路上学到了什么。",
   "Blog.rssLabel": "订阅博客的 RSS",
@@ -635,7 +599,7 @@ export default {
     "会。它会记住你为每个收款方选的分类，下次遇到同一收款方时自动建议。导入前，任何一行的分类都可以修改。",
   "FeaturePageImport.historyQuestion": "能从 Firefly III、YNAB 或 Actual Budget 迁移历史记录吗？",
   "FeaturePageImport.historyAnswer":
-    "还不能。目前一次只能导入一个账户的银行对账单。导入这些应用导出数据的页面还在路上。",
+    "可以。在账户页面打开三点菜单，选择“从其他应用导入”。它接受 Firefly III、YNAB、Actual Budget、Wallet by BudgetBakers、Toshl、Spendee、Cashew 或 Zenmoney 的导出文件，连同其中的账户、分类和转账。",
   "FeaturePageImport.pdfQuestion": "可以导入 PDF 对账单吗？",
   "FeaturePageImport.pdfAnswer":
     "不能。Pursekin 不接受 PDF，需要银行导出的 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 文件。",
@@ -663,6 +627,7 @@ export default {
   "Alternative.selfHost": "阅读自托管指南",
   "Alternative.all": "所有对比",
   "Alternative.notify": "云服务尚未开放。<notify>开放时通知我</notify>",
+  "Alternative.sources": "来源",
   "AlternativeYnab.title": "YNAB 多币种替代方案",
   "AlternativeYnab.description":
     "YNAB 每个预算计划只能用一种货币。Pursekin 的账户支持任意币种，有汇率的币种会汇总成一个总额。",
@@ -685,11 +650,11 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB 价格",
   "AlternativeYnab.method":
     "关于 YNAB 的每条事实都来自 YNAB 自己的网站，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeYnab.fit": "Pursekin 没有自动银行同步，没有信封预算，也还没有导入银行对账单的界面。",
+  "AlternativeYnab.fit": "Pursekin 没有自动银行同步，也没有信封预算。",
   "AlternativeYnab.better":
     "如果你只用一种货币做预算，就继续用 <ynab>YNAB</ynab>。如果想要可以自己托管的免费信封预算，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
-    "Pursekin 应用里还没有导入 YNAB 导出文件的界面，所以现在无法通过应用把你的历史记录迁移过来。如果你很看重历史记录，就先继续用 YNAB 吧。",
+    "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeYnab.currenciesQuestion": "YNAB 支持多币种吗？",
   "AlternativeYnab.currenciesAnswer":
     "同一个预算计划里不支持。YNAB 的价格页面说明，不能在单个支出计划中同时使用多种货币，它的帮助文档也建议每种货币单独建一个预算。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
@@ -698,7 +663,7 @@ export default {
     "可以。Pursekin 家庭里的每个人都用自己的账号和角色登录，看到同样的账户。YNAB Together 同样不需要共用密码。",
   "AlternativeYnab.dataQuestion": "能把 YNAB 的数据搬到 Pursekin 吗？",
   "AlternativeYnab.dataAnswer":
-    "暂时无法通过应用迁移。Pursekin 应用目前还没有导入 YNAB 导出文件的界面。",
+    "可以。在 YNAB 中导出预算或某个账户的交易记录，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
   "AlternativeYnab.costQuestion": "两者各要多少钱？",
   "AlternativeYnab.costAnswer":
     "YNAB 每年 $109，适用税费另计。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
@@ -731,12 +696,11 @@ export default {
   "AlternativeActual.sourceReadme": "Actual Budget README",
   "AlternativeActual.method":
     "关于 Actual Budget 的每条事实都来自 Actual Budget 自己的网站、文档或代码仓库，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeActual.fit":
-    "Pursekin 没有信封预算，也没有自动银行同步，还没有导入银行对账单的界面，而且需要服务器才能运行。",
+  "AlternativeActual.fit": "Pursekin 没有信封预算，也没有自动银行同步，而且需要服务器才能运行。",
   "AlternativeActual.better":
     "如果你想用一种货币做信封预算，就继续用 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeActual.moving":
-    "Pursekin 应用里还没有导入 Actual Budget 导出文件的界面，所以现在无法通过应用把你的历史记录迁移过来。如果你很看重历史记录，就先继续用 Actual Budget 吧。",
+    "你可以把 Actual Budget 的历史记录带过来。在 Actual Budget 的设置中把数据导出为 zip 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。这个导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeActual.currenciesQuestion": "Actual Budget 支持多币种吗？",
   "AlternativeActual.currenciesAnswer":
     "暂时不支持。它的文档说明目前不支持多币种，有人正在开发这项功能，并介绍了一种借助规则模板的实验性变通方案。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
@@ -745,7 +709,7 @@ export default {
     "不是。Pursekin 应用目前没有信封预算。如果需要信封预算，就继续用 Actual Budget。",
   "AlternativeActual.dataQuestion": "能把 Actual Budget 的数据搬到 Pursekin 吗？",
   "AlternativeActual.dataAnswer":
-    "暂时无法通过应用迁移。Pursekin 应用目前还没有导入 Actual Budget 导出文件的界面。",
+    "可以。在 Actual Budget 的设置中导出数据，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
   "AlternativeActual.costQuestion": "两者各要多少钱？",
   "AlternativeActual.costAnswer":
     "两者都可免费自托管。Actual Budget 采用 MIT 许可证，Pursekin 采用 AGPL-3.0。Pursekin 的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
@@ -774,12 +738,11 @@ export default {
   "AlternativeFirefly.sourceImporter": "Firefly III 文档：导入数据",
   "AlternativeFirefly.method":
     "关于 Firefly III 的每条事实都来自 Firefly III 自己的文档或 README，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeFirefly.fit":
-    "Pursekin 不是复式记账软件，没有自动银行同步，目前也还不能导入银行对账单。",
+  "AlternativeFirefly.fit": "Pursekin 不是复式记账软件，也没有自动银行同步。",
   "AlternativeFirefly.better":
     "如果需要复式记账，就继续用 <firefly>Firefly III</firefly>，或者看看 <gnucash>GnuCash</gnucash>、<beancount>Beancount</beancount> 或 <hledger>hledger</hledger>。如果你想要一款形态和 Pursekin 相近的开源应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeFirefly.moving":
-    "Pursekin 目前还不能导入 Firefly III 的导出文件，所以现在无法把你的历史记录迁移到应用中。如果你很看重历史记录，就先继续用 Firefly III 吧。",
+    "你可以把 Firefly III 的历史记录带过来。在 Firefly III 中把交易导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入，每笔金额保留原来的货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeFirefly.loginQuestion": "我和伴侣能各用自己的账号使用 Firefly III 吗？",
   "AlternativeFirefly.loginAnswer":
     "目前不能。Firefly III 的常见问题里说，每个账本只绑定一个用户，所以两个人只能共用一个用户名和密码；共享模式在计划中。在 Pursekin 里，你们每人用自己的账号和角色登录，看到同样的账户。",
@@ -788,7 +751,7 @@ export default {
     "不是。在 Pursekin 里，账户存放资金，分类说明钱为什么流动，转账是一条有两端的记录。如果需要复式记账，就继续用 Firefly III，或者试试 GnuCash、Beancount 或 hledger。",
   "AlternativeFirefly.dataQuestion": "能把 Firefly III 的数据搬到 Pursekin 吗？",
   "AlternativeFirefly.dataAnswer":
-    "暂时不行。目前无法在 Pursekin 应用中导入 Firefly III 的导出文件。",
+    "可以。在 Firefly III 中把交易导出为 CSV 文件，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
   "AlternativeFirefly.costQuestion": "两者各要多少钱？",
   "AlternativeFirefly.costAnswer":
     "两者都基于 AGPL-3.0，可免费自托管。根据 Firefly III 的常见问题，它的作者不提供托管版本。Pursekin 的云服务将是付费套餐。",
@@ -825,8 +788,7 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch 价格",
   "AlternativeMonarch.method":
     "关于 Monarch Money 的每条信息都来自 Monarch 的帮助中心、价格页面或服务条款，并在对应行中附有链接。Pursekin 的各行只列出应用里现在就能用的功能。我们每三个月重新核对一次每一行，只有那时才更新日期。发现有过时的信息？请写信到 <mail>{email}</mail>。",
-  "AlternativeMonarch.fit":
-    "Pursekin 没有自动银行同步，没有投资跟踪，也还没有导入银行对账单的界面。",
+  "AlternativeMonarch.fit": "Pursekin 没有自动银行同步，也没有投资跟踪。",
   "AlternativeMonarch.better":
     "如果你住在美国或加拿大，想在一个应用里管理银行同步和投资，就继续用 <monarch>Monarch Money</monarch>。如果你想找一款和 Pursekin 类似的开源记账应用，<sure>Sure</sure> 最接近：同样采用 AGPL-3.0，也可以用 Docker 自托管。",
   "AlternativeMonarch.moving":
@@ -842,6 +804,241 @@ export default {
   "AlternativeMonarch.costQuestion": "两者各要多少钱？",
   "AlternativeMonarch.costAnswer":
     "Monarch 的 Core 套餐每年 $99.99 或每月 $14.99，Plus 套餐每年 $199.99。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+  "AlternativeCopilot.title": "适合 Android 和欧洲用户的 Copilot Money 替代方案",
+  "AlternativeCopilot.description":
+    "Copilot Money 只支持 Apple 设备和美国银行，只用美元。Pursekin 能在 Android 上用，欧洲和英国都能用，账户支持任意币种。",
+  "AlternativeCopilot.h1": "适合 Android、欧洲和英国用户的 Copilot Money 替代方案",
+  "AlternativeCopilot.answer":
+    "如果你住在美国，用的是美国的银行，用 iPhone 或 Mac，又想要自动银行同步和投资跟踪，就继续用 Copilot Money。如果你用 Android，住在欧洲或英国，或者你家的钱分布在多种货币里，又想看到一个总额，就选 Pursekin。",
+  "AlternativeCopilot.rowAndroid": "支持 Android",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot：提供 iPhone、iPad 和 Mac 应用，以及专为桌面浏览器设计的网页版。Pursekin：在 Android 上通过浏览器使用；Google Play 应用尚未上线。",
+  "AlternativeCopilot.rowEurope": "在欧洲和英国可用",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot：仅支持美国银行，且只在美国 App Store 上架。Pursekin：可在任何地方自托管；云服务尚未开放。",
+  "AlternativeCopilot.rowCurrencies": "多种货币的账户",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot 只支持美元。",
+  "AlternativeCopilot.rowTotal": "换算成一种主货币的总额",
+  "AlternativeCopilot.rowTotalNote": "Copilot 不会换算任何外币交易。",
+  "AlternativeCopilot.rowLogins": "家里每个人都用自己的账号登录",
+  "AlternativeCopilot.rowLoginsNote": "Copilot：你和最多另外两人，不额外收费。",
+  "AlternativeCopilot.rowBankSync": "自动银行同步",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot：仅限美国金融机构，通过 Plaid、Mastercard、MX 和 Akoya。",
+  "AlternativeCopilot.rowInvestments": "投资持仓及其收益表现",
+  "AlternativeCopilot.rowOpenSource": "开源，可免费自托管",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Copilot 的服务条款禁止对其进行逆向工程或反编译。",
+  "AlternativeCopilot.rowPrice": "每年费用低于 $50",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin：可免费自托管；云服务将每年 $40，目前尚未开放。Copilot：限时优惠每年 $109（原价 $119），或每月 $18。",
+  "AlternativeCopilot.sourceWeb": "Copilot 帮助：网页版常见问题",
+  "AlternativeCopilot.sourceCurrencies": "Copilot 帮助：国际货币",
+  "AlternativeCopilot.sourceHouseholds": "Copilot 帮助：家庭",
+  "AlternativeCopilot.sourceData": "Copilot 帮助：你的财务数据",
+  "AlternativeCopilot.sourceSite": "Copilot 官网",
+  "AlternativeCopilot.sourceTerms": "Copilot 服务条款",
+  "AlternativeCopilot.sourcePricing": "Copilot 价格",
+  "AlternativeCopilot.method":
+    "关于 Copilot Money 的每条信息都来自 Copilot 的官网、帮助中心、价格页面或服务条款，并在对应行中附有链接。Pursekin 的各行只列出应用里现在就能用的功能。我们每三个月重新核对一次每一行，只有那时才更新日期。发现有过时的信息？请写信到 <mail>{email}</mail>。",
+  "AlternativeCopilot.fit": "Pursekin 没有自动银行同步，也没有投资跟踪。",
+  "AlternativeCopilot.better":
+    "如果你住在美国，用的是 Apple 设备，想在一个应用里管理银行同步和投资，就继续用 <copilot>Copilot Money</copilot>。如果你想找一款和 Pursekin 类似的开源记账应用，<sure>Sure</sure> 最接近：同样采用 AGPL-3.0，也可以用 Docker 自托管。",
+  "AlternativeCopilot.moving":
+    "Pursekin 目前还不能导入 Copilot 的导出文件，所以现在无法把你的历史记录迁移到应用中。如果你很看重历史记录，就先继续用 Copilot 吧。",
+  "AlternativeCopilot.androidQuestion": "Copilot Money 有 Android 版吗？",
+  "AlternativeCopilot.androidAnswer":
+    "没有。Copilot 的帮助中心说，它支持 Mac、iPad、iPhone 和网页版，而网页版是为桌面浏览器设计的。Pursekin 可以在 Android 的浏览器中运行；它的 Google Play 应用尚未上线。",
+  "AlternativeCopilot.europeQuestion": "Copilot Money 在欧洲或英国能用吗？",
+  "AlternativeCopilot.europeAnswer":
+    "不能。Copilot 的帮助中心说，它只支持美国的金融机构，也只在美国 App Store 上架。Pursekin 部署在哪里都能运行；它的云服务尚未开放。",
+  "AlternativeCopilot.currenciesQuestion": "Copilot Money 支持多种货币吗？",
+  "AlternativeCopilot.currenciesAnswer":
+    "不支持。Copilot 的帮助中心说，它只支持美元，也不会换算外币交易。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
+  "AlternativeCopilot.dataQuestion": "我能把 Copilot 的数据迁移到 Pursekin 吗？",
+  "AlternativeCopilot.dataAnswer": "暂时不行。目前 Pursekin 还不能导入 Copilot 的导出文件。",
+  "AlternativeCopilot.costQuestion": "两者各要多少钱？",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money 每月 $18，或限时优惠每年 $109（原价 $119）。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+  "AlternativeMaybe.title": "Maybe Finance 替代方案：Sure 与 Pursekin",
+  "AlternativeMaybe.description":
+    "Maybe Finance 已归档停更，社区分支 Sure 接手继续开发，Pursekin 是另一款可自托管的选择。带来源和核对日期的事实并排对比。",
+  "AlternativeMaybe.h1": "Maybe Finance 的替代方案：社区分支 Sure，还是 Pursekin",
+  "AlternativeMaybe.answer":
+    "如果你用过 Maybe Finance，想继续用同一款应用，就选 Sure：它是 Maybe 的社区分支，有银行同步、投资账户和 AI 助手。如果你更愿意导入银行对账单文件而不是直接连接银行，想用一款记账应用管好家里的日常收支，不管涉及几种货币，就选 Pursekin。",
+  "AlternativeMaybe.movingTitle": "从 Maybe Finance 或 Sure 迁移",
+  "AlternativeMaybe.rowFork": "基于 Maybe Finance 的代码",
+  "AlternativeMaybe.rowForkNote":
+    "Sure 是 Maybe Finance 的社区分支，Maybe Finance 的代码仓库已归档。Pursekin 是一款独立的应用。",
+  "AlternativeMaybe.rowMaintained": "仍在积极维护",
+  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+  "AlternativeMaybe.rowOpenSource": "开源，可免费自托管",
+  "AlternativeMaybe.rowOpenSourceNote":
+    "不分高下：两者都采用 AGPL-3.0。Sure 用 Docker 运行，Pursekin 用 Docker Compose 运行。",
+  "AlternativeMaybe.rowTotalNote": "Sure 换算成家庭的首选货币。Pursekin 会标出缺少汇率的货币。",
+  "AlternativeMaybe.rowBankSyncNote":
+    "Sure：支持 Plaid（美国和欧盟）、SimpleFIN、Enable Banking（测试版）、面向英国银行的 TrueLayer（alpha 版）等。只有管理员可以设置银行连接。",
+  "AlternativeMaybe.rowInvestments": "投资账户及其持仓",
+  "AlternativeMaybe.rowInvestmentsNote": "Sure 还会记录每项持仓的成本。",
+  "AlternativeMaybe.rowAssistant": "能回答你财务问题的 AI 助手",
+  "AlternativeMaybe.rowAssistantNote": "Sure：使用你自己配置的 AI 服务商。",
+  "AlternativeMaybe.sourceReleases": "Sure 版本发布",
+  "AlternativeMaybe.sourceAi": "Sure 文档：AI 助手",
+  "AlternativeMaybe.method":
+    "关于 Sure 的每条事实都来自 Sure 自己的代码仓库，并在对应行中附有链接；关于 Maybe Finance 的每条事实都来自 Maybe 已归档的仓库。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
+  "AlternativeMaybe.fit": "Pursekin 没有自动银行同步，不跟踪投资，也没有 AI 助手。",
+  "AlternativeMaybe.better":
+    "如果你用过 Maybe Finance，想保留它的功能，就选 <sure>Sure</sure>：它是 Maybe 代码的社区分支，同样采用 AGPL-3.0，也用 Docker 自托管，有银行同步、投资账户和 AI 助手。",
+  "AlternativeMaybe.moving":
+    "Pursekin 暂时还不能导入 Maybe Finance 或 Sure 的导出文件，所以目前无法把你在 Maybe 里的历史记录迁移到应用中。如果你很看重历史记录，现在选 Sure 更稳妥。",
+  "AlternativeMaybe.maintainedQuestion": "Maybe Finance 还在维护吗？",
+  "AlternativeMaybe.maintainedAnswer":
+    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+  "AlternativeMaybe.sureQuestion": "Sure 是什么？它和 Pursekin 有什么不同？",
+  "AlternativeMaybe.sureAnswer":
+    "Sure 是 Maybe Finance 的社区分支，同样采用 AGPL-3.0 许可证。它通过 Plaid、SimpleFIN 等服务商连接银行，能跟踪投资账户，还有 AI 助手。这些 Pursekin 都没有，它改为读取你的银行对账单文件。两者都支持多种货币的账户，也都让家里每个人用自己的账号登录。",
+  "AlternativeMaybe.dataQuestion": "我能把 Maybe Finance 或 Sure 的数据迁移到 Pursekin 吗？",
+  "AlternativeMaybe.dataAnswer":
+    "暂时不行。目前 Pursekin 还不能导入 Maybe Finance 或 Sure 的导出文件。",
+  "AlternativeMaybe.costQuestion": "两者各要多少钱？",
+  "AlternativeMaybe.costAnswer":
+    "两者都基于 AGPL-3.0，可免费自托管。Pursekin 的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+  "AlternativeZenmoney.title": "开源的 Zenmoney 替代品",
+  "AlternativeZenmoney.description":
+    "Zenmoney 与 Pursekin 对比：银行同步、应用、电脑、货币和价格。每条事实都有来源和核对日期，也说明何时留在 Zenmoney 更好。",
+  "AlternativeZenmoney.h1": "适合多币种家庭的 Zenmoney 替代品",
+  "AlternativeZenmoney.answer":
+    "如果你想让银行自动同步，无论在俄罗斯还是国外，并想要 App Store 或 Google Play 上的应用，就继续用 Zenmoney。如果你家的钱分布在多种货币中，每个人用自己的账号登录，而且你想在自己的服务器上用开源记账工具，并把 Zenmoney 的历史记录导入进来，就选 Pursekin。",
+  "AlternativeZenmoney.rowBankSyncNote":
+    "Zenmoney：免费方案可同步俄语区的银行（面向企业的银行除外）；欧洲银行需要付费方案。",
+  "AlternativeZenmoney.rowApps": "App Store 和 Google Play 上的应用",
+  "AlternativeZenmoney.rowAppsNote": "Pursekin：应用商店里还没有，可以从手机浏览器安装。",
+  "AlternativeZenmoney.rowComputer": "能在电脑的浏览器中使用",
+  "AlternativeZenmoney.rowComputerNote": "Zenmoney 的网页版也能导入和导出你的交易。",
+  "AlternativeZenmoney.rowAssistantNote": "Zenmoney：订阅后可连接 ChatGPT 或 Claude。",
+  "AlternativeZenmoney.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Zenmoney 的用户协议禁止反编译其应用。",
+  "AlternativeZenmoney.sourceSite": "Zenmoney 官网",
+  "AlternativeZenmoney.sourceWeb": "Zenmoney 网页版",
+  "AlternativeZenmoney.sourceAi": "Zenmoney：AI 助手",
+  "AlternativeZenmoney.sourceAgreement": "Zenmoney 用户协议",
+  "AlternativeZenmoney.method":
+    "关于 Zenmoney 的每条事实都来自 Zenmoney 自己的官网、网页版或用户协议，并在对应行中附有链接。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
+  "AlternativeZenmoney.fit":
+    "Pursekin 适合资金分布在多种货币、想在自己的服务器上使用开源记账工具的家庭。它没有自动银行同步，应用商店里暂时还没有应用，也没有 AI 助手。",
+  "AlternativeZenmoney.better":
+    "如果你想让银行自动同步，就继续用 <zenmoney>Zenmoney</zenmoney>：它的免费方案已能同步俄语区的银行，付费方案再加上欧洲银行，应用也在 App Store 和 Google Play 上架。<coinkeeper>CoinKeeper</coinkeeper> 也能从 Sberbank、T-Bank 等俄罗斯银行导入交易，但仅限付费的 Platinum 方案。",
+  "AlternativeZenmoney.moving":
+    "你可以把 Zenmoney 的历史记录带过来。在 Zenmoney 中把交易导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入，每笔金额保留原来的货币。<import>进一步了解如何导入历史记录</import>。",
+  "AlternativeZenmoney.computerQuestion": "能在电脑上用 Pursekin 吗？",
+  "AlternativeZenmoney.computerAnswer":
+    "能。Pursekin 在电脑或手机的浏览器中运行，从浏览器安装后还能离线打开。Zenmoney 也有网页版。",
+  "AlternativeZenmoney.abroadQuestion": "Pursekin 支持俄罗斯以外的银行吗？",
+  "AlternativeZenmoney.abroadAnswer":
+    "Pursekin 不连接任何银行，无论是俄罗斯的还是其他地方的。你从银行下载 CSV、OFX、QIF、CAMT.053 或 MT940 格式的对账单再导入，所以只要银行提供对账单就能用。Zenmoney 的免费方案可同步俄语区的银行，付费方案可同步欧洲银行。",
+  "AlternativeZenmoney.dataQuestion": "能把 Zenmoney 的数据带到 Pursekin 吗？",
+  "AlternativeZenmoney.dataAnswer":
+    "可以。在 Zenmoney 中把交易导出为 CSV 文件，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
+  "AlternativeZenmoney.versusQuestion": "Zenmoney 还是 CoinKeeper？",
+  "AlternativeZenmoney.versusAnswer":
+    "两者都有 iPhone 和 Android 应用以及免费方案。Zenmoney 的免费方案可同步俄语区的银行（面向企业的银行除外），付费方案再加上欧洲银行。CoinKeeper 在付费的 Platinum 方案中从它列出的俄罗斯银行导入交易；Platinum PLUS 还能读取银行的 PDF 对账单或截图，最多五人可以共用一个预算。如果你想免费同步银行，或者住在俄罗斯以外，Zenmoney 更合适。如果你想在自己的服务器上用一个能管理全家各种货币的开源记账工具，就选 Pursekin。",
+  "AlternativeZenmoney.costAnswer":
+    "Zenmoney 免费，免费方案已能同步俄语区的银行。订阅再加上欧洲银行，在不同国家价格略有不同。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+  "AlternativeCoinkeeper.title": "能在电脑上用的 CoinKeeper 替代品",
+  "AlternativeCoinkeeper.description":
+    "CoinKeeper 与 Pursekin 对比：俄罗斯银行导入、应用、电脑、货币、家庭和价格。每条事实都有来源和核对日期。",
+  "AlternativeCoinkeeper.h1": "适合电脑和多种货币的 CoinKeeper 替代品",
+  "AlternativeCoinkeeper.answer":
+    "如果你用的是 Sberbank、T-Bank 或其他 CoinKeeper 能导入的俄罗斯银行，并想要它的 iPhone 和 Android 应用，就继续用 CoinKeeper。如果你的钱存在俄罗斯以外的银行或分布在多种货币中，你想在电脑上免费记账，并想找一个在自己服务器上运行的开源记账工具，就选 Pursekin。",
+  "AlternativeCoinkeeper.rowBankSyncNote":
+    "CoinKeeper：付费 Platinum 方案支持 Sberbank、VTB、Gazprombank、Alfa-Bank、T-Bank、Raiffeisen、Ozon Bank 和 Yandex Pay。Platinum PLUS 还能读取银行的 PDF 对账单或截图。",
+  "AlternativeCoinkeeper.rowComputerNote":
+    "CoinKeeper：付费 Platinum 方案提供网页版，桌面应用已宣布推出。",
+  "AlternativeCoinkeeper.rowCurrenciesNote": "CoinKeeper：免费方案的账户和货币数量不限。",
+  "AlternativeCoinkeeper.rowTotalNote":
+    "CoinKeeper 按 Yahoo Finance 的每日汇率换算。Pursekin 会列出它没有汇率的每种货币。",
+  "AlternativeCoinkeeper.rowLoginsNote":
+    "CoinKeeper：Platinum PLUS 最多五人，每人有自己的账户，并共用一个预算。",
+  "AlternativeCoinkeeper.rowAssistantNote":
+    "CoinKeeper：属于 Platinum PLUS 方案。可在 iOS 应用和 Telegram 机器人中用语音添加交易，文字输入在这两处和网页版中都可以。",
+  "AlternativeCoinkeeper.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。CoinKeeper 的许可协议禁止反编译其服务。",
+  "AlternativeCoinkeeper.sourceSite": "CoinKeeper 官网",
+  "AlternativeCoinkeeper.sourcePricing": "CoinKeeper 方案",
+  "AlternativeCoinkeeper.sourceFaq": "CoinKeeper：常见问题",
+  "AlternativeCoinkeeper.sourceCurrencies": "CoinKeeper 帮助：货币",
+  "AlternativeCoinkeeper.sourceTerms": "CoinKeeper 许可协议",
+  "AlternativeCoinkeeper.method":
+    "关于 CoinKeeper 的每条事实都来自 CoinKeeper 自己的官网、帮助中心或许可协议，并在对应行中附有链接。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
+  "AlternativeCoinkeeper.better":
+    "如果你用的是 Sberbank、T-Bank 或其他俄罗斯银行，就继续用 <coinkeeper>CoinKeeper</coinkeeper>：它的 Platinum 方案可以从这些银行导入交易，应用也在 App Store 和 Google Play 上架。<zenmoney>Zenmoney</zenmoney> 的免费方案可同步俄语区的银行，付费方案可同步欧洲银行。",
+  "AlternativeCoinkeeper.moving":
+    "Pursekin 暂时还不能导入 CoinKeeper 的导出文件，所以目前无法把你在 CoinKeeper 里的历史记录迁移到应用中。如果你很看重历史记录，现在先继续用 CoinKeeper。",
+  "AlternativeCoinkeeper.computerQuestion": "能在电脑上免费用 Pursekin 吗？",
+  "AlternativeCoinkeeper.computerAnswer":
+    "能。Pursekin 在电脑或手机的浏览器中运行，自托管免费。CoinKeeper 的网页版包含在付费的 Platinum 方案中，它的桌面应用已宣布但还没推出。",
+  "AlternativeCoinkeeper.abroadQuestion": "我搬到了国外。Pursekin 能用于我的新银行吗？",
+  "AlternativeCoinkeeper.abroadAnswer":
+    "能，只要你的银行可以下载 CSV、OFX、QIF、CAMT.053 或 MT940 格式的对账单：Pursekin 会导入它，不直接连接任何银行。CoinKeeper 会自动从它列出的俄罗斯银行导入交易，在 Platinum PLUS 中还能读取银行的 PDF 对账单或截图。",
+  "AlternativeCoinkeeper.dataQuestion": "能把 CoinKeeper 的数据带到 Pursekin 吗？",
+  "AlternativeCoinkeeper.dataAnswer": "暂时不行。目前 Pursekin 还不能导入 CoinKeeper 的导出文件。",
+  "AlternativeCoinkeeper.costAnswer":
+    "CoinKeeper 在 10 个分类以内免费。Platinum 每年 1,490 ₽，Platinum PLUS 每年 3,990 ₽，两者也可以按月付费或一次性买断。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
+  "AlternativeFireflyActualSure.title": "Firefly III、Actual Budget 与 Sure 对比",
+  "AlternativeFireflyActualSure.description":
+    "Firefly III、Actual Budget 和 Sure 与 Pursekin 并排对比：货币、家庭成员登录、银行同步和导入，每条事实都有来源和核对日期。",
+  "AlternativeFireflyActualSure.h1": "Firefly III、Actual Budget 还是 Sure：哪款自托管应用适合你",
+  "AlternativeFireflyActualSure.answer":
+    "想要复式记账就选 Firefly III，想要信封预算或无需服务器的应用就选 Actual Budget，想要投资账户和支持服务商最多的银行同步就选 Sure。如果你家的钱分散在多种货币中，每个人都用自己的账号登录，而且你更愿意导入银行对账单文件而不是直接连接银行，就选 Pursekin。",
+  "AlternativeFireflyActualSure.sureColumn": "{name}（Maybe Finance 的分支）",
+  "AlternativeFireflyActualSure.caption": "Pursekin、Firefly III、Actual Budget 与 Sure 对比",
+  "AlternativeFireflyActualSure.movingTitle": "从 Firefly III、Actual Budget 或 Sure 迁移",
+  "AlternativeFireflyActualSure.rowCurrencies": "多币种账户",
+  "AlternativeFireflyActualSure.rowCurrenciesNote":
+    "选 Firefly III、Sure 或 Pursekin。Actual Budget 目前还不支持。",
+  "AlternativeFireflyActualSure.rowTotal": "换算成一种主货币的总额",
+  "AlternativeFireflyActualSure.rowTotalNote":
+    "选 Sure 或 Pursekin，或者开启汇率后的 Firefly III。Actual Budget：实验性的变通方案。",
+  "AlternativeFireflyActualSure.rowLogins": "家里每个人都用自己的账号登录",
+  "AlternativeFireflyActualSure.rowLoginsNote":
+    "选 Sure 或 Pursekin。Firefly III：每个账本一个账号。Actual Budget：需要 OpenID 提供商。",
+  "AlternativeFireflyActualSure.rowBankSync": "自动银行同步",
+  "AlternativeFireflyActualSure.rowBankSyncNote":
+    "选 Sure：它的文档列出的服务商最多。Actual Budget：服务商因地区而异。Firefly III：需通过单独的 Data Importer。",
+  "AlternativeFireflyActualSure.rowImport": "导入银行对账单文件",
+  "AlternativeFireflyActualSure.rowImportNote":
+    "选 Pursekin 或 Actual Budget：两者都能读取 CSV、OFX、QIF 和 CAMT 文件。Firefly III：需通过单独的 Data Importer。",
+  "AlternativeFireflyActualSure.rowNoServer": "无需服务器即可使用",
+  "AlternativeFireflyActualSure.rowNoServerNote":
+    "选 Actual Budget：它也能不依赖服务器，直接在浏览器或桌面应用中运行。",
+  "AlternativeFireflyActualSure.rowOpenSource": "免费开源",
+  "AlternativeFireflyActualSure.rowOpenSourceNote":
+    "不分高下。Actual Budget：MIT。Pursekin、Firefly III 和 Sure：AGPL-3.0。",
+  "AlternativeFireflyActualSure.sourceArchitecture": "Sure 文档：架构",
+  "AlternativeFireflyActualSure.sourceGuide": "Sure 文档：入门",
+  "AlternativeFireflyActualSure.sourceImports": "Sure 文档：导入",
+  "AlternativeFireflyActualSure.sourceDocker": "Sure 文档：Docker",
+  "AlternativeFireflyActualSure.sourceReadme": "Sure README",
+  "AlternativeFireflyActualSure.method":
+    "关于 Firefly III、Actual Budget 和 Sure 的每条事实都来自该工具自己的文档或 README，链接列在表格下方。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
+  "AlternativeFireflyActualSure.fit":
+    "Pursekin 没有自动银行同步，没有信封预算，也不跟踪投资，而且需要服务器。",
+  "AlternativeFireflyActualSure.better":
+    "想要复式记账，选 <firefly>Firefly III</firefly>。想要信封预算，或者无需服务器的应用，选 <actual>Actual Budget</actual>。想要投资账户和支持服务商最多的银行同步，选 <sure>Sure</sure>。",
+  "AlternativeFireflyActualSure.moving":
+    "你可以把 Firefly III 或 Actual Budget 的历史记录带过来。在 Firefly III 中把交易导出为 CSV 文件；在 Actual Budget 的设置中选择“导出数据”，得到一个 zip 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。<import>进一步了解如何导入历史记录</import>。Pursekin 暂时还不能导入 Sure 的导出文件，所以目前无法把 Sure 的历史记录迁移到应用中。",
+  "AlternativeFireflyActualSure.householdQuestion": "哪一款适合情侣或家庭？",
+  "AlternativeFireflyActualSure.householdAnswer":
+    "Sure 或 Pursekin。在这两款中，每个人都用自己的账号登录，并能看到家庭的账户。Actual Budget 要支持多个账号登录，需要接入 OpenID 提供商；而 Firefly III 的常见问题写明，每个账本只绑定一个用户。",
+  "AlternativeFireflyActualSure.currenciesQuestion": "哪些支持多种货币？",
+  "AlternativeFireflyActualSure.currenciesAnswer":
+    "Firefly III、Sure 和 Pursekin。Firefly III 在你开启汇率后换算成主货币，没有汇率时按 1 计算。Sure 用带日期的汇率换算成家庭的货币。Actual Budget 的文档说它还不支持多种货币。Pursekin 显示一个总额，并标出缺少汇率的货币。",
+  "AlternativeFireflyActualSure.dataQuestion": "我能把数据带到 Pursekin 吗？",
+  "AlternativeFireflyActualSure.dataAnswer":
+    "从 Firefly III 和 Actual Budget 可以：在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。从 Sure 暂时还不行。",
+  "AlternativeFireflyActualSure.costQuestion": "各自要花多少钱？",
+  "AlternativeFireflyActualSure.costAnswer":
+    "四款都可免费自托管。Firefly III、Sure 和 Pursekin 采用 AGPL-3.0，Actual Budget 采用 MIT。Pursekin 的云服务将按每个家庭每年 $40 收费，目前尚未开放。",
   "ErrorPage.status": "看看现在有哪些功能可用",
   "HomeHero.notify": "上线时通知我",
   "HomeHero.selfHost": "自托管 Pursekin",

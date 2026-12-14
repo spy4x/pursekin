@@ -72,7 +72,8 @@ function refusal(log: (line: string) => void) {
  * Each coin takes one call, counted before it is made and only while the month is under
  * {@link COIN_PRICE_MONTHLY_CAP}. Nothing here throws: a failed call, a refused price or a failed
  * statement is logged by source and error code (never a URL or key) and not retried, so the ECB
- * step after it still runs.
+ * step after it still runs. It runs before the ECB step, which throws on a failed call, so an ECB
+ * outage never skips the deletion CoinGecko's terms require.
  */
 async function storeCoinPrices(deps: RatesJobDeps, setup: RatesSetup, at: Date): Promise<void> {
   const source = setup.coins
@@ -115,7 +116,8 @@ async function storeCoinPrices(deps: RatesJobDeps, setup: RatesSetup, at: Date):
       await storeCoinPrice(deps.sql, { coin, price: rate.rate, date: today }, at)
     }
   } catch (error) {
-    deps.log(`coin prices: failed with ${(error as Error).name}`)
+    // The name or the type only: the value itself could carry a URL or a key.
+    deps.log(`coin prices: failed with ${error instanceof Error ? error.name : typeof error}`)
   }
 }
 

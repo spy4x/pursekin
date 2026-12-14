@@ -1142,6 +1142,25 @@ export interface BudgetStanding {
 }
 
 /**
+ * The envelopes of an envelope month that no listed envelope holds: each live row whose parent is
+ * not listed, then each archived envelope with `parentId` `null`. A parent's envelope already holds
+ * its children's, so counting these counts every figure once. An archived envelope cached before
+ * `parentId` existed lacks it and is left out.
+ */
+export function topLevelEnvelopes(
+  month: BudgetMonth,
+): { categoryId: string; envelope: BudgetEnvelope }[] {
+  const archived = (month.archivedEnvelopes ?? []).filter((held) => held.parentId === null)
+  const listed = new Set([...month.rows, ...archived].map((budget) => budget.categoryId))
+  const live = month.rows.flatMap((row) =>
+    row.envelope && (row.parentId === null || !listed.has(row.parentId))
+      ? [{ categoryId: row.categoryId, envelope: row.envelope }]
+      : []
+  )
+  return [...live, ...archived.map(({ categoryId, envelope }) => ({ categoryId, envelope }))]
+}
+
+/**
  * How `month`'s budgets stand. Under monthly limits a budget is a category's own limit: a parent
  * whose limit is its children's sum is not counted again, as its children are. It is over when its
  * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
@@ -1158,19 +1177,11 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
   let total = 0
   let tooLarge = false
   if (month.method === BudgetMethod.ENVELOPES) {
-    // A copy cached before `parentId` existed lacks it: read as not top-level, as before.
-    const archived = (month.archivedEnvelopes ?? []).filter((held) => held.parentId === null)
-    const listed = new Set(
-      [...month.rows, ...archived].map((budget) => budget.categoryId),
-    )
-    const live = month.rows.flatMap((row) =>
-      row.envelope && (row.parentId === null || !listed.has(row.parentId))
-        ? [{ categoryId: row.categoryId, envelope: row.envelope }]
-        : []
-    )
-    for (const { categoryId, envelope } of [...live, ...archived]) {
-      const { assigned, movedIn, movedOut, available } = envelope
-      if (assigned === 0 && movedIn === 0 && movedOut === 0 && available === 0) continue
+    for (const { categoryId, envelope } of topLevelEnvelopes(month)) {
+      const { assigned, movedIn, movedOut, spent, available } = envelope
+      const idle = assigned === 0 && movedIn === 0 && movedOut === 0 && spent === 0 &&
+        available === 0
+      if (idle) continue
       total++
       if (available === null) tooLarge = true
       else if (available < 0) {

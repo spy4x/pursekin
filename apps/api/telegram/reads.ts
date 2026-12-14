@@ -149,7 +149,14 @@ function balanceText(name: string, result: AccountWidgetResult, words: Words): s
     ...archived > 0 ? [t.t(`AccountWidgets.archived`, { count: archived })] : [],
   ].join(`\n`)
   const rows = linesWithin(
-    live.map((account) => figure(isolate(account.name), money(account.balance, account.currency))),
+    live.map((account) =>
+      figure(
+        isolate(account.name),
+        account.balance === null
+          ? t.t(`Accounts.balanceTooLarge`)
+          : money(account.balance, account.currency),
+      )
+    ),
     MESSAGE_MAX - head.length - 2,
     (count) => t.t(`TelegramBot.moreAccounts`, { count }),
   )

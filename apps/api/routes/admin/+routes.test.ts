@@ -197,7 +197,6 @@ function buildApp(
   return { app: mountRoute("/admin", route, auth), calls, emitted }
 }
 
-/** Every path of the area, and one it does not have. */
 /** The Exchange rates page of a server that has fetched nothing yet. */
 const EMPTY_RATES: AdminRatesSnapshot = {
   lastRun: null,
@@ -208,6 +207,7 @@ const EMPTY_RATES: AdminRatesSnapshot = {
   coins: { prices: [], unpriced: [], calls: { used: 0, cap: 10_000, resetsOn: `2026-12-01` } },
 }
 
+/** Every path of the area, and one it does not have. */
 const ROUTES = [
   { method: "GET", path: "/admin/users" },
   { method: "GET", path: "/admin/users?q=ada&role=2&blocked=blocked&page=2" },
@@ -226,6 +226,9 @@ const ROUTES = [
   { method: "GET", path: "/admin/billing/0199f0a0-0000-7000-8000-000000000001" },
   { method: "GET", path: "/admin/billing/0199f0a0-0000-7000-8000-000000000001/payment" },
   { method: "POST", path: "/admin/billing/0199f0a0-0000-7000-8000-000000000001/refund" },
+  { method: "GET", path: "/admin/billing/0199f0a0-0000-7000-8000-000000000001/gift" },
+  { method: "POST", path: "/admin/billing/0199f0a0-0000-7000-8000-000000000001/gift" },
+  { method: "POST", path: "/admin/billing/0199f0a0-0000-7000-8000-000000000001/end-gift" },
   { method: "GET", path: "/admin/jobs?state=failed" },
   { method: "GET", path: "/admin/jobs/repeating" },
   { method: "GET", path: "/admin/jobs/0199f0a0-0000-7000-8000-000000000002" },

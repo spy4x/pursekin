@@ -25,7 +25,7 @@ import {
 } from "../../_testing/mutation-requests.ts"
 import { createAdminRoute } from "./+routes.ts"
 import { BUDGET_WIDGETS } from "@domain/budgets"
-import { CATEGORY_WIDGETS, MONEY_WIDGETS } from "@domain/transactions"
+import { CATEGORY_WIDGETS, MONEY_WIDGETS, MONTH_WIDGETS } from "@domain/transactions"
 import { ACCOUNT_WIDGETS } from "@domain/accounts"
 import {
   ADMIN_GROUP_FILE_CROSS_SITE,
@@ -60,8 +60,9 @@ const files: AdminGroupFiles = {
     size: 700,
     uploader: { id: 42, name: `Ada Lovelace`, email: `ada@example.com` },
     createdAt: `2026-10-02T10:00:00.000Z`,
-    noteTitle: `Taxes`,
-    noteDeleted: false,
+    kind: `note`,
+    recordTitle: `Taxes`,
+    recordDeleted: false,
   }],
   total: 1,
   page: 1,
@@ -77,21 +78,24 @@ const STORED: Record<string, AdminGroupStoredFile> = {
     name: `receipt.pdf`,
     contentType: `application/pdf`,
     objectKey: `attachments/${FILE_ID}`,
-    noteId: `0199c3a0-0000-7000-8000-0000000000aa`,
+    kind: `note`,
+    recordId: `0199c3a0-0000-7000-8000-0000000000aa`,
   },
   [IMAGE_ID]: {
     id: IMAGE_ID,
     name: `IMG_0001.png`,
     contentType: `image/png`,
     objectKey: `attachments/${IMAGE_ID}`,
-    noteId: `0199c3a0-0000-7000-8000-0000000000aa`,
+    kind: `note`,
+    recordId: `0199c3a0-0000-7000-8000-0000000000aa`,
   },
   [SVG_ID]: {
     id: SVG_ID,
     name: `logo.svg`,
     contentType: `image/svg+xml`,
     objectKey: `attachments/${SVG_ID}`,
-    noteId: `0199c3a0-0000-7000-8000-0000000000aa`,
+    kind: `note`,
+    recordId: `0199c3a0-0000-7000-8000-0000000000aa`,
   },
 }
 
@@ -755,8 +759,14 @@ describe(`admin group widgets: what the operator may read`, () => {
     expect(reads).toEqual([])
   })
 
-  it(`answers 404 for the household's money, categories, budgets and balances widgets, reading nothing even when a reader is wired`, async () => {
-    const figures = [...MONEY_WIDGETS, ...CATEGORY_WIDGETS, ...BUDGET_WIDGETS, ...ACCOUNT_WIDGETS]
+  it(`answers 404 for the household's money, month, categories, budgets and balances widgets, reading nothing even when a reader is wired`, async () => {
+    const figures = [
+      ...MONEY_WIDGETS,
+      ...MONTH_WIDGETS,
+      ...CATEGORY_WIDGETS,
+      ...BUDGET_WIDGETS,
+      ...ACCOUNT_WIDGETS,
+    ]
     const moneyIds = figures.map((definition) => definition.id)
     // The operator's own list has no reader for them, and none of them is a counts one.
     expect(moneyIds.filter((id) => Object.hasOwn(ADMIN_WIDGETS.readers, id))).toEqual([])

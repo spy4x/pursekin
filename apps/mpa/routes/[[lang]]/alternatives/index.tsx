@@ -6,11 +6,11 @@ import { breadcrumbListJsonLd, itemListJsonLd } from "@spy4x/platform/universal/
 import {
   alternativeIn,
   alternativePath,
-  ALTERNATIVES,
   ALTERNATIVES_UPDATED,
   alternativesHead,
   alternativesPath,
-} from "../../../alternatives-data.ts"
+} from "../../../alternatives.ts"
+import { ALTERNATIVES } from "../../../alternatives-data.ts"
 import { siteEnglishText } from "@ui/site-text.ts"
 import { localePath, siteTranslator } from "../../../languages.ts"
 import { PERSON_JSON_LD, SITE_NAME, SiteFrame } from "../../../site.tsx"

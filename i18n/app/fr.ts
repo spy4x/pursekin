@@ -402,6 +402,7 @@ export default {
   "Import.file": "Fichier",
   "Import.fileHint":
     "Un fichier {types}, jusqu’à {size} Mo et {rows} lignes. La première ligne peut nommer les colonnes.",
+  "Import.fileHintNoHeader": "Un fichier {types}, jusqu’à {size} Mo et {rows} lignes.",
   "Import.optionsFirst": "Remplissez d’abord les champs ci-dessus.",
   "Import.browse": "Choisir un fichier",
   "Import.tooLarge": "{name} dépasse {size} Mo.",
@@ -412,12 +413,18 @@ export default {
   "Import.statusReading": "Lecture",
   "Import.statusReady": "Colonnes à associer",
   "Import.statusFailed": "Échec",
+  "Import.statusNeedsInput": "Attend votre réponse",
   "Import.statusCommitting": "Import en cours",
   "Import.statusCommitted": "Importé",
   "Import.statusUndone": "Annulé",
   "Import.reading": "Lecture de {file}…",
   "Import.readFailed": "Impossible de lire ce fichier",
   "Import.chooseAnother": "Choisir un autre fichier",
+  "Import.needsInput": "Ce fichier a besoin de précisions de votre part",
+  "Import.needsInputCode":
+    "Le fichier ne peut pas être lu tant que vous n’avez pas répondu. Motif : {reason}",
+  "Import.readAgain": "Relire",
+  "Import.readingAgain": "Nouvelle lecture…",
   "Import.match": "Associez les colonnes",
   "Import.checked": {
     "one": "{valid} ligne sur {count} peut être importée.",
@@ -594,6 +601,112 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Catégorie par défaut",
   "ImportStatement.transferWith": "Virement avec {account}",
   "ImportStatement.transferUnknown": "Enregistrer comme virement",
+  "ImportStatement.describeColumns":
+    "Pursekin ne connaît pas encore les colonnes de cette banque. Choisissez ce que contient chaque colonne. Votre groupe garde ce choix : le prochain fichier avec ces colonnes sera lu sans rien vous demander.",
+  "ImportStatement.aiOffer":
+    "Pursekin peut demander à {provider} ce que contient chaque colonne. Vous voyez exactement ce qui sera envoyé avant que rien ne parte.",
+  "ImportStatement.aiOfferButton": "Laisser l’IA lire le format",
+  "ImportStatement.aiConsentTitle": "Ce qui sera envoyé à {provider}",
+  "ImportStatement.aiMasking":
+    "Chaque lettre des lignes devient x et chaque chiffre 9 ; seuls les noms de colonnes restent.",
+  "ImportStatement.aiSampleLabel": "L’extrait pour {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin sait lire ce fichier tout seul : rien n’est envoyé à {provider}.",
+  "ImportStatement.aiSend": "Envoyer cet extrait",
+  "ImportStatement.aiReadFile": "Lire le fichier",
+  "ImportStatement.aiSending": "Envoi en cours…",
+  "ImportStatement.aiCancel": "Annuler",
+  "ImportStatement.aiRefused":
+    "La réponse de l’IA n’a pas permis de lire toutes les lignes. Vérifiez les colonnes ci-dessous, puis appuyez sur « Relire ».",
+  "ImportStatement.aiUnusable":
+    "La réponse de l’IA est inutilisable. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiHouseholdLimit":
+    "Votre foyer a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiServerLimit":
+    "Ce serveur a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} n’a pas répondu, et cet essai compte dans les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous, ou réessayez plus tard.",
+  "ImportStatement.aiUnavailable":
+    "La lecture par IA est désactivée sur ce serveur. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiFailed":
+    "La lecture par IA n’a pas abouti. Réessayez, ou choisissez les colonnes ci-dessous.",
+  "ImportStatement.fieldMoneyOut": "Sorties",
+  "ImportStatement.fieldMoneyIn": "Entrées",
+  "ImportStatement.fieldBalance": "Solde",
+  "ImportStatement.amountsIn": "Les montants sont sur",
+  "ImportStatement.amountsOne": "Une colonne",
+  "ImportStatement.amountsTwo": "Deux colonnes",
+  "ImportStatement.dateOrder": "Ordre de la date",
+  "ImportStatement.numberFormat": "Format des nombres",
+  "ImportStatement.rowBadDate": "« {value} » n’est pas une date dans l’ordre choisi.",
+  "ImportStatement.rowBadAmount":
+    "« {value} » n’est pas un nombre. Vérifiez le format des nombres.",
+  "ImportStatement.rowNoAmount": "Les sorties et les entrées sont toutes deux vides.",
+  "ImportStatement.rowBothAmounts":
+    "Les sorties et les entrées sont toutes deux remplies. Une ligne ne peut en avoir qu’une.",
+  "ImportHistory.title": "Importer depuis une autre application",
+  "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
+  "ImportHistory.exportFirefly": "son export des opérations en CSV",
+  "ImportHistory.exportYnab": "son registre en CSV, ou le zip « Export budget »",
+  "ImportHistory.exportActual": "le zip « Export data »",
+  "ImportHistory.exportCsv": "son export CSV",
+  "ImportHistory.currency": "Devise de l'export",
+  "ImportHistory.currencyHint":
+    "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew et Zenmoney indiquent la devise de chaque ligne.",
+  "ImportHistory.newRecord": "À créer : {name}",
+  "ImportHistory.fieldKind": "Type",
+  "ImportHistory.fieldWholeAmount": "Montant entier",
+  "ImportHistory.fieldAccount": "Compte",
+  "ImportHistory.fieldAccountIban": "IBAN du compte",
+  "ImportHistory.fieldAccountType": "Type de compte",
+  "ImportHistory.fieldToAccount": "Vers le compte",
+  "ImportHistory.fieldToAccountIban": "IBAN du compte de destination",
+  "ImportHistory.fieldToAccountType": "Type du compte de destination",
+  "ImportHistory.fieldForeignAmount": "Montant en devise étrangère",
+  "ImportHistory.fieldForeignCurrency": "Devise étrangère",
+  "ImportHistory.fieldDescription": "Description",
+  "ImportHistory.fieldNotes": "Notes",
+  "ImportHistory.fieldLine": "Ligne dans l'export",
+  "ImportHistory.submit": {
+    "one": "Importer {count} entrée",
+    "many": "Importer {count} entrées",
+    "other": "Importer {count} entrées",
+  },
+  "ImportHistory.committing": {
+    "one": "Import de {count} entrée…",
+    "many": "Import de {count} entrées…",
+    "other": "Import de {count} entrées…",
+  },
+  "ImportHistory.committingUncounted": "Import des entrées…",
+  "ImportHistory.committed": {
+    "one": "{count} entrée importée",
+    "many": "{count} entrées importées",
+    "other": "{count} entrées importées",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Supprimer l'entrée de cet import ?",
+    "many": "Supprimer les {count} entrées de cet import ?",
+    "other": "Supprimer les {count} entrées de cet import ?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jour. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+    "many":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jours. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+    "other":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jours. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Supprimer {count} entrée",
+    "many": "Supprimer {count} entrées",
+    "other": "Supprimer {count} entrées",
+  },
+  "ImportHistory.undone":
+    "Les entrées de cet import ont été supprimées. Les comptes et catégories que vous avez utilisés depuis restent.",
+  "ImportHistory.viewerTitle": "Vous ne pouvez pas importer d'historique ici",
+  "Accounts.importHistory": "Importer depuis une autre application…",
+  "Accounts.importHistoryEmpty": "Ou importez votre historique depuis une autre application",
+  "Search.importHistory": "Importer depuis une autre application",
   "GroupInvitations.viewersOnly":
     "Avec le forfait de ce groupe, les invitations ne peuvent ajouter que des lecteurs. Passez à un forfait payant pour inviter aussi des éditeurs et des administrateurs.",
   "GroupInvitations.copyNow": "Copiez ce lien maintenant. Vous ne pourrez plus le revoir.",
@@ -1868,6 +1981,8 @@ export default {
     "other": "En attente de Telegram… Le code fonctionne une seule fois, pendant {count} minutes.",
   },
   "ProfileView.codeMissing": "Saisissez le code de votre application d’authentification",
+  "ProfileView.nameInvalid":
+    "De 1 à {max} caractères sur une seule ligne, sans caractère invisible.",
   "ProfileView.telegramLinked": "Telegram associé",
   "ProfileView.telegramLinkedBody": "Vos notifications arrivent désormais sur Telegram.",
   "ProfileView.switched": "Connecté à votre compte utilisateur",
@@ -2183,6 +2298,7 @@ export default {
   "Tags.actions": "Actions pour {name}",
   "Tags.editTag": "Modifier l’étiquette",
   "Tags.deleteTag": "Supprimer l’étiquette",
+  "Tags.deleting": "Suppression…",
   "Tags.deleteTitle": "Supprimer l’étiquette « {name} » ?",
   "Tags.cancel": "Annuler",
   "TagToasts.deletedTitle": "Étiquette supprimée",
@@ -2420,6 +2536,10 @@ export default {
   "AuthScreen.invitedSignIn": "Connectez-vous pour voir l’invitation et rejoindre le groupe.",
   "AuthScreen.invitedSignUp":
     "Créez un compte pour voir l’invitation et rejoindre le groupe. Vous en avez déjà un ? Connectez-vous plutôt.",
+  "AuthScreen.inviteOnlyTitle": "Il vous faut une invitation",
+  "AuthScreen.inviteOnly":
+    "Sur ce serveur, on ne peut créer un compte que sur invitation. Demandez à un membre de vous envoyer un lien d’invitation.",
+  "AuthScreen.signIn": "Se connecter",
   "AuthScreen.loginOrUsername": "Adresse e-mail ou nom d’utilisateur",
   "AuthScreen.email": "Adresse e-mail",
   "AuthScreen.signInTitle": "Bon retour parmi nous",
@@ -2670,6 +2790,7 @@ export default {
   "AccountsTotal.split": "Actifs {assets} · Dettes {debts}",
   "Accounts.valueAsOf": "Valeur au {date}",
   "Accounts.balanceAsOf": "Solde au {date}",
+  "Accounts.balanceTooLarge": "Trop élevé",
   "Accounts.updateValue": "Mettre à jour la valeur…",
   "Accounts.updateBalance": "Mettre à jour le solde…",
   "AccountEditor.valueSummary": "Valeur {amount} · au {date}",
@@ -2680,6 +2801,7 @@ export default {
     "Ce qu’il vaut aujourd’hui. Vous pouvez mettre à jour la valeur à tout moment.",
   "AccountValue.titleAsset": "Mettre à jour la valeur",
   "AccountValue.titleLiability": "Mettre à jour le solde",
+  "AccountValue.close": "Fermer",
   "AccountValue.assetHint":
     "Ce qu’il vaut aujourd’hui. Seul le solde change : aucun revenu ni aucune dépense n’est enregistré.",
   "AccountValue.liabilityHint":
@@ -2782,6 +2904,23 @@ export default {
     "many": "Et {count} autres catégories",
     "other": "Et {count} autres catégories",
   },
+  "MoneyWidgets.monthTitle": "Dépenses de ce mois",
+  "MoneyWidgets.monthLoading": "Chargement des dépenses de ce mois…",
+  "MoneyWidgets.monthError": "Les dépenses de ce mois n'ont pas pu être chargées.",
+  "MoneyWidgets.monthEmpty": "Aucune dépense ce mois-ci pour l'instant",
+  "MoneyWidgets.monthSoFar": "Au {date}, vous avez dépensé {amount}.",
+  "MoneyWidgets.monthLess":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins qu'au {previous}.",
+  "MoneyWidgets.monthMore":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus qu'au {previous}.",
+  "MoneyWidgets.monthSame": "Au {date}, vous avez dépensé {amount}, autant qu'au {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins que sur tout le mois de {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus que sur tout le mois de {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Au {date}, vous avez dépensé {amount}, autant que sur tout le mois de {month}.",
+  "MoneyWidgets.monthDay": "Jour du mois",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Chargement des budgets…",
   "BudgetWidgets.error": "Impossible de charger les budgets.",
@@ -2791,31 +2930,31 @@ export default {
     "other": "Les {count} budgets sont dans les clous.",
   },
   "BudgetWidgets.oneOver": {
-    "one": "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "many": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "other": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
+    "other": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
   },
   "BudgetWidgets.moreOver": {
     "one":
-      "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "many":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
   },
   "BudgetWidgets.oneOverAbout": {
-    "one": "{onTrack} budget sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
-    "many": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
   },
   "BudgetWidgets.moreOverAbout": {
     "one":
-      "{onTrack} budget sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
     "many":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
   },
   "BudgetWidgets.none": "Aucun budget pour {month}.",
   "BudgetWidgets.setLink": "Définir un budget",
@@ -3422,6 +3561,11 @@ export default {
   "Transactions.transfers": "Virements",
   "Search.newTransfer": "Nouveau virement",
   "Search.importStatement": "Importer un relevé",
+  "Transfers.count": {
+    "one": "{count} virement",
+    "many": "{count} virements",
+    "other": "{count} virements",
+  },
   "Transfers.new": "Nouveau virement",
   "Transfers.empty": "Aucun virement à ces dates",
   "Transfers.emptyHint":

@@ -85,6 +85,23 @@ const SNAPSHOT: AdminRatesSnapshot = {
   },
 }
 
+/** The snapshot's first day, which the screen reads as today, and the day before it. */
+const TODAY = "2026-11-12"
+const OLD = "2026-11-11"
+
+/** {@link SNAPSHOT} with these coin prices, each fetched on its own day. */
+function withPrices(
+  prices: { coin: string; price: string; date: string }[],
+): AdminRatesSnapshot {
+  return {
+    ...SNAPSHOT,
+    coins: {
+      ...SNAPSHOT.coins,
+      prices: prices.map((price) => ({ ...price, fetchedAt: `${price.date}T16:01:00.000Z` })),
+    },
+  }
+}
+
 async function draw(
   props: Partial<AdminRatesScreenProps> = {},
   words: Translator<string> = ADMIN_ENGLISH,
@@ -258,6 +275,71 @@ describe("AdminRatesScreen", () => {
     expect(coins).toContain("November")
     expect(coins).toMatch(/Fetched .*Nov.*UTC/)
     expect(coins).toContain("Data provided by CoinGecko")
+  })
+
+  it("shows a price of 1 euro or more with 2 decimals and no mark when it is today's", async () => {
+    await draw()
+    const btc = text("[data-e2e=admin-rates-coin-BTC]")
+    expect(btc).toContain("€69,608.45 on ")
+    expect(btc).not.toContain("Not updated today")
+  })
+
+  it("marks a price from an earlier day as not updated today", async () => {
+    await draw({ snapshot: withPrices([{ coin: "BTC", price: "69608.44966893936", date: OLD }]) })
+    const btc = text("[data-e2e=admin-rates-coin-BTC]")
+    expect(btc).toContain("€69,608.45 on ")
+    expect(btc).toContain("Not updated today")
+  })
+
+  it("shows a price under 1 euro with 4 significant digits, so it never reads €0.00", async () => {
+    await draw({ snapshot: withPrices([{ coin: "SHIB", price: "0.0000123456", date: TODAY }]) })
+    const shib = text("[data-e2e=admin-rates-coin-SHIB]")
+    // Cut, never rounded up: a price is never shown higher than it is.
+    expect(shib).toContain("€0.00001234 on ")
+    expect(shib).not.toContain("Not updated today")
+  })
+
+  it("shows a price under 1 euro with at least 2 decimals", async () => {
+    await draw({ snapshot: withPrices([{ coin: "XRP", price: "0.5", date: TODAY }]) })
+    expect(text("[data-e2e=admin-rates-coin-XRP]")).toContain("€0.50 on ")
+  })
+
+  it("shows a price just under 1 euro below €1", async () => {
+    await draw({ snapshot: withPrices([{ coin: "DAI", price: "0.99999", date: TODAY }]) })
+    expect(text("[data-e2e=admin-rates-coin-DAI]")).toContain("€0.9999 on ")
+  })
+
+  it("shows a price of exactly 1 euro with 2 decimals", async () => {
+    await draw({ snapshot: withPrices([{ coin: "USDC", price: "1", date: TODAY }]) })
+    expect(text("[data-e2e=admin-rates-coin-USDC]")).toContain("€1.00 on ")
+  })
+
+  it("marks only the price from an earlier day when another is today's", async () => {
+    await draw({
+      snapshot: withPrices([
+        { coin: "BTC", price: "69608.44966893936", date: OLD },
+        { coin: "ETH", price: "2011.6260541891222", date: TODAY },
+      ]),
+    })
+    expect(text("[data-e2e=admin-rates-coin-BTC]")).toContain("Not updated today")
+    expect(text("[data-e2e=admin-rates-coin-ETH]")).not.toContain("Not updated today")
+    expect(text("[data-e2e=admin-rates-coins]").split("Not updated today").length).toBe(2)
+  })
+
+  it("says in Arabic that a price from an earlier day is not updated today", async () => {
+    await draw(
+      { snapshot: withPrices([{ coin: "BTC", price: "69608.44966893936", date: OLD }]) },
+      AR,
+    )
+    expect(text("[data-e2e=admin-rates-coin-BTC]")).toContain("لم يُحدَّث اليوم")
+  })
+
+  it("links CoinGecko's credit to coingecko.com", async () => {
+    await draw()
+    const credit = find<HTMLAnchorElement>("[data-e2e=admin-rates-coins-credit]")
+    expect(credit.tagName).toBe("A")
+    expect(credit.getAttribute("href")).toBe("https://www.coingecko.com")
+    expect(credit.textContent).toBe("Data provided by CoinGecko")
   })
 
   it("names the coins accounts hold that have no price", async () => {

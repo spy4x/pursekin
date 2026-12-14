@@ -10,6 +10,8 @@ export function createMemoryTransactionsCache(): TransactionsCache {
       Promise.resolve(
         rows.filter((row) => row.groupId === groupId).map((row) => ({ ...row })).sort(byDate),
       ),
+    // It holds no tags and leaves none out of a read.
+    hiddenTagIds: () => Promise.resolve([]),
     putTransaction(transaction) {
       rows = [{ ...transaction }, ...rows.filter((row) => row.id !== transaction.id)]
       return Promise.resolve()

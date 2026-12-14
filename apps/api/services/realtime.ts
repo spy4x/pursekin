@@ -12,11 +12,17 @@ import {
 import { createOperationDispatcher, type Operations } from "@spy4x/realtime/operations"
 import { GROUP_AGGREGATE, GroupError } from "@domain/groups"
 import { AccessError, type Actor, PictureError, userChangeGroupId } from "@domain/identity"
-import { AttachmentError, NoteError, NoteVersionConflictError } from "@domain/notes"
+import { AttachmentError } from "@domain/attachments"
+import { NoteError, NoteVersionConflictError } from "@domain/notes"
 import { TagError, TagVersionConflictError } from "@domain/tags"
 import { AccountError, AccountVersionConflictError } from "@domain/accounts"
 import { CategoryError, CategoryVersionConflictError } from "@domain/categories"
-import { TransactionError, TransactionVersionConflictError } from "@domain/transactions"
+import {
+  StatementAiError,
+  TransactionError,
+  TransactionVersionConflictError,
+} from "@domain/transactions"
+import { ImportError } from "@domain/imports"
 import { TransferError, TransferVersionConflictError } from "@domain/transfers"
 import { BudgetBoundError, BudgetError, BudgetVersionConflictError } from "@domain/budgets"
 import { GoalError, GoalVersionConflictError } from "@domain/goals"
@@ -185,6 +191,16 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
       code: error.code,
     }, { reason: error.code, fields: error.fields })
   }
+  if (error instanceof StatementAiError) {
+    return new RealtimeRequestError(STATEMENT_AI_ERROR_CODES[error.code], error.message, {
+      code: error.code,
+    }, { reason: error.code, fields: error.fields })
+  }
+  if (error instanceof ImportError) {
+    return new RealtimeRequestError(IMPORT_ERROR_CODES[error.code], error.message, {
+      code: error.code,
+    }, { reason: error.code, fields: error.fields })
+  }
   if (error instanceof AttachmentError) {
     return new RealtimeRequestError(ATTACHMENT_ERROR_CODES[error.code], error.message, {
       code: error.code,
@@ -277,7 +293,7 @@ const ATTACHMENT_ERROR_CODES: Record<
   FILE_TOO_LARGE: "bad_request",
   FILE_TYPE: "bad_request",
   INVALID_REQUEST: "bad_request",
-  NOTE_FULL: "conflict",
+  RECORD_FULL: "conflict",
   UPLOADS_PENDING: "conflict",
   UPLOAD_BUDGET: "rate_limited",
   UPLOAD_NOT_FOUND: "not_found",
@@ -324,6 +340,31 @@ const INSIGHT_ERROR_CODES: Record<
   HOUSEHOLD_LIMIT: "forbidden",
   SERVER_LIMIT: "forbidden",
   PROVIDER_FAILED: "conflict",
+}
+
+const STATEMENT_AI_ERROR_CODES: Record<
+  StatementAiError["code"],
+  "bad_request" | "forbidden" | "conflict"
+> = {
+  INVALID_REQUEST: "bad_request",
+  AI_UNAVAILABLE: "forbidden",
+  HOUSEHOLD_LIMIT: "forbidden",
+  SERVER_LIMIT: "forbidden",
+  PROVIDER_FAILED: "conflict",
+}
+
+/** The import's refusals, for the requests that act on an import over the socket. */
+const IMPORT_ERROR_CODES: Record<
+  ImportError["code"],
+  "bad_request" | "forbidden" | "not_found" | "conflict"
+> = {
+  GROUP_NOT_FOUND: "not_found",
+  ITEM_NOT_FOUND: "not_found",
+  INVALID_REQUEST: "bad_request",
+  IMPORT_REFUSED: "bad_request",
+  FILE_TOO_LARGE: "bad_request",
+  VERSION_CONFLICT: "conflict",
+  ROLE_INSUFFICIENT: "forbidden",
 }
 
 const TAG_ERROR_CODES: Record<

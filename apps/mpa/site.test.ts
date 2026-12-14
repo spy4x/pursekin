@@ -26,7 +26,9 @@ import { handler as theme } from "./routes/theme.js.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
-import { languageMiddleware, pageMiddleware } from "./middleware.ts"
+import { pageMiddleware } from "./middleware.ts"
+import { handler as optionalLanguageGuard } from "./routes/[[lang]]/_middleware.ts"
+import { handler as languageGuard } from "./routes/[lang]/_middleware.ts"
 import { machineText, ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
 import { NotYetList } from "./components/features-section.tsx"
 import { SiteLanguage } from "./use-site.tsx"
@@ -34,7 +36,8 @@ import { SITE_PAGES, type SitePage } from "./pages.ts"
 import { DOC_SLUGS } from "./docs-site.ts"
 import { AUDIENCE_PAGES } from "./audience-data.ts"
 import { FEATURE_PAGES } from "./features-data.tsx"
-import { ALTERNATIVES, ALTERNATIVES_UPDATED } from "./alternatives-data.ts"
+import { ALTERNATIVES } from "./alternatives-data.ts"
+import { ALTERNATIVES_UPDATED } from "./alternatives.ts"
 import { localePath, pathLanguage, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
@@ -67,6 +70,9 @@ const neverCalled = () => Promise.reject(new Error("the website called the API")
 /** A page component, typed for `App.route`: `define.page` types its props for one handler. */
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
+/** The language guard of the pages under `routes/[[lang]]/`, which the file router adds to each. */
+const guarded = { middlewares: [optionalLanguageGuard] }
+
 /** The website's pages behind its middleware and its `_app` document, as in production. */
 function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
   return new App<State>()
@@ -74,12 +80,12 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
-    .route("{/:lang}?/features", { component: view(Features) })
-    .get("{/:lang}?/features/:slug", featurePage.GET!)
+    .route("{/:lang}?/features", { component: view(Features) }, guarded)
+    .get("{/:lang}?/features/:slug", optionalLanguageGuard, featurePage.GET!)
     .get("{/:lang}?/for/:slug", audiencePage.GET!)
     .get("{/:lang}?/alternatives", alternativesHub.GET!)
     .get("{/:lang}?/alternatives/:slug", alternativePage.GET!)
-    .route("/pricing", { component: view(Pricing) })
+    .route("{/:lang}?/pricing", { component: view(Pricing) }, guarded)
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
@@ -95,7 +101,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .get("/llms.txt", llms.GET!)
     .get("/unsubscribe", unsubscribe.GET!)
     // Last: the server takes the first route that fits, and `/:lang` fits `/llms.txt` too.
-    .route("/:lang", { component: view(Home) }, { middlewares: [languageMiddleware] })
+    .route("/:lang", { component: view(Home) }, { middlewares: [languageGuard] })
     .handler()
 }
 const handler = siteWith(() => true)
@@ -249,6 +255,34 @@ describe("the public website", () => {
       expect(heading, path).toContain("Pursekin")
       expect(heading, path).toContain("AGPL\u20113.0")
     }
+  })
+
+  it("opens the Russian home page with the Russian sentence, not the English one", async () => {
+    const { html } = await page("/ru")
+
+    expect(headingOne(html)).toBe(
+      "Pursekin \u2014 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0439 \u0443\u0447\u0451\u0442 \u0444\u0438\u043d\u0430\u043d\u0441\u043e\u0432 \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c (AGPL\u20113.0) \u0434\u043b\u044f \u0441\u0435\u0431\u044f \u0438\u043b\u0438 \u0441\u0435\u043c\u044c\u0438, \u0432 \u043b\u044e\u0431\u044b\u0445 \u0432\u0430\u043b\u044e\u0442\u0430\u0445. \u0421\u0442\u0430\u0432\u044c\u0442\u0435 \u0435\u0433\u043e \u043d\u0430 \u0441\u0432\u043e\u0439 \u0441\u0435\u0440\u0432\u0435\u0440 \u0438\u043b\u0438 \u0434\u043e\u0436\u0434\u0438\u0442\u0435\u0441\u044c \u043f\u043b\u0430\u0442\u043d\u043e\u0433\u043e \u043e\u0431\u043b\u0430\u043a\u0430.",
+    )
+  })
+
+  it("answers an unknown language prefix with 404 and the default language's own prefix with a redirect", async () => {
+    for (const path of ["/xx", "/xx/pricing", "/xx/features", "/xx/features/self-hosting"]) {
+      expect((await page(path)).status, path).toBe(404)
+    }
+    for (
+      const [path, location] of [
+        ["/en", "/"],
+        ["/en/pricing?ref=a", "/pricing?ref=a"],
+        ["/en/features/self-hosting", "/features/self-hosting"],
+      ]
+    ) {
+      const response = await handler(new Request(`${site}${path}`), info)
+      await response.body?.cancel()
+
+      expect(response.status, path).toBe(301)
+      expect(response.headers.get("location"), path).toBe(location)
+    }
+    expect((await page("/de/pricing")).status).toBe(200)
   })
 
   it("answers the home page with self-hosting first and GitHub second while the newsletter is off", async () => {
@@ -487,7 +521,7 @@ describe("the public website", () => {
     expect(links).toEqual([{ href: tracked.issue, number: `215` }])
   })
 
-  it("says on /features that Pursekin is translated, and names every language (#276)", async () => {
+  it("says on /features that Pursekin is translated, and names every language", async () => {
     const { html } = await page("/features")
 
     expect(html).toContain(`In nine languages`)
@@ -1062,6 +1096,14 @@ describe("the public website", () => {
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
     expect(lastmods["/ar"]).toBe("2026-12-07T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
+    expect(lastmods["/de/alternatives/copilot-money-android-europe"])
+      .toBe("2026-12-10T00:00:00.000Z")
+    expect(lastmods["/es/alternatives/maybe-finance-alternative"])
+      .toBe("2026-12-10T00:00:00.000Z")
+    expect(lastmods["/ru/alternatives/zenmoney-alternative"]).toBe("2026-12-11T00:00:00.000Z")
+    expect(lastmods["/ru/alternatives/coinkeeper-alternative"]).toBe("2026-12-11T00:00:00.000Z")
+    expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
+      .toBe("2026-12-10T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)
     const english = Object.fromEntries(
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
@@ -1089,12 +1131,12 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-06T00:00:00.000Z",
+      "/privacy": "2026-12-09T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
   })
 
-  it("names on the privacy page the controller, every company that handles data and every kind of record Pursekin stores (#86)", async () => {
+  it("names on the privacy page the controller, every company that handles data and every kind of record Pursekin stores", async () => {
     const { html } = await page("/privacy", withAnalytics)
 
     expect(html).toContain(`NeatSoft PTE LTD in Singapore`)
@@ -1143,7 +1185,7 @@ describe("the public website", () => {
     expect(html).toContain(`It is not end-to-end encrypted`)
   })
 
-  it("says on the privacy page what passes through Telegram's servers when you use the bot, and that Telegram keeps that chat (#348)", async () => {
+  it("says on the privacy page what passes through Telegram's servers when you use the bot, and that Telegram keeps that chat", async () => {
     const { html } = await page("/privacy")
     const connections = html.slice(
       html.indexOf(`>Connections</h3>`),
@@ -1162,7 +1204,7 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
-  it("says on the privacy page what a statement import keeps and when its file is deleted (#370)", async () => {
+  it("says on the privacy page what a statement import keeps and when its file is deleted", async () => {
     const { html } = await page("/privacy")
     const imports = html.slice(html.indexOf(`>Imports</h3>`), html.indexOf(`>Connections</h3>`))
     const text = imports.replace(/\s+/g, ` `).replaceAll(`&#39;`, `'`)
@@ -1180,7 +1222,7 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
-  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about seven months after the delete (#86)", async () => {
+  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about seven months after the delete", async () => {
     const { html } = await page("/privacy")
     const summary = html.slice(html.indexOf(`data-e2e="tldr-box"`), html.indexOf(`</section>`))
 
@@ -1194,7 +1236,7 @@ describe("the public website", () => {
     )
   })
 
-  it("lists on the privacy page what operators see in the admin panel, uploaded files included, and when anyone looks at a household's finances (#86)", async () => {
+  it("lists on the privacy page what operators see in the admin panel, uploaded files included, and when anyone looks at a household's finances", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(
@@ -1213,13 +1255,13 @@ describe("the public website", () => {
     )
   })
 
-  it("says on the privacy page that a sign-in cookie holds a reference to the code, never the code (#86)", async () => {
+  it("says on the privacy page that a sign-in cookie holds a reference to the code, never the code", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(`a signed reference to the code we sent you (never the code itself)`)
   })
 
-  it("says on the privacy page that the app's search runs on the device and sends nothing typed (#80)", async () => {
+  it("says on the privacy page that the app's search runs on the device and sends nothing typed", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(
@@ -1227,7 +1269,19 @@ describe("the public website", () => {
     )
   })
 
-  it("states on the terms page the price in US dollars, the renewal, the 30-day money-back guarantee and that Pursekin gives no financial advice (#86)", async () => {
+  it("names in the privacy page's deletion section an address for a deletion request without the app", async () => {
+    const { html } = await page("/privacy")
+    const rights = html.slice(
+      html.indexOf(`id="rights"`),
+      html.indexOf(`<h2`, html.indexOf(`id="rights"`)),
+    )
+
+    expect(rights).toContain(`href="mailto:privacy@pursekin.com"`)
+    expect(rights).toContain(`from the e-mail address of your account`)
+    expect(rights).toContain(`within 30 days`)
+  })
+
+  it("states on the terms page the price in US dollars, the renewal, the 30-day money-back guarantee and that Pursekin gives no financial advice", async () => {
     const { html } = await page("/terms")
 
     expect(html).toContain(`$4 a month or $40 a year, in US dollars, per household of up to 6`)
@@ -1242,7 +1296,7 @@ describe("the public website", () => {
     expect(html).toContain(`A total in your base currency is an estimate`)
   })
 
-  it("says on the privacy page that data stays in Singapore on an unencrypted disk, with no EU representative yet (#86)", async () => {
+  it("says on the privacy page that data stays in Singapore on an unencrypted disk, with no EU representative yet", async () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(`stored in Singapore, on a server NeatSoft runs itself`)
@@ -1262,7 +1316,7 @@ describe("the public website", () => {
     expect(html).toContain(`href="mailto:privacy@pursekin.com"`)
   })
 
-  it("states on the terms page the renewal refund windows, Singapore law and the contact address (#86)", async () => {
+  it("states on the terms page the renewal refund windows, Singapore law and the contact address", async () => {
     const { html } = await page("/terms")
 
     expect(html).toContain(`If you have not used Pursekin since the renewal, ask within 14 days`)
@@ -1273,7 +1327,7 @@ describe("the public website", () => {
     expect(html).toContain(`href="mailto:hi@pursekin.com"`)
   })
 
-  it("keeps Seed's site, Seed's demo and any trial offer off both legal pages (#86)", async () => {
+  it("keeps Seed's site, Seed's demo and any trial offer off both legal pages", async () => {
     for (const path of ["/privacy", "/terms"]) {
       const { html } = await page(path, withAnalytics)
       const article = html.slice(html.indexOf("<h1"), html.indexOf("<footer"))
@@ -1354,15 +1408,19 @@ describe("the public website", () => {
     expect(text).toContain(`(${REPOSITORY_URL})`)
   })
 
-  it("keeps AGPL-3.0 on one line in every language, and gives machines its plain hyphen", async () => {
+  it("keeps AGPL-3.0 on one line on the home, pricing and feature pages in every language, and gives machines its plain hyphen", async () => {
+    const pages = ["/", "/pricing", "/features", "/features/self-hosting"]
     for (const language of SITE_LANGUAGES) {
-      const path = localePath(language, "/")
-      const { html } = await page(path)
-      const [head, body] = html.split("<body")
+      for (const address of pages) {
+        const path = localePath(language, address)
+        const { html } = await page(path)
+        const [head, body] = html.split("<body")
 
-      expect(headingOne(html), path).toContain("AGPL\u20113.0")
-      expect(body, path).not.toContain("AGPL-3.0")
-      expect(head, path).not.toContain("\u2011")
+        expect(element(body, "main"), path).toContain("AGPL\u20113.0")
+        expect(body, path).not.toContain("AGPL-3.0")
+        expect(head, path).not.toContain("\u2011")
+      }
+      expect(headingOne((await page(localePath(language, "/"))).html)).toContain("AGPL\u20113.0")
     }
     const llms = await (await handler(new Request(`${site}/llms.txt`), info)).text()
     expect(llms).not.toContain("\u2011")

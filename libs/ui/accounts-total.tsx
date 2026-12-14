@@ -15,7 +15,7 @@ export interface AccountsTotalProps {
 const HEADING = `accounts-total-heading`
 
 /** CoinGecko, the coin price source, whose terms ask for its credit line where a price shows. */
-const COINGECKO_URL = `https://www.coingecko.com`
+export const COINGECKO_URL = `https://www.coingecko.com`
 
 /**
  * The household's total at the top of `/accounts`: every account converted to the base currency.
