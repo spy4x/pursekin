@@ -29,6 +29,7 @@ import { categoriesStore } from "./state/categories.ts"
 import { transactionsStore } from "./state/transactions.ts"
 import { transfersStore } from "./state/transfers.ts"
 import { recurringStore } from "./state/recurring.ts"
+import { goalsStore } from "./state/goals.ts"
 import { householdTotalStore } from "./state/household-total.ts"
 import { householdSettingsStore } from "./state/household-settings.ts"
 import { selectionStore } from "./state/selection.ts"
@@ -79,6 +80,8 @@ import { AccountsView } from "./views/AccountsView.tsx"
 import { BudgetsView } from "./views/BudgetsView.tsx"
 import { RecurringView } from "./views/RecurringView.tsx"
 import { RecurringEditorView } from "./views/RecurringEditorView.tsx"
+import { GoalsView } from "./views/GoalsView.tsx"
+import { GoalEditorView } from "./views/GoalEditorView.tsx"
 import { CategoriesView } from "./views/CategoriesView.tsx"
 import { CategoryEditorView } from "./views/CategoryEditorView.tsx"
 import { AccountEditorView } from "./views/AccountEditorView.tsx"
@@ -215,6 +218,9 @@ const PAGES: {
   "/recurring/:ruleId": (params) => (
     <RecurringEditorView key={params.ruleId} ruleId={params.ruleId} />
   ),
+  "/goals": () => <GoalsView />,
+  "/goals/new": () => <GoalEditorView key="new" />,
+  "/goals/:goalId": (params) => <GoalEditorView key={params.goalId} goalId={params.goalId} />,
   "/tags": () => <TagsView />,
   "/tags/new": () => <TagEditorView key="new" />,
   "/tags/:tagId": (params) => <TagEditorView key={params.tagId} tagId={params.tagId} />,
@@ -408,6 +414,7 @@ export function App() {
       transactions: transactionsStore,
       transfers: transfersStore,
       recurring: recurringStore,
+      goals: goalsStore,
       // The budgeting method is read with the month on screen: a partner's switch moves the
       // group's sequence, and the page draws the month and the method line from both.
       budgets: {

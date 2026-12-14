@@ -27,6 +27,7 @@ export const READ_KEYS = {
   budgets: (groupId: string, month: string) => `budgets:${groupId}:${month}`,
   /** The household's budgeting method in its current month, with that month's row version. */
   budgetMethod: (groupId: string) => `budget-method:${groupId}`,
+  goals: (groupId: string) => `goals:${groupId}`,
   apiTokens: "api-tokens",
   devices: "devices",
 } as const

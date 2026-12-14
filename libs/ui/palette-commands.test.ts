@@ -100,6 +100,17 @@ describe(`the palette's commands`, () => {
     }
   })
 
+  it(`put Go to Goals first for goals, savings, targets, цели and накопления, with a household only`, () => {
+    for (const query of [`goals`, `savings`, `targets`, `цели`, `накопления`]) {
+      const found = matchCommands(paletteCommands(context(), () => {}), query)[0]
+      expect([found?.label, found?.choice], query).toEqual([
+        `Goals`,
+        { kind: `page`, href: `/goals` },
+      ])
+    }
+    expect(labels({ currentGroup: null })).not.toContain(`Goals`)
+  })
+
   it(`offer one Settings command per profile section, each opening its page`, () => {
     const hrefs = paletteCommands(context(), () => {})
       .filter((option) => option.group === `Settings` && option.choice?.kind === `page`)

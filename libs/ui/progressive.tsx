@@ -66,6 +66,13 @@ export const RECURRING_PATHS = {
   rule: (ruleId: string) => `/recurring/${ruleId}`,
 } as const
 
+/** The savings goals of the person's selected household. */
+export const GOAL_PATHS = {
+  list: "/goals",
+  new: "/goals/new",
+  goal: (goalId: string) => `/goals/${goalId}`,
+} as const
+
 /** The pages of a household's accounts, in the person's selected group. */
 /** The transaction pages. `?next=` on the create page names the page to return to after a save. */
 export const TRANSACTION_PATHS = {
