@@ -91,8 +91,16 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
         dataE2E: goal ? `goal-saved` : `goal-created`,
       })
     } catch (cause) {
-      setErrors(goalRefusal(cause, GOAL_MESSAGES.save))
-      if (goal) void store.refresh()
+      const refusal = goalRefusal(cause, GOAL_MESSAGES.save)
+      setErrors(refusal)
+      if (!goal) return
+      await store.refresh()
+      // A conflict shows the other member's goal, so Save stays hidden until a change on top of it.
+      const latest = store.goals.value.find((item) => item.id === goal.id)
+      if (refusal.form === GOAL_MESSAGES.conflict && latest) {
+        setValue(goalValueOf(latest))
+        setInitial(goalValueOf(latest))
+      }
     } finally {
       setSaving(false)
     }
