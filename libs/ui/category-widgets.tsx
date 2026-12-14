@@ -21,16 +21,17 @@ import { useAppText } from "./i18n.ts"
 
 /**
  * The transactions list of household `groupId` (else the selected one) in category `categoryId`
- * over the range. No kind: the category filter takes its children in, and a refund must show.
+ * (`null`: every category) over the range. No kind: the category filter takes its children in, and
+ * a refund must show.
  */
 export function categoryLinkHref(
-  categoryId: string,
+  categoryId: string | null,
   range: { from: string; to: string },
   groupId?: string,
 ): string {
   const query = new URLSearchParams()
   if (groupId) query.set(LINKED_GROUP_PARAM, groupId)
-  query.set(`category`, categoryId)
+  if (categoryId !== null) query.set(`category`, categoryId)
   query.set(`from`, range.from)
   query.set(`to`, range.to)
   return `${TRANSACTION_PATHS.list}?${query}`

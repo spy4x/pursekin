@@ -17,10 +17,15 @@ import {
   type MonthWidgetResult,
 } from "@domain/transactions"
 import { OVERVIEW_PATHS } from "@ui/progressive.tsx"
+import { createAiReviewStore } from "../state/ai-review.ts"
 import { groupsStore } from "../state/groups.ts"
+import {
+  createHouseholdSettingsStore,
+  type HouseholdSettingsStore,
+} from "../state/household-settings.ts"
 import { overviewStore } from "../state/overview.ts"
 import { selectionStore } from "../state/selection.ts"
-import { OverviewView } from "./OverviewView.tsx"
+import { OverviewAiReview, OverviewView } from "./OverviewView.tsx"
 
 const A = "019a0000-0000-7000-8000-00000000000a"
 const B = "019a0000-0000-7000-8000-00000000000b"
@@ -184,5 +189,83 @@ describe("the overview with its money cards", () => {
     expect(at(NOTE_WIDGET_IDS.total)).toBeGreaterThan(at(ACCOUNT_WIDGET_IDS.balances))
     expect([...html.matchAll(/href="(\/accounts[^"]*)"/g)].map((m) => m[1]))
       .toEqual([`/accounts?group=${A}`])
+  })
+})
+
+describe("the overview's AI review", () => {
+  /** A settings store opened on household A, whose switch is `aiReview` on a server with DeepSeek. */
+  async function settingsOfA(aiReview: boolean) {
+    const household = createHouseholdSettingsStore({
+      read: () =>
+        Promise.resolve({
+          settings: {
+            groupId: A,
+            baseCurrency: "EUR",
+            version: 1,
+            chosen: true,
+            aiReview,
+            updatedAt: "2026-11-06T16:02:00.000Z",
+          },
+          rates: [],
+          ratedCurrencies: ["EUR"],
+          coinPrices: [],
+          aiAvailable: true,
+          aiProvider: "deepseek",
+        }),
+      update: () => Promise.reject(new Error("unused")),
+    })
+    await household.open(A)
+    return household
+  }
+
+  function page(household: HouseholdSettingsStore): string {
+    groupsStore.groups.value = [
+      { id: A, name: `Home`, role: GroupRole.OWNER },
+    ] as unknown as typeof groupsStore.groups.value
+    overviewStore.loads.value = {
+      [MONEY_WIDGET_IDS.net]: {
+        status: "ready",
+        data: { current: EMPTY, previous: null },
+        savedAt: null,
+      },
+    }
+    return renderToString(
+      <Router ssrPath={OVERVIEW_PATHS.group(A)}>
+        <OverviewView groupId={A} household={household} />
+      </Router>,
+    )
+  }
+
+  it("draws the AI review after the widgets for a group that turned it on", async () => {
+    const html = page(await settingsOfA(true))
+    const widget = html.indexOf(`data-e2e="overview-widget-${MONEY_WIDGET_IDS.net}"`)
+    expect(widget).toBeGreaterThan(0)
+    expect(html.indexOf(`data-e2e="ai-review"`)).toBeGreaterThan(widget)
+    expect(html).toContain("Get an AI review")
+  })
+
+  it("draws no AI review for a group that turned it off", async () => {
+    expect(page(await settingsOfA(false))).not.toContain(`data-e2e="ai-review"`)
+  })
+
+  it("shows a viewer the review the store kept for the group", async () => {
+    const reviews = createAiReviewStore({
+      query: () => Promise.resolve({ findings: [] }),
+      online: () => true,
+      now: () => new Date("2026-12-15T09:30:00.000Z"),
+    })
+    await reviews.request(A)
+    const html = renderToString(
+      <Router ssrPath={OVERVIEW_PATHS.group(A)}>
+        <OverviewAiReview
+          groupId={A}
+          role={GroupRole.VIEWER}
+          household={await settingsOfA(true)}
+          reviews={reviews}
+        />
+      </Router>,
+    )
+    expect(html).toContain(`data-e2e="ai-review-empty"`)
+    expect(html).toContain("Get a new review")
   })
 })
