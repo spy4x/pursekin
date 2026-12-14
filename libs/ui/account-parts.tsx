@@ -76,15 +76,18 @@ export function valueDateLine(
 }
 
 /**
+ * A balance column's classes: a fixed amount, or too-large words wrapping within 6rem, so a
+ * long account name keeps its width at 360 px.
+ */
+export function balanceColumn(balance: number | null | undefined): string {
+  return balance === null ? `min-w-0 max-w-24 break-words` : `shrink-0`
+}
+
+/**
  * What a balance past the safe-integer range shows in place of its amount: muted words, since no
  * exact number can be drawn. The amount's column must be allowed to shrink ({@link
  * balanceColumn}), or the words push the account's name out of a phone-width row.
  */
-/** A balance column's classes: a fixed amount, or too-large words wrapping within half the row. */
-export function balanceColumn(balance: number | null | undefined): string {
-  return balance === null ? `min-w-0 max-w-[50%] break-words` : `shrink-0`
-}
-
 export function BalanceTooLarge(): JSX.Element {
   const t = useAppText()
   return (

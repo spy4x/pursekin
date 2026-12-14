@@ -193,10 +193,10 @@ describe(`the overview's "How much do we have?" widget`, () => {
     expect(
       c.root.querySelectorAll("[data-e2e=account-widget-balance] .text-muted").length,
     ).toBe(1)
-    // The words wrap within half the row, so a long name is never pushed out at phone width.
+    // The words wrap within 6rem, so a long name is never pushed out at phone width.
     const columns = [...c.root.querySelectorAll("[data-e2e=account-widget-balance]")]
     expect(columns.map((column) => column.classList.contains(`shrink-0`))).toEqual([true, false])
-    expect(columns[1].classList.contains(`max-w-[50%]`)).toBe(true)
+    expect(columns[1].classList.contains(`max-w-24`)).toBe(true)
   })
 
   it("draws a negative balance with its minus sign in the plain colour, never as an error", () => {
