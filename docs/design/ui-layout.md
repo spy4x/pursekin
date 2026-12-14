@@ -72,8 +72,8 @@ screens were redesigned against these rules in October 2026.
     ending with the selected group's "Activity", "All groups" and "New group". The bottom zone is
     the connection while it is not live, "Notifications" with its unread count, and the account:
     the avatar opening the library's `AccountMenu` (the name and address, which open the profile,
-    then Repeating entries, Goals, Tags, Notes, Keyboard shortcuts and Sign out; the theme is chosen on
-    the profile). The admin's menu keeps the theme. The skip link
+    then Repeating entries, Goals, Tags, Notes, Keyboard shortcuts and Sign out; the theme is
+    chosen on the profile). The admin's menu keeps the theme. The skip link
     jumps past the rail into `<main>`. The admin's rail has no switcher: its top holds only Search
     (Ctrl K), where the product's sits under the switcher, and its middle starts with Dashboard;
     a neutral "Admin" badge under the operator's avatar says where the operator is, and its tables
