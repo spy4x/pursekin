@@ -8,9 +8,11 @@ import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
 import { act } from "preact/test-utils"
+import { type } from "arktype"
 import { dayLabel } from "@spy4x/time/locale"
-import { GOAL_MAX_PER_GROUP } from "@domain/goals"
+import { GOAL_MAX_PER_GROUP, goalCreatePayloadSchema } from "@domain/goals"
 import {
+  goalCurrencyOptions,
   goalErrors,
   goalProgress,
   goalRequest,
@@ -135,6 +137,22 @@ describe("the goal editor's fields", () => {
       goalRequest({ ...newGoalValue("EUR"), name: " Car ", targetAmount: 5, savedAmount: null }),
     )
       .toEqual({ name: "Car", targetAmount: 5, savedAmount: 0, currency: "EUR", targetDate: null })
+  })
+
+  it("offers only currencies a goal can be saved in, so no coin", () => {
+    const codes = goalCurrencyOptions("en").map((option) => option.code)
+    const refused = codes.filter((currency) =>
+      goalCreatePayloadSchema({
+        groupId: "019a0000-0000-7000-8000-0000000000f0",
+        id: "019a0000-0000-7000-8000-0000000000f1",
+        name: "Car",
+        targetAmount: 5,
+        savedAmount: 0,
+        currency,
+      }) instanceof type.errors
+    )
+    expect(codes).toContain("EUR")
+    expect(refused).toEqual([])
   })
 })
 

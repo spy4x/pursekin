@@ -1,5 +1,6 @@
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { formatMoney } from "@spy4x/platform/universal/money"
+import { type CurrencyOption, currencyOptions } from "@spy4x/platform/universal/money-core"
 import type { GoalFields } from "@domain/goals"
 import { amountDecimals } from "@domain/money"
 import type { Message } from "./message.ts"
@@ -64,6 +65,14 @@ export const NO_GOAL_ERRORS: GoalEditorErrors = {
   currency: null,
   targetDate: null,
   form: null,
+}
+
+/**
+ * The currencies a goal can be in, named in `language`: ISO 4217 codes only, since `goal.create`
+ * and `goal.update` check the code as one and would refuse a coin.
+ */
+export function goalCurrencyOptions(language: string): CurrencyOption[] {
+  return currencyOptions(language, [])
 }
 
 /** What a new goal starts from: nothing saved yet, in the household's main currency. */

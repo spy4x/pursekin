@@ -15,13 +15,13 @@ import { Stack } from "@spy4x/preact-ui/layout"
 import { MoneyInput } from "@spy4x/preact-ui/money-input"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { dayLabel } from "@spy4x/time/locale"
-import { currencyOptions } from "@spy4x/platform/universal/money-core"
 import { GOAL_AMOUNT_MAX, GOAL_NAME_MAX_LENGTH } from "@domain/goals"
-import { amountDecimals, COINS } from "@domain/money"
+import { amountDecimals } from "@domain/money"
 import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
 import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
 import {
   goalAmount,
+  goalCurrencyOptions,
   type GoalEditorErrors,
   type GoalEditorValue,
   type GoalRow,
@@ -109,7 +109,7 @@ function Editor(props: Shown): JSX.Element {
   const t = useAppText()
   const [asking, setAsking] = useState(false)
   const change = (next: Partial<GoalEditorValue>) => props.onChange?.(next)
-  const options = useMemo(() => currencyOptions(t.language, COINS), [t.language])
+  const options = useMemo(() => goalCurrencyOptions(t.language), [t.language])
   const decimals = amountDecimals(value.currency)
   const showFooter = goal === null || props.dirty
   /** The words a money field says when its text is not an amount of this currency. */
