@@ -160,6 +160,8 @@ export interface ImportKindView {
   /** Where "Show removed" leads after an undo. */
   removed: ImportKindRemoved
   words(t: Translator<string>): ImportKindWords
+  /** The kind knows each file's columns, so the picker never says the first row can name them. */
+  fixedColumns?: boolean
   /** The kind's upload options; a kind without them uploads with none. */
   options?: ImportKindOptions
   /** How the kind answers a read that asked the person for something; the notes never ask. */

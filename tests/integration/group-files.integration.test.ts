@@ -279,6 +279,157 @@ Deno.test("an export imported by another person gives the same payee memory unde
   })
 })
 
+Deno.test(`an export imported by another person gives the same saved statement formats under new ids with the importer as author; an invalid profile or a repeated header writes nothing`, async () => {
+  await withSchema(async (sql) => {
+    const source = await seed(sql)
+    const manualKey = `1`.repeat(64)
+    const aiKey = `2`.repeat(64)
+    const manualProfile = {
+      id: uuidV7(),
+      name: `Columns chosen in Pursekin`,
+      encoding: `utf-8`,
+      delimiter: `,`,
+      headerLine: 1,
+      date: { column: 0, pattern: `YYYY-MM-DD` },
+      amount: { column: 1 },
+      numberFormat: { decimal: `.`, group: `` },
+      negatives: [`minus`],
+      currency: { code: `USD` },
+      fingerprint: { headers: [`date`, `amount`], columns: 2, delimiter: `,` },
+    }
+    const aiProfile = {
+      id: uuidV7(),
+      name: `Columns chosen in Pursekin`,
+      encoding: `utf-8`,
+      delimiter: `;`,
+      headerLine: 2,
+      date: { column: 0, pattern: `DD.MM.YYYY` },
+      amount: { debit: 1, credit: 2 },
+      numberFormat: { decimal: `,`, group: `.` },
+      negatives: [`minus`],
+      currency: { code: `EUR` },
+      payee: 3,
+      fingerprint: { headers: [`datum`, `soll`, `haben`, `empfanger`], columns: 4, delimiter: `;` },
+    }
+    const sample = `Datum;Soll;Haben;Empfanger\n99.99.9999;99,99;;xxxxxx`
+    await sql`
+      INSERT INTO statement_formats
+        (id, group_id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample)
+      VALUES
+        (${uuidV7()}, ${source.groupId}, ${manualKey}, ${sql.json(manualProfile)}, ${source.owner},
+          false, null),
+        (${uuidV7()}, ${source.groupId}, ${aiKey}, ${sql.json(aiProfile)}, ${source.owner},
+          true, ${sample})
+    `
+
+    const file = await exportAs(sql, source.groupId, source.owner) as {
+      aggregates: Record<string, Record<string, unknown>[]>
+    }
+    expect(file.aggregates.statementFormats).toHaveLength(2)
+    // The author's user id never leaves the household in the export file.
+    for (const exported of file.aggregates.statementFormats) {
+      expect(`updatedByUserId` in exported).toBe(false)
+    }
+
+    const importer = await insertUser(sql)
+    const porter = new PostgresGroupPorter(sql, PORTABLE_AGGREGATES)
+    const result = await porter.importGroup({ file, name: null }, importer, NO_CAP)
+    const copy = result.group.id
+    expect(result.parts.find((part) => part.kind === `statementFormats`)?.count).toBe(2)
+
+    const imported = await sql<
+      {
+        id: string
+        headerKey: string
+        profile: Record<string, unknown>
+        updatedByUserId: number
+        learnedByAi: boolean
+        maskedSample: string | null
+      }[]
+    >`
+      SELECT id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample
+      FROM statement_formats WHERE group_id = ${copy} ORDER BY header_key
+    `
+    expect(imported.map(({ id: _, ...row }) => row)).toEqual([
+      {
+        headerKey: manualKey,
+        profile: manualProfile,
+        updatedByUserId: importer,
+        learnedByAi: false,
+        maskedSample: null,
+      },
+      {
+        headerKey: aiKey,
+        profile: aiProfile,
+        updatedByUserId: importer,
+        learnedByAi: true,
+        maskedSample: sample,
+      },
+    ])
+    const fileIds = file.aggregates.statementFormats.map((entry) => entry.id)
+    for (const row of imported) {
+      expect(fileIds).not.toContain(row.id)
+      expect(row.id[14]).toBe(`7`)
+    }
+
+    // A file written without the optional AI fields still imports with false and null.
+    const [first] = file.aggregates.statementFormats
+    const { learnedByAi: _, maskedSample: __, ...withoutAi } = first
+    const minimalResult = await porter.importGroup(
+      {
+        file: { ...file, aggregates: { ...file.aggregates, statementFormats: [withoutAi] } },
+        name: null,
+      },
+      importer,
+      NO_CAP,
+    )
+    const [minimalRow] = await sql<{ learnedByAi: boolean; maskedSample: string | null }[]>`
+      SELECT learned_by_ai, masked_sample FROM statement_formats
+      WHERE group_id = ${minimalResult.group.id}
+    `
+    expect(minimalRow).toEqual({ learnedByAi: false, maskedSample: null })
+
+    // A repeated header, an invalid profile or a bad header key refuses the whole import with its
+    // place named and writes nothing.
+    const before = await counts(sql)
+    const refusedWith = async (statementFormats: unknown[]) => {
+      const refused = await porter.importGroup(
+        { file: { ...file, aggregates: { ...file.aggregates, statementFormats } }, name: null },
+        importer,
+        NO_CAP,
+      ).then(() => null, (error) => error)
+      expect(refused).toBeInstanceOf(GroupImportError)
+      expect(await counts(sql)).toEqual(before)
+      return (refused as GroupImportError).problems.map((problem) =>
+        problem.kind === `invalid` && [problem.where, problem.place, problem.issue]
+      )
+    }
+    expect(await refusedWith([first, { ...first, id: uuidV7() }])).toEqual([[
+      `Saved statement format 2`,
+      { part: `statementFormats`, index: 2 },
+      { code: `duplicate`, field: `headerKey` },
+    ]])
+    const [invalidProfile] = await refusedWith([
+      first,
+      {
+        ...first,
+        id: uuidV7(),
+        headerKey: `3`.repeat(64),
+        profile: { ...manualProfile, headerLine: 0 },
+      },
+    ])
+    expect(invalidProfile && invalidProfile.slice(0, 2)).toEqual([
+      `Saved statement format 2`,
+      { part: `statementFormats`, index: 2 },
+    ])
+    const [badHeader] = await refusedWith([{ ...first, headerKey: `not-hex` }])
+    expect(badHeader && badHeader.slice(0, 2)).toEqual([
+      `Saved statement format 1`,
+      { part: `statementFormats`, index: 1 },
+    ])
+  })
+})
+
 async function download(
   sql: postgres.Sql,
   groupId: string,
@@ -406,6 +557,7 @@ async function counts(sql: postgres.Sql) {
       transfers: number
       budgetRows: number
       payees: number
+      formats: number
       rules: number
       goals: number
     }[]
@@ -417,6 +569,7 @@ async function counts(sql: postgres.Sql) {
       (SELECT count(*)::int FROM budgets) + (SELECT count(*)::int FROM budget_methods) +
         (SELECT count(*)::int FROM budget_moves) AS budget_rows,
       (SELECT count(*)::int FROM payee_memory) AS payees,
+      (SELECT count(*)::int FROM statement_formats) AS formats,
       (SELECT count(*)::int FROM recurring_rules) AS rules,
       (SELECT count(*)::int FROM goals) AS goals,
       (SELECT count(*)::int FROM accounts) AS accounts,

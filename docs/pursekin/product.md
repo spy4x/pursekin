@@ -127,9 +127,9 @@ can change.
   Hetzner dedicated server in the EU once 10 households pay
   (https://github.com/spy4x/pursekin/issues/140).
 - Every sum and conversion throws instead of rounding when it passes JavaScript's safe-integer
-  range, and each coin gets only the decimals its price needs, so a real holding fits in 8
-  decimals without bigint (the owner asked whether 8 decimals is enough: "Whatever makes more
-  sense.").
+  range; a balance past it is shown as too large, never rounded. Each coin gets only the decimals
+  its price needs, so a real holding fits in 8 decimals without bigint (the owner asked whether 8
+  decimals is enough: "Whatever makes more sense.").
 - The statement formats of the first version: CSV, PDF, and the four standard formats banks
   export (OFX, QIF, CAMT.053 and MT940).
 - No trial, as the decisions table says: the owner asked the lead to choose.

@@ -6,6 +6,7 @@ import { checkRows, type ImportReadContext, readRows } from "@server/imports/imp
 import {
   type Counterpart,
   counterpartFits,
+  createStatementImportKind,
   statementImportKind,
   type StatementOptions,
   type StatementValue,
@@ -112,6 +113,7 @@ async function question(text: string, options: StatementOptions = EUR) {
   expect(read.needsInput.reason).toBe(MAP_COLUMNS)
   return read.needsInput.payload as {
     headerKey: string
+    headerLine: number
     header: string[]
     rows: string[][]
     guess: Record<string, string> | null
@@ -137,6 +139,7 @@ function mapped(headerKey: string): StatementOptions {
 Deno.test("statement read: a CSV whose header matches no built-in profile asks for its columns, with its header, rows and a guess", async () => {
   const payload = await question(UNKNOWN)
   expect(payload.headerKey).toMatch(/^[0-9a-f]{64}$/)
+  expect(payload.headerLine).toBe(1)
   expect(payload.header).toEqual([`Datum`, `Text`, `Betrag`, `Saldo`])
   expect(payload.rows).toEqual([
     [`02.01.2026`, `Gehalt`, `2500,00`, `3500,00`],
@@ -149,12 +152,27 @@ Deno.test("statement read: a CSV whose header matches no built-in profile asks f
     amountColumn: `2`,
     balanceColumn: `3`,
     decimalMark: `,`,
+    headerLine: `1`,
   })
   // Four of five header names is not enough: a misread column would save wrong amounts.
   const partial = await answer(
     `Date,Description,Amount,Currency,Saldo\n2026-01-02,A,1.00,EUR,1.00\n`,
   )
   expect(`needsInput` in partial).toBe(true)
+})
+
+Deno.test("statement read: the column question names the server's AI provider, so the page can offer the AI read", async () => {
+  const read = await createStatementImportKind(`deepseek`).read(encode(UNKNOWN), {
+    ...CONTEXT,
+    tx: (() => Promise.resolve([])) as unknown as ImportReadContext[`tx`],
+    options: EUR,
+  })
+  if (!(`needsInput` in read)) throw new Error(`the read asked nothing`)
+  expect((read.needsInput.payload as { aiProvider?: string }).aiProvider).toBe(`deepseek`)
+})
+
+Deno.test("statement read: the column question names no AI provider when the server has none", async () => {
+  expect(`aiProvider` in await question(UNKNOWN)).toBe(false)
 })
 
 Deno.test("statement read: the header key ignores case and spacing, and differs by delimiter and cells", async () => {

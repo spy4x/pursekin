@@ -167,7 +167,7 @@ export interface ImportSummary {
   preview: ImportPreview | null
   /** Rows in the file without the header; `null` until it is read. */
   rowCount: number | null
-  /** Records saved; `null` until saved. */
+  /** Rows saved, without the records a kind created for them; `null` until saved. */
   savedCount: number | null
   /** Rows left out because they had errors; `null` until saved. */
   errorCount: number | null

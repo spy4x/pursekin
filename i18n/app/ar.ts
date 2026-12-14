@@ -431,6 +431,7 @@ export default {
   "Import.file": "الملف",
   "Import.fileHint":
     "ملف {types}، حتى {size} ميغابايت و{rows} صف. يمكن أن يحمل الصف الأول أسماء الأعمدة.",
+  "Import.fileHintNoHeader": "ملف {types}، حتى {size} ميغابايت و{rows} صف.",
   "Import.optionsFirst": "املأ الحقول أعلاه أولًا.",
   "Import.browse": "اختيار ملف",
   "Import.tooLarge": "حجم {name} أكبر من {size} ميغابايت.",
@@ -692,11 +693,55 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "الفئة الافتراضية",
   "ImportStatement.transferWith": "تحويل مع {account}",
   "ImportStatement.transferUnknown": "حفظ كتحويل",
+  "ImportStatement.describeColumns":
+    "لا يعرف Pursekin أعمدة هذا البنك بعد. اختر ما يحتويه كل عمود. تحتفظ مجموعتك بهذا الاختيار، فيُقرأ الملف التالي بهذه الأعمدة دون سؤال.",
+  "ImportStatement.aiOffer":
+    "يمكن لـ Pursekin أن يسأل {provider} عمّا يحتويه كل عمود. سترى بالضبط ما سيُرسل قبل أن يغادر أي شيء.",
+  "ImportStatement.aiOfferButton": "دع الذكاء الاصطناعي يقرأ التنسيق",
+  "ImportStatement.aiConsentTitle": "ما سيُرسل إلى {provider}",
+  "ImportStatement.aiMasking": "يصبح كل حرف في الصفوف x وكل رقم 9، ولا تبقى إلا أسماء الأعمدة.",
+  "ImportStatement.aiSampleLabel": "العينة المرسلة إلى {provider}",
+  "ImportStatement.aiNoCall":
+    "يستطيع Pursekin قراءة هذا الملف بنفسه، لذلك لن يُرسل شيء إلى {provider}.",
+  "ImportStatement.aiSend": "إرسال هذه العينة",
+  "ImportStatement.aiReadFile": "قراءة الملف",
+  "ImportStatement.aiSending": "جارٍ الإرسال…",
+  "ImportStatement.aiCancel": "إلغاء",
+  "ImportStatement.aiRefused":
+    "لم يكفِ ردّ الذكاء الاصطناعي لقراءة كل الصفوف. راجع الأعمدة أدناه، ثم اضغط «إعادة القراءة».",
+  "ImportStatement.aiUnusable": "تعذّر استخدام ردّ الذكاء الاصطناعي. اختر الأعمدة أدناه.",
+  "ImportStatement.aiHouseholdLimit":
+    "استنفدت أسرتك قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
+  "ImportStatement.aiServerLimit":
+    "استنفد هذا الخادم قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
+  "ImportStatement.aiProviderFailed":
+    "لم يردّ {provider}، وتُحتسب هذه المحاولة ضمن قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه، أو حاول مرة أخرى لاحقًا.",
+  "ImportStatement.aiUnavailable":
+    "القراءة بالذكاء الاصطناعي متوقفة على هذا الخادم. اختر الأعمدة أدناه.",
+  "ImportStatement.aiFailed":
+    "لم تكتمل القراءة بالذكاء الاصطناعي. حاول مرة أخرى، أو اختر الأعمدة أدناه.",
+  "ImportStatement.fieldMoneyOut": "المبالغ الصادرة",
+  "ImportStatement.fieldMoneyIn": "المبالغ الواردة",
+  "ImportStatement.fieldBalance": "الرصيد",
+  "ImportStatement.amountsIn": "مكان المبالغ",
+  "ImportStatement.amountsOne": "عمود واحد",
+  "ImportStatement.amountsTwo": "عمودان",
+  "ImportStatement.dateOrder": "ترتيب التاريخ",
+  "ImportStatement.numberFormat": "تنسيق الأرقام",
+  "ImportStatement.rowBadDate": "«{value}» ليس تاريخًا بترتيب التاريخ المختار.",
+  "ImportStatement.rowBadAmount": "«{value}» ليس رقمًا. تحقق من تنسيق الأرقام.",
+  "ImportStatement.rowNoAmount": "المبلغ الصادر والمبلغ الوارد فارغان كلاهما.",
+  "ImportStatement.rowBothAmounts":
+    "المبلغ الصادر والمبلغ الوارد مملوءان كلاهما. لا يمكن أن يحتوي الصف إلا على واحد منهما.",
   "ImportHistory.title": "الاستيراد من تطبيق آخر",
   "ImportHistory.apps": "ارفع ملف التصدير من أحد هذه التطبيقات:",
+  "ImportHistory.exportFirefly": "تصدير المعاملات بصيغة CSV",
+  "ImportHistory.exportYnab": "السجل بصيغة CSV، أو ملف zip من «Export budget»",
+  "ImportHistory.exportActual": "ملف zip من «Export data»",
+  "ImportHistory.exportCsv": "التصدير بصيغة CSV",
   "ImportHistory.currency": "عملة ملف التصدير",
   "ImportHistory.currencyHint":
-    "فقط لملف تصدير من YNAB أو Actual Budget، لأنه لا يذكر العملة. إذا تركته فارغًا، تُستخدم العملة الرئيسية للأسرة. يذكر Firefly III وتطبيقات الهاتف عملة كل صف.",
+    "فقط لملف تصدير من YNAB أو Actual Budget، لأنه لا يذكر العملة. إذا تركته فارغًا، تُستخدم العملة الرئيسية للأسرة. يذكر كل من Firefly III وWallet by BudgetBakers وToshl وSpendee وCashew وZenmoney عملة كل صف.",
   "ImportHistory.newRecord": "جديد: {name}",
   "ImportHistory.fieldKind": "النوع",
   "ImportHistory.fieldWholeAmount": "المبلغ كاملًا",
@@ -766,14 +811,8 @@ export default {
     "many": "حذف {count} سجلًا",
     "other": "حذف {count} سجل",
   },
-  "ImportHistory.undone": {
-    "zero": "حُذف {count} سجل.",
-    "one": "حُذف سجل واحد.",
-    "two": "حُذف سجلان.",
-    "few": "حُذفت {count} سجلات.",
-    "many": "حُذف {count} سجلًا.",
-    "other": "حُذف {count} سجل.",
-  },
+  "ImportHistory.undone":
+    "حُذفت سجلات هذا الاستيراد. وتبقى الحسابات والفئات التي استخدمتها منذ ذلك الحين.",
   "ImportHistory.viewerTitle": "لا يمكنك استيراد السجل هنا",
   "Accounts.importHistory": "الاستيراد من تطبيق آخر…",
   "Accounts.importHistoryEmpty": "أو استورد سجلك من تطبيق آخر",
@@ -2910,6 +2949,7 @@ export default {
   "AccountsTotal.split": "الأصول {assets} · الديون {debts}",
   "Accounts.valueAsOf": "القيمة في {date}",
   "Accounts.balanceAsOf": "الرصيد في {date}",
+  "Accounts.balanceTooLarge": "أكبر من أن يُعرض",
   "Accounts.updateValue": "تحديث القيمة…",
   "Accounts.updateBalance": "تحديث الرصيد…",
   "AccountEditor.valueSummary": "القيمة {amount} · في {date}",

@@ -289,6 +289,12 @@ import { householdDependencies } from "./household-dependencies.ts"
 import { InsightsReviewQuery } from "@domain/insights"
 import { createInsightsReviewHandler } from "../features/insights/handlers.ts"
 import { insightsDependencies } from "./insights-dependencies.ts"
+import { StatementAiSampleQuery, StatementAiSendCommand } from "@domain/transactions"
+import {
+  createStatementAiSampleHandler,
+  createStatementAiSendHandler,
+} from "../features/statement-ai/handlers.ts"
+import { statementAiDependencies } from "./statement-ai-dependencies.ts"
 import { tagUpdateHandler } from "@api/cqrs/command-handlers/tag-update.ts"
 import { tagDeleteHandler } from "@api/cqrs/command-handlers/tag-delete.ts"
 import { tagListHandler } from "@api/cqrs/query-handlers/tag-list.ts"
@@ -458,6 +464,7 @@ commandBus.register(ImportCreateCommand, importCreateHandler)
 commandBus.register(ImportCommitCommand, importCommitHandler)
 commandBus.register(ImportOptionsCommand, importOptionsHandler)
 commandBus.register(ImportUndoCommand, importUndoHandler)
+commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
 queryBus.register(ImportGetQuery, importGetHandler)
 queryBus.register(ImportListQuery, importListHandler)
 queryBus.register(ImportCheckQuery, importCheckHandler)
@@ -499,6 +506,10 @@ queryBus.register(BudgetWidgetQuery, budgetWidgetHandler)
 queryBus.register(GoalListQuery, goalListHandler)
 queryBus.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(householdDependencies))
 queryBus.register(InsightsReviewQuery, createInsightsReviewHandler(insightsDependencies))
+queryBus.register(
+  StatementAiSampleQuery,
+  createStatementAiSampleHandler(statementAiDependencies),
+)
 queryBus.register(BillingGetQuery, billingGetHandler)
 queryBus.register(BillingTrialQuery, billingTrialHandler)
 queryBus.register(NotificationListQuery, notificationListHandler)

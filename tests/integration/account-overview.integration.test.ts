@@ -205,6 +205,49 @@ Deno.test(`"How much do we have?" read against Postgres`, async (t) => {
       },
     )
 
+    await t.step(
+      "a balance past the safe range makes the total too large and the widget lists that account with no balance (#617)",
+      async () => {
+        // https://github.com/spy4x/pursekin/issues/617
+        const h = await household()
+        const { account: huge } = await accounts.create({
+          groupId: h.groupId,
+          id: uuidV7(),
+          name: "Huge",
+          kind: AccountKind.BANK,
+          currency: "EUR",
+          startingBalance: Number.MAX_SAFE_INTEGER,
+          allowance: null,
+        }, h.owner)
+        await transfers.create(
+          {
+            groupId: h.groupId,
+            id: uuidV7(),
+            fromAccountId: h.main.id,
+            toAccountId: huge.id,
+            sentAmount: 1_00,
+            memo: "",
+            date: "2026-11-05",
+            allowance: null,
+          } as Parameters<typeof transfers.create>[0],
+          h.owner,
+        )
+
+        const result = await h.read()
+
+        expect(result.total).toEqual(await h.totalOf())
+        expect(result.total).toMatchObject({
+          amount: null,
+          tooLarge: true,
+          assets: null,
+          debts: null,
+        })
+        const balance = (id: string) =>
+          result.accounts.find((account) => account.id === id)?.balance
+        expect([balance(huge.id), balance(h.main.id)]).toEqual([null, 99_00])
+      },
+    )
+
     await t.step("lists an archived account and keeps it in the total", async () => {
       const h = await household()
       await accounts.archive(

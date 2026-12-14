@@ -407,6 +407,7 @@ export default {
   "Import.file": "Файл",
   "Import.fileHint":
     "Файл {types}, до {size} МБ и {rows} строк. В первой строке могут быть названия столбцов.",
+  "Import.fileHintNoHeader": "Файл {types}, до {size} МБ и {rows} строк.",
   "Import.optionsFirst": "Сначала заполните поля выше.",
   "Import.browse": "Выбрать файл",
   "Import.tooLarge": "{name} больше {size} МБ.",
@@ -626,11 +627,56 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Категория по умолчанию",
   "ImportStatement.transferWith": "Перевод: {account}",
   "ImportStatement.transferUnknown": "Сохранить как перевод",
+  "ImportStatement.describeColumns":
+    "Pursekin пока не знает столбцы этого банка. Выберите, что в каком столбце. Группа запомнит выбор, и следующий файл с такими столбцами прочитается без вопросов.",
+  "ImportStatement.aiOffer":
+    "Pursekin может спросить у {provider}, что в каком столбце. Перед отправкой вы увидите всё, что уйдёт.",
+  "ImportStatement.aiOfferButton": "Распознать формат с помощью ИИ",
+  "ImportStatement.aiConsentTitle": "Что получит {provider}",
+  "ImportStatement.aiMasking":
+    "Каждая буква в строках заменяется на x, а каждая цифра — на 9. Остаются только названия столбцов.",
+  "ImportStatement.aiSampleLabel": "Образец для {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin прочитает этот файл сам, поэтому {provider} ничего не получит.",
+  "ImportStatement.aiSend": "Отправить образец",
+  "ImportStatement.aiReadFile": "Прочитать файл",
+  "ImportStatement.aiSending": "Отправляем…",
+  "ImportStatement.aiCancel": "Отмена",
+  "ImportStatement.aiRefused":
+    "ИИ разобрал не все строки. Проверьте столбцы ниже и нажмите «Прочитать снова».",
+  "ImportStatement.aiUnusable": "Ответ ИИ не удалось использовать. Выберите столбцы ниже.",
+  "ImportStatement.aiHouseholdLimit":
+    "Ваша семья уже израсходовала лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiServerLimit":
+    "Этот сервер уже израсходовал лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} не ответил, но попытка засчитана в месячный лимит запросов к ИИ. Выберите столбцы ниже или попробуйте позже.",
+  "ImportStatement.aiUnavailable":
+    "Распознавание с помощью ИИ на этом сервере отключено. Выберите столбцы ниже.",
+  "ImportStatement.aiFailed":
+    "Не удалось распознать файл с помощью ИИ. Попробуйте ещё раз или выберите столбцы ниже.",
+  "ImportStatement.fieldMoneyOut": "Расход",
+  "ImportStatement.fieldMoneyIn": "Приход",
+  "ImportStatement.fieldBalance": "Остаток",
+  "ImportStatement.amountsIn": "Суммы указаны",
+  "ImportStatement.amountsOne": "Один столбец",
+  "ImportStatement.amountsTwo": "Два столбца",
+  "ImportStatement.dateOrder": "Формат даты",
+  "ImportStatement.numberFormat": "Формат чисел",
+  "ImportStatement.rowBadDate": "«{value}» — не дата в выбранном формате даты.",
+  "ImportStatement.rowBadAmount": "«{value}» — не число. Проверьте формат чисел.",
+  "ImportStatement.rowNoAmount": "И расход, и приход пусты.",
+  "ImportStatement.rowBothAmounts":
+    "Заполнены и расход, и приход. В строке может быть только что-то одно.",
   "ImportHistory.title": "Импорт из другого приложения",
   "ImportHistory.apps": "Загрузите файл экспорта одного из этих приложений:",
+  "ImportHistory.exportFirefly": "экспорт операций в CSV",
+  "ImportHistory.exportYnab": "реестр в CSV или zip из «Export budget»",
+  "ImportHistory.exportActual": "zip из «Export data»",
+  "ImportHistory.exportCsv": "экспорт в CSV",
   "ImportHistory.currency": "Валюта экспорта",
   "ImportHistory.currencyHint":
-    "Только для экспорта из YNAB или Actual Budget, где валюта не указана. Если оставить пустой, будет основная валюта семьи. Firefly III и мобильные приложения указывают валюту каждой строки.",
+    "Только для экспорта из YNAB или Actual Budget, где валюта не указана. Если оставить пустой, будет основная валюта семьи. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew и Zenmoney указывают валюту каждой строки.",
   "ImportHistory.newRecord": "Будет создано: {name}",
   "ImportHistory.fieldKind": "Тип",
   "ImportHistory.fieldWholeAmount": "Сумма целиком",
@@ -686,12 +732,8 @@ export default {
     "many": "Удалить {count} записей",
     "other": "Удалить {count} записи",
   },
-  "ImportHistory.undone": {
-    "one": "Удалена {count} запись.",
-    "few": "Удалено {count} записи.",
-    "many": "Удалено {count} записей.",
-    "other": "Удалено {count} записи.",
-  },
+  "ImportHistory.undone":
+    "Записи этого импорта удалены. Счета и категории, которыми вы с тех пор пользовались, остаются.",
   "ImportHistory.viewerTitle": "Здесь вы не можете импортировать историю",
   "Accounts.importHistory": "Импорт из другого приложения…",
   "Accounts.importHistoryEmpty": "Или импортируйте историю из другого приложения",
@@ -2795,6 +2837,7 @@ export default {
   "AccountsTotal.split": "Активы {assets} · Долги {debts}",
   "Accounts.valueAsOf": "Стоимость на {date}",
   "Accounts.balanceAsOf": "Остаток на {date}",
+  "Accounts.balanceTooLarge": "Слишком большая сумма",
   "Accounts.updateValue": "Обновить стоимость…",
   "Accounts.updateBalance": "Обновить остаток…",
   "AccountEditor.valueSummary": "Стоимость {amount} · на {date}",

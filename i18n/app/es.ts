@@ -386,6 +386,7 @@ export default {
   "Import.file": "Archivo",
   "Import.fileHint":
     "Un archivo {types}, de hasta {size} MB y {rows} filas. La primera fila puede nombrar las columnas.",
+  "Import.fileHintNoHeader": "Un archivo {types}, de hasta {size} MB y {rows} filas.",
   "Import.optionsFirst": "Primero completa los campos de arriba.",
   "Import.browse": "Elegir un archivo",
   "Import.tooLarge": "{name} ocupa más de {size} MB.",
@@ -583,11 +584,57 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Categoría predeterminada",
   "ImportStatement.transferWith": "Transferencia con {account}",
   "ImportStatement.transferUnknown": "Guardar como transferencia",
+  "ImportStatement.describeColumns":
+    "Pursekin aún no conoce las columnas de este banco. Elige qué contiene cada columna. Tu grupo guarda la elección, así que el próximo archivo con estas columnas se lee sin preguntar.",
+  "ImportStatement.aiOffer":
+    "Pursekin puede preguntar a {provider} qué contiene cada columna. Antes de enviar nada, verás exactamente qué se envía.",
+  "ImportStatement.aiOfferButton": "Dejar que la IA lea el formato",
+  "ImportStatement.aiConsentTitle": "Lo que se enviará a {provider}",
+  "ImportStatement.aiMasking":
+    "Cada letra de las filas se convierte en x y cada dígito en 9; solo se mantienen los nombres de las columnas.",
+  "ImportStatement.aiSampleLabel": "La muestra para {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin puede leer este archivo por sí solo, así que no se envía nada a {provider}.",
+  "ImportStatement.aiSend": "Enviar esta muestra",
+  "ImportStatement.aiReadFile": "Leer el archivo",
+  "ImportStatement.aiSending": "Enviando…",
+  "ImportStatement.aiCancel": "Cancelar",
+  "ImportStatement.aiRefused":
+    "Con la respuesta de la IA no se pudieron leer todas las filas. Revisa las columnas de abajo y pulsa «Leer de nuevo».",
+  "ImportStatement.aiUnusable":
+    "No se pudo usar la respuesta de la IA. Elige las columnas de abajo.",
+  "ImportStatement.aiHouseholdLimit":
+    "Tu hogar ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiServerLimit":
+    "Este servidor ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} no respondió, y el intento cuenta para las lecturas con IA de este mes. Elige las columnas de abajo o inténtalo de nuevo más tarde.",
+  "ImportStatement.aiUnavailable":
+    "La lectura con IA está desactivada en este servidor. Elige las columnas de abajo.",
+  "ImportStatement.aiFailed":
+    "La lectura con IA no se completó. Inténtalo de nuevo o elige las columnas de abajo.",
+  "ImportStatement.fieldMoneyOut": "Salidas",
+  "ImportStatement.fieldMoneyIn": "Entradas",
+  "ImportStatement.fieldBalance": "Saldo",
+  "ImportStatement.amountsIn": "Los importes están en",
+  "ImportStatement.amountsOne": "Una columna",
+  "ImportStatement.amountsTwo": "Dos columnas",
+  "ImportStatement.dateOrder": "Orden de la fecha",
+  "ImportStatement.numberFormat": "Formato de número",
+  "ImportStatement.rowBadDate": "«{value}» no es una fecha en el orden elegido.",
+  "ImportStatement.rowBadAmount": "«{value}» no es un número. Revisa el formato de número.",
+  "ImportStatement.rowNoAmount": "Las salidas y las entradas están vacías.",
+  "ImportStatement.rowBothAmounts":
+    "Las salidas y las entradas tienen valor. Una fila solo puede tener una de las dos.",
   "ImportHistory.title": "Importar desde otra app",
   "ImportHistory.apps": "Sube el archivo de exportación de una de estas apps:",
+  "ImportHistory.exportFirefly": "su exportación de movimientos en CSV",
+  "ImportHistory.exportYnab": "su registro en CSV, o el zip de «Export budget»",
+  "ImportHistory.exportActual": "el zip de «Export data»",
+  "ImportHistory.exportCsv": "su exportación en CSV",
   "ImportHistory.currency": "Moneda de la exportación",
   "ImportHistory.currencyHint":
-    "Solo para una exportación de YNAB o Actual Budget, que no indica moneda. Si lo dejas vacío, se usa la moneda principal del hogar. Firefly III y las apps del móvil indican la moneda de cada fila.",
+    "Solo para una exportación de YNAB o Actual Budget, que no indica moneda. Si lo dejas vacío, se usa la moneda principal del hogar. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew y Zenmoney indican la moneda de cada fila.",
   "ImportHistory.newRecord": "Nueva: {name}",
   "ImportHistory.fieldKind": "Tipo",
   "ImportHistory.fieldWholeAmount": "Importe completo",
@@ -636,11 +683,8 @@ export default {
     "many": "Eliminar {count} registros",
     "other": "Eliminar {count} registros",
   },
-  "ImportHistory.undone": {
-    "one": "{count} registro eliminado.",
-    "many": "{count} registros eliminados.",
-    "other": "{count} registros eliminados.",
-  },
+  "ImportHistory.undone":
+    "Se eliminaron los registros de esta importación. Las cuentas y categorías que hayas usado desde entonces se quedan.",
   "ImportHistory.viewerTitle": "No puedes importar historial aquí",
   "Accounts.importHistory": "Importar desde otra app…",
   "Accounts.importHistoryEmpty": "O importa tu historial desde otra app",
@@ -2693,6 +2737,7 @@ export default {
   "AccountsTotal.split": "Activos {assets} · Deudas {debts}",
   "Accounts.valueAsOf": "Valor al {date}",
   "Accounts.balanceAsOf": "Saldo al {date}",
+  "Accounts.balanceTooLarge": "Demasiado grande",
   "Accounts.updateValue": "Actualizar valor…",
   "Accounts.updateBalance": "Actualizar saldo…",
   "AccountEditor.valueSummary": "Valor {amount} · al {date}",

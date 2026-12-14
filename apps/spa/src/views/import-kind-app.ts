@@ -19,6 +19,7 @@ export function useImportKindApp(): ImportKindApp {
   // The open import's stored options give each statement row its fallback category.
   const statement = useStatementImportData(selectionStore.groupId.value, {
     saved: importsStore.current.value?.options,
+    importId: importsStore.current.value?.id,
     navigate,
   })
   return {

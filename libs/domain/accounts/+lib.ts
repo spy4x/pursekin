@@ -107,10 +107,11 @@ export function isValuedKind(kind: AccountKind): boolean {
 /**
  * The starting balance that makes today's `balance` equal `value`: the starting balance moved by
  * their difference. Counted in `BigInt`, so the sum is exact; `null` when the result is past
- * {@link ACCOUNT_AMOUNT_MAX} either way.
+ * {@link ACCOUNT_AMOUNT_MAX} either way. A `bigint` balance is one past the safe-integer range,
+ * as entries can sum to, which is how a person repairs such an account.
  */
 export function startingBalanceFor(
-  { startingBalance, balance }: { startingBalance: number; balance: number },
+  { startingBalance, balance }: { startingBalance: number; balance: number | bigint },
   value: number,
 ): number | null {
   const next = BigInt(startingBalance) + BigInt(value) - BigInt(balance)
@@ -125,7 +126,12 @@ export function startingBalanceFor(
  * repositories call it on the account they locked.
  */
 export function revaluedStartingBalance(
-  account: { kind: AccountKind; archivedAt: unknown; startingBalance: number; balance: number },
+  account: {
+    kind: AccountKind
+    archivedAt: unknown
+    startingBalance: number
+    balance: number | bigint
+  },
   value: number,
 ): number {
   if (account.archivedAt !== null) {
@@ -251,7 +257,11 @@ export interface Account {
  * balance plus the account's live entries, in the account's currency.
  */
 export interface ListedAccount extends Account {
-  balance: number
+  /**
+   * In the currency's smallest unit; `null` when the entries sum past the safe-integer range
+   * either way, so no exact number can be given: the screens say it is too large to show.
+   */
+  balance: number | null
 }
 
 // #region Request schemas
@@ -655,10 +665,11 @@ function older(a: string | null, b: string | null): string | null {
  * euro), and rounded once to the base currency's smallest unit by each side's own decimals, half
  * away from zero (`convertAmount`); then the integers are added. An account with no rate or price
  * (missing, or `null`) is left out and named, never counted as 0 or at a rate of 1. A conversion
- * past the safe bound makes the whole total `tooLarge`, as a sum past it does.
+ * past the safe bound makes the whole total `tooLarge`, as a sum past it does, and so does a
+ * `null` balance, one already past it.
  */
 export function householdTotal(
-  accounts: readonly { currency: string; balance: number }[],
+  accounts: readonly { currency: string; balance: number | null }[],
   currency: string,
   rates: ReadonlyMap<string, ExchangeRate | null>,
   coinPrices: ReadonlyMap<string, CoinPrice | null> = new Map(),
@@ -669,6 +680,10 @@ export function householdTotal(
   let coinPriceDate: string | null = null
   let tooLarge = false
   for (const account of accounts) {
+    if (account.balance === null) {
+      tooLarge = true
+      continue
+    }
     const found = account.currency === currency
       ? null
       : accountRate(account.currency, currency, rates, coinPrices)
@@ -744,8 +759,11 @@ export interface AccountBalance {
   name: string
   kind: AccountKind
   currency: string
-  /** The Accounts screen's balance, in the currency's smallest unit. */
-  balance: number
+  /**
+   * The Accounts screen's balance, in the currency's smallest unit; `null` when it is past the
+   * safe-integer range, as {@link ListedAccount.balance} is.
+   */
+  balance: number | null
   archived: boolean
 }
 

@@ -8,6 +8,7 @@ import {
   assertCanWriteTransactions,
   assertEntryReferences,
   deriveAmounts,
+  entryChange,
   entryDefaults,
   type EntryRateLookup,
   type Ledger,
@@ -16,10 +17,13 @@ import {
   monthWidgetDays,
   monthWidgetResult,
   parsePayeeMemoryExportEntry,
+  parseStatementFormatExportEntry,
   parseTransactionExportEntry,
   parseTransactionRequest,
   PAYEE_KEY_MAX_LENGTH,
   payeeMemoryExportProblems,
+  STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH,
+  statementFormatExportProblems,
   summarizeLedger,
   summarizeLedgerDays,
   summarizeLedgerMonths,
@@ -1073,5 +1077,175 @@ describe("a remembered payee in a household's export file", () => {
   it("names each payee a file remembers twice", () => {
     expect(payeeMemoryExportProblems([entry, { ...entry }, { ...entry, payeeKey: "other" }]))
       .toEqual([{ index: 1, problem: "the payee is remembered twice" }])
+  })
+})
+
+describe(`a saved statement format in a household's export file`, () => {
+  const headerKey = `a`.repeat(64)
+  const otherHeaderKey = `b`.repeat(64)
+  const profile = {
+    id: `0190a000-0000-7000-8000-000000000010`,
+    name: `Columns chosen in Pursekin`,
+    encoding: `utf-8`,
+    delimiter: `,`,
+    headerLine: 1,
+    date: { column: 0, pattern: `YYYY-MM-DD` },
+    amount: { column: 1 },
+    numberFormat: { decimal: `.`, group: `` },
+    negatives: [`minus`],
+    currency: { code: `EUR` },
+    fingerprint: { headers: [`date`, `amount`], columns: 2, delimiter: `,` },
+  }
+  const entry = {
+    id: `0190a000-0000-7000-8000-000000000011`,
+    headerKey,
+    profile,
+    learnedByAi: true,
+    maskedSample: `Date,Amount\n9999-99-99,-99.99`,
+    createdAt: `2026-11-02T10:00:00.000Z`,
+    updatedAt: `2026-11-02T10:00:00.000Z`,
+  }
+
+  it(`keeps the header key, profile, AI fields and timestamps`, () => {
+    const parsed = parseStatementFormatExportEntry(entry)
+    expect(parsed).toMatchObject({
+      id: entry.id,
+      headerKey,
+      profile,
+      learnedByAi: true,
+      maskedSample: entry.maskedSample,
+    })
+    expect(parsed.createdAt).toBeInstanceOf(Date)
+    expect(parsed.updatedAt).toBeInstanceOf(Date)
+  })
+
+  it(`accepts a format written without the optional AI fields`, () => {
+    const { learnedByAi: _, maskedSample: __, ...minimal } = entry
+    expect(parseStatementFormatExportEntry(minimal)).toMatchObject({
+      id: entry.id,
+      headerKey,
+      profile,
+    })
+  })
+
+  it(`refuses a bad header key, an invalid profile, unstorable characters and extra fields`, () => {
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `abc` })).toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `A`.repeat(64) }))
+      .toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `g`.repeat(64) }))
+      .toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, profile: {} })).toThrow(
+      `the format is not valid`,
+    )
+    expect(() =>
+      parseStatementFormatExportEntry({ ...entry, profile: { ...profile, headerLine: 0 } })
+    ).toThrow(`the format is not valid`)
+    expect(() =>
+      parseStatementFormatExportEntry({
+        ...entry,
+        profile: { ...profile, name: `Bad\u0000Bank` },
+      })
+    ).toThrow(`cannot be stored`)
+    expect(() =>
+      parseStatementFormatExportEntry({
+        ...entry,
+        maskedSample: `x`.repeat(STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH + 1),
+      })
+    ).toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, maskedSample: `Date\u0000Amount` }))
+      .toThrow(`cannot be stored`)
+    expect(() => parseStatementFormatExportEntry({ ...entry, updatedByUserId: 3 })).toThrow(
+      `does not have`,
+    )
+  })
+
+  it(`names each format whose header key repeats`, () => {
+    expect(
+      statementFormatExportProblems([
+        entry,
+        { ...entry },
+        { ...entry, headerKey: otherHeaderKey },
+      ]),
+    ).toEqual([{
+      index: 1,
+      problem: `another saved statement format has the same header`,
+      issue: { code: `duplicate`, field: `headerKey` },
+    }])
+  })
+})
+
+describe(`an entry form's change`, () => {
+  const currencies: Record<string, string> = { euros: `EUR`, dollars: `USD`, pounds: `GBP` }
+  const kinds: Record<string, CategoryKind> = {
+    food: CategoryKind.EXPENSE,
+    salary: CategoryKind.INCOME,
+  }
+  const references = {
+    accountCurrency: (id: string) => currencies[id],
+    categoryKind: (id: string) => kinds[id],
+  }
+  const income = {
+    kind: TransactionKind.INCOME,
+    accountId: `euros` as string | null,
+    currency: `EUR` as string | null,
+    accountAmount: null as number | null,
+    categoryId: `salary` as string | null,
+    memo: `Pay`,
+  }
+  const converted: typeof income = { ...income, currency: `USD`, accountAmount: 900 }
+
+  it(`keeps a category that fits the new kind`, () => {
+    const current = { ...income, categoryId: `food` }
+    expect(entryChange(current, { kind: TransactionKind.EXPENSE }, references).categoryId)
+      .toBe(`food`)
+  })
+
+  it(`clears a category that does not fit the new kind`, () => {
+    expect(entryChange(income, { kind: TransactionKind.EXPENSE }, references).categoryId).toBe(null)
+  })
+
+  it(`leaves no category, or one it does not know, as it was on a kind change`, () => {
+    for (const categoryId of [null, `gone`]) {
+      const current = { ...income, categoryId }
+      expect(entryChange(current, { kind: TransactionKind.EXPENSE }, references).categoryId)
+        .toBe(categoryId)
+    }
+  })
+
+  it(`brings the new account's currency when the currency was the old account's`, () => {
+    expect(entryChange(income, { accountId: `dollars` }, references).currency).toBe(`USD`)
+    const none = { ...income, currency: null }
+    expect(entryChange(none, { accountId: `dollars` }, references).currency).toBe(`USD`)
+  })
+
+  it(`keeps a currency the person picked over the old account's on an account change`, () => {
+    const current = { ...income, currency: `GBP` }
+    expect(entryChange(current, { accountId: `dollars` }, references).currency).toBe(`GBP`)
+  })
+
+  it(`takes the currency changed together with the account`, () => {
+    expect(entryChange(income, { accountId: `dollars`, currency: `GBP` }, references).currency)
+      .toBe(`GBP`)
+  })
+
+  it(`drops the account amount when the account changes`, () => {
+    const changed = entryChange(converted, { accountId: `pounds` }, references)
+    expect(changed).toMatchObject({ currency: `USD`, accountAmount: null })
+  })
+
+  it(`drops the account amount when the currency becomes the account's`, () => {
+    expect(entryChange(converted, { currency: `EUR` }, references).accountAmount).toBe(null)
+  })
+
+  it(`keeps the account amount when the currency stays another than the account's`, () => {
+    expect(entryChange(converted, { currency: `GBP` }, references).accountAmount).toBe(900)
+  })
+
+  it(`drops the account amount when the currency is cleared`, () => {
+    expect(entryChange(converted, { currency: null }, references).accountAmount).toBe(null)
+  })
+
+  it(`keeps the fields it does not normalize`, () => {
+    expect(entryChange(income, { memo: `Bonus` }, references)).toEqual({ ...income, memo: `Bonus` })
   })
 })

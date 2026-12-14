@@ -334,6 +334,7 @@ export default {
   "Import.file": "ファイル",
   "Import.fileHint":
     "{types} ファイル、{size} MB・{rows} 行まで。1 行目に列名を書くこともできます。",
+  "Import.fileHintNoHeader": "{types} ファイル、{size} MB・{rows} 行まで。",
   "Import.optionsFirst": "先に上の項目を入力してください。",
   "Import.browse": "ファイルを選択",
   "Import.tooLarge": "{name} は {size} MB を超えています。",
@@ -487,11 +488,56 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "既定のカテゴリ",
   "ImportStatement.transferWith": "{account}との振替",
   "ImportStatement.transferUnknown": "振替として保存",
+  "ImportStatement.describeColumns":
+    "Pursekinはこの銀行の列をまだ知りません。どの列に何が入っているかを選んでください。選んだ内容はグループに保存され、同じ列のファイルは次回から確認なしで読み込まれます。",
+  "ImportStatement.aiOffer":
+    "どの列に何が入っているかを、Pursekinから{provider}に問い合わせることができます。送信される内容は、送る前にすべて確認できます。",
+  "ImportStatement.aiOfferButton": "AIで形式を読み取る",
+  "ImportStatement.aiConsentTitle": "{provider}に送信される内容",
+  "ImportStatement.aiMasking":
+    "行の中の文字はすべてxに、数字はすべて9に置き換えられます。列名だけはそのまま送信されます。",
+  "ImportStatement.aiSampleLabel": "{provider}に送るサンプル",
+  "ImportStatement.aiNoCall":
+    "このファイルはPursekinだけで読み込めるため、{provider}には何も送信されません。",
+  "ImportStatement.aiSend": "このサンプルを送信",
+  "ImportStatement.aiReadFile": "ファイルを読み込む",
+  "ImportStatement.aiSending": "送信中…",
+  "ImportStatement.aiCancel": "キャンセル",
+  "ImportStatement.aiRefused":
+    "AIの回答では、すべての行を読み取れませんでした。下の列を確認してから「もう一度読み込む」を押してください。",
+  "ImportStatement.aiUnusable": "AIの回答を使用できませんでした。下で列を選んでください。",
+  "ImportStatement.aiHouseholdLimit":
+    "この世帯は今月のAI読み取り回数をすべて使いました。下で列を選んでください。",
+  "ImportStatement.aiServerLimit":
+    "このサーバーは今月のAI読み取り回数をすべて使いました。下で列を選んでください。",
+  "ImportStatement.aiProviderFailed":
+    "{provider}から応答がありませんでした。この試行も今月のAI読み取り回数に含まれます。下で列を選ぶか、しばらくしてからもう一度お試しください。",
+  "ImportStatement.aiUnavailable":
+    "このサーバーではAI読み取りがオフになっています。下で列を選んでください。",
+  "ImportStatement.aiFailed":
+    "AI読み取りを完了できませんでした。もう一度お試しいただくか、下で列を選んでください。",
+  "ImportStatement.fieldMoneyOut": "出金",
+  "ImportStatement.fieldMoneyIn": "入金",
+  "ImportStatement.fieldBalance": "残高",
+  "ImportStatement.amountsIn": "金額の列",
+  "ImportStatement.amountsOne": "1列",
+  "ImportStatement.amountsTwo": "2列",
+  "ImportStatement.dateOrder": "日付の順序",
+  "ImportStatement.numberFormat": "数値の形式",
+  "ImportStatement.rowBadDate": "「{value}」は選んだ日付の順序では日付として読めません。",
+  "ImportStatement.rowBadAmount": "「{value}」は数値ではありません。数値の形式を確認してください。",
+  "ImportStatement.rowNoAmount": "出金と入金がどちらも空です。",
+  "ImportStatement.rowBothAmounts":
+    "出金と入金の両方に値があります。1行に入るのはどちらか一方だけです。",
   "ImportHistory.title": "ほかのアプリからインポート",
   "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
+  "ImportHistory.exportFirefly": "取引の CSV エクスポート",
+  "ImportHistory.exportYnab": "レジスターの CSV、または「Export budget」の zip",
+  "ImportHistory.exportActual": "「Export data」の zip",
+  "ImportHistory.exportCsv": "CSV エクスポート",
   "ImportHistory.currency": "エクスポートの通貨",
   "ImportHistory.currencyHint":
-    "通貨が書かれていない YNAB または Actual Budget のエクスポートの場合だけ指定します。空欄のままなら世帯のメイン通貨になります。Firefly III とスマホアプリは行ごとに通貨を記録しています。",
+    "通貨が書かれていない YNAB または Actual Budget のエクスポートの場合だけ指定します。空欄のままなら世帯のメイン通貨になります。Firefly III、Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney は行ごとに通貨を記録しています。",
   "ImportHistory.newRecord": "新規：{name}",
   "ImportHistory.fieldKind": "種類",
   "ImportHistory.fieldWholeAmount": "金額（全体）",
@@ -526,9 +572,8 @@ export default {
   "ImportHistory.undoConfirm": {
     "other": "{count}件を削除",
   },
-  "ImportHistory.undone": {
-    "other": "{count}件の記録を削除しました。",
-  },
+  "ImportHistory.undone":
+    "このインポートの記録を削除しました。その後使った口座とカテゴリは残ります。",
   "ImportHistory.viewerTitle": "ここでは履歴をインポートできません",
   "Accounts.importHistory": "ほかのアプリからインポート…",
   "Accounts.importHistoryEmpty": "またはほかのアプリから履歴をインポート",
@@ -2374,6 +2419,7 @@ export default {
   "AccountsTotal.split": "資産 {assets} · 負債 {debts}",
   "Accounts.valueAsOf": "{date}時点の評価額",
   "Accounts.balanceAsOf": "{date}時点の残高",
+  "Accounts.balanceTooLarge": "大きすぎて表示できません",
   "Accounts.updateValue": "評価額を更新…",
   "Accounts.updateBalance": "残高を更新…",
   "AccountEditor.valueSummary": "評価額 {amount} · {date}時点",
