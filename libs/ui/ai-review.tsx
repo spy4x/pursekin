@@ -11,6 +11,7 @@ import { LoadingSkeleton } from "@spy4x/preact-ui/loading-skeleton"
 import { Notice, type NoticeTone } from "@spy4x/preact-ui/notice"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { endOfMonth } from "@spy4x/time/date"
+import { periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { HouseholdSettingsView } from "@domain/money"
 import {
@@ -160,14 +161,9 @@ function failureView(t: Translator<string>, failure: AiReviewFailure, provider: 
   return views[failure]
 }
 
-/** `Nov 2026`: a `YYYY-MM` month in the page's language, kept in its own direction. */
+/** `November 2026`: a `YYYY-MM` month as the budgets card names it, kept in its own direction. */
 function monthText(month: string, language: string): string {
-  const format = new Intl.DateTimeFormat(language, {
-    month: `short`,
-    year: `numeric`,
-    timeZone: `UTC`,
-  })
-  return isolate(format.format(new Date(`${month}-01T00:00:00Z`)))
+  return isolate(periodLabel(periodOf(PeriodUnit.Month, `${month}-01`), language))
 }
 
 /** `28%` from basis points, without its sign: the sentence says above or below. */
@@ -310,11 +306,8 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
 
   // Read before this render commits: the state it draws may take away the focused button.
   const wasOnButton = useRef(false)
-  if (typeof document !== `undefined`) {
-    const active = document.activeElement
-    wasOnButton.current = active !== null &&
-      (active === button.current || active === retry.current)
-  }
+  const active = (button.current ?? retry.current)?.ownerDocument.activeElement ?? null
+  wasOnButton.current = active !== null && (active === button.current || active === retry.current)
   const [skeleton, setSkeleton] = useState(false)
   useEffect(() => {
     if (!loading) return setSkeleton(false)

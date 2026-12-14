@@ -199,13 +199,13 @@ describe(`factLines`, () => {
 
   it(`says a category grew above its average`, () => {
     expect(lines(GROWTH)).toEqual([
-      `Food: €640.00 in Nov 2026, 28% above its average of €500.00 for the 3 months before.`,
+      `Food: €640.00 in November 2026, 28% above its average of €500.00 for the 3 months before.`,
     ])
   })
 
   it(`says a category fell below its average, without a minus`, () => {
     expect(lines({ ...GROWTH, spending: 40_000, changeBasisPoints: -2_000 })).toEqual([
-      `Food: €400.00 in Nov 2026, 20% below its average of €500.00 for the 3 months before.`,
+      `Food: €400.00 in November 2026, 20% below its average of €500.00 for the 3 months before.`,
     ])
   })
 
@@ -216,7 +216,7 @@ describe(`factLines`, () => {
       filter,
       category: { id: FOOD, name: `Food` },
       months: [{ month: `2026-11`, spending: 52_000, limit: 45_000, currency: `EUR` }],
-    })).toEqual([`Food went over its limit in Nov 2026: €520.00 spent of €450.00.`])
+    })).toEqual([`Food went over its limit in November 2026: €520.00 spent of €450.00.`])
   })
 
   it(`lists each month over the limit under a count`, () => {
@@ -231,8 +231,8 @@ describe(`factLines`, () => {
       ],
     })).toEqual([
       `Food went over its limit in 2 months:`,
-      `Oct 2026: €500.00 spent of €450.00`,
-      `Nov 2026: €520.00 spent of €450.00`,
+      `October 2026: €500.00 spent of €450.00`,
+      `November 2026: €520.00 spent of €450.00`,
     ])
   })
 
@@ -354,17 +354,17 @@ describe(`AiReviewSection`, () => {
     const item = query(`[data-e2e="ai-review-finding"]`)!
     expect(item.querySelector(`p`)?.getAttribute(`dir`)).toBe(`auto`)
     expect(plain(item.querySelector(`[data-e2e="ai-review-fact"]`)?.textContent)).toContain(
-      `Food: €640.00 in Nov 2026`,
+      `Food: €640.00 in November 2026`,
     )
     const link = item.querySelector(`[data-e2e="ai-review-link"]`)!
     expect(link.getAttribute(`href`)).toBe(
       `/transactions?group=${GROUP}&category=${FOOD}&from=2026-08-01&to=2026-11-30`,
     )
     expect(plain(link.textContent)).toBe(
-      `See these transactions: Food, Aug 2026 to Nov 2026`,
+      `See these transactions: Food, August 2026 to November 2026`,
     )
     expect(plain(link.querySelector(`.sr-only`)?.textContent)).toBe(
-      `: Food, Aug 2026 to Nov 2026`,
+      `: Food, August 2026 to November 2026`,
     )
   })
 
