@@ -165,6 +165,24 @@ function Editor(props: Shown): JSX.Element {
                 required
               />
             </Field>
+            {/* Above the amounts: a new currency reads the amounts typed so far in its units. */}
+            <Field
+              id="goal-currency"
+              label={t.t(`TransactionEditor.currency`)}
+              error={messageText(t, errors.currency)}
+              required
+            >
+              {(wiring) => (
+                <CurrencyField
+                  id={wiring.id}
+                  aria-describedby={wiring["aria-describedby"]}
+                  value={value.currency}
+                  onChange={(currency) => change({ currency: currency ?? value.currency })}
+                  options={options}
+                  recent={props.recentCurrencies}
+                />
+              )}
+            </Field>
             <Field
               id="goal-target"
               label={t.t(`GoalEditor.target`)}
@@ -208,23 +226,6 @@ function Editor(props: Shown): JSX.Element {
                   max={GOAL_AMOUNT_MAX}
                   placeholder="0"
                   {...amountMessages}
-                />
-              )}
-            </Field>
-            <Field
-              id="goal-currency"
-              label={t.t(`TransactionEditor.currency`)}
-              error={messageText(t, errors.currency)}
-              required
-            >
-              {(wiring) => (
-                <CurrencyField
-                  id={wiring.id}
-                  aria-describedby={wiring["aria-describedby"]}
-                  value={value.currency}
-                  onChange={(currency) => change({ currency: currency ?? value.currency })}
-                  options={options}
-                  recent={props.recentCurrencies}
                 />
               )}
             </Field>
