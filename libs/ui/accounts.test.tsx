@@ -400,19 +400,8 @@ describe("AccountEditorScreen", () => {
         balance: null,
         valueSetOn,
       })
-      await mount(
-        <Editor
-          account={vault}
-          start={{
-            name: "Vault",
-            kind: AccountKind.ASSET,
-            currency: "EUR",
-            startingBalance: 0,
-            aliases: [],
-          }}
-          seen={[]}
-        />,
-      )
+      const start = { ...NEW_FORM, name: "Vault", kind: AccountKind.ASSET, currency: "EUR" }
+      await mount(<Editor account={vault} start={start} seen={[]} />)
 
       // Each pass mounts a screen of its own: read only the one just drawn.
       const summary = root!.querySelector("[data-e2e=account-summary]")
