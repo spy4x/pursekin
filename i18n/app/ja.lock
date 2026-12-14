@@ -34,6 +34,8 @@ AccountEditor.creating	c79ed9492e3c1719
 AccountEditor.currency	3ac1a9ec4fa7a9fa
 AccountEditor.discard	eb1a70e39274bb76
 AccountEditor.kind	f5387f9bb6ed7031
+AccountEditor.kindClearedAmount	7a31267f551ea7b4
+AccountEditor.kindClearedCurrency	46637b4f41183b5d
 AccountEditor.liabilityHint	2783bac101f289f9
 AccountEditor.loading	0a8baca94b836cff
 AccountEditor.name	dcd1d5223f73b3a9

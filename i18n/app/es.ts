@@ -2683,6 +2683,10 @@ export default {
   "AccountEditor.currency": "Moneda",
   "AccountEditor.discard": "Descartar",
   "AccountEditor.kind": "Tipo",
+  "AccountEditor.kindClearedAmount":
+    "El tipo «{kind}» no admite {currency}, así que vaciamos la moneda y el saldo inicial {amount}. Vuelve a elegirlos.",
+  "AccountEditor.kindClearedCurrency":
+    "El tipo «{kind}» no admite {currency}, así que vaciamos la moneda. Vuelve a elegir una.",
   "AccountEditor.liabilityHint": "Escribe una deuda en negativo, como −1200.",
   "AccountEditor.loading": "Cargando la cuenta…",
   "AccountEditor.name": "Nombre",

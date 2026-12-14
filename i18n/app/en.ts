@@ -2212,6 +2212,10 @@ export default {
   "AccountEditor.name": "Name",
   "AccountEditor.namePlaceholder": "Main account",
   "AccountEditor.kind": "Kind",
+  "AccountEditor.kindClearedAmount":
+    "{kind} does not take {currency}, so the currency and the starting balance {amount} were cleared. Choose them again.",
+  "AccountEditor.kindClearedCurrency":
+    "{kind} does not take {currency}, so the currency was cleared. Choose one again.",
   "AccountEditor.currency": "Currency",
   "AccountEditor.startingBalance": "Starting balance",
   "AccountEditor.startingBalanceHint": "What the account held when you start tracking it.",

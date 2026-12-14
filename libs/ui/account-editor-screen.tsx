@@ -26,7 +26,7 @@ import {
 } from "@domain/accounts"
 import { amountDecimals, COINS, isCoin } from "@domain/money"
 import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
-import { type AccountRow, BalanceTooLarge, kindOptions } from "./account-parts.tsx"
+import { type AccountRow, BalanceTooLarge, kindName, kindOptions } from "./account-parts.tsx"
 import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
 import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
@@ -172,9 +172,12 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   const { locale } = useFormat()
   /** Says why a currency change emptied the starting balance, until the person types one. */
   const [cleared, setCleared] = useState<string | null>(null)
+  /** Says what a kind switch emptied, until the person chooses a currency or switches again. */
+  const [kindCleared, setKindCleared] = useState<string | null>(null)
   function changeCurrency(currency: string | null): void {
     const { startingBalance: amount, currency: from } = value
     const kept = balanceInCurrency(amount, from, currency)
+    setKindCleared(null)
     setCleared(
       kept === undefined && amount !== null && from !== null && currency !== null
         ? t.t(`AccountEditor.amountCleared`, {
@@ -187,9 +190,23 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   }
   /** A kind the chosen currency does not fit (a coin on a bank account) empties the currency. */
   function changeKind(kind: AccountKind): void {
-    const fits = value.currency === null ||
-      isCoin(value.currency) === (kind === AccountKind.CRYPTO)
+    const { startingBalance: amount, currency } = value
+    const fits = currency === null || isCoin(currency) === (kind === AccountKind.CRYPTO)
     setCleared(null)
+    setKindCleared(
+      fits ? null : amount === null
+        ? t.t(`AccountEditor.kindClearedCurrency`, {
+          kind: kindName(t, kind),
+          currency: isolate(currency),
+        })
+        : t.t(`AccountEditor.kindClearedAmount`, {
+          kind: kindName(t, kind),
+          currency: isolate(currency),
+          amount: isolate(
+            formatMoney(amount, currency, locale, { decimals: amountDecimals(currency) }),
+          ),
+        }),
+    )
     onChange?.(
       fits ? { ...value, kind } : { ...value, kind, currency: null, startingBalance: null },
     )
@@ -374,7 +391,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
               <Field
                 id="account-currency"
                 label={t.t(`AccountEditor.currency`)}
-                error={messageText(t, errors.currency)}
+                error={messageText(t, errors.currency) ?? kindCleared}
                 required
               >
                 <div data-e2e="account-currency-field">

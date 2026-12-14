@@ -2781,6 +2781,10 @@ export default {
   "AccountEditor.currency": "Валюта",
   "AccountEditor.discard": "Отменить",
   "AccountEditor.kind": "Тип",
+  "AccountEditor.kindClearedAmount":
+    "Тип «{kind}» не поддерживает {currency}, поэтому валюта и начальный баланс {amount} очищены. Выберите их заново.",
+  "AccountEditor.kindClearedCurrency":
+    "Тип «{kind}» не поддерживает {currency}, поэтому валюта очищена. Выберите её заново.",
   "AccountEditor.liabilityHint": "Долг — это отрицательная сумма, например −1 200.",
   "AccountEditor.loading": "Загружаем счёт…",
   "AccountEditor.name": "Название",

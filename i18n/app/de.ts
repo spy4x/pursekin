@@ -2591,6 +2591,10 @@ export default {
   "AccountEditor.currency": "Währung",
   "AccountEditor.discard": "Verwerfen",
   "AccountEditor.kind": "Art",
+  "AccountEditor.kindClearedAmount":
+    "Die Art „{kind}“ passt nicht zu {currency}, deshalb wurden die Währung und der Anfangsbestand {amount} geleert. Wähle beides neu.",
+  "AccountEditor.kindClearedCurrency":
+    "Die Art „{kind}“ passt nicht zu {currency}, deshalb wurde die Währung geleert. Wähle eine neue.",
   "AccountEditor.liabilityHint": "Gib Schulden negativ ein, etwa −1200.",
   "AccountEditor.loading": "Konto wird geladen…",
   "AccountEditor.name": "Name",

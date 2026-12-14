@@ -2662,6 +2662,10 @@ export default {
   "AccountEditor.currency": "Moeda",
   "AccountEditor.discard": "Descartar",
   "AccountEditor.kind": "Tipo",
+  "AccountEditor.kindClearedAmount":
+    "O tipo “{kind}” não aceita {currency}, então a moeda e o saldo inicial de {amount} foram apagados. Escolha de novo.",
+  "AccountEditor.kindClearedCurrency":
+    "O tipo “{kind}” não aceita {currency}, então a moeda foi apagada. Escolha uma de novo.",
   "AccountEditor.liabilityHint": "O que você deve é um valor negativo, como −1.200.",
   "AccountEditor.loading": "Carregando a conta…",
   "AccountEditor.name": "Nome",

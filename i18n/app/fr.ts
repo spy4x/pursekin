@@ -2744,6 +2744,10 @@ export default {
   "AccountEditor.currency": "Devise",
   "AccountEditor.discard": "Abandonner",
   "AccountEditor.kind": "Type",
+  "AccountEditor.kindClearedAmount":
+    "Le type « {kind} » n’accepte pas {currency} : la devise et le solde initial {amount} ont été vidés. Choisissez-les à nouveau.",
+  "AccountEditor.kindClearedCurrency":
+    "Le type « {kind} » n’accepte pas {currency} : la devise a été vidée. Choisissez-en une à nouveau.",
   "AccountEditor.liabilityHint": "Ce que vous devez est un montant négatif, par exemple −1 200.",
   "AccountEditor.loading": "Chargement du compte…",
   "AccountEditor.name": "Nom",

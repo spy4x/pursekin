@@ -2367,6 +2367,10 @@ export default {
   "AccountEditor.currency": "通貨",
   "AccountEditor.discard": "破棄",
   "AccountEditor.kind": "種類",
+  "AccountEditor.kindClearedAmount":
+    "種類「{kind}」では {currency} を使えないため、通貨と開始残高 {amount} を空にしました。もう一度選んでください。",
+  "AccountEditor.kindClearedCurrency":
+    "種類「{kind}」では {currency} を使えないため、通貨を空にしました。もう一度選んでください。",
   "AccountEditor.liabilityHint": "借りている分はマイナスで入力します（例：−1,200）。",
   "AccountEditor.loading": "口座を読み込んでいます…",
   "AccountEditor.name": "名前",

@@ -2894,6 +2894,10 @@ export default {
   "AccountEditor.currency": "العملة",
   "AccountEditor.discard": "تجاهل",
   "AccountEditor.kind": "النوع",
+  "AccountEditor.kindClearedAmount":
+    "النوع «{kind}» لا يقبل {currency}، لذا أفرغنا العملة والرصيد الافتتاحي {amount}. اخترهما من جديد.",
+  "AccountEditor.kindClearedCurrency":
+    "النوع «{kind}» لا يقبل {currency}، لذا أفرغنا العملة. اختر عملة من جديد.",
   "AccountEditor.liabilityHint": "ما عليك من دَين مبلغ سالب، مثل −1200.",
   "AccountEditor.loading": "جارٍ تحميل الحساب…",
   "AccountEditor.name": "الاسم",

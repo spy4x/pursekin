@@ -2166,6 +2166,9 @@ export default {
   "AccountEditor.currency": "币种",
   "AccountEditor.discard": "放弃",
   "AccountEditor.kind": "类型",
+  "AccountEditor.kindClearedAmount":
+    "“{kind}”类型不支持 {currency}，已清空币种和初始余额 {amount}。请重新选择。",
+  "AccountEditor.kindClearedCurrency": "“{kind}”类型不支持 {currency}，已清空币种。请重新选择。",
   "AccountEditor.liabilityHint": "欠款填负数，例如 −1,200。",
   "AccountEditor.loading": "正在加载账户…",
   "AccountEditor.name": "名称",
