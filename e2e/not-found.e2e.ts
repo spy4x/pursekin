@@ -70,6 +70,16 @@ test.describe("an unknown address", () => {
       await expect(page).toHaveURL(`${appBase}/notes`)
       // Pursekin keeps Notes in the account menu, not the rail, so no rail entry marks it.
       await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible()
+
+      // Leaving the not-found page through the rail marks the section it opens.
+      await page.goto(`${appBase}/no-such-page`)
+      await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Page not found")
+      await expect(marked(page)).toHaveCount(0)
+      const transactions = page.locator(`[data-e2e="rail-shell-rail"] a[href="/transactions"]`)
+      await transactions.click()
+      await expect(page).toHaveURL(`${appBase}/transactions`)
+      await expect(transactions).toHaveAttribute("aria-current", "page")
+      await expect(page.locator(`[data-e2e="rail-shell-rail"] [aria-current=page]`)).toHaveCount(1)
     } finally {
       await cleanup(request, email)
     }

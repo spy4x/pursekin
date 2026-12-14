@@ -38,14 +38,17 @@ shows the "Check the rows" section below, with no choice fields:
   first row it adds. Each row shows its line, its mapped values, and "Will be imported" or the
   review's reason. An overridable skip has an "Import anyway" checkbox that adds the row to
   `keep`. Each row the save writes gets `review.choice(field, { row, value, suggestion, onChange,
-  disabled, id, label })` per choice field, or the suggestion as text without one. The store sends
+  disabled, id, label })` per choice field, or the suggestion as text without one. A mapped column
+  shows `review.cell(field, { row, text })` in place of the file's text when the kind gives one,
+  such as the name of the account a row matched. The store sends
   only the choices that differ from the suggestion, with `keep`, and forgets both when another
   import opens. The save button counts the valid rows less the skipped ones plus the kept ones.
   Below `sm` each row is a card with its controls at full width. While the review shows, the
   page takes `AppFrame`'s wide column, so every column fits.
 
 The notes menu's "Import notes…" and the palette's "Import notes" open the picker, for an editor
-or above with the notes on. The screens are `libs/ui/import-screen.tsx`, their words per kind are
+or above with the notes on. The app history kind's ways in are in "The app history kind" below.
+The screens are `libs/ui/import-screen.tsx`, their words per kind are
 `libs/ui/import-kinds.ts`, and the state is `apps/spa/src/state/imports.ts`.
 
 The admin app's Imports module (`/imports`) lists every group's imports by status: the group, the
@@ -266,7 +269,7 @@ of `kind=notes` is refused, and a notes import made before the switch fails when
 
 Pursekin's `bank-statement` kind (`libs/server/transactions/statement-import.ts`) turns a bank's
 export into entries of one account, and into transfers where a row is the other side of an entry
-in another of the household's accounts. `@spy4x/bank-statements` reads the file: CSV in a built-in bank
+in another of the household's accounts. `@spy4x/bank-statements` reads the file: CSV in any
 layout, OFX or QFX, QIF, CAMT.053 and MT940, at most 5 MiB and 5,000 entries. The format comes
 from the bytes, never the file name.
 
@@ -274,9 +277,55 @@ from the bytes, never the file name.
   An account or category of another household is "not found"; an expense category that is not an
   expense category, an income category that is not an income category, or a crypto account is
   refused.
-- **Refused files.** A PDF, a file in no known format, a CSV whose header matches no built-in
-  layout in full, a statement whose balances do not add up, and one without entries are refused
-  in words. A refusal names line numbers only, never a cell, because the admin panel shows it.
+- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it.
+  Any other CSV is read through the person's answer when it names the file's header key, else
+  through the household's saved format for that header, when there is one. Otherwise the import
+  asks with reason `map-columns` and the payload `{ headerKey, headerLine, header, rows, guess }`
+  (`columnQuestionSchema` in `libs/domain/transactions`): the header key is the SHA-256, in hex, of
+  the header cells after `foldHeader` and the delimiter; the header is the line the library's guess
+  names, or line 1 when it has none, and `headerLine` is that line, counted from 1, so a page can
+  name each row's line in the file; `rows` are as many of the first rows as keep the payload within
+  16 KiB; `guess` is the library's guess as an answer, or `null`. A header too long to fit the
+  payload alone fails the import in words. A saved format whose read has rows it cannot read or
+  balances that do not add up asks again, with the saved format as `guess` and a `problem` field
+  holding the refusal's words.
+- **Answering the columns.** The answer adds these options to the three above, as strings:
+  `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
+  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
+  `balanceColumn`, `decimalMark` (`.` or `,`), `headerLine` and `learnedBy` (`ai`, which the AI
+  read below sets; sent by hand, it only labels the household's own format). Columns count from 0
+  and differ.
+  `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
+  below preamble lines padded to the header's width; the header key stays the asked one. A header
+  line past the end of the file, or one with fewer cells than a chosen column needs, fails the
+  import in words. A partial answer, a column named twice, or a header key no import of the
+  household waits on with `map-columns` is refused with 400, and so is a column past that import's
+  header when the answer names no other header line; with another line, a column past that line
+  fails the import in words, as above. The options request names the import, but the kind's
+  `readOptions` only sees the household, so the header key finds the question. An answer for another header than the file's
+  asks again.
+- **The column screen.** The import page draws the question with the shared `ImportMapper`
+  (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the
+  date order and the number format, a select per field, and the first rows read in the browser as
+  the server will read them, with a sentence for each row that would not read. It starts on the
+  guess, without its `headerLine`, since it answers on the asked line, and always carries the upload's account and categories, since the answer replaces the
+  stored options. "Read again" stays off until the date and the amount columns are chosen, each
+  column once.
+- **Saved formats.** Saving an import read through an answer stores its profile in
+  `statement_formats`, one row per household and header key; a later save of the same header
+  replaces it and makes its saver the format's author. A saved format reads the header on the line
+  where this file has the key's header, unless its answer named another line; then it keeps that
+  line. Only the household's own formats are read. They go into a household's export file
+  (`statementFormats`, each imported with a new id and the importer as author), move with "move all
+  data" (a header the target household already saved keeps the target's format), and the member who
+  saved one last finds it in their data export (`finance_statement_formats`). A format saved before
+  authors were kept has none and is in no one's export. A format whose answer came from the AI read
+  (below) is saved with `learned_by_ai` true and `masked_sample`, the masked sample that was sent,
+  made again from the stored file by the function that made the request; no row's text is stored.
+  Both are in both exports too (`learnedByAi`, `maskedSample`).
+- **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
+  and one without entries are refused in words. A refusal names line numbers only, never a cell,
+  because the admin panel shows it.
 - **Each row.** A statement in another currency than the account's is refused, and so is an
   amount with more decimals than the account's currency has (QIF names no currency, so its
   amounts are read in the account's). Money in becomes income, money out an expense. The payee
@@ -316,6 +365,42 @@ from the bytes, never the file name.
   tombstones, and brings back every entry the batch replaced, stamped with the undo's change so
   devices put it back. An entry purged since, or saved by an import undone since, stays gone.
 
+### Reading an unknown format with AI
+
+A CSV that asks `map-columns` can be read by the server's AI provider instead (docs/settings.md,
+"AI"), in two requests over the socket and `POST /api/call/<name>`, each with
+`{ groupId, importId }`. API tokens cannot send them.
+
+| Request              | Answer                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `statement.aiSample` | `{ provider, prompt }`: the exact text the send would send, or `prompt: null` for none.    |
+| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. |
+
+- **What leaves the server.** Only `inferProfile`'s prompt from `@spy4x/bank-statements/infer`:
+  at most 20 lines from a few lines above the header, every letter an x and every digit a 9 except
+  the header's column-name words. The sample and the send both come from
+  `inferStatementProfile` (`libs/server/transactions/statement-ai-read.ts`), so the person sees
+  exactly what is sent. The sample sends and counts nothing. Seeing it and then sending is the
+  consent; there is no household switch.
+- **Who.** The uploader, or an admin, whose role may add entries, as for `/options`. A stranger, a
+  removed member and a member who may not see the import get not-found; a member whose role may
+  not add entries gets `ROLE_INSUFFICIENT`. Then a server without a provider is refused with
+  `AI_UNAVAILABLE`, and an import that is not waiting on `map-columns` with `VERSION_CONFLICT`.
+  All before anything is counted or sent.
+- **The send.** When a built-in profile or the library's guess reads the file and its balances
+  add up, that is the answer, with no call. Otherwise one read is counted against
+  `AI_IMPORTS_PER_HOUSEHOLD_MONTH` and `AI_IMPORTS_SERVER_MONTH` in its own transaction
+  (`HOUSEHOLD_LIMIT`, `SERVER_LIMIT`), then the one call is made, capped at 1,000 reply tokens and
+  never retried. A failed call keeps its count (`PROVIDER_FAILED`); only its error code is logged.
+- **An accepted reply.** A proposal that reads every row and makes the balances add up becomes
+  the import's answer, as `/options` takes it, with `learnedBy: "ai"`, and the file is read again.
+  Saving the import saves the format as learned by AI. A send can set no other option.
+- **A refused reply.** The import keeps asking. `failure` is `inferProfile`'s code:
+  `invalid-reply` (no profile at all; `guess` is `null`), `parse-errors` (rows it leaves unread),
+  `failed` (balances that do not add up) or `unverifiable` (the file has no balance); or
+  `not-asked`, a proposal the question cannot take. `guess` is the proposal as the option keys of
+  an answer, for the column screen.
+
 ## The app history kind
 
 Pursekin's `app-history` kind (`libs/server/transactions/history-import.ts`) brings a household's
@@ -323,12 +408,19 @@ history over from another finance app: Firefly III's transactions CSV, YNAB's re
 the "Export budget" zip), Actual Budget's "Export data" zip, and the CSV exports of the phone apps
 Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney. `@spy4x/bank-statements` reads the
 file, at most 5 MiB and 20,000 rows. The app comes from the bytes, never the file name: a zip, or
-two header columns only that app's export has together. There is no
-screen for it yet; the API takes it like any kind.
+two header columns only that app's export has together.
+
+The screen is "Import from another app" (`libs/ui/history-import.tsx`): it lists the eight apps
+above the picker, each with the export to make in it (the browser never translates the app names,
+only the hints), asks for the optional currency, and leaves out the picker's "The first row can name the
+columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows" names the
+account and category each row goes to, or "New: <name>" for one the save creates, as read-only
+text, since the kind takes no choices. An editor or above opens it from the Accounts page's "More actions", from
+the link under an empty account list, or from the palette's "Import from another app".
 
 - **Upload options.** `currency`, optional: the currency of a YNAB or Actual export, which name
-  none. Left out, it is the household's base currency. Firefly III and the phone apps name each
-  row's currency, and that wins.
+  none. Left out, it is the household's base currency. Firefly III and the five phone apps above
+  name each row's currency, and that wins.
 - **Dates.** A phone app's short dates (`03/04/2024`) are read in the order the file's dates
   tell; a file where no date has a part over 12 is refused, since the kind takes no date order
   yet.
@@ -358,11 +450,15 @@ screen for it yet; the API takes it like any kind.
 - **Save.** New accounts and categories first, then the entries (with the import's id in
   `transactions.import_batch_id`) and transfers. The household's own caps (100 accounts, 100
   categories) and its plan's are checked; past one, nothing is saved and the import fails in
-  words. Tags are not imported.
+  words. Tags are not imported. The import's `savedCount` is its rows saved, entries and transfers,
+  as every kind's is: the new accounts and categories go into `import_records` for the undo, but
+  are not counted, so "3 entries imported" follows "Import 3 entries".
 - **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones,
   then deletes the accounts and archives the categories the import created. An account or category
   that the household used since (an entry or transfer outside the batch, a budget, a recurring
-  rule, a subcategory) is kept.
+  rule, a subcategory) is kept. The line after an undo gives no total, since no stored number
+  matches what it removed: it says the entries were removed and the accounts and categories used
+  since stay.
 
 An export leaves both new columns out; a move between households keeps them.
 

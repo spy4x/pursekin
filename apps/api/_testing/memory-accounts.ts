@@ -25,7 +25,8 @@ const TODAY = "2026-11-02"
  * Accounts in memory, with the Postgres repository's rules: an id is looked up inside its group, a
  * household holds at most `ACCOUNT_MAX_PER_GROUP` live accounts, a write at another version is
  * refused with the current one, one account is the default, and archiving or deleting the default
- * clears it. The balance is the starting balance, as it is until transactions exist.
+ * clears it. The balance is the starting balance, as it is until transactions exist; a test that
+ * stores one past the safe range gets the `null` balance Postgres answers for such a sum.
  */
 export class MemoryAccountRepository implements AccountRepository {
   readonly accounts = new Map<string, Account>()
@@ -93,6 +94,11 @@ export class MemoryAccountRepository implements AccountRepository {
       currency: input.currency,
       startingBalance: input.startingBalance,
       aliases: input.aliases ?? account.aliases,
+      valueSetOn: !isValuedKind(input.kind)
+        ? null
+        : isValuedKind(account.kind)
+        ? account.valueSetOn
+        : TODAY,
     }))
   }
 
@@ -125,7 +131,10 @@ export class MemoryAccountRepository implements AccountRepository {
   /** Sets the value as Postgres does; with no entries here, the balance is the starting balance. */
   setValue(input: AccountSetValueInput, actorId: number): Promise<ListedAccount> {
     const account = this.#current(input.groupId, input.id, input.expectedVersion)
-    const startingBalance = revaluedStartingBalance(listed(account), input.value)
+    const startingBalance = revaluedStartingBalance(
+      { ...account, balance: BigInt(account.startingBalance) },
+      input.value,
+    )
     return Promise.resolve(listed(this.#save({
       ...this.#bump(account, actorId),
       startingBalance,
@@ -179,6 +188,8 @@ export class MemoryAccountRepository implements AccountRepository {
   }
 }
 
+/** With no entries here, the balance is the starting balance; one past the safe range is `null`. */
 function listed(account: Account): ListedAccount {
-  return { ...account, balance: account.startingBalance }
+  const balance = account.startingBalance
+  return { ...account, balance: Number.isSafeInteger(balance) ? balance : null }
 }

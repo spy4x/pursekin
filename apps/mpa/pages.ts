@@ -11,12 +11,8 @@ import { DOCS_HEAD } from "./routes/[[lang]]/docs/index.tsx"
 import { docTitle } from "./routes/[[lang]]/docs/[slug].tsx"
 import { AUDIENCE_PAGES, audiencePageIn, audiencePath } from "./audience-data.ts"
 import { FEATURE_PAGES, featurePageIn, featurePath } from "./features-data.tsx"
-import {
-  alternativeIn,
-  alternativePath,
-  ALTERNATIVES,
-  ALTERNATIVES_UPDATED,
-} from "./alternatives-data.ts"
+import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED } from "./alternatives.ts"
+import { ALTERNATIVES } from "./alternatives-data.ts"
 import { ALTERNATIVES_HEAD } from "./routes/[[lang]]/alternatives/index.tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
 import { FORM_ACTIONS } from "@ui/progressive.tsx"

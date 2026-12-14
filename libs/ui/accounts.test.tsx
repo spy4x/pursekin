@@ -390,6 +390,26 @@ describe("AccountEditorScreen", () => {
     expect(asked).toBe(1)
   })
 
+  it("says a saved account's balance is too large to show instead of an amount, also on a dated value (#617)", async () => {
+    for (const valueSetOn of [null, "2026-12-01"]) {
+      const vault = account({
+        id: "019a0000-0000-7000-8000-0000000000a3",
+        name: "Vault",
+        kind: AccountKind.ASSET,
+        currency: "EUR",
+        balance: null,
+        valueSetOn,
+      })
+      const start = { ...NEW_FORM, name: "Vault", kind: AccountKind.ASSET, currency: "EUR" }
+      await mount(<Editor account={vault} start={start} seen={[]} />)
+
+      // Each pass mounts a screen of its own: read only the one just drawn.
+      const summary = root!.querySelector("[data-e2e=account-summary]")
+      expect(summary?.textContent).toBe("Balance Too large to show")
+      expect(summary?.querySelector(".text-muted")?.textContent).toBe("Too large to show")
+    }
+  })
+
   it("asks a new asset for its value now, with the hint under the field", async () => {
     await mount(<Editor start={{ ...NEW_FORM, kind: AccountKind.ASSET }} seen={[]} />)
 
@@ -512,6 +532,21 @@ describe("AccountsScreen", () => {
     expect(balance(wallet.id)).not.toContain("500.")
     expect(balance(checking.id)).toContain("12.34")
     expect(balance(dinars.id)).toContain("1.234")
+  })
+
+  it("says a balance too large to show in muted words instead of an amount, and keeps the other amounts (#617)", async () => {
+    const vault = account({
+      id: "019a0000-0000-7000-8000-0000000000b7",
+      name: "Vault",
+      balance: null,
+    })
+    await mount(<AccountsScreen {...listDefaults} accounts={[checking, vault]} />)
+
+    const balance = (id: string) => find(`[data-e2e=account-${id}] [data-e2e=account-balance]`)
+    expect(balance(vault.id).textContent).toBe("Too large to show")
+    expect(balance(vault.id).querySelector(".text-muted")).not.toBeNull()
+    expect(balance(vault.id).classList.contains(`shrink-0`)).toBe(false)
+    expect(balance(checking.id).textContent).toContain("12.34")
   })
 
   it("shows a coin's balance with its 8 decimals: 50000000 BTC units is 0.50000000", async () => {
@@ -640,6 +675,36 @@ describe("AccountsScreen", () => {
     expect(count("[data-e2e=account-menu]")).toBe(0)
     expect(count("a[data-e2e=account-name]")).toBe(0)
     expect(count("[data-e2e=accounts-read-only]")).toBe(1)
+  })
+
+  /** Opens the page header's "More actions" menu. */
+  async function openMenu(): Promise<void> {
+    const trigger = find("[data-e2e=accounts-menu]")
+    await act(() => {
+      trigger.dispatchEvent(new window.MouseEvent("click", { bubbles: true }) as unknown as Event)
+    })
+  }
+
+  it("offers an editor Import from another app in More actions and on an empty list, and a viewer neither", async () => {
+    // The viewer first: an opened menu's items outlive the next mount.
+    await mount(<AccountsScreen {...listDefaults} group={viewerOfHome} accounts={[wallet]} />)
+    await openMenu()
+    // The menu is open: its other items show.
+    expect(count("[data-e2e=accounts-show-deleted]")).toBe(1)
+    expect(count("[data-e2e=accounts-import-history]")).toBe(0)
+    await mount(<AccountsScreen {...listDefaults} group={viewerOfHome} />)
+    expect(count("[data-e2e=accounts-import-history-empty]")).toBe(0)
+
+    await mount(<AccountsScreen {...listDefaults} />)
+    const link = find("[data-e2e=accounts-import-history-empty]")
+    expect(link.textContent).toBe("Or import your history from another app")
+    expect(link.getAttribute("href")).toBe("/imports/new?kind=app-history")
+
+    await mount(<AccountsScreen {...listDefaults} accounts={[wallet]} />)
+    await openMenu()
+    const item = find("[data-e2e=accounts-import-history]")
+    expect(item.textContent).toBe("Import from another app…")
+    expect(item.getAttribute("href")).toBe("/imports/new?kind=app-history")
   })
 
   it("gives an editor a menu on every row and a link to each account's page", async () => {

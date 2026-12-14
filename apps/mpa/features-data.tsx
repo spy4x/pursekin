@@ -243,8 +243,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           ],
           notYet: [
             { label: t.t(`FeatureImport.notYetPdf`), issue: issue(101) },
-            { label: t.t(`FeatureImport.notYetHistory`) },
-            { label: t.t(`FeatureImport.notYetPhoneApps`), issue: issue(314) },
           ],
           code: {
             label: t.t(`FeatureImport.code`),

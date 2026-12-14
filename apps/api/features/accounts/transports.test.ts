@@ -422,7 +422,7 @@ for (const [via, open] of TRANSPORTS) {
           currency,
           balance,
           archived,
-        })).sort((a, b) => a.balance - b.balance),
+        })).sort((a, b) => a.balance! - b.balance!),
       ).toEqual([
         { name: "Cash", currency: "EUR", balance: 500, archived: false },
         { name: "Cash", currency: "EUR", balance: 1_000, archived: true },

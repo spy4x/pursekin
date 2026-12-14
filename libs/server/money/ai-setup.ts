@@ -8,20 +8,22 @@ import {
 /** A provider the server may send AI requests to: a preset of the ts-libs chat client. */
 export type AiProviderName = keyof typeof LLM_PRESETS
 
-/** The monthly caps of the household review: per household, and for the whole server. */
-export interface AiReviewCaps {
+/** The monthly caps of one AI feature: per household, and for the whole server. */
+export interface AiCaps {
   perHousehold: number
   server: number
 }
 
 /**
  * The server's AI provider, set by the operator in the environment, or `null` when none is set:
- * then no AI feature runs and the server makes no call. Any later AI feature shares it.
+ * then no AI feature runs and the server makes no call. Every AI feature shares it, each with its
+ * own caps: the household review, and the AI read of a statement the import cannot read.
  */
 export interface AiSetup {
   provider: AiProviderName
   client: ChatClient
-  review: AiReviewCaps
+  review: AiCaps
+  imports: AiCaps
 }
 
 /** The environment variables of the AI provider, by name; docs/settings.md lists them. */
@@ -32,12 +34,17 @@ export const AI_ENV = {
   model: `AI_MODEL`,
   reviewsPerHousehold: `AI_REVIEWS_PER_HOUSEHOLD_MONTH`,
   reviewsServer: `AI_REVIEWS_SERVER_MONTH`,
+  importsPerHousehold: `AI_IMPORTS_PER_HOUSEHOLD_MONTH`,
+  importsServer: `AI_IMPORTS_SERVER_MONTH`,
 } as const
 
-/** The caps while their variables are empty. */
-export const AI_REVIEW_DEFAULT_CAPS: AiReviewCaps = { perHousehold: 10, server: 500 }
+/** The review's caps while their variables are empty. */
+export const AI_REVIEW_DEFAULT_CAPS: AiCaps = { perHousehold: 10, server: 500 }
 
-/** The largest cap either variable takes. */
+/** The statement read's caps while their variables are empty. */
+export const AI_IMPORT_DEFAULT_CAPS: AiCaps = { perHousehold: 20, server: 500 }
+
+/** The largest cap any variable takes. */
 const MAX_CAP = 1_000_000
 
 function readCap(
@@ -109,6 +116,14 @@ export function readAiSetup(
         AI_REVIEW_DEFAULT_CAPS.perHousehold,
       ),
       server: readCap(env, AI_ENV.reviewsServer, AI_REVIEW_DEFAULT_CAPS.server),
+    },
+    imports: {
+      perHousehold: readCap(
+        env,
+        AI_ENV.importsPerHousehold,
+        AI_IMPORT_DEFAULT_CAPS.perHousehold,
+      ),
+      server: readCap(env, AI_ENV.importsServer, AI_IMPORT_DEFAULT_CAPS.server),
     },
   }
 }

@@ -2,6 +2,7 @@ import type { JSX } from "preact"
 import { ICONS } from "@spy4x/preact-icons/registry"
 import { ACCOUNT_KINDS, AccountKind } from "@domain/accounts"
 import type { Translator } from "@spy4x/platform/universal/i18n"
+import { useAppText } from "./i18n.ts"
 
 /** An account as the screens draw it: what the person typed, its state and its derived balance. */
 export interface AccountRow {
@@ -12,8 +13,11 @@ export interface AccountRow {
   currency: string
   /** What the account held when tracking started, in the currency's smallest unit. */
   startingBalance: number
-  /** Computed by the server, never typed: the starting balance plus the account's entries. */
-  balance: number
+  /**
+   * Computed by the server, never typed: the starting balance plus the account's entries; `null`
+   * when that sum is past the safe-integer range, drawn as "Too large to show".
+   */
+  balance: number | null
   isDefault: boolean
   archived: boolean
   /**
@@ -69,6 +73,28 @@ export function valueDateLine(
   if (account.kind === AccountKind.ASSET) return t.t(`Accounts.valueAsOf`, { date })
   if (account.kind === AccountKind.LIABILITY) return t.t(`Accounts.balanceAsOf`, { date })
   return null
+}
+
+/**
+ * A balance column's classes: a fixed amount, or too-large words wrapping within 6rem, so a
+ * long account name keeps its width at 360 px.
+ */
+export function balanceColumn(balance: number | null | undefined): string {
+  return balance === null ? `min-w-0 max-w-24 break-words` : `shrink-0`
+}
+
+/**
+ * What a balance past the safe-integer range shows in place of its amount: muted words, since no
+ * exact number can be drawn. The amount's column must be allowed to shrink ({@link
+ * balanceColumn}), or the words push the account's name out of a phone-width row.
+ */
+export function BalanceTooLarge(): JSX.Element {
+  const t = useAppText()
+  return (
+    <span class="break-words font-normal text-muted" data-e2e="account-balance-too-large">
+      {t.t(`Accounts.balanceTooLarge`)}
+    </span>
+  )
 }
 
 /** The kind's icon in a small tile; decorative, since the row names the kind in its group heading. */

@@ -298,6 +298,7 @@ function Editor(props: Shown): JSX.Element {
                   <MoneyInput
                     id={wiring.id}
                     aria-describedby={wiring["aria-describedby"]}
+                    aria-invalid={errors.accountAmount !== null}
                     name="accountAmount"
                     value={value.accountAmount}
                     onChange={(accountAmount) => change({ accountAmount })}
