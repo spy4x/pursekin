@@ -162,6 +162,7 @@ export function StatementAiRead(
                   role="region"
                   aria-label={t.t(`ImportStatement.aiSampleLabel`, { provider: shown.provider })}
                   translate={false}
+                  dir="ltr"
                   class="max-h-64 overflow-auto whitespace-pre rounded-lg border border-subtle p-3 font-mono text-xs"
                   data-e2e="statement-ai-sample"
                 >{shown.prompt}</pre>

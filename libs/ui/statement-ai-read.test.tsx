@@ -213,6 +213,8 @@ describe(`the consent panel`, () => {
     expect(sample.textContent).toBe(PROMPT)
     expect(sample.getAttribute(`tabindex`)).toBe(`0`)
     expect(sample.getAttribute(`aria-label`)).toBe(`The sample for deepseek`)
+    // In a right-to-left language the browser would reorder the sample's punctuation.
+    expect(sample.getAttribute(`dir`)).toBe(`ltr`)
     expect(buttonNamed(`Send this sample`)).toBeDefined()
   })
 
