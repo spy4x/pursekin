@@ -95,218 +95,222 @@ export interface StatementValue {
   payee: string
 }
 
-/** The bank statement import kind. See the module doc. */
-export const statementImportKind = importKind<StatementValue>({
-  id: BANK_STATEMENT_IMPORT_KIND.id,
-  label: `Entries`,
-  accept: BANK_STATEMENT_IMPORT_KIND.accept,
-  maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
-  fields: [
-    { key: `date`, label: `Date`, required: true },
-    { key: `amount`, label: `Amount`, required: true },
-    { key: `currency`, label: `Currency` },
-    { key: `payee`, label: `Payee` },
-    { key: `memo`, label: `Memo` },
-    { key: `reference`, label: `Reference` },
-    { key: `category`, label: `Category`, choice: true },
-    { key: `transfer`, label: `Transfer`, choice: true },
-  ],
-  canCreate: canMutateNotes,
-  async read(bytes, context) {
-    const read = await readStatementFile(bytes, context)
-    if (`needsInput` in read || !read.ok) return read
-    const { statement } = read.value
-    const rows: ImportRow[] = statement.rows.map((row) => [
-      row.date,
-      moneyDecimalString(row.amount, currencyDecimals(row.currency)),
-      statement.format === `qif` ? `` : row.currency,
-      row.payee ?? ``,
-      row.memo ?? ``,
-      row.reference ?? ``,
-    ])
-    return ok({ columns: [...COLUMNS], rows, mapping: { ...MAPPING } })
-  },
-  check(row, mapping, options) {
-    const { currency } = options as StatementOptions
-    const problems: string[] = []
-    const date = cellOf(row, mapping, `date`)
-    if (!isCalendarDate(date)) problems.push(`The date is not a date like 2026-01-31.`)
-    const stated = cellOf(row, mapping, `currency`)
-    let amount = 0
-    if (stated !== `` && stated !== currency) {
-      problems.push(`The statement is in ${stated}, but the account is in ${currency}.`)
-    } else {
-      const parsed = parseAmount(cellOf(row, mapping, `amount`), currency, {
-        decimal: `.`,
-        group: ``,
-      })
-      if (!parsed.ok) problems.push(`The amount is not a sum in ${currency}.`)
-      else if (parsed.value === 0) problems.push(`An entry of zero cannot be saved.`)
-      else amount = parsed.value
-    }
-    const payee = oneLine(cellOf(row, mapping, `payee`))
-    const memo = Array.from(
-      [payee, cellOf(row, mapping, `memo`)]
-        .map(oneLine).filter((part) => part !== ``).join(` · `),
-    ).slice(0, TRANSACTION_MEMO_MAX_LENGTH).join(``).trim()
-    if (hasUnsafeTextCharacters(memo)) {
-      problems.push(`The payee or memo holds control or invisible characters.`)
-    }
-    const reference = oneLine(cellOf(row, mapping, `reference`))
-    if (Array.from(reference).length > TRANSACTION_BANK_REFERENCE_MAX_LENGTH) {
-      problems.push(
-        `The reference is longer than ${TRANSACTION_BANK_REFERENCE_MAX_LENGTH} characters.`,
-      )
-    } else if (hasUnsafeTextCharacters(reference)) {
-      problems.push(`The reference holds control or invisible characters.`)
-    }
-    if (problems.length > 0) return err(problems)
-    return ok({ date, amount, memo, reference: reference === `` ? null : reference, payee })
-  },
-  async readOptions(tx, raw, context) {
-    const parsed = optionsSchema(raw)
-    if (parsed instanceof type.errors) {
-      throw new ImportError(
-        `INVALID_REQUEST`,
-        COLUMN_KEYS.some((key) => key in raw)
-          ? `Choose the account, the categories, and valid columns`
-          : `Choose the account and the categories for expenses and income`,
-      )
-    }
-    const columns = columnMapping(parsed)
-    const [account] = await tx<{ currency: string }[]>`
+/**
+ * The bank statement import kind. See the module doc. Its question for a CSV's columns names
+ * `aiProvider`, the server's AI provider, so the page offers the AI read; `null` offers none.
+ */
+export const createStatementImportKind = (aiProvider: string | null = null) =>
+  importKind<StatementValue>({
+    id: BANK_STATEMENT_IMPORT_KIND.id,
+    label: `Entries`,
+    accept: BANK_STATEMENT_IMPORT_KIND.accept,
+    maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
+    fields: [
+      { key: `date`, label: `Date`, required: true },
+      { key: `amount`, label: `Amount`, required: true },
+      { key: `currency`, label: `Currency` },
+      { key: `payee`, label: `Payee` },
+      { key: `memo`, label: `Memo` },
+      { key: `reference`, label: `Reference` },
+      { key: `category`, label: `Category`, choice: true },
+      { key: `transfer`, label: `Transfer`, choice: true },
+    ],
+    canCreate: canMutateNotes,
+    async read(bytes, context) {
+      const read = await readStatementFile(bytes, context, aiProvider)
+      if (`needsInput` in read || !read.ok) return read
+      const { statement } = read.value
+      const rows: ImportRow[] = statement.rows.map((row) => [
+        row.date,
+        moneyDecimalString(row.amount, currencyDecimals(row.currency)),
+        statement.format === `qif` ? `` : row.currency,
+        row.payee ?? ``,
+        row.memo ?? ``,
+        row.reference ?? ``,
+      ])
+      return ok({ columns: [...COLUMNS], rows, mapping: { ...MAPPING } })
+    },
+    check(row, mapping, options) {
+      const { currency } = options as StatementOptions
+      const problems: string[] = []
+      const date = cellOf(row, mapping, `date`)
+      if (!isCalendarDate(date)) problems.push(`The date is not a date like 2026-01-31.`)
+      const stated = cellOf(row, mapping, `currency`)
+      let amount = 0
+      if (stated !== `` && stated !== currency) {
+        problems.push(`The statement is in ${stated}, but the account is in ${currency}.`)
+      } else {
+        const parsed = parseAmount(cellOf(row, mapping, `amount`), currency, {
+          decimal: `.`,
+          group: ``,
+        })
+        if (!parsed.ok) problems.push(`The amount is not a sum in ${currency}.`)
+        else if (parsed.value === 0) problems.push(`An entry of zero cannot be saved.`)
+        else amount = parsed.value
+      }
+      const payee = oneLine(cellOf(row, mapping, `payee`))
+      const memo = Array.from(
+        [payee, cellOf(row, mapping, `memo`)]
+          .map(oneLine).filter((part) => part !== ``).join(` · `),
+      ).slice(0, TRANSACTION_MEMO_MAX_LENGTH).join(``).trim()
+      if (hasUnsafeTextCharacters(memo)) {
+        problems.push(`The payee or memo holds control or invisible characters.`)
+      }
+      const reference = oneLine(cellOf(row, mapping, `reference`))
+      if (Array.from(reference).length > TRANSACTION_BANK_REFERENCE_MAX_LENGTH) {
+        problems.push(
+          `The reference is longer than ${TRANSACTION_BANK_REFERENCE_MAX_LENGTH} characters.`,
+        )
+      } else if (hasUnsafeTextCharacters(reference)) {
+        problems.push(`The reference holds control or invisible characters.`)
+      }
+      if (problems.length > 0) return err(problems)
+      return ok({ date, amount, memo, reference: reference === `` ? null : reference, payee })
+    },
+    async readOptions(tx, raw, context) {
+      const parsed = optionsSchema(raw)
+      if (parsed instanceof type.errors) {
+        throw new ImportError(
+          `INVALID_REQUEST`,
+          COLUMN_KEYS.some((key) => key in raw)
+            ? `Choose the account, the categories, and valid columns`
+            : `Choose the account and the categories for expenses and income`,
+        )
+      }
+      const columns = columnMapping(parsed)
+      const [account] = await tx<{ currency: string }[]>`
       SELECT currency FROM accounts
       WHERE id = ${parsed.accountId} AND group_id = ${context.groupId} AND deleted_at IS NULL
     `
-    if (!account) throw new ImportError(`ITEM_NOT_FOUND`, `Account not found`)
-    if (!isCurrencyCode(account.currency)) {
-      throw new ImportError(
-        `INVALID_REQUEST`,
-        `A bank statement goes into an account in a national currency, not ${account.currency}`,
-      )
-    }
-    const kinds = await categoryKinds(tx, context.groupId, [
-      parsed.expenseCategoryId,
-      parsed.incomeCategoryId,
-    ])
-    const expense = kinds.get(parsed.expenseCategoryId)?.kind
-    const income = kinds.get(parsed.incomeCategoryId)?.kind
-    if (expense === undefined || income === undefined) {
-      throw new ImportError(`ITEM_NOT_FOUND`, `Category not found`)
-    }
-    if (expense !== CategoryKind.EXPENSE) {
-      throw new ImportError(`INVALID_REQUEST`, `Expenses need an expense category`)
-    }
-    if (income !== CategoryKind.INCOME) {
-      throw new ImportError(`INVALID_REQUEST`, `Income needs an income category`)
-    }
-    if (columns) await assertColumnsAsked(tx, context.groupId, columns)
-    return {
-      accountId: parsed.accountId,
-      currency: account.currency,
-      expenseCategoryId: parsed.expenseCategoryId,
-      incomeCategoryId: parsed.incomeCategoryId,
-      ...(columns ? { columns } : {}),
-    } satisfies StatementOptions
-  },
-  async review(tx, values, context) {
-    return await reviewStatement(tx, values, context.groupId, context.options as StatementOptions)
-  },
-  async commit(tx, values, context) {
-    const options = context.options as StatementOptions
-    const [account] = await tx<{ currency: string }[]>`
+      if (!account) throw new ImportError(`ITEM_NOT_FOUND`, `Account not found`)
+      if (!isCurrencyCode(account.currency)) {
+        throw new ImportError(
+          `INVALID_REQUEST`,
+          `A bank statement goes into an account in a national currency, not ${account.currency}`,
+        )
+      }
+      const kinds = await categoryKinds(tx, context.groupId, [
+        parsed.expenseCategoryId,
+        parsed.incomeCategoryId,
+      ])
+      const expense = kinds.get(parsed.expenseCategoryId)?.kind
+      const income = kinds.get(parsed.incomeCategoryId)?.kind
+      if (expense === undefined || income === undefined) {
+        throw new ImportError(`ITEM_NOT_FOUND`, `Category not found`)
+      }
+      if (expense !== CategoryKind.EXPENSE) {
+        throw new ImportError(`INVALID_REQUEST`, `Expenses need an expense category`)
+      }
+      if (income !== CategoryKind.INCOME) {
+        throw new ImportError(`INVALID_REQUEST`, `Income needs an income category`)
+      }
+      if (columns) await assertColumnsAsked(tx, context.groupId, columns)
+      return {
+        accountId: parsed.accountId,
+        currency: account.currency,
+        expenseCategoryId: parsed.expenseCategoryId,
+        incomeCategoryId: parsed.incomeCategoryId,
+        ...(columns ? { columns } : {}),
+      } satisfies StatementOptions
+    },
+    async review(tx, values, context) {
+      return await reviewStatement(tx, values, context.groupId, context.options as StatementOptions)
+    },
+    async commit(tx, values, context) {
+      const options = context.options as StatementOptions
+      const [account] = await tx<{ currency: string }[]>`
       SELECT currency FROM accounts
       WHERE id = ${options.accountId} AND group_id = ${context.groupId} AND deleted_at IS NULL
     `
-    if (!account) throw new ImportError(`ITEM_NOT_FOUND`, `Account not found`)
-    if (account.currency !== options.currency) {
-      throw new ImportError(
-        `IMPORT_REFUSED`,
-        `The account's currency changed to ${account.currency} since the upload`,
+      if (!account) throw new ImportError(`ITEM_NOT_FOUND`, `Account not found`)
+      if (account.currency !== options.currency) {
+        throw new ImportError(
+          `IMPORT_REFUSED`,
+          `The account's currency changed to ${account.currency} since the upload`,
+        )
+      }
+      if (options.columns) {
+        await saveFormat(tx, context.importId, context.groupId, options, context.actorId)
+      }
+      const others = await chosenCounterparts(tx, values, context.choices, context.groupId, options)
+      const categoryIds = values.map((value, index) =>
+        context.choices[index]?.category ||
+        (value.amount < 0 ? options.expenseCategoryId : options.incomeCategoryId)
       )
-    }
-    if (options.columns) {
-      await saveFormat(tx, context.importId, context.groupId, options, context.actorId)
-    }
-    const others = await chosenCounterparts(tx, values, context.choices, context.groupId, options)
-    const categoryIds = values.map((value, index) =>
-      context.choices[index]?.category ||
-      (value.amount < 0 ? options.expenseCategoryId : options.incomeCategoryId)
-    )
-    const kinds = await categoryKinds(tx, context.groupId, [...new Set(categoryIds)])
-    // A row saved with a category choice teaches the household's payee memory; the last row of a
-    // payee wins. Every category is checked below, before anything is written.
-    const remembered = new Map<string, string>()
-    const transfers: Record<string, unknown>[] = []
-    const ids: string[] = []
-    const rows = values.flatMap((value, index) => {
-      const other = others[index]
-      // A transfer has no category: the row's choice is ignored, never checked.
-      if (other !== null) {
-        const sides = transferSides(value, other, options.accountId)
+      const kinds = await categoryKinds(tx, context.groupId, [...new Set(categoryIds)])
+      // A row saved with a category choice teaches the household's payee memory; the last row of a
+      // payee wins. Every category is checked below, before anything is written.
+      const remembered = new Map<string, string>()
+      const transfers: Record<string, unknown>[] = []
+      const ids: string[] = []
+      const rows = values.flatMap((value, index) => {
+        const other = others[index]
+        // A transfer has no category: the row's choice is ignored, never checked.
+        if (other !== null) {
+          const sides = transferSides(value, other, options.accountId)
+          const id = uuidV7()
+          ids.push(id)
+          transfers.push({
+            id,
+            group_id: context.groupId,
+            from_account_id: sides.from,
+            to_account_id: sides.to,
+            sent_amount: Math.abs(value.amount),
+            received_amount: Math.abs(value.amount),
+            converted: false,
+            memo: value.memo,
+            date: sides.date,
+            change_sequence: context.changeSequence,
+            created_by_user_id: context.actorId,
+            updated_by_user_id: context.actorId,
+            import_batch_id: context.importId,
+          })
+          return []
+        }
+        const kind = value.amount < 0 ? TransactionKind.EXPENSE : TransactionKind.INCOME
+        const category = kinds.get(categoryIds[index])
+        if (category === undefined) throw new ImportError(`ITEM_NOT_FOUND`, `Category not found`)
+        if (!categoryFitsKind(kind, category.kind)) {
+          throw new ImportError(`INVALID_REQUEST`, `An expense needs an expense category`)
+        }
+        const key = memoryKey(value.payee)
+        // An archived category is saved on the entry but never remembered: the review would never
+        // suggest it, and it would replace the payee's live choice.
+        if (context.choices[index]?.category && key !== `` && !category.archived) {
+          remembered.set(key, categoryIds[index])
+        }
         const id = uuidV7()
         ids.push(id)
-        transfers.push({
+        return [{
           id,
           group_id: context.groupId,
-          from_account_id: sides.from,
-          to_account_id: sides.to,
-          sent_amount: Math.abs(value.amount),
-          received_amount: Math.abs(value.amount),
+          account_id: options.accountId,
+          category_id: categoryIds[index],
+          kind,
+          account_amount: value.amount,
+          amount: value.amount,
+          currency: options.currency,
           converted: false,
           memo: value.memo,
-          date: sides.date,
+          date: value.date,
           change_sequence: context.changeSequence,
           created_by_user_id: context.actorId,
           updated_by_user_id: context.actorId,
+          bank_reference: value.reference,
           import_batch_id: context.importId,
-        })
-        return []
+        }]
+      })
+      for (let start = 0; start < rows.length; start += WRITE_BATCH) {
+        await tx`INSERT INTO transactions ${tx(rows.slice(start, start + WRITE_BATCH))}`
       }
-      const kind = value.amount < 0 ? TransactionKind.EXPENSE : TransactionKind.INCOME
-      const category = kinds.get(categoryIds[index])
-      if (category === undefined) throw new ImportError(`ITEM_NOT_FOUND`, `Category not found`)
-      if (!categoryFitsKind(kind, category.kind)) {
-        throw new ImportError(`INVALID_REQUEST`, `An expense needs an expense category`)
+      for (let start = 0; start < transfers.length; start += WRITE_BATCH) {
+        await tx`INSERT INTO transfers ${tx(transfers.slice(start, start + WRITE_BATCH))}`
       }
-      const key = memoryKey(value.payee)
-      // An archived category is saved on the entry but never remembered: the review would never
-      // suggest it, and it would replace the payee's live choice.
-      if (context.choices[index]?.category && key !== `` && !category.archived) {
-        remembered.set(key, categoryIds[index])
-      }
-      const id = uuidV7()
-      ids.push(id)
-      return [{
-        id,
-        group_id: context.groupId,
-        account_id: options.accountId,
-        category_id: categoryIds[index],
-        kind,
-        account_amount: value.amount,
-        amount: value.amount,
-        currency: options.currency,
-        converted: false,
-        memo: value.memo,
-        date: value.date,
-        change_sequence: context.changeSequence,
-        created_by_user_id: context.actorId,
-        updated_by_user_id: context.actorId,
-        bank_reference: value.reference,
-        import_batch_id: context.importId,
-      }]
-    })
-    for (let start = 0; start < rows.length; start += WRITE_BATCH) {
-      await tx`INSERT INTO transactions ${tx(rows.slice(start, start + WRITE_BATCH))}`
-    }
-    for (let start = 0; start < transfers.length; start += WRITE_BATCH) {
-      await tx`INSERT INTO transfers ${tx(transfers.slice(start, start + WRITE_BATCH))}`
-    }
-    // As the entry's delete does, for many at once: each entry a transfer replaced goes to the
-    // deleted list with its version grown by one and its tombstone, marked so the undo restores it.
-    const replaced = others.flatMap((other) => other === null ? [] : [other.id])
-    for (let start = 0; start < replaced.length; start += WRITE_BATCH) {
-      const gone = await tx<{ id: string }[]>`
+      // As the entry's delete does, for many at once: each entry a transfer replaced goes to the
+      // deleted list with its version grown by one and its tombstone, marked so the undo restores it.
+      const replaced = others.flatMap((other) => other === null ? [] : [other.id])
+      for (let start = 0; start < replaced.length; start += WRITE_BATCH) {
+        const gone = await tx<{ id: string }[]>`
         UPDATE transactions
         SET deleted_at = CURRENT_TIMESTAMP,
             version = version + 1,
@@ -318,30 +322,30 @@ export const statementImportKind = importKind<StatementValue>({
           AND id IN ${tx(replaced.slice(start, start + WRITE_BATCH))}
         RETURNING id
       `
-      await recordTombstones(
-        tx,
-        context.groupId,
-        `transactions`,
-        gone.map((row) => row.id),
-        context.changeSequence,
-      )
-    }
-    await rememberPayees(tx, context.groupId, context.actorId, remembered)
-    // A household whose plan lapsed has no room: it keeps reading, but adds nothing. The plan counts
-    // live entries and transfers together, so a transfer that replaced an entry counts once.
-    const cap = context.allowances.maxTransactions
-    if (cap !== null && ids.length > 0) {
-      const used = await countPlanTransactions(tx, context.groupId) - 1
-      assertRoomFor(`maxTransactions`, cap, used, context.role)
-    }
-    return ids
-  },
-  async undo(tx, ids, context) {
-    // As the entry's delete does, for many at once: each live entry of this batch goes to the
-    // deleted list with its version grown by one and its tombstone, stamped with the undo's change.
-    for (let start = 0; start < ids.length; start += WRITE_BATCH) {
-      const batch = ids.slice(start, start + WRITE_BATCH)
-      const gone = await tx<{ id: string }[]>`
+        await recordTombstones(
+          tx,
+          context.groupId,
+          `transactions`,
+          gone.map((row) => row.id),
+          context.changeSequence,
+        )
+      }
+      await rememberPayees(tx, context.groupId, context.actorId, remembered)
+      // A household whose plan lapsed has no room: it keeps reading, but adds nothing. The plan counts
+      // live entries and transfers together, so a transfer that replaced an entry counts once.
+      const cap = context.allowances.maxTransactions
+      if (cap !== null && ids.length > 0) {
+        const used = await countPlanTransactions(tx, context.groupId) - 1
+        assertRoomFor(`maxTransactions`, cap, used, context.role)
+      }
+      return ids
+    },
+    async undo(tx, ids, context) {
+      // As the entry's delete does, for many at once: each live entry of this batch goes to the
+      // deleted list with its version grown by one and its tombstone, stamped with the undo's change.
+      for (let start = 0; start < ids.length; start += WRITE_BATCH) {
+        const batch = ids.slice(start, start + WRITE_BATCH)
+        const gone = await tx<{ id: string }[]>`
         UPDATE transactions
         SET deleted_at = CURRENT_TIMESTAMP,
             version = version + 1,
@@ -352,14 +356,14 @@ export const statementImportKind = importKind<StatementValue>({
           AND deleted_at IS NULL AND id IN ${tx(batch)}
         RETURNING id
       `
-      await recordTombstones(
-        tx,
-        context.groupId,
-        `transactions`,
-        gone.map((row) => row.id),
-        context.changeSequence,
-      )
-      const transfers = await tx<{ id: string }[]>`
+        await recordTombstones(
+          tx,
+          context.groupId,
+          `transactions`,
+          gone.map((row) => row.id),
+          context.changeSequence,
+        )
+        const transfers = await tx<{ id: string }[]>`
         UPDATE transfers
         SET deleted_at = CURRENT_TIMESTAMP,
             version = version + 1,
@@ -370,18 +374,18 @@ export const statementImportKind = importKind<StatementValue>({
           AND deleted_at IS NULL AND id IN ${tx(batch)}
         RETURNING id
       `
-      await recordTombstones(
-        tx,
-        context.groupId,
-        `transfers`,
-        transfers.map((row) => row.id),
-        context.changeSequence,
-      )
-    }
-    // As the entry's restore does: each entry a transfer of this batch replaced comes back from the
-    // deleted list, stamped with the undo's change so devices put it back over its tombstone. One
-    // purged since is gone for good, and one saved by an import undone since stays deleted.
-    await tx`
+        await recordTombstones(
+          tx,
+          context.groupId,
+          `transfers`,
+          transfers.map((row) => row.id),
+          context.changeSequence,
+        )
+      }
+      // As the entry's restore does: each entry a transfer of this batch replaced comes back from the
+      // deleted list, stamped with the undo's change so devices put it back over its tombstone. One
+      // purged since is gone for good, and one saved by an import undone since stays deleted.
+      await tx`
       UPDATE transactions
       SET deleted_at = NULL,
           version = version + 1,
@@ -396,8 +400,11 @@ export const statementImportKind = importKind<StatementValue>({
           WHERE imports.id = transactions.import_batch_id AND imports.status = ${ImportStatus.UNDONE}
         )
     `
-  },
-})
+    },
+  })
+
+/** The bank statement import kind with no AI provider: what reads no file, or asks without one. */
+export const statementImportKind = createStatementImportKind()
 
 /** Text from a statement on one line: line breaks and runs of spaces become one space. */
 export function oneLine(text: string): string {

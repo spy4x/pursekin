@@ -66,6 +66,24 @@ function isProvider(name: string): name is AiProviderName {
 }
 
 /**
+ * Only the provider's name from `AI_PROVIDER`, `null` while it is empty: what the worker reads, so
+ * its question for a CSV's columns can say the AI read is on offer. The worker never calls the
+ * provider, so it gets no key.
+ *
+ * @throws Error when the name is not a preset.
+ */
+export function readAiProviderName(
+  env: { get(name: string): string | undefined },
+): AiProviderName | null {
+  const provider = env.get(AI_ENV.provider)?.trim() ?? ``
+  if (provider === ``) return null
+  if (!isProvider(provider)) {
+    throw new Error(`${AI_ENV.provider} must be one of ${Object.keys(LLM_PRESETS).join(`, `)}`)
+  }
+  return provider
+}
+
+/**
  * The AI provider from the environment, or `null` while `AI_PROVIDER` is empty. `AI_PROVIDER` is
  * a preset (`openai`, `deepseek`, `gemini`, `ollama`); `AI_BASE_URL` moves it to another host,
  * such as Ollama in another container; `AI_MODEL` is required, and `AI_API_KEY` too unless the
@@ -78,11 +96,8 @@ export function readAiSetup(
   env: { get(name: string): string | undefined },
   fetch?: typeof globalThis.fetch,
 ): AiSetup | null {
-  const provider = env.get(AI_ENV.provider)?.trim() ?? ``
-  if (provider === ``) return null
-  if (!isProvider(provider)) {
-    throw new Error(`${AI_ENV.provider} must be one of ${Object.keys(LLM_PRESETS).join(`, `)}`)
-  }
+  const provider = readAiProviderName(env)
+  if (provider === null) return null
   const preset = LLM_PRESETS[provider]
   const model = env.get(AI_ENV.model)?.trim() ?? ``
   if (model === ``) throw new Error(`${AI_ENV.model} is required when ${AI_ENV.provider} is set`)

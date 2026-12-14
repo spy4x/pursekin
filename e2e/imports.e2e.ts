@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer"
 import { readFile } from "node:fs/promises"
+import process from "node:process"
 import { AxeBuilder } from "@axe-core/playwright"
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
@@ -486,7 +487,164 @@ test.describe("importing a bank statement", () => {
       await cleanup(request, email)
     }
   })
+
+  test("an owner sees the masked sample before anything is sent, lets AI read an unknown format, and the next file of that format needs no call", async ({ page, request }) => {
+    test.setTimeout(180_000)
+    const email = `e2e-statement-ai-${uuidV7().slice(-8)}@example.com`
+    const run = runTag({ refuse: false })
+    try {
+      const { groupId, accountId } = await ownerWithAccount(page, request, email)
+      await page.setViewportSize({ width: 390, height: 800 })
+      const picker = `/imports/new?kind=bank-statement&accountId=${accountId}`
+      await openApp(page, groupId, picker)
+      await chooseCategories(page)
+      await page.locator("input[type=file]").setInputFiles(aiStatement(run, AI_ROWS))
+      await expect(page.locator("[data-e2e=import-input-reason]"))
+        .toHaveAttribute("data-reason", "map-columns")
+
+      // Opening the consent panel shows what would be sent, and sends nothing.
+      await page.getByRole("button", { name: "Let AI read the format" }).click()
+      const consent = page.locator("[data-e2e=statement-ai-consent]")
+      await expect(consent.getByRole("heading")).toHaveText("What will be sent to deepseek")
+      await expect(consent.getByRole("heading")).toBeFocused()
+      const sample = page.getByRole("region", { name: "The sample for deepseek" })
+      await expect(sample).toContainText(masked(run))
+      await expect(sample).not.toContainText("Kaufhaus")
+      expect(await llmCount(request, run)).toBe(0)
+      expect(await axeViolations(page)).toEqual([])
+
+      // Sending reads the file with the AI's columns: one request, then the usual preview.
+      await page.getByRole("button", { name: "Send this sample" }).click()
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+      expect(await llmCount(request, run)).toBe(1)
+      const submit = page.locator("[data-e2e=import-submit]")
+      await expect(submit).toHaveText("Import 3 transactions")
+      await submit.click()
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("3 transactions imported")
+
+      // The household keeps the format: a later file with the same header asks nothing.
+      await openApp(page, groupId, picker)
+      await chooseCategories(page)
+      await page.locator("input[type=file]").setInputFiles(
+        aiStatement(run, `06.01.2026;06.01.2026;Quellwasser Laden;-3,10;2393,03\n`),
+      )
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+      await expect(page.locator("[data-e2e=statement-columns]")).toHaveCount(0)
+      await expect(page.locator("[data-e2e=import-submit]")).toHaveText("Import 1 transaction")
+      expect(await llmCount(request, run)).toBe(1)
+    } finally {
+      await cleanup(request, email)
+    }
+  })
+
+  test("an AI reply that does not read every row fills the column choice with its guess", async ({ page, request }) => {
+    test.setTimeout(120_000)
+    const email = `e2e-statement-ai-refused-${uuidV7().slice(-8)}@example.com`
+    const run = runTag({ refuse: true })
+    try {
+      const { groupId, accountId } = await ownerWithAccount(page, request, email)
+      await openApp(page, groupId, `/imports/new?kind=bank-statement&accountId=${accountId}`)
+      await chooseCategories(page)
+      await page.locator("input[type=file]").setInputFiles(aiStatement(run, AI_ROWS))
+      await page.getByRole("button", { name: "Let AI read the format" }).click()
+      await page.getByRole("button", { name: "Send this sample" }).click()
+      await expect(page.locator("[data-e2e=statement-ai-notice]")).toHaveText(
+        `The AI's answer did not read every row. Check the columns below, then press "Read again".`,
+      )
+      const mapper = page.locator("[data-e2e=statement-columns]")
+      await expect(mapper.locator("#statement-columns-dateColumn")).toHaveValue("1")
+      await expect(mapper.locator("#statement-columns-amountColumn")).toHaveValue("3")
+      expect(await llmCount(request, run)).toBe(1)
+    } finally {
+      await cleanup(request, email)
+    }
+  })
 })
+
+/** Signs `email` up as the owner of a paid household with a euro bank account and two categories. */
+async function ownerWithAccount(page: Page, request: APIRequestContext, email: string) {
+  const signedUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+    headers,
+    data: { email, password },
+  })
+  expect(signedUp.ok(), await signedUp.text()).toBe(true)
+  await signIn(page, email, password)
+  const groupId = uuidV7()
+  const created = await page.request.post(`${apiBase}/api/groups`, {
+    headers,
+    data: { id: groupId, name: `Ostwind ${uuidV7().slice(-6)}` },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  await payForGroup(page.request, apiBase, groupId)
+  const accountId = uuidV7()
+  await call(page, `account.create`, {
+    groupId,
+    id: accountId,
+    name: "Ostwind",
+    kind: BANK,
+    currency: "EUR",
+    startingBalance: 100_000,
+  })
+  for (const [name, kind] of [["Food", EXPENSE], ["Pay", INCOME]] as const) {
+    await call(page, `category.create`, {
+      groupId,
+      id: uuidV7(),
+      name,
+      kind,
+      icon: "tag",
+      color: "#3b82f6",
+      parentId: null,
+    })
+  }
+  return { groupId, accountId }
+}
+
+/** Three rows whose running totals add up; the second has no value date. */
+const AI_ROWS = `02.01.2026;02.01.2026;Kaufhaus Ostwind;-84,37;2415,63\n` +
+  `03.01.2026;;Zebulon Gasworks;-12,00;2403,63\n` +
+  `05.01.2026;06.01.2026;Pfefferkorn Apotheke;-7,50;2396,13\n`
+
+/**
+ * A run tag for the fake AI provider (`infra/scripts/e2e-local-llm.ts`): 24 random letters, whose
+ * pattern of capitals survives the masking. One that starts with a capital gets a reply that does
+ * not read the file.
+ */
+function runTag({ refuse }: { refuse: boolean }): string {
+  const letters = [...crypto.getRandomValues(new Uint8Array(24))].map((byte) =>
+    byte % 2 ? `Q` : `q`
+  )
+  letters[0] = refuse ? `Q` : `q`
+  return letters.join(``)
+}
+
+/** `run` as the masked sample writes it: every capital an X, every other letter an x. */
+function masked(run: string): string {
+  return run.replace(/[A-Z]/g, `X`).replace(/[a-z]/g, `x`)
+}
+
+/**
+ * An invented bank's export no profile knows, two lines above its header. The account holder's
+ * cell holds the run tag, so the fake AI provider counts this test's requests apart.
+ */
+function aiStatement(run: string, rows: string) {
+  return {
+    name: "ostwind.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      `Kontoinhaber;${run};;;\nIBAN;DE89370400440532013000;;;\n` +
+        `Booked on;Value date;Counterparty;Sum;Running total\n${rows}`,
+    ),
+  }
+}
+
+/** How many requests the fake AI provider got for `run`. */
+async function llmCount(request: APIRequestContext, run: string): Promise<number> {
+  const base = process.env.E2E_LLM_URL
+  if (!base) throw new Error(`E2E_LLM_URL is not set: run this spec with deno task e2e:local`)
+  const response = await request.get(`${base}/count?run=${masked(run)}`)
+  expect(response.ok(), await response.text()).toBe(true)
+  return (await response.json()).count
+}
 
 /**
  * An invented bank's export whose headers no built-in profile knows. The path is relative to the

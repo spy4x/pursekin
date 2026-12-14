@@ -6,6 +6,7 @@ import { checkRows, type ImportReadContext, readRows } from "@server/imports/imp
 import {
   type Counterpart,
   counterpartFits,
+  createStatementImportKind,
   statementImportKind,
   type StatementOptions,
   type StatementValue,
@@ -158,6 +159,20 @@ Deno.test("statement read: a CSV whose header matches no built-in profile asks f
     `Date,Description,Amount,Currency,Saldo\n2026-01-02,A,1.00,EUR,1.00\n`,
   )
   expect(`needsInput` in partial).toBe(true)
+})
+
+Deno.test("statement read: the column question names the server's AI provider, so the page can offer the AI read", async () => {
+  const read = await createStatementImportKind(`deepseek`).read(encode(UNKNOWN), {
+    ...CONTEXT,
+    tx: (() => Promise.resolve([])) as unknown as ImportReadContext[`tx`],
+    options: EUR,
+  })
+  if (!(`needsInput` in read)) throw new Error(`the read asked nothing`)
+  expect((read.needsInput.payload as { aiProvider?: string }).aiProvider).toBe(`deepseek`)
+})
+
+Deno.test("statement read: the column question names no AI provider when the server has none", async () => {
+  expect(`aiProvider` in await question(UNKNOWN)).toBe(false)
 })
 
 Deno.test("statement read: the header key ignores case and spacing, and differs by delimiter and cells", async () => {

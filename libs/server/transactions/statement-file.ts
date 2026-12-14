@@ -122,11 +122,13 @@ export interface ColumnMapping {
 /**
  * Reads a statement file: its format by content; a CSV through the built-in profile whose header
  * it matches in full, else through the household's saved format or the person's answer for its
- * header ({@link csvProfile}), else the read asks for its columns; then the balance check.
+ * header ({@link csvProfile}), else the read asks for its columns; then the balance check. The
+ * question names `aiProvider`, the server's AI provider, `null` for none.
  */
 export async function readStatementFile(
   bytes: Uint8Array,
   context: ImportReadContext,
+  aiProvider: string | null = null,
 ): Promise<Result<{ statement: ParsedStatement }, string> | ImportNeedsInput> {
   const format = detectFormat(bytes)
   if (format === `pdf`) {
@@ -139,7 +141,7 @@ export async function readStatementFile(
     const sample = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES)).text
     profile = matchProfile(sample, builtInProfiles).find((match) => match.score === 1)?.profile
     if (!profile) {
-      const chosen = await csvProfile(bytes, context)
+      const chosen = await csvProfile(bytes, context, aiProvider)
       if (`needsInput` in chosen || !chosen.ok) return chosen
       ;({ profile, askAgain } = chosen.value)
     }
@@ -224,6 +226,7 @@ async function headerKeyOf(layout: CsvLayout): Promise<string> {
 async function csvProfile(
   bytes: Uint8Array,
   context: ImportReadContext,
+  aiProvider: string | null,
 ): Promise<
   | Result<{
     profile: StatementProfile
@@ -260,10 +263,10 @@ async function csvProfile(
     }
     return ok({
       profile,
-      askAgain: (problem) => columnQuestion(layout, headerKey, profile, problem),
+      askAgain: (problem) => columnQuestion(layout, headerKey, profile, aiProvider, problem),
     })
   }
-  return columnQuestion(layout, headerKey, guess)
+  return columnQuestion(layout, headerKey, guess, aiProvider)
 }
 
 /**
@@ -289,13 +292,15 @@ function answeredLayout(
  * The question {@link MAP_COLUMNS}: the header key, the header's line and cells, as many of the
  * first rows as keep the payload within {@link IMPORT_INPUT_PAYLOAD_MAX_BYTES} as JSON, and a
  * guess as an answer (`guessProfile`'s, or the saved format's), or `null`; with `problem`, the
- * words why the saved format failed. Only cells of the file, which the uploader already has. A
- * header that alone is past the cap is refused in words.
+ * words why the saved format failed; with `aiProvider`, the server's AI provider, so the page
+ * offers the AI read. Only cells of the file, which the uploader already has. A header that alone
+ * is past the cap is refused in words.
  */
 function columnQuestion(
   layout: CsvLayout,
   headerKey: string,
   guess: StatementProfile | null,
+  aiProvider: string | null,
   problem?: string,
 ): Result<never, string> | ImportNeedsInput {
   const payload: ColumnQuestion & { rows: string[][] } = {
@@ -305,6 +310,7 @@ function columnQuestion(
     rows: [],
     guess: guess && answerOf(guess, headerKey),
     ...(problem ? { problem } : {}),
+    ...(aiProvider ? { aiProvider } : {}),
   }
   const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength
   let size = bytes(payload)
