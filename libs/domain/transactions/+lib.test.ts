@@ -8,6 +8,7 @@ import {
   assertCanWriteTransactions,
   assertEntryReferences,
   deriveAmounts,
+  entryChange,
   entryDefaults,
   type EntryRateLookup,
   type Ledger,
@@ -1170,5 +1171,81 @@ describe(`a saved statement format in a household's export file`, () => {
       problem: `another saved statement format has the same header`,
       issue: { code: `duplicate`, field: `headerKey` },
     }])
+  })
+})
+
+describe(`an entry form's change`, () => {
+  const currencies: Record<string, string> = { euros: `EUR`, dollars: `USD`, pounds: `GBP` }
+  const kinds: Record<string, CategoryKind> = {
+    food: CategoryKind.EXPENSE,
+    salary: CategoryKind.INCOME,
+  }
+  const references = {
+    accountCurrency: (id: string) => currencies[id],
+    categoryKind: (id: string) => kinds[id],
+  }
+  const income = {
+    kind: TransactionKind.INCOME,
+    accountId: `euros` as string | null,
+    currency: `EUR` as string | null,
+    accountAmount: null as number | null,
+    categoryId: `salary` as string | null,
+    memo: `Pay`,
+  }
+  const converted: typeof income = { ...income, currency: `USD`, accountAmount: 900 }
+
+  it(`keeps a category that fits the new kind`, () => {
+    const current = { ...income, categoryId: `food` }
+    expect(entryChange(current, { kind: TransactionKind.EXPENSE }, references).categoryId)
+      .toBe(`food`)
+  })
+
+  it(`clears a category that does not fit the new kind`, () => {
+    expect(entryChange(income, { kind: TransactionKind.EXPENSE }, references).categoryId).toBe(null)
+  })
+
+  it(`leaves no category, or one it does not know, as it was on a kind change`, () => {
+    for (const categoryId of [null, `gone`]) {
+      const current = { ...income, categoryId }
+      expect(entryChange(current, { kind: TransactionKind.EXPENSE }, references).categoryId)
+        .toBe(categoryId)
+    }
+  })
+
+  it(`brings the new account's currency when the currency was the old account's`, () => {
+    expect(entryChange(income, { accountId: `dollars` }, references).currency).toBe(`USD`)
+    const none = { ...income, currency: null }
+    expect(entryChange(none, { accountId: `dollars` }, references).currency).toBe(`USD`)
+  })
+
+  it(`keeps a currency the person picked over the old account's on an account change`, () => {
+    const current = { ...income, currency: `GBP` }
+    expect(entryChange(current, { accountId: `dollars` }, references).currency).toBe(`GBP`)
+  })
+
+  it(`takes the currency changed together with the account`, () => {
+    expect(entryChange(income, { accountId: `dollars`, currency: `GBP` }, references).currency)
+      .toBe(`GBP`)
+  })
+
+  it(`drops the account amount when the account changes`, () => {
+    const changed = entryChange(converted, { accountId: `pounds` }, references)
+    expect(changed).toMatchObject({ currency: `USD`, accountAmount: null })
+  })
+
+  it(`drops the account amount when the currency becomes the account's`, () => {
+    expect(entryChange(converted, { currency: `EUR` }, references).accountAmount).toBe(null)
+  })
+
+  it(`keeps the account amount when the currency stays another than the account's`, () => {
+    expect(entryChange(converted, { currency: `GBP` }, references).accountAmount).toBe(900)
+  })
+
+  it(`drops the account amount when the currency is cleared`, () => {
+    expect(entryChange(converted, { currency: null }, references).accountAmount).toBe(null)
+  })
+
+  it(`keeps the fields it does not normalize`, () => {
+    expect(entryChange(income, { memo: `Bonus` }, references)).toEqual({ ...income, memo: `Bonus` })
   })
 })

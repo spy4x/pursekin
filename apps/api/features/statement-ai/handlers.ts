@@ -174,7 +174,7 @@ export function createStatementAiSendHandler(
       )
       return { status: `read`, import: reading }
     } catch (error) {
-      // A proposal the question cannot take, such as a column past the asked header's width.
+      // A proposal the question cannot take, such as a column past the asked header on its line.
       if (error instanceof ImportError && error.code === `INVALID_REQUEST`) {
         return { status: `refused`, failure: `not-asked`, guess: answer }
       }

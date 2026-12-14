@@ -494,6 +494,63 @@ export function categoryFitsKind(kind: TransactionKind, category: CategoryKind):
   return kind === TransactionKind.INCOME || category === CategoryKind.EXPENSE
 }
 
+/** What an entry form knows of the household's accounts and categories; `undefined` for none. */
+export interface EntryFormReferences {
+  accountCurrency(accountId: string): string | undefined
+  categoryKind(categoryId: string): CategoryKind | undefined
+}
+
+/** The fields of an entry form, a transaction's or a repeating entry's, that depend on each other. */
+export interface EntryFormLinks {
+  kind: TransactionKind
+  accountId: string | null
+  currency: string | null
+  accountAmount: number | null
+  categoryId: string | null
+}
+
+/**
+ * Merges what the person changed into an entry form, keeping its fields consistent. A kind that
+ * the chosen category no longer fits clears the category. A new account brings its currency,
+ * unless the person had picked a currency other than the old account's. A new account drops the
+ * stated account amount, which was in the old account's currency, and so does a currency that is
+ * cleared or equal to the account's, since the form then hides that field.
+ */
+export function entryChange<T extends EntryFormLinks>(
+  current: T,
+  next: Partial<NoInfer<T>>,
+  references: EntryFormReferences,
+): T {
+  const merged = { ...current, ...next }
+  const categoryKind = merged.categoryId === null
+    ? undefined
+    : references.categoryKind(merged.categoryId)
+  if (
+    next.kind !== undefined && categoryKind !== undefined &&
+    !categoryFitsKind(merged.kind, categoryKind)
+  ) merged.categoryId = null
+  if (
+    next.accountId !== undefined && next.accountId !== current.accountId &&
+    next.currency === undefined
+  ) {
+    const before = current.accountId === null
+      ? undefined
+      : references.accountCurrency(current.accountId)
+    const after = next.accountId === null ? undefined : references.accountCurrency(next.accountId)
+    if (after !== undefined && (current.currency === null || current.currency === before)) {
+      merged.currency = after
+    }
+  }
+  const accountCurrency = merged.accountId === null
+    ? undefined
+    : references.accountCurrency(merged.accountId)
+  if (
+    merged.currency === null || merged.currency === accountCurrency ||
+    merged.accountId !== current.accountId
+  ) merged.accountAmount = null
+  return merged
+}
+
 /**
  * Checks what an entry points at (R12, R17): another household's account or category answers
  * `ACCOUNT_NOT_FOUND` or `CATEGORY_NOT_FOUND`, the same as an id that does not exist. An expense

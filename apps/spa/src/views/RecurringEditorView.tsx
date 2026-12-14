@@ -4,7 +4,7 @@ import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { todayInTz } from "@spy4x/time/tz"
 import type { PlanRefusal } from "@domain/billing"
 import { canMutateNotes, groupTimeZone } from "@domain/groups"
-import { TransactionKind } from "@domain/transactions"
+import { entryChange, type EntryFormReferences, TransactionKind } from "@domain/transactions"
 import { RecurringEditorScreen } from "@ui/recurring-editor-screen.tsx"
 import {
   hasRecurringErrors,
@@ -97,6 +97,10 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
 
   const accounts = transactionAccounts(accountsStore.accounts.value)
   const categories = transactionCategories(categoriesStore.categories.value)
+  const references: EntryFormReferences = {
+    accountCurrency: (id) => accounts.find((account) => account.id === id)?.currency,
+    categoryKind: (id) => categories.find((category) => category.id === id)?.kind,
+  }
   const row = rule ? recurringScreenRows([rule], { t, accounts, categories, today }).rules[0] : null
   const dirty = value !== null && JSON.stringify(value) !== JSON.stringify(initial)
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
@@ -104,7 +108,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
 
   async function save() {
     if (!value || !groupId) return
-    const found = recurringErrors(value)
+    const found = recurringErrors(value, { accounts, categories })
     setErrors(found)
     setPlan(null)
     if (hasRecurringErrors(found)) return
@@ -140,7 +144,8 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
         notFound={ruleId !== null && !rule && rulesReady && !!membership}
         rule={row}
         value={value ?? (rule ? recurringValueOf(rule) : newRecurringValue(EMPTY_ENTRY, today))}
-        onChange={(next) => setValue((current) => current && { ...current, ...next })}
+        onChange={(next) =>
+          setValue((current) => current && entryChange(current, next, references))}
         errors={errors}
         plan={plan}
         accounts={accounts}

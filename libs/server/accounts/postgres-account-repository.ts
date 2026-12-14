@@ -2,6 +2,7 @@ import type postgres from "postgres"
 import {
   type Account,
   ACCOUNT_EVENTS,
+  ACCOUNT_KINDS,
   type AccountArchiveInput,
   type AccountCreateInput,
   type AccountDeleteInput,
@@ -205,11 +206,12 @@ export class PostgresAccountRepository implements AccountRepository {
             currency = ${input.currency},
             starting_balance = ${input.startingBalance},
             aliases = ${aliasesOrKept(transaction, input.aliases)},
+            value_set_on = ${valueSetOnAfter(transaction, input)},
             version = version + 1,
             updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP
         FROM (
-          SELECT id, name FROM accounts
+          SELECT id, name, kind FROM accounts
           WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
             AND version = ${input.expectedVersion}
           FOR UPDATE
@@ -583,12 +585,26 @@ function toListedAccount(row: ListedAccountRow): ListedAccount {
   return { ...toAccount(row), balance: balanceOf(row.balance) }
 }
 
+/** The kinds whose balance is set as a value: an asset and a liability. */
+const VALUED_KINDS = ACCOUNT_KINDS.filter(isValuedKind)
+
 /** Today in the household's time zone, as a `date` expression: the day a value is set on. */
 function householdToday(sql: postgres.Sql, groupId: string) {
   return sql`(
     SELECT (CURRENT_TIMESTAMP AT TIME ZONE groups.time_zone)::date FROM groups
     WHERE groups.id = ${groupId}
   )`
+}
+
+/**
+ * The value date an update leaves: none for a kind without a value, the stored one when an asset or
+ * a liability stays one, and today when the account becomes one, since its balance is then what it
+ * is worth. Reads `previous.kind`, the kind before the update.
+ */
+function valueSetOnAfter(sql: postgres.Sql, input: AccountUpdateInput) {
+  if (!isValuedKind(input.kind)) return null
+  return sql`CASE WHEN previous.kind IN ${sql(VALUED_KINDS)} THEN accounts.value_set_on
+    ELSE ${householdToday(sql, input.groupId)} END`
 }
 
 /** The new aliases of an update, or the stored ones when the command carried none. */

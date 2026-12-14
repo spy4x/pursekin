@@ -885,6 +885,50 @@ Deno.test("column choice: an answer naming a column past the asked header is ref
   })
 })
 
+Deno.test("column choice: an answer naming the asked header line and a column past it is refused, and the import still asks", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(sql, h, UNKNOWN)
+    const key = asked(read).headerKey
+    const answer = columns(h, key, { headerLine: `1`, memoColumn: `4` })
+    expect(await codeOf(() => answered(sql, h, read.id, answer))).toBe(`INVALID_REQUEST`)
+    asked(await get(sql, h, read.id))
+  })
+})
+
+Deno.test("column choice: an answer naming a later header line wider than the asked one reads the columns of that line", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(
+      sql,
+      h,
+      // More two-cell lines than table lines, so the library sniffs `;` but guesses no header.
+      encode(
+        `Kontoauszug Example;\nKonto;Example\nZeitraum;Januar 2026\nStand;Example\n` +
+          `Datum;Valuta;Text;Betrag;Saldo;Waehrung\n` +
+          `02.01.2026;02.01.2026;Example Gehalt;2500,00;2500,00;EUR\n` +
+          `03.01.2026;03.01.2026;Example Laden;-84,37;2415,63;EUR\n`,
+      ),
+    )
+    // The file asks on line 1, two cells wide, and the chosen columns lie past it.
+    const question = asked(read)
+    expect(question.header).toEqual([`Kontoauszug Example`, ``])
+    const done = await answered(
+      sql,
+      h,
+      read.id,
+      columns(h, question.headerKey, {
+        headerLine: `5`,
+        memoColumn: `2`,
+        amountColumn: `3`,
+        balanceColumn: `4`,
+      }),
+    )
+    expect(done.status).toBe(ImportStatus.READY)
+    expect(done.rowCount).toBe(2)
+  })
+})
+
 Deno.test("column choice: a header key no import of the household asks for is refused, even when another household's does", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
