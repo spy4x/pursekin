@@ -189,6 +189,30 @@ describe("AccountEditorScreen after a kind switch", () => {
     )
   })
 
+  it("treats the new account's zero starting balance as nothing typed", async () => {
+    await mount(<Editor start={{ ...CRYPTO_FORM, startingBalance: 0 }} seen={[]} />)
+
+    await pickKind(AccountKind.BANK)
+
+    expect(currencyNotice()).toBe(
+      "Bank does not take BTC, so the currency was cleared. Choose one again.",
+    )
+  })
+
+  it("ties the notice to the currency input, which a screen reader then reads as invalid", async () => {
+    await mount(
+      <Editor start={{ ...NEW_FORM, kind: AccountKind.BANK, currency: "USD" }} seen={[]} />,
+    )
+    const input = find<HTMLInputElement>(CURRENCY)
+    expect(input.getAttribute("aria-invalid")).not.toBe("true")
+
+    await pickKind(AccountKind.CRYPTO)
+
+    expect(input.id).toBe("account-currency")
+    expect(input.getAttribute("aria-describedby")).toContain("account-currency-error")
+    expect(input.getAttribute("aria-invalid")).toBe("true")
+  })
+
   it("says Bank cleared the coin and its 0.5 BTC starting balance", async () => {
     const seen: AccountFormValue[] = []
     await mount(<Editor start={{ ...CRYPTO_FORM, startingBalance: 50_000_000 }} seen={seen} />)

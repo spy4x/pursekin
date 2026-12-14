@@ -194,7 +194,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
     const fits = currency === null || isCoin(currency) === (kind === AccountKind.CRYPTO)
     setCleared(null)
     setKindCleared(
-      fits ? null : amount === null
+      fits ? null : amount === null || amount === 0
         ? t.t(`AccountEditor.kindClearedCurrency`, {
           kind: kindName(t, kind),
           currency: isolate(currency),
@@ -211,6 +211,8 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
       fits ? { ...value, kind } : { ...value, kind, currency: null, startingBalance: null },
     )
   }
+  // The server's error wins over the notice a kind switch left.
+  const currencyError = messageText(t, errors.currency) ?? kindCleared
   const showFooter = canWrite && (account === null || props.dirty)
   // The saved kind decides, not the draft: a kind changed in the form is not saved yet.
   const valued = account !== null && isValuedKind(account.kind)
@@ -391,17 +393,26 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
               <Field
                 id="account-currency"
                 label={t.t(`AccountEditor.currency`)}
-                error={messageText(t, errors.currency) ?? kindCleared}
+                error={currencyError}
                 required
               >
-                <div data-e2e="account-currency-field">
-                  <CurrencyField
-                    value={value.currency}
-                    onChange={changeCurrency}
-                    options={options}
-                    recent={props.recentCurrencies}
-                  />
-                </div>
+                {
+                  /* The wiring goes to the search input itself, not the test hook around it, so a
+                    screen reader hears the message on the input. */
+                }
+                {(wiring) => (
+                  <div data-e2e="account-currency-field">
+                    <CurrencyField
+                      id={wiring.id}
+                      aria-describedby={wiring["aria-describedby"]}
+                      aria-invalid={currencyError !== null}
+                      value={value.currency}
+                      onChange={changeCurrency}
+                      options={options}
+                      recent={props.recentCurrencies}
+                    />
+                  </div>
+                )}
               </Field>
               {/* The test hook stays outside Field, which would wire a wrapper instead of the input. */}
               {startingField && (
