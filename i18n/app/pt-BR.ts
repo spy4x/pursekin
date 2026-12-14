@@ -298,6 +298,88 @@ export default {
     "Outra pessoa mudou para {code} enquanto você escolhia. Use a sua ou clique em Cancelar.",
   "GroupCurrency.loadFailed":
     "Não foi possível carregar a moeda principal. Verifique sua conexão e tente de novo.",
+  "GroupAiReview.label": "Revisão por IA",
+  "GroupAiReview.description":
+    "As revisões são escritas por {provider}. {providerStart} recebe os nomes das suas categorias, os totais por categoria e mês, os orçamentos que passaram do limite, os gastos que se repetem e quanto da sua renda você guardou. Nunca recebe descrições, notas, favorecidos, nomes de contas nem nomes de membros. Cada revisão conta para a cota mensal do grupo.",
+  "GroupAiReview.on": "Ativada",
+  "GroupAiReview.off": "Desativada",
+  "GroupAiReview.readOnly":
+    "Só administradores e o proprietário podem ativar ou desativar a revisão por IA.",
+  "GroupAiReview.offline": "Você precisa de conexão para ativar ou desativar a revisão por IA.",
+  "GroupAiReview.failed":
+    "Não foi possível salvar a configuração da revisão por IA. Tente de novo.",
+  "GroupAiReview.changedElsewhereOn":
+    "Outra pessoa ativou a revisão por IA enquanto você estava aqui. Agora ela está ativada.",
+  "GroupAiReview.changedElsewhereOff":
+    "Outra pessoa desativou a revisão por IA enquanto você estava aqui. Agora ela está desativada.",
+  "AiReview.providerUnknown": "o serviço de IA deste servidor",
+  "AiReview.providerUnknownStart": "O serviço de IA deste servidor",
+  "AiReview.title": "Revisão por IA",
+  "AiReview.intro":
+    "{providerStart} lê os totais do grupo e aponta por onde o dinheiro está escapando.",
+  "AiReview.button": "Pedir uma revisão por IA",
+  "AiReview.note": "Cada revisão conta para a cota mensal do grupo.",
+  "AiReview.loading": "Revisando…",
+  "AiReview.loadingText":
+    "Revisando o dinheiro do grupo. Isso pode levar um ou dois minutos. Você pode sair desta página; o resultado espera aqui.",
+  "AiReview.findingsTitle": "O que a revisão encontrou",
+  "AiReview.findingsNote":
+    "Escrito por {provider}. Os números abaixo de cada ponto vêm das suas transações. Confira antes de agir.",
+  "AiReview.reviewedAt": "Revisado às {time}",
+  "AiReview.again": "Pedir uma nova revisão",
+  "AiReview.link": "Ver estas transações<hidden>: {category}, de {from} a {to}</hidden>",
+  "AiReview.linkAll": "Ver estas transações<hidden>: de {from} a {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} em {month}, {percent} acima da média de {average} dos 3 meses anteriores.",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} em {month}, {percent} abaixo da média de {average} dos 3 meses anteriores.",
+  "AiReview.factOverrunOne":
+    "{category} passou do limite em {month}: {spending} gastos de {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} passou do limite em {count} mês:",
+    "many": "{category} passou do limite em {count} meses:",
+    "other": "{category} passou do limite em {count} meses:",
+  },
+  "AiReview.factOverrunMonth": "{month}: {spending} gastos de {limit}",
+  "AiReview.factRecurring":
+    "{category}: gastos que se repetem de {monthly} por mês, {yearly} por ano.",
+  "AiReview.factSavingsKept":
+    "Últimos 12 meses: você guardou {percent} da sua renda ({income} de entrada, {spending} de saída).",
+  "AiReview.factSavingsOver":
+    "Últimos 12 meses: você gastou {over} a mais que sua renda de {income}.",
+  "AiReview.factSavingsPrevious": "Os 12 meses anteriores: você guardou {percent}.",
+  "AiReview.factSavingsPreviousOver":
+    "Os 12 meses anteriores: você gastou {over} a mais que sua renda.",
+  "AiReview.emptyTitle": "Nada a apontar",
+  "AiReview.emptyText":
+    "A revisão compara meses completos de gastos, orçamentos e gastos que se repetem. Com transações de poucos meses, ainda há pouco para comparar.",
+  "AiReview.readyCount": {
+    "one": "Revisão pronta: {count} ponto",
+    "many": "Revisão pronta: {count} pontos",
+    "other": "Revisão pronta: {count} pontos",
+  },
+  "AiReview.readyNone": "Revisão pronta: nada a apontar",
+  "AiReview.offline": "Você precisa de conexão para pedir uma revisão.",
+  "AiReview.retry": "Tentar de novo",
+  "AiReview.openSettings": "Abrir as configurações do grupo",
+  "AiReview.householdLimitTitle": "Este grupo já usou todas as revisões por IA deste mês",
+  "AiReview.householdLimitText": "Você poderá pedir uma nova revisão no mês que vem.",
+  "AiReview.serverLimitTitle": "Este servidor já usou todas as revisões por IA deste mês",
+  "AiReview.serverLimitText":
+    "Você poderá pedir uma nova revisão no mês que vem. Quem administra este servidor pode aumentar o limite.",
+  "AiReview.aiOffTitle": "A revisão por IA está desativada",
+  "AiReview.aiOffText":
+    "Alguém a desativou para este grupo enquanto você esperava. Nada foi enviado.",
+  "AiReview.unavailableTitle": "Revisões por IA não estão disponíveis neste servidor",
+  "AiReview.unavailableText":
+    "Nada foi enviado. Quem administra este servidor removeu o serviço de IA.",
+  "AiReview.providerFailedTitle": "{providerStart} não devolveu uma revisão",
+  "AiReview.providerFailedText":
+    "Esta tentativa conta mesmo assim para as revisões deste mês. Tente de novo em alguns minutos.",
+  "AiReview.offlineTitle": "Você está sem conexão",
+  "AiReview.failedTitle": "Não foi possível obter a revisão",
+  "AiReview.failedText":
+    "Verifique sua conexão e tente de novo. Se a revisão chegou a começar, ela conta mesmo assim para as revisões deste mês.",
   "GroupEditor.nameRequired": "Digite um nome.",
   "GroupEditor.nameInvalid":
     "Use no máximo 100 caracteres, sem quebras de linha nem caracteres invisíveis.",
@@ -2923,6 +3005,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> alterou a moeda principal de <value>{from}</value> para <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> alterou a moeda principal",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> ativou a revisão por IA",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> desativou a revisão por IA",
   "GroupActivity.accountCreated": "<who>{who}</who> adicionou a conta “<value>{name}</value>”",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> deixou de usar a conta “<value>{name}</value>” como padrão",

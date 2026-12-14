@@ -45,6 +45,15 @@ describe("Pursekin's activity in the group activity panel", () => {
     )
   })
 
+  it("says who turned the AI review on, and who turned it off", () => {
+    expect(sentence(HOUSEHOLD_EVENTS.aiReviewChanged, { from: `off`, to: `on` })).toBe(
+      `Ada turned on the AI review`,
+    )
+    expect(sentence(HOUSEHOLD_EVENTS.aiReviewChanged, { from: `on`, to: `off` })).toBe(
+      `Ada turned off the AI review`,
+    )
+  })
+
   it("names the account an account event is about, and the old name of a renamed one", () => {
     expect(sentence(`account.archived`, { name: `Cash` })).toBe(`Ada archived the account “Cash”`)
     expect(sentence(`account.updated`, { name: `Cash`, from: `Wallet` })).toBe(
@@ -88,5 +97,12 @@ describe("Pursekin's activity in the admin audit log", () => {
   it("offers the main-currency change in the event filter", () => {
     const option = eventOptions(ADMIN_ENGLISH).find((option) => option.value === event)
     expect(option?.label).toBe(`Group: Main currency changed`)
+  })
+
+  it("titles the AI review's switch and offers it in the event filter", () => {
+    const ai = activityAuditEvent(HOUSEHOLD_EVENTS.aiReviewChanged)
+    expect(auditEventLabel(ADMIN_ENGLISH, ai)).toBe(`AI review turned on or off`)
+    const option = eventOptions(ADMIN_ENGLISH).find((option) => option.value === ai)
+    expect(option?.label).toBe(`Group: AI review turned on or off`)
   })
 })

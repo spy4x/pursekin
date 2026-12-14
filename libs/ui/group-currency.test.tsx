@@ -12,7 +12,12 @@ import { I18nContext } from "@spy4x/preact-ui/i18n"
 import uiEn from "@spy4x/preact-ui/i18n/en"
 import appEn from "@i18n/app/en.ts"
 import type { HouseholdSettingsView } from "@domain/money"
-import { GroupCurrencySection, type GroupCurrencySectionProps } from "./group-currency.tsx"
+import {
+  GroupAiReviewSettings,
+  type GroupAiReviewSettingsProps,
+  GroupCurrencySection,
+  type GroupCurrencySectionProps,
+} from "./group-currency.tsx"
 
 const window = new Window({ url: "http://app.localhost/groups/x/settings" })
 const own = {
@@ -235,5 +240,131 @@ describe("GroupCurrencySection", () => {
     const calls = await draw({ dialogOpen: true })
     await draw({ dialogOpen: false }, calls)
     expect(document.activeElement?.getAttribute("data-e2e")).toBe("group-currency-change")
+  })
+})
+
+describe("GroupAiReviewSettings", () => {
+  const AI_VIEW: HouseholdSettingsView = { ...VIEW, aiAvailable: true, aiProvider: "deepseek" }
+
+  /** Draws the switch group with `props` over an admin's defaults; resolves the values it sent. */
+  async function drawSwitch(props: Partial<GroupAiReviewSettingsProps> = {}) {
+    const sent: boolean[] = []
+    root = document.createElement("div")
+    document.body.append(root)
+    await act(() =>
+      render(
+        <I18nContext.Provider value={ENGLISH}>
+          <GroupAiReviewSettings
+            view={AI_VIEW}
+            canChange
+            offline={false}
+            saving={null}
+            error={null}
+            changedElsewhere={null}
+            onChange={(on) => void sent.push(on)}
+            {...props}
+          />
+        </I18nContext.Provider>,
+        root!,
+      )
+    )
+    return sent
+  }
+  const toggle = () => document.querySelector(`[role="switch"]`) as unknown as HTMLButtonElement
+
+  it("draws nothing on a server with no AI provider", async () => {
+    await drawSwitch({ view: VIEW })
+    expect(has("[data-e2e=group-ai-review]")).toBe(false)
+  })
+
+  it("draws nothing before the settings are read", async () => {
+    await drawSwitch({ view: null })
+    expect(has("[data-e2e=group-ai-review]")).toBe(false)
+  })
+
+  it("names the provider and what is sent, then saves the switch at once", async () => {
+    const sent = await drawSwitch()
+    expect(find("[data-e2e=group-ai-review] h2").textContent).toBe("AI review")
+    expect(find("[data-e2e=group-ai-review]").textContent).toContain(
+      "Reviews are written by DeepSeek. DeepSeek receives your category names",
+    )
+    expect(find("[data-e2e=group-ai-review-value]").textContent).toBe("Off")
+    expect(toggle().getAttribute("aria-label")).toBe("AI review")
+    expect(toggle().getAttribute("aria-checked")).toBe("false")
+    await act(() => toggle().click())
+    expect(sent).toEqual([true])
+  })
+
+  it("holds the switch at the value being saved", async () => {
+    await drawSwitch({ saving: true })
+    expect(toggle().getAttribute("aria-checked")).toBe("true")
+    expect(find("[data-e2e=group-ai-review-value]").textContent).toBe("On")
+  })
+
+  it("shows a member who may not change settings the value and who may, with no switch", async () => {
+    await drawSwitch({
+      canChange: false,
+      view: { ...AI_VIEW, settings: { ...VIEW.settings, aiReview: true } },
+    })
+    expect(toggle()).toBeNull()
+    expect(find("[data-e2e=group-ai-review-value]").textContent).toBe("On")
+    expect(find("[data-e2e=group-ai-review-read-only]").textContent).toBe(
+      "Only admins and the owner can turn the AI review on or off.",
+    )
+  })
+
+  it("disables the switch offline and says why, linked to it", async () => {
+    const sent = await drawSwitch({ offline: true })
+    expect(toggle().disabled).toBe(true)
+    const reason = find(`#${toggle().getAttribute("aria-describedby")}`)
+    expect(reason.textContent).toBe("You need a connection to turn the AI review on or off.")
+    await act(() => toggle().click())
+    expect(sent).toEqual([])
+  })
+
+  it("keeps the switch enabled online, with nothing describing it", async () => {
+    await drawSwitch()
+    expect(toggle().disabled).toBe(false)
+    expect(toggle().hasAttribute("aria-describedby")).toBe(false)
+  })
+
+  it("shows why a save failed, under the row", async () => {
+    await drawSwitch({ error: "Couldn't save the AI review setting. Try again." })
+    expect(find("[data-e2e=group-ai-review-error]").textContent).toContain("Couldn't save")
+  })
+
+  it("says another member turned it on while the page was open", async () => {
+    await drawSwitch({ changedElsewhere: true })
+    expect(find("[data-e2e=group-ai-review-changed]").textContent).toContain(
+      "Someone else turned the AI review on while you were here.",
+    )
+  })
+
+  it("draws after Money when given as the section's child", async () => {
+    root = document.createElement("div")
+    document.body.append(root)
+    await act(() =>
+      render(
+        section({
+          children: (
+            <GroupAiReviewSettings
+              view={AI_VIEW}
+              canChange
+              offline={false}
+              saving={null}
+              error={null}
+              changedElsewhere={null}
+              onChange={() => {}}
+            />
+          ),
+        }, { opened: 0, closed: 0, saved: [] }),
+        root!,
+      )
+    )
+    const groups = [...document.querySelectorAll("section[data-e2e]")]
+    expect(groups.map((group) => group.getAttribute("data-e2e"))).toEqual([
+      "group-currency",
+      "group-ai-review",
+    ])
   })
 })

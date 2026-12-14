@@ -2460,6 +2460,7 @@ export default {
   "AdminAccounts.topHouseholds": "Семьи с наибольшим числом счетов",
   "AdminAuditEvent.financeAccountArchived": "Счёт убран в архив",
   "AdminAuditEvent.mainCurrencyChanged": "Изменена основная валюта",
+  "AdminAuditEvent.aiReviewChanged": "ИИ-разбор включён или выключен",
   "AdminAuditEvent.financeAccountCreated": "Добавлен счёт",
   "AdminAuditEvent.financeAccountDefaultCleared": "Счёт больше не основной",
   "AdminAuditEvent.financeAccountValueSet": "Обновлена стоимость счёта",

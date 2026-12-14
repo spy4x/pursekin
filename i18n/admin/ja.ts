@@ -2169,6 +2169,7 @@ export default {
   "AdminAccounts.topHouseholds": "口座が多い世帯",
   "AdminAuditEvent.financeAccountArchived": "口座をアーカイブ",
   "AdminAuditEvent.mainCurrencyChanged": "メイン通貨を変更",
+  "AdminAuditEvent.aiReviewChanged": "AIレビューのオン/オフを変更",
   "AdminAuditEvent.financeAccountCreated": "口座を追加",
   "AdminAuditEvent.financeAccountDefaultCleared": "メインの口座を解除",
   "AdminAuditEvent.financeAccountValueSet": "口座の評価額を更新",

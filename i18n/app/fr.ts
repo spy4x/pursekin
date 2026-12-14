@@ -319,6 +319,87 @@ export default {
     "Quelqu’un d’autre l’a changée en {code} pendant que vous choisissiez. Gardez la vôtre, ou Annulez.",
   "GroupCurrency.loadFailed":
     "Impossible de charger la devise principale. Vérifiez votre connexion et réessayez.",
+  "GroupAiReview.label": "Analyse par IA",
+  "GroupAiReview.description":
+    "Les analyses sont rédigées par {provider}. {providerStart} reçoit les noms de vos catégories, les totaux par catégorie et par mois, les budgets qui ont dépassé leur limite, les dépenses récurrentes et la part de vos revenus que vous avez gardée. Il ne reçoit jamais les descriptions, notes, bénéficiaires, noms de comptes ni noms des membres. Chaque analyse compte dans le quota mensuel du groupe.",
+  "GroupAiReview.on": "Activée",
+  "GroupAiReview.off": "Désactivée",
+  "GroupAiReview.readOnly":
+    "Seuls les administrateurs et le propriétaire peuvent activer ou désactiver l’analyse par IA.",
+  "GroupAiReview.offline":
+    "Il vous faut une connexion pour activer ou désactiver l’analyse par IA.",
+  "GroupAiReview.failed": "Impossible d’enregistrer le réglage de l’analyse par IA. Réessayez.",
+  "GroupAiReview.changedElsewhereOn":
+    "Quelqu’un d’autre a activé l’analyse par IA pendant que vous étiez ici. Elle est maintenant activée.",
+  "GroupAiReview.changedElsewhereOff":
+    "Quelqu’un d’autre a désactivé l’analyse par IA pendant que vous étiez ici. Elle est maintenant désactivée.",
+  "AiReview.providerUnknown": "le service d’IA de ce serveur",
+  "AiReview.providerUnknownStart": "Le service d’IA de ce serveur",
+  "AiReview.title": "Analyse par IA",
+  "AiReview.intro": "{providerStart} lit les totaux du groupe et signale où l’argent file.",
+  "AiReview.button": "Obtenir une analyse par IA",
+  "AiReview.note": "Chaque analyse compte dans le quota mensuel du groupe.",
+  "AiReview.loading": "Analyse en cours…",
+  "AiReview.loadingText":
+    "Analyse des finances du groupe en cours. Cela peut prendre une ou deux minutes. Vous pouvez quitter cette page ; le résultat vous attendra ici.",
+  "AiReview.findingsTitle": "Ce que l’analyse a relevé",
+  "AiReview.findingsNote":
+    "Rédigé par {provider}. Les chiffres sous chaque point viennent de vos transactions. Vérifiez-les avant d’agir.",
+  "AiReview.reviewedAt": "Analysé à {time}",
+  "AiReview.again": "Obtenir une nouvelle analyse",
+  "AiReview.link": "Voir ces transactions<hidden> : {category}, du {from} au {to}</hidden>",
+  "AiReview.linkAll": "Voir ces transactions<hidden> : du {from} au {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category} : {spending} en {month}, {percent} au-dessus de sa moyenne de {average} sur les 3 mois précédents.",
+  "AiReview.factGrowthBelow":
+    "{category} : {spending} en {month}, {percent} en dessous de sa moyenne de {average} sur les 3 mois précédents.",
+  "AiReview.factOverrunOne":
+    "{category} a dépassé sa limite en {month} : {spending} dépensés sur {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} a dépassé sa limite sur {count} mois :",
+    "many": "{category} a dépassé sa limite sur {count} mois :",
+    "other": "{category} a dépassé sa limite sur {count} mois :",
+  },
+  "AiReview.factOverrunMonth": "{month} : {spending} dépensés sur {limit}",
+  "AiReview.factRecurring":
+    "{category} : dépenses récurrentes de {monthly} par mois, {yearly} par an.",
+  "AiReview.factSavingsKept":
+    "12 derniers mois : vous avez gardé {percent} de vos revenus ({income} entrés, {spending} sortis).",
+  "AiReview.factSavingsOver":
+    "12 derniers mois : vous avez dépensé {over} de plus que vos revenus de {income}.",
+  "AiReview.factSavingsPrevious": "Les 12 mois précédents : vous aviez gardé {percent}.",
+  "AiReview.factSavingsPreviousOver":
+    "Les 12 mois précédents : vous aviez dépensé {over} de plus que vos revenus.",
+  "AiReview.emptyTitle": "Rien à signaler",
+  "AiReview.emptyText":
+    "L’analyse compare des mois complets de dépenses, les budgets et les dépenses récurrentes. Avec seulement quelques mois de transactions, il y a encore peu à comparer.",
+  "AiReview.readyCount": {
+    "one": "Analyse prête : {count} point",
+    "many": "Analyse prête : {count} points",
+    "other": "Analyse prête : {count} points",
+  },
+  "AiReview.readyNone": "Analyse prête : rien à signaler",
+  "AiReview.offline": "Il vous faut une connexion pour obtenir une analyse.",
+  "AiReview.retry": "Réessayer",
+  "AiReview.openSettings": "Ouvrir les réglages du groupe",
+  "AiReview.householdLimitTitle": "Ce groupe a utilisé toutes ses analyses par IA pour ce mois-ci",
+  "AiReview.householdLimitText": "Vous pourrez obtenir une nouvelle analyse le mois prochain.",
+  "AiReview.serverLimitTitle": "Ce serveur a utilisé toutes ses analyses par IA pour ce mois-ci",
+  "AiReview.serverLimitText":
+    "Vous pourrez obtenir une nouvelle analyse le mois prochain. La personne qui gère ce serveur peut relever la limite.",
+  "AiReview.aiOffTitle": "L’analyse par IA est désactivée",
+  "AiReview.aiOffText":
+    "Quelqu’un l’a désactivée pour ce groupe pendant que vous attendiez. Rien n’a été envoyé.",
+  "AiReview.unavailableTitle": "Les analyses par IA ne sont pas disponibles sur ce serveur",
+  "AiReview.unavailableText":
+    "Rien n’a été envoyé. La personne qui gère ce serveur a retiré le service d’IA.",
+  "AiReview.providerFailedTitle": "{providerStart} n’a pas renvoyé d’analyse",
+  "AiReview.providerFailedText":
+    "Cette tentative compte quand même dans les analyses du mois. Réessayez dans quelques minutes.",
+  "AiReview.offlineTitle": "Vous êtes hors ligne",
+  "AiReview.failedTitle": "Impossible d’obtenir l’analyse",
+  "AiReview.failedText":
+    "Vérifiez votre connexion et réessayez. Si l’analyse avait commencé, elle compte quand même dans les analyses du mois.",
   "GroupEditor.nameRequired": "Saisissez un nom.",
   "GroupEditor.nameInvalid":
     "100 caractères maximum, sans retour à la ligne ni caractère invisible.",
@@ -3014,6 +3095,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> a changé la devise principale de <value>{from}</value> à <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> a changé la devise principale",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> a activé l’analyse par IA",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> a désactivé l’analyse par IA",
   "GroupActivity.accountCreated": "<who>{who}</who> a ajouté le compte « <value>{name}</value> »",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> n’utilise plus le compte « <value>{name}</value> » par défaut",

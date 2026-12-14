@@ -2565,6 +2565,7 @@ export default {
   "AdminAccounts.topHouseholds": "الأُسر الأكثر حسابات",
   "AdminAuditEvent.financeAccountArchived": "أُرشف حساب مالي",
   "AdminAuditEvent.mainCurrencyChanged": "غُيّرت العملة الرئيسية",
+  "AdminAuditEvent.aiReviewChanged": "شُغّلت مراجعة الذكاء الاصطناعي أو أُوقفت",
   "AdminAuditEvent.financeAccountCreated": "أُضيف حساب مالي",
   "AdminAuditEvent.financeAccountDefaultCleared": "أُلغي الحساب المالي الافتراضي",
   "AdminAuditEvent.financeAccountValueSet": "حُدّثت قيمة الحساب المالي",

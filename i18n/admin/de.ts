@@ -2318,6 +2318,7 @@ export default {
   "AdminAccounts.topHouseholds": "Haushalte mit den meisten Konten",
   "AdminAuditEvent.financeAccountArchived": "Konto archiviert",
   "AdminAuditEvent.mainCurrencyChanged": "Hauptwährung geändert",
+  "AdminAuditEvent.aiReviewChanged": "KI-Auswertung ein- oder ausgeschaltet",
   "AdminAuditEvent.financeAccountCreated": "Konto hinzugefügt",
   "AdminAuditEvent.financeAccountDefaultCleared": "Standardkonto entfernt",
   "AdminAuditEvent.financeAccountValueSet": "Kontowert aktualisiert",

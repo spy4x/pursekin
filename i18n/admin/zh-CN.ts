@@ -2077,6 +2077,7 @@ export default {
   "AdminAccounts.topHouseholds": "账户最多的家庭",
   "AdminAuditEvent.financeAccountArchived": "财务账户已归档",
   "AdminAuditEvent.mainCurrencyChanged": "已更改主货币",
+  "AdminAuditEvent.aiReviewChanged": "已开启或关闭 AI 分析",
   "AdminAuditEvent.financeAccountCreated": "已添加财务账户",
   "AdminAuditEvent.financeAccountDefaultCleared": "已取消默认财务账户",
   "AdminAuditEvent.financeAccountValueSet": "已更新财务账户价值",

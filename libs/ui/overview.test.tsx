@@ -187,6 +187,14 @@ async function clickText(label: string, within = "body"): Promise<void> {
 const card = (id: string) => `[data-e2e="overview-widget-${id}"]`
 
 describe("the group overview", () => {
+  it("draws what the app puts after the widgets below the grid", async () => {
+    await mount(READY, { after: <section data-e2e="after-widgets" /> })
+    const widget = find(card(added))
+    const after = find("[data-e2e=after-widgets]")
+    // FOLLOWING: the slot comes after the last widget in the page's order.
+    expect(widget.compareDocumentPosition(after) & 4).toBe(4)
+  })
+
   it("shows each number with what it counts and a neutral comparison with the period before", async () => {
     await mount()
 

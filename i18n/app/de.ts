@@ -299,6 +299,88 @@ export default {
     "Jemand anderes hat das auf {code} geändert, während du gewählt hast. Nimm deine Wahl oder wähle Abbrechen.",
   "GroupCurrency.loadFailed":
     "Die Hauptwährung konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.",
+  "GroupAiReview.label": "KI-Auswertung",
+  "GroupAiReview.description":
+    "Die Auswertungen schreibt {provider}. {providerStart} erhält eure Kategorienamen, die Summen je Kategorie und Monat, Budgets über ihrem Limit, wiederkehrende Ausgaben und wie viel von eurem Einkommen übrig blieb. Beschreibungen, Notizen, Zahlungsempfänger, Kontonamen und Namen der Mitglieder erhält er nie. Jede Auswertung zählt zum monatlichen Kontingent der Gruppe.",
+  "GroupAiReview.on": "An",
+  "GroupAiReview.off": "Aus",
+  "GroupAiReview.readOnly":
+    "Nur Admins und der Eigentümer können die KI-Auswertung ein- oder ausschalten.",
+  "GroupAiReview.offline":
+    "Du brauchst eine Verbindung, um die KI-Auswertung ein- oder auszuschalten.",
+  "GroupAiReview.failed":
+    "Die Einstellung zur KI-Auswertung konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "GroupAiReview.changedElsewhereOn":
+    "Jemand anderes hat die KI-Auswertung eingeschaltet, während du hier warst. Sie ist jetzt an.",
+  "GroupAiReview.changedElsewhereOff":
+    "Jemand anderes hat die KI-Auswertung ausgeschaltet, während du hier warst. Sie ist jetzt aus.",
+  "AiReview.providerUnknown": "der KI-Dienst dieses Servers",
+  "AiReview.providerUnknownStart": "Der KI-Dienst dieses Servers",
+  "AiReview.title": "KI-Auswertung",
+  "AiReview.intro": "{providerStart} liest die Summen der Gruppe und zeigt, wo Geld versickert.",
+  "AiReview.button": "KI-Auswertung holen",
+  "AiReview.note": "Jede Auswertung zählt zum monatlichen Kontingent der Gruppe.",
+  "AiReview.loading": "Wird ausgewertet…",
+  "AiReview.loadingText":
+    "Die Finanzen der Gruppe werden ausgewertet. Das kann ein, zwei Minuten dauern. Du kannst die Seite verlassen; das Ergebnis wartet hier.",
+  "AiReview.findingsTitle": "Was die Auswertung gefunden hat",
+  "AiReview.findingsNote":
+    "Geschrieben von {provider}. Die Zahlen unter jedem Punkt stammen aus deinen Buchungen. Prüf sie, bevor du etwas änderst.",
+  "AiReview.reviewedAt": "Ausgewertet um {time}",
+  "AiReview.again": "Neue Auswertung holen",
+  "AiReview.link": "Diese Buchungen ansehen<hidden>: {category}, {from} bis {to}</hidden>",
+  "AiReview.linkAll": "Diese Buchungen ansehen<hidden>: {from} bis {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} im {month}, {percent} über dem Durchschnitt von {average} der 3 Monate davor.",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} im {month}, {percent} unter dem Durchschnitt von {average} der 3 Monate davor.",
+  "AiReview.factOverrunOne":
+    "{category} hat im {month} das Limit überschritten: {spending} von {limit} ausgegeben.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} hat in {count} Monat das Limit überschritten:",
+    "other": "{category} hat in {count} Monaten das Limit überschritten:",
+  },
+  "AiReview.factOverrunMonth": "{month}: {spending} von {limit} ausgegeben",
+  "AiReview.factRecurring":
+    "{category}: wiederkehrende Ausgaben von {monthly} im Monat, {yearly} im Jahr.",
+  "AiReview.factSavingsKept":
+    "Letzte 12 Monate: Du hast {percent} deines Einkommens behalten ({income} rein, {spending} raus).",
+  "AiReview.factSavingsOver":
+    "Letzte 12 Monate: Du hast {over} mehr ausgegeben als dein Einkommen von {income}.",
+  "AiReview.factSavingsPrevious": "Die 12 Monate davor: Du hast {percent} behalten.",
+  "AiReview.factSavingsPreviousOver":
+    "Die 12 Monate davor: Du hast {over} mehr ausgegeben als dein Einkommen.",
+  "AiReview.emptyTitle": "Nichts aufgefallen",
+  "AiReview.emptyText":
+    "Die Auswertung vergleicht volle Monate mit Ausgaben, Budgets und wiederkehrenden Ausgaben. Mit Buchungen aus nur wenigen Monaten gibt es noch wenig zu vergleichen.",
+  "AiReview.readyCount": {
+    "one": "Auswertung fertig: {count} Punkt",
+    "other": "Auswertung fertig: {count} Punkte",
+  },
+  "AiReview.readyNone": "Auswertung fertig: nichts aufgefallen",
+  "AiReview.offline": "Du brauchst eine Verbindung, um eine Auswertung zu holen.",
+  "AiReview.retry": "Noch einmal versuchen",
+  "AiReview.openSettings": "Gruppeneinstellungen öffnen",
+  "AiReview.householdLimitTitle":
+    "Diese Gruppe hat alle KI-Auswertungen für diesen Monat aufgebraucht",
+  "AiReview.householdLimitText": "Nächsten Monat kannst du eine neue Auswertung holen.",
+  "AiReview.serverLimitTitle":
+    "Dieser Server hat alle KI-Auswertungen für diesen Monat aufgebraucht",
+  "AiReview.serverLimitText":
+    "Nächsten Monat kannst du eine neue Auswertung holen. Wer diesen Server betreibt, kann das Limit erhöhen.",
+  "AiReview.aiOffTitle": "Die KI-Auswertung ist ausgeschaltet",
+  "AiReview.aiOffText":
+    "Jemand hat sie für diese Gruppe ausgeschaltet, während du gewartet hast. Es wurde nichts gesendet.",
+  "AiReview.unavailableTitle": "KI-Auswertungen gibt es auf diesem Server nicht",
+  "AiReview.unavailableText":
+    "Es wurde nichts gesendet. Wer diesen Server betreibt, hat den KI-Dienst entfernt.",
+  "AiReview.providerFailedTitle": "{providerStart} hat keine Auswertung geliefert",
+  "AiReview.providerFailedText":
+    "Dieser Versuch zählt trotzdem zu den Auswertungen dieses Monats. Versuch es in ein paar Minuten noch einmal.",
+  "AiReview.offlineTitle": "Du bist offline",
+  "AiReview.failedTitle": "Die Auswertung konnte nicht geholt werden",
+  "AiReview.failedText":
+    "Prüf deine Verbindung und versuch es noch einmal. Hatte die Auswertung schon begonnen, zählt sie trotzdem zu den Auswertungen dieses Monats.",
   "GroupEditor.nameRequired": "Gib einen Namen ein.",
   "GroupEditor.nameInvalid": "Höchstens 100 Zeichen, ohne Zeilenumbrüche und unsichtbare Zeichen.",
   "GroupEditor.descriptionTooLong": {
@@ -2844,6 +2926,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> hat die Hauptwährung von <value>{from}</value> auf <value>{to}</value> geändert",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> hat die Hauptwährung geändert",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> hat die KI-Auswertung eingeschaltet",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> hat die KI-Auswertung ausgeschaltet",
   "GroupActivity.accountCreated":
     "<who>{who}</who> hat das Konto „<value>{name}</value>“ hinzugefügt",
   "GroupActivity.accountDefaultCleared":

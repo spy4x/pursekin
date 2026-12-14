@@ -150,6 +150,8 @@ export interface OverviewScreenProps {
    * overview is where a new account lands (the notes off).
    */
   intro?: ComponentChildren
+  /** Drawn after the widgets, once the group is known: the AI review. */
+  after?: ComponentChildren
 }
 
 /**
@@ -398,6 +400,7 @@ export function OverviewScreen(props: OverviewScreenProps): JSX.Element {
                 )}
             </>
           )}
+        {group && props.after}
         {!noWidgets && (
           <LayoutCustomiser
             open={props.customising}

@@ -14,12 +14,12 @@ const HOME = "019a5b0e-1af5-7f04-8ae4-b1ee5d111001"
 const WORK = "019a5b0e-1af5-7f04-8ae4-b1ee5d111002"
 
 /** The settings as the API sends them: dates are ISO strings. */
-const settingsOf = (groupId: string, baseCurrency: string, version: number) => ({
+const settingsOf = (groupId: string, baseCurrency: string, version: number, aiReview = false) => ({
   groupId,
   baseCurrency,
   version,
   chosen: version > 0,
-  aiReview: false,
+  aiReview,
   updatedAt: version > 0 ? "2026-11-06T16:02:00.000Z" : null,
 })
 
@@ -36,10 +36,14 @@ const viewOf = (groupId: string, baseCurrency = "EUR", version = 0) => ({
 function server(start = viewOf(HOME)) {
   let current = start
   const saves: { baseCurrency: string; version: number }[] = []
+  /** The AI review switch's saves, with the currency each one carried. */
+  const aiSaves: { baseCurrency: string; version: number; aiReview: boolean }[] = []
   const dependencies: HouseholdSettingsDependencies = {
     read: () => Promise.resolve(current),
     update: (input) => {
-      saves.push({ baseCurrency: input.baseCurrency, version: input.version })
+      const { baseCurrency, version, aiReview } = input
+      if (aiReview === undefined) saves.push({ baseCurrency, version })
+      else aiSaves.push({ baseCurrency, version, aiReview })
       if (input.version !== current.settings.version) {
         return Promise.reject(
           new RealtimeRequestError("conflict", "Changed", {
@@ -48,7 +52,12 @@ function server(start = viewOf(HOME)) {
           }),
         )
       }
-      const settings = settingsOf(input.groupId, input.baseCurrency, input.version + 1)
+      const settings = settingsOf(
+        input.groupId,
+        input.baseCurrency,
+        input.version + 1,
+        aiReview ?? current.settings.aiReview,
+      )
       current = { ...current, settings }
       return Promise.resolve({ settings })
     },
@@ -56,10 +65,24 @@ function server(start = viewOf(HOME)) {
   return {
     dependencies,
     saves,
+    aiSaves,
     /** Another member saves `baseCurrency`. */
     savedElsewhere(baseCurrency: string) {
-      const version = current.settings.version + 1
-      current = { ...current, settings: settingsOf(HOME, baseCurrency, version) }
+      const { version, aiReview } = current.settings
+      current = { ...current, settings: settingsOf(HOME, baseCurrency, version + 1, aiReview) }
+    },
+    /** Another member turns the AI review on or off. */
+    switchedElsewhere(aiReview: boolean) {
+      const { baseCurrency, version } = current.settings
+      current = { ...current, settings: settingsOf(HOME, baseCurrency, version + 1, aiReview) }
+    },
+    /** The server refuses the next save with `cause`. */
+    refuseNext(cause: Error) {
+      const update = dependencies.update
+      dependencies.update = () => {
+        dependencies.update = update
+        return Promise.reject(cause)
+      }
     },
   }
 }
@@ -256,5 +279,82 @@ describe("the household settings store offline", () => {
     await store.open(HOME)
     expect(store.loadError.value).not.toBeNull()
     expect(await device.copy(READ_KEYS.householdSettings(HOME))).toBeUndefined()
+  })
+})
+
+describe("the AI review switch", () => {
+  it("saves the switch at once with the main currency and version the page holds", async () => {
+    const api = server(viewOf(HOME, "USD", 2))
+    const store = createHouseholdSettingsStore(api.dependencies)
+    await store.open(HOME)
+    const saving = store.saveAiReview(true)
+    expect(store.aiSaving.value).toBe(true)
+    await saving
+    expect(api.aiSaves).toEqual([{ baseCurrency: "USD", version: 2, aiReview: true }])
+    expect(store.view.value?.settings.aiReview).toBe(true)
+    expect(store.aiSaving.value).toBeNull()
+    expect(store.aiError.value).toBeNull()
+  })
+
+  it("saves again at the new version when only the main currency changed meanwhile", async () => {
+    const api = server()
+    const store = createHouseholdSettingsStore(api.dependencies)
+    await store.open(HOME)
+    api.savedElsewhere("GBP")
+    await store.saveAiReview(true)
+    expect(api.aiSaves).toEqual([
+      { baseCurrency: "EUR", version: 0, aiReview: true },
+      { baseCurrency: "GBP", version: 1, aiReview: true },
+    ])
+    expect(store.view.value?.settings).toMatchObject({ baseCurrency: "GBP", aiReview: true })
+    expect(store.aiChangedElsewhere.value).toBeNull()
+  })
+
+  it("takes another member's switch over its own when the server refused the save", async () => {
+    const api = server()
+    const store = createHouseholdSettingsStore(api.dependencies)
+    await store.open(HOME)
+    api.switchedElsewhere(true)
+    await store.saveAiReview(false)
+    expect(api.aiSaves.length).toBe(1)
+    expect(store.view.value?.settings.aiReview).toBe(true)
+    expect(store.aiChangedElsewhere.value).toBe(true)
+  })
+
+  it("says another member switched it when a read brings the change", async () => {
+    const api = server()
+    const store = createHouseholdSettingsStore(api.dependencies)
+    await store.open(HOME)
+    api.savedElsewhere("GBP")
+    await store.refresh()
+    expect(store.aiChangedElsewhere.value).toBeNull()
+    api.switchedElsewhere(true)
+    await store.refresh()
+    expect(store.aiChangedElsewhere.value).toBe(true)
+  })
+
+  it("keeps the switch as it was and says why when the save fails", async () => {
+    const api = server()
+    const store = createHouseholdSettingsStore(api.dependencies)
+    await store.open(HOME)
+    api.refuseNext(new RealtimeRequestError("forbidden", "Not allowed"))
+    await store.saveAiReview(true)
+    expect(store.view.value?.settings.aiReview).toBe(false)
+    expect(store.aiSaving.value).toBeNull()
+    expect(store.aiError.value).toBe("Not allowed")
+    api.refuseNext(new Error("socket closed"))
+    await store.saveAiReview(true)
+    expect(store.aiError.value).toBe("Couldn't save the AI review setting. Try again.")
+  })
+
+  it("forgets the switch's error and news on reset", async () => {
+    const api = server()
+    const store = createHouseholdSettingsStore(api.dependencies)
+    await store.open(HOME)
+    api.refuseNext(new Error("socket closed"))
+    await store.saveAiReview(true)
+    store.reset()
+    expect(store.aiError.value).toBeNull()
+    expect(store.aiChangedElsewhere.value).toBeNull()
   })
 })

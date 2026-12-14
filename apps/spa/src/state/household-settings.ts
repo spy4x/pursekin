@@ -15,13 +15,16 @@ export interface HouseholdSettingsDependencies {
   /** `household.settings`: the answer as sent, checked by the store. */
   read(groupId: string): Promise<unknown>
   /** `household.updateSettings`: the answer as sent, `{ settings }`. */
-  update(input: { groupId: string; baseCurrency: string; version: number }): Promise<unknown>
+  update(
+    input: { groupId: string; baseCurrency: string; version: number; aiReview?: boolean },
+  ): Promise<unknown>
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
 export const HOUSEHOLD_MESSAGES = {
   load: `GroupCurrency.loadFailed`,
   save: `GroupCurrency.failed`,
+  aiSave: `GroupAiReview.failed`,
 } as const
 
 /** The open main currency dialog: the settings it was opened over, and a clash it ran into. */
@@ -66,6 +69,12 @@ export function createHouseholdSettingsStore(
   const saving = signal(false)
   /** Why the last save was refused, in the dialog, or `null`. */
   const saveError = signal<string | null>(null)
+  /** The AI review switch's value being saved, or `null` when no save runs. */
+  const aiSaving = signal<boolean | null>(null)
+  /** Why the switch's last save failed, or `null`. */
+  const aiError = signal<string | null>(null)
+  /** The value another member switched the AI review to while the page was open, or `null`. */
+  const aiChangedElsewhere = signal<boolean | null>(null)
   let reads = 0
 
   /**
@@ -102,6 +111,10 @@ export function createHouseholdSettingsStore(
         },
       )
       if (!current()) return
+      const before = view.value?.settings.aiReview
+      if (before !== undefined && before !== answer.value.settings.aiReview) {
+        aiChangedElsewhere.value = answer.value.settings.aiReview
+      }
       view.value = answer.value
       loadError.value = null
     } catch (cause) {
@@ -168,6 +181,59 @@ export function createHouseholdSettingsStore(
     }
   }
 
+  /**
+   * Turns the AI review on or off at once. The save carries the main currency the page holds; when
+   * another member's save moved the version meanwhile, the server's settings replace the page's: a
+   * switch they flipped wins and the page says so, while a currency they chose is kept and the
+   * switch is saved once more over it. Any other failure leaves the switch as it was, with why.
+   */
+  async function saveAiReview(on: boolean): Promise<void> {
+    const id = groupId.value
+    let base = view.value?.settings
+    if (aiSaving.value !== null || id === null || !base) return
+    aiSaving.value = on
+    aiError.value = null
+    aiChangedElsewhere.value = null
+    // A read already on its way would paint the switch as it was before this save.
+    reads++
+    const take = (settings: HouseholdSettings) => {
+      if (groupId.value === id && view.value) view.value = { ...view.value, settings }
+    }
+    try {
+      for (let tries = 0;; tries++) {
+        try {
+          const answer = await dependencies.update({
+            groupId: id,
+            baseCurrency: base.baseCurrency,
+            version: base.version,
+            aiReview: on,
+          })
+          const settings = readHouseholdSettings(
+            (answer as { settings?: unknown } | null)?.settings,
+          )
+          if (!settings) throw new Error(`household.updateSettings answered something else`)
+          return take(settings)
+        } catch (cause) {
+          const theirs = conflictOf(cause)
+          if (!theirs || tries > 0) throw cause
+          take(theirs)
+          if (theirs.aiReview !== base.aiReview) {
+            if (groupId.value === id) aiChangedElsewhere.value = theirs.aiReview
+            return
+          }
+          base = theirs
+        }
+      }
+    } catch (cause) {
+      if (groupId.value !== id) return
+      aiError.value = cause instanceof RealtimeRequestError
+        ? describeError(cause, appText(HOUSEHOLD_MESSAGES.aiSave))
+        : appText(HOUSEHOLD_MESSAGES.aiSave)
+    } finally {
+      aiSaving.value = null
+    }
+  }
+
   /** Forgets the settings and closes the dialog, as when the page closes or on sign-out. */
   function reset(): void {
     reads++
@@ -176,6 +242,9 @@ export function createHouseholdSettingsStore(
     loadError.value = null
     dialog.value = null
     saveError.value = null
+    aiSaving.value = null
+    aiError.value = null
+    aiChangedElsewhere.value = null
   }
 
   return {
@@ -186,11 +255,15 @@ export function createHouseholdSettingsStore(
     saving,
     saveError,
     changedElsewhere,
+    aiSaving,
+    aiError,
+    aiChangedElsewhere,
     refresh,
     open,
     openDialog,
     closeDialog,
     save,
+    saveAiReview,
     reset,
   }
 }

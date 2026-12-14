@@ -122,6 +122,7 @@ AdminAudit.view	dcc839a4015c4b7d
 AdminAudit.when	cf9c7aa24a26aac4
 AdminAuditEvent.accountRestored	b613d08fca4f8b32
 AdminAuditEvent.addressTaken	0ec25bdda176d891
+AdminAuditEvent.aiReviewChanged	52b589cd13727559
 AdminAuditEvent.apiTokenCreated	6265942ed2ac67cb
 AdminAuditEvent.apiTokenRefused	ab16d8ebea4af52b
 AdminAuditEvent.apiTokenRevoked	71fc47f613f828c2
