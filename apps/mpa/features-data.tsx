@@ -262,6 +262,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureExport.fileBudgets`),
             t.t(`FeatureExport.fileTransactions`),
             t.t(`FeatureExport.fileTransfers`),
+            t.t(`FeatureExport.fileGoals`),
           ],
           code: {
             label: t.t(`FeatureExport.code`),

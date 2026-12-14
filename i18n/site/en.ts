@@ -246,6 +246,7 @@ export default {
     "transactions.csv: Date, Type, Account, Category, Parent category, Memo, Amount, Currency, Amount in main currency, Main currency, Exchange rate (1 unit of account currency in main currency), Rate date, Rate source, Amount in account, Account currency, Added by, Tags",
   "FeatureExport.fileTransfers":
     "transfers.csv: Date, From account, Amount sent, Currency sent, To account, Amount received, Currency received, Implied rate (received for 1 unit sent), Memo",
+  "FeatureExport.fileGoals": "goals.csv: Name, Target, Saved, Currency, Target date, Reached",
   "FeatureExport.code": "Read the export code",
   "FeatureLanguages.nav": "Languages",
   "FeatureLanguages.title": "In nine languages",
