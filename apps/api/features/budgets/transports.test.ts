@@ -662,6 +662,15 @@ for (const [via, open] of TRANSPORTS) {
 
       expect(child).toMatchObject({ payload: { budget: { amount: 20000 } } })
       expect(rowOf(month, groceries)).not.toHaveProperty("allowance")
+      // An assignment is no limit: the rows carry no Limits-mode figures (#615).
+      for (const category of [food, groceries]) {
+        expect(rowOf(month, category)).toMatchObject({
+          limit: null,
+          source: null,
+          band: null,
+          percent: null,
+        })
+      }
       owner.shutdown()
     })
 
@@ -774,11 +783,18 @@ for (const [via, open] of TRANSPORTS) {
       expect(decemberAfter).toEqual(decemberUnder)
       expect(rowOf(decemberAfter, food)).toMatchObject({
         envelope: { assigned: 30000, spent: 1000, available: 29000 },
+        limit: null,
+        band: null,
       })
       expect(monthOf(january)).toMatchObject({ method: BudgetMethod.LIMITS, methodVersion: 1 })
       expect(monthOf(january)).not.toHaveProperty("readyToAssign")
       expect(rowOf(january, food)).not.toHaveProperty("envelope")
-      expect(rowOf(january, food)).toMatchObject({ limit: { amount: 30000, currency: "USD" } })
+      expect(rowOf(january, food)).toMatchObject({
+        limit: { amount: 30000, currency: "USD" },
+        source: BudgetLimitSource.OWN,
+        band: BudgetBand.GREEN,
+        percent: 0,
+      })
       // A new run starts in February: nothing December left over is carried across January.
       expect(rowOf(february, food)).toMatchObject({ envelope: { assigned: 0, available: 0 } })
       expect(monthOf(february)).toMatchObject({ readyToAssign: 0 })
