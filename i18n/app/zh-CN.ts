@@ -2188,6 +2188,7 @@ export default {
   "AccountsTotal.split": "资产 {assets} · 负债 {debts}",
   "Accounts.valueAsOf": "截至 {date} 的估值",
   "Accounts.balanceAsOf": "截至 {date} 的余额",
+  "Accounts.balanceTooLarge": "金额太大，无法显示",
   "Accounts.updateValue": "更新估值…",
   "Accounts.updateBalance": "更新余额…",
   "AccountEditor.valueSummary": "估值 {amount} · 截至 {date}",

@@ -24,7 +24,13 @@ import {
   NoGroup,
   type NotesGroup,
 } from "./notes-screen.tsx"
-import { type AccountRow, KindIcon, kindName, valueDateLine } from "./account-parts.tsx"
+import {
+  type AccountRow,
+  BalanceTooLarge,
+  KindIcon,
+  kindName,
+  valueDateLine,
+} from "./account-parts.tsx"
 import { AccountsTotal } from "./accounts-total.tsx"
 import { APP_HISTORY_IMPORT_KIND } from "@domain/transactions"
 import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate } from "./progressive.tsx"
@@ -394,12 +400,14 @@ function Row(
         </div>
       </div>
       <span class="shrink-0 text-end font-medium" data-e2e="account-balance">
-        <MoneyDisplay
-          amount={account.balance}
-          currency={account.currency}
-          decimals={amountDecimals(account.currency)}
-          tone={account.kind === AccountKind.LIABILITY ? `plain` : `negative`}
-        />
+        {account.balance === null ? <BalanceTooLarge /> : (
+          <MoneyDisplay
+            amount={account.balance}
+            currency={account.currency}
+            decimals={amountDecimals(account.currency)}
+            tone={account.kind === AccountKind.LIABILITY ? `plain` : `negative`}
+          />
+        )}
       </span>
       {children && <div class="relative -my-2 -me-2 shrink-0">{children}</div>}
     </li>

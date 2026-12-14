@@ -2910,6 +2910,7 @@ export default {
   "AccountsTotal.split": "الأصول {assets} · الديون {debts}",
   "Accounts.valueAsOf": "القيمة في {date}",
   "Accounts.balanceAsOf": "الرصيد في {date}",
+  "Accounts.balanceTooLarge": "أكبر من أن يُعرض",
   "Accounts.updateValue": "تحديث القيمة…",
   "Accounts.updateBalance": "تحديث الرصيد…",
   "AccountEditor.valueSummary": "القيمة {amount} · في {date}",

@@ -335,7 +335,7 @@ Deno.test(`the accounts spreadsheet's balance today is the one the accounts scre
     const { accounts } = await sheets(sql, h)
     const screen = await h.accounts.list(h.groupId)
     expect(accounts.slice(1).map((row) => [row[0], row[4]])).toEqual(
-      screen.map((account) => [account.name, moneyDecimalString(account.balance, 2)]),
+      screen.map((account) => [account.name, moneyDecimalString(account.balance!, 2)]),
     )
     expect(accounts.slice(1).map((row) => row[4])).toEqual([`500.00`, `250.00`])
   })

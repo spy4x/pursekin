@@ -50,7 +50,7 @@ let next = 0
 function account(
   name: string,
   currency: string,
-  balance: number,
+  balance: number | null,
   extra: Partial<AccountBalance> = {},
 ): AccountBalance {
   next += 1
@@ -181,6 +181,18 @@ describe(`the overview's "How much do we have?" widget`, () => {
 
     expect(c.line("accounts-total-amount")).toBeNull()
     expect(c.line("accounts-total-too-large")).toBe("The total is too large to show.")
+  })
+
+  it("says an account's balance is too large to show, in muted words, instead of an amount (#617)", () => {
+    const c = card({
+      accounts: [account("Main", "EUR", 150_000), account("Vault", "EUR", null)],
+      total: { ...EXACT, amount: null, tooLarge: true, assets: null, debts: null },
+    })
+
+    expect(c.rows).toEqual([["Main", "€1,500.00"], ["Vault", "Too large to show"]])
+    expect(
+      c.root.querySelectorAll("[data-e2e=account-widget-balance] .text-muted").length,
+    ).toBe(1)
   })
 
   it("draws a negative balance with its minus sign in the plain colour, never as an error", () => {
