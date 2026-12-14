@@ -438,6 +438,20 @@ describe("RecurringEditorScreen", () => {
     expect(document.activeElement?.id).toBe(`recurring-amount`)
   })
 
+  it("marks the account amount invalid while it has an error", async () => {
+    const usd = { ...value, currency: "USD", accountAmount: 0 }
+    await mount(<RecurringEditorScreen {...editor} value={usd} />)
+    expect(find("#recurring-account-amount").getAttribute("aria-invalid")).not.toBe("true")
+    await rerender(
+      <RecurringEditorScreen
+        {...editor}
+        value={usd}
+        errors={{ ...NO_RECURRING_ERRORS, accountAmount: `Enter one` }}
+      />,
+    )
+    expect(find("#recurring-account-amount").getAttribute("aria-invalid")).toBe("true")
+  })
+
   it("lets a writer delete a saved rule from the page's menu", async () => {
     const deleted: true[] = []
     await mount(
