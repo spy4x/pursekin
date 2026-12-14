@@ -2763,7 +2763,7 @@ export default {
   "AccountsTotal.split": "Actifs {assets} · Dettes {debts}",
   "Accounts.valueAsOf": "Valeur au {date}",
   "Accounts.balanceAsOf": "Solde au {date}",
-  "Accounts.balanceTooLarge": "Trop élevé pour être affiché",
+  "Accounts.balanceTooLarge": "Trop élevé",
   "Accounts.updateValue": "Mettre à jour la valeur…",
   "Accounts.updateBalance": "Mettre à jour le solde…",
   "AccountEditor.valueSummary": "Valeur {amount} · au {date}",

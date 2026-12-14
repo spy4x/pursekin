@@ -545,6 +545,7 @@ describe("AccountsScreen", () => {
     const balance = (id: string) => find(`[data-e2e=account-${id}] [data-e2e=account-balance]`)
     expect(balance(vault.id).textContent).toBe("Too large to show")
     expect(balance(vault.id).querySelector(".text-muted")).not.toBeNull()
+    expect(balance(vault.id).classList.contains(`shrink-0`)).toBe(false)
     expect(balance(checking.id).textContent).toContain("12.34")
   })
 

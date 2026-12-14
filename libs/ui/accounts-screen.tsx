@@ -26,6 +26,7 @@ import {
 } from "./notes-screen.tsx"
 import {
   type AccountRow,
+  balanceColumn,
   BalanceTooLarge,
   KindIcon,
   kindName,
@@ -399,7 +400,10 @@ function Row(
           )}
         </div>
       </div>
-      <span class="shrink-0 text-end font-medium" data-e2e="account-balance">
+      <span
+        class={`${balanceColumn(account.balance)} text-end font-medium`}
+        data-e2e="account-balance"
+      >
         {account.balance === null ? <BalanceTooLarge /> : (
           <MoneyDisplay
             amount={account.balance}

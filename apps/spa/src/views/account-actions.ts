@@ -67,7 +67,8 @@ export function accountActions(
 /**
  * Sets an asset's or a liability's value through the store. On success a toast says so and offers
  * Undo for {@link ACCOUNT_UNDO_MS}, which sets the balance back to what it was, at the new version;
- * the value date stays today. A balance that was too large to show gets no Undo. `changed` runs after each saved change, so the total is read again.
+ * the value date stays today. A balance that was too large to show gets no Undo. `changed` runs
+ * after each saved change, so the total is read again.
  * Resolves whether the value was saved; a refusal stays in the store's `valueError`.
  */
 export async function updateAccountValue(
