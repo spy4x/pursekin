@@ -13,7 +13,7 @@ import { memberLabel } from "@ui/group-members.tsx"
 import { useAppText } from "@ui/i18n.ts"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { PendingInvitations } from "@ui/group-invitations.tsx"
-import { GroupCurrencySection } from "@ui/group-currency.tsx"
+import { GroupAiReviewSettings, GroupCurrencySection } from "@ui/group-currency.tsx"
 import { CHOOSE_CURRENCY_QUERY } from "@ui/onboarding-card.tsx"
 import { currencyOptions } from "@spy4x/platform/universal/money-core"
 import { GroupTransferForm } from "@ui/group-transfer.tsx"
@@ -205,7 +205,17 @@ export function GroupCurrency(
       saving={household.saving.value}
       error={household.saveError.value}
       changedElsewhere={household.changedElsewhere.value}
-    />
+    >
+      <GroupAiReviewSettings
+        view={view}
+        canChange={canChange}
+        offline={!network.online.value}
+        saving={household.aiSaving.value}
+        error={household.aiError.value}
+        changedElsewhere={household.aiChangedElsewhere.value}
+        onChange={(on) => void household.saveAiReview(on)}
+      />
+    </GroupCurrencySection>
   )
 }
 
