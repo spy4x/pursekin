@@ -13,6 +13,7 @@ import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { Band } from "../../../components/band.tsx"
+import { DemoButton } from "../../../components/demo-button.tsx"
 import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
 import {
   type Alternative,
@@ -20,7 +21,8 @@ import {
   alternativeIn,
   alternativePath,
   alternativesPath,
-} from "../../../alternatives-data.ts"
+  rivals,
+} from "../../../alternatives.ts"
 import { CONTACT_EMAIL } from "../../../brand.ts"
 import { featurePage, featurePageIn, featurePath } from "../../../features-data.tsx"
 import { localePath, siteTranslator } from "../../../languages.ts"
@@ -61,7 +63,11 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(t, ctx.state.webAppOrigin, page, language),
         }}
       >
-        <AlternativeBody page={page} demo={demoHref(ctx.state)} />
+        <AlternativeBody
+          page={page}
+          demo={demoHref(ctx.state)}
+          newsletter={ctx.state.newsletter}
+        />
       </SiteFrame>,
     )
   },
@@ -112,10 +118,13 @@ const SECTIONS = [
  * stay on the other tool, the table, the other tools, the way over, the questions, then the next
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
-function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): JSX.Element {
+function AlternativeBody(
+  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
   const label = (id: (typeof SECTIONS)[number][0]) =>
+    (id === `moving` && page.movingTitle) ||
     t.t(SECTIONS.find(([section]) => section === id)![1], { name: page.competitor })
   const external = (link: string) => (text: string) => (
     <a href={link} class="font-medium text-primary underline underline-offset-4">{text}</a>
@@ -155,11 +164,10 @@ function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): J
               }, { date: format.date(STATUS_UPDATED) })}
             </span>
           </p>
-          <p>
-            <a href={demo} rel="nofollow" class={LINK} data-e2e="alternative-demo">
-              {t.t(`FeaturePage.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
-            </a>
-          </p>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <DemoButton demo={demo} from={`alternative-${page.slug}`} e2e="alternative-demo" />
+            <p class="text-sm text-muted">{t.t(`AudiencePage.demoNote`)}</p>
+          </div>
         </header>
         <div class="mt-8 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0">
           <OnThisPage
@@ -170,8 +178,8 @@ function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): J
         <div class="mt-12 flex min-w-0 flex-col gap-12 xl:col-start-2">
           <Section id="glance" label={label(`glance`)}>
             <ComparisonTable
-              caption={t.t(`Alternative.caption`, { name: page.competitor })}
-              products={[SITE_NAME, page.competitor]}
+              caption={page.caption ?? t.t(`Alternative.caption`, { name: page.competitor })}
+              products={[SITE_NAME, ...rivals(page).map(({ name, column }) => column ?? name)]}
               rows={page.rows}
               checkedOn={new Date(page.checked)}
               method={rich(page.method, {
@@ -181,6 +189,7 @@ function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): J
               }, { email: CONTACT_EMAIL })}
               fit={page.fit}
             />
+            {page.competitors && <Sources page={page} />}
           </Section>
           <Section id="better" label={label(`better`)}>
             <p class="text-pretty" data-e2e="alternative-better">
@@ -193,7 +202,18 @@ function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): J
             </p>
           </Section>
           <Section id="moving" label={label(`moving`)}>
-            <p class="text-pretty">{page.moving}</p>
+            <p class="text-pretty">
+              {rich(page.moving, {
+                import: (text) => (
+                  <a
+                    href={`${href(featurePath(`import`))}#faq-history`}
+                    class="font-medium text-primary underline underline-offset-4"
+                  >
+                    {text}
+                  </a>
+                ),
+              })}
+            </p>
           </Section>
           <Section id="questions" label={label(`questions`)}>
             <FaqList
@@ -206,14 +226,51 @@ function AlternativeBody({ page, demo }: { page: Alternative; demo: string }): J
           </Section>
         </div>
       </article>
-      <NextSteps page={page} demo={demo} />
+      <NextSteps page={page} demo={demo} newsletter={newsletter} />
     </>
   )
 }
 
-/** The demo and the self-hosting guide, the feature pages the comparison is about, every comparison. */
-function NextSteps({ page, demo }: { page: Alternative; demo: string }): JSX.Element {
-  const { t, language, href } = useSite()
+/**
+ * A page that compares several other tools gives each row one source per tool, too many for the
+ * table's capability cell: they are listed under the table instead, one row each, a link per tool.
+ * Each link is small and muted like the table's own source links, 44 px tall on a phone.
+ */
+function Sources({ page }: { page: Alternative }): JSX.Element {
+  const { t } = useSite()
+  return (
+    <div class="flex flex-col gap-3 text-sm" data-e2e="alternative-sources">
+      <h3 class="font-semibold text-foreground">{t.t(`Alternative.sources`)}</h3>
+      <dl class="flex flex-col gap-2">
+        {page.rows.map((row) => (
+          <div key={row.capability}>
+            <dt class="font-medium text-foreground">{row.capability}</dt>
+            <dd class="flex flex-wrap gap-x-4">
+              {row.sources?.map((source) => (
+                <a
+                  key={source.href}
+                  href={source.href}
+                  class="inline-flex min-h-11 items-center rounded-sm text-muted underline underline-offset-2 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus sm:min-h-9"
+                >
+                  {source.label}
+                </a>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+/**
+ * The demo and the self-hosting guide, while the newsletter is on a way to hear when the cloud
+ * opens (the footer's form), the feature pages the comparison is about, every comparison.
+ */
+function NextSteps(
+  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+): JSX.Element {
+  const { t, language, href, rich } = useSite()
   const features = page.features.map((slug) => featurePageIn(t, featurePage(slug)!))
   return (
     <Band id="next-steps" labelledBy="next-steps-title">
@@ -227,6 +284,15 @@ function NextSteps({ page, demo }: { page: Alternative; demo: string }): JSX.Ele
             {t.t(`Alternative.selfHost`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
         </p>
+        {newsletter && (
+          <p class="text-pretty" data-e2e="alternative-notify">
+            {rich(`Alternative.notify`, {
+              notify: (text) => (
+                <a href="#footer-news" class="text-primary underline underline-offset-4">{text}</a>
+              ),
+            })}
+          </p>
+        )}
         <div class="grid gap-6 lg:grid-cols-2">
           {features.map((feature) => (
             <FeatureCard

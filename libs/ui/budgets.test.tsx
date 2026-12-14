@@ -15,6 +15,7 @@ import {
   type BudgetLimit,
   BudgetLimitSource,
   BudgetMethod,
+  type BudgetMonth,
   type BudgetRow,
 } from "@domain/budgets"
 import { CategoryKind } from "@domain/categories"
@@ -57,7 +58,10 @@ afterEach(async () => {
   root = null
 })
 
+/** Draws the screen with `props`, in place of any screen an earlier call drew. */
 async function mount(props: Partial<BudgetsScreenProps> = {}): Promise<void> {
+  if (root) await act(() => render(null, root!))
+  document.body.innerHTML = ""
   root = document.createElement("div")
   document.body.append(root)
   await act(() => render(<BudgetsScreen {...defaults} {...props} />, root!))
@@ -115,6 +119,7 @@ function row(categoryId: string, limit: BudgetLimit | null, over: Partial<Budget
     band: null,
     percent: null,
     leftOut: [],
+    rateDate: null,
     ...over,
   } as BudgetRow
 }
@@ -157,6 +162,7 @@ const defaults: BudgetsScreenProps = {
     rows: ROWS,
     method: BudgetMethod.LIMITS,
     methodVersion: null,
+    rateDate: null,
   },
   categories: CATEGORIES,
   loading: false,
@@ -278,6 +284,38 @@ describe("BudgetsScreen", () => {
     expect(text("[data-e2e=budgets-future]")).toBe("December 2026 hasn't started yet.")
   })
 
+  it("steps the month with [, ] and . only while the single keys are on", async () => {
+    const months: string[] = []
+    const press = (key: string) =>
+      act(() => {
+        document.dispatchEvent(
+          new window.KeyboardEvent("keydown", { key, bubbles: true }) as unknown as Event,
+        )
+      })
+    // The page draws the stepper twice, wide and narrow, and CSS shows one.
+    const keyed = () => count("[data-e2e=budgets-stepper-wide] button[aria-keyshortcuts]")
+    await mount({ month: "2026-10", onMonth: (month) => months.push(month), singleKeys: true })
+    expect(keyed()).toBe(3)
+    // The month prop stays October, so each key steps from there. Both drawn steppers answer a key
+    // here (happy-dom has no CSS), each with the same month.
+    for (const [key, month] of [["[", "2026-09"], ["]", "2026-11"], [".", "2026-11"]]) {
+      months.length = 0
+      await press(key)
+      expect([...new Set(months)]).toEqual([month])
+    }
+
+    months.length = 0
+    for (const singleKeys of [false, undefined]) {
+      await mount({ month: "2026-10", onMonth: (month) => months.push(month), singleKeys })
+      expect(count("button[aria-keyshortcuts]")).toBe(0)
+      expect(count("[data-hotkey-hint]")).toBe(0)
+      await press("[")
+      await press("]")
+      await press(".")
+      expect(months).toEqual([])
+    }
+  })
+
   it("takes the current month from the household's time zone, not the device's", async () => {
     // 23:30 UTC on 31 October is already 1 November in Tokyo.
     await mount({ now: new Date("2026-10-31T23:30:00Z"), timeZone: "Asia/Tokyo" })
@@ -314,6 +352,77 @@ describe("BudgetsScreen", () => {
     })
     expect(text("[data-e2e=budget-too-large]")).toBe("The spending is too large to show.")
     expect(count("[role=meter]")).toBe(0)
+  })
+
+  it("keeps the figure above a converted bar plain, says about under it and to screen readers, and names the newest rate's day once", async () => {
+    const converted = (rows: BudgetRow[]) => ({
+      ...defaults.budgets!,
+      rows: rows.map((r) => ({ ...r, rateDate: "2026-11-28" })),
+      rateDate: "2026-11-28",
+    })
+    await mount({ budgets: converted(ROWS) })
+    const meter = (id: string) => document.querySelector(`[data-e2e=budget-${id}] [role=meter]`)!
+    const drawn = (id: string) => ({
+      value: meter(id).querySelector(".pc-num")!.textContent,
+      line: meter(id).querySelector("p")!.textContent,
+      heard: meter(id).getAttribute("aria-valuetext"),
+    })
+
+    expect(drawn("food")).toEqual({
+      value: "€412.00 of €350.00",
+      line: "About €62.00 over the limit",
+      heard: "About €412.00 of €350.00, about €62.00 over the limit",
+    })
+    expect(drawn("market")).toEqual({
+      value: "€300.00 of €350.00, 85%",
+      line: "Close to the limit, about €50.00 left",
+      heard: "About €300.00 of €350.00, 85%, close to the limit, about €50.00 left",
+    })
+    expect(text("[data-e2e=budget-rent] [data-e2e=budget-spent]")).toBe("About €900.00 spent")
+    expect(count("[data-e2e=budgets-rates]")).toBe(1)
+    expect(text("[data-e2e=budgets-rates]"))
+      .toBe("Converted at each day's exchange rate, the latest from Nov 28, 2026")
+
+    await mount({
+      budgets: converted([
+        row("market", eur(35_000), { spending: 10_000 }),
+        row("rent", eur(35_000), { spending: 35_000 }),
+      ]),
+    })
+    expect(drawn("market")).toEqual({
+      value: "€100.00 of €350.00, 28%",
+      line: "About €250.00 left",
+      heard: "About €100.00 of €350.00, 28%, about €250.00 left",
+    })
+    expect(drawn("rent").heard).toBe("About €350.00 of €350.00, limit reached")
+  })
+
+  it("says no about and has no rates line when nothing was converted, or the copy predates rate dates", async () => {
+    await mount()
+    expect(count("[data-e2e=budgets-rates]")).toBe(0)
+    expect(document.body.textContent).not.toMatch(/about/i)
+
+    // A month saved on the device before rows carried a rate date has none at all.
+    const { rateDate: _month, ...saved } = defaults.budgets!
+    await mount({
+      budgets: {
+        ...saved,
+        rows: ROWS.map(({ rateDate: _row, ...r }) => r as BudgetRow),
+      } as BudgetMonth,
+    })
+    expect(count("[data-e2e=budgets-rates]")).toBe(0)
+    expect(document.body.textContent).not.toMatch(/about/i)
+  })
+
+  it("draws only the too-large line on a converted row whose spending is too large", async () => {
+    await mount({
+      budgets: {
+        ...defaults.budgets!,
+        rows: [row("rent", eur(1_000), { spending: null, rateDate: "2026-11-28" })],
+        rateDate: "2026-11-28",
+      },
+    })
+    expect(text("[data-e2e=budget-rent]")).toBe("RentThe spending is too large to show.")
   })
 
   it("asks an editor to add an expense category when there is none, and tells a viewer there is none", async () => {

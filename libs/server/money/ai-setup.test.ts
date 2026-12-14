@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { AI_REVIEW_DEFAULT_CAPS, readAiSetup } from "./ai-setup.ts"
+import { AI_IMPORT_DEFAULT_CAPS, AI_REVIEW_DEFAULT_CAPS, readAiSetup } from "./ai-setup.ts"
 
 const SECRET = "test-test-test"
 
@@ -51,6 +51,20 @@ describe("the AI provider from the environment", () => {
     expect(setup?.review).toEqual({ perHousehold: 3, server: 0 })
   })
 
+  it("reads the statement read caps, 20 per household and 500 for the server by default", () => {
+    const base = { AI_PROVIDER: "deepseek", AI_API_KEY: SECRET, AI_MODEL: "deepseek-chat" }
+    expect(readAiSetup(env(base))?.imports).toEqual(AI_IMPORT_DEFAULT_CAPS)
+    expect(AI_IMPORT_DEFAULT_CAPS).toEqual({ perHousehold: 20, server: 500 })
+    const setup = readAiSetup(env({
+      ...base,
+      AI_IMPORTS_PER_HOUSEHOLD_MONTH: " 0 ",
+      AI_IMPORTS_SERVER_MONTH: "7",
+      AI_REVIEWS_PER_HOUSEHOLD_MONTH: "3",
+    }))
+    expect(setup?.imports).toEqual({ perHousehold: 0, server: 7 })
+    expect(setup?.review).toEqual({ perHousehold: 3, server: 500 })
+  })
+
   it("refuses an unknown provider, a missing model or key, and a malformed cap, naming only the variable", () => {
     const base = { AI_PROVIDER: "gemini", AI_API_KEY: SECRET, AI_MODEL: "gemini-2.0-flash" }
     const cases: [Record<string, string>, string][] = [
@@ -60,6 +74,8 @@ describe("the AI provider from the environment", () => {
       [{ ...base, AI_REVIEWS_PER_HOUSEHOLD_MONTH: "-1" }, "AI_REVIEWS_PER_HOUSEHOLD_MONTH"],
       [{ ...base, AI_REVIEWS_SERVER_MONTH: "lots" }, "AI_REVIEWS_SERVER_MONTH"],
       [{ ...base, AI_REVIEWS_SERVER_MONTH: "1000001" }, "AI_REVIEWS_SERVER_MONTH"],
+      [{ ...base, AI_IMPORTS_PER_HOUSEHOLD_MONTH: "2.5" }, "AI_IMPORTS_PER_HOUSEHOLD_MONTH"],
+      [{ ...base, AI_IMPORTS_SERVER_MONTH: "-3" }, "AI_IMPORTS_SERVER_MONTH"],
     ]
     for (const [values, variable] of cases) {
       const message = refusal(values)

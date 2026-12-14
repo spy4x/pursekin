@@ -11,6 +11,7 @@
 import type { FeatureSectionProps, FeatureTierProps } from "./components/features-section.tsx"
 import type { PhoneShot } from "./components/shot.tsx"
 import { DeployVisual } from "./components/features-visuals.tsx"
+import { FeatureLoop } from "./components/feature-loop.tsx"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { Language } from "@domain/identity"
 import { DOCS_PATH } from "./docs-site.ts"
@@ -97,6 +98,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             label: t.t(`FeatureTransactions.code`),
             href: source(`libs/domain/transactions/`),
           },
+          visual: <FeatureLoop loop="shortcuts" />,
         },
         {
           id: `transfers`,
@@ -124,7 +126,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           ],
           notYet: [
             { label: t.t(`FeatureBudgets.notYetEnvelopes`), issue: issue(208) },
-            { label: t.t(`FeatureMultiCurrency.notYetBudgets`), issue: issue(317) },
           ],
           code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
         },
@@ -151,7 +152,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureMultiCurrency.fact3`),
           ],
           notYet: [
-            { label: t.t(`FeatureMultiCurrency.notYetBudgets`), issue: issue(317) },
             { label: t.t(`FeatureMultiCurrency.notYetOffline`), issue: issue(226) },
           ],
           code: { label: t.t(`FeatureMultiCurrency.code`), href: source(`libs/domain/money/`) },
@@ -206,6 +206,12 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             label: t.t(`FeatureLiveSync.code`),
             href: source(`docs/decisions/002-realtime-transport-and-sync.md`),
           },
+          visual: (
+            <div class="grid gap-6">
+              <FeatureLoop loop="realtime" />
+              <FeatureLoop loop="offline" />
+            </div>
+          ),
         },
         {
           id: `telegram-bot`,
@@ -237,8 +243,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           ],
           notYet: [
             { label: t.t(`FeatureImport.notYetPdf`), issue: issue(101) },
-            { label: t.t(`FeatureImport.notYetHistory`) },
-            { label: t.t(`FeatureImport.notYetPhoneApps`), issue: issue(314) },
           ],
           code: {
             label: t.t(`FeatureImport.code`),

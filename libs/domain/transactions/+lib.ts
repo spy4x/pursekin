@@ -1,10 +1,11 @@
 import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
-import { IMPORT_FILE_MAX_BYTES, type ImportKindLimits } from "@domain/imports"
+import { IMPORT_FILE_MAX_BYTES, type ImportKindLimits, type ImportSummary } from "@domain/imports"
 import type { Actor } from "@domain/identity"
 import {
   canMutateNotes,
   canRead,
+  daysOf,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -13,7 +14,11 @@ import {
 import { CategoryKind } from "@domain/categories"
 import { accountCurrencyCode, convertAmount } from "@domain/money"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
-import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
+import {
+  hasUnsafeTextCharacters,
+  hasUnstorableTextCharacters,
+} from "@spy4x/platform/universal/text"
+import { statementProfile } from "@spy4x/bank-statements"
 import { isValidTimeZone } from "@spy4x/time/tz"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
 import { endOfMonth, parseIsoDate, shiftMonth, startOfMonth } from "@spy4x/time/date"
@@ -62,6 +67,107 @@ export const BANK_STATEMENT_IMPORT_KIND: ImportKindLimits = {
   accept: [`.csv`, `.ofx`, `.qfx`, `.qif`, `.xml`, `.sta`, `.mt940`, `.txt`],
   maxBytes: 5 * 1024 * 1024,
   maxRows: 5_000,
+}
+
+/** The reason a bank statement's read asks which column of a CSV holds what (`docs/imports.md`). */
+export const MAP_COLUMNS = `map-columns`
+
+/**
+ * What a read asking {@link MAP_COLUMNS} sends: the header key, the header's 1-based line (absent
+ * from questions asked before it was added), its cells, the first rows, the guess as option keys
+ * of an answer, or `null`, and, when a saved format failed, `problem` with the words why. The
+ * server writes it; the import page reads it.
+ */
+export const columnQuestionSchema = type({
+  headerKey: `string`,
+  "headerLine?": `number.integer >= 1`,
+  header: `string[]`,
+  rows: `string[][]`,
+  guess: type({ "[string]": `string` }).or(`null`),
+  "problem?": `string`,
+})
+
+/** A question {@link MAP_COLUMNS} as {@link columnQuestionSchema} reads it. */
+export type ColumnQuestion = typeof columnQuestionSchema.infer
+
+export type StatementAiErrorCode =
+  | `INVALID_REQUEST`
+  /** The server has no AI provider set. */
+  | `AI_UNAVAILABLE`
+  /** The household used its AI reads for this month. */
+  | `HOUSEHOLD_LIMIT`
+  /** The server used its AI reads for this month. */
+  | `SERVER_LIMIT`
+  /** The provider's call failed. The read still counts. */
+  | `PROVIDER_FAILED`
+
+/** A refusal of `statement.aiSample` or `statement.aiSend` of its own; the import's are `ImportError`. */
+export class StatementAiError extends Error {
+  constructor(
+    public readonly code: StatementAiErrorCode,
+    message: string,
+    public readonly fields?: FieldErrors,
+  ) {
+    super(message)
+    this.name = `StatementAiError`
+  }
+}
+
+/** The payload of `statement.aiSample` and `statement.aiSend`: the import that asks its columns. */
+export const statementAiPayloadSchema = type({
+  groupId: UUID_PATTERN,
+  importId: UUID_PATTERN,
+  "+": `reject`,
+})
+
+/** Validates the payload; throws `StatementAiError("INVALID_REQUEST")` naming the failed fields. */
+export function parseStatementAiRequest(value: unknown): typeof statementAiPayloadSchema.infer {
+  const result = statementAiPayloadSchema(value)
+  if (result instanceof type.errors) {
+    throw new StatementAiError(`INVALID_REQUEST`, result.summary, fieldErrors(result))
+  }
+  return result
+}
+
+export interface StatementAiPayload {
+  actor: Actor
+  groupId: string
+  importId: string
+  /** The request this came from. */
+  requestId?: string
+  /** Makes a retried send safe; see the idempotency middleware on the command bus. */
+  idempotencyKey?: string
+}
+
+/**
+ * What would be sent to the AI provider for an import that asks {@link MAP_COLUMNS}: the
+ * provider's name and the exact prompt, or `null` when the library reads the file without one.
+ */
+export interface StatementAiSample {
+  provider: string
+  prompt: string | null
+}
+
+/**
+ * What `statement.aiSend` answers: the import, read again with the columns the AI proposed; or,
+ * when the proposal does not read the file and make its balances add up, why (the `inferProfile`
+ * failure code of @spy4x/bank-statements) and the proposal as a guess in the option keys of an
+ * answer to {@link MAP_COLUMNS}, `null` when the reply was no profile at all.
+ */
+export type StatementAiResult =
+  | { status: `read`; import: ImportSummary }
+  | { status: `refused`; failure: string; guess: Record<string, string> | null }
+
+/** Shows the masked sample `statement.aiSend` would send; sends and counts nothing. */
+export class StatementAiSampleQuery implements Query<StatementAiPayload, StatementAiSample> {
+  __resultType?: StatementAiSample
+  constructor(public data: StatementAiPayload) {}
+}
+
+/** Sends the masked sample once, counted, and reads the import with the columns proposed. */
+export class StatementAiSendCommand implements Command<StatementAiPayload, StatementAiResult> {
+  __resultType?: StatementAiResult
+  constructor(public data: StatementAiPayload) {}
 }
 
 /**
@@ -386,6 +492,63 @@ export type EntryRateLookup = (
  */
 export function categoryFitsKind(kind: TransactionKind, category: CategoryKind): boolean {
   return kind === TransactionKind.INCOME || category === CategoryKind.EXPENSE
+}
+
+/** What an entry form knows of the household's accounts and categories; `undefined` for none. */
+export interface EntryFormReferences {
+  accountCurrency(accountId: string): string | undefined
+  categoryKind(categoryId: string): CategoryKind | undefined
+}
+
+/** The fields of an entry form, a transaction's or a repeating entry's, that depend on each other. */
+export interface EntryFormLinks {
+  kind: TransactionKind
+  accountId: string | null
+  currency: string | null
+  accountAmount: number | null
+  categoryId: string | null
+}
+
+/**
+ * Merges what the person changed into an entry form, keeping its fields consistent. A kind that
+ * the chosen category no longer fits clears the category. A new account brings its currency,
+ * unless the person had picked a currency other than the old account's. A new account drops the
+ * stated account amount, which was in the old account's currency, and so does a currency that is
+ * cleared or equal to the account's, since the form then hides that field.
+ */
+export function entryChange<T extends EntryFormLinks>(
+  current: T,
+  next: Partial<NoInfer<T>>,
+  references: EntryFormReferences,
+): T {
+  const merged = { ...current, ...next }
+  const categoryKind = merged.categoryId === null
+    ? undefined
+    : references.categoryKind(merged.categoryId)
+  if (
+    next.kind !== undefined && categoryKind !== undefined &&
+    !categoryFitsKind(merged.kind, categoryKind)
+  ) merged.categoryId = null
+  if (
+    next.accountId !== undefined && next.accountId !== current.accountId &&
+    next.currency === undefined
+  ) {
+    const before = current.accountId === null
+      ? undefined
+      : references.accountCurrency(current.accountId)
+    const after = next.accountId === null ? undefined : references.accountCurrency(next.accountId)
+    if (after !== undefined && (current.currency === null || current.currency === before)) {
+      merged.currency = after
+    }
+  }
+  const accountCurrency = merged.accountId === null
+    ? undefined
+    : references.accountCurrency(merged.accountId)
+  if (
+    merged.currency === null || merged.currency === accountCurrency ||
+    merged.accountId !== current.accountId
+  ) merged.accountAmount = null
+  return merged
 }
 
 /**
@@ -834,6 +997,32 @@ export async function summarizeLedgerMonths(
     if (last >= period.to) return ledgers
   }
 }
+
+/**
+ * Sums `rows` into one {@link Ledger} per calendar day from `period.from` to `period.to`, oldest
+ * first, each exactly as {@link summarizeLedger} reads that day alone. A row is converted once, so
+ * the days' spending added up equals the spending of the run read as one ledger.
+ */
+export async function summarizeLedgerDays(
+  rows: readonly LedgerRow[],
+  categories: readonly LedgerCategory[],
+  period: { currency: string; from: string; to: string },
+  lookupRate: EntryRateLookup,
+): Promise<Ledger[]> {
+  const byDay = Map.groupBy(rows, (row) => row.date)
+  const ledgers: Ledger[] = []
+  for (const day of daysOf(period)) {
+    ledgers.push(
+      await summarizeLedger(
+        byDay.get(day) ?? [],
+        categories,
+        { currency: period.currency, from: day, to: day },
+        lookupRate,
+      ),
+    )
+  }
+  return ledgers
+}
 // #endregion Ledger
 
 // #region Overview widgets
@@ -851,6 +1040,7 @@ export const MONEY_WIDGET_IDS = {
   income: "money.income",
   spending: "money.spending",
   categories: "money.categories",
+  month: "money.month",
 } as const
 
 /**
@@ -1024,6 +1214,125 @@ export class TransactionCategoryWidgetQuery
   __resultType?: CategoryWidgetResult
   constructor(public data: TransactionWidgetPayload) {}
 }
+
+/** The query operation of "Spending so far": this month's running spending against last month's. */
+export const MONTH_WIDGET_OPERATION = "transaction.widget.month"
+
+/**
+ * "Spending so far", full width: this month's spending day by day against last month's. It comes
+ * right after Net, Income and Spending, so it has its own list.
+ */
+export const MONTH_WIDGETS: readonly WidgetDefinition[] = [{
+  id: MONEY_WIDGET_IDS.month,
+  titleKey: "MoneyWidgets.monthTitle",
+  size: "full",
+  canView: canRead,
+  operation: MONTH_WIDGET_OPERATION,
+  operatorView: "never",
+}]
+
+/** The day of last month that today is set against, and last month's running total on it. */
+export interface MonthWidgetComparison {
+  date: string
+  amount: number
+  /** Whether today's day number is past last month's length, so `date` is its last day. */
+  wholeMonth: boolean
+}
+
+/**
+ * "Spending so far": the household's spending since the first of its current month, added up day
+ * by day, and last month's the same way. It ignores the overview's range. Every value is the sum of
+ * the days' ledgers, so the last one equals the Spending widget's figure for the first of the month
+ * to today. With `tooLarge`, the lists are empty and nothing is compared.
+ */
+export interface MonthWidgetResult {
+  currency: string
+  /** Today in the household's zone. */
+  today: string
+  /** This month's days, from the first to {@link today}. */
+  days: string[]
+  /** The running total on each of {@link days}; below zero when refunds outweigh spending. */
+  current: number[]
+  /** Every day of last month. */
+  previousDays: string[]
+  /**
+   * The running total on each of {@link previousDays}; `null` when the household's first entry is
+   * dated this month, so it had not started recording last month.
+   */
+  previous: number[] | null
+  /** `null` when {@link previous} is. */
+  compare: MonthWidgetComparison | null
+  /** Whether any counted spending needed a rate. */
+  converted: boolean
+  /** The currencies left out of either drawn month for lack of a rate, by code. */
+  spendingLeftOut: string[]
+  /** The newest rate date either drawn month used. */
+  spendingRateDate: string | null
+  tooLarge: boolean
+}
+
+/** The days "Spending so far" reads: from the first of last month to `today`. */
+export function monthWidgetDays(today: string): { from: string; monthStart: string; to: string } {
+  const monthStart = startOfMonth(today)
+  return { from: shiftMonth(monthStart, -1), monthStart, to: today }
+}
+
+/**
+ * "Spending so far" from one ledger per day of {@link monthWidgetDays}. `previous` says whether
+ * the household recorded before this month; without it last month is neither drawn nor counted in
+ * the left-out currencies and rate date. Today is compared with the same day number of last month,
+ * or with its whole total when last month is shorter.
+ */
+export function monthWidgetResult(
+  ledgers: readonly Ledger[],
+  options: { currency: string; today: string; previous: boolean },
+): MonthWidgetResult {
+  const { monthStart } = monthWidgetDays(options.today)
+  const thisMonth = ledgers.filter((ledger) => ledger.from >= monthStart)
+  const lastMonth = ledgers.filter((ledger) => ledger.from < monthStart)
+  const drawn = options.previous ? ledgers : thisMonth
+  const limit = BigInt(Number.MAX_SAFE_INTEGER)
+  let tooLarge = drawn.some((ledger) => ledger.tooLarge || ledger.spending === null)
+  const running = (month: readonly Ledger[]) => {
+    let sum = 0n
+    return month.map((ledger) => {
+      sum += BigInt(ledger.spending ?? 0)
+      if (sum > limit || sum < -limit) tooLarge = true
+      return Number(sum)
+    })
+  }
+  const current = running(thisMonth)
+  const before = options.previous ? running(lastMonth) : null
+  const spendingRateDate = drawn.reduce<string | null>(
+    (date, ledger) => newer(date, ledger.spendingRateDate),
+    null,
+  )
+  const day = Number(options.today.slice(8))
+  const wholeMonth = day > lastMonth.length
+  const at = wholeMonth ? lastMonth.length - 1 : day - 1
+  return {
+    currency: options.currency,
+    today: options.today,
+    days: thisMonth.map((ledger) => ledger.from),
+    current: tooLarge ? [] : current,
+    previousDays: lastMonth.map((ledger) => ledger.from),
+    previous: tooLarge ? null : before,
+    compare: tooLarge || !before
+      ? null
+      : { date: lastMonth[at].from, amount: before[at], wholeMonth },
+    converted: spendingRateDate !== null,
+    spendingLeftOut: [...new Set(drawn.flatMap((ledger) => ledger.spendingLeftOut))].sort(),
+    spendingRateDate,
+    tooLarge,
+  }
+}
+
+/** "Spending so far": this month's running spending against last month's. */
+export class TransactionMonthWidgetQuery
+  implements Query<TransactionWidgetPayload, MonthWidgetResult> {
+  __resultType?: MonthWidgetResult
+  constructor(public data: TransactionWidgetPayload) {}
+}
 // #endregion Overview widgets
 
 // #region Ports
@@ -1097,6 +1406,11 @@ export interface TransactionRepository {
    * months), in `currency`, from one read: {@link summarizeLedgerMonths}.
    */
   ledgerMonths(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]>
+  /**
+   * One {@link Ledger} per day from `from` to `to`, in `currency`, from one read:
+   * {@link summarizeLedgerDays}.
+   */
+  ledgerDays(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]>
 }
 // #endregion Ports
 
@@ -1290,6 +1604,92 @@ export function payeeMemoryExportProblems(
   entries.forEach((entry, index) => {
     if (seen.has(entry.payeeKey)) problems.push({ index, problem: `the payee is remembered twice` })
     seen.add(entry.payeeKey)
+  })
+  return problems
+}
+
+/** The longest masked sample `statement_formats.masked_sample` keeps, in characters. */
+export const STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH = 65_536
+
+/**
+ * One saved bank statement format of a household, in its export file: the header key (64 hex
+ * characters), the parsed CSV profile, whether the AI read learned it and the masked sample it
+ * sent. Never the member who saved it.
+ */
+export const statementFormatExportEntrySchema = type({
+  id: UUID_PATTERN,
+  headerKey: /^[0-9a-f]{64}$/,
+  profile: statementProfile,
+  "learnedByAi?": `boolean`,
+  "maskedSample?": `string <= ${STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH} | null`,
+  createdAt: `string.date.iso.parse`,
+  updatedAt: `string.date.iso.parse`,
+  "+": `reject`,
+})
+export type StatementFormatExportEntry = typeof statementFormatExportEntrySchema.infer
+
+/** What a refusal calls each field of a saved statement format in a file. */
+const STATEMENT_FORMAT_EXPORT_LABELS = {
+  id: `id`,
+  headerKey: `header key`,
+  profile: `format`,
+  learnedByAi: `AI flag`,
+  maskedSample: `masked sample`,
+  createdAt: `creation date`,
+  updatedAt: `last change date`,
+}
+
+/** Whether any string nested inside `value` holds characters Postgres cannot store (NUL, lone surrogates). */
+function hasUnstorableStrings(value: unknown): boolean {
+  if (typeof value === `string`) return hasUnstorableTextCharacters(value)
+  if (Array.isArray(value)) return value.some(hasUnstorableStrings)
+  if (value !== null && typeof value === `object`) {
+    return Object.values(value).some(hasUnstorableStrings)
+  }
+  return false
+}
+
+/** Checks one saved statement format of a file: its shape, its profile and storable text. */
+export function parseStatementFormatExportEntry(entry: unknown): StatementFormatExportEntry {
+  const parsed = statementFormatExportEntrySchema(entry)
+  if (parsed instanceof type.errors) {
+    const problem = String(parsed[0].path[0]) === `profile` && parsed[0].path.length > 1
+      ? `the format is not valid`
+      : plainEntryProblem(parsed, `saved statement format`, STATEMENT_FORMAT_EXPORT_LABELS)
+    throw new TransactionError(`INVALID_REQUEST`, problem, fieldErrors(parsed))
+  }
+  if (hasUnstorableStrings(parsed.profile)) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `the format holds characters that cannot be stored`,
+      { profile: { code: `unsafe` } },
+    )
+  }
+  if (typeof parsed.maskedSample === `string` && hasUnstorableTextCharacters(parsed.maskedSample)) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `the masked sample holds characters that cannot be stored`,
+      { maskedSample: { code: `unsafe` } },
+    )
+  }
+  return parsed
+}
+
+/** A file's saved statement formats with a repeated header, by index: one format per header. */
+export function statementFormatExportProblems(
+  entries: readonly Pick<StatementFormatExportEntry, `headerKey`>[],
+): { index: number; problem: string; issue: GroupImportIssue }[] {
+  const seen = new Set<string>()
+  const problems: { index: number; problem: string; issue: GroupImportIssue }[] = []
+  entries.forEach((entry, index) => {
+    if (seen.has(entry.headerKey)) {
+      problems.push({
+        index,
+        problem: `another saved statement format has the same header`,
+        issue: { code: `duplicate`, field: `headerKey` },
+      })
+    }
+    seen.add(entry.headerKey)
   })
   return problems
 }

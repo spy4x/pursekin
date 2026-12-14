@@ -143,7 +143,10 @@ current month, and draws the Budgets screen's own bars read-only. "Where did the
 Income and Spending read, and lists its top-level categories by `categoryWidgetResult`. "How much do
 we have?" (`ACCOUNT_WIDGETS` in `libs/domain/accounts/+lib.ts`) shares one read with the
 `account.total` handler and draws its total with the Accounts screen's `TotalText`; a balance is
-today's, so it ignores the range.
+today's, so it ignores the range. "Spending this month" (`MONTH_WIDGETS` in the same transactions
+file) also ignores the range: it reads one ledger per day, by the repository's `ledgerDays`, from the
+first of last month to today in the household's zone, and runs them into totals by
+`monthWidgetResult`, so its last point is the Spending card's figure for this month.
 
 While the overview is open, its group's change hint (or, with no socket, a moved change sequence)
 reads every shown widget again (`apps/spa/src/state/overview.ts`, `refresh`), and the old numbers

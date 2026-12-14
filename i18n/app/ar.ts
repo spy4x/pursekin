@@ -430,6 +430,7 @@ export default {
   "Import.file": "الملف",
   "Import.fileHint":
     "ملف {types}، حتى {size} ميغابايت و{rows} صف. يمكن أن يحمل الصف الأول أسماء الأعمدة.",
+  "Import.fileHintNoHeader": "ملف {types}، حتى {size} ميغابايت و{rows} صف.",
   "Import.optionsFirst": "املأ الحقول أعلاه أولًا.",
   "Import.browse": "اختيار ملف",
   "Import.tooLarge": "حجم {name} أكبر من {size} ميغابايت.",
@@ -440,12 +441,17 @@ export default {
   "Import.statusReading": "جارٍ القراءة",
   "Import.statusReady": "أعمدة بانتظار المطابقة",
   "Import.statusFailed": "فشل",
+  "Import.statusNeedsInput": "بانتظار إدخالك",
   "Import.statusCommitting": "جارٍ الاستيراد",
   "Import.statusCommitted": "تم الاستيراد",
   "Import.statusUndone": "تم التراجع",
   "Import.reading": "جارٍ قراءة {file}…",
   "Import.readFailed": "تعذّرت قراءة هذا الملف",
   "Import.chooseAnother": "اختيار ملف آخر",
+  "Import.needsInput": "يحتاج هذا الملف إلى المزيد منك",
+  "Import.needsInputCode": "لا يمكن قراءة الملف حتى تجيب. السبب: {reason}",
+  "Import.readAgain": "إعادة القراءة",
+  "Import.readingAgain": "جارٍ إعادة القراءة…",
   "Import.match": "طابِق الأعمدة",
   "Import.checked": {
     "zero": "يمكن استيراد {valid} من {count} صف.",
@@ -686,6 +692,105 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "الفئة الافتراضية",
   "ImportStatement.transferWith": "تحويل مع {account}",
   "ImportStatement.transferUnknown": "حفظ كتحويل",
+  "ImportStatement.describeColumns":
+    "لا يعرف Pursekin أعمدة هذا البنك بعد. اختر ما يحتويه كل عمود. تحتفظ مجموعتك بهذا الاختيار، فيُقرأ الملف التالي بهذه الأعمدة دون سؤال.",
+  "ImportStatement.fieldMoneyOut": "المبالغ الصادرة",
+  "ImportStatement.fieldMoneyIn": "المبالغ الواردة",
+  "ImportStatement.fieldBalance": "الرصيد",
+  "ImportStatement.amountsIn": "مكان المبالغ",
+  "ImportStatement.amountsOne": "عمود واحد",
+  "ImportStatement.amountsTwo": "عمودان",
+  "ImportStatement.dateOrder": "ترتيب التاريخ",
+  "ImportStatement.numberFormat": "تنسيق الأرقام",
+  "ImportStatement.rowBadDate": "«{value}» ليس تاريخًا بترتيب التاريخ المختار.",
+  "ImportStatement.rowBadAmount": "«{value}» ليس رقمًا. تحقق من تنسيق الأرقام.",
+  "ImportStatement.rowNoAmount": "المبلغ الصادر والمبلغ الوارد فارغان كلاهما.",
+  "ImportStatement.rowBothAmounts":
+    "المبلغ الصادر والمبلغ الوارد مملوءان كلاهما. لا يمكن أن يحتوي الصف إلا على واحد منهما.",
+  "ImportHistory.title": "الاستيراد من تطبيق آخر",
+  "ImportHistory.apps": "ارفع ملف التصدير من أحد هذه التطبيقات:",
+  "ImportHistory.exportFirefly": "تصدير المعاملات بصيغة CSV",
+  "ImportHistory.exportYnab": "السجل بصيغة CSV، أو ملف zip من «Export budget»",
+  "ImportHistory.exportActual": "ملف zip من «Export data»",
+  "ImportHistory.exportCsv": "التصدير بصيغة CSV",
+  "ImportHistory.currency": "عملة ملف التصدير",
+  "ImportHistory.currencyHint":
+    "فقط لملف تصدير من YNAB أو Actual Budget، لأنه لا يذكر العملة. إذا تركته فارغًا، تُستخدم العملة الرئيسية للأسرة. يذكر كل من Firefly III وWallet by BudgetBakers وToshl وSpendee وCashew وZenmoney عملة كل صف.",
+  "ImportHistory.newRecord": "جديد: {name}",
+  "ImportHistory.fieldKind": "النوع",
+  "ImportHistory.fieldWholeAmount": "المبلغ كاملًا",
+  "ImportHistory.fieldAccount": "الحساب",
+  "ImportHistory.fieldAccountIban": "رقم IBAN للحساب",
+  "ImportHistory.fieldAccountType": "نوع الحساب",
+  "ImportHistory.fieldToAccount": "إلى الحساب",
+  "ImportHistory.fieldToAccountIban": "رقم IBAN للحساب المستلم",
+  "ImportHistory.fieldToAccountType": "نوع الحساب المستلم",
+  "ImportHistory.fieldForeignAmount": "المبلغ بعملة أخرى",
+  "ImportHistory.fieldForeignCurrency": "العملة الأخرى",
+  "ImportHistory.fieldDescription": "الوصف",
+  "ImportHistory.fieldNotes": "الملاحظات",
+  "ImportHistory.fieldLine": "السطر في ملف التصدير",
+  "ImportHistory.submit": {
+    "zero": "استيراد {count} سجل",
+    "one": "استيراد سجل واحد",
+    "two": "استيراد سجلين",
+    "few": "استيراد {count} سجلات",
+    "many": "استيراد {count} سجلًا",
+    "other": "استيراد {count} سجل",
+  },
+  "ImportHistory.committing": {
+    "zero": "جارٍ استيراد {count} سجل…",
+    "one": "جارٍ استيراد سجل واحد…",
+    "two": "جارٍ استيراد سجلين…",
+    "few": "جارٍ استيراد {count} سجلات…",
+    "many": "جارٍ استيراد {count} سجلًا…",
+    "other": "جارٍ استيراد {count} سجل…",
+  },
+  "ImportHistory.committingUncounted": "جارٍ استيراد السجلات…",
+  "ImportHistory.committed": {
+    "zero": "تم استيراد {count} سجل",
+    "one": "تم استيراد سجل واحد",
+    "two": "تم استيراد سجلين",
+    "few": "تم استيراد {count} سجلات",
+    "many": "تم استيراد {count} سجلًا",
+    "other": "تم استيراد {count} سجل",
+  },
+  "ImportHistory.undoTitle": {
+    "zero": "حذف {count} سجل من هذا الاستيراد؟",
+    "one": "حذف السجل الوحيد من هذا الاستيراد؟",
+    "two": "حذف السجلين من هذا الاستيراد؟",
+    "few": "حذف {count} سجلات من هذا الاستيراد؟",
+    "many": "حذف {count} سجلًا من هذا الاستيراد؟",
+    "other": "حذف {count} سجل من هذا الاستيراد؟",
+  },
+  "ImportHistory.undoText": {
+    "zero":
+      "تنتقل إلى المعاملات المحذوفة، حيث يمكن لأي عضو في المجموعة استعادتها خلال {count} يوم. وتُحذف أيضًا الحسابات والفئات التي أضافها هذا الاستيراد، إلا إذا استخدمتها منذ ذلك الحين.",
+    "one":
+      "تنتقل إلى المعاملات المحذوفة، حيث يمكن لأي عضو في المجموعة استعادتها خلال يوم واحد. وتُحذف أيضًا الحسابات والفئات التي أضافها هذا الاستيراد، إلا إذا استخدمتها منذ ذلك الحين.",
+    "two":
+      "تنتقل إلى المعاملات المحذوفة، حيث يمكن لأي عضو في المجموعة استعادتها خلال يومين. وتُحذف أيضًا الحسابات والفئات التي أضافها هذا الاستيراد، إلا إذا استخدمتها منذ ذلك الحين.",
+    "few":
+      "تنتقل إلى المعاملات المحذوفة، حيث يمكن لأي عضو في المجموعة استعادتها خلال {count} أيام. وتُحذف أيضًا الحسابات والفئات التي أضافها هذا الاستيراد، إلا إذا استخدمتها منذ ذلك الحين.",
+    "many":
+      "تنتقل إلى المعاملات المحذوفة، حيث يمكن لأي عضو في المجموعة استعادتها خلال {count} يومًا. وتُحذف أيضًا الحسابات والفئات التي أضافها هذا الاستيراد، إلا إذا استخدمتها منذ ذلك الحين.",
+    "other":
+      "تنتقل إلى المعاملات المحذوفة، حيث يمكن لأي عضو في المجموعة استعادتها خلال {count} يوم. وتُحذف أيضًا الحسابات والفئات التي أضافها هذا الاستيراد، إلا إذا استخدمتها منذ ذلك الحين.",
+  },
+  "ImportHistory.undoConfirm": {
+    "zero": "حذف {count} سجل",
+    "one": "حذف سجل واحد",
+    "two": "حذف سجلين",
+    "few": "حذف {count} سجلات",
+    "many": "حذف {count} سجلًا",
+    "other": "حذف {count} سجل",
+  },
+  "ImportHistory.undone":
+    "حُذفت سجلات هذا الاستيراد. وتبقى الحسابات والفئات التي استخدمتها منذ ذلك الحين.",
+  "ImportHistory.viewerTitle": "لا يمكنك استيراد السجل هنا",
+  "Accounts.importHistory": "الاستيراد من تطبيق آخر…",
+  "Accounts.importHistoryEmpty": "أو استورد سجلك من تطبيق آخر",
+  "Search.importHistory": "الاستيراد من تطبيق آخر",
   "GroupInvitations.viewersOnly":
     "في خطة هذه المجموعة، لا تضيف الدعوات إلا قرّاء. انتقل إلى خطة مدفوعة لتدعو محررين ومسؤولين أيضًا.",
   "GroupInvitations.copyNow": "انسخ هذا الرابط الآن، فلن تراه مرة أخرى.",
@@ -1973,6 +2078,7 @@ export default {
     "other": "بانتظار Telegram… يعمل الرمز مرة واحدة، لمدة {count} دقيقة.",
   },
   "ProfileView.codeMissing": "أدخل الرمز من تطبيق المصادقة",
+  "ProfileView.nameInvalid": "استخدم من 1 إلى {max} حرفًا في سطر واحد، دون أحرف مخفية.",
   "ProfileView.telegramLinked": "تم ربط Telegram",
   "ProfileView.telegramLinkedBody": "تصلك إشعاراتك الآن على Telegram.",
   "ProfileView.switched": "سجّلت الدخول إلى حساب المستخدم الخاص بك",
@@ -2300,6 +2406,7 @@ export default {
   "Tags.actions": "إجراءات {name}",
   "Tags.editTag": "تعديل الوسم",
   "Tags.deleteTag": "حذف الوسم",
+  "Tags.deleting": "جارٍ الحذف…",
   "Tags.deleteTitle": "حذف الوسم «{name}»؟",
   "Tags.cancel": "إلغاء",
   "TagToasts.deletedTitle": "حُذف الوسم",
@@ -2555,6 +2662,10 @@ export default {
   "AuthScreen.invitedSignIn": "سجّل الدخول لترى الدعوة وتنضم.",
   "AuthScreen.invitedSignUp":
     "أنشئ حسابًا لترى الدعوة وتنضم. لديك حساب بالفعل؟ سجّل الدخول بدلًا من ذلك.",
+  "AuthScreen.inviteOnlyTitle": "تحتاج إلى دعوة",
+  "AuthScreen.inviteOnly":
+    "إنشاء حساب على هذا الخادم متاح بدعوة فقط. اطلب من أحد الأعضاء أن يرسل لك رابط دعوة.",
+  "AuthScreen.signIn": "تسجيل الدخول",
   "AuthScreen.loginOrUsername": "البريد الإلكتروني أو اسم المستخدم",
   "AuthScreen.email": "البريد الإلكتروني",
   "AuthScreen.signInTitle": "مرحبًا بعودتك",
@@ -2799,6 +2910,7 @@ export default {
   "AccountsTotal.split": "الأصول {assets} · الديون {debts}",
   "Accounts.valueAsOf": "القيمة في {date}",
   "Accounts.balanceAsOf": "الرصيد في {date}",
+  "Accounts.balanceTooLarge": "أكبر من أن يُعرض",
   "Accounts.updateValue": "تحديث القيمة…",
   "Accounts.updateBalance": "تحديث الرصيد…",
   "AccountEditor.valueSummary": "القيمة {amount} · في {date}",
@@ -2808,6 +2920,7 @@ export default {
   "AccountEditor.assetHint": "ما يساويه اليوم. يمكنك تحديث القيمة في أي وقت.",
   "AccountValue.titleAsset": "تحديث القيمة",
   "AccountValue.titleLiability": "تحديث الرصيد",
+  "AccountValue.close": "إغلاق",
   "AccountValue.assetHint": "ما يساويه اليوم. يتغير الرصيد فقط: لا يُسجَّل دخل ولا مصروف.",
   "AccountValue.liabilityHint":
     "ما عليك من دَين مبلغ سالب، مثل −1200. يتغير الرصيد فقط: لا يُسجَّل دخل ولا مصروف.",
@@ -2913,6 +3026,24 @@ export default {
     "many": "و{count} فئة أخرى",
     "other": "و{count} فئة أخرى",
   },
+  "MoneyWidgets.monthTitle": "مصروفات هذا الشهر",
+  "MoneyWidgets.monthLoading": "جارٍ تحميل مصروفات هذا الشهر…",
+  "MoneyWidgets.monthError": "تعذّر تحميل مصروفات هذا الشهر.",
+  "MoneyWidgets.monthEmpty": "لا مصروفات في هذا الشهر حتى الآن",
+  "MoneyWidgets.monthSoFar": "حتى {date} أنفقت {amount}.",
+  "MoneyWidgets.monthLess":
+    "حتى {date} أنفقت {amount}، أي أقل بمقدار {difference} مما أنفقته حتى {previous}.",
+  "MoneyWidgets.monthMore":
+    "حتى {date} أنفقت {amount}، أي أكثر بمقدار {difference} مما أنفقته حتى {previous}.",
+  "MoneyWidgets.monthSame":
+    "حتى {date} أنفقت {amount}، وهو المبلغ نفسه الذي أنفقته حتى {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "حتى {date} أنفقت {amount}، أي أقل بمقدار {difference} مما أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthMoreWhole":
+    "حتى {date} أنفقت {amount}، أي أكثر بمقدار {difference} مما أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthSameWhole":
+    "حتى {date} أنفقت {amount}، وهو المبلغ نفسه الذي أنفقته في شهر {month} كله.",
+  "MoneyWidgets.monthDay": "يوم الشهر",
   "BudgetWidgets.title": "الميزانيات",
   "BudgetWidgets.loading": "جارٍ تحميل الميزانيات…",
   "BudgetWidgets.error": "تعذّر تحميل الميزانيات.",
@@ -2945,6 +3076,28 @@ export default {
       "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
     "other":
       "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار {amount}، و{more} غيرها فوق الحد أيضًا.",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "zero": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "one": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "two": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "few": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "many": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+    "other": "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}.",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "zero":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "one":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "two":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "few":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "many":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
+    "other":
+      "ضمن الحد {onTrack} من {count}؛ تجاوزت {category} حدها بمقدار حوالي {amount}، و{more} غيرها فوق الحد أيضًا.",
   },
   "BudgetWidgets.none": "لا توجد ميزانيات لشهر {month}.",
   "BudgetWidgets.setLink": "تعيين ميزانية",
@@ -3117,6 +3270,15 @@ export default {
   "Budgets.removeLimitOn": "إزالة حد {name}",
   "Budgets.meterOver": "{over} فوق الحد",
   "Budgets.meterValueTextOver": "{used} من {limit}، {over} فوق الحد",
+  "Budgets.spentAbout": "المُنفَق حوالي {amount}",
+  "Budgets.meterLeftAbout": "المتبقي حوالي {left}",
+  "Budgets.meterNearAbout": "قريب من الحد، المتبقي حوالي {left}",
+  "Budgets.meterOverAbout": "حوالي {over} فوق الحد",
+  "Budgets.meterValueTextAbout": "حوالي {used} من {limit}، {percent}، المتبقي حوالي {left}",
+  "Budgets.meterValueTextNearAbout":
+    "حوالي {used} من {limit}، {percent}، قريب من الحد، المتبقي حوالي {left}",
+  "Budgets.meterValueTextReachedAbout": "حوالي {used} من {limit}، تم بلوغ الحد",
+  "Budgets.meterValueTextOverAbout": "حوالي {used} من {limit}، حوالي {over} فوق الحد",
   "BudgetDialog.title": "حد {name}",
   "BudgetDialog.amount": "الحد الشهري",
   "BudgetDialog.hint":
@@ -3541,6 +3703,14 @@ export default {
   "Transactions.transfers": "التحويلات",
   "Search.newTransfer": "تحويل جديد",
   "Search.importStatement": "استيراد كشف حساب",
+  "Transfers.count": {
+    "zero": "لا تحويلات",
+    "one": "تحويل واحد",
+    "two": "تحويلان",
+    "few": "{count} تحويلات",
+    "many": "{count} تحويلًا",
+    "other": "{count} تحويل",
+  },
   "Transfers.new": "تحويل جديد",
   "Transfers.empty": "لا توجد تحويلات في هذه التواريخ",
   "Transfers.emptyHint": "التحويل ينقل المال بين حسابين من حساباتك، مثل سحب نقد من بطاقة.",

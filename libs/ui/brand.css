@@ -104,17 +104,10 @@
 /* Pursekin's one hue, a deep blue at 262° (`#1853c6`), in every app: the one preact-components'
    docs/design-language.md keeps for Pursekin. `--color-accent` is set too, so the dark palette, ink
    included, draws its buttons, rings and selected states from the same blue. The admin app differs
-   from the product only by the "Admin" badge beside the mark. */
+   from the product only by the "Admin" badge beside the mark. The link and focus-ring tone,
+   `--color-primary-muted`, is the library's, derived from this accent in every palette: set it
+   here and the dark palette's links turn this dark blue too, below 4.5:1 on its surfaces. */
 :root {
   --color-primary: oklch(0.48 0.19 262);
   --color-accent: oklch(0.48 0.19 262);
-}
-
-/* The light palette's focus ring of form fields and its link tone, `--color-primary-muted`, is a
-   fixed purple in the library's tokens. In the tokens' own layer, so ink's dark value, step 400 of
-   the same blue, still wins under `.dark`. */
-@layer theme.preact-tokens {
-  :root {
-    --color-primary-muted: var(--color-accent);
-  }
 }

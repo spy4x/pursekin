@@ -333,6 +333,7 @@ export default {
   "Import.file": "ファイル",
   "Import.fileHint":
     "{types} ファイル、{size} MB・{rows} 行まで。1 行目に列名を書くこともできます。",
+  "Import.fileHintNoHeader": "{types} ファイル、{size} MB・{rows} 行まで。",
   "Import.optionsFirst": "先に上の項目を入力してください。",
   "Import.browse": "ファイルを選択",
   "Import.tooLarge": "{name} は {size} MB を超えています。",
@@ -343,12 +344,17 @@ export default {
   "Import.statusReading": "読み込み中",
   "Import.statusReady": "列の対応付け待ち",
   "Import.statusFailed": "失敗",
+  "Import.statusNeedsInput": "入力待ち",
   "Import.statusCommitting": "インポート中",
   "Import.statusCommitted": "インポート済み",
   "Import.statusUndone": "取り消し済み",
   "Import.reading": "{file} を読み込み中…",
   "Import.readFailed": "このファイルを読み込めませんでした",
   "Import.chooseAnother": "別のファイルを選択",
+  "Import.needsInput": "このファイルには追加の情報が必要です",
+  "Import.needsInputCode": "回答するまでファイルを読み込めません。理由: {reason}",
+  "Import.readAgain": "もう一度読み込む",
+  "Import.readingAgain": "もう一度読み込んでいます…",
   "Import.match": "列を対応付けてください",
   "Import.checked": {
     "other": "{count} 行のうち {valid} 行をインポートできます。",
@@ -481,6 +487,70 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "既定のカテゴリ",
   "ImportStatement.transferWith": "{account}との振替",
   "ImportStatement.transferUnknown": "振替として保存",
+  "ImportStatement.describeColumns":
+    "Pursekinはこの銀行の列をまだ知りません。どの列に何が入っているかを選んでください。選んだ内容はグループに保存され、同じ列のファイルは次回から確認なしで読み込まれます。",
+  "ImportStatement.fieldMoneyOut": "出金",
+  "ImportStatement.fieldMoneyIn": "入金",
+  "ImportStatement.fieldBalance": "残高",
+  "ImportStatement.amountsIn": "金額の列",
+  "ImportStatement.amountsOne": "1列",
+  "ImportStatement.amountsTwo": "2列",
+  "ImportStatement.dateOrder": "日付の順序",
+  "ImportStatement.numberFormat": "数値の形式",
+  "ImportStatement.rowBadDate": "「{value}」は選んだ日付の順序では日付として読めません。",
+  "ImportStatement.rowBadAmount": "「{value}」は数値ではありません。数値の形式を確認してください。",
+  "ImportStatement.rowNoAmount": "出金と入金がどちらも空です。",
+  "ImportStatement.rowBothAmounts":
+    "出金と入金の両方に値があります。1行に入るのはどちらか一方だけです。",
+  "ImportHistory.title": "ほかのアプリからインポート",
+  "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
+  "ImportHistory.exportFirefly": "取引の CSV エクスポート",
+  "ImportHistory.exportYnab": "レジスターの CSV、または「Export budget」の zip",
+  "ImportHistory.exportActual": "「Export data」の zip",
+  "ImportHistory.exportCsv": "CSV エクスポート",
+  "ImportHistory.currency": "エクスポートの通貨",
+  "ImportHistory.currencyHint":
+    "通貨が書かれていない YNAB または Actual Budget のエクスポートの場合だけ指定します。空欄のままなら世帯のメイン通貨になります。Firefly III、Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney は行ごとに通貨を記録しています。",
+  "ImportHistory.newRecord": "新規：{name}",
+  "ImportHistory.fieldKind": "種類",
+  "ImportHistory.fieldWholeAmount": "金額（全体）",
+  "ImportHistory.fieldAccount": "口座",
+  "ImportHistory.fieldAccountIban": "口座の IBAN",
+  "ImportHistory.fieldAccountType": "口座の種類",
+  "ImportHistory.fieldToAccount": "振替先の口座",
+  "ImportHistory.fieldToAccountIban": "振替先口座の IBAN",
+  "ImportHistory.fieldToAccountType": "振替先口座の種類",
+  "ImportHistory.fieldForeignAmount": "外貨の金額",
+  "ImportHistory.fieldForeignCurrency": "外貨",
+  "ImportHistory.fieldDescription": "説明",
+  "ImportHistory.fieldNotes": "メモ",
+  "ImportHistory.fieldLine": "エクスポートの行",
+  "ImportHistory.submit": {
+    "other": "{count}件の記録をインポート",
+  },
+  "ImportHistory.committing": {
+    "other": "{count}件の記録をインポート中…",
+  },
+  "ImportHistory.committingUncounted": "記録をインポート中…",
+  "ImportHistory.committed": {
+    "other": "{count}件の記録をインポートしました",
+  },
+  "ImportHistory.undoTitle": {
+    "other": "このインポートの{count}件の記録を削除しますか？",
+  },
+  "ImportHistory.undoText": {
+    "other":
+      "削除した取引に移動し、グループのメンバーなら誰でも{count}日間は元に戻せます。このインポートで追加された口座とカテゴリも、その後使っていなければ削除されます。",
+  },
+  "ImportHistory.undoConfirm": {
+    "other": "{count}件を削除",
+  },
+  "ImportHistory.undone":
+    "このインポートの記録を削除しました。その後使った口座とカテゴリは残ります。",
+  "ImportHistory.viewerTitle": "ここでは履歴をインポートできません",
+  "Accounts.importHistory": "ほかのアプリからインポート…",
+  "Accounts.importHistoryEmpty": "またはほかのアプリから履歴をインポート",
+  "Search.importHistory": "ほかのアプリからインポート",
   "GroupInvitations.viewersOnly":
     "このグループのプランでは、招待で追加できるのは閲覧者のみです。編集者や管理者も招待するには、有料プランにアップグレードしてください。",
   "GroupInvitations.copyNow": "今すぐこのリンクをコピーしてください。二度と表示されません。",
@@ -1591,6 +1661,7 @@ export default {
     "other": "Telegramからの応答を待っています…コードは1回だけ、{count}分間有効です。",
   },
   "ProfileView.codeMissing": "認証アプリのコードを入力してください",
+  "ProfileView.nameInvalid": "改行や不可視文字を含めず、1〜{max}文字で入力してください。",
   "ProfileView.telegramLinked": "Telegramと連携しました",
   "ProfileView.telegramLinkedBody": "今後、通知はTelegramに届きます。",
   "ProfileView.switched": "自分のアカウントにログインしました",
@@ -1870,6 +1941,7 @@ export default {
   "Tags.actions": "{name}の操作",
   "Tags.editTag": "タグを編集",
   "Tags.deleteTag": "タグを削除",
+  "Tags.deleting": "削除しています…",
   "Tags.deleteTitle": "タグ「{name}」を削除しますか？",
   "Tags.cancel": "キャンセル",
   "TagToasts.deletedTitle": "タグを削除しました",
@@ -2079,6 +2151,10 @@ export default {
   "AuthScreen.invitedSignIn": "ログインして招待を確認し、参加してください。",
   "AuthScreen.invitedSignUp":
     "アカウントを作成して招待を確認し、参加してください。すでにアカウントをお持ちの場合は、ログインしてください。",
+  "AuthScreen.inviteOnlyTitle": "招待が必要です",
+  "AuthScreen.inviteOnly":
+    "このサーバーでは、招待された方のみ新規登録できます。メンバーに招待リンクを送ってもらってください。",
+  "AuthScreen.signIn": "ログイン",
   "AuthScreen.loginOrUsername": "メールアドレスまたはユーザー名",
   "AuthScreen.email": "メールアドレス",
   "AuthScreen.signInTitle": "おかえりなさい",
@@ -2308,6 +2384,7 @@ export default {
   "AccountsTotal.split": "資産 {assets} · 負債 {debts}",
   "Accounts.valueAsOf": "{date}時点の評価額",
   "Accounts.balanceAsOf": "{date}時点の残高",
+  "Accounts.balanceTooLarge": "大きすぎて表示できません",
   "Accounts.updateValue": "評価額を更新…",
   "Accounts.updateBalance": "残高を更新…",
   "AccountEditor.valueSummary": "評価額 {amount} · {date}時点",
@@ -2317,6 +2394,7 @@ export default {
   "AccountEditor.assetHint": "今日の価値です。評価額はいつでも更新できます。",
   "AccountValue.titleAsset": "評価額を更新",
   "AccountValue.titleLiability": "残高を更新",
+  "AccountValue.close": "閉じる",
   "AccountValue.assetHint": "今日の価値です。残高だけが変わり、収入や支出は記録されません。",
   "AccountValue.liabilityHint":
     "借りている分はマイナスで入力します（例：−1,200）。残高だけが変わり、収入や支出は記録されません。",
@@ -2397,6 +2475,22 @@ export default {
   "MoneyWidgets.categoriesMore": {
     "other": "ほか{count}件のカテゴリ",
   },
+  "MoneyWidgets.monthTitle": "今月の支出",
+  "MoneyWidgets.monthLoading": "今月の支出を読み込んでいます…",
+  "MoneyWidgets.monthError": "今月の支出を読み込めませんでした。",
+  "MoneyWidgets.monthEmpty": "今月の支出はまだありません",
+  "MoneyWidgets.monthSoFar": "{date}までの支出は{amount}です。",
+  "MoneyWidgets.monthLess":
+    "{date}までの支出は{amount}で、{previous}までより{difference}少なくなっています。",
+  "MoneyWidgets.monthMore":
+    "{date}までの支出は{amount}で、{previous}までより{difference}多くなっています。",
+  "MoneyWidgets.monthSame": "{date}までの支出は{amount}で、{previous}までと同じです。",
+  "MoneyWidgets.monthLessWhole":
+    "{date}までの支出は{amount}で、{month}全体より{difference}少なくなっています。",
+  "MoneyWidgets.monthMoreWhole":
+    "{date}までの支出は{amount}で、{month}全体より{difference}多くなっています。",
+  "MoneyWidgets.monthSameWhole": "{date}までの支出は{amount}で、{month}全体と同じです。",
+  "MoneyWidgets.monthDay": "日",
   "BudgetWidgets.title": "予算",
   "BudgetWidgets.loading": "予算を読み込み中…",
   "BudgetWidgets.error": "予算を読み込めませんでした。",
@@ -2409,6 +2503,13 @@ export default {
   "BudgetWidgets.moreOver": {
     "other":
       "{count}件中{onTrack}件が上限内。{category}が{amount}超過、ほか{more}件も超過しています。",
+  },
+  "BudgetWidgets.oneOverAbout": {
+    "other": "{count}件中{onTrack}件が上限内。{category}が約{amount}超過しています。",
+  },
+  "BudgetWidgets.moreOverAbout": {
+    "other":
+      "{count}件中{onTrack}件が上限内。{category}が約{amount}超過、ほか{more}件も超過しています。",
   },
   "BudgetWidgets.none": "{month}の予算はありません。",
   "BudgetWidgets.setLink": "予算を設定",
@@ -2573,6 +2674,14 @@ export default {
   "Budgets.removeLimitOn": "{name}の上限を削除",
   "Budgets.meterOver": "上限を {over} 超過",
   "Budgets.meterValueTextOver": "{limit} 中 {used}、上限を {over} 超過",
+  "Budgets.spentAbout": "使った額 約{amount}",
+  "Budgets.meterLeftAbout": "残り約{left}",
+  "Budgets.meterNearAbout": "上限間近、残り約{left}",
+  "Budgets.meterOverAbout": "上限を約{over}超過",
+  "Budgets.meterValueTextAbout": "{limit} 中 約{used}、{percent}、残り約{left}",
+  "Budgets.meterValueTextNearAbout": "{limit} 中 約{used}、{percent}、上限間近、残り約{left}",
+  "Budgets.meterValueTextReachedAbout": "{limit} 中 約{used}、上限に達しました",
+  "Budgets.meterValueTextOverAbout": "{limit} 中 約{used}、上限を約{over}超過",
   "BudgetDialog.title": "{name}の上限",
   "BudgetDialog.amount": "毎月の上限",
   "BudgetDialog.hint":
@@ -2922,6 +3031,9 @@ export default {
   "Transactions.transfers": "振替",
   "Search.newTransfer": "新しい振替",
   "Search.importStatement": "明細をインポート",
+  "Transfers.count": {
+    "other": "振替{count}件",
+  },
   "Transfers.new": "新しい振替",
   "Transfers.empty": "この期間の振替はありません",
   "Transfers.emptyHint":

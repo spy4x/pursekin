@@ -1,0 +1,547 @@
+/**
+ * How the bank statement kind reads a file (`docs/imports.md`, "The bank statement kind"): its
+ * format by content, a CSV through a built-in profile, the household's saved format for its header
+ * or the person's answer to {@link MAP_COLUMNS}, then the balance check; and the saved formats
+ * themselves. Every refusal is in words that name lines, never the file's text, since the admin
+ * panel shows why an import failed.
+ *
+ * @module
+ */
+import type postgres from "postgres"
+import { type } from "arktype"
+import { IMPORT_INPUT_PAYLOAD_MAX_BYTES, ImportError, ImportStatus } from "@domain/imports"
+import { BANK_STATEMENT_IMPORT_KIND, type ColumnQuestion, MAP_COLUMNS } from "@domain/transactions"
+import {
+  type BalanceFailure,
+  builtInProfiles,
+  detectFormat,
+  foldHeader,
+  guessProfile,
+  matchProfile,
+  type ParsedStatement,
+  readStatement,
+  StatementError,
+  type StatementFormat,
+  type StatementProfile,
+  statementProfile,
+  verifyStatement,
+} from "@spy4x/bank-statements"
+import {
+  type CsvDelimiter,
+  decodeTextFile,
+  parseCsv,
+  sniffCsv,
+  type TextFileEncoding,
+} from "@spy4x/platform/universal/csv"
+import { detectNumberFormat, NEGATIVE_STYLES } from "@spy4x/platform/universal/money"
+import { err, ok, type Result } from "@spy4x/platform/universal/result"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { DATE_PATTERNS, type DatePattern } from "@spy4x/time/date"
+import { encodeHex } from "@std/encoding/hex"
+import {
+  type ImportNeedsInput,
+  type ImportReadContext,
+  needsInput,
+} from "@server/imports/import-kind.ts"
+import type { StatementOptions } from "./statement-import.ts"
+import { aiReadPrompt, maskedSampleOf } from "./statement-ai-read.ts"
+
+/**
+ * QIF names no currency, and the read job does not know the account yet. Its amounts are read in
+ * a currency with four decimals, the most ISO 4217 has, so nothing is lost; the check reads them
+ * again in the account's currency and refuses digits that currency lacks.
+ */
+const QIF_READ_CURRENCY = `CLF`
+
+/** The most lines a refusal names. */
+const LINES_NAMED = 10
+
+export { MAP_COLUMNS }
+
+/** A 0-based column in an answer, as text: below 1,000, as a statement profile takes. */
+const COLUMN = /^(0|[1-9][0-9]{0,2})$/
+
+/** How much of a CSV file the format check, the question and the header key read. */
+const SAMPLE_BYTES = 65_536
+
+/** The upload options of an answer to {@link MAP_COLUMNS}, all optional, as `readOptions` takes them. */
+export const COLUMN_OPTIONS = {
+  /** The SHA-256 of a CSV's folded header row, in lower-case hex. */
+  "headerKey?": /^[0-9a-f]{64}$/,
+  "dateColumn?": COLUMN,
+  "datePattern?": type.enumerated(...DATE_PATTERNS),
+  "amountColumn?": COLUMN,
+  "debitColumn?": COLUMN,
+  "creditColumn?": COLUMN,
+  "payeeColumn?": COLUMN,
+  "memoColumn?": COLUMN,
+  "balanceColumn?": COLUMN,
+  "decimalMark?": `'.' | ','`,
+  /** The 1-based line of the header, when it is not the asked one; at most 99,999. */
+  "headerLine?": /^[1-9][0-9]{0,4}$/,
+  /** `ai` when the columns came from the AI read (`statement.aiSend`), not from the person. */
+  "learnedBy?": `'ai'`,
+} as const
+
+const columnAnswer = type(COLUMN_OPTIONS)
+
+/** The option keys of an answer to {@link MAP_COLUMNS}. */
+export const COLUMN_KEYS = [
+  `headerKey`,
+  `dateColumn`,
+  `datePattern`,
+  `amountColumn`,
+  `debitColumn`,
+  `creditColumn`,
+  `payeeColumn`,
+  `memoColumn`,
+  `balanceColumn`,
+  `decimalMark`,
+  `headerLine`,
+  `learnedBy`,
+] as const
+
+/** Which column of a CSV holds what, as a person answered {@link MAP_COLUMNS}. Columns are 0-based. */
+export interface ColumnMapping {
+  /** The header key of the file it answers; a file with another header never reads by it. */
+  headerKey: string
+  date: number
+  datePattern: DatePattern
+  amount: { column: number } | { debit: number; credit: number }
+  payee?: number
+  memo?: number
+  balance?: number
+  /** The decimal mark of the amounts; detected from the rows when left out. */
+  decimalMark?: `.` | `,`
+  /** The 1-based line of the header; the asked layout's when left out. */
+  headerLine?: number
+  /** The columns came from the AI read; the saved format says so. */
+  learnedByAi?: true
+}
+
+/**
+ * Reads a statement file: its format by content; a CSV through the built-in profile whose header
+ * it matches in full, else through the household's saved format or the person's answer for its
+ * header ({@link csvProfile}), else the read asks for its columns; then the balance check.
+ */
+export async function readStatementFile(
+  bytes: Uint8Array,
+  context: ImportReadContext,
+): Promise<Result<{ statement: ParsedStatement }, string> | ImportNeedsInput> {
+  const format = detectFormat(bytes)
+  if (format === `pdf`) {
+    return err(`PDF statements cannot be imported yet. ${FORMATS}`)
+  }
+  if (format === `unknown`) return err(`The file is not a bank statement. ${FORMATS}`)
+  let profile
+  let askAgain: ((problem: string) => Result<never, string> | ImportNeedsInput) | undefined
+  if (format === `csv`) {
+    const sample = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES)).text
+    profile = matchProfile(sample, builtInProfiles).find((match) => match.score === 1)?.profile
+    if (!profile) {
+      const chosen = await csvProfile(bytes, context)
+      if (`needsInput` in chosen || !chosen.ok) return chosen
+      ;({ profile, askAgain } = chosen.value)
+    }
+  }
+  let statement: ParsedStatement
+  try {
+    statement = readStatement(bytes, {
+      profile,
+      currency: QIF_READ_CURRENCY,
+      maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
+      maxRows: BANK_STATEMENT_IMPORT_KIND.maxRows,
+    })
+  } catch (error) {
+    if (error instanceof StatementError) return err(statementProblem(error, format))
+    throw error
+  }
+  const verification = verifyStatement(statement)
+  if (verification.status === `failed`) {
+    const problem = balanceProblem(verification.failures)
+    return askAgain ? askAgain(problem) : err(problem)
+  }
+  if (statement.rows.length === 0) return err(`The statement has no entries to import.`)
+  return ok({ statement })
+}
+
+/** The formats the kind reads, for a refusal. */
+const FORMATS = `Use a CSV, OFX, QIF, CAMT.053 or MT940 export from the bank.`
+
+/** What a column choice reads of a CSV: its header row and the rows after it, in the sample. */
+export interface CsvLayout {
+  header: string[]
+  /** The rows after the header in the file's first {@link SAMPLE_BYTES}. */
+  rows: string[][]
+  delimiter: CsvDelimiter
+  /** The 1-based line of the header. */
+  headerLine: number
+  encoding: TextFileEncoding
+}
+
+/**
+ * The layout of a CSV file, read from its first {@link SAMPLE_BYTES}: the delimiter and header
+ * line `guessProfile` finds, or the sniffed delimiter and line 1 when it finds no profile, and
+ * that guess; the header on `line` instead when given. `null` when the sample is no CSV
+ * `parseCsv` reads, or has no `line`.
+ */
+function csvLayout(
+  bytes: Uint8Array,
+  currency: string,
+  line?: number,
+): { layout: CsvLayout; guess: StatementProfile | null } | null {
+  const decoded = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES))
+  // A sample cut inside a line ends at the last whole one.
+  const text = bytes.length > SAMPLE_BYTES
+    ? decoded.text.slice(0, decoded.text.lastIndexOf(`\n`) + 1)
+    : decoded.text
+  const guess = guessProfile(text, currency)
+  const delimiter = guess?.delimiter ?? sniffCsv(text).delimiter
+  const headerLine = line ?? guess?.headerLine ?? 1
+  const parsed = parseCsv(text.split(`\n`).slice(headerLine - 1).join(`\n`), { delimiter })
+  if (!parsed.ok || parsed.value.length === 0) return null
+  const [header, ...rows] = parsed.value
+  return { layout: { header, rows, delimiter, headerLine, encoding: decoded.encoding }, guess }
+}
+
+/**
+ * The header key of a CSV: the SHA-256 of its header cells after `foldHeader` (case, width and
+ * spacing ignored) and its delimiter, as JSON so no cell can run into the next.
+ */
+async function headerKeyOf(layout: CsvLayout): Promise<string> {
+  const text = JSON.stringify([layout.delimiter, ...layout.header.map(foldHeader)])
+  const digest = await crypto.subtle.digest(`SHA-256`, new TextEncoder().encode(text))
+  return encodeHex(new Uint8Array(digest))
+}
+
+/**
+ * The profile a CSV no built-in profile reads goes through: the person's answer when it names this
+ * header, else the household's saved format for its header, else the question {@link MAP_COLUMNS}.
+ * A saved format reads in the import account's currency, since it was made for an account's, and
+ * comes with `askAgain`, the question with it as the guess, for a read it fails. Only the import's
+ * own household's formats are looked at.
+ */
+async function csvProfile(
+  bytes: Uint8Array,
+  context: ImportReadContext,
+): Promise<
+  | Result<{
+    profile: StatementProfile
+    askAgain?: (problem: string) => Result<never, string> | ImportNeedsInput
+  }, string>
+  | ImportNeedsInput
+> {
+  const options = context.options as StatementOptions | null
+  if (!options) return err(`Choose the account the statement belongs to.`)
+  const found = csvLayout(bytes, options.currency)
+  if (!found) return err(`The file is not a valid CSV statement.`)
+  const { layout, guess } = found
+  const headerKey = await headerKeyOf(layout)
+  if (options.columns?.headerKey === headerKey) {
+    const answered = answeredLayout(bytes, layout, options.columns, options.currency)
+    if (!answered.ok) return answered
+    return ok({ profile: statementFormat(options.columns, answered.value, options.currency) })
+  }
+  const [saved] = await context.tx<{ profile: unknown }[]>`
+    SELECT profile FROM statement_formats
+    WHERE group_id = ${context.groupId} AND header_key = ${headerKey}
+  `
+  const stored = saved ? statementProfile(saved.profile) : null
+  if (stored && !(stored instanceof type.errors)) {
+    // A format answered with a header below the key's line keeps that line; one whose header is
+    // the key's follows it, wherever this file has it.
+    const folded = layout.header.map(foldHeader)
+    const ownLine = stored.fingerprint.headers.length !== folded.length ||
+      stored.fingerprint.headers.some((cell, index) => cell !== folded[index])
+    const profile = {
+      ...stored,
+      headerLine: ownLine ? stored.headerLine : layout.headerLine,
+      currency: { code: options.currency },
+    }
+    return ok({
+      profile,
+      askAgain: (problem) => columnQuestion(layout, headerKey, profile, problem),
+    })
+  }
+  return columnQuestion(layout, headerKey, guess)
+}
+
+/**
+ * The layout an answer reads: the asked `layout`, or the sample read again with the header on the
+ * answer's line. Refused in words when the file has no such line or a chosen column is past it.
+ */
+function answeredLayout(
+  bytes: Uint8Array,
+  layout: CsvLayout,
+  columns: ColumnMapping,
+  currency: string,
+): Result<CsvLayout, string> {
+  const line = columns.headerLine ?? layout.headerLine
+  const chosen = line === layout.headerLine ? layout : csvLayout(bytes, currency, line)?.layout
+  if (!chosen) return err(`The chosen header line is past the end of the file.`)
+  if (columnsOf(columns).some((column) => column >= chosen.header.length)) {
+    return err(`A chosen column is past the end of the chosen header line.`)
+  }
+  return ok(chosen)
+}
+
+/**
+ * The question {@link MAP_COLUMNS}: the header key, the header's line and cells, as many of the
+ * first rows as keep the payload within {@link IMPORT_INPUT_PAYLOAD_MAX_BYTES} as JSON, and a
+ * guess as an answer (`guessProfile`'s, or the saved format's), or `null`; with `problem`, the
+ * words why the saved format failed. Only cells of the file, which the uploader already has. A
+ * header that alone is past the cap is refused in words.
+ */
+function columnQuestion(
+  layout: CsvLayout,
+  headerKey: string,
+  guess: StatementProfile | null,
+  problem?: string,
+): Result<never, string> | ImportNeedsInput {
+  const payload: ColumnQuestion & { rows: string[][] } = {
+    headerKey,
+    headerLine: layout.headerLine,
+    header: layout.header,
+    rows: [],
+    guess: guess && answerOf(guess, headerKey),
+    ...(problem ? { problem } : {}),
+  }
+  const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength
+  let size = bytes(payload)
+  if (size > IMPORT_INPUT_PAYLOAD_MAX_BYTES) {
+    return err(
+      `This CSV file's header is too long to choose its columns. ` +
+        `Export the statement as OFX, QIF, CAMT.053 or MT940 if the bank offers one.`,
+    )
+  }
+  for (const row of layout.rows) {
+    // Each row adds its JSON and, after the first, a comma.
+    const added = bytes(row) + (payload.rows.length > 0 ? 1 : 0)
+    if (size + added > IMPORT_INPUT_PAYLOAD_MAX_BYTES) break
+    payload.rows.push(row)
+    size += added
+  }
+  return needsInput(MAP_COLUMNS, payload)
+}
+
+/** A guessed or proposed profile as the option keys of an answer to {@link MAP_COLUMNS}. */
+export function answerOf(guess: StatementProfile, headerKey: string): Record<string, string> {
+  const answer: Record<string, string> = {
+    headerKey,
+    dateColumn: String(guess.date.column),
+    datePattern: guess.date.pattern,
+  }
+  if (`column` in guess.amount) answer.amountColumn = String(guess.amount.column)
+  else {
+    answer.debitColumn = String(guess.amount.debit)
+    answer.creditColumn = String(guess.amount.credit)
+  }
+  const optional = [
+    [`payeeColumn`, guess.payee],
+    [`memoColumn`, guess.description],
+    [`balanceColumn`, guess.balance],
+  ] as const
+  for (const [key, column] of optional) if (column !== undefined) answer[key] = String(column)
+  answer.decimalMark = guess.numberFormat.decimal
+  answer.headerLine = String(guess.headerLine)
+  return answer
+}
+
+/**
+ * The statement profile of a column choice for a CSV of `layout`, in `currency`: the amounts'
+ * number format is the first `detectNumberFormat` finds in the sample's amount and balance cells
+ * with the chosen decimal mark, else that mark with no grouping.
+ */
+export function statementFormat(
+  columns: ColumnMapping,
+  layout: CsvLayout,
+  currency: string,
+): StatementProfile {
+  const numeric = [
+    ...(`column` in columns.amount
+      ? [columns.amount.column]
+      : [columns.amount.debit, columns.amount.credit]),
+    ...(columns.balance === undefined ? [] : [columns.balance]),
+  ]
+  const cells = numeric.flatMap((column) => layout.rows.map((row) => row[column] ?? ``))
+  const numberFormat =
+    detectNumberFormat(cells).find((format) =>
+      columns.decimalMark === undefined || format.decimal === columns.decimalMark
+    ) ?? { decimal: columns.decimalMark ?? `.`, group: `` }
+  const profile: StatementProfile = {
+    id: uuidV7(),
+    name: `Columns chosen in Pursekin`,
+    encoding: layout.encoding,
+    delimiter: layout.delimiter,
+    headerLine: layout.headerLine,
+    date: { column: columns.date, pattern: columns.datePattern },
+    amount: columns.amount,
+    numberFormat,
+    negatives: [...NEGATIVE_STYLES],
+    currency: { code: currency },
+    fingerprint: {
+      headers: layout.header.map(foldHeader),
+      columns: layout.header.length,
+      delimiter: layout.delimiter,
+    },
+  }
+  if (columns.payee !== undefined) profile.payee = columns.payee
+  if (columns.memo !== undefined) profile.description = columns.memo
+  if (columns.balance !== undefined) profile.balance = columns.balance
+  return profile
+}
+
+/** Every column `columns` names. */
+function columnsOf(columns: ColumnMapping): number[] {
+  return [
+    columns.date,
+    ...(`column` in columns.amount
+      ? [columns.amount.column]
+      : [columns.amount.debit, columns.amount.credit]),
+    ...[columns.payee, columns.memo, columns.balance].filter((column) => column !== undefined),
+  ]
+}
+
+/**
+ * The column choice in checked options, `null` when they name no column. All or nothing: a choice
+ * needs the header key, the date column and pattern, and either an amount column or a debit and a
+ * credit column; each column is named once.
+ */
+export function columnMapping(parsed: typeof columnAnswer.infer): ColumnMapping | null {
+  if (!COLUMN_KEYS.some((key) => parsed[key] !== undefined)) return null
+  const { headerKey, dateColumn, datePattern, amountColumn, debitColumn, creditColumn } = parsed
+  const amount = amountColumn !== undefined && debitColumn === undefined &&
+      creditColumn === undefined
+    ? { column: Number(amountColumn) }
+    : amountColumn === undefined && debitColumn !== undefined && creditColumn !== undefined
+    ? { debit: Number(debitColumn), credit: Number(creditColumn) }
+    : null
+  if (headerKey === undefined || dateColumn === undefined || datePattern === undefined || !amount) {
+    throw new ImportError(
+      `INVALID_REQUEST`,
+      `Choose the date column, its date order, and an amount column or a debit and a credit column`,
+    )
+  }
+  const columns: ColumnMapping = { headerKey, date: Number(dateColumn), datePattern, amount }
+  if (parsed.payeeColumn !== undefined) columns.payee = Number(parsed.payeeColumn)
+  if (parsed.memoColumn !== undefined) columns.memo = Number(parsed.memoColumn)
+  if (parsed.balanceColumn !== undefined) columns.balance = Number(parsed.balanceColumn)
+  if (parsed.decimalMark !== undefined) columns.decimalMark = parsed.decimalMark
+  if (parsed.headerLine !== undefined) columns.headerLine = Number(parsed.headerLine)
+  if (parsed.learnedBy === `ai`) columns.learnedByAi = true
+  const named = columnsOf(columns)
+  if (new Set(named).size !== named.length) {
+    throw new ImportError(`INVALID_REQUEST`, `Each column can be chosen once`)
+  }
+  return columns
+}
+
+/**
+ * Refuses a column choice no import of the household asks for: one in `NEEDS_INPUT` for
+ * {@link MAP_COLUMNS} with the same header key. Every column must lie within its header, unless
+ * the choice names another header line: the read checks that line, as {@link answeredLayout}
+ * does. The options context names no import, so the header key finds it; another household's
+ * never counts.
+ */
+export async function assertColumnsAsked(
+  tx: postgres.TransactionSql,
+  groupId: string,
+  columns: ColumnMapping,
+): Promise<void> {
+  const [asked] = await tx<{ width: number; line: string | null }[]>`
+    SELECT jsonb_array_length(input_payload->'header') AS width,
+      input_payload->>'headerLine' AS line
+    FROM imports
+    WHERE group_id = ${groupId} AND kind = ${BANK_STATEMENT_IMPORT_KIND.id}
+      AND status = ${ImportStatus.NEEDS_INPUT} AND input_reason = ${MAP_COLUMNS}
+      AND input_payload->>'headerKey' = ${columns.headerKey}
+    LIMIT 1
+  `
+  if (!asked) {
+    throw new ImportError(`INVALID_REQUEST`, `No statement of the household asks for these columns`)
+  }
+  const otherLine = columns.headerLine !== undefined && String(columns.headerLine) !== asked.line
+  if (!otherLine && columnsOf(columns).some((column) => column >= asked.width)) {
+    throw new ImportError(`INVALID_REQUEST`, `A chosen column is not in the file`)
+  }
+}
+
+/**
+ * Saves the import's column choice as the household's format for its header, in the save's
+ * transaction: one row per household and header, the last save's profile kept. Built again from
+ * the stored file, as the read built it; a choice made for another header saves nothing. The
+ * saving member, `actorId`, becomes the format's author, for their data export.
+ */
+export async function saveFormat(
+  tx: postgres.TransactionSql,
+  importId: string,
+  groupId: string,
+  options: StatementOptions,
+  actorId: number,
+): Promise<void> {
+  const [stored] = await tx<{ file: Uint8Array | null }[]>`
+    SELECT file FROM imports WHERE id = ${importId} AND group_id = ${groupId}
+  `
+  const file = stored?.file
+  const found = file ? csvLayout(file, options.currency) : null
+  if (!file || !found || !options.columns) return
+  if (await headerKeyOf(found.layout) !== options.columns.headerKey) return
+  const answered = answeredLayout(file, found.layout, options.columns, options.currency)
+  if (!answered.ok) return
+  const profile = statementFormat(options.columns, answered.value, options.currency)
+  const learnedByAi = options.columns.learnedByAi === true
+  // What was sent, made again by the function that made it, so no row text is stored.
+  const sent = learnedByAi ? await aiReadPrompt(file, options.currency) : null
+  const maskedSample = sent === null ? null : maskedSampleOf(sent)
+  await tx`
+    INSERT INTO statement_formats
+      (id, group_id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample)
+    VALUES (${uuidV7()}, ${groupId}, ${options.columns.headerKey},
+      ${tx.json(profile as unknown as postgres.JSONValue)}, ${actorId}, ${learnedByAi},
+      ${maskedSample})
+    ON CONFLICT (group_id, header_key) DO UPDATE
+    SET profile = EXCLUDED.profile, updated_by_user_id = EXCLUDED.updated_by_user_id,
+      learned_by_ai = EXCLUDED.learned_by_ai, masked_sample = EXCLUDED.masked_sample,
+      updated_at = CURRENT_TIMESTAMP
+  `
+}
+
+/** Why a whole file was refused, in words that quote nothing from it. */
+function statementProblem(error: StatementError, format: StatementFormat): string {
+  switch (error.code) {
+    case `too-large`:
+      return `The statement holds more than ${BANK_STATEMENT_IMPORT_KIND.maxRows} entries ` +
+        `or is too deeply nested. Split it into smaller files.`
+    case `forbidden`:
+      return `The file declares XML entities, which Pursekin does not read.`
+    case `malformed`:
+      return `The file is not a valid ${FORMAT_NAMES[format]} statement.`
+    case `unsupported`:
+      return `Pursekin cannot read this ${FORMAT_NAMES[format]} statement: it may hold several ` +
+        `accounts or investments. Export one bank account at a time.`
+  }
+}
+
+const FORMAT_NAMES: Record<StatementFormat, string> = {
+  ofx: `OFX`,
+  qif: `QIF`,
+  camt053: `CAMT.053`,
+  mt940: `MT940`,
+  csv: `CSV`,
+  pdf: `PDF`,
+  unknown: `bank`,
+}
+
+/** A failed balance check in words: the lines that do not read or do not add up. */
+function balanceProblem(failures: readonly BalanceFailure[]): string {
+  const unread = failures.filter((failure) => failure.type === `row-error`)
+  const wrong = unread.length > 0 ? unread : failures
+  const lines = [...new Set(wrong.map((failure) => failure.line))].sort((a, b) => a - b)
+  const named = lines.slice(0, LINES_NAMED).join(`, `) +
+    (lines.length > LINES_NAMED ? ` and ${lines.length - LINES_NAMED} more` : ``)
+  const where = lines.length === 1 ? `line ${named}` : `lines ${named}`
+  return unread.length > 0
+    ? `The statement could not be read on ${where}.`
+    : `The statement's balances do not add up on ${where}. ` +
+      `Check that the file is the bank's own export, unchanged.`
+}

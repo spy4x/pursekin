@@ -2,7 +2,14 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { type } from "arktype"
 import { shiftMonth } from "@spy4x/time/date"
-import { BudgetBand, type BudgetMonth, type BudgetRow } from "@domain/budgets"
+import {
+  type ArchivedEnvelope,
+  BudgetBand,
+  type BudgetEnvelope,
+  BudgetMethod,
+  type BudgetMonth,
+  type BudgetRow,
+} from "@domain/budgets"
 import type { Ledger } from "@domain/transactions"
 import {
   buildInsightFacts,
@@ -23,12 +30,15 @@ const FOOD = "019a5b0e-1af5-7f04-8ae4-b1ee5d110001"
 const GROCERIES = "019a5b0e-1af5-7f04-8ae4-b1ee5d110002"
 const RENT = "019a5b0e-1af5-7f04-8ae4-b1ee5d110003"
 const FUN = "019a5b0e-1af5-7f04-8ae4-b1ee5d110004"
+/** An archived category: the insights read lists archived categories too. */
+const GIFTS = "019a5b0e-1af5-7f04-8ae4-b1ee5d110005"
 
 const CATEGORIES: InsightCategory[] = [
   { id: FOOD, name: "Food", parentId: null },
   { id: GROCERIES, name: "Groceries", parentId: FOOD },
   { id: RENT, name: "Rent", parentId: null },
   { id: FUN, name: "Fun", parentId: null },
+  { id: GIFTS, name: "Gifts", parentId: null },
 ]
 
 const LAST_MONTH = "2026-10"
@@ -89,11 +99,54 @@ function budgetRow(categoryId: string, limit: number, spending: number): BudgetR
     band: spending > limit ? BudgetBand.RED : BudgetBand.GREEN,
     percent: Math.floor((spending * 100) / limit),
     leftOut: [],
+    rateDate: null,
   } as BudgetRow
 }
 
 function budgetMonth(back: number, rows: BudgetRow[]): BudgetMonth {
-  return { month: monthBack(back), rows } as unknown as BudgetMonth
+  return { month: monthBack(back), rows, method: BudgetMethod.LIMITS } as unknown as BudgetMonth
+}
+
+/** An envelope with nothing moved in or out. */
+function envelope(
+  figures: Pick<BudgetEnvelope, `assigned` | `spent` | `available`>,
+): BudgetEnvelope {
+  return { movedIn: 0, movedOut: 0, ...figures }
+}
+
+/** A row of an envelope month: no limit, its envelope as given. */
+function envelopeRow(
+  categoryId: string,
+  parentId: string | null,
+  held: BudgetEnvelope,
+): BudgetRow {
+  return {
+    categoryId,
+    parentId,
+    limit: null,
+    source: null,
+    spending: held.spent,
+    currency: `EUR`,
+    band: null,
+    percent: null,
+    leftOut: [],
+    rateDate: null,
+    envelope: held,
+  } as BudgetRow
+}
+
+function envelopeMonth(
+  back: number,
+  rows: BudgetRow[],
+  archivedEnvelopes: ArchivedEnvelope[] = [],
+): BudgetMonth {
+  return {
+    month: monthBack(back),
+    rows,
+    method: BudgetMethod.ENVELOPES,
+    baseCurrency: `EUR`,
+    archivedEnvelopes,
+  } as unknown as BudgetMonth
 }
 
 function rule(overrides: Partial<InsightRecurringRule> = {}): InsightRecurringRule {
@@ -170,6 +223,61 @@ describe("the facts of a review", () => {
       ],
       filter: { categoryId: FUN, from: monthBack(5), to: monthBack(1) },
     }])
+  })
+
+  it("under envelopes finds no overrun when rollover covers spending past this month's assignment, even with a stale red limit", () => {
+    const covered = {
+      ...budgetRow(FUN, 10_000, 15_000),
+      envelope: envelope({ assigned: 10_000, spent: 15_000, available: 2_000 }),
+    }
+    const facts = buildInsightFacts({ ...EMPTY, budgets: [envelopeMonth(1, [covered])] })
+    expect(facts).toEqual([])
+  })
+
+  it("under envelopes reports an overspent envelope with nothing assigned, its limit what it held", () => {
+    const row = envelopeRow(FUN, null, envelope({ assigned: 0, spent: 3_000, available: -3_000 }))
+    const facts = buildInsightFacts({ ...EMPTY, budgets: [envelopeMonth(1, [row])] })
+    expect(facts.map((fact) => fact.kind === InsightFactKind.BUDGET_OVERRUN && fact.months))
+      .toEqual([[{ month: monthBack(1), spending: 3_000, limit: 0, currency: "EUR" }]])
+  })
+
+  it("under envelopes reports an overspent archived top-level envelope", () => {
+    const month = envelopeMonth(1, [], [{
+      categoryId: GIFTS,
+      parentId: null,
+      envelope: envelope({ assigned: 5_000, spent: 8_000, available: -1_000 }),
+    }])
+    const facts = buildInsightFacts({ ...EMPTY, budgets: [month] })
+    expect(facts.map((fact) => fact.kind === InsightFactKind.BUDGET_OVERRUN && fact)).toEqual([{
+      id: "f1",
+      kind: InsightFactKind.BUDGET_OVERRUN,
+      category: { id: GIFTS, name: "Gifts" },
+      months: [{ month: monthBack(1), spending: 8_000, limit: 7_000, currency: "EUR" }],
+      filter: { categoryId: GIFTS, from: monthBack(1), to: monthBack(1) },
+    }])
+  })
+
+  it("under envelopes counts an overspent child once, inside its listed parent's envelope", () => {
+    const facts = buildInsightFacts({
+      ...EMPTY,
+      budgets: [envelopeMonth(1, [
+        envelopeRow(FOOD, null, envelope({ assigned: 1_000, spent: 2_000, available: -1_000 })),
+        envelopeRow(GROCERIES, FOOD, envelope({ assigned: 0, spent: 2_000, available: -2_000 })),
+      ])],
+    })
+    expect(facts.map((fact) => fact.kind === InsightFactKind.BUDGET_OVERRUN && fact.category.id))
+      .toEqual([FOOD])
+  })
+
+  it("under envelopes finds no overrun in an envelope that is exactly empty or past the safe range", () => {
+    const facts = buildInsightFacts({
+      ...EMPTY,
+      budgets: [envelopeMonth(1, [
+        envelopeRow(FUN, null, envelope({ assigned: 1_000, spent: 1_000, available: 0 })),
+        envelopeRow(RENT, null, envelope({ assigned: 1_000, spent: 2_000, available: null })),
+      ])],
+    })
+    expect(facts).toEqual([])
   })
 
   it("costs a repeating expense over the next 365 days, and a month as a twelfth of it", () => {

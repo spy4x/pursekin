@@ -261,7 +261,7 @@ function Editor(props: Shown): JSX.Element {
   const noRateText = errors.noRate && converted
     ? t.t(`TransactionMessages.noRate`, {
       currency: value.currency!,
-      date: value.date,
+      date: dayLabel(value.date, locale),
       account: accountName,
       accountCurrency: accountCurrency!,
     })
@@ -269,7 +269,8 @@ function Editor(props: Shown): JSX.Element {
   const saved = transaction !== null && value.accountId === transaction.accountId &&
     value.currency === transaction.currency && value.amount === Math.abs(transaction.amount) &&
     value.date === transaction.date
-  const accountAmountHint = !converted
+  // With no rate, the error asks for the amount, so no hint may offer to leave it empty.
+  const accountAmountHint = !converted || noRateText
     ? null
     : value.accountAmount !== null && value.amount
     ? t.t(`TransactionEditor.ownRate`, {
@@ -281,7 +282,7 @@ function Editor(props: Shown): JSX.Element {
     ? t.t(`Transactions.convertLater`)
     : saved && transaction.converted && transaction.accountAmount !== 0
     ? t.t(`TransactionEditor.convertedAt`, {
-      date: transaction.date,
+      date: dayLabel(transaction.date, locale),
       currency: transaction.currency,
       accountCurrency: accountCurrency!,
       rate: rateText(
@@ -292,7 +293,7 @@ function Editor(props: Shown): JSX.Element {
         locale,
       ),
     })
-    : t.t(`TransactionEditor.accountAmountHint`, { date: value.date })
+    : t.t(`TransactionEditor.accountAmountHint`, { date: dayLabel(value.date, locale) })
 
   const showFooter = transaction === null || props.dirty
   const menu = transaction && (props.onDelete || props.repeatHref) && (

@@ -303,6 +303,7 @@ for (const [via, open] of TRANSPORTS) {
         band: BudgetBand.YELLOW,
         percent: 84,
         leftOut: [],
+        rateDate: null,
       })
       expect(rowOf(month, groceries)).toMatchObject({ limit: null, spending: 30000, band: null })
       expect(monthOf(month).rows.map((row) => row.categoryId)).toEqual([food, groceries])
@@ -661,6 +662,15 @@ for (const [via, open] of TRANSPORTS) {
 
       expect(child).toMatchObject({ payload: { budget: { amount: 20000 } } })
       expect(rowOf(month, groceries)).not.toHaveProperty("allowance")
+      // An assignment is no limit: the rows carry no Limits-mode figures.
+      for (const category of [food, groceries]) {
+        expect(rowOf(month, category)).toMatchObject({
+          limit: null,
+          source: null,
+          band: null,
+          percent: null,
+        })
+      }
       owner.shutdown()
     })
 
@@ -719,6 +729,35 @@ for (const [via, open] of TRANSPORTS) {
       editor.shutdown()
     })
 
+    it("keeps an envelope archived after its assignment in ready to assign and lists it as archived", async () => {
+      const s = stack()
+      const trips = uuidV7()
+      s.categories.set(trips, { groupId, kind: CategoryKind.EXPENSE })
+      const owner = open(s, OWNER)
+      await switchTo(owner, BudgetMethod.ENVELOPES)
+      await owner.command(
+        "budget.set",
+        limit({ categoryId: trips, month: "2026-12", amount: 40000 }),
+      )
+      await s.spend(salary, -100000, "2026-12-01")
+      await s.spend(trips, 10000, "2026-12-02")
+      s.categories.set(trips, { groupId, kind: CategoryKind.EXPENSE, archived: true })
+
+      const december = await owner.query("budget.month", { groupId })
+
+      // The 400 assigned to Trips still leaves 600 of the 1000 income to assign.
+      expect(monthOf(december)).toMatchObject({
+        readyToAssign: 60000,
+        archivedEnvelopes: [{
+          categoryId: trips,
+          parentId: null,
+          envelope: { assigned: 40000, spent: 10000, available: 30000 },
+        }],
+      })
+      expect(rowOf(december, trips)).toBeUndefined()
+      owner.shutdown()
+    })
+
     it("keeps every past month as it read when the method switches back and forth", async () => {
       const s = stack()
       const owner = open(s, OWNER)
@@ -744,11 +783,18 @@ for (const [via, open] of TRANSPORTS) {
       expect(decemberAfter).toEqual(decemberUnder)
       expect(rowOf(decemberAfter, food)).toMatchObject({
         envelope: { assigned: 30000, spent: 1000, available: 29000 },
+        limit: null,
+        band: null,
       })
       expect(monthOf(january)).toMatchObject({ method: BudgetMethod.LIMITS, methodVersion: 1 })
       expect(monthOf(january)).not.toHaveProperty("readyToAssign")
       expect(rowOf(january, food)).not.toHaveProperty("envelope")
-      expect(rowOf(january, food)).toMatchObject({ limit: { amount: 30000, currency: "USD" } })
+      expect(rowOf(january, food)).toMatchObject({
+        limit: { amount: 30000, currency: "USD" },
+        source: BudgetLimitSource.OWN,
+        band: BudgetBand.GREEN,
+        percent: 0,
+      })
       // A new run starts in February: nothing December left over is carried across January.
       expect(rowOf(february, food)).toMatchObject({ envelope: { assigned: 0, available: 0 } })
       expect(monthOf(february)).toMatchObject({ readyToAssign: 0 })

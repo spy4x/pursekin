@@ -100,26 +100,6 @@ export default {
   "NewsletterOff.lead":
     "To hear when {site} changes, watch its releases on GitHub. Or see what it does today.",
   "NewsletterOff.releases": "Releases on GitHub",
-  "Architecture.webApp": "Web app",
-  "Architecture.website": "Website",
-  "Architecture.api": "API",
-  "Architecture.postgres": "Postgres",
-  "Architecture.worker": "Worker",
-  "Architecture.mail": "Mail, push",
-  "Architecture.webAppNote": "Preact, in the browser",
-  "Architecture.websiteNote": "Preact, on the server",
-  "Architecture.apiNote": "Deno · Node · Bun",
-  "Architecture.postgresNote": "every change",
-  "Architecture.workerNote": "the slow work",
-  "Architecture.mailNote": "and clean-up",
-  "Architecture.webAppNoteShort": "Preact",
-  "Architecture.websiteNoteShort": "Preact SSR",
-  "Architecture.events": "events, same transaction",
-  "Architecture.caption": "All on one server, behind Traefik, with Valkey and Grafana",
-  "Architecture.captionTop": "All on one server, behind Traefik,",
-  "Architecture.captionBottom": "with Valkey and Grafana",
-  "Architecture.label":
-    "How Seed fits together: the web app and the website call the API, the API writes every change and its events to Postgres, and the worker sends mail and push from those events. Everything runs on one server.",
   "Home.title": "Pursekin: self-hosted multi-currency finance tracker",
   "Home.description":
     "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0; a paid cloud follows. Being rebuilt.",
@@ -311,8 +291,6 @@ export default {
     "Each row gets a category from its payee, and a match in another account becomes a transfer",
   "FeatureImport.fact4": "One Undo removes the whole import",
   "FeatureImport.notYetPdf": "PDF statements and bank layouts Pursekin does not know",
-  "FeatureImport.notYetHistory": "Your history from Firefly III, YNAB or Actual Budget",
-  "FeatureImport.notYetPhoneApps": "CSV exports of phone apps such as Wallet, Toshl and Spendee",
   "FeatureImport.code": "Read the statement import",
   "FeatureDeploy.nav": "Self-hosting",
   "FeatureDeploy.title": "Runs on your own server",
@@ -365,20 +343,6 @@ export default {
     "T and Enter add a transaction. Ctrl+K then finds a hotel payment from a misspelled word, a Cyrillic word and a wrong-layout word, and Enter opens it.",
   "Loops.shortcutsCaption":
     "Press T to add a transaction and Ctrl+K (⌘K on a Mac) to find one. Search forgives typos, Cyrillic and the wrong keyboard layout.",
-  "Outbox.change": "The change",
-  "Outbox.changeNote": "a note, a member",
-  "Outbox.event": "Its event",
-  "Outbox.eventNote": "an outbox row",
-  "Outbox.workerNote": "drains the outbox",
-  "Outbox.mail": "Mail",
-  "Outbox.mailNote": "codes, notices",
-  "Outbox.push": "Push",
-  "Outbox.pushNote": "phone, desktop",
-  "Outbox.live": "Live",
-  "Outbox.liveNote": "other tabs",
-  "Outbox.label":
-    "The outbox: a change and its event are written in one database transaction; the worker reads the event and sends mail, push notifications and live updates to other tabs.",
-  "Outbox.transaction": "One transaction: both are saved, or neither",
   "Blog.title": "Blog",
   "Blog.intro": "What we are building, and what we learn on the way.",
   "Blog.rssLabel": "Subscribe to the blog's RSS feed",
@@ -703,7 +667,7 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Can I bring my history from Firefly III, YNAB or Actual Budget?",
   "FeaturePageImport.historyAnswer":
-    "Not yet. The app imports one account's bank statement at a time. A screen for those apps' exports is still to come.",
+    "Yes. On the Accounts page, open the three-dot menu and choose Import from another app. It takes the export of Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew or Zenmoney, with its accounts, categories and transfers.",
   "FeaturePageImport.pdfQuestion": "Can I import a PDF statement?",
   "FeaturePageImport.pdfAnswer":
     "No. Pursekin refuses a PDF and asks for the file your bank exports as CSV, OFX, QFX, QIF, CAMT.053 or MT940.",
@@ -717,10 +681,10 @@ export default {
   "FeaturePage.comingFrom": "Coming from {name}? <compare>Read the comparison</compare>.",
   "SiteFooter.alternatives": "Alternatives",
   "Alternatives.crumb": "Alternatives",
-  "Alternatives.title": "Pursekin compared with other finance trackers",
+  "Alternatives.title": "Open-source YNAB and Monarch Money alternatives",
   "Alternatives.description":
     "Side-by-side comparisons of Pursekin with other money trackers. Each names when the other tool is the better pick, with sourced, dated facts.",
-  "Alternatives.h1": "Pursekin compared with the tools you know",
+  "Alternatives.h1": "Open-source alternatives to YNAB, Monarch Money and more",
   "Alternatives.lead":
     "Each page says first when the other tool suits you better, and links every fact about it to that tool's own pages.",
   "Alternative.checked": "Checked on <time>{date}</time>",
@@ -732,6 +696,8 @@ export default {
   "Alternative.demo": "Try the demo",
   "Alternative.selfHost": "Read the self-hosting guide",
   "Alternative.all": "All comparisons",
+  "Alternative.notify": "The cloud is not open yet. <notify>Hear when it opens</notify>",
+  "Alternative.sources": "Sources",
   "AlternativeYnab.title": "YNAB alternative for multiple currencies",
   "AlternativeYnab.description":
     "YNAB keeps one currency per plan. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
@@ -754,12 +720,11 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB pricing",
   "AlternativeYnab.method":
     "Every YNAB fact comes from YNAB's own website, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeYnab.fit":
-    "Pursekin has no automatic bank sync, no envelope budgeting and no screen for importing bank statements yet.",
+  "AlternativeYnab.fit": "Pursekin has no automatic bank sync and no envelope budgeting.",
   "AlternativeYnab.better":
     "If you budget in one currency, stay on <ynab>YNAB</ynab>. For a free envelope budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeYnab.moving":
-    "Pursekin's app has no screen for importing a YNAB export yet, so you cannot bring your history over from the app today. If your history matters to you, stay on YNAB for now.",
+    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeYnab.currenciesQuestion": "Does YNAB support multiple currencies?",
   "AlternativeYnab.currenciesAnswer":
     "Not in one plan. YNAB's pricing page says you can't use multiple currencies together in a single spending plan, and its help recommends a separate budget for each currency. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
@@ -768,7 +733,7 @@ export default {
     "Yes. Everyone in a Pursekin household signs in with their own login and role, and sees the same accounts. YNAB Together also needs no shared password.",
   "AlternativeYnab.dataQuestion": "Can I bring my YNAB data to Pursekin?",
   "AlternativeYnab.dataAnswer":
-    "Not from the app yet. Pursekin's app has no screen for importing a YNAB export today.",
+    "Yes. Export your budget or a register from YNAB, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeYnab.costQuestion": "What does each cost?",
   "AlternativeYnab.costAnswer":
     "YNAB costs $109 a year, plus tax where applicable. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
@@ -804,11 +769,11 @@ export default {
   "AlternativeActual.method":
     "Every Actual Budget fact comes from Actual Budget's own website, documentation or repository, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
   "AlternativeActual.fit":
-    "Pursekin has no envelope budgeting, no automatic bank sync and no screen for importing bank statements yet, and it needs a server.",
+    "Pursekin has no envelope budgeting and no automatic bank sync, and it needs a server.",
   "AlternativeActual.better":
     "For an envelope budget in one currency, stay on <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeActual.moving":
-    "Pursekin's app has no screen for importing an Actual Budget export yet, so you cannot bring your history over from the app today. If your history matters to you, stay on Actual Budget for now.",
+    "You can bring your Actual Budget history with you. In Actual Budget's settings, choose Export data to get a zip file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. The export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeActual.currenciesQuestion": "Does Actual Budget support multiple currencies?",
   "AlternativeActual.currenciesAnswer":
     "Not yet. Its documentation says it does not support multi-currency, that people are working on it, and describes an experimental workaround with rule templates. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
@@ -817,7 +782,7 @@ export default {
     "No. Pursekin's app has no envelope budgeting today. For envelopes, stay on Actual Budget.",
   "AlternativeActual.dataQuestion": "Can I bring my Actual Budget data to Pursekin?",
   "AlternativeActual.dataAnswer":
-    "Not from the app yet. Pursekin's app has no screen for importing an Actual Budget export today.",
+    "Yes. Choose Export data in Actual Budget's settings, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeActual.costQuestion": "What does each cost?",
   "AlternativeActual.costAnswer":
     "Both are free to self-host. Actual Budget is MIT-licensed and Pursekin is AGPL-3.0. Pursekin's cloud will cost $40 a year per household and is not open yet.",
@@ -851,11 +816,11 @@ export default {
   "AlternativeFirefly.method":
     "Every Firefly III fact comes from Firefly III's own documentation or README, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
   "AlternativeFirefly.fit":
-    "Pursekin is not double-entry accounting, has no automatic bank sync and cannot import bank statements yet.",
+    "Pursekin is not double-entry accounting and has no automatic bank sync.",
   "AlternativeFirefly.better":
     "For double-entry bookkeeping, stay on <firefly>Firefly III</firefly>, or look at <gnucash>GnuCash</gnucash>, <beancount>Beancount</beancount> or <hledger>hledger</hledger>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeFirefly.moving":
-    "Pursekin cannot import a Firefly III export yet, so you cannot move your history into the app today. If your history matters to you, stay on Firefly III for now.",
+    "You can bring your Firefly III history with you. In Firefly III, export your transactions as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it, each amount in its own currency. <import>More about importing your history</import>.",
   "AlternativeFirefly.loginQuestion":
     "Can my partner and I use Firefly III, each with our own login?",
   "AlternativeFirefly.loginAnswer":
@@ -865,7 +830,7 @@ export default {
     "No. In Pursekin an account holds money, a category says why it moved, and a transfer is one record with two sides. For double-entry, stay on Firefly III, or try GnuCash, Beancount or hledger.",
   "AlternativeFirefly.dataQuestion": "Can I bring my Firefly III data to Pursekin?",
   "AlternativeFirefly.dataAnswer":
-    "Not yet. Pursekin cannot import a Firefly III export in the app today.",
+    "Yes. Export your transactions from Firefly III as a CSV file, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeFirefly.costQuestion": "What does each cost?",
   "AlternativeFirefly.costAnswer":
     "Both are free to self-host under AGPL-3.0. Firefly III's FAQ says its maker runs no hosted version. Pursekin's cloud will be a paid plan.",
@@ -903,8 +868,7 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch pricing",
   "AlternativeMonarch.method":
     "Every Monarch Money fact comes from Monarch's own help center, pricing page or terms, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeMonarch.fit":
-    "Pursekin has no automatic bank sync, no investment tracking and no screen for importing bank statements yet.",
+  "AlternativeMonarch.fit": "Pursekin has no automatic bank sync and no investment tracking.",
   "AlternativeMonarch.better":
     "If you live in the US or Canada and want bank sync and investments in one app, stay on <monarch>Monarch Money</monarch>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeMonarch.moving":
@@ -920,6 +884,251 @@ export default {
   "AlternativeMonarch.costQuestion": "What does each cost?",
   "AlternativeMonarch.costAnswer":
     "Monarch's Core plan costs $99.99 a year or $14.99 a month, and Plus $199.99 a year. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeCopilot.title": "Copilot Money alternative for Android and Europe",
+  "AlternativeCopilot.description":
+    "Copilot Money is for Apple devices and US banks, in dollars. Pursekin runs on Android, in Europe and the UK, with accounts in any currency.",
+  "AlternativeCopilot.h1": "A Copilot Money alternative for Android, Europe and the UK",
+  "AlternativeCopilot.answer":
+    "Stay on Copilot Money if you live in the US, bank with US institutions, use an iPhone or a Mac, and want automatic bank sync and investment tracking. Choose Pursekin if you use Android, live in Europe or the UK, or your household's money sits in several currencies and you want one total.",
+  "AlternativeCopilot.rowAndroid": "Works on Android",
+  "AlternativeCopilot.rowAndroidNote":
+    "Copilot: apps for iPhone, iPad and Mac, and a web app made for desktop browsers. Pursekin: in the browser on Android; the Play Store app is not out yet.",
+  "AlternativeCopilot.rowEurope": "Available in Europe and the UK",
+  "AlternativeCopilot.rowEuropeNote":
+    "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere; the cloud is not open yet.",
+  "AlternativeCopilot.rowCurrencies": "Accounts in several currencies",
+  "AlternativeCopilot.rowCurrenciesNote": "Copilot supports only US dollars.",
+  "AlternativeCopilot.rowTotal": "A total converted to one main currency",
+  "AlternativeCopilot.rowTotalNote": "Copilot converts no foreign currency transactions.",
+  "AlternativeCopilot.rowLogins": "Each person in the household signs in with their own login",
+  "AlternativeCopilot.rowLoginsNote": "Copilot: you and up to two other people, at no extra cost.",
+  "AlternativeCopilot.rowBankSync": "Automatic bank sync",
+  "AlternativeCopilot.rowBankSyncNote":
+    "Copilot: US institutions, through Plaid, Mastercard, MX and Akoya.",
+  "AlternativeCopilot.rowInvestments": "Investment holdings and their performance",
+  "AlternativeCopilot.rowOpenSource": "Open source and free to self-host",
+  "AlternativeCopilot.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Copilot's terms forbid reverse engineering or decompiling it.",
+  "AlternativeCopilot.rowPrice": "Costs under $50 a year",
+  "AlternativeCopilot.rowPriceNote":
+    "Pursekin: free to self-host; the cloud will be $40 a year and is not open yet. Copilot: $109 a year on a limited-time offer instead of $119, or $18 a month.",
+  "AlternativeCopilot.sourceWeb": "Copilot help: web FAQ",
+  "AlternativeCopilot.sourceCurrencies": "Copilot help: international currency",
+  "AlternativeCopilot.sourceHouseholds": "Copilot help: households",
+  "AlternativeCopilot.sourceData": "Copilot help: your financial data",
+  "AlternativeCopilot.sourceSite": "Copilot website",
+  "AlternativeCopilot.sourceTerms": "Copilot terms of service",
+  "AlternativeCopilot.sourcePricing": "Copilot pricing",
+  "AlternativeCopilot.method":
+    "Every Copilot Money fact comes from Copilot's own website, help center, pricing page or terms, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeCopilot.fit": "Pursekin has no automatic bank sync and no investment tracking.",
+  "AlternativeCopilot.better":
+    "If you live in the US, use Apple devices and want bank sync and investments in one app, stay on <copilot>Copilot Money</copilot>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
+  "AlternativeCopilot.moving":
+    "Pursekin cannot import a Copilot export yet, so you cannot move your history into the app today. If your history matters to you, stay on Copilot for now.",
+  "AlternativeCopilot.androidQuestion": "Is Copilot Money on Android?",
+  "AlternativeCopilot.androidAnswer":
+    "No. Copilot's help center says it is available on Mac, iPad, iPhone and the web, and that its web app is made for desktop browsers. Pursekin runs in the browser on Android; its Play Store app is not out yet.",
+  "AlternativeCopilot.europeQuestion": "Is Copilot Money available in Europe or the UK?",
+  "AlternativeCopilot.europeAnswer":
+    "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs wherever you host it; its cloud is not open yet.",
+  "AlternativeCopilot.currenciesQuestion": "Does Copilot Money support multiple currencies?",
+  "AlternativeCopilot.currenciesAnswer":
+    "No. Copilot's help center says it supports only US dollars and does not convert foreign currency transactions. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
+  "AlternativeCopilot.dataQuestion": "Can I bring my Copilot data to Pursekin?",
+  "AlternativeCopilot.dataAnswer": "Not yet. Pursekin cannot import a Copilot export today.",
+  "AlternativeCopilot.costQuestion": "What does each cost?",
+  "AlternativeCopilot.costAnswer":
+    "Copilot Money costs $18 a month, or $109 a year on a limited-time offer instead of $119. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeMaybe.title": "Maybe Finance alternatives: Sure and Pursekin",
+  "AlternativeMaybe.description":
+    "Maybe Finance is archived. Sure, its community fork, carries it on, and Pursekin is another self-hosted pick. Sourced, dated facts side by side.",
+  "AlternativeMaybe.h1": "A Maybe Finance alternative: Sure, its community fork, or Pursekin",
+  "AlternativeMaybe.answer":
+    "Pick Sure if you used Maybe Finance and want the same app to keep going: it is Maybe's community fork, with bank sync, investment accounts and an AI assistant. Choose Pursekin if you would rather import your bank's statement files than connect your bank, and want a tracker for your household's everyday money, in any mix of currencies.",
+  "AlternativeMaybe.movingTitle": "Moving from Maybe Finance or Sure",
+  "AlternativeMaybe.rowFork": "Built on Maybe Finance's code",
+  "AlternativeMaybe.rowForkNote":
+    "Sure is the community fork of Maybe Finance, whose repository is archived. Pursekin is a separate app.",
+  "AlternativeMaybe.rowMaintained": "Actively maintained",
+  "AlternativeMaybe.rowMaintainedNote":
+    "Sure's latest release, v2026.11.30, came out on 1 December 2026.",
+  "AlternativeMaybe.rowOpenSource": "Open source and free to self-host",
+  "AlternativeMaybe.rowOpenSourceNote":
+    "A tie: both are AGPL-3.0. Sure runs with Docker, Pursekin with Docker Compose.",
+  "AlternativeMaybe.rowTotalNote":
+    "Sure converts to the family's preferred currency. Pursekin names any currency it has no exchange rate for.",
+  "AlternativeMaybe.rowBankSyncNote":
+    "Sure: Plaid (US and EU), SimpleFIN, Enable Banking (beta), TrueLayer for UK banks (alpha) and more. Only an admin can connect one.",
+  "AlternativeMaybe.rowInvestments": "Investment accounts and their holdings",
+  "AlternativeMaybe.rowInvestmentsNote": "Sure also tracks each holding's cost basis.",
+  "AlternativeMaybe.rowAssistant": "An AI assistant that answers questions about your money",
+  "AlternativeMaybe.rowAssistantNote": "Sure: uses an AI provider you configure.",
+  "AlternativeMaybe.sourceReleases": "Sure releases",
+  "AlternativeMaybe.sourceAi": "Sure docs: AI assistant",
+  "AlternativeMaybe.method":
+    "Every Sure fact comes from Sure's own repository, linked in its row, and every Maybe Finance fact from Maybe's archived repository. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeMaybe.fit":
+    "Pursekin has no automatic bank sync, no investment tracking and no AI assistant.",
+  "AlternativeMaybe.better":
+    "If you used Maybe Finance and want to keep its features, pick <sure>Sure</sure>: the community fork of Maybe's code, also AGPL-3.0 and self-hosted with Docker, with bank sync, investment accounts and an AI assistant.",
+  "AlternativeMaybe.moving":
+    "Pursekin cannot import a Maybe Finance or Sure export yet, so your Maybe history cannot move into the app today. If your history matters to you, Sure is the safer move for now.",
+  "AlternativeMaybe.maintainedQuestion": "Is Maybe Finance still maintained?",
+  "AlternativeMaybe.maintainedAnswer":
+    "No. Maybe Finance's README says its repository is no longer actively maintained, and its final release, v0.6.0, came out in July 2025. Sure, a community fork of it, keeps the code going: its latest release, v2026.11.30, came out on 1 December 2026.",
+  "AlternativeMaybe.sureQuestion": "What is Sure, and how does it differ from Pursekin?",
+  "AlternativeMaybe.sureAnswer":
+    "Sure is the community fork of Maybe Finance, under the same AGPL-3.0 licence. It connects to banks through providers such as Plaid and SimpleFIN, tracks investment accounts and has an AI assistant. Pursekin has none of these and reads your bank's statement files instead. Both keep accounts in several currencies and give each person in the household their own login.",
+  "AlternativeMaybe.dataQuestion": "Can I bring my Maybe Finance or Sure data to Pursekin?",
+  "AlternativeMaybe.dataAnswer":
+    "Not yet. Pursekin cannot import a Maybe Finance or Sure export today.",
+  "AlternativeMaybe.costQuestion": "What does each cost?",
+  "AlternativeMaybe.costAnswer":
+    "Both are free to self-host under AGPL-3.0. Pursekin's cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeZenmoney.title": "Open-source Zenmoney alternative",
+  "AlternativeZenmoney.description":
+    "Zenmoney and Pursekin side by side: bank sync, apps, a computer, currencies and price. Sourced, dated facts, and when to stay on Zenmoney.",
+  "AlternativeZenmoney.h1": "A Zenmoney alternative for a household in several currencies",
+  "AlternativeZenmoney.answer":
+    "Stay on Zenmoney if you want your banks synced automatically, in Russia or abroad, and an app from the App Store or Google Play. Choose Pursekin if your household's money sits in several currencies, each of you signs in with your own login, and you want an open-source tracker on your own server, with your Zenmoney history imported.",
+  "AlternativeZenmoney.rowBankSyncNote":
+    "Zenmoney: banks of the Russian-language segment sync on its free plan, except business banks; European banks need its paid plan.",
+  "AlternativeZenmoney.rowApps": "Apps in the App Store and Google Play",
+  "AlternativeZenmoney.rowAppsNote":
+    "Pursekin: not in a store yet. It installs from your phone's browser.",
+  "AlternativeZenmoney.rowComputer": "Works on a computer, in the browser",
+  "AlternativeZenmoney.rowComputerNote":
+    "Zenmoney's web version also imports and exports your transactions.",
+  "AlternativeZenmoney.rowAssistantNote":
+    "Zenmoney: connects to ChatGPT or Claude, with a subscription.",
+  "AlternativeZenmoney.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Zenmoney's user agreement forbids decompiling its app.",
+  "AlternativeZenmoney.sourceSite": "Zenmoney website",
+  "AlternativeZenmoney.sourceWeb": "Zenmoney web version",
+  "AlternativeZenmoney.sourceAi": "Zenmoney: AI assistant",
+  "AlternativeZenmoney.sourceAgreement": "Zenmoney user agreement",
+  "AlternativeZenmoney.method":
+    "Every Zenmoney fact comes from Zenmoney's own website, web version or user agreement, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeZenmoney.fit":
+    "Pursekin suits a household with money in several currencies that wants an open-source tracker on its own server. It has no automatic bank sync, no store apps yet and no AI assistant.",
+  "AlternativeZenmoney.better":
+    "If you want your banks synced automatically, stay on <zenmoney>Zenmoney</zenmoney>: its free plan already syncs banks of the Russian-language segment, its paid plan adds European banks, and its apps are in the App Store and Google Play. <coinkeeper>CoinKeeper</coinkeeper> also imports your transactions from Sberbank, T-Bank and other Russian banks, but only on its paid Platinum plan.",
+  "AlternativeZenmoney.moving":
+    "You can bring your Zenmoney history with you. In Zenmoney, export your transactions as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it, each amount in its own currency. <import>More about importing your history</import>.",
+  "AlternativeZenmoney.computerQuestion": "Can I use Pursekin on my computer?",
+  "AlternativeZenmoney.computerAnswer":
+    "Yes. Pursekin runs in the browser on a computer or a phone, and installs from the browser so it opens with no network. Zenmoney also has a web version.",
+  "AlternativeZenmoney.abroadQuestion": "Does Pursekin work with banks outside Russia?",
+  "AlternativeZenmoney.abroadAnswer":
+    "Pursekin connects to no bank, in Russia or anywhere else. You download a statement file from your bank, in CSV, OFX, QIF, CAMT.053 or MT940, and import it, so any bank that offers one works. Zenmoney syncs banks of the Russian-language segment on its free plan and European banks on its paid plan.",
+  "AlternativeZenmoney.dataQuestion": "Can I bring my Zenmoney data to Pursekin?",
+  "AlternativeZenmoney.dataAnswer":
+    "Yes. Export your transactions from Zenmoney as a CSV file, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
+  "AlternativeZenmoney.versusQuestion": "Zenmoney or CoinKeeper?",
+  "AlternativeZenmoney.versusAnswer":
+    "Both have iPhone and Android apps and a free plan. Zenmoney's free plan syncs banks of the Russian-language segment, except business banks, and its paid plan adds European banks. CoinKeeper imports from the Russian banks it lists on its paid Platinum plan; Platinum PLUS also reads a bank statement PDF or a screenshot and lets up to five people share a budget. If you want your banks synced for free, or you live outside Russia, Zenmoney fits better. If you want an open-source tracker for your household's currencies on your own server, choose Pursekin.",
+  "AlternativeZenmoney.costAnswer":
+    "Zenmoney is free, and its free plan already syncs banks of the Russian-language segment. Its subscription adds European banks and costs a little differently in each country. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeCoinkeeper.title": "CoinKeeper alternative for your computer",
+  "AlternativeCoinkeeper.description":
+    "CoinKeeper and Pursekin side by side: Russian bank import, apps, a computer, currencies, family and price, with sourced, dated facts.",
+  "AlternativeCoinkeeper.h1": "A CoinKeeper alternative for your computer and several currencies",
+  "AlternativeCoinkeeper.answer":
+    "Stay on CoinKeeper if you bank with Sberbank, T-Bank or another Russian bank it imports from, and want its iPhone and Android apps. Choose Pursekin if your money sits in banks outside Russia or in several currencies, you want to track it on a computer for free, and you want an open-source tracker on your own server.",
+  "AlternativeCoinkeeper.rowBankSyncNote":
+    "CoinKeeper: Sberbank, VTB, Gazprombank, Alfa-Bank, T-Bank, Raiffeisen, Ozon Bank and Yandex Pay, on its paid Platinum plan. Platinum PLUS also reads a bank statement PDF or a screenshot.",
+  "AlternativeCoinkeeper.rowComputerNote":
+    "CoinKeeper: a web version on its paid Platinum plan. A desktop app is announced.",
+  "AlternativeCoinkeeper.rowCurrenciesNote":
+    "CoinKeeper: any number of accounts and currencies on its free plan.",
+  "AlternativeCoinkeeper.rowTotalNote":
+    "CoinKeeper converts at daily Yahoo Finance rates. Pursekin names any currency it has no exchange rate for.",
+  "AlternativeCoinkeeper.rowLoginsNote":
+    "CoinKeeper: up to five people on Platinum PLUS, each with their own accounts and a shared budget.",
+  "AlternativeCoinkeeper.rowAssistantNote":
+    "CoinKeeper: on Platinum PLUS. You add transactions by voice in the iOS app and the Telegram bot, and by text there and in the web version.",
+  "AlternativeCoinkeeper.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. CoinKeeper's licence agreement forbids decompiling its service.",
+  "AlternativeCoinkeeper.sourceSite": "CoinKeeper website",
+  "AlternativeCoinkeeper.sourcePricing": "CoinKeeper plans",
+  "AlternativeCoinkeeper.sourceFaq": "CoinKeeper FAQ",
+  "AlternativeCoinkeeper.sourceCurrencies": "CoinKeeper help: currencies",
+  "AlternativeCoinkeeper.sourceTerms": "CoinKeeper licence agreement",
+  "AlternativeCoinkeeper.method":
+    "Every CoinKeeper fact comes from CoinKeeper's own website, help center or licence agreement, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeCoinkeeper.better":
+    "If you bank with Sberbank, T-Bank or another Russian bank, stay on <coinkeeper>CoinKeeper</coinkeeper>: its Platinum plan imports your transactions from them, and its apps are in the App Store and Google Play. <zenmoney>Zenmoney</zenmoney> syncs banks of the Russian-language segment on its free plan and European banks on its paid plan.",
+  "AlternativeCoinkeeper.moving":
+    "Pursekin cannot import a CoinKeeper export yet, so your CoinKeeper history cannot move into the app today. If your history matters to you, stay on CoinKeeper for now.",
+  "AlternativeCoinkeeper.computerQuestion": "Can I use Pursekin on my computer for free?",
+  "AlternativeCoinkeeper.computerAnswer":
+    "Yes. Pursekin runs in the browser on a computer or a phone and is free to self-host. CoinKeeper's web version comes with its paid Platinum plan, and its desktop app is announced but not out yet.",
+  "AlternativeCoinkeeper.abroadQuestion": "I moved abroad. Will Pursekin work with my new bank?",
+  "AlternativeCoinkeeper.abroadAnswer":
+    "Yes, if your bank lets you download a statement file in CSV, OFX, QIF, CAMT.053 or MT940: Pursekin imports it and connects to no bank directly. CoinKeeper imports automatically from the Russian banks it lists, and on Platinum PLUS it also reads a bank statement PDF or a screenshot.",
+  "AlternativeCoinkeeper.dataQuestion": "Can I bring my CoinKeeper data to Pursekin?",
+  "AlternativeCoinkeeper.dataAnswer": "Not yet. Pursekin cannot import a CoinKeeper export today.",
+  "AlternativeCoinkeeper.costAnswer":
+    "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+  "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
+  "AlternativeFireflyActualSure.description":
+    "Firefly III, Actual Budget and Sure side by side with Pursekin: currencies, household logins, bank sync and import, with sourced, dated facts.",
+  "AlternativeFireflyActualSure.h1":
+    "Firefly III vs Actual Budget vs Sure: which self-hosted app fits you",
+  "AlternativeFireflyActualSure.answer":
+    "Pick Firefly III for double-entry bookkeeping, Actual Budget for envelope budgeting or an app that runs without a server, and Sure for investment accounts and bank sync with the most providers. Choose Pursekin if your household's money sits in several currencies, each of you signs in with your own login, and you import bank statement files rather than connect your bank.",
+  "AlternativeFireflyActualSure.sureColumn": "{name} (the Maybe Finance fork)",
+  "AlternativeFireflyActualSure.caption":
+    "Pursekin, Firefly III, Actual Budget and Sure, side by side",
+  "AlternativeFireflyActualSure.movingTitle": "Moving from Firefly III, Actual Budget or Sure",
+  "AlternativeFireflyActualSure.rowCurrencies": "Accounts in several currencies",
+  "AlternativeFireflyActualSure.rowCurrenciesNote":
+    "Pick Firefly III, Sure or Pursekin. Actual Budget does not support it yet.",
+  "AlternativeFireflyActualSure.rowTotal": "A total converted to one main currency",
+  "AlternativeFireflyActualSure.rowTotalNote":
+    "Pick Sure or Pursekin, or Firefly III once you turn on its exchange rates. Actual Budget: an experimental workaround.",
+  "AlternativeFireflyActualSure.rowLogins":
+    "Each person in the household signs in with their own login",
+  "AlternativeFireflyActualSure.rowLoginsNote":
+    "Pick Sure or Pursekin. Firefly III: one login per administration. Actual Budget: needs an OpenID provider.",
+  "AlternativeFireflyActualSure.rowBankSync": "Automatic bank sync",
+  "AlternativeFireflyActualSure.rowBankSyncNote":
+    "Pick Sure: its docs list the most providers. Actual Budget: providers differ by region. Firefly III: through its separate Data Importer.",
+  "AlternativeFireflyActualSure.rowImport": "Import bank statement files",
+  "AlternativeFireflyActualSure.rowImportNote":
+    "Pick Pursekin or Actual Budget: each reads CSV, OFX, QIF and CAMT files. Firefly III: through its separate Data Importer.",
+  "AlternativeFireflyActualSure.rowNoServer": "Works without a server",
+  "AlternativeFireflyActualSure.rowNoServerNote":
+    "Pick Actual Budget: it also runs in a browser or a desktop app on its own.",
+  "AlternativeFireflyActualSure.rowOpenSource": "Free and open source",
+  "AlternativeFireflyActualSure.rowOpenSourceNote":
+    "A tie. Actual Budget: MIT. Pursekin, Firefly III and Sure: AGPL-3.0.",
+  "AlternativeFireflyActualSure.sourceArchitecture": "Sure docs: architecture",
+  "AlternativeFireflyActualSure.sourceGuide": "Sure docs: getting started",
+  "AlternativeFireflyActualSure.sourceImports": "Sure docs: imports",
+  "AlternativeFireflyActualSure.sourceDocker": "Sure docs: Docker",
+  "AlternativeFireflyActualSure.sourceReadme": "Sure README",
+  "AlternativeFireflyActualSure.method":
+    "Every Firefly III, Actual Budget and Sure fact comes from that tool's own documentation or README, linked under the table. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeFireflyActualSure.fit":
+    "Pursekin has no automatic bank sync, no envelope budgeting and no investment tracking, and it needs a server.",
+  "AlternativeFireflyActualSure.better":
+    "For double-entry bookkeeping, pick <firefly>Firefly III</firefly>. For envelope budgeting, or an app that runs without a server, pick <actual>Actual Budget</actual>. For investment accounts and bank sync with the most providers, pick <sure>Sure</sure>.",
+  "AlternativeFireflyActualSure.moving":
+    "You can bring your Firefly III or Actual Budget history with you. In Firefly III, export your transactions as a CSV file; in Actual Budget, choose Export data in its settings to get a zip file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. <import>More about importing your history</import>. Pursekin cannot import a Sure export yet, so your Sure history cannot move into the app today.",
+  "AlternativeFireflyActualSure.householdQuestion": "Which one suits a couple or a family?",
+  "AlternativeFireflyActualSure.householdAnswer":
+    "Sure or Pursekin. In both, each person signs in with their own login and sees the household's accounts. Actual Budget needs an OpenID provider for more than one login, and Firefly III's FAQ says each administration is locked to one user.",
+  "AlternativeFireflyActualSure.currenciesQuestion": "Which ones support multiple currencies?",
+  "AlternativeFireflyActualSure.currenciesAnswer":
+    "Firefly III, Sure and Pursekin. Firefly III converts to your primary currency once you turn on exchange rates, and uses a rate of 1 when it has none. Sure converts to the family's currency with dated exchange rates. Actual Budget's docs say it does not support multiple currencies yet. Pursekin shows one total and names any currency it has no exchange rate for.",
+  "AlternativeFireflyActualSure.dataQuestion": "Can I bring my data to Pursekin?",
+  "AlternativeFireflyActualSure.dataAnswer":
+    "From Firefly III and Actual Budget, yes: on Pursekin's Accounts page, open the three-dot menu and choose Import from another app. From Sure, not yet.",
+  "AlternativeFireflyActualSure.costQuestion": "What does each cost?",
+  "AlternativeFireflyActualSure.costAnswer":
+    "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT. Pursekin's cloud will cost $40 a year per household and is not open yet.",
   "ErrorPage.status": "See what works today",
   "HomeHero.notify": "Get notified",
   "HomeHero.selfHost": "Self-host Pursekin",
@@ -1027,8 +1236,6 @@ export default {
     "A converted amount is stored once, at the rate of its own date, and never rewritten",
   "FeatureMultiCurrency.fact3":
     "A currency with no rate is left out of a total and named, never counted as 0",
-  "FeatureMultiCurrency.notYetBudgets":
-    "Budget figures converted from another currency don't say “about” or the rate's date yet",
   "FeatureMultiCurrency.notYetOffline": "Exchange rates you can read with no network",
   "FeatureMultiCurrency.code": "Read the money domain",
   "FeatureTransactions.nav": "Transactions",

@@ -5,7 +5,7 @@ import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
 import { addDays } from "@spy4x/time/tz"
 import { shiftMonth } from "@spy4x/time/date"
 import { type FieldErrors, fieldErrors } from "@spy4x/validation"
-import { BudgetBand, type BudgetMonth } from "@domain/budgets"
+import { BudgetBand, BudgetMethod, type BudgetMonth, topLevelEnvelopes } from "@domain/budgets"
 import { type Actor, LANGUAGES } from "@domain/identity"
 import { amountDecimals } from "@domain/money"
 import { type RecurringRule, upcomingDates } from "@domain/recurring"
@@ -80,7 +80,11 @@ export interface CategoryGrowthFact extends FactBase {
 export interface BudgetOverrunFact extends FactBase {
   kind: InsightFactKind.BUDGET_OVERRUN
   category: InsightCategoryRef
-  /** Each month the category went over its limit, oldest first, in the limit's currency. */
+  /**
+   * Each month the category went over its limit, oldest first, in the limit's currency. Under
+   * envelopes that is a top-level envelope overspent, in the main currency: `limit` is what it
+   * held before spending (rollover, assigned and moved), so `spending - limit` is the overspend.
+   */
   months: { month: string; spending: number; limit: number; currency: string }[]
 }
 
@@ -218,17 +222,30 @@ function growthFacts(input: InsightFactsInput, named: Map<string, InsightCategor
 
 function overrunFacts(input: InsightFactsInput, named: Map<string, InsightCategory>) {
   const byCategory = new Map<string, BudgetOverrunFact[`months`]>()
+  const add = (categoryId: string, overrun: BudgetOverrunFact[`months`][number]) =>
+    byCategory.set(categoryId, [...byCategory.get(categoryId) ?? [], overrun])
   for (const month of input.budgets) {
+    if (month.method === BudgetMethod.ENVELOPES) {
+      // Over as `budgetStanding` counts it: a top-level envelope whose available is below zero.
+      for (const { categoryId, envelope: { spent, available } } of topLevelEnvelopes(month)) {
+        if (available === null || available >= 0 || spent === null) continue
+        add(categoryId, {
+          month: month.month,
+          spending: spent,
+          limit: spent + available,
+          currency: month.baseCurrency,
+        })
+      }
+      continue
+    }
     for (const row of month.rows) {
       if (row.limit === null || row.spending === null || row.band !== BudgetBand.RED) continue
-      const months = byCategory.get(row.categoryId) ?? []
-      months.push({
+      add(row.categoryId, {
         month: month.month,
         spending: row.spending,
         limit: row.limit.amount,
         currency: row.limit.currency,
       })
-      byCategory.set(row.categoryId, months)
     }
   }
   const facts: Omit<BudgetOverrunFact, `id`>[] = []

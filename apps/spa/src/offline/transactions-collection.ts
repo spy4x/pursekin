@@ -5,7 +5,7 @@ import {
   defineCollection,
 } from "@spy4x/realtime/collections"
 import type { OutboxStore, SendFailure } from "@spy4x/realtime/outbox"
-import { TransactionKind } from "@domain/transactions"
+import { TRANSACTION_TAG_MAX, TransactionKind } from "@domain/transactions"
 import type { TransactionItem, TransactionsDependencies } from "../state/transactions.ts"
 import {
   type TransactionEntry,
@@ -13,7 +13,7 @@ import {
   type TransactionsCache,
   transactionsQueueDatabase,
 } from "./transactions-cache.ts"
-import { type DeviceCopy, pullOrKeep } from "./device-copy.ts"
+import { type DeviceCopy, pullOrKeep, withHiddenTags } from "./device-copy.ts"
 import { TAGS_COLLECTION } from "./tags-collection.ts"
 
 /**
@@ -293,7 +293,10 @@ export function offlineTransactions(
       const outcome = await layer.transactions.outbox.submit({
         kind: "update",
         entityId: input.id,
-        payload: payloadOf(input),
+        payload: {
+          ...payloadOf(input),
+          tagIds: await withHiddenTags(layer.transactionsCache, input, TRANSACTION_TAG_MAX),
+        },
         version: input.version,
       })
       return await answer(layer, outcome, input.groupId, input.id)

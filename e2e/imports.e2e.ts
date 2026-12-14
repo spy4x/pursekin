@@ -1,4 +1,6 @@
 import { Buffer } from "node:buffer"
+import { readFile } from "node:fs/promises"
+import { AxeBuilder } from "@axe-core/playwright"
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -9,9 +11,13 @@ import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
 /**
  * Importing notes from a CSV: an editor uploads a file with one bad row, matches a column, sees the
  * problem by its spreadsheet line, imports the rest as one batch and undoes it. An operator then
- * finds the import in the admin app by its status and counts, without the file's content.
+ * finds the import in the admin app by its status and counts, without the file's content. A second
+ * upload of the same file skips the titles the group has, until the person imports one anyway.
  * Importing a bank statement: an owner opens it from the account's menu, imports and undoes it,
- * and a viewer of the same household gets no upload and no Undo.
+ * and a viewer of the same household gets no upload and no Undo. A statement no built-in layout
+ * reads asks for its columns, which the owner answers by keyboard; the next file with that header
+ * skips the question. Importing another app's history:
+ * a member opens it from the Accounts page, sees what the save creates by name, and undoes it.
  */
 
 const apiBase = "http://app.localhost"
@@ -33,25 +39,42 @@ async function cleanup(request: APIRequestContext, email: string): Promise<void>
 /** Line 1 names the columns; line 3 has no title. "Details" is no body name, so it is mapped by hand. */
 const CSV = `Title,Details\nGroceries,milk and eggs\n,an orphan body\nHoliday plan,beach\n`
 
+/** A new person signed in on `page`, with a paid group of their own. */
+async function editorWithGroup(page: Page, request: APIRequestContext, email: string) {
+  const groupName = `Import ${uuidV7().slice(-6)}`
+  const signedUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+    headers,
+    data: { email, password },
+  })
+  expect(signedUp.ok(), await signedUp.text()).toBe(true)
+  await signIn(page, email, password)
+  const groupId = uuidV7()
+  const created = await page.request.post(`${apiBase}/api/groups`, {
+    headers,
+    data: { id: groupId, name: groupName },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  await payForGroup(page.request, apiBase, groupId)
+  return groupName
+}
+
+/** Uploads `csv` on the notes picker and waits until the import is read. */
+async function upload(page: Page, csv: string): Promise<void> {
+  await page.locator("input[type=file]").setInputFiles({
+    name: "plan.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv),
+  })
+  await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+  await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+}
+
 test.describe("importing notes from a file", () => {
   test("an editor imports a CSV with one bad row as one batch, undoes it, and an operator sees only its counts", async ({ page, browser, request }) => {
     const email = `e2e-import-${uuidV7().slice(-8)}@example.com`
-    const groupName = `Import ${uuidV7().slice(-6)}`
     let admin: BrowserContext | null = null
     try {
-      const signedUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
-        headers,
-        data: { email, password },
-      })
-      expect(signedUp.ok(), await signedUp.text()).toBe(true)
-      await signIn(page, email, password)
-      const groupId = uuidV7()
-      const created = await page.request.post(`${apiBase}/api/groups`, {
-        headers,
-        data: { id: groupId, name: groupName },
-      })
-      expect(created.status(), await created.text()).toBe(201)
-      await payForGroup(page.request, apiBase, groupId)
+      const groupName = await editorWithGroup(page, request, email)
 
       // The notes menu leads to the picker of the notes kind.
       await openNotes(page, groupName)
@@ -60,14 +83,8 @@ test.describe("importing notes from a file", () => {
       await expect(page).toHaveURL("/imports/new?kind=notes")
       await expect(page.getByRole("heading", { level: 1, name: "Import notes" })).toBeVisible()
 
-      await page.locator("input[type=file]").setInputFiles({
-        name: "plan.csv",
-        mimeType: "text/csv",
-        buffer: Buffer.from(CSV),
-      })
-      await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+      await upload(page, CSV)
       const importId = page.url().split("/").at(-1)!
-      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
 
       // Matching the body column checks every row again, with no button to press.
       await expect(page.locator("#import-mapper-title")).toHaveValue("0")
@@ -142,6 +159,47 @@ test.describe("importing notes from a file", () => {
       }
     } finally {
       await admin?.close()
+      await cleanup(request, email)
+    }
+  })
+
+  test("importing the same file again skips the notes the group has, and Import anyway saves one", async ({ page, request }) => {
+    const email = `e2e-import-${uuidV7().slice(-8)}@example.com`
+    const file = `Title,Body\nGroceries,milk and eggs\nHoliday plan,beach\n`
+    try {
+      const groupName = await editorWithGroup(page, request, email)
+      await openNotes(page, groupName)
+      await page.goto("/imports/new?kind=notes")
+      await upload(page, file)
+      await page.locator("[data-e2e=import-submit]").click()
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("2 notes imported")
+
+      // The second upload of the same file: both titles are taken, so both rows are skipped.
+      await page.goto("/imports/new?kind=notes")
+      await upload(page, file)
+      const statuses = page.locator("[data-e2e=import-review-status]")
+      await expect(statuses).toHaveText([
+        "A note with this title exists",
+        "A note with this title exists",
+      ])
+      await expect(page.locator("[data-e2e=import-review-summary]")).toHaveText(
+        "0 to import · 2 skipped",
+      )
+      // Line 2 is the first row: the header is line 1.
+      await page.getByRole("checkbox", { name: "Import anyway, line 2" }).check()
+      await expect(page.locator("[data-e2e=import-review-summary]")).toHaveText(
+        "1 to import · 1 skipped",
+      )
+      await page.locator("[data-e2e=import-submit]").click()
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("1 note imported")
+
+      await page.locator("[data-e2e=import-go]").click()
+      const titles = page.locator("[data-e2e=note-item-title]")
+      await expect(titles).toHaveCount(3)
+      expect((await titles.allInnerTexts()).toSorted()).toEqual(
+        ["Groceries", "Groceries", "Holiday plan"],
+      )
+    } finally {
       await cleanup(request, email)
     }
   })
@@ -292,6 +350,262 @@ test.describe("importing a bank statement", () => {
     } finally {
       await viewerContext?.close()
       for (const login of [email, viewer]) await cleanup(request, login)
+    }
+  })
+
+  test("an owner maps an unknown statement's columns by keyboard, and the next file with its header skips the question", async ({ browser, page, request }) => {
+    // Two signed-in devices, two axe runs, a read, a save and a second read.
+    test.setTimeout(180_000)
+    const email = `e2e-statement-map-${uuidV7().slice(-8)}@example.com`
+    let arabic: BrowserContext | null = null
+    try {
+      const signedUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+        headers,
+        data: { email, password },
+      })
+      expect(signedUp.ok(), await signedUp.text()).toBe(true)
+      await signIn(page, email, password)
+      const groupId = uuidV7()
+      const created = await page.request.post(`${apiBase}/api/groups`, {
+        headers,
+        data: { id: groupId, name: `Harbour ${uuidV7().slice(-6)}` },
+      })
+      expect(created.status(), await created.text()).toBe(201)
+      await payForGroup(page.request, apiBase, groupId)
+      const accountId = uuidV7()
+      await call(page, `account.create`, {
+        groupId,
+        id: accountId,
+        name: "Harbour",
+        kind: BANK,
+        currency: "EUR",
+        startingBalance: 100_000,
+      })
+      for (const [name, kind] of [["Food", EXPENSE], ["Pay", INCOME]] as const) {
+        await call(page, `category.create`, {
+          groupId,
+          id: uuidV7(),
+          name,
+          kind,
+          icon: "tag",
+          color: "#3b82f6",
+          parentId: null,
+        })
+      }
+
+      // No built-in profile reads these headers, so the column screen asks, with the guess filled.
+      await page.setViewportSize({ width: 390, height: 800 })
+      const picker = `/imports/new?kind=bank-statement&accountId=${accountId}`
+      await openApp(page, groupId, picker)
+      await chooseCategories(page)
+      await page.locator("input[type=file]").setInputFiles(HARBOUR_CSV)
+      await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+      const importUrl = new URL(page.url()).pathname
+      await expect(page.locator("[data-e2e=import-input-reason]"))
+        .toHaveAttribute("data-reason", "map-columns")
+      const mapper = page.locator("[data-e2e=statement-columns]")
+      await expect(mapper.locator("#statement-columns-dateColumn")).toHaveValue("0")
+      await expect(mapper.locator("#statement-columns-amountColumn")).toHaveValue("3")
+      await expect(mapper.locator("#statement-columns-payeeColumn")).toHaveValue("")
+      expect(await axeViolations(page)).toEqual([])
+
+      // The same screen in Arabic, on a device that chose it.
+      arabic = await browser.newContext({
+        baseURL: test.info().project.use.baseURL,
+        locale: "ar-EG",
+        viewport: { width: 390, height: 800 },
+      })
+      await arabic.addInitScript(() => localStorage.setItem("language", "ar"))
+      const peek = await arabic.newPage()
+      await signIn(peek, email, password)
+      await gotoApp(peek, importUrl, peek.locator("[data-e2e=statement-columns]"))
+      await expect(peek.locator("html")).toHaveAttribute("lang", "ar")
+      await expect(peek.locator("#statement-columns-dateColumn")).toHaveValue("0")
+      expect(await axeViolations(peek)).toEqual([])
+      // Signing in there saved Arabic for the person, the first language their record got; English
+      // comes back for the rest, so the steps below read the English words.
+      await expect(page.locator("html")).toHaveAttribute("lang", "ar")
+      await call(page, `preferences.save`, {
+        version: 1,
+        value: {
+          theme: "system",
+          language: "en",
+          locale: null,
+          timeZone: null,
+          hourCycle: null,
+          firstDay: null,
+          overview: [],
+        },
+      })
+      await expect(page.locator("html")).toHaveAttribute("lang", "en")
+
+      // Keyboard only: each select moves down its options to the column the field reads.
+      await mapper.locator("#statement-columns-payeeColumn").focus()
+      for (
+        const [key, steps] of [["payeeColumn", 2], ["memoColumn", 3], ["balanceColumn", 5]] as const
+      ) {
+        const select = mapper.locator(`#statement-columns-${key}`)
+        await expect(select).toBeFocused()
+        for (let step = 0; step < steps; step++) await page.keyboard.press("ArrowDown")
+        await page.keyboard.press("Tab")
+      }
+      await expect(mapper.locator("#statement-columns-payeeColumn")).toHaveValue("1")
+      await expect(mapper.locator("#statement-columns-memoColumn")).toHaveValue("2")
+      await expect(mapper.locator("#statement-columns-balanceColumn")).toHaveValue("4")
+      await expect(mapper).toContainText("Example Employer")
+      const readAgain = page.locator("[data-e2e=import-read-again]")
+      await readAgain.focus()
+      await page.keyboard.press("Enter")
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+
+      // The answer kept the upload's categories: each row offers its sign's one as the default.
+      const categories = page.locator("[data-e2e=statement-row-category]")
+      await expect(categories).toHaveCount(2)
+      await expect(categories.nth(0).locator("option").first()).toHaveText("Pay (default)")
+      await expect(categories.nth(1).locator("option").first()).toHaveText("Food (default)")
+      const submit = page.locator("[data-e2e=import-submit]")
+      await expect(submit).toHaveText("Import 2 transactions")
+      await submit.click()
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("2 transactions imported")
+
+      // Saving kept the format: a later file with the same header goes straight to its rows.
+      const header = (await readFile(HARBOUR_CSV, "utf8")).split("\n")[0]
+      await openApp(page, groupId, picker)
+      await chooseCategories(page)
+      await page.locator("input[type=file]").setInputFiles({
+        name: "december.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(`${header}\n01.12.2026;Corner Shop;Bread;-3,10;3.412,53\n`),
+      })
+      await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+      await expect(page.locator("[data-e2e=statement-columns]")).toHaveCount(0)
+      await expect(page.locator("[data-e2e=import-submit]")).toHaveText("Import 1 transaction")
+    } finally {
+      await arabic?.close()
+      await cleanup(request, email)
+    }
+  })
+})
+
+/**
+ * An invented bank's export whose headers no built-in profile knows. The path is relative to the
+ * repository root, where Playwright runs (see `newestMigration` in `admin-system.e2e.ts`).
+ */
+const HARBOUR_CSV = `e2e/fixtures/harbour-bank.csv`
+
+/**
+ * Picks Food and Pay as the statement picker's categories. Both arrive with the household's data,
+ * which can re-draw the selects, so each choice is checked to have held.
+ */
+async function chooseCategories(page: Page): Promise<void> {
+  for (const [kind, label] of [["expense", "Food"], ["income", "Pay"]] as const) {
+    const select = page.locator(`[data-e2e=statement-${kind}-category]`)
+    await expect(select.locator("option", { hasText: label })).toHaveCount(1)
+    await select.selectOption({ label })
+    await expect(select.locator("option:checked")).toHaveText(label)
+  }
+}
+
+/** The page's axe-core violations at WCAG 2.1 A and AA plus best practice, as `id: targets`. */
+async function axeViolations(page: Page): Promise<string[]> {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+    .analyze()
+  return result.violations.map((violation) =>
+    `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`
+  )
+}
+/**
+ * Wallet by BudgetBakers' export of one month, as `PHONE_APP_EXPORTS` in
+ * `libs/server/transactions/history-fixtures.ts` writes it: lunch in Food, a salary, and 100.00
+ * moved from Checking to Savings as the transfer's two rows.
+ */
+const WALLET = [
+  `account;category;currency;amount;ref_currency_amount;type;payment_type;note;date;transfer;payee;labels`,
+  `Checking;Food;EUR;12.34;12.34;Expenses;CASH;Lunch;2024-03-15T12:00:00.000Z;false;Cafe;work`,
+  `Checking;Salary;EUR;2500.00;2500.00;Income;TRANSFER;March salary;2024-03-16T09:00:00.000Z;false;Employer;`,
+  `Checking;Transfer, withdraw;EUR;100.00;100.00;Expenses;TRANSFER;Saving;2024-03-17T10:00:00.000Z;true;;`,
+  `Savings;Transfer, withdraw;EUR;100.00;100.00;Income;TRANSFER;Saving;2024-03-17T10:00:00.000Z;true;;`,
+].join(`\n`) + `\n`
+
+test.describe("importing another app's history", () => {
+  test("a member imports another app's history from the Accounts page and undoes it", async ({ page, request }) => {
+    const email = `e2e-history-${uuidV7().slice(-8)}@example.com`
+    try {
+      const signedUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+        headers,
+        data: { email, password },
+      })
+      expect(signedUp.ok(), await signedUp.text()).toBe(true)
+      await signIn(page, email, password)
+      const groupId = uuidV7()
+      const created = await page.request.post(`${apiBase}/api/groups`, {
+        headers,
+        data: { id: groupId, name: `History ${uuidV7().slice(-6)}` },
+      })
+      expect(created.status(), await created.text()).toBe(201)
+      await payForGroup(page.request, apiBase, groupId)
+      await call(page, `account.create`, {
+        groupId,
+        id: uuidV7(),
+        name: "Checking",
+        kind: BANK,
+        currency: "EUR",
+        startingBalance: 0,
+      })
+
+      // The Accounts page's More actions lead to the picker, which names the apps it reads.
+      await openApp(page, groupId, `/accounts`)
+      await page.locator("[data-e2e=accounts-menu]").click()
+      await page.locator("[data-e2e=accounts-import-history]").click()
+      await expect(page).toHaveURL(`/imports/new?kind=app-history`)
+      await expect(page.getByRole("heading", { level: 1, name: "Import from another app" }))
+        .toBeVisible()
+      await expect(page.locator("[data-e2e=history-apps] li")).toHaveCount(8)
+      // The app names stay untranslated; the export each names can be translated.
+      await expect(page.locator("[data-e2e=history-app][translate=no]")).toHaveCount(8)
+      await expect(page.locator("[data-e2e=history-apps] [translate=no]")).toHaveCount(8)
+      await expect(page.locator("[data-e2e=history-apps] li").first()).toHaveText(
+        "Firefly III — its transactions CSV export",
+      )
+
+      await page.locator("input[type=file]").setInputFiles({
+        name: "wallet.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(WALLET),
+      })
+      await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/)
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
+
+      // The review names the account a row matched and what a save creates, never an id.
+      const review = page.locator("[data-e2e=import-review]")
+      await expect(review).toContainText("New: Savings")
+      await expect(review).toContainText("New: Food")
+      await expect(review).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-7/)
+
+      const submit = page.locator("[data-e2e=import-submit]")
+      await expect(submit).toHaveText("Import 3 entries")
+      await submit.click()
+      await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute(
+        "data-status",
+        "committed",
+      )
+      // The count is the entries alone, never the account and categories the save created.
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("3 entries imported")
+
+      // Undo, behind a confirmation, moves the entries to the deleted transactions.
+      await page.locator("[data-e2e=import-undo]").click()
+      const dialog = page.locator("[data-e2e=import-undo-dialog]")
+      await dialog.getByRole("button", { name: "Delete 3 entries", exact: true }).click()
+      await expect(page.locator("[data-e2e=import-heading]")).toHaveText("Import undone")
+      await expect(page.locator("[data-e2e=import-undone]")).toHaveText(
+        "The entries from this import were removed. Accounts and categories you used since stay.",
+      )
+      await page.locator("[data-e2e=import-show-removed]").click()
+      await expect(page).toHaveURL("/transactions?deleted=1")
+    } finally {
+      await cleanup(request, email)
     }
   })
 })

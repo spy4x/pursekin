@@ -8,6 +8,7 @@ import {
   type Ledger,
   type LedgerRow,
   summarizeLedger,
+  summarizeLedgerDays,
   summarizeLedgerMonths,
   type Transaction,
   type TransactionCreateInput,
@@ -192,6 +193,16 @@ export class MemoryTransactionRepository implements TransactionRepository {
   async ledger(groupId: string, currency: string, from: string, to: string): Promise<Ledger> {
     const { rows, categories } = this.#ledgerRows(groupId, currency, from, to)
     return await summarizeLedger(rows, categories, { currency, from, to }, this.references.rates)
+  }
+
+  async ledgerDays(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]> {
+    const { rows, categories } = this.#ledgerRows(groupId, currency, from, to)
+    return await summarizeLedgerDays(
+      rows,
+      categories,
+      { currency, from, to },
+      this.references.rates,
+    )
   }
 
   async ledgerMonths(

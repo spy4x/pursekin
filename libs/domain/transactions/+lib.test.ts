@@ -8,16 +8,24 @@ import {
   assertCanWriteTransactions,
   assertEntryReferences,
   deriveAmounts,
+  entryChange,
   entryDefaults,
   type EntryRateLookup,
+  type Ledger,
   LEDGER_MAX_DAYS,
   type LedgerCategory,
+  monthWidgetDays,
+  monthWidgetResult,
   parsePayeeMemoryExportEntry,
+  parseStatementFormatExportEntry,
   parseTransactionExportEntry,
   parseTransactionRequest,
   PAYEE_KEY_MAX_LENGTH,
   payeeMemoryExportProblems,
+  STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH,
+  statementFormatExportProblems,
   summarizeLedger,
+  summarizeLedgerDays,
   summarizeLedgerMonths,
   TRANSACTION_MEMO_MAX_LENGTH,
   TRANSACTION_TAG_MAX,
@@ -718,6 +726,233 @@ describe("the ledger summary", () => {
       ["2027-01-01", 0, 100],
     ])
   })
+
+  it("cuts a run of days into one ledger per day, each as it reads alone, an empty day included", async () => {
+    const rows = [
+      { categoryId: rent, currency: "EUR", date: "2026-11-29", amount: -500 },
+      { categoryId: salary, currency: "EUR", date: "2026-11-29", amount: 1000 },
+      { categoryId: groceries, currency: "USD", date: "2026-12-01", amount: -200 },
+      { categoryId: food, currency: "THB", date: "2026-12-01", amount: -900 },
+    ]
+    const lookup = lookupFrom({ "USD:EUR:2026-12-01": "0.5" })
+
+    const days = await summarizeLedgerDays(
+      rows,
+      categories,
+      { currency: "EUR", from: "2026-11-29", to: "2026-12-01" },
+      lookup,
+    )
+    const alone = await Promise.all(
+      ["2026-11-29", "2026-11-30", "2026-12-01"].map((day) =>
+        summarizeLedger(
+          rows.filter((row) => row.date === day),
+          categories,
+          { currency: "EUR", from: day, to: day },
+          lookup,
+        )
+      ),
+    )
+
+    expect(days).toEqual(alone)
+    expect(days.map((day) => [day.from, day.to, day.spending, day.spendingLeftOut])).toEqual([
+      ["2026-11-29", "2026-11-29", 500, []],
+      ["2026-11-30", "2026-11-30", 0, []],
+      ["2026-12-01", "2026-12-01", 100, ["THB"]],
+    ])
+  })
+})
+
+/** A day's ledger as the month widget reads it: only its spending side matters. */
+function dayLedger(
+  date: string,
+  spending: number | null,
+  extra: Partial<Ledger> = {},
+): Ledger {
+  return {
+    currency: "USD",
+    from: date,
+    to: date,
+    income: 0,
+    spending,
+    net: spending === null ? null : -spending,
+    categories: [],
+    leftOut: [],
+    incomeLeftOut: [],
+    spendingLeftOut: [],
+    rateDate: null,
+    incomeRateDate: null,
+    spendingRateDate: null,
+    tooLarge: spending === null,
+    ...extra,
+  }
+}
+
+/** One ledger per day from the first of last month to `today`, each spending `spent(date)`. */
+function monthLedgers(today: string, spent: (date: string) => number): Ledger[] {
+  const { from } = monthWidgetDays(today)
+  const ledgers: Ledger[] = []
+  for (let at = Date.parse(`${from}T00:00:00Z`);; at += 86_400_000) {
+    const date = new Date(at).toISOString().slice(0, 10)
+    ledgers.push(dayLedger(date, spent(date)))
+    if (date === today) return ledgers
+  }
+}
+
+describe("spending so far, this month against last", () => {
+  it("reads from the first of last month to today", () => {
+    expect(monthWidgetDays("2026-12-08")).toEqual({
+      from: "2026-11-01",
+      monthStart: "2026-12-01",
+      to: "2026-12-08",
+    })
+    expect(monthWidgetDays("2027-01-01")).toEqual({
+      from: "2026-12-01",
+      monthStart: "2027-01-01",
+      to: "2027-01-01",
+    })
+  })
+
+  it("runs each month's total day by day and compares with last month on the same day number", () => {
+    const ledgers = monthLedgers("2026-12-03", (date) => Number(date.slice(8)) * 100)
+
+    const result = monthWidgetResult(ledgers, {
+      currency: "USD",
+      today: "2026-12-03",
+      previous: true,
+    })
+
+    expect(result.days).toEqual(["2026-12-01", "2026-12-02", "2026-12-03"])
+    expect(result.current).toEqual([100, 300, 600])
+    expect(result.previousDays).toHaveLength(30)
+    expect(result.previous?.slice(0, 4)).toEqual([100, 300, 600, 1000])
+    expect(result.previous?.at(-1)).toBe(46500)
+    expect(result.compare).toEqual({ date: "2026-11-03", amount: 600, wholeMonth: false })
+    expect(result.tooLarge).toBe(false)
+  })
+
+  it("compares the 31st of March with the whole of February, in a common year and a leap year", () => {
+    for (const [today, days] of [["2027-03-31", 28], ["2028-03-31", 29]] as const) {
+      const ledgers = monthLedgers(today, () => 100)
+
+      const result = monthWidgetResult(ledgers, { currency: "USD", today, previous: true })
+
+      expect(result.previousDays).toHaveLength(days)
+      expect(result.compare).toEqual({
+        date: `${today.slice(0, 4)}-02-${days}`,
+        amount: days * 100,
+        wholeMonth: true,
+      })
+      expect(result.current.at(-1)).toBe(3100)
+    }
+  })
+
+  it("compares the 28th of March with the 28th of February, a day and not the whole month", () => {
+    const result = monthWidgetResult(monthLedgers("2027-03-28", () => 100), {
+      currency: "USD",
+      today: "2027-03-28",
+      previous: true,
+    })
+
+    expect(result.compare).toEqual({ date: "2027-02-28", amount: 2800, wholeMonth: false })
+  })
+
+  it("draws no previous month and no comparison for a household that started this month", () => {
+    const result = monthWidgetResult(monthLedgers("2026-12-08", () => 100), {
+      currency: "USD",
+      today: "2026-12-08",
+      previous: false,
+    })
+
+    expect(result.previous).toBeNull()
+    expect(result.compare).toBeNull()
+    expect(result.current.at(-1)).toBe(800)
+  })
+
+  it("keeps a previous month with no spending as zeros, not as missing", () => {
+    const result = monthWidgetResult(
+      monthLedgers("2026-12-08", (date) => date >= "2026-12-01" ? 100 : 0),
+      { currency: "USD", today: "2026-12-08", previous: true },
+    )
+
+    expect(result.previous?.every((value) => value === 0)).toBe(true)
+    expect(result.compare).toEqual({ date: "2026-11-08", amount: 0, wholeMonth: false })
+  })
+
+  it("draws one point per month's line on the 1st", () => {
+    const result = monthWidgetResult(monthLedgers("2027-01-01", () => 100), {
+      currency: "USD",
+      today: "2027-01-01",
+      previous: true,
+    })
+
+    expect(result.days).toEqual(["2027-01-01"])
+    expect(result.current).toEqual([100])
+    expect(result.compare).toEqual({ date: "2026-12-01", amount: 100, wholeMonth: false })
+  })
+
+  it("lets a refund bigger than the spending take the running total below zero", () => {
+    const result = monthWidgetResult(
+      monthLedgers("2026-12-02", (date) => date === "2026-12-01" ? -5000 : 100),
+      { currency: "USD", today: "2026-12-02", previous: false },
+    )
+
+    expect(result.current).toEqual([-5000, -4900])
+  })
+
+  it("names every currency left out and the newest rate date of either month", () => {
+    const ledgers = monthLedgers("2026-12-02", () => 100)
+    ledgers[3] = dayLedger(ledgers[3].from, 100, {
+      spendingLeftOut: ["THB"],
+      spendingRateDate: "2026-11-04",
+    })
+    ledgers.at(-1)!.spendingLeftOut = ["VND", "THB"]
+
+    const result = monthWidgetResult(ledgers, {
+      currency: "USD",
+      today: "2026-12-02",
+      previous: true,
+    })
+
+    expect(result.spendingLeftOut).toEqual(["THB", "VND"])
+    expect(result.spendingRateDate).toBe("2026-11-04")
+    expect(result.converted).toBe(true)
+  })
+
+  it("leaves out what last month left out when it draws no last month", () => {
+    const ledgers = monthLedgers("2026-12-02", () => 100)
+    ledgers[3] = dayLedger(ledgers[3].from, 100, {
+      spendingLeftOut: ["THB"],
+      spendingRateDate: "2026-11-04",
+    })
+
+    const result = monthWidgetResult(ledgers, {
+      currency: "USD",
+      today: "2026-12-02",
+      previous: false,
+    })
+
+    expect(result.spendingLeftOut).toEqual([])
+    expect(result.converted).toBe(false)
+  })
+
+  it("is too large when a day is, or when a running total passes the largest exact number", () => {
+    const withDay = monthLedgers("2026-12-02", () => 100)
+    withDay[2] = dayLedger(withDay[2].from, null)
+    const withSum = monthLedgers(
+      "2026-12-02",
+      (date) => date >= "2026-12-01" ? Number.MAX_SAFE_INTEGER : 0,
+    )
+
+    for (const ledgers of [withDay, withSum]) {
+      const result = monthWidgetResult(ledgers, {
+        currency: "USD",
+        today: "2026-12-02",
+        previous: true,
+      })
+
+      expect(result).toMatchObject({ tooLarge: true, current: [], previous: null, compare: null })
+    }
+  })
 })
 
 describe("an entry in a household's export file", () => {
@@ -842,5 +1077,175 @@ describe("a remembered payee in a household's export file", () => {
   it("names each payee a file remembers twice", () => {
     expect(payeeMemoryExportProblems([entry, { ...entry }, { ...entry, payeeKey: "other" }]))
       .toEqual([{ index: 1, problem: "the payee is remembered twice" }])
+  })
+})
+
+describe(`a saved statement format in a household's export file`, () => {
+  const headerKey = `a`.repeat(64)
+  const otherHeaderKey = `b`.repeat(64)
+  const profile = {
+    id: `0190a000-0000-7000-8000-000000000010`,
+    name: `Columns chosen in Pursekin`,
+    encoding: `utf-8`,
+    delimiter: `,`,
+    headerLine: 1,
+    date: { column: 0, pattern: `YYYY-MM-DD` },
+    amount: { column: 1 },
+    numberFormat: { decimal: `.`, group: `` },
+    negatives: [`minus`],
+    currency: { code: `EUR` },
+    fingerprint: { headers: [`date`, `amount`], columns: 2, delimiter: `,` },
+  }
+  const entry = {
+    id: `0190a000-0000-7000-8000-000000000011`,
+    headerKey,
+    profile,
+    learnedByAi: true,
+    maskedSample: `Date,Amount\n9999-99-99,-99.99`,
+    createdAt: `2026-11-02T10:00:00.000Z`,
+    updatedAt: `2026-11-02T10:00:00.000Z`,
+  }
+
+  it(`keeps the header key, profile, AI fields and timestamps`, () => {
+    const parsed = parseStatementFormatExportEntry(entry)
+    expect(parsed).toMatchObject({
+      id: entry.id,
+      headerKey,
+      profile,
+      learnedByAi: true,
+      maskedSample: entry.maskedSample,
+    })
+    expect(parsed.createdAt).toBeInstanceOf(Date)
+    expect(parsed.updatedAt).toBeInstanceOf(Date)
+  })
+
+  it(`accepts a format written without the optional AI fields`, () => {
+    const { learnedByAi: _, maskedSample: __, ...minimal } = entry
+    expect(parseStatementFormatExportEntry(minimal)).toMatchObject({
+      id: entry.id,
+      headerKey,
+      profile,
+    })
+  })
+
+  it(`refuses a bad header key, an invalid profile, unstorable characters and extra fields`, () => {
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `abc` })).toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `A`.repeat(64) }))
+      .toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, headerKey: `g`.repeat(64) }))
+      .toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, profile: {} })).toThrow(
+      `the format is not valid`,
+    )
+    expect(() =>
+      parseStatementFormatExportEntry({ ...entry, profile: { ...profile, headerLine: 0 } })
+    ).toThrow(`the format is not valid`)
+    expect(() =>
+      parseStatementFormatExportEntry({
+        ...entry,
+        profile: { ...profile, name: `Bad\u0000Bank` },
+      })
+    ).toThrow(`cannot be stored`)
+    expect(() =>
+      parseStatementFormatExportEntry({
+        ...entry,
+        maskedSample: `x`.repeat(STATEMENT_FORMAT_MASKED_SAMPLE_MAX_LENGTH + 1),
+      })
+    ).toThrow()
+    expect(() => parseStatementFormatExportEntry({ ...entry, maskedSample: `Date\u0000Amount` }))
+      .toThrow(`cannot be stored`)
+    expect(() => parseStatementFormatExportEntry({ ...entry, updatedByUserId: 3 })).toThrow(
+      `does not have`,
+    )
+  })
+
+  it(`names each format whose header key repeats`, () => {
+    expect(
+      statementFormatExportProblems([
+        entry,
+        { ...entry },
+        { ...entry, headerKey: otherHeaderKey },
+      ]),
+    ).toEqual([{
+      index: 1,
+      problem: `another saved statement format has the same header`,
+      issue: { code: `duplicate`, field: `headerKey` },
+    }])
+  })
+})
+
+describe(`an entry form's change`, () => {
+  const currencies: Record<string, string> = { euros: `EUR`, dollars: `USD`, pounds: `GBP` }
+  const kinds: Record<string, CategoryKind> = {
+    food: CategoryKind.EXPENSE,
+    salary: CategoryKind.INCOME,
+  }
+  const references = {
+    accountCurrency: (id: string) => currencies[id],
+    categoryKind: (id: string) => kinds[id],
+  }
+  const income = {
+    kind: TransactionKind.INCOME,
+    accountId: `euros` as string | null,
+    currency: `EUR` as string | null,
+    accountAmount: null as number | null,
+    categoryId: `salary` as string | null,
+    memo: `Pay`,
+  }
+  const converted: typeof income = { ...income, currency: `USD`, accountAmount: 900 }
+
+  it(`keeps a category that fits the new kind`, () => {
+    const current = { ...income, categoryId: `food` }
+    expect(entryChange(current, { kind: TransactionKind.EXPENSE }, references).categoryId)
+      .toBe(`food`)
+  })
+
+  it(`clears a category that does not fit the new kind`, () => {
+    expect(entryChange(income, { kind: TransactionKind.EXPENSE }, references).categoryId).toBe(null)
+  })
+
+  it(`leaves no category, or one it does not know, as it was on a kind change`, () => {
+    for (const categoryId of [null, `gone`]) {
+      const current = { ...income, categoryId }
+      expect(entryChange(current, { kind: TransactionKind.EXPENSE }, references).categoryId)
+        .toBe(categoryId)
+    }
+  })
+
+  it(`brings the new account's currency when the currency was the old account's`, () => {
+    expect(entryChange(income, { accountId: `dollars` }, references).currency).toBe(`USD`)
+    const none = { ...income, currency: null }
+    expect(entryChange(none, { accountId: `dollars` }, references).currency).toBe(`USD`)
+  })
+
+  it(`keeps a currency the person picked over the old account's on an account change`, () => {
+    const current = { ...income, currency: `GBP` }
+    expect(entryChange(current, { accountId: `dollars` }, references).currency).toBe(`GBP`)
+  })
+
+  it(`takes the currency changed together with the account`, () => {
+    expect(entryChange(income, { accountId: `dollars`, currency: `GBP` }, references).currency)
+      .toBe(`GBP`)
+  })
+
+  it(`drops the account amount when the account changes`, () => {
+    const changed = entryChange(converted, { accountId: `pounds` }, references)
+    expect(changed).toMatchObject({ currency: `USD`, accountAmount: null })
+  })
+
+  it(`drops the account amount when the currency becomes the account's`, () => {
+    expect(entryChange(converted, { currency: `EUR` }, references).accountAmount).toBe(null)
+  })
+
+  it(`keeps the account amount when the currency stays another than the account's`, () => {
+    expect(entryChange(converted, { currency: `GBP` }, references).accountAmount).toBe(900)
+  })
+
+  it(`drops the account amount when the currency is cleared`, () => {
+    expect(entryChange(converted, { currency: null }, references).accountAmount).toBe(null)
+  })
+
+  it(`keeps the fields it does not normalize`, () => {
+    expect(entryChange(income, { memo: `Bonus` }, references)).toEqual({ ...income, memo: `Bonus` })
   })
 })

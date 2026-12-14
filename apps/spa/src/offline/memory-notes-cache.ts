@@ -15,6 +15,8 @@ export function createMemoryNotesCache(): NotesCache {
           tagIds: n.tagIds ?? [],
         })),
       ),
+    // It holds no tags and leaves none out of a read.
+    hiddenTagIds: () => Promise.resolve([]),
     putNote(note) {
       const at = notes.findIndex((existing) => existing.id === note.id)
       if (at === -1) notes = [{ ...note }, ...notes]

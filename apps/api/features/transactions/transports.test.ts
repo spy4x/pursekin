@@ -16,6 +16,7 @@ import {
   TransactionKind,
   TransactionLedgerQuery,
   TransactionListDeletedQuery,
+  TransactionMonthWidgetQuery,
   TransactionRestoreCommand,
   TransactionUpdateCommand,
   TransactionWidgetQuery,
@@ -40,6 +41,7 @@ import {
   createTransactionGetHandler,
   createTransactionLedgerHandler,
   createTransactionListDeletedHandler,
+  createTransactionMonthWidgetHandler,
   createTransactionRestoreHandler,
   createTransactionUpdateHandler,
   createTransactionWidgetHandler,
@@ -136,6 +138,10 @@ function stack() {
       categories: { list: () => Promise.resolve([]) },
     }),
   )
+  queries.register(
+    TransactionMonthWidgetQuery,
+    createTransactionMonthWidgetHandler(ledgerDependencies),
+  )
   const operations = createTransactionOperations({
     create: (command) => commands.execute(command),
     update: (command) => commands.execute(command),
@@ -146,6 +152,7 @@ function stack() {
     ledger: (query) => queries.execute(query),
     widget: (query) => queries.execute(query),
     categoryWidget: (query) => queries.execute(query),
+    monthWidget: (query) => queries.execute(query),
   })
   /** Takes the member out of the household, as the owner's removal does. */
   const remove = (group: string, user: number) => delete memberships[`${group}:${user}`]
@@ -534,6 +541,12 @@ for (const [via, open] of TRANSPORTS) {
           timeZone: "UTC",
         }),
         await as.query("transaction.widget.categories", {
+          groupId,
+          from: "2026-11-01",
+          to: "2026-11-30",
+          timeZone: "UTC",
+        }),
+        await as.query("transaction.widget.month", {
           groupId,
           from: "2026-11-01",
           to: "2026-11-30",

@@ -13,8 +13,14 @@
  */
 
 import type postgres from "postgres"
+import { AccountKind } from "@domain/accounts"
 import { TELEGRAM_METHOD } from "@domain/identity"
-import type { NotesSetup } from "../notes/setup.ts"
+import { NOTES_ON, type NotesSetup } from "../notes/setup.ts"
+import { attachmentFiles, type AttachmentKind } from "../attachments/kind.ts"
+import { attachmentKinds } from "../attachments/registry.ts"
+
+/** The section of every kind's attachments: `attachments.csv` and its JSON key. */
+const ATTACHMENTS_SECTION = `attachments`
 
 /** One kind of row in the export. */
 export interface DataExportSection {
@@ -24,6 +30,17 @@ export interface DataExportSection {
   columns: readonly string[]
   /** The person's rows, oldest first, with exactly {@link columns} as fields. */
   rows(sql: postgres.Sql, userId: number): postgres.PendingQuery<postgres.Row[]>
+}
+
+/** The export's word for each account kind; the type makes a new kind name its own word. */
+const ACCOUNT_KIND_WORDS: Record<AccountKind, string> = {
+  [AccountKind.CASH]: `cash`,
+  [AccountKind.BANK]: `bank`,
+  [AccountKind.CARD]: `card`,
+  [AccountKind.SAVINGS]: `savings`,
+  [AccountKind.ASSET]: `asset`,
+  [AccountKind.LIABILITY]: `liability`,
+  [AccountKind.CRYPTO]: `crypto`,
 }
 
 /** Groups the person belongs to now: the only groups whose notes and tags the export reads. */
@@ -75,6 +92,14 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
     rows: (sql, userId) =>
       sql`SELECT value AS settings, first_time_zone, first_locale, updated_at
       FROM user_preferences WHERE user_id = ${userId}`,
+  },
+  {
+    // Present only while the digest is on: turning it off deletes the row.
+    name: `weekly_digest`,
+    columns: [`weekday`, `hour`, `timeZone`, `nextAt`, `lastSentAt`, `createdAt`, `updatedAt`],
+    rows: (sql, userId) =>
+      sql`SELECT weekday, hour, time_zone, next_at, last_sent_at, created_at, updated_at
+      FROM weekly_digests WHERE user_id = ${userId}`,
   },
   {
     // A linked Telegram account is an `auth_keys` row too, but no way in: it has its own section.
@@ -162,20 +187,7 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
         AND notes.group_id IN (${memberOf(sql, userId)})
       ORDER BY notes.created_at, notes.id`,
   },
-  {
-    // The files the person attached, in groups they still belong to: what each is, never its
-    // bytes, which stay in the app's file store and open from the note.
-    name: `note_attachments`,
-    columns: [`id`, `noteId`, `groupId`, `name`, `contentType`, `sizeBytes`, `createdAt`],
-    rows: (sql, userId) =>
-      sql`SELECT note_attachments.id, note_attachments.note_id, notes.group_id,
-        note_attachments.name, note_attachments.content_type, note_attachments.size_bytes,
-        note_attachments.created_at
-      FROM note_attachments JOIN notes ON notes.id = note_attachments.note_id
-      WHERE note_attachments.created_by_user_id = ${userId}
-        AND notes.group_id IN (${memberOf(sql, userId)})
-      ORDER BY note_attachments.created_at, note_attachments.id`,
-  },
+  attachmentsSection(attachmentKinds(NOTES_ON)),
   {
     name: `tags`,
     columns: [`id`, `groupId`, `name`, `color`, `createdAt`, `updatedAt`],
@@ -187,7 +199,8 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
   },
   {
     // The finance accounts the person created, in households they still belong to. The starting
-    // balance is in the currency's smallest unit, as decimal text, as every BIGINT crosses.
+    // balance is in the currency's smallest unit, as decimal text, as every BIGINT crosses. The
+    // value date is the day an asset's or a liability's worth was last set, as `YYYY-MM-DD`.
     name: `finance_accounts`,
     columns: [
       `id`,
@@ -196,6 +209,7 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       `kind`,
       `currency`,
       `startingBalance`,
+      `valueSetOn`,
       `aliases`,
       `isDefault`,
       `archivedAt`,
@@ -205,12 +219,9 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
     ],
     rows: (sql, userId) =>
       sql`SELECT id, group_id, name,
-        CASE kind
-          WHEN 1 THEN 'cash' WHEN 2 THEN 'bank' WHEN 3 THEN 'card' WHEN 4 THEN 'savings'
-          WHEN 5 THEN 'asset' ELSE 'liability'
-        END AS kind,
-        currency, starting_balance::text AS starting_balance, aliases, is_default, archived_at,
-        created_at, updated_at, deleted_at
+        ${sql.json(ACCOUNT_KIND_WORDS)} ->> kind::text AS kind,
+        currency, starting_balance::text AS starting_balance, value_set_on::text AS value_set_on,
+        aliases, is_default, archived_at, created_at, updated_at, deleted_at
       FROM accounts
       WHERE created_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
       ORDER BY created_at, id`,
@@ -363,6 +374,31 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       ORDER BY created_at, id`,
   },
   {
+    // The savings goals the person created, in households they still belong to, deleted ones
+    // waiting to be purged included: the target and the saved amount in `currency`'s smallest unit
+    // as decimal text, and the target date as YYYY-MM-DD, empty for none.
+    name: `finance_goals`,
+    columns: [
+      `id`,
+      `groupId`,
+      `name`,
+      `targetAmount`,
+      `savedAmount`,
+      `currency`,
+      `targetDate`,
+      `createdAt`,
+      `updatedAt`,
+      `deletedAt`,
+    ],
+    rows: (sql, userId) =>
+      sql`SELECT id, group_id, name, target_amount::text AS target_amount,
+        saved_amount::text AS saved_amount, currency,
+        to_char(target_date, 'YYYY-MM-DD') AS target_date, created_at, updated_at, deleted_at
+      FROM goals
+      WHERE created_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, id`,
+  },
+  {
     // The repeating entries the person created, in households they still belong to, deleted ones
     // waiting in the trash included: the entry each makes, as `finance_entries` has it, and when,
     // with dates as YYYY-MM-DD. `rrule` is the repeat as RFC 5545 text, `madeThrough` the last day
@@ -415,6 +451,28 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
     rows: (sql, userId) =>
       sql`SELECT id, group_id, payee_key, category_id, created_at, updated_at
       FROM payee_memory
+      WHERE updated_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, id`,
+  },
+  {
+    // The bank statement formats the person saved last, in households they still belong to: the
+    // header's key, a hash of its cells, and the columns chosen for it, as JSON text in the CSV;
+    // for a format the AI read learned, the masked sample that was sent.
+    name: `finance_statement_formats`,
+    columns: [
+      `id`,
+      `groupId`,
+      `headerKey`,
+      `profile`,
+      `learnedByAi`,
+      `maskedSample`,
+      `createdAt`,
+      `updatedAt`,
+    ],
+    rows: (sql, userId) =>
+      sql`SELECT id, group_id, header_key, profile, learned_by_ai, masked_sample, created_at,
+        updated_at
+      FROM statement_formats
       WHERE updated_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
       ORDER BY created_at, id`,
   },
@@ -545,12 +603,46 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
   },
 ]
 
-/** The notes example's sections: none is in the file with the notes off. `tags` always is. */
-const NOTES_SECTIONS = [`notes`, `note_attachments`]
+/**
+ * The files the person attached to records of every kind in `kinds`, in groups they still belong
+ * to: what each is and which record it sits on, never its bytes, which stay in the app's file
+ * store, and never the record's title, which another member may have written.
+ */
+export function attachmentsSection(kinds: readonly AttachmentKind[]): DataExportSection {
+  return {
+    name: ATTACHMENTS_SECTION,
+    columns: [
+      `id`,
+      `kind`,
+      `recordId`,
+      `groupId`,
+      `name`,
+      `contentType`,
+      `sizeBytes`,
+      `createdAt`,
+    ],
+    rows: (sql, userId) =>
+      sql`SELECT a.id, a.kind, a.record_id, a.group_id, a.name, a.content_type, a.size_bytes,
+        a.created_at
+      FROM (${attachmentFiles(sql, kinds)}) a
+      WHERE a.created_by_user_id = ${userId} AND a.group_id IN (${memberOf(sql, userId)})
+      ORDER BY a.created_at, a.id`,
+  }
+}
 
-/** The sections the export holds: with the notes off (`NOTES=false`), no note or attachment. */
+/** The notes example's sections: none is in the file with the notes off. `tags` always is. */
+const NOTES_SECTIONS = [`notes`]
+
+/**
+ * The sections the export holds. With the notes off (`NOTES=false`), no note, and the
+ * attachments of the kinds still served; no attachments section when no kind is.
+ */
 export function dataExportSectionsOf(notes: NotesSetup): readonly DataExportSection[] {
-  return notes.on
-    ? DATA_EXPORT_SECTIONS
-    : DATA_EXPORT_SECTIONS.filter((section) => !NOTES_SECTIONS.includes(section.name))
+  if (notes.on) return DATA_EXPORT_SECTIONS
+  const kinds = attachmentKinds(notes)
+  return DATA_EXPORT_SECTIONS.flatMap((section) => {
+    if (NOTES_SECTIONS.includes(section.name)) return []
+    if (section.name !== ATTACHMENTS_SECTION) return [section]
+    return kinds.length === 0 ? [] : [attachmentsSection(kinds)]
+  })
 }

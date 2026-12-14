@@ -9,7 +9,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { createToastStore } from "@spy4x/preact-signals/toast"
 import { AccountKind } from "@domain/accounts"
 import type { AccountItem, accountsStore } from "../state/accounts.ts"
-import { ACCOUNT_ARCHIVED_TOAST_ID, accountActions } from "./account-actions.ts"
+import { ACCOUNT_ARCHIVED_TOAST_ID, accountActions, updateAccountValue } from "./account-actions.ts"
 
 const wallet: AccountItem = {
   id: "019a0000-0000-7000-8000-0000000000c1",
@@ -73,5 +73,42 @@ describe("accountActions", () => {
     const { toasts, actions } = setup()
     await actions.onDelete(wallet.id)
     expect(toasts.list.value.map((toast) => toast.dataE2E)).toEqual(["account-undo-toast"])
+  })
+})
+
+describe("updateAccountValue", () => {
+  /** A store holding `before`, whose value update answers the account with the new balance. */
+  function valueStore(before: AccountItem) {
+    const values: number[] = []
+    const store = {
+      byId: { value: new Map([[before.id, before]]) },
+      setValue: (id: string, value: number) => {
+        values.push(value)
+        return Promise.resolve({ ...before, id, balance: value })
+      },
+    } as unknown as typeof accountsStore
+    return { store, values }
+  }
+
+  it("offers Undo that sets the balance back to what it was", async () => {
+    const { store, values } = valueStore({ ...wallet, balance: 700 })
+    const toasts = createToastStore()
+
+    await updateAccountValue(t, store, toasts, wallet.id, 1200, () => {})
+    await toasts.list.value[0].action?.onAction()
+
+    expect(values).toEqual([1200, 700])
+  })
+
+  it("offers no Undo after repairing a balance too large to show, which no value can set back (#617)", async () => {
+    const { store, values } = valueStore({ ...wallet, startingBalance: 500, balance: null })
+    const toasts = createToastStore()
+
+    expect(await updateAccountValue(t, store, toasts, wallet.id, 1200, () => {})).toBe(true)
+
+    expect(toasts.list.value.map((toast) => [toast.dataE2E, toast.action])).toEqual([
+      ["account-value-toast", undefined],
+    ])
+    expect(values).toEqual([1200])
   })
 })

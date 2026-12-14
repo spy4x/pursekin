@@ -107,7 +107,7 @@ function faqItems(t: Translator<string>) {
 function pricingJsonLd(t: Translator<string>, origin: string, language: Language): unknown[] {
   const faq = faqItems(t).map((item) => ({ ...item, answerText: machineText(item.answerText) }))
   return [
-    softwareJsonLd(origin),
+    softwareJsonLd(origin, {}, { withPaidPlans: true }),
     PERSON_JSON_LD,
     faqPageJsonLd(faq),
     siteBreadcrumbsJsonLd(origin, `/pricing`, t.t(`Pricing.crumb`), language),

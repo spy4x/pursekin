@@ -22,6 +22,8 @@ import { AccountKind } from "@domain/accounts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { tagPortable } from "@server/tags/tag-portable.ts"
+import { GOAL_MAX_PER_GROUP, GOAL_NAME_MAX_LENGTH } from "@domain/goals"
+import { PostgresGoalRepository } from "@server/goals/postgres-goal-repository.ts"
 import { notePortable } from "@server/notes/note-portable.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
@@ -277,6 +279,157 @@ Deno.test("an export imported by another person gives the same payee memory unde
   })
 })
 
+Deno.test(`an export imported by another person gives the same saved statement formats under new ids with the importer as author; an invalid profile or a repeated header writes nothing`, async () => {
+  await withSchema(async (sql) => {
+    const source = await seed(sql)
+    const manualKey = `1`.repeat(64)
+    const aiKey = `2`.repeat(64)
+    const manualProfile = {
+      id: uuidV7(),
+      name: `Columns chosen in Pursekin`,
+      encoding: `utf-8`,
+      delimiter: `,`,
+      headerLine: 1,
+      date: { column: 0, pattern: `YYYY-MM-DD` },
+      amount: { column: 1 },
+      numberFormat: { decimal: `.`, group: `` },
+      negatives: [`minus`],
+      currency: { code: `USD` },
+      fingerprint: { headers: [`date`, `amount`], columns: 2, delimiter: `,` },
+    }
+    const aiProfile = {
+      id: uuidV7(),
+      name: `Columns chosen in Pursekin`,
+      encoding: `utf-8`,
+      delimiter: `;`,
+      headerLine: 2,
+      date: { column: 0, pattern: `DD.MM.YYYY` },
+      amount: { debit: 1, credit: 2 },
+      numberFormat: { decimal: `,`, group: `.` },
+      negatives: [`minus`],
+      currency: { code: `EUR` },
+      payee: 3,
+      fingerprint: { headers: [`datum`, `soll`, `haben`, `empfanger`], columns: 4, delimiter: `;` },
+    }
+    const sample = `Datum;Soll;Haben;Empfanger\n99.99.9999;99,99;;xxxxxx`
+    await sql`
+      INSERT INTO statement_formats
+        (id, group_id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample)
+      VALUES
+        (${uuidV7()}, ${source.groupId}, ${manualKey}, ${sql.json(manualProfile)}, ${source.owner},
+          false, null),
+        (${uuidV7()}, ${source.groupId}, ${aiKey}, ${sql.json(aiProfile)}, ${source.owner},
+          true, ${sample})
+    `
+
+    const file = await exportAs(sql, source.groupId, source.owner) as {
+      aggregates: Record<string, Record<string, unknown>[]>
+    }
+    expect(file.aggregates.statementFormats).toHaveLength(2)
+    // The author's user id never leaves the household in the export file.
+    for (const exported of file.aggregates.statementFormats) {
+      expect(`updatedByUserId` in exported).toBe(false)
+    }
+
+    const importer = await insertUser(sql)
+    const porter = new PostgresGroupPorter(sql, PORTABLE_AGGREGATES)
+    const result = await porter.importGroup({ file, name: null }, importer, NO_CAP)
+    const copy = result.group.id
+    expect(result.parts.find((part) => part.kind === `statementFormats`)?.count).toBe(2)
+
+    const imported = await sql<
+      {
+        id: string
+        headerKey: string
+        profile: Record<string, unknown>
+        updatedByUserId: number
+        learnedByAi: boolean
+        maskedSample: string | null
+      }[]
+    >`
+      SELECT id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample
+      FROM statement_formats WHERE group_id = ${copy} ORDER BY header_key
+    `
+    expect(imported.map(({ id: _, ...row }) => row)).toEqual([
+      {
+        headerKey: manualKey,
+        profile: manualProfile,
+        updatedByUserId: importer,
+        learnedByAi: false,
+        maskedSample: null,
+      },
+      {
+        headerKey: aiKey,
+        profile: aiProfile,
+        updatedByUserId: importer,
+        learnedByAi: true,
+        maskedSample: sample,
+      },
+    ])
+    const fileIds = file.aggregates.statementFormats.map((entry) => entry.id)
+    for (const row of imported) {
+      expect(fileIds).not.toContain(row.id)
+      expect(row.id[14]).toBe(`7`)
+    }
+
+    // A file written without the optional AI fields still imports with false and null.
+    const [first] = file.aggregates.statementFormats
+    const { learnedByAi: _, maskedSample: __, ...withoutAi } = first
+    const minimalResult = await porter.importGroup(
+      {
+        file: { ...file, aggregates: { ...file.aggregates, statementFormats: [withoutAi] } },
+        name: null,
+      },
+      importer,
+      NO_CAP,
+    )
+    const [minimalRow] = await sql<{ learnedByAi: boolean; maskedSample: string | null }[]>`
+      SELECT learned_by_ai, masked_sample FROM statement_formats
+      WHERE group_id = ${minimalResult.group.id}
+    `
+    expect(minimalRow).toEqual({ learnedByAi: false, maskedSample: null })
+
+    // A repeated header, an invalid profile or a bad header key refuses the whole import with its
+    // place named and writes nothing.
+    const before = await counts(sql)
+    const refusedWith = async (statementFormats: unknown[]) => {
+      const refused = await porter.importGroup(
+        { file: { ...file, aggregates: { ...file.aggregates, statementFormats } }, name: null },
+        importer,
+        NO_CAP,
+      ).then(() => null, (error) => error)
+      expect(refused).toBeInstanceOf(GroupImportError)
+      expect(await counts(sql)).toEqual(before)
+      return (refused as GroupImportError).problems.map((problem) =>
+        problem.kind === `invalid` && [problem.where, problem.place, problem.issue]
+      )
+    }
+    expect(await refusedWith([first, { ...first, id: uuidV7() }])).toEqual([[
+      `Saved statement format 2`,
+      { part: `statementFormats`, index: 2 },
+      { code: `duplicate`, field: `headerKey` },
+    ]])
+    const [invalidProfile] = await refusedWith([
+      first,
+      {
+        ...first,
+        id: uuidV7(),
+        headerKey: `3`.repeat(64),
+        profile: { ...manualProfile, headerLine: 0 },
+      },
+    ])
+    expect(invalidProfile && invalidProfile.slice(0, 2)).toEqual([
+      `Saved statement format 2`,
+      { part: `statementFormats`, index: 2 },
+    ])
+    const [badHeader] = await refusedWith([{ ...first, headerKey: `not-hex` }])
+    expect(badHeader && badHeader.slice(0, 2)).toEqual([
+      `Saved statement format 1`,
+      { part: `statementFormats`, index: 1 },
+    ])
+  })
+})
+
 async function download(
   sql: postgres.Sql,
   groupId: string,
@@ -404,7 +557,9 @@ async function counts(sql: postgres.Sql) {
       transfers: number
       budgetRows: number
       payees: number
+      formats: number
       rules: number
+      goals: number
     }[]
   >`
     SELECT
@@ -414,7 +569,9 @@ async function counts(sql: postgres.Sql) {
       (SELECT count(*)::int FROM budgets) + (SELECT count(*)::int FROM budget_methods) +
         (SELECT count(*)::int FROM budget_moves) AS budget_rows,
       (SELECT count(*)::int FROM payee_memory) AS payees,
+      (SELECT count(*)::int FROM statement_formats) AS formats,
       (SELECT count(*)::int FROM recurring_rules) AS rules,
+      (SELECT count(*)::int FROM goals) AS goals,
       (SELECT count(*)::int FROM accounts) AS accounts,
       (SELECT count(*)::int FROM notes) AS notes,
       (SELECT count(*)::int FROM tags) AS tags,
@@ -890,6 +1047,8 @@ Deno.test("the owner's spreadsheets hold the live notes under headings in the as
       "transfers.csv",
     ])
     expect(files["README.txt"]).toContain("\n- tags\n")
+    // Goals have no spreadsheet yet, so the README names them.
+    expect(files["README.txt"]).toContain("\n- goals\n")
     expect(files["notes.csv"].startsWith("\uFEFF")).toBe(true)
     const parsed = parseCsv(files["notes.csv"])
     if (!parsed.ok) throw new Error("notes.csv is not a CSV file")
@@ -1635,6 +1794,198 @@ Deno.test("an import refuses repeating entries that name an account or a categor
       limit: 2,
     })
     expect(await counts(sql)).toEqual(before)
+  })
+})
+
+/** Two live goals, one with no target date, and a deleted one, in `groupId`, by its owner. */
+async function seedGoals(sql: postgres.Sql, groupId: string, owner: number) {
+  const goals = new PostgresGoalRepository(sql)
+  const van = { groupId, id: uuidV7(), name: "Van fund", targetAmount: 2_000_000 }
+  await goals.create(
+    { ...van, savedAmount: 150_000, currency: "NZD", targetDate: "2027-06-30" },
+    owner,
+  )
+  await goals.create({
+    groupId,
+    id: uuidV7(),
+    name: "Rainy day",
+    targetAmount: 100_000,
+    savedAmount: 250_000,
+    currency: "JPY",
+    targetDate: null,
+  }, owner)
+  const gone = uuidV7()
+  await goals.create({
+    groupId,
+    id: gone,
+    name: "Binned goal",
+    targetAmount: 1,
+    savedAmount: 0,
+    currency: "EUR",
+    targetDate: null,
+  }, owner)
+  await goals.delete({ groupId, id: gone, expectedVersion: 1 }, owner)
+}
+
+/** Every field of the goals of `groupId` a file carries, without the id, by name. */
+async function goalContents(sql: postgres.Sql, groupId: string) {
+  return [
+    ...await sql`
+      SELECT name, target_amount::text AS target_amount, saved_amount::text AS saved_amount,
+        currency, to_char(target_date, 'YYYY-MM-DD') AS target_date, created_at, updated_at,
+        deleted_at IS NOT NULL AS deleted
+      FROM goals WHERE group_id = ${groupId} ORDER BY name
+    `,
+  ]
+}
+
+Deno.test("an export imported by another person gives the same goals, every field kept, under new ids; a deleted one and another household's stay behind", async () => {
+  await withSchema(async (sql) => {
+    const source = await seed(sql)
+    await seedGoals(sql, source.groupId, source.owner)
+    const neighbour = await seed(sql)
+    await seedGoals(sql, neighbour.groupId, neighbour.owner)
+    const file = await exportAs(sql, source.groupId, source.owner) as {
+      aggregates: Record<string, Record<string, unknown>[]>
+    }
+    expect(file.aggregates.goals.map((goal) => goal.name)).toEqual(["Van fund", "Rainy day"])
+    expect(Object.keys(file.aggregates.goals[0]).sort()).toEqual([
+      "createdAt",
+      "currency",
+      "id",
+      "name",
+      "savedAmount",
+      "targetAmount",
+      "targetDate",
+      "updatedAt",
+    ])
+
+    const importer = await insertUser(sql)
+    const result = await new PostgresGroupPorter(sql, PORTABLE_AGGREGATES).importGroup(
+      { file, name: null },
+      importer,
+      NO_CAP,
+    )
+    const copy = result.group.id
+    expect(result.parts.find((part) => part.kind === "goals")).toMatchObject({
+      count: 2,
+      one: "goal",
+      other: "goals",
+    })
+    const kept = await goalContents(sql, copy)
+    expect(kept).toEqual((await goalContents(sql, source.groupId)).filter((goal) => !goal.deleted))
+    expect(kept.map(({ name, targetAmount, savedAmount, currency, targetDate }) => ({
+      name,
+      targetAmount,
+      savedAmount,
+      currency,
+      targetDate,
+    }))).toEqual([
+      {
+        name: "Rainy day",
+        targetAmount: "100000",
+        savedAmount: "250000",
+        currency: "JPY",
+        targetDate: null,
+      },
+      {
+        name: "Van fund",
+        targetAmount: "2000000",
+        savedAmount: "150000",
+        currency: "NZD",
+        targetDate: "2027-06-30",
+      },
+    ])
+
+    const written = await sql<
+      {
+        id: string
+        version: number
+        createdByUserId: number
+        updatedByUserId: number
+        changeSequence: string
+      }[]
+    >`
+      SELECT id, version, created_by_user_id, updated_by_user_id,
+        change_sequence::text AS change_sequence
+      FROM goals WHERE group_id = ${copy}
+    `
+    const fileIds = file.aggregates.goals.map((goal) => goal.id)
+    const neighbourIds = (await sql<{ id: string }[]>`
+      SELECT id FROM goals WHERE group_id = ${neighbour.groupId}
+    `).map((row) => row.id)
+    for (const id of neighbourIds) expect(fileIds).not.toContain(id)
+    // The import is one change of the new group, and every goal is stamped with it.
+    const [{ current }] = await sql<{ current: string }[]>`
+      SELECT (next_change_sequence - 1)::text AS current FROM groups WHERE id = ${copy}
+    `
+    expect(written).toHaveLength(2)
+    for (const row of written) {
+      expect(fileIds).not.toContain(row.id)
+      expect(row).toMatchObject({
+        version: 1,
+        createdByUserId: importer,
+        updatedByUserId: importer,
+        changeSequence: current,
+      })
+    }
+  })
+})
+
+Deno.test("an import refuses goals past the household cap, a goal a create would refuse, or a field a goal lacks, and writes nothing; a file with no goals imports none", async () => {
+  await withSchema(async (sql) => {
+    const source = await seed(sql)
+    await seedGoals(sql, source.groupId, source.owner)
+    const file = await exportAs(sql, source.groupId, source.owner) as {
+      aggregates: Record<string, Record<string, unknown>[]>
+    }
+    const importer = await insertUser(sql)
+    const porter = new PostgresGroupPorter(sql, PORTABLE_AGGREGATES)
+    const before = await counts(sql)
+    const [van] = file.aggregates.goals
+    const refusedWith = async (goals: unknown) => {
+      const refused = await porter.importGroup(
+        { file: { ...file, aggregates: { ...file.aggregates, goals } }, name: null },
+        importer,
+        NO_CAP,
+      ).then(() => null, (error) => error)
+      expect(refused).toBeInstanceOf(GroupImportError)
+      expect(await counts(sql)).toEqual(before)
+      return (refused as GroupImportError).problems.map((problem) =>
+        problem.kind === "invalid" && [problem.where, problem.problem, problem.place]
+      )
+    }
+
+    const many = Array.from({ length: GOAL_MAX_PER_GROUP + 1 }, () => ({ ...van, id: uuidV7() }))
+    expect(await refusedWith(many)).toEqual([[
+      "Goals",
+      `the file holds ${
+        GOAL_MAX_PER_GROUP + 1
+      } goals, and a household holds at most ${GOAL_MAX_PER_GROUP}`,
+      { part: "goals" },
+    ]])
+    expect(await refusedWith([van, { ...van, id: uuidV7(), savedAmount: -1 }])).toEqual([[
+      "Goal 2",
+      "the saved amount is not valid",
+      { part: "goals", index: 2 },
+    ]])
+    expect(await refusedWith([{ ...van, version: 4 }])).toEqual([[
+      "Goal 1",
+      `it holds "version", which a goal does not have`,
+      { part: "goals", index: 1 },
+    ]])
+    expect(await refusedWith([{ ...van, name: "x".repeat(GOAL_NAME_MAX_LENGTH + 1) }]))
+      .toHaveLength(1)
+    expect(await refusedWith({ van })).toHaveLength(1)
+
+    // A file written before goals were exported has no `goals` key.
+    const { goals: _, ...older } = file.aggregates
+    const result = await porter.importGroup(
+      { file: { ...file, aggregates: older }, name: null },
+      importer,
+      NO_CAP,
+    )
+    expect(await goalContents(sql, result.group.id)).toEqual([])
   })
 })
 
