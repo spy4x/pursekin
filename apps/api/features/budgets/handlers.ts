@@ -204,7 +204,10 @@ export function createBudgetMonthHandler(
       budgets.limitsAt(data.groupId, month),
       budgets.methodsUpTo(data.groupId, month),
     ])
-    const limits = limitsOf(rows)
+    const method = budgetMethodAt(methods, month)
+    // An envelope's assignment is no limit: an envelope month's rows carry no limit, band or
+    // allowance (R20 holds in a month of limits only).
+    const limits = limitsOf(method === BudgetMethod.LIMITS ? rows : [])
     const today = isoDateInTz(clock.now, timeZone)
     const start = envelopeRunStart(methods, month)
     // An envelope month reads the run's ledgers anyway: its own base-currency ledger is the last.
@@ -221,13 +224,8 @@ export function createBudgetMonthHandler(
         rate,
       },
     )
-    const method = budgetMethodAt(methods, month)
     const read: BudgetMonth = {
       ...limitsMonth,
-      // R20 holds in a month of limits only: an envelope's assignment is never capped.
-      rows: method === BudgetMethod.LIMITS
-        ? limitsMonth.rows
-        : limitsMonth.rows.map(({ allowance: _allowance, ...row }) => row),
       method,
       methodVersion: methods.find((row) => row.month === month)?.version ?? null,
     }
@@ -250,7 +248,8 @@ export interface BudgetWidgetDependencies extends BudgetHandlerDependencies {
  * The budgets widget on the overview: the month the range ends in, never past the household's
  * current month in its time zone ({@link budgetWidgetMonth}), read by the very handler that answers
  * `budget.month`, so its figures are the Budgets screen's. Adds the names of the month's
- * categories. A stranger is told the household does not exist before anything is read.
+ * categories, its archived envelopes' included. A stranger is told the household does not exist
+ * before anything is read.
  */
 export function createBudgetWidgetHandler(
   dependencies: BudgetWidgetDependencies,
@@ -265,7 +264,12 @@ export function createBudgetWidgetHandler(
       readMonth(new BudgetMonthQuery({ actor: data.actor, groupId: data.groupId, month })),
       categories.list(data.groupId),
     ])
-    const listed = new Set(read.budgets.rows.map((row) => row.categoryId))
+    // An archived envelope draws no bar, but the sentence may name it as over.
+    const listed = new Set(
+      [...read.budgets.rows, ...read.budgets.archivedEnvelopes ?? []].map((item) =>
+        item.categoryId
+      ),
+    )
     return {
       budgets: read.budgets,
       categories: named.filter((category) => listed.has(category.id)).map((category) => ({

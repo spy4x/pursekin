@@ -33,6 +33,7 @@ const raw = {
   errorCount: 1,
   skippedCount: null,
   failure: null,
+  inputReason: null,
   createdAt: new Date(`2026-11-15T10:00:00.000Z`),
   readAt: new Date(`2026-11-15T10:00:02.000Z`),
   failedAt: null,
@@ -44,6 +45,7 @@ const raw = {
 const COUNTS = {
   all: 1,
   failed: 0,
+  "needs-input": 0,
   reading: 0,
   ready: 0,
   committing: 0,
@@ -127,6 +129,7 @@ describe(`an admin import row`, () => {
       `failure`,
       `group`,
       `id`,
+      `inputReason`,
       `kind`,
       `readAt`,
       `readMs`,
@@ -138,6 +141,19 @@ describe(`an admin import row`, () => {
       `undoneAt`,
       `uploaderId`,
     ])
+  })
+
+  it(`carries a question's reason, never its payload of header and rows`, () => {
+    const asked = {
+      ...raw,
+      status: ImportStatus.NEEDS_INPUT,
+      inputReason: `map-columns`,
+      inputPayload: { headerKey: `a`.repeat(64), header: [`Secret`], rows: [[`secret`]] },
+    }
+    const row = toAdminImportRow(asked)
+    expect(row.inputReason).toBe(`map-columns`)
+    expect(Object.keys(row)).not.toContain(`inputPayload`)
+    expect(JSON.stringify(row).toLowerCase()).not.toContain(`secret`)
   })
 
   it(`times a failed read to its failure, and a failed save from its start to its failure`, () => {

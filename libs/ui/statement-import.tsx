@@ -28,6 +28,8 @@ import type {
   ImportOptions,
 } from "./import-kinds.ts"
 import { ACCOUNT_PATHS, CATEGORY_PATHS, type Navigate, TRANSACTION_PATHS } from "./progressive.tsx"
+import type { StatementAiPort } from "./statement-ai-read.tsx"
+import { statementColumnsInput } from "./statement-columns.tsx"
 import { categoryGroups } from "./transaction-editor-screen.tsx"
 import { categoryLabel, type TransactionCategory } from "./transaction-parts.tsx"
 
@@ -50,6 +52,8 @@ export interface StatementImportData {
   /** The name of the account that holds entry `entryId`, when this device has the entry. */
   entryAccount?(entryId: string): string | null
   navigate?: Navigate
+  /** The AI read of the open import's columns; without it the column question offers none. */
+  ai?: StatementAiPort
 }
 
 /** No accounts and no categories: what the kind shows before the app has read them. */
@@ -210,6 +214,7 @@ function OptionsForm({ data, value, onChange, disabled }: OptionsFormProps): JSX
       <Field
         id="statement-income-category"
         label={t.t(`ImportStatement.incomeCategory`)}
+        hint={t.t(`ImportStatement.categoryHint`)}
         required
       >
         <select
@@ -331,6 +336,8 @@ export function statementImportView(data: StatementImportData): ImportKindView {
       ready: (value) =>
         [value.accountId, value.expenseCategoryId, value.incomeCategoryId].every((id) => !!id),
     },
+    // A CSV in a layout Pursekin does not know asks which column holds what.
+    input: statementColumnsInput(data),
     review: {
       choice(field, props) {
         if (field === `category`) return <CategoryChoice data={data} props={props} />

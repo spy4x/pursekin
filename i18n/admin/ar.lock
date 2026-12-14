@@ -187,6 +187,7 @@ AdminAuditEvent.financeAccountRestored	e94732aa8cfc2f09
 AdminAuditEvent.financeAccountUnarchived	56c10594d43f7abe
 AdminAuditEvent.financeAccountUpdated	9fabb37fff73fb75
 AdminAuditEvent.financeAccountValueSet	de2c370a92569e33
+AdminAuditEvent.giftEnded	4fda81eff77fc287
 AdminAuditEvent.groupCreated	52dbe4ab97f200b4
 AdminAuditEvent.groupDataMovedIn	ac16b2a876788374
 AdminAuditEvent.groupDataMovedOut	e4c844fa17ea4d88
@@ -224,6 +225,7 @@ AdminAuditEvent.paymentRefunded	64968a25ab1bd3b6
 AdminAuditEvent.pictureChanged	c81a0c1736553462
 AdminAuditEvent.pictureRemoved	12b9ee7642ee0e24
 AdminAuditEvent.pictureRemovedByPerson	07c83598863b98a5
+AdminAuditEvent.planGiven	2868fcff0e84e621
 AdminAuditEvent.profileUpdated	7ef06a96db1fc071
 AdminAuditEvent.pushDeviceRemoved	43bf8619007dfe8c
 AdminAuditEvent.resetSent	7b53c162ccaa65a7
@@ -333,6 +335,7 @@ AdminBillingCustomer.doneTimeUntil	a8b0f286980615bd
 AdminBillingCustomer.doneUndo	97f8ee341ff8e259
 AdminBillingCustomer.doneUndoOn	8735cca05dd567e7
 AdminBillingCustomer.duringTrial	fe80c6268cdfd5a7
+AdminBillingCustomer.giftEnded	09ff9fb5ae67f273
 AdminBillingCustomer.giveTime	22f859d02a593354
 AdminBillingCustomer.group	34ca0e76608842ff
 AdminBillingCustomer.history	9aa99a0fb494e1a8
@@ -378,6 +381,7 @@ AdminBillingCustomer.paymentRefundedTitle	dc142ba534998801
 AdminBillingCustomer.perMonth	f6c260d29d68d0b3
 AdminBillingCustomer.period	a4a987fb16d9bd93
 AdminBillingCustomer.plan	fa8ed0bdabdd6bcb
+AdminBillingCustomer.planGiven	2ab87929c5e7aada
 AdminBillingCustomer.planLine	345f52b9bba50d87
 AdminBillingCustomer.refundLast	8de66a4fa2c591a4
 AdminBillingCustomer.refundSubmit	ec32967b41214649
@@ -1234,7 +1238,7 @@ AdminGoals.reached	1dfd43176a2c20eb
 AdminGoals.reachedCount	871fac44695e4639
 AdminGoals.reachedHint	cf028ebe8e25fc48
 AdminGoals.retry	d8b8392e2c542950
-AdminGoals.subtitle	0b670d95ef790da6
+AdminGoals.subtitle	2f68f3e31f832a6b
 AdminGoals.title	17ba2a1698eb41c5
 AdminGoals.topHouseholds	d357087bd8f6fee2
 AdminGroup.about	6d5bd482f01b4f53
@@ -1395,9 +1399,11 @@ AdminImports.committing	096b73624b092bdc
 AdminImports.count	1f037cbc3b8fffa5
 AdminImports.failed	031a8f0f659df890
 AdminImports.import	2cff9baabf56ca00
+AdminImports.inputReason	47b5ed072de152e2
 AdminImports.leftOut	10644aeb401d10bf
 AdminImports.loadError	ea32861f24e78436
 AdminImports.loading	994115153e17198d
+AdminImports.needsInput	aecc044c7725a655
 AdminImports.noMatch	70996874965a38f2
 AdminImports.noneYet	b5ca0f0529e93f7e
 AdminImports.noneYetHint	7eea1f69fe851a8b
@@ -1667,6 +1673,7 @@ AdminPreferences.zoneSignedUp	02823cafa830bcf6
 AdminRates.coinCalls	9018115bd820fc57
 AdminRates.coinCallsHint	4aacd10081197d10
 AdminRates.coinFetched	f45094d59e2fd016
+AdminRates.coinOld	8e905bf8683c28e7
 AdminRates.coinPrice	60738f9db53d244f
 AdminRates.coinsCapped	604ffc96dfabf35b
 AdminRates.coinsCredit	41241791667d1bc9

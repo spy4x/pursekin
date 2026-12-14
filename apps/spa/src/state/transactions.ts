@@ -5,7 +5,7 @@ import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
 import type { CategoryKind } from "@domain/categories"
 import {
-  categoryFitsKind,
+  entryChange,
   entryDefaults,
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
@@ -403,43 +403,14 @@ export function createTransactionsStore(
   }
 
   /**
-   * Takes what the person changed. A kind that the chosen category no longer fits clears the
-   * category. A new account brings its currency, unless the person had picked a currency other
-   * than the old account's. A new account drops the stated account amount, which was in the old
-   * account's currency, and so does a currency equal to the account's. A new account, currency or
-   * date drops the rate prompt.
+   * Takes what the person changed, kept consistent by {@link entryChange}: the category, the
+   * currency and the stated account amount follow the kind and the account. A new account,
+   * currency or date drops the rate prompt.
    */
   function change(next: Partial<TransactionFormValue>): void {
     const current = form.value
     if (!current) return
-    const merged = { ...current, ...next }
-    const categoryKind = merged.categoryId === null
-      ? undefined
-      : references.categoryKind(merged.categoryId)
-    if (
-      next.kind !== undefined && categoryKind !== undefined &&
-      !categoryFitsKind(merged.kind, categoryKind)
-    ) merged.categoryId = null
-    if (
-      next.accountId !== undefined && next.accountId !== current.accountId &&
-      next.currency === undefined
-    ) {
-      const before = current.accountId === null
-        ? undefined
-        : references.accountCurrency(current.accountId)
-      const after = next.accountId === null ? undefined : references.accountCurrency(next.accountId)
-      if (after !== undefined && (current.currency === null || current.currency === before)) {
-        merged.currency = after
-      }
-    }
-    const accountCurrency = merged.accountId === null
-      ? undefined
-      : references.accountCurrency(merged.accountId)
-    if (
-      merged.currency === null || merged.currency === accountCurrency ||
-      merged.accountId !== current.accountId
-    ) merged.accountAmount = null
-    form.value = merged
+    form.value = entryChange(current, next, references)
     if (
       (next.accountId !== undefined && next.accountId !== current.accountId) ||
       (next.currency !== undefined && next.currency !== current.currency) ||

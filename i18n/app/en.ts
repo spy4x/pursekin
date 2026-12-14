@@ -410,6 +410,7 @@ export default {
   "Import.file": "File",
   "Import.fileHint":
     "A {types} file, up to {size} MB and {rows} rows. The first row can name the columns.",
+  "Import.fileHintNoHeader": "A {types} file, up to {size} MB and {rows} rows.",
   "Import.optionsFirst": "Fill in the fields above first.",
   "Import.browse": "Choose a file",
   "Import.tooLarge": "{name} is larger than {size} MB.",
@@ -420,12 +421,17 @@ export default {
   "Import.statusReading": "Reading",
   "Import.statusReady": "Columns to match",
   "Import.statusFailed": "Failed",
+  "Import.statusNeedsInput": "Needs your input",
   "Import.statusCommitting": "Importing",
   "Import.statusCommitted": "Imported",
   "Import.statusUndone": "Undone",
   "Import.reading": "Reading {file}…",
   "Import.readFailed": "Could not read this file",
   "Import.chooseAnother": "Choose another file",
+  "Import.needsInput": "This file needs more from you",
+  "Import.needsInputCode": "The file can't be read until you answer. Reason: {reason}",
+  "Import.readAgain": "Read again",
+  "Import.readingAgain": "Reading again…",
   "Import.match": "Match the columns",
   "Import.checked": {
     "one": "{valid} of {count} row can be imported.",
@@ -578,6 +584,103 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Default category",
   "ImportStatement.transferWith": "Transfer with {account}",
   "ImportStatement.transferUnknown": "Save as a transfer",
+  "ImportStatement.describeColumns":
+    "Pursekin doesn't know this bank's columns yet. Choose which column holds what. Your group keeps the choice, so the next file with these columns is read without asking.",
+  "ImportStatement.aiOffer":
+    "Pursekin can ask {provider} which column holds what. You see exactly what is sent before anything leaves.",
+  "ImportStatement.aiOfferButton": "Let AI read the format",
+  "ImportStatement.aiConsentTitle": "What will be sent to {provider}",
+  "ImportStatement.aiMasking":
+    "Every letter in the rows becomes x and every digit 9; only the column names stay.",
+  "ImportStatement.aiSampleLabel": "The sample for {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin can read this file on its own, so nothing is sent to {provider}.",
+  "ImportStatement.aiSend": "Send this sample",
+  "ImportStatement.aiReadFile": "Read the file",
+  "ImportStatement.aiSending": "Sending…",
+  "ImportStatement.aiCancel": "Cancel",
+  "ImportStatement.aiRefused":
+    'The AI\'s answer did not read every row. Check the columns below, then press "Read again".',
+  "ImportStatement.aiUnusable": "The AI's answer could not be used. Choose the columns below.",
+  "ImportStatement.aiHouseholdLimit":
+    "Your household has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiServerLimit":
+    "This server has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.",
+  "ImportStatement.aiUnavailable":
+    "AI reading is turned off on this server. Choose the columns below.",
+  "ImportStatement.aiFailed":
+    "The AI read did not go through. Try again, or choose the columns below.",
+  "ImportStatement.fieldMoneyOut": "Money out",
+  "ImportStatement.fieldMoneyIn": "Money in",
+  "ImportStatement.fieldBalance": "Balance",
+  "ImportStatement.amountsIn": "Amounts are in",
+  "ImportStatement.amountsOne": "One column",
+  "ImportStatement.amountsTwo": "Two columns",
+  "ImportStatement.dateOrder": "Date order",
+  "ImportStatement.numberFormat": "Number format",
+  "ImportStatement.rowBadDate": "“{value}” isn't a date in the chosen date order.",
+  "ImportStatement.rowBadAmount": "“{value}” isn't a number. Check the number format.",
+  "ImportStatement.rowNoAmount": "Money out and money in are both empty.",
+  "ImportStatement.rowBothAmounts":
+    "Money out and money in are both filled. A row can have only one.",
+  "ImportHistory.title": "Import from another app",
+  "ImportHistory.apps": "Upload the export file of one of these apps:",
+  "ImportHistory.exportFirefly": "its transactions CSV export",
+  "ImportHistory.exportYnab": "its register CSV, or the “Export budget” zip",
+  "ImportHistory.exportActual": "its “Export data” zip",
+  "ImportHistory.exportCsv": "its CSV export",
+  "ImportHistory.currency": "Currency of the export",
+  "ImportHistory.currencyHint":
+    "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney name each row's currency.",
+  "ImportHistory.newRecord": "New: {name}",
+  "ImportHistory.fieldKind": "Kind",
+  "ImportHistory.fieldWholeAmount": "Whole amount",
+  "ImportHistory.fieldAccount": "Account",
+  "ImportHistory.fieldAccountIban": "Account IBAN",
+  "ImportHistory.fieldAccountType": "Account type",
+  "ImportHistory.fieldToAccount": "To account",
+  "ImportHistory.fieldToAccountIban": "To account IBAN",
+  "ImportHistory.fieldToAccountType": "To account type",
+  "ImportHistory.fieldForeignAmount": "Foreign amount",
+  "ImportHistory.fieldForeignCurrency": "Foreign currency",
+  "ImportHistory.fieldDescription": "Description",
+  "ImportHistory.fieldNotes": "Notes",
+  "ImportHistory.fieldLine": "Line in the export",
+  "ImportHistory.submit": {
+    "one": "Import {count} entry",
+    "other": "Import {count} entries",
+  },
+  "ImportHistory.committing": {
+    "one": "Importing {count} entry…",
+    "other": "Importing {count} entries…",
+  },
+  "ImportHistory.committingUncounted": "Importing the entries…",
+  "ImportHistory.committed": {
+    "one": "{count} entry imported",
+    "other": "{count} entries imported",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Delete the entry from this import?",
+    "other": "Delete the {count} entries from this import?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "They move to deleted transactions, where anyone in the group can restore them for {count} day. The accounts and categories this import added go too, unless you have used them since.",
+    "other":
+      "They move to deleted transactions, where anyone in the group can restore them for {count} days. The accounts and categories this import added go too, unless you have used them since.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Delete {count} entry",
+    "other": "Delete {count} entries",
+  },
+  "ImportHistory.undone":
+    "The entries from this import were removed. Accounts and categories you used since stay.",
+  "ImportHistory.viewerTitle": "You can't import history here",
+  "Accounts.importHistory": "Import from another app…",
+  "Accounts.importHistoryEmpty": "Or import your history from another app",
+  "Search.importHistory": "Import from another app",
   "GroupInvitations.viewersOnly":
     "On this group's plan, invitations can add viewers only. Upgrade to a paid plan to invite editors and admins too.",
   "GroupInvitations.copyNow": "Copy this link now. You won't see it again.",
@@ -1723,6 +1826,7 @@ export default {
     "other": "Waiting for Telegram… The code works once, for {count} minutes.",
   },
   "ProfileView.codeMissing": "Enter the code from your authenticator app",
+  "ProfileView.nameInvalid": "Use 1 to {max} characters on one line, with no hidden characters.",
   "ProfileView.telegramLinked": "Telegram linked",
   "ProfileView.telegramLinkedBody": "Your notifications come to Telegram now.",
   "ProfileView.switched": "Signed in to your account",
@@ -1979,6 +2083,7 @@ export default {
   "AccountsTotal.split": "Assets {assets} · Debts {debts}",
   "Accounts.valueAsOf": "Value as of {date}",
   "Accounts.balanceAsOf": "Balance as of {date}",
+  "Accounts.balanceTooLarge": "Too large to show",
   "Accounts.updateValue": "Update value…",
   "Accounts.updateBalance": "Update balance…",
   "AccountEditor.valueSummary": "Value {amount} · as of {date}",
@@ -1988,6 +2093,7 @@ export default {
   "AccountEditor.assetHint": "What it is worth today. You can update the value any time.",
   "AccountValue.titleAsset": "Update value",
   "AccountValue.titleLiability": "Update balance",
+  "AccountValue.close": "Close",
   "AccountValue.assetHint":
     "What it is worth today. Only the balance changes: no income or expense is recorded.",
   "AccountValue.liabilityHint":
@@ -2074,6 +2180,20 @@ export default {
     "one": "And {count} more category",
     "other": "And {count} more categories",
   },
+  "MoneyWidgets.monthTitle": "Spending this month",
+  "MoneyWidgets.monthLoading": "Loading this month's spending…",
+  "MoneyWidgets.monthError": "This month's spending could not be loaded.",
+  "MoneyWidgets.monthEmpty": "No spending this month yet",
+  "MoneyWidgets.monthSoFar": "By {date} you spent {amount}.",
+  "MoneyWidgets.monthLess": "By {date} you spent {amount}, {difference} less than by {previous}.",
+  "MoneyWidgets.monthMore": "By {date} you spent {amount}, {difference} more than by {previous}.",
+  "MoneyWidgets.monthSame": "By {date} you spent {amount}, the same as by {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "By {date} you spent {amount}, {difference} less than in all of {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "By {date} you spent {amount}, {difference} more than in all of {month}.",
+  "MoneyWidgets.monthSameWhole": "By {date} you spent {amount}, the same as in all of {month}.",
+  "MoneyWidgets.monthDay": "Day of the month",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Loading the budgets…",
   "BudgetWidgets.error": "The budgets could not be loaded.",
@@ -2240,6 +2360,7 @@ export default {
   "Tags.actions": "Actions for {name}",
   "Tags.editTag": "Edit tag",
   "Tags.deleteTag": "Delete tag",
+  "Tags.deleting": "Deleting…",
   "Tags.deleteTitle": 'Delete tag "{name}"?',
   "Tags.cancel": "Cancel",
   "TagToasts.deletedTitle": "Tag deleted",
@@ -2452,6 +2573,10 @@ export default {
   "AuthScreen.invitedSignIn": "Sign in to see the invitation and join.",
   "AuthScreen.invitedSignUp":
     "Create an account to see the invitation and join. Already have one? Sign in instead.",
+  "AuthScreen.inviteOnlyTitle": "You need an invitation",
+  "AuthScreen.inviteOnly":
+    "Sign-up is by invitation on this server. Ask a member to send you an invitation link.",
+  "AuthScreen.signIn": "Sign in",
   "AuthScreen.loginOrUsername": "Email or username",
   "AuthScreen.email": "Email",
   "AuthScreen.signInTitle": "Welcome back",
@@ -3134,6 +3259,10 @@ export default {
   "Transactions.transfers": "Transfers",
   "Search.newTransfer": "New transfer",
   "Search.importStatement": "Import statement",
+  "Transfers.count": {
+    "one": "{count} transfer",
+    "other": "{count} transfers",
+  },
   "Transfers.new": "New transfer",
   "Transfers.empty": "No transfers in these dates",
   "Transfers.emptyHint":

@@ -321,24 +321,51 @@ describe("recurringRequest", () => {
 })
 
 describe("recurringErrors", () => {
+  const errorsOf = (rule: RecurringEditorValue) =>
+    recurringErrors(rule, { accounts: [euros], categories: [housing, sport] })
+
   it("finds nothing wrong with a complete rule", () => {
-    expect(recurringErrors(value)).toEqual(NO_RECURRING_ERRORS)
+    expect(errorsOf(value)).toEqual(NO_RECURRING_ERRORS)
+  })
+
+  it("asks for a category when none is chosen, it was deleted, or it does not fit the kind", () => {
+    const salary = { ...housing, id: "c-salary", kind: CategoryKind.INCOME }
+    const lists = { accounts: [euros], categories: [housing, salary] }
+    for (const categoryId of [null, "c-deleted", salary.id]) {
+      expect(recurringErrors({ ...value, categoryId }, lists).category)
+        .toBe("TransactionMessages.categoryRequired")
+    }
+    expect(recurringErrors({ ...value, categoryId: housing.id }, lists).category).toBe(null)
+  })
+
+  it("asks for an account amount above zero when the rule is in another currency", () => {
+    const usd = { ...value, currency: "USD" }
+    for (const accountAmount of [0, -5]) {
+      expect(errorsOf({ ...usd, accountAmount }).accountAmount).toBe("RecurringMessages.amount")
+    }
+    for (const accountAmount of [5, null]) {
+      expect(errorsOf({ ...usd, accountAmount }).accountAmount).toBe(null)
+    }
+  })
+
+  it("ignores the account amount when the rule is in the account's currency", () => {
+    expect(errorsOf({ ...value, accountAmount: 0 }).accountAmount).toBe(null)
   })
 
   it("asks for an end date that is not before the start, and a count of at least one", () => {
-    expect(recurringErrors({ ...value, end: RepeatEnd.ON_DATE, endDate: "" }).endDate)
+    expect(errorsOf({ ...value, end: RepeatEnd.ON_DATE, endDate: "" }).endDate)
       .toBe("RecurringMessages.endDate")
-    expect(recurringErrors({ ...value, end: RepeatEnd.ON_DATE, endDate: "2026-12-01" }).endDate)
+    expect(errorsOf({ ...value, end: RepeatEnd.ON_DATE, endDate: "2026-12-01" }).endDate)
       .toBe("RecurringMessages.endBeforeStart")
-    expect(recurringErrors({ ...value, end: RepeatEnd.AFTER_COUNT, count: 0 }).count)
+    expect(errorsOf({ ...value, end: RepeatEnd.AFTER_COUNT, count: 0 }).count)
       .toMatchObject({ key: "RecurringMessages.count" })
   })
 
   it("asks a weekly rule for a day and refuses a yearly rule from 29 February", () => {
-    expect(recurringErrors({ ...value, freq: RruleFreq.Weekly, weekdays: [] }).weekdays)
+    expect(errorsOf({ ...value, freq: RruleFreq.Weekly, weekdays: [] }).weekdays)
       .toBe("RecurringMessages.weekdays")
     expect(
-      recurringErrors({ ...value, freq: RruleFreq.Yearly, startDate: "2028-02-29" }).startDate,
+      errorsOf({ ...value, freq: RruleFreq.Yearly, startDate: "2028-02-29" }).startDate,
     ).toBe("RecurringMessages.leapDay")
   })
 })
@@ -409,6 +436,20 @@ describe("RecurringEditorScreen", () => {
       />,
     )
     expect(document.activeElement?.id).toBe(`recurring-amount`)
+  })
+
+  it("marks the account amount invalid while it has an error", async () => {
+    const usd = { ...value, currency: "USD", accountAmount: 0 }
+    await mount(<RecurringEditorScreen {...editor} value={usd} />)
+    expect(find("#recurring-account-amount").getAttribute("aria-invalid")).not.toBe("true")
+    await rerender(
+      <RecurringEditorScreen
+        {...editor}
+        value={usd}
+        errors={{ ...NO_RECURRING_ERRORS, accountAmount: `Enter one` }}
+      />,
+    )
+    expect(find("#recurring-account-amount").getAttribute("aria-invalid")).toBe("true")
   })
 
   it("lets a writer delete a saved rule from the page's menu", async () => {

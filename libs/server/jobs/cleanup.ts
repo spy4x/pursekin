@@ -2,7 +2,7 @@ import type postgres from "postgres"
 import { type JobStep, PostgresOutboxRepository } from "@spy4x/server/outbox"
 import type { BillingProvider } from "@spy4x/billing"
 import type { Plan } from "@domain/billing"
-import { cleanUpAttachments } from "../notes/attachment-cleanup.ts"
+import { cleanUpAttachments } from "../attachments/cleanup.ts"
 import { queueSeatDrift } from "../billing/seat-sync.ts"
 import { purgeDeadInvitations } from "../groups/purge-dead-invitations.ts"
 import { purgeDeletedNotes } from "../notes/purge-deleted-notes.ts"
@@ -10,6 +10,7 @@ import { purgeDeletedAccounts } from "../accounts/purge-deleted-accounts.ts"
 import { purgeDeletedTransactions } from "../transactions/purge-deleted-transactions.ts"
 import { purgeDeletedTransfers } from "../transfers/purge-deleted-transfers.ts"
 import { purgeDeletedRecurringRules } from "../recurring/purge-deleted-recurring-rules.ts"
+import { purgeDeletedGoals } from "../goals/purge-deleted-goals.ts"
 import { purgeDeletedGroups } from "../groups/purge-deleted-groups.ts"
 import { purgeNotifications } from "../notifications/purge-notifications.ts"
 import { purgeOldAuditEvents } from "../groups/purge-audit-events.ts"
@@ -116,6 +117,10 @@ export function cleanupSteps(
         console.log(`Removed ${rules.removed} deleted repeating rule(s) for good`)
       }
     }],
+    ["purge deleted goals", async () => {
+      const goals = await purgeDeletedGoals(sql)
+      if (goals.removed > 0) console.log(`Removed ${goals.removed} deleted goal(s) for good`)
+    }],
     ["purge deleted finance accounts", async () => {
       const accounts = await purgeDeletedAccounts(sql)
       if (accounts.removed > 0) {
@@ -123,7 +128,7 @@ export function cleanupSteps(
       }
     }],
     // After the purges above, so the files of notes and groups they removed go tonight.
-    ["clean up note attachments", async () => {
+    ["clean up attachments", async () => {
       if (!files) return
       const done = await cleanUpAttachments(sql, files)
       if (done.uploads + done.staging + done.deleted > 0) {

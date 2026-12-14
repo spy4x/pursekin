@@ -166,7 +166,7 @@ export default {
   "Reason.NAME_MISMATCH": "Esse não é o nome do grupo. Digite exatamente como aparece.",
   "Reason.NAME_TAKEN": "Outro canal já usa este nome.",
   "Reason.NEWSLETTER_OFF": "A newsletter está desligada, então não dá para enviar isto por e-mail.",
-  "Reason.NOTE_FULL": "Esta nota já tem o máximo de arquivos. Remova um antes.",
+  "Reason.RECORD_FULL": "Este item já tem o máximo de arquivos. Remova um antes.",
   "Reason.NOTE_NOT_FOUND": "Esta nota não existe mais.",
   "Reason.NOTHING_TO_MOVE": "Não há nada para mover.",
   "Reason.NOTIFICATION_NOT_FOUND": "Esta notificação não existe mais.",
@@ -228,6 +228,9 @@ export default {
   "Reason.UTM_SOURCE_TAKEN": "Outro canal já usa esta etiqueta de origem.",
   "Reason.USER_NOT_ACTIVE": "Esta conta de usuário não está ativa.",
   "Reason.VERSION_CONFLICT": "Outra pessoa alterou isto. Recarregue para ver as mudanças.",
+  "Reason.VIDEO_NOT_DRAFT":
+    "Este vídeo já foi aprovado ou publicado. Envie uma nova versão para mudar o texto.",
+  "Reason.VIDEO_NOT_FOUND": "Este post ainda não tem um vídeo deste tipo. Envie um primeiro.",
   "Reason.expired": "Este link expirou.",
   "Reason.invalid": "Este link não é válido.",
   "Reason.limited": "Muitas tentativas. Espere um pouco e tente de novo.",
@@ -270,7 +273,7 @@ export default {
     "Ainda não há taxa de câmbio para esta data. Informe também o valor na moeda da conta.",
   "Reason.CURRENCY_LOCKED": "Esta conta já tem lançamentos, então a moeda dela não pode mudar.",
   "Reason.KIND_LOCKED":
-    "Esta categoria já tem lançamentos, então não pode trocar entre despesas e receitas.",
+    "Lançamentos ou lançamentos recorrentes já usam esta categoria, então ela não pode trocar entre despesas e receitas.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
     "Esta conta tem lançamentos, então não pode ser excluída. Arquive-a em vez disso.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":

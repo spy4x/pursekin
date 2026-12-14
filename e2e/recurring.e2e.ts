@@ -1,7 +1,8 @@
 /**
  * Repeating entries: a member makes a monthly rule from an entry with "Repeat this", the job
  * makes the entry when an operator runs it now, and the partner's open tab shows it without a
- * reload; and skipping an upcoming date takes it off the list.
+ * reload; skipping an upcoming date takes it off the list; and a rule switched to its account's
+ * currency saves.
  */
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
@@ -271,6 +272,45 @@ test.describe("repeating entries", () => {
       await expect(
         page.locator(`[data-e2e=recurring-${ruleId}] [data-e2e=recurring-next]`),
       ).not.toContainText("Tomorrow")
+    } finally {
+      await cleanup(request, owner)
+    }
+  })
+
+  // https://github.com/spy4x/pursekin/issues/618: the hidden account amount used to stay in the
+  // form and the server refused the save on a field nobody could see.
+  test("switching a converted rule to its account's currency saves without the hidden account amount", async ({ page, request }) => {
+    const owner = "e2e_recurring_currency@example.com"
+    await cleanup(request, owner)
+    try {
+      await signUp(request, owner)
+      await signInOnline(page, owner)
+      const { groupId, accountId, sport } = await household(page, request, "Currency team")
+      const rule = await call(page, `recurring.create`, {
+        groupId,
+        id: uuidV7(),
+        accountId,
+        categoryId: sport,
+        kind: EXPENSE,
+        amount: 3_000,
+        currency: "USD",
+        accountAmount: 2_700,
+        memo: "Swimming",
+        rrule: "FREQ=MONTHLY;BYMONTHDAY=1",
+        startDate: dayOfMonth(1, 1),
+      })
+
+      await openBudgets(page, "Currency team")
+      const accountAmount = page.locator("#recurring-account-amount")
+      await gotoApp(page, `/recurring/${rule.rule.id}`, accountAmount)
+      const currency = page.locator("#recurring-currency")
+      await currency.fill("EUR")
+      await currency.press("Enter")
+      await expect(accountAmount).toHaveCount(0)
+      await page.locator("[data-e2e=recurring-save]").click()
+
+      await expect(page.locator("[data-e2e=recurring-saved]")).toBeVisible()
+      await expect(page).toHaveURL(/\/recurring$/)
     } finally {
       await cleanup(request, owner)
     }

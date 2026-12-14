@@ -336,7 +336,7 @@ Deno.test("entries against Postgres", async (t) => {
     )
 
     await t.step(
-      "locks an account's currency once any entry names it, a trashed one included (R10)",
+      "locks an account's currency once any entry names it, a trashed one included, as a conflict that names no field (R10)",
       async () => {
         const h = await household("USD")
         const fields = {
@@ -354,6 +354,8 @@ Deno.test("entries against Postgres", async (t) => {
         )
         expect(error).toBeInstanceOf(AccountError)
         expect((error as AccountError).code).toBe("CURRENCY_LOCKED")
+        // A conflict with stored entries, not an invalid field: the screen words it by its reason.
+        expect((error as AccountError).fields).toBeUndefined()
         const renamed = await accounts.update(
           { ...fields, name: "Daily", currency: "USD", expectedVersion: 1 },
           h.owner,
@@ -394,7 +396,7 @@ Deno.test("entries against Postgres", async (t) => {
     )
 
     await t.step(
-      "locks a category's kind once an entry names it, and counts a refund against its spending, not as income (R12)",
+      "locks a category's kind once an entry names it, naming no field, and counts a refund against its spending, not as income (R12)",
       async () => {
         const h = await household("EUR")
         await h.entry({ amount: 5000 })
@@ -415,6 +417,8 @@ Deno.test("entries against Postgres", async (t) => {
         )
         expect(error).toBeInstanceOf(CategoryError)
         expect((error as CategoryError).code).toBe("KIND_LOCKED")
+        // A conflict with stored entries, not an invalid field: the screen words it by its reason.
+        expect((error as CategoryError).fields).toBeUndefined()
         expect(
           (await categories.update(
             { ...fields, name: "Meals", kind: CategoryKind.EXPENSE },

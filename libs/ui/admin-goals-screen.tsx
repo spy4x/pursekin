@@ -46,7 +46,7 @@ export function AdminGoalsScreen(props: AdminGoalsScreenProps): JSX.Element {
       {overview === null
         ? error
           ? (
-            <div class="flex flex-col items-start gap-3">
+            <div class="flex flex-col items-center gap-3">
               <ErrorState message={error} dataE2E="admin-goals-error" />
               <Button variant="secondary" class="max-sm:min-h-11" onClick={props.onRetry}>
                 {t.t(`AdminGoals.retry`)}
@@ -122,7 +122,7 @@ function Body(
                 <Link
                   href={ADMIN_GROUP_PATHS.group(household.groupId)}
                   navigate={navigate}
-                  class="inline-flex min-h-11 min-w-0 items-center self-start font-medium sm:min-h-9"
+                  class="inline-flex min-h-11 min-w-11 items-center self-start font-medium sm:min-h-9"
                 >
                   <bdi class="min-w-0 line-clamp-2 break-words">{household.groupName}</bdi>
                 </Link>

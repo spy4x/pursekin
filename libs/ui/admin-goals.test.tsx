@@ -138,13 +138,13 @@ describe("AdminGoalsScreen", () => {
     expect(html).not.toContain("2031")
   })
 
-  it("says the page shows counts only, in a wrapping paragraph under the title", async () => {
+  it("says the page shows counts only, without goal names, in a wrapping paragraph under the title", async () => {
     await mount(<AdminGoalsScreen overview={overview} error={null} onRetry={() => {}} />)
 
     expect(text("[data-e2e=admin-goals-title]")).toBe("Savings goals")
     const intro = document.querySelector("[data-e2e=admin-goals-intro]")
     expect(intro?.tagName).toBe("P")
-    expect(intro?.textContent).toContain("no names, amounts, currencies or dates")
+    expect(intro?.textContent).toContain("no goal names, amounts, currencies or dates")
   })
 
   it("shows an empty state instead of the list when no household has a goal", async () => {
@@ -176,5 +176,25 @@ describe("AdminGoalsScreen", () => {
       )
     })
     expect(retried).toBe(1)
+  })
+
+  it("gives each household link a phone touch target at least 44 px wide and tall, however short its name", async () => {
+    await mount(<AdminGoalsScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const links = [...document.querySelectorAll("[data-e2e=admin-goals-households] a")]
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link.classList.contains("min-w-11")).toBe(true)
+      expect(link.classList.contains("min-h-11")).toBe(true)
+    }
+  })
+
+  it("centres the retry button under the centred error box", async () => {
+    await mount(<AdminGoalsScreen overview={null} error="Server error" onRetry={() => {}} />)
+
+    const wrapper = document.querySelector("[data-e2e=admin-goals-error]")!.parentElement!
+    expect(wrapper.querySelector("button")).not.toBe(null)
+    expect(wrapper.classList.contains("items-center")).toBe(true)
+    expect(wrapper.classList.contains("items-start")).toBe(false)
   })
 })

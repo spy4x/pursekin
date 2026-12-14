@@ -3,6 +3,7 @@ import { expect } from "@std/expect"
 import type postgres from "postgres"
 import { unzipSync } from "fflate"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { ACCOUNT_KINDS, AccountKind } from "@domain/accounts"
 import { DataExportStatus, TELEGRAM_METHOD } from "@domain/identity"
 import { NotificationKind } from "@domain/notifications"
 import {
@@ -237,6 +238,7 @@ Deno.test("data export: lists the finance accounts the person created, the kind 
         kind: `liability`,
         currency: `BHD`,
         startingBalance: `-1234`,
+        valueSetOn: null,
         aliases: [`Purse`, `Наличка`],
         isDefault: false,
         archivedAt: null,
@@ -244,10 +246,49 @@ Deno.test("data export: lists the finance accounts the person created, the kind 
       }),
     ])
     expect(files[`finance_accounts.csv`].split(`\r\n`)[0]).toBe(
-      `\uFEFFid,groupId,name,kind,currency,startingBalance,aliases,isDefault,archivedAt,createdAt,updatedAt,deletedAt`,
+      `\uFEFFid,groupId,name,kind,currency,startingBalance,valueSetOn,aliases,isDefault,archivedAt,createdAt,updatedAt,deletedAt`,
     )
     expect(files[`finance_accounts.csv`].split(`\r\n`)[1])
       .toContain(`"[""Purse"",""Наличка""]"`)
+  })
+})
+
+Deno.test("data export: names every account kind by its own word and gives the day the value was set", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor } = await team(sql)
+    const words: Record<AccountKind, string> = {
+      [AccountKind.CASH]: `cash`,
+      [AccountKind.BANK]: `bank`,
+      [AccountKind.CARD]: `card`,
+      [AccountKind.SAVINGS]: `savings`,
+      [AccountKind.ASSET]: `asset`,
+      [AccountKind.LIABILITY]: `liability`,
+      [AccountKind.CRYPTO]: `crypto`,
+    }
+    for (const kind of ACCOUNT_KINDS) {
+      await sql`
+        INSERT INTO accounts (
+          id, group_id, name, kind, currency, starting_balance, change_sequence,
+          created_by_user_id, value_set_on
+        ) VALUES (${uuidV7()}, ${groupId}, ${`Kind ${kind}`}, ${kind},
+          ${kind === AccountKind.CRYPTO ? `BTC` : `BHD`}, 0, 1, ${editor},
+          ${kind === AccountKind.ASSET ? `2026-11-30` : null})
+      `
+    }
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+    const rows: { name: string; kind: string; valueSetOn: string | null }[] =
+      JSON.parse(files[`data.json`]).sections.finance_accounts
+
+    expect(rows).toHaveLength(ACCOUNT_KINDS.length)
+    for (const kind of ACCOUNT_KINDS) {
+      expect(rows.find((row) => row.name === `Kind ${kind}`)).toEqual(
+        expect.objectContaining({
+          kind: words[kind],
+          valueSetOn: kind === AccountKind.ASSET ? `2026-11-30` : null,
+        }),
+      )
+    }
   })
 })
 
@@ -281,7 +322,7 @@ Deno.test("data export: lists the finance categories the person created, archive
   })
 })
 
-Deno.test("data export: lists the finance entries the person created, deleted ones included, never another member's", async () => {
+Deno.test("data export: lists the finance entries the person created, deleted ones included, never another member's or a former household's", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)
     const accountId = await account(sql, groupId, owner, `Shared wallet`)
@@ -295,6 +336,27 @@ Deno.test("data export: lists the finance entries the person created, deleted on
     const mine = await entry(sql, { ...refs, userId: editor }, `Editor's lunch`)
     const binned = await entry(sql, { ...refs, userId: editor }, `Editor's binned`, true)
     await entry(sql, { ...refs, userId: owner }, `Owner's dinner`)
+    // The editor entered lunch in a household, then left it: the entry stays there, out of reach.
+    const left = uuidV7()
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    await sql`
+      INSERT INTO group_members (group_id, user_id, role, added_by_user_id)
+      VALUES (${left}, ${editor}, 2, ${owner})
+    `
+    const oldFood = uuidV7()
+    await sql`
+      INSERT INTO categories (id, group_id, name, kind, icon, color, change_sequence)
+      VALUES (${oldFood}, ${left}, 'Food', 1, 'tag', '#c2410c', 1)
+    `
+    await entry(sql, {
+      groupId: left,
+      userId: editor,
+      accountId: await account(sql, left, owner, `Old wallet`),
+      categoryId: oldFood,
+    }, `Former household's lunch`)
+    await sql`DELETE FROM group_members WHERE group_id = ${left} AND user_id = ${editor}`
     // The entry's tags the person made are listed; another member's tag id stays out, as notes do.
     const [editorsTag, ownersTag] = [uuidV7(), uuidV7()]
     await sql`
@@ -333,6 +395,7 @@ Deno.test("data export: lists the finance entries the person created, deleted on
       deletedAt: expect.stringMatching(/^\d{4}-/),
     })
     expect(Object.values(files).join(`\n`)).not.toContain(`Owner's dinner`)
+    expect(Object.values(files).join(`\n`)).not.toContain(`Former household's lunch`)
     expect(files[`finance_entries.csv`].split(`\r\n`)[0]).toBe(
       `\uFEFFid,groupId,accountId,categoryId,kind,amount,currency,accountAmount,converted,memo,date,tagIds,createdAt,updatedAt,deletedAt`,
     )
@@ -552,6 +615,57 @@ Deno.test("data export: lists the repeating entries the person created, deleted 
   })
 })
 
+Deno.test("data export: lists the goals the person created, deleted ones included, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const left = uuidV7()
+    // A household the editor never joined or has left: only the owner belongs to it.
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    const goal = async (inGroup: string, userId: number, name: string, deleted = false) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO goals (id, group_id, name, target_amount, saved_amount, currency, target_date,
+          change_sequence, created_by_user_id, deleted_at)
+        VALUES (${id}, ${inGroup}, ${name}, 2000000, 150000, 'NZD', '2027-06-30', 1, ${userId},
+          ${deleted ? new Date() : null})
+      `
+      return id
+    }
+    const mine = await goal(groupId, editor, `Editor's van fund`)
+    const binned = await goal(groupId, editor, `Editor's binned goal`, true)
+    await goal(groupId, owner, `Owner's goal`)
+    await goal(left, editor, `Former household's goal`)
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const rows: { id: string }[] = JSON.parse(files[`data.json`]).sections.finance_goals
+    expect(rows.map((row) => row.id).sort()).toEqual([mine, binned].sort())
+    expect(rows.find((row) => row.id === mine)).toEqual({
+      id: mine,
+      groupId,
+      name: `Editor's van fund`,
+      targetAmount: `2000000`,
+      savedAmount: `150000`,
+      currency: `NZD`,
+      targetDate: `2027-06-30`,
+      createdAt: expect.stringMatching(/^\d{4}-/),
+      updatedAt: expect.stringMatching(/^\d{4}-/),
+      deletedAt: null,
+    })
+    expect(rows.find((row) => row.id === binned)).toMatchObject({
+      deletedAt: expect.stringMatching(/^\d{4}-/),
+    })
+    const everything = Object.values(files).join(`\n`)
+    expect(everything).not.toContain(`Owner's goal`)
+    expect(everything).not.toContain(`Former household's goal`)
+    expect(files[`finance_goals.csv`].split(`\r\n`)[0]).toBe(
+      `﻿id,groupId,name,targetAmount,savedAmount,currency,targetDate,createdAt,updatedAt,deletedAt`,
+    )
+  })
+})
+
 Deno.test("data export: lists the payees whose category the person chose last, never another member's or a former household's", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)
@@ -585,6 +699,48 @@ Deno.test("data export: lists the payees whose category the person chose last, n
   })
 })
 
+Deno.test("data export: lists the statement formats the person saved last, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const left = uuidV7()
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    const profile = { date: 0, amount: 2, description: 1, datePattern: `DD.MM.YYYY` }
+    const format = async (groupId: string, key: string, userId: number, sample?: string) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO statement_formats
+          (id, group_id, header_key, profile, updated_by_user_id, learned_by_ai, masked_sample)
+        VALUES (${id}, ${groupId}, ${key.repeat(64)}, ${sql.json(profile)}, ${userId},
+          ${sample !== undefined}, ${sample ?? null})
+      `
+      return id
+    }
+    const mine = await format(groupId, `a`, editor, `Date;Sum\n00.00.0000;-00,00`)
+    await format(groupId, `b`, owner)
+    await format(left, `c`, editor)
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    expect(JSON.parse(files[`data.json`]).sections.finance_statement_formats).toEqual([{
+      id: mine,
+      groupId,
+      headerKey: `a`.repeat(64),
+      profile,
+      learnedByAi: true,
+      maskedSample: `Date;Sum\n00.00.0000;-00,00`,
+      createdAt: expect.stringMatching(/^\d{4}-/),
+      updatedAt: expect.stringMatching(/^\d{4}-/),
+    }])
+    const csv = files[`finance_statement_formats.csv`].split(`\r\n`)
+    expect(csv[0]).toBe(
+      `﻿id,groupId,headerKey,profile,learnedByAi,maskedSample,createdAt,updatedAt`,
+    )
+    expect(csv[1]).toContain(`"{""date"":0,`)
+  })
+})
+
 Deno.test("data export: lists the files the person attached, never another person's or the stored key", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)
@@ -599,11 +755,12 @@ Deno.test("data export: lists the files the person attached, never another perso
     `
 
     const files = unzip(await buildDataExport(sql, editor, new Date()))
-    const rows = JSON.parse(files[`data.json`]).sections.note_attachments
+    const rows = JSON.parse(files[`data.json`]).sections.attachments
 
     expect(rows).toEqual([expect.objectContaining({
       id: mine,
-      noteId: shared,
+      kind: `note`,
+      recordId: shared,
       groupId,
       name: `scan.pdf`,
       contentType: `application/pdf`,
@@ -612,8 +769,9 @@ Deno.test("data export: lists the files the person attached, never another perso
     const text = Object.values(files).join(`\n`)
     expect(text).not.toContain(`owner.png`)
     expect(text).not.toContain(`attachments/${mine}`)
-    expect(files[`note_attachments.csv`].split(`\r\n`)[0]).toBe(
-      `\uFEFFid,noteId,groupId,name,contentType,sizeBytes,createdAt`,
+    expect(text).not.toContain(`Owner's note`)
+    expect(files[`attachments.csv`].split(`\r\n`)[0]).toBe(
+      `\uFEFFid,kind,recordId,groupId,name,contentType,sizeBytes,createdAt`,
     )
   })
 })
@@ -692,6 +850,32 @@ Deno.test("data export: lists the person's linked Telegram account and when it w
     expect(data.sign_in_methods.map((row: { method: string }) => row.method)).toEqual([`password`])
     expect(files[`telegram.csv`].split(`\r\n`)[0]).toBe(`﻿telegramUserId,linkedAt`)
     expect(Object.values(files).join(`\n`)).not.toContain(`900000002`)
+  })
+})
+
+Deno.test("data export: holds the person's weekly digest setting, and no one else's", async () => {
+  await withSchema(async (sql) => {
+    const { editor, owner } = await team(sql)
+    await sql`
+      INSERT INTO weekly_digests (user_id, id, weekday, hour, time_zone, next_at, window_from,
+        created_at, updated_at)
+      VALUES
+        (${editor}, ${uuidV7()}, 1, 9, 'Europe/Berlin', '2027-03-22T08:00:00Z',
+          '2027-03-17T10:00:00Z', '2027-03-17T10:00:00Z', '2027-03-17T10:00:00Z'),
+        (${owner}, ${uuidV7()}, 5, 18, 'Asia/Tokyo', '2027-03-19T09:00:00Z', now(), now(), now())
+    `
+
+    const data = JSON.parse(unzip(await buildDataExport(sql, editor, new Date()))[`data.json`])
+
+    expect(data.sections.weekly_digest).toEqual([{
+      weekday: 1,
+      hour: 9,
+      timeZone: `Europe/Berlin`,
+      nextAt: `2027-03-22T08:00:00.000Z`,
+      lastSentAt: null,
+      createdAt: `2027-03-17T10:00:00.000Z`,
+      updatedAt: `2027-03-17T10:00:00.000Z`,
+    }])
   })
 })
 
@@ -851,7 +1035,7 @@ Deno.test("data export: with the notes off, the build job writes the person's ta
 
     const files = await exportThroughRegistry(sql, editor, NOTES_OFF)
 
-    const left = [`notes`, `note_attachments`]
+    const left = [`notes`, `attachments`]
     const kept = DATA_EXPORT_SECTIONS.filter((section) => !left.includes(section.name))
     expect(Object.keys(files).sort()).toEqual(
       [`README.txt`, `data.json`, ...kept.map((section) => `${section.name}.csv`)].sort(),
@@ -879,5 +1063,23 @@ Deno.test("data export: with the notes on, the build job writes the person's not
     for (const word of [`My own note`, `My own tag`, `my-scan.pdf`, `Notes and tags`]) {
       expect(text, word).toContain(word)
     }
+  })
+})
+
+Deno.test("data export: leaves out an account the person created in a household they have since left", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const left = uuidV7()
+    // A household the editor has left: only the owner belongs to it now.
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    const kept = await account(sql, groupId, editor, `Wallet`)
+    await account(sql, left, editor, `Old wallet`)
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const accounts: { id: string }[] = JSON.parse(files[`data.json`]).sections.finance_accounts
+    expect(accounts.map((row) => row.id)).toEqual([kept])
   })
 })

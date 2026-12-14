@@ -22,8 +22,9 @@ import {
   type RecurringRuleRequestFields,
   upcomingDates,
 } from "@domain/recurring"
-import { TransactionKind } from "@domain/transactions"
+import { categoryFitsKind, TransactionKind } from "@domain/transactions"
 import type { Message } from "./message.ts"
+import type { TransactionAccount, TransactionCategory } from "./transaction-parts.tsx"
 import { useAppText } from "./i18n.ts"
 
 /** How a rule ends, as the editor offers it: never, on a date, or after a number of entries. */
@@ -182,15 +183,31 @@ export function previewDates(value: RecurringEditorValue, max: number): string[]
 
 /**
  * Checks the fields before a save, so the person sees each mistake under its field without a
- * round trip: the entry's amount, account and category, the repeat's interval and weekdays, and
- * an end that fits the start. The server checks all of it again.
+ * round trip: the entry's amount, account and category, the amount in the account's currency
+ * when the form shows it, the repeat's interval and weekdays, and an end that fits the start. A
+ * category missing from `categories` was deleted, so it is no choice either. The server checks
+ * all of it again.
  */
-export function recurringErrors(value: RecurringEditorValue): RecurringEditorErrors {
+export function recurringErrors(
+  value: RecurringEditorValue,
+  { accounts, categories }: {
+    accounts: readonly Pick<TransactionAccount, `id` | `currency`>[]
+    categories: readonly Pick<TransactionCategory, `id` | `kind`>[]
+  },
+): RecurringEditorErrors {
   const errors = { ...NO_RECURRING_ERRORS }
   if (value.amount === null || value.amount <= 0) errors.amount = `RecurringMessages.amount`
   if (value.currency === null) errors.currency = `TransactionMessages.currencyRequired`
   if (value.accountId === null) errors.account = `TransactionMessages.accountRequired`
-  if (value.categoryId === null) errors.category = `TransactionMessages.categoryRequired`
+  const category = categories.find((candidate) => candidate.id === value.categoryId)
+  if (!category || !categoryFitsKind(value.kind, category.kind)) {
+    errors.category = `TransactionMessages.categoryRequired`
+  }
+  const account = accounts.find((candidate) => candidate.id === value.accountId)
+  if (
+    account && value.currency !== null && value.currency !== account.currency &&
+    value.accountAmount !== null && value.accountAmount <= 0
+  ) errors.accountAmount = `RecurringMessages.amount`
   if (
     value.interval === null || !Number.isInteger(value.interval) || value.interval < 1 ||
     value.interval > RECURRING_INTERVAL_MAX

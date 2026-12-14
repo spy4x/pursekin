@@ -12,6 +12,7 @@ import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
 import { act } from "preact/test-utils"
 import { renderToString } from "preact-render-to-string"
+import { IconWallet } from "@spy4x/preact-icons"
 import {
   AccountDeletionBlockReason,
   type EmailStatus,
@@ -280,7 +281,9 @@ function languageSetting(chosen: (string | null)[] = []) {
 
 /** Picks the dialog's row for `name`, not "Automatic", as a person taps it. */
 async function pickLanguage(name: string): Promise<void> {
-  const row = [...document.querySelectorAll<HTMLElement>("[data-e2e=language-dialog] [role=radio]")]
+  const row = [
+    ...document.querySelectorAll<HTMLElement>("[data-e2e=language-dialog] [role=option]"),
+  ]
     .findLast((candidate) => candidate.textContent?.includes(name))
   if (!row) throw new Error(`the language dialog has no ${name} row`)
   await act(() => row.click())
@@ -535,7 +538,7 @@ describe("AppFrame", () => {
     expect(picker.compareDocumentPosition(cell) & 4).toBe(4)
     expect(cell.querySelector("button")?.textContent?.trim()).toBe("Search")
     // It names the palette's keys, in the tooltip and to a screen reader.
-    expect(cell.querySelector("[data-e2e=rail-shell-tooltip]")?.textContent).toBe("Search (Ctrl K)")
+    expect(cell.querySelector("[data-e2e=rail-shell-tooltip]")?.textContent).toBe("Search (Ctrl+K)")
     expect(cell.querySelector("button")?.getAttribute("aria-keyshortcuts")).toBe("Control+K /")
     // One palette, after the page: a signed-in page still starts with the banner, then its own.
     expect(document.querySelectorAll("[data-e2e=search-root]").length).toBe(1)
@@ -624,7 +627,7 @@ describe("AppFrame", () => {
       run: () => {},
       href,
     })
-    /** An editor's rows with the notes on; a viewer's lack `g x`, and the notes off `g n` and `g t`. */
+    /** Everyone's `g` rows with the notes on; the notes off lack `g n` and `g t`. */
     const editorRows = [
       go("g o", OVERVIEW_PATHS.root),
       go("g x", TRANSACTION_PATHS.list),
@@ -720,7 +723,7 @@ describe("AppFrame", () => {
       expect(document.querySelectorAll("[data-hotkey-hint]").length).toBe(0)
     })
 
-    it("shows no Transactions keys for a viewer, whose rows have no g x", async () => {
+    it("shows no keys on an entry whose page no row names", async () => {
       await mount(frame(true, editorRows.filter((row) => row.keys !== "g x")))
       expect(tips()).toEqual([
         "Overview (G O)",
@@ -994,7 +997,12 @@ describe("PublicFrame", () => {
 
     const mark = find('a[href="/"] [data-e2e=brand-mark]')
     expect(mark.textContent).toBe("Pursekin")
-    expect(mark.querySelector("[aria-hidden=true] svg")).not.toBeNull()
+    // The wallet's own paths, so another icon in its place fails.
+    const wallet = document.createElement("div")
+    render(<IconWallet />, wallet)
+    const paths = (root: Element) => [...root.querySelectorAll("svg path")].map((p) => p.outerHTML)
+    expect(paths(mark.querySelector("[aria-hidden=true]")!)).toEqual(paths(wallet))
+    expect(paths(wallet).length).toBeGreaterThan(0)
   })
 })
 

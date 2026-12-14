@@ -106,6 +106,21 @@ describe("AccountValueDialog", () => {
       .toContain("account-value-change")
   })
 
+  it("starts empty with no change line for a balance too large to show, and still sends the typed value (#617)", async () => {
+    const sent = await draw({ account: { ...CAR, balance: null } })
+
+    expect(find<HTMLInputElement>(`#${ACCOUNT_VALUE_INPUT_ID}`).value).toBe("")
+    await type("8500")
+    expect(find("[data-e2e=account-value-change]").textContent).toBe("")
+    await act(() => {
+      find("[data-e2e=account-value-submit]").dispatchEvent(
+        new window.MouseEvent("click", { bubbles: true }) as unknown as Event,
+      )
+    })
+
+    expect(sent).toEqual([850000])
+  })
+
   it("sends the typed amount in the currency's smallest unit", async () => {
     const sent = await draw()
     await type("8500.5")
@@ -123,6 +138,15 @@ describe("AccountValueDialog", () => {
     await draw({ account: { ...CAR, kind: AccountKind.LIABILITY, balance: -1200000 } })
 
     expect(find("[data-e2e=account-value-submit]").textContent).toBe("Update balance")
+  })
+
+  it("names the × button Close, so Cancel names only the footer button", async () => {
+    await draw()
+
+    const names = [...document.querySelectorAll("button")]
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+    expect(names.filter((name) => name === "Cancel")).toHaveLength(1)
+    expect(names).toContain("Close")
   })
 
   it("disables Update and says why while offline", async () => {

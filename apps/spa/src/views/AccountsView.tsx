@@ -23,7 +23,7 @@ export function accountRow(account: AccountItem): AccountRow {
     kind: account.kind,
     currency: account.currency,
     startingBalance: account.startingBalance,
-    balance: account.balance ?? account.startingBalance,
+    balance: account.balance === undefined ? account.startingBalance : account.balance,
     isDefault: account.isDefault,
     archived: account.archivedAt !== null,
     valueSetOn: account.valueSetOn ?? null,

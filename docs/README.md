@@ -48,8 +48,12 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [The public demo](demo.md): the demo server, its sample data and nightly wipe, and what a
   database change updates.
 - [Background jobs](jobs.md): add a job, queue a run, repeat it, and what happens when it fails.
+- [The self-improving review](self-improving.md): a daily agent reads the product's scrubbed
+  signals and files issues that would improve it.
 - [Telegram bot](telegram.md): BotFather, the webhook, linking a chat, and adding a product's
   commands.
+- [The weekly digest](weekly-digest.md): the opt-in weekly e-mail of what others changed in a
+  person's groups, its schedule and its one-click unsubscribe.
 - [Offline in the SPA](offline.md): turn the offline layer or the WebSocket module off, or remove
   them.
 - [The Android app](android.md): build it, make it the product's own and publish it on Google
@@ -66,6 +70,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   the rest of the app.
 - [Admin modules](admin-modules.md)
 - [Run the load tests](load-tests.md): run the k6 scenarios and build a large test group.
+- [Measure how well agents work in Seed](../bench/README.md): the agent benchmark, its three
+  tasks and how to read its results.
 - [Run the browser tests](browser-tests.md): the Playwright specs in e2e/, and which of them CI
   runs.
 - [Postgres 18 upgrade](postgres-18-upgrade.md): once per server that ran Postgres 16.
@@ -87,8 +93,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [The website's server](website-server.md): the small server layer the public website runs on,
   `@spy4x/preact-server`, which replaced Fresh.
 - [The app shell](offline-app-shell.md): how the service worker starts the app with no network.
-- [Note attachments and profile pictures](attachments-and-pictures.md): files kept on a note, and a
-  person's picture in place of their initials.
+- [Attachments and profile pictures](attachments-and-pictures.md): files kept on a note or any
+  record, and a person's picture in place of their initials.
 - [One large group](large-group.md): how one group behaves from a thousand notes to a million.
 
 ## Reference
@@ -109,6 +115,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 
 - [Stack](stack.md)
 - [Principles](principles.md)
+- [Built for agents, readable by people](ai-first.md): what makes a product easy for an AI agent
+  to read, change, debug and run, how Seed measures up, and the rules and checks that keep it.
 - [Runtime policy](runtime-policy.md)
 - [Decisions](decisions/): [ADR 001](decisions/001-deno-platform-template.md),
   [ADR 002](decisions/002-realtime-transport-and-sync.md),
@@ -130,7 +138,11 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   fallback and its cap, and how a rate is chosen.
 - [The Android app](pursekin/android.md): its app id, name and address, and how its icon and
   splash are made from Pursekin's logo.
+- [Pursekin on Google Play](pursekin/google-play.md): the store listing in nine languages, the
+  data safety and content rating answers, and the listing's pictures.
 - [The iOS app](pursekin/ios.md): its bundle id, address, icon and splash, made from the logo.
+- [Pursekin on the App Store](pursekin/app-store.md): the listing in nine languages, the App
+  Privacy, age rating and review answers, and the iPhone and iPad screenshots.
 - [What we are building](pursekin/product.md): who Pursekin is for, the first version, the price,
   and the owner's decisions.
 - Self-hosting, also on pursekin.com/docs: [install](pursekin/self-host.md) Pursekin on your own

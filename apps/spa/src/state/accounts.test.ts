@@ -1,6 +1,8 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { RealtimeRequestError } from "@spy4x/realtime"
+import type { CallPort } from "@spy4x/realtime/calls"
+import errors from "@i18n/errors/en.ts"
 import { ACCOUNT_MAX_PER_GROUP, AccountKind } from "@domain/accounts"
 import {
   ACCOUNT_MESSAGES,
@@ -8,6 +10,7 @@ import {
   type AccountsDependencies,
   createAccountsStore,
 } from "./accounts.ts"
+import { withTranslatedErrors } from "./realtime-call.ts"
 
 const groupId = "g-1"
 
@@ -33,6 +36,13 @@ function item(id: string, over: Partial<AccountItem> = {}): AccountItem {
 
 function refused(code: string) {
   return new RealtimeRequestError("conflict", "Refused", { code })
+}
+
+/** A call answered with `error`, as the app's calls port hands it to the store: worded already. */
+function throughCallPort(error: RealtimeRequestError): Promise<never> {
+  const refuse = () => Promise.reject(error)
+  const port = withTranslatedErrors({ command: refuse, query: refuse } as unknown as CallPort)
+  return port.command("account.update", {}) as Promise<never>
 }
 
 /** The refusal a household without a paid plan gets for a new account. */
@@ -263,6 +273,23 @@ describe("accounts store", () => {
     expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.conflict)
   })
 
+  it("says why a used account cannot change its currency, not that the currency is invalid", async () => {
+    const locked = new RealtimeRequestError("conflict", "An account's currency is fixed", {
+      code: "CURRENCY_LOCKED",
+    }, { reason: "CURRENCY_LOCKED" })
+    const { store } = harness({ update: () => throughCallPort(locked) })
+    await store.open(groupId)
+    store.startEdit("a")
+    store.change({ ...store.form.value!, currency: "EUR" })
+
+    expect(await store.save()).toBe(null)
+
+    expect(store.formErrors.value).toMatchObject({
+      currency: null,
+      form: errors["Reason.CURRENCY_LOCKED"],
+    })
+  })
+
   it("says how many accounts a household may have when the server refuses one more", async () => {
     const { store } = harness({ create: () => Promise.reject(refused("ACCOUNT_LIMIT_REACHED")) })
     await store.open(groupId)
@@ -297,6 +324,20 @@ describe("accounts store", () => {
 
     expect(store.accounts.value.filter((account) => account.isDefault).map((a) => a.id))
       .toEqual(["b"])
+  })
+
+  it("keeps a balance too large to show as none after an archive and an edit, never the starting balance (#617)", async () => {
+    const huge = item("a", { name: "Vault", balance: null, startingBalance: 500 })
+    const { store } = harness({ fetchList: () => Promise.resolve([huge]) })
+    await store.open(groupId)
+
+    const archived = await store.archive("a", true)
+    store.startEdit("a")
+    store.change({ ...store.form.value!, startingBalance: 600 })
+    const saved = await store.save()
+
+    expect([archived?.balance, saved?.balance, store.byId.value.get("a")?.balance])
+      .toEqual([null, null, null])
   })
 
   it("archives an account and keeps the balance it had", async () => {

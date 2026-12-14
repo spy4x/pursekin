@@ -38,6 +38,8 @@ export type TransactionEntry = OutboxEntry<TransactionPayload, TransactionItem>
 export interface TransactionsCache {
   /** A household's live entries on the device, the latest date first. */
   readTransactions(groupId: string): Promise<TransactionItem[]>
+  /** The tags the stored entry names that `readTransactions` leaves out, as `NotesCache`'s. */
+  hiddenTagIds(groupId: string, transactionId: string): Promise<string[]>
   putTransaction(transaction: TransactionItem): Promise<void>
   removeTransaction(transactionId: string): Promise<void>
   /** Drops every entry. The queue is another database and stays, as with the notes. */

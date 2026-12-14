@@ -4,14 +4,16 @@ import { ConnectionLostError, RealtimeRequestError } from "@spy4x/realtime"
 import type { CallPort } from "@spy4x/realtime/calls"
 import { createCollections, type ReferenceRemoved } from "@spy4x/realtime/collections"
 import { createMemoryOutboxStore } from "@spy4x/realtime/outbox"
-import { TransactionKind } from "@domain/transactions"
+import { TRANSACTION_TAG_MAX, TransactionKind } from "@domain/transactions"
 import type { TransactionItem, TransactionsDependencies } from "../state/transactions.ts"
 import type { TagItem } from "../state/tags.ts"
 import { createMemoryTagsCache } from "./memory-tags-cache.ts"
 import type { TagPayload } from "./tags-cache.ts"
 import { tagsCollection } from "./tags-collection.ts"
 import { createMemoryTransactionsCache } from "./memory-transactions-cache.ts"
-import type { TransactionPayload } from "./transactions-cache.ts"
+import type { TransactionPayload, TransactionsCache } from "./transactions-cache.ts"
+import { deviceCopy } from "./device-copy.ts"
+import { createMemoryChangesCopy } from "./memory-changes.ts"
 import {
   goneReference,
   offlineTransactions,
@@ -51,8 +53,11 @@ interface Sent {
   payload: Record<string, unknown>
 }
 
-/** The entries of user 1 on one memory device, over a server the test plays. */
-function harness() {
+/**
+ * The entries of user 1 on one memory device, over a server the test plays. `cache` is the device's
+ * copy of the entries: one in memory unless the test passes its own.
+ */
+function harness(cache: TransactionsCache = createMemoryTransactionsCache()) {
   const sent: Sent[] = []
   const removed: ReferenceRemoved[] = []
   const state = {
@@ -71,7 +76,6 @@ function harness() {
     },
     query: (name) => Promise.reject(new Error(`unexpected query ${name}`)),
   }
-  const cache = createMemoryTransactionsCache()
   const definition = transactionsCollection({
     userId: 1,
     cache,
@@ -439,5 +443,70 @@ describe("an entry's tags", () => {
     expect(sent.map((call) => [call.name, call.payload.tagIds])).toEqual([
       ["transaction.create", ["tag-kept"]],
     ])
+  })
+})
+
+describe("an offline edit of an entry naming a tag the device does not hold yet", () => {
+  /**
+   * Edits entry `t-1` with `tagIds` on a device whose copy holds `stored` as `t-1` (none: the entry
+   * is not in the copy) and the tags `held`, and answers the tag ids the server was sent.
+   */
+  async function sentTagIds(
+    tagIds: string[] | undefined,
+    stored: string[] | undefined,
+    held: string[] = [],
+  ): Promise<unknown> {
+    const changes = createMemoryChangesCopy()
+    const copy = deviceCopy({
+      copy: changes,
+      fetch: () => Promise.reject(new TypeError("Failed to fetch")),
+    })
+    await changes.replace(groupId, {
+      notes: [],
+      tags: held.map(tag),
+      transactions: stored === undefined ? [] : [entry("t-1", { tagIds: stored })],
+      transfers: [],
+      recurring_rules: [],
+    }, 1)
+    const { dependencies, sent } = harness(copy.transactions)
+    await dependencies.update({
+      ...typed,
+      id: "t-1",
+      // The store always names the tags; the queue also takes an update that names none.
+      tagIds: tagIds as string[],
+      version: 1,
+    })
+    const update = sent.find((call) => call.name === "transaction.update")
+    if (!update) throw new Error("the update was not sent")
+    return update.payload.tagIds
+  }
+
+  it("names no tags when the edit names none", async () => {
+    expect(await sentTagIds(undefined, ["x"])).toBeUndefined()
+  })
+
+  it("sends the picked tags as they are when the copy hides none", async () => {
+    expect(await sentTagIds(["a"], ["a"], ["a"])).toEqual(["a"])
+  })
+
+  it("keeps a tag the device does not hold yet next to the picked ones", async () => {
+    expect(await sentTagIds(["a"], ["a", "x"], ["a"])).toEqual(["a", "x"])
+  })
+
+  it("keeps a tag the device does not hold yet when every shown tag was taken off", async () => {
+    expect(await sentTagIds([], ["a", "x"], ["a"])).toEqual(["x"])
+  })
+
+  it("names a kept tag once when the edit already names it", async () => {
+    expect(await sentTagIds(["a", "x"], ["a", "x"], ["a"])).toEqual(["a", "x"])
+  })
+
+  it("sends the picked tags as they are for an entry the copy does not hold", async () => {
+    expect(await sentTagIds(["a"], undefined, ["a"])).toEqual(["a"])
+  })
+
+  it("keeps the picked tags, and drops a hidden one, when an entry would go over its tag limit", async () => {
+    const picked = Array.from({ length: TRANSACTION_TAG_MAX }, (_, i) => `t-${i}`)
+    expect(await sentTagIds(picked, [...picked, "x"], picked)).toEqual(picked)
   })
 })

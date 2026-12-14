@@ -1,6 +1,8 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { RealtimeRequestError } from "@spy4x/realtime"
+import type { CallPort } from "@spy4x/realtime/calls"
+import errors from "@i18n/errors/en.ts"
 import { COLOR_PRESETS } from "@spy4x/preact-ui/color-field"
 import { CATEGORY_MAX_PER_GROUP, type CategoryIcon, CategoryKind } from "@domain/categories"
 import {
@@ -9,6 +11,7 @@ import {
   type CategoryItem,
   createCategoriesStore,
 } from "./categories.ts"
+import { withTranslatedErrors } from "./realtime-call.ts"
 
 const groupId = "g-1"
 
@@ -33,6 +36,13 @@ function item(id: string, over: Partial<CategoryItem> = {}): CategoryItem {
 function refused(code: string, fields?: Record<string, string>) {
   const error = new RealtimeRequestError("conflict", "Refused", { code })
   return Object.assign(error, fields && { fields })
+}
+
+/** A call answered with `error`, as the app's calls port hands it to the store: worded already. */
+function throughCallPort(error: RealtimeRequestError): Promise<never> {
+  const refuse = () => Promise.reject(error)
+  const port = withTranslatedErrors({ command: refuse, query: refuse } as unknown as CallPort)
+  return port.command("category.update", {}) as Promise<never>
 }
 
 const FOOD = item("food", { name: "Food", color: COLOR_PRESETS[3].value })
@@ -244,6 +254,20 @@ describe("categories store", () => {
     await store.save()
     expect(store.form.value).toMatchObject({ name: "Dining", version: 2 })
     expect(store.formErrors.value.form).toBe(CATEGORY_MESSAGES.conflict)
+  })
+
+  it("says why a used category cannot switch kind, not that the kind is invalid", async () => {
+    const locked = new RealtimeRequestError("conflict", "A category's kind is fixed", {
+      code: "KIND_LOCKED",
+    }, { reason: "KIND_LOCKED" })
+    const { store } = harness({ update: () => throughCallPort(locked) })
+    await store.open(groupId)
+    store.startEdit("food")
+    store.change({ ...store.form.value!, kind: CategoryKind.INCOME })
+
+    expect(await store.save()).toBe(null)
+
+    expect(store.formErrors.value.form).toBe(errors["Reason.KIND_LOCKED"])
   })
 
   it("says the household's cap when the server refuses a new category for it", async () => {

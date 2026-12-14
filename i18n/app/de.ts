@@ -377,6 +377,7 @@ export default {
   "Import.file": "Datei",
   "Import.fileHint":
     "Eine {types}-Datei, bis {size} MB und {rows} Zeilen. Die erste Zeile darf die Spalten benennen.",
+  "Import.fileHintNoHeader": "Eine {types}-Datei, bis {size} MB und {rows} Zeilen.",
   "Import.optionsFirst": "Fülle zuerst die Felder oben aus.",
   "Import.browse": "Datei auswählen",
   "Import.tooLarge": "{name} ist größer als {size} MB.",
@@ -387,12 +388,18 @@ export default {
   "Import.statusReading": "Wird gelesen",
   "Import.statusReady": "Spalten zuordnen",
   "Import.statusFailed": "Fehlgeschlagen",
+  "Import.statusNeedsInput": "Wartet auf dich",
   "Import.statusCommitting": "Wird importiert",
   "Import.statusCommitted": "Importiert",
   "Import.statusUndone": "Rückgängig gemacht",
   "Import.reading": "{file} wird gelesen…",
   "Import.readFailed": "Diese Datei konnte nicht gelesen werden",
   "Import.chooseAnother": "Andere Datei auswählen",
+  "Import.needsInput": "Diese Datei braucht noch etwas von dir",
+  "Import.needsInputCode":
+    "Die Datei kann erst gelesen werden, wenn du antwortest. Grund: {reason}",
+  "Import.readAgain": "Erneut lesen",
+  "Import.readingAgain": "Wird erneut gelesen…",
   "Import.match": "Spalten zuordnen",
   "Import.checked": {
     "one": "{valid} von {count} Zeile kann importiert werden.",
@@ -547,6 +554,104 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Standardkategorie",
   "ImportStatement.transferWith": "Umbuchung mit {account}",
   "ImportStatement.transferUnknown": "Als Umbuchung speichern",
+  "ImportStatement.describeColumns":
+    "Pursekin kennt die Spalten dieser Bank noch nicht. Wähle, welche Spalte was enthält. Deine Gruppe merkt sich die Auswahl, damit die nächste Datei mit diesen Spalten ohne Nachfrage gelesen wird.",
+  "ImportStatement.aiOffer":
+    "Pursekin kann {provider} fragen, welche Spalte was enthält. Du siehst genau, was gesendet wird, bevor etwas Pursekin verlässt.",
+  "ImportStatement.aiOfferButton": "Format von KI lesen lassen",
+  "ImportStatement.aiConsentTitle": "Das wird an {provider} gesendet",
+  "ImportStatement.aiMasking":
+    "Jeder Buchstabe in den Zeilen wird zu x und jede Ziffer zu 9. Nur die Spaltennamen bleiben erhalten.",
+  "ImportStatement.aiSampleLabel": "Der Ausschnitt für {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin kann diese Datei selbst lesen, deshalb wird nichts an {provider} gesendet.",
+  "ImportStatement.aiSend": "Ausschnitt senden",
+  "ImportStatement.aiReadFile": "Datei lesen",
+  "ImportStatement.aiSending": "Wird gesendet …",
+  "ImportStatement.aiCancel": "Abbrechen",
+  "ImportStatement.aiRefused":
+    "Mit der Antwort der KI ließen sich nicht alle Zeilen lesen. Prüfe die Spalten unten und wähle dann „Erneut lesen“.",
+  "ImportStatement.aiUnusable":
+    "Die Antwort der KI war nicht brauchbar. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiHouseholdLimit":
+    "Dein Haushalt hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiServerLimit":
+    "Dieser Server hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} hat nicht geantwortet, und der Versuch zählt trotzdem zu den KI-Lesevorgängen dieses Monats. Wähle die Spalten unten selbst oder versuche es später noch einmal.",
+  "ImportStatement.aiUnavailable":
+    "Das Lesen per KI ist auf diesem Server ausgeschaltet. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiFailed":
+    "Das Lesen per KI hat nicht geklappt. Versuche es noch einmal oder wähle die Spalten unten selbst.",
+  "ImportStatement.fieldMoneyOut": "Ausgang",
+  "ImportStatement.fieldMoneyIn": "Eingang",
+  "ImportStatement.fieldBalance": "Kontostand",
+  "ImportStatement.amountsIn": "Beträge stehen",
+  "ImportStatement.amountsOne": "Eine Spalte",
+  "ImportStatement.amountsTwo": "Zwei Spalten",
+  "ImportStatement.dateOrder": "Datumsformat",
+  "ImportStatement.numberFormat": "Zahlenformat",
+  "ImportStatement.rowBadDate": "„{value}“ ist kein Datum im gewählten Datumsformat.",
+  "ImportStatement.rowBadAmount": "„{value}“ ist keine Zahl. Prüfe das Zahlenformat.",
+  "ImportStatement.rowNoAmount": "Ausgang und Eingang sind beide leer.",
+  "ImportStatement.rowBothAmounts":
+    "Ausgang und Eingang sind beide ausgefüllt. Eine Zeile kann nur eins davon haben.",
+  "ImportHistory.title": "Aus einer anderen App importieren",
+  "ImportHistory.apps": "Lade die Exportdatei einer dieser Apps hoch:",
+  "ImportHistory.exportFirefly": "der Export der Buchungen als CSV",
+  "ImportHistory.exportYnab": "das Register als CSV oder die ZIP-Datei aus „Export budget“",
+  "ImportHistory.exportActual": "die ZIP-Datei aus „Export data“",
+  "ImportHistory.exportCsv": "der Export als CSV",
+  "ImportHistory.currency": "Währung des Exports",
+  "ImportHistory.currencyHint":
+    "Nur für einen Export aus YNAB oder Actual Budget, der keine Währung nennt. Bleibt das Feld leer, gilt die Hauptwährung des Haushalts. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew und Zenmoney nennen die Währung jeder Zeile.",
+  "ImportHistory.newRecord": "Neu: {name}",
+  "ImportHistory.fieldKind": "Art",
+  "ImportHistory.fieldWholeAmount": "Ganzer Betrag",
+  "ImportHistory.fieldAccount": "Konto",
+  "ImportHistory.fieldAccountIban": "IBAN des Kontos",
+  "ImportHistory.fieldAccountType": "Kontoart",
+  "ImportHistory.fieldToAccount": "Zielkonto",
+  "ImportHistory.fieldToAccountIban": "IBAN des Zielkontos",
+  "ImportHistory.fieldToAccountType": "Art des Zielkontos",
+  "ImportHistory.fieldForeignAmount": "Betrag in Fremdwährung",
+  "ImportHistory.fieldForeignCurrency": "Fremdwährung",
+  "ImportHistory.fieldDescription": "Beschreibung",
+  "ImportHistory.fieldNotes": "Notizen",
+  "ImportHistory.fieldLine": "Zeile im Export",
+  "ImportHistory.submit": {
+    "one": "{count} Eintrag importieren",
+    "other": "{count} Einträge importieren",
+  },
+  "ImportHistory.committing": {
+    "one": "{count} Eintrag wird importiert…",
+    "other": "{count} Einträge werden importiert…",
+  },
+  "ImportHistory.committingUncounted": "Einträge werden importiert…",
+  "ImportHistory.committed": {
+    "one": "{count} Eintrag importiert",
+    "other": "{count} Einträge importiert",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Den Eintrag aus diesem Import löschen?",
+    "other": "Die {count} Einträge aus diesem Import löschen?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Sie kommen zu den gelöschten Buchungen, wo jedes Mitglied der Gruppe sie {count} Tag lang wiederherstellen kann. Die Konten und Kategorien, die dieser Import angelegt hat, werden auch gelöscht, außer du hast sie seitdem benutzt.",
+    "other":
+      "Sie kommen zu den gelöschten Buchungen, wo jedes Mitglied der Gruppe sie {count} Tage lang wiederherstellen kann. Die Konten und Kategorien, die dieser Import angelegt hat, werden auch gelöscht, außer du hast sie seitdem benutzt.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "{count} Eintrag löschen",
+    "other": "{count} Einträge löschen",
+  },
+  "ImportHistory.undone":
+    "Die Einträge aus diesem Import wurden gelöscht. Konten und Kategorien, die du seitdem benutzt hast, bleiben.",
+  "ImportHistory.viewerTitle": "Du kannst hier keinen Verlauf importieren",
+  "Accounts.importHistory": "Aus einer anderen App importieren…",
+  "Accounts.importHistoryEmpty": "Oder importiere deinen Verlauf aus einer anderen App",
+  "Search.importHistory": "Aus einer anderen App importieren",
   "GroupInvitations.viewersOnly":
     "Im Tarif dieser Gruppe können Einladungen nur Betrachter hinzufügen. Wechsle auf einen bezahlten Tarif, um auch Bearbeiter und Admins einzuladen.",
   "GroupInvitations.copyNow": "Kopiere diesen Link jetzt. Du siehst ihn nicht noch einmal.",
@@ -1754,6 +1859,7 @@ export default {
     "other": "Warte auf Telegram … Der Code funktioniert einmal und {count} Minuten lang.",
   },
   "ProfileView.codeMissing": "Gib den Code aus deiner Authenticator-App ein",
+  "ProfileView.nameInvalid": "1 bis {max} Zeichen in einer Zeile, ohne unsichtbare Zeichen.",
   "ProfileView.telegramLinked": "Telegram verknüpft",
   "ProfileView.telegramLinkedBody": "Deine Benachrichtigungen kommen jetzt bei Telegram an.",
   "ProfileView.switched": "Bei deinem Benutzerkonto angemeldet",
@@ -2055,6 +2161,7 @@ export default {
   "Tags.actions": "Aktionen für {name}",
   "Tags.editTag": "Tag bearbeiten",
   "Tags.deleteTag": "Tag löschen",
+  "Tags.deleting": "Wird gelöscht …",
   "Tags.deleteTitle": "Tag „{name}“ löschen?",
   "Tags.cancel": "Abbrechen",
   "TagToasts.deletedTitle": "Tag gelöscht",
@@ -2281,6 +2388,10 @@ export default {
   "AuthScreen.invitedSignIn": "Melde dich an, um die Einladung zu sehen und beizutreten.",
   "AuthScreen.invitedSignUp":
     "Erstelle ein Benutzerkonto, um die Einladung zu sehen und beizutreten. Du hast schon eins? Dann melde dich an.",
+  "AuthScreen.inviteOnlyTitle": "Du brauchst eine Einladung",
+  "AuthScreen.inviteOnly":
+    "Auf diesem Server kannst du dich nur mit einer Einladung registrieren. Bitte ein Mitglied, dir einen Einladungslink zu schicken.",
+  "AuthScreen.signIn": "Anmelden",
   "AuthScreen.loginOrUsername": "E-Mail-Adresse oder Benutzername",
   "AuthScreen.email": "E-Mail-Adresse",
   "AuthScreen.signInTitle": "Willkommen zurück",
@@ -2527,6 +2638,7 @@ export default {
   "AccountsTotal.split": "Vermögen {assets} · Schulden {debts}",
   "Accounts.valueAsOf": "Wert vom {date}",
   "Accounts.balanceAsOf": "Saldo vom {date}",
+  "Accounts.balanceTooLarge": "Zu groß zum Anzeigen",
   "Accounts.updateValue": "Wert aktualisieren…",
   "Accounts.updateBalance": "Saldo aktualisieren…",
   "AccountEditor.valueSummary": "Wert {amount} · Stand {date}",
@@ -2536,6 +2648,7 @@ export default {
   "AccountEditor.assetHint": "Was es heute wert ist. Du kannst den Wert jederzeit aktualisieren.",
   "AccountValue.titleAsset": "Wert aktualisieren",
   "AccountValue.titleLiability": "Saldo aktualisieren",
+  "AccountValue.close": "Schließen",
   "AccountValue.assetHint":
     "Was es heute wert ist. Nur der Saldo ändert sich: Es wird keine Einnahme und keine Ausgabe erfasst.",
   "AccountValue.liabilityHint":
@@ -2629,6 +2742,24 @@ export default {
     "one": "Und {count} weitere Kategorie",
     "other": "Und {count} weitere Kategorien",
   },
+  "MoneyWidgets.monthTitle": "Ausgaben in diesem Monat",
+  "MoneyWidgets.monthLoading": "Ausgaben dieses Monats werden geladen…",
+  "MoneyWidgets.monthError": "Die Ausgaben dieses Monats konnten nicht geladen werden.",
+  "MoneyWidgets.monthEmpty": "Noch keine Ausgaben in diesem Monat",
+  "MoneyWidgets.monthSoFar": "Bis zum {date} hast du {amount} ausgegeben.",
+  "MoneyWidgets.monthLess":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} weniger als bis zum {previous}.",
+  "MoneyWidgets.monthMore":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} mehr als bis zum {previous}.",
+  "MoneyWidgets.monthSame":
+    "Bis zum {date} hast du {amount} ausgegeben, genauso viel wie bis zum {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} weniger als im ganzen {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, {difference} mehr als im ganzen {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Bis zum {date} hast du {amount} ausgegeben, genauso viel wie im ganzen {month}.",
+  "MoneyWidgets.monthDay": "Tag des Monats",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Budgets werden geladen…",
   "BudgetWidgets.error": "Die Budgets konnten nicht geladen werden.",
@@ -3304,6 +3435,10 @@ export default {
   "Transactions.transfers": "Umbuchungen",
   "Search.newTransfer": "Neue Umbuchung",
   "Search.importStatement": "Kontoauszug importieren",
+  "Transfers.count": {
+    "one": "{count} Umbuchung",
+    "other": "{count} Umbuchungen",
+  },
   "Transfers.new": "Neue Umbuchung",
   "Transfers.empty": "Keine Umbuchungen in diesem Zeitraum",
   "Transfers.emptyHint":
