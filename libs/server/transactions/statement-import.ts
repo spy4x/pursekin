@@ -22,6 +22,7 @@ import {
   TRANSACTION_BANK_REFERENCE_MAX_LENGTH,
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
+  TRANSFER_MATCH_DAYS,
 } from "@domain/transactions"
 import {
   currencyDecimals,
@@ -58,9 +59,6 @@ export const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, ref
 
 /** Rows one statement writes: well under Postgres's 65,535 parameters at sixteen columns a row. */
 const WRITE_BATCH = 1_000
-
-/** How far apart, in days, a statement row and a transfer side may be to match. */
-const TRANSFER_MATCH_DAYS = 3
 
 /** Why a review leaves a row out, in words. */
 export const SKIP_SAVED_BEFORE = `Saved before`

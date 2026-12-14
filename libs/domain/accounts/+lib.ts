@@ -20,6 +20,7 @@ import {
 import { crossRate, type ExchangeRate, type Money, sumMoney } from "@spy4x/platform/universal/money"
 import { type AliasRules, assertAliasCount, parseAliases } from "@domain/aliases"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
+import { calendarDate } from "@domain/transactions"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
 import { type FieldErrors, fieldErrors } from "@spy4x/validation"
 
@@ -886,8 +887,9 @@ export const accountExportEntrySchema = type({
   ...accountFields,
   archived: "boolean",
   isDefault: "boolean",
-  // Optional: a file written before value dates existed has none, and imports with none.
-  "valueSetOn?": type(/^\d{4}-\d{2}-\d{2}$/).or("null"),
+  // Optional: a file written before value dates existed has none, and imports with none. A day
+  // the calendar lacks, such as 2026-02-30, is refused here rather than by the database.
+  "valueSetOn?": calendarDate.or("null"),
   createdAt: "string.date.iso.parse",
   updatedAt: "string.date.iso.parse",
   "+": "reject",

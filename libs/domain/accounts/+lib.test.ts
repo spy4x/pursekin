@@ -268,6 +268,16 @@ describe("an account in an export file", () => {
     expect(() => parseAccountExportEntry({ ...entry, currency: "vnd" })).toThrow()
   })
 
+  it("reads a value date the calendar has, and refuses one it lacks before the database", () => {
+    expect(parseAccountExportEntry({ ...entry, valueSetOn: "2024-02-29" }).valueSetOn)
+      .toBe("2024-02-29")
+    expect(parseAccountExportEntry({ ...entry, valueSetOn: null }).valueSetOn).toBeNull()
+    for (const valueSetOn of ["2026-99-99", "2026-02-30", "2025-02-29"]) {
+      expect(() => parseAccountExportEntry({ ...entry, valueSetOn }))
+        .toThrow("value date must be a calendar date like 2026-11-30")
+    }
+  })
+
   it("trims the name of an imported account", () => {
     expect(parseAccountExportEntry({ ...entry, name: "  Wallet  " }).name).toBe("Wallet")
   })

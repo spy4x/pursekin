@@ -186,6 +186,12 @@ export const APP_HISTORY_IMPORT_KIND: ImportKindLimits = {
   maxRows: 20_000,
 }
 
+/**
+ * How far apart, in days, a statement row and a transfer side may be to match. The site says this
+ * number in every language (`apps/mpa/transfer-days.test.ts`).
+ */
+export const TRANSFER_MATCH_DAYS = 3
+
 /** The longest period the ledger reads at once, in days: a year, a leap year included. */
 export const LEDGER_MAX_DAYS = 366
 
