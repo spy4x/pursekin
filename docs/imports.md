@@ -300,7 +300,8 @@ from the bytes, never the file name.
   line past the end of the file, or one with fewer cells than a chosen column needs, fails the
   import in words. A partial answer, a column named twice, or a header key no import of the
   household waits on with `map-columns` is refused with 400, and so is a column past that import's
-  header. The options request names the import, but the kind's `readOptions` only sees the
+  header when the answer names no other header line; with another line, a column past that line
+  fails the import in words, as above. The options request names the import, but the kind's `readOptions` only sees the
   household, so the header key finds the question. An answer for another header than the file's
   asks again.
 - **The column screen.** The import page draws the question with the shared `ImportMapper`
