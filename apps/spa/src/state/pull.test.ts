@@ -18,6 +18,7 @@ function harness(
     budgets?: string | null
     overview?: string | null
     importing?: string | null
+    goals?: string | null
   },
 ) {
   const calls: string[] = []
@@ -56,6 +57,10 @@ function harness(
     imports: {
       groupId: signal(options.importing ?? null),
       refresh: () => Promise.resolve(void calls.push("imports")),
+    },
+    goals: {
+      groupId: signal(options.goals ?? null),
+      refresh: () => Promise.resolve(void calls.push("goals")),
     },
     notifications: { refresh: () => Promise.resolve(void inbox.push("notifications")) },
     onboarding: { hint: () => Promise.resolve(void onboarding.push("onboarding")) },
@@ -183,6 +188,16 @@ describe("the pull after a hint", () => {
     const other = harness({ open: null, importing: "team", groupsAfterRead: ["home", "team"] })
     await other.pull({ groupId: "home" })
     expect(other.calls).not.toContain("imports")
+  })
+
+  it("reads the open household's goals again for its hint, and not for another's", async () => {
+    const own = harness({ open: null, goals: "team", groupsAfterRead: ["home", "team"] })
+    await own.pull({ groupId: "team" })
+    expect(own.calls).toEqual(["flush", "selection", "groups", "goals"])
+
+    const other = harness({ open: null, goals: "team", groupsAfterRead: ["home", "team"] })
+    await other.pull({ groupId: "home" })
+    expect(other.calls).not.toContain("goals")
   })
 
   it("reads the unread count again for this person's own hint, for a start-up and a reconnect", async () => {
