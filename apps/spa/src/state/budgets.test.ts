@@ -376,6 +376,7 @@ function envelopeHarness() {
         readyToAssign: 100_000,
         archivedEnvelopes: [{
           categoryId: "snacks",
+          parentId: "food",
           envelope: { assigned: 2_000, movedIn: 0, movedOut: 0, spent: 0, available: 2_000 },
         }],
       }),

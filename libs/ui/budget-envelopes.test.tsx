@@ -348,7 +348,11 @@ describe("BudgetsScreen in envelope mode", () => {
     await mount({
       budgets: month({
         envelopeLeftOut: ["USD", "GBP"],
-        archivedEnvelopes: [{ categoryId: "snacks", envelope: envelope(0, 0, 3_000) }],
+        archivedEnvelopes: [{
+          categoryId: "snacks",
+          parentId: null,
+          envelope: envelope(0, 0, 3_000),
+        }],
       }),
     })
     expect(text("[data-e2e=budgets-left-out]")).toBe(
