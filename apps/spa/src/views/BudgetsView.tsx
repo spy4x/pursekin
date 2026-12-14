@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { entitlementsOf } from "@domain/billing"
 import { canMutateNotes, groupTimeZone } from "@domain/groups"
@@ -16,6 +16,7 @@ import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { toasts } from "../state/toasts.ts"
 import { categoryRow } from "./CategoriesView.tsx"
+import { zonedMonth } from "./budgets-month.ts"
 import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
 
 /**
@@ -24,7 +25,9 @@ import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
  * notes may change limits; a viewer reads them. The plan is read once per household, and while it
  * is unknown setting stays offered: the server refuses it if the plan does not allow it. The
  * overview's budgets card links here with its household (`useLinkedGroup`) and its month
- * (`useLinkedMonth`), which opens that month once and leaves the address.
+ * (`useLinkedMonth`), which opens that month once and leaves the address. Opened before the
+ * households load, it reads the current month in UTC, then moves to the household's current month
+ * once its time zone is known, unless the person stepped to another month meanwhile (`zonedMonth`).
  */
 export function BudgetsView() {
   const [, navigate] = useLocation()
@@ -42,13 +45,22 @@ export function BudgetsView() {
   const thisMonth = currentPeriod(PeriodUnit.Month, { now, timeZone }).from.slice(0, 7)
   const month = linked ??
     (store.groupId.value === groupId && store.month.value ? store.month.value : thisMonth)
+  /** The month the first read guessed before the household's time zone was known, if it did. */
+  const guessed = useRef<string | null>(null)
   // Once per household: a step to another month reads only that month, in `onMonth`.
   useEffect(() => {
     if (!groupId) return
+    guessed.current = !membership && !linked && month === thisMonth ? month : null
     void store.open(groupId, month)
     void categoriesStore.open(groupId)
     if (billingStore.current.value?.groupId !== groupId) void billingStore.load(groupId)
   }, [groupId])
+  useEffect(() => {
+    if (!groupId || !membership || guessed.current === null) return
+    const next = zonedMonth(guessed.current, store.month.value, thisMonth)
+    guessed.current = null
+    if (next !== null && store.groupId.value === groupId) void store.open(groupId, next)
+  }, [groupId, membership !== undefined, thisMonth])
   const canWrite = membership ? canMutateNotes(membership.role) : false
   const current = billingStore.current.value
   const billing = current?.groupId === groupId ? current.billing : null

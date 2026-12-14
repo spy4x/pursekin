@@ -1169,8 +1169,10 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
         : []
     )
     for (const { categoryId, envelope } of [...live, ...archived]) {
-      const { assigned, movedIn, movedOut, available } = envelope
-      if (assigned === 0 && movedIn === 0 && movedOut === 0 && available === 0) continue
+      const { assigned, movedIn, movedOut, spent, available } = envelope
+      const idle = assigned === 0 && movedIn === 0 && movedOut === 0 && spent === 0 &&
+        available === 0
+      if (idle) continue
       total++
       if (available === null) tooLarge = true
       else if (available < 0) {
