@@ -1,7 +1,8 @@
 # API reference
 
 A personal API token lets a script or another service work with one of your groups without your
-password. In Pursekin it reads your household's accounts and categories: list them and read one.
+password. In Pursekin it reads your household's accounts, categories and entries: list them and
+read one.
 Where the notes are on, it also lists, reads, creates and updates notes. An AI assistant can use
 the same token through the MCP endpoint: [Connect an AI assistant](mcp.md).
 
@@ -93,11 +94,12 @@ Then create a new token. The app lists only tokens that still work.
 - **Address:** `https://app.example.com/api/v1`, the same host as the app.
 - **Token:** the header `Authorization: Bearer <your-token>`. A token starts with `tpl_`.
 - **Format:** JSON in and out. Send `Content-Type: application/json` with a body.
-- **Ids:** groups, accounts, categories, notes and tags have UUIDs. A person's id, such as
+- **Ids:** groups, accounts, categories, entries, notes and tags have UUIDs. A person's id, such as
   `createdByUserId`, is a number.
 - **Amounts:** an integer in the currency's smallest unit, never a decimal: 500 JPY is `500`,
   12.50 USD is `1250`. Each balance is in its account's own currency, never converted, and no route
   answers an exchange rate.
+- **Dates:** a calendar date is `YYYY-MM-DD`, the day in the household's time zone.
 
 ## List accounts
 
@@ -187,6 +189,80 @@ curl -H "Authorization: Bearer $API_TOKEN" \
 
 ```json
 { "category": { "id": "<category-id>", "name": "Groceries", "kind": 1, "...": "..." } }
+```
+
+## List entries
+
+`GET /api/v1/groups/{groupId}/entries`
+
+Answers `{ "transactions": [...], "nextCursor": "..." }`, a page of the group's entries, the
+newest date first; entries of one day come newest first too. Deleted entries are never listed.
+Each entry carries what was paid (`amount` in `currency`) and what moved in its account
+(`accountAmount`, in the account's currency). Both are negative for an expense and positive for an
+income. `converted` is `true` when the server worked out `accountAmount` from that day's rate. No
+entry carries the rate itself or a total. `kind` is 1 expense or 2 income, and `tagIds` lists its
+tags.
+
+Every parameter is optional; one the API does not know is refused, so a misspelt filter never
+quietly answers every entry.
+
+- `from`, `to`: the first and the last date listed, both included, as `YYYY-MM-DD`. `from` after
+  `to` is refused.
+- `accountId`, `categoryId`: only the entries of this account or this category.
+- `kind`: `1` for expenses only, `2` for incomes only.
+- `limit`: how many entries, 1 to 100; 50 when left out.
+- `cursor`: pass the previous page's `nextCursor` to get the next page. When `nextCursor` is
+  `null`, that was the last page. Send the same filters with each page: the cursor only marks where
+  the previous page stopped.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/entries?from=2026-11-01&to=2026-11-30&kind=1&limit=100"
+```
+
+```json
+{
+  "transactions": [
+    {
+      "id": "<entry-id>",
+      "groupId": "<group-id>",
+      "accountId": "<account-id>",
+      "categoryId": "<category-id>",
+      "kind": 1,
+      "accountAmount": -1500,
+      "amount": -1500,
+      "currency": "USD",
+      "converted": false,
+      "memo": "Groceries for the week",
+      "date": "2026-11-03",
+      "tagIds": [],
+      "version": 1,
+      "changeSequence": "57",
+      "createdByUserId": 7,
+      "updatedByUserId": 7,
+      "createdAt": "2026-11-03T09:12:40.000Z",
+      "updatedAt": "2026-11-03T09:12:40.000Z",
+      "deletedAt": null
+    }
+  ],
+  "nextCursor": "<next-cursor>"
+}
+```
+
+## Get one entry
+
+`GET /api/v1/groups/{groupId}/entries/{entryId}`
+
+Answers `{ "transaction": {...} }`, with the same fields as in the list. A deleted entry answers
+404 `TRANSACTION_NOT_FOUND`.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/entries/<entry-id>"
+```
+
+```json
+{ "transaction": { "id": "<entry-id>", "amount": -1500, "currency": "USD", "date": "2026-11-03", "...": "..." } }
 ```
 
 ## List notes
@@ -296,8 +372,9 @@ reasons this API answers with. A request whose body does not fit also carries `f
 failed field's path with its code and rule.
 
 - **400** `INVALID_REQUEST`: Something in the request is missing or malformed. Check the ids in the path,
-  `limit`, and the JSON body and its lengths against this page.
-- **400** `INVALID_CURSOR`: The cursor is not valid. Pass `nextCursor` exactly as you got it.
+  `limit`, the entry filters and dates, and the JSON body and its lengths against this page.
+- **400** `INVALID_CURSOR`: The cursor is not valid. Pass `nextCursor` exactly as you got it, with
+  the same token and in the same group.
 - **400** `IDEMPOTENCY_KEY_INVALID`: The `Idempotency-Key` header is empty, longer than 128 characters, or
   not plain printable ASCII.
 - **401** `TOKEN_INVALID`: The token is missing, revoked or expired. Check the header, or create a new token.
@@ -307,6 +384,7 @@ failed field's path with its code and rule.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
 - **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
 - **404** `CATEGORY_NOT_FOUND`: No category with this id in this group.
+- **404** `TRANSACTION_NOT_FOUND`: No live entry with this id in this group.
 - **404** `NOTE_NOT_FOUND`: No note with this id in this group.
 - **409** `ID_ALREADY_EXISTS`: Another note already has this id, or the note was changed after you
   created it. For a new note, make a new UUID version 7.
@@ -320,10 +398,11 @@ Every error carries a `requestId`. Quote it when you ask for help.
 
 ## Not available yet
 
-- Entries and transfers cannot be read through the API yet.
-- The MCP endpoint has no tools for accounts and categories yet: with the notes off, it offers
-  none.
-- Nothing in Pursekin can be written through the API yet: accounts and categories are read only.
+- Transfers cannot be read through the API yet.
+- The MCP endpoint has no tools for accounts, categories and entries yet: with the notes off, it
+  offers none.
+- Nothing in Pursekin can be written through the API yet: accounts, categories and entries are
+  read only.
 - Notes cannot be deleted through the API, only listed, read, created and updated.
 - Seed's API covers notes only. A product built on Seed adds its own routes
   ([Adding routes for a product](#adding-routes-for-a-product)).
