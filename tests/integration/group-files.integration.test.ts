@@ -2161,6 +2161,7 @@ Deno.test("with the notes off, a group's export file holds its tags and no note,
       "accounts.csv",
       "budgets.csv",
       "categories.csv",
+      "goals.csv",
       "transactions.csv",
       "transfers.csv",
     ])
