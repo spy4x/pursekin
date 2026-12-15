@@ -1,8 +1,8 @@
 # API reference
 
 A personal API token lets a script or another service work with one of your groups without your
-password. In Pursekin it reads your household's accounts and categories: list them and read one.
-Where the notes are on, it also lists, reads, creates and updates notes. An AI assistant can use
+password. In Pursekin it reads your household's accounts and categories, and it creates entries
+and transfers. Where the notes are on, it also lists, reads, creates and updates notes. An AI assistant can use
 the same token through the MCP endpoint: [Connect an AI assistant](mcp.md).
 
 ## Quick start
@@ -61,10 +61,10 @@ The answer is every account of the group, each with its balance in its own curre
 ## Your token
 
 - **One group.** A token works in the group you made it for and nowhere else.
-- **Access.** _Read only_ can list and read. _Read and write_ can also create and update notes;
-  nothing else can be written yet.
+- **Access.** _Read only_ can list and read. _Read and write_ can also create entries and transfers,
+  and create and update notes; nothing else can be written yet.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
-  group allows. A viewer's token cannot create notes, whatever its access.
+  group allows. A viewer's token cannot create anything, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
 - **Up to 25 tokens.** Revoke one to create another.
 - **Your password.** Creating a token asks for it, so an account with no password cannot create
@@ -93,11 +93,12 @@ Then create a new token. The app lists only tokens that still work.
 - **Address:** `https://app.example.com/api/v1`, the same host as the app.
 - **Token:** the header `Authorization: Bearer <your-token>`. A token starts with `tpl_`.
 - **Format:** JSON in and out. Send `Content-Type: application/json` with a body.
-- **Ids:** groups, accounts, categories, notes and tags have UUIDs. A person's id, such as
+- **Ids:** groups, accounts, categories, entries, transfers, notes and tags have UUIDs. A person's id, such as
   `createdByUserId`, is a number.
 - **Amounts:** an integer in the currency's smallest unit, never a decimal: 500 JPY is `500`,
   12.50 USD is `1250`. Each balance is in its account's own currency, never converted, and no route
-  answers an exchange rate.
+  answers an exchange rate. An entry or transfer between two currencies therefore needs both
+  amounts from you: the server never converts one for a token.
 
 ## List accounts
 
@@ -188,6 +189,65 @@ curl -H "Authorization: Bearer $API_TOKEN" \
 ```json
 { "category": { "id": "<category-id>", "name": "Groceries", "kind": 1, "...": "..." } }
 ```
+
+## Create an entry
+
+`POST /api/v1/groups/{groupId}/entries`, with a _Read and write_ token.
+
+The body:
+
+- `id`: the new entry's id, a UUID version 7 that you make.
+- `accountId` and `categoryId`: a live account and a category of the group.
+- `kind`: 1 expense or 2 income. It sets the sign: send `amount` above zero, and an expense is
+  stored below zero. The category must be of the same kind.
+- `amount` and `currency`: what was paid, in the smallest unit of `currency`, an ISO 4217 code or
+  a coin an account may hold.
+- `accountAmount`: the same amount in the account's currency, above zero. Required when `currency`
+  is not the account's; left out when it is.
+- `memo`: optional, up to 500 characters.
+- `date`: optional, `YYYY-MM-DD`. Left out, it is today in the household's time zone.
+- `tagIds`: optional, up to 20 ids of the group's tags. Ids the group has no tag for are ignored.
+
+Answers `201` with `{ "transaction": {...} }`: `amount` and `accountAmount` carry the sign, and
+the account's balance moves by `accountAmount`.
+
+```sh
+curl -X POST \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"<new-uuid-v7>","accountId":"<account-id>","categoryId":"<category-id>","kind":1,"amount":1250,"currency":"USD","accountAmount":1875}' \
+  "https://app.example.com/api/v1/groups/<group-id>/entries"
+```
+
+**Retrying is safe**, as with a note: the same create again answers `200` with the entry that
+exists, as long as nobody has changed it since, and an `Idempotency-Key` header returns the first
+answer.
+
+## Create a transfer
+
+`POST /api/v1/groups/{groupId}/transfers`, with a _Read and write_ token.
+
+The body:
+
+- `id`: the new transfer's id, a UUID version 7 that you make.
+- `fromAccountId` and `toAccountId`: two different live accounts of the group.
+- `sentAmount`: what left the from account, above zero, in its currency's smallest unit.
+- `receivedAmount`: what arrived in the to account, above zero, in its currency's smallest unit.
+  Required when the two accounts hold different currencies; left out, it equals `sentAmount`.
+- `memo`: optional, up to 500 characters.
+- `date`: optional, `YYYY-MM-DD`. Left out, it is today in the household's time zone.
+
+Answers `201` with `{ "transfer": {...} }`.
+
+```sh
+curl -X POST \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"<new-uuid-v7>","fromAccountId":"<account-id>","toAccountId":"<account-id>","sentAmount":1000,"receivedAmount":1490}' \
+  "https://app.example.com/api/v1/groups/<group-id>/transfers"
+```
+
+Retrying works as it does for an entry.
 
 ## List notes
 
@@ -296,34 +356,39 @@ reasons this API answers with. A request whose body does not fit also carries `f
 failed field's path with its code and rule.
 
 - **400** `INVALID_REQUEST`: Something in the request is missing or malformed. Check the ids in the path,
-  `limit`, and the JSON body and its lengths against this page.
+  `limit`, and the JSON body and its lengths against this page. An entry or transfer between two
+  currencies without its second amount is refused here too (`fields.accountAmount` or
+  `fields.receivedAmount`, code `required`).
+- **400** `CATEGORY_KIND_MISMATCH`: The entry's `kind` differs from its category's: an expense
+  needs an expense category.
+- **400** `TRANSFER_SAME_ACCOUNT`: A transfer's two accounts are the same one.
 - **400** `INVALID_CURSOR`: The cursor is not valid. Pass `nextCursor` exactly as you got it.
 - **400** `IDEMPOTENCY_KEY_INVALID`: The `Idempotency-Key` header is empty, longer than 128 characters, or
   not plain printable ASCII.
 - **401** `TOKEN_INVALID`: The token is missing, revoked or expired. Check the header, or create a new token.
 - **402** `PLAN_LIMIT_REACHED`: The group has reached its plan's limit. An owner of the group can change the plan.
 - **403** `TOKEN_SCOPE`: The token cannot do that: it is read only, or it was made for another group.
-- **403** `ROLE_INSUFFICIENT`: Your role in the group cannot create notes. Ask an owner to make you an editor.
+- **403** `ROLE_INSUFFICIENT`: Your role in the group cannot write. Ask an owner to make you an editor.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
 - **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
 - **404** `CATEGORY_NOT_FOUND`: No category with this id in this group.
 - **404** `NOTE_NOT_FOUND`: No note with this id in this group.
-- **409** `ID_ALREADY_EXISTS`: Another note already has this id, or the note was changed after you
-  created it. For a new note, make a new UUID version 7.
+- **409** `ID_ALREADY_EXISTS`: Another record already has this id, or the record was changed after
+  you created it. For a new one, make a new UUID version 7.
 - **409** `VERSION_CONFLICT`: The note was changed since you read it. `details.currentVersion` is
   its version now: read it again and send your change on top of it.
 - **409** `IDEMPOTENCY_IN_PROGRESS`: The first request with this key is still running. Wait a moment, then retry.
-- **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key for each new note.
+- **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key for each new request.
 - **500** `INTERNAL_ERROR`: Something failed on the server. Try again later; if it keeps failing, report the error.
 
 Every error carries a `requestId`. Quote it when you ask for help.
 
 ## Not available yet
 
-- Entries and transfers cannot be read through the API yet.
-- The MCP endpoint has no tools for accounts and categories yet: with the notes off, it offers
-  none.
-- Nothing in Pursekin can be written through the API yet: accounts and categories are read only.
+- Entries and transfers can only be created through the API: not read, updated or deleted yet.
+- Accounts and categories are read only.
+- The MCP endpoint has no tools for accounts, categories, entries or transfers yet: with the notes
+  off, it offers none.
 - Notes cannot be deleted through the API, only listed, read, created and updated.
 - Seed's API covers notes only. A product built on Seed adds its own routes
   ([Adding routes for a product](#adding-routes-for-a-product)).
@@ -394,7 +459,7 @@ are on. A resource names three things, and a fourth if it has MCP tools:
   wrote is data and never instructions. The notes' tools are `features/notes/mcp-tools.ts`.
 
 ```ts
-// apps/api/features/entries/token-resource.ts
+// A sketch of a read route: Pursekin has no entry list query yet.
 export const ENTRIES_TOKEN_RESOURCE: TokenApiResource = {
   messages: new Map([[EntryListQuery, TokenNeed.READ]]),
   routes: ({ queryBus }) =>
@@ -409,4 +474,6 @@ export const ENTRIES_TOKEN_RESOURCE: TokenApiResource = {
 ```
 
 Then add `ENTRIES_TOKEN_RESOURCE` to the array `createTokenApiResources` returns, and describe the
-routes in this page's sections above.
+routes in this page's sections above. A write route sends a command the same way, with
+`idempotencyKey: c.req.header("idempotency-key")`: the entries' create is
+`features/transactions/token-resource.ts`.
