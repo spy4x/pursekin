@@ -3,10 +3,18 @@ import { isolate } from "@spy4x/preact-ui/bdi"
 import { Link } from "@spy4x/preact-ui/link"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
-import { BUDGET_WIDGET_IDS, budgetStanding, type BudgetWidgetResult } from "@domain/budgets"
-import { CategoryKind } from "@domain/categories"
+import {
+  BUDGET_WIDGET_IDS,
+  BudgetMethod,
+  type BudgetMonth,
+  budgetStanding,
+  type BudgetWidgetResult,
+  countedEnvelopes,
+} from "@domain/budgets"
+import { CategoryKind, DEFAULT_CATEGORY_ICON } from "@domain/categories"
+import { EnvelopeRow, useMoney } from "./budget-envelopes.tsx"
 import { BudgetBars } from "./budgets-screen.tsx"
-import type { CategoryRow } from "./category-parts.tsx"
+import { type CategoryRow, placeCategories } from "./category-parts.tsx"
 import { moneyText, rateDay } from "./money-widgets.tsx"
 import type { WidgetDrawContext, WidgetView } from "./note-widgets.tsx"
 import { BUDGET_PATHS, LINKED_GROUP_PARAM, LINKED_MONTH_PARAM } from "./progressive.tsx"
@@ -15,7 +23,8 @@ import { useAppText } from "./i18n.ts"
 /**
  * The household overview's budgets widget: one calendar month's sentence and bars. The numbers are
  * `budget.month`'s for that month (`BudgetWidgetResult`), never a sum made here; the sentence comes
- * from {@link budgetStanding}, and the bars are the Budgets screen's own, read-only. No colour says
+ * from {@link budgetStanding}, and the bars are the Budgets screen's own, read-only: its limit bars,
+ * or under envelopes one envelope row for each envelope the sentence counts. No colour says
  * good or bad beyond what those bars already show, and a currency with no rate is named, never
  * counted as zero.
  */
@@ -91,8 +100,9 @@ export function BudgetBody(
     )
   }
   const sentence = budgetSentence(t, result, context.format.locale)
+  const envelopes = budgets.method === BudgetMethod.ENVELOPES
   // The bars the Budgets screen draws with a limit; a row with none only says what was spent there.
-  const drawn = budgets.rows.filter((row) => row.limit !== null)
+  const drawn = envelopes ? [] : budgets.rows.filter((row) => row.limit !== null)
   const named = new Map(
     result.categories.map((category): [string, CategoryRow] => [category.id, {
       ...category,
@@ -115,12 +125,18 @@ export function BudgetBody(
           })}
         </p>
       )}
+      {envelopes && (
+        <ul class="divide-y divide-subtle" data-e2e="budget-widget-bars">
+          <EnvelopeBars budgets={budgets} named={named} />
+        </ul>
+      )}
       {drawn.length > 0 && (
         <ul class="divide-y divide-subtle" data-e2e="budget-widget-bars">
           <BudgetBars rows={drawn} named={named} flush />
         </ul>
       )}
-      {budgets.rateDate && (
+      {/* Envelope figures are left out of the rate date, as on the Budgets screen. */}
+      {!envelopes && budgets.rateDate && (
         <p class="text-sm text-muted" data-e2e="budget-widget-rates">
           {t.t(`MoneyWidgets.rates`, { date: rateDay(context, budgets.rateDate) })}
         </p>
@@ -134,6 +150,62 @@ export function BudgetBody(
         {t.t(`BudgetWidgets.link`)}
       </Link>
     </div>
+  )
+}
+
+/**
+ * The envelopes the sentence counts ({@link countedEnvelopes}), as the Budgets screen draws them but
+ * read-only and flush: the live ones in the order of the categories page, then the archived ones.
+ * A category the result does not name draws with an empty name, as the sentence does.
+ */
+function EnvelopeBars(
+  { budgets, named }: { budgets: BudgetMonth; named: ReadonlyMap<string, CategoryRow> },
+): JSX.Element {
+  const t = useAppText()
+  const money = useMoney(budgets.baseCurrency)
+  const archived = new Set((budgets.archivedEnvelopes ?? []).map((held) => held.categoryId))
+  const counted = countedEnvelopes(budgets)
+  const envelopeOf = new Map(counted.map((held) => [held.categoryId, held.envelope]))
+  const categoryOf = (id: string): CategoryRow =>
+    named.get(id) ?? {
+      id,
+      name: ``,
+      kind: CategoryKind.EXPENSE,
+      parentId: null,
+      icon: DEFAULT_CATEGORY_ICON,
+      color: ``,
+      archived: false,
+    }
+  const placed = [
+    ...placeCategories(
+      counted.filter((held) => !archived.has(held.categoryId)).map((held) =>
+        categoryOf(held.categoryId)
+      ),
+      t.language,
+    ),
+    ...counted.filter((held) => archived.has(held.categoryId)).map((held) => ({
+      category: categoryOf(held.categoryId),
+      parent: null,
+    })),
+  ]
+  const parents = new Set(
+    [...budgets.rows, ...budgets.archivedEnvelopes ?? []].flatMap((row) => row.parentId ?? []),
+  )
+  return (
+    <>
+      {placed.map(({ category }) => (
+        <EnvelopeRow
+          key={category.id}
+          category={category}
+          // Counted envelopes are top-level: a child whose parent is listed is in its parent's.
+          child={false}
+          parent={parents.has(category.id)}
+          envelope={envelopeOf.get(category.id)}
+          money={money}
+          flush
+        />
+      ))}
+    </>
   )
 }
 

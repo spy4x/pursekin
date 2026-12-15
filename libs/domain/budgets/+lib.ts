@@ -1200,6 +1200,20 @@ export function topLevelEnvelopes(
 }
 
 /**
+ * The envelopes an envelope month's budgets are: its {@link topLevelEnvelopes} that hold or moved
+ * money this month, or were spent from. One that is idle, every figure 0, is not a budget. The
+ * overview's sentence counts these and its card draws these, so both describe the same envelopes.
+ */
+export function countedEnvelopes(
+  month: BudgetMonth,
+): { categoryId: string; envelope: BudgetEnvelope }[] {
+  return topLevelEnvelopes(month).filter(({ envelope }) => {
+    const { assigned, movedIn, movedOut, spent, available } = envelope
+    return [assigned, movedIn, movedOut, spent, available].some((figure) => figure !== 0)
+  })
+}
+
+/**
  * How `month`'s budgets stand. Under monthly limits a budget is a category's own limit: a parent
  * whose limit is its children's sum is not counted again, as its children are. It is over when its
  * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
@@ -1216,11 +1230,7 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
   let total = 0
   let tooLarge = false
   if (month.method === BudgetMethod.ENVELOPES) {
-    for (const { categoryId, envelope } of topLevelEnvelopes(month)) {
-      const { assigned, movedIn, movedOut, spent, available } = envelope
-      const idle = assigned === 0 && movedIn === 0 && movedOut === 0 && spent === 0 &&
-        available === 0
-      if (idle) continue
+    for (const { categoryId, envelope: { available } } of countedEnvelopes(month)) {
       total++
       if (available === null) tooLarge = true
       else if (available < 0) {
