@@ -4,6 +4,7 @@ import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import { PRO_PLAN_ID } from "@domain/billing"
 import {
+  BudgetAssignSameCommand,
   BudgetBand,
   BudgetLimitSource,
   BudgetMethod,
@@ -34,6 +35,7 @@ import { createCallRoute } from "../../routes/call.ts"
 import { Realtime, toRequestError } from "../../services/realtime.ts"
 import { TEST_PLANS, testUsage } from "../../../../libs/domain/billing/test-plans.ts"
 import {
+  createBudgetAssignSameHandler,
   createBudgetMethodSetHandler,
   createBudgetMonthHandler,
   createBudgetMoveHandler,
@@ -120,6 +122,7 @@ function stack() {
   commands.register(BudgetSetCommand, createBudgetSetHandler(dependencies))
   commands.register(BudgetMethodSetCommand, createBudgetMethodSetHandler(dependencies))
   commands.register(BudgetMoveCommand, createBudgetMoveHandler(dependencies))
+  commands.register(BudgetAssignSameCommand, createBudgetAssignSameHandler(dependencies))
   const queries = new QueryBus()
   queries.use(createSessionGate([]))
   queries.register(BudgetMonthQuery, createBudgetMonthHandler(dependencies))
@@ -132,6 +135,7 @@ function stack() {
     set: (command) => commands.execute(command),
     setMethod: (command) => commands.execute(command),
     move: (command) => commands.execute(command),
+    assignSame: (command) => commands.execute(command),
     month: (query) => queries.execute(query),
     widget: (query) => queries.execute(query),
   })
@@ -852,6 +856,186 @@ for (const [via, open] of TRANSPORTS) {
       expect(s.budgets.writes).toBe(0)
       viewer.shutdown()
       editor.shutdown()
+    })
+  })
+
+  describe(`assigning the same as last month over ${via}`, () => {
+    /**
+     * A household on envelopes from December 2026, with December's assignments: Food 400 USD,
+     * Groceries 300 EUR, Rent 1000, Gifts 70 and Trips 50, Trips archived since. January already
+     * has Rent at 1200, Fun at 20 (nothing in December) and Gifts set then removed.
+     */
+    async function december(s: Stack) {
+      const rent = uuidV7()
+      const fun = uuidV7()
+      const gifts = uuidV7()
+      const trips = uuidV7()
+      for (const id of [rent, fun, gifts, trips]) {
+        s.categories.set(id, { groupId, kind: CategoryKind.EXPENSE })
+      }
+      const owner = open(s, OWNER)
+      await owner.command("budget.method.set", {
+        groupId,
+        method: BudgetMethod.ENVELOPES,
+        expectedVersion: null,
+      })
+      const assign = (categoryId: string, month: string, amount: number | null, more = {}) =>
+        owner.command("budget.set", limit({ categoryId, month, amount, ...more }))
+      await assign(food, "2026-12", 40000)
+      await assign(groceries, "2026-12", 30000, { currency: "EUR" })
+      await assign(rent, "2026-12", 100000)
+      await assign(gifts, "2026-12", 7000)
+      await assign(trips, "2026-12", 5000)
+      await assign(rent, "2027-01", 120000)
+      await assign(fun, "2027-01", 2000)
+      await assign(gifts, "2027-01", 1000)
+      await assign(gifts, "2027-01", null, { expectedVersion: 1 })
+      s.categories.set(trips, { groupId, kind: CategoryKind.EXPENSE, archived: true })
+      owner.shutdown()
+      return { rent, fun, gifts, trips }
+    }
+
+    /** The household's January rows with an amount, by category. */
+    const january = (s: Stack) =>
+      Object.fromEntries(
+        [...s.budgets.budgets.values()]
+          .filter((row) => row.month === "2027-01" && row.amount !== null)
+          .map((row) => [row.categoryId, { amount: row.amount, currency: row.currency }]),
+      )
+
+    it("fills each envelope assigned last month and empty this month with last month's amount and currency, a removed one included, skipping an archived one", async () => {
+      const s = stack()
+      const c = await december(s)
+      const editor = open(s, EDITOR)
+      const writes = s.budgets.writes
+
+      const filled = await editor.command("budget.assign.same", { groupId, month: "2027-01" })
+
+      const written = (filled as { payload: { budgets: { categoryId: string }[] } }).payload
+        .budgets
+      expect(written.map((row) => row.categoryId).sort()).toEqual(
+        [food, groceries, c.gifts].sort(),
+      )
+      expect(written).toEqual(expect.arrayContaining([
+        expect.objectContaining({ categoryId: food, amount: 40000, currency: "USD", version: 1 }),
+        expect.objectContaining({
+          categoryId: groceries,
+          amount: 30000,
+          currency: "EUR",
+          version: 1,
+        }),
+        expect.objectContaining({
+          categoryId: c.gifts,
+          amount: 7000,
+          currency: "USD",
+          version: 3,
+          updatedByUserId: EDITOR,
+        }),
+      ]))
+      expect(january(s)).toEqual({
+        [food]: { amount: 40000, currency: "USD" },
+        [groceries]: { amount: 30000, currency: "EUR" },
+        [c.rent]: { amount: 120000, currency: "USD" },
+        [c.fun]: { amount: 2000, currency: "USD" },
+        [c.gifts]: { amount: 7000, currency: "USD" },
+      })
+      expect(s.budgets.writes).toBe(writes + 3)
+      editor.shutdown()
+    })
+
+    it("changes nothing when run a second time", async () => {
+      const s = stack()
+      await december(s)
+      const editor = open(s, EDITOR)
+      await editor.command("budget.assign.same", { groupId, month: "2027-01" })
+      const before = january(s)
+      const writes = s.budgets.writes
+
+      const again = await editor.command("budget.assign.same", { groupId, month: "2027-01" })
+
+      expect(again).toMatchObject({ kind: "server.result", payload: { budgets: [] } })
+      expect(january(s)).toEqual(before)
+      expect(s.budgets.writes).toBe(writes)
+      editor.shutdown()
+    })
+
+    it("fills nothing in the first month of envelopes, after a month of limits", async () => {
+      const s = stack()
+      const owner = open(s, OWNER)
+      await owner.command("budget.set", limit())
+      await owner.command("budget.method.set", {
+        groupId,
+        method: BudgetMethod.ENVELOPES,
+        expectedVersion: null,
+      })
+      const writes = s.budgets.writes
+
+      const first = await owner.command("budget.assign.same", { groupId, month: "2026-12" })
+
+      expect(first).toMatchObject({ kind: "server.result", payload: { budgets: [] } })
+      expect(s.budgets.writes).toBe(writes)
+      owner.shutdown()
+    })
+
+    it("refuses a month of limits on its month, a viewer, a stranger and a malformed payload, writing nothing", async () => {
+      const s = stack()
+      await december(s)
+      const owner = open(s, OWNER)
+      const viewer = open(s, VIEWER)
+      const stranger = open(s, STRANGER)
+      const writes = s.budgets.writes
+
+      const limits = await owner.command("budget.assign.same", { groupId, month: "2026-11" })
+      const answers = [
+        await viewer.command("budget.assign.same", { groupId, month: "2027-01" }),
+        await stranger.command("budget.assign.same", { groupId, month: "2027-01" }),
+        await owner.command("budget.assign.same", { groupId, month: "2027-01", amount: 1 }),
+        await owner.command("budget.assign.same", { groupId, month: "2027-13" }),
+        await owner.command("budget.assign.same", { groupId }),
+      ]
+
+      expect(limits).toMatchObject({
+        ...refused("bad_request", "INVALID_REQUEST"),
+        fields: { month: { code: "notEnvelopes" } },
+      })
+      expect(answers).toMatchObject([
+        refused("forbidden", "ROLE_INSUFFICIENT"),
+        refused("not_found", "GROUP_NOT_FOUND"),
+        refused("bad_request", "INVALID_REQUEST"),
+        refused("bad_request", "INVALID_REQUEST"),
+        refused("bad_request", "INVALID_REQUEST"),
+      ])
+      expect(s.budgets.writes).toBe(writes)
+      for (const as of [owner, viewer, stranger]) as.shutdown()
+    })
+
+    it("lists last month's assignments in an envelope month after one, and none after a month of limits or in one", async () => {
+      const s = stack()
+      const c = await december(s)
+      const owner = open(s, OWNER)
+      // November, a month of limits, has a row too: December still lists none.
+      await owner.command("budget.set", limit())
+
+      const read = async (month: string) =>
+        monthOf(await owner.query("budget.month", { groupId, month })) as {
+          lastMonthAssignments?: unknown[]
+        }
+      const [november, firstEnvelopes, second] = await Promise.all(
+        ["2026-11", "2026-12", "2027-01"].map(read),
+      )
+
+      expect(november).not.toHaveProperty("lastMonthAssignments")
+      expect(firstEnvelopes).not.toHaveProperty("lastMonthAssignments")
+      const byCategory = (rows: unknown[] = []) =>
+        [...rows as { categoryId: string }[]].sort((a, b) => a.categoryId < b.categoryId ? -1 : 1)
+      expect(byCategory(second.lastMonthAssignments)).toEqual(byCategory([
+        { month: "2026-12", categoryId: food, amount: 40000, currency: "USD" },
+        { month: "2026-12", categoryId: groceries, amount: 30000, currency: "EUR" },
+        { month: "2026-12", categoryId: c.rent, amount: 100000, currency: "USD" },
+        { month: "2026-12", categoryId: c.gifts, amount: 7000, currency: "USD" },
+        { month: "2026-12", categoryId: c.trips, amount: 5000, currency: "USD" },
+      ]))
+      owner.shutdown()
     })
   })
 }

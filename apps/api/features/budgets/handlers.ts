@@ -5,7 +5,9 @@ import {
   assertCanSetBudgetMethod,
   assertCanWriteBudgets,
   type Budget,
+  BudgetAssignSameCommand,
   type BudgetCategory,
+  BudgetError,
   type BudgetLimit,
   BudgetMethod,
   budgetMethodAt,
@@ -184,6 +186,38 @@ export function createBudgetMoveHandler(
 }
 
 /**
+ * Assigns each envelope of an envelope month what it was assigned last month, for an editor or
+ * above. A month of limits is refused on its `month` field. When last month was not an envelope
+ * month there is nothing to copy, so nothing is written. The repository fills only the envelopes
+ * with no amount this month, inside one transaction that checks the role again.
+ */
+export function createBudgetAssignSameHandler(
+  { budgets, groups }: BudgetHandlerDependencies,
+): CommandHandler<BudgetAssignSameCommand> {
+  return async ({ data }) => {
+    assertCanWriteBudgets(await groups.roleOf(data.groupId, data.actor.userId))
+    const methods = await budgets.methodsUpTo(data.groupId, data.month)
+    if (budgetMethodAt(methods, data.month) !== BudgetMethod.ENVELOPES) {
+      throw new BudgetError(
+        "INVALID_REQUEST",
+        "Only an envelope month takes last month's amounts",
+        {
+          month: { code: "notEnvelopes" },
+        },
+      )
+    }
+    const lastMonth = shiftMonth(`${data.month}-01`, -1).slice(0, 7)
+    if (budgetMethodAt(methods, lastMonth) !== BudgetMethod.ENVELOPES) return { budgets: [] }
+    return {
+      budgets: await budgets.assignSame(
+        { groupId: data.groupId, month: data.month, requestId: data.requestId },
+        data.actor.userId,
+      ),
+    }
+  }
+}
+
+/**
  * A month of the household's bars, for any member. No month is the current one in the household's
  * time zone (R14), so every member sees the same month at midnight on the 1st wherever they are.
  */
@@ -231,8 +265,16 @@ export function createBudgetMonthHandler(
       methodVersion: methods.find((row) => row.month === month)?.version ?? null,
     }
     if (start === null) return { budgets: read }
+    const lastMonth = shiftMonth(`${month}-01`, -1).slice(0, 7)
+    // Last month is in the run whenever it is an envelope month: the run reaches back 60 months.
+    const envelopeRun = {
+      start,
+      today,
+      ledgers: runLedgers(start),
+      lastMonth: start <= lastMonth ? lastMonth : null,
+    }
     return {
-      budgets: await withEnvelopes(read, categories, { start, today, ledgers: runLedgers(start) }, {
+      budgets: await withEnvelopes(read, categories, envelopeRun, {
         ...dependencies,
         groupId: data.groupId,
       }),
@@ -289,12 +331,13 @@ export function createBudgetWidgetHandler(
  * from `start` to the month), each in one read, then {@link envelopeMonth}. A month's assignments
  * and moves convert at the rate of its last day, or of `today` while it runs, as a parent's limit
  * does, from one read of the run's rates. The run covers every expense category, archived ones
- * included, so archiving one changes no month.
+ * included, so archiving one changes no month. `lastMonth` is the month before when it is in the
+ * run, and its assignments are then listed as they were stored.
  */
 async function withEnvelopes(
   read: BudgetMonth,
   categories: readonly BudgetCategory[],
-  run: { start: string; today: string; ledgers: Promise<Ledger[]> },
+  run: { start: string; today: string; ledgers: Promise<Ledger[]>; lastMonth: string | null },
   dependencies: BudgetHandlerDependencies & { groupId: string },
 ): Promise<BudgetMonth> {
   const { budgets, rateRun, groupId } = dependencies
@@ -328,6 +371,9 @@ async function withEnvelopes(
     readyToAssign: envelopes.readyToAssign,
     envelopeLeftOut: envelopes.leftOut,
     archivedEnvelopes: envelopes.archived,
+    ...run.lastMonth !== null && {
+      lastMonthAssignments: assignments.filter((row) => row.month === run.lastMonth),
+    },
     rateDate: newestDate([read.rateDate, envelopes.rateDate]),
   }
 }

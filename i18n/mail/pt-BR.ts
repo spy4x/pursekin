@@ -159,6 +159,7 @@ export default {
   "StarterCategory.salary": "Salário",
   "StarterCategory.interest": "Juros",
   "StarterCategory.otherIncome": "Outras receitas",
+  "SubscriberIssue.inShort": "Em resumo",
   "WeeklyDigestMail.subject": "Sua semana nos seus grupos",
   "WeeklyDigestMail.intro":
     "Veja o que outras pessoas fizeram nos seus grupos em {host} desde o seu último resumo.",

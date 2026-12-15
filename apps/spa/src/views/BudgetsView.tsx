@@ -35,6 +35,9 @@ export const budgetsPageActions = signal<BudgetsPageActions | null>(null)
 
 const online = createOnlineStatus()
 
+/** Whether the budgets page shows its month stepper, which binds `[`, `]` and `.`. */
+export const budgetsMonthKeys = signal(false)
+
 /**
  * Wires the budgets page to its store for `/budgets`: one month of the selected household's
  * expense categories, the current month in the household's time zone first. Whoever may write
@@ -83,6 +86,13 @@ export function BudgetsView() {
     guessed.current = null
     if (next !== null && store.groupId.value === groupId) void store.open(groupId, next)
   }, [groupId, membership !== undefined, thisMonth])
+  // The stepper shows only with a household, so the shortcuts dialog lists its keys only then.
+  const hasGroup = membership !== undefined
+  useEffect(() => {
+    if (!hasGroup) return
+    budgetsMonthKeys.value = true
+    return () => budgetsMonthKeys.value = false
+  }, [hasGroup])
   const canWrite = membership ? canMutateNotes(membership.role) : false
   const canChangeMethod = membership ? canRename(membership.role) : false
   const current = billingStore.current.value
@@ -169,6 +179,24 @@ export function BudgetsView() {
       }
       return assigned
     },
+    async onAssignSame() {
+      const last = store.budgets.value?.lastMonthAssignments?.[0]?.month
+      const count = await store.assignSame()
+      if (count === null || !last) return
+      if (count === 0) {
+        toasts.info({
+          id: `budget-assigned-same`,
+          body: t.t(`BudgetsView.assignedSameNone`),
+          dataE2E: "budget-assigned-same-none",
+        })
+        return
+      }
+      toasts.success({
+        id: `budget-assigned-same`,
+        body: t.t(`BudgetsView.assignedSame`, { count, month: monthName(last) }),
+        dataE2E: "budget-assigned-same",
+      })
+    },
   }
 
   const movable = offersMove({
@@ -231,18 +259,21 @@ export function BudgetsView() {
 
   // The palette's commands and keys: Assign money (`a`) while the month takes assignments here,
   // Move money (`m`) while it takes a move, and Change budgeting method for an admin or the owner.
+  // Assign the same as last month joins Assign money while last month has amounts to copy.
   const assignNow = assignable && online.online.value
+  const sameNow = assignNow && (budgets?.lastMonthAssignments?.length ?? 0) > 0
   useEffect(() => {
     if (!groupId || (!assignNow && !movable && !canChangeMethod)) return
     budgetsPageActions.value = {
       ...(assignNow && { assign: () => store.startAssign(null) }),
+      ...(sameNow && { assignSame: () => void assignActions.onAssignSame?.() }),
       ...(movable && { move: () => store.startMove(null) }),
       ...(canChangeMethod && {
         changeMethod: () => navigate(`${GROUP_PATHS.settings(groupId)}?${CHOOSE_METHOD_QUERY}`),
       }),
     }
     return () => budgetsPageActions.value = null
-  }, [groupId, assignNow, movable, canChangeMethod])
+  }, [groupId, assignNow, sameNow, movable, canChangeMethod])
 
   return (
     <BudgetsScreen
@@ -267,6 +298,7 @@ export function BudgetsView() {
       actions={canWrite ? actions : undefined}
       assignForm={store.assignForm.value}
       assignActions={canWrite && online.online.value ? assignActions : undefined}
+      assignSameFailure={store.sameFailure.value}
       moveForm={store.moveForm.value}
       moveActions={movable ? moveActions : undefined}
       currentMethod={methodView?.method ?? null}

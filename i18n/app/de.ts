@@ -397,8 +397,8 @@ export default {
   "Import.readFailed": "Diese Datei konnte nicht gelesen werden",
   "Import.chooseAnother": "Andere Datei auswählen",
   "Import.needsInput": "Diese Datei braucht noch etwas von dir",
-  "Import.needsInputCode":
-    "Die Datei kann erst gelesen werden, wenn du antwortest. Grund: {reason}",
+  "Import.needsInputNoForm":
+    "Diese Datei lässt sich hier nicht lesen. Wähle eine andere Datei aus.",
   "Import.readAgain": "Erneut lesen",
   "Import.readingAgain": "Wird erneut gelesen…",
   "Import.match": "Spalten zuordnen",
@@ -408,6 +408,7 @@ export default {
   },
   "Import.further": "Weiter unten in der Datei",
   "Import.line": "Zeile",
+  "Import.emptyCell": "Leer",
   "Import.problem": "Problem",
   "Import.more": {
     "one": "und {count} weitere",
@@ -450,6 +451,12 @@ export default {
   "Import.undo": "Import rückgängig machen",
   "Import.undoing": "Wird rückgängig gemacht…",
   "Import.cancel": "Abbrechen",
+  "Import.cancelImport": "Import abbrechen",
+  "Import.cancelling": "Wird abgebrochen…",
+  "Import.cancelTitle": "Diesen Import abbrechen?",
+  "Import.cancelText":
+    "Die Datei und ihre Vorschau werden gelöscht. Daraus wurde nichts gespeichert.",
+  "Import.cancelKeep": "Behalten",
   "Import.undone": "Import rückgängig gemacht",
   "Import.gone": "Diesen Import gibt es nicht mehr",
   "Import.goneText": "Eine Datei, die nie importiert wurde, wird nach einem Tag entfernt.",
@@ -759,10 +766,13 @@ export default {
     "{notes} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.doneWithTags":
     "{notes} und {tags} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.doneUnnamed":
+    "{notes} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.doneWithTagsUnnamed":
+    "{notes} und {tags} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.keep": "Gruppe behalten",
   "GroupMoveAll.delete": "„{name}“ löschen …",
   "GroupMoveAll.failed": "Die Daten konnten nicht verschoben werden",
-  "GroupMoveAll.otherGroup": "die andere Gruppe",
   "GroupPicker.label": "Gruppe: {name}",
   "GroupPicker.choose": "Gruppe auswählen",
   "GroupPicker.tip": "{name} · {role}",
@@ -991,10 +1001,13 @@ export default {
   "NotificationsScreen.roleOwner": "Du bist jetzt Inhaber von „<group>{group}</group>“.",
   "NotificationsScreen.roleMember": "Du bist jetzt Mitglied in „<group>{group}</group>“.",
   "NotificationsScreen.invited": "Du wurdest in „<group>{group}</group>“ eingeladen.",
+  "NotificationsScreen.invitedUnnamed": "Du wurdest in eine Gruppe eingeladen.",
   "NotificationsScreen.roleChanged": "Deine Rolle in „<group>{group}</group>“ hat sich geändert.",
+  "NotificationsScreen.roleChangedUnnamed": "Deine Rolle in einer Gruppe hat sich geändert.",
   "NotificationsScreen.removed": "Du wurdest aus „<group>{group}</group>“ entfernt.",
+  "NotificationsScreen.removedUnnamed": "Du wurdest aus einer Gruppe entfernt.",
   "NotificationsScreen.owned": "„<group>{group}</group>“ gehört jetzt dir.",
-  "NotificationsScreen.someGroup": "eine Gruppe",
+  "NotificationsScreen.ownedUnnamed": "Dir gehört jetzt eine Gruppe.",
   "NotificationsScreen.reminderFirstNote":
     "Behalte die Notiz, die du gerade geschrieben hast. Noch liegt sie nur in diesem Browser. Füge eine Anmeldemethode hinzu, um sie auf jedem Gerät zu öffnen.",
   "NotificationsScreen.reminderThirdVisit":
@@ -2583,6 +2596,9 @@ export default {
   "Search.benchmarkDetail": "Messen, wie sich eine große Gruppe auf diesem Gerät verhält",
   "Shortcuts.runBenchmark": "Benchmark starten",
   "Shortcuts.copyResults": "Ergebnisse kopieren",
+  "Shortcuts.previousMonth": "Vorheriger Monat",
+  "Shortcuts.nextMonth": "Nächster Monat",
+  "Shortcuts.thisMonth": "Dieser Monat",
   "AccountEditor.amountDecimals": {
     "one": "{currency} hat höchstens {count} Nachkommastelle.",
     "other": "{currency} hat höchstens {count} Nachkommastellen.",
@@ -2804,6 +2820,7 @@ export default {
   "BudgetWidgets.none": "Keine Budgets für {month}.",
   "BudgetWidgets.setLink": "Budget festlegen",
   "BudgetWidgets.link": "Limits ändern oder andere Monate ansehen",
+  "BudgetWidgets.envelopeLink": "Geld zuweisen oder andere Monate ansehen",
   "AccountWidgets.title": "Wie viel haben wir?",
   "AccountWidgets.loading": "Kontostände werden geladen…",
   "AccountWidgets.error": "Die Kontostände konnten nicht geladen werden.",
@@ -3019,6 +3036,11 @@ export default {
   "BudgetsView.removed": "{name} hat ab {month} kein Limit.",
   "BudgetsView.assignedTitle": "Zugewiesen an {name}",
   "BudgetsView.assigned": "{available} verfügbar, {ready} noch zuzuweisen.",
+  "BudgetsView.assignedSame": {
+    "one": "{count} Umschlag hat denselben Betrag wie im {month} bekommen.",
+    "other": "{count} Umschläge haben denselben Betrag wie im {month} bekommen.",
+  },
+  "BudgetsView.assignedSameNone": "Jeder Umschlag hatte schon einen Betrag. Nichts geändert.",
   "BudgetMethod.section": "Budgets",
   "BudgetMethod.label": "Budgetmethode",
   "BudgetMethod.limits": "Monatslimits",
@@ -3107,6 +3129,11 @@ export default {
     "Diese Kategorie wurde archiviert oder gelöscht, daher kannst du ihr nichts zuweisen.",
   "AssignDialog.failed": "Das Geld konnte nicht zugewiesen werden. Versuch es noch einmal.",
   "AssignDialog.assign": "Zuweisen",
+  "AssignDialog.sameAs": "Wie im {month} ({amount})",
+  "Envelopes.assignSame": "Wie im {month} zuweisen",
+  "Envelopes.assignSameCommand": "Wie im Vormonat zuweisen",
+  "Envelopes.assignSameFailed":
+    "Die Beträge vom Vormonat konnten nicht zugewiesen werden. Versuch es noch einmal.",
   "Envelopes.moveMoney": "Geld verschieben",
   "Envelopes.moveOn": "Verschieben<hidden>: Geld nach {name}</hidden>",
   "MoveDialog.from": "Von",

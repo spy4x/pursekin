@@ -145,6 +145,7 @@ export default {
   "StarterCategory.salary": "Salary",
   "StarterCategory.interest": "Interest",
   "StarterCategory.otherIncome": "Other income",
+  "SubscriberIssue.inShort": "In short",
   "WeeklyDigestMail.subject": "Your week in your groups",
   "WeeklyDigestMail.intro":
     "Here's what others did in your groups at {host} since your last digest.",

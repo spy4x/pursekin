@@ -94,3 +94,12 @@ libs/server/db/migrations/2026_12_25_0001_passkey_backup_eligible.sql
 apps/mpa/compare-data.tsx
 apps/mpa/compare-pages.test.ts
 apps/mpa/routes/[[lang]]/compare/[slug].tsx
+libs/server/db/migrations/2026_12_26_0001_file_uploads_cancelled.sql
+libs/server/db/migrations/2026_12_27_0001_profile_picture_images_backfill.sql
+libs/server/db/migrations/2026_12_29_0001_operator_tokens.sql
+apps/worker/demo/fake-groups.ts
+apps/worker/demo/fake-themes.ts
+apps/worker/demo/fake-types.ts
+apps/mpa/islands/site-search.test.ts
+tests/integration/spa-off-sessions.integration.test.ts
+infra/scripts/blog-social.test.ts

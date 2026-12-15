@@ -16,6 +16,7 @@
     "./libs/domain/catalog",
     "./libs/domain/imports",
     "./libs/domain/notes",
+    "./libs/domain/operator-tokens",
     "./libs/domain/tags",
     "./libs/domain/accounts",
     "./libs/domain/categories",
@@ -248,7 +249,7 @@
       "description": "Records which English each translation was made from (i18n/TRANSLATING.md)"
     },
     "blog:social": {
-      "command": "deno run -R=./libs/server/blog/seed-posts ./infra/scripts/blog-social.ts",
+      "command": "deno run -R=./libs/server/blog/seed-posts -E=MPA_DOMAIN ./infra/scripts/blog-social.ts",
       "description": "Prints the LinkedIn, Telegram and X texts of one of Seed's own posts: <slug> (docs/blog.md)"
     },
     "deps:check": {
@@ -487,6 +488,7 @@
     "@domain/catalog": "./libs/domain/catalog/+lib.ts",
     "@domain/imports": "./libs/domain/imports/+lib.ts",
     "@domain/notes": "./libs/domain/notes/+lib.ts",
+    "@domain/operator-tokens": "./libs/domain/operator-tokens/+lib.ts",
     "@domain/tags": "./libs/domain/tags/+lib.ts",
     "@domain/accounts": "./libs/domain/accounts/+lib.ts",
     "@domain/categories": "./libs/domain/categories/+lib.ts",

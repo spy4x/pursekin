@@ -1772,6 +1772,7 @@ function route(sql: postgres.Sql, userId: number) {
       check: api.check,
       commit: api.commit,
       undo: api.undo,
+      cancel: () => Promise.reject(new Error(`not used`)),
       options: () => Promise.reject(new Error(`not used`)),
     }),
   )

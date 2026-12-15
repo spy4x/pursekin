@@ -1269,7 +1269,7 @@ describe("the notice that a tag was taken off", () => {
     expect(calls).toEqual([])
     expect(await currentLayer()!.tags.outbox.withdraw("t-1")).toBe(true)
     await settle()
-    return currentLayer()!.notices.value
+    return currentLayer()!.notices.value.map((notice) => notice.message)
   }
 
   it("counts the notes that lost the tag under the notes' wording", async () => {

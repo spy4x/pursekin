@@ -243,6 +243,7 @@ import { transferGetHandler } from "@api/cqrs/query-handlers/transfer-get.ts"
 import { transferListHandler } from "@api/cqrs/query-handlers/transfer-list.ts"
 import { transferListDeletedHandler } from "@api/cqrs/query-handlers/transfer-list-deleted.ts"
 import {
+  BudgetAssignSameCommand,
   BudgetMethodSetCommand,
   BudgetMonthQuery,
   BudgetMoveCommand,
@@ -252,6 +253,7 @@ import {
 import { budgetSetHandler } from "@api/cqrs/command-handlers/budget-set.ts"
 import { budgetMethodSetHandler } from "@api/cqrs/command-handlers/budget-method-set.ts"
 import { budgetMoveHandler } from "@api/cqrs/command-handlers/budget-move.ts"
+import { budgetAssignSameHandler } from "@api/cqrs/command-handlers/budget-assign-same.ts"
 import { budgetMonthHandler, budgetWidgetHandler } from "@api/cqrs/query-handlers/budget-month.ts"
 import {
   GoalCreateCommand,
@@ -264,6 +266,7 @@ import { goalUpdateHandler } from "@api/cqrs/command-handlers/goal-update.ts"
 import { goalDeleteHandler } from "@api/cqrs/command-handlers/goal-delete.ts"
 import { goalListHandler } from "@api/cqrs/query-handlers/goal-list.ts"
 import {
+  ImportCancelCommand,
   ImportCheckQuery,
   ImportCommitCommand,
   ImportCreateCommand,
@@ -273,6 +276,7 @@ import {
   ImportUndoCommand,
 } from "@domain/imports"
 import {
+  importCancelHandler,
   importCommitHandler,
   importCreateHandler,
   importOptionsHandler,
@@ -457,6 +461,7 @@ commandBus.register(TransferRestoreCommand, transferRestoreHandler)
 commandBus.register(BudgetSetCommand, budgetSetHandler)
 commandBus.register(BudgetMethodSetCommand, budgetMethodSetHandler)
 commandBus.register(BudgetMoveCommand, budgetMoveHandler)
+commandBus.register(BudgetAssignSameCommand, budgetAssignSameHandler)
 commandBus.register(GoalCreateCommand, goalCreateHandler)
 commandBus.register(GoalUpdateCommand, goalUpdateHandler)
 commandBus.register(GoalDeleteCommand, goalDeleteHandler)
@@ -469,6 +474,7 @@ commandBus.register(ImportCommitCommand, importCommitHandler)
 commandBus.register(ImportOptionsCommand, importOptionsHandler)
 commandBus.register(ImportUndoCommand, importUndoHandler)
 commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
+commandBus.register(ImportCancelCommand, importCancelHandler)
 queryBus.register(ImportGetQuery, importGetHandler)
 queryBus.register(ImportListQuery, importListHandler)
 queryBus.register(ImportCheckQuery, importCheckHandler)
