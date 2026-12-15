@@ -15,6 +15,7 @@ import { PostgresGroupRepository } from "@server/groups/postgres-group-repositor
 import { PostgresNoteRepository } from "@server/notes/postgres-note-repository.ts"
 import { createNoteListCursor } from "@server/notes/note-list-cursor.ts"
 import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
+import { createTransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import { API_TOKEN_USE_RESOLUTION_MS } from "@server/api-tokens/api-tokens.ts"
 import { purgeExpiredApiTokens } from "@server/api-tokens/purge-expired-api-tokens.ts"
 import { blogUploadTokenRows } from "@server/blog/upload-tokens.ts"
@@ -189,6 +190,7 @@ async function buildApp(sql: postgres.Sql, { countPasswords = true } = {}) {
     notes: NOTES_ON,
     noteListCursor: await createNoteListCursor(COOKIE_SECRET),
     transactionListCursor: await createTransactionListCursor(COOKIE_SECRET),
+    transferListCursor: await createTransferListCursor(COOKIE_SECRET),
   })
   const sessionGate = createSessionGate([], tokenMessagesOf(resources))
   const commands = new CommandBus()

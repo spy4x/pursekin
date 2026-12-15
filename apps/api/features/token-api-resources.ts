@@ -9,6 +9,7 @@
 
 import type { NotesSetup } from "@server/notes/setup.ts"
 import type { TransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
+import type { TransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import type { TokenApiResource } from "../routes/token-api.ts"
 import { createAccountsTokenResource } from "./accounts/token-resource.ts"
 import { createCategoriesTokenResource } from "./categories/token-resource.ts"
@@ -23,6 +24,7 @@ export interface TokenApiResourcesSetup {
   notes: NotesSetup
   noteListCursor: NoteListDependencies[`cursor`]
   transactionListCursor: TransactionListCursor
+  transferListCursor: TransferListCursor
 }
 
 /**
@@ -30,13 +32,13 @@ export interface TokenApiResourcesSetup {
  * always.
  */
 export function createTokenApiResources(
-  { notes, noteListCursor, transactionListCursor }: TokenApiResourcesSetup,
+  { notes, noteListCursor, transactionListCursor, transferListCursor }: TokenApiResourcesSetup,
 ): readonly TokenApiResource[] {
   return [
     createAccountsTokenResource(),
     createCategoriesTokenResource(),
     createTransactionsTokenResource(transactionListCursor),
-    createTransfersTokenResource(),
+    createTransfersTokenResource(transferListCursor),
     ...(notes.on ? [createNotesTokenResource(noteListCursor)] : []),
   ]
 }

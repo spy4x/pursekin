@@ -10,6 +10,7 @@ import {
   buildFinanceApp,
   deletedAccountId,
   deletedEntryId,
+  deletedTransferId,
   dollarId,
   e1,
   e2,
@@ -26,13 +27,20 @@ import {
   otherCategoryId,
   otherEntryId,
   otherGroupId,
+  otherTransferId,
   OWNER,
   postedAccountId,
   READER,
   reason,
   salaryId,
+  savingsId,
+  t1,
+  t2,
+  t3,
+  t4,
   tagId,
   transfer,
+  transferPage,
   TRANSFERS,
   VIEWER,
   VIEWER_WRITER,
@@ -59,6 +67,8 @@ const ROUTES: Record<string, string> = {
   "/groups/:groupId/categories/:categoryId": `/groups/${groupId}/categories/${groceriesId}`,
   "/groups/:groupId/entries": `/groups/${groupId}/entries`,
   "/groups/:groupId/entries/:entryId": `/groups/${groupId}/entries/${e3}`,
+  "/groups/:groupId/transfers": `/groups/${groupId}/transfers`,
+  "/groups/:groupId/transfers/:transferId": `/groups/${groupId}/transfers/${t1}`,
 }
 
 describe(`token API accounts and categories`, () => {
@@ -72,6 +82,7 @@ describe(`token API accounts and categories`, () => {
     // Each starting balance plus its live entries: 1250 - 1500 + 50000 cents, 500 - 300 - 200 yen.
     expect(accounts.map(({ id, currency, balance }) => ({ id, currency, balance }))).toEqual([
       { id: dollarId, currency: `USD`, balance: 49750 },
+      { id: savingsId, currency: `USD`, balance: 0 },
       { id: yenId, currency: `JPY`, balance: 0 },
     ])
   })
@@ -218,7 +229,7 @@ interface TransferAnswer {
 
 describe(`token API entry and transfer creates`, () => {
   it(`refuses both creates with a read-only token with 403 TOKEN_SCOPE and stores nothing`, async () => {
-    const { post, storedEntries, transfers } = await buildApp()
+    const { post, storedEntries, storedTransfers } = await buildApp()
     const entry = await post(ENTRIES, expense(yenId, 500, `JPY`), { token: READER })
     expect(entry.status).toBe(403)
     expect(await reason(entry)).toBe(`TOKEN_SCOPE`)
@@ -227,7 +238,7 @@ describe(`token API entry and transfer creates`, () => {
     })
     expect(moved.status).toBe(403)
     expect(await reason(moved)).toBe(`TOKEN_SCOPE`)
-    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), storedTransfers()]).toEqual([0, 0])
   })
 
   it(`stores 500 yen and 1250 cents exactly as sent, and the balances read them back (R1, R2)`, async () => {
@@ -269,13 +280,13 @@ describe(`token API entry and transfer creates`, () => {
   })
 
   it(`refuses a transfer across currencies without its received amount, and never looks a rate up`, async () => {
-    const { post, transfers, rateLookups } = await buildApp()
+    const { post, storedTransfers, rateLookups } = await buildApp()
     const refused = await post(TRANSFERS, transfer(dollarId, yenId, 1000))
     expect(refused.status).toBe(400)
     const error = await apiError(refused)
     expect(error.reason).toBe(`INVALID_REQUEST`)
     expect(error.fields?.receivedAmount?.code).toBe(`required`)
-    expect(transfers.transfers.size).toBe(0)
+    expect(storedTransfers()).toBe(0)
 
     const stated = await post(TRANSFERS, transfer(dollarId, yenId, 1000, { receivedAmount: 1490 }))
     expect(stated.status).toBe(201)
@@ -287,7 +298,7 @@ describe(`token API entry and transfer creates`, () => {
   })
 
   it(`refuses a viewer's read-write token with 403 ROLE_INSUFFICIENT on both creates (R16)`, async () => {
-    const { post, storedEntries, transfers } = await buildApp()
+    const { post, storedEntries, storedTransfers } = await buildApp()
     const entry = await post(
       `/groups/${viewerGroupId}/entries`,
       expense(viewerAccountId, 9, `EUR`),
@@ -302,11 +313,11 @@ describe(`token API entry and transfer creates`, () => {
     )
     expect(moved.status).toBe(403)
     expect(await reason(moved)).toBe(`ROLE_INSUFFICIENT`)
-    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), storedTransfers()]).toEqual([0, 0])
   })
 
   it(`refuses the next create at once when the token's owner is no longer a member (R16)`, async () => {
-    const { post, storedEntries, transfers, memberships } = await buildApp()
+    const { post, storedEntries, storedTransfers, memberships } = await buildApp()
     expect((await post(ENTRIES, expense(yenId, 500, `JPY`))).status).toBe(201)
     delete memberships[`${groupId}:${OWNER}`]
 
@@ -316,11 +327,11 @@ describe(`token API entry and transfer creates`, () => {
     const moved = await post(TRANSFERS, transfer(yenId, dollarId, 500, { receivedAmount: 334 }))
     expect(moved.status).toBe(404)
     expect(await reason(moved)).toBe(`GROUP_NOT_FOUND`)
-    expect([storedEntries(), transfers.transfers.size]).toEqual([1, 0])
+    expect([storedEntries(), storedTransfers()]).toEqual([1, 0])
   })
 
   it(`answers 404 for an account or a category of another household, and stores nothing (R17)`, async () => {
-    const { post, storedEntries, transfers } = await buildApp()
+    const { post, storedEntries, storedTransfers } = await buildApp()
     const account = await post(ENTRIES, expense(otherAccountId, 7, `EUR`))
     expect(account.status).toBe(404)
     expect(await reason(account)).toBe(`ACCOUNT_NOT_FOUND`)
@@ -336,7 +347,7 @@ describe(`token API entry and transfer creates`, () => {
     )
     expect(moved.status).toBe(404)
     expect(await reason(moved)).toBe(`ACCOUNT_NOT_FOUND`)
-    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), storedTransfers()]).toEqual([0, 0])
   })
 
   it(`refuses an expense in an income category with 400 CATEGORY_KIND_MISMATCH`, async () => {
@@ -348,11 +359,11 @@ describe(`token API entry and transfer creates`, () => {
   })
 
   it(`refuses a transfer from an account to itself with 400 TRANSFER_SAME_ACCOUNT`, async () => {
-    const { post, transfers } = await buildApp()
+    const { post, storedTransfers } = await buildApp()
     const response = await post(TRANSFERS, transfer(yenId, yenId, 500))
     expect(response.status).toBe(400)
     expect(await reason(response)).toBe(`TRANSFER_SAME_ACCOUNT`)
-    expect(transfers.transfers.size).toBe(0)
+    expect(storedTransfers()).toBe(0)
   })
 
   it(`makes one entry for two creates with the same Idempotency-Key, answering the first again`, async () => {
@@ -366,17 +377,17 @@ describe(`token API entry and transfer creates`, () => {
   })
 
   it(`makes one transfer for two creates with the same Idempotency-Key, answering the first again`, async () => {
-    const { post, transfers } = await buildApp()
+    const { post, storedTransfers } = await buildApp()
     const body = transfer(yenId, dollarId, 500, { receivedAmount: 334 })
     const first = await post(TRANSFERS, body, { key: `transfer-key-1` })
     const second = await post(TRANSFERS, body, { key: `transfer-key-1` })
     expect([first.status, second.status]).toEqual([201, 201])
     expect(await second.json()).toEqual(await first.json())
-    expect(transfers.transfers.size).toBe(1)
+    expect(storedTransfers()).toBe(1)
   })
 
   it(`refuses a create in a group the token was not made for with 403 TOKEN_SCOPE`, async () => {
-    const { post, storedEntries, transfers } = await buildApp()
+    const { post, storedEntries, storedTransfers } = await buildApp()
     const entry = await post(`/groups/${otherGroupId}/entries`, expense(otherAccountId, 7, `EUR`))
     expect(entry.status).toBe(403)
     expect(await reason(entry)).toBe(`TOKEN_SCOPE`)
@@ -386,11 +397,11 @@ describe(`token API entry and transfer creates`, () => {
     )
     expect(moved.status).toBe(403)
     expect(await reason(moved)).toBe(`TOKEN_SCOPE`)
-    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), storedTransfers()]).toEqual([0, 0])
   })
 
   it(`refuses a malformed group id, a body that is not JSON or an unknown field with 400`, async () => {
-    const { post, storedEntries, transfers } = await buildApp()
+    const { post, storedEntries, storedTransfers } = await buildApp()
     const cases: [string, unknown][] = [
       [`/groups/not-a-uuid/entries`, expense(yenId, 500, `JPY`)],
       [`/groups/not-a-uuid/transfers`, transfer(yenId, dollarId, 500, { receivedAmount: 334 })],
@@ -406,7 +417,7 @@ describe(`token API entry and transfer creates`, () => {
       expect([path, response.status]).toEqual([path, 400])
       expect([path, await reason(response)]).toEqual([path, `INVALID_REQUEST`])
     }
-    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), storedTransfers()]).toEqual([0, 0])
   })
 })
 
@@ -559,5 +570,133 @@ describe(`token API entries`, () => {
     const read = await get(`${ENTRIES}/${e4}`)
     const { transaction } = await read.json() as { transaction: { amount: number; memo: string } }
     expect([transaction.amount, transaction.memo]).toEqual([-200, ``])
+  })
+})
+
+describe(`token API transfer reads`, () => {
+  it(`lists the group's live transfers with a read-only token, newest date first, then larger id`, async () => {
+    const { get } = await buildApp()
+    expect(await transferPage(get, ``)).toEqual({ ids: [t4, t3, t2, t1], nextCursor: null })
+  })
+
+  it(`follows nextCursor to the next page, across a day split between pages, and to the end`, async () => {
+    const { get } = await buildApp()
+    const first = await transferPage(get, `?limit=3`)
+    expect(first.ids).toEqual([t4, t3, t2])
+    expect(first.nextCursor).not.toBeNull()
+    const second = await transferPage(get, `?limit=3&cursor=${first.nextCursor}`)
+    expect(second).toEqual({ ids: [t1], nextCursor: null })
+  })
+
+  it(`filters by from, to and an account on either side, and keeps filters while paging`, async () => {
+    const { get } = await buildApp()
+    const cases: [string, string[]][] = [
+      [`?from=2026-11-03`, [t4, t3, t2]],
+      [`?to=2026-11-03`, [t3, t2, t1]],
+      [`?from=2026-11-03&to=2026-11-03`, [t3, t2]],
+      // Savings sent t3 and received t2.
+      [`?accountId=${savingsId}`, [t3, t2]],
+      // The yen received t4 and t3 and sent t1.
+      [`?accountId=${yenId}`, [t4, t3, t1]],
+    ]
+    for (const [query, ids] of cases) {
+      expect([query, (await transferPage(get, query)).ids]).toEqual([query, ids])
+    }
+    const first = await transferPage(get, `?accountId=${savingsId}&limit=1`)
+    const second = await transferPage(
+      get,
+      `?accountId=${savingsId}&limit=1&cursor=${first.nextCursor}`,
+    )
+    expect([first.ids, second]).toEqual([[t3], { ids: [t2], nextCursor: null }])
+  })
+
+  it(`reads one transfer by id with both amounts in its accounts' own currencies and no rate`, async () => {
+    const { get } = await buildApp()
+    const response = await get(`${TRANSFERS}/${t1}`)
+    expect(response.status).toBe(200)
+    const body = await response.json() as TransferAnswer & {
+      transfer: { fromAccountId: string; toAccountId: string }
+    }
+    const { fromAccountId, toAccountId, sentAmount, receivedAmount, converted } = body.transfer
+    expect({ fromAccountId, toAccountId, sentAmount, receivedAmount, converted }).toEqual({
+      fromAccountId: yenId,
+      toAccountId: dollarId,
+      sentAmount: 300,
+      receivedAmount: 200,
+      converted: false,
+    })
+    expect(keysMatching(body, /rate|total|base/i)).toEqual([])
+  })
+
+  it(`answers 404 for a deleted transfer and leaves it out of the list`, async () => {
+    const { get } = await buildApp()
+    const response = await get(`${TRANSFERS}/${deletedTransferId}`)
+    expect(response.status).toBe(404)
+    expect(await reason(response)).toBe(`TRANSFER_NOT_FOUND`)
+    expect((await transferPage(get, ``)).ids).not.toContain(deletedTransferId)
+  })
+
+  it(`refuses a path naming another group, even one its owner belongs to, with 403 TOKEN_SCOPE`, async () => {
+    const { get } = await buildApp()
+    for (const path of [`transfers`, `transfers/${otherTransferId}`]) {
+      const response = await get(`/groups/${otherGroupId}/${path}`)
+      expect([path, response.status]).toEqual([path, 403])
+      expect(await reason(response)).toBe(`TOKEN_SCOPE`)
+    }
+  })
+
+  it(`answers 404 TRANSFER_NOT_FOUND for a transfer id of another group, and never lists it`, async () => {
+    const { get } = await buildApp()
+    const response = await get(`${TRANSFERS}/${otherTransferId}`)
+    expect(response.status).toBe(404)
+    expect(await reason(response)).toBe(`TRANSFER_NOT_FOUND`)
+    expect((await transferPage(get, ``)).ids).not.toContain(otherTransferId)
+  })
+
+  it(`refuses a malformed id, date, limit, period, cursor or parameter with 400`, async () => {
+    const { get } = await buildApp()
+    const { nextCursor } = await transferPage(get, `?limit=1`)
+    const middle = Math.floor(nextCursor!.length / 2)
+    const tampered = nextCursor!.slice(0, middle) + (nextCursor![middle] === `A` ? `B` : `A`) +
+      nextCursor!.slice(middle + 1)
+    const cases: [string, string][] = [
+      [`/groups/not-a-uuid/transfers`, `INVALID_REQUEST`],
+      [`/groups/not-a-uuid/transfers/${t1}`, `INVALID_REQUEST`],
+      [`${TRANSFERS}/not-a-uuid`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?from=2026-02-30`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?to=yesterday`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?from=2026-11-05&to=2026-11-01`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?accountId=not-a-uuid`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?limit=0`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?limit=101`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?limit=abc`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?form=2026-11-01`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?categoryId=${groceriesId}`, `INVALID_REQUEST`],
+      [`${TRANSFERS}?cursor=not-a-cursor`, `INVALID_CURSOR`],
+      [`${TRANSFERS}?cursor=${tampered}`, `INVALID_CURSOR`],
+    ]
+    for (const [path, expected] of cases) {
+      const response = await get(path)
+      expect([path, response.status, await reason(response)]).toEqual([path, 400, expected])
+    }
+  })
+
+  it(`refuses a cursor signed for another group, another user or the entry list with 400 INVALID_CURSOR`, async () => {
+    const { get, cursor, transferCursor } = await buildApp()
+    const key = { date: `2026-11-03`, id: t3 }
+    for (
+      const presented of [
+        await transferCursor.encode(OWNER, viewerGroupId, key),
+        await transferCursor.encode(OWNER + 1, groupId, key),
+        await cursor.encode(OWNER, groupId, key),
+      ]
+    ) {
+      const response = await get(`${TRANSFERS}?cursor=${presented}`)
+      expect(response.status).toBe(400)
+      expect(await reason(response)).toBe(`INVALID_CURSOR`)
+    }
+    // The same key, signed for this user and group, is honoured.
+    const own = await transferCursor.encode(OWNER, groupId, key)
+    expect(await transferPage(get, `?cursor=${own}`)).toEqual({ ids: [t2, t1], nextCursor: null })
   })
 })

@@ -35,10 +35,11 @@ import {
   TransactionKind,
   TransactionListQuery,
 } from "@domain/transactions"
-import { TransferCreateCommand } from "@domain/transfers"
+import { TransferCreateCommand, TransferGetQuery, TransferListQuery } from "@domain/transfers"
 import type { LiveApiToken } from "@server/api-tokens/api-tokens.ts"
 import { NOTES_OFF, type NotesSetup } from "@server/notes/setup.ts"
 import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
+import { createTransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import { createSessionGate } from "../cqrs/session-gate.ts"
 import { useCommandMiddleware } from "../cqrs/command-middleware.ts"
 import {
@@ -58,7 +59,11 @@ import {
   createTransactionGetHandler,
   createTransactionListHandler,
 } from "../features/transactions/handlers.ts"
-import { createTransferCreateHandler } from "../features/transfers/handlers.ts"
+import {
+  createTransferCreateHandler,
+  createTransferGetHandler,
+  createTransferListHandler,
+} from "../features/transfers/handlers.ts"
 import { MemoryAccountRepository } from "./memory-accounts.ts"
 import { MemoryCategoryRepository } from "./memory-categories.ts"
 import { MemoryTransactionRepository } from "./memory-transactions.ts"
@@ -82,6 +87,10 @@ export const deletedAccountId = `0193b6a0-0000-7000-8000-000000000013`
 export const otherAccountId = `0193b6a0-0000-7000-8000-000000000014`
 export const viewerAccountId = `0193b6a0-0000-7000-8000-000000000015`
 export const postedAccountId = `0193b6a0-0000-7000-8000-000000000016`
+/** The household's third account, so a transfer can leave out the yen or the dollars. */
+export const savingsId = `0193b6a0-0000-7000-8000-000000000017`
+/** The other group's second account, so that group can hold a transfer. */
+const otherSavingsId = `0193b6a0-0000-7000-8000-000000000018`
 export const groceriesId = `0193b6a0-0000-7000-8000-000000000021`
 export const otherCategoryId = `0193b6a0-0000-7000-8000-000000000022`
 export const salaryId = `0193b6a0-0000-7000-8000-000000000023`
@@ -96,6 +105,17 @@ export const e4 = `0193b6a0-0000-7000-8000-000000000034`
 export const deletedEntryId = `0193b6a0-0000-7000-8000-000000000035`
 export const otherEntryId = `0193b6a0-0000-7000-8000-000000000036`
 export const viewerEntryId = `0193b6a0-0000-7000-8000-000000000037`
+/**
+ * The household's live transfers, by date: t1 11-01 yen to dollars, t2 11-03 dollars to savings,
+ * t3 11-03 savings to yen, t4 11-05 dollars to yen.
+ */
+export const t1 = `0193b6a0-0000-7000-8000-000000000051`
+export const t2 = `0193b6a0-0000-7000-8000-000000000052`
+export const t3 = `0193b6a0-0000-7000-8000-000000000053`
+export const t4 = `0193b6a0-0000-7000-8000-000000000054`
+/** A transfer of the household, deleted. */
+export const deletedTransferId = `0193b6a0-0000-7000-8000-000000000055`
+export const otherTransferId = `0193b6a0-0000-7000-8000-000000000056`
 export const OWNER = 1
 /** The fixed instant the handlers fill a missing date from. */
 const NOW = new Date(`2026-11-05T09:00:00.000Z`)
@@ -251,6 +271,43 @@ async function seedEntries(transactions: MemoryTransactionRepository) {
 }
 
 /**
+ * Stores the household's transfers, each across currencies with its received amount stated, so
+ * seeding looks no rate up.
+ */
+async function seedTransfers(transfers: MemoryTransferRepository) {
+  const move = (
+    group: string,
+    id: string,
+    fromAccountId: string,
+    toAccountId: string,
+    sentAmount: number,
+    receivedAmount: number,
+    date: string,
+  ) => ({
+    groupId: group,
+    id,
+    fromAccountId,
+    toAccountId,
+    sentAmount,
+    receivedAmount,
+    memo: ``,
+    date,
+    allowance: null,
+  })
+  for (
+    const input of [
+      move(groupId, t1, yenId, dollarId, 300, 200, `2026-11-01`),
+      move(groupId, t2, dollarId, savingsId, 1000, 1000, `2026-11-03`),
+      move(groupId, t3, savingsId, yenId, 500, 750, `2026-11-03`),
+      move(groupId, t4, dollarId, yenId, 100, 150, `2026-11-05`),
+      move(groupId, deletedTransferId, yenId, dollarId, 9, 6, `2026-11-04`),
+      move(otherGroupId, otherTransferId, otherAccountId, otherSavingsId, 7, 7, `2026-11-02`),
+    ]
+  ) await transfers.create(input, OWNER)
+  await transfers.delete({ groupId, id: deletedTransferId, expectedVersion: 1 }, OWNER)
+}
+
+/**
  * The token API with `notes`, over a household that keeps yen and dollars (its base currency is
  * the default, so at least one account is not in it), a deleted account, a deleted entry, and
  * records of a group its owner belongs to but no token is for. `usage` is the test plan catalog's
@@ -275,8 +332,10 @@ export async function buildFinanceApp(
   const accountList = [
     account(groupId, yenId, `Wallet`, `JPY`, 500),
     account(groupId, dollarId, `Bank`, `USD`, 1250),
+    account(groupId, savingsId, `Savings`, `USD`, 0),
     account(groupId, deletedAccountId, `Closed`, `EUR`, 0),
     account(otherGroupId, otherAccountId, `Other`, `EUR`, 7),
+    account(otherGroupId, otherSavingsId, `Other savings`, `EUR`, 0),
     account(viewerGroupId, viewerAccountId, `Shared`, `EUR`, 9),
   ]
   const categoryList = [
@@ -315,12 +374,18 @@ export async function buildFinanceApp(
   const seeded = transactions.transactions.size
   /** How many entries the test stored, past the household's own. */
   const storedEntries = () => transactions.transactions.size - seeded
+  await seedTransfers(transfers)
+  const seededTransfers = transfers.transfers.size
+  /** How many transfers the test stored, past the household's own. */
+  const storedTransfers = () => transfers.transfers.size - seededTransfers
 
   const cursor = await createTransactionListCursor(COOKIE_SECRET)
+  const transferCursor = await createTransferListCursor(COOKIE_SECRET)
   const resources = createTokenApiResources({
     notes,
     noteListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
     transactionListCursor: cursor,
+    transferListCursor: transferCursor,
   })
   const sessionGate = createSessionGate([], tokenMessagesOf(resources))
   const commands = new CommandBus()
@@ -346,6 +411,8 @@ export async function buildFinanceApp(
   const entryDependencies = { transactions, groups, now: () => new Date(`2026-11-06T00:00:00Z`) }
   queries.register(TransactionListQuery, createTransactionListHandler(entryDependencies))
   queries.register(TransactionGetQuery, createTransactionGetHandler(entryDependencies))
+  queries.register(TransferListQuery, createTransferListHandler(writes))
+  queries.register(TransferGetQuery, createTransferGetHandler(writes))
   const stores = new Map<string, ReturnType<typeof memoryKv>>()
   const limits = createTokenRateLimits({
     windowMs: 60_000,
@@ -399,7 +466,9 @@ export async function buildFinanceApp(
     accounts,
     resources,
     storedEntries,
+    storedTransfers,
     cursor,
+    transferCursor,
     transfers,
     memberships,
     rateLookups,
@@ -423,6 +492,17 @@ export async function entryPage(
   expect([query, response.status]).toEqual([query, 200])
   const page = await response.json() as EntryPage
   return { ids: page.transactions.map((t) => t.id), nextCursor: page.nextCursor }
+}
+
+/** The ids of one page of the household's transfers, and its next cursor. */
+export async function transferPage(
+  get: (path: string, token?: string) => Response | Promise<Response>,
+  query: string,
+): Promise<{ ids: string[]; nextCursor: string | null }> {
+  const response = await get(`/groups/${groupId}/transfers${query}`)
+  expect([query, response.status]).toEqual([query, 200])
+  const page = await response.json() as { transfers: { id: string }[]; nextCursor: string | null }
+  return { ids: page.transfers.map((t) => t.id), nextCursor: page.nextCursor }
 }
 
 /** An expense of `amount` in `currency`, groceries, in `accountId`, with a new id. */

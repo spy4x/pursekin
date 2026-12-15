@@ -234,6 +234,7 @@ describe("the app's session gate", () => {
       notes,
       noteListCursor: cursor,
       transactionListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+      transferListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
     })
     queryBus.use(createSessionGate([], tokenMessagesOf(resources)))
     queryBus.register(NoteListQuery, () => Promise.resolve({ notes: [] } as never))
