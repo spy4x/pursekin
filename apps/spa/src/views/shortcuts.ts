@@ -34,10 +34,10 @@ export interface SpaShortcutPorts {
    */
   accountPage?: { openValue(): void } | null
   /**
-   * The budgets page's `a` while the month on screen takes assignments from this person; `null`
-   * or left out otherwise, where `a` does nothing.
+   * The budgets page's `a` while the month on screen takes assignments from this person, and its
+   * `m` while it takes a move; `null` or left out otherwise, where neither key does anything.
    */
-  budgetsPage?: { assign(): void } | null
+  budgetsPage?: { assign?(): void; move?(): void } | null
   /**
    * Whether the benchmark page is open; left out, it is not. Its Run and Copy buttons bind `r` and
    * `c` themselves (`BenchmarkScreen`), so these rows are listed only.
@@ -128,12 +128,20 @@ export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
         run: ports.accountPage.openValue,
       }]
       : []),
-    ...(ports.budgetsPage
+    ...(ports.budgetsPage?.assign
       ? [{
         keys: "a",
         description: `Envelopes.assignMoney`,
         group: page,
         run: ports.budgetsPage.assign,
+      }]
+      : []),
+    ...(ports.budgetsPage?.move
+      ? [{
+        keys: "m",
+        description: `Envelopes.moveMoney`,
+        group: page,
+        run: ports.budgetsPage.move,
       }]
       : []),
     ...(ports.benchmarkPage
@@ -279,17 +287,24 @@ const GROUP_COMMANDS: readonly ActionCommand<GroupAction>[] = [
 
 /**
  * What the open budgets page lets the palette do: assign while the month on screen takes
- * assignments from this person, change the method for an admin or the owner.
+ * assignments from this person, move money while it takes a move, change the method for an admin
+ * or the owner.
  */
-export type BudgetsPageActions = Partial<Record<"assign" | "changeMethod", () => void>>
+export type BudgetsPageActions = Partial<Record<"assign" | "move" | "changeMethod", () => void>>
 
 /** The budgets page's commands in the palette, as {@link NOTE_COMMANDS}. */
-const BUDGETS_COMMANDS: readonly ActionCommand<"assign" | "changeMethod">[] = [
+const BUDGETS_COMMANDS: readonly ActionCommand<"assign" | "move" | "changeMethod">[] = [
   {
     id: "budgets-assign",
     action: "assign",
     label: `Envelopes.assignMoney`,
     aliases: [`envelope`, `ready to assign`, `распределить`, `конверт`],
+  },
+  {
+    id: "budgets-move",
+    action: "move",
+    label: `Envelopes.moveMoney`,
+    aliases: [`cover overspending`, `between envelopes`, `переложить`, `перекинуть`],
   },
   {
     id: "budgets-method",
