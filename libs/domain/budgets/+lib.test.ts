@@ -46,6 +46,7 @@ import {
   budgetSetPayloadSchema,
   budgetStanding,
   budgetWidgetMonth,
+  countedEnvelopes,
   ENVELOPE_RUN_MAX_MONTHS,
   envelopeMonth,
   envelopeRunStart,
@@ -1343,6 +1344,20 @@ describe("how a month's budgets stand", () => {
         method: BudgetMethod.ENVELOPES,
       })).tooLarge,
     ).toBe(true)
+  })
+
+  it("lists the counted envelopes: top-level ones that are not idle, live first, then archived", () => {
+    const counted = countedEnvelopes(envelopes([
+      row(food, envelope(-30, 100)),
+      row(groceries, envelope(-130, 0), food),
+      row(rent, envelope(0)),
+      row(cafes, { ...envelope(0), spent: 40 }),
+    ], [
+      { categoryId: gifts, parentId: null, envelope: envelope(30, 30) },
+      { categoryId: "019a5b0e-1af5-7f04-8ae4-b1ee5d114007", parentId: food, envelope: envelope(5) },
+    ]))
+    // Groceries and the archived child are in Food's envelope; Rent holds nothing.
+    expect(counted.map((held) => held.categoryId)).toEqual([food, cafes, gifts])
   })
 
   it("counts an envelope whose carryover was spent down to zero as on track (#619)", () => {
