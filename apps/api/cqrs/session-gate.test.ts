@@ -230,7 +230,11 @@ describe("the app's session gate", () => {
   /** A token's NoteListQuery through the gate built from the resource list for `notes`. */
   async function listNotes(notes: NotesSetup): Promise<string> {
     const queryBus = new QueryBus()
-    const resources = createTokenApiResources({ notes, noteListCursor: cursor })
+    const resources = createTokenApiResources({
+      notes,
+      noteListCursor: cursor,
+      transactionListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+    })
     queryBus.use(createSessionGate([], tokenMessagesOf(resources)))
     queryBus.register(NoteListQuery, () => Promise.resolve({ notes: [] } as never))
     try {

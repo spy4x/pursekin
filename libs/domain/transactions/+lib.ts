@@ -215,6 +215,7 @@ export type TransactionErrorCode =
   | "CATEGORY_NOT_FOUND"
   | "GROUP_NOT_FOUND"
   | "ID_ALREADY_EXISTS"
+  | "INVALID_CURSOR"
   | "INVALID_REQUEST"
   | "NO_RATE"
   | "ROLE_INSUFFICIENT"
@@ -745,6 +746,62 @@ export class TransactionGetQuery
   implements Query<TransactionGetPayload, { transaction: Transaction }> {
   __resultType?: { transaction: Transaction }
   constructor(public data: TransactionGetPayload) {}
+}
+
+/** Where a page of entries starts: after this `date` and `id`, newest first. */
+export interface TransactionListPageKey {
+  date: string
+  id: string
+}
+
+/** The page key a list cursor carries: a calendar date and a UUID, nothing else. */
+export const transactionListPageKeySchema = type({
+  date: calendarDate,
+  id: UUID_PATTERN,
+  "+": "reject",
+})
+
+/** Which live entries a list holds. Every field left out matches every entry. */
+export interface TransactionListFilters {
+  /** The first calendar date listed, `YYYY-MM-DD`, included. */
+  from?: string
+  /** The last calendar date listed, `YYYY-MM-DD`, included. */
+  to?: string
+  accountId?: string
+  categoryId?: string
+  kind?: TransactionKind
+}
+
+export interface TransactionListPage {
+  /** At most {@link TRANSACTION_LIST_MAX}; a repository clamps a larger one. */
+  limit: number
+  after?: TransactionListPageKey
+}
+
+export interface TransactionListResult {
+  transactions: Transaction[]
+  nextPageKey: TransactionListPageKey | null
+}
+
+export interface TransactionListPayload {
+  actor: Actor
+  groupId: string
+  filters: TransactionListFilters
+  page: TransactionListPage
+}
+
+/** The largest page of entries one read returns. */
+export const TRANSACTION_LIST_MAX = 100
+
+/**
+ * A page of the household's live entries that match the filters, the newest date first and then
+ * the larger id, so entries of one day keep the order they were made in, newest first. Every
+ * member reads it; a stranger is told the household does not exist, and a period that ends before
+ * it starts is `INVALID_REQUEST`.
+ */
+export class TransactionListQuery implements Query<TransactionListPayload, TransactionListResult> {
+  __resultType?: TransactionListResult
+  constructor(public data: TransactionListPayload) {}
 }
 
 export interface TransactionListDeletedPayload {
@@ -1401,6 +1458,15 @@ export interface TransactionRestoreInput extends TransactionInputBase, Transacti
 export interface TransactionRepository {
   /** A live entry of the group; `null` for a deleted one or another group's. */
   get(groupId: string, id: string): Promise<Transaction | null>
+  /**
+   * A page of the group's live entries matching `filters`, ordered by date and then id, both
+   * descending, starting after `page.after`. `nextPageKey` is set only when another entry follows.
+   */
+  list(
+    groupId: string,
+    filters: TransactionListFilters,
+    page: TransactionListPage,
+  ): Promise<TransactionListResult>
   /**
    * The household's deleted entries, the latest deleted first, at most `limit`. The worker purges
    * an entry {@link TRANSACTION_RESTORE_DAYS} days after its delete, so every one listed can be

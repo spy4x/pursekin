@@ -21,10 +21,16 @@ import {
 } from "@domain/categories"
 import { GroupRole } from "@domain/groups"
 import { UserMFAStatus } from "@domain/identity"
-import { TransactionCreateCommand, TransactionKind } from "@domain/transactions"
+import {
+  TransactionCreateCommand,
+  TransactionGetQuery,
+  TransactionKind,
+  TransactionListQuery,
+} from "@domain/transactions"
 import { TransferCreateCommand } from "@domain/transfers"
 import type { LiveApiToken } from "@server/api-tokens/api-tokens.ts"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
+import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
 import { createSessionGate } from "../cqrs/session-gate.ts"
 import { useCommandMiddleware } from "../cqrs/command-middleware.ts"
 import { createEntitlementGate } from "../cqrs/entitlement-gate.ts"
@@ -36,7 +42,11 @@ import {
   createCategoryGetHandler,
   createCategoryListHandler,
 } from "../features/categories/handlers.ts"
-import { createTransactionCreateHandler } from "../features/transactions/handlers.ts"
+import {
+  createTransactionCreateHandler,
+  createTransactionGetHandler,
+  createTransactionListHandler,
+} from "../features/transactions/handlers.ts"
 import { createTransferCreateHandler } from "../features/transfers/handlers.ts"
 import { MemoryAccountRepository } from "../_testing/memory-accounts.ts"
 import { MemoryCategoryRepository } from "../_testing/memory-categories.ts"
@@ -72,9 +82,21 @@ const postedAccountId = `0193b6a0-0000-7000-8000-000000000016`
 const groceriesId = `0193b6a0-0000-7000-8000-000000000021`
 const otherCategoryId = `0193b6a0-0000-7000-8000-000000000022`
 const salaryId = `0193b6a0-0000-7000-8000-000000000023`
+const viewerCategoryId = `0193b6a0-0000-7000-8000-000000000024`
+const tagId = `0193b6a0-0000-7000-8000-000000000041`
+/** The household's live entries, by date: e1 11-01, e2 and e3 11-03, e4 11-05. */
+const e1 = `0193b6a0-0000-7000-8000-000000000031`
+const e2 = `0193b6a0-0000-7000-8000-000000000032`
+const e3 = `0193b6a0-0000-7000-8000-000000000033`
+const e4 = `0193b6a0-0000-7000-8000-000000000034`
+/** An entry of the household, deleted. */
+const deletedEntryId = `0193b6a0-0000-7000-8000-000000000035`
+const otherEntryId = `0193b6a0-0000-7000-8000-000000000036`
+const viewerEntryId = `0193b6a0-0000-7000-8000-000000000037`
 const OWNER = 1
 /** The fixed instant the handlers fill a missing date from. */
 const NOW = new Date(`2026-11-05T09:00:00.000Z`)
+const COOKIE_SECRET = `unit-test-only-cookie-secret-0123456789abcdef`
 
 const READER = `tpl_reader000000000000000`
 const WRITER = `tpl_writer000000000000000`
@@ -103,11 +125,18 @@ class EntryBalanceAccounts extends MemoryAccountRepository {
     super()
   }
 
+  override async list(group: string, deleted = false): Promise<ListedAccount[]> {
+    return (await super.list(group, deleted)).map((found) => this.#withEntries(found))
+  }
+
   override async get(group: string, id: string): Promise<ListedAccount | null> {
     const found = await super.get(group, id)
-    if (found === null) return null
+    return found === null ? null : this.#withEntries(found)
+  }
+
+  #withEntries(found: ListedAccount): ListedAccount {
     const moved = [...this.entries.transactions.values()]
-      .filter((entry) => entry.accountId === id && entry.deletedAt === null)
+      .filter((entry) => entry.accountId === found.id && entry.deletedAt === null)
       .reduce((sum, entry) => sum + entry.accountAmount, 0)
     return { ...found, balance: found.startingBalance + moved }
   }
@@ -149,10 +178,72 @@ function category(group: string, id: string, name: string, kind = CategoryKind.E
   }
 }
 
+function entry(
+  group: string,
+  id: string,
+  accountId: string,
+  categoryId: string,
+  kind: TransactionKind,
+  amount: number,
+  currency: string,
+  date: string,
+) {
+  return {
+    groupId: group,
+    id,
+    accountId,
+    categoryId,
+    kind,
+    amount,
+    currency,
+    memo: ``,
+    date,
+    allowance: null,
+  }
+}
+
+/** Stores the household's entries, of the accounts and categories `buildApp` makes. */
+async function seedEntries(transactions: MemoryTransactionRepository) {
+  const EXPENSE = TransactionKind.EXPENSE
+  for (
+    const input of [
+      {
+        ...entry(groupId, e1, yenId, groceriesId, EXPENSE, 300, `JPY`, `2026-11-01`),
+        tagIds: [tagId],
+      },
+      entry(groupId, e2, dollarId, groceriesId, EXPENSE, 1500, `USD`, `2026-11-03`),
+      entry(groupId, e3, dollarId, salaryId, TransactionKind.INCOME, 50000, `USD`, `2026-11-03`),
+      entry(groupId, e4, yenId, groceriesId, EXPENSE, 200, `JPY`, `2026-11-05`),
+      entry(groupId, deletedEntryId, yenId, groceriesId, EXPENSE, 9, `JPY`, `2026-11-04`),
+      entry(
+        otherGroupId,
+        otherEntryId,
+        otherAccountId,
+        otherCategoryId,
+        EXPENSE,
+        7,
+        `EUR`,
+        `2026-11-02`,
+      ),
+      entry(
+        viewerGroupId,
+        viewerEntryId,
+        viewerAccountId,
+        viewerCategoryId,
+        EXPENSE,
+        5,
+        `EUR`,
+        `2026-11-02`,
+      ),
+    ]
+  ) await transactions.create(input, OWNER)
+  await transactions.delete({ groupId, id: deletedEntryId, expectedVersion: 1 }, OWNER)
+}
+
 /**
  * The token API with `notes`, over a household that keeps yen and dollars (its base currency is
- * the default, so at least one account is not in it), a deleted account, and records of a group
- * its owner belongs to but no token is for.
+ * the default, so at least one account is not in it), a deleted account, a deleted entry, and
+ * records of a group its owner belongs to but no token is for.
  */
 async function buildApp(notes: NotesSetup = NOTES_OFF) {
   const memberships: Record<string, GroupRole> = {
@@ -187,7 +278,11 @@ async function buildApp(notes: NotesSetup = NOTES_OFF) {
   )
   const transactions = new MemoryTransactionRepository({
     accounts: references,
-    categories: new Map(categoryList.map((c) => [c.id, { groupId: c.groupId, kind: c.kind }])),
+    categories: new Map([
+      ...categoryList.map((c) => [c.id, { groupId: c.groupId, kind: c.kind }] as const),
+      // Only the viewer's entry is filed under it; the category list is not asked about it.
+      [viewerCategoryId, { groupId: viewerGroupId, kind: CategoryKind.EXPENSE }],
+    ]),
     timeZones: new Map(),
     rates: lookupRate,
   })
@@ -202,10 +297,16 @@ async function buildApp(notes: NotesSetup = NOTES_OFF) {
   for (const created of accountList) await accounts.create(created, OWNER)
   await accounts.delete({ groupId, id: deletedAccountId, expectedVersion: 1 }, OWNER)
   for (const created of categoryList) await categories.create(created, OWNER)
+  await seedEntries(transactions)
+  const seeded = transactions.transactions.size
+  /** How many entries the test stored, past the household's own. */
+  const storedEntries = () => transactions.transactions.size - seeded
 
+  const cursor = await createTransactionListCursor(COOKIE_SECRET)
   const resources = createTokenApiResources({
     notes,
     noteListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+    transactionListCursor: cursor,
   })
   const sessionGate = createSessionGate([], tokenMessagesOf(resources))
   const commands = new CommandBus()
@@ -228,6 +329,9 @@ async function buildApp(notes: NotesSetup = NOTES_OFF) {
   queries.register(AccountGetQuery, createAccountGetHandler({ accounts, groups }))
   queries.register(CategoryListQuery, createCategoryListHandler({ categories, groups }))
   queries.register(CategoryGetQuery, createCategoryGetHandler({ categories, groups }))
+  const entryDependencies = { transactions, groups, now: () => new Date(`2026-11-06T00:00:00Z`) }
+  queries.register(TransactionListQuery, createTransactionListHandler(entryDependencies))
+  queries.register(TransactionGetQuery, createTransactionGetHandler(entryDependencies))
   const stores = new Map<string, ReturnType<typeof memoryKv>>()
   const limits = createTokenRateLimits({
     windowMs: 60_000,
@@ -281,10 +385,30 @@ async function buildApp(notes: NotesSetup = NOTES_OFF) {
     accounts,
     resources,
     transactions,
+    storedEntries,
+    cursor,
     transfers,
     memberships,
     rateLookups,
   }
+}
+
+interface EntryPage {
+  transactions: { id: string; tagIds: string[] }[]
+  nextCursor: string | null
+}
+
+/** The ids of one page of the household's entries, and its next cursor. */
+async function entryPage(
+  get: (path: string, token?: string) => Response | Promise<Response>,
+  query: string,
+  token = READER,
+  group = groupId,
+): Promise<{ ids: string[]; nextCursor: string | null }> {
+  const response = await get(`/groups/${group}/entries${query}`, token)
+  expect([query, response.status]).toEqual([query, 200])
+  const page = await response.json() as EntryPage
+  return { ids: page.transactions.map((t) => t.id), nextCursor: page.nextCursor }
 }
 
 /** An expense of `amount` in `currency`, groceries, in `accountId`, with a new id. */
@@ -321,6 +445,8 @@ const ROUTES: Record<string, string> = {
   "/groups/:groupId/accounts/:accountId": `/groups/${groupId}/accounts/${dollarId}`,
   "/groups/:groupId/categories": `/groups/${groupId}/categories`,
   "/groups/:groupId/categories/:categoryId": `/groups/${groupId}/categories/${groceriesId}`,
+  "/groups/:groupId/entries": `/groups/${groupId}/entries`,
+  "/groups/:groupId/entries/:entryId": `/groups/${groupId}/entries/${e3}`,
 }
 
 /** The dotted path of every key of `value` that matches `pattern`, at any depth. */
@@ -343,20 +469,22 @@ describe(`token API accounts and categories`, () => {
     const { accounts } = await response.json() as {
       accounts: { id: string; currency: string; balance: number }[]
     }
+    // Each starting balance plus its live entries: 1250 - 1500 + 50000 cents, 500 - 300 - 200 yen.
     expect(accounts.map(({ id, currency, balance }) => ({ id, currency, balance }))).toEqual([
-      { id: dollarId, currency: `USD`, balance: 1250 },
-      { id: yenId, currency: `JPY`, balance: 500 },
+      { id: dollarId, currency: `USD`, balance: 49750 },
+      { id: yenId, currency: `JPY`, balance: 0 },
     ])
   })
 
   it(`reads one account by id with a read-only token`, async () => {
     const { get } = await buildApp()
-    const response = await get(`/groups/${groupId}/accounts/${yenId}`)
+    const response = await get(`/groups/${groupId}/accounts/${dollarId}`)
     expect(response.status).toBe(200)
     const { account } = await response.json() as {
       account: { name: string; currency: string; balance: number }
     }
-    expect([account.name, account.currency, account.balance]).toEqual([`Wallet`, `JPY`, 500])
+    // 1250 cents to start, less e2's 1500, plus e3's 50000.
+    expect([account.name, account.currency, account.balance]).toEqual([`Bank`, `USD`, 49750])
   })
 
   it(`answers 404 for a deleted account and leaves it out of the list`, async () => {
@@ -464,8 +592,8 @@ describe(`token API accounts and categories`, () => {
   })
 
   // Amounts stay in each record's own currency: no answer carries an exchange rate, a converted
-  // total or a base currency. A boolean `converted` flag on a future entry is allowed; it matches
-  // none of these words. Pursekin runs with the notes off, so the notes' routes are not walked.
+  // total or a base currency. An entry's boolean `converted` flag is allowed; it matches none of
+  // these words. Pursekin runs with the notes off, so the notes' routes are not walked.
   it(`answers no rate, total or base currency on any route`, async () => {
     const { get, resources } = await buildApp()
     const served = resources.flatMap((resource) =>
@@ -490,7 +618,7 @@ interface TransferAnswer {
 
 describe(`token API entry and transfer creates`, () => {
   it(`refuses both creates with a read-only token with 403 TOKEN_SCOPE and stores nothing`, async () => {
-    const { post, transactions, transfers } = await buildApp()
+    const { post, storedEntries, transfers } = await buildApp()
     const entry = await post(ENTRIES, expense(yenId, 500, `JPY`), { token: READER })
     expect(entry.status).toBe(403)
     expect(await reason(entry)).toBe(`TOKEN_SCOPE`)
@@ -499,33 +627,37 @@ describe(`token API entry and transfer creates`, () => {
     })
     expect(moved.status).toBe(403)
     expect(await reason(moved)).toBe(`TOKEN_SCOPE`)
-    expect([transactions.transactions.size, transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
   })
 
   it(`stores 500 yen and 1250 cents exactly as sent, and the balances read them back (R1, R2)`, async () => {
     const { get, post } = await buildApp()
+    const balanceOf = async (accountId: string) => {
+      const read = await get(`/groups/${groupId}/accounts/${accountId}`)
+      return (await read.json() as { account: { balance: number } }).account.balance
+    }
     for (
       const [accountId, amount, currency] of [[yenId, 500, `JPY`], [dollarId, 1250, `USD`]] as const
     ) {
+      const before = await balanceOf(accountId)
       const response = await post(ENTRIES, expense(accountId, amount, currency))
       expect([currency, response.status]).toEqual([currency, 201])
       const { transaction } = await response.json() as EntryAnswer
       expect([transaction.amount, transaction.accountAmount, transaction.converted])
         .toEqual([-amount, -amount, false])
-      // Each account started with exactly the amount its expense took.
-      const read = await get(`/groups/${groupId}/accounts/${accountId}`)
-      expect((await read.json() as { account: { balance: number } }).account.balance).toBe(0)
+      // The household's own entries are in the balance already; the create takes exactly its amount.
+      expect([currency, await balanceOf(accountId)]).toEqual([currency, before - amount])
     }
   })
 
   it(`refuses an entry in another currency without its account amount, and never looks a rate up`, async () => {
-    const { post, transactions, rateLookups } = await buildApp()
+    const { post, storedEntries, rateLookups } = await buildApp()
     const refused = await post(ENTRIES, expense(yenId, 1250, `USD`))
     expect(refused.status).toBe(400)
     const error = await apiError(refused)
     expect(error.reason).toBe(`INVALID_REQUEST`)
     expect(error.fields?.accountAmount?.code).toBe(`required`)
-    expect(transactions.transactions.size).toBe(0)
+    expect(storedEntries()).toBe(0)
 
     const stated = await post(ENTRIES, expense(yenId, 1250, `USD`, { accountAmount: 1875 }))
     expect(stated.status).toBe(201)
@@ -555,7 +687,7 @@ describe(`token API entry and transfer creates`, () => {
   })
 
   it(`refuses a viewer's read-write token with 403 ROLE_INSUFFICIENT on both creates (R16)`, async () => {
-    const { post, transactions, transfers } = await buildApp()
+    const { post, storedEntries, transfers } = await buildApp()
     const entry = await post(
       `/groups/${viewerGroupId}/entries`,
       expense(viewerAccountId, 9, `EUR`),
@@ -570,11 +702,11 @@ describe(`token API entry and transfer creates`, () => {
     )
     expect(moved.status).toBe(403)
     expect(await reason(moved)).toBe(`ROLE_INSUFFICIENT`)
-    expect([transactions.transactions.size, transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
   })
 
   it(`refuses the next create at once when the token's owner is no longer a member (R16)`, async () => {
-    const { post, transactions, transfers, memberships } = await buildApp()
+    const { post, storedEntries, transfers, memberships } = await buildApp()
     expect((await post(ENTRIES, expense(yenId, 500, `JPY`))).status).toBe(201)
     delete memberships[`${groupId}:${OWNER}`]
 
@@ -584,11 +716,11 @@ describe(`token API entry and transfer creates`, () => {
     const moved = await post(TRANSFERS, transfer(yenId, dollarId, 500, { receivedAmount: 334 }))
     expect(moved.status).toBe(404)
     expect(await reason(moved)).toBe(`GROUP_NOT_FOUND`)
-    expect([transactions.transactions.size, transfers.transfers.size]).toEqual([1, 0])
+    expect([storedEntries(), transfers.transfers.size]).toEqual([1, 0])
   })
 
   it(`answers 404 for an account or a category of another household, and stores nothing (R17)`, async () => {
-    const { post, transactions, transfers } = await buildApp()
+    const { post, storedEntries, transfers } = await buildApp()
     const account = await post(ENTRIES, expense(otherAccountId, 7, `EUR`))
     expect(account.status).toBe(404)
     expect(await reason(account)).toBe(`ACCOUNT_NOT_FOUND`)
@@ -604,15 +736,15 @@ describe(`token API entry and transfer creates`, () => {
     )
     expect(moved.status).toBe(404)
     expect(await reason(moved)).toBe(`ACCOUNT_NOT_FOUND`)
-    expect([transactions.transactions.size, transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
   })
 
   it(`refuses an expense in an income category with 400 CATEGORY_KIND_MISMATCH`, async () => {
-    const { post, transactions } = await buildApp()
+    const { post, storedEntries } = await buildApp()
     const response = await post(ENTRIES, expense(yenId, 500, `JPY`, { categoryId: salaryId }))
     expect(response.status).toBe(400)
     expect(await reason(response)).toBe(`CATEGORY_KIND_MISMATCH`)
-    expect(transactions.transactions.size).toBe(0)
+    expect(storedEntries()).toBe(0)
   })
 
   it(`refuses a transfer from an account to itself with 400 TRANSFER_SAME_ACCOUNT`, async () => {
@@ -624,13 +756,13 @@ describe(`token API entry and transfer creates`, () => {
   })
 
   it(`makes one entry for two creates with the same Idempotency-Key, answering the first again`, async () => {
-    const { post, transactions } = await buildApp()
+    const { post, storedEntries } = await buildApp()
     const body = expense(yenId, 500, `JPY`)
     const first = await post(ENTRIES, body, { key: `entry-key-1` })
     const second = await post(ENTRIES, body, { key: `entry-key-1` })
     expect([first.status, second.status]).toEqual([201, 201])
     expect(await second.json()).toEqual(await first.json())
-    expect(transactions.transactions.size).toBe(1)
+    expect(storedEntries()).toBe(1)
   })
 
   it(`makes one transfer for two creates with the same Idempotency-Key, answering the first again`, async () => {
@@ -644,7 +776,7 @@ describe(`token API entry and transfer creates`, () => {
   })
 
   it(`refuses a create in a group the token was not made for with 403 TOKEN_SCOPE`, async () => {
-    const { post, transactions, transfers } = await buildApp()
+    const { post, storedEntries, transfers } = await buildApp()
     const entry = await post(`/groups/${otherGroupId}/entries`, expense(otherAccountId, 7, `EUR`))
     expect(entry.status).toBe(403)
     expect(await reason(entry)).toBe(`TOKEN_SCOPE`)
@@ -654,11 +786,11 @@ describe(`token API entry and transfer creates`, () => {
     )
     expect(moved.status).toBe(403)
     expect(await reason(moved)).toBe(`TOKEN_SCOPE`)
-    expect([transactions.transactions.size, transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
   })
 
   it(`refuses a malformed group id, a body that is not JSON or an unknown field with 400`, async () => {
-    const { post, transactions, transfers } = await buildApp()
+    const { post, storedEntries, transfers } = await buildApp()
     const cases: [string, unknown][] = [
       [`/groups/not-a-uuid/entries`, expense(yenId, 500, `JPY`)],
       [`/groups/not-a-uuid/transfers`, transfer(yenId, dollarId, 500, { receivedAmount: 334 })],
@@ -674,6 +806,158 @@ describe(`token API entry and transfer creates`, () => {
       expect([path, response.status]).toEqual([path, 400])
       expect([path, await reason(response)]).toEqual([path, `INVALID_REQUEST`])
     }
-    expect([transactions.transactions.size, transfers.transfers.size]).toEqual([0, 0])
+    expect([storedEntries(), transfers.transfers.size]).toEqual([0, 0])
+  })
+})
+
+describe(`token API entries`, () => {
+  it(`lists the group's live entries with a read-only token, newest date first, then larger id`, async () => {
+    const { get } = await buildApp()
+    const response = await get(`/groups/${groupId}/entries`)
+    expect(response.status).toBe(200)
+    const page = await response.json() as EntryPage
+    expect(page.transactions.map((t) => t.id)).toEqual([e4, e3, e2, e1])
+    expect(page.nextCursor).toBeNull()
+    expect(page.transactions.at(-1)!.tagIds).toEqual([tagId])
+  })
+
+  it(`follows nextCursor to the next page, across a day split between pages, and to the end`, async () => {
+    const { get } = await buildApp()
+    const first = await entryPage(get, `?limit=2`)
+    expect(first.ids).toEqual([e4, e3])
+    expect(first.nextCursor).not.toBeNull()
+    const second = await entryPage(get, `?limit=2&cursor=${first.nextCursor}`)
+    expect(second).toEqual({ ids: [e2, e1], nextCursor: null })
+  })
+
+  it(`filters by from, to, account, category and kind, and keeps filters while paging`, async () => {
+    const { get } = await buildApp()
+    const cases: [string, string[]][] = [
+      [`?from=2026-11-03`, [e4, e3, e2]],
+      [`?to=2026-11-03`, [e3, e2, e1]],
+      [`?from=2026-11-03&to=2026-11-03`, [e3, e2]],
+      [`?accountId=${yenId}`, [e4, e1]],
+      [`?categoryId=${salaryId}`, [e3]],
+      [`?kind=2`, [e3]],
+      [`?kind=1`, [e4, e2, e1]],
+    ]
+    for (const [query, ids] of cases) {
+      expect([query, (await entryPage(get, query)).ids]).toEqual([query, ids])
+    }
+    const first = await entryPage(get, `?kind=1&limit=1`)
+    const second = await entryPage(get, `?kind=1&limit=1&cursor=${first.nextCursor}`)
+    expect([first.ids, second.ids]).toEqual([[e4], [e2]])
+  })
+
+  it(`reads one entry by id with its own amounts only`, async () => {
+    const { get } = await buildApp()
+    const response = await get(`/groups/${groupId}/entries/${e2}`)
+    expect(response.status).toBe(200)
+    const { transaction } = await response.json() as {
+      transaction: { amount: number; currency: string; accountAmount: number; converted: boolean }
+    }
+    const { amount, currency, accountAmount, converted } = transaction
+    expect({ amount, currency, accountAmount, converted }).toEqual({
+      amount: -1500,
+      currency: `USD`,
+      accountAmount: -1500,
+      converted: false,
+    })
+  })
+
+  it(`answers 404 for a deleted entry and leaves it out of the list`, async () => {
+    const { get } = await buildApp()
+    const response = await get(`/groups/${groupId}/entries/${deletedEntryId}`)
+    expect(response.status).toBe(404)
+    expect(await reason(response)).toBe(`TRANSACTION_NOT_FOUND`)
+    expect((await entryPage(get, ``)).ids).not.toContain(deletedEntryId)
+  })
+
+  it(`refuses a path naming another group, even one its owner belongs to, with 403 TOKEN_SCOPE`, async () => {
+    const { get } = await buildApp()
+    for (const path of [`entries`, `entries/${otherEntryId}`]) {
+      const response = await get(`/groups/${otherGroupId}/${path}`)
+      expect([path, response.status]).toEqual([path, 403])
+      expect(await reason(response)).toBe(`TOKEN_SCOPE`)
+    }
+  })
+
+  it(`answers 404 TRANSACTION_NOT_FOUND for an entry id of another group, and never lists it`, async () => {
+    const { get } = await buildApp()
+    const response = await get(`/groups/${groupId}/entries/${otherEntryId}`)
+    expect(response.status).toBe(404)
+    expect(await reason(response)).toBe(`TRANSACTION_NOT_FOUND`)
+    expect((await entryPage(get, ``)).ids).not.toContain(otherEntryId)
+  })
+
+  it(`refuses a malformed id, date, kind, limit, period, cursor or parameter with 400`, async () => {
+    const { get } = await buildApp()
+    const list = `/groups/${groupId}/entries`
+    const cases: [string, string][] = [
+      [`/groups/not-a-uuid/entries`, `INVALID_REQUEST`],
+      [`/groups/not-a-uuid/entries/${e1}`, `INVALID_REQUEST`],
+      [`${list}/not-a-uuid`, `INVALID_REQUEST`],
+      [`${list}?from=2026-02-30`, `INVALID_REQUEST`],
+      [`${list}?to=yesterday`, `INVALID_REQUEST`],
+      [`${list}?from=2026-11-05&to=2026-11-01`, `INVALID_REQUEST`],
+      [`${list}?accountId=not-a-uuid`, `INVALID_REQUEST`],
+      [`${list}?categoryId=not-a-uuid`, `INVALID_REQUEST`],
+      [`${list}?kind=3`, `INVALID_REQUEST`],
+      [`${list}?kind=expense`, `INVALID_REQUEST`],
+      [`${list}?limit=0`, `INVALID_REQUEST`],
+      [`${list}?limit=101`, `INVALID_REQUEST`],
+      [`${list}?form=2026-11-01`, `INVALID_REQUEST`],
+      [`${list}?cursor=not-a-cursor`, `INVALID_CURSOR`],
+    ]
+    for (const [path, expected] of cases) {
+      const response = await get(path)
+      expect([path, response.status, await reason(response)]).toEqual([path, 400, expected])
+    }
+  })
+
+  it(`refuses a cursor signed for another group or another user with 400 INVALID_CURSOR`, async () => {
+    const { get, cursor } = await buildApp()
+    const key = { date: `2026-11-03`, id: e3 }
+    for (
+      const presented of [
+        await cursor.encode(OWNER, viewerGroupId, key),
+        await cursor.encode(OWNER + 1, groupId, key),
+      ]
+    ) {
+      const response = await get(`/groups/${groupId}/entries?cursor=${presented}`)
+      expect(response.status).toBe(400)
+      expect(await reason(response)).toBe(`INVALID_CURSOR`)
+    }
+    // The same key, signed for this user and group, is honoured.
+    const own = await cursor.encode(OWNER, groupId, key)
+    expect((await entryPage(get, `?cursor=${own}`)).ids).toEqual([e2, e1])
+  })
+
+  it(`lets a viewer's token list and read its group's entries`, async () => {
+    const { get } = await buildApp()
+    expect((await entryPage(get, ``, VIEWER, viewerGroupId)).ids).toEqual([viewerEntryId])
+    const one = await get(`/groups/${viewerGroupId}/entries/${viewerEntryId}`, VIEWER)
+    expect(one.status).toBe(200)
+  })
+
+  it(`changes no entry for a PUT, PATCH or DELETE with a read-write token: there are no such routes`, async () => {
+    const { app, get, storedEntries } = await buildApp()
+    for (const method of [`PUT`, `PATCH`, `DELETE`]) {
+      const response = await app.request(`${API}${ENTRIES}/${e4}`, {
+        method,
+        headers: {
+          "x-real-ip": `198.51.100.7`,
+          authorization: `Bearer ${WRITER}`,
+          "content-type": `application/json`,
+        },
+        body: method === `DELETE` ? undefined : JSON.stringify({ amount: 1, memo: `changed` }),
+      })
+      expect([method, response.status]).toEqual([method, 404])
+    }
+    expect(storedEntries()).toBe(0)
+    expect((await entryPage(get, ``)).ids).toEqual([e4, e3, e2, e1])
+    const read = await get(`${ENTRIES}/${e4}`)
+    const { transaction } = await read.json() as { transaction: { amount: number; memo: string } }
+    expect([transaction.amount, transaction.memo]).toEqual([-200, ``])
   })
 })
