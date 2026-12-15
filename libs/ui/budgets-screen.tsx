@@ -410,8 +410,8 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
         />
         {
           // A copy saved before months had a rate date has none: nothing reads as converted.
-          // Envelope figures are left out of the rate date, so envelope months say nothing.
-          !envelopes && budgets?.rateDate && (
+          // Under envelopes the rate date also counts the envelope figures' conversions.
+          budgets?.rateDate && (
             <p class="text-sm text-muted" data-e2e="budgets-rates">
               {t.t(`MoneyWidgets.rates`, { date: format.utc().date(budgets.rateDate) })}
             </p>

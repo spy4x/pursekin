@@ -20,6 +20,7 @@ import {
   type BudgetWidgetQuery,
   envelopeMonth,
   envelopeRunStart,
+  newestDate,
 } from "@domain/budgets"
 import type { CategoryRepository } from "@domain/categories"
 import type { EntryRateLookup, Ledger } from "@domain/transactions"
@@ -327,5 +328,6 @@ async function withEnvelopes(
     readyToAssign: envelopes.readyToAssign,
     envelopeLeftOut: envelopes.leftOut,
     archivedEnvelopes: envelopes.archived,
+    rateDate: newestDate([read.rateDate, envelopes.rateDate]),
   }
 }
