@@ -519,14 +519,14 @@ export interface BudgetMonth {
    */
   archivedEnvelopes?: ArchivedEnvelope[]
   /**
-   * The newest of its rows' {@link BudgetRow.rateDate}, `null` when no row converted anything. The
-   * envelope screen has no rates line yet, so the envelope figures' conversions do not count here.
+   * The newest of its rows' {@link BudgetRow.rateDate}, `null` when nothing was converted. Under
+   * envelopes it also counts the envelope figures' conversions, {@link EnvelopeMonth.rateDate}.
    */
   rateDate: string | null
 }
 
 /** The latest of `dates`, ISO days, ignoring `null`; `null` when there is none. */
-function newestDate(dates: readonly (string | null)[]): string | null {
+export function newestDate(dates: readonly (string | null)[]): string | null {
   return dates.reduce<string | null>(
     (newest, date) => date !== null && (newest === null || date > newest) ? date : newest,
     null,
@@ -885,6 +885,11 @@ export interface EnvelopeMonth {
   archived: ArchivedEnvelope[]
   readyToAssign: number | null
   leftOut: string[]
+  /**
+   * The newest date of every rate the run's figures used: its months' income and spending, and
+   * each converted assignment and move; `null` when nothing was converted.
+   */
+  rateDate: string | null
 }
 
 interface EnvelopeSums {
@@ -910,7 +915,9 @@ interface EnvelopeSums {
  *
  * Every figure is in `baseCurrency`. An assignment or a move in another currency is converted at
  * its month's `rateDate`; one with no rate is left out and its currency named, never counted at a
- * rate of 1 (R8). A sum past the safe range makes every figure `null`. Integers only.
+ * rate of 1 (R8). A sum past the safe range makes every figure `null`. Integers only. `rateDate`
+ * in the result is the newest date of every rate the run used, earlier months included, since
+ * they roll into the last month's figures.
  */
 export async function envelopeMonth(
   input: {
@@ -932,19 +939,19 @@ export async function envelopeMonth(
   }
   const leftOut = new Set<string>()
   let tooLarge = false
+  let newest: string | null = null
   const toBase = async (amount: number, currency: string, rateDate: string): Promise<bigint> => {
     if (!Number.isSafeInteger(amount)) {
       tooLarge = true
       return 0n
     }
     if (currency === baseCurrency) return BigInt(amount)
-    const converted = convertMoney(
-      amount,
-      currency,
-      baseCurrency,
-      await rate(currency, baseCurrency, rateDate),
-    )
-    if (converted.ok) return BigInt(converted.value)
+    const used = await rate(currency, baseCurrency, rateDate)
+    const converted = convertMoney(amount, currency, baseCurrency, used)
+    if (converted.ok) {
+      newest = newestDate([newest, used?.date ?? null])
+      return BigInt(converted.value)
+    }
     if (converted.error === "unsafe") tooLarge = true
     else leftOut.add(currency)
     return 0n
@@ -957,6 +964,7 @@ export async function envelopeMonth(
   for (const { month, ledger, rateDate } of input.months) {
     if (ledger.tooLarge || ledger.income === null) tooLarge = true
     for (const code of ledger.leftOut) leftOut.add(code)
+    newest = newestDate([newest, ledger.incomeRateDate, ledger.spendingRateDate])
     const ledgerSpent = new Map(
       ledger.categories.map((entry) => [entry.categoryId, BigInt(entry.spending)]),
     )
@@ -1023,6 +1031,7 @@ export async function envelopeMonth(
     archived,
     readyToAssign: safe(readyToAssign),
     leftOut: [...leftOut].sort(),
+    rateDate: newest,
   }
 }
 // #endregion Month
