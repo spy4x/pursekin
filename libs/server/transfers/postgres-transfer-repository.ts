@@ -155,6 +155,7 @@ export class PostgresTransferRepository implements TransferRepository {
         references.to.currency,
         null,
         repository.rate,
+        input.convert ?? true,
       )
       // The id is the primary key: another household's transfer under it inserts nothing.
       const inserted = (
@@ -201,6 +202,7 @@ export class PostgresTransferRepository implements TransferRepository {
         references.to.currency,
         toTransfer(current),
         repository.rate,
+        input.convert ?? true,
       )
       await transaction`
         UPDATE transfers

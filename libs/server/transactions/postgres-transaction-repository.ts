@@ -254,7 +254,13 @@ export class PostgresTransactionRepository implements TransactionRepository {
     const transaction = this.sql as postgres.TransactionSql
     const references = await this.references(input)
     assertEntryReferences(input.kind, references)
-    const amounts = await deriveAmounts(input, references.account.currency, null, this.rate)
+    const amounts = await deriveAmounts(
+      input,
+      references.account.currency,
+      null,
+      this.rate,
+      input.convert ?? true,
+    )
     // The id is the primary key: another household's entry under it inserts nothing.
     const inserted = (
       await transaction<{ id: string }[]>`
@@ -302,6 +308,7 @@ export class PostgresTransactionRepository implements TransactionRepository {
         references.account.currency,
         toTransaction(current),
         repository.rate,
+        input.convert ?? true,
       )
       await transaction`
         UPDATE transactions

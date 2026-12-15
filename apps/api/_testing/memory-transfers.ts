@@ -150,7 +150,10 @@ export class MemoryTransferRepository implements TransferRepository {
     return role!
   }
 
-  async #amounts(input: TransferFields & { groupId: string }, previous: Transfer | null) {
+  async #amounts(
+    input: TransferFields & { groupId: string; convert?: boolean },
+    previous: Transfer | null,
+  ) {
     const account = (id: string) => {
       const found = this.world.accounts.get(id)
       return found && found.groupId === input.groupId && !found.deleted
@@ -165,6 +168,7 @@ export class MemoryTransferRepository implements TransferRepository {
       references.to.currency,
       previous,
       this.world.rates,
+      input.convert ?? true,
     )
   }
 

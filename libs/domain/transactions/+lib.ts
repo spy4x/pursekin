@@ -596,6 +596,8 @@ export function assertEntryReferences(
  *   date: the stored account amount is kept, so an edit of the memo never reruns a rate (R4).
  * - Otherwise the amount is converted with the rate of the entry's date (R6) and marked
  *   converted; no rate answers `NO_RATE`, so the form asks for the account amount.
+ * - With `convert` off (an API token's write), no rate is looked up: a missing account amount is
+ *   refused instead, so a token never learns a rate from what it stores (#109, option A).
  */
 export async function deriveAmounts(
   fields: TransactionFields,
@@ -607,6 +609,7 @@ export async function deriveAmounts(
     >
     | null,
   lookupRate: EntryRateLookup,
+  convert = true,
 ): Promise<DerivedAmounts> {
   const sign = fields.kind === TransactionKind.EXPENSE ? -1 : 1
   const amount = sign * fields.amount
@@ -633,6 +636,13 @@ export async function deriveAmounts(
       amount,
       converted: previous.converted,
     }
+  }
+  if (!convert) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `An amount in another currency than the account's needs the account amount`,
+      { accountAmount: { code: `required` } },
+    )
   }
   const rate = await lookupRate(fields.currency, accountCurrency, fields.date)
   const result = convertAmount(fields.amount, fields.currency, accountCurrency, rate)
@@ -1358,10 +1368,20 @@ interface TransactionAllowance {
   allowance: number | null
 }
 
-export interface TransactionCreateInput
-  extends TransactionInputBase, TransactionFields, TransactionAllowance {}
+/**
+ * `convert: false` for a write made with an API token: the server then looks up no rate, and an
+ * amount in another currency than the account's must state the account amount ({@link
+ * deriveAmounts}). Left out, the server converts.
+ */
+interface TransactionConversion {
+  convert?: boolean
+}
 
-export interface TransactionUpdateInput extends TransactionInputBase, TransactionFields {
+export interface TransactionCreateInput
+  extends TransactionInputBase, TransactionFields, TransactionAllowance, TransactionConversion {}
+
+export interface TransactionUpdateInput
+  extends TransactionInputBase, TransactionFields, TransactionConversion {
   expectedVersion: number
 }
 

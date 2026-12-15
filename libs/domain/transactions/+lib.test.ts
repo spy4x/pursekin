@@ -477,6 +477,51 @@ describe("the amounts the server stores (R4, R5, R6)", () => {
   })
 })
 
+describe(`the amounts of an entry the server may not convert (a token's, #109)`, () => {
+  it(`still converts a missing account amount when converting is not turned off`, async () => {
+    const lookup = lookupFrom({ "JPY:USD:2026-11-05": "0.0066423" })
+
+    expect(
+      await deriveAmounts(fields({ currency: `JPY`, amount: 5000 }), `USD`, null, lookup, true),
+    ).toEqual({ accountAmount: -3321, amount: -5000, converted: true })
+    expect(lookup.calls).toEqual([`JPY:USD:2026-11-05`])
+  })
+
+  it(`refuses a missing account amount in another currency without asking a rate`, async () => {
+    const lookup = lookupFrom({ "JPY:USD:2026-11-05": "0.0066423" })
+
+    const error = await deriveAmounts(
+      fields({ currency: `JPY`, amount: 5000 }),
+      `USD`,
+      null,
+      lookup,
+      false,
+    ).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(TransactionError)
+    expect((error as TransactionError).code).toBe(`INVALID_REQUEST`)
+    expect((error as TransactionError).fields).toEqual({ accountAmount: { code: `required` } })
+    expect(lookup.calls).toEqual([])
+  })
+
+  it(`keeps a stated account amount, or the amount in the account's currency`, async () => {
+    const lookup = lookupFrom({})
+
+    expect(
+      await deriveAmounts(
+        fields({ currency: `JPY`, amount: 5000, accountAmount: 3321 }),
+        `USD`,
+        null,
+        lookup,
+        false,
+      ),
+    ).toEqual({ accountAmount: -3321, amount: -5000, converted: false })
+    expect(await deriveAmounts(fields(), `USD`, null, lookup, false))
+      .toEqual({ accountAmount: -1000, amount: -1000, converted: false })
+    expect(lookup.calls).toEqual([])
+  })
+})
+
 describe("the ledger summary", () => {
   const food = "019a5b0e-1af5-7f04-8ae4-b1ee5d114001"
   const groceries = "019a5b0e-1af5-7f04-8ae4-b1ee5d114002"
