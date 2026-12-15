@@ -318,7 +318,7 @@ describe("transfer amounts", () => {
   })
 })
 
-describe(`the amounts of a transfer the server may not convert (a token's, #109)`, () => {
+describe(`the amounts of a transfer the server may not convert (a token's)`, () => {
   it(`still fills a missing received amount when converting is not turned off`, async () => {
     const { asked, lookup } = rates()
     expect(await deriveTransferAmounts(fields(), `USD`, `JPY`, null, lookup, true)).toEqual({

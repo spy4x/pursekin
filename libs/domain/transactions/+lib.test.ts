@@ -477,7 +477,7 @@ describe("the amounts the server stores (R4, R5, R6)", () => {
   })
 })
 
-describe(`the amounts of an entry the server may not convert (a token's, #109)`, () => {
+describe(`the amounts of an entry the server may not convert (a token's)`, () => {
   it(`still converts a missing account amount when converting is not turned off`, async () => {
     const lookup = lookupFrom({ "JPY:USD:2026-11-05": "0.0066423" })
 

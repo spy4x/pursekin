@@ -5,7 +5,7 @@
  *   group taken from the path: 201, or 200 for a retry of the same create. Accepts an
  *   `Idempotency-Key` header.
  *
- * A token is served no rate (#109): a transfer between accounts of two currencies must state
+ * A token is served no rate: a transfer between accounts of two currencies must state
  * `receivedAmount`, which the handler enforces for every token actor.
  *
  * @module

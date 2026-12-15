@@ -82,7 +82,7 @@ export function createTransferCreateHandler(
         groupId: data.groupId,
         id: data.id,
         requestId: data.requestId,
-        // A token is served no rate (#109): its transfer across currencies states the amount.
+        // A token is served no rate: its transfer across currencies states the amount.
         convert: data.actor.token === undefined,
         ...await transferFields(dependencies, data.groupId, data),
       },

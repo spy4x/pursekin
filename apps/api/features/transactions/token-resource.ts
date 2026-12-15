@@ -5,7 +5,7 @@
  *   group taken from the path: 201, or 200 for a retry of the same create. Accepts an
  *   `Idempotency-Key` header.
  *
- * A token is served no rate (#109): an entry in another currency than its account's must state
+ * A token is served no rate: an entry in another currency than its account's must state
  * `accountAmount`, which the handler enforces for every token actor.
  *
  * @module

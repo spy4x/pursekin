@@ -597,7 +597,7 @@ export function assertEntryReferences(
  * - Otherwise the amount is converted with the rate of the entry's date (R6) and marked
  *   converted; no rate answers `NO_RATE`, so the form asks for the account amount.
  * - With `convert` off (an API token's write), no rate is looked up: a missing account amount is
- *   refused instead, so a token never learns a rate from what it stores (#109, option A).
+ *   refused instead, so a token never learns a rate from what it stores.
  */
 export async function deriveAmounts(
   fields: TransactionFields,

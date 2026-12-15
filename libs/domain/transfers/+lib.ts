@@ -307,7 +307,7 @@ export function assertOneCurrencyAmounts(sentAmount: number, receivedAmount?: nu
  *   So doubling the sent dollars of a USD to JPY transfer recomputes the yen at that date's rate,
  *   and never stores the dollars as yen (legacy §4 item 6).
  * - With `convert` off (an API token's write), no rate is looked up: a missing received amount is
- *   refused instead, so a token never learns a rate from what it stores (#109, option A).
+ *   refused instead, so a token never learns a rate from what it stores.
  */
 export async function deriveTransferAmounts(
   fields: TransferFields,
