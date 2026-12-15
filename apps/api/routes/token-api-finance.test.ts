@@ -579,6 +579,19 @@ describe(`token API transfer reads`, () => {
     expect(await transferPage(get, ``)).toEqual({ ids: [t4, t3, t2, t1], nextCursor: null })
   })
 
+  it(`answers 404 GROUP_NOT_FOUND to both reads once the token's owner is no longer a member`, async () => {
+    const { get, memberships } = await buildApp()
+    delete memberships[`${groupId}:${OWNER}`]
+    for (const path of [`/groups/${groupId}/transfers`, `/groups/${groupId}/transfers/${t1}`]) {
+      const response = await get(path)
+      expect([path, response.status, await reason(response)]).toEqual([
+        path,
+        404,
+        `GROUP_NOT_FOUND`,
+      ])
+    }
+  })
+
   it(`follows nextCursor to the next page, across a day split between pages, and to the end`, async () => {
     const { get } = await buildApp()
     const first = await transferPage(get, `?limit=3`)

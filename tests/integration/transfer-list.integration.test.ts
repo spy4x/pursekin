@@ -94,6 +94,7 @@ Deno.test("the transfer list against Postgres", async (t) => {
         expect((await ids({ accountId: h.savings })).ids).toEqual(newestFirst(c, d))
         // Another household's account names no transfer here, and its own list holds only its own.
         expect((await ids({ accountId: other.card })).ids).toEqual([])
+        expect((await ids({ accountId: other.cash })).ids).toEqual([])
         const foreignList = await transfers.list(other.groupId, {}, { limit: 10 })
         expect(foreignList.transfers.map((transfer) => transfer.id)).toEqual([foreign.id])
         // A limit past the largest page is clamped, not refused.
