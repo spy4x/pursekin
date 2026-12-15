@@ -3100,6 +3100,12 @@ export default {
   "BudgetsView.removed": "{name} fica sem limite a partir de {month}.",
   "BudgetsView.assignedTitle": "Atribuído a {name}",
   "BudgetsView.assigned": "{available} disponível, {ready} ainda para atribuir.",
+  "BudgetsView.assignedSame": {
+    "one": "{count} envelope recebeu o mesmo valor de {month}.",
+    "many": "{count} de envelopes receberam o mesmo valor de {month}.",
+    "other": "{count} envelopes receberam o mesmo valor de {month}.",
+  },
+  "BudgetsView.assignedSameNone": "Todos os envelopes já tinham um valor. Nada mudou.",
   "BudgetMethod.section": "Orçamentos",
   "BudgetMethod.label": "Método de orçamento",
   "BudgetMethod.limits": "Limites mensais",
@@ -3186,6 +3192,10 @@ export default {
     "Esta categoria foi arquivada ou excluída, então você não pode atribuir dinheiro a ela.",
   "AssignDialog.failed": "Não foi possível atribuir o dinheiro. Tente de novo.",
   "AssignDialog.assign": "Atribuir",
+  "AssignDialog.sameAs": "Igual a {month} ({amount})",
+  "Envelopes.assignSame": "Atribuir o mesmo de {month}",
+  "Envelopes.assignSameFailed":
+    "Não foi possível atribuir os valores do mês passado. Tente de novo.",
   "Envelopes.moveMoney": "Mover dinheiro",
   "Envelopes.moveOn": "Mover<hidden> dinheiro para {name}</hidden>",
   "MoveDialog.from": "De",

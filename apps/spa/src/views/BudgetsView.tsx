@@ -179,6 +179,24 @@ export function BudgetsView() {
       }
       return assigned
     },
+    async onAssignSame() {
+      const last = store.budgets.value?.lastMonthAssignments?.[0]?.month
+      const count = await store.assignSame()
+      if (count === null || !last) return
+      if (count === 0) {
+        toasts.info({
+          id: `budget-assigned-same`,
+          body: t.t(`BudgetsView.assignedSameNone`),
+          dataE2E: "budget-assigned-same-none",
+        })
+        return
+      }
+      toasts.success({
+        id: `budget-assigned-same`,
+        body: t.t(`BudgetsView.assignedSame`, { count, month: monthName(last) }),
+        dataE2E: "budget-assigned-same",
+      })
+    },
   }
 
   const movable = offersMove({
@@ -277,6 +295,7 @@ export function BudgetsView() {
       actions={canWrite ? actions : undefined}
       assignForm={store.assignForm.value}
       assignActions={canWrite && online.online.value ? assignActions : undefined}
+      assignSameFailure={store.sameFailure.value}
       moveForm={store.moveForm.value}
       moveActions={movable ? moveActions : undefined}
       currentMethod={methodView?.method ?? null}

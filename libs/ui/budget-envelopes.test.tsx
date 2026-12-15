@@ -165,6 +165,7 @@ const assignActions: AssignActions = {
   onChange: noop,
   onSave: () => Promise.resolve(true),
   onCancel: noop,
+  onAssignSame: noop,
 }
 
 const defaults: BudgetsScreenProps = {
@@ -438,5 +439,134 @@ describe("BudgetsScreen in envelope mode", () => {
       currentMethod: BudgetMethod.LIMITS,
     })
     expect(document.activeElement?.tagName).toBe("H1")
+  })
+})
+
+/** Last month's assignments: Rent in the main currency, Food in another one. */
+const LAST = [
+  { month: "2026-10", categoryId: "rent", amount: 40_000, currency: "EUR" },
+  { month: "2026-10", categoryId: "food", amount: 30_000, currency: "USD" },
+]
+
+describe("BudgetsScreen assigning the same as last month", () => {
+  const withLast = (over: Partial<BudgetMonth> = {}) =>
+    month({ lastMonthAssignments: LAST, ...over })
+  const action = "[data-e2e=envelopes-assign-same]"
+
+  it("offers an editor this month's action named after last month, and sends it once per press", async () => {
+    let sent = 0
+    await mount({
+      budgets: withLast(),
+      assignActions: { ...assignActions, onAssignSame: () => void sent++ },
+    })
+    expect(text(action)).toBe("Assign the same as October 2026")
+    expect(document.querySelector(action)?.getAttribute("data-budget-action")).toBe(
+      "assign-same",
+    )
+    await click(action)
+    expect(sent).toBe(1)
+  })
+
+  it("hides the action when last month has nothing to copy", async () => {
+    await mount({ budgets: withLast({ lastMonthAssignments: [] }) })
+    expect(count(action)).toBe(0)
+    await mount({ budgets: month() })
+    expect(count(action)).toBe(0)
+  })
+
+  it("hides the action from a viewer", async () => {
+    await mount({ budgets: withLast(), group: { ...home, canWrite: false }, actions: undefined })
+    expect(count(action)).toBe(0)
+  })
+
+  it("hides the action offline, where the page gets no assign changes", async () => {
+    await mount({ budgets: withLast(), assignActions: undefined })
+    expect(count(action)).toBe(0)
+  })
+
+  it("hides the action on the device's saved copy", async () => {
+    await mount({ budgets: withLast(), savedAt: Date.UTC(2026, 10, 12, 9, 30) })
+    expect(count(action)).toBe(0)
+  })
+
+  it("hides the action in a past month", async () => {
+    await mount({ month: "2026-10", budgets: withLast({ month: "2026-10" }) })
+    expect(count(action)).toBe(0)
+  })
+
+  it("offers the action in next month, named after the month before it", async () => {
+    const november = LAST.map((entry) => ({ ...entry, month: "2026-11" }))
+    await mount({
+      month: "2026-12",
+      budgets: month({ month: "2026-12", lastMonthAssignments: november }),
+    })
+    expect(text(action)).toBe("Assign the same as November 2026")
+  })
+
+  it("hides the action in a month of limits", async () => {
+    await mount({
+      budgets: withLast({ method: BudgetMethod.LIMITS, readyToAssign: undefined }),
+      currentMethod: BudgetMethod.LIMITS,
+    })
+    expect(count(action)).toBe(0)
+  })
+
+  it("shows the action busy while it sends", async () => {
+    await mount({ budgets: withLast(), saving: true })
+    expect(document.querySelector(action)?.getAttribute("aria-busy")).toBe("true")
+  })
+
+  it("says why the action failed, and shows the plan's refusal instead", async () => {
+    await mount({
+      budgets: withLast(),
+      assignSameFailure: { error: { key: "Envelopes.assignSameFailed" }, plan: null },
+    })
+    expect(text("[data-e2e=envelopes-assign-same-error]")).toContain(
+      "Last month's amounts could not be assigned.",
+    )
+    await mount({
+      budgets: withLast(),
+      assignSameFailure: {
+        error: null,
+        plan: {
+          code: "PLAN_FEATURE_MISSING",
+          entitlement: "budgets",
+          limit: null,
+          canUpgrade: true,
+        },
+      },
+    })
+    expect(count("[data-e2e=envelopes-assign-same-error]")).toBe(0)
+    expect(count("[data-e2e=plan-refusal]")).toBe(1)
+  })
+
+  it("offers last month's amount in the dialog when it was in the main currency, and fills it", async () => {
+    const changed: (number | null)[] = []
+    await mount({
+      budgets: withLast(),
+      assignForm: assignForm({ categoryId: "rent" }),
+      assignActions: { ...assignActions, onChange: (amount) => changed.push(amount) },
+    })
+    expect(text("[data-e2e=assign-same-fill]")).toBe("Same as October 2026 (€400.00)")
+    await click("[data-e2e=assign-same-fill]")
+    expect(changed).toEqual([40_000])
+  })
+
+  it("offers no quick fill for an envelope last month left empty", async () => {
+    await mount({ budgets: withLast(), assignForm: assignForm({ categoryId: "market" }) })
+    expect(count("[data-e2e=assign-same-fill]")).toBe(0)
+  })
+
+  it("offers no quick fill for last month's amount in another currency", async () => {
+    await mount({ budgets: withLast(), assignForm: assignForm({ categoryId: "food" }) })
+    expect(count("[data-e2e=assign-same-fill]")).toBe(0)
+  })
+
+  it("offers no quick fill before a category is chosen", async () => {
+    await mount({
+      budgets: withLast(),
+      assignForm: assignForm({ categoryId: null, base: null }),
+    })
+    expect(count("[data-e2e=assign-same-fill]")).toBe(0)
   })
 })
