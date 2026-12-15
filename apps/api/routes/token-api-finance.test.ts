@@ -179,7 +179,7 @@ async function reason(response: Response): Promise<string> {
 
 /**
  * Every GET route of the finance resources, by its pattern, with a path this file can call. The
- * entries (#642) and transfers (#643) add theirs here: the rates test fails on a route missing.
+ * entries and the transfers add theirs here: the rates test fails on a route missing.
  */
 const ROUTES: Record<string, string> = {
   "/groups/:groupId/accounts": `/groups/${groupId}/accounts`,
