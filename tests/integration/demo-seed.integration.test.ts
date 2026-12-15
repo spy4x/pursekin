@@ -21,13 +21,20 @@ import { parseCsv } from "@spy4x/platform/universal/csv"
 import { unzipSync } from "fflate"
 import { AppDbBase, PORTABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
 import { createBudgetMonthHandler } from "../../apps/api/features/budgets/handlers.ts"
-import { BudgetBand, BudgetLimitSource, BudgetMonthQuery } from "@domain/budgets"
+import {
+  BudgetBand,
+  BudgetLimitSource,
+  BudgetMethod,
+  type BudgetMonth,
+  BudgetMonthQuery,
+} from "@domain/budgets"
 import { createApiApp } from "../../apps/api/app.ts"
 import { PASSWORD_METHOD } from "@spy4x/server/auth/password"
 import { type AppAuthState, createSignIn } from "../../apps/api/services/sign-in.ts"
 import { EmailChangeOutcome } from "../../apps/api/services/email-change.ts"
 import {
   DEMO_CATEGORY_COUNT,
+  DEMO_MOVE,
   FAKE_COUNTS,
   FAKE_PASSKEYS,
   fakeDemoData,
@@ -415,6 +422,57 @@ async function workspaceOf(sql: postgres.Sql, userId: number) {
   return { groups, selected: selected?.name ?? null }
 }
 
+/** A household's budgets this month, read as the API reads them, by a member of it. */
+function budgetMonthOf(sql: postgres.Sql) {
+  const db = new AppDbBase({ sql })
+  const month = createBudgetMonthHandler({
+    budgets: db.budget,
+    groups: {
+      roleOf: async (groupId, userId) =>
+        (await db.group.getForMember(groupId, userId))?.role ?? null,
+    },
+    settings: db.householdSettings,
+    ledger: (groupId, currency, from, to) => db.transaction.ledger(groupId, currency, from, to),
+    ledgerMonths: (groupId, currency, from, to) =>
+      db.transaction.ledgerMonths(groupId, currency, from, to),
+    rate: async (base, quote, date) => {
+      const lookup = await db.rates.lookup(base, quote, date)
+      return lookup.found ? lookup.rate : null
+    },
+    rateRun: (codes, quote, from, to) => db.rates.lookupRun(codes, quote, from, to),
+    now: () => NOW,
+  })
+  return async (groupId: string, userId: number) =>
+    (await month(
+      new BudgetMonthQuery({
+        actor: { userId, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
+        groupId,
+      }),
+    )).budgets
+}
+
+/**
+ * The Lisbon family's envelopes, as `month` shows them: on envelopes, Eating out alone overspent,
+ * and {@link DEMO_MOVE} out of Food and into Housing.
+ */
+async function expectEnvelopes(sql: postgres.Sql, month: BudgetMonth): Promise<void> {
+  expect(month.method).toBe(BudgetMethod.ENVELOPES)
+  const names = new Map(
+    (await sql<{ id: string; name: string }[]>`
+      SELECT id, name FROM categories WHERE id IN ${sql(month.rows.map((row) => row.categoryId))}
+    `).map((category) => [category.id, category.name]),
+  )
+  const envelope = (name: string) =>
+    month.rows.find((row) => names.get(row.categoryId) === name)?.envelope
+  expect(
+    month.rows.filter((row) => row.envelope!.available! < 0).map((row) =>
+      names.get(row.categoryId)
+    ),
+  ).toEqual([`Eating out`])
+  expect(envelope(DEMO_MOVE.to)?.movedIn).toBe(DEMO_MOVE.amount)
+  expect(envelope(DEMO_MOVE.from)?.movedOut).toBe(DEMO_MOVE.amount)
+}
+
 /** The role, proven time and second factor of the person whose password key names `address`. */
 async function accountOf(sql: postgres.Sql, address: string) {
   const [row] = await sql<{ role: number; provenAt: Date | null; mfa: number }[]>`
@@ -630,38 +688,31 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
       SELECT COUNT(*)::int AS rates FROM exchange_rates
     `
     expect(rates).toBe(fakeRates(NOW).length)
-    // Each household's budgets screen, read as the API reads it, shows one limit near and one over.
-    const db = new AppDbBase({ sql })
-    const month = createBudgetMonthHandler({
-      budgets: db.budget,
-      groups: {
-        roleOf: async (groupId, userId) =>
-          (await db.group.getForMember(groupId, userId))?.role ?? null,
-      },
-      settings: db.householdSettings,
-      ledger: (groupId, currency, from, to) => db.transaction.ledger(groupId, currency, from, to),
-      ledgerMonths: (groupId, currency, from, to) =>
-        db.transaction.ledgerMonths(groupId, currency, from, to),
-      rate: async (base, quote, date) => {
-        const lookup = await db.rates.lookup(base, quote, date)
-        return lookup.found ? lookup.rate : null
-      },
-      rateRun: (codes, quote, from, to) => db.rates.lookupRun(codes, quote, from, to),
-      now: () => NOW,
-    })
-    const budgeted = await sql<{ groupId: string; userId: number }[]>`
-      SELECT b.group_id, MIN(m.user_id) AS user_id FROM budgets b
+    // Each household's budgets screen, read as the API reads it: the Lisbon family's on envelopes,
+    // every other one on limits with one limit near and one over.
+    const month = budgetMonthOf(sql)
+    const budgeted = await sql<{ groupId: string; name: string; userId: number }[]>`
+      SELECT b.group_id, g.name, MIN(m.user_id) AS user_id FROM budgets b
+      JOIN groups g ON g.id = b.group_id
       JOIN group_members m ON m.group_id = b.group_id
-      GROUP BY b.group_id
+      GROUP BY b.group_id, g.name
     `
     expect(budgeted).toHaveLength(data.groups.length)
-    for (const { groupId, userId } of budgeted) {
-      const { budgets } = await month(
-        new BudgetMonthQuery({
-          actor: { userId, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
-          groupId,
-        }),
-      )
+    const methods = await sql<{ name: string; method: number }[]>`
+      SELECT g.name, b.method FROM budget_methods b JOIN groups g ON g.id = b.group_id
+    `
+    expect(methods).toEqual([{ name: `Family in Lisbon`, method: BudgetMethod.ENVELOPES }])
+    const [{ moves }] = await sql<{ moves: number }[]>`
+      SELECT COUNT(*)::int AS moves FROM budget_moves
+    `
+    expect(moves).toBe(1)
+    for (const { groupId, name, userId } of budgeted) {
+      const budgets = await month(groupId, userId)
+      if (name === `Family in Lisbon`) {
+        await expectEnvelopes(sql, budgets)
+        continue
+      }
+      expect(budgets.method).toBe(BudgetMethod.LIMITS)
       const bands = budgets.rows.flatMap((row) =>
         row.source === BudgetLimitSource.OWN ? [row.band] : []
       )
@@ -821,6 +872,21 @@ Deno.test("a visitor who signs up to the demo gets sample groups once and opens 
     expect(statement.records).toBeLessThanOrEqual(STATEMENT_ENTRIES)
     expect(statement.rowCount).toBe(statement.records)
     expect(statement.savedCount).toBe(statement.records)
+    // The Lisbon family, where the visitor edits, budgets by envelopes with one move; their own
+    // household and the one they view keep limits.
+    const month = budgetMonthOf(sql)
+    const sampleGroups = await sql<{ id: string; name: string }[]>`
+      SELECT g.id, g.name FROM groups g JOIN group_members m ON m.group_id = g.id
+      WHERE m.user_id = ${userId} AND g.name <> 'Personal'
+    `
+    expect(sampleGroups).toHaveLength(sample.length)
+    for (const group of sampleGroups) {
+      const budgets = await month(group.id, userId)
+      if (group.name === `Family in Lisbon`) await expectEnvelopes(sql, budgets)
+      else expect(budgets.method).toBe(BudgetMethod.LIMITS)
+    }
+    expect(sampleGroups.map((group) => group.name)).toContain(`Family in Lisbon`)
+    expect(sampleGroups.map((group) => group.name)).toContain(owned.name)
 
     // A retried job and a second sign-in add nothing.
     const before = await count(sql)

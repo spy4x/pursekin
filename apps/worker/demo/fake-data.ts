@@ -6,6 +6,7 @@ import type { TagColor } from "@domain/tags"
 import { AccountKind } from "@domain/accounts"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { TransactionKind } from "@domain/transactions"
+import { BudgetMethod } from "@domain/budgets"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import { isoDateInTz, zonedDateTime } from "@spy4x/time/tz"
 import recordedEcbRates from "../../../libs/server/money/fixtures/frankfurter-saturday-ecb.json" with {
@@ -199,12 +200,27 @@ export interface FakeTransfer {
   ago: number
 }
 
-/** One monthly limit of a demo household, from the current month on. */
+/**
+ * One monthly limit of a demo household from the current month on, or under envelopes what it
+ * assigns to the envelope this month.
+ */
 export interface FakeBudget {
   /** The expense category, by its name. */
   category: string
   /** Above zero, in `currency`'s smallest unit. */
   amount: number
+  currency: string
+  author: FakeMember
+}
+
+/** Money an envelope household moves between two envelopes in the current month. */
+export interface FakeBudgetMove {
+  /** The expense categories, by their names. */
+  from: string
+  to: string
+  /** Above zero, in `currency`'s smallest unit. */
+  amount: number
+  /** The household's main currency. */
   currency: string
   author: FakeMember
 }
@@ -248,8 +264,15 @@ export interface FakeGroup {
   entries: FakeEntry[]
   /** The household's transfers between its accounts, oldest first. */
   transfers: FakeTransfer[]
-  /** The household's monthly limits, each starting in the current month ({@link withBudgets}). */
+  /** How the household budgets from the current month on. */
+  method: BudgetMethod
+  /**
+   * The household's monthly limits, each starting in the current month, or under envelopes what
+   * it assigns this month ({@link withBudgets}).
+   */
   budgets: FakeBudget[]
+  /** Under envelopes, the moves between envelopes this month ({@link withBudgets}). */
+  moves: FakeBudgetMove[]
   /** The household's repeating entries ({@link withRecurring}). */
   recurring: FakeRecurringRule[]
   notes: FakeNote[]
@@ -708,7 +731,9 @@ function fakeGroup(
     categories,
     entries: [],
     transfers: [],
+    method: theme.envelopes ? BudgetMethod.ENVELOPES : BudgetMethod.LIMITS,
     budgets: [],
+    moves: [],
     recurring: [],
     notes,
     invitations,
@@ -772,6 +797,7 @@ export function withStandIns(
       author: as(transfer.author, writer),
     })),
     budgets: group.budgets.map((budget) => ({ ...budget, author: as(budget.author, writer) })),
+    moves: group.moves.map((move) => ({ ...move, author: as(move.author, writer) })),
     recurring: group.recurring.map((rule) => ({ ...rule, author: as(rule.author, writer) })),
     notes: group.notes.map((note) => ({
       ...note,
@@ -1356,6 +1382,26 @@ export const DEMO_OVER = {
 } as const
 
 /**
+ * The euros an envelope household assigns this month besides {@link DEMO_NEAR}'s and
+ * {@link DEMO_OVER}'s envelopes, so only Eating out is overspent. Groceries and Transport cover
+ * the most a calendar month can spend on them: 2 x 6 x 95.00 = 1,140.00 euros of groceries and
+ * 2 x 25.00 dollars of taxis, with the dong left out (the ECB does not quote it). Food's own
+ * envelope spends nothing and gives {@link DEMO_MOVE} away.
+ */
+export const DEMO_ENVELOPES = [
+  { category: `Food`, amount: 200_00 },
+  { category: `Groceries`, amount: 1_300_00 },
+  { category: `Transport`, amount: 100_00 },
+] as const
+
+/**
+ * The envelope household's one move this month: euros Food's own envelope does not need, into
+ * Housing, never into Eating out, which stays overspent. The demo never changes a household's
+ * main currency from the euro.
+ */
+export const DEMO_MOVE = { from: `Food`, to: `Housing`, amount: 100_00, currency: `EUR` } as const
+
+/**
  * `group` with monthly limits from the current month in its time zone: {@link DEMO_NEAR}'s at
  * about 90 % of what it spent this month, {@link DEMO_OVER}'s at about 80 % (spending at 125 %),
  * both in their one account's currency so no rate moves them, and Food's {@link FOOD_LIMIT}. Each
@@ -1363,6 +1409,10 @@ export const DEMO_OVER = {
  * month (just after the 1st, or a young household) gets one, written between the month's start
  * and now and after its account was made, so both bars always have spending. Every draw happens
  * either way, so the month changes no other group's rows.
+ *
+ * A household on envelopes assigns the same near and over amounts, then {@link DEMO_ENVELOPES}
+ * instead of Food's limit, and makes {@link DEMO_MOVE}, so exactly one envelope, Eating out, is
+ * overspent.
  */
 function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
   const authorAt = authorPicker(group)
@@ -1412,9 +1462,14 @@ function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
       currency: currency(DEMO_OVER),
       author,
     },
-    { category: `Food`, amount: FOOD_LIMIT, currency: `EUR`, author },
   ]
-  return { ...group, entries: entries.sort((a, b) => b.ago - a.ago), budgets }
+  const sorted = entries.sort((a, b) => b.ago - a.ago)
+  if (group.method === BudgetMethod.LIMITS) {
+    budgets.push({ category: `Food`, amount: FOOD_LIMIT, currency: `EUR`, author })
+    return { ...group, entries: sorted, budgets }
+  }
+  budgets.push(...DEMO_ENVELOPES.map((envelope) => ({ ...envelope, currency: `EUR`, author })))
+  return { ...group, entries: sorted, budgets, moves: [{ ...DEMO_MOVE, author }] }
 }
 
 /** Repeating entries draw from a stream of their own, so adding them moved no other fake row. */
@@ -1482,8 +1537,11 @@ function withRecurring(tools: Tools, group: FakeGroup): FakeGroup {
   return { ...group, recurring }
 }
 
-/** How many working days of exchange rates the demo holds. */
-export const FAKE_RATE_DAYS = 5
+/**
+ * How many working days of exchange rates the demo holds: five weeks, longer than any month, so
+ * every entry of the current month converts, the Lisbon family's dollars of Eating out included.
+ */
+export const FAKE_RATE_DAYS = 25
 
 /**
  * The demo's exchange rates: the ECB's recorded rates of one day (the fixture the rate tests use),
