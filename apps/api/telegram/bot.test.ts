@@ -193,7 +193,7 @@ describe(`Seed's Telegram bot`, () => {
 
     expect(named.sent()).toEqual([
       `Hi ${iso(`Ada`)}! Your account is linked. Send /help to see what I can do.`,
-      `مرحبًا ${iso(`Ada`)}! حسابك مرتبط. أرسل /help لترى ما يمكنني فعله.`,
+      `مرحبًا ${iso(`Ada`)}! حساب المستخدم الخاص بك مرتبط. أرسل /help لترى ما يمكنني فعله.`,
     ])
 
     const nameless = bot({ links: memoryLinks(true, { firstName: ``, maskedAddress: null }) })

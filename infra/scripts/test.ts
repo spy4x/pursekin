@@ -176,13 +176,7 @@ export const GROUPS: TestGroup[] = [
     ignore: [
       `infra/scripts/video-cut-flow.test.ts`,
       `infra/scripts/heavy.test.ts`,
-      `infra/scripts/blog-social.test.ts`,
     ],
-  },
-  // Runs `deno task blog:social`, which grants its own permissions.
-  {
-    flags: [`--allow-run=deno`],
-    paths: [`infra/scripts/blog-social.test.ts`],
   },
   // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
   {

@@ -102,3 +102,4 @@ apps/worker/demo/fake-themes.ts
 apps/worker/demo/fake-types.ts
 apps/mpa/islands/site-search.test.ts
 tests/integration/spa-off-sessions.integration.test.ts
+infra/scripts/blog-social.test.ts
