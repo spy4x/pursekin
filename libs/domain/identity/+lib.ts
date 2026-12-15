@@ -86,11 +86,15 @@ export type UserUpdate = typeof userUpdateSchema.infer
 
 /**
  * One part of a person's name as the profile form sends it: 1 to {@link NAME_MAX_LENGTH}
- * characters, none of them one Postgres cannot store (NUL, half of a surrogate pair), which would
- * answer 500 instead of 400.
+ * characters on one line. It refuses what a one-line name shown in lists and mails must not hold
+ * (`hasUnsafeTextCharacters`: line breaks, tabs, other control and bidi characters, a few
+ * invisibles) and what Postgres cannot store (`hasUnstorableTextCharacters`: NUL, half of a
+ * surrogate pair, which would answer 500 instead of 400). Names stored before this rule stay as
+ * they are.
  */
 const profileName = type(`1 <= string <= ${NAME_MAX_LENGTH}`).narrow((value, ctx) =>
-  !hasUnstorableTextCharacters(value) || ctx.mustBe("free of NUL and broken characters")
+  !(hasUnsafeTextCharacters(value) || hasUnstorableTextCharacters(value)) ||
+  ctx.mustBe("one line with no hidden characters")
 )
 
 /** The body of a profile edit, over REST and the socket: the only request that writes the names. */
@@ -147,6 +151,9 @@ const mailLanguageSchema = type({ "language?": "string <= 35" })
  * (`SIGN_UP=invite`) when the request carries no invitation that admits its address.
  */
 export const SIGN_UP_CLOSED = "SIGN_UP_CLOSED"
+
+/** `SIGN_UP`: `open`, anyone may make an account; `invite`, only a person a member invited. */
+export type SignUpMode = `open` | `invite`
 
 /** The English sentence of {@link SIGN_UP_CLOSED}. */
 export const SIGN_UP_CLOSED_MESSAGE = "Sign-up is by invitation on this server."
@@ -691,6 +698,8 @@ export interface WaitingPasswordSignUp {
   email: string
   /** ISO 8601. After this the sign-up no longer works. */
   expiresAt: string
+  /** Three emoji that its code mail shows too, so the person can tell that mail from others. */
+  label: string
 }
 
 /** What `GET /api/auth/password/sign-up` answers: the sign-up that waits, or `null`. */

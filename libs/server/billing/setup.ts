@@ -8,6 +8,7 @@ import {
   type Refund,
   RefundStatus,
   type Subscription,
+  type SubscriptionEvent,
   SubscriptionStatus,
 } from "@spy4x/billing"
 import { DEFAULT_GRACE_DAYS, findPlan, PAID_PLANS, type Plan, PRO_PLAN_ID } from "@domain/billing"
@@ -57,6 +58,8 @@ export interface BillingSetup {
   graceDays: number
   /** Whether starting a trial asks for a card (`BILLING_TRIAL_REQUIRES_CARD`, default true). */
   trialRequiresCard: boolean
+  /** Whether checkout takes a promotion code (`BILLING_PROMOTION_CODES`, default false). */
+  promotionCodes: boolean
 }
 
 /** What a process asks of {@link readBillingSetup}. */
@@ -94,7 +97,8 @@ export const MAX_GRACE_DAYS = 90
 /**
  * Reads `BILLING_PROVIDER` (`stripe`, `fake` or `off`) and builds the provider,
  * `BILLING_GRACE_DAYS`, a whole number of days from 0 to {@link MAX_GRACE_DAYS} (unset:
- * {@link DEFAULT_GRACE_DAYS}), and `BILLING_TRIAL_REQUIRES_CARD`, `true` or `false` (unset: true).
+ * {@link DEFAULT_GRACE_DAYS}), `BILLING_TRIAL_REQUIRES_CARD`, `true` or `false` (unset: true), and
+ * `BILLING_PROMOTION_CODES`, `true` or `false` (unset: false).
  *
  * - Unset, it is `fake` in development and `off` in production, so a deployment with no billing
  *   keys starts and keeps every group on the free plan.
@@ -111,6 +115,7 @@ export function readBillingSetup(
 ): BillingSetup {
   const graceDays = readGraceDays(env.get("BILLING_GRACE_DAYS"))
   const trialRequiresCard = readTrialRequiresCard(env.get("BILLING_TRIAL_REQUIRES_CARD"))
+  const promotionCodes = readPromotionCodes(env.get("BILLING_PROMOTION_CODES"))
   const chosen = env.get("BILLING_PROVIDER") ?? (appEnv === "dev" ? "fake" : "off")
   switch (chosen) {
     case "off":
@@ -120,6 +125,7 @@ export function readBillingSetup(
         dashboardUrl: null,
         graceDays,
         trialRequiresCard,
+        promotionCodes,
       }
     case "fake":
       if (appEnv !== "dev") {
@@ -138,6 +144,7 @@ export function readBillingSetup(
         dashboardUrl: null,
         graceDays,
         trialRequiresCard,
+        promotionCodes,
       }
     case "stripe": {
       const yearly = sellsYearly(options.plans ?? PAID_PLANS)
@@ -176,6 +183,7 @@ export function readBillingSetup(
         dashboardUrl: stripeDashboardUrl(env.get("STRIPE_SECRET_KEY")!),
         graceDays,
         trialRequiresCard,
+        promotionCodes,
       }
     }
     default:
@@ -197,6 +205,12 @@ function readTrialRequiresCard(value: string | undefined): boolean {
   if (value === undefined || value === "true") return true
   if (value === "false") return false
   throw new BillingConfigError("BILLING_TRIAL_REQUIRES_CARD must be true or false")
+}
+
+function readPromotionCodes(value: string | undefined): boolean {
+  if (value === undefined || value === "false") return false
+  if (value === "true") return true
+  throw new BillingConfigError("BILLING_PROMOTION_CODES must be true or false")
 }
 
 function readGraceDays(value: string | undefined): number {
@@ -243,6 +257,10 @@ function planRefs(proPriceId: string, proYearlyPriceId: string | null): PlanRef[
  * currency from `catalog`, refundable once per provider, and the subscription changes are only
  * answered. A retried refund with the same idempotency key answers the same refund. It bills Pro
  * monthly on `proPriceId` and yearly on `proYearlyPriceId`.
+ *
+ * It holds Stripe's current state: a subscription read answers the subscription of the newest
+ * verified event for it (by `occurredAt`, a tie going to the later delivery), and one on the Pro
+ * plan for a subscription no event named.
  */
 export function createFakeBilling(
   proPriceId: string,
@@ -263,6 +281,7 @@ export function createFakeBilling(
   const refunds = new Map<string, Refund>()
   const refunded = new Set<string>()
   const amounts = new Map<string, number>()
+  const latest = new Map<string, SubscriptionEvent>()
   const paymentIdOf = (subscriptionId: string) => `pi_fake_${subscriptionId}`
   const answered = (
     subscriptionId: string,
@@ -317,6 +336,13 @@ export function createFakeBilling(
           reference: null,
         },
       })
+    },
+    // Stripe's current state: the subscription of the newest event seen, else one on the Pro plan.
+    readSubscription(request) {
+      const seen = latest.get(request.subscriptionId)
+      return seen
+        ? Promise.resolve({ ok: true, value: seen.subscription })
+        : answered(request.subscriptionId, {})
     },
     createPortalSession(request) {
       return Promise.resolve({
@@ -379,6 +405,15 @@ export function createFakeBilling(
       answered(request.subscriptionId, { status: SubscriptionStatus.Canceled }),
     setCancelAtPeriodEnd: (request) =>
       answered(request.subscriptionId, { cancelAtPeriodEnd: request.cancelAtPeriodEnd }),
-    parseEvent: (rawBody, headers) => stripe.parseEvent(rawBody, headers),
+    async parseEvent(rawBody, headers) {
+      const parsed = await stripe.parseEvent(rawBody, headers)
+      const event = parsed.ok ? parsed.event : null
+      if (event && "subscription" in event) {
+        const seen = latest.get(event.subscription.id)
+        // A tie goes to the later delivery.
+        if (!seen || seen.occurredAt <= event.occurredAt) latest.set(event.subscription.id, event)
+      }
+      return parsed
+    },
   }
 }

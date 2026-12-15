@@ -11,6 +11,7 @@ import {
 } from "@domain/blog"
 import { CATALOG_INDEXNOW_JOB } from "@domain/catalog"
 import { BILLING_NOTICE_JOBS } from "../billing/billing-notices.ts"
+import { GIFT_ENDING_MAIL_JOB, GIFT_ENDINGS_JOB } from "../billing/billing-gifts.ts"
 import { SEAT_SYNC_JOB } from "../billing/seat-sync.ts"
 import {
   ACCOUNT_DELETION_MAIL_JOB,
@@ -34,6 +35,7 @@ import { SIGN_IN_CODE_MAIL_JOB } from "./sign-in-code-mail.ts"
 import { STARTER_DATA_JOB } from "./starter-data.ts"
 import { IMAGE_PROCESS_JOB, IMAGE_WIDTHS_JOB } from "../files/images.ts"
 import { TELEGRAM_NOTIFICATION_JOB } from "./telegram-notification.ts"
+import { WEEKLY_DIGEST_MAIL_JOB, WEEKLY_DIGEST_SCHEDULE_JOB } from "./weekly-digest-mail.ts"
 import { IMPORT_COMMIT_JOB, IMPORT_READ_JOB } from "../imports/postgres-import-repository.ts"
 import {
   SUBSCRIBER_CONFIRM_MAIL_JOB,
@@ -64,7 +66,11 @@ const QUEUED_KINDS = [
   DATA_EXPORT_MAIL_JOB,
   DATA_EXPORT_EXPIRE_JOB,
   TELEGRAM_NOTIFICATION_JOB,
+  WEEKLY_DIGEST_SCHEDULE_JOB,
+  WEEKLY_DIGEST_MAIL_JOB,
   ...Object.values(BILLING_NOTICE_JOBS),
+  GIFT_ENDINGS_JOB,
+  GIFT_ENDING_MAIL_JOB,
   SUBSCRIBER_CONFIRM_MAIL_JOB,
   SUBSCRIBER_WELCOME_MAIL_JOB,
   SUBSCRIBER_SEND_ISSUE_JOB,
@@ -100,14 +106,16 @@ describe(`job registry`, () => {
     }
   })
 
-  it(`repeats the nightly cleanup at 03:00 UTC, the exchange rates at 16:00 UTC, the past rates and the sharing results hourly, and the repeating entries every hour`, () => {
+  it(`repeats the nightly cleanup at 03:00 UTC, the gift endings at 03:30 UTC, the exchange rates at 16:00 UTC, the past rates, the sharing results and the weekly digest queue hourly, and the repeating entries every hour`, () => {
     expect(repeatSchedules(JOBS)).toEqual({
       repeatEveryMs: { [RECURRING_ENTRIES_JOB]: 60 * 60_000 },
       repeatCron: {
         [OUTBOX_CLEANUP_JOB]: `0 3 * * *`,
+        [GIFT_ENDINGS_JOB]: `30 3 * * *`,
         [RATES_FETCH_JOB]: `0 16 * * *`,
         [RATES_BACKFILL_JOB]: `41 * * * *`,
         [BLOG_SHARE_RESULTS_JOB]: `17 * * * *`,
+        [WEEKLY_DIGEST_SCHEDULE_JOB]: `5 * * * *`,
       },
     })
     expect(describeRepeat({ cron: `17 * * * *` })).toBe(`Every hour at minute 17`)

@@ -71,6 +71,10 @@ export const SPA_ROUTES = {
   // Before the rule's page, or "new" would be read as a rule's id.
   "/recurring/new": { open: false, title: "RecurringEditor.new" },
   "/recurring/:ruleId": { open: false, title: "RecurringEditor.title" },
+  "/goals": { open: false, title: "Goals.title" },
+  // Before the goal's page, or "new" would be read as a goal's id.
+  "/goals/new": { open: false, title: "GoalEditor.new" },
+  "/goals/:goalId": { open: false, title: "GoalEditor.title" },
   "/tags": { open: false, title: "Tags.title" },
   // Before the tag's page, or "new" would be read as a tag's id.
   "/tags/new": { open: false, title: "TagEditor.new" },
@@ -101,13 +105,12 @@ export type SpaRoutePath = keyof typeof SPA_ROUTES
 export const SPA_ROUTE_PATHS = Object.keys(SPA_ROUTES) as SpaRoutePath[]
 
 /**
- * Whether `path` is a page of the notes example: the notes, a group's old notes links and the new
- * API token page, since the personal-token API serves the notes only. They are not routed when the
- * product turns the notes off (`SPA_NOTES=false`). The tags stay: a product tags its own records.
+ * Whether `path` is a page of the notes example: the notes and a group's old notes links. They are
+ * not routed when the product turns the notes off (`SPA_NOTES=false`). The tags stay, as a product
+ * tags its own records, and so does the new API token page, as the token API serves its routes.
  */
 export function isNotesRoute(path: SpaRoutePath): boolean {
-  return [`notes`, `tokens`].includes(section(path)) ||
-    path.startsWith(`/groups/:groupId/notes`)
+  return section(path) === `notes` || path.startsWith(`/groups/:groupId/notes`)
 }
 
 /** The routes the router tries, in order: with `notes` off, none of {@link isNotesRoute}. */

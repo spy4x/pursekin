@@ -153,8 +153,8 @@ and `VM_REMOTE_WRITE_URL` and `VLOGS_URL` are empty. Compose then runs the shipp
 VictoriaMetrics, VictoriaLogs, Grafana, vmalert and Alertmanager, and vmagent and Vector send to
 them. Grafana is on
 `127.0.0.1:3000` of the machine, with no public address (docs/operator-access.md, "Admin consoles"; user
-`admin`, password `GRAFANA_PASS`), with both data sources already there
-(`infra/configs/grafana-datasources.yml`); it downloads the VictoriaLogs data source plugin, at the
+`admin`, password: the value of `GRAFANA_PASS` in the env file), with both data sources already
+there (`infra/configs/grafana-datasources.yml`); it downloads the VictoriaLogs data source plugin, at the
 version pinned in the Compose file, at its first start. Both databases keep 14 days, under
 `.volumes/victoriametrics` and `.volumes/victorialogs`.
 
@@ -486,7 +486,8 @@ baked into the build; the container writes them to `/config.json` when it starts
   `SPA_REALTIME` as `realtime` and `SPA_OFFLINE` as `offline`; `docs/offline.md`, "Switching a
   module off"; the notes example's `SPA_NOTES` as `notes`; `docs/start-a-product.md`;
   `SPA_FILES` as `files`, set from `FILES`; `docs/files.md`; and `SPA_DEMO` as `demo`, set from
-  `DEMO_MODE`; `docs/demo.md`). Anything else in the container's
+  `DEMO_MODE`; `docs/demo.md`; and `SPA_SIGN_UP` as `signUp`, set from `SIGN_UP`;
+  `docs/deploy.md`, "Who may sign up"). Anything else in the container's
   environment is ignored. The file goes to every visitor's browser, so list a public
   value only; `tests/spa-runtime-config.test.ts` fails if a name looks like a secret.
 - **Start-up:** nginx's entrypoint runs `apps/spa/runtime-config.sh`, which writes

@@ -66,6 +66,13 @@ export const RECURRING_PATHS = {
   rule: (ruleId: string) => `/recurring/${ruleId}`,
 } as const
 
+/** The savings goals of the person's selected household. */
+export const GOAL_PATHS = {
+  list: "/goals",
+  new: "/goals/new",
+  goal: (goalId: string) => `/goals/${goalId}`,
+} as const
+
 /** The pages of a household's accounts, in the person's selected group. */
 /** The transaction pages. `?next=` on the create page names the page to return to after a save. */
 export const TRANSACTION_PATHS = {
@@ -203,17 +210,9 @@ export const PROFILE_SECTIONS = [
 /** One section of the profile, the last part of its address. */
 export type ProfileSectionId = typeof PROFILE_SECTIONS[number]
 
-/**
- * The profile's sections the app shows: with the notes example off (`notes` false), no API tokens,
- * since the personal-token API serves the notes only and is not mounted then.
- */
-export function profileSections(notes = true): readonly ProfileSectionId[] {
-  return notes ? PROFILE_SECTIONS : PROFILE_SECTIONS.filter((id) => id !== `api-tokens`)
-}
-
-/** Whether `value` names a section of the profile the app shows, with the notes on or off. */
-export function isProfileSection(value: string, notes = true): value is ProfileSectionId {
-  return (profileSections(notes) as readonly string[]).includes(value)
+/** Whether `value` names a section of the profile. */
+export function isProfileSection(value: string): value is ProfileSectionId {
+  return (PROFILE_SECTIONS as readonly string[]).includes(value)
 }
 
 /** Where each section of the profile lives: `/profile/<section>`. */
@@ -260,6 +259,20 @@ export function isInvitationPath(path: string | null): boolean {
   return path?.startsWith(`/invite/`) ?? false
 }
 
+/**
+ * The invitation token in `next` (a checked `next`, `/invite/<token>`), which every sign-up sends
+ * as `invitation` so the account joins the group; `null` when `next` is no invitation's page.
+ */
+export function invitationTokenOf(next: string | null): string | null {
+  if (!isInvitationPath(next)) return null
+  const segment = next!.slice(`/invite/`.length).split(/[/?#]/)[0]
+  try {
+    return decodeURIComponent(segment) || null
+  } catch (_malformed) {
+    return null
+  }
+}
+
 /** `path` with `next` as its query, or `path` alone without one. */
 export function withNext(path: string, next: string | null): string {
   return next ? `${path}?${new URLSearchParams({ [NEXT_PARAM]: next })}` : path
@@ -271,6 +284,16 @@ export function withNext(path: string, next: string | null): string {
  */
 export function afterSignIn(next: string | null): string {
   return next ?? SCREEN_PATHS.home
+}
+
+/**
+ * Where a finished sign-up goes: as {@link afterSignIn}, except on an invite-only server after an
+ * invitation link. There the new account already joined the invitation's group, which the server
+ * selected, and the invitation's page would only say it is used up: the app's home opens instead.
+ * An open server ignores the invitation at sign-up, so its page is where the person accepts it.
+ */
+export function afterSignUp(next: string | null, inviteOnly: boolean): string {
+  return inviteOnly && isInvitationPath(next) ? SCREEN_PATHS.home : afterSignIn(next)
 }
 
 /** Where the group overview lives: `/overview` opens the selected group's. */

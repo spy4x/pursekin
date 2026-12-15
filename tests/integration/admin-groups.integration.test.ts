@@ -148,6 +148,57 @@ Deno.test(`the group list searches names and owners, sorts, pages and counts`, a
   })
 })
 
+Deno.test(`the group list and page show a gifted plan over the subscription's, and free once the gift ends`, async () => {
+  await withSchema(async (sql) => {
+    const { repository, owner } = await team(sql)
+    const group = async (name: string) =>
+      (await repository.create({ id: uuidV7(), name }, owner)).group.id
+    const subscribe = (groupId: string, planId: string) =>
+      sql`
+        INSERT INTO subscriptions (group_id, provider_subscription_id, plan_id, status,
+          provider_event_at, provider_event_rank)
+        VALUES (${groupId}, ${`sub_${groupId}`}, ${planId}, ${BillingStatus.Active}, now(), 1)
+      `
+    const gift = (
+      groupId: string,
+      planId: string,
+      ends: { givenAt?: string; endsAt?: string | null; endedAt?: string | null } = {},
+    ) =>
+      sql`
+        INSERT INTO billing_gifts (id, group_id, plan_id, reason, given_by, given_at, ends_at,
+          ended_at)
+        VALUES (
+          ${uuidV7()}, ${groupId}, ${planId}, 'a partner', ${owner},
+          now() - ${ends.givenAt ?? `2 days`}::interval,
+          now() + ${ends.endsAt ?? null}::interval, now() - ${ends.endedAt ?? null}::interval
+        )
+      `
+    const none = await group(`None`)
+    const paying = await group(`Paying`)
+    await subscribe(paying, `pro`)
+    const gifted = await group(`Gifted`)
+    await gift(gifted, `pro`)
+    const expired = await group(`Expired`)
+    await gift(expired, `pro`, { endsAt: `-1 day` })
+    const ended = await group(`Ended`)
+    await gift(ended, `pro`, { endedAt: `1 day` })
+    await subscribe(ended, `team`)
+    const both = await group(`Both`)
+    await gift(both, `pro`, { endsAt: `1 day` })
+    await subscribe(both, `team`)
+    const retired = await group(`Retired`)
+    await gift(retired, `retired`)
+    const rows = adminGroupRows(sql)
+
+    const { groups } = await rows.list(ADMIN_GROUP_NO_FILTER, 50)
+    const planOf = (id: string) => groups.find((row) => row.id === id)?.planId
+
+    expect([none, paying, gifted, expired, ended, both, retired].map(planOf))
+      .toEqual([`free`, `pro`, `pro`, `free`, `team`, `pro`, `free`])
+    expect((await rows.find(gifted))?.group.planId).toBe(`pro`)
+  })
+})
+
 Deno.test(`a group's page carries counts, members, invitations and activity but no content`, async () => {
   await withSchema(async (sql) => {
     const { groupId, owner, admin } = await team(sql)
@@ -421,11 +472,14 @@ Deno.test(`an operator sees a group's files with their names and notes, searches
 
     const files = await rows.files(groupId, every, 25)
     expect(JSON.stringify(files)).not.toContain(SECRET)
-    expect(files?.files.map((file) => [file.id, file.name, file.noteTitle, file.noteDeleted]))
-      .toEqual([
-        [second, `IMG_0001.png`, `Taxes`, true],
-        [first, `Receipt-March.pdf`, `Trip receipts`, false],
-      ])
+    expect(
+      files?.files.map((
+        file,
+      ) => [file.id, file.name, file.kind, file.recordTitle, file.recordDeleted]),
+    ).toEqual([
+      [second, `IMG_0001.png`, `note`, `Taxes`, true],
+      [first, `Receipt-March.pdf`, `note`, `Trip receipts`, false],
+    ])
     expect(files?.files.map((file) => file.uploader?.id)).toEqual([owner, editor])
     expect([files?.total, files?.all, files?.bytes]).toEqual([2, 2, 1000])
     expect((await rows.find(groupId))?.counts).toMatchObject({ files: 2, fileBytes: 1000 })
@@ -488,7 +542,8 @@ Deno.test(`a file is found only through its own group, and an operator's open or
       name: `IMG_0001.png`,
       contentType: `image/png`,
       objectKey: `attachments/${fileId}`,
-      noteId,
+      kind: `note`,
+      recordId: noteId,
     })
 
     const before = (await rows.find(groupId))!

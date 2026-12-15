@@ -11,12 +11,13 @@ export const READ_KEYS = {
   members: (groupId: string) => `members:${groupId}`,
   groupInvitations: (groupId: string) => `invitations:${groupId}`,
   myInvitations: "invitations:mine",
-  notifications: (cursor: string | null) => `notifications:${cursor ?? ""}`,
+  /** The first page only: a later page is read live, so its copies cannot pile up. */
+  notifications: "notifications:",
   unreadCount: "notifications:unread",
-  activity: (groupId: string, cursor: string | null) => `activity:${groupId}:${cursor ?? ""}`,
-  /** One overview widget's answer for one range of days, cut in one zone. */
-  overviewWidget: (groupId: string, widgetId: string, request: string) =>
-    `overview:${groupId}:${widgetId}:${request}`,
+  /** The first page only, as for the notifications. */
+  activity: (groupId: string) => `activity:${groupId}:`,
+  /** One overview widget's last answer, whatever its range: the value names the range it was for. */
+  overviewWidget: (groupId: string, widgetId: string) => `overview:${groupId}:${widgetId}`,
   billing: (groupId: string) => `billing:${groupId}`,
   /** The main currency, latest ECB rates and coin prices with their dates; never fallback rates. */
   householdSettings: (groupId: string) => `household-settings:${groupId}`,
@@ -24,6 +25,9 @@ export const READ_KEYS = {
   categories: (groupId: string) => `categories:${groupId}`,
   /** One month's bars of a household, `YYYY-MM`: each month keeps its own copy. */
   budgets: (groupId: string, month: string) => `budgets:${groupId}:${month}`,
+  /** The household's budgeting method in its current month, with that month's row version. */
+  budgetMethod: (groupId: string) => `budget-method:${groupId}`,
+  goals: (groupId: string) => `goals:${groupId}`,
   apiTokens: "api-tokens",
   devices: "devices",
 } as const

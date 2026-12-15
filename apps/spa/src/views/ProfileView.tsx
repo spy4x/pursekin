@@ -49,6 +49,7 @@ import {
   authPasswordSetSchema,
   emailToVerify,
   hasPasswordAddress,
+  NAME_MAX_LENGTH,
   OAUTH_NOTICE_PARAM,
   oauthNotice,
   UserMFAStatus,
@@ -88,6 +89,8 @@ const NO_EMAIL_VALUES: EmailValues = { code: "", email: "", password: "" }
 const NO_EMAIL_MESSAGES: EmailMessages = { verify: null, send: null, change: null }
 const NO_DELETE_ERRORS: AccountDeleteErrors = { form: null }
 const CODE_MISSING = `ProfileView.codeMissing`
+/** Shown under a refused first or last name: empty, too long or holding a hidden character. */
+const NAME_INVALID = `ProfileView.nameInvalid`
 
 /** Adding a passkey needs the server: the card says so while the device is offline. */
 const network = createOnlineStatus()
@@ -109,10 +112,10 @@ const PROFILE_ANCHORS: ReadonlyMap<string, boolean> = new Map([
  * Wires `ProfileScreen` to this app's session store, the auth calls, the e-mail store and the push
  * endpoints, for `/profile` and `/profile/<section>`. Holds what the user types, what is in flight
  * and what failed; the screen only draws it. An address with no such section goes back to
- * `/profile`, and so does `/profile/api-tokens` with the notes off.
+ * `/profile`.
  */
 export function ProfileView({ section }: { section?: string }) {
-  if (section !== undefined && !isProfileSection(section, notesOn())) {
+  if (section !== undefined && !isProfileSection(section)) {
     return <Redirect to={SCREEN_PATHS.profile} replace />
   }
   return <ProfileSections section={section} />
@@ -221,8 +224,7 @@ function ProfileSections({ section }: { section?: ProfileSectionId }) {
     }, pushUnavailable)
     void loadDevices()
     void methods.load()
-    // With the notes off the personal-token API is not mounted: nothing to read.
-    if (notesOn()) void tokens.load()
+    void tokens.load()
     // With files off the export answers `FILES_OFF`: its row is not drawn, so nothing to read.
     if (filesOn()) void dataExport.load()
     void telegram.load()
@@ -358,7 +360,11 @@ function ProfileSections({ section }: { section?: ProfileSectionId }) {
   const submitProfile = async () => {
     setProfileError(null)
     const { firstName, lastName } = values
-    if (!fieldsPass(refusedFields(userProfileBaseSchema, { firstName, lastName }))) return
+    const refused = refusedFields(userProfileBaseSchema, { firstName, lastName })
+    // The schema's message is English; each refused name gets the translated one instead.
+    const nameInvalid = t.t(NAME_INVALID, { max: NAME_MAX_LENGTH })
+    if (refused) { for (const field of Object.keys(refused)) refused[field] = nameInvalid }
+    if (!fieldsPass(refused)) return
     setBusyProfile(true)
     const result = await profileStore.saveProfile(values.firstName, values.lastName)
     setBusyProfile(false)
@@ -749,7 +755,6 @@ function ProfileSections({ section }: { section?: ProfileSectionId }) {
         onEnd: (id) => void endDevices(() => endSession(id), t.t(`ProfileView.deviceSignedOut`)),
         onEndOthers: () => void endDevices(endOtherSessions, t.t(`ProfileView.othersSignedOut`)),
       }}
-      notes={notesOn()}
       apiTokens={{
         tokens: tokens.tokens.value,
         savedAt: tokens.savedAt.value,

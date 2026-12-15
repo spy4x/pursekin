@@ -34,6 +34,7 @@ import {
 } from "./group-members.tsx"
 import { groupLabel, GroupMark } from "./group-appearance.tsx"
 import { GroupPicker } from "./group-picker.tsx"
+import { FORM_WIDTH } from "./tag-editor-screen.tsx"
 import {
   EMPTY_GROUP_DRAFT,
   type GroupDialog,
@@ -1031,6 +1032,22 @@ describe("GroupEditorScreen tabs", () => {
     for (const role of [GroupRole.OWNER, GroupRole.VIEWER]) {
       await mount(<GroupEditorScreen {...defaults} group={{ ...team, role }} settings={settings} />)
       expect(has("[role=tabpanel] [data-e2e=product-settings]")).toBe(true)
+      // Seed sizes the slot to the form and keeps one section gap above it, so a product adds
+      // no classes of its own.
+      const slot = find("[data-e2e=group-product-settings]")
+      expect(slot.classList.contains(FORM_WIDTH)).toBe(true)
+      expect(slot.parentElement!.classList.contains("gap-8")).toBe(true)
+      expect(slot.parentElement!.classList.contains("flex-col")).toBe(true)
+      await rerender(<GroupEditorScreen {...defaults} group={{ ...team, role }} />)
+      expect(has("[data-e2e=group-product-settings]")).toBe(false)
+      if (role === GroupRole.OWNER) {
+        // Offline, the notice stays right above the form: the section gap is the slot's alone.
+        await rerender(
+          <GroupEditorScreen {...defaults} group={{ ...team, role }} settings={settings} offline />,
+        )
+        const notice = find("[data-e2e=group-offline]")
+        expect(notice.parentElement!.classList.contains("gap-8")).toBe(false)
+      }
       await rerender(
         <GroupEditorScreen
           {...defaults}
@@ -1425,6 +1442,29 @@ describe("InviteForm", () => {
     ])
     expect(await submit("[data-e2e=invitation-create]")).toBe(true)
     expect(create.calls).toHaveLength(1)
+  })
+
+  it("keeps a cleared number field empty rather than 0, and creates nothing until it is filled", async () => {
+    const drafts = spy<[InvitationDraft]>()
+    const create = spy<[]>()
+    await mount(<InviteForm {...defaults} onDraftChange={drafts.fn} onCreate={create.fn} />)
+    await type("[data-e2e=invitation-uses]", "")
+    await type("[data-e2e=invitation-days]", "")
+    expect(drafts.calls).toEqual([
+      [{ ...EMPTY_INVITATION_DRAFT, maxUses: null }],
+      [{ ...EMPTY_INVITATION_DRAFT, expiresInDays: null }],
+    ])
+    const cleared = { ...EMPTY_INVITATION_DRAFT, maxUses: null, expiresInDays: null }
+    await rerender(<InviteForm {...defaults} draft={cleared} onCreate={create.fn} />)
+    const uses = find<HTMLInputElement>("[data-e2e=invitation-uses]")
+    const days = find<HTMLInputElement>("[data-e2e=invitation-days]")
+    expect([uses.value, days.value]).toEqual(["", ""])
+    expect([uses.validity.valueMissing, days.validity.valueMissing]).toEqual([true, true])
+    await act(async () => {
+      uses.closest("form")!.requestSubmit()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(create.calls).toEqual([])
   })
 
   it("offers to mail the link only once an address is typed", async () => {
@@ -2590,6 +2630,7 @@ describe("the group screens in the en-XA pseudo-language", () => {
         summary: {
           name: `Family`,
           parts: [{ kind: `notes`, count: 3, one: `note`, other: `notes` }],
+          skipped: [],
         },
       },
       {

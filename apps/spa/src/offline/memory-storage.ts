@@ -18,7 +18,7 @@ import type { TransferPayload, TransfersCache } from "./transfers-cache.ts"
 export interface MemoryDevice {
   /** The read copies, by key. */
   reads: Map<string, { value: unknown; savedAt: number }>
-  /** The changes copy: every group's notes and tags and their cursors. */
+  /** The changes copy: every group's rows of every kind and their cursors. */
   copy: ChangesCopy<ChangesRows>
   /** The copy's notes, as the layer reads them. */
   notes: NotesCache

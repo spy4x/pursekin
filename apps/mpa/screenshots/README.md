@@ -19,6 +19,15 @@ is committed: the website serves the files, nothing builds them at deploy time.
 2. Have `cwebp` (libwebp), `magick` (ImageMagick 7) and `tar` on the `PATH`.
 3. From `apps/mpa`: `deno task screenshots`.
    `deno task screenshots --og-only` renders only the social cards, from the shots already there.
+   `deno task screenshots --play` makes only Google Play's six phone screenshots, in light, on a
+   432×768 phone at device scale 2.5, with dates as dd/mm/yyyy, as 1080×1920 PNGs in `docs/pursekin/google-play/`
+   ([google-play.md](../../../docs/pursekin/google-play.md)).
+   `deno task screenshots --app-store` makes the same six screens for the App Store, in light, with
+   dates as dd/mm/yyyy and the iOS app's user agent, so no Billing tab or price shows: on a 440×956
+   and a 402×874 iPhone at device scale 3 (1320×2868 and 1206×2622) and a 1032×1376 iPad at device
+   scale 2 (2064×2752), as PNGs in `docs/pursekin/app-store/`
+   ([app-store.md](../../../docs/pursekin/app-store.md)). Both store modes skip the install offer,
+   as after its first "Not now".
 4. Look at every picture before you commit it.
 
 A screen that fails is listed at the end and the run exits 1; the others are still written.
@@ -63,7 +72,7 @@ is measured from the dialog, so only its height in `features-data.tsx` is writte
 ## Feature loops
 
 `loops.ts` (`deno task loops`, or `deno task loops offline` for one) records the three silent
-loops the feature pages and the home page play: realtime sync, offline editing and the keyboard
+loops `/features` and the live sync page play: realtime sync, offline editing and the keyboard
 shortcuts, once, in the light theme, which the site shows in both of its themes. It needs the same
 running stack, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
 

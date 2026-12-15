@@ -7,7 +7,8 @@ treats the server as unreachable.
 
 ## The pieces
 
-All of the layer lives in `apps/spa/src/offline/`. The queue, its rules and the read cache come
+Most of the layer lives in `apps/spa/src/offline/`; the table names the few files beside it, in
+`apps/spa/src/`. The queue, its rules and the read cache come
 from the shared library `@spy4x/realtime`.
 
 | Piece                         | What it does                                                                                |
@@ -19,7 +20,7 @@ from the shared library `@spy4x/realtime`.
 | `offline/transactions-collection.ts` | The same for a household's entries (transactions).                                  |
 | `offline/transfers-collection.ts` | The same for a household's transfers.                                               |
 | `offline/recurring-rules.ts`  | The device copy of a household's repeating rules. They are level 2, so they have no queue.  |
-| `offline/OfflineStatus.tsx`   | The sync line (offline, waiting, syncing, failed with Retry) and the conflict chooser.      |
+| `offline/OfflineStatus.tsx`   | The sync line, the conflict chooser, and a line per other group with conflicts.             |
 | `state/read-keys.ts`          | The key of every offline-readable list in the read cache.                                   |
 | `modules.ts`                  | The composition root: decides which modules run, and remembers who was signed in.           |
 | `sw.ts`, `sw-options.ts`      | The service worker that caches the app's files ([the app shell](offline-app-shell.md)).     |
@@ -101,6 +102,11 @@ answers from the copy.
 - **Refusals.** A pull the server refuses (the person left, or the group is gone) deletes that
   group's copy. An unreachable server leaves the copy as it is.
 - **Tabs.** One pull at a time across the browser's tabs (`navigator.locks`).
+- **Tags the copy does not hold.** A note or an entry is read with only the tags the copy holds,
+  so a deleted tag never shows. A tag another device just made may not have arrived yet, so an
+  offline edit of a note or an entry sends the tags the person picked plus those hidden ones, as
+  long as the total stays within the tag limit (20): the edit never takes off a tag the person
+  could not see. The server ignores the id of a tag that was really deleted.
 
 Without the layer, the notes store pages the REST list (`/api/groups/:groupId/notes`) instead.
 
@@ -120,6 +126,9 @@ server only: a device lists a rule's dates from today on, so it shows the same. 
 SPA keeps them next to the transfers, oldest first, as the server lists them. Rules are level 2:
 their writes go to the server only, and the rule a write answers with is put in the copy
 (`offline/recurring-rules.ts`).
+
+Savings goals come the same way: live ones in `upserts.goals`, a deleted one as a tombstone of kind
+`goals`. The SPA does not keep them yet, so the pull leaves them out on the device.
 
 ## Which answers count as "unreachable"
 

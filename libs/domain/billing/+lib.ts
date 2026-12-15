@@ -42,8 +42,8 @@ export type FeatureKey =
  * - `maxMembers`: members of the group, the owner included. Creating an invitation and accepting
  *   one count against it; a pending invitation takes no seat.
  * - `maxNotes`: notes in the group that are not deleted.
- * - `maxAttachments`: files attached to the group's notes, deleted notes' files included until the
- *   notes are purged.
+ * - `maxAttachments`: files attached to the group's records of every attachment kind (its notes
+ *   and any kind a product adds), deleted records' files included until the records are purged.
  * - `storageBytes`: bytes of those files.
  * - `maxAccounts`: Pursekin's money accounts in the household that are not deleted, archived ones
  *   included. Pursekin sells it at 0 or with no cap: a household without a paid plan adds no
@@ -89,13 +89,13 @@ export const UNLIMITED: Entitlements = {
 }
 
 /**
- * The rules for one file and one note: the largest file, and how many files one note holds. They
- * hold with billing off too: they protect the store and the note page, they are not what a plan
- * sells. A plan may raise them.
+ * The rules for one file and one record of any attachment kind: the largest file, and how many
+ * files one record (a note) holds. They hold with billing off too: they protect the store and the
+ * record's page, they are not what a plan sells. A plan may raise them.
  */
 export interface AttachmentRules {
   maxFileBytes: number
-  maxPerNote: number
+  maxPerRecord: number
 }
 
 /** What a command needs from the group's plan: a feature it includes, or room under a cap. */
@@ -175,7 +175,7 @@ export const PLANS: readonly Plan[] = [
         maxRecurringRules: 0,
       },
     },
-    attachments: { maxFileBytes: 2 * 1024 * 1024, maxPerNote: 10 },
+    attachments: { maxFileBytes: 2 * 1024 * 1024, maxPerRecord: 10 },
     trialDays: 0,
     perSeat: false,
   },
@@ -207,7 +207,7 @@ export const PLANS: readonly Plan[] = [
         maxRecurringRules: null,
       },
     },
-    attachments: { maxFileBytes: 2 * 1024 * 1024, maxPerNote: 10 },
+    attachments: { maxFileBytes: 2 * 1024 * 1024, maxPerRecord: 10 },
     trialDays: 0,
     perSeat: false,
     refundDays: 30,
@@ -370,18 +370,42 @@ export function graceEndsAt(subscription: StoredSubscription, graceDays: number)
 }
 
 /**
- * The plan a group is on at `now`: the subscription's plan while it is trialing or active, or past
- * due for less than `graceDays`, and only until {@link accessEndsAt}; else the free plan. Nothing is
- * deleted when the grace ends; the group only gets the free plan's entitlements, and a payment that
- * makes it active brings the plan back. `plans` is the catalog, {@link PLANS} unless a test passes
- * its own.
+ * A paid plan an operator gave a group free, as stored: no provider, no card. The group's one gift
+ * that is not ended, or `null` (`BillingRepository.giftOf`).
+ */
+export interface StoredGift {
+  planId: string
+  /** When the gift stops giving its plan, or `null` for no end. */
+  endsAt: Date | null
+  /** When an operator ended it, or `null`. */
+  endedAt: Date | null
+}
+
+/**
+ * Whether the gift gives its plan at `now`: not ended, and its end date, if any, not reached. Every
+ * read compares the end date with the clock; the daily gift endings job only mails and audits.
+ */
+export function giftIsActive(gift: StoredGift | null, now: Date): gift is StoredGift {
+  return gift !== null && gift.endedAt === null &&
+    (gift.endsAt === null || now.getTime() < gift.endsAt.getTime())
+}
+
+/**
+ * The plan a group is on at `now`. An active gift ({@link giftIsActive}) whose plan is still in the
+ * catalog gives its plan. Otherwise it is the subscription's plan while it is trialing or active,
+ * or past due for less than `graceDays`, and only until {@link accessEndsAt}; else the free plan.
+ * Nothing is deleted when the grace or the gift ends; the group only gets the free plan's
+ * entitlements, and a payment that makes it active brings the plan back. `plans` is the catalog,
+ * {@link PLANS} unless a test passes its own.
  */
 export function effectivePlanId(
   subscription: StoredSubscription | null,
   now: Date,
   graceDays: number,
   plans: readonly Plan[] = PLANS,
+  gift: StoredGift | null = null,
 ): string {
+  if (giftIsActive(gift, now) && findPlan(gift.planId, plans)) return gift.planId
   if (subscription === null || subscription.planId === null) return FREE_PLAN_ID
   const graceEnd = graceEndsAt(subscription, graceDays)
   const paid = PAID_STATUSES.has(subscription.status) ||
@@ -390,6 +414,22 @@ export function effectivePlanId(
   const accessEnd = accessEndsAt(subscription)
   if (accessEnd !== null && now.getTime() >= accessEnd.getTime()) return FREE_PLAN_ID
   return findPlan(subscription.planId, plans) ? subscription.planId : FREE_PLAN_ID
+}
+
+/**
+ * The plan a group is on at `now`, read from the repository: its subscription and its gift, through
+ * {@link effectivePlanId}. Every plan check outside a billing read goes through here, so none can
+ * forget the gift.
+ */
+export async function groupPlanId(
+  billing: Pick<BillingRepository, "get" | "giftOf">,
+  groupId: string,
+  now: Date,
+  graceDays: number,
+  plans: readonly Plan[] = PLANS,
+): Promise<string> {
+  const [subscription, gift] = await Promise.all([billing.get(groupId), billing.giftOf(groupId)])
+  return effectivePlanId(subscription, now, graceDays, plans, gift)
 }
 
 /** Days before the end of a trial that its owner is told it is ending. */
@@ -556,6 +596,17 @@ export interface GroupBilling {
   hasCustomer: boolean
   /** What the group pays per member, while it is billed per member (see {@link isSeatBilled}). */
   seatPrice: SeatPrice | null
+  /**
+   * The gift that gives the group its plan now, or `null`: none, ended, past its end date, its plan
+   * gone from the catalog, or billing off. Every member reads it, like the plan.
+   */
+  gift: GroupGift | null
+}
+
+/** A gift as the billing read shows it: the plan it gives, and when it stops (`null`: never). */
+export interface GroupGift {
+  planId: string
+  endsAt: Date | null
 }
 
 /**
@@ -564,7 +615,8 @@ export interface GroupBilling {
  * `handedOver` is true when the group's provider customer belongs to an owner who has since
  * transferred the group: the subscription then is not the current owner's to manage, so the view
  * offers a checkout instead and gives no notice about it. `plans` is the catalog, {@link PLANS}
- * unless a test passes its own.
+ * unless a test passes its own. `gift` is the group's gift ({@link StoredGift}): while it is active,
+ * `planId` is its plan.
  */
 export function toGroupBilling(
   subscription: StoredSubscription | null,
@@ -576,6 +628,7 @@ export function toGroupBilling(
   members: number,
   handedOver = false,
   plans: readonly Plan[] = PLANS,
+  gift: StoredGift | null = null,
 ): GroupBilling {
   const live = enabled && hasLiveSubscription(subscription) ? subscription : null
   const seatPlan = enabled && isSeatBilled(subscription, plans)
@@ -583,9 +636,10 @@ export function toGroupBilling(
     : null
   const seatPeriod = subscription?.period ?? BillingPeriod.Monthly
   const seatAmount = seatPlan && priceOf(seatPlan, seatPeriod)
+  const giving = enabled && giftIsActive(gift, now) && findPlan(gift.planId, plans) ? gift : null
   return {
     enabled,
-    planId: enabled ? effectivePlanId(subscription, now, graceDays, plans) : FREE_PLAN_ID,
+    planId: enabled ? effectivePlanId(subscription, now, graceDays, plans, gift) : FREE_PLAN_ID,
     status: enabled ? subscription?.status ?? null : null,
     currentPeriodEnd: enabled ? subscription?.currentPeriodEnd ?? null : null,
     cancelAtPeriodEnd: enabled ? subscription?.cancelAtPeriodEnd ?? false : false,
@@ -601,6 +655,7 @@ export function toGroupBilling(
     seatPrice: seatPlan && seatAmount !== null
       ? { seats: members, amount: seatAmount, currency: seatPlan.currency, period: seatPeriod }
       : null,
+    gift: giving && { planId: giving.planId, endsAt: giving.endsAt },
   }
 }
 
@@ -633,6 +688,15 @@ function readSeatPrice(value: unknown): SeatPrice | null | undefined {
   return { seats, amount, currency, period }
 }
 
+function readGift(value: unknown): GroupGift | null | undefined {
+  if (value === null) return null
+  if (typeof value !== "object" || value === undefined) return undefined
+  const { planId, endsAt } = value as Record<string, unknown>
+  const end = jsonDate(endsAt)
+  if (typeof planId !== "string" || end === undefined) return undefined
+  return { planId, endsAt: end }
+}
+
 /** Whether `value` is one of the {@link BillingPeriod} numbers. */
 function isBillingPeriod(value: unknown): value is BillingPeriod {
   return value === BillingPeriod.Monthly || value === BillingPeriod.Yearly
@@ -660,6 +724,7 @@ export function readGroupBilling(value: unknown): GroupBilling | null {
   const trialEnd = jsonDate(billing.trialEnd)
   const notice = readNotice(billing.notice)
   const seatPrice = readSeatPrice(billing.seatPrice)
+  const gift = readGift(billing.gift)
   const period = billing.period
   if (
     typeof enabled !== "boolean" || typeof planId !== "string" ||
@@ -667,7 +732,7 @@ export function readGroupBilling(value: unknown): GroupBilling | null {
     typeof subscribed !== "boolean" || typeof hasCustomer !== "boolean" ||
     !(status === null || (typeof status === "number" && status in BillingStatus)) ||
     currentPeriodEnd === undefined || trialEnd === undefined || notice === undefined ||
-    seatPrice === undefined || !(period === null || isBillingPeriod(period))
+    seatPrice === undefined || gift === undefined || !(period === null || isBillingPeriod(period))
   ) {
     return null
   }
@@ -684,6 +749,7 @@ export function readGroupBilling(value: unknown): GroupBilling | null {
     subscribed,
     hasCustomer,
     seatPrice,
+    gift,
   }
 }
 
@@ -728,6 +794,7 @@ export function longestTrialDays(plans: readonly Plan[] = PLANS): number {
 export type BillingErrorCode =
   | "ALREADY_SUBSCRIBED"
   | "BILLING_DISABLED"
+  | "GIFTED_PLAN"
   | "GROUP_NOT_FOUND"
   | "INVALID_REQUEST"
   | "NO_SUBSCRIPTION"
@@ -967,6 +1034,11 @@ export interface BillingRepository {
   claimTrial(userId: number, groupId: string): Promise<boolean>
   /** The group the person's trial went to, or `null` while it is unused. */
   trialGroupOf(userId: number): Promise<string | null>
+  /**
+   * The group's gift that is not ended (`ended_at` unset), or `null`. One past its end date is
+   * returned too; {@link giftIsActive} decides whether it still gives its plan.
+   */
+  giftOf(groupId: string): Promise<StoredGift | null>
 }
 
 /** The actor's role in a group, or `null` when they are not an active member of an active group. */
@@ -976,3 +1048,4 @@ export interface GroupRoleLookup {
 // #endregion Ports
 
 export * from "./admin.ts"
+export * from "./gift.ts"

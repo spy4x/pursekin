@@ -71,7 +71,6 @@ import {
 import { benchmarkOpen, benchmarkPageActions, demoMode } from "../state/demo.ts"
 import { guestRefusal } from "../state/guest-refusal.ts"
 import { GuestRefusalDialog } from "@ui/guest-profile.tsx"
-import { budgetsMonthKeys } from "./BudgetsView.tsx"
 import { overviewPageActions } from "./OverviewView.tsx"
 import { accountPageActions } from "./AccountEditorView.tsx"
 import { themeStore } from "../state/theme.ts"
@@ -79,6 +78,7 @@ import { install } from "../install.ts"
 import { noteEditorPageActions } from "./NoteEditorView.tsx"
 import { tagEditorPageActions } from "./TagEditorView.tsx"
 import { groupEditorPageActions } from "./GroupEditorView.tsx"
+import { budgetsMonthKeys, budgetsPageActions } from "./BudgetsView.tsx"
 import { useAppText } from "@ui/i18n.ts"
 
 /**
@@ -90,6 +90,7 @@ function actionPages(notes: boolean): ActionPages {
     noteEditor: notes ? noteEditorPageActions.value : null,
     tagEditor: tagEditorPageActions.value,
     groupEditor: groupEditorPageActions.value,
+    budgets: budgetsPageActions.value,
   }
 }
 
@@ -306,8 +307,9 @@ export function AppShell(
     activityGroupId,
     overviewPage: overviewPageActions.value,
     accountPage: accountPageActions.value,
+    budgetsPage: budgetsPageActions.value,
     benchmarkPage: benchmarkPageActions.value !== null,
-    budgetsPage: budgetsMonthKeys.value,
+    budgetsMonthKeys: budgetsMonthKeys.value,
     notes,
   })
   useShortcuts(rows, singleKeys.on.value)

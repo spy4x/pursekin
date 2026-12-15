@@ -149,6 +149,15 @@ const ON_MAIN: readonly string[] = [
   "2027_01_05_0001_recurring_rules_ended.sql",
   "2027_01_05_0002_account_value_date.sql",
   "2027_01_05_0003_bot_entries.sql",
+  "2027_01_06_0001_weekly_digests.sql",
+  "2027_01_06_0002_attachments_any_record.sql",
+  "2027_01_06_0003_billing_gifts.sql",
+  "2027_01_06_0004_import_needs_input.sql",
+  "2027_01_08_0001_import_formats.sql",
+  "2027_01_09_0001_statement_formats_author.sql",
+  "2027_01_10_0001_statement_ai_read.sql",
+  "2027_01_10_0002_billing_gift_endings.sql",
+  "2027_01_10_0003_passkey_backup_eligible.sql",
 ]
 
 // `.no_transaction.sql` is the runner's ending for a statement that cannot run in a transaction.

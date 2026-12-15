@@ -3,6 +3,8 @@ import {
   assertCanReadTransactions,
   assertCanWriteTransactions,
   categoryWidgetResult,
+  monthWidgetDays,
+  monthWidgetResult,
   TRANSACTION_DELETED_LIST_MAX,
   type TransactionCategoryWidgetQuery,
   TransactionCreateCommand,
@@ -13,6 +15,8 @@ import {
   TransactionLatestQuery,
   TransactionLedgerQuery,
   TransactionListDeletedQuery,
+  type TransactionListQuery,
+  type TransactionMonthWidgetQuery,
   type TransactionRepository,
   type TransactionRequestFields,
   TransactionRestoreCommand,
@@ -97,6 +101,8 @@ export function createTransactionCreateHandler(
         groupId: data.groupId,
         id: data.id,
         requestId: data.requestId,
+        // A token is served no rate: its entry in another currency states the amount.
+        convert: data.actor.token === undefined,
         ...await entryFields(dependencies, data.groupId, data),
       },
       data.actor.userId,
@@ -117,6 +123,7 @@ export function createTransactionUpdateHandler(
         id: data.id,
         expectedVersion: data.version,
         requestId: data.requestId,
+        convert: data.actor.token === undefined,
         accountId: data.accountId,
         categoryId: data.categoryId,
         kind: data.kind,
@@ -174,6 +181,26 @@ export function createTransactionGetHandler(
     const transaction = await transactions.get(data.groupId, data.id)
     if (!transaction) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
     return { transaction }
+  }
+}
+
+/**
+ * A page of the household's live entries, for every member who reads. The role is checked first,
+ * so a stranger gets the get's refusal before a filter is even looked at.
+ */
+export function createTransactionListHandler(
+  { transactions, groups }: TransactionHandlerDependencies,
+): QueryHandler<TransactionListQuery> {
+  return async ({ data }) => {
+    assertCanReadTransactions(await groups.roleOf(data.groupId, data.actor.userId))
+    const { from, to } = data.filters
+    // `YYYY-MM-DD` strings sort as the dates they name.
+    if (from !== undefined && to !== undefined && from > to) {
+      throw new TransactionError("INVALID_REQUEST", "The period ends before it starts", {
+        to: { code: "after", values: { rule: from } },
+      })
+    }
+    return await transactions.list(data.groupId, data.filters, data.page)
   }
 }
 
@@ -271,5 +298,34 @@ export function createTransactionCategoryWidgetHandler(
       categories.list(data.groupId),
     ])
     return categoryWidgetResult(ledger, named)
+  }
+}
+
+/**
+ * "Spending so far" on the overview: one ledger per day from the first of last month to today,
+ * through the repository's `ledgerDays`, run into totals by {@link monthWidgetResult}. Today is the
+ * household's (R14), as a new entry's date is, so a member whose device sits in another zone sees
+ * the household's month; the overview's range and zone are checked and otherwise unused. Last
+ * month is drawn only when the household's first entry is dated before this month. A stranger is
+ * told the household does not exist before anything is read.
+ */
+export function createTransactionMonthWidgetHandler(
+  { transactions, groups, settings, now }: TransactionLedgerDependencies,
+): QueryHandler<TransactionMonthWidgetQuery> {
+  return async ({ data }) => {
+    assertCanReadTransactions(await groups.roleOf(data.groupId, data.actor.userId))
+    const zone = groupTimeZone({ timeZone: await transactions.timeZoneOf(data.groupId) })
+    const today = isoDateInTz(now(), zone)
+    const { from, monthStart } = monthWidgetDays(today)
+    const { baseCurrency } = await settings.get(data.groupId)
+    const [ledgers, first] = await Promise.all([
+      transactions.ledgerDays(data.groupId, baseCurrency, from, today),
+      transactions.firstDate(data.groupId),
+    ])
+    return monthWidgetResult(ledgers, {
+      currency: baseCurrency,
+      today,
+      previous: first !== null && first < monthStart,
+    })
   }
 }

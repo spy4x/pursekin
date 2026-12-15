@@ -44,6 +44,8 @@ export default {
   },
   "EmailCodeMail.ignore":
     "Warst du das nicht? Dann ignoriere diese E-Mail einfach. Es ändert sich nichts.",
+  "EmailCodeMail.label":
+    "Dieser Code gehört zur Registrierung mit der Markierung {label}. Verwende ihn nur, wenn die Registrierungsseite dieselbe Markierung zeigt.",
   "InvitationMail.subject": "Du bist zu „{group}“ eingeladen",
   "InvitationMail.invited":
     "<strong>{who}</strong> hat dich eingeladen, „{group}“ bei {host} als {role} beizutreten.",
@@ -124,6 +126,11 @@ export default {
     "Das Abo von „{group}“ für {plan} wurde gekündigt und endet am <strong>{date}</strong>. Danach wechselt die Gruppe in den kostenlosen Tarif.",
   "BillingNoticeMail.planNext":
     "Doch anders überlegt? Verlängere es bis dahin auf der Seite der Gruppe.",
+  "GiftEndingMail.subject": "Dein geschenkter Tarif {plan} endet am {date}",
+  "GiftEndingMail.what":
+    "Der Tarif {plan} von „{group}“ ist ein Geschenk und kostet nichts. Das Geschenk endet am <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "Danach kehrt die Gruppe zu ihrem eigenen Tarif zurück: dem kostenlosen, es sei denn, du schließt auf der Seite der Gruppe ein Abo ab.",
   "SubscriberConfirmMail.subject": "Bestätige dein Abo des Newsletters von {host}",
   "SubscriberConfirmMail.asked":
     "Jemand hat diese E-Mail-Adresse für Neuigkeiten von {host} angemeldet.",
@@ -154,4 +161,28 @@ export default {
   "StarterCategory.salary": "Gehalt",
   "StarterCategory.interest": "Zinsen",
   "StarterCategory.otherIncome": "Sonstige Einnahmen",
+  "WeeklyDigestMail.subject": "Deine Woche in deinen Gruppen",
+  "WeeklyDigestMail.intro":
+    "Das haben andere seit deiner letzten Zusammenfassung in deinen Gruppen bei {host} gemacht.",
+  "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
+  "WeeklyDigestMail.created": {
+    "one": "{count} neue Notiz",
+    "other": "{count} neue Notizen",
+  },
+  "WeeklyDigestMail.edited": {
+    "one": "{count} Notiz bearbeitet",
+    "other": "{count} Notizen bearbeitet",
+  },
+  "WeeklyDigestMail.joined": {
+    "one": "{count} Person beigetreten",
+    "other": "{count} Personen beigetreten",
+  },
+  "WeeklyDigestMail.more": {
+    "one": "Und in {count} weiteren Gruppe hat sich etwas getan.",
+    "other": "Und in {count} weiteren Gruppen hat sich etwas getan.",
+  },
+  "WeeklyDigestMail.allGroups": "Alle deine Gruppen ansehen",
+  "WeeklyDigestMail.why":
+    "Du bekommst diese E-Mail, weil du die wöchentliche Zusammenfassung eingeschaltet hast. Mit einem Klick schaltest du sie wieder aus:",
+  "WeeklyDigestMail.unsubscribe": "Wöchentliche Zusammenfassung ausschalten",
 } satisfies Catalog

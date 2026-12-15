@@ -20,7 +20,11 @@ import {
   UserMFAStatus,
   UserRole,
 } from "@domain/identity"
+import { createTranslator } from "@spy4x/platform/universal/i18n"
+import { I18nContext } from "@spy4x/preact-ui/i18n"
+import appDe from "@i18n/app/de.ts"
 import { emailStore } from "../state/email.ts"
+import { profileStore } from "../state/profile.ts"
 import { onboardingStore } from "../state/onboarding.ts"
 import { sessionState } from "../state/session.ts"
 import { toasts } from "../state/toasts.ts"
@@ -663,6 +667,65 @@ describe("ProfileView", () => {
     expect(history.at(-1)).toBe("/profile")
   })
 
+  describe("a name with a line break or a tab", () => {
+    /** Opens the name dialog in `view`, types the names, saves, and returns what was sent. */
+    async function saveName(view: VNode, firstName: string, lastName: string) {
+      const sent: string[][] = []
+      const realSave = profileStore.saveProfile
+      profileStore.saveProfile = (first, last) => {
+        sent.push([first, last])
+        return Promise.resolve({ ok: true })
+      }
+      try {
+        await open("/profile/account", view)
+        await settle()
+        await act(() => root!.querySelector<HTMLElement>("[data-e2e=profile-edit]")!.click())
+        await typeInto("profile-first-name", firstName)
+        await typeInto("profile-last-name", lastName)
+        await submitAt("profile-first-name")
+        await settle()
+      } finally {
+        profileStore.saveProfile = realSave
+      }
+      return sent
+    }
+
+    /** The message tied to the field with this hook through `aria-describedby`. */
+    const messageOf = (hook: string) => {
+      const input = root!.querySelector<HTMLInputElement>(`[data-e2e=${hook}]`)!
+      const ids = (input.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean)
+      return ids.map((id) => window.document.getElementById(id)?.textContent ?? "").join(" ")
+    }
+
+    it("shows the translated refusal under the first name, focuses it and sends nothing", async () => {
+      const sent = await saveName(<ProfileView section="account" />, "Ada King", "Lovelace")
+
+      expect(sent).toEqual([])
+      expect(messageOf("profile-first-name")).toContain(
+        "Use 1 to 50 characters on one line, with no hidden characters.",
+      )
+      expect(messageOf("profile-last-name")).not.toContain("hidden characters")
+      expect(window.document.activeElement?.getAttribute("data-e2e")).toBe("profile-first-name")
+    })
+
+    it("shows the refusal in the person's language, never arktype's English", async () => {
+      const german = createTranslator({ language: `de`, catalogs: [{ source: appDe }] })
+      const sent = await saveName(
+        <I18nContext.Provider value={german}>
+          <ProfileView section="account" />
+        </I18nContext.Provider>,
+        "Ada",
+        "Love\tlace",
+      )
+
+      expect(sent).toEqual([])
+      expect(messageOf("profile-last-name")).toContain(
+        "1 bis 50 Zeichen in einer Zeile, ohne unsichtbare Zeichen.",
+      )
+      expect(messageOf("profile-last-name")).not.toContain("must be")
+    })
+  })
+
   describe("push key", () => {
     const UNAVAILABLE = "Can't add this device right now. Try again later."
     /** The push section once the page's reads settled, with `key` answering the key's read. */
@@ -707,7 +770,7 @@ describe("ProfileView", () => {
     })
   })
 
-  it("hides the API tokens section, its link and its read with the notes off, and keeps them on", async () => {
+  it("shows the API tokens section, its link and its read with the notes on or off", async () => {
     const reads: string[] = []
     const refuse = globalThis.fetch
     globalThis.fetch = (input, init) => {
@@ -736,7 +799,7 @@ describe("ProfileView", () => {
       const off = await visit()
 
       expect(on).toEqual({ at: "/profile/api-tokens", link: true, section: true, read: true })
-      expect(off).toEqual({ at: "/profile", link: false, section: false, read: false })
+      expect(off).toEqual(on)
     } finally {
       globalThis.fetch = refuse
       configureModules({})

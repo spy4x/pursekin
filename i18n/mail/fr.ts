@@ -49,6 +49,8 @@ export default {
   },
   "EmailCodeMail.ignore":
     "Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail. Rien ne changera.",
+  "EmailCodeMail.label":
+    "Ce code correspond à l’inscription marquée {label}. Utilisez-le uniquement si la page d’inscription affiche la même marque.",
   "InvitationMail.subject": "Vous êtes invité à rejoindre « {group} »",
   "InvitationMail.invited":
     "<strong>{who}</strong> vous invite à rejoindre « {group} » sur {host} en tant que {role}.",
@@ -131,6 +133,11 @@ export default {
     "Le forfait {plan} de « {group} » a été résilié et se termine le <strong>{date}</strong>. Le groupe passera ensuite au forfait Gratuit.",
   "BillingNoticeMail.planNext":
     "Vous avez changé d’avis ? Renouvelez-le sur la page du groupe avant cette date.",
+  "GiftEndingMail.subject": "Votre forfait {plan} offert se termine le {date}",
+  "GiftEndingMail.what":
+    "Le forfait {plan} de « {group} » vous est offert, et cette offre se termine le <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "Le groupe reviendra ensuite à son propre forfait : le forfait Gratuit, sauf si vous vous abonnez sur la page du groupe.",
   "SubscriberConfirmMail.subject": "Confirmez votre abonnement à {host}",
   "SubscriberConfirmMail.asked":
     "Quelqu’un a inscrit cette adresse e-mail pour recevoir les nouvelles de {host}.",
@@ -159,4 +166,32 @@ export default {
   "StarterCategory.salary": "Salaire",
   "StarterCategory.interest": "Intérêts",
   "StarterCategory.otherIncome": "Autres revenus",
+  "WeeklyDigestMail.subject": "Votre semaine dans vos groupes",
+  "WeeklyDigestMail.intro":
+    "Voici ce que les autres ont fait dans vos groupes sur {host} depuis votre dernier récapitulatif.",
+  "WeeklyDigestMail.group": "<strong>{group}</strong> : {changes}.",
+  "WeeklyDigestMail.created": {
+    "one": "{count} nouvelle note",
+    "many": "{count} nouvelles notes",
+    "other": "{count} nouvelles notes",
+  },
+  "WeeklyDigestMail.edited": {
+    "one": "{count} note modifiée",
+    "many": "{count} notes modifiées",
+    "other": "{count} notes modifiées",
+  },
+  "WeeklyDigestMail.joined": {
+    "one": "{count} personne a rejoint le groupe",
+    "many": "{count} personnes ont rejoint le groupe",
+    "other": "{count} personnes ont rejoint le groupe",
+  },
+  "WeeklyDigestMail.more": {
+    "one": "Et {count} autre groupe a bougé.",
+    "many": "Et {count} autres groupes ont bougé.",
+    "other": "Et {count} autres groupes ont bougé.",
+  },
+  "WeeklyDigestMail.allGroups": "Voir tous vos groupes",
+  "WeeklyDigestMail.why":
+    "Vous recevez cet e-mail parce que vous avez activé le récapitulatif hebdomadaire. Vous pouvez le désactiver en un clic :",
+  "WeeklyDigestMail.unsubscribe": "Désactiver le récapitulatif hebdomadaire",
 } satisfies Catalog

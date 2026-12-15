@@ -216,6 +216,9 @@ export default {
   "AdminAuditEvent.cancelAtPeriodEnd": "Abo von einem Operator zum Ende des Zeitraums gekündigt",
   "AdminAuditEvent.cancelledNow": "Abo von einem Operator sofort gekündigt",
   "AdminAuditEvent.cancellationUndone": "Kündigung von einem Operator zurückgenommen",
+  "AdminAuditEvent.planGiven": "Bezahlter Tarif von einem Operator geschenkt",
+  "AdminAuditEvent.giftEnded": "Geschenk von einem Operator beendet",
+  "AdminAuditEvent.giftExpired": "Geschenk zum Enddatum abgelaufen",
   "AdminAuditEvent.catalogItemCreated": "Katalogartikel hinzugefügt",
   "AdminAuditEvent.catalogItemUpdated": "Katalogartikel gespeichert",
   "AdminAuditEvent.catalogItemPublished": "Katalogartikel veröffentlicht",
@@ -376,6 +379,10 @@ export default {
   "AdminBillingCustomer.setToCancel": "Zum Ende des Zeitraums gekündigt",
   "AdminBillingCustomer.cancelledNow": "Sofort gekündigt",
   "AdminBillingCustomer.cancellationUndone": "Kündigung zurückgenommen",
+  "AdminBillingCustomer.planGiven": "Bezahlter Tarif geschenkt",
+  "AdminBillingCustomer.giftEnded": "Geschenk beendet",
+  "AdminBillingCustomer.giftExpired": "Geschenk abgelaufen",
+  "AdminBillingCustomer.onEndDate": "Automatisch, zum Enddatum.",
   "AdminBillingCustomer.by": "Durch {operator}.",
   "AdminBillingCustomer.byRemoved": "Durch einen entfernten Operator.",
   "AdminBillingCustomer.note": "Notiz: {note}",
@@ -506,12 +513,12 @@ export default {
   "AdminBlogChannels.signInOk": "LinkedIn-Anmeldung gültig bis {date}.",
   "AdminBlogChannels.signInSoon": {
     "one":
-      "LinkedIn-Anmeldung läuft in {count} Tag ab, am {date}. Erneuere sie mit <cmd>{command}</cmd>.",
+      "LinkedIn-Anmeldung läuft in {count} Tag ab, am {date}. Erneuere sie mit <cmd>{command}</cmd>, füge die ausgegebenen Zeilen in die Env-Datei des Servers ein und deploye.",
     "other":
-      "LinkedIn-Anmeldung läuft in {count} Tagen ab, am {date}. Erneuere sie mit <cmd>{command}</cmd>.",
+      "LinkedIn-Anmeldung läuft in {count} Tagen ab, am {date}. Erneuere sie mit <cmd>{command}</cmd>, füge die ausgegebenen Zeilen in die Env-Datei des Servers ein und deploye.",
   },
   "AdminBlogChannels.signInExpired":
-    "LinkedIn-Anmeldung am {date} abgelaufen. Posts warten, bis du <cmd>{command}</cmd> ausführst.",
+    "LinkedIn-Anmeldung am {date} abgelaufen. Posts warten, bis du <cmd>{command}</cmd> ausführst, die ausgegebenen Zeilen in die Env-Datei des Servers einfügst und deployst.",
   "AdminBlogChannels.loading": "Kanäle zum Teilen werden geladen",
   "AdminBlogChannels.listError":
     "Die Kanäle zum Teilen konnten nicht geladen werden. Versuche es gleich noch einmal.",
@@ -648,8 +655,11 @@ export default {
   "AdminBlogSharing.presetLanguage": "Falsche Sprache",
   "AdminBlogSharing.presetLater": "Später",
   "AdminBlogSharing.linkRequired": "Füge den Link ein.",
-  "AdminBlogSharing.autoHint": "Postet automatisch, sobald der Beitrag veröffentlicht ist.",
+  "AdminBlogSharing.autoIdle":
+    "Hier ist nichts zum Posten eingeplant. Poste jetzt, oder poste selbst und markiere es als gepostet.",
+  "AdminBlogSharing.postNow": "Jetzt posten",
   "AdminBlogSharing.posting": "Wird gepostet…",
+  "AdminBlogSharing.postingAgain": "Wird erneut gepostet",
   "AdminBlogSharing.autoFailed":
     "Posten fehlgeschlagen: {reason}. Versuche es noch einmal, oder poste ihn selbst und markiere ihn als gepostet.",
   "AdminBlogSharing.autoNoKey":
@@ -881,7 +891,7 @@ export default {
     "Ordnet Beiträge auf der Blogseite. Wähle eines aus oder tippe ein neues ein.",
   "AdminBlogEditor.authorUrl": "Link zum Autor",
   "AdminBlogEditor.authorUrlHint":
-    "Der Name des Autors im Beitrag verlinkt hierher, etwa auf seine „Über mich“-Seite. So sehen Leser und Suchmaschinen, wer ihn geschrieben hat. Für keinen Link einfach leer lassen.",
+    "Verlinkt den Namen des Autors im Beitrag, etwa auf seine „Über mich“-Seite. Ohne Link einfach leer lassen.",
   "AdminBlogEditor.relatedFeature": "Zugehörige Funktion",
   "AdminBlogEditor.relatedFeatureHint":
     "Die Funktionsseite der Website, um die es im Beitrag geht, etwa realtime für /features/realtime. Der Beitrag verlinkt sie unter der Autorenzeile. Leer lassen, wenn es keine gibt.",
@@ -1845,6 +1855,8 @@ export default {
   "AdminImports.reading": "Wird gelesen",
   "AdminImports.ready": "Bereit",
   "AdminImports.failed": "Fehlgeschlagen",
+  "AdminImports.needsInput": "Wartet auf Eingabe",
+  "AdminImports.inputReason": "Wartet auf: {reason}",
   "AdminImports.committing": "Wird gespeichert",
   "AdminImports.committed": "Gespeichert",
   "AdminImports.undone": "Rückgängig gemacht",
@@ -2112,6 +2124,9 @@ export default {
   "AdminSystem.developmentBuild": "Entwicklungs-Build",
   "AdminSystem.commit": "Commit",
   "AdminSystem.runtime": "Laufzeitumgebung",
+  "AdminSystem.signUp": "Registrierung",
+  "AdminSystem.signUpOpen": "Offen für alle",
+  "AdminSystem.signUpInvite": "Nur mit Einladung",
   "AdminUser.notFound": "Person nicht gefunden",
   "AdminUser.thePerson": "Die Person",
   "AdminUser.doneBlock": "{name} ist gesperrt und überall abgemeldet.",
@@ -2372,6 +2387,7 @@ export default {
     "Jeder Aufruf liefert den Preis einer Krypto, einmal am Tag. Die Zählung beginnt am {date} neu.",
   "AdminRates.coinsCapped": "Das Monatslimit ist erreicht. Keine Krypto-Preise bis {date}.",
   "AdminRates.coinsCredit": "Daten bereitgestellt von CoinGecko",
+  "AdminRates.coinOld": "Heute nicht aktualisiert",
   "AdminAuditEvent.categoryCreated": "Kategorie hinzugefügt",
   "AdminAuditEvent.categoryUpdated": "Kategorie geändert",
   "AdminAuditEvent.categoryArchived": "Kategorie archiviert",

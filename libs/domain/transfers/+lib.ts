@@ -306,6 +306,8 @@ export function assertOneCurrencyAmounts(sentAmount: number, receivedAmount?: nu
  *   and marked converted; no rate answers `NO_RATE`, so the form asks for the received amount.
  *   So doubling the sent dollars of a USD to JPY transfer recomputes the yen at that date's rate,
  *   and never stores the dollars as yen (legacy §4 item 6).
+ * - With `convert` off (an API token's write), no rate is looked up: a missing received amount is
+ *   refused instead, so a token never learns a rate from what it stores.
  */
 export async function deriveTransferAmounts(
   fields: TransferFields,
@@ -318,6 +320,7 @@ export async function deriveTransferAmounts(
     >
     | null,
   lookupRate: EntryRateLookup,
+  convert = true,
 ): Promise<DerivedTransferAmounts> {
   const sentAmount = fields.sentAmount
   if (fromCurrency === toCurrency) {
@@ -333,6 +336,13 @@ export async function deriveTransferAmounts(
     previous.date === fields.date
   ) {
     return { sentAmount, receivedAmount: previous.receivedAmount, converted: previous.converted }
+  }
+  if (!convert) {
+    throw new TransferError(
+      `INVALID_REQUEST`,
+      `A transfer between two currencies needs the received amount`,
+      { receivedAmount: { code: `required` } },
+    )
   }
   const rate = await lookupRate(fromCurrency, toCurrency, fields.date)
   const result = convertAmount(sentAmount, fromCurrency, toCurrency, rate)
@@ -469,9 +479,19 @@ interface TransferAllowance {
   allowance: number | null
 }
 
-export interface TransferCreateInput extends TransferInputBase, TransferFields, TransferAllowance {}
+/**
+ * `convert: false` for a write made with an API token: the server then looks up no rate, and a
+ * transfer between two currencies must state the received amount ({@link
+ * deriveTransferAmounts}). Left out, the server converts.
+ */
+interface TransferConversion {
+  convert?: boolean
+}
 
-export interface TransferUpdateInput extends TransferInputBase, TransferFields {
+export interface TransferCreateInput
+  extends TransferInputBase, TransferFields, TransferAllowance, TransferConversion {}
+
+export interface TransferUpdateInput extends TransferInputBase, TransferFields, TransferConversion {
   expectedVersion: number
 }
 

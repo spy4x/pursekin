@@ -46,7 +46,7 @@ The ZIP has three kinds of file:
 A group's owner downloads the group's own spreadsheets apart from this, from the group's "More
 actions" menu: one CSV per aggregate, also in UTF-8 with a byte order mark, its headings in the
 person's language ([Make it exportable](aggregate-lifecycle.md#make-it-exportable)). Pursekin adds
-five:
+six:
 
 - `accounts.csv`: each live account with its starting balance and its balance today, the one the
   accounts screen shows;
@@ -69,7 +69,10 @@ five:
   Adding up the rounded rows can differ slightly from a screen's total, because the ledger rounds
   once per day and category. The last column names the entry's tags, sorted and joined with `, `;
 - `transfers.csv`: each live transfer, oldest first, with both amounts and, between two currencies,
-  how much of the received currency one unit of the sent currency bought.
+  how much of the received currency one unit of the sent currency bought;
+- `goals.csv`: each live savings goal, in the goals screen's order, with its target and saved
+  amounts in the goal's currency, its target date when it has one, and whether the saved amount has
+  reached the target.
 
 Every amount is an exact decimal in its currency's own decimals. A balance too large for a safe
 integer is left empty rather than rounded.
@@ -78,6 +81,7 @@ It holds only what is about the person or made by them, never another person's d
 
 - their profile, with the id of their picture but never its bytes;
 - their preferences, sign-in methods (without secrets) and sessions;
+- their weekly digest setting, while it is on ([weekly-digest.md](weekly-digest.md));
 - their account activity, without the address and browser of an action an operator or the command
   line took on them;
 - their push devices, without the push address and its keys;
@@ -91,10 +95,12 @@ It holds only what is about the person or made by them, never another person's d
   to, never the ones others set;
 - the repeating entries they created in households they still belong to, deleted ones included,
   never the ones others made;
+- the savings goals they created in households they still belong to, deleted ones included, never
+  the ones others made;
 - the payees whose category they chose last when saving a bank statement, in households they
   still belong to;
-- the files they attached to those notes: name, type, size and note, never the bytes or the
-  stored key;
+- the files they attached in those groups, of every attachment kind: name, type, size, the kind
+  and the record's id, never the bytes, the stored key or the record's title;
 - what they did in their groups, without the details that can name other people;
 - invitations they sent (without the invited address) and accepted;
 - their notifications, and their API tokens without the token or its hash;
@@ -105,12 +111,13 @@ It holds only what is about the person or made by them, never another person's d
 - their blog posts and their earlier exports.
 
 Notes in a group they left stay out, because they can no longer read them in the app either.
-Attached files stay in the file store and open from the note.
+Attached files stay in the file store and open from their record.
 
 A product that turns the notes example off (`NOTES=false` in the worker's environment,
-[Start a product](start-a-product.md#settings)) gets a file without the `notes` and
-`note_attachments` sections, and a `README.txt` that mentions only the tags. The `tags` section
-stays: tags stay on without the notes. The group's own spreadsheets leave the notes out too.
+[Start a product](start-a-product.md#settings)) gets a file without the `notes` section, and a
+`README.txt` that does not mention it. Its `attachments` section lists only the kinds the product
+still serves, and is left out when none is. The `tags` section stays: tags stay on without the
+notes. The group's own spreadsheets leave the notes out too.
 
 ## Add a table to the export
 
@@ -136,8 +143,12 @@ A new table that holds a person's data adds a section to the export.
 ## When it fails
 
 The worker needs the file store's settings: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
-`S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`. Without them, and without `FILES=false`, it warns at
-start. The export job then fails and is retried, so the request reads as failed after a day.
+`S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`. With the bundled Garage, leave `S3_ENDPOINT` and
+`S3_BUCKET` empty in the env file and keep `S3_REGION=garage`, as
+[Files](files.md#use-the-bundled-garage) says: Compose fills the empty ones with Garage's address
+and bucket, and `deno task init` writes the key and the secret. When one still
+reaches the worker empty, and `FILES=false` is not set, it warns at start. The export job then
+fails and is retried, so the request reads as failed after a day.
 
 ## In the admin panel
 

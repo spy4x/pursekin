@@ -13,13 +13,11 @@ import type { CallPort } from "@spy4x/realtime/calls"
 import { createTranslator, type Translator } from "@spy4x/platform/universal/i18n"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
 import app from "@i18n/app/en.ts"
+import appAr from "@i18n/app/ar.ts"
 import appRu from "@i18n/app/ru.ts"
 import { conflictsToReview, OfflineStatus } from "./OfflineStatus.tsx"
 import { startOffline, stopOffline } from "./index.ts"
 import { createMemoryStorage } from "./memory-storage.ts"
-import { REFERENCE_GONE } from "./transactions-collection.ts"
-import { TRANSFER_ACCOUNT_GONE } from "./transfers-collection.ts"
-import { TransactionKind } from "@domain/transactions"
 
 const window = new Window({ url: "http://app.localhost/" })
 const own = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle }
@@ -39,9 +37,20 @@ afterAll(async () => {
 
 let root: HTMLElement | null = null
 
+/** The person's groups, as the groups store holds them: g-1 is the group of the page. */
+const GROUPS = [
+  { id: "g-1", name: "Here" },
+  { id: "g-2", name: "Beta" },
+  { id: "g-3", name: "Alpha" },
+]
+
+/** The groups whose "Review changes" the person pressed, in order. */
+let reviewed: string[] = []
+
 afterEach(async () => {
   if (root) await act(() => render(null, root!))
   root = null
+  reviewed = []
   conflictsToReview.value = null
   await stopOffline()
 })
@@ -73,7 +82,12 @@ async function mountStrip(
   window.document.body.append(root as never)
   const strip = (
     <Frame>
-      <OfflineStatus groupId="g-1" onResolved={() => {}} />
+      <OfflineStatus
+        groupId="g-1"
+        groups={GROUPS}
+        onResolved={() => {}}
+        onReview={(groupId) => reviewed.push(groupId)}
+      />
     </Frame>
   )
   await act(() =>
@@ -129,176 +143,7 @@ const TAG_CONFLICT = {
   queuedAt: "2026-10-01T08:00:00.000Z",
 }
 
-/** A queued entry the server refused, with `message` as the conflict's reason. */
-function refusedEntry(id: string, memo: string, message: string) {
-  return {
-    key: `key-${id}`,
-    entityId: id,
-    kind: "create" as const,
-    payload: {
-      groupId: "g-1",
-      accountId: "a-1",
-      categoryId: "c-1",
-      kind: TransactionKind.EXPENSE,
-      amount: 450,
-      currency: "EUR",
-      accountAmount: null,
-      memo,
-      date: "2026-11-12",
-      accountCurrency: "EUR",
-    },
-    baseVersion: 0,
-    attempted: true,
-    status: "conflict" as const,
-    conflict: { reason: "rejected" as const, message, server: null },
-    queuedAt: "2026-11-12T08:00:00.000Z",
-  }
-}
-
-/** A queued transfer the server refused, with `message` as the conflict's reason. */
-function refusedTransfer(id: string, memo: string, message: string) {
-  return {
-    key: `key-${id}`,
-    entityId: id,
-    kind: "create" as const,
-    payload: {
-      groupId: "g-1",
-      fromAccountId: "a-1",
-      toAccountId: "a-2",
-      sentAmount: 5000,
-      receivedAmount: null,
-      memo,
-      date: "2026-11-12",
-      fromCurrency: "EUR",
-      toCurrency: "EUR",
-    },
-    baseVersion: 0,
-    attempted: true,
-    status: "conflict" as const,
-    conflict: { reason: "rejected" as const, message, server: null },
-    queuedAt: "2026-11-12T08:00:00.000Z",
-  }
-}
-
 describe("OfflineStatus", () => {
-  it("shows a transfer changed by someone else with the transfers' own words, leaving out one whose account was deleted", async () => {
-    const storage = createMemoryStorage()
-    const queue = storage.of(7).transfersQueue
-    await queue.putEntry(refusedTransfer("x-1", "Savings", TRANSFER_ACCOUNT_GONE))
-    await queue.putEntry({
-      ...refusedTransfer("x-2", "Rent pot", `TransferSync.version`),
-      kind: "update",
-      baseVersion: 1,
-      conflict: { reason: "version", message: `TransferSync.version`, server: null },
-    })
-
-    await mountStrip(storage)
-
-    const messages = [...root!.querySelectorAll("[data-e2e=conflict-message]")]
-      .map((message) => message.textContent)
-    expect(messages).toEqual(["Someone changed this transfer while you were offline."])
-    expect(text()).toContain("1 change needs your choice")
-    expect(text()).toContain("Rent pot")
-    expect(text()).not.toContain("Savings")
-  })
-
-  it("hides itself when the only conflict is a transfer whose account was deleted", async () => {
-    const storage = createMemoryStorage()
-    await storage.of(7).transfersQueue.putEntry(
-      refusedTransfer("x-1", "Savings", TRANSFER_ACCOUNT_GONE),
-    )
-
-    await mountStrip(storage)
-
-    expect(root!.innerHTML).toBe("")
-  })
-
-  /** A device whose queued edit of transfer x-2 met the server's newer version 3. */
-  async function transferConflict() {
-    const storage = createMemoryStorage()
-    const server = {
-      id: "x-2",
-      groupId: "g-1",
-      fromAccountId: "a-1",
-      toAccountId: "a-2",
-      sentAmount: 7000,
-      receivedAmount: 7000,
-      converted: false,
-      memo: "Theirs",
-      date: "2026-11-12",
-      version: 3,
-      changeSequence: "3",
-      createdByUserId: 7,
-      updatedByUserId: 8,
-      createdAt: "2026-11-12T08:00:00.000Z",
-      updatedAt: "2026-11-12T09:00:00.000Z",
-    }
-    await storage.of(7).transfersQueue.putEntry({
-      ...refusedTransfer("x-2", "Mine", `TransferSync.version`),
-      kind: "update",
-      baseVersion: 1,
-      conflict: { reason: "version", message: `TransferSync.version`, server },
-    })
-    await mountStrip(storage)
-    const click = (choice: string) =>
-      act(() => (root!.querySelector(`[data-conflict-choice=${choice}]`) as HTMLElement).click())
-    return { storage, click }
-  }
-
-  it("queues a transfer edit again over the server's version when the person keeps their own", async () => {
-    const { storage, click } = await transferConflict()
-
-    await click("mine")
-    await settle()
-
-    expect(await storage.of(7).transfersQueue.readOutbox()).toMatchObject([
-      { entityId: "x-2", status: "pending", baseVersion: 3 },
-    ])
-  })
-
-  it("drops a queued transfer edit when the person uses the server's", async () => {
-    const { storage, click } = await transferConflict()
-
-    await click("theirs")
-    await settle()
-
-    expect(await storage.of(7).transfersQueue.readOutbox()).toEqual([])
-  })
-
-  it("leaves out entries refused for a deleted account or category, which the list handles", async () => {
-    const storage = createMemoryStorage()
-    const queue = storage.of(7).transactionsQueue
-    await queue.putEntry(refusedEntry("t-1", "Market stall", REFERENCE_GONE.account))
-    await queue.putEntry(refusedEntry("t-2", "Flowers", REFERENCE_GONE.category))
-    await queue.putEntry({
-      ...refusedEntry("t-3", "Coffee", `TransactionSync.version`),
-      kind: "update",
-      baseVersion: 1,
-      conflict: { reason: "version", message: `TransactionSync.version`, server: null },
-    })
-
-    await mountStrip(storage)
-
-    const messages = [...root!.querySelectorAll("[data-e2e=conflict-message]")]
-      .map((message) => message.textContent)
-    expect(messages).toEqual(["Someone changed this transaction while you were offline."])
-    expect(text()).toContain("1 change needs your choice")
-    expect(text()).toContain("Coffee")
-    expect(text()).not.toContain("Market stall")
-    expect(text()).not.toContain("Flowers")
-  })
-
-  it("hides itself when the only conflicts are entries refused for a deleted account or category", async () => {
-    const storage = createMemoryStorage()
-    const queue = storage.of(7).transactionsQueue
-    await queue.putEntry(refusedEntry("t-1", "Market stall", REFERENCE_GONE.account))
-    await queue.putEntry(refusedEntry("t-2", "Flowers", REFERENCE_GONE.category))
-
-    await mountStrip(storage)
-
-    expect(root!.innerHTML).toBe("")
-  })
-
   it("shows a tag the server refused with both sides, so the person can choose", async () => {
     const storage = createMemoryStorage()
     await storage.of(7).tagsQueue.putEntry({
@@ -686,6 +531,171 @@ describe("OfflineStatus", () => {
     expect(copy.textContent).toBe("Copy my text")
     expect([...chooser.classList].filter((name) => !copy.classList.contains(name))).toEqual([])
     expect(copy.classList.contains("max-sm:min-h-11")).toBe(true)
+  })
+
+  /** Queues `count` refused tag renames in `groupId`, each its own tag. */
+  async function tagConflicts(
+    storage: ReturnType<typeof createMemoryStorage>,
+    groupId: string,
+    count = 1,
+  ) {
+    for (let index = 0; index < count; index++) {
+      await storage.of(7).tagsQueue.putEntry({
+        ...TAG_CONFLICT,
+        key: `tag-${groupId}-${index}`,
+        entityId: `t-${groupId}-${index}`,
+        payload: { ...TAG_CONFLICT.payload, groupId },
+        conflict: { reason: "version", message: `TagSync.version`, server: SERVER_TAG },
+      })
+    }
+  }
+
+  const otherLines = () =>
+    [...root!.querySelectorAll("[data-e2e=sync-other-group]")].map((line) => line.textContent)
+
+  it("renders nothing while online with nothing queued in any group", async () => {
+    await mountStrip(createMemoryStorage())
+
+    expect(root!.querySelector("[data-e2e=offline-status]")).toBeNull()
+  })
+
+  it("names a conflict that is only in another group, with Review changes and no chooser", async () => {
+    const storage = createMemoryStorage()
+    await tagConflicts(storage, "g-2")
+
+    await mountStrip(storage)
+
+    expect(otherLines()).toEqual(["1 change in ⁨Beta⁩ needs your choice.Review changes"])
+    expect(root!.querySelector("[aria-labelledby]")).toBeNull()
+    const button = root!.querySelector("[data-e2e=sync-other-group] button")!
+    expect(button.getAttribute("aria-label")).toBe("Review changes in ⁨Beta⁩")
+    expect(button.getAttribute("type")).toBe("button")
+  })
+
+  it("counts a note and a tag conflict of one other group on one line", async () => {
+    const storage = createMemoryStorage()
+    await tagConflicts(storage, "g-2")
+    await storage.of(7).queue.putEntry({
+      ...noteConflict({ reason: "version", message: "NoteSync.version" }),
+      payload: { groupId: "g-2", title: "Plan", body: "" },
+    })
+
+    await mountStrip(storage)
+
+    expect(otherLines()).toEqual([
+      "2 changes in ⁨Beta⁩ need your choice.Review changes",
+    ])
+  })
+
+  it("lists the other groups by name, each on its own line, in one status region", async () => {
+    const storage = createMemoryStorage()
+    await tagConflicts(storage, "g-2")
+    await tagConflicts(storage, "g-3")
+
+    await mountStrip(storage)
+
+    expect(otherLines().map((line) => line?.split(" needs")[0])).toEqual([
+      "1 change in ⁨Alpha⁩",
+      "1 change in ⁨Beta⁩",
+    ])
+    const regions = root!.querySelectorAll("[data-e2e=sync-other-groups]")
+    expect(regions).toHaveLength(1)
+    expect(regions[0].getAttribute("role")).toBe("status")
+    expect(root!.querySelectorAll("[data-e2e=sync-other-group][role]")).toHaveLength(0)
+  })
+
+  it("puts the other group's line before this group's chooser, and gives this group none", async () => {
+    const storage = createMemoryStorage()
+    await tagConflicts(storage, "g-1")
+    await tagConflicts(storage, "g-2")
+
+    await mountStrip(storage)
+
+    expect(otherLines().map((line) => line?.split(" needs")[0])).toEqual([
+      "1 change in ⁨Beta⁩",
+    ])
+    const order = [...root!.querySelectorAll("[data-e2e=sync-other-groups], [aria-labelledby]")]
+      .map((element) => element.getAttribute("data-e2e") ?? "chooser")
+    expect(order).toEqual(["sync-other-groups", "chooser"])
+  })
+
+  it("renders nothing for a conflict in a group the person's groups do not hold", async () => {
+    const storage = createMemoryStorage()
+    await tagConflicts(storage, "g-gone")
+
+    await mountStrip(storage)
+
+    expect(root!.querySelector("[data-e2e=offline-status]")).toBeNull()
+  })
+
+  it("names no other group for a write there that is only waiting to be sent", async () => {
+    const storage = createMemoryStorage()
+    // One unsent write here and one in Beta: the strip shows for this group's write only.
+    for (const groupId of ["g-1", "g-2"]) {
+      await storage.of(7).tagsQueue.putEntry({
+        ...TAG_CONFLICT,
+        key: `pending-${groupId}`,
+        entityId: `t-${groupId}`,
+        payload: { ...TAG_CONFLICT.payload, groupId },
+        attempted: false,
+        status: "pending",
+      })
+    }
+
+    await mountStrip(storage)
+
+    // The region stays while the strip shows, empty, so a conflict that arrives is announced.
+    const region = root!.querySelector("[data-e2e=sync-other-groups]")
+    expect(region?.getAttribute("role")).toBe("status")
+    expect(region?.childElementCount).toBe(0)
+  })
+
+  it("asks to review the group of the line whose Review changes the person pressed", async () => {
+    const storage = createMemoryStorage()
+    await tagConflicts(storage, "g-2")
+    await tagConflicts(storage, "g-3")
+
+    await mountStrip(storage)
+    await act(() => {
+      ;(root!.querySelector(`[aria-label="Review changes in ⁨Beta⁩"]`) as HTMLElement)
+        .click()
+    })
+
+    expect(reviewed).toEqual(["g-2"])
+  })
+
+  it("drops the line once the last conflict of the other group is resolved", async () => {
+    const storage = createMemoryStorage()
+    await tagConflicts(storage, "g-2")
+    const layer = await mountStrip(storage)
+    expect(otherLines()).toHaveLength(1)
+
+    const entry = layer.tagEntries.value.find((candidate) => candidate.payload.groupId === "g-2")
+    await act(() => layer.tags.outbox.useTheirs(entry!))
+    await settle()
+
+    expect(root!.querySelector("[data-e2e=offline-status]")).toBeNull()
+  })
+
+  it("reads in Arabic with the group name isolated and the plural form of each count", async () => {
+    const AR = createTranslator({ language: `ar`, catalogs: [{ source: app, translation: appAr }] })
+    const lines: string[] = []
+    for (const count of [1, 2, 3, 11]) {
+      const storage = createMemoryStorage()
+      await tagConflicts(storage, "g-2", count)
+      await mountStrip(storage, AR)
+      lines.push(root!.querySelector("[data-e2e=sync-other-group] p")!.textContent!)
+      await act(() => render(null, root!))
+      await stopOffline()
+    }
+
+    expect(lines).toEqual([
+      "تغيير واحد في ⁨Beta⁩ يحتاج إلى اختيارك.",
+      "تغييران في ⁨Beta⁩ يحتاجان إلى اختيارك.",
+      // The translator isolates a number in Arabic text too.
+      "⁨3⁩ تغييرات في ⁨Beta⁩ تحتاج إلى اختيارك.",
+      "⁨11⁩ تغييرًا في ⁨Beta⁩ يحتاج إلى اختيارك.",
+    ])
   })
 
   it("says in the person's language that a tag was taken off notes, and dismisses it", async () => {

@@ -208,7 +208,14 @@ above it. A Hashnode translation's address ends in `-<language>`.
 
 - **A copy that lands** marks the row posted with its address, the date and "automatic", so
   [Sharing results](#sharing-results) reads its numbers. The checklist shows "Posting…" while the
-  job waits or runs, and reads itself again every 5 seconds until it is done.
+  job waits or runs, and reads itself again every 5 seconds until it is done. Every automatic row
+  also shows "Posting…" while the post's `blog.publish` job still waits for the website to show the
+  post. Its "Mark posted" waits meanwhile.
+- **A row with nothing queued**, such as a channel added or switched to automatic after the post
+  went live, or a row put back to "to do", says so and offers "Post now", which works like "Try
+  again" below. A LinkedIn row whose sign-in has expired shows only that.
+- **The checklist lists automatic rows after the manual ones** in each group, each part by name,
+  so the rows the operator posts by hand come first.
 - **A second copy is avoided, not ruled out.** A posted row is done. Each kind guards against a
   second copy after a run that may have posted, whether it failed unsure, died, or ran past its
   job lease. Mastodon sends the row's id as its idempotency key, so a repeat returns the first
@@ -293,9 +300,10 @@ each reading as a new row (`source = 'job'`). A number the channel does not repo
   (`https://dev.to/you/post`, read by the post's canonical address, as the cross-post set it), a
   Reddit post (`/r/name/comments/id/…` or `redd.it/id`), a Hacker News item (`item?id=`), a
   Mastodon status on the channel's own instance (`https://instance/@you/id`), a Bluesky post page
-  that names the account's `did:` (a link with a handle is refused, as reading it would need a
-  lookup the reader does not do), and a Hashnode post (`https://host/slug`). Only Mastodon's
-  request goes to a host taken from the database, and only to the instance in the channel's address.
+  that names the account by its `did:` or by its handle
+  (`https://bsky.app/profile/name.bsky.social/post/…`; the reader asks the public Bluesky API for
+  the handle's `did:`), and a Hashnode post (`https://host/slug`). Only Mastodon's request goes to
+  a host taken from the database, and only to the instance in the channel's address.
 - **A failed read is kept on the copy** (`read_error`, `read_failed_at`), and the checklist says
   "Couldn't read new numbers from {channel}. Showing numbers from {time}." with the reason. The
   copy then waits as long as after a good read, so a refusal, such as Reddit's `403` to
@@ -358,8 +366,9 @@ demo's admin sees the list without New token or Revoke.
 
 - A token starts with `tpu_` and lasts 30, 90 or 365 days. It never works as a personal API token,
   and a personal token (`tpl_`) never works here.
-- It opens only the four upload routes below, only on the admin host. A session cookie opens none
-  of them, and the token opens no other admin route.
+- It opens only the four upload routes below and the two `video:send` uses besides them (a post's
+  cuts by slug, and a draft cut's title, description and chapters), only on the admin host. A
+  session cookie opens none of them, and the token opens no other admin route.
 - Every operator sees every live token and may revoke any of them. A token also stops when its
   maker changes or resets their password, is blocked or deleted, or is no longer an operator.
 - Creating, using (a finished upload), revoking and refusing a token each write an audit row on its
@@ -371,7 +380,7 @@ never a secret or a hash), `POST` with `{ "name", "expiresInDays", "password" }`
 
 ### Uploading a cut
 
-`deno task video:send` ([#1193](https://github.com/spy4x/seed/issues/1193)) will do this for you.
+`deno task video:send <slug> <folder>` does this for you ([docs/video.md](video.md#sending-the-cut)).
 By hand, with `KIND` set to `video` or `short`:
 
 ```sh

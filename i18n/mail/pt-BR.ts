@@ -47,6 +47,8 @@ export default {
     "other": "Ele vale uma única vez, por {count} minutos.",
   },
   "EmailCodeMail.ignore": "Se não foi você, ignore este e-mail. Nada vai mudar.",
+  "EmailCodeMail.label":
+    "Este código é do cadastro marcado com {label}. Use-o só se a página de cadastro mostrar a mesma marca.",
   "InvitationMail.subject": "Um convite para o grupo “{group}”",
   "InvitationMail.invited":
     "<strong>{who}</strong> convidou você para entrar no grupo “{group}” em {host} como {role}.",
@@ -126,6 +128,11 @@ export default {
   "BillingNoticeMail.planWhat":
     "O plano {plan} do grupo “{group}” foi cancelado e termina em <strong>{date}</strong>. Depois disso, o grupo passa para o plano gratuito.",
   "BillingNoticeMail.planNext": "Mudou de ideia? Renove na página do grupo antes dessa data.",
+  "GiftEndingMail.subject": "Seu plano {plan} de presente termina em {date}",
+  "GiftEndingMail.what":
+    "O plano {plan} do grupo “{group}” é um presente, sem custo, e termina em <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "Depois disso, o grupo volta ao próprio plano: o gratuito, a menos que você assine na página do grupo.",
   "SubscriberConfirmMail.subject": "Confirme sua inscrição em {host}",
   "SubscriberConfirmMail.asked": "Alguém inscreveu este e-mail para receber novidades de {host}.",
   "SubscriberConfirmMail.within": "Confirme em até três dias para começar a receber.",
@@ -152,4 +159,32 @@ export default {
   "StarterCategory.salary": "Salário",
   "StarterCategory.interest": "Juros",
   "StarterCategory.otherIncome": "Outras receitas",
+  "WeeklyDigestMail.subject": "Sua semana nos seus grupos",
+  "WeeklyDigestMail.intro":
+    "Veja o que outras pessoas fizeram nos seus grupos em {host} desde o seu último resumo.",
+  "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
+  "WeeklyDigestMail.created": {
+    "one": "{count} nota nova",
+    "many": "{count} notas novas",
+    "other": "{count} notas novas",
+  },
+  "WeeklyDigestMail.edited": {
+    "one": "{count} nota editada",
+    "many": "{count} notas editadas",
+    "other": "{count} notas editadas",
+  },
+  "WeeklyDigestMail.joined": {
+    "one": "{count} pessoa entrou",
+    "many": "{count} pessoas entraram",
+    "other": "{count} pessoas entraram",
+  },
+  "WeeklyDigestMail.more": {
+    "one": "E teve novidade em mais {count} grupo.",
+    "many": "E teve novidade em mais {count} grupos.",
+    "other": "E teve novidade em mais {count} grupos.",
+  },
+  "WeeklyDigestMail.allGroups": "Ver todos os seus grupos",
+  "WeeklyDigestMail.why":
+    "Você está recebendo este e-mail porque ativou o resumo semanal. Dá para desativar com um clique:",
+  "WeeklyDigestMail.unsubscribe": "Desativar o resumo semanal",
 } satisfies Catalog

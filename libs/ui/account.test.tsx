@@ -32,9 +32,11 @@ import { ProfileScreen, type ProfileScreenProps } from "./profile-screen.tsx"
 import {
   ACCOUNT_PATHS,
   CATEGORY_PATHS,
+  GOAL_PATHS,
   GROUP_PATHS,
   NOTE_PATHS,
   OVERVIEW_PATHS,
+  PROFILE_SECTIONS,
   profilePath,
   RECURRING_PATHS,
   SCREEN_PATHS,
@@ -281,7 +283,9 @@ function languageSetting(chosen: (string | null)[] = []) {
 
 /** Picks the dialog's row for `name`, not "Automatic", as a person taps it. */
 async function pickLanguage(name: string): Promise<void> {
-  const row = [...document.querySelectorAll<HTMLElement>("[data-e2e=language-dialog] [role=radio]")]
+  const row = [
+    ...document.querySelectorAll<HTMLElement>("[data-e2e=language-dialog] [role=option]"),
+  ]
     .findLast((candidate) => candidate.textContent?.includes(name))
   if (!row) throw new Error(`the language dialog has no ${name} row`)
   await act(() => row.click())
@@ -536,7 +540,7 @@ describe("AppFrame", () => {
     expect(picker.compareDocumentPosition(cell) & 4).toBe(4)
     expect(cell.querySelector("button")?.textContent?.trim()).toBe("Search")
     // It names the palette's keys, in the tooltip and to a screen reader.
-    expect(cell.querySelector("[data-e2e=rail-shell-tooltip]")?.textContent).toBe("Search (Ctrl K)")
+    expect(cell.querySelector("[data-e2e=rail-shell-tooltip]")?.textContent).toBe("Search (Ctrl+K)")
     expect(cell.querySelector("button")?.getAttribute("aria-keyshortcuts")).toBe("Control+K /")
     // One palette, after the page: a signed-in page still starts with the banner, then its own.
     expect(document.querySelectorAll("[data-e2e=search-root]").length).toBe(1)
@@ -600,7 +604,7 @@ describe("AppFrame", () => {
     atTop()
   })
 
-  it("names the account entry after the person, heads its menu with their name and address, and offers Repeating entries, Tags, Notes and Sign out with no Profile, Theme, Categories or Budgets item", async () => {
+  it("names the account entry after the person, heads its menu with their name and address, and offers Repeating entries, Goals, Tags, Notes and Sign out with no Profile, Theme, Categories or Budgets item", async () => {
     await mount(<AppFrame user={ada} onSignOut={() => {}}>page</AppFrame>)
     expect(find(ACCOUNT).getAttribute("aria-label")).toBe("Account: Ada Lovelace")
     expect(find("[data-e2e=account-menu-header]").textContent).toContain(
@@ -609,6 +613,7 @@ describe("AppFrame", () => {
     expect(menuItems(ACCOUNT)).toEqual([
       HEADER,
       "Repeating entries",
+      "Goals",
       "Tags",
       "Notes",
       "Sign out",
@@ -625,7 +630,7 @@ describe("AppFrame", () => {
       run: () => {},
       href,
     })
-    /** An editor's rows with the notes on; a viewer's lack `g x`, and the notes off `g n` and `g t`. */
+    /** Everyone's `g` rows with the notes on; the notes off lack `g n` and `g t`. */
     const editorRows = [
       go("g o", OVERVIEW_PATHS.root),
       go("g x", TRANSACTION_PATHS.list),
@@ -634,6 +639,7 @@ describe("AppFrame", () => {
       go("g t", TAG_PATHS.list),
       go("g c", CATEGORY_PATHS.list),
       go("g r", RECURRING_PATHS.list),
+      go("g s", GOAL_PATHS.list),
       go("g a", GROUP_PATHS.activity("g-1")),
       go("g g", SCREEN_PATHS.groups),
       go("g i", SCREEN_PATHS.notifications),
@@ -695,12 +701,13 @@ describe("AppFrame", () => {
         .toBe(0)
     })
 
-    it("shows the profile's keys on the account header and those of Repeating entries, Tags and Notes on their menu items", async () => {
+    it("shows the profile's keys on the account header and those of Repeating entries, Goals, Tags and Notes on their menu items", async () => {
       await mount(frame(true))
       expect(hint("[data-e2e=account-menu-header]")).toBe("G then P")
       expect(menuHints()).toEqual([
         `${HEADER}: G then P`,
         "Repeating entries: G then R",
+        "Goals: G then S",
         "Tags: G then T",
         "Notes: G then N",
         "Sign out",
@@ -721,7 +728,7 @@ describe("AppFrame", () => {
       expect(document.querySelectorAll("[data-hotkey-hint]").length).toBe(0)
     })
 
-    it("shows no Transactions keys for a viewer, whose rows have no g x", async () => {
+    it("shows no keys on an entry whose page no row names", async () => {
       await mount(frame(true, editorRows.filter((row) => row.keys !== "g x")))
       expect(tips()).toEqual([
         "Overview (G O)",
@@ -732,12 +739,13 @@ describe("AppFrame", () => {
       ])
     })
 
-    it("shows the keys of Repeating entries and Tags in the menu with the notes off", async () => {
+    it("shows the keys of Repeating entries, Goals and Tags in the menu with the notes off", async () => {
       const rows = editorRows.filter((row) => row.keys !== "g n")
       await mount(frame(true, rows, false))
       expect(menuHints()).toEqual([
         `${HEADER}: G then P`,
         "Repeating entries: G then R",
+        "Goals: G then S",
         "Tags: G then T",
         "Sign out",
       ])
@@ -756,7 +764,13 @@ describe("AppFrame", () => {
     expect(off.filter((href) => /^\/notes(\/|$)/.test(href))).toEqual([])
     expect(off).toContain("/overview")
     expect(off).toContain("/categories")
-    expect(menuItems(ACCOUNT)).toEqual([HEADER, "Repeating entries", "Tags", "Sign out"])
+    expect(menuItems(ACCOUNT)).toEqual([
+      HEADER,
+      "Repeating entries",
+      "Goals",
+      "Tags",
+      "Sign out",
+    ])
   })
 
   it("names a person with no name by their e-mail address, written once", async () => {
@@ -1104,17 +1118,11 @@ describe("ProfileScreen", () => {
     expect(find("[data-e2e=settings-heading]").textContent).toBe("Sign-in and security")
   })
 
-  it("lists no API tokens section with the notes off, and every other section", async () => {
-    const hrefs = () =>
-      [...document.querySelectorAll<HTMLAnchorElement>("[data-e2e=settings-nav] a")]
-        .map((link) => link.getAttribute("href"))
-    await mount(<ProfileScreen {...profileDefaults} section={null} notes />)
-    const on = hrefs()
-
-    await rerender(<ProfileScreen {...profileDefaults} section={null} notes={false} />)
-
-    expect(on).toContain("/profile/api-tokens")
-    expect(hrefs()).toEqual(on.filter((href) => href !== "/profile/api-tokens"))
+  it("lists every section, API tokens included", async () => {
+    await mount(<ProfileScreen {...profileDefaults} section={null} />)
+    const hrefs = [...document.querySelectorAll<HTMLAnchorElement>("[data-e2e=settings-nav] a")]
+      .map((link) => link.getAttribute("href"))
+    expect(hrefs).toEqual(PROFILE_SECTIONS.map((section) => profilePath(section)))
   })
 
   it("shows only the open section, and on the list's own address Account, headed, where a phone hides it", async () => {

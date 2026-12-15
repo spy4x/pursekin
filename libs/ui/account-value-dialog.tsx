@@ -38,7 +38,7 @@ export interface AccountValueDialogProps {
  * balance in the account's currency and decimals. A muted "Change" line under the field, tied to
  * it by `aria-describedby`, shows the difference from the balance as the person types, so typing
  * 12000 for a loan of −12,000 reads "+24,000.00" before it is saved. Escape and Cancel close it
- * with nothing written.
+ * with nothing written. A balance too large to show opens an empty field with no "Change" line.
  */
 export function AccountValueDialog(props: AccountValueDialogProps): JSX.Element {
   const { account } = props
@@ -63,7 +63,8 @@ export function AccountValueDialog(props: AccountValueDialogProps): JSX.Element 
   const decimals = account ? amountDecimals(currency) : undefined
   const money = (amount: number, signDisplay?: `exceptZero`) =>
     isolate(formatMoney(amount, currency, locale, { decimals, signDisplay }))
-  const change = account && value !== null
+  // A balance too large to show starts the field empty and has no change to count from.
+  const change = account && account.balance !== null && value !== null
     ? t.t(`AccountValue.change`, {
       change: money(value - account.balance, `exceptZero`),
       from: money(account.balance),
@@ -74,7 +75,7 @@ export function AccountValueDialog(props: AccountValueDialogProps): JSX.Element 
       open={open}
       onClose={props.onClose}
       title={liability ? t.t(`AccountValue.titleLiability`) : t.t(`AccountValue.titleAsset`)}
-      cancelLabel={t.t(`AccountEditor.cancel`)}
+      cancelLabel={t.t(`AccountValue.close`)}
       dataE2E="account-value-dialog"
     >
       {account && (

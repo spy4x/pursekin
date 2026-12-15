@@ -51,6 +51,7 @@ export const GROUPS: TestGroup[] = [
       `apps/admin/src`,
       `apps/worker`,
       `apps/healthcheck.test.ts`,
+      `bench`,
       `libs`,
       `e2e/fixtures`,
     ],
@@ -116,6 +117,7 @@ export const GROUPS: TestGroup[] = [
       `tests/compose-runtime.test.ts`,
       `tests/compose-deno-dir.test.ts`,
       `tests/compose-profiles.test.ts`,
+      `tests/compose-images.test.ts`,
     ],
   },
   {
@@ -152,15 +154,26 @@ export const GROUPS: TestGroup[] = [
     flags: [`--allow-read=docs`],
     paths: [`tests/docs-map.test.ts`],
   },
+  {
+    flags: [`--allow-read=infra/agents`],
+    paths: [`tests/self-improve-brief.test.ts`],
+  },
   // infra/scripts is left out of the other tools (deno.jsonc "exclude"); its tests run here.
   {
     flags: [
       `--allow-read=infra/envs,infra/compose/compose.shared.yml,deno.jsonc,tests,infra/scripts/init.ts`,
       `--allow-write=tests`,
       `--allow-run=git`,
+      // vapid-keys-create.test.ts sets umask 022 so a file mode the code forgot shows up.
+      `--allow-sys=umask`,
     ],
     paths: [`infra/scripts`],
-    ignore: [`infra/scripts/video-cut-flow.test.ts`],
+    ignore: [`infra/scripts/video-cut-flow.test.ts`, `infra/scripts/heavy.test.ts`],
+  },
+  // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=bash`],
+    paths: [`infra/scripts/heavy.test.ts`],
   },
   {
     flags: [`--allow-read`, `--allow-write`, `--allow-env`, `--allow-run=deno`],
@@ -202,8 +215,11 @@ export const GROUPS: TestGroup[] = [
     flags: [`--allow-read=.`, `--allow-write=tests`, `--allow-run=git`],
     paths: [`tests/no-uuid-v4.test.ts`],
   },
+  // Reads every TypeScript file git tracks, which `git ls-files` lists.
+  { flags: [`--allow-read=.`, `--allow-run=git`], paths: [`tests/file-size.test.ts`] },
   { flags: [`--allow-read=apps,libs,e2e`], paths: [`tests/no-issue-numbers-in-comments.test.ts`] },
   { flags: [`--allow-read=e2e`], paths: [`tests/e2e-run-scripts.test.ts`] },
+  { flags: [`--allow-read=e2e`], paths: [`tests/e2e-spec-location.test.ts`] },
   {
     flags: [`--allow-read=.`, `--allow-env`, `--allow-sys`],
     paths: [`tests/playwright-retries.test.ts`],

@@ -13,7 +13,7 @@ import {
   useRouter,
   useSearch,
 } from "wouter-preact"
-import { useRouteAnnouncer } from "@spy4x/preact-system/route-announcer"
+import { pageHeading, useRouteAnnouncer } from "@spy4x/preact-system/route-announcer"
 import { canSignOut, sessionState, signOutChosen } from "./state/session.ts"
 import { isGuest } from "@domain/identity"
 import { bootstrapSession, settleOwedSignOut } from "./state/auth.ts"
@@ -23,11 +23,13 @@ import { notesStore } from "./state/notes.ts"
 import { tagsStore } from "./state/tags.ts"
 import { accountsStore } from "./state/accounts.ts"
 import { budgetsStore } from "./state/budgets.ts"
+import { budgetMethodStore } from "./state/budget-method.ts"
 import { overviewStore } from "./state/overview.ts"
 import { categoriesStore } from "./state/categories.ts"
 import { transactionsStore } from "./state/transactions.ts"
 import { transfersStore } from "./state/transfers.ts"
 import { recurringStore } from "./state/recurring.ts"
+import { goalsStore } from "./state/goals.ts"
 import { householdTotalStore } from "./state/household-total.ts"
 import { householdSettingsStore } from "./state/household-settings.ts"
 import { selectionStore } from "./state/selection.ts"
@@ -78,6 +80,8 @@ import { AccountsView } from "./views/AccountsView.tsx"
 import { BudgetsView } from "./views/BudgetsView.tsx"
 import { RecurringView } from "./views/RecurringView.tsx"
 import { RecurringEditorView } from "./views/RecurringEditorView.tsx"
+import { GoalsView } from "./views/GoalsView.tsx"
+import { GoalEditorView } from "./views/GoalEditorView.tsx"
 import { CategoriesView } from "./views/CategoriesView.tsx"
 import { CategoryEditorView } from "./views/CategoryEditorView.tsx"
 import { AccountEditorView } from "./views/AccountEditorView.tsx"
@@ -214,6 +218,9 @@ const PAGES: {
   "/recurring/:ruleId": (params) => (
     <RecurringEditorView key={params.ruleId} ruleId={params.ruleId} />
   ),
+  "/goals": () => <GoalsView />,
+  "/goals/new": () => <GoalEditorView key="new" />,
+  "/goals/:goalId": (params) => <GoalEditorView key={params.goalId} goalId={params.goalId} />,
   "/tags": () => <TagsView />,
   "/tags/new": () => <TagEditorView key="new" />,
   "/tags/:tagId": (params) => <TagEditorView key={params.tagId} tagId={params.tagId} />,
@@ -273,10 +280,19 @@ function Frame() {
   const session = sessionState.value
   // A route change swaps the page without a load: the hook moves focus to the `<h1>` the new page
   // shows first, as a load would put the reader at its top. The note page moves focus on to the
-  // note's heading when it replaces the loading one (`NoteEditorView`). Focus still ends on the
-  // document body when signing out swaps the shell. The hook also names the page in the tab
-  // (`Notes · <product>`, from `spaPageTitle`).
+  // note's heading when it replaces the loading one (`NoteEditorView`). The hook also names the
+  // page in the tab (`Notes · <product>`, from `spaPageTitle`).
   const [path] = useLocation()
+  // Signing out (by the person, or by a session the server ended) swaps the frame on a path the
+  // announcer already handled, removing the focused element with the shell. Focus that fell to the
+  // body goes to the new frame's heading, as a load would; focus a page placed itself stays.
+  const signedIn = Boolean(session.user && !session.isMfaRequired)
+  const wasSignedIn = useRef(signedIn)
+  useEffect(() => {
+    if (wasSignedIn.current === signedIn) return
+    wasSignedIn.current = signedIn
+    if (!document.activeElement || document.activeElement === document.body) pageHeading()?.focus()
+  }, [signedIn])
   // A load of the home page (every sign-in without a `next`) is replaced by the page it opens
   // (`HomeView`). That page is still the load, so the announcer starts afresh there, once, and
   // moves no focus: the first Tab reaches the skip link, as on any other load.
@@ -398,14 +414,26 @@ export function App() {
       transactions: transactionsStore,
       transfers: transfersStore,
       recurring: recurringStore,
-      budgets: budgetsStore,
+      goals: goalsStore,
+      // The budgeting method is read with the month on screen: a partner's switch moves the
+      // group's sequence, and the page draws the month and the method line from both.
+      budgets: {
+        groupId: budgetsStore.groupId,
+        refresh: async () => {
+          await Promise.all([budgetsStore.refresh(), budgetMethodStore.refresh()])
+        },
+      },
       overview: overviewStore,
-      // The main currency is read with the members of the group whose settings are open: a save
-      // moves the group's sequence, and the same page shows both.
+      // The main currency and the budgeting method are read with the members of the group whose
+      // settings are open: a save moves the group's sequence, and the same page shows them all.
       members: {
         groupId: membersStore.groupId,
         refresh: async () => {
-          await Promise.all([membersStore.refresh(), householdSettingsStore.refresh()])
+          await Promise.all([
+            membersStore.refresh(),
+            householdSettingsStore.refresh(),
+            budgetMethodStore.refresh(),
+          ])
         },
       },
       imports: importsStore,

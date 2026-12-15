@@ -77,6 +77,15 @@ test.describe(`without JavaScript`, () => {
     await page.goto(`/features`)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   })
+
+  test(`the live sync page shows the realtime loop's poster, named by what the clip shows`, async ({ page }) => {
+    await page.goto(`/features/live-sync`)
+    await expect(
+      page.locator(`[data-e2e=loop-realtime]`).getByRole(`img`, {
+        name: /An expense of €64\.50 added in the left window moves the Travel budget/,
+      }),
+    ).toBeVisible()
+  })
 })
 
 // Through the built server's own routing, which a unit test that calls a handler cannot see.

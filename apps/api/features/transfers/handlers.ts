@@ -82,6 +82,8 @@ export function createTransferCreateHandler(
         groupId: data.groupId,
         id: data.id,
         requestId: data.requestId,
+        // A token is served no rate: its transfer across currencies states the amount.
+        convert: data.actor.token === undefined,
         ...await transferFields(dependencies, data.groupId, data),
       },
       data.actor.userId,
@@ -102,6 +104,7 @@ export function createTransferUpdateHandler(
         id: data.id,
         expectedVersion: data.version,
         requestId: data.requestId,
+        convert: data.actor.token === undefined,
         ...await transferFields(dependencies, data.groupId, data),
       },
       data.actor.userId,

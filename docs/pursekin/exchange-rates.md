@@ -36,7 +36,8 @@ are off; the API gets only `RATES_COINGECKO_ON`, set by compose, never the key.
 - **Only today's price is kept.** `coin_prices` holds one row per coin, replaced each day, never a
   history. A coin no account holds loses its row. CoinGecko's terms ask for stored prices to be
   refreshed within 24 hours and deleted when access ends: **removing the key deletes every stored
-  price at the next run.**
+  price at the next run.** The coin step runs before the ECB step, so an ECB outage never skips
+  that deletion.
 - **One call per coin, counted.** Each call is counted before it is made, under a cap of 10,000 a
   calendar month, the Demo plan's limit. A coin priced today already is not asked again, so a rerun
   makes no call.
@@ -105,7 +106,9 @@ fallback is never asked for past days, so a backfill costs nothing.
 `GET /api/admin/rates` returns the latest fetch of each source, the rates per day, the
 fallback's calls this month against its cap, and the coin prices: each stored price with its day
 and fetch time, the coins accounts hold with no price, and CoinGecko's calls this month. The admin
-panel's **Exchange rates** screen shows them. The **Jobs** page shows each run of `rates.fetch`
+panel's **Exchange rates** screen shows them: a price under 1 euro with 4 significant digits, a
+price from an earlier day marked "Not updated today", and CoinGecko's credit as a link to
+coingecko.com. The **Jobs** page shows each run of `rates.fetch`
 and `rates.backfill`; a failed ECB call is retried there, a failed coin call is not.
 
 Settings: [settings.md](../settings.md), "Exchange rates".

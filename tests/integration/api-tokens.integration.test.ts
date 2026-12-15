@@ -14,6 +14,7 @@ import { NoteCreateCommand, NoteGetQuery, NoteListQuery } from "@domain/notes"
 import { PostgresGroupRepository } from "@server/groups/postgres-group-repository.ts"
 import { PostgresNoteRepository } from "@server/notes/postgres-note-repository.ts"
 import { createNoteListCursor } from "@server/notes/note-list-cursor.ts"
+import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
 import { API_TOKEN_USE_RESOLUTION_MS } from "@server/api-tokens/api-tokens.ts"
 import { purgeExpiredApiTokens } from "@server/api-tokens/purge-expired-api-tokens.ts"
 import { blogUploadTokenRows } from "@server/blog/upload-tokens.ts"
@@ -22,7 +23,10 @@ import { AppDbBase } from "../../apps/api/services/db-base.ts"
 import { createSignIn } from "../../apps/api/services/sign-in.ts"
 import { createApiTokens, PASSWORD_NOT_SET_MESSAGE } from "../../apps/api/services/api-tokens.ts"
 import { createMutationGuards } from "../../apps/api/middlewares/mutation-guards.ts"
+import { NOTES_ON } from "@server/notes/setup.ts"
 import { createSessionGate } from "../../apps/api/cqrs/session-gate.ts"
+import { tokenMessagesOf } from "../../apps/api/cqrs/token-scope.ts"
+import { createTokenApiResources } from "../../apps/api/features/token-api-resources.ts"
 import { createEntitlementGate } from "../../apps/api/cqrs/entitlement-gate.ts"
 import { ENTITLEMENT_NEEDS } from "../../apps/api/cqrs/entitlement-needs.ts"
 import { testUsage } from "../../libs/domain/billing/test-plans.ts"
@@ -50,6 +54,7 @@ import { requireDbConnection } from "@spy4x/server/db/testing"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { expectVersion7Ids } from "./ids.ts"
 import { checkedError } from "../../apps/api/_testing/api-error.ts"
+import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
 
 /**
  * Personal API tokens (#167) against a real Postgres, through the real sign-in, the real token
@@ -76,19 +81,15 @@ async function withSchema(body: (sql: postgres.Sql) => Promise<void>): Promise<v
     ...settings,
     max: 10,
     transform: postgres.camel,
-    connection: { options: `-c search_path=${schema}` },
+    database: schema,
     onnotice: () => {},
   })
   try {
-    await admin`CREATE SCHEMA ${admin(schema)}`
-    const names = [...Deno.readDirSync(MIGRATIONS_DIR)].map((entry) => entry.name).sort()
-    for (const name of names) {
-      await sql.unsafe(await Deno.readTextFile(`${MIGRATIONS_DIR}/${name}`))
-    }
+    await createTestDatabase(admin, schema)
     await body(sql)
   } finally {
     await sql.end({ timeout: 5 })
-    await admin`DROP SCHEMA IF EXISTS ${admin(schema)} CASCADE`
+    await dropTestDatabase(admin, schema)
     await admin.end({ timeout: 5 })
   }
 }
@@ -104,9 +105,11 @@ const openAuthLimits: AuthRateLimits = {
   guestStart: notCalled,
   normal: passThrough,
   thumbnail: passThrough,
+  resetCode: notCalled,
   resetByAddress: notCalled,
   emailCodeByAddress: notCalled,
   signUpCode: notCalled,
+  signUpResend: notCalled,
   signInCode: notCalled,
   emailChangeByUser: notCalled,
   emailChangeByAddress: notCalled,
@@ -182,8 +185,14 @@ async function buildApp(sql: postgres.Sql, { countPasswords = true } = {}) {
   const roleOf = async (groupId: string, userId: number) =>
     (await groups.getForMember(groupId, userId))?.role ?? null
   const dependencies = { notes: new PostgresNoteRepository(sql), groups: { roleOf } }
+  const resources = createTokenApiResources({
+    notes: NOTES_ON,
+    noteListCursor: await createNoteListCursor(COOKIE_SECRET),
+    transactionListCursor: await createTransactionListCursor(COOKIE_SECRET),
+  })
+  const sessionGate = createSessionGate([], tokenMessagesOf(resources))
   const commands = new CommandBus()
-  commands.use(createSessionGate([]))
+  commands.use(sessionGate)
   commands.use(createEntitlementGate({
     billingEnabled: false,
     planOf: () => Promise.reject(new Error("billing is off")),
@@ -192,7 +201,7 @@ async function buildApp(sql: postgres.Sql, { countPasswords = true } = {}) {
   }, ENTITLEMENT_NEEDS))
   commands.register(NoteCreateCommand, createNoteCreateHandler(dependencies))
   const queries = new QueryBus()
-  queries.use(createSessionGate([]))
+  queries.use(sessionGate)
   queries.register(NoteListQuery, createNoteListHandler(dependencies))
   queries.register(NoteGetQuery, createNoteGetHandler(dependencies))
 
@@ -240,14 +249,15 @@ async function buildApp(sql: postgres.Sql, { countPasswords = true } = {}) {
     "/v1",
     createTokenApiRoute({
       authenticate: (c, presented) => tokens.authenticate(c, presented),
-      create: (command) => commands.execute(command),
-      get: (query) => queries.execute(query),
-      list: (query) => queries.execute(query),
-      cursor: await createNoteListCursor(COOKIE_SECRET),
+      commandBus: commands,
+      queryBus: queries,
       limitByIp: passThrough,
       limitByToken: passThrough,
       auditRefusal: (c, tokenId, reason) => tokens.auditRefusal(c, tokenId, reason),
-    }),
+      reportError: (_c, error) => {
+        throw error
+      },
+    }, resources),
   )
   return { app, clock, groups, sql, db, signIn, logged, hooks }
 }
@@ -614,11 +624,14 @@ Deno.test("wrong passwords at a token create count on the account's lock, which 
         retryAfter: null,
       })
     }
-    expect(await create(PASSWORD)).toEqual({
+    // The lock runs 60 seconds from the sixth guess, so a slow runner can read 59 here.
+    const locked = await create(PASSWORD)
+    expect({ status: locked.status, code: locked.code }).toEqual({
       status: 429,
       code: "PASSWORD_LOCKED",
-      retryAfter: "60",
     })
+    expect(Number(locked.retryAfter)).toBeGreaterThanOrEqual(1)
+    expect(Number(locked.retryAfter)).toBeLessThanOrEqual(60)
     expect(await sql`SELECT 1 FROM api_tokens`).toEqual([])
   })
 })

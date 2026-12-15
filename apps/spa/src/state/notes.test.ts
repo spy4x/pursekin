@@ -125,6 +125,164 @@ describe("notes store", () => {
     expect(store.notes.value.map((note) => note.id)).toEqual(["fresh"])
   })
 
+  describe("when another group opens while the previous group's read still runs", () => {
+    /** A store whose reads and device copies answer only when the test says so. */
+    function switching() {
+      const reads = new Map<string, PromiseWithResolvers<NotePage>>()
+      const copies = new Map<string, PromiseWithResolvers<NoteItem[]>>()
+      const store = createNotesStore({
+        fetchPage: (forGroup) =>
+          reads.set(forGroup, Promise.withResolvers()).get(forGroup)!.promise,
+        get: () => Promise.reject(new Error("unused")),
+        create: () => Promise.reject(new Error("unused")),
+        update: () => Promise.reject(new Error("unused")),
+        delete: () => Promise.reject(new Error("unused")),
+        restore: () => Promise.reject(new Error("unused")),
+        move: () => Promise.reject(new Error("unused")),
+        newId: () => "id",
+        readLocal: (forGroup) =>
+          copies.set(forGroup, Promise.withResolvers()).get(forGroup)!.promise,
+      })
+      const turn = () => new Promise((resolve) => setTimeout(resolve, 0))
+      return { store, reads, copies, turn }
+    }
+
+    it("keeps the new group loading and shows its saved copy when the old read answers late", async () => {
+      const { store, reads, copies, turn } = switching()
+      void store.open("g-1", null)
+      const opening = store.open("g-2", null)
+
+      reads.get("g-1")!.resolve({ notes: [item("old")], nextCursor: null })
+      await turn()
+      copies.get("g-2")!.resolve([item("saved")])
+      await turn()
+      expect(store.loading.value).toBe(true)
+      expect(store.notes.value.map((note) => note.id)).toEqual(["saved"])
+
+      reads.get("g-2")!.resolve({ notes: [item("fresh")], nextCursor: null })
+      await opening
+      expect(store.loading.value).toBe(false)
+      expect(store.notes.value.map((note) => note.id)).toEqual(["fresh"])
+    })
+
+    it("shows no error on the new group when the old read fails late", async () => {
+      const { store, reads, copies, turn } = switching()
+      const leaving = store.open("g-1", null)
+      void store.open("g-2", null)
+
+      reads.get("g-1")!.reject(new Error("network"))
+      await leaving
+      copies.get("g-2")!.resolve([item("saved")])
+      await turn()
+
+      expect(store.listError.value).toBeNull()
+      expect(store.loading.value).toBe(true)
+      expect(store.notes.value.map((note) => note.id)).toEqual(["saved"])
+    })
+  })
+
+  describe("when a read is asked for while another still runs", () => {
+    /** A store whose every read, counted per group, answers only when the test says so. */
+    function controlled() {
+      const reads: { groupId: string; deleted: boolean; answer: PromiseWithResolvers<NotePage> }[] =
+        []
+      const store = createNotesStore({
+        fetchPage(forGroup, _cursor, deleted = false) {
+          const answer = Promise.withResolvers<NotePage>()
+          reads.push({ groupId: forGroup, deleted, answer })
+          return answer.promise
+        },
+        get: () => Promise.reject(new Error("unused")),
+        create: () => Promise.reject(new Error("unused")),
+        update: () => Promise.reject(new Error("unused")),
+        delete: () => Promise.reject(new Error("unused")),
+        restore: () => Promise.reject(new Error("unused")),
+        move: () => Promise.reject(new Error("unused")),
+        newId: () => "id",
+      })
+      const readsOf = (forGroup: string, deleted = false) =>
+        reads.filter((read) => read.groupId === forGroup && read.deleted === deleted)
+      const turn = () => new Promise((resolve) => setTimeout(resolve, 0))
+      const empty: NotePage = { notes: [], nextCursor: null }
+      return { store, readsOf, turn, empty }
+    }
+
+    it("runs exactly one more read after it, shared by every refresh asked for meanwhile", async () => {
+      const { store, readsOf, turn, empty } = controlled()
+      const opening = store.open("g-1", null)
+      const first = store.refresh()
+      expect(store.refresh()).toBe(first)
+
+      readsOf("g-1")[0].answer.resolve(empty)
+      await turn()
+      expect(readsOf("g-1")).toHaveLength(2)
+      readsOf("g-1")[1].answer.resolve(empty)
+      await Promise.all([opening, first])
+      expect(readsOf("g-1")).toHaveLength(2)
+    })
+
+    it("reads the new group only once when a refresh was queued in the old group before a switch", async () => {
+      const { store, readsOf, turn, empty } = controlled()
+      void store.open("g-1", null)
+      void store.refresh()
+      const opening = store.open("g-2", null)
+
+      readsOf("g-1")[0].answer.resolve(empty)
+      await turn()
+      readsOf("g-2")[0].answer.resolve(empty)
+      await opening
+      await turn()
+      expect(readsOf("g-1")).toHaveLength(1)
+      expect(readsOf("g-2")).toHaveLength(1)
+    })
+
+    it("keeps the new group's queued refresh when the old group's queued one settles", async () => {
+      const { store, readsOf, turn, empty } = controlled()
+      void store.open("g-1", null)
+      void store.refresh()
+      const opening = store.open("g-2", null)
+      const queued = store.refresh()
+
+      readsOf("g-1")[0].answer.resolve(empty)
+      await turn()
+      expect(store.refresh()).toBe(queued)
+      readsOf("g-2")[0].answer.resolve(empty)
+      await turn()
+      expect(readsOf("g-2")).toHaveLength(2)
+      readsOf("g-2")[1].answer.resolve(empty)
+      await Promise.all([opening, queued])
+      expect(readsOf("g-2")).toHaveLength(2)
+    })
+
+    it("shows no error on the new group when the old group's deleted notes fail to load late", async () => {
+      const { store, readsOf, empty } = controlled()
+      const opening = store.open("g-1", null)
+      readsOf("g-1")[0].answer.resolve(empty)
+      await opening
+      const showing = store.setShowDeleted(true)
+      void store.open("g-2", null)
+
+      readsOf("g-1", true)[0].answer.reject(new Error("network"))
+      await showing
+
+      expect(store.listError.value).toBeNull()
+    })
+
+    it("shows an error when the deleted notes fail to load in the group still open", async () => {
+      const { store, readsOf, empty } = controlled()
+      const opening = store.open("g-1", null)
+      readsOf("g-1")[0].answer.resolve(empty)
+      await opening
+      const showing = store.setShowDeleted(true)
+
+      readsOf("g-1", true)[0].answer.reject(new Error("network"))
+      await showing
+
+      expect(store.listError.value).toBe(NOTE_MESSAGES.load)
+      expect(store.showDeleted.value).toBe(true)
+    })
+  })
+
   // Picking a note of another group in the search selects that group, so the notes list opens it
   // before the note's page does; the list's read can answer after the note's.
   it("keeps a note opened while the group's list was still being read", async () => {

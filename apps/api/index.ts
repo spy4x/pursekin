@@ -27,6 +27,8 @@ import { createCategoriesRoute } from "./routes/categories.ts"
 import { createImportsRoute } from "./routes/imports.ts"
 import { createApiTokensRoute } from "./routes/api-tokens.ts"
 import { mountNotesRoutes } from "./features/notes/switch.ts"
+import { createTokenApiRoute } from "./routes/token-api.ts"
+import { tokenApiResources } from "./services/token-api.ts"
 import { createTagsRoute } from "./routes/tags.ts"
 import { createDataExportRoute } from "./routes/data-export.ts"
 import { createPictureRoute } from "./routes/pictures.ts"
@@ -96,6 +98,8 @@ import { createRedisRateLimitStore } from "@spy4x/server/kv"
 import { enqueueEmailCodeMail } from "@server/jobs/email-code-mail.ts"
 import { mailOffWarning, readMailSetup } from "@server/mail/mail.ts"
 import { createSubscribersRoute } from "./routes/subscribers.ts"
+import { createWeeklyDigestRoute } from "./routes/weekly-digest.ts"
+import { createWeeklyDigestTokens } from "@server/notifications/weekly-digest.ts"
 import { createPublicBlogReads, createPublicBlogRoute } from "./routes/blog.ts"
 import {
   createPublicContactLinksRead,
@@ -350,6 +354,7 @@ app.route(
       fileStoreReachable: config.files ? files.isReachable : null,
       readFile: files.read,
       build: config.build,
+      signUp: config.signUp,
       billing: billingSetup,
       catalog: catalogSetup,
       notes: config.notes,
@@ -402,20 +407,35 @@ app.route(
 // Before "/groups": its authentication middleware would otherwise answer for these paths too.
 // Tags stay on with NOTES=false: a product tags its own records without the notes.
 app.route("/groups/:groupId/tags", createTagsRoute({ list: (query) => queryBus.execute(query) }))
-// Off with NOTES=false: no note or token-API route is mounted, so their paths answer 404.
+// Off with NOTES=false: no note route is mounted, so their paths answer 404.
 mountNotesRoutes(app, config.notes, {
   commandBus,
   queryBus,
   cursor: noteListCursor,
   noteCreated: (userId) => signIn.guests.remind(userId, GuestReminderKind.FirstNote),
   expectedOrigin,
-  tokenApi: {
+})
+// The only routes that accept a token, and they accept nothing else. On whatever NOTES says: the
+// resource list (`features/token-api-resources.ts`) leaves the notes' routes out while they are off.
+app.route(
+  "/v1",
+  createTokenApiRoute({
+    commandBus,
+    queryBus,
     authenticate: (c, presented) => apiTokens.authenticate(c, presented),
     auditRefusal: (c, tokenId, reason) => apiTokens.auditRefusal(c, tokenId, reason),
     limitByIp: tokenRateLimits.failuresByIp,
     limitByToken: tokenRateLimits.byToken,
-  },
-})
+    // As the request log reports a route's 500 (`createApiApp`), for a tool's error answered 200.
+    reportError: (c, error) => {
+      log(`error: unhandled exception in an MCP tool on ${c.req.method} ${c.req.path}`, error)
+      void errorReporter.report(error, {
+        tags: { request_id: c.get("requestId") ?? "" },
+        request: { method: c.req.method, path: c.req.path },
+      })
+    },
+  }, tokenApiResources),
+)
 app.route(
   "/groups/:groupId/imports",
   createImportsRoute({
@@ -424,6 +444,7 @@ app.route(
     get: (query) => queryBus.execute(query),
     check: (query) => queryBus.execute(query),
     commit: (command) => commandBus.execute(command),
+    options: (command) => commandBus.execute(command),
     undo: (command) => commandBus.execute(command),
     expectedOrigin,
   }),
@@ -594,6 +615,14 @@ if (catalogSetup.on) {
     ),
   )
 }
+const subscriberRateLimits = createSubscriberRateLimits({
+  ...config.rateLimiter,
+  store: (keyPrefix) => createRedisRateLimitStore(kv, { keyPrefix }),
+  // Without a setup every subscriber route answers 503 before it spends a budget.
+  recipientKey: subscribersSetup
+    ? await createRecipientLimitKey(subscribersSetup)
+    : () => Promise.reject(new Error("subscriptions are off")),
+})
 // Visitors subscribe to mail. The worker signs and sends every mail; this checks the links.
 app.route(
   "/subscribers",
@@ -601,14 +630,7 @@ app.route(
     setup: subscribersSetup,
     store: (list) => createPostgresSubscriberStore(sql, { listId: list }),
     webAppUrl: config.webAppUrl,
-    rateLimits: createSubscriberRateLimits({
-      ...config.rateLimiter,
-      store: (keyPrefix) => createRedisRateLimitStore(kv, { keyPrefix }),
-      // Without a setup every subscriber route answers 503 before it spends a budget.
-      recipientKey: subscribersSetup
-        ? await createRecipientLimitKey(subscribersSetup)
-        : () => Promise.reject(new Error("subscriptions are off")),
-    }),
+    rateLimits: subscriberRateLimits,
     requestConfirmMail: (list, email, language) =>
       enqueueSubscriberMail(sql, SUBSCRIBER_CONFIRM_MAIL_JOB, list, email, language),
     requestWelcomeMail: (list, email, language) =>
@@ -616,6 +638,16 @@ app.route(
     rememberLanguage: (list, email, language) =>
       rememberSubscriberLanguage(sql, list, email, language),
     log: console,
+  }),
+)
+// The weekly digest's one-click unsubscribe: the worker signs the link, this checks it.
+app.route(
+  "/weekly-digest",
+  createWeeklyDigestRoute({
+    tokens: subscribersSetup ? createWeeklyDigestTokens(subscribersSetup) : null,
+    webAppUrl: config.webAppUrl,
+    tokenByIp: subscriberRateLimits.tokenByIp,
+    turnOff: async (userId) => void await db.weeklyDigest.save(userId, { on: false }),
   }),
 )
 if (config.isDev) {

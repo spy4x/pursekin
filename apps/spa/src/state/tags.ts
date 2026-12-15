@@ -119,24 +119,32 @@ export function createTagsStore(dependencies: TagsDependencies) {
     const forGroup = groupId.value
     if (!forGroup) return Promise.resolve()
     loading.value = true
-    inFlight = dependencies.fetchList(forGroup).then((all) => {
+    const read = dependencies.fetchList(forGroup).then((all) => {
       // The person may have opened another group while this read ran.
       if (groupId.value === forGroup) tags.value = all
     }).finally(() => {
+      // A read of a group closed meanwhile leaves the open group's read alone.
+      if (inFlight !== read) return
       inFlight = null
       loading.value = false
     })
-    return inFlight
+    inFlight = read
+    return read
   }
 
   /** Reads the open group's tags again; exactly one more read is queued behind a running one. */
   function refresh(): Promise<void> {
     if (!inFlight) return start()
-    queued ??= inFlight.catch(() => {}).then(() => {
-      queued = null
-      return start()
+    if (queued) return queued
+    const forGroup = groupId.value
+    // A group switch meanwhile empties the queue; this read then belongs to a closed group and
+    // leaves the new group's queue and reads alone.
+    const own: Promise<void> = inFlight.catch(() => {}).then(() => {
+      if (queued === own) queued = null
+      if (groupId.value === forGroup) return start()
     })
-    return queued
+    queued = own
+    return own
   }
 
   /** Shows what the device holds while the read runs, unless the read answered first. */
@@ -157,7 +165,8 @@ export function createTagsStore(dependencies: TagsDependencies) {
     try {
       await refresh()
     } catch (cause) {
-      listError.value = describeError(cause, TAG_MESSAGES.load)
+      // A failed read of a group closed meanwhile is not the open group's failure.
+      if (groupId.value === nextGroupId) listError.value = describeError(cause, TAG_MESSAGES.load)
     }
   }
 
@@ -246,6 +255,8 @@ export function createTagsStore(dependencies: TagsDependencies) {
       const saved = known === undefined ? tag : { ...tag, noteCount: known }
       tags.value = sorted([saved, ...tags.value.filter((existing) => existing.id !== tag.id)])
       form.value = toForm(saved)
+      // The list's message was about an earlier change; this one went through.
+      listError.value = null
       return saved
     } catch (cause) {
       const code = tagCode(cause)

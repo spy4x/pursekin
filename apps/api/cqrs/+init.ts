@@ -19,7 +19,7 @@ import {
   AttachmentListQuery,
   AttachmentRemoveCommand,
   AttachmentSignCommand,
-} from "@domain/notes"
+} from "@domain/attachments"
 import {
   createAttachmentCancelHandler,
   createAttachmentConfirmHandler,
@@ -27,7 +27,7 @@ import {
   createAttachmentListHandler,
   createAttachmentRemoveHandler,
   createAttachmentSignHandler,
-} from "../features/notes/attachments.ts"
+} from "../features/attachments/attachments.ts"
 import { attachmentDependencies } from "./attachment-dependencies.ts"
 import { queryBus } from "@api/services/queryBus.ts"
 import { subscribe } from "@api/services/eventBus.ts"
@@ -44,12 +44,14 @@ import {
   PushRegisterCommand,
   PushRemoveCommand,
   UserProfileUpdateCommand,
+  WeeklyDigestSaveCommand,
 } from "@api/cqrs/commands.ts"
 import {
   OnboardingGetQuery,
   PreferencesGetQuery,
   PushListQuery,
   UserProfileGetQuery,
+  WeeklyDigestGetQuery,
 } from "@api/cqrs/queries.ts"
 import {
   GroupActivityQuery,
@@ -101,6 +103,8 @@ import { onboardingMarkHandler } from "@api/cqrs/command-handlers/onboarding-mar
 import { preferencesGetHandler } from "@api/cqrs/query-handlers/preferences-get.ts"
 import { preferencesSaveHandler } from "@api/cqrs/command-handlers/preferences-save.ts"
 import { preferencesDeviceHandler } from "@api/cqrs/command-handlers/preferences-device.ts"
+import { weeklyDigestGetHandler } from "@api/cqrs/query-handlers/weekly-digest-get.ts"
+import { weeklyDigestSaveHandler } from "@api/cqrs/command-handlers/weekly-digest-save.ts"
 import { groupCreateHandler } from "@api/cqrs/command-handlers/group-create.ts"
 import { groupExportHandler, groupImportHandler } from "@api/cqrs/command-handlers/group-files.ts"
 import { groupImportCheckHandler } from "@api/cqrs/query-handlers/group-import-check.ts"
@@ -202,6 +206,8 @@ import {
   TransactionLatestQuery,
   TransactionLedgerQuery,
   TransactionListDeletedQuery,
+  TransactionListQuery,
+  TransactionMonthWidgetQuery,
   TransactionRestoreCommand,
   TransactionUpdateCommand,
   TransactionWidgetQuery,
@@ -211,9 +217,11 @@ import { transactionUpdateHandler } from "@api/cqrs/command-handlers/transaction
 import { transactionDeleteHandler } from "@api/cqrs/command-handlers/transaction-delete.ts"
 import { transactionRestoreHandler } from "@api/cqrs/command-handlers/transaction-restore.ts"
 import { transactionGetHandler } from "@api/cqrs/query-handlers/transaction-get.ts"
+import { transactionListHandler } from "@api/cqrs/query-handlers/transaction-list.ts"
 import {
   transactionCategoryWidgetHandler,
   transactionLedgerHandler,
+  transactionMonthWidgetHandler,
   transactionWidgetHandler,
 } from "@api/cqrs/query-handlers/transaction-ledger.ts"
 import { transactionLatestHandler } from "@api/cqrs/query-handlers/transaction-latest.ts"
@@ -259,11 +267,13 @@ import {
   ImportCreateCommand,
   ImportGetQuery,
   ImportListQuery,
+  ImportOptionsCommand,
   ImportUndoCommand,
 } from "@domain/imports"
 import {
   importCommitHandler,
   importCreateHandler,
+  importOptionsHandler,
   importUndoHandler,
 } from "@api/cqrs/command-handlers/imports.ts"
 import {
@@ -281,6 +291,12 @@ import { householdDependencies } from "./household-dependencies.ts"
 import { InsightsReviewQuery } from "@domain/insights"
 import { createInsightsReviewHandler } from "../features/insights/handlers.ts"
 import { insightsDependencies } from "./insights-dependencies.ts"
+import { StatementAiSampleQuery, StatementAiSendCommand } from "@domain/transactions"
+import {
+  createStatementAiSampleHandler,
+  createStatementAiSendHandler,
+} from "../features/statement-ai/handlers.ts"
+import { statementAiDependencies } from "./statement-ai-dependencies.ts"
 import { tagUpdateHandler } from "@api/cqrs/command-handlers/tag-update.ts"
 import { tagDeleteHandler } from "@api/cqrs/command-handlers/tag-delete.ts"
 import { tagListHandler } from "@api/cqrs/query-handlers/tag-list.ts"
@@ -384,6 +400,7 @@ commandBus.register(PushRemoveCommand, pushRemoveHandler)
 commandBus.register(OnboardingMarkCommand, onboardingMarkHandler)
 commandBus.register(PreferencesSaveCommand, preferencesSaveHandler)
 commandBus.register(PreferencesDeviceCommand, preferencesDeviceHandler)
+commandBus.register(WeeklyDigestSaveCommand, weeklyDigestSaveHandler)
 commandBus.register(GroupCreateCommand, groupCreateHandler)
 commandBus.register(GroupSelectCommand, groupSelectHandler)
 commandBus.register(GroupRenameCommand, groupRenameHandler)
@@ -447,7 +464,9 @@ commandBus.register(
 )
 commandBus.register(ImportCreateCommand, importCreateHandler)
 commandBus.register(ImportCommitCommand, importCommitHandler)
+commandBus.register(ImportOptionsCommand, importOptionsHandler)
 commandBus.register(ImportUndoCommand, importUndoHandler)
+commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
 queryBus.register(ImportGetQuery, importGetHandler)
 queryBus.register(ImportListQuery, importListHandler)
 queryBus.register(ImportCheckQuery, importCheckHandler)
@@ -457,6 +476,7 @@ queryBus.register(UserProfileGetQuery, userProfileGetHandler)
 queryBus.register(PushListQuery, pushListHandler)
 queryBus.register(OnboardingGetQuery, onboardingGetHandler)
 queryBus.register(PreferencesGetQuery, preferencesGetHandler)
+queryBus.register(WeeklyDigestGetQuery, weeklyDigestGetHandler)
 queryBus.register(GroupListQuery, groupListHandler)
 queryBus.register(GroupGetQuery, groupGetHandler)
 queryBus.register(GroupImportCheckQuery, groupImportCheckHandler)
@@ -475,9 +495,11 @@ queryBus.register(AccountWidgetQuery, accountWidgetHandler)
 queryBus.register(CategoryListQuery, categoryListHandler)
 queryBus.register(CategoryGetQuery, categoryGetHandler)
 queryBus.register(TransactionGetQuery, transactionGetHandler)
+queryBus.register(TransactionListQuery, transactionListHandler)
 queryBus.register(TransactionLedgerQuery, transactionLedgerHandler)
 queryBus.register(TransactionWidgetQuery, transactionWidgetHandler)
 queryBus.register(TransactionCategoryWidgetQuery, transactionCategoryWidgetHandler)
+queryBus.register(TransactionMonthWidgetQuery, transactionMonthWidgetHandler)
 queryBus.register(TransactionListDeletedQuery, transactionListDeletedHandler)
 queryBus.register(TransactionLatestQuery, transactionLatestHandler)
 queryBus.register(TransferGetQuery, transferGetHandler)
@@ -487,6 +509,10 @@ queryBus.register(BudgetWidgetQuery, budgetWidgetHandler)
 queryBus.register(GoalListQuery, goalListHandler)
 queryBus.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(householdDependencies))
 queryBus.register(InsightsReviewQuery, createInsightsReviewHandler(insightsDependencies))
+queryBus.register(
+  StatementAiSampleQuery,
+  createStatementAiSampleHandler(statementAiDependencies),
+)
 queryBus.register(BillingGetQuery, billingGetHandler)
 queryBus.register(BillingTrialQuery, billingTrialHandler)
 queryBus.register(NotificationListQuery, notificationListHandler)
@@ -523,14 +549,26 @@ commandBus.register(TagDeleteCommand, tagDeleteHandler)
 queryBus.register(TagListQuery, tagListHandler)
 queryBus.register(TagGetQuery, tagGetHandler)
 
-// The notes example: off with NOTES=false, and then the buses refuse every note, attachment and
-// note-widget command and query as one with no handler.
+// The notes example: off with NOTES=false, and then the buses refuse every note and note-widget
+// command and query as one with no handler.
 if (config.notes.on) {
   commandBus.register(NoteCreateCommand, noteCreateHandler)
   commandBus.register(NoteUpdateCommand, noteUpdateHandler)
   commandBus.register(NoteDeleteCommand, noteDeleteHandler)
   commandBus.register(NoteRestoreCommand, noteRestoreHandler)
   commandBus.register(NoteMoveCommand, noteMoveHandler)
+  queryBus.register(NoteListQuery, noteListHandler)
+  queryBus.register(NoteGetQuery, noteGetHandler)
+  queryBus.register(NoteLocateQuery, noteLocateHandler)
+  queryBus.register(NoteSearchQuery, noteSearchHandler)
+  queryBus.register(NoteTotalWidgetQuery, noteTotalWidgetHandler)
+  queryBus.register(NoteAddedWidgetQuery, noteAddedWidgetHandler)
+  queryBus.register(NoteSeriesWidgetQuery, noteSeriesWidgetHandler)
+}
+
+// Attachments, on every kind the product serves (`attachmentKinds`): the notes' kind only while
+// the notes are on. With no kind, the buses refuse every attachment command and query.
+if (attachmentDependencies.kinds.length > 0) {
   commandBus.register(AttachmentSignCommand, createAttachmentSignHandler(attachmentDependencies))
   commandBus.register(
     AttachmentConfirmCommand,
@@ -544,13 +582,6 @@ if (config.notes.on) {
     AttachmentCancelCommand,
     createAttachmentCancelHandler(attachmentDependencies),
   )
-  queryBus.register(NoteListQuery, noteListHandler)
-  queryBus.register(NoteGetQuery, noteGetHandler)
-  queryBus.register(NoteLocateQuery, noteLocateHandler)
-  queryBus.register(NoteSearchQuery, noteSearchHandler)
-  queryBus.register(NoteTotalWidgetQuery, noteTotalWidgetHandler)
-  queryBus.register(NoteAddedWidgetQuery, noteAddedWidgetHandler)
-  queryBus.register(NoteSeriesWidgetQuery, noteSeriesWidgetHandler)
   queryBus.register(AttachmentListQuery, createAttachmentListHandler(attachmentDependencies))
   queryBus.register(
     AttachmentDownloadQuery,

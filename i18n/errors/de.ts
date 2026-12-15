@@ -134,6 +134,8 @@ export default {
     "Es ist keine Datei angekommen. Wähle eine aus und versuche es noch einmal.",
   "Reason.FILE_TOO_LARGE": "Diese Datei ist zu groß.",
   "Reason.FILE_TYPE": "Dieser Dateityp ist hier nicht erlaubt.",
+  "Reason.GIFTED_PLAN":
+    "Der Tarif dieser Gruppe ist ein Geschenk, also gibt es bis zu seinem Ende nichts zu bezahlen.",
   "Reason.GROUP_NOT_FOUND": "Diese Gruppe gibt es nicht, oder du bist nicht mehr dabei.",
   "Reason.GROUP_SUBSCRIBED": "Kündige das Abo der Gruppe, bevor du sie löschst.",
   "Reason.GUEST_NEEDS_SIGN_IN_METHOD": "Füge zuerst eine Anmeldemethode hinzu.",
@@ -170,7 +172,7 @@ export default {
   "Reason.NAME_TAKEN": "Diesen Namen hat schon ein anderer Kanal.",
   "Reason.NEWSLETTER_OFF":
     "Der Newsletter ist ausgeschaltet, deshalb geht das nicht per E-Mail raus.",
-  "Reason.NOTE_FULL": "An diese Notiz passen keine weiteren Dateien. Entferne zuerst eine.",
+  "Reason.RECORD_FULL": "An dieses Element passen keine weiteren Dateien. Entferne zuerst eine.",
   "Reason.NOTE_NOT_FOUND": "Diese Notiz gibt es nicht mehr.",
   "Reason.NOTHING_TO_MOVE": "Es gibt nichts zu verschieben.",
   "Reason.NOTIFICATION_NOT_FOUND": "Diese Benachrichtigung gibt es nicht mehr.",
@@ -241,6 +243,9 @@ export default {
   "Reason.USER_NOT_ACTIVE": "Dieses Benutzerkonto ist nicht aktiv.",
   "Reason.VERSION_CONFLICT":
     "Jemand anderes hat das geändert. Lade die Seite neu, um die Änderungen zu sehen.",
+  "Reason.VIDEO_NOT_DRAFT":
+    "Dieses Video ist freigegeben oder veröffentlicht. Lade eine neue Fassung hoch, um den Text zu ändern.",
+  "Reason.VIDEO_NOT_FOUND": "Dieser Beitrag hat noch kein Video dieser Art. Lade zuerst eins hoch.",
   "Reason.expired": "Dieser Link ist abgelaufen.",
   "Reason.invalid": "Dieser Link ist ungültig.",
   "Reason.limited": "Zu viele Versuche. Warte eine Weile und versuche es dann noch einmal.",

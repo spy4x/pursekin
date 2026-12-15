@@ -178,7 +178,7 @@ export function translatorFor(language: Language): Translator<string> {
 }
 
 /** What a builder writes with: the reader's words and the reader's date formats. */
-interface Writer {
+export interface Writer {
   t: Translator<string>
   format: Formatters
   /** A moment with its time of day, in the reader's zone; in UTC, said so, when it is unknown. */
@@ -187,7 +187,8 @@ interface Writer {
   day(at: Date): string
 }
 
-function writerFor(reader: MailReader): Writer {
+/** The words and formats of `reader`, for a mail built in a module of its own. */
+export function writerFor(reader: MailReader): Writer {
   const t = translatorFor(reader.language)
   // `device` keeps the host's own locale and zone out of the mail: the reader's or UTC, never ours.
   const format = createFormatters(
@@ -211,6 +212,9 @@ function writerFor(reader: MailReader): Writer {
 export function oneLine(value: string): string {
   return value.replace(/[\p{Cc}\u2028\u2029]+/gu, ` `).trim()
 }
+
+/** The left-to-right mark, U+200E: invisible, it gives a run of neutral characters a direction. */
+export const LRM = String.fromCodePoint(0x200e)
 
 /** The four bidirectional isolate marks, LRI, RLI, FSI and PDI. */
 const ISOLATE_MARKS = /[\u2066-\u2069]/g
@@ -426,13 +430,19 @@ export function signInCodeMail(
 /**
  * The mail that carries a code proving the address it is sent to. The code is what the person
  * types; the mail holds no link, so nothing in it signs anybody in.
+ *
+ * A sign-up's mail also names the sign-up's `label`, after the code: strangers can sign up the
+ * same address, and the label tells its owner which mail answers their own page. The code stays
+ * the second paragraph and the subject stays the same.
  */
 export function emailCodeMail(
   brand: MailBrand,
-  { to, code, validMinutes, reader }: {
+  { to, code, validMinutes, label, reader }: {
     to: string
     code: string
     validMinutes: number
+    /** The waiting sign-up's label, as its page shows it; left out for any other code. */
+    label?: string
     reader: MailReader
   },
 ): EmailMessage {
@@ -441,6 +451,9 @@ export function emailCodeMail(
     { key: `EmailCodeMail.asked`, values: { host: hostOf(brand) } },
     { code },
     { key: `EmailCodeMail.valid`, values: { count: validMinutes } },
+    // A left-to-right mark first: emoji have no direction of their own, so inside Arabic the
+    // isolation would take the sentence's and draw the three in reverse order.
+    ...(label ? [{ key: `EmailCodeMail.label`, values: { label: isolate(LRM + label) } }] : []),
     { key: `EmailCodeMail.ignore` },
   ])
 }
@@ -701,4 +714,77 @@ export function billingNoticeMail(
     { key: next, values: { ...values, date: kept || values.date } },
     { link, label: w.t.t(`Mail.openGroup`) },
   ])
+}
+
+/** One group of a weekly digest: what others changed in it during the digest's window. */
+export interface WeeklyDigestGroup {
+  id: string
+  name: string
+  /** Notes others created. */
+  created: number
+  /** Notes made before the window that others edited in it. */
+  edited: number
+  /** People who joined. */
+  joined: number
+}
+
+/** What a weekly digest mail names. */
+export interface WeeklyDigestMailInput {
+  to: string
+  /** The groups it lists, each with at least one change. */
+  groups: readonly WeeklyDigestGroup[]
+  /** Groups with changes left out past the cap, counted at the end. */
+  moreGroups: number
+  /** The signed one-click link that turns the digest off, also sent as `List-Unsubscribe`. */
+  unsubscribeLink: string
+  reader: MailReader
+}
+
+/**
+ * The weekly digest: per group, how many notes others created and edited and how many people
+ * joined, each count a plural of its own joined as a list in the reader's language, with a link to
+ * the group. It ends with the one-click unsubscribe, in the body and as `List-Unsubscribe`; a
+ * plain-HTTP development address keeps it in the body only, since the header takes `https:`.
+ */
+export function weeklyDigestMail(
+  brand: MailBrand,
+  { to, groups, moreGroups, unsubscribeLink, reader }: WeeklyDigestMailInput,
+): EmailMessage {
+  const w = writerFor(reader)
+  const list = new Intl.ListFormat(reader.language, { type: `conjunction` })
+  const blocks: Block[] = [{ key: `WeeklyDigestMail.intro`, values: { host: hostOf(brand) } }]
+  for (const group of groups) {
+    const counts = [
+      [`WeeklyDigestMail.created`, group.created],
+      [`WeeklyDigestMail.edited`, group.edited],
+      [`WeeklyDigestMail.joined`, group.joined],
+    ] as const
+    const changes = list.format(
+      counts.filter(([, count]) => count > 0).map(([key, count]) => w.t.t(key, { count })),
+    )
+    blocks.push(
+      { key: `WeeklyDigestMail.group`, values: { group: isolate(group.name), changes } },
+      {
+        link: new URL(`/groups/${encodeURIComponent(group.id)}`, brand.webAppUrl).href,
+        label: w.t.t(`Mail.openGroup`),
+      },
+    )
+  }
+  if (moreGroups > 0) {
+    blocks.push(
+      { key: `WeeklyDigestMail.more`, values: { count: moreGroups } },
+      {
+        link: new URL(`/groups`, brand.webAppUrl).href,
+        label: w.t.t(`WeeklyDigestMail.allGroups`),
+      },
+    )
+  }
+  blocks.push(
+    { key: `WeeklyDigestMail.why` },
+    { link: unsubscribeLink, label: w.t.t(`WeeklyDigestMail.unsubscribe`) },
+  )
+  const mail = compose(brand, w.t, to, w.t.t(`WeeklyDigestMail.subject`), blocks)
+  return unsubscribeLink.startsWith(`https:`)
+    ? { ...mail, listUnsubscribe: { url: unsubscribeLink, oneClick: true } }
+    : mail
 }

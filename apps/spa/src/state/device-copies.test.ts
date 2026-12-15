@@ -9,6 +9,7 @@ import { createActivityStore } from "./activity.ts"
 import { createApiTokensStore } from "./api-tokens.ts"
 import { createBillingStore } from "./billing.ts"
 import { createDevicesStore } from "./devices.ts"
+import { createGoalsStore } from "./goals.ts"
 import { createInvitationsStore } from "./invitations.ts"
 import { createMembersStore } from "./members.ts"
 import { memoryReads } from "./memory-reads.ts"
@@ -91,6 +92,7 @@ const billing = (cancelAtPeriodEnd: boolean) => ({
       hasCustomer: true,
       seatPrice: { seats: 3, amount: 900, currency: "EUR", period: 1 },
       period: 1,
+      gift: null,
     },
   },
 })
@@ -141,13 +143,32 @@ const CASES: ListCase[] = [
     empty: [],
   },
   {
+    name: "the savings goals of a household",
+    answers: [[{ id: "s-1", name: "Trip" }], [{ id: "s-1", name: "Trip" }, {
+      id: "s-2",
+      name: "Laptop",
+    }]],
+    open(read, device) {
+      const store = createGoalsStore({
+        fetchList: read as never,
+        create: unused,
+        update: unused,
+        delete: unused,
+        newId: () => "unused",
+      }, device)
+      return { load: () => store.open(groupId), shown: () => store.goals.value }
+    },
+    expected: (answer) => answer,
+    empty: [],
+  },
+  {
     name: "the budgets of a household's month",
     answers: [
       { month: "2026-11", baseCurrency: "EUR", rows: [] },
       { month: "2026-11", baseCurrency: "EUR", rows: [{ categoryId: "c-1" }] },
     ],
     open(read, device) {
-      const store = createBudgetsStore({ month: read as never, set: unused }, device)
+      const store = createBudgetsStore({ month: read as never, set: unused, move: unused }, device)
       return { load: () => store.open(groupId, "2026-11"), shown: () => store.budgets.value }
     },
     expected: (answer) => answer,
@@ -428,7 +449,7 @@ describe("a list that may mislead when it is old", () => {
       return { load: () => store.load(), savedAt: store.savedAt }
     },
     "the budgets": (read: () => Promise<unknown>, device: LocalReads) => {
-      const store = createBudgetsStore({ month: read as never, set: unused }, device)
+      const store = createBudgetsStore({ month: read as never, set: unused, move: unused }, device)
       return { load: () => store.open(groupId, "2026-11"), savedAt: store.savedAt }
     },
   }

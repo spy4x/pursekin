@@ -17,6 +17,7 @@ import {
   isValuedKind,
 } from "@domain/accounts"
 import { amountDecimals } from "@domain/money"
+import { formatMoney } from "@spy4x/platform/universal/money-core"
 import {
   ListCard,
   ListEmpty,
@@ -24,9 +25,17 @@ import {
   NoGroup,
   type NotesGroup,
 } from "./notes-screen.tsx"
-import { type AccountRow, KindIcon, kindName, valueDateLine } from "./account-parts.tsx"
+import {
+  type AccountRow,
+  balanceColumn,
+  BalanceTooLarge,
+  KindIcon,
+  kindName,
+  valueDateLine,
+} from "./account-parts.tsx"
 import { AccountsTotal } from "./accounts-total.tsx"
-import { ACCOUNT_PATHS, type Navigate } from "./progressive.tsx"
+import { APP_HISTORY_IMPORT_KIND } from "@domain/transactions"
+import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
 import { PlanRefusalNotice } from "./plan-refusal.tsx"
@@ -124,6 +133,15 @@ export function AccountsScreen(props: AccountsScreenProps): JSX.Element {
             >
               {t.t(`Accounts.showDeleted`)}
             </DropdownItem>
+            {canWrite && (
+              <DropdownItem
+                href={IMPORT_PATHS.new(APP_HISTORY_IMPORT_KIND.id)}
+                navigate={navigate}
+                dataE2E="accounts-import-history"
+              >
+                {t.t(`Accounts.importHistory`)}
+              </DropdownItem>
+            )}
           </>
         )}
       />
@@ -173,14 +191,25 @@ function Live(props: Listed): JSX.Element {
           : t.t(`Accounts.emptyViewer`)}
         description={props.loading || !canWrite || hidden ? undefined : t.t(`Accounts.emptyHint`)}
         action={!props.loading && canWrite && !hidden && (
-          <Button
-            href={ACCOUNT_PATHS.new}
-            navigate={navigate}
-            variant="secondary"
-            data-e2e="account-new-empty"
-          >
-            {t.t(`Accounts.add`)}
-          </Button>
+          <div class="flex flex-col items-center gap-2">
+            <Button
+              href={ACCOUNT_PATHS.new}
+              navigate={navigate}
+              variant="secondary"
+              data-e2e="account-new-empty"
+            >
+              {t.t(`Accounts.add`)}
+            </Button>
+            {/* Someone moving from another app starts here, before any account exists. */}
+            <Link
+              href={IMPORT_PATHS.new(APP_HISTORY_IMPORT_KIND.id)}
+              navigate={navigate}
+              class="inline-flex min-h-11 items-center rounded-sm text-sm text-accent underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9"
+              data-e2e="accounts-import-history-empty"
+            >
+              {t.t(`Accounts.importHistoryEmpty`)}
+            </Link>
+          </div>
         )}
       />
     )
@@ -299,6 +328,17 @@ function Trash(props: Listed & { rows: readonly AccountRow[] }): JSX.Element {
 }
 
 /**
+ * Whether the row's balance, drawn the way {@link MoneyDisplay} draws it, already names the
+ * currency's code ("BTC 0.50000000", "CHF 12.34" in English), so the code beside it would repeat.
+ */
+function balanceShowsCode(account: AccountRow, locale: string): boolean {
+  return account.balance !== null &&
+    formatMoney(account.balance, account.currency, locale, {
+      decimals: amountDecimals(account.currency),
+    }).includes(account.currency)
+}
+
+/**
  * One account: its kind's icon, its name (a link to the editor for an editor), the currency code
  * with the badges, and the balance. At 390 px the code and the badges drop to a meta line under
  * the name, which wraps to two lines, so neither the name nor the balance is cut to one word.
@@ -313,7 +353,8 @@ function Row(
   // An archived account reads as set aside by its badge and a muted name, never by fading the row:
   // the muted token keeps the text at the house contrast, which opacity would drop below 4.5:1.
   const muted = account.archived ? "text-muted" : ""
-  const valueDate = valueDateLine(t, useFormat(), account)
+  const format = useFormat()
+  const valueDate = valueDateLine(t, format, account)
   return (
     <li
       class="flex min-h-14 items-center gap-3 px-4 py-3 sm:px-6"
@@ -357,13 +398,15 @@ function Row(
           class="flex flex-wrap items-center gap-2 sm:ms-auto sm:shrink-0"
           data-e2e="account-meta"
         >
-          <span
-            class="text-sm text-muted sm:order-last"
-            translate={false}
-            data-e2e="account-currency"
-          >
-            {account.currency}
-          </span>
+          {!balanceShowsCode(account, format.locale) && (
+            <span
+              class="text-sm text-muted sm:order-last"
+              translate={false}
+              data-e2e="account-currency"
+            >
+              {account.currency}
+            </span>
+          )}
           {account.isDefault && (
             <Badge text={t.t(`Accounts.defaultBadge`)} color="blue" type="outline" />
           )}
@@ -372,13 +415,18 @@ function Row(
           )}
         </div>
       </div>
-      <span class="shrink-0 text-end font-medium" data-e2e="account-balance">
-        <MoneyDisplay
-          amount={account.balance}
-          currency={account.currency}
-          decimals={amountDecimals(account.currency)}
-          tone="negative"
-        />
+      <span
+        class={`${balanceColumn(account.balance)} text-end font-medium`}
+        data-e2e="account-balance"
+      >
+        {account.balance === null ? <BalanceTooLarge /> : (
+          <MoneyDisplay
+            amount={account.balance}
+            currency={account.currency}
+            decimals={amountDecimals(account.currency)}
+            tone={account.kind === AccountKind.LIABILITY ? `plain` : `negative`}
+          />
+        )}
       </span>
       {children && <div class="relative -my-2 -me-2 shrink-0">{children}</div>}
     </li>

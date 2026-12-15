@@ -122,6 +122,42 @@ Deno.test("deno task compose up on a machine with no Postgres 16 data builds the
   expect(h.errors).toEqual([])
 })
 
+const OWN_VOLUMES = "run --rm --no-deps volumes-owner";
+
+/** A host whose env file is a development one. */
+function devHost(answers: Answers = {}) {
+  const base = host({}, answers);
+  return Object.assign(base, { readEnv: () => Promise.resolve({ ...ENV, ENV: "dev" }) });
+}
+
+Deno.test("in development, deno task compose down hands .volumes to the host user after the stack is down", async () => {
+  // Without it, the containers' users own .volumes and `git worktree remove` fails on it.
+  const h = devHost();
+  expect(await runCompose(["down"], h)).toBe(0);
+  expect(h.ran).toEqual(["down", OWN_VOLUMES]);
+  const prod = host({});
+  expect(await runCompose(["down"], prod)).toBe(0);
+  expect(prod.ran).toEqual(["down"]);
+});
+
+Deno.test("in development, deno task compose up hands only Garage's folder to the host user after the base build, before the start", async () => {
+  // The stack may already run: a running Postgres whose files change owner refuses connections.
+  const h = devHost();
+  expect(await runCompose(["up", "-d", "--build"], h)).toBe(0);
+  expect(h.ran).toEqual([
+    "proxy network",
+    "build deno-base",
+    `${OWN_VOLUMES} /volumes/garage`,
+    "up -d --build",
+  ]);
+});
+
+Deno.test("a failed hand-over of .volumes is reported and fails nothing", async () => {
+  const h = devHost({ exit: (line) => line === OWN_VOLUMES ? 1 : 0 });
+  expect(await runCompose(["down"], h)).toBe(0);
+  expect(h.errors.join("\n")).toContain("git worktree remove");
+});
+
 const PRODUCT = "up -d --build db migrate api spa";
 
 Deno.test("a deploy whose published port is taken by something else exits 1 before anything is built or started", async () => {
@@ -223,6 +259,20 @@ Deno.test("a start that names a service, and any other command, asks the engine 
     expect(h.asked).toEqual([]);
     expect(h.probed).toEqual([]);
     expect(h.ran.at(-1)).toBe(args.join(" "));
+  }
+});
+
+Deno.test("a deploy with the files profile on starts Garage with the product; one without names no Garage", async () => {
+  // The API's health check fails while Garage is down, so Garage cannot wait for the later stage.
+  const services = { ...JSON.parse(CONFIG).services, garage: {} };
+  const cases = [
+    [JSON.stringify({ services }), "up -d --build db garage migrate api spa"],
+    [CONFIG, "up -d --build db migrate api spa"],
+  ];
+  for (const [config, product] of cases) {
+    const h = host({}, { config, ps: "" });
+    expect(await runCompose(["up", "-d", "--build"], h)).toBe(0);
+    expect(h.ran).toEqual(["proxy network", "build deno-base", product, "up -d --build"]);
   }
 });
 

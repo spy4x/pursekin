@@ -362,6 +362,7 @@ export default {
   "GroupImport.tooLarge": "Le fichier dépasse {size} Mo.",
   "GroupImport.checking": "Vérification du fichier…",
   "GroupImport.contains": "Contenu : {contents}.",
+  "GroupImport.skipped": "Non importé, car désactivé dans cette application : {contents}.",
   "GroupImport.refused": "Ce fichier ne peut pas être importé. Rien n’a été enregistré.",
   "GroupImport.unchecked": "Impossible de vérifier le fichier.",
   "GroupImport.title": "Importer un groupe",
@@ -402,6 +403,7 @@ export default {
   "Import.file": "Fichier",
   "Import.fileHint":
     "Un fichier {types}, jusqu’à {size} Mo et {rows} lignes. La première ligne peut nommer les colonnes.",
+  "Import.fileHintNoHeader": "Un fichier {types}, jusqu’à {size} Mo et {rows} lignes.",
   "Import.optionsFirst": "Remplissez d’abord les champs ci-dessus.",
   "Import.browse": "Choisir un fichier",
   "Import.tooLarge": "{name} dépasse {size} Mo.",
@@ -412,12 +414,18 @@ export default {
   "Import.statusReading": "Lecture",
   "Import.statusReady": "Colonnes à associer",
   "Import.statusFailed": "Échec",
+  "Import.statusNeedsInput": "Attend votre réponse",
   "Import.statusCommitting": "Import en cours",
   "Import.statusCommitted": "Importé",
   "Import.statusUndone": "Annulé",
   "Import.reading": "Lecture de {file}…",
   "Import.readFailed": "Impossible de lire ce fichier",
   "Import.chooseAnother": "Choisir un autre fichier",
+  "Import.needsInput": "Ce fichier a besoin de précisions de votre part",
+  "Import.needsInputCode":
+    "Le fichier ne peut pas être lu tant que vous n’avez pas répondu. Motif : {reason}",
+  "Import.readAgain": "Relire",
+  "Import.readingAgain": "Nouvelle lecture…",
   "Import.match": "Associez les colonnes",
   "Import.checked": {
     "one": "{valid} ligne sur {count} peut être importée.",
@@ -594,6 +602,112 @@ export default {
   "ImportStatement.defaultCategoryUnknown": "Catégorie par défaut",
   "ImportStatement.transferWith": "Virement avec {account}",
   "ImportStatement.transferUnknown": "Enregistrer comme virement",
+  "ImportStatement.describeColumns":
+    "Pursekin ne connaît pas encore les colonnes de cette banque. Choisissez ce que contient chaque colonne. Votre groupe garde ce choix : le prochain fichier avec ces colonnes sera lu sans rien vous demander.",
+  "ImportStatement.aiOffer":
+    "Pursekin peut demander à {provider} ce que contient chaque colonne. Vous voyez exactement ce qui sera envoyé avant que rien ne parte.",
+  "ImportStatement.aiOfferButton": "Laisser l’IA lire le format",
+  "ImportStatement.aiConsentTitle": "Ce qui sera envoyé à {provider}",
+  "ImportStatement.aiMasking":
+    "Chaque lettre des lignes devient x et chaque chiffre 9 ; seuls les noms de colonnes restent.",
+  "ImportStatement.aiSampleLabel": "L’extrait pour {provider}",
+  "ImportStatement.aiNoCall":
+    "Pursekin sait lire ce fichier tout seul : rien n’est envoyé à {provider}.",
+  "ImportStatement.aiSend": "Envoyer cet extrait",
+  "ImportStatement.aiReadFile": "Lire le fichier",
+  "ImportStatement.aiSending": "Envoi en cours…",
+  "ImportStatement.aiCancel": "Annuler",
+  "ImportStatement.aiRefused":
+    "La réponse de l’IA n’a pas permis de lire toutes les lignes. Vérifiez les colonnes ci-dessous, puis appuyez sur « Relire ».",
+  "ImportStatement.aiUnusable":
+    "La réponse de l’IA est inutilisable. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiHouseholdLimit":
+    "Votre foyer a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiServerLimit":
+    "Ce serveur a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiProviderFailed":
+    "{provider} n’a pas répondu, et cet essai compte dans les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous, ou réessayez plus tard.",
+  "ImportStatement.aiUnavailable":
+    "La lecture par IA est désactivée sur ce serveur. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiFailed":
+    "La lecture par IA n’a pas abouti. Réessayez, ou choisissez les colonnes ci-dessous.",
+  "ImportStatement.fieldMoneyOut": "Sorties",
+  "ImportStatement.fieldMoneyIn": "Entrées",
+  "ImportStatement.fieldBalance": "Solde",
+  "ImportStatement.amountsIn": "Les montants sont sur",
+  "ImportStatement.amountsOne": "Une colonne",
+  "ImportStatement.amountsTwo": "Deux colonnes",
+  "ImportStatement.dateOrder": "Ordre de la date",
+  "ImportStatement.numberFormat": "Format des nombres",
+  "ImportStatement.rowBadDate": "« {value} » n’est pas une date dans l’ordre choisi.",
+  "ImportStatement.rowBadAmount":
+    "« {value} » n’est pas un nombre. Vérifiez le format des nombres.",
+  "ImportStatement.rowNoAmount": "Les sorties et les entrées sont toutes deux vides.",
+  "ImportStatement.rowBothAmounts":
+    "Les sorties et les entrées sont toutes deux remplies. Une ligne ne peut en avoir qu’une.",
+  "ImportHistory.title": "Importer depuis une autre application",
+  "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
+  "ImportHistory.exportFirefly": "son export des opérations en CSV",
+  "ImportHistory.exportYnab": "son registre en CSV, ou le zip « Export budget »",
+  "ImportHistory.exportActual": "le zip « Export data »",
+  "ImportHistory.exportCsv": "son export CSV",
+  "ImportHistory.currency": "Devise de l'export",
+  "ImportHistory.currencyHint":
+    "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew et Zenmoney indiquent la devise de chaque ligne.",
+  "ImportHistory.newRecord": "À créer : {name}",
+  "ImportHistory.fieldKind": "Type",
+  "ImportHistory.fieldWholeAmount": "Montant entier",
+  "ImportHistory.fieldAccount": "Compte",
+  "ImportHistory.fieldAccountIban": "IBAN du compte",
+  "ImportHistory.fieldAccountType": "Type de compte",
+  "ImportHistory.fieldToAccount": "Vers le compte",
+  "ImportHistory.fieldToAccountIban": "IBAN du compte de destination",
+  "ImportHistory.fieldToAccountType": "Type du compte de destination",
+  "ImportHistory.fieldForeignAmount": "Montant en devise étrangère",
+  "ImportHistory.fieldForeignCurrency": "Devise étrangère",
+  "ImportHistory.fieldDescription": "Description",
+  "ImportHistory.fieldNotes": "Notes",
+  "ImportHistory.fieldLine": "Ligne dans l'export",
+  "ImportHistory.submit": {
+    "one": "Importer {count} entrée",
+    "many": "Importer {count} entrées",
+    "other": "Importer {count} entrées",
+  },
+  "ImportHistory.committing": {
+    "one": "Import de {count} entrée…",
+    "many": "Import de {count} entrées…",
+    "other": "Import de {count} entrées…",
+  },
+  "ImportHistory.committingUncounted": "Import des entrées…",
+  "ImportHistory.committed": {
+    "one": "{count} entrée importée",
+    "many": "{count} entrées importées",
+    "other": "{count} entrées importées",
+  },
+  "ImportHistory.undoTitle": {
+    "one": "Supprimer l'entrée de cet import ?",
+    "many": "Supprimer les {count} entrées de cet import ?",
+    "other": "Supprimer les {count} entrées de cet import ?",
+  },
+  "ImportHistory.undoText": {
+    "one":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jour. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+    "many":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jours. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+    "other":
+      "Elles passent dans les opérations supprimées, où tout membre du groupe peut les restaurer pendant {count} jours. Les comptes et catégories ajoutés par cet import partent aussi, sauf si vous les avez utilisés depuis.",
+  },
+  "ImportHistory.undoConfirm": {
+    "one": "Supprimer {count} entrée",
+    "many": "Supprimer {count} entrées",
+    "other": "Supprimer {count} entrées",
+  },
+  "ImportHistory.undone":
+    "Les entrées de cet import ont été supprimées. Les comptes et catégories que vous avez utilisés depuis restent.",
+  "ImportHistory.viewerTitle": "Vous ne pouvez pas importer d'historique ici",
+  "Accounts.importHistory": "Importer depuis une autre application…",
+  "Accounts.importHistoryEmpty": "Ou importez votre historique depuis une autre application",
+  "Search.importHistory": "Importer depuis une autre application",
   "GroupInvitations.viewersOnly":
     "Avec le forfait de ce groupe, les invitations ne peuvent ajouter que des lecteurs. Passez à un forfait payant pour inviter aussi des éditeurs et des administrateurs.",
   "GroupInvitations.copyNow": "Copiez ce lien maintenant. Vous ne pourrez plus le revoir.",
@@ -853,6 +967,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "{plan} se termine à la fin de la période en cours. Le groupe passera ensuite au forfait Gratuit.",
   "GroupBillingPanel.renew": "Renouveler {plan}",
+  "GroupBillingPanel.gift": "Ce forfait vous est offert jusqu’au {date}.",
+  "GroupBillingPanel.giftNoEnd": "Ce forfait vous est offert, sans date de fin.",
   "GroupBillingPanel.planHeading": "Forfait <plan>{plan}</plan>",
   "GroupBillingPanel.confirming":
     "Stripe confirme votre forfait. Cette page se mettra à jour d’elle-même.",
@@ -1590,6 +1706,13 @@ export default {
   },
   "OfflineStatus.mine": "Votre version",
   "OfflineStatus.noteGone": "La note ne fait plus partie de ce groupe.",
+  "OfflineStatus.otherGroup": {
+    "one": "{count} modification dans {group} attend votre choix.",
+    "many": "{count} modifications dans {group} attendent votre choix.",
+    "other": "{count} modifications dans {group} attendent votre choix.",
+  },
+  "OfflineStatus.review": "Examiner les modifications",
+  "OfflineStatus.reviewIn": "Examiner les modifications dans {group}",
   "OfflineStatus.sync": "Synchroniser",
   "OfflineStatus.tag": "Étiquette {name}",
   "OfflineStatus.tagGone": "L’étiquette ne fait plus partie de ce groupe.",
@@ -1868,6 +1991,8 @@ export default {
     "other": "En attente de Telegram… Le code fonctionne une seule fois, pendant {count} minutes.",
   },
   "ProfileView.codeMissing": "Saisissez le code de votre application d’authentification",
+  "ProfileView.nameInvalid":
+    "De 1 à {max} caractères sur une seule ligne, sans caractère invisible.",
   "ProfileView.telegramLinked": "Telegram associé",
   "ProfileView.telegramLinkedBody": "Vos notifications arrivent désormais sur Telegram.",
   "ProfileView.switched": "Connecté à votre compte utilisateur",
@@ -2021,6 +2146,7 @@ export default {
       "Elle a pris plus de {count} minutes, ou le code a été mal saisi trop de fois. Rien n’a été créé.",
   },
   "SignUpCodeScreen.startAgain": "Recommencer",
+  "SignUpCodeScreen.label": "Utilisez uniquement l’e-mail marqué <label>{label}</label>.",
   "SignedInDevices.failed": "Impossible de déconnecter cet appareil",
   "SignedInDevices.savedTitle": "Copie enregistrée de vos appareils",
   "SignedInDevices.savedBody":
@@ -2183,6 +2309,7 @@ export default {
   "Tags.actions": "Actions pour {name}",
   "Tags.editTag": "Modifier l’étiquette",
   "Tags.deleteTag": "Supprimer l’étiquette",
+  "Tags.deleting": "Suppression…",
   "Tags.deleteTitle": "Supprimer l’étiquette « {name} » ?",
   "Tags.cancel": "Annuler",
   "TagToasts.deletedTitle": "Étiquette supprimée",
@@ -2420,6 +2547,10 @@ export default {
   "AuthScreen.invitedSignIn": "Connectez-vous pour voir l’invitation et rejoindre le groupe.",
   "AuthScreen.invitedSignUp":
     "Créez un compte pour voir l’invitation et rejoindre le groupe. Vous en avez déjà un ? Connectez-vous plutôt.",
+  "AuthScreen.inviteOnlyTitle": "Il vous faut une invitation",
+  "AuthScreen.inviteOnly":
+    "Sur ce serveur, on ne peut créer un compte que sur invitation. Demandez à un membre de vous envoyer un lien d’invitation.",
+  "AuthScreen.signIn": "Se connecter",
   "AuthScreen.loginOrUsername": "Adresse e-mail ou nom d’utilisateur",
   "AuthScreen.email": "Adresse e-mail",
   "AuthScreen.signInTitle": "Bon retour parmi nous",
@@ -2627,6 +2758,10 @@ export default {
   "AccountEditor.currency": "Devise",
   "AccountEditor.discard": "Abandonner",
   "AccountEditor.kind": "Type",
+  "AccountEditor.kindClearedAmount":
+    "Le type « {kind} » n’accepte pas {currency} : la devise et le solde initial {amount} ont été vidés. Choisissez-les à nouveau.",
+  "AccountEditor.kindClearedCurrency":
+    "Le type « {kind} » n’accepte pas {currency} : la devise a été vidée. Choisissez-en une à nouveau.",
   "AccountEditor.liabilityHint": "Ce que vous devez est un montant négatif, par exemple −1 200.",
   "AccountEditor.loading": "Chargement du compte…",
   "AccountEditor.name": "Nom",
@@ -2673,6 +2808,7 @@ export default {
   "AccountsTotal.split": "Actifs {assets} · Dettes {debts}",
   "Accounts.valueAsOf": "Valeur au {date}",
   "Accounts.balanceAsOf": "Solde au {date}",
+  "Accounts.balanceTooLarge": "Trop élevé",
   "Accounts.updateValue": "Mettre à jour la valeur…",
   "Accounts.updateBalance": "Mettre à jour le solde…",
   "AccountEditor.valueSummary": "Valeur {amount} · au {date}",
@@ -2683,6 +2819,7 @@ export default {
     "Ce qu’il vaut aujourd’hui. Vous pouvez mettre à jour la valeur à tout moment.",
   "AccountValue.titleAsset": "Mettre à jour la valeur",
   "AccountValue.titleLiability": "Mettre à jour le solde",
+  "AccountValue.close": "Fermer",
   "AccountValue.assetHint":
     "Ce qu’il vaut aujourd’hui. Seul le solde change : aucun revenu ni aucune dépense n’est enregistré.",
   "AccountValue.liabilityHint":
@@ -2785,6 +2922,23 @@ export default {
     "many": "Et {count} autres catégories",
     "other": "Et {count} autres catégories",
   },
+  "MoneyWidgets.monthTitle": "Dépenses de ce mois",
+  "MoneyWidgets.monthLoading": "Chargement des dépenses de ce mois…",
+  "MoneyWidgets.monthError": "Les dépenses de ce mois n'ont pas pu être chargées.",
+  "MoneyWidgets.monthEmpty": "Aucune dépense ce mois-ci pour l'instant",
+  "MoneyWidgets.monthSoFar": "Au {date}, vous avez dépensé {amount}.",
+  "MoneyWidgets.monthLess":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins qu'au {previous}.",
+  "MoneyWidgets.monthMore":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus qu'au {previous}.",
+  "MoneyWidgets.monthSame": "Au {date}, vous avez dépensé {amount}, autant qu'au {previous}.",
+  "MoneyWidgets.monthLessWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de moins que sur tout le mois de {month}.",
+  "MoneyWidgets.monthMoreWhole":
+    "Au {date}, vous avez dépensé {amount}, soit {difference} de plus que sur tout le mois de {month}.",
+  "MoneyWidgets.monthSameWhole":
+    "Au {date}, vous avez dépensé {amount}, autant que sur tout le mois de {month}.",
+  "MoneyWidgets.monthDay": "Jour du mois",
   "BudgetWidgets.title": "Budgets",
   "BudgetWidgets.loading": "Chargement des budgets…",
   "BudgetWidgets.error": "Impossible de charger les budgets.",
@@ -2794,31 +2948,31 @@ export default {
     "other": "Les {count} budgets sont dans les clous.",
   },
   "BudgetWidgets.oneOver": {
-    "one": "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "many": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
-    "other": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}.",
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
+    "other": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}.",
   },
   "BudgetWidgets.moreOver": {
     "one":
-      "{onTrack} budget sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "many":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse de {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse de {amount}, et {more} de plus.",
   },
   "BudgetWidgets.oneOverAbout": {
-    "one": "{onTrack} budget sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
-    "many": "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
+    "one": "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}.",
+    "many": "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}.",
   },
   "BudgetWidgets.moreOverAbout": {
     "one":
-      "{onTrack} budget sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budget dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
     "many":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
     "other":
-      "{onTrack} budgets sur {count} dans les clous ; {category} dépasse d'environ {amount}, et {more} autres aussi.",
+      "{onTrack} sur {count} budgets dans les clous ; {category} dépasse d'environ {amount}, et {more} de plus.",
   },
   "BudgetWidgets.none": "Aucun budget pour {month}.",
   "BudgetWidgets.setLink": "Définir un budget",
@@ -2946,6 +3100,12 @@ export default {
   "TransferSpreadsheet.receivedCurrency": "Devise reçue",
   "TransferSpreadsheet.impliedRate": "Taux implicite (reçu pour 1 unité envoyée)",
   "TransferSpreadsheet.note": "Libellé",
+  "GoalSpreadsheet.name": "Nom",
+  "GoalSpreadsheet.target": "Montant visé",
+  "GoalSpreadsheet.saved": "Épargné",
+  "GoalSpreadsheet.currency": "Devise",
+  "GoalSpreadsheet.targetDate": "Date visée",
+  "GoalSpreadsheet.reached": "Atteint",
   "GroupSpreadsheets.yes": "Oui",
   "GroupSpreadsheets.no": "Non",
   "NoteSpreadsheet.id": "ID",
@@ -2983,7 +3143,7 @@ export default {
     "Impossible de joindre le serveur. Voici les budgets enregistrés sur cet appareil : {time}. Les dépenses et plafonds modifiés depuis n’y figurent pas.",
   "Budgets.emptyTitle": "Ajoutez d’abord une catégorie de dépenses",
   "Budgets.emptyText":
-    "Un budget est un plafond mensuel sur une catégorie de dépenses, comme les courses ou le loyer.",
+    "Chaque catégorie de dépenses devient une enveloppe, comme les courses ou le loyer.",
   "Budgets.emptyAction": "Ajouter une catégorie",
   "Budgets.emptyViewer": "Pas encore de catégorie de dépenses",
   "Budgets.noLimits": "Fixez un plafond mensuel sur une catégorie pour voir ce qui reste.",
@@ -3039,6 +3199,119 @@ export default {
   "BudgetsView.saved": "{name} : {amount} par mois à partir de {month}.",
   "BudgetsView.removedTitle": "Plafond retiré",
   "BudgetsView.removed": "{name} n’a plus de plafond à partir de {month}.",
+  "BudgetsView.assignedTitle": "Affecté à {name}",
+  "BudgetsView.assigned": "{available} disponible, {ready} encore à affecter.",
+  "BudgetMethod.section": "Budgets",
+  "BudgetMethod.label": "Méthode de budget",
+  "BudgetMethod.limits": "Plafonds mensuels",
+  "BudgetMethod.envelopes": "Enveloppes",
+  "BudgetMethod.limitsHint":
+    "Fixez un plafond pour chaque catégorie. Il se répète chaque mois jusqu’à ce que vous le changiez.",
+  "BudgetMethod.envelopesHint":
+    "Chaque mois, affectez vos revenus aux catégories. Ce qui reste est reporté.",
+  "BudgetMethod.hint":
+    "S’applique à partir du mois en cours. Les mois passés gardent leur méthode.",
+  "BudgetMethod.change": "Changer<hidden> de méthode de budget</hidden>",
+  "BudgetMethod.changeCommand": "Changer de méthode de budget",
+  "BudgetMethod.readOnly":
+    "Seuls les administrateurs et le propriétaire peuvent changer la méthode de budget.",
+  "BudgetMethod.offline": "Vous devez être connecté pour changer la méthode de budget.",
+  "BudgetMethod.from": "À partir de {month} :",
+  "BudgetMethod.effectPast": "Les mois avant {month} restent tels qu’ils étaient.",
+  "BudgetMethod.effectStart":
+    "Les enveloppes démarrent vides, et ce qui a déjà été dépensé en {month} en est déduit. Les anciens plafonds ne servent plus ; un plafond fixé en {month} devient le montant affecté de sa catégorie.",
+  "BudgetMethod.effectIncome":
+    "Le montant à affecter part des revenus de {month}. L’argent déjà sur les comptes n’est pas compté.",
+  "BudgetMethod.effectContinue":
+    "Les enveloppes reprennent à partir de {previous} : ce que chacune contenait est reporté, tout comme le montant à affecter.",
+  "BudgetMethod.effectLimits":
+    "Le dernier montant de chaque catégorie, affecté ou plafond, devient son plafond et se répète chaque mois jusqu’à ce que vous le changiez. Une catégorie dont le dernier montant a été effacé n’en a pas.",
+  "BudgetMethod.effectCarry": "Les soldes des enveloppes ne sont plus reportés.",
+  "BudgetMethod.effectEveryone": "Tout le monde dans le groupe voit le changement aussitôt.",
+  "BudgetMethod.useEnvelopes": "Utiliser les enveloppes à partir de {month}",
+  "BudgetMethod.useLimits": "Utiliser les plafonds mensuels à partir de {month}",
+  "BudgetMethod.inUse": "Méthode actuelle",
+  "BudgetMethod.changedElsewhere":
+    "Quelqu’un d’autre a changé la méthode de budget. Vous voyez maintenant son choix.",
+  "BudgetMethod.savedEnvelopes": "Les budgets utilisent les enveloppes à partir de {month}.",
+  "BudgetMethod.savedLimits": "Les budgets utilisent les plafonds mensuels à partir de {month}.",
+  "BudgetMethod.failed": "Impossible de changer la méthode de budget. Réessayez.",
+  "BudgetMethod.loadFailed":
+    "Impossible de charger la méthode de budget. Vérifiez votre connexion et réessayez.",
+  "Envelopes.methodLine": "Méthode de budget : {method}",
+  "Envelopes.ready": "À affecter",
+  "Envelopes.readyHelp": "Comment fonctionne le montant à affecter",
+  "Envelopes.readyHelpBody":
+    "Le montant à affecter correspond aux revenus de chaque mois en enveloppes jusqu’ici, moins ce qui a été affecté. Quand une enveloppe finit le mois en dépassement, ce montant est retiré du montant à affecter du mois suivant.",
+  "Envelopes.readyHint":
+    "Des revenus qui ne sont encore dans aucune enveloppe. Affectez-les aux enveloppes ci-dessous.",
+  "Envelopes.readyZero": "Tout l’argent de {month} est affecté.",
+  "Envelopes.readyOver":
+    "Vous avez affecté {amount} de plus que ce que vous avez. Baissez une enveloppe ou attendez des revenus.",
+  "Envelopes.tooLarge": "Trop grand pour être affiché.",
+  "Envelopes.assignMoney": "Affecter de l’argent",
+  "Envelopes.assignOn": "Affecter<hidden> à {name}</hidden>",
+  "Envelopes.rowName": "{name} : {available} disponible, {assigned} affecté, {spent} dépensé.",
+  "Envelopes.includesChildren": "Inclut ses sous-catégories.",
+  "Envelopes.assignedSpent": "Affecté {assigned} · Dépensé {spent}",
+  "Envelopes.movedIn": "{amount} reçu d’une autre enveloppe",
+  "Envelopes.movedOut": "{amount} déplacé vers une autre enveloppe",
+  "Envelopes.nothing": "Rien d’affecté",
+  "Envelopes.overspent":
+    "Dépassement de {amount}. Il est retiré du montant à affecter du mois suivant.",
+  "Envelopes.start":
+    "Les enveloppes commencent en {month}. Le montant à affecter correspond aux revenus de {month} jusqu’ici. Utilisez Affecter pour donner sa part à chaque catégorie.",
+  "Envelopes.startViewer":
+    "Rien n’est encore affecté pour {month}. Un éditeur peut affecter de l’argent.",
+  "Envelopes.past": "{month} est terminé. Ses enveloppes s’affichent telles qu’elles étaient.",
+  "Envelopes.usedLimits": "{month} utilisait les plafonds mensuels.",
+  "Envelopes.usedEnvelopes": "{month} utilisait les enveloppes.",
+  "Envelopes.leftOut":
+    "Les montants en {currencies} ne sont pas comptés : pas encore de taux de change.",
+  "Envelopes.archived": "Catégories archivées avec de l’argent ({count})",
+  "Envelopes.interruptedEnvelopes":
+    "Les budgets utilisent maintenant les enveloppes. Votre modification n’a pas été enregistrée.",
+  "Envelopes.interruptedLimits":
+    "Les budgets utilisent maintenant les plafonds mensuels. Votre modification n’a pas été enregistrée.",
+  "AssignDialog.title": "Affecter à {name}",
+  "AssignDialog.category": "Catégorie",
+  "AssignDialog.chooseCategory": "Choisissez une catégorie",
+  "AssignDialog.categoryRequired": "Choisissez une catégorie.",
+  "AssignDialog.amount": "Affecté en {month}",
+  "AssignDialog.hint": "Pour {month} seulement. Ce qui reste est reporté au mois suivant.",
+  "AssignDialog.parentHint":
+    "L’argent pour {name} qu’aucune sous-catégorie ne couvre. Les sous-catégories ont leurs propres enveloppes.",
+  "AssignDialog.amountRange": "Saisissez un montant de zéro ou plus.",
+  "AssignDialog.availableNow": "Disponible maintenant {amount}",
+  "AssignDialog.ready": "À affecter {amount}",
+  "AssignDialog.after": "Après : {name} avec {available} disponible, {ready} encore à affecter.",
+  "AssignDialog.over": "C’est {amount} de plus que le montant à affecter.",
+  "AssignDialog.conflict":
+    "Quelqu’un d’autre a modifié ce montant. Vous voyez maintenant sa modification.",
+  "AssignDialog.gone":
+    "Cette catégorie a été archivée ou supprimée, vous ne pouvez donc rien lui affecter.",
+  "AssignDialog.failed": "Impossible d’affecter l’argent. Réessayez.",
+  "AssignDialog.assign": "Affecter",
+  "Envelopes.moveMoney": "Déplacer de l’argent",
+  "Envelopes.moveOn": "Déplacer<hidden> de l’argent vers {name}</hidden>",
+  "MoveDialog.from": "De",
+  "MoveDialog.to": "Vers",
+  "MoveDialog.choose": "Choisissez une enveloppe",
+  "MoveDialog.amount": "Montant",
+  "MoveDialog.fromRequired": "Choisissez d’où vient l’argent.",
+  "MoveDialog.toRequired": "Choisissez où va l’argent.",
+  "MoveDialog.amountAboveZero": "Saisissez un montant supérieur à zéro.",
+  "MoveDialog.after": "Après cela : {from} {fromAfter} · {to} {toAfter}",
+  "MoveDialog.below": "{name} passe sous zéro.",
+  "MoveDialog.note":
+    "Un déplacement ne peut être ni modifié ni supprimé. Pour l’annuler, déplacez l’argent dans l’autre sens.",
+  "MoveDialog.gone": "Une de ces catégories a été archivée ou supprimée. Choisissez-en une autre.",
+  "MoveDialog.failed": "Impossible de déplacer l’argent. Réessayez.",
+  "MoveDialog.backFailed": "Impossible de remettre l’argent en place. Réessayez.",
+  "MoveDialog.move": "Déplacer",
+  "MoveDialog.moving": "Déplacement…",
+  "BudgetsView.moved": "{amount} déplacé de {from} vers {to}.",
+  "BudgetsView.moveBack": "Remettre en place",
   "Categories.title": "Catégories",
   "Categories.add": "Nouvelle catégorie",
   "Categories.addFirst": "Ajouter une catégorie",
@@ -3425,6 +3698,11 @@ export default {
   "Transactions.transfers": "Virements",
   "Search.newTransfer": "Nouveau virement",
   "Search.importStatement": "Importer un relevé",
+  "Transfers.count": {
+    "one": "{count} virement",
+    "many": "{count} virements",
+    "other": "{count} virements",
+  },
   "Transfers.new": "Nouveau virement",
   "Transfers.empty": "Aucun virement à ces dates",
   "Transfers.emptyHint":
@@ -3581,4 +3859,55 @@ export default {
   "RecurringToasts.deleted": "{title} ne sera plus ajoutée.",
   "RecurringToasts.skippedTitle": "Date sautée",
   "RecurringToasts.skipped": "Aucune opération ne sera ajoutée à cette date.",
+  "Frame.goals": "Objectifs",
+  "Search.openGoals": "Aller aux objectifs",
+  "Goals.title": "Objectifs",
+  "Goals.new": "Nouvel objectif",
+  "Goals.loading": "Chargement des objectifs…",
+  "Goals.empty": "Aucun objectif pour l'instant",
+  "Goals.emptyHint":
+    "Un voyage, un nouvel ordinateur, une épargne de précaution : fixez un montant et suivez ce que vous avez déjà mis de côté.",
+  "Goals.readOnly": "Vous pouvez voir les objectifs. Seuls les éditeurs peuvent les modifier.",
+  "Goals.savedLeft": "{saved} épargnés · reste {left}",
+  "Goals.savedOnly": "{saved} épargnés",
+  "Goals.by": "Pour le {date}",
+  "Goals.reached": "Atteint",
+  "Goals.progressLabel": "{name} : {percent} épargnés",
+  "GoalEditor.title": "Objectif",
+  "GoalEditor.new": "Nouvel objectif",
+  "GoalEditor.back": "Objectifs",
+  "GoalEditor.loading": "Chargement de l'objectif…",
+  "GoalEditor.notFound": "Objectif introuvable",
+  "GoalEditor.notFoundHint": "Il a peut-être été supprimé, ou il appartient à un autre foyer.",
+  "GoalEditor.name": "Nom",
+  "GoalEditor.target": "Montant visé",
+  "GoalEditor.saved": "Déjà épargné",
+  "GoalEditor.date": "À atteindre pour le",
+  "GoalEditor.dateHint": "Facultatif. La date à laquelle vous voulez atteindre le montant.",
+  "GoalEditor.create": "Créer",
+  "GoalEditor.save": "Enregistrer",
+  "GoalEditor.saving": "Enregistrement…",
+  "GoalEditor.delete": "Supprimer l'objectif",
+  "GoalEditor.deleteTitle": "Supprimer {name} ?",
+  "GoalEditor.deleteMessage":
+    "L'objectif et ce que vous y avez épargné seront supprimés. Cette action est irréversible.",
+  "GoalEditor.discard": "Vos modifications de cet objectif seront perdues.",
+  "GoalMessages.name": "Saisissez un nom.",
+  "GoalMessages.target": "Saisissez un montant supérieur à zéro.",
+  "GoalMessages.conflict":
+    "Quelqu'un d'autre a modifié cet objectif. Vous voyez maintenant sa version.",
+  "GoalMessages.gone": "Cet objectif a été supprimé.",
+  "GoalMessages.offline": "Vous êtes hors ligne. Connectez-vous à Internet et réessayez.",
+  "GoalMessages.limit": {
+    "one": "Un foyer peut avoir au plus {count} objectif. Supprimez-en un d'abord.",
+    "many": "Un foyer peut avoir au plus {count} objectifs. Supprimez-en un d'abord.",
+    "other": "Un foyer peut avoir au plus {count} objectifs. Supprimez-en un d'abord.",
+  },
+  "GoalMessages.load": "Les objectifs n'ont pas pu être chargés.",
+  "GoalMessages.save": "L'objectif n'a pas pu être enregistré. Réessayez.",
+  "GoalMessages.delete": "L'objectif n'a pas pu être supprimé. Réessayez.",
+  "GoalToasts.createdTitle": "Objectif créé",
+  "GoalToasts.savedTitle": "Objectif enregistré",
+  "GoalToasts.deletedTitle": "Objectif supprimé",
+  "GoalToasts.deleted": "{name} a été supprimé.",
 } satisfies Catalog

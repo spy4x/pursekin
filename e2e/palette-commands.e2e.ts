@@ -4,9 +4,15 @@
  * the test's output folder for the design review, a group page's own commands per role, the
  * risky account commands, which only open their confirmation, the quick-create rows, which
  * make a note, tag or group from the typed text, or open the quick entry with its memo and amount,
+ * the plain New transaction command, whose quick entry links back to the page it was picked on,
  * and Export group, which downloads the group's file.
  */
-import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
+import {
+  type APIRequestContext,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "@playwright/test"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -31,6 +37,17 @@ function watchActs(page: Page): string[] {
 }
 
 /**
+ * Presses Ctrl K once the palette `palette` has let go of the focus. Escape or a pick hides the
+ * dialog at once, but focus leaves its field only in the task of the dialog's `close` event; a press
+ * before then lands inside the closed dialog, where the palette's hotkey does not fire.
+ */
+async function pressCtrlK(page: Page, palette: Locator): Promise<void> {
+  await expect.poll(() => palette.evaluate((box) => !box.contains(document.activeElement)))
+    .toBe(true)
+  await page.keyboard.press("Control+k")
+}
+
+/**
  * Types `words` into the palette, checks the first option is `name`, and picks it with Enter. Then
  * checks the dialog `dialog` opened holding the focus, closes it with Escape, and checks the focus
  * went back to the button `opener` that opened it, not to the page.
@@ -43,7 +60,7 @@ async function enterOpensOnly(
   opener: string,
 ): Promise<void> {
   const palette = page.locator("[data-e2e=search]")
-  await page.keyboard.press("Control+k")
+  await pressCtrlK(page, palette)
   await palette.getByRole("combobox").fill(words)
   await expect(palette.getByRole("option").first()).toHaveAccessibleName(name)
   await page.keyboard.press("Enter")
@@ -156,7 +173,7 @@ test.describe("the palette's commands", () => {
       /** Opens the palette on `on` with `words` typed, and the options it names. */
       const search = async (on: Page, words: string) => {
         const palette = on.locator("[data-e2e=search]")
-        await on.keyboard.press("Control+k")
+        await pressCtrlK(on, palette)
         await palette.getByRole("combobox").fill(words)
         return {
           palette,
@@ -439,7 +456,7 @@ test.describe("the palette's commands", () => {
     }
   })
 
-  test("New transaction from the typed text opens the quick entry with the memo and a comma-decimal amount filled in", async ({ page, request }) => {
+  test("New transaction from the palette opens the quick entry with a way back to the page, and from the typed text with the memo and a comma-decimal amount filled in", async ({ page, request }) => {
     test.setTimeout(180_000)
     const email = `e2e-palette-entry-${uuidV7().slice(-8)}@example.com`
     await cleanup(request, email)
@@ -469,7 +486,21 @@ test.describe("the palette's commands", () => {
       await page.locator("[data-e2e=account-save]").click()
       await expect(page.locator("[data-e2e=account-save]")).toHaveCount(0)
 
+      // The plain New transaction command opens the quick entry with a way back to the new
+      // account's page, where saving it landed.
+      const account = new URL(page.url()).pathname
+      expect(account).toMatch(/^\/accounts\/[0-9a-f-]{36}$/)
       const palette = page.locator("[data-e2e=search]")
+      await page.keyboard.press("Control+k")
+      await palette.getByRole("combobox").fill("new transaction")
+      await palette.getByRole("option", { name: "New transaction", exact: true }).click()
+      await expect(page).toHaveURL(/\/transactions\/new\?/)
+      const opened = new URL(page.url())
+      expect([opened.pathname, opened.searchParams.get("next")])
+        .toEqual(["/transactions/new", account])
+      await page.goBack()
+      await expect(page).toHaveURL(new RegExp(`${account}$`))
+
       await page.keyboard.press("Control+k")
       await palette.getByRole("combobox").fill("coffee 4,50")
       const entry = palette.getByRole("option", {

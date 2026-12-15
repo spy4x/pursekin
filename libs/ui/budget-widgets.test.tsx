@@ -24,8 +24,11 @@ import {
   type BudgetWidgetResult,
 } from "@domain/budgets"
 import { overviewPeriods } from "@domain/groups"
-import { MONEY_WIDGETS } from "@domain/transactions"
-import { BUDGET_WIDGET_VIEWS, budgetsLinkHref } from "./budget-widgets.tsx"
+import { MONEY_WIDGET_IDS, MONEY_WIDGETS } from "@domain/transactions"
+import { createTranslator } from "@spy4x/platform/universal/i18n"
+import app from "@i18n/app/en.ts"
+import appFr from "@i18n/app/fr.ts"
+import { BUDGET_WIDGET_VIEWS, budgetSentence, budgetsLinkHref } from "./budget-widgets.tsx"
 import { OVERVIEW_VIEWS, OVERVIEW_WIDGETS } from "./overview-widgets.ts"
 import type { WidgetDrawContext } from "./note-widgets.tsx"
 import { ENGLISH } from "./i18n-testing.ts"
@@ -143,9 +146,13 @@ function card(data: BudgetWidgetResult, context = CONTEXT) {
 }
 
 describe("the overview's budgets widget", () => {
-  it("comes right after the money widgets, across the overview, and never on the operator's page", () => {
-    expect(OVERVIEW_WIDGETS.slice(0, MONEY_WIDGETS.length + 1).map((widget) => widget.id))
-      .toEqual([...MONEY_WIDGETS.map((widget) => widget.id), BUDGET_WIDGET_IDS.month])
+  it("comes right after the money widgets and this month's spending, across the overview, and never on the operator's page", () => {
+    expect(OVERVIEW_WIDGETS.slice(0, MONEY_WIDGETS.length + 2).map((widget) => widget.id))
+      .toEqual([
+        ...MONEY_WIDGETS.map((widget) => widget.id),
+        MONEY_WIDGET_IDS.month,
+        BUDGET_WIDGET_IDS.month,
+      ])
     expect(BUDGET_WIDGETS).toMatchObject([{ size: "full", operatorView: "never" }])
     expect(OVERVIEW_VIEWS[BUDGET_WIDGET_IDS.month]).toBe(
       BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month],
@@ -341,5 +348,58 @@ describe("the overview's budgets widget", () => {
     const view = BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month]
     expect(ENGLISH.t(view.loadingKey)).toBe("Loading the budgets…")
     expect(ENGLISH.t(view.errorKey)).toBe("The budgets could not be loaded.")
+  })
+})
+
+describe("the budgets sentence in French", () => {
+  const FRENCH = createTranslator({
+    language: `fr`,
+    catalogs: [{ source: app, translation: appFr }],
+  })
+  const say = (data: BudgetWidgetResult) =>
+    budgetSentence(FRENCH, data, "fr-FR")?.replaceAll(/[\u2068\u2069]/g, "").replaceAll(
+      /[\u202f\u00a0]/g,
+      " ",
+    )
+
+  it("puts the plural noun after the total and needs no plural for the rest over", () => {
+    const one = result([
+      limitRow(FOOD, 58000, 50000),
+      limitRow(RENT, 100000, 120000),
+      limitRow(CAFES, 1000, 5000),
+    ])
+    const more = result([
+      limitRow(FOOD, 58000, 50000),
+      limitRow(RENT, 150000, 120000),
+      limitRow(CAFES, 1000, 5000),
+    ])
+    const converted = { rateDate: "2026-11-28" }
+    const about = result(
+      [limitRow(FOOD, 58000, 50000, converted), limitRow(RENT, 100, 120000), limitRow(CAFES, 1, 5)],
+      converted,
+    )
+    const aboutMore = result(
+      [
+        limitRow(FOOD, 58000, 50000),
+        limitRow(RENT, 150000, 120000, converted),
+        limitRow(CAFES, 1, 5),
+      ],
+      converted,
+    )
+
+    expect(say(one)).toBe("2 sur 3 budgets dans les clous ; Food dépasse de 80,00 $US.")
+    expect(say(more)).toBe(
+      "1 sur 3 budgets dans les clous ; Rent dépasse de 300,00 $US, et 1 de plus.",
+    )
+    expect(say(about)).toBe("2 sur 3 budgets dans les clous ; Food dépasse d'environ 80,00 $US.")
+    expect(say(aboutMore)).toBe(
+      "1 sur 3 budgets dans les clous ; Rent dépasse d'environ 300,00 $US, et 1 de plus.",
+    )
+  })
+
+  it("keeps the noun singular when there is one budget", () => {
+    expect(say(result([limitRow(FOOD, 58000, 50000)]))).toBe(
+      "0 sur 1 budget dans les clous ; Food dépasse de 80,00 $US.",
+    )
   })
 })

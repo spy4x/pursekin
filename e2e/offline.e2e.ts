@@ -297,6 +297,115 @@ test.describe("offline notes", () => {
     }
   })
 
+  test("a conflict in another group shows on this group's notes page, and Review changes opens it with the chooser focused", async ({ browser, request }) => {
+    const user = "e2e_offline_other_group@example.com"
+    await cleanup(request, user)
+    const baseURL = test.info().project.use.baseURL
+    const contextA = await browser.newContext({ baseURL })
+    const contextB = await browser.newContext({ baseURL })
+    try {
+      await signUp(request, user)
+      const a = await contextA.newPage()
+      const b = await contextB.newPage()
+      await signInOnline(a, user)
+      await signInOnline(b, user)
+      const first = await groupWithNote(a, "Alpha team", "Shared note")
+      await groupWithNote(a, "Beta team", "In Beta")
+      for (const page of [a, b]) await openNotesAndCacheShell(page, first.groupId, "Shared note")
+      await reloadOffline(contextA, a)
+      await reloadOffline(contextB, b)
+
+      // Both devices edit the same note of Alpha offline; A's edit reaches the server first.
+      for (const [page, title] of [[a, "Edited on A"], [b, "Edited on B"]] as const) {
+        await page.getByRole("link", { name: "Shared note" }).click()
+        await page.locator("[data-e2e=note-title]").fill(title)
+        await page.locator("[data-e2e=note-save]").click()
+        await expect(page.locator(WAITING)).toBeVisible()
+      }
+      await contextA.setOffline(false)
+      await expect(a.locator(WAITING)).toHaveCount(0, { timeout: 20_000 })
+      await contextB.setOffline(false)
+      await expect(b.locator("[data-e2e=offline-status] li")).toHaveCount(1, { timeout: 20_000 })
+
+      // On Beta's notes page, the conflict left in Alpha is named, with a way back to it.
+      await b.locator("[data-e2e=group-picker]").click()
+      await b.getByRole("menuitemradio", { name: /Beta team/ }).click()
+      await expect(b.locator("[data-e2e=notes-group]")).toHaveText("Beta team")
+      const line = b.locator("[data-e2e=sync-other-group]")
+      await expect(line).toHaveCount(1)
+      await expect(line.locator("p")).toHaveText("1 change in ⁨Alpha team⁩ needs your choice.")
+      await expect(b.locator("[data-e2e=offline-status] [aria-labelledby]")).toHaveCount(0)
+
+      // For the design review: the strip on a phone and on a desktop (not committed).
+      for (const width of [390, 1440]) {
+        await b.setViewportSize({ width, height: 844 })
+        await b.locator("[data-e2e=offline-status]").screenshot({
+          path: `e2e/results/conflicts-other-group-${width}.png`,
+        })
+      }
+      const review = b.getByRole("button", { name: "Review changes in ⁨Alpha team⁩" })
+      await b.setViewportSize({ width: 390, height: 844 })
+      expect((await review.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+
+      await review.click()
+      await expect(b).toHaveURL(/\/notes$/)
+      await expect(b.locator("[data-e2e=notes-group]")).toHaveText("Alpha team")
+      await expect(b.locator("[data-e2e=offline-status] [aria-labelledby] h2")).toBeFocused()
+      await expect(line).toHaveCount(0)
+    } finally {
+      await contextA.close()
+      await contextB.close()
+      await cleanup(request, user)
+    }
+  })
+
+  test("a conflict settled in one tab leaves the other tab of the same browser without a reload", async ({ browser, request }) => {
+    const user = "e2e_offline_tabs@example.com"
+    await cleanup(request, user)
+    const baseURL = test.info().project.use.baseURL
+    const contextA = await browser.newContext({ baseURL })
+    const contextB = await browser.newContext({ baseURL })
+    try {
+      await signUp(request, user)
+      const a = await contextA.newPage()
+      const first = await contextB.newPage()
+      await signInOnline(a, user)
+      await signInOnline(first, user)
+      const { groupId, noteId } = await groupWithNote(a, "Tabs team", "Shared note")
+      await openNotesAndCacheShell(first, groupId, "Shared note")
+      await reloadOffline(contextB, first)
+
+      await first.getByRole("link", { name: "Shared note" }).click()
+      await first.locator("[data-e2e=note-title]").fill("Edited on B")
+      await first.locator("[data-e2e=note-save]").click()
+      const changed = await a.request.patch(`${apiBase}/api/groups/${groupId}/notes/${noteId}`, {
+        headers,
+        data: { title: "Edited on A", body: "", version: 1 },
+      })
+      expect(changed.status(), await changed.text()).toBe(200)
+      await contextB.setOffline(false)
+
+      // Both tabs of device B read the one queue, so both show its conflict.
+      const second = await contextB.newPage()
+      await gotoApp(second, "/notes", second.locator("[data-e2e=note-list]"))
+      const conflicts = [first, second].map((page) => page.locator("[data-e2e=offline-status] li"))
+      for (const conflict of conflicts) await expect(conflict).toHaveCount(1, { timeout: 20_000 })
+
+      // Offline, so no server hint reaches the second tab: only the first tab's word can.
+      await contextB.setOffline(true)
+      await conflicts[0].getByRole("button", { name: "Keep mine" }).click()
+      await expect(conflicts[0]).toHaveCount(0)
+      await expect(conflicts[1]).toHaveCount(0)
+      await contextB.setOffline(false)
+      await expect.poll(async () => (await serverNotes(a, groupId)).map((n) => n.title))
+        .toEqual(["Edited on B"])
+    } finally {
+      await contextA.close()
+      await contextB.close()
+      await cleanup(request, user)
+    }
+  })
+
   test("choosing the server's version drops the offline edit and shows the server's note", async ({ browser, request }) => {
     const user = "e2e_offline_theirs@example.com"
     await cleanup(request, user)

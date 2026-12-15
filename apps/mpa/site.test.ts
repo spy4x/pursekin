@@ -36,7 +36,8 @@ import { SITE_PAGES, type SitePage } from "./pages.ts"
 import { DOC_SLUGS } from "./docs-site.ts"
 import { AUDIENCE_PAGES } from "./audience-data.ts"
 import { FEATURE_PAGES } from "./features-data.tsx"
-import { ALTERNATIVES, ALTERNATIVES_UPDATED } from "./alternatives-data.ts"
+import { ALTERNATIVES } from "./alternatives-data.ts"
+import { ALTERNATIVES_UPDATED } from "./alternatives.ts"
 import { localePath, pathLanguage, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
@@ -195,13 +196,26 @@ function element(html: string, tag: string): string | undefined {
   return html.match(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`))?.[0]
 }
 
+/** The home page's status card, which ends with its one paragraph, the plan's line. */
+function statusCard(html: string): string {
+  const start = html.indexOf(`data-e2e="home-status"`)
+  return html.slice(start, html.indexOf(`</p>`, start))
+}
+
+/** The status card's "Works today" list: from its heading to the end of its list. */
+function worksToday(html: string): string {
+  const card = statusCard(html)
+  const start = card.indexOf(`Works today`)
+  return card.slice(start, card.indexOf(`</ul>`, start))
+}
+
 /** The home hero's buttons in order: each one's `data-e2e`, address and look (`Button`'s fill). */
 function heroActions(html: string): [string, string | undefined, string][] {
   return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|notify|github))"[^>]*>/g)]
     .map(([tag, name]) => {
       const look = tag.includes(`bg-accent-900`)
         ? `primary`
-        : tag.includes(`border-control`)
+        : tag.includes(`border-button`)
         ? `outline`
         : `other`
       return [name, hrefOf(tag), look]
@@ -532,7 +546,7 @@ describe("the public website", () => {
     expect((await page("/")).html).toContain(`Categories with one level of subcategories`)
   })
 
-  it("lists transactions on /features as built, right after categories, and no longer calls them unbuilt", async () => {
+  it("lists transactions on /features as built, right after categories, and calls neither them nor the monthly overview unbuilt", async () => {
     const { html } = await page("/features")
 
     expect(html.indexOf(`<section id="transactions"`)).toBeGreaterThan(
@@ -545,44 +559,34 @@ describe("the public website", () => {
     expect(html).toContain(`/tree/main/libs/domain/transactions"`)
     expect(html).not.toContain(`Transactions are not built yet`)
     expect(html).not.toContain(`Transfers are not built yet`)
-    expect(html).toContain(`The monthly overview is not built yet`)
+    expect(html).not.toContain(`The monthly overview is not built yet`)
     expect(html).toContain(`transactions, transfers between accounts and monthly budgets`)
   })
 
-  it("lists transactions on the home page's Works today, not under Building now", async () => {
+  it("lists transactions on the home page's Works today, without an issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const building = card.indexOf(`Building now`)
-    const transactions = card.indexOf(`Income and expenses, with the original amount kept`)
 
-    expect(transactions).toBeGreaterThan(card.indexOf(`Works today`))
-    expect(transactions).toBeLessThan(building)
-    expect(card.indexOf(`Income and expenses`, building)).toBe(-1)
-    expect(card).not.toContain(`/issues/96"`)
+    expect(worksToday(html)).toContain(`Income and expenses, with the original amount kept`)
+    expect(statusCard(html)).not.toContain(`/issues/96"`)
   })
 
-  it("lists transfers on the home page's Works today, not under Building now", async () => {
+  it("lists transfers on the home page's Works today, without an issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const building = card.indexOf(`Building now`)
-    const transfers = card.indexOf(
+
+    expect(worksToday(html)).toContain(
       `Transfers between your own accounts, across currencies, with both amounts kept`,
     )
-
-    expect(transfers).toBeGreaterThan(card.indexOf(`Works today`))
-    expect(transfers).toBeLessThan(building)
-    expect(card).not.toContain(`/issues/97"`)
+    expect(statusCard(html)).not.toContain(`/issues/97"`)
   })
 
-  it("says under Building now that the overview shows each account's balance and the household total", async () => {
+  it("lists the month overview on the home page's Works today, with no Building now list or issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const line = card.indexOf(
+
+    expect(worksToday(html)).toContain(
       `This month's money and each account's balance at a glance, with the household total in one currency`,
     )
-
-    expect(line).toBeGreaterThan(card.indexOf(`Building now`))
-    expect(card.indexOf(`/issues/99"`)).toBeGreaterThan(line)
+    expect(statusCard(html)).not.toContain(`Building now`)
+    expect(statusCard(html)).not.toContain(`/issues/99"`)
   })
 
   it("lists budgets on /features as built, right after transactions, and on the home page's Works today, not under Later", async () => {
@@ -613,8 +617,7 @@ describe("the public website", () => {
     expect(html).toContain(`Rent, salary and subscriptions that add themselves`)
     expect(html).toContain(`/tree/main/libs/domain/recurring"`)
     const home = (await page("/")).html
-    const card = home.slice(home.indexOf(`data-e2e="home-status"`), home.indexOf(`Building now`))
-    expect(card).toContain(`Repeating entries for rent, salary and subscriptions`)
+    expect(worksToday(home)).toContain(`Repeating entries for rent, salary and subscriptions`)
   })
 
   it("lists passkeys on /features as built, not under Not built yet", async () => {
@@ -1091,15 +1094,23 @@ describe("the public website", () => {
 
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-11-16T00:00:00.000Z")
+    expect(lastmods["/ar"]).toBe("2026-12-15T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
+    expect(lastmods["/de/alternatives/copilot-money-android-europe"])
+      .toBe("2026-12-10T00:00:00.000Z")
+    expect(lastmods["/es/alternatives/maybe-finance-alternative"])
+      .toBe("2026-12-10T00:00:00.000Z")
+    expect(lastmods["/ru/alternatives/zenmoney-alternative"]).toBe("2026-12-11T00:00:00.000Z")
+    expect(lastmods["/ru/alternatives/coinkeeper-alternative"]).toBe("2026-12-11T00:00:00.000Z")
+    expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
+      .toBe("2026-12-10T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)
     const english = Object.fromEntries(
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
     )
     expect(english).toEqual({
-      "/": "2026-11-16T00:00:00.000Z",
-      "/features": "2026-12-05T00:00:00.000Z",
+      "/": "2026-12-15T00:00:00.000Z",
+      "/features": "2026-12-15T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
@@ -1113,14 +1124,14 @@ describe("the public website", () => {
           `${checked}T00:00:00.000Z`,
         ]),
       ),
-      "/docs/api": "2026-10-23T00:00:00.000Z",
+      "/docs/api": "2026-12-05T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
       "/docs": "2026-11-01T00:00:00.000Z",
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-06T00:00:00.000Z",
+      "/privacy": "2026-12-09T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
   })
@@ -1256,6 +1267,18 @@ describe("the public website", () => {
     expect(html).toContain(
       `The app&#39;s search looks through that copy on your device: what you type into it is never sent to Pursekin or anyone else.`,
     )
+  })
+
+  it("names in the privacy page's deletion section an address for a deletion request without the app", async () => {
+    const { html } = await page("/privacy")
+    const rights = html.slice(
+      html.indexOf(`id="rights"`),
+      html.indexOf(`<h2`, html.indexOf(`id="rights"`)),
+    )
+
+    expect(rights).toContain(`href="mailto:privacy@pursekin.com"`)
+    expect(rights).toContain(`from the e-mail address of your account`)
+    expect(rights).toContain(`within 30 days`)
   })
 
   it("states on the terms page the price in US dollars, the renewal, the 30-day money-back guarantee and that Pursekin gives no financial advice", async () => {

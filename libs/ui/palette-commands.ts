@@ -16,18 +16,19 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { canExportGroup, canMutateNotes, type GroupRole } from "@domain/groups"
 import type { ThemePreference } from "@domain/identity"
 import { NOTE_IMPORT_KIND } from "@domain/notes"
-import { BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
+import { APP_HISTORY_IMPORT_KIND, BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
 import {
   ACCOUNT_PATHS,
   BUDGET_PATHS,
   CATEGORY_PATHS,
+  GOAL_PATHS,
   GROUP_PATHS,
   IMPORT_PATHS,
   NOTE_PATHS,
   OVERVIEW_PATHS,
+  PROFILE_SECTIONS,
   profilePath,
   type ProfileSectionId,
-  profileSections,
   RECURRING_PATHS,
   SCREEN_PATHS,
   TAG_PATHS,
@@ -174,8 +175,8 @@ export interface PaletteContext {
   /** Whether two-factor sign-in is on: "Turn off two-factor sign-in" is listed only then. */
   twoFactor?: boolean
   /**
-   * Whether the notes example is on; left out, it is. Off, no command names notes, and Settings
-   * has no API tokens, whose API serves the notes only. Tags and New tag stay.
+   * Whether the notes example is on; left out, it is. Off, no command names notes. Tags, New tag
+   * and the API tokens setting stay: the token API serves a product's own routes too.
    */
   notes?: boolean
   /**
@@ -235,6 +236,13 @@ const GO_TO: readonly {
     href: (context) => context.currentGroup ? RECURRING_PATHS.list : null,
     open: `Search.openRecurring`,
     aliases: [`recurring`, `subscriptions`, `rent`, `salary`, `регулярные`, `подписки`],
+  },
+  {
+    id: "goals",
+    key: `Frame.goals`,
+    href: (context) => context.currentGroup ? GOAL_PATHS.list : null,
+    open: `Search.openGoals`,
+    aliases: [`goals`, `savings`, `targets`, `цели`, `накопления`],
   },
   {
     id: "notes",
@@ -358,11 +366,11 @@ export function shortcutKeys(keys: string | undefined): Pick<PaletteOption, "kbd
  * Every command the person can take now, under their headings in the order the palette lists
  * them: This page, Go to, Create, Settings, Account. Go to comes before Create, so a typo that
  * fits both ("notse") finds the page first. A command the person cannot take is left out
- * (New note, New transaction, Import statement, New transfer, New account and New category without
+ * (New note, New transaction, Import statement, Import from another app, New transfer, New account and New category without
  * a group they may write to, Export group unless they own the current group, Activity while the
- * rail hides it, "Install app" while the browser offers no install, Notes, New note, Import notes
- * and API tokens with the notes off, Download my data and Change profile picture with files off);
- * one that needs the server ({@link SERVER_ONLY}: Import statement, Import notes, New group, Export group, Keep your
+ * rail hides it, "Install app" while the browser offers no install, Notes, New note and Import
+ * notes with the notes off, Download my data and Change profile picture with files off);
+ * one that needs the server ({@link SERVER_ONLY}: Import statement, Import from another app, Import notes, New group, Export group, Keep your
  * account, Download my data, Change profile picture, Delete my account, Turn off two-factor
  * sign-in, Sign out of all other devices) stays listed offline, dimmed, with why it cannot run. Each is found by its label, by its
  * English label in every language, and by the words a person would try, in English and Russian.
@@ -539,6 +547,26 @@ export function paletteCommands(
         },
       )]
       : []),
+    // A household's history from another finance app, usually once, when moving to Pursekin.
+    ...(inGroup
+      ? [command(
+        "import-history",
+        `Search.importHistory`,
+        heading.create,
+        page(IMPORT_PATHS.new(APP_HISTORY_IMPORT_KIND.id)),
+        {
+          detail: inGroup,
+          aliases: [
+            `import history`,
+            `ynab`,
+            `firefly`,
+            `actual budget`,
+            `импорт истории`,
+            `перенести из другого приложения`,
+          ],
+        },
+      )]
+      : []),
     ...(inGroup
       ? [command("new-tag", `Search.newTag`, heading.create, page(TAG_PATHS.new), {
         detail: inGroup,
@@ -590,7 +618,7 @@ export function paletteCommands(
 
   const settings: PaletteOption[] = [
     themeCommand(t, context.theme, heading.settings, (theme) => select({ kind: "theme", theme })),
-    ...profileSections(context.notes).map((section) =>
+    ...PROFILE_SECTIONS.map((section) =>
       command(
         `settings-${section}`,
         PROFILE_SECTION_TEXT[section].label,
@@ -897,6 +925,7 @@ export function quickCreateRows(context: PaletteContext, query: string): Palette
 const SERVER_ONLY = new Set(
   [
     `import-statement`,
+    `import-history`,
     `import-notes`,
     `new-group`,
     `export-group`,

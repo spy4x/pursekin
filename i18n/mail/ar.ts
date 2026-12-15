@@ -55,6 +55,8 @@ export default {
     "other": "يعمل الرمز مرة واحدة فقط، وخلال {count} دقيقة.",
   },
   "EmailCodeMail.ignore": "إذا لم تطلب ذلك، فتجاهل هذه الرسالة، ولن يتغير شيء.",
+  "EmailCodeMail.label":
+    "هذا الرمز لعملية التسجيل التي تحمل العلامة {label}. لا تستخدمه إلا إذا أظهرت صفحة التسجيل العلامة نفسها.",
   "InvitationMail.subject": "دعوة للانضمام إلى «{group}»",
   "InvitationMail.invited":
     "دعاك <strong>{who}</strong> للانضمام إلى «{group}» على {host} بدور {role}.",
@@ -132,6 +134,11 @@ export default {
   "BillingNoticeMail.planWhat":
     "أُلغيت خطة {plan} في المجموعة «{group}»، وتنتهي في <strong>{date}</strong>، ثم تنتقل المجموعة إلى الخطة المجانية.",
   "BillingNoticeMail.planNext": "غيّرت رأيك؟ جدّد الخطة من صفحة المجموعة قبل ذلك التاريخ.",
+  "GiftEndingMail.subject": "تنتهي خطة {plan} المُهداة إليك في {date}",
+  "GiftEndingMail.what":
+    "خطة {plan} في المجموعة «{group}» هدية مجانية، وتنتهي في <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "بعد ذلك تعود المجموعة إلى خطتها الخاصة، أي الخطة المجانية، ما لم تشترك من صفحة المجموعة.",
   "SubscriberConfirmMail.subject": "أكّد اشتراكك في أخبار {host}",
   "SubscriberConfirmMail.asked": "سُجّل هذا البريد الإلكتروني لتلقّي أخبار {host}.",
   "SubscriberConfirmMail.within": "أكّد الاشتراك خلال ثلاثة أيام لتبدأ في تلقّيها.",
@@ -157,4 +164,42 @@ export default {
   "StarterCategory.salary": "الراتب",
   "StarterCategory.interest": "الفوائد",
   "StarterCategory.otherIncome": "دخل آخر",
+  "WeeklyDigestMail.subject": "أسبوعك في مجموعاتك",
+  "WeeklyDigestMail.intro": "إليك ما فعله الآخرون في مجموعاتك على {host} منذ ملخّصك الأخير.",
+  "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
+  "WeeklyDigestMail.created": {
+    "zero": "لا ملاحظات جديدة",
+    "one": "ملاحظة جديدة واحدة",
+    "two": "ملاحظتان جديدتان",
+    "few": "{count} ملاحظات جديدة",
+    "many": "{count} ملاحظة جديدة",
+    "other": "{count} ملاحظة جديدة",
+  },
+  "WeeklyDigestMail.edited": {
+    "zero": "لم تُعدَّل أي ملاحظة",
+    "one": "عُدّلت ملاحظة واحدة",
+    "two": "عُدّلت ملاحظتان",
+    "few": "عُدّلت {count} ملاحظات",
+    "many": "عُدّلت {count} ملاحظة",
+    "other": "عُدّلت {count} ملاحظة",
+  },
+  "WeeklyDigestMail.joined": {
+    "zero": "لم ينضم أحد",
+    "one": "انضم شخص واحد",
+    "two": "انضم شخصان",
+    "few": "انضم {count} أشخاص",
+    "many": "انضم {count} شخصًا",
+    "other": "انضم {count} شخص",
+  },
+  "WeeklyDigestMail.more": {
+    "zero": "ولا تغييرات في مجموعات أخرى.",
+    "one": "وهناك تغييرات في مجموعة أخرى.",
+    "two": "وهناك تغييرات في مجموعتين أخريين.",
+    "few": "وهناك تغييرات في {count} مجموعات أخرى.",
+    "many": "وهناك تغييرات في {count} مجموعة أخرى.",
+    "other": "وهناك تغييرات في {count} مجموعة أخرى.",
+  },
+  "WeeklyDigestMail.allGroups": "اعرض كل مجموعاتك",
+  "WeeklyDigestMail.why": "تصلك هذه الرسالة لأنك فعّلت الملخّص الأسبوعي. يمكنك إيقافه بنقرة واحدة:",
+  "WeeklyDigestMail.unsubscribe": "أوقف الملخّص الأسبوعي",
 } satisfies Catalog

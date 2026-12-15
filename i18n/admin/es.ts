@@ -222,6 +222,9 @@ export default {
   "AdminAuditEvent.cancelAtPeriodEnd": "Suscripción programada para cancelarse por un operador",
   "AdminAuditEvent.cancelledNow": "Suscripción cancelada por un operador",
   "AdminAuditEvent.cancellationUndone": "Cancelación anulada por un operador",
+  "AdminAuditEvent.planGiven": "Plan de pago regalado por un operador",
+  "AdminAuditEvent.giftEnded": "Regalo finalizado por un operador",
+  "AdminAuditEvent.giftExpired": "Regalo terminado en su fecha de fin",
   "AdminAuditEvent.catalogItemCreated": "Artículo del catálogo añadido",
   "AdminAuditEvent.catalogItemUpdated": "Artículo del catálogo guardado",
   "AdminAuditEvent.catalogItemPublished": "Artículo del catálogo publicado",
@@ -384,6 +387,10 @@ export default {
   "AdminBillingCustomer.setToCancel": "Se cancelará al final del periodo",
   "AdminBillingCustomer.cancelledNow": "Cancelada al momento",
   "AdminBillingCustomer.cancellationUndone": "Cancelación anulada",
+  "AdminBillingCustomer.planGiven": "Plan de pago regalado",
+  "AdminBillingCustomer.giftEnded": "Regalo finalizado",
+  "AdminBillingCustomer.giftExpired": "Regalo vencido",
+  "AdminBillingCustomer.onEndDate": "Automáticamente, en su fecha de fin.",
   "AdminBillingCustomer.by": "Por {operator}.",
   "AdminBillingCustomer.byRemoved": "Por un operador que ya no existe.",
   "AdminBillingCustomer.note": "Nota: {note}",
@@ -513,14 +520,14 @@ export default {
   "AdminBlogChannels.signInOk": "Sesión de LinkedIn válida hasta el {date}.",
   "AdminBlogChannels.signInSoon": {
     "one":
-      "La sesión de LinkedIn caduca en {count} día, el {date}. Renuévala con <cmd>{command}</cmd>.",
+      "La sesión de LinkedIn caduca en {count} día, el {date}. Renuévala con <cmd>{command}</cmd>, pega las líneas que muestra en el archivo env del servidor y despliega.",
     "many":
-      "La sesión de LinkedIn caduca en {count} días, el {date}. Renuévala con <cmd>{command}</cmd>.",
+      "La sesión de LinkedIn caduca en {count} días, el {date}. Renuévala con <cmd>{command}</cmd>, pega las líneas que muestra en el archivo env del servidor y despliega.",
     "other":
-      "La sesión de LinkedIn caduca en {count} días, el {date}. Renuévala con <cmd>{command}</cmd>.",
+      "La sesión de LinkedIn caduca en {count} días, el {date}. Renuévala con <cmd>{command}</cmd>, pega las líneas que muestra en el archivo env del servidor y despliega.",
   },
   "AdminBlogChannels.signInExpired":
-    "La sesión de LinkedIn caducó el {date}. Las publicaciones esperan hasta que ejecutes <cmd>{command}</cmd>.",
+    "La sesión de LinkedIn caducó el {date}. Las publicaciones esperan hasta que ejecutes <cmd>{command}</cmd>, pegues las líneas que muestra en el archivo env del servidor y despliegues.",
   "AdminBlogChannels.loading": "Cargando los canales de difusión",
   "AdminBlogChannels.listError":
     "No se pudieron cargar los canales de difusión. Inténtalo de nuevo en un momento.",
@@ -658,8 +665,11 @@ export default {
   "AdminBlogSharing.presetLanguage": "Idioma incorrecto",
   "AdminBlogSharing.presetLater": "Más tarde",
   "AdminBlogSharing.linkRequired": "Añade el enlace.",
-  "AdminBlogSharing.autoHint": "Se publica automáticamente cuando se publica la entrada.",
+  "AdminBlogSharing.autoIdle":
+    "No hay nada en cola para publicar aquí. Publícalo ahora, o publícalo tú y márcalo como publicado.",
+  "AdminBlogSharing.postNow": "Publicar ahora",
   "AdminBlogSharing.posting": "Publicando…",
+  "AdminBlogSharing.postingAgain": "Publicando de nuevo",
   "AdminBlogSharing.autoFailed":
     "No se pudo publicar: {reason}. Inténtalo de nuevo, o publícala tú y márcala como publicada.",
   "AdminBlogSharing.autoNoKey":
@@ -900,7 +910,7 @@ export default {
     "Agrupa las entradas en la página del blog. Elige uno o escribe uno nuevo.",
   "AdminBlogEditor.authorUrl": "Enlace del autor",
   "AdminBlogEditor.authorUrlHint":
-    "El nombre del autor en la entrada enlazará aquí, por ejemplo a su página «Sobre mí», para que lectores y buscadores sepan quién la escribió. Déjalo vacío si no quieres enlace.",
+    "Enlaza el nombre del autor en la entrada, por ejemplo a su página «Sobre mí». Déjalo vacío si no quieres enlace.",
   "AdminBlogEditor.relatedFeature": "Función relacionada",
   "AdminBlogEditor.relatedFeatureHint":
     "La página de función del sitio de la que trata la entrada, por ejemplo realtime para /features/realtime. La entrada la enlaza bajo la línea del autor. Déjalo vacío si no hay ninguna.",
@@ -1899,6 +1909,8 @@ export default {
   "AdminImports.reading": "Leyendo",
   "AdminImports.ready": "Lista",
   "AdminImports.failed": "Fallida",
+  "AdminImports.needsInput": "Espera respuesta",
+  "AdminImports.inputReason": "Esperando: {reason}",
   "AdminImports.committing": "Guardando",
   "AdminImports.committed": "Guardada",
   "AdminImports.undone": "Deshecha",
@@ -2180,6 +2192,9 @@ export default {
   "AdminSystem.developmentBuild": "Compilación de desarrollo",
   "AdminSystem.commit": "Commit",
   "AdminSystem.runtime": "Entorno de ejecución",
+  "AdminSystem.signUp": "Registro",
+  "AdminSystem.signUpOpen": "Abierto a todos",
+  "AdminSystem.signUpInvite": "Solo por invitación",
   "AdminUser.notFound": "Usuario no encontrado",
   "AdminUser.thePerson": "La persona",
   "AdminUser.doneBlock": "Se bloqueó a {name} y se cerraron todas sus sesiones.",
@@ -2445,6 +2460,7 @@ export default {
   "AdminRates.coinsCapped":
     "Se alcanzó el límite mensual. No habrá precios de cripto hasta el {date}.",
   "AdminRates.coinsCredit": "Datos proporcionados por CoinGecko",
+  "AdminRates.coinOld": "Sin actualizar hoy",
   "AdminAuditEvent.categoryCreated": "Categoría añadida",
   "AdminAuditEvent.categoryUpdated": "Categoría cambiada",
   "AdminAuditEvent.categoryArchived": "Categoría archivada",

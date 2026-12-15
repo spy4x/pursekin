@@ -111,6 +111,12 @@ export interface OverviewScreenProps {
    * named by the `app` catalog key of its name.
    */
   layout: readonly (LayoutEntry & { titleKey: string })[]
+  /**
+   * The person's stored layout has not been read yet, so `widgets` follow the default order. It
+   * changes nothing a person sees: the page's `data-layout` reads `loading` until then, else
+   * `ready`, so a browser test can wait for the real page after a reload.
+   */
+  layoutLoading?: boolean
   customising: boolean
   onCustomise: () => void
   onCloseCustomise: () => void
@@ -248,7 +254,11 @@ export function OverviewScreen(props: OverviewScreenProps): JSX.Element {
     props.onHide(id)
   }
   return (
-    <div ref={page}>
+    <div
+      ref={page}
+      data-e2e="overview"
+      data-layout={group && !props.layoutLoading ? `ready` : `loading`}
+    >
       <Stack gap="xl">
         <PageHeader
           title={t.t(`OverviewScreen.title`)}
@@ -483,7 +493,8 @@ export function OverviewRangeRow(props: OverviewRangeRowProps): JSX.Element {
         {periods ? periodLine(t, periods, format) : t.t(`OverviewScreen.rangeTooLong`)}
         {props.viewerTimeZone && props.viewerTimeZone !== props.timeZone && (
           <span data-e2e="overview-zone-note">
-            {` · `}
+            {/* A no-break space keeps the dot on the line before it, never starting a line. */}
+            {`\xa0· `}
             {t.t(`OverviewScreen.zoneNote`, { city: isolate(zoneCity(props.timeZone)) })}
           </span>
         )}

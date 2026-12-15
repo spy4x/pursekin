@@ -22,6 +22,7 @@ const SHARED = [
   "STRIPE_PRICE_PRO_YEARLY",
   "BILLING_GRACE_DAYS",
   "BILLING_TRIAL_REQUIRES_CARD",
+  "BILLING_PROMOTION_CODES",
 ]
 
 async function environmentOf(service: string): Promise<string[]> {
@@ -57,6 +58,22 @@ Deno.test("the worker hands the notes switch from its environment to its jobs", 
   const processor = worker.slice(worker.indexOf(`createOutboxProcessor(`))
   expect(processor.slice(0, processor.indexOf(`\n)\n`))).toMatch(
     /^\s+readNotesSetup\(processEnv\),$/m,
+  )
+})
+
+// The worker's read asks a CSV's columns and says whether the AI read is on offer; it never calls
+// the provider, so it gets the provider's name and neither its key nor its address.
+Deno.test("the worker container receives the AI provider's name but not its key or address", async () => {
+  const names = await environmentOf("worker")
+  expect(names).toContain("AI_PROVIDER")
+  for (const name of ["AI_API_KEY", "AI_BASE_URL", "AI_MODEL"]) expect(names).not.toContain(name)
+})
+
+Deno.test("the worker hands the AI provider's name from its environment to its jobs", async () => {
+  const worker = await Deno.readTextFile(new URL("../apps/worker/+main.ts", import.meta.url))
+  const processor = worker.slice(worker.indexOf(`createOutboxProcessor(`))
+  expect(processor.slice(0, processor.indexOf(`\n)\n`))).toMatch(
+    /^\s+readAiProviderName\(processEnv\),$/m,
   )
 })
 
@@ -145,6 +162,15 @@ Deno.test("the spa container takes its files switch from the API's FILES", async
     services?: Record<string, { environment?: string[] }>
   }
   expect(compose.services?.spa?.environment).toContain("SPA_FILES=${FILES:-}")
+})
+
+// Without it `SIGN_UP=invite` in `.env` would leave the SPA offering a sign-up form that always
+// fails: the operator sets one variable, and `/config.json` gets it as `signUp` (public-env.allow).
+Deno.test("the spa container takes its sign-up mode from the API's SIGN_UP", async () => {
+  const compose = parse(await Deno.readTextFile(COMPOSE)) as {
+    services?: Record<string, { environment?: string[] }>
+  }
+  expect(compose.services?.spa?.environment).toContain("SPA_SIGN_UP=${SIGN_UP:-}")
 })
 
 // Without it `NOTES=false` in `.env` would leave the notes API on: the API never sees it.

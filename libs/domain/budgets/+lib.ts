@@ -519,14 +519,14 @@ export interface BudgetMonth {
    */
   archivedEnvelopes?: ArchivedEnvelope[]
   /**
-   * The newest of its rows' {@link BudgetRow.rateDate}, `null` when no row converted anything. The
-   * envelope figures have no screen yet, so their conversions do not count here.
+   * The newest of its rows' {@link BudgetRow.rateDate}, `null` when nothing was converted. Under
+   * envelopes it also counts the envelope figures' conversions, {@link EnvelopeMonth.rateDate}.
    */
   rateDate: string | null
 }
 
 /** The latest of `dates`, ISO days, ignoring `null`; `null` when there is none. */
-function newestDate(dates: readonly (string | null)[]): string | null {
+export function newestDate(dates: readonly (string | null)[]): string | null {
   return dates.reduce<string | null>(
     (newest, date) => date !== null && (newest === null || date > newest) ? date : newest,
     null,
@@ -885,6 +885,11 @@ export interface EnvelopeMonth {
   archived: ArchivedEnvelope[]
   readyToAssign: number | null
   leftOut: string[]
+  /**
+   * The newest date of every rate the run's figures used: its months' income and spending, and
+   * each converted assignment and move; `null` when nothing was converted.
+   */
+  rateDate: string | null
 }
 
 interface EnvelopeSums {
@@ -910,7 +915,9 @@ interface EnvelopeSums {
  *
  * Every figure is in `baseCurrency`. An assignment or a move in another currency is converted at
  * its month's `rateDate`; one with no rate is left out and its currency named, never counted at a
- * rate of 1 (R8). A sum past the safe range makes every figure `null`. Integers only.
+ * rate of 1 (R8). A sum past the safe range makes every figure `null`. Integers only. `rateDate`
+ * in the result is the newest date of every rate the run used, earlier months included, since
+ * they roll into the last month's figures.
  */
 export async function envelopeMonth(
   input: {
@@ -932,19 +939,19 @@ export async function envelopeMonth(
   }
   const leftOut = new Set<string>()
   let tooLarge = false
+  let newest: string | null = null
   const toBase = async (amount: number, currency: string, rateDate: string): Promise<bigint> => {
     if (!Number.isSafeInteger(amount)) {
       tooLarge = true
       return 0n
     }
     if (currency === baseCurrency) return BigInt(amount)
-    const converted = convertMoney(
-      amount,
-      currency,
-      baseCurrency,
-      await rate(currency, baseCurrency, rateDate),
-    )
-    if (converted.ok) return BigInt(converted.value)
+    const used = await rate(currency, baseCurrency, rateDate)
+    const converted = convertMoney(amount, currency, baseCurrency, used)
+    if (converted.ok) {
+      newest = newestDate([newest, used?.date ?? null])
+      return BigInt(converted.value)
+    }
     if (converted.error === "unsafe") tooLarge = true
     else leftOut.add(currency)
     return 0n
@@ -957,6 +964,7 @@ export async function envelopeMonth(
   for (const { month, ledger, rateDate } of input.months) {
     if (ledger.tooLarge || ledger.income === null) tooLarge = true
     for (const code of ledger.leftOut) leftOut.add(code)
+    newest = newestDate([newest, ledger.incomeRateDate, ledger.spendingRateDate])
     const ledgerSpent = new Map(
       ledger.categories.map((entry) => [entry.categoryId, BigInt(entry.spending)]),
     )
@@ -1023,6 +1031,7 @@ export async function envelopeMonth(
     archived,
     readyToAssign: safe(readyToAssign),
     leftOut: [...leftOut].sort(),
+    rateDate: newest,
   }
 }
 // #endregion Month
@@ -1142,6 +1151,25 @@ export interface BudgetStanding {
 }
 
 /**
+ * The envelopes of an envelope month that no listed envelope holds: each live row whose parent is
+ * not listed, then each archived envelope with `parentId` `null`. A parent's envelope already holds
+ * its children's, so counting these counts every figure once. An archived envelope cached before
+ * `parentId` existed lacks it and is left out.
+ */
+export function topLevelEnvelopes(
+  month: BudgetMonth,
+): { categoryId: string; envelope: BudgetEnvelope }[] {
+  const archived = (month.archivedEnvelopes ?? []).filter((held) => held.parentId === null)
+  const listed = new Set([...month.rows, ...archived].map((budget) => budget.categoryId))
+  const live = month.rows.flatMap((row) =>
+    row.envelope && (row.parentId === null || !listed.has(row.parentId))
+      ? [{ categoryId: row.categoryId, envelope: row.envelope }]
+      : []
+  )
+  return [...live, ...archived.map(({ categoryId, envelope }) => ({ categoryId, envelope }))]
+}
+
+/**
  * How `month`'s budgets stand. Under monthly limits a budget is a category's own limit: a parent
  * whose limit is its children's sum is not counted again, as its children are. It is over when its
  * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
@@ -1158,19 +1186,11 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
   let total = 0
   let tooLarge = false
   if (month.method === BudgetMethod.ENVELOPES) {
-    // A copy cached before `parentId` existed lacks it: read as not top-level, as before.
-    const archived = (month.archivedEnvelopes ?? []).filter((held) => held.parentId === null)
-    const listed = new Set(
-      [...month.rows, ...archived].map((budget) => budget.categoryId),
-    )
-    const live = month.rows.flatMap((row) =>
-      row.envelope && (row.parentId === null || !listed.has(row.parentId))
-        ? [{ categoryId: row.categoryId, envelope: row.envelope }]
-        : []
-    )
-    for (const { categoryId, envelope } of [...live, ...archived]) {
-      const { assigned, movedIn, movedOut, available } = envelope
-      if (assigned === 0 && movedIn === 0 && movedOut === 0 && available === 0) continue
+    for (const { categoryId, envelope } of topLevelEnvelopes(month)) {
+      const { assigned, movedIn, movedOut, spent, available } = envelope
+      const idle = assigned === 0 && movedIn === 0 && movedOut === 0 && spent === 0 &&
+        available === 0
+      if (idle) continue
       total++
       if (available === null) tooLarge = true
       else if (available < 0) {

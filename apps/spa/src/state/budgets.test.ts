@@ -5,11 +5,14 @@ import {
   BudgetBand,
   type BudgetLimit,
   BudgetLimitSource,
+  BudgetMethod,
   type BudgetMonth,
   type BudgetRow,
 } from "@domain/budgets"
+import { isUuid } from "@spy4x/platform/universal/uuid"
 import {
   BUDGET_MESSAGES,
+  type BudgetMoveInput,
   type BudgetsDependencies,
   type BudgetSetInput,
   createBudgetsStore,
@@ -61,6 +64,7 @@ function harness(overrides: Partial<BudgetsDependencies> = {}, device?: LocalRea
       if (refusal) return Promise.reject(refusal)
       return Promise.resolve({ budget: { version: ++version } })
     },
+    move: () => Promise.reject(new Error("This test moves no money")),
     ...overrides,
   }, device)
   return { store, server, writes, refuse: (error: Error) => refusals.push(error) }
@@ -338,5 +342,359 @@ describe("budgets store", () => {
     refuse(new Error("Down"))
     await store.remove()
     expect(store.form.value?.error).toBe(BUDGET_MESSAGES.remove)
+  })
+})
+
+/**
+ * An envelope row: `assigned` is the envelope's total, its subcategories' included, and
+ * `available` is what it holds, `assigned` unless given.
+ */
+function envelopeRow(
+  categoryId: string,
+  assigned: number,
+  parentId: string | null = null,
+  available = assigned,
+) {
+  return row(categoryId, null, {
+    parentId,
+    envelope: { assigned, movedIn: 0, movedOut: 0, spent: 0, available },
+  })
+}
+
+/**
+ * A fake server in envelope mode for 2026-12: `assigned` holds each category's own amount, and
+ * a parent's envelope sums its children's, as `budget.month` does. `method` can be switched. Rent
+ * spent 30.00 with nothing assigned, so it is overspent; every move changes what both hold.
+ */
+function envelopeHarness() {
+  const state = {
+    method: BudgetMethod.ENVELOPES,
+    assigned: new Map<string, number>([["food", 10_000], ["eating-out", 5_000]]),
+    archived: 2_000,
+    /** What moves added to each envelope, less what they took. */
+    moved: new Map<string, number>(),
+  }
+  const writes: BudgetSetInput[] = []
+  const moves: BudgetMoveInput[] = []
+  const refusals: Error[] = []
+  let reads = 0
+  const own = (id: string) => state.assigned.get(id) ?? 0
+  const delta = (id: string) => state.moved.get(id) ?? 0
+  const store = createBudgetsStore({
+    month: (_group, at) => {
+      reads++
+      const food = own("food") + own("eating-out") + state.archived
+      return Promise.resolve({
+        ...month(at, [
+          envelopeRow("food", food, null, food + delta("food") + delta("eating-out")),
+          envelopeRow(
+            "eating-out",
+            own("eating-out"),
+            "food",
+            own("eating-out") + delta("eating-out"),
+          ),
+          envelopeRow("rent", own("rent"), null, own("rent") - 3_000 + delta("rent")),
+        ]),
+        method: state.method,
+        methodVersion: null,
+        readyToAssign: 100_000,
+        archivedEnvelopes: [{
+          categoryId: "snacks",
+          parentId: "food",
+          envelope: { assigned: 2_000, movedIn: 0, movedOut: 0, spent: 0, available: 2_000 },
+        }],
+      })
+    },
+    set(input) {
+      writes.push(input)
+      const refusal = refusals.shift()
+      if (refusal) return Promise.reject(refusal)
+      if (input.amount === null) state.assigned.delete(input.categoryId)
+      else state.assigned.set(input.categoryId, input.amount)
+      return Promise.resolve({ budget: { version: writes.length + 1 } })
+    },
+    move(input) {
+      moves.push(input)
+      const refusal = refusals.shift()
+      if (refusal) return Promise.reject(refusal)
+      state.moved.set(input.fromCategoryId, delta(input.fromCategoryId) - input.amount)
+      state.moved.set(input.toCategoryId, delta(input.toCategoryId) + input.amount)
+      return Promise.resolve()
+    },
+  })
+  return {
+    store,
+    state,
+    writes,
+    moves,
+    reads: () => reads,
+    refuse: (error: Error) => refusals.push(error),
+  }
+}
+
+/** What an envelope of the month on screen holds. */
+const availableIn = (store: ReturnType<typeof createBudgetsStore>, categoryId: string) =>
+  store.budgets.value?.rows.find((item) => item.categoryId === categoryId)?.envelope?.available
+
+describe("budgets store in envelope mode", () => {
+  it("opens the assign dialog on a parent's own amount, without its subcategories' and archived ones'", async () => {
+    const { store } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("food")
+    expect(store.assignForm.value?.amount).toBe(10_000)
+    expect(store.assignForm.value?.base).toBe(10_000)
+    store.chooseAssignCategory("rent")
+    expect(store.assignForm.value).toMatchObject({ categoryId: "rent", amount: null, base: 0 })
+  })
+
+  it("asks for a category before sending, when the dialog opened with none", async () => {
+    const { store, writes } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign(null)
+    store.changeAssign(3_000)
+    expect(await store.assign()).toBe(false)
+    expect(store.assignForm.value?.categoryError).toBe(BUDGET_MESSAGES.assignCategory)
+    expect(writes).toEqual([])
+  })
+
+  it("assigns an amount in the main currency for the month on screen", async () => {
+    const { store, writes } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    store.changeAssign(80_000)
+    expect(await store.assign()).toBe(true)
+    expect(writes).toEqual([{
+      groupId,
+      categoryId: "rent",
+      month: "2026-12",
+      amount: 80_000,
+      currency: "EUR",
+      expectedVersion: null,
+    }])
+    expect(store.assignForm.value).toBeNull()
+    expect(store.budgets.value?.rows[2].envelope?.assigned).toBe(80_000)
+  })
+
+  it("clears the assignment for 0 or an empty field, sending no amount", async () => {
+    const { store, writes } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("eating-out")
+    store.changeAssign(0)
+    await store.assign()
+    store.startAssign("food")
+    store.changeAssign(null)
+    await store.assign()
+    expect(writes.map(({ amount, currency }) => ({ amount, currency }))).toEqual([
+      { amount: null, currency: undefined },
+      { amount: null, currency: undefined },
+    ])
+  })
+
+  it("keeps the dialog open on someone else's amount when it changed meanwhile", async () => {
+    const { store, state, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    store.changeAssign(40_000)
+    state.assigned.set("rent", 60_000)
+    refuse(conflict(3))
+    expect(await store.assign()).toBe(false)
+    expect(store.assignForm.value).toMatchObject({ amount: 60_000, base: 60_000, conflict: true })
+  })
+
+  it("says the category is gone when it was archived meanwhile, and anything else as a failure", async () => {
+    const { store, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    store.changeAssign(1_000)
+    refuse(new RealtimeRequestError("not_found", "Archived", { code: "CATEGORY_ARCHIVED" }))
+    await store.assign()
+    expect(store.assignForm.value?.error).toBe(BUDGET_MESSAGES.assignGone)
+    refuse(new Error("Down"))
+    await store.assign()
+    expect(store.assignForm.value?.error).toBe(BUDGET_MESSAGES.assign)
+  })
+
+  it("closes an open dialog unsaved when a partner switched the month's method, and says which", async () => {
+    const { store, state } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startAssign("rent")
+    state.method = BudgetMethod.LIMITS
+    await store.refresh()
+    expect(store.assignForm.value).toBeNull()
+    expect(store.interrupted.value).toBe(BudgetMethod.LIMITS)
+    expect(store.budgets.value?.method).toBe(BudgetMethod.LIMITS)
+  })
+
+  it("redraws a switched month with no dialog open without saying anything", async () => {
+    const { store, state } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    state.method = BudgetMethod.LIMITS
+    await store.refresh()
+    expect(store.budgets.value?.method).toBe(BudgetMethod.LIMITS)
+    expect(store.interrupted.value).toBeNull()
+  })
+})
+
+describe("budgets store moving money", () => {
+  it("opens Move money with nothing chosen and a version 7 move id", async () => {
+    const { store } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove(null)
+    expect(store.moveForm.value).toMatchObject({
+      fromCategoryId: null,
+      toCategoryId: null,
+      amount: null,
+    })
+    expect(isUuid(store.moveForm.value?.id, 7)).toBe(true)
+  })
+
+  it("opens Move money from an overspent row with that row as To and the overspend as the amount", async () => {
+    const { store } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove("rent")
+    expect(store.moveForm.value).toMatchObject({
+      fromCategoryId: null,
+      toCategoryId: "rent",
+      amount: 3_000,
+    })
+  })
+
+  it("empties To when From becomes the envelope To holds", async () => {
+    const { store } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove("rent")
+    store.changeMove({ fromCategoryId: "food" })
+    expect(store.moveForm.value?.toCategoryId).toBe("rent")
+    store.changeMove({ fromCategoryId: "rent" })
+    expect(store.moveForm.value).toMatchObject({ fromCategoryId: "rent", toCategoryId: null })
+  })
+
+  it("asks for From, To and an amount above zero before sending, and sends nothing", async () => {
+    const { store, moves } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove(null)
+    store.changeMove({ amount: 0 })
+    expect(await store.move()).toBeNull()
+    expect(store.moveForm.value).toMatchObject({
+      fromError: BUDGET_MESSAGES.moveFrom,
+      toError: BUDGET_MESSAGES.moveTo,
+      amountError: BUDGET_MESSAGES.moveAmount,
+    })
+    store.changeMove({ fromCategoryId: "food", toCategoryId: "rent", amount: null })
+    expect(store.moveForm.value).toMatchObject({ fromError: null, toError: null })
+    expect(await store.move()).toBeNull()
+    expect(store.moveForm.value?.amountError).toBe(BUDGET_MESSAGES.moveAmount)
+    expect(moves).toEqual([])
+  })
+
+  it("moves an amount between two envelopes of the month on screen, closes and reads it again", async () => {
+    const { store, moves } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove("rent")
+    const id = store.moveForm.value!.id
+    store.changeMove({ fromCategoryId: "eating-out" })
+    const moved = await store.move()
+    expect(moves).toEqual([{
+      id,
+      groupId,
+      month: "2026-12",
+      fromCategoryId: "eating-out",
+      toCategoryId: "rent",
+      amount: 3_000,
+    }])
+    expect(moved).toEqual({
+      groupId,
+      month: "2026-12",
+      fromCategoryId: "eating-out",
+      toCategoryId: "rent",
+      amount: 3_000,
+    })
+    expect(store.moveForm.value).toBeNull()
+    expect(availableIn(store, "rent")).toBe(0)
+    expect(availableIn(store, "eating-out")).toBe(2_000)
+  })
+
+  it("sends a move that takes From below zero: that is a warning, never a block", async () => {
+    const { store, moves } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove(null)
+    store.changeMove({ fromCategoryId: "eating-out", toCategoryId: "rent", amount: 8_000 })
+    expect(await store.move()).not.toBeNull()
+    expect(moves).toHaveLength(1)
+    expect(availableIn(store, "eating-out")).toBe(-3_000)
+  })
+
+  it("sends a retry of a failed move with the same move id, so the server can answer it once", async () => {
+    const { store, moves, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove("rent")
+    store.changeMove({ fromCategoryId: "food" })
+    refuse(new Error("Down"))
+    expect(await store.move()).toBeNull()
+    expect(store.moveForm.value?.error).toBe(BUDGET_MESSAGES.move)
+    expect(await store.move()).not.toBeNull()
+    expect(moves).toHaveLength(2)
+    expect(moves[1].id).toBe(moves[0].id)
+  })
+
+  it("moves the money back with From and To swapped, the same amount and a new move id", async () => {
+    const { store, moves } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove("rent")
+    store.changeMove({ fromCategoryId: "food" })
+    const moved = await store.move()
+    expect(await store.moveBack(moved!)).toBeNull()
+    expect(moves[1]).toMatchObject({
+      groupId,
+      month: "2026-12",
+      fromCategoryId: "rent",
+      toCategoryId: "food",
+      amount: 3_000,
+    })
+    expect(isUuid(moves[1].id, 7)).toBe(true)
+    expect(moves[1].id).not.toBe(moves[0].id)
+    expect(availableIn(store, "rent")).toBe(-3_000)
+  })
+
+  it("says why moving the money back failed", async () => {
+    const { store, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove("rent")
+    store.changeMove({ fromCategoryId: "food" })
+    const moved = await store.move()
+    refuse(new Error("Down"))
+    expect(await store.moveBack(moved!)).toBe(BUDGET_MESSAGES.moveBack)
+  })
+
+  for (const code of ["CATEGORY_NOT_FOUND", "CATEGORY_ARCHIVED"]) {
+    it(`says an envelope is gone on ${code}, reads the month again and keeps the dialog open`, async () => {
+      const { store, refuse, reads } = envelopeHarness()
+      await store.open(groupId, "2026-12")
+      store.startMove("rent")
+      store.changeMove({ fromCategoryId: "food" })
+      const before = reads()
+      refuse(new RealtimeRequestError("not_found", "Gone", { code }))
+      expect(await store.move()).toBeNull()
+      expect(store.moveForm.value?.error).toBe(BUDGET_MESSAGES.moveGone)
+      expect(reads()).toBe(before + 1)
+    })
+  }
+
+  it("shows the plan's refusal in the move dialog, not a generic error", async () => {
+    const { store, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    store.startMove("rent")
+    store.changeMove({ fromCategoryId: "food" })
+    refuse(
+      new RealtimeRequestError("forbidden", "No plan", {
+        code: "PLAN_FEATURE_MISSING",
+        entitlement: "budgets",
+        limit: null,
+        canUpgrade: true,
+      }),
+    )
+    expect(await store.move()).toBeNull()
+    expect(store.moveForm.value?.plan).not.toBeNull()
+    expect(store.moveForm.value?.error).toBeNull()
   })
 })

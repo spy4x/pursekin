@@ -7,6 +7,7 @@ import type { Operations } from "@spy4x/realtime/operations"
 import { createGroupOperations } from "../features/groups/operations.ts"
 import { createOnboardingOperations } from "../features/onboarding/operations.ts"
 import { createPreferencesOperations } from "../features/preferences/operations.ts"
+import { createWeeklyDigestOperations } from "../features/weekly-digest/operations.ts"
 import { createProfileOperations } from "../features/profile/operations.ts"
 import { createPushOperations } from "../features/push/operations.ts"
 import { createAccountOperations } from "../features/accounts/operations.ts"
@@ -17,9 +18,12 @@ import { createBudgetOperations } from "../features/budgets/operations.ts"
 import { createGoalOperations } from "../features/goals/operations.ts"
 import { createHouseholdOperations } from "../features/household/operations.ts"
 import { createInsightsOperations } from "../features/insights/operations.ts"
+import { createStatementAiOperations } from "../features/statement-ai/operations.ts"
 import { createRecurringRuleOperations } from "../features/recurring/operations.ts"
 import { createPictureOperations } from "../features/profile/picture.ts"
 import { createNotesOperations } from "../features/notes/switch.ts"
+import { createAttachmentOperations } from "../features/attachments/attachments.ts"
+import { attachmentKinds } from "@server/attachments/registry.ts"
 import { createTagOperations } from "../features/tags/operations.ts"
 import { signIn } from "./auth.ts"
 import { kv } from "./cache.ts"
@@ -77,6 +81,10 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
     save: (command) => commandBus.execute(command),
     device: (command) => commandBus.execute(command),
   }),
+  ...createWeeklyDigestOperations({
+    get: (query) => queryBus.execute(query),
+    save: (command) => commandBus.execute(command),
+  }),
   ...createPushOperations({
     // A guest needs a sign-in method first, on the socket as over REST.
     register: async (command) => {
@@ -104,6 +112,15 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
     cursor: noteListCursor,
     // A guest's first note gets the reminder to keep it; sent once, and only to guests.
     noteCreated: (userId) => signIn.guests.remind(userId, GuestReminderKind.FirstNote),
+  }),
+  // Every attachment kind's operations: `attachment.*` for the notes' kind, off with NOTES=false.
+  ...createAttachmentOperations(attachmentKinds(config.notes), {
+    sign: (command) => commandBus.execute(command),
+    confirm: (command) => commandBus.execute(command),
+    cancel: (command) => commandBus.execute(command),
+    remove: (command) => commandBus.execute(command),
+    list: (query) => queryBus.execute(query),
+    download: (query) => queryBus.execute(query),
   }),
   ...createPictureOperations({
     sign: (command) => commandBus.execute(command),
@@ -141,6 +158,7 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
     ledger: (query) => queryBus.execute(query),
     widget: (query) => queryBus.execute(query),
     categoryWidget: (query) => queryBus.execute(query),
+    monthWidget: (query) => queryBus.execute(query),
   }),
   ...createTransferOperations({
     create: (command) => commandBus.execute(command),
@@ -168,6 +186,10 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
     settings: (query) => queryBus.execute(query),
   }),
   ...createInsightsOperations({ review: (query) => queryBus.execute(query) }),
+  ...createStatementAiOperations({
+    sample: (query) => queryBus.execute(query),
+    send: (command) => commandBus.execute(command),
+  }),
   ...createRecurringRuleOperations({
     create: (command) => commandBus.execute(command),
     update: (command) => commandBus.execute(command),

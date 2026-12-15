@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { createEnvReader, type EnvReader } from "@spy4x/server/config"
-import { BillingPeriod } from "@spy4x/billing"
+import { BillingPeriod, SubscriptionStatus } from "@spy4x/billing"
 import { DEFAULT_GRACE_DAYS, type Plan, PRO_PLAN_ID } from "@domain/billing"
 import { TEST_PAID_PLANS, TEST_PRO_PLAN } from "../../domain/billing/test-plans.ts"
 import { isUuid } from "@spy4x/platform/universal/uuid"
@@ -9,6 +9,8 @@ import {
   DEV_PRO_PRICE_ID,
   DEV_PRO_YEARLY_PRICE_ID,
   DEV_WEBHOOK_SECRET,
+  stripeSignature,
+  subscriptionEvent,
 } from "../../../e2e/fixtures/billing.ts"
 import {
   BillingConfigError,
@@ -42,6 +44,7 @@ describe("billing configuration", () => {
       dashboardUrl: null,
       graceDays: DEFAULT_GRACE_DAYS,
       trialRequiresCard: true,
+      promotionCodes: false,
     })
   })
 
@@ -182,6 +185,28 @@ describe("billing configuration", () => {
     }
   })
 
+  it("reads whether checkout takes a promotion code, no when unset or blank", () => {
+    const promotionCodes = (value?: string) =>
+      readBillingSetup(
+        createEnvReader(value === undefined ? {} : { BILLING_PROMOTION_CODES: value }),
+        "dev",
+        API,
+      ).promotionCodes
+
+    expect([promotionCodes(), promotionCodes(""), promotionCodes("false"), promotionCodes("true")])
+      .toEqual([false, false, false, true])
+  })
+
+  it("stops start-up on a promotion code setting that is not true or false", () => {
+    for (const value of ["yes", "1", "TRUE", " true"]) {
+      const env = createEnvReader({ BILLING_PROMOTION_CODES: value })
+
+      expect(() => readBillingSetup(env, "prod", API)).toThrow(
+        new BillingConfigError("BILLING_PROMOTION_CODES must be true or false"),
+      )
+    }
+  })
+
   it("shares its webhook secret and Pro prices with the e2e fixture that signs events", () => {
     expect([FAKE_WEBHOOK_SECRET, FAKE_PRO_PRICE_ID, FAKE_PRO_YEARLY_PRICE_ID])
       .toEqual([DEV_WEBHOOK_SECRET, DEV_PRO_PRICE_ID, DEV_PRO_YEARLY_PRICE_ID])
@@ -247,6 +272,82 @@ describe("billing configuration", () => {
     expect(result).toMatchObject({
       ok: true,
       value: { id: "sub_dev", quantity: 4, planId: "pro", priceId: "price_dev" },
+    })
+  })
+
+  it("answers a subscription read in development with that subscription on the Pro plan", async () => {
+    const result = await createFakeBilling("price_dev").readSubscription({
+      subscriptionId: "sub_dev",
+    })
+
+    expect(result).toMatchObject({
+      ok: true,
+      value: { id: "sub_dev", planId: "pro", priceId: "price_dev" },
+    })
+  })
+
+  describe("a subscription read after signed webhooks, as Stripe's current state", () => {
+    const deliver = async (
+      billing: ReturnType<typeof createFakeBilling>,
+      input: Parameters<typeof subscriptionEvent>[0],
+    ) => {
+      const body = subscriptionEvent(input)
+      const parsed = await billing.parseEvent(new TextEncoder().encode(body), {
+        "stripe-signature": await stripeSignature(body),
+      })
+      expect(parsed.ok).toBe(true)
+    }
+    const read = (billing: ReturnType<typeof createFakeBilling>) =>
+      billing.readSubscription({ subscriptionId: `sub_seen` })
+
+    it("answers the newer event's subscription when an older one arrives after it", async () => {
+      const billing = createFakeBilling(DEV_PRO_PRICE_ID)
+
+      await deliver(billing, {
+        reference: null,
+        subscriptionId: `sub_seen`,
+        status: `canceled`,
+        createdAt: 1700000200,
+      })
+      await deliver(billing, {
+        reference: null,
+        subscriptionId: `sub_seen`,
+        status: `active`,
+        createdAt: 1700000100,
+      })
+
+      expect(await read(billing)).toMatchObject({
+        ok: true,
+        value: { status: SubscriptionStatus.Canceled },
+      })
+    })
+
+    it("answers the later delivery when two events share a time", async () => {
+      const billing = createFakeBilling(DEV_PRO_PRICE_ID)
+
+      await deliver(billing, { reference: null, subscriptionId: `sub_seen`, status: `canceled` })
+      await deliver(billing, { reference: null, subscriptionId: `sub_seen`, status: `past_due` })
+
+      expect(await read(billing)).toMatchObject({
+        ok: true,
+        value: { status: SubscriptionStatus.PastDue },
+      })
+    })
+
+    it("answers the fixed Pro subscription for one no event named", async () => {
+      const billing = createFakeBilling(DEV_PRO_PRICE_ID)
+
+      await deliver(billing, { reference: null, subscriptionId: `sub_other`, status: `canceled` })
+
+      expect(await read(billing)).toMatchObject({
+        ok: true,
+        value: {
+          id: `sub_seen`,
+          status: SubscriptionStatus.Active,
+          planId: `pro`,
+          priceId: DEV_PRO_PRICE_ID,
+        },
+      })
     })
   })
 
