@@ -247,6 +247,8 @@ export default {
     "transactions.csv: Data, Tipo, Conta, Categoria, Categoria principal, Descrição, Valor, Moeda, Valor na moeda principal, Moeda principal, Cotação (1 unidade da moeda da conta na moeda principal), Data da cotação, Fonte da cotação, Valor na moeda da conta, Moeda da conta, Adicionado por, Etiquetas",
   "FeatureExport.fileTransfers":
     "transfers.csv: Data, Conta de origem, Valor enviado, Moeda enviada, Conta de destino, Valor recebido, Moeda recebida, Cotação implícita (valor recebido por 1 unidade enviada), Descrição",
+  "FeatureExport.fileGoals":
+    "goals.csv: Nome, Valor da meta, Guardado, Moeda, Data da meta, Alcançada",
   "FeatureExport.code": "Ler o código de exportação",
   "FeatureLanguages.nav": "Idiomas",
   "FeatureLanguages.title": "Em nove idiomas",

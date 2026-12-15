@@ -1043,13 +1043,14 @@ Deno.test("the owner's spreadsheets hold the live notes under headings in the as
       "accounts.csv",
       "budgets.csv",
       "categories.csv",
+      "goals.csv",
       "notes.csv",
       "transactions.csv",
       "transfers.csv",
     ])
     expect(files["README.txt"]).toContain("\n- tags\n")
-    // Goals have no spreadsheet yet, so the README names them.
-    expect(files["README.txt"]).toContain("\n- goals\n")
+    // Goals have their own spreadsheet, so the README no longer names them.
+    expect(files["README.txt"]).not.toContain("\n- goals\n")
     expect(files["notes.csv"].startsWith("\uFEFF")).toBe(true)
     const parsed = parseCsv(files["notes.csv"])
     if (!parsed.ok) throw new Error("notes.csv is not a CSV file")
@@ -2161,6 +2162,7 @@ Deno.test("with the notes off, a group's export file holds its tags and no note,
       "accounts.csv",
       "budgets.csv",
       "categories.csv",
+      "goals.csv",
       "transactions.csv",
       "transfers.csv",
     ])
