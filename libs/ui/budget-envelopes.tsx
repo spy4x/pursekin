@@ -14,12 +14,7 @@ import { Notice } from "@spy4x/preact-ui/notice"
 import { Progress } from "@spy4x/preact-ui/progress"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { formatMoney } from "@spy4x/platform/universal/money"
-import {
-  BUDGET_AMOUNT_MAX,
-  type BudgetEnvelope,
-  type BudgetMonth,
-  type BudgetRow,
-} from "@domain/budgets"
+import { BUDGET_AMOUNT_MAX, type BudgetEnvelope, type BudgetMonth } from "@domain/budgets"
 import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals } from "@domain/money"
 import { ListCard } from "./notes-screen.tsx"
@@ -95,7 +90,7 @@ export function nothingAssigned(budgets: BudgetMonth): boolean {
 }
 
 /** Formats an amount in the month's main currency. */
-function useMoney(currency: string): (amount: number) => string {
+export function useMoney(currency: string): (amount: number) => string {
   const format = useFormat()
   return (amount) =>
     formatMoney(amount, currency, format.locale, { decimals: amountDecimals(currency) })
@@ -240,7 +235,7 @@ export function EnvelopeList(
             category={category}
             child={parent !== null}
             parent={parents.has(category.id)}
-            row={rowOf.get(category.id)!}
+            envelope={rowOf.get(category.id)!.envelope}
             money={money}
             onAssign={onAssign}
             onMove={onMove}
@@ -273,22 +268,26 @@ export function EnvelopeList(
 /**
  * One envelope: its chip and name with what is available, then a bar of what was spent from what
  * it got (danger when overspent, with the words saying so), then what was assigned and spent. An
- * envelope with every figure at 0 says "Nothing assigned" and has no bar.
+ * envelope with every figure at 0 says "Nothing assigned" and has no bar. The Budgets screen draws
+ * it with its buttons; the overview's budgets widget draws it read-only and flush.
  */
-function EnvelopeRow(
-  { category, child, parent, row, money, onAssign, onMove }: {
+export function EnvelopeRow(
+  { category, child, parent, envelope, money, onAssign, onMove, flush }: {
     category: CategoryRow
     child: boolean
     /** It has subcategories: its figures include theirs. */
     parent: boolean
-    row: BudgetRow
+    /** The category's envelope this month; none reads as every figure 0. */
+    envelope: BudgetEnvelope | undefined
     money(amount: number): string
     onAssign?: (categoryId: string) => void
     onMove?: (categoryId: string) => void
+    /** No side padding of its own, for a list inside a card that already has it. */
+    flush?: boolean
   },
 ): JSX.Element {
   const t = useAppText()
-  const figures = figuresOf(row.envelope)
+  const figures = figuresOf(envelope)
   const empty = figures !== null && isEmpty(figures)
   const over = figures !== null && figures.available < 0
   const name = isolate(category.name)
@@ -307,7 +306,9 @@ function EnvelopeRow(
   ].filter(Boolean)
   return (
     <li
-      class={`flex items-start gap-3 py-3 px-4 sm:px-6 ${child ? "ps-16 sm:ps-16" : ""}`}
+      class={`flex items-start gap-3 py-3 ${flush ? "" : "px-4 sm:px-6"} ${
+        child ? (flush ? "ps-12" : "ps-16 sm:ps-16") : ""
+      }`}
       data-e2e={`envelope-${category.id}`}
     >
       <CategoryChip icon={category.icon} color={category.color} size={child ? "sm" : "md"} />

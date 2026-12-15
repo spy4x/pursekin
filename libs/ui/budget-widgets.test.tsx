@@ -14,6 +14,7 @@ import { renderToString } from "preact-render-to-string"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
 import { createFormatters } from "@spy4x/time/format"
 import {
+  type ArchivedEnvelope,
   BUDGET_WIDGET_IDS,
   BUDGET_WIDGETS,
   budgetBand,
@@ -22,6 +23,7 @@ import {
   type BudgetMonth,
   type BudgetRow,
   type BudgetWidgetResult,
+  countedEnvelopes,
 } from "@domain/budgets"
 import { overviewPeriods } from "@domain/groups"
 import { MONEY_WIDGET_IDS, MONEY_WIDGETS } from "@domain/transactions"
@@ -348,6 +350,155 @@ describe("the overview's budgets widget", () => {
     const view = BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month]
     expect(ENGLISH.t(view.loadingKey)).toBe("Loading the budgets…")
     expect(ENGLISH.t(view.errorKey)).toBe("The budgets could not be loaded.")
+  })
+})
+
+describe("the overview's budgets widget on an envelope month (#524)", () => {
+  const GIFTS = "019a5b0e-1af5-7f04-8ae4-b1ee5d114005"
+  const BOOKS = "019a5b0e-1af5-7f04-8ae4-b1ee5d114006"
+  /** An envelope with `assigned` in it and `available` left, the rest spent. */
+  const envelope = (available: number | null, assigned = 0) => ({
+    assigned,
+    movedIn: 0,
+    movedOut: 0,
+    spent: available === null ? 0 : assigned - available,
+    available,
+  })
+  /** A row of `categoryId` under `parentId` holding {@link envelope}. */
+  const held = (
+    categoryId: string,
+    available: number | null,
+    assigned = 0,
+    parentId: string | null = null,
+  ): BudgetRow => ({ ...bareRow(categoryId, 0, parentId), envelope: envelope(available, assigned) })
+  /** November 2026 under envelopes with `rows` and `archived`, every category named. */
+  const envelopes = (
+    rows: BudgetRow[],
+    archived: ArchivedEnvelope[] = [],
+    extra: Partial<BudgetMonth> = {},
+  ) => {
+    const data = result(rows, {
+      method: BudgetMethod.ENVELOPES,
+      envelopeLeftOut: [],
+      archivedEnvelopes: archived,
+      ...extra,
+    })
+    for (const { categoryId, parentId } of archived) {
+      data.categories.push({
+        id: categoryId,
+        name: categoryId === GIFTS ? "Gifts" : "Books",
+        icon: "tag",
+        color: "#336699",
+        parentId,
+      })
+    }
+    return data
+  }
+
+  it("draws one envelope row for each envelope the sentence counts, and no limit bars", () => {
+    const data = envelopes([held(RENT, 500, 120000), held(FOOD, 2000, 10000)])
+    const drawn = card(data)
+
+    expect(drawn.line("sentence")).toBe("All 2 budgets on track.")
+    expect(drawn.bars).toEqual([`envelope-${FOOD}`, `envelope-${RENT}`])
+    expect(drawn.root.querySelector(`[data-e2e=budget-${FOOD}], [data-e2e=budget-${RENT}]`))
+      .toBe(null)
+    expect(drawn.bars.toSorted()).toEqual(
+      countedEnvelopes(data.budgets).map(({ categoryId }) => `envelope-${categoryId}`).toSorted(),
+    )
+  })
+
+  it("draws an overspent envelope with the danger bar and its words, and the sentence names it over", () => {
+    const drawn = card(envelopes([held(FOOD, -3000, 10000), held(RENT, 500, 120000)]))
+    const food = drawn.root.querySelector(`[data-e2e=envelope-${FOOD}]`)!
+
+    expect(drawn.line("sentence")).toBe("1 of 2 budgets on track; Food is US$30.00 over.")
+    expect(food.querySelector("[role=progressbar] > div")!.className).toContain("bg-danger")
+    expect(
+      food.querySelector("[data-e2e=envelope-overspent]")?.textContent?.replaceAll(/[⁨⁩]/g, ""),
+    ).toContain("$30.00 overspent")
+  })
+
+  it("draws no row for an idle envelope and does not count it", () => {
+    const drawn = card(envelopes([held(FOOD, 2000, 10000), held(RENT, 0)]))
+
+    expect(drawn.bars).toEqual([`envelope-${FOOD}`])
+    expect(drawn.line("sentence")).toBe("1 budget, on track.")
+  })
+
+  it("draws no row for a child whose parent is listed, and says the parent includes it", () => {
+    const drawn = card(envelopes([held(FOOD, 2000, 10000), held(GROCERIES, 500, 0, FOOD)]))
+
+    expect(drawn.bars).toEqual([`envelope-${FOOD}`])
+    expect(
+      drawn.root.querySelector(`[data-e2e=envelope-${FOOD}] [role=progressbar]`)!
+        .getAttribute("aria-label"),
+    ).toContain("Includes its subcategories.")
+  })
+
+  it("draws a row for a child whose parent is not listed", () => {
+    const drawn = card(envelopes([held(GROCERIES, 500, 1000, FOOD)]))
+
+    expect(drawn.bars).toEqual([`envelope-${GROCERIES}`])
+  })
+
+  it("draws an archived top-level envelope with its name after the live ones, and none for an archived child", () => {
+    const drawn = card(envelopes([held(RENT, 500, 120000)], [
+      { categoryId: GIFTS, parentId: null, envelope: envelope(-1000, 5000) },
+      { categoryId: BOOKS, parentId: GIFTS, envelope: envelope(-1000, 0) },
+    ]))
+
+    expect(drawn.bars).toEqual([`envelope-${RENT}`, `envelope-${GIFTS}`])
+    expect(drawn.root.querySelector(`[data-e2e=envelope-${GIFTS}] bdi`)?.textContent).toBe(
+      "Gifts",
+    )
+    expect(drawn.line("sentence")).toBe("1 of 2 budgets on track; Gifts is US$10.00 over.")
+  })
+
+  it("draws an envelope whose category it cannot name with an empty name instead of failing", () => {
+    const data = envelopes([held(RENT, 500, 120000)], [
+      { categoryId: GIFTS, parentId: null, envelope: envelope(300, 300) },
+    ])
+    data.categories = data.categories.filter((category) => category.id !== GIFTS)
+    const drawn = card(data)
+
+    expect(drawn.bars).toEqual([`envelope-${RENT}`, `envelope-${GIFTS}`])
+    expect(drawn.root.querySelector(`[data-e2e=envelope-${GIFTS}] bdi`)?.textContent).toBe("")
+  })
+
+  it("says an envelope is too large to show and writes no sentence", () => {
+    const drawn = card(envelopes([held(FOOD, null, 5), held(RENT, 500, 120000)]))
+
+    expect(drawn.line("sentence")).toBe(null)
+    expect(
+      drawn.root.querySelector(`[data-e2e=envelope-${FOOD}] [data-e2e=envelope-too-large]`)
+        ?.textContent,
+    ).toBe("Too large to show.")
+  })
+
+  it("says the month has no budgets, at a number's height, when every envelope is idle", () => {
+    const data = envelopes([held(FOOD, 0), held(RENT, 0)])
+    const drawn = card(data)
+
+    expect(drawn.line("none")).toBe("No budgets for November 2026.")
+    expect(drawn.bars).toEqual([])
+    expect(BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month].draw(data, CONTEXT).size).toBe("stat")
+  })
+
+  it("has no rates line, as the Budgets screen has none under envelopes", () => {
+    const drawn = card(envelopes([held(FOOD, 2000, 10000)], [], { rateDate: "2026-11-28" }))
+
+    expect(drawn.line("rates")).toBe(null)
+  })
+
+  it("is read-only and flat in the card: no button, and rows without their own side padding", () => {
+    const drawn = card(envelopes([held(FOOD, -3000, 10000)], [
+      { categoryId: GIFTS, parentId: null, envelope: envelope(300, 300) },
+    ]))
+
+    expect(drawn.root.querySelector("[data-budget-action], button")).toBe(null)
+    const row = drawn.root.querySelector(`[data-e2e=envelope-${FOOD}]`)!
+    expect(row.className.split(" ")).not.toContain("px-4")
   })
 })
 
