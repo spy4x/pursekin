@@ -9,6 +9,8 @@
 
 import type { NotesSetup } from "@server/notes/setup.ts"
 import type { TokenApiResource } from "../routes/token-api.ts"
+import { createAccountsTokenResource } from "./accounts/token-resource.ts"
+import { createCategoriesTokenResource } from "./categories/token-resource.ts"
 import type { NoteListDependencies } from "./notes/list.ts"
 import { createNotesTokenResource } from "./notes/token-resource.ts"
 
@@ -19,11 +21,13 @@ export interface TokenApiResourcesSetup {
   noteListCursor: NoteListDependencies[`cursor`]
 }
 
-/** Every resource the token API serves with `setup`. */
+/** Every resource the token API serves with `setup`: accounts and categories always. */
 export function createTokenApiResources(
   { notes, noteListCursor }: TokenApiResourcesSetup,
 ): readonly TokenApiResource[] {
   return [
+    createAccountsTokenResource(),
+    createCategoriesTokenResource(),
     ...(notes.on ? [createNotesTokenResource(noteListCursor)] : []),
   ]
 }
