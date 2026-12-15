@@ -540,7 +540,7 @@ test.describe("budgets", () => {
       await expect(page.locator("[data-e2e=budgets-future]")).toBeVisible()
       const figures = (id: string) =>
         page.locator(`[data-e2e=envelope-${id}] [data-e2e=envelope-figures]`)
-      await expect(figures(eatingOut)).toContainText("Assigned €0.00")
+      await expect(figures(eatingOut)).toContainText(/Assigned ⁨?€0\.00⁩?/)
       const action = page.locator("[data-e2e=envelopes-assign-same]")
       const label = (await action.textContent()) ?? ``
       expect(label).toMatch(/^Assign the same as \S+ \d{4}$/)
@@ -550,20 +550,20 @@ test.describe("budgets", () => {
       await expect(page.locator("[data-e2e=budget-assigned-same]")).toContainText(
         `Assigned 1 envelope the same as ${lastMonth}.`,
       )
-      await expect(figures(eatingOut)).toContainText("Assigned €100.00")
-      await expect(figures(groceries)).toContainText("Assigned €250.00")
+      await expect(figures(eatingOut)).toContainText(/Assigned ⁨?€100\.00⁩?/)
+      await expect(figures(groceries)).toContainText(/Assigned ⁨?€250\.00⁩?/)
 
       await action.click()
       await expect(page.locator("[data-e2e=budget-assigned-same-none]")).toContainText(
         "Every envelope already had an amount. Nothing changed.",
       )
-      await expect(figures(eatingOut)).toContainText("Assigned €100.00")
-      await expect(figures(groceries)).toContainText("Assigned €250.00")
+      await expect(figures(eatingOut)).toContainText(/Assigned ⁨?€100\.00⁩?/)
+      await expect(figures(groceries)).toContainText(/Assigned ⁨?€250\.00⁩?/)
 
       const opener = page.locator(`[data-e2e=envelope-${groceries}] [data-e2e=envelope-assign]`)
       await opener.click()
       const fill = page.locator("[data-e2e=assign-same-fill]")
-      await expect(fill).toHaveText(`Same as ${lastMonth} (€300.00)`)
+      await expect(fill).toHaveText(new RegExp(`^Same as ${lastMonth} \\(⁨?€300\\.00⁩?\\)$`))
       await fill.click()
       await expect(page.locator("#assign-amount")).toHaveValue(/^300(\.00)?$/)
       await page.keyboard.press("Escape")
