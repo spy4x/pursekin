@@ -270,8 +270,8 @@ of `kind=notes` is refused, and a notes import made before the switch fails when
 Pursekin's `bank-statement` kind (`libs/server/transactions/statement-import.ts`) turns a bank's
 export into entries of one account, and into transfers where a row is the other side of an entry
 in another of the household's accounts. `@spy4x/bank-statements` reads the file: CSV in any
-layout, OFX or QFX, QIF, CAMT.053 and MT940, at most 5 MiB and 5,000 entries. The format comes
-from the bytes, never the file name.
+layout, OFX or QFX, QIF, CAMT.053, MT940 and a PDF with a text layer, at most 5 MiB and 5,000
+entries. The format comes from the bytes, never the file name.
 
 - **Upload options.** `accountId`, `expenseCategoryId` and `incomeCategoryId`, all three required.
   An account or category of another household is "not found"; an expense category that is not an
@@ -325,9 +325,18 @@ from the bytes, never the file name.
   (below) is saved with `learned_by_ai` true and `masked_sample`, the masked sample that was sent,
   made again from the stored file by the function that made the request; no row's text is stored.
   Both are in both exports too (`learnedByAi`, `maskedSample`).
-- **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
-  and one without entries are refused in words. A refusal names line numbers only, never a cell,
-  because the admin panel shows it.
+- **PDF.** The parse job reads a PDF's text lines (`extractPdfLines` of
+  `@spy4x/bank-statements/pdf`, at most 5 MiB, 50 pages and 1,000,000 characters of text), never
+  the upload request. It then tries the household's saved formats whose profile has a `pdf`
+  layout, the 20 most recently saved, each in the account's currency, and takes the first whose
+  read has entries and whose balances do not fail the check; a saved format that no longer
+  validates is skipped. A scanned PDF ("This PDF is a scanned image. Download a CSV or a text PDF
+  from your bank."), a password-protected one, a broken one, one with too many pages or too much
+  text, and one no saved format reads ("Pursekin cannot read this PDF's layout yet.") are refused
+  in words, with no question and no AI call.
+- **Refused files.** A file in no known format, a statement whose balances do not add up, and one
+  without entries are refused in words, and so are the PDFs above. A refusal names line numbers
+  only, never a cell, because the admin panel shows it.
 - **Each row.** A statement in another currency than the account's is refused, and so is an
   amount with more decimals than the account's currency has (QIF names no currency, so its
   amounts are read in the account's). Money in becomes income, money out an expense. The payee

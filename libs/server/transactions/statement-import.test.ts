@@ -238,10 +238,10 @@ Deno.test("statement read: the question stays within the payload cap, trimming r
   expect(read.error).not.toContain(`xxx`)
 })
 
-Deno.test("statement read: a PDF, an unknown file and an empty statement are refused in words", async () => {
+Deno.test("statement read: a PDF without the import's account, an unknown file and an empty statement are refused in words", async () => {
   for (
     const [file, words] of [
-      [`%PDF-1.7\n`, `PDF statements cannot be imported yet`],
+      [`%PDF-1.7\n`, `Choose the account the statement belongs to.`],
       [`just some text`, `not a bank statement`],
       [`${SIGNED_HEADER}\n`, `no entries to import`],
     ] as const
@@ -249,6 +249,119 @@ Deno.test("statement read: a PDF, an unknown file and an empty statement are ref
     const result = await read(file)
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.error).toContain(words)
+  }
+})
+
+/** The synthetic statements of `tests/integration/statements`, PDFs included. */
+const STATEMENTS = new URL(`../../../tests/integration/statements/`, import.meta.url)
+const statementFile = (name: string) => Deno.readFile(new URL(name, STATEMENTS))
+
+/** A saved format that reads `statement.pdf` by its column ranges, saved for a USD account. */
+const PDF_FORMAT = {
+  id: `019a6000-0000-7000-8000-0000000000f1`,
+  name: `Example Bank, PDF statement`,
+  encoding: `utf-8`,
+  delimiter: `,`,
+  headerLine: 1,
+  date: { column: 0, pattern: `DD.MM.YYYY` },
+  amount: { column: 2 },
+  numberFormat: { decimal: `.`, group: `,` },
+  currency: { code: `USD` },
+  description: 1,
+  balance: 3,
+  fingerprint: { headers: [], columns: 4, delimiter: `,` },
+  pdf: {
+    columns: [{ from: 0, to: 120 }, { from: 120, to: 340 }, { from: 340, to: 440 }, {
+      from: 440,
+      to: 600,
+    }],
+  },
+}
+
+/** `statement.pdf`'s five rows as the kind reads them through {@link PDF_FORMAT}, in EUR. */
+const PDF_ROWS = [
+  [`2026-01-02`, `2500.00`, `EUR`, ``, `Salary`, ``],
+  [`2026-01-03`, `-4.50`, `EUR`, ``, `Coffee Shop`, ``],
+  [`2026-01-05`, `-1200.00`, `EUR`, ``, `Rent January`, ``],
+  [`2026-01-07`, `-85.20`, `EUR`, ``, `Grocery Store`, ``],
+  [`2026-01-09`, `19.99`, `EUR`, ``, `Refund Online Shop`, ``],
+]
+
+/**
+ * A read of a PDF by a kind whose server has an AI provider, with the household's saved `formats`
+ * as the query answers them, and every query the read made, its values in place of `$`.
+ */
+async function readPdf(bytes: Uint8Array, formats: unknown[] = []) {
+  const queries: { sql: string; values: unknown[] }[] = []
+  const tx = (strings: TemplateStringsArray, ...values: unknown[]) => {
+    queries.push({ sql: strings.join(`$`).replace(/\s+/g, ` `).trim(), values })
+    return Promise.resolve(formats.map((profile) => ({ profile })))
+  }
+  const result = await createStatementImportKind(`deepseek`).read(bytes, {
+    ...CONTEXT,
+    tx: tx as unknown as ImportReadContext[`tx`],
+    options: EUR,
+  })
+  return { result, queries }
+}
+
+Deno.test("statement read: a text PDF reads through a saved PDF format, asking only the import's own household's, in the account's currency", async () => {
+  const { result, queries } = await readPdf(await statementFile(`statement.pdf`), [PDF_FORMAT])
+  if (`needsInput` in result || !result.ok) throw new Error(`not read: ${JSON.stringify(result)}`)
+  expect(result.value.rows).toEqual(PDF_ROWS)
+  expect(queries.length).toBe(1)
+  expect(queries[0].sql).toContain(`WHERE group_id = $ AND profile ? 'pdf'`)
+  expect(queries[0].values[0]).toBe(CONTEXT.groupId)
+})
+
+Deno.test("statement read: a text PDF skips a saved format that is invalid, reads no rows or fails the balance check, and takes the first that verifies", async () => {
+  const noRows = { ...PDF_FORMAT, date: { column: 0, pattern: `YYYY-MM-DD` } }
+  const swapped = { ...PDF_FORMAT, amount: { column: 3 }, balance: 2 }
+  const { result } = await readPdf(await statementFile(`statement.pdf`), [
+    { ...PDF_FORMAT, pdf: { pattern: `not a pattern` } },
+    noRows,
+    swapped,
+    PDF_FORMAT,
+  ])
+  if (`needsInput` in result || !result.ok) throw new Error(`not read: ${JSON.stringify(result)}`)
+  expect(result.value.rows).toEqual(PDF_ROWS)
+})
+
+Deno.test("statement read: a text PDF no saved format reads is refused in words, with no question", async () => {
+  for (const formats of [[], [{ ...PDF_FORMAT, amount: { column: 3 }, balance: 2 }]]) {
+    const { result } = await readPdf(await statementFile(`statement.pdf`), formats)
+    expect(result).toEqual({
+      ok: false,
+      error: `Pursekin cannot read this PDF's layout yet. Use a CSV export from the bank.`,
+    })
+  }
+})
+
+Deno.test("statement read: a scanned, password-protected, broken or too large PDF is refused in its own words, with no question and no query", async () => {
+  const tooLarge = new Uint8Array(BANK_STATEMENT_IMPORT_KIND.maxBytes + 1)
+  tooLarge.set(encode(`%PDF-1.7\n`))
+  for (
+    const [bytes, words] of [
+      [
+        await statementFile(`scanned.pdf`),
+        `This PDF is a scanned image. Download a CSV or a text PDF from your bank.`,
+      ],
+      [
+        await statementFile(`encrypted.pdf`),
+        `This PDF is protected by a password. Download it again without one, or download a CSV ` +
+        `from your bank.`,
+      ],
+      [encode(`%PDF-1.7\nnot a PDF body`), `The file is not a valid PDF statement.`],
+      [
+        tooLarge,
+        `This PDF has too many pages or too much text. Split it into smaller files, or download ` +
+        `a CSV from your bank.`,
+      ],
+    ] as const
+  ) {
+    const { result, queries } = await readPdf(bytes, [PDF_FORMAT])
+    expect(result).toEqual({ ok: false, error: words })
+    expect(queries).toEqual([])
   }
 })
 
