@@ -1,8 +1,9 @@
 # API reference
 
 A personal API token lets a script or another service work with one of your groups without your
-password. The API covers notes for now: list them, read one, create one and update one. An AI
-assistant can use the same token through the MCP endpoint: [Connect an AI assistant](mcp.md).
+password. In Pursekin it reads your household's accounts and categories: list them and read one.
+Where the notes are on, it also lists, reads, creates and updates notes. An AI assistant can use
+the same token through the MCP endpoint: [Connect an AI assistant](mcp.md).
 
 ## Quick start
 
@@ -11,34 +12,40 @@ assistant can use the same token through the MCP endpoint: [Connect an AI assist
 2. Copy the token. It is shown once.
 3. Find the group's id: open the group in the app. The address reads `/groups/<group-id>/…`, and
    the id is the part right after `/groups/`.
-4. List the group's notes:
+4. List the group's accounts:
 
 ```sh
 export API_TOKEN="<your-token>"
 curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes?limit=10"
+  "https://app.example.com/api/v1/groups/<group-id>/accounts"
 ```
 
-The answer is the first page of notes:
+The answer is every account of the group, each with its balance in its own currency:
 
 ```json
 {
-  "notes": [
+  "accounts": [
     {
       "id": "01a16904-e753-72b4-aff2-62493acda61b",
       "groupId": "<group-id>",
-      "title": "Shopping",
-      "body": "Milk, bread",
-      "tagIds": [],
+      "name": "Wallet",
+      "kind": 1,
+      "currency": "JPY",
+      "startingBalance": 0,
+      "balance": 500,
+      "aliases": [],
+      "archivedAt": null,
+      "isDefault": true,
+      "valueSetOn": null,
       "version": 1,
       "changeSequence": "42",
       "createdByUserId": 7,
       "updatedByUserId": 7,
       "createdAt": "2026-10-23T13:48:11.000Z",
-      "updatedAt": "2026-10-23T13:48:11.000Z"
+      "updatedAt": "2026-10-23T13:48:11.000Z",
+      "deletedAt": null
     }
-  ],
-  "nextCursor": null
+  ]
 }
 ```
 
@@ -54,7 +61,8 @@ The answer is the first page of notes:
 ## Your token
 
 - **One group.** A token works in the group you made it for and nowhere else.
-- **Access.** _Read only_ can list and read notes. _Read and write_ can also create them.
+- **Access.** _Read only_ can list and read. _Read and write_ can also create and update notes;
+  nothing else can be written yet.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
   group allows. A viewer's token cannot create notes, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
@@ -85,7 +93,101 @@ Then create a new token. The app lists only tokens that still work.
 - **Address:** `https://app.example.com/api/v1`, the same host as the app.
 - **Token:** the header `Authorization: Bearer <your-token>`. A token starts with `tpl_`.
 - **Format:** JSON in and out. Send `Content-Type: application/json` with a body.
-- **Ids:** groups, notes and tags have UUIDs. A person's id, such as `createdByUserId`, is a number.
+- **Ids:** groups, accounts, categories, notes and tags have UUIDs. A person's id, such as
+  `createdByUserId`, is a number.
+- **Amounts:** an integer in the currency's smallest unit, never a decimal: 500 JPY is `500`,
+  12.50 USD is `1250`. Each balance is in its account's own currency, never converted, and no route
+  answers an exchange rate.
+
+## List accounts
+
+`GET /api/v1/groups/{groupId}/accounts`
+
+Answers `{ "accounts": [...] }`: every account of the group, archived ones too (their `archivedAt`
+is set), deleted ones never. `balance` is the starting balance plus the account's entries, in the
+account's `currency`; it is `null` when the sum is too large to give exactly. `kind` is 1 cash,
+2 bank, 3 card, 4 savings, 5 asset, 6 liability or 7 crypto.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/accounts"
+```
+
+```json
+{
+  "accounts": [
+    { "id": "<account-id>", "name": "Bank", "kind": 2, "currency": "USD", "balance": 1250, "...": "..." },
+    { "id": "<account-id>", "name": "Wallet", "kind": 1, "currency": "JPY", "balance": 500, "...": "..." }
+  ]
+}
+```
+
+## Get one account
+
+`GET /api/v1/groups/{groupId}/accounts/{accountId}`
+
+Answers `{ "account": {...} }`, with the same fields as in the list. A deleted account answers 404
+`ACCOUNT_NOT_FOUND`.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/accounts/<account-id>"
+```
+
+```json
+{ "account": { "id": "<account-id>", "name": "Wallet", "currency": "JPY", "balance": 500, "...": "..." } }
+```
+
+## List categories
+
+`GET /api/v1/groups/{groupId}/categories`
+
+Answers `{ "categories": [...] }`: every category of the group, archived ones too. `kind` is 1
+expense or 2 income; `parentId` names the parent of a subcategory and is `null` on a top-level one.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/categories"
+```
+
+```json
+{
+  "categories": [
+    {
+      "id": "<category-id>",
+      "groupId": "<group-id>",
+      "name": "Groceries",
+      "kind": 1,
+      "icon": "tag",
+      "color": "#22aa66",
+      "parentId": null,
+      "aliases": [],
+      "archivedAt": null,
+      "version": 1,
+      "changeSequence": "43",
+      "createdByUserId": 7,
+      "updatedByUserId": 7,
+      "createdAt": "2026-10-23T13:48:11.000Z",
+      "updatedAt": "2026-10-23T13:48:11.000Z"
+    }
+  ]
+}
+```
+
+## Get one category
+
+`GET /api/v1/groups/{groupId}/categories/{categoryId}`
+
+Answers `{ "category": {...} }`, with the same fields as in the list.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/categories/<category-id>"
+```
+
+```json
+{ "category": { "id": "<category-id>", "name": "Groceries", "kind": 1, "...": "..." } }
+```
 
 ## List notes
 
@@ -203,6 +305,8 @@ failed field's path with its code and rule.
 - **403** `TOKEN_SCOPE`: The token cannot do that: it is read only, or it was made for another group.
 - **403** `ROLE_INSUFFICIENT`: Your role in the group cannot create notes. Ask an owner to make you an editor.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
+- **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
+- **404** `CATEGORY_NOT_FOUND`: No category with this id in this group.
 - **404** `NOTE_NOT_FOUND`: No note with this id in this group.
 - **409** `ID_ALREADY_EXISTS`: Another note already has this id, or the note was changed after you
   created it. For a new note, make a new UUID version 7.
@@ -216,6 +320,8 @@ Every error carries a `requestId`. Quote it when you ask for help.
 
 ## Not available yet
 
+- Entries and transfers cannot be read through the API yet.
+- Nothing in Pursekin can be written through the API yet: accounts and categories are read only.
 - Notes cannot be deleted through the API, only listed, read, created and updated.
 - Seed's API covers notes only. A product built on Seed adds its own routes
   ([Adding routes for a product](#adding-routes-for-a-product)).
