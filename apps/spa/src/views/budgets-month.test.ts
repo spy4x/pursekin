@@ -4,7 +4,34 @@
  */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { zonedMonth } from "./budgets-month.ts"
+import { offersMove, zonedMonth } from "./budgets-month.ts"
+
+describe(`offersMove`, () => {
+  const editable = {
+    canWrite: true,
+    envelopes: true,
+    month: `2026-12`,
+    thisMonth: `2026-12`,
+    saved: false,
+    online: true,
+  }
+
+  it(`offers Move money to an editor online in the current envelopes month`, () => {
+    expect(offersMove(editable)).toBe(true)
+  })
+
+  it(`offers no Move money in a past or a future month`, () => {
+    expect(offersMove({ ...editable, month: `2026-11` })).toBe(false)
+    expect(offersMove({ ...editable, month: `2027-01` })).toBe(false)
+  })
+
+  it(`offers no Move money to a viewer, offline, in a limits month or on the saved copy`, () => {
+    expect(offersMove({ ...editable, canWrite: false })).toBe(false)
+    expect(offersMove({ ...editable, online: false })).toBe(false)
+    expect(offersMove({ ...editable, envelopes: false })).toBe(false)
+    expect(offersMove({ ...editable, saved: true })).toBe(false)
+  })
+})
 
 describe(`zonedMonth`, () => {
   it(`moves to the household's month when the screen still shows the month read before it (#619)`, () => {

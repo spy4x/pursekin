@@ -12,23 +12,25 @@ import { formatMoney } from "@spy4x/platform/universal/money"
 import { currentPeriod, periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
 import { type BudgetActions, BudgetsScreen } from "@ui/budgets-screen.tsx"
 import type { AssignActions } from "@ui/budget-envelopes.tsx"
+import type { MoveActions } from "@ui/budget-move.tsx"
+import { messageText } from "@ui/message.ts"
 import { CHOOSE_METHOD_QUERY } from "@ui/budget-method.tsx"
 import { GROUP_PATHS } from "@ui/progressive.tsx"
 import { useAppText } from "@ui/i18n.ts"
 import { singleKeys } from "@platform/shortcuts.ts"
 import { billingStore } from "../state/billing.ts"
 import { budgetMethodStore } from "../state/budget-method.ts"
-import { budgetsStore } from "../state/budgets.ts"
+import { type BudgetMoved, budgetsStore } from "../state/budgets.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { toasts } from "../state/toasts.ts"
 import { categoryRow } from "./CategoriesView.tsx"
 import { announceInterruption } from "./budget-interruption.ts"
-import { zonedMonth } from "./budgets-month.ts"
+import { offersMove, zonedMonth } from "./budgets-month.ts"
 import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
 import type { BudgetsPageActions } from "./shortcuts.ts"
 
-/** The budgets page's palette commands and its `a`, while it offers them; `null` elsewhere. */
+/** The budgets page's palette commands, `a` and `m`, while it offers them; `null` elsewhere. */
 export const budgetsPageActions = signal<BudgetsPageActions | null>(null)
 
 const online = createOnlineStatus()
@@ -36,7 +38,8 @@ const online = createOnlineStatus()
 /**
  * Wires the budgets page to its store for `/budgets`: one month of the selected household's
  * expense categories, the current month in the household's time zone first. Whoever may write
- * notes may change limits and assign money; a viewer reads them. The plan is read once per
+ * notes may change limits and assign money, and move money between envelopes in the current month
+ * while online (`offersMove`); a viewer reads them. The plan is read once per
  * household, and while it is unknown setting stays offered: the server refuses it if the plan does
  * not allow it. The overview's budgets card links here with its household (`useLinkedGroup`) and
  * its month (`useLinkedMonth`), which opens that month once and leaves the address. Opened before
@@ -168,19 +171,78 @@ export function BudgetsView() {
     },
   }
 
-  // The palette's commands and `a`: Assign money while the month takes assignments here, and
-  // Change budgeting method for an admin or the owner.
+  const movable = offersMove({
+    canWrite,
+    envelopes: budgets?.method === BudgetMethod.ENVELOPES,
+    month,
+    thisMonth,
+    saved: store.savedAt.value !== null,
+    online: online.online.value,
+  })
+  /** The toast that says a move happened; `back` adds its Move it back, which a move back lacks. */
+  const movedToast = (moved: BudgetMoved, currency: string, back: boolean): unknown =>
+    toasts.success({
+      id: `budget-moved`,
+      body: t.t(`BudgetsView.moved`, {
+        amount: isolate(formatMoney(moved.amount, currency, format.locale, {
+          decimals: amountDecimals(currency),
+        })),
+        from: nameOf(moved.fromCategoryId),
+        to: nameOf(moved.toCategoryId),
+      }),
+      dataE2E: back ? "budget-moved" : "budget-moved-back",
+      ...(back && {
+        action: {
+          label: t.t(`BudgetsView.moveBack`),
+          dataE2E: "budget-move-back",
+          async onAction() {
+            const error = await store.moveBack(moved)
+            if (error) {
+              toasts.error({
+                body: messageText(t, error) ?? t.t(`MoveDialog.backFailed`),
+                dataE2E: "budget-move-back-failed",
+              })
+            } else {
+              movedToast(
+                {
+                  ...moved,
+                  fromCategoryId: moved.toCategoryId,
+                  toCategoryId: moved.fromCategoryId,
+                },
+                currency,
+                false,
+              )
+            }
+          },
+        },
+      }),
+    })
+  const moveActions: MoveActions = {
+    onMove: store.startMove,
+    onChange: store.changeMove,
+    onCancel: store.closeMove,
+    async onSave() {
+      const currency = store.budgets.value?.baseCurrency
+      const moved = await store.move()
+      if (moved && currency) movedToast(moved, currency, true)
+      return moved !== null
+    },
+  }
+
+  // The palette's commands and keys: Assign money (`a`) while the month takes assignments here,
+  // Move money (`m`) while it takes a move, and Change budgeting method for an admin or the owner.
   const assignNow = assignable && online.online.value
   useEffect(() => {
-    if (!groupId || (!assignNow && !canChangeMethod)) return
+    if (!groupId || (!assignNow && !movable && !canChangeMethod)) return
     budgetsPageActions.value = {
       ...(assignNow && { assign: () => store.startAssign(null) }),
+      ...(movable && { move: () => store.startMove(null) }),
       ...(canChangeMethod && {
         changeMethod: () => navigate(`${GROUP_PATHS.settings(groupId)}?${CHOOSE_METHOD_QUERY}`),
       }),
     }
     return () => budgetsPageActions.value = null
-  }, [groupId, assignNow, canChangeMethod])
+  }, [groupId, assignNow, movable, canChangeMethod])
 
   return (
     <BudgetsScreen
@@ -205,6 +267,8 @@ export function BudgetsView() {
       actions={canWrite ? actions : undefined}
       assignForm={store.assignForm.value}
       assignActions={canWrite && online.online.value ? assignActions : undefined}
+      moveForm={store.moveForm.value}
+      moveActions={movable ? moveActions : undefined}
       currentMethod={methodView?.method ?? null}
       canChangeMethod={canChangeMethod}
       navigate={navigate}

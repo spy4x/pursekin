@@ -307,9 +307,7 @@ export function AppShell(
     activityGroupId,
     overviewPage: overviewPageActions.value,
     accountPage: accountPageActions.value,
-    budgetsPage: budgetsPageActions.value?.assign
-      ? { assign: budgetsPageActions.value.assign }
-      : null,
+    budgetsPage: budgetsPageActions.value,
     benchmarkPage: benchmarkPageActions.value !== null,
     notes,
   })

@@ -38,6 +38,13 @@ import {
   ReadyToAssign,
 } from "./budget-envelopes.tsx"
 import { BudgetDialog } from "./budget-dialog.tsx"
+import {
+  MOVE_MONEY_ACTION,
+  moveAction,
+  type MoveActions,
+  MoveDialog,
+  type MoveFormView,
+} from "./budget-move.tsx"
 import { CHOOSE_METHOD_QUERY, methodName } from "./budget-method.tsx"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
 import { CategoryChip, type CategoryRow, placeCategories } from "./category-parts.tsx"
@@ -111,6 +118,10 @@ export interface BudgetsScreenProps {
   assignForm?: AssignFormView | null
   /** The assign changes; left out for a viewer, like {@link actions}. */
   assignActions?: AssignActions
+  /** The move dialog of an envelope month, or `null` while it is closed. */
+  moveForm?: MoveFormView | null
+  /** The move changes; left out wherever money cannot be moved in the month on screen. */
+  moveActions?: MoveActions
   /** The household's method in its current month, once known: a past month may differ. */
   currentMethod?: BudgetMethod | null
   /** An admin or the owner, who may change the method: the method line links to it. */
@@ -177,12 +188,15 @@ function meterLabels(t: Translator<string>, about: boolean): Partial<UsageMeterL
 export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   const { group, budgets, navigate, form } = props
   const assignForm = props.assignForm ?? null
+  const moveForm = props.moveForm ?? null
   const t = useAppText()
   const format = useFormat()
   const page = useRef<HTMLDivElement>(null)
   const [confirming, setConfirming] = useState(false)
   /** The row whose button opened the dialog: focus goes back to it when the dialog closes. */
   const [returnTo, setReturnTo] = useState<string | null>(null)
+  /** The row's Move that focus last went back to, until the next month read keeps or drops it. */
+  const rowMove = useRef<HTMLElement | null>(null)
   /** The assign dialog opened with no row, so it keeps its category select while open. */
   const [withSelect, setWithSelect] = useState(false)
   const selecting = withSelect || assignForm?.categoryId === null
@@ -193,16 +207,39 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
       setReturnTo((before) => before ?? ASSIGN_MONEY_ACTION)
     }
   }, [assignForm])
-  const open = form !== null || confirming || assignForm !== null
+  // Opened by `m` or the palette, the move dialog gives focus back to "Move money".
+  useEffect(() => {
+    if (moveForm !== null) setReturnTo((before) => before ?? MOVE_MONEY_ACTION)
+  }, [moveForm !== null])
+  const open = form !== null || confirming || assignForm !== null || moveForm !== null
   useEffect(() => {
     if (open || returnTo === null) return
-    // A partner's method switch can take the button away with its mode: the heading takes focus.
-    const target = page.current?.querySelector<HTMLElement>(`[data-budget-action="${returnTo}"]`) ??
+    const action = (name: string) =>
+      page.current?.querySelector<HTMLElement>(`[data-budget-action="${name}"]`)
+    // A row a move covered loses its Move: "Move money" takes focus. A partner's method switch
+    // can take the button away with its mode: the heading takes focus.
+    const target = action(returnTo) ??
+      (returnTo.startsWith(moveAction(``)) ? action(MOVE_MONEY_ACTION) : null) ??
       page.current?.querySelector<HTMLElement>(`h1`)
     if (target && !target.matches(`button, a`)) target.tabIndex = -1
     target?.focus()
+    rowMove.current = target?.getAttribute(`data-budget-action`)?.startsWith(moveAction(``))
+      ? target
+      : null
     setReturnTo(null)
   }, [open, returnTo, budgets])
+  // The month read after a move can take away the row's Move that focus went back to, once the
+  // move covered that row: focus left on nothing then goes to "Move money".
+  useEffect(() => {
+    const left = rowMove.current
+    if (left === null || left.isConnected) return
+    rowMove.current = null
+    const owner = page.current?.ownerDocument
+    const active = owner?.activeElement ?? null
+    if (active !== null && active !== owner?.body) return
+    page.current?.querySelector<HTMLElement>(`[data-budget-action="${MOVE_MONEY_ACTION}"]`)
+      ?.focus()
+  }, [budgets])
   const period = periodOf(PeriodUnit.Month, `${props.month}-01`)
   const monthName = periodLabel(period, t.language)
   const stepper = (
@@ -247,6 +284,7 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
     ? [...budgets.envelopeLeftOut ?? []].sort()
     : [...new Set(rows.flatMap((row) => row.leftOut))].sort()
   const canAssign = editable && envelopes && props.assignActions !== undefined
+  const canMove = editable && envelopes && props.moveActions !== undefined
   const otherMethod = past && budgets !== null && props.currentMethod != null &&
     budgets.method !== props.currentMethod
 
@@ -259,6 +297,11 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   function assign(categoryId: string | null): void {
     setReturnTo(categoryId ?? ASSIGN_MONEY_ACTION)
     props.assignActions!.onAssign(categoryId)
+  }
+
+  function move(toCategoryId: string | null): void {
+    setReturnTo(toCategoryId === null ? MOVE_MONEY_ACTION : moveAction(toCategoryId))
+    props.moveActions!.onMove(toCategoryId)
   }
 
   return (
@@ -363,6 +406,7 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
           onEdit={edit}
           monthName={monthName}
           onAssign={canAssign ? assign : undefined}
+          onMove={canMove ? move : undefined}
         />
         {
           // A copy saved before months had a rate date has none: nothing reads as converted.
@@ -384,6 +428,17 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
           saving={props.saving}
           groupId={group.id}
           actions={props.assignActions}
+          navigate={navigate}
+        />
+      )}
+      {moveForm && budgets && props.moveActions && (
+        <MoveDialog
+          form={moveForm}
+          budgets={budgets}
+          named={named}
+          saving={props.saving}
+          groupId={group.id}
+          actions={props.moveActions}
           navigate={navigate}
         />
       )}
@@ -440,6 +495,8 @@ type Listed = BudgetsScreenProps & {
   monthName: string
   /** Opens the assign dialog; left out when the envelope month cannot be changed here. */
   onAssign?: (categoryId: string | null) => void
+  /** Opens the move dialog; left out when money cannot be moved in the month on screen. */
+  onMove?: (toCategoryId: string | null) => void
 }
 
 /** The month's rows, or the page's loading, error and empty states. */
@@ -495,7 +552,7 @@ function List(props: Listed): JSX.Element | null {
     )
   }
   if (budgets.method === BudgetMethod.ENVELOPES) {
-    const onAssign = props.onAssign
+    const { onAssign, onMove } = props
     const thisOrLater = props.month >= currentMonthOf(props)
     const start = thisOrLater && nothingAssigned(budgets)
     return (
@@ -504,6 +561,7 @@ function List(props: Listed): JSX.Element | null {
           budgets={budgets}
           monthName={props.monthName}
           onAssign={onAssign && (() => onAssign(null))}
+          onMove={onMove && (() => onMove(null))}
         />
         {start && (onAssign || !group?.canWrite) && (
           <p class="text-sm text-muted" data-e2e="envelopes-start">
@@ -517,6 +575,7 @@ function List(props: Listed): JSX.Element | null {
           named={named}
           categories={props.categories}
           onAssign={onAssign}
+          onMove={onMove}
         />
       </>
     )
