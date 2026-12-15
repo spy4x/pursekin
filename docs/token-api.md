@@ -1,10 +1,10 @@
 # API reference
 
 A personal API token lets a script or another service work with one of your groups without your
-password. In Pursekin it reads your household's accounts, categories and entries, and it creates
-entries and transfers. Where the notes are on, it also lists, reads, creates and updates notes. An
-AI assistant can use
-the same token through the MCP endpoint: [Connect an AI assistant](mcp.md).
+password. In Pursekin it reads your household's accounts, categories, entries and transfers, and
+it creates entries and transfers. Where the notes are on, it also lists, reads, creates and
+updates notes. An AI assistant can use the same token through the MCP endpoint:
+[Connect an AI assistant](mcp.md).
 
 ## Quick start
 
@@ -299,6 +299,73 @@ curl -X POST \
 exists, as long as nobody has changed it since, and an `Idempotency-Key` header returns the first
 answer.
 
+## List transfers
+
+`GET /api/v1/groups/{groupId}/transfers`
+
+Answers `{ "transfers": [...], "nextCursor": "..." }`, a page of the group's transfers between its
+accounts, the newest date first; transfers of one day come newest first too. Deleted transfers are
+never listed. Each transfer carries what left the from account (`sentAmount`, in that account's
+currency) and what arrived in the to account (`receivedAmount`, in its own currency), both above
+zero. `converted` is `true` when the server worked out `receivedAmount` from that day's rate. No
+transfer carries the rate itself or a total.
+
+Every parameter is optional; one the API does not know is refused.
+
+- `from`, `to`: the first and the last date listed, both included, as `YYYY-MM-DD`. `from` after
+  `to` is refused.
+- `accountId`: only the transfers this account sent or received.
+- `limit`: how many transfers, 1 to 100; 50 when left out.
+- `cursor`: pass the previous page's `nextCursor` to get the next page, as for entries. When
+  `nextCursor` is `null`, that was the last page.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/transfers?accountId=<account-id>&from=2026-11-01&limit=100"
+```
+
+```json
+{
+  "transfers": [
+    {
+      "id": "<transfer-id>",
+      "groupId": "<group-id>",
+      "fromAccountId": "<from-account-id>",
+      "sentAmount": 1000,
+      "toAccountId": "<to-account-id>",
+      "receivedAmount": 1490,
+      "converted": false,
+      "memo": "Savings",
+      "date": "2026-11-03",
+      "version": 1,
+      "changeSequence": "58",
+      "createdByUserId": 7,
+      "updatedByUserId": 7,
+      "createdAt": "2026-11-03T09:14:02.000Z",
+      "updatedAt": "2026-11-03T09:14:02.000Z",
+      "deletedAt": null
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+## Get one transfer
+
+`GET /api/v1/groups/{groupId}/transfers/{transferId}`
+
+Answers `{ "transfer": {...} }`, with the same fields as in the list. A deleted transfer, or one of
+another group, answers 404 `TRANSFER_NOT_FOUND`.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/transfers/<transfer-id>"
+```
+
+```json
+{ "transfer": { "id": "<transfer-id>", "sentAmount": 1000, "receivedAmount": 1490, "date": "2026-11-03", "...": "..." } }
+```
+
 ## Create a transfer
 
 `POST /api/v1/groups/{groupId}/transfers`, with a _Read and write_ token.
@@ -464,7 +531,7 @@ Every error carries a `requestId`. Quote it when you ask for help.
 ## Not available yet
 
 - Entries can be listed, read and created through the API, but not updated or deleted yet.
-- Transfers can only be created through the API: not read, updated or deleted yet.
+- Transfers can be listed, read and created through the API, but not updated or deleted yet.
 - Accounts and categories are read only.
 - The MCP endpoint has no tools for accounts, categories, entries or transfers yet: with the notes
   off, it offers none.
