@@ -3036,6 +3036,11 @@ export default {
   "BudgetsView.removed": "{name} hat ab {month} kein Limit.",
   "BudgetsView.assignedTitle": "Zugewiesen an {name}",
   "BudgetsView.assigned": "{available} verfügbar, {ready} noch zuzuweisen.",
+  "BudgetsView.assignedSame": {
+    "one": "{count} Umschlag hat denselben Betrag wie im {month} bekommen.",
+    "other": "{count} Umschläge haben denselben Betrag wie im {month} bekommen.",
+  },
+  "BudgetsView.assignedSameNone": "Jeder Umschlag hatte schon einen Betrag. Nichts geändert.",
   "BudgetMethod.section": "Budgets",
   "BudgetMethod.label": "Budgetmethode",
   "BudgetMethod.limits": "Monatslimits",
@@ -3124,6 +3129,11 @@ export default {
     "Diese Kategorie wurde archiviert oder gelöscht, daher kannst du ihr nichts zuweisen.",
   "AssignDialog.failed": "Das Geld konnte nicht zugewiesen werden. Versuch es noch einmal.",
   "AssignDialog.assign": "Zuweisen",
+  "AssignDialog.sameAs": "Wie im {month} ({amount})",
+  "Envelopes.assignSame": "Wie im {month} zuweisen",
+  "Envelopes.assignSameCommand": "Wie im Vormonat zuweisen",
+  "Envelopes.assignSameFailed":
+    "Die Beträge vom Vormonat konnten nicht zugewiesen werden. Versuch es noch einmal.",
   "Envelopes.moveMoney": "Geld verschieben",
   "Envelopes.moveOn": "Verschieben<hidden>: Geld nach {name}</hidden>",
   "MoveDialog.from": "Von",

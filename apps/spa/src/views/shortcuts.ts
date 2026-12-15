@@ -300,18 +300,28 @@ const GROUP_COMMANDS: readonly ActionCommand<GroupAction>[] = [
 
 /**
  * What the open budgets page lets the palette do: assign while the month on screen takes
- * assignments from this person, move money while it takes a move, change the method for an admin
- * or the owner.
+ * assignments from this person (and assign the same as last month when last month has amounts to
+ * copy), move money while it takes a move, change the method for an admin or the owner.
  */
-export type BudgetsPageActions = Partial<Record<"assign" | "move" | "changeMethod", () => void>>
+export type BudgetsPageActions = Partial<
+  Record<"assign" | "assignSame" | "move" | "changeMethod", () => void>
+>
 
 /** The budgets page's commands in the palette, as {@link NOTE_COMMANDS}. */
-const BUDGETS_COMMANDS: readonly ActionCommand<"assign" | "move" | "changeMethod">[] = [
+const BUDGETS_COMMANDS: readonly ActionCommand<
+  "assign" | "assignSame" | "move" | "changeMethod"
+>[] = [
   {
     id: "budgets-assign",
     action: "assign",
     label: `Envelopes.assignMoney`,
     aliases: [`envelope`, `ready to assign`, `распределить`, `конверт`],
+  },
+  {
+    id: "budgets-assign-same",
+    action: "assignSame",
+    label: `Envelopes.assignSameCommand`,
+    aliases: [`copy last month`, `repeat last month`, `как в прошлом месяце`],
   },
   {
     id: "budgets-move",

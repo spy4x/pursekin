@@ -299,11 +299,17 @@ describe("the tag and group pages' commands in the search palette", () => {
   })
 
   it("offer the budgets page's Assign money, Move money and Change budgeting method only while it offers them", () => {
-    const all = { assign: noop, move: noop, changeMethod: noop }
+    const all = { assign: noop, assignSame: noop, move: noop, changeMethod: noop }
     const commands = pageCommands(RU, { ...closed, budgets: all }, [])
-    expect(commands?.map((c) => c.id)).toEqual(["budgets-assign", "budgets-move", "budgets-method"])
+    expect(commands?.map((c) => c.id)).toEqual([
+      "budgets-assign",
+      "budgets-assign-same",
+      "budgets-move",
+      "budgets-method",
+    ])
     expect(commands?.map((c) => c.englishWords)).toEqual([
       ["Assign money"],
+      ["Assign the same as last month"],
       ["Move money"],
       ["Change budgeting method"],
     ])

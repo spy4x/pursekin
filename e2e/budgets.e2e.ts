@@ -496,6 +496,93 @@ test.describe("budgets", () => {
       await cleanup(request, owner)
     }
   })
+
+  // `budget.method.set` takes no month, so the household runs envelopes from this month on and
+  // the test works in next month, whose last month is this one.
+  test("Assign the same fills only the envelope with no amount, a second press changes nothing, and the dialog offers last month's amount; a viewer gets neither", async ({ browser, request }) => {
+    const owner = "e2e_budgets_same_owner@example.com"
+    const viewer = "e2e_budgets_same_viewer@example.com"
+    const baseURL = test.info().project.use.baseURL
+    for (const email of [owner, viewer]) await cleanup(request, email)
+    const ownerContext = await browser.newContext({ baseURL })
+    const viewerContext = await browser.newContext({ baseURL })
+    try {
+      for (const email of [owner, viewer]) await signUp(request, email)
+      const page = await ownerContext.newPage()
+      await signInOnline(page, owner)
+      const { groupId, groceries } = await household(page, request, "Same team", viewer)
+      const eatingOut = uuidV7()
+      await call(page, `category.create`, {
+        groupId,
+        id: eatingOut,
+        name: "Eating out",
+        kind: EXPENSE,
+        icon: "briefcase",
+        color: "#2563eb",
+        parentId: null,
+      })
+      await call(page, `budget.method.set`, { groupId, method: ENVELOPES, expectedVersion: null })
+      const assign = (categoryId: string, month: string, amount: number) =>
+        call(page, `budget.set`, {
+          groupId,
+          categoryId,
+          month,
+          amount,
+          currency: "EUR",
+          expectedVersion: null,
+        })
+      await assign(groceries, monthFromNow(0), 30_000)
+      await assign(eatingOut, monthFromNow(0), 10_000)
+      await assign(groceries, monthFromNow(1), 25_000)
+
+      await openBudgets(page, "Same team")
+      await pressOnPage(page, "]")
+      await expect(page.locator("[data-e2e=budgets-future]")).toBeVisible()
+      const figures = (id: string) =>
+        page.locator(`[data-e2e=envelope-${id}] [data-e2e=envelope-figures]`)
+      await expect(figures(eatingOut)).toContainText(/Assigned ⁨?€0\.00⁩?/)
+      const action = page.locator("[data-e2e=envelopes-assign-same]")
+      const label = (await action.textContent()) ?? ``
+      expect(label).toMatch(/^Assign the same as \S+ \d{4}$/)
+      const lastMonth = label.replace(`Assign the same as `, ``)
+
+      await action.click()
+      await expect(page.locator("[data-e2e=budget-assigned-same]")).toContainText(
+        `Assigned 1 envelope the same as ${lastMonth}.`,
+      )
+      await expect(figures(eatingOut)).toContainText(/Assigned ⁨?€100\.00⁩?/)
+      await expect(figures(groceries)).toContainText(/Assigned ⁨?€250\.00⁩?/)
+
+      await action.click()
+      await expect(page.locator("[data-e2e=budget-assigned-same-none]")).toContainText(
+        "Every envelope already had an amount. Nothing changed.",
+      )
+      await expect(figures(eatingOut)).toContainText(/Assigned ⁨?€100\.00⁩?/)
+      await expect(figures(groceries)).toContainText(/Assigned ⁨?€250\.00⁩?/)
+
+      const opener = page.locator(`[data-e2e=envelope-${groceries}] [data-e2e=envelope-assign]`)
+      await opener.click()
+      const fill = page.locator("[data-e2e=assign-same-fill]")
+      await expect(fill).toHaveText(new RegExp(`^Same as ${lastMonth} \\(⁨?€300\\.00⁩?\\)$`))
+      await fill.click()
+      await expect(page.locator("#assign-amount")).toHaveValue(/^300(\.00)?$/)
+      await page.keyboard.press("Escape")
+      await expect(page.locator("[data-e2e=assign-dialog]")).toHaveCount(0)
+      await expect(opener).toBeFocused()
+
+      const viewerPage = await viewerContext.newPage()
+      await signInOnline(viewerPage, viewer)
+      await openBudgets(viewerPage, "Same team")
+      await pressOnPage(viewerPage, "]")
+      await expect(viewerPage.locator("[data-e2e=budgets-future]")).toBeVisible()
+      await expect(viewerPage.locator("[data-e2e=envelopes-list]")).toBeVisible()
+      await expect(viewerPage.locator("[data-e2e=envelopes-assign-same]")).toHaveCount(0)
+    } finally {
+      await ownerContext.close()
+      await viewerContext.close()
+      for (const email of [owner, viewer]) await cleanup(request, email)
+    }
+  })
 })
 
 /** Presses a single-key shortcut with focus on the page, not in a field or on a button. */

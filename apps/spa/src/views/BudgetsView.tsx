@@ -179,6 +179,24 @@ export function BudgetsView() {
       }
       return assigned
     },
+    async onAssignSame() {
+      const last = store.budgets.value?.lastMonthAssignments?.[0]?.month
+      const count = await store.assignSame()
+      if (count === null || !last) return
+      if (count === 0) {
+        toasts.info({
+          id: `budget-assigned-same`,
+          body: t.t(`BudgetsView.assignedSameNone`),
+          dataE2E: "budget-assigned-same-none",
+        })
+        return
+      }
+      toasts.success({
+        id: `budget-assigned-same`,
+        body: t.t(`BudgetsView.assignedSame`, { count, month: monthName(last) }),
+        dataE2E: "budget-assigned-same",
+      })
+    },
   }
 
   const movable = offersMove({
@@ -241,18 +259,21 @@ export function BudgetsView() {
 
   // The palette's commands and keys: Assign money (`a`) while the month takes assignments here,
   // Move money (`m`) while it takes a move, and Change budgeting method for an admin or the owner.
+  // Assign the same as last month joins Assign money while last month has amounts to copy.
   const assignNow = assignable && online.online.value
+  const sameNow = assignNow && (budgets?.lastMonthAssignments?.length ?? 0) > 0
   useEffect(() => {
     if (!groupId || (!assignNow && !movable && !canChangeMethod)) return
     budgetsPageActions.value = {
       ...(assignNow && { assign: () => store.startAssign(null) }),
+      ...(sameNow && { assignSame: () => void assignActions.onAssignSame?.() }),
       ...(movable && { move: () => store.startMove(null) }),
       ...(canChangeMethod && {
         changeMethod: () => navigate(`${GROUP_PATHS.settings(groupId)}?${CHOOSE_METHOD_QUERY}`),
       }),
     }
     return () => budgetsPageActions.value = null
-  }, [groupId, assignNow, movable, canChangeMethod])
+  }, [groupId, assignNow, sameNow, movable, canChangeMethod])
 
   return (
     <BudgetsScreen
@@ -277,6 +298,7 @@ export function BudgetsView() {
       actions={canWrite ? actions : undefined}
       assignForm={store.assignForm.value}
       assignActions={canWrite && online.online.value ? assignActions : undefined}
+      assignSameFailure={store.sameFailure.value}
       moveForm={store.moveForm.value}
       moveActions={movable ? moveActions : undefined}
       currentMethod={methodView?.method ?? null}

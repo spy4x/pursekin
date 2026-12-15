@@ -33,6 +33,7 @@ import {
   type AssignActions,
   AssignDialog,
   type AssignFormView,
+  type AssignSameFailureView,
   EnvelopeList,
   nothingAssigned,
   ReadyToAssign,
@@ -46,6 +47,7 @@ import {
   type MoveFormView,
 } from "./budget-move.tsx"
 import { CHOOSE_METHOD_QUERY, methodName } from "./budget-method.tsx"
+import { PlanRefusalNotice } from "./plan-refusal.tsx"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
 import { CategoryChip, type CategoryRow, placeCategories } from "./category-parts.tsx"
 import { useWaited } from "./tag-editor-screen.tsx"
@@ -118,6 +120,8 @@ export interface BudgetsScreenProps {
   assignForm?: AssignFormView | null
   /** The assign changes; left out for a viewer, like {@link actions}. */
   assignActions?: AssignActions
+  /** Why the last "Assign the same" failed in the month on screen; `null` when it did not. */
+  assignSameFailure?: AssignSameFailureView | null
   /** The move dialog of an envelope month, or `null` while it is closed. */
   moveForm?: MoveFormView | null
   /** The move changes; left out wherever money cannot be moved in the month on screen. */
@@ -555,6 +559,7 @@ function List(props: Listed): JSX.Element | null {
     const { onAssign, onMove } = props
     const thisOrLater = props.month >= currentMonthOf(props)
     const start = thisOrLater && nothingAssigned(budgets)
+    const failure = props.assignSameFailure ?? null
     return (
       <>
         <ReadyToAssign
@@ -562,7 +567,18 @@ function List(props: Listed): JSX.Element | null {
           monthName={props.monthName}
           onAssign={onAssign && (() => onAssign(null))}
           onMove={onMove && (() => onMove(null))}
+          // Offered wherever Assign money is: the same writer, month and fresh, online read.
+          onAssignSame={onAssign && props.assignActions?.onAssignSame}
+          assigningSame={props.saving}
         />
+        {failure?.plan && group
+          ? <PlanRefusalNotice groupId={group.id} refusal={failure.plan} navigate={navigate} />
+          : (
+            <ErrorState
+              message={messageText(t, failure?.error ?? null)}
+              dataE2E="envelopes-assign-same-error"
+            />
+          )}
         {start && (onAssign || !group?.canWrite) && (
           <p class="text-sm text-muted" data-e2e="envelopes-start">
             {onAssign
