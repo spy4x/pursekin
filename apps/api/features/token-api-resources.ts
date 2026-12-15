@@ -8,26 +8,30 @@
  */
 
 import type { NotesSetup } from "@server/notes/setup.ts"
+import type { TransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
 import type { TokenApiResource } from "../routes/token-api.ts"
 import { createAccountsTokenResource } from "./accounts/token-resource.ts"
 import { createCategoriesTokenResource } from "./categories/token-resource.ts"
 import type { NoteListDependencies } from "./notes/list.ts"
 import { createNotesTokenResource } from "./notes/token-resource.ts"
+import { createTransactionsTokenResource } from "./transactions/token-resource.ts"
 
 /** What the resources need from the app. */
 export interface TokenApiResourcesSetup {
   /** The notes switch: off, the notes' routes answer 404 and their messages leave the scope. */
   notes: NotesSetup
   noteListCursor: NoteListDependencies[`cursor`]
+  transactionListCursor: TransactionListCursor
 }
 
-/** Every resource the token API serves with `setup`: accounts and categories always. */
+/** Every resource the token API serves with `setup`: accounts, categories and entries always. */
 export function createTokenApiResources(
-  { notes, noteListCursor }: TokenApiResourcesSetup,
+  { notes, noteListCursor, transactionListCursor }: TokenApiResourcesSetup,
 ): readonly TokenApiResource[] {
   return [
     createAccountsTokenResource(),
     createCategoriesTokenResource(),
+    createTransactionsTokenResource(transactionListCursor),
     ...(notes.on ? [createNotesTokenResource(noteListCursor)] : []),
   ]
 }
