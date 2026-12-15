@@ -208,6 +208,7 @@ export default {
   "AdminAuditEvent.cancellationUndone": "运营人员撤销了取消订阅",
   "AdminAuditEvent.planGiven": "运营人员免费赠送了付费套餐",
   "AdminAuditEvent.giftEnded": "运营人员结束了赠送",
+  "AdminAuditEvent.giftExpired": "赠送已到截止日期",
   "AdminAuditEvent.catalogItemCreated": "添加了目录商品",
   "AdminAuditEvent.catalogItemUpdated": "保存了目录商品",
   "AdminAuditEvent.catalogItemPublished": "发布了目录商品",
@@ -359,6 +360,8 @@ export default {
   "AdminBillingCustomer.cancellationUndone": "已撤销取消",
   "AdminBillingCustomer.planGiven": "已免费赠送付费套餐",
   "AdminBillingCustomer.giftEnded": "已结束赠送",
+  "AdminBillingCustomer.giftExpired": "赠送已到期",
+  "AdminBillingCustomer.onEndDate": "到截止日期时自动结束。",
   "AdminBillingCustomer.by": "操作人：{operator}。",
   "AdminBillingCustomer.byRemoved": "操作人：已移除的运营人员。",
   "AdminBillingCustomer.note": "备注：{note}",
@@ -475,10 +478,11 @@ export default {
   "AdminBlogChannels.lastFailed": "上次发布失败：{reason}",
   "AdminBlogChannels.signInOk": "LinkedIn 登录有效期至 {date}。",
   "AdminBlogChannels.signInSoon": {
-    "other": "LinkedIn 登录将在 {count} 天后（{date}）过期。请运行<cmd>{command}</cmd>续期。",
+    "other":
+      "LinkedIn 登录将在 {count} 天后（{date}）过期。请运行<cmd>{command}</cmd>续期，把它输出的几行粘贴到服务器的 env 文件中，然后部署。",
   },
   "AdminBlogChannels.signInExpired":
-    "LinkedIn 登录已于 {date} 过期。在你运行<cmd>{command}</cmd>之前，文章会一直等着发到 LinkedIn。",
+    "LinkedIn 登录已于 {date} 过期。在你运行<cmd>{command}</cmd>、把输出的几行粘贴到服务器的 env 文件并部署之前，文章会一直等着发到 LinkedIn。",
   "AdminBlogChannels.loading": "正在加载分享渠道",
   "AdminBlogChannels.listError": "无法加载分享渠道，请稍后重试。",
   "AdminBlogChannels.retry": "重试",
@@ -598,8 +602,10 @@ export default {
   "AdminBlogSharing.presetLanguage": "语言不对",
   "AdminBlogSharing.presetLater": "以后再说",
   "AdminBlogSharing.linkRequired": "请添加链接。",
-  "AdminBlogSharing.autoHint": "文章发布后，会自动发到这个渠道。",
+  "AdminBlogSharing.autoIdle": "这里没有排队等待发布的内容。现在发布，或自己发布后标记为已发布。",
+  "AdminBlogSharing.postNow": "立即发布",
   "AdminBlogSharing.posting": "正在发布…",
+  "AdminBlogSharing.postingAgain": "正在重新发布",
   "AdminBlogSharing.autoFailed": "无法发布：{reason}。请重试，或自己发布后标记为已发布。",
   "AdminBlogSharing.autoNoKey":
     "在服务器的 env 文件中设置<key>{key}</key>后，会自动发布。在此之前，请自己发布。",
@@ -792,8 +798,7 @@ export default {
   "AdminBlogEditor.topic": "主题",
   "AdminBlogEditor.topicHint": "用于在博客页面上为文章分组。选择一个，或输入新的主题。",
   "AdminBlogEditor.authorUrl": "作者链接",
-  "AdminBlogEditor.authorUrlHint":
-    "文章中的作者名会链接到这里，比如作者的“关于我”页面，让读者和搜索引擎知道是谁写的。留空则不加链接。",
+  "AdminBlogEditor.authorUrlHint": "文章中作者名的链接，比如“关于我”页面。留空则不加链接。",
   "AdminBlogEditor.relatedFeature": "相关功能",
   "AdminBlogEditor.relatedFeatureHint":
     "这篇文章介绍的网站功能页，比如 /features/realtime 就填 realtime。文章会在作者行下方链接到它。没有就留空。",
@@ -1890,6 +1895,9 @@ export default {
   "AdminSystem.developmentBuild": "开发版构建",
   "AdminSystem.commit": "提交",
   "AdminSystem.runtime": "运行时",
+  "AdminSystem.signUp": "注册",
+  "AdminSystem.signUpOpen": "向所有人开放",
+  "AdminSystem.signUpInvite": "仅限邀请",
   "AdminUser.notFound": "找不到用户",
   "AdminUser.thePerson": "该用户",
   "AdminUser.doneBlock": "{name}已被封禁，并已在所有设备上退出登录。",

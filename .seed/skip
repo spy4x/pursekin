@@ -89,3 +89,8 @@ apps/mpa/search-paths.ts
 apps/mpa/search.ts
 apps/mpa/search.test.ts
 e2e/mpa/search.mpa.ts
+libs/server/db/migrations/2026_12_23_0001_billing_gift_endings.sql
+libs/server/db/migrations/2026_12_25_0001_passkey_backup_eligible.sql
+apps/mpa/compare-data.tsx
+apps/mpa/compare-pages.test.ts
+apps/mpa/routes/[[lang]]/compare/[slug].tsx

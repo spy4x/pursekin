@@ -770,7 +770,7 @@ describe("ProfileView", () => {
     })
   })
 
-  it("hides the API tokens section, its link and its read with the notes off, and keeps them on", async () => {
+  it("shows the API tokens section, its link and its read with the notes on or off", async () => {
     const reads: string[] = []
     const refuse = globalThis.fetch
     globalThis.fetch = (input, init) => {
@@ -799,7 +799,7 @@ describe("ProfileView", () => {
       const off = await visit()
 
       expect(on).toEqual({ at: "/profile/api-tokens", link: true, section: true, read: true })
-      expect(off).toEqual({ at: "/profile", link: false, section: false, read: false })
+      expect(off).toEqual(on)
     } finally {
       globalThis.fetch = refuse
       configureModules({})

@@ -1159,7 +1159,6 @@ export default {
   "HomeHero.selfHost": "Pursekin selbst hosten",
   "HomeProof.languages": "Sprachen in der App und auf dieser Website",
   "HomeStatus.selfHost": "Betrieb auf deinem eigenen Server mit Docker Compose",
-  "HomeStatus.building": "In Arbeit",
   "HomeStatus.accounts": "Konten in jeder Währung",
   "HomeStatus.transactions": "Einnahmen und Ausgaben, der ursprüngliche Betrag bleibt erhalten",
   "HomeStatus.transfers":
@@ -1214,8 +1213,6 @@ export default {
   "Features.title": "Pursekin-Funktionen: Konten, Haushalte, Sync, offline",
   "FeaturesHero.lead":
     "Pursekin wird von Grund auf neu gebaut. Was heute funktioniert: Konten in jeder Währung, ihre Kategorien, Buchungen, Umbuchungen und Monatsbudgets, und das Fundament darunter: Anmeldung, Teilen mit Rollen, Änderungen in Echtzeit, eine Offline-App, Export, neun Sprachen und dein eigener Server. Jeder Abschnitt verlinkt den Code dahinter.",
-  "FeaturesHero.note":
-    "Den Monatsüberblick gibt es noch nicht. <status>Sieh nach, wie weit der Neubau ist</status>.",
   "HomeFaq.useAnswer":
     "Ja, auf deinem eigenen Server. Konten in jeder Währung, Einnahmen und Ausgaben, Umbuchungen, Kategorien, Budgets und wiederkehrende Buchungen funktionieren schon heute, live auf den Geräten aller im Haushalt. Der Import von Kontoauszügen und die kostenpflichtige Cloud kommen später.",
   "Catalog.title": "Katalog",
