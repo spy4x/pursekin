@@ -179,7 +179,7 @@ export function BudgetsView() {
     saved: store.savedAt.value !== null,
     online: online.online.value,
   })
-  /** The toast that says a move happened; `back` leaves out its Move it back. */
+  /** The toast that says a move happened; `back` adds its Move it back, which a move back lacks. */
   const movedToast = (moved: BudgetMoved, currency: string, back: boolean): unknown =>
     toasts.success({
       id: `budget-moved`,

@@ -195,6 +195,8 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   const [confirming, setConfirming] = useState(false)
   /** The row whose button opened the dialog: focus goes back to it when the dialog closes. */
   const [returnTo, setReturnTo] = useState<string | null>(null)
+  /** The row's Move that focus last went back to, until the next month read keeps or drops it. */
+  const rowMove = useRef<HTMLElement | null>(null)
   /** The assign dialog opened with no row, so it keeps its category select while open. */
   const [withSelect, setWithSelect] = useState(false)
   const selecting = withSelect || assignForm?.categoryId === null
@@ -221,8 +223,23 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
       page.current?.querySelector<HTMLElement>(`h1`)
     if (target && !target.matches(`button, a`)) target.tabIndex = -1
     target?.focus()
+    rowMove.current = target?.getAttribute(`data-budget-action`)?.startsWith(moveAction(``))
+      ? target
+      : null
     setReturnTo(null)
   }, [open, returnTo, budgets])
+  // The month read after a move can take away the row's Move that focus went back to, once the
+  // move covered that row: focus left on nothing then goes to "Move money".
+  useEffect(() => {
+    const left = rowMove.current
+    if (left === null || left.isConnected) return
+    rowMove.current = null
+    const owner = page.current?.ownerDocument
+    const active = owner?.activeElement ?? null
+    if (active !== null && active !== owner?.body) return
+    page.current?.querySelector<HTMLElement>(`[data-budget-action="${MOVE_MONEY_ACTION}"]`)
+      ?.focus()
+  }, [budgets])
   const period = periodOf(PeriodUnit.Month, `${props.month}-01`)
   const monthName = periodLabel(period, t.language)
   const stepper = (

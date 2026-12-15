@@ -311,4 +311,20 @@ describe("Move money on the budgets page", () => {
     await redraw({ moveForm: null, budgets: month({ rows: covered }) })
     expect(document.activeElement?.getAttribute("data-e2e")).toBe("envelopes-move-money")
   })
+
+  it("hands focus to Move money when the month read after the move takes the row's Move away", async () => {
+    await mount()
+    // The store opens the dialog in the same render as the click, as the app's signal does.
+    const opened = moveForm({ toCategoryId: "market", amount: 1_000 })
+    await act(() => {
+      document.querySelector<HTMLElement>("[data-e2e=envelope-market] [data-e2e=envelope-move]")!
+        .click()
+      render(<BudgetsScreen {...defaults} moveForm={opened} />, root!)
+    })
+    await redraw({ moveForm: null })
+    expect(document.activeElement?.getAttribute("data-e2e")).toBe("envelope-move")
+    const covered = [ROWS[0], row("market", envelope(5_000, 6_000, 0), "food"), ROWS[2]]
+    await redraw({ budgets: month({ rows: covered }) })
+    expect(document.activeElement?.getAttribute("data-e2e")).toBe("envelopes-move-money")
+  })
 })
