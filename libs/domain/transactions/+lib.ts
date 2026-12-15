@@ -59,12 +59,13 @@ export const TRANSACTION_BANK_REFERENCE_MAX_LENGTH = 255
 
 /**
  * The bank statement import kind's limits: OFX and QFX, QIF, CAMT.053, MT940 and a CSV a built-in
- * profile reads, at most 5 MiB and 5,000 rows, the most a check reviews. The server's kind
- * (`libs/server/transactions/statement-import.ts`) and the import page both read them.
+ * profile reads, and a PDF with a text layer, at most 5 MiB and 5,000 rows, the most a check
+ * reviews. The server's kind (`libs/server/transactions/statement-import.ts`) and the import page
+ * both read them.
  */
 export const BANK_STATEMENT_IMPORT_KIND: ImportKindLimits = {
   id: `bank-statement`,
-  accept: [`.csv`, `.ofx`, `.qfx`, `.qif`, `.xml`, `.sta`, `.mt940`, `.txt`],
+  accept: [`.csv`, `.ofx`, `.qfx`, `.qif`, `.xml`, `.sta`, `.mt940`, `.txt`, `.pdf`],
   maxBytes: 5 * 1024 * 1024,
   maxRows: 5_000,
 }
