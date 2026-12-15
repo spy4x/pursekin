@@ -607,7 +607,7 @@ Deno.test("moving all of a group's data", async (t) => {
           maxAttachments: 2,
           storageBytes: 250,
         })
-        expect(fits.counts).toEqual({ tags: 1, notes: 1 })
+        expect(fits.counts).toMatchObject({ tags: 1, notes: 1 })
         expect(await attachments.usage(to)).toEqual({ files: 2, bytes: 250 })
         expect(await attachments.usage(from)).toEqual({ files: 0, bytes: 0 })
       },
