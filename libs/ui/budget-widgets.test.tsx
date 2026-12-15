@@ -497,6 +497,20 @@ describe("the overview's budgets widget on an envelope month (#524)", () => {
     expect(BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month].draw(data, CONTEXT).size).toBe("stat")
   })
 
+  it("offers to assign money when nothing is budgeted, never to set a budget (#658)", () => {
+    const drawn = card(envelopes([held(FOOD, 0), held(RENT, 0)]))
+
+    expect(drawn.link.textContent).toBe("Assign money")
+    expect(drawn.link.getAttribute("href")).toBe("/budgets?group=g-a&month=2026-11")
+  })
+
+  it("links to the Budgets screen in envelope words, never saying limits (#658)", () => {
+    const drawn = card(envelopes([held(RENT, 500, 120000)]))
+
+    expect(drawn.link.textContent).toBe("Assign money or see other months")
+    expect(drawn.link.getAttribute("href")).toBe("/budgets?group=g-a&month=2026-11")
+  })
+
   it("has no rates line, as the Budgets screen has none under envelopes", () => {
     const drawn = card(envelopes([held(FOOD, 2000, 10000)], [], { rateDate: "2026-11-28" }))
 

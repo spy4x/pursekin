@@ -82,6 +82,7 @@ export function BudgetBody(
   const month = periodLabel(periodOf(PeriodUnit.Month, `${budgets.month}-01`), t.language)
   const standing = budgetStanding(budgets)
   const href = budgetsLinkHref(budgets.month, context.groupId)
+  const envelopes = budgets.method === BudgetMethod.ENVELOPES
   if (standing.total === 0) {
     return (
       <div class="flex flex-col gap-2">
@@ -94,13 +95,12 @@ export function BudgetBody(
           class={LINK_CLASS}
           data-e2e="budget-widget-link"
         >
-          {t.t(`BudgetWidgets.setLink`)}
+          {envelopes ? t.t(`Envelopes.assignMoney`) : t.t(`BudgetWidgets.setLink`)}
         </Link>
       </div>
     )
   }
   const sentence = budgetSentence(t, result, context.format.locale)
-  const envelopes = budgets.method === BudgetMethod.ENVELOPES
   // The bars the Budgets screen draws with a limit; a row with none only says what was spent there.
   const drawn = envelopes ? [] : budgets.rows.filter((row) => row.limit !== null)
   const named = new Map(
@@ -147,7 +147,7 @@ export function BudgetBody(
         class={LINK_CLASS}
         data-e2e="budget-widget-link"
       >
-        {t.t(`BudgetWidgets.link`)}
+        {envelopes ? t.t(`BudgetWidgets.envelopeLink`) : t.t(`BudgetWidgets.link`)}
       </Link>
     </div>
   )

@@ -2908,6 +2908,7 @@ export default {
   "BudgetWidgets.none": "No hay presupuestos para {month}.",
   "BudgetWidgets.setLink": "Crear un presupuesto",
   "BudgetWidgets.link": "Cambiar límites o ver otros meses",
+  "BudgetWidgets.envelopeLink": "Asignar dinero o ver otros meses",
   "AccountWidgets.title": "¿Cuánto tenemos?",
   "AccountWidgets.loading": "Cargando los saldos…",
   "AccountWidgets.error": "No se pudieron cargar los saldos.",
