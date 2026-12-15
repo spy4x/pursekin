@@ -193,11 +193,12 @@ function EnvelopeBars(
   )
   return (
     <>
-      {placed.map(({ category, parent }) => (
+      {placed.map(({ category }) => (
         <EnvelopeRow
           key={category.id}
           category={category}
-          child={parent !== null}
+          // Counted envelopes are top-level: a child whose parent is listed is in its parent's.
+          child={false}
           parent={parents.has(category.id)}
           envelope={envelopeOf.get(category.id)}
           money={money}

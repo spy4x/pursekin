@@ -307,7 +307,7 @@ export function EnvelopeRow(
   return (
     <li
       class={`flex items-start gap-3 py-3 ${flush ? "" : "px-4 sm:px-6"} ${
-        child ? (flush ? "ps-12" : "ps-16 sm:ps-16") : ""
+        child ? "ps-16 sm:ps-16" : ""
       }`}
       data-e2e={`envelope-${category.id}`}
     >

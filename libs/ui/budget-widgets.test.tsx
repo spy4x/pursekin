@@ -436,6 +436,18 @@ describe("the overview's budgets widget on an envelope month (#524)", () => {
     ).toContain("Includes its subcategories.")
   })
 
+  it("says a live envelope includes its archived subcategory's", () => {
+    const drawn = card(envelopes([held(GIFTS, 500, 1000)], [
+      { categoryId: BOOKS, parentId: GIFTS, envelope: envelope(-1000, 0) },
+    ]))
+
+    expect(drawn.bars).toEqual([`envelope-${GIFTS}`])
+    expect(
+      drawn.root.querySelector(`[data-e2e=envelope-${GIFTS}] [role=progressbar]`)!
+        .getAttribute("aria-label"),
+    ).toContain("Includes its subcategories.")
+  })
+
   it("draws a row for a child whose parent is not listed", () => {
     const drawn = card(envelopes([held(GROCERIES, 500, 1000, FOOD)]))
 

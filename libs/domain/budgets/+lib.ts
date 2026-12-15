@@ -1168,9 +1168,10 @@ export function topLevelEnvelopes(
 export function countedEnvelopes(
   month: BudgetMonth,
 ): { categoryId: string; envelope: BudgetEnvelope }[] {
-  return topLevelEnvelopes(month).filter(({ envelope }) =>
-    Object.values(envelope).some((figure) => figure !== 0)
-  )
+  return topLevelEnvelopes(month).filter(({ envelope }) => {
+    const { assigned, movedIn, movedOut, spent, available } = envelope
+    return [assigned, movedIn, movedOut, spent, available].some((figure) => figure !== 0)
+  })
 }
 
 /**
