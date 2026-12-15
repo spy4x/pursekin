@@ -24,6 +24,7 @@ import {
   BUDGET_WIDGETS,
   budgetAllowance,
   type BudgetAssignment,
+  budgetAssignSamePayloadSchema,
   BudgetBand,
   budgetBand,
   BudgetBoundError,
@@ -747,6 +748,28 @@ describe("the budget.method.set and budget.move payloads", () => {
       ]
     ) {
       expect(codeOf(() => parseBudgetRequest(budgetMovePayloadSchema, payload))).toBe(
+        "INVALID_REQUEST",
+      )
+    }
+  })
+})
+
+describe("the budget.assign.same payload", () => {
+  it("takes a household and a month", () => {
+    const payload = { groupId, month: "2026-12" }
+    expect(parseBudgetRequest(budgetAssignSamePayloadSchema, payload)).toEqual(payload)
+  })
+
+  it("refuses an extra field, no month or a month that is not one", () => {
+    for (
+      const payload of [
+        { groupId, month: "2026-12", categoryId: food },
+        { groupId },
+        { groupId, month: "2026-13" },
+        { groupId, month: "2026-12-01" },
+      ]
+    ) {
+      expect(codeOf(() => parseBudgetRequest(budgetAssignSamePayloadSchema, payload))).toBe(
         "INVALID_REQUEST",
       )
     }

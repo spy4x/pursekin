@@ -252,6 +252,13 @@ export const budgetMovePayloadSchema = type({
   "+": "reject",
 })
 
+/** The `budget.assign.same` payload: the envelope month to fill from the month before it. */
+export const budgetAssignSamePayloadSchema = type({
+  ...groupIdField,
+  month: calendarMonth,
+  "+": "reject",
+})
+
 /** The `budget.month` payload: no month is the current one in the household's time zone. */
 export const budgetMonthPayloadSchema = type({
   ...groupIdField,
@@ -403,6 +410,24 @@ export class BudgetMoveCommand implements Command<BudgetMovePayload, { move: Bud
   constructor(public data: BudgetMovePayload) {}
 }
 
+export interface BudgetAssignSamePayload {
+  actor: Actor
+  groupId: string
+  month: string
+  requestId?: string
+  idempotencyKey?: string
+}
+
+/**
+ * Fills each envelope of an envelope month that has no assignment with last month's amount and
+ * currency; the result is the rows it wrote, none when nothing needed filling.
+ */
+export class BudgetAssignSameCommand
+  implements Command<BudgetAssignSamePayload, { budgets: Budget[] }> {
+  __resultType?: { budgets: Budget[] }
+  constructor(public data: BudgetAssignSamePayload) {}
+}
+
 export interface BudgetMonthPayload {
   actor: Actor
   groupId: string
@@ -518,6 +543,11 @@ export interface BudgetMonth {
    * figures, so what such an envelope still holds stays in view; one that is all zeros is left out.
    */
   archivedEnvelopes?: ArchivedEnvelope[]
+  /**
+   * Under envelopes only, when last month was an envelope month too: last month's assignments,
+   * each category's own row with an amount, in its own currency, so a person can assign the same.
+   */
+  lastMonthAssignments?: BudgetAssignment[]
   /**
    * The newest of its rows' {@link BudgetRow.rateDate}, `null` when nothing was converted. Under
    * envelopes it also counts the envelope figures' conversions, {@link EnvelopeMonth.rateDate}.
@@ -1268,6 +1298,13 @@ export interface BudgetMoveInput {
   requestId?: string
 }
 
+export interface BudgetAssignSameInput {
+  groupId: string
+  /** The envelope month to fill, `YYYY-MM`; the month before it is an envelope month too. */
+  month: string
+  requestId?: string
+}
+
 /**
  * Where budgets are kept. Each write checks the actor's role again on the locked membership row
  * (`lockActorRole`), checks what it names inside the household under that lock, writes and
@@ -1290,6 +1327,13 @@ export interface BudgetRepository {
    * nothing; the same id with other fields, or another household's, is `ID_ALREADY_EXISTS`.
    */
   move(input: BudgetMoveInput, actorId: number): Promise<BudgetMove>
+  /**
+   * Gives each live expense category with an amount in the month before `input.month` and none in
+   * `input.month` (no row, or a removal's) last month's amount and currency, an editor or above
+   * only. Returns the rows written, each with its change recorded as a set does; none needing it
+   * writes and records nothing, so a second run changes nothing.
+   */
+  assignSame(input: BudgetAssignSameInput, actorId: number): Promise<Budget[]>
   /** The household's method rows at or before `month` (`YYYY-MM`), oldest first. */
   methodsUpTo(groupId: string, month: string): Promise<BudgetMethodSetting[]>
   /** The budget rows with an amount whose month is from `from` to `to` (`YYYY-MM`), exactly. */

@@ -172,6 +172,7 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
     set: (command) => commandBus.execute(command),
     setMethod: (command) => commandBus.execute(command),
     move: (command) => commandBus.execute(command),
+    assignSame: (command) => commandBus.execute(command),
     month: (query) => queryBus.execute(query),
     widget: (query) => queryBus.execute(query),
   }),

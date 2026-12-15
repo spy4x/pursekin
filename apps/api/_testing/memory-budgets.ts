@@ -3,6 +3,7 @@ import {
   assertBudgetCategory,
   type Budget,
   type BudgetAssignment,
+  type BudgetAssignSameInput,
   type BudgetCategory,
   BudgetError,
   type BudgetMethodSetInput,
@@ -15,6 +16,7 @@ import {
   BudgetVersionConflictError,
 } from "@domain/budgets"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { shiftMonth } from "@spy4x/time/date"
 
 const AT = new Date("2026-11-02T10:00:00.000Z")
 
@@ -140,6 +142,41 @@ export class MemoryBudgetRepository implements BudgetRepository {
     this.moves.set(move.id, move)
     this.writes++
     return Promise.resolve(move)
+  }
+
+  assignSame(input: BudgetAssignSameInput, actorId: number): Promise<Budget[]> {
+    const lastMonth = shiftMonth(`${input.month}-01`, -1).slice(0, 7)
+    const rows = [...this.budgets.values()].filter((row) => row.groupId === input.groupId)
+    const written: Budget[] = []
+    for (const last of rows) {
+      const category = this.categoryMap.get(last.categoryId)
+      if (
+        last.month !== lastMonth || last.amount === null || category?.archived ||
+        category?.kind !== CategoryKind.EXPENSE
+      ) continue
+      const current = rows.find((row) =>
+        row.categoryId === last.categoryId && row.month === input.month
+      )
+      if (current && current.amount !== null) continue
+      const row: Budget = {
+        id: current?.id ?? uuidV7(),
+        groupId: input.groupId,
+        categoryId: last.categoryId,
+        month: input.month,
+        amount: last.amount,
+        currency: last.currency,
+        version: (current?.version ?? 0) + 1,
+        changeSequence: String(this.#sequence++),
+        createdByUserId: current?.createdByUserId ?? actorId,
+        updatedByUserId: actorId,
+        createdAt: current?.createdAt ?? AT,
+        updatedAt: AT,
+      }
+      this.budgets.set(row.id, row)
+      this.writes++
+      written.push(row)
+    }
+    return Promise.resolve(written)
   }
 
   methodsUpTo(groupId: string, month: string): Promise<BudgetMethodSetting[]> {
