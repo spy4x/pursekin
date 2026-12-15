@@ -441,6 +441,7 @@ const TRANSFER_ERROR_CODES: Record<
   ACCOUNT_NOT_FOUND: "not_found",
   GROUP_NOT_FOUND: "not_found",
   ID_ALREADY_EXISTS: "conflict",
+  INVALID_CURSOR: "bad_request",
   INVALID_REQUEST: "bad_request",
   NO_RATE: "conflict",
   ROLE_INSUFFICIENT: "forbidden",

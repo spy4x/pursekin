@@ -231,6 +231,7 @@ import {
   TransferDeleteCommand,
   TransferGetQuery,
   TransferListDeletedQuery,
+  TransferListQuery,
   TransferRestoreCommand,
   TransferUpdateCommand,
 } from "@domain/transfers"
@@ -239,6 +240,7 @@ import { transferUpdateHandler } from "@api/cqrs/command-handlers/transfer-updat
 import { transferDeleteHandler } from "@api/cqrs/command-handlers/transfer-delete.ts"
 import { transferRestoreHandler } from "@api/cqrs/command-handlers/transfer-restore.ts"
 import { transferGetHandler } from "@api/cqrs/query-handlers/transfer-get.ts"
+import { transferListHandler } from "@api/cqrs/query-handlers/transfer-list.ts"
 import { transferListDeletedHandler } from "@api/cqrs/query-handlers/transfer-list-deleted.ts"
 import {
   BudgetMethodSetCommand,
@@ -503,6 +505,7 @@ queryBus.register(TransactionMonthWidgetQuery, transactionMonthWidgetHandler)
 queryBus.register(TransactionListDeletedQuery, transactionListDeletedHandler)
 queryBus.register(TransactionLatestQuery, transactionLatestHandler)
 queryBus.register(TransferGetQuery, transferGetHandler)
+queryBus.register(TransferListQuery, transferListHandler)
 queryBus.register(TransferListDeletedQuery, transferListDeletedHandler)
 queryBus.register(BudgetMonthQuery, budgetMonthHandler)
 queryBus.register(BudgetWidgetQuery, budgetWidgetHandler)

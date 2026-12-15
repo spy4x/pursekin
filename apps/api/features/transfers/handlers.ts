@@ -9,6 +9,7 @@ import {
   type TransferFields,
   TransferGetQuery,
   TransferListDeletedQuery,
+  type TransferListQuery,
   type TransferRepository,
   type TransferRequestFields,
   TransferRestoreCommand,
@@ -153,6 +154,26 @@ export function createTransferGetHandler(
     const transfer = await transfers.get(data.groupId, data.id)
     if (!transfer) throw new TransferError("TRANSFER_NOT_FOUND", "Transfer not found")
     return { transfer }
+  }
+}
+
+/**
+ * A page of the household's live transfers, for every member who reads. The role is checked first,
+ * so a stranger gets the get's refusal before a filter is even looked at.
+ */
+export function createTransferListHandler(
+  { transfers, groups }: TransferHandlerDependencies,
+): QueryHandler<TransferListQuery> {
+  return async ({ data }) => {
+    assertCanReadTransfers(await groups.roleOf(data.groupId, data.actor.userId))
+    const { from, to } = data.filters
+    // `YYYY-MM-DD` strings sort as the dates they name.
+    if (from !== undefined && to !== undefined && from > to) {
+      throw new TransferError("INVALID_REQUEST", "The period ends before it starts", {
+        to: { code: "after", values: { rule: from } },
+      })
+    }
+    return await transfers.list(data.groupId, data.filters, data.page)
   }
 }
 
