@@ -6,6 +6,7 @@ import {
   type Budget,
   BUDGET_EVENTS,
   type BudgetAssignment,
+  type BudgetAssignSameInput,
   type BudgetCategory,
   BudgetError,
   type BudgetMethodSetInput,
@@ -201,6 +202,57 @@ export class PostgresBudgetRepository implements BudgetRepository {
         RETURNING ${moveColumns(transaction)}
       `
       return toMove(row)
+    })
+  }
+
+  /**
+   * Fills the month from the month before in one transaction: checks the role on the locked group,
+   * reads under that lock last month's amounts on live expense categories that this month lacks,
+   * then inserts each one's row, or updates a removal's row with no amount, and records its change
+   * as a set does. The upsert's `amount IS NULL` guard never overwrites an amount, should one have
+   * come in another way since the read.
+   */
+  async assignSame(input: BudgetAssignSameInput, actorId: number): Promise<Budget[]> {
+    return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
+      const repository = new PostgresBudgetRepository(transaction)
+      await assertWriterNow(transaction, input.groupId, actorId)
+      const month = `${input.month}-01`
+      const missing = await transaction<{ categoryId: string; amount: string; currency: string }[]>`
+        SELECT last.category_id, last.amount::text AS amount, last.currency
+        FROM budgets AS last
+        JOIN categories
+          ON categories.id = last.category_id AND categories.group_id = last.group_id
+        LEFT JOIN budgets AS current
+          ON current.group_id = last.group_id AND current.category_id = last.category_id
+            AND current.month = ${month}::date
+        WHERE last.group_id = ${input.groupId}
+          AND last.month = (${month}::date - INTERVAL '1 month')::date
+          AND last.amount IS NOT NULL
+          AND categories.kind = ${CategoryKind.EXPENSE} AND categories.archived_at IS NULL
+          AND current.amount IS NULL
+        ORDER BY last.category_id
+      `
+      const written: Budget[] = []
+      for (const row of missing) {
+        const [stored] = await transaction<{ id: string }[]>`
+          INSERT INTO budgets (
+            id, group_id, category_id, month, amount, currency, change_sequence,
+            created_by_user_id, updated_by_user_id
+          ) VALUES (
+            ${uuidV7()}, ${input.groupId}, ${row.categoryId}, ${month}::date, ${row.amount}::bigint,
+            ${row.currency}, 1, ${actorId}, ${actorId}
+          )
+          ON CONFLICT (group_id, category_id, month) DO UPDATE
+          SET amount = EXCLUDED.amount, currency = EXCLUDED.currency, version = budgets.version + 1,
+              updated_by_user_id = EXCLUDED.updated_by_user_id, updated_at = CURRENT_TIMESTAMP
+          WHERE budgets.amount IS NULL
+          RETURNING id
+        `
+        if (stored) {
+          written.push(await repository.stamp(transaction, input.groupId, stored.id, actorId))
+        }
+      }
+      return written
     })
   }
 

@@ -1,6 +1,8 @@
 import {
   type Budget,
   BUDGET_WIDGET_OPERATION,
+  BudgetAssignSameCommand,
+  budgetAssignSamePayloadSchema,
   BudgetMethodSetCommand,
   budgetMethodSetPayloadSchema,
   type BudgetMethodSetting,
@@ -25,6 +27,7 @@ export interface BudgetOperationDependencies {
   set(command: BudgetSetCommand): Promise<{ budget: Budget }>
   setMethod(command: BudgetMethodSetCommand): Promise<{ method: BudgetMethodSetting }>
   move(command: BudgetMoveCommand): Promise<{ move: BudgetMove }>
+  assignSame(command: BudgetAssignSameCommand): Promise<{ budgets: Budget[] }>
   month(query: BudgetMonthQuery): Promise<{ budgets: BudgetMonth }>
   /** The overview's budgets widget: the month the range ends in, as `month` reads it. */
   widget(query: BudgetWidgetQuery): Promise<BudgetWidgetResult>
@@ -63,6 +66,15 @@ export function createBudgetOperations(
         const input = parseBudgetRequest(budgetMovePayloadSchema, payload)
         return await dependencies.move(
           new BudgetMoveCommand({ actor, ...input, requestId, idempotencyKey }),
+        )
+      },
+    },
+    "budget.assign.same": {
+      kind: "command",
+      handle: async ({ actor, requestId, payload, idempotencyKey }) => {
+        const input = parseBudgetRequest(budgetAssignSamePayloadSchema, payload)
+        return await dependencies.assignSame(
+          new BudgetAssignSameCommand({ actor, ...input, requestId, idempotencyKey }),
         )
       },
     },

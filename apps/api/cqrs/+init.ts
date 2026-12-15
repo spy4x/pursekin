@@ -241,6 +241,7 @@ import { transferRestoreHandler } from "@api/cqrs/command-handlers/transfer-rest
 import { transferGetHandler } from "@api/cqrs/query-handlers/transfer-get.ts"
 import { transferListDeletedHandler } from "@api/cqrs/query-handlers/transfer-list-deleted.ts"
 import {
+  BudgetAssignSameCommand,
   BudgetMethodSetCommand,
   BudgetMonthQuery,
   BudgetMoveCommand,
@@ -250,6 +251,7 @@ import {
 import { budgetSetHandler } from "@api/cqrs/command-handlers/budget-set.ts"
 import { budgetMethodSetHandler } from "@api/cqrs/command-handlers/budget-method-set.ts"
 import { budgetMoveHandler } from "@api/cqrs/command-handlers/budget-move.ts"
+import { budgetAssignSameHandler } from "@api/cqrs/command-handlers/budget-assign-same.ts"
 import { budgetMonthHandler, budgetWidgetHandler } from "@api/cqrs/query-handlers/budget-month.ts"
 import {
   GoalCreateCommand,
@@ -457,6 +459,7 @@ commandBus.register(TransferRestoreCommand, transferRestoreHandler)
 commandBus.register(BudgetSetCommand, budgetSetHandler)
 commandBus.register(BudgetMethodSetCommand, budgetMethodSetHandler)
 commandBus.register(BudgetMoveCommand, budgetMoveHandler)
+commandBus.register(BudgetAssignSameCommand, budgetAssignSameHandler)
 commandBus.register(GoalCreateCommand, goalCreateHandler)
 commandBus.register(GoalUpdateCommand, goalUpdateHandler)
 commandBus.register(GoalDeleteCommand, goalDeleteHandler)
