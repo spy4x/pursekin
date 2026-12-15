@@ -35,6 +35,9 @@ export const budgetsPageActions = signal<BudgetsPageActions | null>(null)
 
 const online = createOnlineStatus()
 
+/** Whether the budgets page shows its month stepper, which binds `[`, `]` and `.`. */
+export const budgetsMonthKeys = signal(false)
+
 /**
  * Wires the budgets page to its store for `/budgets`: one month of the selected household's
  * expense categories, the current month in the household's time zone first. Whoever may write
@@ -83,6 +86,13 @@ export function BudgetsView() {
     guessed.current = null
     if (next !== null && store.groupId.value === groupId) void store.open(groupId, next)
   }, [groupId, membership !== undefined, thisMonth])
+  // The stepper shows only with a household, so the shortcuts dialog lists its keys only then.
+  const hasGroup = membership !== undefined
+  useEffect(() => {
+    if (!hasGroup) return
+    budgetsMonthKeys.value = true
+    return () => budgetsMonthKeys.value = false
+  }, [hasGroup])
   const canWrite = membership ? canMutateNotes(membership.role) : false
   const canChangeMethod = membership ? canRename(membership.role) : false
   const current = billingStore.current.value
