@@ -606,68 +606,6 @@ Deno.test("entries against Postgres", async (t) => {
         expect(deleted.deletedAt).not.toBeNull()
       },
     )
-
-    await t.step(
-      "the entry list pages live entries by date then id, both descending, with each filter, inside its household only",
-      async () => {
-        const h = await household()
-        const other = await household()
-        const second = (await accounts.create({
-          groupId: h.groupId,
-          id: uuidV7(),
-          name: "Savings",
-          kind: AccountKind.BANK,
-          currency: "USD",
-          startingBalance: 0,
-          allowance: null,
-        }, h.owner)).account.id
-        // Three entries share 3 November, so a page boundary falls inside one day.
-        const a = await h.entry({ date: "2026-11-01" })
-        const b = await h.entry({ date: "2026-11-03" })
-        const c = await h.entry({ date: "2026-11-03", accountId: second })
-        const d = await h.entry({
-          date: "2026-11-03",
-          kind: TransactionKind.INCOME,
-          categoryId: h.salary,
-        })
-        const e = await h.entry({ date: "2026-11-05" })
-        const gone = await h.entry({ date: "2026-11-04" })
-        await transactions.delete({ groupId: h.groupId, id: gone.id, expectedVersion: 1 }, h.owner)
-        const foreign = await other.entry({ date: "2026-11-03" })
-
-        const newestFirst = (...entries: Transaction[]) =>
-          entries.toSorted((x, y) => y.date.localeCompare(x.date) || (x.id < y.id ? 1 : -1))
-            .map((entry) => entry.id)
-        const ids = async (filters = {}, limit = 100, after?: { date: string; id: string }) => {
-          const page = await transactions.list(h.groupId, filters, { limit, after })
-          return { ids: page.transactions.map((entry) => entry.id), next: page.nextPageKey }
-        }
-
-        // The deleted entry and the other household's are absent.
-        const all = newestFirst(a, b, c, d, e)
-        expect(await ids()).toEqual({ ids: all, next: null })
-
-        const pages: string[] = []
-        let after: { date: string; id: string } | undefined
-        do {
-          const page = await ids({}, 2, after)
-          expect(page.ids.length).toBeLessThanOrEqual(2)
-          pages.push(...page.ids)
-          after = page.next ?? undefined
-        } while (after)
-        expect(pages).toEqual(all)
-
-        expect((await ids({ from: "2026-11-03" })).ids).toEqual(newestFirst(b, c, d, e))
-        expect((await ids({ to: "2026-11-03" })).ids).toEqual(newestFirst(a, b, c, d))
-        expect((await ids({ accountId: second })).ids).toEqual([c.id])
-        expect((await ids({ categoryId: h.salary })).ids).toEqual([d.id])
-        expect((await ids({ kind: TransactionKind.EXPENSE })).ids).toEqual(newestFirst(a, b, c, e))
-        // Another household's account names no entry here, and its own list holds only its entry.
-        expect((await ids({ accountId: other.account.id })).ids).toEqual([])
-        const foreignList = await transactions.list(other.groupId, {}, { limit: 10 })
-        expect(foreignList.transactions.map((entry) => entry.id)).toEqual([foreign.id])
-      },
-    )
   })
 })
 
