@@ -2624,6 +2624,7 @@ export default {
   "AssignDialog.assign": "分配",
   "AssignDialog.sameAs": "与{month}相同（{amount}）",
   "Envelopes.assignSame": "按{month}的金额分配",
+  "Envelopes.assignSameCommand": "按上个月的金额分配",
   "Envelopes.assignSameFailed": "无法分配上个月的金额。请重试。",
   "Envelopes.moveMoney": "挪用资金",
   "Envelopes.moveOn": "挪用<hidden>资金到{name}</hidden>",

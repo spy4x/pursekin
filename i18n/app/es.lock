@@ -635,6 +635,7 @@ Envelopes.archived	3343d9b0ce5bd0bf
 Envelopes.assignMoney	fe8d8290c63f8801
 Envelopes.assignOn	ed5cfa3e98d2a2e0
 Envelopes.assignSame	7f66437928110180
+Envelopes.assignSameCommand	214c6b7e18ae5c5d
 Envelopes.assignSameFailed	a8885d0b4da681fe
 Envelopes.assignedSpent	8d0c40b5042aa56b
 Envelopes.includesChildren	45e768a213baf2eb

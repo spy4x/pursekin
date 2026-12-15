@@ -2954,6 +2954,7 @@ export default {
   "AssignDialog.assign": "Assign",
   "AssignDialog.sameAs": "Same as {month} ({amount})",
   "Envelopes.assignSame": "Assign the same as {month}",
+  "Envelopes.assignSameCommand": "Assign the same as last month",
   "Envelopes.assignSameFailed": "Last month's amounts could not be assigned. Try again.",
   "Envelopes.moveMoney": "Move money",
   "Envelopes.moveOn": "Move<hidden> money to {name}</hidden>",

@@ -3301,6 +3301,7 @@ export default {
   "AssignDialog.assign": "Affecter",
   "AssignDialog.sameAs": "Comme en {month} ({amount})",
   "Envelopes.assignSame": "Affecter comme en {month}",
+  "Envelopes.assignSameCommand": "Affecter comme le mois dernier",
   "Envelopes.assignSameFailed": "Impossible d’affecter les montants du mois dernier. Réessayez.",
   "Envelopes.moveMoney": "Déplacer de l’argent",
   "Envelopes.moveOn": "Déplacer<hidden> de l’argent vers {name}</hidden>",

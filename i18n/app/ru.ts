@@ -3330,6 +3330,7 @@ export default {
   "AssignDialog.assign": "Распределить",
   "AssignDialog.sameAs": "Как за {month} ({amount})",
   "Envelopes.assignSame": "Распределить как за {month}",
+  "Envelopes.assignSameCommand": "Распределить как в прошлом месяце",
   "Envelopes.assignSameFailed":
     "Не удалось распределить суммы прошлого месяца. Попробуйте ещё раз.",
   "Envelopes.moveMoney": "Переложить деньги",

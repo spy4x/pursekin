@@ -3449,6 +3449,7 @@ export default {
   "AssignDialog.assign": "تخصيص",
   "AssignDialog.sameAs": "كما في {month} ({amount})",
   "Envelopes.assignSame": "تخصيص كما في {month}",
+  "Envelopes.assignSameCommand": "تخصيص كما في الشهر الماضي",
   "Envelopes.assignSameFailed": "تعذّر تخصيص مبالغ الشهر الماضي. حاول مرة أخرى.",
   "Envelopes.moveMoney": "نقل المال",
   "Envelopes.moveOn": "نقل<hidden> المال إلى {name}</hidden>",

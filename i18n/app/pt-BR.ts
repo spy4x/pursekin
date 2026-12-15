@@ -3194,6 +3194,7 @@ export default {
   "AssignDialog.assign": "Atribuir",
   "AssignDialog.sameAs": "Igual a {month} ({amount})",
   "Envelopes.assignSame": "Atribuir o mesmo de {month}",
+  "Envelopes.assignSameCommand": "Atribuir o mesmo do mês passado",
   "Envelopes.assignSameFailed":
     "Não foi possível atribuir os valores do mês passado. Tente de novo.",
   "Envelopes.moveMoney": "Mover dinheiro",

@@ -259,18 +259,21 @@ export function BudgetsView() {
 
   // The palette's commands and keys: Assign money (`a`) while the month takes assignments here,
   // Move money (`m`) while it takes a move, and Change budgeting method for an admin or the owner.
+  // Assign the same as last month joins Assign money while last month has amounts to copy.
   const assignNow = assignable && online.online.value
+  const sameNow = assignNow && (budgets?.lastMonthAssignments?.length ?? 0) > 0
   useEffect(() => {
     if (!groupId || (!assignNow && !movable && !canChangeMethod)) return
     budgetsPageActions.value = {
       ...(assignNow && { assign: () => store.startAssign(null) }),
+      ...(sameNow && { assignSame: () => void assignActions.onAssignSame?.() }),
       ...(movable && { move: () => store.startMove(null) }),
       ...(canChangeMethod && {
         changeMethod: () => navigate(`${GROUP_PATHS.settings(groupId)}?${CHOOSE_METHOD_QUERY}`),
       }),
     }
     return () => budgetsPageActions.value = null
-  }, [groupId, assignNow, movable, canChangeMethod])
+  }, [groupId, assignNow, sameNow, movable, canChangeMethod])
 
   return (
     <BudgetsScreen

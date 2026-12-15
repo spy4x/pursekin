@@ -3118,6 +3118,7 @@ export default {
   "AssignDialog.assign": "Zuweisen",
   "AssignDialog.sameAs": "Wie im {month} ({amount})",
   "Envelopes.assignSame": "Wie im {month} zuweisen",
+  "Envelopes.assignSameCommand": "Wie im Vormonat zuweisen",
   "Envelopes.assignSameFailed":
     "Die Beträge vom Vormonat konnten nicht zugewiesen werden. Versuch es noch einmal.",
   "Envelopes.moveMoney": "Geld verschieben",

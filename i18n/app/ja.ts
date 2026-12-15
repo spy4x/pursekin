@@ -2849,6 +2849,7 @@ export default {
   "AssignDialog.assign": "割り当てる",
   "AssignDialog.sameAs": "{month}と同じ（{amount}）",
   "Envelopes.assignSame": "{month}と同じ額を割り当てる",
+  "Envelopes.assignSameCommand": "先月と同じ額を割り当てる",
   "Envelopes.assignSameFailed": "先月の額を割り当てられませんでした。もう一度お試しください。",
   "Envelopes.moveMoney": "お金を移す",
   "Envelopes.moveOn": "<hidden>{name}に</hidden>お金を移す",
