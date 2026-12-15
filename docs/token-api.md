@@ -321,6 +321,8 @@ Every error carries a `requestId`. Quote it when you ask for help.
 ## Not available yet
 
 - Entries and transfers cannot be read through the API yet.
+- The MCP endpoint has no tools for accounts and categories yet: with the notes off, it offers
+  none.
 - Nothing in Pursekin can be written through the API yet: accounts and categories are read only.
 - Notes cannot be deleted through the API, only listed, read, created and updated.
 - Seed's API covers notes only. A product built on Seed adds its own routes
