@@ -401,8 +401,8 @@ function NewsletterBand({ ticket }: { ticket?: string }): JSX.Element {
 }
 
 /**
- * Up to three posts to read next, then the way back to all of them. It always follows a band (the
- * newsletter or the demo's call to action) whose bottom padding is the one gap between the two.
+ * Up to three posts to read next, then the way back to all of them. It follows the newsletter band,
+ * whose bottom padding is the one gap between the two, or the post body when subscriptions are off.
  */
 function ReadNext({ posts }: { posts: readonly PublicBlogPostSummary[] }): JSX.Element {
   const { t, href } = useSite()

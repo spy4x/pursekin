@@ -692,7 +692,7 @@ describe("a blog post", () => {
     }
   })
 
-  it("names the site, not Seed, in every language's related-feature label (#833)", async () => {
+  it("never names Seed in any language's related-feature label (#833)", async () => {
     for (const language of LANGUAGES) {
       const { default: catalog } = await import(`@i18n/site/${language}.ts`)
       expect(catalog[`Blog.relatedFeature`], language).not.toContain(`Seed`)
