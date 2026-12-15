@@ -3263,6 +3263,12 @@ export default {
   "TransferSpreadsheet.impliedRate":
     "سعر الصرف الضمني (المبلغ المستلم مقابل وحدة واحدة من العملة المرسلة)",
   "TransferSpreadsheet.note": "البيان",
+  "GoalSpreadsheet.name": "الاسم",
+  "GoalSpreadsheet.target": "المبلغ المستهدف",
+  "GoalSpreadsheet.saved": "المدّخر",
+  "GoalSpreadsheet.currency": "العملة",
+  "GoalSpreadsheet.targetDate": "الموعد المستهدف",
+  "GoalSpreadsheet.reached": "تحقّق",
   "GroupSpreadsheets.yes": "نعم",
   "GroupSpreadsheets.no": "لا",
   "NoteSpreadsheet.id": "المعرّف",

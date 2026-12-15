@@ -249,6 +249,7 @@ export default {
     "transactions.csv: Datum, Art, Konto, Kategorie, Oberkategorie, Vermerk, Betrag, Währung, Betrag in Hauptwährung, Hauptwährung, Wechselkurs (1 Einheit der Kontowährung in Hauptwährung), Kursdatum, Kursquelle, Betrag in Kontowährung, Kontowährung, Hinzugefügt von, Tags",
   "FeatureExport.fileTransfers":
     "transfers.csv: Datum, Von Konto, Gesendeter Betrag, Währung des gesendeten Betrags, Auf Konto, Erhaltener Betrag, Währung des erhaltenen Betrags, Effektiver Kurs (erhalten für 1 gesendete Einheit), Vermerk",
+  "FeatureExport.fileGoals": "goals.csv: Name, Zielbetrag, Gespart, Währung, Zieldatum, Erreicht",
   "FeatureExport.code": "Code des Exports lesen",
   "FeatureLanguages.nav": "Sprachen",
   "FeatureLanguages.title": "In neun Sprachen",

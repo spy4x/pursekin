@@ -11,6 +11,7 @@ import { LANGUAGES } from "@domain/identity"
 import { accountPortable } from "@server/accounts/account-portable.ts"
 import { budgetPortable } from "@server/budgets/budget-portable.ts"
 import { categoryPortable } from "@server/categories/category-portable.ts"
+import { goalPortable } from "@server/goals/goal-portable.ts"
 import { transactionPortable } from "@server/transactions/transaction-portable.ts"
 import { transferPortable } from "@server/transfers/transfer-portable.ts"
 import { importCatalog, NAMESPACES, readCatalogs } from "./stamp.ts"
@@ -98,6 +99,7 @@ Deno.test(`i18n site: each Export fact names its CSV file and that file's headin
     [`FeatureExport.fileBudgets`, budgetPortable],
     [`FeatureExport.fileTransactions`, transactionPortable],
     [`FeatureExport.fileTransfers`, transferPortable],
+    [`FeatureExport.fileGoals`, goalPortable],
   ] as const
   const wrong: string[] = []
   for (const language of LANGUAGES) {

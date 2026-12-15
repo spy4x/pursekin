@@ -695,6 +695,12 @@ GoalMessages.name	099f9079ba79b851
 GoalMessages.offline	438df4a3169321ea
 GoalMessages.save	cc848078b96cd17e
 GoalMessages.target	be16815a03988c56
+GoalSpreadsheet.currency	3ac1a9ec4fa7a9fa
+GoalSpreadsheet.name	dcd1d5223f73b3a9
+GoalSpreadsheet.reached	1dfd43176a2c20eb
+GoalSpreadsheet.saved	b5c120b316c237a0
+GoalSpreadsheet.target	978354db0c00fc78
+GoalSpreadsheet.targetDate	834cc86be240611d
 GoalToasts.createdTitle	d9bd625c203b58a2
 GoalToasts.deleted	e67dcb74aa7523f7
 GoalToasts.deletedTitle	b4e670ca0d02ca5b
