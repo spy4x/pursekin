@@ -28,6 +28,7 @@ import { type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
 import { PlanRefusalNotice } from "./plan-refusal.tsx"
+import { MOVE_MONEY_ACTION, moveAction } from "./budget-move.tsx"
 
 /** The assign dialog as the screen draws it: one category's own amount for the month on screen. */
 export interface AssignFormView {
@@ -106,6 +107,8 @@ export interface ReadyToAssignProps {
   monthName: string
   /** Shows "Assign money"; left out when the month cannot be changed here. */
   onAssign?: () => void
+  /** Shows "Move money"; left out when money cannot be moved in the month on screen. */
+  onMove?: () => void
 }
 
 /**
@@ -113,7 +116,9 @@ export interface ReadyToAssignProps {
  * zero it is income not in an envelope yet; at zero everything is assigned; below zero more was
  * assigned than came in, which a warning says with the amount.
  */
-export function ReadyToAssign({ budgets, monthName, onAssign }: ReadyToAssignProps): JSX.Element {
+export function ReadyToAssign(
+  { budgets, monthName, onAssign, onMove }: ReadyToAssignProps,
+): JSX.Element {
   const t = useAppText()
   const money = useMoney(budgets.baseCurrency)
   const ready = budgets.readyToAssign ?? null
@@ -159,16 +164,32 @@ export function ReadyToAssign({ budgets, monthName, onAssign }: ReadyToAssignPro
             </p>
           )}
         </div>
-        {onAssign && (
-          <Button
-            type="button"
-            class="min-h-11 w-full sm:min-h-9 sm:w-auto"
-            onClick={onAssign}
-            data-budget-action={ASSIGN_MONEY_ACTION}
-            data-e2e="envelopes-assign-money"
-          >
-            {t.t(`Envelopes.assignMoney`)}
-          </Button>
+        {(onAssign || onMove) && (
+          <div class="flex flex-col gap-2 sm:flex-row">
+            {onMove && (
+              <Button
+                type="button"
+                variant="secondary"
+                class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+                onClick={onMove}
+                data-budget-action={MOVE_MONEY_ACTION}
+                data-e2e="envelopes-move-money"
+              >
+                {t.t(`Envelopes.moveMoney`)}
+              </Button>
+            )}
+            {onAssign && (
+              <Button
+                type="button"
+                class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+                onClick={onAssign}
+                data-budget-action={ASSIGN_MONEY_ACTION}
+                data-e2e="envelopes-assign-money"
+              >
+                {t.t(`Envelopes.assignMoney`)}
+              </Button>
+            )}
+          </div>
         )}
       </div>
       {ready !== null && ready < 0 && (
@@ -188,6 +209,8 @@ export interface EnvelopeListProps {
   categories: readonly CategoryRow[]
   /** Opens the assign dialog on a row; left out, the rows are read-only. */
   onAssign?: (categoryId: string) => void
+  /** Opens the move dialog on an overspent row as To; left out, no row offers it. */
+  onMove?: (categoryId: string) => void
 }
 
 /**
@@ -195,7 +218,9 @@ export interface EnvelopeListProps {
  * of what was spent from what it got, and what was assigned and spent. Archived categories that
  * still hold money follow, collapsed and read-only.
  */
-export function EnvelopeList({ budgets, named, categories, onAssign }: EnvelopeListProps) {
+export function EnvelopeList(
+  { budgets, named, categories, onAssign, onMove }: EnvelopeListProps,
+) {
   const t = useAppText()
   const money = useMoney(budgets.baseCurrency)
   const rowOf = new Map(budgets.rows.map((row) => [row.categoryId, row]))
@@ -218,6 +243,7 @@ export function EnvelopeList({ budgets, named, categories, onAssign }: EnvelopeL
             row={rowOf.get(category.id)!}
             money={money}
             onAssign={onAssign}
+            onMove={onMove}
           />
         ))}
       </ListCard>
@@ -250,7 +276,7 @@ export function EnvelopeList({ budgets, named, categories, onAssign }: EnvelopeL
  * envelope with every figure at 0 says "Nothing assigned" and has no bar.
  */
 function EnvelopeRow(
-  { category, child, parent, row, money, onAssign }: {
+  { category, child, parent, row, money, onAssign, onMove }: {
     category: CategoryRow
     child: boolean
     /** It has subcategories: its figures include theirs. */
@@ -258,6 +284,7 @@ function EnvelopeRow(
     row: BudgetRow
     money(amount: number): string
     onAssign?: (categoryId: string) => void
+    onMove?: (categoryId: string) => void
   },
 ): JSX.Element {
   const t = useAppText()
@@ -331,6 +358,19 @@ function EnvelopeRow(
           </span>
         )}
       </div>
+      {onMove && over && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          class="min-h-11 shrink-0 sm:min-h-9"
+          onClick={() => onMove(category.id)}
+          data-budget-action={moveAction(category.id)}
+          data-e2e="envelope-move"
+        >
+          <Rich parts={t.parts(`Envelopes.moveOn`, { name })} tags={{ hidden }} />
+        </Button>
+      )}
       {onAssign && (
         <Button
           type="button"
