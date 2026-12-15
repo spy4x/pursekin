@@ -158,6 +158,9 @@ const ON_MAIN: readonly string[] = [
   "2027_01_10_0001_statement_ai_read.sql",
   "2027_01_10_0002_billing_gift_endings.sql",
   "2027_01_10_0003_passkey_backup_eligible.sql",
+  "2027_01_10_0004_file_uploads_cancelled.sql",
+  "2027_01_10_0005_profile_picture_images_backfill.sql",
+  "2027_01_10_0006_operator_tokens.sql",
 ]
 
 // `.no_transaction.sql` is the runner's ending for a statement that cannot run in a transaction.
@@ -201,7 +204,10 @@ export function nameProblems(inTree: readonly string[], onMain: readonly string[
 Deno.test("every migration file is listed, and none sorts before the newest one on main", () => {
   const inTree = [...Deno.readDirSync(MIGRATIONS_DIR)].map((entry) => entry.name)
   expect(inTree.length).toBeGreaterThan(0)
-  expect(nameProblems(inTree, ON_MAIN)).toEqual([])
+  expect(
+    nameProblems(inTree, ON_MAIN),
+    `A new migration sorts after every migration on main (docs/aggregates.md, "Naming a migration"); fix each problem below as it says.`,
+  ).toEqual([])
 })
 
 const A = "2026_10_27_0001_tags.sql"

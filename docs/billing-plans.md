@@ -8,7 +8,7 @@ This page shows how to change a plan, add one, or add a new limit that a plan se
 
 ## The plans
 
-The catalog is `PLANS` in `libs/domain/billing/+lib.ts`:
+The catalog is `PLANS` in `libs/domain/billing/plans.ts`:
 
 | Plan id | Name      | Price                       | Yearly price | Trial | Stripe price                                  |
 | ------- | --------- | --------------------------- | ------------ | ----- | --------------------------------------------- |
@@ -116,7 +116,7 @@ says what it needs, and the plan answers.
 | `budgets`        | no   | yes       | A budget limit is set, envelopes are switched on or money moves between them; removing a limit, switching back to limits, and moving or importing a household's budgets pass on every plan |
 | `maxNotes`       | 0    | no cap    | A note is created, or notes move into the group              |
 | `maxMembers`     | 1    | 6         | An invitation is created or accepted                         |
-| `maxAttachments` | 0    | no cap    | An attachment is signed or confirmed: files of every kind    |
+| `maxAttachments` | 0    | no cap    | An attachment is signed or confirmed, or notes carrying files move into the group: files of every kind |
 | `storageBytes`   | 0    | 10 GiB    | The same: the bytes of those files                           |
 | `maxAccounts`    | 0    | no cap    | An account is created or restored, or imported with a file   |
 | `maxCategories`  | 0    | no cap    | A category is created or unarchived, or imported with a file |
@@ -163,7 +163,7 @@ owner.
 
 ## Add a limit or a feature
 
-1. Add the key to `FeatureKey` or `LimitKey` in `libs/domain/billing/+lib.ts`. TypeScript then asks
+1. Add the key to `FeatureKey` or `LimitKey` in `libs/domain/billing/plans.ts`. TypeScript then asks
    for it in every plan and in `UNLIMITED`.
 2. Give it a refusal message: its wording in `REFUSAL_KEYS` (`libs/ui/plan-refusal.tsx`), and
    those keys in the app's catalogs in `i18n/app/`. TypeScript asks for the entry; without it the

@@ -19,6 +19,7 @@ import { databasePrefix, type NoteEntry, type NotePayload, type NotesCache } fro
 import { type NotesCollection, notesCollection } from "./notes-collection.ts"
 import type { TagEntry, TagPayload, TagsCache } from "./tags-cache.ts"
 import { type TagsCollection, tagsCollection } from "./tags-collection.ts"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { TagItem } from "../state/tags.ts"
 import type { TransactionItem } from "../state/transactions.ts"
 import type {
@@ -35,6 +36,12 @@ import {
   transactionsCollection,
 } from "./transactions-collection.ts"
 import type { Message } from "@ui/message.ts"
+
+/** One notice the offline layer added, with a stable id so dismissing one leaves the others' DOM nodes untouched. */
+export interface OfflineNotice {
+  id: string
+  message: Message
+}
 
 /**
  * The local-data module's entry point (ADR 003). Only `apps/spa/src/modules.ts` imports this
@@ -126,10 +133,10 @@ export interface OfflineLayer {
   /**
    * What the layer did without asking: a tag that will never exist was taken off queued notes or
    * entries.
-   * Each is a key of the `app` catalog with its values; the screen shows it in the person's
-   * language until they dismiss it.
+   * Each has a stable id and a key of the `app` catalog with its values; the screen shows it in
+   * the person's language until they dismiss it.
    */
-  notices: Signal<readonly Message[]>
+  notices: Signal<readonly OfflineNotice[]>
   /** Sends the queue on start, reconnect, visibility and focus, retrying with backoff. */
   runner: SyncRunner
   /**
@@ -287,7 +294,7 @@ export function startOffline(
   })
   const cache = copy.notes
   const tagsCache = copy.tags
-  const notices = signal<readonly Message[]>([])
+  const notices = signal<readonly OfflineNotice[]>([])
   const tagsDefinition = tagsCollection({
     userId,
     cache: tagsCache,
@@ -327,9 +334,17 @@ export function startOffline(
       const entries = children.length - notes
       notices.value = [
         ...notices.value,
-        ...(notes > 0 ? [{ key: `OfflineStatus.tagTakenOff`, values: { count: notes } }] : []),
+        ...(notes > 0
+          ? [{
+            id: uuidV7(),
+            message: { key: `OfflineStatus.tagTakenOff`, values: { count: notes } },
+          }]
+          : []),
         ...(entries > 0
-          ? [{ key: `OfflineStatus.tagTakenOffEntries`, values: { count: entries } }]
+          ? [{
+            id: uuidV7(),
+            message: { key: `OfflineStatus.tagTakenOffEntries`, values: { count: entries } },
+          }]
           : []),
       ]
     },

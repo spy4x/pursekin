@@ -26,10 +26,9 @@ import { createAccountsRoute } from "./routes/accounts.ts"
 import { createCategoriesRoute } from "./routes/categories.ts"
 import { createImportsRoute } from "./routes/imports.ts"
 import { createApiTokensRoute } from "./routes/api-tokens.ts"
-import { mountNotesRoutes } from "./features/notes/switch.ts"
+import { mountFeatureRoutes } from "./features/feature-routes.ts"
 import { createTokenApiRoute } from "./routes/token-api.ts"
 import { tokenApiResources } from "./services/token-api.ts"
-import { createTagsRoute } from "./routes/tags.ts"
 import { createDataExportRoute } from "./routes/data-export.ts"
 import { createPictureRoute } from "./routes/pictures.ts"
 import {
@@ -44,7 +43,12 @@ import { adminModuleRoutes } from "./routes/admin/registry.ts"
 import { createAdminOwnPreferencesRoute } from "./routes/admin/own-preferences.ts"
 import { createAdminBlogUploadTokensRoute } from "./routes/admin/blog-upload-tokens.ts"
 import { createBlogVideosRoute } from "./routes/admin/blog-videos.ts"
-import { createBlogUploadTokens } from "./services/blog-upload-tokens.ts"
+import {
+  type BlogUploadTokensOptions,
+  createBlogUploadTokens,
+} from "./services/blog-upload-tokens.ts"
+import { createOperatorTokens } from "./services/operator-tokens.ts"
+import { createAdminOperatorTokensRoute } from "./routes/admin/operator-tokens.ts"
 import { createBlogVideos } from "./services/blog-videos.ts"
 import { preferencesDefinition } from "@domain/identity"
 import { createApiTokens } from "./services/api-tokens.ts"
@@ -80,7 +84,6 @@ import { listenForInboxNews } from "./services/inbox-news.ts"
 import { listenForPictureStates } from "@server/auth/picture-state.ts"
 import { listenForGroupNews } from "./services/group-news.ts"
 import { groupListCursor } from "./services/group-list-cursor.ts"
-import { noteListCursor } from "./services/note-list-cursor.ts"
 import { activityCursor } from "./services/activity-cursor.ts"
 import { operationRateLimits, operations, realtime } from "./services/realtimeHub.ts"
 import { toRequestError } from "./services/realtime.ts"
@@ -93,7 +96,7 @@ import { readLinkedinExpiry } from "@server/blog/blog-post-linkedin-job.ts"
 import { readCatalogSetup } from "@server/catalog/setup.ts"
 import { createUmamiLinks, DEFAULT_ITEM_PATH, readTrackingSetup } from "@server/catalog/tracking.ts"
 import { readWebsiteStatsSetup } from "./services/website-stats.ts"
-import { createPublicCatalogReads, createPublicCatalogRoute } from "./routes/catalog.ts"
+import { createPublicCatalogReads, mountPublicCatalogRoute } from "./routes/catalog.ts"
 import { createRedisRateLimitStore } from "@spy4x/server/kv"
 import { enqueueEmailCodeMail } from "@server/jobs/email-code-mail.ts"
 import { mailOffWarning, readMailSetup } from "@server/mail/mail.ts"
@@ -309,8 +312,9 @@ const websiteStats = {
 }
 const serverFiles = config.files ? s3ServerFiles(config.files) : FILES_OFF_STORE
 // Blog upload tokens let a script upload a post's video and Short, and nothing else. Their own
-// prefix and table; the hash key is the personal tokens' own.
-const blogUploadTokens = createBlogUploadTokens({
+// prefix and table; the hash key is the personal tokens' own. Operator tokens
+// (docs/operator-access.md) take the same options.
+const scopedTokenOptions = {
   db,
   key: await deriveSecret(config.authPepper, "api-tokens"),
   checkPassword: async (tx, userId, password) =>
@@ -319,8 +323,10 @@ const blogUploadTokens = createBlogUploadTokens({
       : null,
   countPasswordCheck: signIn.countPasswordCheck,
   mayAuditRefusal: tokenRateLimits.refusalAudit,
-  logError: (message, error) => log(message, error),
-})
+  logError: (message: string, error: unknown) => log(message, error),
+} satisfies BlogUploadTokensOptions
+const blogUploadTokens = createBlogUploadTokens(scopedTokenOptions)
+const operatorTokens = createOperatorTokens(scopedTokenOptions)
 // Mounted before the operator area, so these routes answer first and its session gate never runs
 // for them: they take an upload token only. Every other `/admin/blog` path falls through to it.
 app.route(
@@ -370,6 +376,11 @@ app.route(
         passwordLimit: rateLimits.strictByUser,
         tokens: blogUploadTokens,
       }),
+      createAdminOperatorTokensRoute({
+        limit: rateLimits.normal,
+        passwordLimit: rateLimits.strictByUser,
+        tokens: operatorTokens,
+      }),
       createAdminOwnPreferencesRoute({
         limit: rateLimits.normal,
         read: async (userId) =>
@@ -405,15 +416,15 @@ app.route(
   }),
 )
 // Before "/groups": its authentication middleware would otherwise answer for these paths too.
-// Tags stay on with NOTES=false: a product tags its own records without the notes.
-app.route("/groups/:groupId/tags", createTagsRoute({ list: (query) => queryBus.execute(query) }))
-// Off with NOTES=false: no note route is mounted, so their paths answer 404.
-mountNotesRoutes(app, config.notes, {
+// Every aggregate registers its routes from its own folder (`features/feature-routes.ts`), so
+// adding a new aggregate edits nothing here (`docs/aggregates.md`).
+mountFeatureRoutes(app, {
   commandBus,
   queryBus,
-  cursor: noteListCursor,
-  noteCreated: (userId) => signIn.guests.remind(userId, GuestReminderKind.FirstNote),
+  cursorSecret: config.authCookieSecret,
   expectedOrigin,
+  notes: config.notes,
+  remindGuest: (userId, kind) => signIn.guests.remind(userId, kind),
 })
 // The only routes that accept a token, and they accept nothing else. On whatever NOTES says: the
 // resource list (`features/token-api-resources.ts`) leaves the notes' routes out while they are off.
@@ -446,6 +457,7 @@ app.route(
     commit: (command) => commandBus.execute(command),
     options: (command) => commandBus.execute(command),
     undo: (command) => commandBus.execute(command),
+    cancel: (command) => commandBus.execute(command),
     expectedOrigin,
   }),
 )
@@ -599,22 +611,16 @@ app.route(
 // The public website names the contact links in its footer and its structured data.
 app.route("/contact-links", createPublicContactLinksRoute(createPublicContactLinksRead(sql)))
 // The public website shows the catalog's published items, while the catalog is on.
-if (catalogSetup.on) {
-  app.route(
-    "/catalog",
-    createPublicCatalogRoute(
-      createPublicCatalogReads(
-        sql,
-        catalogSetup.settings,
-        serverFiles.read,
-        trackingSetup && {
-          setup: trackingSetup,
-          umami: trackingSetup.umami && createUmamiLinks(trackingSetup.umami),
-        },
-      ),
-    ),
-  )
-}
+mountPublicCatalogRoute(app, catalogSetup, () =>
+  createPublicCatalogReads(
+    sql,
+    catalogSetup.settings,
+    serverFiles.read,
+    trackingSetup && {
+      setup: trackingSetup,
+      umami: trackingSetup.umami && createUmamiLinks(trackingSetup.umami),
+    },
+  ))
 const subscriberRateLimits = createSubscriberRateLimits({
   ...config.rateLimiter,
   store: (keyPrefix) => createRedisRateLimitStore(kv, { keyPrefix }),

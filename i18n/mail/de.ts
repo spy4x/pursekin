@@ -161,6 +161,7 @@ export default {
   "StarterCategory.salary": "Gehalt",
   "StarterCategory.interest": "Zinsen",
   "StarterCategory.otherIncome": "Sonstige Einnahmen",
+  "SubscriberIssue.inShort": "Kurz gesagt",
   "WeeklyDigestMail.subject": "Deine Woche in deinen Gruppen",
   "WeeklyDigestMail.intro":
     "Das haben andere seit deiner letzten Zusammenfassung in deinen Gruppen bei {host} gemacht.",

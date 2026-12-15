@@ -162,6 +162,7 @@ export default {
   "StarterCategory.salary": "Зарплата",
   "StarterCategory.interest": "Проценты",
   "StarterCategory.otherIncome": "Прочие доходы",
+  "SubscriberIssue.inShort": "Коротко",
   "WeeklyDigestMail.subject": "Ваша неделя в группах",
   "WeeklyDigestMail.intro": "Вот что сделали другие в ваших группах на {host} с прошлой сводки.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",

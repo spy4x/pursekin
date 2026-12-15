@@ -126,6 +126,7 @@ export default {
   "StarterCategory.salary": "工资",
   "StarterCategory.interest": "利息",
   "StarterCategory.otherIncome": "其他收入",
+  "SubscriberIssue.inShort": "简而言之",
   "WeeklyDigestMail.subject": "你的群组本周动态",
   "WeeklyDigestMail.intro": "自上次摘要以来，其他成员在你 {host} 上的群组里做了这些事。",
   "WeeklyDigestMail.group": "<strong>{group}</strong>：{changes}。",

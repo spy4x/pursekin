@@ -262,6 +262,7 @@ import { goalUpdateHandler } from "@api/cqrs/command-handlers/goal-update.ts"
 import { goalDeleteHandler } from "@api/cqrs/command-handlers/goal-delete.ts"
 import { goalListHandler } from "@api/cqrs/query-handlers/goal-list.ts"
 import {
+  ImportCancelCommand,
   ImportCheckQuery,
   ImportCommitCommand,
   ImportCreateCommand,
@@ -271,6 +272,7 @@ import {
   ImportUndoCommand,
 } from "@domain/imports"
 import {
+  importCancelHandler,
   importCommitHandler,
   importCreateHandler,
   importOptionsHandler,
@@ -467,6 +469,7 @@ commandBus.register(ImportCommitCommand, importCommitHandler)
 commandBus.register(ImportOptionsCommand, importOptionsHandler)
 commandBus.register(ImportUndoCommand, importUndoHandler)
 commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
+commandBus.register(ImportCancelCommand, importCancelHandler)
 queryBus.register(ImportGetQuery, importGetHandler)
 queryBus.register(ImportListQuery, importListHandler)
 queryBus.register(ImportCheckQuery, importCheckHandler)

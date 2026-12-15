@@ -6,9 +6,12 @@ import {
   readHouseholdSettings,
   readHouseholdSettingsView,
 } from "@domain/money"
-import { appText } from "../i18n.ts"
+import { languages } from "../i18n.ts"
 import { callCommand, callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
 import { READ_KEYS } from "./read-keys.ts"
+
+/** The message of `key` in the `app` catalog, in the language the page shows now. */
+const appText = (key: string) => languages.translator.peek().t(key)
 
 /** What the settings store needs from the outside. Injected so tests need no socket. */
 export interface HouseholdSettingsDependencies {

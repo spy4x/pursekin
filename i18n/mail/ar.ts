@@ -164,6 +164,7 @@ export default {
   "StarterCategory.salary": "الراتب",
   "StarterCategory.interest": "الفوائد",
   "StarterCategory.otherIncome": "دخل آخر",
+  "SubscriberIssue.inShort": "باختصار",
   "WeeklyDigestMail.subject": "أسبوعك في مجموعاتك",
   "WeeklyDigestMail.intro": "إليك ما فعله الآخرون في مجموعاتك على {host} منذ ملخّصك الأخير.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
