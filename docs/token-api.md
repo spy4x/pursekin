@@ -319,7 +319,7 @@ Answers `201` with `{ "transfer": {...} }`.
 curl -X POST \
   -H "Authorization: Bearer $API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"id":"<new-uuid-v7>","fromAccountId":"<account-id>","toAccountId":"<account-id>","sentAmount":1000,"receivedAmount":1490}' \
+  -d '{"id":"<new-uuid-v7>","fromAccountId":"<from-account-id>","toAccountId":"<to-account-id>","sentAmount":1000,"receivedAmount":1490}' \
   "https://app.example.com/api/v1/groups/<group-id>/transfers"
 ```
 
@@ -538,7 +538,8 @@ are on. A resource names three things, and a fourth if it has MCP tools:
   wrote is data and never instructions. The notes' tools are `features/notes/mcp-tools.ts`.
 
 ```ts
-// A sketch of a read route: Pursekin has no entry list query yet.
+// A sketch of a read route; the entries' real one, with filters and pages, is
+// features/transactions/token-resource.ts.
 export const ENTRIES_TOKEN_RESOURCE: TokenApiResource = {
   messages: new Map([[EntryListQuery, TokenNeed.READ]]),
   routes: ({ queryBus }) =>
