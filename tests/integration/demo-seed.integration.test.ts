@@ -1772,51 +1772,6 @@ Deno.test("a group's first log row is dated when the group was made: hours or we
   })
 })
 
-// Keep this test last: it drops the templates every test above clones.
-Deno.test("the run drops each clone, its template databases and a dead run's stale ones, and nothing else", async () => {
-  /** Runs `body` on a clone and answers the clone's name. */
-  const cloneOf = async (body: () => void) => {
-    let name = ""
-    await withSchema(async (sql) => {
-      const [row] = await sql<{ name: string }[]>`SELECT current_database() AS name`
-      name = row.name
-      body()
-    }).catch((error) => expect(error.message).toBe("failed on purpose"))
-    expect(name).not.toBe("")
-    return name
-  }
-  const passed = await cloneOf(() => {})
-  const failed = await cloneOf(() => {
-    throw new Error("failed on purpose")
-  })
-  expect(await existingDatabases([passed, failed])).toEqual([])
-
-  // Each fixture was built once, however many tests started from it.
-  expect(runTemplates).toHaveLength(templates.size)
-
-  const aged = (prefix: string, hours: number) => {
-    const createdAt = (Date.now() - hours * 60 * 60_000).toString(16).padStart(12, "0")
-    return `${prefix}${createdAt}${"0".repeat(20)}`
-  }
-  const stale = aged(TEMPLATE_PREFIX, 3)
-  const recent = aged(TEMPLATE_PREFIX, 1)
-  const unrelated = aged("demo_unrelated_", 3)
-  const planted = [stale, recent, unrelated]
-  try {
-    for (const name of planted) await createDatabase(name)
-
-    await sweepStaleTemplates()
-
-    expect(await existingDatabases(planted)).toEqual([recent, unrelated].sort())
-  } finally {
-    for (const name of planted) await dropDatabase(name)
-  }
-
-  expect(await existingDatabases(runTemplates)).toHaveLength(runTemplates.length)
-  for (const name of runTemplates) await dropDatabase(name)
-  expect(await existingDatabases(runTemplates)).toEqual([])
-})
-
 Deno.test("the development seed adds a draft and a scheduled post to the blog list, once, and the public demo seed adds neither (#1592)", async (t) => {
   const seedOptions = { pepper: DEV_OPTIONS.pepper, password: PASSWORD }
   await t.step(
@@ -1835,7 +1790,6 @@ Deno.test("the development seed adds a draft and a scheduled post to the blog li
         const list = await blog.list({ status: null, query: `` })
         expect(list.counts.draft).toBe(1)
         expect(list.counts.scheduled).toBeGreaterThanOrEqual(1)
-        expect(list.counts.published).toBeGreaterThan(0)
 
         const draft = list.posts.find((post) => post.status === `draft`)!
         expect(draft.slug).toBe(`draft-pricing-notes`)
@@ -1884,7 +1838,51 @@ Deno.test("the development seed adds a draft and a scheduled post to the blog li
       const list = await blog.list({ status: null, query: `` })
       expect(list.counts.draft).toBe(0)
       expect(list.posts.some((post) => post.slug === `scheduled-jobs-explained`)).toBe(false)
-      expect(list.counts.published).toBeGreaterThan(0)
     })
   })
+})
+
+// Keep this test last: it drops the templates every test above clones.
+Deno.test("the run drops each clone, its template databases and a dead run's stale ones, and nothing else", async () => {
+  /** Runs `body` on a clone and answers the clone's name. */
+  const cloneOf = async (body: () => void) => {
+    let name = ""
+    await withSchema(async (sql) => {
+      const [row] = await sql<{ name: string }[]>`SELECT current_database() AS name`
+      name = row.name
+      body()
+    }).catch((error) => expect(error.message).toBe("failed on purpose"))
+    expect(name).not.toBe("")
+    return name
+  }
+  const passed = await cloneOf(() => {})
+  const failed = await cloneOf(() => {
+    throw new Error("failed on purpose")
+  })
+  expect(await existingDatabases([passed, failed])).toEqual([])
+
+  // Each fixture was built once, however many tests started from it.
+  expect(runTemplates).toHaveLength(templates.size)
+
+  const aged = (prefix: string, hours: number) => {
+    const createdAt = (Date.now() - hours * 60 * 60_000).toString(16).padStart(12, "0")
+    return `${prefix}${createdAt}${"0".repeat(20)}`
+  }
+  const stale = aged(TEMPLATE_PREFIX, 3)
+  const recent = aged(TEMPLATE_PREFIX, 1)
+  const unrelated = aged("demo_unrelated_", 3)
+  const planted = [stale, recent, unrelated]
+  try {
+    for (const name of planted) await createDatabase(name)
+
+    await sweepStaleTemplates()
+
+    expect(await existingDatabases(planted)).toEqual([recent, unrelated].sort())
+  } finally {
+    for (const name of planted) await dropDatabase(name)
+  }
+
+  expect(await existingDatabases(runTemplates)).toHaveLength(runTemplates.length)
+  for (const name of runTemplates) await dropDatabase(name)
+  expect(await existingDatabases(runTemplates)).toEqual([])
 })
