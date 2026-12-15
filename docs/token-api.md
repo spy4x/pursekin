@@ -634,3 +634,9 @@ Then add `ENTRIES_TOKEN_RESOURCE` to the array `createTokenApiResources` returns
 routes in this page's sections above. A write route sends a command the same way, with
 `idempotencyKey: c.req.header("idempotency-key")`: the entries' create is
 `features/transactions/token-resource.ts`.
+
+This file is the text of the website's page `/docs/api` (`apps/mpa/routes/[[lang]]/docs/api.tsx`),
+the page a product extends. Once its sections document the product's routes, make `apiDocsOn` in
+`libs/ui/progressive.tsx` return true for them: that shows the page, its footer and docs-index
+links, and the token screens' link to it. Until then, with the notes off, the page answers 404 and
+the token screens show no docs link.

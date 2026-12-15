@@ -1559,9 +1559,10 @@ export default {
     "ファイルのリクエストは1日1回までです。明日の{time}以降にもう一度お試しください。",
   "ProfileNotifications.emptyTitle": "まだデバイスがありません",
   "ProfileNotifications.emptyText": "このブラウザを追加すると、ここで通知を受け取れます。",
-  "ProfileNotifications.device": "デバイス{id}",
+  "ProfileNotifications.unknownDevice": "不明なデバイス",
+  "ProfileNotifications.thisDevice": "このデバイス",
   "ProfileNotifications.added": "{date}に追加",
-  "ProfileNotifications.remove": "<hidden>デバイス{id}を</hidden>削除",
+  "ProfileNotifications.remove": "<hidden>{date}に追加した{device}を</hidden>削除",
   "ProfileNotifications.working": "処理しています…",
   "ProfileNotifications.add": "このデバイスを追加",
   "ProfilePicture.network":
@@ -2192,9 +2193,9 @@ export default {
   "AccountDelete.blocked":
     "他の人がまだ使っている、または料金を支払っているグループのオーナーになっています。それぞれのグループを先に整理してから、ここに戻ってください。",
   "AuthScreen.demoNote":
-    "これはサンプルデータ入りの公開デモです。データは毎晩消去されるので、本当の情報は入力しないでください。新しいアカウントには、自由に試せるサンプルの世帯が入っています。",
+    "これはサンプルデータ入りの公開デモです。データは毎晩消去されるので、本当の情報は入力しないでください。新しいアカウントには、自由に試せるサンプルの世帯が入っています。デモの管理画面も公開されているため、毎晩のリセットまでは、ほかの訪問者もあなたのメールアドレスとIPアドレスを見られます。",
   "AuthScreen.demoGuestNote":
-    "これはサンプルデータ入りの公開デモです。データは毎晩消去されるので、本当の情報は入力しないでください。ゲストかどうかにかかわらず、新しいアカウントにはすべて、自由に試せるサンプルの世帯が入っています。",
+    "これはサンプルデータ入りの公開デモです。データは毎晩消去されるので、本当の情報は入力しないでください。ゲストかどうかにかかわらず、新しいアカウントにはすべて、自由に試せるサンプルの世帯が入っています。デモの管理画面も公開されているため、毎晩のリセットまでは、ほかの訪問者もあなたのメールアドレスとIPアドレスを見られます。",
   "AuthScreen.tryFirst": "まずはアプリを試すか、メールアドレスで新規登録してください。",
   "AuthScreen.invitedTitle": "グループに招待されています",
   "AuthScreen.invitedSignIn": "ログインして招待を確認し、参加してください。",

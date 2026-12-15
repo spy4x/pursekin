@@ -383,6 +383,7 @@ function Editor(props: Shown): JSX.Element {
                     max={TRANSACTION_AMOUNT_MAX}
                     placeholder="0"
                     invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                    tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                     rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}
                     decimalsMessage={(decimals) =>
                       decimals === 0
@@ -437,6 +438,7 @@ function Editor(props: Shown): JSX.Element {
                       max={TRANSACTION_AMOUNT_MAX}
                       required={errors.noRate}
                       invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                      tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                       rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}
                       decimalsMessage={(decimals) =>
                         decimals === 0

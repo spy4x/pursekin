@@ -264,8 +264,8 @@ AuthScreen.codeTitle	62fd9988e2dff052
 AuthScreen.continue	31fbef162594de01
 AuthScreen.continueWith	9fa94be7fa6aace0
 AuthScreen.createAccount	798ca2ce18bf2038
-AuthScreen.demoGuestNote	a8a26b9f519ef870
-AuthScreen.demoNote	f5b8f7a7e91d3ac9
+AuthScreen.demoGuestNote	ceffb867e9c49636
+AuthScreen.demoNote	ff8eaa80de9212a5
 AuthScreen.email	969ccbd3cf6300ec
 AuthScreen.emailSignInCode	d6687d2b32178d9e
 AuthScreen.emailSignUpCode	58bd5a1e69ade1ae
@@ -1995,10 +1995,11 @@ ProfileExport.tooSoonToday	c3e44b30406abf08
 ProfileExport.tooSoonTomorrow	12da6ec6f795feb5
 ProfileNotifications.add	c93a44d199356aad
 ProfileNotifications.added	e7bbba62018aab28
-ProfileNotifications.device	ad238a22715728fe
 ProfileNotifications.emptyText	0301438ad17e5041
 ProfileNotifications.emptyTitle	a149f2bd8b577c4e
-ProfileNotifications.remove	5dd08a1cfe66554e
+ProfileNotifications.remove	1254fcdc1ec3cbd7
+ProfileNotifications.thisDevice	d052579c6a317b1b
+ProfileNotifications.unknownDevice	06c4a77e4b3ef024
 ProfileNotifications.working	5474eef8d0f179c7
 ProfilePicture.budget	9b455731cd0b4415
 ProfilePicture.changeHidden	e2db8e13c8892423

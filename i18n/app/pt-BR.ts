@@ -1783,9 +1783,10 @@ export default {
     "Você pode pedir um arquivo por dia. Tente de novo amanhã, depois das {time}.",
   "ProfileNotifications.emptyTitle": "Nenhum dispositivo ainda",
   "ProfileNotifications.emptyText": "Adicione este navegador para receber notificações nele.",
-  "ProfileNotifications.device": "Dispositivo {id}",
+  "ProfileNotifications.unknownDevice": "Dispositivo desconhecido",
+  "ProfileNotifications.thisDevice": "Este dispositivo",
   "ProfileNotifications.added": "Adicionado em {date}",
-  "ProfileNotifications.remove": "Remover<hidden> dispositivo {id}</hidden>",
+  "ProfileNotifications.remove": "Remover<hidden> {device}, adicionado em {date}</hidden>",
   "ProfileNotifications.working": "Aguarde…",
   "ProfileNotifications.add": "Adicionar este dispositivo",
   "ProfilePicture.network":
@@ -2473,9 +2474,9 @@ export default {
   "AccountDelete.blocked":
     "Você é dono de grupos que outras pessoas ainda usam ou pagam. Resolva cada um deles primeiro e depois volte aqui.",
   "AuthScreen.demoNote":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Contas de usuário novas já começam com famílias de exemplo para explorar.",
+    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Contas de usuário novas já começam com famílias de exemplo para explorar. O painel de administração da demonstração também é público, então até a limpeza da noite outros visitantes podem ver seu e-mail e seu endereço IP.",
   "AuthScreen.demoGuestNote":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Toda conta de usuário nova, de visitante ou não, já começa com famílias de exemplo para explorar.",
+    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Toda conta de usuário nova, de visitante ou não, já começa com famílias de exemplo para explorar. O painel de administração da demonstração também é público, então até a limpeza da noite outros visitantes podem ver seu e-mail e seu endereço IP.",
   "AuthScreen.tryFirst": "Experimente o app primeiro ou crie uma conta com seu e-mail.",
   "AuthScreen.invitedTitle": "Você foi convidado para um grupo",
   "AuthScreen.invitedSignIn": "Entre para ver o convite e participar.",

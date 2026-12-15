@@ -1794,9 +1794,10 @@ export default {
     "Puedes solicitar un archivo al día. Vuelve a intentarlo mañana después de las {time}.",
   "ProfileNotifications.emptyTitle": "Todavía no hay dispositivos",
   "ProfileNotifications.emptyText": "Añade este navegador para recibir notificaciones en él.",
-  "ProfileNotifications.device": "Dispositivo {id}",
+  "ProfileNotifications.unknownDevice": "Dispositivo desconocido",
+  "ProfileNotifications.thisDevice": "Este dispositivo",
   "ProfileNotifications.added": "Añadido el {date}",
-  "ProfileNotifications.remove": "Quitar<hidden> el dispositivo {id}</hidden>",
+  "ProfileNotifications.remove": "Quitar<hidden> {device}, añadido el {date}</hidden>",
   "ProfileNotifications.working": "Un momento…",
   "ProfileNotifications.add": "Añadir este dispositivo",
   "ProfilePicture.network": "No se pudo subir tu foto. Revisa tu conexión y vuelve a intentarlo.",
@@ -2491,9 +2492,9 @@ export default {
   "AccountDelete.blocked":
     "Tienes grupos que otras personas todavía usan o pagan. Resuelve cada uno primero y luego vuelve.",
   "AuthScreen.demoNote":
-    "Esta es una demo pública con datos de ejemplo. Se borra cada noche, así que no introduzcas nada real. Las cuentas de usuario nuevas empiezan con hogares de ejemplo para explorar.",
+    "Esta es una demo pública con datos de ejemplo. Se borra cada noche, así que no introduzcas nada real. Las cuentas de usuario nuevas empiezan con hogares de ejemplo para explorar. El panel de administración de la demo también es público, así que otros visitantes pueden ver tu correo electrónico y tu dirección IP hasta el reinicio de la noche.",
   "AuthScreen.demoGuestNote":
-    "Esta es una demo pública con datos de ejemplo. Se borra cada noche, así que no introduzcas nada real. Todas las cuentas de usuario nuevas, de invitado o no, empiezan con hogares de ejemplo para explorar.",
+    "Esta es una demo pública con datos de ejemplo. Se borra cada noche, así que no introduzcas nada real. Todas las cuentas de usuario nuevas, de invitado o no, empiezan con hogares de ejemplo para explorar. El panel de administración de la demo también es público, así que otros visitantes pueden ver tu correo electrónico y tu dirección IP hasta el reinicio de la noche.",
   "AuthScreen.tryFirst": "Prueba la app primero o regístrate con tu correo electrónico.",
   "AuthScreen.invitedTitle": "Te invitaron a un grupo",
   "AuthScreen.invitedSignIn": "Inicia sesión para ver la invitación y unirte.",

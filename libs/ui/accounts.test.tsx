@@ -274,7 +274,7 @@ describe("AccountEditorScreen", () => {
     await type(BALANCE, "90071992.54740992")
 
     expect(seen.map((value) => value.startingBalance)).toEqual([Number.MAX_SAFE_INTEGER])
-    expect(find(BALANCE_STATUS).textContent).toBe("Type an amount, like 12.34.")
+    expect(find(BALANCE_STATUS).textContent).toBe("This amount is too large.")
   })
 
   /** The codes the open currency picker lists for `query`. */

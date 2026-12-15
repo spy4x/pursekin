@@ -122,6 +122,7 @@ export function BudgetDialog(
                   max={BUDGET_AMOUNT_MAX}
                   placeholder="0"
                   invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                  tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                   rangeMessage={() => t.t(`BudgetDialog.amountRange`)}
                   decimalsMessage={(count) =>
                     count === 0

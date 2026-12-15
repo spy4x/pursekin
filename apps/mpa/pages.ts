@@ -3,7 +3,7 @@ import { FEATURES_HEAD, FEATURES_UPDATED } from "./routes/[[lang]]/features.tsx"
 import { HOME_HEAD, HOME_UPDATED } from "./routes/index.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
-import { SUBSCRIBE_HEAD, SUBSCRIBE_UPDATED } from "./subscribers.tsx"
+import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
 import { CHANGELOG, CHANGELOG_PATH } from "./changelog.ts"
 import { DOC_SLUGS, DOCS_PATH, readDoc } from "./docs-site.ts"
 import { CHANGELOG_HEAD } from "./routes/[[lang]]/changelog.tsx"
@@ -15,15 +15,24 @@ import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED } from "./alternat
 import { ALTERNATIVES } from "./alternatives-data.ts"
 import { ALTERNATIVES_HEAD } from "./routes/[[lang]]/alternatives/index.tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
-import { FORM_ACTIONS } from "@ui/progressive.tsx"
+import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
+import type { Translator } from "@spy4x/platform/universal/i18n"
+
+/** A page's title and description. */
+interface PageHead {
+  title: string
+  description: string
+}
 
 /** One public page, as `sitemap.xml` and `llms.txt` describe it. */
 export interface SitePage {
   path: string
-  /** The page's `<title>`, taken from its head. */
+  /** The page's English `<title>`, taken from its head. */
   title: string
-  /** The page's meta description, taken from its head. */
+  /** The page's English meta description, taken from its head. */
   description: string
+  /** The page's head in the language of `t`; only a page that is translated has one. */
+  headIn?: (t: Translator<string>) => PageHead
   /**
    * The day the page's content last changed, `YYYY-MM-DD`: the sitemap's `lastmod`. Set by hand
    * when the content changes, never the build date: a date that changes on every deploy tells a
@@ -37,14 +46,19 @@ export interface SitePage {
   oneLanguage?: boolean
 }
 
-/** A page entry from its head, so the title and description are written once, on the page. */
+/**
+ * A page entry from its head, so the title and description are written once, on the page. A
+ * translated page passes its head function, a page that is English everywhere its English head.
+ */
 function sitePage(
   path: string,
-  head: { title: string; description: string },
+  head: PageHead | ((t: Translator<string>) => PageHead),
   updated: string,
   oneLanguage?: boolean,
 ): SitePage {
-  return { path, title: head.title, description: head.description, updated, oneLanguage }
+  const headIn = typeof head === `function` ? head : undefined
+  const { title, description } = headIn?.(siteEnglishText()) ?? head as PageHead
+  return { path, title, description, headIn, updated, oneLanguage }
 }
 
 /**
@@ -112,17 +126,17 @@ export const SITE_PAGES: readonly SitePage[] = [
   sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),
   ...DOC_PAGES,
   sitePage(CHANGELOG_PATH, CHANGELOG_HEAD, day(CHANGELOG.entries[0]?.date), true),
-  sitePage(`/subscribe`, SUBSCRIBE_HEAD, SUBSCRIBE_UPDATED),
+  sitePage(`/subscribe`, subscribeHead, SUBSCRIBE_UPDATED),
   sitePage(`/privacy`, PRIVACY_HEAD, PRIVACY_HEAD.updated, true),
   sitePage(`/terms`, TERMS_HEAD, TERMS_HEAD.updated, true),
 ]
 
 /**
  * The pages a visitor can open now: {@link SITE_PAGES} without the newsletter page while
- * subscriptions are off, and without the API reference while the notes are off.
+ * subscriptions are off, and without the API reference while it has no content (`apiDocsOn`).
  */
 export function livePages(flags: { newsletter: boolean; notes: boolean }): readonly SitePage[] {
   return SITE_PAGES
     .filter(({ path }) => flags.newsletter || path !== FORM_ACTIONS.subscribe)
-    .filter(({ path }) => flags.notes || path !== API_DOCS_PATH)
+    .filter(({ path }) => apiDocsOn(flags.notes) || path !== API_DOCS_PATH)
 }

@@ -1839,9 +1839,10 @@ export default {
     "Vous pouvez demander un fichier par jour. Réessayez demain après {time}.",
   "ProfileNotifications.emptyTitle": "Aucun appareil pour l’instant",
   "ProfileNotifications.emptyText": "Ajoutez ce navigateur pour y recevoir des notifications.",
-  "ProfileNotifications.device": "Appareil {id}",
+  "ProfileNotifications.unknownDevice": "Appareil inconnu",
+  "ProfileNotifications.thisDevice": "Cet appareil",
   "ProfileNotifications.added": "Ajouté {date}",
-  "ProfileNotifications.remove": "Retirer<hidden> l’appareil {id}</hidden>",
+  "ProfileNotifications.remove": "Retirer<hidden> {device}, ajouté {date}</hidden>",
   "ProfileNotifications.working": "En cours…",
   "ProfileNotifications.add": "Ajouter cet appareil",
   "ProfilePicture.network":
@@ -2549,9 +2550,9 @@ export default {
   "AccountDelete.blocked":
     "Vous êtes propriétaire de groupes que d’autres personnes utilisent ou paient encore. Réglez d’abord la situation de chacun, puis revenez.",
   "AuthScreen.demoNote":
-    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Les nouveaux comptes utilisateurs démarrent avec des foyers d’exemple à explorer.",
+    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Les nouveaux comptes utilisateurs démarrent avec des foyers d’exemple à explorer. Le panneau d’administration de la démo est public lui aussi, donc jusqu’à la réinitialisation de la nuit, les autres visiteurs peuvent voir votre adresse e-mail et votre adresse IP.",
   "AuthScreen.demoGuestNote":
-    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Chaque nouveau compte utilisateur, invité ou non, démarre avec des foyers d’exemple à explorer.",
+    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Chaque nouveau compte utilisateur, invité ou non, démarre avec des foyers d’exemple à explorer. Le panneau d’administration de la démo est public lui aussi, donc jusqu’à la réinitialisation de la nuit, les autres visiteurs peuvent voir votre adresse e-mail et votre adresse IP.",
   "AuthScreen.tryFirst":
     "Essayez d’abord l’application, ou créez un compte avec votre adresse e-mail.",
   "AuthScreen.invitedTitle": "Vous êtes invité dans un groupe",

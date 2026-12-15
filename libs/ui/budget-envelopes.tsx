@@ -546,6 +546,7 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
                   max={BUDGET_AMOUNT_MAX}
                   placeholder="0"
                   invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                  tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                   rangeMessage={() => t.t(`AssignDialog.amountRange`)}
                   decimalsMessage={(count) =>
                     count === 0

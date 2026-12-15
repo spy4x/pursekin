@@ -228,6 +228,7 @@ export function rateLine(
 function amountMessages(t: Translator<string>, currency: string) {
   return {
     invalidMessage: t.t(`AccountEditor.amountInvalid`),
+    tooLargeMessage: t.t(`AccountEditor.amountTooLarge`),
     rangeMessage: () => t.t(`AccountEditor.amountTooLarge`),
     decimalsMessage: (decimals: number) =>
       decimals === 0

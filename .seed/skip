@@ -103,3 +103,11 @@ apps/worker/demo/fake-types.ts
 apps/mpa/islands/site-search.test.ts
 tests/integration/spa-off-sessions.integration.test.ts
 infra/scripts/blog-social.test.ts
+libs/server/db/migrations/2027_01_02_0001_post_video_sends.sql
+libs/server/db/migrations/2027_01_03_0001_admin_billing_claim_token.sql
+libs/server/db/migrations/2027_01_04_0001_push_device_name.sql
+apps/mpa/error-page.tsx
+apps/mpa/error-page.test.ts
+apps/mpa/compare-posts.test.ts
+apps/mpa/islands/search-the-site.tsx
+e2e/mpa/not-found.mpa.ts

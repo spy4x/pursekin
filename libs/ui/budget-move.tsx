@@ -197,6 +197,7 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
                 max={BUDGET_AMOUNT_MAX}
                 placeholder="0"
                 invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                 rangeMessage={() => t.t(`MoveDialog.amountAboveZero`)}
                 decimalsMessage={(count) =>
                   count === 0

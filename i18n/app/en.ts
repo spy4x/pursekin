@@ -1701,9 +1701,10 @@ export default {
     "You can request one file a day. Try again after {time} tomorrow.",
   "ProfileNotifications.emptyTitle": "No devices yet",
   "ProfileNotifications.emptyText": "Add this browser to get notifications on it.",
-  "ProfileNotifications.device": "Device {id}",
+  "ProfileNotifications.unknownDevice": "Unknown device",
+  "ProfileNotifications.thisDevice": "This device",
   "ProfileNotifications.added": "Added {date}",
-  "ProfileNotifications.remove": "Remove<hidden> device {id}</hidden>",
+  "ProfileNotifications.remove": "Remove<hidden> {device}, added {date}</hidden>",
   "ProfileNotifications.working": "Working…",
   "ProfileNotifications.add": "Add this device",
   "ProfilePicture.network": "Could not upload your picture. Check your connection and try again.",
@@ -2592,9 +2593,9 @@ export default {
   "AccountDelete.blocked":
     "You own groups that other people still use or pay for. Sort out each one first, then come back.",
   "AuthScreen.demoNote":
-    "This is a public demo with sample data. It's wiped every night, so don't enter anything real. New accounts start with sample households to explore.",
+    "This is a public demo with sample data. It's wiped every night, so don't enter anything real. New accounts start with sample households to explore. The demo's admin panel is public too, so other visitors can see your email address and IP address until the nightly reset.",
   "AuthScreen.demoGuestNote":
-    "This is a public demo with sample data. It's wiped every night, so don't enter anything real. Every new account, guest or not, starts with sample households to explore.",
+    "This is a public demo with sample data. It's wiped every night, so don't enter anything real. Every new account, guest or not, starts with sample households to explore. The demo's admin panel is public too, so other visitors can see your email address and IP address until the nightly reset.",
   "AuthScreen.tryFirst": "Try the app first, or sign up with your email.",
   "AuthScreen.invitedTitle": "You're invited to a group",
   "AuthScreen.invitedSignIn": "Sign in to see the invitation and join.",
