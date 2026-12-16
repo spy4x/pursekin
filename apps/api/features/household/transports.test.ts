@@ -373,6 +373,22 @@ for (const [via, open] of TRANSPORTS) {
       editor.shutdown()
     })
 
+    it("saves only the actor's own choice, even when the command somehow names another member", async () => {
+      const groups: GroupRoleLookup = { roleOf: () => Promise.resolve(GroupRole.VIEWER) }
+      const billReminders = new MemoryBillReminders(groups)
+      const handler = createHouseholdSetBillReminderHandler({
+        settings: new MemoryHouseholdSettings(groups),
+        billReminders,
+        rates: memoryRates([], [], []),
+        groups,
+        ai: null,
+      })
+      await handler({
+        data: { groupId, daysBefore: 1, userId: OWNER, actor: { userId: VIEWER } },
+      } as unknown as Parameters<typeof handler>[0])
+      expect([...billReminders.saved.keys()]).toEqual([`${groupId}:${VIEWER}`])
+    })
+
     it("refuses to name another member: the request holds no member to name", async () => {
       const s = stack()
       const as = open(s, VIEWER)
