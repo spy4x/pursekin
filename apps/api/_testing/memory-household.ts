@@ -1,5 +1,6 @@
 import {
   assertCanChangeHouseholdSettings,
+  type BillReminder,
   type BillReminderDays,
   type BillReminderRepository,
   type CoinPrice,
@@ -47,25 +48,33 @@ export class MemoryHouseholdSettings implements HouseholdSettingsRepository {
 
 /**
  * Bill reminder choices in memory. Like the Postgres one, a save for a user who is no member writes
- * nothing and answers `false`.
+ * nothing and answers `null`.
  */
 export class MemoryBillReminders implements BillReminderRepository {
-  readonly saved = new Map<string, BillReminderDays>()
+  readonly saved = new Map<string, BillReminder>()
 
   constructor(private readonly groups: GroupRoleLookup) {}
 
-  get(groupId: string, userId: number): Promise<BillReminderDays | null> {
-    return Promise.resolve(this.saved.get(`${groupId}:${userId}`) ?? null)
+  get(groupId: string, userId: number): Promise<BillReminder> {
+    return Promise.resolve(
+      this.saved.get(`${groupId}:${userId}`) ?? { daysBefore: null, email: false },
+    )
   }
 
-  async set(groupId: string, userId: number, daysBefore: BillReminderDays | null) {
+  async set(
+    groupId: string,
+    userId: number,
+    { daysBefore, email }: { daysBefore: BillReminderDays | null; email?: boolean },
+  ) {
+    const key = `${groupId}:${userId}`
     if (daysBefore === null) {
-      this.saved.delete(`${groupId}:${userId}`)
-      return true
+      this.saved.delete(key)
+      return { daysBefore: null, email: false }
     }
-    if ((await this.groups.roleOf(groupId, userId)) === null) return false
-    this.saved.set(`${groupId}:${userId}`, daysBefore)
-    return true
+    if ((await this.groups.roleOf(groupId, userId)) === null) return null
+    const saved = { daysBefore, email: email ?? this.saved.get(key)?.email ?? false }
+    this.saved.set(key, saved)
+    return saved
   }
 }
 

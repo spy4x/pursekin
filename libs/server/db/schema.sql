@@ -2027,13 +2027,15 @@ CREATE INDEX idx_recurring_rules_created_by ON recurring_rules (created_by_user_
 CREATE INDEX idx_recurring_rules_updated_by ON recurring_rules (updated_by_user_id);
 
 -- A member's bill reminder choice (2027_01_10_0013_bill_reminders.sql): days before a repeating
--- expense falls due, 0 being the day itself; no row is off. It goes with the membership.
+-- expense falls due, 0 being the day itself; no row is off. It goes with the membership. `email`
+-- (2027_01_10_0014_bill_reminder_email.sql) sends each reminder by e-mail too.
 CREATE TABLE bill_reminder_settings (
     group_id UUID NOT NULL,
     user_id INT4 NOT NULL,
     days_before INT2 NOT NULL,
     created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    email BOOLEAN NOT NULL DEFAULT false,
     PRIMARY KEY (group_id, user_id),
     FOREIGN KEY (group_id, user_id) REFERENCES group_members (group_id, user_id)
         ON UPDATE CASCADE ON DELETE CASCADE,
@@ -2041,12 +2043,14 @@ CREATE TABLE bill_reminder_settings (
 );
 
 -- The reminders already sent: the key that makes the hourly job idempotent. The nightly cleanup
--- removes rows whose date is a month past.
+-- removes rows whose date is a month past. `id` (2027_01_10_0014_bill_reminder_email.sql) is set
+-- only when an e-mail was queued: the mail job names it.
 CREATE TABLE bill_reminders_sent (
     user_id INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     rule_id UUID NOT NULL REFERENCES recurring_rules(id) ON DELETE CASCADE,
     occurrence_date DATE NOT NULL,
     created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    id UUID UNIQUE,
     PRIMARY KEY (user_id, rule_id, occurrence_date)
 );
 

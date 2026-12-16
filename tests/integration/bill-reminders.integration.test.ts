@@ -140,8 +140,13 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
       return row.n
     }
 
-    const choose = async (h: { groupId: string }, user: number, days: 0 | 1 | 3 | 7) => {
-      expect(await choices.set(h.groupId, user, days)).toBe(true)
+    const choose = async (
+      h: { groupId: string },
+      user: number,
+      days: 0 | 1 | 3 | 7,
+      email?: boolean,
+    ) => {
+      expect(await choices.set(h.groupId, user, { daysBefore: days, email })).not.toBe(null)
     }
 
     await step(
@@ -382,13 +387,14 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
 
     await step(`never saves a choice for a user who is not a member`, async () => {
       const h = await household()
-      expect(await choices.set(h.groupId, h.stranger, 3)).toBe(false)
-      expect(await choices.get(h.groupId, h.stranger)).toBe(null)
+      expect(await choices.set(h.groupId, h.stranger, { daysBefore: 3 })).toBe(null)
+      expect(await choices.get(h.groupId, h.stranger)).toEqual({ daysBefore: null, email: false })
       await choose(h, h.viewer, 3)
       await choose(h, h.viewer, 7)
-      expect(await choices.get(h.groupId, h.viewer)).toBe(7)
-      expect(await choices.set(h.groupId, h.viewer, null)).toBe(true)
-      expect(await choices.get(h.groupId, h.viewer)).toBe(null)
+      expect(await choices.get(h.groupId, h.viewer)).toEqual({ daysBefore: 7, email: false })
+      expect(await choices.set(h.groupId, h.viewer, { daysBefore: null }))
+        .toEqual({ daysBefore: null, email: false })
+      expect(await choices.get(h.groupId, h.viewer)).toEqual({ daysBefore: null, email: false })
     })
 
     const sentCount = async (ruleId: string) =>

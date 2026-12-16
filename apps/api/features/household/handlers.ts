@@ -52,7 +52,8 @@ export function createHouseholdUpdateSettingsHandler(
 }
 
 /**
- * `household.billReminder`: a member reads their own reminder choice, `null` while it is off. Every
+ * `household.billReminder`: a member reads their own reminder choice, `daysBefore: null` and
+ * `email: false` while it is off. Every
  * role may; the query names no other member.
  */
 export function createHouseholdBillReminderHandler(
@@ -60,7 +61,7 @@ export function createHouseholdBillReminderHandler(
 ): QueryHandler<HouseholdBillReminderQuery> {
   return async ({ data }) => {
     assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
-    return { daysBefore: await billReminders.get(data.groupId, data.actor.userId) }
+    return await billReminders.get(data.groupId, data.actor.userId)
   }
 }
 
@@ -74,10 +75,12 @@ export function createHouseholdSetBillReminderHandler(
 ): CommandHandler<HouseholdSetBillReminderCommand> {
   return async ({ data }) => {
     assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
-    if (!await billReminders.set(data.groupId, data.actor.userId, data.daysBefore)) {
-      throw new HouseholdError("GROUP_NOT_FOUND", "Group not found")
-    }
-    return { daysBefore: data.daysBefore }
+    const saved = await billReminders.set(data.groupId, data.actor.userId, {
+      daysBefore: data.daysBefore,
+      email: data.email,
+    })
+    if (!saved) throw new HouseholdError("GROUP_NOT_FOUND", "Group not found")
+    return saved
   }
 }
 

@@ -373,6 +373,57 @@ for (const [via, open] of TRANSPORTS) {
       editor.shutdown()
     })
 
+    it("reads e-mail as off until the member turns it on, then reads it back", async () => {
+      const s = stack()
+      const as = open(s, VIEWER)
+      expect(await as.query("household.billReminder", { groupId })).toMatchObject({
+        payload: { daysBefore: null, email: false },
+      })
+      expect(
+        await as.command("household.setBillReminder", { groupId, daysBefore: 3, email: true }),
+      ).toMatchObject({ kind: "server.result", payload: { daysBefore: 3, email: true } })
+      expect(await as.query("household.billReminder", { groupId })).toMatchObject({
+        payload: { daysBefore: 3, email: true },
+      })
+      as.shutdown()
+    })
+
+    it("keeps the saved e-mail choice when a save leaves it out, and starts a new choice without e-mail", async () => {
+      const s = stack()
+      const viewer = open(s, VIEWER)
+      const editor = open(s, EDITOR)
+      await viewer.command("household.setBillReminder", { groupId, daysBefore: 3, email: true })
+      expect(await viewer.command("household.setBillReminder", { groupId, daysBefore: 7 }))
+        .toMatchObject({ payload: { daysBefore: 7, email: true } })
+      expect(await editor.command("household.setBillReminder", { groupId, daysBefore: 1 }))
+        .toMatchObject({ payload: { daysBefore: 1, email: false } })
+      viewer.shutdown()
+      editor.shutdown()
+    })
+
+    it("turns e-mail off with the reminder when the lead time is cleared", async () => {
+      const s = stack()
+      const as = open(s, VIEWER)
+      await as.command("household.setBillReminder", { groupId, daysBefore: 3, email: true })
+      expect(await as.command("household.setBillReminder", { groupId, daysBefore: null }))
+        .toMatchObject({ payload: { daysBefore: null, email: false } })
+      expect(await as.query("household.billReminder", { groupId })).toMatchObject({
+        payload: { daysBefore: null, email: false },
+      })
+      as.shutdown()
+    })
+
+    it("refuses an e-mail choice that is not a boolean", async () => {
+      const s = stack()
+      const as = open(s, VIEWER)
+      for (const email of ["yes", 1, null]) {
+        expect(await as.command("household.setBillReminder", { groupId, daysBefore: 3, email }))
+          .toMatchObject({ kind: "server.error", code: "bad_request" })
+      }
+      expect(s.billReminders.saved.size).toBe(0)
+      as.shutdown()
+    })
+
     it("saves only the actor's own choice, even when the command somehow names another member", async () => {
       const groups: GroupRoleLookup = { roleOf: () => Promise.resolve(GroupRole.VIEWER) }
       const billReminders = new MemoryBillReminders(groups)

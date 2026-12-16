@@ -1,6 +1,8 @@
 import type postgres from "postgres"
-import type { BillReminderDays, BillReminderRepository } from "@domain/money"
+import type { BillReminder, BillReminderDays, BillReminderRepository } from "@domain/money"
 import { asPool } from "../db/as-pool.ts"
+
+const OFF: BillReminder = Object.freeze({ daysBefore: null, email: false })
 
 /**
  * Each member's bill reminder choice in `bill_reminder_settings`: no row is off, and a member who
@@ -14,12 +16,12 @@ export class PostgresBillReminderRepository implements BillReminderRepository {
     this.sql = asPool(sql)
   }
 
-  async get(groupId: string, userId: number): Promise<BillReminderDays | null> {
-    const [row] = await this.sql<{ daysBefore: BillReminderDays }[]>`
-      SELECT days_before FROM bill_reminder_settings
+  async get(groupId: string, userId: number): Promise<BillReminder> {
+    const [row] = await this.sql<BillReminder[]>`
+      SELECT days_before, email FROM bill_reminder_settings
       WHERE group_id = ${groupId} AND user_id = ${userId}
     `
-    return row?.daysBefore ?? null
+    return row ?? OFF
   }
 
   /**
@@ -29,22 +31,25 @@ export class PostgresBillReminderRepository implements BillReminderRepository {
   async set(
     groupId: string,
     userId: number,
-    daysBefore: BillReminderDays | null,
-  ): Promise<boolean> {
+    { daysBefore, email }: { daysBefore: BillReminderDays | null; email?: boolean },
+  ): Promise<BillReminder | null> {
     if (daysBefore === null) {
       await this.sql`
         DELETE FROM bill_reminder_settings WHERE group_id = ${groupId} AND user_id = ${userId}
       `
-      return true
+      return OFF
     }
-    const saved = await this.sql`
-      INSERT INTO bill_reminder_settings (group_id, user_id, days_before)
-      SELECT group_id, user_id, ${daysBefore}::int2 FROM group_members
+    const [saved] = await this.sql<BillReminder[]>`
+      INSERT INTO bill_reminder_settings (group_id, user_id, days_before, email)
+      SELECT group_id, user_id, ${daysBefore}::int2, ${email ?? false} FROM group_members
       WHERE group_id = ${groupId} AND user_id = ${userId}
       ON CONFLICT (group_id, user_id)
-      DO UPDATE SET days_before = EXCLUDED.days_before, updated_at = CURRENT_TIMESTAMP
-      RETURNING 1
+      DO UPDATE SET days_before = EXCLUDED.days_before,
+        email = CASE WHEN ${email === undefined} THEN bill_reminder_settings.email
+          ELSE EXCLUDED.email END,
+        updated_at = CURRENT_TIMESTAMP
+      RETURNING days_before, email
     `
-    return saved.count > 0
+    return saved ?? null
   }
 }

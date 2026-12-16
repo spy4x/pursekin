@@ -230,12 +230,29 @@ export const householdSettingsPayloadSchema = type({ ...groupIdField, "+": "reje
  */
 export type BillReminderDays = 0 | 1 | 3 | 7
 
-/** The `household.setBillReminder` payload: the actor's own choice, never another member's. */
+/** A member's bill reminder choice; off is `{ daysBefore: null, email: false }`. */
+export interface BillReminder {
+  daysBefore: BillReminderDays | null
+  /** Each reminder comes by e-mail too, besides the inbox and the push. */
+  email: boolean
+}
+
+/**
+ * The `household.setBillReminder` payload: the actor's own choice, never another member's. A
+ * missing `email` keeps the saved one, off on a new choice.
+ */
 export const householdSetBillReminderPayloadSchema = type({
   ...groupIdField,
   daysBefore: "0 | 1 | 3 | 7 | null",
+  "email?": "boolean",
   "+": "reject",
 })
+
+/**
+ * The longest bill reminder unsubscribe token the API reads. A signed-payload token holding the
+ * largest user id is about 160 characters; the rest is headroom.
+ */
+export const BILL_REMINDER_TOKEN_MAX_LENGTH = 256
 
 /**
  * Validates a `household.*` payload. A currency is one of the ISO 4217 table in ts-libs; anything
@@ -312,19 +329,20 @@ export class HouseholdSettingsQuery
 }
 
 /** The actor's own bill reminder choice in a household; every member may change it. */
-export class HouseholdBillReminderQuery
-  implements Query<HouseholdSettingsPayload, { daysBefore: BillReminderDays | null }> {
-  __resultType?: { daysBefore: BillReminderDays | null }
+export class HouseholdBillReminderQuery implements Query<HouseholdSettingsPayload, BillReminder> {
+  __resultType?: BillReminder
   constructor(public data: HouseholdSettingsPayload) {}
 }
 
 export interface HouseholdSetBillReminderPayload extends HouseholdSettingsPayload {
   daysBefore: BillReminderDays | null
+  /** `undefined` keeps the saved choice. */
+  email?: boolean
 }
 
 export class HouseholdSetBillReminderCommand
-  implements Command<HouseholdSetBillReminderPayload, { daysBefore: BillReminderDays | null }> {
-  __resultType?: { daysBefore: BillReminderDays | null }
+  implements Command<HouseholdSetBillReminderPayload, BillReminder> {
+  __resultType?: BillReminder
   constructor(public data: HouseholdSetBillReminderPayload) {}
 }
 // #endregion Commands and queries
@@ -355,9 +373,16 @@ export interface HouseholdSettingsRepository {
 
 /** Where each member's bill reminder choice is kept; no row is off. */
 export interface BillReminderRepository {
-  get(groupId: string, userId: number): Promise<BillReminderDays | null>
-  /** Saves the choice, `null` removing it. `false`, and nothing written, for a save by a non-member. */
-  set(groupId: string, userId: number, daysBefore: BillReminderDays | null): Promise<boolean>
+  get(groupId: string, userId: number): Promise<BillReminder>
+  /**
+   * Saves the choice and answers it as saved; `daysBefore: null` removes it, e-mail too, and an
+   * `email` left out keeps the saved one. `null`, and nothing written, for a save by a non-member.
+   */
+  set(
+    groupId: string,
+    userId: number,
+    choice: { daysBefore: BillReminderDays | null; email?: boolean },
+  ): Promise<BillReminder | null>
 }
 
 /** The rates a settings view needs, without the fallback's. */

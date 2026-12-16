@@ -1,5 +1,5 @@
 import {
-  type BillReminderDays,
+  type BillReminder,
   HouseholdBillReminderQuery,
   HouseholdSetBillReminderCommand,
   householdSetBillReminderPayloadSchema,
@@ -18,10 +18,8 @@ import type { Operations } from "@spy4x/realtime/operations"
 export interface HouseholdOperationDependencies {
   updateSettings(command: HouseholdUpdateSettingsCommand): Promise<{ settings: HouseholdSettings }>
   settings(query: HouseholdSettingsQuery): Promise<HouseholdSettingsView>
-  setBillReminder(
-    command: HouseholdSetBillReminderCommand,
-  ): Promise<{ daysBefore: BillReminderDays | null }>
-  billReminder(query: HouseholdBillReminderQuery): Promise<{ daysBefore: BillReminderDays | null }>
+  setBillReminder(command: HouseholdSetBillReminderCommand): Promise<BillReminder>
+  billReminder(query: HouseholdBillReminderQuery): Promise<BillReminder>
 }
 
 /**
