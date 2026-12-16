@@ -1,4 +1,8 @@
 import {
+  type BillReminderDays,
+  HouseholdBillReminderQuery,
+  HouseholdSetBillReminderCommand,
+  householdSetBillReminderPayloadSchema,
   type HouseholdSettings,
   householdSettingsPayloadSchema,
   HouseholdSettingsQuery,
@@ -14,6 +18,10 @@ import type { Operations } from "@spy4x/realtime/operations"
 export interface HouseholdOperationDependencies {
   updateSettings(command: HouseholdUpdateSettingsCommand): Promise<{ settings: HouseholdSettings }>
   settings(query: HouseholdSettingsQuery): Promise<HouseholdSettingsView>
+  setBillReminder(
+    command: HouseholdSetBillReminderCommand,
+  ): Promise<{ daysBefore: BillReminderDays | null }>
+  billReminder(query: HouseholdBillReminderQuery): Promise<{ daysBefore: BillReminderDays | null }>
 }
 
 /**
@@ -32,6 +40,22 @@ export function createHouseholdOperations(
         return await dependencies.updateSettings(
           new HouseholdUpdateSettingsCommand({ actor, ...input, requestId, idempotencyKey }),
         )
+      },
+    },
+    "household.setBillReminder": {
+      kind: "command",
+      handle: async ({ actor, payload }) => {
+        const input = parseHouseholdRequest(householdSetBillReminderPayloadSchema, payload)
+        return await dependencies.setBillReminder(
+          new HouseholdSetBillReminderCommand({ actor, ...input }),
+        )
+      },
+    },
+    "household.billReminder": {
+      kind: "query",
+      handle: async ({ actor, payload }) => {
+        const input = parseHouseholdRequest(householdSettingsPayloadSchema, payload)
+        return await dependencies.billReminder(new HouseholdBillReminderQuery({ actor, ...input }))
       },
     },
     "household.settings": {

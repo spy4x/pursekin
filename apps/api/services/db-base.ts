@@ -54,6 +54,7 @@ import { transferPortable } from "@server/transfers/transfer-portable.ts"
 import { transactionChanges } from "@server/transactions/transaction-changes.ts"
 import { transactionPortable } from "@server/transactions/transaction-portable.ts"
 import { transferChanges } from "@server/transfers/transfer-changes.ts"
+import { PostgresBillReminderRepository } from "@server/money/postgres-bill-reminder-repository.ts"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { PostgresAttachmentRepository } from "@server/attachments/postgres-attachment-repository.ts"
@@ -354,6 +355,11 @@ export class AppDbBase extends DbServiceBase {
   /** A household's main currency. Built per access, like `note`. */
   get householdSettings(): PostgresHouseholdSettingsRepository {
     return new PostgresHouseholdSettingsRepository(this.sql)
+  }
+
+  /** Each member's bill reminder choice. Built per access, like `note`. */
+  get billReminders(): PostgresBillReminderRepository {
+    return new PostgresBillReminderRepository(this.sql)
   }
 
   /** The stored exchange rates. Built per access, like `note`. */

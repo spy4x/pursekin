@@ -225,11 +225,27 @@ export const householdUpdateSettingsPayloadSchema = type({
 export const householdSettingsPayloadSchema = type({ ...groupIdField, "+": "reject" })
 
 /**
+ * How many days before a repeating expense falls due a member may ask to be reminded: on the day,
+ * or 1, 3 or 7 days ahead. No choice, `null`, is off.
+ */
+export type BillReminderDays = 0 | 1 | 3 | 7
+
+/** The `household.setBillReminder` payload: the actor's own choice, never another member's. */
+export const householdSetBillReminderPayloadSchema = type({
+  ...groupIdField,
+  daysBefore: "0 | 1 | 3 | 7 | null",
+  "+": "reject",
+})
+
+/**
  * Validates a `household.*` payload. A currency is one of the ISO 4217 table in ts-libs; anything
  * else is refused with `HouseholdError("INVALID_REQUEST")`.
  */
 export function parseHouseholdRequest<
-  S extends typeof householdUpdateSettingsPayloadSchema | typeof householdSettingsPayloadSchema,
+  S extends
+    | typeof householdUpdateSettingsPayloadSchema
+    | typeof householdSettingsPayloadSchema
+    | typeof householdSetBillReminderPayloadSchema,
 >(schema: S, value: unknown): S["infer"] {
   const result = schema(value)
   if (result instanceof type.errors) {
@@ -294,6 +310,23 @@ export class HouseholdSettingsQuery
   __resultType?: HouseholdSettingsView
   constructor(public data: HouseholdSettingsPayload) {}
 }
+
+/** The actor's own bill reminder choice in a household; every member may change it. */
+export class HouseholdBillReminderQuery
+  implements Query<HouseholdSettingsPayload, { daysBefore: BillReminderDays | null }> {
+  __resultType?: { daysBefore: BillReminderDays | null }
+  constructor(public data: HouseholdSettingsPayload) {}
+}
+
+export interface HouseholdSetBillReminderPayload extends HouseholdSettingsPayload {
+  daysBefore: BillReminderDays | null
+}
+
+export class HouseholdSetBillReminderCommand
+  implements Command<HouseholdSetBillReminderPayload, { daysBefore: BillReminderDays | null }> {
+  __resultType?: { daysBefore: BillReminderDays | null }
+  constructor(public data: HouseholdSetBillReminderPayload) {}
+}
 // #endregion Commands and queries
 
 // #region Ports
@@ -318,6 +351,13 @@ export interface HouseholdSettingsRepository {
    * role below admin, and {@link HouseholdVersionConflictError} for a stale version.
    */
   update(input: HouseholdSettingsUpdateInput, actorId: number): Promise<HouseholdSettings>
+}
+
+/** Where each member's bill reminder choice is kept; no row is off. */
+export interface BillReminderRepository {
+  get(groupId: string, userId: number): Promise<BillReminderDays | null>
+  /** Saves the choice, `null` removing it. `false`, and nothing written, for a save by a non-member. */
+  set(groupId: string, userId: number, daysBefore: BillReminderDays | null): Promise<boolean>
 }
 
 /** The rates a settings view needs, without the fallback's. */

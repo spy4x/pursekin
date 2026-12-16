@@ -6,11 +6,20 @@ import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { ApiTokenError } from "@domain/api-tokens"
 import { GroupRole } from "@domain/groups"
 import { UserMFAStatus } from "@domain/identity"
-import { HouseholdSettingsQuery, HouseholdUpdateSettingsCommand } from "@domain/money"
+import {
+  HouseholdBillReminderQuery,
+  HouseholdSetBillReminderCommand,
+  HouseholdSettingsQuery,
+  HouseholdUpdateSettingsCommand,
+} from "@domain/money"
 import type { GroupRoleLookup } from "@domain/notes"
 import { createSessionGate } from "../../cqrs/session-gate.ts"
 import { buildAuthData } from "../../_testing/fake-auth.ts"
-import { MemoryHouseholdSettings, memoryRates } from "../../_testing/memory-household.ts"
+import {
+  MemoryBillReminders,
+  MemoryHouseholdSettings,
+  memoryRates,
+} from "../../_testing/memory-household.ts"
 import {
   API_URL,
   mountRoute,
@@ -20,7 +29,12 @@ import {
 import { checkedError } from "../../_testing/api-error.ts"
 import { createCallRoute } from "../../routes/call.ts"
 import { Realtime, toRequestError } from "../../services/realtime.ts"
-import { createHouseholdSettingsHandler, createHouseholdUpdateSettingsHandler } from "./handlers.ts"
+import {
+  createHouseholdBillReminderHandler,
+  createHouseholdSetBillReminderHandler,
+  createHouseholdSettingsHandler,
+  createHouseholdUpdateSettingsHandler,
+} from "./handlers.ts"
 import { createHouseholdOperations } from "./operations.ts"
 
 /**
@@ -66,24 +80,34 @@ function stack(ai: { provider: string } | null = { provider: "deepseek" }) {
     },
   }
   const settings = new MemoryHouseholdSettings(groups)
+  const billReminders = new MemoryBillReminders(groups)
   // VND is rated by the fallback only: its code is listed, its rate never sent.
   const rates = memoryRates([ECB_USD], ["EUR", "USD", "VND"], [BTC_PRICE])
-  const dependencies = { settings, rates, groups: handlerGroups, ai }
+  const dependencies = { settings, billReminders, rates, groups: handlerGroups, ai }
   const commands = new CommandBus()
   commands.use(createSessionGate([]))
   commands.register(
     HouseholdUpdateSettingsCommand,
     createHouseholdUpdateSettingsHandler(dependencies),
   )
+  commands.register(
+    HouseholdSetBillReminderCommand,
+    createHouseholdSetBillReminderHandler(dependencies),
+  )
   const queries = new QueryBus()
   queries.use(createSessionGate([]))
   queries.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(dependencies))
+  queries.register(HouseholdBillReminderQuery, createHouseholdBillReminderHandler(dependencies))
   const operations = createHouseholdOperations({
     updateSettings: (command) => commands.execute(command),
     settings: (query) => queries.execute(query),
+    setBillReminder: (command) => commands.execute(command),
+    billReminder: (query) => queries.execute(query),
   })
   return {
     settings,
+    billReminders,
+    commands,
     queries,
     operations,
     members,
@@ -312,7 +336,114 @@ for (const [via, open] of TRANSPORTS) {
   })
 }
 
+for (const [via, open] of TRANSPORTS) {
+  describe(`a member's bill reminder over ${via}`, () => {
+    it("is off until the member chooses, and each role, a viewer too, sets and reads their own", async () => {
+      const s = stack()
+      for (const user of [VIEWER, EDITOR, ADMIN, OWNER]) {
+        const as = open(s, user)
+        expect(await as.query("household.billReminder", { groupId })).toMatchObject({
+          kind: "server.result",
+          payload: { daysBefore: null },
+        })
+        expect(await as.command("household.setBillReminder", { groupId, daysBefore: 3 }))
+          .toMatchObject({ kind: "server.result", payload: { daysBefore: 3 } })
+        expect(await as.query("household.billReminder", { groupId })).toMatchObject({
+          payload: { daysBefore: 3 },
+        })
+        as.shutdown()
+      }
+    })
+
+    it("keeps each member's choice apart, and null turns only their own off", async () => {
+      const s = stack()
+      const viewer = open(s, VIEWER)
+      const editor = open(s, EDITOR)
+      await viewer.command("household.setBillReminder", { groupId, daysBefore: 0 })
+      await editor.command("household.setBillReminder", { groupId, daysBefore: 7 })
+      expect(await viewer.command("household.setBillReminder", { groupId, daysBefore: null }))
+        .toMatchObject({ payload: { daysBefore: null } })
+      expect(await viewer.query("household.billReminder", { groupId })).toMatchObject({
+        payload: { daysBefore: null },
+      })
+      expect(await editor.query("household.billReminder", { groupId })).toMatchObject({
+        payload: { daysBefore: 7 },
+      })
+      viewer.shutdown()
+      editor.shutdown()
+    })
+
+    it("refuses to name another member: the request holds no member to name", async () => {
+      const s = stack()
+      const as = open(s, VIEWER)
+      expect(
+        await as.command("household.setBillReminder", { groupId, daysBefore: 1, userId: OWNER }),
+      ).toMatchObject({ kind: "server.error", code: "bad_request" })
+      expect(s.billReminders.saved.size).toBe(0)
+      as.shutdown()
+    })
+
+    it("tells a stranger, or a member removed before the save, that the group does not exist", async () => {
+      const s = stack()
+      s.raceRemoval(VIEWER)
+      for (const user of [STRANGER, VIEWER]) {
+        const as = open(s, user)
+        expect(await as.command("household.setBillReminder", { groupId, daysBefore: 1 }))
+          .toMatchObject({ kind: "server.error", code: "not_found" })
+        as.shutdown()
+      }
+      const stranger = open(s, STRANGER)
+      expect(await stranger.query("household.billReminder", { groupId })).toMatchObject({
+        kind: "server.error",
+        code: "not_found",
+      })
+      stranger.shutdown()
+      expect(s.billReminders.saved.size).toBe(0)
+    })
+
+    it("refuses a lead time that is not 0, 1, 3, 7 or null", async () => {
+      const s = stack()
+      const as = open(s, EDITOR)
+      for (const daysBefore of [2, -1, 8, "3", 1.5, undefined]) {
+        expect(await as.command("household.setBillReminder", { groupId, daysBefore }))
+          .toMatchObject({ kind: "server.error", code: "bad_request" })
+      }
+      expect(s.billReminders.saved.size).toBe(0)
+      as.shutdown()
+    })
+  })
+}
+
 describe("household settings and an API token", () => {
+  it("refuses the bill reminder to a token of the group, even a read-write one", async () => {
+    const s = stack()
+    const token = {
+      userId: OWNER,
+      userMfa: UserMFAStatus.NOT_CONFIGURED,
+      sessionSecondFactor: SecondFactorStatus.Completed,
+      token: { tokenId: "token-1", groupId, canWrite: true },
+    }
+    const refusal = async (run: () => Promise<unknown>) => {
+      try {
+        await run()
+      } catch (error) {
+        return error
+      }
+    }
+    expect(
+      await refusal(() =>
+        s.queries.execute(new HouseholdBillReminderQuery({ actor: token, groupId }))
+      ),
+    ).toBeInstanceOf(ApiTokenError)
+    expect(
+      await refusal(() =>
+        s.commands.execute(
+          new HouseholdSetBillReminderCommand({ actor: token, groupId, daysBefore: 1 }),
+        )
+      ),
+    ).toBeInstanceOf(ApiTokenError)
+  })
+
   it("refuses the settings, with their coin prices, to a token of the group, even a read-write one", async () => {
     const s = stack()
     const token = {

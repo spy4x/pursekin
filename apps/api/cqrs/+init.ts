@@ -288,8 +288,15 @@ import {
   importListHandler,
 } from "@api/cqrs/query-handlers/imports.ts"
 import { tagCreateHandler } from "@api/cqrs/command-handlers/tag-create.ts"
-import { HouseholdSettingsQuery, HouseholdUpdateSettingsCommand } from "@domain/money"
 import {
+  HouseholdBillReminderQuery,
+  HouseholdSetBillReminderCommand,
+  HouseholdSettingsQuery,
+  HouseholdUpdateSettingsCommand,
+} from "@domain/money"
+import {
+  createHouseholdBillReminderHandler,
+  createHouseholdSetBillReminderHandler,
   createHouseholdSettingsHandler,
   createHouseholdUpdateSettingsHandler,
 } from "../features/household/handlers.ts"
@@ -469,6 +476,10 @@ commandBus.register(
   HouseholdUpdateSettingsCommand,
   createHouseholdUpdateSettingsHandler(householdDependencies),
 )
+commandBus.register(
+  HouseholdSetBillReminderCommand,
+  createHouseholdSetBillReminderHandler(householdDependencies),
+)
 commandBus.register(ImportCreateCommand, importCreateHandler)
 commandBus.register(ImportCommitCommand, importCommitHandler)
 commandBus.register(ImportOptionsCommand, importOptionsHandler)
@@ -517,6 +528,10 @@ queryBus.register(BudgetMonthQuery, budgetMonthHandler)
 queryBus.register(BudgetWidgetQuery, budgetWidgetHandler)
 queryBus.register(GoalListQuery, goalListHandler)
 queryBus.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(householdDependencies))
+queryBus.register(
+  HouseholdBillReminderQuery,
+  createHouseholdBillReminderHandler(householdDependencies),
+)
 queryBus.register(InsightsReviewQuery, createInsightsReviewHandler(insightsDependencies))
 queryBus.register(
   StatementAiSampleQuery,

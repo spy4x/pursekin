@@ -1,5 +1,7 @@
 import {
   assertCanChangeHouseholdSettings,
+  type BillReminderDays,
+  type BillReminderRepository,
   type CoinPrice,
   defaultHouseholdSettings,
   type HouseholdRateReader,
@@ -40,6 +42,30 @@ export class MemoryHouseholdSettings implements HouseholdSettingsRepository {
     this.saved.set(input.groupId, after)
     this.writes++
     return after
+  }
+}
+
+/**
+ * Bill reminder choices in memory. Like the Postgres one, a save for a user who is no member writes
+ * nothing and answers `false`.
+ */
+export class MemoryBillReminders implements BillReminderRepository {
+  readonly saved = new Map<string, BillReminderDays>()
+
+  constructor(private readonly groups: GroupRoleLookup) {}
+
+  get(groupId: string, userId: number): Promise<BillReminderDays | null> {
+    return Promise.resolve(this.saved.get(`${groupId}:${userId}`) ?? null)
+  }
+
+  async set(groupId: string, userId: number, daysBefore: BillReminderDays | null) {
+    if (daysBefore === null) {
+      this.saved.delete(`${groupId}:${userId}`)
+      return true
+    }
+    if ((await this.groups.roleOf(groupId, userId)) === null) return false
+    this.saved.set(`${groupId}:${userId}`, daysBefore)
+    return true
   }
 }
 
