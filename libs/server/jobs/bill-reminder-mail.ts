@@ -1,6 +1,7 @@
 import type postgres from "postgres"
 import type { EmailSender } from "@spy4x/email/sender"
-import { billReminderMail, type MailBrand } from "../mail/mail.ts"
+import { billReminderMail } from "../mail/bill-reminder-mail.ts"
+import type { MailBrand } from "../mail/mail.ts"
 import { readMailReader } from "../mail/reader.ts"
 import {
   billReminderUnsubscribeLink,
