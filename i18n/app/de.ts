@@ -299,6 +299,21 @@ export default {
     "Jemand anderes hat das auf {code} geändert, während du gewählt hast. Nimm deine Wahl oder wähle Abbrechen.",
   "GroupCurrency.loadFailed":
     "Die Hauptwährung konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.",
+  "BillReminder.section": "Zahlungserinnerungen",
+  "BillReminder.label": "Erinnere mich",
+  "BillReminder.off": "Aus",
+  "BillReminder.onTheDay": "Am Tag selbst",
+  "BillReminder.daysBefore": { "one": "{count} Tag vorher", "other": "{count} Tage vorher" },
+  "BillReminder.help":
+    "Erinnerungen an wiederkehrende Ausgaben kommen in dein Postfach und auf dein Handy. Nur du siehst diese Auswahl.",
+  "BillReminder.change": "Ändern<hidden>: Zahlungserinnerung</hidden>",
+  "BillReminder.offline": "Du brauchst eine Verbindung, um die Zahlungserinnerung zu ändern.",
+  "BillReminder.save": "Speichern",
+  "BillReminder.saved": "Deine Zahlungserinnerung ist jetzt: {choice}.",
+  "BillReminder.failed":
+    "Die Zahlungserinnerung konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "BillReminder.loadFailed":
+    "Die Zahlungserinnerung konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
   "GroupEditor.nameRequired": "Gib einen Namen ein.",
   "GroupEditor.nameInvalid": "Höchstens 100 Zeichen, ohne Zeilenumbrüche und unsichtbare Zeichen.",
   "GroupEditor.descriptionTooLong": {

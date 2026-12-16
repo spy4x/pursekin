@@ -2498,6 +2498,15 @@ export default {
   "AdminRecurring.madeCount": { "one": "{count} entry made", "other": "{count} entries made" },
   "AdminRecurring.pausedCount": { "one": "{count} paused", "other": "{count} paused" },
   "AdminRecurring.householdLastChange": "Latest change {date}",
+  "AdminRecurring.reminders": "Bill reminders",
+  "AdminRecurring.remindersHint":
+    "How many members chose each reminder, and who they are. Members with reminders off are not listed. Read only.",
+  "AdminRecurring.remindersNone": "Nobody has turned on bill reminders",
+  "AdminRecurring.remindersNoneHint":
+    "Members show here once they pick a reminder in their household's settings.",
+  "AdminRecurring.reminderOnDay": "On the day",
+  "AdminRecurring.reminderDays": { "one": "{count} day before", "other": "{count} days before" },
+  "AdminRecurring.reminderChanged": "Changed {date}",
   "AdminNav.goals": "Savings goals",
   "AdminGoals.title": "Savings goals",
   "AdminGoals.subtitle":

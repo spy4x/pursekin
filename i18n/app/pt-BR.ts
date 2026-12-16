@@ -298,6 +298,24 @@ export default {
     "Outra pessoa mudou para {code} enquanto você escolhia. Use a sua ou clique em Cancelar.",
   "GroupCurrency.loadFailed":
     "Não foi possível carregar a moeda principal. Verifique sua conexão e tente de novo.",
+  "BillReminder.section": "Lembretes de contas",
+  "BillReminder.label": "Lembrar-me",
+  "BillReminder.off": "Desativado",
+  "BillReminder.onTheDay": "No dia",
+  "BillReminder.daysBefore": {
+    "one": "{count} dia antes",
+    "many": "{count} dias antes",
+    "other": "{count} dias antes",
+  },
+  "BillReminder.help":
+    "Os lembretes de gastos recorrentes chegam à sua caixa de entrada e ao seu celular. Só você vê essa escolha.",
+  "BillReminder.change": "Mudar<hidden> lembrete de contas</hidden>",
+  "BillReminder.offline": "Você precisa de conexão para mudar o lembrete de contas.",
+  "BillReminder.save": "Salvar",
+  "BillReminder.saved": "Seu lembrete de contas agora é: {choice}.",
+  "BillReminder.failed": "Não foi possível salvar o lembrete de contas. Tente de novo.",
+  "BillReminder.loadFailed":
+    "Não foi possível carregar o lembrete de contas. Verifique a conexão e tente de novo.",
   "GroupEditor.nameRequired": "Digite um nome.",
   "GroupEditor.nameInvalid":
     "Use no máximo 100 caracteres, sem quebras de linha nem caracteres invisíveis.",

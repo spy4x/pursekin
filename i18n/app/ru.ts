@@ -318,6 +318,25 @@ export default {
     "Пока вы выбирали, кто-то другой сменил её на {code}. Оставьте свой вариант или нажмите «Отмена».",
   "GroupCurrency.loadFailed":
     "Не удалось загрузить основную валюту. Проверьте подключение и попробуйте ещё раз.",
+  "BillReminder.section": "Напоминания о счетах",
+  "BillReminder.label": "Напоминать",
+  "BillReminder.off": "Выключено",
+  "BillReminder.onTheDay": "В день платежа",
+  "BillReminder.daysBefore": {
+    "one": "За {count} день",
+    "few": "За {count} дня",
+    "many": "За {count} дней",
+    "other": "За {count} дня",
+  },
+  "BillReminder.help":
+    "Напоминания о регулярных расходах приходят в уведомления и на телефон. Этот выбор видите только вы.",
+  "BillReminder.change": "Изменить<hidden> напоминание о счетах</hidden>",
+  "BillReminder.offline": "Чтобы изменить напоминание о счетах, нужно подключение к интернету.",
+  "BillReminder.save": "Сохранить",
+  "BillReminder.saved": "Напоминание о счетах теперь: {choice}.",
+  "BillReminder.failed": "Не удалось сохранить напоминание о счетах. Попробуйте ещё раз.",
+  "BillReminder.loadFailed":
+    "Не удалось загрузить напоминание о счетах. Проверьте подключение и попробуйте ещё раз.",
   "GroupEditor.nameRequired": "Введите название.",
   "GroupEditor.nameInvalid": "Не больше 100 символов, без переносов строк и скрытых символов.",
   "GroupEditor.descriptionTooLong": {

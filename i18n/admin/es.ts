@@ -2688,6 +2688,19 @@ export default {
     "other": "{count} en pausa",
   },
   "AdminRecurring.householdLastChange": "Último cambio {date}",
+  "AdminRecurring.reminders": "Recordatorios de pagos",
+  "AdminRecurring.remindersHint":
+    "Cuántos miembros eligieron cada recordatorio y quiénes son. Los miembros con los recordatorios desactivados no aparecen. Solo lectura.",
+  "AdminRecurring.remindersNone": "Nadie ha activado los recordatorios de pagos",
+  "AdminRecurring.remindersNoneHint":
+    "Los miembros aparecen aquí cuando eligen un recordatorio en los ajustes de su hogar.",
+  "AdminRecurring.reminderOnDay": "El mismo día",
+  "AdminRecurring.reminderDays": {
+    "one": "{count} día antes",
+    "many": "{count} días antes",
+    "other": "{count} días antes",
+  },
+  "AdminRecurring.reminderChanged": "Cambiado el {date}",
   "AdminNav.goals": "Metas de ahorro",
   "AdminGoals.title": "Metas de ahorro",
   "AdminGoals.subtitle":

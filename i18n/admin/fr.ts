@@ -2710,6 +2710,19 @@ export default {
     "other": "{count} en pause",
   },
   "AdminRecurring.householdLastChange": "Dernière modification le {date}",
+  "AdminRecurring.reminders": "Rappels de factures",
+  "AdminRecurring.remindersHint":
+    "Combien de membres ont choisi chaque rappel, et qui ils sont. Les membres dont les rappels sont désactivés ne sont pas listés. Lecture seule.",
+  "AdminRecurring.remindersNone": "Personne n’a activé les rappels de factures",
+  "AdminRecurring.remindersNoneHint":
+    "Les membres s’affichent ici dès qu’ils choisissent un rappel dans les réglages de leur foyer.",
+  "AdminRecurring.reminderOnDay": "Le jour même",
+  "AdminRecurring.reminderDays": {
+    "one": "{count} jour avant",
+    "many": "{count} jours avant",
+    "other": "{count} jours avant",
+  },
+  "AdminRecurring.reminderChanged": "Modifié le {date}",
   "AdminNav.goals": "Objectifs d’épargne",
   "AdminGoals.title": "Objectifs d’épargne",
   "AdminGoals.subtitle":

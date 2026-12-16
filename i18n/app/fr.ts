@@ -319,6 +319,24 @@ export default {
     "Quelqu’un d’autre l’a changée en {code} pendant que vous choisissiez. Gardez la vôtre, ou Annulez.",
   "GroupCurrency.loadFailed":
     "Impossible de charger la devise principale. Vérifiez votre connexion et réessayez.",
+  "BillReminder.section": "Rappels de factures",
+  "BillReminder.label": "Me rappeler",
+  "BillReminder.off": "Désactivé",
+  "BillReminder.onTheDay": "Le jour même",
+  "BillReminder.daysBefore": {
+    "one": "{count} jour avant",
+    "many": "{count} jours avant",
+    "other": "{count} jours avant",
+  },
+  "BillReminder.help":
+    "Les rappels de dépenses récurrentes arrivent dans votre boîte de réception et sur votre téléphone. Vous seul voyez ce choix.",
+  "BillReminder.change": "Changer<hidden> le rappel de factures</hidden>",
+  "BillReminder.offline": "Vous devez être connecté pour changer le rappel de factures.",
+  "BillReminder.save": "Enregistrer",
+  "BillReminder.saved": "Votre rappel de factures est maintenant : {choice}.",
+  "BillReminder.failed": "Impossible d’enregistrer le rappel de factures. Réessayez.",
+  "BillReminder.loadFailed":
+    "Impossible de charger le rappel de factures. Vérifiez votre connexion et réessayez.",
   "GroupEditor.nameRequired": "Saisissez un nom.",
   "GroupEditor.nameInvalid":
     "100 caractères maximum, sans retour à la ligne ni caractère invisible.",

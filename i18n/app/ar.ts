@@ -335,6 +335,26 @@ export default {
   "GroupCurrency.changedElsewhere":
     "غيّرها شخص آخر إلى {code} أثناء اختيارك. استخدم اختيارك، أو اختر «إلغاء».",
   "GroupCurrency.loadFailed": "تعذّر تحميل العملة الرئيسية. تحقّق من اتصالك وحاول مرة أخرى.",
+  "BillReminder.section": "تذكيرات الفواتير",
+  "BillReminder.label": "ذكّرني",
+  "BillReminder.off": "متوقف",
+  "BillReminder.onTheDay": "في اليوم نفسه",
+  "BillReminder.daysBefore": {
+    "zero": "قبل {count} يوم",
+    "one": "قبل يوم واحد",
+    "two": "قبل يومين",
+    "few": "قبل {count} أيام",
+    "many": "قبل {count} يومًا",
+    "other": "قبل {count} يوم",
+  },
+  "BillReminder.help":
+    "تصلك تذكيرات المصروفات المتكررة في صندوق الوارد وعلى هاتفك. أنت وحدك ترى هذا الاختيار.",
+  "BillReminder.change": "تغيير<hidden> تذكير الفواتير</hidden>",
+  "BillReminder.offline": "تحتاج إلى اتصال لتغيير تذكير الفواتير.",
+  "BillReminder.save": "حفظ",
+  "BillReminder.saved": "تذكير الفواتير الآن: {choice}.",
+  "BillReminder.failed": "تعذّر حفظ تذكير الفواتير. حاول مرة أخرى.",
+  "BillReminder.loadFailed": "تعذّر تحميل تذكير الفواتير. تحقق من اتصالك وحاول مرة أخرى.",
   "GroupEditor.nameRequired": "أدخل اسمًا.",
   "GroupEditor.nameInvalid": "استخدم 100 حرف كحدّ أقصى، دون أسطر جديدة أو أحرف مخفية.",
   "GroupEditor.descriptionTooLong": {

@@ -2770,6 +2770,20 @@ export default {
     "other": "на паузе: {count}",
   },
   "AdminRecurring.householdLastChange": "Последнее изменение {date}",
+  "AdminRecurring.reminders": "Напоминания о счетах",
+  "AdminRecurring.remindersHint":
+    "Сколько участников выбрали каждое напоминание и кто они. Участники с выключенными напоминаниями не показаны. Только просмотр.",
+  "AdminRecurring.remindersNone": "Никто не включил напоминания о счетах",
+  "AdminRecurring.remindersNoneHint":
+    "Участники появятся здесь, когда выберут напоминание в настройках своей семьи.",
+  "AdminRecurring.reminderOnDay": "В день платежа",
+  "AdminRecurring.reminderDays": {
+    "one": "За {count} день",
+    "few": "За {count} дня",
+    "many": "За {count} дней",
+    "other": "За {count} дня",
+  },
+  "AdminRecurring.reminderChanged": "Изменено {date}",
   "AdminNav.goals": "Цели накоплений",
   "AdminGoals.title": "Цели накоплений",
   "AdminGoals.subtitle":

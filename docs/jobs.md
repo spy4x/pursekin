@@ -94,7 +94,12 @@ The bill reminders (`recurring.bill-reminders`, `libs/server/jobs/bill-reminders
 push for each live, unpaused expense rule that falls on the household's date plus that lead, unless
 that date is skipped. A household's reminders go out in the first run once its local hour is 9 or
 later (`BILL_REMINDER_HOUR`), never at midnight. A unique key on member, rule and date makes a rerun send nothing twice, and
-the nightly cleanup removes the keys of dates over 30 days gone.
+the nightly cleanup removes the keys of dates over 30 days gone. A member sets the lead in the
+household's settings (`libs/ui/bill-reminder.tsx`, `apps/spa/src/state/bill-reminder.ts`): any role
+may change their own, online only, and the last answer stays readable offline. The admin
+panel's Repeating entries page counts members per lead and lists up to
+`ADMIN_BILL_REMINDER_MEMBER_LIMIT` (50) of them, newest change first; a member with the reminders
+off has no row and is neither counted nor listed.
 
 ## Failures
 

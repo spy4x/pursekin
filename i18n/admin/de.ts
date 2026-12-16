@@ -2588,6 +2588,15 @@ export default {
   },
   "AdminRecurring.pausedCount": { "one": "{count} pausiert", "other": "{count} pausiert" },
   "AdminRecurring.householdLastChange": "Letzte Änderung {date}",
+  "AdminRecurring.reminders": "Zahlungserinnerungen",
+  "AdminRecurring.remindersHint":
+    "Wie viele Mitglieder welche Erinnerung gewählt haben und wer sie sind. Mitglieder mit ausgeschalteten Erinnerungen sind nicht aufgeführt. Nur Ansicht.",
+  "AdminRecurring.remindersNone": "Niemand hat Zahlungserinnerungen eingeschaltet",
+  "AdminRecurring.remindersNoneHint":
+    "Mitglieder erscheinen hier, sobald sie in den Einstellungen ihres Haushalts eine Erinnerung wählen.",
+  "AdminRecurring.reminderOnDay": "Am Tag selbst",
+  "AdminRecurring.reminderDays": { "one": "{count} Tag vorher", "other": "{count} Tage vorher" },
+  "AdminRecurring.reminderChanged": "Geändert am {date}",
   "AdminNav.goals": "Sparziele",
   "AdminGoals.title": "Sparziele",
   "AdminGoals.subtitle":

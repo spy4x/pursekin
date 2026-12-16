@@ -303,6 +303,24 @@ export default {
     "Alguien cambió esto a {code} mientras elegías. Usa la tuya o pulsa Cancelar.",
   "GroupCurrency.loadFailed":
     "No se pudo cargar la moneda principal. Revisa tu conexión e inténtalo de nuevo.",
+  "BillReminder.section": "Recordatorios de pagos",
+  "BillReminder.label": "Avisarme",
+  "BillReminder.off": "Desactivado",
+  "BillReminder.onTheDay": "El mismo día",
+  "BillReminder.daysBefore": {
+    "one": "{count} día antes",
+    "many": "{count} días antes",
+    "other": "{count} días antes",
+  },
+  "BillReminder.help":
+    "Los recordatorios de gastos recurrentes llegan a tu bandeja y a tu teléfono. Solo tú ves esta elección.",
+  "BillReminder.change": "Cambiar<hidden> recordatorio de pagos</hidden>",
+  "BillReminder.offline": "Necesitas conexión para cambiar el recordatorio de pagos.",
+  "BillReminder.save": "Guardar",
+  "BillReminder.saved": "Tu recordatorio de pagos ahora es: {choice}.",
+  "BillReminder.failed": "No se pudo guardar el recordatorio de pagos. Inténtalo de nuevo.",
+  "BillReminder.loadFailed":
+    "No se pudo cargar el recordatorio de pagos. Revisa tu conexión e inténtalo de nuevo.",
   "GroupEditor.nameRequired": "Escribe un nombre.",
   "GroupEditor.nameInvalid":
     "Usa como máximo 100 caracteres, sin saltos de línea ni caracteres ocultos.",

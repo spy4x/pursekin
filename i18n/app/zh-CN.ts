@@ -235,6 +235,18 @@ export default {
   "GroupCurrency.changedElsewhere":
     "你选择时，其他人把它改成了{code}。使用你的选择，或点击“取消”。",
   "GroupCurrency.loadFailed": "无法加载主货币。请检查网络连接后重试。",
+  "BillReminder.section": "账单提醒",
+  "BillReminder.label": "提醒我",
+  "BillReminder.off": "关闭",
+  "BillReminder.onTheDay": "当天",
+  "BillReminder.daysBefore": { "other": "提前 {count} 天" },
+  "BillReminder.help": "定期支出的提醒会发到你的收件箱和手机。只有你能看到这个选择。",
+  "BillReminder.change": "更改<hidden>账单提醒</hidden>",
+  "BillReminder.offline": "需要联网才能更改账单提醒。",
+  "BillReminder.save": "保存",
+  "BillReminder.saved": "你的账单提醒现在是：{choice}。",
+  "BillReminder.failed": "无法保存账单提醒。请重试。",
+  "BillReminder.loadFailed": "无法加载账单提醒。请检查网络后重试。",
   "GroupEditor.nameRequired": "请输入名称。",
   "GroupEditor.nameInvalid": "最多 100 个字符，不能包含换行或隐藏字符。",
   "GroupEditor.descriptionTooLong": {

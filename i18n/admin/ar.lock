@@ -1783,6 +1783,13 @@ AdminRecurring.noneHint	667a519e83b18939
 AdminRecurring.paused	e159b06187d369a0
 AdminRecurring.pausedCount	e510766e5185143d
 AdminRecurring.pausedHint	92c147b62fa614ed
+AdminRecurring.reminderChanged	e4df8302fb2135fd
+AdminRecurring.reminderDays	87f993b45bd6b99d
+AdminRecurring.reminderOnDay	8a9d8c530b3dd401
+AdminRecurring.reminders	cd6b82b48791e93b
+AdminRecurring.remindersHint	88614d649063b544
+AdminRecurring.remindersNone	0f0eb65a1ba1c44e
+AdminRecurring.remindersNoneHint	ec79b007bb9c3dcb
 AdminRecurring.retry	d8b8392e2c542950
 AdminRecurring.ruleCount	615cfcdd8c1cce2b
 AdminRecurring.rules	b4a66eabacd5ae2c

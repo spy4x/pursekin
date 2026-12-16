@@ -2897,6 +2897,21 @@ export default {
     "other": "{count} متوقفة",
   },
   "AdminRecurring.householdLastChange": "آخر تغيير {date}",
+  "AdminRecurring.reminders": "تذكيرات الفواتير",
+  "AdminRecurring.remindersHint":
+    "عدد الأعضاء الذين اختاروا كل تذكير ومن هم. الأعضاء الذين أوقفوا التذكيرات غير مدرجين. للعرض فقط.",
+  "AdminRecurring.remindersNone": "لم يفعّل أحد تذكيرات الفواتير",
+  "AdminRecurring.remindersNoneHint": "يظهر الأعضاء هنا عندما يختارون تذكيرًا في إعدادات أسرتهم.",
+  "AdminRecurring.reminderOnDay": "في اليوم نفسه",
+  "AdminRecurring.reminderDays": {
+    "zero": "قبل {count} يوم",
+    "one": "قبل يوم واحد",
+    "two": "قبل يومين",
+    "few": "قبل {count} أيام",
+    "many": "قبل {count} يومًا",
+    "other": "قبل {count} يوم",
+  },
+  "AdminRecurring.reminderChanged": "تغيّر في {date}",
   "AdminNav.goals": "أهداف الادخار",
   "AdminGoals.title": "أهداف الادخار",
   "AdminGoals.subtitle":

@@ -2678,6 +2678,19 @@ export default {
     "other": "{count} pausados",
   },
   "AdminRecurring.householdLastChange": "Última alteração {date}",
+  "AdminRecurring.reminders": "Lembretes de contas",
+  "AdminRecurring.remindersHint":
+    "Quantos membros escolheram cada lembrete e quem são. Membros com os lembretes desativados não aparecem. Somente leitura.",
+  "AdminRecurring.remindersNone": "Ninguém ativou os lembretes de contas",
+  "AdminRecurring.remindersNoneHint":
+    "Os membros aparecem aqui quando escolhem um lembrete nas configurações da família deles.",
+  "AdminRecurring.reminderOnDay": "No dia",
+  "AdminRecurring.reminderDays": {
+    "one": "{count} dia antes",
+    "many": "{count} dias antes",
+    "other": "{count} dias antes",
+  },
+  "AdminRecurring.reminderChanged": "Alterado em {date}",
   "AdminNav.goals": "Metas de economia",
   "AdminGoals.title": "Metas de economia",
   "AdminGoals.subtitle":

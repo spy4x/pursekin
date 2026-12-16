@@ -264,6 +264,20 @@ export default {
     "選んでいる間に、ほかの人がこれを{code}に変更しました。自分の選択を使うか、「キャンセル」を押してください。",
   "GroupCurrency.loadFailed":
     "メイン通貨を読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "BillReminder.section": "支払いのリマインダー",
+  "BillReminder.label": "通知する",
+  "BillReminder.off": "オフ",
+  "BillReminder.onTheDay": "当日",
+  "BillReminder.daysBefore": { "other": "{count}日前" },
+  "BillReminder.help":
+    "定期支出のリマインダーは、受信ボックスとスマートフォンに届きます。この設定はあなただけに表示されます。",
+  "BillReminder.change": "<hidden>支払いのリマインダーを</hidden>変更",
+  "BillReminder.offline": "支払いのリマインダーを変更するにはインターネット接続が必要です。",
+  "BillReminder.save": "保存",
+  "BillReminder.saved": "支払いのリマインダーを「{choice}」にしました。",
+  "BillReminder.failed": "支払いのリマインダーを保存できませんでした。もう一度お試しください。",
+  "BillReminder.loadFailed":
+    "支払いのリマインダーを読み込めませんでした。接続を確認して、もう一度お試しください。",
   "GroupEditor.nameRequired": "名前を入力してください。",
   "GroupEditor.nameInvalid": "改行や不可視文字を含めず、100文字以内で入力してください。",
   "GroupEditor.descriptionTooLong": {

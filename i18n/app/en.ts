@@ -330,6 +330,20 @@ export default {
   "BudgetMethod.failed": "Couldn't change the budgeting method. Try again.",
   "BudgetMethod.loadFailed":
     "Couldn't load the budgeting method. Check your connection and try again.",
+  "BillReminder.section": "Bill reminders",
+  "BillReminder.label": "Remind me",
+  "BillReminder.off": "Off",
+  "BillReminder.onTheDay": "On the day",
+  "BillReminder.daysBefore": { "one": "{count} day before", "other": "{count} days before" },
+  "BillReminder.help":
+    "Reminders about repeating expenses come to your inbox and phone. Only you see this choice.",
+  "BillReminder.change": "Change<hidden> bill reminder</hidden>",
+  "BillReminder.offline": "You need a connection to change the bill reminder.",
+  "BillReminder.save": "Save",
+  "BillReminder.saved": "Your bill reminder is now: {choice}.",
+  "BillReminder.failed": "Couldn't save the bill reminder. Try again.",
+  "BillReminder.loadFailed":
+    "Couldn't load the bill reminder. Check your connection and try again.",
   "GroupEditor.nameRequired": "Enter a name.",
   "GroupEditor.nameInvalid":
     "Use at most 100 characters, with no line breaks or hidden characters.",

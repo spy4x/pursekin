@@ -2414,6 +2414,15 @@ export default {
   "AdminRecurring.madeCount": { "other": "作成された取引 {count} 件" },
   "AdminRecurring.pausedCount": { "other": "一時停止中 {count} 件" },
   "AdminRecurring.householdLastChange": "最終変更 {date}",
+  "AdminRecurring.reminders": "支払いのリマインダー",
+  "AdminRecurring.remindersHint":
+    "各リマインダーを選んだメンバーの数と、その人たちです。リマインダーをオフにしているメンバーは表示されません。閲覧のみです。",
+  "AdminRecurring.remindersNone": "支払いのリマインダーをオンにした人はいません",
+  "AdminRecurring.remindersNoneHint":
+    "メンバーが世帯の設定でリマインダーを選ぶと、ここに表示されます。",
+  "AdminRecurring.reminderOnDay": "当日",
+  "AdminRecurring.reminderDays": { "other": "{count}日前" },
+  "AdminRecurring.reminderChanged": "変更日 {date}",
   "AdminNav.goals": "貯蓄目標",
   "AdminGoals.title": "貯蓄目標",
   "AdminGoals.subtitle":
