@@ -36,9 +36,8 @@ export interface MpaConfig {
    */
   demoAdminOrigin?: string
   /**
-   * Whether the notes example is on, from `NOTES` as the API reads it (`readNotesSetup`). The API
-   * reference (`/docs/api`) documents the notes endpoints, so `false` takes that page off the
-   * site. Missing counts as on.
+   * Whether the notes example is on, from `NOTES` as the API reads it (`readNotesSetup`). Missing
+   * counts as on.
    */
   notes?: boolean
 }

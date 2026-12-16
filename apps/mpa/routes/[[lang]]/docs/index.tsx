@@ -46,7 +46,8 @@ export default define.page(function DocsIndex({ state }) {
         ? [{
           href: href(API_DOCS_PATH),
           title: `API reference`,
-          summary: `Personal API tokens and the notes endpoints, with examples.`,
+          summary: `Personal API tokens and the accounts, categories, entries and transfers ` +
+            `endpoints, with examples.`,
         }]
         : []),
     ],

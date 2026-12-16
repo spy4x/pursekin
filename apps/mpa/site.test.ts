@@ -875,6 +875,8 @@ describe("the public website", () => {
     }
     const { html } = await page("/docs", withoutNotes)
     expect(html).toContain(`API reference`)
+    expect(html).toContain(`entries and transfers endpoints`)
+    expect(html).not.toContain(`notes endpoints`)
   })
 
   it("draws a guide with its trail, its TechArticle and its links pointed at the website", async () => {
