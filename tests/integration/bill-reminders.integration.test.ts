@@ -524,8 +524,13 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
         expect(await inbox(h.viewer)).toHaveLength(1)
         expect(await pushes(h.viewer)).toBe(1)
 
+        // Every mail job in the schema, so a job queued for no record would count as well.
+        const everyMailJob = async () =>
+          (await sql`SELECT 1 FROM outbox_events WHERE event_kind = ${BILL_REMINDER_MAIL_JOB}`)
+            .length
+        const before = await everyMailJob()
         expect(await run(THREE_DAYS_BEFORE)).toEqual({ sent: 0 })
-        expect(await mailJobs(h.viewer)).toHaveLength(1)
+        expect(await everyMailJob()).toBe(before)
       },
     )
 

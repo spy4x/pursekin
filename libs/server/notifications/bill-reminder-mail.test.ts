@@ -39,8 +39,8 @@ describe(`createBillReminderTokens`, () => {
   it(`refuses a token over the length cap before any crypto work`, async () => {
     const tokens = createBillReminderTokens({ secret: SECRET, previousSecrets: [] })
     const [payload, signature] = (await tokens.sign(42)).split(`.`)
-    // A real payload with a long tail on its signature: checked, it would cost an HMAC.
-    const oversize = `${payload}.${signature}${`A`.repeat(BILL_REMINDER_TOKEN_MAX_LENGTH)}`
+    // A long payload with a well-formed signature: checked, it would cost an HMAC.
+    const oversize = `${`A`.repeat(BILL_REMINDER_TOKEN_MAX_LENGTH)}${payload}.${signature}`
     const subtle = crypto.subtle
     let calls = 0
     const counting = new Proxy(subtle, {
