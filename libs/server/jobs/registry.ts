@@ -76,6 +76,7 @@ import {
   ratesFetchJob,
 } from "./exchange-rates.ts"
 import type { RatesSetup } from "../money/rates-setup.ts"
+import { BILL_REMINDERS_JOB, billRemindersJob } from "./bill-reminders.ts"
 import { RECURRING_ENTRIES_JOB, recurringEntriesJob } from "./recurring-entries.ts"
 import { type JobHandler, OUTBOX_CLEANUP_JOB } from "./jobs.ts"
 import {
@@ -538,6 +539,13 @@ export const JOBS: readonly JobDefinition[] = [
         billing: { billingEnabled: provider !== null, graceDays, plans },
         log: mail.log,
       }),
+  }),
+  // Idempotent: the record of member, rule and date lets a rerun send nothing twice.
+  defineJob({
+    kind: BILL_REMINDERS_JOB,
+    label: `Bill reminders`,
+    repeat: { cron: `15 * * * *` },
+    handler: ({ sql, mail }) => billRemindersJob({ sql, log: mail.log }),
   }),
   // Free calls only, and idempotent: a rerun skips the stored rates and finds no request to fill.
   defineJob({

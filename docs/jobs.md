@@ -89,6 +89,11 @@ date makes a rerun write nothing twice. A rule whose author can no longer write,
 or category is archived, is paused with its reason, and a read-only or full household writes
 nothing that run; the missed dates are made once the cause is gone. A rule stopped by a missing
 rate is logged and tried again the next hour; only an error the job does not expect fails the run.
+The bill reminders (`recurring.bill-reminders`, `libs/server/jobs/bill-reminders.ts`) run at
+`15 * * * *`: a member who chose a lead of 0, 1, 3 or 7 days gets an inbox notification and a web
+push for each live, unpaused expense rule that falls on the household's date plus that lead, unless
+that date is skipped. A unique key on member, rule and date makes a rerun send nothing twice, and
+the nightly cleanup removes the keys of dates over 30 days gone.
 
 ## Failures
 

@@ -403,7 +403,7 @@ async function stampRule(
 }
 
 /** Each time zone's date at the run's `now`: zones and dates at the same index. */
-interface ZoneDays {
+export interface ZoneDays {
   zones: string[]
   dates: string[]
 }
@@ -414,7 +414,7 @@ interface ZoneDays {
  * query would fail the run for every household. A zone `Intl` refuses too is left out, so its
  * households make nothing this run, and each is logged by id.
  */
-async function householdDays(
+export async function householdDays(
   sql: postgres.Sql,
   now: Date,
   log: (line: string) => void,
