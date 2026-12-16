@@ -26,6 +26,7 @@ import {
   COLUMNS as STATEMENT_COLUMNS,
   MAPPING as STATEMENT_MAPPING,
 } from "@server/transactions/statement-import.ts"
+import { seedBlogComments } from "./blog-comments.ts"
 import { sampleFile } from "./sample-files.ts"
 import { createSignIn } from "../../api/services/sign-in.ts"
 import {
@@ -164,6 +165,7 @@ export async function seedDemo(
   await new PostgresRateRepository(sql).insert(fakeRates(now), now, (rate, problem) => {
     throw new Error(`the demo's rate ${rate.base}/${rate.quote} is refused: ${problem}`)
   })
+  await seedBlogComments(sql, userIds, now)
   if (admin) {
     await writeOperator(sql, admin.id, admin.created, data, userIds, subscriptions, at, notes)
     await writeDevelopmentBackup(sql, at)

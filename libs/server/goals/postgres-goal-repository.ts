@@ -18,6 +18,7 @@ import {
   recordGroupChange,
 } from "@server/groups/group-change-log.ts"
 import { recordTombstones } from "@server/groups/group-changes.ts"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT amounts come as decimal text. */
 interface GoalRow extends postgres.Row, Omit<Goal, "targetAmount" | "savedAmount"> {
@@ -58,7 +59,12 @@ async function assertWriterNow(
  * same household wait for this one to commit, then count it.
  */
 export class PostgresGoalRepository implements GoalRepository {
-  constructor(private readonly sql: postgres.Sql) {}
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+    this.sql = asPool(sql)
+  }
 
   async list(groupId: string): Promise<Goal[]> {
     const rows = await this.sql<GoalRow[]>`
@@ -192,7 +198,12 @@ export class PostgresGoalRepository implements GoalRepository {
     eventKind: string,
   ): Promise<Goal> {
     const sequence = await asGoalError(() =>
-      recordGroupChange(this.sql as postgres.TransactionSql, input.groupId, actorId, eventKind)
+      recordGroupChange(
+        this.sql as unknown as postgres.TransactionSql,
+        input.groupId,
+        actorId,
+        eventKind,
+      )
     )
     const row = (
       await this.sql<GoalRow[]>`

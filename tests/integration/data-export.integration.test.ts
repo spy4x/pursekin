@@ -234,7 +234,7 @@ Deno.test("data export: lists the finance accounts the person created, the kind 
   await withSchema(async (sql) => {
     const { groupId, editor } = await team(sql)
     const id = await account(sql, groupId, editor, `Wallet`)
-    await sql`UPDATE accounts SET aliases = ${sql.array([`Purse`, `Наличка`])}::text[]
+    await sql`UPDATE accounts SET aliases = ${[`Purse`, `Наличка`]}::text[]
       WHERE id = ${id}`
 
     const files = unzip(await buildDataExport(sql, editor, new Date()))
@@ -305,7 +305,7 @@ Deno.test("data export: lists the finance categories the person created, archive
   await withSchema(async (sql) => {
     const { groupId, editor } = await team(sql)
     const id = await category(sql, groupId, editor, `Side income`)
-    await sql`UPDATE categories SET aliases = ${sql.array([`Freelance`, `Side gig`])}::text[]
+    await sql`UPDATE categories SET aliases = ${[`Freelance`, `Side gig`]}::text[]
       WHERE id = ${id}`
 
     const files = unzip(await buildDataExport(sql, editor, new Date()))

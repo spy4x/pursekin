@@ -72,6 +72,9 @@ export async function openBackfillRequests(sql: postgres.Sql): Promise<RateBackf
 }
 
 /** Deletes the open request `id`. An id gone already (merged into a newer one) deletes nothing. */
-export async function closeBackfillRequest(sql: postgres.Sql, id: string): Promise<void> {
+export async function closeBackfillRequest(
+  sql: postgres.Sql | postgres.TransactionSql,
+  id: string,
+): Promise<void> {
   await sql`DELETE FROM rate_backfill_requests WHERE id = ${id}`
 }

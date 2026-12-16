@@ -121,3 +121,5 @@ apps/mpa/routes/[[lang]]/app.tsx
 apps/mpa/routes/[[lang]]/built-with.tsx
 e2e/mpa/built-with.mpa.ts
 e2e/mpa/get-app.mpa.ts
+libs/server/db/migrations/2027_01_09_0001_blog_comments.sql
+libs/server/db/migrations/2027_01_10_0001_push_messages.sql

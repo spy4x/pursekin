@@ -438,9 +438,7 @@ async function householdDays(
   }
   if (refused.length > 0) {
     const groups = await sql<{ id: string }[]>`
-      SELECT id FROM groups WHERE deleted_at IS NULL AND time_zone = ANY(${
-      sql.array(refused)
-    }::text[])
+      SELECT id FROM groups WHERE deleted_at IS NULL AND time_zone = ANY(${refused}::text[])
       ORDER BY id
     `
     for (const { id } of groups) {
@@ -479,7 +477,7 @@ async function readDueRules(
       to_char(day.today, 'YYYY-MM-DD') AS today
     FROM recurring_rules AS rules
     INNER JOIN groups ON groups.id = rules.group_id AND groups.deleted_at IS NULL
-    INNER JOIN unnest(${sql.array(days.zones)}::text[], ${sql.array(days.dates)}::date[])
+    INNER JOIN unnest(${days.zones}::text[], ${days.dates}::date[])
       AS day (zone, today) ON day.zone = groups.time_zone
     WHERE rules.deleted_at IS NULL
       AND COALESCE(rules.made_through, rules.start_date - 1) < day.today

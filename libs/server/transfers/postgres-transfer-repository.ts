@@ -32,6 +32,7 @@ import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { countPlanTransactions } from "@server/transactions/plan-count.ts"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT columns come as decimal text, the date as text. */
 interface TransferRow extends postgres.Row, Omit<Transfer, "sentAmount" | "receivedAmount"> {
@@ -79,7 +80,11 @@ async function assertWriterNow(
 export class PostgresTransferRepository implements TransferRepository {
   private readonly rates: RateReader
 
-  constructor(private readonly sql: postgres.Sql, rates?: RateReader) {
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql, rates?: RateReader) {
+    this.sql = asPool(sql)
     this.rates = rates ?? new PostgresRateRepository(sql)
   }
 

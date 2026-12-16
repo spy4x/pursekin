@@ -11,6 +11,7 @@ import {
 import type { EntryRateLookup } from "@domain/transactions"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { readCoinPrices } from "./coin-prices.ts"
+import { asPool } from "../db/as-pool.ts"
 
 /** A rate as a source may send it: a plain decimal above zero, nothing else. */
 const PLAIN_POSITIVE_DECIMAL = /^(?=.*[1-9])\d+(\.\d+)?$/
@@ -149,7 +150,12 @@ export function monthOf(date: Date): string {
  * stored rate is never changed. Every read names the date and source of the rate it returns.
  */
 export class PostgresRateRepository implements HouseholdRateReader {
-  constructor(private readonly sql: postgres.Sql) {}
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+    this.sql = asPool(sql)
+  }
 
   /**
    * Stores `rates`, all stamped `fetchedAt`, and returns how many rows were new. A rate that is not

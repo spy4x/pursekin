@@ -844,7 +844,7 @@ Deno.test("moving all of a group's data", async (t) => {
         const saved = await insertAccount(sql, from, "Savings", editor, { archived: true })
         const binned = await insertAccount(sql, from, "Binned", editor, { deleted: true })
         const theirs = await insertAccount(sql, to, "Theirs", editor, { isDefault: true })
-        await sql`UPDATE accounts SET aliases = ${sql.array([`Card`, `Наличка`])}::text[]
+        await sql`UPDATE accounts SET aliases = ${[`Card`, `Наличка`]}::text[]
           WHERE id = ${main}`
 
         const result = await app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)

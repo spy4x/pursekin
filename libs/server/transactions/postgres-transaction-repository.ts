@@ -39,6 +39,7 @@ import { PostgresRateRepository } from "@server/money/postgres-rate-repository.t
 import type { GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
 import { countPlanTransactions } from "./plan-count.ts"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT columns come as decimal text, the date as text. */
 interface TransactionRow extends postgres.Row, Omit<Transaction, "accountAmount" | "amount"> {
@@ -135,7 +136,11 @@ async function assertWriterNow(
 export class PostgresTransactionRepository implements TransactionRepository {
   private readonly rates: RateReader
 
-  constructor(private readonly sql: postgres.Sql, rates?: RateReader) {
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql, rates?: RateReader) {
+    this.sql = asPool(sql)
     this.rates = rates ?? new PostgresRateRepository(sql)
   }
 
@@ -291,7 +296,7 @@ export class PostgresTransactionRepository implements TransactionRepository {
     role: GroupRole,
     occurrence: { ruleId: string; date: string } | null,
   ): Promise<Transaction | null> {
-    const transaction = this.sql as postgres.TransactionSql
+    const transaction = this.sql as unknown as postgres.TransactionSql
     const references = await this.references(input)
     assertEntryReferences(input.kind, references)
     const amounts = await deriveAmounts(

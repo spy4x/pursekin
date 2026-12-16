@@ -26,6 +26,7 @@ import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
 import type { GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT columns come as decimal text, the dates as text. */
 interface RecurringRuleRow extends postgres.Row, Omit<RecurringRule, `accountAmount` | `amount`> {
@@ -65,7 +66,12 @@ async function assertWriterNow(
  * (R17). No write here touches an entry.
  */
 export class PostgresRecurringRuleRepository implements RecurringRuleRepository {
-  constructor(private readonly sql: postgres.Sql) {}
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+    this.sql = asPool(sql)
+  }
 
   async get(groupId: string, id: string): Promise<RecurringRule | null> {
     const row = (
@@ -309,7 +315,7 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
     let sequence: string
     try {
       sequence = await recordGroupChange(
-        this.sql as postgres.TransactionSql,
+        this.sql as unknown as postgres.TransactionSql,
         input.groupId,
         actorId,
         eventKind,

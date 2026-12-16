@@ -27,6 +27,7 @@ import {
 } from "@server/groups/group-change-log.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT amount comes as decimal text, or `null`. */
 interface BudgetRow extends postgres.Row, Omit<Budget, "amount"> {
@@ -68,7 +69,12 @@ async function assertWriterNow(
  * `(group_id, category_id)` holds the same if a statement forgot it (R17).
  */
 export class PostgresBudgetRepository implements BudgetRepository {
-  constructor(private readonly sql: postgres.Sql) {}
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+    this.sql = asPool(sql)
+  }
 
   async set(input: BudgetSetInput, actorId: number): Promise<Budget> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
@@ -386,7 +392,7 @@ async function recordChange(
   }
 }
 
-function methodColumns(sql: postgres.Sql) {
+function methodColumns(sql: postgres.Sql | postgres.TransactionSql) {
   return sql`
     budget_methods.id,
     budget_methods.group_id,
@@ -401,7 +407,7 @@ function methodColumns(sql: postgres.Sql) {
   `
 }
 
-function moveColumns(sql: postgres.Sql) {
+function moveColumns(sql: postgres.Sql | postgres.TransactionSql) {
   return sql`
     budget_moves.id,
     budget_moves.group_id,

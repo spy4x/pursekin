@@ -109,7 +109,7 @@ export const accountPortable = portable<AccountExportEntry, AccountSpreadsheetRo
         currency: account.currency,
         starting_balance: account.startingBalance,
         // A file exported before aliases existed has none.
-        aliases: sql.array(account.aliases ?? []),
+        aliases: account.aliases ?? [],
         archived_at: account.archived ? account.updatedAt : null,
         is_default: account.isDefault,
         value_set_on: account.valueSetOn ?? null,

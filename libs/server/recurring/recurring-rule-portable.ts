@@ -10,9 +10,6 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 /** Rows one statement writes: well under Postgres's 65,535 parameters at 23 columns a row. */
 const WRITE_BATCH = 1_000
 
-/** Postgres's type id of `date`, so the skipped dates go in as `date[]`. */
-const DATE_TYPE = 1082
-
 /**
  * Repeating rules in a household's export file: every live rule, with the day the job made its
  * entries through and why it paused, so an import never makes again the entries the file's
@@ -91,7 +88,7 @@ export const recurringRulePortable = portable<RecurringRuleExportEntry>({
         start_date: rule.startDate,
         end_date: rule.endDate,
         count: rule.count,
-        skipped_dates: sql.array(rule.skippedDates, DATE_TYPE),
+        skipped_dates: rule.skippedDates,
         made_through: rule.madeThrough,
         paused_reason: rule.pausedReason,
         version: 1,

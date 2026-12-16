@@ -85,7 +85,7 @@ Deno.test("categories against Postgres", async (t) => {
         expect((await categories.get(groupId, category.id))?.aliases).toEqual([])
         expect(
           await refusal(sql`
-            UPDATE categories SET aliases = ${sql.array(Array.from({ length: 21 }, String))}::text[]
+            UPDATE categories SET aliases = ${Array.from({ length: 21 }, String)}::text[]
             WHERE id = ${category.id}
           `),
         ).toMatchObject({ constraint_name: "categories_aliases_check" })

@@ -108,9 +108,9 @@ export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
     await tx`
       DELETE FROM exchange_rates AS stored
       USING unnest(
-        ${tx.array(ecb.map((rate) => rate.base))}::text[],
-        ${tx.array(ecb.map((rate) => rate.quote))}::text[],
-        ${tx.array(ecb.map((rate) => String(rate.rate)))}::numeric[]
+        ${ecb.map((rate) => rate.base)}::text[],
+        ${ecb.map((rate) => rate.quote)}::text[],
+        ${ecb.map((rate) => String(rate.rate))}::numeric[]
       ) AS fixture (base, quote, rate)
       WHERE stored.source = ${RATE_SOURCES.ecb}
         AND stored.base = fixture.base

@@ -217,6 +217,11 @@ updates the demo in the same PR:
   only days the last such seed could have written. A backfill's range
   (`rate_backfill_requests`) is wiped with the job table that would run it, and the coin prices
   (`coin_prices`) are wiped too: the daily job fetches them again.
+- **Blog comments are demo data.** `blog_comments` references the kept `blog_posts` and the
+  wiped `users`, so the wipe empties it, and the seed writes four again on the website's first
+  two live posts (`apps/worker/demo/blog-comments.ts`), all waiting for approval. It approves
+  none, because the posts are the real website's and an approved comment shows under them. The
+  demo's admin may read the queue but not approve or remove, as the whole blog is refused to it.
 - **The catalog is demo data**: the wipe empties its tables (its photos' files are queued with
   every other image's), and the seed writes the sample catalog again
   (`libs/server/catalog/sample-catalog.ts`): three categories and six items with colours, sizes and
