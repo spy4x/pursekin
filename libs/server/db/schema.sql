@@ -2057,6 +2057,33 @@ CREATE TABLE bill_reminders_sent (
 CREATE INDEX idx_bill_reminders_sent_occurrence_date ON bill_reminders_sent (occurrence_date);
 CREATE INDEX idx_bill_reminders_sent_rule_id ON bill_reminders_sent (rule_id);
 
+-- A member's daily budget message choice (2027_01_10_0015_budget_messages.sql, spy4x/pursekin#422):
+-- from which hour of the household's own day it comes. No row is off. The row goes with the
+-- membership.
+CREATE TABLE budget_message_settings (
+    group_id UUID NOT NULL,
+    user_id INT4 NOT NULL,
+    hour INT2 NOT NULL DEFAULT 8,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (group_id, user_id),
+    FOREIGN KEY (group_id, user_id) REFERENCES group_members (group_id, user_id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT budget_message_settings_hour_check CHECK (hour BETWEEN 0 AND 23)
+);
+
+-- The messages already sent: the key that makes the hourly job idempotent. One row per member,
+-- household and local date; the nightly cleanup removes rows a month old.
+CREATE TABLE budget_messages_sent (
+    user_id INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    local_date DATE NOT NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (user_id, group_id, local_date)
+);
+
+CREATE INDEX idx_budget_messages_sent_local_date ON budget_messages_sent (local_date);
+
 -- Coin prices (2026_12_20_0001_coin_prices.sql): today's price in euros of each listed coin an
 -- account holds, one row per coin, upserted by `rates.fetch`, never a history. Deleted when the
 -- CoinGecko key is removed, as its terms require.
