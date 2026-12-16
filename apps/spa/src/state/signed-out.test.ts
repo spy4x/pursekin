@@ -1,5 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { billReminderStore } from "./bill-reminder.ts"
 import { type GoalItem, goalsStore } from "./goals.ts"
 import { type RecurringRuleItem, recurringStore } from "./recurring.ts"
 import { resetSignedInStores } from "./signed-out.ts"
@@ -13,6 +14,16 @@ describe("the stores at sign-out", () => {
 
     expect(recurringStore.groupId.value).toBeNull()
     expect(recurringStore.rules.value).toEqual([])
+  })
+
+  it("forgets the member's bill reminder, so the next person sees none", () => {
+    billReminderStore.groupId.value = "g-1"
+    billReminderStore.view.value = { daysBefore: 3 }
+
+    resetSignedInStores()
+
+    expect(billReminderStore.groupId.value).toBeNull()
+    expect(billReminderStore.view.value).toBeNull()
   })
 
   it("forgets the open household's savings goals, so the next person sees none", () => {
