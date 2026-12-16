@@ -108,6 +108,11 @@ import { mailOffWarning, readMailSetup } from "@server/mail/mail.ts"
 import { createSubscribersRoute } from "./routes/subscribers.ts"
 import { createWeeklyDigestRoute } from "./routes/weekly-digest.ts"
 import { createWeeklyDigestTokens } from "@server/notifications/weekly-digest.ts"
+import { createBillReminderRoute } from "./routes/bill-reminders.ts"
+import {
+  createBillReminderTokens,
+  turnOffBillReminderMail,
+} from "@server/notifications/bill-reminder-mail.ts"
 import { createPublicBlogReads, createPublicBlogRoute } from "./routes/blog.ts"
 import { createBlogCommentsRoute } from "./routes/blog-comments.ts"
 import { createBlogCommentRateLimit } from "./middlewares/blog-comment-rate-limit.ts"
@@ -680,6 +685,16 @@ app.route(
     webAppUrl: config.webAppUrl,
     tokenByIp: subscriberRateLimits.tokenByIp,
     turnOff: async (userId) => void await db.weeklyDigest.save(userId, { on: false }),
+  }),
+)
+// The bill reminder e-mail's one-click unsubscribe: the worker signs the link, this checks it.
+app.route(
+  "/bill-reminders",
+  createBillReminderRoute({
+    tokens: subscribersSetup ? createBillReminderTokens(subscribersSetup) : null,
+    webAppUrl: config.webAppUrl,
+    tokenByIp: subscriberRateLimits.tokenByIp,
+    turnOff: (userId) => turnOffBillReminderMail(sql, userId),
   }),
 )
 if (config.isDev) {
