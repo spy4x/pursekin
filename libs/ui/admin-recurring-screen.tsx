@@ -10,8 +10,10 @@ import { Stack } from "@spy4x/preact-ui/layout"
 import { Link } from "@spy4x/preact-ui/link"
 import { LoadingSkeleton } from "@spy4x/preact-ui/loading-skeleton"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
+import type { Translator } from "@spy4x/platform/universal/i18n"
+import type { BillReminderDays } from "@domain/money"
 import type { AdminRecurringOverview } from "@domain/recurring"
-import { ADMIN_GROUP_PATHS } from "./admin-groups-list.tsx"
+import { ADMIN_GROUP_PATHS, adminGroupPersonName } from "./admin-groups-list.tsx"
 import type { Navigate } from "./progressive.tsx"
 import { useAdminText } from "./i18n.ts"
 
@@ -74,7 +76,102 @@ export function AdminRecurringScreen(props: AdminRecurringScreenProps): JSX.Elem
           </div>
         )
         : <Body overview={overview} navigate={props.navigate} />}
+      {overview && <BillReminders overview={overview} navigate={props.navigate} />}
     </Stack>
+  )
+}
+
+/** "On the day", "3 days before": what a member chose, in the operator's language. */
+function reminderLabel(t: Translator<string>, daysBefore: BillReminderDays): string {
+  return daysBefore === 0
+    ? t.t(`AdminRecurring.reminderOnDay`)
+    : t.t(`AdminRecurring.reminderDays`, { count: daysBefore })
+}
+
+/**
+ * The members' bill reminders, read only: how many members chose each, and who they are, most
+ * recently changed first. A member with reminders off is not listed.
+ */
+function BillReminders(
+  { overview, navigate }: { overview: AdminRecurringOverview; navigate?: Navigate },
+): JSX.Element {
+  const t = useAdminText()
+  const format = useFormat()
+  const utc = format.utc()
+  const { counts, members } = overview.billReminders
+  return (
+    <Card data-e2e="admin-bill-reminders">
+      <CardHeader title={t.t(`AdminRecurring.reminders`)} headingLevel={2} />
+      <CardBody>
+        <Stack>
+          <p dir="auto" class="text-sm text-muted break-words">
+            {t.t(`AdminRecurring.remindersHint`)}
+          </p>
+          {members.length === 0
+            ? (
+              <div data-e2e="admin-bill-reminders-empty">
+                <EmptyState
+                  title={t.t(`AdminRecurring.remindersNone`)}
+                  description={t.t(`AdminRecurring.remindersNoneHint`)}
+                  headingLevel={3}
+                />
+              </div>
+            )
+            : (
+              <>
+                <div data-e2e="admin-bill-reminders-counts">
+                  <KpiGrid minWidth="8rem">
+                    {counts.map(({ daysBefore, members }) => (
+                      <Kpi
+                        key={daysBefore}
+                        label={reminderLabel(t, daysBefore)}
+                        value={format.number(members)}
+                        tone="neutral"
+                      />
+                    ))}
+                  </KpiGrid>
+                </div>
+                <ul class="grid grid-cols-1 divide-y divide-subtle">
+                  {members.map((row) => (
+                    <li
+                      key={`${row.groupId}:${row.member.id}`}
+                      class="flex flex-col gap-1 py-3"
+                      data-e2e="admin-bill-reminder-member"
+                    >
+                      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                        <bdi class="min-w-0 line-clamp-2 break-words font-medium">
+                          {adminGroupPersonName(t, row.member)}
+                        </bdi>
+                        <span class="ms-auto shrink-0">
+                          <Badge
+                            text={reminderLabel(t, row.daysBefore)}
+                            tone="neutral"
+                            variant="outline"
+                          />
+                        </span>
+                      </div>
+                      <p class="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+                        <Link
+                          href={ADMIN_GROUP_PATHS.group(row.groupId)}
+                          navigate={navigate}
+                          class="inline-flex min-h-11 min-w-11 items-center sm:min-h-9"
+                        >
+                          <bdi class="min-w-0 line-clamp-2 break-words">{row.groupName}</bdi>
+                        </Link>
+                        <span class="text-xs text-muted">
+                          {t.t(`AdminRecurring.reminderChanged`, {
+                            date: utc.date(row.updatedDate),
+                          })}
+                        </span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+        </Stack>
+      </CardBody>
+    </Card>
   )
 }
 

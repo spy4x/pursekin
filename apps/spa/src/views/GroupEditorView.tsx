@@ -16,7 +16,9 @@ import { PendingInvitations } from "@ui/group-invitations.tsx"
 import { GroupCurrencySection } from "@ui/group-currency.tsx"
 import { CHOOSE_CURRENCY_QUERY } from "@ui/onboarding-card.tsx"
 import { BudgetMethodSection, CHOOSE_METHOD_QUERY, monthLabel } from "@ui/budget-method.tsx"
+import { billReminderName, BillReminderSection } from "@ui/bill-reminder.tsx"
 import { BudgetMethod } from "@domain/budgets"
+import { type BillReminderStore, billReminderStore } from "../state/bill-reminder.ts"
 import { type BudgetMethodStore, budgetMethodStore } from "../state/budget-method.ts"
 import { currencyOptions } from "@spy4x/platform/universal/money-core"
 import { GroupTransferForm } from "@ui/group-transfer.tsx"
@@ -283,6 +285,53 @@ export function GroupBudgetMethod(
   )
 }
 
+/** Saves the dialog's choice and, when it worked, says what it is in a toast. */
+export async function saveBillReminderAndAnnounce(
+  store: Pick<BillReminderStore, "save">,
+  notices: Pick<typeof toasts, "success">,
+  t: Translator<string>,
+): Promise<boolean> {
+  const saved = await store.save()
+  if (saved === null) return false
+  notices.success({
+    title: t.t(`BillReminder.section`),
+    body: t.t(`BillReminder.saved`, { choice: billReminderName(t, saved.daysBefore) }),
+    dataE2E: "bill-reminder-saved",
+  })
+  return true
+}
+
+/** The "Bill reminders" section of a group's General tab: the member's own choice, any role. */
+export function GroupBillReminder(
+  { groupId, store = billReminderStore }: {
+    groupId: string
+    /** The store to read and save through; tests pass one over a fake server. */
+    store?: BillReminderStore
+  },
+) {
+  const t = useAppText()
+  const ours = store.groupId.value === groupId
+  useEffect(() => {
+    void store.open(groupId)
+    return () => store.reset()
+  }, [groupId])
+  return (
+    <BillReminderSection
+      view={ours ? store.view.value : null}
+      loadError={ours ? store.loadError.value : null}
+      offline={!network.online.value}
+      dialogOpen={ours && store.dialog.value !== null}
+      choice={store.dialog.value?.choice ?? null}
+      onOpen={() => store.openDialog()}
+      onClose={() => store.closeDialog()}
+      onChoose={(days) => store.choose(days)}
+      onSave={() => void saveBillReminderAndAnnounce(store, toasts, t)}
+      saving={store.saving.value}
+      error={store.saveError.value}
+    />
+  )
+}
+
 /**
  * `/groups/:groupId/:tab?`: the group's page on the tab its address names. The old plans page
  * (`/pricing`) opens the Billing tab, and an address with any other last part opens the
@@ -516,6 +565,7 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
         <>
           <GroupCurrency groupId={groupId} group={group} />
           <GroupBudgetMethod groupId={groupId} group={group} />
+          <GroupBillReminder groupId={groupId} />
         </>
       )}
       pendingInvitations={group && (

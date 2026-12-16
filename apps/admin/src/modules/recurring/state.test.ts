@@ -17,6 +17,19 @@ const overview: AdminRecurringOverview = {
     made: 12,
     lastChangeDate: `2026-11-05`,
   }],
+  billReminders: {
+    counts: [0, 1, 3, 7].map((daysBefore) => ({
+      daysBefore: daysBefore as 0 | 1 | 3 | 7,
+      members: daysBefore === 3 ? 1 : 0,
+    })),
+    members: [{
+      groupId: `019a0000-0000-7000-8000-000000000001`,
+      groupName: `Home`,
+      member: { id: 7, name: `Ada Lovelace`, email: `ada@example.com` },
+      daysBefore: 3,
+      updatedDate: `2026-11-06`,
+    }],
+  },
 }
 
 it("reads the overview from the admin API", async () => {

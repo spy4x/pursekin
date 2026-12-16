@@ -22,15 +22,18 @@ import { createHouseholdSettingsStore } from "../state/household-settings.ts"
 import { memoryReads } from "../state/memory-reads.ts"
 import {
   createAndOpen,
+  GroupBillReminder,
   GroupBudgetMethod,
   GroupCurrency,
   GroupEditorView,
   GroupTransfer,
   saveAndAnnounce,
+  saveBillReminderAndAnnounce,
   saveMethodAndAnnounce,
   transferAndRefresh,
 } from "./GroupEditorView.tsx"
 import { BudgetMethod } from "@domain/budgets"
+import { type BillReminderStore, createBillReminderStore } from "../state/bill-reminder.ts"
 import { type BudgetMethodStore, createBudgetMethodStore } from "../state/budget-method.ts"
 
 const known = {
@@ -451,6 +454,56 @@ describe("saveMethodAndAnnounce", () => {
     const notices: unknown[] = []
     expect(
       await saveMethodAndAnnounce(store(null), {
+        success: (notice) => String(notices.push(notice)),
+      }, EN),
+    ).toBe(false)
+    expect(notices).toEqual([])
+  })
+})
+
+describe("GroupBillReminder", () => {
+  /** A reminder store read over a server whose member asked for 3 days before. */
+  async function threeDays() {
+    const store = createBillReminderStore({
+      read: () => Promise.resolve({ daysBefore: 3 }),
+      save: () => Promise.resolve({ daysBefore: 3 }),
+    })
+    await store.open(known.id)
+    return store
+  }
+
+  it("gives a viewer Change next to their own choice", async () => {
+    const html = renderToString(
+      <Router ssrPath="/">
+        <GroupBillReminder groupId={known.id} store={await threeDays()} />
+      </Router>,
+    )
+    expect(html).toContain(`data-e2e="bill-reminder-value">3 days before<`)
+    expect(html).toContain(`data-e2e="bill-reminder-change"`)
+  })
+})
+
+describe("saveBillReminderAndAnnounce", () => {
+  const store = (saved: { daysBefore: 0 | 1 | 3 | 7 | null } | null) =>
+    ({ save: () => Promise.resolve(saved) }) as unknown as BillReminderStore
+
+  it("says what the choice is now, once the save worked", async () => {
+    const notices: unknown[] = []
+    const done = await saveBillReminderAndAnnounce(store({ daysBefore: 3 }), {
+      success: (notice) => String(notices.push(notice)),
+    }, EN)
+    expect(done).toBe(true)
+    expect(notices).toEqual([{
+      title: "Bill reminders",
+      body: "Your bill reminder is now: 3 days before.",
+      dataE2E: "bill-reminder-saved",
+    }])
+  })
+
+  it("says nothing when the save was refused", async () => {
+    const notices: unknown[] = []
+    expect(
+      await saveBillReminderAndAnnounce(store(null), {
         success: (notice) => String(notices.push(notice)),
       }, EN),
     ).toBe(false)

@@ -2,12 +2,14 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
+  type AdminGroupPerson,
   canMutateNotes,
   canRead,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
 } from "@domain/groups"
+import type { BillReminderDays } from "@domain/money"
 import {
   assertEntryReferences,
   calendarDate,
@@ -970,6 +972,19 @@ export interface AdminRecurringHousehold {
   lastChangeDate: string
 }
 
+/** How many members the operator's repeating entries page lists with a bill reminder on. */
+export const ADMIN_BILL_REMINDER_MEMBER_LIMIT = 50
+
+/** One member who turned a bill reminder on, as the operator sees them: who, where and which. */
+export interface AdminBillReminderMember {
+  groupId: string
+  groupName: string
+  member: AdminGroupPerson
+  daysBefore: BillReminderDays
+  /** `YYYY-MM-DD` in UTC, when the member last changed their choice. */
+  updatedDate: string
+}
+
 /**
  * What the operator's repeating entries page shows: counts and days only. Never an amount, a
  * currency, a memo, a schedule, an account or a category: they say what a household pays, how
@@ -989,5 +1004,15 @@ export interface AdminRecurringOverview {
    * and not yet purged: the most live rules first, then by id.
    */
   topHouseholds: AdminRecurringHousehold[]
+  /** The members' bill reminders, read only: the operator never changes one. */
+  billReminders: {
+    /** Members per choice, in the order 0, 1, 3, 7; a choice nobody made counts 0. */
+    counts: { daysBefore: BillReminderDays; members: number }[]
+    /**
+     * At most {@link ADMIN_BILL_REMINDER_MEMBER_LIMIT} members who have a reminder on, the most
+     * recently changed first. A member with no row, which is off, is not here.
+     */
+    members: AdminBillReminderMember[]
+  }
 }
 // #endregion Admin

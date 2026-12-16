@@ -4,7 +4,9 @@
  * It reads only ids, `group_id`, whether `paused_reason`, `deleted_at` and `recurring_rule_id` are
  * null, and `updated_at`/`deleted_at`: no amount, account amount, currency, memo, schedule (`rrule`),
  * account or category leaves here, since they say what a household pays, how often and for what
- * (product.md §5). Reads no environment and imports no singleton.
+ * (product.md §5). It also reads who turned a bill reminder on and for how many days
+ * (`bill_reminder_settings`, the member's name and sign-in address, the household's name), never
+ * what the reminder is about. Reads no environment and imports no singleton.
  *
  * A rule is live while `deleted_at` is null. An entry counts as made by a rule while its
  * `recurring_rule_id` is set and its own `deleted_at` is null: a deleted entry counts nowhere,
@@ -14,12 +16,21 @@
  */
 
 import type postgres from "postgres"
-import { ADMIN_RECURRING_HOUSEHOLD_LIMIT, type AdminRecurringOverview } from "@domain/recurring"
+import type { BillReminderDays } from "@domain/money"
+import {
+  ADMIN_BILL_REMINDER_MEMBER_LIMIT,
+  ADMIN_RECURRING_HOUSEHOLD_LIMIT,
+  type AdminRecurringOverview,
+} from "@domain/recurring"
+import { personColumns, toPerson } from "@server/groups/admin-group-shared.ts"
+
+/** The choices a member may make, in the order the page lists them. */
+const BILL_REMINDER_DAYS: BillReminderDays[] = [0, 1, 3, 7]
 
 /** Counts every household's repeating entries as {@link AdminRecurringOverview}. */
 export async function readAdminRecurring(sql: postgres.Sql): Promise<AdminRecurringOverview> {
-  const [[totals], households] = await Promise.all([
-    sql<Omit<AdminRecurringOverview, "topHouseholds">[]>`
+  const [[totals], households, reminderCounts, reminderMembers] = await Promise.all([
+    sql<Omit<AdminRecurringOverview, "topHouseholds" | "billReminders">[]>`
       SELECT
         (SELECT COUNT(DISTINCT group_id)::int FROM recurring_rules WHERE deleted_at IS NULL)
           AS households,
@@ -55,6 +66,34 @@ export async function readAdminRecurring(sql: postgres.Sql): Promise<AdminRecurr
       ORDER BY r.rules DESC, r.group_id
       LIMIT ${ADMIN_RECURRING_HOUSEHOLD_LIMIT}
     `,
+    sql<{ daysBefore: BillReminderDays; members: number }[]>`
+      SELECT days_before, COUNT(*)::int AS members
+      FROM bill_reminder_settings
+      GROUP BY days_before
+    `,
+    sql<
+      {
+        groupId: string
+        groupName: string
+        memberId: number
+        memberName: string | null
+        memberEmail: string | null
+        daysBefore: BillReminderDays
+        updatedDate: string
+      }[]
+    >`
+      SELECT
+        b.group_id,
+        g.name AS group_name,
+        ${personColumns(sql, `u`, `member`)},
+        b.days_before,
+        to_char(b.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS updated_date
+      FROM bill_reminder_settings b
+      JOIN users u ON u.id = b.user_id
+      JOIN groups g ON g.id = b.group_id
+      ORDER BY b.updated_at DESC, b.group_id, b.user_id
+      LIMIT ${ADMIN_BILL_REMINDER_MEMBER_LIMIT}
+    `,
   ])
   return {
     households: totals.households,
@@ -64,5 +103,18 @@ export async function readAdminRecurring(sql: postgres.Sql): Promise<AdminRecurr
     topHouseholds: households.map((
       { groupId, groupName, rules, paused, made, lastChangeDate },
     ) => ({ groupId, groupName, rules, paused, made, lastChangeDate })),
+    billReminders: {
+      counts: BILL_REMINDER_DAYS.map((daysBefore) => ({
+        daysBefore,
+        members: reminderCounts.find((row) => row.daysBefore === daysBefore)?.members ?? 0,
+      })),
+      members: reminderMembers.map((row) => ({
+        groupId: row.groupId,
+        groupName: row.groupName,
+        member: toPerson(row.memberId, row.memberName, row.memberEmail),
+        daysBefore: row.daysBefore,
+        updatedDate: row.updatedDate,
+      })),
+    },
   }
 }
