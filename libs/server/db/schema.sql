@@ -2026,6 +2026,32 @@ CREATE INDEX idx_recurring_rules_deleted_at
 CREATE INDEX idx_recurring_rules_created_by ON recurring_rules (created_by_user_id);
 CREATE INDEX idx_recurring_rules_updated_by ON recurring_rules (updated_by_user_id);
 
+-- A member's bill reminder choice (2027_01_10_0013_bill_reminders.sql): days before a repeating
+-- expense falls due, 0 being the day itself; no row is off. It goes with the membership.
+CREATE TABLE bill_reminder_settings (
+    group_id UUID NOT NULL,
+    user_id INT4 NOT NULL,
+    days_before INT2 NOT NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (group_id, user_id),
+    FOREIGN KEY (group_id, user_id) REFERENCES group_members (group_id, user_id) ON DELETE CASCADE,
+    CONSTRAINT bill_reminder_settings_days_before_check CHECK (days_before IN (0, 1, 3, 7))
+);
+
+-- The reminders already sent: the key that makes the hourly job idempotent. The nightly cleanup
+-- removes rows whose date is a month past.
+CREATE TABLE bill_reminders_sent (
+    user_id INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rule_id UUID NOT NULL REFERENCES recurring_rules(id) ON DELETE CASCADE,
+    occurrence_date DATE NOT NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (user_id, rule_id, occurrence_date)
+);
+
+CREATE INDEX idx_bill_reminders_sent_occurrence_date ON bill_reminders_sent (occurrence_date);
+CREATE INDEX idx_bill_reminders_sent_rule_id ON bill_reminders_sent (rule_id);
+
 -- Coin prices (2026_12_20_0001_coin_prices.sql): today's price in euros of each listed coin an
 -- account holds, one row per coin, upserted by `rates.fetch`, never a history. Deleted when the
 -- CoinGecko key is removed, as its terms require.
