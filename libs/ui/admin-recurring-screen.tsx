@@ -111,6 +111,7 @@ function BillReminders(
             ? (
               <div data-e2e="admin-bill-reminders-empty">
                 <EmptyState
+                  inset
                   title={t.t(`AdminRecurring.remindersNone`)}
                   description={t.t(`AdminRecurring.remindersNoneHint`)}
                   headingLevel={3}
@@ -119,18 +120,18 @@ function BillReminders(
             )
             : (
               <>
-                <div data-e2e="admin-bill-reminders-counts">
-                  <KpiGrid minWidth="8rem">
-                    {counts.map(({ daysBefore, members }) => (
-                      <Kpi
-                        key={daysBefore}
-                        label={reminderLabel(t, daysBefore)}
-                        value={format.number(members)}
-                        tone="neutral"
-                      />
-                    ))}
-                  </KpiGrid>
-                </div>
+                {/* Plain text, not tiles: no box inside the card. */}
+                <ul
+                  class="flex flex-wrap gap-x-6 gap-y-1 text-sm"
+                  data-e2e="admin-bill-reminders-counts"
+                >
+                  {counts.map(({ daysBefore, members }) => (
+                    <li key={daysBefore} class="flex gap-2">
+                      <span class="text-muted">{reminderLabel(t, daysBefore)}</span>
+                      <strong class="font-semibold tabular-nums">{format.number(members)}</strong>
+                    </li>
+                  ))}
+                </ul>
                 <ul class="grid grid-cols-1 divide-y divide-subtle">
                   {members.map((row) => (
                     <li
