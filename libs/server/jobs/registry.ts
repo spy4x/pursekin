@@ -77,6 +77,7 @@ import {
 } from "./exchange-rates.ts"
 import type { RatesSetup } from "../money/rates-setup.ts"
 import { BILL_REMINDERS_JOB, billRemindersJob } from "./bill-reminders.ts"
+import { BILL_REMINDER_MAIL_JOB, billReminderMailJob } from "./bill-reminder-mail.ts"
 import { RECURRING_ENTRIES_JOB, recurringEntriesJob } from "./recurring-entries.ts"
 import { type JobHandler, OUTBOX_CLEANUP_JOB } from "./jobs.ts"
 import {
@@ -546,6 +547,13 @@ export const JOBS: readonly JobDefinition[] = [
     label: `Bill reminders`,
     repeat: { cron: `15 * * * *` },
     handler: ({ sql, mail }) => billRemindersJob({ sql, log: mail.log }),
+  }),
+  defineJob({
+    kind: BILL_REMINDER_MAIL_JOB,
+    label: `Bill reminder email`,
+    sendsMail: true,
+    about: { userIn: `bill_reminders_sent` },
+    handler: ({ sql, mail, subscribers }) => billReminderMailJob({ sql, ...mail, subscribers }),
   }),
   // Free calls only, and idempotent: a rerun skips the stored rates and finds no request to fill.
   defineJob({

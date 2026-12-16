@@ -29,6 +29,7 @@ import { EMAIL_CODE_MAIL_JOB } from "./email-code-mail.ts"
 import { RATES_BACKFILL_JOB, RATES_FETCH_JOB } from "./exchange-rates.ts"
 import { OUTBOX_CLEANUP_JOB } from "./jobs.ts"
 import { BILL_REMINDERS_JOB } from "./bill-reminders.ts"
+import { BILL_REMINDER_MAIL_JOB } from "./bill-reminder-mail.ts"
 import { RECURRING_ENTRIES_JOB } from "./recurring-entries.ts"
 import { PASSWORD_RESET_MAIL_JOB } from "./password-reset-mail.ts"
 import { SIGN_IN_METHOD_MAIL_JOB } from "./sign-in-method-mail.ts"
@@ -91,6 +92,7 @@ const QUEUED_KINDS = [
   IMPORT_COMMIT_JOB,
   RECURRING_ENTRIES_JOB,
   BILL_REMINDERS_JOB,
+  BILL_REMINDER_MAIL_JOB,
 ]
 
 const noop = () => async () => {}

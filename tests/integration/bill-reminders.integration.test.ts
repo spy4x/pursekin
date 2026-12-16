@@ -4,6 +4,8 @@ import { AccountKind } from "@domain/accounts"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { NotificationKind } from "@domain/notifications"
 import { TransactionKind } from "@domain/transactions"
+import type { EmailMessage } from "@spy4x/email/message"
+import type { EmailSender } from "@spy4x/email/sender"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import {
@@ -11,11 +13,19 @@ import {
   removeOldBillReminders,
   sendBillReminders,
 } from "@server/jobs/bill-reminders.ts"
+import { BILL_REMINDER_MAIL_JOB, billReminderMailJob } from "@server/jobs/bill-reminder-mail.ts"
 import type { JobHandler } from "@server/jobs/jobs.ts"
 import { PostgresBillReminderRepository } from "@server/money/postgres-bill-reminder-repository.ts"
+import {
+  createBillReminderTokens,
+  turnOffBillReminderMail,
+} from "@server/notifications/bill-reminder-mail.ts"
+import type { SubscribersSetup } from "@server/subscribers/subscribers.ts"
 import { createPushTokenStore } from "@server/push/push-token-store.ts"
 import { PostgresRecurringRuleRepository } from "@server/recurring/postgres-recurring-rule-repository.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { createBillReminderRoute } from "../../apps/api/routes/bill-reminders.ts"
+import { mountRoute } from "../../apps/api/_testing/mutation-requests.ts"
 import { team, withSchema } from "./group-team.ts"
 
 /**
@@ -27,6 +37,26 @@ import { team, withSchema } from "./group-team.ts"
 
 /** A rule's first occurrence is 2027-03-01, so a clock on 2027-02-26 is three days before it. */
 const THREE_DAYS_BEFORE = `2027-02-26T12:00:00Z`
+
+/** A throwaway secret for this test only. */
+const SUBSCRIBERS: SubscribersSetup = {
+  secret: `reminder-integration-test-secret-01234567`, // gitleaks:allow
+  previousSecrets: [],
+}
+
+/** A sender that keeps what it is given, and fails while `failing` is set. */
+function recordingSender() {
+  const sender = {
+    sent: [] as EmailMessage[],
+    failing: false,
+    send(message: EmailMessage) {
+      if (sender.failing) return Promise.resolve({ ok: false as const, error: `refused` })
+      sender.sent.push(message)
+      return Promise.resolve({ ok: true as const, id: String(sender.sent.length) })
+    },
+  }
+  return sender
+}
 
 Deno.test(`the bill reminders job against Postgres`, async (t) => {
   await withSchema(async (sql) => {
@@ -427,6 +457,218 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
         expect(await sentCount(rule.id)).toBe(1)
       },
     )
+
+    /** Gives `userId` a proven address, `email`; the earliest key's address comes first. */
+    const prove = async (userId: number, email: string) => {
+      await sql`INSERT INTO auth_email_owners (email, user_id) VALUES (${email}, ${userId})`
+      await sql`
+        INSERT INTO auth_keys (user_id, method, subject, email, secret, proven_at)
+        VALUES (${userId}, 'password', ${email}, ${email}, 'hash', CURRENT_TIMESTAMP)
+      `
+    }
+
+    /** The reminder mail jobs queued for `userId`'s sent records, as the outbox holds them. */
+    const mailJobs = async (userId: number) =>
+      await sql<{ aggregateId: string }[]>`
+        SELECT events.aggregate_id FROM outbox_events AS events
+        JOIN bill_reminders_sent AS sent ON sent.id = events.aggregate_id
+        WHERE events.event_kind = ${BILL_REMINDER_MAIL_JOB} AND sent.user_id = ${userId}
+      `
+
+    const sentIds = async (userId: number) =>
+      (await sql<{ id: string | null }[]>`
+        SELECT id FROM bill_reminders_sent WHERE user_id = ${userId}`).map((row) => row.id)
+
+    const sender = recordingSender()
+
+    /** The mail job as the worker runs it, with mail and the secret on unless overridden. */
+    const mailJob = (overrides: Partial<Parameters<typeof billReminderMailJob>[0]> = {}) =>
+      billReminderMailJob({
+        sql,
+        sender: sender as unknown as EmailSender,
+        brand: { webAppUrl: `https://app.example.com` },
+        log: (line) => lines.push(line),
+        subscribers: SUBSCRIBERS,
+        ...overrides,
+      })
+
+    /** Runs the mail job for one sent record, as the outbox does for its event. */
+    const mail = async (aggregateId: string, overrides = {}) => {
+      const job = mailJob(overrides)
+      await job({ aggregateId } as Parameters<typeof job>[0])
+    }
+
+    /** A household with Rent due in three days whose viewer has e-mail on; its queued mail id. */
+    const queued = async (email: string | null = `${uuidV7()}@example.com`) => {
+      const h = await household()
+      await h.rule()
+      if (email) await prove(h.viewer, email)
+      await choose(h, h.viewer, 3, true)
+      await run(THREE_DAYS_BEFORE)
+      const [job] = await mailJobs(h.viewer)
+      sender.sent.length = 0
+      return { h, id: job.aggregateId }
+    }
+
+    await step(
+      `with e-mail on, queues one mail job for the reminder's record, and none on a rerun`,
+      async () => {
+        const h = await household()
+        await h.rule()
+        await choose(h, h.viewer, 3, true)
+
+        expect(await run(THREE_DAYS_BEFORE)).toEqual({ sent: 1 })
+        const [id] = await sentIds(h.viewer)
+        expect(id).not.toBe(null)
+        expect(await mailJobs(h.viewer)).toEqual([{ aggregateId: id }])
+        expect(await inbox(h.viewer)).toHaveLength(1)
+        expect(await pushes(h.viewer)).toBe(1)
+
+        expect(await run(THREE_DAYS_BEFORE)).toEqual({ sent: 0 })
+        expect(await mailJobs(h.viewer)).toHaveLength(1)
+      },
+    )
+
+    await step(
+      `with e-mail off, queues no mail, and the inbox and push go out as before`,
+      async () => {
+        const h = await household()
+        await h.rule()
+        await choose(h, h.viewer, 3)
+
+        expect(await run(THREE_DAYS_BEFORE)).toEqual({ sent: 1 })
+        expect(await sentIds(h.viewer)).toEqual([null])
+        expect(await mailJobs(h.viewer)).toEqual([])
+        expect(await inbox(h.viewer)).toHaveLength(1)
+        expect(await pushes(h.viewer)).toBe(1)
+      },
+    )
+
+    await step(
+      `mails one reminder to the first proven address, in the saved language`,
+      async () => {
+        const { h, id } = await queued(`first@example.com`)
+        await prove(h.viewer, `second@example.com`)
+        await sql`
+          INSERT INTO user_preferences (user_id, value, version)
+          VALUES (${h.viewer}, ${sql.json({ language: `ru` })}, 1)`
+
+        await mail(id)
+
+        expect(sender.sent.map((message) => [message.to, message.subject])).toEqual([
+          [`first@example.com`, `Rent: оплата через 3 дня`],
+        ])
+        expect(sender.sent[0].text).toContain(`€`)
+        expect(lines).toEqual([])
+      },
+    )
+
+    await step(
+      `the mail's unsubscribe link turns reminder e-mails off and leaves the inbox and push on`,
+      async () => {
+        const { h, id } = await queued()
+        const other = await household()
+        await sql`
+          INSERT INTO group_members (group_id, user_id, role) VALUES (${other.groupId}, ${h.viewer}, 1)`
+        await choose(other, h.viewer, 7, true)
+        await mail(id)
+        const link = sender.sent[0].listUnsubscribe!.url
+        const app = mountRoute(
+          `/bill-reminders`,
+          createBillReminderRoute({
+            tokens: createBillReminderTokens(SUBSCRIBERS),
+            webAppUrl: `https://app.example.com`,
+            tokenByIp: async (_c, next) => await next(),
+            turnOff: (userId) => turnOffBillReminderMail(sql, userId),
+          }),
+          null,
+        )
+
+        const response = await app.request(
+          `http://localhost/api/bill-reminders/unsubscribe${new URL(link).search}`,
+          {
+            method: `POST`,
+            body: `List-Unsubscribe=One-Click`,
+            headers: { "content-type": `application/x-www-form-urlencoded` },
+          },
+        )
+
+        expect(response.status).toBe(200)
+        expect(
+          await sql`
+          SELECT group_id, days_before, email FROM bill_reminder_settings
+          WHERE user_id = ${h.viewer} ORDER BY days_before`,
+        ).toEqual([
+          { groupId: h.groupId, daysBefore: 3, email: false },
+          { groupId: other.groupId, daysBefore: 7, email: false },
+        ])
+        // The next reminder still reaches the inbox and the phone, and queues no mail.
+        await h.rule({ startDate: `2027-01-02`, rrule: `FREQ=MONTHLY;BYMONTHDAY=2` })
+        expect(await run(`2027-02-27T12:00:00Z`)).toEqual({ sent: 1 })
+        expect(await inbox(h.viewer)).toHaveLength(2)
+        expect(await pushes(h.viewer)).toBe(2)
+        expect(await mailJobs(h.viewer)).toHaveLength(1)
+      },
+    )
+
+    await step(`sends nothing when e-mail was turned off after the mail was queued`, async () => {
+      const { h, id } = await queued()
+      await choose(h, h.viewer, 3, false)
+
+      await mail(id)
+
+      expect(sender.sent).toEqual([])
+    })
+
+    await step(`sends nothing when the member left the household`, async () => {
+      const { h, id } = await queued()
+      await sql`DELETE FROM group_members WHERE group_id = ${h.groupId} AND user_id = ${h.viewer}`
+
+      await mail(id)
+
+      expect(sender.sent).toEqual([])
+    })
+
+    await step(`sends nothing to a blocked or a deleted account`, async () => {
+      const blocked = await queued(`blocked@example.com`)
+      const deleted = await queued(`deleted@example.com`)
+      await sql`UPDATE users SET blocked_at = now() WHERE id = ${blocked.h.viewer}`
+      await sql`UPDATE users SET deleted_at = now() WHERE id = ${deleted.h.viewer}`
+
+      await mail(blocked.id)
+      await mail(deleted.id)
+
+      expect(sender.sent).toEqual([])
+    })
+
+    await step(
+      `sends nothing without a proven address or a secret, and logs no address, title or amount`,
+      async () => {
+        const unproven = await queued(null)
+        const unsigned = await queued()
+
+        await mail(unproven.id)
+        await mail(unsigned.id, { subscribers: null })
+        await mail(unsigned.id, { sender: null })
+
+        expect(sender.sent).toEqual([])
+        expect(lines).toEqual([
+          `warn: a bill reminder mail was not sent: its reader has no proven address`,
+          `warn: a bill reminder mail was not sent: SUBSCRIBERS_SECRET is not set to sign its link`,
+        ])
+      },
+    )
+
+    await step(`a failed send logs and throws, so the queue retries it`, async () => {
+      const { id } = await queued()
+      sender.failing = true
+      try {
+        await expect(mail(id)).rejects.toThrow(`bill reminder mail not sent`)
+      } finally {
+        sender.failing = false
+      }
+      expect(lines).toEqual([`error: a bill reminder mail was not sent and will be retried`])
+    })
 
     await step(`the job handler runs one pass and logs the totals, never a title`, async () => {
       const h = await household()

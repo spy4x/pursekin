@@ -3,8 +3,10 @@ import { NotificationKind } from "@domain/notifications"
 import { isOccurrence } from "@domain/recurring"
 import { TransactionKind } from "@domain/transactions"
 import { addDays } from "@spy4x/time/tz"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { createNotification } from "../notifications/create-notification.ts"
-import type { JobHandler } from "./jobs.ts"
+import { BILL_REMINDER_MAIL_JOB } from "./bill-reminder-mail.ts"
+import { enqueueJob, type JobHandler } from "./jobs.ts"
 import { householdDays, type ZoneDays } from "./recurring-entries.ts"
 
 /** The hourly job that tells members of a repeating expense due soon (docs/jobs.md). */
@@ -34,6 +36,8 @@ interface Setting {
   groupId: string
   userId: number
   daysBefore: number
+  /** Whether the member also wants the reminder by e-mail (spy4x/pursekin#421). */
+  email: boolean
   groupName: string
   today: string
 }
@@ -67,7 +71,8 @@ export function billRemindersJob(deps: BillRemindersDeps): JobHandler {
  *
  * The record of member, rule and date is written first, in the notification's transaction, and
  * the notification only when that insert wrote a row: a rerun, or a second run at the same time,
- * sends nothing twice. Answers how many were sent.
+ * sends nothing twice. A member with e-mail on gets the record's `id` set and a mail job queued
+ * for it in that transaction, so the mail goes out once too. Answers how many were sent.
  */
 export async function sendBillReminders(deps: BillRemindersDeps): Promise<{ sent: number }> {
   const { sql, log, now = () => new Date(), batch = BATCH } = deps
@@ -113,9 +118,10 @@ async function sendOnce(
   target: string,
 ): Promise<number> {
   return await sql.begin(async (tx) => {
+    const id = setting.email ? uuidV7() : null
     const inserted = await tx`
-      INSERT INTO bill_reminders_sent (user_id, rule_id, occurrence_date)
-      VALUES (${setting.userId}, ${bill.id}, ${target})
+      INSERT INTO bill_reminders_sent (user_id, rule_id, occurrence_date, id)
+      VALUES (${setting.userId}, ${bill.id}, ${target}, ${id})
       ON CONFLICT DO NOTHING
       RETURNING 1
     `
@@ -132,6 +138,7 @@ async function sendOnce(
       },
       link: `/recurring`,
     }, { push: true })
+    if (id) await enqueueJob(tx, BILL_REMINDER_MAIL_JOB, id, { inMs: 0 })
     return 1
   })
 }
@@ -144,7 +151,8 @@ async function readSettings(
   limit: number,
 ): Promise<Setting[]> {
   return await sql<Setting[]>`
-    SELECT settings.group_id, settings.user_id, settings.days_before, groups.name AS group_name,
+    SELECT settings.group_id, settings.user_id, settings.days_before, settings.email,
+      groups.name AS group_name,
       to_char(day.today, 'YYYY-MM-DD') AS today
     FROM bill_reminder_settings AS settings
     INNER JOIN groups ON groups.id = settings.group_id AND groups.deleted_at IS NULL
