@@ -30,13 +30,14 @@ basic investments view is filed for later (https://github.com/spy4x/pursekin/iss
 - Income, expenses and transfers, cross-currency transfers included, with the original amount
   kept next to the converted one.
 - Categories with one level of parents, and monthly budgets that roll up to the parent.
+- Savings goals: a target, what is saved so far and an optional date, per household.
 - The month view: income, expenses and what is left, in the household's base currency.
 - Bank statement import: CSV in any bank's layout, OFX, QIF, CAMT.053, MT940 and PDF, with AI
   help for a layout Pursekin has not seen.
 - Recurring transactions, and the Telegram bot for quick entry and balances.
 - CSV export of everything, billing, the admin panel and the public website in nine languages.
 
-Later, not in the first version: bank sync, goals, debts, receipts, tags, net worth over time,
+Later, not in the first version: bank sync, debts, receipts, tags, net worth over time,
 natural-language entry, the token API and the MCP server, and the store apps.
 
 ## Money rules
