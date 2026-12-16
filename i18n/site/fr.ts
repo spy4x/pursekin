@@ -635,6 +635,38 @@ export default {
   "FeaturePageBudgets.alt":
     "L’écran des budgets de Pursekin pour ce mois-ci : Groceries €286.40 sur €250.00, €36.40 au-dessus du plafond ; Rent €1,100.00 sur €1,200.00, proche du plafond avec €100.00 restants ; Travel sous son plafond de €400.00.",
   "FeaturePageBudgets.caption": "Données d’exemple. La barre vous alerte dès 80 % du plafond.",
+  "FeaturePageGoals.name": "Objectifs d’épargne",
+  "FeaturePageGoals.title": "Objectifs d’épargne avec un montant et une date",
+  "FeaturePageGoals.description":
+    "Fixez un objectif d’épargne avec un montant visé, la somme déjà épargnée et une date facultative. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.h1": "Puis-je suivre des objectifs d’épargne dans Pursekin ?",
+  "FeaturePageGoals.answer":
+    "Oui. Donnez à un objectif un nom et un montant visé, indiquez ce que vous avez déjà épargné et ajoutez une date si vous le souhaitez. Pursekin affiche une barre avec le pourcentage épargné et ce qui reste, pour tout le foyer. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.summary":
+    "Un montant visé, la somme déjà épargnée et une date facultative, pour tout le foyer.",
+  "FeaturePageGoals.how1":
+    "Ouvrez Objectifs et choisissez Nouvel objectif. Saisissez un nom, le montant visé et la somme déjà épargnée, choisissez une devise (par défaut, la devise de base du foyer) et, si vous le voulez, une date pour l’atteindre.",
+  "FeaturePageGoals.how2":
+    "Chaque objectif de la liste a une barre avec le pourcentage épargné, arrondi à l’entier inférieur, et ce qui reste. Un objectif affiche Atteint dès que la somme épargnée atteint le montant visé. Vous modifiez vous-même la somme épargnée chaque fois que vous mettez de l’argent de côté.",
+  "FeaturePageGoals.offlineQuestion": "Puis-je voir mes objectifs sans réseau ?",
+  "FeaturePageGoals.offlineAnswer":
+    "Oui. La liste est lue depuis la copie gardée sur votre appareil, elle s’affiche donc même sans réseau. Créer, modifier ou supprimer un objectif demande une connexion.",
+  "FeaturePageGoals.balanceQuestion": "Un objectif suit-il le solde d’un compte ?",
+  "FeaturePageGoals.balanceAnswer":
+    "Pas encore. Aujourd’hui, vous saisissez vous-même la somme épargnée et vous la modifiez quand vous épargnez plus. Aucun solde de compte ne l’alimente.",
+  "FeaturePageGoals.currencyQuestion": "Un objectif peut-il être dans une autre devise ?",
+  "FeaturePageGoals.currencyAnswer":
+    "Oui. Chaque objectif a sa propre devise, celle de base du foyer si vous n’en choisissez pas une autre.",
+  "FeaturePageGoals.membersQuestion": "Tous les membres de mon foyer voient-ils mes objectifs ?",
+  "FeaturePageGoals.membersAnswer":
+    "Oui. Tous les membres du foyer voient ses objectifs. Qui peut modifier les crée, les change et les supprime ; qui ne peut que lire les voit seulement.",
+  "FeaturePageGoals.planQuestion": "Les objectifs demandent-ils un forfait payant ?",
+  "FeaturePageGoals.planAnswer":
+    "Non. Les objectifs sont dans tous les forfaits, le gratuit compris. Un foyer peut en avoir jusqu’à 100.",
+  "FeaturePageGoals.alt":
+    "L’écran des objectifs de Pursekin : Emergency fund 62 %, €6,200.00 épargnés et il reste €3,800.00 ; Summer trip 80 %, €2,400.00 épargnés et il reste €600.00 ; New laptop 100 %, €1,500.00 épargnés, marqué Atteint.",
+  "FeaturePageGoals.caption":
+    "Données d’exemple. Un objectif affiche Atteint dès que la somme épargnée atteint le montant visé.",
   "FeaturePageTelegramBot.name": "Bot Telegram",
   "FeaturePageTelegramBot.title": "Dépenses et soldes sur Telegram",
   "FeaturePageTelegramBot.description":
@@ -1279,6 +1311,18 @@ export default {
     "Fixer un plafond demande le forfait Household ; lire les budgets et retirer un plafond, jamais, et le serveur le vérifie",
   "FeatureBudgets.notYetEnvelopes": "Des écrans pour gérer son budget par enveloppes",
   "FeatureBudgets.code": "Lire le code source des budgets",
+  "FeatureGoals.nav": "Objectifs d’épargne",
+  "FeatureGoals.title": "Un montant visé, la somme épargnée et une date",
+  "FeatureGoals.lead":
+    "Fixez ce pour quoi le foyer épargne et voyez où il en est. Un objectif a un nom, un montant visé, la somme déjà épargnée et une date facultative, dans sa propre devise.",
+  "FeatureGoals.fact1":
+    "Atteint quand la somme épargnée atteint le montant visé ; la barre affiche le pourcentage entier, arrondi à l’inférieur",
+  "FeatureGoals.fact2":
+    "Tous les membres voient les objectifs et qui peut modifier les change ; jusqu’à 100 objectifs par foyer",
+  "FeatureGoals.fact3":
+    "Dans tous les forfaits, le gratuit compris ; la liste s’affiche sans réseau, les changements demandent une connexion",
+  "FeatureGoals.notYetBalance": "Une somme épargnée qui suit le solde d’un compte",
+  "FeatureGoals.code": "Lire le code source des objectifs",
   "HomeStatus.recurring": "Des opérations récurrentes pour le loyer, le salaire et les abonnements",
   "FeatureRecurring.nav": "Opérations récurrentes",
   "FeatureRecurring.title": "Loyer, salaire et abonnements qui s’ajoutent tout seuls",

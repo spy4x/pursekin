@@ -620,6 +620,38 @@ export default {
   "FeaturePageBudgets.alt":
     "Die Budgetansicht von Pursekin für diesen Monat: Groceries €286.40 von €250.00, €36.40 über dem Limit; Rent €1,100.00 von €1,200.00, nah am Limit mit €100.00 übrig; Travel unter seinem Limit von €400.00.",
   "FeaturePageBudgets.caption": "Beispieldaten. Der Balken warnt dich ab 80 % des Limits.",
+  "FeaturePageGoals.name": "Sparziele",
+  "FeaturePageGoals.title": "Sparziele mit Zielbetrag und Datum verfolgen",
+  "FeaturePageGoals.description":
+    "Lege ein Sparziel mit Zielbetrag, bisher Gespartem und optionalem Datum fest. Sparziele gibt es in jedem Tarif.",
+  "FeaturePageGoals.h1": "Kann ich in Pursekin Sparziele verfolgen?",
+  "FeaturePageGoals.answer":
+    "Ja. Gib einem Sparziel einen Namen und einen Zielbetrag, trage ein, was du bisher gespart hast, und füge bei Bedarf ein Datum hinzu. Pursekin zeigt für den ganzen Haushalt einen Balken mit dem gesparten Prozentsatz und dem, was noch fehlt. Sparziele gibt es in jedem Tarif.",
+  "FeaturePageGoals.summary":
+    "Ein Zielbetrag, das bisher Gesparte und ein optionales Datum, für den ganzen Haushalt.",
+  "FeaturePageGoals.how1":
+    "Öffne Sparziele und wähle Neues Sparziel. Gib einen Namen, den Zielbetrag und das bisher Gesparte ein, wähle eine Währung (standardmäßig die Basiswährung des Haushalts) und, wenn du magst, ein Datum, bis zu dem du das Ziel erreichen willst.",
+  "FeaturePageGoals.how2":
+    "Jedes Sparziel in der Liste hat einen Balken mit dem gesparten Prozentsatz, auf ganze Prozent abgerundet, und dem, was noch fehlt. Ein Sparziel zeigt Erreicht, sobald der gesparte Betrag mindestens dem Zielbetrag entspricht. Den gesparten Betrag änderst du selbst, wenn du mehr zurücklegst.",
+  "FeaturePageGoals.offlineQuestion": "Sehe ich meine Sparziele ohne Netz?",
+  "FeaturePageGoals.offlineAnswer":
+    "Ja. Die Liste wird aus der Kopie auf deinem Gerät gelesen und erscheint deshalb auch ohne Netz. Zum Anlegen, Ändern oder Löschen eines Sparziels brauchst du eine Verbindung.",
+  "FeaturePageGoals.balanceQuestion": "Folgt ein Sparziel dem Kontostand eines Kontos?",
+  "FeaturePageGoals.balanceAnswer":
+    "Noch nicht. Heute trägst du den gesparten Betrag selbst ein und änderst ihn, wenn du mehr sparst. Kein Kontostand fließt hinein.",
+  "FeaturePageGoals.currencyQuestion": "Kann ein Sparziel in einer anderen Währung sein?",
+  "FeaturePageGoals.currencyAnswer":
+    "Ja. Jedes Sparziel hat seine eigene Währung, die Basiswährung des Haushalts, solange du keine andere wählst.",
+  "FeaturePageGoals.membersQuestion": "Sieht jeder in meinem Haushalt meine Sparziele?",
+  "FeaturePageGoals.membersAnswer":
+    "Ja. Alle Mitglieder des Haushalts sehen seine Sparziele. Wer bearbeiten darf, legt sie an, ändert und löscht sie; wer nur lesen darf, sieht sie nur.",
+  "FeaturePageGoals.planQuestion": "Brauchen Sparziele einen kostenpflichtigen Tarif?",
+  "FeaturePageGoals.planAnswer":
+    "Nein. Sparziele gibt es in jedem Tarif, auch im kostenlosen. Ein Haushalt kann bis zu 100 Sparziele haben.",
+  "FeaturePageGoals.alt":
+    "Die Sparziele-Ansicht von Pursekin: Emergency fund 62 %, €6,200.00 gespart und €3,800.00 fehlen; Summer trip 80 %, €2,400.00 gespart und €600.00 fehlen; New laptop 100 %, €1,500.00 gespart, als Erreicht markiert.",
+  "FeaturePageGoals.caption":
+    "Beispieldaten. Ein Sparziel zeigt Erreicht, sobald das Ersparte den Zielbetrag erreicht.",
   "FeaturePageTelegramBot.name": "Telegram-Bot",
   "FeaturePageTelegramBot.title": "Telegram-Bot für Ausgaben und Kontostände",
   "FeaturePageTelegramBot.description":
@@ -1258,6 +1290,18 @@ export default {
     "Ein Limit setzen braucht den Tarif Household; Budgets lesen und ein Limit entfernen nie, geprüft auf dem Server",
   "FeatureBudgets.notYetEnvelopes": "Ansichten fürs Budgetieren mit Umschlägen",
   "FeatureBudgets.code": "Code der Budgets lesen",
+  "FeatureGoals.nav": "Sparziele",
+  "FeatureGoals.title": "Zielbetrag, Gespartes und ein Datum",
+  "FeatureGoals.lead":
+    "Lege fest, wofür der Haushalt spart, und sieh, wie weit er ist. Ein Sparziel hat einen Namen, einen Zielbetrag, das bisher Gesparte und ein optionales Datum, in seiner eigenen Währung.",
+  "FeatureGoals.fact1":
+    "Erreicht, sobald der gesparte Betrag mindestens dem Zielbetrag entspricht; der Balken zeigt ganze Prozent, abgerundet",
+  "FeatureGoals.fact2":
+    "Alle Mitglieder sehen Sparziele, wer bearbeiten darf, ändert sie; bis zu 100 Sparziele pro Haushalt",
+  "FeatureGoals.fact3":
+    "In jedem Tarif, auch im kostenlosen; die Liste erscheint auch ohne Netz, Änderungen brauchen eine Verbindung",
+  "FeatureGoals.notYetBalance": "Ein gesparter Betrag, der dem Kontostand eines Kontos folgt",
+  "FeatureGoals.code": "Code der Sparziele lesen",
   "HomeStatus.recurring": "Wiederkehrende Buchungen für Miete, Gehalt und Abos",
   "FeatureRecurring.nav": "Wiederkehrende Buchungen",
   "FeatureRecurring.title": "Miete, Gehalt und Abos, die sich selbst eintragen",

@@ -600,6 +600,36 @@ export default {
   "FeaturePageBudgets.alt":
     "Pursekin の今月の予算画面。Groceries は €250.00 のうち €286.40 で €36.40 超過、Rent は €1,200.00 のうち €1,100.00 で上限間近、残り €100.00、Travel は上限 €400.00 の範囲内です。",
   "FeaturePageBudgets.caption": "サンプルデータです。上限の80%に達すると、バーでお知らせします。",
+  "FeaturePageGoals.name": "貯金目標",
+  "FeaturePageGoals.title": "目標額と期限で貯金目標を管理する",
+  "FeaturePageGoals.description":
+    "目標額、これまでの貯金額、任意の期限を決めて貯金目標を作れます。貯金目標はすべてのプランで使えます。",
+  "FeaturePageGoals.h1": "Pursekin で貯金目標を管理できますか？",
+  "FeaturePageGoals.answer":
+    "はい。目標に名前と目標額をつけ、これまでの貯金額を入力し、必要なら期限も加えます。Pursekin は貯金した割合と残りをバーで表示し、世帯全員で共有できます。貯金目標はすべてのプランで使えます。",
+  "FeaturePageGoals.summary": "目標額、これまでの貯金額、任意の期限を、世帯全員で。",
+  "FeaturePageGoals.how1":
+    "「貯金目標」を開いて「新しい目標」を選びます。名前、目標額、これまでの貯金額を入力し、通貨（初期値は世帯の基準通貨）と、よければ達成したい期限を選びます。",
+  "FeaturePageGoals.how2":
+    "一覧の各目標には、貯金した割合（小数点以下は切り捨て）と残りを示すバーがあります。貯金額が目標額以上になると「達成」と表示されます。貯金が増えたら、貯金額は自分で更新します。",
+  "FeaturePageGoals.offlineQuestion": "ネットワークがなくても貯金目標は見られますか？",
+  "FeaturePageGoals.offlineAnswer":
+    "はい。一覧は端末に保存されたコピーから読み込まれるので、ネットワークがなくても表示されます。目標の作成、変更、削除には接続が必要です。",
+  "FeaturePageGoals.balanceQuestion": "貯金目標は口座の残高に連動しますか？",
+  "FeaturePageGoals.balanceAnswer":
+    "まだです。現在、貯金額は自分で入力し、貯金が増えたら自分で更新します。口座の残高は反映されません。",
+  "FeaturePageGoals.currencyQuestion": "貯金目標を別の通貨にできますか？",
+  "FeaturePageGoals.currencyAnswer":
+    "はい。目標ごとに通貨があり、ほかを選ばなければ世帯の基準通貨になります。",
+  "FeaturePageGoals.membersQuestion": "世帯のメンバー全員が貯金目標を見られますか？",
+  "FeaturePageGoals.membersAnswer":
+    "はい。世帯のメンバー全員が目標を見られます。編集できるメンバーは作成、変更、削除ができ、閲覧のみのメンバーは見るだけです。",
+  "FeaturePageGoals.planQuestion": "貯金目標には有料プランが必要ですか？",
+  "FeaturePageGoals.planAnswer":
+    "いいえ。貯金目標は無料プランを含むすべてのプランで使えます。1 世帯で最大 100 件まで持てます。",
+  "FeaturePageGoals.alt":
+    "Pursekin の貯金目標画面。Emergency fund は 62%、貯金済み €6,200.00、残り €3,800.00、Summer trip は 80%、貯金済み €2,400.00、残り €600.00、New laptop は 100%、貯金済み €1,500.00 で「達成」と表示されています。",
+  "FeaturePageGoals.caption": "サンプルデータです。貯金額が目標額に届くと「達成」と表示されます。",
   "FeaturePageTelegramBot.name": "Telegram ボット",
   "FeaturePageTelegramBot.title": "Telegram から支出を追加、残高も確認できる家計簿",
   "FeaturePageTelegramBot.description":
@@ -1215,6 +1245,17 @@ export default {
     "上限の設定には Household プランが必要です。予算の閲覧と上限の削除には不要で、サーバーが確認します",
   "FeatureBudgets.notYetEnvelopes": "袋分け（封筒式）で予算を管理する画面",
   "FeatureBudgets.code": "予算のコードを読む",
+  "FeatureGoals.nav": "貯金目標",
+  "FeatureGoals.title": "目標額、貯金額、期限",
+  "FeatureGoals.lead":
+    "世帯が何のために貯金しているかを決めて、どこまで進んだかを確認できます。目標には名前、目標額、これまでの貯金額、任意の期限があり、それぞれの通貨で持てます。",
+  "FeatureGoals.fact1": "貯金額が目標額以上で達成。バーは小数点以下を切り捨てた割合を表示",
+  "FeatureGoals.fact2":
+    "メンバー全員が閲覧でき、編集できるメンバーが変更できる。1 世帯で最大 100 件",
+  "FeatureGoals.fact3":
+    "無料プランを含むすべてのプランで利用可。一覧はネットワークがなくても表示され、変更には接続が必要",
+  "FeatureGoals.notYetBalance": "口座の残高に連動する貯金額",
+  "FeatureGoals.code": "貯金目標のコードを読む",
   "HomeStatus.recurring": "家賃・給料・サブスクの定期取引",
   "FeatureRecurring.nav": "定期取引",
   "FeatureRecurring.title": "家賃も給料もサブスクも、自動で記録",

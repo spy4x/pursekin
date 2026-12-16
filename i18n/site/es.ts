@@ -627,6 +627,38 @@ export default {
   "FeaturePageBudgets.alt":
     "Pantalla de presupuestos de Pursekin de este mes: Groceries €286.40 de €250.00, €36.40 por encima del límite; Rent €1,100.00 de €1,200.00, cerca del límite con €100.00 disponibles; Travel por debajo de su límite de €400.00.",
   "FeaturePageBudgets.caption": "Datos de ejemplo. La barra te avisa a partir del 80% del límite.",
+  "FeaturePageGoals.name": "Metas de ahorro",
+  "FeaturePageGoals.title": "Metas de ahorro con un objetivo y una fecha",
+  "FeaturePageGoals.description":
+    "Crea una meta de ahorro con su objetivo, lo ahorrado hasta ahora y una fecha opcional. Las metas están en todos los planes.",
+  "FeaturePageGoals.h1": "¿Puedo seguir metas de ahorro en Pursekin?",
+  "FeaturePageGoals.answer":
+    "Sí. Dale a una meta un nombre y un objetivo, indica lo que llevas ahorrado y añade una fecha si quieres. Pursekin muestra una barra con el porcentaje ahorrado y lo que falta, para todo el hogar. Las metas están en todos los planes.",
+  "FeaturePageGoals.summary":
+    "Un objetivo, lo ahorrado hasta ahora y una fecha opcional, para todo el hogar.",
+  "FeaturePageGoals.how1":
+    "Abre Metas y elige Nueva meta. Escribe un nombre, el objetivo y lo ahorrado hasta ahora, elige una moneda (por defecto, la moneda base del hogar) y, si quieres, una fecha para alcanzarlo.",
+  "FeaturePageGoals.how2":
+    "Cada meta de la lista tiene una barra con el porcentaje ahorrado, redondeado hacia abajo, y lo que falta. Una meta muestra Alcanzada en cuanto lo ahorrado llega al objetivo. Cambias tú mismo lo ahorrado cada vez que ahorras más.",
+  "FeaturePageGoals.offlineQuestion": "¿Puedo ver mis metas sin conexión?",
+  "FeaturePageGoals.offlineAnswer":
+    "Sí. La lista se lee de la copia guardada en tu dispositivo, así que se ve aunque no haya red. Crear, cambiar o borrar una meta necesita conexión.",
+  "FeaturePageGoals.balanceQuestion": "¿Una meta sigue el saldo de una cuenta?",
+  "FeaturePageGoals.balanceAnswer":
+    "Todavía no. Hoy escribes tú mismo lo ahorrado y lo cambias cuando ahorras más. Ningún saldo lo alimenta.",
+  "FeaturePageGoals.currencyQuestion": "¿Puede una meta estar en otra moneda?",
+  "FeaturePageGoals.currencyAnswer":
+    "Sí. Cada meta tiene su propia moneda, la moneda base del hogar si no eliges otra.",
+  "FeaturePageGoals.membersQuestion": "¿Todos en mi hogar ven mis metas?",
+  "FeaturePageGoals.membersAnswer":
+    "Sí. Todos los miembros del hogar ven sus metas. Quien puede editar las crea, las cambia y las borra; quien solo puede leer, solo las ve.",
+  "FeaturePageGoals.planQuestion": "¿Las metas necesitan un plan de pago?",
+  "FeaturePageGoals.planAnswer":
+    "No. Las metas están en todos los planes, también en el gratuito. Un hogar puede tener hasta 100 metas.",
+  "FeaturePageGoals.alt":
+    "La pantalla de metas de Pursekin: Emergency fund 62%, €6,200.00 ahorrados y faltan €3,800.00; Summer trip 80%, €2,400.00 ahorrados y faltan €600.00; New laptop 100%, €1,500.00 ahorrados, marcada como Alcanzada.",
+  "FeaturePageGoals.caption":
+    "Datos de ejemplo. Una meta muestra Alcanzada en cuanto lo ahorrado llega al objetivo.",
   "FeaturePageTelegramBot.name": "Bot de Telegram",
   "FeaturePageTelegramBot.title": "Añade gastos y consulta saldos desde Telegram",
   "FeaturePageTelegramBot.description":
@@ -1264,6 +1296,18 @@ export default {
     "Fijar un límite requiere el plan Household; ver los presupuestos y quitar un límite, nunca; lo comprueba el servidor",
   "FeatureBudgets.notYetEnvelopes": "Pantallas para presupuestar con el método de los sobres",
   "FeatureBudgets.code": "Ver el código de los presupuestos",
+  "FeatureGoals.nav": "Metas de ahorro",
+  "FeatureGoals.title": "Un objetivo, lo ahorrado y una fecha",
+  "FeatureGoals.lead":
+    "Fija para qué ahorra el hogar y mira cuánto lleva. Una meta tiene un nombre, un objetivo, lo ahorrado hasta ahora y una fecha opcional, en su propia moneda.",
+  "FeatureGoals.fact1":
+    "Alcanzada cuando lo ahorrado llega al objetivo; la barra muestra el porcentaje entero, redondeado hacia abajo",
+  "FeatureGoals.fact2":
+    "Todos los miembros ven las metas y quien puede editar las cambia; hasta 100 metas por hogar",
+  "FeatureGoals.fact3":
+    "En todos los planes, también el gratuito; la lista se ve sin red, y los cambios necesitan conexión",
+  "FeatureGoals.notYetBalance": "Una cantidad ahorrada que siga el saldo de una cuenta",
+  "FeatureGoals.code": "Ver el código de las metas",
   "HomeStatus.recurring": "Movimientos recurrentes para el alquiler, el sueldo y las suscripciones",
   "FeatureRecurring.nav": "Movimientos recurrentes",
   "FeatureRecurring.title": "Alquiler, sueldo y suscripciones que se anotan solos",

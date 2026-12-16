@@ -549,6 +549,35 @@ export default {
   "FeaturePageBudgets.alt":
     "Pursekin 本月的预算页面：Groceries 已用 €286.40，限额 €250.00，超出 €36.40；Rent 已用 €1,100.00，限额 €1,200.00，接近限额，还剩 €100.00；Travel 未超过 €400.00 的限额。",
   "FeaturePageBudgets.caption": "示例数据。用到限额的 80% 时，进度条就会提醒你。",
+  "FeaturePageGoals.name": "储蓄目标",
+  "FeaturePageGoals.title": "用目标金额和日期跟踪储蓄目标",
+  "FeaturePageGoals.description":
+    "设置储蓄目标：目标金额、已存金额和可选的截止日期。所有套餐都有储蓄目标。",
+  "FeaturePageGoals.h1": "能在 Pursekin 里跟踪储蓄目标吗？",
+  "FeaturePageGoals.answer":
+    "可以。给目标起个名字、定一个目标金额，填上已存金额，需要的话再加一个截止日期。Pursekin 会用进度条显示已存的百分比和还差多少，全家人都能看到。所有套餐都有储蓄目标。",
+  "FeaturePageGoals.summary": "目标金额、已存金额和可选的截止日期，全家共享。",
+  "FeaturePageGoals.how1":
+    "打开“储蓄目标”，选择“新建目标”。填写名称、目标金额和已存金额，选择币种（默认是家庭的基准币种），需要的话再选一个截止日期。",
+  "FeaturePageGoals.how2":
+    "列表中的每个目标都有一条进度条，显示已存的百分比（只取整数部分）和还差多少。已存金额达到目标金额后，目标会显示“已达成”。多存了钱，已存金额要你自己更新。",
+  "FeaturePageGoals.offlineQuestion": "没有网络时能看到我的储蓄目标吗？",
+  "FeaturePageGoals.offlineAnswer":
+    "能。列表读取的是保存在你设备上的副本，所以没有网络也能显示。创建、修改或删除目标需要联网。",
+  "FeaturePageGoals.balanceQuestion": "储蓄目标会跟随账户余额变化吗？",
+  "FeaturePageGoals.balanceAnswer":
+    "还没有。目前已存金额由你自己填写，多存了钱就自己修改，不会读取任何账户的余额。",
+  "FeaturePageGoals.currencyQuestion": "储蓄目标可以使用其他币种吗？",
+  "FeaturePageGoals.currencyAnswer": "可以。每个目标都有自己的币种，不另选时就是家庭的基准币种。",
+  "FeaturePageGoals.membersQuestion": "家里每个人都能看到我的储蓄目标吗？",
+  "FeaturePageGoals.membersAnswer":
+    "是的。家庭里的每位成员都能看到目标。有编辑权限的成员可以创建、修改和删除，只有查看权限的成员只能看。",
+  "FeaturePageGoals.planQuestion": "储蓄目标需要付费套餐吗？",
+  "FeaturePageGoals.planAnswer":
+    "不用。所有套餐都有储蓄目标，免费套餐也有。每个家庭最多可以有 100 个目标。",
+  "FeaturePageGoals.alt":
+    "Pursekin 的储蓄目标页面：Emergency fund 62%，已存 €6,200.00，还差 €3,800.00；Summer trip 80%，已存 €2,400.00，还差 €600.00；New laptop 100%，已存 €1,500.00，标为“已达成”。",
+  "FeaturePageGoals.caption": "示例数据。已存金额达到目标金额后，目标会显示“已达成”。",
   "FeaturePageTelegramBot.name": "Telegram 机器人",
   "FeaturePageTelegramBot.title": "在 Telegram 里记账、查余额",
   "FeaturePageTelegramBot.description":
@@ -1129,6 +1158,15 @@ export default {
   "FeatureBudgets.fact3": "设置限额需要 Household 套餐；查看预算和移除限额从不需要，由服务器检查",
   "FeatureBudgets.notYetEnvelopes": "用信封做预算的页面",
   "FeatureBudgets.code": "阅读预算代码",
+  "FeatureGoals.nav": "储蓄目标",
+  "FeatureGoals.title": "目标金额、已存金额和日期",
+  "FeatureGoals.lead":
+    "设定家庭为什么而存钱，看看已经存了多少。一个目标有名称、目标金额、已存金额和可选的截止日期，并使用自己的币种。",
+  "FeatureGoals.fact1": "已存金额达到目标金额即为达成；进度条显示百分比的整数部分",
+  "FeatureGoals.fact2": "所有成员都能查看目标，有编辑权限的成员可以修改；每个家庭最多 100 个目标",
+  "FeatureGoals.fact3": "所有套餐都有，免费套餐也有；没有网络也能看到列表，修改需要联网",
+  "FeatureGoals.notYetBalance": "跟随账户余额变化的已存金额",
+  "FeatureGoals.code": "阅读储蓄目标代码",
   "HomeStatus.recurring": "房租、工资和订阅的定期交易",
   "FeatureRecurring.nav": "定期交易",
   "FeatureRecurring.title": "房租、工资和订阅，自动记账",

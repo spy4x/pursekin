@@ -610,6 +610,38 @@ export default {
   "FeaturePageBudgets.alt":
     "Pursekin's budgets screen for this month: Groceries €286.40 of €250.00, €36.40 over the limit; Rent €1,100.00 of €1,200.00, close to the limit with €100.00 left; Travel under its €400.00 limit.",
   "FeaturePageBudgets.caption": "Sample data. The bar warns you from 80% of the limit.",
+  "FeaturePageGoals.name": "Savings goals",
+  "FeaturePageGoals.title": "Track savings goals with a target and a date",
+  "FeaturePageGoals.description":
+    "Set a savings goal with a target, the amount saved so far and an optional date. Goals are on every plan.",
+  "FeaturePageGoals.h1": "Can I track savings goals in Pursekin?",
+  "FeaturePageGoals.answer":
+    "Yes. Give a goal a name and a target, say what you have saved so far and add a date if you want one. Pursekin shows a bar with the percent saved and what is left, for the whole household. Goals are on every plan.",
+  "FeaturePageGoals.summary":
+    "A target, what is saved so far and an optional date, for the whole household.",
+  "FeaturePageGoals.how1":
+    "Open Goals and choose New goal. Type a name, the target amount and what you have saved so far, pick a currency (the household's base currency by default) and, if you like, a date to reach it by.",
+  "FeaturePageGoals.how2":
+    "Each goal in the list has a bar with the whole percent saved, rounded down, and what is left. A goal shows Reached once the saved amount is at least the target. You change the saved amount yourself whenever you save more.",
+  "FeaturePageGoals.offlineQuestion": "Can I see my goals without a network?",
+  "FeaturePageGoals.offlineAnswer":
+    "Yes. The list of goals is read from the copy kept on your device, so it still shows with no network. Creating, changing or deleting a goal needs a connection.",
+  "FeaturePageGoals.balanceQuestion": "Does a goal follow an account's balance?",
+  "FeaturePageGoals.balanceAnswer":
+    "Not yet. Today you type the saved amount yourself and change it when you save more. No account's balance feeds it.",
+  "FeaturePageGoals.currencyQuestion": "Can a goal be in another currency?",
+  "FeaturePageGoals.currencyAnswer":
+    "Yes. Each goal has its own currency, the household's base currency unless you pick another.",
+  "FeaturePageGoals.membersQuestion": "Can everyone in my household see my goals?",
+  "FeaturePageGoals.membersAnswer":
+    "Yes. Every member of the household reads its goals. Members who can edit create, change and delete them; a viewer can only read.",
+  "FeaturePageGoals.planQuestion": "Do goals need a paid plan?",
+  "FeaturePageGoals.planAnswer":
+    "No. Goals are on every plan, the free one included. A household holds up to 100 goals.",
+  "FeaturePageGoals.alt":
+    "Pursekin's goals screen: Emergency fund 62%, €6,200.00 saved and €3,800.00 left; Summer trip 80%, €2,400.00 saved and €600.00 left; New laptop 100%, €1,500.00 saved, marked Reached.",
+  "FeaturePageGoals.caption":
+    "Sample data. A goal shows Reached once the saved amount hits the target.",
   "FeaturePageTelegramBot.name": "Telegram bot",
   "FeaturePageTelegramBot.title": "Add expenses and check balances from Telegram",
   "FeaturePageTelegramBot.description":
@@ -1214,6 +1246,18 @@ export default {
     "Setting a limit needs the Household plan; reading budgets and removing a limit never do, checked on the server",
   "FeatureBudgets.notYetEnvelopes": "Screens for budgeting with envelopes",
   "FeatureBudgets.code": "Read the budgets domain",
+  "FeatureGoals.nav": "Savings goals",
+  "FeatureGoals.title": "A target, what is saved and a date",
+  "FeatureGoals.lead":
+    "Set what the household is saving towards and see how far along it is. A goal has a name, a target, what is saved so far and an optional date, in its own currency.",
+  "FeatureGoals.fact1":
+    "Reached when the saved amount is at least the target; the bar shows the whole percent, rounded down",
+  "FeatureGoals.fact2":
+    "Every member reads goals and an editor or above changes them; up to 100 goals per household",
+  "FeatureGoals.fact3":
+    "On every plan, free included; the list still shows with no network, while changes need a connection",
+  "FeatureGoals.notYetBalance": "A saved amount that follows an account's balance",
+  "FeatureGoals.code": "Read the goals domain",
   "HomeStatus.recurring": "Repeating entries for rent, salary and subscriptions",
   "FeatureRecurring.nav": "Repeating entries",
   "FeatureRecurring.title": "Rent, salary and subscriptions that add themselves",

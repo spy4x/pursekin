@@ -351,6 +351,24 @@ export async function seedHousehold(ada: Page, adaId: number, now: Date): Promis
   for (const [categoryId, amount] of [[groceriesId, 25_000], [home, 120_000], [travel, 40_000]]) {
     await call(`budget.set`, { categoryId, month, amount, expectedVersion: null })
   }
+  const inDays = (days: number) =>
+    new Date(now.valueOf() + days * 24 * 3600_000).toISOString().slice(0, 10)
+  for (
+    const [name, targetAmount, savedAmount, targetDate] of [
+      ["Emergency fund", 1_000_000, 620_000, inDays(240)],
+      ["Summer trip", 300_000, 240_000, inDays(120)],
+      ["New laptop", 150_000, 150_000, null],
+    ] as const
+  ) {
+    await call(`goal.create`, {
+      id: uuidV7(),
+      name,
+      targetAmount,
+      savedAmount,
+      currency: `EUR`,
+      targetDate,
+    })
+  }
   return { householdId: groupId, salaryId, groceriesId, travelId: travel, transferId, entryIds }
 }
 
@@ -719,6 +737,30 @@ const SCREENS: Screen[] = [
         `€400.00`,
       ]),
     last: (page) => page.locator(`[data-e2e=budgets-list] > li`).last(),
+  },
+  {
+    name: "feature-goals",
+    // From the title to the end of the last goal.
+    clip: { x: 0, y: 0, width: 390, height: 456 },
+    async open(page) {
+      await gotoApp(page, "/goals", page.locator(`[data-e2e=goals-list]`))
+    },
+    check: (page) =>
+      expectTexts(page.locator(`[data-e2e=goals-list]`), [
+        `Emergency fund`,
+        `€6,200.00`,
+        `€3,800.00`,
+        `62%`,
+        `Summer trip`,
+        `€2,400.00`,
+        `€600.00`,
+        `80%`,
+        `New laptop`,
+        `€1,500.00`,
+        `100%`,
+        `Reached`,
+      ]),
+    last: (page) => page.locator(`[data-e2e=goals-list] > li`).last(),
   },
   {
     name: "feature-telegram-bot",

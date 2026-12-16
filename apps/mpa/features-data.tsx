@@ -44,7 +44,8 @@ export interface Tier extends Omit<FeatureTierProps, "children"> {
  * What works in Pursekin today, one tier, each claim checked against the code on 2026-11-16, the
  * currencies, households, live sync and self-hosting sections on 2026-11-18, and the transfers,
  * budgets and Telegram bot sections on 2026-11-19, and the statement import section on
- * 2026-12-01, and the Telegram bot section again on 2026-12-05; the "where in the code" link of each section
+ * 2026-12-01, and the Telegram bot section again on 2026-12-05, and the goals section on
+ * 2026-12-16; the "where in the code" link of each section
  * points at it.
  */
 export function tiers({ t, language }: Site): readonly Tier[] {
@@ -128,6 +129,19 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             { label: t.t(`FeatureBudgets.notYetEnvelopes`), issue: issue(208) },
           ],
           code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
+        },
+        {
+          id: `goals`,
+          nav: t.t(`FeatureGoals.nav`),
+          title: t.t(`FeatureGoals.title`),
+          lead: t.t(`FeatureGoals.lead`),
+          facts: [
+            t.t(`FeatureGoals.fact1`),
+            t.t(`FeatureGoals.fact2`),
+            t.t(`FeatureGoals.fact3`),
+          ],
+          notYet: [{ label: t.t(`FeatureGoals.notYetBalance`) }],
+          code: { label: t.t(`FeatureGoals.code`), href: source(`libs/domain/goals/`) },
         },
         {
           id: `recurring`,
@@ -356,7 +370,8 @@ export interface FeaturePage {
  * The feature pages, in the order "Other features" lists them, with their words as catalog keys.
  * Every claim was checked against the code and docs on `main` on 2026-11-18, and those of the
  * transfers, budgets and Telegram bot pages on 2026-11-19, and those of the statement import page
- * on 2026-12-01, and the Telegram bot page again on 2026-12-05; the pull request that added each page
+ * on 2026-12-01, and the Telegram bot page again on 2026-12-05, and the goals page on 2026-12-16;
+ * the pull request that added each page
  * lists its claims with the file behind them.
  */
 export const FEATURE_PAGES: readonly FeaturePage[] = [
@@ -612,6 +627,50 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       caption: `FeaturePageBudgets.caption`,
     },
     updated: `2026-11-19`,
+  },
+  {
+    slug: `goals`,
+    name: `FeaturePageGoals.name`,
+    title: `FeaturePageGoals.title`,
+    description: `FeaturePageGoals.description`,
+    h1: `FeaturePageGoals.h1`,
+    answer: `FeaturePageGoals.answer`,
+    summary: `FeaturePageGoals.summary`,
+    how: [`FeaturePageGoals.how1`, `FeaturePageGoals.how2`],
+    questions: [
+      {
+        id: `faq-offline`,
+        question: `FeaturePageGoals.offlineQuestion`,
+        answer: `FeaturePageGoals.offlineAnswer`,
+      },
+      {
+        id: `faq-balance`,
+        question: `FeaturePageGoals.balanceQuestion`,
+        answer: `FeaturePageGoals.balanceAnswer`,
+      },
+      {
+        id: `faq-currency`,
+        question: `FeaturePageGoals.currencyQuestion`,
+        answer: `FeaturePageGoals.currencyAnswer`,
+      },
+      {
+        id: `faq-members`,
+        question: `FeaturePageGoals.membersQuestion`,
+        answer: `FeaturePageGoals.membersAnswer`,
+      },
+      {
+        id: `faq-plan`,
+        question: `FeaturePageGoals.planQuestion`,
+        answer: `FeaturePageGoals.planAnswer`,
+      },
+    ],
+    shot: {
+      name: `feature-goals`,
+      height: 912,
+      alt: `FeaturePageGoals.alt`,
+      caption: `FeaturePageGoals.caption`,
+    },
+    updated: `2026-12-16`,
   },
   {
     slug: `telegram-bot`,
