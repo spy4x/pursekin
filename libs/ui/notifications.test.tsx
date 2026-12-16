@@ -85,6 +85,20 @@ describe("notifications screen", () => {
     expect(page(50_000_000, "BTC")).not.toContain("500,000")
   })
 
+  it("writes what is left to spend with its currency's decimals, and how far over budget", () => {
+    const page = (amount: number, currency: string) =>
+      renderToString(screen({
+        notifications: [row(1, {
+          kind: "budget.daily",
+          payload: { groupName: "Family", amount, currency },
+        })],
+        unreadCount: 1,
+      }))
+    expect(page(4500, "EUR")).toContain("€45.00 left to spend this month in “<bdi>Family</bdi>”.")
+    expect(page(4500, "JPY")).toContain("4,500 left")
+    expect(page(-1200, "EUR")).toContain("“<bdi>Family</bdi>” is €12.00 over budget this month.")
+  })
+
   it("writes an unquoted sentence when a group notification lost its group name", () => {
     const page = renderToString(screen({
       notifications: [

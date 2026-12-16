@@ -12,6 +12,25 @@ function bill(amount: number, currency: string): string {
   })
 }
 
+describe("notificationSentence for a budget message", () => {
+  const budget = (amount: number, currency: string) =>
+    notificationSentence({
+      kind: NotificationKind.BudgetDaily,
+      payload: { groupName: `Family`, amount, currency },
+      language: `en`,
+      locale: `en-US`,
+    })
+
+  it("writes what is left with the currency's decimals", () => {
+    expect(budget(4500, `EUR`)).toBe(`€45.00 left to spend this month in “Family”.`)
+    expect(budget(4500, `JPY`)).toContain(`4,500`)
+  })
+
+  it("writes how far over budget as an amount without a sign", () => {
+    expect(budget(-1200, `EUR`)).toBe(`“Family” is €12.00 over budget this month.`)
+  })
+})
+
 describe("notificationSentence for a bill reminder", () => {
   it("writes a euro amount with two decimals", () => {
     expect(bill(120000, `EUR`)).toContain(`1,200.00`)

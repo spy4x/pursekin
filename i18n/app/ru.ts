@@ -1164,6 +1164,10 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}: срок платежа сегодня в «<group>{group}</group>».",
+  "NotificationsScreen.budgetLeft":
+    "В «<group>{group}</group>» на этот месяц осталось потратить {amount}.",
+  "NotificationsScreen.budgetOver":
+    "«<group>{group}</group>»: в этом месяце бюджет превышен на {amount}.",
   "NotificationsScreen.title": "Уведомления",
   "NotificationsScreen.unread": {
     "one": "Непрочитанных: {count}",

@@ -36,6 +36,12 @@ export function notificationSentence(row: SentenceRow): string {
       count: days,
     })
   }
+  if (message.budget) {
+    const { amount, currency } = message.budget
+    values.amount = formatMoney(amount, currency, row.locale ?? language, {
+      decimals: amountDecimals(currency),
+    })
+  }
   if (message.until) {
     const locale = row.locale ?? language
     values.date = createFormatters({ locale, timeZone: `UTC` }, {

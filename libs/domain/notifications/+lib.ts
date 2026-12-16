@@ -40,6 +40,12 @@ export const NotificationKind = {
    * the entry's `title`, its `amount` in the smallest unit of `currency`, and `days`.
    */
   BillUpcoming: "bill.upcoming",
+  /**
+   * The household's daily budget message (spy4x/pursekin#422). Its payload carries `groupName`, the
+   * `amount` left to spend this month, signed, negative when over budget, in the smallest unit of
+   * `currency`, the household's base currency.
+   */
+  BudgetDaily: "budget.daily",
 } as const
 
 /**
@@ -202,6 +208,8 @@ export interface NotificationMessage {
   until?: Date
   /** The bill a reminder names: `{title}`, `{amount}` and, for a later day, `{count}` days. */
   bill?: { title: string; amount: number; currency: string; days: number }
+  /** What a budget message names as `{amount}`: how much is left, or how far over, never signed. */
+  budget?: { amount: number; currency: string }
 }
 
 /**
@@ -251,6 +259,18 @@ export function notificationMessage(
         key: days === 0 ? `NotificationsScreen.billToday` : `NotificationsScreen.billDue`,
         group,
         bill: { title, amount, currency, days },
+      }
+    }
+    case NotificationKind.BudgetDaily: {
+      const { amount } = payload
+      const currency = text(payload.currency)
+      if (!group || !currency || typeof amount !== `number`) {
+        return { key: `NotificationsScreen.unknown` }
+      }
+      return {
+        key: amount >= 0 ? `NotificationsScreen.budgetLeft` : `NotificationsScreen.budgetOver`,
+        group,
+        budget: { amount: Math.abs(amount), currency },
       }
     }
     default:

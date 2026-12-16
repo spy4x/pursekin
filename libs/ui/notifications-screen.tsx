@@ -66,8 +66,10 @@ export function notificationSentence(
 ): ComponentChildren {
   const message = notificationMessage({ kind, payload })
   if (message.group !== undefined) {
-    const { bill } = message
+    const { bill, budget } = message
     const bdi = (text: ComponentChildren) => <bdi translate={false}>{text}</bdi>
+    const money = (amount: number, currency: string) =>
+      formatMoney(amount, currency, format.locale, { decimals: amountDecimals(currency) })
     return (
       <Rich
         parts={t.parts(
@@ -76,11 +78,11 @@ export function notificationSentence(
             ? {
               group: message.group,
               title: bill.title,
-              amount: formatMoney(bill.amount, bill.currency, format.locale, {
-                decimals: amountDecimals(bill.currency),
-              }),
+              amount: money(bill.amount, bill.currency),
               count: bill.days,
             }
+            : budget
+            ? { group: message.group, amount: money(budget.amount, budget.currency) }
             : { group: message.group },
         )}
         tags={{ group: bdi, title: bdi }}

@@ -1121,6 +1121,10 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, est à payer aujourd’hui dans « <group>{group}</group> ».",
+  "NotificationsScreen.budgetLeft":
+    "Il vous reste {amount} à dépenser ce mois-ci dans « <group>{group}</group> ».",
+  "NotificationsScreen.budgetOver":
+    "« <group>{group}</group> » dépasse le budget de {amount} ce mois-ci.",
   "NotificationsScreen.title": "Notifications",
   "NotificationsScreen.unread": {
     "one": "{count} non lue",

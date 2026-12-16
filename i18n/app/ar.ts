@@ -1264,6 +1264,10 @@ export default {
   },
   "NotificationsScreen.billToday":
     "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» اليوم.",
+  "NotificationsScreen.budgetLeft":
+    "المتبقي للإنفاق هذا الشهر في «<group>{group}</group>»: {amount}.",
+  "NotificationsScreen.budgetOver":
+    "تجاوزت «<group>{group}</group>» الميزانية هذا الشهر بمقدار {amount}.",
   "NotificationsScreen.title": "الإشعارات",
   "NotificationsScreen.unread": {
     "zero": "لا إشعارات غير مقروءة",

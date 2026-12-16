@@ -931,6 +931,10 @@ export default {
   },
   "NotificationsScreen.billToday":
     "「<group>{group}</group>」の<title>{title}</title>（{amount}）の期限は今日です。",
+  "NotificationsScreen.budgetLeft":
+    "「<group>{group}</group>」で今月使えるのは、あと{amount}です。",
+  "NotificationsScreen.budgetOver":
+    "「<group>{group}</group>」は今月、予算を{amount}超えています。",
   "NotificationsScreen.title": "通知",
   "NotificationsScreen.unread": {
     "other": "未読{count}件",

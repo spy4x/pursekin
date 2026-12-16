@@ -97,6 +97,50 @@ describe("notificationMessage", () => {
     }
   })
 
+  it("says what is left to spend, or how far over budget, with the amount's size alone", () => {
+    const payload = { groupName: "Family", currency: "EUR" }
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BudgetDaily,
+        payload: { ...payload, amount: 4500 },
+      }),
+    ).toEqual({
+      key: "NotificationsScreen.budgetLeft",
+      group: "Family",
+      budget: { amount: 4500, currency: "EUR" },
+    })
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BudgetDaily,
+        payload: { ...payload, amount: 0 },
+      }).key,
+    ).toBe("NotificationsScreen.budgetLeft")
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BudgetDaily,
+        payload: { ...payload, amount: -1200 },
+      }),
+    ).toEqual({
+      key: "NotificationsScreen.budgetOver",
+      group: "Family",
+      budget: { amount: 1200, currency: "EUR" },
+    })
+  })
+
+  it("reads a budget message with a missing or mistyped fact as a neutral line", () => {
+    const incomplete: NotificationPayload[] = [
+      {},
+      { groupName: "Family", currency: "EUR" },
+      { groupName: "Family", amount: 5 },
+      { currency: "EUR", amount: 5 },
+      { groupName: "Family", currency: "EUR", amount: "5" },
+    ]
+    for (const payload of incomplete) {
+      expect(notificationMessage({ kind: NotificationKind.BudgetDaily, payload }))
+        .toEqual({ key: "NotificationsScreen.unknown" })
+    }
+  })
+
   it("reads a kind it does not know as a neutral line", () => {
     expect(notificationMessage({ kind: "from.the.future", payload: {} }))
       .toEqual({ key: "NotificationsScreen.unknown" })

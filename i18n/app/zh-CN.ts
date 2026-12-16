@@ -856,6 +856,8 @@ export default {
   },
   "NotificationsScreen.billToday":
     "“<group>{group}</group>”中的<title>{title}</title>（{amount}）今天到期。",
+  "NotificationsScreen.budgetLeft": "本月“<group>{group}</group>”还可以花 {amount}。",
+  "NotificationsScreen.budgetOver": "本月“<group>{group}</group>”已超出预算 {amount}。",
   "NotificationsScreen.title": "通知",
   "NotificationsScreen.unread": {
     "other": "{count} 条未读",
