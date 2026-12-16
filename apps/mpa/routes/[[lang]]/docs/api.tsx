@@ -12,9 +12,8 @@ import { LegalPage, REPOSITORY_URL } from "../../../site.tsx"
 import { define } from "../../../utils.ts"
 
 /**
- * The page is the site's 404 while `apiDocsOn` is false: Seed's reference documents the notes'
- * routes only, so that is with the notes off (`NOTES=false`). A product that documents its own
- * token routes in `docs/token-api.md` makes `apiDocsOn` true for them.
+ * The page answers 404 while `apiDocsOn` is false, which Pursekin never is: it documents its own
+ * token routes in `docs/token-api.md`, so the reference is on with the notes off too.
  */
 export const handler = define.handlers({
   GET(ctx) {
@@ -42,7 +41,7 @@ export default define.page(function ApiDocs({ state }) {
       title="API reference"
       headTitle={API_DOCS_HEAD.title}
       description={API_DOCS_HEAD.description}
-      updated="7 December 2026"
+      updated="16 December 2026"
       sections={sections}
       lead={
         <p class="text-sm text-muted">

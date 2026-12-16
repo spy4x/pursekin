@@ -29,8 +29,7 @@ export interface State {
    */
   formTicket?: string
   /**
-   * Whether the notes example is on, as `MpaConfig.notes`; `false` takes the API reference, which
-   * documents the notes endpoints, off the site and out of every link, list and guide.
+   * Whether the notes example is on, as `MpaConfig.notes`.
    */
   notes: boolean
   /**

@@ -27,8 +27,8 @@ export const FIRST_DOC = DOC_SLUGS[0]
 
 /**
  * `/docs`: the first published guide, as a band with one link, then every other published guide
- * as a card under its group, with the API reference last under Reference while it has content
- * (`apiDocsOn`).
+ * as a card under its group, with the API reference last under Reference when `apiDocsOn` is true,
+ * always for Pursekin.
  */
 export default define.page(function DocsIndex({ state }) {
   const { t, language, href } = useSite()
@@ -46,7 +46,8 @@ export default define.page(function DocsIndex({ state }) {
         ? [{
           href: href(API_DOCS_PATH),
           title: `API reference`,
-          summary: `Personal API tokens and the notes endpoints, with examples.`,
+          summary: `Personal API tokens and the accounts, categories, entries and transfers ` +
+            `endpoints, with examples.`,
         }]
         : []),
     ],

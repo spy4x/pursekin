@@ -133,7 +133,7 @@ export const SITE_PAGES: readonly SitePage[] = [
 
 /**
  * The pages a visitor can open now: {@link SITE_PAGES} without the newsletter page while
- * subscriptions are off, and without the API reference while it has no content (`apiDocsOn`).
+ * subscriptions are off, and without the API reference when `apiDocsOn` is false, which Pursekin never is.
  */
 export function livePages(flags: { newsletter: boolean; notes: boolean }): readonly SitePage[] {
   return SITE_PAGES

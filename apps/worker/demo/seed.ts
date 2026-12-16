@@ -19,6 +19,7 @@ import { NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { noteAttachmentKind } from "@server/notes/attachment-kind.ts"
 import { ImportStatus } from "@domain/imports"
 import { parseRecurrence } from "@domain/recurring"
+import { BudgetMethod } from "@domain/budgets"
 import { BANK_STATEMENT_IMPORT_KIND, TransactionKind } from "@domain/transactions"
 import { currencyDecimals, moneyDecimalString } from "@spy4x/platform/universal/money"
 import {
@@ -618,14 +619,37 @@ async function seedGroups(
       )
       await sql`UPDATE transfers SET created_at = ${when}, updated_at = ${when} WHERE id = ${id}`
     }
-    // The limits start in the household's current month, the one its budgets screen opens on.
+    // The budgets start in the household's current month, the one its budgets screen opens on.
     const month = isoDateInTz(at(0), group.timeZone).slice(0, 7)
+    // Only the owner or an admin may switch the method, so the owner does; months before stay on
+    // limits.
+    if (content.method !== BudgetMethod.LIMITS) {
+      await db.budget.setMethod(
+        { groupId, month, method: content.method, expectedVersion: null },
+        ownerId,
+      )
+    }
     for (const budget of content.budgets) {
       const { amount, currency } = budget
       const categoryId = categoryIds.get(budget.category)!
       await db.budget.set(
         { groupId, categoryId, month, amount, currency, expectedVersion: null },
         writer(budget.author),
+      )
+    }
+    for (const move of content.moves) {
+      const { amount, currency } = move
+      await db.budget.move(
+        {
+          id: uuidV7(),
+          groupId,
+          month,
+          fromCategoryId: categoryIds.get(move.from)!,
+          toCategoryId: categoryIds.get(move.to)!,
+          amount,
+          currency,
+        },
+        writer(move.author),
       )
     }
     // Each repeat is made through the seed day, so the hourly job writes no past entries after a
