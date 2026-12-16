@@ -6,6 +6,7 @@ import { EmptyState } from "@spy4x/preact-ui/empty-state"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { Stack } from "@spy4x/preact-ui/layout"
 import { followLinkClick } from "@spy4x/preact-ui/link"
+import { amountDecimals } from "@domain/money"
 import { type Notification, notificationMessage } from "@domain/notifications"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import type { Navigate } from "./progressive.tsx"
@@ -75,7 +76,9 @@ export function notificationSentence(
             ? {
               group: message.group,
               title: bill.title,
-              amount: formatMoney(bill.amount, bill.currency, format.locale),
+              amount: formatMoney(bill.amount, bill.currency, format.locale, {
+                decimals: amountDecimals(bill.currency),
+              }),
               count: bill.days,
             }
             : { group: message.group },

@@ -69,6 +69,22 @@ describe("notifications screen", () => {
     expect(page).toContain("3 hours ago")
   })
 
+  it("writes a bill's amount with its currency's decimals: euro 2, yen 0, 0.5 BTC", () => {
+    const page = (amount: number, currency: string) =>
+      renderToString(screen({
+        notifications: [row(1, {
+          kind: "bill.upcoming",
+          payload: { groupName: "Family", title: "Rent", amount, currency, days: 3 },
+        })],
+        unreadCount: 1,
+      }))
+    expect(page(120000, "EUR")).toContain("1,200.00")
+    expect(page(1200, "JPY")).toContain("1,200")
+    expect(page(1200, "JPY")).not.toContain("12.00")
+    expect(page(50_000_000, "BTC")).toContain("0.5")
+    expect(page(50_000_000, "BTC")).not.toContain("500,000")
+  })
+
   it("writes an unquoted sentence when a group notification lost its group name", () => {
     const page = renderToString(screen({
       notifications: [

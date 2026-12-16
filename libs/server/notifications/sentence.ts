@@ -1,6 +1,7 @@
 import { createFormatters } from "@spy4x/time/format"
 import { formatMoney } from "@spy4x/platform/universal/money"
 import { isLanguage } from "@domain/identity"
+import { amountDecimals } from "@domain/money"
 import { notificationMessage, type NotificationPayload } from "@domain/notifications"
 import { translatorFor } from "../telegram/words.ts"
 
@@ -29,7 +30,9 @@ export function notificationSentence(row: SentenceRow): string {
     const { title, amount, currency, days } = message.bill
     Object.assign(values, {
       title,
-      amount: formatMoney(amount, currency, row.locale ?? language),
+      amount: formatMoney(amount, currency, row.locale ?? language, {
+        decimals: amountDecimals(currency),
+      }),
       count: days,
     })
   }
