@@ -184,8 +184,9 @@ export interface CsvLayout {
 /**
  * The layout of a CSV file, read from its first {@link SAMPLE_BYTES}: the delimiter and header
  * line `guessProfile` finds, or the sniffed delimiter and line 1 when it finds no profile, and
- * that guess; the header on `line` instead when given. `null` when the sample is no CSV
- * `parseCsv` reads, or has no `line`.
+ * that guess; the header on `line` instead when given. Without a profile the delimiter is sniffed
+ * from the header line on, so the lines above it (a title, an account block) never outvote the
+ * table. `null` when the sample is no CSV `parseCsv` reads, or has no `line`.
  */
 function csvLayout(
   bytes: Uint8Array,
@@ -198,9 +199,10 @@ function csvLayout(
     ? decoded.text.slice(0, decoded.text.lastIndexOf(`\n`) + 1)
     : decoded.text
   const guess = guessProfile(text, currency)
-  const delimiter = guess?.delimiter ?? sniffCsv(text).delimiter
   const headerLine = line ?? guess?.headerLine ?? 1
-  const parsed = parseCsv(text.split(`\n`).slice(headerLine - 1).join(`\n`), { delimiter })
+  const table = text.split(`\n`).slice(headerLine - 1).join(`\n`)
+  const delimiter = guess?.delimiter ?? sniffCsv(table).delimiter
+  const parsed = parseCsv(table, { delimiter })
   if (!parsed.ok || parsed.value.length === 0) return null
   const [header, ...rows] = parsed.value
   return { layout: { header, rows, delimiter, headerLine, encoding: decoded.encoding }, guess }

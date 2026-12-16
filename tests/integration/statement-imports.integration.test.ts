@@ -931,6 +931,38 @@ Deno.test("column choice: an answer naming a later header line wider than the as
   })
 })
 
+Deno.test("column choice: a file whose first line is a lone title with no delimiter asks, and an answer naming the header on line 4 reads its rows", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(
+      sql,
+      h,
+      // Across the whole file the decimal commas outvote `;`; only the table from line 4 on says
+      // `;`, so the chosen line's delimiter must be sniffed from that line.
+      encode(
+        `Kontoauszug Example\nKonto;Example\nZeitraum;Januar 2026\n` +
+          `Datum;Valuta;Text;Betrag;Saldo;Waehrung\n` +
+          `02.01.2026;02.01.2026;Example Gehalt;2500,00;2500,00;EUR\n` +
+          `03.01.2026;03.01.2026;Example Laden;-84,37;2415,63;EUR\n`,
+      ),
+    )
+    const question = asked(read)
+    const done = await answered(
+      sql,
+      h,
+      read.id,
+      columns(h, question.headerKey, {
+        headerLine: `4`,
+        memoColumn: `2`,
+        amountColumn: `3`,
+        balanceColumn: `4`,
+      }),
+    )
+    expect(done.status).toBe(ImportStatus.READY)
+    expect(done.rowCount).toBe(2)
+  })
+})
+
 Deno.test("column choice: a header key no import of the household asks for is refused, even when another household's does", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
