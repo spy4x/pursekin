@@ -96,6 +96,27 @@ that date is skipped. A household's reminders go out in the first run once its l
 later (`BILL_REMINDER_HOUR`), never at midnight. A unique key on member, rule and date makes a rerun send nothing twice, and
 the nightly cleanup removes the keys of dates over 30 days gone.
 
+### Bill reminders by e-mail
+
+A member can also turn on e-mail for a household's reminders (`household.setBillReminder` with
+`email: true`; a save that leaves `email` out keeps it). The reminder's key then gets an `id`, and
+the same transaction queues `recurring.bill-reminder-mail`
+(`libs/server/jobs/bill-reminder-mail.ts`) for it, so a rerun queues nothing twice. That job reads
+the rule, the household, the setting and the account again by the key's `id`, and sends nothing
+when the rule or the membership is gone, e-mail was turned off since, the account is deleted or
+blocked, or mail is off. Without a proven address or `SUBSCRIBERS_SECRET` it logs a warning and
+sends nothing; a failed send throws, so the job is retried. The mail is written in the reader's
+language and names the days left by the member's current lead.
+
+The mail carries a signed unsubscribe link, in its body and, for an `https` app address, as
+`List-Unsubscribe` with one-click POST. Its token carries only the user id, under a purpose of its
+own (`bill-reminder.unsubscribe`), so a weekly digest or newsletter token does not pass for it.
+`GET /api/bill-reminders/unsubscribe` redirects to the app's page `/reminders/unsubscribe`; `POST`
+turns e-mail off in every household of the person and keeps each lead, so the inbox and push
+reminders go on. It needs no session, answers `no-store`, shares the per-IP token budget with the
+newsletter and the digest, refuses a token over 256 characters before any crypto work, and answers
+503 without `SUBSCRIBERS_SECRET`.
+
 ## Failures
 
 A failed attempt is retried after 1 s, 2 s, 4 s and so on, up to 15 minutes. After 20 attempts,
