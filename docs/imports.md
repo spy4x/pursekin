@@ -312,16 +312,21 @@ from the bytes, never the file name.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn`, `decimalMark` (`.` or `,`), `headerLine` and `learnedBy` (`ai`, which the AI
-  read below sets; sent by hand, it only labels the household's own format). Columns count from 0
-  and differ.
+  `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`, `.`,
+  a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a tab or
+  `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it only
+  labels the household's own format). The AI read sets `delimiter` and `group` to the proposal's,
+  and a `guess` carries them. Without `group` the format's grouping is detected from the sample's
+  amounts. Columns count from 0 and differ.
   `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
   below preamble lines padded to the header's width; the header key stays the asked one. A header
   line past the end of the file, or one with fewer cells than a chosen column needs, fails the
-  import in words. A partial answer, a column named twice, or a header key no import of the
+  import in words. `delimiter` reads the header and rows with that delimiter instead of the asked
+  one, which the question does not carry, so a column past the asked header is not refused with
+  400 either: the read fails the import in words when the column is past the re-read header. A partial answer, a column named twice, or a header key no import of the
   household waits on with `map-columns` is refused with 400, and so is a column past that import's
-  header when the answer names no other header line; with another line, a column past that line
-  fails the import in words, as above. The options request names the import, but the kind's
+  header when the answer names no other header line or delimiter; with one, a column past the re-read
+  header fails the import in words, as above. The options request names the import, but the kind's
   `readOptions` only sees the household, so the header key finds the question. An answer for another header than the file's
   asks again.
 - **The column screen.** The import page draws the question with the shared `ImportMapper`

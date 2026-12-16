@@ -517,3 +517,76 @@ Deno.test(`statement AI read: an import that is not waiting for its columns is r
     expect(await counted(sql, h.groupId)).toBe(1)
   })
 })
+
+/** Reads the answered import, commits it and returns the profile the household's format saved. */
+async function savedProfile(sql: postgres.Sql, a: Api, h: Household, importId: string) {
+  await importReadJob(sql, KINDS)(job(importId))
+  const ready = await get(a, h, importId)
+  expect(ready.status).toBe(ImportStatus.READY)
+  await a.commit(
+    new ImportCommitCommand({
+      actor: actor(h.editor),
+      groupId: h.groupId,
+      importId,
+      mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
+    }),
+  )
+  await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(importId))
+  expect((await get(a, h, importId)).status).toBe(ImportStatus.COMMITTED)
+  const [saved] = await sql<{ profile: { delimiter: string; numberFormat: { group: string } } }[]>`
+    SELECT profile FROM statement_formats WHERE group_id = ${h.groupId}
+  `
+  return { rowCount: ready.rowCount, profile: saved.profile }
+}
+
+Deno.test(`statement AI read: a reply naming a delimiter other than the sniffed one reads the file with it and saves the format with it`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const a = api(sql, provider([{ status: 200, content: { ...GOOD, headerLine: 1 } }]).fetch)
+    // Every line holds five commas and four semicolons, so the sniff splits at the commas.
+    const file =
+      `Booked on;Value date;Counterparty, name, city, land;Sum, EUR;Running total, EUR\n` +
+      `02.01.2026;02.01.2026;Kaufhaus, Ostwind, Bonn, DE;-84,37;2415,63\n` +
+      `03.01.2026;;Zebulon, Gasworks, Ulm, DE;-12,00;2403,63\n` +
+      `05.01.2026;06.01.2026;Pfefferkorn, Apotheke, Kiel, DE;-7,50;2396,13\n`
+    const read = await uploaded(sql, a, h, encode(file))
+    expect(read.input?.payload).toMatchObject({
+      header: [
+        `Booked on;Value date;Counterparty`,
+        ` name`,
+        ` city`,
+        ` land;Sum`,
+        ` EUR;Running total`,
+        ` EUR`,
+      ],
+    })
+
+    expect((await send(a, h, read.id)).status).toBe(`read`)
+    const saved = await savedProfile(sql, a, h, read.id)
+    expect(saved.rowCount).toBe(3)
+    expect(saved.profile.delimiter).toBe(`;`)
+  })
+})
+
+Deno.test(`statement AI read: a reply whose amounts group digits only past the sample saves the number format's group the proposal verified`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const a = api(sql, provider([{ status: 200, content: { ...GOOD, headerLine: 1 } }]).fetch)
+    // The first 1,500 amounts have no group, and the file is longer than the sample read of it.
+    const body = Array.from({ length: 1500 }, (_, i) => {
+      const cents = 99_990 - 10 * i
+      const balance = `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, `0`)}`
+      return `02.01.2026;02.01.2026;Supermarkt Ostwind Filiale 12;-0,10;${balance}\n`
+    }).join(``)
+    const file = `Booked on;Value date;Counterparty;Sum;Running total\n${body}` +
+      `03.01.2026;03.01.2026;Warenhaus Nord;-1.234,50;-384,50\n`
+    expect(file.length).toBeGreaterThan(70_000)
+    const read = await uploaded(sql, a, h, encode(file))
+    expect(read.status).toBe(ImportStatus.NEEDS_INPUT)
+
+    expect((await send(a, h, read.id)).status).toBe(`read`)
+    const saved = await savedProfile(sql, a, h, read.id)
+    expect(saved.rowCount).toBe(1501)
+    expect(saved.profile.numberFormat.group).toBe(`.`)
+  })
+})

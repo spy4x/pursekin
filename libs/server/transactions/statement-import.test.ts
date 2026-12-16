@@ -1,7 +1,8 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import { BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
-import { IMPORT_INPUT_PAYLOAD_MAX_BYTES } from "@domain/imports"
+import { GroupRole } from "@domain/groups"
+import { IMPORT_INPUT_PAYLOAD_MAX_BYTES, ImportError } from "@domain/imports"
 import { checkRows, type ImportReadContext, readRows } from "@server/imports/import-kind.ts"
 import {
   type Counterpart,
@@ -13,7 +14,13 @@ import {
   takeNearest,
   transferSides,
 } from "./statement-import.ts"
-import { MAP_COLUMNS, statementFormat } from "./statement-file.ts"
+import {
+  answerOf,
+  assertColumnsAsked,
+  columnMapping,
+  MAP_COLUMNS,
+  statementFormat,
+} from "./statement-file.ts"
 
 const encode = (text: string) => new TextEncoder().encode(text)
 
@@ -153,6 +160,8 @@ Deno.test("statement read: a CSV whose header matches no built-in profile asks f
     balanceColumn: `3`,
     decimalMark: `,`,
     headerLine: `1`,
+    delimiter: `;`,
+    group: ``,
   })
   // Four of five header names is not enough: a misread column would save wrong amounts.
   const partial = await answer(
@@ -386,4 +395,91 @@ Deno.test("statement transfer: money out goes from the import account on the row
     to: EUR.accountId,
     date: `2026-01-11`,
   })
+})
+
+const LAYOUT = {
+  header: [`Datum`, `Text`, `Betrag`, `Saldo`],
+  rows: [[`02.01.2026`, `Gehalt`, `2500,00`, `3500,00`], [
+    `03.01.2026`,
+    `Laden`,
+    `-84,37`,
+    `3415,63`,
+  ]],
+  delimiter: `;` as const,
+  headerLine: 1,
+  encoding: `utf-8` as const,
+}
+
+/** The raw answer of {@link columnMapping}, as the options schema checked it. */
+const RAW = {
+  headerKey: `0`.repeat(64),
+  dateColumn: `0`,
+  datePattern: `DD.MM.YYYY`,
+  amountColumn: `2`,
+  decimalMark: `,`,
+}
+const ANSWER = RAW as Parameters<typeof columnMapping>[0]
+
+/** The code the options of {@link ANSWER} with `raw` over them are refused with, if any. */
+const refusal = async (raw: Record<string, string>) => {
+  const { accountId, expenseCategoryId, incomeCategoryId } = EUR
+  try {
+    await statementImportKind.readOptions!(
+      CONTEXT.tx,
+      { accountId, expenseCategoryId, incomeCategoryId, ...RAW, ...raw },
+      { groupId: CONTEXT.groupId, actorId: 1, role: GroupRole.EDITOR },
+    )
+  } catch (error) {
+    return (error as { code?: string }).code
+  }
+}
+
+Deno.test("statement answer: a proposed profile's delimiter and group, even none, are written into the answer", () => {
+  const profile = statementFormat({ ...columnMapping(ANSWER)!, group: `` }, LAYOUT, `EUR`)
+  expect(answerOf(profile, `k`)).toMatchObject({ delimiter: `;`, group: `` })
+  const grouped = statementFormat({ ...columnMapping(ANSWER)!, group: `.` }, LAYOUT, `EUR`)
+  expect(answerOf({ ...grouped, delimiter: `|` }, `k`)).toMatchObject({
+    delimiter: `|`,
+    group: `.`,
+  })
+})
+
+Deno.test("statement answer: the delimiter and group are copied into the column choice, and a bad one, or a group equal to the decimal mark, is refused", async () => {
+  expect(columnMapping({ ...ANSWER, delimiter: `\t`, group: `` })).toMatchObject({
+    delimiter: `\t`,
+    group: ``,
+  })
+  expect(columnMapping(ANSWER)).not.toHaveProperty(`delimiter`)
+  expect(await refusal({ delimiter: `;`, group: `.` })).toBeUndefined()
+  expect(await refusal({ delimiter: `:` })).toBe(`INVALID_REQUEST`)
+  expect(await refusal({ group: `x` })).toBe(`INVALID_REQUEST`)
+  expect(await refusal({ group: `,` })).toBe(`INVALID_REQUEST`)
+})
+
+Deno.test("statement format: a given group is the number format's, else it is detected from the sample", () => {
+  const columns = { ...columnMapping(ANSWER)!, balance: 3 }
+  expect(statementFormat(columns, LAYOUT, `EUR`).numberFormat).toEqual({ decimal: `,`, group: `` })
+  expect(statementFormat({ ...columns, group: `.` }, LAYOUT, `EUR`).numberFormat).toEqual({
+    decimal: `,`,
+    group: `.`,
+  })
+})
+
+Deno.test("statement read: an answer naming the asked delimiter reads the rows; another delimiter re-reads the header and fails in words when a column is past it", async () => {
+  const { headerKey } = await question(UNKNOWN)
+  const columns = mapped(headerKey).columns!
+  const same = await answer(UNKNOWN, { ...EUR, columns: { ...columns, delimiter: `;` } })
+  if (`needsInput` in same || !same.ok) throw new Error(`not read`)
+  expect(same.value.rows.length).toBe(2)
+  const other = await answer(UNKNOWN, { ...EUR, columns: { ...columns, delimiter: `|` } })
+  if (`needsInput` in other || other.ok) throw new Error(`not refused`)
+  expect(other.error).toBe(`A chosen column is past the end of the chosen header line.`)
+})
+
+Deno.test("statement answer: a column past the asked header is refused, unless the answer names a delimiter", async () => {
+  const asked = (() => Promise.resolve([{ width: 3, line: `1` }])) as unknown
+  const tx = asked as Parameters<typeof assertColumnsAsked>[0]
+  const columns = { ...columnMapping(ANSWER)!, balance: 3 }
+  await assertColumnsAsked(tx, CONTEXT.groupId, { ...columns, delimiter: `;` })
+  await expect(assertColumnsAsked(tx, CONTEXT.groupId, columns)).rejects.toBeInstanceOf(ImportError)
 })
