@@ -173,4 +173,16 @@ export default {
   "WeeklyDigestMail.why":
     "このメールは、週次まとめをオンにした方にお送りしています。ワンクリックでオフにできます：",
   "WeeklyDigestMail.unsubscribe": "週次まとめをオフにする",
+  "BillReminderMail.subjectToday": "{title}の期限は今日です",
+  "BillReminderMail.subjectDue": {
+    "other": "{title}の期限まであと{count}日です",
+  },
+  "BillReminderMail.today": "「{group}」の<strong>{title}</strong>（{amount}）の期限は今日です。",
+  "BillReminderMail.due": {
+    "other": "「{group}」の<strong>{title}</strong>（{amount}）の期限まであと{count}日です。",
+  },
+  "BillReminderMail.open": "定期取引を開く",
+  "BillReminderMail.why":
+    "このメールは、支払いリマインダーのメール通知をオンにした方にお送りしています。ワンクリックですべてのグループでオフにできます。アプリ内のリマインダーはそのまま届きます：",
+  "BillReminderMail.unsubscribe": "支払いリマインダーのメールをオフにする",
 } satisfies Catalog

@@ -186,4 +186,18 @@ export default {
   "WeeklyDigestMail.why":
     "Du bekommst diese E-Mail, weil du die wöchentliche Zusammenfassung eingeschaltet hast. Mit einem Klick schaltest du sie wieder aus:",
   "WeeklyDigestMail.unsubscribe": "Wöchentliche Zusammenfassung ausschalten",
+  "BillReminderMail.subjectToday": "{title} ist heute fällig",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} ist in {count} Tag fällig",
+    "other": "{title} ist in {count} Tagen fällig",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}, ist heute in „{group}“ fällig.",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, ist in {count} Tag in „{group}“ fällig.",
+    "other": "<strong>{title}</strong>, {amount}, ist in {count} Tagen in „{group}“ fällig.",
+  },
+  "BillReminderMail.open": "Wiederkehrende Buchungen öffnen",
+  "BillReminderMail.why":
+    "Du bekommst diese E-Mail, weil du Zahlungserinnerungen per E-Mail eingeschaltet hast. Mit einem Klick schaltest du sie in all deinen Gruppen aus; die Erinnerungen in der App bleiben an:",
+  "BillReminderMail.unsubscribe": "Zahlungserinnerungen per E-Mail ausschalten",
 } satisfies Catalog

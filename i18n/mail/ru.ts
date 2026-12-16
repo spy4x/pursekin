@@ -194,4 +194,22 @@ export default {
   "WeeklyDigestMail.why":
     "Вы получаете это письмо, потому что включили еженедельную сводку. Выключить её можно в один клик:",
   "WeeklyDigestMail.unsubscribe": "Выключить еженедельную сводку",
+  "BillReminderMail.subjectToday": "{title}: оплата сегодня",
+  "BillReminderMail.subjectDue": {
+    "one": "{title}: оплата через {count} день",
+    "few": "{title}: оплата через {count} дня",
+    "many": "{title}: оплата через {count} дней",
+    "other": "{title}: оплата через {count} дня",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}: срок платежа сегодня в «{group}».",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}: срок платежа через {count} день в «{group}».",
+    "few": "<strong>{title}</strong>, {amount}: срок платежа через {count} дня в «{group}».",
+    "many": "<strong>{title}</strong>, {amount}: срок платежа через {count} дней в «{group}».",
+    "other": "<strong>{title}</strong>, {amount}: срок платежа через {count} дня в «{group}».",
+  },
+  "BillReminderMail.open": "Открыть регулярные операции",
+  "BillReminderMail.why":
+    "Вы получаете это письмо, потому что включили напоминания о платежах по почте. Выключить их во всех ваших группах можно в один клик; напоминания в приложении останутся:",
+  "BillReminderMail.unsubscribe": "Выключить напоминания о платежах по почте",
 } satisfies Catalog

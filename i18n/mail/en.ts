@@ -170,4 +170,18 @@ export default {
   "WeeklyDigestMail.why":
     "You're getting this email because you turned on the weekly digest. You can turn it off with one click:",
   "WeeklyDigestMail.unsubscribe": "Turn off the weekly digest",
+  "BillReminderMail.subjectToday": "{title} is due today",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} is due in {count} day",
+    "other": "{title} is due in {count} days",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}, is due today in “{group}”.",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, is due in {count} day in “{group}”.",
+    "other": "<strong>{title}</strong>, {amount}, is due in {count} days in “{group}”.",
+  },
+  "BillReminderMail.open": "Open repeating entries",
+  "BillReminderMail.why":
+    "You're getting this email because you turned on bill reminders by email. You can turn them off in all your groups with one click; the reminders in the app stay on:",
+  "BillReminderMail.unsubscribe": "Turn off bill reminder emails",
 } satisfies Catalog
