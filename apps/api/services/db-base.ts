@@ -20,6 +20,7 @@ import { PostgresGroupPorter } from "@server/groups/postgres-group-porter.ts"
 import { notePortable } from "@server/notes/note-portable.ts"
 import { tagPortable } from "@server/tags/tag-portable.ts"
 import { householdPortable } from "@server/money/household-portable.ts"
+import { importMovable } from "@server/imports/import-movable.ts"
 import { noteMovable } from "@server/notes/note-movable.ts"
 import { tagMovable } from "@server/tags/tag-movable.ts"
 import { PostgresTagRepository } from "@server/tags/postgres-tag-repository.ts"
@@ -130,6 +131,7 @@ export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
   statementFormatMovable,
   accountMovable,
   categoryMovable,
+  importMovable,
 ]
 
 /**

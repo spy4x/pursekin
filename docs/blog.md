@@ -359,7 +359,7 @@ website does not show them yet.
   The store checks the size and the first bytes once the parts are joined; a file that fails is
   deleted.
 - **A new cut** becomes the post's draft of its kind: `cut_version` goes up by one and an approval
-  of the old cut is cleared.
+  of the old cut and its review are cleared.
 
 ### The upload token
 
@@ -372,8 +372,9 @@ demo's admin sees the list without New token or Revoke.
 
 - A token starts with `tpu_` and lasts 30, 90 or 365 days. It never works as a personal API token,
   and a personal token (`tpl_`) never works here.
-- It opens only the four upload routes below and the two `video:send` uses besides them (a post's
-  cuts by slug, and a draft cut's title, description and chapters), only on the admin host. A
+- It opens only the four upload routes below and the three `video:send` uses besides them (a post's
+  cuts by slug, a draft cut's title, description and chapters, and the long video's review), only
+  on the admin host. A
   session cookie opens none of them, and the token opens no other admin route.
 - Every operator sees every live token and may revoke any of them. A token also stops when its
   maker changes or resets their password, is blocked or deleted, or is no longer an operator.
@@ -418,6 +419,15 @@ curl -X DELETE "$API/<upload-id>" -H "$AUTH"
   token that started an upload can see, complete or abort it; any other gets 404.
 - **Without a file store** every route answers 409 `FILES_OFF`.
 - **Limits.** The token API's rate limits apply, and a request body is at most 1 KiB.
+- **The review.** `PUT /posts/<post-id>/videos/video/review` with `{ "cutVersion", "review" }`
+  stores what `video:cut` knows about the long video's cut (`review.json`: the transcript's words,
+  the ranges kept and removed with each reason, the chapters, the Short and the title options, all
+  in recording seconds) and answers `{ video }`. Any status takes it, approved or published too:
+  it describes the cut and changes nothing that goes out. It is at most 4 MiB, with at most
+  60,000 words, and every range must lie inside the recording (400 `INVALID_REQUEST` with the
+  field otherwise). The Short has none (400 `INVALID_REQUEST`); a post with no cut answers 404
+  `VIDEO_NOT_FOUND`; a `cutVersion` that is not the current cut answers 409 `VIDEO_CUT_CHANGED`.
+  Sending it again overwrites it, and a new cut clears it. The limits are in `libs/domain/blog/videos.ts`.
 
 ### Approval
 
@@ -432,6 +442,19 @@ them. `:kind` is `video` or `short`.
 | `PUT /blog/posts/:id/videos/:kind`          | Writes a draft's `{ title, description, chapters, publishAt? }`. An approved or published cut answers 409 `VIDEO_NOT_DRAFT`. |
 | `POST /blog/posts/:id/videos/:kind/approve` | `{ cutVersion, publishAt? }`: approves the cut the operator watched. Another cut answers 409 `VIDEO_CUT_CHANGED`.        |
 | `POST /blog/posts/:id/videos/:kind/withdraw` | Makes the cut a draft again and stops its queued sends. Once a channel sent it, 409 `VIDEO_ALREADY_SENT`.              |
+| `PUT /blog/posts/:id/videos/:kind/captions`  | The raw body is a WebVTT file (`text/vtt`), at most 1 MiB; it replaces the cut's captions.                             |
+| `PUT /blog/posts/:id/videos/:kind/thumbnail` | The raw body is a JPEG or PNG image (`image/jpeg`, `image/png`), at most 2,000,000 bytes; it replaces the thumbnail.   |
+
+- **Captions and thumbnail.** Both routes answer `{ video }`, whose `captions` and `thumbnail` say
+  whether the cut has one. Another type answers 415 `FILE_TYPE`, a body over the cap 413
+  `FILE_TOO_LARGE` (refused from `Content-Length` before reading it when the header says so), and an
+  empty body or bytes that are not the declared type, such as SRT sent as `text/vtt`, 422
+  `FILE_CONTENT`. The server stores the file under a key it makes,
+  `blog/videos/<post id>/<uuid>.vtt|.jpg|.png`, and the old file is queued for deletion. Replacing
+  either on an approved cut makes it a draft again and withdraws its queued sends, since the
+  approval covered the old file; once a channel sent the cut, or it is published, the route answers
+  409 `VIDEO_ALREADY_SENT` and the new file is deleted. Files off answer 409 `FILES_OFF`. Each
+  replace writes one audit row (`blog.video_captions_replaced`, `blog.video_thumbnail_replaced`).
 
 - **Only a draft is edited.** To change an approved cut's text, withdraw it first, then approve it
   again. A new cut is always a draft.
@@ -468,8 +491,8 @@ in the address (`?kind=short`). For each kind it shows the cut's status and numb
 - **The sends,** each with its channel, status, address and error, or a note while no channel takes
   videos.
 
-Next: captions and thumbnail uploads ([#1763](https://github.com/spy4x/seed/issues/1763)),
-reviewing the cut ([#1195](https://github.com/spy4x/seed/issues/1195)), showing it on the post page
+Next: the captions and thumbnail buttons ([#1799](https://github.com/spy4x/seed/issues/1799)),
+reviewing the cut ([#1810](https://github.com/spy4x/seed/issues/1810)), showing it on the post page
 ([#1196](https://github.com/spy4x/seed/issues/1196)), playing the video and the Short on this page
 ([#1775](https://github.com/spy4x/seed/issues/1775)) and a demo post with a video
 ([#1776](https://github.com/spy4x/seed/issues/1776)).

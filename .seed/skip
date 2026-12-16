@@ -111,3 +111,13 @@ apps/mpa/error-page.test.ts
 apps/mpa/compare-posts.test.ts
 apps/mpa/islands/search-the-site.tsx
 e2e/mpa/not-found.mpa.ts
+libs/server/db/migrations/2027_01_07_0001_post_video_review.sql
+apps/mpa/app-page.test.tsx
+apps/mpa/built-with.ts
+apps/mpa/components/install-drawings.tsx
+apps/mpa/install-device.test.ts
+apps/mpa/install-device.ts
+apps/mpa/routes/[[lang]]/app.tsx
+apps/mpa/routes/[[lang]]/built-with.tsx
+e2e/mpa/built-with.mpa.ts
+e2e/mpa/get-app.mpa.ts
