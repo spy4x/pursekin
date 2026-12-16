@@ -78,6 +78,7 @@ import {
 import type { RatesSetup } from "../money/rates-setup.ts"
 import { BILL_REMINDERS_JOB, billRemindersJob } from "./bill-reminders.ts"
 import { BILL_REMINDER_MAIL_JOB, billReminderMailJob } from "./bill-reminder-mail.ts"
+import { BUDGET_MESSAGES_JOB, budgetMessagesJob, type BudgetReader } from "./budget-messages.ts"
 import { RECURRING_ENTRIES_JOB, recurringEntriesJob } from "./recurring-entries.ts"
 import { type JobHandler, OUTBOX_CLEANUP_JOB } from "./jobs.ts"
 import {
@@ -172,6 +173,12 @@ export interface JobDeps {
    * import read's question for a CSV's columns names it, so the page offers the AI read.
    */
   aiProvider?: string | null
+  /**
+   * How the daily budget message reads a household's month, or `null` or left out for none: the
+   * month is computed by the API's budgets handler, which a library never imports, so the worker
+   * builds this from it. Without it, the job sends nothing.
+   */
+  budgets?: BudgetReader | null
 }
 
 /**
@@ -547,6 +554,14 @@ export const JOBS: readonly JobDefinition[] = [
     label: `Bill reminders`,
     repeat: { cron: `15 * * * *` },
     handler: ({ sql, mail }) => billRemindersJob({ sql, log: mail.log }),
+  }),
+  // Idempotent: the key of member, household and local date lets a rerun send nothing twice.
+  defineJob({
+    kind: BUDGET_MESSAGES_JOB,
+    label: `Daily budget messages`,
+    repeat: { cron: `20 * * * *` },
+    handler: ({ sql, mail, budgets }) =>
+      budgetMessagesJob({ sql, log: mail.log, budgets: budgets ?? null }),
   }),
   defineJob({
     kind: BILL_REMINDER_MAIL_JOB,

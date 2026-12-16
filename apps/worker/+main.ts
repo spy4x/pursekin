@@ -40,6 +40,7 @@ import {
 import { readBillingSetup } from "@server/billing/setup.ts"
 import { isDemoMode } from "@server/auth/demo-accounts.ts"
 import { AppDbBase } from "../api/services/db-base.ts"
+import { createBudgetReader } from "./budget-reader.ts"
 import { demoDataSeed, startDemoReset } from "./demo/reset.ts"
 import { isDemoSeeded, resetDemo } from "./demo/run.ts"
 import { DEMO_ADMIN_ENV_NAMES, type DemoAdmins, readDemoAdmins } from "./demo/options.ts"
@@ -269,6 +270,7 @@ const outboxLane = (kinds: OutboxKindFilter) =>
     kinds,
     // Only the name: the worker's read says the AI read is on offer, and never calls the provider.
     readAiProviderName(processEnv),
+    createBudgetReader(new AppDbBase({ sql })),
   )
 
 // Each lane runs one row at a time, so image processing (about ten seconds a photo) and bulk work

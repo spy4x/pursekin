@@ -27,6 +27,7 @@ import { removeStaleSubscriptionRequests } from "./subscriber-mail.ts"
 import { removeStaleTelegramMessages } from "./telegram-notification.ts"
 import { removeStalePushMessages } from "./push-notification.ts"
 import { removeOldBillReminders } from "./bill-reminders.ts"
+import { removeOldBudgetMessages } from "./budget-messages.ts"
 import { OUTBOX_RETENTION_DAYS } from "./jobs.ts"
 import type { ServerFiles } from "../files/files.ts"
 import { removeExpiredDataExports } from "./data-export.ts"
@@ -71,6 +72,10 @@ export function cleanupSteps(
     ["remove old bill reminder records", async () => {
       const records = await removeOldBillReminders(sql)
       if (records > 0) console.log(`Removed ${records} old bill reminder record(s)`)
+    }],
+    ["remove old budget message keys", async () => {
+      const keys = await removeOldBudgetMessages(sql)
+      if (keys > 0) console.log(`Removed ${keys} old budget message key(s)`)
     }],
     ["remove imports left unsaved", async () => {
       const imports = await deleteStaleImports(sql)

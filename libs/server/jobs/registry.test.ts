@@ -30,6 +30,7 @@ import { RATES_BACKFILL_JOB, RATES_FETCH_JOB } from "./exchange-rates.ts"
 import { OUTBOX_CLEANUP_JOB } from "./jobs.ts"
 import { BILL_REMINDERS_JOB } from "./bill-reminders.ts"
 import { BILL_REMINDER_MAIL_JOB } from "./bill-reminder-mail.ts"
+import { BUDGET_MESSAGES_JOB } from "./budget-messages.ts"
 import { RECURRING_ENTRIES_JOB } from "./recurring-entries.ts"
 import { PASSWORD_RESET_MAIL_JOB } from "./password-reset-mail.ts"
 import { SIGN_IN_METHOD_MAIL_JOB } from "./sign-in-method-mail.ts"
@@ -93,6 +94,7 @@ const QUEUED_KINDS = [
   RECURRING_ENTRIES_JOB,
   BILL_REMINDERS_JOB,
   BILL_REMINDER_MAIL_JOB,
+  BUDGET_MESSAGES_JOB,
 ]
 
 const noop = () => async () => {}
@@ -114,7 +116,7 @@ describe(`job registry`, () => {
     }
   })
 
-  it(`repeats the nightly cleanup at 03:00 UTC, the gift endings at 03:30 UTC, the exchange rates at 16:00 UTC, the past rates, the sharing results and the weekly digest queue and the bill reminders hourly, and the repeating entries every hour`, () => {
+  it(`repeats the nightly cleanup at 03:00 UTC, the gift endings at 03:30 UTC, the exchange rates at 16:00 UTC, the past rates, the sharing results and the weekly digest queue and the bill reminders and the daily budget messages hourly, and the repeating entries every hour`, () => {
     expect(repeatSchedules(JOBS)).toEqual({
       repeatEveryMs: { [RECURRING_ENTRIES_JOB]: 60 * 60_000 },
       repeatCron: {
@@ -125,6 +127,7 @@ describe(`job registry`, () => {
         [BLOG_SHARE_RESULTS_JOB]: `17 * * * *`,
         [WEEKLY_DIGEST_SCHEDULE_JOB]: `5 * * * *`,
         [BILL_REMINDERS_JOB]: `15 * * * *`,
+        [BUDGET_MESSAGES_JOB]: `20 * * * *`,
       },
     })
     expect(describeRepeat({ cron: `17 * * * *` })).toBe(`Every hour at minute 17`)

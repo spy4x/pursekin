@@ -100,6 +100,18 @@ may change their own, online only, and the last answer stays readable offline. T
 panel's Repeating entries page counts members per lead and lists up to
 `ADMIN_BILL_REMINDER_MEMBER_LIMIT` (50) of them, newest change first; a member with the reminders
 off has no row and is neither counted nor listed.
+The daily budget messages (`budgets.daily-messages`, `libs/server/jobs/budget-messages.ts`) run at
+`20 * * * *`: a member with a row in `budget_message_settings` gets one `budget.daily` inbox
+notification and web push a day, in the first run once the household's local hour reaches the
+row's `hour` (0 to 23, default 8). The text says what is left to spend this month, or how far over
+the budget the household is (`budgetLeft` in `libs/domain/budgets/+lib.ts`). When the month has no
+limit or envelope, a budget is left out of the total, or the figure is too large to be exact, the
+member gets nothing that day and no key is written, so a budget set later the same day still
+sends. A unique key on member, household and local date (`budget_messages_sent`) makes a rerun send
+nothing twice, and the nightly cleanup removes keys over 30 days old. The worker builds the budget
+reader (`apps/worker/budget-reader.ts`) and reads the month once per member each hour until the
+message is sent; without a reader the job logs `budget messages: off` and does nothing. A household
+whose budgets cannot be read is logged by id and skipped for that run.
 
 ### Bill reminders by e-mail
 
