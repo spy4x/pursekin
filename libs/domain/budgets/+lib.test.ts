@@ -30,6 +30,7 @@ import {
   BudgetBoundError,
   type BudgetCategory,
   budgetExportProblems,
+  budgetLeft,
   type BudgetLimit,
   BudgetLimitSource,
   BudgetMethod,
@@ -1689,5 +1690,152 @@ describe("a subcategory's limit inside its parent's (R20)", () => {
     expect(allowanceOf(month, food)).toBeUndefined()
     expect(allowanceOf(month, rent)).toBeUndefined()
     expect(allowanceOf(free, cafes)).toBeUndefined()
+  })
+})
+
+describe("what is left to spend this month", () => {
+  const row = (categoryId: string, limit: number | null, spending: number | null, extra = {}) =>
+    ({
+      categoryId,
+      parentId: null,
+      limit: limit === null ? null : { amount: limit, currency: "USD" },
+      source: limit === null ? null : BudgetLimitSource.OWN,
+      spending,
+      currency: "USD",
+      band: null,
+      percent: null,
+      leftOut: [],
+      rateDate: null,
+      ...extra,
+    }) as BudgetRow
+  const envelopeRow = (categoryId: string, available: number | null) =>
+    row(categoryId, null, 0, {
+      envelope: { assigned: 1, movedIn: 0, movedOut: 0, spent: 0, available },
+    })
+  const month = (rows: BudgetRow[], extra: Partial<BudgetMonth> = {}): BudgetMonth => ({
+    month: "2026-12",
+    from: "2026-12-01",
+    to: "2026-12-31",
+    baseCurrency: "USD",
+    rows,
+    method: BudgetMethod.LIMITS,
+    methodVersion: null,
+    rateDate: null,
+    ...extra,
+  })
+  const envelopes = (rows: BudgetRow[], extra: Partial<BudgetMonth> = {}) =>
+    month(rows, { method: BudgetMethod.ENVELOPES, ...extra })
+  const today = "2026-12-05"
+  const noRate: EntryRateLookup = () => Promise.resolve(null)
+  const eurRate: EntryRateLookup = (base, quote, date) =>
+    Promise.resolve(base === "EUR" && date === today ? rate(base, quote, "2", date) : null)
+
+  it("says there is no budget under envelopes when none holds or moved money", async () => {
+    const idle = { assigned: 0, movedIn: 0, movedOut: 0, spent: 0, available: 0 }
+    expect(
+      await budgetLeft(
+        envelopes([row(food, null, 0, { envelope: idle }), row(rent, null, 0)]),
+        noRate,
+        today,
+      ),
+    ).toEqual({ skip: "none" })
+  })
+
+  it("sums what the counted envelopes have available, an overspent one taking from the rest", async () => {
+    const left = await budgetLeft(
+      envelopes([envelopeRow(food, 50), envelopeRow(rent, -20)]),
+      noRate,
+      today,
+    )
+    expect(left).toEqual({ amount: 30 })
+  })
+
+  it("skips an envelope month when an available figure is past the safe range", async () => {
+    expect(await budgetLeft(envelopes([envelopeRow(food, null)]), noRate, today))
+      .toEqual({ skip: "tooLarge" })
+  })
+
+  it("skips an envelope month that left a currency out for lack of a rate", async () => {
+    const left = await budgetLeft(
+      envelopes([envelopeRow(food, 50)], { envelopeLeftOut: ["THB"] }),
+      noRate,
+      today,
+    )
+    expect(left).toEqual({ skip: "leftOut" })
+  })
+
+  it("says there is no budget under limits when no row has a limit", async () => {
+    expect(await budgetLeft(month([row(food, null, 40)]), noRate, today))
+      .toEqual({ skip: "none" })
+  })
+
+  it("sums limit less spending of the rows with a limit, an overspent one taking from the rest", async () => {
+    const left = await budgetLeft(
+      month([row(food, 100, 30), row(rent, 500, 520), row(cafes, null, 9)]),
+      noRate,
+      today,
+    )
+    expect(left).toEqual({ amount: 50 })
+  })
+
+  it("counts a parent that has a limit, not its children again", async () => {
+    const left = await budgetLeft(
+      month([row(food, 100, 30), row(groceries, 60, 20, { parentId: food })]),
+      noRate,
+      today,
+    )
+    expect(left).toEqual({ amount: 70 })
+  })
+
+  it("counts the children of a parent that has no limit, each on its own", async () => {
+    const left = await budgetLeft(
+      month([
+        row(food, null, 50),
+        row(groceries, 60, 20, { parentId: food }),
+        row(cafes, 40, 30, { parentId: food }),
+      ]),
+      noRate,
+      today,
+    )
+    expect(left).toEqual({ amount: 50 })
+  })
+
+  it("converts a limit in another currency at today's rate", async () => {
+    const eur = { limit: { amount: 100, currency: "EUR" }, currency: "EUR" }
+    const left = await budgetLeft(
+      month([row(food, 100, 30, eur), row(rent, 10, 0)]),
+      eurRate,
+      today,
+    )
+    // 70 EUR left is 140 USD, and 10 USD more.
+    expect(left).toEqual({ amount: 150 })
+  })
+
+  it("skips a limit in another currency that has no rate", async () => {
+    const eur = { limit: { amount: 100, currency: "EUR" }, currency: "EUR" }
+    expect(await budgetLeft(month([row(food, 100, 30, eur)]), noRate, today))
+      .toEqual({ skip: "leftOut" })
+  })
+
+  it("skips a month where a counted spending is past the safe range", async () => {
+    expect(await budgetLeft(month([row(food, 100, null)]), noRate, today))
+      .toEqual({ skip: "tooLarge" })
+  })
+
+  it("skips a month where a counted row left a currency out", async () => {
+    expect(await budgetLeft(month([row(food, 100, 30, { leftOut: ["THB"] })]), noRate, today))
+      .toEqual({ skip: "leftOut" })
+  })
+
+  it("skips a sum past the safe range, in either direction", async () => {
+    const big = Number.MAX_SAFE_INTEGER
+    expect(await budgetLeft(month([row(food, big, 0), row(rent, 5, 0)]), noRate, today))
+      .toEqual({ skip: "tooLarge" })
+    expect(await budgetLeft(month([row(food, 0, big), row(rent, 0, 5)]), noRate, today))
+      .toEqual({ skip: "tooLarge" })
+  })
+
+  it("answers an amount of 0 when exactly everything is spent", async () => {
+    expect(await budgetLeft(month([row(food, 100, 100)]), noRate, today)).toEqual({ amount: 0 })
   })
 })

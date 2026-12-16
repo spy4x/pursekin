@@ -1273,6 +1273,48 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
     tooLarge,
   }
 }
+
+/**
+ * What is left to spend in `month`, in its base currency, negative when over: under envelopes the
+ * sum of the counted envelopes' available money; under limits the sum of limit less spending over
+ * the rows with a limit whose parent has none, so a parent and its children are never counted
+ * twice, a limit in another currency converted at the rate of `today`. A skip says why no
+ * honest figure exists: `none` with no budget, `leftOut` with a currency left out for lack of a
+ * rate, `tooLarge` with a figure or the sum past the safe range.
+ */
+export async function budgetLeft(
+  month: BudgetMonth,
+  rate: EntryRateLookup,
+  today: string,
+): Promise<{ amount: number } | { skip: "none" | "leftOut" | "tooLarge" }> {
+  const left: BudgetLimit[] = []
+  if (month.method === BudgetMethod.ENVELOPES) {
+    const counted = countedEnvelopes(month)
+    if (counted.length === 0) return { skip: "none" }
+    if (counted.some(({ envelope }) => envelope.available === null)) return { skip: "tooLarge" }
+    if ((month.envelopeLeftOut ?? []).length > 0) return { skip: "leftOut" }
+    for (const { envelope: { available } } of counted) {
+      if (available !== null) left.push({ amount: available, currency: month.baseCurrency })
+    }
+  } else {
+    const limits = new Map(month.rows.map((row) => [row.categoryId, row.limit]))
+    const counted = month.rows.filter((row) =>
+      row.limit !== null && (row.parentId === null || !limits.get(row.parentId))
+    )
+    if (counted.length === 0) return { skip: "none" }
+    if (counted.some((row) => row.spending === null)) return { skip: "tooLarge" }
+    if (counted.some((row) => row.leftOut.length > 0)) return { skip: "leftOut" }
+    for (const { limit, spending } of counted) {
+      if (limit && spending !== null) {
+        left.push({ amount: limit.amount - spending, currency: limit.currency })
+      }
+    }
+  }
+  const { sum, leftOut } = await limitsSum(left, month.baseCurrency, today, rate)
+  if (leftOut.length > 0) return { skip: "leftOut" }
+  const safe = BigInt(Number.MAX_SAFE_INTEGER)
+  return sum > safe || sum < -safe ? { skip: "tooLarge" } : { amount: Number(sum) }
+}
 // #endregion Overview widget
 
 // #region Ports
