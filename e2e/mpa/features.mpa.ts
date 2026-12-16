@@ -12,6 +12,7 @@ const SECTIONS = [
   `transactions`,
   `transfers`,
   `budgets`,
+  `goals`,
   `recurring`,
   `multi-currency`,
   `sign-in`,
