@@ -383,9 +383,11 @@ for (const [via, open] of TRANSPORTS) {
         groups,
         ai: null,
       })
-      await handler({
-        data: { groupId, daysBefore: 1, userId: OWNER, actor: { userId: VIEWER } },
-      } as unknown as Parameters<typeof handler>[0])
+      await handler(
+        {
+          data: { groupId, daysBefore: 1, userId: OWNER, actor: { userId: VIEWER } },
+        } as unknown as Parameters<typeof handler>[0],
+      )
       expect([...billReminders.saved.keys()]).toEqual([`${groupId}:${VIEWER}`])
     })
 
