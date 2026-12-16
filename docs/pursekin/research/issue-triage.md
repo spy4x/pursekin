@@ -22,7 +22,7 @@ against Seed's equivalent code. Each one is handled:
   constant time (`apps/api/routes/telegram.ts:52`).
 - **#73, the push switch.** The body is validated (`apps/api/routes/pushNotification.ts:38-43`).
   The welcome push is awaited, and `send` reaches only one user's devices
-  (`apps/api/services/web-push-service.ts:93-103,121-130`). Endpoints must be public HTTPS
+  (`libs/server/push/web-push-service.ts`). Endpoints must be public HTTPS
   addresses, checked against DNS, and redirects are not followed (ts-libs
   `integrations/push.ts:23-26`). The device id is `uuidV7()` (`apps/spa/src/views/ProfileView.tsx:478-481`).
 - **#41, undeclared keys reaching the database.** Seed sets no global `onUndeclaredKey`, on
