@@ -427,6 +427,14 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
       expect(await choices.get(h.groupId, h.viewer)).toEqual({ daysBefore: null, email: false })
     })
 
+    await step(`keeps the saved e-mail choice when a save leaves it out`, async () => {
+      const h = await household()
+      await choose(h, h.viewer, 3, true)
+      expect(await choices.set(h.groupId, h.viewer, { daysBefore: 7 }))
+        .toEqual({ daysBefore: 7, email: true })
+      expect(await choices.get(h.groupId, h.viewer)).toEqual({ daysBefore: 7, email: true })
+    })
+
     const sentCount = async (ruleId: string) =>
       (await sql<{ n: number }[]>`
         SELECT count(*)::int AS n FROM bill_reminders_sent WHERE rule_id = ${ruleId}`)[0].n
@@ -619,6 +627,15 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
     await step(`sends nothing when e-mail was turned off after the mail was queued`, async () => {
       const { h, id } = await queued()
       await choose(h, h.viewer, 3, false)
+
+      await mail(id)
+
+      expect(sender.sent).toEqual([])
+    })
+
+    await step(`sends nothing when the rule was paused after the mail was queued`, async () => {
+      const { h, id } = await queued()
+      await sql`UPDATE recurring_rules SET paused_reason = 1 WHERE group_id = ${h.groupId}`
 
       await mail(id)
 

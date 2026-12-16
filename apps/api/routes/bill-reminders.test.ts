@@ -31,14 +31,17 @@ function memoryStore(): RateLimitStore {
 }
 
 /** The route over an in-memory set of user ids whose reminder e-mails are on. */
-function build({ tokens }: { tokens?: BillReminderTokens | null } = {}) {
+function build(
+  { tokens, strictLimit = 1_000 }: { tokens?: BillReminderTokens | null; strictLimit?: number } =
+    {},
+) {
   const on = new Set([7])
   const route = createBillReminderRoute({
     tokens: tokens === undefined ? createBillReminderTokens(SETUP) : tokens,
     webAppUrl: WEB_APP_URL,
     tokenByIp: createSubscriberRateLimits({
       windowMs: 60_000,
-      strictLimit: 1_000,
+      strictLimit,
       store: memoryStore,
       recipientKey: async (email) => await (await createRecipientLimitKey(SETUP))(email),
     }).tokenByIp,
@@ -101,6 +104,28 @@ describe(`bill reminder unsubscribe route`, () => {
       })
     }
     expect(on.has(7)).toBe(true)
+  })
+
+  it(`refuses a cross-site browser POST and keeps reminder e-mails on`, async () => {
+    const { app, on } = build()
+    const response = await app.request(url(await sign(7)), {
+      ...oneClick,
+      headers: {
+        ...oneClick.headers,
+        origin: `https://attacker.example`,
+        "sec-fetch-site": `cross-site`,
+      },
+    })
+    expect(response.status).toBe(403)
+    expect(on.has(7)).toBe(true)
+  })
+
+  it(`limits how many token posts one address makes`, async () => {
+    const { app } = build({ strictLimit: 2 })
+    const token = await sign(7)
+    const statuses = []
+    for (let i = 0; i < 3; i++) statuses.push((await app.request(url(token), oneClick)).status)
+    expect(statuses).toEqual([200, 200, 429])
   })
 
   it(`sends a person who opens the link to the app's confirm page, uncached`, async () => {

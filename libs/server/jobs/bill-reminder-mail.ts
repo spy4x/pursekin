@@ -37,9 +37,9 @@ interface ReminderRow extends postgres.Row {
 
 /**
  * Mails the reminder the job names to its reader's first proven address, in their saved language
- * (spy4x/pursekin#421). It reads everything again by the sent record's id, so a rule deleted, a
- * member gone, e-mail turned off in that group, or an account deleted or blocked since the
- * reminder was queued sends nothing. The days left are the member's current lead, the one the
+ * (spy4x/pursekin#421). It reads everything again by the sent record's id, so a rule deleted or
+ * paused, a member gone, e-mail turned off in that group, or an account deleted or blocked since
+ * the reminder was queued sends nothing. The days left are the member's current lead, the one the
  * reminder was sent for unless it changed in between. Mail off, no proven address and no secret to
  * sign the unsubscribe link with send nothing either. A failed send throws, so the job is retried.
  */
@@ -57,6 +57,7 @@ export function billReminderMailJob(deps: BillReminderMailDeps): JobHandler {
         ) AS email
       FROM bill_reminders_sent AS sent
       JOIN recurring_rules AS rules ON rules.id = sent.rule_id AND rules.deleted_at IS NULL
+        AND rules.paused_reason IS NULL
       JOIN categories ON categories.group_id = rules.group_id AND categories.id = rules.category_id
       JOIN groups ON groups.id = rules.group_id AND groups.deleted_at IS NULL
       JOIN bill_reminder_settings AS settings ON settings.group_id = rules.group_id
