@@ -119,14 +119,13 @@ whose budgets cannot be read is logged by id and skipped for that run.
 A member can also turn on e-mail for a household's reminders (`household.setBillReminder` with
 `email: true`; a save that leaves `email` out keeps it), with the "E-mail me too" switch under the
 reminder choice in the group's settings; the admin repeating entries page shows it as an "E-mail"
-badge. The reminder's key then gets an `id`, and
-the same transaction queues `recurring.bill-reminder-mail`
-(`libs/server/jobs/bill-reminder-mail.ts`) for it, so a rerun queues nothing twice. That job reads
-the rule, the household, the setting and the account again by the key's `id`, and sends nothing
-when the rule or the membership is gone, e-mail was turned off since, the account is deleted or
-blocked, or mail is off. Without a proven address or `SUBSCRIBERS_SECRET` it logs a warning and
-sends nothing; a failed send throws, so the job is retried. The mail is written in the reader's
-language and names the days left by the member's current lead.
+badge. The reminder's key then gets an `id`, and the same transaction queues
+`recurring.bill-reminder-mail` (`libs/server/jobs/bill-reminder-mail.ts`) for it, so a rerun queues
+nothing twice. That job reads the rule, the household, the setting and the account again by the
+key's `id`, and sends nothing when the rule or the membership is gone, e-mail was turned off since,
+the account is deleted or blocked, or mail is off. Without a proven address or `SUBSCRIBERS_SECRET`
+it logs a warning and sends nothing; a failed send throws, so the job is retried. The mail is
+written in the reader's language and names the days left by the member's current lead.
 
 The mail carries a signed unsubscribe link, in its body and, for an `https` app address, as
 `List-Unsubscribe` with one-click POST. Its token carries only the user id, under a purpose of its

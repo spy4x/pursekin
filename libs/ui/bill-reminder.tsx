@@ -9,7 +9,7 @@ import { Modal } from "@spy4x/preact-ui/modal"
 import { TOUCH_TARGET } from "@spy4x/preact-ui/page-header"
 import { Radio } from "@spy4x/preact-ui/radio"
 import { SettingGroup, SettingList, SettingRow } from "@spy4x/preact-ui/setting-row"
-import { ToggleField } from "@spy4x/preact-ui/toggle-field"
+import { ToggleSwitch } from "@spy4x/preact-ui/toggle-switch"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { BillReminderDays } from "@domain/money"
 import { ScreenForm } from "./progressive.tsx"
@@ -37,9 +37,7 @@ export interface BillReminderSectionProps {
   error: string | null
   /** The e-mail switch was flipped to `on`; saved at once. */
   onEmail(on: boolean): void
-  /** The switch's save is in flight. */
-  emailSaving: boolean
-  /** Why the last switch save failed, shown in the switch's field, or `null`. */
+  /** Why the last switch save failed, shown under the list, or `null`. */
   emailError: string | null
 }
 
@@ -94,20 +92,27 @@ export function BillReminderSection(props: BillReminderSectionProps): JSX.Elemen
               </Button>
             }
           />
-        </SettingList>
-        <div data-e2e="bill-reminder-email">
-          <ToggleField
-            id="bill-reminder-email"
+          <SettingRow
             label={t.t(`BillReminder.email`)}
-            description={t.t(
-              reminderOn ? `BillReminder.emailHint` : `BillReminder.emailNeedsReminder`,
-            )}
-            value={view?.email ?? false}
-            onChange={props.onEmail}
-            error={props.emailError}
-            disabled={offline || !reminderOn || props.emailSaving}
+            dataE2E="bill-reminder-email-row"
+            value={
+              <span id="bill-reminder-email-hint">
+                {t.t(reminderOn ? `BillReminder.emailHint` : `BillReminder.emailNeedsReminder`)}
+              </span>
+            }
+            action={
+              <ToggleSwitch
+                id="bill-reminder-email"
+                ariaLabel={t.t(`BillReminder.email`)}
+                aria-describedby="bill-reminder-email-hint"
+                value={view?.email ?? false}
+                onChange={props.onEmail}
+                disabled={offline || !reminderOn}
+              />
+            }
           />
-        </div>
+        </SettingList>
+        <ErrorState message={props.emailError} dataE2E="bill-reminder-email-error" />
         <p class="text-sm text-muted">{t.t(`BillReminder.help`)}</p>
         {offline && (
           <p id="bill-reminder-offline" class="text-sm text-muted" data-e2e="bill-reminder-offline">

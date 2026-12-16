@@ -2925,7 +2925,7 @@ export default {
     "other": "قبل {count} يوم",
   },
   "AdminRecurring.reminderChanged": "تغيّر في {date}",
-  "AdminRecurring.reminderEmail": "البريد الإلكتروني",
+  "AdminRecurring.reminderEmail": "أيضًا بالبريد الإلكتروني",
   "AdminNav.goals": "أهداف الادخار",
   "AdminGoals.title": "أهداف الادخار",
   "AdminGoals.subtitle":

@@ -355,7 +355,7 @@ export default {
   "BillReminder.saved": "تذكير الفواتير الآن: {choice}.",
   "BillReminder.failed": "تعذّر حفظ تذكير الفواتير. حاول مرة أخرى.",
   "BillReminder.email": "أرسل لي بريدًا إلكترونيًا أيضًا",
-  "BillReminder.emailHint": "نرسله إلى أول عنوان بريد إلكتروني مؤكَّد في حسابك.",
+  "BillReminder.emailHint": "نرسل التذكيرات إلى أول عنوان بريد إلكتروني مؤكَّد في حسابك.",
   "BillReminder.emailNeedsReminder": "فعّل التذكير أولًا.",
   "BillReminder.emailFailed": "تعذّر حفظ إعداد البريد الإلكتروني. حاول مرة أخرى.",
   "BillReminder.loadFailed": "تعذّر تحميل تذكير الفواتير. تحقق من اتصالك وحاول مرة أخرى.",

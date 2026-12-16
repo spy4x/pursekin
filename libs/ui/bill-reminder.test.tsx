@@ -83,7 +83,6 @@ async function draw(props: Partial<BillReminderSectionProps> = {}): Promise<Call
           saving={false}
           error={null}
           onEmail={(on) => void calls.emailed.push(on)}
-          emailSaving={false}
           emailError={null}
           {...props}
         />
@@ -163,7 +162,8 @@ describe("BillReminderSection", () => {
   })
 
   describe("the e-mail switch", () => {
-    const toggle = () => find<HTMLButtonElement>("[data-e2e=bill-reminder-email] [role=switch]")
+    const toggle = () => find<HTMLButtonElement>("[data-e2e=bill-reminder-email-row] [role=switch]")
+    const row = "[data-e2e=bill-reminder-email-row]"
     const on = { daysBefore: 3, email: true } as const
     const off = { daysBefore: 3, email: false } as const
 
@@ -177,7 +177,7 @@ describe("BillReminderSection", () => {
       const calls = await draw({ view: { daysBefore: null, email: false } })
       expect(toggle().disabled).toBe(true)
       expect(toggle().getAttribute("aria-checked")).toBe("false")
-      expect(text("[data-e2e=bill-reminder-email]")).toContain("Turn reminders on first.")
+      expect(text(row)).toContain("Turn reminders on first.")
       await act(() => toggle().click())
       expect(calls.emailed).toEqual([])
     })
@@ -186,8 +186,8 @@ describe("BillReminderSection", () => {
       const calls = await draw({ view: off })
       expect(toggle().disabled).toBe(false)
       expect(toggle().getAttribute("aria-checked")).toBe("false")
-      expect(text("[data-e2e=bill-reminder-email]")).toContain("E-mail me too")
-      expect(text("[data-e2e=bill-reminder-email]")).toContain("first confirmed e-mail address")
+      expect(text(row)).toContain("E-mail me too")
+      expect(text(row)).toContain("first confirmed e-mail address")
       await act(() => toggle().click())
       expect(calls.emailed).toEqual([true])
     })
@@ -204,16 +204,16 @@ describe("BillReminderSection", () => {
       expect(toggle().disabled).toBe(true)
     })
 
-    it("is disabled while its save is under way", async () => {
-      const calls = await draw({ view: on, emailSaving: true })
-      expect(toggle().disabled).toBe(true)
-      await act(() => toggle().click())
-      expect(calls.emailed).toEqual([])
+    it("is named by its row and described by the hint", async () => {
+      await draw({ view: off })
+      expect(toggle().getAttribute("aria-label")).toBe("E-mail me too")
+      const hint = find(`#${toggle().getAttribute("aria-describedby")}`)
+      expect(hint.textContent).toContain("first confirmed e-mail address")
     })
 
-    it("shows a failed save in the field", async () => {
+    it("shows a failed save under the list", async () => {
       await draw({ view: off, emailError: "Nope" })
-      expect(text("[data-e2e=bill-reminder-email]")).toContain("Nope")
+      expect(text("[data-e2e=bill-reminder-email-error]")).toContain("Nope")
     })
   })
 

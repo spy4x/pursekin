@@ -2436,7 +2436,7 @@ export default {
   "AdminRecurring.reminderOnDay": "当日",
   "AdminRecurring.reminderDays": { "other": "{count}日前" },
   "AdminRecurring.reminderChanged": "変更日 {date}",
-  "AdminRecurring.reminderEmail": "メール",
+  "AdminRecurring.reminderEmail": "メールでも通知",
   "AdminNav.goals": "貯蓄目標",
   "AdminGoals.title": "貯蓄目標",
   "AdminGoals.subtitle":

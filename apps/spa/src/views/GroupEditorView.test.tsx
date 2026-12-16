@@ -488,7 +488,7 @@ describe("GroupBillReminder", () => {
         <GroupBillReminder groupId={known.id} store={await threeDays()} />
       </Router>,
     )
-    expect(html).toContain(`data-e2e="bill-reminder-email"`)
+    expect(html).toContain(`id="bill-reminder-email"`)
     expect(html).toContain(`E-mail me too`)
   })
 })

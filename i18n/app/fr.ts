@@ -337,7 +337,7 @@ export default {
   "BillReminder.failed": "Impossible d’enregistrer le rappel de factures. Réessayez.",
   "BillReminder.email": "Me prévenir aussi par e-mail",
   "BillReminder.emailHint":
-    "Nous l’envoyons à la première adresse e-mail confirmée de votre compte.",
+    "Nous envoyons les rappels à la première adresse e-mail confirmée de votre compte.",
   "BillReminder.emailNeedsReminder": "Activez d’abord le rappel.",
   "BillReminder.emailFailed": "Impossible d’enregistrer le réglage e-mail. Réessayez.",
   "BillReminder.loadFailed":

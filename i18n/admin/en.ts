@@ -2520,7 +2520,7 @@ export default {
   "AdminRecurring.reminderOnDay": "On the day",
   "AdminRecurring.reminderDays": { "one": "{count} day before", "other": "{count} days before" },
   "AdminRecurring.reminderChanged": "Changed {date}",
-  "AdminRecurring.reminderEmail": "E-mail",
+  "AdminRecurring.reminderEmail": "Also by e-mail",
   "AdminNav.goals": "Savings goals",
   "AdminGoals.title": "Savings goals",
   "AdminGoals.subtitle":

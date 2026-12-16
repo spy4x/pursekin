@@ -377,7 +377,7 @@ BillReminder.change	f13c5c66832e4a07
 BillReminder.daysBefore	87f993b45bd6b99d
 BillReminder.email	1314bfba154ed643
 BillReminder.emailFailed	b73922e81846b743
-BillReminder.emailHint	9a70c66c611d5ec0
+BillReminder.emailHint	2aafd7f6b211343d
 BillReminder.emailNeedsReminder	dd90fe9337ebd0cb
 BillReminder.failed	aac2041e0f102511
 BillReminder.help	bee7631b7fd1be96

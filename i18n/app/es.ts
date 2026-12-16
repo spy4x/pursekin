@@ -320,7 +320,8 @@ export default {
   "BillReminder.saved": "Tu recordatorio de pagos ahora es: {choice}.",
   "BillReminder.failed": "No se pudo guardar el recordatorio de pagos. Inténtalo de nuevo.",
   "BillReminder.email": "Avisarme también por correo",
-  "BillReminder.emailHint": "Lo enviamos a la primera dirección de correo confirmada de tu cuenta.",
+  "BillReminder.emailHint":
+    "Enviamos los recordatorios a la primera dirección de correo confirmada de tu cuenta.",
   "BillReminder.emailNeedsReminder": "Primero activa el recordatorio.",
   "BillReminder.emailFailed": "No se pudo guardar el ajuste del correo. Inténtalo de nuevo.",
   "BillReminder.loadFailed":

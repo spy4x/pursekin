@@ -107,12 +107,13 @@ export function createBillReminderStore(
         (copy) => {
           if (!current()) return false
           if (copy && view.value !== null) return false
-          view.value = copy ? copy.value : null
+          view.value = readAnswer(copy?.value)
         },
       )
       if (!current()) return
-      view.value = answer.value
-      loadError.value = null
+      // A device copy answers when the server is unreachable, so it is read as an answer is.
+      view.value = readAnswer(answer.value)
+      loadError.value = view.value ? null : appText(BILL_REMINDER_MESSAGES.load)
     } catch (cause) {
       if (current()) loadError.value = describeError(cause, appText(BILL_REMINDER_MESSAGES.load))
     }

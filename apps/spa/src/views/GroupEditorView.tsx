@@ -329,7 +329,6 @@ export function GroupBillReminder(
       saving={store.saving.value}
       error={store.saveError.value}
       onEmail={(on) => void store.setEmail(on)}
-      emailSaving={store.emailSaving.value}
       emailError={ours ? store.emailError.value : null}
     />
   )

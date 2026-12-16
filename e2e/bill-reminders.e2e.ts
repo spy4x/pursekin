@@ -109,7 +109,7 @@ test.describe("bill reminders", () => {
       )
 
       // The e-mail switch: reached from Change with Tab, turned on with Space, still on after a reload.
-      const email = ownerPage.locator("[data-e2e=bill-reminder-email] [role=switch]")
+      const email = ownerPage.locator("#bill-reminder-email")
       await expect(email).toBeEnabled()
       await expect(email).toHaveAttribute("aria-checked", "false")
       await change.focus()
@@ -117,6 +117,7 @@ test.describe("bill reminders", () => {
       await expect(email).toBeFocused()
       await ownerPage.keyboard.press("Space")
       await expect(email).toHaveAttribute("aria-checked", "true")
+      await expect(email).toBeFocused()
       await ownerPage.reload()
       await expect(email).toHaveAttribute("aria-checked", "true")
       const { violations } = await new AxeBuilder({ page: ownerPage })
@@ -148,8 +149,8 @@ test.describe("bill reminders", () => {
         await expect(rows.filter({ hasText: address })).toContainText(`3 days before`)
       }
       // Only the owner turned e-mail on.
-      await expect(rows.filter({ hasText: owner })).toContainText(`E-mail`)
-      await expect(rows.filter({ hasText: viewer })).not.toContainText(`E-mail`)
+      await expect(rows.filter({ hasText: owner })).toContainText(`Also by e-mail`)
+      await expect(rows.filter({ hasText: viewer })).not.toContainText(`Also by e-mail`)
     } finally {
       await ownerContext.close()
       await viewerContext.close()

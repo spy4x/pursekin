@@ -247,7 +247,7 @@ export default {
   "BillReminder.saved": "你的账单提醒现在是：{choice}。",
   "BillReminder.failed": "无法保存账单提醒。请重试。",
   "BillReminder.email": "同时发邮件提醒我",
-  "BillReminder.emailHint": "我们会发到您账户中第一个已验证的邮箱地址。",
+  "BillReminder.emailHint": "我们会把提醒发到您账户中第一个已验证的邮箱地址。",
   "BillReminder.emailNeedsReminder": "请先开启提醒。",
   "BillReminder.emailFailed": "无法保存邮件设置。请重试。",
   "BillReminder.loadFailed": "无法加载账单提醒。请检查网络后重试。",

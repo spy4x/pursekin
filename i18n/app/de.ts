@@ -313,7 +313,8 @@ export default {
   "BillReminder.failed":
     "Die Zahlungserinnerung konnte nicht gespeichert werden. Versuch es noch einmal.",
   "BillReminder.email": "Auch per E-Mail erinnern",
-  "BillReminder.emailHint": "Wir senden sie an die erste bestätigte E-Mail-Adresse deines Kontos.",
+  "BillReminder.emailHint":
+    "Wir senden Erinnerungen an die erste bestätigte E-Mail-Adresse deines Kontos.",
   "BillReminder.emailNeedsReminder": "Schalte zuerst die Erinnerung ein.",
   "BillReminder.emailFailed":
     "Die E-Mail-Einstellung konnte nicht gespeichert werden. Versuch es noch einmal.",

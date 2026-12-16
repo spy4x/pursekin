@@ -2331,7 +2331,7 @@ export default {
   "AdminRecurring.reminderOnDay": "当天",
   "AdminRecurring.reminderDays": { "other": "提前 {count} 天" },
   "AdminRecurring.reminderChanged": "更改于 {date}",
-  "AdminRecurring.reminderEmail": "邮件",
+  "AdminRecurring.reminderEmail": "同时邮件通知",
   "AdminNav.goals": "储蓄目标",
   "AdminGoals.title": "储蓄目标",
   "AdminGoals.subtitle": "各家庭如何使用储蓄目标。只显示数量：不含目标名称、金额、币种和日期。",

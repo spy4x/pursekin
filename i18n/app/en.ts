@@ -343,7 +343,7 @@ export default {
   "BillReminder.saved": "Your bill reminder is now: {choice}.",
   "BillReminder.failed": "Couldn't save the bill reminder. Try again.",
   "BillReminder.email": "E-mail me too",
-  "BillReminder.emailHint": "We send it to your account's first confirmed e-mail address.",
+  "BillReminder.emailHint": "We send reminders to your account's first confirmed e-mail address.",
   "BillReminder.emailNeedsReminder": "Turn reminders on first.",
   "BillReminder.emailFailed": "Couldn't save the e-mail setting. Try again.",
   "BillReminder.loadFailed":

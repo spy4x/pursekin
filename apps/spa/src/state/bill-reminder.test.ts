@@ -203,7 +203,34 @@ describe("the bill reminder store", () => {
     expect(sent).toHaveLength(1)
   })
 
-  it("reads a device copy without email as email off, and does not drop it", async () => {
+  it("reads a device copy saved without email as email off", async () => {
+    const entries = new Map([[READ_KEYS.billReminder(HOME), {
+      value: { daysBefore: 3 },
+      savedAt: 0,
+    }]])
+    const store = createBillReminderStore(
+      { read: unreachable, save: unreachable },
+      memoryReads(() => 0, entries),
+    )
+    await store.open(HOME)
+    expect(store.view.value).toEqual({ daysBefore: 3, email: false })
+  })
+
+  it("ignores a device copy that is not a choice", async () => {
+    const entries = new Map([[READ_KEYS.billReminder(HOME), {
+      value: { daysBefore: 2 },
+      savedAt: 0,
+    }]])
+    const store = createBillReminderStore(
+      { read: unreachable, save: unreachable },
+      memoryReads(() => 0, entries),
+    )
+    await store.open(HOME)
+    expect(store.view.value).toBeNull()
+    expect(store.loadError.value).not.toBeNull()
+  })
+
+  it("reads a server answer without email as email off", async () => {
     const store = createBillReminderStore(server({ daysBefore: 3 }).dependencies)
     await store.open(HOME)
     expect(store.view.value).toEqual({ daysBefore: 3, email: false })
