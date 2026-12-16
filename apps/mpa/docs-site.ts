@@ -163,8 +163,8 @@ const CACHE = new Map<string, SiteDoc>()
 /**
  * The published guide `slug`, rendered for the page in the language `localize` writes addresses
  * in, or `undefined` for any other name: an internal doc answers 404 like an unknown one. With
- * `apiDocs` off (`apiDocsOn`), a link to the API reference goes to its file on GitHub, as the site
- * has no page.
+ * `apiDocs` off, a link to the API reference goes to its file on GitHub, as the site has no
+ * page; `apiDocsOn` is always true for Pursekin.
  */
 export function readDoc(
   slug: string,

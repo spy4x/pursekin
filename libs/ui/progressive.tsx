@@ -164,13 +164,12 @@ export const IMPORT_PATHS = {
 export const API_DOCS_PATH = "/docs/api"
 
 /**
- * Whether the website's API reference has content, which it has only while some token route is
- * documented: the notes' sections while the notes are on. It gates the page, the website's links to
- * it and the token screens' link. A product that documents its own token routes in
- * `docs/token-api.md` makes this return true for them.
+ * Whether the website's API reference has content. Pursekin documents its own token routes in
+ * `docs/token-api.md`, so the reference is always on, with the notes off too. It gates the page,
+ * the website's links to it and the token screens' link.
  */
-export function apiDocsOn(notes: boolean): boolean {
-  return notes
+export function apiDocsOn(_notes: boolean): boolean {
+  return true
 }
 
 /** The pages these screens link to. */

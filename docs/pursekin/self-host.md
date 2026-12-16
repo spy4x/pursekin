@@ -182,3 +182,4 @@ Your household's records live only on this server until you do: [Backups](backup
 
 - [Backups](backups.md)
 - [Upgrade Pursekin](upgrade.md)
+- [API reference](../token-api.md)

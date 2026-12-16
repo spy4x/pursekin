@@ -2,8 +2,7 @@
 
 A personal API token lets a script or another service work with one of your groups without your
 password. In Pursekin it reads your household's accounts, categories, entries and transfers, and
-it creates entries and transfers. Where the notes are on, it also lists, reads, searches, creates,
-updates, deletes and restores notes, and reads their counts. An AI assistant can use the same token
+it creates entries and transfers. An AI assistant can use the same token
 through the MCP endpoint: [Connect an AI assistant](mcp.md).
 
 ## Quick start
@@ -62,8 +61,8 @@ The answer is every account of the group, each with its balance in its own curre
 ## Your token
 
 - **One group.** A token works in the group you made it for and nowhere else.
-- **Access.** _Read only_ can list and read. _Read and write_ can also create entries and transfers,
-  and create and update notes; nothing else can be written yet.
+- **Access.** _Read only_ can list and read. _Read and write_ can also create entries and transfers;
+  nothing else can be written yet.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
   group allows. A viewer's token cannot create anything, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
@@ -94,7 +93,7 @@ Then create a new token. The app lists only tokens that still work.
 - **Address:** `https://app.example.com/api/v1`, the same host as the app.
 - **Token:** the header `Authorization: Bearer <your-token>`. A token starts with `tpl_`.
 - **Format:** JSON in and out. Send `Content-Type: application/json` with a body.
-- **Ids:** groups, accounts, categories, entries, transfers, notes and tags have UUIDs. A person's
+- **Ids:** groups, accounts, categories, entries and transfers have UUIDs. A person's
   id, such as `createdByUserId`, is a number.
 - **Amounts:** an integer in the currency's smallest unit, never a decimal: 500 JPY is `500`,
   12.50 USD is `1250`. Each balance is in its account's own currency, never converted, and no route
@@ -295,7 +294,7 @@ curl -X POST \
   "https://app.example.com/api/v1/groups/<group-id>/entries"
 ```
 
-**Retrying is safe**, as with a note: the same create again answers `200` with the entry that
+**Retrying is safe**: the same create again answers `200` with the entry that
 exists, as long as nobody has changed it since, and an `Idempotency-Key` header returns the first
 answer.
 
@@ -392,157 +391,6 @@ curl -X POST \
 
 Retrying works as it does for an entry.
 
-## List notes
-
-`GET /api/v1/groups/{groupId}/notes`
-
-Answers `{ "notes": [...], "nextCursor": "..." }`, a page of the group's notes.
-
-- `limit`: how many notes, 1 to 100.
-- `cursor`: pass the previous page's `nextCursor` to get the next page. When `nextCursor` is
-  `null`, that was the last page.
-
-```sh
-curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes?limit=100&cursor=<next-cursor>"
-```
-
-## Get one note
-
-`GET /api/v1/groups/{groupId}/notes/{noteId}`
-
-Answers `{ "note": {...} }`.
-
-```sh
-curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes/<note-id>"
-```
-
-## Create a note
-
-`POST /api/v1/groups/{groupId}/notes`, with a _Read and write_ token.
-
-The body:
-
-- `id`: the new note's id, a UUID version 7 that you make.
-- `title`: up to 200 characters.
-- `body`: up to 10,000 characters.
-- `tagIds`: optional, up to 20 ids of the group's tags. Ids the group has no tag for are ignored.
-
-Answers `201` with `{ "note": {...} }`.
-
-```sh
-curl -X POST \
-  -H "Authorization: Bearer $API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"<new-uuid-v7>","title":"Shopping","body":"Milk, bread"}' \
-  "https://app.example.com/api/v1/groups/<group-id>/notes"
-```
-
-**Retrying is safe.** Because you make the id, sending the same create again does not make a
-second note: the answer is `200` with the note that exists, as long as nobody has changed it
-since. You may also send an `Idempotency-Key`
-header, 1 to 128 characters, with a new value for each new note: a retry with the same key gets the
-first answer back.
-
-## Update a note
-
-`PATCH /api/v1/groups/{groupId}/notes/{noteId}`, with a _Read and write_ token.
-
-The body:
-
-- `title` and `body`: the new ones, with the same lengths as a create.
-- `version`: the note's `version` you read. A note changed since then is not overwritten.
-- `tagIds`: optional. Given, it replaces the note's tags; left out, the tags stay.
-
-Answers `200` with `{ "note": {...} }`, its `version` one higher. When the note is at another
-version, the answer is `409` `VERSION_CONFLICT` with `details.currentVersion`: read the note again,
-then send your change on top of it.
-
-```sh
-curl -X PATCH \
-  -H "Authorization: Bearer $API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Shopping","body":"Milk, bread, eggs","version":1}' \
-  "https://app.example.com/api/v1/groups/<group-id>/notes/<note-id>"
-```
-
-An `Idempotency-Key` header works as it does on a create.
-
-## Delete a note
-
-`DELETE /api/v1/groups/{groupId}/notes/{noteId}?version={version}`, with a _Read and write_ token.
-
-- `version`: the note's `version` you read, a whole number from 1. A note changed since then is
-  not deleted.
-
-Answers `200` with `{ "note": { "id", "groupId", "version", "changeSequence" } }`, its `version`
-one higher. When the note is at another version, the answer is `409` `VERSION_CONFLICT`, as for an
-update. A deleted note leaves the list and the search; you can restore it.
-
-```sh
-curl -X DELETE \
-  -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes/<note-id>?version=2"
-```
-
-An `Idempotency-Key` header works as it does on a create.
-
-## Restore a note
-
-`POST /api/v1/groups/{groupId}/notes/{noteId}/restore`, with a _Read and write_ token. No body.
-
-Answers `200` with `{ "note": {...} }`, live again and its `version` one higher. A note that is not
-deleted answers `404` `NOTE_NOT_FOUND`. A restored note counts against the plan's notes, as a new
-one does.
-
-```sh
-curl -X POST \
-  -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes/<note-id>/restore"
-```
-
-An `Idempotency-Key` header works as it does on a create.
-
-## Search notes
-
-`GET /api/v1/groups/{groupId}/notes/search?q={text}`
-
-Answers `{ "notes": [{ "id", "groupId", "title", "snippet", "updatedAt" }] }`: up to 20 of the
-group's live notes whose title or body hold every word of `q`, best match first. `snippet` is the
-text around the first match, never the whole body.
-
-- `q`: 2 to 200 characters. A word also finds longer words that start with it.
-
-Each person can search up to 120 times a minute, from the app and every token together. Past
-that, the answer is `429` `SEARCH_RATE_LIMITED`: wait a minute.
-
-```sh
-curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes/search?q=shopping"
-```
-
-## Note counts
-
-`GET /api/v1/groups/{groupId}/notes/widgets/{widget}?from={day}&to={day}&timeZone={zone}`
-
-The numbers of the group overview's note widgets. `{widget}` is one of:
-
-- `total`: the live notes at the end of the range, as `{ "current", "previous" }`.
-- `added`: the notes created in the range, deleted ones included, as `{ "current", "previous" }`.
-- `series`: the live notes at the end of each day, as `{ "days", "current", "previous" }`.
-
-`previous` is the same number for the period just before the range, of the same length, or `null`
-when the group did not exist for all of it.
-
-- `from` and `to`: the first and last day, `YYYY-MM-DD`, in order, 366 days at most.
-- `timeZone`: the IANA zone whose midnights split the days, such as `Europe/Berlin`.
-
-```sh
-curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes/widgets/series?from=2026-12-01&to=2026-12-07&timeZone=Europe/Berlin"
-```
-
 ## Too many requests
 
 Each token can make up to 100 requests a minute, and each address up to 100 requests a minute
@@ -573,7 +421,7 @@ reasons this API answers with. A request whose body does not fit also carries `f
 failed field's path with its code and rule.
 
 - **400** `INVALID_REQUEST`: Something in the request is missing or malformed. Check the ids in the path,
-  `limit`, `version`, `q`, the days and zone of a count, the entry filters and dates, and the JSON
+  `limit`, the entry filters and dates, and the JSON
   body and its lengths against this page. An entry or transfer between two currencies without its
   second amount is refused here too (`fields.accountAmount` or `fields.receivedAmount`, code
   `required`).
@@ -592,14 +440,10 @@ failed field's path with its code and rule.
 - **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
 - **404** `CATEGORY_NOT_FOUND`: No category with this id in this group.
 - **404** `TRANSACTION_NOT_FOUND`: No live entry with this id in this group.
-- **404** `NOTE_NOT_FOUND`: No note with this id in this group.
 - **409** `ID_ALREADY_EXISTS`: Another record already has this id, or the record was changed after
   you created it. For a new one, make a new UUID version 7.
-- **409** `VERSION_CONFLICT`: The note was changed since you read it. `details.currentVersion` is
-  its version now: read it again and send your change on top of it.
 - **409** `IDEMPOTENCY_IN_PROGRESS`: The first request with this key is still running. Wait a moment, then retry.
 - **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key for each new request.
-- **429** `SEARCH_RATE_LIMITED`: Too many searches. Wait a minute.
 - **500** `INTERNAL_ERROR`: Something failed on the server. Try again later; if it keeps failing, report the error.
 
 Every error carries a `requestId`. Quote it when you ask for help.
@@ -609,12 +453,8 @@ Every error carries a `requestId`. Quote it when you ask for help.
 - Entries can be listed, read and created through the API, but not updated or deleted yet.
 - Transfers can be listed, read and created through the API, but not updated or deleted yet.
 - Accounts and categories are read only.
-- The MCP endpoint has no tools for accounts, categories, entries or transfers yet: with the notes
-  off, it offers none.
-- Tags, a note's files and a group's own details cannot be read or changed through the API, and
-  a note cannot be moved to another group.
-- Seed's API covers notes only. A product built on Seed adds its own routes
-  ([Adding routes for a product](#adding-routes-for-a-product)).
+- The MCP endpoint has no tools for accounts, categories, entries or transfers yet.
+- Tags and a group's own details cannot be read or changed through the API.
 - There is no OpenAPI file.
 - A token cannot be edited after it is created: revoke it and create a new one.
 
@@ -705,5 +545,4 @@ routes in this page's sections above. A write route sends a command the same way
 This file is the text of the website's page `/docs/api` (`apps/mpa/routes/[[lang]]/docs/api.tsx`),
 the page a product extends. Once its sections document the product's routes, make `apiDocsOn` in
 `libs/ui/progressive.tsx` return true for them: that shows the page, its footer and docs-index
-links, and the token screens' link to it. Until then, with the notes off, the page answers 404 and
-the token screens show no docs link.
+links, and the token screens' link to it. Pursekin's does, so its page and those links are always on.

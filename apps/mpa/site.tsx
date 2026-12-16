@@ -611,7 +611,7 @@ export function sectionLinks(
 /**
  * The footer's link columns: the product, the source, the person and rules behind it, and, once the
  * operator has added any, the contact links. The Blog link is there once a post is live, and the
- * API docs link while the reference has content (`apiDocsOn`). "Source code" is on every page, so a
+ * API docs link when `apiDocsOn` is true, always for Pursekin. "Source code" is on every page, so a
  * copy run as a network service offers its source (AGPL-3.0, section 13).
  */
 function footerGroups(

@@ -854,27 +854,27 @@ describe("the public website", () => {
     expect(html).toMatch(/<a href="\/docs\/api"[^>]*><span[^>]*>API reference<\/span>/)
   })
 
-  it("answers the API reference with the site's 404 in every language while the notes are off", async () => {
-    expect((await page("/de/docs/api")).status).toBe(200)
+  it("answers the API reference in every language with the notes off, with no notes route in it", async () => {
     for (const path of ["/docs/api", "/de/docs/api"]) {
       const { status, html } = await page(path, withoutNotes)
 
-      expect(status, path).toBe(404)
-      expect(html, path).not.toContain(`<h2 id="quick-start">`)
-      expect(html, path).toContain(`<footer`)
+      expect(status, path).toBe(200)
+      expect(html, path).toContain(`<h2 id="quick-start">`)
+      expect(html, path).toContain(`<h2 id="list-entries"`)
+      expect(html, path).not.toContain(`<h2 id="list-notes"`)
+      expect(html, path).not.toContain(`<h2 id="search-notes"`)
     }
   })
 
-  it("links the API reference from no footer and no docs card while the notes are off", async () => {
-    for (const path of ["/", "/pricing", "/docs", "/de/docs/backups"]) {
+  it("links the API reference from the footer and the docs card with the notes off", async () => {
+    for (const path of ["/", "/docs"]) {
       const { status, html } = await page(path, withoutNotes)
 
       expect(status, path).toBe(200)
-      expect(html, path).toMatch(/href="(?:\/de)?\/docs"/)
-      expect(html, path).not.toMatch(/href="(?:\/[a-z]{2})?\/docs\/api[#"]/)
+      expect(html, path).toMatch(/href="\/docs\/api[#"]/)
     }
     const { html } = await page("/docs", withoutNotes)
-    expect(html).not.toContain(`API reference`)
+    expect(html).toContain(`API reference`)
   })
 
   it("draws a guide with its trail, its TechArticle and its links pointed at the website", async () => {
@@ -1004,14 +1004,12 @@ describe("the public website", () => {
     )
   })
 
-  it("leaves the API reference out of the sitemap while the notes are off", async () => {
+  it("lists the API reference in the sitemap with the notes off", async () => {
     const response = await withoutNotes(new Request(`${site}/sitemap.xml`), info)
 
     const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
     expect(locs).toEqual(
-      everyLanguage(SITE_PAGES.filter(({ path }) => path !== "/docs/api")).map((path) =>
-        `${site}${path}`
-      ),
+      everyLanguage(SITE_PAGES).map((path) => `${site}${path}`),
     )
   })
 
@@ -1124,7 +1122,7 @@ describe("the public website", () => {
           `${checked}T00:00:00.000Z`,
         ]),
       ),
-      "/docs/api": "2026-12-07T00:00:00.000Z",
+      "/docs/api": "2026-12-16T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
       "/docs": "2026-11-01T00:00:00.000Z",
@@ -1476,10 +1474,10 @@ describe("the public website", () => {
     expect(text).toContain(`${site}/terms)`)
   })
 
-  it("leaves the API reference out of llms.txt while the notes are off", async () => {
+  it("lists the API reference in llms.txt with the notes off", async () => {
     const text = await (await withoutNotes(new Request(`${site}/llms.txt`), info)).text()
 
-    expect(text).not.toContain(`${site}/docs/api)`)
+    expect(text).toContain(`${site}/docs/api)`)
     expect(text).toContain(`${site}/docs/self-host)`)
     expect(text).toContain(`${site}/terms)`)
   })
