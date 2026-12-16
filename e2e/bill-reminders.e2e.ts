@@ -4,6 +4,7 @@
  * and the admin panel's Repeating entries page lists that member's choice.
  */
 import { type APIRequestContext, type Page } from "@playwright/test"
+import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
 import { openGroup, openGroups } from "./fixtures/groups.ts"
@@ -14,6 +15,9 @@ const apiBase = "http://app.localhost"
 const adminBase = "http://admin.localhost"
 const headers = { origin: apiBase, "sec-fetch-site": "same-origin" }
 const password = "Passw0rd!"
+
+/** The WCAG A and AA rules axe-core checks the section against. */
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 const VIEWER = 1
 const OPERATOR = 2
@@ -104,6 +108,21 @@ test.describe("bill reminders", () => {
         `3 days before`,
       )
 
+      // The e-mail switch: reached from Change with Tab, turned on with Space, still on after a reload.
+      const email = ownerPage.locator("[data-e2e=bill-reminder-email] [role=switch]")
+      await expect(email).toBeEnabled()
+      await expect(email).toHaveAttribute("aria-checked", "false")
+      await change.focus()
+      await ownerPage.keyboard.press("Tab")
+      await expect(email).toBeFocused()
+      await ownerPage.keyboard.press("Space")
+      await expect(email).toHaveAttribute("aria-checked", "true")
+      await ownerPage.reload()
+      await expect(email).toHaveAttribute("aria-checked", "true")
+      const { violations } = await new AxeBuilder({ page: ownerPage })
+        .include("[data-e2e=bill-reminder]").withTags(WCAG_TAGS).analyze()
+      expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
+
       const viewerPage = await viewerContext.newPage()
       await signInOnline(viewerPage, viewer)
       await openSettings(viewerPage, "Reminder team")
@@ -125,9 +144,12 @@ test.describe("bill reminders", () => {
         hasText: `Reminder team`,
       })
       await expect(rows).toHaveCount(2)
-      for (const email of [owner, viewer]) {
-        await expect(rows.filter({ hasText: email })).toContainText(`3 days before`)
+      for (const address of [owner, viewer]) {
+        await expect(rows.filter({ hasText: address })).toContainText(`3 days before`)
       }
+      // Only the owner turned e-mail on.
+      await expect(rows.filter({ hasText: owner })).toContainText(`E-mail`)
+      await expect(rows.filter({ hasText: viewer })).not.toContainText(`E-mail`)
     } finally {
       await ownerContext.close()
       await viewerContext.close()

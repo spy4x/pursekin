@@ -81,7 +81,7 @@ async function household(sql: postgres.Sql, name: string) {
   /** A viewer of the household with a bill reminder row; `null` is a member with no row (off). */
   const reminder = async (
     daysBefore: 0 | 1 | 3 | 7 | null,
-    options: { name?: string; updatedAt?: string } = {},
+    options: { name?: string; updatedAt?: string; email?: boolean } = {},
   ) => {
     const user = await insertUser(sql)
     await sql`UPDATE users SET first_name = ${options.name ?? `Member`} WHERE id = ${user}`
@@ -91,8 +91,8 @@ async function household(sql: postgres.Sql, name: string) {
     `
     if (daysBefore !== null) {
       await sql`
-        INSERT INTO bill_reminder_settings (group_id, user_id, days_before, updated_at)
-        VALUES (${groupId}, ${user}, ${daysBefore},
+        INSERT INTO bill_reminder_settings (group_id, user_id, days_before, email, updated_at)
+        VALUES (${groupId}, ${user}, ${daysBefore}, ${options.email ?? false},
           ${options.updatedAt ?? `2026-12-01T00:00:00Z`}::timestamptz)
       `
     }
@@ -267,7 +267,7 @@ Deno.test("the operator's repeating entries read counts members per bill reminde
   await withSchema(async (sql) => {
     const home = await household(sql, "Home")
     await home.reminder(3)
-    await home.reminder(3)
+    await home.reminder(3, { name: "Mailed", email: true })
     await home.reminder(0)
     await home.reminder(7)
     // A member with no row has reminders off: neither counted nor listed.
@@ -285,6 +285,10 @@ Deno.test("the operator's repeating entries read counts members per bill reminde
     ])
     expect(billReminders.members).toHaveLength(5)
     expect(billReminders.members.map((row) => row.member.name)).not.toContain("Quiet")
+    // Only the member who turned the reminder e-mail on comes back with `email: true`.
+    expect(
+      billReminders.members.filter((row) => row.email).map((row) => row.member.name),
+    ).toEqual(["Mailed"])
     expect(billReminders.members.filter((row) => row.groupId === other.groupId)).toMatchObject([
       { groupName: "Other", daysBefore: 1, member: { name: "Member" } },
     ])

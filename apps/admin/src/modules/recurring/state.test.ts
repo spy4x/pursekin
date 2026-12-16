@@ -27,6 +27,7 @@ const overview: AdminRecurringOverview = {
       groupName: `Home`,
       member: { id: 7, name: `Ada Lovelace`, email: `ada@example.com` },
       daysBefore: 3,
+      email: true,
       updatedDate: `2026-11-06`,
     }],
   },

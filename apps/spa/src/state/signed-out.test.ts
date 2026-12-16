@@ -18,7 +18,7 @@ describe("the stores at sign-out", () => {
 
   it("forgets the member's bill reminder, so the next person sees none", () => {
     billReminderStore.groupId.value = "g-1"
-    billReminderStore.view.value = { daysBefore: 3 }
+    billReminderStore.view.value = { daysBefore: 3, email: false }
 
     resetSignedInStores()
 

@@ -465,8 +465,8 @@ describe("GroupBillReminder", () => {
   /** A reminder store read over a server whose member asked for 3 days before. */
   async function threeDays() {
     const store = createBillReminderStore({
-      read: () => Promise.resolve({ daysBefore: 3 }),
-      save: () => Promise.resolve({ daysBefore: 3 }),
+      read: () => Promise.resolve({ daysBefore: 3, email: false }),
+      save: () => Promise.resolve({ daysBefore: 3, email: false }),
     })
     await store.open(known.id)
     return store
@@ -480,6 +480,16 @@ describe("GroupBillReminder", () => {
     )
     expect(html).toContain(`data-e2e="bill-reminder-value">3 days before<`)
     expect(html).toContain(`data-e2e="bill-reminder-change"`)
+  })
+
+  it("gives the member the e-mail switch under their choice", async () => {
+    const html = renderToString(
+      <Router ssrPath="/">
+        <GroupBillReminder groupId={known.id} store={await threeDays()} />
+      </Router>,
+    )
+    expect(html).toContain(`data-e2e="bill-reminder-email"`)
+    expect(html).toContain(`E-mail me too`)
   })
 })
 

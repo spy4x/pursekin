@@ -9,16 +9,20 @@ const HOME = "019a5b0e-1af5-7f04-8ae4-b1ee5d111001"
 const WORK = "019a5b0e-1af5-7f04-8ae4-b1ee5d111002"
 
 /** A server holding one member's answer; it records every save it was sent. */
-function server(start: unknown = { daysBefore: null }) {
+function server(start: unknown = { daysBefore: null, email: false }) {
   let answer = start
   const saves: unknown[] = []
   return {
     saves,
     dependencies: {
       read: () => Promise.resolve(answer),
-      save(input: { groupId: string; daysBefore: 0 | 1 | 3 | 7 | null }) {
+      save(input: { groupId: string; daysBefore: 0 | 1 | 3 | 7 | null; email?: boolean }) {
         saves.push(input)
-        answer = { daysBefore: input.daysBefore }
+        const kept = (answer as { email?: boolean }).email ?? false
+        answer = {
+          daysBefore: input.daysBefore,
+          email: input.daysBefore === null ? false : input.email ?? kept,
+        }
         return Promise.resolve(answer)
       },
     },
@@ -30,9 +34,9 @@ const unreachable = () => Promise.reject(new TypeError("Failed to fetch"))
 describe("the bill reminder store", () => {
   for (const daysBefore of [null, 0, 1, 3, 7] as const) {
     it(`shows the answer ${daysBefore}`, async () => {
-      const store = createBillReminderStore(server({ daysBefore }).dependencies)
+      const store = createBillReminderStore(server({ daysBefore, email: true }).dependencies)
       await store.open(HOME)
-      expect(store.view.value).toEqual({ daysBefore })
+      expect(store.view.value).toEqual({ daysBefore, email: true })
       expect(store.loadError.value).toBeNull()
     })
   }
@@ -50,9 +54,13 @@ describe("the bill reminder store", () => {
 
   it("keeps the device's earlier copy when a later answer is invalid", async () => {
     const device = memoryReads()
-    await createBillReminderStore(server({ daysBefore: 3 }).dependencies, device).open(HOME)
+    await createBillReminderStore(server({ daysBefore: 3, email: false }).dependencies, device)
+      .open(HOME)
     await createBillReminderStore(server({ daysBefore: 2 }).dependencies, device).open(HOME)
-    expect((await device.copy(READ_KEYS.billReminder(HOME)))?.value).toEqual({ daysBefore: 3 })
+    expect((await device.copy(READ_KEYS.billReminder(HOME)))?.value).toEqual({
+      daysBefore: 3,
+      email: false,
+    })
   })
 
   it("drops an answer for a group that is no longer open", async () => {
@@ -66,7 +74,7 @@ describe("the bill reminder store", () => {
     pending[1]({ daysBefore: 7 })
     pending[0]({ daysBefore: 1 })
     await work
-    expect(store.view.value).toEqual({ daysBefore: 7 })
+    expect(store.view.value).toEqual({ daysBefore: 7, email: false })
   })
 
   it("paints the device's copy before the server answers, with no error when it is unreachable", async () => {
@@ -74,7 +82,7 @@ describe("the bill reminder store", () => {
     await createBillReminderStore(server({ daysBefore: 3 }).dependencies, device).open(HOME)
     const store = createBillReminderStore({ read: unreachable, save: unreachable }, device)
     await store.open(HOME)
-    expect(store.view.value).toEqual({ daysBefore: 3 })
+    expect(store.view.value).toEqual({ daysBefore: 3, email: false })
     expect(store.loadError.value).toBeNull()
   })
 
@@ -104,10 +112,10 @@ describe("the bill reminder store", () => {
     await store.open(HOME)
     store.openDialog()
     store.choose(3)
-    expect(await store.save()).toEqual({ daysBefore: 3 })
+    expect(await store.save()).toEqual({ daysBefore: 3, email: false })
     expect(api.saves).toEqual([{ groupId: HOME, daysBefore: 3 }])
     expect(Object.keys(api.saves[0] as object).sort()).toEqual(["daysBefore", "groupId"])
-    expect(store.view.value).toEqual({ daysBefore: 3 })
+    expect(store.view.value).toEqual({ daysBefore: 3, email: false })
     expect(store.dialog.value).toBeNull()
   })
 
@@ -117,9 +125,9 @@ describe("the bill reminder store", () => {
     await store.open(HOME)
     store.openDialog()
     store.choose(null)
-    expect(await store.save()).toEqual({ daysBefore: null })
+    expect(await store.save()).toEqual({ daysBefore: null, email: false })
     expect(api.saves).toEqual([{ groupId: HOME, daysBefore: null }])
-    expect(store.view.value).toEqual({ daysBefore: null })
+    expect(store.view.value).toEqual({ daysBefore: null, email: false })
   })
 
   it("starts the dialog on the current choice", async () => {
@@ -147,7 +155,7 @@ describe("the bill reminder store", () => {
     store.openDialog()
     store.choose(0)
     expect(await store.save()).toBeNull()
-    expect(store.view.value).toEqual({ daysBefore: 7 })
+    expect(store.view.value).toEqual({ daysBefore: 7, email: false })
     expect(store.dialog.value).not.toBeNull()
     expect(store.saveError.value).toBe("Not a member")
     expect(store.saving.value).toBe(false)
@@ -171,7 +179,7 @@ describe("the bill reminder store", () => {
     store.openDialog()
     store.choose(1)
     expect(await store.save()).toBeNull()
-    expect(store.view.value).toEqual({ daysBefore: null })
+    expect(store.view.value).toEqual({ daysBefore: null, email: false })
     expect(store.saveError.value).not.toBeNull()
   })
 
@@ -193,6 +201,135 @@ describe("the bill reminder store", () => {
     finish({ daysBefore: 3 })
     await first
     expect(sent).toHaveLength(1)
+  })
+
+  it("reads a device copy without email as email off, and does not drop it", async () => {
+    const store = createBillReminderStore(server({ daysBefore: 3 }).dependencies)
+    await store.open(HOME)
+    expect(store.view.value).toEqual({ daysBefore: 3, email: false })
+    expect(store.loadError.value).toBeNull()
+  })
+
+  it("refuses an answer whose email is not a boolean", async () => {
+    const store = createBillReminderStore(server({ daysBefore: 3, email: "yes" }).dependencies)
+    await store.open(HOME)
+    expect(store.view.value).toBeNull()
+    expect(store.loadError.value).not.toBeNull()
+  })
+
+  it("keeps the stored email when the dialog saves: it sends no email key", async () => {
+    const api = server({ daysBefore: 3, email: true })
+    const store = createBillReminderStore(api.dependencies)
+    await store.open(HOME)
+    store.openDialog()
+    store.choose(7)
+    await store.save()
+    expect(api.saves).toEqual([{ groupId: HOME, daysBefore: 7 }])
+    expect(Object.keys(api.saves[0] as object)).not.toContain("email")
+    expect(store.view.value).toEqual({ daysBefore: 7, email: true })
+  })
+
+  describe("setEmail", () => {
+    it("saves the group, the days and email true", async () => {
+      const api = server({ daysBefore: 3, email: false })
+      const store = createBillReminderStore(api.dependencies)
+      await store.open(HOME)
+      await store.setEmail(true)
+      expect(api.saves).toEqual([{ groupId: HOME, daysBefore: 3, email: true }])
+      expect(store.view.value).toEqual({ daysBefore: 3, email: true })
+      expect(store.emailSaving.value).toBe(false)
+      expect(store.emailError.value).toBeNull()
+    })
+
+    it("saves email false when it is on", async () => {
+      const api = server({ daysBefore: 3, email: true })
+      const store = createBillReminderStore(api.dependencies)
+      await store.open(HOME)
+      await store.setEmail(false)
+      expect(api.saves).toEqual([{ groupId: HOME, daysBefore: 3, email: false }])
+      expect(store.view.value).toEqual({ daysBefore: 3, email: false })
+    })
+
+    it("sends nothing while reminders are off or before the first read", async () => {
+      const api = server({ daysBefore: null, email: false })
+      const store = createBillReminderStore(api.dependencies)
+      await store.setEmail(true)
+      await store.open(HOME)
+      await store.setEmail(true)
+      expect(api.saves).toEqual([])
+    })
+
+    it("ignores a second toggle while the first is under way", async () => {
+      const sent: unknown[] = []
+      let finish: (value: unknown) => void = () => {}
+      const store = createBillReminderStore({
+        read: () => Promise.resolve({ daysBefore: 3, email: false }),
+        save: (input) => {
+          sent.push(input)
+          return new Promise((resolve) => (finish = resolve))
+        },
+      })
+      await store.open(HOME)
+      const first = store.setEmail(true)
+      expect(store.emailSaving.value).toBe(true)
+      await store.setEmail(false)
+      finish({ daysBefore: 3, email: true })
+      await first
+      expect(sent).toHaveLength(1)
+    })
+
+    it("keeps the view and says why when the save fails", async () => {
+      const store = createBillReminderStore({
+        ...server({ daysBefore: 3, email: false }).dependencies,
+        save: () =>
+          Promise.reject(
+            new RealtimeRequestError("forbidden", "Not a member", { code: "FORBIDDEN" }),
+          ),
+      })
+      await store.open(HOME)
+      await store.setEmail(true)
+      expect(store.view.value).toEqual({ daysBefore: 3, email: false })
+      expect(store.emailError.value).toBe("Not a member")
+      expect(store.emailSaving.value).toBe(false)
+      expect(store.saveError.value).toBeNull()
+    })
+
+    it("says the e-mail could not be saved when the server is unreachable", async () => {
+      const store = createBillReminderStore({
+        ...server({ daysBefore: 3, email: false }).dependencies,
+        save: unreachable,
+      })
+      await store.open(HOME)
+      await store.setEmail(true)
+      expect(store.emailError.value).toBe("Couldn't save the e-mail setting. Try again.")
+    })
+
+    it("drops an answer that arrives after the group changed", async () => {
+      let finish: (value: unknown) => void = () => {}
+      const store = createBillReminderStore({
+        read: () => Promise.resolve({ daysBefore: 3, email: false }),
+        save: () => new Promise((resolve) => (finish = resolve)),
+      })
+      await store.open(HOME)
+      const saving = store.setEmail(true)
+      await store.open(WORK)
+      finish({ daysBefore: 3, email: true })
+      await saving
+      expect(store.view.value).toEqual({ daysBefore: 3, email: false })
+      expect(store.groupId.value).toBe(WORK)
+    })
+
+    it("clears its state on reset", async () => {
+      const store = createBillReminderStore({
+        ...server({ daysBefore: 3, email: false }).dependencies,
+        save: unreachable,
+      })
+      await store.open(HOME)
+      await store.setEmail(true)
+      store.reset()
+      expect(store.emailError.value).toBeNull()
+      expect(store.emailSaving.value).toBe(false)
+    })
   })
 
   it("forgets the group, the value and the dialog on reset", async () => {

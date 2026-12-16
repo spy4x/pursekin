@@ -2611,6 +2611,7 @@ export default {
   "AdminRecurring.reminderOnDay": "Am Tag selbst",
   "AdminRecurring.reminderDays": { "one": "{count} Tag vorher", "other": "{count} Tage vorher" },
   "AdminRecurring.reminderChanged": "Geändert am {date}",
+  "AdminRecurring.reminderEmail": "E-Mail",
   "AdminNav.goals": "Sparziele",
   "AdminGoals.title": "Sparziele",
   "AdminGoals.subtitle":

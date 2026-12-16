@@ -34,14 +34,19 @@ const appText = (key: string) => languages.translator.peek().t(key)
 /** The member's own choice: days before a repeating expense falls due, or `null` for off. */
 export interface BillReminderView {
   daysBefore: BillReminderDays | null
+  /** Whether the reminder also goes out by e-mail. */
+  email: boolean
 }
 
-const answerSchema = type({ daysBefore: "0 | 1 | 3 | 7 | null" })
+// `email` is optional because a copy kept on the device before the switch existed has none.
+const answerSchema = type({ daysBefore: "0 | 1 | 3 | 7 | null", "email?": "boolean" })
 
-/** The answer as a choice, or `null` when it is anything else. */
+/** The answer as a choice, or `null` when it is anything else. A missing `email` reads as off. */
 function readAnswer(answer: unknown): BillReminderView | null {
   const parsed = answerSchema(answer)
-  return parsed instanceof type.errors ? null : { daysBefore: parsed.daysBefore }
+  return parsed instanceof type.errors
+    ? null
+    : { daysBefore: parsed.daysBefore, email: parsed.email ?? false }
 }
 
 /** What the store needs from the outside. Injected so tests need no socket. */
@@ -49,13 +54,16 @@ export interface BillReminderDependencies {
   /** `household.billReminder`: the answer as sent, checked by the store. */
   read(groupId: string): Promise<unknown>
   /** `household.setBillReminder`: the answer as sent, checked by the store. */
-  save(input: { groupId: string; daysBefore: BillReminderDays | null }): Promise<unknown>
+  save(
+    input: { groupId: string; daysBefore: BillReminderDays | null; email?: boolean },
+  ): Promise<unknown>
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
 export const BILL_REMINDER_MESSAGES = {
   load: `BillReminder.loadFailed`,
   save: `BillReminder.failed`,
+  email: `BillReminder.emailFailed`,
 } as const
 
 /**
@@ -76,6 +84,9 @@ export function createBillReminderStore(
   const dialog = signal<{ choice: BillReminderDays | null } | null>(null)
   const saving = signal(false)
   const saveError = signal<string | null>(null)
+  /** The e-mail switch saves at once, apart from the dialog. */
+  const emailSaving = signal(false)
+  const emailError = signal<string | null>(null)
   let reads = 0
 
   /** Reads the open group's choice again; an answer for another group is dropped. */
@@ -158,6 +169,31 @@ export function createBillReminderStore(
     }
   }
 
+  /**
+   * Turns the reminder e-mail on or off, keeping the days. Does nothing while reminders are off or
+   * a switch save is under way. A failure keeps the view and sets `emailError`.
+   */
+  async function setEmail(on: boolean): Promise<void> {
+    const id = groupId.value
+    const current = view.value
+    if (emailSaving.value || id === null || current === null || current.daysBefore === null) return
+    emailSaving.value = true
+    emailError.value = null
+    try {
+      const saved = readAnswer(
+        await dependencies.save({ groupId: id, daysBefore: current.daysBefore, email: on }),
+      )
+      if (!saved) throw new Error(`household.setBillReminder answered something else`)
+      if (groupId.value === id) view.value = saved
+    } catch (cause) {
+      emailError.value = cause instanceof RealtimeRequestError
+        ? describeError(cause, appText(BILL_REMINDER_MESSAGES.email))
+        : appText(BILL_REMINDER_MESSAGES.email)
+    } finally {
+      emailSaving.value = false
+    }
+  }
+
   /** Forgets the choice and closes the dialog, as when the page closes or on sign-out. */
   function reset(): void {
     reads++
@@ -166,6 +202,8 @@ export function createBillReminderStore(
     loadError.value = null
     dialog.value = null
     saveError.value = null
+    emailSaving.value = false
+    emailError.value = null
   }
 
   return {
@@ -175,12 +213,15 @@ export function createBillReminderStore(
     dialog,
     saving,
     saveError,
+    emailSaving,
+    emailError,
     refresh,
     open,
     openDialog,
     choose,
     closeDialog,
     save,
+    setEmail,
     reset,
   }
 }

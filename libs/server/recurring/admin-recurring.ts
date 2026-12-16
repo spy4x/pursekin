@@ -79,6 +79,7 @@ export async function readAdminRecurring(sql: postgres.Sql): Promise<AdminRecurr
         memberName: string | null
         memberEmail: string | null
         daysBefore: BillReminderDays
+        email: boolean
         updatedDate: string
       }[]
     >`
@@ -87,6 +88,7 @@ export async function readAdminRecurring(sql: postgres.Sql): Promise<AdminRecurr
         g.name AS group_name,
         ${personColumns(sql, `u`, `member`)},
         b.days_before,
+        b.email,
         to_char(b.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS updated_date
       FROM bill_reminder_settings b
       JOIN users u ON u.id = b.user_id
@@ -113,6 +115,7 @@ export async function readAdminRecurring(sql: postgres.Sql): Promise<AdminRecurr
         groupName: row.groupName,
         member: toPerson(row.memberId, row.memberName, row.memberEmail),
         daysBefore: row.daysBefore,
+        email: row.email,
         updatedDate: row.updatedDate,
       })),
     },

@@ -335,6 +335,11 @@ export default {
   "BillReminder.save": "Enregistrer",
   "BillReminder.saved": "Votre rappel de factures est maintenant : {choice}.",
   "BillReminder.failed": "Impossible d’enregistrer le rappel de factures. Réessayez.",
+  "BillReminder.email": "Me prévenir aussi par e-mail",
+  "BillReminder.emailHint":
+    "Nous l’envoyons à la première adresse e-mail confirmée de votre compte.",
+  "BillReminder.emailNeedsReminder": "Activez d’abord le rappel.",
+  "BillReminder.emailFailed": "Impossible d’enregistrer le réglage e-mail. Réessayez.",
   "BillReminder.loadFailed":
     "Impossible de charger le rappel de factures. Vérifiez votre connexion et réessayez.",
   "GroupEditor.nameRequired": "Saisissez un nom.",

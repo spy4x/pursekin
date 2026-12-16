@@ -143,12 +143,19 @@ function BillReminders(
                         <bdi class="min-w-0 line-clamp-2 break-words font-medium">
                           {adminGroupPersonName(t, row.member)}
                         </bdi>
-                        <span class="ms-auto shrink-0">
+                        <span class="ms-auto flex shrink-0 gap-2">
                           <Badge
                             text={reminderLabel(t, row.daysBefore)}
                             tone="neutral"
                             variant="outline"
                           />
+                          {row.email && (
+                            <Badge
+                              text={t.t(`AdminRecurring.reminderEmail`)}
+                              tone="neutral"
+                              variant="outline"
+                            />
+                          )}
                         </span>
                       </div>
                       <p class="flex flex-wrap items-center justify-between gap-x-3 text-sm">

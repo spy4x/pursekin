@@ -342,6 +342,10 @@ export default {
   "BillReminder.save": "Save",
   "BillReminder.saved": "Your bill reminder is now: {choice}.",
   "BillReminder.failed": "Couldn't save the bill reminder. Try again.",
+  "BillReminder.email": "E-mail me too",
+  "BillReminder.emailHint": "We send it to your account's first confirmed e-mail address.",
+  "BillReminder.emailNeedsReminder": "Turn reminders on first.",
+  "BillReminder.emailFailed": "Couldn't save the e-mail setting. Try again.",
   "BillReminder.loadFailed":
     "Couldn't load the bill reminder. Check your connection and try again.",
   "GroupEditor.nameRequired": "Enter a name.",

@@ -335,6 +335,11 @@ export default {
   "BillReminder.save": "Сохранить",
   "BillReminder.saved": "Напоминание о счетах теперь: {choice}.",
   "BillReminder.failed": "Не удалось сохранить напоминание о счетах. Попробуйте ещё раз.",
+  "BillReminder.email": "Напоминать и по почте",
+  "BillReminder.emailHint":
+    "Мы отправим письмо на первый подтверждённый адрес почты вашей учётной записи.",
+  "BillReminder.emailNeedsReminder": "Сначала включите напоминание.",
+  "BillReminder.emailFailed": "Не удалось сохранить настройку почты. Попробуйте ещё раз.",
   "BillReminder.loadFailed":
     "Не удалось загрузить напоминание о счетах. Проверьте подключение и попробуйте ещё раз.",
   "GroupEditor.nameRequired": "Введите название.",

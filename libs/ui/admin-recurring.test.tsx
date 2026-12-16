@@ -87,6 +87,7 @@ const overview: AdminRecurringOverview = {
         groupName: "Home",
         member: { id: 7, name: "Ada Lovelace", email: "ada@example.com" },
         daysBefore: 3,
+        email: true,
         updatedDate: `2026-11-06`,
       },
       {
@@ -94,6 +95,7 @@ const overview: AdminRecurringOverview = {
         groupName: "Flat",
         member: { id: 8, name: "", email: "bob@example.com" },
         daysBefore: 0,
+        email: false,
         updatedDate: `2026-11-01`,
       },
     ],
@@ -197,7 +199,7 @@ describe("AdminRecurringScreen", () => {
     const rows = [...document.querySelectorAll("[data-e2e=admin-bill-reminder-member]")]
     // A member who set no name shows their address. The day is a calendar day, as it is stored.
     expect(rows.map((row) => row.textContent)).toEqual([
-      "Ada Lovelace3 days beforeHomeChanged 6 Nov 2026",
+      "Ada Lovelace3 days beforeE-mailHomeChanged 6 Nov 2026",
       "bob@example.comOn the dayFlatChanged 1 Nov 2026",
     ])
     expect(rows.map((row) => row.querySelector("a")?.getAttribute("href"))).toEqual([
@@ -205,6 +207,14 @@ describe("AdminRecurringScreen", () => {
       `/groups/${flat}`,
     ])
     expect(document.querySelector("[data-e2e=admin-bill-reminder-member] button")).toBe(null)
+  })
+
+  it("shows the E-mail badge only for a member whose reminder e-mail is on", async () => {
+    await mount(<AdminRecurringScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const [ada, bob] = [...document.querySelectorAll("[data-e2e=admin-bill-reminder-member]")]
+    expect(ada.textContent).toContain("E-mail")
+    expect(bob.textContent).not.toContain("E-mail")
   })
 
   it("says nobody turned on bill reminders, and still shows the section when no household has a rule", async () => {

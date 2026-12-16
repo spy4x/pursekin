@@ -981,6 +981,8 @@ export interface AdminBillReminderMember {
   groupName: string
   member: AdminGroupPerson
   daysBefore: BillReminderDays
+  /** Whether the member also gets reminder e-mails. */
+  email: boolean
   /** `YYYY-MM-DD` in UTC, when the member last changed their choice. */
   updatedDate: string
 }

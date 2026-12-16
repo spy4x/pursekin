@@ -314,6 +314,10 @@ export default {
   "BillReminder.save": "Salvar",
   "BillReminder.saved": "Seu lembrete de contas agora é: {choice}.",
   "BillReminder.failed": "Não foi possível salvar o lembrete de contas. Tente de novo.",
+  "BillReminder.email": "Avisar também por e-mail",
+  "BillReminder.emailHint": "Enviamos para o primeiro endereço de e-mail confirmado da sua conta.",
+  "BillReminder.emailNeedsReminder": "Ative o lembrete primeiro.",
+  "BillReminder.emailFailed": "Não foi possível salvar a configuração de e-mail. Tente de novo.",
   "BillReminder.loadFailed":
     "Não foi possível carregar o lembrete de contas. Verifique a conexão e tente de novo.",
   "GroupEditor.nameRequired": "Digite um nome.",

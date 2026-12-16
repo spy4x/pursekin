@@ -1797,6 +1797,7 @@ AdminRecurring.pausedCount	e510766e5185143d
 AdminRecurring.pausedHint	92c147b62fa614ed
 AdminRecurring.reminderChanged	e4df8302fb2135fd
 AdminRecurring.reminderDays	87f993b45bd6b99d
+AdminRecurring.reminderEmail	2550d962e536e7c0
 AdminRecurring.reminderOnDay	8a9d8c530b3dd401
 AdminRecurring.reminders	cd6b82b48791e93b
 AdminRecurring.remindersHint	88614d649063b544

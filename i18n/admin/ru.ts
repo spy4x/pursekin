@@ -2797,6 +2797,7 @@ export default {
     "other": "За {count} дня",
   },
   "AdminRecurring.reminderChanged": "Изменено {date}",
+  "AdminRecurring.reminderEmail": "Почта",
   "AdminNav.goals": "Цели накоплений",
   "AdminGoals.title": "Цели накоплений",
   "AdminGoals.subtitle":

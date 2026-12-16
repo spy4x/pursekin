@@ -276,6 +276,10 @@ export default {
   "BillReminder.save": "保存",
   "BillReminder.saved": "支払いのリマインダーを「{choice}」にしました。",
   "BillReminder.failed": "支払いのリマインダーを保存できませんでした。もう一度お試しください。",
+  "BillReminder.email": "メールでもお知らせ",
+  "BillReminder.emailHint": "アカウントで最初に確認済みのメールアドレスに送ります。",
+  "BillReminder.emailNeedsReminder": "先にリマインダーをオンにしてください。",
+  "BillReminder.emailFailed": "メールの設定を保存できませんでした。もう一度お試しください。",
   "BillReminder.loadFailed":
     "支払いのリマインダーを読み込めませんでした。接続を確認して、もう一度お試しください。",
   "GroupEditor.nameRequired": "名前を入力してください。",

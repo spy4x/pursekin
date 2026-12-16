@@ -312,6 +312,11 @@ export default {
   "BillReminder.saved": "Deine Zahlungserinnerung ist jetzt: {choice}.",
   "BillReminder.failed":
     "Die Zahlungserinnerung konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "BillReminder.email": "Auch per E-Mail erinnern",
+  "BillReminder.emailHint": "Wir senden sie an die erste bestätigte E-Mail-Adresse deines Kontos.",
+  "BillReminder.emailNeedsReminder": "Schalte zuerst die Erinnerung ein.",
+  "BillReminder.emailFailed":
+    "Die E-Mail-Einstellung konnte nicht gespeichert werden. Versuch es noch einmal.",
   "BillReminder.loadFailed":
     "Die Zahlungserinnerung konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
   "GroupEditor.nameRequired": "Gib einen Namen ein.",

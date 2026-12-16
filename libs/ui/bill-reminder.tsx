@@ -9,6 +9,7 @@ import { Modal } from "@spy4x/preact-ui/modal"
 import { TOUCH_TARGET } from "@spy4x/preact-ui/page-header"
 import { Radio } from "@spy4x/preact-ui/radio"
 import { SettingGroup, SettingList, SettingRow } from "@spy4x/preact-ui/setting-row"
+import { ToggleField } from "@spy4x/preact-ui/toggle-field"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { BillReminderDays } from "@domain/money"
 import { ScreenForm } from "./progressive.tsx"
@@ -19,7 +20,7 @@ export const BILL_REMINDER_CHOICES: (BillReminderDays | null)[] = [null, 0, 1, 3
 
 export interface BillReminderSectionProps {
   /** The member's current choice, `null` (off) included; `null` here until the first read answers. */
-  view: { daysBefore: BillReminderDays | null } | null
+  view: { daysBefore: BillReminderDays | null; email: boolean } | null
   loadError?: string | null
   /** The browser has no network: a save cannot be sent. */
   offline: boolean
@@ -34,6 +35,12 @@ export interface BillReminderSectionProps {
   saving: boolean
   /** Why the last save was refused, shown in the dialog, or `null`. */
   error: string | null
+  /** The e-mail switch was flipped to `on`; saved at once. */
+  onEmail(on: boolean): void
+  /** The switch's save is in flight. */
+  emailSaving: boolean
+  /** Why the last switch save failed, shown in the switch's field, or `null`. */
+  emailError: string | null
 }
 
 /** The name of a choice: "Off", "On the day", "3 days before". */
@@ -51,6 +58,7 @@ export function billReminderName(t: Translator<string>, daysBefore: BillReminder
 export function BillReminderSection(props: BillReminderSectionProps): JSX.Element {
   const { view, offline, dialogOpen } = props
   const t = useAppText()
+  const reminderOn = view !== null && view.daysBefore !== null
   const change = useRef<HTMLButtonElement>(null)
   const hidden = (text: string) => <span class="sr-only">{text}</span>
   const wasOpen = useRef(dialogOpen)
@@ -87,6 +95,19 @@ export function BillReminderSection(props: BillReminderSectionProps): JSX.Elemen
             }
           />
         </SettingList>
+        <div data-e2e="bill-reminder-email">
+          <ToggleField
+            id="bill-reminder-email"
+            label={t.t(`BillReminder.email`)}
+            description={t.t(
+              reminderOn ? `BillReminder.emailHint` : `BillReminder.emailNeedsReminder`,
+            )}
+            value={view?.email ?? false}
+            onChange={props.onEmail}
+            error={props.emailError}
+            disabled={offline || !reminderOn || props.emailSaving}
+          />
+        </div>
         <p class="text-sm text-muted">{t.t(`BillReminder.help`)}</p>
         {offline && (
           <p id="bill-reminder-offline" class="text-sm text-muted" data-e2e="bill-reminder-offline">
