@@ -1133,6 +1133,18 @@ export default {
   "NotificationsScreen.exportReadyUntil":
     "Ваши данные готовы. До {date} их можно скачать в профиле.",
   "NotificationsScreen.unknown": "У вас новое уведомление.",
+  "NotificationsScreen.billDue": {
+    "one":
+      "<title>{title}</title>, {amount}: срок платежа через {count} день в «<group>{group}</group>».",
+    "few":
+      "<title>{title}</title>, {amount}: срок платежа через {count} дня в «<group>{group}</group>».",
+    "many":
+      "<title>{title}</title>, {amount}: срок платежа через {count} дней в «<group>{group}</group>».",
+    "other":
+      "<title>{title}</title>, {amount}: срок платежа через {count} дня в «<group>{group}</group>».",
+  },
+  "NotificationsScreen.billToday":
+    "<title>{title}</title>, {amount}: срок платежа сегодня в «<group>{group}</group>».",
   "NotificationsScreen.title": "Уведомления",
   "NotificationsScreen.unread": {
     "one": "Непрочитанных: {count}",

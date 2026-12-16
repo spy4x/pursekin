@@ -12,6 +12,7 @@ import type { Navigate } from "./progressive.tsx"
 import type { Formatters } from "@spy4x/time/format"
 import { useFormat, When } from "@spy4x/preact-ui/format"
 import { Rich } from "@spy4x/preact-ui/i18n"
+import { formatMoney } from "@spy4x/platform/universal/money"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
@@ -64,10 +65,22 @@ export function notificationSentence(
 ): ComponentChildren {
   const message = notificationMessage({ kind, payload })
   if (message.group !== undefined) {
+    const { bill } = message
+    const bdi = (text: ComponentChildren) => <bdi translate={false}>{text}</bdi>
     return (
       <Rich
-        parts={t.parts(message.key, { group: message.group })}
-        tags={{ group: (text) => <bdi translate={false}>{text}</bdi> }}
+        parts={t.parts(
+          message.key,
+          bill
+            ? {
+              group: message.group,
+              title: bill.title,
+              amount: formatMoney(bill.amount, bill.currency, format.locale),
+              count: bill.days,
+            }
+            : { group: message.group },
+        )}
+        tags={{ group: bdi, title: bdi }}
       />
     )
   }

@@ -1733,6 +1733,8 @@ NotesView.linkCopiedThisGroup	825722a63cb62c4a
 NotesView.restored	b20ca2e30aaf5265
 NotesView.restoredTitle	d9ea9371955cef7a
 NotesView.restoredUntitled	4bf64e4e121d4aae
+NotificationsScreen.billDue	b7449cc658f4e2ae
+NotificationsScreen.billToday	f55889aad47943d2
 NotificationsScreen.empty	aebca55641976f4b
 NotificationsScreen.emptyText	a6c5979186ba78fd
 NotificationsScreen.exportReady	b6dc76a50285875e

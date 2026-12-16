@@ -1020,6 +1020,14 @@ export default {
   "NotificationsScreen.exportReadyUntil":
     "Deine Daten sind bereit. Lade sie bis zum {date} in deinem Profil herunter.",
   "NotificationsScreen.unknown": "Du hast eine neue Benachrichtigung.",
+  "NotificationsScreen.billDue": {
+    "one":
+      "<title>{title}</title>, {amount}, ist in {count} Tag in „<group>{group}</group>“ fällig.",
+    "other":
+      "<title>{title}</title>, {amount}, ist in {count} Tagen in „<group>{group}</group>“ fällig.",
+  },
+  "NotificationsScreen.billToday":
+    "<title>{title}</title>, {amount}, ist heute in „<group>{group}</group>“ fällig.",
   "NotificationsScreen.title": "Benachrichtigungen",
   "NotificationsScreen.unread": {
     "one": "{count} ungelesen",

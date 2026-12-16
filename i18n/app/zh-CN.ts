@@ -838,6 +838,12 @@ export default {
   "NotificationsScreen.exportReady": "你的数据已准备好，请在个人资料中下载。",
   "NotificationsScreen.exportReadyUntil": "你的数据已准备好，请在{date}前到个人资料中下载。",
   "NotificationsScreen.unknown": "你有一条新通知。",
+  "NotificationsScreen.billDue": {
+    "other":
+      "“<group>{group}</group>”中的<title>{title}</title>（{amount}）将在 {count} 天后到期。",
+  },
+  "NotificationsScreen.billToday":
+    "“<group>{group}</group>”中的<title>{title}</title>（{amount}）今天到期。",
   "NotificationsScreen.title": "通知",
   "NotificationsScreen.unread": {
     "other": "{count} 条未读",

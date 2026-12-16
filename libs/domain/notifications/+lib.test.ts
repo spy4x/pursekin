@@ -6,6 +6,7 @@ import {
   NotificationError,
   NotificationKind,
   notificationMessage,
+  type NotificationPayload,
   parseNotificationId,
   parseNotificationLimit,
 } from "./+lib.ts"
@@ -63,6 +64,37 @@ describe("notificationMessage", () => {
     })
     expect(notificationMessage({ kind: NotificationKind.DataExportReady, payload: {} }))
       .toEqual({ key: "NotificationsScreen.exportReady" })
+  })
+
+  it("says a bill is due in some days, or today, with its title and amount", () => {
+    const payload = { groupName: "Family", title: "Rent", amount: 120000, currency: "EUR" }
+    const bill = { title: "Rent", amount: 120000, currency: "EUR", days: 3 }
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BillUpcoming,
+        payload: { ...payload, days: 3 },
+      }),
+    )
+      .toEqual({ key: "NotificationsScreen.billDue", group: "Family", bill })
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BillUpcoming,
+        payload: { ...payload, days: 0 },
+      }),
+    )
+      .toEqual({
+        key: "NotificationsScreen.billToday",
+        group: "Family",
+        bill: { ...bill, days: 0 },
+      })
+  })
+
+  it("reads a bill reminder with missing facts as a neutral line", () => {
+    const incomplete: NotificationPayload[] = [{}, { groupName: "Family", title: "Rent", days: 3 }]
+    for (const payload of incomplete) {
+      expect(notificationMessage({ kind: NotificationKind.BillUpcoming, payload }))
+        .toEqual({ key: "NotificationsScreen.unknown" })
+    }
   })
 
   it("reads a kind it does not know as a neutral line", () => {

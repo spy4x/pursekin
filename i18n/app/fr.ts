@@ -1093,6 +1093,16 @@ export default {
   "NotificationsScreen.exportReadyUntil":
     "Vos données sont prêtes. Téléchargez-les depuis votre profil avant le {date}.",
   "NotificationsScreen.unknown": "Vous avez une nouvelle notification.",
+  "NotificationsScreen.billDue": {
+    "one":
+      "<title>{title}</title>, {amount}, est à payer dans {count} jour dans « <group>{group}</group> ».",
+    "many":
+      "<title>{title}</title>, {amount}, est à payer dans {count} jours dans « <group>{group}</group> ».",
+    "other":
+      "<title>{title}</title>, {amount}, est à payer dans {count} jours dans « <group>{group}</group> ».",
+  },
+  "NotificationsScreen.billToday":
+    "<title>{title}</title>, {amount}, est à payer aujourd’hui dans « <group>{group}</group> ».",
   "NotificationsScreen.title": "Notifications",
   "NotificationsScreen.unread": {
     "one": "{count} non lue",

@@ -35,6 +35,11 @@ export const NotificationKind = {
   GuestReminder: "guest.reminder",
   /** The person's data export is ready. Its payload carries `expiresAt`, an ISO date. */
   DataExportReady: "account.data_export_ready",
+  /**
+   * A repeating expense falls due in `days` days (0 is today). Its payload carries `groupName`,
+   * the entry's `title`, its `amount` in the smallest unit of `currency`, and `days`.
+   */
+  BillUpcoming: "bill.upcoming",
 } as const
 
 /**
@@ -195,6 +200,8 @@ export interface NotificationMessage {
   group?: string
   /** The last day the data export can be downloaded, which the sentence names as `{date}`. */
   until?: Date
+  /** The bill a reminder names: `{title}`, `{amount}` and, for a later day, `{count}` days. */
+  bill?: { title: string; amount: number; currency: string; days: number }
 }
 
 /**
@@ -232,6 +239,19 @@ export function notificationMessage(
       return Number.isNaN(until.getTime())
         ? { key: `NotificationsScreen.exportReady` }
         : { key: `NotificationsScreen.exportReadyUntil`, until }
+    }
+    case NotificationKind.BillUpcoming: {
+      const title = text(payload.title)
+      const { amount, days } = payload
+      const currency = text(payload.currency)
+      if (
+        !group || !title || !currency || typeof amount !== `number` || typeof days !== `number`
+      ) return { key: `NotificationsScreen.unknown` }
+      return {
+        key: days === 0 ? `NotificationsScreen.billToday` : `NotificationsScreen.billDue`,
+        group,
+        bill: { title, amount, currency, days },
+      }
     }
     default:
       return { key: `NotificationsScreen.unknown` }

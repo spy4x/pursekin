@@ -1231,6 +1231,19 @@ export default {
   "NotificationsScreen.exportReady": "بياناتك جاهزة. نزّلها من ملفك الشخصي.",
   "NotificationsScreen.exportReadyUntil": "بياناتك جاهزة. نزّلها من ملفك الشخصي قبل {date}.",
   "NotificationsScreen.unknown": "لديك إشعار جديد.",
+  "NotificationsScreen.billDue": {
+    "zero": "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» اليوم.",
+    "one": "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» بعد يوم واحد.",
+    "two": "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» بعد يومين.",
+    "few":
+      "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» بعد {count} أيام.",
+    "many":
+      "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» بعد {count} يومًا.",
+    "other":
+      "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» بعد {count} يوم.",
+  },
+  "NotificationsScreen.billToday":
+    "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» اليوم.",
   "NotificationsScreen.title": "الإشعارات",
   "NotificationsScreen.unread": {
     "zero": "لا إشعارات غير مقروءة",

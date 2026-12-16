@@ -1060,6 +1060,13 @@ export default {
   "NotificationsScreen.exportReadyUntil":
     "Seus dados estão prontos. Baixe-os no seu perfil até {date}.",
   "NotificationsScreen.unknown": "Você tem uma nova notificação.",
+  "NotificationsScreen.billDue": {
+    "one": "<title>{title}</title>, {amount}, vence em {count} dia em “<group>{group}</group>”.",
+    "many": "<title>{title}</title>, {amount}, vence em {count} dias em “<group>{group}</group>”.",
+    "other": "<title>{title}</title>, {amount}, vence em {count} dias em “<group>{group}</group>”.",
+  },
+  "NotificationsScreen.billToday":
+    "<title>{title}</title>, {amount}, vence hoje em “<group>{group}</group>”.",
   "NotificationsScreen.title": "Notificações",
   "NotificationsScreen.unread": {
     "one": "{count} não lida",

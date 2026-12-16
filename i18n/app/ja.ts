@@ -911,6 +911,12 @@ export default {
   "NotificationsScreen.exportReadyUntil":
     "データの準備ができました。{date}までにプロフィールからダウンロードしてください。",
   "NotificationsScreen.unknown": "新しい通知があります。",
+  "NotificationsScreen.billDue": {
+    "other":
+      "「<group>{group}</group>」の<title>{title}</title>（{amount}）の期限まであと{count}日です。",
+  },
+  "NotificationsScreen.billToday":
+    "「<group>{group}</group>」の<title>{title}</title>（{amount}）の期限は今日です。",
   "NotificationsScreen.title": "通知",
   "NotificationsScreen.unread": {
     "other": "未読{count}件",
