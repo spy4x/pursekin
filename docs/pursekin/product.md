@@ -18,10 +18,10 @@ same numbers live, on the cloud or on your own server.
   freelancer or a small team tracks shared spending in several currencies. Pages for businesses
   say plainly that Pursekin is not double-entry accounting.
 
-The first version does not do automatic bank feeds, envelope budgeting, investment tracking,
-splitting bills with friends or double-entry bookkeeping. Each group will pick its budgeting
-method, envelopes next to monthly limits (https://github.com/spy4x/pursekin/issues/117), and a
-basic investments view is filed for later (https://github.com/spy4x/pursekin/issues/118).
+The first version does not do automatic bank feeds, investment tracking, splitting bills with
+friends or double-entry bookkeeping. Each group picks its budgeting method, envelopes or monthly
+limits (https://github.com/spy4x/pursekin/issues/117), and a basic
+investments view is filed for later (https://github.com/spy4x/pursekin/issues/118).
 
 ## The first version
 

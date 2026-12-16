@@ -112,9 +112,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureBudgets.fact1`),
             t.t(`FeatureBudgets.fact2`),
             t.t(`FeatureBudgets.fact3`),
-          ],
-          notYet: [
-            { label: t.t(`FeatureBudgets.notYetEnvelopes`), issue: issue(208) },
+            t.t(`FeatureBudgets.fact4`),
           ],
           code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
         },

@@ -592,9 +592,11 @@ export default {
     "Open Budgets, choose an expense category and type its limit. The limit applies from that month on, and earlier months keep the limits they had. Spending is the month's expenses less refunds.",
   "FeaturePageBudgets.how2":
     "The bar warns you from 80% of the limit and shows how far over you went. A subcategory's limit cannot be more than what is left of its parent's limit.",
+  "FeaturePageBudgets.how3":
+    "Prefer envelopes? An admin or the owner switches the budgeting method in the group's settings, under Budgets. Ready to assign shows income not yet given a job: assign it to categories, then move money between envelopes as the month goes.",
   "FeaturePageBudgets.rollOverQuestion": "Does unspent money roll over to the next month?",
   "FeaturePageBudgets.rollOverAnswer":
-    "No. Each month is measured against its own limit, so money you did not spend is not added to the next month.",
+    "Yes. With envelopes, what is left in an envelope carries over to the next month. With monthly limits it does not: each month is measured against its own limit, so money you did not spend is not added to the next month.",
   "FeaturePageBudgets.currenciesQuestion": "Do expenses in another currency count against a limit?",
   "FeaturePageBudgets.currenciesAnswer":
     "Yes. Pursekin converts them into the limit's currency. A currency with no exchange rate yet is named on the screen instead of being quietly dropped.",
@@ -603,7 +605,7 @@ export default {
     "No. Pursekin sends no message about a budget. The Budgets screen shows how far over the limit a category went.",
   "FeaturePageBudgets.envelopesQuestion": "Can I budget with envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Not yet. Today each category has a monthly limit. The screens for putting money into envelopes and moving it between them are not built.",
+    "Yes. In the group's settings, under Budgets, an admin or the owner switches the budgeting method to envelopes. Each month you assign income to categories from Ready to assign, and what is left in an envelope carries over. You can move money between envelopes, and an overspent envelope comes out of next month's Ready to assign.",
   "FeaturePageBudgets.planQuestion": "Do budgets need a paid plan?",
   "FeaturePageBudgets.planAnswer":
     "Yes. On Pursekin's cloud, setting a limit needs the Household plan, while reading budgets and removing a limit never do. On your own server with billing left off, every household can set limits.",
@@ -753,9 +755,9 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB pricing",
   "AlternativeYnab.method":
     "Every YNAB fact comes from YNAB's own website, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeYnab.fit": "Pursekin has no automatic bank sync and no envelope budgeting.",
+  "AlternativeYnab.fit": "Pursekin has no automatic bank sync.",
   "AlternativeYnab.better":
-    "If you budget in one currency, stay on <ynab>YNAB</ynab>. For a free envelope budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
+    "If you budget in one currency and rely on automatic bank sync, stay on <ynab>YNAB</ynab>. For another free budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeYnab.moving":
     "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeYnab.currenciesQuestion": "Does YNAB support multiple currencies?",
@@ -775,7 +777,7 @@ export default {
     "Actual Budget does not support multiple currencies yet. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
   "AlternativeActual.h1": "An Actual Budget alternative for multiple currencies",
   "AlternativeActual.answer":
-    "Stay on Actual Budget if you want envelope budgeting, bank sync or an app that runs without a server. Choose Pursekin if your household's money sits in several currencies and you want one total.",
+    "Stay on Actual Budget if you want bank sync or an app that runs without a server. Choose Pursekin if your household's money sits in several currencies and you want one total.",
   "AlternativeActual.rowCurrencies": "Accounts in several currencies",
   "AlternativeActual.rowCurrenciesNote":
     "Actual Budget: its documentation says people are working on currency support.",
@@ -801,10 +803,9 @@ export default {
   "AlternativeActual.sourceReadme": "Actual Budget README",
   "AlternativeActual.method":
     "Every Actual Budget fact comes from Actual Budget's own website, documentation or repository, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeActual.fit":
-    "Pursekin has no envelope budgeting and no automatic bank sync, and it needs a server.",
+  "AlternativeActual.fit": "Pursekin has no automatic bank sync, and it needs a server.",
   "AlternativeActual.better":
-    "For an envelope budget in one currency, stay on <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
+    "For bank sync or an app that runs without a server, stay on <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeActual.moving":
     "You can bring your Actual Budget history with you. In Actual Budget's settings, choose Export data to get a zip file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. The export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeActual.currenciesQuestion": "Does Actual Budget support multiple currencies?",
@@ -812,7 +813,7 @@ export default {
     "Not yet. Its documentation says it does not support multi-currency, that people are working on it, and describes an experimental workaround with rule templates. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
   "AlternativeActual.envelopesQuestion": "Is Pursekin an envelope budget like Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "No. Pursekin's app has no envelope budgeting today. For envelopes, stay on Actual Budget.",
+    "Yes. In the group's settings, under Budgets, an admin or the owner switches the budgeting method to envelopes. You assign income to categories from Ready to assign, what is left carries over, and you can move money between envelopes.",
   "AlternativeActual.dataQuestion": "Can I bring my Actual Budget data to Pursekin?",
   "AlternativeActual.dataAnswer":
     "Yes. Choose Export data in Actual Budget's settings, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
@@ -1110,7 +1111,7 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III vs Actual Budget vs Sure: which self-hosted app fits you",
   "AlternativeFireflyActualSure.answer":
-    "Pick Firefly III for double-entry bookkeeping, Actual Budget for envelope budgeting or an app that runs without a server, and Sure for investment accounts and bank sync with the most providers. Choose Pursekin if your household's money sits in several currencies, each of you signs in with your own login, and you import bank statement files rather than connect your bank.",
+    "Pick Firefly III for double-entry bookkeeping, Actual Budget for an app that runs without a server, and Sure for investment accounts and bank sync with the most providers. Choose Pursekin if your household's money sits in several currencies, each of you signs in with your own login, and you import bank statement files rather than connect your bank.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (the Maybe Finance fork)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget and Sure, side by side",
@@ -1145,9 +1146,9 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Every Firefly III, Actual Budget and Sure fact comes from that tool's own documentation or README, linked under the table. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin has no automatic bank sync, no envelope budgeting and no investment tracking, and it needs a server.",
+    "Pursekin has no automatic bank sync and no investment tracking, and it needs a server.",
   "AlternativeFireflyActualSure.better":
-    "For double-entry bookkeeping, pick <firefly>Firefly III</firefly>. For envelope budgeting, or an app that runs without a server, pick <actual>Actual Budget</actual>. For investment accounts and bank sync with the most providers, pick <sure>Sure</sure>.",
+    "For double-entry bookkeeping, pick <firefly>Firefly III</firefly>. For an app that runs without a server, pick <actual>Actual Budget</actual>. For investment accounts and bank sync with the most providers, pick <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
     "You can bring your Firefly III or Actual Budget history with you. In Firefly III, export your transactions as a CSV file; in Actual Budget, choose Export data in its settings to get a zip file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. <import>More about importing your history</import>. Pursekin cannot import a Sure export yet, so your Sure history cannot move into the app today.",
   "AlternativeFireflyActualSure.householdQuestion": "Which one suits a couple or a family?",
@@ -1244,7 +1245,8 @@ export default {
     "Spending is expenses less refunds; a currency with no exchange rate yet is named, not quietly dropped",
   "FeatureBudgets.fact3":
     "Setting a limit needs the Household plan; reading budgets and removing a limit never do, checked on the server",
-  "FeatureBudgets.notYetEnvelopes": "Screens for budgeting with envelopes",
+  "FeatureBudgets.fact4":
+    "A household can budget with envelopes instead: income is assigned from Ready to assign, what is left carries over, and money moves between envelopes",
   "FeatureBudgets.code": "Read the budgets domain",
   "FeatureGoals.nav": "Savings goals",
   "FeatureGoals.title": "A target, what is saved and a date",

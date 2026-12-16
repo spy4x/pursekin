@@ -532,8 +532,11 @@ export default {
     "打开“预算”，选择一个支出分类并填写限额。限额从当月起生效，之前的月份保留当时的限额。支出是当月的花费减去退款。",
   "FeaturePageBudgets.how2":
     "花费达到限额的 80% 时，进度条就会提醒你，超支后还会显示超出多少。子分类的限额不能超过父分类限额中尚未分配的部分。",
+  "FeaturePageBudgets.how3":
+    "更喜欢信封？管理员或所有者可以在群组设置的“预算”中切换预算方式。待分配显示还没安排用途的收入：把它分配到各个分类，之后随时在信封之间挪用资金。",
   "FeaturePageBudgets.rollOverQuestion": "没花完的预算会结转到下个月吗？",
-  "FeaturePageBudgets.rollOverAnswer": "不会。每个月都按当月的限额计算，没花完的钱不会加到下个月。",
+  "FeaturePageBudgets.rollOverAnswer":
+    "会。用信封时，信封里剩下的钱会结转到下个月。用每月限额则不会：每个月都按当月的限额计算，没花完的钱不会加到下个月。",
   "FeaturePageBudgets.currenciesQuestion": "用其他货币付的支出也计入限额吗？",
   "FeaturePageBudgets.currenciesAnswer":
     "是的。Pursekin 会把它们换算成限额的币种。还没有汇率的币种会在页面上列出，而不是悄悄丢掉。",
@@ -542,7 +545,7 @@ export default {
     "不会。Pursekin 不会发送任何有关预算的消息。你可以在“预算”页面看到某个分类超出限额多少。",
   "FeaturePageBudgets.envelopesQuestion": "能用信封预算法吗？",
   "FeaturePageBudgets.envelopesAnswer":
-    "还不能。目前每个分类有一个每月限额，把钱放进信封、在信封之间调配的页面还没有做好。",
+    "可以。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。每个月你从待分配中把收入分配到各个分类，信封里剩下的钱会结转到下个月。你可以在信封之间挪用资金，超支的部分会从下个月的待分配中扣除。",
   "FeaturePageBudgets.planQuestion": "预算功能需要付费套餐吗？",
   "FeaturePageBudgets.planAnswer":
     "需要。在 Pursekin 云端，设置限额需要 Household 套餐，查看预算和移除限额则从不需要。在你自己的服务器上，不开启计费时，每个家庭都能设置限额。",
@@ -682,9 +685,9 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB 价格",
   "AlternativeYnab.method":
     "关于 YNAB 的每条事实都来自 YNAB 自己的网站，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeYnab.fit": "Pursekin 没有自动银行同步，也没有信封预算。",
+  "AlternativeYnab.fit": "Pursekin 没有自动银行同步。",
   "AlternativeYnab.better":
-    "如果你只用一种货币做预算，就继续用 <ynab>YNAB</ynab>。如果想要可以自己托管的免费信封预算，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
+    "如果你只用一种货币做预算，而且离不开自动银行同步，就继续用 <ynab>YNAB</ynab>。如果想要另一款可以自己托管的免费预算应用，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
     "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeYnab.currenciesQuestion": "YNAB 支持多币种吗？",
@@ -704,7 +707,7 @@ export default {
     "Actual Budget 暂不支持多币种。Pursekin 的账户支持任意币种，有汇率的币种会汇总成一个总额。",
   "AlternativeActual.h1": "支持多币种的 Actual Budget 替代方案",
   "AlternativeActual.answer":
-    "如果你想要信封预算、银行同步，或者一款不需要服务器就能运行的应用，就继续用 Actual Budget。如果你家的钱分布在多种货币里，又想看到一个总额，就选 Pursekin。",
+    "如果你想要银行同步，或者一款不需要服务器就能运行的应用，就继续用 Actual Budget。如果你家的钱分布在多种货币里，又想看到一个总额，就选 Pursekin。",
   "AlternativeActual.rowCurrencies": "多种货币的账户",
   "AlternativeActual.rowCurrenciesNote": "Actual Budget：它的文档说，有人正在开发多币种支持。",
   "AlternativeActual.rowTotal": "换算成一种主货币的总额",
@@ -728,9 +731,9 @@ export default {
   "AlternativeActual.sourceReadme": "Actual Budget README",
   "AlternativeActual.method":
     "关于 Actual Budget 的每条事实都来自 Actual Budget 自己的网站、文档或代码仓库，并在所在行附上链接。Pursekin 的各行只列出应用里今天已经可用的功能。我们每三个月重新核实每一行，只在那时更新日期。发现过时的内容？请写信到 <mail>{email}</mail>。",
-  "AlternativeActual.fit": "Pursekin 没有信封预算，也没有自动银行同步，而且需要服务器才能运行。",
+  "AlternativeActual.fit": "Pursekin 没有自动银行同步，而且需要服务器才能运行。",
   "AlternativeActual.better":
-    "如果你想用一种货币做信封预算，就继续用 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
+    "如果你想要银行同步，或者一款不需要服务器就能运行的应用，就继续用 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeActual.moving":
     "你可以把 Actual Budget 的历史记录带过来。在 Actual Budget 的设置中把数据导出为 zip 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。这个导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeActual.currenciesQuestion": "Actual Budget 支持多币种吗？",
@@ -738,7 +741,7 @@ export default {
     "暂时不支持。它的文档说明目前不支持多币种，有人正在开发这项功能，并介绍了一种借助规则模板的实验性变通方案。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
   "AlternativeActual.envelopesQuestion": "Pursekin 和 Actual Budget 一样是信封预算吗？",
   "AlternativeActual.envelopesAnswer":
-    "不是。Pursekin 应用目前没有信封预算。如果需要信封预算，就继续用 Actual Budget。",
+    "是的。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。你从待分配中把收入分配到各个分类，剩下的钱会结转到下个月，还可以在信封之间挪用资金。",
   "AlternativeActual.dataQuestion": "能把 Actual Budget 的数据搬到 Pursekin 吗？",
   "AlternativeActual.dataAnswer":
     "可以。在 Actual Budget 的设置中导出数据，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
@@ -1021,7 +1024,7 @@ export default {
     "Firefly III、Actual Budget 和 Sure 与 Pursekin 并排对比：货币、家庭成员登录、银行同步和导入，每条事实都有来源和核对日期。",
   "AlternativeFireflyActualSure.h1": "Firefly III、Actual Budget 还是 Sure：哪款自托管应用适合你",
   "AlternativeFireflyActualSure.answer":
-    "想要复式记账就选 Firefly III，想要信封预算或无需服务器的应用就选 Actual Budget，想要投资账户和支持服务商最多的银行同步就选 Sure。如果你家的钱分散在多种货币中，每个人都用自己的账号登录，而且你更愿意导入银行对账单文件而不是直接连接银行，就选 Pursekin。",
+    "想要复式记账就选 Firefly III，想要无需服务器的应用就选 Actual Budget，想要投资账户和支持服务商最多的银行同步就选 Sure。如果你家的钱分散在多种货币中，每个人都用自己的账号登录，而且你更愿意导入银行对账单文件而不是直接连接银行，就选 Pursekin。",
   "AlternativeFireflyActualSure.sureColumn": "{name}（Maybe Finance 的分支）",
   "AlternativeFireflyActualSure.caption": "Pursekin、Firefly III、Actual Budget 与 Sure 对比",
   "AlternativeFireflyActualSure.movingTitle": "从 Firefly III、Actual Budget 或 Sure 迁移",
@@ -1053,10 +1056,9 @@ export default {
   "AlternativeFireflyActualSure.sourceReadme": "Sure README",
   "AlternativeFireflyActualSure.method":
     "关于 Firefly III、Actual Budget 和 Sure 的每条事实都来自该工具自己的文档或 README，链接列在表格下方。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
-  "AlternativeFireflyActualSure.fit":
-    "Pursekin 没有自动银行同步，没有信封预算，也不跟踪投资，而且需要服务器。",
+  "AlternativeFireflyActualSure.fit": "Pursekin 没有自动银行同步，也不跟踪投资，而且需要服务器。",
   "AlternativeFireflyActualSure.better":
-    "想要复式记账，选 <firefly>Firefly III</firefly>。想要信封预算，或者无需服务器的应用，选 <actual>Actual Budget</actual>。想要投资账户和支持服务商最多的银行同步，选 <sure>Sure</sure>。",
+    "想要复式记账，选 <firefly>Firefly III</firefly>。想要无需服务器的应用，选<actual>Actual Budget</actual>。想要投资账户和支持服务商最多的银行同步，选 <sure>Sure</sure>。",
   "AlternativeFireflyActualSure.moving":
     "你可以把 Firefly III 或 Actual Budget 的历史记录带过来。在 Firefly III 中把交易导出为 CSV 文件；在 Actual Budget 的设置中选择“导出数据”，得到一个 zip 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。<import>进一步了解如何导入历史记录</import>。Pursekin 暂时还不能导入 Sure 的导出文件，所以目前无法把 Sure 的历史记录迁移到应用中。",
   "AlternativeFireflyActualSure.householdQuestion": "哪一款适合情侣或家庭？",
@@ -1156,7 +1158,8 @@ export default {
   "FeatureBudgets.fact1": "没有自己限额的父分类显示其子分类限额之和",
   "FeatureBudgets.fact2": "支出是花费减去退款；还没有汇率的币种会被列出，而不是悄悄丢掉",
   "FeatureBudgets.fact3": "设置限额需要 Household 套餐；查看预算和移除限额从不需要，由服务器检查",
-  "FeatureBudgets.notYetEnvelopes": "用信封做预算的页面",
+  "FeatureBudgets.fact4":
+    "家庭也可以用信封做预算：收入从待分配中分配，剩下的钱结转到下个月，资金在信封之间挪用",
   "FeatureBudgets.code": "阅读预算代码",
   "FeatureGoals.nav": "储蓄目标",
   "FeatureGoals.title": "目标金额、已存金额和日期",

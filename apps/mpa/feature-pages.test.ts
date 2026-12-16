@@ -134,8 +134,8 @@ describe("the feature pages", () => {
       const notYet = features.find((feature) => feature.id === (page.feature ?? page.slug))!
         .notYet ?? []
 
-      expect(onThisPage(html), page.slug).toContain(`limits`)
-      expect(limits.match(/<li/g)?.length, page.slug).toBe(notYet.length)
+      expect(onThisPage(html).includes(`limits`), page.slug).toBe(notYet.length > 0)
+      expect(limits.match(/<li/g)?.length ?? 0, page.slug).toBe(notYet.length)
       const links = [
         ...limits.matchAll(
           /href="(https:\/\/github\.com\/spy4x\/(?:pursekin|seed)\/issues\/\d+)"/g,

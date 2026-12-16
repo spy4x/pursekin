@@ -299,7 +299,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     h1: `FeaturePageBudgets.h1`,
     answer: `FeaturePageBudgets.answer`,
     summary: `FeaturePageBudgets.summary`,
-    how: [`FeaturePageBudgets.how1`, `FeaturePageBudgets.how2`],
+    how: [`FeaturePageBudgets.how1`, `FeaturePageBudgets.how2`, `FeaturePageBudgets.how3`],
     questions: [
       {
         id: `faq-roll-over`,
@@ -333,7 +333,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageBudgets.alt`,
       caption: `FeaturePageBudgets.caption`,
     },
-    updated: `2026-11-19`,
+    updated: `2026-12-16`,
   },
   {
     slug: `goals`,
