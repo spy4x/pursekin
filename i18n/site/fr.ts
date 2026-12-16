@@ -1311,7 +1311,7 @@ export default {
   "FeatureBudgets.fact3":
     "Fixer un plafond demande le forfait Household ; lire les budgets et retirer un plafond, jamais, et le serveur le vérifie",
   "FeatureBudgets.fact4":
-    "Un foyer peut budgétiser avec des enveloppes : les revenus sont affectés depuis « À affecter », ce qui reste est reporté au mois suivant et l’argent se déplace entre les enveloppes",
+    "Un foyer peut budgétiser avec des enveloppes : les revenus sont affectés depuis « À affecter », ce qui reste est reporté au mois suivant et l’argent se déplace entre les enveloppes",
   "FeatureBudgets.code": "Lire le code source des budgets",
   "FeatureGoals.nav": "Objectifs d’épargne",
   "FeatureGoals.title": "Un montant visé, la somme épargnée et une date",
