@@ -549,9 +549,8 @@ no person and holds none of the household's data, so it adds no data type.
 2. `versionCode` in `apps/android/android/app/build.gradle` is `1` for the first upload; raise it
    for every upload after that.
 3. Create the reviewer account and fill in "App access" (above).
-4. **The Billing tab is still in the Android app.** Play requires its own billing for a digital
-   subscription sold inside an app. The iOS app already hides every price, plan and Billing link
-   (`apps/spa/src/ios-app.ts`); the Android app does not yet. Until it does, expect a review to
-   refuse the app or ask for Play's billing, and answer "Allows purchases of digital goods" with Yes.
+4. **The Android app sells nothing.** Play requires its own billing for a digital subscription
+   sold inside an app. Like the iOS app, the Android app now hides every price, plan and Billing
+   link (`apps/spa/src/native-app.ts`), so answer "Allows purchases of digital goods" with No.
 5. Read "Known gaps" in [docs/android.md](../android.md): Play may refuse an app that only shows a
    website.

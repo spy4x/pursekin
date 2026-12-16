@@ -37,7 +37,7 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 | Delete  | His prices and MVP offer          | `hire.ts`, and its uses (below)                               |
 | Delete  | The `/mvp` redirect               | `routes/mvp.ts`, `e2e/mpa/mvp.mpa.ts`                         |
 | Delete  | The page for founders and its photo | `[[lang]]/for-founders.tsx`, `static/anton/`, its entry in `pages.ts` and `lighthouse/lighthouserc.json`, the `founders` card (`OG_IMAGES` in `site.tsx`, `screenshots/og-cards.ts`, `static/og/founders.png`), `ForFounders.*` keys in `i18n/site/`, `e2e/mpa/founders.mpa.ts` |
-| Delete  | The "Runs on Seed" band           | `components/built-on-seed.tsx`, `BuiltOnSeed.*` keys          |
+| Delete  | The "Built with Seed" band and page | `built-with.ts`, `components/built-on-seed.tsx`, `[[lang]]/built-with.tsx`, its entry in `pages.ts` and `lighthouse/lighthouserc.json`, the footer link in `footerGroups` (`site.tsx`), `static/shots/pursekin-overview-*`, `BuiltOnSeed.*`, `BuiltWith.*` and `SiteFooter.builtWith` keys, `e2e/mpa/built-with.mpa.ts` |
 | Replace | "For founders", "About Anton", "Built in public by" | `NAV_LINKS`, `footerGroups`, `SiteFrame` in `site.tsx`; the `founders-page` line in `static/analytics.js` |
 | Replace | The author and his company in structured data | `PERSON_JSON_LD` in `site.tsx`                 |
 | Replace | The "Who builds Seed" band and its photo | `WhoBuilds` in `routes/index.tsx` (it draws `static/anton/photo-64.webp`), `HomeWho.*` keys |
@@ -66,6 +66,7 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 | Set     | The licence line of `llms.txt`         | "Source code" in `routes/llms.txt.ts`                    |
 | Replace | The privacy policy and terms           | `[[lang]]/privacy.tsx`, `[[lang]]/terms.tsx`             |
 | Set     | Name, icon and repository              | `SITE_NAME`, `SITE_ICON`, `REPOSITORY_URL` in `brand.ts` |
+| Set     | App Store and Google Play links, once listed | `STORE_LINKS` in `brand.ts`; `/app` shows them    |
 | Set     | The product's name in the translators' guide | "Seed" in `i18n/TRANSLATING.md`: its opening lines and "Terms kept in English" |
 | Replace | The newsletter's voice                 | Four keys in `i18n/site/` (below)                        |
 | Replace | Open Graph images                      | `static/og/`, drawn by `screenshots/og.html`             |
@@ -110,7 +111,7 @@ shared ones. Delete those of pages the product deleted, and point the rest at th
   ([Adding routes for a product](token-api.md#adding-routes-for-a-product)).
 
 A pull request measures only `QUICK_PATHS` in `lighthouse/quick.ts` (the home page, `/pricing`,
-the fixture blog post and `/docs`); each must stay in `lighthouserc.json`, or the check fails.
+the fixture blog post, `/docs` and `/app`); each must stay in `lighthouserc.json`, or the check fails.
 
 **Keep `/changelog` and `/docs`.** They read the product's own history and guides. In
 `changelog-overrides.ts`, set `CHANGELOG_START` to the full hash of the commit that copied Seed

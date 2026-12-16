@@ -121,7 +121,7 @@ from these steps.
 6. In `apps/spa/src/state/notes.ts`, delete the `currentLayer` and `offlineNotes` imports, and
    export `createNotesStore(onlineNotes)`. The optional `readLocal` dependency and its `showLocal`
    call can go too. In `apps/spa/src/state/attachments.ts`, delete the `currentLayer` import, and
-   make `noteQueued` in `attachmentsCalls` answer `false`.
+   drop `recordQueued` from `noteAttachmentsStore`'s kind.
 7. In `apps/spa/src/state/tags.ts`, delete the `currentLayer` and `offlineTags` imports, and export
    `createTagsStore(onlineTags)`.
 8. In `apps/spa/src/state/transactions.ts`, delete the `currentLayer` and `offlineTransactions`

@@ -19,7 +19,7 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { gotoApp } from "../../../e2e/fixtures/app.ts"
 import { stripeSignature, subscriptionEvent } from "../../../e2e/fixtures/billing.ts"
 import { signUpWithCode } from "../../../e2e/fixtures/sign-up.ts"
-import { IOS_APP_MARKER } from "../../spa/src/ios-app.ts"
+import { IOS_APP_MARKER } from "../../spa/src/native-app.ts"
 
 export const APP = Deno.env.get("SHOTS_APP_URL") ?? "http://app.localhost"
 const ADMIN = Deno.env.get("SHOTS_ADMIN_URL") ?? "http://admin.localhost"
