@@ -452,6 +452,7 @@ Deno.test("a visitor's sample groups on another day's population are written onl
         ...content.entries.map((entry) => entry.author),
         ...content.transfers.map((transfer) => transfer.author),
         ...content.budgets.map((budget) => budget.author),
+        ...content.goals.map((goal) => goal.author),
         ...content.recurring.map((rule) => rule.author),
         ...content.tags.map((tag) => tag.author),
         ...content.notes.flatMap((note) => [note.author, ...(note.edit ? [note.edit.by] : [])]),
@@ -998,4 +999,45 @@ Deno.test("the same seed gives the same repeating entries, and another seed othe
 
 Deno.test("the demo's exchange rates are labelled as the demo's, never as the ECB's", () => {
   expect(new Set(fakeRates(NOW).map((rate) => rate.source))).toEqual(new Set([`demo`]))
+})
+
+Deno.test("every demo household has two or three savings goals: one nearly reached, one with a future target date, one in a second currency, by a writer", () => {
+  const groups = everyGroup()
+  expect(groups.length).toBeGreaterThan(20)
+  for (const group of groups) {
+    expect(group.goals.length).toBeGreaterThanOrEqual(2)
+    expect(group.goals.length).toBeLessThanOrEqual(3)
+    for (const goal of group.goals) {
+      expect(Number.isSafeInteger(goal.targetAmount)).toBe(true)
+      expect(Number.isSafeInteger(goal.savedAmount)).toBe(true)
+      expect(goal.targetAmount).toBeGreaterThan(0)
+      expect(goal.savedAmount).toBeGreaterThanOrEqual(0)
+      expect(goal.name.length).toBeGreaterThan(0)
+      expect(goal.name.length).toBeLessThanOrEqual(80)
+    }
+    expect(
+      group.goals.some((goal) =>
+        goal.savedAmount < goal.targetAmount && goal.savedAmount >= goal.targetAmount * 0.8
+      ),
+    ).toBe(true)
+    const today = isoDateInTz(NOW, group.timeZone)
+    expect(group.goals.some((goal) => goal.targetDate !== null && goal.targetDate > today))
+      .toBe(true)
+    expect(group.goals.some((goal) => goal.currency !== `EUR`)).toBe(true)
+    const writers = [group.owner, ...group.members.map((m) => m.member)]
+    for (const { author } of group.goals) expect(writers).toContain(author)
+  }
+})
+
+Deno.test("a goal's target date follows the seed day, so the demo never shows a past one", () => {
+  const later = new Date(NOW.getTime() + 40 * 86_400_000)
+  for (const [now, groups] of [[NOW, everyGroup()], [later, everyGroup([1], later)]] as const) {
+    for (const group of groups) {
+      const today = isoDateInTz(now, group.timeZone)
+      for (const goal of group.goals) {
+        if (goal.targetDate !== null) expect(goal.targetDate > today).toBe(true)
+      }
+    }
+  }
+  expect(everyGroup([1], later)[0].goals).not.toEqual(everyGroup([1])[0].goals)
 })

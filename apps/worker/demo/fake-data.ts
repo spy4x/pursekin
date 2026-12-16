@@ -225,6 +225,19 @@ export interface FakeBudgetMove {
   author: FakeMember
 }
 
+/** A savings goal of a demo household ({@link withGoals}). */
+export interface FakeGoal {
+  name: string
+  /** Above zero, in `currency`'s smallest unit. */
+  targetAmount: number
+  /** From zero, in `currency`'s smallest unit. */
+  savedAmount: number
+  currency: string
+  /** The target date as `YYYY-MM-DD` in the group's zone, or `null` for none. */
+  targetDate: string | null
+  author: FakeMember
+}
+
 /**
  * A monthly repeating entry of a demo household ({@link withRecurring}), in its account's own
  * currency. The seed makes it through the seed day, so the hourly job writes no past entries.
@@ -273,6 +286,8 @@ export interface FakeGroup {
   budgets: FakeBudget[]
   /** Under envelopes, the moves between envelopes this month ({@link withBudgets}). */
   moves: FakeBudgetMove[]
+  /** The household's savings goals ({@link withGoals}). */
+  goals: FakeGoal[]
   /** The household's repeating entries ({@link withRecurring}). */
   recurring: FakeRecurringRule[]
   notes: FakeNote[]
@@ -734,6 +749,7 @@ function fakeGroup(
     method: theme.envelopes ? BudgetMethod.ENVELOPES : BudgetMethod.LIMITS,
     budgets: [],
     moves: [],
+    goals: [],
     recurring: [],
     notes,
     invitations,
@@ -798,6 +814,7 @@ export function withStandIns(
     })),
     budgets: group.budgets.map((budget) => ({ ...budget, author: as(budget.author, writer) })),
     moves: group.moves.map((move) => ({ ...move, author: as(move.author, writer) })),
+    goals: group.goals.map((goal) => ({ ...goal, author: as(goal.author, writer) })),
     recurring: group.recurring.map((rule) => ({ ...rule, author: as(rule.author, writer) })),
     notes: group.notes.map((note) => ({
       ...note,
@@ -1015,7 +1032,10 @@ export function fakeDemoData(seed: number, now: Date): FakeDemoData {
   const all = [...groups, ...small].map((group) =>
     withRecurring(
       recurringTools,
-      withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+      withGoals(
+        withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+        now,
+      ),
     )
   )
   return { users, groups: all, subscriptions, ...newsletter, operator }
@@ -1101,7 +1121,10 @@ export function fakeWorkspace(seed: number, now: Date = new Date()): FakeGroup[]
   ).map((group) =>
     withRecurring(
       recurringTools,
-      withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+      withGoals(
+        withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+        now,
+      ),
     )
   ).map((group) => group.owner === `you` ? withStatementImport(group) : group)
 }
@@ -1470,6 +1493,36 @@ function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
   }
   budgets.push(...DEMO_ENVELOPES.map((envelope) => ({ ...envelope, currency: `EUR`, author })))
   return { ...group, entries: sorted, budgets, moves: [{ ...DEMO_MOVE, author }] }
+}
+
+/**
+ * The savings goals every demo household has: an emergency fund saved at 90 % of its target, a
+ * laptop with a target date and a trip in dollars, so a second currency shows. A date is
+ * `daysAhead` days after the seed day.
+ */
+const DEMO_GOALS = [
+  { name: `Emergency fund`, targetAmount: 6_000_00, savedAmount: 5_400_00, currency: `EUR` },
+  {
+    name: `New laptop`,
+    targetAmount: 1_800_00,
+    savedAmount: 650_00,
+    currency: `EUR`,
+    daysAhead: 120,
+  },
+  { name: `Trip fund`, targetAmount: 2_500_00, savedAmount: 400_00, currency: `USD` },
+] as const
+
+/** `group` with {@link DEMO_GOALS}, made by the author of its first account, as budgets are. */
+function withGoals(group: FakeGroup, now: Date): FakeGroup {
+  const author = group.accounts[0].author
+  const goals = DEMO_GOALS.map((goal): FakeGoal => {
+    const { daysAhead, ...rest } = { daysAhead: undefined, ...goal }
+    const targetDate = daysAhead === undefined
+      ? null
+      : isoDateInTz(new Date(now.getTime() + daysAhead * 86_400_000), group.timeZone)
+    return { ...rest, targetDate, author }
+  })
+  return { ...group, goals }
 }
 
 /** Repeating entries draw from a stream of their own, so adding them moved no other fake row. */

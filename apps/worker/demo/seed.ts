@@ -637,6 +637,9 @@ async function seedGroups(
         writer(budget.author),
       )
     }
+    for (const { author, ...goal } of content.goals) {
+      await db.goal.create({ id: uuidV7(), groupId, ...goal }, writer(author))
+    }
     for (const move of content.moves) {
       const { amount, currency } = move
       await db.budget.move(

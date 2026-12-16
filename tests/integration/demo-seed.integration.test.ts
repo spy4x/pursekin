@@ -293,6 +293,7 @@ interface Counts extends postgres.Row {
   defaults: number
   categories: number
   invitations: number
+  goals: number
   subscribers: number
   activeSessions: number
   passkeys: number
@@ -310,12 +311,26 @@ async function count(sql: postgres.Sql): Promise<Counts> {
       (SELECT COUNT(*)::int FROM accounts WHERE is_default) AS defaults,
       (SELECT COUNT(*)::int FROM categories) AS categories,
       (SELECT COUNT(*)::int FROM group_invitations) AS invitations,
+      (SELECT COUNT(*)::int FROM goals WHERE deleted_at IS NULL) AS goals,
       (SELECT COUNT(*)::int FROM subscribers) AS subscribers,
       (SELECT COUNT(*)::int FROM auth_sessions WHERE status = ${SessionStatus.Active})
         AS active_sessions,
       (SELECT COUNT(*)::int FROM auth_passkeys) AS passkeys
   `
   return row
+}
+
+/** A household's goals as its goals screen lists them: two or three, one nearly reached. */
+async function expectGoals(db: AppDbBase, groupId: string): Promise<void> {
+  const goals = await db.goal.list(groupId)
+  expect(goals.length).toBeGreaterThanOrEqual(2)
+  expect(goals.length).toBeLessThanOrEqual(3)
+  expect(goals.some((goal) =>
+    goal.savedAmount < goal.targetAmount &&
+    goal.savedAmount >= goal.targetAmount * 0.8
+  )).toBe(true)
+  expect(goals.some((goal) => goal.targetDate !== null)).toBe(true)
+  expect(goals.some((goal) => goal.currency !== `EUR`)).toBe(true)
 }
 
 /** Runs `run` inside a request to the API's own sign-in, as its routes do. */
@@ -697,6 +712,12 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
         AND event_type = ${AuthAuditEventType.SIGN_IN_METHOD_LINKED}
     `
     expect(linked).toHaveLength(FAKE_PASSKEYS)
+    // Every household's goals screen, read as the API reads it: two or three goals each.
+    const db = new AppDbBase({ sql })
+    const households = await sql<{ id: string }[]>`SELECT DISTINCT group_id AS id FROM budgets`
+    expect(households).toHaveLength(data.groups.length)
+    for (const { id } of households) await expectGoals(db, id)
+    expect(counts.goals).toBe(data.groups.reduce((sum, group) => sum + group.goals.length, 0))
     // The shop's sample items, for a product that turns the catalog on.
     const [{ items }] = await sql<{ items: number }[]>`
       SELECT COUNT(*)::int AS items FROM catalog_items
@@ -910,6 +931,8 @@ Deno.test("a visitor who signs up to the demo gets sample groups once and opens 
       if (group.name === `Family in Lisbon`) await expectEnvelopes(sql, budgets)
       else expect(budgets.method).toBe(BudgetMethod.LIMITS)
     }
+    // Every sample group, the visitor's own and the ones they view, lists its goals.
+    for (const group of sampleGroups) await expectGoals(new AppDbBase({ sql }), group.id)
     expect(sampleGroups.map((group) => group.name)).toContain(`Family in Lisbon`)
     expect(sampleGroups.map((group) => group.name)).toContain(owned.name)
 
@@ -1153,7 +1176,9 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     }
     `
 
+    expect((await count(sql)).goals).toBeGreaterThan(0)
     const wiped = await wipeDatabase(sql)
+    expect(wiped).toContain(`goals`)
     const queued = await sql<{ objectKey: string }[]>`SELECT object_key FROM file_deletions`
     expect(queued.map((row) => row.objectKey).sort()).toEqual(
       keys.map((row) => row.objectKey).sort(),
@@ -1292,6 +1317,8 @@ Deno.test("the reset wipes, seeds again and schedules the nightly cleanup", asyn
     expect(await isDemoSeeded(sql, DAY)).toBe(false)
     await resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY)
     const first = await count(sql)
+    // The reset's wipe removed the goals of the run before, and the seed made them again.
+    expect(first.goals).toBeGreaterThan(0)
     expect(await isDemoSeeded(sql, DAY)).toBe(true)
     // The next day's population is not there yet, so a start then seeds at once.
     expect(await isDemoSeeded(sql, new Date("2026-10-21T12:00:00Z"))).toBe(false)
