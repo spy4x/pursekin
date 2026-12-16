@@ -533,7 +533,7 @@ export default {
   "FeaturePageBudgets.how2":
     "花费达到限额的 80% 时，进度条就会提醒你，超支后还会显示超出多少。子分类的限额不能超过父分类限额中尚未分配的部分。",
   "FeaturePageBudgets.how3":
-    "更喜欢信封？管理员或所有者可以在预算页面切换预算方式。待分配显示还没安排用途的收入：把它分配到各个分类，之后随时在信封之间挪用资金。",
+    "更喜欢信封？管理员或所有者可以在群组设置的“预算”中切换预算方式。待分配显示还没安排用途的收入：把它分配到各个分类，之后随时在信封之间挪用资金。",
   "FeaturePageBudgets.rollOverQuestion": "没花完的预算会结转到下个月吗？",
   "FeaturePageBudgets.rollOverAnswer":
     "会。用信封时，信封里剩下的钱会结转到下个月。用每月限额则不会：每个月都按当月的限额计算，没花完的钱不会加到下个月。",
@@ -545,7 +545,7 @@ export default {
     "不会。Pursekin 不会发送任何有关预算的消息。你可以在“预算”页面看到某个分类超出限额多少。",
   "FeaturePageBudgets.envelopesQuestion": "能用信封预算法吗？",
   "FeaturePageBudgets.envelopesAnswer":
-    "可以。在预算页面，管理员或所有者把预算方式切换为信封。每个月你从待分配中把收入分配到各个分类，信封里剩下的钱会结转到下个月。你可以在信封之间挪用资金，超支的部分会从下个月的待分配中扣除。",
+    "可以。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。每个月你从待分配中把收入分配到各个分类，信封里剩下的钱会结转到下个月。你可以在信封之间挪用资金，超支的部分会从下个月的待分配中扣除。",
   "FeaturePageBudgets.planQuestion": "预算功能需要付费套餐吗？",
   "FeaturePageBudgets.planAnswer":
     "需要。在 Pursekin 云端，设置限额需要 Household 套餐，查看预算和移除限额则从不需要。在你自己的服务器上，不开启计费时，每个家庭都能设置限额。",
@@ -741,7 +741,7 @@ export default {
     "暂时不支持。它的文档说明目前不支持多币种，有人正在开发这项功能，并介绍了一种借助规则模板的实验性变通方案。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
   "AlternativeActual.envelopesQuestion": "Pursekin 和 Actual Budget 一样是信封预算吗？",
   "AlternativeActual.envelopesAnswer":
-    "是的。在预算页面，管理员或所有者把预算方式切换为信封。你从待分配中把收入分配到各个分类，剩下的钱会结转到下个月，还可以在信封之间挪用资金。",
+    "是的。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。你从待分配中把收入分配到各个分类，剩下的钱会结转到下个月，还可以在信封之间挪用资金。",
   "AlternativeActual.dataQuestion": "能把 Actual Budget 的数据搬到 Pursekin 吗？",
   "AlternativeActual.dataAnswer":
     "可以。在 Actual Budget 的设置中导出数据，然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账都会一起导入。",
@@ -1159,7 +1159,7 @@ export default {
   "FeatureBudgets.fact2": "支出是花费减去退款；还没有汇率的币种会被列出，而不是悄悄丢掉",
   "FeatureBudgets.fact3": "设置限额需要 Household 套餐；查看预算和移除限额从不需要，由服务器检查",
   "FeatureBudgets.fact4":
-    "把群组切换为信封：从待分配中分配收入，剩下的钱结转到下个月，并在信封之间挪用资金",
+    "家庭也可以用信封做预算：收入从待分配中分配，剩下的钱结转到下个月，资金在信封之间挪用",
   "FeatureBudgets.code": "阅读预算代码",
   "FeatureGoals.nav": "储蓄目标",
   "FeatureGoals.title": "目标金额、已存金额和日期",

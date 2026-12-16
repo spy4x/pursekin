@@ -600,7 +600,7 @@ export default {
   "FeaturePageBudgets.how2":
     "A barra avisa a partir de 80% do limite e mostra quanto você passou dele. O limite de uma subcategoria não pode ultrapassar o que resta do limite da categoria principal.",
   "FeaturePageBudgets.how3":
-    "Prefere envelopes? Um administrador ou o dono troca o método de orçamento em Orçamentos. O pronto para atribuir mostra a receita que ainda não tem destino. Atribua-a às categorias e mova dinheiro entre os envelopes ao longo do mês.",
+    "Prefere envelopes? Um administrador ou o dono troca o método de orçamento nas configurações do grupo, em Orçamentos. O pronto para atribuir mostra a receita que ainda não tem destino. Atribua-a às categorias e mova dinheiro entre os envelopes ao longo do mês.",
   "FeaturePageBudgets.rollOverQuestion": "O dinheiro que sobra passa para o mês seguinte?",
   "FeaturePageBudgets.rollOverAnswer":
     "Sim. Com envelopes, o que sobra em um envelope passa para o mês seguinte. Com limites mensais, não. Cada mês é medido pelo próprio limite, então o que você não gastou não se soma ao mês seguinte.",
@@ -612,7 +612,7 @@ export default {
     "Não. O Pursekin não envia nenhuma mensagem sobre orçamentos. A tela Orçamentos mostra quanto uma categoria passou do limite.",
   "FeaturePageBudgets.envelopesQuestion": "Posso fazer orçamento por envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Sim. Em Orçamentos, um administrador ou o dono troca o método de orçamento para envelopes. Todo mês você atribui a receita às categorias a partir do pronto para atribuir, e o que sobra em um envelope passa para o mês seguinte. Você pode mover dinheiro entre envelopes, e um envelope com gasto a mais sai do pronto para atribuir do mês seguinte.",
+    "Sim. Nas configurações do grupo, em Orçamentos, um administrador ou o dono troca o método de orçamento para envelopes. Todo mês você atribui a receita às categorias a partir do pronto para atribuir, e o que sobra em um envelope passa para o mês seguinte. Você pode mover dinheiro entre envelopes, e um envelope com gasto a mais sai do pronto para atribuir do mês seguinte.",
   "FeaturePageBudgets.planQuestion": "Os orçamentos exigem um plano pago?",
   "FeaturePageBudgets.planAnswer":
     "Sim. Na nuvem do Pursekin, definir um limite exige o plano Household, mas ver os orçamentos e remover um limite nunca exigem. No seu próprio servidor, com a cobrança desligada, todas as famílias podem definir limites.",
@@ -827,7 +827,7 @@ export default {
   "AlternativeActual.envelopesQuestion":
     "O Pursekin é um orçamento por envelopes como o Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "Sim. Em Orçamentos, um administrador ou o dono troca o método de orçamento para envelopes. Você atribui a receita às categorias a partir do pronto para atribuir, o que sobra passa para o mês seguinte e você pode mover dinheiro entre envelopes.",
+    "Sim. Nas configurações do grupo, em Orçamentos, um administrador ou o dono troca o método de orçamento para envelopes. Você atribui a receita às categorias a partir do pronto para atribuir, o que sobra passa para o mês seguinte e você pode mover dinheiro entre envelopes.",
   "AlternativeActual.dataQuestion": "Posso trazer meus dados do Actual Budget para o Pursekin?",
   "AlternativeActual.dataAnswer":
     "Sim. Exporte seus dados nas configurações do Actual Budget e, na página Contas do Pursekin, abra o menu de três pontos e escolha Importar de outro app. Suas contas, categorias e transferências vêm junto.",
@@ -1288,7 +1288,7 @@ export default {
   "FeatureBudgets.fact3":
     "Definir um limite exige o plano Household; ver os orçamentos e remover um limite, nunca; o servidor confere",
   "FeatureBudgets.fact4":
-    "Troque um grupo para envelopes, atribua a receita a partir do pronto para atribuir, passe o que sobra para o mês seguinte e mova dinheiro entre envelopes",
+    "Uma família pode orçar com envelopes: a receita é atribuída a partir do pronto para atribuir, o que sobra passa para o mês seguinte e o dinheiro se move entre envelopes",
   "FeatureBudgets.code": "Ler o código dos orçamentos",
   "FeatureGoals.nav": "Metas de economia",
   "FeatureGoals.title": "Um valor a alcançar, o guardado e uma data",

@@ -593,7 +593,7 @@ export default {
   "FeaturePageBudgets.how2":
     "The bar warns you from 80% of the limit and shows how far over you went. A subcategory's limit cannot be more than what is left of its parent's limit.",
   "FeaturePageBudgets.how3":
-    "Prefer envelopes? An admin or the owner switches the budgeting method on Budgets. Ready to assign shows income not yet given a job: assign it to categories, then move money between envelopes as the month goes.",
+    "Prefer envelopes? An admin or the owner switches the budgeting method in the group's settings, under Budgets. Ready to assign shows income not yet given a job: assign it to categories, then move money between envelopes as the month goes.",
   "FeaturePageBudgets.rollOverQuestion": "Does unspent money roll over to the next month?",
   "FeaturePageBudgets.rollOverAnswer":
     "Yes. With envelopes, what is left in an envelope carries over to the next month. With monthly limits it does not: each month is measured against its own limit, so money you did not spend is not added to the next month.",
@@ -605,7 +605,7 @@ export default {
     "No. Pursekin sends no message about a budget. The Budgets screen shows how far over the limit a category went.",
   "FeaturePageBudgets.envelopesQuestion": "Can I budget with envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Yes. On Budgets, an admin or the owner switches the budgeting method to envelopes. Each month you assign income to categories from Ready to assign, and what is left in an envelope carries over. You can move money between envelopes, and an overspent envelope comes out of next month's Ready to assign.",
+    "Yes. In the group's settings, under Budgets, an admin or the owner switches the budgeting method to envelopes. Each month you assign income to categories from Ready to assign, and what is left in an envelope carries over. You can move money between envelopes, and an overspent envelope comes out of next month's Ready to assign.",
   "FeaturePageBudgets.planQuestion": "Do budgets need a paid plan?",
   "FeaturePageBudgets.planAnswer":
     "Yes. On Pursekin's cloud, setting a limit needs the Household plan, while reading budgets and removing a limit never do. On your own server with billing left off, every household can set limits.",
@@ -813,7 +813,7 @@ export default {
     "Not yet. Its documentation says it does not support multi-currency, that people are working on it, and describes an experimental workaround with rule templates. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
   "AlternativeActual.envelopesQuestion": "Is Pursekin an envelope budget like Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "Yes. In Budgets, an admin or the owner switches the budgeting method to envelopes. You assign income to categories from Ready to assign, what is left carries over, and you can move money between envelopes.",
+    "Yes. In the group's settings, under Budgets, an admin or the owner switches the budgeting method to envelopes. You assign income to categories from Ready to assign, what is left carries over, and you can move money between envelopes.",
   "AlternativeActual.dataQuestion": "Can I bring my Actual Budget data to Pursekin?",
   "AlternativeActual.dataAnswer":
     "Yes. Choose Export data in Actual Budget's settings, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
@@ -1246,7 +1246,7 @@ export default {
   "FeatureBudgets.fact3":
     "Setting a limit needs the Household plan; reading budgets and removing a limit never do, checked on the server",
   "FeatureBudgets.fact4":
-    "Switch a household to envelopes: assign income from Ready to assign, carry what is left forward and move money between envelopes",
+    "A household can budget with envelopes instead: income is assigned from Ready to assign, what is left carries over, and money moves between envelopes",
   "FeatureBudgets.code": "Read the budgets domain",
   "FeatureGoals.nav": "Savings goals",
   "FeatureGoals.title": "A target, what is saved and a date",

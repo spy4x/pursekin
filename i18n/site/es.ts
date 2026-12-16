@@ -610,7 +610,7 @@ export default {
   "FeaturePageBudgets.how2":
     "La barra te avisa a partir del 80 % del límite y muestra cuánto te pasaste. El límite de una subcategoría no puede superar lo que queda del límite de su categoría principal.",
   "FeaturePageBudgets.how3":
-    "¿Prefieres sobres? Un administrador o el propietario cambia el método de presupuesto en Presupuestos. Listo para asignar muestra los ingresos que aún no tienen destino: asígnalos a las categorías y mueve dinero entre sobres a lo largo del mes.",
+    "¿Prefieres sobres? Un administrador o el propietario cambia el método de presupuesto en los ajustes del grupo, en Presupuestos. Listo para asignar muestra los ingresos que aún no tienen destino: asígnalos a las categorías y mueve dinero entre sobres a lo largo del mes.",
   "FeaturePageBudgets.rollOverQuestion": "¿El dinero que no gasto pasa al mes siguiente?",
   "FeaturePageBudgets.rollOverAnswer":
     "Sí. Con sobres, lo que queda en un sobre pasa al mes siguiente. Con límites mensuales no: cada mes se mide con su propio límite, así que lo que no gastaste no se suma al mes siguiente.",
@@ -622,7 +622,7 @@ export default {
     "No. Pursekin no envía ningún mensaje sobre los presupuestos. La pantalla Presupuestos muestra cuánto se pasó del límite cada categoría.",
   "FeaturePageBudgets.envelopesQuestion": "¿Puedo presupuestar con el método de los sobres?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Sí. En Presupuestos, un administrador o el propietario cambia el método de presupuesto a sobres. Cada mes asignas los ingresos a las categorías desde Listo para asignar, y lo que queda en un sobre pasa al mes siguiente. Puedes mover dinero entre sobres, y un sobre gastado de más sale de lo listo para asignar del mes siguiente.",
+    "Sí. En los ajustes del grupo, en Presupuestos, un administrador o el propietario cambia el método de presupuesto a sobres. Cada mes asignas los ingresos a las categorías desde Listo para asignar, y lo que queda en un sobre pasa al mes siguiente. Puedes mover dinero entre sobres, y un sobre gastado de más sale de lo listo para asignar del mes siguiente.",
   "FeaturePageBudgets.planQuestion": "¿Los presupuestos requieren un plan de pago?",
   "FeaturePageBudgets.planAnswer":
     "Sí. En la nube de Pursekin, fijar un límite requiere el plan Household; ver los presupuestos y quitar un límite, nunca. En tu propio servidor, con la facturación desactivada, cada hogar puede fijar límites.",
@@ -836,7 +836,7 @@ export default {
   "AlternativeActual.envelopesQuestion":
     "¿Pursekin es un presupuesto por sobres como Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "Sí. En Presupuestos, un administrador o el propietario cambia el método de presupuesto a sobres. Asignas los ingresos a las categorías desde Listo para asignar, lo que sobra pasa al mes siguiente y puedes mover dinero entre sobres.",
+    "Sí. En los ajustes del grupo, en Presupuestos, un administrador o el propietario cambia el método de presupuesto a sobres. Asignas los ingresos a las categorías desde Listo para asignar, lo que sobra pasa al mes siguiente y puedes mover dinero entre sobres.",
   "AlternativeActual.dataQuestion": "¿Puedo llevar mis datos de Actual Budget a Pursekin?",
   "AlternativeActual.dataAnswer":
     "Sí. Exporta tus datos en los ajustes de Actual Budget y, en la página Cuentas de Pursekin, abre el menú de tres puntos y elige Importar desde otra app. También se importan tus cuentas, categorías y transferencias.",
@@ -1296,7 +1296,7 @@ export default {
   "FeatureBudgets.fact3":
     "Fijar un límite requiere el plan Household; ver los presupuestos y quitar un límite, nunca; lo comprueba el servidor",
   "FeatureBudgets.fact4":
-    "Cambia un grupo a sobres: asigna los ingresos desde Listo para asignar, pasa lo que sobra al mes siguiente y mueve dinero entre sobres",
+    "Un hogar puede presupuestar con sobres: los ingresos se asignan desde Listo para asignar, lo que sobra pasa al mes siguiente y el dinero se mueve entre sobres",
   "FeatureBudgets.code": "Ver el código de los presupuestos",
   "FeatureGoals.nav": "Metas de ahorro",
   "FeatureGoals.title": "Un objetivo, lo ahorrado y una fecha",

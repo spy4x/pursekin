@@ -615,7 +615,7 @@ export default {
   "FeaturePageBudgets.how2":
     "La barre vous alerte dès 80 % du plafond et montre de combien vous l’avez dépassé. Le plafond d’une sous-catégorie ne peut pas dépasser ce qu’il reste du plafond de sa catégorie parente.",
   "FeaturePageBudgets.how3":
-    "Vous préférez les enveloppes ? Un administrateur ou le propriétaire change la méthode de budget dans Budgets. « À affecter » montre les revenus qui n’ont pas encore de rôle. Affectez-les aux catégories, puis déplacez de l’argent entre les enveloppes au fil du mois.",
+    "Vous préférez les enveloppes ? Un administrateur ou le propriétaire change la méthode de budget dans les réglages du groupe, sous Budgets. « À affecter » montre les revenus qui n’ont pas encore de rôle. Affectez-les aux catégories, puis déplacez de l’argent entre les enveloppes au fil du mois.",
   "FeaturePageBudgets.rollOverQuestion":
     "L’argent non dépensé est-il reporté sur le mois suivant ?",
   "FeaturePageBudgets.rollOverAnswer":
@@ -630,7 +630,7 @@ export default {
   "FeaturePageBudgets.envelopesQuestion":
     "Puis-je gérer mon budget avec la méthode des enveloppes ?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Oui. Dans Budgets, un administrateur ou le propriétaire passe la méthode de budget aux enveloppes. Chaque mois, vous affectez vos revenus aux catégories depuis « À affecter », et ce qui reste dans une enveloppe est reporté. Vous pouvez déplacer de l’argent entre les enveloppes, et un dépassement est retiré du montant à affecter du mois suivant.",
+    "Oui. Dans les réglages du groupe, sous Budgets, un administrateur ou le propriétaire passe la méthode de budget aux enveloppes. Chaque mois, vous affectez vos revenus aux catégories depuis « À affecter », et ce qui reste dans une enveloppe est reporté. Vous pouvez déplacer de l’argent entre les enveloppes, et un dépassement est retiré du montant à affecter du mois suivant.",
   "FeaturePageBudgets.planQuestion": "Les budgets nécessitent-ils un forfait payant ?",
   "FeaturePageBudgets.planAnswer":
     "Oui. Sur le cloud Pursekin, fixer un plafond demande le forfait Household ; consulter les budgets et retirer un plafond, jamais. Sur votre propre serveur, avec la facturation désactivée, chaque foyer peut fixer des plafonds.",
@@ -847,7 +847,7 @@ export default {
   "AlternativeActual.envelopesQuestion":
     "Pursekin est-il un budget par enveloppes comme Actual Budget ?",
   "AlternativeActual.envelopesAnswer":
-    "Oui. Dans Budgets, un administrateur ou le propriétaire passe la méthode de budget aux enveloppes. Vous affectez vos revenus aux catégories depuis « À affecter », ce qui reste est reporté au mois suivant, et vous pouvez déplacer de l’argent entre les enveloppes.",
+    "Oui. Dans les réglages du groupe, sous Budgets, un administrateur ou le propriétaire passe la méthode de budget aux enveloppes. Vous affectez vos revenus aux catégories depuis « À affecter », ce qui reste est reporté au mois suivant, et vous pouvez déplacer de l’argent entre les enveloppes.",
   "AlternativeActual.dataQuestion": "Puis-je importer mes données Actual Budget dans Pursekin ?",
   "AlternativeActual.dataAnswer":
     "Oui. Exportez vos données depuis les paramètres d’Actual Budget, puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Vos comptes, vos catégories et vos virements suivent.",
@@ -1311,7 +1311,7 @@ export default {
   "FeatureBudgets.fact3":
     "Fixer un plafond demande le forfait Household ; lire les budgets et retirer un plafond, jamais, et le serveur le vérifie",
   "FeatureBudgets.fact4":
-    "Passez un groupe aux enveloppes, affectez les revenus depuis « À affecter », reportez ce qui reste au mois suivant et déplacez de l’argent entre les enveloppes",
+    "Un foyer peut budgétiser avec des enveloppes : les revenus sont affectés depuis « À affecter », ce qui reste est reporté au mois suivant et l’argent se déplace entre les enveloppes",
   "FeatureBudgets.code": "Lire le code source des budgets",
   "FeatureGoals.nav": "Objectifs d’épargne",
   "FeatureGoals.title": "Un montant visé, la somme épargnée et une date",

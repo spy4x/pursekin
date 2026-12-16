@@ -601,7 +601,7 @@ export default {
   "FeaturePageBudgets.how2":
     "Ab 80 % des Limits warnt dich der Balken, und er zeigt, wie weit du darüber liegst. Das Limit einer Unterkategorie darf nicht höher sein als das, was vom Limit der Oberkategorie noch übrig ist.",
   "FeaturePageBudgets.how3":
-    "Lieber mit Umschlägen? Ein Admin oder die Inhaberin bzw. der Inhaber stellt die Budgetmethode unter Budgets um. „Bereit zum Zuweisen“ zeigt das Einkommen, das noch keine Aufgabe hat: Weise es den Kategorien zu und verschiebe im Lauf des Monats Geld zwischen den Umschlägen.",
+    "Lieber mit Umschlägen? Ein Admin oder die Inhaberin bzw. der Inhaber stellt die Budgetmethode in den Einstellungen der Gruppe unter Budgets um. „Bereit zum Zuweisen“ zeigt das Einkommen, das noch keine Aufgabe hat: Weise es den Kategorien zu und verschiebe im Lauf des Monats Geld zwischen den Umschlägen.",
   "FeaturePageBudgets.rollOverQuestion":
     "Wird nicht ausgegebenes Geld in den nächsten Monat übernommen?",
   "FeaturePageBudgets.rollOverAnswer":
@@ -615,7 +615,7 @@ export default {
     "Nein. Pursekin verschickt zu Budgets keine Benachrichtigungen. In der Ansicht Budgets siehst du, wie weit eine Kategorie über dem Limit liegt.",
   "FeaturePageBudgets.envelopesQuestion": "Kann ich mit der Umschlagmethode budgetieren?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Ja. Unter Budgets stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode auf Umschläge um. Jeden Monat weist du das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, und was in einem Umschlag übrig bleibt, wird übertragen. Du kannst Geld zwischen Umschlägen verschieben, und ein überzogener Umschlag geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",
+    "Ja. Unter Budgets stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode in den Einstellungen der Gruppe unter Budgets auf Umschläge um. Jeden Monat weist du das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, und was in einem Umschlag übrig bleibt, wird übertragen. Du kannst Geld zwischen Umschlägen verschieben, und ein überzogener Umschlag geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",
   "FeaturePageBudgets.planQuestion": "Brauche ich für Budgets einen kostenpflichtigen Tarif?",
   "FeaturePageBudgets.planAnswer":
     "Ja. In der Cloud von Pursekin brauchst du zum Setzen eines Limits den Tarif Household, Budgets ansehen und Limits entfernen kannst du immer. Auf deinem eigenen Server mit ausgeschalteter Abrechnung kann jeder Haushalt Limits setzen.",
@@ -830,7 +830,7 @@ export default {
     "Noch nicht. Die Dokumentation sagt, dass mehrere Währungen nicht unterstützt werden und Leute daran arbeiten, und beschreibt einen experimentellen Workaround mit Regelvorlagen. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt.",
   "AlternativeActual.envelopesQuestion": "Ist Pursekin ein Umschlagbudget wie Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "Ja. Unter Budgets stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode auf Umschläge um. Du weist das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, was übrig bleibt, wird übertragen, und du kannst Geld zwischen Umschlägen verschieben.",
+    "Ja. Unter Budgets stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode in den Einstellungen der Gruppe unter Budgets auf Umschläge um. Du weist das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, was übrig bleibt, wird übertragen, und du kannst Geld zwischen Umschlägen verschieben.",
   "AlternativeActual.dataQuestion":
     "Kann ich meine Daten aus Actual Budget in Pursekin übernehmen?",
   "AlternativeActual.dataAnswer":
@@ -1290,7 +1290,7 @@ export default {
   "FeatureBudgets.fact3":
     "Ein Limit setzen braucht den Tarif Household; Budgets lesen und ein Limit entfernen nie, geprüft auf dem Server",
   "FeatureBudgets.fact4":
-    "Stell eine Gruppe auf Umschläge um: Weise das Einkommen aus „Bereit zum Zuweisen“ zu, übertrage, was übrig bleibt, und verschiebe Geld zwischen Umschlägen",
+    "Ein Haushalt kann stattdessen mit Umschlägen budgetieren: Das Einkommen wird aus „Bereit zum Zuweisen“ zugewiesen, was übrig bleibt, wird übertragen, und Geld wird zwischen Umschlägen verschoben",
   "FeatureBudgets.code": "Code der Budgets lesen",
   "FeatureGoals.nav": "Sparziele",
   "FeatureGoals.title": "Zielbetrag, Gespartes und ein Datum",
