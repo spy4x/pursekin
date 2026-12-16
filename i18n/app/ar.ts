@@ -2020,6 +2020,19 @@ export default {
   "ProfileExport.network": "تعذّر طلب ملفك. تحقّق من اتصالك وحاول مجددًا.",
   "ProfileExport.tooSoonToday": "يمكنك طلب ملف واحد يوميًا. حاول مجددًا بعد {time} اليوم.",
   "ProfileExport.tooSoonTomorrow": "يمكنك طلب ملف واحد يوميًا. حاول مجددًا بعد {time} غدًا.",
+  "ReminderUnsubscribe.title": "إيقاف رسائل التذكير",
+  "ReminderUnsubscribe.question":
+    "سيتوقف وصول رسائل تذكير الفواتير إلى بريدك الإلكتروني لجميع أسرك.",
+  "ReminderUnsubscribe.submit": "إيقاف رسائل التذكير",
+  "ReminderUnsubscribe.unsubscribing": "جارٍ الإيقاف…",
+  "ReminderUnsubscribe.unavailable": "تعذّر إيقاف رسائل التذكير. تحقق من اتصالك وحاول مرة أخرى.",
+  "ReminderUnsubscribe.doneTitle": "رسائل التذكير متوقفة",
+  "ReminderUnsubscribe.doneText":
+    "لن يصلك تذكير الفواتير بالبريد الإلكتروني بعد الآن. تبقى التذكيرات داخل التطبيق والإشعارات الفورية مفعّلة.",
+  "ReminderUnsubscribe.settings": "أسرك",
+  "ReminderUnsubscribe.invalidTitle": "هذا الرابط لا يعمل",
+  "ReminderUnsubscribe.invalidText":
+    "الرابط ناقص أو لم يعد صالحًا. افتح الرابط في أحدث رسالة تذكير وصلتك.",
   "DigestUnsubscribe.title": "إيقاف الملخص الأسبوعي",
   "DigestUnsubscribe.question": "سيتوقف وصول الملخص الأسبوعي إلى بريدك الإلكتروني.",
   "DigestUnsubscribe.submit": "إيقاف الملخص",

@@ -1821,6 +1821,20 @@ export default {
     "Puedes solicitar un archivo al día. Vuelve a intentarlo hoy después de las {time}.",
   "ProfileExport.tooSoonTomorrow":
     "Puedes solicitar un archivo al día. Vuelve a intentarlo mañana después de las {time}.",
+  "ReminderUnsubscribe.title": "Dejar de recibir recordatorios por correo",
+  "ReminderUnsubscribe.question":
+    "Así dejarás de recibir por correo los recordatorios de pagos de todos tus hogares.",
+  "ReminderUnsubscribe.submit": "Dejar de recibir recordatorios",
+  "ReminderUnsubscribe.unsubscribing": "Un momento…",
+  "ReminderUnsubscribe.unavailable":
+    "No pudimos desactivar los recordatorios por correo. Revisa tu conexión e inténtalo de nuevo.",
+  "ReminderUnsubscribe.doneTitle": "Los recordatorios por correo están desactivados",
+  "ReminderUnsubscribe.doneText":
+    "Ya no recibirás recordatorios de pagos por correo. Los recordatorios en la app y las notificaciones push siguen activos.",
+  "ReminderUnsubscribe.settings": "Tus hogares",
+  "ReminderUnsubscribe.invalidTitle": "Este enlace no funciona",
+  "ReminderUnsubscribe.invalidText":
+    "El enlace está incompleto o ya no funciona. Abre el enlace del último recordatorio que recibiste por correo.",
   "DigestUnsubscribe.title": "Dejar de recibir el resumen semanal",
   "DigestUnsubscribe.question": "Así dejarás de recibir el resumen semanal por correo.",
   "DigestUnsubscribe.submit": "Dejar de recibir el resumen",

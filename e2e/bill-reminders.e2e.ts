@@ -136,3 +136,28 @@ test.describe("bill reminders", () => {
     }
   })
 })
+
+test("a forged reminder link asks first, then says it is not recognised", async ({ page }) => {
+  await gotoApp(
+    page,
+    "/reminders/unsubscribe?token=forged",
+    page.locator("[data-e2e=reminder-unsubscribe-submit]"),
+  )
+  await page.locator("[data-e2e=reminder-unsubscribe-submit]").click()
+  await expect(page.locator("[data-e2e=reminder-unsubscribe-not-recognised]")).toBeVisible()
+})
+
+test("a reminder link without a token is not recognised, and posts nothing", async ({ page }) => {
+  const posts: string[] = []
+  page.on("request", (request) => {
+    if (request.method() === "POST") posts.push(request.url())
+  })
+
+  await gotoApp(
+    page,
+    "/reminders/unsubscribe",
+    page.locator("[data-e2e=reminder-unsubscribe-not-recognised]"),
+  )
+
+  expect(posts.filter((url) => url.includes("/api/bill-reminders/"))).toEqual([])
+})

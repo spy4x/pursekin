@@ -35,6 +35,8 @@ export const SPA_ROUTES = {
   "/unsubscribe": { open: true, title: "Unsubscribe.title" },
   // The weekly digest's unsubscribe link lands here, from the API's redirect.
   "/digest/unsubscribe": { open: true, title: "DigestUnsubscribe.title" },
+  // The bill reminder e-mail's unsubscribe link lands here, from the API's redirect.
+  "/reminders/unsubscribe": { open: true, title: "ReminderUnsubscribe.title" },
   "/groups": { open: false, title: "Groups.title" },
   // Before `/groups/:groupId`, which would take "new" for a group's id.
   "/groups/new": { open: false, title: "GroupEditor.newTitle" },

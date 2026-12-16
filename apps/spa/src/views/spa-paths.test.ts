@@ -40,6 +40,7 @@ describe("isSpaPath", () => {
         "/subscribe/confirm",
         "/unsubscribe",
         "/digest/unsubscribe",
+        "/reminders/unsubscribe",
       ]
     ) {
       expect(isSpaPath(path), path).toBe(true)
@@ -97,6 +98,7 @@ describe("isMembersOnlyPath", () => {
       "/subscribe/confirm",
       "/unsubscribe",
       "/digest/unsubscribe",
+      "/reminders/unsubscribe",
       "/",
     ])
   })

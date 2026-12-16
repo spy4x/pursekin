@@ -1723,6 +1723,19 @@ export default {
   "ProfileExport.tooSoonToday": "You can request one file a day. Try again after {time} today.",
   "ProfileExport.tooSoonTomorrow":
     "You can request one file a day. Try again after {time} tomorrow.",
+  "ReminderUnsubscribe.title": "Stop reminder e-mails",
+  "ReminderUnsubscribe.question": "This stops bill reminder e-mails for all your households.",
+  "ReminderUnsubscribe.submit": "Stop reminder e-mails",
+  "ReminderUnsubscribe.unsubscribing": "Stopping…",
+  "ReminderUnsubscribe.unavailable":
+    "We couldn't stop the reminder e-mails. Check your connection and try again.",
+  "ReminderUnsubscribe.doneTitle": "Reminder e-mails are off",
+  "ReminderUnsubscribe.doneText":
+    "You won't get bill reminders by e-mail any more. Reminders in the app and push notifications stay on.",
+  "ReminderUnsubscribe.settings": "Your households",
+  "ReminderUnsubscribe.invalidTitle": "This link doesn't work",
+  "ReminderUnsubscribe.invalidText":
+    "The link is incomplete or no longer works. Open the link in the latest reminder e-mail.",
   "DigestUnsubscribe.title": "Stop the weekly digest",
   "DigestUnsubscribe.question": "This stops the weekly digest e-mail.",
   "DigestUnsubscribe.submit": "Stop the digest",

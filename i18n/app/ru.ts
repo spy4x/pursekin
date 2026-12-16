@@ -1916,6 +1916,20 @@ export default {
     "Файл можно запрашивать раз в день. Попробуйте сегодня после {time}.",
   "ProfileExport.tooSoonTomorrow":
     "Файл можно запрашивать раз в день. Попробуйте завтра после {time}.",
+  "ReminderUnsubscribe.title": "Отключить напоминания по почте",
+  "ReminderUnsubscribe.question":
+    "Напоминания о платежах перестанут приходить на почту для всех ваших домохозяйств.",
+  "ReminderUnsubscribe.submit": "Отключить напоминания",
+  "ReminderUnsubscribe.unsubscribing": "Отключаем…",
+  "ReminderUnsubscribe.unavailable":
+    "Не удалось отключить напоминания по почте. Проверьте подключение и попробуйте ещё раз.",
+  "ReminderUnsubscribe.doneTitle": "Напоминания по почте отключены",
+  "ReminderUnsubscribe.doneText":
+    "Напоминания о платежах больше не будут приходить на почту. Напоминания в приложении и push-уведомления остаются.",
+  "ReminderUnsubscribe.settings": "Ваши домохозяйства",
+  "ReminderUnsubscribe.invalidTitle": "Эта ссылка не работает",
+  "ReminderUnsubscribe.invalidText":
+    "Ссылка неполная или больше не действует. Откройте ссылку из последнего письма с напоминанием.",
   "DigestUnsubscribe.title": "Отключить недельную сводку",
   "DigestUnsubscribe.question": "Недельная сводка перестанет приходить на почту.",
   "DigestUnsubscribe.submit": "Отключить сводку",

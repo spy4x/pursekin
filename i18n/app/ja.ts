@@ -1581,6 +1581,20 @@ export default {
     "ファイルのリクエストは1日1回までです。今日の{time}以降にもう一度お試しください。",
   "ProfileExport.tooSoonTomorrow":
     "ファイルのリクエストは1日1回までです。明日の{time}以降にもう一度お試しください。",
+  "ReminderUnsubscribe.title": "リマインダーメールを停止",
+  "ReminderUnsubscribe.question":
+    "すべての世帯について、支払いリマインダーのメールが届かなくなります。",
+  "ReminderUnsubscribe.submit": "リマインダーメールを停止",
+  "ReminderUnsubscribe.unsubscribing": "停止しています…",
+  "ReminderUnsubscribe.unavailable":
+    "リマインダーメールを停止できませんでした。接続を確認して、もう一度お試しください。",
+  "ReminderUnsubscribe.doneTitle": "リマインダーメールを停止しました",
+  "ReminderUnsubscribe.doneText":
+    "支払いリマインダーのメールは届かなくなります。アプリ内のリマインダーとプッシュ通知はそのままです。",
+  "ReminderUnsubscribe.settings": "世帯の一覧",
+  "ReminderUnsubscribe.invalidTitle": "このリンクは使えません",
+  "ReminderUnsubscribe.invalidText":
+    "リンクが不完全か、すでに無効です。最新のリマインダーメールにあるリンクを開いてください。",
   "DigestUnsubscribe.title": "週次ダイジェストを停止",
   "DigestUnsubscribe.question": "週次ダイジェストのメールが届かなくなります。",
   "DigestUnsubscribe.submit": "ダイジェストを停止",

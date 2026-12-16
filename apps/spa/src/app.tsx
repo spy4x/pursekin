@@ -64,6 +64,7 @@ import { ForgotPasswordView } from "./views/PasswordResetView.tsx"
 import { GroupsView } from "./views/GroupsView.tsx"
 import { EmailUnsubscribeView } from "./views/UnsubscribeView.tsx"
 import { WEEKLY_DIGEST_UNSUBSCRIBE_TEXT, weeklyDigestUnsubscribe } from "./state/weekly-digest.ts"
+import { BILL_REMINDER_UNSUBSCRIBE_TEXT, billReminderUnsubscribe } from "./state/bill-reminder.ts"
 import { SubscribeView, SubscriptionConfirmView, UnsubscribeView } from "./views/SubscribeViews.tsx"
 import { GroupEditorView, GroupPage } from "./views/GroupEditorView.tsx"
 import { GroupImportView } from "./views/GroupImportView.tsx"
@@ -186,6 +187,14 @@ const PAGES: {
       text={WEEKLY_DIGEST_UNSUBSCRIBE_TEXT}
       e2e="digest-unsubscribe"
       settingsHref={profilePath(`notifications`)}
+    />
+  ),
+  "/reminders/unsubscribe": () => (
+    <EmailUnsubscribeView
+      api={billReminderUnsubscribe}
+      text={BILL_REMINDER_UNSUBSCRIBE_TEXT}
+      e2e="reminder-unsubscribe"
+      settingsHref={SCREEN_PATHS.groups}
     />
   ),
   "/groups": () => <GroupsView />,

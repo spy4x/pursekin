@@ -1746,6 +1746,20 @@ export default {
     "Du kannst eine Datei pro Tag anfordern. Versuche es heute nach {time} noch einmal.",
   "ProfileExport.tooSoonTomorrow":
     "Du kannst eine Datei pro Tag anfordern. Versuche es morgen nach {time} noch einmal.",
+  "ReminderUnsubscribe.title": "Erinnerungs-E-Mails beenden",
+  "ReminderUnsubscribe.question":
+    "Damit enden die E-Mail-Erinnerungen an Rechnungen für alle deine Haushalte.",
+  "ReminderUnsubscribe.submit": "Erinnerungen beenden",
+  "ReminderUnsubscribe.unsubscribing": "Wird beendet …",
+  "ReminderUnsubscribe.unavailable":
+    "Die Erinnerungs-E-Mails konnten nicht beendet werden. Prüfe deine Verbindung und versuche es erneut.",
+  "ReminderUnsubscribe.doneTitle": "Erinnerungs-E-Mails sind aus",
+  "ReminderUnsubscribe.doneText":
+    "Du bekommst keine Rechnungserinnerungen mehr per E-Mail. Erinnerungen in der App und Push-Benachrichtigungen bleiben an.",
+  "ReminderUnsubscribe.settings": "Deine Haushalte",
+  "ReminderUnsubscribe.invalidTitle": "Dieser Link funktioniert nicht",
+  "ReminderUnsubscribe.invalidText":
+    "Der Link ist unvollständig oder funktioniert nicht mehr. Öffne den Link in der letzten Erinnerungs-E-Mail.",
   "DigestUnsubscribe.title": "Wöchentliche Zusammenfassung beenden",
   "DigestUnsubscribe.question": "Damit endet die wöchentliche Zusammenfassung per E-Mail.",
   "DigestUnsubscribe.submit": "Zusammenfassung beenden",

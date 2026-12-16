@@ -1810,6 +1810,20 @@ export default {
     "Você pode pedir um arquivo por dia. Tente de novo hoje, depois das {time}.",
   "ProfileExport.tooSoonTomorrow":
     "Você pode pedir um arquivo por dia. Tente de novo amanhã, depois das {time}.",
+  "ReminderUnsubscribe.title": "Parar os lembretes por e-mail",
+  "ReminderUnsubscribe.question":
+    "Você deixará de receber por e-mail os lembretes de contas de todas as suas casas.",
+  "ReminderUnsubscribe.submit": "Parar os lembretes",
+  "ReminderUnsubscribe.unsubscribing": "Parando…",
+  "ReminderUnsubscribe.unavailable":
+    "Não foi possível parar os lembretes por e-mail. Verifique sua conexão e tente de novo.",
+  "ReminderUnsubscribe.doneTitle": "Os lembretes por e-mail foram desativados",
+  "ReminderUnsubscribe.doneText":
+    "Você não vai mais receber lembretes de contas por e-mail. Os lembretes no app e as notificações push continuam ativos.",
+  "ReminderUnsubscribe.settings": "Suas casas",
+  "ReminderUnsubscribe.invalidTitle": "Este link não funciona",
+  "ReminderUnsubscribe.invalidText":
+    "O link está incompleto ou não funciona mais. Abra o link do último e-mail de lembrete que você recebeu.",
   "DigestUnsubscribe.title": "Parar o resumo semanal",
   "DigestUnsubscribe.question": "Você deixará de receber o resumo semanal por e-mail.",
   "DigestUnsubscribe.submit": "Parar o resumo",

@@ -1,10 +1,32 @@
 import { signal } from "@preact/signals"
 import { type } from "arktype"
 import { describeError, RealtimeRequestError } from "@spy4x/realtime"
-import type { BillReminderDays } from "@domain/money"
+import { BILL_REMINDER_TOKEN_MAX_LENGTH, type BillReminderDays } from "@domain/money"
+import type { UnsubscribeText } from "@ui/unsubscribe-screen.tsx"
 import { languages } from "../i18n.ts"
 import { callCommand, callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
 import { READ_KEYS } from "./read-keys.ts"
+import { createUnsubscribeApi } from "./unsubscribe.ts"
+
+/** The words of the bill reminder e-mail's unsubscribe page, as i18n keys. */
+export const BILL_REMINDER_UNSUBSCRIBE_TEXT: UnsubscribeText = {
+  title: `ReminderUnsubscribe.title`,
+  question: `ReminderUnsubscribe.question`,
+  submit: `ReminderUnsubscribe.submit`,
+  unsubscribing: `ReminderUnsubscribe.unsubscribing`,
+  unavailable: `ReminderUnsubscribe.unavailable`,
+  doneTitle: `ReminderUnsubscribe.doneTitle`,
+  doneText: `ReminderUnsubscribe.doneText`,
+  invalidTitle: `ReminderUnsubscribe.invalidTitle`,
+  invalidText: `ReminderUnsubscribe.invalidText`,
+  settings: `ReminderUnsubscribe.settings`,
+}
+
+/** The call behind the bill reminder e-mail's unsubscribe page. */
+export const billReminderUnsubscribe = createUnsubscribeApi({
+  path: `/api/bill-reminders/unsubscribe`,
+  maxLength: BILL_REMINDER_TOKEN_MAX_LENGTH,
+})
 
 /** The message of `key` in the `app` catalog, in the language the page shows now. */
 const appText = (key: string) => languages.translator.peek().t(key)

@@ -89,7 +89,7 @@ another e-mail in five steps:
    `createUnsubscribeApi({ path, maxLength })`, the ten i18n keys (`UnsubscribeText`), an `e2e`
    prefix and, if the done state should link anywhere, `settingsHref`. The digest's is the example.
 3. `apps/spa/src/views/spa-paths.ts` gets the path with `open: true`, so a signed-out person sees it.
-4. The `no-store` pattern in `apps/spa/nginx.conf` (`location ~ ^/(subscribe/confirm|unsubscribe|digest/unsubscribe)$`)
+4. The `no-store` pattern in `apps/spa/nginx.conf` (`location ~ ^/(subscribe/confirm|unsubscribe|digest/unsubscribe|reminders/unsubscribe)$`)
    gets the path.
 5. All nine catalogs in `i18n/app/` get the ten words (`title`, `question`, `submit`,
    `unsubscribing`, `unavailable`, `doneTitle`, `doneText`, `invalidTitle`, `invalidText`,

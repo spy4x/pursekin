@@ -1869,6 +1869,20 @@ export default {
     "Vous pouvez demander un fichier par jour. Réessayez aujourd’hui après {time}.",
   "ProfileExport.tooSoonTomorrow":
     "Vous pouvez demander un fichier par jour. Réessayez demain après {time}.",
+  "ReminderUnsubscribe.title": "Arrêter les rappels par e-mail",
+  "ReminderUnsubscribe.question":
+    "Vous ne recevrez plus de rappels de factures par e-mail pour tous vos foyers.",
+  "ReminderUnsubscribe.submit": "Arrêter les rappels",
+  "ReminderUnsubscribe.unsubscribing": "Un instant…",
+  "ReminderUnsubscribe.unavailable":
+    "Impossible d'arrêter les rappels par e-mail. Vérifiez votre connexion et réessayez.",
+  "ReminderUnsubscribe.doneTitle": "Les rappels par e-mail sont arrêtés",
+  "ReminderUnsubscribe.doneText":
+    "Vous ne recevrez plus de rappels de factures par e-mail. Les rappels dans l'app et les notifications push restent actifs.",
+  "ReminderUnsubscribe.settings": "Vos foyers",
+  "ReminderUnsubscribe.invalidTitle": "Ce lien ne fonctionne pas",
+  "ReminderUnsubscribe.invalidText":
+    "Le lien est incomplet ou ne fonctionne plus. Ouvrez le lien du dernier e-mail de rappel reçu.",
   "DigestUnsubscribe.title": "Arrêter le résumé hebdomadaire",
   "DigestUnsubscribe.question": "Vous ne recevrez plus le résumé hebdomadaire par e-mail.",
   "DigestUnsubscribe.submit": "Arrêter le résumé",
