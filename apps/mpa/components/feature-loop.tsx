@@ -26,7 +26,7 @@ const LOOP_KEYS: Record<LoopName, { name: string; title: string; caption: string
 
 /**
  * A feature loop in a plain frame, with its caption under it: the light clip in both page themes.
- * `features-data.tsx` draws the loops beside the features they prove.
+ * `feature-tiers.tsx` draws the loops beside the features they prove.
  */
 export function FeatureLoop(
   { loop, sizes = `(min-width: 1280px) 600px, (min-width: 768px) 672px, 100vw`, caption = true }: {
