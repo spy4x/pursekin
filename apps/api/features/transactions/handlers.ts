@@ -15,6 +15,7 @@ import {
   TransactionLatestQuery,
   TransactionLedgerQuery,
   TransactionListDeletedQuery,
+  type TransactionListQuery,
   type TransactionMonthWidgetQuery,
   type TransactionRepository,
   type TransactionRequestFields,
@@ -100,6 +101,8 @@ export function createTransactionCreateHandler(
         groupId: data.groupId,
         id: data.id,
         requestId: data.requestId,
+        // A token is served no rate: its entry in another currency states the amount.
+        convert: data.actor.token === undefined,
         ...await entryFields(dependencies, data.groupId, data),
       },
       data.actor.userId,
@@ -120,6 +123,7 @@ export function createTransactionUpdateHandler(
         id: data.id,
         expectedVersion: data.version,
         requestId: data.requestId,
+        convert: data.actor.token === undefined,
         accountId: data.accountId,
         categoryId: data.categoryId,
         kind: data.kind,
@@ -177,6 +181,26 @@ export function createTransactionGetHandler(
     const transaction = await transactions.get(data.groupId, data.id)
     if (!transaction) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
     return { transaction }
+  }
+}
+
+/**
+ * A page of the household's live entries, for every member who reads. The role is checked first,
+ * so a stranger gets the get's refusal before a filter is even looked at.
+ */
+export function createTransactionListHandler(
+  { transactions, groups }: TransactionHandlerDependencies,
+): QueryHandler<TransactionListQuery> {
+  return async ({ data }) => {
+    assertCanReadTransactions(await groups.roleOf(data.groupId, data.actor.userId))
+    const { from, to } = data.filters
+    // `YYYY-MM-DD` strings sort as the dates they name.
+    if (from !== undefined && to !== undefined && from > to) {
+      throw new TransactionError("INVALID_REQUEST", "The period ends before it starts", {
+        to: { code: "after", values: { rule: from } },
+      })
+    }
+    return await transactions.list(data.groupId, data.filters, data.page)
   }
 }
 

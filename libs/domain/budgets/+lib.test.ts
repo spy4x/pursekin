@@ -24,6 +24,7 @@ import {
   BUDGET_WIDGETS,
   budgetAllowance,
   type BudgetAssignment,
+  budgetAssignSamePayloadSchema,
   BudgetBand,
   budgetBand,
   BudgetBoundError,
@@ -46,6 +47,7 @@ import {
   budgetSetPayloadSchema,
   budgetStanding,
   budgetWidgetMonth,
+  countedEnvelopes,
   ENVELOPE_RUN_MAX_MONTHS,
   envelopeMonth,
   envelopeRunStart,
@@ -753,6 +755,28 @@ describe("the budget.method.set and budget.move payloads", () => {
   })
 })
 
+describe("the budget.assign.same payload", () => {
+  it("takes a household and a month", () => {
+    const payload = { groupId, month: "2026-12" }
+    expect(parseBudgetRequest(budgetAssignSamePayloadSchema, payload)).toEqual(payload)
+  })
+
+  it("refuses an extra field, no month or a month that is not one", () => {
+    for (
+      const payload of [
+        { groupId, month: "2026-12", categoryId: food },
+        { groupId },
+        { groupId, month: "2026-13" },
+        { groupId, month: "2026-12-01" },
+      ]
+    ) {
+      expect(codeOf(() => parseBudgetRequest(budgetAssignSamePayloadSchema, payload))).toBe(
+        "INVALID_REQUEST",
+      )
+    }
+  })
+})
+
 describe("who may switch the budgeting method", () => {
   it("lets an admin or the owner switch it, refuses an editor and a viewer, and tells a stranger nothing", () => {
     expect(codeOf(() => assertCanSetBudgetMethod(GroupRole.OWNER))).toBeUndefined()
@@ -824,7 +848,8 @@ describe("a month of envelopes", () => {
 
   /**
    * The last month of a run from `from` to `to` over `rows`, through the real ledger summary in
-   * EUR. Each month converts at its last day's rate; rates are keyed `BASE:QUOTE:DATE`.
+   * EUR. Each month converts at its last day's rate; rates are keyed `BASE:QUOTE:DATE`, and a
+   * whole rate stands for one published on an earlier day than the one asked.
    */
   async function run(input: {
     from?: string
@@ -832,12 +857,13 @@ describe("a month of envelopes", () => {
     rows?: LedgerRow[]
     assignments?: BudgetAssignment[]
     moves?: BudgetMoveTotal[]
-    rates?: Record<string, string>
+    rates?: Record<string, string | ExchangeRate>
     categories?: BudgetCategory[]
   }) {
     const lookup: EntryRateLookup = (base, quote, date) => {
       const value = input.rates?.[`${base}:${quote}:${date}`]
-      return Promise.resolve(value === undefined ? null : rate(base, quote, value, date))
+      if (value === undefined) return Promise.resolve(null)
+      return Promise.resolve(typeof value === "string" ? rate(base, quote, value, date) : value)
     }
     const from = input.from ?? "2026-11"
     const ledgers = await summarizeLedgerMonths(input.rows ?? [], categories, {
@@ -1024,6 +1050,83 @@ describe("a month of envelopes", () => {
       available: null,
     })
     expect(month.readyToAssign).toBeNull()
+  })
+
+  describe("its rate date (#525)", () => {
+    /** A USD rate asked for `date`, published on `published`. */
+    const usd = (date: string, published = date) => ({
+      [`USD:EUR:${date}`]: rate("USD", "EUR", "0.5", published),
+    })
+
+    it("is null when every figure of the run is in the main currency", async () => {
+      const month = await run({
+        rows: [earned(10000)],
+        assignments: [assigned(rent, 5000)],
+        moves: [moved(rent, 100, 0)],
+      })
+
+      expect(month.rateDate).toBeNull()
+    })
+
+    it("is the date of the rate that converted income", async () => {
+      const month = await run({
+        rows: [{ ...earned(10000, "2026-11-12"), currency: "USD" }],
+        rates: usd("2026-11-12"),
+      })
+
+      expect(month.rateDate).toBe("2026-11-12")
+    })
+
+    it("is the date of the rate that converted spending, with nothing else converted", async () => {
+      const month = await run({
+        rows: [spent(rent, 4000, "USD", "2026-11-10")],
+        rates: usd("2026-11-10"),
+      })
+
+      expect(month.rateDate).toBe("2026-11-10")
+    })
+
+    it("is the date of the rate an assignment used, which may be older than the day asked", async () => {
+      const month = await run({
+        assignments: [assigned(rent, 10000, "2026-11", "USD")],
+        rates: usd("2026-11-30", "2026-11-27"),
+      })
+
+      expect(month.rateDate).toBe("2026-11-27")
+    })
+
+    it("is the date of the rate a move used", async () => {
+      const month = await run({
+        moves: [moved(rent, 2000, 0, "2026-11", "USD")],
+        rates: usd("2026-11-30", "2026-11-28"),
+      })
+
+      expect(month.rateDate).toBe("2026-11-28")
+    })
+
+    it("is null when the one foreign assignment had no rate and was left out", async () => {
+      const month = await run({
+        assignments: [assigned(rent, 10000, "2026-11", "JPY")],
+        rates: usd("2026-11-30"),
+      })
+
+      expect(month.rateDate).toBeNull()
+      expect(month.leftOut).toEqual(["JPY"])
+    })
+
+    it("counts every month of the run and is the newest date among them", async () => {
+      const november = {
+        to: "2026-12",
+        assignments: [assigned(rent, 10000, "2026-11", "USD")],
+        rates: { ...usd("2026-11-30"), ...usd("2026-12-03") },
+      }
+
+      const onlyNovember = await run(november)
+      const both = await run({ ...november, rows: [spent(rent, 4000, "USD", "2026-12-03")] })
+
+      expect(onlyNovember.rateDate).toBe("2026-11-30")
+      expect(both.rateDate).toBe("2026-12-03")
+    })
   })
 })
 
@@ -1343,6 +1446,20 @@ describe("how a month's budgets stand", () => {
         method: BudgetMethod.ENVELOPES,
       })).tooLarge,
     ).toBe(true)
+  })
+
+  it("lists the counted envelopes: top-level ones that are not idle, live first, then archived", () => {
+    const counted = countedEnvelopes(envelopes([
+      row(food, envelope(-30, 100)),
+      row(groceries, envelope(-130, 0), food),
+      row(rent, envelope(0)),
+      row(cafes, { ...envelope(0), spent: 40 }),
+    ], [
+      { categoryId: gifts, parentId: null, envelope: envelope(30, 30) },
+      { categoryId: "019a5b0e-1af5-7f04-8ae4-b1ee5d114007", parentId: food, envelope: envelope(5) },
+    ]))
+    // Groceries and the archived child are in Food's envelope; Rent holds nothing.
+    expect(counted.map((held) => held.categoryId)).toEqual([food, cafes, gifts])
   })
 
   it("counts an envelope whose carryover was spent down to zero as on track (#619)", () => {

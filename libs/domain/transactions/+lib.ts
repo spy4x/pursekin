@@ -215,6 +215,7 @@ export type TransactionErrorCode =
   | "CATEGORY_NOT_FOUND"
   | "GROUP_NOT_FOUND"
   | "ID_ALREADY_EXISTS"
+  | "INVALID_CURSOR"
   | "INVALID_REQUEST"
   | "NO_RATE"
   | "ROLE_INSUFFICIENT"
@@ -596,6 +597,8 @@ export function assertEntryReferences(
  *   date: the stored account amount is kept, so an edit of the memo never reruns a rate (R4).
  * - Otherwise the amount is converted with the rate of the entry's date (R6) and marked
  *   converted; no rate answers `NO_RATE`, so the form asks for the account amount.
+ * - With `convert` off (an API token's write), no rate is looked up: a missing account amount is
+ *   refused instead, so a token never learns a rate from what it stores.
  */
 export async function deriveAmounts(
   fields: TransactionFields,
@@ -607,6 +610,7 @@ export async function deriveAmounts(
     >
     | null,
   lookupRate: EntryRateLookup,
+  convert = true,
 ): Promise<DerivedAmounts> {
   const sign = fields.kind === TransactionKind.EXPENSE ? -1 : 1
   const amount = sign * fields.amount
@@ -633,6 +637,13 @@ export async function deriveAmounts(
       amount,
       converted: previous.converted,
     }
+  }
+  if (!convert) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `An amount in another currency than the account's needs the account amount`,
+      { accountAmount: { code: `required` } },
+    )
   }
   const rate = await lookupRate(fields.currency, accountCurrency, fields.date)
   const result = convertAmount(fields.amount, fields.currency, accountCurrency, rate)
@@ -735,6 +746,62 @@ export class TransactionGetQuery
   implements Query<TransactionGetPayload, { transaction: Transaction }> {
   __resultType?: { transaction: Transaction }
   constructor(public data: TransactionGetPayload) {}
+}
+
+/** Where a page of entries starts: after this `date` and `id`, newest first. */
+export interface TransactionListPageKey {
+  date: string
+  id: string
+}
+
+/** The page key a list cursor carries: a calendar date and a UUID, nothing else. */
+export const transactionListPageKeySchema = type({
+  date: calendarDate,
+  id: UUID_PATTERN,
+  "+": "reject",
+})
+
+/** Which live entries a list holds. Every field left out matches every entry. */
+export interface TransactionListFilters {
+  /** The first calendar date listed, `YYYY-MM-DD`, included. */
+  from?: string
+  /** The last calendar date listed, `YYYY-MM-DD`, included. */
+  to?: string
+  accountId?: string
+  categoryId?: string
+  kind?: TransactionKind
+}
+
+export interface TransactionListPage {
+  /** At most {@link TRANSACTION_LIST_MAX}; a repository clamps a larger one. */
+  limit: number
+  after?: TransactionListPageKey
+}
+
+export interface TransactionListResult {
+  transactions: Transaction[]
+  nextPageKey: TransactionListPageKey | null
+}
+
+export interface TransactionListPayload {
+  actor: Actor
+  groupId: string
+  filters: TransactionListFilters
+  page: TransactionListPage
+}
+
+/** The largest page of entries one read returns. */
+export const TRANSACTION_LIST_MAX = 100
+
+/**
+ * A page of the household's live entries that match the filters, the newest date first and then
+ * the larger id, so entries of one day keep the order they were made in, newest first. Every
+ * member reads it; a stranger is told the household does not exist, and a period that ends before
+ * it starts is `INVALID_REQUEST`.
+ */
+export class TransactionListQuery implements Query<TransactionListPayload, TransactionListResult> {
+  __resultType?: TransactionListResult
+  constructor(public data: TransactionListPayload) {}
 }
 
 export interface TransactionListDeletedPayload {
@@ -1358,10 +1425,20 @@ interface TransactionAllowance {
   allowance: number | null
 }
 
-export interface TransactionCreateInput
-  extends TransactionInputBase, TransactionFields, TransactionAllowance {}
+/**
+ * `convert: false` for a write made with an API token: the server then looks up no rate, and an
+ * amount in another currency than the account's must state the account amount ({@link
+ * deriveAmounts}). Left out, the server converts.
+ */
+interface TransactionConversion {
+  convert?: boolean
+}
 
-export interface TransactionUpdateInput extends TransactionInputBase, TransactionFields {
+export interface TransactionCreateInput
+  extends TransactionInputBase, TransactionFields, TransactionAllowance, TransactionConversion {}
+
+export interface TransactionUpdateInput
+  extends TransactionInputBase, TransactionFields, TransactionConversion {
   expectedVersion: number
 }
 
@@ -1381,6 +1458,15 @@ export interface TransactionRestoreInput extends TransactionInputBase, Transacti
 export interface TransactionRepository {
   /** A live entry of the group; `null` for a deleted one or another group's. */
   get(groupId: string, id: string): Promise<Transaction | null>
+  /**
+   * A page of the group's live entries matching `filters`, ordered by date and then id, both
+   * descending, starting after `page.after`. `nextPageKey` is set only when another entry follows.
+   */
+  list(
+    groupId: string,
+    filters: TransactionListFilters,
+    page: TransactionListPage,
+  ): Promise<TransactionListResult>
   /**
    * The household's deleted entries, the latest deleted first, at most `limit`. The worker purges
    * an entry {@link TRANSACTION_RESTORE_DAYS} days after its delete, so every one listed can be

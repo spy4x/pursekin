@@ -11,10 +11,14 @@ import {
   summarizeLedgerDays,
   summarizeLedgerMonths,
   type Transaction,
+  TRANSACTION_LIST_MAX,
   type TransactionCreateInput,
   type TransactionDeleteInput,
   TransactionError,
   type TransactionKind,
+  type TransactionListFilters,
+  type TransactionListPage,
+  type TransactionListResult,
   type TransactionRepository,
   type TransactionRestoreInput,
   type TransactionUpdateInput,
@@ -49,6 +53,33 @@ export class MemoryTransactionRepository implements TransactionRepository {
   get(groupId: string, id: string): Promise<Transaction | null> {
     const entry = this.#find(groupId, id)
     return Promise.resolve(entry && entry.deletedAt === null ? entry : null)
+  }
+
+  /** The Postgres list's order and keyset: date, then id, both descending; live entries only. */
+  list(
+    groupId: string,
+    filters: TransactionListFilters,
+    page: TransactionListPage,
+  ): Promise<TransactionListResult> {
+    const limit = Math.max(1, Math.min(TRANSACTION_LIST_MAX, page.limit))
+    const { from, to, accountId, categoryId, kind } = filters
+    const { after } = page
+    const rows = [...this.transactions.values()]
+      .filter((entry) =>
+        entry.groupId === groupId && entry.deletedAt === null &&
+        (from === undefined || entry.date >= from) && (to === undefined || entry.date <= to) &&
+        (accountId === undefined || entry.accountId === accountId) &&
+        (categoryId === undefined || entry.categoryId === categoryId) &&
+        (kind === undefined || entry.kind === kind) &&
+        (!after || entry.date < after.date || (entry.date === after.date && entry.id < after.id))
+      )
+      .sort((a, b) => b.date.localeCompare(a.date) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+    const transactions = rows.slice(0, limit)
+    const last = transactions.at(-1)
+    return Promise.resolve({
+      transactions,
+      nextPageKey: rows.length > limit && last ? { date: last.date, id: last.id } : null,
+    })
   }
 
   listDeleted(groupId: string, limit: number): Promise<Transaction[]> {
@@ -111,6 +142,7 @@ export class MemoryTransactionRepository implements TransactionRepository {
       references.account.currency,
       null,
       this.references.rates,
+      input.convert ?? true,
     )
     if (input.allowance !== null) {
       assertRoomFor(
@@ -154,6 +186,7 @@ export class MemoryTransactionRepository implements TransactionRepository {
       references.account.currency,
       current,
       this.references.rates,
+      input.convert ?? true,
     )
     return this.#write({
       ...current,

@@ -252,6 +252,13 @@ export const budgetMovePayloadSchema = type({
   "+": "reject",
 })
 
+/** The `budget.assign.same` payload: the envelope month to fill from the month before it. */
+export const budgetAssignSamePayloadSchema = type({
+  ...groupIdField,
+  month: calendarMonth,
+  "+": "reject",
+})
+
 /** The `budget.month` payload: no month is the current one in the household's time zone. */
 export const budgetMonthPayloadSchema = type({
   ...groupIdField,
@@ -403,6 +410,24 @@ export class BudgetMoveCommand implements Command<BudgetMovePayload, { move: Bud
   constructor(public data: BudgetMovePayload) {}
 }
 
+export interface BudgetAssignSamePayload {
+  actor: Actor
+  groupId: string
+  month: string
+  requestId?: string
+  idempotencyKey?: string
+}
+
+/**
+ * Fills each envelope of an envelope month that has no assignment with last month's amount and
+ * currency; the result is the rows it wrote, none when nothing needed filling.
+ */
+export class BudgetAssignSameCommand
+  implements Command<BudgetAssignSamePayload, { budgets: Budget[] }> {
+  __resultType?: { budgets: Budget[] }
+  constructor(public data: BudgetAssignSamePayload) {}
+}
+
 export interface BudgetMonthPayload {
   actor: Actor
   groupId: string
@@ -519,14 +544,19 @@ export interface BudgetMonth {
    */
   archivedEnvelopes?: ArchivedEnvelope[]
   /**
-   * The newest of its rows' {@link BudgetRow.rateDate}, `null` when no row converted anything. The
-   * envelope screen has no rates line yet, so the envelope figures' conversions do not count here.
+   * Under envelopes only, when last month was an envelope month too: last month's assignments,
+   * each category's own row with an amount, in its own currency, so a person can assign the same.
+   */
+  lastMonthAssignments?: BudgetAssignment[]
+  /**
+   * The newest of its rows' {@link BudgetRow.rateDate}, `null` when nothing was converted. Under
+   * envelopes it also counts the envelope figures' conversions, {@link EnvelopeMonth.rateDate}.
    */
   rateDate: string | null
 }
 
 /** The latest of `dates`, ISO days, ignoring `null`; `null` when there is none. */
-function newestDate(dates: readonly (string | null)[]): string | null {
+export function newestDate(dates: readonly (string | null)[]): string | null {
   return dates.reduce<string | null>(
     (newest, date) => date !== null && (newest === null || date > newest) ? date : newest,
     null,
@@ -885,6 +915,11 @@ export interface EnvelopeMonth {
   archived: ArchivedEnvelope[]
   readyToAssign: number | null
   leftOut: string[]
+  /**
+   * The newest date of every rate the run's figures used: its months' income and spending, and
+   * each converted assignment and move; `null` when nothing was converted.
+   */
+  rateDate: string | null
 }
 
 interface EnvelopeSums {
@@ -910,7 +945,9 @@ interface EnvelopeSums {
  *
  * Every figure is in `baseCurrency`. An assignment or a move in another currency is converted at
  * its month's `rateDate`; one with no rate is left out and its currency named, never counted at a
- * rate of 1 (R8). A sum past the safe range makes every figure `null`. Integers only.
+ * rate of 1 (R8). A sum past the safe range makes every figure `null`. Integers only. `rateDate`
+ * in the result is the newest date of every rate the run used, earlier months included, since
+ * they roll into the last month's figures.
  */
 export async function envelopeMonth(
   input: {
@@ -932,19 +969,19 @@ export async function envelopeMonth(
   }
   const leftOut = new Set<string>()
   let tooLarge = false
+  let newest: string | null = null
   const toBase = async (amount: number, currency: string, rateDate: string): Promise<bigint> => {
     if (!Number.isSafeInteger(amount)) {
       tooLarge = true
       return 0n
     }
     if (currency === baseCurrency) return BigInt(amount)
-    const converted = convertMoney(
-      amount,
-      currency,
-      baseCurrency,
-      await rate(currency, baseCurrency, rateDate),
-    )
-    if (converted.ok) return BigInt(converted.value)
+    const used = await rate(currency, baseCurrency, rateDate)
+    const converted = convertMoney(amount, currency, baseCurrency, used)
+    if (converted.ok) {
+      newest = newestDate([newest, used?.date ?? null])
+      return BigInt(converted.value)
+    }
     if (converted.error === "unsafe") tooLarge = true
     else leftOut.add(currency)
     return 0n
@@ -957,6 +994,7 @@ export async function envelopeMonth(
   for (const { month, ledger, rateDate } of input.months) {
     if (ledger.tooLarge || ledger.income === null) tooLarge = true
     for (const code of ledger.leftOut) leftOut.add(code)
+    newest = newestDate([newest, ledger.incomeRateDate, ledger.spendingRateDate])
     const ledgerSpent = new Map(
       ledger.categories.map((entry) => [entry.categoryId, BigInt(entry.spending)]),
     )
@@ -1023,6 +1061,7 @@ export async function envelopeMonth(
     archived,
     readyToAssign: safe(readyToAssign),
     leftOut: [...leftOut].sort(),
+    rateDate: newest,
   }
 }
 // #endregion Month
@@ -1161,6 +1200,20 @@ export function topLevelEnvelopes(
 }
 
 /**
+ * The envelopes an envelope month's budgets are: its {@link topLevelEnvelopes} that hold or moved
+ * money this month, or were spent from. One that is idle, every figure 0, is not a budget. The
+ * overview's sentence counts these and its card draws these, so both describe the same envelopes.
+ */
+export function countedEnvelopes(
+  month: BudgetMonth,
+): { categoryId: string; envelope: BudgetEnvelope }[] {
+  return topLevelEnvelopes(month).filter(({ envelope }) => {
+    const { assigned, movedIn, movedOut, spent, available } = envelope
+    return [assigned, movedIn, movedOut, spent, available].some((figure) => figure !== 0)
+  })
+}
+
+/**
  * How `month`'s budgets stand. Under monthly limits a budget is a category's own limit: a parent
  * whose limit is its children's sum is not counted again, as its children are. It is over when its
  * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
@@ -1177,11 +1230,7 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
   let total = 0
   let tooLarge = false
   if (month.method === BudgetMethod.ENVELOPES) {
-    for (const { categoryId, envelope } of topLevelEnvelopes(month)) {
-      const { assigned, movedIn, movedOut, spent, available } = envelope
-      const idle = assigned === 0 && movedIn === 0 && movedOut === 0 && spent === 0 &&
-        available === 0
-      if (idle) continue
+    for (const { categoryId, envelope: { available } } of countedEnvelopes(month)) {
       total++
       if (available === null) tooLarge = true
       else if (available < 0) {
@@ -1259,6 +1308,13 @@ export interface BudgetMoveInput {
   requestId?: string
 }
 
+export interface BudgetAssignSameInput {
+  groupId: string
+  /** The envelope month to fill, `YYYY-MM`; the month before it is an envelope month too. */
+  month: string
+  requestId?: string
+}
+
 /**
  * Where budgets are kept. Each write checks the actor's role again on the locked membership row
  * (`lockActorRole`), checks what it names inside the household under that lock, writes and
@@ -1281,6 +1337,13 @@ export interface BudgetRepository {
    * nothing; the same id with other fields, or another household's, is `ID_ALREADY_EXISTS`.
    */
   move(input: BudgetMoveInput, actorId: number): Promise<BudgetMove>
+  /**
+   * Gives each live expense category with an amount in the month before `input.month` and none in
+   * `input.month` (no row, or a removal's) last month's amount and currency, an editor or above
+   * only. Returns the rows written, each with its change recorded as a set does; none needing it
+   * writes and records nothing, so a second run changes nothing.
+   */
+  assignSame(input: BudgetAssignSameInput, actorId: number): Promise<Budget[]>
   /** The household's method rows at or before `month` (`YYYY-MM`), oldest first. */
   methodsUpTo(groupId: string, month: string): Promise<BudgetMethodSetting[]>
   /** The budget rows with an amount whose month is from `from` to `to` (`YYYY-MM`), exactly. */

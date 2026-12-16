@@ -49,6 +49,7 @@ import {
   createImportOptionsHandler,
   createImportUndoHandler,
   type ImportHandlerDependencies,
+  importReadLimit,
 } from "../../apps/api/features/imports/handlers.ts"
 import { Hono } from "hono"
 import type { APIContext } from "../../apps/api/_types.ts"
@@ -87,6 +88,7 @@ function handlers(sql: postgres.Sql) {
       `)[0]?.role ?? null,
     imports: new PostgresImportRepository(sql, KINDS),
     kinds: KINDS,
+    readLimit: importReadLimit(),
   }
   return {
     create: createImportCreateHandler(dependencies),
@@ -1772,6 +1774,7 @@ function route(sql: postgres.Sql, userId: number) {
       check: api.check,
       commit: api.commit,
       undo: api.undo,
+      cancel: () => Promise.reject(new Error(`not used`)),
       options: () => Promise.reject(new Error(`not used`)),
     }),
   )

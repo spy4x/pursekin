@@ -16,6 +16,8 @@ test("a visitor without JavaScript reads what Pursekin is on the home page and s
   // A fresh address each run: the per-address limit allows three confirm mails an hour.
   const email = `mpa-site-${uuidV7().slice(-8)}@example.com`
   await page.locator("[data-e2e=home-subscribe-email]").fill(email)
+  // The API mails only for a form opened at least two seconds before its post.
+  await page.waitForTimeout(2_000)
   await page.locator("[data-e2e=home-subscribe-submit]").click()
   // The website answered the post with a redirect, so a reload asks for no second mail.
   await expect(page).toHaveURL("/subscribe?state=sent")

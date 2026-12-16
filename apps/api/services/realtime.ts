@@ -364,6 +364,7 @@ const IMPORT_ERROR_CODES: Record<
   IMPORT_REFUSED: "bad_request",
   FILE_TOO_LARGE: "bad_request",
   VERSION_CONFLICT: "conflict",
+  IMPORT_BUSY: "conflict",
   ROLE_INSUFFICIENT: "forbidden",
 }
 
@@ -426,6 +427,7 @@ const TRANSACTION_ERROR_CODES: Record<
   CATEGORY_NOT_FOUND: "not_found",
   GROUP_NOT_FOUND: "not_found",
   ID_ALREADY_EXISTS: "conflict",
+  INVALID_CURSOR: "bad_request",
   INVALID_REQUEST: "bad_request",
   NO_RATE: "conflict",
   ROLE_INSUFFICIENT: "forbidden",
@@ -440,6 +442,7 @@ const TRANSFER_ERROR_CODES: Record<
   ACCOUNT_NOT_FOUND: "not_found",
   GROUP_NOT_FOUND: "not_found",
   ID_ALREADY_EXISTS: "conflict",
+  INVALID_CURSOR: "bad_request",
   INVALID_REQUEST: "bad_request",
   NO_RATE: "conflict",
   ROLE_INSUFFICIENT: "forbidden",

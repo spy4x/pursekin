@@ -99,12 +99,12 @@ the host with it.
   is already pushed goes into `.gitleaksignore` instead, as the fingerprint gitleaks prints, under
   a `#` comment that says why it is no secret. A real secret is revoked first: removing it from
   the history does not help once it is public.
-- `integration` runs `deno task test:integration --parallel`, four test files at a time, against a throw-away `postgres:18.6-alpine`
+- `integration` runs `deno task test:integration --parallel`, four test files at a time, against a throw-away `postgres:19.0-alpine`
   service (user `tester`, password `ci-throwaway`, database `template_test`, reachable as host
   `postgres`) and a `valkey/valkey:8.1` service (password `ci-throwaway`, host `valkey`). It waits
   over TCP for both servers, see docs/handoff.md trap 3. The Postgres service runs with `fsync`,
   `synchronous_commit` and `full_page_writes` off: its data is thrown away with the run.
-- `backup-restore` runs `infra/backup/restore.test.sh` in the `postgres:18.6` image against the same
+- `backup-restore` runs `infra/backup/restore.test.sh` in the `postgres:19.0` image against the same
   Postgres service: it backs a database up with restic, restores it into an empty one and compares
   them (docs/backups.md).
 - `browser` runs three checks, one after another:
@@ -116,7 +116,9 @@ the host with it.
   100 for accessibility, best practices and SEO in Lighthouse mobile. The pages are listed in
   `apps/mpa/lighthouse/lighthouserc.json`, and the nightly run and a tag measure each three times. A
   pull request measures only the pages in `apps/mpa/lighthouse/quick.ts`, one run each
-  (`LIGHTHOUSE_PAGES=quick`), against the same scores. It starts when `ready` and `browser` have
+  (`LIGHTHOUSE_PAGES=quick`), against the same scores. The full run first waits up to 8 minutes
+  for the host's 1-minute load to fall below its thread count (`apps/mpa/lighthouse/quiet.ts`),
+  then measures either way, and every run prints the load when it ends. It starts when `ready` and `browser` have
   ended, and the e2e steps wait for it, so nothing else of `ci-browser.yml` runs beside it. The nightly run and a tag
   always run it, and a push to `main` never. A pull request runs it only when it changes a file the website is built from: the
   `path` list of the step in `ci-browser.yml` (`apps/mpa`, `libs/ui`, `libs/domain`, the `libs/server`
@@ -159,6 +161,10 @@ the host with it.
   `e2e-smoke` keeps its keys in a scratch folder (`VAPID_KEYS_PATH`) and uses `valkey-smoke`, so
   neither worker takes the other's jobs. `ci.yml`'s steps, and each shard of `e2e-full`, have a
   checkout and services of their own, so they never meet.
+- When a step fails, Woodpecker's pipeline view marks the services (`postgres`, `valkey`,
+  `valkey-smoke`) failed or killed too, because the run stops them. The cause is the first failed
+  step that is not a service. A tool that reports a red pipeline should leave out the steps whose
+  `type` is `service` in Woodpecker's API.
 - Both steps stop after that many failed tests. With sign-in broken every test fails, each after
   30 s, and a step would otherwise run into the script's limit of 25 minutes.
 - A failed test is not retried: one failure fails the step, so a test that fails every second run
@@ -293,9 +299,9 @@ Deno image by tag and digest: update both. Keep them equal to `DENO_VERSION` in 
 ## Running the steps locally
 
 ```bash
-# The checks, the integration tests (recipe in docs/handoff.md) and the smoke set
+# The checks, the integration tests on a Postgres and Valkey of their own, and the smoke set
 deno task check
-deno task test:integration
+deno task test:integration:throwaway
 deno task e2e:local --smoke
 # The secrets scan of your branch
 gitleaks git . --redact --log-opts=origin/main..HEAD

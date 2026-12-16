@@ -26,7 +26,7 @@ import {
 } from "@domain/accounts"
 import { amountDecimals, COINS, isCoin } from "@domain/money"
 import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
-import { type AccountRow, BalanceTooLarge, kindOptions } from "./account-parts.tsx"
+import { type AccountRow, BalanceTooLarge, kindName, kindOptions } from "./account-parts.tsx"
 import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
 import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
@@ -172,9 +172,12 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   const { locale } = useFormat()
   /** Says why a currency change emptied the starting balance, until the person types one. */
   const [cleared, setCleared] = useState<string | null>(null)
+  /** Says what a kind switch emptied, until the person chooses a currency or switches again. */
+  const [kindCleared, setKindCleared] = useState<string | null>(null)
   function changeCurrency(currency: string | null): void {
     const { startingBalance: amount, currency: from } = value
     const kept = balanceInCurrency(amount, from, currency)
+    setKindCleared(null)
     setCleared(
       kept === undefined && amount !== null && from !== null && currency !== null
         ? t.t(`AccountEditor.amountCleared`, {
@@ -187,13 +190,29 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   }
   /** A kind the chosen currency does not fit (a coin on a bank account) empties the currency. */
   function changeKind(kind: AccountKind): void {
-    const fits = value.currency === null ||
-      isCoin(value.currency) === (kind === AccountKind.CRYPTO)
+    const { startingBalance: amount, currency } = value
+    const fits = currency === null || isCoin(currency) === (kind === AccountKind.CRYPTO)
     setCleared(null)
+    setKindCleared(
+      fits ? null : amount === null || amount === 0
+        ? t.t(`AccountEditor.kindClearedCurrency`, {
+          kind: kindName(t, kind),
+          currency: isolate(currency),
+        })
+        : t.t(`AccountEditor.kindClearedAmount`, {
+          kind: kindName(t, kind),
+          currency: isolate(currency),
+          amount: isolate(
+            formatMoney(amount, currency, locale, { decimals: amountDecimals(currency) }),
+          ),
+        }),
+    )
     onChange?.(
       fits ? { ...value, kind } : { ...value, kind, currency: null, startingBalance: null },
     )
   }
+  // The server's error wins over the notice a kind switch left.
+  const currencyError = messageText(t, errors.currency) ?? kindCleared
   const showFooter = canWrite && (account === null || props.dirty)
   // The saved kind decides, not the draft: a kind changed in the form is not saved yet.
   const valued = account !== null && isValuedKind(account.kind)
@@ -374,17 +393,26 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
               <Field
                 id="account-currency"
                 label={t.t(`AccountEditor.currency`)}
-                error={messageText(t, errors.currency)}
+                error={currencyError}
                 required
               >
-                <div data-e2e="account-currency-field">
-                  <CurrencyField
-                    value={value.currency}
-                    onChange={changeCurrency}
-                    options={options}
-                    recent={props.recentCurrencies}
-                  />
-                </div>
+                {
+                  /* The wiring goes to the search input itself, not the test hook around it, so a
+                    screen reader hears the message on the input. */
+                }
+                {(wiring) => (
+                  <div data-e2e="account-currency-field">
+                    <CurrencyField
+                      id={wiring.id}
+                      aria-describedby={wiring["aria-describedby"]}
+                      aria-invalid={currencyError !== null}
+                      value={value.currency}
+                      onChange={changeCurrency}
+                      options={options}
+                      recent={props.recentCurrencies}
+                    />
+                  </div>
+                )}
               </Field>
               {/* The test hook stays outside Field, which would wire a wrapper instead of the input. */}
               {startingField && (
@@ -422,6 +450,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
                         max={ACCOUNT_AMOUNT_MAX}
                         placeholder="0"
                         invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                        tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                         rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}
                         decimalsMessage={(decimals) =>
                           decimals === 0

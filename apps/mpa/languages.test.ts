@@ -9,6 +9,7 @@ import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { localePath, pathLanguage, segmentLanguage, SITE_LANGUAGES } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
+import { catalogPrice } from "./components/catalog.tsx"
 
 const config: MpaConfig = {
   apiUrl: "http://api:8000",
@@ -231,6 +232,11 @@ describe("a page's head in each language", () => {
 
     expect(h1).toBe(`4 US$ al mes para todo tu hogar`)
     expect(html).toContain(`o 40 US$ al año: 2 meses gratis`)
+  })
+
+  it("ends only a right-to-left catalog price with a left-to-right mark", () => {
+    expect(catalogPrice(8000, `EUR`, `de`, { decimals: 0 })).toBe(`8.000 €`)
+    expect(catalogPrice(8000, `EUR`, `ar`, { decimals: 0 })).toBe(`‏8,000 €‎`)
   })
 
   it("keeps a legal page English at a translated address, says so, and names no alternates", async () => {

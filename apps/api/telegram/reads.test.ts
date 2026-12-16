@@ -428,6 +428,23 @@ describe(`/balance in the Telegram bot`, () => {
     expect(reported).toContain(german)
   })
 
+  it(`splits the total into assets and debts right under it when the household owes something`, async () => {
+    const bot = readBot({
+      accounts: [
+        cash(),
+        account(`Loan`, `USD`, { kind: AccountKind.LIABILITY, startingBalance: -4_000 }),
+      ],
+    })
+
+    const lines = (await bot.ask(`/balance`)).split(`\n`)
+
+    expect(lines.slice(0, 3)).toEqual([
+      iso(`Home`),
+      `Net worth: ${usd(6_000)}`,
+      EN.t(`AccountsTotal.split`, { assets: usd(10_000), debts: usd(4_000) }),
+    ])
+  })
+
   it(`says the household has no account when it has none`, async () => {
     const bot = readBot()
 

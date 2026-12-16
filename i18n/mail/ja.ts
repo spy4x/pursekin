@@ -152,6 +152,7 @@ export default {
   "StarterCategory.salary": "給与",
   "StarterCategory.interest": "利息",
   "StarterCategory.otherIncome": "その他の収入",
+  "SubscriberIssue.inShort": "要点",
   "WeeklyDigestMail.subject": "今週のグループの動き",
   "WeeklyDigestMail.intro":
     "前回のまとめ以降に、{host}のあなたのグループでほかのメンバーが行ったことです。",

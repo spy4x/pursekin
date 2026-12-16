@@ -323,7 +323,8 @@ function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
   )
 }
 
-function Newsletter(): JSX.Element {
+/** `ticket` is the page view's `State.formTicket`: the API mails only for a form that carries one. */
+function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <Band tone="alt" id="newsletter" labelledBy="newsletter-title" width="3xl">
@@ -342,6 +343,7 @@ function Newsletter(): JSX.Element {
         >
           {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
           <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
+          {ticket && <input type="hidden" name="ticket" value={ticket} />}
           <label for="home-email" class="text-sm font-medium">{t.t(`NewsletterForm.email`)}</label>
           <div class="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -414,7 +416,7 @@ export default define.page(function Home({ state }) {
       <Who />
       <Ways newsletter={newsletter} />
       <Questions />
-      {newsletter && <Newsletter />}
+      {newsletter && <Newsletter ticket={state.formTicket} />}
     </SiteFrame>
   )
 })

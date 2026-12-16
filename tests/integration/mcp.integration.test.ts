@@ -12,6 +12,8 @@ import { NoteCreateCommand, NoteGetQuery, NoteListQuery, NoteUpdateCommand } fro
 import { PostgresGroupRepository } from "@server/groups/postgres-group-repository.ts"
 import { PostgresNoteRepository } from "@server/notes/postgres-note-repository.ts"
 import { createNoteListCursor } from "@server/notes/note-list-cursor.ts"
+import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
+import { createTransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
 import { createSignIn } from "../../apps/api/services/sign-in.ts"
@@ -42,7 +44,7 @@ import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
  * assistant with a token can reach, and what it is refused. The setup is the one of
  * `api-tokens.integration.test.ts`, without the routes these tests do not call.
  *
- * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md). It fails when
+ * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (`test:integration:throwaway`). It fails when
  * they are missing rather than skipping.
  */
 
@@ -123,6 +125,8 @@ async function buildApp(sql: postgres.Sql, notes: NotesSetup = NOTES_ON) {
   const resources = createTokenApiResources({
     notes,
     noteListCursor: await createNoteListCursor(COOKIE_SECRET),
+    transactionListCursor: await createTransactionListCursor(COOKIE_SECRET),
+    transferListCursor: await createTransferListCursor(COOKIE_SECRET),
   })
   const sessionGate = createSessionGate([], tokenMessagesOf(resources))
   const commands = new CommandBus()

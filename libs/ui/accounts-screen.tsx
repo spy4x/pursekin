@@ -17,6 +17,7 @@ import {
   isValuedKind,
 } from "@domain/accounts"
 import { amountDecimals } from "@domain/money"
+import { formatMoney } from "@spy4x/platform/universal/money-core"
 import {
   ListCard,
   ListEmpty,
@@ -327,6 +328,17 @@ function Trash(props: Listed & { rows: readonly AccountRow[] }): JSX.Element {
 }
 
 /**
+ * Whether the row's balance, drawn the way {@link MoneyDisplay} draws it, already names the
+ * currency's code ("BTC 0.50000000", "CHF 12.34" in English), so the code beside it would repeat.
+ */
+function balanceShowsCode(account: AccountRow, locale: string): boolean {
+  return account.balance !== null &&
+    formatMoney(account.balance, account.currency, locale, {
+      decimals: amountDecimals(account.currency),
+    }).includes(account.currency)
+}
+
+/**
  * One account: its kind's icon, its name (a link to the editor for an editor), the currency code
  * with the badges, and the balance. At 390 px the code and the badges drop to a meta line under
  * the name, which wraps to two lines, so neither the name nor the balance is cut to one word.
@@ -341,7 +353,8 @@ function Row(
   // An archived account reads as set aside by its badge and a muted name, never by fading the row:
   // the muted token keeps the text at the house contrast, which opacity would drop below 4.5:1.
   const muted = account.archived ? "text-muted" : ""
-  const valueDate = valueDateLine(t, useFormat(), account)
+  const format = useFormat()
+  const valueDate = valueDateLine(t, format, account)
   return (
     <li
       class="flex min-h-14 items-center gap-3 px-4 py-3 sm:px-6"
@@ -385,13 +398,15 @@ function Row(
           class="flex flex-wrap items-center gap-2 sm:ms-auto sm:shrink-0"
           data-e2e="account-meta"
         >
-          <span
-            class="text-sm text-muted sm:order-last"
-            translate={false}
-            data-e2e="account-currency"
-          >
-            {account.currency}
-          </span>
+          {!balanceShowsCode(account, format.locale) && (
+            <span
+              class="text-sm text-muted sm:order-last"
+              translate={false}
+              data-e2e="account-currency"
+            >
+              {account.currency}
+            </span>
+          )}
           {account.isDefault && (
             <Badge text={t.t(`Accounts.defaultBadge`)} color="blue" type="outline" />
           )}

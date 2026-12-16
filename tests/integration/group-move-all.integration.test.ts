@@ -7,6 +7,8 @@ import { PostgresGroupDataMover } from "@server/groups/postgres-group-data-mover
 import type { MovableAggregate } from "@server/groups/movable.ts"
 import { noteMovable } from "@server/notes/note-movable.ts"
 import { PostgresNoteRepository } from "@server/notes/postgres-note-repository.ts"
+import { noteAttachmentKind } from "@server/notes/attachment-kind.ts"
+import { PostgresAttachmentRepository } from "@server/attachments/postgres-attachment-repository.ts"
 import { TAG_MAX_PER_GROUP } from "@domain/tags"
 import { ACCOUNT_MAX_PER_GROUP } from "@domain/accounts"
 import { GOAL_MAX_PER_GROUP } from "@domain/goals"
@@ -18,7 +20,8 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 /**
  * Moving all of a group's data against a real Postgres: one transaction, rights in both groups on
  * locked rows, one change and one audit event per group, the target's cap, and nothing moved when
- * anything fails halfway. Needs `DB_*` (recipe in docs/handoff.md); it fails when they are missing.
+ * anything fails halfway. Needs `DB_*` (`test:integration:throwaway`); it fails when they are
+ * missing.
  */
 
 const NO_CAP = { maxNotes: null }
@@ -536,6 +539,78 @@ Deno.test("moving all of a group's data", async (t) => {
 
         expect(fits.moved).toBe(2)
         expect(await notes.count(to)).toBe(3)
+      },
+    )
+
+    await t.step(
+      "refuses moving all data when attachments would take the target over its file or byte cap (#1605)",
+      async () => {
+        const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+        const attachments = new PostgresAttachmentRepository(sql, noteAttachmentKind, [
+          noteAttachmentKind,
+        ])
+        const { owner, editor, from, to, ids, notes } = await seed(sql, ["a"])
+        const targetNote = (await notes.create(
+          { groupId: to, id: uuidV7(), title: "x", body: "" },
+          owner,
+          null,
+        )).note
+        const tagId = await insertTag(sql, from, "Work", editor)
+        const addFile = (groupId: string, recordId: string, size: number) => {
+          const id = uuidV7()
+          return attachments.add(
+            groupId,
+            {
+              id,
+              recordId,
+              userId: editor,
+              stagingKey: `uploads/tmp/${id}`,
+              name: `scan.pdf`,
+              contentType: `application/pdf`,
+              size,
+            },
+            `attachments/${id}`,
+            { maxFiles: null, maxBytes: null, maxPerRecord: 10 },
+            editor,
+          )
+        }
+        await addFile(from, ids[0], 150)
+        await addFile(to, targetNote.id, 100)
+        const input = { fromGroupId: from, toGroupId: to }
+
+        const overFiles = await refusal(
+          app.moveAll(input, editor, { maxNotes: null, maxAttachments: 1, storageBytes: null }),
+        )
+        expect(overFiles).toMatchObject({
+          code: "PLAN_LIMIT_REACHED",
+          entitlement: "maxAttachments",
+          limit: 1,
+          canUpgrade: false,
+        })
+        expect(await notes.count(from)).toBe(1)
+        expect((await tagsOf(sql, from)).map((tag) => tag.id)).toEqual([tagId])
+        expect(await eventKinds(sql, "audit_events", from)).toEqual([])
+
+        const overBytes = await refusal(
+          app.moveAll(input, owner, { maxNotes: null, maxAttachments: null, storageBytes: 200 }),
+        )
+        expect(overBytes).toMatchObject({
+          code: "PLAN_LIMIT_REACHED",
+          entitlement: "storageBytes",
+          limit: 200,
+          canUpgrade: true,
+        })
+        expect(await notes.count(from)).toBe(1)
+        expect((await tagsOf(sql, from)).map((tag) => tag.id)).toEqual([tagId])
+
+        const fits = await app.moveAll(input, editor, {
+          maxNotes: null,
+          maxAttachments: 2,
+          storageBytes: 250,
+        })
+        expect(fits.counts).toMatchObject({ tags: 1, notes: 1 })
+        expect(await attachments.usage(to)).toEqual({ files: 2, bytes: 250 })
+        expect(await attachments.usage(from)).toEqual({ files: 0, bytes: 0 })
       },
     )
 

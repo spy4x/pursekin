@@ -67,7 +67,8 @@ export const subscribeHandlers = define.handlers({
   GET(ctx) {
     if (!ctx.state.newsletter) return renderOff(ctx, FORM_ACTIONS.subscribe, subscribeHead)
     const sent = ctx.url.searchParams.get("state") === "sent"
-    return renderSubscribe(ctx, { email: "", sent, error: null, status: 200 })
+    const ticket = ctx.state.formTicket
+    return renderSubscribe(ctx, { email: "", sent, error: null, status: 200, ticket })
   },
   async POST(ctx) {
     if (!ctx.state.newsletter) return renderOff(ctx, FORM_ACTIONS.subscribe, subscribeHead)
@@ -79,6 +80,8 @@ export const subscribeHandlers = define.handlers({
     }
     return renderSubscribe(ctx, {
       email: body.email,
+      // The posted ticket, already aged: a retry right away still counts as a person's.
+      ticket: body.ticket,
       sent: false,
       error: errorMessage(answer, t.t(SUBSCRIBE_FAILURES.subscribe)),
       status: answer.status,
@@ -118,7 +121,7 @@ function NewsletterBand(
 
 function renderSubscribe(
   ctx: Context<State>,
-  page: PageStatus & { email: string; sent: boolean; error: string | null },
+  page: PageStatus & { email: string; sent: boolean; error: string | null; ticket?: string },
 ): Response | Promise<Response> {
   const { t, href } = speech(ctx)
   return ctx.render(
@@ -157,6 +160,7 @@ function renderSubscribe(
                 pending={false}
                 localize={href}
                 language={ctx.state.language}
+                ticket={page.ticket}
               />
             </div>
             {page.sent && <AnalyticsView name="newsletter-sent" />}

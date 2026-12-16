@@ -4,7 +4,7 @@ import { type Command, CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { AccessError, type Actor, UserMFAStatus } from "@domain/identity"
 import { ApiTokenError } from "@domain/api-tokens"
-import { NoteListQuery } from "@domain/notes"
+import { NoteListQuery, NoteLocateQuery, NoteMoveCommand } from "@domain/notes"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { NOTE_TOKEN_MESSAGES } from "../features/notes/token-resource.ts"
 import { createTokenApiResources } from "../features/token-api-resources.ts"
@@ -216,12 +216,18 @@ describe("createSessionGate with an API token", () => {
     expect(handled).toEqual([])
   })
 
-  it("names only note reads, creation and update for tokens in the notes' resource", () => {
+  it("names the note reads as READ and the note writes as WRITE in the notes' resource", () => {
     expect([...NOTE_TOKEN_MESSAGES].map(([message, need]) => [message.name, need])).toEqual([
       ["NoteListQuery", TokenNeed.READ],
       ["NoteGetQuery", TokenNeed.READ],
+      ["NoteSearchQuery", TokenNeed.READ],
+      ["NoteTotalWidgetQuery", TokenNeed.READ],
+      ["NoteAddedWidgetQuery", TokenNeed.READ],
+      ["NoteSeriesWidgetQuery", TokenNeed.READ],
       ["NoteCreateCommand", TokenNeed.WRITE],
       ["NoteUpdateCommand", TokenNeed.WRITE],
+      ["NoteDeleteCommand", TokenNeed.WRITE],
+      ["NoteRestoreCommand", TokenNeed.WRITE],
     ])
   })
 })
@@ -230,7 +236,12 @@ describe("the app's session gate", () => {
   /** A token's NoteListQuery through the gate built from the resource list for `notes`. */
   async function listNotes(notes: NotesSetup): Promise<string> {
     const queryBus = new QueryBus()
-    const resources = createTokenApiResources({ notes, noteListCursor: cursor })
+    const resources = createTokenApiResources({
+      notes,
+      noteListCursor: cursor,
+      transactionListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+      transferListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+    })
     queryBus.use(createSessionGate([], tokenMessagesOf(resources)))
     queryBus.register(NoteListQuery, () => Promise.resolve({ notes: [] } as never))
     try {
@@ -254,6 +265,29 @@ describe("the app's session gate", () => {
 
   it("refuses a token's NoteListQuery with TOKEN_SCOPE while the notes are off", async () => {
     expect(await listNotes(NOTES_OFF)).toBe("TOKEN_SCOPE")
+  })
+
+  it("refuses a read-write token's NoteMoveCommand and NoteLocateQuery with TOKEN_SCOPE", async () => {
+    const bus = new CommandBus()
+    const resources = createTokenApiResources({
+      notes: NOTES_ON,
+      noteListCursor: cursor,
+      transactionListCursor: cursor,
+      transferListCursor: cursor,
+    })
+    bus.use(createSessionGate([], tokenMessagesOf(resources)))
+    const handled: string[] = []
+    bus.register(NoteMoveCommand, () => (handled.push("move"), Promise.resolve({} as never)))
+    bus.register(NoteLocateQuery, () => (handled.push("locate"), Promise.resolve({} as never)))
+    const actor = tokenActor(true)
+    const move = new NoteMoveCommand(
+      { actor, groupId: TOKEN_GROUP, toGroupId: OTHER_GROUP, noteIds: [] } as never,
+    )
+    const locate = new NoteLocateQuery({ actor, id: TOKEN_GROUP })
+
+    expect(await scopeRefusal(bus.execute(move))).toBe("TOKEN_SCOPE")
+    expect(await scopeRefusal(bus.execute(locate))).toBe("TOKEN_SCOPE")
+    expect(handled).toEqual([])
   })
 })
 

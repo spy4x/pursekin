@@ -158,12 +158,14 @@ describe("OfflineStatus, a household's entries and transfers", () => {
 
     await mountStrip(storage)
 
-    const messages = [...root!.querySelectorAll("[data-e2e=conflict-message]")]
-      .map((message) => message.textContent)
-    expect(messages).toEqual(["Someone changed this transfer while you were offline."])
-    expect(text()).toContain("1 change needs your choice")
-    expect(text()).toContain("Rent pot")
-    expect(text()).not.toContain("Savings")
+    await eventually(() => {
+      const messages = [...root!.querySelectorAll("[data-e2e=conflict-message]")]
+        .map((message) => message.textContent)
+      expect(messages).toEqual(["Someone changed this transfer while you were offline."])
+      expect(text()).toContain("1 change needs your choice")
+      expect(text()).toContain("Rent pot")
+      expect(text()).not.toContain("Savings")
+    })
   })
 
   it("hides itself when the only conflict is a transfer whose account was deleted", async () => {
@@ -247,13 +249,15 @@ describe("OfflineStatus, a household's entries and transfers", () => {
 
     await mountStrip(storage)
 
-    const messages = [...root!.querySelectorAll("[data-e2e=conflict-message]")]
-      .map((message) => message.textContent)
-    expect(messages).toEqual(["Someone changed this transaction while you were offline."])
-    expect(text()).toContain("1 change needs your choice")
-    expect(text()).toContain("Coffee")
-    expect(text()).not.toContain("Market stall")
-    expect(text()).not.toContain("Flowers")
+    await eventually(() => {
+      const messages = [...root!.querySelectorAll("[data-e2e=conflict-message]")]
+        .map((message) => message.textContent)
+      expect(messages).toEqual(["Someone changed this transaction while you were offline."])
+      expect(text()).toContain("1 change needs your choice")
+      expect(text()).toContain("Coffee")
+      expect(text()).not.toContain("Market stall")
+      expect(text()).not.toContain("Flowers")
+    })
   })
 
   it("hides itself when the only conflicts are entries refused for a deleted account or category", async () => {

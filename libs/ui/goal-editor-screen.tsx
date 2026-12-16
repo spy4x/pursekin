@@ -115,6 +115,7 @@ function Editor(props: Shown): JSX.Element {
   /** The words a money field says when its text is not an amount of this currency. */
   const amountMessages = {
     invalidMessage: t.t(`AccountEditor.amountInvalid`),
+    tooLargeMessage: t.t(`AccountEditor.amountTooLarge`),
     rangeMessage: () => t.t(`AccountEditor.amountTooLarge`),
     decimalsMessage: (count: number) =>
       count === 0

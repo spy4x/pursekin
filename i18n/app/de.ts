@@ -397,8 +397,8 @@ export default {
   "Import.readFailed": "Diese Datei konnte nicht gelesen werden",
   "Import.chooseAnother": "Andere Datei auswählen",
   "Import.needsInput": "Diese Datei braucht noch etwas von dir",
-  "Import.needsInputCode":
-    "Die Datei kann erst gelesen werden, wenn du antwortest. Grund: {reason}",
+  "Import.needsInputNoForm":
+    "Diese Datei lässt sich hier nicht lesen. Wähle eine andere Datei aus.",
   "Import.readAgain": "Erneut lesen",
   "Import.readingAgain": "Wird erneut gelesen…",
   "Import.match": "Spalten zuordnen",
@@ -408,6 +408,7 @@ export default {
   },
   "Import.further": "Weiter unten in der Datei",
   "Import.line": "Zeile",
+  "Import.emptyCell": "Leer",
   "Import.problem": "Problem",
   "Import.more": {
     "one": "und {count} weitere",
@@ -450,6 +451,12 @@ export default {
   "Import.undo": "Import rückgängig machen",
   "Import.undoing": "Wird rückgängig gemacht…",
   "Import.cancel": "Abbrechen",
+  "Import.cancelImport": "Import abbrechen",
+  "Import.cancelling": "Wird abgebrochen…",
+  "Import.cancelTitle": "Diesen Import abbrechen?",
+  "Import.cancelText":
+    "Die Datei und ihre Vorschau werden gelöscht. Daraus wurde nichts gespeichert.",
+  "Import.cancelKeep": "Behalten",
   "Import.undone": "Import rückgängig gemacht",
   "Import.gone": "Diesen Import gibt es nicht mehr",
   "Import.goneText": "Eine Datei, die nie importiert wurde, wird nach einem Tag entfernt.",
@@ -759,10 +766,13 @@ export default {
     "{notes} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.doneWithTags":
     "{notes} und {tags} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.doneUnnamed":
+    "{notes} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.doneWithTagsUnnamed":
+    "{notes} und {tags} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.keep": "Gruppe behalten",
   "GroupMoveAll.delete": "„{name}“ löschen …",
   "GroupMoveAll.failed": "Die Daten konnten nicht verschoben werden",
-  "GroupMoveAll.otherGroup": "die andere Gruppe",
   "GroupPicker.label": "Gruppe: {name}",
   "GroupPicker.choose": "Gruppe auswählen",
   "GroupPicker.tip": "{name} · {role}",
@@ -991,10 +1001,13 @@ export default {
   "NotificationsScreen.roleOwner": "Du bist jetzt Inhaber von „<group>{group}</group>“.",
   "NotificationsScreen.roleMember": "Du bist jetzt Mitglied in „<group>{group}</group>“.",
   "NotificationsScreen.invited": "Du wurdest in „<group>{group}</group>“ eingeladen.",
+  "NotificationsScreen.invitedUnnamed": "Du wurdest in eine Gruppe eingeladen.",
   "NotificationsScreen.roleChanged": "Deine Rolle in „<group>{group}</group>“ hat sich geändert.",
+  "NotificationsScreen.roleChangedUnnamed": "Deine Rolle in einer Gruppe hat sich geändert.",
   "NotificationsScreen.removed": "Du wurdest aus „<group>{group}</group>“ entfernt.",
+  "NotificationsScreen.removedUnnamed": "Du wurdest aus einer Gruppe entfernt.",
   "NotificationsScreen.owned": "„<group>{group}</group>“ gehört jetzt dir.",
-  "NotificationsScreen.someGroup": "eine Gruppe",
+  "NotificationsScreen.ownedUnnamed": "Dir gehört jetzt eine Gruppe.",
   "NotificationsScreen.reminderFirstNote":
     "Behalte die Notiz, die du gerade geschrieben hast. Noch liegt sie nur in diesem Browser. Füge eine Anmeldemethode hinzu, um sie auf jedem Gerät zu öffnen.",
   "NotificationsScreen.reminderThirdVisit":
@@ -1709,9 +1722,10 @@ export default {
   "ProfileNotifications.emptyTitle": "Noch keine Geräte",
   "ProfileNotifications.emptyText":
     "Füge diesen Browser hinzu, um hier Benachrichtigungen zu bekommen.",
-  "ProfileNotifications.device": "Gerät {id}",
+  "ProfileNotifications.unknownDevice": "Unbekanntes Gerät",
+  "ProfileNotifications.thisDevice": "Dieses Gerät",
   "ProfileNotifications.added": "Hinzugefügt am {date}",
-  "ProfileNotifications.remove": "Entfernen<hidden>: Gerät {id}</hidden>",
+  "ProfileNotifications.remove": "Entfernen<hidden>: {device}, hinzugefügt am {date}</hidden>",
   "ProfileNotifications.working": "Einen Moment …",
   "ProfileNotifications.add": "Dieses Gerät hinzufügen",
   "ProfilePicture.network":
@@ -2389,9 +2403,9 @@ export default {
   "AccountDelete.blocked":
     "Dir gehören Gruppen, die andere noch nutzen oder für die noch bezahlt wird. Kläre zuerst jede davon und komm dann zurück.",
   "AuthScreen.demoNote":
-    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Neue Benutzerkonten starten mit Beispielhaushalten zum Ausprobieren.",
+    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Neue Benutzerkonten starten mit Beispielhaushalten zum Ausprobieren. Auch der Adminbereich der Demo ist öffentlich: Bis zum nächtlichen Zurücksetzen sehen andere Besucher deine E-Mail-Adresse und deine IP-Adresse.",
   "AuthScreen.demoGuestNote":
-    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Jedes neue Benutzerkonto, ob Gast oder nicht, startet mit Beispielhaushalten zum Ausprobieren.",
+    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Jedes neue Benutzerkonto, ob Gast oder nicht, startet mit Beispielhaushalten zum Ausprobieren. Auch der Adminbereich der Demo ist öffentlich: Bis zum nächtlichen Zurücksetzen sehen andere Besucher deine E-Mail-Adresse und deine IP-Adresse.",
   "AuthScreen.tryFirst":
     "Probier die App erst aus oder registriere dich mit deiner E-Mail-Adresse.",
   "AuthScreen.invitedTitle": "Du bist in eine Gruppe eingeladen",
@@ -2583,6 +2597,9 @@ export default {
   "Search.benchmarkDetail": "Messen, wie sich eine große Gruppe auf diesem Gerät verhält",
   "Shortcuts.runBenchmark": "Benchmark starten",
   "Shortcuts.copyResults": "Ergebnisse kopieren",
+  "Shortcuts.previousMonth": "Vorheriger Monat",
+  "Shortcuts.nextMonth": "Nächster Monat",
+  "Shortcuts.thisMonth": "Dieser Monat",
   "AccountEditor.amountDecimals": {
     "one": "{currency} hat höchstens {count} Nachkommastelle.",
     "other": "{currency} hat höchstens {count} Nachkommastellen.",
@@ -2601,6 +2618,10 @@ export default {
   "AccountEditor.currency": "Währung",
   "AccountEditor.discard": "Verwerfen",
   "AccountEditor.kind": "Art",
+  "AccountEditor.kindClearedAmount":
+    "Die Art „{kind}“ passt nicht zu {currency}, deshalb wurden die Währung und der Anfangsbestand {amount} geleert. Wähle beides neu.",
+  "AccountEditor.kindClearedCurrency":
+    "Die Art „{kind}“ passt nicht zu {currency}, deshalb wurde die Währung geleert. Wähle eine neue.",
   "AccountEditor.liabilityHint": "Gib Schulden negativ ein, etwa −1200.",
   "AccountEditor.loading": "Konto wird geladen…",
   "AccountEditor.name": "Name",
@@ -2800,6 +2821,7 @@ export default {
   "BudgetWidgets.none": "Keine Budgets für {month}.",
   "BudgetWidgets.setLink": "Budget festlegen",
   "BudgetWidgets.link": "Limits ändern oder andere Monate ansehen",
+  "BudgetWidgets.envelopeLink": "Geld zuweisen oder andere Monate ansehen",
   "AccountWidgets.title": "Wie viel haben wir?",
   "AccountWidgets.loading": "Kontostände werden geladen…",
   "AccountWidgets.error": "Die Kontostände konnten nicht geladen werden.",
@@ -3015,6 +3037,11 @@ export default {
   "BudgetsView.removed": "{name} hat ab {month} kein Limit.",
   "BudgetsView.assignedTitle": "Zugewiesen an {name}",
   "BudgetsView.assigned": "{available} verfügbar, {ready} noch zuzuweisen.",
+  "BudgetsView.assignedSame": {
+    "one": "{count} Umschlag hat denselben Betrag wie im {month} bekommen.",
+    "other": "{count} Umschläge haben denselben Betrag wie im {month} bekommen.",
+  },
+  "BudgetsView.assignedSameNone": "Jeder Umschlag hatte schon einen Betrag. Nichts geändert.",
   "BudgetMethod.section": "Budgets",
   "BudgetMethod.label": "Budgetmethode",
   "BudgetMethod.limits": "Monatslimits",
@@ -3103,6 +3130,31 @@ export default {
     "Diese Kategorie wurde archiviert oder gelöscht, daher kannst du ihr nichts zuweisen.",
   "AssignDialog.failed": "Das Geld konnte nicht zugewiesen werden. Versuch es noch einmal.",
   "AssignDialog.assign": "Zuweisen",
+  "AssignDialog.sameAs": "Wie im {month} ({amount})",
+  "Envelopes.assignSame": "Wie im {month} zuweisen",
+  "Envelopes.assignSameCommand": "Wie im Vormonat zuweisen",
+  "Envelopes.assignSameFailed":
+    "Die Beträge vom Vormonat konnten nicht zugewiesen werden. Versuch es noch einmal.",
+  "Envelopes.moveMoney": "Geld verschieben",
+  "Envelopes.moveOn": "Verschieben<hidden>: Geld nach {name}</hidden>",
+  "MoveDialog.from": "Von",
+  "MoveDialog.to": "Nach",
+  "MoveDialog.choose": "Umschlag wählen",
+  "MoveDialog.amount": "Betrag",
+  "MoveDialog.fromRequired": "Wähl aus, woher das Geld kommt.",
+  "MoveDialog.toRequired": "Wähl aus, wohin das Geld geht.",
+  "MoveDialog.amountAboveZero": "Gib einen Betrag über null ein.",
+  "MoveDialog.after": "Danach: {from} {fromAfter} · {to} {toAfter}",
+  "MoveDialog.below": "Damit fällt {name} unter null.",
+  "MoveDialog.note":
+    "Eine Verschiebung lässt sich nicht bearbeiten oder löschen. Um sie rückgängig zu machen, verschieb das Geld zurück.",
+  "MoveDialog.gone": "Eine dieser Kategorien wurde archiviert oder gelöscht. Wähl eine andere.",
+  "MoveDialog.failed": "Das Geld konnte nicht verschoben werden. Versuch es noch einmal.",
+  "MoveDialog.backFailed": "Das Geld konnte nicht zurückverschoben werden. Versuch es noch einmal.",
+  "MoveDialog.move": "Verschieben",
+  "MoveDialog.moving": "Wird verschoben…",
+  "BudgetsView.moved": "{amount} von {from} nach {to} verschoben.",
+  "BudgetsView.moveBack": "Zurückverschieben",
   "Categories.title": "Kategorien",
   "Categories.add": "Neue Kategorie",
   "Categories.addFirst": "Kategorie hinzufügen",

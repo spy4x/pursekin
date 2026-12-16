@@ -53,6 +53,14 @@ describe(`the app's session gate`, () => {
           encode: () => Promise.resolve(`cursor`),
           decode: () => Promise.reject(new Error(`no cursor`)),
         },
+        transactionListCursor: {
+          encode: () => Promise.resolve(`cursor`),
+          decode: () => Promise.reject(new Error(`no cursor`)),
+        },
+        transferListCursor: {
+          encode: () => Promise.resolve(`cursor`),
+          decode: () => Promise.reject(new Error(`no cursor`)),
+        },
       }),
     )
     expect(await send(list(false))).toBe(`served`)

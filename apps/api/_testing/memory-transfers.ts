@@ -6,10 +6,14 @@ import {
   assertTransferReferences,
   deriveTransferAmounts,
   type Transfer,
+  TRANSFER_LIST_MAX,
   type TransferCreateInput,
   type TransferDeleteInput,
   TransferError,
   type TransferFields,
+  type TransferListFilters,
+  type TransferListPage,
+  type TransferListResult,
   type TransferRepository,
   type TransferRestoreInput,
   type TransferUpdateInput,
@@ -49,6 +53,34 @@ export class MemoryTransferRepository implements TransferRepository {
   get(groupId: string, id: string): Promise<Transfer | null> {
     const transfer = this.#find(groupId, id)
     return Promise.resolve(transfer && transfer.deletedAt === null ? transfer : null)
+  }
+
+  /** The Postgres list's order and keyset: date, then id, both descending; live transfers only. */
+  list(
+    groupId: string,
+    filters: TransferListFilters,
+    page: TransferListPage,
+  ): Promise<TransferListResult> {
+    const limit = Math.max(1, Math.min(TRANSFER_LIST_MAX, page.limit))
+    const { from, to, accountId } = filters
+    const { after } = page
+    const rows = [...this.transfers.values()]
+      .filter((transfer) =>
+        transfer.groupId === groupId && transfer.deletedAt === null &&
+        (from === undefined || transfer.date >= from) &&
+        (to === undefined || transfer.date <= to) &&
+        (accountId === undefined || transfer.fromAccountId === accountId ||
+          transfer.toAccountId === accountId) &&
+        (!after || transfer.date < after.date ||
+          (transfer.date === after.date && transfer.id < after.id))
+      )
+      .sort((a, b) => b.date.localeCompare(a.date) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+    const transfers = rows.slice(0, limit)
+    const last = transfers.at(-1)
+    return Promise.resolve({
+      transfers,
+      nextPageKey: rows.length > limit && last ? { date: last.date, id: last.id } : null,
+    })
   }
 
   listDeleted(groupId: string, limit: number): Promise<Transfer[]> {
@@ -150,7 +182,10 @@ export class MemoryTransferRepository implements TransferRepository {
     return role!
   }
 
-  async #amounts(input: TransferFields & { groupId: string }, previous: Transfer | null) {
+  async #amounts(
+    input: TransferFields & { groupId: string; convert?: boolean },
+    previous: Transfer | null,
+  ) {
     const account = (id: string) => {
       const found = this.world.accounts.get(id)
       return found && found.groupId === input.groupId && !found.deleted
@@ -165,6 +200,7 @@ export class MemoryTransferRepository implements TransferRepository {
       references.to.currency,
       previous,
       this.world.rates,
+      input.convert ?? true,
     )
   }
 

@@ -38,6 +38,7 @@ import {
   createImportCreateHandler,
   createImportGetHandler,
   type ImportHandlerDependencies,
+  importReadLimit,
 } from "../../apps/api/features/imports/handlers.ts"
 import {
   createStatementAiSampleHandler,
@@ -127,7 +128,12 @@ function api(
       SELECT role FROM group_members WHERE group_id = ${groupId} AND user_id = ${userId}
     `)[0]?.role ?? null
   const imports = new PostgresImportRepository(sql, KINDS)
-  const dependencies: ImportHandlerDependencies = { roleOf, imports, kinds: KINDS }
+  const dependencies: ImportHandlerDependencies = {
+    roleOf,
+    imports,
+    kinds: KINDS,
+    readLimit: importReadLimit(),
+  }
   const ai = {
     roleOf,
     imports,

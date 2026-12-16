@@ -7,7 +7,7 @@ import { GroupRole } from "@domain/groups"
 import { RATE_SOURCES } from "@domain/money"
 import { UserMFAStatus, UserRole } from "@domain/identity"
 import { DEV_ADMIN_EMAIL, PUBLIC_DEMO_ADMIN } from "@server/auth/demo-accounts.ts"
-import { OUTBOX_CLEANUP_JOB } from "@server/jobs/jobs.ts"
+import { JOB_AGGREGATE, OUTBOX_CLEANUP_JOB } from "@server/jobs/jobs.ts"
 import { WELCOME_NOTE_TITLE } from "@server/jobs/starter-data.ts"
 import { postgresFakePayments } from "@server/billing/fake-payments.ts"
 import { readOnboarding } from "@server/auth/onboarding.ts"
@@ -91,7 +91,10 @@ import {
   readAdminNewsletterStats,
 } from "@server/subscribers/admin-newsletter.ts"
 import { SAMPLE_CATALOG_ITEMS, SAMPLE_CATALOG_SOURCES } from "@server/catalog/sample-catalog.ts"
-import { NOTES_OFF } from "@server/notes/setup.ts"
+import { NOTES_OFF, NOTES_ON } from "@server/notes/setup.ts"
+import { BLOG_PUBLISH_JOB } from "@domain/blog"
+import { PostgresBlogRepository } from "@server/blog/postgres-blog-repository.ts"
+import { seedDatabase } from "../../infra/scripts/seed-data.ts"
 
 /**
  * The public demo's seed, sample groups, wipe and reset (docs/demo.md) against a real Postgres with every
@@ -658,6 +661,28 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
     expect(counts.activeSessions).toBe(
       data.users.reduce((sum, user) => sum + user.sessions.length, 0),
     )
+    // Claire Hartley gets push notifications on each browser she is signed in on, named after
+    // it, at an address nobody can reach; nobody else has a push device.
+    const pushDevices = await sql<{ name: string; endpoint: string; ownSession: boolean }[]>`
+      SELECT p.device_name AS name, p.endpoint,
+        s.user_id IS NOT NULL AND s.user_id = p.user_id AS "ownSession"
+      FROM user_push_tokens p
+      LEFT JOIN auth_sessions s ON s.id = p.session_id AND s.device_name = p.device_name
+      ORDER BY p.device_name
+    `
+    expect(pushDevices.map(({ name, ownSession }) => ({ name, ownSession }))).toEqual([
+      { name: `Firefox on Windows`, ownSession: true },
+      { name: `Safari on iPhone`, ownSession: true },
+    ])
+    expect(
+      pushDevices.every(({ endpoint }) => endpoint.startsWith(`https://push.example.invalid/`)),
+    )
+      .toBe(true)
+    const [{ claire }] = await sql<{ claire: number }[]>`
+      SELECT COUNT(*)::int AS claire FROM user_push_tokens p JOIN users u ON u.id = p.user_id
+      WHERE u.first_name = 'Claire' AND u.last_name = 'Hartley'
+    `
+    expect(claire).toBe(2)
     // Every fake passkey is a device-bound key of method `passkey` with its row, linked in the
     // audit trail.
     expect(counts.passkeys).toBe(FAKE_PASSKEYS)
@@ -1074,6 +1099,11 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     // Where the posts were shared, seeded twice: the second run adds nothing.
     await seedSampleSharing(sql)
     await seedSampleSharing(sql)
+    // A post's video sent to a channel: the website's record, not demo data.
+    await sql`
+      INSERT INTO post_video_sends (id, video_id, channel_id, cut_version)
+      SELECT ${uuidV7()}, (SELECT id FROM post_videos LIMIT 1), (SELECT id FROM blog_channels LIMIT 1), 1
+    `
     // A website reader who left: the seed writes no unsubscribes, so this is the kept row.
     await websiteReader(sql, `left@seed.test`, { leaves: true })
     // A visitor's sample groups, whose files' objects the wipe queues for deletion.
@@ -1832,6 +1862,76 @@ Deno.test("a group's first log row is dated when the group was made: hours or we
         .toEqual({ name: group.name, apart: true })
       expect(Date.now() - group.created.valueOf()).toBeLessThan(60_000)
     }
+  })
+})
+
+Deno.test("the development seed adds a draft and a scheduled post to the blog list, once, and the public demo seed adds neither (#1592)", async (t) => {
+  const seedOptions = { pepper: DEV_OPTIONS.pepper, password: PASSWORD }
+  await t.step(
+    "development seed shows a draft and a scheduled post and queues the publish job",
+    async () => {
+      await withSchema(async (sql) => {
+        await seedDatabase(sql, {
+          dev: true,
+          options: seedOptions,
+          subscribers: SUBSCRIBERS,
+          notes: NOTES_ON,
+          now: NOW,
+        })
+
+        const blog = new PostgresBlogRepository(sql)
+        const list = await blog.list({ status: null, query: `` })
+        expect(list.counts.draft).toBe(1)
+        expect(list.counts.scheduled).toBeGreaterThanOrEqual(1)
+
+        const draft = list.posts.find((post) => post.status === `draft`)!
+        expect(draft.slug).toBe(`draft-pricing-notes`)
+        expect(draft.publishedAt).toBeNull()
+        expect(draft.publishAt).toBeNull()
+
+        const scheduled = list.posts.find((post) =>
+          post.status === `scheduled` && post.slug === `scheduled-jobs-explained`
+        )
+        expect(scheduled).toBeDefined()
+        expect(scheduled!.publishedAt).toBeNull()
+        expect(new Date(scheduled!.publishAt!).getTime()).toBeGreaterThan(NOW.getTime())
+
+        const jobs = await sql<{ id: string }[]>`
+          SELECT id FROM outbox_events
+          WHERE aggregate_type = ${JOB_AGGREGATE} AND aggregate_id = ${scheduled!.id}
+            AND event_kind = ${BLOG_PUBLISH_JOB}
+        `
+        expect(jobs).toHaveLength(1)
+
+        // Seeding again adds no duplicate draft or scheduled post.
+        await seedDatabase(sql, {
+          dev: true,
+          options: seedOptions,
+          subscribers: SUBSCRIBERS,
+          notes: NOTES_ON,
+          now: NOW,
+        })
+        const again = await blog.list({ status: null, query: `` })
+        expect(again.counts).toEqual(list.counts)
+      })
+    },
+  )
+
+  await t.step("public demo seed adds neither the dev draft nor the scheduled post", async () => {
+    await withSchema(async (sql) => {
+      await seedDatabase(sql, {
+        dev: false,
+        options: seedOptions,
+        subscribers: SUBSCRIBERS,
+        notes: NOTES_ON,
+        now: NOW,
+      })
+
+      const blog = new PostgresBlogRepository(sql)
+      const list = await blog.list({ status: null, query: `` })
+      expect(list.counts.draft).toBe(0)
+      expect(list.posts.some((post) => post.slug === `scheduled-jobs-explained`)).toBe(false)
+    })
   })
 })
 

@@ -39,6 +39,12 @@ when:
     ref: refs/tags/v[0-9]*
   - event: cron
 
+# No secret reaches these steps, so any agent may take them, including one on a machine shared with
+# other people, which takes only workflows with this label. A label no agent reports would leave the
+# workflow waiting.
+labels:
+  size: small
+
 variables:
   # Markdown that only `check` (in ci.yml), Lighthouse and the browser tests read. A pull request
   # that changes only these skips `e2e-smoke`. A copy of ci.yml's list.
@@ -149,7 +155,9 @@ steps:
     # shares the CPU: beside
     # `integration`, the home page scored 0.74 to 0.97 on code that scores 0.99 on an idle
     # machine. ci.yml's steps run in another workflow and may still share the host with it. It
-    # builds the MPA itself, so it measures no leftover of an earlier step.
+    # builds the MPA itself, so it measures no leftover of an earlier step. Other jobs on the host
+    # count too, so the full run waits up to 8 minutes for the host's 1-minute load to fall below
+    # its thread count, then measures either way, and prints the load when it ends (#1702).
     # A pull request measures only the pages in apps/mpa/lighthouse/quick.ts, one run each
     # (`LIGHTHOUSE_PAGES=quick`, #876), against the same scores: 1.3 minutes in its first run
     # (#877). The nightly run and a tag measure every page three times, which took a median of
@@ -257,7 +265,7 @@ steps:
 services:
   # Copies of ci.yml's services; the reasons for the Postgres settings are there.
   postgres:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_USER: tester
       POSTGRES_PASSWORD: ci-throwaway

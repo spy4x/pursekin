@@ -84,8 +84,9 @@ screens were redesigned against these rules in October 2026.
     household's list, and `t` opens a new transaction from any page. The groups list and the
     selected group's Activity open from the group switcher, in the rail and in the phone's sheet;
     Activity is left out when there is no selected group or the person may not read its log.
-    Budgets opens from the Overview's Budgets card ("Change limits or see other months"), `g b`
-    and the search palette. The profile opens from the account menu's name and address only.
+    Budgets opens from the Overview's Budgets card ("Change limits or see other months", or under
+    envelopes "Assign money or see other months"), `g b` and the search palette. The profile opens
+    from the account menu's name and address only.
     Repeating entries, Goals, Tags and Notes live in the account menu, on their `g` keys and in
     the search palette; Tags also in Notes' "More actions". Tags and Notes are left out when the
     product turns the notes off (`SPA_NOTES=false`).
@@ -119,8 +120,8 @@ a width of their own.
   sideways on a phone (`overflow-x-auto`, `flex-nowrap`) rather than wrapping into many lines.
 - **Empty states:** `EmptyState` inside the section's own `Card`, never a dashed box beside solid
   cards: one sentence on what goes here and one primary action.
-- **Links inside rows** look like links (`text-accent underline-offset-2 hover:underline`), or the
-  whole row is the link.
+- **Links inside rows** take the link style of preact-components' `docs/design-language.md`
+  ("Colour, apart from the brand hue"), or the whole row is the link.
 - **Primary buttons** are `w-full sm:w-auto` and sit at the right of a form's footer from `sm`.
 
 ## Build

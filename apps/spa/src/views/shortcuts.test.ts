@@ -101,6 +101,25 @@ describe("SPA keyboard shortcuts", () => {
     expect(page.map((row) => [row.keys, row.run])).toEqual([["r", undefined], ["c", undefined]])
   })
 
+  it("lists the budgets' [, ] and . while its month stepper shows, without binding them, since the stepper does", () => {
+    const monthKeys = (budgetsMonthKeys?: boolean) =>
+      spaShortcutRows({
+        navigate: () => {},
+        openShortcuts: () => {},
+        openNewNote: () => {},
+        openNewTransaction: null,
+        activityGroupId: null,
+        budgetsMonthKeys,
+      }).filter((row) => row.group === SHORTCUT_GROUPS.page)
+        .map((row) => [row.keys, row.description, row.run])
+    expect(monthKeys(true)).toEqual([
+      ["[", `Shortcuts.previousMonth`, undefined],
+      ["]", `Shortcuts.nextMonth`, undefined],
+      [".", `Shortcuts.thisMonth`, undefined],
+    ])
+    expect([monthKeys(false), monthKeys()]).toEqual([[], []])
+  })
+
   it("lists Activity only while the rail shows it", () => {
     expect(rows(null).list.some((row) => row.keys === "g a")).toBe(false)
   })
@@ -176,6 +195,28 @@ describe("SPA keyboard shortcuts", () => {
     page[0].run!()
     expect(opened).toBe(1)
     expect(rows(null).list.map((row) => row.keys)).not.toContain("a")
+  })
+
+  it("opens Move money with m and lists it while the month takes a move, and binds no m otherwise", () => {
+    let moved = 0
+    const page = (budgetsPage: { assign?(): void; move?(): void }) =>
+      spaShortcutRows({
+        navigate: () => {},
+        openShortcuts: () => {},
+        openNewNote: () => {},
+        openNewTransaction: null,
+        activityGroupId: null,
+        budgetsPage,
+      }).filter((row) => row.group === SHORTCUT_GROUPS.page)
+    const both = page({ assign: noop, move: () => void moved++ })
+    expect(both.map((row) => [row.keys, row.description])).toEqual([
+      ["a", `Envelopes.assignMoney`],
+      ["m", `Envelopes.moveMoney`],
+    ])
+    both[1].run!()
+    expect(moved).toBe(1)
+    expect(page({ assign: noop }).map((row) => row.keys)).toEqual(["a"])
+    expect(rows(null).list.map((row) => row.keys)).not.toContain("m")
   })
 
   it("lists search's keys, Undo's and the New note dialog's without binding them here", () => {
@@ -257,12 +298,19 @@ describe("the tag and group pages' commands in the search palette", () => {
     expect(commands?.[0].aliases).toContain("удалить метку")
   })
 
-  it("offer the budgets page's Assign money and Change budgeting method only while it offers them", () => {
-    const both = { assign: noop, changeMethod: noop }
-    const commands = pageCommands(RU, { ...closed, budgets: both }, [])
-    expect(commands?.map((c) => c.id)).toEqual(["budgets-assign", "budgets-method"])
+  it("offer the budgets page's Assign money, Move money and Change budgeting method only while it offers them", () => {
+    const all = { assign: noop, assignSame: noop, move: noop, changeMethod: noop }
+    const commands = pageCommands(RU, { ...closed, budgets: all }, [])
+    expect(commands?.map((c) => c.id)).toEqual([
+      "budgets-assign",
+      "budgets-assign-same",
+      "budgets-move",
+      "budgets-method",
+    ])
     expect(commands?.map((c) => c.englishWords)).toEqual([
       ["Assign money"],
+      ["Assign the same as last month"],
+      ["Move money"],
       ["Change budgeting method"],
     ])
     expect(pageCommands(RU, { ...closed, budgets: { changeMethod: noop } }, [])?.map((c) => c.id))
@@ -384,7 +432,9 @@ const EN = createTranslator({ language: `en`, catalogs: [{ source: app }] })
 /** The palette's commands, with every submenu's rows, for the shortcut rows of one page. */
 function commandsFor(page: "none" | "overview" | "benchmark" | "budgets") {
   const navigated: string[] = []
-  const budgets = page === "budgets" ? { assign: () => {}, changeMethod: () => {} } : null
+  const budgets = page === "budgets"
+    ? { assign: () => {}, move: () => {}, changeMethod: () => {} }
+    : null
   const list = spaShortcutRows({
     budgetsPage: budgets,
     navigate: (href) => void navigated.push(href),

@@ -331,7 +331,13 @@ test.describe("accounts", () => {
 
       await page.locator("[data-e2e=account-new]").click()
       await expect(page).toHaveURL("/accounts/new")
+      // A switch to Crypto empties the dollars and their balance, and says so on the currency.
+      await page.locator("[data-e2e=account-kind]").selectOption({ label: "Bank" })
+      await fillAccount(page, { name: "Cold wallet", currency: "USD", balance: "12.34" })
       await page.locator("[data-e2e=account-kind]").selectOption({ label: "Crypto" })
+      await expect(page.locator("#account-currency-error")).toContainText(
+        "the currency and the starting balance",
+      )
       const currency = page.locator("[data-e2e=account-currency-field] input")
       await currency.fill("Euro")
       // The kind select has options of its own, so only the currency field's are counted.
@@ -344,10 +350,13 @@ test.describe("accounts", () => {
 
       const [stored] = await serverAccounts(page, groupId)
       expect(stored).toMatchObject({ kind: 7, currency: "BTC", startingBalance: 50_000_000 })
-      await expect(
-        page.locator("li", { has: page.getByRole("link", { name: "Cold wallet", exact: true }) })
-          .locator("[data-e2e=account-balance]"),
-      ).toContainText("0.50000000")
+      const row = page.locator("li", {
+        has: page.getByRole("link", { name: "Cold wallet", exact: true }),
+      })
+      await expect(row.locator("[data-e2e=account-balance]")).toContainText("0.50000000")
+      // The balance "BTC 0.50000000" names the coin, so the row shows no second code.
+      await expect(row.locator("[data-e2e=account-currency]")).toHaveCount(0)
+      expect((await row.innerText()).split("BTC")).toHaveLength(2)
     } finally {
       await context.close()
       await cleanup(request, user)
