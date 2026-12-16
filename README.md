@@ -41,8 +41,7 @@ paid cloud opens. Pre-launch versions can still change how things look and work;
 
 ## Compared with Actual Budget and Firefly III
 
-Stay on Actual Budget for envelope budgeting, automatic bank sync or an app that runs without a
-server. Stay on Firefly III for double-entry bookkeeping or if you track money alone. Choose
+Stay on Actual Budget for automatic bank sync or an app that runs without a server. Stay on Firefly III for double-entry bookkeeping or if you track money alone. Choose
 Pursekin when your household's money sits in several currencies and you want one total, with
 each person signing in with their own login. The website compares them in detail:
 [Actual Budget](https://pursekin.com/alternatives/actual-budget), [Firefly III](https://pursekin.com/alternatives/firefly-iii) and

@@ -582,9 +582,11 @@ export default {
     "「予算」を開き、支出カテゴリを選んで上限を入力します。上限はその月から適用され、それより前の月の上限はそのまま残ります。使った額は、その月の支出から返金を差し引いた金額です。",
   "FeaturePageBudgets.how2":
     "上限の80%に達するとバーが警告し、超えた場合はいくら超過したかを表示します。サブカテゴリの上限は、親カテゴリの上限の残りを超えて設定できません。",
+  "FeaturePageBudgets.how3":
+    "袋分けで管理したいときは、管理者またはオーナーが「予算」で予算の方式を切り替えます。「割り当て可能」には、まだ使い道を決めていない収入が表示されます。カテゴリに割り当て、月の途中ではお金を袋の間で移せます。",
   "FeaturePageBudgets.rollOverQuestion": "使わなかった予算は翌月に繰り越されますか？",
   "FeaturePageBudgets.rollOverAnswer":
-    "いいえ。毎月それぞれの上限で計算するので、使わなかった分が翌月に加算されることはありません。",
+    "はい。袋分けなら、袋に残った分は翌月に繰り越されます。月ごとの上限では繰り越されません。毎月それぞれの上限で計算するので、使わなかった分が翌月に加算されることはありません。",
   "FeaturePageBudgets.currenciesQuestion": "別の通貨の支出も上限に含まれますか？",
   "FeaturePageBudgets.currenciesAnswer":
     "はい。Pursekin が上限の通貨に換算します。まだ為替レートがない通貨は、黙って除外せず、画面に通貨名を表示します。",
@@ -593,7 +595,7 @@ export default {
     "いいえ。Pursekin は予算についての通知を送りません。カテゴリが上限をどれだけ超えたかは、「予算」画面に表示されます。",
   "FeaturePageBudgets.envelopesQuestion": "袋分け（封筒式）で予算を管理できますか？",
   "FeaturePageBudgets.envelopesAnswer":
-    "まだです。今はカテゴリごとに月の上限を設定できます。お金を袋に振り分けたり、袋の間で移したりする画面はまだありません。",
+    "はい。「予算」で、管理者またはオーナーが予算の方式を袋分けに切り替えます。毎月、「割り当て可能」から収入をカテゴリに割り当てると、袋に残った分は翌月に繰り越されます。お金は袋の間で移せて、使いすぎた分は翌月の割り当て可能から差し引かれます。",
   "FeaturePageBudgets.planQuestion": "予算機能には有料プランが必要ですか？",
   "FeaturePageBudgets.planAnswer":
     "はい。Pursekin のクラウド版では、上限の設定に Household プランが必要です。予算の閲覧と上限の削除には必要ありません。課金をオフにした自分のサーバーなら、すべての世帯が上限を設定できます。",
@@ -740,9 +742,9 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB の料金",
   "AlternativeYnab.method":
     "YNAB についての事実は、すべて YNAB 自身のウェブサイトから取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
-  "AlternativeYnab.fit": "Pursekin にはまだ、銀行との自動同期も袋分け予算の機能もありません。",
+  "AlternativeYnab.fit": "Pursekin にはまだ、銀行との自動同期がありません。",
   "AlternativeYnab.better":
-    "1 つの通貨で予算を立てるなら、<ynab>YNAB</ynab> のままがおすすめです。自分でホストできる無料の袋分け予算アプリなら、<actual>Actual Budget</actual> を検討してください。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
+    "1 つの通貨で予算を立てて、銀行との自動同期も使うなら、<ynab>YNAB</ynab> のままがおすすめです。自分でホストできる別の無料の予算アプリなら、<actual>Actual Budget</actual> を検討してください。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeYnab.moving":
     "YNAB の履歴はそのまま持ってこられます。YNAB で予算を zip ファイルとして、または口座の取引一覧を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。YNAB のエクスポートには通貨が書かれていないため、インポート時に通貨を尋ねます。空欄のままなら世帯のメイン通貨になります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeYnab.currenciesQuestion": "YNAB は複数通貨に対応していますか？",
@@ -762,7 +764,7 @@ export default {
     "Actual Budget はまだ複数通貨に対応していません。Pursekin なら、どの通貨の口座も管理でき、為替レートのある通貨を合計します。",
   "AlternativeActual.h1": "複数通貨に対応した Actual Budget 代替アプリ",
   "AlternativeActual.answer":
-    "袋分け予算や銀行との自動同期、サーバーなしで動くアプリを求めているなら、Actual Budget のままがおすすめです。世帯のお金が複数の通貨にまたがっていて、合計を 1 つにまとめて見たいなら、Pursekin を選んでください。",
+    "銀行との自動同期や、サーバーなしで動くアプリを求めているなら、Actual Budget のままがおすすめです。世帯のお金が複数の通貨にまたがっていて、合計を 1 つにまとめて見たいなら、Pursekin を選んでください。",
   "AlternativeActual.rowCurrencies": "複数の通貨の口座",
   "AlternativeActual.rowCurrenciesNote":
     "Actual Budget：ドキュメントには、通貨対応に取り組んでいる人たちがいると書かれています。",
@@ -788,9 +790,9 @@ export default {
   "AlternativeActual.method":
     "Actual Budget についての事実は、すべて Actual Budget 自身のウェブサイト、ドキュメント、リポジトリから取り、各行にリンクしています。Pursekin の行には、今日アプリで動くものだけを載せています。各行は 3 か月ごとに確認し直し、日付はそのときだけ変えます。古くなった情報を見つけたら、<mail>{email}</mail> までお知らせください。",
   "AlternativeActual.fit":
-    "Pursekin にはまだ、袋分け予算の機能も銀行との自動同期もありません。また、動かすにはサーバーが必要です。",
+    "Pursekin にはまだ、銀行との自動同期がありません。また、動かすにはサーバーが必要です。",
   "AlternativeActual.better":
-    "1 つの通貨で袋分け予算を使うなら、<actual>Actual Budget</actual> のままがおすすめです。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
+    "銀行との自動同期や、サーバーなしで動くアプリが必要なら、<actual>Actual Budget</actual> のままがおすすめです。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeActual.moving":
     "Actual Budget の履歴はそのまま持ってこられます。Actual Budget の設定から、データを zip ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。このエクスポートには通貨が書かれていないため、インポート時に通貨を尋ねます。空欄のままなら世帯のメイン通貨になります。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeActual.currenciesQuestion": "Actual Budget は複数通貨に対応していますか？",
@@ -799,7 +801,7 @@ export default {
   "AlternativeActual.envelopesQuestion":
     "Pursekin は Actual Budget のような袋分け予算のアプリですか？",
   "AlternativeActual.envelopesAnswer":
-    "いいえ。Pursekin のアプリには、今のところ袋分け予算の機能はありません。袋分け予算を使いたいなら、Actual Budget のままがおすすめです。",
+    "はい。「予算」で、管理者またはオーナーが予算の方式を袋分けに切り替えます。「割り当て可能」から収入をカテゴリに割り当てると、残った分は翌月に繰り越され、お金は袋の間で移せます。",
   "AlternativeActual.dataQuestion": "Actual Budget のデータを Pursekin に移せますか？",
   "AlternativeActual.dataAnswer":
     "はい。Actual Budget の設定からデータをエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
@@ -1099,7 +1101,7 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III・Actual Budget・Sure：自分に合うセルフホストのアプリはどれ？",
   "AlternativeFireflyActualSure.answer":
-    "複式簿記なら Firefly III、袋分けの予算管理やサーバーなしで使えるアプリなら Actual Budget、投資口座や対応プロバイダーが最も多い銀行同期なら Sure がおすすめです。世帯のお金が複数の通貨にまたがり、一人ひとりが自分のログインで入り、銀行とつなぐ代わりに明細ファイルを取り込むなら、Pursekin を選んでください。",
+    "複式簿記なら Firefly III、サーバーなしで使えるアプリなら Actual Budget、投資口座や対応プロバイダーが最も多い銀行同期なら Sure がおすすめです。世帯のお金が複数の通貨にまたがり、一人ひとりが自分のログインで入り、銀行とつなぐ代わりに明細ファイルを取り込むなら、Pursekin を選んでください。",
   "AlternativeFireflyActualSure.sureColumn": "{name}（Maybe Finance のフォーク）",
   "AlternativeFireflyActualSure.caption": "Pursekin、Firefly III、Actual Budget、Sure の比較",
   "AlternativeFireflyActualSure.movingTitle": "Firefly III・Actual Budget・Sure からの移行",
@@ -1132,9 +1134,9 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Firefly III、Actual Budget、Sure についての事実は、どれもそのツール自身のドキュメントか README から取り、表の下にリンクを載せています。Pursekin の行には、今アプリで使えることだけを書いています。各行は 3 か月ごとに確認し直し、そのときだけ日付を更新します。古くなった情報に気づいたら、<mail>{email}</mail> までお知らせください。",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin には銀行との自動同期、袋分けの予算管理、投資の管理がなく、サーバーも必要です。",
+    "Pursekin には銀行との自動同期と投資の管理がなく、サーバーも必要です。",
   "AlternativeFireflyActualSure.better":
-    "複式簿記なら <firefly>Firefly III</firefly> を選んでください。袋分けの予算管理や、サーバーなしで使えるアプリなら <actual>Actual Budget</actual> です。投資口座や対応プロバイダーが最も多い銀行同期なら <sure>Sure</sure> です。",
+    "複式簿記なら <firefly>Firefly III</firefly> を選んでください。サーバーなしで使えるアプリなら <actual>Actual Budget</actual> です。投資口座や対応プロバイダーが最も多い銀行同期なら <sure>Sure</sure> です。",
   "AlternativeFireflyActualSure.moving":
     "Firefly III や Actual Budget の履歴はそのまま持ってこられます。Firefly III では取引を CSV ファイルとしてエクスポートし、Actual Budget では設定の「データをエクスポート」で zip ファイルを作ります。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。<import>履歴のインポートについて詳しく見る</import>。Sure のエクスポートはまだ Pursekin に取り込めないため、今のところ Sure の履歴はアプリに移せません。",
   "AlternativeFireflyActualSure.householdQuestion": "夫婦や家族に向いているのはどれですか？",
@@ -1243,7 +1245,8 @@ export default {
     "支出は出費から払い戻しを引いた額です。まだ為替レートのない通貨は黙って除かず、名前を表示します",
   "FeatureBudgets.fact3":
     "上限の設定には Household プランが必要です。予算の閲覧と上限の削除には不要で、サーバーが確認します",
-  "FeatureBudgets.notYetEnvelopes": "袋分け（封筒式）で予算を管理する画面",
+  "FeatureBudgets.fact4":
+    "グループを袋分けに切り替えて、「割り当て可能」から収入を割り当て、残りを翌月に繰り越し、袋の間でお金を移せます",
   "FeatureBudgets.code": "予算のコードを読む",
   "FeatureGoals.nav": "貯金目標",
   "FeatureGoals.title": "目標額、貯金額、期限",

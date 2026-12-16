@@ -600,10 +600,12 @@ export default {
     "Öffne Budgets, wähle eine Ausgabenkategorie und gib ihr Limit ein. Das Limit gilt ab diesem Monat, frühere Monate behalten ihre bisherigen Limits. Als Ausgaben zählen die Ausgaben des Monats abzüglich Erstattungen.",
   "FeaturePageBudgets.how2":
     "Ab 80 % des Limits warnt dich der Balken, und er zeigt, wie weit du darüber liegst. Das Limit einer Unterkategorie darf nicht höher sein als das, was vom Limit der Oberkategorie noch übrig ist.",
+  "FeaturePageBudgets.how3":
+    "Lieber mit Umschlägen? Ein Admin oder die Inhaberin bzw. der Inhaber stellt die Budgetmethode unter Budgets um. „Bereit zum Zuweisen“ zeigt das Einkommen, das noch keine Aufgabe hat: Weise es den Kategorien zu und verschiebe im Lauf des Monats Geld zwischen den Umschlägen.",
   "FeaturePageBudgets.rollOverQuestion":
     "Wird nicht ausgegebenes Geld in den nächsten Monat übernommen?",
   "FeaturePageBudgets.rollOverAnswer":
-    "Nein. Jeder Monat wird an seinem eigenen Limit gemessen, nicht ausgegebenes Geld kommt also nicht zum nächsten Monat hinzu.",
+    "Ja. Bei Umschlägen wird übertragen, was in einem Umschlag übrig bleibt. Bei Monatslimits nicht: Jeder Monat wird an seinem eigenen Limit gemessen, nicht ausgegebenes Geld kommt also nicht zum nächsten Monat hinzu.",
   "FeaturePageBudgets.currenciesQuestion": "Zählen Ausgaben in einer anderen Währung zum Limit?",
   "FeaturePageBudgets.currenciesAnswer":
     "Ja. Pursekin rechnet sie in die Währung des Limits um. Eine Währung, für die es noch keinen Wechselkurs gibt, wird in der Ansicht genannt, nicht still weggelassen.",
@@ -613,7 +615,7 @@ export default {
     "Nein. Pursekin verschickt zu Budgets keine Benachrichtigungen. In der Ansicht Budgets siehst du, wie weit eine Kategorie über dem Limit liegt.",
   "FeaturePageBudgets.envelopesQuestion": "Kann ich mit der Umschlagmethode budgetieren?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Noch nicht. Heute hat jede Kategorie ein Monatslimit. Die Ansichten, mit denen du Geld in Umschläge legst und zwischen ihnen verschiebst, gibt es noch nicht.",
+    "Ja. Unter Budgets stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode auf Umschläge um. Jeden Monat weist du das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, und was in einem Umschlag übrig bleibt, wird übertragen. Du kannst Geld zwischen Umschlägen verschieben, und ein überzogener Umschlag geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",
   "FeaturePageBudgets.planQuestion": "Brauche ich für Budgets einen kostenpflichtigen Tarif?",
   "FeaturePageBudgets.planAnswer":
     "Ja. In der Cloud von Pursekin brauchst du zum Setzen eines Limits den Tarif Household, Budgets ansehen und Limits entfernen kannst du immer. Auf deinem eigenen Server mit ausgeschalteter Abrechnung kann jeder Haushalt Limits setzen.",
@@ -767,10 +769,9 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB-Preise",
   "AlternativeYnab.method":
     "Jede Aussage über YNAB stammt von der Website von YNAB und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
-  "AlternativeYnab.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank und keine Umschlagmethode.",
+  "AlternativeYnab.fit": "Pursekin hat keine automatische Synchronisierung mit der Bank.",
   "AlternativeYnab.better":
-    "Wenn du in einer Währung budgetierst, bleib bei <ynab>YNAB</ynab>. Für ein kostenloses Umschlagbudget, das du selbst hosten kannst, sieh dir <actual>Actual Budget</actual> an. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
+    "Wenn du in einer Währung budgetierst und die automatische Synchronisierung mit der Bank nutzt, bleib bei <ynab>YNAB</ynab>. Für ein anderes kostenloses Budget, das du selbst hosten kannst, sieh dir <actual>Actual Budget</actual> an. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeYnab.moving":
     "Deine Historie aus YNAB kannst du mitnehmen. Exportiere in YNAB dein Budget als ZIP-Datei oder ein Register als CSV-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Ein YNAB-Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
   "AlternativeYnab.currenciesQuestion": "Unterstützt YNAB mehrere Währungen?",
@@ -791,7 +792,7 @@ export default {
     "Actual Budget unterstützt mehrere Währungen noch nicht. Pursekin führt Konten in jeder Währung und summiert alle, für die es einen Kurs gibt.",
   "AlternativeActual.h1": "Eine Alternative zu Actual Budget für mehrere Währungen",
   "AlternativeActual.answer":
-    "Bleib bei Actual Budget, wenn du die Umschlagmethode, eine Synchronisierung mit der Bank oder eine App ohne Server willst. Nimm Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt und du eine Gesamtsumme sehen willst.",
+    "Bleib bei Actual Budget, wenn du eine Synchronisierung mit der Bank oder eine App ohne Server willst. Nimm Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt und du eine Gesamtsumme sehen willst.",
   "AlternativeActual.rowCurrencies": "Konten in mehreren Währungen",
   "AlternativeActual.rowCurrenciesNote":
     "Actual Budget: Laut Dokumentation arbeiten Leute an der Unterstützung für Währungen.",
@@ -819,9 +820,9 @@ export default {
   "AlternativeActual.method":
     "Jede Aussage über Actual Budget stammt von der Website, aus der Dokumentation oder dem Repository von Actual Budget und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
   "AlternativeActual.fit":
-    "Pursekin hat keine Umschlagmethode und keine automatische Synchronisierung mit der Bank, und es braucht einen Server.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, und es braucht einen Server.",
   "AlternativeActual.better":
-    "Für ein Umschlagbudget in einer Währung bleib bei <actual>Actual Budget</actual>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
+    "Für die Synchronisierung mit der Bank oder eine App ohne Server bleib bei <actual>Actual Budget</actual>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeActual.moving":
     "Deine Historie aus Actual Budget kannst du mitnehmen. Exportiere in den Einstellungen von Actual Budget deine Daten als ZIP-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Der Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
   "AlternativeActual.currenciesQuestion": "Unterstützt Actual Budget mehrere Währungen?",
@@ -829,7 +830,7 @@ export default {
     "Noch nicht. Die Dokumentation sagt, dass mehrere Währungen nicht unterstützt werden und Leute daran arbeiten, und beschreibt einen experimentellen Workaround mit Regelvorlagen. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt.",
   "AlternativeActual.envelopesQuestion": "Ist Pursekin ein Umschlagbudget wie Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "Nein. Die App von Pursekin hat heute keine Umschlagmethode. Wenn du mit Umschlägen budgetieren willst, bleib bei Actual Budget.",
+    "Ja. Unter Budgets stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode auf Umschläge um. Du weist das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, was übrig bleibt, wird übertragen, und du kannst Geld zwischen Umschlägen verschieben.",
   "AlternativeActual.dataQuestion":
     "Kann ich meine Daten aus Actual Budget in Pursekin übernehmen?",
   "AlternativeActual.dataAnswer":
@@ -1135,7 +1136,7 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III vs. Actual Budget vs. Sure: Welche selbst gehostete App passt zu dir",
   "AlternativeFireflyActualSure.answer":
-    "Nimm Firefly III für doppelte Buchführung, Actual Budget für die Umschlagmethode oder eine App, die ohne Server läuft, und Sure für Depots und die Synchronisierung mit der Bank über die meisten Anbieter. Wähle Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt, sich jede Person mit eigenem Login anmeldet und ihr eure Kontoauszüge als Datei importiert, statt die Bank zu verbinden.",
+    "Nimm Firefly III für doppelte Buchführung, Actual Budget für eine App, die ohne Server läuft, und Sure für Depots und die Synchronisierung mit der Bank über die meisten Anbieter. Wähle Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt, sich jede Person mit eigenem Login anmeldet und ihr eure Kontoauszüge als Datei importiert, statt die Bank zu verbinden.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (der Fork von Maybe Finance)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget und Sure im Vergleich",
@@ -1170,9 +1171,9 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Jede Angabe zu Firefly III, Actual Budget und Sure stammt aus der eigenen Doku oder dem README des Tools, verlinkt unter der Tabelle. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist dir etwas Veraltetes aufgefallen? Schreib an <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank, keine Umschlagmethode und keine Depotverwaltung, und es braucht einen Server.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank und keine Depotverwaltung, und es braucht einen Server.",
   "AlternativeFireflyActualSure.better":
-    "Für doppelte Buchführung nimm <firefly>Firefly III</firefly>. Für die Umschlagmethode oder eine App, die ohne Server läuft, nimm <actual>Actual Budget</actual>. Für Depots und die Synchronisierung mit der Bank über die meisten Anbieter nimm <sure>Sure</sure>.",
+    "Für doppelte Buchführung nimm <firefly>Firefly III</firefly>. Für eine App, die ohne Server läuft, nimm <actual>Actual Budget</actual>. Für Depots und die Synchronisierung mit der Bank über die meisten Anbieter nimm <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
     "Deine Historie aus Firefly III oder Actual Budget kannst du mitnehmen. Exportiere in Firefly III deine Buchungen als CSV-Datei; in Actual Budget wählst du in den Einstellungen Daten exportieren und bekommst eine ZIP-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. <import>Mehr zum Import deiner Historie</import>. Einen Export aus Sure kann Pursekin noch nicht importieren, deine Historie aus Sure kommt also heute nicht in die App.",
   "AlternativeFireflyActualSure.householdQuestion":
@@ -1288,7 +1289,8 @@ export default {
     "Ausgaben sind Ausgaben minus Erstattungen; eine Währung ohne Wechselkurs wird genannt, nicht still weggelassen",
   "FeatureBudgets.fact3":
     "Ein Limit setzen braucht den Tarif Household; Budgets lesen und ein Limit entfernen nie, geprüft auf dem Server",
-  "FeatureBudgets.notYetEnvelopes": "Ansichten fürs Budgetieren mit Umschlägen",
+  "FeatureBudgets.fact4":
+    "Stell eine Gruppe auf Umschläge um: Weise das Einkommen aus „Bereit zum Zuweisen“ zu, übertrage, was übrig bleibt, und verschiebe Geld zwischen Umschlägen",
   "FeatureBudgets.code": "Code der Budgets lesen",
   "FeatureGoals.nav": "Sparziele",
   "FeatureGoals.title": "Zielbetrag, Gespartes und ein Datum",

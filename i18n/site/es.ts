@@ -609,9 +609,11 @@ export default {
     "Abre Presupuestos, elige una categoría de gastos y escribe su límite. El límite se aplica desde ese mes en adelante, y los meses anteriores conservan los límites que tenían. El gasto son los gastos del mes menos los reembolsos.",
   "FeaturePageBudgets.how2":
     "La barra te avisa a partir del 80 % del límite y muestra cuánto te pasaste. El límite de una subcategoría no puede superar lo que queda del límite de su categoría principal.",
+  "FeaturePageBudgets.how3":
+    "¿Prefieres sobres? Un administrador o el propietario cambia el método de presupuesto en Presupuestos. Listo para asignar muestra los ingresos que aún no tienen destino: asígnalos a las categorías y mueve dinero entre sobres a lo largo del mes.",
   "FeaturePageBudgets.rollOverQuestion": "¿El dinero que no gasto pasa al mes siguiente?",
   "FeaturePageBudgets.rollOverAnswer":
-    "No. Cada mes se mide con su propio límite, así que lo que no gastaste no se suma al mes siguiente.",
+    "Sí. Con sobres, lo que queda en un sobre pasa al mes siguiente. Con límites mensuales no: cada mes se mide con su propio límite, así que lo que no gastaste no se suma al mes siguiente.",
   "FeaturePageBudgets.currenciesQuestion": "¿Los gastos en otra moneda cuentan para el límite?",
   "FeaturePageBudgets.currenciesAnswer":
     "Sí. Pursekin los convierte a la moneda del límite. Una moneda que aún no tiene tipo de cambio se nombra en la pantalla, en lugar de descartarse en silencio.",
@@ -620,7 +622,7 @@ export default {
     "No. Pursekin no envía ningún mensaje sobre los presupuestos. La pantalla Presupuestos muestra cuánto se pasó del límite cada categoría.",
   "FeaturePageBudgets.envelopesQuestion": "¿Puedo presupuestar con el método de los sobres?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Todavía no. Hoy cada categoría tiene un límite mensual. Las pantallas para meter dinero en sobres y moverlo entre ellos aún no existen.",
+    "Sí. En Presupuestos, un administrador o el propietario cambia el método de presupuesto a sobres. Cada mes asignas los ingresos a las categorías desde Listo para asignar, y lo que queda en un sobre pasa al mes siguiente. Puedes mover dinero entre sobres, y un sobre gastado de más sale de lo listo para asignar del mes siguiente.",
   "FeaturePageBudgets.planQuestion": "¿Los presupuestos requieren un plan de pago?",
   "FeaturePageBudgets.planAnswer":
     "Sí. En la nube de Pursekin, fijar un límite requiere el plan Household; ver los presupuestos y quitar un límite, nunca. En tu propio servidor, con la facturación desactivada, cada hogar puede fijar límites.",
@@ -772,10 +774,9 @@ export default {
   "AlternativeYnab.sourcePricing": "Precios de YNAB",
   "AlternativeYnab.method":
     "Cada dato sobre YNAB sale de su propio sitio web, enlazado en su fila. Las filas de Pursekin recogen solo lo que ya funciona en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
-  "AlternativeYnab.fit":
-    "Pursekin no se sincroniza automáticamente con el banco y no tiene presupuesto por sobres.",
+  "AlternativeYnab.fit": "Pursekin no se sincroniza automáticamente con el banco.",
   "AlternativeYnab.better":
-    "Si presupuestas en una sola moneda, quédate en <ynab>YNAB</ynab>. Para un presupuesto por sobres gratis que puedas alojar tú, mira <actual>Actual Budget</actual>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
+    "Si presupuestas en una sola moneda y usas la sincronización automática con el banco, quédate en <ynab>YNAB</ynab>. Para otro presupuesto gratis que puedas alojar tú, mira <actual>Actual Budget</actual>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
   "AlternativeYnab.moving":
     "Puedes traer tu historial de YNAB. En YNAB, exporta tu presupuesto como archivo zip, o un registro como archivo CSV. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo: también se importan tus cuentas, categorías y transferencias. Una exportación de YNAB no indica moneda, así que la importación te pide una; si la dejas vacía, se usa la moneda principal de tu hogar. <import>Más sobre cómo importar tu historial</import>.",
   "AlternativeYnab.currenciesQuestion": "¿YNAB admite varias monedas?",
@@ -796,7 +797,7 @@ export default {
     "Actual Budget aún no admite varias monedas. Pursekin lleva cuentas en cualquier moneda y suma las que tienen tipo de cambio.",
   "AlternativeActual.h1": "Una alternativa a Actual Budget con varias monedas",
   "AlternativeActual.answer":
-    "Quédate en Actual Budget si quieres presupuesto por sobres, sincronización bancaria o una app que funcione sin servidor. Elige Pursekin si el dinero de tu hogar está en varias monedas y quieres un único total.",
+    "Quédate en Actual Budget si quieres sincronización bancaria o una app que funcione sin servidor. Elige Pursekin si el dinero de tu hogar está en varias monedas y quieres un único total.",
   "AlternativeActual.rowCurrencies": "Cuentas en varias monedas",
   "AlternativeActual.rowCurrenciesNote":
     "Actual Budget: su documentación dice que hay gente trabajando para que admita varias monedas.",
@@ -824,9 +825,9 @@ export default {
   "AlternativeActual.method":
     "Cada dato sobre Actual Budget sale de su propio sitio web, su documentación o su repositorio, enlazado en su fila. Las filas de Pursekin recogen solo lo que ya funciona en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
   "AlternativeActual.fit":
-    "Pursekin no tiene presupuesto por sobres ni sincronización automática con el banco, y necesita un servidor.",
+    "Pursekin no tiene sincronización automática con el banco, y necesita un servidor.",
   "AlternativeActual.better":
-    "Para un presupuesto por sobres en una sola moneda, quédate en <actual>Actual Budget</actual>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
+    "Para la sincronización bancaria o una app que funcione sin servidor, quédate en <actual>Actual Budget</actual>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
   "AlternativeActual.moving":
     "Puedes traer tu historial de Actual Budget. En los ajustes de Actual Budget, exporta tus datos como archivo zip. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo: también se importan tus cuentas, categorías y transferencias. La exportación no indica moneda, así que la importación te pide una; si la dejas vacía, se usa la moneda principal de tu hogar. <import>Más sobre cómo importar tu historial</import>.",
   "AlternativeActual.currenciesQuestion": "¿Actual Budget admite varias monedas?",
@@ -835,7 +836,7 @@ export default {
   "AlternativeActual.envelopesQuestion":
     "¿Pursekin es un presupuesto por sobres como Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "No. Hoy la app de Pursekin no tiene presupuesto por sobres. Si quieres sobres, quédate en Actual Budget.",
+    "Sí. En Presupuestos, un administrador o el propietario cambia el método de presupuesto a sobres. Asignas los ingresos a las categorías desde Listo para asignar, lo que sobra pasa al mes siguiente y puedes mover dinero entre sobres.",
   "AlternativeActual.dataQuestion": "¿Puedo llevar mis datos de Actual Budget a Pursekin?",
   "AlternativeActual.dataAnswer":
     "Sí. Exporta tus datos en los ajustes de Actual Budget y, en la página Cuentas de Pursekin, abre el menú de tres puntos y elige Importar desde otra app. También se importan tus cuentas, categorías y transferencias.",
@@ -1141,7 +1142,7 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III vs Actual Budget vs Sure: qué app autoalojada te conviene",
   "AlternativeFireflyActualSure.answer":
-    "Elige Firefly III para la contabilidad por partida doble, Actual Budget para el presupuesto por sobres o una app que funcione sin servidor, y Sure para cuentas de inversión y sincronización bancaria con el mayor número de proveedores. Elige Pursekin si el dinero de tu hogar está en varias monedas, cada persona entra con su propio acceso e importas extractos desde archivo en lugar de conectar el banco.",
+    "Elige Firefly III para la contabilidad por partida doble, Actual Budget para una app que funcione sin servidor, y Sure para cuentas de inversión y sincronización bancaria con el mayor número de proveedores. Elige Pursekin si el dinero de tu hogar está en varias monedas, cada persona entra con su propio acceso e importas extractos desde archivo en lugar de conectar el banco.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (el fork de Maybe Finance)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget y Sure, cara a cara",
@@ -1176,9 +1177,9 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Cada dato de Firefly III, Actual Budget y Sure sale de la documentación o el README de esa herramienta, enlazados bajo la tabla. Las filas de Pursekin solo recogen lo que ya funciona en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin no tiene sincronización automática con el banco, ni presupuesto por sobres, ni seguimiento de inversiones, y necesita un servidor.",
+    "Pursekin no tiene sincronización automática con el banco ni seguimiento de inversiones, y necesita un servidor.",
   "AlternativeFireflyActualSure.better":
-    "Para la contabilidad por partida doble, elige <firefly>Firefly III</firefly>. Para el presupuesto por sobres, o una app que funcione sin servidor, elige <actual>Actual Budget</actual>. Para cuentas de inversión y sincronización bancaria con el mayor número de proveedores, elige <sure>Sure</sure>.",
+    "Para la contabilidad por partida doble, elige <firefly>Firefly III</firefly>. Para una app que funcione sin servidor, elige <actual>Actual Budget</actual>. Para cuentas de inversión y sincronización bancaria con el mayor número de proveedores, elige <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
     "Puedes traer tu historial de Firefly III o de Actual Budget. En Firefly III, exporta tus transacciones como archivo CSV; en Actual Budget, elige Exportar datos en los ajustes para obtener un archivo zip. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo: también se importan tus cuentas, categorías y transferencias. <import>Más sobre cómo importar tu historial</import>. Pursekin aún no puede importar una exportación de Sure, así que hoy tu historial de Sure no puede pasar a la app.",
   "AlternativeFireflyActualSure.householdQuestion": "¿Cuál le conviene a una pareja o una familia?",
@@ -1294,7 +1295,8 @@ export default {
     "El gasto son los gastos menos los reembolsos; una moneda que aún no tiene tipo de cambio se nombra, no se descarta en silencio",
   "FeatureBudgets.fact3":
     "Fijar un límite requiere el plan Household; ver los presupuestos y quitar un límite, nunca; lo comprueba el servidor",
-  "FeatureBudgets.notYetEnvelopes": "Pantallas para presupuestar con el método de los sobres",
+  "FeatureBudgets.fact4":
+    "Cambia un grupo a sobres: asigna los ingresos desde Listo para asignar, pasa lo que sobra al mes siguiente y mueve dinero entre sobres",
   "FeatureBudgets.code": "Ver el código de los presupuestos",
   "FeatureGoals.nav": "Metas de ahorro",
   "FeatureGoals.title": "Un objetivo, lo ahorrado y una fecha",

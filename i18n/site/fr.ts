@@ -614,10 +614,12 @@ export default {
     "Ouvrez Budgets, choisissez une catégorie de dépenses et saisissez son plafond. Il s’applique à partir de ce mois-là, et les mois précédents gardent leurs plafonds. La dépense du mois, ce sont ses dépenses moins les remboursements.",
   "FeaturePageBudgets.how2":
     "La barre vous alerte dès 80 % du plafond et montre de combien vous l’avez dépassé. Le plafond d’une sous-catégorie ne peut pas dépasser ce qu’il reste du plafond de sa catégorie parente.",
+  "FeaturePageBudgets.how3":
+    "Vous préférez les enveloppes ? Un administrateur ou le propriétaire change la méthode de budget dans Budgets. « À affecter » montre les revenus qui n’ont pas encore de rôle. Affectez-les aux catégories, puis déplacez de l’argent entre les enveloppes au fil du mois.",
   "FeaturePageBudgets.rollOverQuestion":
     "L’argent non dépensé est-il reporté sur le mois suivant ?",
   "FeaturePageBudgets.rollOverAnswer":
-    "Non. Chaque mois est comparé à son propre plafond : l’argent que vous n’avez pas dépensé ne s’ajoute pas au mois suivant.",
+    "Oui. Avec les enveloppes, ce qui reste dans une enveloppe est reporté au mois suivant. Avec les plafonds mensuels, non. Chaque mois est comparé à son propre plafond : l’argent que vous n’avez pas dépensé ne s’ajoute pas au mois suivant.",
   "FeaturePageBudgets.currenciesQuestion":
     "Les dépenses dans une autre devise comptent-elles dans le plafond ?",
   "FeaturePageBudgets.currenciesAnswer":
@@ -628,7 +630,7 @@ export default {
   "FeaturePageBudgets.envelopesQuestion":
     "Puis-je gérer mon budget avec la méthode des enveloppes ?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Pas encore. Aujourd’hui, chaque catégorie a un plafond mensuel. Les écrans pour répartir l’argent dans des enveloppes et le déplacer de l’une à l’autre n’existent pas encore.",
+    "Oui. Dans Budgets, un administrateur ou le propriétaire passe la méthode de budget aux enveloppes. Chaque mois, vous affectez vos revenus aux catégories depuis « À affecter », et ce qui reste dans une enveloppe est reporté. Vous pouvez déplacer de l’argent entre les enveloppes, et un dépassement est retiré du montant à affecter du mois suivant.",
   "FeaturePageBudgets.planQuestion": "Les budgets nécessitent-ils un forfait payant ?",
   "FeaturePageBudgets.planAnswer":
     "Oui. Sur le cloud Pursekin, fixer un plafond demande le forfait Household ; consulter les budgets et retirer un plafond, jamais. Sur votre propre serveur, avec la facturation désactivée, chaque foyer peut fixer des plafonds.",
@@ -783,10 +785,9 @@ export default {
   "AlternativeYnab.sourcePricing": "Tarifs de YNAB",
   "AlternativeYnab.method":
     "Chaque fait sur YNAB provient du site de YNAB, en lien dans sa ligne. Les lignes de Pursekin ne listent que ce qui fonctionne déjà dans l’appli. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une info dépassée ? Écrivez à <mail>{email}</mail>.",
-  "AlternativeYnab.fit":
-    "Pursekin n’a ni synchronisation bancaire automatique ni budget par enveloppes.",
+  "AlternativeYnab.fit": "Pursekin n’a pas de synchronisation bancaire automatique.",
   "AlternativeYnab.better":
-    "Si votre budget tient dans une seule devise, restez sur <ynab>YNAB</ynab>. Pour un budget par enveloppes gratuit que vous hébergez vous-même, regardez <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
+    "Si votre budget tient dans une seule devise et que vous utilisez la synchronisation bancaire automatique, restez sur <ynab>YNAB</ynab>. Pour un autre budget gratuit que vous hébergez vous-même, regardez <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeYnab.moving":
     "Vous pouvez emporter votre historique YNAB. Dans YNAB, exportez votre budget en fichier zip, ou un registre en fichier CSV. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent. Un export YNAB n’indique pas de devise, donc l’import vous en demande une ; laissée vide, c’est la devise principale de votre foyer. <import>En savoir plus sur l’import de votre historique</import>.",
   "AlternativeYnab.currenciesQuestion": "YNAB gère-t-il plusieurs devises ?",
@@ -807,7 +808,7 @@ export default {
     "Actual Budget ne gère pas encore plusieurs devises. Pursekin tient vos comptes en toute devise et totalise celles qui ont un taux de change.",
   "AlternativeActual.h1": "Une alternative à Actual Budget pour gérer plusieurs devises",
   "AlternativeActual.answer":
-    "Restez sur Actual Budget si vous voulez un budget par enveloppes, la synchronisation bancaire ou une appli qui fonctionne sans serveur. Choisissez Pursekin si l’argent de votre foyer est réparti entre plusieurs devises et si vous voulez un total unique.",
+    "Restez sur Actual Budget si vous voulez la synchronisation bancaire ou une appli qui fonctionne sans serveur. Choisissez Pursekin si l’argent de votre foyer est réparti entre plusieurs devises et si vous voulez un total unique.",
   "AlternativeActual.rowCurrencies": "Des comptes dans plusieurs devises",
   "AlternativeActual.rowCurrenciesNote":
     "Actual Budget : sa documentation indique que des personnes travaillent à la prise en charge des devises.",
@@ -835,9 +836,9 @@ export default {
   "AlternativeActual.method":
     "Chaque fait sur Actual Budget provient de son site, de sa documentation ou de son dépôt, en lien dans sa ligne. Les lignes de Pursekin ne listent que ce qui fonctionne déjà dans l’appli. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une info dépassée ? Écrivez à <mail>{email}</mail>.",
   "AlternativeActual.fit":
-    "Pursekin n’a ni budget par enveloppes ni synchronisation bancaire automatique, et nécessite un serveur.",
+    "Pursekin n’a pas de synchronisation bancaire automatique, et nécessite un serveur.",
   "AlternativeActual.better":
-    "Pour un budget par enveloppes dans une seule devise, restez sur <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
+    "Pour la synchronisation bancaire ou une appli qui fonctionne sans serveur, restez sur <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeActual.moving":
     "Vous pouvez emporter votre historique Actual Budget. Dans les paramètres d’Actual Budget, exportez vos données en fichier zip. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent. L’export n’indique pas de devise, donc l’import vous en demande une ; laissée vide, c’est la devise principale de votre foyer. <import>En savoir plus sur l’import de votre historique</import>.",
   "AlternativeActual.currenciesQuestion": "Actual Budget gère-t-il plusieurs devises ?",
@@ -846,7 +847,7 @@ export default {
   "AlternativeActual.envelopesQuestion":
     "Pursekin est-il un budget par enveloppes comme Actual Budget ?",
   "AlternativeActual.envelopesAnswer":
-    "Non. L’appli Pursekin ne propose pas de budget par enveloppes aujourd’hui. Pour les enveloppes, restez sur Actual Budget.",
+    "Oui. Dans Budgets, un administrateur ou le propriétaire passe la méthode de budget aux enveloppes. Vous affectez vos revenus aux catégories depuis « À affecter », ce qui reste est reporté au mois suivant, et vous pouvez déplacer de l’argent entre les enveloppes.",
   "AlternativeActual.dataQuestion": "Puis-je importer mes données Actual Budget dans Pursekin ?",
   "AlternativeActual.dataAnswer":
     "Oui. Exportez vos données depuis les paramètres d’Actual Budget, puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Vos comptes, vos catégories et vos virements suivent.",
@@ -1157,7 +1158,7 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III, Actual Budget ou Sure : quelle app auto-hébergée vous convient",
   "AlternativeFireflyActualSure.answer":
-    "Choisissez Firefly III pour la comptabilité en partie double, Actual Budget pour le budget par enveloppes ou une app qui fonctionne sans serveur, et Sure pour les comptes d’investissement et la synchro bancaire avec le plus de fournisseurs. Choisissez Pursekin si l’argent de votre foyer est réparti entre plusieurs devises, si chacun se connecte avec son propre identifiant et si vous importez des relevés en fichier plutôt que de connecter votre banque.",
+    "Choisissez Firefly III pour la comptabilité en partie double, Actual Budget pour une app qui fonctionne sans serveur, et Sure pour les comptes d’investissement et la synchro bancaire avec le plus de fournisseurs. Choisissez Pursekin si l’argent de votre foyer est réparti entre plusieurs devises, si chacun se connecte avec son propre identifiant et si vous importez des relevés en fichier plutôt que de connecter votre banque.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (le fork de Maybe Finance)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget et Sure, côte à côte",
@@ -1192,9 +1193,9 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Chaque fait sur Firefly III, Actual Budget et Sure vient de la documentation ou du README de l’outil, en lien sous le tableau. Les lignes de Pursekin ne listent que ce qui marche dans l’application aujourd’hui. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une information dépassée ? Écrivez à <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin n’a ni synchronisation bancaire automatique, ni budget par enveloppes, ni suivi des investissements, et il lui faut un serveur.",
+    "Pursekin n’a ni synchronisation bancaire automatique ni suivi des investissements, et il lui faut un serveur.",
   "AlternativeFireflyActualSure.better":
-    "Pour la comptabilité en partie double, choisissez <firefly>Firefly III</firefly>. Pour le budget par enveloppes, ou une app qui fonctionne sans serveur, choisissez <actual>Actual Budget</actual>. Pour les comptes d’investissement et la synchro bancaire avec le plus de fournisseurs, choisissez <sure>Sure</sure>.",
+    "Pour la comptabilité en partie double, choisissez <firefly>Firefly III</firefly>. Pour une app qui fonctionne sans serveur, choisissez <actual>Actual Budget</actual>. Pour les comptes d’investissement et la synchro bancaire avec le plus de fournisseurs, choisissez <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
     "Vous pouvez emporter votre historique Firefly III ou Actual Budget. Dans Firefly III, exportez vos transactions en fichier CSV ; dans Actual Budget, choisissez Exporter les données dans les paramètres pour obtenir un fichier zip. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et importez le fichier : vos comptes, vos catégories et vos virements sont repris. <import>En savoir plus sur l’import de votre historique</import>. Pursekin ne sait pas encore importer un export de Sure : votre historique Sure ne peut donc pas encore rejoindre l’application.",
   "AlternativeFireflyActualSure.householdQuestion":
@@ -1309,7 +1310,8 @@ export default {
     "La dépense, ce sont les dépenses moins les remboursements ; une devise sans taux de change est nommée, pas écartée en silence",
   "FeatureBudgets.fact3":
     "Fixer un plafond demande le forfait Household ; lire les budgets et retirer un plafond, jamais, et le serveur le vérifie",
-  "FeatureBudgets.notYetEnvelopes": "Des écrans pour gérer son budget par enveloppes",
+  "FeatureBudgets.fact4":
+    "Passez un groupe aux enveloppes, affectez les revenus depuis « À affecter », reportez ce qui reste au mois suivant et déplacez de l’argent entre les enveloppes",
   "FeatureBudgets.code": "Lire le code source des budgets",
   "FeatureGoals.nav": "Objectifs d’épargne",
   "FeatureGoals.title": "Un montant visé, la somme épargnée et une date",

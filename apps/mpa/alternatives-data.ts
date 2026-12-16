@@ -189,7 +189,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
       {
         capability: `AlternativeActual.rowEnvelopes`,
-        values: [`no`, `yes`],
+        values: [`yes`, `yes`],
         source: { label: `AlternativeActual.sourceSite`, href: ACTUAL.site },
       },
       {
