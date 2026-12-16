@@ -96,6 +96,9 @@ It holds only what is about the person or made by them, never another person's d
   to, never the ones others set;
 - the repeating entries they created in households they still belong to, deleted ones included,
   never the ones others made;
+- their bill reminder choice in each household they still belong to, the days ahead and whether
+  it also comes by e-mail, not the log of reminders already sent, which is kept only about a
+  month;
 - the savings goals they created in households they still belong to, deleted ones included, never
   the ones others made;
 - the payees whose category they chose last when saving a bank statement, in households they

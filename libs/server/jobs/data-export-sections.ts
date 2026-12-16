@@ -446,6 +446,18 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       ORDER BY created_at, id`,
   },
   {
+    // One row per household the person still belongs to where they set a bill reminder:
+    // `daysBefore` is the days before a repeating entry falls due, 0 the day itself, and `email`
+    // whether it also comes by e-mail. The log of reminders already sent is not here.
+    name: `bill_reminders`,
+    columns: [`groupId`, `daysBefore`, `email`, `createdAt`, `updatedAt`],
+    rows: (sql, userId) =>
+      sql`SELECT group_id, days_before, email, created_at, updated_at
+      FROM bill_reminder_settings
+      WHERE user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, group_id`,
+  },
+  {
     // The payees whose category the person chose last when saving a bank statement, in households
     // they still belong to: the payee's key, as the import keeps it, and the category, an id from
     // the list above or another member's.

@@ -99,7 +99,8 @@ household's settings (`libs/ui/bill-reminder.tsx`, `apps/spa/src/state/bill-remi
 may change their own, online only, and the last answer stays readable offline. The admin
 panel's Repeating entries page counts members per lead and lists up to
 `ADMIN_BILL_REMINDER_MEMBER_LIMIT` (50) of them, newest change first; a member with the reminders
-off has no row and is neither counted nor listed.
+off has no row and is neither counted nor listed. The data export has a `bill_reminders` section
+with the member's lead and e-mail flag per household, and leaves the sent keys out.
 The daily budget messages (`budgets.daily-messages`, `libs/server/jobs/budget-messages.ts`) run at
 `20 * * * *`: a member with a row in `budget_message_settings` gets one `budget.daily` inbox
 notification and web push a day, in the first run once the household's local hour reaches the
