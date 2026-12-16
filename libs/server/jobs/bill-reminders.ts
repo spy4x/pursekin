@@ -10,6 +10,9 @@ import { householdDays, type ZoneDays } from "./recurring-entries.ts"
 /** The hourly job that tells members of a repeating expense due soon (docs/jobs.md). */
 export const BILL_REMINDERS_JOB = `recurring.bill-reminders`
 
+/** The hour of the household's day from which its reminders go out, never in the night. */
+export const BILL_REMINDER_HOUR = 9
+
 /** Rows one query of the job reads; the next query goes on after the last row. */
 const BATCH = 200
 
@@ -57,8 +60,10 @@ export function billRemindersJob(deps: BillRemindersDeps): JobHandler {
 /**
  * For each member who chose a lead of N days, tells them of each live, unpaused expense rule of
  * the household that falls on its date today (in the household's time zone) plus N, unless that
- * date is skipped. `made_through` is not read: the entries job sets it to today before this job
- * runs, which would silence every reminder on the day itself.
+ * date is skipped, and only once the household's local hour is {@link BILL_REMINDER_HOUR} or
+ * later, so a phone is not woken at midnight; the record below keeps the later hourly runs of that
+ * day from sending again. `made_through` is not read: the entries job may have made today's entry
+ * already, which would silence every reminder on the day itself.
  *
  * The record of member, rule and date is written first, in the notification's transaction, and
  * the notification only when that insert wrote a row: a rerun, or a second run at the same time,
@@ -66,7 +71,19 @@ export function billRemindersJob(deps: BillRemindersDeps): JobHandler {
  */
 export async function sendBillReminders(deps: BillRemindersDeps): Promise<{ sent: number }> {
   const { sql, log, now = () => new Date(), batch = BATCH } = deps
-  const days = await householdDays(sql, now(), log)
+  const at = now()
+  const all = await householdDays(sql, at, log, `bill reminders`)
+  const days: ZoneDays = { zones: [], dates: [] }
+  all.zones.forEach((zone, index) => {
+    const hour = Number(new Intl.DateTimeFormat(`en-US`, {
+      timeZone: zone,
+      hour: `2-digit`,
+      hourCycle: `h23`,
+    }).format(at))
+    if (hour < BILL_REMINDER_HOUR) return
+    days.zones.push(zone)
+    days.dates.push(all.dates[index])
+  })
   let sent = 0
   let after: { groupId: string; userId: number } | null = null
   while (true) {
@@ -119,7 +136,7 @@ async function sendOnce(
   })
 }
 
-/** Settings of live households whose zone `days` knows, after `after`, at most `limit`. */
+/** Settings of live members of live households whose zone `days` knows, after `after`, at most `limit`. */
 async function readSettings(
   sql: postgres.Sql,
   days: ZoneDays,
@@ -131,6 +148,7 @@ async function readSettings(
       to_char(day.today, 'YYYY-MM-DD') AS today
     FROM bill_reminder_settings AS settings
     INNER JOIN groups ON groups.id = settings.group_id AND groups.deleted_at IS NULL
+    INNER JOIN users ON users.id = settings.user_id AND users.deleted_at IS NULL
     INNER JOIN unnest(${days.zones}::text[], ${days.dates}::date[])
       AS day (zone, today) ON day.zone = groups.time_zone
     WHERE ${after?.groupId ?? null}::uuid IS NULL

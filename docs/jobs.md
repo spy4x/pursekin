@@ -92,7 +92,8 @@ rate is logged and tried again the next hour; only an error the job does not exp
 The bill reminders (`recurring.bill-reminders`, `libs/server/jobs/bill-reminders.ts`) run at
 `15 * * * *`: a member who chose a lead of 0, 1, 3 or 7 days gets an inbox notification and a web
 push for each live, unpaused expense rule that falls on the household's date plus that lead, unless
-that date is skipped. A unique key on member, rule and date makes a rerun send nothing twice, and
+that date is skipped. A household's reminders go out in the first run once its local hour is 9 or
+later (`BILL_REMINDER_HOUR`), never at midnight. A unique key on member, rule and date makes a rerun send nothing twice, and
 the nightly cleanup removes the keys of dates over 30 days gone.
 
 ## Failures

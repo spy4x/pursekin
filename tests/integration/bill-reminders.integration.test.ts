@@ -188,13 +188,41 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
         const h = await household()
         const rule = await h.rule()
         await choose(h, h.owner, 0)
-        // The entries job runs on the hour and makes today's entry before this job's quarter past.
+        // The entries job may have made today's entry by the time this job runs.
         await sql`UPDATE recurring_rules SET made_through = '2027-03-01' WHERE id = ${rule.id}`
 
-        expect(await run(`2027-03-01T00:15:00Z`)).toEqual({ sent: 1 })
+        expect(await run(`2027-03-01T09:15:00Z`)).toEqual({ sent: 1 })
         expect((await inbox(h.owner)).map((row) => row.payload.days)).toEqual([0])
       },
     )
+
+    await step(
+      `waits for 9 in the morning of the household's time: nothing at 08:30, the reminder at 09:15`,
+      async () => {
+        const h = await household(`Pacific/Auckland`)
+        await h.rule()
+        await choose(h, h.viewer, 3)
+
+        // 19:30 UTC on 25 February is 08:30 on the 26th in Auckland; 20:15 UTC is 09:15.
+        expect(await run(`2027-02-25T19:30:00Z`)).toEqual({ sent: 0 })
+        expect(await inbox(h.viewer)).toEqual([])
+        expect(await run(`2027-02-25T20:15:00Z`)).toEqual({ sent: 1 })
+        expect(await run(`2027-02-25T21:15:00Z`)).toEqual({ sent: 0 })
+        expect(await inbox(h.viewer)).toHaveLength(1)
+      },
+    )
+
+    await step(`sends nothing to a member whose account is deleted`, async () => {
+      const h = await household()
+      await h.rule()
+      await choose(h, h.viewer, 3)
+      await choose(h, h.editor, 3)
+      await sql`UPDATE users SET deleted_at = now() WHERE id = ${h.viewer}`
+
+      expect(await run(THREE_DAYS_BEFORE)).toEqual({ sent: 1 })
+      expect(await inbox(h.viewer)).toEqual([])
+      expect(await inbox(h.editor)).toHaveLength(1)
+    })
 
     await step(`names a rule without a memo by its category`, async () => {
       const h = await household()
@@ -258,8 +286,8 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
         await utc.rule()
         await choose(utc, utc.viewer, 3)
 
-        // 12:00 UTC on 25 February is 01:00 on the 26th in Auckland, three days before 1 March.
-        expect(await run(`2027-02-25T12:00:00Z`)).toEqual({ sent: 1 })
+        // 20:00 UTC on 25 February is 09:00 on the 26th in Auckland, three days before 1 March.
+        expect(await run(`2027-02-25T20:00:00Z`)).toEqual({ sent: 1 })
         expect(await inbox(auckland.viewer)).toHaveLength(1)
         expect(await inbox(utc.viewer)).toEqual([])
       },
@@ -281,7 +309,7 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
         expect(await inbox(ok.viewer)).toHaveLength(1)
         expect(await inbox(unknown.viewer)).toEqual([])
         expect(lines).toEqual([
-          `recurring entries: group ${unknown.groupId} skipped for this run: its time zone is not known`,
+          `bill reminders: group ${unknown.groupId} skipped for this run: its time zone is not known`,
         ])
       },
     )

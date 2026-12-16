@@ -248,7 +248,7 @@ export async function makeRecurringEntries(
     return await finish(rule, due.through)
   }
 
-  const days = await householdDays(sql, now, log)
+  const days = await householdDays(sql, now, log, `recurring entries`)
   let after: string | null = null
   while (true) {
     const rules: DueRule[] = await readDueRules(sql, days, after, batch)
@@ -412,12 +412,14 @@ export interface ZoneDays {
  * The date at `now` in each time zone of a household with live rules, computed here rather than in
  * SQL: Postgres refuses some names the groups' validator accepts, and one such zone in the due-rules
  * query would fail the run for every household. A zone `Intl` refuses too is left out, so its
- * households make nothing this run, and each is logged by id.
+ * households make nothing this run, and each is logged by id, the line starting with the calling
+ * job's `prefix`.
  */
 export async function householdDays(
   sql: postgres.Sql,
   now: Date,
   log: (line: string) => void,
+  prefix: string,
 ): Promise<ZoneDays> {
   const rows = await sql<{ timeZone: string }[]>`
     SELECT DISTINCT groups.time_zone FROM groups
@@ -442,7 +444,7 @@ export async function householdDays(
       ORDER BY id
     `
     for (const { id } of groups) {
-      log(`recurring entries: group ${id} skipped for this run: its time zone is not known`)
+      log(`${prefix}: group ${id} skipped for this run: its time zone is not known`)
     }
   }
   return days
