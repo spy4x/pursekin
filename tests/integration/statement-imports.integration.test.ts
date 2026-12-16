@@ -1708,7 +1708,7 @@ Deno.test("statement transfers: an entry restored by hand and deleted again stay
   })
 })
 
-Deno.test("statement transfers: Undo in the old household after a move of all its data leaves the moved entry deleted", async () => {
+Deno.test("statement transfers: after a move of all its data, the import's Undo runs only in the new household", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
     const other = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
@@ -1725,8 +1725,15 @@ Deno.test("statement transfers: Undo in the old household after a move of all it
       {},
     )
 
-    await undone(sql, h, read.id)
+    // The import moved with the data, so the old household no longer finds it.
+    expect(await codeOf(() => undone(sql, h, read.id))).toBe(`ITEM_NOT_FOUND`)
     expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
+
+    await handlers(sql).undo(
+      new ImportUndoCommand({ actor: actor(h.owner), groupId: home, importId: read.id }),
+    )
+    expect(await entryRow(sql, other)).toMatchObject({ live: true, replaced: null })
+    expect(await transfers(sql, home)).toEqual([])
   })
 })
 
