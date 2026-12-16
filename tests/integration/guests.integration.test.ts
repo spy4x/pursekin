@@ -466,6 +466,10 @@ Deno.test("switch and move signs in to the other account with the guest's groups
     const [group] = await fixture.sql<{ id: string }[]>`
       SELECT id FROM groups WHERE owner_user_id = ${userId}
     `
+    await fixture.sql`
+      INSERT INTO bill_reminder_settings (group_id, user_id, days_before)
+      VALUES (${group.id}, ${userId}, 3)
+    `
     await keepByEmail(fixture, browser, "ada@example.com")
     const switched = await browser.call("POST", "/auth/guest/switch", {
       choice: "move",
@@ -475,6 +479,11 @@ Deno.test("switch and move signs in to the other account with the guest's groups
 
     const me = await browser.call("GET", "/auth/me")
     expect(me).toMatchObject({ status: 200, body: { id: otherId } })
+    const reminders = await fixture.sql<{ userId: number; daysBefore: number }[]>`
+      SELECT user_id AS "userId", days_before AS "daysBefore" FROM bill_reminder_settings
+      WHERE group_id = ${group.id}
+    `
+    expect(reminders).toEqual([{ userId: otherId, daysBefore: 3 }])
     const [moved] = await fixture.sql<{ ownerUserId: number }[]>`
       SELECT owner_user_id AS "ownerUserId" FROM groups WHERE id = ${group.id}
     `

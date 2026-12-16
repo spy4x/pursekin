@@ -10,7 +10,8 @@ CREATE TABLE bill_reminder_settings (
     created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     PRIMARY KEY (group_id, user_id),
-    FOREIGN KEY (group_id, user_id) REFERENCES group_members (group_id, user_id) ON DELETE CASCADE,
+    FOREIGN KEY (group_id, user_id) REFERENCES group_members (group_id, user_id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT bill_reminder_settings_days_before_check CHECK (days_before IN (0, 1, 3, 7))
 );
 
