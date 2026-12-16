@@ -139,6 +139,10 @@ export default define.page(function Privacy({ state }) {
           later. The time zone and language of the first device you signed in on are kept too.
         </li>
         <li>Your browser's push address, only if you allow notifications.</li>
+        <li>
+          Your weekly digest setting, only if you turn it on: the weekday, the hour and your time
+          zone. It is kept until you turn it off or delete your account.
+        </li>
       </ul>
       <h3 class={GROUP}>Your household</h3>
       <ul>

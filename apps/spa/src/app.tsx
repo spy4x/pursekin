@@ -62,7 +62,8 @@ import { SignInCodeView } from "./views/SignInCodeView.tsx"
 import { GuestTakenView, KeepView, TryView } from "./views/GuestViews.tsx"
 import { ForgotPasswordView } from "./views/PasswordResetView.tsx"
 import { GroupsView } from "./views/GroupsView.tsx"
-import { DigestUnsubscribeView } from "./views/DigestUnsubscribeView.tsx"
+import { EmailUnsubscribeView } from "./views/UnsubscribeView.tsx"
+import { WEEKLY_DIGEST_UNSUBSCRIBE_TEXT, weeklyDigestUnsubscribe } from "./state/weekly-digest.ts"
 import { SubscribeView, SubscriptionConfirmView, UnsubscribeView } from "./views/SubscribeViews.tsx"
 import { GroupEditorView, GroupPage } from "./views/GroupEditorView.tsx"
 import { GroupImportView } from "./views/GroupImportView.tsx"
@@ -103,7 +104,7 @@ import {
   type SpaRoutePath,
   spaRoutePaths,
 } from "./views/spa-paths.ts"
-import { homePath, NOTE_PATHS, SCREEN_PATHS } from "@ui/progressive.tsx"
+import { homePath, NOTE_PATHS, profilePath, SCREEN_PATHS } from "@ui/progressive.tsx"
 import { NotFoundScreen } from "@ui/not-found-screen.tsx"
 import { FormatContext } from "@spy4x/preact-ui/format"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
@@ -179,7 +180,14 @@ const PAGES: {
   "/subscribe": () => <SubscribeView />,
   "/subscribe/confirm": () => <SubscriptionConfirmView />,
   "/unsubscribe": () => <UnsubscribeView />,
-  "/digest/unsubscribe": () => <DigestUnsubscribeView />,
+  "/digest/unsubscribe": () => (
+    <EmailUnsubscribeView
+      api={weeklyDigestUnsubscribe}
+      text={WEEKLY_DIGEST_UNSUBSCRIBE_TEXT}
+      e2e="digest-unsubscribe"
+      settingsHref={profilePath(`notifications`)}
+    />
+  ),
   "/groups": () => <GroupsView />,
   "/groups/new": () => <GroupEditorView key="new" />,
   "/groups/import": () => <GroupImportView />,
