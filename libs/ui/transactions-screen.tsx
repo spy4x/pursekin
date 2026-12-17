@@ -558,12 +558,13 @@ function Row(
         data-e2e="transaction-row"
       >
         <div class="flex min-w-0 flex-1 flex-col gap-1">
-          {/* A split row wraps whole: a clamp would cut "+ 2 more" off a long category name. */}
+          {/* A split row wraps whole: a clamp would cut "+ 2 more" off a long name. */}
+          {/* Its message isolates the name; a <bdi> around it all would misorder it in Arabic. */}
           <span
             class={`break-words font-medium ${row.otherParts ? `` : `line-clamp-2`}`}
             data-e2e="transaction-category"
           >
-            <bdi>{rowCategory(t, row)}</bdi>
+            {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
           </span>
           {meta.length > 0 && (
             <span class="line-clamp-2 break-words text-sm text-muted" data-e2e="transaction-meta">
@@ -724,7 +725,7 @@ function Trash(
                       <span
                         class={`break-words font-medium ${row.otherParts ? `` : `line-clamp-2`}`}
                       >
-                        <bdi>{rowCategory(t, row)}</bdi>
+                        {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
                       </span>
                     )}
                     {row.deletedAt && (

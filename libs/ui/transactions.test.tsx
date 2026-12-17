@@ -328,6 +328,11 @@ describe("TransactionsScreen", () => {
       plain(document.querySelector("[data-e2e=transaction-t-split] a")!.getAttribute("aria-label")),
     ).toBe("Expense of €4.50 in Food › Coffee + 2 more, Today")
     expect(category(`t-latte`)).toBe("Food › Coffee")
+    // A <bdi> around the whole text would lay "+ 2 more" out left to right in Arabic.
+    expect(
+      document.querySelector("[data-e2e=transaction-t-split] [data-e2e=transaction-category] bdi"),
+    )
+      .toBeNull()
   })
 
   it("shows a converted entry's account amount marked converted, and none for the account's own currency", async () => {
