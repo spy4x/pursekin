@@ -7,6 +7,7 @@ import {
   assertCanReadTransactions,
   assertCanWriteTransactions,
   assertEntryReferences,
+  assertPartCategories,
   deriveAmounts,
   entryChange,
   entryDefaults,
@@ -28,12 +29,14 @@ import {
   summarizeLedgerDays,
   summarizeLedgerMonths,
   TRANSACTION_MEMO_MAX_LENGTH,
+  TRANSACTION_PARTS_MAX,
   TRANSACTION_TAG_MAX,
   transactionCreatePayloadSchema,
   TransactionError,
   type TransactionFields,
   TransactionKind,
   transactionLedgerPayloadSchema,
+  transactionPartsProblem,
   transactionUpdatePayloadSchema,
 } from "./+lib.ts"
 
@@ -1292,5 +1295,104 @@ describe(`an entry form's change`, () => {
 
   it(`keeps the fields it does not normalize`, () => {
     expect(entryChange(income, { memo: `Bonus` }, references)).toEqual({ ...income, memo: `Bonus` })
+  })
+})
+
+describe("splitting an entry across categories (#113)", () => {
+  const other = "019a5b0e-1af5-7f04-8ae4-b1ee5d114002"
+  const third = "019a5b0e-1af5-7f04-8ae4-b1ee5d114003"
+  const split = (parts: unknown, amount = 100) => ({ ...base, amount, parts })
+  const parts70 = [{ categoryId, amount: 70 }, { categoryId: other, amount: 30 }]
+
+  /** The field error `parts` the parser refuses `value` with, or `undefined` when it passes. */
+  function partsErrorOf(value: unknown) {
+    try {
+      parseTransactionRequest(transactionCreatePayloadSchema, value)
+    } catch (error) {
+      expect((error as TransactionError).code).toBe("INVALID_REQUEST")
+      return (error as TransactionError).fields?.parts
+    }
+  }
+
+  it(`keeps two parts in the order sent, and takes an empty list as "not split"`, () => {
+    expect(parseTransactionRequest(transactionCreatePayloadSchema, split(parts70)).parts)
+      .toEqual(parts70)
+    expect(partsErrorOf(split([]))).toBeUndefined()
+    expect(partsErrorOf(base)).toBeUndefined()
+  })
+
+  it(`refuses 1 part and ${TRANSACTION_PARTS_MAX + 1} parts as partsCount`, () => {
+    const many = Array.from({ length: TRANSACTION_PARTS_MAX + 1 }, (_, n) => ({
+      categoryId: n === 0 ? categoryId : `019a5b0e-1af5-7f04-8ae4-b1ee5d11${5000 + n}`,
+      amount: 1,
+    }))
+    const code = { code: "partsCount", values: { rule: TRANSACTION_PARTS_MAX } }
+    expect(partsErrorOf(split([{ categoryId, amount: 100 }]))).toEqual(code)
+    expect(partsErrorOf(split(many, many.length))).toEqual(code)
+    expect(partsErrorOf(split(many.slice(0, TRANSACTION_PARTS_MAX), TRANSACTION_PARTS_MAX)))
+      .toBeUndefined()
+  })
+
+  it(`refuses a category twice as partsDuplicate`, () => {
+    expect(partsErrorOf(split([{ categoryId, amount: 70 }, { categoryId, amount: 30 }])))
+      .toEqual({ code: "partsDuplicate" })
+  })
+
+  it(`refuses parts that add up to less or more than the amount as partsSum`, () => {
+    for (const second of [29, 31]) {
+      expect(
+        partsErrorOf(split([{ categoryId, amount: 70 }, { categoryId: other, amount: second }])),
+      )
+        .toEqual({ code: "partsSum" })
+    }
+  })
+
+  it(`adds 20 parts of the largest amount without overflow, and refuses them as partsSum`, () => {
+    const parts = Array.from({ length: TRANSACTION_PARTS_MAX }, (_, n) => ({
+      categoryId: n === 0 ? categoryId : `019a5b0e-1af5-7f04-8ae4-b1ee5d11${5000 + n}`,
+      amount: Number.MAX_SAFE_INTEGER,
+    }))
+    expect(partsErrorOf(split(parts, Number.MAX_SAFE_INTEGER))).toEqual({ code: "partsSum" })
+  })
+
+  it(`refuses a first part that is not the entry's category as partsCategory`, () => {
+    expect(partsErrorOf(split([{ categoryId: other, amount: 70 }, { categoryId, amount: 30 }])))
+      .toEqual({ code: "partsCategory" })
+  })
+
+  it(`refuses a part with a sign, a fraction or a field the schema lacks`, () => {
+    for (
+      const part of [{ categoryId, amount: -70 }, { categoryId, amount: 70.5 }, {
+        categoryId,
+        amount: 70,
+        memo: "x",
+      }]
+    ) {
+      expect(() =>
+        parseTransactionRequest(
+          transactionCreatePayloadSchema,
+          split([part, { categoryId: other, amount: 30 }]),
+        )
+      ).toThrow(TransactionError)
+    }
+  })
+
+  it(`answers a part's category outside the household as not found, and one of the wrong kind as a mismatch, on field parts`, () => {
+    const kinds = new Map([[categoryId, CategoryKind.EXPENSE], [other, CategoryKind.INCOME]])
+    const check = (ids: string[]) => () => assertPartCategories(TransactionKind.EXPENSE, ids, kinds)
+    expect(codeOf(check([categoryId, third]))).toBe("CATEGORY_NOT_FOUND")
+    expect(codeOf(check([categoryId, other]))).toBe("CATEGORY_KIND_MISMATCH")
+    expect(codeOf(check([categoryId]))).toBeUndefined()
+    try {
+      check([categoryId, other])()
+    } catch (error) {
+      expect((error as TransactionError).fields).toEqual({ parts: { code: "kindMismatch" } })
+    }
+  })
+
+  it(`tells a stored split from a new amount or category: transactionPartsProblem`, () => {
+    expect(transactionPartsProblem(parts70, 100, categoryId)).toBeNull()
+    expect(transactionPartsProblem(parts70, 101, categoryId)).toBe("partsSum")
+    expect(transactionPartsProblem(parts70, 100, other)).toBe("partsCategory")
   })
 })

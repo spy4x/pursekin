@@ -42,6 +42,9 @@ export const TRANSACTION_MEMO_MAX_LENGTH = 500
  */
 export const TRANSACTION_TAG_MAX = 20
 
+/** The most parts one split entry has; a split has 2 to this many (#113). */
+export const TRANSACTION_PARTS_MAX = 20
+
 /** How long a deleted entry waits to be restored before the worker removes it for good. */
 export const TRANSACTION_RESTORE_DAYS = 30
 
@@ -245,6 +248,15 @@ export class TransactionVersionConflictError extends TransactionError {
   }
 }
 
+/** One category's share of a split entry (#113), signed like the entry's own amounts. */
+export interface TransactionPart {
+  categoryId: string
+  /** In the entry's currency; the parts add up to the entry's `amount`. */
+  amount: number
+  /** In the account's currency; the parts add up to the entry's `accountAmount`. */
+  accountAmount: number
+}
+
 /** One entry as the API returns it. */
 export interface Transaction {
   id: string
@@ -271,6 +283,11 @@ export interface Transaction {
   date: string
   /** The ids of the household's tags the entry carries, in id order. Only tags that exist appear. */
   tagIds: string[]
+  /**
+   * The categories the entry is split across, in position order; empty when it is not split. The
+   * first is the entry's own `categoryId`.
+   */
+  parts: TransactionPart[]
   /** Starts at 1 and grows by one with every change; a change or delete must name it. */
   version: number
   /** The group's change sequence this entry was last written at, as a decimal string (BIGINT). */
@@ -304,6 +321,14 @@ const idField = { id: UUID_PATTERN } as const
  */
 const tagIdsField = { "tagIds?": type(UUID_PATTERN).array() } as const
 /**
+ * The categories a split entry is shared across (#113), in order. Left out on an update, the
+ * stored parts stay, checked again against the new fields; `[]` removes the split. Amounts are
+ * positive; the server sets the sign and shares the account amount.
+ */
+const partsField = {
+  "parts?": type({ categoryId: UUID_PATTERN, amount: positiveAmount, "+": "reject" }).array(),
+} as const
+/**
  * What a person types into an entry: never its sign, group, author or conversion flag (R18).
  * `accountAmount` is stated only for a manual rate; left out, the server converts. The currency is
  * an ISO 4217 code or a listed coin, as an account's may be. A repeating rule's entry template
@@ -329,6 +354,7 @@ export const transactionCreatePayloadSchema = type({
   "memo?": "string",
   "date?": calendarDate,
   ...tagIdsField,
+  ...partsField,
   "+": "reject",
 })
 /**
@@ -343,6 +369,7 @@ export const transactionUpdatePayloadSchema = type({
   memo: "string",
   date: calendarDate,
   ...tagIdsField,
+  ...partsField,
   ...versionField,
   "+": "reject",
 })
@@ -387,6 +414,13 @@ export function parseTransactionRequest<S extends Type<object>>(
     from?: string
     to?: string
     tagIds?: string[]
+    parts?: { categoryId: string; amount: number }[]
+    amount?: number
+    categoryId?: string
+  }
+  if (parsed.parts?.length) {
+    const problem = transactionPartsProblem(parsed.parts, parsed.amount!, parsed.categoryId!)
+    if (problem !== null) throw partsRefusal(problem)
   }
   if (parsed.tagIds !== undefined) {
     const tagIds = [...new Set(parsed.tagIds)]
@@ -431,6 +465,44 @@ function tooManyTags(): TransactionError {
     { tagIds: { code: "transactionTags", values: { rule: TRANSACTION_TAG_MAX } } },
   )
 }
+
+/** Why a split entry's parts are refused, or `null` when they are a valid split of the entry. */
+export type TransactionPartsProblem =
+  | "partsCount"
+  | "partsDuplicate"
+  | "partsSum"
+  | "partsCategory"
+
+/**
+ * Checks a split (#113) against the entry it belongs to: 2 to {@link TRANSACTION_PARTS_MAX} parts,
+ * no category twice, the amounts adding up to the entry's `amount` (summed as BigInt, so 20 parts
+ * of the largest amount cannot overflow), and the first part naming the entry's `categoryId`.
+ * `[]` is not a split and is not checked here.
+ */
+export function transactionPartsProblem(
+  parts: readonly { categoryId: string; amount: number }[],
+  amount: number,
+  categoryId: string,
+): TransactionPartsProblem | null {
+  if (parts.length < 2 || parts.length > TRANSACTION_PARTS_MAX) return "partsCount"
+  if (new Set(parts.map((part) => part.categoryId)).size !== parts.length) return "partsDuplicate"
+  const sum = parts.reduce((total, part) => total + BigInt(Math.abs(part.amount)), 0n)
+  if (sum !== BigInt(Math.abs(amount))) return "partsSum"
+  if (parts[0].categoryId !== categoryId) return "partsCategory"
+  return null
+}
+
+/**
+ * The refusal of a split's parts, as a field error on `parts`. `partsStale` is an update that left
+ * `parts` out and no longer fits the stored ones.
+ */
+function partsRefusal(problem: TransactionPartsProblem | "partsStale"): TransactionError {
+  return new TransactionError("INVALID_REQUEST", `The parts of a split entry are not valid`, {
+    parts: problem === "partsCount"
+      ? { code: problem, values: { rule: TRANSACTION_PARTS_MAX } }
+      : { code: problem },
+  })
+}
 // #endregion Request schemas
 
 // #region Authorization
@@ -471,6 +543,11 @@ export interface TransactionFields {
    * the entry's tags; given, the set is replaced. Ids the household has no tag for are ignored.
    */
   tagIds?: string[]
+  /**
+   * The categories the entry is split across (#113), positive amounts in request order. Left out,
+   * a create is not split and an update keeps the stored parts; `[]` removes the split.
+   */
+  parts?: { categoryId: string; amount: number }[]
 }
 
 /** What a write reads about the entry's account and category, inside the household. */
@@ -585,6 +662,58 @@ export function assertEntryReferences(
       categoryId: { code: "kindMismatch" },
     })
   }
+}
+
+/**
+ * Checks each part's category like the entry's ({@link assertEntryReferences}): `kinds` holds the
+ * household's categories by id, so one it lacks is another household's or unknown. Throws
+ * `CATEGORY_NOT_FOUND` or `CATEGORY_KIND_MISMATCH` on field `parts`.
+ */
+export function assertPartCategories(
+  kind: TransactionKind,
+  categoryIds: readonly string[],
+  kinds: ReadonlyMap<string, CategoryKind>,
+): void {
+  for (const id of categoryIds) {
+    const categoryKind = kinds.get(id)
+    if (categoryKind === undefined) {
+      throw new TransactionError("CATEGORY_NOT_FOUND", "Category not found", {
+        parts: { code: "notFound" },
+      })
+    }
+    if (!categoryFitsKind(kind, categoryKind)) {
+      throw new TransactionError("CATEGORY_KIND_MISMATCH", "An expense needs an expense category", {
+        parts: { code: "kindMismatch" },
+      })
+    }
+  }
+}
+
+/**
+ * The parts a write stores (#113): `fields.parts` when given (`[]` removes the split), else the
+ * `stored` entry's own, else none. Both are checked against the entry's new fields, by
+ * {@link transactionPartsProblem} and then {@link assertPartCategories}, with `kindsOf` reading the
+ * household's categories by id. Stored parts that no longer fit answer `partsStale`: the person
+ * sent nothing wrong, so no part's own refusal is shown.
+ */
+export async function checkEntryParts(
+  fields: Pick<TransactionFields, "kind" | "categoryId" | "amount" | "parts">,
+  stored: readonly TransactionPart[],
+  kindsOf: (categoryIds: string[]) => Promise<ReadonlyMap<string, CategoryKind>>,
+): Promise<{ categoryId: string; amount: number }[]> {
+  const stale = fields.parts === undefined
+  const parts = fields.parts ??
+    stored.map((part) => ({ categoryId: part.categoryId, amount: Math.abs(part.amount) }))
+  if (parts.length === 0) return parts
+  const problem = transactionPartsProblem(parts, fields.amount, fields.categoryId)
+  if (problem !== null) throw partsRefusal(stale ? "partsStale" : problem)
+  const ids = parts.map((part) => part.categoryId)
+  try {
+    assertPartCategories(fields.kind, ids, await kindsOf(ids))
+  } catch (error) {
+    throw stale ? partsRefusal("partsStale") : error
+  }
+  return parts
 }
 
 /**
