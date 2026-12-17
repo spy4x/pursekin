@@ -123,8 +123,7 @@ test.describe("group billing", () => {
       expect(promoted.ok(), await promoted.text()).toBe(true)
 
       await signIn(page, email, password)
-      await page.getByRole("navigation", { name: "Main navigation" })
-        .getByRole("link", { name: "Groups" }).click()
+      await openGroups(page)
       await createGroup(page, "Family", { keepFree: true })
       const groupId = new URL(page.url()).pathname.replace("/groups/", "")
 

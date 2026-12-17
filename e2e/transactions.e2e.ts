@@ -89,11 +89,11 @@ test.describe("transactions", () => {
       // amount's currency follows the account the person picks.
       const amountField = page.locator("[data-e2e=transaction-amount-field]")
       await expect(chosen(page, "account")).toHaveText("Card · USD")
-      await expect(amountField).toContainText("(USD)")
+      await expect(amountField).toContainText("Currency: US Dollar")
       await page.locator("select[data-e2e=transaction-account]").selectOption({
         label: "Wallet · EUR",
       })
-      await expect(amountField).toContainText("(EUR)")
+      await expect(amountField).toContainText("Currency: Euro")
       // Enter with no category shows the editor's own message, not the browser's.
       await amount(page).fill("4.50")
       await amount(page).press("Enter")
