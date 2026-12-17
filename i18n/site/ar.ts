@@ -57,6 +57,10 @@ export default {
   "SubscribeForm.email": "البريد الإلكتروني",
   "SubscribeForm.sending": "جارٍ الإرسال…",
   "SubscribeForm.submit": "أعلمني",
+  "SubscribeForm.botCheckHandoff": "خطوة أخيرة: بعد اجتياز التحقق أدناه، اضغط «أعلمني» مرة أخرى.",
+  "SubscribeForm.botCheckRefused": "أكّد أنك إنسان، ثم حاول مرة أخرى.",
+  "SubscribeForm.botCheckNoScript":
+    "يحتاج التحقق من الروبوتات إلى JavaScript. فعّله في متصفحك لتشترك.",
   "SubscriptionConfirm.askAgain": "اطلب رابطًا جديدًا",
   "SubscriptionConfirm.doneTitle": "تم اشتراكك",
   "SubscriptionConfirm.doneText":

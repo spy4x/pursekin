@@ -2254,6 +2254,9 @@ export default {
   "AdminSystem.signUp": "Cadastro",
   "AdminSystem.signUpOpen": "Aberto a todos",
   "AdminSystem.signUpInvite": "Somente por convite",
+  "AdminSystem.botCheck": "Verificação anti-robô",
+  "AdminSystem.botCheckOn": "Ativada",
+  "AdminSystem.botCheckOff": "Desativada",
   "AdminUser.notFound": "Usuário não encontrado",
   "AdminUser.thePerson": "A pessoa",
   "AdminUser.doneBlock":

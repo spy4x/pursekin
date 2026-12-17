@@ -1889,11 +1889,11 @@ export default {
   "ReminderUnsubscribe.invalidText":
     "Le lien est incomplet ou ne fonctionne plus. Ouvrez le lien du dernier e-mail de rappel reçu.",
   "DigestUnsubscribe.title": "Arrêter le résumé hebdomadaire",
-  "DigestUnsubscribe.question": "Vous ne recevrez plus le résumé hebdomadaire par e-mail.",
+  "DigestUnsubscribe.question": "Ne plus recevoir le résumé hebdomadaire par e-mail ?",
   "DigestUnsubscribe.submit": "Arrêter le résumé",
   "DigestUnsubscribe.unsubscribing": "Un instant…",
   "DigestUnsubscribe.unavailable":
-    "Impossible d'arrêter le résumé. Vérifiez votre connexion et réessayez.",
+    "Impossible d’arrêter le résumé pour le moment. Réessayez plus tard.",
   "DigestUnsubscribe.doneTitle": "Le résumé est arrêté",
   "DigestUnsubscribe.doneText": "Vous ne recevrez plus le résumé hebdomadaire par e-mail.",
   "DigestUnsubscribe.settings": "Réglages des notifications",

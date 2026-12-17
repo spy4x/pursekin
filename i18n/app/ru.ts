@@ -1936,11 +1936,10 @@ export default {
   "ReminderUnsubscribe.invalidText":
     "Ссылка неполная или больше не действует. Откройте ссылку из последнего письма с напоминанием.",
   "DigestUnsubscribe.title": "Отключить недельную сводку",
-  "DigestUnsubscribe.question": "Недельная сводка перестанет приходить на почту.",
+  "DigestUnsubscribe.question": "Больше не получать недельную сводку на почту?",
   "DigestUnsubscribe.submit": "Отключить сводку",
   "DigestUnsubscribe.unsubscribing": "Отключаем…",
-  "DigestUnsubscribe.unavailable":
-    "Не удалось отключить сводку. Проверьте подключение и попробуйте ещё раз.",
+  "DigestUnsubscribe.unavailable": "Сейчас не удалось отключить сводку. Попробуйте позже.",
   "DigestUnsubscribe.doneTitle": "Сводка отключена",
   "DigestUnsubscribe.doneText": "Недельная сводка больше не будет приходить на почту.",
   "DigestUnsubscribe.settings": "Настройки уведомлений",

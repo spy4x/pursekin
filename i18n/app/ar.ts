@@ -2038,10 +2038,10 @@ export default {
   "ReminderUnsubscribe.invalidText":
     "الرابط ناقص أو لم يعد صالحًا. افتح الرابط في أحدث رسالة تذكير وصلتك.",
   "DigestUnsubscribe.title": "إيقاف الملخص الأسبوعي",
-  "DigestUnsubscribe.question": "سيتوقف وصول الملخص الأسبوعي إلى بريدك الإلكتروني.",
+  "DigestUnsubscribe.question": "هل تريد إيقاف وصول الملخص الأسبوعي إلى بريدك الإلكتروني؟",
   "DigestUnsubscribe.submit": "إيقاف الملخص",
   "DigestUnsubscribe.unsubscribing": "جارٍ الإيقاف…",
-  "DigestUnsubscribe.unavailable": "تعذّر إيقاف الملخص. تحقق من اتصالك وحاول مرة أخرى.",
+  "DigestUnsubscribe.unavailable": "تعذّر إيقاف الملخص الآن. حاول مرة أخرى لاحقًا.",
   "DigestUnsubscribe.doneTitle": "تم إيقاف الملخص",
   "DigestUnsubscribe.doneText": "لن يصلك الملخص الأسبوعي بالبريد الإلكتروني بعد الآن.",
   "DigestUnsubscribe.settings": "إعدادات الإشعارات",

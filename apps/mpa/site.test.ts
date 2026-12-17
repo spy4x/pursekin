@@ -213,7 +213,7 @@ function worksToday(html: string): string {
 function heroActions(html: string): [string, string | undefined, string][] {
   return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|notify|github))"[^>]*>/g)]
     .map(([tag, name]) => {
-      const look = tag.includes(`bg-accent-900`)
+      const look = tag.includes(`bg-primary-fill`)
         ? `primary`
         : tag.includes(`border-button`)
         ? `outline`

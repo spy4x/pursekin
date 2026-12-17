@@ -44,6 +44,7 @@ const REASONS: Record<ErrorReason, true> = {
   ATTACHMENT_NOT_FOUND: true,
   AUTH_REQUIRED: true,
   BILLING_DISABLED: true,
+  BOT_CHECK_UNAVAILABLE: true,
   CATEGORY_LIMIT_REACHED: true,
   CATEGORY_NAME_TAKEN: true,
   CATEGORY_NOT_EMPTY: true,
