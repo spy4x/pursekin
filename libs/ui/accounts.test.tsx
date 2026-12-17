@@ -662,8 +662,8 @@ describe("AccountsScreen", () => {
     expect(header.textContent).toContain("Add account")
     expect(empty.textContent).toContain("Add account")
     expect(document.body.textContent).not.toContain("New account")
-    expect(count(".bg-accent-900")).toBe(1)
-    expect(empty.className).not.toMatch(/\bbg-accent-900\b/)
+    expect(count(".bg-primary-fill")).toBe(1)
+    expect(empty.className).not.toMatch(/\bbg-primary-fill\b/)
   })
 
   it("gives a viewer no New button, no row menu and no links to the editor", async () => {

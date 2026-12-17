@@ -337,7 +337,7 @@ describe("the Keyboard shortcuts dialog's palette commands", () => {
     const words = new Map(
       commandList().map(({ dt }) => [
         dt.firstChild?.textContent,
-        dt.querySelector("span")?.textContent ?? ``,
+        dt.querySelector("span.text-muted")?.textContent ?? ``,
       ]),
     )
     const expected = {
