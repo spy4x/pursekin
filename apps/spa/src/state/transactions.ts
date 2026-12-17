@@ -5,7 +5,6 @@ import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
 import type { CategoryKind } from "@domain/categories"
 import {
-  categoryFitsKind,
   entryChange,
   entryDefaults,
   TRANSACTION_MEMO_MAX_LENGTH,
@@ -14,6 +13,13 @@ import {
 import type { Message } from "@ui/message.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
+import {
+  clearUnfitParts,
+  formParts,
+  partLacksCategory,
+  partsPayload,
+  sameParts,
+} from "./transaction-parts.ts"
 import { splitTypedEntry } from "./typed-entry.ts"
 import { accountsStore } from "./accounts.ts"
 import { categoriesStore } from "./categories.ts"
@@ -262,10 +268,7 @@ function fieldsOf(entry: TransactionItem, references: TransactionReferences): Tr
     date: entry.date,
     memo: entry.memo,
     tagIds: [...entry.tagIds],
-    parts: (entry.parts ?? []).map((part) => ({
-      categoryId: part.categoryId,
-      amount: Math.abs(part.amount),
-    })),
+    parts: formParts(entry.parts),
   }
 }
 
@@ -283,10 +286,7 @@ function sameFields(a: TransactionFormValue, b: TransactionFormValue): boolean {
   return a.kind === b.kind && a.amount === b.amount && a.currency === b.currency &&
     a.accountAmount === b.accountAmount && a.accountId === b.accountId &&
     a.categoryId === b.categoryId && a.date === b.date && a.memo === b.memo &&
-    sameTags(a.tagIds, b.tagIds) && a.parts.length === b.parts.length &&
-    a.parts.every((part, at) =>
-      part.categoryId === b.parts[at].categoryId && part.amount === b.parts[at].amount
-    )
+    sameTags(a.tagIds, b.tagIds) && sameParts(a.parts, b.parts)
 }
 
 /** What the store reads of the household's accounts and categories, which other stores keep. */
@@ -432,15 +432,9 @@ export function createTransactionsStore(
     const current = form.value
     if (!current) return
     const changed = entryChange(current, next, references)
-    // The parts' categories follow the kind as the entry's own does.
     form.value = next.kind === undefined ? changed : {
       ...changed,
-      parts: changed.parts.map((part) => {
-        const kind = part.categoryId === null ? undefined : references.categoryKind(part.categoryId)
-        return kind !== undefined && !categoryFitsKind(changed.kind, kind)
-          ? { ...part, categoryId: null }
-          : part
-      }),
+      parts: clearUnfitParts(changed.parts, changed.kind, references.categoryKind),
     }
     if (
       (next.accountId !== undefined && next.accountId !== current.accountId) ||
@@ -495,9 +489,7 @@ export function createTransactionsStore(
       errors.accountAmount = formErrors.value.accountAmount
     }
     // A part is named as the entry's category for the first; the server wants a whole one.
-    if (
-      current.parts.some((part, at) => (at === 0 ? current.categoryId : part.categoryId) === null)
-    ) {
+    if (partLacksCategory(current.parts, current.categoryId)) {
       errors.parts = TRANSACTION_MESSAGES.categoryRequired
     } else if (current.parts.some((part) => !part.amount)) {
       errors.parts = TRANSACTION_MESSAGES.amountRequired
@@ -520,12 +512,9 @@ export function createTransactionsStore(
       memo,
       date: current.date,
       tagIds: [...current.tagIds],
-      ...(current.parts.length === 0 ? {} : {
-        parts: current.parts.map((part, at) => ({
-          categoryId: at === 0 ? current.categoryId! : part.categoryId!,
-          amount: part.amount!,
-        })),
-      }),
+      ...(current.parts.length === 0
+        ? {}
+        : { parts: partsPayload(current.parts, current.categoryId!) }),
       accountCurrency,
     }
   }

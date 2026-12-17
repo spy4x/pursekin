@@ -16,7 +16,6 @@ import { Notice } from "@spy4x/preact-ui/notice"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { Rich } from "@spy4x/preact-ui/i18n"
 import { SegmentedControl } from "@spy4x/preact-ui/segmented-control"
-import { IconTrashBin } from "@spy4x/preact-icons"
 import { dayLabel } from "@spy4x/time/locale"
 import { currencyOptions, formatMoney } from "@spy4x/platform/universal/money-core"
 import type { Translator } from "@spy4x/platform/universal/i18n"
@@ -26,7 +25,6 @@ import { amountDecimals, COINS } from "@domain/money"
 import {
   TRANSACTION_AMOUNT_MAX,
   TRANSACTION_MEMO_MAX_LENGTH,
-  TRANSACTION_PARTS_MAX,
   TransactionKind,
 } from "@domain/transactions"
 import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
@@ -42,6 +40,7 @@ import {
 import { type Navigate, ScreenForm, TRANSACTION_PATHS } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
+import { CategoryOptions, categoryValue, SplitParts, useSplit } from "./transaction-split.tsx"
 import { PlanRefusalNotice } from "./plan-refusal.tsx"
 import { NoteTags, TagChips, type TagRow } from "./tag-parts.tsx"
 
@@ -209,39 +208,6 @@ export function categoryGroups(
   return { own: of(CategoryKind.INCOME), refund: of(CategoryKind.EXPENSE) }
 }
 
-/** A part with nothing chosen yet. */
-const NEW_PART = { categoryId: null, amount: null }
-
-/** The select's value: a deleted category, or one of the other kind, is no option, so none. */
-function categoryValue(
-  id: string | null,
-  groups: ReturnType<typeof categoryGroups>,
-): string {
-  return [...groups.own, ...groups.refund].some((category) => category.id === id) ? id! : ""
-}
-
-/** The options of a category select: the placeholder, the kind's categories, then refunds. */
-function CategoryOptions(
-  { groups }: { groups: ReturnType<typeof categoryGroups> },
-): JSX.Element {
-  const t = useAppText()
-  return (
-    <>
-      <option value="">{t.t(`TransactionEditor.chooseCategory`)}</option>
-      {groups.own.map((category) => (
-        <option key={category.id} value={category.id}>{category.label}</option>
-      ))}
-      {groups.refund.length > 0 && (
-        <optgroup label={t.t(`TransactionEditor.refundGroup`)}>
-          {groups.refund.map((category) => (
-            <option key={category.id} value={category.id}>{category.label}</option>
-          ))}
-        </optgroup>
-      )}
-    </>
-  )
-}
-
 /** "1 EUR = 1.0842 USD", from the two amounts: the rate is never stored. */
 function rateText(
   amount: number,
@@ -270,43 +236,11 @@ function Editor(props: Shown): JSX.Element {
   const refund = value.kind === TransactionKind.INCOME &&
     chosenCategory?.kind === CategoryKind.EXPENSE
   const tags = props.tags ?? []
-  const split = value.parts.length > 0
-  // The first part is the entry's own category, as the server reads it: its row shows that one.
-  const partCategories = value.parts.map((part, at) =>
-    at === 0 ? value.categoryId : part.categoryId
-  )
-  const duplicate = (at: number) =>
-    partCategories[at] !== null && partCategories.indexOf(partCategories[at]) < at
-  const left = value.amount === null
-    ? null
-    : value.amount - value.parts.reduce((sum, part) => sum + (part.amount ?? 0), 0)
-  const listed = new Set([...groups.own, ...groups.refund].map((category) => category.id))
-  // A part whose category was deleted or archived is no option, so it counts as none.
-  const splitInvalid = split && (left !== 0 ||
-    partCategories.some((id) => id === null || !listed.has(id)) ||
-    value.parts.some((part) => !part.amount) || partCategories.some((_, at) => duplicate(at)))
-  const partsMoney = (amount: number) =>
-    formatMoney(amount, value.currency!, locale, { decimals: amountDecimals(value.currency!) })
-  const setPart = (at: number, next: Partial<TransactionEditorValue["parts"][number]>) =>
-    change({ parts: value.parts.map((part, index) => index === at ? { ...part, ...next } : part) })
-  // The pressed button leaves the page, so the focus goes to what takes its place.
-  const focusAfter = useRef<string | null>(null)
-  const removePart = (at: number) => {
-    const rest = value.parts.filter((_, index) => index !== at)
-    // One part left is no split. Removing the first hands the entry's category to the next.
-    focusAfter.current = rest.length < 2
-      ? `#transaction-category`
-      : `[data-e2e=transaction-part-remove-${Math.min(at, rest.length - 1)}]`
-    change({
-      parts: rest.length < 2 ? [] : rest,
-      ...(at === 0 ? { categoryId: rest[0].categoryId } : {}),
-    })
-  }
-
   // The amount takes focus when the page opens, so the quick entry is: type, Enter. An entry
   // opened to fix its account or category focuses that field instead.
   const amountBox = useRef<HTMLDivElement>(null)
   const fields = useRef<HTMLDivElement>(null)
+  const split = useSplit(value, groups, change, fields)
   useEffect(() => {
     const fix = props.focusField
       ? fields.current?.querySelector<HTMLElement>(`#transaction-${props.focusField}`)
@@ -323,10 +257,6 @@ function Editor(props: Shown): JSX.Element {
     [errors.category, "transaction-category"],
     [errors.memo, "transaction-memo"],
   ] as const).filter(([error]) => error).map(([, id]) => id)
-  useEffect(() => {
-    if (focusAfter.current) fields.current?.querySelector<HTMLElement>(focusAfter.current)?.focus()
-    focusAfter.current = null
-  }, [value.parts.length])
   const before = useRef<readonly string[]>([])
   useEffect(() => {
     const fresh = named.find((id) => !before.current.includes(id))
@@ -414,7 +344,7 @@ function Editor(props: Shown): JSX.Element {
       <ScreenForm
         pending={saving}
         onSubmit={() => {
-          if (!splitInvalid && (transaction === null || props.dirty)) props.onSave?.()
+          if (!split.invalid && (transaction === null || props.dirty)) props.onSave?.()
         }}
       >
         <Stack class={FORM_WIDTH}>
@@ -570,129 +500,15 @@ function Editor(props: Shown): JSX.Element {
                 `required`: the browser's bubble would block Enter before the editor's own
                 "Choose a category." and its focus move. */
             }
-            {split
+            {split.split
               ? (
-                <fieldset class="flex min-w-0 flex-col gap-4" data-e2e="transaction-parts">
-                  <legend class="mb-2 text-sm font-medium">
-                    {t.t(`TransactionEditor.splitTitle`)}
-                  </legend>
-                  {value.parts.map((part, at) => (
-                    <div
-                      key={at}
-                      class="flex flex-col gap-3 border-t border-subtle pt-4 [&:nth-child(2)]:border-t-0 [&:nth-child(2)]:pt-0"
-                      data-e2e="transaction-part"
-                    >
-                      <Field
-                        id={at === 0 ? "transaction-category" : `transaction-part-category-${at}`}
-                        label={t.t(`TransactionEditor.partCategory`, { number: at + 1 })}
-                        error={duplicate(at) ? t.t(`TransactionEditor.partDuplicate`) : null}
-                        required
-                      >
-                        {(wiring) => (
-                          <select
-                            id={wiring.id}
-                            aria-describedby={wiring["aria-describedby"]}
-                            aria-invalid={duplicate(at)}
-                            aria-required="true"
-                            class="pc-select"
-                            data-e2e={at === 0
-                              ? "transaction-category"
-                              : `transaction-part-category-${at}`}
-                            value={categoryValue(partCategories[at], groups)}
-                            onChange={(e) => {
-                              const categoryId = e.currentTarget.value || null
-                              return at === 0 ? change({ categoryId }) : setPart(at, { categoryId })
-                            }}
-                          >
-                            <CategoryOptions groups={groups} />
-                          </select>
-                        )}
-                      </Field>
-                      <div class="flex items-end gap-2">
-                        <div class="min-w-0 flex-1">
-                          <Field
-                            id={`transaction-part-amount-${at}`}
-                            label={t.t(`TransactionEditor.partAmount`, { number: at + 1 })}
-                            required
-                          >
-                            {(wiring) => (
-                              <MoneyInput
-                                id={wiring.id}
-                                aria-describedby={wiring["aria-describedby"]}
-                                value={value.currency === null ? null : part.amount}
-                                onChange={(amount) => setPart(at, { amount })}
-                                currency={value.currency ?? ""}
-                                decimals={value.currency === null
-                                  ? undefined
-                                  : amountDecimals(value.currency)}
-                                disabled={value.currency === null}
-                                min={0}
-                                max={TRANSACTION_AMOUNT_MAX}
-                                placeholder="0"
-                                invalidMessage={t.t(`AccountEditor.amountInvalid`)}
-                                tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
-                                rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}
-                                decimalsMessage={(decimals) =>
-                                  decimals === 0
-                                    ? t.t(`AccountEditor.amountNoDecimals`, {
-                                      currency: value.currency ?? "",
-                                    })
-                                    : t.t(`AccountEditor.amountDecimals`, {
-                                      count: decimals,
-                                      currency: value.currency ?? "",
-                                    })}
-                              />
-                            )}
-                          </Field>
-                        </div>
-                        <Button
-                          variant="icon"
-                          aria-label={t.t(`TransactionEditor.partRemove`, { number: at + 1 })}
-                          data-e2e={`transaction-part-remove-${at}`}
-                          onClick={() => removePart(at)}
-                        >
-                          <IconTrashBin />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                  <p
-                    class={`text-sm ${left !== null && left < 0 ? `text-danger` : `text-muted`}`}
-                    aria-live="polite"
-                    data-e2e="transaction-parts-left"
-                  >
-                    {left === null || value.currency === null
-                      ? ``
-                      : left < 0
-                      ? t.t(`TransactionEditor.partsOver`, { amount: partsMoney(-left) })
-                      : t.t(`TransactionEditor.partsLeft`, { amount: partsMoney(left) })}
-                  </p>
-                  <ErrorState message={messageText(t, errors.parts ?? errors.category)} />
-                  <div class="flex flex-wrap gap-2">
-                    {value.parts.length < TRANSACTION_PARTS_MAX && (
-                      <Button
-                        variant="outline"
-                        data-e2e="transaction-part-add"
-                        onClick={() => {
-                          focusAfter.current = `#transaction-part-category-${value.parts.length}`
-                          change({ parts: [...value.parts, NEW_PART] })
-                        }}
-                      >
-                        {t.t(`TransactionEditor.partAdd`)}
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      data-e2e="transaction-unsplit"
-                      onClick={() => {
-                        focusAfter.current = `#transaction-category`
-                        change({ parts: [] })
-                      }}
-                    >
-                      {t.t(`TransactionEditor.unsplit`)}
-                    </Button>
-                  </div>
-                </fieldset>
+                <SplitParts
+                  value={value}
+                  groups={groups}
+                  split={split}
+                  change={change}
+                  error={errors.parts ?? errors.category}
+                />
               )
               : (
                 <div class="flex flex-col gap-2">
@@ -723,12 +539,7 @@ function Editor(props: Shown): JSX.Element {
                     variant="ghost"
                     class="self-start"
                     data-e2e="transaction-split"
-                    onClick={() => {
-                      focusAfter.current = `#transaction-category`
-                      change({
-                        parts: [{ categoryId: value.categoryId, amount: null }, NEW_PART],
-                      })
-                    }}
+                    onClick={split.open}
                   >
                     {t.t(`TransactionEditor.split`)}
                   </Button>
@@ -810,7 +621,7 @@ function Editor(props: Shown): JSX.Element {
                   type="submit"
                   class="min-h-11 w-full sm:min-h-9 sm:w-auto"
                   data-e2e="transaction-save"
-                  disabled={splitInvalid}
+                  disabled={split.invalid}
                   busy={saving}
                   busyLabel={transaction
                     ? t.t(`TransactionEditor.saving`)
