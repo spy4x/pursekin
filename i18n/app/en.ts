@@ -2872,6 +2872,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "Amount in account",
   "TransactionSpreadsheet.accountCurrency": "Account currency",
   "TransactionSpreadsheet.addedBy": "Added by",
+  "TransactionSpreadsheet.entry": "Entry ID",
   "TransferSpreadsheet.date": "Date",
   "TransferSpreadsheet.fromAccount": "From account",
   "TransferSpreadsheet.sentAmount": "Amount sent",

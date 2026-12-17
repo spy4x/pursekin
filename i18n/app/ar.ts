@@ -3348,6 +3348,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "المبلغ في الحساب",
   "TransactionSpreadsheet.accountCurrency": "عملة الحساب",
   "TransactionSpreadsheet.addedBy": "مُدخِل المعاملة",
+  "TransactionSpreadsheet.entry": "معرّف المعاملة",
   "TransferSpreadsheet.date": "التاريخ",
   "TransferSpreadsheet.fromAccount": "من حساب",
   "TransferSpreadsheet.sentAmount": "المبلغ المرسل",

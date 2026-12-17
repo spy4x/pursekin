@@ -3107,6 +3107,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "Importe en la cuenta",
   "TransactionSpreadsheet.accountCurrency": "Moneda de la cuenta",
   "TransactionSpreadsheet.addedBy": "Añadido por",
+  "TransactionSpreadsheet.entry": "ID del movimiento",
   "TransferSpreadsheet.date": "Fecha",
   "TransferSpreadsheet.fromAccount": "Cuenta de origen",
   "TransferSpreadsheet.sentAmount": "Importe enviado",

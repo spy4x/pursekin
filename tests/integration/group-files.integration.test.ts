@@ -894,6 +894,64 @@ Deno.test("an import drops an entry's tag id the file has no tag for, and reads 
   })
 })
 
+Deno.test("an export imported by another person keeps a split entry's parts in order, in the copy's own categories, with both amounts", async () => {
+  await withSchema(async (sql) => {
+    const source = await seed(sql)
+    const [food, groceries] = source.categoryIds
+    const extra = uuidV7()
+    await new PostgresCategoryRepository(sql).create({
+      groupId: source.groupId,
+      id: extra,
+      name: "Extra",
+      kind: CategoryKind.EXPENSE,
+      icon: "tag" as CategoryIcon,
+      color: "#c2410c",
+      parentId: null,
+      aliases: [],
+      allowance: null,
+    }, source.owner)
+    // The converted lunch: 13.30 EUR paid from a USD account as 14.50, in three parts.
+    await sql`
+      INSERT INTO transaction_parts (transaction_id, group_id, position, category_id, amount,
+        account_amount)
+      VALUES
+        (${source.entryIds[0]}, ${source.groupId}, 0, ${groceries}, -500, -545),
+        (${source.entryIds[0]}, ${source.groupId}, 1, ${extra}, -400, -437),
+        (${source.entryIds[0]}, ${source.groupId}, 2, ${food}, -430, -468)
+    `
+    const file = await exportAs(sql, source.groupId, source.owner) as {
+      aggregates: { transactions: { memo: string; parts?: unknown[] }[] }
+    }
+    // Entries that are not split carry no `parts` key.
+    expect(file.aggregates.transactions.filter((entry) => "parts" in entry)).toHaveLength(1)
+
+    const importer = await insertUser(sql)
+    const result = await new PostgresGroupPorter(sql, PORTABLE_AGGREGATES).importGroup(
+      { file, name: null, requestId: "req-import-parts" },
+      importer,
+      NO_CAP,
+    )
+
+    const partsOf = (groupId: string) =>
+      sql<{ memo: string; category: string; amount: string; accountAmount: string }[]>`
+        SELECT t.memo, c.name AS category, p.amount::text AS amount,
+          p.account_amount::text AS "accountAmount"
+        FROM transaction_parts p
+        JOIN transactions t ON t.id = p.transaction_id
+        JOIN categories c ON c.id = p.category_id AND c.group_id = p.group_id
+        WHERE p.group_id = ${groupId}
+        ORDER BY t.memo, p.position
+      `
+    const copied = await partsOf(result.group.id)
+    expect(copied).toEqual([
+      { memo: "Lunch\nwith Sam", category: "Groceries", amount: "-500", accountAmount: "-545" },
+      { memo: "Lunch\nwith Sam", category: "Extra", amount: "-400", accountAmount: "-437" },
+      { memo: "Lunch\nwith Sam", category: "Food", amount: "-430", accountAmount: "-468" },
+    ])
+    expect(copied).toEqual(await partsOf(source.groupId))
+  })
+})
+
 Deno.test("a file exported before accounts had aliases imports with none", async () => {
   await withSchema(async (sql) => {
     const source = await seed(sql)

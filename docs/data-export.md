@@ -60,7 +60,12 @@ six:
   those subcategories twice. It runs from the earliest limit through the household's current month,
   at most the last 240 months. Envelope figures are not in it;
 - `transactions.csv`: each live entry, oldest first, with the amount as typed, what moved in the
-  account and the amount in the household's main currency. Amounts are unsigned, and the type column
+  account and the amount in the household's main currency. A split entry has a row per part, in the
+  parts' order: each row has its part's category and amounts, the entry's other cells, and the
+  main-currency amount shared among the rows (by the parts' account amounts, or by their amounts
+  when the entry is typed in the main currency) so they add up to the entry's. The last column,
+  "Entry ID", holds the entry's id on every row, so the rows of one split can be grouped. Amounts are
+  unsigned, and the type column
   says whether the entry is an expense or an income. The main-currency amount follows the app's
   ledger: the amount typed when it is in the main currency, else what moved in the account, converted
   at that day's rate when the account is in another currency. So the rate is from the account's
@@ -68,7 +73,7 @@ six:
   keeps its row with empty conversion cells. A rate from the paid fallback provider is left out,
   because its terms forbid passing it on; the converted amount, the rate's date and its source stay.
   Adding up the rounded rows can differ slightly from a screen's total, because the ledger rounds
-  once per day and category. The last column names the entry's tags, sorted and joined with `, `;
+  once per day and category. The tags column names the entry's tags, sorted and joined with `, `;
 - `transfers.csv`: each live transfer, oldest first, with both amounts and, between two currencies,
   how much of the received currency one unit of the sent currency bought;
 - `goals.csv`: each live savings goal, in the goals screen's order, with its target and saved

@@ -3179,6 +3179,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "Montant en devise du compte",
   "TransactionSpreadsheet.accountCurrency": "Devise du compte",
   "TransactionSpreadsheet.addedBy": "Ajouté par",
+  "TransactionSpreadsheet.entry": "ID de l’opération",
   "TransferSpreadsheet.date": "Date",
   "TransferSpreadsheet.fromAccount": "Compte de départ",
   "TransferSpreadsheet.sentAmount": "Montant envoyé",

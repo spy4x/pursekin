@@ -698,7 +698,7 @@ Deno.test(`the transactions spreadsheet shows a ¥1,500 expense from a yen accou
     const yen = await h.account(`Yen`, `JPY`)
     const food = await h.category(`Food`)
     const groceries = await h.category(`Groceries`, food)
-    await storedEntry(sql, h, {
+    const id = await storedEntry(sql, h, {
       accountId: yen,
       categoryId: groceries,
       amount: -1500,
@@ -726,6 +726,7 @@ Deno.test(`the transactions spreadsheet shows a ¥1,500 expense from a yen accou
       `JPY`,
       `Unnamed member`,
       ``,
+      id,
     ]])
   })
 })
@@ -762,8 +763,80 @@ Deno.test(`the transactions spreadsheet lists each entry's tags by name, sorted 
       await sql`INSERT INTO transaction_tags (transaction_id, tag_id) VALUES (${tagged}, ${id})`
     }
     const { transactions } = await sheets(sql, h)
-    expect(transactions[0].at(-1)).toBe(`Tags`)
-    expect(transactions.slice(1).map((row) => row.at(-1))).toEqual([`Alps, Trip, work`, ``])
+    expect(transactions[0][16]).toBe(`Tags`)
+    expect(transactions.slice(1).map((row) => row[16])).toEqual([`Alps, Trip, work`, ``])
+  })
+})
+
+Deno.test(`the transactions spreadsheet gives a split entry a row per part under its id, adding up to the entry, and an unsplit entry one row`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await storedRate(sql, `USD`, `2`, `2026-03-01`)
+    const usd = await h.account(`Card`, `USD`)
+    const food = await h.category(`Food`)
+    const groceries = await h.category(`Groceries`, food)
+    const extra = await h.category(`Extra`)
+    const parts = (id: string, rows: [string, number, number][]) =>
+      sql`
+        INSERT INTO transaction_parts (transaction_id, group_id, position, category_id, amount,
+          account_amount)
+        SELECT ${id}, ${h.groupId}, position - 1, category_id, amount, account_amount
+        FROM unnest(
+          ${rows.map(([category]) => category)}::uuid[],
+          ${rows.map(([, amount]) => amount)}::bigint[],
+          ${rows.map(([, , accountAmount]) => accountAmount)}::bigint[]
+        ) WITH ORDINALITY AS part(category_id, amount, account_amount, position)
+      `
+    // 3,000 yen paid from a dollar account as 10.00 USD, which the euro household counts as 5.00.
+    const yen = await storedEntry(sql, h, {
+      accountId: usd,
+      categoryId: groceries,
+      amount: -3000,
+      currency: `JPY`,
+      accountAmount: -1000,
+      date: `2026-03-02`,
+    })
+    await parts(yen, [[groceries, -1500, -333], [extra, -1000, -333], [food, -500, -334]])
+    // 13.30 EUR typed in the main currency, paid from the dollar account as 14.50 USD.
+    const euro = await storedEntry(sql, h, {
+      accountId: usd,
+      categoryId: food,
+      amount: -1330,
+      currency: `EUR`,
+      accountAmount: -1450,
+      date: `2026-03-03`,
+    })
+    await parts(euro, [[food, -1000, -1100], [extra, -330, -350]])
+    const plain = await storedEntry(sql, h, {
+      accountId: usd,
+      categoryId: food,
+      amount: -100,
+      currency: `USD`,
+      accountAmount: -100,
+      date: `2026-03-04`,
+    })
+
+    const { transactions } = await sheets(sql, h)
+
+    expect(transactions[0].at(-1)).toBe(`Entry ID`)
+    const rows = transactions.slice(1)
+    expect(rows.map((row) => row.at(-1))).toEqual([yen, yen, yen, euro, euro, plain])
+    const cell = (row: string[], column: number) => Number(row[column])
+    const column = { amount: 6, base: 8, account: 13 }
+    expect(rows.slice(0, 3).map((row) => [row[3], row[4]])).toEqual([
+      [`Groceries`, `Food`],
+      [`Extra`, ``],
+      [`Food`, ``],
+    ])
+    // Amounts, account amounts and base amounts each add up to the entry's, and the base is
+    // shared by the largest remainder, the tie to the earlier part.
+    expect(rows.slice(0, 3).map((row) => cell(row, column.amount))).toEqual([1500, 1000, 500])
+    expect(rows.slice(0, 3).map((row) => cell(row, column.account))).toEqual([3.33, 3.33, 3.34])
+    expect(rows.slice(0, 3).map((row) => row[column.base])).toEqual([`1.67`, `1.66`, `1.67`])
+    // An entry typed in the main currency shares the base by the parts' own amounts.
+    expect(rows.slice(3, 5).map((row) => cell(row, column.base))).toEqual([10, 3.3])
+    expect(rows.slice(3, 5).map((row) => cell(row, column.account))).toEqual([11, 3.5])
+    expect(rows[5][column.amount]).toBe(`1.00`)
   })
 })
 

@@ -1661,6 +1661,13 @@ export const transactionExportEntrySchema = type({
   date: calendarDate,
   // Optional, so a file written before entries had tags still reads.
   "tagIds?": type(UUID_PATTERN).array(),
+  // The split of a split entry in position order; absent for an entry that is not split.
+  "parts?": type({
+    categoryId: UUID_PATTERN,
+    amount: signedAmount,
+    accountAmount: signedAmount,
+    "+": `reject`,
+  }).array(),
   createdAt: `string.date.iso.parse`,
   updatedAt: `string.date.iso.parse`,
   "+": `reject`,
@@ -1681,18 +1688,26 @@ const TRANSACTION_EXPORT_LABELS = {
   date: `date`,
   tagIds: `tags`,
   "tagIds[]": `tag id`,
+  parts: `parts`,
+  "parts[]": `part`,
   createdAt: `creation date`,
   updatedAt: `last change date`,
 }
 
 /**
  * Checks one entry of a file with the rules of a write: the memo's, and both amounts signed by the
- * kind, an expense below zero and an income above (R5). Throws `TransactionError`.
+ * kind, an expense below zero and an income above (R5). A split's parts are checked as a write
+ * checks them ({@link transactionPartsProblem}, by the parse), each part's amount with the entry's sign, each
+ * account amount with it or 0, and the account amounts adding up to the entry's. `parts: []` is
+ * not split. Throws `TransactionError`.
  */
 export function parseTransactionExportEntry(entry: unknown): TransactionExportEntry {
-  // The schema checks every item of a list, so a huge `tagIds` is refused before it runs.
-  const tagIds = (entry as { tagIds?: unknown } | null)?.tagIds
+  // The schema checks every item of a list, so a huge `tagIds` or `parts` is refused before it runs.
+  const { tagIds, parts: fileParts } = (entry ?? {}) as { tagIds?: unknown; parts?: unknown }
   if (Array.isArray(tagIds) && tagIds.length > TRANSACTION_TAG_MAX) throw tooManyTags()
+  if (Array.isArray(fileParts) && fileParts.length > TRANSACTION_PARTS_MAX) {
+    throw partsRefusal(`partsCount`)
+  }
   const shape = transactionExportEntrySchema(entry)
   if (shape instanceof type.errors) {
     throw new TransactionError(
@@ -1717,6 +1732,22 @@ export function parseTransactionExportEntry(entry: unknown): TransactionExportEn
       )
     }
   }
+  const { parts } = parsed
+  if (parts !== undefined && parts.length > 0) {
+    const wrongSign = parts.some((part) =>
+      Math.sign(part.amount) !== sign ||
+      (part.accountAmount !== 0 && Math.sign(part.accountAmount) !== sign)
+    )
+    if (wrongSign) {
+      throw new TransactionError(
+        `INVALID_REQUEST`,
+        `the amounts of a part must have the entry's sign, an account amount may also be zero`,
+        { parts: { code: `sign` } },
+      )
+    }
+    const accountSum = parts.reduce((total, part) => total + BigInt(part.accountAmount), 0n)
+    if (accountSum !== BigInt(parsed.accountAmount)) throw partsRefusal(`partsSum`)
+  }
   return parsed
 }
 
@@ -1730,12 +1761,21 @@ export interface EntryFileReferences {
  * What is wrong between a file's entries and the accounts and categories it holds, by index: an
  * account or a category the file lacks, an expense in an income category (R12, as
  * {@link assertEntryReferences} refuses it), and an entry in its account's own currency whose two
- * amounts differ or that claims a conversion.
+ * amounts differ or that claims a conversion. Each part of a split gets its category checked like
+ * the entry's ({@link assertPartCategories}, field `parts`), and in the account's own currency its
+ * account amount must be its amount.
  */
 export function transactionReferenceProblems(
   entries: readonly Pick<
     TransactionExportEntry,
-    `accountId` | `categoryId` | `kind` | `amount` | `accountAmount` | `currency` | `converted`
+    | `accountId`
+    | `categoryId`
+    | `kind`
+    | `amount`
+    | `accountAmount`
+    | `currency`
+    | `converted`
+    | `parts`
   >[],
   references: EntryFileReferences,
 ): { index: number; problem: string; issue: GroupImportIssue }[] {
@@ -1747,6 +1787,13 @@ export function transactionReferenceProblems(
     }
     try {
       assertEntryReferences(entry.kind, found)
+      const ids = (entry.parts ?? []).map((part) => part.categoryId)
+      const kinds = new Map<string, CategoryKind>()
+      for (const id of ids) {
+        const category = references.category(id)
+        if (category !== null) kinds.set(id, category.kind)
+      }
+      assertPartCategories(entry.kind, ids, kinds)
     } catch (error) {
       if (!(error instanceof TransactionError)) throw error
       const [field, { code }] = Object.entries(error.fields ?? {})[0]
@@ -1759,6 +1806,12 @@ export function transactionReferenceProblems(
         index,
         problem: `in the account's own currency, the account amount is the amount, unconverted`,
         issue: { code: `mismatch`, field: `accountAmount` },
+      })
+    } else if (sameCurrency && entry.parts?.some((part) => part.amount !== part.accountAmount)) {
+      problems.push({
+        index,
+        problem: `in the account's own currency, each part's account amount is its amount`,
+        issue: { code: `mismatch`, field: `parts` },
       })
     }
   })

@@ -2743,6 +2743,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "口座の入出金額",
   "TransactionSpreadsheet.accountCurrency": "口座通貨",
   "TransactionSpreadsheet.addedBy": "登録者",
+  "TransactionSpreadsheet.entry": "取引ID",
   "TransferSpreadsheet.date": "日付",
   "TransferSpreadsheet.fromAccount": "振替元の口座",
   "TransferSpreadsheet.sentAmount": "送金額",

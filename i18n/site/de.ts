@@ -252,7 +252,7 @@ export default {
   "FeatureExport.fileBudgets":
     "budgets.csv: Monat, Kategorie, Limit, Währung des Limits, Ausgegeben, Nicht berücksichtigte Währungen (kein Wechselkurs)",
   "FeatureExport.fileTransactions":
-    "transactions.csv: Datum, Art, Konto, Kategorie, Oberkategorie, Vermerk, Betrag, Währung, Betrag in Hauptwährung, Hauptwährung, Wechselkurs (1 Einheit der Kontowährung in Hauptwährung), Kursdatum, Kursquelle, Betrag in Kontowährung, Kontowährung, Hinzugefügt von, Tags",
+    "transactions.csv: Datum, Art, Konto, Kategorie, Oberkategorie, Vermerk, Betrag, Währung, Betrag in Hauptwährung, Hauptwährung, Wechselkurs (1 Einheit der Kontowährung in Hauptwährung), Kursdatum, Kursquelle, Betrag in Kontowährung, Kontowährung, Hinzugefügt von, Tags, Buchungs-ID",
   "FeatureExport.fileTransfers":
     "transfers.csv: Datum, Von Konto, Gesendeter Betrag, Währung des gesendeten Betrags, Auf Konto, Erhaltener Betrag, Währung des erhaltenen Betrags, Effektiver Kurs (erhalten für 1 gesendete Einheit), Vermerk",
   "FeatureExport.fileGoals": "goals.csv: Name, Zielbetrag, Gespart, Währung, Zieldatum, Erreicht",

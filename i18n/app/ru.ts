@@ -3219,6 +3219,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "Сумма в валюте счёта",
   "TransactionSpreadsheet.accountCurrency": "Валюта счёта",
   "TransactionSpreadsheet.addedBy": "Автор",
+  "TransactionSpreadsheet.entry": "ID операции",
   "TransferSpreadsheet.date": "Дата",
   "TransferSpreadsheet.fromAccount": "Со счёта",
   "TransferSpreadsheet.sentAmount": "Отправлено",

@@ -2512,6 +2512,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "账户币种金额",
   "TransactionSpreadsheet.accountCurrency": "账户币种",
   "TransactionSpreadsheet.addedBy": "添加人",
+  "TransactionSpreadsheet.entry": "交易 ID",
   "TransferSpreadsheet.date": "日期",
   "TransferSpreadsheet.fromAccount": "转出账户",
   "TransferSpreadsheet.sentAmount": "转出金额",

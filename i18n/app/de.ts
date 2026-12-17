@@ -3001,6 +3001,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "Betrag in Kontowährung",
   "TransactionSpreadsheet.accountCurrency": "Kontowährung",
   "TransactionSpreadsheet.addedBy": "Hinzugefügt von",
+  "TransactionSpreadsheet.entry": "Buchungs-ID",
   "TransferSpreadsheet.date": "Datum",
   "TransferSpreadsheet.fromAccount": "Von Konto",
   "TransferSpreadsheet.sentAmount": "Gesendeter Betrag",

@@ -37,6 +37,7 @@ import {
   TransactionKind,
   transactionLedgerPayloadSchema,
   transactionPartsProblem,
+  transactionReferenceProblems,
   transactionUpdatePayloadSchema,
 } from "./+lib.ts"
 
@@ -1061,6 +1062,128 @@ describe("an entry in a household's export file", () => {
     expect(() => parseTransactionExportEntry({ ...entry, tagIds })).toThrow(
       `at most ${TRANSACTION_TAG_MAX} tags`,
     )
+  })
+
+  describe("split into parts", () => {
+    const other = "019a5b0e-1af5-7f04-8ae4-b1ee5d114002"
+    const parts = [
+      { categoryId, amount: -1000, accountAmount: -1100 },
+      { categoryId: other, amount: -330, accountAmount: -350 },
+    ]
+    const partsCode = (value: unknown) => {
+      try {
+        parseTransactionExportEntry({ ...entry, parts: value })
+      } catch (error) {
+        return (error as TransactionError).fields?.parts?.code
+      }
+      return null
+    }
+
+    it("parses an entry with no parts key as not split", () => {
+      expect(parseTransactionExportEntry(entry)).not.toHaveProperty("parts")
+    })
+
+    it("parses an empty parts list as not split", () => {
+      expect(partsCode([])).toBeNull()
+    })
+
+    it("keeps a valid split's parts in order", () => {
+      expect(parseTransactionExportEntry({ ...entry, parts }).parts).toEqual(parts)
+    })
+
+    it("refuses one part as partsCount", () => {
+      expect(partsCode([{ ...parts[0], amount: -1330, accountAmount: -1450 }])).toBe("partsCount")
+    })
+
+    it(`refuses more than ${TRANSACTION_PARTS_MAX} parts as partsCount before the schema reads each one`, () => {
+      expect(partsCode(Array.from({ length: TRANSACTION_PARTS_MAX + 1 }, () => "x"))).toBe(
+        "partsCount",
+      )
+    })
+
+    it("refuses the same category twice as partsDuplicate", () => {
+      expect(partsCode([parts[0], { ...parts[1], categoryId }])).toBe("partsDuplicate")
+    })
+
+    it("refuses part amounts that do not add up to the amount as partsSum", () => {
+      expect(partsCode([parts[0], { ...parts[1], amount: -300 }])).toBe("partsSum")
+    })
+
+    it("refuses part account amounts that do not add up to the account amount as partsSum", () => {
+      expect(partsCode([parts[0], { ...parts[1], accountAmount: -340 }])).toBe("partsSum")
+    })
+
+    it("refuses a first part that is not the entry's category as partsCategory", () => {
+      expect(partsCode([parts[1], parts[0]])).toBe("partsCategory")
+    })
+
+    it("refuses a part amount with the wrong sign or zero on parts", () => {
+      expect(partsCode([parts[0], { ...parts[1], amount: 330 }])).toBe("sign")
+      expect(partsCode([{ ...parts[0], amount: -1330 }, { ...parts[1], amount: 0 }])).toBe("sign")
+      expect(partsCode([parts[0], { ...parts[1], accountAmount: 350 }])).toBe("sign")
+    })
+
+    it("accepts a part account amount of 0 when the others carry the sum", () => {
+      const split = [
+        { categoryId, amount: -1000, accountAmount: -1450 },
+        { categoryId: other, amount: -330, accountAmount: 0 },
+      ]
+      expect(parseTransactionExportEntry({ ...entry, parts: split }).parts).toEqual(split)
+    })
+
+    it("refuses an extra key in a part", () => {
+      expect(() =>
+        parseTransactionExportEntry({ ...entry, parts: [{ ...parts[0], x: 1 }, parts[1]] })
+      )
+        .toThrow("does not have")
+    })
+
+    const references = (kinds: Record<string, CategoryKind>) => ({
+      account: () => ({ currency: "USD" }),
+      category: (fileId: string) => (kinds[fileId] ? { kind: kinds[fileId] } : null),
+    })
+    const split = { ...entry, parts, categoryId }
+    const kinds = {
+      [categoryId]: CategoryKind.EXPENSE,
+      [other]: CategoryKind.EXPENSE,
+    }
+
+    it("reports a part category missing from the file as notFound on parts", () => {
+      const { [other]: _, ...without } = kinds
+      expect(transactionReferenceProblems([split], references(without))).toMatchObject([
+        { index: 0, issue: { code: "notFound", field: "parts" } },
+      ])
+    })
+
+    it("reports a part category of the wrong kind as kindMismatch on parts", () => {
+      expect(
+        transactionReferenceProblems(
+          [split],
+          references({ ...kinds, [other]: CategoryKind.INCOME }),
+        ),
+      ).toMatchObject([{ index: 0, issue: { code: "kindMismatch", field: "parts" } }])
+    })
+
+    it("reports a part account amount that differs from its amount in the account's own currency", () => {
+      const own = {
+        ...split,
+        currency: "USD",
+        converted: false,
+        amount: -1450,
+        accountAmount: -1450,
+      }
+      own.parts = [
+        { categoryId, amount: -1000, accountAmount: -1000 },
+        { categoryId: other, amount: -450, accountAmount: -440 },
+      ]
+      expect(transactionReferenceProblems([own], references(kinds))).toMatchObject([
+        { index: 0, issue: { code: "mismatch", field: "parts" } },
+      ])
+    })
+
+    it("accepts a valid split in another currency than the account's", () => {
+      expect(transactionReferenceProblems([split], references(kinds))).toEqual([])
+    })
   })
 })
 
