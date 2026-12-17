@@ -117,6 +117,25 @@ export function queuedAmounts(
 }
 
 /**
+ * The parts a queued write shows: signed like the entry, each with its share of the account's
+ * amount, which only an estimate until the server has converted it.
+ */
+function queuedParts(
+  payload: TransactionPayload,
+  previous?: TransactionItem,
+): TransactionItem["parts"] {
+  const { amount, accountAmount } = queuedAmounts(payload, previous)
+  return payload.parts?.map((part) => {
+    const signed = Math.sign(amount) * part.amount
+    return {
+      categoryId: part.categoryId,
+      amount: signed,
+      accountAmount: amount === 0 ? 0 : Math.round(signed * accountAmount / amount),
+    }
+  })
+}
+
+/**
  * The entries of one user as an offline-writable collection, queued in
  * `offline:user:<id>:transactions-outbox`.
  */
@@ -143,6 +162,7 @@ export function transactionsCollection(
         memo: payload.memo,
         date: payload.date,
         ...(payload.tagIds === undefined ? {} : { tagIds: payload.tagIds }),
+        ...(payload.parts === undefined ? {} : { parts: payload.parts }),
       }
       return kind === "create"
         ? { name: "transaction.create", payload: { ...base, ...fields } }
@@ -179,6 +199,7 @@ export function transactionsCollection(
       memo: entry.payload.memo,
       date: entry.payload.date,
       tagIds: entry.payload.tagIds ?? [],
+      parts: queuedParts(entry.payload),
       version: 0,
       changeSequence: "0",
       createdByUserId: userId,
@@ -197,6 +218,7 @@ export function transactionsCollection(
       memo: entry.payload.memo,
       date: entry.payload.date,
       tagIds: entry.payload.tagIds ?? transaction.tagIds,
+      parts: queuedParts(entry.payload, transaction) ?? transaction.parts,
     }),
     // An entry names its tags as a note does (ADR 003, section 5): it waits for a tag still in the
     // queue, and loses the reference when that tag will never exist. A delete names none.
@@ -265,6 +287,7 @@ export function offlineTransactions(
       memo: input.memo,
       date: input.date,
       tagIds: input.tagIds,
+      parts: input.parts,
       accountCurrency: input.accountCurrency,
     }
   }

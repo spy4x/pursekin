@@ -341,6 +341,59 @@ describe("the entries queue", () => {
   })
 })
 
+describe("an entry's split", () => {
+  const parts = [{ categoryId: "c-food", amount: 300 }, { categoryId: "c-fun", amount: 150 }]
+
+  it("sends the parts with a create, and none when the entry is not split", async () => {
+    const { dependencies, sent } = harness()
+
+    await dependencies.create({ ...typed, parts })
+    await dependencies.create({ ...typed, id: "t-plain" })
+
+    expect(sent[0].payload.parts).toEqual(parts)
+    expect("parts" in sent[1].payload).toBe(false)
+  })
+
+  it("sends an empty list with an edit that removes the split", async () => {
+    const { dependencies, sent, cache } = harness()
+    await cache.putTransaction(entry("t-1"))
+
+    await dependencies.update({ ...typed, id: "t-1", version: 1, parts: [] })
+
+    expect(sent[0].payload.parts).toEqual([])
+  })
+
+  it("shows a split expense queued offline with signed parts and their share of the account", async () => {
+    const { dependencies, state } = harness()
+    state.online = false
+
+    const { transaction } = await dependencies.create({
+      ...typed,
+      currency: "USD",
+      parts,
+    })
+
+    expect(transaction.parts).toEqual([
+      { categoryId: "c-food", amount: -300, accountAmount: -300 },
+      { categoryId: "c-fun", amount: -150, accountAmount: -150 },
+    ])
+  })
+
+  it("shows an offline edit's parts, and keeps the stored ones when the edit names none", async () => {
+    const { dependencies, state, cache } = harness()
+    const stored = [{ categoryId: "c-food", amount: -450, accountAmount: -488 }]
+    await cache.putTransaction(entry("t-1", { parts: stored }))
+    state.online = false
+    const edit = { ...typed, id: "t-1", date: "2026-11-10", version: 1 }
+
+    const kept = await dependencies.update(edit)
+    expect(kept.transaction.parts).toEqual(stored)
+
+    const replaced = await dependencies.update({ ...edit, parts })
+    expect(replaced.transaction.parts?.map((part) => part.amount)).toEqual([-300, -150])
+  })
+})
+
 describe("an entry's tags", () => {
   it("sends the picked tags with a create, and with an edit made offline once back online", async () => {
     const { dependencies, state, cache, collections, sent } = harness()

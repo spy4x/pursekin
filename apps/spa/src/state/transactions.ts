@@ -5,6 +5,7 @@ import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
 import type { CategoryKind } from "@domain/categories"
 import {
+  categoryFitsKind,
   entryChange,
   entryDefaults,
   TRANSACTION_MEMO_MAX_LENGTH,
@@ -36,6 +37,11 @@ export interface TransactionItem {
   date: string
   /** The household's tags the entry carries; a tag deleted since is left out on the device. */
   tagIds: string[]
+  /**
+   * The split's parts, signed like `amount` and `accountAmount`; none for an entry that is not
+   * split, and missing on one cached before splits existed.
+   */
+  parts?: { categoryId: string; amount: number; accountAmount: number }[]
   version: number
   changeSequence: string
   createdByUserId: number | null
@@ -59,6 +65,8 @@ export interface TransactionFormValue {
   memo: string
   /** The household's tags the entry carries, several or none. */
   tagIds: string[]
+  /** The split, positive, in `currency`: empty when the entry is not split. */
+  parts: { categoryId: string | null; amount: number | null }[]
 }
 
 /** The fields a write sends, as the server reads them. */
@@ -73,6 +81,8 @@ export interface TransactionFields {
   date: string
   /** The whole set of the entry's tags: it replaces the one the server holds. */
   tagIds: string[]
+  /** The split's parts, the first in `categoryId`; left out when the entry is not split. */
+  parts?: { categoryId: string; amount: number }[]
 }
 
 interface Versioned {
@@ -129,6 +139,7 @@ export interface TransactionFormErrors {
   category: Message | null
   date: Message | null
   memo: Message | null
+  parts: Message | null
   form: Message | null
   /** The server has no rate for the date: the account amount is now required. */
   noRate: boolean
@@ -143,6 +154,7 @@ const NO_ERRORS: TransactionFormErrors = {
   category: null,
   date: null,
   memo: null,
+  parts: null,
   form: null,
   noRate: false,
   plan: null,
@@ -207,6 +219,7 @@ export function prefillEntry(source: PrefillSource): TransactionFormValue {
       date: last.date,
       memo: "",
       tagIds: [],
+      parts: [],
     }
   }
   return {
@@ -219,6 +232,7 @@ export function prefillEntry(source: PrefillSource): TransactionFormValue {
     date: source.today,
     memo: "",
     tagIds: [],
+    parts: [],
   }
 }
 
@@ -248,6 +262,10 @@ function fieldsOf(entry: TransactionItem, references: TransactionReferences): Tr
     date: entry.date,
     memo: entry.memo,
     tagIds: [...entry.tagIds],
+    parts: (entry.parts ?? []).map((part) => ({
+      categoryId: part.categoryId,
+      amount: Math.abs(part.amount),
+    })),
   }
 }
 
@@ -265,7 +283,10 @@ function sameFields(a: TransactionFormValue, b: TransactionFormValue): boolean {
   return a.kind === b.kind && a.amount === b.amount && a.currency === b.currency &&
     a.accountAmount === b.accountAmount && a.accountId === b.accountId &&
     a.categoryId === b.categoryId && a.date === b.date && a.memo === b.memo &&
-    sameTags(a.tagIds, b.tagIds)
+    sameTags(a.tagIds, b.tagIds) && a.parts.length === b.parts.length &&
+    a.parts.every((part, at) =>
+      part.categoryId === b.parts[at].categoryId && part.amount === b.parts[at].amount
+    )
 }
 
 /** What the store reads of the household's accounts and categories, which other stores keep. */
@@ -410,7 +431,17 @@ export function createTransactionsStore(
   function change(next: Partial<TransactionFormValue>): void {
     const current = form.value
     if (!current) return
-    form.value = entryChange(current, next, references)
+    const changed = entryChange(current, next, references)
+    // The parts' categories follow the kind as the entry's own does.
+    form.value = next.kind === undefined ? changed : {
+      ...changed,
+      parts: changed.parts.map((part) => {
+        const kind = part.categoryId === null ? undefined : references.categoryKind(part.categoryId)
+        return kind !== undefined && !categoryFitsKind(changed.kind, kind)
+          ? { ...part, categoryId: null }
+          : part
+      }),
+    }
     if (
       (next.accountId !== undefined && next.accountId !== current.accountId) ||
       (next.currency !== undefined && next.currency !== current.currency) ||
@@ -463,8 +494,16 @@ export function createTransactionsStore(
     if (errors.noRate && converted && current.accountAmount === null) {
       errors.accountAmount = formErrors.value.accountAmount
     }
+    // A part is named as the entry's category for the first; the server wants a whole one.
+    if (
+      current.parts.some((part, at) => (at === 0 ? current.categoryId : part.categoryId) === null)
+    ) {
+      errors.parts = TRANSACTION_MESSAGES.categoryRequired
+    } else if (current.parts.some((part) => !part.amount)) {
+      errors.parts = TRANSACTION_MESSAGES.amountRequired
+    }
     const blocked = errors.amount || errors.currency || errors.account || errors.category ||
-      errors.memo || errors.accountAmount
+      errors.memo || errors.accountAmount || errors.parts
     if (blocked || accountCurrency === undefined) {
       formErrors.value = errors
       return null
@@ -481,6 +520,12 @@ export function createTransactionsStore(
       memo,
       date: current.date,
       tagIds: [...current.tagIds],
+      ...(current.parts.length === 0 ? {} : {
+        parts: current.parts.map((part, at) => ({
+          categoryId: at === 0 ? current.categoryId! : part.categoryId!,
+          amount: part.amount!,
+        })),
+      }),
       accountCurrency,
     }
   }
@@ -505,6 +550,7 @@ export function createTransactionsStore(
           groupId: forGroup,
           id: current.id,
           version: current.version,
+          parts: [],
           ...fields,
         })
       if (groupId.value === forGroup) keep(transaction)
@@ -544,9 +590,15 @@ export function createTransactionsStore(
       case "ACCOUNT_NOT_FOUND":
         return { ...NO_ERRORS, account: TRANSACTION_MESSAGES.accountGone }
       case "CATEGORY_NOT_FOUND":
-        return { ...NO_ERRORS, category: TRANSACTION_MESSAGES.categoryGone }
+        return {
+          ...NO_ERRORS,
+          [refusedField(cause, "parts") ? "parts" : "category"]: TRANSACTION_MESSAGES.categoryGone,
+        }
       case "CATEGORY_KIND_MISMATCH":
-        return { ...NO_ERRORS, category: TRANSACTION_MESSAGES.categoryKind }
+        return {
+          ...NO_ERRORS,
+          [refusedField(cause, "parts") ? "parts" : "category"]: TRANSACTION_MESSAGES.categoryKind,
+        }
       case "ROLE_INSUFFICIENT":
         return { ...NO_ERRORS, form: TRANSACTION_MESSAGES.role }
       case "ID_ALREADY_EXISTS":
@@ -562,6 +614,7 @@ export function createTransactionsStore(
       accountAmount: refusedField(cause, "accountAmount"),
       date: refusedField(cause, "date"),
       memo: refusedField(cause, "memo"),
+      parts: refusedField(cause, "parts"),
     }
     const any = Object.values(fields).some((value) => value !== null)
     return {
