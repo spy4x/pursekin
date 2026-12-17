@@ -42,7 +42,7 @@ export const TRANSACTION_MEMO_MAX_LENGTH = 500
  */
 export const TRANSACTION_TAG_MAX = 20
 
-/** The most parts one split entry has; a split has 2 to this many (#113). */
+/** The most parts one split entry has; a split has 2 to this many. */
 export const TRANSACTION_PARTS_MAX = 20
 
 /** How long a deleted entry waits to be restored before the worker removes it for good. */
@@ -248,7 +248,7 @@ export class TransactionVersionConflictError extends TransactionError {
   }
 }
 
-/** One category's share of a split entry (#113), signed like the entry's own amounts. */
+/** One category's share of a split entry, signed like the entry's own amounts. */
 export interface TransactionPart {
   categoryId: string
   /** In the entry's currency; the parts add up to the entry's `amount`. */
@@ -321,7 +321,7 @@ const idField = { id: UUID_PATTERN } as const
  */
 const tagIdsField = { "tagIds?": type(UUID_PATTERN).array() } as const
 /**
- * The categories a split entry is shared across (#113), in order. Left out on an update, the
+ * The categories a split entry is shared across, in order. Left out on an update, the
  * stored parts stay, checked again against the new fields; `[]` removes the split. Amounts are
  * positive; the server sets the sign and shares the account amount.
  */
@@ -474,7 +474,7 @@ export type TransactionPartsProblem =
   | "partsCategory"
 
 /**
- * Checks a split (#113) against the entry it belongs to: 2 to {@link TRANSACTION_PARTS_MAX} parts,
+ * Checks a split against the entry it belongs to: 2 to {@link TRANSACTION_PARTS_MAX} parts,
  * no category twice, the amounts adding up to the entry's `amount` (summed as BigInt, so 20 parts
  * of the largest amount cannot overflow), and the first part naming the entry's `categoryId`.
  * `[]` is not a split and is not checked here.
@@ -544,7 +544,7 @@ export interface TransactionFields {
    */
   tagIds?: string[]
   /**
-   * The categories the entry is split across (#113), positive amounts in request order. Left out,
+   * The categories the entry is split across, positive amounts in request order. Left out,
    * a create is not split and an update keeps the stored parts; `[]` removes the split.
    */
   parts?: { categoryId: string; amount: number }[]
@@ -690,7 +690,7 @@ export function assertPartCategories(
 }
 
 /**
- * The parts a write stores (#113): `fields.parts` when given (`[]` removes the split), else the
+ * The parts a write stores: `fields.parts` when given (`[]` removes the split), else the
  * `stored` entry's own, else none. Both are checked against the entry's new fields, by
  * {@link transactionPartsProblem} and then {@link assertPartCategories}, with `kindsOf` reading the
  * household's categories by id. Stored parts that no longer fit answer `partsStale`: the person

@@ -11,7 +11,7 @@
 -- the key on it means a part can never name another household's category (R17). The key is
 -- deferrable like the entry's own (migration 2026_12_16_0009): the move of a household's data moves
 -- entries, parts and categories in separate statements. It cascades on delete, unlike the entry's:
--- a category is deleted only with its household (the repository refuses one in use), and the
+-- a category is deleted only with its household (no code deletes one otherwise), and the
 -- household's delete removes categories and entries in no set order, so a part must not block it.
 --
 -- A delete or a restore of the entry leaves its parts; the purge of the trash removes them with

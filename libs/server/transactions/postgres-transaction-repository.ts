@@ -53,7 +53,7 @@ interface TransactionRow
 }
 
 /**
- * Sets the parts of a split entry (#113): replaces the stored ones with `parts`, signed like the
+ * Sets the parts of a split entry: replaces the stored ones with `parts`, signed like the
  * entry's `amounts`, and shares the entry's account amount among them by their amounts, the
  * largest remainder first, so the shares add up to it exactly. No parts removes the split.
  */
