@@ -218,6 +218,7 @@ test.describe("transactions", () => {
 
       await save.click()
       await expect(page).toHaveURL("/transactions")
+      await expect(page.locator("[data-e2e=transaction-category]")).toContainText("+ 1 more")
       await page.locator("[data-e2e=transaction-row]").click()
       await expect(parts).toHaveCount(2)
       await expect(chosen(page, "category")).toHaveText("Coffee")

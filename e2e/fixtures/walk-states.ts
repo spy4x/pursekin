@@ -106,6 +106,60 @@ export const WALK_STATES: Record<string, WalkState> = {
       }
     },
   },
+  split: {
+    description:
+      `the account's group holds one expense split across two categories, the first with a long name`,
+    async setup(ctx) {
+      const { payForGroup } = await import(`./sign-up.ts`)
+      const { signIn } = await import(`./app.ts`)
+      const { openAccounts, openCategories } = await import(`./groups.ts`)
+      const name = `Family`
+      const group = await newGroup(ctx.request, ctx.appBase, name)
+      await payForGroup(ctx.request, ctx.appBase, group)
+      // Entries are written through the app's sync, so a browser makes them as a person does.
+      const person = await ctx.browser.newContext({ baseURL: ctx.appBase })
+      try {
+        const page = await person.newPage()
+        await signIn(page, ctx.email, ctx.password)
+        await openCategories(page, name)
+        const longName = `Household cleaning supplies and detergents`
+        for (const category of [`Groceries`, longName]) {
+          await page.locator(`[data-e2e=category-new]`).click()
+          await page.locator(`[data-e2e=category-name-input]`).fill(category)
+          await page.locator(`[data-e2e=category-save]`).click()
+          await page.locator(`[data-e2e=category-save]`).waitFor({ state: `detached` })
+          await page.locator(`main`).getByRole(`link`, { name: `Categories` }).click()
+        }
+        await openAccounts(page, name)
+        await page.locator(`[data-e2e=account-new]`).click()
+        await page.locator(`[data-e2e=account-name-input]`).fill(`Wallet`)
+        const currency = page.locator(`[data-e2e=account-currency-field] input`)
+        await currency.fill(`EUR`)
+        await currency.press(`Enter`)
+        await page.locator(`[data-e2e=account-save]`).click()
+        await page.locator(`[data-e2e=account-save]`).waitFor({ state: `detached` })
+
+        await page.goto(`/transactions/new`)
+        const amount = page.locator(`[data-e2e=transaction-amount-field] input[type=text]`)
+        await amount.fill(`50`)
+        await page.locator(`select[data-e2e=transaction-category]`).selectOption({
+          label: longName,
+        })
+        await page.locator(`[data-e2e=transaction-split]`).click()
+        await page.locator(`select[data-e2e=transaction-part-category-1]`).selectOption({
+          label: `Groceries`,
+        })
+        const parts = page.locator(`[data-e2e=transaction-part] input[type=text]`)
+        await parts.nth(0).fill(`30`)
+        await parts.nth(1).fill(`20`)
+        await page.locator(`[data-e2e=transaction-save]`).click()
+        await page.waitForURL(`**/transactions`)
+      } finally {
+        await person.close()
+      }
+      return {}
+    },
+  },
 }
 
 /** Signs a new account up on `ctx.request`, which it leaves signed in, and answers its login. */
