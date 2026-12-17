@@ -2012,6 +2012,8 @@ export interface AdminEntriesMonth {
   entries: number
   /** Households with at least one entry in the month. */
   households: number
+  /** Split entries dated in the month. */
+  splitEntries: number
 }
 
 /** One household of {@link AdminEntriesOverview}: its counts and its last entry's day. */
@@ -2022,6 +2024,8 @@ export interface AdminEntriesHousehold {
   entries: number
   /** The household's live entries with at least one tag, whatever their date. */
   taggedEntries: number
+  /** The household's live split entries, whatever their date. */
+  splitEntries: number
   /** Entries per month, aligned to {@link AdminEntriesOverview.months}. */
   months: number[]
   /** `YYYY-MM-DD`, the latest date among its live entries. */
@@ -2040,6 +2044,8 @@ export interface AdminEntriesOverview {
   households: number
   /** Live entries with at least one tag, each counted once however many tags it has. */
   taggedEntries: number
+  /** Live split entries, each counted once however many parts it has. */
+  splitEntries: number
   /** `YYYY-MM-DD`, the latest date among live entries, or `null` when there are none. */
   lastEntryDate: string | null
   /** The last {@link ADMIN_ENTRIES_MONTHS} calendar months in UTC, oldest first, each present. */

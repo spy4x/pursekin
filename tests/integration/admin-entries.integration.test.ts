@@ -75,7 +75,28 @@ async function household(sql: postgres.Sql, name: string) {
       }
     }
   }
-  return { groupId, accountId, categoryId, owner, entries, tag }
+  /** Splits each entry of `ids` into `parts` parts, each in a category of its own. */
+  const split = async (ids: string[], parts = 2) => {
+    const categoryIds = [categoryId]
+    for (let n = 1; n < parts; n++) {
+      const extra = uuidV7()
+      await sql`
+        INSERT INTO categories (id, group_id, name, kind, icon, color, change_sequence)
+        VALUES (${extra}, ${groupId}, ${`Part ${extra}`}, 1, 'utensils', '#c2410c', ${n + 1})
+      `
+      categoryIds.push(extra)
+    }
+    for (const id of ids) {
+      for (const [position, category] of categoryIds.entries()) {
+        await sql`
+          INSERT INTO transaction_parts
+            (transaction_id, group_id, position, category_id, amount, account_amount)
+          VALUES (${id}, ${groupId}, ${position}, ${category}, ${-AMOUNT}, ${-AMOUNT})
+        `
+      }
+    }
+  }
+  return { groupId, accountId, categoryId, owner, entries, tag, split }
 }
 
 Deno.test("the operator's entries read of an empty ledger has six zero months, no household and no last entry", async () => {
@@ -86,8 +107,9 @@ Deno.test("the operator's entries read of an empty ledger has six zero months, n
       entries: 0,
       households: 0,
       taggedEntries: 0,
+      splitEntries: 0,
       lastEntryDate: null,
-      months: MONTHS.map((month) => ({ month, entries: 0, households: 0 })),
+      months: MONTHS.map((month) => ({ month, entries: 0, households: 0, splitEntries: 0 })),
       topHouseholds: [],
       botDays: NO_BOT_DAYS,
     })
@@ -159,11 +181,14 @@ Deno.test("the operator's entries read counts live entries by month and househol
       households: 2,
       // No entry here has a tag.
       taggedEntries: 0,
+      // No entry here is split.
+      splitEntries: 0,
       lastEntryDate: `2027-01-10`,
       months: MONTHS.map((month) => ({
         month,
         entries: { "2026-10": 3, "2027-01": 2 }[month] ?? 0,
         households: month === `2026-10` || month === `2027-01` ? 1 : 0,
+        splitEntries: 0,
       })),
       topHouseholds: [
         {
@@ -171,6 +196,7 @@ Deno.test("the operator's entries read counts live entries by month and househol
           groupName: "Home",
           entries: 5,
           taggedEntries: 0,
+          splitEntries: 0,
           months: [0, 0, 3, 0, 0, 2],
           lastEntryDate: `2027-01-10`,
         },
@@ -179,6 +205,7 @@ Deno.test("the operator's entries read counts live entries by month and househol
           groupName: "Old",
           entries: 4,
           taggedEntries: 0,
+          splitEntries: 0,
           months: [0, 0, 0, 0, 0, 0],
           lastEntryDate: `2026-07-31`,
         },
@@ -254,6 +281,65 @@ Deno.test("the operator's entries read counts each household's tagged entries, o
     expect(await taggedCounts(sql)).toEqual({
       total: 3,
       byHousehold: { [tagged.groupId]: 3, [plain.groupId]: 0 },
+    })
+  })
+})
+
+/** The split counts of the whole read, of each month, and of each listed household by group id. */
+async function splitCounts(sql: postgres.Sql) {
+  const overview = await readAdminEntries(sql, TODAY)
+  return {
+    total: overview.splitEntries,
+    months: overview.months.map((row) => row.splitEntries),
+    byHousehold: Object.fromEntries(
+      overview.topHouseholds.map((row) => [row.groupId, row.splitEntries]),
+    ),
+  }
+}
+
+Deno.test("the operator's entries read counts a split entry once however many parts it has, and not a plain entry", async () => {
+  await withSchema(async (sql) => {
+    const home = await household(sql, "Home")
+    await home.split(await home.entries(`2027-01-05`), 3)
+    await home.entries(`2027-01-06`)
+    const plain = await household(sql, "Plain")
+    await plain.entries(`2027-01-05`, 2)
+
+    expect(await splitCounts(sql)).toEqual({
+      total: 1,
+      months: [0, 0, 0, 0, 0, 1],
+      byHousehold: { [home.groupId]: 1, [plain.groupId]: 0 },
+    })
+    expect(JSON.stringify(await readAdminEntries(sql, TODAY))).not.toContain(`Part `)
+  })
+})
+
+Deno.test("the operator's entries read never counts a split entry in the trash, though it keeps its parts", async () => {
+  await withSchema(async (sql) => {
+    const home = await household(sql, "Home")
+    await home.entries(`2027-01-05`)
+    await home.split(await home.entries(`2027-01-06`, 1, true))
+
+    expect(await splitCounts(sql)).toEqual({
+      total: 0,
+      months: [0, 0, 0, 0, 0, 0],
+      byHousehold: { [home.groupId]: 0 },
+    })
+  })
+})
+
+Deno.test("the operator's entries read counts split entries by their own month, and a household's older than the six months too", async () => {
+  await withSchema(async (sql) => {
+    const home = await household(sql, "Home")
+    await home.split(await home.entries(`2026-10-01`, 2))
+    await home.split(await home.entries(`2027-01-13`))
+    // Before the six months: in the total and the household's count, in no month.
+    await home.split(await home.entries(`2026-07-31`))
+
+    expect(await splitCounts(sql)).toEqual({
+      total: 4,
+      months: [0, 0, 2, 0, 0, 1],
+      byHousehold: { [home.groupId]: 4 },
     })
   })
 })

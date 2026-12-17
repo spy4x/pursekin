@@ -31,9 +31,8 @@ export interface AdminEntriesScreenProps {
 
 /**
  * How households use the ledger: how many entries, per month and per household, how many have a
- * tag, the latest entry day, and how many entries the Telegram bot saved each day. Counts and dates
- * only: never an amount, a currency, a memo or a
- * tag's name, since they say what a household spends and on what.
+ * tag, how many are split, the latest entry day, and how many entries the Telegram bot saved each
+ * day. Counts and dates only: never an amount, a currency, a memo or a tag's name, since they say what a household spends and on what.
  */
 export function AdminEntriesScreen(props: AdminEntriesScreenProps): JSX.Element {
   const t = useAdminText()
@@ -166,6 +165,12 @@ function Body(
             tone="neutral"
           />
           <Kpi
+            label={t.t(`AdminEntries.splitEntries`)}
+            value={format.number(overview.splitEntries)}
+            sub={t.t(`AdminEntries.splitEntriesHint`)}
+            tone="neutral"
+          />
+          <Kpi
             label={t.t(`AdminEntries.lastEntry`)}
             value={overview.lastEntryDate ? utc.date(overview.lastEntryDate) : `-`}
             sub={t.t(`AdminEntries.lastEntryHint`)}
@@ -191,6 +196,9 @@ function Body(
                       </span>
                       <span class="text-xs text-muted">
                         {t.t(`AdminEntries.householdCount`, { count: row.households })}
+                      </span>
+                      <span class="text-xs text-muted" data-e2e="admin-entries-month-split">
+                        {t.t(`AdminEntries.splitCount`, { count: row.splitEntries })}
                       </span>
                     </dd>
                   </div>
@@ -262,6 +270,9 @@ function Body(
                         {t.t(`AdminEntries.taggedCount`, { count: household.taggedEntries })}
                       </span>
                     )}
+                    <span data-e2e="admin-entries-household-split">
+                      {t.t(`AdminEntries.splitCount`, { count: household.splitEntries })}
+                    </span>
                   </p>
                 </li>
               ))}

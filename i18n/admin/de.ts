@@ -2504,6 +2504,8 @@ export default {
   "AdminEntries.householdsHint": "Mit mindestens einer Buchung",
   "AdminEntries.taggedEntries": "Buchungen mit Tags",
   "AdminEntries.taggedEntriesHint": "Mit mindestens einem Tag",
+  "AdminEntries.splitEntries": "Aufgeteilte Buchungen",
+  "AdminEntries.splitEntriesHint": "Auf mehrere Kategorien verteilt",
   "AdminEntries.lastEntry": "Letzte Buchung",
   "AdminEntries.lastEntryHint": "Nach dem Datum der Buchung",
   "AdminEntries.byMonth": "Letzte 6 Monate",
@@ -2519,6 +2521,10 @@ export default {
   "AdminEntries.taggedCount": {
     "one": "{count} Buchung mit Tags",
     "other": "{count} Buchungen mit Tags",
+  },
+  "AdminEntries.splitCount": {
+    "one": "{count} aufgeteilte Buchung",
+    "other": "{count} aufgeteilte Buchungen",
   },
   "AdminEntries.byBotDay": "Telegram-Bot, letzte 30 Tage",
   "AdminEntries.botNone": "Keine Buchungen über den Bot",
