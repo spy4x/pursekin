@@ -33,7 +33,9 @@ apps/mpa/islands/shot-lightbox.tsx
 apps/mpa/islands/shot-lightbox.test.ts
 apps/mpa/changelog-overrides.ts
 libs/server/blog/seed-posts/*.md
-libs/server/blog/seed-posts/covers/*
+libs/server/blog/seed-posts/covers/*.svg
+libs/server/blog/seed-posts/covers/*.webp
+libs/server/blog/seed-posts/covers/README.md
 libs/server/blog/seed-posts/og/*
 apps/mpa/screenshots/blog-og.ts
 apps/mpa/screenshots/blog-og.html

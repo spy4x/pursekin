@@ -10,7 +10,7 @@ sync, and `seed-posts.test.ts` fails if a post file comes back.
 The worker still loads any post file here into the blog's database when `DEMO_MODE=true`, at every
 start (`libs/server/blog/seed-posts.ts`), and `deno task db:seed` loads them in development; with
 no file, both load nothing. The Lighthouse run measures a fixture post in the same format
-(`apps/mpa/lighthouse/posts/`), whose cover is the one file left in `covers/`. `og/` is empty but
+(`apps/mpa/lighthouse/posts/`), whose cover is the one picture in `covers/`. `og/` is empty but
 stays, because the website reads it at start and the MPA image copies it.
 
 The format below is kept for that fixture.
@@ -33,7 +33,7 @@ tldr: # the "In short" points: 2 to 4, of up to 200 characters each
 topic: Seed # optional, up to 50 characters
 intro: "I'm starting a blog for Seed." # 2 or 3 sentences that open the email and the Dev.to copy
 relatedFeature: null # optional: a feature page's slug, such as realtime for /features/realtime
-cover: covers/welcome-to-the-seed-blog.webp # the original's cover; a translation leaves it out
+cover: covers/welcome-to-the-seed-blog.svg # the original's cover; a translation leaves it out
 coverAlt: "A violet seedling in a pot." # what the cover shows, in the post's own language
 author: Anton Shubin # the name shown on the post
 authorUrl: https://antonshubin.com/about # optional: the https:// page the author's name links to
@@ -51,8 +51,8 @@ post with `newsletter: false` is marked as already mailed, so turning it on late
 `devto: true` copies the post to Dev.to once it is live, when the server has `DEVTO_API_KEY`
 ([docs/blog.md](../../../../docs/blog.md#the-devto-cross-post)); a translation is never copied.
 
-Every original has a cover in `covers/`, in three widths: `<name>.webp`, `<name>-960.webp` and
-`<name>-640.webp`.
+Every original has a cover in `covers/`: `<name>.svg`, drawn at 1600×900. A WebP cover in three
+widths (`<name>.webp`, `<name>-960.webp` and `<name>-640.webp`) still works.
 
 A body can hold an interactive figure, a tag such as `<CostCalculator members={4} />` on a line
 of its own ([docs/blog.md](../../../../docs/blog.md#interactive-figures)).

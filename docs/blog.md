@@ -332,10 +332,11 @@ it, the task stops with an error instead.
 A post's cover shows at the top of the post, at its real size, and beside it in the blog's list
 and in "Read next": the first row of `/blog` loads at once, the others lazily.
 
-- **A post file** keeps its cover as WebP files in `libs/server/blog/seed-posts/covers/`
-  (`<slug>.webp` at 1600 px, `<slug>-960.webp` and `<slug>-640.webp`), served at
-  `/blog/covers/<file>`; a translation shares its original's. Pursekin keeps no post file, so the
-  only cover there is the Lighthouse fixture post's.
+- **A post file** keeps its cover as a hand-written SVG file in
+  `libs/server/blog/seed-posts/covers/` (`<slug>.svg`, drawn at 1600×900 with no `srcset`), served
+  at `/blog/covers/<file>` with a Content-Security-Policy that blocks script; a translation shares
+  its original's. A WebP cover in three widths still works, and the pages draw it with a `srcset`.
+  Pursekin keeps no post file, so the only cover there is the Lighthouse fixture post's.
 - **A post written in the admin** names an `https://` picture as its cover.
 - **The link preview.** A post file's card, 1200×630, would be `<slug>.jpg` in
   `libs/server/blog/seed-posts/og/`, served at `/blog/og/<slug>.jpg` as the post's `og:image`.
