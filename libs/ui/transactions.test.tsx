@@ -7,6 +7,7 @@ import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
+import { useState } from "preact/hooks"
 import { act } from "preact/test-utils"
 import { CategoryKind } from "@domain/categories"
 import { TransactionKind } from "@domain/transactions"
@@ -1045,6 +1046,90 @@ describe("TransactionEditorScreen, split into parts", () => {
     expect(text(document.querySelector("[data-e2e=transaction-parts]"))).toContain(
       "The parts must add up to the amount.",
     )
+  })
+
+  it("keeps Save disabled while a part's category was archived, so it is no option", async () => {
+    await mountSplit([part(coffee.id, 600), part(oldHobby.id, 400)])
+    expect(saveOf().disabled).toBe(true)
+  })
+
+  describe("moves focus when the pressed button leaves the page", () => {
+    /** The screen with its value held in state, as the app does, so a press re-renders it. */
+    function Held({ parts }: { parts: ReturnType<typeof part>[] }): VNode {
+      const [value, setValue] = useState(split(parts, { categoryId: parts[0]?.categoryId ?? null }))
+      return (
+        <FormatContext.Provider value={britishFormat}>
+          <TransactionEditorScreen
+            {...editorDefaults}
+            value={value}
+            onChange={(next) => setValue((current) => ({ ...current, ...next }))}
+          />
+        </FormatContext.Provider>
+      )
+    }
+    const press = (selector: string) => click(document.querySelector(selector)!)
+    const focused = () => document.activeElement?.getAttribute("data-e2e")
+
+    it("goes to the first part's category select on Split", async () => {
+      await mount(<Held parts={[]} />)
+      await press("[data-e2e=transaction-split]")
+      expect(document.activeElement?.id).toBe("transaction-category")
+      expect(has("[data-e2e=transaction-parts]")).toBe(true)
+    })
+
+    it("goes to the Category select that comes back on Don't split", async () => {
+      await mount(<Held parts={[part(coffee.id, 600), part(travel.id, 400)]} />)
+      await press("[data-e2e=transaction-unsplit]")
+      expect(has("[data-e2e=transaction-parts]")).toBe(false)
+      expect(document.activeElement?.id).toBe("transaction-category")
+    })
+
+    it("goes to the Category select that comes back when a removal leaves one part", async () => {
+      await mount(<Held parts={[part(coffee.id, 600), part(travel.id, 400)]} />)
+      await press("[data-e2e=transaction-part-remove-1]")
+      expect(has("[data-e2e=transaction-parts]")).toBe(false)
+      expect(document.activeElement?.id).toBe("transaction-category")
+    })
+
+    it("goes to the remove button of the row now at that position", async () => {
+      await mount(
+        <Held parts={[part(coffee.id, 500), part(travel.id, 300), part(food.id, 200)]} />,
+      )
+      await press("[data-e2e=transaction-part-remove-1]")
+      expect(document.querySelectorAll("[data-e2e=transaction-part]").length).toBe(2)
+      expect(focused()).toBe("transaction-part-remove-1")
+    })
+
+    it("goes to the previous row's remove button when the last row is removed", async () => {
+      await mount(
+        <Held parts={[part(coffee.id, 500), part(travel.id, 300), part(food.id, 200)]} />,
+      )
+      await press("[data-e2e=transaction-part-remove-2]")
+      expect(document.querySelectorAll("[data-e2e=transaction-part]").length).toBe(2)
+      expect(focused()).toBe("transaction-part-remove-1")
+    })
+
+    it("goes to the new row's category select on Add a part", async () => {
+      await mount(<Held parts={[part(coffee.id, 600), part(travel.id, 400)]} />)
+      await press("[data-e2e=transaction-part-add]")
+      expect(document.querySelectorAll("[data-e2e=transaction-part]").length).toBe(3)
+      expect(focused()).toBe("transaction-part-category-2")
+    })
+  })
+
+  it("shows a deleted part category as gone on a viewer's page, not as a blank", async () => {
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen
+          {...editorDefaults}
+          group={viewerOfHome}
+          transaction={latte}
+          value={split([part(coffee.id, 600), part("c-deleted", 400)])}
+        />
+      </FormatContext.Provider>,
+    )
+    expect(text(document.querySelector("[data-e2e=transaction-facts]")))
+      .toContain("This category is no longer in this household.")
   })
 
   it("lists each part's category and amount on a viewer's page, and nothing on an unsplit entry", async () => {

@@ -216,14 +216,6 @@ test.describe("transactions", () => {
         .include("[data-e2e=transaction-parts]").withTags(WCAG_TAGS).analyze()
       expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
 
-      // The open split at a phone's width, in English and in Arabic, for the design walk.
-      const shots = "e2e/results/split-entry"
-      for (const width of [390, 360]) {
-        await page.setViewportSize({ width, height: 844 })
-        await page.locator("[data-e2e=transaction-parts]").scrollIntoViewIfNeeded()
-        await page.screenshot({ path: `${shots}/en-${width}.png`, fullPage: true })
-      }
-
       await save.click()
       await expect(page).toHaveURL("/transactions")
       await page.locator("[data-e2e=transaction-row]").click()
@@ -233,18 +225,6 @@ test.describe("transactions", () => {
       await expect(page.locator("select[data-e2e=transaction-part-category-1] option:checked"))
         .toHaveText(longName)
       await expect(partAmount(1)).toHaveValue(/^234,?567\.89$/)
-
-      // The same open split in Arabic: "Left to assign" reads whole next to its amount.
-      await page.evaluate(() => localStorage.setItem("language", "ar"))
-      await page.goto("/transactions/new")
-      await amount(page).fill("1234567.89")
-      await page.locator("[data-e2e=transaction-split]").click()
-      await page.locator("[data-e2e=transaction-part]").nth(0).locator("input[type=text]")
-        .fill("1000000")
-      for (const width of [390, 360]) {
-        await page.setViewportSize({ width, height: 844 })
-        await page.screenshot({ path: `${shots}/ar-${width}.png`, fullPage: true })
-      }
     } finally {
       await cleanup(request, owner)
     }

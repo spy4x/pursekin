@@ -280,15 +280,23 @@ function Editor(props: Shown): JSX.Element {
   const left = value.amount === null
     ? null
     : value.amount - value.parts.reduce((sum, part) => sum + (part.amount ?? 0), 0)
-  const splitInvalid = split && (left !== 0 || partCategories.some((id) => id === null) ||
+  const listed = new Set([...groups.own, ...groups.refund].map((category) => category.id))
+  // A part whose category was deleted or archived is no option, so it counts as none.
+  const splitInvalid = split && (left !== 0 ||
+    partCategories.some((id) => id === null || !listed.has(id)) ||
     value.parts.some((part) => !part.amount) || partCategories.some((_, at) => duplicate(at)))
   const partsMoney = (amount: number) =>
     formatMoney(amount, value.currency!, locale, { decimals: amountDecimals(value.currency!) })
   const setPart = (at: number, next: Partial<TransactionEditorValue["parts"][number]>) =>
     change({ parts: value.parts.map((part, index) => index === at ? { ...part, ...next } : part) })
+  // The pressed button leaves the page, so the focus goes to what takes its place.
+  const focusAfter = useRef<string | null>(null)
   const removePart = (at: number) => {
     const rest = value.parts.filter((_, index) => index !== at)
     // One part left is no split. Removing the first hands the entry's category to the next.
+    focusAfter.current = rest.length < 2
+      ? `#transaction-category`
+      : `[data-e2e=transaction-part-remove-${Math.min(at, rest.length - 1)}]`
     change({
       parts: rest.length < 2 ? [] : rest,
       ...(at === 0 ? { categoryId: rest[0].categoryId } : {}),
@@ -315,6 +323,10 @@ function Editor(props: Shown): JSX.Element {
     [errors.category, "transaction-category"],
     [errors.memo, "transaction-memo"],
   ] as const).filter(([error]) => error).map(([, id]) => id)
+  useEffect(() => {
+    if (focusAfter.current) fields.current?.querySelector<HTMLElement>(focusAfter.current)?.focus()
+    focusAfter.current = null
+  }, [value.parts.length])
   const before = useRef<readonly string[]>([])
   useEffect(() => {
     const fresh = named.find((id) => !before.current.includes(id))
@@ -560,14 +572,14 @@ function Editor(props: Shown): JSX.Element {
             }
             {split
               ? (
-                <fieldset class="flex flex-col gap-4" data-e2e="transaction-parts">
+                <fieldset class="flex min-w-0 flex-col gap-4" data-e2e="transaction-parts">
                   <legend class="mb-2 text-sm font-medium">
                     {t.t(`TransactionEditor.splitTitle`)}
                   </legend>
                   {value.parts.map((part, at) => (
                     <div
                       key={at}
-                      class="flex flex-col gap-3 border-t border-subtle pt-4 first:border-t-0 first:pt-0"
+                      class="flex flex-col gap-3 border-t border-subtle pt-4 [&:nth-child(2)]:border-t-0 [&:nth-child(2)]:pt-0"
                       data-e2e="transaction-part"
                     >
                       <Field
@@ -661,7 +673,10 @@ function Editor(props: Shown): JSX.Element {
                       <Button
                         variant="outline"
                         data-e2e="transaction-part-add"
-                        onClick={() => change({ parts: [...value.parts, NEW_PART] })}
+                        onClick={() => {
+                          focusAfter.current = `#transaction-part-category-${value.parts.length}`
+                          change({ parts: [...value.parts, NEW_PART] })
+                        }}
                       >
                         {t.t(`TransactionEditor.partAdd`)}
                       </Button>
@@ -669,7 +684,10 @@ function Editor(props: Shown): JSX.Element {
                     <Button
                       variant="ghost"
                       data-e2e="transaction-unsplit"
-                      onClick={() => change({ parts: [] })}
+                      onClick={() => {
+                        focusAfter.current = `#transaction-category`
+                        change({ parts: [] })
+                      }}
                     >
                       {t.t(`TransactionEditor.unsplit`)}
                     </Button>
@@ -705,10 +723,12 @@ function Editor(props: Shown): JSX.Element {
                     variant="ghost"
                     class="self-start"
                     data-e2e="transaction-split"
-                    onClick={() =>
+                    onClick={() => {
+                      focusAfter.current = `#transaction-category`
                       change({
                         parts: [{ categoryId: value.categoryId, amount: null }, NEW_PART],
-                      })}
+                      })
+                    }}
                   >
                     {t.t(`TransactionEditor.split`)}
                   </Button>
@@ -852,7 +872,11 @@ function ReadOnly(props: Shown): JSX.Element {
               const partCategory = props.categories.find((other) => other.id === part.categoryId)
               return (
                 <li key={at} class="flex justify-between gap-4">
-                  <bdi>{partCategory ? categoryLabel(partCategory, props.categories) : ``}</bdi>
+                  <bdi>
+                    {partCategory
+                      ? categoryLabel(partCategory, props.categories)
+                      : t.t(`CategoryMessages.gone`)}
+                  </bdi>
                   <bdi>
                     {formatMoney(part.amount ?? 0, transaction.currency, locale, {
                       decimals: amountDecimals(transaction.currency),
