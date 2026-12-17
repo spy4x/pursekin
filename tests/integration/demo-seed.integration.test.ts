@@ -948,6 +948,13 @@ Deno.test("a visitor who signs up to the demo gets sample groups once and opens 
       if (group.name === `Family in Lisbon`) await expectEnvelopes(sql, budgets)
       else expect(budgets.method).toBe(BudgetMethod.LIMITS)
     }
+    // The visitor's own household holds one split entry, so the feature shows from the first day.
+    const [{ splits }] = await sql<{ splits: number }[]>`
+      SELECT COUNT(DISTINCT p.transaction_id)::int AS splits FROM transaction_parts p
+      JOIN transactions t ON t.id = p.transaction_id
+      JOIN groups g ON g.id = t.group_id AND g.owner_user_id = ${userId} AND g.name = ${owned.name}
+    `
+    expect(splits).toBe(1)
     // Every sample group, the visitor's own and the ones they view, lists its goals.
     for (const group of sampleGroups) await expectGoals(new AppDbBase({ sql }), group.id)
     expect(sampleGroups.map((group) => group.name)).toContain(`Family in Lisbon`)
