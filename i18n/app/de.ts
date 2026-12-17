@@ -1767,11 +1767,11 @@ export default {
   "ReminderUnsubscribe.invalidText":
     "Der Link ist unvollständig oder funktioniert nicht mehr. Öffne den Link in der letzten Erinnerungs-E-Mail.",
   "DigestUnsubscribe.title": "Wöchentliche Zusammenfassung beenden",
-  "DigestUnsubscribe.question": "Damit endet die wöchentliche Zusammenfassung per E-Mail.",
+  "DigestUnsubscribe.question": "Keine wöchentliche Zusammenfassung mehr per E-Mail bekommen?",
   "DigestUnsubscribe.submit": "Zusammenfassung beenden",
   "DigestUnsubscribe.unsubscribing": "Wird beendet …",
   "DigestUnsubscribe.unavailable":
-    "Die Zusammenfassung konnte nicht beendet werden. Prüfe deine Verbindung und versuche es erneut.",
+    "Die Zusammenfassung konnte gerade nicht beendet werden. Versuche es später erneut.",
   "DigestUnsubscribe.doneTitle": "Die Zusammenfassung ist aus",
   "DigestUnsubscribe.doneText": "Du bekommst keine wöchentliche Zusammenfassung mehr per E-Mail.",
   "DigestUnsubscribe.settings": "Benachrichtigungseinstellungen",

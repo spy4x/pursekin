@@ -1601,11 +1601,11 @@ export default {
   "ReminderUnsubscribe.invalidText":
     "リンクが不完全か、すでに無効です。最新のリマインダーメールにあるリンクを開いてください。",
   "DigestUnsubscribe.title": "週次ダイジェストを停止",
-  "DigestUnsubscribe.question": "週次ダイジェストのメールが届かなくなります。",
+  "DigestUnsubscribe.question": "週次ダイジェストのメールを停止しますか？",
   "DigestUnsubscribe.submit": "ダイジェストを停止",
   "DigestUnsubscribe.unsubscribing": "停止しています…",
   "DigestUnsubscribe.unavailable":
-    "ダイジェストを停止できませんでした。接続を確認して、もう一度お試しください。",
+    "現在ダイジェストを停止できません。しばらくしてからもう一度お試しください。",
   "DigestUnsubscribe.doneTitle": "ダイジェストを停止しました",
   "DigestUnsubscribe.doneText": "週次ダイジェストのメールは届かなくなります。",
   "DigestUnsubscribe.settings": "通知設定",

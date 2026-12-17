@@ -137,14 +137,14 @@ describe("the comparison pages", () => {
 
     expect(demo).toContain(`href="https://app.example.com/try"`)
     expect(demo).toContain(`rel="nofollow"`)
-    expect(demo).toContain(`bg-accent-900`)
+    expect(demo).toContain(`bg-primary-fill`)
     expect(demo).toContain(`min-h-11`)
     expect(demo).toContain(`data-umami-event="try-demo"`)
     expect(demo).toContain(`data-umami-event-from="alternative-actual-budget"`)
     expect(header).toContain(english.t(`AudiencePage.demoNote`))
     // The site's own header keeps its self-host button; the page's content has one filled button.
     const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? ``
-    expect(main.match(/<a\b[^>]*bg-accent-900[^>]*>/g)).toHaveLength(1)
+    expect(main.match(/<a\b[^>]*bg-primary-fill[^>]*>/g)).toHaveLength(1)
   })
 
   it("tells the visitor in the closing band where to hear when the cloud opens, while the newsletter is on", async () => {
@@ -209,7 +209,9 @@ describe("the comparison pages", () => {
     const { html } = await get(`/alternatives/firefly-iii-vs-actual-budget-vs-sure`)
     const head = html.match(/<thead[\s\S]*?<\/thead>/)?.[0] ?? ``
     const columns = [...head.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)]
-      .map(([, cell]) => cell.replace(/<span[\s\S]*?<\/span>/g, ``).trim())
+      .map(([, cell]) =>
+        cell.replace(/<span\b[^>]*\btext-xs\b[\s\S]*?<\/span>/g, ``).replace(/<[^>]*>/g, ``).trim()
+      )
 
     expect(columns).toEqual(
       [`Capability`, `Pursekin`, `Firefly III`, `Actual Budget`, `Sure (the Maybe Finance fork)`],

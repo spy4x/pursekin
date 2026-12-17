@@ -1830,11 +1830,11 @@ export default {
   "ReminderUnsubscribe.invalidText":
     "O link está incompleto ou não funciona mais. Abra o link do último e-mail de lembrete que você recebeu.",
   "DigestUnsubscribe.title": "Parar o resumo semanal",
-  "DigestUnsubscribe.question": "Você deixará de receber o resumo semanal por e-mail.",
+  "DigestUnsubscribe.question": "Parar de receber o resumo semanal por e-mail?",
   "DigestUnsubscribe.submit": "Parar o resumo",
   "DigestUnsubscribe.unsubscribing": "Parando…",
   "DigestUnsubscribe.unavailable":
-    "Não foi possível parar o resumo. Verifique sua conexão e tente de novo.",
+    "Não foi possível parar o resumo agora. Tente de novo mais tarde.",
   "DigestUnsubscribe.doneTitle": "O resumo foi desativado",
   "DigestUnsubscribe.doneText": "Você não vai mais receber o resumo semanal por e-mail.",
   "DigestUnsubscribe.settings": "Configurações de notificações",
