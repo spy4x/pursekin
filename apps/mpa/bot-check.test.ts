@@ -76,7 +76,7 @@ describe("the subscribe page with the bot check on", () => {
     expect(page).toContain(`data-sitekey="1x0000AA"`)
     // The message takes focus on load, so a screen reader reads it first.
     expect(page).toMatch(
-      /<p [^>]*tabindex="-1" autofocus[^>]*>One more step: once the bot check below passes, press Get notified again\./,
+      /<p [^>]*tabindex="-1" autofocus[^>]*>One more step: once the bot check below passes, press “Get notified” again\./,
     )
     expect(page).not.toContain(`id="subscribe-email-error"`)
     expect(bodies).toEqual([])
