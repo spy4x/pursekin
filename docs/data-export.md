@@ -96,7 +96,8 @@ It holds only what is about the person or made by them, never another person's d
 - the notes and tags they created in groups they still belong to, never the ones others wrote;
 - the finance accounts, categories, entries and transfers they created in households they still
   belong to, deleted ones included, never the ones others made; an entry lists only the tags they
-  created;
+  created, and a split entry's parts are listed too (category and both amounts per part, in the
+  parts' order);
 - the budget limits, budgeting methods and envelope moves they set in households they still belong
   to, never the ones others set;
 - the repeating entries they created in households they still belong to, deleted ones included,

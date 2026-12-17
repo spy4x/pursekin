@@ -411,6 +411,92 @@ Deno.test("data export: lists the finance entries the person created, deleted on
   })
 })
 
+Deno.test("data export: lists the parts of the person's split entries in order, trash included, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const accountId = await account(sql, groupId, owner, `Shared wallet`)
+    const expenseCategory = async (group: string, name: string) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO categories (id, group_id, name, kind, icon, color, change_sequence)
+        VALUES (${id}, ${group}, ${name}, 1, 'tag', '#c2410c', 1)
+      `
+      return id
+    }
+    const food = await expenseCategory(groupId, `Food`)
+    const household = await expenseCategory(groupId, `Household`)
+    const split = async (
+      ids: { groupId: string; userId: number; accountId: string; categoryId: string },
+      other: string,
+      memo: string,
+      deleted = false,
+    ) => {
+      const id = await entry(sql, ids, memo, deleted)
+      await sql`
+        INSERT INTO transaction_parts
+          (transaction_id, group_id, position, category_id, amount, account_amount)
+        VALUES
+          (${id}, ${ids.groupId}, 0, ${ids.categoryId}, -1000, -3500),
+          (${id}, ${ids.groupId}, 1, ${other}, -330, -1500)
+      `
+      return id
+    }
+    const refs = { groupId, accountId, categoryId: food }
+    const mine = await split({ ...refs, userId: editor }, household, `Editor's shopping`)
+    const binned = await split({ ...refs, userId: editor }, household, `Editor's binned`, true)
+    const owners = await split({ ...refs, userId: owner }, household, `Owner's shopping`)
+    const unsplit = await entry(sql, { ...refs, userId: editor }, `Editor's lunch`)
+    const left = uuidV7()
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    await sql`
+      INSERT INTO group_members (group_id, user_id, role, added_by_user_id)
+      VALUES (${left}, ${editor}, 2, ${owner})
+    `
+    const oldFood = await expenseCategory(left, `Food`)
+    const former = await split(
+      {
+        groupId: left,
+        userId: editor,
+        accountId: await account(sql, left, owner, `Old wallet`),
+        categoryId: oldFood,
+      },
+      await expenseCategory(left, `Household`),
+      `Former household's shopping`,
+    )
+    await sql`DELETE FROM group_members WHERE group_id = ${left} AND user_id = ${editor}`
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const sections = JSON.parse(files[`data.json`]).sections
+    const parts: { entryId: string; position: number; amount: string; accountAmount: string }[] =
+      sections.finance_entry_parts
+    expect(parts.filter((part) => part.entryId === mine)).toEqual([
+      { entryId: mine, position: 0, categoryId: food, amount: `-1000`, accountAmount: `-3500` },
+      { entryId: mine, position: 1, categoryId: household, amount: `-330`, accountAmount: `-1500` },
+    ])
+    expect(parts.filter((part) => part.entryId === binned).map((part) => part.position))
+      .toEqual([0, 1])
+    const listed = new Set(parts.map((part) => part.entryId))
+    expect(listed).toEqual(new Set([mine, binned]))
+    for (const id of [owners, former, unsplit]) expect(listed.has(id)).toBe(false)
+    const entryRow = (sections.finance_entries as {
+      id: string
+      amount: string
+      accountAmount: string
+    }[]).find((row) => row.id === mine)!
+    const sum = (key: `amount` | `accountAmount`) =>
+      parts.filter((part) => part.entryId === mine)
+        .reduce((total, part) => total + BigInt(part[key]), 0n)
+    expect(sum(`amount`)).toBe(BigInt(entryRow.amount))
+    expect(sum(`accountAmount`)).toBe(BigInt(entryRow.accountAmount))
+    expect(files[`finance_entry_parts.csv`].split(`\r\n`)[0]).toBe(
+      `\uFEFFentryId,position,categoryId,amount,accountAmount`,
+    )
+  })
+})
+
 Deno.test("data export: lists the transfers the person created, deleted ones included, never another member's", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)

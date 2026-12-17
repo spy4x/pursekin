@@ -295,6 +295,22 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       ORDER BY created_at, id`,
   },
   {
+    // The parts of the split entries listed above, one row per category, in the entries' order and
+    // then the parts' (`position`, 0 first, the entry's own category). `amount` is in the entry's
+    // `currency` and `accountAmount` in the account's, each in its smallest unit, as decimal text.
+    name: `finance_entry_parts`,
+    columns: [`entryId`, `position`, `categoryId`, `amount`, `accountAmount`],
+    rows: (sql, userId) =>
+      sql`SELECT transaction_parts.transaction_id AS entry_id, transaction_parts.position,
+        transaction_parts.category_id, transaction_parts.amount::text AS amount,
+        transaction_parts.account_amount::text AS account_amount
+      FROM transaction_parts
+      JOIN transactions ON transactions.id = transaction_parts.transaction_id
+      WHERE transactions.created_by_user_id = ${userId}
+        AND transactions.group_id IN (${memberOf(sql, userId)})
+      ORDER BY transactions.created_at, transactions.id, transaction_parts.position`,
+  },
+  {
     // The transfers the person created, in households they still belong to, deleted ones waiting
     // in the trash included. `sentAmount` is in the from account's currency and `receivedAmount`
     // in the to account's, each in its smallest unit, as decimal text. The accounts are ids from
