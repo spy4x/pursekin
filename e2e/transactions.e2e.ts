@@ -4,6 +4,7 @@
  * page the person was on.
  */
 import { type APIRequestContext, type Page } from "@playwright/test"
+import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "./fixtures/stack.ts"
 import { signIn } from "./fixtures/app.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
@@ -14,6 +15,7 @@ import { TagsPage } from "./fixtures/tags.ts"
 const apiBase = "http://app.localhost"
 const headers = { origin: apiBase, "sec-fetch-site": "same-origin" }
 const password = "Passw0rd!"
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 async function cleanup(request: APIRequestContext, email: string): Promise<void> {
   const response = await request.post(`${apiBase}/api/test/cleanup-user`, {
@@ -151,6 +153,98 @@ test.describe("transactions", () => {
       await expect(page).toHaveURL(/[?&]tag=/)
       await expect(rows).toHaveCount(1)
       await expect(rows.first()).toHaveAttribute("aria-label", "Expense of €4.50 in Coffee, Today")
+    } finally {
+      await cleanup(request, owner)
+    }
+  })
+
+  test("an entry is split into two categories, saved, and shows both parts when opened again (#704)", async ({ page, request }) => {
+    const owner = "e2e_transactions_split@example.com"
+    const longName = "Groceries, household supplies and everything for the weekend"
+    await cleanup(request, owner)
+    try {
+      await signUp(request, owner)
+      await signIn(page, owner, password)
+      await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
+      await household(page, "Split money")
+
+      await openCategories(page, "Split money")
+      for (const name of ["Coffee", longName]) {
+        await page.locator("[data-e2e=category-new]").click()
+        await page.locator("[data-e2e=category-name-input]").fill(name)
+        await page.locator("[data-e2e=category-save]").click()
+        await expect(page.locator("[data-e2e=category-save]")).toHaveCount(0)
+        await page.locator("main").getByRole("link", { name: "Categories" }).click()
+      }
+      await openAccounts(page, "Split money")
+      await page.locator("[data-e2e=account-new]").click()
+      await page.locator("[data-e2e=account-name-input]").fill("Wallet")
+      const currency = page.locator("[data-e2e=account-currency-field] input")
+      await currency.fill("EUR")
+      await currency.press("Enter")
+      await page.locator("[data-e2e=account-save]").click()
+      await expect(page.locator("[data-e2e=account-save]")).toHaveCount(0)
+
+      await page.goto("/transactions/new")
+      await expect(amount(page)).toBeFocused()
+      // The quick entry stays as it was: one category, and one button to split.
+      await expect(page.locator("[data-e2e=transaction-parts]")).toHaveCount(0)
+      await expect(page.locator("[data-e2e=transaction-split]")).toHaveCount(1)
+
+      await amount(page).fill("1234567.89")
+      await page.locator("select[data-e2e=transaction-category]").selectOption({ label: "Coffee" })
+      await page.locator("[data-e2e=transaction-split]").click()
+      const parts = page.locator("[data-e2e=transaction-part]")
+      await expect(parts).toHaveCount(2)
+      const partAmount = (at: number) => parts.nth(at).locator("input[type=text]")
+      const partCategory = page.locator("select[data-e2e=transaction-part-category-1]")
+      await expect(chosen(page, "category")).toHaveText("Coffee")
+      await partCategory.selectOption({ label: longName })
+
+      // Save waits until the parts add up, and the screen says how much is left.
+      const left = page.locator("[data-e2e=transaction-parts-left]")
+      const save = page.locator("[data-e2e=transaction-save]")
+      await partAmount(0).fill("1000000")
+      await partAmount(1).fill("200000")
+      await expect(left).toContainText("34,567.89")
+      await expect(save).toBeDisabled()
+      await partAmount(1).fill("234567.89")
+      await expect(left).toContainText("€0.00")
+      await expect(save).toBeEnabled()
+
+      const { violations } = await new AxeBuilder({ page })
+        .include("[data-e2e=transaction-parts]").withTags(WCAG_TAGS).analyze()
+      expect(violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
+
+      // The open split at a phone's width, in English and in Arabic, for the design walk.
+      const shots = "e2e/results/split-entry"
+      for (const width of [390, 360]) {
+        await page.setViewportSize({ width, height: 844 })
+        await page.locator("[data-e2e=transaction-parts]").scrollIntoViewIfNeeded()
+        await page.screenshot({ path: `${shots}/en-${width}.png`, fullPage: true })
+      }
+
+      await save.click()
+      await expect(page).toHaveURL("/transactions")
+      await page.locator("[data-e2e=transaction-row]").click()
+      await expect(parts).toHaveCount(2)
+      await expect(chosen(page, "category")).toHaveText("Coffee")
+      await expect(partAmount(0)).toHaveValue(/^1,?000,?000\.00$/)
+      await expect(page.locator("select[data-e2e=transaction-part-category-1] option:checked"))
+        .toHaveText(longName)
+      await expect(partAmount(1)).toHaveValue(/^234,?567\.89$/)
+
+      // The same open split in Arabic: "Left to assign" reads whole next to its amount.
+      await page.evaluate(() => localStorage.setItem("language", "ar"))
+      await page.goto("/transactions/new")
+      await amount(page).fill("1234567.89")
+      await page.locator("[data-e2e=transaction-split]").click()
+      await page.locator("[data-e2e=transaction-part]").nth(0).locator("input[type=text]")
+        .fill("1000000")
+      for (const width of [390, 360]) {
+        await page.setViewportSize({ width, height: 844 })
+        await page.screenshot({ path: `${shots}/ar-${width}.png`, fullPage: true })
+      }
     } finally {
       await cleanup(request, owner)
     }
