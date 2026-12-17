@@ -285,8 +285,9 @@ The body:
 - `parts`: optional, to split the entry across categories: 2 to 20 objects `{ "categoryId": "...",
   "amount": 700 }`, each `amount` above zero in the entry's `currency`. The amounts must add up to
   the entry's `amount`, no category may appear twice, and the first part's `categoryId` must be the
-  entry's `categoryId`. Every part's category must be one of the group's and of the entry's kind,
-  as for `categoryId`. The server signs the amounts like the entry and shares `accountAmount`
+  entry's `categoryId`. Every part's category must be one of the group's. An expense's parts take
+  expense categories only; an income's take either kind, since an expense category on an income
+  is a refund. The server signs the amounts like the entry and shares `accountAmount`
   across the parts in proportion to their amounts. `[]` or left out means no split.
 - `memo`: optional, up to 500 characters.
 - `date`: optional, `YYYY-MM-DD`. Left out, it is today in the household's time zone.
