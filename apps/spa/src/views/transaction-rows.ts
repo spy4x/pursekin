@@ -72,6 +72,10 @@ export function transactionRow(entry: TransactionItem, context: RowContext): Tra
       : context.t.t(`Transactions.unknown`),
     author: personName(context.t, entry.createdByUserId, context.youId, context.members),
     tagIds: entry.tagIds,
+    partCategoryIds: entry.parts?.flatMap(({ categoryId }) => {
+      const parentId = context.categories.find((candidate) => candidate.id === categoryId)?.parentId
+      return parentId ? [categoryId, parentId] : [categoryId]
+    }),
     queued: entry.version === 0,
     createdAt: entry.createdAt,
     deletedAt: entry.deletedAt ?? null,

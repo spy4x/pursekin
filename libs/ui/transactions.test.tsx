@@ -234,6 +234,35 @@ describe("filterTransactions", () => {
     expect(found.map((r) => r.id)).toEqual([latte.id])
   })
 
+  describe("an entry split into parts (#709)", () => {
+    // Travel (own category) and Coffee, a subcategory of Food: the row lists both and Food.
+    const split = row({
+      id: "t-split",
+      categoryId: travel.id,
+      categoryParentId: null,
+      partCategoryIds: [travel.id, coffee.id, food.id],
+    })
+    const kept = (categoryId: string, rows = [split, train, pay]) =>
+      filterTransactions(rows, { ...NO_FILTERS, categoryId }).map((r) => r.id)
+
+    it("keeps it under the category of one of its parts", () => {
+      expect(kept(coffee.id)).toEqual([split.id])
+    })
+
+    it("keeps it under the parent of one of its parts' categories", () => {
+      expect(kept(food.id)).toEqual([split.id])
+    })
+
+    it("leaves it out under a category none of its parts use", () => {
+      expect(kept(oldHobby.id)).toEqual([])
+    })
+
+    it("filters an entry with no parts, as an old copy has it, by its own category only", () => {
+      expect(kept(coffee.id, [latte])).toEqual([latte.id])
+      expect(kept(travel.id, [latte])).toEqual([])
+    })
+  })
+
   it("keeps the entries on both ends of the date range", () => {
     const found = filterTransactions([latte, train, pay], {
       ...NO_FILTERS,

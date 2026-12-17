@@ -62,6 +62,12 @@ const transactionRow = type({
   date: "string",
   // Optional, so a copy kept before entries had tags still reads.
   "tagIds?": "string[]",
+  // Optional, so a copy kept before entries could be split reads as not split.
+  "parts?": type({
+    categoryId: "string",
+    amount: "number.integer",
+    accountAmount: "number.integer",
+  }).array(),
   deletedAt: "string | null",
 })
 const transferRow = type({

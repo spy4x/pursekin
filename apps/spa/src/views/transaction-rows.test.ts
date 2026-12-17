@@ -73,6 +73,25 @@ describe("transactionRow", () => {
   it("marks an entry the server has not taken yet as queued", () => {
     expect(transactionRow({ ...entry, version: 0 }, context).queued).toBe(true)
   })
+
+  it("lists each part's category and the parent of a subcategory part, for the list filter (#709)", () => {
+    const part = { amount: -200, accountAmount: -200 }
+    const row = transactionRow({
+      ...entry,
+      parts: [{ ...part, categoryId: "c-coffee" }, { ...part, categoryId: "c-food" }],
+    }, context)
+    expect(row.partCategoryIds).toEqual(["c-coffee", "c-food", "c-food"])
+  })
+
+  it("adds nothing for an entry with no parts or an empty list of them (#709)", () => {
+    expect(transactionRow(entry, context).partCategoryIds).toBeUndefined()
+    expect(transactionRow({ ...entry, parts: [] }, context).partCategoryIds).toEqual([])
+  })
+
+  it("keeps the id of a part whose category the device does not know, with no parent (#709)", () => {
+    const parts = [{ categoryId: "c-gone", amount: -450, accountAmount: -450 }]
+    expect(transactionRow({ ...entry, parts }, context).partCategoryIds).toEqual(["c-gone"])
+  })
 })
 
 describe("transactionUndoText", () => {

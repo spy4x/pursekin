@@ -225,6 +225,14 @@ test.describe("transactions", () => {
       await expect(page.locator("select[data-e2e=transaction-part-category-1] option:checked"))
         .toHaveText(longName)
       await expect(partAmount(1)).toHaveValue(/^234,?567\.89$/)
+
+      // #709: the list's category filter finds the entry by its second part's category too.
+      await page.goBack()
+      await expect(page).toHaveURL("/transactions")
+      await page.locator("[data-e2e=filter-category]").click()
+      await page.locator("[role=menu] [role^=menuitem]").filter({ hasText: longName }).click()
+      await expect(page).toHaveURL(/[?&]category=/)
+      await expect(page.locator("[data-e2e=transaction-row]")).toHaveCount(1)
     } finally {
       await cleanup(request, owner)
     }

@@ -450,6 +450,40 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
     expect((await copy.transactions.readTransactions(groupId)).map((row) => [row.id, row.tagIds]))
       .toEqual([["bb", []], ["a", ["t"]]])
   })
+
+  it("keeps each transaction's parts, and reads an older row as not split (#709)", async () => {
+    const { copyOf } = browser()
+    const entry = (id: string, more: Record<string, unknown> = {}) => ({
+      id,
+      groupId,
+      accountId: "a-1",
+      categoryId: "c-1",
+      kind: 1,
+      accountAmount: -450,
+      amount: -450,
+      currency: "EUR",
+      converted: false,
+      memo: "",
+      date: "2026-11-12",
+      ...stamps,
+      createdAt: `2026-11-12T0${id.length}:00:00.000Z`,
+      deletedAt: null,
+      ...more,
+    })
+    const parts = [
+      { categoryId: "c-1", amount: -300, accountAmount: -300 },
+      { categoryId: "c-2", amount: -150, accountAmount: -150 },
+    ]
+    const copy = copyOf(7, [{
+      ...(changes(0, 1) as object),
+      upserts: { notes: [], tags: [], transactions: [entry("a", { parts }), entry("bb")] },
+      tombstones: [],
+    }])
+
+    await copy.pull(groupId)
+    expect((await copy.transactions.readTransactions(groupId)).map((row) => [row.id, row.parts]))
+      .toEqual([["bb", undefined], ["a", parts]])
+  })
 })
 
 describe("an answer that arrives after the sign-out", () => {
