@@ -2596,6 +2596,13 @@ TransactionEditor.notFoundHint	da943e9322947ec9
 TransactionEditor.offline	e9277ddf48430735
 TransactionEditor.offlineTitle	4d5c943931a4f3ae
 TransactionEditor.ownRate	6f887797493a4e11
+TransactionEditor.partAdd	38fc9c1cf72dfc8c
+TransactionEditor.partAmount	76aff6fc640d1e4d
+TransactionEditor.partCategory	1fe3fb56ee72e57e
+TransactionEditor.partDuplicate	a23471ec2cad8697
+TransactionEditor.partRemove	d76a4e30d04042e1
+TransactionEditor.partsLeft	5921e9fdbb788006
+TransactionEditor.partsOver	cd5b4fd3ea616c79
 TransactionEditor.readOnly	15e66c51ccfb5ef4
 TransactionEditor.readOnlyNew	e3053da278befe79
 TransactionEditor.refundGroup	241345d1bef1da50
@@ -2603,9 +2610,12 @@ TransactionEditor.refundHint	fd2dcb6af995994c
 TransactionEditor.repeat	79f71ce80d27397e
 TransactionEditor.save	a08199286cb58324
 TransactionEditor.saving	23e39291d6135814
+TransactionEditor.split	32afaa7843336480
+TransactionEditor.splitTitle	b0a374f6f96777aa
 TransactionEditor.tags	1331275bc537b4c2
 TransactionEditor.title	eec26ddd9a408449
 TransactionEditor.transfer	dde8bef78cbb7206
+TransactionEditor.unsplit	fe940726bdaa39ad
 TransactionMessages.accountGone	095d7225ef5cd5ae
 TransactionMessages.accountRequired	3fede10043b61076
 TransactionMessages.amountRequired	b0b5676dcc4132b6

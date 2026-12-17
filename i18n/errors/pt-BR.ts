@@ -62,6 +62,16 @@ export default {
     "other": "Uma nota pode ter até {count} etiquetas.",
   },
   "Field.overviewRange": "Escolha um início antes do fim, com no máximo um ano de diferença.",
+  "Field.partsCategory": "A primeira parte deve ser a categoria do lançamento.",
+  "Field.partsCount": {
+    "one": "Uma divisão tem de 2 a {count} parte.",
+    "many": "Uma divisão tem de 2 a {count} partes.",
+    "other": "Uma divisão tem de 2 a {count} partes.",
+  },
+  "Field.partsDuplicate": "Cada categoria só pode aparecer uma vez em uma divisão.",
+  "Field.partsStale":
+    "A divisão não combina mais com o lançamento. Altere as partes ou remova a divisão.",
+  "Field.partsSum": "As partes devem somar o valor do lançamento.",
   "Field.pattern": "Isto não está no formato certo.",
   "Field.predicate": "Isto não é válido.",
   "Field.priceTooHigh": "Informe um preço menor.",

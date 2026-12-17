@@ -54,6 +54,13 @@ export default {
     "other": "メモに付けられるタグは{count}個までです。",
   },
   "Field.overviewRange": "開始は終了より前にし、期間は1年以内にしてください。",
+  "Field.partsCategory": "最初の内訳は、取引のカテゴリにしてください。",
+  "Field.partsCount": {
+    "other": "内訳は2〜{count}件にしてください。",
+  },
+  "Field.partsDuplicate": "1つの取引で同じカテゴリは1回しか使えません。",
+  "Field.partsStale": "内訳が取引と合わなくなりました。内訳を直すか、分割をやめてください。",
+  "Field.partsSum": "内訳の合計を取引の金額に合わせてください。",
   "Field.pattern": "形式が正しくありません。",
   "Field.predicate": "正しくありません。",
   "Field.priceTooHigh": "もっと低い価格を入力してください。",

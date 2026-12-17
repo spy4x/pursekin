@@ -62,6 +62,16 @@ export default {
     "other": "Una nota puede tener hasta {count} etiquetas.",
   },
   "Field.overviewRange": "Elige un inicio anterior al final, con un año de diferencia como máximo.",
+  "Field.partsCategory": "La primera parte debe ser la categoría del movimiento.",
+  "Field.partsCount": {
+    "one": "Una división tiene de 2 a {count} parte.",
+    "many": "Una división tiene de 2 a {count} partes.",
+    "other": "Una división tiene de 2 a {count} partes.",
+  },
+  "Field.partsDuplicate": "Cada categoría solo puede usarse una vez en una división.",
+  "Field.partsStale":
+    "La división ya no encaja con el movimiento. Cambia las partes o quita la división.",
+  "Field.partsSum": "Las partes deben sumar el importe del movimiento.",
   "Field.pattern": "El formato no es correcto.",
   "Field.predicate": "Esto no es válido.",
   "Field.priceTooHigh": "Pon un precio más bajo.",

@@ -52,6 +52,13 @@ export default {
     "other": "一条笔记最多可以有 {count} 个标签。",
   },
   "Field.overviewRange": "开始时间需早于结束时间，且相隔不超过一年。",
+  "Field.partsCategory": "第一个部分必须是这笔交易的分类。",
+  "Field.partsCount": {
+    "other": "一笔拆分可以有 2 到 {count} 个部分。",
+  },
+  "Field.partsDuplicate": "同一分类在拆分中只能使用一次。",
+  "Field.partsStale": "拆分已与这笔交易不符。请修改各部分，或取消拆分。",
+  "Field.partsSum": "各部分的金额之和必须等于这笔交易的金额。",
   "Field.pattern": "格式不正确。",
   "Field.predicate": "内容无效。",
   "Field.priceTooHigh": "请输入更低的价格。",

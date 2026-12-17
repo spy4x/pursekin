@@ -64,6 +64,16 @@ export default {
     "other": "Une note peut avoir jusqu’à {count} étiquettes.",
   },
   "Field.overviewRange": "Choisissez un début antérieur à la fin, avec au plus un an d’écart.",
+  "Field.partsCategory": "La première part doit être la catégorie de l’opération.",
+  "Field.partsCount": {
+    "one": "Une répartition compte de 2 à {count} part.",
+    "many": "Une répartition compte de 2 à {count} parts.",
+    "other": "Une répartition compte de 2 à {count} parts.",
+  },
+  "Field.partsDuplicate": "Chaque catégorie ne peut servir qu’une fois dans une répartition.",
+  "Field.partsStale":
+    "La répartition ne correspond plus à l’opération. Modifiez les parts ou supprimez la répartition.",
+  "Field.partsSum": "Les parts doivent totaliser le montant de l’opération.",
   "Field.pattern": "Le format n’est pas correct.",
   "Field.predicate": "Cette valeur n’est pas valide.",
   "Field.priceTooHigh": "Saisissez un prix plus bas.",

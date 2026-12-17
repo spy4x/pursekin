@@ -57,6 +57,15 @@ export default {
     "other": "A note can have up to {count} tags.",
   },
   "Field.overviewRange": "Pick a start before the end, no more than a year apart.",
+  "Field.partsCategory": "The first part must be the transaction's own category.",
+  "Field.partsCount": {
+    "one": "A split has between 2 and {count} part.",
+    "other": "A split has between 2 and {count} parts.",
+  },
+  "Field.partsDuplicate": "Each category can be used only once in a split.",
+  "Field.partsStale":
+    "This split no longer fits the transaction. Change the parts or remove the split.",
+  "Field.partsSum": "The parts must add up to the transaction's amount.",
   "Field.pattern": "This isn't in the right format.",
   "Field.predicate": "This isn't valid.",
   "Field.priceTooHigh": "Enter a lower price.",

@@ -61,6 +61,15 @@ export default {
   },
   "Field.overviewRange":
     "Der Anfang muss vor dem Ende liegen, und dazwischen darf höchstens ein Jahr sein.",
+  "Field.partsCategory": "Der erste Teil muss die Kategorie der Buchung sein.",
+  "Field.partsCount": {
+    "one": "Eine Aufteilung hat 2 bis {count} Teil.",
+    "other": "Eine Aufteilung hat 2 bis {count} Teile.",
+  },
+  "Field.partsDuplicate": "Jede Kategorie darf in einer Aufteilung nur einmal vorkommen.",
+  "Field.partsStale":
+    "Die Aufteilung passt nicht mehr zur Buchung. Ändere die Teile oder entferne die Aufteilung.",
+  "Field.partsSum": "Die Teile müssen zusammen den Betrag der Buchung ergeben.",
   "Field.pattern": "Das Format stimmt nicht.",
   "Field.predicate": "Das ist nicht gültig.",
   "Field.priceTooHigh": "Gib einen niedrigeren Preis ein.",

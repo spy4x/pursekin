@@ -39,6 +39,11 @@ Field.minExclusive	317628dd2887b75a
 Field.minLength	f8d9c399ebc58c45
 Field.noteTags	4c319f21b04a903e
 Field.overviewRange	665718d61cdc94e7
+Field.partsCategory	f80117f815be2817
+Field.partsCount	dd70cf3c18056e15
+Field.partsDuplicate	decf781ad9a669fa
+Field.partsStale	0b2056a903740c7d
+Field.partsSum	0bb0ec182de67843
 Field.pattern	4b722eda013065ef
 Field.predicate	48f3e5883edc9908
 Field.priceTooHigh	fd8b41b853fe05ec
