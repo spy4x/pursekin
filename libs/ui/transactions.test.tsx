@@ -185,6 +185,7 @@ const noErrors: TransactionEditorErrors = {
   category: null,
   date: null,
   memo: null,
+  parts: null,
   form: null,
   noRate: false,
   plan: null,
@@ -212,6 +213,7 @@ const editorDefaults: TransactionEditorScreenProps = {
     date: "2026-11-13",
     memo: "",
     tagIds: [],
+    parts: [],
   },
   errors: noErrors,
   accounts: [euros, dollars],
@@ -835,5 +837,242 @@ describe("TransactionEditorScreen", () => {
     expect(text(document.querySelector("[data-e2e=transaction-not-found]"))).toContain(
       "Transaction not found",
     )
+  })
+})
+
+describe("TransactionEditorScreen, split into parts", () => {
+  const part = (categoryId: string | null, amount: number | null) => ({ categoryId, amount })
+  const split = (
+    parts: ReturnType<typeof part>[],
+    over: Partial<TransactionEditorScreenProps["value"]> = {},
+  ) => ({ ...editorDefaults.value, amount: 1000, parts, ...over })
+  const saveOf = () => document.querySelector<HTMLButtonElement>("[data-e2e=transaction-save]")!
+  const mountSplit = (
+    parts: ReturnType<typeof part>[],
+    props: Partial<TransactionEditorScreenProps> = {},
+    over: Partial<TransactionEditorScreenProps["value"]> = {},
+  ) =>
+    mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen {...editorDefaults} value={split(parts, over)} {...props} />
+      </FormatContext.Provider>,
+    )
+  const left = () => text(document.querySelector("[data-e2e=transaction-parts-left]"))
+
+  it("shows the create page with no parts, and one Split button as its only addition", async () => {
+    await mount(<TransactionEditorScreen {...editorDefaults} />)
+    expect(has("[data-e2e=transaction-parts]")).toBe(false)
+    expect(text(document.querySelector("[data-e2e=transaction-split]"))).toBe("Split")
+    expect(document.querySelector("[data-e2e=transaction-category]")).not.toBeNull()
+  })
+
+  it("opens the split with the entry's category first and an empty second part on Split", async () => {
+    const changes: unknown[] = []
+    await mount(
+      <TransactionEditorScreen
+        {...editorDefaults}
+        value={{ ...editorDefaults.value, amount: 1000 }}
+        onChange={(next) => changes.push(next)}
+      />,
+    )
+    await click(document.querySelector("[data-e2e=transaction-split]")!)
+    expect(changes).toEqual([{
+      parts: [{ categoryId: coffee.id, amount: null }, { categoryId: null, amount: null }],
+    }])
+  })
+
+  it("makes the first part's category the entry's category, in one select", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)])
+    const selects = document.querySelectorAll<HTMLSelectElement>(
+      "[data-e2e=transaction-category], [data-e2e^=transaction-part-category]",
+    )
+    expect(selects).toHaveLength(2)
+    expect(document.querySelectorAll("[data-e2e=transaction-category]")).toHaveLength(1)
+    expect(document.querySelector("[data-e2e=transaction-category]")).toBe(selects[0])
+    expect(selects[0].value).toBe(coffee.id)
+    expect(selects[1].value).toBe(travel.id)
+    expect(has("[data-e2e=transaction-split]")).toBe(false)
+  })
+
+  it("keeps Save disabled while the parts do not add up, and says how much is left", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 300)], { dirty: true })
+    expect(saveOf().disabled).toBe(true)
+    expect(left()).toBe("Left to assign: €1.00")
+  })
+
+  it("keeps Save disabled while the parts add up to more than the entry, and says by how much", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 450)])
+    expect(saveOf().disabled).toBe(true)
+    expect(left()).toBe("€0.50 over")
+  })
+
+  it("enables Save when the parts add up to the entry", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)])
+    expect(saveOf().disabled).toBe(false)
+    expect(left()).toBe("Left to assign: €0.00")
+  })
+
+  it("announces what is left politely, in a live region that is always there while split", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)])
+    expect(document.querySelector("[data-e2e=transaction-parts-left]")!.getAttribute("aria-live"))
+      .toBe("polite")
+  })
+
+  it("keeps Save disabled while a part has no amount", async () => {
+    await mountSplit([part(coffee.id, 1000), part(travel.id, null)])
+    expect(saveOf().disabled).toBe(true)
+  })
+
+  it("keeps Save disabled while a part has no category", async () => {
+    await mountSplit([part(coffee.id, 600), part(null, 400)])
+    expect(saveOf().disabled).toBe(true)
+  })
+
+  it("keeps Save disabled and names the row when a category is used twice", async () => {
+    await mountSplit([part(coffee.id, 600), part(coffee.id, 400)])
+    expect(saveOf().disabled).toBe(true)
+    const rows = [...document.querySelectorAll("[data-e2e=transaction-part]")]
+    expect(text(rows[0])).not.toContain("already in another part")
+    expect(text(rows[1])).toContain("This category is already in another part.")
+  })
+
+  it("shows nothing to assign, and a disabled Save, while the entry has no amount", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)], {}, { amount: null })
+    expect(saveOf().disabled).toBe(true)
+    expect(left()).toBe("")
+  })
+
+  it("follows a changed entry amount: what is left updates and Save stays off until it adds up", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)])
+    expect(saveOf().disabled).toBe(false)
+    await act(() =>
+      render(
+        <FormatContext.Provider value={britishFormat}>
+          <TransactionEditorScreen
+            {...editorDefaults}
+            value={split([part(coffee.id, 600), part(travel.id, 400)], { amount: 1250 })}
+          />
+        </FormatContext.Provider>,
+        root!,
+      )
+    )
+    expect(saveOf().disabled).toBe(true)
+    expect(left()).toBe("Left to assign: €2.50")
+  })
+
+  it("writes what is left in the entry's currency, with its decimals", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 300)], {}, {
+      currency: "JPY",
+      amount: 1000,
+    })
+    expect(left()).toBe("Left to assign: JP¥100")
+  })
+
+  it("offers Add a part until 20 parts, and then hides it", async () => {
+    const changes: unknown[] = []
+    const rows = (count: number) =>
+      Array.from({ length: count }, (_, at) => part(at === 0 ? coffee.id : null, null))
+    await mountSplit(rows(19), { onChange: (next) => changes.push(next) })
+    await click(document.querySelector("[data-e2e=transaction-part-add]")!)
+    expect(changes).toEqual([{ parts: [...rows(19), part(null, null)] }])
+    await act(() =>
+      render(<TransactionEditorScreen {...editorDefaults} value={split(rows(20))} />, root!)
+    )
+    expect(has("[data-e2e=transaction-part-add]")).toBe(false)
+  })
+
+  it("names each remove button for its row", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)])
+    const names = [...document.querySelectorAll("[data-e2e^=transaction-part-remove]")]
+      .map((button) => button.getAttribute("aria-label"))
+    expect(names).toEqual(["Remove part 1", "Remove part 2"])
+  })
+
+  it("removes one row of three and keeps the split", async () => {
+    const changes: unknown[] = []
+    await mountSplit([part(coffee.id, 500), part(travel.id, 300), part(food.id, 200)], {
+      onChange: (next) => changes.push(next),
+    })
+    await click(document.querySelector("[data-e2e=transaction-part-remove-1]")!)
+    expect(changes).toEqual([{ parts: [part(coffee.id, 500), part(food.id, 200)] }])
+  })
+
+  it("closes the split when the removal leaves one row, keeping the entry's category", async () => {
+    const changes: unknown[] = []
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)], {
+      onChange: (next) => changes.push(next),
+    })
+    await click(document.querySelector("[data-e2e=transaction-part-remove-0]")!)
+    expect(changes).toEqual([{ parts: [], categoryId: travel.id }])
+  })
+
+  it("closes the split on Don't split", async () => {
+    const changes: unknown[] = []
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)], {
+      onChange: (next) => changes.push(next),
+    })
+    await click(document.querySelector("[data-e2e=transaction-unsplit]")!)
+    expect(changes).toEqual([{ parts: [] }])
+  })
+
+  it("sets the entry's category from the first row and a part's from its own row", async () => {
+    const changes: unknown[] = []
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)], {
+      onChange: (next) => changes.push(next),
+    })
+    const select = (at: number) =>
+      document.querySelectorAll<HTMLSelectElement>(
+        "[data-e2e=transaction-category], [data-e2e^=transaction-part-category]",
+      )[at]
+    select(0).value = food.id
+    await act(() => {
+      select(0).dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event)
+    })
+    select(1).value = food.id
+    await act(() => {
+      select(1).dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event)
+    })
+    expect(changes).toEqual([
+      { categoryId: food.id },
+      { parts: [part(coffee.id, 600), part(food.id, 400)] },
+    ])
+  })
+
+  it("shows the server's refusal of the parts in words under the split section", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)], {
+      errors: { ...noErrors, parts: { text: "The parts must add up to the amount." } },
+    })
+    expect(text(document.querySelector("[data-e2e=transaction-parts]"))).toContain(
+      "The parts must add up to the amount.",
+    )
+  })
+
+  it("lists each part's category and amount on a viewer's page, and nothing on an unsplit entry", async () => {
+    const saved = { ...editorDefaults, group: viewerOfHome, transaction: latte }
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen
+          {...saved}
+          value={split([part(coffee.id, 600), part(travel.id, 400)])}
+        />
+      </FormatContext.Provider>,
+    )
+    const facts = [...document.querySelectorAll("[data-e2e=transaction-facts] dt")].map(text)
+    const shown = [...document.querySelectorAll("[data-e2e=transaction-facts] dd")].map(text)
+    expect(shown[facts.indexOf("Split")]).toContain("Food › Coffee")
+    expect(shown[facts.indexOf("Split")]).toContain("€6.00")
+    expect(shown[facts.indexOf("Split")]).toContain("Travel")
+    expect(shown[facts.indexOf("Split")]).toContain("€4.00")
+    await act(() =>
+      render(
+        <TransactionEditorScreen
+          {...saved}
+          value={{ ...editorDefaults.value, amount: 450 }}
+        />,
+        root!,
+      )
+    )
+    expect([...document.querySelectorAll("[data-e2e=transaction-facts] dt")].map(text))
+      .not.toContain("Split")
   })
 })
