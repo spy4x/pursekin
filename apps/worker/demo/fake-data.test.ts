@@ -722,10 +722,10 @@ function demoRates(now: Date): EntryRateLookup {
 }
 
 /**
- * Each limit's band in `group` at `now`, as the budgets screen computes it: a single-currency
- * category's spending summed this month, Food's through the ledger at the demo's rates.
+ * What `group` spends on each limit's category this month at `now`, in the limit's currency, as the
+ * budgets screen computes it: through the ledger at the demo's rates, each part by its category.
  */
-async function bandsOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetBand>> {
+async function spendingOf(group: FakeGroup, now: Date): Promise<Map<string, number>> {
   const thisMonth = group.entries.filter((entry) => inMonthOf(now, group.timeZone, entry.ago))
   const ledgerCategories = DEMO_CATEGORIES.flatMap((category) => [
     { id: category.name, kind: category.kind, parentId: null },
@@ -735,7 +735,7 @@ async function bandsOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetB
       parentId: category.name,
     })),
   ])
-  const bands = new Map<string, BudgetBand>()
+  const spending = new Map<string, number>()
   for (const budget of group.budgets) {
     const ledger = await summarizeLedger(
       thisMonth.flatMap((entry) =>
@@ -751,9 +751,18 @@ async function bandsOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetB
       demoRates(now),
     )
     const spent = ledger.categories.find((row) => row.categoryId === budget.category)
-    bands.set(budget.category, budgetBand(spent?.spending ?? 0, budget.amount).band)
+    spending.set(budget.category, spent?.spending ?? 0)
   }
-  return bands
+  return spending
+}
+
+/** Each limit's band in `group` at `now`, as the budgets screen computes it ({@link spendingOf}). */
+async function bandsOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetBand>> {
+  const spending = await spendingOf(group, now)
+  return new Map(group.budgets.map((budget) => [
+    budget.category,
+    budgetBand(spending.get(budget.category)!, budget.amount).band,
+  ]))
 }
 
 Deno.test("only the Lisbon family budgets by envelopes, with one move from Food to Housing in euros, in the population and a visitor's sample groups", () => {
@@ -859,6 +868,12 @@ Deno.test("every demo household on limits has one limit near, one over and the r
       expect(bands.get(DEMO_NEAR.category)).toBeGreaterThanOrEqual(BudgetBand.YELLOW)
       expect(bands.get(DEMO_NEAR.category)).toBeLessThanOrEqual(BudgetBand.ORANGE)
       expect(bands.get(DEMO_OVER.category)).toBe(BudgetBand.RED)
+      const limit = group.budgets.find((budget) => budget.category === DEMO_OVER.category)!.amount
+      const share = (await spendingOf(group, now)).get(DEMO_OVER.category)! / limit * 100
+      // About 125 %, a little more when Eating out has entries in other accounts, never the
+      // split bill's part on top (it once reached 1,761 %).
+      expect(share).toBeGreaterThanOrEqual(120)
+      expect(share).toBeLessThanOrEqual(190)
       const all = [...bands.values()]
       expect(all.filter((band) => band === BudgetBand.RED)).toHaveLength(1)
       expect(all.filter((band) => band === BudgetBand.YELLOW || band === BudgetBand.ORANGE))
@@ -905,7 +920,8 @@ Deno.test("a household with no rent this month gets an electricity bill dated th
   for (const now of BUDGET_NOWS) {
     for (const group of everyGroup([1, 7, 42], now)) {
       const thisMonth = group.entries.filter((entry) => inMonthOf(now, group.timeZone, entry.ago))
-      const of = (category: string) => thisMonth.filter((entry) => entry.category === category)
+      const of = (category: string) =>
+        thisMonth.filter((entry) => countedParts(entry).some((part) => part.category === category))
       const bills = group.entries.filter((entry) => entry.memo === DEMO_NEAR.memo)
       const rent = of(DEMO_NEAR.category).filter((entry) => entry.memo !== DEMO_NEAR.memo)
       // At most one bill, this month, only when no rent was paid this month.

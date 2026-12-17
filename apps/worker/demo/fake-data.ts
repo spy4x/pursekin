@@ -1039,12 +1039,10 @@ export function fakeDemoData(seed: number, now: Date): FakeDemoData {
     withRecurring(
       recurringTools,
       withGoals(
-        withSplitBill(
-          withBudgets(
-            budgetTools,
-            withTransfers(transferTools, withEntries(entryTools, group)),
-            now,
-          ),
+        withBudgets(
+          budgetTools,
+          withSplitBill(withTransfers(transferTools, withEntries(entryTools, group))),
+          now,
         ),
         now,
       ),
@@ -1134,12 +1132,10 @@ export function fakeWorkspace(seed: number, now: Date = new Date()): FakeGroup[]
     withRecurring(
       recurringTools,
       withGoals(
-        withSplitBill(
-          withBudgets(
-            budgetTools,
-            withTransfers(transferTools, withEntries(entryTools, group)),
-            now,
-          ),
+        withBudgets(
+          budgetTools,
+          withSplitBill(withTransfers(transferTools, withEntries(entryTools, group))),
+          now,
         ),
         now,
       ),
@@ -1469,8 +1465,10 @@ function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
     const amount = tools.int(plan.amount[0], plan.amount[1])
     const share = tools.random()
     const spent = entries
-      .filter((entry) => entry.category === plan.category && thisMonth(entry.ago))
-      .reduce((sum, entry) => sum + entry.amount, 0)
+      .filter((entry) => thisMonth(entry.ago))
+      .flatMap((entry) => entry.parts ?? [entry])
+      .filter((part) => part.category === plan.category)
+      .reduce((sum, part) => sum + part.amount, 0)
     if (spent > 0) return spent
     const author = authorAt(ago, share, account.author)
     const { category, memo } = plan
@@ -1519,9 +1517,10 @@ const SPLIT_EATING_OUT_PERCENT = 30
 /**
  * Splits the newest Groceries entry of the euro account, whatever its date, into Groceries and
  * Eating out (a ready meal from the deli) and names it `Supermarket`, so a visitor sees a split
- * entry. Both categories are children of Food, so Food's total and limit do not move; Groceries
- * only loses spending, and Eating out, the demo's one over-limit category, only gains it, so each
- * budget keeps its band. A household with no such entry has no split.
+ * entry. Both categories are children of Food, so Food's total and limit do not move. It runs
+ * before {@link withBudgets}, which counts each part by its own category, so Eating out's limit
+ * is sized with its part and its spending stays at about 125 %. A household with no such entry
+ * has no split.
  */
 function withSplitBill(group: FakeGroup): FakeGroup {
   const bills = group.entries.filter((entry) =>
