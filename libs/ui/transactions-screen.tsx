@@ -28,6 +28,7 @@ import {
   isTransfer,
   type ListKind,
   type ListRow,
+  rowCategory,
   type TransactionAccount,
   type TransactionCategory,
   type TransactionFilters,
@@ -512,7 +513,7 @@ export function rowName(
       ? t.t(`TransactionEditor.income`)
       : t.t(`TransactionEditor.expense`),
     amount: money(Math.abs(row.amount), row.currency, locale),
-    category: row.categoryName,
+    category: rowCategory(t, row),
     date: relativeDayLabel(row.date, today, locale),
   })
 }
@@ -558,7 +559,7 @@ function Row(
       >
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="line-clamp-2 break-words font-medium" data-e2e="transaction-category">
-            <bdi>{row.categoryName}</bdi>
+            <bdi>{rowCategory(t, row)}</bdi>
           </span>
           {meta.length > 0 && (
             <span class="line-clamp-2 break-words text-sm text-muted" data-e2e="transaction-meta">
@@ -706,7 +707,7 @@ function Trash(
                 })
                 : t.t(`Transactions.amountInCategory`, {
                   amount: money(Math.abs(row.amount), row.currency, locale),
-                  category: row.categoryName,
+                  category: rowCategory(t, row),
                 })
               return (
                 <li
@@ -719,7 +720,7 @@ function Trash(
                       ? <TransferAccounts row={row} />
                       : (
                         <span class="line-clamp-2 break-words font-medium">
-                          <bdi>{row.categoryName}</bdi>
+                          <bdi>{rowCategory(t, row)}</bdi>
                         </span>
                       )}
                     {row.deletedAt && (

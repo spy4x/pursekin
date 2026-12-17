@@ -70,6 +70,7 @@ export function transactionRow(entry: TransactionItem, context: RowContext): Tra
     categoryName: category
       ? categoryLabel(category, context.categories)
       : context.t.t(`Transactions.unknown`),
+    otherParts: entry.parts && entry.parts.length >= 2 ? entry.parts.length - 1 : undefined,
     author: personName(context.t, entry.createdByUserId, context.youId, context.members),
     tagIds: entry.tagIds,
     queued: entry.version === 0,

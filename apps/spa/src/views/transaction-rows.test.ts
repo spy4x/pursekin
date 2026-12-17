@@ -70,6 +70,38 @@ describe("transactionRow", () => {
     expect(row.accountCurrency).toBe("USD")
   })
 
+  describe("otherParts", () => {
+    const part = (categoryId: string) => ({ categoryId, amount: -150, accountAmount: -150 })
+    const others = (parts?: TransactionItem["parts"]) =>
+      transactionRow({ ...entry, parts }, context).otherParts
+
+    it("is absent for an entry cached before splits, with no parts field", () => {
+      expect(transactionRow(entry, context).otherParts).toBeUndefined()
+    })
+
+    it("is absent for no parts and for one part", () => {
+      expect(others([])).toBeUndefined()
+      expect(others([part("c-coffee")])).toBeUndefined()
+    })
+
+    it("counts the parts beyond the first, and keeps the first category's name", () => {
+      expect(others([part("c-coffee"), part("c-food")])).toBe(1)
+      const four = [part("c-coffee"), part("c-food"), part("c-food"), part("c-food")]
+      expect(transactionRow({ ...entry, parts: four }, context)).toMatchObject({
+        otherParts: 3,
+        categoryName: "Food › Coffee",
+      })
+    })
+
+    it("counts the parts of a split entry whose category is unknown", () => {
+      const row = transactionRow(
+        { ...entry, categoryId: "c-gone", parts: [part("c-gone"), part("c-food")] },
+        context,
+      )
+      expect(row).toMatchObject({ otherParts: 1, categoryName: "Unknown" })
+    })
+  })
+
   it("marks an entry the server has not taken yet as queued", () => {
     expect(transactionRow({ ...entry, version: 0 }, context).queued).toBe(true)
   })

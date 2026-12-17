@@ -3429,6 +3429,10 @@ export default {
   "Transactions.loading": "Buchungen werden geladen…",
   "Transactions.rowName": "{kind} über {amount} in {category}, {date}",
   "Transactions.amountInCategory": "{amount} in {category}",
+  "Transactions.splitCategory": {
+    "one": "{category} + {count} weitere",
+    "other": "{category} + {count} weitere",
+  },
   "Transactions.convertedIn": "{amount} auf {account} · umgerechnet",
   "Transactions.amountIn": "{amount} auf {account}",
   "Transactions.convertLater": "Wird umgerechnet, sobald du wieder online bist",

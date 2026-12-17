@@ -3689,6 +3689,12 @@ export default {
   "Transactions.loading": "Загружаем операции…",
   "Transactions.rowName": "{kind} {amount}, {category}, {date}",
   "Transactions.amountInCategory": "{amount}, {category}",
+  "Transactions.splitCategory": {
+    "one": "{category} + ещё {count}",
+    "few": "{category} + ещё {count}",
+    "many": "{category} + ещё {count}",
+    "other": "{category} + ещё {count}",
+  },
   "Transactions.convertedIn": "{amount} на счёте {account} · по курсу",
   "Transactions.amountIn": "{amount} на счёте {account}",
   "Transactions.convertLater": "Пересчитаем, когда появится сеть",

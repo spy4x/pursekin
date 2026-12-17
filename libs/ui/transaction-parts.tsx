@@ -1,5 +1,7 @@
 import type { JSX } from "preact"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
+import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { CategoryKind } from "@domain/categories"
 import type { TransactionKind } from "@domain/transactions"
 import { amountDecimals } from "@domain/money"
@@ -25,6 +27,8 @@ export interface TransactionRow {
   categoryParentId: string | null
   /** "Food › Coffee" for a subcategory. */
   categoryName: string
+  /** How many parts a split entry has beyond the first, whose category is `categoryName`; none if not split. */
+  otherParts?: number
   /** "You", the member's name, or `undefined` while the members are not read. */
   author?: string
   /** The household's tags the entry carries; left out, none. */
@@ -67,6 +71,16 @@ export function categoryLabel(
     ? undefined
     : all.find((candidate) => candidate.id === category.parentId)
   return parent ? `${parent.name} › ${category.name}` : category.name
+}
+
+/** The row's category, and "+ 2 more" after it for a split entry, the count picking the plural. */
+export function rowCategory(t: Translator<string>, row: TransactionRow): string {
+  return row.otherParts
+    ? t.t(`Transactions.splitCategory`, {
+      category: isolate(row.categoryName),
+      count: row.otherParts,
+    })
+    : row.categoryName
 }
 
 /**

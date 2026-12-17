@@ -3648,6 +3648,11 @@ export default {
   "Transactions.loading": "Chargement des opérations…",
   "Transactions.rowName": "{kind} de {amount} dans {category}, {date}",
   "Transactions.amountInCategory": "{amount} dans {category}",
+  "Transactions.splitCategory": {
+    "one": "{category} + {count} autre",
+    "many": "{category} + {count} autres",
+    "other": "{category} + {count} autres",
+  },
   "Transactions.convertedIn": "{amount} sur {account} · converti",
   "Transactions.amountIn": "{amount} sur {account}",
   "Transactions.convertLater": "Converti au retour de la connexion",

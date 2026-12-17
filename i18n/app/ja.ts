@@ -3134,6 +3134,9 @@ export default {
   "Transactions.loading": "取引を読み込んでいます…",
   "Transactions.rowName": "{kind} {amount}、{category}、{date}",
   "Transactions.amountInCategory": "{category}で{amount}",
+  "Transactions.splitCategory": {
+    "other": "{category} ほか{count}件",
+  },
   "Transactions.convertedIn": "{account}で{amount} · 換算済み",
   "Transactions.amountIn": "{account}で{amount}",
   "Transactions.convertLater": "オンラインに戻ったら換算します",

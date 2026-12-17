@@ -311,6 +311,25 @@ describe("TransactionsScreen", () => {
     expect(first.getAttribute("href")).toBe("/transactions/t-latte")
   })
 
+  it("shows a split row's first category with how many others, in the row and its name", async () => {
+    const split = row({ id: "t-split", otherParts: 2 })
+    await mount(<TransactionsScreen {...listDefaults} rows={[split, latte]} />)
+    // The category is isolated for bidirectional text; those marks are not read aloud or drawn.
+    const plain = (value: string | null | undefined) =>
+      (value ?? ``).replace(/[\u2066-\u2069]/g, ``)
+    const category = (id: string) =>
+      plain(
+        text(
+          document.querySelector(`[data-e2e=transaction-${id}] [data-e2e=transaction-category]`),
+        ),
+      )
+    expect(category(`t-split`)).toBe("Food › Coffee + 2 more")
+    expect(
+      plain(document.querySelector("[data-e2e=transaction-t-split] a")!.getAttribute("aria-label")),
+    ).toBe("Expense of €4.50 in Food › Coffee + 2 more, Today")
+    expect(category(`t-latte`)).toBe("Food › Coffee")
+  })
+
   it("shows a converted entry's account amount marked converted, and none for the account's own currency", async () => {
     await mount(<TransactionsScreen {...listDefaults} />)
     expect(

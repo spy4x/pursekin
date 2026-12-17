@@ -3531,6 +3531,11 @@ export default {
   "Transactions.loading": "Carregando lançamentos…",
   "Transactions.rowName": "{kind} de {amount} em {category}, {date}",
   "Transactions.amountInCategory": "{amount} em {category}",
+  "Transactions.splitCategory": {
+    "one": "{category} + {count} outra",
+    "many": "{category} + {count} outras",
+    "other": "{category} + {count} outras",
+  },
   "Transactions.convertedIn": "{amount} em {account} · convertido",
   "Transactions.amountIn": "{amount} em {account}",
   "Transactions.convertLater": "Convertido quando a conexão voltar",

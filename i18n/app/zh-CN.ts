@@ -2872,6 +2872,9 @@ export default {
   "Transactions.loading": "正在加载交易…",
   "Transactions.rowName": "{kind} {amount}，{category}，{date}",
   "Transactions.amountInCategory": "{category}：{amount}",
+  "Transactions.splitCategory": {
+    "other": "{category} 等另外{count}项",
+  },
   "Transactions.convertedIn": "{account}：{amount} · 已换算",
   "Transactions.amountIn": "{account}：{amount}",
   "Transactions.convertLater": "联网后换算",
