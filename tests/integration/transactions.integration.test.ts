@@ -609,6 +609,338 @@ Deno.test("entries against Postgres", async (t) => {
   })
 })
 
+Deno.test("an entry's split parts against Postgres (#113)", async (t) => {
+  await withSchema(async (sql) => {
+    const transactions = new PostgresTransactionRepository(sql)
+
+    /** A household with an account in `currency`, two expense categories and an income one. */
+    async function household(currency = "USD") {
+      const members = await team(sql)
+      const { groupId, owner } = members
+      const { account } = await new PostgresAccountRepository(sql).create({
+        groupId,
+        id: uuidV7(),
+        name: "Main",
+        kind: AccountKind.BANK,
+        currency,
+        startingBalance: 0,
+        allowance: null,
+      }, owner)
+      const category = async (name: string, kind: CategoryKind) =>
+        (await new PostgresCategoryRepository(sql).create({
+          groupId,
+          id: uuidV7(),
+          name,
+          kind,
+          icon: "utensils" as CategoryIcon,
+          color: "#c2410c",
+          parentId: null,
+          allowance: null,
+        }, owner)).category.id
+      const food = await category("Food", CategoryKind.EXPENSE)
+      const home = await category("Home", CategoryKind.EXPENSE)
+      const salary = await category("Salary", CategoryKind.INCOME)
+      const fields = {
+        groupId,
+        accountId: account.id,
+        categoryId: food,
+        kind: TransactionKind.EXPENSE,
+        amount: 100,
+        currency,
+        memo: "",
+        date: "2026-11-05",
+      }
+      const create = (more: Record<string, unknown> = {}) =>
+        transactions.create(
+          { ...fields, id: uuidV7(), allowance: null, ...more } as Parameters<
+            typeof transactions.create
+          >[0],
+          owner,
+        )
+      const update = (id: string, expectedVersion: number, more: Record<string, unknown> = {}) =>
+        transactions.update(
+          { ...fields, id, expectedVersion, ...more } as Parameters<typeof transactions.update>[0],
+          owner,
+        )
+      return { ...members, account, food, home, salary, fields, create, update }
+    }
+
+    /** The first field error code of a refused write, or the error's own code. */
+    const refusedWith = async (promise: Promise<unknown>) => {
+      const error = await refusal(promise) as
+        | { code: string; fields?: { parts?: { code: string } } }
+        | null
+      return error && { code: error.code, part: error.fields?.parts?.code }
+    }
+    const rowsOf = async (id: string) =>
+      await sql`SELECT position FROM transaction_parts WHERE transaction_id = ${id}`
+
+    await t.step("a create with no parts or an empty list saves the entry unsplit", async () => {
+      const h = await household()
+
+      const plain = (await h.create()).transaction
+      const empty = (await h.create({ parts: [] })).transaction
+
+      expect(plain.parts).toEqual([])
+      expect(empty.parts).toEqual([])
+      expect(await rowsOf(empty.id)).toHaveLength(0)
+    })
+
+    await t.step("a create refuses 1 part and 21 parts as partsCount", async () => {
+      const h = await household()
+      const one = [{ categoryId: h.food, amount: 100 }]
+      const many = Array.from({ length: 21 }, (_, n) => ({
+        categoryId: n === 0 ? h.food : uuidV7(),
+        amount: 1,
+      }))
+
+      expect(await refusedWith(h.create({ parts: one }))).toEqual({
+        code: "INVALID_REQUEST",
+        part: "partsCount",
+      })
+      expect(await refusedWith(h.create({ amount: 21, parts: many }))).toEqual({
+        code: "INVALID_REQUEST",
+        part: "partsCount",
+      })
+    })
+
+    await t.step("a create refuses a category twice as partsDuplicate", async () => {
+      const h = await household()
+
+      expect(
+        await refusedWith(h.create({
+          parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.food, amount: 30 }],
+        })),
+      ).toEqual({ code: "INVALID_REQUEST", part: "partsDuplicate" })
+    })
+
+    await t.step("a create refuses parts that add up to less or more as partsSum", async () => {
+      const h = await household()
+
+      for (const second of [29, 31]) {
+        expect(
+          await refusedWith(h.create({
+            parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: second }],
+          })),
+        ).toEqual({ code: "INVALID_REQUEST", part: "partsSum" })
+      }
+    })
+
+    await t.step("a create refuses a first part that is not the entry's category", async () => {
+      const h = await household()
+
+      expect(
+        await refusedWith(h.create({
+          parts: [{ categoryId: h.home, amount: 70 }, { categoryId: h.food, amount: 30 }],
+        })),
+      ).toEqual({ code: "INVALID_REQUEST", part: "partsCategory" })
+    })
+
+    await t.step(
+      "a create refuses a part's category of another household or an unknown one, and writes nothing",
+      async () => {
+        const h = await household()
+        const other = await household()
+
+        for (const stranger of [other.home, uuidV7()]) {
+          expect(
+            await refusedWith(h.create({
+              parts: [{ categoryId: h.food, amount: 70 }, { categoryId: stranger, amount: 30 }],
+            })),
+          ).toEqual({ code: "CATEGORY_NOT_FOUND", part: "notFound" })
+        }
+        expect(await sql`SELECT 1 FROM transaction_parts WHERE group_id = ${h.groupId}`)
+          .toHaveLength(0)
+        expect(await transactions.count(h.groupId)).toBe(0)
+      },
+    )
+
+    await t.step(
+      "a create of an expense with a part in an income category is a kind mismatch, and writes nothing",
+      async () => {
+        const h = await household()
+
+        expect(
+          await refusedWith(h.create({
+            parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.salary, amount: 30 }],
+          })),
+        ).toEqual({ code: "CATEGORY_KIND_MISMATCH", part: "kindMismatch" })
+        expect(await transactions.count(h.groupId)).toBe(0)
+        expect(await sql`SELECT 1 FROM transaction_parts WHERE group_id = ${h.groupId}`)
+          .toHaveLength(0)
+      },
+    )
+
+    await t.step(
+      "a create of an expense of 100 split 70/30 stores signed parts in order",
+      async () => {
+        const h = await household()
+
+        const { transaction: created } = await h.create({
+          parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+        })
+
+        const expected = [
+          { categoryId: h.food, amount: -70, accountAmount: -70 },
+          { categoryId: h.home, amount: -30, accountAmount: -30 },
+        ]
+        expect(created).toMatchObject({ amount: -100, accountAmount: -100, parts: expected })
+        expect((await transactions.get(h.groupId, created.id))?.parts).toEqual(expected)
+        expect((await transactions.list(h.groupId, {}, { limit: 10 })).transactions[0].parts)
+          .toEqual(expected)
+      },
+    )
+
+    await t.step(
+      "a create in a foreign currency shares an odd account amount by the largest remainder",
+      async () => {
+        const h = await household("USD")
+        await rates(sql, "2026-11-05", RATE_SOURCES.fallback, { USD: "1.1", JPY: "160" })
+
+        // 5001 JPY at 1.1 / 160 = 34.3819 USD, which stores as 3438 cents.
+        const { transaction: created } = await h.create({
+          amount: 5001,
+          currency: "JPY",
+          parts: [{ categoryId: h.food, amount: 2500 }, { categoryId: h.home, amount: 2501 }],
+        })
+
+        expect(created).toMatchObject({ amount: -5001, accountAmount: -3438, converted: true })
+        const shares = created.parts.map((part) => part.accountAmount)
+        expect(shares.reduce((a, b) => a + b, 0)).toBe(-3438)
+        expect(shares).toEqual([-1719, -1719])
+        expect(created.parts.map((part) => part.amount)).toEqual([-2500, -2501])
+      },
+    )
+
+    await t.step(
+      "an update that leaves parts out keeps them and raises the version when only the memo changes",
+      async () => {
+        const h = await household()
+        const { transaction: created } = await h.create({
+          parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+        })
+
+        const edited = await h.update(created.id, 1, { memo: "Bill" })
+
+        expect(edited).toMatchObject({ version: 2, memo: "Bill" })
+        expect(edited.parts).toEqual(created.parts)
+      },
+    )
+
+    await t.step(
+      "an update that leaves parts out and changes the amount is refused as partsStale and changes nothing",
+      async () => {
+        const h = await household()
+        const { transaction: created } = await h.create({
+          parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+        })
+
+        expect(await refusedWith(h.update(created.id, 1, { amount: 120 }))).toEqual({
+          code: "INVALID_REQUEST",
+          part: "partsStale",
+        })
+        expect(await transactions.get(h.groupId, created.id)).toEqual(created)
+      },
+    )
+
+    await t.step(
+      "an update that leaves parts out and changes the kind so a part's category no longer fits is refused as partsStale",
+      async () => {
+        const h = await household()
+        // An income takes an expense category as a refund, but an expense takes no income one.
+        const { transaction: created } = await h.create({
+          kind: TransactionKind.INCOME,
+          parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.salary, amount: 30 }],
+        })
+
+        expect(await refusedWith(h.update(created.id, 1, { kind: TransactionKind.EXPENSE })))
+          .toEqual({ code: "INVALID_REQUEST", part: "partsStale" })
+        expect(await transactions.get(h.groupId, created.id)).toEqual(created)
+      },
+    )
+
+    await t.step("an update with an empty parts list removes the split", async () => {
+      const h = await household()
+      const { transaction: created } = await h.create({
+        parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+      })
+
+      const edited = await h.update(created.id, 1, { parts: [] })
+
+      expect(edited.parts).toEqual([])
+      expect(await rowsOf(created.id)).toHaveLength(0)
+    })
+
+    await t.step("an update with new parts replaces the set", async () => {
+      const h = await household()
+      const { transaction: created } = await h.create({
+        parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+      })
+
+      const edited = await h.update(created.id, 1, {
+        amount: 90,
+        parts: [{ categoryId: h.food, amount: 90 - 40 }, { categoryId: h.home, amount: 40 }],
+      })
+      const split = await h.update((await h.create()).transaction.id, 1, {
+        parts: [{ categoryId: h.food, amount: 60 }, { categoryId: h.home, amount: 40 }],
+      })
+
+      expect(edited.parts).toEqual([
+        { categoryId: h.food, amount: -50, accountAmount: -50 },
+        { categoryId: h.home, amount: -40, accountAmount: -40 },
+      ])
+      expect(split.parts.map((part) => part.amount)).toEqual([-60, -40])
+    })
+
+    await t.step("a delete and a restore leave the parts as they were", async () => {
+      const h = await household()
+      const { transaction: created } = await h.create({
+        parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+      })
+
+      const deleted = await transactions.delete(
+        { groupId: h.groupId, id: created.id, expectedVersion: 1 },
+        h.owner,
+      )
+      expect(deleted.parts).toEqual(created.parts)
+      expect((await transactions.listDeleted(h.groupId, 10))[0].parts).toEqual(created.parts)
+
+      const restored = await transactions.restore(
+        { groupId: h.groupId, id: created.id, allowance: null },
+        h.owner,
+      )
+      expect(restored.parts).toEqual(created.parts)
+    })
+
+    await t.step("the purge of a deleted entry removes its parts", async () => {
+      const h = await household()
+      const { transaction: created } = await h.create({
+        parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+      })
+      await transactions.delete(
+        { groupId: h.groupId, id: created.id, expectedVersion: 1 },
+        h.owner,
+      )
+
+      await purgeDeletedTransactions(sql, new Date(Date.now() + 40 * 86_400_000))
+
+      expect(await rowsOf(created.id)).toHaveLength(0)
+    })
+
+    await t.step("the changes pull sends each entry with its parts", async () => {
+      const h = await household()
+      const { transaction: created } = await h.create({
+        parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+      })
+
+      const answer = await readGroupChanges(sql, [transactionChanges], h.groupId, 0)
+
+      if (answer?.status !== `changes`) throw new Error(`Expected a page, got ${answer?.status}`)
+      expect((answer.upserts.transactions as Transaction[])[0].parts).toEqual(created.parts)
+    })
+  })
+})
+
 Deno.test("an entry's tags against Postgres", async (t) => {
   await withSchema(async (sql) => {
     const transactions = new PostgresTransactionRepository(sql)

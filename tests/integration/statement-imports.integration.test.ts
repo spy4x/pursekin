@@ -344,6 +344,41 @@ Deno.test("statement imports: a bank's reference finds the saved entry even afte
   })
 })
 
+Deno.test("statement imports: an imported entry later split is still found, and the same file skips every row (#113)", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`statement.ofx`)
+    await imported(sql, h, file)
+    const [entry] = await sql<{ id: string; version: number; amount: string; memo: string }[]>`
+      SELECT id, version, abs(amount)::text AS amount, memo FROM transactions
+      WHERE group_id = ${h.groupId} AND bank_reference = 'OFX-0001'
+    `
+    const stored = (await new PostgresTransactionRepository(sql).get(h.groupId, entry.id))!
+    const total = Math.abs(stored.amount)
+    // The groceries entry becomes groceries and shopping; the bank reference stays on the entry.
+    await new PostgresTransactionRepository(sql).update({
+      groupId: h.groupId,
+      id: entry.id,
+      expectedVersion: stored.version,
+      accountId: stored.accountId,
+      categoryId: stored.categoryId,
+      kind: stored.kind,
+      amount: total,
+      currency: stored.currency,
+      memo: stored.memo,
+      date: stored.date,
+      parts: [
+        { categoryId: stored.categoryId, amount: total - 1 },
+        { categoryId: h.shopping, amount: 1 },
+      ],
+    }, h.owner)
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([SKIP_SAVED_BEFORE, SKIP_SAVED_BEFORE])
+  })
+})
+
 Deno.test("statement imports: a row with a reference matches an entry without one by date, amount and memo, never one with another reference", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)

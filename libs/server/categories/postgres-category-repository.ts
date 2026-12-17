@@ -277,13 +277,16 @@ export class PostgresCategoryRepository implements CategoryRepository {
   }
 
   /**
-   * Whether any entry of the household, live or in the trash, or any live repeating rule names the
-   * category. A rule in the trash does not count: its restore checks the kind again.
+   * Whether any entry of the household, live or in the trash, or any part of a split entry, or any
+   * live repeating rule names the category. A rule in the trash does not count: its restore checks
+   * the kind again.
    */
   private async inUse(groupId: string, id: string): Promise<boolean> {
     const [{ found }] = await this.sql<{ found: boolean }[]>`
       SELECT EXISTS (
         SELECT 1 FROM transactions WHERE group_id = ${groupId} AND category_id = ${id}
+      ) OR EXISTS (
+        SELECT 1 FROM transaction_parts WHERE group_id = ${groupId} AND category_id = ${id}
       ) OR EXISTS (
         SELECT 1 FROM recurring_rules
         WHERE group_id = ${groupId} AND category_id = ${id} AND deleted_at IS NULL

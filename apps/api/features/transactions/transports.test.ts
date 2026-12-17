@@ -421,6 +421,35 @@ for (const [via, open] of TRANSPORTS) {
       as.shutdown()
     })
 
+    it("passes an entry's split parts through a create and an update, keeps them when an edit names none, and refuses a part's category of another household", async () => {
+      const s = stack()
+      const as = open(s, EDITOR)
+      const home = uuidV7()
+      s.transactions.references.categories.set(home, { groupId, kind: CategoryKind.EXPENSE })
+      const id = uuidV7()
+      const parts = [{ categoryId: food, amount: 700 }, { categoryId: home, amount: 300 }]
+
+      const created = await as.command("transaction.create", lunch({ id, amount: 1000, parts }))
+      const signed = [
+        { categoryId: food, amount: -700, accountAmount: -700 },
+        { categoryId: home, amount: -300, accountAmount: -300 },
+      ]
+      expect(payloadOf(created)).toMatchObject({ transaction: { parts: signed } })
+
+      const edit = { ...lunch({ id, amount: 1000 }), memo: "", version: 1 }
+      const kept = await as.command("transaction.update", edit)
+      expect(payloadOf(kept)).toMatchObject({ transaction: { parts: signed, version: 2 } })
+
+      const foreign = [{ categoryId: food, amount: 700 }, {
+        categoryId: otherCategory,
+        amount: 300,
+      }]
+      expect(
+        await as.command("transaction.create", lunch({ amount: 1000, parts: foreign })),
+      ).toMatchObject(refused("not_found", "CATEGORY_NOT_FOUND"))
+      as.shutdown()
+    })
+
     it("refuses an entry with more distinct tags than the cap, and writes nothing", async () => {
       const s = stack()
       const as = open(s, EDITOR)

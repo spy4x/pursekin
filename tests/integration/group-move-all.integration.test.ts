@@ -1032,6 +1032,31 @@ Deno.test("moving all of a group's data", async (t) => {
     )
 
     await t.step(
+      "the registered aggregates move a split entry's parts with it (#113)",
+      async () => {
+        const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+        const { editor, from, to } = await seed(sql, [])
+        const refs = {
+          accountId: await insertAccount(sql, from, "Main", editor),
+          categoryId: await insertCategory(sql, from, "Food", editor),
+        }
+        const home = await insertCategory(sql, from, "Home", editor)
+        const entry = await insertEntry(sql, from, refs, editor)
+        await sql`
+        INSERT INTO transaction_parts (transaction_id, group_id, position, category_id, amount,
+          account_amount)
+        VALUES (${entry}, ${from}, 0, ${refs.categoryId}, -1000, -1100),
+          (${entry}, ${from}, 1, ${home}, -330, -350)
+      `
+
+        await app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)
+
+        expect(await sql`SELECT position, group_id FROM transaction_parts ORDER BY position`)
+          .toEqual([{ position: 0, groupId: to }, { position: 1, groupId: to }])
+      },
+    )
+
+    await t.step(
       "the registered aggregates keep every entry's tags: a tag that moves keeps its links, and one the target has by name takes them over",
       async () => {
         const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)

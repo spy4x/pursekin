@@ -1,7 +1,11 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import type postgres from "postgres"
+import { AccountKind } from "@domain/accounts"
 import { CATEGORY_MAX_PER_GROUP, type CategoryIcon, CategoryKind } from "@domain/categories"
+import { TransactionKind } from "@domain/transactions"
+import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
+import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { readAdminCategories } from "@server/categories/admin-categories.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
@@ -363,6 +367,59 @@ Deno.test("categories against Postgres", async (t) => {
         expect(await categories.list(groupId)).toHaveLength(1)
       },
     )
+  })
+})
+
+Deno.test("a category that only a split entry's part names is in use, so its kind stays fixed (#113)", async () => {
+  await withSchema(async (sql) => {
+    const categories = new PostgresCategoryRepository(sql)
+    const { groupId, owner } = await team(sql)
+    const { account } = await new PostgresAccountRepository(sql).create({
+      groupId,
+      id: uuidV7(),
+      name: "Main",
+      kind: AccountKind.BANK,
+      currency: "USD",
+      startingBalance: 0,
+      allowance: null,
+    }, owner)
+    const make = async (name: string) =>
+      (await categories.create({ groupId, id: uuidV7(), ...fields, name, allowance: null }, owner))
+        .category
+    const food = await make("Food")
+    const home = await make("Home")
+    const edit = (id: string) => ({
+      groupId,
+      id,
+      expectedVersion: 1,
+      ...fields,
+      name: "Home",
+      kind: CategoryKind.INCOME,
+      allowance: null,
+    })
+    const split = {
+      groupId,
+      id: uuidV7(),
+      accountId: account.id,
+      categoryId: food.id,
+      kind: TransactionKind.EXPENSE,
+      amount: 100,
+      currency: "USD",
+      memo: "",
+      date: "2026-11-05",
+      allowance: null,
+      parts: [{ categoryId: food.id, amount: 70 }, { categoryId: home.id, amount: 30 }],
+    }
+
+    await new PostgresTransactionRepository(sql).create(split, owner)
+
+    expect(await refusal(categories.update(edit(home.id), owner))).toMatchObject({
+      code: "KIND_LOCKED",
+    })
+    await sql`UPDATE transactions SET deleted_at = now() WHERE id = ${split.id}`
+    expect(await refusal(categories.update(edit(home.id), owner))).toMatchObject({
+      code: "KIND_LOCKED",
+    })
   })
 })
 
