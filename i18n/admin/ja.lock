@@ -1260,6 +1260,9 @@ AdminEntries.none	84c62b11dc3735d7
 AdminEntries.noneHint	82e9dcdae20e7e97
 AdminEntries.perMonth	3e80186258c8daea
 AdminEntries.retry	d8b8392e2c542950
+AdminEntries.splitCount	f1688681e6ec27a5
+AdminEntries.splitEntries	e19eeba2de6a8922
+AdminEntries.splitEntriesHint	e2542e2dfc836528
 AdminEntries.subtitle	9dbbc79bf000169e
 AdminEntries.taggedCount	5c1ba353e17f7cf5
 AdminEntries.taggedEntries	6e50dad2d9aea53e

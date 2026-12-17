@@ -56,13 +56,20 @@ const overview: AdminEntriesOverview = {
   entries: 1234,
   households: 2,
   taggedEntries: 1021,
+  splitEntries: 12,
   lastEntryDate: `2026-11-01`,
-  months: months.map((month, index) => ({ month, entries: index, households: index ? 1 : 0 })),
+  months: months.map((month, index) => ({
+    month,
+    entries: index,
+    households: index ? 1 : 0,
+    splitEntries: index === 5 ? 12 : 0,
+  })),
   topHouseholds: [{
     groupId,
     groupName: "Home",
     entries: 1230,
     taggedEntries: 1021,
+    splitEntries: 12,
     months: [0, 1, 2, 3, 4, 5],
     lastEntryDate: `2026-11-01`,
   }, {
@@ -70,6 +77,7 @@ const overview: AdminEntriesOverview = {
     groupName: "Plain",
     entries: 4,
     taggedEntries: 0,
+    splitEntries: 0,
     months: [0, 0, 0, 0, 0, 4],
     lastEntryDate: `2026-11-01`,
   }],
@@ -143,6 +151,22 @@ describe("AdminEntriesScreen", () => {
     expect(document.querySelectorAll("[data-e2e=admin-entries-household-tagged]").length).toBe(1)
   })
 
+  it("shows the split entries as a key number, on each month and on each household, 0 included", async () => {
+    await mount(<AdminEntriesScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    expect(text("[data-e2e=admin-entries-stats]")).toContain(
+      "Split entries12Shared across categories",
+    )
+    const monthLines = [...document.querySelectorAll("[data-e2e=admin-entries-month-split]")]
+      .map((line) => line.textContent)
+    expect(monthLines).toEqual(["0 split", "0 split", "0 split", "0 split", "0 split", "12 split"])
+    const householdLines = [
+      ...document.querySelectorAll("[data-e2e=admin-entries-household-split]"),
+    ]
+      .map((line) => line.textContent)
+    expect(householdLines).toEqual(["12 split", "0 split"])
+  })
+
   it("shows zero tagged entries and no tagged line when no entry has a tag", async () => {
     await mount(
       <AdminEntriesScreen
@@ -200,8 +224,9 @@ describe("AdminEntriesScreen", () => {
           entries: 0,
           households: 0,
           taggedEntries: 0,
+          splitEntries: 0,
           lastEntryDate: null,
-          months: months.map((month) => ({ month, entries: 0, households: 0 })),
+          months: months.map((month) => ({ month, entries: 0, households: 0, splitEntries: 0 })),
           topHouseholds: [],
           botDays: botDays(() => 0),
         }}

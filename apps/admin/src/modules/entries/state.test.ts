@@ -8,8 +8,9 @@ const overview: AdminEntriesOverview = {
   entries: 3,
   households: 1,
   taggedEntries: 2,
+  splitEntries: 1,
   lastEntryDate: `2026-11-05`,
-  months: [{ month: `2026-11`, entries: 3, households: 1 }],
+  months: [{ month: `2026-11`, entries: 3, households: 1, splitEntries: 1 }],
   topHouseholds: [],
   botDays: [{ day: `2026-11-05`, entries: 2 }],
 }

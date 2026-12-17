@@ -1,8 +1,8 @@
 /**
  * The operator area's read over entries: counts per month and per household, how many entries have
- * a tag, the latest entry day, and how many entries the Telegram bot saved per day. No amount, currency, memo, account, category, tag name or person
- * leaves here: they say what a household spends and on what (product.md §5). Reads no environment
- * and imports no singleton.
+ * a tag, how many are split, the latest entry day, and how many entries the Telegram bot saved per
+ * day. No amount, currency, memo, account, category, tag name or person leaves here: they say what
+ * a household spends and on what (product.md §5). Reads no environment and imports no singleton.
  *
  * @module
  */
@@ -38,12 +38,15 @@ export async function readAdminEntries(
   // Whether entry `t` has a tag. EXISTS counts an entry once however many tags it has, where a
   // join would count it once per tag; a deleted entry keeps its links, so callers filter it out.
   const tagged = sql`EXISTS (SELECT 1 FROM transaction_tags tt WHERE tt.transaction_id = t.id)`
+  // Whether entry `t` is split, that is has parts; EXISTS counts it once however many parts it has.
+  const split = sql`EXISTS (SELECT 1 FROM transaction_parts tp WHERE tp.transaction_id = t.id)`
   const [[totals], monthRows, households, botDays] = await Promise.all([
     sql<Omit<AdminEntriesOverview, "months" | "topHouseholds" | "botDays">[]>`
       SELECT
         COUNT(*)::int AS entries,
         COUNT(DISTINCT t.group_id)::int AS households,
         COUNT(*) FILTER (WHERE ${tagged})::int AS tagged_entries,
+        COUNT(*) FILTER (WHERE ${split})::int AS split_entries,
         to_char(MAX(t.date), 'YYYY-MM-DD') AS last_entry_date
       FROM transactions t
       WHERE t.deleted_at IS NULL
@@ -53,7 +56,8 @@ export async function readAdminEntries(
       SELECT
         to_char(m.month, 'YYYY-MM') AS month,
         COUNT(t.id)::int AS entries,
-        COUNT(DISTINCT t.group_id)::int AS households
+        COUNT(DISTINCT t.group_id)::int AS households,
+        COUNT(t.id) FILTER (WHERE ${split})::int AS split_entries
       FROM months m
       LEFT JOIN transactions t ON t.deleted_at IS NULL
         AND t.date >= m.month AND t.date < (m.month + interval '1 month')::date
@@ -70,6 +74,7 @@ export async function readAdminEntries(
           t.group_id,
           COUNT(*)::int AS entries,
           COUNT(*) FILTER (WHERE ${tagged})::int AS tagged_entries,
+          COUNT(*) FILTER (WHERE ${split})::int AS split_entries,
           COUNT(*) FILTER (WHERE t.date >= span.first AND t.date < span.stop)::int AS recent,
           MAX(t.date) AS last_date
         FROM transactions t CROSS JOIN span
@@ -83,6 +88,7 @@ export async function readAdminEntries(
         g.name AS group_name,
         p.entries,
         p.tagged_entries,
+        p.split_entries,
         ARRAY(
           SELECT COUNT(t.id)::int
           FROM months m
@@ -114,10 +120,15 @@ export async function readAdminEntries(
   ])
   return {
     ...totals,
-    months: monthRows.map(({ month, entries, households }) => ({ month, entries, households })),
+    months: monthRows.map(({ month, entries, households, splitEntries }) => ({
+      month,
+      entries,
+      households,
+      splitEntries,
+    })),
     topHouseholds: households.map((
-      { groupId, groupName, entries, taggedEntries, months, lastEntryDate },
-    ) => ({ groupId, groupName, entries, taggedEntries, months, lastEntryDate })),
+      { groupId, groupName, entries, taggedEntries, splitEntries, months, lastEntryDate },
+    ) => ({ groupId, groupName, entries, taggedEntries, splitEntries, months, lastEntryDate })),
     botDays: botDays.map(({ day, entries }) => ({ day, entries })),
   }
 }
