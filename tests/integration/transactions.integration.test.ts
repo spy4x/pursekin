@@ -662,7 +662,7 @@ Deno.test("an entry's split parts against Postgres (#113)", async (t) => {
           { ...fields, id, expectedVersion, ...more } as Parameters<typeof transactions.update>[0],
           owner,
         )
-      return { ...members, account, food, home, salary, fields, create, update }
+      return { ...members, account, food, home, salary, fields, create, update, category }
     }
 
     /** The first field error code of a refused write, or the error's own code. */
@@ -890,6 +890,79 @@ Deno.test("an entry's split parts against Postgres (#113)", async (t) => {
         { categoryId: h.home, amount: -40, accountAmount: -40 },
       ])
       expect(split.parts.map((part) => part.amount)).toEqual([-60, -40])
+    })
+
+    await t.step(
+      "an update that leaves parts out and moves the entry to an account of another currency shares the new account amount",
+      async () => {
+        const h = await household("USD")
+        await rates(sql, "2026-11-05", RATE_SOURCES.fallback, { USD: "1.1" })
+        const { account: euros } = await new PostgresAccountRepository(sql).create({
+          groupId: h.groupId,
+          id: uuidV7(),
+          name: "Euros",
+          kind: AccountKind.BANK,
+          currency: "EUR",
+          startingBalance: 0,
+          allowance: null,
+        }, h.owner)
+        const { transaction: created } = await h.create({
+          parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+        })
+
+        const moved = await h.update(created.id, 1, { accountId: euros.id })
+
+        expect(moved.accountAmount).not.toBe(created.accountAmount)
+        expect(moved.parts.map((part) => part.amount)).toEqual([-70, -30])
+        expect(moved.parts.map((part) => part.accountAmount)).not.toEqual([-70, -30])
+        expect(moved.parts.reduce((sum, part) => sum + part.accountAmount, 0)).toBe(
+          moved.accountAmount,
+        )
+        expect((await transactions.get(h.groupId, created.id))?.parts).toEqual(moved.parts)
+      },
+    )
+
+    await t.step("the parts are read back in the order sent, not by category id", async () => {
+      const h = await household()
+      const last = await h.category("Fun", CategoryKind.EXPENSE)
+      // Ids rise with creation: food < home < last, so the order sent differs from the id order.
+      const sent = [
+        { categoryId: last, amount: 50 },
+        { categoryId: h.food, amount: 30 },
+        { categoryId: h.home, amount: 20 },
+      ]
+
+      const { transaction: created } = await h.create({ categoryId: last, parts: sent })
+
+      const order = [last, h.food, h.home]
+      expect(created.parts.map((part) => part.categoryId)).toEqual(order)
+      // A rewritten row moves to the end of the table, and a table scan (no index) then reads the
+      // first part last unless the read orders by position.
+      await sql`UPDATE transaction_parts SET amount = amount WHERE transaction_id = ${created.id} AND position = 0`
+      const scan = await sql.reserve()
+      try {
+        await scan`SET enable_indexscan = off`
+        await scan`SET enable_bitmapscan = off`
+        const read = await new PostgresTransactionRepository(scan as unknown as typeof sql).get(
+          h.groupId,
+          created.id,
+        )
+        expect(read?.parts.map((part) => part.categoryId)).toEqual(order)
+      } finally {
+        scan.release()
+      }
+    })
+
+    await t.step("deleting a household that holds a split entry removes its parts", async () => {
+      const h = await household()
+      const { transaction: created } = await h.create({
+        parts: [{ categoryId: h.food, amount: 70 }, { categoryId: h.home, amount: 30 }],
+      })
+
+      await sql`DELETE FROM groups WHERE id = ${h.groupId}`
+
+      expect(await rowsOf(created.id)).toHaveLength(0)
+      expect(await sql`SELECT 1 FROM categories WHERE group_id = ${h.groupId}`).toHaveLength(0)
     })
 
     await t.step("a delete and a restore leave the parts as they were", async () => {

@@ -8,10 +8,11 @@
 -- no cent is lost (R4). Both are within plus or minus Number.MAX_SAFE_INTEGER (R1, R3). A split
 -- has 2 to 20 parts and names a category once; the repository keeps the count, the sums and the
 -- kind, the database the rest. `group_id` is the entry's household, kept by the repository, and
--- the key on it means a part can never name another household's category (R17). The key is NO
--- ACTION, as the entry's own, and deferrable for the same reason (migration
--- 2026_12_16_0009): the move of a household's data moves entries, parts and categories in
--- separate statements. A category a part names cannot be deleted or change kind while it is in use.
+-- the key on it means a part can never name another household's category (R17). The key is
+-- deferrable like the entry's own (migration 2026_12_16_0009): the move of a household's data moves
+-- entries, parts and categories in separate statements. It cascades on delete, unlike the entry's:
+-- a category is deleted only with its household (the repository refuses one in use), and the
+-- household's delete removes categories and entries in no set order, so a part must not block it.
 --
 -- A delete or a restore of the entry leaves its parts; the purge of the trash removes them with
 -- the entry, through the foreign key.
@@ -25,7 +26,7 @@ CREATE TABLE transaction_parts (
     PRIMARY KEY (transaction_id, position),
     CONSTRAINT transaction_parts_category_unique UNIQUE (transaction_id, category_id),
     CONSTRAINT transaction_parts_category_fkey FOREIGN KEY (group_id, category_id)
-        REFERENCES categories (group_id, id) DEFERRABLE INITIALLY IMMEDIATE,
+        REFERENCES categories (group_id, id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
     CONSTRAINT transaction_parts_amount_check
         CHECK (amount <> 0 AND amount BETWEEN -9007199254740991 AND 9007199254740991),
     CONSTRAINT transaction_parts_account_amount_check

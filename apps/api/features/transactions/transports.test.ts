@@ -440,6 +440,18 @@ for (const [via, open] of TRANSPORTS) {
       const kept = await as.command("transaction.update", edit)
       expect(payloadOf(kept)).toMatchObject({ transaction: { parts: signed, version: 2 } })
 
+      const replaced = await as.command("transaction.update", {
+        ...edit,
+        version: 2,
+        parts: [{ categoryId: food, amount: 600 }, { categoryId: home, amount: 400 }],
+      })
+      expect(payloadOf(replaced)).toMatchObject({
+        transaction: {
+          parts: [{ amount: -600 }, { amount: -400 }],
+          version: 3,
+        },
+      })
+
       const foreign = [{ categoryId: food, amount: 700 }, {
         categoryId: otherCategory,
         amount: 300,

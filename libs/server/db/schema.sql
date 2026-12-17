@@ -1798,7 +1798,8 @@ CREATE INDEX idx_transaction_tags_tag ON transaction_tags (tag_id);
 
 -- #113: the categories a split entry is shared across (migration 2027_01_10_0017_transaction_parts.sql).
 -- Deleting the entry for good removes its parts; the repository keeps the sums, the kinds and the
--- count.
+-- count. The category key cascades: categories go only with their household, and a part must not
+-- block that delete.
 CREATE TABLE transaction_parts (
     transaction_id UUID NOT NULL REFERENCES transactions(id) ON DELETE CASCADE,
     group_id UUID NOT NULL,
@@ -1809,7 +1810,7 @@ CREATE TABLE transaction_parts (
     PRIMARY KEY (transaction_id, position),
     CONSTRAINT transaction_parts_category_unique UNIQUE (transaction_id, category_id),
     CONSTRAINT transaction_parts_category_fkey FOREIGN KEY (group_id, category_id)
-        REFERENCES categories (group_id, id) DEFERRABLE INITIALLY IMMEDIATE,
+        REFERENCES categories (group_id, id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
     CONSTRAINT transaction_parts_amount_check
         CHECK (amount <> 0 AND amount BETWEEN -9007199254740991 AND 9007199254740991),
     CONSTRAINT transaction_parts_account_amount_check
