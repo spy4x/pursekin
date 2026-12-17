@@ -573,6 +573,23 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
     `
     expect(Object.fromEntries(perMonth.map((row) => [`${row.month} ${row.currency}`, row.entries])))
       .toEqual(expected)
+    // A household with a split bill in the fake data holds exactly one split entry, its parts
+    // adding up to its amount.
+    const splitGroups = data.groups.filter((group) =>
+      group.entries.some((entry) => entry.parts !== undefined)
+    )
+    expect(splitGroups.length).toBeGreaterThan(0)
+    const splits = await sql<{ groupId: string; parts: number; difference: string }[]>`
+      SELECT t.group_id, COUNT(p.*)::int AS parts, (t.amount - SUM(p.amount))::text AS difference
+      FROM transactions t JOIN transaction_parts p ON p.transaction_id = t.id
+      GROUP BY t.id, t.group_id
+    `
+    expect(splits.length).toBe(splitGroups.length)
+    expect(new Set(splits.map((split) => split.groupId)).size).toBe(splitGroups.length)
+    for (const split of splits) {
+      expect(split.parts).toBe(2)
+      expect(split.difference).toBe(`0`)
+    }
     // The three latest months each hold entries in all three currencies. Around a month's end a
     // household east of the others is already in the next month, whose first hours may lack a
     // currency, so the months counted stop at the month every household has reached.

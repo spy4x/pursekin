@@ -579,6 +579,10 @@ async function seedGroups(
           categoryId: categoryIds.get(entry.category)!,
           kind,
           amount,
+          parts: entry.parts?.map((part) => ({
+            categoryId: categoryIds.get(part.category)!,
+            amount: part.amount,
+          })),
           currency: content.accounts[entry.account].currency,
           memo,
           date: isoDateInTz(when, group.timeZone),

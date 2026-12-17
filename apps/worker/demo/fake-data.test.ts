@@ -1041,3 +1041,41 @@ Deno.test("a goal's target date follows the seed day, so the demo never shows a 
   }
   expect(everyGroup([1], later)[0].goals).not.toEqual(everyGroup([1])[0].goals)
 })
+
+/** The entries of `group` that are split in parts. */
+function splitsOf(group: FakeGroup) {
+  return group.entries.filter((entry) => entry.parts !== undefined)
+}
+
+Deno.test("a household holds one split supermarket bill from before this month, its parts adding up to its amount", () => {
+  let withBill = 0
+  for (const now of BUDGET_NOWS) {
+    for (const group of everyGroup([1, 7, 42], now)) {
+      const splits = splitsOf(group)
+      expect(splits.length).toBeLessThanOrEqual(1)
+      const older = group.entries.filter((entry) =>
+        entry.account === 0 && entry.category === `Groceries` && entry.memo === `Supermarket` &&
+        !inMonthOf(now, group.timeZone, entry.ago)
+      )
+      expect(splits.length).toBe(older.length > 0 ? 1 : 0)
+      if (splits.length === 0) continue
+      withBill++
+      const [split] = splits
+      // The newest one before this month.
+      expect(split.ago).toBe(Math.min(...older.map((entry) => entry.ago)))
+      expect(inMonthOf(now, group.timeZone, split.ago)).toBe(false)
+      expect(split.parts!.map((part) => part.category)).toEqual([`Groceries`, `Housing`])
+      for (const part of split.parts!) expect(part.amount).toBeGreaterThan(0)
+      expect(split.parts!.reduce((sum, part) => sum + part.amount, 0)).toBe(split.amount)
+    }
+  }
+  expect(withBill).toBeGreaterThan(10)
+})
+
+Deno.test("each household older than three months holds a split bill", () => {
+  const old = everyGroup().filter((group) =>
+    Math.min(...group.accounts.map((account) => account.createdAgo)) > ENTRY_MONTHS * ENTRY_MONTH
+  )
+  expect(old.length).toBeGreaterThan(10)
+  for (const group of old) expect(splitsOf(group).length).toBe(1)
+})

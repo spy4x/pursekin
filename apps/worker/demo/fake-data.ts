@@ -180,6 +180,12 @@ export interface FakeEntry {
   ago: number
   /** It came from the group's one saved statement import ({@link withStatementImport}). */
   fromStatement?: boolean
+  /**
+   * The entry split in parts: each category by its name and a positive amount in the account's
+   * currency. The first part is the entry's own category and the parts add up to `amount`. Absent
+   * means not split.
+   */
+  parts?: { category: string; amount: number }[]
 }
 
 /**
@@ -1033,7 +1039,14 @@ export function fakeDemoData(seed: number, now: Date): FakeDemoData {
     withRecurring(
       recurringTools,
       withGoals(
-        withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+        withSplitBill(
+          withBudgets(
+            budgetTools,
+            withTransfers(transferTools, withEntries(entryTools, group)),
+            now,
+          ),
+          now,
+        ),
         now,
       ),
     )
@@ -1122,7 +1135,14 @@ export function fakeWorkspace(seed: number, now: Date = new Date()): FakeGroup[]
     withRecurring(
       recurringTools,
       withGoals(
-        withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+        withSplitBill(
+          withBudgets(
+            budgetTools,
+            withTransfers(transferTools, withEntries(entryTools, group)),
+            now,
+          ),
+          now,
+        ),
         now,
       ),
     )
@@ -1493,6 +1513,36 @@ function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
   }
   budgets.push(...DEMO_ENVELOPES.map((envelope) => ({ ...envelope, currency: `EUR`, author })))
   return { ...group, entries: sorted, budgets, moves: [{ ...DEMO_MOVE, author }] }
+}
+
+/** The share of the split supermarket bill that goes to Housing, in percent. */
+const SPLIT_HOUSING_PERCENT = 30
+
+/**
+ * Splits the newest supermarket bill of the euro account from before this month, in the group's
+ * time zone, into Groceries and Housing (household goods), so a visitor sees a split entry. A
+ * bill of this month stays whole, so the budgets, which read this month's entries by category, keep
+ * their amounts. A household with no such bill has no split.
+ */
+function withSplitBill(group: FakeGroup, now: Date): FakeGroup {
+  const month = isoDateInTz(now, group.timeZone).slice(0, 7)
+  const before = (entry: FakeEntry) =>
+    !isoDateInTz(new Date(now.getTime() - entry.ago * 60_000), group.timeZone).startsWith(month)
+  const bills = group.entries.filter((entry) =>
+    entry.account === 0 && entry.category === `Groceries` && entry.memo === `Supermarket` &&
+    before(entry)
+  )
+  if (bills.length === 0) return group
+  const bill = bills.reduce((newest, entry) => entry.ago < newest.ago ? entry : newest)
+  const housing = Math.round(bill.amount * SPLIT_HOUSING_PERCENT / 100)
+  const parts = [
+    { category: `Groceries`, amount: bill.amount - housing },
+    { category: `Housing`, amount: housing },
+  ]
+  return {
+    ...group,
+    entries: group.entries.map((entry) => entry === bill ? { ...entry, parts } : entry),
+  }
 }
 
 /**
