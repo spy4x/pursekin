@@ -1,8 +1,8 @@
 /**
  * The operator area's read over entries: counts per month and per household, how many entries have
  * a tag, how many are split, the latest entry day, and how many entries the Telegram bot saved per
- * day. No amount, currency, memo, account, category, tag name or person leaves here: they say what a household spends and on what (product.md §5). Reads no environment
- * and imports no singleton.
+ * day. No amount, currency, memo, account, category, tag name or person leaves here: they say what
+ * a household spends and on what (product.md §5). Reads no environment and imports no singleton.
  *
  * @module
  */

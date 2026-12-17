@@ -32,7 +32,8 @@ export interface AdminEntriesScreenProps {
 /**
  * How households use the ledger: how many entries, per month and per household, how many have a
  * tag, how many are split, the latest entry day, and how many entries the Telegram bot saved each
- * day. Counts and dates only: never an amount, a currency, a memo or a tag's name, since they say what a household spends and on what.
+ * day. Counts and dates only: never an amount, a currency, a memo or a tag's name, since they say
+ * what a household spends and on what.
  */
 export function AdminEntriesScreen(props: AdminEntriesScreenProps): JSX.Element {
   const t = useAdminText()
