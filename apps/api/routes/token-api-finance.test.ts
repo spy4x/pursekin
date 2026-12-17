@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { testUsage } from "../../../libs/domain/billing/test-plans.ts"
 import { apiError } from "../_testing/api-error.ts"
@@ -22,6 +23,7 @@ import {
   expense,
   groceriesId,
   groupId,
+  homeId,
   keysMatching,
   otherAccountId,
   otherCategoryId,
@@ -114,7 +116,7 @@ describe(`token API accounts and categories`, () => {
     const list = await get(`/groups/${groupId}/categories`)
     expect(list.status).toBe(200)
     expect((await list.json() as { categories: { id: string }[] }).categories.map((c) => c.id))
-      .toEqual([groceriesId, salaryId])
+      .toEqual([groceriesId, homeId, salaryId])
     const one = await get(`/groups/${groupId}/categories/${groceriesId}`)
     expect(one.status).toBe(200)
     expect((await one.json() as { category: { name: string } }).category.name).toBe(`Groceries`)
@@ -355,6 +357,79 @@ describe(`token API entry and transfer creates`, () => {
     const response = await post(ENTRIES, expense(yenId, 500, `JPY`, { categoryId: salaryId }))
     expect(response.status).toBe(400)
     expect(await reason(response)).toBe(`CATEGORY_KIND_MISMATCH`)
+    expect(storedEntries()).toBe(0)
+  })
+
+  it(`stores a split entry's parts signed like the entry and lists them, and finds it by a part's category`, async () => {
+    const { get, post } = await buildApp()
+    const parts = [{ categoryId: groceriesId, amount: 700 }, { categoryId: homeId, amount: 300 }]
+    const response = await post(ENTRIES, expense(dollarId, 1000, `USD`, { parts }))
+    expect(response.status).toBe(201)
+    const { transaction } = await response.json() as {
+      transaction: { id: string; parts: unknown[] }
+    }
+    expect(transaction.parts).toEqual([
+      { categoryId: groceriesId, amount: -700, accountAmount: -700 },
+      { categoryId: homeId, amount: -300, accountAmount: -300 },
+    ])
+    const listed = await entryPage(get, `?categoryId=${homeId}`)
+    expect(listed.ids).toEqual([transaction.id])
+  })
+
+  it(`refuses bad parts with 400 INVALID_REQUEST and the part's field code, or a 404 or 400 on a part's category, and stores nothing`, async () => {
+    const { post, storedEntries } = await buildApp()
+    const part = (categoryId: string, amount: number) => ({ categoryId, amount })
+    const cases: [string, unknown[], number, string, string, number?][] = [
+      [`sum`, [part(groceriesId, 700), part(homeId, 200)], 400, `INVALID_REQUEST`, `partsSum`],
+      [`count`, [part(groceriesId, 1000)], 400, `INVALID_REQUEST`, `partsCount`, 20],
+      [
+        `too many`,
+        Array.from({ length: 21 }, (_, at) => part(at === 0 ? groceriesId : uuidV7(), 1)),
+        400,
+        `INVALID_REQUEST`,
+        `partsCount`,
+        20,
+      ],
+      [
+        `duplicate`,
+        [part(groceriesId, 500), part(groceriesId, 500)],
+        400,
+        `INVALID_REQUEST`,
+        `partsDuplicate`,
+      ],
+      [
+        `first category`,
+        [part(homeId, 300), part(groceriesId, 700)],
+        400,
+        `INVALID_REQUEST`,
+        `partsCategory`,
+      ],
+      [
+        `other household`,
+        [part(groceriesId, 700), part(otherCategoryId, 300)],
+        404,
+        `CATEGORY_NOT_FOUND`,
+        `notFound`,
+      ],
+      [
+        `income category`,
+        [part(groceriesId, 700), part(salaryId, 300)],
+        400,
+        `CATEGORY_KIND_MISMATCH`,
+        `kindMismatch`,
+      ],
+    ]
+    for (const [name, parts, status, expected, code, rule] of cases) {
+      const response = await post(ENTRIES, expense(dollarId, 1000, `USD`, { parts }))
+      const error = await apiError(response)
+      expect([name, response.status, error.reason, error.fields?.parts?.code]).toEqual([
+        name,
+        status,
+        expected,
+        code,
+      ])
+      expect([name, error.fields?.parts?.values?.rule]).toEqual([name, rule])
+    }
     expect(storedEntries()).toBe(0)
   })
 

@@ -532,6 +532,7 @@ describe(`/expense and /income in the Telegram bot`, () => {
         kind: TransactionKind.EXPENSE,
         amount: -1250,
         createdByUserId: OWNER,
+        parts: [],
       })
       expect(bot.sent()).toEqual([
         `Expense: $12.50 · ${iso(`Cash`)} · ${iso(`Groceries`)} · today\n${EN.saved}`,

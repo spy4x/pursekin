@@ -245,6 +245,7 @@ function readBot(options: Options = {}) {
       kind: TransactionKind,
       amount: number,
       date = `2026-11-05`,
+      parts?: { categoryId: string; amount: number }[],
     ) => {
       await transactions.create({
         groupId: into.groupId,
@@ -256,6 +257,7 @@ function readBot(options: Options = {}) {
         currency: into.currency,
         memo: ``,
         date,
+        parts,
         allowance: null,
       }, OWNER)
     },
@@ -582,6 +584,22 @@ describe(`/month in the Telegram bot`, () => {
 
     expect(reply).toContain(`${iso(`Food`)}: ${usd(3_000)}`)
     expect(reply).not.toContain(iso(`Groceries`))
+  })
+
+  it(`counts a split entry's parts under their own categories, not the whole under the first`, async () => {
+    const dollars = cash()
+    const [groceries, home] = [food(), category(`Home`, CategoryKind.EXPENSE)]
+    const bot = readBot({ accounts: [dollars], categories: [groceries, home] })
+    await bot.entry(dollars, groceries, TransactionKind.EXPENSE, 1_000, `2026-11-05`, [
+      { categoryId: groceries.id, amount: 700 },
+      { categoryId: home.id, amount: 300 },
+    ])
+
+    const reply = await bot.ask(`/month`)
+
+    expect(reply).toContain(`${iso(`Food`)}: ${usd(700)}`)
+    expect(reply).toContain(`${iso(`Home`)}: ${usd(300)}`)
+    expect(reply).not.toContain(`${iso(`Food`)}: ${usd(1_000)}`)
   })
 
   it(`names the top five categories and counts the rest`, async () => {

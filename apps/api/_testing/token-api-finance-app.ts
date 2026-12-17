@@ -95,6 +95,7 @@ export const groceriesId = `0193b6a0-0000-7000-8000-000000000021`
 export const otherCategoryId = `0193b6a0-0000-7000-8000-000000000022`
 export const salaryId = `0193b6a0-0000-7000-8000-000000000023`
 const viewerCategoryId = `0193b6a0-0000-7000-8000-000000000024`
+export const homeId = `0193b6a0-0000-7000-8000-000000000025`
 export const tagId = `0193b6a0-0000-7000-8000-000000000041`
 /** The household's live entries, by date: e1 11-01, e2 and e3 11-03, e4 11-05. */
 export const e1 = `0193b6a0-0000-7000-8000-000000000031`
@@ -341,6 +342,7 @@ export async function buildFinanceApp(
   const categoryList = [
     category(groupId, groceriesId, `Groceries`),
     category(groupId, salaryId, `Salary`, CategoryKind.INCOME),
+    category(groupId, homeId, `Home`),
     category(otherGroupId, otherCategoryId, `Other`),
   ]
   const references = new Map(

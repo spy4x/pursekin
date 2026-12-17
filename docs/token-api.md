@@ -201,14 +201,16 @@ Each entry carries what was paid (`amount` in `currency`) and what moved in its 
 (`accountAmount`, in the account's currency). Both are negative for an expense and positive for an
 income. `converted` is `true` when the server worked out `accountAmount` from that day's rate. No
 entry carries the rate itself or a total. `kind` is 1 expense or 2 income, and `tagIds` lists its
-tags.
+tags. `parts` is empty for an entry in one category. An entry split across categories lists each
+part in order, with its `categoryId`, its `amount` and its `accountAmount`, signed like the entry.
 
 Every parameter is optional; one the API does not know is refused, so a misspelt filter never
 quietly answers every entry.
 
 - `from`, `to`: the first and the last date listed, both included, as `YYYY-MM-DD`. `from` after
   `to` is refused.
-- `accountId`, `categoryId`: only the entries of this account or this category.
+- `accountId`, `categoryId`: only the entries of this account or this category. An entry split
+  across categories also matches the category of any of its parts.
 - `kind`: `1` for expenses only, `2` for incomes only.
 - `limit`: how many entries, 1 to 100; 50 when left out.
 - `cursor`: pass the previous page's `nextCursor` to get the next page. When `nextCursor` is
@@ -236,6 +238,7 @@ curl -H "Authorization: Bearer $API_TOKEN" \
       "memo": "Groceries for the week",
       "date": "2026-11-03",
       "tagIds": [],
+      "parts": [],
       "version": 1,
       "changeSequence": "57",
       "createdByUserId": 7,
@@ -279,6 +282,12 @@ The body:
   a coin an account may hold.
 - `accountAmount`: the same amount in the account's currency, above zero. Required when `currency`
   is not the account's; left out when it is.
+- `parts`: optional, to split the entry across categories: 2 to 20 objects `{ "categoryId": "...",
+  "amount": 700 }`, each `amount` above zero in the entry's `currency`. The amounts must add up to
+  the entry's `amount`, no category may appear twice, and the first part's `categoryId` must be the
+  entry's `categoryId`. Every part's category must be one of the group's and of the entry's kind,
+  as for `categoryId`. The server signs the amounts like the entry and shares `accountAmount`
+  across the parts in proportion to their amounts. `[]` or left out means no split.
 - `memo`: optional, up to 500 characters.
 - `date`: optional, `YYYY-MM-DD`. Left out, it is today in the household's time zone.
 - `tagIds`: optional, up to 20 ids of the group's tags. Ids the group has no tag for are ignored.
@@ -424,9 +433,12 @@ failed field's path with its code and rule.
   `limit`, the entry filters and dates, and the JSON
   body and its lengths against this page. An entry or transfer between two currencies without its
   second amount is refused here too (`fields.accountAmount` or `fields.receivedAmount`, code
-  `required`).
+  `required`). A split that does not fit is refused here too, with `fields.parts.code` set to
+  `partsCount` (not 2 to 20 parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category
+  twice), `partsSum` (the amounts do not add up to the entry's `amount`) or `partsCategory` (the
+  first part is not the entry's `categoryId`).
 - **400** `CATEGORY_KIND_MISMATCH`: The entry's `kind` differs from its category's: an expense
-  needs an expense category.
+  needs an expense category. For a part's category, `fields.parts.code` is `kindMismatch`.
 - **400** `TRANSFER_SAME_ACCOUNT`: A transfer's two accounts are the same one.
 - **400** `INVALID_CURSOR`: The cursor is not valid. Pass `nextCursor` exactly as you got it, with
   the same token and in the same group.
@@ -438,7 +450,8 @@ failed field's path with its code and rule.
 - **403** `ROLE_INSUFFICIENT`: Your role in the group cannot write. Ask an owner to make you an editor.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
 - **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
-- **404** `CATEGORY_NOT_FOUND`: No category with this id in this group.
+- **404** `CATEGORY_NOT_FOUND`: No category with this id in this group. For a part's category,
+  `fields.parts.code` is `notFound`.
 - **404** `TRANSACTION_NOT_FOUND`: No live entry with this id in this group.
 - **409** `ID_ALREADY_EXISTS`: Another record already has this id, or the record was changed after
   you created it. For a new one, make a new UUID version 7.
