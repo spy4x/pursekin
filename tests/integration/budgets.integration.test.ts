@@ -395,6 +395,62 @@ Deno.test("budgets against Postgres", async (t) => {
         })
       },
     )
+
+    await t.step(
+      "counts each part of a split entry against its own category's budget",
+      async () => {
+        const h = await household(sql)
+        const home = await h.category("Home", CategoryKind.EXPENSE)
+        const { transactions, entry } = await ledgerOf(sql, h)
+        const { transaction: plain } = await entry(
+          h.food,
+          TransactionKind.EXPENSE,
+          10000,
+          "2026-11-05",
+        )
+        await transactions.create({
+          groupId: h.groupId,
+          id: uuidV7(),
+          accountId: plain.accountId,
+          categoryId: h.food,
+          kind: TransactionKind.EXPENSE,
+          amount: 10000,
+          currency: "USD",
+          memo: "",
+          date: "2026-11-06",
+          parts: [{ categoryId: h.food, amount: 7000 }, { categoryId: home, amount: 3000 }],
+          allowance: null,
+        }, h.owner)
+        await budgets.set(at(h.groupId, h.food, { amount: 50000, currency: "USD" }), h.editor)
+        await budgets.set(at(h.groupId, home, { amount: 50000, currency: "USD" }), h.editor)
+        const handler = createBudgetMonthHandler({
+          budgets,
+          groups: {
+            roleOf: async (groupId, userId) =>
+              (await h.repository.getForMember(groupId, userId))?.role ?? null,
+          },
+          settings: { get: () => Promise.resolve({ baseCurrency: "USD" }) },
+          ledger: (groupId, currency, from, to) => transactions.ledger(groupId, currency, from, to),
+          ledgerMonths: (groupId, currency, from, to) =>
+            transactions.ledgerMonths(groupId, currency, from, to),
+          rate: () => Promise.resolve(null),
+          rateRun: () => Promise.resolve(() => Promise.resolve(null)),
+          now: () => new Date("2026-12-10T12:00:00Z"),
+        })
+
+        const { budgets: month } = await handler(
+          new BudgetMonthQuery({
+            actor: { userId: h.viewer, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
+            groupId: h.groupId,
+            month: "2026-11",
+          }),
+        )
+
+        // The plain 100 USD entry and the split one: food 100 + 70, home 30.
+        expect(month.rows.find((row) => row.categoryId === h.food)?.spending).toBe(17000)
+        expect(month.rows.find((row) => row.categoryId === home)?.spending).toBe(3000)
+      },
+    )
   })
 })
 

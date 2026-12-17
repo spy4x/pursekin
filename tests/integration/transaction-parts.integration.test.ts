@@ -5,6 +5,7 @@ import { AccountKind } from "@domain/accounts"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { RATE_SOURCES } from "@domain/money"
 import { type Transaction, TransactionKind } from "@domain/transactions"
+import { accountBalance } from "@server/accounts/account-balance.ts"
 import { readGroupChanges } from "@server/groups/group-changes.ts"
 import { transactionChanges } from "@server/transactions/transaction-changes.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
@@ -442,6 +443,141 @@ Deno.test("an entry's split parts against Postgres (#113)", async (t) => {
 
       if (answer?.status !== `changes`) throw new Error(`Expected a page, got ${answer?.status}`)
       expect((answer.upserts.transactions as Transaction[])[0].parts).toEqual(created.parts)
+    })
+
+    const month = ["2026-11-01", "2026-11-30"] as const
+    const split = (h: { food: string; home: string }, food = 70, home = 30) => [
+      { categoryId: h.food, amount: food },
+      { categoryId: h.home, amount: home },
+    ]
+    const spentOf = (ledger: Awaited<ReturnType<typeof transactions.ledger>>) =>
+      Object.fromEntries(ledger.categories.map((row) => [row.categoryId, row.spending]))
+
+    await t.step("the ledger counts an unsplit entry whole in its category", async () => {
+      const h = await household()
+      await h.create()
+
+      const ledger = await transactions.ledger(h.groupId, "USD", ...month)
+
+      expect(spentOf(ledger)).toEqual({ [h.food]: 100 })
+      expect(ledger.spending).toBe(100)
+    })
+
+    await t.step(
+      "the ledger counts an unsplit foreign entry in the account's currency",
+      async () => {
+        const h = await household("USD")
+        await rates(sql, "2026-11-05", RATE_SOURCES.fallback, { USD: "1.1", JPY: "160" })
+        await h.create({ amount: 5001, currency: "JPY" })
+
+        const ledger = await transactions.ledger(h.groupId, "USD", ...month)
+
+        expect(spentOf(ledger)).toEqual({ [h.food]: 3438 })
+      },
+    )
+
+    await t.step("the ledger counts each part of a split entry in its own category", async () => {
+      const h = await household()
+      await h.create({ parts: split(h) })
+
+      const ledger = await transactions.ledger(h.groupId, "USD", ...month)
+
+      expect(spentOf(ledger)).toEqual({ [h.food]: 70, [h.home]: 30 })
+      expect(ledger.spending).toBe(100)
+    })
+
+    await t.step(
+      "the ledger counts a foreign split by each part's account amount, adding up to the entry's",
+      async () => {
+        const h = await household("USD")
+        await rates(sql, "2026-11-05", RATE_SOURCES.fallback, { USD: "1.1", JPY: "160" })
+        await h.create({ amount: 5001, currency: "JPY", parts: split(h, 2500, 2501) })
+
+        const ledger = await transactions.ledger(h.groupId, "USD", ...month)
+
+        expect(spentOf(ledger)).toEqual({ [h.food]: 1719, [h.home]: 1719 })
+        expect(ledger.spending).toBe(3438)
+      },
+    )
+
+    await t.step(
+      "the ledger converts each part of a split in another account currency at the day's rate",
+      async () => {
+        const h = await household("USD")
+        await rates(sql, "2026-11-05", RATE_SOURCES.fallback, { USD: "1.1" })
+        await h.create({ amount: 3300, parts: split(h, 1100, 2200) })
+
+        const ledger = await transactions.ledger(h.groupId, "EUR", ...month)
+
+        expect(spentOf(ledger)).toEqual({ [h.food]: 1000, [h.home]: 2000 })
+        expect(ledger.spending).toBe(3000)
+      },
+    )
+
+    await t.step("the ledger counts a deleted split entry nowhere", async () => {
+      const h = await household()
+      const { transaction } = await h.create({ parts: split(h) })
+      await transactions.delete(
+        { groupId: h.groupId, id: transaction.id, expectedVersion: 1 },
+        h.owner,
+      )
+
+      const ledger = await transactions.ledger(h.groupId, "USD", ...month)
+
+      expect(ledger.categories).toEqual([])
+      expect(ledger.spending).toBe(0)
+    })
+
+    await t.step("the ledger counts each part of a split income as income", async () => {
+      const h = await household()
+      const bonus = await h.category("Bonus", CategoryKind.INCOME)
+      await h.create({
+        kind: TransactionKind.INCOME,
+        categoryId: h.salary,
+        parts: [{ categoryId: h.salary, amount: 60 }, { categoryId: bonus, amount: 40 }],
+      })
+
+      const ledger = await transactions.ledger(h.groupId, "USD", ...month)
+
+      expect(ledger.income).toBe(100)
+      expect(ledger.spending).toBe(0)
+    })
+
+    await t.step(
+      "the list by category shows an entry once, by its own category or a part",
+      async () => {
+        const h = await household()
+        const { transaction: both } = await h.create({ parts: split(h) })
+        const { transaction: plain } = await h.create({ categoryId: h.home })
+        const { transaction: gone } = await h.create({ parts: split(h) })
+        await transactions.delete(
+          { groupId: h.groupId, id: gone.id, expectedVersion: 1 },
+          h.owner,
+        )
+        const idsIn = async (categoryId: string) =>
+          (await transactions.list(h.groupId, { categoryId }, { limit: 50 })).transactions
+            .map((entry) => entry.id).sort()
+
+        expect(await idsIn(h.food)).toEqual([both.id])
+        expect(await idsIn(h.home)).toEqual([both.id, plain.id].sort())
+        expect(await idsIn(h.salary)).toEqual([])
+      },
+    )
+
+    await t.step("an account's balance is the same after splitting an entry", async () => {
+      const h = await household()
+      const { transaction } = await h.create()
+      const balance = async () =>
+        (await sql`SELECT ${
+          accountBalance(sql)
+        } AS balance FROM accounts WHERE id = ${h.account.id}`)[0]
+          .balance
+
+      const before = await balance()
+      await h.update(transaction.id, 1, { parts: split(h) })
+
+      expect(await balance()).toBe(before)
+      expect(before).toBe(`-100`)
     })
   })
 })

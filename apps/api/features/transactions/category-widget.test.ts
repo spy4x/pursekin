@@ -141,8 +141,10 @@ function household() {
     categoryId: string,
     kind = TransactionKind.EXPENSE,
     date = "2026-11-12",
+    parts?: { categoryId: string; amount: number }[],
   ) =>
     transactions.create({
+      parts,
       groupId: PLACES[categoryId].group,
       id: uuidV7(),
       accountId,
@@ -168,6 +170,22 @@ function household() {
 }
 
 describe(`"Where did the money go?" read`, () => {
+  it("counts each part of a split entry in its own category", async () => {
+    const h = household()
+    await h.add(eurAccount, "EUR", 10000, food, TransactionKind.EXPENSE, "2026-11-12", [
+      { categoryId: food, amount: 7000 },
+      { categoryId: rent, amount: 3000 },
+    ])
+
+    const result = await h.read()
+
+    expect(result.total).toBe(10000)
+    expect(result.top.map(({ categoryId, spending }) => [categoryId, spending])).toEqual([
+      [food, 7000],
+      [rent, 3000],
+    ])
+  })
+
   it("gives each category the ledger read's own figure for a month of EUR, USD and VND, named even when archived, each marked converted or not", async () => {
     const h = household()
     await h.add(eurAccount, "EUR", 300000, salary, TransactionKind.INCOME)

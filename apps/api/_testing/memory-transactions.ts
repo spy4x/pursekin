@@ -73,7 +73,8 @@ export class MemoryTransactionRepository implements TransactionRepository {
         entry.groupId === groupId && entry.deletedAt === null &&
         (from === undefined || entry.date >= from) && (to === undefined || entry.date <= to) &&
         (accountId === undefined || entry.accountId === accountId) &&
-        (categoryId === undefined || entry.categoryId === categoryId) &&
+        (categoryId === undefined || entry.categoryId === categoryId ||
+          entry.parts.some((part) => part.categoryId === categoryId)) &&
         (kind === undefined || entry.kind === kind) &&
         (!after || entry.date < after.date || (entry.date === after.date && entry.id < after.id))
       )
@@ -267,16 +268,22 @@ export class MemoryTransactionRepository implements TransactionRepository {
         entry.groupId === groupId && entry.deletedAt === null && entry.date >= from &&
         entry.date <= to
       )
-      .map((entry) =>
-        entry.currency === currency
-          ? { categoryId: entry.categoryId, currency, date: entry.date, amount: entry.amount }
-          : {
-            categoryId: entry.categoryId,
-            currency: this.references.accounts.get(entry.accountId)!.currency,
-            date: entry.date,
-            amount: entry.accountAmount,
-          }
-      )
+      .flatMap((entry) => {
+        const own = entry.currency === currency
+        const row = {
+          currency: own ? currency : this.references.accounts.get(entry.accountId)!.currency,
+          date: entry.date,
+        }
+        const amountOf = (of: { amount: number; accountAmount: number }) =>
+          own ? of.amount : of.accountAmount
+        return entry.parts.length > 0
+          ? entry.parts.map((part) => ({
+            ...row,
+            categoryId: part.categoryId,
+            amount: amountOf(part),
+          }))
+          : [{ ...row, categoryId: entry.categoryId, amount: amountOf(entry) }]
+      })
     const categories = [...this.references.categories]
       .filter(([, category]) => category.groupId === groupId)
       .map(([id, category]) => ({ id, kind: category.kind, parentId: category.parentId ?? null }))

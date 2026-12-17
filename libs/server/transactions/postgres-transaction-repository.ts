@@ -207,7 +207,15 @@ export class PostgresTransactionRepository implements TransactionRepository {
         ${from !== undefined ? sql`AND date >= ${from}` : sql``}
         ${to !== undefined ? sql`AND date <= ${to}` : sql``}
         ${accountId !== undefined ? sql`AND account_id = ${accountId}` : sql``}
-        ${categoryId !== undefined ? sql`AND category_id = ${categoryId}` : sql``}
+        ${
+      categoryId !== undefined
+        ? sql`AND (category_id = ${categoryId} OR EXISTS (
+          SELECT 1 FROM transaction_parts
+          WHERE transaction_parts.transaction_id = transactions.id
+            AND transaction_parts.category_id = ${categoryId}
+        ))`
+        : sql``
+    }
         ${kind !== undefined ? sql`AND kind = ${kind}` : sql``}
         ${
       page.after ? sql`AND (date, id) < (${page.after.date}::date, ${page.after.id}::uuid)` : sql``
@@ -474,7 +482,8 @@ export class PostgresTransactionRepository implements TransactionRepository {
    * The household's live entries from `from` to `to` as one {@link Ledger} in `currency`. The
    * database sums them per category, day and currency; {@link summarizeLedger} converts each sum
    * at its day's rate. An entry paid in `currency` counts its original amount, exact; any other
-   * counts what moved in its account, in the account's currency (R4).
+   * counts what moved in its account, in the account's currency (R4). A split entry counts each
+   * part in the part's own category, by the part's amount of the same kind.
    */
   async ledger(groupId: string, currency: string, from: string, to: string): Promise<Ledger> {
     const { rows, categories } = await this.ledgerRows(groupId, currency, from, to)
@@ -526,7 +535,10 @@ export class PostgresTransactionRepository implements TransactionRepository {
       : await this.rates.lookupRun(foreign, currency, from, to)
   }
 
-  /** The sums a ledger converts, per category, day and currency, and the household's categories. */
+  /**
+   * The sums a ledger converts, per category, day and currency, and the household's categories. A
+   * split entry has one row per part, in the part's category; any other entry has one row.
+   */
   private async ledgerRows(
     groupId: string,
     currency: string,
@@ -536,17 +548,21 @@ export class PostgresTransactionRepository implements TransactionRepository {
     const [rows, categories] = await Promise.all([
       this.sql<(Omit<LedgerRow, "amount"> & { amount: string })[]>`
         SELECT
-          transactions.category_id,
+          COALESCE(transaction_parts.category_id, transactions.category_id) AS category_id,
           CASE WHEN transactions.currency = ${currency} THEN transactions.currency
             ELSE accounts.currency END AS currency,
           to_char(transactions.date, 'YYYY-MM-DD') AS date,
           sum(
-            CASE WHEN transactions.currency = ${currency} THEN transactions.amount
-              ELSE transactions.account_amount END
+            CASE WHEN transactions.currency = ${currency}
+              THEN COALESCE(transaction_parts.amount, transactions.amount)
+              ELSE COALESCE(transaction_parts.account_amount, transactions.account_amount) END
           )::text AS amount
         FROM transactions
         INNER JOIN accounts
           ON accounts.id = transactions.account_id AND accounts.group_id = transactions.group_id
+        LEFT JOIN transaction_parts
+          ON transaction_parts.transaction_id = transactions.id
+          AND transaction_parts.group_id = transactions.group_id
         WHERE transactions.group_id = ${groupId} AND transactions.deleted_at IS NULL
           AND transactions.date BETWEEN ${from}::date AND ${to}::date
         GROUP BY 1, 2, 3

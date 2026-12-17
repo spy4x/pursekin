@@ -720,6 +720,25 @@ for (const [via, open] of TRANSPORTS) {
   })
 }
 
+describe("the in-memory list by category", () => {
+  it("shows a split entry once under each of its parts' categories and under no other", async () => {
+    const s = stack()
+    const home = uuidV7()
+    s.transactions.references.categories.set(home, { groupId, kind: CategoryKind.EXPENSE })
+    const split = await existing(s, {
+      amount: 1000,
+      parts: [{ categoryId: food, amount: 700 }, { categoryId: home, amount: 300 }],
+    })
+    const idsIn = async (categoryId: string) =>
+      (await s.transactions.list(groupId, { categoryId }, { limit: 50 })).transactions
+        .map((entry) => entry.id)
+
+    expect(await idsIn(food)).toEqual([split.id])
+    expect(await idsIn(home)).toEqual([split.id])
+    expect(await idsIn(salary)).toEqual([])
+  })
+})
+
 describe("the locks entries put on accounts and categories", () => {
   it("answers a locked currency, a locked kind and an account with entries as conflicts on both transports", () => {
     const answers = [
