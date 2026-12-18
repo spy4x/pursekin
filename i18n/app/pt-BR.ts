@@ -565,7 +565,7 @@ export default {
     "other": "{count} lançamentos importados",
   },
   "ImportStatement.undoTitle": {
-    "one": "Excluir o lançamento desta importação?",
+    "one": "Excluir {count} lançamento desta importação?",
     "many": "Excluir os {count} lançamentos desta importação?",
     "other": "Excluir os {count} lançamentos desta importação?",
   },
@@ -690,7 +690,7 @@ export default {
     "other": "{count} registros importados",
   },
   "ImportHistory.undoTitle": {
-    "one": "Excluir o registro desta importação?",
+    "one": "Excluir {count} registro desta importação?",
     "many": "Excluir os {count} registros desta importação?",
     "other": "Excluir os {count} registros desta importação?",
   },

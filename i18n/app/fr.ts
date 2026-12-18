@@ -587,7 +587,7 @@ export default {
     "other": "{count} opérations importées",
   },
   "ImportStatement.undoTitle": {
-    "one": "Supprimer l’opération de cet import ?",
+    "one": "Supprimer {count} opération de cet import ?",
     "many": "Supprimer les {count} opérations de cet import ?",
     "other": "Supprimer les {count} opérations de cet import ?",
   },
@@ -713,7 +713,7 @@ export default {
     "other": "{count} entrées importées",
   },
   "ImportHistory.undoTitle": {
-    "one": "Supprimer l'entrée de cet import ?",
+    "one": "Supprimer {count} entrée de cet import ?",
     "many": "Supprimer les {count} entrées de cet import ?",
     "other": "Supprimer les {count} entrées de cet import ?",
   },
