@@ -2264,7 +2264,8 @@ CREATE TABLE account_positions (
     created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted_at TIMESTAMPTZ(3),
-    FOREIGN KEY (group_id, account_id) REFERENCES accounts (group_id, id) ON DELETE CASCADE,
+    CONSTRAINT account_positions_account_fkey FOREIGN KEY (group_id, account_id)
+        REFERENCES accounts (group_id, id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
     CONSTRAINT account_positions_ticker_check CHECK (ticker ~ '^[A-Z0-9][A-Z0-9.\-]{0,15}$'),
     CONSTRAINT account_positions_exchange_check
         CHECK (exchange ~ '^[A-Z0-9][A-Z0-9 ._\-]{0,31}$'),

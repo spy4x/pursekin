@@ -1177,6 +1177,7 @@ describe("the public website", () => {
         `Categories, monthly budgets and recurring transactions`,
         `Savings goals: the name, the target, the amount saved so far, the currency, the target`,
         `Investment positions: the ticker, the exchange, the quantity, the currency, the average`,
+        `A deleted position is kept until its account is removed for good or its household`,
         `A bank statement you upload, until its import is saved or fails`,
         `your Telegram account&#39;s id`,
         `Stripe&#39;s customer and subscription numbers`,

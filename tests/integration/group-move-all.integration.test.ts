@@ -383,6 +383,38 @@ async function goalsOf(sql: postgres.Sql, groupId: string) {
   ]
 }
 
+/** A position of `accountId` written straight to the table. */
+async function insertPosition(
+  sql: postgres.Sql,
+  groupId: string,
+  accountId: string,
+  ticker: string,
+  userId: number,
+  { deleted = false } = {},
+): Promise<string> {
+  const id = uuidV7()
+  await sql`
+    INSERT INTO account_positions (id, group_id, account_id, ticker, quantity, currency,
+      change_sequence, created_by_user_id, updated_by_user_id, deleted_at)
+    VALUES (${id}, ${groupId}, ${accountId}, ${ticker}, 1.5, 'USD', 1, ${userId}, ${userId},
+      ${deleted ? sql`now()` : null})
+  `
+  return id
+}
+
+/** The positions of `groupId`, by id, with whether each is deleted, its version and its stamp. */
+async function positionsOf(sql: postgres.Sql, groupId: string) {
+  return [
+    ...await sql<
+      { id: string; groupId: string; deleted: boolean; version: number; changeSequence: string }[]
+    >`
+      SELECT id, group_id, deleted_at IS NOT NULL AS deleted, version,
+        change_sequence::text AS change_sequence
+      FROM account_positions WHERE group_id = ${groupId} ORDER BY id
+    `,
+  ]
+}
+
 /** Every import's group, by import id. */
 async function importGroups(sql: postgres.Sql): Promise<Map<string, string>> {
   const rows = await sql<{ id: string; groupId: string }[]>`SELECT id, group_id FROM imports`
@@ -703,6 +735,7 @@ Deno.test("moving all of a group's data", async (t) => {
             budgets: 0,
             budgetMoves: 0,
             goals: 0,
+            positions: 0,
             payeeMemory: 0,
             statementFormats: 0,
             transactionTags: 0,
@@ -783,6 +816,32 @@ Deno.test("moving all of a group's data", async (t) => {
           targetDate: "2027-06-30",
           updatedByUserId: editor,
         })
+      },
+    )
+
+    await t.step(
+      "the registered aggregates move the positions of a live investment account, live and deleted, and leave a deleted account's behind",
+      async () => {
+        const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+        const { editor, from, to } = await seed(sql, [])
+        const broker = await insertAccount(sql, from, "Broker", editor)
+        const closed = await insertAccount(sql, from, "Closed", editor, { deleted: true })
+        await sql`UPDATE accounts SET kind = 8 WHERE id IN (${broker}, ${closed})`
+        const held = await insertPosition(sql, from, broker, "VWRL", editor)
+        const sold = await insertPosition(sql, from, broker, "AAPL", editor, { deleted: true })
+        const old = await insertPosition(sql, from, closed, "MSFT", editor)
+        const stampedWith = await sequenceOf(sql, to)
+
+        const result = await app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)
+
+        expect(result).toMatchObject({ counts: { positions: 1 } })
+        expect(await positionsOf(sql, from)).toEqual([
+          { id: old, groupId: from, deleted: false, version: 1, changeSequence: "1" },
+        ])
+        expect(await positionsOf(sql, to)).toEqual([
+          { id: sold, groupId: to, deleted: true, version: 1, changeSequence: "1" },
+          { id: held, groupId: to, deleted: false, version: 2, changeSequence: `${stampedWith}` },
+        ].sort((a, b) => a.id.localeCompare(b.id)))
       },
     )
 
@@ -1610,6 +1669,7 @@ Deno.test("moving all of a group's data", async (t) => {
             budgets: 0,
             budgetMoves: 0,
             goals: 0,
+            positions: 0,
             payeeMemory: 0,
             statementFormats: 0,
             imports: 0,

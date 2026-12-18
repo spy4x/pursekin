@@ -168,7 +168,8 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>
           Investment positions: the ticker, the exchange, the quantity, the currency, the average
-          cost and who added it.
+          cost and who added it. A deleted position is kept until its account is removed for good or
+          its household is deleted.
         </li>
       </ul>
       <h3 class={GROUP}>Imports</h3>
