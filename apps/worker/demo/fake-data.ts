@@ -1441,8 +1441,9 @@ export const DEMO_MOVE = { from: `Food`, to: `Housing`, amount: 100_00, currency
 /**
  * `group` with monthly limits from the current month in its time zone: {@link DEMO_NEAR}'s at
  * about 90 % of what it spent this month, {@link DEMO_OVER}'s at about 80 % (spending at 125 %),
- * both in their one account's currency so no rate moves them, and Food's {@link FOOD_LIMIT}. Each
- * limit is a whole euro or dollar: rounded up near, down over. A category with no entry this
+ * both in their one account's currency, and Food's {@link FOOD_LIMIT}. A euro split part counts in
+ * Eating out at its face value, unconverted. Each limit is a whole euro or dollar: rounded up
+ * near, down over. A category with no entry this
  * month (just after the 1st, or a young household) gets one, written between the month's start
  * and now and after its account was made, so both bars always have spending. Every draw happens
  * either way, so the month changes no other group's rows.

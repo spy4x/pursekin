@@ -870,7 +870,7 @@ Deno.test("every demo household on limits has one limit near, one over and the r
       expect(bands.get(DEMO_OVER.category)).toBe(BudgetBand.RED)
       const limit = group.budgets.find((budget) => budget.category === DEMO_OVER.category)!.amount
       const share = (await spendingOf(group, now)).get(DEMO_OVER.category)! / limit * 100
-      // About 125 %, a little more when Eating out has entries in other accounts, never the
+      // About 125 %, up to 185.5 % when a small limit is rounded down to whole dollars, never the
       // split bill's part on top (it once reached 1,761 %).
       expect(share).toBeGreaterThanOrEqual(120)
       expect(share).toBeLessThanOrEqual(190)
