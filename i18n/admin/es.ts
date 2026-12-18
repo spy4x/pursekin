@@ -2461,6 +2461,7 @@ export default {
   "AdminAccounts.kindCard": "Tarjeta",
   "AdminAccounts.kindCash": "Efectivo",
   "AdminAccounts.kindCrypto": "Cripto",
+  "AdminAccounts.kindInvestment": "Inversión",
   "AdminAccounts.kindLiability": "Deuda",
   "AdminAccounts.kindSavings": "Ahorros",
   "AdminAccounts.loading": "Cargando las cifras",

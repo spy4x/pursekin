@@ -25,6 +25,7 @@ const KIND_NAMES: Record<AccountKind, string> = {
   [AccountKind.ASSET]: `AdminAccounts.kindAsset`,
   [AccountKind.LIABILITY]: `AdminAccounts.kindLiability`,
   [AccountKind.CRYPTO]: `AdminAccounts.kindCrypto`,
+  [AccountKind.INVESTMENT]: `AdminAccounts.kindInvestment`,
 }
 
 export interface AdminAccountsScreenProps {

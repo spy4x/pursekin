@@ -1176,6 +1176,7 @@ describe("the public website", () => {
         `Every transfer between your accounts: the two accounts, the amount sent and the amount`,
         `Categories, monthly budgets and recurring transactions`,
         `Savings goals: the name, the target, the amount saved so far, the currency, the target`,
+        `Investment positions: the ticker, the exchange, the quantity, the currency, the average`,
         `A bank statement you upload, until its import is saved or fails`,
         `your Telegram account&#39;s id`,
         `Stripe&#39;s customer and subscription numbers`,

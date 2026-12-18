@@ -312,6 +312,10 @@ export default {
   "Reason.BUDGET_OVER_PARENT": "This limit is more than its parent category's limit leaves for it.",
   "Reason.GOAL_LIMIT_REACHED": "This household can't have any more goals. Delete one first.",
   "Reason.GOAL_NOT_FOUND": "This goal no longer exists.",
+  "Reason.POSITION_ACCOUNT_INVALID": "Positions can only be held in a live investment account.",
+  "Reason.POSITION_DUPLICATE": "This account already holds this ticker on this exchange.",
+  "Reason.POSITION_LIMIT_REACHED": "This account can't hold any more positions. Delete one first.",
+  "Reason.POSITION_NOT_FOUND": "This position no longer exists.",
   "Reason.BUDGET_UNDER_CHILDREN": "This limit is less than its subcategories' limits add up to.",
   "Reason.CATEGORY_ARCHIVED": "This category is archived. Unarchive it to set a budget.",
 } satisfies Catalog

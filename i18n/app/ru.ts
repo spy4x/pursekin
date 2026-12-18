@@ -2910,6 +2910,7 @@ export default {
   "AccountKinds.card": "Карта",
   "AccountKinds.cash": "Наличные",
   "AccountKinds.crypto": "Криптовалюта",
+  "AccountKinds.investment": "Инвестиции",
   "AccountKinds.liability": "Долг",
   "AccountKinds.savings": "Накопления",
   "AccountMessages.change": "Не удалось изменить счёт.",

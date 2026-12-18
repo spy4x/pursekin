@@ -26,6 +26,7 @@ import { ImportError } from "@domain/imports"
 import { TransferError, TransferVersionConflictError } from "@domain/transfers"
 import { BudgetBoundError, BudgetError, BudgetVersionConflictError } from "@domain/budgets"
 import { GoalError, GoalVersionConflictError } from "@domain/goals"
+import { PositionError, PositionVersionConflictError } from "@domain/positions"
 import { RecurringRuleError, RecurringRuleVersionConflictError } from "@domain/recurring"
 import { HouseholdError, HouseholdVersionConflictError } from "@domain/money"
 import { InsightError } from "@domain/insights"
@@ -158,6 +159,15 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
       ? { code: error.code, currentVersion: error.currentVersion }
       : { code: error.code }
     return new RealtimeRequestError(GOAL_ERROR_CODES[error.code], error.message, details, {
+      reason: error.code,
+      fields: error.fields,
+    })
+  }
+  if (error instanceof PositionError) {
+    const details = error instanceof PositionVersionConflictError
+      ? { code: error.code, currentVersion: error.currentVersion }
+      : { code: error.code }
+    return new RealtimeRequestError(POSITION_ERROR_CODES[error.code], error.message, details, {
       reason: error.code,
       fields: error.fields,
     })
@@ -475,6 +485,21 @@ const BUDGET_ERROR_CODES: Record<
   GROUP_NOT_FOUND: "not_found",
   ID_ALREADY_EXISTS: "conflict",
   INVALID_REQUEST: "bad_request",
+  ROLE_INSUFFICIENT: "forbidden",
+  VERSION_CONFLICT: "conflict",
+}
+
+const POSITION_ERROR_CODES: Record<
+  PositionError["code"],
+  "bad_request" | "forbidden" | "not_found" | "conflict"
+> = {
+  GROUP_NOT_FOUND: "not_found",
+  ID_ALREADY_EXISTS: "conflict",
+  INVALID_REQUEST: "bad_request",
+  POSITION_ACCOUNT_INVALID: "conflict",
+  POSITION_DUPLICATE: "conflict",
+  POSITION_LIMIT_REACHED: "conflict",
+  POSITION_NOT_FOUND: "not_found",
   ROLE_INSUFFICIENT: "forbidden",
   VERSION_CONFLICT: "conflict",
 }

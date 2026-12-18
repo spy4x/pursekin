@@ -2243,6 +2243,7 @@ export default {
   "AdminAccounts.kindCard": "カード",
   "AdminAccounts.kindCash": "現金",
   "AdminAccounts.kindCrypto": "暗号資産",
+  "AdminAccounts.kindInvestment": "投資",
   "AdminAccounts.kindLiability": "負債",
   "AdminAccounts.kindSavings": "貯蓄",
   "AdminAccounts.loading": "件数を読み込んでいます",

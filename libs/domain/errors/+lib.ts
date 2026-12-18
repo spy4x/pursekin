@@ -39,6 +39,7 @@ import type { TransactionErrorCode } from "@domain/transactions"
 import type { TransferErrorCode } from "@domain/transfers"
 import type { BudgetErrorCode } from "@domain/budgets"
 import type { GoalErrorCode } from "@domain/goals"
+import type { PositionErrorCode } from "@domain/positions"
 import type { RecurringRuleErrorCode } from "@domain/recurring"
 
 /** The closed list of error codes, the same on every transport. */
@@ -114,6 +115,7 @@ export type ErrorReason =
   | TransferErrorCode
   | BudgetErrorCode
   | GoalErrorCode
+  | PositionErrorCode
   | RecurringRuleErrorCode
 
 /** The arktype type of every error body the API sends. Nothing else may ride in it. */

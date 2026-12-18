@@ -335,6 +335,11 @@ export default {
     "Este límite supera lo que deja el límite de su categoría principal.",
   "Reason.GOAL_LIMIT_REACHED": "Este hogar no admite más metas. Elimina una primero.",
   "Reason.GOAL_NOT_FOUND": "Esta meta ya no existe.",
+  "Reason.POSITION_ACCOUNT_INVALID":
+    "Las posiciones solo pueden estar en una cuenta de inversión activa.",
+  "Reason.POSITION_DUPLICATE": "Esta cuenta ya tiene este símbolo en este mercado.",
+  "Reason.POSITION_LIMIT_REACHED": "Esta cuenta no admite más posiciones. Elimina una primero.",
+  "Reason.POSITION_NOT_FOUND": "Esta posición ya no existe.",
   "Reason.BUDGET_UNDER_CHILDREN":
     "Este límite es menor que la suma de los límites de sus subcategorías.",
   "Reason.CATEGORY_ARCHIVED":

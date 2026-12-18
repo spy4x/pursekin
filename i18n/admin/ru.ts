@@ -2533,6 +2533,7 @@ export default {
   "AdminAccounts.kindCard": "Карта",
   "AdminAccounts.kindCash": "Наличные",
   "AdminAccounts.kindCrypto": "Криптовалюта",
+  "AdminAccounts.kindInvestment": "Инвестиции",
   "AdminAccounts.kindLiability": "Долг",
   "AdminAccounts.kindSavings": "Накопления",
   "AdminAccounts.loading": "Загружаем цифры",

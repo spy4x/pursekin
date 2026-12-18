@@ -22,6 +22,7 @@ const KIND_WORDS: Record<AccountKind, string> = {
   [AccountKind.ASSET]: "AccountKinds.asset",
   [AccountKind.LIABILITY]: "AccountKinds.liability",
   [AccountKind.CRYPTO]: "AccountKinds.crypto",
+  [AccountKind.INVESTMENT]: "AccountKinds.investment",
 }
 
 /** A row of `accounts.csv`: what a person reads, in their words. */

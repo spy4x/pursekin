@@ -2318,6 +2318,7 @@ export default {
   "AccountWidgets.link": "See all accounts",
   "AccountKinds.cash": "Cash",
   "AccountKinds.crypto": "Crypto",
+  "AccountKinds.investment": "Investment",
   "AccountKinds.bank": "Bank",
   "AccountKinds.card": "Card",
   "AccountKinds.savings": "Savings",

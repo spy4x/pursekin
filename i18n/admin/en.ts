@@ -1415,6 +1415,7 @@ export default {
   },
   "AdminAccounts.kindCash": "Cash",
   "AdminAccounts.kindCrypto": "Crypto",
+  "AdminAccounts.kindInvestment": "Investment",
   "AdminAccounts.kindBank": "Bank",
   "AdminAccounts.kindCard": "Card",
   "AdminAccounts.kindSavings": "Savings",

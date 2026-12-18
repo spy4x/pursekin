@@ -2638,6 +2638,7 @@ export default {
   "AdminAccounts.kindCard": "بطاقة",
   "AdminAccounts.kindCash": "نقد",
   "AdminAccounts.kindCrypto": "عملات مشفّرة",
+  "AdminAccounts.kindInvestment": "استثمار",
   "AdminAccounts.kindLiability": "دَين",
   "AdminAccounts.kindSavings": "مدخرات",
   "AdminAccounts.loading": "جارٍ تحميل الأعداد",
