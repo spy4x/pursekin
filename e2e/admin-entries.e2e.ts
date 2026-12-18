@@ -62,7 +62,7 @@ test.describe(`the admin app's entries`, () => {
       await ops.locator(`[data-e2e=auth-form-submit]`).click()
       await expect(ops.locator(`[data-e2e=admin-dashboard-title]`)).toBeVisible()
       await ops.getByRole(`navigation`, { name: `Admin sections` })
-        .getByRole(`link`, { name: `Entries` }).click()
+        .getByRole(`link`, { name: `Entries`, exact: true }).click()
       await expect(ops.locator(`[data-e2e=admin-entries-title]`)).toBeVisible()
 
       // The stack is shared with other specs, so the household's own row says how many it has.
