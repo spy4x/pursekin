@@ -3021,6 +3021,7 @@ export default {
   "AccountKinds.card": "بطاقة",
   "AccountKinds.cash": "نقد",
   "AccountKinds.crypto": "عملات مشفّرة",
+  "AccountKinds.investment": "استثمار",
   "AccountKinds.liability": "دَين",
   "AccountKinds.savings": "مدخرات",
   "AccountMessages.change": "تعذّر تغيير الحساب.",

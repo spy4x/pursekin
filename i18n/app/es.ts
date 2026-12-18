@@ -2805,6 +2805,7 @@ export default {
   "AccountKinds.card": "Tarjeta",
   "AccountKinds.cash": "Efectivo",
   "AccountKinds.crypto": "Cripto",
+  "AccountKinds.investment": "Inversión",
   "AccountKinds.liability": "Deuda",
   "AccountKinds.savings": "Ahorros",
   "AccountMessages.change": "No se pudo cambiar la cuenta.",

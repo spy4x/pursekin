@@ -2266,6 +2266,7 @@ export default {
   "AccountKinds.card": "卡",
   "AccountKinds.cash": "现金",
   "AccountKinds.crypto": "加密货币",
+  "AccountKinds.investment": "投资",
   "AccountKinds.liability": "负债",
   "AccountKinds.savings": "储蓄",
   "AccountMessages.change": "无法更改账户。",

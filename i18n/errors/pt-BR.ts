@@ -328,6 +328,10 @@ export default {
   "Reason.BUDGET_OVER_PARENT": "Este limite passa do que o limite da categoria principal deixa.",
   "Reason.GOAL_LIMIT_REACHED": "Esta casa não pode ter mais metas. Exclua uma antes.",
   "Reason.GOAL_NOT_FOUND": "Esta meta não existe mais.",
+  "Reason.POSITION_ACCOUNT_INVALID": "Posições só podem ficar em uma conta de investimento ativa.",
+  "Reason.POSITION_DUPLICATE": "Esta conta já tem este código nesta bolsa.",
+  "Reason.POSITION_LIMIT_REACHED": "Esta conta não comporta mais posições. Exclua uma primeiro.",
+  "Reason.POSITION_NOT_FOUND": "Esta posição não existe mais.",
   "Reason.BUDGET_UNDER_CHILDREN": "Este limite é menor que a soma dos limites das subcategorias.",
   "Reason.CATEGORY_ARCHIVED":
     "Esta categoria está arquivada. Desarquive-a para definir um orçamento.",

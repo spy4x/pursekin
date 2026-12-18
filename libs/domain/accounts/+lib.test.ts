@@ -112,11 +112,11 @@ describe("parsing an account request", () => {
     }
   })
 
-  it("takes the seven kinds and refuses any other number", () => {
-    for (const kind of [1, 2, 3, 4, 5, 6, 7]) {
+  it("takes the eight kinds and refuses any other number", () => {
+    for (const kind of [1, 2, 3, 4, 5, 6, 7, 8]) {
       expect(parseAccountRequest(accountCreatePayloadSchema, { ...base, kind }).kind).toBe(kind)
     }
-    for (const kind of [0, 8, 1.5, "bank"]) {
+    for (const kind of [0, 9, 1.5, "bank"]) {
       expect(() => parseAccountRequest(accountCreatePayloadSchema, { ...base, kind })).toThrow(
         "kind",
       )

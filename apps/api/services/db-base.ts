@@ -38,6 +38,8 @@ import { PostgresBudgetRepository } from "@server/budgets/postgres-budget-reposi
 import { budgetMovable, budgetMoveMovable } from "@server/budgets/budget-movable.ts"
 import { budgetPortables } from "@server/budgets/budget-portable.ts"
 import { PostgresGoalRepository } from "@server/goals/postgres-goal-repository.ts"
+import { positionMovable } from "@server/positions/position-movable.ts"
+import { PostgresPositionRepository } from "@server/positions/postgres-position-repository.ts"
 import { goalChanges } from "@server/goals/goal-changes.ts"
 import { goalMovable } from "@server/goals/goal-movable.ts"
 import { goalPortable } from "@server/goals/goal-portable.ts"
@@ -129,6 +131,7 @@ export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
   budgetMovable,
   budgetMoveMovable,
   goalMovable,
+  positionMovable,
   payeeMemoryMovable,
   statementFormatMovable,
   accountMovable,
@@ -351,6 +354,11 @@ export class AppDbBase extends DbServiceBase {
   /** The savings goals. Built per access, like `note`. */
   get goal(): PostgresGoalRepository {
     return new PostgresGoalRepository(this.sql)
+  }
+
+  /** The positions of investment accounts. Built per access, like `note`. */
+  get position(): PostgresPositionRepository {
+    return new PostgresPositionRepository(this.sql)
   }
 
   /** A household's main currency. Built per access, like `note`. */

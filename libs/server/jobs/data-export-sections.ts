@@ -44,6 +44,7 @@ const ACCOUNT_KIND_WORDS: Record<AccountKind, string> = {
   [AccountKind.ASSET]: `asset`,
   [AccountKind.LIABILITY]: `liability`,
   [AccountKind.CRYPTO]: `crypto`,
+  [AccountKind.INVESTMENT]: `investment`,
 }
 
 /** Groups the person belongs to now: the only groups whose notes and tags the export reads. */
@@ -414,6 +415,31 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
         saved_amount::text AS saved_amount, currency,
         to_char(target_date, 'YYYY-MM-DD') AS target_date, created_at, updated_at, deleted_at
       FROM goals
+      WHERE created_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, id`,
+  },
+  {
+    // The investment positions the person created, in households they still belong to, deleted
+    // ones waiting to be purged included: the quantity as decimal text and the average cost in
+    // `currency`'s smallest unit as decimal text, empty for none.
+    name: `finance_positions`,
+    columns: [
+      `id`,
+      `groupId`,
+      `accountId`,
+      `ticker`,
+      `exchange`,
+      `quantity`,
+      `currency`,
+      `averageCost`,
+      `createdAt`,
+      `updatedAt`,
+      `deletedAt`,
+    ],
+    rows: (sql, userId) =>
+      sql`SELECT id, group_id, account_id, ticker, exchange, quantity::text AS quantity, currency,
+        average_cost::text AS average_cost, created_at, updated_at, deleted_at
+      FROM account_positions
       WHERE created_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
       ORDER BY created_at, id`,
   },

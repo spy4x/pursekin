@@ -36,6 +36,7 @@ const KIND_ICONS = {
   [AccountKind.ASSET]: ICONS["briefcase"].Icon,
   [AccountKind.LIABILITY]: ICONS["hand-coins"].Icon,
   [AccountKind.CRYPTO]: ICONS["wallet"].Icon,
+  [AccountKind.INVESTMENT]: ICONS["trending-up"].Icon,
 } as const
 
 /** The `app` catalog key of each kind's name. */
@@ -47,6 +48,7 @@ const KIND_KEYS = {
   [AccountKind.ASSET]: `AccountKinds.asset`,
   [AccountKind.LIABILITY]: `AccountKinds.liability`,
   [AccountKind.CRYPTO]: `AccountKinds.crypto`,
+  [AccountKind.INVESTMENT]: `AccountKinds.investment`,
 } as const
 
 /** The kind's name in `t`'s language: "Cash", "Bank". */

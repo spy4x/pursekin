@@ -1665,7 +1665,7 @@ CREATE TABLE accounts (
     value_set_on DATE,
     CONSTRAINT accounts_group_id_id_key UNIQUE (group_id, id),
     CONSTRAINT accounts_name_check CHECK (length(btrim(name)) BETWEEN 1 AND 60),
-    CONSTRAINT accounts_kind_check CHECK (kind BETWEEN 1 AND 7),
+    CONSTRAINT accounts_kind_check CHECK (kind BETWEEN 1 AND 8),
     -- Kind 7 is crypto: it holds a listed coin (2026_12_16_0006_crypto_accounts.sql), and only it may.
     CONSTRAINT accounts_currency_check CHECK (
         CASE WHEN kind = 7 THEN currency IN ('BTC', 'ETH')
@@ -2255,6 +2255,48 @@ CREATE INDEX idx_goals_group_live ON goals (group_id) WHERE deleted_at IS NULL;
 CREATE INDEX idx_goals_group_change_sequence ON goals (group_id, change_sequence);
 CREATE INDEX idx_goals_created_by ON goals (created_by_user_id);
 CREATE INDEX idx_goals_updated_by ON goals (updated_by_user_id);
+
+-- Positions held in an investment account, kind 8 (migration
+-- 2027_01_10_0019_investment_positions.sql explains each column).
+CREATE TABLE account_positions (
+    id UUID PRIMARY KEY,
+    group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    account_id UUID NOT NULL,
+    ticker TEXT NOT NULL,
+    exchange TEXT,
+    quantity NUMERIC(20,8) NOT NULL,
+    currency TEXT NOT NULL,
+    average_cost BIGINT,
+    version INT4 DEFAULT 1 NOT NULL,
+    change_sequence BIGINT NOT NULL,
+    created_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
+    updated_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMPTZ(3),
+    CONSTRAINT account_positions_account_fkey FOREIGN KEY (group_id, account_id)
+        REFERENCES accounts (group_id, id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+    CONSTRAINT account_positions_ticker_check CHECK (ticker ~ '^[A-Z0-9][A-Z0-9.\-]{0,15}$'),
+    CONSTRAINT account_positions_exchange_check
+        CHECK (exchange ~ '^[A-Z0-9][A-Z0-9 ._\-]{0,31}$'),
+    CONSTRAINT account_positions_quantity_check CHECK (quantity > 0),
+    CONSTRAINT account_positions_currency_check CHECK (currency ~ '^[A-Z]{3}$'),
+    CONSTRAINT account_positions_average_cost_check
+        CHECK (average_cost BETWEEN 0 AND 9007199254740991),
+    CONSTRAINT account_positions_version_check CHECK (version >= 1),
+    CONSTRAINT account_positions_change_sequence_check CHECK (change_sequence >= 1)
+);
+
+-- One live row per holding.
+CREATE UNIQUE INDEX idx_account_positions_holding
+    ON account_positions (account_id, ticker, COALESCE(exchange, '')) WHERE deleted_at IS NULL;
+-- The list: an account's live positions.
+CREATE INDEX idx_account_positions_account_live ON account_positions (account_id)
+    WHERE deleted_at IS NULL;
+CREATE INDEX idx_account_positions_group_change_sequence
+    ON account_positions (group_id, change_sequence);
+CREATE INDEX idx_account_positions_created_by ON account_positions (created_by_user_id);
+CREATE INDEX idx_account_positions_updated_by ON account_positions (updated_by_user_id);
 
 -- #111: the AI review's monthly count of each household (2027_01_03_0001_ai_review.sql). A review
 -- is counted before its call and never given back; the server's total for a month sums its rows.

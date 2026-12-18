@@ -313,6 +313,11 @@ export default {
   "Reason.GOAL_LIMIT_REACHED":
     "この世帯にはこれ以上目標を追加できません。先に1つ削除してください。",
   "Reason.GOAL_NOT_FOUND": "この目標はもう存在しません。",
+  "Reason.POSITION_ACCOUNT_INVALID": "ポジションは有効な投資口座にのみ保有できます。",
+  "Reason.POSITION_DUPLICATE": "この口座はすでにこの取引所の同じ銘柄コードを保有しています。",
+  "Reason.POSITION_LIMIT_REACHED":
+    "この口座にはこれ以上ポジションを追加できません。先にひとつ削除してください。",
+  "Reason.POSITION_NOT_FOUND": "このポジションはもう存在しません。",
   "Reason.BUDGET_UNDER_CHILDREN": "この上限は、サブカテゴリーの上限の合計を下回っています。",
   "Reason.CATEGORY_ARCHIVED":
     "このカテゴリーはアーカイブ済みです。予算を設定するには、アーカイブを解除してください。",

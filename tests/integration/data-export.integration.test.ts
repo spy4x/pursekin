@@ -273,6 +273,7 @@ Deno.test("data export: names every account kind by its own word and gives the d
       [AccountKind.ASSET]: `asset`,
       [AccountKind.LIABILITY]: `liability`,
       [AccountKind.CRYPTO]: `crypto`,
+      [AccountKind.INVESTMENT]: `investment`,
     }
     for (const kind of ACCOUNT_KINDS) {
       await sql`
@@ -757,6 +758,73 @@ Deno.test("data export: lists the goals the person created, deleted ones include
     expect(everything).not.toContain(`Former household's goal`)
     expect(files[`finance_goals.csv`].split(`\r\n`)[0]).toBe(
       `﻿id,groupId,name,targetAmount,savedAmount,currency,targetDate,createdAt,updatedAt,deletedAt`,
+    )
+  })
+})
+
+Deno.test("data export: lists the positions the person created, deleted ones included, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const left = uuidV7()
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    const broker = async (inGroup: string, userId: number) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO accounts (
+          id, group_id, name, kind, currency, starting_balance, change_sequence, created_by_user_id
+        ) VALUES (${id}, ${inGroup}, 'Broker', 8, 'USD', 0, 1, ${userId})
+      `
+      return id
+    }
+    const position = async (
+      inGroup: string,
+      accountId: string,
+      userId: number,
+      ticker: string,
+      deleted = false,
+    ) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO account_positions (id, group_id, account_id, ticker, exchange, quantity,
+          currency, average_cost, change_sequence, created_by_user_id, deleted_at)
+        VALUES (${id}, ${inGroup}, ${accountId}, ${ticker}, 'XNAS', 12.5, 'USD', 18950, 1,
+          ${userId}, ${deleted ? new Date() : null})
+      `
+      return id
+    }
+    const account = await broker(groupId, owner)
+    const mine = await position(groupId, account, editor, `MSFT`)
+    const binned = await position(groupId, account, editor, `AAPL`, true)
+    await position(groupId, account, owner, `OWNERS`)
+    await position(left, await broker(left, owner), editor, `FORMER`)
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const rows: { id: string }[] = JSON.parse(files[`data.json`]).sections.finance_positions
+    expect(rows.map((row) => row.id).sort()).toEqual([mine, binned].sort())
+    expect(rows.find((row) => row.id === mine)).toEqual({
+      id: mine,
+      groupId,
+      accountId: account,
+      ticker: `MSFT`,
+      exchange: `XNAS`,
+      quantity: `12.50000000`,
+      currency: `USD`,
+      averageCost: `18950`,
+      createdAt: expect.stringMatching(/^\d{4}-/),
+      updatedAt: expect.stringMatching(/^\d{4}-/),
+      deletedAt: null,
+    })
+    expect(rows.find((row) => row.id === binned)).toMatchObject({
+      deletedAt: expect.stringMatching(/^\d{4}-/),
+    })
+    const everything = Object.values(files).join(`\n`)
+    expect(everything).not.toContain(`OWNERS`)
+    expect(everything).not.toContain(`FORMER`)
+    expect(files[`finance_positions.csv`].split(`\r\n`)[0]).toBe(
+      `﻿id,groupId,accountId,ticker,exchange,quantity,currency,averageCost,createdAt,updatedAt,deletedAt`,
     )
   })
 })

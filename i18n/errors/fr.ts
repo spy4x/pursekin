@@ -349,6 +349,12 @@ export default {
   "Reason.GOAL_LIMIT_REACHED":
     "Ce foyer ne peut pas avoir plus d’objectifs. Supprimez-en un d’abord.",
   "Reason.GOAL_NOT_FOUND": "Cet objectif n’existe plus.",
+  "Reason.POSITION_ACCOUNT_INVALID":
+    "Une position ne peut être détenue que dans un compte d’investissement actif.",
+  "Reason.POSITION_DUPLICATE": "Ce compte détient déjà ce symbole sur cette place de marché.",
+  "Reason.POSITION_LIMIT_REACHED":
+    "Ce compte ne peut pas contenir plus de positions. Supprimez-en une d’abord.",
+  "Reason.POSITION_NOT_FOUND": "Cette position n’existe plus.",
   "Reason.BUDGET_UNDER_CHILDREN":
     "Ce plafond est inférieur à la somme des plafonds de ses sous-catégories.",
   "Reason.CATEGORY_ARCHIVED": "Cette catégorie est archivée. Désarchivez-la pour fixer un budget.",

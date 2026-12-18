@@ -16,6 +16,7 @@ import { createTransactionOperations } from "../features/transactions/operations
 import { createTransferOperations } from "../features/transfers/operations.ts"
 import { createBudgetOperations } from "../features/budgets/operations.ts"
 import { createGoalOperations } from "../features/goals/operations.ts"
+import { createPositionOperations } from "../features/positions/operations.ts"
 import { createHouseholdOperations } from "../features/household/operations.ts"
 import { createInsightsOperations } from "../features/insights/operations.ts"
 import { createStatementAiOperations } from "../features/statement-ai/operations.ts"
@@ -177,6 +178,12 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
     widget: (query) => queryBus.execute(query),
   }),
   ...createGoalOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    delete: (command) => commandBus.execute(command),
+    list: (query) => queryBus.execute(query),
+  }),
+  ...createPositionOperations({
     create: (command) => commandBus.execute(command),
     update: (command) => commandBus.execute(command),
     delete: (command) => commandBus.execute(command),

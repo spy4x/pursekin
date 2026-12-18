@@ -345,6 +345,12 @@ export default {
   "Reason.GOAL_LIMIT_REACHED":
     "Dieser Haushalt kann keine weiteren Ziele haben. Lösche zuerst eins.",
   "Reason.GOAL_NOT_FOUND": "Dieses Ziel gibt es nicht mehr.",
+  "Reason.POSITION_ACCOUNT_INVALID":
+    "Positionen lassen sich nur in einem aktiven Anlagekonto führen.",
+  "Reason.POSITION_DUPLICATE": "Dieses Konto hält diesen Ticker an dieser Börse bereits.",
+  "Reason.POSITION_LIMIT_REACHED":
+    "Dieses Konto kann keine weiteren Positionen halten. Lösche zuerst eine.",
+  "Reason.POSITION_NOT_FOUND": "Diese Position gibt es nicht mehr.",
   "Reason.BUDGET_UNDER_CHILDREN":
     "Dieses Limit ist niedriger als die Summe der Limits ihrer Unterkategorien.",
   "Reason.CATEGORY_ARCHIVED":

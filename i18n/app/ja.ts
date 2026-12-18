@@ -2483,6 +2483,7 @@ export default {
   "AccountKinds.card": "カード",
   "AccountKinds.cash": "現金",
   "AccountKinds.crypto": "暗号資産",
+  "AccountKinds.investment": "投資",
   "AccountKinds.liability": "負債",
   "AccountKinds.savings": "貯蓄",
   "AccountMessages.change": "口座を変更できませんでした。",

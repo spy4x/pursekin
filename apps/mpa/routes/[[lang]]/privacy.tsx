@@ -166,6 +166,11 @@ export default define.page(function Privacy({ state }) {
           Savings goals: the name, the target, the amount saved so far, the currency, the target
           date and who added it. A deleted goal is kept until its household is deleted.
         </li>
+        <li>
+          Investment positions: the ticker, the exchange, the quantity, the currency, the average
+          cost and who added it. A deleted position is kept until its account is removed for good or
+          its household is deleted.
+        </li>
       </ul>
       <h3 class={GROUP}>Imports</h3>
       <ul>

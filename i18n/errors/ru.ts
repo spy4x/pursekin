@@ -341,6 +341,12 @@ export default {
   "Reason.BUDGET_OVER_PARENT": "Этот лимит больше, чем оставляет лимит родительской категории.",
   "Reason.GOAL_LIMIT_REACHED": "В этом хозяйстве больше нет места для целей. Сначала удалите одну.",
   "Reason.GOAL_NOT_FOUND": "Этой цели больше нет.",
+  "Reason.POSITION_ACCOUNT_INVALID":
+    "Позиции можно хранить только на действующем инвестиционном счёте.",
+  "Reason.POSITION_DUPLICATE": "На этом счёте уже есть этот тикер на этой бирже.",
+  "Reason.POSITION_LIMIT_REACHED":
+    "На этом счёте больше нельзя хранить позиции. Сначала удалите одну.",
+  "Reason.POSITION_NOT_FOUND": "Этой позиции больше нет.",
   "Reason.BUDGET_UNDER_CHILDREN": "Этот лимит меньше суммы лимитов подкатегорий.",
   "Reason.CATEGORY_ARCHIVED": "Эта категория в архиве. Верните её из архива, чтобы задать бюджет.",
 } satisfies Catalog

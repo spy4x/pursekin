@@ -1,0 +1,339 @@
+import { type Type, type } from "arktype"
+import type { Command, Query } from "@spy4x/platform/cqrs"
+import type { Actor } from "@domain/identity"
+import { canMutateNotes, canRead, type GroupRole } from "@domain/groups"
+import { currencyCode } from "@spy4x/platform/universal/money"
+import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
+import { type FieldErrors, fieldErrors } from "@spy4x/validation"
+
+/**
+ * Positions: what an investment account holds ("12.5 units of VWRL on LSE, bought at 98.40 USD on
+ * average"). A position belongs to one account of a household, copied from the goals shape
+ * (`docs/aggregates.md`). Every member reads a household's positions and an editor or above writes
+ * them. A position has no price or value here: it only records what was bought.
+ */
+
+/**
+ * The most live positions one account holds. Its positions are read as one list with no cursor,
+ * so without a cap one editor could make that read as large as they like for every member.
+ */
+export const POSITION_MAX_PER_ACCOUNT = 500
+
+/** The largest average cost, in the currency's smallest unit: the column's `CHECK` has the same. */
+export const POSITION_COST_MAX = Number.MAX_SAFE_INTEGER
+
+/** The outbox event kinds a position change is recorded under, on the group's change log. */
+export const POSITION_EVENTS = {
+  created: "position.created",
+  updated: "position.updated",
+  deleted: "position.deleted",
+} as const
+
+export type PositionErrorCode =
+  | "GROUP_NOT_FOUND"
+  | "ID_ALREADY_EXISTS"
+  | "INVALID_REQUEST"
+  | "POSITION_ACCOUNT_INVALID"
+  | "POSITION_DUPLICATE"
+  | "POSITION_LIMIT_REACHED"
+  | "POSITION_NOT_FOUND"
+  | "ROLE_INSUFFICIENT"
+  | "VERSION_CONFLICT"
+
+export class PositionError extends Error {
+  constructor(
+    public readonly code: PositionErrorCode,
+    message: string,
+    /** Each failed field's code and rule, when a schema refused the request. */
+    public readonly fields?: FieldErrors,
+  ) {
+    super(message)
+    this.name = "PositionError"
+  }
+}
+
+/**
+ * An update or delete named a version the position has moved past. It carries the version the
+ * position is at now, so the client can reread it instead of overwriting a change it never saw.
+ */
+export class PositionVersionConflictError extends PositionError {
+  constructor(public readonly currentVersion: number) {
+    super("VERSION_CONFLICT", "The position was changed by someone else")
+    this.name = "PositionVersionConflictError"
+  }
+}
+
+/**
+ * Throws `POSITION_LIMIT_REACHED` when an account that just gained a position holds more than
+ * {@link POSITION_MAX_PER_ACCOUNT} live ones. `count` is counted after the write, in the write's
+ * own transaction, which then takes the write back.
+ */
+export function assertPositionRoom(count: number): void {
+  if (count > POSITION_MAX_PER_ACCOUNT) {
+    throw new PositionError(
+      "POSITION_LIMIT_REACHED",
+      `An account can hold at most ${POSITION_MAX_PER_ACCOUNT} positions`,
+    )
+  }
+}
+
+/** One position as the API returns it. */
+export interface Position {
+  id: string
+  groupId: string
+  accountId: string
+  /** Upper case: `VWRL`, `BRK.B`. */
+  ticker: string
+  /** The price source's exchange name, upper case (`NASDAQ`), or `null` for none. */
+  exchange: string | null
+  /**
+   * How many units, as an exact decimal string without trailing zeros (`"12.5"`, `"3"`): never a
+   * float, so eight fraction digits survive the round trip.
+   */
+  quantity: string
+  /** An ISO 4217 code: the currency the position trades in. */
+  currency: string
+  /** The average price paid per unit in `currency`'s smallest unit, or `null` when unknown. */
+  averageCost: number | null
+  /** Starts at 1 and grows by one with every change; an update or delete must name it. */
+  version: number
+  /** The group's change sequence this position was last written at, as a decimal string. */
+  changeSequence: string
+  createdByUserId: number | null
+  updatedByUserId: number | null
+  createdAt: Date
+  updatedAt: Date
+  /** `null` while live; set once the position is deleted. */
+  deletedAt: Date | null
+}
+
+// #region Request schemas
+/** At most 12 integer and 8 fraction digits: what `NUMERIC(20,8)` holds. No sign or exponent. */
+const QUANTITY_PATTERN = /^(?:0|[1-9]\d{0,11})(?:\.\d{1,8})?$/
+const TICKER_PATTERN = /^[A-Z0-9][A-Z0-9.-]{0,15}$/
+const EXCHANGE_PATTERN = /^[A-Z0-9][A-Z0-9 ._-]{0,31}$/
+
+const quantity: Type<string> = type(`string`).narrow((value, ctx) =>
+  (QUANTITY_PATTERN.test(value) && /[1-9]/.test(value)) ||
+  ctx.mustBe(`a decimal above zero with at most 12 integer and 8 fraction digits`)
+)
+const ticker: Type<string> = type(`string`).narrow((value, ctx) =>
+  TICKER_PATTERN.test(value) || ctx.mustBe(`1 to 16 upper-case letters, digits, dots or dashes`)
+)
+const exchange: Type<string | null> = type(`string`).narrow((value, ctx) =>
+  EXCHANGE_PATTERN.test(value) || ctx.mustBe(`1 to 32 upper-case letters, digits or . _ - spaces`)
+).or(`null`)
+const costField = type(`0 <= number.integer <= ${POSITION_COST_MAX}`).or(`null`)
+
+const versionField = { version: "number.integer >= 1" } as const
+const groupIdField = { groupId: UUID_PATTERN } as const
+const positionIdField = { id: UUID_PATTERN } as const
+const positionFields = {
+  ticker,
+  exchange,
+  quantity,
+  currency: currencyCode,
+  averageCost: costField,
+} as const
+
+/**
+ * The `position.create` payload: a client-made id, so a retry cannot create a second position. No
+ * exchange and no average cost, or `null`, is none.
+ */
+export const positionCreatePayloadSchema = type({
+  ...groupIdField,
+  ...positionIdField,
+  accountId: UUID_PATTERN,
+  ticker,
+  "exchange?": exchange,
+  quantity,
+  currency: currencyCode,
+  "averageCost?": costField,
+  "+": "reject",
+})
+/** The `position.update` payload: every field as it should read, and the version edited. */
+export const positionUpdatePayloadSchema = type({
+  ...groupIdField,
+  ...positionIdField,
+  ...positionFields,
+  ...versionField,
+  "+": "reject",
+})
+/** The `position.delete` payload: the version the person saw when deleting. */
+export const positionDeletePayloadSchema = type({
+  ...groupIdField,
+  ...positionIdField,
+  ...versionField,
+  "+": "reject",
+})
+/** The `position.list` payload: an account's positions are one list, so there is no cursor. */
+export const positionListPayloadSchema = type({
+  ...groupIdField,
+  accountId: UUID_PATTERN,
+  "+": "reject",
+})
+
+/**
+ * Drops the trailing zeros of a decimal string: `"12.50"` is `"12.5"` and `"3.00"` is `"3"`. It
+ * is the text a request is stored and answered with, whatever zeros the client typed.
+ */
+export function normalizeQuantity(text: string): string {
+  return text.includes(`.`) ? text.replace(/\.?0+$/, ``) : text
+}
+
+/**
+ * Validates `value` against `schema` and normalises its quantity with {@link normalizeQuantity}.
+ * Throws `PositionError("INVALID_REQUEST")`.
+ */
+export function parsePositionRequest<S extends Type<object>>(
+  schema: S,
+  value: unknown,
+): S["infer"] {
+  const result = schema(value)
+  if (result instanceof type.errors) {
+    throw new PositionError("INVALID_REQUEST", result.summary, fieldErrors(result))
+  }
+  const parsed = result as S["infer"] & { quantity?: string }
+  if (parsed.quantity === undefined) return parsed
+  return { ...parsed, quantity: normalizeQuantity(parsed.quantity) }
+}
+// #endregion Request schemas
+
+// #region Authorization
+/**
+ * Throws unless `role` may read the household's positions. `null` means the actor is not a
+ * member, which answers "group not found" so a stranger cannot tell a household exists.
+ */
+export function assertCanReadPositions(role: GroupRole | null): void {
+  if (role === null || !canRead(role)) {
+    throw new PositionError("GROUP_NOT_FOUND", "Group not found")
+  }
+}
+
+/** Throws unless `role` may create, change or delete the household's positions: editor or above. */
+export function assertCanWritePositions(role: GroupRole | null): void {
+  assertCanReadPositions(role)
+  if (!canMutateNotes(role!)) {
+    throw new PositionError("ROLE_INSUFFICIENT", "Only an editor can change positions")
+  }
+}
+// #endregion Authorization
+
+// #region Commands and queries
+/** What every command carries besides its own fields. */
+interface PositionCommandBase {
+  actor: Actor
+  groupId: string
+  id: string
+  /** The request this came from. */
+  requestId?: string
+  /** Makes a retry of this command safe; see the idempotency middleware on the command bus. */
+  idempotencyKey?: string
+}
+
+/** The fields a person types into the editor. */
+export interface PositionFields {
+  ticker: string
+  exchange: string | null
+  quantity: string
+  currency: string
+  averageCost: number | null
+}
+
+/** A create: no exchange and no average cost is `null`. */
+export interface PositionCreatePayload
+  extends PositionCommandBase, Omit<PositionFields, "exchange" | "averageCost"> {
+  accountId: string
+  exchange?: string | null
+  averageCost?: number | null
+}
+
+export interface PositionWriteResult {
+  position: Position
+  /** `false` when the same position was already created by an earlier try of the same request. */
+  created: boolean
+}
+
+export class PositionCreateCommand implements Command<PositionCreatePayload, PositionWriteResult> {
+  __resultType?: PositionWriteResult
+  constructor(public data: PositionCreatePayload) {}
+}
+
+export interface PositionUpdatePayload extends PositionCommandBase, PositionFields {
+  /** The version the person edited; a position at any other version is not changed. */
+  version: number
+}
+
+export class PositionUpdateCommand
+  implements Command<PositionUpdatePayload, { position: Position }> {
+  __resultType?: { position: Position }
+  constructor(public data: PositionUpdatePayload) {}
+}
+
+export interface PositionDeletePayload extends PositionCommandBase {
+  version: number
+}
+
+/** Marks a position deleted: it leaves the list, its version and the group's sequence move. */
+export class PositionDeleteCommand
+  implements Command<PositionDeletePayload, { position: Position }> {
+  __resultType?: { position: Position }
+  constructor(public data: PositionDeletePayload) {}
+}
+
+export interface PositionListPayload {
+  actor: Actor
+  groupId: string
+  accountId: string
+}
+
+export class PositionListQuery implements Query<PositionListPayload, { positions: Position[] }> {
+  __resultType?: { positions: Position[] }
+  constructor(public data: PositionListPayload) {}
+}
+// #endregion Commands and queries
+
+// #region Ports
+export interface PositionCreateInput extends PositionFields {
+  groupId: string
+  accountId: string
+  id: string
+}
+
+export interface PositionUpdateInput extends PositionFields {
+  groupId: string
+  id: string
+  expectedVersion: number
+}
+
+export interface PositionDeleteInput {
+  groupId: string
+  id: string
+  expectedVersion: number
+}
+
+/**
+ * Where positions are kept. Every write records a change on the group in its own transaction (the
+ * group's sequence and an outbox row). The handlers check who may write before they call it; a
+ * write checks again inside its transaction, as a role can change in between. Every statement
+ * names the group, so another household's position id answers `POSITION_NOT_FOUND`.
+ */
+export interface PositionRepository {
+  /** The account's live positions, oldest first. */
+  list(groupId: string, accountId: string): Promise<Position[]>
+  /**
+   * Throws `POSITION_ACCOUNT_INVALID` unless the account is a live, unarchived investment account
+   * of the group, `POSITION_DUPLICATE` for a second live position of the same ticker and exchange,
+   * `ID_ALREADY_EXISTS` when the id holds a different position, and `POSITION_LIMIT_REACHED` past
+   * {@link POSITION_MAX_PER_ACCOUNT}. A retry of a create that landed is answered with its position.
+   */
+  create(input: PositionCreateInput, actorId: number): Promise<PositionWriteResult>
+  /**
+   * Throws `POSITION_NOT_FOUND`, {@link PositionVersionConflictError} for a stale version,
+   * `POSITION_DUPLICATE`, or `POSITION_ACCOUNT_INVALID` when the account is no longer open.
+   */
+  update(input: PositionUpdateInput, actorId: number): Promise<Position>
+  /** Throws `POSITION_NOT_FOUND`, or {@link PositionVersionConflictError} for a stale version. */
+  delete(input: PositionDeleteInput, actorId: number): Promise<Position>
+}
+// #endregion Ports

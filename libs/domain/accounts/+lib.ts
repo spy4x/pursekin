@@ -70,6 +70,8 @@ export enum AccountKind {
   ASSET = 5,
   LIABILITY = 6,
   CRYPTO = 7,
+  /** Cash at a broker, counted like a bank's; its holdings are `account_positions`. */
+  INVESTMENT = 8,
 }
 
 /** Every kind, in the order the list groups them. */
@@ -81,6 +83,7 @@ export const ACCOUNT_KINDS: readonly AccountKind[] = [
   AccountKind.ASSET,
   AccountKind.LIABILITY,
   AccountKind.CRYPTO,
+  AccountKind.INVESTMENT,
 ]
 
 /** The outbox event kinds an account change is recorded under, on the group's change log. */

@@ -2147,6 +2147,7 @@ export default {
   "AdminAccounts.kindCard": "卡",
   "AdminAccounts.kindCash": "现金",
   "AdminAccounts.kindCrypto": "加密货币",
+  "AdminAccounts.kindInvestment": "投资",
   "AdminAccounts.kindLiability": "负债",
   "AdminAccounts.kindSavings": "储蓄",
   "AdminAccounts.loading": "正在加载数据",
