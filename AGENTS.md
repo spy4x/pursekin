@@ -98,6 +98,13 @@ Pursekin takes Seed's later changes with the sync in Seed's
 Pursekin last took, and `.seed/skip` the Seed paths Pursekin deleted or owns completely. Sync when a
 Seed change made for Pursekin merges, and before starting work that relies on a recent Seed change.
 
+## Commands
+
+`deno task guards` runs the fast repo-wide guards, every `tests/*.test.ts` file (file sizes, issue
+numbers in comments, boundaries, Compose and CI files), in about a minute. Run it before review,
+on a loaded host too: these files read the whole repository, so a change anywhere can fail them.
+Every other task is in [docs/development.md](docs/development.md).
+
 ## Licences
 
 Pursekin is AGPL-3.0 (`LICENSE`). The code that came from Seed keeps its MIT notice in
