@@ -514,7 +514,7 @@ export default {
     "other": "{count} notas importadas",
   },
   "ImportNotes.undoTitle": {
-    "one": "Excluir a nota desta importação?",
+    "one": "Excluir {count} nota desta importação?",
     "many": "Excluir as {count} notas desta importação?",
     "other": "Excluir as {count} notas desta importação?",
   },
@@ -1162,7 +1162,7 @@ export default {
   "OverviewScreen.lastMonth": "Mês passado",
   "OverviewScreen.custom": "Personalizado…",
   "OverviewScreen.period": {
-    "one": "{range}, comparado com o dia anterior",
+    "one": "{range}, comparado com {count} dia anterior",
     "many": "{range}, comparado com os {count} de dias anteriores",
     "other": "{range}, comparado com os {count} dias anteriores",
   },
@@ -1636,17 +1636,17 @@ export default {
     "other": "Notas movidas",
   },
   "NoteToasts.moved": {
-    "one": "A nota foi movida para {group}.",
+    "one": "{count} nota foi movida para {group}.",
     "many": "{count} de notas foram movidas para {group}.",
     "other": "{count} notas foram movidas para {group}.",
   },
   "NoteToasts.movedElsewhere": {
-    "one": "A nota foi movida para o outro grupo.",
+    "one": "{count} nota foi movida para o outro grupo.",
     "many": "{count} de notas foram movidas para o outro grupo.",
     "other": "{count} notas foram movidas para o outro grupo.",
   },
   "NoteWidgets.previousPeriod": {
-    "one": "dia anterior",
+    "one": "{count} dia anterior",
     "many": "{count} de dias anteriores",
     "other": "{count} dias anteriores",
   },
@@ -1671,7 +1671,7 @@ export default {
   "NoteWidgets.seriesFrom": "De {first} para {last}",
   "NoteWidgets.seriesCurrent": "Este período",
   "NoteWidgets.seriesPrevious": {
-    "one": "O dia anterior",
+    "one": "{count} dia anterior",
     "many": "Os {count} de dias anteriores",
     "other": "Os {count} dias anteriores",
   },
@@ -1690,7 +1690,7 @@ export default {
   "OfflineStatus.discardTitle": "Descartar esta alteração?",
   "OfflineStatus.dismiss": "Fechar",
   "OfflineStatus.held": {
-    "one": "Uma nota está esperando você decidir sobre uma etiqueta abaixo. Nada foi perdido.",
+    "one": "{count} nota está esperando você decidir sobre uma etiqueta abaixo. Nada foi perdido.",
     "many":
       "{count} de notas estão esperando você decidir sobre uma etiqueta abaixo. Nada foi perdido.",
     "other":
@@ -2034,7 +2034,7 @@ export default {
   "ProfileView.profileSavedBody": "Seu perfil foi atualizado.",
   "ProfileView.passwordChanged": "Senha alterada",
   "ProfileView.tokensRevoked": {
-    "one": "Seu token de API foi revogado.",
+    "one": "{count} token de API foi revogado.",
     "many": "Seus {count} de tokens de API foram revogados.",
     "other": "Seus {count} tokens de API foram revogados.",
   },
@@ -2314,7 +2314,7 @@ export default {
   "Tags.emptyHintPlain": "Crie etiquetas para encontrar tudo fácil depois.",
   "Tags.edit": "Editar {name}",
   "Tags.showNotes": {
-    "one": "Mostrar a nota com a etiqueta {name}",
+    "one": "Mostrar {count} nota com a etiqueta {name}",
     "many": "Mostrar as {count} de notas com a etiqueta {name}",
     "other": "Mostrar as {count} notas com a etiqueta {name}",
   },
