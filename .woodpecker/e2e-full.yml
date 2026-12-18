@@ -54,6 +54,8 @@ steps:
       E2E_LOCAL_TIMEOUT: "2100"
     commands:
       - deno --version
+      # A download can fail on a dropped connection (#727): retry, as ci-browser.yml does.
+      - deno install --frozen || { sleep 10; deno install --frozen; } || { sleep 30; deno install --frozen; }
       # Chromium resolves *.localhost itself. The requests a spec makes outside the browser ask the
       # system resolver, which in this container does not know the name.
       - echo "127.0.0.1 app.localhost" >> /etc/hosts
