@@ -10,7 +10,10 @@ import {
   type AccountsDependencies,
   createAccountsStore,
 } from "./accounts.ts"
+import { memoryReads } from "./memory-reads.ts"
 import { withTranslatedErrors } from "./realtime-call.ts"
+import { ReadRefused } from "@spy4x/realtime/read-cache"
+import type { LocalReads } from "../modules.ts"
 
 const groupId = "g-1"
 
@@ -58,7 +61,7 @@ function planRefused() {
 }
 
 /** A store over fake calls that records each one; `live` and `trash` are what the server holds. */
-function harness(overrides: Partial<AccountsDependencies> = {}) {
+function harness(overrides: Partial<AccountsDependencies> = {}, device?: LocalReads) {
   const calls: { name: string; input: unknown }[] = []
   let live = [item("a", { name: "Cash", balance: 700, startingBalance: 500 }), item("b")]
   let trash: AccountItem[] = []
@@ -113,7 +116,7 @@ function harness(overrides: Partial<AccountsDependencies> = {}) {
     },
     newId: () => "new-1",
     ...overrides,
-  })
+  }, device)
   return { store, calls }
 }
 
@@ -446,5 +449,45 @@ describe("accounts store", () => {
     expect(store.valueError.value).toBe(`AccountValue.conflict`)
     expect(reads).toBe(2)
     expect(store.pendingId.value).toBeNull()
+  })
+
+  describe("the device's copy of the list", () => {
+    /** A device that holds the list `harness` serves, read once while the server answered. */
+    async function savedOnDevice() {
+      const entries = new Map<string, { value: unknown; savedAt: number }>()
+      const device = memoryReads(() => 1_000, entries)
+      await harness({}, device).store.open(groupId)
+      return { entries, device }
+    }
+
+    it("keeps the household's accounts under the key older devices saved them at", async () => {
+      const { entries } = await savedOnDevice()
+      // The literal key: a renamed key would leave every device's saved list unread.
+      expect([...entries.keys()]).toEqual([`accounts:${groupId}`])
+      const saved = entries.get(`accounts:${groupId}`)?.value as AccountItem[]
+      expect(saved.map((account) => account.name)).toEqual([`Cash`, `b`])
+    })
+
+    it("shows the saved list when the network is gone or the proxy answers in place of the API", async () => {
+      const { device } = await savedOnDevice()
+      for (
+        const failure of [new TypeError(`Failed to fetch`), new ReadRefused(`Bad Gateway`, 502)]
+      ) {
+        const { store } = harness({ fetchList: () => Promise.reject(failure) }, device)
+        await store.open(groupId)
+        expect(store.accounts.value.map((account) => account.name)).toEqual([`Cash`, `b`])
+        expect(store.listError.value).toBeNull()
+      }
+    })
+
+    it("forgets the saved list when the server refuses it to this person", async () => {
+      const { entries, device } = await savedOnDevice()
+      const { store } = harness({
+        fetchList: () => Promise.reject(new ReadRefused(`No`, 403, `FORBIDDEN`)),
+      }, device)
+      await store.open(groupId)
+      expect(store.accounts.value).toEqual([])
+      expect(entries.has(`accounts:${groupId}`)).toBe(false)
+    })
   })
 })

@@ -2,6 +2,8 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { signal } from "@preact/signals"
 import { userChangeGroupId } from "@domain/identity"
+import { AccountKind } from "@domain/accounts"
+import { type AccountItem, type AccountsDependencies, createAccountsStore } from "./accounts.ts"
 import { createChangeCheck, createPull } from "./pull.ts"
 
 const USER = 7
@@ -380,5 +382,94 @@ describe("the change check of a page with no socket", () => {
     const { run } = checkHarness("team")
 
     expect(await run(false)).toEqual(["flush", "groups", "notes"])
+  })
+})
+
+/** An account as the server lists it, at `version`, the default or not. */
+function account(id: string, isDefault = false, version = 1): AccountItem {
+  return {
+    id,
+    groupId: `team`,
+    name: id,
+    kind: AccountKind.BANK,
+    currency: `EUR`,
+    startingBalance: 0,
+    archivedAt: null,
+    isDefault,
+    version,
+    changeSequence: `1`,
+    createdAt: `2026-11-06T00:00:00.000Z`,
+    updatedAt: `2026-11-06T00:00:00.000Z`,
+    deletedAt: null,
+  }
+}
+
+/**
+ * The accounts page of a second tab, over a server whose list `server` holds: another tab's write
+ * changes `server`, and this tab learns of it only through a pull.
+ */
+async function secondTab() {
+  const server = { accounts: [account(`cash`, true), account(`card`)] }
+  const store = createAccountsStore(
+    { fetchList: () => Promise.resolve(server.accounts) } as unknown as AccountsDependencies,
+  )
+  await store.open(`team`)
+  const groups = signal<readonly { id: string; changeSequence: string }[]>([])
+  const sequences: Record<string, string> = { team: `1` }
+  const dependencies = {
+    userId: USER,
+    flushOutbox: () => Promise.resolve(),
+    profile: { refresh: () => Promise.resolve() },
+    selection: { refresh: () => Promise.resolve() },
+    groups: {
+      groups,
+      refresh: () => {
+        groups.value = Object.entries(sequences).map(([id, changeSequence]) => ({
+          id,
+          changeSequence,
+        }))
+        return Promise.resolve()
+      },
+    },
+    notes: { groupId: signal(null), refresh: () => Promise.resolve() },
+    accounts: store,
+    members: { groupId: signal(null), refresh: () => Promise.resolve() },
+    notifications: { refresh: () => Promise.resolve() },
+  }
+  /** The default's id and every listed account, as this tab shows them. */
+  const shown = () => ({
+    default: store.accounts.value.find((one) => one.isDefault)?.id ?? null,
+    listed: store.accounts.value.map((one) => one.id),
+  })
+  return { server, sequences, dependencies, shown }
+}
+
+describe("a second tab's accounts", () => {
+  it("follows another tab's new default, delete and restore on the household's hint", async () => {
+    const { server, dependencies, shown } = await secondTab()
+    const pull = createPull(dependencies)
+
+    server.accounts = [account(`cash`, false, 2), account(`card`, true, 2)]
+    await pull({ groupId: `team` })
+    expect(shown()).toEqual({ default: `card`, listed: [`cash`, `card`] })
+
+    server.accounts = [account(`card`, true, 2)]
+    await pull({ groupId: `team` })
+    expect(shown()).toEqual({ default: `card`, listed: [`card`] })
+
+    server.accounts = [account(`cash`, false, 3), account(`card`, true, 2)]
+    await pull({ groupId: `team` })
+    expect(shown()).toEqual({ default: `card`, listed: [`cash`, `card`] })
+  })
+
+  it("follows another tab's delete once the household's sequence moved, without a socket", async () => {
+    const { server, sequences, dependencies, shown } = await secondTab()
+    const check = createChangeCheck(dependencies)
+    await check(true)
+
+    server.accounts = [account(`card`, false, 2)]
+    sequences.team = `2`
+    await check(false)
+    expect(shown()).toEqual({ default: null, listed: [`card`] })
   })
 })
