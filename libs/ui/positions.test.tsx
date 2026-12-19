@@ -228,6 +228,14 @@ describe("PositionsSection", () => {
     )
   })
 
+  it("links an editor to the positions import for this account, even with no position yet", async () => {
+    await mount(<PositionsSection {...section} />)
+    const href = find<HTMLAnchorElement>("[data-e2e=position-import]").getAttribute("href")
+    expect(href).toBe(`/imports/new?kind=positions&accountId=${ACCOUNT}`)
+    await act(() => render(<PositionsSection {...section} positions={[]} />, root!))
+    expect(has("[data-e2e=position-import]")).toBe(true)
+  })
+
   it("shows an editor the empty page with one action to add the first position", async () => {
     await mount(<PositionsSection {...section} positions={[]} />)
     expect(text("[data-e2e=positions-empty]")).toContain("No positions yet")
@@ -239,6 +247,7 @@ describe("PositionsSection", () => {
     await mount(<PositionsSection {...section} canWrite={false} />)
     expect(has("[data-e2e=position-p-1] a")).toBe(true)
     expect(has("[data-e2e=position-add]")).toBe(false)
+    expect(has("[data-e2e=position-import]")).toBe(false)
     await act(() =>
       render(<PositionsSection {...section} canWrite={false} positions={[]} />, root!)
     )
