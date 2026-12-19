@@ -2415,6 +2415,8 @@ export default {
   "AdminAccounts.positions": "保有銘柄",
   "AdminAccounts.investmentAccounts": "投資口座",
   "AdminAccounts.investmentAccountsHint": "保有銘柄が1件以上ある口座",
+  "AdminAccounts.pricedPositions": "価格がある保有銘柄",
+  "AdminAccounts.unpricedPositions": "価格がない保有銘柄",
   "AdminAccounts.positionsByCurrency": "通貨別の保有銘柄",
   "AdminAccounts.noPositions": "保有銘柄はまだありません",
   "AdminNav.recurring": "定期取引",

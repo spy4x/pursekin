@@ -2760,6 +2760,8 @@ export default {
   "AdminAccounts.positions": "Позиции",
   "AdminAccounts.investmentAccounts": "Инвестиционные счета",
   "AdminAccounts.investmentAccountsHint": "Хотя бы с одной позицией",
+  "AdminAccounts.pricedPositions": "Позиции с ценой",
+  "AdminAccounts.unpricedPositions": "Позиции без цены",
   "AdminAccounts.positionsByCurrency": "Позиции по валютам",
   "AdminAccounts.noPositions": "Позиций пока нет",
   "AdminNav.recurring": "Регулярные операции",

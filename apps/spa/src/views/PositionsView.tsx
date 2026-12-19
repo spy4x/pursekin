@@ -26,6 +26,8 @@ export function PositionsView({ accountId }: { accountId: string }) {
     <PositionsSection
       accountId={accountId}
       positions={positions}
+      prices={shown ? store.prices.value : []}
+      now={new Date()}
       loading={!shown || (store.loading.value && positions.length === 0)}
       listError={shown && store.error.value
         ? positionRefusal(store.error.value, POSITION_MESSAGES.load).form

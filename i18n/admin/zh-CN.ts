@@ -2312,6 +2312,8 @@ export default {
   "AdminAccounts.positions": "持仓",
   "AdminAccounts.investmentAccounts": "投资账户",
   "AdminAccounts.investmentAccountsHint": "至少有一个持仓",
+  "AdminAccounts.pricedPositions": "有价格的持仓",
+  "AdminAccounts.unpricedPositions": "无价格的持仓",
   "AdminAccounts.positionsByCurrency": "按币种统计的持仓",
   "AdminAccounts.noPositions": "还没有持仓",
   "AdminNav.recurring": "定期交易",

@@ -1,4 +1,5 @@
 import type { JSX } from "preact"
+import { type HoldingPrice, lastTradingDay, positionValue } from "@domain/positions"
 import { Button } from "@spy4x/preact-ui/button"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { useFormat } from "@spy4x/preact-ui/format"
@@ -13,6 +14,10 @@ import { type Message, messageText } from "./message.ts"
 export interface PositionsSectionProps {
   accountId: string
   positions: readonly PositionRow[]
+  /** The stored price of each holding the positions name that has one. */
+  prices: readonly HoldingPrice[]
+  /** The moment on screen: a price older than the last trading day before it is called older. */
+  now: Date
   loading: boolean
   /** A failed read. */
   listError: Message | null
@@ -23,7 +28,8 @@ export interface PositionsSectionProps {
 
 /**
  * What an investment account holds, below its editor on the account's page: one row per position,
- * each a link to the position's page, and "Add position" for an editor.
+ * each a link to the position's page with its value at the stored price and that price's date,
+ * and "Add position" for an editor.
  */
 export function PositionsSection(props: PositionsSectionProps): JSX.Element {
   const { accountId, canWrite, navigate } = props
@@ -77,6 +83,10 @@ export function PositionsSection(props: PositionsSectionProps): JSX.Element {
                 key={position.id}
                 accountId={accountId}
                 position={position}
+                price={props.prices.find((price) =>
+                  price.ticker === position.ticker && price.exchange === (position.exchange ?? ``)
+                )}
+                staleBefore={lastTradingDay(props.now)}
                 navigate={navigate}
               />
             ))}
@@ -86,16 +96,23 @@ export function PositionsSection(props: PositionsSectionProps): JSX.Element {
   )
 }
 
-/** One position: its ticker, then its quantity, exchange, currency and average cost. */
+/**
+ * One position: its ticker, then its quantity, exchange, currency and average cost, then its value
+ * in its price's currency with the price's date, or why there is no value.
+ */
 function PositionItem(
-  { accountId, position, navigate }: {
+  { accountId, position, price, staleBefore, navigate }: {
     accountId: string
     position: PositionRow
+    price: HoldingPrice | undefined
+    staleBefore: string
     navigate?: Navigate
   },
 ): JSX.Element {
   const t = useAppText()
-  const { locale } = useFormat()
+  const format = useFormat()
+  const { locale } = format
+  const value = positionValue(position.quantity, price ?? null)
   const meta = [
     position.quantity,
     position.exchange,
@@ -116,6 +133,30 @@ function PositionItem(
           <bdi>{position.ticker}</bdi>
         </span>
         <span class="min-w-0 break-words text-sm text-muted" data-e2e="position-meta">{meta}</span>
+        {value.priced
+          ? (
+            <>
+              <span class="min-w-0 break-words font-medium" data-e2e="position-value">
+                {goalAmount(value.value, value.currency, locale)}
+              </span>
+              <span class="min-w-0 break-words text-sm text-muted" data-e2e="position-price-date">
+                {t.t(`Positions.priceOf`, { date: format.utc().date(value.date) })}
+              </span>
+              {value.date < staleBefore && (
+                <span
+                  class="min-w-0 break-words text-sm text-warning"
+                  data-e2e="position-price-old"
+                >
+                  {t.t(`Positions.priceOld`)}
+                </span>
+              )}
+            </>
+          )
+          : (
+            <span class="min-w-0 break-words text-sm text-muted" data-e2e="position-no-value">
+              {value.reason === `too-large` ? t.t(`Positions.tooLarge`) : t.t(`Positions.noPrice`)}
+            </span>
+          )}
       </Link>
     </li>
   )

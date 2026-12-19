@@ -1988,8 +1988,12 @@ Positions.averageCost	fcc2f8b9bc956351
 Positions.empty	b8c8685bc2d90cef
 Positions.emptyHint	df725b5395ae43ae
 Positions.loading	a277ec151c2321d9
+Positions.noPrice	9522fee5eaa3c5ed
+Positions.priceOf	8baf95c113d10f14
+Positions.priceOld	bc2badf59cc27bef
 Positions.readOnly	d896495f2b516d56
 Positions.title	fa18433b80e023b9
+Positions.tooLarge	29b46d5e1b757e37
 Preferences.automatic	c044e100ce55ec00
 Preferences.automaticSearch	f74ea8715a05f0f9
 Preferences.changeLanguage	009ed110badf6e7b

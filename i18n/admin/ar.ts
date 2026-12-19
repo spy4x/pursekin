@@ -2884,6 +2884,8 @@ export default {
   "AdminAccounts.positions": "المراكز",
   "AdminAccounts.investmentAccounts": "حسابات الاستثمار",
   "AdminAccounts.investmentAccountsHint": "تحتوي على مركز واحد على الأقل",
+  "AdminAccounts.pricedPositions": "المراكز التي لها سعر",
+  "AdminAccounts.unpricedPositions": "المراكز التي بلا سعر",
   "AdminAccounts.positionsByCurrency": "المراكز حسب العملة",
   "AdminAccounts.noPositions": "لا توجد مراكز بعد",
   "AdminNav.recurring": "المعاملات المتكررة",

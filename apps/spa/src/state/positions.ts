@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals"
 import { ConnectionLostError } from "@spy4x/realtime"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import type { Position, PositionFields } from "@domain/positions"
+import type { HoldingPrice, Position, PositionFields } from "@domain/positions"
 import { NO_POSITION_ERRORS, type PositionEditorErrors } from "@ui/position-parts.ts"
 import { describeMessage, refusedField } from "../i18n.ts"
 import {
@@ -23,6 +23,15 @@ export interface PositionItem extends Omit<Position, `createdAt` | `updatedAt` |
   deletedAt: string | null
 }
 
+/**
+ * What `position.list` answers and the device keeps: an account's positions and the stored price
+ * of each holding they name that has one.
+ */
+export interface PositionList {
+  positions: PositionItem[]
+  prices: HoldingPrice[]
+}
+
 /** One position a write names. */
 interface PositionRef {
   groupId: string
@@ -31,8 +40,8 @@ interface PositionRef {
 
 /** What the positions store needs from the outside. Injected so tests need no network. */
 export interface PositionsDependencies {
-  /** An account's live positions, oldest first. */
-  fetchList(groupId: string, accountId: string): Promise<PositionItem[]>
+  /** An account's live positions, oldest first, with their holdings' stored prices. */
+  fetchList(groupId: string, accountId: string): Promise<PositionList>
   create(
     input: PositionRef & PositionFields & { accountId: string },
   ): Promise<{ position: PositionItem }>
@@ -55,6 +64,8 @@ export function createPositionsStore(
   const groupId = signal<string | null>(null)
   const accountId = signal<string | null>(null)
   const positions = signal<readonly PositionItem[]>([])
+  /** The last stored price of each holding the positions name, as the server answered it. */
+  const prices = signal<readonly HoldingPrice[]>([])
   const loading = signal(false)
   /** Why the last read failed, or `null`. */
   const error = signal<unknown>(null)
@@ -75,11 +86,14 @@ export function createPositionsStore(
         (copy) => {
           if (!current()) return false
           if (copy && positions.value.length > 0) return false
-          positions.value = copy ? copy.value : []
+          // A copy saved before prices came with the list is a bare array: show none until read.
+          positions.value = copy?.value.positions ?? []
+          prices.value = copy?.value.prices ?? []
         },
       )
       if (!current()) return
-      positions.value = value
+      positions.value = value.positions
+      prices.value = value.prices
       error.value = null
     } catch (cause) {
       if (current()) error.value = cause
@@ -94,6 +108,7 @@ export function createPositionsStore(
     groupId.value = null
     accountId.value = null
     positions.value = []
+    prices.value = []
     loading.value = false
     error.value = null
   }
@@ -122,6 +137,7 @@ export function createPositionsStore(
     groupId,
     accountId,
     positions,
+    prices,
     loading,
     error,
     open,
@@ -157,10 +173,7 @@ function online<T>(call: () => Promise<T>): Promise<T> {
 /** The positions as the server serves them, through the calls port. */
 export const onlinePositions: PositionsDependencies = {
   async fetchList(groupId, accountId) {
-    return (await callQuery<{ positions: PositionItem[] }>(`position.list`, {
-      groupId,
-      accountId,
-    })).positions
+    return await callQuery<PositionList>(`position.list`, { groupId, accountId })
   },
   create: (input) => online(() => callCommand(`position.create`, input)),
   update: (input) => online(() => callCommand(`position.update`, input)),
