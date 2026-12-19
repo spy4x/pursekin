@@ -2926,6 +2926,8 @@ export default {
   "AccountEditor.amountTooLarge": "Слишком большая сумма.",
   "AccountEditor.amountCleared":
     "Сумму {amount} нельзя записать в {currency}, поэтому начальный баланс очищен. Введите его заново.",
+  "MoneyField.amountCleared":
+    "Сумму {amount} нельзя записать в {currency}, поэтому поле очищено. Введите её заново.",
   "AccountEditor.back": "К счетам",
   "AccountEditor.balance": "Баланс",
   "AccountEditor.cancel": "Отмена",
@@ -4133,7 +4135,7 @@ export default {
   "Positions.priceOld": "Устаревшая цена",
   "Positions.noPrice": "Цены пока нет",
   "Positions.tooLarge": "Слишком велико для показа",
-  "PositionEditor.title": "Изменить позицию",
+  "PositionEditor.title": "Позиция",
   "PositionEditor.new": "Новая позиция",
   "PositionEditor.loading": "Загружаем позицию…",
   "PositionEditor.notFound": "Позиция не найдена",

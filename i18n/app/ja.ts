@@ -2481,6 +2481,8 @@ export default {
   "AccountEditor.amountTooLarge": "金額が大きすぎます。",
   "AccountEditor.amountCleared":
     "{amount} は {currency} では表せないため、開始残高を空にしました。もう一度入力してください。",
+  "MoneyField.amountCleared":
+    "{amount} は {currency} では表せないため、欄を空にしました。もう一度入力してください。",
   "AccountEditor.back": "口座一覧に戻る",
   "AccountEditor.balance": "残高",
   "AccountEditor.cancel": "キャンセル",
@@ -3529,7 +3531,7 @@ export default {
   "Positions.priceOld": "古い価格",
   "Positions.noPrice": "価格はまだありません",
   "Positions.tooLarge": "大きすぎて表示できません",
-  "PositionEditor.title": "銘柄を編集",
+  "PositionEditor.title": "銘柄",
   "PositionEditor.new": "新しい銘柄",
   "PositionEditor.loading": "銘柄を読み込み中…",
   "PositionEditor.notFound": "銘柄が見つかりません",

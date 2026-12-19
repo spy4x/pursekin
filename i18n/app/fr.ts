@@ -2880,6 +2880,8 @@ export default {
   "AccountEditor.amountTooLarge": "Ce montant est trop élevé.",
   "AccountEditor.amountCleared":
     "{amount} ne peut pas s’écrire en {currency} : le solde initial a été vidé. Saisissez-le à nouveau.",
+  "MoneyField.amountCleared":
+    "{amount} ne peut pas s’écrire en {currency}, le champ a donc été vidé. Saisissez-le à nouveau.",
   "AccountEditor.back": "Retour aux comptes",
   "AccountEditor.balance": "Solde",
   "AccountEditor.cancel": "Annuler",
@@ -4083,7 +4085,7 @@ export default {
   "Positions.priceOld": "Prix plus ancien",
   "Positions.noPrice": "Pas encore de prix",
   "Positions.tooLarge": "Trop grand pour être affiché",
-  "PositionEditor.title": "Modifier la position",
+  "PositionEditor.title": "Position",
   "PositionEditor.new": "Nouvelle position",
   "PositionEditor.loading": "Chargement de la position…",
   "PositionEditor.notFound": "Position introuvable",

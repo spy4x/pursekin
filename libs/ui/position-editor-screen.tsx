@@ -25,11 +25,16 @@ import {
 import { ACCOUNT_PATHS, type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { messageText } from "./message.ts"
+import { useCurrencyChange } from "./currency-change.ts"
 
 export interface PositionEditorScreenProps {
   group: NotesGroup | null
   /** The account the position belongs to: Back and Cancel lead to its page. */
   accountId: string
+  /** The account's name, shown on Back; unknown while the accounts are read. */
+  accountName?: string
+  /** The account is not in this household: the page says so instead of a missing position. */
+  accountMissing?: boolean
   loading: boolean
   /** The position is not in this account: deleted, never there, or another account's. */
   notFound: boolean
@@ -61,7 +66,13 @@ export function PositionEditorScreen(props: PositionEditorScreenProps): JSX.Elem
   const [asking, setAsking] = useState(false)
   const waited = useWaited(props.loading)
   const options = useMemo(() => positionCurrencyOptions(t.language), [t.language])
-  const back = { href: ACCOUNT_PATHS.account(props.accountId), label: t.t(`AccountEditor.title`) }
+  const money = useCurrencyChange(value, [`averageCost`], (next) => props.onChange?.(next))
+  const back = props.accountMissing
+    ? { href: ACCOUNT_PATHS.list, label: t.t(`AccountEditor.back`) }
+    : {
+      href: ACCOUNT_PATHS.account(props.accountId),
+      label: props.accountName ?? t.t(`AccountEditor.title`),
+    }
   if (!group || props.notFound || (props.loading && !position)) {
     return (
       <Stack gap="xl">
@@ -75,8 +86,12 @@ export function PositionEditorScreen(props: PositionEditorScreenProps): JSX.Elem
         {group && props.notFound && (
           <div data-e2e="position-not-found">
             <ListEmpty
-              title={t.t(`PositionEditor.notFound`)}
-              description={t.t(`PositionEditor.notFoundHint`)}
+              title={props.accountMissing
+                ? t.t(`AccountEditor.notFound`)
+                : t.t(`PositionEditor.notFound`)}
+              description={props.accountMissing
+                ? t.t(`AccountEditor.notFoundHint`)
+                : t.t(`PositionEditor.notFoundHint`)}
               action={
                 <Button href={back.href} navigate={navigate} variant="outline">
                   {back.label}
@@ -103,7 +118,7 @@ export function PositionEditorScreen(props: PositionEditorScreenProps): JSX.Elem
       <PageHeader
         back={back}
         navigate={navigate}
-        title={position ? t.t(`PositionEditor.title`) : t.t(`PositionEditor.new`)}
+        title={position ? position.ticker : t.t(`PositionEditor.new`)}
         titleDataE2E="position-editor-title"
         subtitle={group.name}
         menuDataE2E="position-editor-menu"
@@ -194,7 +209,7 @@ export function PositionEditorScreen(props: PositionEditorScreenProps): JSX.Elem
                     id={wiring.id}
                     aria-describedby={wiring["aria-describedby"]}
                     value={value.currency}
-                    onChange={(currency) => change({ currency: currency ?? value.currency })}
+                    onChange={money.changeCurrency}
                     options={options}
                     recent={props.recentCurrencies}
                   />
@@ -203,16 +218,19 @@ export function PositionEditorScreen(props: PositionEditorScreenProps): JSX.Elem
               <Field
                 id="position-cost"
                 label={t.t(`PositionEditor.averageCost`)}
-                error={messageText(t, errors.averageCost)}
+                error={messageText(t, errors.averageCost) ?? money.cleared.averageCost}
               >
                 {(wiring) => (
                   <MoneyInput
                     id={wiring.id}
                     aria-describedby={wiring["aria-describedby"]}
-                    aria-invalid={errors.averageCost !== null}
+                    aria-invalid={errors.averageCost !== null || !!money.cleared.averageCost}
                     name="averageCost"
                     value={value.averageCost}
-                    onChange={(averageCost) => change({ averageCost })}
+                    onChange={(averageCost) => {
+                      money.typed(`averageCost`)
+                      change({ averageCost })
+                    }}
                     currency={value.currency}
                     decimals={decimals}
                     min={0}

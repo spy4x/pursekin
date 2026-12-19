@@ -1500,6 +1500,7 @@ InvitationNew.offline	4c2e39d19713d060
 InvitationNew.offlineTitle	050be7950a638d06
 InvitationNew.stay	08fd1de4b04df4a2
 InvitationNew.title	df4e0259e0a9a083
+MoneyField.amountCleared	9d1146fad56ef9ea
 MoneyWidgets.about	e448a4a843d932c2
 MoneyWidgets.categoriesColumnCategory	292c06f0045a45d0
 MoneyWidgets.categoriesColumnShare	166b0abbd2134cd6
@@ -1990,7 +1991,7 @@ PositionEditor.quantity	822bab8d41bca8d7
 PositionEditor.save	1509f561f2416598
 PositionEditor.saving	23e39291d6135814
 PositionEditor.ticker	c19fd9536866ef86
-PositionEditor.title	e86ffbc0fd484e02
+PositionEditor.title	6d031af10da7a25e
 PositionMessages.conflict	fae7e25019601a2c
 PositionMessages.delete	dbf70d5f6b64bd41
 PositionMessages.load	6bd63ad9201f472f

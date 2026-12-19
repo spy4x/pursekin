@@ -7,12 +7,14 @@ import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
+import { useState } from "preact/hooks"
 import { act } from "preact/test-utils"
 import { type } from "arktype"
 import { dayLabel } from "@spy4x/time/locale"
 import { GOAL_MAX_PER_GROUP, goalCreatePayloadSchema } from "@domain/goals"
 import {
   goalCurrencyOptions,
+  type GoalEditorValue,
   goalErrors,
   goalProgress,
   goalRequest,
@@ -247,6 +249,72 @@ describe("GoalEditorScreen", () => {
     expect(text("[data-e2e=goal-save]")).toBe("Save")
     await click("[data-e2e=goal-save]")
     expect(saved).toEqual([true])
+  })
+
+  /** The editor with its own state; `seen` gets every value, so a test reads what was kept. */
+  function Typed({ start, seen }: { start: GoalEditorValue; seen: GoalEditorValue[] }) {
+    const [value, setValue] = useState(start)
+    seen.push(value)
+    return (
+      <GoalEditorScreen
+        {...editor}
+        value={value}
+        onChange={(next) => setValue((current) => ({ ...current, ...next }))}
+      />
+    )
+  }
+
+  async function pickCurrency(code: string): Promise<void> {
+    const input = find<HTMLInputElement>("#goal-currency")
+    await act(() => {
+      input.value = code
+      input.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event)
+    })
+    await act(() => {
+      input.dispatchEvent(
+        new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }) as unknown as Event,
+      )
+    })
+  }
+
+  const noticeOf = (id: string) => document.getElementById(id)?.textContent ?? null
+
+  it("converts the target and the saved amount on their own when the currency changes", async () => {
+    const seen: GoalEditorValue[] = []
+    const start = { ...newGoalValue("USD"), name: "Car", targetAmount: 15_000, savedAmount: 15_055 }
+    await mount(<Typed start={start} seen={seen} />)
+    await pickCurrency("JPY")
+    expect(seen.at(-1)).toMatchObject({ currency: "JPY", targetAmount: 150, savedAmount: null })
+    expect(noticeOf("goal-target-error")).toBeNull()
+    expect(noticeOf("goal-saved-error")).toContain("does not fit JPY, so it was cleared")
+    expect(find("#goal-saved").getAttribute("aria-invalid")).toBe("true")
+    expect(find("#goal-target").getAttribute("aria-invalid")).not.toBe("true")
+  })
+
+  it("restores the amounts when the currency goes USD, JPY, USD", async () => {
+    const seen: GoalEditorValue[] = []
+    const start = { ...newGoalValue("USD"), name: "Car", targetAmount: 15_000, savedAmount: 2_000 }
+    await mount(<Typed start={start} seen={seen} />)
+    await pickCurrency("JPY")
+    expect(seen.at(-1)).toMatchObject({ targetAmount: 150, savedAmount: 20 })
+    await pickCurrency("USD")
+    expect(seen.at(-1)).toMatchObject({ targetAmount: 15_000, savedAmount: 2_000 })
+  })
+
+  it("drops a cleared message when the person types in that field or changes currency", async () => {
+    const start = { ...newGoalValue("USD"), name: "Car", targetAmount: 15_055, savedAmount: 15_055 }
+    await mount(<Typed start={start} seen={[]} />)
+    await pickCurrency("JPY")
+    expect(noticeOf("goal-target-error")).not.toBeNull()
+    await act(() => {
+      const input = find<HTMLInputElement>("#goal-target")
+      input.value = "150"
+      input.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event)
+    })
+    expect(noticeOf("goal-target-error")).toBeNull()
+    expect(noticeOf("goal-saved-error")).not.toBeNull()
+    await pickCurrency("EUR")
+    expect(noticeOf("goal-saved-error")).toBeNull()
   })
 
   it("deletes a goal only after the person confirms", async () => {

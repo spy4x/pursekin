@@ -2815,6 +2815,8 @@ export default {
   "AccountEditor.amountTooLarge": "El importe es demasiado grande.",
   "AccountEditor.amountCleared":
     "{amount} no se puede expresar en {currency}, así que vaciamos el saldo inicial. Escríbelo de nuevo.",
+  "MoneyField.amountCleared":
+    "{amount} no se puede expresar en {currency}, así que vaciamos el campo. Escríbelo de nuevo.",
   "AccountEditor.back": "Volver a las cuentas",
   "AccountEditor.balance": "Saldo",
   "AccountEditor.cancel": "Cancelar",
@@ -3984,7 +3986,7 @@ export default {
   "Positions.priceOld": "Precio anterior",
   "Positions.noPrice": "Aún sin precio",
   "Positions.tooLarge": "Demasiado grande para mostrar",
-  "PositionEditor.title": "Editar posición",
+  "PositionEditor.title": "Posición",
   "PositionEditor.new": "Nueva posición",
   "PositionEditor.loading": "Cargando la posición…",
   "PositionEditor.notFound": "Posición no encontrada",

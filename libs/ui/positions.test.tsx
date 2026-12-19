@@ -336,10 +336,111 @@ describe("PositionEditorScreen", () => {
     expect(sent).toEqual([1005])
   })
 
+  /** Picks `code` in the currency field the way a person does, then saves; what was saved. */
+  async function switchCurrency(
+    from: string,
+    averageCost: number | null,
+    ...codes: string[]
+  ): Promise<{ saved: PositionEditorValue; notice: string | null; invalid: string | null }> {
+    const sent: PositionEditorValue[] = []
+    await mount(
+      <Typed
+        start={{ ...newPositionValue(from), ticker: "VWRL", quantity: "1", averageCost }}
+        onSaved={(v) => void sent.push(v)}
+      />,
+    )
+    for (const code of codes) {
+      await typeInto("#position-currency", code)
+      await act(() => {
+        find("#position-currency").dispatchEvent(
+          new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }) as unknown as Event,
+        )
+      })
+    }
+    await submit()
+    const notice = document.getElementById("position-cost-error")?.textContent ?? null
+    return {
+      saved: sent[0],
+      notice: notice && notice.replace(/[⁨⁩]/g, ""),
+      invalid: find("#position-cost").getAttribute("aria-invalid"),
+    }
+  }
+
+  const rows: [string, number | null, string, number | null, boolean][] = [
+    ["USD", 15_000, "JPY", 150, false],
+    ["JPY", 150, "USD", 15_000, false],
+    ["USD", 15_055, "JPY", null, true],
+    ["USD", 15_000, "EUR", 15_000, false],
+    ["USD", null, "JPY", null, false],
+    ["USD", 15_000, "BHD", 150_000, false],
+  ]
+  for (const [from, cost, to, kept, cleared] of rows) {
+    it(
+      `switching ${from} to ${to} with cost ${cost} ${
+        cleared ? "clears it and says so" : `keeps it as ${kept}`
+      }`,
+      async () => {
+        const { saved, notice, invalid } = await switchCurrency(from, cost, to)
+        expect(saved).toMatchObject({ currency: to, averageCost: kept })
+        expect(notice !== null).toBe(cleared)
+        expect(invalid === "true").toBe(cleared)
+        if (cleared) expect(notice).toContain("does not fit JPY, so it was cleared")
+      },
+    )
+  }
+
+  it("restores 150.00 when the currency goes USD, JPY, USD", async () => {
+    const { saved } = await switchCurrency("USD", 15_000, "JPY", "USD")
+    expect(saved.averageCost).toBe(15_000)
+  })
+
+  it("drops the cleared message when the currency changes again", async () => {
+    const { notice } = await switchCurrency("USD", 15_055, "JPY", "EUR")
+    expect(notice).toBeNull()
+  })
+
+  it("drops the cleared message once a new cost is typed", async () => {
+    await switchCurrency("USD", 15_055, "JPY")
+    await typeInto("#position-cost", "150")
+    expect(document.getElementById("position-cost-error")).toBeNull()
+    expect(find("#position-cost").getAttribute("aria-invalid")).not.toBe("true")
+  })
+
+  it("names the ticker, never Edit, on a saved position's page, also for a viewer", async () => {
+    const props = { ...editor, position: vwrl, value: positionValueOf(vwrl) }
+    await mount(<PositionEditorScreen {...props} />)
+    expect(text("[data-e2e=position-editor-title]")).toBe("VWRL")
+    await act(() =>
+      render(
+        <PositionEditorScreen {...props} group={{ ...editor.group!, canWrite: false }} />,
+        root!,
+      )
+    )
+    expect(text("[data-e2e=position-editor-title]")).toBe("VWRL")
+  })
+
+  it("names the account on Back, and says the account is missing instead of a position", async () => {
+    await mount(<PositionEditorScreen {...editor} accountName="Broker" />)
+    expect(find("[data-e2e=page-back]").getAttribute("aria-label")).toBe("Broker")
+    await act(() => render(<PositionEditorScreen {...editor} notFound accountMissing />, root!))
+    expect(text("[data-e2e=position-not-found]")).toContain("Account not found")
+    await act(() => render(<PositionEditorScreen {...editor} notFound />, root!))
+    expect(text("[data-e2e=position-not-found]")).toContain("Position not found")
+  })
+
+  it("titles the not-found page with a noun, not Edit, and leads an unknown account to the list", async () => {
+    await mount(<PositionEditorScreen {...editor} notFound accountMissing />)
+    expect(text("h1")).toBe("Position")
+    expect(find("[data-e2e=page-back]").getAttribute("href")).toBe(`/accounts`)
+    expect(find("[data-e2e=page-back]").getAttribute("aria-label")).toBe("Back to accounts")
+    expect(find("[data-e2e=position-not-found] a").getAttribute("href")).toBe(`/accounts`)
+    expect(text("[data-e2e=position-not-found] a")).toBe("Back to accounts")
+  })
+
   it("offers Save on a saved position only once a field changed", async () => {
     const props = { ...editor, position: vwrl, value: positionValueOf(vwrl) }
     await mount(<PositionEditorScreen {...props} />)
-    expect(text("[data-e2e=position-editor-title]")).toBe("Edit position")
+    expect(text("[data-e2e=position-editor-title]")).toBe("VWRL")
     expect(has("[data-e2e=position-save]")).toBe(false)
     await act(() => render(<PositionEditorScreen {...props} dirty />, root!))
     expect(text("[data-e2e=position-save]")).toBe("Save")

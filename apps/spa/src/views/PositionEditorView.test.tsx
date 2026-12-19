@@ -276,6 +276,45 @@ describe("PositionEditorView", () => {
     expect(root!.querySelector("[data-e2e=position-editor-menu]")).toBe(null)
   })
 
+  it("says the account is not found on the new-position page of an unknown account", async () => {
+    accountsStore.accounts.value = []
+    accountsStore.groupId.value = groupId
+    await mount(null)
+
+    expect(root!.querySelector("[data-e2e=position-not-found]")?.textContent).toContain(
+      "Account not found",
+    )
+    expect(root!.querySelector("[data-e2e=position-loading]")).toBe(null)
+  })
+
+  it("shows loading, not not-found, on the new-position page while the accounts are read", async () => {
+    accountsStore.accounts.value = []
+    accountsStore.groupId.value = groupId
+    accountsStore.loading.value = true
+    await mount(null)
+
+    expect(root!.querySelector("[data-e2e=position-not-found]")).toBe(null)
+  })
+
+  it("does not claim the account is missing when the accounts could not be read", async () => {
+    accountsStore.accounts.value = []
+    accountsStore.groupId.value = groupId
+    accountsStore.listError.value = "Could not load"
+    await mount(null)
+
+    expect(root!.querySelector("[data-e2e=position-not-found]") === null).toBe(true)
+  })
+
+  it("titles a saved position with its ticker, also for a viewer, and Back with the account", async () => {
+    setRole(GroupRole.VIEWER)
+    await mount(vwrl.id)
+
+    expect(root!.querySelector("[data-e2e=position-editor-title]")?.textContent).toBe("VWRL")
+    expect(root!.querySelector("[data-e2e=page-back]")?.getAttribute("aria-label")).toBe(
+      broker.name,
+    )
+  })
+
   it("says the position is not found when the account has no such position", async () => {
     positionsStore.positions.value = []
     await mount(vwrl.id)

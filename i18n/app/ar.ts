@@ -3048,6 +3048,8 @@ export default {
   "AccountEditor.amountTooLarge": "هذا المبلغ كبير جدًا.",
   "AccountEditor.amountCleared":
     "لا يمكن كتابة {amount} بعملة {currency}، لذا أفرغنا الرصيد الافتتاحي. اكتبه من جديد.",
+  "MoneyField.amountCleared":
+    "لا يمكن كتابة {amount} بعملة {currency}، لذا أفرغنا الحقل. اكتبه من جديد.",
   "AccountEditor.back": "العودة إلى الحسابات",
   "AccountEditor.balance": "الرصيد",
   "AccountEditor.cancel": "إلغاء",
@@ -4277,7 +4279,7 @@ export default {
   "Positions.priceOld": "سعر أقدم",
   "Positions.noPrice": "لا يوجد سعر بعد",
   "Positions.tooLarge": "أكبر من أن يُعرض",
-  "PositionEditor.title": "تعديل المركز",
+  "PositionEditor.title": "مركز",
   "PositionEditor.new": "مركز جديد",
   "PositionEditor.loading": "جارٍ تحميل المركز…",
   "PositionEditor.notFound": "المركز غير موجود",
