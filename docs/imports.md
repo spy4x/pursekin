@@ -434,6 +434,34 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
   refusal code shows as a sentence that quotes nothing from the file, and `AI_UNAVAILABLE` also
   hides the offer. The column screen stays usable throughout.
 
+## The positions kind
+
+Pursekin's `positions` kind (`libs/server/positions/position-import.ts`) brings what an investment
+account holds from a broker's CSV or text file of at most 1 MiB, 500 rows (an account holds at
+most 500 positions) and 50 columns. The delimiter is guessed and a cell is at most 200 characters.
+A first row that names a column (`ticker`, `symbol`, `exchange`, `quantity`, `shares`, `average
+cost`, `currency` and similar) is the header; a file without one reads its first column as the
+ticker and its second as the quantity. The person chooses which column is which on the column
+screen. Fields: ticker and quantity (required), exchange, average cost and currency.
+
+The upload form asks for the account (`options.accountId`): a live investment account of the group,
+else `ITEM_NOT_FOUND` ("Account not found") for one that is missing, in another group or deleted,
+and `INVALID_REQUEST` ("Choose a live investment account") for a bank, card or crypto account or an
+archived one. The investment account's page links to it with the account preselected.
+
+A row is refused, naming the row, when its ticker is empty or its quantity is not a number, and
+when its average cost is negative or not an amount in the currency. The quantity and the cost
+accept `1,234.5`, `1.234,5` and spaces as grouping; a lone comma between groups of three digits
+is grouping, otherwise a decimal mark.
+
+Its review skips a row whose ticker and exchange a live position of the account already holds
+("Already in this account"), and a row repeated earlier in the file ("Listed twice in this
+file"). Neither skip is overridable: an import never updates a position, so importing the same
+file twice leaves the same positions as once, because the commit job reviews again under the
+group's lock. The commit refuses with `IMPORT_REFUSED` when the account would hold more than 500
+positions, and with `INVALID_REQUEST` when the account was archived or deleted after the upload.
+Undo deletes the batch's positions; nothing restores them.
+
 ## The app history kind
 
 Pursekin's `app-history` kind (`libs/server/transactions/history-import.ts`) brings a household's
