@@ -1378,7 +1378,7 @@ describe("the public website", () => {
 
     expect(html).not.toContain("page-hero-meta")
     expect(linkText(status ?? "")).toBe(
-      `Being rebuilt in public, not ready to use yet. Updated ${
+      `Live and ready to use: sign-up is by invite, and self-hosting is open. Updated ${
         new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" })
           .format(new Date(`${STATUS_UPDATED}T00:00:00Z`))
       }. Where it stands`,

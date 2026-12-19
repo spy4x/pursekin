@@ -114,7 +114,7 @@ export default {
   "NewsletterOff.releases": "Releases no GitHub",
   "Home.title": "Pursekin: controle financeiro em várias moedas no seu servidor",
   "Home.description":
-    "Controle financeiro grátis e de código aberto para você ou sua família, em várias moedas. Hospede no seu servidor sob AGPL‑3.0; a nuvem paga vem depois. Em reconstrução.",
+    "Controle financeiro grátis e de código aberto para você ou sua família, em várias moedas. Hospede no seu servidor sob AGPL‑3.0; a nuvem paga vem depois.",
   "HomeProof.tests": "arquivos de teste nos apps e nas bibliotecas, todos rodando no CI",
   "HomeProof.licence": "licença: grátis para hospedar",
   "HomeStatus.signIn": "Entrar com e‑mail, chaves de acesso e verificação em duas etapas",
@@ -130,16 +130,16 @@ export default {
     "Pursekin é um controle financeiro grátis e de código aberto (AGPL‑3.0) para você ou sua família, em qualquer combinação de moedas: hospede no seu servidor ou espere pela nuvem paga.",
   "HomeHero.github": "Acompanhe a construção no GitHub",
   "HomeHero.status":
-    "Em reconstrução, à vista de todos; ainda não dá para usar. Atualizado em {date}. <status>Veja em que pé está</status>",
+    "No ar e pronto para usar: o cadastro é por convite e a hospedagem própria está aberta. Atualizado em {date}. <status>Como está</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.title": "Em que pé está a reconstrução",
   "HomeStatus.works": "Já funciona",
   "HomeStatus.notBuilt": "Ainda não existe",
   "HomeWho.eyebrow": "Para quem é",
   "HomeWho.title": "Dinheiro em mais de uma moeda",
-  "HomeNewsletter.title": "Saiba quando o {site} estiver pronto",
+  "HomeNewsletter.title": "Saiba o que chega ao {site}",
   "HomeNewsletter.lead":
-    "Vou te escrever no dia em que você puder começar a usar e, de vez em quando, mandar uma nota curta sobre o que saiu. Mais nada; para cancelar, basta um clique.",
+    "Eu te escrevo de vez em quando, com uma nota curta sobre o que saiu. Nada além disso; um clique cancela a inscrição.",
   "HomeNewsletter.hint": "Antes, você confirma por e-mail.",
   "HomeFaq.eyebrow": "Perguntas",
   "HomeFaq.title": "Antes de começar",
@@ -231,9 +231,6 @@ export default {
   "FeatureTeams.fact2": "Cada pessoa vê só as famílias de que faz parte",
   "FeatureTeams.fact3":
     "Convites, troca de funções e transferência de dono, cada um com seus próprios testes",
-  "FeatureTeams.notYetClosedSignUp":
-    "Aceitar um convite enquanto a criação de contas no servidor está fechada",
-  "FeatureTeams.notYetGroupWord": "O app ainda diz “grupo” onde quer dizer família",
   "FeatureTeams.code": "Ler o domínio de grupos",
   "FeatureExport.nav": "Exportação",
   "FeatureExport.title": "Seus dados vão com você",
@@ -273,7 +270,6 @@ export default {
   "FeatureLiveSync.fact3":
     "Uma cópia local no IndexedDB e uma fila de mudanças offline com chaves de idempotência",
   "FeatureLiveSync.notYetSetup": "Mudar contas, categorias e orçamentos sem internet",
-  "FeatureLiveSync.notYetRates": "Ver as cotações sem internet",
   "FeatureLiveSync.notYetStores": "Apps no Google Play e na App Store",
   "FeatureLiveSync.code": "Ler o projeto da sincronização em tempo real",
   "FeatureTelegramBot.nav": "Bot do Telegram",
@@ -309,7 +305,6 @@ export default {
   "FeatureDeploy.fact3": "Métricas, logs e alertas com VictoriaMetrics, VictoriaLogs e Grafana",
   "FeatureDeploy.fact4":
     "Um backup diário e criptografado do banco, opcional, com os passos de restauração por escrito",
-  "FeatureDeploy.notYetRehearsed": "Um tempo de instalação medido num servidor novo",
   "FeatureDeploy.code": "Ler os arquivos do Compose",
   "FeaturesFaq.serverlessQuestion":
     "Posso rodar o Pursekin em hospedagem compartilhada ou serverless?",
@@ -1204,7 +1199,7 @@ export default {
   "HomeStatus.month":
     "O dinheiro do mês e o saldo de cada conta num relance, com o total da casa em uma só moeda",
   "HomeStatus.later":
-    "A importação de extratos bancários e a nuvem paga vêm depois: <plan>veja o plano completo</plan>.",
+    "A nuvem paga e os apps no Google Play e na App Store vêm depois: <plan>veja o plano completo</plan>.",
   "HomeWho.keeperTitle": "Quem cuida das contas",
   "HomeWho.keeperText":
     "Salário numa moeda, aluguel em outra, poupança numa terceira: um só total pelas taxas do BCE, com a data delas.",
@@ -1231,7 +1226,7 @@ export default {
     "Do Banco Central Europeu, buscadas a cada dia útil pelo Frankfurter, um serviço público e gratuito. Todo total convertido mostra a data das taxas que usou. Uma moeda sem taxa aparece pelo nome e fica fora do total; nunca conta como 1.",
   "HomeFaq.bankQuestion": "O Pursekin se conecta ao meu banco?",
   "HomeFaq.bankAnswer":
-    "Não. A importação de extratos bancários está planejada para a primeira versão.",
+    "Não, mas ele importa o arquivo que o seu banco exporta: CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",
   "HomeFaq.stopsQuestion": "E se o Pursekin for abandonado?",
   "HomeFaq.stopsAnswer":
     "O código está no GitHub sob AGPL‑3.0, então qualquer pessoa pode continuar rodando, e você pode exportar seus dados quando quiser.",
@@ -1251,9 +1246,9 @@ export default {
     "Pursekin hoje: contas e lançamentos em qualquer moeda, orçamentos mensais, famílias com funções, sincronização, app offline, exportação, nove idiomas.",
   "Features.title": "Recursos do Pursekin: contas, famílias, sincronização",
   "FeaturesHero.lead":
-    "O Pursekin está sendo reconstruído. O que funciona hoje: contas em qualquer moeda, suas categorias, lançamentos, transferências entre contas e orçamentos mensais, e a base por trás delas: login, acesso compartilhado com funções, atualizações ao vivo, um app offline, exportação, nove idiomas e seu próprio servidor. Cada seção leva ao código dela.",
+    "O Pursekin já está no ar, com cadastro por convite. O que funciona hoje: contas em qualquer moeda, suas categorias, transações (divididas entre categorias, se você quiser), transferências entre contas, orçamentos mensais, metas de economia, etiquetas, posições de investimento, importação de extratos bancários e um bot do Telegram, e a base por baixo: tokens de API pessoais, login, acesso compartilhado com funções, atualizações em tempo real, um app offline, exportação, nove idiomas e o seu próprio servidor. Cada seção leva ao seu código.",
   "HomeFaq.useAnswer":
-    "Sim, no seu próprio servidor. Contas em qualquer moeda, receitas e despesas, transferências, categorias, orçamentos e lançamentos recorrentes já funcionam, ao vivo para todos da família. A importação de extratos bancários e a nuvem paga vêm depois.",
+    "Sim, no seu próprio servidor. Contas em qualquer moeda, receitas e despesas, transferências, categorias, orçamentos, metas, importação de extratos e lançamentos recorrentes funcionam hoje, sincronizados ao vivo para todos da casa. O cadastro é por convite. A nuvem paga vem depois.",
   "Catalog.title": "Catálogo",
   "Catalog.intro": "Tudo o que vendemos, com preços, tamanhos e cores.",
   "Catalog.categories": "Categorias",
@@ -1282,6 +1277,14 @@ export default {
     "Estas partes funcionam e são testadas na CI. As contas em qualquer moeda, suas categorias, os lançamentos, as transferências entre contas e os orçamentos mensais já estão aqui.",
   "HomeStatus.categories": "Categorias com um nível de subcategorias",
   "HomeStatus.budgets": "Um limite mensal para cada categoria",
+  "HomeStatus.goals": "Metas de economia com um valor a alcançar, o que já foi guardado e uma data",
+  "HomeStatus.import":
+    "Importação de extratos bancários de arquivos CSV, OFX, QIF, CAMT.053 e MT940",
+  "HomeStatus.splits": "Uma transação dividida entre várias categorias",
+  "HomeStatus.tags": "Etiquetas nas transações, para encontrar as transações entre categorias",
+  "HomeStatus.telegram": "Um bot do Telegram para adicionar uma transação ou ver seu saldo",
+  "HomeStatus.apiTokens": "Tokens de API pessoais para os seus próprios scripts",
+  "HomeStatus.positions": "Contas de investimento com posições, seus preços e valores",
   "FeatureBudgets.nav": "Orçamentos",
   "FeatureBudgets.title": "Um limite mensal para cada categoria",
   "FeatureBudgets.lead":
@@ -1329,7 +1332,6 @@ export default {
     "Um valor convertido é gravado uma vez, pela cotação da própria data, e nunca é reescrito",
   "FeatureMultiCurrency.fact3":
     "Uma moeda sem cotação fica fora do total e é nomeada, nunca contada como 0",
-  "FeatureMultiCurrency.notYetOffline": "Ver as cotações sem internet",
   "FeatureMultiCurrency.code": "Ler o domínio de dinheiro",
   "FeatureTransactions.nav": "Lançamentos",
   "FeatureTransactions.title": "Cada despesa e receita, na moeda em que você pagou",
@@ -1376,8 +1378,8 @@ export default {
   "AudienceExpats.blockTitle": "Quais moedas são convertidas automaticamente",
   "AudienceExpats.blockBody":
     "As cotações diárias do Banco Central Europeu cobrem estas moedas: {codes}.",
-  "AudienceExpats.limit1": "Conectar ao seu banco: você adiciona os lançamentos por conta própria.",
-  "AudienceExpats.limit2": "Importar extratos bancários, por enquanto.",
+  "AudienceExpats.limit1":
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceExpats.limit3": "Dar conselhos financeiros ou fiscais.",
   "AudienceExpats.q1": "Posso registrar a cotação que meu banco realmente cobrou?",
   "AudienceExpats.a1":
@@ -1390,7 +1392,7 @@ export default {
     "Não. As cotações diárias do Banco Central Europeu cobrem cerca de 30 moedas.",
   "AudienceExpats.q4": "Posso importar meus extratos bancários para o Pursekin?",
   "AudienceExpats.a4":
-    "Ainda não. Hoje você adiciona os lançamentos por conta própria, e os lançamentos recorrentes cobrem os que se repetem.",
+    "Sim. Importe o arquivo que o seu banco exporta: CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Você confere cada linha antes de salvar.",
   "AudienceExpats.alt":
     "Tela de contas do Pursekin com contas de exemplo, cada uma na própria moeda, sob um único total.",
   "AudienceExpats.caption": "Dados de exemplo. Cada conta mantém a própria moeda.",

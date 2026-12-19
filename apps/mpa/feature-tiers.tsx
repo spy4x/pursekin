@@ -151,9 +151,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureMultiCurrency.fact2`),
             t.t(`FeatureMultiCurrency.fact3`),
           ],
-          notYet: [
-            { label: t.t(`FeatureMultiCurrency.notYetOffline`), issue: issue(226) },
-          ],
           code: { label: t.t(`FeatureMultiCurrency.code`), href: source(`libs/domain/money/`) },
         },
         {
@@ -178,13 +175,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureTeams.fact2`),
             t.t(`FeatureTeams.fact3`),
           ],
-          notYet: [
-            {
-              label: t.t(`FeatureTeams.notYetClosedSignUp`),
-              issue: `https://github.com/spy4x/seed/issues/913`,
-            },
-            { label: t.t(`FeatureTeams.notYetGroupWord`), issue: issue(169) },
-          ],
           code: { label: t.t(`FeatureTeams.code`), href: source(`libs/domain/groups/`) },
         },
         {
@@ -199,8 +189,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           ],
           notYet: [
             { label: t.t(`FeatureLiveSync.notYetSetup`) },
-            { label: t.t(`FeatureLiveSync.notYetRates`), issue: issue(226) },
-            { label: t.t(`FeatureLiveSync.notYetStores`), issue: issue(112) },
+            { label: t.t(`FeatureLiveSync.notYetStores`), issue: issue(498) },
           ],
           code: {
             label: t.t(`FeatureLiveSync.code`),
@@ -242,7 +231,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureImport.fact4`),
           ],
           notYet: [
-            { label: t.t(`FeatureImport.notYetPdf`), issue: issue(101) },
+            { label: t.t(`FeatureImport.notYetPdf`) },
           ],
           code: {
             label: t.t(`FeatureImport.code`),
@@ -292,7 +281,6 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureDeploy.fact3`),
             t.t(`FeatureDeploy.fact4`),
           ],
-          notYet: [{ label: t.t(`FeatureDeploy.notYetRehearsed`), issue: issue(310) }],
           code: { label: t.t(`FeatureDeploy.code`), href: source(`infra/compose/`) },
           visual: <DeployVisual />,
         },
