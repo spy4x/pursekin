@@ -57,3 +57,43 @@ Deno.test("the operator's accounts overview counts live positions of live accoun
     expect(JSON.stringify(overview)).not.toContain("VWRL")
   })
 })
+
+Deno.test("the operator's accounts overview counts no position of a household in the trash", async () => {
+  await withSchema(async (sql) => {
+    const { repository, groupId, owner } = await team(sql)
+    const trashed = (await repository.create({ id: uuidV7(), name: "Gone" }, owner)).group.id
+    const held = (group: string, currency: string) => {
+      const account = {
+        id: uuidV7(),
+        group_id: group,
+        name: "Broker",
+        kind: AccountKind.INVESTMENT,
+        currency,
+        change_sequence: 1,
+        created_by_user_id: owner,
+        updated_by_user_id: owner,
+      }
+      const position = {
+        id: uuidV7(),
+        group_id: group,
+        account_id: account.id,
+        ticker: "VWRL",
+        quantity: "1",
+        currency,
+        change_sequence: 1,
+      }
+      return { account, position }
+    }
+    const live = held(groupId, "USD")
+    const gone = held(trashed, "CHF")
+    await sql`INSERT INTO accounts ${sql([live.account, gone.account])}`
+    await sql`INSERT INTO account_positions ${sql([live.position, gone.position])}`
+    await sql`UPDATE groups SET deleted_at = now() WHERE id = ${trashed}`
+
+    const overview = await readAdminAccounts(sql)
+
+    expect(overview.positions).toBe(1)
+    expect(overview.accountsWithPositions).toBe(1)
+    expect(overview.positionsByCurrency).toEqual([{ currency: "USD", positions: 1 }])
+  })
+})

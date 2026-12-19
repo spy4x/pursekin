@@ -108,6 +108,14 @@ describe(`the positions store`, () => {
     expect(store.positions.value.map((item) => item.id)).toEqual([`p-9`])
   })
 
+  it(`does not show a saved position of another account or household`, async () => {
+    const { store } = harness()
+    await store.open(groupId, accountId)
+    await store.create({ ...fields, groupId, accountId: `a-2` })
+    await store.create({ ...fields, groupId: `g-2`, accountId })
+    expect(store.positions.value.map((item) => item.id)).toEqual([`p-1`, `p-2`])
+  })
+
   it(`forgets the account and its positions on sign-out`, async () => {
     const { store } = harness()
     await store.open(groupId, accountId)
