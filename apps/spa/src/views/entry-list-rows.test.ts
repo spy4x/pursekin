@@ -82,8 +82,7 @@ describe("entryListRows", () => {
     expect(entryListRows({ ...input }, { entries: new Map(), transfers: new Set() })).toBe(first)
   })
 
-  it("rebuilds when the entries, the accounts, the categories or the translator change", () => {
-    const first = entryListRows(input, none)
+  it("rebuilds when any of its inputs changes", () => {
     const rebuilt = [
       { ...input, transactions: [...transactions] },
       { ...input, transfers: [...transfers] },
@@ -93,9 +92,9 @@ describe("entryListRows", () => {
       { ...input, youId: 2 },
       { ...input, members: [] },
     ].map((changed) => {
-      const rows = entryListRows(changed, none)
-      entryListRows(input, none)
-      return rows !== first
+      // Each change is compared with the rows cached just before it.
+      const before = entryListRows(input, none)
+      return entryListRows(changed, none) !== before
     })
     expect(rebuilt).toEqual(rebuilt.map(() => true))
   })
@@ -109,6 +108,18 @@ describe("entryListRows", () => {
     expect(marked).not.toBe(first)
     expect(marked.map((row) => row.gone)).toEqual([true, "account", null])
     expect(entryListRows(input, none).map((row) => row.gone)).toEqual([false, null, null])
+  })
+
+  it("moves a gone mark to another entry when the queue's marks change at the same size", () => {
+    entryListRows(input, {
+      entries: new Map([["t-new", "account" as const]]),
+      transfers: new Set(),
+    })
+    const moved = entryListRows(input, {
+      entries: new Map([["t-old", "account" as const]]),
+      transfers: new Set(),
+    })
+    expect(moved.map((row) => row.gone)).toEqual([false, null, "account"])
   })
 
   it("names an unknown side of a transfer and keeps its known one", () => {
