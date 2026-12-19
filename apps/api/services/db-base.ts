@@ -27,6 +27,7 @@ import { PostgresTagRepository } from "@server/tags/postgres-tag-repository.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { accountMovable } from "@server/accounts/account-movable.ts"
 import { accountPortable } from "@server/accounts/account-portable.ts"
+import { positionPortable } from "@server/positions/position-portable.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { PostgresTransferRepository } from "@server/transfers/postgres-transfer-repository.ts"
@@ -148,6 +149,7 @@ export const PORTABLE_AGGREGATES: readonly PortableAggregate[] = [
   tagPortable,
   notePortable,
   accountPortable,
+  positionPortable,
   categoryPortable,
   payeeMemoryPortable,
   statementFormatPortable,
