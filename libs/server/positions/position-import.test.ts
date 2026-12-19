@@ -80,8 +80,10 @@ describe("reading a positions file", () => {
       const [header, field] of [
         [`Code`, `ticker`],
         [` TICKER `, `ticker`],
+        [`Exchange`, `exchange`],
         [`Listing Exchange`, `exchange`],
         [`Venue`, `exchange`],
+        [`Quantity`, `quantity`],
         [`Shares`, `quantity`],
         [`Units`, `quantity`],
         [`Position`, `quantity`],
@@ -91,6 +93,7 @@ describe("reading a positions file", () => {
         [`Avg Price`, `averageCost`],
         [`Cost Price`, `averageCost`],
         [`Cost basis per share`, `averageCost`],
+        [`Currency`, `currency`],
       ] as const
     ) {
       const file = await read(`${field === `ticker` ? `x` : `Symbol`},${header}\nVWRL,1\n`)
