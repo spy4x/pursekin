@@ -157,6 +157,24 @@ describe(`the positions store`, () => {
     expect(offline.positions.value.map((item) => item.id)).toEqual([`p-1`])
     expect(offline.prices.value).toEqual([price])
   })
+
+  it(`shows the positions of a device copy saved before prices came with the list, offline`, async () => {
+    const entries = new Map([[`positions:${groupId}:${accountId}`, {
+      value: [position(`p-1`)],
+      savedAt: 0,
+    }]])
+    const offline = createPositionsStore({
+      create: () => Promise.reject(new Error(`unused`)),
+      update: () => Promise.reject(new Error(`unused`)),
+      delete: () => Promise.reject(new Error(`unused`)),
+      newId: () => `p-3`,
+      fetchList: () => Promise.reject(new ConnectionLostError(`offline`)),
+    }, memoryReads(() => 0, entries))
+    await offline.open(groupId, accountId)
+
+    expect(offline.positions.value.map((item) => item.id)).toEqual([`p-1`])
+    expect(offline.prices.value).toEqual([])
+  })
 })
 
 function refused(code: string) {

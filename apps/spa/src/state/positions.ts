@@ -86,14 +86,15 @@ export function createPositionsStore(
         (copy) => {
           if (!current()) return false
           if (copy && positions.value.length > 0) return false
-          // A copy saved before prices came with the list is a bare array: show none until read.
-          positions.value = copy?.value.positions ?? []
-          prices.value = copy?.value.prices ?? []
+          const list = copy ? listOf(copy.value) : { positions: [], prices: [] }
+          positions.value = list.positions
+          prices.value = list.prices
         },
       )
       if (!current()) return
-      positions.value = value.positions
-      prices.value = value.prices
+      const list = listOf(value)
+      positions.value = list.positions
+      prices.value = list.prices
       error.value = null
     } catch (cause) {
       if (current()) error.value = cause
@@ -163,6 +164,14 @@ export function createPositionsStore(
 
 /** The store {@link createPositionsStore} returns. */
 export type PositionsStore = ReturnType<typeof createPositionsStore>
+
+/**
+ * A list as read from the server or the device's copy. A copy saved before prices came with the
+ * list is a bare array of positions: it reads as those positions, with no prices.
+ */
+function listOf(value: PositionList | readonly PositionItem[]): PositionList {
+  return Array.isArray(value) ? { positions: [...value], prices: [] } : value as PositionList
+}
 
 /** Refuses a write the server cannot be reached for, before the call waits on a socket. */
 function online<T>(call: () => Promise<T>): Promise<T> {
