@@ -102,6 +102,13 @@ describe("transactionRow", () => {
     })
   })
 
+  it("names a subcategory whose parent the device does not know by its own name", () => {
+    const orphan = { ...context.categories[1], parentId: "c-gone" }
+    const row = transactionRow(entry, { ...context, categories: [orphan] })
+    expect(row.categoryName).toBe("Coffee")
+    expect(row.categoryParentId).toBe("c-gone")
+  })
+
   it("marks an entry the server has not taken yet as queued", () => {
     expect(transactionRow({ ...entry, version: 0 }, context).queued).toBe(true)
   })
