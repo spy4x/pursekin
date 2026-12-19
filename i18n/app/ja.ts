@@ -3496,7 +3496,7 @@ export default {
     "この口座の保有銘柄を追加しましょう。ティッカー、数量、取得価格を入力します。",
   "Positions.readOnly": "保有銘柄は閲覧できます。変更できるのは編集者だけです。",
   "Positions.averageCost": "平均取得単価 {price}",
-  "PositionEditor.title": "銘柄を編集",
+  "PositionEditor.title": "銘柄",
   "PositionEditor.new": "新しい銘柄",
   "PositionEditor.loading": "銘柄を読み込み中…",
   "PositionEditor.notFound": "銘柄が見つかりません",

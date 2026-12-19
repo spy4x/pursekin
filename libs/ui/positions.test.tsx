@@ -338,6 +338,15 @@ describe("PositionEditorScreen", () => {
     expect(text("[data-e2e=position-not-found]")).toContain("Position not found")
   })
 
+  it("titles the not-found page with a noun, not Edit, and leads an unknown account to the list", async () => {
+    await mount(<PositionEditorScreen {...editor} notFound accountMissing />)
+    expect(text("h1")).toBe("Position")
+    expect(find("[data-e2e=page-back]").getAttribute("href")).toBe(`/accounts`)
+    expect(find("[data-e2e=page-back]").getAttribute("aria-label")).toBe("Back to accounts")
+    expect(find("[data-e2e=position-not-found] a").getAttribute("href")).toBe(`/accounts`)
+    expect(text("[data-e2e=position-not-found] a")).toBe("Back to accounts")
+  })
+
   it("offers Save on a saved position only once a field changed", async () => {
     const props = { ...editor, position: vwrl, value: positionValueOf(vwrl) }
     await mount(<PositionEditorScreen {...props} />)

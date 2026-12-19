@@ -67,10 +67,12 @@ export function PositionEditorScreen(props: PositionEditorScreenProps): JSX.Elem
   const waited = useWaited(props.loading)
   const options = useMemo(() => positionCurrencyOptions(t.language), [t.language])
   const money = useCurrencyChange(value, [`averageCost`], (next) => props.onChange?.(next))
-  const back = {
-    href: ACCOUNT_PATHS.account(props.accountId),
-    label: props.accountName ?? t.t(`AccountEditor.title`),
-  }
+  const back = props.accountMissing
+    ? { href: ACCOUNT_PATHS.list, label: t.t(`AccountEditor.back`) }
+    : {
+      href: ACCOUNT_PATHS.account(props.accountId),
+      label: props.accountName ?? t.t(`AccountEditor.title`),
+    }
   if (!group || props.notFound || (props.loading && !position)) {
     return (
       <Stack gap="xl">

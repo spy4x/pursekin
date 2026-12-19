@@ -4037,7 +4037,7 @@ export default {
   "Positions.readOnly":
     "Vous pouvez consulter les positions. Seuls les éditeurs peuvent les modifier.",
   "Positions.averageCost": "Coût moyen {price}",
-  "PositionEditor.title": "Modifier la position",
+  "PositionEditor.title": "Position",
   "PositionEditor.new": "Nouvelle position",
   "PositionEditor.loading": "Chargement de la position…",
   "PositionEditor.notFound": "Position introuvable",

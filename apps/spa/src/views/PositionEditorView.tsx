@@ -69,7 +69,7 @@ export function PositionEditorView(
 
   const dirty = value !== null && JSON.stringify(value) !== JSON.stringify(initial)
   const accountMissing = !account && accountsStore.groupId.value === groupId &&
-    !accountsStore.loading.value
+    !accountsStore.loading.value && !accountsStore.listError.value
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
     (!accountMissing &&
       (positionId === null ? value === null && canWrite : !position && !ready))

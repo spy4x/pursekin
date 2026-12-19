@@ -296,6 +296,15 @@ describe("PositionEditorView", () => {
     expect(root!.querySelector("[data-e2e=position-not-found]")).toBe(null)
   })
 
+  it("does not claim the account is missing when the accounts could not be read", async () => {
+    accountsStore.accounts.value = []
+    accountsStore.groupId.value = groupId
+    accountsStore.listError.value = "Could not load"
+    await mount(null)
+
+    expect(root!.querySelector("[data-e2e=position-not-found]") === null).toBe(true)
+  })
+
   it("titles a saved position with its ticker, also for a viewer, and Back with the account", async () => {
     setRole(GroupRole.VIEWER)
     await mount(vwrl.id)

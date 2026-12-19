@@ -3614,7 +3614,7 @@ export default {
     "Add what this account holds: a ticker, how many units, and what you paid.",
   "Positions.readOnly": "You can view positions. Only editors can change them.",
   "Positions.averageCost": "Average cost {price}",
-  "PositionEditor.title": "Edit position",
+  "PositionEditor.title": "Position",
   "PositionEditor.new": "New position",
   "PositionEditor.loading": "Loading the position…",
   "PositionEditor.notFound": "Position not found",

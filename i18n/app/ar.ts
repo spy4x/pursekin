@@ -4215,7 +4215,7 @@ export default {
   "Positions.emptyHint": "أضف ما يحتويه هذا الحساب: الرمز، وعدد الوحدات، وما دفعته.",
   "Positions.readOnly": "يمكنك عرض المراكز، لكن المحررين فقط يستطيعون تغييرها.",
   "Positions.averageCost": "متوسط التكلفة {price}",
-  "PositionEditor.title": "تعديل المركز",
+  "PositionEditor.title": "مركز",
   "PositionEditor.new": "مركز جديد",
   "PositionEditor.loading": "جارٍ تحميل المركز…",
   "PositionEditor.notFound": "المركز غير موجود",

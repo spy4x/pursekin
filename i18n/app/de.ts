@@ -3814,7 +3814,7 @@ export default {
     "Trage ein, was dieses Konto enthält: ein Kürzel, die Stückzahl und den Kaufpreis.",
   "Positions.readOnly": "Du kannst Positionen ansehen. Nur Bearbeiter können sie ändern.",
   "Positions.averageCost": "Ø Kaufkurs {price}",
-  "PositionEditor.title": "Position bearbeiten",
+  "PositionEditor.title": "Position",
   "PositionEditor.new": "Neue Position",
   "PositionEditor.loading": "Position wird geladen …",
   "PositionEditor.notFound": "Position nicht gefunden",

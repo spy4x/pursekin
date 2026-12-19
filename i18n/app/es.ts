@@ -3938,7 +3938,7 @@ export default {
     "Añade lo que contiene esta cuenta: un símbolo, cuántas unidades y lo que pagaste.",
   "Positions.readOnly": "Puedes ver las posiciones. Solo los editores pueden cambiarlas.",
   "Positions.averageCost": "Coste medio {price}",
-  "PositionEditor.title": "Editar posición",
+  "PositionEditor.title": "Posición",
   "PositionEditor.new": "Nueva posición",
   "PositionEditor.loading": "Cargando la posición…",
   "PositionEditor.notFound": "Posición no encontrada",

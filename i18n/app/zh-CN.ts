@@ -3215,7 +3215,7 @@ export default {
   "Positions.emptyHint": "添加此账户持有的资产：股票代码、数量和买入价格。",
   "Positions.readOnly": "你可以查看持仓，只有编辑者能修改。",
   "Positions.averageCost": "平均成本 {price}",
-  "PositionEditor.title": "编辑持仓",
+  "PositionEditor.title": "持仓",
   "PositionEditor.new": "新持仓",
   "PositionEditor.loading": "正在加载持仓…",
   "PositionEditor.notFound": "找不到该持仓",

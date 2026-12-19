@@ -4081,7 +4081,7 @@ export default {
     "Добавьте, что лежит на этом счёте: тикер, сколько единиц и по какой цене вы их купили.",
   "Positions.readOnly": "Вы можете смотреть позиции. Менять их могут только редакторы.",
   "Positions.averageCost": "Средняя цена {price}",
-  "PositionEditor.title": "Изменить позицию",
+  "PositionEditor.title": "Позиция",
   "PositionEditor.new": "Новая позиция",
   "PositionEditor.loading": "Загружаем позицию…",
   "PositionEditor.notFound": "Позиция не найдена",

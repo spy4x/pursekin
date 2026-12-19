@@ -3912,7 +3912,7 @@ export default {
     "Adicione o que esta conta guarda: um código, quantas unidades e quanto você pagou.",
   "Positions.readOnly": "Você pode ver as posições. Só quem edita pode alterá-las.",
   "Positions.averageCost": "Custo médio {price}",
-  "PositionEditor.title": "Editar posição",
+  "PositionEditor.title": "Posição",
   "PositionEditor.new": "Nova posição",
   "PositionEditor.loading": "Carregando a posição…",
   "PositionEditor.notFound": "Posição não encontrada",
