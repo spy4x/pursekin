@@ -864,6 +864,8 @@ export default {
   "AlternativeMonarch.rowBankSync": "مزامنة تلقائية مع البنك",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: عبر Plaid وMastercard (Finicity) وMX.",
   "AlternativeMonarch.rowInvestments": "الحيازات الاستثمارية وأداؤها",
+  "AlternativeMonarch.rowInvestmentsNote":
+    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي. ولا يعرض الأرباح والخسائر بعد، وحسابات الاستثمار ليست ضمن إجمالي الحسابات بعد.",
   "AlternativeMonarch.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin بترخيص AGPL-3.0. وتمنع شروط Monarch أي محاولة لكشف شيفرته المصدرية.",
@@ -879,7 +881,8 @@ export default {
   "AlternativeMonarch.sourcePricing": "أسعار Monarch",
   "AlternativeMonarch.method":
     "كل معلومة عن Monarch Money مأخوذة من مركز المساعدة أو صفحة الأسعار أو شروط الخدمة لدى Monarch، ومربوطة في صفها. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
-  "AlternativeMonarch.fit": "لا يوفّر Pursekin مزامنة تلقائية مع البنك ولا متابعة للاستثمارات.",
+  "AlternativeMonarch.fit":
+    "لا يوفّر Pursekin مزامنة تلقائية مع البنك، ومتابعته للاستثمارات أساسية: الحيازات وقيمتها اليوم، دون أرباح.",
   "AlternativeMonarch.better":
     "إن كنت تعيش في الولايات المتحدة أو كندا وتريد مزامنة البنك والاستثمارات في تطبيق واحد، فابقَ على <monarch>Monarch Money</monarch>. وإن أردت تطبيقًا مفتوح المصدر يشبه Pursekin في شكله، فأقرب خيار هو <sure>Sure</sure>: بترخيص AGPL-3.0 أيضًا، ويُستضاف ذاتيًا عبر Docker.",
   "AlternativeMonarch.moving":
@@ -917,6 +920,8 @@ export default {
   "AlternativeCopilot.rowBankSyncNote":
     "Copilot: مؤسسات مالية أمريكية، عبر Plaid وMastercard وMX وAkoya.",
   "AlternativeCopilot.rowInvestments": "الحيازات الاستثمارية وأداؤها",
+  "AlternativeCopilot.rowInvestmentsNote":
+    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي. ولا يعرض الأرباح والخسائر بعد، وحسابات الاستثمار ليست ضمن إجمالي الحسابات بعد.",
   "AlternativeCopilot.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin بترخيص AGPL-3.0. وتمنع شروط Copilot الهندسة العكسية لتطبيقه أو تفكيك شيفرته.",
@@ -932,7 +937,8 @@ export default {
   "AlternativeCopilot.sourcePricing": "أسعار Copilot",
   "AlternativeCopilot.method":
     "كل معلومة عن Copilot Money مأخوذة من موقع Copilot أو مركز المساعدة أو صفحة الأسعار أو شروط الخدمة لديه، ومربوطة في صفها. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
-  "AlternativeCopilot.fit": "لا يوفّر Pursekin مزامنة تلقائية مع البنك ولا متابعة للاستثمارات.",
+  "AlternativeCopilot.fit":
+    "لا يوفّر Pursekin مزامنة تلقائية مع البنك، ومتابعته للاستثمارات أساسية: الحيازات وقيمتها اليوم، دون أرباح.",
   "AlternativeCopilot.better":
     "إن كنت تعيش في الولايات المتحدة، وتستخدم أجهزة Apple، وتريد مزامنة البنك والاستثمارات في تطبيق واحد، فابقَ على <copilot>Copilot Money</copilot>. وإن أردت تطبيقًا مفتوح المصدر يشبه Pursekin في شكله، فأقرب خيار هو <sure>Sure</sure>: بترخيص AGPL-3.0 أيضًا، ويُستضاف ذاتيًا عبر Docker.",
   "AlternativeCopilot.moving":
@@ -971,7 +977,8 @@ export default {
   "AlternativeMaybe.rowBankSyncNote":
     "Sure: ‏Plaid (الولايات المتحدة والاتحاد الأوروبي)، وSimpleFIN، وEnable Banking (إصدار تجريبي)، وTrueLayer للبنوك البريطانية (إصدار ألفا)، وغيرها. ولا يستطيع ربط أيٍّ منها إلا المسؤول.",
   "AlternativeMaybe.rowInvestments": "حسابات الاستثمار وحيازاتها",
-  "AlternativeMaybe.rowInvestmentsNote": "ويتابع Sure أيضًا تكلفة شراء كل حيازة.",
+  "AlternativeMaybe.rowInvestmentsNote":
+    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي، ويستورد الحيازات من ملف CSV لدى الوسيط. ولا يعرض الأرباح والخسائر بعد، وحسابات الاستثمار ليست ضمن إجمالي الحسابات بعد.",
   "AlternativeMaybe.rowAssistant": "مساعد ذكاء اصطناعي يجيب عن أسئلتك حول أموالك",
   "AlternativeMaybe.rowAssistantNote": "Sure: يستخدم مزوّد ذكاء اصطناعي تُعدّه بنفسك.",
   "AlternativeMaybe.sourceReleases": "إصدارات Sure",
@@ -979,7 +986,7 @@ export default {
   "AlternativeMaybe.method":
     "كل معلومة عن Sure مأخوذة من مستودع Sure نفسه، ومربوطة في صفها، وكل معلومة عن Maybe Finance من مستودع Maybe المؤرشف. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
   "AlternativeMaybe.fit":
-    "لا يوفّر Pursekin مزامنة تلقائية مع البنك ولا متابعة للاستثمارات ولا مساعد ذكاء اصطناعي.",
+    "لا يوفّر Pursekin مزامنة تلقائية مع البنك ولا مساعد ذكاء اصطناعي، ومتابعته للاستثمارات أساسية: الحيازات وقيمتها اليوم، دون أرباح.",
   "AlternativeMaybe.better":
     "إن كنت تستخدم Maybe Finance وتريد الاحتفاظ بميزاته، فاختر <sure>Sure</sure>: النسخة المجتمعية المشتقة من شيفرة Maybe، بترخيص AGPL-3.0 أيضًا، ويُستضاف ذاتيًا عبر Docker، وفيه المزامنة مع البنك وحسابات الاستثمار ومساعد ذكاء اصطناعي.",
   "AlternativeMaybe.moving":
@@ -989,7 +996,7 @@ export default {
     "لا. يذكر ملف README الخاص بـ Maybe Finance أن مستودعه لم يعد يُطوَّر بنشاط، وقد صدر إصداره الأخير، v0.6.0، في يوليو 2025. ويواصل Sure، وهو نسخة مجتمعية مشتقة منه، تطوير الشيفرة: صدر آخر إصدار منه، v2026.11.30، في 1 ديسمبر 2026.",
   "AlternativeMaybe.sureQuestion": "ما هو Sure، وبماذا يختلف عن Pursekin؟",
   "AlternativeMaybe.sureAnswer":
-    "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، بترخيص AGPL-3.0 نفسه. يتصل بالبنوك عبر مزوّدين مثل Plaid وSimpleFIN، ويتابع حسابات الاستثمار، وفيه مساعد ذكاء اصطناعي. لا يوفّر Pursekin أيًّا من ذلك، بل يقرأ ملفات كشوف الحساب من بنكك. وكلاهما يحتفظ بحسابات بعدة عملات، ويسجّل فيهما كل فرد في الأسرة الدخول بحساب المستخدم الخاص به.",
+    "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، بترخيص AGPL-3.0 نفسه. يتصل بالبنوك عبر مزوّدين مثل Plaid وSimpleFIN، ويتابع حسابات الاستثمار، وفيه مساعد ذكاء اصطناعي. يقرأ Pursekin ملفات كشوف الحساب من بنكك بدل الاتصال بالبنوك، وليس فيه مساعد ذكاء اصطناعي، وتعرض حسابات الاستثمار فيه الحيازات وقيمتها اليوم، دون أرباح. وكلاهما يحتفظ بحسابات بعدة عملات، ويسجّل فيهما كل فرد في الأسرة الدخول بحساب المستخدم الخاص به.",
   "AlternativeMaybe.dataQuestion": "هل يمكنني نقل بياناتي من Maybe Finance أو Sure إلى Pursekin؟",
   "AlternativeMaybe.dataAnswer":
     "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من Maybe Finance أو Sure.",
@@ -1118,7 +1125,7 @@ export default {
   "AlternativeFireflyActualSure.method":
     "كل معلومة عن Firefly III وActual Budget وSure مأخوذة من وثائق الأداة نفسها أو من ملف README الخاص بها، وروابطها تحت الجدول. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "لا يقدّم Pursekin مزامنة تلقائية مع البنك ولا متابعة للاستثمارات، ويحتاج إلى خادم.",
+    "لا يقدّم Pursekin مزامنة تلقائية مع البنك، ومتابعته للاستثمارات أساسية، ويحتاج إلى خادم.",
   "AlternativeFireflyActualSure.better":
     "للقيد المزدوج، اختر <firefly>Firefly III</firefly>. ولتطبيق يعمل بلا خادم، اختر <actual>Actual Budget</actual>. ولحسابات الاستثمار والمزامنة مع البنك عبر أكبر عدد من المزوّدين، اختر <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":

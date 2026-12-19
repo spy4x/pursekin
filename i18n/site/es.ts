@@ -916,6 +916,8 @@ export default {
   "AlternativeMonarch.rowBankSync": "Sincronización automática con el banco",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: a través de Plaid, Mastercard (Finicity) y MX.",
   "AlternativeMonarch.rowInvestments": "Carteras de inversión y su rentabilidad",
+  "AlternativeMonarch.rowInvestmentsNote":
+    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario. Todavía no muestra ganancias, y las cuentas de inversión aún no entran en el total de las cuentas.",
   "AlternativeMonarch.rowOpenSource": "Código abierto y gratis si lo alojas tú",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Las condiciones de Monarch prohíben intentar descubrir su código fuente.",
@@ -932,7 +934,7 @@ export default {
   "AlternativeMonarch.method":
     "Cada dato sobre Monarch Money viene del centro de ayuda, la página de precios o las condiciones de Monarch, enlazados en su fila. Las filas de Pursekin solo indican lo que funciona hoy en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
   "AlternativeMonarch.fit":
-    "Pursekin todavía no tiene sincronización automática con el banco ni seguimiento de inversiones.",
+    "Pursekin no tiene sincronización automática con el banco, y su seguimiento de inversiones es básico: posiciones y su valor actual, sin ganancias.",
   "AlternativeMonarch.better":
     "Si vives en EE. UU. o Canadá y quieres sincronización bancaria e inversiones en una sola app, quédate en <monarch>Monarch Money</monarch>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
   "AlternativeMonarch.moving":
@@ -971,6 +973,8 @@ export default {
   "AlternativeCopilot.rowBankSyncNote":
     "Copilot: entidades de EE. UU., a través de Plaid, Mastercard, MX y Akoya.",
   "AlternativeCopilot.rowInvestments": "Carteras de inversión y su rentabilidad",
+  "AlternativeCopilot.rowInvestmentsNote":
+    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario. Todavía no muestra ganancias, y las cuentas de inversión aún no entran en el total de las cuentas.",
   "AlternativeCopilot.rowOpenSource": "Código abierto y gratis si lo alojas tú",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Las condiciones de Copilot prohíben aplicarle ingeniería inversa o descompilarlo.",
@@ -987,7 +991,7 @@ export default {
   "AlternativeCopilot.method":
     "Cada dato sobre Copilot Money viene de la web, el centro de ayuda, la página de precios o las condiciones de Copilot, enlazados en su fila. Las filas de Pursekin solo indican lo que funciona hoy en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
   "AlternativeCopilot.fit":
-    "Pursekin no tiene sincronización automática con el banco ni seguimiento de inversiones.",
+    "Pursekin no tiene sincronización automática con el banco, y su seguimiento de inversiones es básico: posiciones y su valor actual, sin ganancias.",
   "AlternativeCopilot.better":
     "Si vives en EE. UU., usas dispositivos Apple y quieres sincronización bancaria e inversiones en una sola app, quédate en <copilot>Copilot Money</copilot>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
   "AlternativeCopilot.moving":
@@ -1029,7 +1033,7 @@ export default {
     "Sure: Plaid (EE. UU. y UE), SimpleFIN, Enable Banking (beta), TrueLayer para bancos del Reino Unido (alfa) y más. Solo un administrador puede conectarlos.",
   "AlternativeMaybe.rowInvestments": "Cuentas de inversión y sus posiciones",
   "AlternativeMaybe.rowInvestmentsNote":
-    "Sure también registra el precio de compra de cada posición.",
+    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario, e importa posiciones desde el archivo CSV de un bróker. Todavía no muestra ganancias, y las cuentas de inversión aún no entran en el total de las cuentas.",
   "AlternativeMaybe.rowAssistant": "Un asistente de IA que responde preguntas sobre tu dinero",
   "AlternativeMaybe.rowAssistantNote": "Sure: usa el proveedor de IA que configures.",
   "AlternativeMaybe.sourceReleases": "Versiones de Sure",
@@ -1037,7 +1041,7 @@ export default {
   "AlternativeMaybe.method":
     "Cada dato de Sure sale de su propio repositorio, enlazado en su fila, y cada dato de Maybe Finance, del repositorio archivado de Maybe. Las filas de Pursekin solo recogen lo que ya funciona en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
   "AlternativeMaybe.fit":
-    "Pursekin no tiene sincronización automática con el banco, ni seguimiento de inversiones, ni asistente de IA.",
+    "Pursekin no tiene sincronización automática con el banco ni asistente de IA, y su seguimiento de inversiones es básico: posiciones y su valor actual, sin ganancias.",
   "AlternativeMaybe.better":
     "Si usabas Maybe Finance y quieres conservar sus funciones, elige <sure>Sure</sure>: el fork comunitario del código de Maybe, también con licencia AGPL-3.0 y autoalojado con Docker, con sincronización bancaria, cuentas de inversión y un asistente de IA.",
   "AlternativeMaybe.moving":
@@ -1047,7 +1051,7 @@ export default {
     "No. El README de Maybe Finance dice que su repositorio ya no se mantiene activamente, y su última versión, v0.6.0, salió en julio de 2025. Sure, un fork comunitario, mantiene vivo el código: su última versión, v2026.11.30, salió el 1 de diciembre de 2026.",
   "AlternativeMaybe.sureQuestion": "¿Qué es Sure y en qué se diferencia de Pursekin?",
   "AlternativeMaybe.sureAnswer":
-    "Sure es el fork comunitario de Maybe Finance, con la misma licencia AGPL-3.0. Se conecta a los bancos mediante proveedores como Plaid y SimpleFIN, controla cuentas de inversión y tiene un asistente de IA. Pursekin no tiene nada de esto y, en su lugar, lee los extractos de tu banco desde archivo. Los dos admiten cuentas en varias monedas y dan a cada persona del hogar su propio acceso.",
+    "Sure es el fork comunitario de Maybe Finance, con la misma licencia AGPL-3.0. Se conecta a los bancos mediante proveedores como Plaid y SimpleFIN, controla cuentas de inversión y tiene un asistente de IA. Pursekin, en lugar de conectarse a los bancos, lee los extractos de tu banco desde archivo, y no tiene asistente de IA. Sus cuentas de inversión muestran las posiciones y su valor actual, sin ganancias. Los dos admiten cuentas en varias monedas y dan a cada persona del hogar su propio acceso.",
   "AlternativeMaybe.dataQuestion": "¿Puedo llevar mis datos de Maybe Finance o Sure a Pursekin?",
   "AlternativeMaybe.dataAnswer":
     "Todavía no. Hoy Pursekin no puede importar una exportación de Maybe Finance ni de Sure.",
@@ -1182,7 +1186,7 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Cada dato de Firefly III, Actual Budget y Sure sale de la documentación o el README de esa herramienta, enlazados bajo la tabla. Las filas de Pursekin solo recogen lo que ya funciona en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin no tiene sincronización automática con el banco ni seguimiento de inversiones, y necesita un servidor.",
+    "Pursekin no tiene sincronización automática con el banco, su seguimiento de inversiones es básico y necesita un servidor.",
   "AlternativeFireflyActualSure.better":
     "Para la contabilidad por partida doble, elige <firefly>Firefly III</firefly>. Para una app que funcione sin servidor, elige <actual>Actual Budget</actual>. Para cuentas de inversión y sincronización bancaria con el mayor número de proveedores, elige <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":

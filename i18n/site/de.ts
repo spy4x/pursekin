@@ -909,6 +909,8 @@ export default {
   "AlternativeMonarch.rowBankSync": "Automatische Synchronisierung mit der Bank",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: über Plaid, Mastercard (Finicity) und MX.",
   "AlternativeMonarch.rowInvestments": "Wertpapierbestände und ihre Wertentwicklung",
+  "AlternativeMonarch.rowInvestmentsNote":
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und Anlagekonten zählen noch nicht zur Kontensumme.",
   "AlternativeMonarch.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Die Nutzungsbedingungen von Monarch verbieten jeden Versuch, an seinen Quellcode zu gelangen.",
@@ -925,7 +927,7 @@ export default {
   "AlternativeMonarch.method":
     "Jede Aussage über Monarch Money stammt aus dem Hilfecenter, der Preisseite oder den Nutzungsbedingungen von Monarch und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
   "AlternativeMonarch.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank und keinen Überblick über Geldanlagen.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, und seine Anlageübersicht ist einfach gehalten: Positionen und ihr heutiger Wert, ohne Gewinne.",
   "AlternativeMonarch.better":
     "Wenn du in den USA oder Kanada lebst und die Synchronisierung mit der Bank und deine Geldanlagen in einer App willst, bleib bei <monarch>Monarch Money</monarch>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeMonarch.moving":
@@ -965,6 +967,8 @@ export default {
   "AlternativeCopilot.rowBankSyncNote":
     "Copilot: US-Finanzinstitute, über Plaid, Mastercard, MX und Akoya.",
   "AlternativeCopilot.rowInvestments": "Wertpapierbestände und ihre Wertentwicklung",
+  "AlternativeCopilot.rowInvestmentsNote":
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und Anlagekonten zählen noch nicht zur Kontensumme.",
   "AlternativeCopilot.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Die Nutzungsbedingungen von Copilot verbieten, die App per Reverse Engineering zu untersuchen oder zu dekompilieren.",
@@ -981,7 +985,7 @@ export default {
   "AlternativeCopilot.method":
     "Jede Aussage über Copilot Money stammt von der Website, aus dem Hilfecenter, von der Preisseite oder aus den Nutzungsbedingungen von Copilot und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
   "AlternativeCopilot.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank und keinen Überblick über Geldanlagen.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, und seine Anlageübersicht ist einfach gehalten: Positionen und ihr heutiger Wert, ohne Gewinne.",
   "AlternativeCopilot.better":
     "Wenn du in den USA lebst, Apple-Geräte nutzt und die Synchronisierung mit der Bank und deine Geldanlagen in einer App willst, bleib bei <copilot>Copilot Money</copilot>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeCopilot.moving":
@@ -1022,7 +1026,8 @@ export default {
   "AlternativeMaybe.rowBankSyncNote":
     "Sure: Plaid (USA und EU), SimpleFIN, Enable Banking (Beta), TrueLayer für britische Banken (Alpha) und weitere. Verbinden kann nur ein Admin.",
   "AlternativeMaybe.rowInvestments": "Depots und ihre Wertpapiere",
-  "AlternativeMaybe.rowInvestmentsNote": "Sure erfasst zu jeder Position auch den Einstandswert.",
+  "AlternativeMaybe.rowInvestmentsNote":
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf und importiert Positionen aus der CSV-Datei eines Brokers. Gewinne zeigt es noch nicht an, und Anlagekonten zählen noch nicht zur Kontensumme.",
   "AlternativeMaybe.rowAssistant": "Ein KI-Assistent, der Fragen zu deinem Geld beantwortet",
   "AlternativeMaybe.rowAssistantNote": "Sure: nutzt einen KI-Anbieter, den du selbst einrichtest.",
   "AlternativeMaybe.sourceReleases": "Releases von Sure",
@@ -1030,7 +1035,7 @@ export default {
   "AlternativeMaybe.method":
     "Jede Angabe zu Sure stammt aus dem Repository von Sure und ist in ihrer Zeile verlinkt, jede Angabe zu Maybe Finance aus dem archivierten Repository von Maybe. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist dir etwas Veraltetes aufgefallen? Schreib an <mail>{email}</mail>.",
   "AlternativeMaybe.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank, keine Depotverwaltung und keinen KI-Assistenten.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank und keinen KI-Assistenten, und seine Anlageübersicht ist einfach gehalten: Positionen und ihr heutiger Wert, ohne Gewinne.",
   "AlternativeMaybe.better":
     "Wenn du Maybe Finance genutzt hast und seine Funktionen behalten willst, nimm <sure>Sure</sure>: den Community-Fork des Codes von Maybe, ebenfalls AGPL-3.0 und mit Docker selbst gehostet, mit Bank-Synchronisierung, Depots und einem KI-Assistenten.",
   "AlternativeMaybe.moving":
@@ -1040,7 +1045,7 @@ export default {
     "Nein. Laut README wird das Repository von Maybe Finance nicht mehr aktiv gepflegt, und das letzte Release, v0.6.0, erschien im Juli 2025. Sure, ein Community-Fork davon, entwickelt den Code weiter: Das neueste Release, v2026.11.30, erschien am 1. Dezember 2026.",
   "AlternativeMaybe.sureQuestion": "Was ist Sure, und worin unterscheidet es sich von Pursekin?",
   "AlternativeMaybe.sureAnswer":
-    "Sure ist der Community-Fork von Maybe Finance, unter derselben AGPL-3.0-Lizenz. Es verbindet sich über Anbieter wie Plaid und SimpleFIN mit Banken, verwaltet Depots und hat einen KI-Assistenten. Pursekin hat nichts davon und liest stattdessen die Kontoauszüge deiner Bank als Datei. Beide führen Konten in mehreren Währungen, und in beiden meldet sich jede Person im Haushalt mit eigenem Login an.",
+    "Sure ist der Community-Fork von Maybe Finance, unter derselben AGPL-3.0-Lizenz. Es verbindet sich über Anbieter wie Plaid und SimpleFIN mit Banken, verwaltet Depots und hat einen KI-Assistenten. Pursekin verbindet sich nicht mit Banken, sondern liest die Kontoauszüge deiner Bank als Datei, und es hat keinen KI-Assistenten. Seine Anlagekonten zeigen Positionen und ihren heutigen Wert, ohne Gewinne. Beide führen Konten in mehreren Währungen, und in beiden meldet sich jede Person im Haushalt mit eigenem Login an.",
   "AlternativeMaybe.dataQuestion":
     "Kann ich meine Daten aus Maybe Finance oder Sure zu Pursekin mitnehmen?",
   "AlternativeMaybe.dataAnswer":
@@ -1177,7 +1182,7 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Jede Angabe zu Firefly III, Actual Budget und Sure stammt aus der eigenen Doku oder dem README des Tools, verlinkt unter der Tabelle. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist dir etwas Veraltetes aufgefallen? Schreib an <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank und keine Depotverwaltung, und es braucht einen Server.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, seine Anlageübersicht ist einfach gehalten, und es braucht einen Server.",
   "AlternativeFireflyActualSure.better":
     "Für doppelte Buchführung nimm <firefly>Firefly III</firefly>. Für eine App, die ohne Server läuft, nimm <actual>Actual Budget</actual>. Für Depots und die Synchronisierung mit der Bank über die meisten Anbieter nimm <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":

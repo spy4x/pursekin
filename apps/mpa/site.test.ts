@@ -1095,15 +1095,15 @@ describe("the public website", () => {
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
     expect(lastmods["/ar"]).toBe("2026-12-15T00:00:00.000Z")
-    expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
+    expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/es/alternatives/maybe-finance-alternative"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/zenmoney-alternative"]).toBe("2026-12-11T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/coinkeeper-alternative"]).toBe("2026-12-11T00:00:00.000Z")
     expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)
     const english = Object.fromEntries(
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),

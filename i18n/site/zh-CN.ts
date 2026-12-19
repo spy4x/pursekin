@@ -811,6 +811,8 @@ export default {
   "AlternativeMonarch.rowBankSync": "自动银行同步",
   "AlternativeMonarch.rowBankSyncNote": "Monarch：通过 Plaid、Mastercard（Finicity）和 MX。",
   "AlternativeMonarch.rowInvestments": "投资持仓及其收益表现",
+  "AlternativeMonarch.rowInvestmentsNote":
+    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值。目前还不显示收益，投资账户也还没有计入账户总额。",
   "AlternativeMonarch.rowOpenSource": "开源，可免费自托管",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Monarch 的服务条款禁止试图获取其源代码。",
@@ -826,7 +828,8 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch 价格",
   "AlternativeMonarch.method":
     "关于 Monarch Money 的每条信息都来自 Monarch 的帮助中心、价格页面或服务条款，并在对应行中附有链接。Pursekin 的各行只列出应用里现在就能用的功能。我们每三个月重新核对一次每一行，只有那时才更新日期。发现有过时的信息？请写信到 <mail>{email}</mail>。",
-  "AlternativeMonarch.fit": "Pursekin 没有自动银行同步，也没有投资跟踪。",
+  "AlternativeMonarch.fit":
+    "Pursekin 没有自动银行同步，投资跟踪也只是基础功能：显示持仓及其当前价值，不显示收益。",
   "AlternativeMonarch.better":
     "如果你住在美国或加拿大，想在一个应用里管理银行同步和投资，就继续用 <monarch>Monarch Money</monarch>。如果你想找一款和 Pursekin 类似的开源记账应用，<sure>Sure</sure> 最接近：同样采用 AGPL-3.0，也可以用 Docker 自托管。",
   "AlternativeMonarch.moving":
@@ -864,6 +867,8 @@ export default {
   "AlternativeCopilot.rowBankSyncNote":
     "Copilot：仅限美国金融机构，通过 Plaid、Mastercard、MX 和 Akoya。",
   "AlternativeCopilot.rowInvestments": "投资持仓及其收益表现",
+  "AlternativeCopilot.rowInvestmentsNote":
+    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值。目前还不显示收益，投资账户也还没有计入账户总额。",
   "AlternativeCopilot.rowOpenSource": "开源，可免费自托管",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Copilot 的服务条款禁止对其进行逆向工程或反编译。",
@@ -879,7 +884,8 @@ export default {
   "AlternativeCopilot.sourcePricing": "Copilot 价格",
   "AlternativeCopilot.method":
     "关于 Copilot Money 的每条信息都来自 Copilot 的官网、帮助中心、价格页面或服务条款，并在对应行中附有链接。Pursekin 的各行只列出应用里现在就能用的功能。我们每三个月重新核对一次每一行，只有那时才更新日期。发现有过时的信息？请写信到 <mail>{email}</mail>。",
-  "AlternativeCopilot.fit": "Pursekin 没有自动银行同步，也没有投资跟踪。",
+  "AlternativeCopilot.fit":
+    "Pursekin 没有自动银行同步，投资跟踪也只是基础功能：显示持仓及其当前价值，不显示收益。",
   "AlternativeCopilot.better":
     "如果你住在美国，用的是 Apple 设备，想在一个应用里管理银行同步和投资，就继续用 <copilot>Copilot Money</copilot>。如果你想找一款和 Pursekin 类似的开源记账应用，<sure>Sure</sure> 最接近：同样采用 AGPL-3.0，也可以用 Docker 自托管。",
   "AlternativeCopilot.moving":
@@ -917,14 +923,16 @@ export default {
   "AlternativeMaybe.rowBankSyncNote":
     "Sure：支持 Plaid（美国和欧盟）、SimpleFIN、Enable Banking（测试版）、面向英国银行的 TrueLayer（alpha 版）等。只有管理员可以设置银行连接。",
   "AlternativeMaybe.rowInvestments": "投资账户及其持仓",
-  "AlternativeMaybe.rowInvestmentsNote": "Sure 还会记录每项持仓的成本。",
+  "AlternativeMaybe.rowInvestmentsNote":
+    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值，还能从券商的 CSV 文件导入持仓。目前还不显示收益，投资账户也还没有计入账户总额。",
   "AlternativeMaybe.rowAssistant": "能回答你财务问题的 AI 助手",
   "AlternativeMaybe.rowAssistantNote": "Sure：使用你自己配置的 AI 服务商。",
   "AlternativeMaybe.sourceReleases": "Sure 版本发布",
   "AlternativeMaybe.sourceAi": "Sure 文档：AI 助手",
   "AlternativeMaybe.method":
     "关于 Sure 的每条事实都来自 Sure 自己的代码仓库，并在对应行中附有链接；关于 Maybe Finance 的每条事实都来自 Maybe 已归档的仓库。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
-  "AlternativeMaybe.fit": "Pursekin 没有自动银行同步，不跟踪投资，也没有 AI 助手。",
+  "AlternativeMaybe.fit":
+    "Pursekin 没有自动银行同步，也没有 AI 助手，投资跟踪只是基础功能：显示持仓及其当前价值，不显示收益。",
   "AlternativeMaybe.better":
     "如果你用过 Maybe Finance，想保留它的功能，就选 <sure>Sure</sure>：它是 Maybe 代码的社区分支，同样采用 AGPL-3.0，也用 Docker 自托管，有银行同步、投资账户和 AI 助手。",
   "AlternativeMaybe.moving":
@@ -934,7 +942,7 @@ export default {
     "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
   "AlternativeMaybe.sureQuestion": "Sure 是什么？它和 Pursekin 有什么不同？",
   "AlternativeMaybe.sureAnswer":
-    "Sure 是 Maybe Finance 的社区分支，同样采用 AGPL-3.0 许可证。它通过 Plaid、SimpleFIN 等服务商连接银行，能跟踪投资账户，还有 AI 助手。这些 Pursekin 都没有，它改为读取你的银行对账单文件。两者都支持多种货币的账户，也都让家里每个人用自己的账号登录。",
+    "Sure 是 Maybe Finance 的社区分支，同样采用 AGPL-3.0 许可证。它通过 Plaid、SimpleFIN 等服务商连接银行，能跟踪投资账户，还有 AI 助手。Pursekin 不连接银行，而是读取你的银行对账单文件，也没有 AI 助手；它的投资账户会列出持仓及其当前价值，但不显示收益。两者都支持多种货币的账户，也都让家里每个人用自己的账号登录。",
   "AlternativeMaybe.dataQuestion": "我能把 Maybe Finance 或 Sure 的数据迁移到 Pursekin 吗？",
   "AlternativeMaybe.dataAnswer":
     "暂时不行。目前 Pursekin 还不能导入 Maybe Finance 或 Sure 的导出文件。",
@@ -1059,7 +1067,8 @@ export default {
   "AlternativeFireflyActualSure.sourceReadme": "Sure README",
   "AlternativeFireflyActualSure.method":
     "关于 Firefly III、Actual Budget 和 Sure 的每条事实都来自该工具自己的文档或 README，链接列在表格下方。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
-  "AlternativeFireflyActualSure.fit": "Pursekin 没有自动银行同步，也不跟踪投资，而且需要服务器。",
+  "AlternativeFireflyActualSure.fit":
+    "Pursekin 没有自动银行同步，投资跟踪只是基础功能，而且需要服务器。",
   "AlternativeFireflyActualSure.better":
     "想要复式记账，选 <firefly>Firefly III</firefly>。想要无需服务器的应用，选<actual>Actual Budget</actual>。想要投资账户和支持服务商最多的银行同步，选 <sure>Sure</sure>。",
   "AlternativeFireflyActualSure.moving":

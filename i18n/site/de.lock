@@ -85,7 +85,7 @@ AlternativeCopilot.dataQuestion	1fa1c805dd0ff485
 AlternativeCopilot.description	7bc84952d7bdbad6
 AlternativeCopilot.europeAnswer	d16dc36ca437f02e
 AlternativeCopilot.europeQuestion	e30682bb1aa9e611
-AlternativeCopilot.fit	6ba9cc377096c25e
+AlternativeCopilot.fit	e1140b0c88929e09
 AlternativeCopilot.h1	d5fb7d033ec1a2e2
 AlternativeCopilot.method	74e41880115dcabc
 AlternativeCopilot.moving	7693665e8545fd69
@@ -98,6 +98,7 @@ AlternativeCopilot.rowCurrenciesNote	e2b6ff16e7259dc9
 AlternativeCopilot.rowEurope	c65d81f7c5b5a8f2
 AlternativeCopilot.rowEuropeNote	5e11d9f419eaccb2
 AlternativeCopilot.rowInvestments	831c355098a00fa7
+AlternativeCopilot.rowInvestmentsNote	da617da2cffd6dee
 AlternativeCopilot.rowLogins	cd878684c3e47d24
 AlternativeCopilot.rowLoginsNote	ce2e71d589663a85
 AlternativeCopilot.rowOpenSource	a1e836a08a66b45b
@@ -156,7 +157,7 @@ AlternativeFireflyActualSure.currenciesQuestion	76848fdc93bc1937
 AlternativeFireflyActualSure.dataAnswer	178ef556b229abf7
 AlternativeFireflyActualSure.dataQuestion	fd3d1bf0b0559b83
 AlternativeFireflyActualSure.description	1eab8269cf1a72e4
-AlternativeFireflyActualSure.fit	0bf707129b82cf5e
+AlternativeFireflyActualSure.fit	2377d6da25d16142
 AlternativeFireflyActualSure.h1	b2be951e336f770f
 AlternativeFireflyActualSure.householdAnswer	6bcb337b6fe4b506
 AlternativeFireflyActualSure.householdQuestion	024905c1c71a3323
@@ -191,7 +192,7 @@ AlternativeMaybe.costQuestion	efcc71bf843cda92
 AlternativeMaybe.dataAnswer	0de2a3851a986c7f
 AlternativeMaybe.dataQuestion	16e46dd30111ed59
 AlternativeMaybe.description	e3f596a79511cb4a
-AlternativeMaybe.fit	15130558bf371094
+AlternativeMaybe.fit	0abdee67b8d35b03
 AlternativeMaybe.h1	c6fbc14e3aaebaef
 AlternativeMaybe.maintainedAnswer	8457996a8a0de69c
 AlternativeMaybe.maintainedQuestion	ea6976c1a07c58b7
@@ -204,7 +205,7 @@ AlternativeMaybe.rowBankSyncNote	704b31d7bbf0ba0d
 AlternativeMaybe.rowFork	2f739972a0ad6eb8
 AlternativeMaybe.rowForkNote	1ede8c7262e0d659
 AlternativeMaybe.rowInvestments	8fbcd84b87d33a8f
-AlternativeMaybe.rowInvestmentsNote	14130709cd2e8ffe
+AlternativeMaybe.rowInvestmentsNote	5ab601abc571be46
 AlternativeMaybe.rowMaintained	2ecde87f8cb18944
 AlternativeMaybe.rowMaintainedNote	58f95d8fe7c33bc0
 AlternativeMaybe.rowOpenSource	a1e836a08a66b45b
@@ -212,7 +213,7 @@ AlternativeMaybe.rowOpenSourceNote	13651f5e49a734f0
 AlternativeMaybe.rowTotalNote	6bbd4013be17b264
 AlternativeMaybe.sourceAi	bb2c240172ebf38b
 AlternativeMaybe.sourceReleases	8be8d244f8c0106f
-AlternativeMaybe.sureAnswer	abcff84705aaebb4
+AlternativeMaybe.sureAnswer	9fda8399e832d7b1
 AlternativeMaybe.sureQuestion	bad76984653d5d63
 AlternativeMaybe.title	ead4865569827f68
 AlternativeMonarch.answer	d1c1eec43446c3cf
@@ -226,7 +227,7 @@ AlternativeMonarch.dataQuestion	4d571f126124e8a0
 AlternativeMonarch.description	cd8f9d8ce876056e
 AlternativeMonarch.europeAnswer	b052ced860b1ab59
 AlternativeMonarch.europeQuestion	d8cf8656dc782656
-AlternativeMonarch.fit	6ba9cc377096c25e
+AlternativeMonarch.fit	e1140b0c88929e09
 AlternativeMonarch.h1	072b2bca84ab1d89
 AlternativeMonarch.method	be79652c2c8f37a1
 AlternativeMonarch.moving	c54cc75d612e539e
@@ -237,6 +238,7 @@ AlternativeMonarch.rowCurrenciesNote	694cf76970cc1778
 AlternativeMonarch.rowEurope	c65d81f7c5b5a8f2
 AlternativeMonarch.rowEuropeNote	8e28fbfb4e1eb5d4
 AlternativeMonarch.rowInvestments	831c355098a00fa7
+AlternativeMonarch.rowInvestmentsNote	da617da2cffd6dee
 AlternativeMonarch.rowLogins	cd878684c3e47d24
 AlternativeMonarch.rowOpenSource	a1e836a08a66b45b
 AlternativeMonarch.rowOpenSourceNote	c69a8d6ad118071f

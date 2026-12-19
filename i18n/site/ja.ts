@@ -877,6 +877,8 @@ export default {
   "AlternativeMonarch.rowBankSync": "銀行との自動同期",
   "AlternativeMonarch.rowBankSyncNote": "Monarch：Plaid、Mastercard（Finicity）、MX を使います。",
   "AlternativeMonarch.rowInvestments": "保有銘柄とその運用成績",
+  "AlternativeMonarch.rowInvestmentsNote":
+    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示します。損益はまだ表示せず、投資口座はまだ口座の合計に含まれません。",
   "AlternativeMonarch.rowOpenSource": "オープンソースで、セルフホストなら無料",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Monarch の利用規約は、ソースコードを解析しようとすることを禁じています。",
@@ -892,7 +894,8 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch の料金",
   "AlternativeMonarch.method":
     "Monarch Money に関する情報はすべて、Monarch のヘルプセンター、料金ページ、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
-  "AlternativeMonarch.fit": "Pursekin にはまだ、銀行との自動同期も資産運用の管理もありません。",
+  "AlternativeMonarch.fit":
+    "Pursekin には銀行との自動同期がなく、投資の管理も基本的なものです。保有銘柄と現在の評価額は分かりますが、損益は表示されません。",
   "AlternativeMonarch.better":
     "米国かカナダに住んでいて、銀行同期と資産運用を 1 つのアプリで管理したいなら、<monarch>Monarch Money</monarch> を使い続けてください。Pursekin に近いオープンソースのアプリなら、<sure>Sure</sure> がいちばん近い選択肢です。こちらも AGPL-3.0 で、Docker でセルフホストできます。",
   "AlternativeMonarch.moving":
@@ -932,6 +935,8 @@ export default {
   "AlternativeCopilot.rowBankSyncNote":
     "Copilot：米国の金融機関のみ。Plaid、Mastercard、MX、Akoya を使います。",
   "AlternativeCopilot.rowInvestments": "保有銘柄とその運用成績",
+  "AlternativeCopilot.rowInvestmentsNote":
+    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示します。損益はまだ表示せず、投資口座はまだ口座の合計に含まれません。",
   "AlternativeCopilot.rowOpenSource": "オープンソースで、セルフホストなら無料",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Copilot の利用規約は、リバースエンジニアリングや逆コンパイルを禁じています。",
@@ -947,7 +952,8 @@ export default {
   "AlternativeCopilot.sourcePricing": "Copilot の料金",
   "AlternativeCopilot.method":
     "Copilot Money に関する情報はすべて、Copilot の公式サイト、ヘルプセンター、料金ページ、利用規約から取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
-  "AlternativeCopilot.fit": "Pursekin にはまだ、銀行との自動同期も資産運用の管理もありません。",
+  "AlternativeCopilot.fit":
+    "Pursekin には銀行との自動同期がなく、投資の管理も基本的なものです。保有銘柄と現在の評価額は分かりますが、損益は表示されません。",
   "AlternativeCopilot.better":
     "米国に住んでいて Apple 製品を使い、銀行同期と資産運用を 1 つのアプリで管理したいなら、<copilot>Copilot Money</copilot> を使い続けてください。Pursekin に近いオープンソースのアプリなら、<sure>Sure</sure> がいちばん近い選択肢です。こちらも AGPL-3.0 で、Docker でセルフホストできます。",
   "AlternativeCopilot.moving":
@@ -988,7 +994,8 @@ export default {
   "AlternativeMaybe.rowBankSyncNote":
     "Sure：Plaid（米国・EU）、SimpleFIN、Enable Banking（ベータ版）、英国の銀行向けの TrueLayer（アルファ版）など。接続できるのは管理者だけです。",
   "AlternativeMaybe.rowInvestments": "投資口座と保有銘柄",
-  "AlternativeMaybe.rowInvestmentsNote": "Sure は銘柄ごとの取得価額も記録します。",
+  "AlternativeMaybe.rowInvestmentsNote":
+    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示し、証券会社の CSV ファイルから保有銘柄を取り込めます。損益はまだ表示せず、投資口座はまだ口座の合計に含まれません。",
   "AlternativeMaybe.rowAssistant": "お金のことを質問できる AI アシスタント",
   "AlternativeMaybe.rowAssistantNote": "Sure：自分で設定した AI プロバイダーを使います。",
   "AlternativeMaybe.sourceReleases": "Sure のリリース",
@@ -996,7 +1003,7 @@ export default {
   "AlternativeMaybe.method":
     "Sure に関する情報はすべて Sure 自身のリポジトリから、Maybe Finance に関する情報はアーカイブされた Maybe のリポジトリから取ったもので、各行にリンクがあります。Pursekin の行には、現在アプリで使える機能だけを載せています。各行は 3 か月ごとに確認し直し、そのときにだけ日付を更新します。古い情報に気づいたら、<mail>{email}</mail> までご連絡ください。",
   "AlternativeMaybe.fit":
-    "Pursekin には、銀行との自動同期も、投資の管理も、AI アシスタントもありません。",
+    "Pursekin には銀行との自動同期も AI アシスタントもなく、投資の管理も基本的なものです。保有銘柄と現在の評価額は分かりますが、損益は表示されません。",
   "AlternativeMaybe.better":
     "Maybe Finance を使っていて、その機能をそのまま使い続けたいなら <sure>Sure</sure> を選んでください。Maybe のコードから生まれたコミュニティフォークで、こちらも AGPL-3.0、Docker でセルフホストでき、銀行同期、投資口座、AI アシスタントがそろっています。",
   "AlternativeMaybe.moving":
@@ -1006,7 +1013,7 @@ export default {
     "続いていません。Maybe Finance の README には、リポジトリはもう積極的にメンテナンスされていないと書かれていて、最後のリリース v0.6.0 は 2025 年 7 月に公開されました。コードを引き継いでいるのはコミュニティフォークの Sure で、最新リリースの v2026.11.30 は 2026 年 12 月 1 日に公開されています。",
   "AlternativeMaybe.sureQuestion": "Sure とは何ですか？Pursekin とはどう違いますか？",
   "AlternativeMaybe.sureAnswer":
-    "Sure は Maybe Finance のコミュニティフォークで、ライセンスも同じ AGPL-3.0 です。Plaid や SimpleFIN などのプロバイダーを通じて銀行と接続し、投資口座を管理でき、AI アシスタントもあります。Pursekin にはこうした機能がなく、代わりに銀行の明細ファイルを読み込みます。どちらも複数の通貨の口座を管理でき、世帯の一人ひとりが自分のログインで入れます。",
+    "Sure は Maybe Finance のコミュニティフォークで、ライセンスも同じ AGPL-3.0 です。Plaid や SimpleFIN などのプロバイダーを通じて銀行と接続し、投資口座を管理でき、AI アシスタントもあります。Pursekin は銀行と接続する代わりに銀行の明細ファイルを読み込み、AI アシスタントもありません。投資口座では保有銘柄と現在の評価額を一覧できますが、損益は表示されません。どちらも複数の通貨の口座を管理でき、世帯の一人ひとりが自分のログインで入れます。",
   "AlternativeMaybe.dataQuestion": "Maybe Finance や Sure のデータを Pursekin に移せますか？",
   "AlternativeMaybe.dataAnswer":
     "まだできません。現時点では、Maybe Finance や Sure からエクスポートしたデータを Pursekin に取り込むことはできません。",
@@ -1139,7 +1146,7 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Firefly III、Actual Budget、Sure についての事実は、どれもそのツール自身のドキュメントか README から取り、表の下にリンクを載せています。Pursekin の行には、今アプリで使えることだけを書いています。各行は 3 か月ごとに確認し直し、そのときだけ日付を更新します。古くなった情報に気づいたら、<mail>{email}</mail> までお知らせください。",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin には銀行との自動同期と投資の管理がなく、サーバーも必要です。",
+    "Pursekin には銀行との自動同期がなく、投資の管理も基本的なもので、サーバーも必要です。",
   "AlternativeFireflyActualSure.better":
     "複式簿記なら <firefly>Firefly III</firefly> を選んでください。サーバーなしで使えるアプリなら <actual>Actual Budget</actual> です。投資口座や対応プロバイダーが最も多い銀行同期なら <sure>Sure</sure> です。",
   "AlternativeFireflyActualSure.moving":

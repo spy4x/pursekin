@@ -892,6 +892,8 @@ export default {
   "AlternativeMonarch.rowBankSync": "Automatic bank sync",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: through Plaid, Mastercard (Finicity) and MX.",
   "AlternativeMonarch.rowInvestments": "Investment holdings and their performance",
+  "AlternativeMonarch.rowInvestmentsNote":
+    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price. It does not show gains yet, and investment accounts are not in the accounts total yet.",
   "AlternativeMonarch.rowOpenSource": "Open source and free to self-host",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Monarch's terms forbid trying to discover its source code.",
@@ -907,7 +909,8 @@ export default {
   "AlternativeMonarch.sourcePricing": "Monarch pricing",
   "AlternativeMonarch.method":
     "Every Monarch Money fact comes from Monarch's own help center, pricing page or terms, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeMonarch.fit": "Pursekin has no automatic bank sync and no investment tracking.",
+  "AlternativeMonarch.fit":
+    "Pursekin has no automatic bank sync, and its investment tracking is basic: holdings and their value today, without gains.",
   "AlternativeMonarch.better":
     "If you live in the US or Canada and want bank sync and investments in one app, stay on <monarch>Monarch Money</monarch>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeMonarch.moving":
@@ -945,6 +948,8 @@ export default {
   "AlternativeCopilot.rowBankSyncNote":
     "Copilot: US institutions, through Plaid, Mastercard, MX and Akoya.",
   "AlternativeCopilot.rowInvestments": "Investment holdings and their performance",
+  "AlternativeCopilot.rowInvestmentsNote":
+    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price. It does not show gains yet, and investment accounts are not in the accounts total yet.",
   "AlternativeCopilot.rowOpenSource": "Open source and free to self-host",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Copilot's terms forbid reverse engineering or decompiling it.",
@@ -960,7 +965,8 @@ export default {
   "AlternativeCopilot.sourcePricing": "Copilot pricing",
   "AlternativeCopilot.method":
     "Every Copilot Money fact comes from Copilot's own website, help center, pricing page or terms, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
-  "AlternativeCopilot.fit": "Pursekin has no automatic bank sync and no investment tracking.",
+  "AlternativeCopilot.fit":
+    "Pursekin has no automatic bank sync, and its investment tracking is basic: holdings and their value today, without gains.",
   "AlternativeCopilot.better":
     "If you live in the US, use Apple devices and want bank sync and investments in one app, stay on <copilot>Copilot Money</copilot>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeCopilot.moving":
@@ -1000,7 +1006,8 @@ export default {
   "AlternativeMaybe.rowBankSyncNote":
     "Sure: Plaid (US and EU), SimpleFIN, Enable Banking (beta), TrueLayer for UK banks (alpha) and more. Only an admin can connect one.",
   "AlternativeMaybe.rowInvestments": "Investment accounts and their holdings",
-  "AlternativeMaybe.rowInvestmentsNote": "Sure also tracks each holding's cost basis.",
+  "AlternativeMaybe.rowInvestmentsNote":
+    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price, and imports holdings from a broker's CSV file. It does not show gains yet, and investment accounts are not in the accounts total yet.",
   "AlternativeMaybe.rowAssistant": "An AI assistant that answers questions about your money",
   "AlternativeMaybe.rowAssistantNote": "Sure: uses an AI provider you configure.",
   "AlternativeMaybe.sourceReleases": "Sure releases",
@@ -1008,7 +1015,7 @@ export default {
   "AlternativeMaybe.method":
     "Every Sure fact comes from Sure's own repository, linked in its row, and every Maybe Finance fact from Maybe's archived repository. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
   "AlternativeMaybe.fit":
-    "Pursekin has no automatic bank sync, no investment tracking and no AI assistant.",
+    "Pursekin has no automatic bank sync and no AI assistant, and its investment tracking is basic: holdings and their value today, without gains.",
   "AlternativeMaybe.better":
     "If you used Maybe Finance and want to keep its features, pick <sure>Sure</sure>: the community fork of Maybe's code, also AGPL-3.0 and self-hosted with Docker, with bank sync, investment accounts and an AI assistant.",
   "AlternativeMaybe.moving":
@@ -1018,7 +1025,7 @@ export default {
     "No. Maybe Finance's README says its repository is no longer actively maintained, and its final release, v0.6.0, came out in July 2025. Sure, a community fork of it, keeps the code going: its latest release, v2026.11.30, came out on 1 December 2026.",
   "AlternativeMaybe.sureQuestion": "What is Sure, and how does it differ from Pursekin?",
   "AlternativeMaybe.sureAnswer":
-    "Sure is the community fork of Maybe Finance, under the same AGPL-3.0 licence. It connects to banks through providers such as Plaid and SimpleFIN, tracks investment accounts and has an AI assistant. Pursekin has none of these and reads your bank's statement files instead. Both keep accounts in several currencies and give each person in the household their own login.",
+    "Sure is the community fork of Maybe Finance, under the same AGPL-3.0 licence. It connects to banks through providers such as Plaid and SimpleFIN, tracks investment accounts and has an AI assistant. Pursekin reads your bank's statement files instead of connecting to banks and has no AI assistant; its investment accounts list holdings and their value today, without gains. Both keep accounts in several currencies and give each person in the household their own login.",
   "AlternativeMaybe.dataQuestion": "Can I bring my Maybe Finance or Sure data to Pursekin?",
   "AlternativeMaybe.dataAnswer":
     "Not yet. Pursekin cannot import a Maybe Finance or Sure export today.",
@@ -1151,7 +1158,7 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Every Firefly III, Actual Budget and Sure fact comes from that tool's own documentation or README, linked under the table. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin has no automatic bank sync and no investment tracking, and it needs a server.",
+    "Pursekin has no automatic bank sync, its investment tracking is basic, and it needs a server.",
   "AlternativeFireflyActualSure.better":
     "For double-entry bookkeeping, pick <firefly>Firefly III</firefly>. For an app that runs without a server, pick <actual>Actual Budget</actual>. For investment accounts and bank sync with the most providers, pick <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":

@@ -234,18 +234,18 @@ describe("the comparison pages", () => {
     for (const page of KEYED) {
       expect(listed.get(`/alternatives/${page.slug}`), page.slug).toBe(page.checked)
     }
-    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-11`)
+    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-20`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
       [
         `2026-11-19`,
         `2026-11-19`,
         `2026-11-18`,
-        `2026-11-29`,
-        `2026-12-10`,
-        `2026-12-10`,
+        `2026-12-20`,
+        `2026-12-20`,
+        `2026-12-20`,
         `2026-12-11`,
         `2026-12-11`,
-        `2026-12-10`,
+        `2026-12-20`,
       ],
     )
   })
@@ -401,6 +401,20 @@ describe("the comparison pages", () => {
     ) {
       const row = rows.find((row) => row.capability === key)
       expect(row?.values[0], key).toBe(screen === null ? `no` : `yes`)
+    }
+  })
+
+  it("marks Pursekin's investments row partial with a note, and never says it has no investment tracking", () => {
+    const rows = KEYED.flatMap((page) => page.rows).filter(({ capability }) =>
+      capability.endsWith(`.rowInvestments`)
+    )
+    expect(rows.length).toBe(3)
+    for (const row of rows) {
+      expect(row.values[0], row.capability).toBe(`partial`)
+      expect(row.note, row.capability).toBeDefined()
+    }
+    for (const page of ALTERNATIVES) {
+      expect(JSON.stringify(page), page.slug).not.toMatch(/no investment tracking/i)
     }
   })
 
