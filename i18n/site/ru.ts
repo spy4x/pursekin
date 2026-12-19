@@ -89,13 +89,13 @@ export default {
   "Unsubscribe.submit": "Отписаться",
   "NewsletterPage.title": "Рассылка",
   "NewsletterPage.description": "Подтвердите или отмените подписку на рассылку {site}.",
-  "NewsletterPage.subscribeTitle": "Рассылка {site}: письмо в день запуска",
+  "NewsletterPage.subscribeTitle": "Рассылка {site}: узнавайте, что выходит",
   "NewsletterPage.subscribeDescription":
-    "Письмо в день, когда {site} можно будет использовать, и короткие новости, пока он создаётся: что вышло, что сломалось, чему я научился. Подписку нужно подтвердить один раз, отписаться можно в один клик.",
+    "Короткие заметки о том, что вышло в {site}, что сломалось и чему я научился. Подписку нужно подтвердить один раз, отписаться можно в один клик.",
   "NewsletterPage.about": "О рассылке",
-  "NewsletterPage.heading": "Узнайте, когда {site} будет готов",
+  "NewsletterPage.heading": "Узнавайте, что нового выходит в {site}",
   "NewsletterPage.lead":
-    "Я напишу в тот день, когда им можно будет пользоваться, а иногда — о том, что вышло и что сломалось. Других писем не будет.",
+    "Буду иногда коротко писать о том, что вышло и что сломалось. Других писем не будет.",
   "NewsletterPage.promiseConfirm":
     "Сначала вы подтверждаете подписку по ссылке, так что подписать вас без спроса никто не сможет.",
   "NewsletterPage.promiseUnsubscribe": "В каждом письме есть ссылка, чтобы отписаться в один клик.",
@@ -129,7 +129,7 @@ export default {
   "HomeHero.status":
     "Уже работает, можно пользоваться: регистрация по приглашениям, а свой сервер ставить можно. Обновлено {date} <status>Что уже готово</status>",
   "HomeQuickStart.terminal": "Терминал",
-  "HomeStatus.title": "Как продвигается работа",
+  "HomeStatus.title": "Как дела у Pursekin",
   "HomeStatus.works": "Уже работает",
   "HomeStatus.notBuilt": "Ещё не сделано",
   "HomeWho.eyebrow": "Для кого",
@@ -1258,7 +1258,7 @@ export default {
   "HomeStatus.categories": "Категории с одним уровнем подкатегорий",
   "HomeStatus.budgets": "Месячный лимит для каждой категории",
   "HomeStatus.goals": "Цели накоплений: сумма, сколько уже отложено и срок",
-  "HomeStatus.import": "Импорт банковских выписок из файлов CSV, OFX, QIF, CAMT.053 и MT940",
+  "HomeStatus.import": "Импорт банковских выписок из файлов CSV, OFX, QFX, QIF, CAMT.053 и MT940",
   "HomeStatus.splits": "Одна операция, разбитая по нескольким категориям",
   "HomeStatus.tags": "Метки на операциях, чтобы находить их поверх категорий",
   "HomeStatus.telegram": "Бот в Telegram: добавить операцию или узнать баланс",

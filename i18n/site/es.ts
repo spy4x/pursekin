@@ -92,13 +92,13 @@ export default {
   "Unsubscribe.submit": "Darme de baja",
   "NewsletterPage.title": "Boletín",
   "NewsletterPage.description": "Confirma o cancela tu suscripción al boletín de {site}.",
-  "NewsletterPage.subscribeTitle": "Boletín de {site}: entérate de cuándo esté listo",
+  "NewsletterPage.subscribeTitle": "Boletín de {site}: entérate de lo que llega",
   "NewsletterPage.subscribeDescription":
-    "Un correo el día en que {site} se pueda usar, y noticias breves mientras se construye: qué salió, qué se rompió, qué aprendí. Confirmas una vez y te das de baja con un clic.",
+    "Notas breves sobre qué salió en {site}, qué se rompió y qué aprendí. Confirmas una vez y te das de baja con un clic.",
   "NewsletterPage.about": "Sobre el boletín",
-  "NewsletterPage.heading": "Entérate de cuándo {site} esté listo",
+  "NewsletterPage.heading": "Entérate de lo que llega a {site}",
   "NewsletterPage.lead":
-    "Te escribiré el día en que puedas empezar a usarlo y, de vez en cuando, para contarte qué salió y qué se rompió. Ningún otro correo.",
+    "Te escribiré de vez en cuando con una nota breve sobre qué salió y qué se rompió. Ningún otro correo.",
   "NewsletterPage.promiseConfirm":
     "Primero confirmas con un enlace, así nadie más puede suscribirte.",
   "NewsletterPage.promiseUnsubscribe": "Cada correo trae un enlace para darte de baja con un clic.",
@@ -132,7 +132,7 @@ export default {
   "HomeHero.status":
     "Ya funciona y puedes usarlo: el registro es por invitación y el autoalojamiento está abierto. Actualizado el {date}. <status>Cómo va</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "Cómo va la reconstrucción",
+  "HomeStatus.title": "Cómo va Pursekin",
   "HomeStatus.works": "Funciona hoy",
   "HomeStatus.notBuilt": "Aún no está hecho",
   "HomeWho.eyebrow": "Para quién es",
@@ -1287,7 +1287,7 @@ export default {
   "HomeStatus.budgets": "Un límite mensual para cada categoría",
   "HomeStatus.goals": "Metas de ahorro con un objetivo, lo ahorrado y una fecha",
   "HomeStatus.import":
-    "Importación de extractos bancarios desde archivos CSV, OFX, QIF, CAMT.053 y MT940",
+    "Importación de extractos bancarios desde archivos CSV, OFX, QFX, QIF, CAMT.053 y MT940",
   "HomeStatus.splits": "Una transacción repartida entre varias categorías",
   "HomeStatus.tags": "Etiquetas en las transacciones, para encontrarlas entre categorías",
   "HomeStatus.telegram": "Un bot de Telegram para añadir una transacción o consultar tu saldo",

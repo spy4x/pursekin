@@ -96,13 +96,13 @@ export default {
   "Unsubscribe.submit": "Abbestellen",
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description": "Bestätige oder beende dein Abo des {site}-Newsletters.",
-  "NewsletterPage.subscribeTitle": "{site}-Newsletter: erfahre, wann es fertig ist",
+  "NewsletterPage.subscribeTitle": "{site}-Newsletter: erfahre, was als Nächstes erscheint",
   "NewsletterPage.subscribeDescription":
-    "Eine E-Mail an dem Tag, an dem {site} nutzbar ist, und kurze Neuigkeiten während der Entwicklung: was erschienen ist, was kaputtging, was ich gelernt habe. Einmal bestätigen, mit einem Klick abbestellen.",
+    "Kurze Notizen dazu, was in {site} erschienen ist, was kaputtging und was ich gelernt habe. Einmal bestätigen, mit einem Klick abbestellen.",
   "NewsletterPage.about": "Über den Newsletter",
-  "NewsletterPage.heading": "Erfahre, wann {site} nutzbar ist",
+  "NewsletterPage.heading": "Erfahre, was es Neues in {site} gibt",
   "NewsletterPage.lead":
-    "Ich schreibe dir an dem Tag, an dem du loslegen kannst, und ab und zu darüber, was erschienen ist und was kaputtging. Keine anderen E-Mails.",
+    "Ich schreibe dir ab und zu kurz, was erschienen ist und was kaputtging. Keine anderen E-Mails.",
   "NewsletterPage.promiseConfirm":
     "Du bestätigst zuerst über einen Link, damit niemand sonst dich anmelden kann.",
   "NewsletterPage.promiseUnsubscribe":
@@ -136,7 +136,7 @@ export default {
   "HomeHero.status":
     "Läuft und ist nutzbar: Die Registrierung geht per Einladung, Selbst-Hosting steht offen. Stand: {date}. <status>Zum aktuellen Stand</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "So weit ist der Neubau",
+  "HomeStatus.title": "So weit ist Pursekin",
   "HomeStatus.works": "Funktioniert heute",
   "HomeStatus.notBuilt": "Noch nicht gebaut",
   "HomeWho.eyebrow": "Für wen",
@@ -1282,7 +1282,8 @@ export default {
   "HomeStatus.categories": "Kategorien mit einer Ebene Unterkategorien",
   "HomeStatus.budgets": "Ein Monatslimit für jede Kategorie",
   "HomeStatus.goals": "Sparziele mit Betrag, bisher Gespartem und Datum",
-  "HomeStatus.import": "Import von Kontoauszügen aus Dateien in CSV, OFX, QIF, CAMT.053 und MT940",
+  "HomeStatus.import":
+    "Import von Kontoauszügen aus Dateien in CSV, OFX, QFX, QIF, CAMT.053 und MT940",
   "HomeStatus.splits": "Eine Buchung, auf mehrere Kategorien verteilt",
   "HomeStatus.tags": "Tags an Buchungen, um sie über Kategorien hinweg zu finden",
   "HomeStatus.telegram":

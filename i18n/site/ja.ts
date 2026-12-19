@@ -94,13 +94,13 @@ export default {
   "Unsubscribe.submit": "購読を解除する",
   "NewsletterPage.title": "ニュースレター",
   "NewsletterPage.description": "{site}ニュースレターの購読を確認、または解除します。",
-  "NewsletterPage.subscribeTitle": "{site} ニュースレター：使えるようになったらお知らせします",
+  "NewsletterPage.subscribeTitle": "{site} ニュースレター：新しくリリースしたものをお知らせします",
   "NewsletterPage.subscribeDescription":
-    "{site} が使えるようになった日に1通、開発中は短いニュースをお届けします：リリースしたもの、壊れたもの、学んだこと。確認は一度だけ、購読解除はワンクリックです。",
+    "{site} でリリースしたもの、壊れたもの、学んだことを短いメモでお届けします。確認は一度だけ、購読解除はワンクリックです。",
   "NewsletterPage.about": "ニュースレターについて",
-  "NewsletterPage.heading": "{site} が使えるようになったらお知らせします",
+  "NewsletterPage.heading": "{site}の新機能をお届けします",
   "NewsletterPage.lead":
-    "使い始められる日にメールでお知らせします。ときどき、リリースしたものや壊れたものについても書きます。ほかのメールは送りません。",
+    "ときどき、リリースしたものや壊れたものを短くメールでお知らせします。ほかのメールは送りません。",
   "NewsletterPage.promiseConfirm":
     "最初にリンクで確認するので、他人が勝手にあなたを登録することはできません。",
   "NewsletterPage.promiseUnsubscribe":
@@ -134,7 +134,7 @@ export default {
   "HomeHero.status":
     "公開中で、すぐ使えます。登録は招待制、セルフホストは誰でも可能です。{date}更新。<status>現在の状況</status>",
   "HomeQuickStart.terminal": "ターミナル",
-  "HomeStatus.title": "作り直しの進み具合",
+  "HomeStatus.title": "Pursekinの現在地",
   "HomeStatus.works": "現在使えるもの",
   "HomeStatus.notBuilt": "まだないもの",
   "HomeWho.eyebrow": "こんな人のために",
@@ -1240,7 +1240,7 @@ export default {
   "HomeStatus.categories": "1階層のサブカテゴリを持てるカテゴリ",
   "HomeStatus.budgets": "カテゴリごとの月の上限",
   "HomeStatus.goals": "目標額、貯まった額、期日を決められる貯蓄目標",
-  "HomeStatus.import": "CSV、OFX、QIF、CAMT.053、MT940ファイルからの銀行明細の取り込み",
+  "HomeStatus.import": "CSV、OFX、QFX、QIF、CAMT.053、MT940ファイルからの銀行明細の取り込み",
   "HomeStatus.splits": "1件の取引を複数のカテゴリに分割",
   "HomeStatus.tags": "カテゴリをまたいで探せる、取引へのタグ付け",
   "HomeStatus.telegram": "取引の追加や残高の確認ができるTelegramボット",

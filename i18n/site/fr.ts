@@ -93,13 +93,13 @@ export default {
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description":
     "Confirmez ou mettez fin à votre abonnement à la newsletter de {site}.",
-  "NewsletterPage.subscribeTitle": "Newsletter de {site} : sachez quand il sera prêt",
+  "NewsletterPage.subscribeTitle": "Newsletter de {site} : suivez ce qui sort",
   "NewsletterPage.subscribeDescription":
-    "Un e-mail le jour où {site} sera utilisable, et de courtes nouvelles pendant sa construction : ce qui est sorti, ce qui a cassé, ce que j’ai appris. Une confirmation suffit ; un clic pour vous désabonner.",
+    "De courtes notes sur {site} : ce qui est sorti, ce qui a cassé, ce que j’ai appris. Une confirmation suffit ; un clic pour vous désabonner.",
   "NewsletterPage.about": "À propos de la newsletter",
-  "NewsletterPage.heading": "Sachez quand {site} sera prêt",
+  "NewsletterPage.heading": "Suivez les nouveautés de {site}",
   "NewsletterPage.lead":
-    "Je vous écrirai le jour où vous pourrez commencer à l’utiliser, et de temps en temps pour raconter ce qui est sorti et ce qui a cassé. Aucun autre e-mail.",
+    "Je vous écrirai de temps en temps, en quelques lignes, ce qui est sorti et ce qui a cassé. Aucun autre e-mail.",
   "NewsletterPage.promiseConfirm":
     "Vous confirmez d’abord par un lien : personne d’autre ne peut vous inscrire.",
   "NewsletterPage.promiseUnsubscribe":
@@ -135,7 +135,7 @@ export default {
   "HomeHero.status":
     "En ligne et utilisable : l’inscription se fait sur invitation, et l’auto-hébergement est ouvert. Mis à jour le {date}. <status>Où ça en est</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "Où en est la reconstruction",
+  "HomeStatus.title": "Où en est Pursekin",
   "HomeStatus.works": "Fonctionne aujourd’hui",
   "HomeStatus.notBuilt": "Pas encore développé",
   "HomeWho.eyebrow": "Pour qui",
@@ -1303,7 +1303,7 @@ export default {
   "HomeStatus.budgets": "Un plafond mensuel pour chaque catégorie",
   "HomeStatus.goals": "Des objectifs d’épargne avec une cible, le montant épargné et une date",
   "HomeStatus.import":
-    "Import de relevés bancaires depuis des fichiers CSV, OFX, QIF, CAMT.053 et MT940",
+    "Import de relevés bancaires depuis des fichiers CSV, OFX, QFX, QIF, CAMT.053 et MT940",
   "HomeStatus.splits": "Une transaction répartie entre plusieurs catégories",
   "HomeStatus.tags":
     "Des étiquettes sur les transactions, pour les retrouver quelle que soit la catégorie",

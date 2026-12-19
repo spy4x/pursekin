@@ -88,13 +88,13 @@ export default {
   "Unsubscribe.submit": "Unsubscribe",
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description": "Confirm or end your subscription to the {site} newsletter.",
-  "NewsletterPage.subscribeTitle": "{site} newsletter: hear when it is ready",
+  "NewsletterPage.subscribeTitle": "{site} newsletter: hear what ships next",
   "NewsletterPage.subscribeDescription":
-    "An email the day {site} is ready to use, and news while it is built: what shipped, what broke, what I learned. Confirm once; one click unsubscribes.",
+    "Short notes on what shipped in {site}, what broke and what I learned. Confirm once; one click unsubscribes.",
   "NewsletterPage.about": "About the newsletter",
-  "NewsletterPage.heading": "Hear when {site} is ready to use",
+  "NewsletterPage.heading": "Hear what ships next in {site}",
   "NewsletterPage.lead":
-    "I'll write the day you can start using it, and now and then with what shipped and what broke. No other emails.",
+    "I'll email you now and then with a short note on what shipped and what broke. No other emails.",
   "NewsletterPage.promiseConfirm": "You confirm with a link first, so nobody else can sign you up.",
   "NewsletterPage.promiseUnsubscribe": "Every email has a link that unsubscribes you in one click.",
   "NewsletterPage.promisePrivate": "Your email is used for this newsletter and nothing else.",
@@ -125,7 +125,7 @@ export default {
   "HomeHero.status":
     "Live and ready to use: sign-up is by invite, and self-hosting is open. Updated {date}. <status>Where it stands</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "Where the rebuild stands",
+  "HomeStatus.title": "Where Pursekin stands",
   "HomeStatus.works": "Works today",
   "HomeStatus.notBuilt": "Not built yet",
   "HomeWho.eyebrow": "Who it is for",
@@ -1177,7 +1177,7 @@ export default {
   "HomeStatus.later":
     "The paid cloud and the apps in Google Play and the App Store come later: <plan>see the whole plan</plan>.",
   "HomeStatus.goals": "Savings goals with a target, what is saved and a date",
-  "HomeStatus.import": "Bank statement import from CSV, OFX, QIF, CAMT.053 and MT940 files",
+  "HomeStatus.import": "Bank statement import from CSV, OFX, QFX, QIF, CAMT.053 and MT940 files",
   "HomeStatus.splits": "One entry split across several categories",
   "HomeStatus.tags": "Tags on entries, to find them across categories",
   "HomeStatus.telegram": "A Telegram bot to add an entry or read your balance",
