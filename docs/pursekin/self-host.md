@@ -49,10 +49,12 @@ On your computer, clone the repository and check out the newest release:
 ```sh
 git clone https://github.com/spy4x/pursekin.git && cd pursekin
 git tag --sort=-v:refname
-git switch --detach v0.1.0
+git switch --detach v0.3.0
 ```
 
-Use the first tag the second command prints in place of `v0.1.0`.
+Use the first tag the second command prints in place of `v0.3.0`. A new release comes out with each
+monthly "What's new in Pursekin" post on [pursekin.com/blog](https://pursekin.com/blog), and at once
+for a security fix.
 
 ## 4. Write the env file
 
