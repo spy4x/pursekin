@@ -157,7 +157,6 @@ export default {
   "PricingHousehold.devices": "محدّث على كل أجهزتك، ويمكن قراءته دون اتصال",
   "PricingHousehold.export": "صدّر بيانات أسرتك إلى ملف في أي وقت",
   "PricingHousehold.noServer": "لا خادم عليك الاعتناء به",
-  "PricingHousehold.action": "أنشئ حسابًا",
   "PricingHousehold.payment":
     "تدفع عند إنشاء الحساب، بالبطاقة عبر Stripe. ضمان استرداد المبلغ خلال {days} يومًا.",
   "PricingHousehold.currency":

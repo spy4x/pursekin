@@ -156,7 +156,6 @@ export default {
   "PricingHousehold.devices": "Live on every device, and readable offline",
   "PricingHousehold.export": "Export your household to a file at any time",
   "PricingHousehold.noServer": "No server to look after",
-  "PricingHousehold.action": "Create an account",
   "PricingHousehold.payment":
     "You pay when you sign up, by card through Stripe. {days}-day money-back guarantee.",
   "PricingHousehold.currency": "Prices in US dollars. VAT is added at checkout where it applies.",

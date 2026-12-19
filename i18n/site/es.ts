@@ -164,7 +164,6 @@ export default {
   "PricingHousehold.devices": "Al día en todos tus dispositivos, y se puede leer sin conexión",
   "PricingHousehold.export": "Exporta tu hogar a un archivo cuando quieras",
   "PricingHousehold.noServer": "Sin servidores que mantener",
-  "PricingHousehold.action": "Crear una cuenta",
   "PricingHousehold.payment":
     "Pagas al registrarte, con tarjeta a través de Stripe. Garantía de reembolso de {days} días.",
   "PricingHousehold.currency":

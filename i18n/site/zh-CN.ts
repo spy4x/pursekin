@@ -143,7 +143,6 @@ export default {
   "PricingHousehold.devices": "所有设备实时同步，离线也能查看",
   "PricingHousehold.export": "随时把家庭数据导出为文件",
   "PricingHousehold.noServer": "不用自己维护服务器",
-  "PricingHousehold.action": "注册账号",
   "PricingHousehold.payment": "注册时通过 Stripe 刷卡付款。{days} 天内不满意可全额退款。",
   "PricingHousehold.currency": "价格以美元计。如需缴纳增值税，会在结账时加上。",
   "PricingSelfHost.name": "自托管",

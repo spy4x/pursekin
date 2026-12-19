@@ -161,7 +161,6 @@ export default {
   "PricingHousehold.devices": "すべてのデバイスにすぐ反映、オフラインでも閲覧可能",
   "PricingHousehold.export": "世帯のデータをいつでもファイルに書き出せます",
   "PricingHousehold.noServer": "サーバーの管理は不要",
-  "PricingHousehold.action": "アカウントを作成",
   "PricingHousehold.payment":
     "お支払いは新規登録時に、Stripe 経由のカード決済で。{days} 日間の返金保証付きです。",
   "PricingHousehold.currency":

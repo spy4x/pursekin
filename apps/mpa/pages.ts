@@ -114,7 +114,8 @@ const ALTERNATIVE_SITE_PAGES: readonly SitePage[] = [
 /**
  * The website's public pages, in the order a visitor meets them. It lives apart from `site.tsx`
  * because it reads every page's head, and every page imports `site.tsx`. `/pricing` is left out
- * while it still describes Seed: #87 rewrites it for Pursekin and lists it again.
+ * and noindex while sign-up is invite-only: its Household button offers the newsletter. #267
+ * (live Stripe) lists it again, removes the noindex and points the button back at sign-up.
  */
 export const SITE_PAGES: readonly SitePage[] = [
   sitePage(`/`, HOME_HEAD, HOME_UPDATED),

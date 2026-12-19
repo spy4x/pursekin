@@ -162,7 +162,6 @@ export default {
   "PricingHousehold.devices": "Данные обновляются на всех устройствах и открываются без сети",
   "PricingHousehold.export": "Выгрузка данных семьи в файл в любой момент",
   "PricingHousehold.noServer": "Никакого сервера, за которым нужно следить",
-  "PricingHousehold.action": "Создать аккаунт",
   "PricingHousehold.payment":
     "Оплата при регистрации, картой через Stripe. Передумаете в течение {days} дней — вернём деньги.",
   "PricingHousehold.currency": "Цены в долларах США. Где положено, НДС добавляется при оплате.",

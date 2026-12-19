@@ -3,6 +3,7 @@ import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
+import Features from "./routes/[[lang]]/features.tsx"
 import Pricing from "./routes/[[lang]]/pricing.tsx"
 import Terms from "./routes/[[lang]]/terms.tsx"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
@@ -35,6 +36,7 @@ const pages = new App<State>()
   .use(pageMiddleware(config, () => Promise.reject(new Error(`no API`)), () => true))
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
+  .route("{/:lang}?/features", { component: view(Features) })
   .route("{/:lang}?/pricing", { component: view(Pricing) })
   .route("{/:lang}?/terms", { component: view(Terms) })
   .handler()
@@ -200,17 +202,17 @@ describe("a page's head in each language", () => {
   })
 
   it("links every language version and x-default, and points the canonical at its own language", async () => {
-    const { html } = await get(pages, `/de/pricing`)
+    const { html } = await get(pages, `/de/features`)
 
     for (const language of SITE_LANGUAGES) {
       expect(html).toContain(
         `<link rel="alternate" hreflang="${language}" href="${site}${
-          localePath(language, `/pricing`)
+          localePath(language, `/features`)
         }"`,
       )
     }
-    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/pricing"`)
-    expect(html).toContain(`<link rel="canonical" href="${site}/de/pricing"`)
+    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/features"`)
+    expect(html).toContain(`<link rel="canonical" href="${site}/de/features"`)
     expect(html).toContain(`<meta property="og:locale" content="de_DE"`)
   })
 
