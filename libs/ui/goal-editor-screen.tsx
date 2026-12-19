@@ -29,6 +29,7 @@ import {
 import { GOAL_PATHS, type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { messageText } from "./message.ts"
+import { useCurrencyChange } from "./currency-change.ts"
 
 export interface GoalEditorScreenProps {
   group: NotesGroup | null
@@ -109,6 +110,7 @@ function Editor(props: Shown): JSX.Element {
   const t = useAppText()
   const [asking, setAsking] = useState(false)
   const change = (next: Partial<GoalEditorValue>) => props.onChange?.(next)
+  const money = useCurrencyChange(value, [`targetAmount`, `savedAmount`], change)
   const options = useMemo(() => goalCurrencyOptions(t.language), [t.language])
   const decimals = amountDecimals(value.currency)
   const showFooter = goal === null || props.dirty
@@ -178,7 +180,7 @@ function Editor(props: Shown): JSX.Element {
                   id={wiring.id}
                   aria-describedby={wiring["aria-describedby"]}
                   value={value.currency}
-                  onChange={(currency) => change({ currency: currency ?? value.currency })}
+                  onChange={money.changeCurrency}
                   options={options}
                   recent={props.recentCurrencies}
                 />
@@ -187,18 +189,21 @@ function Editor(props: Shown): JSX.Element {
             <Field
               id="goal-target"
               label={t.t(`GoalEditor.target`)}
-              error={messageText(t, errors.targetAmount)}
+              error={messageText(t, errors.targetAmount) ?? money.cleared.targetAmount}
               required
             >
               {(wiring) => (
                 <MoneyInput
                   id={wiring.id}
                   aria-describedby={wiring["aria-describedby"]}
-                  aria-invalid={errors.targetAmount !== null}
+                  aria-invalid={errors.targetAmount !== null || !!money.cleared.targetAmount}
                   name="targetAmount"
                   class="text-lg"
                   value={value.targetAmount}
-                  onChange={(targetAmount) => change({ targetAmount })}
+                  onChange={(targetAmount) => {
+                    money.typed(`targetAmount`)
+                    change({ targetAmount })
+                  }}
                   currency={value.currency}
                   decimals={decimals}
                   min={0}
@@ -211,16 +216,19 @@ function Editor(props: Shown): JSX.Element {
             <Field
               id="goal-saved"
               label={t.t(`GoalEditor.saved`)}
-              error={messageText(t, errors.savedAmount)}
+              error={messageText(t, errors.savedAmount) ?? money.cleared.savedAmount}
             >
               {(wiring) => (
                 <MoneyInput
                   id={wiring.id}
                   aria-describedby={wiring["aria-describedby"]}
-                  aria-invalid={errors.savedAmount !== null}
+                  aria-invalid={errors.savedAmount !== null || !!money.cleared.savedAmount}
                   name="savedAmount"
                   value={value.savedAmount}
-                  onChange={(savedAmount) => change({ savedAmount })}
+                  onChange={(savedAmount) => {
+                    money.typed(`savedAmount`)
+                    change({ savedAmount })
+                  }}
                   currency={value.currency}
                   decimals={decimals}
                   min={0}

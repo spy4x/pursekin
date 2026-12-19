@@ -2451,6 +2451,8 @@ export default {
   "AccountEditor.amountTooLarge": "金額が大きすぎます。",
   "AccountEditor.amountCleared":
     "{amount} は {currency} では表せないため、開始残高を空にしました。もう一度入力してください。",
+  "MoneyField.amountCleared":
+    "{amount} は {currency} では表せないため、欄を空にしました。もう一度入力してください。",
   "AccountEditor.back": "口座一覧に戻る",
   "AccountEditor.balance": "残高",
   "AccountEditor.cancel": "キャンセル",

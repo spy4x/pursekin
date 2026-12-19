@@ -2751,6 +2751,8 @@ export default {
   "AccountEditor.amountTooLarge": "Esse valor é grande demais.",
   "AccountEditor.amountCleared":
     "{amount} não cabe em {currency}, então o saldo inicial foi apagado. Digite de novo.",
+  "MoneyField.amountCleared":
+    "{amount} não cabe em {currency}, então o campo foi apagado. Digite de novo.",
   "AccountEditor.back": "Voltar às contas",
   "AccountEditor.balance": "Saldo",
   "AccountEditor.cancel": "Cancelar",

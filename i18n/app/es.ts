@@ -2772,6 +2772,8 @@ export default {
   "AccountEditor.amountTooLarge": "El importe es demasiado grande.",
   "AccountEditor.amountCleared":
     "{amount} no se puede expresar en {currency}, así que vaciamos el saldo inicial. Escríbelo de nuevo.",
+  "MoneyField.amountCleared":
+    "{amount} no se puede expresar en {currency}, así que vaciamos el campo. Escríbelo de nuevo.",
   "AccountEditor.back": "Volver a las cuentas",
   "AccountEditor.balance": "Saldo",
   "AccountEditor.cancel": "Cancelar",

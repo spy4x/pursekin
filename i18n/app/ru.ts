@@ -2877,6 +2877,8 @@ export default {
   "AccountEditor.amountTooLarge": "Слишком большая сумма.",
   "AccountEditor.amountCleared":
     "Сумму {amount} нельзя записать в {currency}, поэтому начальный баланс очищен. Введите его заново.",
+  "MoneyField.amountCleared":
+    "Сумму {amount} нельзя записать в {currency}, поэтому поле очищено. Введите её заново.",
   "AccountEditor.back": "К счетам",
   "AccountEditor.balance": "Баланс",
   "AccountEditor.cancel": "Отмена",

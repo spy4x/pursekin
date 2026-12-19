@@ -68,8 +68,11 @@ export function PositionEditorView(
   }, [positionId, membership?.id, position, account])
 
   const dirty = value !== null && JSON.stringify(value) !== JSON.stringify(initial)
+  const accountMissing = !account && accountsStore.groupId.value === groupId &&
+    !accountsStore.loading.value
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
-    (positionId === null ? value === null && canWrite : !position && !ready)
+    (!accountMissing &&
+      (positionId === null ? value === null && canWrite : !position && !ready))
   const backTo = ACCOUNT_PATHS.account(accountId)
 
   async function save() {
@@ -107,8 +110,10 @@ export function PositionEditorView(
       <PositionEditorScreen
         group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
         accountId={accountId}
+        accountName={account?.name}
+        accountMissing={accountMissing}
         loading={loading}
-        notFound={positionId !== null && !position && ready && !!membership}
+        notFound={!!membership && (accountMissing || (positionId !== null && !position && ready))}
         position={position ?? null}
         value={value ??
           (position
