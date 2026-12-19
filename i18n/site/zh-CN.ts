@@ -812,7 +812,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch：通过 Plaid、Mastercard（Finicity）和 MX。",
   "AlternativeMonarch.rowInvestments": "投资持仓及其收益表现",
   "AlternativeMonarch.rowInvestmentsNote":
-    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值。目前还不显示收益，投资账户也还没有计入账户总额。",
+    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值。目前还不显示收益，账户总额会计入投资账户的现金，但还不计入其持仓。",
   "AlternativeMonarch.rowOpenSource": "开源，可免费自托管",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Monarch 的服务条款禁止试图获取其源代码。",
@@ -868,7 +868,7 @@ export default {
     "Copilot：仅限美国金融机构，通过 Plaid、Mastercard、MX 和 Akoya。",
   "AlternativeCopilot.rowInvestments": "投资持仓及其收益表现",
   "AlternativeCopilot.rowInvestmentsNote":
-    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值。目前还不显示收益，投资账户也还没有计入账户总额。",
+    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值。目前还不显示收益，账户总额会计入投资账户的现金，但还不计入其持仓。",
   "AlternativeCopilot.rowOpenSource": "开源，可免费自托管",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Copilot 的服务条款禁止对其进行逆向工程或反编译。",
@@ -924,7 +924,7 @@ export default {
     "Sure：支持 Plaid（美国和欧盟）、SimpleFIN、Enable Banking（测试版）、面向英国银行的 TrueLayer（alpha 版）等。只有管理员可以设置银行连接。",
   "AlternativeMaybe.rowInvestments": "投资账户及其持仓",
   "AlternativeMaybe.rowInvestmentsNote":
-    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值，还能从券商的 CSV 文件导入持仓。目前还不显示收益，投资账户也还没有计入账户总额。",
+    "Pursekin 会列出每项持仓的数量、平均成本，以及按最新每日价格计算的市值，还能从券商的 CSV 文件导入持仓。目前还不显示收益，账户总额会计入投资账户的现金，但还不计入其持仓。",
   "AlternativeMaybe.rowAssistant": "能回答你财务问题的 AI 助手",
   "AlternativeMaybe.rowAssistantNote": "Sure：使用你自己配置的 AI 服务商。",
   "AlternativeMaybe.sourceReleases": "Sure 版本发布",

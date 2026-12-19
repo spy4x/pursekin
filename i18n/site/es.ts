@@ -917,7 +917,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch: a través de Plaid, Mastercard (Finicity) y MX.",
   "AlternativeMonarch.rowInvestments": "Carteras de inversión y su rentabilidad",
   "AlternativeMonarch.rowInvestmentsNote":
-    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario. Todavía no muestra ganancias, y las cuentas de inversión aún no entran en el total de las cuentas.",
+    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario. Todavía no muestra ganancias, y el total de las cuentas cuenta el efectivo de una cuenta de inversión, pero aún no sus posiciones.",
   "AlternativeMonarch.rowOpenSource": "Código abierto y gratis si lo alojas tú",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Las condiciones de Monarch prohíben intentar descubrir su código fuente.",
@@ -974,7 +974,7 @@ export default {
     "Copilot: entidades de EE. UU., a través de Plaid, Mastercard, MX y Akoya.",
   "AlternativeCopilot.rowInvestments": "Carteras de inversión y su rentabilidad",
   "AlternativeCopilot.rowInvestmentsNote":
-    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario. Todavía no muestra ganancias, y las cuentas de inversión aún no entran en el total de las cuentas.",
+    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario. Todavía no muestra ganancias, y el total de las cuentas cuenta el efectivo de una cuenta de inversión, pero aún no sus posiciones.",
   "AlternativeCopilot.rowOpenSource": "Código abierto y gratis si lo alojas tú",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Las condiciones de Copilot prohíben aplicarle ingeniería inversa o descompilarlo.",
@@ -1033,7 +1033,7 @@ export default {
     "Sure: Plaid (EE. UU. y UE), SimpleFIN, Enable Banking (beta), TrueLayer para bancos del Reino Unido (alfa) y más. Solo un administrador puede conectarlos.",
   "AlternativeMaybe.rowInvestments": "Cuentas de inversión y sus posiciones",
   "AlternativeMaybe.rowInvestmentsNote":
-    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario, e importa posiciones desde el archivo CSV de un bróker. Todavía no muestra ganancias, y las cuentas de inversión aún no entran en el total de las cuentas.",
+    "Pursekin muestra cada posición con su cantidad, su precio medio de compra y su valor al último precio diario, e importa posiciones desde el archivo CSV de un bróker. Todavía no muestra ganancias, y el total de las cuentas cuenta el efectivo de una cuenta de inversión, pero aún no sus posiciones.",
   "AlternativeMaybe.rowAssistant": "Un asistente de IA que responde preguntas sobre tu dinero",
   "AlternativeMaybe.rowAssistantNote": "Sure: usa el proveedor de IA que configures.",
   "AlternativeMaybe.sourceReleases": "Versiones de Sure",

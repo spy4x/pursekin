@@ -878,7 +878,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch：Plaid、Mastercard（Finicity）、MX を使います。",
   "AlternativeMonarch.rowInvestments": "保有銘柄とその運用成績",
   "AlternativeMonarch.rowInvestmentsNote":
-    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示します。損益はまだ表示せず、投資口座はまだ口座の合計に含まれません。",
+    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示します。損益はまだ表示せず、口座の合計には投資口座の現金は含まれますが、保有銘柄はまだ含まれません。",
   "AlternativeMonarch.rowOpenSource": "オープンソースで、セルフホストなら無料",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Monarch の利用規約は、ソースコードを解析しようとすることを禁じています。",
@@ -936,7 +936,7 @@ export default {
     "Copilot：米国の金融機関のみ。Plaid、Mastercard、MX、Akoya を使います。",
   "AlternativeCopilot.rowInvestments": "保有銘柄とその運用成績",
   "AlternativeCopilot.rowInvestmentsNote":
-    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示します。損益はまだ表示せず、投資口座はまだ口座の合計に含まれません。",
+    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示します。損益はまだ表示せず、口座の合計には投資口座の現金は含まれますが、保有銘柄はまだ含まれません。",
   "AlternativeCopilot.rowOpenSource": "オープンソースで、セルフホストなら無料",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin：AGPL-3.0。Copilot の利用規約は、リバースエンジニアリングや逆コンパイルを禁じています。",
@@ -995,7 +995,7 @@ export default {
     "Sure：Plaid（米国・EU）、SimpleFIN、Enable Banking（ベータ版）、英国の銀行向けの TrueLayer（アルファ版）など。接続できるのは管理者だけです。",
   "AlternativeMaybe.rowInvestments": "投資口座と保有銘柄",
   "AlternativeMaybe.rowInvestmentsNote":
-    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示し、証券会社の CSV ファイルから保有銘柄を取り込めます。損益はまだ表示せず、投資口座はまだ口座の合計に含まれません。",
+    "Pursekin は、保有銘柄ごとに数量、平均取得単価、最新の日次価格での評価額を一覧で表示し、証券会社の CSV ファイルから保有銘柄を取り込めます。損益はまだ表示せず、口座の合計には投資口座の現金は含まれますが、保有銘柄はまだ含まれません。",
   "AlternativeMaybe.rowAssistant": "お金のことを質問できる AI アシスタント",
   "AlternativeMaybe.rowAssistantNote": "Sure：自分で設定した AI プロバイダーを使います。",
   "AlternativeMaybe.sourceReleases": "Sure のリリース",

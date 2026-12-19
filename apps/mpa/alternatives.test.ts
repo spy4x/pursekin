@@ -415,6 +415,7 @@ describe("the comparison pages", () => {
     }
     for (const page of ALTERNATIVES) {
       expect(JSON.stringify(page), page.slug).not.toMatch(/no investment tracking/i)
+      expect(JSON.stringify(page), page.slug).not.toMatch(/not in the accounts total/i)
     }
   })
 

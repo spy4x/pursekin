@@ -865,7 +865,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch: عبر Plaid وMastercard (Finicity) وMX.",
   "AlternativeMonarch.rowInvestments": "الحيازات الاستثمارية وأداؤها",
   "AlternativeMonarch.rowInvestmentsNote":
-    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي. ولا يعرض الأرباح والخسائر بعد، وحسابات الاستثمار ليست ضمن إجمالي الحسابات بعد.",
+    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي. ولا يعرض الأرباح والخسائر بعد، ويحتسب إجمالي الحسابات النقد في حساب الاستثمار لكن ليس حيازاته بعد.",
   "AlternativeMonarch.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin بترخيص AGPL-3.0. وتمنع شروط Monarch أي محاولة لكشف شيفرته المصدرية.",
@@ -921,7 +921,7 @@ export default {
     "Copilot: مؤسسات مالية أمريكية، عبر Plaid وMastercard وMX وAkoya.",
   "AlternativeCopilot.rowInvestments": "الحيازات الاستثمارية وأداؤها",
   "AlternativeCopilot.rowInvestmentsNote":
-    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي. ولا يعرض الأرباح والخسائر بعد، وحسابات الاستثمار ليست ضمن إجمالي الحسابات بعد.",
+    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي. ولا يعرض الأرباح والخسائر بعد، ويحتسب إجمالي الحسابات النقد في حساب الاستثمار لكن ليس حيازاته بعد.",
   "AlternativeCopilot.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin بترخيص AGPL-3.0. وتمنع شروط Copilot الهندسة العكسية لتطبيقه أو تفكيك شيفرته.",
@@ -978,7 +978,7 @@ export default {
     "Sure: ‏Plaid (الولايات المتحدة والاتحاد الأوروبي)، وSimpleFIN، وEnable Banking (إصدار تجريبي)، وTrueLayer للبنوك البريطانية (إصدار ألفا)، وغيرها. ولا يستطيع ربط أيٍّ منها إلا المسؤول.",
   "AlternativeMaybe.rowInvestments": "حسابات الاستثمار وحيازاتها",
   "AlternativeMaybe.rowInvestmentsNote":
-    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي، ويستورد الحيازات من ملف CSV لدى الوسيط. ولا يعرض الأرباح والخسائر بعد، وحسابات الاستثمار ليست ضمن إجمالي الحسابات بعد.",
+    "يعرض Pursekin كل حيازة مع كميتها ومتوسط تكلفتها وقيمتها بآخر سعر يومي، ويستورد الحيازات من ملف CSV لدى الوسيط. ولا يعرض الأرباح والخسائر بعد، ويحتسب إجمالي الحسابات النقد في حساب الاستثمار لكن ليس حيازاته بعد.",
   "AlternativeMaybe.rowAssistant": "مساعد ذكاء اصطناعي يجيب عن أسئلتك حول أموالك",
   "AlternativeMaybe.rowAssistantNote": "Sure: يستخدم مزوّد ذكاء اصطناعي تُعدّه بنفسك.",
   "AlternativeMaybe.sourceReleases": "إصدارات Sure",

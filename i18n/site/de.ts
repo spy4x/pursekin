@@ -910,7 +910,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch: über Plaid, Mastercard (Finicity) und MX.",
   "AlternativeMonarch.rowInvestments": "Wertpapierbestände und ihre Wertentwicklung",
   "AlternativeMonarch.rowInvestmentsNote":
-    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und Anlagekonten zählen noch nicht zur Kontensumme.",
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und die Kontensumme zählt bei einem Anlagekonto das Bargeld, aber noch nicht die Positionen.",
   "AlternativeMonarch.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Die Nutzungsbedingungen von Monarch verbieten jeden Versuch, an seinen Quellcode zu gelangen.",
@@ -968,7 +968,7 @@ export default {
     "Copilot: US-Finanzinstitute, über Plaid, Mastercard, MX und Akoya.",
   "AlternativeCopilot.rowInvestments": "Wertpapierbestände und ihre Wertentwicklung",
   "AlternativeCopilot.rowInvestmentsNote":
-    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und Anlagekonten zählen noch nicht zur Kontensumme.",
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und die Kontensumme zählt bei einem Anlagekonto das Bargeld, aber noch nicht die Positionen.",
   "AlternativeCopilot.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Die Nutzungsbedingungen von Copilot verbieten, die App per Reverse Engineering zu untersuchen oder zu dekompilieren.",
@@ -1027,7 +1027,7 @@ export default {
     "Sure: Plaid (USA und EU), SimpleFIN, Enable Banking (Beta), TrueLayer für britische Banken (Alpha) und weitere. Verbinden kann nur ein Admin.",
   "AlternativeMaybe.rowInvestments": "Depots und ihre Wertpapiere",
   "AlternativeMaybe.rowInvestmentsNote":
-    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf und importiert Positionen aus der CSV-Datei eines Brokers. Gewinne zeigt es noch nicht an, und Anlagekonten zählen noch nicht zur Kontensumme.",
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf und importiert Positionen aus der CSV-Datei eines Brokers. Gewinne zeigt es noch nicht an, und die Kontensumme zählt bei einem Anlagekonto das Bargeld, aber noch nicht die Positionen.",
   "AlternativeMaybe.rowAssistant": "Ein KI-Assistent, der Fragen zu deinem Geld beantwortet",
   "AlternativeMaybe.rowAssistantNote": "Sure: nutzt einen KI-Anbieter, den du selbst einrichtest.",
   "AlternativeMaybe.sourceReleases": "Releases von Sure",

@@ -906,7 +906,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch: via Plaid, Mastercard (Finicity) e MX.",
   "AlternativeMonarch.rowInvestments": "Carteira de investimentos e rentabilidade",
   "AlternativeMonarch.rowInvestmentsNote":
-    "O Pursekin lista cada ativo com a quantidade, o preço médio e o valor no último preço diário. Ele ainda não mostra os ganhos, e as contas de investimento ainda não entram no total das contas.",
+    "O Pursekin lista cada ativo com a quantidade, o preço médio e o valor no último preço diário. Ele ainda não mostra os ganhos, e o total das contas inclui o dinheiro de uma conta de investimento, mas ainda não as posições.",
   "AlternativeMonarch.rowOpenSource": "Código aberto e grátis para hospedar você mesmo",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Os termos do Monarch proíbem tentar descobrir o código-fonte dele.",
@@ -964,7 +964,7 @@ export default {
     "Copilot: instituições dos EUA, via Plaid, Mastercard, MX e Akoya.",
   "AlternativeCopilot.rowInvestments": "Carteira de investimentos e rentabilidade",
   "AlternativeCopilot.rowInvestmentsNote":
-    "O Pursekin lista cada ativo com a quantidade, o preço médio e o valor no último preço diário. Ele ainda não mostra os ganhos, e as contas de investimento ainda não entram no total das contas.",
+    "O Pursekin lista cada ativo com a quantidade, o preço médio e o valor no último preço diário. Ele ainda não mostra os ganhos, e o total das contas inclui o dinheiro de uma conta de investimento, mas ainda não as posições.",
   "AlternativeCopilot.rowOpenSource": "Código aberto e grátis para hospedar você mesmo",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Os termos do Copilot proíbem fazer engenharia reversa dele ou descompilá-lo.",
@@ -1025,7 +1025,7 @@ export default {
     "Sure: Plaid (EUA e UE), SimpleFIN, Enable Banking (beta), TrueLayer para bancos do Reino Unido (alfa) e outros. Só um administrador pode fazer a conexão.",
   "AlternativeMaybe.rowInvestments": "Contas de investimento e os ativos de cada uma",
   "AlternativeMaybe.rowInvestmentsNote":
-    "O Pursekin lista cada ativo com a quantidade, o preço médio e o valor no último preço diário, e importa ativos de um arquivo CSV da corretora. Ele ainda não mostra os ganhos, e as contas de investimento ainda não entram no total das contas.",
+    "O Pursekin lista cada ativo com a quantidade, o preço médio e o valor no último preço diário, e importa ativos de um arquivo CSV da corretora. Ele ainda não mostra os ganhos, e o total das contas inclui o dinheiro de uma conta de investimento, mas ainda não as posições.",
   "AlternativeMaybe.rowAssistant":
     "Um assistente de IA que responde perguntas sobre o seu dinheiro",
   "AlternativeMaybe.rowAssistantNote": "Sure: usa um provedor de IA que você configura.",
