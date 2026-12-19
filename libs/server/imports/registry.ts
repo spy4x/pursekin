@@ -14,9 +14,9 @@ import type { ImportKind } from "./import-kind.ts"
 
 /**
  * The kinds the API offers and the jobs run. Pursekin's bank statement, app history and positions
- * kinds are always on. With the notes off (`NOTES=false`) the notes kind is left out, so no import creates a
- * note and one made before the switch fails when its job runs. `aiProvider`, the server's AI
- * provider, lets the statement kind's question for a CSV's columns offer the AI read.
+ * kinds are always on. With the notes off (`NOTES=false`) the notes kind is left out, so no import
+ * creates a note and one made before the switch fails when its job runs. `aiProvider`, the
+ * server's AI provider, lets the statement kind's question for a CSV's columns offer the AI read.
  */
 export function importKinds(
   notes: NotesSetup,

@@ -540,7 +540,7 @@ export default {
   "ImportNotes.goTo": "Ir para as notas",
   "ImportNotes.viewerTitle": "Você não pode importar notas aqui",
   "ImportPositions.title": "Importar posições",
-  "ImportPositions.fieldTicker": "Ticker",
+  "ImportPositions.fieldTicker": "Código",
   "ImportPositions.fieldExchange": "Bolsa",
   "ImportPositions.fieldQuantity": "Quantidade",
   "ImportPositions.fieldAverageCost": "Custo médio",

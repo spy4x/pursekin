@@ -14,7 +14,6 @@ import {
   type ImportInputRequest,
   type ImportMapping,
 } from "@domain/imports"
-import type { CsvParseError } from "@spy4x/platform/universal/csv"
 import type { Result } from "@spy4x/platform/universal/result"
 
 /** One row of a file: its cells as text, in column order. */
@@ -270,22 +269,6 @@ export function kindOf(kinds: readonly ImportKind[], id: string): ImportKind {
   const kind = kinds.find((one) => one.id === id)
   if (!kind) throw new ImportError("INVALID_REQUEST", `Nothing can be imported as ${id}`)
   return kind
-}
-
-/** Why a CSV could not be read, in words, with the line a text editor shows. */
-export function csvProblem(problem: CsvParseError, maxRows: number): string {
-  switch (problem.type) {
-    case `too-many-rows`:
-      return `The file has more than ${maxRows} rows. Split it into smaller files.`
-    case `too-many-columns`:
-      return `Line ${problem.line} has more than ${problem.maxColumns} columns.`
-    case `field-too-long`:
-      return `A cell on line ${problem.line} is longer than ${problem.maxFieldLength} characters.`
-    case `unclosed-quote`:
-      return `A quote on line ${problem.line} is never closed.`
-    case `malformed`:
-      return `Line ${problem.line} is not valid CSV.`
-  }
 }
 
 /** The cell of `row` that `mapping` gives `key`, trimmed; `""` for an unmapped field or a short row. */

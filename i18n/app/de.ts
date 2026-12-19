@@ -523,7 +523,7 @@ export default {
   "ImportNotes.goTo": "Zu den Notizen",
   "ImportNotes.viewerTitle": "Du kannst hier keine Notizen importieren",
   "ImportPositions.title": "Positionen importieren",
-  "ImportPositions.fieldTicker": "Ticker",
+  "ImportPositions.fieldTicker": "Kürzel",
   "ImportPositions.fieldExchange": "Börse",
   "ImportPositions.fieldQuantity": "Menge",
   "ImportPositions.fieldAverageCost": "Ø Kaufkurs",

@@ -2,10 +2,15 @@ import { type } from "arktype"
 import { assertRoomFor } from "@domain/billing"
 import { canMutateNotes } from "@domain/groups"
 import { NOTE_IMPORT_KIND, NoteError, parseNoteRequest } from "@domain/notes"
-import { decodeTextFile, parseCsv, sniffCsv } from "@spy4x/platform/universal/csv"
+import {
+  type CsvParseError,
+  decodeTextFile,
+  parseCsv,
+  sniffCsv,
+} from "@spy4x/platform/universal/csv"
 import { err, ok } from "@spy4x/platform/universal/result"
 import { hasUnstorableTextCharacters } from "@spy4x/platform/universal/text"
-import { cellOf, csvProblem, importKind } from "@server/imports/import-kind.ts"
+import { cellOf, importKind } from "@server/imports/import-kind.ts"
 import {
   insertNoteRows,
   PostgresNoteRepository,
@@ -67,7 +72,7 @@ export const noteImportKind = importKind<{ title: string; body: string }>({
       maxColumns: NOTE_IMPORT_MAX_COLUMNS,
       maxFieldLength: MAX_CELL,
     })
-    if (!parsed.ok) return err(csvProblem(parsed.error, NOTE_IMPORT_MAX_ROWS))
+    if (!parsed.ok) return err(csvProblem(parsed.error))
     const all = parsed.value
     // The guess looks for numbers and dates under a header; a notes file has none, so a first row
     // that names a field is a header too.
@@ -139,4 +144,20 @@ function guessMapping(columns: string[] | null, rows: readonly string[][]): Reco
   }
   const wide = (columns?.length ?? 0) > 1 || rows.some((row) => row.length > 1)
   return wide ? { title: 0, body: 1 } : { title: 0 }
+}
+
+/** Why the CSV could not be read, in words, with the line a text editor shows. */
+function csvProblem(problem: CsvParseError): string {
+  switch (problem.type) {
+    case `too-many-rows`:
+      return `The file has more than ${NOTE_IMPORT_MAX_ROWS} rows. Split it into smaller files.`
+    case `too-many-columns`:
+      return `Line ${problem.line} has more than ${problem.maxColumns} columns.`
+    case `field-too-long`:
+      return `A cell on line ${problem.line} is longer than ${problem.maxFieldLength} characters.`
+    case `unclosed-quote`:
+      return `A quote on line ${problem.line} is never closed.`
+    case `malformed`:
+      return `Line ${problem.line} is not valid CSV.`
+  }
 }

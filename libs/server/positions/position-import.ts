@@ -10,12 +10,17 @@ import {
   type PositionFields,
   positionFieldsSchema,
 } from "@domain/positions"
-import { decodeTextFile, parseCsv, sniffCsv } from "@spy4x/platform/universal/csv"
+import {
+  type CsvParseError,
+  decodeTextFile,
+  parseCsv,
+  sniffCsv,
+} from "@spy4x/platform/universal/csv"
 import { isCurrencyCode, parseAmount } from "@spy4x/platform/universal/money"
 import { err, ok } from "@spy4x/platform/universal/result"
 import { hasUnstorableTextCharacters } from "@spy4x/platform/universal/text"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
-import { cellOf, csvProblem, importKind } from "@server/imports/import-kind.ts"
+import { cellOf, importKind } from "@server/imports/import-kind.ts"
 import { deletePositionRows, insertPositionRows } from "./postgres-position-repository.ts"
 
 /** The most columns a positions file may have. */
@@ -72,7 +77,7 @@ export const positionImportKind = importKind<PositionFields>({
       maxColumns: POSITION_IMPORT_MAX_COLUMNS,
       maxFieldLength: MAX_CELL,
     })
-    if (!parsed.ok) return err(csvProblem(parsed.error, POSITION_IMPORT_KIND.maxRows))
+    if (!parsed.ok) return err(csvProblem(parsed.error))
     const all = parsed.value
     // Only a first row that names the ticker is a header; any other first row is a position.
     const named = (all[0] ?? []).some((cell) => HEADER_GUESSES.ticker.test(normalHeader(cell)))
@@ -211,4 +216,23 @@ function plainNumber(text: string): string {
   return /^[1-9]\d{0,2}(,\d{3})+$/.test(compact)
     ? compact.replaceAll(`,`, ``)
     : compact.replace(`,`, `.`)
+}
+
+/**
+ * Why the CSV could not be read, in words, with the line a text editor shows. The notes kind keeps
+ * its own copy, as Seed has it (`libs/server/notes/note-import.ts`).
+ */
+function csvProblem(problem: CsvParseError): string {
+  switch (problem.type) {
+    case `too-many-rows`:
+      return `The file has more than ${POSITION_IMPORT_KIND.maxRows} rows. Split it into smaller files.`
+    case `too-many-columns`:
+      return `Line ${problem.line} has more than ${problem.maxColumns} columns.`
+    case `field-too-long`:
+      return `A cell on line ${problem.line} is longer than ${problem.maxFieldLength} characters.`
+    case `unclosed-quote`:
+      return `A quote on line ${problem.line} is never closed.`
+    case `malformed`:
+      return `Line ${problem.line} is not valid CSV.`
+  }
 }

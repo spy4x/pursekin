@@ -286,7 +286,7 @@ export interface PositionRowsInput {
   changeSequence: string
 }
 
-/** Rows one statement writes: well under Postgres's 65,535 parameters at nine columns a row. */
+/** Rows one statement writes: well under Postgres's 65,535 parameters at eleven columns a row. */
 const POSITION_ROWS_BATCH = 500
 
 /**
