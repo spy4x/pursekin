@@ -2,6 +2,7 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import { canMutateNotes, canRead, type GroupRole } from "@domain/groups"
+import type { ImportKindLimits } from "@domain/imports"
 import { amountDecimals } from "@domain/money"
 import { convertMoney, currencyCode } from "@spy4x/platform/universal/money"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
@@ -19,6 +20,18 @@ import { type FieldErrors, fieldErrors } from "@spy4x/validation"
  * so without a cap one editor could make that read as large as they like for every member.
  */
 export const POSITION_MAX_PER_ACCOUNT = 500
+
+/**
+ * The positions import kind's limits (`docs/imports.md`, "The positions kind"): a `.csv` or `.txt`
+ * file of at most 1 MiB and as many rows as an account holds. The server's kind
+ * (`libs/server/positions/position-import.ts`) and the import page both read them.
+ */
+export const POSITION_IMPORT_KIND: ImportKindLimits = {
+  id: `positions`,
+  accept: [`.csv`, `.txt`],
+  maxBytes: 1024 * 1024,
+  maxRows: POSITION_MAX_PER_ACCOUNT,
+}
 
 /** The largest average cost, in the currency's smallest unit: the column's `CHECK` has the same. */
 export const POSITION_COST_MAX = Number.MAX_SAFE_INTEGER
@@ -136,6 +149,9 @@ const positionFields = {
   currency: currencyCode,
   averageCost: costField,
 } as const
+
+/** The fields of one position, as an import row checks them (see {@link parsePositionRequest}). */
+export const positionFieldsSchema = type({ ...positionFields, "+": "reject" })
 
 /**
  * The `position.create` payload: a client-made id, so a retry cannot create a second position. No

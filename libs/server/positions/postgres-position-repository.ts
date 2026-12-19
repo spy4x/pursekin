@@ -9,6 +9,7 @@ import {
   type PositionCreateInput,
   type PositionDeleteInput,
   PositionError,
+  type PositionFields,
   type PositionRepository,
   type PositionUpdateInput,
   PositionVersionConflictError,
@@ -19,6 +20,7 @@ import {
   lockActorRole,
   recordGroupChange,
 } from "@server/groups/group-change-log.ts"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT cost comes as decimal text. */
@@ -274,6 +276,78 @@ export class PostgresPositionRepository implements PositionRepository {
       deleted_at
     `
   }
+}
+
+/** What {@link insertPositionRows} and {@link deletePositionRows} write, in a caller's transaction. */
+export interface PositionRowsInput {
+  groupId: string
+  actorId: number
+  /** The sequence of the change the caller recorded for this write; the positions are stamped. */
+  changeSequence: string
+}
+
+/** Rows one statement writes: well under Postgres's 65,535 parameters at nine columns a row. */
+const POSITION_ROWS_BATCH = 500
+
+/**
+ * Many creates at once, for a caller that has locked the group, checked the actor's role and the
+ * account (an import): the positions of `accountId`, stamped with the caller's one change. Counts
+ * against no cap and takes no duplicate: the caller checks both. Returns the new ids.
+ */
+export async function insertPositionRows(
+  transaction: postgres.TransactionSql,
+  input: PositionRowsInput,
+  accountId: string,
+  positions: readonly PositionFields[],
+): Promise<string[]> {
+  const rows = positions.map((position) => ({
+    id: uuidV7(),
+    group_id: input.groupId,
+    account_id: accountId,
+    ticker: position.ticker,
+    exchange: position.exchange,
+    quantity: position.quantity,
+    currency: position.currency,
+    average_cost: position.averageCost,
+    change_sequence: input.changeSequence,
+    created_by_user_id: input.actorId,
+    updated_by_user_id: input.actorId,
+  }))
+  for (let start = 0; start < rows.length; start += POSITION_ROWS_BATCH) {
+    await transaction`
+      INSERT INTO account_positions ${transaction(rows.slice(start, start + POSITION_ROWS_BATCH))}
+    `
+  }
+  return rows.map((row) => row.id)
+}
+
+/**
+ * Many deletes at once, as {@link PostgresPositionRepository.delete} does one: each live position
+ * of `ids` in the group is soft deleted with its version grown by one, stamped with the caller's
+ * change. A position already deleted is skipped; no version is checked, so one edited since goes
+ * too. Returns how many went.
+ */
+export async function deletePositionRows(
+  transaction: postgres.TransactionSql,
+  input: PositionRowsInput,
+  ids: readonly string[],
+): Promise<number> {
+  let deleted = 0
+  for (let start = 0; start < ids.length; start += POSITION_ROWS_BATCH) {
+    const gone = await transaction<{ id: string }[]>`
+      UPDATE account_positions
+      SET deleted_at = CURRENT_TIMESTAMP,
+          version = version + 1,
+          updated_by_user_id = ${input.actorId},
+          updated_at = CURRENT_TIMESTAMP,
+          change_sequence = ${input.changeSequence}::bigint
+      WHERE group_id = ${input.groupId} AND deleted_at IS NULL
+        AND id IN ${transaction(ids.slice(start, start + POSITION_ROWS_BATCH))}
+      RETURNING id
+    `
+    deleted += gone.length
+  }
+  return deleted
 }
 
 function toPosition(row: PositionRow): Position {
