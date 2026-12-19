@@ -359,6 +359,10 @@ function TransactionsFilterBar(
   const tags = props.tags ?? []
   if (tags.length > 0) {
     const entries = props.rows.filter((row) => !isTransfer(row)) as TransactionRow[]
+    const counts = new Map<string, number>()
+    for (const row of entries) {
+      for (const id of new Set(row.tagIds)) counts.set(id, (counts.get(id) ?? 0) + 1)
+    }
     menus.push({
       id: "tag",
       label: t.t(`Transactions.tag`),
@@ -366,7 +370,7 @@ function TransactionsFilterBar(
       options: tags.map((tag) => ({
         value: tag.id,
         label: tag.name,
-        count: entries.filter((row) => row.tagIds?.includes(tag.id)).length,
+        count: counts.get(tag.id) ?? 0,
       })),
       value: filters.tagId,
       onChange: (tagId) => change({ tagId }),
