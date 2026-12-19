@@ -126,7 +126,7 @@ const NOTE_LINK = `underline underline-offset-2 hover:text-foreground`
 
 /** The two ways to have Pursekin, side by side: the Household cloud plan and self-hosting. */
 function PricingPlans(): JSX.Element {
-  const { t, href, language } = useSite()
+  const { t, href, rich, language } = useSite()
   const values = householdValues(language)
   // Declared apart: `ButtonLinkProps` passes `data-*` through, but an object literal written in
   // place would fail TypeScript's excess-property check on the hyphenated names.
@@ -170,6 +170,11 @@ function PricingPlans(): JSX.Element {
             action={notify}
             notes={
               <>
+                <p data-e2e="pricing-cloud-closed">
+                  {rich(`Alternative.notify`, {
+                    notify: (text) => <a class={NOTE_LINK} href={href(`/subscribe`)}>{text}</a>,
+                  })}
+                </p>
                 <p>{t.t(`PricingHousehold.payment`, values)}</p>
                 <p>{t.t(`PricingHousehold.currency`)}</p>
                 <p class="flex gap-4">

@@ -770,7 +770,16 @@ describe("the public website", () => {
       expect(notify, path).toContain(`data-umami-event-from="pricing"`)
       expect(html, path).not.toContain(`href="${spa}/sign-up"`)
     }
-    const { html } = await page("/pricing")
+    const closed = await page("/pricing")
+    expect(closed.html).toMatch(
+      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>The cloud is not open yet\./,
+    )
+    const closedDe = await page("/de/pricing")
+    const note = closedDe.html.match(
+      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>[\s\S]*?<\/p>/,
+    )?.[0]
+    expect(hrefOf(note?.match(/<a[^>]*>/)?.[0])).toBe("/de/subscribe")
+    const { html } = closed
     const github = html.match(/<a[^>]*data-e2e="pricing-github"[^>]*>/)?.[0]
     expect(hrefOf(github)).toBe(REPOSITORY_URL)
     expect(github).toContain(`data-umami-event="github"`)
