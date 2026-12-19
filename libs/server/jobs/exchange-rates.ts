@@ -180,8 +180,8 @@ async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Da
 
 /**
  * Stores the day's rates (`rates.fetch`). First the coin and security prices
- * ({@link storeCoinPrices}, {@link storeSecurityPrices}), which never throw. Then the ECB's rates, through Frankfurter, against the euro:
- * on a weekend or a holiday Frankfurter answers with the last working day, whose rows exist
+ * ({@link storeCoinPrices}, {@link storeSecurityPrices}), which never throw. Then the ECB's rates,
+ * through Frankfurter, against the euro: on a weekend or a holiday Frankfurter answers with the last working day, whose rows exist
  * already, so a rerun stores nothing. A failed ECB call throws, and the worker retries it.
  *
  * Then, only with the fallback on, the paid source is asked for the main currencies households use
