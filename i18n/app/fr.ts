@@ -561,6 +561,49 @@ export default {
   "ImportNotes.showRemoved": "Afficher les notes supprimées",
   "ImportNotes.goTo": "Aller aux notes",
   "ImportNotes.viewerTitle": "Vous ne pouvez pas importer de notes ici",
+  "ImportPositions.title": "Importer des positions",
+  "ImportPositions.fieldTicker": "Symbole",
+  "ImportPositions.fieldExchange": "Place de cotation",
+  "ImportPositions.fieldQuantity": "Quantité",
+  "ImportPositions.fieldAverageCost": "Coût moyen",
+  "ImportPositions.submit": {
+    "one": "Importer {count} position",
+    "many": "Importer {count} positions",
+    "other": "Importer {count} positions",
+  },
+  "ImportPositions.committing": {
+    "one": "Import de {count} position…",
+    "many": "Import de {count} positions…",
+    "other": "Import de {count} positions…",
+  },
+  "ImportPositions.committingUncounted": "Import des positions…",
+  "ImportPositions.committed": {
+    "one": "{count} position importée",
+    "many": "{count} positions importées",
+    "other": "{count} positions importées",
+  },
+  "ImportPositions.undoTitle": {
+    "one": "Retirer {count} position de cet import ?",
+    "many": "Retirer les {count} positions de cet import ?",
+    "other": "Retirer les {count} positions de cet import ?",
+  },
+  "ImportPositions.undoText":
+    "Elles sont retirées du compte définitivement. Les positions que vous avez modifiées depuis l'import le sont aussi.",
+  "ImportPositions.undoConfirm": {
+    "one": "Retirer {count} position",
+    "many": "Retirer {count} positions",
+    "other": "Retirer {count} positions",
+  },
+  "ImportPositions.undone": {
+    "one": "{count} position retirée.",
+    "many": "{count} positions retirées.",
+    "other": "{count} positions retirées.",
+  },
+  "ImportPositions.goTo": "Aller au compte",
+  "ImportPositions.viewerTitle": "Vous ne pouvez pas importer de positions ici",
+  "ImportPositions.noAccounts":
+    "Ajoutez d'abord un compte d'investissement, puis importez ses positions.",
+  "ImportPositions.accountHint": "Le compte d'investissement qui détient ces positions.",
   "ImportStatement.title": "Importer un relevé bancaire",
   "ImportStatement.fieldDate": "Date",
   "ImportStatement.fieldAmount": "Montant",
@@ -4037,6 +4080,7 @@ export default {
   "Positions.readOnly":
     "Vous pouvez consulter les positions. Seuls les éditeurs peuvent les modifier.",
   "Positions.averageCost": "Coût moyen {price}",
+  "Positions.importCsv": "Importer depuis un CSV",
   "PositionEditor.title": "Position",
   "PositionEditor.new": "Nouvelle position",
   "PositionEditor.loading": "Chargement de la position…",

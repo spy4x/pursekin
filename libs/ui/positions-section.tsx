@@ -6,7 +6,8 @@ import { Link } from "@spy4x/preact-ui/link"
 import { ListCard, ListEmpty } from "./notes-screen.tsx"
 import { goalAmount } from "./goal-parts.ts"
 import type { PositionRow } from "./position-parts.ts"
-import { type Navigate, POSITION_PATHS } from "./progressive.tsx"
+import { IMPORT_PATHS, type Navigate, POSITION_PATHS } from "./progressive.tsx"
+import { POSITION_IMPORT_KIND } from "@domain/positions"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
 
@@ -31,23 +32,36 @@ export function PositionsSection(props: PositionsSectionProps): JSX.Element {
   const add = POSITION_PATHS.new(accountId)
   return (
     <section aria-labelledby="positions-title" class="flex flex-col gap-2" data-e2e="positions">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="positions-title"
           class="px-1 text-xs font-semibold uppercase tracking-wide text-muted"
         >
           {t.t(`Positions.title`)}
         </h2>
-        {canWrite && props.positions.length > 0 && (
-          <Button
-            href={add}
-            navigate={navigate}
-            variant="outline"
-            class="min-h-11 sm:min-h-9"
-            data-e2e="position-add"
-          >
-            {t.t(`Positions.add`)}
-          </Button>
+        {canWrite && (
+          <div class="flex flex-wrap gap-2">
+            <Button
+              href={IMPORT_PATHS.new(POSITION_IMPORT_KIND.id, { accountId })}
+              navigate={navigate}
+              variant="outline"
+              class="min-h-11 sm:min-h-9"
+              data-e2e="position-import"
+            >
+              {t.t(`Positions.importCsv`)}
+            </Button>
+            {props.positions.length > 0 && (
+              <Button
+                href={add}
+                navigate={navigate}
+                variant="outline"
+                class="min-h-11 sm:min-h-9"
+                data-e2e="position-add"
+              >
+                {t.t(`Positions.add`)}
+              </Button>
+            )}
+          </div>
         )}
       </div>
       <ErrorState message={messageText(t, props.listError)} />
