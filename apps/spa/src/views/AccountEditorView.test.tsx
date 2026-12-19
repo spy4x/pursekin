@@ -141,10 +141,13 @@ describe("AccountEditorView", () => {
       name: "Broker",
     }
     const realOpen = positionsStore.open
-    const section = () => root!.querySelector("[data-e2e=positions]")
+    const shown = (e2e: string) => root!.querySelector(`[data-e2e=${e2e}]`) !== null
 
     beforeEach(() => {
+      // The account's positions are read already, none yet.
       positionsStore.open = () => Promise.resolve()
+      positionsStore.groupId.value = groupId
+      positionsStore.accountId.value = broker.id
       accountsStore.accounts.value = [broker, wallet]
     })
 
@@ -156,28 +159,30 @@ describe("AccountEditorView", () => {
     it("shows the positions below an investment account's editor", async () => {
       await mount(broker.id)
 
-      expect(section()).not.toBe(null)
+      expect(shown("positions")).toBe(true)
+      expect(shown("position-add-empty")).toBe(true)
     })
 
     it("shows no positions on any other kind of account", async () => {
       await mount(wallet.id)
 
-      expect(section()).toBe(null)
+      expect(shown("positions")).toBe(false)
     })
 
     it("shows no positions on the page that adds an account", async () => {
       await mount(null)
 
-      expect(section()).toBe(null)
+      expect(shown("positions")).toBe(false)
     })
 
     it("shows a viewer the positions but no way to add one", async () => {
       groupsStore.groups.value = [{ ...groupsStore.groups.value[0], role: GroupRole.VIEWER }]
       await mount(broker.id)
 
-      expect(section()).not.toBe(null)
-      expect(root!.querySelector("[data-e2e=position-add-empty]")).toBe(null)
-      expect(root!.querySelector("[data-e2e=position-add]")).toBe(null)
+      expect(shown("positions")).toBe(true)
+      expect(shown("positions-empty")).toBe(true)
+      expect(shown("position-add-empty")).toBe(false)
+      expect(shown("position-add")).toBe(false)
     })
   })
 

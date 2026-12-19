@@ -106,6 +106,50 @@ export const WALK_STATES: Record<string, WalkState> = {
       }
     },
   },
+  positions: {
+    description:
+      `the account's group holds an investment account with three positions, one with a long ticker, a huge quantity and a long exchange`,
+    async setup(ctx) {
+      const { payForGroup } = await import(`./sign-up.ts`)
+      const { signIn } = await import(`./app.ts`)
+      const { openAccounts } = await import(`./groups.ts`)
+      const name = `Family`
+      const group = await newGroup(ctx.request, ctx.appBase, name)
+      await payForGroup(ctx.request, ctx.appBase, group)
+      const person = await ctx.browser.newContext({ baseURL: ctx.appBase })
+      try {
+        const page = await person.newPage()
+        await signIn(page, ctx.email, ctx.password)
+        await openAccounts(page, name)
+        await page.locator(`[data-e2e=account-new]`).click()
+        await page.locator(`[data-e2e=account-name-input]`).fill(`Broker`)
+        await page.locator(`[data-e2e=account-kind]`).selectOption({ label: `Investment` })
+        const currency = page.locator(`[data-e2e=account-currency-field] input`)
+        await currency.fill(`USD`)
+        await currency.press(`Enter`)
+        await page.locator(`[data-e2e=account-save]`).click()
+        await page.locator(`[data-e2e=positions]`).waitFor()
+        const positions = [
+          [`VWRL`, `LSE`, `12.5`, `100.5`],
+          [`BRK.B-ABCDEFGHIJ`, `NASDAQ-STOCKHOLM-NORTH-EXCHANGE`, `999999999999.99999999`, ``],
+          [`7203`, ``, `100`, `2850`],
+        ]
+        for (const [ticker, exchange, quantity, cost] of positions) {
+          await page.locator(`[data-e2e=position-add], [data-e2e=position-add-empty]`).click()
+          await page.locator(`[data-e2e=position-ticker]`).fill(ticker)
+          await page.locator(`[data-e2e=position-exchange]`).fill(exchange)
+          await page.locator(`[data-e2e=position-quantity]`).fill(quantity)
+          if (cost) await page.locator(`#position-cost`).fill(cost)
+          await page.locator(`[data-e2e=position-save]`).click()
+          await page.locator(`[data-e2e=positions]`).waitFor()
+        }
+        const id = page.url().split(`/accounts/`)[1]
+        return { params: { group, account: id } }
+      } finally {
+        await person.close()
+      }
+    },
+  },
   split: {
     description:
       `the account's group holds one expense split across two categories, the first with a long name`,
