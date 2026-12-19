@@ -2,6 +2,7 @@ import type { CommandHandler, QueryHandler } from "@spy4x/platform/cqrs"
 import {
   assertCanReadPositions,
   assertCanWritePositions,
+  type HoldingPrice,
   PositionCreateCommand,
   PositionDeleteCommand,
   PositionListQuery,
@@ -10,9 +11,11 @@ import {
 } from "@domain/positions"
 import type { GroupRoleLookup } from "@domain/notes"
 
-/** What the position handlers need: the positions and the actor's role. */
+/** What the position handlers need: the positions, their holdings' prices and the actor's role. */
 export interface PositionHandlerDependencies {
   positions: PositionRepository
+  /** The stored prices of the holdings an account's live positions name, those with a price. */
+  pricesOfAccount(groupId: string, accountId: string): Promise<HoldingPrice[]>
   groups: GroupRoleLookup
 }
 
@@ -78,11 +81,15 @@ export function createPositionDeleteHandler(
   }
 }
 
+/** Answers the account's live positions and the stored price of each holding they name. */
 export function createPositionListHandler(
-  { positions, groups }: PositionHandlerDependencies,
+  { positions, pricesOfAccount, groups }: PositionHandlerDependencies,
 ): QueryHandler<PositionListQuery> {
   return async ({ data }) => {
     assertCanReadPositions(await groups.roleOf(data.groupId, data.actor.userId))
-    return { positions: await positions.list(data.groupId, data.accountId) }
+    return {
+      positions: await positions.list(data.groupId, data.accountId),
+      prices: await pricesOfAccount(data.groupId, data.accountId),
+    }
   }
 }

@@ -1000,6 +1000,9 @@ export interface AdminAccountsOverview {
   positions: number
   /** Live accounts that hold at least one live position. */
   accountsWithPositions: number
+  /** Live positions whose holding has a stored price, and those whose holding has none. */
+  pricedPositions: number
+  unpricedPositions: number
   /** One row per currency a live position is in, most positions first. */
   positionsByCurrency: { currency: string; positions: number }[]
 }

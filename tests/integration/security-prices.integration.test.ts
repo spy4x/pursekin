@@ -18,6 +18,7 @@ import type { JobHandler } from "@server/jobs/jobs.ts"
 import { monthOf, PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { readRatesSetup } from "@server/money/rates-setup.ts"
 import {
+  pricesOfAccount,
   readSecurityPrice,
   type SecurityPrice,
   storeSecurityPrice,
@@ -111,7 +112,7 @@ async function addPosition(
   ticker: string,
   exchange: string | null = null,
   state: { deletedPosition?: boolean; deletedAccount?: boolean; archived?: boolean } = {},
-): Promise<void> {
+): Promise<string> {
   const accountId = uuidV7()
   await sql`
     INSERT INTO accounts (id, group_id, name, kind, currency, change_sequence, archived_at, deleted_at)
@@ -126,6 +127,7 @@ async function addPosition(
     VALUES (${uuidV7()}, ${groupId}, ${accountId}, ${ticker}, ${exchange}, 2, 'USD', 1,
       ${state.deletedPosition ? FRIDAY_16H : null})
   `
+  return accountId
 }
 
 /** Every stored price, by holding. */
@@ -420,5 +422,33 @@ Deno.test("security prices: a position is valued at its holding's stored price, 
       priced: false,
       reason: `no-price`,
     })
+  })
+})
+
+Deno.test("security prices: an account's prices are its live holdings' stored prices, and no other household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, owner, repository } = await team(sql)
+    const accountId = await addPosition(sql, groupId, `AAPL`, `NASDAQ`)
+    await sql`
+      INSERT INTO account_positions (id, group_id, account_id, ticker, exchange, quantity, currency,
+        change_sequence, deleted_at)
+      VALUES
+        (${uuidV7()}, ${groupId}, ${accountId}, 'VWRL', NULL, 1, 'USD', 1, NULL),
+        (${uuidV7()}, ${groupId}, ${accountId}, 'NEVER', NULL, 1, 'USD', 1, NULL),
+        (${uuidV7()}, ${groupId}, ${accountId}, 'GONE', NULL, 1, 'USD', 1, ${FRIDAY_16H})
+    `
+    const other = await repository.create({ id: uuidV7(), name: `Other` }, owner)
+    await addPosition(sql, other.group.id, `SECRET`)
+    for (const ticker of [`AAPL`, `VWRL`, `GONE`, `SECRET`, `UNHELD`]) {
+      const exchange = ticker === `AAPL` ? `NASDAQ` : ``
+      await storeSecurityPrice(sql, { ...STORED, ticker, exchange }, FRIDAY_16H)
+    }
+    // A holding asked and never answered has a row with no price.
+    await sql`INSERT INTO security_prices (ticker, exchange, attempted_at) VALUES ('NEVER', '', ${FRIDAY_16H})`
+    expect(await pricesOfAccount(sql, groupId, accountId)).toEqual([
+      { ...STORED, ticker: `AAPL`, exchange: `NASDAQ` },
+      { ...STORED, ticker: `VWRL` },
+    ])
+    expect(await pricesOfAccount(sql, other.group.id, accountId)).toEqual([])
   })
 })

@@ -1,5 +1,6 @@
 import {
   assertPositionRoom,
+  type HoldingPrice,
   normalizeQuantity,
   type Position,
   type PositionCreateInput,
@@ -22,8 +23,21 @@ export class MemoryPositionRepository implements PositionRepository {
   readonly positions = new Map<string, Position>()
   /** The ids of the accounts that may take a position. */
   readonly openAccounts = new Set<string>()
+  /** Every stored price, of every household's holdings, as `security_prices` holds them. */
+  readonly prices: HoldingPrice[] = []
   writes = 0
   #sequence = 1
+
+  /** The stored prices of the holdings the account's live positions name, and no others. */
+  pricesOfAccount(groupId: string, accountId: string): Promise<HoldingPrice[]> {
+    const held = new Set(
+      this.#live(accountId).filter((position) => position.groupId === groupId)
+        .map((position) => `${position.ticker}:${position.exchange ?? ""}`),
+    )
+    return Promise.resolve(
+      this.prices.filter((price) => held.has(`${price.ticker}:${price.exchange}`)),
+    )
+  }
 
   list(groupId: string, accountId: string): Promise<Position[]> {
     return Promise.resolve(

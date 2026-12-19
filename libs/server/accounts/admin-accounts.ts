@@ -56,11 +56,14 @@ export async function readAdminAccounts(sql: postgres.Sql): Promise<AdminAccount
   ])
   // Live positions of live accounts of households not in the trash: counts and codes only.
   const [[held], heldCurrencies] = await Promise.all([
-    sql<{ positions: number; accounts: number }[]>`
-      SELECT COUNT(*)::int AS positions, COUNT(DISTINCT p.account_id)::int AS accounts
+    sql<{ positions: number; accounts: number; priced: number }[]>`
+      SELECT COUNT(*)::int AS positions, COUNT(DISTINCT p.account_id)::int AS accounts,
+        COUNT(sp.ticker)::int AS priced
       FROM account_positions p
       JOIN accounts a ON a.group_id = p.group_id AND a.id = p.account_id AND a.deleted_at IS NULL
       JOIN groups g ON g.id = p.group_id AND g.deleted_at IS NULL
+      LEFT JOIN security_prices sp ON sp.ticker = p.ticker AND sp.exchange = COALESCE(p.exchange, '')
+        AND sp.price IS NOT NULL
       WHERE p.deleted_at IS NULL
     `,
     sql<{ currency: string; positions: number }[]>`
@@ -82,6 +85,8 @@ export async function readAdminAccounts(sql: postgres.Sql): Promise<AdminAccount
     byCurrency: currencies.map(({ currency, accounts }) => ({ currency, accounts })),
     positions: held.positions,
     accountsWithPositions: held.accounts,
+    pricedPositions: held.priced,
+    unpricedPositions: held.positions - held.priced,
     positionsByCurrency: heldCurrencies.map(({ currency, positions }) => ({ currency, positions })),
     topHouseholds: households.map(({ groupId, groupName, accounts, currencies }) => ({
       groupId,

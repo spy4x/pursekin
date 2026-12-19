@@ -208,6 +208,23 @@ export interface UnitPrice {
   date: string
 }
 
+/** A holding's stored price: a ticker on an exchange (`""` for none) and its {@link UnitPrice}. */
+export interface HoldingPrice extends UnitPrice {
+  ticker: string
+  exchange: string
+}
+
+/**
+ * The most recent Monday to Friday strictly before `today`, in UTC, as `YYYY-MM-DD`. There is no
+ * holiday calendar: a price older than this day is one a market should have replaced.
+ */
+export function lastTradingDay(today: Date): string {
+  const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+  do day.setUTCDate(day.getUTCDate() - 1)
+  while ([0, 6].includes(day.getUTCDay()))
+  return day.toISOString().slice(0, 10)
+}
+
 /**
  * A position's value in its price's currency's smallest unit, with the price's date, or why it has
  * none: no stored price yet, or a quantity or value past `Number.MAX_SAFE_INTEGER`. Never 0 in
@@ -332,8 +349,14 @@ export interface PositionListPayload {
   accountId: string
 }
 
-export class PositionListQuery implements Query<PositionListPayload, { positions: Position[] }> {
-  __resultType?: { positions: Position[] }
+/** An account's live positions and the stored price of each holding they name that has one. */
+export interface PositionListResult {
+  positions: Position[]
+  prices: HoldingPrice[]
+}
+
+export class PositionListQuery implements Query<PositionListPayload, PositionListResult> {
+  __resultType?: PositionListResult
   constructor(public data: PositionListPayload) {}
 }
 // #endregion Commands and queries

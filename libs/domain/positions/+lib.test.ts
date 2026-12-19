@@ -5,6 +5,7 @@ import {
   assertCanReadPositions,
   assertCanWritePositions,
   assertPositionRoom,
+  lastTradingDay,
   normalizeQuantity,
   parsePositionRequest,
   POSITION_COST_MAX,
@@ -215,4 +216,25 @@ describe("a position's value from its stored price", () => {
       reason: "too-large",
     })
   })
+})
+
+describe("lastTradingDay", () => {
+  const cases: [string, string, string][] = [
+    [`Monday`, `2026-12-21`, `2026-12-18`],
+    [`Tuesday`, `2026-12-22`, `2026-12-21`],
+    [`Wednesday`, `2026-12-23`, `2026-12-22`],
+    [`Thursday`, `2026-12-24`, `2026-12-23`],
+    [`Friday`, `2026-12-25`, `2026-12-24`],
+    [`Saturday`, `2026-12-19`, `2026-12-18`],
+    [`Sunday`, `2026-12-20`, `2026-12-18`],
+    [`a Friday over a year end`, `2027-01-01`, `2026-12-31`],
+    [`a Monday over a year end`, `2027-01-04`, `2027-01-01`],
+    [`a Monday over a month end`, `2027-03-01`, `2027-02-26`],
+  ]
+  for (const [name, today, expected] of cases) {
+    it(`is ${expected} on ${name}`, () => {
+      expect(lastTradingDay(new Date(`${today}T23:59:59Z`))).toBe(expected)
+      expect(lastTradingDay(new Date(`${today}T00:00:00Z`))).toBe(expected)
+    })
+  }
 })
