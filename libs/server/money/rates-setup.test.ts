@@ -85,6 +85,36 @@ describe("reading the rate sources from the environment", () => {
       .toThrow("RATES_COINGECKO_PLAN must be demo or pro")
   })
 
+  it("leaves security prices off without the Twelve Data key", () => {
+    expect(readRatesSetup(env({})).securities).toBeNull()
+    expect(readRatesSetup(env({ RATES_TWELVEDATA_KEY: "  " })).securities).toBeNull()
+  })
+
+  it("turns security prices on with the Twelve Data key, sent only in its header", async () => {
+    const asked: { url: string; headers: Headers }[] = []
+    const fetch: typeof globalThis.fetch = (input, init) => {
+      asked.push({ url: String(input), headers: new Headers(init?.headers) })
+      return Promise.resolve(new Response(`{}`, { status: 404 }))
+    }
+    const setup = readRatesSetup(env({ RATES_TWELVEDATA_KEY: KEY }), fetch)
+    expect(setup.securities?.id).toBe("twelvedata")
+    await setup.securities!.endOfDay("AAPL", { exchange: "NASDAQ" })
+    expect(asked[0].url).toContain("https://api.twelvedata.com/eod?symbol=AAPL")
+    expect(asked[0].url).not.toContain(KEY)
+    expect(asked[0].headers.get("authorization")).toBe(`apikey ${KEY}`)
+  })
+
+  it("throws on a Twelve Data key with a space, and names the variable, never the key", () => {
+    let message = ""
+    try {
+      readRatesSetup(env({ RATES_TWELVEDATA_KEY: "two words" }))
+    } catch (error) {
+      message = String(error)
+    }
+    expect(message).toContain("RATES_TWELVEDATA_KEY must be printable ASCII without spaces")
+    expect(message).not.toContain("two words")
+  })
+
   it("throws on a key with a space or a control character, and names no value", () => {
     for (const key of ["two words", "tab\there"]) {
       let message = ""

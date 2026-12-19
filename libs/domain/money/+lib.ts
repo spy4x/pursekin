@@ -103,6 +103,19 @@ export const COIN_PRICE_SOURCE = "coingecko"
 export const COIN_PRICE_MONTHLY_CAP = 10_000
 
 /**
+ * The most calls the daily job makes to Twelve Data in one calendar month: the free key's 800
+ * credits a day for 30 days. One call prices one holding.
+ */
+export const SECURITY_PRICE_MONTHLY_CAP = 24_000
+
+/**
+ * The most Twelve Data calls one run of the daily job makes: the free key allows 8 a minute, and a
+ * job's claim lasts 60 seconds with no renewal, so the job cannot wait for the next minute. The
+ * holdings past it are asked on the next day's run, the oldest price first.
+ */
+export const SECURITY_PRICE_CALLS_PER_RUN = 8
+
+/**
  * Today's price of a listed coin: one coin buys `price` euros (a plain decimal string), as of
  * 00:00 UTC on `date`. Only the latest price is kept, never a history.
  */

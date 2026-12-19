@@ -1,6 +1,11 @@
 import type postgres from "postgres"
 import { currencies, type ExchangeRate } from "@spy4x/platform/universal/money"
-import { COIN_PRICE_MONTHLY_CAP, ECB_BASE } from "@domain/money"
+import {
+  COIN_PRICE_MONTHLY_CAP,
+  ECB_BASE,
+  SECURITY_PRICE_CALLS_PER_RUN,
+  SECURITY_PRICE_MONTHLY_CAP,
+} from "@domain/money"
 import {
   coinsInUse,
   deleteCoinPricesExcept,
@@ -14,6 +19,7 @@ import {
 } from "@server/money/postgres-rate-repository.ts"
 import { closeBackfillRequest, openBackfillRequests } from "@server/money/rate-backfill.ts"
 import type { RatesSetup } from "@server/money/rates-setup.ts"
+import { securitiesInUse, storeSecurityPrice } from "@server/money/security-prices.ts"
 import type { JobHandler } from "./jobs.ts"
 
 /** The daily job that stores the day's rates. It repeats at 16:00 UTC, after the ECB publishes. */
@@ -121,9 +127,60 @@ async function storeCoinPrices(deps: RatesJobDeps, setup: RatesSetup, at: Date):
   }
 }
 
+/** The answers that would fail the same way for every later holding of the run. */
+const STOPS_THE_RUN = new Set([`rate-limited`, `quota-reached`, `unauthorized`])
+
 /**
- * Stores the day's rates (`rates.fetch`). First the coin prices ({@link storeCoinPrices}), which
- * never throw. Then the ECB's rates, through Frankfurter, against the euro:
+ * Stores the last close of each holding a live position names, from Twelve Data, as that
+ * holding's only price. Without a Twelve Data key no call is made and the stored prices stay. A
+ * holding stored today (UTC) already is not asked again, so a rerun makes no call; the close is
+ * usually yesterday's, so this goes by the fetch time, not the price's date.
+ *
+ * The rest are asked the oldest stored first, the never priced before them, at most
+ * {@link SECURITY_PRICE_CALLS_PER_RUN} a run: the free key allows 8 calls a minute and the job's
+ * claim cannot outlast a pause. Each call is counted before it is made and only while the month is
+ * under {@link SECURITY_PRICE_MONTHLY_CAP}. Nothing here throws: a failed call keeps the stored
+ * price and is logged by source and error code (never a URL or key); a rate limit, a used-up
+ * quota or a refused key stops the run, any other failure only its holding, as the plan may cover
+ * the next one.
+ */
+async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Date): Promise<void> {
+  const source = setup.securities
+  if (!source) return
+  try {
+    const today = at.toISOString().slice(0, 10)
+    const due = (await securitiesInUse(deps.sql)).filter((holding) =>
+      holding.fetchedAt?.toISOString().slice(0, 10) !== today
+    )
+    const rates = new PostgresRateRepository(deps.sql)
+    for (const { ticker, exchange } of due.slice(0, SECURITY_PRICE_CALLS_PER_RUN)) {
+      if (!(await rates.reserveCall(source.id, monthOf(at), SECURITY_PRICE_MONTHLY_CAP))) {
+        deps.log(
+          `security prices: ${source.id} not asked, its monthly cap of ${SECURITY_PRICE_MONTHLY_CAP} is reached`,
+        )
+        return
+      }
+      const answer = await source.endOfDay(ticker, exchange ? { exchange } : undefined)
+      const holding = exchange ? `${ticker}@${exchange}` : ticker
+      if (!answer.success) {
+        deps.log(`security prices: ${source.id} answered ${answer.error.code} for ${holding}`)
+        if (STOPS_THE_RUN.has(answer.error.code)) return
+        continue
+      }
+      const { close, currency, date } = answer.output
+      await storeSecurityPrice(deps.sql, { ticker, exchange, price: close, currency, date }, at)
+    }
+    const left = due.length - SECURITY_PRICE_CALLS_PER_RUN
+    if (left > 0) deps.log(`security prices: ${left} holdings left for the next run`)
+  } catch (error) {
+    // The name or the type only: the value itself could carry a URL or a key.
+    deps.log(`security prices: failed with ${error instanceof Error ? error.name : typeof error}`)
+  }
+}
+
+/**
+ * Stores the day's rates (`rates.fetch`). First the coin and security prices
+ * ({@link storeCoinPrices}, {@link storeSecurityPrices}), which never throw. Then the ECB's rates, through Frankfurter, against the euro:
  * on a weekend or a holiday Frankfurter answers with the last working day, whose rows exist
  * already, so a rerun stores nothing. A failed ECB call throws, and the worker retries it.
  *
@@ -142,6 +199,7 @@ export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
     const refuse = refusal(deps.log)
 
     await storeCoinPrices(deps, setup, at)
+    await storeSecurityPrices(deps, setup, at)
     const ecb = await setup.ecb.daily(today, ECB_BASE, ecbQuotes())
     if (!ecb.success) throw new RatesFetchError(ecb.error.source, ecb.error.code)
     await rates.insert(ecb.output.rates, at, refuse)

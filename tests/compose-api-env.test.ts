@@ -291,7 +291,7 @@ Deno.test("the api container receives the SPA switch", async () => {
   expect(await environmentOf("api")).toContain("SPA")
 })
 
-Deno.test("the worker receives every exchange-rate variable, and only the worker gets the fallback and CoinGecko keys", async () => {
+Deno.test("the worker receives every exchange-rate variable, and only the worker gets the fallback, CoinGecko and Twelve Data keys", async () => {
   const worker = await environmentOf("worker")
   for (
     const name of [
@@ -300,6 +300,7 @@ Deno.test("the worker receives every exchange-rate variable, and only the worker
       "RATES_FALLBACK_MONTHLY_CAP",
       "RATES_COINGECKO_KEY",
       "RATES_COINGECKO_PLAN",
+      "RATES_TWELVEDATA_KEY",
     ]
   ) {
     expect(worker, name).toContain(name)
@@ -308,6 +309,7 @@ Deno.test("the worker receives every exchange-rate variable, and only the worker
   expect(api).toContain("RATES_FALLBACK_MONTHLY_CAP")
   expect(api).not.toContain("RATES_FALLBACK_KEY")
   expect(api).not.toContain("RATES_COINGECKO_KEY")
+  expect(api).not.toContain("RATES_TWELVEDATA_KEY")
 })
 
 // The API learns only that a key is set: the admin page must never be able to show the key.

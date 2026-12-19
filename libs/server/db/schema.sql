@@ -2298,6 +2298,24 @@ CREATE INDEX idx_account_positions_group_change_sequence
 CREATE INDEX idx_account_positions_created_by ON account_positions (created_by_user_id);
 CREATE INDEX idx_account_positions_updated_by ON account_positions (updated_by_user_id);
 
+-- Security prices (2027_01_10_0022_security_prices.sql): the latest end-of-day price of each
+-- holding a live position names, from Twelve Data, one row per ticker and exchange ('' for none),
+-- upserted by `rates.fetch`, never a history and never moved back to an earlier day.
+CREATE TABLE security_prices (
+    ticker TEXT NOT NULL,
+    exchange TEXT NOT NULL,
+    price NUMERIC NOT NULL,
+    currency TEXT NOT NULL,
+    price_date DATE NOT NULL,
+    fetched_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (ticker, exchange),
+    CONSTRAINT security_prices_ticker_check CHECK (ticker ~ '^[A-Z0-9][A-Z0-9.\-]{0,15}$'),
+    CONSTRAINT security_prices_exchange_check
+        CHECK (exchange = '' OR exchange ~ '^[A-Z0-9][A-Z0-9 ._\-]{0,31}$'),
+    CONSTRAINT security_prices_price_check CHECK (price > 0),
+    CONSTRAINT security_prices_currency_check CHECK (currency ~ '^[A-Z]{3}$')
+);
+
 -- #111: the AI review's monthly count of each household (2027_01_03_0001_ai_review.sql). A review
 -- is counted before its call and never given back; the server's total for a month sums its rows.
 -- No foreign key on `group_id`: a deleted household's rows stay, so they still count for the server.

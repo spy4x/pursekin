@@ -58,6 +58,28 @@ are off; the API gets only `RATES_COINGECKO_ON`, set by compose, never the key.
   and another currency needs both amounts stated: today's price is never written into a stored
   amount.
 
+## Security prices
+
+An investment account holds positions: a ticker, on an exchange or none. With
+`RATES_TWELVEDATA_KEY` set, the same `rates.fetch` job, after the coin step and before the ECB
+step, asks [Twelve Data](https://twelvedata.com) for the last close of each ticker and exchange a
+live position holds (a deleted position, account or group does not count, an archived account
+does). `security_prices` keeps one row per holding, the latest close only, with its currency and
+trading day; a late answer never moves a price back to an earlier day. A position's value is its
+quantity at that price, in the price's currency, with the price's date; no stored price says so,
+never 0.
+
+- **At most one call per holding a day, eight a run.** A holding stored today (UTC) is not asked
+  again, so a rerun makes no call. The rest are asked the oldest price first, eight a run at most:
+  the free key allows eight calls a minute, and the job cannot wait out the minute. A server with
+  more holdings prices them over several days. Each call is counted before it is made, under a cap
+  of 24,000 a calendar month, the free key's 800 a day for 30 days.
+- **A failure keeps the last price.** A failed call is logged by source and error code, never a URL
+  or the key, and not retried; the stored price and its date stay. A rate limit, a used-up quota or
+  a refused key stops the run; any other failure, such as an exchange the plan does not cover,
+  skips only its holding.
+- **Removing the key** stops the calls and keeps the stored prices.
+
 ## How a rate is chosen
 
 - **The day's rate, else the latest earlier one.** A Saturday uses Friday's rate, and the lookup

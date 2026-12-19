@@ -298,6 +298,7 @@ publishes `/.well-known/assetlinks.json` for the app and the API accepts the app
 | `RATES_FALLBACK_MONTHLY_CAP` | Required with the key: the most fallback calls in one calendar month, `0` to `1000000`. The worker refuses to start without it; `GET /api/admin/rates` returns the calls against it.   | [Exchange rates](pursekin/exchange-rates.md)      |
 | `RATES_COINGECKO_KEY` | The CoinGecko key that prices the listed coins once a day, worker only. Empty turns coin prices off and deletes the stored ones at the next run. | [Exchange rates](pursekin/exchange-rates.md) |
 | `RATES_COINGECKO_PLAN` | The key's CoinGecko plan: `demo` (empty) or `pro`. | [Exchange rates](pursekin/exchange-rates.md) |
+| `RATES_TWELVEDATA_KEY` | The Twelve Data key that prices the positions' securities once a day, worker only. Empty turns security prices off; the stored ones stay. | [Exchange rates](pursekin/exchange-rates.md) |
 
 ## AI
 

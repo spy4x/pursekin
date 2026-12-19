@@ -162,9 +162,10 @@ if (!crosspost && processEnv.get("DEVTO_API_KEY")?.trim()) {
 }
 
 // Exchange rates (docs/pursekin/exchange-rates.md): the ECB's through Frankfurter in every
-// environment, the paid fallback only with `RATES_FALLBACK_KEY`, under its monthly cap, and coin
-// prices only with `RATES_COINGECKO_KEY`. A fallback key without a cap, or a malformed CoinGecko
-// key or plan, stops the worker here; the message names the variable, never the key.
+// environment, the paid fallback only with `RATES_FALLBACK_KEY`, under its monthly cap, coin
+// prices only with `RATES_COINGECKO_KEY` and security prices only with `RATES_TWELVEDATA_KEY`. A
+// fallback key without a cap, or a malformed CoinGecko or Twelve Data key or CoinGecko plan, stops
+// the worker here; the message names the variable, never the key.
 let rates: RatesSetup
 try {
   rates = readRatesSetup(processEnv)
