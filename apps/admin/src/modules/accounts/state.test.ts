@@ -14,6 +14,8 @@ const overview: AdminAccountsOverview = {
   topHouseholds: [],
   positions: 0,
   accountsWithPositions: 0,
+  pricedPositions: 0,
+  unpricedPositions: 0,
   positionsByCurrency: [],
 }
 

@@ -108,7 +108,7 @@ export const WALK_STATES: Record<string, WalkState> = {
   },
   positions: {
     description:
-      `the account's group holds an investment account with three positions, one with a long ticker, a huge quantity and a long exchange`,
+      `the account's group holds an investment account with five positions: one with a long ticker, a huge quantity (too large to value) and a long exchange, one with a long value, one with a current price, one with a month-old price and one with no price`,
     async setup(ctx) {
       const { payForGroup } = await import(`./sign-up.ts`)
       const { signIn } = await import(`./app.ts`)
@@ -133,6 +133,8 @@ export const WALK_STATES: Record<string, WalkState> = {
           [`VWRL`, `LSE`, `12.5`, `100.5`],
           [`BRK.B-ABCDEFGHIJ`, `NASDAQ-STOCKHOLM-NORTH-EXCHANGE`, `999999999999.99999999`, ``],
           [`7203`, ``, `100`, `2850`],
+          [`LONGVALUE`, `NYSE`, `50000000`, ``],
+          [`NOPRICE`, ``, `5`, ``],
         ]
         for (const [ticker, exchange, quantity, cost] of positions) {
           await page.locator(`[data-e2e=position-add], [data-e2e=position-add-empty]`).click()
@@ -142,6 +144,24 @@ export const WALK_STATES: Record<string, WalkState> = {
           if (cost) await page.locator(`#position-cost`).fill(cost)
           await page.locator(`[data-e2e=position-save]`).click()
           await page.locator(`[data-e2e=positions]`).waitFor()
+        }
+        // No development stack has a Twelve Data key: the prices are stored as the daily job would.
+        const today = new Date()
+        const monthAgo = new Date(today.getTime() - 30 * 86_400_000)
+        const day = (date: Date) => date.toISOString().slice(0, 10)
+        const prices = [
+          [`VWRL`, `LSE`, `98.4`, `USD`, day(today)],
+          [`BRK.B-ABCDEFGHIJ`, `NASDAQ-STOCKHOLM-NORTH-EXCHANGE`, `500000`, `USD`, day(today)],
+          [`7203`, ``, `2850`, `JPY`, day(monthAgo)],
+          [`LONGVALUE`, `NYSE`, `1234567.89`, `USD`, day(today)],
+        ]
+        for (const [ticker, exchange, price, currency, date] of prices) {
+          await ok(
+            ctx.request.post(`${ctx.appBase}/api/test/security-price`, {
+              data: { ticker, exchange, price, currency, date },
+            }),
+            `price ${ticker}`,
+          )
         }
         const id = page.url().split(`/accounts/`)[1]
         return { params: { group, account: id } }

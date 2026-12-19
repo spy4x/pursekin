@@ -59,7 +59,11 @@ function stack() {
   })
   const positions = new MemoryPositionRepository()
   positions.openAccounts.add(accountId)
-  const dependencies = { positions, groups }
+  const dependencies = {
+    positions,
+    pricesOfAccount: (group: string, account: string) => positions.pricesOfAccount(group, account),
+    groups,
+  }
   const commands = new CommandBus()
   commands.use(createSessionGate([]))
   // The free plan, with billing on: positions are on every plan, so nothing here may be refused.
@@ -222,7 +226,28 @@ for (const [via, open] of TRANSPORTS) {
         payload: { positions: [{ id: positionId, quantity: "20" }] },
       })
       expect(deleted).toMatchObject({ payload: { position: { version: 3 } } })
-      expect(after).toEqual({ kind: "server.result", payload: { positions: [] } })
+      expect(after).toEqual({ kind: "server.result", payload: { positions: [], prices: [] } })
+      as.shutdown()
+    })
+
+    it("lists the stored price of the account's holdings only", async () => {
+      const s = stack()
+      await seeded(s)
+      const price = { price: "90", currency: "USD", date: "2026-12-18" }
+      s.positions.prices.push(
+        { ticker: "VWRL", exchange: "LSE", ...price },
+        { ticker: "SECRET", exchange: "", ...price },
+      )
+      const as = open(s, VIEWER)
+
+      const answer = await as.query("position.list", { groupId, accountId })
+
+      expect(answer).toMatchObject({
+        payload: {
+          positions: [{ id: positionId }],
+          prices: [{ ticker: "VWRL", exchange: "LSE", ...price }],
+        },
+      })
       as.shutdown()
     })
 

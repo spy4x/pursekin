@@ -21,10 +21,12 @@ AdminAccounts.noPositions	b8c8685bc2d90cef
 AdminAccounts.none	84a7e27178d91639
 AdminAccounts.positions	fa18433b80e023b9
 AdminAccounts.positionsByCurrency	0a773094adf756bf
+AdminAccounts.pricedPositions	338b45309a068ebf
 AdminAccounts.retry	d8b8392e2c542950
 AdminAccounts.subtitle	3977f65f2430a99f
 AdminAccounts.title	8a7c8b67fe8bde8b
 AdminAccounts.topHouseholds	1209fab7d7acc309
+AdminAccounts.unpricedPositions	da9df8a9c9283bee
 AdminAccounts.valueUpdates	1098db3bd7b9a9dd
 AdminAccounts.valueUpdatesHint	f8f03fb441b8b4ae
 AdminAccounts.withAliases	0e7f1467d76fd7d7

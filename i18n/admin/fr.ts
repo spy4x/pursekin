@@ -2702,6 +2702,8 @@ export default {
   "AdminAccounts.positions": "Positions",
   "AdminAccounts.investmentAccounts": "Comptes d'investissement",
   "AdminAccounts.investmentAccountsHint": "Avec au moins une position",
+  "AdminAccounts.pricedPositions": "Positions avec un prix",
+  "AdminAccounts.unpricedPositions": "Positions sans prix",
   "AdminAccounts.positionsByCurrency": "Positions par devise",
   "AdminAccounts.noPositions": "Aucune position pour le moment",
   "AdminNav.recurring": "Opérations récurrentes",

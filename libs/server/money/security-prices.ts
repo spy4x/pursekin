@@ -1,5 +1,5 @@
 import type postgres from "postgres"
-import type { UnitPrice } from "@domain/positions"
+import type { HoldingPrice, UnitPrice } from "@domain/positions"
 
 /** A holding a live position names: a ticker on an exchange, `""` for none. */
 export interface SecurityHolding {
@@ -8,7 +8,7 @@ export interface SecurityHolding {
 }
 
 /** One holding's latest price: one unit costs `price` in `currency`, the close of `date`. */
-export interface SecurityPrice extends SecurityHolding, UnitPrice {}
+export type SecurityPrice = HoldingPrice
 
 /**
  * Every holding a live position names, with when it was last asked, answered or not (`null` for
@@ -49,6 +49,26 @@ export async function readSecurityPrice(
     WHERE ticker = ${ticker} AND exchange = ${exchange ?? ``} AND price IS NOT NULL
   `
   return row ?? null
+}
+
+/**
+ * The stored prices of the holdings an account's live positions name, those with a price only, by
+ * ticker then exchange. Another household's holding is never in it.
+ */
+export async function pricesOfAccount(
+  sql: postgres.Sql,
+  groupId: string,
+  accountId: string,
+): Promise<SecurityPrice[]> {
+  return await sql<SecurityPrice[]>`
+    SELECT sp.ticker, sp.exchange, sp.price::text AS price, sp.currency,
+      to_char(sp.price_date, 'YYYY-MM-DD') AS date
+    FROM account_positions p
+    INNER JOIN security_prices sp ON sp.ticker = p.ticker AND sp.exchange = COALESCE(p.exchange, '')
+    WHERE p.group_id = ${groupId} AND p.account_id = ${accountId} AND p.deleted_at IS NULL
+      AND sp.price IS NOT NULL
+    ORDER BY sp.ticker, sp.exchange
+  `
 }
 
 /**

@@ -8,6 +8,7 @@ import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
+import type { HoldingPrice } from "@domain/positions"
 import { useState } from "preact/hooks"
 import { act } from "preact/test-utils"
 import {
@@ -98,9 +99,22 @@ const vwrl: PositionRow = {
 }
 const bare: PositionRow = { ...vwrl, id: "p-2", ticker: "BTC", exchange: null, averageCost: null }
 
+/** A Monday: the last trading day is Friday 2026-12-18. */
+const MONDAY = new Date("2026-12-21T09:00:00Z")
+const priceOf = (ticker: string, exchange: string, over: Partial<HoldingPrice> = {}) => ({
+  ticker,
+  exchange,
+  price: "90",
+  currency: "USD",
+  date: "2026-12-18",
+  ...over,
+})
+
 const section = {
   accountId: ACCOUNT,
   positions: [vwrl, bare],
+  prices: [] as HoldingPrice[],
+  now: MONDAY,
   loading: false,
   listError: null,
   canWrite: true,
@@ -138,6 +152,73 @@ describe("PositionsSection", () => {
     expect(find<HTMLAnchorElement>("[data-e2e=position-p-1] a").getAttribute("href")).toBe(
       POSITION_PATHS.position(ACCOUNT, "p-1"),
     )
+  })
+
+  it("shows a position's value and the date of its price when the price is the last trading day's", async () => {
+    await mount(<PositionsSection {...section} prices={[priceOf("VWRL", "LSE")]} />)
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-value]")).toBe("$1,125.00")
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-price-date]")).toBe(
+      "Price of Dec 18, 2026",
+    )
+    expect(has("[data-e2e=position-p-1] [data-e2e=position-price-old]")).toBe(false)
+  })
+
+  it("shows a price of a later day than the last trading day without a note", async () => {
+    await mount(
+      <PositionsSection {...section} prices={[priceOf("VWRL", "LSE", { date: "2026-12-21" })]} />,
+    )
+    expect(has("[data-e2e=position-p-1] [data-e2e=position-value]")).toBe(true)
+    expect(has("[data-e2e=position-p-1] [data-e2e=position-price-old]")).toBe(false)
+  })
+
+  it("keeps showing the last stored price with its date and says it is older", async () => {
+    // The server keeps the price of a failed or capped call: Thursday's is all there is.
+    await mount(
+      <PositionsSection {...section} prices={[priceOf("VWRL", "LSE", { date: "2026-12-17" })]} />,
+    )
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-value]")).toBe("$1,125.00")
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-price-date]")).toBe(
+      "Price of Dec 17, 2026",
+    )
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-price-old]")).toBe("Older price")
+  })
+
+  it("says no price yet, with no value and never 0, for a holding without a stored price", async () => {
+    await mount(<PositionsSection {...section} prices={[priceOf("BTC", "")]} />)
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-no-value]")).toBe("No price yet")
+    expect(has("[data-e2e=position-p-1] [data-e2e=position-value]")).toBe(false)
+    expect(text("[data-e2e=position-p-1]")).not.toContain("0.00")
+  })
+
+  it("matches a position with no exchange to the price stored with none", async () => {
+    await mount(<PositionsSection {...section} prices={[priceOf("BTC", "", { price: "2" })]} />)
+    expect(text("[data-e2e=position-p-2] [data-e2e=position-value]")).toBe("$25.00")
+  })
+
+  it("says too large to show, with no value, when the value passes the safe range", async () => {
+    const huge = { ...vwrl, quantity: "90071993" }
+    await mount(
+      <PositionsSection {...section} positions={[huge]} prices={[priceOf("VWRL", "LSE")]} />,
+    )
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-no-value]")).toBe("Too large to show")
+    expect(has("[data-e2e=position-p-1] [data-e2e=position-value]")).toBe(false)
+  })
+
+  it("shows the value in the price's currency, with that currency's decimals", async () => {
+    const yen = { ...vwrl, ticker: "7203", exchange: null, currency: "USD" }
+    const dinar = { ...vwrl, id: "p-3", ticker: "KWT", exchange: null }
+    await mount(
+      <PositionsSection
+        {...section}
+        positions={[yen, dinar]}
+        prices={[
+          priceOf("7203", "", { price: "2500", currency: "JPY" }),
+          priceOf("KWT", "", { price: "1.2345", currency: "KWD" }),
+        ]}
+      />,
+    )
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-value]")).toBe("¥31,250")
+    expect(text("[data-e2e=position-p-3] [data-e2e=position-value]")).toContain("15.431")
   })
 
   it("offers adding a position above the rows to an editor", async () => {

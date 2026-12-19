@@ -40,10 +40,14 @@ describe("the stores at sign-out", () => {
   it("forgets the open account's positions, so the next person sees none", () => {
     positionsStore.groupId.value = "g-1"
     positionsStore.positions.value = [{ id: "p-1", groupId: "g-1" } as PositionItem]
+    positionsStore.prices.value = [
+      { ticker: "VWRL", exchange: "", price: "90", currency: "USD", date: "2026-12-18" },
+    ]
 
     resetSignedInStores()
 
     expect(positionsStore.groupId.value).toBeNull()
     expect(positionsStore.positions.value).toEqual([])
+    expect(positionsStore.prices.value).toEqual([])
   })
 })

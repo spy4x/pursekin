@@ -32,6 +32,8 @@ const overview: AdminAccountsOverview = {
   }],
   positions: 0,
   accountsWithPositions: 0,
+  pricedPositions: 0,
+  unpricedPositions: 0,
   positionsByCurrency: [],
 }
 

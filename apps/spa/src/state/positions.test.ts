@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ConnectionLostError, RealtimeRequestError } from "@spy4x/realtime"
+import { memoryReads } from "./memory-reads.ts"
 import {
   createPositionsStore,
   POSITION_MESSAGES,
@@ -26,11 +27,20 @@ function position(id: string, version = 1, forAccount = accountId): PositionItem
   } as PositionItem
 }
 
+const price = {
+  ticker: `VWRL`,
+  exchange: ``,
+  price: `90`,
+  currency: `USD`,
+  date: `2026-12-18`,
+}
+
 /** A store over a fake server holding two positions; every write it is sent is kept in `sent`. */
 function harness() {
   const sent: { name: string; input: unknown }[] = []
   const store = createPositionsStore({
-    fetchList: () => Promise.resolve([position(`p-1`), position(`p-2`)]),
+    fetchList: () =>
+      Promise.resolve({ positions: [position(`p-1`), position(`p-2`)], prices: [price] }),
     create(input) {
       sent.push({ name: `create`, input })
       return Promise.resolve({ position: { ...position(`p-3`), ...input, id: input.id } as never })
@@ -92,10 +102,13 @@ describe(`the positions store`, () => {
   it(`drops a list answered after the person moved to another account`, async () => {
     let answer: (list: PositionItem[]) => void = () => {}
     const store = createPositionsStore({
-      fetchList: (_group, account) =>
+      fetchList: async (_group, account) =>
         account === `a-1`
-          ? new Promise<PositionItem[]>((resolve) => answer = resolve)
-          : Promise.resolve([position(`p-9`, 1, account)]),
+          ? {
+            positions: await new Promise<PositionItem[]>((resolve) => answer = resolve),
+            prices: [],
+          }
+          : { positions: [position(`p-9`, 1, account)], prices: [] },
       create: () => Promise.reject(new Error(`unused`)),
       update: () => Promise.reject(new Error(`unused`)),
       delete: () => Promise.reject(new Error(`unused`)),
@@ -122,6 +135,53 @@ describe(`the positions store`, () => {
     store.reset()
     expect(store.groupId.value).toBe(null)
     expect(store.positions.value).toEqual([])
+    expect(store.prices.value).toEqual([])
+  })
+
+  it(`shows the stored prices of the account's holdings with its positions`, async () => {
+    const { store } = harness()
+    await store.open(groupId, accountId)
+    expect(store.prices.value).toEqual([price])
+  })
+
+  it(`still shows a position's last stored price and its date from the device's copy offline`, async () => {
+    const reads = memoryReads()
+    const list = { positions: [position(`p-1`)], prices: [price] }
+    const dependencies = {
+      create: () => Promise.reject(new Error(`unused`)),
+      update: () => Promise.reject(new Error(`unused`)),
+      delete: () => Promise.reject(new Error(`unused`)),
+      newId: () => `p-3`,
+    }
+    await createPositionsStore({ ...dependencies, fetchList: () => Promise.resolve(list) }, reads)
+      .open(groupId, accountId)
+
+    const offline = createPositionsStore(
+      { ...dependencies, fetchList: () => Promise.reject(new ConnectionLostError(`offline`)) },
+      reads,
+    )
+    await offline.open(groupId, accountId)
+
+    expect(offline.positions.value.map((item) => item.id)).toEqual([`p-1`])
+    expect(offline.prices.value).toEqual([price])
+  })
+
+  it(`shows the positions of a device copy saved before prices came with the list, offline`, async () => {
+    const entries = new Map([[`positions:${groupId}:${accountId}`, {
+      value: [position(`p-1`)],
+      savedAt: 0,
+    }]])
+    const offline = createPositionsStore({
+      create: () => Promise.reject(new Error(`unused`)),
+      update: () => Promise.reject(new Error(`unused`)),
+      delete: () => Promise.reject(new Error(`unused`)),
+      newId: () => `p-3`,
+      fetchList: () => Promise.reject(new ConnectionLostError(`offline`)),
+    }, memoryReads(() => 0, entries))
+    await offline.open(groupId, accountId)
+
+    expect(offline.positions.value.map((item) => item.id)).toEqual([`p-1`])
+    expect(offline.prices.value).toEqual([])
   })
 })
 

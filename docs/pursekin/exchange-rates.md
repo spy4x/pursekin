@@ -67,7 +67,11 @@ live position holds (a deleted position, account or group does not count, an arc
 does). `security_prices` keeps one row per holding, the latest close only, with its currency and
 trading day; a late answer never moves a price back to an earlier day. A position's value is its
 quantity at that price, in the price's currency, with the price's date; no stored price says so,
-never 0.
+never 0. `position.list` sends the stored price of each holding the account's live positions name,
+and no other, so the account's page shows the value and "Price of <date>"; a date before the last
+trading day (the latest Monday to Friday before today, UTC, with no holiday calendar) adds "Older
+price". The device keeps the prices with the list, so a value still shows offline with its date.
+The admin accounts page counts positions with a stored price and without.
 
 - **At most one call per holding a day, eight a run.** A holding asked today (UTC), answered or
   not, is not asked again, so a rerun makes no call. The rest are asked the oldest attempt first,

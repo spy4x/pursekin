@@ -80,6 +80,44 @@ Deno.test("the coin price route refuses outside development and stores nothing",
   expect(statements).toEqual([])
 })
 
+Deno.test("the security price route stores a holding's price, currency and day, and refuses a bad body or production", async () => {
+  const statements: unknown[][] = []
+  const sql = (_strings: TemplateStringsArray, ...values: unknown[]) => {
+    statements.push(values)
+    return Promise.resolve([])
+  }
+  const post = (isDev: boolean, body: unknown) =>
+    createDevRoute({
+      isDev,
+      db: {} as DevRouteDeps["db"],
+      sql: sql as unknown as DevRouteDeps["sql"],
+      closeSockets: () => 0,
+      forgetCodeBudget: () => Promise.resolve(),
+      freePlanAllowsNothing: false,
+    }).request("/security-price", {
+      method: `POST`,
+      headers: { "content-type": `application/json` },
+      body: JSON.stringify(body),
+    })
+  const price = {
+    ticker: `VWRL`,
+    exchange: `LSE`,
+    price: `90.5`,
+    currency: `USD`,
+    date: `2026-11-15`,
+  }
+
+  expect((await post(false, price)).status).toBe(403)
+  for (
+    const bad of [{ ...price, price: `0` }, { ...price, currency: `usd` }, { ...price, date: `x` }]
+  ) {
+    expect((await post(true, bad)).status).toBe(400)
+  }
+  expect(statements).toEqual([])
+  expect((await post(true, price)).status).toBe(200)
+  expect(statements[0].slice(0, 5)).toEqual([`VWRL`, `LSE`, `90.5`, `USD`, `2026-11-15`])
+})
+
 /** The development route with a fake client that records the text of each statement. */
 function recordBackupRoute(isDev: boolean) {
   const statements: string[] = []

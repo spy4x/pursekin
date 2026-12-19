@@ -58,6 +58,63 @@ Deno.test("the operator's accounts overview counts live positions of live accoun
   })
 })
 
+Deno.test("the operator's accounts overview counts live positions with a stored price and with none", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, owner, repository } = await team(sql)
+    const trashed = (await repository.create({ id: uuidV7(), name: "Gone" }, owner)).group.id
+    await sql`UPDATE groups SET deleted_at = CURRENT_TIMESTAMP WHERE id = ${trashed}`
+    const account = async (group: string, deleted = false) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO accounts (id, group_id, name, kind, currency, change_sequence, deleted_at)
+        VALUES (${id}, ${group}, 'Broker', ${AccountKind.INVESTMENT}, 'USD', 1,
+          ${deleted ? new Date() : null})
+      `
+      return id
+    }
+    const held = async (
+      group: string,
+      accountId: string,
+      ticker: string,
+      exchange: string | null = null,
+      deleted = false,
+    ) => {
+      await sql`
+        INSERT INTO account_positions (id, group_id, account_id, ticker, exchange, quantity,
+          currency, change_sequence, deleted_at)
+        VALUES (${uuidV7()}, ${group}, ${accountId}, ${ticker}, ${exchange}, 1, 'USD', 1,
+          ${deleted ? new Date() : null})
+      `
+    }
+    const live = await account(groupId)
+    await held(groupId, live, "VWRL", "LSE")
+    await held(groupId, live, "AAPL")
+    await held(groupId, live, "NEVER")
+    await held(groupId, live, "7203")
+    await held(groupId, live, "SONY", null, true)
+    await held(groupId, await account(groupId, true), "TSLA")
+    await held(trashed, await account(trashed), "META")
+    // Every holding has a row, as the daily job writes one per attempt: only some have a price.
+    await sql`
+      INSERT INTO security_prices (ticker, exchange, price, currency, price_date, attempted_at)
+      VALUES
+        ('VWRL', 'LSE', 90, 'USD', '2026-12-18', CURRENT_TIMESTAMP),
+        ('AAPL', '', 190, 'USD', '2026-12-18', CURRENT_TIMESTAMP),
+        ('SONY', '', 90, 'USD', '2026-12-18', CURRENT_TIMESTAMP),
+        ('TSLA', '', 90, 'USD', '2026-12-18', CURRENT_TIMESTAMP),
+        ('META', '', 90, 'USD', '2026-12-18', CURRENT_TIMESTAMP)
+    `
+    await sql`INSERT INTO security_prices (ticker, exchange, attempted_at)
+      VALUES ('NEVER', '', CURRENT_TIMESTAMP)`
+
+    const overview = await readAdminAccounts(sql)
+
+    expect(overview.positions).toBe(4)
+    expect(overview.pricedPositions).toBe(2)
+    expect(overview.unpricedPositions).toBe(2)
+  })
+})
+
 Deno.test("the operator's accounts overview counts no position of a household in the trash", async () => {
   await withSchema(async (sql) => {
     const { repository, groupId, owner } = await team(sql)
