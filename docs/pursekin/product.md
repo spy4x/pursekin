@@ -31,6 +31,7 @@ with positions, is in (https://github.com/spy4x/pursekin/issues/118).
   kept next to the converted one.
 - Categories with one level of parents, and monthly budgets that roll up to the parent.
 - One entry split across several categories, so a bill matches the bank statement.
+- Tags on entries, and a filter of the entries by tag.
 - Savings goals: a target, what is saved so far and an optional date, per household.
 - The month view: income, expenses and what is left, in the household's base currency.
 - Bank statement import: CSV in any bank's layout, OFX, QIF, CAMT.053, MT940 and PDF, with AI
@@ -42,7 +43,7 @@ with positions, is in (https://github.com/spy4x/pursekin/issues/118).
 - Android and iOS apps, built and with their store listings prepared.
 - CSV export of everything, billing, the admin panel and the public website in nine languages.
 
-Later, not in the first version: bank sync, debts, receipts, tags, net worth over time,
+Later, not in the first version: bank sync, debts, receipts, net worth over time,
 natural-language entry, and MCP tools for Pursekin's own records
 (https://github.com/spy4x/pursekin/issues/503).
 
