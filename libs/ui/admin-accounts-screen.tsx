@@ -127,6 +127,16 @@ function Body(
             sub={t.t(`AdminAccounts.investmentAccountsHint`)}
             tone="neutral"
           />
+          <Kpi
+            label={t.t(`AdminAccounts.pricedPositions`)}
+            value={NUMBER.format(overview.pricedPositions)}
+            tone="neutral"
+          />
+          <Kpi
+            label={t.t(`AdminAccounts.unpricedPositions`)}
+            value={NUMBER.format(overview.unpricedPositions)}
+            tone="neutral"
+          />
         </KpiGrid>
       </section>
       <div class="grid gap-4 lg:grid-cols-2">

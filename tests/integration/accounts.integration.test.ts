@@ -715,6 +715,8 @@ Deno.test("the operator's accounts read counts live accounts by kind, currency a
       topHouseholds: [{ groupId, groupName: "Team", accounts: 2, currencies: ["EUR", "VND"] }],
       positions: 0,
       accountsWithPositions: 0,
+      pricedPositions: 0,
+      unpricedPositions: 0,
       positionsByCurrency: [],
     })
     const text = JSON.stringify(overview)
@@ -768,6 +770,8 @@ Deno.test("the operator's accounts overview leaves out a household in the trash"
       }],
       positions: 0,
       accountsWithPositions: 0,
+      pricedPositions: 0,
+      unpricedPositions: 0,
       positionsByCurrency: [],
     })
   })
