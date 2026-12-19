@@ -12,6 +12,7 @@ import {
   positionCreatePayloadSchema,
   PositionError,
   positionUpdatePayloadSchema,
+  positionValue,
 } from "./+lib.ts"
 
 const groupId = "0193a6a0-0000-7000-8000-000000000001"
@@ -163,5 +164,55 @@ describe("who may read and write positions", () => {
   it("lets an account reach the cap and refuses the position past it", () => {
     expect(() => assertPositionRoom(POSITION_MAX_PER_ACCOUNT)).not.toThrow()
     expect(() => assertPositionRoom(POSITION_MAX_PER_ACCOUNT + 1)).toThrow(PositionError)
+  })
+})
+
+describe("a position's value from its stored price", () => {
+  const price = (price: string, currency = "USD") => ({ price, currency, date: "2026-12-18" })
+
+  it("says there is no price yet instead of a value of 0", () => {
+    expect(positionValue("12.5", null)).toEqual({ priced: false, reason: "no-price" })
+  })
+
+  it("values whole units in the price currency's smallest unit, with the price's date", () => {
+    expect(positionValue("3", price("98.40"))).toEqual({
+      priced: true,
+      value: 29_520,
+      currency: "USD",
+      date: "2026-12-18",
+    })
+  })
+
+  it("rounds a fractional quantity times a fractional price once, a half cent away from zero", () => {
+    // 1.5 × 0.03 = 0.045 USD: 4.5 cents, so 5.
+    expect(positionValue("1.5", price("0.03"))).toMatchObject({ priced: true, value: 5 })
+    // 0.00000001 × 1,234,567.89 = 0.0123456789 USD: 1.23 cents, so 1.
+    expect(positionValue("0.00000001", price("1234567.89"))).toMatchObject({ value: 1 })
+  })
+
+  it("uses the price currency's own decimals: none for the yen, three for the dinar", () => {
+    // 3 × 1,234.5 = 3,703.5 yen, so 3,704.
+    expect(positionValue("3", price("1234.5", "JPY"))).toMatchObject({
+      value: 3_704,
+      currency: "JPY",
+    })
+    // 2 × 1.2345 = 2.469 dinars: 2,469 fils.
+    expect(positionValue("2", price("1.2345", "KWD"))).toMatchObject({
+      value: 2_469,
+      currency: "KWD",
+    })
+  })
+
+  it("answers too-large, never a rounded number, for a quantity or a value past the safe range", () => {
+    // 90,071,993 units is past Number.MAX_SAFE_INTEGER once scaled to 8 decimals.
+    expect(positionValue("90071993", price("1"))).toEqual({ priced: false, reason: "too-large" })
+    expect(positionValue("90071992", price("1"))).toMatchObject({
+      priced: true,
+      value: 9_007_199_200,
+    })
+    expect(positionValue("1000", price("99999999999999"))).toEqual({
+      priced: false,
+      reason: "too-large",
+    })
   })
 })

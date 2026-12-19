@@ -2,7 +2,8 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import { canMutateNotes, canRead, type GroupRole } from "@domain/groups"
-import { currencyCode } from "@spy4x/platform/universal/money"
+import { amountDecimals } from "@domain/money"
+import { convertMoney, currencyCode } from "@spy4x/platform/universal/money"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
 import { type FieldErrors, fieldErrors } from "@spy4x/validation"
 
@@ -198,6 +199,50 @@ export function parsePositionRequest<S extends Type<object>>(
   return { ...parsed, quantity: normalizeQuantity(parsed.quantity) }
 }
 // #endregion Request schemas
+
+// #region Value
+/** The latest stored price of one unit of a holding: a plain decimal in `currency`, for `date`. */
+export interface UnitPrice {
+  price: string
+  currency: string
+  date: string
+}
+
+/**
+ * A position's value in its price's currency's smallest unit, with the price's date, or why it has
+ * none: no stored price yet, or a quantity or value past `Number.MAX_SAFE_INTEGER`. Never 0 in
+ * place of a value.
+ */
+export type PositionValue =
+  | { priced: true; value: number; currency: string; date: string }
+  | { priced: false; reason: "no-price" | "too-large" }
+
+/** The pseudo-currency a quantity is counted in: no ISO 4217 or coin code holds a `#`. */
+const UNITS = `#UNITS`
+/** A quantity's fraction digits: what `NUMERIC(20,8)` holds. */
+const QUANTITY_DECIMALS = 8
+
+/**
+ * `quantity` units at `price`, through `convertMoney`: exact, rounded once, half away from zero.
+ * The quantity is scaled to 8 decimals as an integer, so above about 90 million units it is
+ * `too-large`.
+ */
+export function positionValue(quantity: string, price: UnitPrice | null): PositionValue {
+  if (!price) return { priced: false, reason: `no-price` }
+  const [whole, fraction = ``] = quantity.split(`.`)
+  const units = BigInt(whole + fraction.padEnd(QUANTITY_DECIMALS, `0`))
+  if (units > BigInt(Number.MAX_SAFE_INTEGER)) return { priced: false, reason: `too-large` }
+  const value = convertMoney(
+    Number(units),
+    UNITS,
+    price.currency,
+    { base: UNITS, quote: price.currency, rate: price.price, date: price.date, source: `stored` },
+    { fromDecimals: QUANTITY_DECIMALS, toDecimals: amountDecimals(price.currency) },
+  )
+  if (!value.ok) return { priced: false, reason: `too-large` }
+  return { priced: true, value: value.value, currency: price.currency, date: price.date }
+}
+// #endregion Value
 
 // #region Authorization
 /**
