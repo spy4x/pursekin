@@ -69,15 +69,16 @@ trading day; a late answer never moves a price back to an earlier day. A positio
 quantity at that price, in the price's currency, with the price's date; no stored price says so,
 never 0.
 
-- **At most one call per holding a day, eight a run.** A holding stored today (UTC) is not asked
-  again, so a rerun makes no call. The rest are asked the oldest price first, eight a run at most:
-  the free key allows eight calls a minute, and the job cannot wait out the minute. A server with
-  more holdings prices them over several days. Each call is counted before it is made, under a cap
-  of 24,000 a calendar month, the free key's 800 a day for 30 days.
+- **At most one call per holding a day, eight a run.** A holding asked today (UTC), answered or
+  not, is not asked again, so a rerun makes no call. The rest are asked the oldest attempt first,
+  eight a run at most: the free key allows eight calls a minute, and the job cannot wait out the
+  minute. A server with more holdings prices them over several days, and holdings that always fail
+  take their turn like the others instead of every call. Each call is counted before it is made,
+  under a cap of 24,000 a calendar month, the free key's 800 a day for 30 days.
 - **A failure keeps the last price.** A failed call is logged by source and error code, never a URL
-  or the key, and not retried; the stored price and its date stay. A rate limit, a used-up quota or
-  a refused key stops the run; any other failure, such as an exchange the plan does not cover,
-  skips only its holding.
+  or the key, and not retried that day; the stored price and its date stay. A rate limit, a used-up
+  quota or a refused key stops the run; any other failure, such as an exchange the plan does not
+  cover, skips only its holding.
 - **Removing the key** stops the calls and keeps the stored prices.
 
 ## How a rate is chosen

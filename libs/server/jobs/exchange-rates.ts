@@ -19,7 +19,11 @@ import {
 } from "@server/money/postgres-rate-repository.ts"
 import { closeBackfillRequest, openBackfillRequests } from "@server/money/rate-backfill.ts"
 import type { RatesSetup } from "@server/money/rates-setup.ts"
-import { securitiesInUse, storeSecurityPrice } from "@server/money/security-prices.ts"
+import {
+  recordSecurityAttempt,
+  securitiesInUse,
+  storeSecurityPrice,
+} from "@server/money/security-prices.ts"
 import type { JobHandler } from "./jobs.ts"
 
 /** The daily job that stores the day's rates. It repeats at 16:00 UTC, after the ECB publishes. */
@@ -133,16 +137,17 @@ const STOPS_THE_RUN = new Set([`rate-limited`, `quota-reached`, `unauthorized`])
 /**
  * Stores the last close of each holding a live position names, from Twelve Data, as that
  * holding's only price. Without a Twelve Data key no call is made and the stored prices stay. A
- * holding stored today (UTC) already is not asked again, so a rerun makes no call; the close is
- * usually yesterday's, so this goes by the fetch time, not the price's date.
+ * holding asked today (UTC) already, answered or not, is not asked again, so a rerun makes no call;
+ * the close is usually yesterday's, so this goes by the attempt time, not the price's date.
  *
- * The rest are asked the oldest stored first, the never priced before them, at most
+ * The rest are asked the oldest attempt first, the never asked before them, at most
  * {@link SECURITY_PRICE_CALLS_PER_RUN} a run: the free key allows 8 calls a minute and the job's
- * claim cannot outlast a pause. Each call is counted before it is made and only while the month is
- * under {@link SECURITY_PRICE_MONTHLY_CAP}. Nothing here throws: a failed call keeps the stored
- * price and is logged by source and error code (never a URL or key); a rate limit, a used-up
- * quota or a refused key stops the run, any other failure only its holding, as the plan may cover
- * the next one.
+ * claim cannot outlast a pause. Every call made is recorded as an attempt, so holdings that always
+ * fail take their turn instead of every call. Each call is counted before it is made and only
+ * while the month is under {@link SECURITY_PRICE_MONTHLY_CAP}; a holding the cap refuses is not
+ * attempted. Nothing here throws: a failed call keeps the stored price and is logged by source and
+ * error code (never a URL or key); a rate limit, a used-up quota or a refused key stops the run,
+ * any other failure only its holding, as the plan may cover the next one.
  */
 async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Date): Promise<void> {
   const source = setup.securities
@@ -150,7 +155,7 @@ async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Da
   try {
     const today = at.toISOString().slice(0, 10)
     const due = (await securitiesInUse(deps.sql)).filter((holding) =>
-      holding.fetchedAt?.toISOString().slice(0, 10) !== today
+      holding.attemptedAt?.toISOString().slice(0, 10) !== today
     )
     const rates = new PostgresRateRepository(deps.sql)
     for (const { ticker, exchange } of due.slice(0, SECURITY_PRICE_CALLS_PER_RUN)) {
@@ -164,6 +169,7 @@ async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Da
       const holding = exchange ? `${ticker}@${exchange}` : ticker
       if (!answer.success) {
         deps.log(`security prices: ${source.id} answered ${answer.error.code} for ${holding}`)
+        await recordSecurityAttempt(deps.sql, { ticker, exchange }, at)
         if (STOPS_THE_RUN.has(answer.error.code)) return
         continue
       }
@@ -181,8 +187,9 @@ async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Da
 /**
  * Stores the day's rates (`rates.fetch`). First the coin and security prices
  * ({@link storeCoinPrices}, {@link storeSecurityPrices}), which never throw. Then the ECB's rates,
- * through Frankfurter, against the euro: on a weekend or a holiday Frankfurter answers with the last working day, whose rows exist
- * already, so a rerun stores nothing. A failed ECB call throws, and the worker retries it.
+ * through Frankfurter, against the euro: on a weekend or a holiday Frankfurter answers with the
+ * last working day, whose rows exist already, so a rerun stores nothing. A failed ECB call throws,
+ * and the worker retries it.
  *
  * Then, only with the fallback on, the paid source is asked for the main currencies households use
  * that the ECB has no rate for today, in one call. The call is counted before it is made and only

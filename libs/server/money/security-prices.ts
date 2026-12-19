@@ -11,15 +11,16 @@ export interface SecurityHolding {
 export interface SecurityPrice extends SecurityHolding, UnitPrice {}
 
 /**
- * Every holding a live position names, with when its price was last stored (`null` for never),
- * the oldest first and the never priced before them. An archived account counts, a deleted one or
- * one of a deleted group does not.
+ * Every holding a live position names, with when it was last asked, answered or not (`null` for
+ * never), the oldest attempt first and the never asked before them, so a holding that always fails
+ * never holds back the others. An archived account counts, a deleted one or one of a deleted group
+ * does not.
  */
 export async function securitiesInUse(
   sql: postgres.Sql,
-): Promise<(SecurityHolding & { fetchedAt: Date | null })[]> {
-  return await sql<(SecurityHolding & { fetchedAt: Date | null })[]>`
-    SELECT holdings.ticker, holdings.exchange, security_prices.fetched_at
+): Promise<(SecurityHolding & { attemptedAt: Date | null })[]> {
+  return await sql<(SecurityHolding & { attemptedAt: Date | null })[]>`
+    SELECT holdings.ticker, holdings.exchange, security_prices.attempted_at
     FROM (
       SELECT DISTINCT account_positions.ticker, COALESCE(account_positions.exchange, '') AS exchange
       FROM account_positions
@@ -32,7 +33,7 @@ export async function securitiesInUse(
     ) AS holdings
     LEFT JOIN security_prices ON security_prices.ticker = holdings.ticker
       AND security_prices.exchange = holdings.exchange
-    ORDER BY security_prices.fetched_at ASC NULLS FIRST, holdings.ticker, holdings.exchange
+    ORDER BY security_prices.attempted_at ASC NULLS FIRST, holdings.ticker, holdings.exchange
   `
 }
 
@@ -45,30 +46,48 @@ export async function readSecurityPrice(
   const [row] = await sql<UnitPrice[]>`
     SELECT price::text AS price, currency, to_char(price_date, 'YYYY-MM-DD') AS date
     FROM security_prices
-    WHERE ticker = ${ticker} AND exchange = ${exchange ?? ``}
+    WHERE ticker = ${ticker} AND exchange = ${exchange ?? ``} AND price IS NOT NULL
   `
   return row ?? null
 }
 
 /**
- * Stores `price` as its holding's only price, stamped `fetchedAt`. A stored price of a later date
- * is kept, so a late answer never moves a price back in time; one of the same date is replaced, so
- * its fetch time moves on.
+ * Stores `price` as its holding's only price and `attemptedAt` as its last attempt. A stored price
+ * of a later date is kept, so a late answer never moves a price back in time, but the attempt is
+ * still recorded; one of the same date is replaced. The attempt never moves back either.
  */
 export async function storeSecurityPrice(
   sql: postgres.Sql,
   price: SecurityPrice,
-  fetchedAt: Date,
+  attemptedAt: Date,
 ): Promise<void> {
+  // A stored date of NULL compares as unknown, so a first price always lands.
   await sql`
-    INSERT INTO security_prices (ticker, exchange, price, currency, price_date, fetched_at)
+    INSERT INTO security_prices (ticker, exchange, price, currency, price_date, attempted_at)
     VALUES (
       ${price.ticker}, ${price.exchange}, ${price.price}::numeric, ${price.currency},
-      ${price.date}::date, ${fetchedAt}
+      ${price.date}::date, ${attemptedAt}
     )
     ON CONFLICT (ticker, exchange) DO UPDATE
-    SET price = EXCLUDED.price, currency = EXCLUDED.currency, price_date = EXCLUDED.price_date,
-      fetched_at = EXCLUDED.fetched_at
-    WHERE security_prices.price_date <= EXCLUDED.price_date
+    SET price = CASE WHEN security_prices.price_date > EXCLUDED.price_date
+        THEN security_prices.price ELSE EXCLUDED.price END,
+      currency = CASE WHEN security_prices.price_date > EXCLUDED.price_date
+        THEN security_prices.currency ELSE EXCLUDED.currency END,
+      price_date = GREATEST(security_prices.price_date, EXCLUDED.price_date),
+      attempted_at = GREATEST(security_prices.attempted_at, EXCLUDED.attempted_at)
+  `
+}
+
+/** Records a failed call for `holding` at `attemptedAt`; its stored price and date stay. */
+export async function recordSecurityAttempt(
+  sql: postgres.Sql,
+  holding: SecurityHolding,
+  attemptedAt: Date,
+): Promise<void> {
+  await sql`
+    INSERT INTO security_prices (ticker, exchange, attempted_at)
+    VALUES (${holding.ticker}, ${holding.exchange}, ${attemptedAt})
+    ON CONFLICT (ticker, exchange) DO UPDATE
+    SET attempted_at = GREATEST(security_prices.attempted_at, EXCLUDED.attempted_at)
   `
 }

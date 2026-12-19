@@ -130,9 +130,9 @@ async function addPosition(
 
 /** Every stored price, by holding. */
 async function prices(sql: postgres.Sql) {
-  return await sql<(SecurityPrice & { fetchedAt: Date })[]>`
+  return await sql<(SecurityPrice & { attemptedAt: Date })[]>`
     SELECT ticker, exchange, price::text AS price, currency,
-      to_char(price_date, 'YYYY-MM-DD') AS date, fetched_at
+      to_char(price_date, 'YYYY-MM-DD') AS date, attempted_at
     FROM security_prices
     ORDER BY ticker, exchange
   `
@@ -180,7 +180,7 @@ Deno.test("security prices: a holding never priced is asked once and its close, 
         price: `100.5`,
         currency: `USD`,
         date: `2026-10-29`,
-        fetchedAt: FRIDAY_16H,
+        attemptedAt: FRIDAY_16H,
       },
     ])
     expect(await new PostgresRateRepository(sql).callsIn(SOURCE, `2026-10-01`)).toBe(1)
@@ -207,7 +207,7 @@ Deno.test("security prices: the next day the holding is asked again and its row 
     await fetchOnce(sql, fake.source, { at: SATURDAY_16H })
     expect(fake.asked).toEqual([`AAPL`])
     expect(await prices(sql)).toMatchObject([
-      { price: `101.25`, date: `2026-10-30`, fetchedAt: SATURDAY_16H },
+      { price: `101.25`, date: `2026-10-30`, attemptedAt: SATURDAY_16H },
     ])
   })
 })
@@ -223,34 +223,51 @@ Deno.test("security prices: a failed call keeps the last price and its date, is 
     await fetchOnce(sql, fake.source, { log })
     expect(fake.asked).toEqual([`MSFT`, `AAPL`])
     expect(log).toEqual([`security prices: twelvedata answered unavailable for AAPL`])
-    expect(await prices(sql)).toMatchObject([STORED, { ticker: `MSFT`, price: `100.5` }])
+    expect(await prices(sql)).toMatchObject([
+      { ...STORED, attemptedAt: FRIDAY_16H },
+      { ticker: `MSFT`, price: `100.5` },
+    ])
     expect(await ecbRows(sql)).toBeGreaterThan(0)
   })
 })
 
-Deno.test("security prices: a rate-limited answer stops the run, and no further holding is asked", async () => {
-  await withSchema(async (sql) => {
-    const { groupId } = await team(sql)
-    for (const ticker of [`AAPL`, `MSFT`, `VWRL`]) await addPosition(sql, groupId, ticker)
-    const fake = fakeSource({ fail: { AAPL: `rate-limited` } })
-    const log: string[] = []
-    await fetchOnce(sql, fake.source, { log })
-    expect(fake.asked).toEqual([`AAPL`])
-    expect(log).toEqual([`security prices: twelvedata answered rate-limited for AAPL`])
-    expect(await prices(sql)).toEqual([])
-    expect(await ecbRows(sql)).toBeGreaterThan(0)
+for (const code of [`rate-limited`, `quota-reached`, `unauthorized`] as const) {
+  Deno.test(`security prices: the answer ${code} stops the run, and no further holding is asked`, async () => {
+    await withSchema(async (sql) => {
+      const { groupId } = await team(sql)
+      for (const ticker of [`AAPL`, `MSFT`, `VWRL`]) await addPosition(sql, groupId, ticker)
+      const fake = fakeSource({ fail: { AAPL: code } })
+      const log: string[] = []
+      await fetchOnce(sql, fake.source, { log })
+      expect(fake.asked).toEqual([`AAPL`])
+      expect(log).toEqual([`security prices: twelvedata answered ${code} for AAPL`])
+      expect(await prices(sql)).toEqual([
+        {
+          ticker: `AAPL`,
+          exchange: ``,
+          price: null,
+          currency: null,
+          date: null,
+          attemptedAt: FRIDAY_16H,
+        },
+      ])
+      expect(await ecbRows(sql)).toBeGreaterThan(0)
+    })
   })
-})
+}
 
 Deno.test("security prices: a plan that does not cover one holding stops nothing", async () => {
   await withSchema(async (sql) => {
     const { groupId } = await team(sql)
     await addPosition(sql, groupId, `VWRL`, `LSE`)
-    await addPosition(sql, groupId, `AAPL`)
+    await addPosition(sql, groupId, `XOM`)
     const fake = fakeSource({ fail: { "VWRL@LSE": `plan-limit` } })
     await fetchOnce(sql, fake.source)
-    expect(fake.asked).toEqual([`AAPL`, `VWRL@LSE`])
-    expect(await prices(sql)).toMatchObject([{ ticker: `AAPL` }])
+    expect(fake.asked).toEqual([`VWRL@LSE`, `XOM`])
+    expect(await prices(sql)).toMatchObject([
+      { ticker: `VWRL`, price: null },
+      { ticker: `XOM`, price: `100.5` },
+    ])
   })
 })
 
@@ -275,12 +292,12 @@ Deno.test("security prices: at the monthly cap no call is made, the stored price
   })
 })
 
-Deno.test("security prices: past 8 holdings a run asks the oldest priced first, and the rest the next day", async () => {
+Deno.test("security prices: past 8 holdings a run asks the oldest attempt first, and the rest the next day", async () => {
   await withSchema(async (sql) => {
     const { groupId } = await team(sql)
     const tickers = [`A1`, `A2`, `A3`, `A4`, `A5`, `A6`, `A7`, `A8`, `A9`]
     for (const ticker of tickers) await addPosition(sql, groupId, ticker)
-    // A1 was priced most recently, A2 before it; the rest never were, so they go first.
+    // A1 was asked most recently, A2 before it; the rest never were, so they go first.
     await storeSecurityPrice(sql, { ...STORED, ticker: `A2` }, new Date(`2026-10-27T16:00:00Z`))
     await storeSecurityPrice(sql, { ...STORED, ticker: `A1` }, new Date(`2026-10-28T16:00:00Z`))
     const fake = fakeSource()
@@ -293,6 +310,37 @@ Deno.test("security prices: past 8 holdings a run asks the oldest priced first, 
     await fetchOnce(sql, fake.source, { at: SATURDAY_16H })
     expect(fake.asked.slice(SECURITY_PRICE_CALLS_PER_RUN, SECURITY_PRICE_CALLS_PER_RUN + 1))
       .toEqual([`A1`])
+  })
+})
+
+Deno.test("security prices: holdings that always fail are asked by oldest attempt, so another household's holding is still priced", async () => {
+  await withSchema(async (sql) => {
+    const a = await team(sql)
+    const b = await team(sql)
+    const failing = [`L1`, `L2`, `L3`, `L4`, `L5`, `L6`, `L7`, `L8`]
+    for (const ticker of failing) await addPosition(sql, b.groupId, ticker, `LSE`)
+    await addPosition(sql, a.groupId, `MSFT`)
+    const fail = Object.fromEntries(
+      failing.map((ticker) => [`${ticker}@LSE`, `plan-limit` as const]),
+    )
+    const asked: string[][] = []
+    const days = [`2026-10-30`, `2026-10-31`, `2026-11-01`, `2026-11-02`]
+    const msftDates: (string | null)[] = []
+    for (const day of days) {
+      const fake = fakeSource({ date: day, fail })
+      await fetchOnce(sql, fake.source, { at: new Date(`${day}T16:00:00Z`) })
+      asked.push(fake.asked)
+      msftDates.push((await readSecurityPrice(sql, `MSFT`, null))?.date ?? null)
+    }
+    // Day 1 all are never attempted, so by ticker; then the oldest attempt goes first.
+    const lse = failing.map((ticker) => `${ticker}@LSE`)
+    expect(asked).toEqual([
+      lse,
+      [`MSFT`, ...lse.slice(0, 7)],
+      [lse[7], ...lse.slice(0, 7)],
+      [`MSFT`, ...lse.slice(0, 7)],
+    ])
+    expect(msftDates).toEqual([null, `2026-10-31`, `2026-10-31`, `2026-11-02`])
   })
 })
 
@@ -339,7 +387,9 @@ Deno.test("security prices: an answer older than the stored price never moves it
       new Date(`2026-10-29T16:00:00Z`),
     )
     await fetchOnce(sql, fakeSource({ close: `1`, date: `2026-10-27` }).source)
-    expect(await prices(sql)).toMatchObject([{ price: `90`, date: `2026-10-29` }])
+    expect(await prices(sql)).toMatchObject([
+      { price: `90`, date: `2026-10-29`, attemptedAt: FRIDAY_16H },
+    ])
   })
 })
 
