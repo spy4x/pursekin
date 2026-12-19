@@ -2881,6 +2881,11 @@ export default {
   "AdminAccounts.valueUpdatesHint": "آخر 30 يومًا",
   "AdminAccounts.withAliases": "بأسماء أخرى",
   "AdminAccounts.withAliasesHint": "لها اسم آخر واحد على الأقل",
+  "AdminAccounts.positions": "المراكز",
+  "AdminAccounts.investmentAccounts": "حسابات الاستثمار",
+  "AdminAccounts.investmentAccountsHint": "تحتوي على مركز واحد على الأقل",
+  "AdminAccounts.positionsByCurrency": "المراكز حسب العملة",
+  "AdminAccounts.noPositions": "لا توجد مراكز بعد",
   "AdminNav.recurring": "المعاملات المتكررة",
   "AdminRecurring.title": "المعاملات المتكررة",
   "AdminRecurring.subtitle":

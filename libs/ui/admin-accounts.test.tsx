@@ -52,6 +52,9 @@ const overview: AdminAccountsOverview = {
   ],
   byCurrency: [{ currency: "EUR", accounts: 2 }, { currency: "VND", accounts: 1 }],
   topHouseholds: [{ groupId, groupName: "Home", accounts: 3, currencies: ["EUR", "VND"] }],
+  positions: 7,
+  accountsWithPositions: 2,
+  positionsByCurrency: [{ currency: "USD", positions: 5 }, { currency: "JPY", positions: 2 }],
 }
 
 describe("AdminAccountsScreen", () => {
@@ -65,6 +68,10 @@ describe("AdminAccountsScreen", () => {
     expect(text("[data-e2e=admin-accounts-kinds]")).toContain("Bank2")
     expect(text("[data-e2e=admin-accounts-kinds]")).toContain("Crypto1")
     expect(text("[data-e2e=admin-accounts-currencies]")).toContain("EUR2")
+    expect(text("[data-e2e=admin-accounts-stats]")).toContain("Positions7")
+    expect(text("[data-e2e=admin-accounts-stats]")).toContain("Investment accounts2")
+    expect(text("[data-e2e=admin-accounts-position-currencies]")).toContain("USD5")
+    expect(text("[data-e2e=admin-accounts-position-currencies]")).toContain("JPY2")
     const link = document.querySelector("[data-e2e=admin-accounts-households] a")
     expect(link?.getAttribute("href")).toBe(`/groups/${groupId}`)
     expect(text("[data-e2e=admin-accounts-households]")).toContain("3 accounts")

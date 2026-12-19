@@ -12,6 +12,7 @@ import { AccountKind } from "@domain/accounts"
 import { GroupRole } from "@domain/groups"
 import { type AccountItem, accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
+import { positionsStore } from "../state/positions.ts"
 import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
 import { AccountEditorView, accountPageActions } from "./AccountEditorView.tsx"
@@ -130,6 +131,54 @@ describe("AccountEditorView", () => {
     await save()
 
     expect(toasts.list.value.map((toast) => toast.dataE2E)).toEqual(["account-saved"])
+  })
+
+  describe("positions", () => {
+    const broker: AccountItem = {
+      ...wallet,
+      id: "019a0000-0000-7000-8000-0000000000d2",
+      kind: AccountKind.INVESTMENT,
+      name: "Broker",
+    }
+    const realOpen = positionsStore.open
+    const section = () => root!.querySelector("[data-e2e=positions]")
+
+    beforeEach(() => {
+      positionsStore.open = () => Promise.resolve()
+      accountsStore.accounts.value = [broker, wallet]
+    })
+
+    afterEach(() => {
+      positionsStore.open = realOpen
+      positionsStore.reset()
+    })
+
+    it("shows the positions below an investment account's editor", async () => {
+      await mount(broker.id)
+
+      expect(section()).not.toBe(null)
+    })
+
+    it("shows no positions on any other kind of account", async () => {
+      await mount(wallet.id)
+
+      expect(section()).toBe(null)
+    })
+
+    it("shows no positions on the page that adds an account", async () => {
+      await mount(null)
+
+      expect(section()).toBe(null)
+    })
+
+    it("shows a viewer the positions but no way to add one", async () => {
+      groupsStore.groups.value = [{ ...groupsStore.groups.value[0], role: GroupRole.VIEWER }]
+      await mount(broker.id)
+
+      expect(section()).not.toBe(null)
+      expect(root!.querySelector("[data-e2e=position-add-empty]")).toBe(null)
+      expect(root!.querySelector("[data-e2e=position-add]")).toBe(null)
+    })
   })
 
   it("binds the Update value key only while online, like the page's own button", async () => {

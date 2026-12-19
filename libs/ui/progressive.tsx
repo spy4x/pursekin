@@ -119,6 +119,15 @@ export const ACCOUNT_PATHS = {
   account: (accountId: string) => `/accounts/${accountId}`,
 } as const
 
+/** The pages of an investment account's positions; a list of them sits on the account's page. */
+export const POSITION_PATHS = {
+  /** The create page: the position editor with no position yet. */
+  new: (accountId: string) => `/accounts/${accountId}/positions/new`,
+  /** One position's editor. */
+  position: (accountId: string, positionId: string) =>
+    `/accounts/${accountId}/positions/${positionId}`,
+} as const
+
 /** Where the tags pages live. Tags are the SPA's: the website has no session. */
 export const TAG_PATHS = {
   /** A group's tags, each a link to its editor, and a delete in each row's menu. */

@@ -30,6 +30,7 @@ import { transactionsStore } from "./state/transactions.ts"
 import { transfersStore } from "./state/transfers.ts"
 import { recurringStore } from "./state/recurring.ts"
 import { goalsStore } from "./state/goals.ts"
+import { positionsStore } from "./state/positions.ts"
 import { householdTotalStore } from "./state/household-total.ts"
 import { householdSettingsStore } from "./state/household-settings.ts"
 import { selectionStore } from "./state/selection.ts"
@@ -85,6 +86,7 @@ import { RecurringView } from "./views/RecurringView.tsx"
 import { RecurringEditorView } from "./views/RecurringEditorView.tsx"
 import { GoalsView } from "./views/GoalsView.tsx"
 import { GoalEditorView } from "./views/GoalEditorView.tsx"
+import { PositionEditorView } from "./views/PositionEditorView.tsx"
 import { CategoriesView } from "./views/CategoriesView.tsx"
 import { CategoryEditorView } from "./views/CategoryEditorView.tsx"
 import { AccountEditorView } from "./views/AccountEditorView.tsx"
@@ -216,6 +218,16 @@ const PAGES: {
   "/accounts/new": () => <AccountEditorView key="new" />,
   "/accounts/:accountId": (params) => (
     <AccountEditorView key={params.accountId} accountId={params.accountId} />
+  ),
+  "/accounts/:accountId/positions/new": (params) => (
+    <PositionEditorView key="new" accountId={params.accountId} />
+  ),
+  "/accounts/:accountId/positions/:positionId": (params) => (
+    <PositionEditorView
+      key={params.positionId}
+      accountId={params.accountId}
+      positionId={params.positionId}
+    />
   ),
   "/transactions": () => <TransactionsView />,
   "/transactions/new": () => <TransactionEditorView key="new" />,
@@ -434,6 +446,7 @@ export function App() {
       transfers: transfersStore,
       recurring: recurringStore,
       goals: goalsStore,
+      positions: positionsStore,
       // The budgeting method is read with the month on screen: a partner's switch moves the
       // group's sequence, and the page draws the month and the method line from both.
       budgets: {

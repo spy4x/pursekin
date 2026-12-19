@@ -2667,6 +2667,11 @@ export default {
   "AdminAccounts.valueUpdatesHint": "Últimos 30 dias",
   "AdminAccounts.withAliases": "Com outros nomes",
   "AdminAccounts.withAliasesHint": "Com pelo menos um outro nome",
+  "AdminAccounts.positions": "Posições",
+  "AdminAccounts.investmentAccounts": "Contas de investimento",
+  "AdminAccounts.investmentAccountsHint": "Com pelo menos uma posição",
+  "AdminAccounts.positionsByCurrency": "Posições por moeda",
+  "AdminAccounts.noPositions": "Nenhuma posição ainda",
   "AdminNav.recurring": "Lançamentos recorrentes",
   "AdminRecurring.title": "Lançamentos recorrentes",
   "AdminRecurring.subtitle":

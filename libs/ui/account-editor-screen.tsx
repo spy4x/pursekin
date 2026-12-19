@@ -106,6 +106,8 @@ export interface AccountEditorScreenProps {
   onUpdateValue?: () => void
   /** `u` opens "Update value" (single-key shortcuts are on): the action shows the key. */
   valueKey?: boolean
+  /** What sits below the form: an investment account's positions. */
+  positions?: ComponentChildren
   navigate?: Navigate
 }
 
@@ -509,6 +511,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
           )}
         </Stack>
       </ScreenForm>
+      {props.positions}
     </Page>
   )
 }

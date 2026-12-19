@@ -5,6 +5,8 @@ AdminAccounts.byKind	a6686d8c68f67788
 AdminAccounts.currencies	d079ee92c1cb3559
 AdminAccounts.households	d357087bd8f6fee2
 AdminAccounts.householdsHint	bdc79793e4daef0c
+AdminAccounts.investmentAccounts	2d16ecc9cd4269aa
+AdminAccounts.investmentAccountsHint	1938a7a995d40f07
 AdminAccounts.keyNumbers	b6fead36007e76b6
 AdminAccounts.kindAsset	80d298c9f240900f
 AdminAccounts.kindBank	676c471bc8dc3d13
@@ -15,7 +17,10 @@ AdminAccounts.kindInvestment	40754039ee2b7831
 AdminAccounts.kindLiability	011912d0322ff6ec
 AdminAccounts.kindSavings	ed46218066a733ee
 AdminAccounts.loading	46e41de24147e465
+AdminAccounts.noPositions	b8c8685bc2d90cef
 AdminAccounts.none	84a7e27178d91639
+AdminAccounts.positions	fa18433b80e023b9
+AdminAccounts.positionsByCurrency	0a773094adf756bf
 AdminAccounts.retry	d8b8392e2c542950
 AdminAccounts.subtitle	3977f65f2430a99f
 AdminAccounts.title	8a7c8b67fe8bde8b

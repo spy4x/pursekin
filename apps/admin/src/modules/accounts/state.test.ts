@@ -12,6 +12,9 @@ const overview: AdminAccountsOverview = {
   byKind: [],
   byCurrency: [],
   topHouseholds: [],
+  positions: 0,
+  accountsWithPositions: 0,
+  positionsByCurrency: [],
 }
 
 it("reads the overview from the admin API", async () => {

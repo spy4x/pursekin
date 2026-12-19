@@ -2757,6 +2757,11 @@ export default {
   "AdminAccounts.valueUpdatesHint": "За последние 30 дней",
   "AdminAccounts.withAliases": "С другими названиями",
   "AdminAccounts.withAliasesHint": "Хотя бы с одним другим названием",
+  "AdminAccounts.positions": "Позиции",
+  "AdminAccounts.investmentAccounts": "Инвестиционные счета",
+  "AdminAccounts.investmentAccountsHint": "Хотя бы с одной позицией",
+  "AdminAccounts.positionsByCurrency": "Позиции по валютам",
+  "AdminAccounts.noPositions": "Позиций пока нет",
   "AdminNav.recurring": "Регулярные операции",
   "AdminRecurring.title": "Регулярные операции",
   "AdminRecurring.subtitle":

@@ -20,6 +20,7 @@ import { preferencesState } from "./preferences.ts"
 import { profileStore } from "./profile.ts"
 import { recurringStore } from "./recurring.ts"
 import { goalsStore } from "./goals.ts"
+import { positionsStore } from "./positions.ts"
 import { selectionStore } from "./selection.ts"
 import { tagsStore } from "./tags.ts"
 import { transactionsStore } from "./transactions.ts"
@@ -40,6 +41,7 @@ export function resetSignedInStores(): void {
   transfersStore.reset()
   recurringStore.reset()
   goalsStore.reset()
+  positionsStore.reset()
   budgetsStore.reset()
   budgetMethodStore.reset()
   overviewStore.reset()

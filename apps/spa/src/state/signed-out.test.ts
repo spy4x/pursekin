@@ -2,6 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { billReminderStore } from "./bill-reminder.ts"
 import { type GoalItem, goalsStore } from "./goals.ts"
+import { type PositionItem, positionsStore } from "./positions.ts"
 import { type RecurringRuleItem, recurringStore } from "./recurring.ts"
 import { resetSignedInStores } from "./signed-out.ts"
 
@@ -34,5 +35,15 @@ describe("the stores at sign-out", () => {
 
     expect(goalsStore.groupId.value).toBeNull()
     expect(goalsStore.goals.value).toEqual([])
+  })
+
+  it("forgets the open account's positions, so the next person sees none", () => {
+    positionsStore.groupId.value = "g-1"
+    positionsStore.positions.value = [{ id: "p-1", groupId: "g-1" } as PositionItem]
+
+    resetSignedInStores()
+
+    expect(positionsStore.groupId.value).toBeNull()
+    expect(positionsStore.positions.value).toEqual([])
   })
 })

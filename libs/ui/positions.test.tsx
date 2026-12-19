@@ -1,0 +1,316 @@
+/**
+ * An investment account's positions in a browser DOM (happy-dom): the section below the account
+ * editor (rows, the empty page, what a viewer sees) and the position editor (create, save, delete
+ * after a confirm, the refusals it shows, and an average cost typed in major units that reaches the
+ * request exactly in the currency's smallest unit).
+ */
+import { expect } from "@std/expect"
+import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
+import { Window } from "happy-dom"
+import { render, type VNode } from "preact"
+import { useState } from "preact/hooks"
+import { act } from "preact/test-utils"
+import {
+  newPositionValue,
+  NO_POSITION_ERRORS,
+  type PositionEditorValue,
+  positionRequest,
+  type PositionRow,
+  positionValueOf,
+} from "./position-parts.ts"
+import { PositionsSection } from "./positions-section.tsx"
+import { PositionEditorScreen, type PositionEditorScreenProps } from "./position-editor-screen.tsx"
+import { POSITION_PATHS } from "./progressive.tsx"
+
+const window = new Window({ url: "http://app.localhost/" })
+const own = {
+  document: globalThis.document,
+  FormData: globalThis.FormData,
+  location: globalThis.location,
+  getComputedStyle: globalThis.getComputedStyle,
+}
+
+beforeAll(() => {
+  Object.assign(globalThis, {
+    document: window.document,
+    FormData: window.FormData,
+    location: window.location,
+    getComputedStyle: window.getComputedStyle.bind(window),
+  })
+})
+
+afterAll(async () => {
+  Object.assign(globalThis, own)
+  await window.happyDOM.close()
+})
+
+let root: HTMLElement | null = null
+
+afterEach(async () => {
+  if (root) await act(() => render(null, root!))
+  document.body.innerHTML = ""
+  root = null
+})
+
+async function mount(node: VNode): Promise<void> {
+  root = document.createElement("div")
+  document.body.append(root)
+  await act(() => render(node, root!))
+}
+
+function find<T extends Element = HTMLElement>(selector: string): T {
+  const element = document.querySelector(selector)
+  if (!element) throw new Error(`nothing matches ${selector}`)
+  return element as unknown as T
+}
+
+const has = (selector: string) => document.querySelector(selector) !== null
+
+/** An element's text without the marks that isolate a name's direction. */
+function text(selector: string): string {
+  return (find(selector).textContent ?? "").replace(/[⁨⁩]/g, "")
+}
+
+async function click(selector: string): Promise<void> {
+  const event = new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 })
+  await act(() => {
+    find(selector).dispatchEvent(event as unknown as Event)
+  })
+}
+
+async function typeInto(selector: string, value: string): Promise<void> {
+  await act(() => {
+    const input = find<HTMLInputElement>(selector)
+    input.value = value
+    input.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event)
+  })
+}
+
+const ACCOUNT = "019a0000-0000-7000-8000-0000000000a1"
+const vwrl: PositionRow = {
+  id: "p-1",
+  ticker: "VWRL",
+  exchange: "LSE",
+  quantity: "12.5",
+  currency: "USD",
+  averageCost: 10_050,
+  version: 3,
+}
+const bare: PositionRow = { ...vwrl, id: "p-2", ticker: "BTC", exchange: null, averageCost: null }
+
+const section = {
+  accountId: ACCOUNT,
+  positions: [vwrl, bare],
+  loading: false,
+  listError: null,
+  canWrite: true,
+}
+
+describe("positionRequest", () => {
+  it("upper-cases and trims the ticker, sends no exchange as null, keeps the quantity text", () => {
+    expect(
+      positionRequest({
+        ticker: " brk.b ",
+        exchange: "  ",
+        quantity: " 12.50 ",
+        currency: "USD",
+        averageCost: null,
+      }),
+    ).toEqual({
+      ticker: "BRK.B",
+      exchange: null,
+      quantity: "12.50",
+      currency: "USD",
+      averageCost: null,
+    })
+    expect(positionRequest({ ...positionValueOf(vwrl), exchange: " lse " }).exchange).toBe("LSE")
+  })
+})
+
+describe("PositionsSection", () => {
+  it("lists each position with its quantity, exchange, currency and average cost", async () => {
+    await mount(<PositionsSection {...section} />)
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-ticker]")).toBe("VWRL")
+    expect(text("[data-e2e=position-p-1] [data-e2e=position-meta]")).toBe(
+      "12.5 · LSE · USD · Average cost $100.50",
+    )
+    expect(text("[data-e2e=position-p-2] [data-e2e=position-meta]")).toBe("12.5 · USD")
+    expect(find<HTMLAnchorElement>("[data-e2e=position-p-1] a").getAttribute("href")).toBe(
+      POSITION_PATHS.position(ACCOUNT, "p-1"),
+    )
+  })
+
+  it("offers adding a position above the rows to an editor", async () => {
+    await mount(<PositionsSection {...section} />)
+    expect(find<HTMLAnchorElement>("[data-e2e=position-add]").getAttribute("href")).toBe(
+      POSITION_PATHS.new(ACCOUNT),
+    )
+  })
+
+  it("shows an editor the empty page with one action to add the first position", async () => {
+    await mount(<PositionsSection {...section} positions={[]} />)
+    expect(text("[data-e2e=positions-empty]")).toContain("No positions yet")
+    expect(has("[data-e2e=position-add-empty]")).toBe(true)
+    expect(has("[data-e2e=position-add]")).toBe(false)
+  })
+
+  it("lets a viewer open the positions but never add one", async () => {
+    await mount(<PositionsSection {...section} canWrite={false} />)
+    expect(has("[data-e2e=position-p-1] a")).toBe(true)
+    expect(has("[data-e2e=position-add]")).toBe(false)
+    await act(() =>
+      render(<PositionsSection {...section} canWrite={false} positions={[]} />, root!)
+    )
+    expect(has("[data-e2e=position-add-empty]")).toBe(false)
+  })
+})
+
+const editor: PositionEditorScreenProps = {
+  group: { id: "g-1", name: "Home", canWrite: true },
+  accountId: ACCOUNT,
+  loading: false,
+  notFound: false,
+  position: null,
+  value: newPositionValue("USD"),
+  errors: NO_POSITION_ERRORS,
+  saving: false,
+  dirty: false,
+}
+
+/** The editor with its own state, as the page keeps it, so typing reaches `onSave`. */
+function Typed(
+  { start, onSaved, ...rest }: Partial<PositionEditorScreenProps> & {
+    start: PositionEditorValue
+    onSaved: (value: PositionEditorValue) => void
+  },
+) {
+  const [value, setValue] = useState(start)
+  return (
+    <PositionEditorScreen
+      {...editor}
+      {...rest}
+      value={value}
+      onChange={(next) => setValue((current) => ({ ...current, ...next }))}
+      onSave={() => onSaved(value)}
+    />
+  )
+}
+
+async function submit(): Promise<void> {
+  await act(() => {
+    find("form").dispatchEvent(
+      new window.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event,
+    )
+  })
+}
+
+describe("PositionEditorScreen", () => {
+  it("creates a position from what was typed, upper-cased, with no exchange sent as null", async () => {
+    const sent: unknown[] = []
+    await mount(
+      <Typed start={newPositionValue("USD")} onSaved={(v) => void sent.push(positionRequest(v))} />,
+    )
+    expect(text("[data-e2e=position-editor-title]")).toBe("New position")
+    expect(has("[data-e2e=position-editor-menu]")).toBe(false)
+    await typeInto("[data-e2e=position-ticker]", "vwrl")
+    await typeInto("[data-e2e=position-quantity]", "12.50")
+    await submit()
+    expect(sent).toEqual([
+      { ticker: "VWRL", exchange: null, quantity: "12.50", currency: "USD", averageCost: null },
+    ])
+  })
+
+  it("sends the average cost typed in major units exactly, in a currency with no decimals", async () => {
+    const sent: unknown[] = []
+    await mount(
+      <Typed
+        start={{ ...newPositionValue("JPY"), ticker: "7203", quantity: "1" }}
+        onSaved={(v) => void sent.push(positionRequest(v).averageCost)}
+      />,
+    )
+    await typeInto("#position-cost", "2850")
+    await submit()
+    expect(sent).toEqual([2850])
+  })
+
+  it("sends the average cost exactly in a currency with three decimals", async () => {
+    const sent: unknown[] = []
+    await mount(
+      <Typed
+        start={{ ...newPositionValue("KWD"), ticker: "KFH", quantity: "1" }}
+        onSaved={(v) => void sent.push(positionRequest(v).averageCost)}
+      />,
+    )
+    await typeInto("#position-cost", "1.005")
+    await submit()
+    expect(sent).toEqual([1005])
+  })
+
+  it("offers Save on a saved position only once a field changed", async () => {
+    const props = { ...editor, position: vwrl, value: positionValueOf(vwrl) }
+    await mount(<PositionEditorScreen {...props} />)
+    expect(text("[data-e2e=position-editor-title]")).toBe("Edit position")
+    expect(has("[data-e2e=position-save]")).toBe(false)
+    await act(() => render(<PositionEditorScreen {...props} dirty />, root!))
+    expect(text("[data-e2e=position-save]")).toBe("Save")
+  })
+
+  it("deletes a position only after the person confirms", async () => {
+    const deleted: true[] = []
+    await mount(
+      <PositionEditorScreen
+        {...editor}
+        position={vwrl}
+        value={positionValueOf(vwrl)}
+        onDelete={() => void deleted.push(true)}
+      />,
+    )
+    await click("[data-e2e=position-editor-menu]")
+    await click("[data-e2e=position-delete]")
+    expect(text("[data-e2e=position-delete-dialog]")).toContain("Delete VWRL?")
+    expect(deleted).toEqual([])
+    await click("[data-e2e=position-delete-cancel]")
+    expect(has("[data-e2e=position-delete-dialog]")).toBe(false)
+    await click("[data-e2e=position-editor-menu]")
+    await click("[data-e2e=position-delete]")
+    await click("[data-e2e=position-delete-confirm]")
+    expect(deleted).toEqual([true])
+  })
+
+  it("shows a refused field under that field and a refusal of the whole above the buttons", async () => {
+    await mount(
+      <PositionEditorScreen
+        {...editor}
+        errors={{
+          ...NO_POSITION_ERRORS,
+          quantity: "PositionMessages.save",
+          form: "PositionMessages.conflict",
+        }}
+      />,
+    )
+    expect(text("[data-e2e=position-editor]")).toContain("The position could not be saved")
+    expect(text("[role=alert]")).toContain("Someone else changed this position")
+  })
+
+  it("shows a viewer the fields read-only, with no Save and no menu", async () => {
+    await mount(
+      <PositionEditorScreen
+        {...editor}
+        group={{ id: "g-1", name: "Home", canWrite: false }}
+        position={vwrl}
+        value={positionValueOf(vwrl)}
+      />,
+    )
+    expect(has("[data-e2e=positions-read-only]")).toBe(true)
+    expect(find<HTMLInputElement>("[data-e2e=position-ticker]").value).toBe("VWRL")
+    expect(find("[data-e2e=position-editor]").closest("fieldset")?.disabled).toBe(true)
+    expect(has("[data-e2e=position-save]")).toBe(false)
+    expect(has("[data-e2e=position-editor-menu]")).toBe(false)
+  })
+
+  it("says the position is not found", async () => {
+    await mount(<PositionEditorScreen {...editor} notFound />)
+    expect(has("[data-e2e=position-not-found]")).toBe(true)
+    expect(has("form")).toBe(false)
+  })
+})

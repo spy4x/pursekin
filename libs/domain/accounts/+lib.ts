@@ -996,5 +996,11 @@ export interface AdminAccountsOverview {
   byCurrency: { currency: string; accounts: number }[]
   /** The households with the most accounts, at most {@link ADMIN_ACCOUNTS_HOUSEHOLD_LIMIT}. */
   topHouseholds: { groupId: string; groupName: string; accounts: number; currencies: string[] }[]
+  /** Live positions in live accounts: a count, never a ticker or a quantity. */
+  positions: number
+  /** Live accounts that hold at least one live position. */
+  accountsWithPositions: number
+  /** One row per currency a live position is in, most positions first. */
+  positionsByCurrency: { currency: string; positions: number }[]
 }
 // #endregion Admin

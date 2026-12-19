@@ -2493,6 +2493,11 @@ export default {
   "AdminAccounts.valueUpdatesHint": "Last 30 days",
   "AdminAccounts.withAliases": "With aliases",
   "AdminAccounts.withAliasesHint": "With at least one alias",
+  "AdminAccounts.positions": "Positions",
+  "AdminAccounts.investmentAccounts": "Investment accounts",
+  "AdminAccounts.investmentAccountsHint": "Holding at least one position",
+  "AdminAccounts.positionsByCurrency": "Positions by currency",
+  "AdminAccounts.noPositions": "No positions yet",
   "AdminNav.recurring": "Repeating entries",
   "AdminRecurring.title": "Repeating entries",
   "AdminRecurring.subtitle":

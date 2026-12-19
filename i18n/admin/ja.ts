@@ -2412,6 +2412,11 @@ export default {
   "AdminAccounts.valueUpdatesHint": "過去30日間",
   "AdminAccounts.withAliases": "別名あり",
   "AdminAccounts.withAliasesHint": "別名が1件以上ある口座",
+  "AdminAccounts.positions": "保有銘柄",
+  "AdminAccounts.investmentAccounts": "投資口座",
+  "AdminAccounts.investmentAccountsHint": "保有銘柄が1件以上ある口座",
+  "AdminAccounts.positionsByCurrency": "通貨別の保有銘柄",
+  "AdminAccounts.noPositions": "保有銘柄はまだありません",
   "AdminNav.recurring": "定期取引",
   "AdminRecurring.title": "定期取引",
   "AdminRecurring.subtitle":

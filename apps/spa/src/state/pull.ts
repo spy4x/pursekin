@@ -23,6 +23,8 @@ export interface PullDependencies {
   recurring?: { refresh(): Promise<void>; groupId: ReadonlySignal<string | null> }
   /** The open household's savings goals. */
   goals?: { refresh(): Promise<void>; groupId: ReadonlySignal<string | null> }
+  /** The open investment account's positions. */
+  positions?: { refresh(): Promise<void>; groupId: ReadonlySignal<string | null> }
   /** The open household's budgets: the month on screen, which a transaction or a limit moves. */
   budgets?: { refresh(): Promise<void>; groupId: ReadonlySignal<string | null> }
   /** The overview's widgets while the overview is open: every change in its group can move them. */
@@ -70,6 +72,7 @@ export function createPull(dependencies: PullDependencies) {
     transfers,
     recurring,
     goals,
+    positions,
     budgets,
     overview,
     members,
@@ -102,6 +105,7 @@ export function createPull(dependencies: PullDependencies) {
     const transfersGroup = transfers?.groupId.value ?? null
     const recurringGroup = recurring?.groupId.value ?? null
     const goalsGroup = goals?.groupId.value ?? null
+    const positionsGroup = positions?.groupId.value ?? null
     const budgetsGroup = budgets?.groupId.value ?? null
     const overviewGroup = overview?.groupId.value ?? null
     const importsGroup = imports?.groupId.value ?? null
@@ -123,6 +127,7 @@ export function createPull(dependencies: PullDependencies) {
       due(transfersGroup) ? transfers?.refresh() : undefined,
       due(recurringGroup) ? recurring?.refresh() : undefined,
       due(goalsGroup) ? goals?.refresh() : undefined,
+      due(positionsGroup) ? positions?.refresh() : undefined,
       due(budgetsGroup) ? budgets?.refresh() : undefined,
       due(overviewGroup) ? overview?.refresh() : undefined,
       due(membersGroup) ? members.refresh() : undefined,
@@ -160,6 +165,7 @@ export function createChangeCheck(dependencies: ChangeCheckDependencies) {
     transfers,
     recurring,
     goals,
+    positions,
     budgets,
     overview,
     members,
@@ -175,6 +181,7 @@ export function createChangeCheck(dependencies: ChangeCheckDependencies) {
     ...(transfers ? [["transfers", transfers] as const] : []),
     ...(recurring ? [["recurring", recurring] as const] : []),
     ...(goals ? [["goals", goals] as const] : []),
+    ...(positions ? [["positions", positions] as const] : []),
     ...(budgets ? [["budgets", budgets] as const] : []),
     ...(overview ? [["overview", overview] as const] : []),
     ["members", members],

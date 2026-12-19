@@ -2583,6 +2583,11 @@ export default {
   "AdminAccounts.valueUpdatesHint": "Letzte 30 Tage",
   "AdminAccounts.withAliases": "Mit weiteren Namen",
   "AdminAccounts.withAliasesHint": "Mit mindestens einem weiteren Namen",
+  "AdminAccounts.positions": "Positionen",
+  "AdminAccounts.investmentAccounts": "Anlagekonten",
+  "AdminAccounts.investmentAccountsHint": "Mit mindestens einer Position",
+  "AdminAccounts.positionsByCurrency": "Positionen nach Währung",
+  "AdminAccounts.noPositions": "Noch keine Positionen",
   "AdminNav.recurring": "Wiederkehrende Buchungen",
   "AdminRecurring.title": "Wiederkehrende Buchungen",
   "AdminRecurring.subtitle":

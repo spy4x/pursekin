@@ -713,6 +713,9 @@ Deno.test("the operator's accounts read counts live accounts by kind, currency a
       ],
       byCurrency: [{ currency: "EUR", accounts: 1 }, { currency: "VND", accounts: 1 }],
       topHouseholds: [{ groupId, groupName: "Team", accounts: 2, currencies: ["EUR", "VND"] }],
+      positions: 0,
+      accountsWithPositions: 0,
+      positionsByCurrency: [],
     })
     const text = JSON.stringify(overview)
     expect(text).not.toContain("Secret savings")
@@ -763,6 +766,9 @@ Deno.test("the operator's accounts overview leaves out a household in the trash"
         accounts: 1,
         currencies: ["EUR"],
       }],
+      positions: 0,
+      accountsWithPositions: 0,
+      positionsByCurrency: [],
     })
   })
 })

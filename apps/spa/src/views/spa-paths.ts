@@ -59,6 +59,9 @@ export const SPA_ROUTES = {
   // Before the account's page, or "new" would be read as an account's id.
   "/accounts/new": { open: false, title: "AccountEditor.new" },
   "/accounts/:accountId": { open: false, title: "AccountEditor.title" },
+  // Before the position's page, or "new" would be read as a position's id.
+  "/accounts/:accountId/positions/new": { open: false, title: "PositionEditor.new" },
+  "/accounts/:accountId/positions/:positionId": { open: false, title: "PositionEditor.title" },
   "/transactions": { open: false, title: "Transactions.title" },
   // Before the transaction's page, or "new" would be read as a transaction's id.
   "/transactions/new": { open: false, title: "TransactionEditor.new" },

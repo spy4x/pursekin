@@ -116,6 +116,17 @@ function Body(
             sub={t.t(`AdminAccounts.valueUpdatesHint`)}
             tone="neutral"
           />
+          <Kpi
+            label={t.t(`AdminAccounts.positions`)}
+            value={NUMBER.format(overview.positions)}
+            tone="neutral"
+          />
+          <Kpi
+            label={t.t(`AdminAccounts.investmentAccounts`)}
+            value={NUMBER.format(overview.accountsWithPositions)}
+            sub={t.t(`AdminAccounts.investmentAccountsHint`)}
+            tone="neutral"
+          />
         </KpiGrid>
       </section>
       <div class="grid gap-4 lg:grid-cols-2">
@@ -136,6 +147,16 @@ function Body(
             count: row.accounts,
           }))}
           dataE2E="admin-accounts-currencies"
+        />
+        <CountCard
+          title={t.t(`AdminAccounts.positionsByCurrency`)}
+          rows={overview.positionsByCurrency.map((row) => ({
+            key: row.currency,
+            label: row.currency,
+            count: row.positions,
+          }))}
+          dataE2E="admin-accounts-position-currencies"
+          none={t.t(`AdminAccounts.noPositions`)}
         />
       </div>
       <Card data-e2e="admin-accounts-households">
@@ -175,10 +196,12 @@ function Body(
 
 /** A card of labels, each with its count, largest first as the server sent them. */
 function CountCard(
-  { title, rows, dataE2E }: {
+  { title, rows, dataE2E, none }: {
     title: string
     rows: { key: string; label: string; count: number }[]
     dataE2E: string
+    /** What an empty card says, when "No accounts yet" is not it. */
+    none?: string
   },
 ): JSX.Element {
   const t = useAdminText()
@@ -187,7 +210,7 @@ function CountCard(
       <CardHeader title={title} headingLevel={2} />
       <CardBody>
         {rows.length === 0
-          ? <p class="text-sm text-muted">{t.t(`AdminAccounts.none`)}</p>
+          ? <p class="text-sm text-muted">{none ?? t.t(`AdminAccounts.none`)}</p>
           : (
             <dl class="flex flex-col divide-y divide-subtle">
               {rows.map((row) => (
