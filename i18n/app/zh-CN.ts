@@ -420,6 +420,35 @@ export default {
   "ImportNotes.showRemoved": "显示已删除的笔记",
   "ImportNotes.goTo": "前往笔记",
   "ImportNotes.viewerTitle": "你不能在这里导入笔记",
+  "ImportPositions.title": "导入持仓",
+  "ImportPositions.fieldTicker": "股票代码",
+  "ImportPositions.fieldExchange": "交易所",
+  "ImportPositions.fieldQuantity": "数量",
+  "ImportPositions.fieldAverageCost": "平均成本",
+  "ImportPositions.submit": {
+    "other": "导入 {count} 条持仓",
+  },
+  "ImportPositions.committing": {
+    "other": "正在导入 {count} 条持仓…",
+  },
+  "ImportPositions.committingUncounted": "正在导入持仓…",
+  "ImportPositions.committed": {
+    "other": "已导入 {count} 条持仓",
+  },
+  "ImportPositions.undoTitle": {
+    "other": "删除此次导入的 {count} 条持仓？",
+  },
+  "ImportPositions.undoText": "它们会从账户中永久删除。导入后你修改过的持仓也会一并删除。",
+  "ImportPositions.undoConfirm": {
+    "other": "删除 {count} 条持仓",
+  },
+  "ImportPositions.undone": {
+    "other": "已删除 {count} 条持仓。",
+  },
+  "ImportPositions.goTo": "前往账户",
+  "ImportPositions.viewerTitle": "你不能在这里导入持仓",
+  "ImportPositions.noAccounts": "请先添加投资账户，再导入它的持仓。",
+  "ImportPositions.accountHint": "持有这些持仓的投资账户。",
   "ImportStatement.title": "导入银行对账单",
   "ImportStatement.fieldDate": "日期",
   "ImportStatement.fieldAmount": "金额",
@@ -3214,6 +3243,7 @@ export default {
   "Positions.emptyHint": "添加此账户持有的资产：股票代码、数量和买入价格。",
   "Positions.readOnly": "你可以查看持仓，只有编辑者能修改。",
   "Positions.averageCost": "平均成本 {price}",
+  "Positions.importCsv": "从 CSV 导入",
   "PositionEditor.title": "编辑持仓",
   "PositionEditor.new": "新持仓",
   "PositionEditor.loading": "正在加载持仓…",

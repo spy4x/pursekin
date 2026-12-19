@@ -462,6 +462,36 @@ export default {
   "ImportNotes.showRemoved": "削除したメモを表示",
   "ImportNotes.goTo": "メモへ移動",
   "ImportNotes.viewerTitle": "ここではメモをインポートできません",
+  "ImportPositions.title": "保有銘柄をインポート",
+  "ImportPositions.fieldTicker": "ティッカー",
+  "ImportPositions.fieldExchange": "取引所",
+  "ImportPositions.fieldQuantity": "数量",
+  "ImportPositions.fieldAverageCost": "平均取得単価",
+  "ImportPositions.submit": {
+    "other": "{count}件の保有銘柄をインポート",
+  },
+  "ImportPositions.committing": {
+    "other": "{count}件の保有銘柄をインポート中…",
+  },
+  "ImportPositions.committingUncounted": "保有銘柄をインポート中…",
+  "ImportPositions.committed": {
+    "other": "{count}件の保有銘柄をインポートしました",
+  },
+  "ImportPositions.undoTitle": {
+    "other": "このインポートの{count}件の保有銘柄を削除しますか？",
+  },
+  "ImportPositions.undoText":
+    "口座から完全に削除されます。インポート後に編集した保有銘柄も削除されます。",
+  "ImportPositions.undoConfirm": {
+    "other": "{count}件を削除",
+  },
+  "ImportPositions.undone": {
+    "other": "{count}件の保有銘柄を削除しました。",
+  },
+  "ImportPositions.goTo": "口座へ移動",
+  "ImportPositions.viewerTitle": "ここでは保有銘柄をインポートできません",
+  "ImportPositions.noAccounts": "先に投資口座を追加してから、保有銘柄をインポートしてください。",
+  "ImportPositions.accountHint": "これらの保有銘柄を持つ投資口座です。",
   "ImportStatement.title": "銀行の明細をインポート",
   "ImportStatement.fieldDate": "日付",
   "ImportStatement.fieldAmount": "金額",
@@ -3494,6 +3524,7 @@ export default {
     "この口座の保有銘柄を追加しましょう。ティッカー、数量、取得価格を入力します。",
   "Positions.readOnly": "保有銘柄は閲覧できます。変更できるのは編集者だけです。",
   "Positions.averageCost": "平均取得単価 {price}",
+  "Positions.importCsv": "CSVからインポート",
   "PositionEditor.title": "銘柄を編集",
   "PositionEditor.new": "新しい銘柄",
   "PositionEditor.loading": "銘柄を読み込み中…",

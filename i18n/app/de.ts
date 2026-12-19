@@ -522,6 +522,43 @@ export default {
   "ImportNotes.showRemoved": "Gelöschte Notizen anzeigen",
   "ImportNotes.goTo": "Zu den Notizen",
   "ImportNotes.viewerTitle": "Du kannst hier keine Notizen importieren",
+  "ImportPositions.title": "Positionen importieren",
+  "ImportPositions.fieldTicker": "Ticker",
+  "ImportPositions.fieldExchange": "Börse",
+  "ImportPositions.fieldQuantity": "Menge",
+  "ImportPositions.fieldAverageCost": "Ø Kaufkurs",
+  "ImportPositions.submit": {
+    "one": "{count} Position importieren",
+    "other": "{count} Positionen importieren",
+  },
+  "ImportPositions.committing": {
+    "one": "{count} Position wird importiert…",
+    "other": "{count} Positionen werden importiert…",
+  },
+  "ImportPositions.committingUncounted": "Die Positionen werden importiert…",
+  "ImportPositions.committed": {
+    "one": "{count} Position importiert",
+    "other": "{count} Positionen importiert",
+  },
+  "ImportPositions.undoTitle": {
+    "one": "Die Position aus diesem Import entfernen?",
+    "other": "Die {count} Positionen aus diesem Import entfernen?",
+  },
+  "ImportPositions.undoText":
+    "Sie werden endgültig aus dem Konto entfernt. Positionen, die du seit dem Import bearbeitet hast, werden ebenfalls entfernt.",
+  "ImportPositions.undoConfirm": {
+    "one": "{count} Position entfernen",
+    "other": "{count} Positionen entfernen",
+  },
+  "ImportPositions.undone": {
+    "one": "{count} Position entfernt.",
+    "other": "{count} Positionen entfernt.",
+  },
+  "ImportPositions.goTo": "Zum Konto",
+  "ImportPositions.viewerTitle": "Du kannst hier keine Positionen importieren",
+  "ImportPositions.noAccounts":
+    "Lege zuerst ein Anlagekonto an, dann kannst du seine Positionen importieren.",
+  "ImportPositions.accountHint": "Das Anlagekonto, das diese Positionen hält.",
   "ImportStatement.title": "Kontoauszug importieren",
   "ImportStatement.fieldDate": "Datum",
   "ImportStatement.fieldAmount": "Betrag",
@@ -3812,6 +3849,7 @@ export default {
     "Trage ein, was dieses Konto enthält: ein Kürzel, die Stückzahl und den Kaufpreis.",
   "Positions.readOnly": "Du kannst Positionen ansehen. Nur Bearbeiter können sie ändern.",
   "Positions.averageCost": "Ø Kaufkurs {price}",
+  "Positions.importCsv": "Aus CSV importieren",
   "PositionEditor.title": "Position bearbeiten",
   "PositionEditor.new": "Neue Position",
   "PositionEditor.loading": "Position wird geladen …",
