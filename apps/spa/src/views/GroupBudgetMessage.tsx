@@ -38,6 +38,7 @@ export function GroupBudgetMessage(
   const t = useAppText()
   const format = useFormat()
   const ours = store.groupId.value === groupId
+  useEffect(() => network.watch(), [])
   useEffect(() => {
     void store.open(groupId)
     return () => store.reset()

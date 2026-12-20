@@ -544,6 +544,40 @@ describe("GroupBudgetMessage", () => {
     expect(html).toContain(`data-e2e="budget-message-value">\u20689:00 PM\u2069<`)
     expect(html).toContain(`data-e2e="budget-message-change"`)
   })
+
+  it("shows the offline hint when the connection drops after the page loaded", async () => {
+    const window = new Window({ url: "http://app.localhost/" })
+    const own = { document: globalThis.document, window: globalThis.window }
+    Object.assign(globalThis, { document: window.document, window })
+    const root = window.document.createElement("div")
+    window.document.body.append(root)
+    const store = createBudgetMessageStore({
+      read: () => Promise.resolve({ hour: 21 }),
+      save: () => Promise.resolve({ hour: 21 }),
+    })
+    try {
+      await act(() =>
+        mountDom(
+          <FormatContext.Provider value={US}>
+            <GroupBudgetMessage groupId={known.id} store={store} />
+          </FormatContext.Provider>,
+          root as unknown as Element,
+        )
+      )
+      expect(root.querySelector("[data-e2e=budget-message-offline]")).toBeNull()
+      await act(() => {
+        window.dispatchEvent(new window.Event("offline"))
+      })
+      expect(root.querySelector("[data-e2e=budget-message-offline]")).not.toBeNull()
+    } finally {
+      await act(() => {
+        window.dispatchEvent(new window.Event("online"))
+      })
+      await act(() => mountDom(null, root as unknown as Element))
+      Object.assign(globalThis, own)
+      await window.happyDOM.close()
+    }
+  })
 })
 
 describe("saveBudgetMessageAndAnnounce", () => {
