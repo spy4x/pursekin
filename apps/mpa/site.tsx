@@ -635,6 +635,7 @@ function footerGroups(
         { label: t.t(`SiteNav.features`), href: href(`/features`) },
         { label: t.t(`SiteFooter.alternatives`), href: href(`/alternatives`) },
         // Written out: `audience-data.ts` reads the prices from a page that imports this file.
+        { label: t.t(`AudienceIndividuals.name`), href: href(`/for/individuals`) },
         { label: t.t(`AudienceExpats.name`), href: href(`/for/expats`) },
         { label: t.t(`AudienceCouples.name`), href: href(`/for/couples`) },
         { label: t.t(`AudienceFamilies.name`), href: href(`/for/families`) },

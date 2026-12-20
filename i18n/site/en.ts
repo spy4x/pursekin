@@ -1318,6 +1318,40 @@ export default {
   "AudiencePage.limits": "What Pursekin does not do",
   "AudiencePage.also": "Also for",
   "AudiencePage.listTitle": "Pursekin for your situation",
+  "AudienceIndividuals.name": "Individuals",
+  "AudienceIndividuals.title": "Personal budget app in several currencies",
+  "AudienceIndividuals.description":
+    "One person with accounts in several currencies? Pursekin keeps each account in its own currency and shows one total. Free on your own server.",
+  "AudienceIndividuals.h1": "A personal finance tracker for one person, in any mix of currencies",
+  "AudienceIndividuals.answer":
+    "You are one person with money in more than one account or currency, and no single balance shows where you stand. Pursekin keeps each account in its own currency, adds them up in your main currency and checks your spending against monthly limits.",
+  "AudienceIndividuals.how1":
+    "Create a household for yourself: you are its only member until you invite someone. Add an account for each place your money sits, each in its own currency.",
+  "AudienceIndividuals.how2":
+    "Add income and expenses as they happen, or import the file your bank exports. Repeating entries make the regular ones, such as rent, salary and subscriptions.",
+  "AudienceIndividuals.how3":
+    "Set a monthly limit on a category and watch what you have spent against it. Converted totals use a published daily rate, so they can differ a little from what your bank charged.",
+  "AudienceIndividuals.blockTitle": "Free on your own server",
+  "AudienceIndividuals.blockBody":
+    "You can run Pursekin on your own server with Docker Compose, free and with every feature. The Pursekin cloud is not open yet. You can try the demo first.",
+  "AudienceIndividuals.limit1":
+    "Connect to your bank: you add transactions yourself or import your bank's file.",
+  "AudienceIndividuals.limit2": "Give financial or tax advice.",
+  "AudienceIndividuals.q1": "Do I need a partner or a family to use Pursekin?",
+  "AudienceIndividuals.a1":
+    "No. A household can have one member. You invite others only if you want to.",
+  "AudienceIndividuals.q2": "Is Pursekin free for one person?",
+  "AudienceIndividuals.a2":
+    "Yes, on your own server: it is the same code, with every feature and no member limit. The Pursekin cloud is not open yet.",
+  "AudienceIndividuals.q3": "Can I import my bank statements into Pursekin?",
+  "AudienceIndividuals.a3":
+    "Yes. Import the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940. You check every row before it is saved.",
+  "AudienceIndividuals.q4": "Can I add my partner later?",
+  "AudienceIndividuals.a4":
+    "Yes. Invite them to your household with a link, and you both see the same accounts and budgets. Money you want to keep apart goes in a second household.",
+  "AudienceIndividuals.alt":
+    "Pursekin's budgets screen with sample data: Groceries over its limit, Rent close to its limit and Travel under its limit.",
+  "AudienceIndividuals.caption": "Sample data. The bar warns you from 80% of the limit.",
   "AudienceExpats.name": "Expats",
   "AudienceExpats.title": "Budget in two currencies when you live abroad",
   "AudienceExpats.description":

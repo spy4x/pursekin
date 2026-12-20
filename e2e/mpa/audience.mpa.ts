@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 
-const SLUGS = [`expats`, `couples`, `families`, `small-business`]
+const SLUGS = [`individuals`, `expats`, `couples`, `families`, `small-business`]
 
 /** Runs axe-core over the whole page and returns each violation's rule and the elements it hit. */
 async function violations(page: Page): Promise<string[]> {
