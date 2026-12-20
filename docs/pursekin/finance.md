@@ -8,23 +8,24 @@ enforces it, so change the code first and this page after.
 Notes, tags, blog, identity, groups, billing and the other folders under `libs/domain/` hold no
 finance rules and are left out. Tags matter here only because an entry can carry them.
 
-Every finance aggregate belongs to one household (a group). Every member reads it, and an editor or
-above writes it, as in [`assertCanWriteAccounts`](../../libs/domain/accounts/+lib.ts). An id from
-another household answers "not found", the same as an id that does not exist.
+Every finance aggregate belongs to one household (a group). Every member reads it, and by default
+an editor or above writes it, as in
+[`assertCanWriteAccounts`](../../libs/domain/accounts/+lib.ts). An id from another household
+answers "not found", the same as an id that does not exist.
 
 ## How they point at each other
 
-| Aggregate    | Points at                                     | By                          |
-| ------------ | --------------------------------------------- | --------------------------- |
-| accounts     | the household's main currency (money)         | `currency`                  |
-| categories   | its parent category                           | `parentId`                  |
-| transactions | one account, one category, parts' categories  | `accountId`, `categoryId`   |
-| transfers    | two accounts                                  | `fromAccountId`/`toAccountId` |
-| budgets      | one expense category, per month               | `categoryId`                |
-| goals        | nothing: its saved amount is typed by hand    |                             |
-| recurring    | one account and one category, as an entry does | `accountId`, `categoryId`   |
-| positions    | one investment account                        | `accountId`                 |
-| imports      | the records a file makes, by the file's kind | the kind's own ids          |
+| Aggregate    | Points at                                                | By                            |
+| ------------ | -------------------------------------------------------- | ----------------------------- |
+| accounts     | its own currency, an ISO 4217 code or a listed coin      | `currency`                    |
+| categories   | its parent category                                      | `parentId`                    |
+| transactions | one account, one category, parts' categories             | `accountId`, `categoryId`     |
+| transfers    | two accounts                                             | `fromAccountId`/`toAccountId` |
+| budgets      | one expense category, per month                          | `categoryId`                  |
+| goals        | its currency only: its saved amount is typed by hand     | `currency`                    |
+| recurring    | one account and one category, as an entry does           | `accountId`, `categoryId`     |
+| positions    | one investment account                                   | `accountId`                   |
+| imports      | the records a file makes, by the file's kind             | the kind's own ids            |
 
 An amount is always a whole number of the currency's smallest unit, and an archived account or
 category stays valid for the entries that already name it.
@@ -35,11 +36,14 @@ The level says what the device keeps ([the three levels](../offline-data.md#the-
 online only, offline-readable (the last list the server sent), or offline-writable (the list, and
 create, edit and delete, which are queued).
 
-| Level               | Aggregates                                                              |
-| ------------------- | ----------------------------------------------------------------------- |
-| 1. Online only      | imports, insights, the household total, the deleted entries and transfers |
+| Level               | Aggregates                                                                     |
+| ------------------- | ------------------------------------------------------------------------------ |
+| 1. Online only      | imports, insights, the Accounts screen's total, the deleted entries, transfers |
 | 2. Offline-readable | accounts, categories, budgets, goals, positions, recurring, household settings |
-| 3. Offline-writable | transactions, transfers                                                 |
+| 3. Offline-writable | transactions, transfers                                                        |
+
+The overview's balances card keeps a saved copy of the household total, so that copy is
+offline-readable.
 
 Each section below names the file that proves its level.
 
@@ -76,9 +80,12 @@ and named, never counted as zero or at a rate of one. A sum past the safe intege
 number. Assets and debts are split by the sign of each converted balance, never by account kind.
 
 - Rule: [`householdTotal`](../../libs/domain/accounts/+lib.ts).
-- Offline level 1: the total is not in `READ_KEYS`, and
+- Offline level 1 on the Accounts screen: the total is not in `READ_KEYS`, and
   [`household-total.ts`](../../apps/spa/src/state/household-total.ts) keeps it in memory only, so
   the card is left out when the read fails.
+- Offline level 2 on the overview: the balances card's answer carries the total and is saved as a
+  device copy under `READ_KEYS.overviewWidget` in
+  [`overview.ts`](../../apps/spa/src/state/overview.ts).
 
 ## Categories
 
@@ -113,8 +120,9 @@ entries. An entry keeps what was paid (`amount` in `currency`) next to what move
 
 - Points at: one account (`accountId`), one category (`categoryId`), each part's category, and its
   tags.
-- Offline level 3: [`transactions-collection.ts`](../../apps/spa/src/offline/transactions-collection.ts)
-  queues writes, and [`transactions-cache.ts`](../../apps/spa/src/offline/transactions-cache.ts)
+- Offline level 3:
+  [`transactions-collection.ts`](../../apps/spa/src/offline/transactions-collection.ts) queues
+  writes, and [`transactions-cache.ts`](../../apps/spa/src/offline/transactions-cache.ts)
   keeps the list. The deleted list is online only.
 
 Rules:
@@ -304,7 +312,8 @@ Rules:
 ## Insights
 
 [`libs/domain/insights`](../../libs/domain/insights/+lib.ts) derives the AI review from the
-household's own figures. It stores nothing of its own and holds no rule about an amount.
+household's own figures. It stores no review, only a monthly count of reviews per household for
+the monthly caps (the `ai_review_counts` table), and holds no rule about an amount.
 
 - Points at: categories, budgets, recurring rules and the ledger, read-only.
 - Offline level 1: no SPA store keeps a review.
