@@ -398,7 +398,7 @@ function SecurityPrices(
                       : `${holding.ticker} · ${holding.exchange}`}
                   </span>
                   <span class="text-xs">
-                    {t.t(`AdminRates.securitiesFailedAt`, { time: dates.at(holding.failedAt) })}
+                    {dates.at(holding.failedAt)}
                   </span>
                 </li>
               ))}

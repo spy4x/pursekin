@@ -2546,7 +2546,6 @@ export default {
   "AdminRates.securitiesNoClose": "Ninguno todavía",
   "AdminRates.securitiesFailed":
     "La última llamada falló para estas posiciones. Sus precios anteriores se mantienen hasta que una llamada funcione.",
-  "AdminRates.securitiesFailedAt": "Falló {time}",
   "AdminRates.securitiesFailedMore": {
     "one": "y {count} posición más",
     "many": "y {count} posiciones más",

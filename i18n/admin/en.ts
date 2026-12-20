@@ -2395,7 +2395,6 @@ export default {
   "AdminRates.securitiesNoClose": "None yet",
   "AdminRates.securitiesFailed":
     "The last call failed for these holdings. Their old prices stay until a call works.",
-  "AdminRates.securitiesFailedAt": "Failed {time}",
   "AdminRates.securitiesFailedMore": {
     "one": "and {count} more holding",
     "other": "and {count} more holdings",

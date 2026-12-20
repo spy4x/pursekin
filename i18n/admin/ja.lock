@@ -1791,7 +1791,6 @@ AdminRates.securitiesCalls	f761a1cf8b8c55d4
 AdminRates.securitiesCallsHint	1cdc31789981bd16
 AdminRates.securitiesCapped	5a468f21baaa10a3
 AdminRates.securitiesFailed	3bbe998fabf9be1c
-AdminRates.securitiesFailedAt	596fc74f1cce87ae
 AdminRates.securitiesFailedMore	b16c1a3ec935554c
 AdminRates.securitiesLastCall	b90d4f65dafd91c7
 AdminRates.securitiesLatestClose	1fadeddf56726fd1

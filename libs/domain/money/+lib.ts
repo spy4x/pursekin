@@ -482,8 +482,8 @@ export function readHouseholdSettings(value: unknown): HouseholdSettings | null 
 /**
  * The admin's Exchange rates page (`GET /api/admin/rates`): the daily job's last run, each
  * source's last fetch, the main currencies in use with no rate on the latest rate day, the paid
- * fallback's calls this month, the last 7 days, the coin prices and the security prices' job state. It names no household and
- * counts none.
+ * fallback's calls this month, the last 7 days, the coin prices and the security prices' job
+ * state. It names no household and counts none.
  */
 export interface AdminRatesSnapshot {
   /** The daily job's last finished run, or `null` before the first. */

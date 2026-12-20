@@ -2722,7 +2722,6 @@ export default {
   "AdminRates.securitiesLatestClose": "أحدث سعر إغلاق محفوظ",
   "AdminRates.securitiesNoClose": "لا يوجد بعد",
   "AdminRates.securitiesFailed": "فشل آخر طلب لهذه الحيازات. تبقى أسعارها القديمة إلى أن ينجح طلب.",
-  "AdminRates.securitiesFailedAt": "فشل {time}",
   "AdminRates.securitiesFailedMore": {
     "zero": "ولا حيازات أخرى",
     "one": "وحيازة أخرى",

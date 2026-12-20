@@ -2477,7 +2477,6 @@ export default {
   "AdminRates.securitiesNoClose": "Noch keiner",
   "AdminRates.securitiesFailed":
     "Der letzte Aufruf ist für diese Positionen fehlgeschlagen. Ihre alten Preise bleiben, bis ein Aufruf klappt.",
-  "AdminRates.securitiesFailedAt": "Fehlgeschlagen {time}",
   "AdminRates.securitiesFailedMore": {
     "one": "und {count} weitere Position",
     "other": "und {count} weitere Positionen",

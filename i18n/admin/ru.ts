@@ -2617,7 +2617,6 @@ export default {
   "AdminRates.securitiesNoClose": "Пока нет",
   "AdminRates.securitiesFailed":
     "Последний запрос по этим позициям не удался. Прежние цены сохраняются, пока запрос не пройдёт.",
-  "AdminRates.securitiesFailedAt": "Сбой {time}",
   "AdminRates.securitiesFailedMore": {
     "one": "и ещё {count} позиция",
     "few": "и ещё {count} позиции",

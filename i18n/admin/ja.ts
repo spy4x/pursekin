@@ -2323,7 +2323,6 @@ export default {
   "AdminRates.securitiesNoClose": "まだありません",
   "AdminRates.securitiesFailed":
     "次の銘柄は最後の呼び出しに失敗しました。呼び出しが成功するまで、以前の価格が残ります。",
-  "AdminRates.securitiesFailedAt": "{time}に失敗",
   "AdminRates.securitiesFailedMore": {
     "other": "ほか{count}銘柄",
   },

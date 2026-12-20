@@ -2536,7 +2536,6 @@ export default {
   "AdminRates.securitiesNoClose": "Nenhum ainda",
   "AdminRates.securitiesFailed":
     "A última chamada falhou para estas posições. Os preços antigos continuam até uma chamada funcionar.",
-  "AdminRates.securitiesFailedAt": "Falhou {time}",
   "AdminRates.securitiesFailedMore": {
     "one": "e mais {count} posição",
     "many": "e mais {count} posições",

@@ -2222,7 +2222,6 @@ export default {
   "AdminRates.securitiesLatestClose": "已保存的最新收盘价日期",
   "AdminRates.securitiesNoClose": "暂无",
   "AdminRates.securitiesFailed": "这些持仓最近一次调用失败。调用成功之前，会保留原有价格。",
-  "AdminRates.securitiesFailedAt": "失败于 {time}",
   "AdminRates.securitiesFailedMore": {
     "other": "另有 {count} 个持仓",
   },

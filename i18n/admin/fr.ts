@@ -2566,7 +2566,6 @@ export default {
   "AdminRates.securitiesNoClose": "Aucune pour l’instant",
   "AdminRates.securitiesFailed":
     "Le dernier appel a échoué pour ces positions. Leurs anciens prix restent jusqu’à ce qu’un appel aboutisse.",
-  "AdminRates.securitiesFailedAt": "Échec {time}",
   "AdminRates.securitiesFailedMore": {
     "one": "et {count} autre position",
     "many": "et {count} autres positions",

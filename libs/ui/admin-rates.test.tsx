@@ -428,8 +428,8 @@ describe("AdminRatesScreen", () => {
     await draw()
     const items = [...document.querySelectorAll(`${FAILED} li`)]
     expect(items.map((item) => item.textContent)).toEqual([
-      expect.stringMatching(/^BRK\.B · XNYSFailed Nov 12, 4:03 PM UTC$/),
-      expect.stringMatching(/^AAPLFailed Nov 11, 4:03 PM UTC$/),
+      expect.stringMatching(/^BRK\.B · XNYSNov 12, 4:03 PM UTC$/),
+      expect.stringMatching(/^AAPLNov 11, 4:03 PM UTC$/),
     ])
     expect(text(FAILED)).not.toContain("more holding")
   })
