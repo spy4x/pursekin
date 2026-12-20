@@ -24,6 +24,8 @@ export const READ_KEYS = {
   /** The signed-in member's own bill reminder in a household. */
   billReminder: (groupId: string) => `bill-reminder:${groupId}`,
   accounts: (groupId: string) => `accounts:${groupId}`,
+  /** The household's total in its base currency, as the server computed it. */
+  householdTotal: (groupId: string) => `household-total:${groupId}`,
   categories: (groupId: string) => `categories:${groupId}`,
   /** One month's bars of a household, `YYYY-MM`: each month keeps its own copy. */
   budgets: (groupId: string, month: string) => `budgets:${groupId}:${month}`,
