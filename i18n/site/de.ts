@@ -1379,7 +1379,7 @@ export default {
   "AudienceIndividuals.how2":
     "Trage Einnahmen und Ausgaben ein, sobald sie anfallen, oder importiere die Datei, die deine Bank exportiert. Wiederkehrende Buchungen erledigen die regelmäßigen, etwa Miete, Gehalt und Abos.",
   "AudienceIndividuals.how3":
-    "Lege für eine Kategorie ein Monatslimit fest und sieh, wie viel du dagegen ausgegeben hast. Umgerechnete Summen nutzen einen veröffentlichten Tageskurs und können daher etwas von dem abweichen, was deine Bank berechnet hat.",
+    "Lege für eine Kategorie ein Monatslimit fest und sieh, wie viel du davon schon ausgegeben hast. Umgerechnete Summen nutzen einen veröffentlichten Tageskurs und können daher etwas von dem abweichen, was deine Bank berechnet hat.",
   "AudienceIndividuals.blockTitle": "Kostenlos auf deinem eigenen Server",
   "AudienceIndividuals.blockBody":
     "Du kannst Pursekin mit Docker Compose auf deinem eigenen Server betreiben, kostenlos und mit allen Funktionen. Die Pursekin-Cloud ist noch nicht geöffnet. Probiere vorher die Demo aus.",

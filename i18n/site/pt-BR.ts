@@ -1381,7 +1381,8 @@ export default {
   "AudienceIndividuals.limit1":
     "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceIndividuals.limit2": "Dar conselhos financeiros ou fiscais.",
-  "AudienceIndividuals.q1": "Preciso de um parceiro ou de uma família para usar o Pursekin?",
+  "AudienceIndividuals.q1":
+    "Preciso de um parceiro, uma parceira ou uma família para usar o Pursekin?",
   "AudienceIndividuals.a1":
     "Não. Uma família pode ter um só membro. Você convida outras pessoas apenas se quiser.",
   "AudienceIndividuals.q2": "O Pursekin é grátis para uma pessoa só?",

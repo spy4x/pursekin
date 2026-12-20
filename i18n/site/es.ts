@@ -1400,7 +1400,7 @@ export default {
     "Sí. Importa el archivo que exporta tu banco: CSV, OFX, QFX, QIF, CAMT.053 o MT940. Revisas cada fila antes de guardarla.",
   "AudienceIndividuals.q4": "¿Puedo añadir a mi pareja más adelante?",
   "AudienceIndividuals.a4":
-    "Sí. Invítala a tu hogar con un enlace y los dos veréis las mismas cuentas y presupuestos. El dinero que quieras mantener aparte va en un segundo hogar.",
+    "Sí. Invítala a tu hogar con un enlace y tu pareja y tú verán las mismas cuentas y presupuestos. El dinero que quieras mantener aparte va en un segundo hogar.",
   "AudienceIndividuals.alt":
     "Pantalla de presupuestos de Pursekin con datos de ejemplo: Groceries por encima de su límite, Rent cerca de su límite y Travel por debajo de su límite.",
   "AudienceIndividuals.caption": "Datos de ejemplo. La barra te avisa a partir del 80% del límite.",
