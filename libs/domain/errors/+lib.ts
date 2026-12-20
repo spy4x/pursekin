@@ -35,7 +35,7 @@ import type { SubscriberTokenRefusal } from "@domain/subscribers"
 import type { TagErrorCode } from "@domain/tags"
 import type { AccountErrorCode } from "@domain/accounts"
 import type { CategoryErrorCode } from "@domain/categories"
-import type { TransactionErrorCode } from "@domain/transactions"
+import type { ClipErrorCode, TransactionErrorCode } from "@domain/transactions"
 import type { TransferErrorCode } from "@domain/transfers"
 import type { BudgetErrorCode } from "@domain/budgets"
 import type { GoalErrorCode } from "@domain/goals"
@@ -112,6 +112,7 @@ export type ErrorReason =
   | AccountErrorCode
   | CategoryErrorCode
   | TransactionErrorCode
+  | ClipErrorCode
   | TransferErrorCode
   | BudgetErrorCode
   | GoalErrorCode

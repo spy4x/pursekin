@@ -9,6 +9,7 @@
 
 export * from "./limits.ts"
 export * from "./statement-ai.ts"
+export * from "./clip.ts"
 export * from "./transaction.ts"
 export * from "./errors.ts"
 export * from "./schemas.ts"

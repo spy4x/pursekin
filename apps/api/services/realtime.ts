@@ -18,6 +18,7 @@ import { TagError, TagVersionConflictError } from "@domain/tags"
 import { AccountError, AccountVersionConflictError } from "@domain/accounts"
 import { CategoryError, CategoryVersionConflictError } from "@domain/categories"
 import {
+  ClipError,
   StatementAiError,
   TransactionError,
   TransactionVersionConflictError,
@@ -206,6 +207,11 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
       code: error.code,
     }, { reason: error.code, fields: error.fields })
   }
+  if (error instanceof ClipError) {
+    return new RealtimeRequestError(CLIP_ERROR_CODES[error.code], error.message, {
+      code: error.code,
+    }, { reason: error.code, fields: error.fields })
+  }
   if (error instanceof ImportError) {
     return new RealtimeRequestError(IMPORT_ERROR_CODES[error.code], error.message, {
       code: error.code,
@@ -357,6 +363,16 @@ const STATEMENT_AI_ERROR_CODES: Record<
   "bad_request" | "forbidden" | "conflict"
 > = {
   INVALID_REQUEST: "bad_request",
+  AI_UNAVAILABLE: "forbidden",
+  HOUSEHOLD_LIMIT: "forbidden",
+  SERVER_LIMIT: "forbidden",
+  PROVIDER_FAILED: "conflict",
+}
+
+/** The clip read's refusals, worded like the review's above for the same reasons. */
+const CLIP_ERROR_CODES: Record<ClipError["code"], "bad_request" | "forbidden" | "conflict"> = {
+  INVALID_REQUEST: "bad_request",
+  AI_OFF: "forbidden",
   AI_UNAVAILABLE: "forbidden",
   HOUSEHOLD_LIMIT: "forbidden",
   SERVER_LIMIT: "forbidden",

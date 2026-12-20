@@ -314,7 +314,13 @@ import { householdDependencies } from "./household-dependencies.ts"
 import { InsightsReviewQuery } from "@domain/insights"
 import { createInsightsReviewHandler } from "../features/insights/handlers.ts"
 import { insightsDependencies } from "./insights-dependencies.ts"
-import { StatementAiSampleQuery, StatementAiSendCommand } from "@domain/transactions"
+import {
+  ClipReadCommand,
+  StatementAiSampleQuery,
+  StatementAiSendCommand,
+} from "@domain/transactions"
+import { createClipReadHandler } from "../features/clips/handlers.ts"
+import { clipDependencies } from "./clip-dependencies.ts"
 import {
   createStatementAiSampleHandler,
   createStatementAiSendHandler,
@@ -498,6 +504,7 @@ commandBus.register(ImportCommitCommand, importCommitHandler)
 commandBus.register(ImportOptionsCommand, importOptionsHandler)
 commandBus.register(ImportUndoCommand, importUndoHandler)
 commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
+commandBus.register(ClipReadCommand, createClipReadHandler(clipDependencies))
 commandBus.register(ImportCancelCommand, importCancelHandler)
 queryBus.register(ImportGetQuery, importGetHandler)
 queryBus.register(ImportListQuery, importListHandler)
