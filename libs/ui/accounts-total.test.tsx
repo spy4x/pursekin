@@ -194,20 +194,20 @@ describe("the household total card", () => {
     await mount(<AccountsScreen {...screen} total={{ ...exact, priceDate: "2026-11-05" }} />)
 
     expect(text("[data-e2e=accounts-total-amount]")).toBe("about \u2068€12,345.67\u2069")
-    expect(text("[data-e2e=accounts-total-prices]")).toBe("Holding prices of 5 Nov 2026")
+    expect(text("[data-e2e=accounts-total-prices]")).toBe("Position prices of 5 Nov 2026")
     expect(count("[data-e2e=accounts-total-positions-left-out]")).toBe(0)
   })
 
   it("names how many holdings were left out for lack of a price or a rate", async () => {
     await mount(<AccountsScreen {...screen} total={{ ...exact, positionsLeftOut: 1 }} />)
     expect(text("[data-e2e=accounts-total-positions-left-out]")).toBe(
-      "Leaves out 1 holding: no price or exchange rate yet.",
+      "Leaves out 1 position: no price or exchange rate yet.",
     )
     await act(() => render(null, root!))
 
     await mount(<AccountsScreen {...screen} total={{ ...exact, positionsLeftOut: 2 }} />)
     expect(text("[data-e2e=accounts-total-positions-left-out]")).toBe(
-      "Leaves out 2 holdings: no price or exchange rate yet.",
+      "Leaves out 2 positions: no price or exchange rate yet.",
     )
     expect(count("[data-e2e=accounts-total-prices]")).toBe(0)
   })

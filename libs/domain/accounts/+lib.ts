@@ -722,7 +722,7 @@ export function householdTotal(
       else positionsLeftOut++
       continue
     }
-    // A price is in a fiat currency (`security_prices.currency` is three letters), never a coin.
+    // A price currency with no stored rate (a coin included) is left out and counted below.
     const rate = holding.currency === currency ? null : rates.get(holding.currency) ?? null
     const result = convertAmount(holding.value, holding.currency, currency, rate)
     if (result.ok) {

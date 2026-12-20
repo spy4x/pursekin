@@ -3025,7 +3025,7 @@ export default {
     "many": "Не учтено {count} счетов: для {currencies} пока нет курса.",
     "other": "Не учтено {count} счёта: для {currencies} пока нет курса.",
   },
-  "AccountsTotal.prices": "По ценам бумаг на {date}",
+  "AccountsTotal.prices": "По ценам позиций на {date}",
   "AccountsTotal.positionsLeftOut": {
     "one": "Не учтена {count} позиция: пока нет цены или курса.",
     "few": "Не учтены {count} позиции: пока нет цены или курса.",

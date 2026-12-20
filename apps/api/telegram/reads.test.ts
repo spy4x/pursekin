@@ -85,7 +85,7 @@ describe(`/balance in the Telegram bot`, () => {
     const reply = await bot.ask(`/balance`)
 
     expect(reply).toContain(`Net worth: about ${usd(10_000 + 5_000)}`)
-    expect(reply).toContain(`Holding prices of ${iso(`Nov 4, 2026`)}`)
+    expect(reply).toContain(`Position prices of ${iso(`Nov 4, 2026`)}`)
     expect(reply).toContain(EN.t(`AccountsTotal.positionsLeftOut`, { count: 1 }))
   })
 
