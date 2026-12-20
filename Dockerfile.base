@@ -21,6 +21,7 @@ RUN apk add --no-cache git curl bash libstdc++ libgcc vips-tools vips-heif libhe
 COPY deno.jsonc deno.lock package.json ./
 COPY apps/admin/deno.json ./apps/admin/deno.json
 COPY apps/api/deno.json ./apps/api/deno.json
+COPY apps/extension/deno.json ./apps/extension/deno.json
 COPY apps/mpa/deno.json ./apps/mpa/deno.json
 COPY apps/spa/deno.json ./apps/spa/deno.json
 COPY apps/worker/deno.json ./apps/worker/deno.json
