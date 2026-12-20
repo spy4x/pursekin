@@ -1,0 +1,7 @@
+@import "tailwindcss";
+/* As apps/spa/src/app.css: preactThemeCss() in vite.config.ts replaces the three library lines. */
+@import "@spy4x/preact-theme/tokens.css";
+@import "@spy4x/preact-theme/preset.css";
+@import "@spy4x/preact-theme/ink.css";
+@import "../../../libs/ui/sources.css";
+@import "../../../libs/ui/brand.css";
