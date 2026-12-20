@@ -125,7 +125,10 @@ Woodpecker no longer deploys (`.woodpecker/deploy.yml` is paused): CI gets no SS
 workstation. So the agent that merges deploys `main` by hand from a clean checkout of it: `deno task
 deploy`, then `deno task deploy infra/envs/.env.demo`. A merge is not done until both deploys
 finished without error and the push pipeline is green; a red deploy is fixed before the next merge.
-Release tags and images start with the rest of [#88](https://github.com/spy4x/pursekin/issues/88).
+A release (a `v*` tag on `main`, which publishes the images: [docs/releases.md](docs/releases.md))
+is cut with each monthly "What's new in Pursekin" post, and at once for a security fix. Self-hosters
+install the newest tag ([docs/pursekin/self-host.md](docs/pursekin/self-host.md)), so the guide's
+example tag moves with each release.
 
 The public demo runs at demo.pursekin.com on the same server as a project of its own,
 `pursekin-demo`, with its own database and its own env file, `infra/envs/.env.demo.age`, which
