@@ -36,11 +36,11 @@ The level says what the device keeps ([the three levels](../offline-data.md#the-
 online only, offline-readable (the last list the server sent), or offline-writable (the list, and
 create, edit and delete, which are queued).
 
-| Level               | Aggregates                                                                     |
-| ------------------- | ------------------------------------------------------------------------------ |
-| 1. Online only      | imports, insights, the Accounts screen's total, the deleted entries, transfers |
-| 2. Offline-readable | accounts, categories, budgets, goals, positions, recurring, household settings |
-| 3. Offline-writable | transactions, transfers                                                        |
+| Level               | Aggregates                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| 1. Online only      | imports, insights, the Accounts screen's total, the deleted entries and deleted transfers |
+| 2. Offline-readable | accounts, categories, budgets, goals, positions, recurring, household settings            |
+| 3. Offline-writable | transactions, transfers                                                                   |
 
 The overview's balances card keeps a saved copy of the household total, so that copy is
 offline-readable.
