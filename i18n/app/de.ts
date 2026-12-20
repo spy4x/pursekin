@@ -3585,6 +3585,8 @@ export default {
   "TransactionEditor.accountAmount": "Betrag in {currency}",
   "TransactionEditor.accountAmountHint":
     "Leer lassen, um zum Wechselkurs vom {date} umzurechnen. Gib ein, was dem Konto belastet wurde, um deinen eigenen Kurs zu nutzen.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Gib ein, was dem Konto in seiner Währung belastet wurde.",
   "TransactionEditor.convertedAt":
     "Umgerechnet zum Wechselkurs vom {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Dein eigener Kurs: 1 {currency} = {rate} {accountCurrency}.",
@@ -3911,4 +3913,37 @@ export default {
   "PositionToasts.savedTitle": "Position gespeichert",
   "PositionToasts.deletedTitle": "Position gelöscht",
   "PositionToasts.deleted": "{name} wurde gelöscht.",
+  "Clipper.connectTitle": "Mit Pursekin verbinden",
+  "Clipper.connectIntro":
+    "Speichere einen Kauf mit einem Klick von der Seite eines Shops. Der Clipper liest nur den sichtbaren Text der Seite, und nur, wenn du ihn anklickst.",
+  "Clipper.server": "Server",
+  "Clipper.serverHint": "Ändere ihn nur, wenn du Pursekin selbst betreibst.",
+  "Clipper.token": "API-Token",
+  "Clipper.tokenHint":
+    "Erstelle eines in Pursekin unter Profil, API-Tokens, mit dem Zugriff Lesen und schreiben.",
+  "Clipper.group": "Haushalt",
+  "Clipper.groupHint":
+    "Öffne deinen Haushalt in Pursekin und füge hier seine Adresse oder seine ID ein.",
+  "Clipper.connecting": "Wird verbunden…",
+  "Clipper.connect": "Verbinden",
+  "Clipper.serverInvalid": "Gib die https-Adresse des Servers ein, etwa https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Füge dein API-Token ein.",
+  "Clipper.groupInvalid": "Füge die Adresse deines Haushalts aus Pursekin oder seine ID ein.",
+  "Clipper.unreachable":
+    "Der Server ist nicht erreichbar. Prüfe seine Adresse und deine Verbindung und versuche es erneut.",
+  "Clipper.permissionDenied": "Der Clipper braucht deine Erlaubnis, um diesen Server zu erreichen.",
+  "Clipper.readOnly":
+    "Dieses Token darf nur lesen. Erstelle eines mit dem Zugriff Lesen und schreiben.",
+  "Clipper.wrongGroup": "Dieses Token wurde für einen anderen Haushalt erstellt.",
+  "Clipper.problemTitle": "Dein Haushalt lässt sich nicht öffnen",
+  "Clipper.retry": "Erneut versuchen",
+  "Clipper.readNotice": "Aus dieser Seite ausgefüllt. Prüfe es, dann speichere.",
+  "Clipper.nothingNotice": "Auf dieser Seite wurde kein Kauf gefunden. Gib ihn selbst ein.",
+  "Clipper.readFailed": "Diese Seite ließ sich nicht lesen. Gib den Kauf selbst ein.",
+  "Clipper.pageBlocked": "Diese Seite kann nicht gelesen werden. Gib den Kauf selbst ein.",
+  "Clipper.savedTitle": "Gespeichert",
+  "Clipper.saved": "Die Buchung wurde deinem Haushalt hinzugefügt.",
+  "Clipper.open": "In Pursekin öffnen",
+  "Clipper.connectedTo": "Verbunden mit {host}",
+  "Clipper.disconnect": "Trennen",
 } satisfies Catalog

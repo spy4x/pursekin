@@ -3861,6 +3861,7 @@ export default {
   "TransactionEditor.accountAmount": "Сумма в {currency}",
   "TransactionEditor.accountAmountHint":
     "Оставьте пустым, чтобы пересчитать по курсу на {date}, или введите, сколько списано со счёта, чтобы указать свой курс.",
+  "TransactionEditor.accountAmountRequiredHint": "Введите, сколько списано со счёта в его валюте.",
   "TransactionEditor.convertedAt":
     "Пересчитано по курсу на {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Ваш курс: 1 {currency} = {rate} {accountCurrency}.",
@@ -4188,4 +4189,35 @@ export default {
   "PositionToasts.savedTitle": "Позиция сохранена",
   "PositionToasts.deletedTitle": "Позиция удалена",
   "PositionToasts.deleted": "Позиция {name} удалена.",
+  "Clipper.connectTitle": "Подключение к Pursekin",
+  "Clipper.connectIntro":
+    "Сохраняйте покупку со страницы магазина в один клик. Clipper читает только видимый текст страницы и только когда вы нажимаете на него.",
+  "Clipper.server": "Сервер",
+  "Clipper.serverHint": "Меняйте, только если Pursekin работает на вашем сервере.",
+  "Clipper.token": "API-токен",
+  "Clipper.tokenHint":
+    "Создайте его в Pursekin: «Профиль», «API-токены», с доступом «Чтение и запись».",
+  "Clipper.group": "Семья",
+  "Clipper.groupHint": "Откройте свою семью в Pursekin и вставьте сюда её адрес или идентификатор.",
+  "Clipper.connecting": "Подключение…",
+  "Clipper.connect": "Подключить",
+  "Clipper.serverInvalid": "Введите https-адрес сервера, например https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Вставьте свой API-токен.",
+  "Clipper.groupInvalid": "Вставьте адрес своей семьи из Pursekin или её идентификатор.",
+  "Clipper.unreachable":
+    "Не удаётся связаться с сервером. Проверьте адрес и подключение, затем повторите.",
+  "Clipper.permissionDenied": "Clipper нужно ваше разрешение, чтобы обращаться к этому серверу.",
+  "Clipper.readOnly": "Этот токен только для чтения. Создайте токен с доступом «Чтение и запись».",
+  "Clipper.wrongGroup": "Этот токен создан для другой семьи.",
+  "Clipper.problemTitle": "Не удаётся открыть семью",
+  "Clipper.retry": "Повторить",
+  "Clipper.readNotice": "Заполнено по этой странице. Проверьте и сохраните.",
+  "Clipper.nothingNotice": "На этой странице не найдена покупка. Введите её сами.",
+  "Clipper.readFailed": "Не удалось прочитать страницу. Введите покупку сами.",
+  "Clipper.pageBlocked": "Эту страницу нельзя прочитать. Введите покупку сами.",
+  "Clipper.savedTitle": "Сохранено",
+  "Clipper.saved": "Операция добавлена в вашу семью.",
+  "Clipper.open": "Открыть в Pursekin",
+  "Clipper.connectedTo": "Подключено к {host}",
+  "Clipper.disconnect": "Отключить",
 } satisfies Catalog

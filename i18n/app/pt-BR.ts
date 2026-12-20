@@ -3692,6 +3692,8 @@ export default {
   "TransactionEditor.accountAmount": "Valor em {currency}",
   "TransactionEditor.accountAmountHint":
     "Deixe vazio para converter pela cotação de {date}. Digite o que foi cobrado na conta para usar sua própria cotação.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Digite o que foi cobrado na conta, na moeda dela.",
   "TransactionEditor.convertedAt":
     "Convertido pela cotação de {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Sua própria cotação: 1 {currency} = {rate} {accountCurrency}.",
@@ -4011,4 +4013,36 @@ export default {
   "PositionToasts.savedTitle": "Posição salva",
   "PositionToasts.deletedTitle": "Posição excluída",
   "PositionToasts.deleted": "{name} foi excluída.",
+  "Clipper.connectTitle": "Conectar ao Pursekin",
+  "Clipper.connectIntro":
+    "Salve uma compra da página de uma loja com um clique. O Clipper lê só o texto visível da página, e só quando você clica nele.",
+  "Clipper.server": "Servidor",
+  "Clipper.serverHint": "Mude só se você hospeda o Pursekin por conta própria.",
+  "Clipper.token": "Token de API",
+  "Clipper.tokenHint":
+    "Crie um no Pursekin em Perfil, Tokens de API, com acesso de Leitura e escrita.",
+  "Clipper.group": "Família",
+  "Clipper.groupHint":
+    "Abra sua família no Pursekin e cole aqui o endereço dela, ou o identificador.",
+  "Clipper.connecting": "Conectando…",
+  "Clipper.connect": "Conectar",
+  "Clipper.serverInvalid": "Digite o endereço https do servidor, como https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Cole seu token de API.",
+  "Clipper.groupInvalid": "Cole o endereço da sua família no Pursekin, ou o identificador.",
+  "Clipper.unreachable":
+    "Não foi possível acessar o servidor. Confira o endereço e sua conexão e tente de novo.",
+  "Clipper.permissionDenied": "O Clipper precisa da sua permissão para acessar este servidor.",
+  "Clipper.readOnly": "Este token só permite leitura. Crie um com acesso de Leitura e escrita.",
+  "Clipper.wrongGroup": "Este token foi criado para outra família.",
+  "Clipper.problemTitle": "Não foi possível abrir sua família",
+  "Clipper.retry": "Tentar de novo",
+  "Clipper.readNotice": "Preenchido a partir desta página. Confira e salve.",
+  "Clipper.nothingNotice": "Nenhuma compra encontrada nesta página. Digite-a você mesmo.",
+  "Clipper.readFailed": "Não foi possível ler esta página. Digite a compra você mesmo.",
+  "Clipper.pageBlocked": "Esta página não pode ser lida. Digite a compra você mesmo.",
+  "Clipper.savedTitle": "Salvo",
+  "Clipper.saved": "O lançamento foi adicionado à sua família.",
+  "Clipper.open": "Abrir no Pursekin",
+  "Clipper.connectedTo": "Conectado a {host}",
+  "Clipper.disconnect": "Desconectar",
 } satisfies Catalog

@@ -3273,6 +3273,8 @@ export default {
   "TransactionEditor.accountAmount": "{currency}での金額",
   "TransactionEditor.accountAmountHint":
     "空欄のままにすると{date}の為替レートで換算します。自分のレートを使うには、口座から引き落とされた金額を入力してください。",
+  "TransactionEditor.accountAmountRequiredHint":
+    "口座から引き落とされた金額を、口座の通貨で入力してください。",
   "TransactionEditor.convertedAt":
     "{date}の為替レートで換算：1 {currency} = {rate} {accountCurrency}。",
   "TransactionEditor.ownRate": "自分のレート：1 {currency} = {rate} {accountCurrency}。",
@@ -3579,4 +3581,37 @@ export default {
   "PositionToasts.savedTitle": "銘柄を保存しました",
   "PositionToasts.deletedTitle": "銘柄を削除しました",
   "PositionToasts.deleted": "{name} を削除しました。",
+  "Clipper.connectTitle": "Pursekin に接続",
+  "Clipper.connectIntro":
+    "ショップのページから購入をワンクリックで保存できます。Clipper が読むのはページに表示されているテキストだけで、読むのはクリックしたときだけです。",
+  "Clipper.server": "サーバー",
+  "Clipper.serverHint": "Pursekin を自分で運用している場合だけ変更してください。",
+  "Clipper.token": "APIトークン",
+  "Clipper.tokenHint":
+    "Pursekin の「プロフィール」→「APIトークン」で、「読み書き」の権限を付けて作成してください。",
+  "Clipper.group": "世帯",
+  "Clipper.groupHint": "Pursekin で世帯を開き、そのアドレスか ID をここに貼り付けてください。",
+  "Clipper.connecting": "接続中…",
+  "Clipper.connect": "接続",
+  "Clipper.serverInvalid":
+    "サーバーの https アドレスを入力してください（例: https://app.pursekin.com）。",
+  "Clipper.tokenRequired": "APIトークンを貼り付けてください。",
+  "Clipper.groupInvalid": "Pursekin の世帯のアドレスか ID を貼り付けてください。",
+  "Clipper.unreachable":
+    "サーバーに接続できません。アドレスとネットワーク接続を確認して、再試行してください。",
+  "Clipper.permissionDenied": "このサーバーに接続するには、Clipper への許可が必要です。",
+  "Clipper.readOnly":
+    "このトークンは読み取り専用です。「読み書き」の権限を付けたトークンを作成してください。",
+  "Clipper.wrongGroup": "このトークンは別の世帯用に作成されています。",
+  "Clipper.problemTitle": "世帯を開けません",
+  "Clipper.retry": "再試行",
+  "Clipper.readNotice": "このページから入力しました。確認してから保存してください。",
+  "Clipper.nothingNotice": "このページに購入が見つかりません。自分で入力してください。",
+  "Clipper.readFailed": "このページを読み取れませんでした。購入を自分で入力してください。",
+  "Clipper.pageBlocked": "このページは読み取れません。購入を自分で入力してください。",
+  "Clipper.savedTitle": "保存しました",
+  "Clipper.saved": "取引を世帯に追加しました。",
+  "Clipper.open": "Pursekin で開く",
+  "Clipper.connectedTo": "{host} に接続中",
+  "Clipper.disconnect": "接続を解除",
 } satisfies Catalog

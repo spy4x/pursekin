@@ -3394,6 +3394,8 @@ export default {
   "TransactionEditor.accountAmount": "Amount in {currency}",
   "TransactionEditor.accountAmountHint":
     "Leave it empty to convert at the rate of {date}. Type what the account was charged to use your own rate.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Type what the account was charged in its currency.",
   "TransactionEditor.convertedAt":
     "Converted at the rate of {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Your own rate: 1 {currency} = {rate} {accountCurrency}.",
@@ -3705,4 +3707,35 @@ export default {
   "PositionToasts.savedTitle": "Position saved",
   "PositionToasts.deletedTitle": "Position deleted",
   "PositionToasts.deleted": "{name} was deleted.",
+  "Clipper.connectTitle": "Connect to Pursekin",
+  "Clipper.connectIntro":
+    "Save a purchase from a shop's page in one click. The Clipper reads only the page's visible text, and only when you click it.",
+  "Clipper.server": "Server",
+  "Clipper.serverHint": "Change it only if you run Pursekin yourself.",
+  "Clipper.token": "API token",
+  "Clipper.tokenHint":
+    "Create one in Pursekin under Profile, API tokens, with Read and write access.",
+  "Clipper.group": "Household",
+  "Clipper.groupHint": "Open your household in Pursekin and paste its address here, or its id.",
+  "Clipper.connecting": "Connecting…",
+  "Clipper.connect": "Connect",
+  "Clipper.serverInvalid": "Enter the server's https address, like https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Paste your API token.",
+  "Clipper.groupInvalid": "Paste your household's address from Pursekin, or its id.",
+  "Clipper.unreachable":
+    "Can't reach the server. Check its address and your connection, then try again.",
+  "Clipper.permissionDenied": "The Clipper needs your permission to reach this server.",
+  "Clipper.readOnly": "This token can only read. Create one with Read and write access.",
+  "Clipper.wrongGroup": "This token was made for another household.",
+  "Clipper.problemTitle": "Can't open your household",
+  "Clipper.retry": "Try again",
+  "Clipper.readNotice": "Filled in from this page. Check it, then save.",
+  "Clipper.nothingNotice": "No purchase found on this page. Enter it yourself.",
+  "Clipper.readFailed": "Couldn't read this page. Enter the purchase yourself.",
+  "Clipper.pageBlocked": "This page can't be read. Enter the purchase yourself.",
+  "Clipper.savedTitle": "Saved",
+  "Clipper.saved": "The entry was added to your household.",
+  "Clipper.open": "Open in Pursekin",
+  "Clipper.connectedTo": "Connected to {host}",
+  "Clipper.disconnect": "Disconnect",
 } satisfies Catalog

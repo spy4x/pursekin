@@ -3720,6 +3720,8 @@ export default {
   "TransactionEditor.accountAmount": "Importe en {currency}",
   "TransactionEditor.accountAmountHint":
     "Déjalo vacío para convertir al tipo de cambio del {date}. Escribe lo que se cargó en la cuenta para usar tu propio tipo.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Escribe lo que se cargó en la cuenta, en su moneda.",
   "TransactionEditor.convertedAt":
     "Convertido al tipo de cambio del {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Tu propio tipo: 1 {currency} = {rate} {accountCurrency}.",
@@ -4038,4 +4040,36 @@ export default {
   "PositionToasts.savedTitle": "Posición guardada",
   "PositionToasts.deletedTitle": "Posición eliminada",
   "PositionToasts.deleted": "Se eliminó {name}.",
+  "Clipper.connectTitle": "Conectar con Pursekin",
+  "Clipper.connectIntro":
+    "Guarda una compra desde la página de una tienda con un clic. Clipper solo lee el texto visible de la página, y solo cuando haces clic en él.",
+  "Clipper.server": "Servidor",
+  "Clipper.serverHint": "Cámbialo solo si alojas Pursekin por tu cuenta.",
+  "Clipper.token": "Token de API",
+  "Clipper.tokenHint":
+    "Créalo en Pursekin, en Perfil, Tokens de API, con acceso de Lectura y escritura.",
+  "Clipper.group": "Hogar",
+  "Clipper.groupHint": "Abre tu hogar en Pursekin y pega aquí su dirección o su identificador.",
+  "Clipper.connecting": "Conectando…",
+  "Clipper.connect": "Conectar",
+  "Clipper.serverInvalid":
+    "Escribe la dirección https del servidor, como https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Pega tu token de API.",
+  "Clipper.groupInvalid": "Pega la dirección de tu hogar en Pursekin, o su identificador.",
+  "Clipper.unreachable":
+    "No se puede conectar con el servidor. Revisa la dirección y tu conexión, y vuelve a intentarlo.",
+  "Clipper.permissionDenied": "Clipper necesita tu permiso para conectarse a este servidor.",
+  "Clipper.readOnly": "Este token solo permite leer. Crea uno con acceso de Lectura y escritura.",
+  "Clipper.wrongGroup": "Este token se creó para otro hogar.",
+  "Clipper.problemTitle": "No se puede abrir tu hogar",
+  "Clipper.retry": "Reintentar",
+  "Clipper.readNotice": "Completado a partir de esta página. Revísalo y guárdalo.",
+  "Clipper.nothingNotice": "No se encontró ninguna compra en esta página. Introdúcela tú.",
+  "Clipper.readFailed": "No se pudo leer esta página. Introduce la compra tú.",
+  "Clipper.pageBlocked": "Esta página no se puede leer. Introduce la compra tú.",
+  "Clipper.savedTitle": "Guardado",
+  "Clipper.saved": "El movimiento se añadió a tu hogar.",
+  "Clipper.open": "Abrir en Pursekin",
+  "Clipper.connectedTo": "Conectado a {host}",
+  "Clipper.disconnect": "Desconectar",
 } satisfies Catalog

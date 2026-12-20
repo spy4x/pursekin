@@ -114,6 +114,10 @@ export interface TransactionEditorScreenProps {
   recentCurrencies?: readonly string[]
   /** The device has no network: the write waits in the queue. */
   offline?: boolean
+  /** A notice above the form, such as where its prefilled values came from. */
+  notice?: ComponentChildren
+  /** No rate converts the amount where this form saves: a foreign amount needs the account's. */
+  accountAmountRequired?: boolean
   /** The field that takes focus when the page opens instead of the amount: the one to fix. */
   focusField?: "account" | "category" | null
   /**
@@ -285,6 +289,8 @@ function Editor(props: Shown): JSX.Element {
       accountCurrency: accountCurrency!,
       rate: rateText(value.amount, value.currency!, value.accountAmount, accountCurrency!, locale),
     })
+    : props.accountAmountRequired
+    ? t.t(`TransactionEditor.accountAmountRequiredHint`)
     : saved && transaction.queued && transaction.converted
     ? t.t(`Transactions.convertLater`)
     : saved && transaction.converted && transaction.accountAmount !== 0
@@ -341,6 +347,7 @@ function Editor(props: Shown): JSX.Element {
           </Notice>
         </div>
       )}
+      {props.notice}
       <ScreenForm
         pending={saving}
         onSubmit={() => {
@@ -430,6 +437,7 @@ function Editor(props: Shown): JSX.Element {
                   label={t.t(`TransactionEditor.accountAmount`, { currency: accountCurrency! })}
                   error={noRateText ?? messageText(t, errors.accountAmount)}
                   hint={accountAmountHint}
+                  required={props.accountAmountRequired}
                 >
                   {(wiring) => (
                     <MoneyInput
@@ -443,7 +451,7 @@ function Editor(props: Shown): JSX.Element {
                       decimals={amountDecimals(accountCurrency!)}
                       min={0}
                       max={TRANSACTION_AMOUNT_MAX}
-                      required={errors.noRate}
+                      required={errors.noRate || props.accountAmountRequired}
                       invalidMessage={t.t(`AccountEditor.amountInvalid`)}
                       tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                       rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}

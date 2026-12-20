@@ -3813,6 +3813,8 @@ export default {
   "TransactionEditor.accountAmount": "Montant en {currency}",
   "TransactionEditor.accountAmountHint":
     "Laissez vide pour convertir au taux de change du {date}. Saisissez ce qui a été débité du compte pour utiliser votre propre taux.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Saisissez ce qui a été débité du compte, dans sa devise.",
   "TransactionEditor.convertedAt":
     "Converti au taux de change du {date} : 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Votre propre taux : 1 {currency} = {rate} {accountCurrency}.",
@@ -4138,4 +4140,38 @@ export default {
   "PositionToasts.savedTitle": "Position enregistrée",
   "PositionToasts.deletedTitle": "Position supprimée",
   "PositionToasts.deleted": "{name} a été supprimée.",
+  "Clipper.connectTitle": "Se connecter à Pursekin",
+  "Clipper.connectIntro":
+    "Enregistrez un achat depuis la page d’une boutique en un clic. Le Clipper ne lit que le texte visible de la page, et seulement quand vous cliquez dessus.",
+  "Clipper.server": "Serveur",
+  "Clipper.serverHint": "Ne le changez que si vous hébergez Pursekin vous-même.",
+  "Clipper.token": "Jeton d’API",
+  "Clipper.tokenHint":
+    "Créez-en un dans Pursekin, sous Profil, Jetons d’API, avec l’accès Lecture et écriture.",
+  "Clipper.group": "Foyer",
+  "Clipper.groupHint":
+    "Ouvrez votre foyer dans Pursekin et collez ici son adresse, ou son identifiant.",
+  "Clipper.connecting": "Connexion…",
+  "Clipper.connect": "Se connecter",
+  "Clipper.serverInvalid":
+    "Saisissez l’adresse https du serveur, par exemple https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Collez votre jeton d’API.",
+  "Clipper.groupInvalid": "Collez l’adresse de votre foyer dans Pursekin, ou son identifiant.",
+  "Clipper.unreachable":
+    "Impossible de joindre le serveur. Vérifiez son adresse et votre connexion, puis réessayez.",
+  "Clipper.permissionDenied": "Le Clipper a besoin de votre autorisation pour joindre ce serveur.",
+  "Clipper.readOnly":
+    "Ce jeton permet seulement la lecture. Créez-en un avec l’accès Lecture et écriture.",
+  "Clipper.wrongGroup": "Ce jeton a été créé pour un autre foyer.",
+  "Clipper.problemTitle": "Impossible d’ouvrir votre foyer",
+  "Clipper.retry": "Réessayer",
+  "Clipper.readNotice": "Rempli à partir de cette page. Vérifiez, puis enregistrez.",
+  "Clipper.nothingNotice": "Aucun achat trouvé sur cette page. Saisissez-le vous-même.",
+  "Clipper.readFailed": "Impossible de lire cette page. Saisissez l’achat vous-même.",
+  "Clipper.pageBlocked": "Cette page ne peut pas être lue. Saisissez l’achat vous-même.",
+  "Clipper.savedTitle": "Enregistré",
+  "Clipper.saved": "L’opération a été ajoutée à votre foyer.",
+  "Clipper.open": "Ouvrir dans Pursekin",
+  "Clipper.connectedTo": "Connecté à {host}",
+  "Clipper.disconnect": "Se déconnecter",
 } satisfies Catalog
