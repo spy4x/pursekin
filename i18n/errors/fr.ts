@@ -218,11 +218,12 @@ export default {
   "Reason.REVISION_NOT_FOUND": "Cette version précédente n’existe plus.",
   "Reason.PROVIDER_ERROR": "Le prestataire de paiement n’a pas répondu. Réessayez.",
   "Reason.AI_UNAVAILABLE": "Ce serveur n’a pas de fournisseur d’IA : il ne peut pas lire un achat.",
-  "Reason.AI_OFF": "L’IA est désactivée pour votre foyer. Activez-la dans les paramètres du foyer.",
+  "Reason.AI_OFF":
+    "L’IA est désactivée pour votre foyer. Un administrateur ou le propriétaire peut l’activer dans les paramètres du foyer.",
   "Reason.HOUSEHOLD_LIMIT":
-    "Votre foyer a utilisé toutes ses lectures d’IA de ce mois. Réessayez le mois prochain.",
+    "Votre foyer a utilisé toutes ses lectures d’achats de ce mois. Réessayez le mois prochain.",
   "Reason.SERVER_LIMIT":
-    "Ce serveur a utilisé toutes ses lectures d’IA de ce mois. Réessayez le mois prochain.",
+    "Ce serveur a utilisé toutes ses lectures d’achats de ce mois. Réessayez le mois prochain.",
   "Reason.PROVIDER_FAILED":
     "Le fournisseur d’IA n’a pas répondu. La lecture compte quand même dans la limite de ce mois. Réessayez.",
   "Reason.REQUEST_ORIGIN_INVALID":

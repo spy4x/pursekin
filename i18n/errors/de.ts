@@ -216,13 +216,13 @@ export default {
   "Reason.AI_UNAVAILABLE":
     "Dieser Server hat keinen KI-Anbieter und kann deshalb keinen Einkauf auslesen.",
   "Reason.AI_OFF":
-    "KI ist für deinen Haushalt ausgeschaltet. Schalte sie in den Einstellungen des Haushalts ein.",
+    "KI ist für deinen Haushalt ausgeschaltet. Ein Admin oder der Inhaber kann sie in den Einstellungen des Haushalts einschalten.",
   "Reason.HOUSEHOLD_LIMIT":
-    "Dein Haushalt hat die KI-Auswertungen dieses Monats aufgebraucht. Versuche es im nächsten Monat noch einmal.",
+    "Dein Haushalt hat seine Lesevorgänge für Einkäufe in diesem Monat aufgebraucht. Versuche es im nächsten Monat noch einmal.",
   "Reason.SERVER_LIMIT":
-    "Dieser Server hat die KI-Auswertungen dieses Monats aufgebraucht. Versuche es im nächsten Monat noch einmal.",
+    "Dieser Server hat seine Lesevorgänge für Einkäufe in diesem Monat aufgebraucht. Versuche es im nächsten Monat noch einmal.",
   "Reason.PROVIDER_FAILED":
-    "Der KI-Anbieter hat nicht geantwortet. Die Auswertung zählt trotzdem zum Limit dieses Monats. Versuche es noch einmal.",
+    "Der KI-Anbieter hat nicht geantwortet. Der Lesevorgang zählt trotzdem zum Limit dieses Monats. Versuche es noch einmal.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "Wir konnten nicht prüfen, woher diese Anfrage kommt. Lade die Seite neu und versuche es noch einmal.",
   "Reason.ROLE_INSUFFICIENT": "Mit deiner Rolle in dieser Gruppe geht das nicht.",

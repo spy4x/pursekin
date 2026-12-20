@@ -208,11 +208,12 @@ export default {
   "Reason.PROVIDER_ERROR": "O provedor de pagamento não respondeu. Tente de novo.",
   "Reason.AI_UNAVAILABLE":
     "Este servidor não tem provedor de IA, então não consegue ler uma compra.",
-  "Reason.AI_OFF": "A IA está desativada para a sua família. Ative-a nas configurações da família.",
+  "Reason.AI_OFF":
+    "A IA está desativada para a sua família. Um administrador ou o dono pode ativá-la nas configurações da família.",
   "Reason.HOUSEHOLD_LIMIT":
-    "Sua família já usou as leituras de IA deste mês. Tente de novo no mês que vem.",
+    "Sua família já usou as leituras de compras deste mês. Tente de novo no mês que vem.",
   "Reason.SERVER_LIMIT":
-    "Este servidor já usou as leituras de IA deste mês. Tente de novo no mês que vem.",
+    "Este servidor já usou as leituras de compras deste mês. Tente de novo no mês que vem.",
   "Reason.PROVIDER_FAILED":
     "O provedor de IA não respondeu. A leitura ainda conta no limite deste mês. Tente de novo.",
   "Reason.REQUEST_ORIGIN_INVALID":

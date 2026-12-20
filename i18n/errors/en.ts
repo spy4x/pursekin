@@ -212,10 +212,12 @@ export default {
   "Reason.REVISION_NOT_FOUND": "This earlier version no longer exists.",
   "Reason.PROVIDER_ERROR": "The payment provider didn't respond. Try again.",
   "Reason.AI_UNAVAILABLE": "This server has no AI provider, so it can't read a purchase.",
-  "Reason.AI_OFF": "AI is off for your household. Turn it on in the household's settings.",
+  "Reason.AI_OFF":
+    "AI is off for your household. An admin or the owner can turn it on in the household's settings.",
   "Reason.HOUSEHOLD_LIMIT":
-    "Your household has used its AI reads for this month. Try again next month.",
-  "Reason.SERVER_LIMIT": "This server has used its AI reads for this month. Try again next month.",
+    "Your household has used its purchase reads for this month. Try again next month.",
+  "Reason.SERVER_LIMIT":
+    "This server has used its purchase reads for this month. Try again next month.",
   "Reason.PROVIDER_FAILED":
     "The AI provider didn't respond. The read still counts toward this month's limit. Try again.",
   "Reason.REQUEST_ORIGIN_INVALID":
