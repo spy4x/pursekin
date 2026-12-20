@@ -1,0 +1,151 @@
+/**
+ * The Clipper's entry form between the screen and the API: the first value, from the page's read
+ * or blank, the check before a save, and a refusal under its field. The quick entry's rules, as the
+ * app's editor keeps them.
+ *
+ * @module
+ */
+import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
+import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
+import {
+  type EntryFormReferences,
+  TRANSACTION_MEMO_MAX_LENGTH,
+  TransactionKind,
+} from "@domain/transactions"
+import type {
+  TransactionEditorErrors,
+  TransactionEditorValue,
+} from "@ui/transaction-editor-screen.tsx"
+import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
+import { partLacksCategory, partsPayload } from "../../spa/src/state/transaction-parts.ts"
+import type { ApiFailure, EntryFields } from "./api.ts"
+import type { Kept } from "./browser.ts"
+
+/** The household's live accounts and categories, as the form offers them. */
+export interface EntryLists {
+  accounts: readonly TransactionAccount[]
+  categories: readonly TransactionCategory[]
+}
+
+/** A form with nothing to fix. */
+export const NO_ENTRY_ERRORS: TransactionEditorErrors = {
+  amount: null,
+  currency: null,
+  accountAmount: null,
+  account: null,
+  category: null,
+  date: null,
+  memo: null,
+  parts: null,
+  form: null,
+  noRate: false,
+  plan: null,
+}
+
+/** What the form knows of the household's accounts and categories, for `entryChange`. */
+export function entryReferences(lists: EntryLists): EntryFormReferences {
+  return {
+    accountCurrency: (id) => lists.accounts.find((account) => account.id === id)?.currency,
+    categoryKind: (id) => lists.categories.find((category) => category.id === id)?.kind,
+  }
+}
+
+/**
+ * The form's first value: an expense from the page's read when there is one, else blank, dated
+ * `today`. The account and category are the ones saved with last while they are live, else the
+ * first live account and no category.
+ */
+export function draftValue(
+  input: EntryLists & {
+    draft: PurchaseDraft | null
+    kept: Kept
+    today: string
+  },
+): TransactionEditorValue {
+  const live = <T extends { id: string; archived: boolean }>(list: readonly T[], id?: string) =>
+    list.find((item) => !item.archived && (id === undefined || item.id === id))
+  const account = live(input.accounts, input.kept.accountId) ?? live(input.accounts)
+  const category = input.kept.categoryId === undefined
+    ? undefined
+    : live(input.categories, input.kept.categoryId)
+  const { draft } = input
+  return {
+    kind: TransactionKind.EXPENSE,
+    amount: draft?.total ?? null,
+    currency: draft?.currency ?? account?.currency ?? null,
+    accountAmount: null,
+    accountId: account?.id ?? null,
+    categoryId: category?.id ?? null,
+    date: draft?.date ?? input.today,
+    memo: draft?.merchant ?? ``,
+    tagIds: [],
+    parts: [],
+  }
+}
+
+/**
+ * What a save sends, or what to fix first. The account's amount is required when the currency is
+ * not the account's, as the token API asks.
+ */
+export function entryFields(
+  value: TransactionEditorValue,
+  lists: EntryLists,
+): { fields: EntryFields } | { errors: TransactionEditorErrors } {
+  const references = entryReferences(lists)
+  const memo = value.memo.trim()
+  const accountCurrency = value.accountId === null
+    ? undefined
+    : references.accountCurrency(value.accountId)
+  const converted = value.currency !== null && accountCurrency !== undefined &&
+    value.currency !== accountCurrency
+  const errors: TransactionEditorErrors = {
+    ...NO_ENTRY_ERRORS,
+    amount: value.amount === null || value.amount <= 0
+      ? `TransactionMessages.amountRequired`
+      : null,
+    currency: value.currency === null ? `TransactionMessages.currencyRequired` : null,
+    account: accountCurrency === undefined ? `TransactionMessages.accountRequired` : null,
+    category: value.categoryId === null || references.categoryKind(value.categoryId) === undefined
+      ? `TransactionMessages.categoryRequired`
+      : null,
+    accountAmount: converted && !value.accountAmount ? `TransactionMessages.amountRequired` : null,
+    memo: memo.length > TRANSACTION_MEMO_MAX_LENGTH
+      ? {
+        key: `TransactionMessages.memoTooLong`,
+        values: { max: TRANSACTION_MEMO_MAX_LENGTH, count: memo.length },
+      }
+      : hasUnsafeTextCharacters(memo)
+      ? `TransactionMessages.memoUnsafe`
+      : null,
+    parts: partLacksCategory(value.parts, value.categoryId)
+      ? `TransactionMessages.categoryRequired`
+      : value.parts.some((part) => !part.amount)
+      ? `TransactionMessages.amountRequired`
+      : null,
+  }
+  if (Object.values(errors).some(Boolean)) return { errors }
+  return {
+    fields: {
+      accountId: value.accountId!,
+      categoryId: value.categoryId!,
+      kind: value.kind,
+      amount: value.amount!,
+      currency: value.currency!,
+      ...(converted ? { accountAmount: value.accountAmount! } : {}),
+      date: value.date,
+      memo,
+      ...(value.parts.length === 0 ? {} : { parts: partsPayload(value.parts, value.categoryId!) }),
+    },
+  }
+}
+
+/**
+ * A refused save above the form, translated with its first field's error; the form keeps what was
+ * typed. No `NO_RATE` comes back: a converted entry always sends the account's amount.
+ */
+export function refusalErrors(failure: ApiFailure): TransactionEditorErrors {
+  return {
+    ...NO_ENTRY_ERRORS,
+    form: failure.answer ? { error: failure.answer } : `Clipper.unreachable`,
+  }
+}
