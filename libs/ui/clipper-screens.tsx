@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from "preact"
-import { useEffect } from "preact/hooks"
+import { useEffect, useRef } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { Field } from "@spy4x/preact-ui/field"
@@ -50,77 +50,80 @@ export function ClipperConnectScreen(props: ClipperConnectScreenProps): JSX.Elem
   const { value, errors, onChange } = props
   const t = useAppText()
   // A refused connect moves focus to the first field it names, top to bottom.
+  const fields = useRef<HTMLDivElement>(null)
   const named = ([`server`, `token`, `group`] as const).filter((field) => errors[field])
   useEffect(() => {
-    if (named.length) document.getElementById(`clipper-${named[0]}`)?.focus()
+    if (named.length) fields.current?.querySelector<HTMLElement>(`#clipper-${named[0]}`)?.focus()
   }, [named.join(` `)])
   return (
     <Stack gap="lg">
       <PageHeader title={t.t(`Clipper.connectTitle`)} />
       <p class="text-sm text-muted">{t.t(`Clipper.connectIntro`)}</p>
       <ScreenForm pending={props.pending} onSubmit={props.onConnect}>
-        <Stack>
-          <Field
-            id="clipper-server"
-            label={t.t(`Clipper.server`)}
-            hint={t.t(`Clipper.serverHint`)}
-            error={messageText(t, errors.server)}
-            required
-          >
-            <Input
-              type="url"
-              name="server"
-              dir="ltr"
-              autocomplete="url"
-              value={value.server}
-              onInput={(e) => onChange({ server: e.currentTarget.value })}
-              data-e2e="clipper-server"
-            />
-          </Field>
-          <Field
-            id="clipper-token"
-            label={t.t(`Clipper.token`)}
-            hint={t.t(`Clipper.tokenHint`)}
-            error={messageText(t, errors.token)}
-            required
-          >
-            <PasswordInput
-              name="token"
-              autocomplete="off"
-              spellcheck={false}
-              value={value.token}
-              onInput={(e) => onChange({ token: e.currentTarget.value })}
-              data-e2e="clipper-token"
-            />
-          </Field>
-          <Field
-            id="clipper-group"
-            label={t.t(`Clipper.group`)}
-            hint={t.t(`Clipper.groupHint`)}
-            error={messageText(t, errors.group)}
-            required
-          >
-            <Input
-              name="group"
-              dir="ltr"
-              autocomplete="off"
-              spellcheck={false}
-              value={value.group}
-              onInput={(e) => onChange({ group: e.currentTarget.value })}
-              data-e2e="clipper-group"
-            />
-          </Field>
-          <ErrorState message={messageText(t, errors.form)} focusOnAppear />
-          <Button
-            type="submit"
-            class={ACTION}
-            busy={props.pending}
-            busyLabel={t.t(`Clipper.connecting`)}
-            data-e2e="clipper-connect"
-          >
-            {t.t(`Clipper.connect`)}
-          </Button>
-        </Stack>
+        <div ref={fields}>
+          <Stack>
+            <Field
+              id="clipper-server"
+              label={t.t(`Clipper.server`)}
+              hint={t.t(`Clipper.serverHint`)}
+              error={messageText(t, errors.server)}
+              required
+            >
+              <Input
+                type="url"
+                name="server"
+                dir="ltr"
+                autocomplete="url"
+                value={value.server}
+                onInput={(e) => onChange({ server: e.currentTarget.value })}
+                data-e2e="clipper-server"
+              />
+            </Field>
+            <Field
+              id="clipper-token"
+              label={t.t(`Clipper.token`)}
+              hint={t.t(`Clipper.tokenHint`)}
+              error={messageText(t, errors.token)}
+              required
+            >
+              <PasswordInput
+                name="token"
+                autocomplete="off"
+                spellcheck={false}
+                value={value.token}
+                onInput={(e) => onChange({ token: e.currentTarget.value })}
+                data-e2e="clipper-token"
+              />
+            </Field>
+            <Field
+              id="clipper-group"
+              label={t.t(`Clipper.group`)}
+              hint={t.t(`Clipper.groupHint`)}
+              error={messageText(t, errors.group)}
+              required
+            >
+              <Input
+                name="group"
+                dir="ltr"
+                autocomplete="off"
+                spellcheck={false}
+                value={value.group}
+                onInput={(e) => onChange({ group: e.currentTarget.value })}
+                data-e2e="clipper-group"
+              />
+            </Field>
+            <ErrorState message={messageText(t, errors.form)} focusOnAppear />
+            <Button
+              type="submit"
+              class={ACTION}
+              busy={props.pending}
+              busyLabel={t.t(`Clipper.connecting`)}
+              data-e2e="clipper-connect"
+            >
+              {t.t(`Clipper.connect`)}
+            </Button>
+          </Stack>
+        </div>
       </ScreenForm>
     </Stack>
   )

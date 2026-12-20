@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
 import { LoadingSpinner } from "@spy4x/preact-ui/loading-spinner"
 import { Notice } from "@spy4x/preact-ui/notice"
+import { deviceFormat } from "@spy4x/time/format"
 import { todayInTz } from "@spy4x/time/tz"
 import { entryChange } from "@domain/transactions"
 import {
@@ -144,7 +145,7 @@ export function ClipperView(): JSX.Element {
         accounts: accounts.filter((account) => !account.archived),
         categories: categories.filter((category) => !category.archived),
       }
-      const today = todayInTz(Intl.DateTimeFormat().resolvedOptions().timeZone)
+      const today = todayInTz(deviceFormat().timeZone)
       save.current = api.entrySave()
       setValue(draftValue({ ...lists, draft: read.draft, kept: last, today }))
       setErrors(NO_ENTRY_ERRORS)
