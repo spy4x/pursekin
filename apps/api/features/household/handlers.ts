@@ -19,8 +19,8 @@ import {
 import type { GroupRoleLookup } from "@domain/notes"
 
 /**
- * What the household handlers need: the settings, each member's bill reminder choice, the ECB's
- * rates, and the actor's role.
+ * What the household handlers need: the settings, each member's bill reminder and daily budget
+ * message choice, the ECB's rates, and the actor's role.
  */
 export interface HouseholdHandlerDependencies {
   settings: HouseholdSettingsRepository
