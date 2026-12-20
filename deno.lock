@@ -2518,6 +2518,16 @@
           "npm:vite@7.3.8"
         ]
       },
+      "apps/extension": {
+        "dependencies": [
+          "npm:@deno/vite-plugin@2.0.4",
+          "npm:@preact/preset-vite@2.10.6",
+          "npm:@tailwindcss/vite@4.1.18",
+          "npm:happy-dom@21.0.4",
+          "npm:tailwindcss@4.1.18",
+          "npm:vite@7.3.8"
+        ]
+      },
       "apps/mpa": {
         "dependencies": [
           "jsr:@spy4x/platform@1.148.0",

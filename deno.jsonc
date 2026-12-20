@@ -5,6 +5,7 @@
     "./apps/admin",
     "./apps/mpa",
     "./apps/worker",
+    "./apps/extension",
     "./libs/platform",
     "./libs/domain/api-tokens",
     "./libs/domain/attachments",
