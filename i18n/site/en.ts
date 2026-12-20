@@ -88,13 +88,13 @@ export default {
   "Unsubscribe.submit": "Unsubscribe",
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description": "Confirm or end your subscription to the {site} newsletter.",
-  "NewsletterPage.subscribeTitle": "{site} newsletter: hear when it is ready",
+  "NewsletterPage.subscribeTitle": "{site} newsletter: hear what ships next",
   "NewsletterPage.subscribeDescription":
-    "An email the day {site} is ready to use, and news while it is built: what shipped, what broke, what I learned. Confirm once; one click unsubscribes.",
+    "Short notes on what shipped in {site}, what broke and what I learned. Confirm once; one click unsubscribes.",
   "NewsletterPage.about": "About the newsletter",
-  "NewsletterPage.heading": "Hear when {site} is ready to use",
+  "NewsletterPage.heading": "Hear what ships next in {site}",
   "NewsletterPage.lead":
-    "I'll write the day you can start using it, and now and then with what shipped and what broke. No other emails.",
+    "I'll email you now and then with a short note on what shipped and what broke. No other emails.",
   "NewsletterPage.promiseConfirm": "You confirm with a link first, so nobody else can sign you up.",
   "NewsletterPage.promiseUnsubscribe": "Every email has a link that unsubscribes you in one click.",
   "NewsletterPage.promisePrivate": "Your email is used for this newsletter and nothing else.",
@@ -107,7 +107,7 @@ export default {
   "NewsletterOff.releases": "Releases on GitHub",
   "Home.title": "Pursekin: self-hosted multi-currency finance tracker",
   "Home.description":
-    "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0; a paid cloud follows. Being rebuilt.",
+    "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0; a paid cloud follows.",
   "HomeProof.tests": "test files in the apps and libraries, all run in CI",
   "HomeProof.licence": "licence: free to self-host",
   "HomeStatus.signIn": "Sign‑in with email, passkeys and two‑factor authentication",
@@ -123,16 +123,16 @@ export default {
     "Pursekin is a free, open-source (AGPL‑3.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or wait for the paid cloud.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
-    "Being rebuilt in public, not ready to use yet. Updated {date}. <status>Where it stands</status>",
+    "Live and ready to use: sign-up is by invite, and self-hosting is open. Updated {date}. <status>Where it stands</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "Where the rebuild stands",
+  "HomeStatus.title": "Where Pursekin stands",
   "HomeStatus.works": "Works today",
   "HomeStatus.notBuilt": "Not built yet",
   "HomeWho.eyebrow": "Who it is for",
   "HomeWho.title": "Money in more than one currency",
-  "HomeNewsletter.title": "Hear when {site} is ready to use",
+  "HomeNewsletter.title": "Hear what ships next in {site}",
   "HomeNewsletter.lead":
-    "I'll email you the day you can start using it, and now and then a short note on what shipped. Nothing else; one click unsubscribes.",
+    "I'll email you now and then with a short note on what shipped. Nothing else; one click unsubscribes.",
   "HomeNewsletter.hint": "You'll confirm by email first.",
   "HomeFaq.eyebrow": "Questions",
   "HomeFaq.title": "Before you start",
@@ -229,9 +229,6 @@ export default {
   "FeatureTeams.fact1": "The household is the one boundary every piece of data is checked against",
   "FeatureTeams.fact2": "Each person sees only the households they belong to",
   "FeatureTeams.fact3": "Invitations, role changes and ownership transfer, each with its own tests",
-  "FeatureTeams.notYetClosedSignUp":
-    "Joining from an invitation while the server's sign-up is closed",
-  "FeatureTeams.notYetGroupWord": "The app still says “group” where it means household",
   "FeatureTeams.code": "Read the groups domain",
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Your data leaves with you",
@@ -270,7 +267,6 @@ export default {
   "FeatureLiveSync.fact3":
     "A local copy in IndexedDB, and a queue of offline changes with idempotency keys",
   "FeatureLiveSync.notYetSetup": "Changing accounts, categories and budgets with no network",
-  "FeatureLiveSync.notYetRates": "Exchange rates you can read with no network",
   "FeatureLiveSync.notYetStores": "Apps in Google Play and the App Store",
   "FeatureLiveSync.code": "Read the realtime design",
   "FeatureTelegramBot.nav": "Telegram bot",
@@ -306,7 +302,6 @@ export default {
   "FeatureDeploy.fact3": "Metrics, logs and alerts with VictoriaMetrics, VictoriaLogs and Grafana",
   "FeatureDeploy.fact4":
     "An opt-in daily encrypted backup of the database, with written restore steps",
-  "FeatureDeploy.notYetRehearsed": "An install time measured on a fresh server",
   "FeatureDeploy.code": "Read the Compose files",
   "FeaturesFaq.serverlessQuestion": "Can I run Pursekin on shared hosting or serverless?",
   "FeaturesFaq.serverlessAnswer":
@@ -322,7 +317,7 @@ export default {
     "Pursekin today: accounts and transactions in any currency, monthly budgets, households with roles, sync, offline app, export, nine languages, self-hosting.",
   "FeaturesHero.title": "What Pursekin does today, and what comes next",
   "FeaturesHero.lead":
-    "Pursekin is being rebuilt. What works today: accounts in any currency, their categories, transactions, transfers between accounts and monthly budgets, and the ground under them: sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
+    "Pursekin is live, with sign-up by invite. What works today: accounts in any currency, their categories, transactions (split across categories if you like), transfers between accounts, monthly budgets, savings goals, tags, investment positions, bank statement import and a Telegram bot, and the ground under them: personal API tokens, sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
   "FeaturesFaq.title": "Can Pursekin do that?",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "For developers",
@@ -1179,7 +1174,14 @@ export default {
   "HomeStatus.month":
     "This month's money and each account's balance at a glance, with the household total in one currency",
   "HomeStatus.later":
-    "Bank statement import and the paid cloud come later: <plan>see the whole plan</plan>.",
+    "The paid cloud and the apps in Google Play and the App Store come later: <plan>see the whole plan</plan>.",
+  "HomeStatus.goals": "Savings goals with a target, what is saved and a date",
+  "HomeStatus.import": "Bank statement import from CSV, OFX, QFX, QIF, CAMT.053 and MT940 files",
+  "HomeStatus.splits": "One entry split across several categories",
+  "HomeStatus.tags": "Tags on entries, to find them across categories",
+  "HomeStatus.telegram": "A Telegram bot to add an entry or read your balance",
+  "HomeStatus.apiTokens": "Personal API tokens for your own scripts",
+  "HomeStatus.positions": "Investment accounts with positions, their prices and values",
   "HomeWho.keeperTitle": "The money keeper",
   "HomeWho.keeperText":
     "Salary in one currency, rent in another, savings in a third: one total at the ECB's rates, with their date on it.",
@@ -1198,7 +1200,7 @@ export default {
   "HomeWays.cloudText": "Not open yet. The same code, run for you, as a paid plan.",
   "HomeFaq.useQuestion": "Can I use Pursekin today?",
   "HomeFaq.useAnswer":
-    "Yes, on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets and repeating entries work today, synced live for everyone in the household. Bank statement import and the paid cloud come later.",
+    "Yes, on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets, goals, statement import and repeating entries work today, synced live for everyone in the household. Sign-up is by invite. The paid cloud comes later.",
   "HomeFaq.currencyQuestion": "Which currencies does it handle?",
   "HomeFaq.currencyAnswer":
     "Any mix of currencies, plus Bitcoin and Ethereum held in a crypto account. Each transaction keeps its original amount next to the converted one, and totals show in the household's main currency. Coins arrive with a transfer from another account that keeps both amounts, what was paid and what came in, and totals value them at today's CoinGecko price, with its date.",
@@ -1206,7 +1208,8 @@ export default {
   "HomeFaq.ratesAnswer":
     "From the European Central Bank, fetched each working day through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1.",
   "HomeFaq.bankQuestion": "Does Pursekin connect to my bank?",
-  "HomeFaq.bankAnswer": "No. Bank statement import is planned for the first version.",
+  "HomeFaq.bankAnswer":
+    "No, but it imports the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940.",
   "HomeFaq.stopsQuestion": "What happens if Pursekin stops?",
   "HomeFaq.stopsAnswer":
     "The code is AGPL‑3.0 on GitHub, so anyone can keep running it, and you can export your data at any time.",
@@ -1286,7 +1289,6 @@ export default {
     "A converted amount is stored once, at the rate of its own date, and never rewritten",
   "FeatureMultiCurrency.fact3":
     "A currency with no rate is left out of a total and named, never counted as 0",
-  "FeatureMultiCurrency.notYetOffline": "Exchange rates you can read with no network",
   "FeatureMultiCurrency.code": "Read the money domain",
   "FeatureTransactions.nav": "Transactions",
   "FeatureTransactions.title": "Every expense and income, in the currency you paid",
@@ -1331,8 +1333,8 @@ export default {
   "AudienceExpats.blockTitle": "Which currencies convert on their own",
   "AudienceExpats.blockBody":
     "The European Central Bank's daily rates cover these currencies: {codes}.",
-  "AudienceExpats.limit1": "Connect to your bank: you add transactions yourself.",
-  "AudienceExpats.limit2": "Import bank statements yet.",
+  "AudienceExpats.limit1":
+    "Connect to your bank: you add transactions yourself or import your bank's file.",
   "AudienceExpats.limit3": "Give financial or tax advice.",
   "AudienceExpats.q1": "Can I record the rate my bank really charged?",
   "AudienceExpats.a1":
@@ -1344,7 +1346,7 @@ export default {
   "AudienceExpats.a3": "No. The European Central Bank's daily rates cover about 30 currencies.",
   "AudienceExpats.q4": "Can I import my bank statements into Pursekin?",
   "AudienceExpats.a4":
-    "Not yet. Today you add transactions yourself, and repeating entries cover the regular ones.",
+    "Yes. Import the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940. You check every row before it is saved.",
   "AudienceExpats.alt":
     "Pursekin's accounts screen with sample accounts, each in its own currency, under one total.",
   "AudienceExpats.caption": "Sample data. Each account keeps its own currency.",

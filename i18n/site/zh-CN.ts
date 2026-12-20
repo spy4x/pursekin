@@ -81,13 +81,12 @@ export default {
   "Unsubscribe.submit": "退订",
   "NewsletterPage.title": "邮件简报",
   "NewsletterPage.description": "确认或取消订阅 {site} 邮件简报。",
-  "NewsletterPage.subscribeTitle": "{site} 邮件简报：上线时通知你",
+  "NewsletterPage.subscribeTitle": "{site} 邮件简报：了解有什么新上线",
   "NewsletterPage.subscribeDescription":
-    "在 {site} 可以使用的那天收到一封邮件，开发期间还有简短的消息：上线了什么、坏了什么、我学到了什么。只需确认一次，一键即可退订。",
+    "用简短的笔记告诉你 {site} 上线了什么、坏了什么、我学到了什么。只需确认一次，一键即可退订。",
   "NewsletterPage.about": "关于邮件简报",
-  "NewsletterPage.heading": "在 {site} 可以使用时收到通知",
-  "NewsletterPage.lead":
-    "等你能开始用的那天，我会写信告诉你；偶尔也会聊聊上线了什么、坏了什么。不会有其他邮件。",
+  "NewsletterPage.heading": "了解 {site} 的新动态",
+  "NewsletterPage.lead": "我会不定期发一封简短的邮件，告诉你上线了什么、坏了什么。不会有其他邮件。",
   "NewsletterPage.promiseConfirm": "你需要先点击链接确认，所以别人无法替你订阅。",
   "NewsletterPage.promiseUnsubscribe": "每封邮件都附有链接，一键即可退订。",
   "NewsletterPage.promisePrivate": "你的邮箱只用于这份邮件简报，不做他用。",
@@ -100,7 +99,7 @@ export default {
   "NewsletterOff.releases": "GitHub 上的版本发布",
   "Home.title": "Pursekin：支持多币种的家庭记账软件，可自托管",
   "Home.description":
-    "免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币。可部署在自己的服务器上；付费云服务稍后推出。目前正在重写。",
+    "免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币。可部署在自己的服务器上；付费云服务稍后推出。",
   "HomeProof.tests": "测试文件，覆盖各个应用和库，全部在 CI 中运行",
   "HomeProof.licence": "许可证：自托管免费",
   "HomeStatus.signIn": "邮箱登录、通行密钥和双重验证",
@@ -113,16 +112,16 @@ export default {
   "HomeHero.title":
     "Pursekin 是一款免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币：可以自托管，也可以等待付费云服务上线。",
   "HomeHero.github": "在 GitHub 上关注开发进展",
-  "HomeHero.status": "正在公开重写，暂时还不能用。更新于 {date}。<status>看看进展</status>",
+  "HomeHero.status":
+    "已上线，可以直接使用：注册需要邀请，自托管已开放。更新于 {date}。<status>当前进展</status>",
   "HomeQuickStart.terminal": "终端",
-  "HomeStatus.title": "重写进展",
+  "HomeStatus.title": "Pursekin 的现状",
   "HomeStatus.works": "目前可用",
   "HomeStatus.notBuilt": "尚未完成",
   "HomeWho.eyebrow": "适合谁",
   "HomeWho.title": "钱不止一种货币",
-  "HomeNewsletter.title": "在 {site} 可以使用时收到通知",
-  "HomeNewsletter.lead":
-    "等你可以开始使用的那天我会发邮件告诉你，偶尔也会简短说说新上线了什么。没有别的；一键即可退订。",
+  "HomeNewsletter.title": "了解 {site} 的新动态",
+  "HomeNewsletter.lead": "我会不定期发一封简短的邮件，告诉你有什么新上线。仅此而已；一键即可退订。",
   "HomeNewsletter.hint": "你需要先通过邮件确认。",
   "HomeFaq.eyebrow": "常见问题",
   "HomeFaq.title": "开始之前",
@@ -200,8 +199,6 @@ export default {
   "FeatureTeams.fact1": "家庭是检查所有数据的唯一边界",
   "FeatureTeams.fact2": "每个人只能看到自己所属的家庭",
   "FeatureTeams.fact3": "邀请、角色变更和所有权转让，各有自己的测试",
-  "FeatureTeams.notYetClosedSignUp": "服务器关闭注册时，通过邀请加入",
-  "FeatureTeams.notYetGroupWord": "应用里仍把家庭称作“群组”",
   "FeatureTeams.code": "阅读群组领域代码",
   "FeatureExport.nav": "导出",
   "FeatureExport.title": "你的数据，随你带走",
@@ -235,7 +232,6 @@ export default {
   "FeatureLiveSync.fact2": "设备重新连接后会拉取错过的变更",
   "FeatureLiveSync.fact3": "IndexedDB 中的本地副本，以及带幂等键的离线变更队列",
   "FeatureLiveSync.notYetSetup": "离线修改账户、分类和预算",
-  "FeatureLiveSync.notYetRates": "离线查看汇率",
   "FeatureLiveSync.notYetStores": "Google Play 和 App Store 中的应用",
   "FeatureLiveSync.code": "阅读实时同步设计",
   "FeatureTelegramBot.nav": "Telegram 机器人",
@@ -267,7 +263,6 @@ export default {
   "FeatureDeploy.fact2": "Postgres 和 Valkey 与应用一起运行",
   "FeatureDeploy.fact3": "用 VictoriaMetrics、VictoriaLogs 和 Grafana 提供指标、日志和告警",
   "FeatureDeploy.fact4": "可选的每日加密数据库备份，附有书面恢复步骤",
-  "FeatureDeploy.notYetRehearsed": "在全新服务器上实测的安装耗时",
   "FeatureDeploy.code": "阅读 Compose 文件",
   "FeaturesFaq.serverlessQuestion": "能在虚拟主机或无服务器平台上运行 Pursekin 吗？",
   "FeaturesFaq.serverlessAnswer":
@@ -1084,7 +1079,8 @@ export default {
   "HomeStatus.transactions": "收入和支出，保留原始金额",
   "HomeStatus.transfers": "在你自己的账户间转账，包括跨币种，两边金额都会保留",
   "HomeStatus.month": "本月资金和每个账户的余额一目了然，家庭总额以一种货币显示",
-  "HomeStatus.later": "银行流水导入和付费云服务稍后推出：<plan>查看完整计划</plan>。",
+  "HomeStatus.later":
+    "付费云服务，以及 Google Play 和 App Store 上的应用，稍后推出：<plan>查看完整计划</plan>。",
   "HomeWho.keeperTitle": "管钱的人",
   "HomeWho.keeperText":
     "工资是一种货币，房租是另一种，存款又是第三种：按欧洲央行汇率算出一个总额，并标明汇率日期。",
@@ -1107,7 +1103,7 @@ export default {
   "HomeFaq.ratesAnswer":
     "来自欧洲央行，每个工作日通过免费公共服务 Frankfurter 获取。每个换算后的总额都会标明所用汇率的日期。没有汇率的货币会被列出并排除在总额之外，绝不会按 1 计算。",
   "HomeFaq.bankQuestion": "Pursekin 会连接我的银行吗？",
-  "HomeFaq.bankAnswer": "不会。银行流水导入计划在第一个版本中提供。",
+  "HomeFaq.bankAnswer": "不会，但可以导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940。",
   "HomeFaq.stopsQuestion": "如果 Pursekin 停止开发怎么办？",
   "HomeFaq.stopsAnswer":
     "代码以 AGPL‑3.0 开源在 GitHub 上，任何人都能继续运行它，你也可以随时导出数据。",
@@ -1124,9 +1120,9 @@ export default {
     "Pursekin 现状：任意币种的账户和交易、每月预算、带角色的家庭、实时同步、离线应用、导出、九种语言和自托管。",
   "Features.title": "Pursekin 功能：账户、家庭、同步、离线",
   "FeaturesHero.lead":
-    "Pursekin 正在重建。今天已经可用的：任意币种的账户、它们的分类、交易、账户间转账和每月预算，以及下面的基础：登录、按角色共享访问、实时更新、离线应用、导出、九种语言和你自己的服务器。每一节都链接到它的代码。",
+    "Pursekin 已上线，注册需要邀请。目前可用的功能：任意币种的账户、分类、交易（需要时可拆分到多个分类）、账户间转账、月度预算、储蓄目标、标签、投资持仓、银行对账单导入和 Telegram 机器人，以及底层能力：个人 API 令牌、登录、带角色的共享访问、实时更新、可离线使用的应用、导出、九种语言和你自己的服务器。每个部分都链接到对应的代码。",
   "HomeFaq.useAnswer":
-    "可以，部署在你自己的服务器上。任意货币的账户、收入和支出、转账、分类、预算和定期交易都已可用，家庭成员之间实时同步。银行流水导入和付费云服务稍后推出。",
+    "可以，在你自己的服务器上使用。任意币种的账户、收入与支出、转账、分类、预算、目标、对账单导入和定期记账今天都已可用，并实时同步给家里的每个人。注册需要邀请。付费云服务稍后推出。",
   "Catalog.title": "商品目录",
   "Catalog.intro": "在售的全部商品，附价格、尺码和颜色。",
   "Catalog.categories": "分类",
@@ -1153,6 +1149,13 @@ export default {
     "这些部分已经可用，并在 CI 中测试。任意币种的账户、分类、交易、账户间转账和每月预算已经上线。",
   "HomeStatus.categories": "带一级子分类的分类",
   "HomeStatus.budgets": "每个分类的每月限额",
+  "HomeStatus.goals": "储蓄目标：目标金额、已存金额和日期",
+  "HomeStatus.import": "从 CSV、OFX、QFX、QIF、CAMT.053 和 MT940 文件导入银行对账单",
+  "HomeStatus.splits": "一笔交易拆分到多个分类",
+  "HomeStatus.tags": "给交易加标签，跨分类查找",
+  "HomeStatus.telegram": "用 Telegram 机器人添加交易或查看余额",
+  "HomeStatus.apiTokens": "用于你自己脚本的个人 API 令牌",
+  "HomeStatus.positions": "带持仓、价格和市值的投资账户",
   "FeatureBudgets.nav": "预算",
   "FeatureBudgets.title": "每个分类的每月限额",
   "FeatureBudgets.lead":
@@ -1188,7 +1191,6 @@ export default {
   "FeatureMultiCurrency.fact1": "每日参考汇率来自欧洲央行，通过 Frankfurter 获取，无需密钥",
   "FeatureMultiCurrency.fact2": "换算金额按其自身日期的汇率只保存一次，从不改写",
   "FeatureMultiCurrency.fact3": "没有汇率的货币会被排除在合计之外并列出，绝不按 0 计算",
-  "FeatureMultiCurrency.notYetOffline": "离线查看汇率",
   "FeatureMultiCurrency.code": "阅读资金领域代码",
   "FeatureTransactions.nav": "交易",
   "FeatureTransactions.title": "每一笔支出和收入，都按你付款的币种记录",
@@ -1229,8 +1231,7 @@ export default {
     "换算后的合计使用公开发布的每日汇率，所以可能与银行实际收取的金额略有出入。",
   "AudienceExpats.blockTitle": "哪些货币可以自动换算",
   "AudienceExpats.blockBody": "欧洲央行的每日汇率覆盖这些货币：{codes}。",
-  "AudienceExpats.limit1": "连接你的银行：交易需要你自己添加。",
-  "AudienceExpats.limit2": "导入银行对账单（目前还不支持）。",
+  "AudienceExpats.limit1": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceExpats.limit3": "提供财务或税务建议。",
   "AudienceExpats.q1": "可以记录银行实际使用的汇率吗？",
   "AudienceExpats.a1":
@@ -1240,7 +1241,8 @@ export default {
   "AudienceExpats.q3": "Pursekin 能换算所有货币吗？",
   "AudienceExpats.a3": "不能。欧洲央行的每日汇率覆盖约 30 种货币。",
   "AudienceExpats.q4": "可以把银行对账单导入 Pursekin 吗？",
-  "AudienceExpats.a4": "还不能。目前交易需要你自己添加，固定的收支可以用定期交易来记录。",
+  "AudienceExpats.a4":
+    "可以。导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940。保存前你可以检查每一行。",
   "AudienceExpats.alt": "Pursekin 的账户页面：示例账户各用自己的币种，上方显示一个总额。",
   "AudienceExpats.caption": "示例数据。每个账户保留自己的币种。",
   "AudienceCouples.name": "情侣和夫妻",

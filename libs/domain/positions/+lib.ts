@@ -1,7 +1,13 @@
 import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
-import { canMutateNotes, canRead, type GroupRole } from "@domain/groups"
+import {
+  canMutateNotes,
+  canRead,
+  type GroupImportIssue,
+  type GroupRole,
+  plainEntryProblem,
+} from "@domain/groups"
 import type { ImportKindLimits } from "@domain/imports"
 import { amountDecimals } from "@domain/money"
 import { convertMoney, currencyCode } from "@spy4x/platform/universal/money"
@@ -215,6 +221,102 @@ export function parsePositionRequest<S extends Type<object>>(
   return { ...parsed, quantity: normalizeQuantity(parsed.quantity) }
 }
 // #endregion Request schemas
+
+// #region Export file
+/**
+ * One live position in a household's export file: its account by its id in the same file, what the
+ * household wrote and when. Every field is required, a missing exchange or average cost as `null`.
+ * Never a person, a version or a deleted position.
+ */
+export const positionExportEntrySchema = type({
+  ...positionIdField,
+  accountId: UUID_PATTERN,
+  ...positionFields,
+  createdAt: `string.date.iso.parse`,
+  updatedAt: `string.date.iso.parse`,
+  "+": `reject`,
+})
+export type PositionExportEntry = typeof positionExportEntrySchema.infer
+
+/** What a refusal calls each field of a position in a file. */
+const POSITION_EXPORT_LABELS = {
+  id: `id`,
+  accountId: `account`,
+  ticker: `ticker`,
+  exchange: `exchange`,
+  quantity: `quantity`,
+  currency: `currency`,
+  averageCost: `average cost`,
+  createdAt: `creation date`,
+  updatedAt: `last change date`,
+}
+
+/**
+ * Checks one position of a file with the rules of a create: the ticker, exchange, quantity,
+ * currency and average cost of {@link positionFieldsSchema}. The quantity comes back without
+ * trailing zeros. Throws `PositionError("INVALID_REQUEST")` in plain words.
+ */
+export function parsePositionExportEntry(entry: unknown): PositionExportEntry {
+  const position = positionExportEntrySchema(entry)
+  if (position instanceof type.errors) {
+    throw new PositionError(
+      `INVALID_REQUEST`,
+      plainEntryProblem(position, `position`, POSITION_EXPORT_LABELS),
+      fieldErrors(position),
+    )
+  }
+  return { ...position, quantity: normalizeQuantity(position.quantity) }
+}
+
+/**
+ * What is wrong across a file's positions, by index: a holding (same account, ticker and exchange,
+ * no exchange being one of its own) that an earlier position already is, which the live holding
+ * index would refuse mid-write, and the position that takes an account past
+ * {@link POSITION_MAX_PER_ACCOUNT}.
+ */
+export function positionExportProblems(
+  positions: readonly Pick<PositionExportEntry, `accountId` | `ticker` | `exchange`>[],
+): { index: number; problem: string; issue: GroupImportIssue }[] {
+  const problems: { index: number; problem: string; issue: GroupImportIssue }[] = []
+  const holdings = new Set<string>()
+  const perAccount = new Map<string, number>()
+  positions.forEach(({ accountId, ticker, exchange }, index) => {
+    const holding = JSON.stringify([accountId, ticker, exchange ?? ``])
+    if (holdings.has(holding)) {
+      problems.push({
+        index,
+        problem: `the account already holds this ticker on this exchange`,
+        issue: { code: `duplicatePosition` },
+      })
+    }
+    holdings.add(holding)
+    const count = (perAccount.get(accountId) ?? 0) + 1
+    perAccount.set(accountId, count)
+    if (count === POSITION_MAX_PER_ACCOUNT + 1) {
+      problems.push({
+        index,
+        problem: `an account holds at most ${POSITION_MAX_PER_ACCOUNT} positions`,
+        issue: { code: `tooManyPositions`, values: { max: POSITION_MAX_PER_ACCOUNT } },
+      })
+    }
+  })
+  return problems
+}
+
+/** The positions of a file whose account the file lacks, by index. */
+export function positionReferenceProblems(
+  positions: readonly Pick<PositionExportEntry, `accountId`>[],
+  inFile: { account(fileId: string): boolean },
+): { index: number; problem: string; issue: GroupImportIssue }[] {
+  return positions.flatMap(({ accountId }, index) =>
+    inFile.account(accountId) ? [] : [{
+      index,
+      problem: `its account is not among the file's accounts`,
+      issue: { code: `notFound`, field: `accountId` },
+    }]
+  )
+}
+// #endregion Export file
 
 // #region Value
 /** The latest stored price of one unit of a holding: a plain decimal in `currency`, for `date`. */

@@ -128,7 +128,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       kind: `text`,
       body: `AudienceExpats.blockBody`,
     },
-    limits: [`AudienceExpats.limit1`, `AudienceExpats.limit2`, `AudienceExpats.limit3`],
+    limits: [`AudienceExpats.limit1`, `AudienceExpats.limit3`],
     questions: [
       { id: `bank-rate`, question: `AudienceExpats.q1`, answer: `AudienceExpats.a1` },
       { id: `past-transactions`, question: `AudienceExpats.q2`, answer: `AudienceExpats.a2` },

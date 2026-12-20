@@ -7,11 +7,14 @@ import {
   assertPositionRoom,
   lastTradingDay,
   normalizeQuantity,
+  parsePositionExportEntry,
   parsePositionRequest,
   POSITION_COST_MAX,
   POSITION_MAX_PER_ACCOUNT,
   positionCreatePayloadSchema,
   PositionError,
+  positionExportProblems,
+  positionReferenceProblems,
   positionUpdatePayloadSchema,
   positionValue,
 } from "./+lib.ts"
@@ -237,4 +240,79 @@ describe("lastTradingDay", () => {
       expect(lastTradingDay(new Date(`${today}T00:00:00Z`))).toBe(expected)
     })
   }
+})
+
+const fileEntry = {
+  id,
+  accountId,
+  ticker: `VWRL`,
+  exchange: null,
+  quantity: `12.5`,
+  currency: `USD`,
+  averageCost: null,
+  createdAt: `2026-12-01T10:00:00.000Z`,
+  updatedAt: `2026-12-02T10:00:00.000Z`,
+}
+
+describe("a position in an export file", () => {
+  it("parses with no exchange and no average cost, its quantity without trailing zeros", () => {
+    const entry = parsePositionExportEntry({ ...fileEntry, quantity: `12.50000000` })
+    expect(entry.quantity).toBe(`12.5`)
+    expect(entry.exchange).toBe(null)
+    expect(entry.createdAt).toEqual(new Date(`2026-12-01T10:00:00.000Z`))
+  })
+
+  it("is refused with an unknown field", () => {
+    expect(() => parsePositionExportEntry({ ...fileEntry, version: 1 })).toThrow(PositionError)
+  })
+
+  it("is refused with a bad ticker, a zero quantity or a quantity that is a number", () => {
+    for (
+      const bad of [{ ticker: `vwrl!` }, { quantity: `0` }, { quantity: 12.5 }]
+    ) {
+      expect(() => parsePositionExportEntry({ ...fileEntry, ...bad })).toThrow(PositionError)
+    }
+  })
+})
+
+describe("the positions of an export file", () => {
+  const holding = { accountId, ticker: `VWRL`, exchange: null }
+
+  it("refuses a position whose account the file lacks", () => {
+    const problems = positionReferenceProblems([holding], { account: () => false })
+    expect(problems.map(({ index, issue }) => [index, issue])).toEqual([
+      [0, { code: `notFound`, field: `accountId` }],
+    ])
+    expect(positionReferenceProblems([holding], { account: () => true })).toEqual([])
+  })
+
+  it("refuses the second of two positions with one account, ticker and exchange", () => {
+    for (const exchange of [null, `LSE`]) {
+      const problems = positionExportProblems([{ ...holding, exchange }, { ...holding, exchange }])
+      expect(problems.map(({ index, issue }) => [index, issue.code])).toEqual([
+        [1, `duplicatePosition`],
+      ])
+    }
+  })
+
+  it("accepts one ticker on another exchange or in another account", () => {
+    expect(positionExportProblems([
+      holding,
+      { ...holding, exchange: `LSE` },
+      { ...holding, accountId: id },
+    ])).toEqual([])
+  })
+
+  it("refuses the position that takes an account past its cap, once", () => {
+    const positions = Array.from({ length: POSITION_MAX_PER_ACCOUNT + 2 }, (_, i) => ({
+      accountId,
+      ticker: `T${i}`,
+      exchange: null,
+    }))
+    expect(positionExportProblems(positions.slice(0, POSITION_MAX_PER_ACCOUNT))).toEqual([])
+    const problems = positionExportProblems(positions)
+    expect(problems.map(({ index, issue }) => [index, issue.code])).toEqual([
+      [POSITION_MAX_PER_ACCOUNT, `tooManyPositions`],
+    ])
+  })
 })

@@ -20,7 +20,7 @@ import { define } from "../utils.ts"
  */
 /** What Pursekin is and where it stands, in English: the summary under the title. */
 export const LLMS_SUMMARY = `${siteEnglishText().t(`HomeHero.title`)} ` +
-  `Status: being rebuilt, not ready to use yet.`
+  `Status: live; sign-up is by invite and self-hosting is open.`
 
 export const handler = define.handlers({
   async GET(ctx) {

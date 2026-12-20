@@ -125,7 +125,10 @@ Woodpecker no longer deploys (`.woodpecker/deploy.yml` is paused): CI gets no SS
 workstation. So the agent that merges deploys `main` by hand from a clean checkout of it: `deno task
 deploy`, then `deno task deploy infra/envs/.env.demo`. A merge is not done until both deploys
 finished without error and the push pipeline is green; a red deploy is fixed before the next merge.
-Release tags and images start with the rest of [#88](https://github.com/spy4x/pursekin/issues/88).
+A release (a `v*` tag on `main`, which publishes the images: [docs/releases.md](docs/releases.md))
+is cut with each monthly "What's new in Pursekin" post, and at once for a security fix. Self-hosters
+install the newest tag ([docs/pursekin/self-host.md](docs/pursekin/self-host.md)), so the guide's
+example tag moves with each release.
 
 The public demo runs at demo.pursekin.com on the same server as a project of its own,
 `pursekin-demo`, with its own database and its own env file, `infra/envs/.env.demo.age`, which
@@ -145,7 +148,7 @@ billing every household would get everything for free.
 - An amount is an integer in its currency's smallest unit, never a float. That unit differs per
   currency: a yen has none, a dinar has three. A currency's decimals come from ts-libs
   (`@spy4x/platform/universal/money`), never from a table or a constant in Pursekin. Today that is
-  `currencyDecimals`, which reads the ISO 4217 table that ships in platform 1.125.0 and asks
+  `currencyDecimals`, which reads the ISO 4217 table that ships in the platform package and asks
   `Intl` only for a code the table lacks; a crypto currency passes its own `decimals`, at most 8.
 - A transaction keeps its original amount and currency next to the converted one, so a later rate
   change never rewrites history.
