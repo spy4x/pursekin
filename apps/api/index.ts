@@ -24,9 +24,6 @@ import { createGroupActivityRoute } from "./routes/group-activity.ts"
 import { createGroupsRoute } from "./routes/groups.ts"
 import { createGroupFilesRoute } from "./routes/group-files.ts"
 import { createGroupFileRateLimits } from "./features/groups/file-rate-limits.ts"
-import { createAccountsRoute } from "./routes/accounts.ts"
-import { createCategoriesRoute } from "./routes/categories.ts"
-import { createImportsRoute } from "./routes/imports.ts"
 import { createApiTokensRoute } from "./routes/api-tokens.ts"
 import { mountFeatureRoutes } from "./features/feature-routes.ts"
 import { createTokenApiRoute } from "./routes/token-api.ts"
@@ -477,29 +474,7 @@ app.route(
     },
   }, tokenApiResources),
 )
-app.route(
-  "/groups/:groupId/imports",
-  createImportsRoute({
-    create: (command) => commandBus.execute(command),
-    list: (query) => queryBus.execute(query),
-    get: (query) => queryBus.execute(query),
-    check: (query) => queryBus.execute(query),
-    commit: (command) => commandBus.execute(command),
-    options: (command) => commandBus.execute(command),
-    undo: (command) => commandBus.execute(command),
-    cancel: (command) => commandBus.execute(command),
-    expectedOrigin,
-  }),
-)
-app.route(
-  "/groups/:groupId/accounts",
-  createAccountsRoute({ list: (query) => queryBus.execute(query) }),
-)
-app.route(
-  "/groups/:groupId/categories",
-  createCategoriesRoute({ list: (query) => queryBus.execute(query) }),
-)
-// Before "/groups" too, for the same reason.
+// Before "/groups" too, for the same reason as the feature routes above.
 app.route(
   "/groups/:groupId/activity",
   createGroupActivityRoute({

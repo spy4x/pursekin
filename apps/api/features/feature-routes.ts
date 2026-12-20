@@ -3,6 +3,9 @@ import type { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import type { GuestReminderKind } from "@domain/identity"
 import type { NotesSetup } from "@server/notes/setup.ts"
 import type { APIContext } from "../_types.ts"
+import { accountsFeatureRoute } from "./accounts/routes.ts"
+import { categoriesFeatureRoute } from "./categories/routes.ts"
+import { importsFeatureRoute } from "./imports/routes.ts"
 import { notesFeatureRoute } from "./notes/routes.ts"
 import { tagsFeatureRoute } from "./tags/routes.ts"
 
@@ -48,6 +51,9 @@ export interface FeatureRoute {
 export const FEATURE_ROUTES: readonly FeatureRoute[] = [
   tagsFeatureRoute,
   notesFeatureRoute,
+  accountsFeatureRoute,
+  categoriesFeatureRoute,
+  importsFeatureRoute,
 ]
 
 /**
