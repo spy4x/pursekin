@@ -35,6 +35,10 @@ measures every address three times, and the median counts.
 | Best practices | 100           | HTTPS, console errors, image sizes and safe libraries |
 | SEO            | 100           | Title, description, a valid `lang`, crawlable links   |
 
+The pricing page is the one exception: it asks search engines not to index it until the cloud
+opens, which fails Lighthouse's "page is crawlable" audit by design. It must pass every other SEO
+audit instead of the SEO score.
+
 A page below any of these fails the check, and the pull request waits until it is fixed. The
 budget is strict on purpose: a public page is what a visitor judges the product by, and what a
 search engine ranks.
