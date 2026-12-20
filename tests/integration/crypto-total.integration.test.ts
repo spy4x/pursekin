@@ -6,6 +6,7 @@ import { type Actor, UserMFAStatus } from "@domain/identity"
 import { RATE_SOURCES } from "@domain/money"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { holdingsOfGroup } from "@server/money/security-prices.ts"
 import { createAccountTotalHandler } from "../../apps/api/features/accounts/handlers.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresGroupRepository } from "@server/groups/postgres-group-repository.ts"
@@ -34,6 +35,7 @@ async function totalOf(sql: postgres.Sql, groupId: string, viewer: number) {
     },
     settings: new PostgresHouseholdSettingsRepository(sql),
     rates: new PostgresRateRepository(sql),
+    holdings: (group: string) => holdingsOfGroup(sql, group),
     today: () => TODAY,
   })
   const actor: Actor = {
