@@ -2914,6 +2914,12 @@ export default {
     "many": "No incluye {count} cuentas: aún no hay tipo de cambio para {currencies}.",
     "other": "No incluye {count} cuentas: aún no hay tipo de cambio para {currencies}.",
   },
+  "AccountsTotal.prices": "Con los precios de las posiciones del {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "No incluye {count} posición: aún no hay precio o tipo de cambio.",
+    "many": "No incluye {count} posiciones: aún no hay precio o tipo de cambio.",
+    "other": "No incluye {count} posiciones: aún no hay precio o tipo de cambio.",
+  },
   "AccountsTotal.tooLarge": "El total es demasiado grande para mostrarlo.",
   "MoneyWidgets.netTitle": "Neto",
   "MoneyWidgets.incomeTitle": "Ingresos",

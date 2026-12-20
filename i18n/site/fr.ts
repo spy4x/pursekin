@@ -920,7 +920,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch : via Plaid, Mastercard (Finicity) et MX.",
   "AlternativeMonarch.rowInvestments": "Portefeuilles de placements et leur performance",
   "AlternativeMonarch.rowInvestmentsNote":
-    "Pursekin liste chaque position avec sa quantité, son prix de revient moyen et sa valeur au dernier cours quotidien. Il n’affiche pas encore les gains, et le total des comptes compte les liquidités d’un compte d’investissement, mais pas encore ses positions.",
+    "Pursekin liste chaque position avec sa quantité, son prix de revient moyen et sa valeur au dernier cours quotidien. Il n’affiche pas encore les gains, et le total des comptes compte les liquidités d’un compte d’investissement et ses positions au dernier cours.",
   "AlternativeMonarch.rowOpenSource": "Open source et gratuit en auto-hébergement",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin : AGPL-3.0. Les conditions de Monarch interdisent de chercher à découvrir son code source.",
@@ -980,7 +980,7 @@ export default {
     "Copilot : établissements américains, via Plaid, Mastercard, MX et Akoya.",
   "AlternativeCopilot.rowInvestments": "Portefeuilles de placements et leur performance",
   "AlternativeCopilot.rowInvestmentsNote":
-    "Pursekin liste chaque position avec sa quantité, son prix de revient moyen et sa valeur au dernier cours quotidien. Il n’affiche pas encore les gains, et le total des comptes compte les liquidités d’un compte d’investissement, mais pas encore ses positions.",
+    "Pursekin liste chaque position avec sa quantité, son prix de revient moyen et sa valeur au dernier cours quotidien. Il n’affiche pas encore les gains, et le total des comptes compte les liquidités d’un compte d’investissement et ses positions au dernier cours.",
   "AlternativeCopilot.rowOpenSource": "Open source et gratuit en auto-hébergement",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin : AGPL-3.0. Les conditions de Copilot interdisent toute rétro-ingénierie ou décompilation de l’application.",
@@ -1041,7 +1041,7 @@ export default {
     "Sure : Plaid (États-Unis et UE), SimpleFIN, Enable Banking (bêta), TrueLayer pour les banques britanniques (alpha), entre autres. Seul un administrateur peut en connecter un.",
   "AlternativeMaybe.rowInvestments": "Comptes d’investissement et leurs positions",
   "AlternativeMaybe.rowInvestmentsNote":
-    "Pursekin liste chaque position avec sa quantité, son prix de revient moyen et sa valeur au dernier cours quotidien, et importe les positions depuis le fichier CSV d’un courtier. Il n’affiche pas encore les gains, et le total des comptes compte les liquidités d’un compte d’investissement, mais pas encore ses positions.",
+    "Pursekin liste chaque position avec sa quantité, son prix de revient moyen et sa valeur au dernier cours quotidien, et importe les positions depuis le fichier CSV d’un courtier. Il n’affiche pas encore les gains, et le total des comptes compte les liquidités d’un compte d’investissement et ses positions au dernier cours.",
   "AlternativeMaybe.rowAssistant": "Un assistant IA qui répond à vos questions sur votre argent",
   "AlternativeMaybe.rowAssistantNote": "Sure : utilise le fournisseur d’IA que vous configurez.",
   "AlternativeMaybe.sourceReleases": "Versions de Sure",

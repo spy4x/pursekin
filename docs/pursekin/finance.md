@@ -78,6 +78,10 @@ The total is owned by accounts. It converts every live account, archived ones in
 household's main currency and adds the integers. A balance with no rate or coin price is left out
 and named, never counted as zero or at a rate of one. A sum past the safe integer range shows no
 number. Assets and debts are split by the sign of each converted balance, never by account kind.
+An investment account counts with its cash and its positions: each live position of a live
+account is valued at its holding's latest stored price and converted with the stored rates like a
+balance. A position with no price, or priced in a currency with no rate, is left out and counted
+(`positionsLeftOut`); the oldest price date used is `priceDate`.
 
 - Rule: [`householdTotal`](../../libs/domain/accounts/+lib.ts).
 - Offline level 1 on the Accounts screen: the total is not in `READ_KEYS`, and

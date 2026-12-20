@@ -73,6 +73,22 @@ describe(`/balance in the Telegram bot`, () => {
     expect(reply).toContain(`At the exchange rates of ${iso(RATE_DATE_TEXT)}`)
   })
 
+  it(`counts holdings at their price, says about with the price date, and counts those left out`, async () => {
+    const bot = readBot({
+      accounts: [cash()],
+      holdings: [
+        { quantity: `10.00000000`, price: { price: `5`, currency: `USD`, date: `2026-11-04` } },
+        { quantity: `1.00000000`, price: null },
+      ],
+    })
+
+    const reply = await bot.ask(`/balance`)
+
+    expect(reply).toContain(`Net worth: about ${usd(10_000 + 5_000)}`)
+    expect(reply).toContain(`Holding prices of ${iso(`Nov 4, 2026`)}`)
+    expect(reply).toContain(EN.t(`AccountsTotal.positionsLeftOut`, { count: 1 }))
+  })
+
   it(`says neither about nor a date when no account needed a rate`, async () => {
     const bot = readBot({ accounts: [cash()] })
 

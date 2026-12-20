@@ -2893,6 +2893,12 @@ export default {
     "many": "Ficam de fora {count} contas: ainda não há cotação para {currencies}.",
     "other": "Ficam de fora {count} contas: ainda não há cotação para {currencies}.",
   },
+  "AccountsTotal.prices": "Pelos preços das posições de {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "Fica de fora {count} posição: ainda não há preço ou cotação.",
+    "many": "Ficam de fora {count} posições: ainda não há preço ou cotação.",
+    "other": "Ficam de fora {count} posições: ainda não há preço ou cotação.",
+  },
   "AccountsTotal.tooLarge": "O total é grande demais para ser exibido.",
   "MoneyWidgets.netTitle": "Saldo",
   "MoneyWidgets.incomeTitle": "Receitas",

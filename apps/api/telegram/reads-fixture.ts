@@ -8,6 +8,7 @@ import { type Category, CategoryKind, CategoryListQuery } from "@domain/categori
 import { GroupError, GroupGetQuery, GroupRole, GroupSelectedQuery } from "@domain/groups"
 import { DEFAULT_PREFERENCES, UserMFAStatus } from "@domain/identity"
 import { defaultHouseholdSettings, type RateLookup } from "@domain/money"
+import type { UnitPrice } from "@domain/positions"
 import { TransactionKind, TransactionLedgerQuery } from "@domain/transactions"
 import { translatorFor } from "@server/telegram/words.ts"
 import { MemoryAccountRepository } from "../_testing/memory-accounts.ts"
@@ -96,6 +97,8 @@ interface Options {
   timeZone?: string
   accounts?: Account[]
   categories?: Category[]
+  /** The household's positions, each with its holding's stored price. */
+  holdings?: { quantity: string; price: UnitPrice | null }[]
   /** The household's name. */
   name?: string
   /** The owner's selected household, read as it is stored. */
@@ -166,7 +169,7 @@ export function readBot(options: Options = {}) {
       groups,
       settings,
       rates,
-      holdings: () => Promise.resolve([]),
+      holdings: () => Promise.resolve(options.holdings ?? []),
       today: () => RATE_DATE,
     }),
   )

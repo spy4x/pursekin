@@ -3025,6 +3025,13 @@ export default {
     "many": "Не учтено {count} счетов: для {currencies} пока нет курса.",
     "other": "Не учтено {count} счёта: для {currencies} пока нет курса.",
   },
+  "AccountsTotal.prices": "По ценам бумаг на {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "Не учтена {count} позиция: пока нет цены или курса.",
+    "few": "Не учтены {count} позиции: пока нет цены или курса.",
+    "many": "Не учтено {count} позиций: пока нет цены или курса.",
+    "other": "Не учтено {count} позиции: пока нет цены или курса.",
+  },
   "AccountsTotal.tooLarge": "Сумма слишком большая, чтобы её показать.",
   "MoneyWidgets.netTitle": "Итог",
   "MoneyWidgets.incomeTitle": "Доходы",

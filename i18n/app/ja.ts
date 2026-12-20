@@ -2575,6 +2575,10 @@ export default {
   "AccountsTotal.leftOut": {
     "other": "{currencies}の為替レートがまだないため、口座{count}件は含まれていません。",
   },
+  "AccountsTotal.prices": "{date}時点の保有銘柄の価格で換算",
+  "AccountsTotal.positionsLeftOut": {
+    "other": "価格または為替レートがまだないため、保有銘柄{count}件は含まれていません。",
+  },
   "AccountsTotal.tooLarge": "合計が大きすぎて表示できません。",
   "MoneyWidgets.netTitle": "収支",
   "MoneyWidgets.incomeTitle": "収入",

@@ -2239,6 +2239,11 @@ export default {
     "one": "Leaves out {count} account: no exchange rate for {currencies} yet.",
     "other": "Leaves out {count} accounts: no exchange rate for {currencies} yet.",
   },
+  "AccountsTotal.prices": "Holding prices of {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "Leaves out {count} holding: no price or exchange rate yet.",
+    "other": "Leaves out {count} holdings: no price or exchange rate yet.",
+  },
   "AccountsTotal.tooLarge": "The total is too large to show.",
   "MoneyWidgets.netTitle": "Net",
   "MoneyWidgets.incomeTitle": "Income",

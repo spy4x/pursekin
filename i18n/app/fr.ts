@@ -2983,6 +2983,12 @@ export default {
     "many": "{count} comptes non inclus : pas encore de taux de change pour {currencies}.",
     "other": "{count} comptes non inclus : pas encore de taux de change pour {currencies}.",
   },
+  "AccountsTotal.prices": "Aux prix des positions du {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "{count} position non incluse : pas encore de prix ou de taux de change.",
+    "many": "{count} positions non incluses : pas encore de prix ou de taux de change.",
+    "other": "{count} positions non incluses : pas encore de prix ou de taux de change.",
+  },
   "AccountsTotal.tooLarge": "Le total est trop élevé pour être affiché.",
   "MoneyWidgets.netTitle": "Net",
   "MoneyWidgets.incomeTitle": "Revenus",

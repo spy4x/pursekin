@@ -887,7 +887,7 @@ export default {
   "AlternativeMonarch.rowBankSyncNote": "Monarch: through Plaid, Mastercard (Finicity) and MX.",
   "AlternativeMonarch.rowInvestments": "Investment holdings and their performance",
   "AlternativeMonarch.rowInvestmentsNote":
-    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price. It does not show gains yet, and the accounts total counts an investment account's cash but not its holdings yet.",
+    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price. It does not show gains yet, and the accounts total counts an investment account's cash and its holdings at the latest price.",
   "AlternativeMonarch.rowOpenSource": "Open source and free to self-host",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Monarch's terms forbid trying to discover its source code.",
@@ -943,7 +943,7 @@ export default {
     "Copilot: US institutions, through Plaid, Mastercard, MX and Akoya.",
   "AlternativeCopilot.rowInvestments": "Investment holdings and their performance",
   "AlternativeCopilot.rowInvestmentsNote":
-    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price. It does not show gains yet, and the accounts total counts an investment account's cash but not its holdings yet.",
+    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price. It does not show gains yet, and the accounts total counts an investment account's cash and its holdings at the latest price.",
   "AlternativeCopilot.rowOpenSource": "Open source and free to self-host",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Copilot's terms forbid reverse engineering or decompiling it.",
@@ -1001,7 +1001,7 @@ export default {
     "Sure: Plaid (US and EU), SimpleFIN, Enable Banking (beta), TrueLayer for UK banks (alpha) and more. Only an admin can connect one.",
   "AlternativeMaybe.rowInvestments": "Investment accounts and their holdings",
   "AlternativeMaybe.rowInvestmentsNote":
-    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price, and imports holdings from a broker's CSV file. It does not show gains yet, and the accounts total counts an investment account's cash but not its holdings yet.",
+    "Pursekin lists each holding with its quantity, average cost and value at the latest daily price, and imports holdings from a broker's CSV file. It does not show gains yet, and the accounts total counts an investment account's cash and its holdings at the latest price.",
   "AlternativeMaybe.rowAssistant": "An AI assistant that answers questions about your money",
   "AlternativeMaybe.rowAssistantNote": "Sure: uses an AI provider you configure.",
   "AlternativeMaybe.sourceReleases": "Sure releases",

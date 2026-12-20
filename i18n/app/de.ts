@@ -2819,6 +2819,11 @@ export default {
     "one": "{count} Konto fehlt in der Summe: noch kein Wechselkurs für {currencies}.",
     "other": "{count} Konten fehlen in der Summe: noch kein Wechselkurs für {currencies}.",
   },
+  "AccountsTotal.prices": "Zu den Kursen der Positionen vom {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "{count} Position fehlt in der Summe: noch kein Kurs oder Wechselkurs.",
+    "other": "{count} Positionen fehlen in der Summe: noch kein Kurs oder Wechselkurs.",
+  },
   "AccountsTotal.tooLarge": "Die Summe ist zu groß, um sie anzuzeigen.",
   "MoneyWidgets.netTitle": "Saldo",
   "MoneyWidgets.incomeTitle": "Einnahmen",

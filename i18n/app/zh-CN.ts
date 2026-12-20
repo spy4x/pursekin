@@ -2352,6 +2352,10 @@ export default {
   "AccountsTotal.leftOut": {
     "other": "未计入 {count} 个账户：{currencies} 暂无汇率。",
   },
+  "AccountsTotal.prices": "按 {date} 的持仓价格计算",
+  "AccountsTotal.positionsLeftOut": {
+    "other": "未计入 {count} 个持仓：暂无价格或汇率。",
+  },
   "AccountsTotal.tooLarge": "合计金额太大，无法显示。",
   "MoneyWidgets.netTitle": "净额",
   "MoneyWidgets.incomeTitle": "收入",
