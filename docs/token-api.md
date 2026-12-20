@@ -2,7 +2,8 @@
 
 A personal API token lets a script or another service work with one of your groups without your
 password. In Pursekin it reads your household's accounts, categories, entries and transfers, and
-it creates entries and transfers. An AI assistant can use the same token
+it creates entries and transfers. It also reads a purchase from a page's text with the server's AI
+provider. An AI assistant can use the same token
 through the MCP endpoint: [Connect an AI assistant](mcp.md).
 
 ## Quick start
@@ -61,8 +62,8 @@ The answer is every account of the group, each with its balance in its own curre
 ## Your token
 
 - **One group.** A token works in the group you made it for and nowhere else.
-- **Access.** _Read only_ can list and read. _Read and write_ can also create entries and transfers;
-  nothing else can be written yet.
+- **Access.** _Read only_ can list and read. _Read and write_ can also create entries and transfers
+  and read a purchase from a page; nothing else can be written yet.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
   group allows. A viewer's token cannot create anything, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
@@ -401,6 +402,64 @@ curl -X POST \
 
 Retrying works as it does for an entry.
 
+## Read a purchase from a page
+
+`POST /api/v1/groups/{groupId}/clips/read`, with a _Read and write_ token.
+
+The body is `{ "text": "..." }`: the visible text of a shop page, a receipt or an order
+confirmation, at most 50 000 characters. The server's AI provider reads it and answers a draft of
+the purchase. Nothing is saved: the draft is for you to check, then create as an entry yourself.
+
+```sh
+curl -X POST \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Order confirmed. Bookshop Ltd. 2 items. Total: $12.50. 3 Dec 2026"}' \
+  "https://app.example.com/api/v1/groups/<group-id>/clips/read"
+```
+
+Answers `200` with one of two bodies. A purchase was read:
+
+```json
+{
+  "status": "read",
+  "draft": {
+    "merchant": "Bookshop Ltd",
+    "total": 1250,
+    "currency": "USD",
+    "date": "2026-12-03",
+    "items": [{ "name": "Notebook", "amount": 1250 }],
+    "repeat": null
+  }
+}
+```
+
+`total` and each item's `amount` are in the currency's smallest unit. `merchant` and `date` are
+`null` when the page shows none. `repeat` is `week`, `month` or `year` for a subscription, `null`
+for a one-off purchase.
+
+Or no draft could be made:
+
+```json
+{ "status": "refused", "failure": "no-purchase" }
+```
+
+`failure` is `empty-text` (the text is empty or blank, and the provider was not asked),
+`no-purchase` (the page shows none), `invalid-reply` (the provider's reply did not read),
+`bad-currency` or `bad-amount`. Every one of these counts as a read, except `empty-text`.
+
+Before it asks the provider the server checks, in this order: your role (`ROLE_INSUFFICIENT` for a
+viewer), whether the server has an AI provider (`AI_UNAVAILABLE`), whether the household turned AI
+on in its settings (`AI_OFF`), and the monthly caps (`HOUSEHOLD_LIMIT`, `SERVER_LIMIT`). Each read
+counts against the household's cap and the server's before the call, and a failed call keeps its
+count (`PROVIDER_FAILED`); the call is never retried. The caps are the operator's
+([Settings](settings.md), "AI").
+
+What leaves the server: the first 20 000 characters of `text`, sent to the AI provider the operator
+chose, with the instructions to read one purchase from it. Nothing else from your household goes
+with it. The server keeps only the household's count of reads that month: never the text or the
+draft, not even in its logs.
+
 ## Too many requests
 
 Each token can make up to 100 requests a minute, and each address up to 100 requests a minute
@@ -437,7 +496,8 @@ failed field's path with its code and rule.
   `required`). A split that does not fit is refused here too, with `fields.parts.code` set to
   `partsCount` (not 2 to 20 parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category
   twice), `partsSum` (the amounts do not add up to the entry's `amount`) or `partsCategory` (the
-  first part is not the entry's `categoryId`).
+  first part is not the entry's `categoryId`). A purchase read's `text` that is missing, not a
+  string or over 50 000 characters is refused here too, before anything else is checked.
 - **400** `CATEGORY_KIND_MISMATCH`: The entry's `kind` differs from its category's: an expense
   needs an expense category. For a part's category, `fields.parts.code` is `kindMismatch`.
 - **400** `TRANSFER_SAME_ACCOUNT`: A transfer's two accounts are the same one.
@@ -449,6 +509,11 @@ failed field's path with its code and rule.
 - **402** `PLAN_LIMIT_REACHED`: The group has reached its plan's limit. An owner of the group can change the plan.
 - **403** `TOKEN_SCOPE`: The token cannot do that: it is read only, or it was made for another group.
 - **403** `ROLE_INSUFFICIENT`: Your role in the group cannot write. Ask an owner to make you an editor.
+- **403** `AI_UNAVAILABLE`: The server has no AI provider, so it cannot read a purchase.
+- **403** `AI_OFF`: The household's AI is off. An owner or admin can turn it on in its settings.
+- **403** `HOUSEHOLD_LIMIT`: The household used this month's purchase reads. They come back on the
+  first of the next month (UTC).
+- **403** `SERVER_LIMIT`: The server used this month's purchase reads, for every household.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
 - **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
 - **404** `CATEGORY_NOT_FOUND`: No category with this id in this group. For a part's category,
@@ -457,6 +522,8 @@ failed field's path with its code and rule.
 - **409** `ID_ALREADY_EXISTS`: Another record already has this id, or the record was changed after
   you created it. For a new one, make a new UUID version 7.
 - **409** `IDEMPOTENCY_IN_PROGRESS`: The first request with this key is still running. Wait a moment, then retry.
+- **409** `PROVIDER_FAILED`: The AI provider could not be reached or answered with an error. The
+  read still counts. Try again later.
 - **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key for each new request.
 - **500** `INTERNAL_ERROR`: Something failed on the server. Try again later; if it keeps failing, report the error.
 
@@ -467,7 +534,8 @@ Every error carries a `requestId`. Quote it when you ask for help.
 - Entries can be listed, read and created through the API, but not updated or deleted yet.
 - Transfers can be listed, read and created through the API, but not updated or deleted yet.
 - Accounts and categories are read only.
-- The MCP endpoint has no tools for accounts, categories, entries or transfers yet.
+- The MCP endpoint has no tools for accounts, categories, entries, transfers or the purchase read
+  yet.
 - Tags and a group's own details cannot be read or changed through the API.
 - There is no OpenAPI file.
 - A token cannot be edited after it is created: revoke it and create a new one.

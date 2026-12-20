@@ -107,7 +107,7 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Writing the docs](writing-docs.md): how a guide here is written and published.
 - [API errors](api-errors.md): the one error body every API answer that is not a success has.
 - [API reference](token-api.md): personal API tokens and what they reach: accounts, categories,
-  entries and transfers (notes when on).
+  entries and transfers, and the purchase read from a page (notes when on).
 - [Connect an AI assistant](mcp.md): the MCP endpoint, whose tools are notes tools today (Pursekin's
   own come in #503), and Claude Desktop, Claude Code or another MCP client set up with a personal
   token.
