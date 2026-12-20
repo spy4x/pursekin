@@ -5,7 +5,7 @@ title: How the website's speed check works
 description: What the Lighthouse check measures on every pull request, the scores a page must reach, how it runs without a database, and what to do when a page falls below the budget.
 tldr:
   - A pull request measures four key pages in Lighthouse mobile once; a merge measures every page three times.
-  - A page needs 95 for performance and 100 for accessibility, best practices and SEO.
+  - A page needs 95 for performance and 100 for accessibility, best practices and SEO; the hidden pricing page is exempt only from the "page is crawlable" audit.
   - The blog is measured with this post, served by a small stand-in API, so no database is needed.
 topic: Guides
 intro: "Every pull request measures the public website on a slow phone. Here is what the check scores, how it runs without a database, and what to do when a page falls short."

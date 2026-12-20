@@ -130,7 +130,8 @@ the host with it.
   - e2e-spa: the SPA behind nginx (`e2e/spa/run.sh`).
 - `lighthouse` builds the website and runs `deno task lighthouse` (`apps/mpa/lighthouse/run.sh`):
   the website's pages, served behind nginx with gzip, must score at least 95 for performance and
-  100 for accessibility, best practices and SEO in Lighthouse mobile. The pages are listed in
+  100 for accessibility, best practices and SEO in Lighthouse mobile; `/pricing`, noindex until
+  the cloud opens, passes every SEO audit but "is crawlable" instead. The pages are listed in
   `apps/mpa/lighthouse/lighthouserc.json`, and the nightly run and a tag measure each three times. A
   pull request measures only the pages in `apps/mpa/lighthouse/quick.ts`, one run each
   (`LIGHTHOUSE_PAGES=quick`), against the same scores. The full run first waits up to 8 minutes
