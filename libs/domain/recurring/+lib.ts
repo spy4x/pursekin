@@ -987,6 +987,20 @@ export interface AdminBillReminderMember {
   updatedDate: string
 }
 
+/** How many members the operator's repeating entries page lists with the budget message on. */
+export const ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT = 50
+
+/** One member who turned the daily budget message on, as the operator sees them. */
+export interface AdminBudgetMessageMember {
+  groupId: string
+  groupName: string
+  member: AdminGroupPerson
+  /** The hour of the household's day (0-23) the message comes from. */
+  hour: number
+  /** `YYYY-MM-DD` in UTC, when the member last changed their choice. */
+  updatedDate: string
+}
+
 /**
  * What the operator's repeating entries page shows: counts and days only. Never an amount, a
  * currency, a memo, a schedule, an account or a category: they say what a household pays, how
@@ -1015,6 +1029,15 @@ export interface AdminRecurringOverview {
      * recently changed first. A member with no row, which is off, is not here.
      */
     members: AdminBillReminderMember[]
+  }
+  /** The members' daily budget messages, read only: the operator never changes one. */
+  budgetMessages: {
+    /** Members who have the message on, all of them, not only the listed ones. */
+    total: number
+    /**
+     * At most {@link ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT} of them, the most recently changed first.
+     */
+    members: AdminBudgetMessageMember[]
   }
 }
 // #endregion Admin

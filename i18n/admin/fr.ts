@@ -2775,6 +2775,17 @@ export default {
   },
   "AdminRecurring.reminderChanged": "Modifié le {date}",
   "AdminRecurring.reminderEmail": "Aussi par e-mail",
+  "AdminRecurring.budgetMessages": "Message budgétaire quotidien",
+  "AdminRecurring.budgetMessagesHint":
+    "Combien de membres ont activé le message, et qui ils sont. Les membres dont le message est désactivé ne sont pas listés. Lecture seule.",
+  "AdminRecurring.budgetMessagesNone": "Personne n’a activé le message budgétaire quotidien",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "Les membres s’affichent ici dès qu’ils l’activent dans les réglages de leur foyer.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "one": "{count} membre l’a activé",
+    "many": "{count} de membres l’ont activé",
+    "other": "{count} membres l’ont activé",
+  },
   "AdminNav.goals": "Objectifs d’épargne",
   "AdminGoals.title": "Objectifs d’épargne",
   "AdminGoals.subtitle":

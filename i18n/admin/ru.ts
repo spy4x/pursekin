@@ -2837,6 +2837,18 @@ export default {
   },
   "AdminRecurring.reminderChanged": "Изменено {date}",
   "AdminRecurring.reminderEmail": "Также по почте",
+  "AdminRecurring.budgetMessages": "Ежедневное сообщение о бюджете",
+  "AdminRecurring.budgetMessagesHint":
+    "Сколько участников включили сообщение и кто они. Участники с выключенным сообщением не показаны. Только просмотр.",
+  "AdminRecurring.budgetMessagesNone": "Никто не включил ежедневное сообщение о бюджете",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "Участники появятся здесь, когда включат его в настройках своей семьи.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "one": "{count} участник включил",
+    "few": "{count} участника включили",
+    "many": "{count} участников включили",
+    "other": "{count} участника включили",
+  },
   "AdminNav.goals": "Цели накоплений",
   "AdminGoals.title": "Цели накоплений",
   "AdminGoals.subtitle":

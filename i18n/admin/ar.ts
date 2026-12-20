@@ -2968,6 +2968,19 @@ export default {
   },
   "AdminRecurring.reminderChanged": "تغيّر في {date}",
   "AdminRecurring.reminderEmail": "أيضًا بالبريد الإلكتروني",
+  "AdminRecurring.budgetMessages": "رسالة الميزانية اليومية",
+  "AdminRecurring.budgetMessagesHint":
+    "عدد الأعضاء الذين فعّلوا الرسالة ومن هم. الأعضاء الذين أوقفوها غير مدرجين. للعرض فقط.",
+  "AdminRecurring.budgetMessagesNone": "لم يفعّل أحد رسالة الميزانية اليومية",
+  "AdminRecurring.budgetMessagesNoneHint": "يظهر الأعضاء هنا عندما يفعّلونها في إعدادات أسرتهم.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "zero": "لا أحد فعّلها",
+    "one": "عضو واحد فعّلها",
+    "two": "عضوان فعّلاها",
+    "few": "{count} أعضاء فعّلوها",
+    "many": "{count} عضوًا فعّلوها",
+    "other": "{count} عضو فعّلوها",
+  },
   "AdminNav.goals": "أهداف الادخار",
   "AdminGoals.title": "أهداف الادخار",
   "AdminGoals.subtitle":

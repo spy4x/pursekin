@@ -4,6 +4,7 @@ import type postgres from "postgres"
 import { GroupRole } from "@domain/groups"
 import {
   ADMIN_BILL_REMINDER_MEMBER_LIMIT,
+  ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT,
   ADMIN_RECURRING_HOUSEHOLD_LIMIT,
   RecurringPauseReason,
 } from "@domain/recurring"
@@ -98,13 +99,31 @@ async function household(sql: postgres.Sql, name: string) {
     }
     return user
   }
-  return { groupId, rule, entry, reminder }
+  /** A viewer of the household with a daily budget message row at `hour`. */
+  const message = async (hour: number, options: { name?: string; updatedAt?: string } = {}) => {
+    const user = await insertUser(sql)
+    await sql`UPDATE users SET first_name = ${options.name ?? `Member`} WHERE id = ${user}`
+    await sql`
+      INSERT INTO group_members (group_id, user_id, role, added_by_user_id)
+      VALUES (${groupId}, ${user}, ${GroupRole.VIEWER}, ${owner})
+    `
+    await sql`
+      INSERT INTO budget_message_settings (group_id, user_id, hour, updated_at)
+      VALUES (${groupId}, ${user}, ${hour}, ${
+      options.updatedAt ?? `2026-12-01T00:00:00Z`
+    }::timestamptz)
+    `
+    return user
+  }
+  return { groupId, rule, entry, reminder, message }
 }
 
 const NO_REMINDERS = {
   counts: [0, 1, 3, 7].map((daysBefore) => ({ daysBefore, members: 0 })),
   members: [],
 }
+
+const NO_MESSAGES = { total: 0, members: [] }
 
 Deno.test("the operator's repeating entries read with no rules counts nothing and lists no household", async () => {
   await withSchema(async (sql) => {
@@ -118,6 +137,7 @@ Deno.test("the operator's repeating entries read with no rules counts nothing an
       made: 0,
       topHouseholds: [],
       billReminders: NO_REMINDERS,
+      budgetMessages: NO_MESSAGES,
     })
   })
 })
@@ -146,13 +166,19 @@ Deno.test("the operator's repeating entries read counts live rules, paused ones 
 
     const overview = await readAdminRecurring(sql)
 
-    expect({ ...overview, topHouseholds: undefined, billReminders: undefined }).toEqual({
+    expect({
+      ...overview,
+      topHouseholds: undefined,
+      billReminders: undefined,
+      budgetMessages: undefined,
+    }).toEqual({
       households: 2,
       rules: 4,
       paused: 1,
       made: 4,
       topHouseholds: undefined,
       billReminders: undefined,
+      budgetMessages: undefined,
     })
     const row = (groupId: string) => overview.topHouseholds.find((row) => row.groupId === groupId)
     expect(row(home.groupId)).toMatchObject({ groupName: "Home", rules: 3, paused: 1, made: 3 })
@@ -217,6 +243,7 @@ Deno.test("the operator's repeating entries API answers counts and days only: no
         lastChangeDate: `2026-12-01`,
       }],
       billReminders: NO_REMINDERS,
+      budgetMessages: NO_MESSAGES,
     })
     for (
       const secret of [
@@ -329,6 +356,36 @@ Deno.test("the operator's repeating entries read lists bill reminders the most r
       1,
       1,
     ])
+  })
+})
+
+Deno.test("the operator's repeating entries read counts every member with the daily budget message on, and lists the most recently changed up to the limit", async () => {
+  await withSchema(async (sql) => {
+    const home = await household(sql, "Home")
+    await home.message(21, { name: "Oldest", updatedAt: `2026-11-01T00:00:00Z` })
+    await home.message(8, { name: "Newest", updatedAt: `2026-12-05T00:00:00Z` })
+    const other = await household(sql, "Other")
+    await other.message(6, { updatedAt: `2026-12-03T00:00:00Z` })
+
+    const { budgetMessages } = await readAdminRecurring(sql)
+
+    expect(budgetMessages.total).toBe(3)
+    expect(budgetMessages.members.map((row) => [row.member.name, row.hour, row.updatedDate]))
+      .toEqual([
+        ["Newest", 8, `2026-12-05`],
+        ["Member", 6, `2026-12-03`],
+        ["Oldest", 21, `2026-11-01`],
+      ])
+    expect(budgetMessages.members[1]).toMatchObject({ groupId: other.groupId, groupName: "Other" })
+
+    for (let i = 0; i < ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT; i++) {
+      await home.message(9, { name: `Fresh ${i}`, updatedAt: `2026-12-10T00:00:00Z` })
+    }
+    const capped = (await readAdminRecurring(sql)).budgetMessages
+    expect(capped.members).toHaveLength(ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT)
+    expect(capped.members.map((row) => row.member.name)).not.toContain("Oldest")
+    // The total still covers every member, the list's limit aside.
+    expect(capped.total).toBe(ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT + 3)
   })
 })
 

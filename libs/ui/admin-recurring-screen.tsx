@@ -13,6 +13,7 @@ import { PageHeader } from "@spy4x/preact-ui/page-header"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { BillReminderDays } from "@domain/money"
 import type { AdminRecurringOverview } from "@domain/recurring"
+import { budgetMessageName } from "./budget-message.tsx"
 import { ADMIN_GROUP_PATHS, adminGroupPersonName } from "./admin-groups-list.tsx"
 import type { Navigate } from "./progressive.tsx"
 import { useAdminText } from "./i18n.ts"
@@ -77,6 +78,7 @@ export function AdminRecurringScreen(props: AdminRecurringScreenProps): JSX.Elem
         )
         : <Body overview={overview} navigate={props.navigate} />}
       {overview && <BillReminders overview={overview} navigate={props.navigate} />}
+      {overview && <BudgetMessages overview={overview} navigate={props.navigate} />}
     </Stack>
   )
 }
@@ -156,6 +158,85 @@ function BillReminders(
                               variant="outline"
                             />
                           )}
+                        </span>
+                      </div>
+                      <p class="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+                        <Link
+                          href={ADMIN_GROUP_PATHS.group(row.groupId)}
+                          navigate={navigate}
+                          class="inline-flex min-h-11 min-w-11 items-center sm:min-h-9"
+                        >
+                          <bdi class="min-w-0 line-clamp-2 break-words">{row.groupName}</bdi>
+                        </Link>
+                        <span class="text-xs text-muted">
+                          {t.t(`AdminRecurring.reminderChanged`, {
+                            date: utc.date(row.updatedDate),
+                          })}
+                        </span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+        </Stack>
+      </CardBody>
+    </Card>
+  )
+}
+
+/**
+ * The members' daily budget messages, read only: how many members have it on, and who they are,
+ * most recently changed first. A member with the message off is not listed.
+ */
+function BudgetMessages(
+  { overview, navigate }: { overview: AdminRecurringOverview; navigate?: Navigate },
+): JSX.Element {
+  const t = useAdminText()
+  const format = useFormat()
+  const utc = format.utc()
+  const { total, members } = overview.budgetMessages
+  return (
+    <Card data-e2e="admin-budget-messages">
+      <CardHeader title={t.t(`AdminRecurring.budgetMessages`)} headingLevel={2} />
+      <CardBody>
+        <Stack>
+          <p dir="auto" class="text-sm text-muted break-words">
+            {t.t(`AdminRecurring.budgetMessagesHint`)}
+          </p>
+          {members.length === 0
+            ? (
+              <div data-e2e="admin-budget-messages-empty">
+                <EmptyState
+                  inset
+                  title={t.t(`AdminRecurring.budgetMessagesNone`)}
+                  description={t.t(`AdminRecurring.budgetMessagesNoneHint`)}
+                  headingLevel={3}
+                />
+              </div>
+            )
+            : (
+              <>
+                <p class="text-sm" data-e2e="admin-budget-messages-total">
+                  {t.t(`AdminRecurring.budgetMessagesTotal`, { count: total })}
+                </p>
+                <ul class="grid grid-cols-1 divide-y divide-subtle">
+                  {members.map((row) => (
+                    <li
+                      key={`${row.groupId}:${row.member.id}`}
+                      class="flex flex-col gap-1 py-3"
+                      data-e2e="admin-budget-message-member"
+                    >
+                      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                        <bdi class="min-w-0 line-clamp-2 break-words font-medium">
+                          {adminGroupPersonName(t, row.member)}
+                        </bdi>
+                        <span class="ms-auto flex shrink-0 gap-2">
+                          <Badge
+                            text={budgetMessageName(t, format, row.hour)}
+                            tone="neutral"
+                            variant="outline"
+                          />
                         </span>
                       </div>
                       <p class="flex flex-wrap items-center justify-between gap-x-3 text-sm">

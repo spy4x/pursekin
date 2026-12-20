@@ -2362,6 +2362,12 @@ export default {
   "AdminRecurring.reminderDays": { "other": "提前 {count} 天" },
   "AdminRecurring.reminderChanged": "更改于 {date}",
   "AdminRecurring.reminderEmail": "同时邮件通知",
+  "AdminRecurring.budgetMessages": "每日预算消息",
+  "AdminRecurring.budgetMessagesHint":
+    "有多少成员开启了这条消息，以及他们是谁。关闭消息的成员不会列出。仅供查看。",
+  "AdminRecurring.budgetMessagesNone": "还没有人开启每日预算消息",
+  "AdminRecurring.budgetMessagesNoneHint": "成员在所属家庭的设置中开启后，会显示在这里。",
+  "AdminRecurring.budgetMessagesTotal": { "other": "{count} 位成员已开启" },
   "AdminNav.goals": "储蓄目标",
   "AdminGoals.title": "储蓄目标",
   "AdminGoals.subtitle": "各家庭如何使用储蓄目标。只显示数量：不含目标名称、金额、币种和日期。",

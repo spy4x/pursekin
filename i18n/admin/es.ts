@@ -2753,6 +2753,17 @@ export default {
   },
   "AdminRecurring.reminderChanged": "Cambiado el {date}",
   "AdminRecurring.reminderEmail": "También por correo",
+  "AdminRecurring.budgetMessages": "Mensaje diario del presupuesto",
+  "AdminRecurring.budgetMessagesHint":
+    "Cuántos miembros tienen el mensaje activado y quiénes son. Los miembros con el mensaje desactivado no aparecen. Solo lectura.",
+  "AdminRecurring.budgetMessagesNone": "Nadie ha activado el mensaje diario del presupuesto",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "Los miembros aparecen aquí cuando lo activan en los ajustes de su hogar.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "one": "{count} miembro lo tiene activado",
+    "many": "{count} de miembros lo tienen activado",
+    "other": "{count} miembros lo tienen activado",
+  },
   "AdminNav.goals": "Metas de ahorro",
   "AdminGoals.title": "Metas de ahorro",
   "AdminGoals.subtitle":

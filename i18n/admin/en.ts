@@ -2553,6 +2553,16 @@ export default {
   "AdminRecurring.reminderDays": { "one": "{count} day before", "other": "{count} days before" },
   "AdminRecurring.reminderChanged": "Changed {date}",
   "AdminRecurring.reminderEmail": "Also by e-mail",
+  "AdminRecurring.budgetMessages": "Daily budget message",
+  "AdminRecurring.budgetMessagesHint":
+    "How many members have the message on, and who they are. Members with it off are not listed. Read only.",
+  "AdminRecurring.budgetMessagesNone": "Nobody has turned on the daily budget message",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "Members show here once they turn it on in their household's settings.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "one": "{count} member has it on",
+    "other": "{count} members have it on",
+  },
   "AdminNav.goals": "Savings goals",
   "AdminGoals.title": "Savings goals",
   "AdminGoals.subtitle":

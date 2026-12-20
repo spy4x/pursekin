@@ -2468,6 +2468,13 @@ export default {
   "AdminRecurring.reminderDays": { "other": "{count}日前" },
   "AdminRecurring.reminderChanged": "変更日 {date}",
   "AdminRecurring.reminderEmail": "メールでも通知",
+  "AdminRecurring.budgetMessages": "毎日の予算メッセージ",
+  "AdminRecurring.budgetMessagesHint":
+    "メッセージをオンにしているメンバーの数と、その人たちです。オフにしているメンバーは表示されません。閲覧のみです。",
+  "AdminRecurring.budgetMessagesNone": "毎日の予算メッセージをオンにした人はいません",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "メンバーが世帯の設定でオンにすると、ここに表示されます。",
+  "AdminRecurring.budgetMessagesTotal": { "other": "{count} 人がオン" },
   "AdminNav.goals": "貯蓄目標",
   "AdminGoals.title": "貯蓄目標",
   "AdminGoals.subtitle":

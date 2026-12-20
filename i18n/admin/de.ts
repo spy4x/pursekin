@@ -2647,6 +2647,16 @@ export default {
   "AdminRecurring.reminderDays": { "one": "{count} Tag vorher", "other": "{count} Tage vorher" },
   "AdminRecurring.reminderChanged": "Geändert am {date}",
   "AdminRecurring.reminderEmail": "Auch per E-Mail",
+  "AdminRecurring.budgetMessages": "Tägliche Budgetnachricht",
+  "AdminRecurring.budgetMessagesHint":
+    "Wie viele Mitglieder die Nachricht eingeschaltet haben und wer sie sind. Mitglieder mit ausgeschalteter Nachricht sind nicht aufgeführt. Nur Ansicht.",
+  "AdminRecurring.budgetMessagesNone": "Niemand hat die tägliche Budgetnachricht eingeschaltet",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "Mitglieder erscheinen hier, sobald sie sie in den Einstellungen ihres Haushalts einschalten.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "one": "{count} Mitglied hat sie eingeschaltet",
+    "other": "{count} Mitglieder haben sie eingeschaltet",
+  },
   "AdminNav.goals": "Sparziele",
   "AdminGoals.title": "Sparziele",
   "AdminGoals.subtitle":

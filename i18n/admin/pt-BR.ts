@@ -2742,6 +2742,17 @@ export default {
   },
   "AdminRecurring.reminderChanged": "Alterado em {date}",
   "AdminRecurring.reminderEmail": "Também por e-mail",
+  "AdminRecurring.budgetMessages": "Mensagem diária do orçamento",
+  "AdminRecurring.budgetMessagesHint":
+    "Quantos membros ativaram a mensagem e quem são. Membros com a mensagem desativada não aparecem. Somente leitura.",
+  "AdminRecurring.budgetMessagesNone": "Ninguém ativou a mensagem diária do orçamento",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "Os membros aparecem aqui quando a ativam nas configurações da família deles.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "one": "{count} membro ativou",
+    "many": "{count} de membros ativaram",
+    "other": "{count} membros ativaram",
+  },
   "AdminNav.goals": "Metas de economia",
   "AdminGoals.title": "Metas de economia",
   "AdminGoals.subtitle":
