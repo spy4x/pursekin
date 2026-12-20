@@ -5,7 +5,8 @@ import {
   createAccountWidgetHandler,
 } from "../../features/accounts/handlers.ts"
 import { accountDependencies } from "../account-dependencies.ts"
-import { db } from "../../services/db.ts"
+import { holdingsOfGroup } from "@server/money/security-prices.ts"
+import { db, sql } from "../../services/db.ts"
 
 /**
  * The household total runs on the accounts, the household settings and the rates tables. Today is
@@ -15,6 +16,7 @@ const totalDependencies = {
   ...accountDependencies,
   settings: db.householdSettings,
   rates: db.rates,
+  holdings: (groupId: string) => holdingsOfGroup(sql, groupId),
   today: () => new Date().toISOString().slice(0, 10),
 }
 

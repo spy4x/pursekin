@@ -18,6 +18,7 @@ import type { JobHandler } from "@server/jobs/jobs.ts"
 import { monthOf, PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { readRatesSetup } from "@server/money/rates-setup.ts"
 import {
+  holdingsOfGroup,
   pricesOfAccount,
   readSecurityPrice,
   type SecurityPrice,
@@ -450,5 +451,29 @@ Deno.test("security prices: an account's prices are its live holdings' stored pr
       { ...STORED, ticker: `VWRL` },
     ])
     expect(await pricesOfAccount(sql, other.group.id, accountId)).toEqual([])
+  })
+})
+
+Deno.test("security prices: a household's holdings are its live positions of live accounts, priced or not, and no other household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, owner, repository } = await team(sql)
+    await addPosition(sql, groupId, `AAPL`, `NASDAQ`)
+    await addPosition(sql, groupId, `ARCH`, null, { archived: true })
+    await addPosition(sql, groupId, `NEVER`)
+    await addPosition(sql, groupId, `GONE`, null, { deletedPosition: true })
+    await addPosition(sql, groupId, `DEAD`, null, { deletedAccount: true })
+    const other = await repository.create({ id: uuidV7(), name: `Other` }, owner)
+    await addPosition(sql, other.group.id, `SECRET`)
+    for (const ticker of [`AAPL`, `ARCH`, `GONE`, `DEAD`, `SECRET`]) {
+      const exchange = ticker === `AAPL` ? `NASDAQ` : ``
+      await storeSecurityPrice(sql, { ...STORED, ticker, exchange }, FRIDAY_16H)
+    }
+    const unit = { price: STORED.price, currency: STORED.currency, date: STORED.date }
+    const held = await holdingsOfGroup(sql, groupId)
+    expect(held.sort((a, b) => Number(a.price === null) - Number(b.price === null))).toEqual([
+      { quantity: `2.00000000`, price: unit },
+      { quantity: `2.00000000`, price: unit },
+      { quantity: `2.00000000`, price: null },
+    ])
   })
 })

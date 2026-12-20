@@ -24,6 +24,7 @@ import {
   type AccountWidgetResult,
 } from "@domain/accounts"
 import { defaultHouseholdSettings, type RateLookup } from "@domain/money"
+import type { UnitPrice } from "@domain/positions"
 import { createSessionGate } from "../../cqrs/session-gate.ts"
 import { createEntitlementGate } from "../../cqrs/entitlement-gate.ts"
 import { ENTITLEMENT_NEEDS } from "../../cqrs/entitlement-needs.ts"
@@ -116,8 +117,10 @@ function stack({ idempotent = false } = {}) {
   queries.use(createSessionGate([]))
   queries.register(AccountListQuery, createAccountListHandler(dependencies))
   queries.register(AccountGetQuery, createAccountGetHandler(dependencies))
+  const holdings: { quantity: string; price: UnitPrice | null }[] = []
   const totalDependencies = {
     ...dependencies,
+    holdings: () => Promise.resolve(holdings),
     settings: { get: (group: string) => Promise.resolve(defaultHouseholdSettings(group)) },
     // One euro buys 1.25 dollars; no other currency has a rate.
     rates: {
@@ -152,7 +155,7 @@ function stack({ idempotent = false } = {}) {
   })
   /** Takes the member out of the household, as the owner's removal does. */
   const remove = (group: string, user: number) => delete memberships[`${group}:${user}`]
-  return { accounts, operations, queries, remove }
+  return { accounts, holdings, operations, queries, remove }
 }
 
 type Stack = ReturnType<typeof stack>
@@ -358,7 +361,9 @@ for (const [via, open] of TRANSPORTS) {
             currency: "EUR",
             rateDate: "2026-11-06",
             coinPriceDate: null,
+            priceDate: null,
             leftOut: [],
+            positionsLeftOut: 0,
             tooLarge: false,
             assets: 987 + 500 + 1_000,
             debts: 0,
@@ -387,10 +392,37 @@ for (const [via, open] of TRANSPORTS) {
             currency: "EUR",
             rateDate: null,
             coinPriceDate: "2026-11-05",
+            priceDate: null,
             leftOut: [{ currency: "ETH", accounts: 1 }],
+            positionsLeftOut: 0,
             tooLarge: false,
             assets: 3_000_000,
             debts: 0,
+          },
+        },
+      })
+      as.shutdown()
+    })
+
+    it("counts the holdings at their price converted with the stored rate and names those left out", async () => {
+      const s = stack()
+      await s.accounts.create({ ...input, currency: "EUR", startingBalance: 500 }, OWNER)
+      // Two shares at $10 are $20, and one euro buys 1.25 dollars: €16.
+      s.holdings.push(
+        { quantity: "2.00000000", price: { price: "10", currency: "USD", date: "2026-11-02" } },
+        { quantity: "1.00000000", price: null },
+        { quantity: "1.00000000", price: { price: "9", currency: "GBP", date: "2026-11-03" } },
+      )
+      const as = open(s, VIEWER)
+
+      expect(await as.query("account.total", { groupId })).toMatchObject({
+        payload: {
+          total: {
+            amount: 500 + 1_600,
+            rateDate: "2026-11-06",
+            priceDate: "2026-11-02",
+            positionsLeftOut: 2,
+            assets: 500 + 1_600,
           },
         },
       })

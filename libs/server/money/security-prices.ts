@@ -72,6 +72,32 @@ export async function pricesOfAccount(
 }
 
 /**
+ * Every live position of the household's live accounts (archived ones included): its quantity and
+ * its holding's stored price, `null` when it has none yet. Another household's position is never
+ * in it.
+ */
+export async function holdingsOfGroup(
+  sql: postgres.Sql,
+  groupId: string,
+): Promise<{ quantity: string; price: UnitPrice | null }[]> {
+  const rows = await sql<
+    { quantity: string; price: string | null; currency: string | null; date: string | null }[]
+  >`
+    SELECT p.quantity::text AS quantity, sp.price::text AS price, sp.currency,
+      to_char(sp.price_date, 'YYYY-MM-DD') AS date
+    FROM account_positions p
+    INNER JOIN accounts a ON a.id = p.account_id AND a.group_id = p.group_id
+    LEFT JOIN security_prices sp ON sp.ticker = p.ticker AND sp.exchange = COALESCE(p.exchange, '')
+      AND sp.price IS NOT NULL
+    WHERE p.group_id = ${groupId} AND p.deleted_at IS NULL AND a.deleted_at IS NULL
+  `
+  return rows.map(({ quantity, price, currency, date }) => ({
+    quantity,
+    price: price === null ? null : { price, currency: currency!, date: date! },
+  }))
+}
+
+/**
  * Stores `price` as its holding's only price and `attemptedAt` as its last attempt. A stored price
  * of a later date is kept, so a late answer never moves a price back in time, but the attempt is
  * still recorded; one of the same date is replaced. The attempt never moves back either.

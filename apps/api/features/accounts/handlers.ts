@@ -28,6 +28,7 @@ import {
   type RateLookup,
 } from "@domain/money"
 import type { GroupRoleLookup } from "@domain/notes"
+import { positionValue, type UnitPrice } from "@domain/positions"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
 
 /** What every account handler needs: the accounts, and the actor's role in the household. */
@@ -228,6 +229,8 @@ export interface AccountTotalDependencies extends AccountHandlerDependencies {
     lookup(base: string, quote: string, date: string): Promise<RateLookup>
     coinPrices(): Promise<CoinPrice[]>
   }
+  /** The live positions of the household's live accounts, each with its holding's stored price. */
+  holdings(groupId: string): Promise<{ quantity: string; price: UnitPrice | null }[]>
   /** Today, `YYYY-MM-DD` in UTC: the day the rates are looked up for. */
   today(): string
 }
@@ -282,19 +285,26 @@ export function createAccountWidgetHandler(
  * balances widget. The caller checks the role first.
  */
 async function readHousehold(
-  { accounts, settings, rates, today }: AccountTotalDependencies,
+  { accounts, settings, rates, holdings, today }: AccountTotalDependencies,
   groupId: string,
 ): Promise<{ listed: ListedAccount[]; total: HouseholdTotal }> {
-  const [listed, { baseCurrency }] = await Promise.all([
+  const [listed, { baseCurrency }, positions] = await Promise.all([
     accounts.list(groupId, false),
     settings.get(groupId),
+    holdings(groupId),
   ])
   const date = today()
+  const values = positions.map(({ quantity, price }) => positionValue(quantity, price))
   const held = [...new Set(listed.map((account) => account.currency))]
   const coins = held.some(isCoin)
   // A coin's price is in euros, so a coin in a household of another base needs the euro's rate.
+  // A holding's price is in a fiat currency, so it needs its own rate.
   const foreign = [
-    ...new Set([...held.filter((code) => !isCoin(code)), ...coins ? [ECB_BASE] : []]),
+    ...new Set([
+      ...held.filter((code) => !isCoin(code)),
+      ...values.flatMap((value) => value.priced ? [value.currency] : []),
+      ...coins ? [ECB_BASE] : [],
+    ]),
   ]
     .filter((code) => code !== baseCurrency)
   const [found, prices] = await Promise.all([
@@ -305,5 +315,8 @@ async function readHousehold(
     coins ? rates.coinPrices() : [],
   ])
   const coinPrices = new Map(prices.map((price) => [price.coin, price]))
-  return { listed, total: householdTotal(listed, baseCurrency, new Map(found), coinPrices) }
+  return {
+    listed,
+    total: householdTotal(listed, baseCurrency, new Map(found), coinPrices, values),
+  }
 }

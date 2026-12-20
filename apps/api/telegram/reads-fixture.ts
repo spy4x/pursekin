@@ -161,7 +161,14 @@ export function readBot(options: Options = {}) {
   queryBus.use(createSessionGate([]))
   queryBus.register(
     AccountWidgetQuery,
-    createAccountWidgetHandler({ accounts, groups, settings, rates, today: () => RATE_DATE }),
+    createAccountWidgetHandler({
+      accounts,
+      groups,
+      settings,
+      rates,
+      holdings: () => Promise.resolve([]),
+      today: () => RATE_DATE,
+    }),
   )
   queryBus.register(CategoryListQuery, createCategoryListHandler({ categories, groups }))
   queryBus.register(

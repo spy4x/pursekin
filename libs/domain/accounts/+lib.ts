@@ -20,6 +20,7 @@ import {
 import { crossRate, type ExchangeRate, type Money, sumMoney } from "@spy4x/platform/universal/money"
 import { type AliasRules, assertAliasCount, parseAliases } from "@domain/aliases"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
+import type { PositionValue } from "@domain/positions"
 import { calendarDate } from "@domain/transactions"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
 import { type FieldErrors, fieldErrors } from "@spy4x/validation"
@@ -595,8 +596,15 @@ export interface HouseholdTotal {
    * coin is valued at today's stored price, never a past one, so the total says which day.
    */
   coinPriceDate: string | null
+  /**
+   * The oldest price date of the holdings the total counted, `YYYY-MM-DD`; `null` when no holding
+   * was counted. A holding is valued at its latest stored price, so the total says which day.
+   */
+  priceDate: string | null
   /** The currencies and coins with no rate or price, by code, each with its account count. */
   leftOut: LeftOutCurrency[]
+  /** How many holdings the total left out: no price yet, or a price in a currency with no rate. */
+  positionsLeftOut: number
   tooLarge: boolean
   /**
    * What the household owns: the converted balances above zero, summed. `debts` is what it owes,
@@ -670,18 +678,24 @@ function older(a: string | null, b: string | null): string | null {
  * away from zero (`convertAmount`); then the integers are added. An account with no rate or price
  * (missing, or `null`) is left out and named, never counted as 0 or at a rate of 1. A conversion
  * past the safe bound makes the whole total `tooLarge`, as a sum past it does, and so does a
- * `null` balance, one already past it.
+ * `null` balance, one already past it. Each of `holdings` (the live positions of the household's
+ * accounts) is converted the same way from its price's currency; one with no price, or in a
+ * currency with no rate, is left out and counted in `positionsLeftOut`, and a `too-large` one makes
+ * the total `tooLarge`.
  */
 export function householdTotal(
   accounts: readonly { currency: string; balance: number | null }[],
   currency: string,
   rates: ReadonlyMap<string, ExchangeRate | null>,
   coinPrices: ReadonlyMap<string, CoinPrice | null> = new Map(),
+  holdings: readonly PositionValue[] = [],
 ): HouseholdTotal {
   const converted: Money[] = []
   const leftOut = new Map<string, number>()
   let rateDate: string | null = null
   let coinPriceDate: string | null = null
+  let priceDate: string | null = null
+  let positionsLeftOut = 0
   let tooLarge = false
   for (const account of accounts) {
     if (account.balance === null) {
@@ -702,6 +716,25 @@ export function householdTotal(
       leftOut.set(account.currency, (leftOut.get(account.currency) ?? 0) + 1)
     }
   }
+  for (const holding of holdings) {
+    if (!holding.priced) {
+      if (holding.reason === `too-large`) tooLarge = true
+      else positionsLeftOut++
+      continue
+    }
+    // A price is in a fiat currency (`security_prices.currency` is three letters), never a coin.
+    const rate = holding.currency === currency ? null : rates.get(holding.currency) ?? null
+    const result = convertAmount(holding.value, holding.currency, currency, rate)
+    if (result.ok) {
+      converted.push({ amount: result.value, currency })
+      rateDate = older(rateDate, rate?.date ?? null)
+      priceDate = older(priceDate, holding.date)
+    } else if (result.error === `unsafe`) {
+      tooLarge = true
+    } else {
+      positionsLeftOut++
+    }
+  }
   const sum = sumMoney(converted, currency)
   if (!sum.ok) tooLarge = true
   const amount = tooLarge || !sum.ok || converted.length === 0 ? null : sum.value
@@ -713,6 +746,8 @@ export function householdTotal(
     currency,
     rateDate,
     coinPriceDate,
+    priceDate,
+    positionsLeftOut,
     leftOut: [...leftOut].sort(([a], [b]) => a.localeCompare(b)).map(([code, count]) => ({
       currency: code,
       accounts: count,
