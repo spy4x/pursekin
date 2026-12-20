@@ -112,7 +112,10 @@ with the member's lead and e-mail flag per household, and leaves the sent keys o
 The daily budget messages (`budgets.daily-messages`, `libs/server/jobs/budget-messages.ts`) run at
 `20 * * * *`: a member with a row in `budget_message_settings` gets one `budget.daily` inbox
 notification and web push a day, in the first run once the household's local hour reaches the
-row's `hour` (0 to 23, default 8). The text says what is left to spend this month, or how far over
+row's `hour` (0 to 23). A member of any role turns it on, and picks the hour, in the household's
+settings (`household.setBudgetMessage`, default 8:00); off deletes the row. The admin panel's
+Repeating entries page counts the members with it on and lists up to
+`ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT` (50) of them, newest change first. The text says what is left to spend this month, or how far over
 the budget the household is (`budgetLeft` in `libs/domain/budgets/+lib.ts`). When the month has no
 limit or envelope, a budget is left out of the total, or the figure is too large to be exact, the
 member gets nothing that day and no key is written, so a budget set later the same day still

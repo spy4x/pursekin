@@ -889,6 +889,31 @@ Deno.test("data export: holds the person's bill reminder choice in each househol
   })
 })
 
+Deno.test("data export: holds the person's budget message hour in each household they still belong to, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { repository, groupId, editor, owner } = await team(sql)
+    const deleted = (await repository.create({ id: uuidV7(), name: `Deleted household` }, editor))
+      .group.id
+    await sql`
+      INSERT INTO budget_message_settings (group_id, user_id, hour)
+      VALUES (${groupId}, ${editor}, 21), (${groupId}, ${owner}, 6), (${deleted}, ${editor}, 9)
+    `
+    await sql`UPDATE groups SET deleted_at = now() WHERE id = ${deleted}`
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    expect(JSON.parse(files[`data.json`]).sections.budget_messages).toEqual([{
+      groupId,
+      hour: 21,
+      createdAt: expect.stringMatching(/^\d{4}-/),
+      updatedAt: expect.stringMatching(/^\d{4}-/),
+    }])
+    expect(files[`budget_messages.csv`].split(`\r\n`)[0]).toBe(
+      `﻿groupId,hour,createdAt,updatedAt`,
+    )
+  })
+})
+
 Deno.test("data export: lists the statement formats the person saved last, never another member's or a former household's", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)

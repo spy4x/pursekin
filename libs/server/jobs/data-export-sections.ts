@@ -500,6 +500,18 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       ORDER BY created_at, group_id`,
   },
   {
+    // One row per household the person still belongs to where they turned the daily budget message
+    // on: `hour` is the hour of the household's day it comes from. The log of messages already
+    // sent is not here.
+    name: `budget_messages`,
+    columns: [`groupId`, `hour`, `createdAt`, `updatedAt`],
+    rows: (sql, userId) =>
+      sql`SELECT group_id, hour, created_at, updated_at
+      FROM budget_message_settings
+      WHERE user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, group_id`,
+  },
+  {
     // The payees whose category the person chose last when saving a bank statement, in households
     // they still belong to: the payee's key, as the import keeps it, and the category, an id from
     // the list above or another member's.
