@@ -407,14 +407,17 @@ Retrying works as it does for an entry.
 `POST /api/v1/groups/{groupId}/clips/read`, with a _Read and write_ token.
 
 The body is `{ "text": "..." }`: the visible text of a shop page, a receipt or an order
-confirmation, at most 50 000 characters. The server's AI provider reads it and answers a draft of
-the purchase. Nothing is saved: the draft is for you to check, then create as an entry yourself.
+confirmation, at most 50 000 characters. The whole request body is also capped at 64 KiB, so text
+outside plain Latin (Cyrillic, Chinese) can be refused at fewer characters. The provider only ever
+sees the first 20 000 characters, so send at most those. The server's AI provider reads it and
+answers a draft of the purchase. Nothing is saved: the draft is for you to check, then create as an
+entry yourself.
 
 ```sh
 curl -X POST \
   -H "Authorization: Bearer $API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"text":"Order confirmed. Bookshop Ltd. 2 items. Total: $12.50. 3 Dec 2026"}' \
+  -d '{"text":"Order confirmed. Bookshop Ltd. Notebook $12.50. Total: $12.50. 3 Dec 2026"}' \
   "https://app.example.com/api/v1/groups/<group-id>/clips/read"
 ```
 
@@ -497,7 +500,8 @@ failed field's path with its code and rule.
   `partsCount` (not 2 to 20 parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category
   twice), `partsSum` (the amounts do not add up to the entry's `amount`) or `partsCategory` (the
   first part is not the entry's `categoryId`). A purchase read's `text` that is missing, not a
-  string or over 50 000 characters is refused here too, before anything else is checked.
+  string or over 50 000 characters is refused here too, before anything else is checked, and so is
+  any body over 64 KiB (its message then says the body must be JSON).
 - **400** `CATEGORY_KIND_MISMATCH`: The entry's `kind` differs from its category's: an expense
   needs an expense category. For a part's category, `fields.parts.code` is `kindMismatch`.
 - **400** `TRANSFER_SAME_ACCOUNT`: A transfer's two accounts are the same one.
