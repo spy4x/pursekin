@@ -2348,6 +2348,19 @@ CREATE TABLE ai_import_counts (
 
 CREATE INDEX idx_ai_import_counts_month ON ai_import_counts (month);
 
+-- The purchase read's monthly count of each household (2027_01_10_0024_ai_clip_counts.sql), kept
+-- like the statement read's: counted before its call, never given back, no foreign key on `group_id`.
+CREATE TABLE ai_clip_counts (
+    group_id UUID NOT NULL,
+    month DATE NOT NULL,
+    reads INT4 DEFAULT 0 NOT NULL,
+    PRIMARY KEY (group_id, month),
+    CONSTRAINT ai_clip_counts_month_check CHECK (EXTRACT(DAY FROM month) = 1),
+    CONSTRAINT ai_clip_counts_reads_check CHECK (reads >= 0)
+);
+
+CREATE INDEX idx_ai_clip_counts_month ON ai_clip_counts (month);
+
 -- #1130: a blog post's video and Short, their uploads in progress, and the upload tokens. See
 -- migration 2027_01_04_0001_post_videos.sql.
 CREATE TABLE post_videos (
