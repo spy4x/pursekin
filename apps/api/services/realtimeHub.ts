@@ -194,6 +194,8 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
     settings: (query) => queryBus.execute(query),
     setBillReminder: (command) => commandBus.execute(command),
     billReminder: (query) => queryBus.execute(query),
+    setBudgetMessage: (command) => commandBus.execute(command),
+    budgetMessage: (query) => queryBus.execute(query),
   }),
   ...createInsightsOperations({ review: (query) => queryBus.execute(query) }),
   ...createStatementAiOperations({

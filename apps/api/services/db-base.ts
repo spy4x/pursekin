@@ -36,6 +36,7 @@ import { recurringRuleMovable } from "@server/recurring/recurring-rule-movable.t
 import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.ts"
 import { recurringRulePortable } from "@server/recurring/recurring-rule-portable.ts"
 import { PostgresBudgetRepository } from "@server/budgets/postgres-budget-repository.ts"
+import { PostgresBudgetMessageRepository } from "@server/budgets/postgres-budget-message-repository.ts"
 import { budgetMovable, budgetMoveMovable } from "@server/budgets/budget-movable.ts"
 import { budgetPortables } from "@server/budgets/budget-portable.ts"
 import { PostgresGoalRepository } from "@server/goals/postgres-goal-repository.ts"
@@ -371,6 +372,11 @@ export class AppDbBase extends DbServiceBase {
   /** Each member's bill reminder choice. Built per access, like `note`. */
   get billReminders(): PostgresBillReminderRepository {
     return new PostgresBillReminderRepository(this.sql)
+  }
+
+  /** Each member's daily budget message hour. Built per access, like `note`. */
+  get budgetMessages(): PostgresBudgetMessageRepository {
+    return new PostgresBudgetMessageRepository(this.sql)
   }
 
   /** The stored exchange rates. Built per access, like `note`. */

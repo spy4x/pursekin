@@ -249,6 +249,8 @@ import {
   BudgetMoveCommand,
   BudgetSetCommand,
   BudgetWidgetQuery,
+  HouseholdBudgetMessageQuery,
+  HouseholdSetBudgetMessageCommand,
 } from "@domain/budgets"
 import { budgetSetHandler } from "@api/cqrs/command-handlers/budget-set.ts"
 import { budgetMethodSetHandler } from "@api/cqrs/command-handlers/budget-method-set.ts"
@@ -306,7 +308,9 @@ import {
 } from "@domain/money"
 import {
   createHouseholdBillReminderHandler,
+  createHouseholdBudgetMessageHandler,
   createHouseholdSetBillReminderHandler,
+  createHouseholdSetBudgetMessageHandler,
   createHouseholdSettingsHandler,
   createHouseholdUpdateSettingsHandler,
 } from "../features/household/handlers.ts"
@@ -493,6 +497,10 @@ commandBus.register(
   HouseholdSetBillReminderCommand,
   createHouseholdSetBillReminderHandler(householdDependencies),
 )
+commandBus.register(
+  HouseholdSetBudgetMessageCommand,
+  createHouseholdSetBudgetMessageHandler(householdDependencies),
+)
 commandBus.register(ImportCreateCommand, importCreateHandler)
 commandBus.register(ImportCommitCommand, importCommitHandler)
 commandBus.register(ImportOptionsCommand, importOptionsHandler)
@@ -545,6 +553,10 @@ queryBus.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(househo
 queryBus.register(
   HouseholdBillReminderQuery,
   createHouseholdBillReminderHandler(householdDependencies),
+)
+queryBus.register(
+  HouseholdBudgetMessageQuery,
+  createHouseholdBudgetMessageHandler(householdDependencies),
 )
 queryBus.register(InsightsReviewQuery, createInsightsReviewHandler(insightsDependencies))
 queryBus.register(

@@ -11,6 +11,11 @@ import {
   type HouseholdSettingsRepository,
   HouseholdUpdateSettingsCommand,
 } from "@domain/money"
+import {
+  type BudgetMessageRepository,
+  HouseholdBudgetMessageQuery,
+  HouseholdSetBudgetMessageCommand,
+} from "@domain/budgets"
 import type { GroupRoleLookup } from "@domain/notes"
 
 /**
@@ -20,6 +25,7 @@ import type { GroupRoleLookup } from "@domain/notes"
 export interface HouseholdHandlerDependencies {
   settings: HouseholdSettingsRepository
   billReminders: BillReminderRepository
+  budgetMessages: BudgetMessageRepository
   rates: HouseholdRateReader
   groups: GroupRoleLookup
   /** The server's AI provider (`AI_PROVIDER`), `null` when none is set. */
@@ -79,6 +85,35 @@ export function createHouseholdSetBillReminderHandler(
       daysBefore: data.daysBefore,
       email: data.email,
     })
+    if (!saved) throw new HouseholdError("GROUP_NOT_FOUND", "Group not found")
+    return saved
+  }
+}
+
+/**
+ * `household.budgetMessage`: a member reads the hour of their own daily budget message, `null`
+ * while it is off. Every role may; the query names no other member.
+ */
+export function createHouseholdBudgetMessageHandler(
+  { budgetMessages, groups }: HouseholdHandlerDependencies,
+): QueryHandler<HouseholdBudgetMessageQuery> {
+  return async ({ data }) => {
+    assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
+    return await budgetMessages.get(data.groupId, data.actor.userId)
+  }
+}
+
+/**
+ * `household.setBudgetMessage`: a member sets or clears their own hour. Every role may, a viewer
+ * too, since reading is their role. A member removed after the check is refused by the write,
+ * which saves only for a current member.
+ */
+export function createHouseholdSetBudgetMessageHandler(
+  { budgetMessages, groups }: HouseholdHandlerDependencies,
+): CommandHandler<HouseholdSetBudgetMessageCommand> {
+  return async ({ data }) => {
+    assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
+    const saved = await budgetMessages.set(data.groupId, data.actor.userId, data.hour)
     if (!saved) throw new HouseholdError("GROUP_NOT_FOUND", "Group not found")
     return saved
   }

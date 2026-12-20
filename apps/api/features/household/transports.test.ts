@@ -6,6 +6,7 @@ import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { ApiTokenError } from "@domain/api-tokens"
 import { GroupRole } from "@domain/groups"
 import { UserMFAStatus } from "@domain/identity"
+import { HouseholdBudgetMessageQuery, HouseholdSetBudgetMessageCommand } from "@domain/budgets"
 import {
   HouseholdBillReminderQuery,
   HouseholdSetBillReminderCommand,
@@ -17,6 +18,7 @@ import { createSessionGate } from "../../cqrs/session-gate.ts"
 import { buildAuthData } from "../../_testing/fake-auth.ts"
 import {
   MemoryBillReminders,
+  MemoryBudgetMessages,
   MemoryHouseholdSettings,
   memoryRates,
 } from "../../_testing/memory-household.ts"
@@ -31,7 +33,9 @@ import { createCallRoute } from "../../routes/call.ts"
 import { Realtime, toRequestError } from "../../services/realtime.ts"
 import {
   createHouseholdBillReminderHandler,
+  createHouseholdBudgetMessageHandler,
   createHouseholdSetBillReminderHandler,
+  createHouseholdSetBudgetMessageHandler,
   createHouseholdSettingsHandler,
   createHouseholdUpdateSettingsHandler,
 } from "./handlers.ts"
@@ -82,8 +86,9 @@ function stack(ai: { provider: string } | null = { provider: "deepseek" }) {
   const settings = new MemoryHouseholdSettings(groups)
   const billReminders = new MemoryBillReminders(groups)
   // VND is rated by the fallback only: its code is listed, its rate never sent.
+  const budgetMessages = new MemoryBudgetMessages(groups)
   const rates = memoryRates([ECB_USD], ["EUR", "USD", "VND"], [BTC_PRICE])
-  const dependencies = { settings, billReminders, rates, groups: handlerGroups, ai }
+  const dependencies = { settings, billReminders, budgetMessages, rates, groups: handlerGroups, ai }
   const commands = new CommandBus()
   commands.use(createSessionGate([]))
   commands.register(
@@ -94,8 +99,13 @@ function stack(ai: { provider: string } | null = { provider: "deepseek" }) {
     HouseholdSetBillReminderCommand,
     createHouseholdSetBillReminderHandler(dependencies),
   )
+  commands.register(
+    HouseholdSetBudgetMessageCommand,
+    createHouseholdSetBudgetMessageHandler(dependencies),
+  )
   const queries = new QueryBus()
   queries.use(createSessionGate([]))
+  queries.register(HouseholdBudgetMessageQuery, createHouseholdBudgetMessageHandler(dependencies))
   queries.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(dependencies))
   queries.register(HouseholdBillReminderQuery, createHouseholdBillReminderHandler(dependencies))
   const operations = createHouseholdOperations({
@@ -103,10 +113,13 @@ function stack(ai: { provider: string } | null = { provider: "deepseek" }) {
     settings: (query) => queries.execute(query),
     setBillReminder: (command) => commands.execute(command),
     billReminder: (query) => queries.execute(query),
+    setBudgetMessage: (command) => commands.execute(command),
+    budgetMessage: (query) => queries.execute(query),
   })
   return {
     settings,
     billReminders,
+    budgetMessages,
     commands,
     queries,
     operations,
@@ -430,6 +443,7 @@ for (const [via, open] of TRANSPORTS) {
       const handler = createHouseholdSetBillReminderHandler({
         settings: new MemoryHouseholdSettings(groups),
         billReminders,
+        budgetMessages: new MemoryBudgetMessages(groups),
         rates: memoryRates([], [], []),
         groups,
         ai: null,
@@ -483,7 +497,124 @@ for (const [via, open] of TRANSPORTS) {
   })
 }
 
+for (const [via, open] of TRANSPORTS) {
+  describe(`a member's daily budget message over ${via}`, () => {
+    it("is off until the member chooses, and each role, a viewer too, sets and reads their own", async () => {
+      const s = stack()
+      for (const user of [VIEWER, EDITOR, ADMIN, OWNER]) {
+        const as = open(s, user)
+        expect(await as.query("household.budgetMessage", { groupId })).toMatchObject({
+          kind: "server.result",
+          payload: { hour: null },
+        })
+        expect(await as.command("household.setBudgetMessage", { groupId, hour: 8 }))
+          .toMatchObject({ kind: "server.result", payload: { hour: 8 } })
+        expect(await as.query("household.budgetMessage", { groupId })).toMatchObject({
+          payload: { hour: 8 },
+        })
+        as.shutdown()
+      }
+    })
+
+    it("keeps each member's hour apart, and null turns only their own off", async () => {
+      const s = stack()
+      const viewer = open(s, VIEWER)
+      const editor = open(s, EDITOR)
+      await viewer.command("household.setBudgetMessage", { groupId, hour: 0 })
+      await editor.command("household.setBudgetMessage", { groupId, hour: 21 })
+      expect(await viewer.command("household.setBudgetMessage", { groupId, hour: null }))
+        .toMatchObject({ payload: { hour: null } })
+      expect(await viewer.query("household.budgetMessage", { groupId })).toMatchObject({
+        payload: { hour: null },
+      })
+      expect(await editor.query("household.budgetMessage", { groupId })).toMatchObject({
+        payload: { hour: 21 },
+      })
+      viewer.shutdown()
+      editor.shutdown()
+    })
+
+    it("accepts the hours 0 and 23 and turning off twice", async () => {
+      const s = stack()
+      const as = open(s, EDITOR)
+      for (const hour of [0, 23, null, null]) {
+        expect(await as.command("household.setBudgetMessage", { groupId, hour }))
+          .toMatchObject({ kind: "server.result", payload: { hour } })
+      }
+      as.shutdown()
+    })
+
+    it("refuses to name another member: the request holds no member to name", async () => {
+      const s = stack()
+      const as = open(s, VIEWER)
+      expect(
+        await as.command("household.setBudgetMessage", { groupId, hour: 8, userId: OWNER }),
+      ).toMatchObject({ kind: "server.error", code: "bad_request" })
+      expect(s.budgetMessages.saved.size).toBe(0)
+      as.shutdown()
+    })
+
+    it("tells a stranger, or a member removed before the save, that the group does not exist", async () => {
+      const s = stack()
+      s.raceRemoval(VIEWER)
+      for (const user of [STRANGER, VIEWER]) {
+        const as = open(s, user)
+        expect(await as.command("household.setBudgetMessage", { groupId, hour: 8 }))
+          .toMatchObject({ kind: "server.error", code: "not_found" })
+        as.shutdown()
+      }
+      const stranger = open(s, STRANGER)
+      expect(await stranger.query("household.budgetMessage", { groupId })).toMatchObject({
+        kind: "server.error",
+        code: "not_found",
+      })
+      stranger.shutdown()
+      expect(s.budgetMessages.saved.size).toBe(0)
+    })
+
+    it("refuses an hour that is not a whole number from 0 to 23, or null", async () => {
+      const s = stack()
+      const as = open(s, EDITOR)
+      for (const hour of [24, -1, 7.5, "8", undefined]) {
+        expect(await as.command("household.setBudgetMessage", { groupId, hour }))
+          .toMatchObject({ kind: "server.error", code: "bad_request" })
+      }
+      expect(s.budgetMessages.saved.size).toBe(0)
+      as.shutdown()
+    })
+  })
+}
+
 describe("household settings and an API token", () => {
+  it("refuses the daily budget message to a token of the group, even a read-write one", async () => {
+    const s = stack()
+    const token = {
+      userId: OWNER,
+      userMfa: UserMFAStatus.NOT_CONFIGURED,
+      sessionSecondFactor: SecondFactorStatus.Completed,
+      token: { tokenId: "token-1", groupId, canWrite: true },
+    }
+    const refusal = async (run: () => Promise<unknown>) => {
+      try {
+        await run()
+      } catch (error) {
+        return error
+      }
+    }
+    expect(
+      await refusal(() =>
+        s.queries.execute(new HouseholdBudgetMessageQuery({ actor: token, groupId }))
+      ),
+    ).toBeInstanceOf(ApiTokenError)
+    expect(
+      await refusal(() =>
+        s.commands.execute(
+          new HouseholdSetBudgetMessageCommand({ actor: token, groupId, hour: 8 }),
+        )
+      ),
+    ).toBeInstanceOf(ApiTokenError)
+  })
+
   it("refuses the bill reminder to a token of the group, even a read-write one", async () => {
     const s = stack()
     const token = {

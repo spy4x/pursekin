@@ -266,6 +266,16 @@ export const budgetMonthPayloadSchema = type({
   "+": "reject",
 })
 
+/** The `household.budgetMessage` payload. */
+export const budgetMessageReadPayloadSchema = type({ ...groupIdField, "+": "reject" })
+
+/** The `household.setBudgetMessage` payload: the actor's own hour, `null` for off. */
+export const budgetMessageSetPayloadSchema = type({
+  ...groupIdField,
+  hour: type(`0 <= number.integer <= 23`).or(`null`),
+  "+": "reject",
+})
+
 /**
  * Validates `value` against `schema`, refuses a currency sent with no amount (a removed limit has
  * none) and a move into the envelope it comes from. Throws `BudgetError("INVALID_REQUEST")`.
@@ -437,6 +447,34 @@ export interface BudgetMonthPayload {
 export class BudgetMonthQuery implements Query<BudgetMonthPayload, { budgets: BudgetMonth }> {
   __resultType?: { budgets: BudgetMonth }
   constructor(public data: BudgetMonthPayload) {}
+}
+
+/** A member's daily budget message choice: the hour (0-23) it comes from, `null` for off. */
+export interface BudgetMessage {
+  hour: number | null
+}
+
+export interface HouseholdBudgetMessagePayload {
+  actor: Actor
+  groupId: string
+}
+
+/** The actor's own daily budget message choice in a household. */
+export class HouseholdBudgetMessageQuery
+  implements Query<HouseholdBudgetMessagePayload, BudgetMessage> {
+  __resultType?: BudgetMessage
+  constructor(public data: HouseholdBudgetMessagePayload) {}
+}
+
+export interface HouseholdSetBudgetMessagePayload extends HouseholdBudgetMessagePayload {
+  hour: number | null
+}
+
+/** Sets or clears the actor's own daily budget message; every member may. */
+export class HouseholdSetBudgetMessageCommand
+  implements Command<HouseholdSetBudgetMessagePayload, BudgetMessage> {
+  __resultType?: BudgetMessage
+  constructor(public data: HouseholdSetBudgetMessagePayload) {}
 }
 // #endregion Commands and queries
 
@@ -1398,6 +1436,16 @@ export interface BudgetRepository {
   categories(groupId: string): Promise<BudgetCategory[]>
   /** The household's time zone, the one its months are cut in (R14). */
   timeZoneOf(groupId: string): Promise<string | null>
+}
+
+/** Where each member's daily budget message hour is kept; no row is off. */
+export interface BudgetMessageRepository {
+  get(groupId: string, userId: number): Promise<BudgetMessage>
+  /**
+   * Saves the hour and answers it as saved; `null` removes it. `null`, and nothing written, for a
+   * save by a non-member.
+   */
+  set(groupId: string, userId: number, hour: number | null): Promise<BudgetMessage | null>
 }
 // #endregion Ports
 

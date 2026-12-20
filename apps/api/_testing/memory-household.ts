@@ -1,3 +1,4 @@
+import type { BudgetMessage, BudgetMessageRepository } from "@domain/budgets"
 import {
   assertCanChangeHouseholdSettings,
   type BillReminder,
@@ -75,6 +76,31 @@ export class MemoryBillReminders implements BillReminderRepository {
     const saved = { daysBefore, email: email ?? this.saved.get(key)?.email ?? false }
     this.saved.set(key, saved)
     return saved
+  }
+}
+
+/**
+ * Daily budget message hours in memory. Like the Postgres one, a save for a user who is no member
+ * writes nothing and answers `null`.
+ */
+export class MemoryBudgetMessages implements BudgetMessageRepository {
+  readonly saved = new Map<string, number>()
+
+  constructor(private readonly groups: GroupRoleLookup) {}
+
+  get(groupId: string, userId: number): Promise<BudgetMessage> {
+    return Promise.resolve({ hour: this.saved.get(`${groupId}:${userId}`) ?? null })
+  }
+
+  async set(groupId: string, userId: number, hour: number | null) {
+    const key = `${groupId}:${userId}`
+    if (hour === null) {
+      this.saved.delete(key)
+      return { hour }
+    }
+    if ((await this.groups.roleOf(groupId, userId)) === null) return null
+    this.saved.set(key, hour)
+    return { hour }
   }
 }
 

@@ -1,5 +1,5 @@
 {
   "tasks": {
-    "check": "deno check postgres-budget-repository.ts budget-movable.ts budget-portable.ts admin-budgets.ts"
+    "check": "deno check postgres-budget-repository.ts postgres-budget-message-repository.ts budget-movable.ts budget-portable.ts admin-budgets.ts"
   }
 }
