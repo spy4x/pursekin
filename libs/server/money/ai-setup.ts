@@ -17,13 +17,15 @@ export interface AiCaps {
 /**
  * The server's AI provider, set by the operator in the environment, or `null` when none is set:
  * then no AI feature runs and the server makes no call. Every AI feature shares it, each with its
- * own caps: the household review, and the AI read of a statement the import cannot read.
+ * own caps: the household review, the AI read of a statement the import cannot read, and the read
+ * of a purchase from page text (`clips`).
  */
 export interface AiSetup {
   provider: AiProviderName
   client: ChatClient
   review: AiCaps
   imports: AiCaps
+  clips: AiCaps
 }
 
 /** The environment variables of the AI provider, by name; docs/settings.md lists them. */
@@ -36,6 +38,8 @@ export const AI_ENV = {
   reviewsServer: `AI_REVIEWS_SERVER_MONTH`,
   importsPerHousehold: `AI_IMPORTS_PER_HOUSEHOLD_MONTH`,
   importsServer: `AI_IMPORTS_SERVER_MONTH`,
+  clipsPerHousehold: `AI_CLIPS_PER_HOUSEHOLD_MONTH`,
+  clipsServer: `AI_CLIPS_SERVER_MONTH`,
 } as const
 
 /** The review's caps while their variables are empty. */
@@ -43,6 +47,9 @@ export const AI_REVIEW_DEFAULT_CAPS: AiCaps = { perHousehold: 10, server: 500 }
 
 /** The statement read's caps while their variables are empty. */
 export const AI_IMPORT_DEFAULT_CAPS: AiCaps = { perHousehold: 20, server: 500 }
+
+/** The purchase read's caps while their variables are empty. */
+export const AI_CLIP_DEFAULT_CAPS: AiCaps = { perHousehold: 100, server: 1_000 }
 
 /** The largest cap any variable takes. */
 const MAX_CAP = 1_000_000
@@ -139,6 +146,10 @@ export function readAiSetup(
         AI_IMPORT_DEFAULT_CAPS.perHousehold,
       ),
       server: readCap(env, AI_ENV.importsServer, AI_IMPORT_DEFAULT_CAPS.server),
+    },
+    clips: {
+      perHousehold: readCap(env, AI_ENV.clipsPerHousehold, AI_CLIP_DEFAULT_CAPS.perHousehold),
+      server: readCap(env, AI_ENV.clipsServer, AI_CLIP_DEFAULT_CAPS.server),
     },
   }
 }
