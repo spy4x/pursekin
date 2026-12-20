@@ -69,9 +69,15 @@ describe("householdTotal with holdings", () => {
   })
 
   it("makes the total too large when a holding's conversion passes the safe range", () => {
-    const total = householdTotal(euros, "EUR", new Map([["USD", eur("USD", "0.0000001")]]), new Map(), [
-      priced(Number.MAX_SAFE_INTEGER, "USD"),
-    ])
+    const total = householdTotal(
+      euros,
+      "EUR",
+      new Map([["USD", eur("USD", "0.0000001")]]),
+      new Map(),
+      [
+        priced(Number.MAX_SAFE_INTEGER, "USD"),
+      ],
+    )
 
     expect(total).toMatchObject({ amount: null, tooLarge: true })
   })
