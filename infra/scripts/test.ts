@@ -49,6 +49,7 @@ export const GROUPS: TestGroup[] = [
       `apps/api`,
       `apps/spa/src`,
       `apps/admin/src`,
+      `apps/extension/src`,
       `apps/worker`,
       `apps/healthcheck.test.ts`,
       `bench`,
