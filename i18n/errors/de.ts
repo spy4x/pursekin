@@ -213,6 +213,16 @@ export default {
   "Reason.POST_NOT_FOUND": "Diesen Beitrag gibt es nicht mehr.",
   "Reason.REVISION_NOT_FOUND": "Diese frühere Fassung gibt es nicht mehr.",
   "Reason.PROVIDER_ERROR": "Der Zahlungsanbieter antwortet nicht. Versuche es noch einmal.",
+  "Reason.AI_UNAVAILABLE":
+    "Dieser Server hat keinen KI-Anbieter und kann deshalb keinen Einkauf auslesen.",
+  "Reason.AI_OFF":
+    "KI ist für deinen Haushalt ausgeschaltet. Schalte sie in den Einstellungen des Haushalts ein.",
+  "Reason.HOUSEHOLD_LIMIT":
+    "Dein Haushalt hat die KI-Auswertungen dieses Monats aufgebraucht. Versuche es im nächsten Monat noch einmal.",
+  "Reason.SERVER_LIMIT":
+    "Dieser Server hat die KI-Auswertungen dieses Monats aufgebraucht. Versuche es im nächsten Monat noch einmal.",
+  "Reason.PROVIDER_FAILED":
+    "Der KI-Anbieter hat nicht geantwortet. Die Auswertung zählt trotzdem zum Limit dieses Monats. Versuche es noch einmal.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "Wir konnten nicht prüfen, woher diese Anfrage kommt. Lade die Seite neu und versuche es noch einmal.",
   "Reason.ROLE_INSUFFICIENT": "Mit deiner Rolle in dieser Gruppe geht das nicht.",

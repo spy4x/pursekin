@@ -193,6 +193,14 @@ export default {
   "Reason.POST_NOT_FOUND": "この記事はもう存在しません。",
   "Reason.REVISION_NOT_FOUND": "この以前の版はもう存在しません。",
   "Reason.PROVIDER_ERROR": "決済サービスから応答がありませんでした。もう一度お試しください。",
+  "Reason.AI_UNAVAILABLE": "このサーバーにはAIプロバイダーがないため、購入内容を読み取れません。",
+  "Reason.AI_OFF": "世帯のAIがオフになっています。世帯の設定でオンにしてください。",
+  "Reason.HOUSEHOLD_LIMIT":
+    "世帯の今月のAI読み取り回数を使い切りました。来月、もう一度お試しください。",
+  "Reason.SERVER_LIMIT":
+    "このサーバーの今月のAI読み取り回数を使い切りました。来月、もう一度お試しください。",
+  "Reason.PROVIDER_FAILED":
+    "AIプロバイダーから応答がありませんでした。この読み取りも今月の上限に数えられます。もう一度お試しください。",
   "Reason.REQUEST_ORIGIN_INVALID":
     "このリクエストの送信元を確認できませんでした。ページを再読み込みして、もう一度お試しください。",
   "Reason.ROLE_INSUFFICIENT": "このグループでのロールでは、この操作はできません。",

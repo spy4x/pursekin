@@ -211,6 +211,13 @@ export default {
   "Reason.POST_NOT_FOUND": "This post no longer exists.",
   "Reason.REVISION_NOT_FOUND": "This earlier version no longer exists.",
   "Reason.PROVIDER_ERROR": "The payment provider didn't respond. Try again.",
+  "Reason.AI_UNAVAILABLE": "This server has no AI provider, so it can't read a purchase.",
+  "Reason.AI_OFF": "AI is off for your household. Turn it on in the household's settings.",
+  "Reason.HOUSEHOLD_LIMIT":
+    "Your household has used its AI reads for this month. Try again next month.",
+  "Reason.SERVER_LIMIT": "This server has used its AI reads for this month. Try again next month.",
+  "Reason.PROVIDER_FAILED":
+    "The AI provider didn't respond. The read still counts toward this month's limit. Try again.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "We couldn't verify where this request came from. Reload the page and try again.",
   "Reason.ROLE_INSUFFICIENT": "Your role in this group doesn't allow this.",

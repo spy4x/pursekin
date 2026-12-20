@@ -211,6 +211,15 @@ export default {
   "Reason.POST_NOT_FOUND": "Esta entrada ya no existe.",
   "Reason.REVISION_NOT_FOUND": "Esta versión anterior ya no existe.",
   "Reason.PROVIDER_ERROR": "El proveedor de pagos no respondió. Vuelve a intentarlo.",
+  "Reason.AI_UNAVAILABLE":
+    "Este servidor no tiene proveedor de IA, así que no puede leer una compra.",
+  "Reason.AI_OFF": "La IA está desactivada para tu hogar. Actívala en los ajustes del hogar.",
+  "Reason.HOUSEHOLD_LIMIT":
+    "Tu hogar ya usó las lecturas de IA de este mes. Vuelve a intentarlo el mes que viene.",
+  "Reason.SERVER_LIMIT":
+    "Este servidor ya usó las lecturas de IA de este mes. Vuelve a intentarlo el mes que viene.",
+  "Reason.PROVIDER_FAILED":
+    "El proveedor de IA no respondió. La lectura cuenta igualmente para el límite de este mes. Vuelve a intentarlo.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "No pudimos comprobar de dónde venía esta solicitud. Recarga la página y vuelve a intentarlo.",
   "Reason.ROLE_INSUFFICIENT": "Tu rol en este grupo no te permite hacer esto.",
