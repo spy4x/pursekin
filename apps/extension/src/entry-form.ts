@@ -1,6 +1,6 @@
 /**
  * The Clipper's entry form between the screen and the API: the first value, from the page's read
- * or blank, the check before a save, and a refusal under its field. The quick entry's rules, as the
+ * or blank, the check before a save, and a refusal shown above the form. The quick entry's rules, as the
  * app's editor keeps them.
  *
  * @module
