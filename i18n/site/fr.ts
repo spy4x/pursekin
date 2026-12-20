@@ -1387,6 +1387,41 @@ export default {
   "AudiencePage.limits": "Ce que Pursekin ne fait pas",
   "AudiencePage.also": "Également pour",
   "AudiencePage.listTitle": "Pursekin selon votre situation",
+  "AudienceIndividuals.name": "Particuliers",
+  "AudienceIndividuals.title": "Application de budget personnel multi-devises",
+  "AudienceIndividuals.description":
+    "Des comptes dans plusieurs devises ? Pursekin garde chaque compte dans sa devise et affiche un seul total. Gratuit sur votre propre serveur.",
+  "AudienceIndividuals.h1":
+    "Suivi de finances personnelles pour une seule personne, quelles que soient vos devises",
+  "AudienceIndividuals.answer":
+    "Vous avez de l’argent sur plusieurs comptes ou dans plusieurs devises, et aucun solde ne vous dit à lui seul où vous en êtes. Pursekin garde chaque compte dans sa devise, les additionne dans votre devise principale et compare vos dépenses à des plafonds mensuels.",
+  "AudienceIndividuals.how1":
+    "Créez un foyer pour vous : vous en êtes le seul membre tant que vous n’invitez personne. Ajoutez un compte pour chaque endroit où se trouve votre argent, chacun dans sa devise.",
+  "AudienceIndividuals.how2":
+    "Ajoutez vos revenus et vos dépenses au fil de l’eau, ou importez le fichier que votre banque exporte. Les opérations récurrentes prennent en charge les montants réguliers, comme le loyer, le salaire et les abonnements.",
+  "AudienceIndividuals.how3":
+    "Fixez un plafond mensuel sur une catégorie et suivez ce que vous avez dépensé par rapport à lui. Les totaux convertis utilisent un taux quotidien publié : ils peuvent donc différer légèrement de ce que votre banque a débité.",
+  "AudienceIndividuals.blockTitle": "Gratuit sur votre propre serveur",
+  "AudienceIndividuals.blockBody":
+    "Vous pouvez faire tourner Pursekin sur votre propre serveur avec Docker Compose, gratuitement et avec toutes les fonctionnalités. Le cloud Pursekin n’est pas encore ouvert. Vous pouvez d’abord essayer la démo.",
+  "AudienceIndividuals.limit1":
+    "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
+  "AudienceIndividuals.limit2": "Donner des conseils financiers ou fiscaux.",
+  "AudienceIndividuals.q1": "Faut-il un conjoint ou une famille pour utiliser Pursekin ?",
+  "AudienceIndividuals.a1":
+    "Non. Un foyer peut n’avoir qu’un seul membre. Vous n’invitez d’autres personnes que si vous le souhaitez.",
+  "AudienceIndividuals.q2": "Pursekin est-il gratuit pour une seule personne ?",
+  "AudienceIndividuals.a2":
+    "Oui, sur votre propre serveur : c’est le même code, avec toutes les fonctionnalités et sans limite de membres. Le cloud Pursekin n’est pas encore ouvert.",
+  "AudienceIndividuals.q3": "Puis-je importer mes relevés bancaires dans Pursekin ?",
+  "AudienceIndividuals.a3":
+    "Oui. Importez le fichier que votre banque exporte : CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Vous vérifiez chaque ligne avant l’enregistrement.",
+  "AudienceIndividuals.q4": "Puis-je ajouter mon conjoint plus tard ?",
+  "AudienceIndividuals.a4":
+    "Oui. Invitez-le dans votre foyer avec un lien, et vous voyez tous les deux les mêmes comptes et les mêmes budgets. L’argent que vous voulez garder à part va dans un second foyer.",
+  "AudienceIndividuals.alt":
+    "L’écran des budgets de Pursekin avec des données d’exemple : Courses au-dessus de son plafond, Loyer près de son plafond et Voyages sous son plafond.",
+  "AudienceIndividuals.caption": "Données d’exemple. La barre vous alerte dès 80 % du plafond.",
   "AudienceExpats.name": "Expatriés",
   "AudienceExpats.title": "Budget d’expatrié : gérer deux devises",
   "AudienceExpats.description":

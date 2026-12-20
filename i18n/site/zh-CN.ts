@@ -1217,6 +1217,38 @@ export default {
   "AudiencePage.limits": "Pursekin 不能做什么",
   "AudiencePage.also": "也适合",
   "AudiencePage.listTitle": "看看 Pursekin 怎样适合你的情况",
+  "AudienceIndividuals.name": "个人",
+  "AudienceIndividuals.title": "个人多币种记账软件",
+  "AudienceIndividuals.description":
+    "一个人有好几个币种的账户？Pursekin 让每个账户保留自己的币种，并显示一个总额。可免费部署在自己的服务器上。",
+  "AudienceIndividuals.h1": "个人记账：一个人、多种币种，也能一眼看清总额",
+  "AudienceIndividuals.answer":
+    "你一个人管着好几个账户、好几种货币的钱，却没有哪个余额能告诉你整体状况。Pursekin 让每个账户保留自己的币种，按你的主货币加总，并对照每月限额检查你的支出。",
+  "AudienceIndividuals.how1":
+    "为自己创建一个家庭：在你邀请别人之前，只有你一个成员。钱放在哪里，就为哪里添加一个账户，每个账户用自己的币种。",
+  "AudienceIndividuals.how2":
+    "收入和支出随时记一笔，或者导入银行导出的文件。定期交易会自动生成房租、工资和订阅这类固定的条目。",
+  "AudienceIndividuals.how3":
+    "为某个分类设定每月限额，随时看已经花了多少。换算后的合计使用公开发布的每日汇率，所以可能与银行实际收取的金额略有出入。",
+  "AudienceIndividuals.blockTitle": "在自己的服务器上免费使用",
+  "AudienceIndividuals.blockBody":
+    "你可以用 Docker Compose 把 Pursekin 部署在自己的服务器上，免费，功能完整。Pursekin 云端还没有开放。你可以先试试演示。",
+  "AudienceIndividuals.limit1": "连接你的银行：交易由你自己添加，或导入银行的文件。",
+  "AudienceIndividuals.limit2": "提供财务或税务建议。",
+  "AudienceIndividuals.q1": "用 Pursekin 一定要有伴侣或家人吗？",
+  "AudienceIndividuals.a1": "不用。一个家庭可以只有一个成员。只有你想邀请别人时才需要邀请。",
+  "AudienceIndividuals.q2": "一个人用 Pursekin 免费吗？",
+  "AudienceIndividuals.a2":
+    "免费，前提是部署在自己的服务器上：代码相同，功能完整，成员数量不限。Pursekin 云端还没有开放。",
+  "AudienceIndividuals.q3": "可以把银行对账单导入 Pursekin 吗？",
+  "AudienceIndividuals.a3":
+    "可以。导入银行导出的文件即可，支持 CSV、OFX、QFX、QIF、CAMT.053 或 MT940。每一行在保存前都由你确认。",
+  "AudienceIndividuals.q4": "以后可以再加上我的伴侣吗？",
+  "AudienceIndividuals.a4":
+    "可以。通过链接邀请对方加入你的家庭，你们就能看到相同的账户和预算。想分开管的钱，放进第二个家庭。",
+  "AudienceIndividuals.alt":
+    "Pursekin 的预算页面（示例数据）：Groceries 已超出限额，Rent 接近限额，Travel 仍在限额之内。",
+  "AudienceIndividuals.caption": "示例数据。用掉限额的 80% 起，进度条就会提醒你。",
   "AudienceExpats.name": "海外人士",
   "AudienceExpats.title": "海外生活记账：收入和支出不同币种",
   "AudienceExpats.description":

@@ -1361,6 +1361,41 @@ export default {
   "AudiencePage.limits": "O que o Pursekin não faz",
   "AudiencePage.also": "Também para",
   "AudiencePage.listTitle": "O Pursekin para a sua situação",
+  "AudienceIndividuals.name": "Uso individual",
+  "AudienceIndividuals.title": "Controle financeiro pessoal em várias moedas",
+  "AudienceIndividuals.description":
+    "Tem contas em várias moedas? O Pursekin mantém cada conta na própria moeda e mostra um total só. Grátis no seu próprio servidor.",
+  "AudienceIndividuals.h1":
+    "Controle financeiro pessoal para uma pessoa, com qualquer mistura de moedas",
+  "AudienceIndividuals.answer":
+    "Você é uma pessoa só, com dinheiro em mais de uma conta ou moeda, e nenhum saldo sozinho mostra como você está. O Pursekin mantém cada conta na própria moeda, soma tudo na sua moeda principal e compara seus gastos com limites mensais.",
+  "AudienceIndividuals.how1":
+    "Crie uma família só para você: você é o único membro até convidar alguém. Adicione uma conta para cada lugar onde seu dinheiro está, cada uma na própria moeda.",
+  "AudienceIndividuals.how2":
+    "Adicione receitas e despesas conforme acontecem, ou importe o arquivo que o seu banco exporta. Os lançamentos recorrentes cuidam dos fixos, como aluguel, salário e assinaturas.",
+  "AudienceIndividuals.how3":
+    "Defina um limite mensal para uma categoria e acompanhe quanto você já gastou em relação a ele. Os totais convertidos usam uma cotação diária publicada, então podem ficar um pouco diferentes do que o banco cobrou.",
+  "AudienceIndividuals.blockTitle": "Grátis no seu próprio servidor",
+  "AudienceIndividuals.blockBody":
+    "Você pode rodar o Pursekin no seu próprio servidor com Docker Compose, de graça e com todos os recursos. A nuvem do Pursekin ainda não está aberta. Você pode experimentar a demo antes.",
+  "AudienceIndividuals.limit1":
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
+  "AudienceIndividuals.limit2": "Dar conselhos financeiros ou fiscais.",
+  "AudienceIndividuals.q1": "Preciso de um parceiro ou de uma família para usar o Pursekin?",
+  "AudienceIndividuals.a1":
+    "Não. Uma família pode ter um só membro. Você convida outras pessoas apenas se quiser.",
+  "AudienceIndividuals.q2": "O Pursekin é grátis para uma pessoa só?",
+  "AudienceIndividuals.a2":
+    "Sim, no seu próprio servidor: é o mesmo código, com todos os recursos e sem limite de membros. A nuvem do Pursekin ainda não está aberta.",
+  "AudienceIndividuals.q3": "Posso importar meus extratos bancários para o Pursekin?",
+  "AudienceIndividuals.a3":
+    "Sim. Importe o arquivo que o seu banco exporta: CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Você confere cada linha antes de salvar.",
+  "AudienceIndividuals.q4": "Posso adicionar meu parceiro ou parceira depois?",
+  "AudienceIndividuals.a4":
+    "Sim. Convide a pessoa para a sua família por link, e vocês dois veem as mesmas contas e os mesmos orçamentos. O dinheiro que você quer manter separado vai em uma segunda família.",
+  "AudienceIndividuals.alt":
+    "Tela de orçamentos do Pursekin com dados de exemplo: Mercado acima do limite, Aluguel perto do limite e Viagem abaixo do limite.",
+  "AudienceIndividuals.caption": "Dados de exemplo. A barra avisa a partir de 80% do limite.",
   "AudienceExpats.name": "Quem mora fora",
   "AudienceExpats.title": "Controle financeiro em várias moedas morando fora",
   "AudienceExpats.description":

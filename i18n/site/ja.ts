@@ -1316,6 +1316,40 @@ export default {
   "AudiencePage.limits": "Pursekin にできないこと",
   "AudiencePage.also": "こんな方にも",
   "AudiencePage.listTitle": "状況に合わせて使える Pursekin",
+  "AudienceIndividuals.name": "ひとりで使う方",
+  "AudienceIndividuals.title": "個人向けの家計簿アプリ：複数通貨をまとめて管理",
+  "AudienceIndividuals.description":
+    "口座の通貨がいくつかある、ひとりの方へ。Pursekin は口座ごとの通貨をそのまま保ち、ひとつの合計を表示します。自分のサーバーで無料です。",
+  "AudienceIndividuals.h1": "ひとりのための家計簿アプリ：複数の通貨が混ざっていても、まとめて管理",
+  "AudienceIndividuals.answer":
+    "お金が複数の口座や通貨に分かれていて、どの残高を見ても全体がつかめない。Pursekin は口座ごとの通貨をそのまま保ち、メイン通貨で合計して、月ごとの上限に対する支出を確認できます。",
+  "AudienceIndividuals.how1":
+    "まず、自分ひとりの世帯を作ります。誰かを招待するまで、メンバーはあなただけです。お金を置いている場所ごとに口座を追加し、それぞれの通貨を設定します。",
+  "AudienceIndividuals.how2":
+    "収入と支出はそのつど入力するか、銀行が書き出したファイルを取り込みます。家賃や給与、サブスクリプションなど決まった取引は、定期取引に登録します。",
+  "AudienceIndividuals.how3":
+    "カテゴリに月の上限を設定すると、使った額を上限と並べて確認できます。換算後の合計には公表されている日次レートを使うため、銀行で実際に請求された額とは少し異なる場合があります。",
+  "AudienceIndividuals.blockTitle": "自分のサーバーなら無料",
+  "AudienceIndividuals.blockBody":
+    "Pursekin は Docker Compose で自分のサーバーに設置でき、すべての機能を無料で使えます。Pursekin のクラウドはまだ公開していません。まずはデモをお試しください。",
+  "AudienceIndividuals.limit1":
+    "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
+  "AudienceIndividuals.limit2": "金融や税金に関するアドバイス。",
+  "AudienceIndividuals.q1": "Pursekin を使うには、パートナーや家族が必要ですか？",
+  "AudienceIndividuals.a1":
+    "いいえ。世帯のメンバーはひとりでも構いません。誰かを招待するのは、そうしたいときだけです。",
+  "AudienceIndividuals.q2": "ひとりで使う場合、Pursekin は無料ですか？",
+  "AudienceIndividuals.a2":
+    "はい。自分のサーバーなら無料です。同じコードで、すべての機能が使え、メンバー数の上限もありません。Pursekin のクラウドはまだ公開していません。",
+  "AudienceIndividuals.q3": "銀行明細を Pursekin に取り込めますか？",
+  "AudienceIndividuals.a3":
+    "はい。銀行が書き出すCSV、OFX、QFX、QIF、CAMT.053、MT940のファイルを取り込めます。保存する前に、すべての行を確認できます。",
+  "AudienceIndividuals.q4": "あとからパートナーを追加できますか？",
+  "AudienceIndividuals.a4":
+    "はい。リンクで世帯に招待すれば、2人とも同じ口座と予算を見られます。分けておきたいお金は、2つ目の世帯に入れます。",
+  "AudienceIndividuals.alt":
+    "Pursekin の予算画面。サンプルデータで、食料品は上限を超え、家賃は上限に近く、旅行は上限の範囲内です。",
+  "AudienceIndividuals.caption": "サンプルデータです。上限の80%からバーが警告します。",
   "AudienceExpats.name": "海外在住の方",
   "AudienceExpats.title": "海外在住の家計簿：複数の通貨をまとめて管理",
   "AudienceExpats.description":

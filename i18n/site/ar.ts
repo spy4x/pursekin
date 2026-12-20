@@ -1291,6 +1291,38 @@ export default {
   "AudiencePage.limits": "ما لا يفعله Pursekin",
   "AudiencePage.also": "لفئات أخرى أيضًا",
   "AudiencePage.listTitle": "Pursekin بما يناسب وضعك",
+  "AudienceIndividuals.name": "الأفراد",
+  "AudienceIndividuals.title": "تطبيق ميزانية شخصية بعدة عملات",
+  "AudienceIndividuals.description":
+    "أموالك في حسابات بعملات مختلفة؟ يحتفظ Pursekin بكل حساب بعملته ويعرض لك مجموعًا واحدًا. مجاني على خادمك الخاص.",
+  "AudienceIndividuals.h1": "تطبيق لإدارة أموالك الشخصية، بأي مزيج من العملات",
+  "AudienceIndividuals.answer":
+    "مالك موزّع على أكثر من حساب أو عملة، فلا يوجد رصيد واحد يبيّن لك وضعك المالي. يحتفظ Pursekin بكل حساب بعملته، ويجمعها بعملتك الرئيسية، ويقارن إنفاقك بحدود شهرية.",
+  "AudienceIndividuals.how1":
+    "أنشئ أسرة لنفسك، وستكون العضو الوحيد فيها إلى أن تدعو أحدًا. أضف حسابًا لكل مكان يوجد فيه مالك، وبعملته.",
+  "AudienceIndividuals.how2":
+    "أضف الدخل والمصروفات حين تحدث، أو استورد الملف الذي يصدّره مصرفك. وتنشئ المعاملات المتكررة البنود الدورية، مثل الإيجار والراتب والاشتراكات.",
+  "AudienceIndividuals.how3":
+    "حدّد حدًّا شهريًا لفئة، وتابع ما أنفقته مقارنةً به. تعتمد المجاميع المحوَّلة على سعر يومي منشور، لذا قد تختلف قليلًا عمّا طبّقه مصرفك.",
+  "AudienceIndividuals.blockTitle": "مجاني على خادمك الخاص",
+  "AudienceIndividuals.blockBody":
+    "يمكنك تشغيل Pursekin على خادمك الخاص باستخدام Docker Compose، مجانًا وبكل المزايا. سحابة Pursekin غير متاحة بعد. ويمكنك تجربة العرض التجريبي أولًا.",
+  "AudienceIndividuals.limit1": "الاتصال بمصرفك، فأنت تضيف المعاملات بنفسك أو تستورد ملف مصرفك.",
+  "AudienceIndividuals.limit2": "تقديم مشورة مالية أو ضريبية.",
+  "AudienceIndividuals.q1": "هل أحتاج إلى شريك أو أسرة لاستخدام Pursekin؟",
+  "AudienceIndividuals.a1": "لا. يمكن أن يكون في الأسرة عضو واحد. وتدعو غيرك فقط إن رغبت في ذلك.",
+  "AudienceIndividuals.q2": "هل Pursekin مجاني لشخص واحد؟",
+  "AudienceIndividuals.a2":
+    "نعم، على خادمك الخاص: الشيفرة نفسها، بكل المزايا ودون حد لعدد الأعضاء. سحابة Pursekin غير متاحة بعد.",
+  "AudienceIndividuals.q3": "هل يمكنني استيراد كشوف حسابي المصرفية إلى Pursekin؟",
+  "AudienceIndividuals.a3":
+    "نعم. استورد الملف الذي يصدّره مصرفك: CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940. وتراجع كل صف قبل حفظه.",
+  "AudienceIndividuals.q4": "هل يمكنني إضافة شريكي لاحقًا؟",
+  "AudienceIndividuals.a4":
+    "نعم. ادعُه إلى أسرتك برابط، فترَيان الحسابات والميزانيات نفسها. والمال الذي تريد إبقاءه منفصلًا يوضع في أسرة ثانية.",
+  "AudienceIndividuals.alt":
+    "شاشة الميزانيات في Pursekin ببيانات تجريبية: البقالة فوق حدها، والإيجار قريب من حده، والسفر دون حده.",
+  "AudienceIndividuals.caption": "بيانات تجريبية. ينبّهك الشريط بدءًا من 80% من الحد.",
   "AudienceExpats.name": "المغتربون",
   "AudienceExpats.title": "ميزانية المغتربين: الدخل بعملة والإنفاق بأخرى",
   "AudienceExpats.description":

@@ -1366,6 +1366,42 @@ export default {
   "AudiencePage.limits": "Was Pursekin nicht kann",
   "AudiencePage.also": "Auch für",
   "AudiencePage.listTitle": "Pursekin für deine Situation",
+  "AudienceIndividuals.name": "Einzelpersonen",
+  "AudienceIndividuals.title": "Haushaltsbuch für eine Person, mehrere Währungen",
+  "AudienceIndividuals.description":
+    "Du allein, mit Konten in mehreren Währungen? Pursekin führt jedes Konto in seiner Währung und zeigt eine Summe. Kostenlos auf deinem eigenen Server.",
+  "AudienceIndividuals.h1":
+    "Finanzen im Griff: Haushaltsbuch für eine Person, in beliebig vielen Währungen",
+  "AudienceIndividuals.answer":
+    "Du hast Geld auf mehr als einem Konto oder in mehr als einer Währung, deshalb zeigt dir kein einzelner Kontostand, wo du stehst. Pursekin führt jedes Konto in seiner eigenen Währung, rechnet alles in deiner Hauptwährung zusammen und prüft deine Ausgaben gegen Monatslimits.",
+  "AudienceIndividuals.how1":
+    "Lege einen Haushalt für dich an: Du bist das einzige Mitglied, bis du jemanden einlädst. Füge für jeden Ort, an dem dein Geld liegt, ein Konto hinzu, jedes in seiner eigenen Währung.",
+  "AudienceIndividuals.how2":
+    "Trage Einnahmen und Ausgaben ein, sobald sie anfallen, oder importiere die Datei, die deine Bank exportiert. Wiederkehrende Buchungen erledigen die regelmäßigen, etwa Miete, Gehalt und Abos.",
+  "AudienceIndividuals.how3":
+    "Lege für eine Kategorie ein Monatslimit fest und sieh, wie viel du dagegen ausgegeben hast. Umgerechnete Summen nutzen einen veröffentlichten Tageskurs und können daher etwas von dem abweichen, was deine Bank berechnet hat.",
+  "AudienceIndividuals.blockTitle": "Kostenlos auf deinem eigenen Server",
+  "AudienceIndividuals.blockBody":
+    "Du kannst Pursekin mit Docker Compose auf deinem eigenen Server betreiben, kostenlos und mit allen Funktionen. Die Pursekin-Cloud ist noch nicht geöffnet. Probiere vorher die Demo aus.",
+  "AudienceIndividuals.limit1":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
+  "AudienceIndividuals.limit2": "Dich finanziell oder steuerlich beraten.",
+  "AudienceIndividuals.q1":
+    "Brauche ich eine Partnerin, einen Partner oder eine Familie für Pursekin?",
+  "AudienceIndividuals.a1":
+    "Nein. Ein Haushalt kann ein einziges Mitglied haben. Andere lädst du nur ein, wenn du möchtest.",
+  "AudienceIndividuals.q2": "Ist Pursekin für eine Person kostenlos?",
+  "AudienceIndividuals.a2":
+    "Ja, auf deinem eigenen Server: Es ist derselbe Code, mit allen Funktionen und ohne Mitgliederlimit. Die Pursekin-Cloud ist noch nicht geöffnet.",
+  "AudienceIndividuals.q3": "Kann ich meine Kontoauszüge in Pursekin importieren?",
+  "AudienceIndividuals.a3":
+    "Ja. Importiere die Datei, die deine Bank exportiert: CSV, OFX, QFX, QIF, CAMT.053 oder MT940. Du prüfst jede Zeile, bevor sie gespeichert wird.",
+  "AudienceIndividuals.q4": "Kann ich meine Partnerin oder meinen Partner später hinzufügen?",
+  "AudienceIndividuals.a4":
+    "Ja. Lade sie oder ihn per Link in deinen Haushalt ein, dann seht ihr beide dieselben Konten und Budgets. Geld, das du getrennt halten willst, kommt in einen zweiten Haushalt.",
+  "AudienceIndividuals.alt":
+    "Die Budgetübersicht von Pursekin mit Beispieldaten: Lebensmittel über dem Limit, Miete kurz vor dem Limit und Reisen unter dem Limit.",
+  "AudienceIndividuals.caption": "Beispieldaten. Der Balken warnt dich ab 80 % des Limits.",
   "AudienceExpats.name": "Expats",
   "AudienceExpats.title": "Haushaltsbuch in mehreren Währungen für Expats",
   "AudienceExpats.description":
