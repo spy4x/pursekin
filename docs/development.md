@@ -54,6 +54,7 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `admin:dev`, `admin:build`   | Starts or builds the admin app                                                                  |
 | `mpa:dev`, `mpa:build`       | Starts or builds the public website                                                             |
 | `mpa:start`, `mpa:check`     | Serves the built website, or checks it                                                          |
+| `--cwd apps/extension build` | Builds the Chrome extension into `apps/extension/dist` ([the Clipper](extension.md))            |
 | `changelog`                  | Reads the git history into `apps/mpa/changelog.json` for `/changelog`                           |
 | `lighthouse`                 | Measures the built website against its Lighthouse budget                                        |
 | `android:build`              | Builds the Android app's debug APK ([guide](android.md))                                       |
