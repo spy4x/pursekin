@@ -9,7 +9,9 @@ import { memoryLocation } from "wouter-preact/memory-location"
 import { type GroupBilling, PRO_PLAN_ID } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
 import { GroupTab } from "@ui/group-editor-screen.tsx"
+import { FormatContext } from "@spy4x/preact-ui/format"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
+import { createFormatters, type Formatters } from "@spy4x/time/format"
 import { createTranslator } from "@spy4x/platform/universal/i18n"
 import appDe from "@i18n/app/de.ts"
 import appEn from "@i18n/app/en.ts"
@@ -33,6 +35,8 @@ import {
   transferAndRefresh,
 } from "./GroupEditorView.tsx"
 import { BudgetMethod } from "@domain/budgets"
+import { type BudgetMessageStore, createBudgetMessageStore } from "../state/budget-message.ts"
+import { GroupBudgetMessage, saveBudgetMessageAndAnnounce } from "./GroupBudgetMessage.tsx"
 import { type BillReminderStore, createBillReminderStore } from "../state/bill-reminder.ts"
 import { type BudgetMethodStore, createBudgetMethodStore } from "../state/budget-method.ts"
 
@@ -516,6 +520,65 @@ describe("saveBillReminderAndAnnounce", () => {
       await saveBillReminderAndAnnounce(store(null), {
         success: (notice) => String(notices.push(notice)),
       }, EN),
+    ).toBe(false)
+    expect(notices).toEqual([])
+  })
+})
+
+const US: Formatters = createFormatters({ locale: "en-US", timeZone: "UTC", hourCycle: "h12" })
+
+describe("GroupBudgetMessage", () => {
+  it("gives a viewer Change next to their own hour", async () => {
+    const store = createBudgetMessageStore({
+      read: () => Promise.resolve({ hour: 21 }),
+      save: () => Promise.resolve({ hour: 21 }),
+    })
+    await store.open(known.id)
+    const html = renderToString(
+      <FormatContext.Provider value={US}>
+        <Router ssrPath="/">
+          <GroupBudgetMessage groupId={known.id} store={store} />
+        </Router>
+      </FormatContext.Provider>,
+    )
+    expect(html).toContain(`data-e2e="budget-message-value">\u20689:00 PM\u2069<`)
+    expect(html).toContain(`data-e2e="budget-message-change"`)
+  })
+})
+
+describe("saveBudgetMessageAndAnnounce", () => {
+  const store = (saved: { hour: number | null } | null) =>
+    ({ save: () => Promise.resolve(saved) }) as unknown as BudgetMessageStore
+
+  it("says what the choice is now, once the save worked", async () => {
+    const notices: unknown[] = []
+    const done = await saveBudgetMessageAndAnnounce(
+      store({ hour: 21 }),
+      {
+        success: (notice) => String(notices.push(notice)),
+      },
+      EN,
+      US,
+    )
+    expect(done).toBe(true)
+    expect(notices).toEqual([{
+      title: "Daily budget message",
+      body: "Your daily budget message is now: \u20689:00 PM\u2069.",
+      dataE2E: "budget-message-saved",
+    }])
+  })
+
+  it("says nothing when the save was refused", async () => {
+    const notices: unknown[] = []
+    expect(
+      await saveBudgetMessageAndAnnounce(
+        store(null),
+        {
+          success: (notice) => String(notices.push(notice)),
+        },
+        EN,
+        US,
+      ),
     ).toBe(false)
     expect(notices).toEqual([])
   })

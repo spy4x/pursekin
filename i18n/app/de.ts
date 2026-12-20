@@ -320,6 +320,22 @@ export default {
     "Die E-Mail-Einstellung konnte nicht gespeichert werden. Versuch es noch einmal.",
   "BillReminder.loadFailed":
     "Die Zahlungserinnerung konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
+  "BudgetMessage.section": "Tägliche Budgetnachricht",
+  "BudgetMessage.label": "Senden um",
+  "BudgetMessage.off": "Aus",
+  "BudgetMessage.on": "An",
+  "BudgetMessage.time": "Uhrzeit",
+  "BudgetMessage.help":
+    "Einmal am Tag, ab der gewählten Uhrzeit in der Zeitzone deines Haushalts, bekommst du eine Nachricht darüber, wie viel du diesen Monat noch ausgeben kannst. Nur du siehst diese Auswahl.",
+  "BudgetMessage.change": "Ändern<hidden>: tägliche Budgetnachricht</hidden>",
+  "BudgetMessage.offline":
+    "Du brauchst eine Verbindung, um die tägliche Budgetnachricht zu ändern.",
+  "BudgetMessage.save": "Speichern",
+  "BudgetMessage.saved": "Deine tägliche Budgetnachricht ist jetzt: {choice}.",
+  "BudgetMessage.failed":
+    "Die tägliche Budgetnachricht konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "BudgetMessage.loadFailed":
+    "Die tägliche Budgetnachricht konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
   "GroupEditor.nameRequired": "Gib einen Namen ein.",
   "GroupEditor.nameInvalid": "Höchstens 100 Zeichen, ohne Zeilenumbrüche und unsichtbare Zeichen.",
   "GroupEditor.descriptionTooLong": {

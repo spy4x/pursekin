@@ -348,6 +348,20 @@ export default {
   "BillReminder.emailFailed": "Couldn't save the e-mail setting. Try again.",
   "BillReminder.loadFailed":
     "Couldn't load the bill reminder. Check your connection and try again.",
+  "BudgetMessage.section": "Daily budget message",
+  "BudgetMessage.label": "Send at",
+  "BudgetMessage.off": "Off",
+  "BudgetMessage.on": "On",
+  "BudgetMessage.time": "Time of day",
+  "BudgetMessage.help":
+    "Once a day, from the chosen hour in your household's time zone, you get a message with what is left to spend this month. Only you see this choice.",
+  "BudgetMessage.change": "Change<hidden> daily budget message</hidden>",
+  "BudgetMessage.offline": "You need a connection to change the daily budget message.",
+  "BudgetMessage.save": "Save",
+  "BudgetMessage.saved": "Your daily budget message is now: {choice}.",
+  "BudgetMessage.failed": "Couldn't save the daily budget message. Try again.",
+  "BudgetMessage.loadFailed":
+    "Couldn't load the daily budget message. Check your connection and try again.",
   "GroupEditor.nameRequired": "Enter a name.",
   "GroupEditor.nameInvalid":
     "Use at most 100 characters, with no line breaks or hidden characters.",

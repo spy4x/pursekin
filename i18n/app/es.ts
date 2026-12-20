@@ -326,6 +326,21 @@ export default {
   "BillReminder.emailFailed": "No se pudo guardar el ajuste del correo. Inténtalo de nuevo.",
   "BillReminder.loadFailed":
     "No se pudo cargar el recordatorio de pagos. Revisa tu conexión e inténtalo de nuevo.",
+  "BudgetMessage.section": "Mensaje diario del presupuesto",
+  "BudgetMessage.label": "Enviar a las",
+  "BudgetMessage.off": "Desactivado",
+  "BudgetMessage.on": "Activado",
+  "BudgetMessage.time": "Hora",
+  "BudgetMessage.help":
+    "Una vez al día, desde la hora elegida en la zona horaria de tu hogar, recibes un mensaje con lo que te queda por gastar este mes. Solo tú ves esta elección.",
+  "BudgetMessage.change": "Cambiar<hidden> mensaje diario del presupuesto</hidden>",
+  "BudgetMessage.offline": "Necesitas conexión para cambiar el mensaje diario del presupuesto.",
+  "BudgetMessage.save": "Guardar",
+  "BudgetMessage.saved": "Tu mensaje diario del presupuesto ahora es: {choice}.",
+  "BudgetMessage.failed":
+    "No se pudo guardar el mensaje diario del presupuesto. Inténtalo de nuevo.",
+  "BudgetMessage.loadFailed":
+    "No se pudo cargar el mensaje diario del presupuesto. Revisa tu conexión e inténtalo de nuevo.",
   "GroupEditor.nameRequired": "Escribe un nombre.",
   "GroupEditor.nameInvalid":
     "Usa como máximo 100 caracteres, sin saltos de línea ni caracteres ocultos.",

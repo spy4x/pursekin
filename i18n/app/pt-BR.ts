@@ -321,6 +321,20 @@ export default {
   "BillReminder.emailFailed": "Não foi possível salvar a configuração de e-mail. Tente de novo.",
   "BillReminder.loadFailed":
     "Não foi possível carregar o lembrete de contas. Verifique a conexão e tente de novo.",
+  "BudgetMessage.section": "Mensagem diária do orçamento",
+  "BudgetMessage.label": "Enviar às",
+  "BudgetMessage.off": "Desativada",
+  "BudgetMessage.on": "Ativada",
+  "BudgetMessage.time": "Horário",
+  "BudgetMessage.help":
+    "Uma vez por dia, a partir da hora escolhida no fuso horário da sua família, você recebe uma mensagem com o que ainda resta para gastar neste mês. Só você vê essa escolha.",
+  "BudgetMessage.change": "Mudar<hidden> mensagem diária do orçamento</hidden>",
+  "BudgetMessage.offline": "Você precisa de conexão para mudar a mensagem diária do orçamento.",
+  "BudgetMessage.save": "Salvar",
+  "BudgetMessage.saved": "Sua mensagem diária do orçamento agora é: {choice}.",
+  "BudgetMessage.failed": "Não foi possível salvar a mensagem diária do orçamento. Tente de novo.",
+  "BudgetMessage.loadFailed":
+    "Não foi possível carregar a mensagem diária do orçamento. Verifique a conexão e tente de novo.",
   "GroupEditor.nameRequired": "Digite um nome.",
   "GroupEditor.nameInvalid":
     "Use no máximo 100 caracteres, sem quebras de linha nem caracteres invisíveis.",

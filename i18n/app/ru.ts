@@ -342,6 +342,22 @@ export default {
   "BillReminder.emailFailed": "Не удалось сохранить настройку почты. Попробуйте ещё раз.",
   "BillReminder.loadFailed":
     "Не удалось загрузить напоминание о счетах. Проверьте подключение и попробуйте ещё раз.",
+  "BudgetMessage.section": "Ежедневное сообщение о бюджете",
+  "BudgetMessage.label": "Отправлять в",
+  "BudgetMessage.off": "Выключено",
+  "BudgetMessage.on": "Включено",
+  "BudgetMessage.time": "Время",
+  "BudgetMessage.help":
+    "Раз в день, начиная с выбранного часа по часовому поясу вашей семьи, вы получаете сообщение о том, сколько ещё можно потратить в этом месяце. Этот выбор видите только вы.",
+  "BudgetMessage.change": "Изменить<hidden> ежедневное сообщение о бюджете</hidden>",
+  "BudgetMessage.offline":
+    "Чтобы изменить ежедневное сообщение о бюджете, нужно подключение к интернету.",
+  "BudgetMessage.save": "Сохранить",
+  "BudgetMessage.saved": "Ежедневное сообщение о бюджете теперь: {choice}.",
+  "BudgetMessage.failed":
+    "Не удалось сохранить ежедневное сообщение о бюджете. Попробуйте ещё раз.",
+  "BudgetMessage.loadFailed":
+    "Не удалось загрузить ежедневное сообщение о бюджете. Проверьте подключение и попробуйте ещё раз.",
   "GroupEditor.nameRequired": "Введите название.",
   "GroupEditor.nameInvalid": "Не больше 100 символов, без переносов строк и скрытых символов.",
   "GroupEditor.descriptionTooLong": {

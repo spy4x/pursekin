@@ -342,6 +342,20 @@ export default {
   "BillReminder.emailFailed": "Impossible d’enregistrer le réglage e-mail. Réessayez.",
   "BillReminder.loadFailed":
     "Impossible de charger le rappel de factures. Vérifiez votre connexion et réessayez.",
+  "BudgetMessage.section": "Message budgétaire quotidien",
+  "BudgetMessage.label": "Envoyer à",
+  "BudgetMessage.off": "Désactivé",
+  "BudgetMessage.on": "Activé",
+  "BudgetMessage.time": "Heure",
+  "BudgetMessage.help":
+    "Une fois par jour, à partir de l’heure choisie dans le fuseau horaire de votre foyer, vous recevez un message avec ce qu’il vous reste à dépenser ce mois-ci. Vous seul voyez ce choix.",
+  "BudgetMessage.change": "Changer<hidden> le message budgétaire quotidien</hidden>",
+  "BudgetMessage.offline": "Vous devez être connecté pour changer le message budgétaire quotidien.",
+  "BudgetMessage.save": "Enregistrer",
+  "BudgetMessage.saved": "Votre message budgétaire quotidien est maintenant : {choice}.",
+  "BudgetMessage.failed": "Impossible d’enregistrer le message budgétaire quotidien. Réessayez.",
+  "BudgetMessage.loadFailed":
+    "Impossible de charger le message budgétaire quotidien. Vérifiez votre connexion et réessayez.",
   "GroupEditor.nameRequired": "Saisissez un nom.",
   "GroupEditor.nameInvalid":
     "100 caractères maximum, sans retour à la ligne ni caractère invisible.",

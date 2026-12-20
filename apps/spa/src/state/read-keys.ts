@@ -23,6 +23,8 @@ export const READ_KEYS = {
   householdSettings: (groupId: string) => `household-settings:${groupId}`,
   /** The signed-in member's own bill reminder in a household. */
   billReminder: (groupId: string) => `bill-reminder:${groupId}`,
+  /** The signed-in member's own daily budget message hour in a household. */
+  budgetMessage: (groupId: string) => `budget-message:${groupId}`,
   accounts: (groupId: string) => `accounts:${groupId}`,
   /** The household's total in its base currency, as the server computed it. */
   householdTotal: (groupId: string) => `household-total:${groupId}`,

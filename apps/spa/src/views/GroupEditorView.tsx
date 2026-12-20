@@ -35,6 +35,7 @@ import { invitationsStore } from "../state/invitations.ts"
 import { groupExportStore } from "../state/group-files.ts"
 import { type HouseholdSettingsStore, householdSettingsStore } from "../state/household-settings.ts"
 import { GroupBillingView } from "./BillingViews.tsx"
+import { GroupBudgetMessage } from "./GroupBudgetMessage.tsx"
 import { GroupActivityView } from "./GroupActivityView.tsx"
 import { toasts } from "../state/toasts.ts"
 import { isSpaPath } from "./spa-paths.ts"
@@ -568,6 +569,7 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
           <GroupCurrency groupId={groupId} group={group} />
           <GroupBudgetMethod groupId={groupId} group={group} />
           <GroupBillReminder groupId={groupId} />
+          <GroupBudgetMessage groupId={groupId} />
         </>
       )}
       pendingInvitations={group && (

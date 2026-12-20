@@ -283,6 +283,20 @@ export default {
   "BillReminder.emailFailed": "メールの設定を保存できませんでした。もう一度お試しください。",
   "BillReminder.loadFailed":
     "支払いのリマインダーを読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "BudgetMessage.section": "毎日の予算メッセージ",
+  "BudgetMessage.label": "送信時刻",
+  "BudgetMessage.off": "オフ",
+  "BudgetMessage.on": "オン",
+  "BudgetMessage.time": "時刻",
+  "BudgetMessage.help":
+    "1日1回、世帯のタイムゾーンで選んだ時刻から、今月あと使える金額をメッセージでお知らせします。この設定はあなただけに表示されます。",
+  "BudgetMessage.change": "<hidden>毎日の予算メッセージを</hidden>変更",
+  "BudgetMessage.offline": "毎日の予算メッセージを変更するにはインターネット接続が必要です。",
+  "BudgetMessage.save": "保存",
+  "BudgetMessage.saved": "毎日の予算メッセージを「{choice}」にしました。",
+  "BudgetMessage.failed": "毎日の予算メッセージを保存できませんでした。もう一度お試しください。",
+  "BudgetMessage.loadFailed":
+    "毎日の予算メッセージを読み込めませんでした。接続を確認して、もう一度お試しください。",
   "GroupEditor.nameRequired": "名前を入力してください。",
   "GroupEditor.nameInvalid": "改行や不可視文字を含めず、100文字以内で入力してください。",
   "GroupEditor.descriptionTooLong": {
