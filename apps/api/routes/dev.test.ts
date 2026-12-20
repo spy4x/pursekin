@@ -118,34 +118,6 @@ Deno.test("the security price route stores a holding's price, currency and day, 
   expect(statements[0].slice(0, 5)).toEqual([`VWRL`, `LSE`, `90.5`, `USD`, `2026-11-15`])
 })
 
-Deno.test("the security failure route records a failed call of a holding, and refuses a bad body or production", async () => {
-  const statements: unknown[][] = []
-  const sql = (_strings: TemplateStringsArray, ...values: unknown[]) => {
-    statements.push(values)
-    return Promise.resolve([])
-  }
-  const post = (isDev: boolean, body: unknown) =>
-    createDevRoute({
-      isDev,
-      db: {} as DevRouteDeps["db"],
-      sql: sql as unknown as DevRouteDeps["sql"],
-      closeSockets: () => 0,
-      forgetCodeBudget: () => Promise.resolve(),
-      freePlanAllowsNothing: false,
-    }).request("/security-failure", {
-      method: `POST`,
-      headers: { "content-type": `application/json` },
-      body: JSON.stringify(body),
-    })
-  const holding = { ticker: `NOPRICE`, exchange: `` }
-
-  expect((await post(false, holding)).status).toBe(403)
-  expect((await post(true, { ticker: ``, exchange: `` })).status).toBe(400)
-  expect(statements).toEqual([])
-  expect((await post(true, holding)).status).toBe(200)
-  expect(statements[0].slice(0, 2)).toEqual([`NOPRICE`, ``])
-})
-
 /** The development route with a fake client that records the text of each statement. */
 function recordBackupRoute(isDev: boolean) {
   const statements: string[] = []

@@ -108,7 +108,7 @@ export const WALK_STATES: Record<string, WalkState> = {
   },
   positions: {
     description:
-      `the account's group holds an investment account with five positions: one with a long ticker, a huge quantity (too large to value) and a long exchange, one with a long value, one with a current price, one with a month-old price and one with no price; the long one and the one with no price have a failed price call`,
+      `the account's group holds an investment account with five positions: one with a long ticker, a huge quantity (too large to value) and a long exchange, one with a long value, one with a current price, one with a month-old price and one with no price`,
     async setup(ctx) {
       const { payForGroup } = await import(`./sign-up.ts`)
       const { signIn } = await import(`./app.ts`)
@@ -161,20 +161,6 @@ export const WALK_STATES: Record<string, WalkState> = {
               data: { ticker, exchange, price, currency, date },
             }),
             `price ${ticker}`,
-          )
-        }
-        // The long holding was priced and then failed; NOPRICE failed with no exchange.
-        for (
-          const [ticker, exchange] of [[`BRK.B-ABCDEFGHIJ`, `NASDAQ-STOCKHOLM-NORTH-EXCHANGE`], [
-            `NOPRICE`,
-            ``,
-          ]]
-        ) {
-          await ok(
-            ctx.request.post(`${ctx.appBase}/api/test/security-failure`, {
-              data: { ticker, exchange },
-            }),
-            `fail ${ticker}`,
           )
         }
         const id = page.url().split(`/accounts/`)[1]
