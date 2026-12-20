@@ -94,13 +94,13 @@ export default {
   "Unsubscribe.submit": "購読を解除する",
   "NewsletterPage.title": "ニュースレター",
   "NewsletterPage.description": "{site}ニュースレターの購読を確認、または解除します。",
-  "NewsletterPage.subscribeTitle": "{site} ニュースレター：使えるようになったらお知らせします",
+  "NewsletterPage.subscribeTitle": "{site} ニュースレター：新しくリリースしたものをお知らせします",
   "NewsletterPage.subscribeDescription":
-    "{site} が使えるようになった日に1通、開発中は短いニュースをお届けします：リリースしたもの、壊れたもの、学んだこと。確認は一度だけ、購読解除はワンクリックです。",
+    "{site} でリリースしたもの、壊れたもの、学んだことを短いメモでお届けします。確認は一度だけ、購読解除はワンクリックです。",
   "NewsletterPage.about": "ニュースレターについて",
-  "NewsletterPage.heading": "{site} が使えるようになったらお知らせします",
+  "NewsletterPage.heading": "{site}の新機能をお届けします",
   "NewsletterPage.lead":
-    "使い始められる日にメールでお知らせします。ときどき、リリースしたものや壊れたものについても書きます。ほかのメールは送りません。",
+    "ときどき、リリースしたものや壊れたものを短くメールでお知らせします。ほかのメールは送りません。",
   "NewsletterPage.promiseConfirm":
     "最初にリンクで確認するので、他人が勝手にあなたを登録することはできません。",
   "NewsletterPage.promiseUnsubscribe":
@@ -116,7 +116,7 @@ export default {
   "NewsletterOff.releases": "GitHubのリリース",
   "Home.title": "Pursekin：複数通貨に対応した家計簿（セルフホスト・無料）",
   "Home.description":
-    "一人でも家族でも、複数の通貨をまとめて管理できるオープンソースの家計簿（AGPL‑3.0）。自分のサーバーで無料で動かせます。有料クラウドは今後提供予定。現在作り直し中です。",
+    "一人でも家族でも、複数の通貨をまとめて管理できるオープンソースの家計簿（AGPL‑3.0）。自分のサーバーで無料で動かせます。有料クラウドは今後提供予定。",
   "HomeProof.tests": "アプリとライブラリのテストファイル数。すべてCIで実行",
   "HomeProof.licence": "ライセンス：セルフホストは無料",
   "HomeStatus.signIn": "メールアドレス、パスキー、2段階認証でのログイン",
@@ -131,16 +131,17 @@ export default {
   "HomeHero.title":
     "Pursekin は、一人でも家族でも、複数の通貨をまとめて管理できる無料のオープンソース家計簿（AGPL‑3.0）です。自分のサーバーで動かすことも、有料クラウドの提供開始を待つこともできます。",
   "HomeHero.github": "GitHub で開発を追う",
-  "HomeHero.status": "公開で作り直し中で、まだ使えません。{date} 更新。<status>現在の状況</status>",
+  "HomeHero.status":
+    "公開中で、すぐ使えます。登録は招待制、セルフホストは誰でも可能です。{date}更新。<status>現在の状況</status>",
   "HomeQuickStart.terminal": "ターミナル",
-  "HomeStatus.title": "作り直しの進み具合",
+  "HomeStatus.title": "Pursekinの現在地",
   "HomeStatus.works": "現在使えるもの",
   "HomeStatus.notBuilt": "まだないもの",
   "HomeWho.eyebrow": "こんな人のために",
   "HomeWho.title": "複数の通貨でお金を扱う人へ",
-  "HomeNewsletter.title": "{site} が使えるようになったらお知らせします",
+  "HomeNewsletter.title": "{site}の新機能をお届けします",
   "HomeNewsletter.lead":
-    "使い始められる日にメールを送ります。ときどき、何をリリースしたかの短いお知らせも。それ以外は送りません。購読解除はワンクリックです。",
+    "ときどき、リリースした内容を短くメールでお知らせします。それ以外は送りません。ワンクリックで配信を停止できます。",
   "HomeNewsletter.hint": "最初にメールで確認していただきます。",
   "HomeFaq.eyebrow": "よくある質問",
   "HomeFaq.title": "始める前に",
@@ -225,8 +226,6 @@ export default {
   "FeatureTeams.fact1": "すべてのデータは、世帯というひとつの境界で確認されます",
   "FeatureTeams.fact2": "各自は自分が属する世帯だけを見られます",
   "FeatureTeams.fact3": "招待、ロール変更、オーナー譲渡のそれぞれにテストがあります",
-  "FeatureTeams.notYetClosedSignUp": "新規登録を締め切ったサーバーで、招待から参加すること",
-  "FeatureTeams.notYetGroupWord": "アプリではまだ、世帯のことを「グループ」と呼んでいます",
   "FeatureTeams.code": "グループのドメインを読む",
   "FeatureExport.nav": "書き出し",
   "FeatureExport.title": "データは自分のもの",
@@ -263,7 +262,6 @@ export default {
   "FeatureLiveSync.fact2": "再接続したデバイスは、見逃した変更を取得します",
   "FeatureLiveSync.fact3": "IndexedDB のローカルコピーと、冪等キー付きのオフライン変更キュー",
   "FeatureLiveSync.notYetSetup": "ネットワークなしでの口座、カテゴリ、予算の変更",
-  "FeatureLiveSync.notYetRates": "ネットワークなしで見られる為替レート",
   "FeatureLiveSync.notYetStores": "Google Play と App Store のアプリ",
   "FeatureLiveSync.code": "リアルタイム同期の設計を読む",
   "FeatureTelegramBot.nav": "Telegram ボット",
@@ -299,7 +297,6 @@ export default {
   "FeatureDeploy.fact3": "VictoriaMetrics、VictoriaLogs、Grafana によるメトリクス、ログ、アラート",
   "FeatureDeploy.fact4":
     "任意で有効にできる、データベースの毎日の暗号化バックアップと、文書化された復元手順",
-  "FeatureDeploy.notYetRehearsed": "新しいサーバーで実際に計測したインストール時間",
   "FeatureDeploy.code": "Composeファイルを読む",
   "FeaturesFaq.serverlessQuestion": "共有ホスティングやサーバーレスで Pursekin を動かせますか？",
   "FeaturesFaq.serverlessAnswer":
@@ -1173,7 +1170,7 @@ export default {
   "HomeStatus.transfers": "自分の口座間の振替（通貨をまたいでも）。両方の金額を記録",
   "HomeStatus.month": "今月のお金と口座ごとの残高がひと目でわかる画面。世帯の合計は1つの通貨で表示",
   "HomeStatus.later":
-    "銀行明細の取り込みと有料クラウドはその後です：<plan>計画の全体を見る</plan>。",
+    "有料クラウドと、Google PlayおよびApp Storeのアプリは今後提供予定です：<plan>計画を見る</plan>。",
   "HomeWho.keeperTitle": "家計を管理する人",
   "HomeWho.keeperText":
     "給料はある通貨、家賃は別の通貨、貯金はさらに別の通貨。欧州中央銀行のレートでひとつの合計にまとめ、レートの日付も添えます。",
@@ -1197,7 +1194,8 @@ export default {
   "HomeFaq.ratesAnswer":
     "欧州中央銀行のレートを、無料の公開サービス Frankfurter を通じて営業日ごとに取得します。換算した合計には、使ったレートの日付を表示します。レートのない通貨は名前を示したうえで合計から外し、1 として数えることはありません。",
   "HomeFaq.bankQuestion": "Pursekin は銀行と連携しますか？",
-  "HomeFaq.bankAnswer": "いいえ。銀行明細の取り込みは最初のバージョンで予定しています。",
+  "HomeFaq.bankAnswer":
+    "いいえ。ただし、銀行が書き出すCSV、OFX、QFX、QIF、CAMT.053、MT940のファイルを取り込めます。",
   "HomeFaq.stopsQuestion": "Pursekin の開発が止まったら？",
   "HomeFaq.stopsAnswer":
     "コードは AGPL‑3.0 で GitHub にあるので誰でも動かし続けられますし、データはいつでも書き出せます。",
@@ -1217,9 +1215,9 @@ export default {
     "Pursekin の現在：どの通貨でも使える口座と取引、月ごとの予算、ロール付きの世帯、リアルタイム同期、オフラインアプリ、エクスポート、9 言語、セルフホスト。",
   "Features.title": "Pursekin の機能：口座、世帯、同期、オフライン",
   "FeaturesHero.lead":
-    "Pursekin は作り直しの最中です。今日使えるもの：どの通貨でも使える口座、そのカテゴリ、取引、口座間の振替、月ごとの予算、そしてそれを支える土台。ログイン、ロールによる共有、リアルタイムの更新、オフラインアプリ、エクスポート、9 言語、そしてあなた自身のサーバー。各セクションから、そのコードに飛べます。",
+    "Pursekinは公開中で、登録は招待制です。今できること：どの通貨の口座も、カテゴリ、取引（必要ならカテゴリ別に分割）、口座間の振替、月ごとの予算、貯蓄目標、タグ、投資のポジション、銀行明細の取り込み、Telegramボット。その土台として、個人用APIトークン、ログイン、役割つきの共有、リアルタイム更新、オフライン対応アプリ、エクスポート、9言語、自分のサーバーがあります。各セクションから該当のコードに移動できます。",
   "HomeFaq.useAnswer":
-    "はい、ご自身のサーバーで使えます。どの通貨でも使える口座、収入と支出、振替、カテゴリ、予算、定期取引はもう動いていて、世帯の全員にすぐ反映されます。銀行明細の取り込みと有料クラウドはその後です。",
+    "はい、ご自分のサーバーで使えます。どの通貨の口座も、収入と支出、振替、カテゴリ、予算、目標、明細の取り込み、定期的な取引が今すぐ使え、世帯の全員にリアルタイムで反映されます。登録は招待制です。有料クラウドは今後提供予定です。",
   "Catalog.title": "カタログ",
   "Catalog.intro": "販売中のすべての商品を、価格・サイズ・カラーとあわせて掲載しています。",
   "Catalog.categories": "カテゴリ",
@@ -1248,6 +1246,13 @@ export default {
     "これらは動いていて、CI でテストされています。どの通貨の口座も、そのカテゴリも、取引も、口座間の振替も、月ごとの予算も使えます。",
   "HomeStatus.categories": "1階層のサブカテゴリを持てるカテゴリ",
   "HomeStatus.budgets": "カテゴリごとの月の上限",
+  "HomeStatus.goals": "目標額、貯まった額、期日を決められる貯蓄目標",
+  "HomeStatus.import": "CSV、OFX、QFX、QIF、CAMT.053、MT940ファイルからの銀行明細の取り込み",
+  "HomeStatus.splits": "1件の取引を複数のカテゴリに分割",
+  "HomeStatus.tags": "カテゴリをまたいで探せる、取引へのタグ付け",
+  "HomeStatus.telegram": "取引の追加や残高の確認ができるTelegramボット",
+  "HomeStatus.apiTokens": "自作スクリプト用の個人APIトークン",
+  "HomeStatus.positions": "ポジションとその価格・評価額を持つ投資口座",
   "FeatureBudgets.nav": "予算",
   "FeatureBudgets.title": "カテゴリごとの月の上限",
   "FeatureBudgets.lead":
@@ -1290,7 +1295,6 @@ export default {
     "欧州中央銀行の日次参照レートを Frankfurter 経由で取得（APIキー不要）",
   "FeatureMultiCurrency.fact2": "換算した金額はその日付のレートで一度だけ保存し、書き換えません",
   "FeatureMultiCurrency.fact3": "レートのない通貨は名前を示して合計から外し、0 として数えません",
-  "FeatureMultiCurrency.notYetOffline": "ネットワークなしで見られる為替レート",
   "FeatureMultiCurrency.code": "お金のドメインのコードを読む",
   "FeatureTransactions.nav": "取引",
   "FeatureTransactions.title": "支出も収入も、支払った通貨のまま",
@@ -1335,8 +1339,7 @@ export default {
   "AudienceExpats.blockTitle": "自動で換算できる通貨",
   "AudienceExpats.blockBody":
     "欧州中央銀行の日次レートが対応している通貨は次のとおりです：{codes}。",
-  "AudienceExpats.limit1": "銀行との連携。取引はご自身で入力します。",
-  "AudienceExpats.limit2": "銀行明細の取り込み（まだ対応していません）。",
+  "AudienceExpats.limit1": "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceExpats.limit3": "金融や税金に関するアドバイス。",
   "AudienceExpats.q1": "銀行で実際に適用されたレートを記録できますか？",
   "AudienceExpats.a1":
@@ -1348,7 +1351,7 @@ export default {
   "AudienceExpats.a3": "いいえ。欧州中央銀行の日次レートが対応しているのは約30通貨です。",
   "AudienceExpats.q4": "銀行明細を Pursekin に取り込めますか？",
   "AudienceExpats.a4":
-    "まだできません。現在は取引をご自身で入力します。繰り返す取引は、定期取引で記録できます。",
+    "はい。銀行が書き出すCSV、OFX、QFX、QIF、CAMT.053、MT940のファイルを取り込めます。保存する前に、すべての行を確認できます。",
   "AudienceExpats.alt":
     "Pursekin の口座画面。サンプルの口座がそれぞれの通貨で並び、その上にひとつの合計が表示されています。",
   "AudienceExpats.caption": "サンプルデータです。口座はそれぞれの通貨のままです。",

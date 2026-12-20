@@ -89,7 +89,7 @@ export const OG_CARDS: OgCard[] = [
     file: "home",
     eyebrow: "Finance tracker",
     title: "A finance tracker for every currency you use.",
-    sub: "Pursekin · free to self-host · AGPL-3.0 · being rebuilt",
+    sub: "Pursekin · free to self-host · AGPL-3.0 · live",
     shot: "shots/for-expats-dark-780.webp",
     // Starts at the total and ends after the London account, so no row's words are cut.
     top: 170,

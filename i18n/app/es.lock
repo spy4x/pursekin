@@ -1997,6 +1997,12 @@ PositionMessages.delete	dbf70d5f6b64bd41
 PositionMessages.load	6bd63ad9201f472f
 PositionMessages.offline	438df4a3169321ea
 PositionMessages.save	5b2e5324828f6e2d
+PositionSpreadsheet.account	7e1b0d5641f2640c
+PositionSpreadsheet.averageCost	a5f0b19f12b52ec4
+PositionSpreadsheet.currency	3ac1a9ec4fa7a9fa
+PositionSpreadsheet.exchange	d60a318dd8a0cdc8
+PositionSpreadsheet.quantity	822bab8d41bca8d7
+PositionSpreadsheet.ticker	c19fd9536866ef86
 PositionToasts.createdTitle	7d9c8252343f6589
 PositionToasts.deleted	e67dcb74aa7523f7
 PositionToasts.deletedTitle	338e23d693233233

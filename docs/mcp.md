@@ -5,6 +5,11 @@ through the app's MCP endpoint. MCP (Model Context Protocol) is the standard way
 an app's tools. The assistant signs in with a personal API token, so it can do what the token can
 do and nothing more.
 
+Today the endpoint's tools are the notes tools. In Pursekin notes are off, so it offers no tools
+yet; MCP tools for accounts and entries come in
+[#503](https://github.com/spy4x/pursekin/issues/503). Meanwhile the [token API](token-api.md)
+already reads accounts, categories, entries and transfers.
+
 Sign-in with OAuth, which claude.ai and the Claude apps need to connect without a token, is coming
 in [#1392](https://github.com/spy4x/seed/issues/1392).
 

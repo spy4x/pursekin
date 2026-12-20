@@ -56,7 +56,7 @@ export type OgImageKey =
 export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> = {
   home: {
     headline: `A finance tracker for every currency you use.`,
-    line: `Pursekin · free to self-host · AGPL-3.0 · being rebuilt`,
+    line: `Pursekin · free to self-host · AGPL-3.0 · live`,
   },
   features: {
     headline: `What Pursekin does today, and what it does not yet.`,
