@@ -205,6 +205,13 @@ const EMPTY_RATES: AdminRatesSnapshot = {
   fallback: null,
   days: [],
   coins: { prices: [], unpriced: [], calls: { used: 0, cap: 10_000, resetsOn: `2026-12-01` } },
+  securities: {
+    lastAttemptAt: null,
+    latestDate: null,
+    failed: [],
+    failedTotal: 0,
+    calls: { used: 0, cap: 24_000, resetsOn: `2026-12-01` },
+  },
 }
 
 /** Every path of the area, and one it does not have. */

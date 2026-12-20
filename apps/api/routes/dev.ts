@@ -13,7 +13,7 @@ import { calendarDate } from "@domain/transactions"
 import { recordAccessChange } from "@server/groups/group-change-log.ts"
 import { BACKUP_TARGET_DATABASE } from "@server/jobs/admin-system.ts"
 import { storeCoinPrice } from "@server/money/coin-prices.ts"
-import { storeSecurityPrice } from "@server/money/security-prices.ts"
+import { recordSecurityAttempt, storeSecurityPrice } from "@server/money/security-prices.ts"
 import { type } from "arktype"
 import type { Sql, Transaction } from "@spy4x/server/db"
 import type { AppDbBase } from "@api/services/db-base.ts"
@@ -64,6 +64,9 @@ export interface DevRouteDeps {
  * `POST /security-price` with `{ ticker, exchange, price, currency, date }` stores that price as
  * the holding's only price (`exchange` `""` for none), as the daily fetch does with a Twelve Data
  * key, which no development stack has. The screen walk values positions this way.
+ *
+ * `POST /security-failure` with `{ ticker, exchange }` records a failed call of that holding now,
+ * as the daily fetch does, so the screen walk can show the admin's failed holdings.
  *
  * `POST /add-member` with `{ login, groupId, role }` makes that user a member of a shared group
  * with the role (1 viewer, 2 editor, 3 admin), or changes the role of one who is. The product has
@@ -256,7 +259,25 @@ export function createDevRoute(deps: DevRouteDeps) {
       await storeSecurityPrice(deps.sql, validation.data, new Date())
       return c.json({ success: true })
     })
+    .post("/security-failure", async (c) => {
+      if (!deps.isDev) return errorResponse(c, `forbidden`, { message: "Not allowed" })
+      let body: unknown = null
+      try {
+        body = await readApiJson(c)
+      } catch (_error) {
+        body = null
+      }
+      const validation = validate(securityFailureSchema, body)
+      if (validation.error) {
+        return validationResponse(c, validation.error.details)
+      }
+      await recordSecurityAttempt(deps.sql, validation.data, new Date())
+      return c.json({ success: true })
+    })
 }
+
+/** The body of `POST /security-failure`: a holding (`""` for no exchange) whose call failed. */
+const securityFailureSchema = type({ ticker: `string > 0`, exchange: `string` })
 
 /** The body of `POST /security-price`: a holding (`""` for no exchange), its price and its day. */
 const securityPriceSchema = type({

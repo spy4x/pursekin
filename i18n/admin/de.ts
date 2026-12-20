@@ -2467,6 +2467,25 @@ export default {
   "AdminRates.coinsCapped": "Das Monatslimit ist erreicht. Keine Krypto-Preise bis {date}.",
   "AdminRates.coinsCredit": "Daten bereitgestellt von CoinGecko",
   "AdminRates.coinOld": "Heute nicht aktualisiert",
+  "AdminRates.securitiesTitle": "Wertpapierpreise",
+  "AdminRates.securitiesOffTitle": "Wertpapierpreise sind aus",
+  "AdminRates.securitiesOffText":
+    "Es ist kein Twelve-Data-Schlüssel gesetzt, also werden keine neuen Preise abgerufen. Wie du sie einschaltest, steht in der Anleitung zu Wechselkursen.",
+  "AdminRates.securitiesNone": "Es wurde noch kein Wertpapierpreis abgefragt.",
+  "AdminRates.securitiesLastCall": "Letzter Aufruf bei Twelve Data",
+  "AdminRates.securitiesLatestClose": "Neuester gespeicherter Schlusskurs",
+  "AdminRates.securitiesNoClose": "Noch keiner",
+  "AdminRates.securitiesFailed":
+    "Der letzte Aufruf ist für diese Positionen fehlgeschlagen. Ihre alten Preise bleiben, bis ein Aufruf klappt.",
+  "AdminRates.securitiesFailedAt": "Fehlgeschlagen {time}",
+  "AdminRates.securitiesFailedMore": {
+    "one": "und {count} weitere Position",
+    "other": "und {count} weitere Positionen",
+  },
+  "AdminRates.securitiesCalls": "Twelve-Data-Aufrufe in diesem Monat",
+  "AdminRates.securitiesCallsHint":
+    "Jeder Aufruf liefert den Preis einer Position, höchstens einmal am Tag. Die Zählung beginnt am {date} neu.",
+  "AdminRates.securitiesCapped": "Das Monatslimit ist erreicht. Keine Wertpapierpreise bis {date}.",
   "AdminAuditEvent.categoryCreated": "Kategorie hinzugefügt",
   "AdminAuditEvent.categoryUpdated": "Kategorie geändert",
   "AdminAuditEvent.categoryArchived": "Kategorie archiviert",

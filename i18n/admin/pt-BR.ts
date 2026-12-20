@@ -2526,6 +2526,26 @@ export default {
   "AdminRates.coinsCapped": "O limite mensal foi atingido. Sem preços de cripto até {date}.",
   "AdminRates.coinsCredit": "Dados fornecidos pela CoinGecko",
   "AdminRates.coinOld": "Não atualizado hoje",
+  "AdminRates.securitiesTitle": "Preços de ativos",
+  "AdminRates.securitiesOffTitle": "Preços de ativos desativados",
+  "AdminRates.securitiesOffText":
+    "Nenhuma chave da Twelve Data está definida, então nenhum preço novo é obtido. O guia de cotações explica como ativá-los.",
+  "AdminRates.securitiesNone": "Nenhum preço de ativo foi pedido ainda.",
+  "AdminRates.securitiesLastCall": "Última chamada à Twelve Data",
+  "AdminRates.securitiesLatestClose": "Último fechamento guardado",
+  "AdminRates.securitiesNoClose": "Nenhum ainda",
+  "AdminRates.securitiesFailed":
+    "A última chamada falhou para estas posições. Os preços antigos continuam até uma chamada funcionar.",
+  "AdminRates.securitiesFailedAt": "Falhou {time}",
+  "AdminRates.securitiesFailedMore": {
+    "one": "e mais {count} posição",
+    "many": "e mais {count} posições",
+    "other": "e mais {count} posições",
+  },
+  "AdminRates.securitiesCalls": "Chamadas à Twelve Data neste mês",
+  "AdminRates.securitiesCallsHint":
+    "Cada chamada traz o preço de uma posição, no máximo uma vez por dia. A contagem recomeça em {date}.",
+  "AdminRates.securitiesCapped": "O limite mensal foi atingido. Sem preços de ativos até {date}.",
   "AdminAuditEvent.categoryCreated": "Categoria adicionada",
   "AdminAuditEvent.categoryUpdated": "Categoria alterada",
   "AdminAuditEvent.categoryArchived": "Categoria arquivada",

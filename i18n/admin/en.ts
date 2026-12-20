@@ -2385,6 +2385,25 @@ export default {
   "AdminRates.coinsCapped": "The monthly limit is reached. No coin prices until {date}.",
   "AdminRates.coinsCredit": "Data provided by CoinGecko",
   "AdminRates.coinOld": "Not updated today",
+  "AdminRates.securitiesTitle": "Security prices",
+  "AdminRates.securitiesOffTitle": "Security prices are off",
+  "AdminRates.securitiesOffText":
+    "No Twelve Data key is set, so no new prices are fetched. The exchange rates guide says how to turn them on.",
+  "AdminRates.securitiesNone": "No security price has been requested yet.",
+  "AdminRates.securitiesLastCall": "Last call to Twelve Data",
+  "AdminRates.securitiesLatestClose": "Newest close stored",
+  "AdminRates.securitiesNoClose": "None yet",
+  "AdminRates.securitiesFailed":
+    "The last call failed for these holdings. Their old prices stay until a call works.",
+  "AdminRates.securitiesFailedAt": "Failed {time}",
+  "AdminRates.securitiesFailedMore": {
+    "one": "and {count} more holding",
+    "other": "and {count} more holdings",
+  },
+  "AdminRates.securitiesCalls": "Twelve Data calls this month",
+  "AdminRates.securitiesCallsHint":
+    "Each call prices one holding, at most once a day. The count starts again on {date}.",
+  "AdminRates.securitiesCapped": "The monthly limit is reached. No security prices until {date}.",
   "AdminAuditEvent.categoryCreated": "Category added",
   "AdminAuditEvent.categoryUpdated": "Category changed",
   "AdminAuditEvent.categoryArchived": "Category archived",

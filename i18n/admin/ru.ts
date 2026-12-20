@@ -2607,6 +2607,27 @@ export default {
   "AdminRates.coinsCapped": "Месячный лимит исчерпан: до {date} цен криптовалют не будет.",
   "AdminRates.coinsCredit": "Данные предоставлены CoinGecko",
   "AdminRates.coinOld": "Сегодня не обновлялась",
+  "AdminRates.securitiesTitle": "Цены ценных бумаг",
+  "AdminRates.securitiesOffTitle": "Цены ценных бумаг выключены",
+  "AdminRates.securitiesOffText":
+    "Ключ Twelve Data не задан, поэтому новые цены не загружаются. Как их включить, написано в руководстве по курсам валют.",
+  "AdminRates.securitiesNone": "Цены ценных бумаг ещё не запрашивались.",
+  "AdminRates.securitiesLastCall": "Последний запрос к Twelve Data",
+  "AdminRates.securitiesLatestClose": "Последняя сохранённая цена закрытия",
+  "AdminRates.securitiesNoClose": "Пока нет",
+  "AdminRates.securitiesFailed":
+    "Последний запрос по этим позициям не удался. Прежние цены сохраняются, пока запрос не пройдёт.",
+  "AdminRates.securitiesFailedAt": "Сбой {time}",
+  "AdminRates.securitiesFailedMore": {
+    "one": "и ещё {count} позиция",
+    "few": "и ещё {count} позиции",
+    "many": "и ещё {count} позиций",
+    "other": "и ещё {count} позиции",
+  },
+  "AdminRates.securitiesCalls": "Запросы к Twelve Data в этом месяце",
+  "AdminRates.securitiesCallsHint":
+    "Каждый запрос даёт цену одной позиции, не чаще раза в день. {date} счёт начнётся заново.",
+  "AdminRates.securitiesCapped": "Месячный лимит исчерпан: до {date} цен ценных бумаг не будет.",
   "AdminAuditEvent.categoryCreated": "Добавлена категория",
   "AdminAuditEvent.categoryUpdated": "Изменена категория",
   "AdminAuditEvent.categoryArchived": "Категория убрана в архив",

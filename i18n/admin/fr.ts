@@ -2556,6 +2556,27 @@ export default {
     "La limite mensuelle est atteinte. Pas de prix des crypto avant le {date}.",
   "AdminRates.coinsCredit": "Données fournies par CoinGecko",
   "AdminRates.coinOld": "Pas mis à jour aujourd’hui",
+  "AdminRates.securitiesTitle": "Prix des titres",
+  "AdminRates.securitiesOffTitle": "Les prix des titres sont désactivés",
+  "AdminRates.securitiesOffText":
+    "Aucune clé Twelve Data n’est définie, donc aucun nouveau prix n’est récupéré. Le guide des taux de change explique comment les activer.",
+  "AdminRates.securitiesNone": "Aucun prix de titre n’a encore été demandé.",
+  "AdminRates.securitiesLastCall": "Dernier appel à Twelve Data",
+  "AdminRates.securitiesLatestClose": "Dernière clôture enregistrée",
+  "AdminRates.securitiesNoClose": "Aucune pour l’instant",
+  "AdminRates.securitiesFailed":
+    "Le dernier appel a échoué pour ces positions. Leurs anciens prix restent jusqu’à ce qu’un appel aboutisse.",
+  "AdminRates.securitiesFailedAt": "Échec {time}",
+  "AdminRates.securitiesFailedMore": {
+    "one": "et {count} autre position",
+    "many": "et {count} autres positions",
+    "other": "et {count} autres positions",
+  },
+  "AdminRates.securitiesCalls": "Appels à Twelve Data ce mois-ci",
+  "AdminRates.securitiesCallsHint":
+    "Chaque appel donne le prix d’une position, au plus une fois par jour. Le compteur repart le {date}.",
+  "AdminRates.securitiesCapped":
+    "La limite mensuelle est atteinte. Pas de prix des titres avant le {date}.",
   "AdminAuditEvent.categoryCreated": "Catégorie ajoutée",
   "AdminAuditEvent.categoryUpdated": "Catégorie modifiée",
   "AdminAuditEvent.categoryArchived": "Catégorie archivée",

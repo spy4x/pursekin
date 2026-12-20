@@ -21,6 +21,8 @@ import {
   holdingsOfGroup,
   pricesOfAccount,
   readSecurityPrice,
+  readSecurityPriceState,
+  recordSecurityAttempt,
   type SecurityPrice,
   storeSecurityPrice,
 } from "@server/money/security-prices.ts"
@@ -475,5 +477,87 @@ Deno.test("security prices: a household's holdings are its live positions of liv
       { quantity: `2.00000000`, price: unit },
       { quantity: `2.00000000`, price: null },
     ])
+  })
+})
+
+/** `minutes` after Friday 16:00 UTC. */
+const at = (minutes: number) => new Date(FRIDAY_16H.getTime() + minutes * 60_000)
+
+Deno.test("security prices: a recorded failure keeps the last failure and the last attempt, and neither moves back", async () => {
+  await withSchema(async (sql) => {
+    const rows = () => sql`SELECT attempted_at, failed_at FROM security_prices`
+    await recordSecurityAttempt(sql, { ticker: `AAPL`, exchange: `` }, at(10))
+    await recordSecurityAttempt(sql, { ticker: `AAPL`, exchange: `` }, at(20))
+    expect(await rows()).toEqual([{ attemptedAt: at(20), failedAt: at(20) }])
+    await recordSecurityAttempt(sql, { ticker: `AAPL`, exchange: `` }, at(5))
+    expect(await rows()).toEqual([{ attemptedAt: at(20), failedAt: at(20) }])
+  })
+})
+
+Deno.test("security prices: the admin state lists a holding priced then failed, and not one failed then priced", async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    await addPosition(sql, groupId, `AAPL`, `XNAS`)
+    await addPosition(sql, groupId, `MSFT`)
+    await storeSecurityPrice(sql, { ...STORED, exchange: `XNAS` }, at(0))
+    await recordSecurityAttempt(sql, { ticker: `AAPL`, exchange: `XNAS` }, at(10))
+    await recordSecurityAttempt(sql, { ticker: `MSFT`, exchange: `` }, at(5))
+    await storeSecurityPrice(sql, { ...STORED, ticker: `MSFT`, date: `2026-10-29` }, at(15))
+    expect(await readSecurityPriceState(sql)).toEqual({
+      lastAttemptAt: at(15).toISOString(),
+      latestDate: `2026-10-29`,
+      failed: [{ ticker: `AAPL`, exchange: `XNAS`, failedAt: at(10).toISOString() }],
+      failedTotal: 1,
+    })
+  })
+})
+
+Deno.test("security prices: the admin state has no failure and no date before any holding is asked", async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    await addPosition(sql, groupId, `AAPL`)
+    expect(await readSecurityPriceState(sql)).toEqual({
+      lastAttemptAt: null,
+      latestDate: null,
+      failed: [],
+      failedTotal: 0,
+    })
+  })
+})
+
+Deno.test("security prices: the admin state counts no holding of a deleted position, account or group", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, owner, repository } = await team(sql)
+    await addPosition(sql, groupId, `GONE`, null, { deletedPosition: true })
+    await addPosition(sql, groupId, `SHUT`, null, { deletedAccount: true })
+    const other = await repository.create({ id: uuidV7(), name: `Gone` }, owner)
+    await addPosition(sql, other.group.id, `LEFT`)
+    await sql`UPDATE groups SET deleted_at = CURRENT_TIMESTAMP WHERE id = ${other.group.id}`
+    await addPosition(sql, groupId, `KEPT`, null, { archived: true })
+    for (const ticker of [`GONE`, `SHUT`, `LEFT`, `KEPT`]) {
+      await recordSecurityAttempt(sql, { ticker, exchange: `` }, at(10))
+    }
+    expect(await readSecurityPriceState(sql)).toEqual({
+      lastAttemptAt: at(10).toISOString(),
+      latestDate: null,
+      failed: [{ ticker: `KEPT`, exchange: ``, failedAt: at(10).toISOString() }],
+      failedTotal: 1,
+    })
+  })
+})
+
+Deno.test("security prices: the admin state lists the 20 newest of 25 failures and counts all 25", async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    for (let minute = 1; minute <= 25; minute++) {
+      const ticker = `T${String(minute).padStart(2, `0`)}`
+      await addPosition(sql, groupId, ticker)
+      await recordSecurityAttempt(sql, { ticker, exchange: `` }, at(minute))
+    }
+    const state = await readSecurityPriceState(sql)
+    expect(state.failedTotal).toBe(25)
+    expect(state.failed.length).toBe(20)
+    expect(state.failed[0]).toEqual({ ticker: `T25`, exchange: ``, failedAt: at(25).toISOString() })
+    expect(state.failed[19].ticker).toBe(`T06`)
   })
 })

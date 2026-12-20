@@ -2213,6 +2213,23 @@ export default {
   "AdminRates.coinsCapped": "已达到每月上限。{date} 之前不再获取加密货币价格。",
   "AdminRates.coinsCredit": "数据由 CoinGecko 提供",
   "AdminRates.coinOld": "今日未更新",
+  "AdminRates.securitiesTitle": "证券价格",
+  "AdminRates.securitiesOffTitle": "证券价格已关闭",
+  "AdminRates.securitiesOffText":
+    "未设置 Twelve Data 密钥，因此不会获取新价格。汇率指南介绍了如何开启。",
+  "AdminRates.securitiesNone": "尚未请求过证券价格。",
+  "AdminRates.securitiesLastCall": "最近一次调用 Twelve Data",
+  "AdminRates.securitiesLatestClose": "已保存的最新收盘价日期",
+  "AdminRates.securitiesNoClose": "暂无",
+  "AdminRates.securitiesFailed": "这些持仓最近一次调用失败。调用成功之前，会保留原有价格。",
+  "AdminRates.securitiesFailedAt": "失败于 {time}",
+  "AdminRates.securitiesFailedMore": {
+    "other": "另有 {count} 个持仓",
+  },
+  "AdminRates.securitiesCalls": "本月 Twelve Data 调用次数",
+  "AdminRates.securitiesCallsHint":
+    "每次调用获取一个持仓的价格，每天最多一次。计数将于 {date} 重新开始。",
+  "AdminRates.securitiesCapped": "已达到每月上限。{date} 之前不再获取证券价格。",
   "AdminAuditEvent.categoryCreated": "添加了分类",
   "AdminAuditEvent.categoryUpdated": "更改了分类",
   "AdminAuditEvent.categoryArchived": "归档了分类",

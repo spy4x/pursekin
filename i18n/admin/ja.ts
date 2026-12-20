@@ -2313,6 +2313,24 @@ export default {
   "AdminRates.coinsCapped": "月間上限に達しました。{date}まで暗号資産の価格は取得されません。",
   "AdminRates.coinsCredit": "データ提供: CoinGecko",
   "AdminRates.coinOld": "本日は未更新",
+  "AdminRates.securitiesTitle": "有価証券の価格",
+  "AdminRates.securitiesOffTitle": "有価証券の価格はオフです",
+  "AdminRates.securitiesOffText":
+    "Twelve Dataのキーが設定されていないため、新しい価格は取得されません。オンにする方法は為替レートのガイドにあります。",
+  "AdminRates.securitiesNone": "有価証券の価格はまだ取得されていません。",
+  "AdminRates.securitiesLastCall": "Twelve Dataへの最終呼び出し",
+  "AdminRates.securitiesLatestClose": "保存済みの最新終値",
+  "AdminRates.securitiesNoClose": "まだありません",
+  "AdminRates.securitiesFailed":
+    "次の銘柄は最後の呼び出しに失敗しました。呼び出しが成功するまで、以前の価格が残ります。",
+  "AdminRates.securitiesFailedAt": "{time}に失敗",
+  "AdminRates.securitiesFailedMore": {
+    "other": "ほか{count}銘柄",
+  },
+  "AdminRates.securitiesCalls": "今月のTwelve Data呼び出し",
+  "AdminRates.securitiesCallsHint":
+    "1回の呼び出しで1銘柄の価格を、1日1回まで取得します。カウントは{date}にリセットされます。",
+  "AdminRates.securitiesCapped": "月間上限に達しました。{date}まで有価証券の価格は取得されません。",
   "AdminAuditEvent.categoryCreated": "カテゴリを追加",
   "AdminAuditEvent.categoryUpdated": "カテゴリを変更",
   "AdminAuditEvent.categoryArchived": "カテゴリをアーカイブ",

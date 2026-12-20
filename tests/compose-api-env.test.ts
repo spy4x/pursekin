@@ -319,6 +319,12 @@ Deno.test("the api container receives whether a CoinGecko key is set, never the 
   )
 })
 
+Deno.test("the api container receives whether a Twelve Data key is set, never the key", async () => {
+  expect(await Deno.readTextFile(COMPOSE)).toContain(
+    "\n      - RATES_TWELVEDATA_ON=${RATES_TWELVEDATA_KEY:+on}\n",
+  )
+})
+
 // The bot check (docs/bot-check.md): the API verifies with the secret key; the pages that draw
 // the widget get the public site key only.
 Deno.test("only the api container receives the bot check's secret key", async () => {

@@ -1,4 +1,5 @@
 import type postgres from "postgres"
+import type { AdminRatesSnapshot } from "@domain/money"
 import type { HoldingPrice, UnitPrice } from "@domain/positions"
 
 /** A holding a live position names: a ticker on an exchange, `""` for none. */
@@ -124,16 +125,78 @@ export async function storeSecurityPrice(
   `
 }
 
-/** Records a failed call for `holding` at `attemptedAt`; its stored price and date stay. */
+/**
+ * Records a failed call for `holding` at `attemptedAt`, as its last attempt and its last failure,
+ * neither ever moving back; its stored price and date stay.
+ */
 export async function recordSecurityAttempt(
   sql: postgres.Sql,
   holding: SecurityHolding,
   attemptedAt: Date,
 ): Promise<void> {
   await sql`
-    INSERT INTO security_prices (ticker, exchange, attempted_at)
-    VALUES (${holding.ticker}, ${holding.exchange}, ${attemptedAt})
+    INSERT INTO security_prices (ticker, exchange, attempted_at, failed_at)
+    VALUES (${holding.ticker}, ${holding.exchange}, ${attemptedAt}, ${attemptedAt})
     ON CONFLICT (ticker, exchange) DO UPDATE
-    SET attempted_at = GREATEST(security_prices.attempted_at, EXCLUDED.attempted_at)
+    SET attempted_at = GREATEST(security_prices.attempted_at, EXCLUDED.attempted_at),
+      failed_at = GREATEST(security_prices.failed_at, EXCLUDED.failed_at)
   `
+}
+
+/** How many failed holdings the admin page lists. */
+const FAILED_LISTED = 20
+
+/**
+ * What the admin's Exchange rates page shows of the holdings a live position names (the joins of
+ * {@link securitiesInUse}): when one was last asked, the newest close stored, and the holdings whose
+ * last call failed, `failed_at` not before `attempted_at`: the newest {@link FAILED_LISTED}, and
+ * how many there are in all.
+ */
+export async function readSecurityPriceState(
+  sql: postgres.Sql,
+): Promise<Omit<AdminRatesSnapshot["securities"], "calls">> {
+  const [row] = await sql<{
+    lastAttemptAt: Date | null
+    latestDate: string | null
+    failedTotal: number
+    failed: { ticker: string; exchange: string; failedAt: string }[]
+  }[]>`
+    WITH held AS (
+      SELECT sp.ticker, sp.exchange, sp.attempted_at, sp.price_date, sp.failed_at,
+        sp.failed_at IS NOT NULL AND sp.failed_at >= sp.attempted_at AS failed
+      FROM (
+        SELECT DISTINCT account_positions.ticker, COALESCE(account_positions.exchange, '') AS exchange
+        FROM account_positions
+        INNER JOIN accounts ON accounts.group_id = account_positions.group_id
+          AND accounts.id = account_positions.account_id
+        INNER JOIN groups ON groups.id = account_positions.group_id
+        WHERE account_positions.deleted_at IS NULL
+          AND accounts.deleted_at IS NULL
+          AND groups.deleted_at IS NULL
+      ) AS holdings
+      INNER JOIN security_prices sp ON sp.ticker = holdings.ticker
+        AND sp.exchange = holdings.exchange
+    )
+    SELECT max(attempted_at) AS last_attempt_at,
+      to_char(max(price_date), 'YYYY-MM-DD') AS latest_date,
+      count(*) FILTER (WHERE failed)::int AS failed_total,
+      COALESCE((
+        SELECT jsonb_agg(jsonb_build_object(
+          'ticker', newest.ticker, 'exchange', newest.exchange,
+          'failedAt', to_char(newest.failed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+        ) ORDER BY newest.failed_at DESC, newest.ticker, newest.exchange)
+        FROM (
+          SELECT ticker, exchange, failed_at FROM held WHERE failed
+          ORDER BY failed_at DESC, ticker, exchange
+          LIMIT ${FAILED_LISTED}
+        ) AS newest
+      ), '[]'::jsonb) AS failed
+    FROM held
+  `
+  return {
+    lastAttemptAt: row.lastAttemptAt?.toISOString() ?? null,
+    latestDate: row.latestDate,
+    failed: row.failed,
+    failedTotal: row.failedTotal,
+  }
 }

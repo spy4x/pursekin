@@ -84,6 +84,12 @@ The admin accounts page counts positions with a stored price and without.
   quota or a refused key stops the run; any other failure, such as an exchange the plan does not
   cover, skips only its holding.
 - **Removing the key** stops the calls and keeps the stored prices.
+- **The admin sees the job's state.** The Exchange rates page has a security prices card: when the
+  job last asked Twelve Data, the newest close stored, the calls this month against the cap, and
+  the holdings whose last call failed, the 20 newest with the count of the rest. `failed_at` of
+  `security_prices` is a holding's last failed call; its last call failed while `failed_at` is not
+  before `attempted_at`. Only holdings a live position names count. Without a key the card says
+  security prices are off; the API gets only `RATES_TWELVEDATA_ON`, set by compose, never the key.
 
 ## How a rate is chosen
 
