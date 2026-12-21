@@ -374,8 +374,8 @@ export function runAllReason(changes: Change[]): string | undefined {
 
 /** Runs `git <args>` and returns its stdout; throws with its stderr when it fails. */
 async function git(args: string[]): Promise<string> {
-  const { success, stdout, stderr } = await new Deno.Command(`git`, { args }).output()
   const decoder = new TextDecoder()
+  const { success, stdout, stderr } = await new Deno.Command(`git`, { args }).output()
   if (!success) throw new Error(`git ${args[0]} failed: ${decoder.decode(stderr).trim()}`)
   return decoder.decode(stdout)
 }
@@ -532,19 +532,89 @@ export function failuresOf(output: string): string {
 export const LOCALE_ENV = { LANG: `en_US.UTF-8`, LC_ALL: `en_US.UTF-8` }
 
 /**
- * Runs `deno <args>` and returns whether it passed, and its stdout and then its stderr. A run still
- * going after two minutes is named once, so a hung test shows where it hangs.
+ * How long one group may run before it is killed. The slowest group takes a few minutes on a loaded
+ * CI host, so this leaves a wide margin and still ends a hung group long before CI's own limit.
  */
-async function capture(args: string[]): Promise<{ success: boolean; output: string }> {
+const GROUP_DEADLINE_MS = 20 * 60_000
+
+/**
+ * The tests `deno test` has started and not finished in `output`, outermost first, so a hung run
+ * can name where it hangs. A line is `name ...` and later `name ... ok`; a step nests under its
+ * test, and with `--parallel` one line holds `file => test ... step ... ok`.
+ */
+export function runningTests(output: string): string[] {
+  const open: string[] = []
+  for (const line of output.replace(ANSI, ``).split(`\n`)) {
+    const text = line.replace(/^\S+ =>\s*/, ``).trim()
+    const done = text.match(/^(.*) \.\.\. (?:ok|FAILED|ignored|cancelled)\b/)
+    if (done) {
+      const names = done[1].split(` ... `)
+      for (const name of names) if (!open.includes(name)) open.push(name)
+      open.splice(open.lastIndexOf(names.at(-1)!))
+    } else if (text.endsWith(` ...`)) {
+      for (const name of text.slice(0, -4).trim().split(` ... `)) {
+        if (!open.includes(name)) open.push(name)
+      }
+    }
+  }
+  return open
+}
+
+/**
+ * Runs `command args` and returns whether it passed, and its stdout and then its stderr. A run
+ * still going after two minutes is named once. One going after `deadlineMs` is killed (SIGTERM,
+ * then SIGKILL) and fails with the output so far and the tests that were running.
+ */
+export async function capture(
+  args: string[],
+  { command = `deno`, deadlineMs = GROUP_DEADLINE_MS, cwd }: {
+    command?: string
+    deadlineMs?: number
+    cwd?: string
+  } = {},
+): Promise<{ success: boolean; output: string }> {
   const slow = setTimeout(
-    () => console.log(`Still running after 2 min: deno ${args.join(` `)}`),
+    () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
     120_000,
   )
-  const { success, stdout, stderr } = await new Deno.Command(`deno`, { args, env: LOCALE_ENV })
-    .output()
+  const child = new Deno.Command(command, {
+    args,
+    cwd,
+    env: LOCALE_ENV,
+    stdout: `piped`,
+    stderr: `piped`,
+  }).spawn()
+  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
+    const decoder = new TextDecoder()
+    const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
+    return stream.pipeTo(new WritableStream({ write }))
+  }
+  const out: string[] = []
+  const err: string[] = []
+  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
+  // `AbortSignal.timeout` never keeps the process alive, so no timer outlives a finished group.
+  const settle = (ms: number) =>
+    new Promise<`late`>((resolve) =>
+      AbortSignal.timeout(ms).addEventListener(`abort`, () => resolve(`late`))
+    )
+  const first = await Promise.race([child.status, settle(deadlineMs)])
+  let timedOut = false
+  if (first === `late`) {
+    timedOut = true
+    child.kill(`SIGTERM`)
+    if (await Promise.race([child.status, settle(5_000)]) === `late`) child.kill(`SIGKILL`)
+  }
+  const { success } = await child.status
+  await Promise.race([reading, settle(2_000)])
   clearTimeout(slow)
-  const decoder = new TextDecoder()
-  return { success, output: decoder.decode(stdout) + decoder.decode(stderr) }
+  let output = out.join(``) + err.join(``)
+  if (timedOut) {
+    const running = runningTests(out.join(``))
+    output += `\nKilled after ${deadlineMs / 1000}s without finishing. Running: ${
+      running.join(` > `) || `unknown`
+    }\n`
+  }
+  return { success, output }
 }
 
 /**
