@@ -9,7 +9,6 @@ import {
   GROUPS,
   relatedFlags,
   runAllReason,
-  runningTests,
   selectable,
   testArgs,
   totalsOf,
@@ -283,13 +282,4 @@ Deno.test("prints a failed test with its output, and drops the tests that passed
     `fails => ./a.test.ts:2:6`,
     `error: Error: boom`,
   ])
-})
-
-Deno.test(`runningTests names the step with no result yet, serial or parallel`, () => {
-  const serial = `running 2 tests from ./a.ts\nfirst ...\n  s1 ... ok (0ms)\n  s2 ...`
-  expect(runningTests(serial)).toEqual([`first`, `s2`])
-  expect(runningTests(`${serial}\n\x1b[32mok\x1b[0m\nfirst ... FAILED (1ms)`)).toEqual([])
-  expect(runningTests(`./a.ts => first ... s1 ... ok (0ms)`)).toEqual([`first`])
-  expect(runningTests(`./a.ts => first ... s1 ... ok (0ms)\n./a.ts => first ... ok (1ms)`))
-    .toEqual([])
 })

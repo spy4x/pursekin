@@ -186,9 +186,9 @@ export const GROUPS: TestGroup[] = [
     flags: [`--allow-run=sleep`],
     paths: [`infra/scripts/compose-ask.test.ts`],
   },
-  // Runs `sh` as a group that hangs or finishes.
+  // Runs `sh` and `deno test` in a temp dir as groups that hang or finish.
   {
-    flags: [`--allow-run=sh`],
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=sh,deno`],
     paths: [`infra/scripts/test-capture.test.ts`],
   },
   // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
@@ -380,8 +380,8 @@ export function runAllReason(changes: Change[]): string | undefined {
 
 /** Runs `git <args>` and returns its stdout; throws with its stderr when it fails. */
 async function git(args: string[]): Promise<string> {
-  const decoder = new TextDecoder()
   const { success, stdout, stderr } = await new Deno.Command(`git`, { args }).output()
+  const decoder = new TextDecoder()
   if (!success) throw new Error(`git ${args[0]} failed: ${decoder.decode(stderr).trim()}`)
   return decoder.decode(stdout)
 }
@@ -543,33 +543,17 @@ export const LOCALE_ENV = { LANG: `en_US.UTF-8`, LC_ALL: `en_US.UTF-8` }
  */
 const GROUP_DEADLINE_MS = 20 * 60_000
 
-/**
- * The tests `deno test` has started and not finished in `output`, outermost first, so a hung run
- * can name where it hangs. A line is `name ...` and later `name ... ok`; a step nests under its
- * test, and with `--parallel` one line holds `file => test ... step ... ok`.
- */
-export function runningTests(output: string): string[] {
-  const open: string[] = []
-  for (const line of output.replace(ANSI, ``).split(`\n`)) {
-    const text = line.replace(/^\S+ =>\s*/, ``).trim()
-    const done = text.match(/^(.*) \.\.\. (?:ok|FAILED|ignored|cancelled)\b/)
-    if (done) {
-      const names = done[1].split(` ... `)
-      for (const name of names) if (!open.includes(name)) open.push(name)
-      open.splice(open.lastIndexOf(names.at(-1)!))
-    } else if (text.endsWith(` ...`)) {
-      for (const name of text.slice(0, -4).trim().split(` ... `)) {
-        if (!open.includes(name)) open.push(name)
-      }
-    }
-  }
-  return open
-}
+/** What `deno test` prints on SIGINT before the tests that were still running. */
+const PENDING = `The following tests were pending:`
+
+/** How long a group gets to exit after each signal of the kill, before the next one. */
+const KILL_GRACE_MS = 5_000
 
 /**
  * Runs `command args` and returns whether it passed, and its stdout and then its stderr. A run
- * still going after two minutes is named once. One going after `deadlineMs` is killed (SIGTERM,
- * then SIGKILL) and fails with the output so far and the tests that were running.
+ * still going after two minutes is named once. One going after `deadlineMs` gets SIGINT, which
+ * makes `deno test` print the tests still pending, then SIGTERM and SIGKILL if it stays alive, and
+ * fails with the output so far and those pending tests.
  */
 export async function capture(
   args: string[],
@@ -579,10 +563,13 @@ export async function capture(
     cwd?: string
   } = {},
 ): Promise<{ success: boolean; output: string }> {
-  const slow = setTimeout(
+  const timers = new Set<number>()
+  const after = (ms: number) =>
+    new Promise<`late`>((resolve) => timers.add(setTimeout(() => resolve(`late`), ms)))
+  timers.add(setTimeout(
     () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
     120_000,
-  )
+  ))
   const child = new Deno.Command(command, {
     args,
     cwd,
@@ -598,26 +585,26 @@ export async function capture(
   const out: string[] = []
   const err: string[] = []
   const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
-  // `AbortSignal.timeout` never keeps the process alive, so no timer outlives a finished group.
-  const settle = (ms: number) =>
-    new Promise<`late`>((resolve) =>
-      AbortSignal.timeout(ms).addEventListener(`abort`, () => resolve(`late`))
-    )
-  const first = await Promise.race([child.status, settle(deadlineMs)])
   let timedOut = false
-  if (first === `late`) {
+  if (await Promise.race([child.status, after(deadlineMs)]) === `late`) {
     timedOut = true
-    child.kill(`SIGTERM`)
-    if (await Promise.race([child.status, settle(5_000)]) === `late`) child.kill(`SIGKILL`)
+    for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
+      try {
+        child.kill(signal)
+      } catch {
+        break // It exited between the deadline and the signal.
+      }
+      if (await Promise.race([child.status, after(KILL_GRACE_MS)]) !== `late`) break
+    }
   }
   const { success } = await child.status
-  await Promise.race([reading, settle(2_000)])
-  clearTimeout(slow)
+  await Promise.race([reading, after(2_000)])
+  timers.forEach(clearTimeout)
   let output = out.join(``) + err.join(``)
   if (timedOut) {
-    const running = runningTests(out.join(``))
+    const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
     output += `\nKilled after ${deadlineMs / 1000}s without finishing. Running: ${
-      running.join(` > `) || `unknown`
+      pending ? `\n${pending}` : `unknown`
     }\n`
   }
   return { success, output }
