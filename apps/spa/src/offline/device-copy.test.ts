@@ -2,6 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import type { NoteItem } from "../state/notes.ts"
 import type { TagItem } from "../state/tags.ts"
+import type { TransactionItem } from "../state/transactions.ts"
 import { deviceCopy } from "./device-copy.ts"
 import { createMemoryChangesCopy } from "./memory-changes.ts"
 
@@ -98,5 +99,86 @@ describe("putting a row in the device copy", () => {
     await copy.tags.putTag(tag("t", 2))
 
     expect(reads).toEqual([])
+  })
+})
+
+function entry(id: string, tagIds?: string[]): TransactionItem {
+  return {
+    id,
+    groupId: "g-1",
+    accountId: "a-1",
+    categoryId: "c-1",
+    kind: 1,
+    accountAmount: -450,
+    amount: -450,
+    currency: "EUR",
+    converted: false,
+    memo: "",
+    date: "2026-11-12",
+    // A row kept before entries had tags has none.
+    tagIds: tagIds as string[],
+    version: 1,
+    deletedAt: null,
+    ...stamps,
+  }
+}
+
+describe("reading one row of the device copy", () => {
+  /** `held`, with the entries `rows` in the copy too. */
+  async function holding(rows: TransactionItem[], tags: TagItem[] = [], notes: NoteItem[] = []) {
+    const run = await held(notes, tags)
+    for (const row of rows) await run.copy.transactions.putTransaction(row)
+    return run
+  }
+
+  it("gives an entry with only the tags the copy holds, and reads no whole kind", async () => {
+    const { copy, reads } = await holding([entry("a", ["x", "t", "y"])], [tag("t", 1)])
+
+    expect(await copy.transactions.readTransaction("g-1", "a")).toEqual(entry("a", ["t"]))
+    expect(reads).toEqual([])
+  })
+
+  it("gives an entry kept without tagIds as untagged", async () => {
+    const { copy } = await holding([entry("a")])
+
+    expect(await copy.transactions.readTransaction("g-1", "a")).toEqual(entry("a", []))
+    expect(await copy.transactions.hiddenTagIds("g-1", "a")).toEqual([])
+  })
+
+  it("gives nothing for a missing entry or transfer", async () => {
+    const { copy } = await holding([])
+
+    expect(await copy.transactions.readTransaction("g-1", "a")).toBeUndefined()
+    expect(await copy.transactions.hiddenTagIds("g-1", "a")).toEqual([])
+    expect(await copy.transfers.readTransfer("g-1", "a")).toBeUndefined()
+  })
+
+  it("names the tags the copy lacks in the row's order, and reads no whole kind", async () => {
+    const { copy, reads } = await holding(
+      [entry("a", ["y", "t", "x"])],
+      [tag("t", 1)],
+      [{ ...note("n", 1), tagIds: ["z", "t"] }],
+    )
+
+    expect(await copy.transactions.hiddenTagIds("g-1", "a")).toEqual(["y", "x"])
+    expect(await copy.notes.hiddenTagIds("g-1", "n")).toEqual(["z"])
+    expect(reads).toEqual([])
+  })
+
+  it("removes an entry from a household it was only read from by id", async () => {
+    const memory = createMemoryChangesCopy()
+    await memory.replace("g-1", {
+      notes: [],
+      tags: [],
+      transactions: [entry("a")],
+      transfers: [],
+      recurring_rules: [],
+    }, 1)
+    const copy = deviceCopy({ copy: memory, fetch: () => Promise.reject(new TypeError("offline")) })
+
+    await copy.transactions.readTransaction("g-1", "a")
+    await copy.transactions.removeTransaction("a")
+
+    expect(await memory.read("transactions", "g-1")).toEqual([])
   })
 })
