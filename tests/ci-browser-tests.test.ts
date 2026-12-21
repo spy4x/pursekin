@@ -772,6 +772,8 @@ Deno.test("only a metadata edit can reuse check, and WIP always checks and scans
 
 Deno.test(`#1732 browser scripts build both apps once and Lighthouse can run alone`, async () => {
   const { browser, lighthouse } = (await browserWorkflow()).steps!
+  expect(browser.commands).toContain(`e2e/mpa/run.sh`)
+  expect(browser.commands).toContain(`SPA_SERVER=nginx e2e/spa/run.sh`)
   expect(browser.commands!.join(`\n`)).not.toMatch(/deno task (?:spa:|mpa:)?build/)
   expect(lighthouse.commands).toContain(`test -f apps/mpa/dist/server.js || deno task mpa:build`)
 })
