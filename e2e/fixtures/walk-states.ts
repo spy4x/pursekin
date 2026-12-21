@@ -224,6 +224,47 @@ export const WALK_STATES: Record<string, WalkState> = {
       return {}
     },
   },
+  finance: {
+    description:
+      `the account's group holds a bank account, an overdrawn card, an asset and a liability; :group is its id`,
+    async setup(ctx) {
+      const { payForGroup } = await import(`./sign-up.ts`)
+      const { signIn } = await import(`./app.ts`)
+      const { openAccounts } = await import(`./groups.ts`)
+      const name = `Family`
+      const group = await newGroup(ctx.request, ctx.appBase, name)
+      await payForGroup(ctx.request, ctx.appBase, group)
+      // Accounts are written through the app's sync, so a browser makes them as a person does.
+      const person = await ctx.browser.newContext({ baseURL: ctx.appBase })
+      try {
+        const page = await person.newPage()
+        await signIn(page, ctx.email, ctx.password)
+        await openAccounts(page, name)
+        const accounts = [
+          [`Bank`, `Checking`, `2500`],
+          [`Card`, `Credit card`, `-340.75`],
+          [`Asset`, `Car`, `9000`],
+          [`Liability`, `Loan`, `-12000`],
+        ]
+        for (const [kind, account, balance] of accounts) {
+          await page.locator(`[data-e2e=account-new]`).click()
+          await page.locator(`[data-e2e=account-kind]`).selectOption({ label: kind })
+          await page.locator(`[data-e2e=account-name-input]`).fill(account)
+          const currency = page.locator(`[data-e2e=account-currency-field] input`)
+          await currency.fill(`EUR`)
+          await currency.press(`Enter`)
+          await page.locator(`[data-e2e=account-starting-balance] input[type=text]`).fill(balance)
+          await page.locator(`[data-e2e=account-save]`).click()
+          await page.locator(`[data-e2e=account-save]`).waitFor({ state: `detached` })
+          await page.locator(`[data-e2e=page-back]`).click()
+          await page.waitForURL(`**/accounts`)
+        }
+      } finally {
+        await person.close()
+      }
+      return { params: { group } }
+    },
+  },
 }
 
 /** Signs a new account up on `ctx.request`, which it leaves signed in, and answers its login. */
