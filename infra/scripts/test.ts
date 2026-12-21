@@ -627,7 +627,7 @@ export async function capture(
         Deno.kill(-child.pid, `SIGKILL`)
       } catch { /* No process is left in the group. */ }
     }
-    ;({ success } = await child.status)
+    success = (await child.status).success
     await Promise.race([reading, after(2_000)])
   } finally {
     Deno.removeSignalListener(`SIGINT`, onInt)

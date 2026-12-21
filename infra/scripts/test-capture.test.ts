@@ -153,37 +153,56 @@ Deno.test(`capture ends a run whose signal was already aborted at once`, async (
 
 Deno.test(`capture forwards a SIGTERM to its group and exits 143`, async () => {
   const dir = await Deno.makeTempDir()
-  // A sleep length no other process has, so `pgrep` finds only this test's child.
-  const sleep = `sleep 600.${Math.floor(Math.random() * 1e9)}`
-  const alive = async () =>
-    (await new Deno.Command(`pgrep`, { args: [`-f`, sleep] }).output()).success
+  // The group writes its child's pid to a file; `cat` reads it, as this group has no read access.
+  const childPid = async () =>
+    Number(
+      new TextDecoder().decode(
+        (await new Deno.Command(`sh`, { args: [`-c`, `cat pid 2>/dev/null`], cwd: dir }).output())
+          .stdout,
+      ),
+    )
+  const alive = (pid: number) => {
+    try {
+      Deno.kill(pid, `SIGCONT`)
+      return true
+    } catch {
+      return false
+    }
+  }
   let runner: Deno.ChildProcess | undefined
+  let pid = 0
   try {
     const script = join(dir, `forward.ts`)
     const testTs = new URL(`./test.ts`, import.meta.url).href
     await Deno.writeTextFile(
       script,
       `import { capture } from ${JSON.stringify(testTs)}\n` +
-        `await capture([\`-c\`, \`${sleep} & wait\`], { command: \`sh\` })\n`,
+        `await capture([\`-c\`, \`sleep 600 & echo $! > pid; wait\`], { command: \`sh\` })\n`,
     )
     runner = new Deno.Command(`deno`, {
       args: [`run`, `--no-prompt`, `--no-check`, `--allow-run`, script],
+      cwd: dir,
       stdout: `null`,
       stderr: `null`,
     }).spawn()
     const giveUp = performance.now() + 60_000
-    while (!(await alive()) && performance.now() < giveUp) await delay(100)
-    expect(await alive()).toBe(true)
+    while (!pid && performance.now() < giveUp) {
+      await delay(100)
+      pid = await childPid()
+    }
+    expect(alive(pid)).toBe(true)
     runner.kill(`SIGTERM`)
     expect((await runner.status).code).toBe(143)
     const waitUntil = performance.now() + 5_000
-    while ((await alive()) && performance.now() < waitUntil) await delay(100)
-    expect(await alive()).toBe(false)
+    while (alive(pid) && performance.now() < waitUntil) await delay(100)
+    expect(alive(pid)).toBe(false)
   } finally {
     try {
       runner?.kill(`SIGKILL`)
     } catch { /* Already gone. */ }
-    await new Deno.Command(`pkill`, { args: [`-f`, sleep] }).output()
+    try {
+      if (pid > 1) Deno.kill(pid, `SIGKILL`)
+    } catch { /* Already gone. */ }
     await Deno.remove(dir, { recursive: true })
   }
 })
