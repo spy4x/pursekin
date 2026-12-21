@@ -1,5 +1,5 @@
 import { type ComponentChildren, Fragment, type JSX } from "preact"
-import { useEffect, useState } from "preact/hooks"
+import { useEffect, useMemo, useState } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { FilterBar, type FilterBarMenu } from "@spy4x/preact-ui/filter-bar"
@@ -10,6 +10,7 @@ import { Stack } from "@spy4x/preact-ui/layout"
 import { Link } from "@spy4x/preact-ui/link"
 import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
 import { PageAction, PageHeader } from "@spy4x/preact-ui/page-header"
+import { VirtualList, type VirtualListItem } from "@spy4x/preact-ui/virtual-list"
 import { ConfirmDialog } from "@spy4x/preact-ui/confirm-dialog"
 import { DropdownItem } from "@spy4x/preact-ui/dropdown"
 import { IconExclamationCircle, IconPlus } from "@spy4x/preact-icons"
@@ -172,7 +173,8 @@ function Live(props: TransactionsScreenProps): JSX.Element {
   const t = useAppText()
   const { filters } = props
   const canWrite = props.group!.canWrite
-  const shown = filterTransactions(props.rows, filters)
+  // A new array each render would lay the list out again on every keystroke elsewhere.
+  const shown = useMemo(() => filterTransactions(props.rows, filters), [props.rows, filters])
   const filtered = hasFilters(filters) || filters.q.trim() !== ""
   const discard = useDiscard(props)
   return (
@@ -445,19 +447,33 @@ function TransactionsFilterBar(
   )
 }
 
-/** The entries under a heading per day: "Today", "Yesterday", then the date. */
+/** A day of about three rows at 390 px: only the first paint uses it, then each day is measured. */
+const ESTIMATES = { heading: 24, row: 240 }
+
+type DayItem = VirtualListItem & { day: ReturnType<typeof byDay<ListRow>>[number] }
+
+/**
+ * The entries under a heading per day: "Today", "Yesterday", then the date. Each day is one item
+ * of a virtual list, so only the days near the screen are in the page, in date order.
+ */
 function Days(
   props: TransactionsScreenProps & { rows: ListRow[]; discard?: DiscardControl },
 ): JSX.Element {
   const t = useAppText()
   const { locale } = useFormat()
   const accountId = props.filters.accountId
+  const items = useMemo(
+    () => byDay(props.rows).map((day): DayItem => ({ key: day.date, kind: `row`, day })),
+    [props.rows],
+  )
   return (
-    <>
-      {byDay(props.rows).map((day) => {
+    <VirtualList
+      items={items}
+      estimates={ESTIMATES}
+      renderItem={({ day }) => {
         const heading = `transactions-day-${day.date}`
         return (
-          <section key={day.date} aria-labelledby={heading} class="flex flex-col gap-2">
+          <section key={day.date} aria-labelledby={heading} class="flex flex-col gap-2 pb-4">
             <h2 id={heading} class="px-1 text-xs font-semibold uppercase tracking-wide text-muted">
               {relativeDayLabel(day.date, props.today, locale)}
             </h2>
@@ -500,8 +516,8 @@ function Days(
             </ListCard>
           </section>
         )
-      })}
-    </>
+      }}
+    />
   )
 }
 

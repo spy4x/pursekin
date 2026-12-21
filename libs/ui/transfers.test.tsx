@@ -14,6 +14,7 @@ import { FormatContext } from "@spy4x/preact-ui/format"
 import { createFormatters } from "@spy4x/time/format"
 import app from "@i18n/app/en.ts"
 import { TransactionsScreen, type TransactionsScreenProps } from "./transactions-screen.tsx"
+import { stubVirtualListGlobals } from "./virtual-list-stubs.ts"
 import {
   TransactionEditorScreen,
   type TransactionEditorScreenProps,
@@ -41,6 +42,7 @@ const own = {
 }
 
 beforeAll(() => {
+  stubVirtualListGlobals()
   // Preact draws into `document`; a form is read with the DOM's own FormData, a link is routed
   // only on the page's own origin, and a dropdown reads styles.
   Object.assign(globalThis, {

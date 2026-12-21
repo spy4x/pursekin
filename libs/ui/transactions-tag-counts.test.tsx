@@ -6,6 +6,7 @@ import { render } from "preact"
 import { act } from "preact/test-utils"
 import { TransactionKind } from "@domain/transactions"
 import { TransactionsScreen } from "./transactions-screen.tsx"
+import { stubVirtualListGlobals } from "./virtual-list-stubs.ts"
 import { NO_FILTERS, type TransactionRow } from "./transaction-parts.tsx"
 
 const window = new Window({ url: "http://app.localhost/" })
@@ -14,6 +15,7 @@ const wallet = { id: "a-eur", name: "Wallet", currency: "EUR", archived: false }
 let root: HTMLElement | null = null
 
 beforeAll(() => {
+  stubVirtualListGlobals()
   Object.assign(globalThis, {
     document: window.document,
     location: window.location,
