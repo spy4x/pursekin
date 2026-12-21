@@ -318,6 +318,12 @@ export function createFakeBilling(
         value: { id: `cs_fake_${uuidV7()}`, url: request.successUrl },
       })
     },
+    // No product is sold yet, so Stripe's answer for a product it has no price for.
+    createPurchaseCheckout: () =>
+      Promise.resolve({
+        ok: false,
+        error: { code: "unknown_plan", message: "unknown product", status: null },
+      }),
     // Nothing is billed in development, so the change is only answered: the subscription as it
     // would stand, on the Pro plan.
     updateQuantity(request) {
