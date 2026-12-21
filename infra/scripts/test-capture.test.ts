@@ -110,6 +110,7 @@ Deno.test(`capture leaves no child of a group it killed at the deadline`, async 
 
 Deno.test(`capture lets a script that ran one fast command exit at once`, async () => {
   const dir = await Deno.makeTempDir()
+  let runner: Deno.ChildProcess | undefined
   try {
     const script = join(dir, `once.ts`)
     const testTs = new URL(`./test.ts`, import.meta.url).href
@@ -118,15 +119,18 @@ Deno.test(`capture lets a script that ran one fast command exit at once`, async 
       `import { capture } from ${JSON.stringify(testTs)}\n` +
         `await capture([\`-c\`, \`true\`], { command: \`sh\` })\n`,
     )
-    const started = performance.now()
-    const { success } = await new Deno.Command(`deno`, {
+    runner = new Deno.Command(`deno`, {
       args: [`run`, `--no-prompt`, `--no-check`, `--allow-run`, script],
       stdout: `null`,
       stderr: `null`,
-    }).output()
-    expect(success).toBe(true)
-    expect(performance.now() - started).toBeLessThan(30_000)
+    }).spawn()
+    // A timer left running would keep the script alive for minutes, so stop waiting at 30 s.
+    const status = await Promise.race([runner.status, delay(30_000).then(() => undefined)])
+    expect(status?.success).toBe(true)
   } finally {
+    try {
+      runner?.kill(`SIGKILL`)
+    } catch { /* Already gone. */ }
     await Deno.remove(dir, { recursive: true })
   }
 })
