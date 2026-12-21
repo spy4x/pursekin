@@ -557,13 +557,19 @@ const KILL_GRACE_MS = 5_000
  */
 export async function capture(
   args: string[],
-  { command = `deno`, deadlineMs = GROUP_DEADLINE_MS, cwd }: {
+  { command = `deno`, deadlineMs = GROUP_DEADLINE_MS, cwd, signal }: {
     command?: string
     deadlineMs?: number
     cwd?: string
+    /** Ends the run at once like the deadline, for a test that must not race the clock. */
+    signal?: AbortSignal
   } = {},
 ): Promise<{ success: boolean; output: string }> {
+  const startedAt = performance.now()
   const timers = new Set<number>()
+  const aborted = new Promise<`late`>((resolve) =>
+    signal?.addEventListener(`abort`, () => resolve(`late`), { once: true })
+  )
   const after = (ms: number) =>
     new Promise<`late`>((resolve) => timers.add(setTimeout(() => resolve(`late`), ms)))
   timers.add(setTimeout(
@@ -586,7 +592,7 @@ export async function capture(
   const err: string[] = []
   const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
   let timedOut = false
-  if (await Promise.race([child.status, after(deadlineMs)]) === `late`) {
+  if (await Promise.race([child.status, after(deadlineMs), aborted]) === `late`) {
     timedOut = true
     for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
       try {
@@ -603,7 +609,7 @@ export async function capture(
   let output = out.join(``) + err.join(``)
   if (timedOut) {
     const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
-    output += `\nKilled after ${deadlineMs / 1000}s without finishing. Running: ${
+    output += `\nKilled after ${Math.round((performance.now() - startedAt) / 1000)}s without finishing. Running: ${
       pending ? `\n${pending}` : `unknown`
     }\n`
   }
