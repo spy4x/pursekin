@@ -208,7 +208,7 @@ nightly run is the sign that a merge broke something pull requests do not test. 
 Woodpecker keeps crons on the server, not in the workflow files, so create it once per repository:
 
 - In the web interface: the repository's settings, **Crons**, name `nightly`, branch `main`,
-  schedule `0 3 * * *` (03:00 UTC every day).
+  schedule `0 3 * * *` (03:00 UTC every day; Pursekin's is `0 22 * * *`, see below).
 - Or with the API and a personal access token:
 
   ```sh
@@ -222,6 +222,16 @@ as `@daily`, with no seconds field, in the cron's time zone, UTC unless set. A p
 `ci.yml` and `ci-browser.yml` creates its own cron the same way. Each repository on the shared CI
 agent takes its own hour, so the nightly suites, about 55 minutes each, never run at once and time
 out.
+
+Pursekin's nightly cron fires at 22:00 UTC, the quiet hours of the shared server: the other
+nightlies fire at 02:00 (Seed), 04:00 (Issuemill) and 05:00 (the component library), and pushes
+come in daytime. At 03:00 it queued behind them and the full browser run started up to
+two hours late and ran at half speed. It was moved on 2026-12-21 with (repository 1, cron 4):
+
+```sh
+~/sync/code/dotfiles/tools/woodpecker-api.sh repos/1/cron/4 -X PATCH \
+  -H 'Content-Type: application/json' -d '{"schedule":"0 22 * * *"}'
+```
 
 ## Deploy on every push to main
 

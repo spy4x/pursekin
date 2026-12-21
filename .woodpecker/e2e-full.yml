@@ -44,14 +44,17 @@ steps:
       KV_PASSWORD: ci-throwaway
       E2E_SERVICES: environment
       E2E_BUILT: nginx
-      # The deadline of one Playwright pass, in seconds. Unsharded, the dev-server pass of nightly
-      # pipelines 1157 and 1182 ran 188 test results summing to about 46 minutes on one worker
-      # and hit the old 3000 s deadline. A shard runs about half: 23 minutes, plus 12 to spare
-      # for retries (about 3 minutes per test that keeps failing). The workflow starts when
-      # ci-browser ends, 18 to 20 minutes in (nightly 1157 and 1182); with setup and the offline
-      # pass, a run to this deadline ends by about minute 63. The repository's Woodpecker timeout, set on the CI
-      # server rather than in this file, is 90 minutes (#751).
-      E2E_LOCAL_TIMEOUT: "2100"
+      # The deadline of one Playwright pass, in seconds. A shard's dev pass ran 111 results in 22 to
+      # 35 minutes on the nights of 2026-12-16 to 21 when the agents were quiet (16 s a result at
+      # most), but on three busy nights, with the agents shared with other repositories' nightly
+      # runs, shard 1 logged only 65 and 74 results in 2100 s (28 to 32 s a result) and
+      # a third never finished its last tests: 111 results at that pace take about 55 minutes. The
+      # cron now fires at 22:00 UTC, when no other repository runs, so the pass should take the
+      # quiet time; 3000 s (50 minutes) leaves 15 minutes for a slower night. The workflow starts
+      # when ci-browser ends, 18 to 20 minutes in; with setup (about 3 minutes) and the built pass
+      # (up to 7 minutes), a run to this deadline ends by about minute 80. The repository's
+      # Woodpecker timeout, set on the CI server rather than in this file, is 90 minutes (#751).
+      E2E_LOCAL_TIMEOUT: "3000"
     commands:
       - deno --version
       # A download can fail on a dropped connection (#727): retry, as ci-browser.yml does.
