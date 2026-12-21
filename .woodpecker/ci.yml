@@ -138,7 +138,11 @@ steps:
     depends_on: [install]
     commands:
       - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
-      - deno task check
+      - |
+          if [ "$${CI_PIPELINE_EVENT}" != pull_request_metadata ] ||
+             ! deno run --allow-env --allow-net infra/scripts/ci-check.ts; then
+            deno task check
+          fi
 
   secrets:
     # Scans the commits for secrets with gitleaks (#494), beside `install`. A pull request scans its

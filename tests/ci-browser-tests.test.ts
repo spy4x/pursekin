@@ -749,14 +749,31 @@ Deno.test("wip.yml skips a pull request that changes no file yet", async () => {
   expect(paths).toEqual([{ include: [`**`], on_empty: false }])
 })
 
-Deno.test("wip.yml runs exactly ci.yml's install, check and secrets steps", async () => {
+Deno.test("only a metadata edit can reuse check, and WIP always checks and scans", async () => {
   // YAML anchors do not cross files, so wip.yml holds copies; a fix in ci.yml must reach both.
   const ci = (await workflow()).steps ?? {}
   const wip = (parse(await read(WIP)) as { steps?: Record<string, Step> }).steps ?? {}
   expect(Object.keys(wip)).toEqual([`install`, `check`, `secrets`])
-  for (const name of [`install`, `check`, `secrets`]) {
+  for (const name of [`install`, `secrets`]) {
     expect({ name, step: wip[name] }).toEqual({ name, step: ci[name] })
   }
+  const commands = ci.check.commands!
+  expect(commands.at(-1)?.trim()).toBe([
+    'if [ "$${CI_PIPELINE_EVENT}" != pull_request_metadata ] ||',
+    `   ! deno run --allow-env --allow-net infra/scripts/ci-check.ts; then`,
+    `  deno task check`,
+    `fi`,
+  ].join(`\n`))
+  expect(wip.check).toEqual({
+    ...ci.check,
+    commands: [...commands.slice(0, -1), `deno task check`],
+  })
+})
+
+Deno.test(`#1732 browser scripts build both apps once and Lighthouse can run alone`, async () => {
+  const { browser, lighthouse } = (await browserWorkflow()).steps!
+  expect(browser.commands!.join(`\n`)).not.toMatch(/deno task (?:spa:|mpa:)?build/)
+  expect(lighthouse.commands).toContain(`test -f apps/mpa/dist/server.js || deno task mpa:build`)
 })
 
 Deno.test("ci-browser.yml's Markdown list and services are copies of ci.yml's", async () => {
