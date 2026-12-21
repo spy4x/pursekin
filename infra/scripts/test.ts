@@ -178,12 +178,18 @@ export const GROUPS: TestGroup[] = [
       `infra/scripts/video-cut-flow.test.ts`,
       `infra/scripts/heavy.test.ts`,
       `infra/scripts/compose-ask.test.ts`,
+      `infra/scripts/test-capture.test.ts`,
     ],
   },
   // Runs `sleep` as a command that misses its deadline.
   {
     flags: [`--allow-run=sleep`],
     paths: [`infra/scripts/compose-ask.test.ts`],
+  },
+  // Runs `sh` and `deno test` in a temp dir as groups that hang or finish.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=sh,deno`],
+    paths: [`infra/scripts/test-capture.test.ts`],
   },
   // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
   {
@@ -532,19 +538,76 @@ export function failuresOf(output: string): string {
 export const LOCALE_ENV = { LANG: `en_US.UTF-8`, LC_ALL: `en_US.UTF-8` }
 
 /**
- * Runs `deno <args>` and returns whether it passed, and its stdout and then its stderr. A run still
- * going after two minutes is named once, so a hung test shows where it hangs.
+ * How long one group may run before it is killed. The slowest group takes a few minutes on a loaded
+ * CI host, so this leaves a wide margin and still ends a hung group long before CI's own limit.
  */
-async function capture(args: string[]): Promise<{ success: boolean; output: string }> {
-  const slow = setTimeout(
-    () => console.log(`Still running after 2 min: deno ${args.join(` `)}`),
+const GROUP_DEADLINE_MS = 20 * 60_000
+
+/** What `deno test` prints on SIGINT before the tests that were still running. */
+const PENDING = `The following tests were pending:`
+
+/** How long a group gets to exit after each signal of the kill, before the next one. */
+const KILL_GRACE_MS = 5_000
+
+/**
+ * Runs `command args` and returns whether it passed, and its stdout and then its stderr. A run
+ * still going after two minutes is named once. One going after `deadlineMs` gets SIGINT, which
+ * makes `deno test` print the tests still pending, then SIGTERM and SIGKILL if it stays alive, and
+ * fails with the output so far and those pending tests.
+ */
+export async function capture(
+  args: string[],
+  { command = `deno`, deadlineMs = GROUP_DEADLINE_MS, cwd }: {
+    command?: string
+    deadlineMs?: number
+    cwd?: string
+  } = {},
+): Promise<{ success: boolean; output: string }> {
+  const timers = new Set<number>()
+  const after = (ms: number) =>
+    new Promise<`late`>((resolve) => timers.add(setTimeout(() => resolve(`late`), ms)))
+  timers.add(setTimeout(
+    () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
     120_000,
-  )
-  const { success, stdout, stderr } = await new Deno.Command(`deno`, { args, env: LOCALE_ENV })
-    .output()
-  clearTimeout(slow)
-  const decoder = new TextDecoder()
-  return { success, output: decoder.decode(stdout) + decoder.decode(stderr) }
+  ))
+  const child = new Deno.Command(command, {
+    args,
+    cwd,
+    env: LOCALE_ENV,
+    stdout: `piped`,
+    stderr: `piped`,
+  }).spawn()
+  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
+    const decoder = new TextDecoder()
+    const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
+    return stream.pipeTo(new WritableStream({ write }))
+  }
+  const out: string[] = []
+  const err: string[] = []
+  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
+  let timedOut = false
+  if (await Promise.race([child.status, after(deadlineMs)]) === `late`) {
+    timedOut = true
+    for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
+      try {
+        child.kill(signal)
+      } catch {
+        break // It exited between the deadline and the signal.
+      }
+      if (await Promise.race([child.status, after(KILL_GRACE_MS)]) !== `late`) break
+    }
+  }
+  const { success } = await child.status
+  await Promise.race([reading, after(2_000)])
+  timers.forEach(clearTimeout)
+  let output = out.join(``) + err.join(``)
+  if (timedOut) {
+    const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
+    output += `\nKilled after ${deadlineMs / 1000}s without finishing. Running: ${
+      pending ? `\n${pending}` : `unknown`
+    }\n`
+  }
+  return { success, output }
 }
 
 /**
