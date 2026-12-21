@@ -186,9 +186,10 @@ export const GROUPS: TestGroup[] = [
     flags: [`--allow-run=sleep`],
     paths: [`infra/scripts/compose-ask.test.ts`],
   },
-  // Runs `sh` and `deno test` in a temp dir as groups that hang or finish.
+  // Runs `sh` and `deno test` in a temp dir as groups that hang or finish, and kills their process
+  // groups (`Deno.kill` needs unrestricted run access). It only writes and removes marker files.
   {
-    flags: [`--allow-read`, `--allow-write`, `--allow-run=sh,deno`],
+    flags: [`--allow-write`, `--allow-run`],
     paths: [`infra/scripts/test-capture.test.ts`],
   },
   // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
@@ -553,7 +554,9 @@ const KILL_GRACE_MS = 5_000
  * Runs `command args` and returns whether it passed, and its stdout and then its stderr. A run
  * still going after two minutes is named once. One going after `deadlineMs` gets SIGINT, which
  * makes `deno test` print the tests still pending, then SIGTERM and SIGKILL if it stays alive, and
- * fails with the output so far and those pending tests.
+ * fails with the output so far and those pending tests. The group leads its own process group, so
+ * the kill reaches every child it started, and a SIGINT or SIGTERM to this process is forwarded to
+ * the group before this process exits.
  */
 export async function capture(
   args: string[],
@@ -567,9 +570,10 @@ export async function capture(
 ): Promise<{ success: boolean; output: string }> {
   const startedAt = performance.now()
   const timers = new Set<number>()
-  const aborted = new Promise<`late`>((resolve) =>
-    signal?.addEventListener(`abort`, () => resolve(`late`), { once: true })
-  )
+  const aborted = new Promise<`late`>((resolve) => {
+    if (signal?.aborted) resolve(`late`)
+    else signal?.addEventListener(`abort`, () => resolve(`late`), { once: true })
+  })
   const after = (ms: number) =>
     new Promise<`late`>((resolve) => timers.add(setTimeout(() => resolve(`late`), ms)))
   timers.add(setTimeout(
@@ -580,36 +584,61 @@ export async function capture(
     args,
     cwd,
     env: LOCALE_ENV,
+    detached: true,
     stdout: `piped`,
     stderr: `piped`,
   }).spawn()
   const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
     const decoder = new TextDecoder()
     const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
-    return stream.pipeTo(new WritableStream({ write }))
+    const close = () => void into.push(decoder.decode())
+    return stream.pipeTo(new WritableStream({ write, close }))
   }
   const out: string[] = []
   const err: string[] = []
   const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
-  let timedOut = false
-  if (await Promise.race([child.status, after(deadlineMs), aborted]) === `late`) {
-    timedOut = true
-    for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
-      try {
-        child.kill(signal)
-      } catch {
-        break // It exited between the deadline and the signal.
-      }
-      if (await Promise.race([child.status, after(KILL_GRACE_MS)]) !== `late`) break
-    }
+  reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
+  const forward = (name: `SIGINT` | `SIGTERM`, code: number) => () => {
+    try {
+      Deno.kill(-child.pid, name)
+    } catch { /* The group is already gone. */ }
+    // A microtask, so every group's listener runs before the exit, when two groups run at once.
+    queueMicrotask(() => Deno.exit(code))
   }
-  const { success } = await child.status
-  await Promise.race([reading, after(2_000)])
-  timers.forEach(clearTimeout)
+  const onInt = forward(`SIGINT`, 130)
+  const onTerm = forward(`SIGTERM`, 143)
+  Deno.addSignalListener(`SIGINT`, onInt)
+  Deno.addSignalListener(`SIGTERM`, onTerm)
+  let timedOut = false
+  let success: boolean
+  try {
+    if (await Promise.race([child.status, after(deadlineMs), aborted]) === `late`) {
+      timedOut = true
+      for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
+        try {
+          Deno.kill(-child.pid, signal)
+        } catch {
+          break // It exited between the deadline and the signal.
+        }
+        if (await Promise.race([child.status, after(KILL_GRACE_MS)]) !== `late`) break
+      }
+      try {
+        // The leader may exit on SIGINT while a child that ignores it lives on.
+        Deno.kill(-child.pid, `SIGKILL`)
+      } catch { /* No process is left in the group. */ }
+    }
+    ;({ success } = await child.status)
+    await Promise.race([reading, after(2_000)])
+  } finally {
+    Deno.removeSignalListener(`SIGINT`, onInt)
+    Deno.removeSignalListener(`SIGTERM`, onTerm)
+    timers.forEach(clearTimeout)
+  }
   let output = out.join(``) + err.join(``)
   if (timedOut) {
     const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
-    output += `\nKilled after ${Math.round((performance.now() - startedAt) / 1000)}s without finishing. Running: ${
+    const seconds = Math.round((performance.now() - startedAt) / 1000)
+    output += `\nKilled after ${seconds}s without finishing. Running: ${
       pending ? `\n${pending}` : `unknown`
     }\n`
   }
