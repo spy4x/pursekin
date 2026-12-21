@@ -2340,6 +2340,8 @@ describe("group editor, as the server draws it", () => {
     const groups = new Set(radios.map((radio) => / name="([^"]+)"/.exec(radio)?.[1]))
     expect(groups.size).toBe(1)
     expect(groups.has(undefined)).toBe(false)
+    // A plain form post carries the colour under `color` from a hidden input.
+    expect(form).toMatch(/<input [^>]*type="hidden" name="color" value="#1d4ed8"/)
     for (const name of ["No colour", "Grey", "Yellow", "Pink", "Pick a custom colour"]) {
       expect(form).toMatch(new RegExp(`>${name}</`))
     }
