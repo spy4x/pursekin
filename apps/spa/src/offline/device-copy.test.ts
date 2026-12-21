@@ -30,6 +30,9 @@ async function held(notes: NoteItem[], tags: TagItem[] = []) {
       {
         notes: notes.filter((row) => row.groupId === group),
         tags: tags.filter((row) => row.groupId === group),
+        transactions: [],
+        transfers: [],
+        recurring_rules: [],
       },
       1,
     )

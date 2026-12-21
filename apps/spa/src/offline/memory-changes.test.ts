@@ -17,17 +17,19 @@ const held: NoteItem = {
   updatedAt: "2026-10-02T00:00:00.000Z",
 }
 
+const rows = { notes: [held], tags: [], transactions: [], transfers: [], recurring_rules: [] }
+
 describe("the memory changes copy's get", () => {
   it("answers the row of that kind, group and id", async () => {
     const copy = createMemoryChangesCopy()
-    await copy.replace("g-1", { notes: [held], tags: [] }, 1)
+    await copy.replace("g-1", rows, 1)
 
     expect(await copy.get!("notes", "g-1", "a")).toEqual(held)
   })
 
   it("answers undefined for a missing id, a missing group and another kind", async () => {
     const copy = createMemoryChangesCopy()
-    await copy.replace("g-1", { notes: [held], tags: [] }, 1)
+    await copy.replace("g-1", rows, 1)
 
     expect(await copy.get!("notes", "g-1", "b")).toBeUndefined()
     expect(await copy.get!("notes", "g-2", "a")).toBeUndefined()
@@ -36,7 +38,7 @@ describe("the memory changes copy's get", () => {
 
   it("answers a clone, so changing it leaves the copy as it was", async () => {
     const copy = createMemoryChangesCopy()
-    await copy.replace("g-1", { notes: [held], tags: [] }, 1)
+    await copy.replace("g-1", rows, 1)
 
     const row = await copy.get!("notes", "g-1", "a")
     row!.title = "Changed"
