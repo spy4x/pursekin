@@ -555,8 +555,9 @@ const KILL_GRACE_MS = 5_000
  * still going after two minutes is named once. One going after `deadlineMs` gets SIGINT, which
  * makes `deno test` print the tests still pending, then SIGTERM and SIGKILL if it stays alive, and
  * fails with the output so far and those pending tests. The group leads its own process group, so
- * the kill reaches every child it started, and a SIGINT or SIGTERM to this process is forwarded to
- * the group before this process exits.
+ * the kill reaches every child it started, and a SIGHUP, SIGINT or SIGTERM to this process is
+ * forwarded to the group before this process exits. A SIGKILL to this process cannot be forwarded,
+ * so it leaves the group running.
  */
 export async function capture(
   args: string[],
@@ -598,17 +599,19 @@ export async function capture(
   const err: string[] = []
   const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
   reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
-  const forward = (name: `SIGINT` | `SIGTERM`, code: number) => () => {
-    try {
-      Deno.kill(-child.pid, name)
-    } catch { /* The group is already gone. */ }
-    // A microtask, so every group's listener runs before the exit, when two groups run at once.
-    queueMicrotask(() => Deno.exit(code))
-  }
-  const onInt = forward(`SIGINT`, 130)
-  const onTerm = forward(`SIGTERM`, 143)
-  Deno.addSignalListener(`SIGINT`, onInt)
-  Deno.addSignalListener(`SIGTERM`, onTerm)
+  // A closed terminal sends SIGHUP; the group, in a session of its own, would never get it.
+  const forwarded = [[`SIGHUP`, 129], [`SIGINT`, 130], [`SIGTERM`, 143]] as const
+  const listeners = forwarded.map(([name, code]) => {
+    const listener = () => {
+      try {
+        Deno.kill(-child.pid, name)
+      } catch { /* The group is already gone. */ }
+      // A microtask, so every group's listener runs before the exit, when two groups run at once.
+      queueMicrotask(() => Deno.exit(code))
+    }
+    Deno.addSignalListener(name, listener)
+    return [name, listener] as const
+  })
   let timedOut = false
   let success: boolean
   try {
@@ -630,8 +633,7 @@ export async function capture(
     success = (await child.status).success
     await Promise.race([reading, after(2_000)])
   } finally {
-    Deno.removeSignalListener(`SIGINT`, onInt)
-    Deno.removeSignalListener(`SIGTERM`, onTerm)
+    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
     timers.forEach(clearTimeout)
   }
   let output = out.join(``) + err.join(``)

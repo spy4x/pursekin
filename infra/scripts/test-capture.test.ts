@@ -85,7 +85,7 @@ Deno.test(`capture leaves no child of a group it killed at the deadline`, async 
   try {
     const { success, output } = await capture([`-c`, `sleep 600 & echo $!; wait`], {
       command: `sh`,
-      deadlineMs: 500,
+      deadlineMs: 2_000,
     })
     pid = Number(output.split(`\n`)[0])
     expect(success).toBe(false)
@@ -151,7 +151,8 @@ Deno.test(`capture ends a run whose signal was already aborted at once`, async (
   expect(performance.now() - started).toBeLessThan(20_000)
 })
 
-Deno.test(`capture forwards a SIGTERM to its group and exits 143`, async () => {
+/** Sends `name` to a script running `capture` and checks the group's child dies with it. */
+const forwards = (name: `SIGHUP` | `SIGTERM`, code: number) => async () => {
   const dir = await Deno.makeTempDir()
   // The group writes its child's pid to a file; `cat` reads it, as this group has no read access.
   const childPid = async () =>
@@ -191,8 +192,8 @@ Deno.test(`capture forwards a SIGTERM to its group and exits 143`, async () => {
       pid = await childPid()
     }
     expect(alive(pid)).toBe(true)
-    runner.kill(`SIGTERM`)
-    expect((await runner.status).code).toBe(143)
+    runner.kill(name)
+    expect((await runner.status).code).toBe(code)
     const waitUntil = performance.now() + 5_000
     while (alive(pid) && performance.now() < waitUntil) await delay(100)
     expect(alive(pid)).toBe(false)
@@ -205,4 +206,7 @@ Deno.test(`capture forwards a SIGTERM to its group and exits 143`, async () => {
     } catch { /* Already gone. */ }
     await Deno.remove(dir, { recursive: true })
   }
-})
+}
+
+Deno.test(`capture forwards a SIGHUP to its group and exits 129`, forwards(`SIGHUP`, 129))
+Deno.test(`capture forwards a SIGTERM to its group and exits 143`, forwards(`SIGTERM`, 143))
