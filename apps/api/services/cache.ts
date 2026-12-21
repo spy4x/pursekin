@@ -6,14 +6,19 @@ import { config } from "../services/config.ts"
 import { buildMethods as buildMethodsBase } from "@spy4x/platform/cache"
 import { ONE_MONTH_IN_SECONDS } from "@spy4x/platform/universal/time-constants"
 import { createCacheService } from "./cache-service.ts"
+import { connectKvWithRetry } from "./kv-connect.ts"
 
 // `RedisKvStore` requires a non-empty key prefix. "api" is this app's own namespace: every key
 // this cache writes reads `api:<prefix>_<id>`. A rollback to unprefixed keys: docs/handoff.md,
 // trap 11.
 /** The API's one Valkey connection, shared by the cache and the auth rate limits. */
-export const kv = await RedisKvStore.connect(config.kv.hostname, config.kv.port, "api", {
-  password: config.kv.password,
-})
+export const kv = await connectKvWithRetry(
+  () =>
+    RedisKvStore.connect(config.kv.hostname, config.kv.port, "api", {
+      password: config.kv.password,
+    }),
+  console.log,
+)
 console.log(`✅ Connected to KV`)
 const cacheService = createCacheService(kv)
 
