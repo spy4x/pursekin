@@ -178,12 +178,18 @@ export const GROUPS: TestGroup[] = [
       `infra/scripts/video-cut-flow.test.ts`,
       `infra/scripts/heavy.test.ts`,
       `infra/scripts/compose-ask.test.ts`,
+      `infra/scripts/test-capture.test.ts`,
     ],
   },
   // Runs `sleep` as a command that misses its deadline.
   {
     flags: [`--allow-run=sleep`],
     paths: [`infra/scripts/compose-ask.test.ts`],
+  },
+  // Runs `sh` as a group that hangs or finishes.
+  {
+    flags: [`--allow-run=sh`],
+    paths: [`infra/scripts/test-capture.test.ts`],
   },
   // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
   {
