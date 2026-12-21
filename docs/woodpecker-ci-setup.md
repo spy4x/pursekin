@@ -21,7 +21,7 @@ A pull request opened before the split into two workflows reports no `ci/woodpec
 until it merges `main`, so it cannot merge before that.
 
 A pull request whose title starts with `[WIP]` runs `.woodpecker/wip.yml` instead: `install`,
-`check` and `secrets` only, copies of `ci.yml`'s steps, reported as `ci/woodpecker/pr/wip`. While the pull
+`check` and `secrets` only, reported as `ci/woodpecker/pr/wip`. While the pull
 request changes no file, as with only the empty commit that claims an issue, it runs nothing
 (`on_empty: false`). Removing `[WIP]`
 from the title starts `ci.yml` and `ci-browser.yml` without a new push (Woodpecker's
@@ -36,8 +36,8 @@ is rare and accepted.
 ci.yml (Postgres and Valkey services)       ci-browser.yml (its own Postgres and two Valkeys)
 
 secrets                                     ready
-install ─┬── check                          browser (build,          e2e-smoke
-         ├── integration                      e2e-mpa, e2e-spa)      (pull request, tag)
+install ─┬── check                          browser (e2e-mpa,        e2e-smoke
+         ├── integration                      e2e-spa)                (pull request, tag)
          ├── backup-restore                     └──────────┬───────────┘
          ├── alert-rules                    lighthouse (website changes, nightly, tag)
          └── runtimes
@@ -89,7 +89,9 @@ the host with it.
   `infra/scripts/test.ts`) runs them all. A git failure fails the step, so a broken selection
   shows instead of silently costing a full run. Test groups that read the source tree from disk or
   run a program always run whole. A push to `main`, a tag and the nightly run test everything.
-  CI has no `heavy.sh` limiter, so `check` runs at once ([development.md](development.md)).
+  On a title or body edit, `infra/scripts/ci-check.ts` looks for a successful pull request run
+  with the same ref, target branch and commit. It waits briefly for a matching run in progress.
+  Without a confirmed success, the step runs the check again. The secrets scan always runs.
 - `audit` runs `deno audit` beside `install`, on every event
   ([#495](https://github.com/spy4x/seed/issues/495)). It reads `deno.lock`, asks the npm registry
   for known advisories and fails on any; it writes nothing into the checkout, which is why it runs
@@ -124,11 +126,10 @@ the host with it.
 - `backup-restore` runs `infra/backup/restore.test.sh` in the `postgres:19.0` image against the same
   Postgres service: it backs a database up with restic, restores it into an empty one and compares
   them (docs/backups.md).
-- `browser` runs three checks, one after another:
-  - build: `deno task build` (the SPA production build);
-  - e2e-mpa: the website's browser tests (`e2e/mpa/run.sh`);
-  - e2e-spa: the SPA behind nginx (`e2e/spa/run.sh`).
-- `lighthouse` builds the website and runs `deno task lighthouse` (`apps/mpa/lighthouse/run.sh`):
+- `browser` builds and tests the website (`e2e/mpa/run.sh`), then builds and tests the SPA
+  behind nginx (`e2e/spa/run.sh`).
+- `lighthouse` reuses the website build in this checkout or builds it if missing, then runs
+  `deno task lighthouse` (`apps/mpa/lighthouse/run.sh`):
   the website's pages, served behind nginx with gzip, must score at least 95 for performance and
   100 for accessibility, best practices and SEO in Lighthouse mobile; `/pricing`, noindex until
   the cloud opens, passes every SEO audit but "is crawlable" instead. The pages are listed in
@@ -208,7 +209,7 @@ nightly run is the sign that a merge broke something pull requests do not test. 
 Woodpecker keeps crons on the server, not in the workflow files, so create it once per repository:
 
 - In the web interface: the repository's settings, **Crons**, name `nightly`, branch `main`,
-  schedule `0 3 * * *` (03:00 UTC every day).
+  schedule `0 3 * * *` (03:00 UTC every day; Pursekin's is `0 22 * * *`, see below).
 - Or with the API and a personal access token:
 
   ```sh
@@ -222,6 +223,17 @@ as `@daily`, with no seconds field, in the cron's time zone, UTC unless set. A p
 `ci.yml` and `ci-browser.yml` creates its own cron the same way. Each repository on the shared CI
 agent takes its own hour, so the nightly suites, about 55 minutes each, never run at once and time
 out.
+
+Pursekin's nightly cron fires at 22:00 UTC, the quietest hour of the shared server: the other
+nightlies fire at 21:00 (antonshubin.com, about 15 minutes, though it can wait in the queue past
+midnight), 02:00 (Seed), 04:00 (Issuemill), 05:00 (the component library) and 06:30 (Seed's
+deploy), and pushes come in daytime. At 03:00 it queued behind them: the full browser run started
+2 to 4.6 hours late and ran at half speed. It was moved on 2026-12-21 with (repository 1, cron 4):
+
+```sh
+~/sync/code/dotfiles/tools/woodpecker-api.sh repos/1/cron/4 -X PATCH \
+  -H 'Content-Type: application/json' -d '{"schedule":"0 22 * * *"}'
+```
 
 ## Deploy on every push to main
 
