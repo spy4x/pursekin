@@ -223,10 +223,11 @@ as `@daily`, with no seconds field, in the cron's time zone, UTC unless set. A p
 agent takes its own hour, so the nightly suites, about 55 minutes each, never run at once and time
 out.
 
-Pursekin's nightly cron fires at 22:00 UTC, the quiet hours of the shared server: the other
-nightlies fire at 02:00 (Seed), 04:00 (Issuemill) and 05:00 (the component library), and pushes
-come in daytime. At 03:00 it queued behind them and the full browser run started up to
-two hours late and ran at half speed. It was moved on 2026-12-21 with (repository 1, cron 4):
+Pursekin's nightly cron fires at 22:00 UTC, the quietest hour of the shared server: the other
+nightlies fire at 21:00 (antonshubin.com, about 15 minutes, though it can wait in the queue past
+midnight), 02:00 (Seed), 04:00 (Issuemill), 05:00 (the component library) and 06:30 (Seed's
+deploy), and pushes come in daytime. At 03:00 it queued behind them: the full browser run started
+2 to 4.6 hours late and ran at half speed. It was moved on 2026-12-21 with (repository 1, cron 4):
 
 ```sh
 ~/sync/code/dotfiles/tools/woodpecker-api.sh repos/1/cron/4 -X PATCH \
