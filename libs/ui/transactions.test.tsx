@@ -28,6 +28,7 @@ import {
   type TransactionRow,
 } from "./transaction-parts.tsx"
 import type { TagRow } from "./tag-parts.tsx"
+import { stubVirtualListGlobals } from "./virtual-list-stubs.ts"
 
 const window = new Window({ url: "http://app.localhost/" })
 const own = {
@@ -38,6 +39,7 @@ const own = {
 }
 
 beforeAll(() => {
+  stubVirtualListGlobals()
   // Preact draws into `document`; a form is read with the DOM's own FormData, a link is routed
   // only on the page's own origin, and a dropdown reads styles.
   Object.assign(globalThis, {

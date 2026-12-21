@@ -281,7 +281,7 @@ describe("the SPA with the notes off", () => {
     expect(off).not.toContain(`data-e2e="new-note-dialog"`)
     expect(hrefs(off)).toContain(OVERVIEW_PATHS.root)
     expect(off).not.toMatch(new RegExp(G_THEN_N))
-    expect(off).toContain(`>Overview (G O)<`)
+    expect(off).toContain(`>Overview (G then O)<`)
     // The account menu keeps Tags, with its keys.
     expect([on, off].map((html) => hrefs(html).includes(TAG_PATHS.list))).toEqual([true, true])
     newNoteStore.open.value = false

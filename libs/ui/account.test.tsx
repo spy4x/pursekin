@@ -606,7 +606,7 @@ describe("AppFrame", () => {
 
   it("names the account entry after the person, heads its menu with their name and address, and offers Repeating entries, Goals, Tags, Notes and Sign out with no Profile, Theme, Categories or Budgets item", async () => {
     await mount(<AppFrame user={ada} onSignOut={() => {}}>page</AppFrame>)
-    expect(find(ACCOUNT).getAttribute("aria-label")).toBe("Account: Ada Lovelace")
+    expect(find(ACCOUNT).getAttribute("aria-label")).toBe("Account: Ada Lovelace (ada@example.com)")
     expect(find("[data-e2e=account-menu-header]").textContent).toContain(
       "Ada Lovelaceada@example.com",
     )
@@ -688,11 +688,11 @@ describe("AppFrame", () => {
     it("names each one's g keys in its rail tooltip, the bell's too, and announces none of them", async () => {
       await mount(frame(true))
       expect(tips()).toEqual([
-        "Overview (G O)",
-        "Transactions (G X)",
-        "Accounts (G F)",
-        "Categories (G C)",
-        "Notifications (G I)",
+        "Overview (G then O)",
+        "Transactions (G then X)",
+        "Accounts (G then F)",
+        "Categories (G then C)",
+        "Notifications (G then I)",
       ])
       // A sequence is shown but not announced: `aria-keyshortcuts` has no syntax for one.
       // The account menu's Keyboard shortcuts entry announces `?`, a single press; no destination
@@ -731,11 +731,11 @@ describe("AppFrame", () => {
     it("shows no keys on an entry whose page no row names", async () => {
       await mount(frame(true, editorRows.filter((row) => row.keys !== "g x")))
       expect(tips()).toEqual([
-        "Overview (G O)",
+        "Overview (G then O)",
         "Transactions",
-        "Accounts (G F)",
-        "Categories (G C)",
-        "Notifications (G I)",
+        "Accounts (G then F)",
+        "Categories (G then C)",
+        "Notifications (G then I)",
       ])
     })
 

@@ -177,7 +177,9 @@ describe("BudgetMessageSection", () => {
       hours.dispatchEvent(new window.Event("change", { bubbles: true }) as never)
     })
     expect(calls.chosen).toEqual([21])
-    await act(() => find("[data-e2e=budget-message-save]").closest("form")!.requestSubmit())
+    // happy-dom takes the form itself as the submitter of a bare requestSubmit(), so name the button.
+    const save = find<HTMLButtonElement>("[data-e2e=budget-message-save]")
+    await act(() => save.closest("form")!.requestSubmit(save))
     expect(calls.saved).toBe(1)
   })
 
