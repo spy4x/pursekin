@@ -141,7 +141,8 @@ describe("BudgetMethodSection", () => {
     expect(effects).toContain("Money already in accounts is not counted.")
     const use = find<HTMLButtonElement>("[data-e2e=budget-method-use]")
     expect(use.textContent).toBe("Use envelopes from December 2026")
-    await act(() => use.closest("form")!.requestSubmit())
+    // happy-dom takes the form itself as the submitter of a bare requestSubmit(), so name the button.
+    await act(() => use.closest("form")!.requestSubmit(use))
     expect(calls.saved).toBe(1)
   })
 

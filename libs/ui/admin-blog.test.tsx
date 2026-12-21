@@ -879,10 +879,11 @@ describe("the blog editor", () => {
       "Also email this post to 3 confirmed subscribers in Deutsch",
     )
     expect(find("dialog[open] span[lang=de]").textContent).toBe("Deutsch")
-    // The checkbox's label is a flex row: the box (in its own span) then the sentence as one item,
-    // or its words spread out.
+    // The checkbox's label is a flex row: the sentence must be one item, or its words spread out.
     const label = find("dialog[open] span[lang=de]").closest("label")!
+    // The box sits in a span of its own, centred on the first line.
     expect([...label.childNodes].map((node) => node.nodeName)).toEqual(["SPAN", "SPAN"])
+    expect(label.children[0].querySelector("input")).not.toBeNull()
     expect(label.children[1].textContent).toBe(
       "Also email this post to 3 confirmed subscribers in Deutsch",
     )
