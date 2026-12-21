@@ -635,6 +635,7 @@ Deno.test("wrong passwords at a token create count on the account's lock, which 
       status: 429,
       code: "PASSWORD_LOCKED",
     })
+    expect(locked.retryAfter).toMatch(/^\d+$/)
     expect(Number(locked.retryAfter)).toBeGreaterThanOrEqual(1)
     expect(Number(locked.retryAfter)).toBeLessThanOrEqual(60)
     expect(await sql`SELECT 1 FROM api_tokens`).toEqual([])

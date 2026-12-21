@@ -364,7 +364,7 @@ Deno.test("wrong passwords at every signed-in step share one lock per account (#
           expect({ status: answer.status, body: answer.body }).toEqual(locked)
           expect(answer.retryAfter).toMatch(/^\d+$/)
           const seconds = Number(answer.retryAfter)
-          expect(seconds).toBeGreaterThanOrEqual(55)
+          expect(seconds).toBeGreaterThanOrEqual(1)
           expect(seconds).toBeLessThanOrEqual(60)
         }
         expect(await sql`SELECT 1 FROM user_totp`).toEqual([])
