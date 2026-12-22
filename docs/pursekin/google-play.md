@@ -428,8 +428,8 @@ The screenshots come from the screenshot script, against the development stack
 ([apps/mpa/screenshots/README.md](../../apps/mpa/screenshots/README.md)): start it with
 `deno task proxy:start` and `deno task dev` from the repository root, then run
 `deno task screenshots --play` from `apps/mpa`. It photographs each screen on a 432×768 phone at
-device scale 2.5, with dates as dd/mm/yyyy, and writes `phone-<n>-<screen>.png` here. Look at every picture before you commit
-it.
+device scale 2.5, with dates as dd/mm/yyyy and the Android app's user agent, so no Billing tab or
+price shows, and writes `phone-<n>-<screen>.png` here. Look at every picture before you commit it.
 
 ## App content
 
@@ -466,7 +466,7 @@ Fill in the IARC questionnaire with these answers:
 | Gambling, simulated gambling                                    | No     | None.                                                                                          |
 | Users can interact or exchange content                          | Yes    | Members of one household see each other's entries and memos. Only people invited into that household see them; there is no public profile, chat or feed. |
 | Shares the user's location with other users                     | No     | The app reads no location.                                                                     |
-| Allows purchases of digital goods                               | Yes    | The household's subscription is sold in the app's Billing tab (see "Before the first upload"). |
+| Allows purchases of digital goods                               | No     | The app sells nothing: it shows no price, plan or Billing tab (see "Before the first upload"). |
 | Unrestricted internet access (a browser)                        | No     | The app opens only app.pursekin.com; any other address opens in the phone's browser (docs/android.md, "Known gaps"). |
 
 ### Target audience and content

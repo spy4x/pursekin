@@ -10,7 +10,7 @@ export interface ReviewPorts {
   notesOn: () => boolean
 }
 
-const appPorts: ReviewPorts = {
+export const appPorts: ReviewPorts = {
   review: reviewConflicts,
   select: (groupId) => selectionStore.select(groupId),
   notesOn,

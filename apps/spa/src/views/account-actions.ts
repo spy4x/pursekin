@@ -66,9 +66,9 @@ export function accountActions(
 
 /**
  * Sets an asset's or a liability's value through the store. On success a toast says so and offers
- * Undo for {@link ACCOUNT_UNDO_MS}, which sets the balance back to what it was, at the new version;
- * the value date stays today. A balance that was too large to show gets no Undo. `changed` runs
- * after each saved change, so the total is read again.
+ * Undo for {@link ACCOUNT_UNDO_MS}, which takes back what this update added, keeping entries added
+ * since ({@link accountsStore.undoValue}); the value date stays today. A balance that was too large
+ * to show gets no Undo. `changed` runs after each saved change, so the total is read again.
  * Resolves whether the value was saved; a refusal stays in the store's `valueError`.
  */
 export async function updateAccountValue(
@@ -85,17 +85,16 @@ export async function updateAccountValue(
   changed()
   const name = isolate(account.name)
   const liability = account.kind === AccountKind.LIABILITY
-  const previous = before.balance === undefined ? before.startingBalance : before.balance
   // A balance too large to show is past what a value can be, so no Undo could set it back.
-  const undo = previous === null ? undefined : {
+  const undo = before.balance === null ? undefined : {
     label: t.t(`AccountsView.undo`),
     dataE2E: "account-value-undo",
     onAction: async () => {
-      if (await store.setValue(id, previous)) changed()
+      if (await store.undoValue(before, account)) changed()
       else {
         toastList.error({
           title: t.t(`AccountValue.failed`),
-          body: messageText(t, store.valueError.value) ?? ``,
+          body: messageText(t, store.valueError.value) ?? t.t(`AccountMessages.change`),
         })
       }
     },

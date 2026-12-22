@@ -48,6 +48,7 @@ import {
 } from "./budget-move.tsx"
 import { CHOOSE_METHOD_QUERY, methodName } from "./budget-method.tsx"
 import { PlanRefusalNotice } from "./plan-refusal.tsx"
+import { useSelling } from "./selling.ts"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
 import { CategoryChip, type CategoryRow, placeCategories } from "./category-parts.tsx"
 import { useWaited } from "./tag-editor-screen.tsx"
@@ -194,6 +195,7 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
   const assignForm = props.assignForm ?? null
   const moveForm = props.moveForm ?? null
   const t = useAppText()
+  const selling = useSelling()
   const format = useFormat()
   const page = useRef<HTMLDivElement>(null)
   const [confirming, setConfirming] = useState(false)
@@ -377,16 +379,15 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
           <Notice
             tone="warning"
             title={t.t(`Budgets.planTitle`)}
-            action={props.plan.canManage && (
+            action={selling && props.plan.canManage && (
               <Button href={GROUP_PATHS.billing(group.id)} navigate={navigate} size="sm">
                 {t.t(`PlanRefusalNotice.openBilling`)}
               </Button>
             )}
             data-e2e="budgets-plan"
           >
-            {props.plan.canManage
-              ? t.t(`Budgets.planText`)
-              : `${t.t(`Budgets.planText`)} ${t.t(`Budgets.planAskOwner`)}`}
+            {t.t(`Budgets.planText`)}
+            {selling && !props.plan.canManage && ` ${t.t(`Budgets.planAskOwner`)}`}
           </Notice>
         )}
         {!group.canWrite && (
