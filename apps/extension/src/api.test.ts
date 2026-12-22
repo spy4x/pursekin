@@ -19,6 +19,7 @@ interface Sent {
   url: string
   headers: Record<string, string>
   body: string
+  credentials?: RequestCredentials
 }
 
 /** A `fetch` that records each request and answers with the next of `answers`. */
@@ -31,6 +32,7 @@ function fakeFetch(...answers: (Response | Error)[]) {
       url: request.url,
       headers: Object.fromEntries(request.headers),
       body: await request.text(),
+      credentials: init?.credentials,
     })
     const answer = answers.shift() ?? new Error(`no answer left`)
     if (answer instanceof Error) throw answer
@@ -203,7 +205,7 @@ describe(`tokenApi entrySave`, () => {
 })
 
 describe(`tokenApi token`, () => {
-  it(`sends the token in the Authorization header only, on every call`, async () => {
+  it(`sends the token in the Authorization header only and no cookie, on every call`, async () => {
     const { fetcher, sent } = fakeFetch(
       json(200, { status: `refused`, failure: `empty-text` }),
       json(200, { status: `refused`, failure: `no-purchase` }),
@@ -223,6 +225,7 @@ describe(`tokenApi token`, () => {
     for (const request of sent) {
       const { authorization, ...others } = request.headers
       expect(authorization).toBe(`Bearer ${CONNECTION.token}`)
+      expect(request.credentials).toBe(`omit`)
       expect(request.url).not.toContain(CONNECTION.token)
       expect(request.body).not.toContain(CONNECTION.token)
       expect(JSON.stringify(others)).not.toContain(CONNECTION.token)

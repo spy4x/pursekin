@@ -65,6 +65,7 @@ export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) 
       response = await fetcher(`${base}${path}`, {
         method: init.body === undefined ? `GET` : `POST`,
         headers,
+        credentials: `omit`,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
       })
     } catch (_error) {
