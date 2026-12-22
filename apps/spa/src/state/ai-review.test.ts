@@ -116,10 +116,10 @@ describe(`the AI review store`, () => {
     })
   }
 
-  it(`calls a lost connection offline`, async () => {
+  it(`calls a connection lost while the browser is online a plain failure`, async () => {
     const { store } = server([() => Promise.reject(new ConnectionLostError(`gone`))])
     await store.request(HOME)
-    expect(store.results.value[HOME]).toEqual({ status: `failed`, failure: `OFFLINE` })
+    expect(store.results.value[HOME]).toEqual({ status: `failed`, failure: `OTHER` })
   })
 
   it(`calls a timeout with the network off offline, and with it on a plain failure`, async () => {

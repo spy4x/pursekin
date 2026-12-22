@@ -1,15 +1,15 @@
 import { signal } from "@preact/signals"
 import { type } from "arktype"
-import { ConnectionLostError } from "@spy4x/realtime"
 import type { RetryOptions } from "@spy4x/realtime/calls"
 import { type InsightFinding, REVIEW_MAX_FINDINGS } from "@domain/insights"
 import type { AiReviewFailure, AiReviewResult } from "@ui/ai-review.tsx"
-import { callQuery } from "../modules.ts"
+import { callQueryOverHttp } from "../modules.ts"
 import { refusalCode } from "./recurring-refusal.ts"
 
 /**
- * One try, and up to two and a half minutes for it: a review is paid for per call, so the store
- * never sends it again by itself, and a provider can take a minute or two to answer.
+ * One try, and up to two and a half minutes for it: a provider can take a minute or two to answer.
+ * A review is paid for per call, so it is never sent again by itself; one try stops the retries,
+ * and going over HTTP alone ({@link callQueryOverHttp}) stops the resend after a dropped socket.
  */
 export const AI_REVIEW_CALL: RetryOptions = { attempts: 1, timeoutMs: 150_000 }
 
@@ -54,7 +54,7 @@ const NAMED: readonly string[] = [
 function failureOf(cause: unknown, online: boolean): AiReviewFailure {
   const code = refusalCode(cause)
   if (code !== null && NAMED.includes(code)) return code as AiReviewFailure
-  return cause instanceof ConnectionLostError || !online ? `OFFLINE` : `OTHER`
+  return online ? `OTHER` : `OFFLINE`
 }
 
 /**
@@ -101,7 +101,7 @@ export function createAiReviewStore(dependencies: AiReviewDependencies) {
 export type AiReviewStore = ReturnType<typeof createAiReviewStore>
 
 export const aiReviewStore = createAiReviewStore({
-  query: (name, payload, options) => callQuery(name, payload, options),
+  query: (name, payload, options) => callQueryOverHttp(name, payload, options),
   online: () => navigator.onLine,
   now: () => new Date(),
 })
