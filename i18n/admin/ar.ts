@@ -2704,8 +2704,8 @@ export default {
     "لم يُضبط مفتاح CoinGecko، لذا لا تُجلب أسعار جديدة. يشرح دليل أسعار الصرف كيفية تشغيلها.",
   "AdminRates.coinPrice": "{price} في {date}",
   "AdminRates.coinFetched": "جُلب {time}",
-  "AdminRates.coinsUnpriced":
-    "تحتفظ حسابات بهذه العملات الرقمية، لكن لا سعر لها. تُجلب الأسعار مرة في اليوم ما دام مفتاح CoinGecko مضبوطًا.",
+  "AdminRates.coinsUnpriced": "تحتفظ حسابات بهذه العملات الرقمية، لكن لا سعر لها.",
+  "AdminRates.coinsUnpricedHint": "تُجلب الأسعار مرة في اليوم ما دام مفتاح CoinGecko مضبوطًا.",
   "AdminRates.coinsNone": "لا يحتفظ أي حساب بعملة رقمية، لذا لا يُجلب أي سعر.",
   "AdminRates.coinCalls": "طلبات CoinGecko هذا الشهر",
   "AdminRates.coinCallsHint":

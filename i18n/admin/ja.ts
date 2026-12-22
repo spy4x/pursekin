@@ -2304,8 +2304,8 @@ export default {
     "CoinGeckoのキーが設定されていないため、新しい価格は取得されません。オンにする方法は為替レートのガイドにあります。",
   "AdminRates.coinPrice": "{date}時点で{price}",
   "AdminRates.coinFetched": "{time}に取得",
-  "AdminRates.coinsUnpriced":
-    "これらの暗号資産を保有する口座がありますが、価格がありません。価格はCoinGeckoのキーが設定されている間、1日1回取得されます。",
+  "AdminRates.coinsUnpriced": "これらの暗号資産を保有する口座がありますが、価格がありません。",
+  "AdminRates.coinsUnpricedHint": "価格はCoinGeckoのキーが設定されている間、1日1回取得されます。",
   "AdminRates.coinsNone": "暗号資産を保有する口座がないため、価格は取得されません。",
   "AdminRates.coinCalls": "今月のCoinGecko呼び出し",
   "AdminRates.coinCallsHint":

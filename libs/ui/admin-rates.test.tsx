@@ -365,8 +365,29 @@ describe("AdminRatesScreen", () => {
     expect(has("[data-e2e=admin-rates-coins] [role=meter]")).toBe(false)
   })
 
-  it("does not say coin prices are off while a key is set", async () => {
+  it("says in one warning that coin prices are off and which coins have no price", async () => {
+    await draw({ snapshot: { ...SNAPSHOT, coins: { ...SNAPSHOT.coins, calls: null } } })
+    const notices = document.querySelectorAll("[data-e2e=admin-rates-coins] [role=status]")
+    expect(notices.length).toBe(1)
+    expect(notices[0].className).toContain("border-warning")
+    expect(notices[0].textContent).toContain("Coin prices are off")
+    expect(text("[data-e2e=admin-rates-coins-unpriced]")).toContain("ETH")
+    expect(text("[data-e2e=admin-rates-coins]").split("CoinGecko key").length).toBe(2)
+  })
+
+  it("says coin prices are off as information while no coin lacks a price", async () => {
+    await draw({
+      snapshot: { ...SNAPSHOT, coins: { prices: [], unpriced: [], calls: null } },
+    })
+    const notices = document.querySelectorAll("[data-e2e=admin-rates-coins] [role=status]")
+    expect(notices.length).toBe(1)
+    expect(notices[0].className).toContain("border-info")
+    expect(text("[data-e2e=admin-rates-coins]")).toContain("No account holds a coin")
+  })
+
+  it("says prices are fetched once a day, not that they are off, while a key is set", async () => {
     await draw()
+    expect(text("[data-e2e=admin-rates-coins]")).toContain("Prices are fetched once a day")
     expect(text("[data-e2e=admin-rates-coins]")).not.toContain("Coin prices are off")
   })
 
@@ -388,6 +409,7 @@ describe("AdminRatesScreen", () => {
     })
     expect(text("[data-e2e=admin-rates-coins]")).toContain("No account holds a coin")
     expect(has("[data-e2e=admin-rates-coins-unpriced]")).toBe(false)
+    expect(has("[data-e2e=admin-rates-coins] [role=status]")).toBe(false)
   })
 
   it("shows CoinGecko's calls this month against the monthly limit", async () => {
