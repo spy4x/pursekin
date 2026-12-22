@@ -6,16 +6,29 @@ export const PAGE_TEXT_MAX_CHARS = 20_000
 
 /**
  * The page's visible text, cut to {@link PAGE_TEXT_MAX_CHARS}: what the person sees, never a
- * cookie, the address or a form field's value. `innerText` holds no `<input>`'s value. A
- * `<textarea>`'s first text is its child text: Chromium leaves it out of `innerText`, other engines
- * (happy-dom) put it in, so it is cut out wherever it shows. Runs in the shop's page through
- * `executeScript`, which sends the function's source alone: it may use nothing from outside its
- * body, not even the constant.
+ * cookie, the address or what a form field holds. `innerText` has no `<input>`'s value, but it has
+ * every option of a `<select>`, picked or not, and the text of an editable area. So dropdowns, text
+ * areas and editable areas are hidden while it is read, and their `style` attributes are put back
+ * before the page can paint. Runs in the shop's page through `executeScript`, which sends the
+ * function's source alone: it may use nothing from outside its body, not even the constant.
  */
 export function readVisibleText(): string {
-  let text = document.body.innerText
-  for (const field of document.body.querySelectorAll(`textarea`)) {
-    if (field.textContent) text = text.split(field.textContent).join(``)
+  const styles = new Map<HTMLElement, string | null>()
+  try {
+    for (
+      const field of document.body.querySelectorAll<HTMLElement>(
+        `select, textarea, [contenteditable]:not([contenteditable="false"])`,
+      )
+    ) {
+      styles.set(field, field.getAttribute(`style`))
+      field.style.setProperty(`display`, `none`, `important`)
+    }
+    return document.body.innerText.slice(0, 20_000)
+  } finally {
+    for (const [field, style] of styles) {
+      // Set first, also when absent: Chromium's removeAttribute alone leaves an empty `style`.
+      field.setAttribute(`style`, style ?? ``)
+      if (style === null) field.removeAttribute(`style`)
+    }
   }
-  return text.slice(0, 20_000)
 }

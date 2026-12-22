@@ -55,6 +55,68 @@ describe(`readVisibleText`, () => {
     ) expect(text).not.toContain(secret)
   })
 
+  it(`leaves out every dropdown option, picked or not`, () => {
+    window.document.body.innerHTML = `
+      <p>Total: EUR 12.50</p>
+      <select><option>Visa ending 4242</option><option>1 Home Street</option></select>`
+
+    const text = readVisibleText()
+
+    expect(text).toContain(`Total: EUR 12.50`)
+    expect(text).not.toContain(`Visa ending 4242`)
+    expect(text).not.toContain(`1 Home Street`)
+  })
+
+  it(`leaves out a text area without cutting its text from the rest of the page`, () => {
+    window.document.body.innerHTML = `<p>Total: EUR 12.50</p><textarea>1</textarea>`
+
+    expect(readVisibleText().trim()).toBe(`Total: EUR 12.50`)
+  })
+
+  it(`leaves out an editable area and keeps one marked as not editable`, () => {
+    window.document.body.innerHTML = `
+      <p>Total: EUR 12.50</p>
+      <div contenteditable>typed-secret-1</div>
+      <div contenteditable="true"><b>typed-secret-2</b></div>
+      <div contenteditable="plaintext-only">typed-secret-3</div>
+      <div contenteditable="false">Order 4711</div>`
+
+    const text = readVisibleText()
+
+    expect(text).toContain(`Total: EUR 12.50`)
+    expect(text).toContain(`Order 4711`)
+    expect(text).not.toContain(`typed-secret`)
+  })
+
+  const fields = `<select style="color:red;display : block"><option>Visa</option></select>` +
+    `<textarea>1</textarea><div contenteditable="true" style="">note</div>`
+
+  it(`leaves every style attribute as it was`, () => {
+    window.document.body.innerHTML = fields
+
+    readVisibleText()
+
+    expect(window.document.body.innerHTML).toBe(fields)
+  })
+
+  it(`leaves every style attribute as it was when reading the text throws`, () => {
+    window.document.body.innerHTML = fields
+    Object.defineProperty(window.document.body, `innerText`, {
+      configurable: true,
+      get: () => {
+        throw new Error(`unreadable`)
+      },
+    })
+
+    try {
+      expect(() => readVisibleText()).toThrow(`unreadable`)
+    } finally {
+      Reflect.deleteProperty(window.document.body, `innerText`)
+    }
+
+    expect(window.document.body.innerHTML).toBe(fields)
+  })
+
   it(`cuts a long page to the first ${PAGE_TEXT_MAX_CHARS} characters`, () => {
     window.document.body.innerHTML = `<p>${`a`.repeat(PAGE_TEXT_MAX_CHARS)}tail</p>`
 
