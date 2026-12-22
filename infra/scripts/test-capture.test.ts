@@ -1,7 +1,6 @@
 /// <reference lib="deno.ns" />
 import { delay } from "@std/async/delay"
 import { expect } from "@std/expect"
-import { exists } from "@std/fs/exists"
 import { join } from "@std/path"
 import { capture } from "./test.ts"
 
@@ -27,7 +26,18 @@ Deno.test(`capture names every test a hung parallel deno run was still running`,
       { command: `sh`, cwd: dir, signal: abort.signal },
     )
     const giveUp = performance.now() + 120_000
-    while (!(await exists(join(dir, `a`)) && await exists(join(dir, `c`)))) {
+    const seen = new Set<string>()
+    // A marker is write-only to the group's permissions: removing it succeeds once, when it exists.
+    const started = async (marker: string) => {
+      try {
+        await Deno.remove(join(dir, marker))
+        seen.add(marker)
+      } catch (error) {
+        if (!(error instanceof Deno.errors.NotFound)) throw error
+      }
+      return seen.has(marker)
+    }
+    while (!(await Promise.all([started(`a`), started(`c`)])).every(Boolean)) {
       if (performance.now() > giveUp) {
         abort.abort()
         await hung
@@ -69,3 +79,134 @@ Deno.test(`capture returns a group that finishes in time with its output unchang
     output: ``,
   })
 })
+
+Deno.test(`capture leaves no child of a group it killed at the deadline`, async () => {
+  let pid = 0
+  try {
+    const { success, output } = await capture([`-c`, `sleep 600 & echo $!; wait`], {
+      command: `sh`,
+      deadlineMs: 2_000,
+    })
+    pid = Number(output.split(`\n`)[0])
+    expect(success).toBe(false)
+    expect(pid).toBeGreaterThan(1)
+    // A killed process stays visible until its parent reaps it, so give that a few seconds.
+    const probe = () => {
+      try {
+        Deno.kill(pid, `SIGCONT`)
+      } catch (error) {
+        return error
+      }
+    }
+    const giveUp = performance.now() + 5_000
+    while (probe() === undefined && performance.now() < giveUp) await delay(100)
+    expect(probe()).toBeInstanceOf(Deno.errors.NotFound)
+  } finally {
+    try {
+      if (pid > 1) Deno.kill(pid, `SIGKILL`)
+    } catch { /* Already gone. */ }
+  }
+})
+
+Deno.test(`capture lets a script that ran one fast command exit at once`, async () => {
+  const dir = await Deno.makeTempDir()
+  let runner: Deno.ChildProcess | undefined
+  try {
+    const script = join(dir, `once.ts`)
+    const testTs = new URL(`./test.ts`, import.meta.url).href
+    await Deno.writeTextFile(
+      script,
+      `import { capture } from ${JSON.stringify(testTs)}\n` +
+        `await capture([\`-c\`, \`true\`], { command: \`sh\` })\n`,
+    )
+    runner = new Deno.Command(`deno`, {
+      args: [`run`, `--no-prompt`, `--no-check`, `--allow-run`, script],
+      stdout: `null`,
+      stderr: `null`,
+    }).spawn()
+    // A timer left running would keep the script alive for minutes, so stop waiting at 30 s.
+    const status = await Promise.race([runner.status, delay(30_000).then(() => undefined)])
+    expect(status?.success).toBe(true)
+  } finally {
+    try {
+      runner?.kill(`SIGKILL`)
+    } catch { /* Already gone. */ }
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
+Deno.test(`capture returns output a group wrote after its shell exited`, async () => {
+  const { output } = await capture([`-c`, `echo a; (sleep 1; echo late) &`], { command: `sh` })
+  expect(output).toContain(`late`)
+})
+
+Deno.test(`capture ends a run whose signal was already aborted at once`, async () => {
+  const started = performance.now()
+  const { success } = await capture([`-c`, `sleep 600`], {
+    command: `sh`,
+    deadlineMs: 60_000,
+    signal: AbortSignal.abort(),
+  })
+  expect(success).toBe(false)
+  expect(performance.now() - started).toBeLessThan(20_000)
+})
+
+/** Sends `name` to a script running `capture` and checks the group's child dies with it. */
+const forwards = (name: `SIGHUP` | `SIGTERM`, code: number) => async () => {
+  const dir = await Deno.makeTempDir()
+  // The group writes its child's pid to a file; `cat` reads it, as this group has no read access.
+  const childPid = async () =>
+    Number(
+      new TextDecoder().decode(
+        (await new Deno.Command(`sh`, { args: [`-c`, `cat pid 2>/dev/null`], cwd: dir }).output())
+          .stdout,
+      ),
+    )
+  const alive = (pid: number) => {
+    try {
+      Deno.kill(pid, `SIGCONT`)
+      return true
+    } catch {
+      return false
+    }
+  }
+  let runner: Deno.ChildProcess | undefined
+  let pid = 0
+  try {
+    const script = join(dir, `forward.ts`)
+    const testTs = new URL(`./test.ts`, import.meta.url).href
+    await Deno.writeTextFile(
+      script,
+      `import { capture } from ${JSON.stringify(testTs)}\n` +
+        `await capture([\`-c\`, \`sleep 600 & echo $! > pid; wait\`], { command: \`sh\` })\n`,
+    )
+    runner = new Deno.Command(`deno`, {
+      args: [`run`, `--no-prompt`, `--no-check`, `--allow-run`, script],
+      cwd: dir,
+      stdout: `null`,
+      stderr: `null`,
+    }).spawn()
+    const giveUp = performance.now() + 60_000
+    while (!pid && performance.now() < giveUp) {
+      await delay(100)
+      pid = await childPid()
+    }
+    expect(alive(pid)).toBe(true)
+    runner.kill(name)
+    expect((await runner.status).code).toBe(code)
+    const waitUntil = performance.now() + 5_000
+    while (alive(pid) && performance.now() < waitUntil) await delay(100)
+    expect(alive(pid)).toBe(false)
+  } finally {
+    try {
+      runner?.kill(`SIGKILL`)
+    } catch { /* Already gone. */ }
+    try {
+      if (pid > 1) Deno.kill(pid, `SIGKILL`)
+    } catch { /* Already gone. */ }
+    await Deno.remove(dir, { recursive: true })
+  }
+}
+
+Deno.test(`capture forwards a SIGHUP to its group and exits 129`, forwards(`SIGHUP`, 129))
+Deno.test(`capture forwards a SIGTERM to its group and exits 143`, forwards(`SIGTERM`, 143))
