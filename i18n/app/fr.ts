@@ -4267,7 +4267,7 @@ export default {
     "Pas de connexion, le formulaire est donc vide au départ. Ce que vous enregistrez reste sur cet appareil et sera envoyé plus tard.",
   "Clipper.keptTitle": "Gardée sur cet appareil",
   "Clipper.kept":
-    "Elle sera envoyée la prochaine fois que le Clipper sera ouvert avec une connexion.",
+    "Elle sera envoyée la prochaine fois que vous ouvrirez le Clipper avec une connexion.",
   "Clipper.notSaved": "Impossible d’enregistrer l’opération sur cet appareil. Réessayez.",
   "Clipper.waiting": {
     "one": "{count} opération en attente d’envoi",
@@ -4287,8 +4287,16 @@ export default {
   "Clipper.deleteFailed": "Impossible de les supprimer. Réessayez.",
   "Clipper.deleteTitle": "Supprimer cette opération\u00a0?",
   "Clipper.deleteBody":
-    "{memo}, {amount}\u00a0: elle sera supprimée de cet appareil et n’a jamais été ajoutée à votre foyer.",
+    "{memo}, {amount}. Elle sera supprimée de cet appareil. Elle n’a jamais été ajoutée à votre foyer.",
   "Clipper.deleteEntry": "Supprimer l’opération",
   "Clipper.deleteCancel": "Annuler",
   "Clipper.deleteEntryFailed": "Impossible de la supprimer. Réessayez.",
+  "Clipper.notAdded": {
+    "one": "{count} opération n’a pas été ajoutée",
+    "many": "{count} d’opérations n’ont pas été ajoutées",
+    "other": "{count} opérations n’ont pas été ajoutées",
+  },
+  "Clipper.seeWhy": "Voir pourquoi",
+  "Clipper.unreadTitle": "Des opérations sont peut-être encore sur cet appareil",
+  "Clipper.unreadBody": "Impossible de les lire. Gardez-les sur cet appareil ou supprimez-les.",
 } satisfies Catalog

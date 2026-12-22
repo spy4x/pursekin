@@ -3825,7 +3825,7 @@ export default {
   "Clipper.offline":
     "No connection, so the form starts blank. What you save is kept on this device and sent later.",
   "Clipper.keptTitle": "Kept on this device",
-  "Clipper.kept": "It's sent the next time the Clipper is open with a connection.",
+  "Clipper.kept": "It will be sent the next time you open the Clipper with a connection.",
   "Clipper.notSaved": "This entry couldn't be saved on this device. Try again.",
   "Clipper.waiting": {
     "one": "{count} entry waiting to be sent",
@@ -3844,8 +3844,16 @@ export default {
   "Clipper.deleteFailed": "Couldn't delete them. Try again.",
   "Clipper.deleteTitle": "Delete this entry?",
   "Clipper.deleteBody":
-    "{memo}, {amount}: it's deleted from this device and was never added to your household.",
+    "{memo}, {amount}. This deletes it from this device. It was never added to your household.",
   "Clipper.deleteEntry": "Delete entry",
   "Clipper.deleteCancel": "Cancel",
   "Clipper.deleteEntryFailed": "Couldn't delete it. Try again.",
+  "Clipper.notAdded": {
+    "one": "{count} entry wasn't added",
+    "other": "{count} entries weren't added",
+  },
+  "Clipper.seeWhy": "See why",
+  "Clipper.unreadTitle": "Entries may still be on this device",
+  "Clipper.unreadBody":
+    "They couldn't be read. Keep them to leave them on this device, or delete them.",
 } satisfies Catalog

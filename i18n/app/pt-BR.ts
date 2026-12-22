@@ -4138,7 +4138,7 @@ export default {
   "Clipper.offline":
     "Sem conexão, por isso o formulário começa em branco. O que você salvar fica neste dispositivo e é enviado depois.",
   "Clipper.keptTitle": "Salvo neste dispositivo",
-  "Clipper.kept": "Será enviado na próxima vez que o Clipper estiver aberto com conexão.",
+  "Clipper.kept": "Será enviado na próxima vez que você abrir o Clipper com conexão.",
   "Clipper.notSaved": "Não foi possível salvar o lançamento neste dispositivo. Tente de novo.",
   "Clipper.waiting": {
     "one": "{count} lançamento aguardando envio",
@@ -4158,8 +4158,16 @@ export default {
   "Clipper.deleteFailed": "Não foi possível excluir. Tente de novo.",
   "Clipper.deleteTitle": "Excluir este lançamento?",
   "Clipper.deleteBody":
-    "{memo}, {amount}: ele será excluído deste dispositivo e nunca foi adicionado à sua família.",
+    "{memo}, {amount}. Isso o exclui deste dispositivo. Ele nunca foi adicionado à sua família.",
   "Clipper.deleteEntry": "Excluir lançamento",
   "Clipper.deleteCancel": "Cancelar",
   "Clipper.deleteEntryFailed": "Não foi possível excluir. Tente de novo.",
+  "Clipper.notAdded": {
+    "one": "{count} lançamento não foi adicionado",
+    "many": "{count} de lançamentos não foram adicionados",
+    "other": "{count} lançamentos não foram adicionados",
+  },
+  "Clipper.seeWhy": "Ver por quê",
+  "Clipper.unreadTitle": "Pode haver lançamentos neste dispositivo",
+  "Clipper.unreadBody": "Não foi possível lê-los. Mantenha-os neste dispositivo ou exclua-os.",
 } satisfies Catalog

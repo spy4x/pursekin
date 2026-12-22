@@ -12,13 +12,13 @@ import { readVisibleText } from "./page-text.ts"
 
 /**
  * What the Clipper keeps: the connection, the account and category it saved with last, and the
- * household's lists as of the last open, for a form without a connection.
+ * household's lists as of the last open with whose they are, for a form without a connection.
  */
 export interface Kept {
   connection?: Connection
   accountId?: string
   categoryId?: string
-  lists?: EntryLists
+  lists?: EntryLists & Pick<Connection, `server` | `groupId`>
 }
 
 /** The parts of the extension API the Clipper calls, typed here instead of a types package. */

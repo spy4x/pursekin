@@ -148,7 +148,12 @@ export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) 
      * again adds nothing.
      */
     async addEntry(id: string, entry: EntryFields, key: string): Promise<void> {
-      await call(`/entries`, { body: { ...entry, id }, key })
+      const answer = await call<{ transaction?: { id?: string } }>(`/entries`, {
+        body: { ...entry, id },
+        key,
+      })
+      // A 200 without this entry is not the route's answer, so the draft waits.
+      if (answer.transaction?.id !== id) throw new ApiFailure(`UNREACHABLE`)
     },
   }
 }

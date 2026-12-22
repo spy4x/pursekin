@@ -162,6 +162,18 @@ describe(`tokenApi lists`, () => {
   })
 })
 
+describe(`tokenApi addEntry`, () => {
+  for (const answer of [{}, { transaction: {} }, { transaction: { id: `other` } }, 5]) {
+    it(`counts a 200 without the sent entry as no answer: ${JSON.stringify(answer)}`, async () => {
+      const { fetcher } = fakeFetch(json(200, answer))
+
+      await expect(tokenApi(CONNECTION, fetcher).addEntry(`e1`, ENTRY, `k1`)).rejects.toMatchObject(
+        { reason: `UNREACHABLE` },
+      )
+    })
+  }
+})
+
 describe(`tokenApi token`, () => {
   it(`sends the token in the Authorization header only and no cookie, on every call`, async () => {
     const { fetcher, sent } = fakeFetch(
@@ -169,7 +181,7 @@ describe(`tokenApi token`, () => {
       json(200, { status: `refused`, failure: `no-purchase` }),
       json(200, { accounts: [] }),
       json(200, { categories: [] }),
-      json(201, {}),
+      json(201, { transaction: { id: `e1` } }),
     )
     const api = tokenApi(CONNECTION, fetcher)
 

@@ -163,7 +163,7 @@ function fakes(
         })
       }
       if (path === "/entries" && server.refuseSave) return refusal(...server.refuseSave)
-      if (path === "/entries") return json(201, { transaction: {} })
+      if (path === "/entries") return json(201, { transaction: { id: body?.id } })
       return refusal(404, "NOT_FOUND")
     },
   })
@@ -656,6 +656,88 @@ describe("ClipperView with refused drafts", () => {
   })
 })
 
+describe("ClipperView summary and safety", () => {
+  it("says it saved when the last account and category cannot be kept", async () => {
+    fakes({ connection: CONNECTION, categoryId: "food" })
+    await popup()
+    const { storage } = (globalThis as unknown as { chrome: { storage: { local: Area } } }).chrome
+    storage.local.set = () => Promise.reject(new Error(`quota`))
+
+    await press("transaction-save")
+
+    expect(shown("clipper-saved")).not.toBeNull()
+  })
+
+  for (const other of [{ server: "https://other.example.com" }, { groupId: "other" }]) {
+    it(`offers no kept lists of another ${Object.keys(other)[0]}`, async () => {
+      const kept: Kept = { connection: CONNECTION }
+      fakes(kept, { ai: "AI_OFF" })
+      await popup()
+      Object.assign(kept.lists!, other)
+      network.online = false
+
+      await popup()
+
+      expect(shown("clipper-problem")).not.toBeNull()
+      expect(shown("transaction-save")).toBeNull()
+    })
+  }
+
+  it("disables Edit and Delete of a refused draft while a save runs", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+    const answer = Promise.withResolvers<void>()
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      wait: { path: "/entries", until: answer.promise },
+    })
+    await popup()
+    await act(() => find(`[data-e2e="transaction-save"]`).click())
+    await settle()
+
+    const disabled = ["edit", "delete"].map((action) =>
+      find<HTMLButtonElement>(`[data-e2e="clipper-draft-${action}"]`).disabled
+    )
+    answer.resolve()
+    await settle()
+
+    expect(disabled).toEqual([true, true])
+  })
+
+  it("keeps one live region from loading on, and says there what wasn't added", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+    const answer = Promise.withResolvers<void>()
+    fakes({ connection: CONNECTION }, { wait: { path: "/clips/read", until: answer.promise } })
+    await popup()
+    const region = find(`[data-e2e="clipper-summary"] [aria-live="polite"]`)
+    expect(document.querySelector(`[role="status"]`)).not.toBeNull()
+
+    answer.resolve()
+    await settle()
+
+    expect(region.isConnected).toBe(true)
+    expect(region.textContent).toContain("1 entry wasn't added")
+    // Above the screen's title.
+    expect(
+      region.compareDocumentPosition(find(`h1`)) & window.Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0)
+  })
+
+  it("moves focus to the Not added heading on See why", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+
+    await press("clipper-see-why")
+
+    expect(document.activeElement?.id).toBe("clipper-refused")
+  })
+
+  it("does not count the draft open in the form as not added", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+
+    await press("clipper-draft-edit")
+
+    expect(shown("clipper-summary")).toBe("")
+  })
+})
+
 /** Saves "Train ticket" offline, then reopens online where the server refuses it for `reason`. */
 async function refusedLater(reason: string): Promise<void> {
   await openOffline()
@@ -714,20 +796,26 @@ describe("ClipperView disconnecting with drafts waiting", () => {
     expect(kept.connection).toEqual(CONNECTION)
   })
 
-  it("disconnects and leaves storage it cannot read, which may hold drafts", async () => {
-    const kept: Kept = { connection: CONNECTION }
-    let deleted = 0
-    ports.deleteStore = () => Promise.resolve(void deleted++)
-    store.readOutbox = () => Promise.reject(new Error(`cannot open`))
-    fakes(kept, { ai: "AI_OFF" })
-    await popup()
-    expect(shown("transaction-save")).not.toBeNull()
+  for (
+    const [button, deletions] of [["clipper-drafts-keep", 0], ["clipper-drafts-delete", 1]] as const
+  ) {
+    it(`asks about storage it cannot read, then obeys ${button}`, async () => {
+      const kept: Kept = { connection: CONNECTION }
+      let deleted = 0
+      ports.deleteStore = () => Promise.resolve(void deleted++)
+      store.readOutbox = () => Promise.reject(new Error(`cannot open`))
+      fakes(kept, { ai: "AI_OFF" })
+      await popup()
 
-    await press("clipper-disconnect")
+      await press("clipper-disconnect")
+      expect(shown("clipper-leave")).toContain("couldn't be read")
+      expect(kept.connection).toEqual(CONNECTION)
+      await press(button)
 
-    expect(deleted).toBe(0)
-    expect(shown("clipper-connect")).not.toBeNull()
-  })
+      expect(deleted).toBe(deletions)
+      expect(shown("clipper-connect")).not.toBeNull()
+    })
+  }
 
   it("disconnects even when the empty storage cannot be deleted", async () => {
     ports.deleteStore = () => Promise.reject(new Error(`blocked`))

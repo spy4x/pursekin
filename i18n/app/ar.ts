@@ -4452,7 +4452,7 @@ export default {
   "Clipper.offline":
     "لا يوجد اتصال، لذلك يبدأ النموذج فارغًا. ما تحفظه يبقى على هذا الجهاز ويُرسل لاحقًا.",
   "Clipper.keptTitle": "محفوظة على هذا الجهاز",
-  "Clipper.kept": "ستُرسل في المرة القادمة التي يُفتح فيها Clipper مع وجود اتصال.",
+  "Clipper.kept": "ستُرسل عندما تفتح Clipper في المرة القادمة مع وجود اتصال.",
   "Clipper.notSaved": "تعذّر حفظ المعاملة على هذا الجهاز. أعد المحاولة.",
   "Clipper.waiting": {
     "zero": "لا معاملات في انتظار الإرسال",
@@ -4473,8 +4473,19 @@ export default {
   "Clipper.deleteDrafts": "حذفها",
   "Clipper.deleteFailed": "تعذّر حذفها. أعد المحاولة.",
   "Clipper.deleteTitle": "أتريد حذف هذه المعاملة؟",
-  "Clipper.deleteBody": "{memo}، {amount}: ستُحذف من هذا الجهاز، ولم تُضف قط إلى أسرتك.",
+  "Clipper.deleteBody": "{memo}، {amount}. سيؤدي هذا إلى حذفها من هذا الجهاز. لم تُضف قط إلى أسرتك.",
   "Clipper.deleteEntry": "حذف المعاملة",
   "Clipper.deleteCancel": "إلغاء",
   "Clipper.deleteEntryFailed": "تعذّر حذفها. أعد المحاولة.",
+  "Clipper.notAdded": {
+    "zero": "لم تتعذّر إضافة أي معاملة",
+    "one": "لم تُضف معاملة واحدة",
+    "two": "لم تُضف معاملتان",
+    "few": "لم تُضف {count} معاملات",
+    "many": "لم تُضف {count} معاملة",
+    "other": "لم تُضف {count} معاملة",
+  },
+  "Clipper.seeWhy": "اعرف السبب",
+  "Clipper.unreadTitle": "قد تكون هناك معاملات على هذا الجهاز",
+  "Clipper.unreadBody": "تعذّرت قراءتها. أبقها على هذا الجهاز أو احذفها.",
 } satisfies Catalog

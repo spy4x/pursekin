@@ -4039,7 +4039,7 @@ export default {
   "Clipper.offline":
     "Keine Verbindung, deshalb ist das Formular leer. Was du speicherst, bleibt auf diesem Gerät und wird später gesendet.",
   "Clipper.keptTitle": "Auf diesem Gerät gespeichert",
-  "Clipper.kept": "Wird gesendet, sobald der Clipper das nächste Mal mit Verbindung geöffnet ist.",
+  "Clipper.kept": "Wird gesendet, wenn du den Clipper das nächste Mal mit Verbindung öffnest.",
   "Clipper.notSaved":
     "Die Buchung konnte auf diesem Gerät nicht gespeichert werden. Versuch es noch einmal.",
   "Clipper.waiting": {
@@ -4059,8 +4059,16 @@ export default {
   "Clipper.deleteFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
   "Clipper.deleteTitle": "Diese Buchung löschen?",
   "Clipper.deleteBody":
-    "{memo}, {amount}: Die Buchung wird von diesem Gerät gelöscht und wurde nie zu deinem Haushalt hinzugefügt.",
+    "{memo}, {amount}. Damit wird die Buchung von diesem Gerät gelöscht. Sie wurde nie zu deinem Haushalt hinzugefügt.",
   "Clipper.deleteEntry": "Buchung löschen",
   "Clipper.deleteCancel": "Abbrechen",
   "Clipper.deleteEntryFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
+  "Clipper.notAdded": {
+    "one": "{count} Buchung wurde nicht hinzugefügt",
+    "other": "{count} Buchungen wurden nicht hinzugefügt",
+  },
+  "Clipper.seeWhy": "Warum?",
+  "Clipper.unreadTitle": "Auf diesem Gerät liegen vielleicht noch Buchungen",
+  "Clipper.unreadBody":
+    "Sie konnten nicht gelesen werden. Behalte sie auf diesem Gerät oder lösche sie.",
 } satisfies Catalog

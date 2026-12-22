@@ -70,19 +70,24 @@ Every Save is first written to a queue in the extension's IndexedDB, one per ser
 and then sent. The token is never written there.
 
 - **No connection.** The popup offers a blank entry from the account and category lists of its last
-  successful open. It needs one such open: before it, there is only the "can't open your household"
-  screen. Add transaction then says the entry is kept on this device.
+  successful open of the same server and household. It needs one such open: before it, there is only
+  the "can't open your household" screen. Add transaction then says the entry is kept on this device.
 - **When it is sent.** Only while the popup is open: each time it opens, and when the browser reports
   the connection is back. There is no background worker. Drafts go out in the order they were saved,
-  and the popup says how many wait. A draft sent twice is added once, by its id and key.
-- **What keeps it waiting.** No answer, a server error, a rate limit, or a refusal of the connection
-  (a revoked or read-only token, a lost role, a household that is gone). A server error on the same
-  draft three times in one opening counts as refused.
-- **A refused draft** (an archived account, a plan limit) is listed with the reason, with Edit, which
-  puts it back in the form, and Delete, which asks first. It does not hold back the drafts after it.
+  and the top of the popup says how many wait. A draft sent twice is added once, by its id and key.
+- **What keeps it waiting.** No answer, a server error, a rate limit, a success answer that does not
+  name the entry sent, or a refusal of the connection (a revoked or read-only token, a lost role, a
+  household that is gone). A server error on the same draft three times in one opening counts as
+  refused.
+- **A refused draft** (an archived account, a plan limit) is counted at the top of the popup, where
+  _See why_ goes to the _Not added_ list at the bottom. The list gives the reason, with Edit, which
+  puts the draft back in the form, and Delete, which asks first. Both wait while a Save runs. A
+  refused draft does not hold back the drafts after it. With it the device stores the server's
+  reason code, status and field codes, never the server's own error text.
 - **Disconnect with drafts on the device** asks. _Keep them_ leaves them, to be sent after the same
-  household is connected again. _Delete them_ removes the queue, for a shared computer. An expired
-  token is replaced this way: Disconnect, keep them, connect with the new token.
+  household is connected again. _Delete them_ removes the queue, for a shared computer. It asks the
+  same when the queue cannot be read, and says so. An expired token is replaced this way:
+  Disconnect, keep them, connect with the new token.
 
 ## Why the popup's calls are not blocked by CORS
 

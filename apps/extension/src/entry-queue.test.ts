@@ -44,7 +44,7 @@ function device(...answers: Answer[]) {
     }
     rows.set(body.id, body)
     if (answer === `lost`) throw new TypeError(`Failed to fetch`)
-    return await Promise.resolve(Response.json({ transaction: {} }, { status: 201 }))
+    return await Promise.resolve(Response.json({ transaction: { id: body.id } }, { status: 201 }))
   }) as typeof fetch
   const store = createMemoryOutboxStore<DraftPayload, { version: number }>()
   const ports: QueuePorts = {
@@ -305,11 +305,124 @@ describe(`entry queue`, () => {
 
     const destroyed = queue.destroy()
     expect(order).toEqual([])
-    answer.resolve(Response.json({ transaction: {} }))
+    const [{ entityId: id }] = await ports.store!.readOutbox()
+    answer.resolve(Response.json({ transaction: { id } }))
     await Promise.all([sending, destroyed])
 
     expect(order[0]).toBe(`deleted`)
     expect(await queue.reload()).toEqual([])
+  })
+
+  it(`deletes empty storage only, checking under the same lock as the deletion`, async () => {
+    const { ports, store } = device()
+    let deleted = 0
+    const queue = createEntryQueue(CONNECTION, {
+      ...ports,
+      deleteStore: () => Promise.resolve(void deleted++),
+    })
+    // Another Clipper holds the lock and is still writing its draft.
+    const writing = ports.lock!(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      await store.putEntry({ entityId: uuidV7(), status: `pending` } as never)
+    })
+
+    expect(await queue.destroyIfEmpty()).toBe(`waiting`)
+    await writing
+
+    expect(deleted).toBe(0)
+  })
+
+  it(`says it cannot read the storage, and deletes nothing`, async () => {
+    const { ports, store } = device()
+    let deleted = 0
+    store.readOutbox = () => Promise.reject(new Error(`cannot open`))
+    const queue = createEntryQueue(CONNECTION, {
+      ...ports,
+      deleteStore: () => Promise.resolve(void deleted++),
+    })
+
+    expect(await queue.destroyIfEmpty()).toBe(`unreadable`)
+    expect(deleted).toBe(0)
+  })
+
+  it(`refuses a save after the storage was deleted, writing nothing`, async () => {
+    const { open, store, sent } = device()
+    const queue = open()
+
+    expect(await queue.destroyIfEmpty()).toBe(`deleted`)
+
+    await expect(queue.save(uuidV7(), draft())).rejects.toThrow(`deleted`)
+    expect(await store.readOutbox()).toEqual([])
+    expect(sent).toEqual([])
+  })
+
+  it(`stays usable when the storage cannot be deleted`, async () => {
+    const { ports } = device()
+    const queue = createEntryQueue(CONNECTION, {
+      ...ports,
+      deleteStore: () => Promise.reject(new Error(`blocked`)),
+    })
+
+    await expect(queue.destroyIfEmpty()).rejects.toThrow(`blocked`)
+
+    expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `sent` })
+  })
+
+  it(`sends nothing for a reopened draft that another Clipper already corrected`, async () => {
+    const { rows, sent, network, open } = device([404, `ACCOUNT_NOT_FOUND`])
+    const [first, second] = [open(), open()]
+    const id = uuidV7()
+    network.online = false
+    await first.save(id, draft())
+    network.online = true
+    await first.flush()
+
+    expect(await first.save(id, draft(`Right`), true)).toEqual({ kind: `sent` })
+    expect(await second.save(id, draft(`Stale`), true)).toEqual({
+      kind: `refused`,
+      message: `Reason.ID_ALREADY_EXISTS`,
+    })
+
+    expect(sent.length).toBe(2)
+    expect(rows.get(id)).toMatchObject({ memo: `Right` })
+  })
+
+  it(`keeps a later refusal's reason and fields, never the server's text`, async () => {
+    const secret = `server free text`
+    const { ports, network, store } = device()
+    const refuse = (reason: string, fields?: unknown) =>
+      createEntryQueue(CONNECTION, {
+        ...ports,
+        fetcher: (() =>
+          Promise.resolve(
+            Response.json({ error: { code: `x`, message: secret, reason, fields } }, {
+              status: 402,
+            }),
+          )) as typeof fetch,
+      })
+    const later = async (queue: ReturnType<typeof refuse>) => {
+      network.online = false
+      await queue.save(uuidV7(), draft())
+      network.online = true
+      await queue.flush()
+      return (await store.readOutbox()).at(-1)!
+    }
+
+    const named = await later(
+      refuse(`PLAN_LIMIT_REACHED`, { memo: { code: `maxLength`, message: secret } }),
+    )
+    const unknown = await later(refuse(`SOMETHING_NEW`))
+
+    expect(refusalOf(named)).toEqual({
+      error: {
+        message: ``,
+        reason: `PLAN_LIMIT_REACHED`,
+        status: 402,
+        fields: { memo: { code: `maxLength` } },
+      },
+    })
+    expect(refusalOf(unknown)).toBe(`Code.bad_request`)
+    expect(JSON.stringify(await store.readOutbox())).not.toContain(secret)
   })
 })
 
@@ -318,14 +431,16 @@ describe(`tokenApi timeout`, () => {
     const signals: (AbortSignal | null | undefined)[] = []
     const fetcher = ((_url: string, init: RequestInit) => {
       signals.push(init.signal)
-      return Promise.resolve(Response.json({ accounts: [], categories: [], status: `read` }))
+      return Promise.resolve(
+        Response.json({ accounts: [], categories: [], status: `read`, transaction: { id: `e1` } }),
+      )
     }) as typeof fetch
     const api = tokenApi(CONNECTION, fetcher)
 
     await api.probe()
     await api.accounts()
     await api.categories()
-    await api.addEntry(uuidV7(), draft().fields, uuidV7())
+    await api.addEntry(`e1`, draft().fields, uuidV7())
     await api.read(`page`)
 
     expect(signals.map(Boolean)).toEqual([true, true, true, true, false])

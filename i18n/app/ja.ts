@@ -3698,7 +3698,7 @@ export default {
   "Clipper.offline":
     "接続がないため、フォームは空の状態で始まります。保存した内容はこの端末に残り、後で送信されます。",
   "Clipper.keptTitle": "この端末に保存しました",
-  "Clipper.kept": "次に接続のある状態で Clipper を開いたときに送信されます。",
+  "Clipper.kept": "次に接続がある状態で Clipper を開くと送信されます。",
   "Clipper.notSaved": "この端末に取引を保存できませんでした。もう一度お試しください。",
   "Clipper.waiting": { "other": "送信待ちの取引が {count} 件あります" },
   "Clipper.refusedTitle": "追加できなかった取引",
@@ -3714,8 +3714,12 @@ export default {
   "Clipper.deleteFailed": "削除できませんでした。もう一度お試しください。",
   "Clipper.deleteTitle": "この取引を削除しますか？",
   "Clipper.deleteBody":
-    "{memo}、{amount}：この端末から削除されます。世帯には一度も追加されていません。",
+    "{memo}、{amount}。この端末から削除します。世帯には一度も追加されていません。",
   "Clipper.deleteEntry": "取引を削除",
   "Clipper.deleteCancel": "キャンセル",
   "Clipper.deleteEntryFailed": "削除できませんでした。もう一度お試しください。",
+  "Clipper.notAdded": { "other": "{count} 件の取引を追加できませんでした" },
+  "Clipper.seeWhy": "理由を見る",
+  "Clipper.unreadTitle": "この端末に取引が残っている可能性があります",
+  "Clipper.unreadBody": "読み込めませんでした。この端末に残すか、削除してください。",
 } satisfies Catalog

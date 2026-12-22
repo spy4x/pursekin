@@ -15,7 +15,7 @@ import {
   type SendFailure,
 } from "@spy4x/realtime/outbox"
 import { createIndexedDbOutboxStore } from "@spy4x/realtime/outbox-indexeddb"
-import type { Message } from "@ui/message.ts"
+import { type ErrorAnswer, known, type Message } from "@ui/message.ts"
 import type { TransactionEditorValue } from "@ui/transaction-editor-screen.tsx"
 import { ApiFailure, type Connection, type EntryFields, tokenApi } from "./api.ts"
 
@@ -71,6 +71,25 @@ function refusal(failure: ApiFailure): Message {
   return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
 }
 
+/**
+ * What a later refusal leaves on the device: enough to translate it, never the server's own text.
+ * One the catalog cannot name gets the general sentence.
+ */
+function stored({ reason, status, fields }: ErrorAnswer): Message {
+  const codes = Object.entries(fields ?? {})
+  if (!codes.length && !known(`Reason.${reason}`)) return `Code.bad_request`
+  return {
+    error: {
+      message: ``,
+      reason,
+      status,
+      fields: Object.fromEntries(
+        codes.map(([path, { code, values }]) => [path, { code, values }]),
+      ),
+    },
+  }
+}
+
 /** Why a refused draft was refused, from what {@link classify} stored as its conflict's message. */
 export function refusalOf(draft: Draft): Message {
   try {
@@ -89,7 +108,7 @@ function classify(error: unknown): SendFailure {
     CONNECTION_REFUSALS.includes(failure.reason)
   ) return { kind: `unreachable` }
   if (status >= 500) return { kind: `unreachable`, serverError: true }
-  return { kind: `rejected`, message: JSON.stringify(refusal(failure)) }
+  return { kind: `rejected`, message: JSON.stringify(stored(failure.answer)) }
 }
 
 /** The queue of `connection`'s household. */
@@ -101,9 +120,21 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
   let destroyed = false
   let blocked: Message | null = null
 
+  // A deleted queue is neither read nor written again, which would create it anew.
+  const gone = () => Promise.reject(new Error(`The queue was deleted`))
+  const guarded: OutboxStore<DraftPayload, Server> = {
+    readOutbox: () => destroyed ? Promise.resolve([]) : store.readOutbox(),
+    putEntry: (entry) => destroyed ? gone() : store.putEntry(entry),
+    removeEntry: (seq) => destroyed ? gone() : store.removeEntry(seq),
+  }
+  /** Deletes the storage; call it under the lock. */
+  async function erase(): Promise<void> {
+    await (ports.deleteStore ?? (() => deleteDatabase(name)))()
+    destroyed = true
+  }
+
   const outbox = createOutbox<DraftPayload, Server>({
-    // A deleted queue is not opened again, which would create it anew.
-    store: { ...store, readOutbox: () => destroyed ? Promise.resolve([]) : store.readOutbox() },
+    store: guarded,
     lock,
     canSend: ports.canSend ?? (() => navigator.onLine !== false),
     async send({ entityId, payload }, key) {
@@ -131,13 +162,15 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
     flush: outbox.flush,
 
     /**
-     * Saves the draft `id`, a new one or a refused one opened again. Rejects when this device
-     * cannot store it.
+     * Saves the draft `id`, a new one or, with `reopened`, a refused one opened again. Rejects when
+     * this device cannot store it.
      */
-    async save(id: string, payload: DraftPayload): Promise<SaveOutcome> {
+    async save(id: string, payload: DraftPayload, reopened = false): Promise<SaveOutcome> {
       const refused = (await outbox.reload()).some((draft) =>
         draft.entityId === id && draft.status === `conflict`
       )
+      // Another Clipper corrected or deleted it, so what this form holds is stale.
+      if (reopened && !refused) return { kind: `refused`, message: `Reason.ID_ALREADY_EXISTS` }
       blocked = null
       const outcome = await outbox.submit(
         refused
@@ -160,9 +193,20 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
 
     /** Deletes the queue's storage, drafts included, once no send is in flight. */
     destroy(): Promise<void> {
+      return lock(erase)
+    },
+
+    /**
+     * Deletes the queue's storage only when it holds no draft, checked and deleted under one lock.
+     * Storage that cannot be read may hold drafts, so it stays.
+     */
+    destroyIfEmpty(): Promise<`deleted` | `waiting` | `unreadable`> {
       return lock(async () => {
-        await (ports.deleteStore ?? (() => deleteDatabase(name)))()
-        destroyed = true
+        const drafts = await guarded.readOutbox().catch(() => null)
+        if (!drafts) return `unreadable`
+        if (drafts.length) return `waiting`
+        await erase()
+        return `deleted`
       })
     },
   }

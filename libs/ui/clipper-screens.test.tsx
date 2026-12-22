@@ -18,6 +18,7 @@ import {
   ClipperFooter,
   ClipperProblemScreen,
   ClipperSavedScreen,
+  ClipperSummary,
 } from "./clipper-screens.tsx"
 
 const window = new Window({ url: "chrome-extension://clipper/popup.html" })
@@ -197,7 +198,7 @@ describe("ClipperDrafts", () => {
   }]
   const drafts = (
     props: Partial<ClipperDraftsProps> = {},
-  ) => <ClipperDrafts pending={0} refused={[]} onDelete={() => {}} {...props} />
+  ) => <ClipperDrafts refused={[]} onDelete={() => {}} {...props} />
 
   it("draws nothing with no drafts", async () => {
     await mount(drafts())
@@ -213,17 +214,19 @@ describe("ClipperDrafts", () => {
     expect(document.querySelector(`[data-e2e="clipper-draft-edit"]`)).toBeNull()
     expect(document.querySelector(`[data-e2e="clipper-draft-delete"]`)).not.toBeNull()
   })
+})
 
-  it("announces the count and a first refusal in one region that was there before", async () => {
-    await mount(drafts())
+describe("ClipperSummary", () => {
+  it("announces both counts in one region that was there before", async () => {
+    await mount(<ClipperSummary pending={0} refused={0} onSeeWhy={() => {}} />)
     const region = find(`[aria-live="polite"]`)
+    expect(document.body.textContent).toBe("")
 
-    await mount(drafts({ pending: 2, refused, onEdit: () => {} }))
+    await mount(<ClipperSummary pending={2} refused={2} onSeeWhy={() => {}} />)
 
     expect(region.isConnected).toBe(true)
     expect(region.textContent).toContain("2 entries waiting to be sent")
-    expect(region.textContent).toContain("Not added")
-    expect(region.textContent).toContain("Entry without a note")
+    expect(region.textContent).toContain("2 entries weren't added")
     expect(region.querySelectorAll("button").length).toBe(0)
     expect(region.querySelectorAll(`[aria-live], [role="status"], [role="alert"]`).length).toBe(0)
     expect(document.querySelectorAll(`[aria-live]`).length).toBe(1)
