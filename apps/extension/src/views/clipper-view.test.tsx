@@ -8,7 +8,7 @@ import { Window } from "happy-dom"
 import { render } from "preact"
 import { act } from "preact/test-utils"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
-import { CategoryKind } from "@domain/categories"
+import { fakes, GROUP, network, PAGE, type Sent } from "./clipper-view.fakes.ts"
 import { ENGLISH } from "@ui/i18n-testing.ts"
 import { createMemoryOutboxStore, createPromiseLock } from "@spy4x/realtime/outbox"
 import type { Kept } from "../browser.ts"
@@ -41,12 +41,11 @@ afterAll(async () => {
 
 let root: HTMLElement | null = null
 
-/** This device's queue storage, new for each test; `network.online` is the browser's flag. */
-let network = { online: true }
+/** This device's queue storage, new for each test. */
 let ports: QueuePorts
 let store: ReturnType<typeof createMemoryOutboxStore<DraftPayload, { version: number }>>
 beforeEach(() => {
-  network = { online: true }
+  network.online = true
   store = createMemoryOutboxStore()
   ports = {
     store,
@@ -66,109 +65,10 @@ afterEach(async () => {
 
 const SERVER = "https://app.pursekin.com"
 const TOKEN = "tpl_secret-token-0000"
-const GROUP = "01890a5d-ac96-774b-bcce-b302099a8057"
 const CONNECTION = { server: SERVER, token: TOKEN, groupId: GROUP }
-const PAGE = "Order confirmed. Bookshop. Total: $12.50"
-const DRAFT = {
-  merchant: "Bookshop",
-  total: 1250,
-  currency: "USD",
-  date: "2026-12-20",
-  items: [],
-  repeat: null,
-}
 
 /** The part of `chrome.storage.local` a test replaces. */
 type Area = { set: (items: Kept) => Promise<void> }
-
-interface Sent {
-  method: string
-  path: string
-  body: Record<string, unknown> | null
-}
-
-/**
- * A fake `chrome` over `store`, counting the page reads, and a fake server: `ai` answers the blank
- * read (`AI_OFF`, `AI_UNAVAILABLE`, or anything else for on), `refuse` refuses the AI check, and
- * `wait` holds the answers of one path until its promise resolves.
- */
-function fakes(
-  store: Kept,
-  server: {
-    ai?: string
-    refuse?: string
-    /** Refuses each save with this status and reason. */
-    refuseSave?: [number, string]
-    wait?: { path: string; until: Promise<void> }
-  } = {},
-) {
-  const pageReads: number[] = []
-  const tabs: string[] = []
-  const sent: Sent[] = []
-  Object.assign(globalThis, {
-    chrome: {
-      storage: {
-        local: {
-          get: () => Promise.resolve(structuredClone(store)),
-          set: (items: Kept) => Promise.resolve(void Object.assign(store, items)),
-          clear: () =>
-            Promise.resolve(
-              void Object.keys(store).forEach((key) => delete store[key as keyof Kept]),
-            ),
-        },
-      },
-      tabs: {
-        query: () => Promise.resolve([{ id: 7 }]),
-        create: ({ url }: { url: string }) => Promise.resolve(void tabs.push(url)),
-      },
-      scripting: {
-        executeScript: ({ target }: { target: { tabId: number } }) => {
-          pageReads.push(target.tabId)
-          return Promise.resolve([{ result: PAGE }])
-        },
-      },
-      permissions: { request: () => Promise.resolve(true) },
-    },
-    fetch: async (url: string, init: RequestInit) => {
-      const path = new URL(url).pathname.replace(`/api/v1/groups/${GROUP}`, "")
-      const body = init.body ? JSON.parse(String(init.body)) : null
-      if (!network.online) throw new TypeError(`Failed to fetch`)
-      sent.push({ method: init.method ?? "GET", path, body })
-      if (server.wait?.path === path) await server.wait.until
-      const json = (status: number, data: unknown) =>
-        Promise.resolve(new Response(JSON.stringify(data), { status }))
-      const refusal = (status: number, reason: string) =>
-        json(status, { error: { code: "x", message: "m", reason, requestId: "r" } })
-      if (path === "/clips/read" && body?.text === "") {
-        if (server.refuse) return refusal(403, server.refuse)
-        if (server.ai) return refusal(403, server.ai)
-        return json(200, { status: "refused", failure: { code: "empty-text" } })
-      }
-      if (path === "/clips/read") return json(200, { status: "read", draft: DRAFT })
-      if (path === "/accounts") {
-        if (server.refuse === "TOKEN_SCOPE") return json(200, { accounts: [] })
-        return json(200, {
-          accounts: [{ id: "card", name: "Card", currency: "USD", archivedAt: null }],
-        })
-      }
-      if (path === "/categories") {
-        return json(200, {
-          categories: [{
-            id: "food",
-            name: "Food",
-            kind: CategoryKind.EXPENSE,
-            parentId: null,
-            archivedAt: null,
-          }],
-        })
-      }
-      if (path === "/entries" && server.refuseSave) return refusal(...server.refuseSave)
-      if (path === "/entries") return json(201, { transaction: { id: body?.id } })
-      return refusal(404, "NOT_FOUND")
-    },
-  })
-  return { pageReads, tabs, sent }
-}
 
 /** Renders the popup and lets every call it starts settle. */
 async function popup(): Promise<void> {
