@@ -4036,4 +4036,25 @@ export default {
   "Clipper.open": "In Pursekin öffnen",
   "Clipper.connectedTo": "Verbunden mit {host}",
   "Clipper.disconnect": "Trennen",
+  "Clipper.offline":
+    "Keine Verbindung, deshalb wurde die Seite nicht gelesen. Was du speicherst, bleibt auf diesem Gerät und wird später gesendet.",
+  "Clipper.keptTitle": "Auf diesem Gerät gespeichert",
+  "Clipper.kept": "Wird gesendet, sobald der Clipper das nächste Mal mit Verbindung geöffnet ist.",
+  "Clipper.notSaved":
+    "Die Buchung konnte auf diesem Gerät nicht gespeichert werden. Versuch es noch einmal.",
+  "Clipper.waiting": {
+    "one": "{count} Buchung wartet auf den Versand",
+    "other": "{count} Buchungen warten auf den Versand",
+  },
+  "Clipper.refusedTitle": "Nicht hinzugefügt",
+  "Clipper.noMemo": "Buchung ohne Notiz",
+  "Clipper.edit": "Bearbeiten",
+  "Clipper.delete": "Löschen",
+  "Clipper.leaveTitle": "Auf diesem Gerät liegen noch Buchungen",
+  "Clipper.leaveBody":
+    "Sie sind noch nicht in deinem Haushalt. Wenn du sie behältst, verbinde denselben Haushalt erneut, um sie zu senden.",
+  "Clipper.leaveClose": "Verbunden bleiben",
+  "Clipper.keepDrafts": "Behalten",
+  "Clipper.deleteDrafts": "Löschen",
+  "Clipper.deleteFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
 } satisfies Catalog

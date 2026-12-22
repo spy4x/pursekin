@@ -3,14 +3,16 @@
  * what reaches the server before Save, what is kept on connect, and the saved entry.
  */
 import { expect } from "@std/expect"
-import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render } from "preact"
 import { act } from "preact/test-utils"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
 import { CategoryKind } from "@domain/categories"
 import { ENGLISH } from "@ui/i18n-testing.ts"
+import { createMemoryOutboxStore, createPromiseLock } from "@spy4x/realtime/outbox"
 import type { Kept } from "../browser.ts"
+import type { DraftPayload, QueuePorts } from "../entry-queue.ts"
 import { ClipperView } from "./clipper-view.tsx"
 
 const window = new Window({ url: "http://clipper.localhost/popup.html" })
@@ -38,6 +40,23 @@ afterAll(async () => {
 })
 
 let root: HTMLElement | null = null
+
+/** This device's queue storage, new for each test; `network.online` is the browser's flag. */
+let network = { online: true }
+let ports: QueuePorts
+let store: ReturnType<typeof createMemoryOutboxStore<DraftPayload, { version: number }>>
+beforeEach(() => {
+  network = { online: true }
+  store = createMemoryOutboxStore()
+  ports = {
+    store,
+    lock: createPromiseLock(),
+    canSend: () => network.online,
+    deleteStore: async () => {
+      for (const draft of await store.readOutbox()) await store.removeEntry(draft.seq!)
+    },
+  }
+})
 
 afterEach(async () => {
   if (root) await act(() => render(null, root!))
@@ -72,7 +91,13 @@ interface Sent {
  */
 function fakes(
   store: Kept,
-  server: { ai?: string; refuse?: string; wait?: { path: string; until: Promise<void> } } = {},
+  server: {
+    ai?: string
+    refuse?: string
+    /** Refuses each save with this status and reason. */
+    refuseSave?: [number, string]
+    wait?: { path: string; until: Promise<void> }
+  } = {},
 ) {
   const pageReads: number[] = []
   const tabs: string[] = []
@@ -104,6 +129,7 @@ function fakes(
     fetch: async (url: string, init: RequestInit) => {
       const path = new URL(url).pathname.replace(`/api/v1/groups/${GROUP}`, "")
       const body = init.body ? JSON.parse(String(init.body)) : null
+      if (!network.online) throw new TypeError(`Failed to fetch`)
       sent.push({ method: init.method ?? "GET", path, body })
       if (server.wait?.path === path) await server.wait.until
       const json = (status: number, data: unknown) =>
@@ -133,6 +159,7 @@ function fakes(
           }],
         })
       }
+      if (path === "/entries" && server.refuseSave) return refusal(...server.refuseSave)
       if (path === "/entries") return json(201, { transaction: {} })
       return refusal(404, "NOT_FOUND")
     },
@@ -142,12 +169,14 @@ function fakes(
 
 /** Renders the popup and lets every call it starts settle. */
 async function popup(): Promise<void> {
+  if (root) await act(() => render(null, root!))
+  root?.remove()
   root = document.createElement("div")
   document.body.append(root)
   await act(() =>
     render(
       <I18nContext.Provider value={ENGLISH}>
-        <ClipperView />
+        <ClipperView queuePorts={ports} />
       </I18nContext.Provider>,
       root!,
     )
@@ -339,4 +368,158 @@ describe("ClipperView when the kept connection fails", () => {
     expect(find(`[data-e2e="clipper-problem"]`).textContent).toContain("revoked")
     expect(document.querySelector(`[data-e2e="clipper-retry"]`)).toBeNull()
   })
+})
+
+/** The text of an element, `null` when absent: a failed assertion never prints a DOM node. */
+const shown = (name: string) => document.querySelector(`[data-e2e="${name}"]`)?.textContent ?? null
+const press = async (name: string) => {
+  await act(() => find(`[data-e2e="${name}"]`).click())
+  await settle()
+}
+const saves = (sent: Sent[]) => sent.filter((call) => call.path === "/entries")
+
+/** Opens once with a connection, so the lists are kept, then again without one. */
+async function openOffline(kept: Kept = { connection: CONNECTION, categoryId: "food" }) {
+  const server = fakes(kept, { ai: "AI_OFF" })
+  await popup()
+  network.online = false
+  await popup()
+  return server
+}
+
+/** Saves the form with `amount`, offline. */
+async function saveOffline(amount: string): Promise<void> {
+  await type(`#transaction-amount`, amount)
+  await press("transaction-save")
+}
+
+describe("ClipperView without a connection", () => {
+  it("offers a blank entry from the kept lists without reading the page", async () => {
+    const { pageReads } = fakes({ connection: CONNECTION })
+    await popup()
+    network.online = false
+
+    await popup()
+
+    expect(pageReads).toEqual([7])
+    expect(find(`[data-e2e="clipper-notice"]`).textContent).toContain("No connection")
+    expect(find<HTMLInputElement>(`#transaction-amount`).value).toBe("")
+  })
+
+  it("says it cannot reach the server when no lists were kept", async () => {
+    fakes({ connection: CONNECTION })
+    network.online = false
+
+    await popup()
+
+    expect(shown("clipper-problem")).not.toBeNull()
+  })
+
+  it("keeps a saved draft, counts it, and says saved once the connection is back", async () => {
+    const { sent } = await openOffline()
+
+    await saveOffline("5")
+
+    expect(shown("clipper-kept")).not.toBeNull()
+    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
+    network.online = true
+    await act(() => void globalThis.dispatchEvent(new Event("online")))
+    await settle()
+
+    expect(shown("clipper-saved")).not.toBeNull()
+    expect(shown("clipper-waiting")).toBeNull()
+    expect(saves(sent).length).toBe(1)
+  })
+
+  it("sends a waiting draft when the popup is opened again", async () => {
+    const { sent } = await openOffline()
+    await saveOffline("5")
+    await popup()
+    await saveOffline("6")
+    expect(shown("clipper-waiting")).toBe("2 entries waiting to be sent")
+    network.online = true
+
+    await popup()
+
+    expect(saves(sent).map((call) => call.body?.amount)).toEqual([500, 600])
+    expect(shown("clipper-waiting")).toBeNull()
+  })
+
+  it("stops listening for the connection once closed", async () => {
+    const { sent } = await openOffline()
+    await saveOffline("5")
+    await act(() => render(null, root!))
+    network.online = true
+
+    globalThis.dispatchEvent(new Event("online"))
+    await settle()
+
+    expect(saves(sent)).toEqual([])
+  })
+
+  it("says the entry is not saved, never kept, when the device's storage fails", async () => {
+    store.putEntry = () => Promise.reject(new Error(`full`))
+    await openOffline()
+
+    await saveOffline("5")
+
+    expect(shown("clipper-kept")).toBeNull()
+    expect(document.body.textContent).toContain("couldn't be saved on this device")
+  })
+})
+
+describe("ClipperView with refused drafts", () => {
+  it("shows why a connection refusal keeps the draft waiting", async () => {
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      refuseSave: [403, "ROLE_INSUFFICIENT"],
+    })
+    await popup()
+
+    await press("transaction-save")
+
+    expect(shown("clipper-problem")).toContain("role")
+    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
+  })
+
+  it("lists a draft refused later, reopens it on Edit and drops it on Delete", async () => {
+    await openOffline()
+    await type(`[data-e2e="transaction-memo"]`, "Train ticket")
+    await saveOffline("5")
+    fakes({ connection: CONNECTION }, { refuseSave: [404, "ACCOUNT_NOT_FOUND"] })
+    network.online = true
+    await popup()
+
+    const listed = find(`[data-e2e="clipper-refused"]`).textContent!
+    expect(listed).toContain("Train ticket")
+    expect(listed).toContain("5.00")
+    expect(listed).toContain("account")
+    await press("clipper-draft-edit")
+    expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("Train ticket")
+    await press("transaction-save")
+    expect(shown("transaction-save")).not.toBeNull()
+    await press("clipper-draft-delete")
+
+    expect(shown("clipper-refused")).toBeNull()
+    expect(await store.readOutbox()).toEqual([])
+  })
+})
+
+describe("ClipperView disconnecting with drafts waiting", () => {
+  for (
+    const [button, left] of [["clipper-drafts-keep", 1], ["clipper-drafts-delete", 0]] as const
+  ) {
+    it(`leaves ${left} drafts on the device with ${button}`, async () => {
+      const kept: Kept = { connection: CONNECTION, categoryId: "food" }
+      await openOffline(kept)
+      await saveOffline("5")
+
+      await press("clipper-disconnect")
+      expect(kept.connection).toEqual(CONNECTION)
+      await press(button)
+
+      expect(kept).toEqual({})
+      expect((await store.readOutbox()).length).toBe(left)
+      expect(shown("clipper-connect")).not.toBeNull()
+    })
+  }
 })

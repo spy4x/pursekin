@@ -1,6 +1,6 @@
 /**
  * The Clipper's client of the token API (docs/token-api.md): the AI probe, the purchase read, the
- * accounts and categories, and the entry's save. Web standards only, with `fetch` injected so the
+ * accounts and categories, and the entry's add. Web standards only, with `fetch` injected so the
  * tests need no network. The token travels in the `Authorization` header and nowhere else: never
  * in an address, a body or an error.
  *
@@ -8,7 +8,6 @@
  */
 
 import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
-import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { CategoryKind } from "@domain/categories"
 import type { TransactionKind } from "@domain/transactions"
 import type { ErrorAnswer } from "@ui/message.ts"
@@ -52,11 +51,17 @@ export class ApiFailure extends Error {
   }
 }
 
+/** How long a call may take before it counts as unreachable; a page read waits for the AI. */
+const TIMEOUT_MS = 15_000
+
 /** The token API of one household, called with `fetcher`. */
 export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) {
   const base = `${connection.server}/api/v1/groups/${connection.groupId}`
 
-  async function call<T>(path: string, init: { body?: unknown; key?: string } = {}): Promise<T> {
+  async function call<T>(
+    path: string,
+    init: { body?: unknown; key?: string; timeout?: false } = {},
+  ): Promise<T> {
     const headers: Record<string, string> = { authorization: `Bearer ${connection.token}` }
     if (init.body !== undefined) headers[`content-type`] = `application/json`
     if (init.key) headers[`idempotency-key`] = init.key
@@ -66,13 +71,15 @@ export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) 
         method: init.body === undefined ? `GET` : `POST`,
         headers,
         credentials: `omit`,
+        signal: init.timeout === false ? undefined : AbortSignal.timeout(TIMEOUT_MS),
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
       })
     } catch (_error) {
       throw new ApiFailure(`UNREACHABLE`)
     }
     const answer = await response.json().catch(() => null)
-    if (response.ok) return answer as T
+    // A page that is not the API's, such as a hotel's sign-in, is no answer.
+    if (response.ok && answer !== null) return answer as T
     const error = answer?.error
     if (typeof error?.reason !== `string`) throw new ApiFailure(`UNREACHABLE`)
     const { message, code, reason, fields } = error
@@ -99,7 +106,7 @@ export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) 
 
     /** The draft the server's AI read from `text`, or `null` when it read no purchase. */
     async read(text: string): Promise<PurchaseDraft | null> {
-      const answer = await call<ReadAnswer>(`/clips/read`, { body: { text } })
+      const answer = await call<ReadAnswer>(`/clips/read`, { body: { text }, timeout: false })
       return answer.status === `read` ? answer.draft : null
     },
 
@@ -137,20 +144,11 @@ export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) 
     },
 
     /**
-     * The save of one draft. Its entry id and `Idempotency-Key` are made once, here, so a retry
-     * after a failure or a timeout sends both again and the server adds one entry. A second call
-     * while one is in flight shares it. Resolves the entry's id.
+     * Adds one expense or income under `id`, with `key` as its `Idempotency-Key`: the same pair
+     * again adds nothing.
      */
-    entrySave(): (entry: EntryFields) => Promise<string> {
-      const id = uuidV7()
-      const key = uuidV7()
-      let inFlight: Promise<string> | null = null
-      return (entry) => {
-        inFlight ??= call(`/entries`, { body: { ...entry, id }, key })
-          .then(() => id)
-          .finally(() => inFlight = null)
-        return inFlight
-      }
+    async addEntry(id: string, entry: EntryFields, key: string): Promise<void> {
+      await call(`/entries`, { body: { ...entry, id }, key })
     },
   }
 }

@@ -1,11 +1,10 @@
 /**
  * The Clipper's client of the token API, against a fake `fetch`: what each answer of the probe
- * means, a retried save that repeats its id and key, and a token that travels only in the
+ * means and a token that travels only in the
  * `Authorization` header.
  */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { isUuid } from "@spy4x/platform/universal/uuid"
 import { ApiFailure, type Connection, tokenApi } from "./api.ts"
 
 const CONNECTION: Connection = {
@@ -163,47 +162,6 @@ describe(`tokenApi lists`, () => {
   })
 })
 
-describe(`tokenApi entrySave`, () => {
-  it(`sends the same id and Idempotency-Key when a failed save is retried`, async () => {
-    const created = json(201, { transaction: { id: `x` } })
-    const { fetcher, sent } = fakeFetch(new TypeError(`Failed to fetch`), created)
-    const save = tokenApi(CONNECTION, fetcher).entrySave()
-
-    await expect(save(ENTRY)).rejects.toBeInstanceOf(ApiFailure)
-    await save(ENTRY)
-
-    const [first, retry] = sent.map((request) => ({
-      id: JSON.parse(request.body).id,
-      key: request.headers[`idempotency-key`],
-    }))
-    expect(isUuid(first.id) && isUuid(first.key)).toBe(true)
-    expect(first.id).not.toBe(first.key)
-    expect(retry).toEqual(first)
-    expect(JSON.parse(sent[1].body)).toEqual({ ...ENTRY, id: first.id })
-  })
-
-  it(`sends one request for a second press while the first is in flight`, async () => {
-    const { fetcher, sent } = fakeFetch(json(201, { transaction: { id: `x` } }))
-    const save = tokenApi(CONNECTION, fetcher).entrySave()
-
-    const [first, second] = await Promise.all([save(ENTRY), save(ENTRY)])
-
-    expect(sent.length).toBe(1)
-    expect(second).toBe(first)
-  })
-
-  it(`gives each draft its own id and key`, async () => {
-    const { fetcher, sent } = fakeFetch(json(201, {}), json(201, {}))
-    const api = tokenApi(CONNECTION, fetcher)
-
-    await api.entrySave()(ENTRY)
-    await api.entrySave()(ENTRY)
-
-    expect(JSON.parse(sent[0].body).id).not.toBe(JSON.parse(sent[1].body).id)
-    expect(sent[0].headers[`idempotency-key`]).not.toBe(sent[1].headers[`idempotency-key`])
-  })
-})
-
 describe(`tokenApi token`, () => {
   it(`sends the token in the Authorization header only and no cookie, on every call`, async () => {
     const { fetcher, sent } = fakeFetch(
@@ -219,7 +177,7 @@ describe(`tokenApi token`, () => {
     await api.read(`page`)
     await api.accounts()
     await api.categories()
-    await api.entrySave()(ENTRY)
+    await api.addEntry(`e1`, ENTRY, `k1`)
 
     expect(sent.length).toBe(5)
     for (const request of sent) {

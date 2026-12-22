@@ -1,8 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { CategoryKind } from "@domain/categories"
-import { ApiFailure } from "./api.ts"
-import { draftValue, entryFields, refusalErrors } from "./entry-form.ts"
+import { draftValue, entryFields } from "./entry-form.ts"
 
 const ACCOUNTS = [
   { id: `old`, name: `Old card`, currency: `USD`, archived: true },
@@ -130,16 +129,5 @@ describe(`entryFields`, () => {
       { categoryId: `food`, amount: 1000 },
       { categoryId: `food`, amount: 250 },
     ])
-  })
-})
-
-describe(`refusalErrors`, () => {
-  it(`shows a refusal above the form, and an unreachable server in words`, () => {
-    const answer = { message: `m`, status: 403, reason: `ROLE_INSUFFICIENT` }
-
-    expect(refusalErrors(new ApiFailure(`ROLE_INSUFFICIENT`, answer)).form).toEqual({
-      error: answer,
-    })
-    expect(refusalErrors(new ApiFailure(`UNREACHABLE`)).form).toBe(`Clipper.unreachable`)
   })
 })

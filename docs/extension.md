@@ -37,13 +37,14 @@ Connect checks all three with one call, a purchase read of empty text (`clips/re
 `{"text":""}`). No AI provider sees it. A refusal names the field to fix: a token that is wrong,
 revoked or expired, a token that can only read, a token for another household, or a household that
 does not exist. Only a connection that worked is kept, in `chrome.storage.local`, never in `sync`
-storage. Disconnect deletes it. It is at the bottom of every screen except the connect and loading
-screens, and cannot be pressed while an entry is being saved.
+storage. Disconnect deletes it, with everything else kept there. It is at the bottom of every screen
+except the connect and loading screens, and cannot be pressed while an entry is being saved. While
+drafts are still on the device, it first asks what to do with them (below).
 
 ## What leaves the browser
 
-The popup does nothing until it is opened. Each time it opens, it sends to the connected server
-only:
+The popup does nothing until it is opened. Each time it opens, it sends the drafts that wait (below)
+and, to the same server, only:
 
 1. The same empty-text read, which says whether the household's AI is on.
 2. The list of accounts and the list of categories, for the form.
@@ -62,6 +63,26 @@ per entry. A retry after a lost answer sends the same pair, so it never adds the
 
 The token stays in the extension's own storage and in the `Authorization` header of these calls.
 It is never in an address, a message on screen or a log.
+
+## Saving without a connection
+
+Every Save is first written to a queue in the extension's IndexedDB, one per server and household,
+and then sent. The token is never written there.
+
+- **No connection.** The popup offers a blank entry from the account and category lists of its last
+  successful open, without reading the page. It needs one such open: before it, there is only the
+  "can't open your household" screen. Add transaction then says the entry is kept on this device.
+- **When it is sent.** Only while the popup is open: each time it opens, and when the browser reports
+  the connection is back. There is no background worker. Drafts go out in the order they were saved,
+  and the popup says how many wait. A draft sent twice is added once, by its id and key.
+- **What keeps it waiting.** No answer, a server error, a rate limit, or a refusal of the connection
+  (a revoked or read-only token, a lost role, a household that is gone). A server error on the same
+  draft three times in one opening counts as refused.
+- **A refused draft** (an archived account, a plan limit) is listed with the reason, with Edit, which
+  puts it back in the form, and Delete. It does not hold back the drafts after it.
+- **Disconnect with drafts on the device** asks. _Keep them_ leaves them, to be sent after the same
+  household is connected again. _Delete them_ removes the queue, for a shared computer. An expired
+  token is replaced this way: Disconnect, keep them, connect with the new token.
 
 ## Why the popup's calls are not blocked by CORS
 

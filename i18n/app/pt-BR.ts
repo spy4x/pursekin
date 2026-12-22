@@ -4135,4 +4135,25 @@ export default {
   "Clipper.open": "Abrir no Pursekin",
   "Clipper.connectedTo": "Conectado a {host}",
   "Clipper.disconnect": "Desconectar",
+  "Clipper.offline":
+    "Sem conexão, por isso a página não foi lida. O que você salvar fica neste dispositivo e é enviado depois.",
+  "Clipper.keptTitle": "Salvo neste dispositivo",
+  "Clipper.kept": "Será enviado na próxima vez que o Clipper estiver aberto com conexão.",
+  "Clipper.notSaved": "Não foi possível salvar o lançamento neste dispositivo. Tente de novo.",
+  "Clipper.waiting": {
+    "one": "{count} lançamento aguardando envio",
+    "many": "{count} de lançamentos aguardando envio",
+    "other": "{count} lançamentos aguardando envio",
+  },
+  "Clipper.refusedTitle": "Não adicionados",
+  "Clipper.noMemo": "Lançamento sem observação",
+  "Clipper.edit": "Editar",
+  "Clipper.delete": "Excluir",
+  "Clipper.leaveTitle": "Ainda há lançamentos neste dispositivo",
+  "Clipper.leaveBody":
+    "Eles ainda não estão na sua família. Se mantiver, conecte a mesma família de novo para enviá-los.",
+  "Clipper.leaveClose": "Continuar conectado",
+  "Clipper.keepDrafts": "Manter",
+  "Clipper.deleteDrafts": "Excluir",
+  "Clipper.deleteFailed": "Não foi possível excluir. Tente de novo.",
 } satisfies Catalog

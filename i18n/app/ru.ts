@@ -4307,4 +4307,27 @@ export default {
   "Clipper.open": "Открыть в Pursekin",
   "Clipper.connectedTo": "Подключено к {host}",
   "Clipper.disconnect": "Отключить",
+  "Clipper.offline":
+    "Нет соединения, поэтому страница не прочитана. То, что вы сохраните, останется на этом устройстве и отправится позже.",
+  "Clipper.keptTitle": "Сохранено на этом устройстве",
+  "Clipper.kept":
+    "Запись отправится, когда в следующий раз Clipper будет открыт при наличии соединения.",
+  "Clipper.notSaved": "Не удалось сохранить операцию на этом устройстве. Попробуйте ещё раз.",
+  "Clipper.waiting": {
+    "one": "{count} операция ждёт отправки",
+    "few": "{count} операции ждут отправки",
+    "many": "{count} операций ждут отправки",
+    "other": "{count} операции ждут отправки",
+  },
+  "Clipper.refusedTitle": "Не добавлены",
+  "Clipper.noMemo": "Операция без комментария",
+  "Clipper.edit": "Изменить",
+  "Clipper.delete": "Удалить",
+  "Clipper.leaveTitle": "На устройстве остались операции",
+  "Clipper.leaveBody":
+    "Они ещё не добавлены в семью. Если оставить их, подключитесь к той же семье, чтобы отправить.",
+  "Clipper.leaveClose": "Не отключаться",
+  "Clipper.keepDrafts": "Оставить",
+  "Clipper.deleteDrafts": "Удалить",
+  "Clipper.deleteFailed": "Не удалось удалить. Попробуйте ещё раз.",
 } satisfies Catalog

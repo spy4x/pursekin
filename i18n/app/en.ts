@@ -3822,4 +3822,24 @@ export default {
   "Clipper.open": "Open in Pursekin",
   "Clipper.connectedTo": "Connected to {host}",
   "Clipper.disconnect": "Disconnect",
+  "Clipper.offline":
+    "No connection, so this page wasn't read. What you save is kept on this device and sent later.",
+  "Clipper.keptTitle": "Kept on this device",
+  "Clipper.kept": "It's sent the next time the Clipper is open with a connection.",
+  "Clipper.notSaved": "This entry couldn't be saved on this device. Try again.",
+  "Clipper.waiting": {
+    "one": "{count} entry waiting to be sent",
+    "other": "{count} entries waiting to be sent",
+  },
+  "Clipper.refusedTitle": "Not added",
+  "Clipper.noMemo": "Entry without a note",
+  "Clipper.edit": "Edit",
+  "Clipper.delete": "Delete",
+  "Clipper.leaveTitle": "Entries are still on this device",
+  "Clipper.leaveBody":
+    "They aren't in your household yet. If you keep them, connect to the same household again to send them.",
+  "Clipper.leaveClose": "Stay connected",
+  "Clipper.keepDrafts": "Keep them",
+  "Clipper.deleteDrafts": "Delete them",
+  "Clipper.deleteFailed": "Couldn't delete them. Try again.",
 } satisfies Catalog

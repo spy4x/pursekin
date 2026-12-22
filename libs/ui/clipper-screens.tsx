@@ -1,13 +1,19 @@
 import type { ComponentChildren, JSX } from "preact"
 import { useEffect, useRef } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
+import { isolate } from "@spy4x/preact-ui/bdi"
+import { DialogActions } from "@spy4x/preact-ui/dialog-actions"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { Field } from "@spy4x/preact-ui/field"
+import { useFormat } from "@spy4x/preact-ui/format"
 import { Input } from "@spy4x/preact-ui/input"
 import { Stack } from "@spy4x/preact-ui/layout"
+import { Modal } from "@spy4x/preact-ui/modal"
 import { Notice } from "@spy4x/preact-ui/notice"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { PasswordInput } from "@spy4x/preact-ui/password-input"
+import { formatMoney } from "@spy4x/platform/universal/money-core"
+import { amountDecimals } from "@domain/money"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
 import { ScreenForm } from "./progressive.tsx"
@@ -207,5 +213,148 @@ export function ClipperFooter({ host, onDisconnect, disabled }: ClipperFooterPro
         {t.t(`Clipper.disconnect`)}
       </Button>
     </div>
+  )
+}
+
+/** The draft was saved without a connection: it is on this device and goes out later. */
+export function ClipperKeptScreen(props: { footer: ComponentChildren }): JSX.Element {
+  const t = useAppText()
+  return (
+    <Stack gap="lg">
+      <PageHeader title={t.t(`Clipper.keptTitle`)} />
+      <div data-e2e="clipper-kept">
+        <Notice live>{t.t(`Clipper.kept`)}</Notice>
+      </div>
+      {props.footer}
+    </Stack>
+  )
+}
+
+/** A draft the server refused: what it was and why it was not added. */
+export interface ClipperRefusedDraft {
+  id: string
+  memo: string
+  /** In the currency's smallest unit. */
+  amount: number
+  currency: string
+  reason: Message
+}
+
+export interface ClipperDraftsProps {
+  /** How many drafts wait to be sent. */
+  pending: number
+  refused: readonly ClipperRefusedDraft[]
+  /** Opens a refused draft in the form; without it, no form can be offered. */
+  onEdit?: (id: string) => void
+  onDelete: (id: string) => void
+}
+
+/** The drafts on this device: how many wait to be sent, and each one the server refused. */
+export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
+  const t = useAppText()
+  const { locale } = useFormat()
+  if (!props.pending && !props.refused.length) return null
+  return (
+    <Stack>
+      {props.pending > 0 && (
+        <div data-e2e="clipper-waiting">
+          <Notice live>{t.t(`Clipper.waiting`, { count: props.pending })}</Notice>
+        </div>
+      )}
+      {props.refused.length > 0 && (
+        <section aria-labelledby="clipper-refused" data-e2e="clipper-refused">
+          <h2 id="clipper-refused" class="text-sm font-semibold">{t.t(`Clipper.refusedTitle`)}</h2>
+          <ul aria-live="polite">
+            {props.refused.map((draft) => (
+              <li key={draft.id} class="border-b border-subtle py-2 text-sm last:border-0">
+                <div class="flex items-start justify-between gap-3">
+                  <bdi id={`clipper-draft-${draft.id}`} class="min-w-0 break-words">
+                    {draft.memo || t.t(`Clipper.noMemo`)}
+                  </bdi>
+                  <span class="shrink-0 tabular-nums">
+                    {isolate(formatMoney(draft.amount, draft.currency, locale, {
+                      decimals: amountDecimals(draft.currency),
+                    }))}
+                  </span>
+                </div>
+                <p class="text-muted">{messageText(t, draft.reason)}</p>
+                <div class="flex justify-end gap-2">
+                  {props.onEdit && (
+                    <Button
+                      variant="ghost"
+                      class="min-h-11"
+                      onClick={() => props.onEdit!(draft.id)}
+                      aria-describedby={`clipper-draft-${draft.id}`}
+                      data-e2e="clipper-draft-edit"
+                    >
+                      {t.t(`Clipper.edit`)}
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    class="min-h-11"
+                    onClick={() =>
+                      props.onDelete(draft.id)}
+                    aria-describedby={`clipper-draft-${draft.id}`}
+                    data-e2e="clipper-draft-delete"
+                  >
+                    {t.t(`Clipper.delete`)}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </Stack>
+  )
+}
+
+export interface ClipperLeaveDialogProps {
+  /** Disconnect was pressed while drafts are on this device. */
+  open: boolean
+  /** Deleting them failed. */
+  error: Message | null
+  onKeep: () => void
+  onDelete: () => void
+  /** Escape or Close: stays connected. */
+  onClose: () => void
+}
+
+/** What becomes of the drafts when the person disconnects: kept for this household, or deleted. */
+export function ClipperLeaveDialog(props: ClipperLeaveDialogProps): JSX.Element {
+  const t = useAppText()
+  return (
+    <Modal
+      open={props.open}
+      onClose={props.onClose}
+      title={t.t(`Clipper.leaveTitle`)}
+      cancelLabel={t.t(`Clipper.leaveClose`)}
+      dataE2E="clipper-leave"
+    >
+      <Stack>
+        <p class="text-sm text-muted">{t.t(`Clipper.leaveBody`)}</p>
+        <ErrorState message={messageText(t, props.error)} />
+        <DialogActions>
+          <Button
+            type="button"
+            variant="ghost"
+            class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+            onClick={props.onDelete}
+            data-e2e="clipper-drafts-delete"
+          >
+            {t.t(`Clipper.deleteDrafts`)}
+          </Button>
+          <Button
+            type="button"
+            class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+            onClick={props.onKeep}
+            data-e2e="clipper-drafts-keep"
+          >
+            {t.t(`Clipper.keepDrafts`)}
+          </Button>
+        </DialogActions>
+      </Stack>
+    </Modal>
   )
 }

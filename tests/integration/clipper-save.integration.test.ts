@@ -3,6 +3,7 @@ import { expect } from "@std/expect"
 import { Hono } from "hono"
 import type postgres from "postgres"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
+import { createMemoryOutboxStore, createPromiseLock } from "@spy4x/realtime/outbox"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { createIdempotencyMiddleware, PostgresIdempotencyStore } from "@spy4x/server/idempotency"
 import { AccountKind } from "@domain/accounts"
@@ -14,7 +15,7 @@ import { PostgresAccountRepository } from "@server/accounts/postgres-account-rep
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
-import { tokenApi } from "../../apps/extension/src/api.ts"
+import { createEntryQueue, type DraftPayload } from "../../apps/extension/src/entry-queue.ts"
 import { useCommandMiddleware } from "../../apps/api/cqrs/command-middleware.ts"
 import { createEntitlementGate } from "../../apps/api/cqrs/entitlement-gate.ts"
 import { ENTITLEMENT_NEEDS } from "../../apps/api/cqrs/entitlement-needs.ts"
@@ -30,8 +31,8 @@ import { testUsage } from "../../libs/domain/billing/test-plans.ts"
 import { team, withSchema } from "./group-team.ts"
 
 /**
- * The Clipper's save against the real token route, idempotency store and transactions table in
- * Postgres: a retried save adds one entry. Needs "DB_HOST", "DB_USER", "DB_PASS" and "DB_NAME"
+ * The Clipper's queue of saved drafts against the real token route, idempotency store and
+ * transactions table in Postgres: a draft saved offline adds one entry. Needs "DB_HOST", "DB_USER", "DB_PASS" and "DB_NAME"
  * (recipe in docs/handoff.md); it fails when they are missing.
  */
 
@@ -102,7 +103,7 @@ async function buildApp(sql: postgres.Sql) {
   return app
 }
 
-Deno.test(`a retried Clipper save adds one entry`, async () => {
+Deno.test(`a Clipper draft saved offline adds one entry when the connection returns`, async () => {
   await withSchema(async (sql) => {
     const app = await buildApp(sql)
     const { groupId, editor } = await team(sql)
@@ -136,13 +137,23 @@ Deno.test(`a retried Clipper save adds one entry`, async () => {
       allowance: null,
     }, editor)
     const statuses: number[] = []
+    const network = { online: false, loseAnswer: true }
     const fetcher = async (input: RequestInfo | URL, init?: RequestInit) => {
       const response = await app.request(String(input), init)
       statuses.push(response.status)
+      if (network.loseAnswer) {
+        network.loseAnswer = false
+        throw new TypeError(`Failed to fetch`)
+      }
       return response
     }
-    const save = tokenApi({ server: SERVER, token: secret, groupId }, fetcher).entrySave()
-    const entry = {
+    const queue = createEntryQueue({ server: SERVER, token: secret, groupId }, {
+      store: createMemoryOutboxStore<DraftPayload, { version: number }>(),
+      lock: createPromiseLock(),
+      canSend: () => network.online,
+      fetcher,
+    })
+    const fields = {
       accountId: account.id,
       categoryId: category.id,
       kind: TransactionKind.EXPENSE,
@@ -151,16 +162,23 @@ Deno.test(`a retried Clipper save adds one entry`, async () => {
       date: `2026-03-04`,
       memo: `Pfefferkorn Apotheke`,
     }
+    const id = uuidV7()
 
-    // A double press, then a retry after the answer was lost.
-    const [first, pressedTwice] = await Promise.all([save(entry), save(entry)])
-    const retried = await save(entry)
+    // Saved offline; the connection returns and the first answer is lost; sent again.
+    const outcome = await queue.save(id, {
+      fields,
+      value: { ...fields, accountAmount: null, tagIds: [], parts: [] },
+    })
+    network.online = true
+    await queue.flush()
+    await queue.flush()
 
-    expect([pressedTwice, retried]).toEqual([first, first])
+    expect(outcome).toEqual({ kind: `kept` })
     expect(statuses).toEqual([201, 201])
+    expect(await queue.reload()).toEqual([])
     const rows = await sql<
       { id: string }[]
     >`SELECT id FROM transactions WHERE group_id = ${groupId}`
-    expect(rows.map((row) => row.id)).toEqual([first])
+    expect(rows.map((row) => row.id)).toEqual([id])
   })
 })

@@ -1,0 +1,333 @@
+/**
+ * The Clipper's queue of saved drafts over a fake server and a memory store: what stays on the
+ * device, what is sent once, and what is refused. The real IndexedDB is proven in a browser.
+ */
+import { expect } from "@std/expect"
+import { describe, it } from "@std/testing/bdd"
+import {
+  createMemoryOutboxStore,
+  createPromiseLock,
+  type OutboxStore,
+} from "@spy4x/realtime/outbox"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { TransactionKind } from "@domain/transactions"
+import { type Connection, tokenApi } from "./api.ts"
+import { createEntryQueue, type DraftPayload, type QueuePorts, refusalOf } from "./entry-queue.ts"
+
+const CONNECTION: Connection = {
+  server: `https://app.example.com`,
+  token: `tpl_secret-token-value`,
+  groupId: `01a16904-e753-72b4-aff2-62493acda61b`,
+}
+
+/** How the fake server takes the next save: `ok` is the default. */
+type Answer = `ok` | `down` | `lost` | `portal` | [status: number, reason: string]
+
+/** A server that keeps one row per id, and the store, lock and network of one device. */
+function device(...answers: Answer[]) {
+  const rows = new Map<string, unknown>()
+  const sent: { id: string; key: string; group: string }[] = []
+  const network = { online: true }
+  const fetcher = (async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body))
+    sent.push({
+      id: body.id,
+      key: (init.headers as Record<string, string>)[`idempotency-key`],
+      group: url.split(`/`)[6],
+    })
+    const answer = answers.shift() ?? `ok`
+    if (answer === `down`) throw new TypeError(`Failed to fetch`)
+    if (answer === `portal`) return new Response(`<html>Sign in</html>`)
+    if (Array.isArray(answer)) {
+      const [status, reason] = answer
+      return Response.json({ error: { code: `x`, message: `m`, reason } }, { status })
+    }
+    rows.set(body.id, body)
+    if (answer === `lost`) throw new TypeError(`Failed to fetch`)
+    return await Promise.resolve(Response.json({ transaction: {} }, { status: 201 }))
+  }) as typeof fetch
+  const store = createMemoryOutboxStore<DraftPayload, { version: number }>()
+  const ports: QueuePorts = {
+    store,
+    lock: createPromiseLock(),
+    canSend: () => network.online,
+    fetcher,
+    deleteStore: () => Promise.resolve(),
+  }
+  return { rows, sent, network, store, ports, open: () => createEntryQueue(CONNECTION, ports) }
+}
+
+function draft(memo = `Bookshop`): DraftPayload {
+  const fields = {
+    accountId: `a`,
+    categoryId: `c`,
+    kind: TransactionKind.EXPENSE,
+    amount: 1250,
+    currency: `USD`,
+    date: `2026-12-20`,
+    memo,
+  }
+  return {
+    fields,
+    value: { ...fields, accountAmount: null, tagIds: [], parts: [] },
+  }
+}
+
+describe(`entry queue`, () => {
+  it(`sends an online draft at once and keeps nothing`, async () => {
+    const { rows, open, store } = device()
+    const id = uuidV7()
+
+    expect(await open().save(id, draft())).toEqual({ kind: `sent` })
+
+    expect([...rows.keys()]).toEqual([id])
+    expect(await store.readOutbox()).toEqual([])
+  })
+
+  it(`adds a draft saved offline once when the connection returns`, async () => {
+    const { rows, sent, network, open, store } = device()
+    const queue = open()
+    network.online = false
+
+    expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept` })
+    expect(sent).toEqual([])
+    network.online = true
+    await queue.flush()
+    await queue.flush()
+
+    expect(rows.size).toBe(1)
+    expect(sent.length).toBe(1)
+    expect(await store.readOutbox()).toEqual([])
+  })
+
+  it(`resends a lost answer under the same id and key after the popup is reopened`, async () => {
+    const { rows, sent, open } = device(`lost`)
+    expect(await open().save(uuidV7(), draft())).toEqual({ kind: `kept` })
+
+    await open().flush()
+
+    expect(sent.length).toBe(2)
+    expect(sent[1]).toEqual(sent[0])
+    expect(rows.size).toBe(1)
+  })
+
+  it(`sends one entry for a double press, and two drafts in order`, async () => {
+    const { sent, network, open } = device()
+    const queue = open()
+    const [first, second] = [uuidV7(), uuidV7()]
+
+    await Promise.all([queue.save(first, draft()), queue.save(first, draft())])
+    expect(sent.map((call) => call.id)).toEqual([first])
+
+    network.online = false
+    await queue.save(second, draft())
+    await queue.save(first, draft())
+    network.online = true
+    await Promise.all([queue.flush(), queue.flush()])
+
+    expect(sent.map((call) => call.id)).toEqual([first, second, first])
+    expect(sent[1].key).not.toBe(sent[2].key)
+  })
+
+  const kept: [string, Answer][] = [
+    [`no answer`, `down`],
+    [`a page that is not the API's`, `portal`],
+    [`a send still in progress`, [409, `IDEMPOTENCY_IN_PROGRESS`]],
+    [`a rate limit`, [429, `RATE_LIMITED`]],
+    [`a server error`, [500, `INTERNAL_ERROR`]],
+  ]
+  for (const [what, answer] of kept) {
+    it(`keeps a draft after ${what} and sends it later`, async () => {
+      const { rows, open, store } = device(answer)
+      const queue = open()
+
+      expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept` })
+      expect((await store.readOutbox()).map((entry) => entry.status)).toEqual([`pending`])
+      await queue.flush()
+
+      expect(rows.size).toBe(1)
+    })
+  }
+
+  const connection: [number, string][] = [
+    [401, `TOKEN_INVALID`],
+    [403, `TOKEN_SCOPE`],
+    [404, `GROUP_NOT_FOUND`],
+    [403, `ROLE_INSUFFICIENT`],
+  ]
+  for (const [status, reason] of connection) {
+    it(`keeps a draft refused with ${reason} and says why`, async () => {
+      const { open, store } = device([status, reason])
+
+      const outcome = await open().save(uuidV7(), draft())
+
+      expect(outcome).toMatchObject({ kind: `blocked`, message: { error: { reason } } })
+      expect((await store.readOutbox()).map((entry) => entry.status)).toEqual([`pending`])
+    })
+  }
+
+  it(`counts an id that is taken as sent`, async () => {
+    const { open, store } = device([409, `ID_ALREADY_EXISTS`])
+
+    expect(await open().save(uuidV7(), draft())).toEqual({ kind: `sent` })
+    expect(await store.readOutbox()).toEqual([])
+  })
+
+  it(`queues nothing for a draft refused while the person looks at it`, async () => {
+    const { open, store } = device([402, `PLAN_LIMIT_REACHED`])
+
+    const outcome = await open().save(uuidV7(), draft())
+
+    expect(outcome).toMatchObject({
+      kind: `refused`,
+      message: { error: { reason: `PLAN_LIMIT_REACHED` } },
+    })
+    expect(await store.readOutbox()).toEqual([])
+  })
+
+  it(`keeps a draft refused later with its reason, and sends the one after it`, async () => {
+    const { rows, network, open, store } = device([404, `ACCOUNT_NOT_FOUND`])
+    const queue = open()
+    const [first, second] = [uuidV7(), uuidV7()]
+    network.online = false
+    await queue.save(first, draft())
+    await queue.save(second, draft())
+    network.online = true
+
+    await queue.flush()
+
+    expect([...rows.keys()]).toEqual([second])
+    const [refused] = await store.readOutbox()
+    expect(refused.status).toBe(`conflict`)
+    expect(refusalOf(refused)).toMatchObject({ error: { reason: `ACCOUNT_NOT_FOUND` } })
+  })
+
+  it(`sends a corrected refused draft under the same id, or refuses it again`, async () => {
+    const { rows, sent, network, open, store } = device(
+      [404, `ACCOUNT_NOT_FOUND`],
+      [404, `CATEGORY_NOT_FOUND`],
+    )
+    const queue = open()
+    const id = uuidV7()
+    network.online = false
+    await queue.save(id, draft())
+    network.online = true
+    await queue.flush()
+
+    expect(await queue.save(id, draft(`Again`))).toMatchObject({
+      kind: `refused`,
+      message: { error: { reason: `CATEGORY_NOT_FOUND` } },
+    })
+    expect(await queue.save(id, draft(`Right`))).toEqual({ kind: `sent` })
+
+    expect([...rows.keys()]).toEqual([id])
+    expect(new Set(sent.map((call) => call.key)).size).toBe(3)
+    expect(await store.readOutbox()).toEqual([])
+  })
+
+  it(`drops a refused draft on Delete`, async () => {
+    const { network, open, store } = device([404, `ACCOUNT_NOT_FOUND`])
+    const queue = open()
+    network.online = false
+    await queue.save(uuidV7(), draft())
+    network.online = true
+    await queue.flush()
+
+    await queue.remove((await store.readOutbox())[0])
+
+    expect(await store.readOutbox()).toEqual([])
+  })
+
+  it(`refuses a draft the server answers with an error three times, not forever`, async () => {
+    const error: Answer = [500, `INTERNAL_ERROR`]
+    const { open, store } = device(error, error, error)
+    const queue = open()
+
+    await queue.save(uuidV7(), draft())
+    await queue.flush()
+    await queue.flush()
+
+    const [refused] = await store.readOutbox()
+    expect(refused.status).toBe(`conflict`)
+    expect(refusalOf(refused)).toBe(`Code.internal`)
+  })
+
+  it(`fails a save when the device's storage fails, rather than calling it kept`, async () => {
+    const { ports, sent } = device()
+    const broken: OutboxStore<DraftPayload, { version: number }> = {
+      readOutbox: () => Promise.reject(new Error(`cannot open`)),
+      putEntry: () => Promise.reject(new Error(`cannot open`)),
+      removeEntry: () => Promise.reject(new Error(`cannot open`)),
+    }
+    const queue = createEntryQueue(CONNECTION, { ...ports, store: broken })
+
+    await expect(queue.save(uuidV7(), draft())).rejects.toThrow(`cannot open`)
+    expect(sent).toEqual([])
+  })
+
+  it(`never writes the token to the queue`, async () => {
+    const { network, open, store } = device([404, `ACCOUNT_NOT_FOUND`])
+    const queue = open()
+    network.online = false
+    await queue.save(uuidV7(), draft())
+    network.online = true
+    await queue.flush()
+
+    expect(JSON.stringify(await store.readOutbox())).not.toContain(CONNECTION.token)
+  })
+
+  it(`names its storage for the server and the household`, () => {
+    const names: string[] = []
+    const locks = {
+      request: <T>(name: string, work: () => Promise<T>) => (names.push(name), work()),
+    }
+    const { ports } = device()
+
+    void createEntryQueue(CONNECTION, { ...ports, lock: undefined, locks }).flush()
+
+    expect(names).toEqual([`clipper:${CONNECTION.server}:${CONNECTION.groupId}`])
+  })
+
+  it(`deletes the storage once a send in flight has settled, and writes nothing after`, async () => {
+    const { ports, network } = device()
+    const order: string[] = []
+    const answer = Promise.withResolvers<Response>()
+    const queue = createEntryQueue(CONNECTION, {
+      ...ports,
+      fetcher: (() => answer.promise) as typeof fetch,
+      deleteStore: () => Promise.resolve(void order.push(`deleted`)),
+    })
+    network.online = false
+    await queue.save(uuidV7(), draft())
+    network.online = true
+    const sending = queue.flush().then(() => order.push(`sent`))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const destroyed = queue.destroy()
+    expect(order).toEqual([])
+    answer.resolve(Response.json({ transaction: {} }))
+    await Promise.all([sending, destroyed])
+
+    expect(order[0]).toBe(`deleted`)
+    expect(await queue.reload()).toEqual([])
+  })
+})
+
+describe(`tokenApi timeout`, () => {
+  it(`puts a deadline on every call but the page read`, async () => {
+    const signals: (AbortSignal | null | undefined)[] = []
+    const fetcher = ((_url: string, init: RequestInit) => {
+      signals.push(init.signal)
+      return Promise.resolve(Response.json({ accounts: [], categories: [], status: `read` }))
+    }) as typeof fetch
+    const api = tokenApi(CONNECTION, fetcher)
+
+    await api.probe()
+    await api.accounts()
+    await api.categories()
+    await api.addEntry(uuidV7(), draft().fields, uuidV7())
+    await api.read(`page`)
+
+    expect(signals.map(Boolean)).toEqual([true, true, true, true, false])
+  })
+})

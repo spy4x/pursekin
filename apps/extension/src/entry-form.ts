@@ -1,7 +1,6 @@
 /**
  * The Clipper's entry form between the screen and the API: the first value, from the page's read
- * or blank, the check before a save, and a refusal shown above the form. The quick entry's rules, as the
- * app's editor keeps them.
+ * or blank, and the check before a save. The quick entry's rules, as the app's editor keeps them.
  *
  * @module
  */
@@ -18,7 +17,7 @@ import type {
 } from "@ui/transaction-editor-screen.tsx"
 import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
 import { partLacksCategory, partsPayload } from "../../spa/src/state/transaction-parts.ts"
-import type { ApiFailure, EntryFields } from "./api.ts"
+import type { EntryFields } from "./api.ts"
 import type { Kept } from "./browser.ts"
 
 /** The household's live accounts and categories, as the form offers them. */
@@ -136,16 +135,5 @@ export function entryFields(
       memo,
       ...(value.parts.length === 0 ? {} : { parts: partsPayload(value.parts, value.categoryId!) }),
     },
-  }
-}
-
-/**
- * A refused save above the form, translated with its first field's error; the form keeps what was
- * typed. No `NO_RATE` comes back: a converted entry always sends the account's amount.
- */
-export function refusalErrors(failure: ApiFailure): TransactionEditorErrors {
-  return {
-    ...NO_ENTRY_ERRORS,
-    form: failure.answer ? { error: failure.answer } : `Clipper.unreachable`,
   }
 }

@@ -3695,4 +3695,21 @@ export default {
   "Clipper.open": "Pursekin で開く",
   "Clipper.connectedTo": "{host} に接続中",
   "Clipper.disconnect": "接続を解除",
+  "Clipper.offline":
+    "接続がないため、ページは読み取っていません。保存した内容はこの端末に残り、後で送信されます。",
+  "Clipper.keptTitle": "この端末に保存しました",
+  "Clipper.kept": "次に接続のある状態で Clipper を開いたときに送信されます。",
+  "Clipper.notSaved": "この端末に取引を保存できませんでした。もう一度お試しください。",
+  "Clipper.waiting": { "other": "送信待ちの取引が {count} 件あります" },
+  "Clipper.refusedTitle": "追加できなかった取引",
+  "Clipper.noMemo": "メモのない取引",
+  "Clipper.edit": "編集",
+  "Clipper.delete": "削除",
+  "Clipper.leaveTitle": "この端末に取引が残っています",
+  "Clipper.leaveBody":
+    "まだ世帯に追加されていません。残す場合は、同じ世帯にもう一度接続すると送信されます。",
+  "Clipper.leaveClose": "接続を続ける",
+  "Clipper.keepDrafts": "残す",
+  "Clipper.deleteDrafts": "削除する",
+  "Clipper.deleteFailed": "削除できませんでした。もう一度お試しください。",
 } satisfies Catalog

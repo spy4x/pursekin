@@ -4263,4 +4263,26 @@ export default {
   "Clipper.open": "Ouvrir dans Pursekin",
   "Clipper.connectedTo": "Connecté à {host}",
   "Clipper.disconnect": "Se déconnecter",
+  "Clipper.offline":
+    "Pas de connexion, la page n’a donc pas été lue. Ce que vous enregistrez reste sur cet appareil et sera envoyé plus tard.",
+  "Clipper.keptTitle": "Gardée sur cet appareil",
+  "Clipper.kept":
+    "Elle sera envoyée la prochaine fois que le Clipper sera ouvert avec une connexion.",
+  "Clipper.notSaved": "Impossible d’enregistrer l’opération sur cet appareil. Réessayez.",
+  "Clipper.waiting": {
+    "one": "{count} opération en attente d’envoi",
+    "many": "{count} d’opérations en attente d’envoi",
+    "other": "{count} opérations en attente d’envoi",
+  },
+  "Clipper.refusedTitle": "Non ajoutées",
+  "Clipper.noMemo": "Opération sans note",
+  "Clipper.edit": "Modifier",
+  "Clipper.delete": "Supprimer",
+  "Clipper.leaveTitle": "Des opérations sont encore sur cet appareil",
+  "Clipper.leaveBody":
+    "Elles ne sont pas encore dans votre foyer. Si vous les gardez, reconnectez le même foyer pour les envoyer.",
+  "Clipper.leaveClose": "Rester connecté",
+  "Clipper.keepDrafts": "Les garder",
+  "Clipper.deleteDrafts": "Les supprimer",
+  "Clipper.deleteFailed": "Impossible de les supprimer. Réessayez.",
 } satisfies Catalog

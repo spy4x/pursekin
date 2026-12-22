@@ -7,13 +7,18 @@
  */
 import type { Connection } from "./api.ts"
 import { DEFAULT_SERVER } from "./connection.ts"
+import type { EntryLists } from "./entry-form.ts"
 import { readVisibleText } from "./page-text.ts"
 
-/** What the Clipper keeps: the connection, and the account and category it saved with last. */
+/**
+ * What the Clipper keeps: the connection, the account and category it saved with last, and the
+ * household's lists as of the last open, for a form without a connection.
+ */
 export interface Kept {
   connection?: Connection
   accountId?: string
   categoryId?: string
+  lists?: EntryLists
 }
 
 /** The parts of the extension API the Clipper calls, typed here instead of a types package. */
@@ -44,7 +49,7 @@ declare const chrome: ChromeApi
 
 /** What the Clipper kept on this device. */
 export function kept(): Promise<Kept> {
-  return chrome.storage.local.get([`connection`, `accountId`, `categoryId`])
+  return chrome.storage.local.get([`connection`, `accountId`, `categoryId`, `lists`])
 }
 
 /** Keeps `items` next to what is kept already. */
@@ -52,7 +57,7 @@ export function keep(items: Kept): Promise<void> {
   return chrome.storage.local.set(items)
 }
 
-/** Forgets everything kept: the token, the household and the last account and category. */
+/** Forgets everything kept here: the token, the household, its lists and the last choices. */
 export function forget(): Promise<void> {
   return chrome.storage.local.clear()
 }

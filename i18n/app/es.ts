@@ -4161,4 +4161,25 @@ export default {
   "Clipper.open": "Abrir en Pursekin",
   "Clipper.connectedTo": "Conectado a {host}",
   "Clipper.disconnect": "Desconectar",
+  "Clipper.offline":
+    "No hay conexión, así que no se leyó la página. Lo que guardes queda en este dispositivo y se envía más tarde.",
+  "Clipper.keptTitle": "Guardado en este dispositivo",
+  "Clipper.kept": "Se enviará la próxima vez que Clipper esté abierto con conexión.",
+  "Clipper.notSaved": "No se pudo guardar el movimiento en este dispositivo. Inténtalo de nuevo.",
+  "Clipper.waiting": {
+    "one": "{count} movimiento pendiente de envío",
+    "many": "{count} de movimientos pendientes de envío",
+    "other": "{count} movimientos pendientes de envío",
+  },
+  "Clipper.refusedTitle": "No añadidos",
+  "Clipper.noMemo": "Movimiento sin nota",
+  "Clipper.edit": "Editar",
+  "Clipper.delete": "Eliminar",
+  "Clipper.leaveTitle": "Aún hay movimientos en este dispositivo",
+  "Clipper.leaveBody":
+    "Todavía no están en tu hogar. Si los conservas, vuelve a conectar el mismo hogar para enviarlos.",
+  "Clipper.leaveClose": "Seguir conectado",
+  "Clipper.keepDrafts": "Conservarlos",
+  "Clipper.deleteDrafts": "Eliminarlos",
+  "Clipper.deleteFailed": "No se pudieron eliminar. Inténtalo de nuevo.",
 } satisfies Catalog
