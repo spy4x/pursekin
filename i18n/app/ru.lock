@@ -912,11 +912,13 @@ GroupActivity.tagRenamed	8f34ad5d1afaf072
 GroupActivity.timeZoneChanged	9865a90afd7736f6
 GroupActivity.timeZoneChangedPlain	75178346ab187fc3
 GroupActivity.unknown	e102c7e20d89a1a2
+GroupAiReview.apps	a3c80f85202e9b1d
 GroupAiReview.changedElsewhereOff	e6bb4884caf8d262
 GroupAiReview.changedElsewhereOn	159ac678fb19085b
-GroupAiReview.description	5201ee51f93226e7
+GroupAiReview.description	3a1dc77a72280626
 GroupAiReview.failed	f9665f060ca272d1
 GroupAiReview.label	7a24fad466517e9b
+GroupAiReview.never	81c80515c546beb1
 GroupAiReview.off	ca7981b46ecf2c17
 GroupAiReview.offline	0966520ca730a720
 GroupAiReview.on	130011756125313c

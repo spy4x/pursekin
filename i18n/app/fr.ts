@@ -321,7 +321,11 @@ export default {
     "Impossible de charger la devise principale. Vérifiez votre connexion et réessayez.",
   "GroupAiReview.label": "Analyse par IA",
   "GroupAiReview.description":
-    "Les analyses sont rédigées par {provider}. {providerStart} reçoit les noms de vos catégories, les totaux par catégorie et par mois, les budgets qui ont dépassé leur limite, les dépenses récurrentes et la part de vos revenus que vous avez gardée. Une analyse n’inclut jamais les descriptions, les libellés, les bénéficiaires, les noms de comptes ni les noms des membres. Chaque analyse compte dans le quota mensuel du groupe. Quand cette option est activée, {provider} peut aussi recevoir le texte d’une page de boutique, envoyé par une application connectée avec votre jeton d’API, pour en tirer un brouillon de dépense.",
+    "Les analyses sont rédigées par {provider}. {providerStart} reçoit les noms de vos catégories, les totaux par catégorie et par mois, les budgets qui ont dépassé leur limite, les dépenses récurrentes, ainsi que le total de vos revenus et celui de vos dépenses sur les 12 derniers mois et sur les 12 mois précédents.",
+  "GroupAiReview.never":
+    "Une analyse n’inclut jamais les descriptions, les libellés, les bénéficiaires, les noms de comptes ni les noms des membres. Chaque analyse compte dans le quota mensuel du groupe.",
+  "GroupAiReview.apps":
+    "Quand cette option est activée, {provider} peut aussi recevoir le texte d’une page de boutique, envoyé par une application connectée avec votre jeton d’API, pour en tirer un brouillon de dépense.",
   "GroupAiReview.on": "Activée",
   "GroupAiReview.off": "Désactivée",
   "GroupAiReview.readOnly":

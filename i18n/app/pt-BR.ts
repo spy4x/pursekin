@@ -300,7 +300,11 @@ export default {
     "Não foi possível carregar a moeda principal. Verifique sua conexão e tente de novo.",
   "GroupAiReview.label": "Revisão por IA",
   "GroupAiReview.description":
-    "{providerStart} escreve as revisões e recebe os nomes das suas categorias, os totais por categoria e mês, os orçamentos que passaram do limite, os gastos que se repetem e quanto da sua receita você guardou. Uma revisão nunca inclui descrições, anotações, favorecidos, nomes de contas nem nomes de membros. Cada revisão conta para a cota mensal do grupo. Com essa opção ativada, um app conectado com o seu token de API também pode enviar para {provider} o texto de uma página de loja, para criar a partir dele um rascunho de gasto.",
+    "Quem escreve as revisões é {provider}. {providerStart} recebe os nomes das suas categorias, os totais por categoria e mês, os orçamentos que passaram do limite, os gastos que se repetem e os totais das suas receitas e despesas nos últimos 12 meses e nos 12 meses anteriores.",
+  "GroupAiReview.never":
+    "Uma revisão nunca inclui descrições, anotações, favorecidos, nomes de contas nem nomes de membros. Cada revisão conta para a cota mensal do grupo.",
+  "GroupAiReview.apps":
+    "Com essa opção ativada, um app conectado com o seu token de API também pode enviar para {provider} o texto de uma página de loja, para criar a partir dele um rascunho de gasto.",
   "GroupAiReview.on": "Ativada",
   "GroupAiReview.off": "Desativada",
   "GroupAiReview.readOnly":

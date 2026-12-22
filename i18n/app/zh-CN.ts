@@ -237,7 +237,11 @@ export default {
   "GroupCurrency.loadFailed": "无法加载主货币。请检查网络连接后重试。",
   "GroupAiReview.label": "AI 分析",
   "GroupAiReview.description":
-    "分析由 {provider} 撰写。{providerStart} 会收到你的分类名称、每个分类每月的合计、超出限额的预算、重复支出，以及你的收入结余了多少。分析绝不会包含描述、备注、收付款方、账户名称或成员姓名。每次分析都计入群组的每月额度。开启此功能后，用你的 API 令牌连接的应用还可以将购物网页的文字发送给 {provider}，据此生成一笔支出草稿。",
+    "分析由 {provider} 撰写。{providerStart} 会收到你的分类名称、每个分类每月的合计、超出限额的预算、重复支出，以及你过去 12 个月和此前 12 个月的总收入和总支出。",
+  "GroupAiReview.never":
+    "分析绝不会包含描述、备注、收付款方、账户名称或成员姓名。每次分析都计入群组的每月额度。",
+  "GroupAiReview.apps":
+    "开启此功能后，用你的 API 令牌连接的应用还可以将购物网页的文字发送给 {provider}，据此生成一笔支出草稿。",
   "GroupAiReview.on": "开启",
   "GroupAiReview.off": "关闭",
   "GroupAiReview.readOnly": "只有管理员和所有者可以开启或关闭 AI 分析。",

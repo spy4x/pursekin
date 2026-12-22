@@ -301,7 +301,11 @@ export default {
     "Die Hauptwährung konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.",
   "GroupAiReview.label": "KI-Auswertung",
   "GroupAiReview.description":
-    "Die Auswertungen schreibt {provider}. {providerStart} erhält die Namen deiner Kategorien, die Summen je Kategorie und Monat, überschrittene Budgets, wiederkehrende Ausgaben und wie viel von deinem Einkommen übrig geblieben ist. Eine Auswertung enthält nie Beschreibungen, Vermerke, Empfänger, Kontonamen oder Namen von Mitgliedern. Jede Auswertung zählt zum monatlichen Kontingent der Gruppe. Ist die KI-Auswertung eingeschaltet, kann {provider} außerdem den Text einer Shop-Seite erhalten: Eine App, die mit deinem API-Token verbunden ist, kann ihn senden, um daraus einen Ausgabenentwurf zu erstellen.",
+    "Die Auswertungen schreibt {provider}. {providerStart} erhält die Namen deiner Kategorien, die Summen je Kategorie und Monat, überschrittene Budgets, wiederkehrende Ausgaben sowie die Summen deiner Einnahmen und Ausgaben für die letzten 12 Monate und für die 12 Monate davor.",
+  "GroupAiReview.never":
+    "Eine Auswertung enthält nie Beschreibungen, Vermerke, Empfänger, Kontonamen oder Namen von Mitgliedern. Jede Auswertung zählt zum monatlichen Kontingent der Gruppe.",
+  "GroupAiReview.apps":
+    "Ist die KI-Auswertung eingeschaltet, kann {provider} außerdem den Text einer Shop-Seite erhalten: Eine App, die mit deinem API-Token verbunden ist, kann ihn senden, um daraus einen Ausgabenentwurf zu erstellen.",
   "GroupAiReview.on": "An",
   "GroupAiReview.off": "Aus",
   "GroupAiReview.readOnly":
