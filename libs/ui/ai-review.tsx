@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { JSX, RefObject } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
 import { Card } from "@spy4x/preact-ui/card"
@@ -145,7 +145,8 @@ function failureView(t: Translator<string>, failure: AiReviewFailure, provider: 
     },
     OFFLINE: {
       title: t.t(`AiReview.offlineTitle`),
-      text: t.t(`AiReview.offline`),
+      // A review fails offline only after it was sent, so it may still count.
+      text: t.t(`AiReview.failedText`),
       tone: `info`,
       action: `none`,
       keepsButton: true,
@@ -288,7 +289,8 @@ export interface AiReviewSectionProps {
  * "AI review" at the end of the overview: the button with what a review costs, then the wait, the
  * findings, "nothing to point out" or what went wrong. One polite live region says each outcome.
  * When the answer comes while focus is still on the button, focus moves to "What the review found"
- * (or to the failure's own action); otherwise it stays where the person took it.
+ * (or to "Nothing to point out", or to the failure's own action); otherwise it stays where the
+ * person took it.
  */
 export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
   const { result, provider, offline } = props
@@ -297,6 +299,7 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
   const button = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const notice = useRef<HTMLDivElement>(null)
+  const empty = useRef<HTMLDivElement>(null)
   const retry = useRef<HTMLButtonElement>(null)
   const status = result?.status ?? null
   const loading = status === `loading`
@@ -320,7 +323,7 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
     previous.current = status
     if (before === status || !wasOnButton.current) return
     if (status === `loading`) button.current?.focus()
-    else if (status === `ready`) heading.current?.focus()
+    else if (status === `ready`) (heading.current ?? empty.current)?.focus()
     else if (status === `failed`) (retry.current ?? button.current ?? notice.current)?.focus()
   }, [status])
 
@@ -332,7 +335,7 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
         {announcement(t, result, provider)}
       </p>
       {result?.status === `ready`
-        ? (
+        ? result.findings.length > 0 && (
           <Stack gap="xs">
             <h3
               ref={heading}
@@ -389,7 +392,9 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
           {skeleton && <LoadingSkeleton rows={3} />}
         </>
       )}
-      {result?.status === `ready` && <Findings {...props} findings={result.findings} />}
+      {result?.status === `ready` && (
+        <Findings {...props} findings={result.findings} emptyRef={empty} />
+      )}
       {failure && (
         <div ref={notice} tabIndex={-1} class="focus:outline-none">
           <Notice
@@ -437,20 +442,25 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
 
 /** The findings in one card, most important first, or "Nothing to point out". */
 function Findings(
-  props: AiReviewSectionProps & { findings: readonly InsightFinding[] },
+  props: AiReviewSectionProps & {
+    findings: readonly InsightFinding[]
+    emptyRef: RefObject<HTMLDivElement>
+  },
 ): JSX.Element {
   const t = useAppText()
   const format = useFormat()
   const hidden = (text: string) => <span class="sr-only">{text}</span>
   if (props.findings.length === 0) {
     return (
-      <Card data-e2e="ai-review-empty">
-        <EmptyState
-          inset
-          title={t.t(`AiReview.emptyTitle`)}
-          description={t.t(`AiReview.emptyText`)}
-        />
-      </Card>
+      <div ref={props.emptyRef} tabIndex={-1} class="focus:outline-none">
+        <Card data-e2e="ai-review-empty">
+          <EmptyState
+            inset
+            title={t.t(`AiReview.emptyTitle`)}
+            description={t.t(`AiReview.emptyText`)}
+          />
+        </Card>
+      </div>
     )
   }
   return (

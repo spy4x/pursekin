@@ -170,6 +170,10 @@ export function GroupAiReviewSettings(props: GroupAiReviewSettingsProps): JSX.El
       })}
       dataE2E="group-ai-review"
     >
+      <p class="text-sm text-muted">{t.t(`GroupAiReview.never`)}</p>
+      <p class="text-sm text-muted">
+        {t.t(`GroupAiReview.apps`, { provider: aiProviderName(t, view.aiProvider) })}
+      </p>
       <SettingList>
         <SettingRow
           label={t.t(`GroupAiReview.label`)}

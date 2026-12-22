@@ -288,6 +288,16 @@ describe("GroupAiReviewSettings", () => {
     expect(find("[data-e2e=group-ai-review]").textContent).toContain(
       "Reviews are written by DeepSeek. DeepSeek receives your category names",
     )
+    const paragraphs = [...find("[data-e2e=group-ai-review]").querySelectorAll("p")]
+      .map((paragraph) => paragraph.textContent?.replace(/[\u2068\u2069]/g, ""))
+    expect(paragraphs).toContain(
+      "A review never includes descriptions, memos, payees, account names or member names. " +
+        "Each review counts toward the group's monthly allowance.",
+    )
+    expect(paragraphs).toContain(
+      "With this on, an app connected with your API token can also send DeepSeek the text of a " +
+        "shop page, to draft an expense from it.",
+    )
     expect(find("[data-e2e=group-ai-review-value]").textContent).toBe("Off")
     expect(toggle().getAttribute("aria-label")).toBe("AI review")
     expect(toggle().getAttribute("aria-checked")).toBe("false")

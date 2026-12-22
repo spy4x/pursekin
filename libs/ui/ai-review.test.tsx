@@ -372,8 +372,17 @@ describe(`AiReviewSection`, () => {
     await mount(section({ result: { status: `ready`, findings: [], at } }))
     expect(query(`[data-e2e="ai-review-empty"]`)?.textContent).toContain(`Nothing to point out`)
     expect(query(`ol`)).toBeNull()
+    expect(query(`[data-e2e="ai-review"]`)?.textContent).not.toContain(`What the review found`)
+    expect(query(`[data-e2e="ai-review"]`)?.textContent).not.toContain(`The figures under each`)
     expect(requestButton()?.textContent).toBe(`Get a new review`)
     expect(live()).toBe(`Review ready: nothing to point out`)
+  })
+
+  it(`says a request lost offline may still count, not that a connection is needed`, async () => {
+    await mount(section({ offline: true, result: { status: `failed`, failure: `OFFLINE` } }))
+    const notice = query(`[data-e2e="ai-review-failure"]`)!
+    expect(notice.textContent).toContain(`If the review had started, it still counts`)
+    expect(notice.textContent).not.toContain(`You need a connection to get a review.`)
   })
 
   const failures: {
@@ -475,6 +484,13 @@ describe(`AiReviewSection`, () => {
     it(`moves to the findings heading when the answer comes while focus is on the button`, async () => {
       await answer({ status: `ready`, findings: [finding(1)], at }, true)
       expect(document.activeElement).toBe(query(`[data-e2e="ai-review-found"]`))
+    })
+
+    it(`moves to "Nothing to point out" when the review found nothing`, async () => {
+      await answer({ status: `ready`, findings: [], at }, true)
+      const target = document.activeElement as unknown as HTMLElement
+      expect(target.getAttribute(`tabindex`)).toBe(`-1`)
+      expect(target.querySelector(`h3`)?.textContent).toBe(`Nothing to point out`)
     })
 
     it(`stays where the person took it when focus left the button`, async () => {
