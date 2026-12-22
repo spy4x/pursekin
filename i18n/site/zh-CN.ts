@@ -1199,7 +1199,7 @@ export default {
     "在概览页按一下按钮，AI 模型就会指出家里的钱从哪里悄悄流走。每条结论都附上你自己的数字，以及指向相关交易的链接。",
   "FeatureAiReview.fact1": "默认关闭，需由管理员或所有者为家庭开启",
   "FeatureAiReview.fact2":
-    "AI 服务商只收到分类名称和合计金额，绝不会收到描述、备注、收付款方、账户名称或成员姓名",
+    "AI 服务商会收到分类名称和合计金额，但绝不会收到描述、备注、收付款方、账户名称或成员姓名",
   "FeatureAiReview.fact3": "所有数字都由 Pursekin 计算，模型只负责挑出要提醒的内容并组织语言",
   "FeatureAiReview.fact4":
     "部署在自己的服务器上时，可用你自己的 OpenAI、DeepSeek 或 Gemini 密钥，也可以通过 Ollama 使用本地模型",

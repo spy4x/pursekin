@@ -1334,7 +1334,7 @@ export default {
   "FeatureAiReview.nav": "KI-Auswertung",
   "FeatureAiReview.title": "Eine KI-Auswertung, nur wenn du sie willst",
   "FeatureAiReview.lead":
-    "Ein Klick in der Übersicht, und ein KI-Modell zeigt, wo im Haushalt Geld versickert. Jeder Hinweis zeigt deine eigenen Zahlen, mit einem Link zu den Buchungen dahinter.",
+    "Ein Klick in der Übersicht, und ein KI-Modell zeigt, wo im Haushalt Geld versickert. Jeder Hinweis zeigt deine eigenen Zahlen, mit einem Link zu passenden Buchungen.",
   "FeatureAiReview.fact1": "Aus, bis ein Admin oder der Inhaber sie für den Haushalt einschaltet",
   "FeatureAiReview.fact2":
     "Der KI-Anbieter erhält Kategorienamen und Summen, nie Beschreibungen, Vermerke, Empfänger, Kontonamen oder Namen von Mitgliedern",

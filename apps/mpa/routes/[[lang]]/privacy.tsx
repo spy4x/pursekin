@@ -285,8 +285,8 @@ export default define.page(function Privacy({ state }) {
           <strong>DeepSeek</strong>{" "}
           (China), or the AI provider your household brings its own key for: reads a masked sample
           of a bank statement Pursekin does not recognise. When Pursekin's cloud offers the AI
-          review, DeepSeek also writes it, from category names and totals. See{" "}
-          <a href="#ai">What AI providers receive</a>.
+          review, DeepSeek also writes it, from category names and totals, and reads the text of
+          shop pages sent for a draft expense. See <a href="#ai">What AI providers receive</a>.
         </li>
         <li>
           <strong>Google or GitHub</strong>: confirms who you are, if you sign in with them. They
@@ -350,9 +350,10 @@ export default define.page(function Privacy({ state }) {
         sent with it.
       </p>
       <p>
-        When Pursekin's cloud offers the review, it uses DeepSeek, a company in China. On your own
-        server, the provider you set receives it: OpenAI, DeepSeek or Gemini, or a local model with
-        Ollama, so nothing leaves your machine.
+        Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a
+        company in China, even if your household uses its own key for statements. On your own
+        server, the provider you set receives the figures: OpenAI, DeepSeek or Gemini. With a local
+        model through Ollama, nothing leaves your machine.
       </p>
       <p>
         The same switch lets an app connected with your API token send the text of a shop page to
@@ -360,8 +361,8 @@ export default define.page(function Privacy({ state }) {
       </p>
       <p>
         Pursekin stores no review on its server. It keeps how many reviews and shop-page reads your
-        household asked for each month, and that count stays after the household is deleted, with no
-        name in it.
+        household asked for each month. Those counts stay after the household is deleted, with its
+        internal id and no name.
       </p>
 
       <h2 id="protection">How it is protected</h2>
@@ -392,6 +393,9 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>
           A household's activity log is kept for a year, and outlives a deleted household.
+        </li>
+        <li>
+          The monthly counts of AI reviews and shop-page reads also outlive a deleted household.
         </li>
         <li>
           A household that stops paying keeps its data, read access and its export, until its owner

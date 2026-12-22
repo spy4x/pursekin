@@ -1289,7 +1289,7 @@ export default {
   "FeatureAiReview.nav": "AI review",
   "FeatureAiReview.title": "An AI review, only when you ask",
   "FeatureAiReview.lead":
-    "Press a button on the overview, and an AI model points out where the household's money is slipping. Each finding shows your own figures, with a link to the transactions behind it.",
+    "Press a button on the overview, and an AI model points out where the household's money is slipping. Each finding shows your own figures, with a link to related transactions.",
   "FeatureAiReview.fact1": "Off until an admin or the owner turns it on for the household",
   "FeatureAiReview.fact2":
     "The AI provider receives category names and totals, never descriptions, memos, payees, account names or member names",

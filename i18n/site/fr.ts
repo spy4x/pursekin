@@ -1355,7 +1355,7 @@ export default {
   "FeatureAiReview.nav": "Analyse par IA",
   "FeatureAiReview.title": "Une analyse par IA, seulement à votre demande",
   "FeatureAiReview.lead":
-    "Appuyez sur un bouton à l’accueil et un modèle d’IA montre où file l’argent du foyer. Chaque constat affiche vos propres chiffres, avec un lien vers les opérations correspondantes.",
+    "Appuyez sur un bouton à l’accueil et un modèle d’IA montre où file l’argent du foyer. Chaque constat affiche vos propres chiffres, avec un lien vers les opérations liées.",
   "FeatureAiReview.fact1":
     "Désactivée tant qu’un administrateur ou le propriétaire ne l’a pas activée pour le foyer",
   "FeatureAiReview.fact2":

@@ -1176,12 +1176,13 @@ describe("the public website", () => {
         "its average of the three months before",
         "the category, the month, the spending and the limit",
         "per month and per year",
-        "for the last 12 months and the 12 before",
         "the language code",
-        "When Pursekin's cloud offers the review, it uses DeepSeek, a company in China",
+        "income, spending and savings rate for the last 12 months and the 12 before",
+        "Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a company in China",
+        "even if your household uses its own key for statements",
         "never receives a memo, a bank's reference, the payee memory, an account's name, or a member's name or address",
         "the text of a shop page",
-        "stays after the household is deleted",
+        "stay after the household is deleted, with its internal id and no name",
       ]
     ) expect(text).toContain(words)
   })

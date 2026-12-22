@@ -391,6 +391,7 @@ describe("the feature pages", () => {
       `FeatureAiReview.fact3`,
       `FeatureAiReview.fact4`,
       `FeatureAiReview.notYetCloud`,
+      `FeatureAiReview.code`,
     ] as const
     for (const language of SITE_LANGUAGES) {
       const t = siteTranslator(language)
@@ -404,6 +405,8 @@ describe("the feature pages", () => {
       expect(html.indexOf(`<section id="ai-review"`), language).toBeLessThan(
         html.indexOf(`<section id="multi-currency"`),
       )
+      const link = html.match(/href="#ai-review"[^>]*>([\s\S]*?)<\/a>/)?.[1]
+      expect(link, `${language} contents link`).toContain(t.t(`FeatureAiReview.nav`))
       for (const key of keys) {
         expect(section, `${language} ${key}`).toContain(t.t(key))
         if (language !== `en`) expect(t.t(key), `${language} ${key}`).not.toBe(english.t(key))

@@ -1329,7 +1329,7 @@ export default {
   "FeatureAiReview.nav": "Revisão por IA",
   "FeatureAiReview.title": "Uma revisão por IA, só quando você pede",
   "FeatureAiReview.lead":
-    "Toque em um botão na visão geral e um modelo de IA aponta por onde o dinheiro da família está escapando. Cada apontamento mostra os seus próprios números, com um link para os lançamentos por trás dele.",
+    "Toque em um botão na visão geral e um modelo de IA aponta por onde o dinheiro da família está escapando. Cada apontamento mostra os seus próprios números, com um link para os lançamentos relacionados.",
   "FeatureAiReview.fact1": "Desativada até que um administrador ou o dono a ative para a família",
   "FeatureAiReview.fact2":
     "O provedor de IA recebe nomes de categorias e totais, nunca descrições, anotações, favorecidos, nomes de contas nem nomes de membros",

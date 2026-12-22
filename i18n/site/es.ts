@@ -1336,7 +1336,7 @@ export default {
   "FeatureAiReview.nav": "Revisión con IA",
   "FeatureAiReview.title": "Una revisión con IA, solo cuando la pides",
   "FeatureAiReview.lead":
-    "Pulsa un botón en el resumen y un modelo de IA señala por dónde se le escapa el dinero al hogar. Cada hallazgo muestra tus propias cifras, con un enlace a los movimientos que hay detrás.",
+    "Pulsa un botón en el resumen y un modelo de IA señala por dónde se le escapa el dinero al hogar. Cada hallazgo muestra tus propias cifras, con un enlace a los movimientos relacionados.",
   "FeatureAiReview.fact1":
     "Desactivada hasta que un administrador o el propietario la activa para el hogar",
   "FeatureAiReview.fact2":
