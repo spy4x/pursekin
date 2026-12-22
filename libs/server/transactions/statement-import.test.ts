@@ -1,4 +1,5 @@
 /// <reference lib="deno.ns" />
+import { Buffer } from "node:buffer"
 import { expect } from "@std/expect"
 import { BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
 import { GroupRole } from "@domain/groups"
@@ -372,6 +373,13 @@ Deno.test("statement read: a scanned, password-protected, broken or too large PD
     expect(result).toEqual({ ok: false, error: words })
     expect(queries).toEqual([])
   }
+})
+
+// The database hands the job a Node Buffer, which pdf.js refuses.
+Deno.test("statement read: a PDF held as a Node Buffer reads", async () => {
+  const bytes = Buffer.from(await statementFile(`statement.pdf`))
+  const { result } = await readPdf(bytes, [PDF_FORMAT])
+  expect(result).toMatchObject({ ok: true, value: { rows: PDF_ROWS } })
 })
 
 Deno.test("statement read: a file of more rows than the kind takes is refused before its rows are kept", async () => {

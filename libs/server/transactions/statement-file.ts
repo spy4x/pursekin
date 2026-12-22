@@ -214,7 +214,10 @@ async function readPdf(
 ): Promise<Result<{ statement: ParsedStatement }, string>> {
   const options = context.options as StatementOptions | null
   if (!options) return err(`Choose the account the statement belongs to.`)
-  const pages = await extractPdfLines(bytes, { maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes })
+  // A plain copy: the database hands over a Node Buffer, which pdf.js refuses outside a worker.
+  const pages = await extractPdfLines(new Uint8Array(bytes), {
+    maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
+  })
   if (!pages.ok) return err(PDF_REFUSALS[pages.error.code])
   const saved = await context.tx<{ profile: unknown }[]>`
     SELECT profile FROM statement_formats
