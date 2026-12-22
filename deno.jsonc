@@ -578,9 +578,9 @@
     "@spy4x/billing": "jsr:@spy4x/billing@1.149.0",
     "@spy4x/bank-statements": "jsr:@spy4x/bank-statements@1.150.0",
     // preact-components 19.0.0 imports these as caret ranges (time ^1.139.0, search ^1.126.0), and
-    // caldav (via bank-statements) and server ask caret ranges of time too, which resolve to this
-    // version, so Seed's own imports and theirs share one copy and the screens' `Formatters` match
-    // theirs. Keep them on a version inside those ranges.
+    // other ts-libs packages (server, bank-statements) ask caret ranges of time too, which resolve
+    // to this version, so Seed's own imports and theirs share one copy and the screens' `Formatters`
+    // match theirs. Keep them on a version inside those ranges.
     "@spy4x/time": "jsr:@spy4x/time@1.150.0",
     "@spy4x/search": "jsr:@spy4x/search@1.150.0",
 
