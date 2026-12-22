@@ -1286,6 +1286,19 @@ export default {
   "FeatureRecurring.fact3":
     "Adding a repeating entry needs the Household plan; reading them never does, checked on the server",
   "FeatureRecurring.code": "Read the repeating entries domain",
+  "FeatureAiReview.nav": "AI review",
+  "FeatureAiReview.title": "An AI review, only when you ask",
+  "FeatureAiReview.lead":
+    "Press a button on the overview, and an AI model points out where the household's money is slipping. Each finding shows your own figures, with a link to related transactions.",
+  "FeatureAiReview.fact1": "Off until an admin or the owner turns it on for the household",
+  "FeatureAiReview.fact2":
+    "The AI provider receives category names and totals, never descriptions, memos, payees, account names or member names",
+  "FeatureAiReview.fact3":
+    "Pursekin computes every figure; the model only picks what to point out and words it",
+  "FeatureAiReview.fact4":
+    "On your own server, it runs on your key for OpenAI, DeepSeek or Gemini, or on a local model through Ollama",
+  "FeatureAiReview.notYetCloud": "AI reviews on Pursekin's cloud and in the demo",
+  "FeatureAiReview.code": "Read the insights code",
   "FeatureMultiCurrency.nav": "Currencies",
   "FeatureMultiCurrency.title": "Many currencies, one total",
   "FeatureMultiCurrency.lead":

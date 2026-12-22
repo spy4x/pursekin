@@ -1,5 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { aiReviewStore } from "./ai-review.ts"
 import { billReminderStore } from "./bill-reminder.ts"
 import { budgetMessageStore } from "./budget-message.ts"
 import { type GoalItem, goalsStore } from "./goals.ts"
@@ -60,5 +61,13 @@ describe("the stores at sign-out", () => {
     expect(positionsStore.groupId.value).toBeNull()
     expect(positionsStore.positions.value).toEqual([])
     expect(positionsStore.prices.value).toEqual([])
+  })
+
+  it("forgets the groups' AI reviews, so the next person sees none", () => {
+    aiReviewStore.results.value = { "g-1": { status: "loading" } }
+
+    resetSignedInStores()
+
+    expect(aiReviewStore.results.value).toEqual({})
   })
 })

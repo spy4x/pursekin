@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
 import { CurrencyField } from "@spy4x/preact-ui/currency-field"
@@ -11,10 +11,12 @@ import { Modal } from "@spy4x/preact-ui/modal"
 import { Notice } from "@spy4x/preact-ui/notice"
 import { TOUCH_TARGET } from "@spy4x/preact-ui/page-header"
 import { SettingGroup, SettingList, SettingRow } from "@spy4x/preact-ui/setting-row"
+import { ToggleSwitch } from "@spy4x/preact-ui/toggle-switch"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { type CurrencyOption, currencyOptions } from "@spy4x/platform/universal/money-core"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { HouseholdSettingsView } from "@domain/money"
+import { aiProviderName } from "./ai-review.tsx"
 import { ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 
@@ -41,6 +43,8 @@ export interface GroupCurrencySectionProps {
   error: string | null
   /** The currency another member saved while the dialog was open, or `null`. */
   changedElsewhere: string | null
+  /** More setting groups, drawn after "Money". */
+  children?: ComponentChildren
 }
 
 /** `Euro (EUR)` in the page's language, from the currency's localized name. */
@@ -73,7 +77,7 @@ export function GroupCurrencySection(props: GroupCurrencySectionProps): JSX.Elem
   }, [dialogOpen])
   // The slot follows the group's form with no gap, and the form's fields are `max-w-md` wide.
   return (
-    <div class="mt-8 max-w-md">
+    <div class="mt-8 flex max-w-md flex-col gap-8">
       <SettingGroup title={t.t(`GroupCurrency.section`)} dataE2E="group-currency">
         <SettingList>
           <SettingRow
@@ -126,7 +130,95 @@ export function GroupCurrencySection(props: GroupCurrencySectionProps): JSX.Elem
           />
         )}
       </SettingGroup>
+      {props.children}
     </div>
+  )
+}
+
+export interface GroupAiReviewSettingsProps {
+  /** The group's settings; nothing is drawn until read, nor on a server with no AI provider. */
+  view: HouseholdSettingsView | null
+  /** The person is an admin or the owner, who may change the group's settings. */
+  canChange: boolean
+  /** The browser has no network: a change cannot be sent. */
+  offline: boolean
+  /** The value being saved, which the switch holds meanwhile, or `null`. */
+  saving: boolean | null
+  /** Why the last save failed, or `null`. */
+  error: string | null
+  /** The value another member switched it to while the page was open, or `null`. */
+  changedElsewhere: boolean | null
+  onChange: (on: boolean) => void
+}
+
+/**
+ * The "AI review" settings group, after "Money": what a review sends and to whom, then the switch,
+ * which saves at once. Anyone who may not change settings reads "On" or "Off" and who may change
+ * it. Offline, the switch is disabled and says why.
+ */
+export function GroupAiReviewSettings(props: GroupAiReviewSettingsProps): JSX.Element | null {
+  const { view, canChange, offline, saving } = props
+  const t = useAppText()
+  if (!view?.aiAvailable) return null
+  const on = saving ?? view.settings.aiReview
+  return (
+    <SettingGroup
+      title={t.t(`GroupAiReview.label`)}
+      description={t.t(`GroupAiReview.description`, {
+        provider: aiProviderName(t, view.aiProvider),
+        providerStart: aiProviderName(t, view.aiProvider, true),
+      })}
+      dataE2E="group-ai-review"
+    >
+      <p class="text-sm text-muted">{t.t(`GroupAiReview.never`)}</p>
+      <p class="text-sm text-muted">
+        {t.t(`GroupAiReview.apps`, { provider: aiProviderName(t, view.aiProvider) })}
+      </p>
+      <SettingList>
+        <SettingRow
+          label={t.t(`GroupAiReview.label`)}
+          dataE2E="group-ai-review-row"
+          value={
+            <span data-e2e="group-ai-review-value">
+              {t.t(on ? `GroupAiReview.on` : `GroupAiReview.off`)}
+            </span>
+          }
+          action={canChange && (
+            <ToggleSwitch
+              value={on}
+              ariaLabel={t.t(`GroupAiReview.label`)}
+              disabled={offline}
+              aria-describedby={offline ? `group-ai-review-offline` : undefined}
+              onChange={props.onChange}
+            />
+          )}
+        />
+      </SettingList>
+      {!canChange && (
+        <p class="text-sm text-muted" data-e2e="group-ai-review-read-only">
+          {t.t(`GroupAiReview.readOnly`)}
+        </p>
+      )}
+      {canChange && offline && (
+        <p
+          id="group-ai-review-offline"
+          class="text-sm text-muted"
+          data-e2e="group-ai-review-offline"
+        >
+          {t.t(`GroupAiReview.offline`)}
+        </p>
+      )}
+      <ErrorState message={props.error} dataE2E="group-ai-review-error" />
+      {props.changedElsewhere !== null && (
+        <Notice tone="info" data-e2e="group-ai-review-changed">
+          {t.t(
+            props.changedElsewhere
+              ? `GroupAiReview.changedElsewhereOn`
+              : `GroupAiReview.changedElsewhereOff`,
+          )}
+        </Notice>
+      )}
+    </SettingGroup>
   )
 }
 

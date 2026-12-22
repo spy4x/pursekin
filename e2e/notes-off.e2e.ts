@@ -85,8 +85,9 @@ test.describe("the notes switched off", () => {
       await expect(field).toBeFocused()
       // ">" lists every command, Go to included. Theme is listed there and for none of the queries
       // below, so its row going away shows the list followed the query.
+      // Its name ends with the chosen theme, System for a new person.
       const theme = page.locator(`[data-e2e=search]`).getByRole(`option`, {
-        name: `Theme`,
+        name: `Theme System`,
         exact: true,
       })
       const listed: string[] = []

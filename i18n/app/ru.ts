@@ -318,6 +318,89 @@ export default {
     "Пока вы выбирали, кто-то другой сменил её на {code}. Оставьте свой вариант или нажмите «Отмена».",
   "GroupCurrency.loadFailed":
     "Не удалось загрузить основную валюту. Проверьте подключение и попробуйте ещё раз.",
+  "GroupAiReview.label": "ИИ-разбор",
+  "GroupAiReview.description":
+    "Разборы пишет {provider}. {providerStart} получает названия ваших категорий, суммы по категориям и месяцам, бюджеты с превышенным лимитом, регулярные расходы, а также общие суммы ваших доходов и расходов за последние 12 месяцев и за 12 месяцев до этого.",
+  "GroupAiReview.never":
+    "В разбор никогда не попадают описания, комментарии, контрагенты, названия счетов и имена участников. Каждый разбор учитывается в месячном лимите группы.",
+  "GroupAiReview.apps":
+    "Когда ИИ-разбор включён, приложение, подключённое по вашему API-токену, может также отправлять в {provider} текст страницы магазина, чтобы составить по нему черновик расхода.",
+  "GroupAiReview.on": "Включён",
+  "GroupAiReview.off": "Выключен",
+  "GroupAiReview.readOnly":
+    "Включать и выключать ИИ-разбор могут только администраторы и владелец.",
+  "GroupAiReview.offline": "Чтобы включить или выключить ИИ-разбор, нужно подключение к интернету.",
+  "GroupAiReview.failed": "Не удалось сохранить настройку ИИ-разбора. Попробуйте ещё раз.",
+  "GroupAiReview.changedElsewhereOn":
+    "Пока страница была открыта, кто-то другой включил ИИ-разбор. Сейчас он включён.",
+  "GroupAiReview.changedElsewhereOff":
+    "Пока страница была открыта, кто-то другой выключил ИИ-разбор. Сейчас он выключен.",
+  "AiReview.providerUnknown": "ИИ-сервис этого сервера",
+  "AiReview.providerUnknownStart": "ИИ-сервис этого сервера",
+  "AiReview.title": "ИИ-разбор",
+  "AiReview.intro": "{providerStart} изучает итоги группы и подсказывает, куда утекают деньги.",
+  "AiReview.button": "Получить ИИ-разбор",
+  "AiReview.note": "Каждый разбор учитывается в месячном лимите группы.",
+  "AiReview.loading": "Разбираем…",
+  "AiReview.loadingText":
+    "Разбираем финансы группы. Это может занять минуту-две. Можно уйти с этой страницы: результат будет ждать здесь.",
+  "AiReview.findingsTitle": "Что нашёл разбор",
+  "AiReview.findingsNote":
+    "Автор разбора — {provider}. Цифры под каждым пунктом взяты из ваших операций. Проверьте их, прежде чем что-то менять.",
+  "AiReview.reviewedAt": "Разбор сделан в {time}",
+  "AiReview.again": "Получить новый разбор",
+  "AiReview.link": "Открыть эти операции<hidden>: {category}, {from} — {to}</hidden>",
+  "AiReview.linkAll": "Открыть эти операции<hidden>: {from} — {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} за {month}, на {percent} выше среднего за 3 предыдущих месяца ({average}).",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} за {month}, на {percent} ниже среднего за 3 предыдущих месяца ({average}).",
+  "AiReview.factOverrunOne":
+    "{category}: лимит превышен за {month}, потрачено {spending} из {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category}: лимит превышен в {count} месяце:",
+    "few": "{category}: лимит превышен в {count} месяцах:",
+    "many": "{category}: лимит превышен в {count} месяцах:",
+    "other": "{category}: лимит превышен в {count} месяца:",
+  },
+  "AiReview.factOverrunMonth": "{month}: потрачено {spending} из {limit}",
+  "AiReview.factRecurring": "{category}: регулярные расходы — {monthly} в месяц, {yearly} в год.",
+  "AiReview.factSavingsKept":
+    "За последние 12 месяцев вы сохранили {percent} дохода (пришло {income}, ушло {spending}).",
+  "AiReview.factSavingsOver":
+    "За последние 12 месяцев вы потратили на {over} больше дохода ({income}).",
+  "AiReview.factSavingsPrevious": "За 12 месяцев до этого: сохранено {percent}.",
+  "AiReview.factSavingsPreviousOver": "За 12 месяцев до этого: потрачено на {over} больше дохода.",
+  "AiReview.emptyTitle": "Замечаний нет",
+  "AiReview.emptyText":
+    "Разбор сравнивает расходы за полные месяцы, бюджеты и регулярные расходы. Пока операций набралось всего за несколько месяцев, сравнивать почти нечего.",
+  "AiReview.readyCount": {
+    "one": "Разбор готов: {count} пункт",
+    "few": "Разбор готов: {count} пункта",
+    "many": "Разбор готов: {count} пунктов",
+    "other": "Разбор готов: {count} пункта",
+  },
+  "AiReview.readyNone": "Разбор готов: замечаний нет",
+  "AiReview.offline": "Чтобы получить разбор, нужно подключение к интернету.",
+  "AiReview.retry": "Повторить",
+  "AiReview.openSettings": "Открыть настройки группы",
+  "AiReview.householdLimitTitle": "Группа уже использовала все ИИ-разборы за этот месяц",
+  "AiReview.householdLimitText": "Новый разбор можно будет получить в следующем месяце.",
+  "AiReview.serverLimitTitle": "Этот сервер уже использовал все ИИ-разборы за этот месяц",
+  "AiReview.serverLimitText":
+    "Новый разбор можно будет получить в следующем месяце. Лимит может поднять тот, кто управляет этим сервером.",
+  "AiReview.aiOffTitle": "ИИ-разбор выключен",
+  "AiReview.aiOffText": "Пока вы ждали, кто-то выключил его для этой группы. Ничего не отправлено.",
+  "AiReview.unavailableTitle": "ИИ-разборы на этом сервере недоступны",
+  "AiReview.unavailableText":
+    "Ничего не отправлено. Тот, кто управляет этим сервером, отключил ИИ-сервис.",
+  "AiReview.providerFailedTitle": "{providerStart} не прислал разбор",
+  "AiReview.providerFailedText":
+    "Эта попытка всё равно учитывается в лимите за месяц. Попробуйте ещё раз через несколько минут.",
+  "AiReview.offlineTitle": "Нет сети",
+  "AiReview.failedTitle": "Не удалось получить разбор",
+  "AiReview.failedText":
+    "Проверьте подключение и попробуйте ещё раз. Если разбор успел начаться, он учитывается в лимите за месяц.",
   "BillReminder.section": "Напоминания о счетах",
   "BillReminder.label": "Напоминать",
   "BillReminder.off": "Выключено",
@@ -3238,6 +3321,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> сменил(а) основную валюту с <value>{from}</value> на <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> сменил(а) основную валюту",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> включил(а) ИИ-разбор",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> выключил(а) ИИ-разбор",
   "GroupActivity.accountCreated": "<who>{who}</who> добавил(а) счёт «<value>{name}</value>»",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> сделал(а) счёт «<value>{name}</value>» не основным",
@@ -3517,6 +3602,8 @@ export default {
   "MoveDialog.below": "В «{name}» станет меньше нуля.",
   "MoveDialog.note":
     "Перекладывание нельзя изменить или удалить. Чтобы отменить его, переложите деньги обратно.",
+  "MoveDialog.noteArchived":
+    "Перекладывание нельзя изменить или удалить. «{name}» в архиве, поэтому вернуть туда деньги нельзя.",
   "MoveDialog.gone": "Одну из этих категорий архивировали или удалили. Выберите другую.",
   "MoveDialog.failed": "Не удалось переложить деньги. Попробуйте ещё раз.",
   "MoveDialog.backFailed": "Не удалось переложить деньги обратно. Попробуйте ещё раз.",

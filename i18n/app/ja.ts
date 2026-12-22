@@ -264,6 +264,83 @@ export default {
     "選んでいる間に、ほかの人がこれを{code}に変更しました。自分の選択を使うか、「キャンセル」を押してください。",
   "GroupCurrency.loadFailed":
     "メイン通貨を読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "GroupAiReview.label": "AIレビュー",
+  "GroupAiReview.description":
+    "レビューは{provider}が作成します。{providerStart}が受け取るのは、カテゴリ名、カテゴリ別・月別の合計、上限を超えた予算、定期支出、そして直近12か月とその前の12か月それぞれの収入合計と支出合計です。",
+  "GroupAiReview.never":
+    "説明、摘要、取引先、口座名、メンバー名がレビューに含まれることはありません。レビュー1回ごとに、グループの月間利用枠を1回分使います。",
+  "GroupAiReview.apps":
+    "また、この機能がオンのときは、ご自身のAPIトークンで接続したアプリが、支出の下書きを作るためにショップのページのテキストを{provider}に送ることもできます。",
+  "GroupAiReview.on": "オン",
+  "GroupAiReview.off": "オフ",
+  "GroupAiReview.readOnly": "AIレビューのオン/オフを切り替えられるのは管理者とオーナーだけです。",
+  "GroupAiReview.offline": "AIレビューのオン/オフを切り替えるにはインターネット接続が必要です。",
+  "GroupAiReview.failed": "AIレビューの設定を保存できませんでした。もう一度お試しください。",
+  "GroupAiReview.changedElsewhereOn":
+    "この画面を開いている間に、ほかの人がAIレビューをオンにしました。現在はオンです。",
+  "GroupAiReview.changedElsewhereOff":
+    "この画面を開いている間に、ほかの人がAIレビューをオフにしました。現在はオフです。",
+  "AiReview.providerUnknown": "このサーバーのAIサービス",
+  "AiReview.providerUnknownStart": "このサーバーのAIサービス",
+  "AiReview.title": "AIレビュー",
+  "AiReview.intro":
+    "{providerStart}がグループの合計を読み取り、お金がムダに出ていっているところを指摘します。",
+  "AiReview.button": "AIレビューを受ける",
+  "AiReview.note": "レビュー1回ごとに、グループの月間利用枠を1回分使います。",
+  "AiReview.loading": "レビュー中…",
+  "AiReview.loadingText":
+    "グループのお金の状況をレビューしています。1〜2分かかることがあります。このページを離れても大丈夫です。結果はここに表示されます。",
+  "AiReview.findingsTitle": "レビューでわかったこと",
+  "AiReview.findingsNote":
+    "{provider}が作成しました。各項目の下の数字は、登録された取引から計算したものです。行動に移す前にご確認ください。",
+  "AiReview.reviewedAt": "{time}にレビュー",
+  "AiReview.again": "新しいレビューを受ける",
+  "AiReview.link": "これらの取引を見る<hidden>：{category}、{from}〜{to}</hidden>",
+  "AiReview.linkAll": "これらの取引を見る<hidden>：{from}〜{to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}：{month}は{spending}で、直前3か月の平均{average}より{percent}多くなっています。",
+  "AiReview.factGrowthBelow":
+    "{category}：{month}は{spending}で、直前3か月の平均{average}より{percent}少なくなっています。",
+  "AiReview.factOverrunOne":
+    "{category}は{month}に上限を超えました：上限{limit}に対して{spending}を支出。",
+  "AiReview.factOverrunMany": {
+    "other": "{category}が上限を超えた月（{count}か月）：",
+  },
+  "AiReview.factOverrunMonth": "{month}：上限{limit}に対して{spending}を支出",
+  "AiReview.factRecurring": "{category}：定期支出が月{monthly}、年間{yearly}です。",
+  "AiReview.factSavingsKept":
+    "直近12か月：収入の{percent}が手元に残りました（収入{income}、支出{spending}）。",
+  "AiReview.factSavingsOver": "直近12か月：収入{income}より{over}多く支出しました。",
+  "AiReview.factSavingsPrevious": "その前の12か月：収入の{percent}が手元に残りました。",
+  "AiReview.factSavingsPreviousOver": "その前の12か月：収入より{over}多く支出しました。",
+  "AiReview.emptyTitle": "特に指摘はありません",
+  "AiReview.emptyText":
+    "レビューでは、月初から月末までそろった月の支出、予算、定期支出を比べます。取引が数か月分しかないうちは、比べられる材料があまりありません。",
+  "AiReview.readyCount": {
+    "other": "レビュー完了：{count}件の指摘",
+  },
+  "AiReview.readyNone": "レビュー完了：特に指摘はありません",
+  "AiReview.offline": "レビューを受けるにはインターネット接続が必要です。",
+  "AiReview.retry": "再試行",
+  "AiReview.openSettings": "グループ設定を開く",
+  "AiReview.householdLimitTitle": "このグループは今月のAIレビューをすべて使い切りました",
+  "AiReview.householdLimitText": "来月になると新しいレビューを受けられます。",
+  "AiReview.serverLimitTitle": "このサーバーは今月のAIレビューをすべて使い切りました",
+  "AiReview.serverLimitText":
+    "来月になると新しいレビューを受けられます。このサーバーの運営者は上限を引き上げられます。",
+  "AiReview.aiOffTitle": "AIレビューはオフになっています",
+  "AiReview.aiOffText":
+    "待っている間に、誰かがこのグループのAIレビューをオフにしました。何も送信されていません。",
+  "AiReview.unavailableTitle": "このサーバーではAIレビューを使えません",
+  "AiReview.unavailableText":
+    "何も送信されていません。このサーバーの運営者がAIサービスの設定を削除しました。",
+  "AiReview.providerFailedTitle": "{providerStart}からレビューが返ってきませんでした",
+  "AiReview.providerFailedText":
+    "この試行も今月のレビュー回数に数えられます。数分後にもう一度お試しください。",
+  "AiReview.offlineTitle": "オフラインです",
+  "AiReview.failedTitle": "レビューを取得できませんでした",
+  "AiReview.failedText":
+    "接続を確認して、もう一度お試しください。レビューが始まっていた場合は、今月のレビュー回数に数えられます。",
   "BillReminder.section": "支払いのリマインダー",
   "BillReminder.label": "通知する",
   "BillReminder.off": "オフ",
@@ -2742,6 +2819,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who>がメイン通貨を<value>{from}</value>から<value>{to}</value>に変更しました",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who>がメイン通貨を変更しました",
+  "GroupActivity.aiReviewOn": "<who>{who}</who>がAIレビューをオンにしました",
+  "GroupActivity.aiReviewOff": "<who>{who}</who>がAIレビューをオフにしました",
   "GroupActivity.accountCreated": "<who>{who}</who>が口座「<value>{name}</value>」を追加しました",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who>が口座「<value>{name}</value>」をメインから外しました",
@@ -3002,6 +3081,8 @@ export default {
   "MoveDialog.after": "移した後：{from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "{name}が0を下回ります。",
   "MoveDialog.note": "移したお金は編集も削除もできません。取り消すには、お金を元に戻してください。",
+  "MoveDialog.noteArchived":
+    "移したお金は編集も削除もできません。{name}はアーカイブ済みのため、お金を戻すことはできません。",
   "MoveDialog.gone":
     "カテゴリのひとつがアーカイブまたは削除されました。別のカテゴリを選んでください。",
   "MoveDialog.failed": "お金を移せませんでした。もう一度お試しください。",

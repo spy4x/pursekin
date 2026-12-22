@@ -335,6 +335,89 @@ export default {
   "GroupCurrency.changedElsewhere":
     "غيّرها شخص آخر إلى {code} أثناء اختيارك. استخدم اختيارك، أو اختر «إلغاء».",
   "GroupCurrency.loadFailed": "تعذّر تحميل العملة الرئيسية. تحقّق من اتصالك وحاول مرة أخرى.",
+  "GroupAiReview.label": "مراجعة الذكاء الاصطناعي",
+  "GroupAiReview.description":
+    "المراجعات من إعداد {provider}. تُرسَل إلى {providerStart} أسماء فئاتك، والمجاميع لكل فئة وشهر، والميزانيات التي تجاوزت حدّها، والمصاريف المتكرّرة، وإجمالي دخلك وإجمالي مصروفاتك لآخر 12 شهرًا وللأشهر الـ12 التي قبلها.",
+  "GroupAiReview.never":
+    "لا تتضمّن المراجعة أبدًا الأوصاف أو نصوص البيان أو أسماء المستفيدين أو أسماء الحسابات أو أسماء الأعضاء. كل مراجعة تُحتسب من الحصة الشهرية للمجموعة.",
+  "GroupAiReview.apps":
+    "وعند تفعيل مراجعة الذكاء الاصطناعي، يمكن أيضًا لتطبيق متصل باستخدام رمز API المميز الخاص بك أن يرسل إلى {provider} نص صفحة من متجر، لإعداد مسودة مصروف منها.",
+  "GroupAiReview.on": "مُفعّلة",
+  "GroupAiReview.off": "متوقفة",
+  "GroupAiReview.readOnly": "لا يمكن تشغيل مراجعة الذكاء الاصطناعي أو إيقافها إلا للمسؤولين والمالك.",
+  "GroupAiReview.offline": "تحتاج إلى اتصال لتشغيل مراجعة الذكاء الاصطناعي أو إيقافها.",
+  "GroupAiReview.failed": "تعذّر حفظ إعداد مراجعة الذكاء الاصطناعي. حاول مرة أخرى.",
+  "GroupAiReview.changedElsewhereOn":
+    "شغّل شخص آخر مراجعة الذكاء الاصطناعي بينما كنت هنا. هي مُفعّلة الآن.",
+  "GroupAiReview.changedElsewhereOff":
+    "أوقف شخص آخر مراجعة الذكاء الاصطناعي بينما كنت هنا. هي متوقفة الآن.",
+  "AiReview.providerUnknown": "خدمة الذكاء الاصطناعي في هذا الخادم",
+  "AiReview.providerUnknownStart": "خدمة الذكاء الاصطناعي في هذا الخادم",
+  "AiReview.title": "مراجعة الذكاء الاصطناعي",
+  "AiReview.intro": "تُرسَل مجاميع المجموعة إلى {providerStart} لقراءتها وتحديد مواضع تسرّب المال.",
+  "AiReview.button": "احصل على مراجعة بالذكاء الاصطناعي",
+  "AiReview.note": "كل مراجعة تُحتسب من الحصة الشهرية للمجموعة.",
+  "AiReview.loading": "جارٍ المراجعة…",
+  "AiReview.loadingText":
+    "تجري مراجعة أموال المجموعة. قد يستغرق ذلك دقيقة أو دقيقتين. يمكنك مغادرة هذه الصفحة؛ ستنتظرك النتيجة هنا.",
+  "AiReview.findingsTitle": "ما وجدته المراجعة",
+  "AiReview.findingsNote":
+    "هذه المراجعة من إعداد {provider}. الأرقام تحت كل نقطة مأخوذة من معاملاتك. تحقّق منها قبل أن تتصرّف.",
+  "AiReview.reviewedAt": "وقت المراجعة: {time}",
+  "AiReview.again": "احصل على مراجعة جديدة",
+  "AiReview.link": "اعرض هذه المعاملات<hidden>: {category}، من {from} إلى {to}</hidden>",
+  "AiReview.linkAll": "اعرض هذه المعاملات<hidden>: من {from} إلى {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} في {month}، أعلى بنسبة {percent} من متوسطها البالغ {average} في الأشهر الثلاثة السابقة.",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} في {month}، أقل بنسبة {percent} من متوسطها البالغ {average} في الأشهر الثلاثة السابقة.",
+  "AiReview.factOverrunOne": "تجاوزت فئة {category} حدّها في {month}: أُنفق {spending} من {limit}.",
+  "AiReview.factOverrunMany": {
+    "zero": "تجاوزت فئة {category} حدّها في {count} شهر:",
+    "one": "تجاوزت فئة {category} حدّها في شهر واحد ({count}):",
+    "two": "تجاوزت فئة {category} حدّها في شهرين ({count}):",
+    "few": "تجاوزت فئة {category} حدّها في {count} أشهر:",
+    "many": "تجاوزت فئة {category} حدّها في {count} شهرًا:",
+    "other": "تجاوزت فئة {category} حدّها في {count} شهر:",
+  },
+  "AiReview.factOverrunMonth": "{month}: أُنفق {spending} من {limit}",
+  "AiReview.factRecurring": "{category}: مصاريف متكرّرة بقيمة {monthly} شهريًا، و{yearly} سنويًا.",
+  "AiReview.factSavingsKept":
+    "آخر 12 شهرًا: احتفظت بـ{percent} من دخلك (الدخل {income}، والإنفاق {spending}).",
+  "AiReview.factSavingsOver": "آخر 12 شهرًا: أنفقت أكثر من دخلك البالغ {income} بمقدار {over}.",
+  "AiReview.factSavingsPrevious": "الأشهر الـ12 التي قبلها: احتفظت بـ{percent}.",
+  "AiReview.factSavingsPreviousOver": "الأشهر الـ12 التي قبلها: أنفقت أكثر من دخلك بمقدار {over}.",
+  "AiReview.emptyTitle": "لا شيء يستحق الإشارة",
+  "AiReview.emptyText":
+    "تقارن المراجعة أشهرًا كاملة من الإنفاق والميزانيات والمصاريف المتكرّرة. إذا كانت المعاملات تغطي أشهرًا قليلة فقط، فليس هناك بعد الكثير لمقارنته.",
+  "AiReview.readyCount": {
+    "zero": "المراجعة جاهزة: {count} نقطة",
+    "one": "المراجعة جاهزة: نقطة واحدة ({count})",
+    "two": "المراجعة جاهزة: نقطتان ({count})",
+    "few": "المراجعة جاهزة: {count} نقاط",
+    "many": "المراجعة جاهزة: {count} نقطة",
+    "other": "المراجعة جاهزة: {count} نقطة",
+  },
+  "AiReview.readyNone": "المراجعة جاهزة: لا شيء يستحق الإشارة",
+  "AiReview.offline": "تحتاج إلى اتصال للحصول على مراجعة.",
+  "AiReview.retry": "حاول مرة أخرى",
+  "AiReview.openSettings": "افتح إعدادات المجموعة",
+  "AiReview.householdLimitTitle": "استنفدت هذه المجموعة مراجعات الذكاء الاصطناعي لهذا الشهر",
+  "AiReview.householdLimitText": "يمكنك الحصول على مراجعة جديدة الشهر القادم.",
+  "AiReview.serverLimitTitle": "استنفد هذا الخادم مراجعات الذكاء الاصطناعي لهذا الشهر",
+  "AiReview.serverLimitText":
+    "يمكنك الحصول على مراجعة جديدة الشهر القادم. يستطيع من يدير هذا الخادم رفع الحد.",
+  "AiReview.aiOffTitle": "مراجعة الذكاء الاصطناعي متوقفة",
+  "AiReview.aiOffText": "أوقفها شخص ما لهذه المجموعة بينما كنت تنتظر. لم يُرسل أي شيء.",
+  "AiReview.unavailableTitle": "مراجعات الذكاء الاصطناعي غير متاحة على هذا الخادم",
+  "AiReview.unavailableText": "لم يُرسل أي شيء. أزال من يدير هذا الخادم خدمة الذكاء الاصطناعي.",
+  "AiReview.providerFailedTitle": "لم تصل أي مراجعة من {providerStart}",
+  "AiReview.providerFailedText":
+    "مع ذلك تُحتسب هذه المحاولة ضمن مراجعات هذا الشهر. حاول مرة أخرى بعد بضع دقائق.",
+  "AiReview.offlineTitle": "أنت دون اتصال",
+  "AiReview.failedTitle": "تعذّر الحصول على المراجعة",
+  "AiReview.failedText":
+    "تحقّق من اتصالك وحاول مرة أخرى. إذا كانت المراجعة قد بدأت، فهي تُحتسب مع ذلك ضمن مراجعات هذا الشهر.",
   "BillReminder.section": "تذكيرات الفواتير",
   "BillReminder.label": "ذكّرني",
   "BillReminder.off": "متوقف",
@@ -3376,6 +3459,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> غيّر العملة الرئيسية من <value>{from}</value> إلى <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> غيّر العملة الرئيسية",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> شغّل مراجعة الذكاء الاصطناعي",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> أوقف مراجعة الذكاء الاصطناعي",
   "GroupActivity.accountCreated": "<who>{who}</who> أضاف الحساب «<value>{name}</value>»",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> ألغى جعل الحساب «<value>{name}</value>» افتراضيًا",
@@ -3641,6 +3726,8 @@ export default {
   "MoveDialog.after": "بعد ذلك: {from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "سيصبح {name} أقل من صفر.",
   "MoveDialog.note": "لا يمكن تعديل النقل أو حذفه. للتراجع عنه، انقل المال مرة أخرى.",
+  "MoveDialog.noteArchived":
+    "لا يمكن تعديل النقل أو حذفه. {name} مؤرشف، لذلك لا يمكن إعادة المال إليه.",
   "MoveDialog.gone": "أُرشفت إحدى هذه الفئات أو حُذفت. اختر فئة أخرى.",
   "MoveDialog.failed": "تعذّر نقل المال. حاول مرة أخرى.",
   "MoveDialog.backFailed": "تعذّر إرجاع المال. حاول مرة أخرى.",

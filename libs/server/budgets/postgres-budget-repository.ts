@@ -168,12 +168,10 @@ export class PostgresBudgetRepository implements BudgetRepository {
         WHERE group_id = ${input.groupId}
           AND id IN (${input.fromCategoryId}, ${input.toCategoryId})
       `
-      for (const id of [input.fromCategoryId, input.toCategoryId]) {
-        assertBudgetCategory(
-          categories.find((category) => category.id === id) ?? null,
-          input.amount,
-        )
-      }
+      const categoryOf = (id: string) => categories.find((category) => category.id === id) ?? null
+      // From takes no new amount, so an archived one passes.
+      assertBudgetCategory(categoryOf(input.fromCategoryId), null)
+      assertBudgetCategory(categoryOf(input.toCategoryId), input.amount)
       const [inserted] = await transaction<{ id: string }[]>`
         INSERT INTO budget_moves (
           id, group_id, month, from_category_id, to_category_id, amount, currency,

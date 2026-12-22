@@ -624,6 +624,7 @@ Deno.test("a link and an unlink wait out the lock the account's wrong passwords 
 
     const link = await ada.post("/auth/methods/google/link", { password: NEW_PASSWORD })
     // The lock runs 60 seconds from the sixth guess, so a slow runner can read 59 here.
+    expect(link.headers.get("retry-after")).toMatch(/^\d+$/)
     expect(Number(link.headers.get("retry-after"))).toBeGreaterThanOrEqual(1)
     expect(Number(link.headers.get("retry-after"))).toBeLessThanOrEqual(60)
     expect(await refusal(link, 429)).toBe("Too many wrong passwords. Try again in 1 minute.")

@@ -297,6 +297,94 @@ describe("Move money on the budgets page", () => {
     expect(text("[data-e2e=move-error]")).toContain("archived or deleted")
   })
 
+  const held = (categoryId: string, available: number | null, parentId: string | null = null) => ({
+    categoryId,
+    parentId,
+    envelope: { ...envelope(0, 0, 0), available },
+  })
+  const archivedCategories = [
+    ...CATEGORIES,
+    ...[
+      category("gym", "Gym"),
+      category("fruit", "Fruit", "food"),
+      category("old", "Old"),
+      category("part", "Part", "old"),
+      category("empty", "Empty"),
+      category("minus", "Minus"),
+      category("big", "Big"),
+    ].map((one) => ({ ...one, archived: true })),
+  ]
+  /** Archived Fruit's 20.00 is also inside Food's 50.00; Part's is inside Old's. */
+  const archivedMonth = month({
+    archivedEnvelopes: [
+      held("gym", 3_000),
+      held("fruit", 2_000, "food"),
+      held("old", 700),
+      held("part", 400, "old"),
+      held("empty", 0),
+      held("minus", -100),
+      held("big", null),
+    ],
+  })
+  const mountArchived = (over: Partial<MoveFormView> = {}) =>
+    mount({ categories: archivedCategories, budgets: archivedMonth, moveForm: moveForm(over) })
+
+  it("offers archived envelopes that hold money in From under Archived, and never in To", async () => {
+    await mountArchived()
+    expect(document.querySelector("#move-from optgroup")?.getAttribute("label")).toBe("Archived")
+    expect(choices("#move-from")).toEqual([
+      "food",
+      "market",
+      "rent",
+      "fruit",
+      "gym",
+      "old",
+      "part",
+    ])
+    expect(choices("#move-from optgroup")).toEqual(["fruit", "gym", "old", "part"])
+    expect(text("#move-from option[value=gym]")).toBe("Gym · €30.00")
+    expect(text("#move-from option[value=part]")).toBe("— Part · €4.00")
+    expect(choices("#move-to")).toEqual(["food", "market", "rent"])
+  })
+
+  it("draws no Archived group while no archived envelope holds money", async () => {
+    for (const archivedEnvelopes of [undefined, [], [held("empty", 0), held("minus", -100)]]) {
+      await mount({
+        categories: archivedCategories,
+        budgets: month({ archivedEnvelopes }),
+        moveForm: moveForm(),
+      })
+      expect(count("#move-from optgroup")).toBe(0)
+      expect(choices("#move-from")).toEqual(["food", "market", "rent"])
+    }
+  })
+
+  it("keeps the chosen archived envelope in From once it holds nothing", async () => {
+    await mountArchived({ fromCategoryId: "minus" })
+    expect(choices("#move-from optgroup")).toEqual(["fruit", "gym", "minus", "old", "part"])
+  })
+
+  it("shows what a move out of an archived subcategory leaves it and its parent, and warns below zero", async () => {
+    await mountArchived({ fromCategoryId: "fruit", toCategoryId: "rent", amount: 2_500 })
+    expect(text("[data-e2e=move-after]")).toBe("After this: Fruit -⁠€5.00 · Rent €25.00")
+    expect(text("[data-e2e=move-below]")).toBe("This takes Fruit below zero.")
+
+    // Its own live parent holds its money already: the parent's total stays.
+    await mountArchived({ fromCategoryId: "fruit", toCategoryId: "food", amount: 1_000 })
+    expect(text("[data-e2e=move-after]")).toBe("After this: Fruit €10.00 · Food €50.00")
+  })
+
+  it("says a move out of an archived envelope can't be moved back", async () => {
+    await mountArchived({ fromCategoryId: "gym" })
+    expect(text("[data-e2e=move-note]")).toBe(
+      "A move can't be edited or deleted. Gym is archived, so the money can't be moved back into it.",
+    )
+    await mountArchived({ fromCategoryId: "food" })
+    expect(text("[data-e2e=move-note]")).toBe(
+      "A move can't be edited or deleted. To undo it, move the money back.",
+    )
+  })
+
   it("returns focus to Move money, and to it as well when the row that opened the dialog is covered", async () => {
     await mount()
     await click("[data-e2e=envelopes-move-money]")

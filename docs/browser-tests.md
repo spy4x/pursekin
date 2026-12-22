@@ -55,11 +55,21 @@ with `--admin` too, but not with `--as guest` or `--site`, where nobody has an a
 ```sh
 deno task screens /groups/:group/billing --state gift  # a group an operator gave the paid plan
 deno task screens /groups/:group --state member        # a group the account is an editor of
+deno task screens /accounts --state finance            # a group with four accounts
+deno task screens /overview --state ai-review          # the overview's AI review, answered
 ```
 
 - `gift`: the account owns a new group that an operator gave the paid plan; `:group` is its id.
 - `member`: the account is an editor, not the owner, of another new account's group; `:group` is
   its id.
+- `finance`: the account's group, named Family, holds a bank account with a positive balance, an
+  overdrawn card, an asset (a car) and a liability (a loan); `:group` is its id.
+- `positions`: the group holds an investment account with five positions, one with a long ticker, a
+  huge quantity and a long exchange, one with a long value, one with a current price, one with a
+  month-old price and one with none; `:group` and `:account` are their ids.
+- `split`: the group holds one expense split across two categories, the first with a long name.
+- `ai-review`: a paid group with the AI review on and figures for it; `:group` is its id. On the
+  overview the walk asks for the review and waits for its findings before the shots.
 
 A product adds its own state as one more entry of `WALK_STATES` in
 [`e2e/fixtures/walk-states.ts`](../e2e/fixtures/walk-states.ts): a description and a setup that

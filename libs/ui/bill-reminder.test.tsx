@@ -151,7 +151,9 @@ describe("BillReminderSection", () => {
     const calls = await draw({ dialogOpen: true, choice: null })
     await act(() => find<HTMLInputElement>("[data-e2e=bill-reminder-option-7]").click())
     expect(calls.chosen).toEqual([7])
-    await act(() => find("[data-e2e=bill-reminder-save]").closest("form")!.requestSubmit())
+    // happy-dom takes the form itself as the submitter of a bare requestSubmit(), so name the button.
+    const save = find<HTMLButtonElement>("[data-e2e=bill-reminder-save]")
+    await act(() => save.closest("form")!.requestSubmit(save))
     expect(calls.saved).toBe(1)
   })
 

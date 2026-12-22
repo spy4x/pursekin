@@ -147,6 +147,7 @@ export default {
   "AdminAuditEvent.tagUpdated": "Tag changed",
   "AdminAuditEvent.tagDeleted": "Tag deleted",
   "AdminAuditEvent.mainCurrencyChanged": "Main currency changed",
+  "AdminAuditEvent.aiReviewChanged": "AI review turned on or off",
   "AdminAuditEvent.financeAccountCreated": "Finance account added",
   "AdminAuditEvent.financeAccountUpdated": "Finance account changed",
   "AdminAuditEvent.financeAccountArchived": "Finance account archived",
@@ -2376,8 +2377,8 @@ export default {
     "No CoinGecko key is set, so no new prices are fetched. The exchange rates guide says how to turn them on.",
   "AdminRates.coinPrice": "{price} on {date}",
   "AdminRates.coinFetched": "Fetched {time}",
-  "AdminRates.coinsUnpriced":
-    "Accounts hold these coins, but they have no price. Prices are fetched once a day while a CoinGecko key is set.",
+  "AdminRates.coinsUnpriced": "Accounts hold these coins, but they have no price.",
+  "AdminRates.coinsUnpricedHint": "Prices are fetched once a day while a CoinGecko key is set.",
   "AdminRates.coinsNone": "No account holds a coin, so no price is fetched.",
   "AdminRates.coinCalls": "CoinGecko calls this month",
   "AdminRates.coinCallsHint":

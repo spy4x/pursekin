@@ -27,6 +27,7 @@ import {
   type BudgetsScreenProps,
 } from "./budgets-screen.tsx"
 import type { CategoryRow } from "./category-parts.tsx"
+import { SellingContext } from "./selling.ts"
 
 const window = new Window({ url: "http://app.localhost/" })
 const own = {
@@ -58,13 +59,20 @@ afterEach(async () => {
   root = null
 })
 
-/** Draws the screen with `props`, in place of any screen an earlier call drew. */
-async function mount(props: Partial<BudgetsScreenProps> = {}): Promise<void> {
+/** Draws the screen with `props`, in place of any earlier one; the native apps turn `selling` off. */
+async function mount(props: Partial<BudgetsScreenProps> = {}, selling = true): Promise<void> {
   if (root) await act(() => render(null, root!))
   document.body.innerHTML = ""
   root = document.createElement("div")
   document.body.append(root)
-  await act(() => render(<BudgetsScreen {...defaults} {...props} />, root!))
+  await act(() =>
+    render(
+      <SellingContext.Provider value={selling}>
+        <BudgetsScreen {...defaults} {...props} />
+      </SellingContext.Provider>,
+      root!,
+    )
+  )
 }
 
 /** An element's text without the marks that isolate a name's direction. */
@@ -269,6 +277,16 @@ describe("BudgetsScreen", () => {
     await mount({ plan: { allows: false, canManage: false } })
     expect(text("[data-e2e=budgets-plan]")).toContain("Ask the household's owner")
     expect(count("[data-e2e=budgets-plan] a")).toBe(0)
+  })
+
+  it("without the plan inside the native apps offers no billing link and no upgrade", async () => {
+    for (const canManage of [true, false]) {
+      await mount({ plan: { allows: false, canManage } }, false)
+      expect(text("[data-e2e=budgets-plan]")).toBe(
+        "Setting limits needs the Household planYou can still see spending and remove limits.",
+      )
+      expect(count("[data-e2e=budgets-plan] a")).toBe(0)
+    }
   })
 
   it("shows a past month as it was, with no buttons", async () => {

@@ -651,8 +651,9 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
           refusal(budgets.move(moveOf(h), h.viewer)),
           refusal(budgets.move(moveOf(h), h.stranger)),
           refusal(budgets.move(moveOf(h, { toCategoryId: h.salary }), h.editor)),
-          refusal(budgets.move(moveOf(h, { fromCategoryId: old }), h.editor)),
+          refusal(budgets.move(moveOf(h, { toCategoryId: old }), h.editor)),
           refusal(budgets.move(moveOf(h, { toCategoryId: other.food }), h.editor)),
+          refusal(budgets.move(moveOf(h, { fromCategoryId: other.food }), h.editor)),
         ])
 
         expect(errors.map((error) => (error as BudgetError).code)).toEqual([
@@ -660,6 +661,7 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
           "GROUP_NOT_FOUND",
           "BUDGET_INCOME_CATEGORY",
           "CATEGORY_ARCHIVED",
+          "CATEGORY_NOT_FOUND",
           "CATEGORY_NOT_FOUND",
         ])
         expect(await sql`SELECT id FROM budget_moves WHERE group_id = ${h.groupId}`).toEqual([])
@@ -898,28 +900,7 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
         await entry(h.salary, TransactionKind.INCOME, 50000, "2026-11-01")
         await entry(h.groceries, TransactionKind.EXPENSE, 3000, "2026-11-10")
         await entry(gifts, TransactionKind.EXPENSE, 1000, "2026-12-02")
-        const handler = createBudgetMonthHandler({
-          budgets,
-          groups: {
-            roleOf: async (groupId, userId) =>
-              (await h.repository.getForMember(groupId, userId))?.role ?? null,
-          },
-          settings: { get: () => Promise.resolve({ baseCurrency: "USD" }) },
-          ledger: (groupId, currency, from, to) => transactions.ledger(groupId, currency, from, to),
-          ledgerMonths: (groupId, currency, from, to) =>
-            transactions.ledgerMonths(groupId, currency, from, to),
-          rate: () => Promise.resolve(null),
-          rateRun: () => Promise.resolve(() => Promise.resolve(null)),
-          now: () => new Date("2026-12-10T12:00:00Z"),
-        })
-        const read = async (month: string) =>
-          (await handler(
-            new BudgetMonthQuery({
-              actor: { userId: h.viewer, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
-              groupId: h.groupId,
-              month,
-            }),
-          )).budgets
+        const read = monthReader(budgets, h, transactions)
         /** A month's envelope figures by category, and its ready to assign. */
         const figures = (month: Awaited<ReturnType<typeof read>>) => ({
           readyToAssign: month.readyToAssign,
@@ -958,8 +939,100 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
         expect(december.rows[0].envelope).toMatchObject({ available: 15000 })
       },
     )
+
+    await t.step(
+      "moves an archived subcategory's money to a live envelope, out of its parent's figures too",
+      async () => {
+        const h = await household(sql)
+        const rent = await h.category("Rent", CategoryKind.EXPENSE)
+        const { transactions } = await ledgerOf(sql, h)
+        await budgets.setMethod(
+          {
+            groupId: h.groupId,
+            month: "2026-12",
+            method: BudgetMethod.ENVELOPES,
+            expectedVersion: null,
+          },
+          h.owner,
+        )
+        for (const [categoryId, amount] of [[h.food, 10000], [h.groceries, 8000]] as const) {
+          await budgets.set({
+            groupId: h.groupId,
+            categoryId,
+            month: "2026-12",
+            amount,
+            currency: "USD",
+            expectedVersion: null,
+          }, h.editor)
+        }
+        await h.categories.archive(
+          {
+            groupId: h.groupId,
+            id: h.groceries,
+            expectedVersion: 1,
+            archived: true,
+            allowance: null,
+          },
+          h.owner,
+        )
+
+        await budgets.move(
+          moveOf(h, {
+            month: "2026-12",
+            fromCategoryId: h.groceries,
+            toCategoryId: rent,
+            amount: 3000,
+          }),
+          h.editor,
+        )
+
+        const december = await monthReader(budgets, h, transactions)("2026-12")
+        expect(december.archivedEnvelopes).toEqual([
+          {
+            categoryId: h.groceries,
+            parentId: h.food,
+            envelope: expect.objectContaining({ movedOut: 3000, available: 5000 }),
+          },
+        ])
+        expect(Object.fromEntries(december.rows.map((row) => [row.categoryId, row.envelope])))
+          .toMatchObject({
+            [h.food]: { movedOut: 3000, available: 15000 },
+            [rent]: { movedIn: 3000, available: 3000 },
+          })
+      },
+    )
   })
 })
+
+/** Reads a month of the household as its viewer, with today on 10 December 2026. */
+function monthReader(
+  budgets: PostgresBudgetRepository,
+  h: Awaited<ReturnType<typeof household>>,
+  transactions: PostgresTransactionRepository,
+) {
+  const handler = createBudgetMonthHandler({
+    budgets,
+    groups: {
+      roleOf: async (groupId, userId) =>
+        (await h.repository.getForMember(groupId, userId))?.role ?? null,
+    },
+    settings: { get: () => Promise.resolve({ baseCurrency: "USD" }) },
+    ledger: (groupId, currency, from, to) => transactions.ledger(groupId, currency, from, to),
+    ledgerMonths: (groupId, currency, from, to) =>
+      transactions.ledgerMonths(groupId, currency, from, to),
+    rate: () => Promise.resolve(null),
+    rateRun: () => Promise.resolve(() => Promise.resolve(null)),
+    now: () => new Date("2026-12-10T12:00:00Z"),
+  })
+  return async (month: string) =>
+    (await handler(
+      new BudgetMonthQuery({
+        actor: { userId: h.viewer, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
+        groupId: h.groupId,
+        month,
+      }),
+    )).budgets
+}
 
 /**
  * Rate queries one envelope month's read may send in the test below, however long its run. The

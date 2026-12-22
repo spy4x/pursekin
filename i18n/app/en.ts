@@ -173,6 +173,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> changed the main currency from <value>{from}</value> to <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> changed the main currency",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> turned on the AI review",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> turned off the AI review",
   "GroupActivity.accountCreated": "<who>{who}</who> added the account “<value>{name}</value>”",
   "GroupActivity.accountRenamed":
     "<who>{who}</who> renamed the account “<value>{from}</value>” to “<value>{name}</value>”",
@@ -295,6 +297,86 @@ export default {
     "Someone else changed this to {code} while you were choosing. Use yours, or Cancel.",
   "GroupCurrency.loadFailed":
     "Couldn't load the main currency. Check your connection and try again.",
+  "GroupAiReview.label": "AI review",
+  "GroupAiReview.description":
+    "Reviews are written by {provider}. {providerStart} receives your category names, totals per category and month, budgets that went over their limit, repeating expenses, and your total income and spending for the last 12 months and the 12 months before.",
+  "GroupAiReview.never":
+    "A review never includes descriptions, memos, payees, account names or member names. Each review counts toward the group's monthly allowance.",
+  "GroupAiReview.apps":
+    "With this on, an app connected with your API token can also send {provider} the text of a shop page, to draft an expense from it.",
+  "GroupAiReview.on": "On",
+  "GroupAiReview.off": "Off",
+  "GroupAiReview.readOnly": "Only admins and the owner can turn the AI review on or off.",
+  "GroupAiReview.offline": "You need a connection to turn the AI review on or off.",
+  "GroupAiReview.failed": "Couldn't save the AI review setting. Try again.",
+  "GroupAiReview.changedElsewhereOn":
+    "Someone else turned the AI review on while you were here. It's on now.",
+  "GroupAiReview.changedElsewhereOff":
+    "Someone else turned the AI review off while you were here. It's off now.",
+  "AiReview.providerUnknown": "this server's AI service",
+  "AiReview.providerUnknownStart": "This server's AI service",
+  "AiReview.title": "AI review",
+  "AiReview.intro":
+    "{providerStart} reads the group's totals and points out where money is slipping.",
+  "AiReview.button": "Get an AI review",
+  "AiReview.note": "Each review counts toward the group's monthly allowance.",
+  "AiReview.loading": "Reviewing…",
+  "AiReview.loadingText":
+    "Reviewing the group's money. This can take a minute or two. You can leave this page; the result waits here.",
+  "AiReview.findingsTitle": "What the review found",
+  "AiReview.findingsNote":
+    "Written by {provider}. The figures under each finding come from your transactions. Check them before you act.",
+  "AiReview.reviewedAt": "Reviewed at {time}",
+  "AiReview.again": "Get a new review",
+  "AiReview.link": "See these transactions<hidden>: {category}, {from} to {to}</hidden>",
+  "AiReview.linkAll": "See these transactions<hidden>: {from} to {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} in {month}, {percent} above its average of {average} for the 3 months before.",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} in {month}, {percent} below its average of {average} for the 3 months before.",
+  "AiReview.factOverrunOne":
+    "{category} went over its limit in {month}: {spending} spent of {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} went over its limit in {count} month:",
+    "other": "{category} went over its limit in {count} months:",
+  },
+  "AiReview.factOverrunMonth": "{month}: {spending} spent of {limit}",
+  "AiReview.factRecurring": "{category}: repeating expenses of {monthly} a month, {yearly} a year.",
+  "AiReview.factSavingsKept":
+    "Last 12 months: you kept {percent} of your income ({income} in, {spending} out).",
+  "AiReview.factSavingsOver": "Last 12 months: you spent {over} more than your income of {income}.",
+  "AiReview.factSavingsPrevious": "The 12 months before: you kept {percent}.",
+  "AiReview.factSavingsPreviousOver":
+    "The 12 months before: you spent {over} more than your income.",
+  "AiReview.emptyTitle": "Nothing to point out",
+  "AiReview.emptyText":
+    "The review compares full months of spending, budgets and repeating expenses. With only a few months of transactions, there is little to compare yet.",
+  "AiReview.readyCount": {
+    "one": "Review ready: {count} finding",
+    "other": "Review ready: {count} findings",
+  },
+  "AiReview.readyNone": "Review ready: nothing to point out",
+  "AiReview.offline": "You need a connection to get a review.",
+  "AiReview.retry": "Try again",
+  "AiReview.openSettings": "Open group settings",
+  "AiReview.householdLimitTitle": "This group has used all its AI reviews for this month",
+  "AiReview.householdLimitText": "You can get a new review next month.",
+  "AiReview.serverLimitTitle": "This server has used all its AI reviews for this month",
+  "AiReview.serverLimitText":
+    "You can get a new review next month. The person who runs this server can raise the limit.",
+  "AiReview.aiOffTitle": "The AI review is turned off",
+  "AiReview.aiOffText":
+    "Someone turned it off for this group while you were waiting. Nothing was sent.",
+  "AiReview.unavailableTitle": "AI reviews aren't available on this server",
+  "AiReview.unavailableText":
+    "Nothing was sent. The person who runs this server removed the AI service.",
+  "AiReview.providerFailedTitle": "{providerStart} didn't return a review",
+  "AiReview.providerFailedText":
+    "This attempt still counts toward this month's reviews. Try again in a few minutes.",
+  "AiReview.offlineTitle": "You're offline",
+  "AiReview.failedTitle": "Couldn't get the review",
+  "AiReview.failedText":
+    "Check your connection and try again. If the review had started, it still counts toward this month's reviews.",
   "BudgetMethod.section": "Budgets",
   "BudgetMethod.label": "Budgeting method",
   "BudgetMethod.limits": "Monthly limits",
@@ -3106,6 +3188,8 @@ export default {
   "MoveDialog.after": "After this: {from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "This takes {name} below zero.",
   "MoveDialog.note": "A move can't be edited or deleted. To undo it, move the money back.",
+  "MoveDialog.noteArchived":
+    "A move can't be edited or deleted. {name} is archived, so the money can't be moved back into it.",
   "MoveDialog.gone": "One of these categories was archived or deleted. Choose another one.",
   "MoveDialog.failed": "The money could not be moved. Try again.",
   "MoveDialog.backFailed": "The money could not be moved back. Try again.",
