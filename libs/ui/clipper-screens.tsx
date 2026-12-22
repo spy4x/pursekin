@@ -185,10 +185,12 @@ export interface ClipperFooterProps {
   host: string
   /** Forgets the connection: the token, the household and the remembered defaults. */
   onDisconnect: () => void
+  /** Disconnect cannot be pressed, while a save still needs the connection. */
+  disabled?: boolean
 }
 
 /** Which server the Clipper is connected to, with Disconnect: under every connected screen. */
-export function ClipperFooter({ host, onDisconnect }: ClipperFooterProps): JSX.Element {
+export function ClipperFooter({ host, onDisconnect, disabled }: ClipperFooterProps): JSX.Element {
   const t = useAppText()
   return (
     <div class="flex items-center justify-between gap-3 border-t border-subtle pt-3 text-sm text-muted">
@@ -199,6 +201,7 @@ export function ClipperFooter({ host, onDisconnect }: ClipperFooterProps): JSX.E
         variant="ghost"
         class="min-h-11 shrink-0"
         onClick={onDisconnect}
+        disabled={disabled}
         data-e2e="clipper-disconnect"
       >
         {t.t(`Clipper.disconnect`)}

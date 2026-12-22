@@ -67,9 +67,13 @@ interface Sent {
 
 /**
  * A fake `chrome` over `store`, counting the page reads, and a fake server: `ai` answers the blank
- * read (`AI_OFF`, `AI_UNAVAILABLE`, or anything else for on), `refuse` refuses the AI check.
+ * read (`AI_OFF`, `AI_UNAVAILABLE`, or anything else for on), `refuse` refuses the AI check, and
+ * `wait` holds the answers of one path until its promise resolves.
  */
-function fakes(store: Kept, server: { ai?: string; refuse?: string } = {}) {
+function fakes(
+  store: Kept,
+  server: { ai?: string; refuse?: string; wait?: { path: string; until: Promise<void> } } = {},
+) {
   const pageReads: number[] = []
   const tabs: string[] = []
   const sent: Sent[] = []
@@ -97,10 +101,11 @@ function fakes(store: Kept, server: { ai?: string; refuse?: string } = {}) {
       },
       permissions: { request: () => Promise.resolve(true) },
     },
-    fetch: (url: string, init: RequestInit) => {
+    fetch: async (url: string, init: RequestInit) => {
       const path = new URL(url).pathname.replace(`/api/v1/groups/${GROUP}`, "")
       const body = init.body ? JSON.parse(String(init.body)) : null
       sent.push({ method: init.method ?? "GET", path, body })
+      if (server.wait?.path === path) await server.wait.until
       const json = (status: number, data: unknown) =>
         Promise.resolve(new Response(JSON.stringify(data), { status }))
       const refusal = (status: number, reason: string) =>
@@ -250,6 +255,25 @@ describe("ClipperView with the household's AI on", () => {
     expect(find<HTMLAnchorElement>(`[data-e2e="clipper-open"]`).getAttribute("href")).toBe(
       `${SERVER}/transactions?group=${GROUP}`,
     )
+  })
+
+  it("stays connected when Disconnect is pressed while a save runs", async () => {
+    const store: Kept = { connection: CONNECTION, categoryId: "food" }
+    const answer = Promise.withResolvers<void>()
+    const { sent } = fakes(store, { wait: { path: "/entries", until: answer.promise } })
+    await popup()
+    await act(() => find(`[data-e2e="transaction-save"]`).click())
+    await settle()
+    expect(sent.at(-1)?.path).toBe("/entries")
+
+    await act(() => find(`[data-e2e="clipper-disconnect"]`).click())
+    await settle()
+
+    expect(store.connection).toEqual(CONNECTION)
+    expect(document.querySelector(`[data-e2e="clipper-connect"]`)).toBeNull()
+    answer.resolve()
+    await settle()
+    expect(document.querySelector(`[data-e2e="clipper-saved"]`)).not.toBeNull()
   })
 })
 

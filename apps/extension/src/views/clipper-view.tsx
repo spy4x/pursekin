@@ -226,7 +226,11 @@ export function ClipperView(): JSX.Element {
   }
 
   const footer = connection && (
-    <ClipperFooter host={new URL(connection.server).host} onDisconnect={disconnect} />
+    <ClipperFooter
+      host={new URL(connection.server).host}
+      onDisconnect={disconnect}
+      disabled={saving}
+    />
   )
   switch (phase.at) {
     case `loading`:
