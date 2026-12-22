@@ -77,6 +77,16 @@ async function reloadOffline(context: BrowserContext, page: Page): Promise<void>
   await expect(page.locator("[data-e2e=shell-ws-status]")).not.toHaveText("Online")
 }
 
+/**
+ * Saves the open note with no network and waits until the change is in the queue. A save still on
+ * its way when the network returns is sent as an online one, and a refusal then shows in the
+ * editor, never as a conflict of the queue.
+ */
+async function saveOffline(page: Page): Promise<void> {
+  await page.locator("[data-e2e=note-save]").click()
+  await expect(page.locator(WAITING)).toHaveText("Offline, 1 change waiting")
+}
+
 async function serverNotes(page: Page, groupId: string): Promise<{ title: string }[]> {
   const response = await page.request.get(`${apiBase}/api/groups/${groupId}/notes`)
   expect(response.ok(), await response.text()).toBe(true)
@@ -319,8 +329,7 @@ test.describe("offline notes", () => {
       for (const [page, title] of [[a, "Edited on A"], [b, "Edited on B"]] as const) {
         await page.getByRole("link", { name: "Shared note" }).click()
         await page.locator("[data-e2e=note-title]").fill(title)
-        await page.locator("[data-e2e=note-save]").click()
-        await expect(page.locator(WAITING)).toBeVisible()
+        await saveOffline(page)
       }
       await contextA.setOffline(false)
       await expect(a.locator(WAITING)).toHaveCount(0, { timeout: 20_000 })
@@ -377,7 +386,7 @@ test.describe("offline notes", () => {
 
       await first.getByRole("link", { name: "Shared note" }).click()
       await first.locator("[data-e2e=note-title]").fill("Edited on B")
-      await first.locator("[data-e2e=note-save]").click()
+      await saveOffline(first)
       const changed = await a.request.patch(`${apiBase}/api/groups/${groupId}/notes/${noteId}`, {
         headers,
         data: { title: "Edited on A", body: "", version: 1 },
@@ -424,7 +433,7 @@ test.describe("offline notes", () => {
 
       await b.getByRole("link", { name: "Shared note" }).click()
       await b.locator("[data-e2e=note-title]").fill("Edited on B")
-      await b.locator("[data-e2e=note-save]").click()
+      await saveOffline(b)
 
       // Device A, online, changes the note first.
       const changed = await a.request.patch(`${apiBase}/api/groups/${groupId}/notes/${noteId}`, {
@@ -465,7 +474,7 @@ test.describe("offline notes", () => {
 
       await b.getByRole("link", { name: "Shared note" }).click()
       await b.locator("[data-e2e=note-title]").fill("Edited on B")
-      await b.locator("[data-e2e=note-save]").click()
+      await saveOffline(b)
 
       // Device A, online, deletes the note: B's edit now exists only on B.
       const deleted = await a.request.delete(`${apiBase}/api/groups/${groupId}/notes/${noteId}`, {
