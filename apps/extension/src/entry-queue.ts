@@ -73,14 +73,16 @@ function refusal(failure: ApiFailure): Message {
 
 /**
  * What a later refusal leaves on the device: enough to translate it, never the server's own text.
- * Only a rule's numbers are kept. One the catalog cannot name gets the general sentence.
+ * Of a field's rule only its number is kept. One the catalog cannot name gets the general sentence.
  */
 function stored({ reason, status, fields }: ErrorAnswer): Message {
   const [first] = Object.values(fields ?? {})
   if (first) {
-    const { key, values } = fieldMessage(first)
-    const numeric = Object.values(values ?? {}).every((value) => typeof value === `number`)
-    return numeric ? { key, values } : { key: `Field.invalid` }
+    const { code, values } = first
+    if (!values) return fieldMessage({ code })
+    const { rule, exclusive } = values
+    if (typeof rule !== `number`) return { key: `Field.invalid` }
+    return fieldMessage({ code, values: { rule, exclusive: exclusive === true } })
   }
   return known(`Reason.${reason}`) ? { error: { message: ``, reason, status } } : `Code.bad_request`
 }

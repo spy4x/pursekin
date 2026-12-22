@@ -415,6 +415,9 @@ describe(`entry queue`, () => {
     const hostile = await later(
       refuse(secret, { [secret]: { code: `maxLength`, values: { rule: secret } } }),
     )
+    const padded = { rule: 0, exclusive: true, [secret]: 1 }
+    const extra = await later(refuse(secret, { amount: { code: `min`, values: padded } }))
+    const malformed = await later(refuse(secret, { memo: { code: secret, values: null } }))
     const unknown = await later(refuse(secret))
 
     expect(refusalOf(named)).toEqual({
@@ -422,6 +425,8 @@ describe(`entry queue`, () => {
     })
     expect(refusalOf(field)).toEqual({ key: `Field.maxLength`, values: { rule: 500, count: 500 } })
     expect(refusalOf(hostile)).toEqual({ key: `Field.invalid` })
+    expect(refusalOf(extra)).toEqual({ key: `Field.minExclusive`, values: { rule: 0, count: 0 } })
+    expect(refusalOf(malformed)).toEqual({ key: `Field.invalid` })
     expect(refusalOf(unknown)).toBe(`Code.bad_request`)
     expect(JSON.stringify(await store.readOutbox())).not.toContain(secret)
   })
