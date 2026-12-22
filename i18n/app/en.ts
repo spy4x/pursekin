@@ -3823,7 +3823,7 @@ export default {
   "Clipper.connectedTo": "Connected to {host}",
   "Clipper.disconnect": "Disconnect",
   "Clipper.offline":
-    "No connection, so this page wasn't read. What you save is kept on this device and sent later.",
+    "No connection, so the form starts blank. What you save is kept on this device and sent later.",
   "Clipper.keptTitle": "Kept on this device",
   "Clipper.kept": "It's sent the next time the Clipper is open with a connection.",
   "Clipper.notSaved": "This entry couldn't be saved on this device. Try again.",
@@ -3842,4 +3842,10 @@ export default {
   "Clipper.keepDrafts": "Keep them",
   "Clipper.deleteDrafts": "Delete them",
   "Clipper.deleteFailed": "Couldn't delete them. Try again.",
+  "Clipper.deleteTitle": "Delete this entry?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}: it's deleted from this device and was never added to your household.",
+  "Clipper.deleteEntry": "Delete entry",
+  "Clipper.deleteCancel": "Cancel",
+  "Clipper.deleteEntryFailed": "Couldn't delete it. Try again.",
 } satisfies Catalog

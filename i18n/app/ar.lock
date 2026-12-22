@@ -671,8 +671,13 @@ Clipper.connectTitle	fbcbe348da00dfd2
 Clipper.connectedTo	2ec1c7c51b2fd6fb
 Clipper.connecting	72021eb70e91b4d5
 Clipper.delete	e2d0a54968ead24e
+Clipper.deleteBody	46a10615710889cb
+Clipper.deleteCancel	19766ed6ccb2f4a3
 Clipper.deleteDrafts	25e3ed5f36f7dac9
+Clipper.deleteEntry	d2968b26e98552c9
+Clipper.deleteEntryFailed	2e2829ec05b12d30
 Clipper.deleteFailed	f790e0880743b917
+Clipper.deleteTitle	9458c150744226ee
 Clipper.disconnect	acfc5be785a9bb3d
 Clipper.edit	464c4ffd019e1e96
 Clipper.group	a1c6c97f415f0e0e
@@ -687,7 +692,7 @@ Clipper.leaveTitle	0ffeed5fd2167bd9
 Clipper.noMemo	a735297c873bd25a
 Clipper.notSaved	8c5958b885361a7a
 Clipper.nothingNotice	f6067c3637f96198
-Clipper.offline	778ff579f1498a2d
+Clipper.offline	ee364396e7087d77
 Clipper.open	7c93eef96754fb68
 Clipper.pageBlocked	358408442ec1110f
 Clipper.permissionDenied	6e7655b45bd9eb20

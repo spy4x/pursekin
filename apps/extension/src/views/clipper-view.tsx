@@ -8,7 +8,7 @@
  * @module
  */
 import type { JSX } from "preact"
-import { useEffect, useMemo, useRef, useState } from "preact/hooks"
+import { useEffect, useMemo, useState } from "preact/hooks"
 import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
 import { LoadingSpinner } from "@spy4x/preact-ui/loading-spinner"
 import { Notice } from "@spy4x/preact-ui/notice"
@@ -20,11 +20,13 @@ import { PRODUCT_NAME } from "@ui/brand.ts"
 import {
   type ClipperConnectErrors,
   ClipperConnectScreen,
+  ClipperDeleteDialog,
   ClipperDrafts,
   ClipperFooter,
   ClipperKeptScreen,
   ClipperLeaveDialog,
   ClipperProblemScreen,
+  type ClipperRefusedDraft,
   ClipperSavedScreen,
 } from "@ui/clipper-screens.tsx"
 import { useAppText } from "@ui/i18n.ts"
@@ -57,7 +59,7 @@ type Phase =
   | { at: `loading` }
   | { at: `connect` }
   | { at: `problem`; message: Message; retry: boolean }
-  | { at: `entry`; lists: EntryLists; notice: Message }
+  | { at: `entry`; lists: EntryLists; notice: Message | null }
   | { at: `kept`; id: string }
   | { at: `saved` }
 
@@ -128,6 +130,24 @@ async function connectErrors(connection: Connection): Promise<ClipperConnectErro
   }
 }
 
+/** The form's field a refusal names, `null` when it names neither. */
+function fieldToFix(refusal: Message): `account` | `category` | null {
+  const reason = typeof refusal === `object` && `error` in refusal ? refusal.error.reason : ``
+  if (reason?.startsWith(`ACCOUNT_`)) return `account`
+  return reason?.startsWith(`CATEGORY_`) ? `category` : null
+}
+
+/** A refused draft as its row and its delete dialog show it. */
+function listed(draft: Draft): ClipperRefusedDraft {
+  return {
+    id: draft.entityId,
+    memo: draft.payload.fields.memo,
+    amount: draft.payload.fields.amount,
+    currency: draft.payload.fields.currency,
+    reason: refusalOf(draft),
+  }
+}
+
 /** Sends what waits; storage that fails shows on the next Save. */
 function send(queue: EntryQueue): void {
   queue.flush().catch((error) => console.error(`Clipper: the waiting drafts were not sent`, error))
@@ -152,7 +172,13 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   const [leaving, setLeaving] = useState(false)
   const [leaveError, setLeaveError] = useState<Message | null>(null)
   /** The id of the draft in the form, made once, so a second press adds nothing. */
-  const draftId = useRef(``)
+  const [draftId, setDraftId] = useState(``)
+  /** The field a reopened draft's refusal names, which the form focuses instead of the amount. */
+  const [focusField, setFocusField] = useState<`account` | `category` | null>(null)
+  /** The refused draft whose deletion is asked about. */
+  const [deleting, setDeleting] = useState<Draft | null>(null)
+  const [deleteError, setDeleteError] = useState<Message | null>(null)
+  const [deletions, setDeletions] = useState(0)
   const queue = useMemo(
     () => connection && createEntryQueue(connection, queuePorts),
     [connection],
@@ -171,8 +197,16 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     }
   }, [queue])
 
-  function showEntry(next: EntryLists, form: TransactionEditorValue, notice: Message): void {
-    draftId.current = uuidV7()
+  /** A new `id` remounts the form, which then takes focus and scrolls into view. */
+  function showEntry(
+    next: EntryLists,
+    form: TransactionEditorValue,
+    notice: Message | null,
+    id = uuidV7(),
+    field: `account` | `category` | null = null,
+  ): void {
+    setDraftId(id)
+    setFocusField(field)
     setLists(next)
     setValue(form)
     setErrors(NO_ENTRY_ERRORS)
@@ -181,10 +215,26 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
 
   /** A refused draft back in the form, under its own id, with why it was refused. */
   function edit(draft: Draft): void {
-    showEntry(lists!, draft.payload.value, ``)
-    draftId.current = draft.entityId
-    setErrors({ ...NO_ENTRY_ERRORS, form: refusalOf(draft) })
+    const refusal = refusalOf(draft)
+    showEntry(lists!, draft.payload.value, null, draft.entityId, fieldToFix(refusal))
+    setErrors({ ...NO_ENTRY_ERRORS, form: refusal })
   }
+
+  async function deleteDraft(): Promise<void> {
+    try {
+      await queue!.remove(deleting!)
+    } catch {
+      setDeleteError(`Clipper.deleteEntryFailed`)
+      return
+    }
+    setDeleting(null)
+    setDeletions(deletions + 1)
+  }
+
+  // The pressed Delete is gone with its row, so focus moves on once the dialog has closed.
+  useEffect(() => {
+    if (deletions) document.getElementById(`clipper-disconnect`)?.focus()
+  }, [deletions])
 
   // A draft refused while its "kept" screen is up goes back into the form.
   const keptDraft = phase.at === `kept`
@@ -211,7 +261,10 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         accounts: accounts.filter((account) => !account.archived),
         categories: categories.filter((category) => !category.archived),
       }
-      await keep({ lists: live })
+      // Only the next opening without a connection needs them: the live form opens either way.
+      await keep({ lists: live }).catch((error) =>
+        console.error(`Clipper: the lists were not kept`, error)
+      )
       showEntry(
         live,
         draftValue({ ...live, draft: read.draft, kept: last, today: today() }),
@@ -314,7 +367,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     }
     setSaving(true)
     setErrors(NO_ENTRY_ERRORS)
-    const id = draftId.current
+    const id = draftId
     try {
       const outcome = await queue.save(id, { fields: checked.fields, value })
       if (outcome.kind === `refused`) {
@@ -336,20 +389,30 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     }
   }
 
+  const draftOf = (id: string) => drafts.find((draft) => draft.entityId === id)!
+  // The draft open in the form is not listed, so it cannot be deleted or reopened from under it.
+  const refused = drafts.filter((draft) =>
+    draft.status === `conflict` && !(phase.at === `entry` && draft.entityId === draftId)
+  )
   const footer = connection && (
     <>
       <ClipperDrafts
         pending={drafts.filter((draft) => draft.status === `pending`).length}
-        refused={drafts.filter((draft) => draft.status === `conflict`).map((draft) => ({
-          id: draft.entityId,
-          memo: draft.payload.fields.memo,
-          amount: draft.payload.fields.amount,
-          currency: draft.payload.fields.currency,
-          reason: refusalOf(draft),
-        }))}
-        onEdit={lists ? (id) => edit(drafts.find((draft) => draft.entityId === id)!) : undefined}
-        onDelete={(id) => queue!.remove(drafts.find((draft) => draft.entityId === id)!)}
+        refused={refused.map(listed)}
+        onEdit={lists ? (id) => edit(draftOf(id)) : undefined}
+        onDelete={(id) => {
+          setDeleteError(null)
+          setDeleting(draftOf(id))
+        }}
       />
+      {deleting && (
+        <ClipperDeleteDialog
+          draft={listed(deleting)}
+          error={deleteError}
+          onDelete={deleteDraft}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
       <ClipperFooter
         host={new URL(connection.server).host}
         onDisconnect={disconnect}
@@ -412,6 +475,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
       return (
         <>
           <TransactionEditorScreen
+            key={draftId}
+            focusField={focusField}
             group={{
               id: connection!.groupId,
               name: new URL(connection!.server).host,
@@ -439,11 +504,11 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
             onSave={() => saveEntry(lists)}
             backHref={`/transactions?group=${connection!.groupId}`}
             navigate={(href) => openTab(`${connection!.server}${href}`)}
-            notice={
+            notice={phase.notice === null ? undefined : (
               <div data-e2e="clipper-notice">
                 <Notice live>{messageText(t, phase.notice)}</Notice>
               </div>
-            }
+            )}
           />
           {footer}
         </>

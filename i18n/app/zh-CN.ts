@@ -3396,7 +3396,7 @@ export default {
   "Clipper.open": "在 Pursekin 中打开",
   "Clipper.connectedTo": "已连接到 {host}",
   "Clipper.disconnect": "断开连接",
-  "Clipper.offline": "没有网络连接，因此未读取此页面。你保存的内容会留在此设备上，稍后发送。",
+  "Clipper.offline": "没有网络连接，因此表单从空白开始。你保存的内容会留在此设备上，稍后发送。",
   "Clipper.keptTitle": "已保存在此设备上",
   "Clipper.kept": "下次在有网络连接时打开 Clipper 就会发送。",
   "Clipper.notSaved": "无法在此设备上保存这笔交易。请重试。",
@@ -3411,4 +3411,9 @@ export default {
   "Clipper.keepDrafts": "保留",
   "Clipper.deleteDrafts": "删除",
   "Clipper.deleteFailed": "无法删除。请重试。",
+  "Clipper.deleteTitle": "要删除这笔交易吗？",
+  "Clipper.deleteBody": "{memo}，{amount}：将从此设备上删除，它从未添加到你的家庭。",
+  "Clipper.deleteEntry": "删除交易",
+  "Clipper.deleteCancel": "取消",
+  "Clipper.deleteEntryFailed": "无法删除。请重试。",
 } satisfies Catalog

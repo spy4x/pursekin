@@ -4308,7 +4308,7 @@ export default {
   "Clipper.connectedTo": "Подключено к {host}",
   "Clipper.disconnect": "Отключить",
   "Clipper.offline":
-    "Нет соединения, поэтому страница не прочитана. То, что вы сохраните, останется на этом устройстве и отправится позже.",
+    "Нет соединения, поэтому форма пустая. То, что вы сохраните, останется на этом устройстве и отправится позже.",
   "Clipper.keptTitle": "Сохранено на этом устройстве",
   "Clipper.kept":
     "Запись отправится, когда в следующий раз Clipper будет открыт при наличии соединения.",
@@ -4330,4 +4330,10 @@ export default {
   "Clipper.keepDrafts": "Оставить",
   "Clipper.deleteDrafts": "Удалить",
   "Clipper.deleteFailed": "Не удалось удалить. Попробуйте ещё раз.",
+  "Clipper.deleteTitle": "Удалить эту операцию?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}: операция будет удалена с этого устройства. В семью она так и не была добавлена.",
+  "Clipper.deleteEntry": "Удалить операцию",
+  "Clipper.deleteCancel": "Отмена",
+  "Clipper.deleteEntryFailed": "Не удалось удалить. Попробуйте ещё раз.",
 } satisfies Catalog

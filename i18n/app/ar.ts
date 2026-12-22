@@ -4449,7 +4449,8 @@ export default {
   "Clipper.open": "فتح في Pursekin",
   "Clipper.connectedTo": "متصل بـ {host}",
   "Clipper.disconnect": "قطع الاتصال",
-  "Clipper.offline": "لا يوجد اتصال، لذلك لم تُقرأ الصفحة. ما تحفظه يبقى على هذا الجهاز ويُرسل لاحقًا.",
+  "Clipper.offline":
+    "لا يوجد اتصال، لذلك يبدأ النموذج فارغًا. ما تحفظه يبقى على هذا الجهاز ويُرسل لاحقًا.",
   "Clipper.keptTitle": "محفوظة على هذا الجهاز",
   "Clipper.kept": "ستُرسل في المرة القادمة التي يُفتح فيها Clipper مع وجود اتصال.",
   "Clipper.notSaved": "تعذّر حفظ المعاملة على هذا الجهاز. أعد المحاولة.",
@@ -4471,4 +4472,9 @@ export default {
   "Clipper.keepDrafts": "الاحتفاظ بها",
   "Clipper.deleteDrafts": "حذفها",
   "Clipper.deleteFailed": "تعذّر حذفها. أعد المحاولة.",
+  "Clipper.deleteTitle": "أتريد حذف هذه المعاملة؟",
+  "Clipper.deleteBody": "{memo}، {amount}: ستُحذف من هذا الجهاز، ولم تُضف قط إلى أسرتك.",
+  "Clipper.deleteEntry": "حذف المعاملة",
+  "Clipper.deleteCancel": "إلغاء",
+  "Clipper.deleteEntryFailed": "تعذّر حذفها. أعد المحاولة.",
 } satisfies Catalog

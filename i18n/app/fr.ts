@@ -4264,7 +4264,7 @@ export default {
   "Clipper.connectedTo": "Connecté à {host}",
   "Clipper.disconnect": "Se déconnecter",
   "Clipper.offline":
-    "Pas de connexion, la page n’a donc pas été lue. Ce que vous enregistrez reste sur cet appareil et sera envoyé plus tard.",
+    "Pas de connexion, le formulaire est donc vide au départ. Ce que vous enregistrez reste sur cet appareil et sera envoyé plus tard.",
   "Clipper.keptTitle": "Gardée sur cet appareil",
   "Clipper.kept":
     "Elle sera envoyée la prochaine fois que le Clipper sera ouvert avec une connexion.",
@@ -4285,4 +4285,10 @@ export default {
   "Clipper.keepDrafts": "Les garder",
   "Clipper.deleteDrafts": "Les supprimer",
   "Clipper.deleteFailed": "Impossible de les supprimer. Réessayez.",
+  "Clipper.deleteTitle": "Supprimer cette opération\u00a0?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}\u00a0: elle sera supprimée de cet appareil et n’a jamais été ajoutée à votre foyer.",
+  "Clipper.deleteEntry": "Supprimer l’opération",
+  "Clipper.deleteCancel": "Annuler",
+  "Clipper.deleteEntryFailed": "Impossible de la supprimer. Réessayez.",
 } satisfies Catalog

@@ -4136,7 +4136,7 @@ export default {
   "Clipper.connectedTo": "Conectado a {host}",
   "Clipper.disconnect": "Desconectar",
   "Clipper.offline":
-    "Sem conexão, por isso a página não foi lida. O que você salvar fica neste dispositivo e é enviado depois.",
+    "Sem conexão, por isso o formulário começa em branco. O que você salvar fica neste dispositivo e é enviado depois.",
   "Clipper.keptTitle": "Salvo neste dispositivo",
   "Clipper.kept": "Será enviado na próxima vez que o Clipper estiver aberto com conexão.",
   "Clipper.notSaved": "Não foi possível salvar o lançamento neste dispositivo. Tente de novo.",
@@ -4156,4 +4156,10 @@ export default {
   "Clipper.keepDrafts": "Manter",
   "Clipper.deleteDrafts": "Excluir",
   "Clipper.deleteFailed": "Não foi possível excluir. Tente de novo.",
+  "Clipper.deleteTitle": "Excluir este lançamento?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}: ele será excluído deste dispositivo e nunca foi adicionado à sua família.",
+  "Clipper.deleteEntry": "Excluir lançamento",
+  "Clipper.deleteCancel": "Cancelar",
+  "Clipper.deleteEntryFailed": "Não foi possível excluir. Tente de novo.",
 } satisfies Catalog

@@ -4162,7 +4162,7 @@ export default {
   "Clipper.connectedTo": "Conectado a {host}",
   "Clipper.disconnect": "Desconectar",
   "Clipper.offline":
-    "No hay conexión, así que no se leyó la página. Lo que guardes queda en este dispositivo y se envía más tarde.",
+    "No hay conexión, así que el formulario empieza en blanco. Lo que guardes queda en este dispositivo y se envía más tarde.",
   "Clipper.keptTitle": "Guardado en este dispositivo",
   "Clipper.kept": "Se enviará la próxima vez que Clipper esté abierto con conexión.",
   "Clipper.notSaved": "No se pudo guardar el movimiento en este dispositivo. Inténtalo de nuevo.",
@@ -4182,4 +4182,10 @@ export default {
   "Clipper.keepDrafts": "Conservarlos",
   "Clipper.deleteDrafts": "Eliminarlos",
   "Clipper.deleteFailed": "No se pudieron eliminar. Inténtalo de nuevo.",
+  "Clipper.deleteTitle": "¿Eliminar este movimiento?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}: se eliminará de este dispositivo y nunca se añadió a tu hogar.",
+  "Clipper.deleteEntry": "Eliminar movimiento",
+  "Clipper.deleteCancel": "Cancelar",
+  "Clipper.deleteEntryFailed": "No se pudo eliminar. Inténtalo de nuevo.",
 } satisfies Catalog

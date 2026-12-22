@@ -4037,7 +4037,7 @@ export default {
   "Clipper.connectedTo": "Verbunden mit {host}",
   "Clipper.disconnect": "Trennen",
   "Clipper.offline":
-    "Keine Verbindung, deshalb wurde die Seite nicht gelesen. Was du speicherst, bleibt auf diesem Gerät und wird später gesendet.",
+    "Keine Verbindung, deshalb ist das Formular leer. Was du speicherst, bleibt auf diesem Gerät und wird später gesendet.",
   "Clipper.keptTitle": "Auf diesem Gerät gespeichert",
   "Clipper.kept": "Wird gesendet, sobald der Clipper das nächste Mal mit Verbindung geöffnet ist.",
   "Clipper.notSaved":
@@ -4057,4 +4057,10 @@ export default {
   "Clipper.keepDrafts": "Behalten",
   "Clipper.deleteDrafts": "Löschen",
   "Clipper.deleteFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
+  "Clipper.deleteTitle": "Diese Buchung löschen?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}: Die Buchung wird von diesem Gerät gelöscht und wurde nie zu deinem Haushalt hinzugefügt.",
+  "Clipper.deleteEntry": "Buchung löschen",
+  "Clipper.deleteCancel": "Abbrechen",
+  "Clipper.deleteEntryFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
 } satisfies Catalog

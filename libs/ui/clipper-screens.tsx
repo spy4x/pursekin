@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from "preact"
 import { useEffect, useRef } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
 import { isolate } from "@spy4x/preact-ui/bdi"
+import { ConfirmDialog } from "@spy4x/preact-ui/confirm-dialog"
 import { DialogActions } from "@spy4x/preact-ui/dialog-actions"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { Field } from "@spy4x/preact-ui/field"
@@ -204,6 +205,7 @@ export function ClipperFooter({ host, onDisconnect, disabled }: ClipperFooterPro
         {t.t(`Clipper.connectedTo`, { host })}
       </span>
       <Button
+        id="clipper-disconnect"
         variant="ghost"
         class="min-h-11 shrink-0"
         onClick={onDisconnect}
@@ -249,18 +251,43 @@ export interface ClipperDraftsProps {
   onDelete: (id: string) => void
 }
 
-/** The drafts on this device: how many wait to be sent, and each one the server refused. */
-export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
+/** A refused draft's memo and amount, as a person reads them. */
+function useDraftText(): (draft: ClipperRefusedDraft) => { memo: string; amount: string } {
   const t = useAppText()
   const { locale } = useFormat()
-  if (!props.pending && !props.refused.length) return null
+  return (draft) => ({
+    memo: draft.memo || t.t(`Clipper.noMemo`),
+    amount: isolate(formatMoney(draft.amount, draft.currency, locale, {
+      decimals: amountDecimals(draft.currency),
+    })),
+  })
+}
+
+/**
+ * The drafts on this device: how many wait to be sent, and each one the server refused. Its live
+ * region is there before the first draft, because a screen reader skips a region that appears with
+ * its text. A refusal is announced from a copy of its row's words, without the row's buttons.
+ */
+export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element {
+  const t = useAppText()
+  const text = useDraftText()
+  const empty = !props.pending && !props.refused.length
   return (
-    <Stack>
-      {props.pending > 0 && (
-        <div data-e2e="clipper-waiting">
-          <Notice live>{t.t(`Clipper.waiting`, { count: props.pending })}</Notice>
-        </div>
-      )}
+    // Out of the layout while empty, so it takes no gap between its neighbours.
+    <div class={empty ? `sr-only` : `flex flex-col gap-4`}>
+      <div aria-live="polite">
+        {props.pending > 0 && (
+          <div data-e2e="clipper-waiting">
+            <Notice live={false}>{t.t(`Clipper.waiting`, { count: props.pending })}</Notice>
+          </div>
+        )}
+        {props.refused.map((draft) => (
+          <p key={draft.id} class="sr-only">
+            <span>{t.t(`Clipper.refusedTitle`)}</span> <bdi>{text(draft).memo}</bdi>{" "}
+            <span>{text(draft).amount}</span> <span>{messageText(t, draft.reason)}</span>
+          </p>
+        ))}
+      </div>
       {props.refused.length > 0 && (
         <section
           aria-labelledby="clipper-refused"
@@ -268,18 +295,14 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
           data-e2e="clipper-refused"
         >
           <h2 id="clipper-refused" class="text-sm font-semibold">{t.t(`Clipper.refusedTitle`)}</h2>
-          <ul aria-live="polite">
+          <ul>
             {props.refused.map((draft) => (
               <li key={draft.id} class="border-b border-subtle py-2 text-sm last:border-0">
                 <div class="flex items-start justify-between gap-3">
                   <bdi id={`clipper-draft-${draft.id}`} class="min-w-0 break-words">
-                    {draft.memo || t.t(`Clipper.noMemo`)}
+                    {text(draft).memo}
                   </bdi>
-                  <span class="shrink-0 tabular-nums">
-                    {isolate(formatMoney(draft.amount, draft.currency, locale, {
-                      decimals: amountDecimals(draft.currency),
-                    }))}
-                  </span>
+                  <span class="shrink-0 tabular-nums">{text(draft).amount}</span>
                 </div>
                 <p class="text-muted">{messageText(t, draft.reason)}</p>
                 <div class="flex justify-end gap-2">
@@ -310,7 +333,45 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
           </ul>
         </section>
       )}
-    </Stack>
+    </div>
+  )
+}
+
+export interface ClipperDeleteDialogProps {
+  /** The refused draft the person asked to delete. */
+  draft: ClipperRefusedDraft
+  /** Deleting it failed. */
+  error: Message | null
+  onDelete: () => void
+  onCancel: () => void
+}
+
+/** Asks before a draft is deleted: it exists nowhere but on this device. */
+export function ClipperDeleteDialog(props: ClipperDeleteDialogProps): JSX.Element {
+  const t = useAppText()
+  const text = useDraftText()
+  const { memo, amount } = text(props.draft)
+  return (
+    <ConfirmDialog
+      tone="danger"
+      title={t.t(`Clipper.deleteTitle`)}
+      confirmLabel={t.t(`Clipper.deleteEntry`)}
+      cancelLabel={t.t(`Clipper.deleteCancel`)}
+      // The same name as Cancel, so no second, corner control with an English name is drawn.
+      closeLabel={t.t(`Clipper.deleteCancel`)}
+      onConfirm={props.onDelete}
+      onCancel={props.onCancel}
+      dataE2E="clipper-delete"
+      confirmDataE2E="clipper-delete-confirm"
+      cancelDataE2E="clipper-delete-cancel"
+    >
+      <Stack>
+        <p class="text-sm text-muted break-words">
+          {t.t(`Clipper.deleteBody`, { memo: isolate(memo), amount })}
+        </p>
+        <ErrorState message={messageText(t, props.error)} />
+      </Stack>
+    </ConfirmDialog>
   )
 }
 
@@ -342,7 +403,7 @@ export function ClipperLeaveDialog(props: ClipperLeaveDialogProps): JSX.Element 
         <DialogActions>
           <Button
             type="button"
-            variant="ghost"
+            variant="danger-ghost"
             class="min-h-11 w-full sm:min-h-9 sm:w-auto"
             onClick={props.onDelete}
             data-e2e="clipper-drafts-delete"

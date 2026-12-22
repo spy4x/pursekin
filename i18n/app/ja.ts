@@ -3696,7 +3696,7 @@ export default {
   "Clipper.connectedTo": "{host} に接続中",
   "Clipper.disconnect": "接続を解除",
   "Clipper.offline":
-    "接続がないため、ページは読み取っていません。保存した内容はこの端末に残り、後で送信されます。",
+    "接続がないため、フォームは空の状態で始まります。保存した内容はこの端末に残り、後で送信されます。",
   "Clipper.keptTitle": "この端末に保存しました",
   "Clipper.kept": "次に接続のある状態で Clipper を開いたときに送信されます。",
   "Clipper.notSaved": "この端末に取引を保存できませんでした。もう一度お試しください。",
@@ -3712,4 +3712,10 @@ export default {
   "Clipper.keepDrafts": "残す",
   "Clipper.deleteDrafts": "削除する",
   "Clipper.deleteFailed": "削除できませんでした。もう一度お試しください。",
+  "Clipper.deleteTitle": "この取引を削除しますか？",
+  "Clipper.deleteBody":
+    "{memo}、{amount}：この端末から削除されます。世帯には一度も追加されていません。",
+  "Clipper.deleteEntry": "取引を削除",
+  "Clipper.deleteCancel": "キャンセル",
+  "Clipper.deleteEntryFailed": "削除できませんでした。もう一度お試しください。",
 } satisfies Catalog

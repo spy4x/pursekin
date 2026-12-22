@@ -78,6 +78,9 @@ const DRAFT = {
   repeat: null,
 }
 
+/** The part of `chrome.storage.local` a test replaces. */
+type Area = { set: (items: Kept) => Promise<void> }
+
 interface Sent {
   method: string
   path: string
@@ -406,6 +409,16 @@ describe("ClipperView without a connection", () => {
     expect(find<HTMLInputElement>(`#transaction-amount`).value).toBe("")
   })
 
+  it("opens the live form when the lists cannot be stored", async () => {
+    fakes({ connection: CONNECTION })
+    const { storage } = (globalThis as unknown as { chrome: { storage: { local: Area } } }).chrome
+    storage.local.set = () => Promise.reject(new Error(`quota`))
+
+    await popup()
+
+    expect(shown("clipper-notice")).toContain("Filled in from this page")
+  })
+
   it("says it cannot reach the server when no lists were kept", async () => {
     fakes({ connection: CONNECTION })
     network.online = false
@@ -534,12 +547,7 @@ describe("ClipperView with refused drafts", () => {
   })
 
   it("lists a draft refused later, reopens it on Edit and drops it on Delete", async () => {
-    await openOffline()
-    await type(`[data-e2e="transaction-memo"]`, "Train ticket")
-    await saveOffline("5")
-    fakes({ connection: CONNECTION }, { refuseSave: [404, "ACCOUNT_NOT_FOUND"] })
-    network.online = true
-    await popup()
+    await refusedLater("ACCOUNT_NOT_FOUND")
 
     const listed = find(`[data-e2e="clipper-refused"]`).textContent!
     expect(listed).toContain("Train ticket")
@@ -549,12 +557,114 @@ describe("ClipperView with refused drafts", () => {
     expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("Train ticket")
     await press("transaction-save")
     expect(shown("transaction-save")).not.toBeNull()
+    await popup()
     await press("clipper-draft-delete")
+    await press("clipper-delete-confirm")
 
     expect(shown("clipper-refused")).toBeNull()
     expect(await store.readOutbox()).toEqual([])
   })
+
+  for (
+    const [reason, field] of [
+      ["ACCOUNT_NOT_FOUND", "transaction-account"],
+      ["CATEGORY_NOT_FOUND", "transaction-category"],
+      ["PLAN_LIMIT_REACHED", "transaction-amount"],
+    ]
+  ) {
+    it(`moves focus into the form on Edit, to ${field} after ${reason}`, async () => {
+      await refusedLater(reason)
+      find(`[data-e2e="clipper-draft-edit"]`).focus()
+
+      await press("clipper-draft-edit")
+
+      expect(document.activeElement?.id).toBe(field)
+    })
+  }
+
+  it("focuses the field to fix when the kept screen's draft comes back", async () => {
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      ai: "AI_OFF",
+      refuseSave: [404, "ACCOUNT_NOT_FOUND"],
+    })
+    await popup()
+    network.online = false
+    await popup()
+    await saveOffline("5")
+
+    network.online = true
+    await act(() => void globalThis.dispatchEvent(new Event("online")))
+    await settle()
+
+    expect(document.activeElement?.id).toBe("transaction-account")
+  })
+
+  it("leaves the draft open in the form out of the list until the next opening", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+
+    await press("clipper-draft-edit")
+
+    expect(shown("clipper-refused")).toBeNull()
+    await popup()
+    expect(shown("clipper-refused")).toContain("Train ticket")
+  })
+
+  it("draws no notice above a reopened draft", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+
+    await press("clipper-draft-edit")
+
+    expect(shown("clipper-notice")).toBeNull()
+  })
+
+  it("asks before deleting a draft, naming it, and keeps it on Cancel", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+
+    await press("clipper-draft-delete")
+
+    const asked = shown("clipper-delete")
+    expect(asked).toContain("Train ticket")
+    expect(asked).toContain("5.00")
+    expect(asked).toContain("never added to your household")
+    expect(shown("clipper-delete-confirm")).toBe("Delete entry")
+    await press("clipper-delete-cancel")
+    expect(shown("clipper-delete")).toBeNull()
+    expect((await store.readOutbox()).length).toBe(1)
+  })
+
+  it("moves focus to Disconnect after a deletion", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+    await press("clipper-draft-delete")
+
+    await press("clipper-delete-confirm")
+
+    expect(shown("clipper-delete")).toBeNull()
+    expect(document.activeElement?.getAttribute("data-e2e")).toBe("clipper-disconnect")
+  })
+
+  it("keeps the delete dialog open with an error when the storage rejects", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+    // The queue copies the store when it is made, so the popup is opened again.
+    store.removeEntry = () => Promise.reject(new Error(`blocked`))
+    await popup()
+    await press("clipper-draft-delete")
+
+    await press("clipper-delete-confirm")
+
+    expect(shown("clipper-delete")).toContain("Couldn't delete it")
+    expect((await store.readOutbox()).length).toBe(1)
+  })
 })
+
+/** Saves "Train ticket" offline, then reopens online where the server refuses it for `reason`. */
+async function refusedLater(reason: string): Promise<void> {
+  await openOffline()
+  await type(`[data-e2e="transaction-memo"]`, "Train ticket")
+  await saveOffline("5")
+  fakes({ connection: CONNECTION }, { refuseSave: [404, reason] })
+  network.online = true
+  await popup()
+}
 
 describe("ClipperView disconnecting with drafts waiting", () => {
   for (
