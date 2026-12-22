@@ -5,3 +5,9 @@
 @import "@spy4x/preact-theme/ink.css";
 @import "../../../libs/ui/sources.css";
 @import "../../../libs/ui/brand.css";
+
+/* Outside any layer: Chrome's own unlayered body font and 75% size beat `.theme-base` in a layer. */
+body {
+  font-family: var(--font-sans);
+  font-size: 100%;
+}
