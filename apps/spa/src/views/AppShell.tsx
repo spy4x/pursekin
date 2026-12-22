@@ -52,7 +52,6 @@ import {
   currentLayer,
   filesOn,
   notesOn,
-  reviewConflicts,
   type UnsentWait,
   watchUnsentChanges,
 } from "../modules.ts"
@@ -60,6 +59,7 @@ import { signOutRedirect } from "./sign-in-gate.ts"
 import { languageChoice } from "./language-choice.ts"
 import { shellUser } from "./shell-user.ts"
 import { UnsentSignOut } from "./UnsentSignOut.tsx"
+import { reviewUnsent } from "./review-entries.ts"
 import { createSignOutCheck } from "./sign-out-check.ts"
 import { GUEST_PATHS, GuestBanner, GuestSignOutDialog } from "@ui/guest-screens.tsx"
 import {
@@ -192,14 +192,7 @@ function useSignOut(guest: boolean): { onSignOut: () => void; dialog: ComponentC
           onCancel={close}
           onReview={(groupId, path) => {
             close()
-            // That page of the group shows the writes with their choices. On the notes page focus
-            // lands on the strip's chooser; the transactions list marks its own rows. With the
-            // notes off the transactions list shows the same strip, tags and entries included.
-            if (groupId) {
-              if (path === NOTE_PATHS.list) reviewConflicts(groupId)
-              void selectionStore.select(groupId)
-            }
-            navigate(path === NOTE_PATHS.list && !notesOn() ? TRANSACTION_PATHS.list : path)
+            reviewUnsent(groupId, path, navigate)
           }}
         />
       )

@@ -1,13 +1,14 @@
 /**
  * "Review changes" on a line of the transactions list's sync strip, for another household with
  * conflicts: Pursekin shows a household's queued writes on its transactions list, so that list
- * opens, whether the notes are on or off.
+ * opens, whether the notes are on or off. "Review unsent", in the sign-out dialog, opens the page
+ * it names, but never the notes while they are off.
  */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { TRANSACTION_PATHS } from "@ui/progressive.tsx"
+import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/progressive.tsx"
 import type { ReviewPorts } from "./review-changes.ts"
-import { reviewEntries } from "./review-entries.ts"
+import { reviewEntries, reviewUnsent } from "./review-entries.ts"
 
 /** Ports that record what "Review changes" did, with the notes on or off. */
 function recording(notes: boolean) {
@@ -36,6 +37,34 @@ describe("reviewEntries", () => {
         selected: ["g-2"],
         visited: [TRANSACTION_PATHS.list],
       })
+    })
+  }
+})
+
+describe("reviewUnsent", () => {
+  const cases = [
+    { notes: true, path: NOTE_PATHS.list, reviewed: ["g-2"], visited: NOTE_PATHS.list },
+    { notes: true, path: TRANSACTION_PATHS.list, reviewed: [], visited: TRANSACTION_PATHS.list },
+    { notes: false, path: NOTE_PATHS.list, reviewed: ["g-2"], visited: TRANSACTION_PATHS.list },
+    { notes: false, path: TRANSACTION_PATHS.list, reviewed: [], visited: TRANSACTION_PATHS.list },
+  ]
+  for (const { notes, path, reviewed, visited } of cases) {
+    const on = `notes ${notes ? `on` : `off`}, ${path}`
+
+    it(`selects the household and opens ${visited}, ${on}`, () => {
+      const { done, ports, navigate } = recording(notes)
+
+      reviewUnsent("g-2", path, navigate, ports)
+
+      expect(done).toEqual({ reviewed, selected: ["g-2"], visited: [visited] })
+    })
+
+    it(`only opens ${visited} when the dialog names no household, ${on}`, () => {
+      const { done, ports, navigate } = recording(notes)
+
+      reviewUnsent(null, path, navigate, ports)
+
+      expect(done).toEqual({ reviewed: [], selected: [], visited: [visited] })
     })
   }
 })
