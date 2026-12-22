@@ -13,6 +13,7 @@ import { Notice } from "@spy4x/preact-ui/notice"
 import { deviceFormat } from "@spy4x/time/format"
 import { todayInTz } from "@spy4x/time/tz"
 import { entryChange } from "@domain/transactions"
+import { PRODUCT_NAME } from "@ui/brand.ts"
 import {
   type ClipperConnectErrors,
   ClipperConnectScreen,
@@ -234,7 +235,12 @@ export function ClipperView(): JSX.Element {
   )
   switch (phase.at) {
     case `loading`:
-      return <LoadingSpinner class="mx-auto my-16" />
+      return (
+        <>
+          <h1 class="sr-only">{`${PRODUCT_NAME} Clipper`}</h1>
+          <LoadingSpinner class="mx-auto my-16" />
+        </>
+      )
     case `connect`:
       return (
         <ClipperConnectScreen

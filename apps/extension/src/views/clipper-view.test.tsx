@@ -277,6 +277,18 @@ describe("ClipperView with the household's AI on", () => {
   })
 })
 
+describe("ClipperView loading", () => {
+  it("has the product's name as its heading", async () => {
+    const wait = { path: "/clips/read", until: new Promise<void>(() => {}) }
+    fakes({ connection: CONNECTION }, { wait })
+
+    await popup()
+
+    expect(document.querySelector(`[role="status"]`)).not.toBeNull()
+    expect(document.querySelector("h1")?.textContent).toBe("Pursekin Clipper")
+  })
+})
+
 describe("ClipperView connecting", () => {
   it("keeps the connection only after the server accepted it, and never shows the token", async () => {
     const store: Kept = {}
