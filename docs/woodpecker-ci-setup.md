@@ -103,7 +103,8 @@ the host with it.
   resolves the package again, so bump the parent in the same change; with no newer parent, change
   the parent's version, run `deno install`, change it back and run `deno install` again. Today
   `css-what` is forced to 8.1.0 and `domutils` to 4.1.2: `@preact/preset-vite` pulls older ones in
-  through `vite-prerender-plugin`, `node-html-parser` 6 and `css-select` 5, which works with both.
+  through `vite-prerender-plugin`, `node-html-parser` 6 and `css-select` 5. `css-select` 5 works
+  with `domutils` 4 only because `node-html-parser` passes its own adapter; its default one throws.
   Drop each override once `node-html-parser` or `css-select` pulls a fixed version.
   `deno audit --ignore` cannot accept an advisory yet: it matches only CVE ids, which the npm
   registry does not send
