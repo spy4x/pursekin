@@ -262,7 +262,11 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
         </div>
       )}
       {props.refused.length > 0 && (
-        <section aria-labelledby="clipper-refused" data-e2e="clipper-refused">
+        <section
+          aria-labelledby="clipper-refused"
+          class="border-t border-subtle pt-4"
+          data-e2e="clipper-refused"
+        >
           <h2 id="clipper-refused" class="text-sm font-semibold">{t.t(`Clipper.refusedTitle`)}</h2>
           <ul aria-live="polite">
             {props.refused.map((draft) => (

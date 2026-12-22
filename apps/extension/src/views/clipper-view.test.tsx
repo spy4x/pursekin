@@ -481,6 +481,25 @@ describe("ClipperView with refused drafts", () => {
     expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
   })
 
+  it("puts a draft refused while its kept screen is up back into the form", async () => {
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      ai: "AI_OFF",
+      refuseSave: [404, "ACCOUNT_NOT_FOUND"],
+    })
+    await popup()
+    network.online = false
+    await popup()
+    await saveOffline("5")
+
+    network.online = true
+    await act(() => void globalThis.dispatchEvent(new Event("online")))
+    await settle()
+
+    expect(shown("clipper-kept")).toBeNull()
+    expect(find<HTMLInputElement>(`#transaction-amount`).value).toContain("5")
+    expect(find(`form`).textContent).toContain("account no longer exists")
+  })
+
   it("lists a draft refused later, reopens it on Edit and drops it on Delete", async () => {
     await openOffline()
     await type(`[data-e2e="transaction-memo"]`, "Train ticket")
@@ -522,4 +541,47 @@ describe("ClipperView disconnecting with drafts waiting", () => {
       expect(shown("clipper-connect")).not.toBeNull()
     })
   }
+
+  it("stays connected, drafts and all, when the dialog is closed", async () => {
+    const kept: Kept = { connection: CONNECTION, categoryId: "food" }
+    await openOffline(kept)
+    await saveOffline("5")
+    await press("clipper-disconnect")
+    expect(shown("clipper-drafts-keep")).not.toBeNull()
+
+    await act(() => find(`[aria-label="Stay connected"]`).click())
+    await settle()
+
+    expect(shown("clipper-drafts-keep")).toBeNull()
+    expect(kept.connection).toEqual(CONNECTION)
+    expect(shown("clipper-kept")).not.toBeNull()
+    expect((await store.readOutbox()).length).toBe(1)
+  })
+
+  it("stays connected and says so when the drafts cannot be deleted", async () => {
+    const kept: Kept = { connection: CONNECTION, categoryId: "food" }
+    ports.deleteStore = () => Promise.reject(new Error(`blocked`))
+    await openOffline(kept)
+    await saveOffline("5")
+    await press("clipper-disconnect")
+
+    await press("clipper-drafts-delete")
+
+    expect(shown("clipper-leave")).toContain("Couldn't delete them")
+    expect(kept.connection).toEqual(CONNECTION)
+  })
+
+  it("disconnects at once when nothing waits, deleting the queue's storage", async () => {
+    const kept: Kept = { connection: CONNECTION }
+    let deleted = 0
+    ports.deleteStore = () => Promise.resolve(void deleted++)
+    fakes(kept, { ai: "AI_OFF" })
+    await popup()
+
+    await press("clipper-disconnect")
+
+    expect(deleted).toBe(1)
+    expect(kept).toEqual({})
+    expect(shown("clipper-connect")).not.toBeNull()
+  })
 })
