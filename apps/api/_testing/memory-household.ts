@@ -1,5 +1,9 @@
+import type { BudgetMessage, BudgetMessageRepository } from "@domain/budgets"
 import {
   assertCanChangeHouseholdSettings,
+  type BillReminder,
+  type BillReminderDays,
+  type BillReminderRepository,
   type CoinPrice,
   defaultHouseholdSettings,
   type HouseholdRateReader,
@@ -40,6 +44,63 @@ export class MemoryHouseholdSettings implements HouseholdSettingsRepository {
     this.saved.set(input.groupId, after)
     this.writes++
     return after
+  }
+}
+
+/**
+ * Bill reminder choices in memory. Like the Postgres one, a save for a user who is no member writes
+ * nothing and answers `null`.
+ */
+export class MemoryBillReminders implements BillReminderRepository {
+  readonly saved = new Map<string, BillReminder>()
+
+  constructor(private readonly groups: GroupRoleLookup) {}
+
+  get(groupId: string, userId: number): Promise<BillReminder> {
+    return Promise.resolve(
+      this.saved.get(`${groupId}:${userId}`) ?? { daysBefore: null, email: false },
+    )
+  }
+
+  async set(
+    groupId: string,
+    userId: number,
+    { daysBefore, email }: { daysBefore: BillReminderDays | null; email?: boolean },
+  ) {
+    const key = `${groupId}:${userId}`
+    if (daysBefore === null) {
+      this.saved.delete(key)
+      return { daysBefore: null, email: false }
+    }
+    if ((await this.groups.roleOf(groupId, userId)) === null) return null
+    const saved = { daysBefore, email: email ?? this.saved.get(key)?.email ?? false }
+    this.saved.set(key, saved)
+    return saved
+  }
+}
+
+/**
+ * Daily budget message hours in memory. Like the Postgres one, a save for a user who is no member
+ * writes nothing and answers `null`.
+ */
+export class MemoryBudgetMessages implements BudgetMessageRepository {
+  readonly saved = new Map<string, number>()
+
+  constructor(private readonly groups: GroupRoleLookup) {}
+
+  get(groupId: string, userId: number): Promise<BudgetMessage> {
+    return Promise.resolve({ hour: this.saved.get(`${groupId}:${userId}`) ?? null })
+  }
+
+  async set(groupId: string, userId: number, hour: number | null) {
+    const key = `${groupId}:${userId}`
+    if (hour === null) {
+      this.saved.delete(key)
+      return { hour }
+    }
+    if ((await this.groups.roleOf(groupId, userId)) === null) return null
+    this.saved.set(key, hour)
+    return { hour }
   }
 }
 

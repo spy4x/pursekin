@@ -18,6 +18,7 @@ import { TagError, TagVersionConflictError } from "@domain/tags"
 import { AccountError, AccountVersionConflictError } from "@domain/accounts"
 import { CategoryError, CategoryVersionConflictError } from "@domain/categories"
 import {
+  ClipError,
   StatementAiError,
   TransactionError,
   TransactionVersionConflictError,
@@ -26,6 +27,7 @@ import { ImportError } from "@domain/imports"
 import { TransferError, TransferVersionConflictError } from "@domain/transfers"
 import { BudgetBoundError, BudgetError, BudgetVersionConflictError } from "@domain/budgets"
 import { GoalError, GoalVersionConflictError } from "@domain/goals"
+import { PositionError, PositionVersionConflictError } from "@domain/positions"
 import { RecurringRuleError, RecurringRuleVersionConflictError } from "@domain/recurring"
 import { HouseholdError, HouseholdVersionConflictError } from "@domain/money"
 import { InsightError } from "@domain/insights"
@@ -162,6 +164,15 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
       fields: error.fields,
     })
   }
+  if (error instanceof PositionError) {
+    const details = error instanceof PositionVersionConflictError
+      ? { code: error.code, currentVersion: error.currentVersion }
+      : { code: error.code }
+    return new RealtimeRequestError(POSITION_ERROR_CODES[error.code], error.message, details, {
+      reason: error.code,
+      fields: error.fields,
+    })
+  }
   if (error instanceof RecurringRuleError) {
     const details = error instanceof RecurringRuleVersionConflictError
       ? { code: error.code, currentVersion: error.currentVersion }
@@ -193,6 +204,11 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
   }
   if (error instanceof StatementAiError) {
     return new RealtimeRequestError(STATEMENT_AI_ERROR_CODES[error.code], error.message, {
+      code: error.code,
+    }, { reason: error.code, fields: error.fields })
+  }
+  if (error instanceof ClipError) {
+    return new RealtimeRequestError(CLIP_ERROR_CODES[error.code], error.message, {
       code: error.code,
     }, { reason: error.code, fields: error.fields })
   }
@@ -353,6 +369,16 @@ const STATEMENT_AI_ERROR_CODES: Record<
   PROVIDER_FAILED: "conflict",
 }
 
+/** The clip read's refusals, worded like the review's above for the same reasons. */
+const CLIP_ERROR_CODES: Record<ClipError["code"], "bad_request" | "forbidden" | "conflict"> = {
+  INVALID_REQUEST: "bad_request",
+  AI_OFF: "forbidden",
+  AI_UNAVAILABLE: "forbidden",
+  HOUSEHOLD_LIMIT: "forbidden",
+  SERVER_LIMIT: "forbidden",
+  PROVIDER_FAILED: "conflict",
+}
+
 /** The import's refusals, for the requests that act on an import over the socket. */
 const IMPORT_ERROR_CODES: Record<
   ImportError["code"],
@@ -364,6 +390,7 @@ const IMPORT_ERROR_CODES: Record<
   IMPORT_REFUSED: "bad_request",
   FILE_TOO_LARGE: "bad_request",
   VERSION_CONFLICT: "conflict",
+  IMPORT_BUSY: "conflict",
   ROLE_INSUFFICIENT: "forbidden",
 }
 
@@ -426,6 +453,7 @@ const TRANSACTION_ERROR_CODES: Record<
   CATEGORY_NOT_FOUND: "not_found",
   GROUP_NOT_FOUND: "not_found",
   ID_ALREADY_EXISTS: "conflict",
+  INVALID_CURSOR: "bad_request",
   INVALID_REQUEST: "bad_request",
   NO_RATE: "conflict",
   ROLE_INSUFFICIENT: "forbidden",
@@ -440,6 +468,7 @@ const TRANSFER_ERROR_CODES: Record<
   ACCOUNT_NOT_FOUND: "not_found",
   GROUP_NOT_FOUND: "not_found",
   ID_ALREADY_EXISTS: "conflict",
+  INVALID_CURSOR: "bad_request",
   INVALID_REQUEST: "bad_request",
   NO_RATE: "conflict",
   ROLE_INSUFFICIENT: "forbidden",
@@ -472,6 +501,21 @@ const BUDGET_ERROR_CODES: Record<
   GROUP_NOT_FOUND: "not_found",
   ID_ALREADY_EXISTS: "conflict",
   INVALID_REQUEST: "bad_request",
+  ROLE_INSUFFICIENT: "forbidden",
+  VERSION_CONFLICT: "conflict",
+}
+
+const POSITION_ERROR_CODES: Record<
+  PositionError["code"],
+  "bad_request" | "forbidden" | "not_found" | "conflict"
+> = {
+  GROUP_NOT_FOUND: "not_found",
+  ID_ALREADY_EXISTS: "conflict",
+  INVALID_REQUEST: "bad_request",
+  POSITION_ACCOUNT_INVALID: "conflict",
+  POSITION_DUPLICATE: "conflict",
+  POSITION_LIMIT_REACHED: "conflict",
+  POSITION_NOT_FOUND: "not_found",
   ROLE_INSUFFICIENT: "forbidden",
   VERSION_CONFLICT: "conflict",
 }

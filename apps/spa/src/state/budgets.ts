@@ -1,13 +1,21 @@
 import { signal } from "@preact/signals"
 import { describeError, RealtimeRequestError } from "@spy4x/realtime"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import {
+  type Budget,
   type BudgetBound,
   type BudgetLimit,
   BudgetLimitSource,
+  type BudgetMethod,
   type BudgetMonth,
 } from "@domain/budgets"
 import { readPlanRefusal } from "@domain/billing"
 import type { BudgetFormView as BudgetForm } from "@ui/budgets-screen.tsx"
+import type {
+  AssignFormView as AssignForm,
+  AssignSameFailureView as AssignSameFailure,
+} from "@ui/budget-envelopes.tsx"
+import type { MoveChange, MoveFormView as MoveForm } from "@ui/budget-move.tsx"
 import type { Message } from "@ui/message.ts"
 import { callCommand, callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
 import { READ_KEYS } from "./read-keys.ts"
@@ -22,12 +30,54 @@ export interface BudgetSetInput {
   expectedVersion: number | null
 }
 
+/** A move that went through: `amount` from one envelope to another in one month. */
+export interface BudgetMoved {
+  groupId: string
+  /** `YYYY-MM`. */
+  month: string
+  fromCategoryId: string
+  toCategoryId: string
+  /** Above zero, in the smallest unit of the household's main currency. */
+  amount: number
+}
+
+/** What `budget.move` takes: the server adds the household's main currency. */
+export interface BudgetMoveInput extends BudgetMoved {
+  /** Made once per move, so a retried send finds the move the first one stored. */
+  id: string
+}
+
 /** What the budgets store needs from the outside. Injected so tests need no socket. */
 export interface BudgetsDependencies {
   /** Reads a household's bars for one month, `YYYY-MM`. */
   month(groupId: string, month: string): Promise<BudgetMonth>
   /** Sets or removes a limit; resolves the month's row version. */
   set(input: BudgetSetInput): Promise<{ budget: { version: number } }>
+  /** Moves money between two envelopes of one month. */
+  move(input: BudgetMoveInput): Promise<unknown>
+  /** Gives each envelope with no amount in `month` last month's; resolves the rows it wrote. */
+  assignSame(input: { groupId: string; month: string }): Promise<{ budgets: Budget[] }>
+}
+
+/**
+ * What a category assigned itself in an envelope month, without its subcategories': a parent's
+ * envelope sums its own and its children's, archived ones included. `null` when a figure is past
+ * the safe range.
+ */
+export function ownAssigned(shown: BudgetMonth, categoryId: string): number | null {
+  const total = shown.rows.find((row) => row.categoryId === categoryId)?.envelope?.assigned
+  if (total === undefined || total === null) return total ?? 0
+  const children = [
+    ...shown.rows.filter((row) => row.parentId === categoryId).map((row) => row.envelope),
+    ...(shown.archivedEnvelopes ?? []).filter((item) => item.parentId === categoryId)
+      .map((item) => item.envelope),
+  ]
+  let own = total
+  for (const child of children) {
+    if (child?.assigned === null) return null
+    own -= child?.assigned ?? 0
+  }
+  return own
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
@@ -38,6 +88,16 @@ export const BUDGET_MESSAGES = {
   gone: `BudgetDialog.gone`,
   save: `BudgetDialog.saveFailed`,
   remove: `BudgetDialog.removeFailed`,
+  assignCategory: `AssignDialog.categoryRequired`,
+  assignGone: `AssignDialog.gone`,
+  assign: `AssignDialog.failed`,
+  moveFrom: `MoveDialog.fromRequired`,
+  moveTo: `MoveDialog.toRequired`,
+  moveAmount: `MoveDialog.amountAboveZero`,
+  moveGone: `MoveDialog.gone`,
+  move: `MoveDialog.failed`,
+  moveBack: `MoveDialog.backFailed`,
+  assignSame: `Envelopes.assignSameFailed`,
 } as const
 
 /** The refusal's code (`VERSION_CONFLICT`, `CATEGORY_ARCHIVED`...) and current version, if any. */
@@ -89,7 +149,16 @@ export function createBudgetsStore(
   const loading = signal(false)
   const error = signal<Message | null>(null)
   const form = signal<BudgetForm | null>(null)
+  const assignForm = signal<AssignForm | null>(null)
+  const moveForm = signal<MoveForm | null>(null)
+  /**
+   * The method the open month switched to while a dialog was open, which closed it unsaved: the
+   * page says so once and clears it. `null` otherwise.
+   */
+  const interrupted = signal<BudgetMethod | null>(null)
   const saving = signal(false)
+  /** Why "Assign the same" failed in the month shown, until the next send or month. */
+  const sameFailure = signal<AssignSameFailure | null>(null)
   /** The version of each month's row this page wrote, by `group:category:month`. */
   const versions = new Map<string, number>()
   let reads = 0
@@ -101,6 +170,21 @@ export function createBudgetsStore(
   function ownLimit(categoryId: string): BudgetLimit | null {
     const row = budgets.value?.rows.find((candidate) => candidate.categoryId === categoryId)
     return row?.source === BudgetLimitSource.OWN ? row.limit : null
+  }
+
+  /**
+   * Shows a newly read month. When a partner switched its method, an open dialog belongs to the
+   * method before: it closes unsaved and {@link interrupted} names the new one.
+   */
+  function show(next: BudgetMonth): void {
+    const before = budgets.value?.method
+    budgets.value = next
+    if (before === undefined || before === next.method) return
+    if (form.value === null && assignForm.value === null && moveForm.value === null) return
+    form.value = null
+    assignForm.value = null
+    moveForm.value = null
+    interrupted.value = next.method
   }
 
   /**
@@ -127,7 +211,7 @@ export function createBudgetsStore(
         },
       )
       if (!current()) return false
-      budgets.value = answer.value
+      show(answer.value)
       savedAt.value = answer.fresh ? null : answer.savedAt
       error.value = null
       return answer.fresh
@@ -156,6 +240,9 @@ export function createBudgetsStore(
       savedAt.value = null
       error.value = null
       form.value = null
+      assignForm.value = null
+      moveForm.value = null
+      sameFailure.value = null
     }
     await refresh()
   }
@@ -186,6 +273,261 @@ export function createBudgetsStore(
 
   function closeForm(): void {
     form.value = null
+  }
+
+  /** What the category assigned itself in the month shown; 0 when nothing, `null` past range. */
+  function assignedOwn(categoryId: string): number | null {
+    const shown = budgets.value
+    return shown ? ownAssigned(shown, categoryId) : 0
+  }
+
+  /** A fresh assign form on `categoryId`, its field holding what the category assigned itself. */
+  function assignOn(categoryId: string | null): AssignForm {
+    const own = categoryId === null ? 0 : assignedOwn(categoryId)
+    return {
+      categoryId,
+      amount: own || null,
+      base: own,
+      conflict: false,
+      categoryError: null,
+      error: null,
+      plan: null,
+    }
+  }
+
+  /** Opens the assign dialog on a category, or with no category chosen yet. */
+  function startAssign(categoryId: string | null): void {
+    if (budgets.value) assignForm.value = assignOn(categoryId)
+  }
+
+  /** Picks the assign dialog's category; the field then holds what it assigned itself. */
+  function chooseAssignCategory(categoryId: string | null): void {
+    if (assignForm.value) assignForm.value = assignOn(categoryId)
+  }
+
+  function changeAssign(amount: number | null): void {
+    if (assignForm.value) assignForm.value = { ...assignForm.value, amount, error: null }
+  }
+
+  function closeAssign(): void {
+    assignForm.value = null
+  }
+
+  /**
+   * Sends the assign dialog's amount for the month shown: 0 or an empty field clears it. A
+   * conflict is handled as {@link write} does. Resolves `true` once the server took it.
+   */
+  async function assign(): Promise<boolean> {
+    const forGroup = groupId.value
+    const forMonth = month.value
+    const current = assignForm.value
+    const shown = budgets.value
+    if (!forGroup || !forMonth || !current || !shown || saving.value) return false
+    const categoryId = current.categoryId
+    if (categoryId === null) {
+      assignForm.value = { ...current, categoryError: BUDGET_MESSAGES.assignCategory }
+      return false
+    }
+    const amount = current.amount || null
+    const key = versionKey(forGroup, categoryId, forMonth)
+    const send = (expectedVersion: number | null) =>
+      dependencies.set({
+        groupId: forGroup,
+        categoryId,
+        month: forMonth,
+        amount,
+        ...(amount !== null && { currency: shown.baseCurrency }),
+        expectedVersion,
+      })
+    saving.value = true
+    assignForm.value = { ...current, categoryError: null, error: null, plan: null }
+    try {
+      let answer
+      try {
+        answer = await send(versions.get(key) ?? null)
+      } catch (cause) {
+        const { code, currentVersion } = refusal(cause)
+        if (code !== "VERSION_CONFLICT") throw cause
+        if (!await reread()) {
+          assignForm.value = { ...current, error: BUDGET_MESSAGES.assign }
+          return false
+        }
+        if (currentVersion !== null) versions.set(key, currentVersion)
+        else versions.delete(key)
+        const latest = assignedOwn(categoryId)
+        if (latest !== current.base) {
+          assignForm.value = { ...assignOn(categoryId), conflict: true }
+          return false
+        }
+        answer = await send(currentVersion)
+      }
+      versions.set(key, answer.budget.version)
+      assignForm.value = null
+      await refresh()
+      return true
+    } catch (cause) {
+      const { code } = refusal(cause)
+      const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
+      const gone = code === "CATEGORY_NOT_FOUND" || code === "CATEGORY_ARCHIVED"
+      if (gone) await refresh()
+      assignForm.value = {
+        ...current,
+        plan,
+        error: plan
+          ? null
+          : gone
+          ? BUDGET_MESSAGES.assignGone
+          : describeError(cause, BUDGET_MESSAGES.assign),
+      }
+      return false
+    } finally {
+      saving.value = false
+    }
+  }
+
+  /**
+   * Opens the move dialog with a new move id. Opened from an envelope (`toCategoryId`), that
+   * envelope is To and an overspent one's overspend is the amount.
+   */
+  function startMove(toCategoryId: string | null): void {
+    const shown = budgets.value
+    if (!shown) return
+    const available = shown.rows.find((row) => row.categoryId === toCategoryId)?.envelope
+      ?.available
+    moveForm.value = {
+      id: uuidV7(),
+      fromCategoryId: null,
+      toCategoryId,
+      amount: typeof available === "number" && available < 0 ? -available : null,
+      fromError: null,
+      toError: null,
+      amountError: null,
+      error: null,
+      plan: null,
+    }
+  }
+
+  /**
+   * Changes the move dialog's fields, clearing what was said about them. From set to the envelope
+   * To holds empties To, which never offers From. The move id stays: a retry finds the first send.
+   */
+  function changeMove(change: MoveChange): void {
+    const current = moveForm.value
+    if (!current) return
+    const next = { ...current, ...change, error: null, plan: null }
+    if ("fromCategoryId" in change) {
+      next.fromError = null
+      if (next.toCategoryId === next.fromCategoryId) next.toCategoryId = null
+    }
+    if ("toCategoryId" in change) next.toError = null
+    if ("amount" in change) next.amountError = null
+    moveForm.value = next
+  }
+
+  function closeMove(): void {
+    moveForm.value = null
+  }
+
+  /** The message for a move the server refused or that failed: an envelope gone reads again. */
+  async function moveRefusal(cause: unknown, failed: string) {
+    const { code } = refusal(cause)
+    const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
+    const gone = code === "CATEGORY_NOT_FOUND" || code === "CATEGORY_ARCHIVED"
+    if (gone) await refresh()
+    const error = plan ? null : gone ? BUDGET_MESSAGES.moveGone : describeError(cause, failed)
+    return { plan, error }
+  }
+
+  /**
+   * Sends the move dialog's amount from one envelope to another in the month shown. From, To and
+   * an amount above zero are asked for first; From going below zero is only a warning. Resolves
+   * the move once the server took it, else `null` with the dialog open and its message set.
+   */
+  async function move(): Promise<BudgetMoved | null> {
+    const forGroup = groupId.value
+    const forMonth = month.value
+    const current = moveForm.value
+    if (!forGroup || !forMonth || !current || saving.value) return null
+    const { fromCategoryId, toCategoryId, amount } = current
+    if (fromCategoryId === null || toCategoryId === null || !amount) {
+      moveForm.value = {
+        ...current,
+        fromError: fromCategoryId === null ? BUDGET_MESSAGES.moveFrom : null,
+        toError: toCategoryId === null ? BUDGET_MESSAGES.moveTo : null,
+        amountError: amount ? null : BUDGET_MESSAGES.moveAmount,
+      }
+      return null
+    }
+    const moved = { groupId: forGroup, month: forMonth, fromCategoryId, toCategoryId, amount }
+    saving.value = true
+    moveForm.value = { ...current, error: null, plan: null }
+    try {
+      await dependencies.move({ id: current.id, ...moved })
+      moveForm.value = null
+      await refresh()
+      return moved
+    } catch (cause) {
+      moveForm.value = { ...current, ...await moveRefusal(cause, BUDGET_MESSAGES.move) }
+      return null
+    } finally {
+      saving.value = false
+    }
+  }
+
+  /**
+   * Makes the reverse of a move that went through: To back to From, the same amount, as a move of
+   * its own with a new id. Resolves `null` once the server took it, else what went wrong.
+   */
+  async function moveBack(moved: BudgetMoved): Promise<Message | null> {
+    try {
+      await dependencies.move({
+        ...moved,
+        id: uuidV7(),
+        fromCategoryId: moved.toCategoryId,
+        toCategoryId: moved.fromCategoryId,
+      })
+      await refresh()
+      return null
+    } catch (cause) {
+      // A toast has no room for the plan's notice: the plan's refusal reads as its own message.
+      const { error } = await moveRefusal(cause, BUDGET_MESSAGES.moveBack)
+      return error ?? describeError(cause, BUDGET_MESSAGES.moveBack)
+    }
+  }
+
+  /**
+   * Gives each envelope with no amount in the month shown what it got last month, then reads the
+   * month again. The server fills only empty envelopes, so a second send fills none. Each written
+   * row's version is kept, so the next change to that envelope names it. Resolves how many
+   * envelopes it filled; `null` when a send was already on its way or it failed, with
+   * {@link sameFailure} saying why.
+   */
+  async function assignSame(): Promise<number | null> {
+    const forGroup = groupId.value
+    const forMonth = month.value
+    if (!forGroup || !forMonth || saving.value) return null
+    saving.value = true
+    sameFailure.value = null
+    try {
+      const { budgets: written } = await dependencies.assignSame({
+        groupId: forGroup,
+        month: forMonth,
+      })
+      for (const row of written) {
+        versions.set(versionKey(forGroup, row.categoryId, row.month), row.version)
+      }
+      await refresh()
+      return written.length
+    } catch (cause) {
+      const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
+      sameFailure.value = {
+        plan,
+        error: plan ? null : describeError(cause, BUDGET_MESSAGES.assignSame),
+      }
+      return null
+    } finally {
+      saving.value = false
+    }
   }
 
   /**
@@ -280,7 +622,11 @@ export function createBudgetsStore(
     loading.value = false
     error.value = null
     form.value = null
+    assignForm.value = null
+    moveForm.value = null
+    interrupted.value = null
     saving.value = false
+    sameFailure.value = null
   }
 
   return {
@@ -291,6 +637,9 @@ export function createBudgetsStore(
     loading,
     error,
     form,
+    assignForm,
+    moveForm,
+    interrupted,
     saving,
     open,
     refresh,
@@ -299,9 +648,24 @@ export function createBudgetsStore(
     closeForm,
     save: () => write(false),
     remove: () => write(true),
+    startAssign,
+    chooseAssignCategory,
+    changeAssign,
+    closeAssign,
+    assign,
+    startMove,
+    changeMove,
+    closeMove,
+    move,
+    moveBack,
+    sameFailure,
+    assignSame,
     reset,
   }
 }
+
+/** The budgets page's store. */
+export type BudgetsStore = ReturnType<typeof createBudgetsStore>
 
 /** The budgets as the server serves them, over the socket or `POST /api/call`. */
 export const onlineBudgets: BudgetsDependencies = {
@@ -313,6 +677,8 @@ export const onlineBudgets: BudgetsDependencies = {
     return budgets
   },
   set: (input) => callCommand("budget.set", input),
+  move: (input) => callCommand("budget.move", input),
+  assignSame: (input) => callCommand("budget.assign.same", input),
 }
 
 /** The page's own store, reading through the device's copy of each month. */

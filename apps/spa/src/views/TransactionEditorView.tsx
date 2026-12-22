@@ -119,6 +119,10 @@ export function TransactionEditorView(
           date: entry?.date ?? "",
           memo: entry?.memo ?? "",
           tagIds: entry?.tagIds ?? [],
+          parts: (entry?.parts ?? []).map((part) => ({
+            categoryId: part.categoryId,
+            amount: Math.abs(part.amount),
+          })),
         }}
         onChange={(next) => store.change(next)}
         errors={{

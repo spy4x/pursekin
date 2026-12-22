@@ -395,6 +395,62 @@ Deno.test("budgets against Postgres", async (t) => {
         })
       },
     )
+
+    await t.step(
+      "counts each part of a split entry against its own category's budget",
+      async () => {
+        const h = await household(sql)
+        const home = await h.category("Home", CategoryKind.EXPENSE)
+        const { transactions, entry } = await ledgerOf(sql, h)
+        const { transaction: plain } = await entry(
+          h.food,
+          TransactionKind.EXPENSE,
+          10000,
+          "2026-11-05",
+        )
+        await transactions.create({
+          groupId: h.groupId,
+          id: uuidV7(),
+          accountId: plain.accountId,
+          categoryId: h.food,
+          kind: TransactionKind.EXPENSE,
+          amount: 10000,
+          currency: "USD",
+          memo: "",
+          date: "2026-11-06",
+          parts: [{ categoryId: h.food, amount: 7000 }, { categoryId: home, amount: 3000 }],
+          allowance: null,
+        }, h.owner)
+        await budgets.set(at(h.groupId, h.food, { amount: 50000, currency: "USD" }), h.editor)
+        await budgets.set(at(h.groupId, home, { amount: 50000, currency: "USD" }), h.editor)
+        const handler = createBudgetMonthHandler({
+          budgets,
+          groups: {
+            roleOf: async (groupId, userId) =>
+              (await h.repository.getForMember(groupId, userId))?.role ?? null,
+          },
+          settings: { get: () => Promise.resolve({ baseCurrency: "USD" }) },
+          ledger: (groupId, currency, from, to) => transactions.ledger(groupId, currency, from, to),
+          ledgerMonths: (groupId, currency, from, to) =>
+            transactions.ledgerMonths(groupId, currency, from, to),
+          rate: () => Promise.resolve(null),
+          rateRun: () => Promise.resolve(() => Promise.resolve(null)),
+          now: () => new Date("2026-12-10T12:00:00Z"),
+        })
+
+        const { budgets: month } = await handler(
+          new BudgetMonthQuery({
+            actor: { userId: h.viewer, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
+            groupId: h.groupId,
+            month: "2026-11",
+          }),
+        )
+
+        // The plain 100 USD entry and the split one: food 100 + 70, home 30.
+        expect(month.rows.find((row) => row.categoryId === h.food)?.spending).toBe(17000)
+        expect(month.rows.find((row) => row.categoryId === home)?.spending).toBe(3000)
+      },
+    )
   })
 })
 
@@ -791,6 +847,10 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
         })
         expect(november).toMatchObject({ method: BudgetMethod.ENVELOPES, methodVersion: 1 })
         expect(november.readyToAssign).toBe(57500)
+        // No row converted anything: the month's rate date is the envelopes' (#525). December's
+        // assignment asked for 10 December and got the rate of 5 December.
+        expect(november.rateDate).toBe("2026-11-30")
+        expect(december.rateDate).toBe("2026-12-05")
         // December runs: its 10 EUR convert at the rate of today, 10 December, not of 20 December.
         // Groceries starts again at zero; Food's own 240 rolls over and takes December's 50.
         expect(envelope(december, h.groceries)).toMatchObject({
@@ -1088,6 +1148,147 @@ Deno.test("budget set: a subcategory's limit fits in its parent's, read from Pos
       WHERE group_id = ${h.groupId} AND category_id = ${coffee}
     `
     expect(amounts).toEqual([{ categoryId: coffee, amount: "10000" }])
+  })
+})
+
+Deno.test("budget.assign.same against Postgres", async (t) => {
+  await withSchema(async (sql) => {
+    const budgets = new PostgresBudgetRepository(sql)
+
+    /**
+     * A household with December's assignments: Food 400 USD, Groceries 300 EUR, Gifts 70 USD and
+     * Trips 50 USD, Trips archived since; January has Food at 450 and Gifts set then removed.
+     */
+    async function december() {
+      const h = await household(sql)
+      const gifts = await h.category("Gifts", CategoryKind.EXPENSE)
+      const trips = await h.category("Trips", CategoryKind.EXPENSE)
+      const assign = (
+        categoryId: string,
+        month: string,
+        amount: number | null,
+        currency: string | null = "USD",
+        expectedVersion: number | null = null,
+      ) =>
+        budgets.set({
+          groupId: h.groupId,
+          categoryId,
+          month,
+          amount,
+          currency,
+          expectedVersion,
+        }, h.editor)
+      await assign(h.food, "2026-12", 40000)
+      await assign(h.groceries, "2026-12", 30000, "EUR")
+      await assign(gifts, "2026-12", 7000)
+      await assign(trips, "2026-12", 5000)
+      await assign(h.food, "2027-01", 45000)
+      await assign(gifts, "2027-01", 1000)
+      await assign(gifts, "2027-01", null, null, 1)
+      await h.categories.archive(
+        { groupId: h.groupId, id: trips, expectedVersion: 1, archived: true, allowance: null },
+        h.owner,
+      )
+      return { ...h, gifts, trips }
+    }
+
+    /** January's rows with an amount, by category. */
+    const january = async (groupId: string) =>
+      Object.fromEntries(
+        (await sql<{ categoryId: string; amount: string; currency: string }[]>`
+          SELECT category_id, amount::text AS amount, currency FROM budgets
+          WHERE group_id = ${groupId} AND month = '2027-01-01' AND amount IS NOT NULL
+        `).map((row) => [row.categoryId, `${row.amount} ${row.currency}`]),
+      )
+
+    const outbox = async (groupId: string) =>
+      (await sql<{ count: number }[]>`
+        SELECT count(*)::int AS count FROM outbox_events
+        WHERE group_id = ${groupId} AND event_kind = 'budget.set'
+      `)[0].count
+
+    await t.step(
+      "fills each empty envelope from last month, inserting new rows and updating a removal row, skips an archived one and records one budget.set per row",
+      async () => {
+        const h = await december()
+        const before = await nextSequence(sql, h.groupId)
+        const events = await outbox(h.groupId)
+
+        const written = await budgets.assignSame({ groupId: h.groupId, month: "2027-01" }, h.editor)
+
+        const byCategory = Object.fromEntries(written.map((row) => [row.categoryId, row]))
+        expect(Object.keys(byCategory).sort()).toEqual([h.groceries, h.gifts].sort())
+        expect(byCategory[h.groceries]).toMatchObject({
+          month: "2027-01",
+          amount: 30000,
+          currency: "EUR",
+          version: 1,
+          createdByUserId: h.editor,
+        })
+        expect(byCategory[h.gifts]).toMatchObject({
+          month: "2027-01",
+          amount: 7000,
+          currency: "USD",
+          version: 3,
+          updatedByUserId: h.editor,
+        })
+        expectVersion7Ids(written)
+        expect(new Set(written.map((row) => row.changeSequence))).toEqual(
+          new Set([String(before), String(before + 1n)]),
+        )
+        expect(await nextSequence(sql, h.groupId)).toBe(before + 2n)
+        expect(await outbox(h.groupId)).toBe(events + 2)
+        expect(await january(h.groupId)).toEqual({
+          [h.food]: "45000 USD",
+          [h.groceries]: "30000 EUR",
+          [h.gifts]: "7000 USD",
+        })
+      },
+    )
+
+    await t.step(
+      "two runs at once fill each envelope once, and a later run writes and records nothing",
+      async () => {
+        const h = await december()
+        const events = await outbox(h.groupId)
+
+        const runs = await Promise.all([
+          budgets.assignSame({ groupId: h.groupId, month: "2027-01" }, h.editor),
+          budgets.assignSame({ groupId: h.groupId, month: "2027-01" }, h.owner),
+        ])
+        const filled = await january(h.groupId)
+        const sequence = await nextSequence(sql, h.groupId)
+        const again = await budgets.assignSame({ groupId: h.groupId, month: "2027-01" }, h.editor)
+
+        expect(runs.flat().map((row) => row.categoryId).sort()).toEqual(
+          [h.groceries, h.gifts].sort(),
+        )
+        expect(again).toEqual([])
+        expect(await january(h.groupId)).toEqual(filled)
+        expect(await nextSequence(sql, h.groupId)).toBe(sequence)
+        expect(await outbox(h.groupId)).toBe(events + 2)
+      },
+    )
+
+    await t.step(
+      "refuses a viewer and a stranger under the group lock, writing nothing",
+      async () => {
+        const h = await december()
+        const events = await outbox(h.groupId)
+
+        const errors = await Promise.all([
+          refusal(budgets.assignSame({ groupId: h.groupId, month: "2027-01" }, h.viewer)),
+          refusal(budgets.assignSame({ groupId: h.groupId, month: "2027-01" }, h.stranger)),
+        ])
+
+        expect(errors.map((error) => (error as BudgetError).code)).toEqual([
+          "ROLE_INSUFFICIENT",
+          "GROUP_NOT_FOUND",
+        ])
+        expect(await january(h.groupId)).toEqual({ [h.food]: "45000 USD" })
+        expect(await outbox(h.groupId)).toBe(events)
+      },
+    )
   })
 })
 

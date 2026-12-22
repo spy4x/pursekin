@@ -115,6 +115,8 @@ const BALANCES: AccountWidgetResult = {
     currency: `EUR`,
     rateDate: null,
     coinPriceDate: null,
+    priceDate: null,
+    positionsLeftOut: 0,
     leftOut: [],
     tooLarge: false,
     assets: 1500,

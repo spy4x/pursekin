@@ -40,12 +40,39 @@
       }
     },
     "assert": {
-      "assertions": {
-        "categories:performance": ["error", { "minScore": 0.95, "aggregationMethod": "median" }],
-        "categories:accessibility": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-        "categories:best-practices": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-        "categories:seo": ["error", { "minScore": 1, "aggregationMethod": "median" }]
-      }
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              { "minScore": 0.95, "aggregationMethod": "median" }
+            ],
+            "categories:accessibility": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "categories:best-practices": ["error", { "minScore": 1, "aggregationMethod": "median" }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^(?!.*/pricing$)",
+          "assertions": {
+            "categories:seo": ["error", { "minScore": 1, "aggregationMethod": "median" }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/pricing$",
+          "assertions": {
+            "document-title": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "meta-description": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "http-status-code": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "link-text": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "crawlable-anchors": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "robots-txt": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "image-alt": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "hreflang": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+            "canonical": ["error", { "minScore": 1, "aggregationMethod": "median" }]
+          }
+        }
+      ]
     },
     "upload": { "target": "filesystem", "outputDir": ".lighthouseci/reports" }
   }

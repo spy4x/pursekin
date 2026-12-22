@@ -24,6 +24,8 @@ export interface TransactionPayload {
    * create then carries none and the update keeps the entry's own.
    */
   tagIds?: string[]
+  /** The split, positive; `[]` on an update removes it, and missing leaves the stored one. */
+  parts?: { categoryId: string; amount: number }[]
   /**
    * The account's currency when the write was queued. It stays on the device: the row a queued
    * entry shows as needs it to tell a converted entry from one in the account's own currency.
@@ -38,6 +40,8 @@ export type TransactionEntry = OutboxEntry<TransactionPayload, TransactionItem>
 export interface TransactionsCache {
   /** A household's live entries on the device, the latest date first. */
   readTransactions(groupId: string): Promise<TransactionItem[]>
+  /** One entry as `readTransactions` would give it, or `undefined` when the device holds none. */
+  readTransaction(groupId: string, id: string): Promise<TransactionItem | undefined>
   /** The tags the stored entry names that `readTransactions` leaves out, as `NotesCache`'s. */
   hiddenTagIds(groupId: string, transactionId: string): Promise<string[]>
   putTransaction(transaction: TransactionItem): Promise<void>

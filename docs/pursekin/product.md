@@ -18,10 +18,10 @@ same numbers live, on the cloud or on your own server.
   freelancer or a small team tracks shared spending in several currencies. Pages for businesses
   say plainly that Pursekin is not double-entry accounting.
 
-The first version does not do automatic bank feeds, envelope budgeting, investment tracking,
-splitting bills with friends or double-entry bookkeeping. Each group will pick its budgeting
-method, envelopes next to monthly limits (https://github.com/spy4x/pursekin/issues/117), and a
-basic investments view is filed for later (https://github.com/spy4x/pursekin/issues/118).
+The first version does not do automatic bank feeds, splitting bills with friends or double-entry
+bookkeeping. Each group picks its budgeting method, envelopes or monthly limits
+(https://github.com/spy4x/pursekin/issues/117), and a basic investments view, investment accounts
+with positions, is in (https://github.com/spy4x/pursekin/issues/118).
 
 ## The first version
 
@@ -30,14 +30,22 @@ basic investments view is filed for later (https://github.com/spy4x/pursekin/iss
 - Income, expenses and transfers, cross-currency transfers included, with the original amount
   kept next to the converted one.
 - Categories with one level of parents, and monthly budgets that roll up to the parent.
+- One entry split across several categories, so a bill matches the bank statement.
+- Tags on entries, and a filter of the entries by tag.
+- Savings goals: a target, what is saved so far and an optional date, per household.
 - The month view: income, expenses and what is left, in the household's base currency.
 - Bank statement import: CSV in any bank's layout, OFX, QIF, CAMT.053, MT940 and PDF, with AI
   help for a layout Pursekin has not seen.
+- Investment accounts with positions: what you hold, its value and the date of its price.
 - Recurring transactions, and the Telegram bot for quick entry and balances.
+- A personal API token that reads accounts, categories, entries and transfers and creates entries
+  and transfers ([token API](../token-api.md)).
+- Android and iOS apps, built and with their store listings prepared.
 - CSV export of everything, billing, the admin panel and the public website in nine languages.
 
-Later, not in the first version: bank sync, goals, debts, receipts, tags, net worth over time,
-natural-language entry, the token API and the MCP server, and the store apps.
+Later, not in the first version: bank sync, debts, receipts, net worth over time,
+natural-language entry, and MCP tools for Pursekin's own records
+(https://github.com/spy4x/pursekin/issues/503).
 
 ## Money rules
 
@@ -116,6 +124,7 @@ description the option carried, or the owner's words.
 | Statement AI: DeepSeek in the cloud, or the household's own key and provider address, or a local model (2026-11-06) | "DeepSeek or BYOK (and provider base url with it) or local AI - your choice." |
 | A renewal refund: 14 days if the app was not used since, 5 days if it was (2026-11-06) | "If less than 14 days passed from the renewal and you did not use the app - full refund, no worries. If you used the app - 5 days." |
 | The terms follow Singapore law and courts (2026-11-06) | "singapore" |
+| Splitting one entry across several categories (2026-12-17, run dashboard, https://github.com/spy4x/pursekin/issues/113) | "yes, now" |
 
 ## The lead's picks
 

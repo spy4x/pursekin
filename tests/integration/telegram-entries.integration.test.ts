@@ -452,6 +452,7 @@ Deno.test("Telegram entries against Postgres", async (t) => {
               lookup: () => Promise.resolve({ found: false, reason: "no-rate" }),
               coinPrices: () => Promise.resolve([]),
             },
+            holdings: () => Promise.resolve([]),
             today: () => "2026-11-06",
           }),
         )

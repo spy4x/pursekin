@@ -2,16 +2,30 @@ import type { CommandHandler, QueryHandler } from "@spy4x/platform/cqrs"
 import {
   assertCanChangeHouseholdSettings,
   assertCanReadHouseholdSettings,
+  type BillReminderRepository,
+  HouseholdBillReminderQuery,
+  HouseholdError,
   type HouseholdRateReader,
+  HouseholdSetBillReminderCommand,
   HouseholdSettingsQuery,
   type HouseholdSettingsRepository,
   HouseholdUpdateSettingsCommand,
 } from "@domain/money"
+import {
+  type BudgetMessageRepository,
+  HouseholdBudgetMessageQuery,
+  HouseholdSetBudgetMessageCommand,
+} from "@domain/budgets"
 import type { GroupRoleLookup } from "@domain/notes"
 
-/** What the household handlers need: the settings, the ECB's rates, and the actor's role. */
+/**
+ * What the household handlers need: the settings, each member's bill reminder and daily budget
+ * message choice, the ECB's rates, and the actor's role.
+ */
 export interface HouseholdHandlerDependencies {
   settings: HouseholdSettingsRepository
+  billReminders: BillReminderRepository
+  budgetMessages: BudgetMessageRepository
   rates: HouseholdRateReader
   groups: GroupRoleLookup
   /** The server's AI provider (`AI_PROVIDER`), `null` when none is set. */
@@ -40,6 +54,68 @@ export function createHouseholdUpdateSettingsHandler(
         data.actor.userId,
       ),
     }
+  }
+}
+
+/**
+ * `household.billReminder`: a member reads their own reminder choice, `daysBefore: null` and
+ * `email: false` while it is off. Every
+ * role may; the query names no other member.
+ */
+export function createHouseholdBillReminderHandler(
+  { billReminders, groups }: HouseholdHandlerDependencies,
+): QueryHandler<HouseholdBillReminderQuery> {
+  return async ({ data }) => {
+    assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
+    return await billReminders.get(data.groupId, data.actor.userId)
+  }
+}
+
+/**
+ * `household.setBillReminder`: a member sets or clears their own reminder choice. Every role may,
+ * a viewer too, since reading is their role. A member removed after the check is refused by the
+ * write, which saves only for a current member.
+ */
+export function createHouseholdSetBillReminderHandler(
+  { billReminders, groups }: HouseholdHandlerDependencies,
+): CommandHandler<HouseholdSetBillReminderCommand> {
+  return async ({ data }) => {
+    assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
+    const saved = await billReminders.set(data.groupId, data.actor.userId, {
+      daysBefore: data.daysBefore,
+      email: data.email,
+    })
+    if (!saved) throw new HouseholdError("GROUP_NOT_FOUND", "Group not found")
+    return saved
+  }
+}
+
+/**
+ * `household.budgetMessage`: a member reads the hour of their own daily budget message, `null`
+ * while it is off. Every role may; the query names no other member.
+ */
+export function createHouseholdBudgetMessageHandler(
+  { budgetMessages, groups }: HouseholdHandlerDependencies,
+): QueryHandler<HouseholdBudgetMessageQuery> {
+  return async ({ data }) => {
+    assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
+    return await budgetMessages.get(data.groupId, data.actor.userId)
+  }
+}
+
+/**
+ * `household.setBudgetMessage`: a member sets or clears their own hour. Every role may, a viewer
+ * too, since reading is their role. A member removed after the check is refused by the write,
+ * which saves only for a current member.
+ */
+export function createHouseholdSetBudgetMessageHandler(
+  { budgetMessages, groups }: HouseholdHandlerDependencies,
+): CommandHandler<HouseholdSetBudgetMessageCommand> {
+  return async ({ data }) => {
+    assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
+    const saved = await budgetMessages.set(data.groupId, data.actor.userId, data.hour)
+    if (!saved) throw new HouseholdError("GROUP_NOT_FOUND", "Group not found")
+    return saved
   }
 }
 

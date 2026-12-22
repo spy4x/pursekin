@@ -43,6 +43,7 @@ import {
   createImportCreateHandler,
   createImportGetHandler,
   createImportUndoHandler,
+  importReadLimit,
 } from "../../apps/api/features/imports/handlers.ts"
 import type { APIContext } from "../../apps/api/_types.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
@@ -109,6 +110,7 @@ function handlers(sql: postgres.Sql) {
       `)[0]?.role ?? null,
     imports: new PostgresImportRepository(sql, KINDS),
     kinds: KINDS,
+    readLimit: importReadLimit(),
   }
   return {
     create: createImportCreateHandler(dependencies),

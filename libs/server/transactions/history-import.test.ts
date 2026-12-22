@@ -169,7 +169,24 @@ for (const { app, format, csv, required } of PHONE_APP_EXPORTS) {
     expect(error).toContain(`The file is not a ${app} export Pursekin can read.`)
     expect(error).toContain(`Use the export of Firefly III, YNAB, Actual Budget`)
   })
+
+  Deno.test(`history read: ${app}'s export over the row cap is refused whole`, async () => {
+    const [header, line] = new TextDecoder().decode(csv()).split(/\r?\n/)
+    const text = [header, ...Array(APP_HISTORY_IMPORT_KIND.maxRows + 1).fill(line)].join(`\n`)
+    const error = await refusalOf(encode(text))
+    expect(error).toContain(`more than ${APP_HISTORY_IMPORT_KIND.maxRows} rows`)
+  })
 }
+
+Deno.test("history check: Toshl's export headed Expense and Income reads as the one headed Expense amount and Income amount", async () => {
+  const toshl = PHONE_APP_EXPORTS.find(({ format }) => format === `toshl`)!
+  const amounts = toshl.csv()
+  const [header, ...rest] = new TextDecoder().decode(amounts).split(`\n`)
+  const short = encode([header.replace(/ amount/g, ``), ...rest].join(`\n`))
+  expect(header).toContain(`Expense amount`)
+  expect(detectHistoryFormat(short)).toBe(`toshl`)
+  expect(await valuesOf(short)).toEqual(await valuesOf(amounts))
+})
 
 Deno.test("history check: a placeholder amount is read again in the upload's currency", async () => {
   const values = await valuesOf(ynabCsv(), `USD`)

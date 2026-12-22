@@ -12,7 +12,7 @@ import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-hous
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { amountCell } from "@server/money/spreadsheet-amount.ts"
 import { type CsvDecimal, csvDecimal } from "@spy4x/platform/universal/csv"
-import { crossRate, type ExchangeRate } from "@spy4x/platform/universal/money"
+import { allocate, crossRate, type ExchangeRate } from "@spy4x/platform/universal/money"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 
 /** Entries one page of the export reads. */
@@ -57,6 +57,15 @@ interface TransactionSpreadsheetRow extends EntryConversionCells {
   accountAmount: CsvDecimal | string
   accountCurrency: string
   addedBy: string
+  entry: string
+}
+
+/** A part of a split entry as `transactions.csv` reads it, its two amounts signed and exact. */
+interface PartSpreadsheetRecord {
+  categoryName: string
+  parentName: string | null
+  amount: string
+  accountAmount: string
 }
 
 /** An entry as `transactions.csv` reads it, its two amounts signed and exact. */
@@ -107,34 +116,85 @@ function accountRateCell(rate: ExchangeRate, accountCurrency: string): CsvDecima
  * What an entry counts for in the base currency, the way the ledger counts it
  * (`PostgresTransactionRepository.ledgerRows`, `summarizeLedger`): the amount typed when it is in
  * the base currency, else what moved in the account, converted at its day's rate when the account
- * is in another currency.
+ * is in another currency. `units` is that base amount in the smallest unit, `null` for none (or
+ * one past the safe range).
  */
 async function entryConversion(
   entry: EntrySpreadsheetRecord,
   baseCurrency: string,
   rateOn: (currency: string, date: string) => Promise<RateLookup>,
-): Promise<EntryConversionCells> {
-  if (entry.currency === baseCurrency) {
-    return { ...NO_CONVERSION, baseAmount: amountCell(unsigned(entry.amount), baseCurrency) }
-  }
-  if (entry.accountCurrency === baseCurrency) {
-    return { ...NO_CONVERSION, baseAmount: amountCell(unsigned(entry.accountAmount), baseCurrency) }
+): Promise<{ cells: EntryConversionCells; units: number | null }> {
+  const none = { cells: NO_CONVERSION, units: null }
+  if (entry.currency === baseCurrency || entry.accountCurrency === baseCurrency) {
+    const units = Math.abs(
+      Number(entry.currency === baseCurrency ? entry.amount : entry.accountAmount),
+    )
+    return {
+      cells: { ...NO_CONVERSION, baseAmount: amountCell(units, baseCurrency) },
+      units: Number.isSafeInteger(units) ? units : null,
+    }
   }
   const lookup = await rateOn(entry.accountCurrency, entry.date)
-  if (!lookup.found) return NO_CONVERSION
+  if (!lookup.found) return none
   const converted = convertAmount(
     Number(entry.accountAmount),
     entry.accountCurrency,
     baseCurrency,
     lookup.rate,
   )
-  if (!converted.ok) return NO_CONVERSION
+  if (!converted.ok) return none
+  const units = Math.abs(converted.value)
   return {
-    baseAmount: amountCell(Math.abs(converted.value), baseCurrency),
-    rate: accountRateCell(lookup.rate, entry.accountCurrency),
-    rateDate: lookup.rate.date,
-    rateSource: RATE_SOURCE_WORDS[lookup.rate.source] ?? lookup.rate.source,
+    cells: {
+      baseAmount: amountCell(units, baseCurrency),
+      rate: accountRateCell(lookup.rate, entry.accountCurrency),
+      rateDate: lookup.rate.date,
+      rateSource: RATE_SOURCE_WORDS[lookup.rate.source] ?? lookup.rate.source,
+    },
+    units: Number.isSafeInteger(units) ? units : null,
   }
+}
+
+/**
+ * The rows of one entry: itself, or for a split entry a row per part in position order, each with
+ * the part's category and amounts and the entry's other cells. The entry's base amount is shared
+ * among the parts by the largest remainder (`allocate`), by their amounts when the entry is typed
+ * in the base currency and by their account amounts otherwise, so the rows add up to the entry's.
+ */
+function entryRows(
+  entry: EntrySpreadsheetRecord,
+  parts: readonly PartSpreadsheetRecord[] | undefined,
+  conversion: { cells: EntryConversionCells; units: number | null },
+  baseCurrency: string,
+  t: (key: string) => string,
+): TransactionSpreadsheetRow[] {
+  const typedInBase = entry.currency === baseCurrency
+  const shares = parts !== undefined && conversion.units !== null
+    ? allocate(
+      conversion.units,
+      parts.map((part) => Number(unsigned(typedInBase ? part.amount : part.accountAmount))),
+    )
+    : null
+  return (parts ?? [entry]).map((part, index) => ({
+    date: entry.date,
+    type: t(KIND_WORDS[entry.kind]),
+    account: entry.accountName,
+    category: part.categoryName,
+    parentCategory: part.parentName ?? ``,
+    note: entry.memo,
+    tags: entry.tagNames,
+    amount: amountCell(unsigned(part.amount), entry.currency),
+    currency: entry.currency,
+    ...conversion.cells,
+    baseAmount: shares === null
+      ? conversion.cells.baseAmount
+      : amountCell(shares[index], baseCurrency),
+    baseCurrency,
+    accountAmount: amountCell(unsigned(part.accountAmount), entry.accountCurrency),
+    accountCurrency: entry.accountCurrency,
+    addedBy: entry.isMember ? entry.memberName || t(`NotePeople.unnamed`) : t(`NotePeople.former`),
+    entry: entry.id,
+  }))
 }
 
 /**
@@ -145,9 +205,12 @@ async function entryConversion(
  * for is dropped without a word, as a create ignores one. An entry whose account or category
  * the file lacks, an expense in an income category, or an entry in its account's own currency
  * whose amounts differ refuses the whole import. They count against the new household's
- * `maxTransactions`. In the spreadsheets, `transactions.csv` has a row per live entry, oldest first,
- * with names instead of ids (its tags' too, sorted and joined with `, `) and the amount the app's
- * ledger counts in the base currency.
+ * `maxTransactions`. A split entry carries its `parts` (category, amount and account amount, in
+ * order), each part's category named by its id in the file and checked like the entry's; an entry
+ * that is not split has no `parts` key. In the spreadsheets, `transactions.csv` has a row per live
+ * entry, a split one a row per part, oldest first, with names instead of ids (its tags' too, sorted
+ * and joined with `, `), the amount the app's ledger counts in the base currency (shared among a
+ * split's rows so they add up) and, in the last column, the entry's id on every row.
  */
 export const transactionPortable = portable<TransactionExportEntry, TransactionSpreadsheetRow>({
   kind: "transactions",
@@ -159,8 +222,11 @@ export const transactionPortable = portable<TransactionExportEntry, TransactionS
     // Keyset pages after the last id, as the notes read them: nothing is held between pages.
     let after: string | null = null
     while (true) {
-      const rows: (TransactionExportEntry & { amount: string; accountAmount: string })[] =
-        await sql`
+      const rows: (Omit<TransactionExportEntry, "parts"> & {
+        amount: string
+        accountAmount: string
+        parts: { categoryId: string; amount: string; accountAmount: string }[] | null
+      })[] = await sql`
           SELECT id, account_id, category_id, kind, account_amount::text AS account_amount,
             amount::text AS amount, currency, converted, memo, to_char(date, 'YYYY-MM-DD') AS date,
             COALESCE(
@@ -170,6 +236,14 @@ export const transactionPortable = portable<TransactionExportEntry, TransactionS
               ),
               '{}'
             ) AS tag_ids,
+            (
+              SELECT json_agg(
+                json_build_object(
+                  'categoryId', category_id, 'amount', amount::text,
+                  'accountAmount', account_amount::text
+                ) ORDER BY position
+              ) FROM transaction_parts WHERE transaction_id = transactions.id
+            ) AS parts,
             created_at, updated_at
           FROM transactions
           WHERE group_id = ${groupId} AND deleted_at IS NULL
@@ -178,10 +252,18 @@ export const transactionPortable = portable<TransactionExportEntry, TransactionS
           LIMIT ${READ_PAGE}
         `
       if (rows.length > 0) {
-        yield rows.map((row) => ({
+        yield rows.map(({ parts, ...row }) => ({
           ...row,
           amount: Number(row.amount),
           accountAmount: Number(row.accountAmount),
+          // An entry that is not split has no `parts` key.
+          ...(parts === null ? {} : {
+            parts: parts.map((part) => ({
+              categoryId: part.categoryId,
+              amount: Number(part.amount),
+              accountAmount: Number(part.accountAmount),
+            })),
+          }),
         }))
       }
       if (rows.length < READ_PAGE) return
@@ -207,6 +289,7 @@ export const transactionPortable = portable<TransactionExportEntry, TransactionS
       { key: "accountCurrency", header: "TransactionSpreadsheet.accountCurrency" },
       { key: "addedBy", header: "TransactionSpreadsheet.addedBy" },
       { key: "tags", header: "TransactionSpreadsheet.tags" },
+      { key: "entry", header: "TransactionSpreadsheet.entry" },
     ],
     async *read(sql, groupId, { t }) {
       const { baseCurrency } = await new PostgresHouseholdSettingsRepository(sql).get(groupId)
@@ -258,26 +341,30 @@ export const transactionPortable = portable<TransactionExportEntry, TransactionS
           ORDER BY transactions.date, transactions.id
           LIMIT ${READ_PAGE}
         `
+        // One query a page for every part of its entries, in position order.
+        const partsOf = new Map<string, PartSpreadsheetRecord[]>()
+        const parts = entries.length === 0 ? [] : await sql<
+          (PartSpreadsheetRecord & { transactionId: string })[]
+        >`
+          SELECT transaction_parts.transaction_id, categories.name AS category_name,
+            parents.name AS parent_name, transaction_parts.amount::text AS amount,
+            transaction_parts.account_amount::text AS account_amount
+          FROM transaction_parts
+          INNER JOIN categories
+            ON categories.id = transaction_parts.category_id
+            AND categories.group_id = transaction_parts.group_id
+          LEFT JOIN categories AS parents
+            ON parents.id = categories.parent_id AND parents.group_id = transaction_parts.group_id
+          WHERE transaction_parts.transaction_id = ANY(${entries.map(({ id }) => id)}::uuid[])
+          ORDER BY transaction_parts.transaction_id, transaction_parts.position
+        `
+        for (const part of parts) {
+          partsOf.set(part.transactionId, [...partsOf.get(part.transactionId) ?? [], part])
+        }
         const page: TransactionSpreadsheetRow[] = []
         for (const entry of entries) {
-          page.push({
-            date: entry.date,
-            type: t(KIND_WORDS[entry.kind]),
-            account: entry.accountName,
-            category: entry.categoryName,
-            parentCategory: entry.parentName ?? ``,
-            note: entry.memo,
-            tags: entry.tagNames,
-            amount: amountCell(unsigned(entry.amount), entry.currency),
-            currency: entry.currency,
-            ...await entryConversion(entry, baseCurrency, rateOn),
-            baseCurrency,
-            accountAmount: amountCell(unsigned(entry.accountAmount), entry.accountCurrency),
-            accountCurrency: entry.accountCurrency,
-            addedBy: entry.isMember
-              ? entry.memberName || t(`NotePeople.unnamed`)
-              : t(`NotePeople.former`),
-          })
+          const conversion = await entryConversion(entry, baseCurrency, rateOn)
+          page.push(...entryRows(entry, partsOf.get(entry.id), conversion, baseCurrency, t))
         }
         if (page.length > 0) yield page
         if (entries.length < READ_PAGE) return
@@ -352,6 +439,21 @@ export const transactionPortable = portable<TransactionExportEntry, TransactionS
     }
     for (let start = 0; start < links.length; start += WRITE_BATCH) {
       await sql`INSERT INTO transaction_tags ${sql(links.slice(start, start + WRITE_BATCH))}`
+    }
+    // The parse and `transactionReferenceProblems` already checked the parts, and their categories
+    // are the import's own: the foreign key on `(group_id, category_id)` allows no other.
+    const parts = entries.flatMap((entry) =>
+      (entry.parts ?? []).map((part, position) => ({
+        transaction_id: ids.get(entry.id)!,
+        group_id: context.groupId,
+        position,
+        category_id: newCategory(part.categoryId)!,
+        amount: part.amount,
+        account_amount: part.accountAmount,
+      }))
+    )
+    for (let start = 0; start < parts.length; start += WRITE_BATCH) {
+      await sql`INSERT INTO transaction_parts ${sql(parts.slice(start, start + WRITE_BATCH))}`
     }
     return ids
   },

@@ -19,12 +19,14 @@ import { NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { noteAttachmentKind } from "@server/notes/attachment-kind.ts"
 import { ImportStatus } from "@domain/imports"
 import { parseRecurrence } from "@domain/recurring"
+import { BudgetMethod } from "@domain/budgets"
 import { BANK_STATEMENT_IMPORT_KIND, TransactionKind } from "@domain/transactions"
 import { currencyDecimals, moneyDecimalString } from "@spy4x/platform/universal/money"
 import {
   COLUMNS as STATEMENT_COLUMNS,
   MAPPING as STATEMENT_MAPPING,
 } from "@server/transactions/statement-import.ts"
+import { seedBlogComments } from "./blog-comments.ts"
 import { sampleFile } from "./sample-files.ts"
 import { createSignIn } from "../../api/services/sign-in.ts"
 import {
@@ -84,7 +86,10 @@ function oneUnknownPassword(pepper: string): PasswordHasher {
   return { ...real, hash: () => hashed ??= real.hash(randomBase64Url(24)) }
 }
 
-/** Raised when sign-up refuses an account the seed creates although no such account exists. */
+/**
+ * Raised when sign-up refuses an account the seed creates although no such account exists, or
+ * when an administrator's promotion reaches an account other than the one just created.
+ */
 export class SeedRefusedError extends Error {
   constructor(message: string) {
     super(message)
@@ -160,6 +165,7 @@ export async function seedDemo(
   await new PostgresRateRepository(sql).insert(fakeRates(now), now, (rate, problem) => {
     throw new Error(`the demo's rate ${rate.base}/${rate.quote} is refused: ${problem}`)
   })
+  await seedBlogComments(sql, userIds, now)
   if (admin) {
     await writeOperator(sql, admin.id, admin.created, data, userIds, subscriptions, at, notes)
     await writeDevelopmentBackup(sql, at)
@@ -253,7 +259,8 @@ const DEV_ADMIN: SeedAdmin = { email: DEV_ADMIN_EMAIL, firstName: `Emma`, lastNa
  * Answers its user id. The public demo's reset calls it right after the wipe, for each of its
  * administrators. An account that holds the address already is refused, never promoted.
  *
- * @throws {SeedRefusedError} When the address has an account already.
+ * @throws {SeedRefusedError} When the address has an account already, or the promotion reaches
+ * another account or none.
  */
 export async function createAdmin(
   db: AppDbBase,
@@ -265,7 +272,10 @@ export async function createAdmin(
   const id = await signUp(db, pepper, admin.email, password)
   await setName(sql, id, admin.firstName, admin.lastName)
   await prove(db, admin.email)
-  await db.admin.setRoleByAddress(admin.email, UserRole.ADMIN, SEED_ACTOR)
+  const promoted = await db.admin.setRoleByAddress(admin.email, UserRole.ADMIN, SEED_ACTOR)
+  if (promoted?.id !== id) {
+    throw new SeedRefusedError(`the admin role for "${admin.email}" did not reach its new account`)
+  }
   return id
 }
 
@@ -569,6 +579,10 @@ async function seedGroups(
           categoryId: categoryIds.get(entry.category)!,
           kind,
           amount,
+          parts: entry.parts?.map((part) => ({
+            categoryId: categoryIds.get(part.category)!,
+            amount: part.amount,
+          })),
           currency: content.accounts[entry.account].currency,
           memo,
           date: isoDateInTz(when, group.timeZone),
@@ -611,14 +625,40 @@ async function seedGroups(
       )
       await sql`UPDATE transfers SET created_at = ${when}, updated_at = ${when} WHERE id = ${id}`
     }
-    // The limits start in the household's current month, the one its budgets screen opens on.
+    // The budgets start in the household's current month, the one its budgets screen opens on.
     const month = isoDateInTz(at(0), group.timeZone).slice(0, 7)
+    // Only the owner or an admin may switch the method, so the owner does; months before stay on
+    // limits.
+    if (content.method !== BudgetMethod.LIMITS) {
+      await db.budget.setMethod(
+        { groupId, month, method: content.method, expectedVersion: null },
+        ownerId,
+      )
+    }
     for (const budget of content.budgets) {
       const { amount, currency } = budget
       const categoryId = categoryIds.get(budget.category)!
       await db.budget.set(
         { groupId, categoryId, month, amount, currency, expectedVersion: null },
         writer(budget.author),
+      )
+    }
+    for (const { author, ...goal } of content.goals) {
+      await db.goal.create({ id: uuidV7(), groupId, ...goal }, writer(author))
+    }
+    for (const move of content.moves) {
+      const { amount, currency } = move
+      await db.budget.move(
+        {
+          id: uuidV7(),
+          groupId,
+          month,
+          fromCategoryId: categoryIds.get(move.from)!,
+          toCategoryId: categoryIds.get(move.to)!,
+          amount,
+          currency,
+        },
+        writer(move.author),
       )
     }
     // Each repeat is made through the seed day, so the hourly job writes no past entries after a

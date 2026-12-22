@@ -22,6 +22,13 @@ const SNAPSHOT: AdminRatesSnapshot = {
     unpriced: [`ETH`],
     calls: { used: 6, cap: 10_000, resetsOn: `2026-12-01` },
   },
+  securities: {
+    lastAttemptAt: `2026-11-06T16:03:00.000Z`,
+    latestDate: `2026-11-05`,
+    failed: [{ ticker: `AAPL`, exchange: `XNAS`, failedAt: `2026-11-06T16:03:00.000Z` }],
+    failedTotal: 1,
+    calls: { used: 8, cap: 24_000, resetsOn: `2026-12-01` },
+  },
 }
 
 Deno.test("the exchange rates route answers the page's snapshot after the rate limit", async () => {

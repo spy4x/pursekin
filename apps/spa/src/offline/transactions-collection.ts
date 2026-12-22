@@ -117,6 +117,25 @@ export function queuedAmounts(
 }
 
 /**
+ * The parts a queued write shows: signed like the entry, each with its share of the account's
+ * amount, which only an estimate until the server has converted it.
+ */
+function queuedParts(
+  payload: TransactionPayload,
+  previous?: TransactionItem,
+): TransactionItem["parts"] {
+  const { amount, accountAmount } = queuedAmounts(payload, previous)
+  return payload.parts?.map((part) => {
+    const signed = Math.sign(amount) * part.amount
+    return {
+      categoryId: part.categoryId,
+      amount: signed,
+      accountAmount: amount === 0 ? 0 : Math.round(signed * accountAmount / amount),
+    }
+  })
+}
+
+/**
  * The entries of one user as an offline-writable collection, queued in
  * `offline:user:<id>:transactions-outbox`.
  */
@@ -143,6 +162,7 @@ export function transactionsCollection(
         memo: payload.memo,
         date: payload.date,
         ...(payload.tagIds === undefined ? {} : { tagIds: payload.tagIds }),
+        ...(payload.parts === undefined ? {} : { parts: payload.parts }),
       }
       return kind === "create"
         ? { name: "transaction.create", payload: { ...base, ...fields } }
@@ -179,6 +199,7 @@ export function transactionsCollection(
       memo: entry.payload.memo,
       date: entry.payload.date,
       tagIds: entry.payload.tagIds ?? [],
+      parts: queuedParts(entry.payload),
       version: 0,
       changeSequence: "0",
       createdByUserId: userId,
@@ -197,6 +218,7 @@ export function transactionsCollection(
       memo: entry.payload.memo,
       date: entry.payload.date,
       tagIds: entry.payload.tagIds ?? transaction.tagIds,
+      parts: queuedParts(entry.payload, transaction) ?? transaction.parts,
     }),
     // An entry names its tags as a note does (ADR 003, section 5): it waits for a tag still in the
     // queue, and loses the reference when that tag will never exist. A delete names none.
@@ -239,6 +261,17 @@ export function offlineTransactions(
     return await layer.transactions.overlay(base, groupId)
   }
 
+  /** The one entry `id` as `visible` would list it, read from its row and the queue alone. */
+  async function visibleOne(
+    layer: TransactionsLayer,
+    groupId: string,
+    id: string,
+  ): Promise<TransactionItem | undefined> {
+    const row = await layer.transactionsCache.readTransaction(groupId, id)
+    const items = await layer.transactions.overlay(row ? [row] : [], groupId)
+    return items.find((item) => item.id === id)
+  }
+
   async function answer(
     layer: TransactionsLayer,
     outcome: Awaited<ReturnType<TransactionsCollection["outbox"]["submit"]>>,
@@ -246,7 +279,7 @@ export function offlineTransactions(
     id: string,
   ): Promise<{ transaction: TransactionItem }> {
     if (outcome.kind === "failed") throw outcome.error
-    const transaction = (await visible(layer, groupId)).find((entry) => entry.id === id)
+    const transaction = await visibleOne(layer, groupId, id)
     if (!transaction) throw new Error("The transaction is not in the local store")
     return { transaction }
   }
@@ -265,6 +298,7 @@ export function offlineTransactions(
       memo: input.memo,
       date: input.date,
       tagIds: input.tagIds,
+      parts: input.parts,
       accountCurrency: input.accountCurrency,
     }
   }
@@ -304,7 +338,7 @@ export function offlineTransactions(
     async delete(input) {
       const layer = current()
       if (!layer) return await online.delete(input)
-      const known = (await visible(layer, input.groupId)).find((entry) => entry.id === input.id)
+      const known = await visibleOne(layer, input.groupId, input.id)
       const outcome = await layer.transactions.outbox.submit({
         kind: "delete",
         entityId: input.id,
@@ -328,7 +362,7 @@ export function offlineTransactions(
       const layer = current()
       // Undo of a delete that has not left the device takes the queued delete back.
       if (layer && await layer.transactions.outbox.withdraw(input.id)) {
-        const transaction = (await visible(layer, input.groupId)).find((e) => e.id === input.id)
+        const transaction = await visibleOne(layer, input.groupId, input.id)
         if (transaction) return { transaction }
       }
       const result = await online.restore(input)

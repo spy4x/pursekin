@@ -89,7 +89,7 @@ function totalLines(total: AccountWidgetResult[`total`], words: Words): string[]
   const lines: string[] = []
   if (total.amount !== null) {
     const amount = money(total.amount, total.currency)
-    const about = total.rateDate !== null || total.coinPriceDate !== null
+    const about = total.rateDate !== null || total.coinPriceDate !== null || !!total.priceDate
     lines.push(
       figure(t.t(`AccountsTotal.title`), about ? t.t(`AccountsTotal.about`, { amount }) : amount),
     )
@@ -106,6 +106,7 @@ function totalLines(total: AccountWidgetResult[`total`], words: Words): string[]
     if (total.coinPriceDate !== null) {
       lines.push(t.t(`AccountsTotal.coins`, { date: date(total.coinPriceDate) }))
     }
+    if (total.priceDate) lines.push(t.t(`AccountsTotal.prices`, { date: date(total.priceDate) }))
   } else if (!total.tooLarge) {
     lines.push(t.t(`TelegramBot.noTotal`))
   }
@@ -115,6 +116,9 @@ function totalLines(total: AccountWidgetResult[`total`], words: Words): string[]
       count: total.leftOut.reduce((sum, item) => sum + item.accounts, 0),
       currencies: currencies(total.leftOut.map((item) => item.currency)),
     }))
+  }
+  if (total.positionsLeftOut > 0) {
+    lines.push(t.t(`AccountsTotal.positionsLeftOut`, { count: total.positionsLeftOut }))
   }
   return lines
 }

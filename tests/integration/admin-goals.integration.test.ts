@@ -122,7 +122,9 @@ Deno.test("the operator's savings goals read takes the latest change day in UTC,
     // A session far east of UTC: the days must still be UTC days.
     const east = await sql.reserve()
     await east`SET TIME ZONE 'Pacific/Kiritimati'`
-    const { topHouseholds } = await readAdminGoals(east).finally(() => east.release())
+    const { topHouseholds } = await readAdminGoals(east as unknown as postgres.Sql).finally(() =>
+      east.release()
+    )
 
     const day = (groupId: string) =>
       topHouseholds.find((row) => row.groupId === groupId)?.lastChangeDate

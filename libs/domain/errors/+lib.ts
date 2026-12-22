@@ -28,16 +28,18 @@ import type {
 } from "@domain/identity"
 import type { ImportErrorCode } from "@domain/imports"
 import type { NoteErrorCode } from "@domain/notes"
+import type { OperatorTokenErrorCode } from "@domain/operator-tokens"
 import type { AttachmentErrorCode } from "@domain/attachments"
 import type { NotificationErrorCode } from "@domain/notifications"
 import type { SubscriberTokenRefusal } from "@domain/subscribers"
 import type { TagErrorCode } from "@domain/tags"
 import type { AccountErrorCode } from "@domain/accounts"
 import type { CategoryErrorCode } from "@domain/categories"
-import type { TransactionErrorCode } from "@domain/transactions"
+import type { ClipErrorCode, TransactionErrorCode } from "@domain/transactions"
 import type { TransferErrorCode } from "@domain/transfers"
 import type { BudgetErrorCode } from "@domain/budgets"
 import type { GoalErrorCode } from "@domain/goals"
+import type { PositionErrorCode } from "@domain/positions"
 import type { RecurringRuleErrorCode } from "@domain/recurring"
 
 /** The closed list of error codes, the same on every transport. */
@@ -79,6 +81,8 @@ export const API_ERROR_REASONS = [
   `DEMO_ADMIN_ELSEWHERE`,
   /** The call needs the file store, and this server runs with files off (`FILES=false`). */
   `FILES_OFF`,
+  /** The bot check is on and Cloudflare did not answer in time: nothing was mailed. */
+  `BOT_CHECK_UNAVAILABLE`,
 ] as const
 
 /** Every `reason` an error may carry. Closed: the compiler refuses one that is not listed. */
@@ -100,6 +104,7 @@ export type ErrorReason =
   | AttachmentErrorCode
   | NoteErrorCode
   | NotificationErrorCode
+  | OperatorTokenErrorCode
   | PictureErrorCode
   | PlanErrorCode
   | SubscriberTokenRefusal
@@ -107,9 +112,11 @@ export type ErrorReason =
   | AccountErrorCode
   | CategoryErrorCode
   | TransactionErrorCode
+  | ClipErrorCode
   | TransferErrorCode
   | BudgetErrorCode
   | GoalErrorCode
+  | PositionErrorCode
   | RecurringRuleErrorCode
 
 /** The arktype type of every error body the API sends. Nothing else may ride in it. */

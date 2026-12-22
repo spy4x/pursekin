@@ -8,6 +8,8 @@ import { db } from "../services/db.ts"
  */
 export const householdDependencies: HouseholdHandlerDependencies = {
   settings: db.householdSettings,
+  billReminders: db.billReminders,
+  budgetMessages: db.budgetMessages,
   rates: db.rates,
   groups: {
     roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,

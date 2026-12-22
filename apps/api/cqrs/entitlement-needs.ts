@@ -14,6 +14,7 @@ import { TransactionCreateCommand, TransactionRestoreCommand } from "@domain/tra
 import { TransferCreateCommand, TransferRestoreCommand } from "@domain/transfers"
 import { RecurringRuleCreateCommand, RecurringRuleRestoreCommand } from "@domain/recurring"
 import {
+  BudgetAssignSameCommand,
   BudgetMethod,
   BudgetMethodSetCommand,
   BudgetMoveCommand,
@@ -148,9 +149,9 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     (command) => command.data.groupId,
     (actor, command) => canMutateNotes(actor) && command.data.amount !== null,
   ),
-  // Envelopes are budgets too: switching to them and moving money need the plan, and switching
-  // back to monthly limits passes on every plan, so a household that stopped paying can leave
-  // envelopes. A role the handler refuses is not judged: it answers 403 before the plan's 402.
+  // Envelopes are budgets too: switching to them, moving money and assigning last month's amounts
+  // need the plan, and switching back to monthly limits passes on every plan, so a household that
+  // stopped paying can leave envelopes. A role the handler refuses is not judged: it answers 403 before the plan's 402.
   needsFeature(
     BudgetMethodSetCommand,
     "budgets",
@@ -159,6 +160,12 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
   ),
   needsFeature(
     BudgetMoveCommand,
+    "budgets",
+    (command) => command.data.groupId,
+    (actor) => canMutateNotes(actor),
+  ),
+  needsFeature(
+    BudgetAssignSameCommand,
     "budgets",
     (command) => command.data.groupId,
     (actor) => canMutateNotes(actor),

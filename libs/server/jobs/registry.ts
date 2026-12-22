@@ -27,9 +27,12 @@ import {
   BLOG_POST_JOBS,
   BLOG_PUBLISH_JOB,
   BLOG_SHARE_RESULTS_JOB,
+  BLOG_VIDEO_SEND_JOB,
+  type BlogChannelKind,
   type BlogPostJobKind,
 } from "@domain/blog"
 import { BILLING_NOTICE_JOBS } from "../billing/billing-notices.ts"
+import { GIFT_ENDING_MAIL_JOB, GIFT_ENDINGS_JOB } from "../billing/billing-gifts.ts"
 import { SEAT_SYNC_JOB, seatSyncJob } from "../billing/seat-sync.ts"
 import { blogPublishJob } from "../blog/blog-publish-job.ts"
 import { blogIndexNowJob } from "../blog/blog-indexnow-job.ts"
@@ -38,6 +41,7 @@ import { CATALOG_DEFAULT_SETTINGS, CATALOG_INDEXNOW_JOB } from "@domain/catalog"
 import { catalogIndexNowJob, type CatalogPages } from "../catalog/catalog-indexnow-job.ts"
 import { DEFAULT_ITEM_PATH } from "../catalog/tracking.ts"
 import { blogCrosspostJob, type BlogCrosspostSetup } from "../blog/blog-crosspost-job.ts"
+import { blogVideoSendJob, type VideoSender } from "../blog/blog-video-send-job.ts"
 import { blogShareResultsJob, type ShareResultsSetup } from "../blog/blog-share-results-job.ts"
 import { autoPostJob, type AutoPostSetup } from "../blog/auto-post.ts"
 import type { SubscribersSetup } from "../subscribers/subscribers.ts"
@@ -60,7 +64,7 @@ import {
   dataExportExpireJob,
   dataExportMailJob,
 } from "./data-export.ts"
-import { billingNoticeMailJob } from "./billing-notice-mail.ts"
+import { billingNoticeMailJob, giftEndingMailJob, giftEndingsJob } from "./billing-notice-mail.ts"
 import { cleanupSteps } from "./cleanup.ts"
 import { EMAIL_CODE_MAIL_JOB, emailCodeMailJob } from "./email-code-mail.ts"
 import {
@@ -72,6 +76,9 @@ import {
   ratesFetchJob,
 } from "./exchange-rates.ts"
 import type { RatesSetup } from "../money/rates-setup.ts"
+import { BILL_REMINDERS_JOB, billRemindersJob } from "./bill-reminders.ts"
+import { BILL_REMINDER_MAIL_JOB, billReminderMailJob } from "./bill-reminder-mail.ts"
+import { BUDGET_MESSAGES_JOB, budgetMessagesJob, type BudgetReader } from "./budget-messages.ts"
 import { RECURRING_ENTRIES_JOB, recurringEntriesJob } from "./recurring-entries.ts"
 import { type JobHandler, OUTBOX_CLEANUP_JOB } from "./jobs.ts"
 import {
@@ -92,6 +99,11 @@ import {
   type TelegramNotificationDeps,
   telegramNotificationJob,
 } from "./telegram-notification.ts"
+import {
+  PUSH_NOTIFICATION_JOB,
+  type PushNotificationDeps,
+  pushNotificationJob,
+} from "./push-notification.ts"
 import {
   WEEKLY_DIGEST_MAIL_JOB,
   WEEKLY_DIGEST_SCHEDULE_JOB,
@@ -123,6 +135,8 @@ export interface JobDeps {
   files: ServerFiles | null
   /** Sends to Telegram, or `null` while the bot is off. */
   telegram: TelegramNotificationDeps["client"]
+  /** Sends web pushes, or `null` without a push service. */
+  push: PushNotificationDeps["push"]
   /** Where image processing works on disk, or `null` when the worker has none. */
   imageScratch: ImageScratch | null
   /** IndexNow's key and the website's origin, or `null` while IndexNow is off. */
@@ -138,6 +152,11 @@ export interface JobDeps {
   shareResults: ShareResultsSetup | null
   /** The posters of the automatic posts whose keys are set; none when left out. */
   autoPost?: AutoPostSetup
+  /**
+   * The sender of each channel kind that takes a post's video (`blog.video-send`); none when left
+   * out, so every send fails with a clear error until spy4x/seed#1133 and #1134 add them.
+   */
+  videoSenders?: Partial<Record<BlogChannelKind, VideoSender>>
   /** How jobs ask the public website something, such as whether a post is live. */
   fetch: typeof fetch
   /** The plan catalog the billing jobs read, `PLANS` unless a test passes its own. */
@@ -154,6 +173,12 @@ export interface JobDeps {
    * import read's question for a CSV's columns names it, so the page offers the AI read.
    */
   aiProvider?: string | null
+  /**
+   * How the daily budget message reads a household's month, or `null` or left out for none: the
+   * month is computed by the API's budgets handler, which a library never imports, so the worker
+   * builds this from it. Without it, the job sends nothing.
+   */
+  budgets?: BudgetReader | null
 }
 
 /**
@@ -391,6 +416,12 @@ export const JOBS: readonly JobDefinition[] = [
         log: mail.log,
       }),
   }),
+  defineJob({
+    kind: PUSH_NOTIFICATION_JOB,
+    label: `Web push notification`,
+    about: { userIn: `push_messages` },
+    handler: ({ sql, mail, push }) => pushNotificationJob({ sql, push, log: mail.log }),
+  }),
   // Claims each due digest and moves it a week on in one transaction: a rerun queues nothing.
   defineJob({
     kind: WEEKLY_DIGEST_SCHEDULE_JOB,
@@ -416,6 +447,20 @@ export const JOBS: readonly JobDefinition[] = [
           billingNoticeMailJob(notice, { sql, ...mail, graceDays, trialRequiresCard }),
       })
     ),
+  // Marks each gift it warns or closes in the same transaction: a rerun does nothing twice.
+  defineJob({
+    kind: GIFT_ENDINGS_JOB,
+    label: `Gift endings`,
+    repeat: { cron: `30 3 * * *` },
+    handler: ({ sql }) => giftEndingsJob({ sql }),
+  }),
+  defineJob({
+    kind: GIFT_ENDING_MAIL_JOB,
+    label: `Gift ending email`,
+    sendsMail: true,
+    about: { group: true },
+    handler: ({ sql, mail, plans }) => giftEndingMailJob({ sql, ...mail, plans }),
+  }),
   defineJob({
     kind: SUBSCRIBER_CONFIRM_MAIL_JOB,
     label: `Newsletter confirmation email`,
@@ -456,6 +501,13 @@ export const JOBS: readonly JobDefinition[] = [
     handler: ({ sql, mail, crosspost }) =>
       blogCrosspostJob({ sql, setup: crosspost, log: mail.log }),
   }),
+  // Sends once: the send row stays locked through the call, and each sender is idempotent for a
+  // retry after a crash (libs/server/blog/blog-video-send-job.ts).
+  defineJob({
+    kind: BLOG_VIDEO_SEND_JOB,
+    label: `Send an approved blog video to a channel`,
+    handler: ({ sql, videoSenders }) => blogVideoSendJob({ sql, senders: videoSenders ?? {} }),
+  }),
   // Posts once: a run after one that may have posted asks the channel first, sends the same
   // idempotency key, or leaves the row to the operator (libs/server/blog/auto-post.ts).
   ...(Object.entries(AUTO_POST_LABELS) as [BlogPostJobKind, string][]).map(([kind, label]) =>
@@ -495,6 +547,28 @@ export const JOBS: readonly JobDefinition[] = [
         billing: { billingEnabled: provider !== null, graceDays, plans },
         log: mail.log,
       }),
+  }),
+  // Idempotent: the record of member, rule and date lets a rerun send nothing twice.
+  defineJob({
+    kind: BILL_REMINDERS_JOB,
+    label: `Bill reminders`,
+    repeat: { cron: `15 * * * *` },
+    handler: ({ sql, mail }) => billRemindersJob({ sql, log: mail.log }),
+  }),
+  // Idempotent: the key of member, household and local date lets a rerun send nothing twice.
+  defineJob({
+    kind: BUDGET_MESSAGES_JOB,
+    label: `Daily budget messages`,
+    repeat: { cron: `20 * * * *` },
+    handler: ({ sql, mail, budgets }) =>
+      budgetMessagesJob({ sql, log: mail.log, budgets: budgets ?? null }),
+  }),
+  defineJob({
+    kind: BILL_REMINDER_MAIL_JOB,
+    label: `Bill reminder email`,
+    sendsMail: true,
+    about: { userIn: `bill_reminders_sent` },
+    handler: ({ sql, mail, subscribers }) => billReminderMailJob({ sql, ...mail, subscribers }),
   }),
   // Free calls only, and idempotent: a rerun skips the stored rates and finds no request to fill.
   defineJob({
@@ -548,11 +622,27 @@ export const JOBS: readonly JobDefinition[] = [
 ]
 
 /**
- * The slow job kinds, which the worker runs in a lane of their own beside every other row
+ * The image job kinds, which the worker runs in the image lane beside every other row
  * (docs/jobs.md, "Lanes"): an image takes about ten seconds, and a batch of them would hold up a
- * sign-in code queued after it. A new job that takes seconds belongs here.
+ * sign-in code queued after it. A new job that processes images belongs here.
  */
 export const SLOW_JOB_KINDS: readonly string[] = [IMAGE_PROCESS_JOB, IMAGE_WIDTHS_JOB]
+
+/**
+ * The bulk job kinds, which the worker runs in the bulk lane (docs/jobs.md, "Lanes"): long work
+ * (a whole mailing list, a person's whole data, an import file, a video upload, a nightly sweep)
+ * that would hold a sign-in code mail back for minutes. A new job that runs for seconds and is not
+ * an image belongs here.
+ */
+export const BULK_JOB_KINDS: readonly string[] = [
+  SUBSCRIBER_SEND_ISSUE_JOB,
+  DATA_EXPORT_BUILD_JOB,
+  IMPORT_READ_JOB,
+  IMPORT_COMMIT_JOB,
+  BLOG_SHARE_RESULTS_JOB,
+  BLOG_VIDEO_SEND_JOB,
+  OUTBOX_CLEANUP_JOB,
+]
 
 /** The job of `kind`, or `undefined` for a kind no entry has (an old row, a group change). */
 export function jobDefinition(

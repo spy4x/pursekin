@@ -15,6 +15,11 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { PendingInvitations } from "@ui/group-invitations.tsx"
 import { GroupAiReviewSettings, GroupCurrencySection } from "@ui/group-currency.tsx"
 import { CHOOSE_CURRENCY_QUERY } from "@ui/onboarding-card.tsx"
+import { BudgetMethodSection, CHOOSE_METHOD_QUERY, monthLabel } from "@ui/budget-method.tsx"
+import { billReminderName, BillReminderSection } from "@ui/bill-reminder.tsx"
+import { BudgetMethod } from "@domain/budgets"
+import { type BillReminderStore, billReminderStore } from "../state/bill-reminder.ts"
+import { type BudgetMethodStore, budgetMethodStore } from "../state/budget-method.ts"
 import { currencyOptions } from "@spy4x/platform/universal/money-core"
 import { GroupTransferForm } from "@ui/group-transfer.tsx"
 import { canManageInvitations, canRename, type GroupExportFormat, GroupRole } from "@domain/groups"
@@ -30,10 +35,11 @@ import { invitationsStore } from "../state/invitations.ts"
 import { groupExportStore } from "../state/group-files.ts"
 import { type HouseholdSettingsStore, householdSettingsStore } from "../state/household-settings.ts"
 import { GroupBillingView } from "./BillingViews.tsx"
+import { GroupBudgetMessage } from "./GroupBudgetMessage.tsx"
 import { GroupActivityView } from "./GroupActivityView.tsx"
 import { toasts } from "../state/toasts.ts"
 import { isSpaPath } from "./spa-paths.ts"
-import { sellingOn } from "../ios-app.ts"
+import { sellingOn } from "../native-app.ts"
 import { currentLayer } from "../modules.ts"
 import { languages } from "../i18n.ts"
 import { isolate } from "@spy4x/preact-ui/bdi"
@@ -220,10 +226,130 @@ export function GroupCurrency(
 }
 
 /**
+ * Switches to the dialog's method and, when it worked, says from which month in a toast. Resolves
+ * to whether it switched.
+ */
+export async function saveMethodAndAnnounce(
+  store: Pick<BudgetMethodStore, "save" | "view">,
+  notices: Pick<typeof toasts, "success">,
+  t: Translator<string>,
+): Promise<boolean> {
+  const saved = await store.save()
+  const month = store.view.value?.month
+  if (saved === null || !month) return false
+  notices.success({
+    title: t.t(`BudgetMethod.label`),
+    body: t.t(
+      saved === BudgetMethod.ENVELOPES ? `BudgetMethod.savedEnvelopes` : `BudgetMethod.savedLimits`,
+      { month: monthLabel(t, month) },
+    ),
+    dataE2E: "budget-method-saved",
+  })
+  return true
+}
+
+/**
+ * The "Budgets" section of a group's General tab, wired to the method store. The address
+ * `?method=choose` (the budgets page's and the palette's way here) opens the dialog once the method
+ * is read, for an admin or the owner, then leaves the address.
+ */
+export function GroupBudgetMethod(
+  { groupId, group, store = budgetMethodStore }: {
+    groupId: string
+    group: GroupRow
+    /** The store to read and switch through; tests pass one over a fake server. */
+    store?: BudgetMethodStore
+  },
+) {
+  const [, navigate] = useLocation()
+  const t = useAppText()
+  const asked = useSearch().split(`&`).includes(CHOOSE_METHOD_QUERY)
+  const canChange = canRename(group.role)
+  const ours = store.groupId.value === groupId
+  const view = ours ? store.view.value : null
+  const loadError = ours ? store.loadError.value : null
+  useEffect(() => {
+    void store.open(groupId)
+    return () => store.reset()
+  }, [groupId])
+  useEffect(() => {
+    if (!asked || (view === null && loadError === null)) return
+    if (view !== null && canChange) store.openDialog()
+    navigate(GROUP_PATHS.settings(groupId), { replace: true })
+  }, [asked, view !== null, loadError !== null, canChange])
+  const dialog = ours ? store.dialog.value : null
+  return (
+    <BudgetMethodSection
+      view={view}
+      loadError={loadError}
+      canChange={canChange}
+      offline={!network.online.value}
+      choice={dialog?.choice ?? null}
+      onOpen={() => store.openDialog()}
+      onClose={() => store.closeDialog()}
+      onChoose={(method) => store.choose(method)}
+      onSave={() => void saveMethodAndAnnounce(store, toasts, t)}
+      saving={store.saving.value}
+      error={store.saveError.value}
+      changedElsewhere={store.changedElsewhere.value}
+    />
+  )
+}
+
+/** Saves the dialog's choice and, when it worked, says what it is in a toast. */
+export async function saveBillReminderAndAnnounce(
+  store: Pick<BillReminderStore, "save">,
+  notices: Pick<typeof toasts, "success">,
+  t: Translator<string>,
+): Promise<boolean> {
+  const saved = await store.save()
+  if (saved === null) return false
+  notices.success({
+    title: t.t(`BillReminder.section`),
+    body: t.t(`BillReminder.saved`, { choice: billReminderName(t, saved.daysBefore) }),
+    dataE2E: "bill-reminder-saved",
+  })
+  return true
+}
+
+/** The "Bill reminders" section of a group's General tab: the member's own choice, any role. */
+export function GroupBillReminder(
+  { groupId, store = billReminderStore }: {
+    groupId: string
+    /** The store to read and save through; tests pass one over a fake server. */
+    store?: BillReminderStore
+  },
+) {
+  const t = useAppText()
+  const ours = store.groupId.value === groupId
+  useEffect(() => {
+    void store.open(groupId)
+    return () => store.reset()
+  }, [groupId])
+  return (
+    <BillReminderSection
+      view={ours ? store.view.value : null}
+      loadError={ours ? store.loadError.value : null}
+      offline={!network.online.value}
+      dialogOpen={ours && store.dialog.value !== null}
+      choice={store.dialog.value?.choice ?? null}
+      onOpen={() => store.openDialog()}
+      onClose={() => store.closeDialog()}
+      onChoose={(days) => store.choose(days)}
+      onSave={() => void saveBillReminderAndAnnounce(store, toasts, t)}
+      saving={store.saving.value}
+      error={store.saveError.value}
+      onEmail={(on) => void store.setEmail(on)}
+      emailError={ours ? store.emailError.value : null}
+    />
+  )
+}
+
+/**
  * `/groups/:groupId/:tab?`: the group's page on the tab its address names. The old plans page
  * (`/pricing`) opens the Billing tab, and an address with any other last part opens the
- * General tab, both in place of the address they came with. Inside the iOS app, which sells nothing,
- * the Billing tab and `/pricing` open the General tab too.
+ * General tab, both in place of the address they came with. Inside the iOS and Android apps, which sell
+ * nothing, the Billing tab and `/pricing` open the General tab too.
  */
 export function GroupPage({ groupId, tab }: { groupId: string; tab?: string }) {
   const [, navigate] = useLocation()
@@ -434,7 +560,7 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
         {
           count: movedAll.count,
           tags: movedAll.tags,
-          toName: movedTo?.name ?? t.t(`GroupMoveAll.otherGroup`),
+          toName: movedTo?.name ?? null,
         }}
       moveAllRefusal={failure?.action === "moveAll" ? failure.plan ?? null : null}
       onMoveAllTargetChange={() => store.forgetMoveAll()}
@@ -448,7 +574,14 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
         />
       )}
       activity={<GroupActivityView groupId={groupId} />}
-      settings={group && <GroupCurrency groupId={groupId} group={group} />}
+      settings={group && (
+        <>
+          <GroupCurrency groupId={groupId} group={group} />
+          <GroupBudgetMethod groupId={groupId} group={group} />
+          <GroupBillReminder groupId={groupId} />
+          <GroupBudgetMessage groupId={groupId} />
+        </>
+      )}
       pendingInvitations={group && (
         <PendingInvitations
           actorRole={group.role}

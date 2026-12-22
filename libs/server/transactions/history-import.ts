@@ -289,7 +289,7 @@ export const historyImportKind = importKind<HistoryValue>({
           created_by_user_id, updated_by_user_id
         ) VALUES (
           ${id}, ${context.groupId}, ${account.name}, ${account.kind}, ${account.currency}, 0,
-          ${tx.array(account.iban === null ? [] : [account.iban])}::text[],
+          ${account.iban === null ? [] : [account.iban]}::text[],
           ${context.changeSequence}::bigint, ${context.actorId}, ${context.actorId}
         )
       `

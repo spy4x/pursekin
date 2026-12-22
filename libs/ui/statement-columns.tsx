@@ -44,8 +44,8 @@ const UPLOAD_KEYS = [`accountId`, `expenseCategoryId`, `incomeCategoryId`] as co
 
 /**
  * The option keys of an answer: `COLUMN_KEYS` in `libs/server/transactions/statement-file.ts`
- * without `headerLine`. The screen answers on the header line the server asked about, so its
- * preview of `rows` reads what the server will read.
+ * without `headerLine`, `delimiter`, `group` and `learnedBy`. The screen answers on the header line
+ * and delimiter the server asked about, so its preview of `rows` reads what the server will read.
  */
 const ANSWER_KEYS = [
   `headerKey`,

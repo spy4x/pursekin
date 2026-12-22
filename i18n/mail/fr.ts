@@ -49,6 +49,8 @@ export default {
   },
   "EmailCodeMail.ignore":
     "Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail. Rien ne changera.",
+  "EmailCodeMail.label":
+    "Ce code correspond à l’inscription marquée {label}. Utilisez-le uniquement si la page d’inscription affiche la même marque.",
   "InvitationMail.subject": "Vous êtes invité à rejoindre « {group} »",
   "InvitationMail.invited":
     "<strong>{who}</strong> vous invite à rejoindre « {group} » sur {host} en tant que {role}.",
@@ -131,6 +133,11 @@ export default {
     "Le forfait {plan} de « {group} » a été résilié et se termine le <strong>{date}</strong>. Le groupe passera ensuite au forfait Gratuit.",
   "BillingNoticeMail.planNext":
     "Vous avez changé d’avis ? Renouvelez-le sur la page du groupe avant cette date.",
+  "GiftEndingMail.subject": "Votre forfait {plan} offert se termine le {date}",
+  "GiftEndingMail.what":
+    "Le forfait {plan} de « {group} » vous est offert, et cette offre se termine le <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "Le groupe reviendra ensuite à son propre forfait : le forfait Gratuit, sauf si vous vous abonnez sur la page du groupe.",
   "SubscriberConfirmMail.subject": "Confirmez votre abonnement à {host}",
   "SubscriberConfirmMail.asked":
     "Quelqu’un a inscrit cette adresse e-mail pour recevoir les nouvelles de {host}.",
@@ -159,6 +166,7 @@ export default {
   "StarterCategory.salary": "Salaire",
   "StarterCategory.interest": "Intérêts",
   "StarterCategory.otherIncome": "Autres revenus",
+  "SubscriberIssue.inShort": "En bref",
   "WeeklyDigestMail.subject": "Votre semaine dans vos groupes",
   "WeeklyDigestMail.intro":
     "Voici ce que les autres ont fait dans vos groupes sur {host} depuis votre dernier récapitulatif.",
@@ -187,4 +195,21 @@ export default {
   "WeeklyDigestMail.why":
     "Vous recevez cet e-mail parce que vous avez activé le récapitulatif hebdomadaire. Vous pouvez le désactiver en un clic :",
   "WeeklyDigestMail.unsubscribe": "Désactiver le récapitulatif hebdomadaire",
+  "BillReminderMail.subjectToday": "{title} est à payer aujourd’hui",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} est à payer dans {count} jour",
+    "many": "{title} est à payer dans {count} jours",
+    "other": "{title} est à payer dans {count} jours",
+  },
+  "BillReminderMail.today":
+    "<strong>{title}</strong>, {amount}, est à payer aujourd’hui dans « {group} ».",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, est à payer dans {count} jour dans « {group} ».",
+    "many": "<strong>{title}</strong>, {amount}, est à payer dans {count} jours dans « {group} ».",
+    "other": "<strong>{title}</strong>, {amount}, est à payer dans {count} jours dans « {group} ».",
+  },
+  "BillReminderMail.open": "Ouvrir les opérations récurrentes",
+  "BillReminderMail.why":
+    "Vous recevez cet e-mail parce que vous avez activé les rappels de paiement par e-mail. Vous pouvez les désactiver dans tous vos groupes en un clic ; les rappels dans l’app restent actifs :",
+  "BillReminderMail.unsubscribe": "Désactiver les rappels de paiement par e-mail",
 } satisfies Catalog

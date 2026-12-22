@@ -68,6 +68,8 @@ CREATE TABLE auth_passkeys (
     backed_up BOOLEAN DEFAULT false NOT NULL,
     name TEXT NOT NULL,
     last_used_at TIMESTAMPTZ,
+    -- See migration 2027_01_10_0003_passkey_backup_eligible.sql. NULL: unknown, not checked.
+    backup_eligible BOOLEAN,
     CONSTRAINT auth_passkeys_key_fkey FOREIGN KEY (key_id, user_id)
         REFERENCES auth_keys (id, user_id) ON DELETE CASCADE,
     CONSTRAINT auth_passkeys_public_key_check CHECK (octet_length(public_key) BETWEEN 1 AND 2048),
@@ -248,6 +250,9 @@ CREATE TABLE user_push_tokens (
     -- #181: the session that stored the row, so ending that session removes it. No foreign key:
     -- some steps delete the session before they remove its rows.
     session_id INT4,
+    -- #1097: "Firefox on Linux", copied from the session that stored the row; '' when unknown.
+    device_name text NOT NULL DEFAULT '',
+    CONSTRAINT user_push_tokens_device_name_check CHECK (length(device_name) <= 100),
     -- The limits of `PUSH_SUBSCRIPTION_LIMITS` (`@spy4x/platform/model`). `endpoint` has no index,
     -- and must never get a btree one: 2048 characters can be 8192 bytes, past what an index row
     -- holds.
@@ -304,6 +309,8 @@ CREATE TABLE outbox_events (
     last_error_code VARCHAR(64),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
     cancelled_at TIMESTAMPTZ,
+    request_id TEXT,
+    client_ip TEXT,
     CONSTRAINT outbox_events_kind_check CHECK (length(btrim(event_kind)) BETWEEN 1 AND 64),
     CONSTRAINT outbox_events_aggregate_type_check CHECK (
         length(btrim(aggregate_type)) BETWEEN 1 AND 64
@@ -630,6 +637,14 @@ CREATE TABLE subscriber_sends (
   PRIMARY KEY (list_id, issue)
 );
 
+CREATE TABLE subscriber_send_locks (
+  list_id text NOT NULL,
+  issue text NOT NULL,
+  owner text NOT NULL,
+  expires_at timestamptz NOT NULL,
+  PRIMARY KEY (list_id, issue)
+);
+
 -- One row per mail the worker has not sent yet: a confirm link after POST /api/subscribers, or a
 -- welcome mail after a confirm. A job in outbox_events carries no payload, so the job points at
 -- this row by id. The API writes the row and the job the same way for a known and a new address,
@@ -773,7 +788,7 @@ CREATE TABLE auth_audits (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted_at TIMESTAMPTZ,
     CONSTRAINT auth_audits_event_type_check
-        CHECK (event_type = ANY (ARRAY[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]))
+        CHECK (event_type = ANY (ARRAY[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]))
 );
 
 CREATE INDEX idx_auth_audits_user_created_at ON auth_audits (user_id, created_at DESC);
@@ -862,7 +877,13 @@ CREATE TABLE admin_billing_actions (
     -- the same request; `NULL` for the other actions.
     until TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    audited_at TIMESTAMPTZ
+    audited_at TIMESTAMPTZ,
+    -- The request that holds the claim: only it gives the key back, and a duplicate while it runs
+    -- is refused. A claim older than the lease, or one its request ended without an audit
+    -- (`claimed_at = '-infinity'`), is taken over with a new token.
+    -- See migration 2027_01_10_0008_admin_billing_claim_token.sql.
+    claim_token UUID,
+    claimed_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 -- #142: a sign-up waits here for the code mailed to its address; the account is created only
@@ -1044,7 +1065,7 @@ CREATE TABLE blog_posts (
         CHECK (related_feature IS NULL OR related_feature ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
     CONSTRAINT blog_posts_cover_file_check
         CHECK (cover_file IS NULL OR
-            (cover_file ~ '^[a-z0-9]+(-[a-z0-9]+)*\.webp$' AND cover_alt IS NOT NULL)),
+            (cover_file ~ '^[a-z0-9]+(-[a-z0-9]+)*\.(svg|webp)$' AND cover_alt IS NOT NULL)),
     CONSTRAINT blog_posts_devto_url_check
         CHECK (devto_url IS NULL OR (devto_url LIKE 'https://%' AND crossposted_at IS NOT NULL))
 );
@@ -1147,6 +1168,19 @@ CREATE TABLE telegram_messages (
 CREATE INDEX idx_telegram_messages_user_id ON telegram_messages (user_id);
 CREATE INDEX idx_telegram_messages_notification_id ON telegram_messages (notification_id);
 
+-- #1807: a notification on its way to the person's devices as a web push. See migration
+-- 2027_01_10_0012_push_messages.sql. The worker's job names this row, reads the notification when
+-- it runs, and deletes the row once it is done.
+CREATE TABLE push_messages (
+    id UUID PRIMARY KEY,
+    user_id INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    notification_id BIGINT NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+CREATE INDEX idx_push_messages_user_id ON push_messages (user_id);
+CREATE INDEX idx_push_messages_notification_id ON push_messages (notification_id);
+
 -- Note attachments (docs/files.md). A file is kept in the file store under `object_key`;
 -- this table says which note it belongs to. A note's group is the file's group, so a file moves
 -- with its note and needs no group column of its own. Deleting the note (its purge, its group's,
@@ -1188,6 +1222,7 @@ CREATE TABLE file_uploads (
     settled_at TIMESTAMPTZ(3),
     record_kind VARCHAR(40),
     record_id UUID,
+    cancelled_at TIMESTAMPTZ(3),
     CONSTRAINT file_uploads_staging_key_unique UNIQUE (staging_key),
     CONSTRAINT file_uploads_size_check CHECK (size_bytes >= 1),
     CONSTRAINT file_uploads_record_check CHECK ((record_kind IS NULL) = (record_id IS NULL))
@@ -1630,7 +1665,7 @@ CREATE TABLE accounts (
     value_set_on DATE,
     CONSTRAINT accounts_group_id_id_key UNIQUE (group_id, id),
     CONSTRAINT accounts_name_check CHECK (length(btrim(name)) BETWEEN 1 AND 60),
-    CONSTRAINT accounts_kind_check CHECK (kind BETWEEN 1 AND 7),
+    CONSTRAINT accounts_kind_check CHECK (kind BETWEEN 1 AND 8),
     -- Kind 7 is crypto: it holds a listed coin (2026_12_16_0006_crypto_accounts.sql), and only it may.
     CONSTRAINT accounts_currency_check CHECK (
         CASE WHEN kind = 7 THEN currency IN ('BTC', 'ETH')
@@ -1770,6 +1805,30 @@ CREATE TABLE transaction_tags (
 );
 
 CREATE INDEX idx_transaction_tags_tag ON transaction_tags (tag_id);
+
+-- #113: the categories a split entry is shared across (migration 2027_01_10_0017_transaction_parts.sql).
+-- Deleting the entry for good removes its parts; the repository keeps the sums, the kinds and the
+-- count. The category key cascades: categories go only with their household, and a part must not
+-- block that delete.
+CREATE TABLE transaction_parts (
+    transaction_id UUID NOT NULL REFERENCES transactions(id) ON DELETE CASCADE,
+    group_id UUID NOT NULL,
+    position INT2 NOT NULL,
+    category_id UUID NOT NULL,
+    amount BIGINT NOT NULL,
+    account_amount BIGINT NOT NULL,
+    PRIMARY KEY (transaction_id, position),
+    CONSTRAINT transaction_parts_category_unique UNIQUE (transaction_id, category_id),
+    CONSTRAINT transaction_parts_category_fkey FOREIGN KEY (group_id, category_id)
+        REFERENCES categories (group_id, id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+    CONSTRAINT transaction_parts_amount_check
+        CHECK (amount <> 0 AND amount BETWEEN -9007199254740991 AND 9007199254740991),
+    CONSTRAINT transaction_parts_account_amount_check
+        CHECK (account_amount BETWEEN -9007199254740991 AND 9007199254740991),
+    CONSTRAINT transaction_parts_position_check CHECK (position BETWEEN 0 AND 19)
+);
+
+CREATE INDEX idx_transaction_parts_category ON transaction_parts (category_id);
 
 -- #696: records brought in from a file (docs/imports.md); see the migration for the columns.
 CREATE TABLE imports (
@@ -2001,6 +2060,64 @@ CREATE INDEX idx_recurring_rules_deleted_at
 CREATE INDEX idx_recurring_rules_created_by ON recurring_rules (created_by_user_id);
 CREATE INDEX idx_recurring_rules_updated_by ON recurring_rules (updated_by_user_id);
 
+-- A member's bill reminder choice (2027_01_10_0013_bill_reminders.sql): days before a repeating
+-- expense falls due, 0 being the day itself; no row is off. It goes with the membership. `email`
+-- (2027_01_10_0014_bill_reminder_email.sql) sends each reminder by e-mail too.
+CREATE TABLE bill_reminder_settings (
+    group_id UUID NOT NULL,
+    user_id INT4 NOT NULL,
+    days_before INT2 NOT NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    email BOOLEAN NOT NULL DEFAULT false,
+    PRIMARY KEY (group_id, user_id),
+    FOREIGN KEY (group_id, user_id) REFERENCES group_members (group_id, user_id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT bill_reminder_settings_days_before_check CHECK (days_before IN (0, 1, 3, 7))
+);
+
+-- The reminders already sent: the key that makes the hourly job idempotent. The nightly cleanup
+-- removes rows whose date is a month past. `id` (2027_01_10_0014_bill_reminder_email.sql) is set
+-- only when an e-mail was queued: the mail job names it.
+CREATE TABLE bill_reminders_sent (
+    user_id INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rule_id UUID NOT NULL REFERENCES recurring_rules(id) ON DELETE CASCADE,
+    occurrence_date DATE NOT NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    id UUID UNIQUE,
+    PRIMARY KEY (user_id, rule_id, occurrence_date)
+);
+
+CREATE INDEX idx_bill_reminders_sent_occurrence_date ON bill_reminders_sent (occurrence_date);
+CREATE INDEX idx_bill_reminders_sent_rule_id ON bill_reminders_sent (rule_id);
+
+-- A member's daily budget message choice (2027_01_10_0015_budget_messages.sql, spy4x/pursekin#422):
+-- from which hour of the household's own day it comes. No row is off. The row goes with the
+-- membership.
+CREATE TABLE budget_message_settings (
+    group_id UUID NOT NULL,
+    user_id INT4 NOT NULL,
+    hour INT2 NOT NULL DEFAULT 8,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (group_id, user_id),
+    FOREIGN KEY (group_id, user_id) REFERENCES group_members (group_id, user_id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT budget_message_settings_hour_check CHECK (hour BETWEEN 0 AND 23)
+);
+
+-- The messages already sent: the key that makes the hourly job idempotent. One row per member,
+-- household and local date; the nightly cleanup removes rows a month old.
+CREATE TABLE budget_messages_sent (
+    user_id INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    local_date DATE NOT NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (user_id, group_id, local_date)
+);
+
+CREATE INDEX idx_budget_messages_sent_local_date ON budget_messages_sent (local_date);
+
 -- Coin prices (2026_12_20_0001_coin_prices.sql): today's price in euros of each listed coin an
 -- account holds, one row per coin, upserted by `rates.fetch`, never a history. Deleted when the
 -- CoinGecko key is removed, as its terms require.
@@ -2139,6 +2256,71 @@ CREATE INDEX idx_goals_group_change_sequence ON goals (group_id, change_sequence
 CREATE INDEX idx_goals_created_by ON goals (created_by_user_id);
 CREATE INDEX idx_goals_updated_by ON goals (updated_by_user_id);
 
+-- Positions held in an investment account, kind 8 (migration
+-- 2027_01_10_0019_investment_positions.sql explains each column).
+CREATE TABLE account_positions (
+    id UUID PRIMARY KEY,
+    group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    account_id UUID NOT NULL,
+    ticker TEXT NOT NULL,
+    exchange TEXT,
+    quantity NUMERIC(20,8) NOT NULL,
+    currency TEXT NOT NULL,
+    average_cost BIGINT,
+    version INT4 DEFAULT 1 NOT NULL,
+    change_sequence BIGINT NOT NULL,
+    created_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
+    updated_by_user_id INT4 REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMPTZ(3),
+    CONSTRAINT account_positions_account_fkey FOREIGN KEY (group_id, account_id)
+        REFERENCES accounts (group_id, id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+    CONSTRAINT account_positions_ticker_check CHECK (ticker ~ '^[A-Z0-9][A-Z0-9.\-]{0,15}$'),
+    CONSTRAINT account_positions_exchange_check
+        CHECK (exchange ~ '^[A-Z0-9][A-Z0-9 ._\-]{0,31}$'),
+    CONSTRAINT account_positions_quantity_check CHECK (quantity > 0),
+    CONSTRAINT account_positions_currency_check CHECK (currency ~ '^[A-Z]{3}$'),
+    CONSTRAINT account_positions_average_cost_check
+        CHECK (average_cost BETWEEN 0 AND 9007199254740991),
+    CONSTRAINT account_positions_version_check CHECK (version >= 1),
+    CONSTRAINT account_positions_change_sequence_check CHECK (change_sequence >= 1)
+);
+
+-- One live row per holding.
+CREATE UNIQUE INDEX idx_account_positions_holding
+    ON account_positions (account_id, ticker, COALESCE(exchange, '')) WHERE deleted_at IS NULL;
+-- The list: an account's live positions.
+CREATE INDEX idx_account_positions_account_live ON account_positions (account_id)
+    WHERE deleted_at IS NULL;
+CREATE INDEX idx_account_positions_group_change_sequence
+    ON account_positions (group_id, change_sequence);
+CREATE INDEX idx_account_positions_created_by ON account_positions (created_by_user_id);
+CREATE INDEX idx_account_positions_updated_by ON account_positions (updated_by_user_id);
+
+-- Security prices (2027_01_10_0022_security_prices.sql): the latest end-of-day price of each
+-- holding a live position names, from Twelve Data, one row per ticker and exchange ('' for none),
+-- upserted by `rates.fetch`, never a history and never moved back to an earlier day. Price,
+-- currency and date are all null while every call failed; `attempted_at` is the last call and
+-- `failed_at` the last failed one (2027_01_10_0023_security_price_failures.sql), null for never:
+-- the holding's last call failed while `failed_at` is not before `attempted_at`.
+CREATE TABLE security_prices (
+    ticker TEXT NOT NULL,
+    exchange TEXT NOT NULL,
+    price NUMERIC,
+    currency TEXT,
+    price_date DATE,
+    attempted_at TIMESTAMPTZ(3) DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    failed_at TIMESTAMPTZ(3),
+    PRIMARY KEY (ticker, exchange),
+    CONSTRAINT security_prices_ticker_check CHECK (ticker ~ '^[A-Z0-9][A-Z0-9.\-]{0,15}$'),
+    CONSTRAINT security_prices_exchange_check
+        CHECK (exchange = '' OR exchange ~ '^[A-Z0-9][A-Z0-9 ._\-]{0,31}$'),
+    CONSTRAINT security_prices_price_check CHECK (price > 0),
+    CONSTRAINT security_prices_currency_check CHECK (currency ~ '^[A-Z]{3}$'),
+    CONSTRAINT security_prices_priced_check CHECK (num_nulls(price, currency, price_date) IN (0, 3))
+);
+
 -- #111: the AI review's monthly count of each household (2027_01_03_0001_ai_review.sql). A review
 -- is counted before its call and never given back; the server's total for a month sums its rows.
 -- No foreign key on `group_id`: a deleted household's rows stay, so they still count for the server.
@@ -2166,6 +2348,19 @@ CREATE TABLE ai_import_counts (
 
 CREATE INDEX idx_ai_import_counts_month ON ai_import_counts (month);
 
+-- The purchase read's monthly count of each household (2027_01_10_0024_ai_clip_counts.sql), kept
+-- like the statement read's: counted before its call, never given back, no foreign key on `group_id`.
+CREATE TABLE ai_clip_counts (
+    group_id UUID NOT NULL,
+    month DATE NOT NULL,
+    reads INT4 DEFAULT 0 NOT NULL,
+    PRIMARY KEY (group_id, month),
+    CONSTRAINT ai_clip_counts_month_check CHECK (EXTRACT(DAY FROM month) = 1),
+    CONSTRAINT ai_clip_counts_reads_check CHECK (reads >= 0)
+);
+
+CREATE INDEX idx_ai_clip_counts_month ON ai_clip_counts (month);
+
 -- #1130: a blog post's video and Short, their uploads in progress, and the upload tokens. See
 -- migration 2027_01_04_0001_post_videos.sql.
 CREATE TABLE post_videos (
@@ -2187,12 +2382,17 @@ CREATE TABLE post_videos (
     cut_version INT4 DEFAULT 1 NOT NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    publish_at TIMESTAMPTZ,
+    -- #1195: what `video:cut` knows about the long video's cut; see migration
+    -- 2027_01_10_0010_post_video_review.sql.
+    review JSONB,
     CONSTRAINT post_videos_post_kind_key UNIQUE (post_id, kind),
     CONSTRAINT post_videos_kind_check CHECK (kind IN (1, 2)),
     CONSTRAINT post_videos_status_check CHECK (status IN (1, 2, 3)),
     CONSTRAINT post_videos_content_type_check CHECK (content_type IN ('video/mp4', 'video/webm')),
     CONSTRAINT post_videos_size_check CHECK (size > 0),
     CONSTRAINT post_videos_cut_version_check CHECK (cut_version >= 1),
+    CONSTRAINT post_videos_review_check CHECK (review IS NULL OR kind = 1),
     -- A draft has no approval; an approved or published cut has one.
     CONSTRAINT post_videos_approval_check CHECK ((status = 1) = (approved_at IS NULL))
 );
@@ -2269,6 +2469,49 @@ CREATE TABLE blog_upload_tokens (
 -- The cascade from a deleted operator, and a password change revoking that operator's tokens.
 CREATE INDEX idx_blog_upload_tokens_created_by ON blog_upload_tokens (created_by, created_at DESC);
 
+-- spy4x/seed#1299: operator tokens, an agent's way into the operator area. See migration
+-- 2027_01_10_0006_operator_tokens.sql.
+CREATE TABLE operator_tokens (
+    id UUID PRIMARY KEY,
+    name VARCHAR(60) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    created_by INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role INT2 NOT NULL,
+    access INT2 NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    last_used_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ,
+    CONSTRAINT operator_tokens_token_hash_key UNIQUE (token_hash),
+    CONSTRAINT operator_tokens_name_check CHECK (length(btrim(name)) BETWEEN 1 AND 60),
+    CONSTRAINT operator_tokens_token_hash_check CHECK (token_hash ~ '^[0-9a-f]{64}$'),
+    CONSTRAINT operator_tokens_role_check CHECK (role IN (2, 3, 4)),
+    CONSTRAINT operator_tokens_access_check CHECK (access IN (1, 2))
+);
+
+-- The cascade from a deleted operator, and a password change revoking that operator's tokens.
+CREATE INDEX idx_operator_tokens_created_by ON operator_tokens (created_by, created_at DESC);
+
+-- #1194: where an approved video goes, one row per channel and cut. See migration
+-- 2027_01_10_0007_post_video_sends.sql.
+CREATE TABLE post_video_sends (
+    id UUID PRIMARY KEY,
+    video_id UUID NOT NULL REFERENCES post_videos(id) ON DELETE CASCADE,
+    channel_id UUID NOT NULL REFERENCES blog_channels(id) ON DELETE CASCADE,
+    cut_version INT4 NOT NULL,
+    status INT2 DEFAULT 1 NOT NULL,
+    url VARCHAR(2000),
+    error VARCHAR(500),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT post_video_sends_video_channel_cut_key UNIQUE (video_id, channel_id, cut_version),
+    CONSTRAINT post_video_sends_cut_version_check CHECK (cut_version >= 1),
+    CONSTRAINT post_video_sends_status_check CHECK (status IN (1, 2, 3, 4))
+);
+
+-- The cascade from a deleted channel.
+CREATE INDEX idx_post_video_sends_channel ON post_video_sends (channel_id);
+
 -- #210: the opt-in weekly digest e-mail. See migration 2027_01_06_0001_weekly_digests.sql.
 CREATE TABLE weekly_digests (
     user_id INT4 PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -2301,9 +2544,12 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 -- A gift of a paid plan: an operator gives a group the plan free, with no provider and no card. It
--- gives its plan while `ended_at` is unset and `ends_at`, if any, has not come; nothing runs at the
--- end date. The operator columns have no foreign key, so the row outlives the operator.
--- See migration 2027_01_06_0003_billing_gifts.sql.
+-- gives its plan while `ended_at` is unset and `ends_at`, if any, has not come: the plan check
+-- compares the end date with the clock. The daily `billing.gift-endings` job mails the owner
+-- within seven days of the end (`end_warned_at`) and, once the end date passes, sets `ended_at` to
+-- it with one audit row. The operator columns have no foreign key, so the row outlives the
+-- operator. See migrations 2027_01_06_0003_billing_gifts.sql and
+-- 2027_01_10_0002_billing_gift_endings.sql.
 CREATE TABLE billing_gifts (
     id UUID PRIMARY KEY,
     group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
@@ -2315,6 +2561,7 @@ CREATE TABLE billing_gifts (
     ended_at TIMESTAMPTZ,
     ended_by INT4,
     end_note TEXT,
+    end_warned_at TIMESTAMPTZ,
     CONSTRAINT billing_gifts_reason_check CHECK (length(btrim(reason)) BETWEEN 1 AND 200),
     CONSTRAINT billing_gifts_end_note_check CHECK (end_note IS NULL OR length(end_note) <= 200),
     CONSTRAINT billing_gifts_ends_at_check CHECK (ends_at IS NULL OR ends_at > given_at)
@@ -2334,3 +2581,20 @@ CREATE TABLE bot_entries (
 );
 
 CREATE INDEX idx_bot_entries_created_at ON bot_entries (created_at);
+-- #625: comments under blog posts; a comment waits for an operator before the public sees it. See
+-- migration 2027_01_10_0011_blog_comments.sql.
+CREATE TABLE blog_comments (
+    id UUID PRIMARY KEY,
+    post_id UUID NOT NULL REFERENCES blog_posts(id) ON DELETE CASCADE,
+    user_id INT4 NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    status VARCHAR(16) DEFAULT 'pending' NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    moderated_at TIMESTAMPTZ,
+    moderated_by INT4,
+    CONSTRAINT blog_comments_body_check CHECK (length(btrim(body)) >= 1 AND length(body) <= 2000),
+    CONSTRAINT blog_comments_status_check CHECK (status IN ('pending', 'approved', 'removed'))
+);
+
+CREATE INDEX idx_blog_comments_post_status_created ON blog_comments (post_id, status, created_at);
+CREATE INDEX idx_blog_comments_status_created ON blog_comments (status, created_at);

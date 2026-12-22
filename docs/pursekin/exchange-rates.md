@@ -58,6 +58,39 @@ are off; the API gets only `RATES_COINGECKO_ON`, set by compose, never the key.
   and another currency needs both amounts stated: today's price is never written into a stored
   amount.
 
+## Security prices
+
+An investment account holds positions: a ticker, on an exchange or none. With
+`RATES_TWELVEDATA_KEY` set, the same `rates.fetch` job, after the coin step and before the ECB
+step, asks [Twelve Data](https://twelvedata.com) for the last close of each ticker and exchange a
+live position holds (a deleted position, account or group does not count, an archived account
+does). `security_prices` keeps one row per holding, the latest close only, with its currency and
+trading day; a late answer never moves a price back to an earlier day. A position's value is its
+quantity at that price, in the price's currency, with the price's date; no stored price says so,
+never 0. `position.list` sends the stored price of each holding the account's live positions name,
+and no other, so the account's page shows the value and "Price of <date>"; a date before the last
+trading day (the latest Monday to Friday before today, UTC, with no holiday calendar) adds "Older
+price". The device keeps the prices with the list, so a value still shows offline with its date.
+The admin accounts page counts positions with a stored price and without.
+
+- **At most one call per holding a day, eight a run.** A holding asked today (UTC), answered or
+  not, is not asked again, so a rerun makes no call. The rest are asked the oldest attempt first,
+  eight a run at most: the free key allows eight calls a minute, and the job cannot wait out the
+  minute. A server with more holdings prices them over several days, and holdings that always fail
+  take their turn like the others instead of every call. Each call is counted before it is made,
+  under a cap of 24,000 a calendar month, the free key's 800 a day for 30 days.
+- **A failure keeps the last price.** A failed call is logged by source and error code, never a URL
+  or the key, and not retried that day; the stored price and its date stay. A rate limit, a used-up
+  quota or a refused key stops the run; any other failure, such as an exchange the plan does not
+  cover, skips only its holding.
+- **Removing the key** stops the calls and keeps the stored prices.
+- **The admin sees the job's state.** The Exchange rates page has a security prices card: when the
+  job last asked Twelve Data, the newest close stored, the calls this month against the cap, and
+  the holdings whose last call failed, the 20 newest with the count of the rest. `failed_at` of
+  `security_prices` is a holding's last failed call; its last call failed while `failed_at` is not
+  before `attempted_at`. Only holdings a live position names count. Without a key the card says
+  security prices are off; the API gets only `RATES_TWELVEDATA_ON`, set by compose, never the key.
+
 ## How a rate is chosen
 
 - **The day's rate, else the latest earlier one.** A Saturday uses Friday's rate, and the lookup

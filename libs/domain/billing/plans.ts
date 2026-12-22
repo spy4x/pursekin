@@ -1,0 +1,289 @@
+import { BillingPeriod } from "@spy4x/billing"
+
+/**
+ * The plans and what each one entitles a group to. The package's other modules import these from
+ * here, never from `+lib.ts`, so the Vite dev server loads each one once
+ * (`tests/no-lib-back-imports.test.ts`).
+ *
+ * @module
+ */
+
+/** The plan every group is on until a paid subscription says otherwise. */
+export const FREE_PLAN_ID = "free"
+
+/**
+ * The paid plan, Pursekin's Household plan. Its provider prices come from the environment:
+ * `STRIPE_PRICE_PRO` bills it monthly, and `STRIPE_PRICE_PRO_YEARLY` yearly when the plan has a
+ * {@link Plan.yearlyAmount}. The id stays `pro`, as Seed's code and its development provider name
+ * it (`docs/billing-plans.md`, "Replace the catalog in a product"); only the name changes.
+ */
+export const PRO_PLAN_ID = "pro"
+
+// #region Entitlements
+/**
+ * A feature a plan may include. A product adds its own keys here, and TypeScript then asks for the
+ * key in every plan's `entitlements.features` and in {@link UNLIMITED}.
+ */
+export type FeatureKey =
+  /** Give a member another role after they joined. */
+  | "memberRoles"
+  /**
+   * Pursekin's monthly category limits: setting an amount needs it; removing a limit and reading
+   * budgets never do, so a household that stopped paying keeps its books in order.
+   */
+  | "budgets"
+
+/**
+ * A count a plan caps. A product adds its own keys the same way as {@link FeatureKey}.
+ *
+ * - `maxMembers`: members of the group, the owner included. Creating an invitation and accepting
+ *   one count against it; a pending invitation takes no seat.
+ * - `maxNotes`: notes in the group that are not deleted.
+ * - `maxAttachments`: files attached to the group's records of every attachment kind (its notes
+ *   and any kind a product adds), deleted records' files included until the records are purged.
+ * - `storageBytes`: bytes of those files.
+ * - `maxAccounts`: Pursekin's money accounts in the household that are not deleted, archived ones
+ *   included. Pursekin sells it at 0 or with no cap: a household without a paid plan adds no
+ *   account, and keeps reading, editing and exporting the ones it has.
+ * - `maxCategories`: Pursekin's categories in the household that are in use; archived ones are not
+ *   counted, so archiving one frees its slot. Sold at 0 or with no cap, like `maxAccounts`.
+ * - `maxTransactions`: Pursekin's income and expense entries and its transfers in the household
+ *   that are not deleted, counted together. Sold at 0 or with no cap, like `maxAccounts`: without
+ *   a paid plan a household adds no entry or transfer, and keeps reading, editing, deleting and
+ *   exporting the ones it has.
+ * - `maxRecurringRules`: Pursekin's repeating entries (their rules) in the household that are not
+ *   deleted. Sold at 0 or with no cap, like `maxAccounts`.
+ */
+export type LimitKey =
+  | "maxMembers"
+  | "maxNotes"
+  | "maxAttachments"
+  | "storageBytes"
+  | "maxAccounts"
+  | "maxCategories"
+  | "maxTransactions"
+  | "maxRecurringRules"
+
+/** What a plan allows: which features it includes, and how much of each count, `null` for no cap. */
+export interface Entitlements {
+  features: Readonly<Record<FeatureKey, boolean>>
+  limits: Readonly<Record<LimitKey, number | null>>
+}
+
+/** What a deployment that takes no payments allows every group: everything, with no cap. */
+export const UNLIMITED: Entitlements = {
+  features: { memberRoles: true, budgets: true },
+  limits: {
+    maxMembers: null,
+    maxNotes: null,
+    maxAttachments: null,
+    storageBytes: null,
+    maxAccounts: null,
+    maxCategories: null,
+    maxTransactions: null,
+    maxRecurringRules: null,
+  },
+}
+
+/**
+ * The rules for one file and one record of any attachment kind: the largest file, and how many
+ * files one record (a note) holds. They hold with billing off too: they protect the store and the
+ * record's page, they are not what a plan sells. A plan may raise them.
+ */
+export interface AttachmentRules {
+  maxFileBytes: number
+  maxPerRecord: number
+}
+
+/** What a command needs from the group's plan: a feature it includes, or room under a cap. */
+export type EntitlementNeed = { feature: FeatureKey } | { limit: LimitKey }
+// #endregion Entitlements
+
+/**
+ * How often a paid plan bills: `@spy4x/billing`'s own enum, so a period read from the provider's
+ * price needs no mapping. Its numbers match preact-components' `BillingInterval`, so a screen passes
+ * it to `PricingTable` as it is.
+ */
+export { BillingPeriod }
+
+/** One plan of the catalog, as the pricing page shows it. */
+export interface Plan {
+  id: string
+  name: string
+  /** The monthly price, in the currency's smallest unit: `900` is €9.00. */
+  amount: number
+  /**
+   * The yearly price, in the same unit and per member too for a {@link perSeat} plan, or `null` when
+   * the plan is sold monthly only. Set, checkout offers both periods and the provider needs a
+   * second price (`docs/billing.md`).
+   */
+  yearlyAmount: number | null
+  currency: string
+  description: string
+  features: string[]
+  /** What the plan allows. The server checks these; `features` above is only the pricing text. */
+  entitlements: Entitlements
+  /** The plan's {@link AttachmentRules}. */
+  attachments: AttachmentRules
+  /**
+   * Days of free trial this plan offers; `0` for none. Each person gets one trial, whichever group
+   * they first open a checkout for (docs/billing-lifecycle.md, "Trials").
+   */
+  trialDays: number
+  /**
+   * The plan bills its price per member, the owner included, so the subscription's quantity
+   * follows the group's member count. A pending invitation takes no seat, the same count
+   * `maxMembers` caps.
+   */
+  perSeat: boolean
+  /**
+   * Days after the first payment within which the product refunds it in full, shown next to the
+   * checkout button. Leave it out unless the product honours it: the page then promises nothing.
+   */
+  refundDays?: number
+}
+
+/**
+ * Every plan, free first. The paid ones are the ones a checkout may name.
+ *
+ * Pursekin sells one plan, Household, and is paid from sign-up (`docs/pursekin/product.md`, "Price"):
+ * the free plan allows nothing, so a new owner is sent to checkout and a household whose
+ * subscription ended can read, edit and export what it has but add nothing.
+ */
+export const PLANS: readonly Plan[] = [
+  {
+    id: FREE_PLAN_ID,
+    name: "Free",
+    amount: 0,
+    yearlyAmount: null,
+    currency: "USD",
+    description: "A household without a paid plan: read, edit and export, add nothing.",
+    features: ["Read, edit and export what the household has", "No new entries"],
+    entitlements: {
+      features: { memberRoles: false, budgets: false },
+      limits: {
+        maxMembers: 1,
+        maxNotes: 0,
+        maxAttachments: 0,
+        storageBytes: 0,
+        maxAccounts: 0,
+        maxCategories: 0,
+        maxTransactions: 0,
+        maxRecurringRules: 0,
+      },
+    },
+    attachments: { maxFileBytes: 2 * 1024 * 1024, maxPerRecord: 10 },
+    trialDays: 0,
+    perSeat: false,
+  },
+  {
+    id: PRO_PLAN_ID,
+    name: "Household",
+    amount: 400,
+    yearlyAmount: 4000,
+    currency: "USD",
+    description: "The cloud, run for you.",
+    features: [
+      "Up to 6 people, each with their own login",
+      "Inviting your partner never costs more",
+      "Live on every device, and readable offline",
+      "Export your household to a file at any time",
+      "No server to look after",
+    ],
+    entitlements: {
+      features: { memberRoles: true, budgets: true },
+      limits: {
+        maxMembers: 6,
+        maxNotes: null,
+        maxAttachments: null,
+        // Not a cap the plan sells: it keeps one household's files from filling the server.
+        storageBytes: 10 * 1024 * 1024 * 1024,
+        maxAccounts: null,
+        maxCategories: null,
+        maxTransactions: null,
+        maxRecurringRules: null,
+      },
+    },
+    attachments: { maxFileBytes: 2 * 1024 * 1024, maxPerRecord: 10 },
+    trialDays: 0,
+    perSeat: false,
+    refundDays: 30,
+  },
+]
+
+/** The plans a checkout may name: every plan but the free one. */
+export const PAID_PLANS: readonly Plan[] = PLANS.filter((plan) => plan.id !== FREE_PLAN_ID)
+
+/** The plan with this id in `plans` ({@link PLANS} unless a test passes its own), or `null`. */
+export function findPlan(id: string, plans: readonly Plan[] = PLANS): Plan | null {
+  return plans.find((plan) => plan.id === id) ?? null
+}
+
+/** The periods a plan is sold for: monthly always, yearly too when it has a yearly price. */
+export function periodsOf(plan: Plan): BillingPeriod[] {
+  return plan.yearlyAmount === null
+    ? [BillingPeriod.Monthly]
+    : [BillingPeriod.Monthly, BillingPeriod.Yearly]
+}
+
+/** What the plan costs for one period (per member for a per-member plan), or `null` when not sold. */
+export function priceOf(plan: Plan, period: BillingPeriod): number | null {
+  return period === BillingPeriod.Monthly ? plan.amount : plan.yearlyAmount
+}
+
+/**
+ * What paying yearly saves over twelve monthly payments, in the currency's smallest unit; `0` when
+ * the plan has no yearly price or the yearly price saves nothing.
+ */
+export function yearlySavingOf(plan: Plan): number {
+  return plan.yearlyAmount === null ? 0 : Math.max(0, plan.amount * 12 - plan.yearlyAmount)
+}
+
+/**
+ * What a group may do: its plan's entitlements, or {@link UNLIMITED} while billing is off, since
+ * nobody could pay to lift a cap. An id no plan has gets the free plan's. `plans` is the catalog,
+ * {@link PLANS} unless a test passes its own.
+ */
+export function entitlementsOf(
+  planId: string,
+  billingEnabled: boolean,
+  plans: readonly Plan[] = PLANS,
+): Entitlements {
+  if (!billingEnabled) return UNLIMITED
+  return (plans.find((plan) => plan.id === planId) ?? plans[0]).entitlements
+}
+
+/**
+ * Whether the free plan allows nothing: every cap is 0, except `maxMembers`, which lets the owner
+ * alone in. Every limit key counts, a product's own ones (such as accounts) too. A product that is
+ * paid from sign-up sets its free caps so, and its new owners are then sent to checkout (see
+ * {@link needsFirstPlan}). `plans` is the catalog, {@link PLANS} unless a test passes its own.
+ */
+export function freePlanAllowsNothing(plans: readonly Plan[] = PLANS): boolean {
+  const free = plans.find((plan) => plan.id === FREE_PLAN_ID)
+  if (!free) return false
+  return Object.entries(free.entitlements.limits).every(([key, cap]) =>
+    key === "maxMembers" ? cap !== null && cap <= 1 : cap === 0
+  )
+}
+
+/**
+ * The file rules of a group's plan. With billing off every group has the free plan's: unlike the
+ * caps of {@link entitlementsOf}, they are never lifted. `plans` is the catalog, {@link PLANS}
+ * unless a test passes its own.
+ */
+export function attachmentRulesOf(
+  planId: string,
+  billingEnabled: boolean,
+  plans: readonly Plan[] = PLANS,
+): AttachmentRules {
+  return ((billingEnabled ? findPlan(planId, plans) : null) ?? plans[0]).attachments
+}
+
+/**
+ * The longest trial any paid plan starts with, in days. `plans` is the catalog, {@link PLANS}
+ * unless a test passes its own.
+ */
+export function longestTrialDays(plans: readonly Plan[] = PLANS): number {
+  return Math.max(0, ...plans.map((plan) => plan.trialDays))
+}

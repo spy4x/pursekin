@@ -450,6 +450,79 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
     expect((await copy.transactions.readTransactions(groupId)).map((row) => [row.id, row.tagIds]))
       .toEqual([["bb", []], ["a", ["t"]]])
   })
+
+  it("reads one transaction or transfer by id, without the tags it does not hold", async () => {
+    const { copyOf } = browser()
+    const common = { groupId, memo: "", date: "2026-11-12", converted: false, ...stamps }
+    const entry = {
+      ...common,
+      id: "a",
+      accountId: "a-1",
+      categoryId: "c-1",
+      kind: 1,
+      accountAmount: -450,
+      amount: -450,
+      currency: "EUR",
+      tagIds: ["t", "u"],
+      deletedAt: null,
+    }
+    const moved = {
+      ...common,
+      id: "b",
+      fromAccountId: "a-1",
+      toAccountId: "a-2",
+      sentAmount: 450,
+      receivedAmount: 450,
+      deletedAt: null,
+    }
+    const copy = copyOf(7, [{
+      ...(changes(0, 1) as object),
+      upserts: { notes: [], tags: [tag("t")], transactions: [entry], transfers: [moved] },
+    }])
+    await copy.pull(groupId)
+
+    expect(await copy.transactions.readTransaction(groupId, "a")).toEqual({
+      ...entry,
+      tagIds: ["t"],
+    })
+    expect(await copy.transactions.hiddenTagIds(groupId, "a")).toEqual(["u"])
+    expect(await copy.transfers.readTransfer(groupId, "b")).toEqual(moved)
+    expect(await copy.transfers.readTransfer("g-2", "b")).toBeUndefined()
+  })
+
+  it("keeps each transaction's parts, and reads an older row as not split (#709)", async () => {
+    const { copyOf } = browser()
+    const entry = (id: string, more: Record<string, unknown> = {}) => ({
+      id,
+      groupId,
+      accountId: "a-1",
+      categoryId: "c-1",
+      kind: 1,
+      accountAmount: -450,
+      amount: -450,
+      currency: "EUR",
+      converted: false,
+      memo: "",
+      date: "2026-11-12",
+      ...stamps,
+      createdAt: `2026-11-12T0${id.length}:00:00.000Z`,
+      deletedAt: null,
+      ...more,
+    })
+    const parts = [
+      { categoryId: "c-1", amount: -300, accountAmount: -300 },
+      { categoryId: "c-2", amount: -150, accountAmount: -150 },
+    ]
+    const copy = copyOf(7, [{
+      ...(changes(0, 1) as object),
+      upserts: { notes: [], tags: [], transactions: [entry("a", { parts }), entry("bb")] },
+      tombstones: [],
+    }])
+
+    await copy.pull(groupId)
+    expect((await copy.transactions.readTransactions(groupId)).map((row) => [row.id, row.parts]))
+      .toEqual([["bb", undefined], ["a", parts]])
+  })
 })
 
 describe("an answer that arrives after the sign-out", () => {

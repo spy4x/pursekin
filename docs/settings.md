@@ -19,8 +19,8 @@ default, never a value to keep for a secret.
 | `CONTAINER_PROVIDER`   | The container engine: `docker` or `podman`. Empty means Docker; anything else is refused.                    | `docker`           | [Deploy an update](deploy-updates.md)          |
 | `DEV_USER`             | The user the development containers run as, so what they write into the checkout is yours. Empty: `1000:1000`; `0:0` under rootless Podman. | `1000:1000` | [Local stack](local-stack.md#use-podman) |
 | `DOMAIN`               | The product's host: the SPA, the API and the bundled file store.                                             | `app.localhost`    | [Deploy](deploy.md#dns)                        |
-| `DEV_EMAIL`            | The contact address sent with web push messages. The API refuses to start without it.                        | `dev@example.com`  |                                                |
-| `VAPID_KEYS_PATH` | Where the API reads its web push keys. Empty: `./vapid.json`, where compose mounts `infra/configs/vapid.json`; `deno task e2e:local` points it at a file of its own. | empty | |
+| `DEV_EMAIL`            | The contact address sent with web push messages. The API and the worker refuse to start without it.          | `dev@example.com`  |                                                |
+| `VAPID_KEYS_PATH` | Where the API and the worker read their web push keys. Empty: `./vapid.json`, where compose mounts `infra/configs/vapid.json`; `deno task e2e:local` points it at a file of its own. | empty | |
 | `DENO_LOG`             | How much the API and the worker log: `info`, or `debug`, which logs every request.                           | `info`             | [Load tests](load-tests.md)                    |
 | `COMPOSE_BAKE`         | Docker Compose's own setting: build the images with Bake.                                                    | `true`             |                                                |
 | `COMPOSE_PROFILES`     | The optional parts Compose starts, comma-separated; empty starts only the must-haves. Profiles below. | `monitoring,files` |                                                |
@@ -231,6 +231,7 @@ Use Stripe's test-mode keys outside production.
 | `CATALOG_ITEM_PATH` | The website's item address for tracking links and IndexNow, with `{category}` and `{slug}`. Empty: `/{category}/{slug}`. | empty   | [Catalog](catalog.md)     |
 | `UMAMI_API_URL`     | Your self-hosted Umami's address, for click counts and the admin app's Stats page.                          | empty   | [Analytics](analytics.md) |
 | `UMAMI_API_TOKEN`   | A token from that Umami's `POST /api/auth/login`. Set both or neither. Never logged.                        | empty   | [Analytics](analytics.md) |
+| `UMAMI_PUBLIC_URL`  | The Umami address tracking links send visitors to, when the server reaches it elsewhere. Empty: `UMAMI_API_URL`. | empty   | [Catalog](catalog.md)     |
 
 Tracking links are on with the catalog once `MPA_DOMAIN` is set. Without the Umami values they go
 straight to the item, still tagged with `utm_source`.
@@ -268,6 +269,16 @@ routes answer 404. Register `https://<DOMAIN>/api/auth/google/callback`, or `/gi
 | `GITHUB_CLIENT_ID`     | GitHub's client id.     | [Sign-in providers](sign-in-providers.md) |
 | `GITHUB_CLIENT_SECRET` | GitHub's client secret. | [Sign-in providers](sign-in-providers.md) |
 
+## Passkeys in the Android app
+
+Set both or neither; one alone, or a malformed value, stops the API at start. Set, the site
+publishes `/.well-known/assetlinks.json` for the app and the API accepts the app's passkeys.
+
+| Variable                    | What it does                                                                             | Guide                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------- |
+| `ANDROID_APP_ID`            | The Android app's id, such as `com.example.app`.                                         | [The Android app](android.md#passkeys) |
+| `ANDROID_CERT_FINGERPRINTS` | The SHA-256 fingerprints of the keys that sign the app, comma-separated, colons optional. | [The Android app](android.md#passkeys) |
+
 ## Telegram
 
 | Variable                  | What it does                                                                                               | Guide                   |
@@ -287,11 +298,12 @@ routes answer 404. Register `https://<DOMAIN>/api/auth/google/callback`, or `/gi
 | `RATES_FALLBACK_MONTHLY_CAP` | Required with the key: the most fallback calls in one calendar month, `0` to `1000000`. The worker refuses to start without it; `GET /api/admin/rates` returns the calls against it.   | [Exchange rates](pursekin/exchange-rates.md)      |
 | `RATES_COINGECKO_KEY` | The CoinGecko key that prices the listed coins once a day, worker only. Empty turns coin prices off and deletes the stored ones at the next run. | [Exchange rates](pursekin/exchange-rates.md) |
 | `RATES_COINGECKO_PLAN` | The key's CoinGecko plan: `demo` (empty) or `pro`. | [Exchange rates](pursekin/exchange-rates.md) |
+| `RATES_TWELVEDATA_KEY` | The Twelve Data key that prices the positions' securities once a day, worker only. Empty turns security prices off; the stored ones stay. | [Exchange rates](pursekin/exchange-rates.md) |
 
 ## AI
 
-The operator sets one provider for the whole server; a household only turns the AI review on or
-off (its settings, admin or owner). The review sends the household's computed figures and its
+The operator sets one provider for the whole server; a household only turns its AI on or off (its
+settings, admin or owner), which gates the AI review and the purchase read. The review sends the household's computed figures and its
 category names, never a memo, a bank reference, the payee memory, an account's name or a member's
 name or address. A review is counted before its one call, which is never retried; a failed call
 keeps its count.
@@ -307,6 +319,10 @@ digit a 9, except the header's column names ([Imports](imports.md), "Reading an 
 with AI"). It has no household switch, since the person's send is the consent, and caps of its
 own, counted and kept the same way.
 
+The same provider also reads a purchase from a shop page's text sent with a read-write API token
+([Token API](token-api.md), "Read a purchase from a page"). The household's AI switch gates it as
+it gates the review, and it has caps of its own, counted and kept the same way.
+
 | Variable                         | What it does                                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `AI_PROVIDER`                    | `openai`, `deepseek`, `gemini` or `ollama`. Empty turns AI off: the server makes no call.                        |
@@ -317,6 +333,8 @@ own, counted and kept the same way.
 | `AI_REVIEWS_SERVER_MONTH`        | The most reviews the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                          |
 | `AI_IMPORTS_PER_HOUSEHOLD_MONTH` | The most statement reads one household sends in a UTC month, `0` to `1000000`. Empty: `20`.                      |
 | `AI_IMPORTS_SERVER_MONTH`        | The most statement reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                  |
+| `AI_CLIPS_PER_HOUSEHOLD_MONTH`   | The most purchase reads one household sends in a UTC month, `0` to `1000000`. Empty: `100`.                      |
+| `AI_CLIPS_SERVER_MONTH`          | The most purchase reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.                  |
 
 ## Error tracking and the SPA's modules
 
@@ -332,7 +350,7 @@ own, counted and kept the same way.
 | `SPA_REALTIME`                   | `false` or `0` turns the WebSocket off: the page uses HTTP and checks for changes every 30 seconds. | [Offline](offline.md)                |
 | `SPA_OFFLINE`                    | `false` or `0` turns the offline layer off: no device copy and no queue of writes.                  | [Offline](offline.md)                |
 | `SPA_NOTES`                      | `false` or `0` hides the notes example's screens, with the API's `NOTES=false`.                     | [Start a product](start-a-product.md#settings) |
-| `SPA_CPU_LIMIT`, `SPA_MEM_LIMIT` | The SPA container's limits. Example: `4`, `4G`, which the development Vite server needs.            |                                      |
+| `SPA_CPU_LIMIT`, `SPA_MEM_LIMIT` | The SPA container's limits. Example: `4`, `4G`, which the development Vite server needs. On a server, `1` and `512M`: Docker refuses more CPUs than the server has. |                                      |
 | `ADMIN_DEV_MEM_LIMIT` | The development admin container's memory limit, for its Vite server. `1G` when empty. |  |
 
 ## Backups

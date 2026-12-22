@@ -8,9 +8,11 @@ import {
   BLOG_POST_JOBS,
   BLOG_PUBLISH_JOB,
   BLOG_SHARE_RESULTS_JOB,
+  BLOG_VIDEO_SEND_JOB,
 } from "@domain/blog"
 import { CATALOG_INDEXNOW_JOB } from "@domain/catalog"
 import { BILLING_NOTICE_JOBS } from "../billing/billing-notices.ts"
+import { GIFT_ENDING_MAIL_JOB, GIFT_ENDINGS_JOB } from "../billing/billing-gifts.ts"
 import { SEAT_SYNC_JOB } from "../billing/seat-sync.ts"
 import {
   ACCOUNT_DELETION_MAIL_JOB,
@@ -26,6 +28,9 @@ import {
 import { EMAIL_CODE_MAIL_JOB } from "./email-code-mail.ts"
 import { RATES_BACKFILL_JOB, RATES_FETCH_JOB } from "./exchange-rates.ts"
 import { OUTBOX_CLEANUP_JOB } from "./jobs.ts"
+import { BILL_REMINDERS_JOB } from "./bill-reminders.ts"
+import { BILL_REMINDER_MAIL_JOB } from "./bill-reminder-mail.ts"
+import { BUDGET_MESSAGES_JOB } from "./budget-messages.ts"
 import { RECURRING_ENTRIES_JOB } from "./recurring-entries.ts"
 import { PASSWORD_RESET_MAIL_JOB } from "./password-reset-mail.ts"
 import { SIGN_IN_METHOD_MAIL_JOB } from "./sign-in-method-mail.ts"
@@ -34,6 +39,7 @@ import { SIGN_IN_CODE_MAIL_JOB } from "./sign-in-code-mail.ts"
 import { STARTER_DATA_JOB } from "./starter-data.ts"
 import { IMAGE_PROCESS_JOB, IMAGE_WIDTHS_JOB } from "../files/images.ts"
 import { TELEGRAM_NOTIFICATION_JOB } from "./telegram-notification.ts"
+import { PUSH_NOTIFICATION_JOB } from "./push-notification.ts"
 import { WEEKLY_DIGEST_MAIL_JOB, WEEKLY_DIGEST_SCHEDULE_JOB } from "./weekly-digest-mail.ts"
 import { IMPORT_COMMIT_JOB, IMPORT_READ_JOB } from "../imports/postgres-import-repository.ts"
 import {
@@ -41,7 +47,7 @@ import {
   SUBSCRIBER_SEND_ISSUE_JOB,
   SUBSCRIBER_WELCOME_MAIL_JOB,
 } from "./subscriber-mail.ts"
-import { defineJob, describeRepeat, jobLabel, JOBS } from "./registry.ts"
+import { defineJob, describeRepeat, type JobDeps, jobLabel, JOBS } from "./registry.ts"
 import { createOutboxProcessor, repeatSchedules } from "./wiring.ts"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "../notes/setup.ts"
 
@@ -65,9 +71,12 @@ const QUEUED_KINDS = [
   DATA_EXPORT_MAIL_JOB,
   DATA_EXPORT_EXPIRE_JOB,
   TELEGRAM_NOTIFICATION_JOB,
+  PUSH_NOTIFICATION_JOB,
   WEEKLY_DIGEST_SCHEDULE_JOB,
   WEEKLY_DIGEST_MAIL_JOB,
   ...Object.values(BILLING_NOTICE_JOBS),
+  GIFT_ENDINGS_JOB,
+  GIFT_ENDING_MAIL_JOB,
   SUBSCRIBER_CONFIRM_MAIL_JOB,
   SUBSCRIBER_WELCOME_MAIL_JOB,
   SUBSCRIBER_SEND_ISSUE_JOB,
@@ -77,11 +86,15 @@ const QUEUED_KINDS = [
   BLOG_CROSSPOST_JOB,
   RATES_FETCH_JOB,
   RATES_BACKFILL_JOB,
+  BLOG_VIDEO_SEND_JOB,
   BLOG_SHARE_RESULTS_JOB,
   ...Object.values(BLOG_POST_JOBS),
   IMPORT_READ_JOB,
   IMPORT_COMMIT_JOB,
   RECURRING_ENTRIES_JOB,
+  BILL_REMINDERS_JOB,
+  BILL_REMINDER_MAIL_JOB,
+  BUDGET_MESSAGES_JOB,
 ]
 
 const noop = () => async () => {}
@@ -103,15 +116,18 @@ describe(`job registry`, () => {
     }
   })
 
-  it(`repeats the nightly cleanup at 03:00 UTC, the exchange rates at 16:00 UTC, the past rates, the sharing results and the weekly digest queue hourly, and the repeating entries every hour`, () => {
+  it(`repeats the nightly cleanup at 03:00 UTC, the gift endings at 03:30 UTC, the exchange rates at 16:00 UTC, the past rates, the sharing results and the weekly digest queue and the bill reminders and the daily budget messages hourly, and the repeating entries every hour`, () => {
     expect(repeatSchedules(JOBS)).toEqual({
       repeatEveryMs: { [RECURRING_ENTRIES_JOB]: 60 * 60_000 },
       repeatCron: {
         [OUTBOX_CLEANUP_JOB]: `0 3 * * *`,
+        [GIFT_ENDINGS_JOB]: `30 3 * * *`,
         [RATES_FETCH_JOB]: `0 16 * * *`,
         [RATES_BACKFILL_JOB]: `41 * * * *`,
         [BLOG_SHARE_RESULTS_JOB]: `17 * * * *`,
         [WEEKLY_DIGEST_SCHEDULE_JOB]: `5 * * * *`,
+        [BILL_REMINDERS_JOB]: `15 * * * *`,
+        [BUDGET_MESSAGES_JOB]: `20 * * * *`,
       },
     })
     expect(describeRepeat({ cron: `17 * * * *` })).toBe(`Every hour at minute 17`)
@@ -195,5 +211,50 @@ describe(`createOutboxProcessor`, () => {
     createOutboxProcessor(sql, mail, null, null, 0, true, null, [job])
     createOutboxProcessor(sql, mail, null, null, 0, true, null, [job], ...off)
     expect(seen).toEqual([NOTES_ON, NOTES_OFF])
+  })
+
+  it(`hands every job the telegram client it was given, and null when left out`, () => {
+    const seen: JobDeps[`telegram`][] = []
+    const job = defineJob({
+      kind: `reports.daily`,
+      label: `Daily report`,
+      handler: ({ telegram }) => (seen.push(telegram), async () => {}),
+    })
+    const sql = (() => {}) as unknown as postgres.Sql
+    const mail = { store: {} as never, sender: null, brand: { webAppUrl: `` }, log: () => {} }
+    const client = {
+      sendMessage: () => Promise.resolve({ ok: true as const, value: {} }),
+    } as unknown as NonNullable<JobDeps[`telegram`]>
+    createOutboxProcessor(sql, mail, null, null, 0, true, null, [job])
+    createOutboxProcessor(sql, mail, null, null, 0, true, null, [job], null, client)
+    expect(seen).toEqual([null, client])
+  })
+
+  it(`hands every job the push service it was given, and null when left out`, () => {
+    const seen: JobDeps[`push`][] = []
+    const job = defineJob({
+      kind: `reports.daily`,
+      label: `Daily report`,
+      handler: ({ push }) => (seen.push(push), async () => {}),
+    })
+    const sql = (() => {}) as unknown as postgres.Sql
+    const mail = { store: {} as never, sender: null, brand: { webAppUrl: `` }, log: () => {} }
+    const push = { send: () => Promise.reject(new Error(`unused`)) }
+    const off = [
+      null,
+      null,
+      null,
+      null,
+      null,
+      undefined,
+      null,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ] as const
+    createOutboxProcessor(sql, mail, null, null, 0, true, null, [job])
+    createOutboxProcessor(sql, mail, null, null, 0, true, null, [job], ...off, push)
+    expect(seen).toEqual([null, push])
   })
 })

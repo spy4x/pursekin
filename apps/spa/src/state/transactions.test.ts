@@ -15,7 +15,9 @@ const groupId = "g-1"
 const ACCOUNTS = new Map([["a-usd", "USD"], ["a-eur", "EUR"]])
 const CATEGORIES = new Map([
   ["c-food", CategoryKind.EXPENSE],
+  ["c-fun", CategoryKind.EXPENSE],
   ["c-salary", CategoryKind.INCOME],
+  ["c-bonus", CategoryKind.INCOME],
 ])
 
 function entry(id: string, overrides: Partial<TransactionItem> = {}): TransactionItem {
@@ -43,8 +45,17 @@ function entry(id: string, overrides: Partial<TransactionItem> = {}): Transactio
   }
 }
 
-function refused(code: string, details: Record<string, unknown> = {}) {
-  return new RealtimeRequestError("conflict", "refused", { code, ...details })
+function refused(
+  code: string,
+  details: Record<string, unknown> = {},
+  fields?: Record<string, { code: string; values?: Record<string, number> }>,
+) {
+  return new RealtimeRequestError(
+    "conflict",
+    "refused",
+    { code, ...details },
+    fields ? { fields } : {},
+  )
 }
 
 /** A store over a server the test plays; `calls` records each write's input. */
@@ -87,6 +98,7 @@ const blank = {
   date: "2026-11-12",
   memo: "",
   tagIds: [] as string[],
+  parts: [] as { categoryId: string | null; amount: number | null }[],
 }
 
 async function newEntry(overrides: Partial<TransactionsDependencies> = {}) {
@@ -134,6 +146,7 @@ describe("prefillEntry", () => {
       date: "2026-11-09",
       memo: "",
       tagIds: [],
+      parts: [],
     })
   })
 
@@ -150,6 +163,7 @@ describe("prefillEntry", () => {
       date: "2026-11-13",
       memo: "",
       tagIds: [],
+      parts: [],
     })
   })
 
@@ -583,4 +597,158 @@ describe("deleting an entry", () => {
 
     expect(store.listError.value).toBe(TRANSACTION_MESSAGES.restoreGone)
   })
+})
+
+describe("splitting an entry", () => {
+  const part = (categoryId: string | null, amount: number | null) => ({ categoryId, amount })
+  const split = [part("c-food", 300), part("c-fun", 150)]
+
+  it("sends no parts when a new entry is not split", async () => {
+    const { store, calls } = await newEntry()
+
+    await store.save()
+
+    expect(calls[0].input).not.toHaveProperty("parts")
+  })
+
+  it("sends the parts of a new split entry, the first one in the entry's own category", async () => {
+    const { store, calls } = await newEntry()
+    store.change({ parts: [part("c-stale", 300), part("c-fun", 150)] })
+
+    await store.save()
+
+    expect(calls[0].input).toMatchObject({
+      categoryId: "c-food",
+      parts: [{ categoryId: "c-food", amount: 300 }, { categoryId: "c-fun", amount: 150 }],
+    })
+  })
+
+  it("sends parts on every update, empty for an entry that is not split, so a changed amount never leaves a stale split", async () => {
+    const { store, calls } = harness({}, [entry("t-1")])
+    await store.open(groupId)
+    store.startEdit("t-1")
+    store.change({ amount: 1300 })
+    await store.save()
+
+    expect(calls[0].input).toMatchObject({ id: "t-1", parts: [] })
+  })
+
+  it("sends an empty list to remove a split the entry had", async () => {
+    const stored = entry("t-1", {
+      amount: -450,
+      accountAmount: -450,
+      parts: [
+        { categoryId: "c-food", amount: -300, accountAmount: -300 },
+        { categoryId: "c-fun", amount: -150, accountAmount: -150 },
+      ],
+    })
+    const { store, calls } = harness({}, [stored])
+    await store.open(groupId)
+    store.startEdit("t-1")
+    store.change({ parts: [] })
+
+    await store.save()
+
+    expect(calls[0].input).toMatchObject({ id: "t-1", parts: [] })
+  })
+
+  it("opens a split entry with its parts as positive amounts, and counts a part change as unsaved", async () => {
+    const stored = entry("t-1", {
+      amount: -450,
+      accountAmount: -450,
+      parts: [
+        { categoryId: "c-food", amount: -300, accountAmount: -300 },
+        { categoryId: "c-fun", amount: -150, accountAmount: -150 },
+      ],
+    })
+    const { store } = harness({}, [stored])
+    await store.open(groupId)
+    store.startEdit("t-1")
+
+    expect(store.form.value?.parts).toEqual(split)
+    expect(store.unsaved.value).toBe(false)
+    store.change({ parts: [part("c-food", 200), part("c-fun", 250)] })
+    expect(store.unsaved.value).toBe(true)
+    store.change({ parts: split })
+    expect(store.unsaved.value).toBe(false)
+  })
+
+  it("reads an entry cached before splits existed as not split", async () => {
+    const { store } = harness({}, [entry("t-1")])
+    await store.open(groupId)
+    store.startEdit("t-1")
+
+    expect(store.form.value?.parts).toEqual([])
+  })
+
+  it("refuses a part without a category or an amount, under the parts, and sends nothing", async () => {
+    const { store, calls } = await newEntry()
+    store.change({ parts: [part("c-food", 300), part(null, 150)] })
+    expect(await store.save()).toBe(null)
+    expect(store.formErrors.value.parts).toBe(TRANSACTION_MESSAGES.categoryRequired)
+
+    store.change({ parts: [part("c-food", 300), part("c-fun", null)] })
+    expect(await store.save()).toBe(null)
+    expect(store.formErrors.value.parts).toBe(TRANSACTION_MESSAGES.amountRequired)
+    expect(calls).toEqual([])
+  })
+
+  it("clears the parts' categories that no longer fit when the kind changes, as it does the entry's", async () => {
+    const { store } = await newEntry()
+    store.change({ kind: TransactionKind.INCOME, categoryId: "c-salary" })
+    store.change({ parts: [part("c-salary", 100), part("c-bonus", 150), part("c-food", 200)] })
+
+    store.change({ kind: TransactionKind.EXPENSE })
+
+    expect(store.form.value?.categoryId).toBe(null)
+    expect(store.form.value?.parts).toEqual([
+      part(null, 100),
+      part(null, 150),
+      part("c-food", 200),
+    ])
+  })
+
+  for (
+    const [code, problem] of [
+      ["INVALID_REQUEST", "partsCount"],
+      ["INVALID_REQUEST", "partsSum"],
+      ["INVALID_REQUEST", "partsDuplicate"],
+      ["INVALID_REQUEST", "partsCategory"],
+      ["INVALID_REQUEST", "partsStale"],
+    ] as const
+  ) {
+    it(`shows the server's ${problem} under the parts, in the form's own place, not as a form error`, async () => {
+      const { store } = await newEntry({
+        create: () =>
+          Promise.reject(
+            refused(code, {}, { parts: { code: problem, values: { rule: 20 } } }),
+          ),
+      })
+      store.change({ parts: split })
+
+      await store.save()
+
+      expect(store.formErrors.value.parts).toMatchObject({ key: `Field.${problem}` })
+      expect(store.formErrors.value.form).toBe(null)
+    })
+  }
+
+  for (
+    const [code, message] of [
+      ["CATEGORY_NOT_FOUND", TRANSACTION_MESSAGES.categoryGone],
+      ["CATEGORY_KIND_MISMATCH", TRANSACTION_MESSAGES.categoryKind],
+    ] as const
+  ) {
+    it(`shows ${code} under the parts, not the category, when the refusal names the parts`, async () => {
+      const { store } = await newEntry({
+        create: () => Promise.reject(refused(code, {}, { parts: { code: "notFound" } })),
+      })
+      store.change({ parts: split })
+
+      await store.save()
+
+      expect(store.formErrors.value.parts).toBe(message)
+      expect(store.formErrors.value.category).toBe(null)
+    })
+  }
 })

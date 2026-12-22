@@ -260,6 +260,8 @@ function entryBot(options: Options = {}) {
         currency: `USD`,
         rateDate: null,
         coinPriceDate: null,
+        priceDate: null,
+        positionsLeftOut: 0,
         leftOut: [],
         tooLarge: false,
         assets: 0,
@@ -468,6 +470,29 @@ describe(`/expense and /income in the Telegram bot`, () => {
         expect(bot.entries()).toEqual([])
       }
     })
+
+    it(`asks for an /income amount again after a refused one, then saves the valid one typed next`, async () => {
+      const bot = entryBot()
+      await bot.earlier(OWNER, bot.f.cash.id, bot.f.salary.id, TransactionKind.INCOME)
+      const before = new Set(bot.entries().map((entry) => entry.id))
+      const added = () => bot.entries().filter((entry) => !before.has(entry.id))
+      await bot.send(`/income`)
+
+      for (const [typed, reason] of [[`abc`, EN.notAmount], [`0`, EN.notPositive]]) {
+        await bot.send(typed)
+
+        expect(bot.shown().at(-1)).toBe(
+          `${reason} ${EN.askAmount(TransactionKind.INCOME, `USD`, `Cash`)}`,
+        )
+        expect(added()).toEqual([])
+      }
+
+      await bot.send(`25`)
+      await bot.press(bot.data(EN.save))
+      expect(added()).toMatchObject([
+        { kind: TransactionKind.INCOME, amount: 2500, categoryId: bot.f.salary.id },
+      ])
+    })
   })
 
   describe(`defaults`, () => {
@@ -509,6 +534,7 @@ describe(`/expense and /income in the Telegram bot`, () => {
         kind: TransactionKind.EXPENSE,
         amount: -1250,
         createdByUserId: OWNER,
+        parts: [],
       })
       expect(bot.sent()).toEqual([
         `Expense: $12.50 · ${iso(`Cash`)} · ${iso(`Groceries`)} · today\n${EN.saved}`,

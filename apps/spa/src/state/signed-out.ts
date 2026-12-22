@@ -1,6 +1,9 @@
 import { accountsStore } from "./accounts.ts"
 import { aiReviewStore } from "./ai-review.ts"
 import { billingStore } from "./billing.ts"
+import { billReminderStore } from "./bill-reminder.ts"
+import { budgetMessageStore } from "./budget-message.ts"
+import { budgetMethodStore } from "./budget-method.ts"
 import { budgetsStore } from "./budgets.ts"
 import { categoriesStore } from "./categories.ts"
 import { emailStore } from "./email.ts"
@@ -18,6 +21,8 @@ import { overviewStore } from "./overview.ts"
 import { preferencesState } from "./preferences.ts"
 import { profileStore } from "./profile.ts"
 import { recurringStore } from "./recurring.ts"
+import { goalsStore } from "./goals.ts"
+import { positionsStore } from "./positions.ts"
 import { selectionStore } from "./selection.ts"
 import { tagsStore } from "./tags.ts"
 import { transactionsStore } from "./transactions.ts"
@@ -37,11 +42,16 @@ export function resetSignedInStores(): void {
   transactionsStore.reset()
   transfersStore.reset()
   recurringStore.reset()
+  goalsStore.reset()
+  positionsStore.reset()
   budgetsStore.reset()
+  budgetMethodStore.reset()
   overviewStore.reset()
   householdTotalStore.reset()
   householdSettingsStore.reset()
   aiReviewStore.reset()
+  billReminderStore.reset()
+  budgetMessageStore.reset()
   profileStore.reset()
   selectionStore.reset()
   emailStore.reset()

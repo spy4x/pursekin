@@ -6,6 +6,7 @@ import {
   NotificationError,
   NotificationKind,
   notificationMessage,
+  type NotificationPayload,
   parseNotificationId,
   parseNotificationLimit,
 } from "./+lib.ts"
@@ -38,9 +39,19 @@ describe("notificationMessage", () => {
     })).toEqual({ key: "NotificationsScreen.roleChanged", group: "Family" })
   })
 
-  it("leaves the group's name to the sentence's own words when the payload lost it", () => {
+  it("picks an unnamed sentence with no group slot when the payload lost the group name", () => {
+    expect(notificationMessage({
+      kind: NotificationKind.InvitationReceived,
+      payload: { role: "editor" },
+    })).toEqual({ key: "NotificationsScreen.invitedUnnamed" })
+    expect(notificationMessage({
+      kind: NotificationKind.RoleChanged,
+      payload: { groupName: "   ", to: "admin" },
+    })).toEqual({ key: "NotificationsScreen.roleChangedUnnamed" })
     expect(notificationMessage({ kind: NotificationKind.RemovedFromGroup, payload: {} }))
-      .toEqual({ key: "NotificationsScreen.removed", group: null })
+      .toEqual({ key: "NotificationsScreen.removedUnnamed" })
+    expect(notificationMessage({ kind: NotificationKind.OwnershipReceived, payload: {} }))
+      .toEqual({ key: "NotificationsScreen.ownedUnnamed" })
   })
 
   it("names the day the export expires, when it is a date", () => {
@@ -53,6 +64,81 @@ describe("notificationMessage", () => {
     })
     expect(notificationMessage({ kind: NotificationKind.DataExportReady, payload: {} }))
       .toEqual({ key: "NotificationsScreen.exportReady" })
+  })
+
+  it("says a bill is due in some days, or today, with its title and amount", () => {
+    const payload = { groupName: "Family", title: "Rent", amount: 120000, currency: "EUR" }
+    const bill = { title: "Rent", amount: 120000, currency: "EUR", days: 3 }
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BillUpcoming,
+        payload: { ...payload, days: 3 },
+      }),
+    )
+      .toEqual({ key: "NotificationsScreen.billDue", group: "Family", bill })
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BillUpcoming,
+        payload: { ...payload, days: 0 },
+      }),
+    )
+      .toEqual({
+        key: "NotificationsScreen.billToday",
+        group: "Family",
+        bill: { ...bill, days: 0 },
+      })
+  })
+
+  it("reads a bill reminder with missing facts as a neutral line", () => {
+    const incomplete: NotificationPayload[] = [{}, { groupName: "Family", title: "Rent", days: 3 }]
+    for (const payload of incomplete) {
+      expect(notificationMessage({ kind: NotificationKind.BillUpcoming, payload }))
+        .toEqual({ key: "NotificationsScreen.unknown" })
+    }
+  })
+
+  it("says what is left to spend, or how far over budget, with the amount's size alone", () => {
+    const payload = { groupName: "Family", currency: "EUR" }
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BudgetDaily,
+        payload: { ...payload, amount: 4500 },
+      }),
+    ).toEqual({
+      key: "NotificationsScreen.budgetLeft",
+      group: "Family",
+      budget: { amount: 4500, currency: "EUR" },
+    })
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BudgetDaily,
+        payload: { ...payload, amount: 0 },
+      }).key,
+    ).toBe("NotificationsScreen.budgetLeft")
+    expect(
+      notificationMessage({
+        kind: NotificationKind.BudgetDaily,
+        payload: { ...payload, amount: -1200 },
+      }),
+    ).toEqual({
+      key: "NotificationsScreen.budgetOver",
+      group: "Family",
+      budget: { amount: 1200, currency: "EUR" },
+    })
+  })
+
+  it("reads a budget message with a missing or mistyped fact as a neutral line", () => {
+    const incomplete: NotificationPayload[] = [
+      {},
+      { groupName: "Family", currency: "EUR" },
+      { groupName: "Family", amount: 5 },
+      { currency: "EUR", amount: 5 },
+      { groupName: "Family", currency: "EUR", amount: "5" },
+    ]
+    for (const payload of incomplete) {
+      expect(notificationMessage({ kind: NotificationKind.BudgetDaily, payload }))
+        .toEqual({ key: "NotificationsScreen.unknown" })
+    }
   })
 
   it("reads a kind it does not know as a neutral line", () => {

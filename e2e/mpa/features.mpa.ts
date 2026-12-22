@@ -1,3 +1,4 @@
+/// <reference lib="deno.ns" />
 import { expect, type Page, test } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 
@@ -11,6 +12,7 @@ const SECTIONS = [
   `transactions`,
   `transfers`,
   `budgets`,
+  `goals`,
   `recurring`,
   `multi-currency`,
   `sign-in`,

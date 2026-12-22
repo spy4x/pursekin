@@ -125,16 +125,16 @@ const PROMISES = [
 const NOTE_LINK = `underline underline-offset-2 hover:text-foreground`
 
 /** The two ways to have Pursekin, side by side: the Household cloud plan and self-hosting. */
-function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
-  const { t, href, language } = useSite()
+function PricingPlans(): JSX.Element {
+  const { t, href, rich, language } = useSite()
   const values = householdValues(language)
   // Declared apart: `ButtonLinkProps` passes `data-*` through, but an object literal written in
   // place would fail TypeScript's excess-property check on the hyphenated names.
-  const signUp = {
-    href: `${spaOrigin}/sign-up`,
-    children: t.t(`PricingHousehold.action`),
-    "data-e2e": `pricing-signup`,
-    "data-umami-event": `signup`,
+  const notify = {
+    href: href(`/subscribe`),
+    children: t.t(`HomeHero.notify`),
+    "data-e2e": `pricing-notify`,
+    "data-umami-event": `notify`,
     "data-umami-event-from": `pricing`,
   }
   const github = {
@@ -167,9 +167,14 @@ function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
             highlighted
             subgrid
             locale={language}
-            action={signUp}
+            action={notify}
             notes={
               <>
+                <p data-e2e="pricing-cloud-closed">
+                  {rich(`Alternative.notify`, {
+                    notify: (text) => <a class={NOTE_LINK} href={href(`/subscribe`)}>{text}</a>,
+                  })}
+                </p>
                 <p>{t.t(`PricingHousehold.payment`, values)}</p>
                 <p>{t.t(`PricingHousehold.currency`)}</p>
                 <p class="flex gap-4">
@@ -228,8 +233,9 @@ function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
 
 /**
  * The pricing page: the Household cloud plan and free self-hosting, then what a buyer is promised
- * and the questions about the price. Left out of the nav, the footer and the sitemap until the
- * first deploy opens the cloud.
+ * and the questions about the price. Left out of the nav, the footer and the sitemap, and noindex,
+ * while sign-up is invite-only: its Household button offers the newsletter. #267 opens the cloud,
+ * lists it, drops the noindex and points the button back at sign-up.
  */
 export default define.page(function Pricing({ state }) {
   const { t, language } = useSite()
@@ -237,6 +243,7 @@ export default define.page(function Pricing({ state }) {
   const head: SitePageHead = {
     ...pricingHead(t),
     og: `pricing`,
+    noindex: true,
     jsonLd: pricingJsonLd(t, state.webAppOrigin, language),
   }
   return (
@@ -249,7 +256,7 @@ export default define.page(function Pricing({ state }) {
         author={SITE_AUTHOR}
         updated={PRICING_UPDATED}
       />
-      <PricingPlans spaOrigin={state.spaOrigin} />
+      <PricingPlans />
       <Band id="faq" labelledBy="faq-title" width="3xl">
         <div class="flex flex-col gap-8">
           <SectionIntro

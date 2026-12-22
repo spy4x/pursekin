@@ -32,6 +32,13 @@ export const AI_IMPORT_COUNTS: AiCountTable = {
   lock: 101_0001,
 }
 
+/** The purchase read's counts, for the clip read of page text. */
+export const AI_CLIP_COUNTS: AiCountTable = {
+  table: `ai_clip_counts`,
+  column: `reads`,
+  lock: 293_0001,
+}
+
 /**
  * An AI feature's monthly counts, the review's by default. A reservation locks the counts, reads
  * the household's and the server's count for the month, and adds one only when both are under

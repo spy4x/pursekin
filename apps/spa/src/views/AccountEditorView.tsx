@@ -18,6 +18,7 @@ import { isSpaPath } from "./spa-paths.ts"
 import { accountActions } from "./account-actions.ts"
 import { accountRow } from "./AccountsView.tsx"
 import { AccountValueView } from "./AccountValueView.tsx"
+import { PositionsView } from "./PositionsView.tsx"
 import { ACCOUNT_VALUE_QUERY } from "./palette-records.ts"
 
 const network = createOnlineStatus()
@@ -101,6 +102,9 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
           aliases: value.aliases ?? [],
         }}
         onChange={(next) => store.change(next)}
+        positions={account?.kind === AccountKind.INVESTMENT
+          ? <PositionsView accountId={account.id} />
+          : undefined}
         errors={{
           ...store.formErrors.value,
           form: store.formErrors.value.form ?? (account ? store.listError.value : null),

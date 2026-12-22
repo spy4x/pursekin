@@ -22,7 +22,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { currencyDecimals } from "@spy4x/platform/universal/money"
 import { breadcrumbListJsonLd } from "@spy4x/platform/universal/seo"
 import { createFormatters, type Formatters } from "@spy4x/time/format"
-import { FORM_ACTIONS } from "@ui/progressive.tsx"
+import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
 import { BLOG_PATH, RSS_PATH } from "./blog.ts"
 import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME } from "./brand.ts"
@@ -56,7 +56,7 @@ export type OgImageKey =
 export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> = {
   home: {
     headline: `A finance tracker for every currency you use.`,
-    line: `Pursekin · free to self-host · AGPL-3.0 · being rebuilt`,
+    line: `Pursekin · free to self-host · AGPL-3.0 · live`,
   },
   features: {
     headline: `What Pursekin does today, and what it does not yet.`,
@@ -292,6 +292,7 @@ export interface SiteFrameProps {
     | "spaOrigin"
     | "demoOrigin"
     | "newsletter"
+    | "formTicket"
     | "notes"
     | "blog"
     | "blogLanguages"
@@ -434,7 +435,9 @@ export function SiteFrame(
           </div>
         }
         groups={footerGroups(t, href, path, blog, state.notes, state.contactLinks ?? [])}
-        aside={state.newsletter && footerNewsletter ? <FooterNewsletter /> : undefined}
+        aside={state.newsletter && footerNewsletter
+          ? <FooterNewsletter ticket={state.formTicket} />
+          : undefined}
         bottom={
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <p>
@@ -576,10 +579,11 @@ export function LegalPage(
             )}
           </header>
           <div class="grid gap-8 lg:grid-cols-4">
-            <div class="lg:order-2">
+            <div class="lg:order-2 lg:sticky lg:top-24 lg:self-start">
               <OnThisPage links={sectionLinks(sections)} label={en.t(`OnThisPage.title`)} />
             </div>
-            <article class="flex min-w-0 max-w-3xl flex-col gap-4 lg:order-1 lg:col-span-3 [&_a]:text-primary [&_a]:underline [&_h2]:mt-6 [&_h2]:scroll-mt-16 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_li]:text-pretty [&_p]:text-pretty [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-6">
+            {/* Links in the text only: a heading's anchor (Prose's `anchors`) and a link inside a heading keep their own style. */}
+            <article class="flex min-w-0 max-w-3xl flex-col gap-4 lg:order-1 lg:col-span-3 [&_a:not([data-prose-anchor],:is(h2,h3,h4)_a)]:text-primary [&_a:not([data-prose-anchor],:is(h2,h3,h4)_a)]:underline [&_h2]:mt-6 [&_h2]:scroll-mt-16 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_li]:text-pretty [&_p]:text-pretty [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-6">
               {children}
             </article>
           </div>
@@ -607,8 +611,8 @@ export function sectionLinks(
 /**
  * The footer's link columns: the product, the source, the person and rules behind it, and, once the
  * operator has added any, the contact links. The Blog link is there once a post is live, and the
- * API docs link while the notes are on. "Source code" is on every page, so a copy run as a network
- * service offers its source (AGPL-3.0, section 13).
+ * API docs link when `apiDocsOn` is true, always for Pursekin. "Source code" is on every page, so a
+ * copy run as a network service offers its source (AGPL-3.0, section 13).
  */
 function footerGroups(
   t: Translator<string>,
@@ -631,6 +635,7 @@ function footerGroups(
         { label: t.t(`SiteNav.features`), href: href(`/features`) },
         { label: t.t(`SiteFooter.alternatives`), href: href(`/alternatives`) },
         // Written out: `audience-data.ts` reads the prices from a page that imports this file.
+        { label: t.t(`AudienceIndividuals.name`), href: href(`/for/individuals`) },
         { label: t.t(`AudienceExpats.name`), href: href(`/for/expats`) },
         { label: t.t(`AudienceCouples.name`), href: href(`/for/couples`) },
         { label: t.t(`AudienceFamilies.name`), href: href(`/for/families`) },
@@ -644,7 +649,9 @@ function footerGroups(
         { label: t.t(`SiteFooter.source`), href: REPOSITORY_URL, external: true },
         { label: t.t(`SiteFooter.issue`), href: `${REPOSITORY_URL}/issues`, external: true },
         { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
-        ...(notes ? [{ label: t.t(`SiteFooter.apiDocs`), href: href(API_DOCS_PATH) }] : []),
+        ...(apiDocsOn(notes)
+          ? [{ label: t.t(`SiteFooter.apiDocs`), href: href(API_DOCS_PATH) }]
+          : []),
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
         { label: t.t(`SiteFooter.status`), href: homeSection(`status`) },
       ],
@@ -668,13 +675,13 @@ function footerGroups(
 }
 
 /** The footer's newsletter: a heading, one line on what it sends, and {@link NewsletterForm}. */
-function FooterNewsletter(): JSX.Element {
+function FooterNewsletter({ ticket }: { ticket?: string }): JSX.Element {
   const { t } = useSite()
   return (
     <section aria-labelledby="footer-news" class="flex flex-col gap-3">
       <h2 id="footer-news" class="text-sm font-semibold">{t.t(`FooterNewsletter.title`)}</h2>
       <p class="text-sm text-muted">{t.t(`FooterNewsletter.lead`, { site: SITE_NAME })}</p>
-      <NewsletterForm id="footer" />
+      <NewsletterForm id="footer" ticket={ticket} />
     </section>
   )
 }
@@ -684,8 +691,11 @@ function FooterNewsletter(): JSX.Element {
  * page's language, so it works without JavaScript and answers in that language. `id` names its
  * field (`<id>-email`) and its `data-e2e` hooks, so two forms never share an id; a page shows at
  * most one besides the footer's, and hides the footer's then (`SiteFrameProps.footerNewsletter`).
+ * `ticket` is the page view's `State.formTicket`, posted as a hidden field when there is one.
  */
-export function NewsletterForm({ id }: { id: string }): JSX.Element {
+export function NewsletterForm(
+  { id, ticket }: { id: string; ticket?: string },
+): JSX.Element {
   const { t, href, language } = useSite()
   return (
     <form
@@ -697,6 +707,7 @@ export function NewsletterForm({ id }: { id: string }): JSX.Element {
       {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
       <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
       <input type="hidden" name="language" value={language} />
+      {ticket && <input type="hidden" name="ticket" value={ticket} />}
       <label for={`${id}-email`} class="sr-only">{t.t(`NewsletterForm.email`)}</label>
       <Input
         id={`${id}-email`}

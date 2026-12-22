@@ -214,8 +214,8 @@ describe("NotesScreen", () => {
     expect(html).toMatch(/<h1\b[^>]*><span\b[^>]*>Notes<\/span><\/h1>/)
     expect(html).toMatch(/data-e2e="notes-group"[^>]*>Team</)
     expect(tagOf(html, "note-new")).toContain(`href="${NOTE_PATHS.new}"`)
-    // The button is an icon on a phone; its name stays "New note" for a screen reader.
-    expect(html).toContain(`<span class="sr-only sm:not-sr-only">New note</span>`)
+    // The button shows its label at every width, and it is the button's name.
+    expect(html).toContain(`<span class="wrap-anywhere">New note</span>`)
     expect(html).toContain(`aria-label="More actions"`)
   })
 
@@ -319,7 +319,7 @@ describe("NotesScreen", () => {
     const html = renderToString(<NotesScreen {...listDefaults} notes={[]} />)
 
     // The library's filled (primary) fill, in light and dark.
-    const filled = /\bbg-accent-900\b/
+    const filled = /[\s"]bg-primary-fill[\s"]/
     expect(tagOf(html, "note-new")).toMatch(filled)
     expect(tagOf(html, "note-new-empty")).not.toMatch(filled)
     expect(html.match(new RegExp(filled.source, "g"))).toHaveLength(1)
@@ -1320,6 +1320,14 @@ describe("NoteEditorScreen in the browser", () => {
     await type("[data-e2e=note-title]", "Trip\nto Japan")
     expect(change.calls).toEqual([[{ title: "Trip to Japan", body: "" }]])
 
+    // happy-dom hands a bare requestSubmit() the form itself as submitter, which its FormData
+    // refuses: submit as a browser does.
+    const form = find("[data-e2e=note-title]").closest<HTMLFormElement>("form")!
+    form.requestSubmit = () => {
+      form.dispatchEvent(
+        new window.SubmitEvent("submit", { bubbles: true, cancelable: true }) as unknown as Event,
+      )
+    }
     const enter = new window.KeyboardEvent("keydown", {
       key: "Enter",
       bubbles: true,

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The pipeline is two workflows: `.woodpecker/ci.yml` (`install`, `check`, `secrets`, the steps that start the
+The pipeline is two workflows: `.woodpecker/ci.yml` (`install`, `audit`, `check`, `secrets`, the steps that start the
 stack and the four image steps) and `.woodpecker/ci-browser.yml` (`browser`, `lighthouse`,
 `e2e-smoke`), plus `.woodpecker/e2e-full.yml` in the nightly run only (below). Woodpecker reads every `*.yml` file in the `.woodpecker/` folder at the
 repository root as its own workflow and runs them at the same time, each in its own checkout with
@@ -13,7 +13,7 @@ requires both.
 
 `ci.yml` runs on every pull request, every push to `main`, every release tag `v<digit>*` and the
 nightly run on `main` (below); `ci-browser.yml` on all of them but a push to `main`. A tag
-`ci-image-<n>` runs only `ci-image.yml` ([The CI image](#the-ci-image)). A push to `main` runs only `install`, `check`, `secrets`, the four image steps and `android`: its pull
+`ci-image-<n>` runs only `ci-image.yml` ([The CI image](#the-ci-image)). A push to `main` runs only `install`, `audit`, `check`, `secrets`, the four image steps and `android`: its pull
 request already ran the rest. A push to any other branch runs nothing: open a pull request to run
 the pipeline. This is the one list of CI's steps; other pages link here.
 
@@ -21,7 +21,7 @@ A pull request opened before the split into two workflows reports no `ci/woodpec
 until it merges `main`, so it cannot merge before that.
 
 A pull request whose title starts with `[WIP]` runs `.woodpecker/wip.yml` instead: `install`,
-`check` and `secrets` only, copies of `ci.yml`'s steps, reported as `ci/woodpecker/pr/wip`. While the pull
+`check` and `secrets` only, reported as `ci/woodpecker/pr/wip`. While the pull
 request changes no file, as with only the empty commit that claims an issue, it runs nothing
 (`on_empty: false`). Removing `[WIP]`
 from the title starts `ci.yml` and `ci-browser.yml` without a new push (Woodpecker's
@@ -36,8 +36,8 @@ is rare and accepted.
 ci.yml (Postgres and Valkey services)       ci-browser.yml (its own Postgres and two Valkeys)
 
 secrets                                     ready
-install ─┬── check                          browser (build,          e2e-smoke
-         ├── integration                      e2e-mpa, e2e-spa)      (pull request, tag)
+install ─┬── check                          browser (e2e-mpa,        e2e-smoke
+         ├── integration                      e2e-spa)                (pull request, tag)
          ├── backup-restore                     └──────────┬───────────┘
          ├── alert-rules                    lighthouse (website changes, nightly, tag)
          └── runtimes
@@ -73,7 +73,7 @@ step shares the CPU; `ci.yml`'s steps run at the same time in their own workflow
 the host with it.
 
 - `install` runs `deno install --frozen` once, retried twice after a failure as in the
-  Dockerfiles (every `deno install` of the pipelines does), beside `secrets` and the images, and writes the npm
+  Dockerfiles (every `deno install` of the pipelines does), beside `audit`, `secrets` and the images, and writes the npm
   packages into the checkout's `node_modules`. `check`, `integration`, `backup-restore`,
   `alert-rules` and `runtimes` depend on it alone, so they start together when it ends and none
   waits for another. Steps that run at the same time share the checkout, so no two of them write
@@ -89,7 +89,26 @@ the host with it.
   `infra/scripts/test.ts`) runs them all. A git failure fails the step, so a broken selection
   shows instead of silently costing a full run. Test groups that read the source tree from disk or
   run a program always run whole. A push to `main`, a tag and the nightly run test everything.
-  CI has no `heavy.sh` limiter, so `check` runs at once ([development.md](development.md)).
+  On a title or body edit, `infra/scripts/ci-check.ts` looks for a successful pull request run
+  with the same ref, target branch and commit. It waits briefly for a matching run in progress.
+  Without a confirmed success, the step runs the check again. The secrets scan always runs.
+- `audit` runs `deno audit` beside `install`, on every event
+  ([#495](https://github.com/spy4x/seed/issues/495)). It reads `deno.lock`, asks the npm registry
+  for known advisories and fails on any; it writes nothing into the checkout, which is why it runs
+  `deno audit` and not `deno task audit` (that would install `node_modules` first). A failure is
+  retried twice, because a registry error also exits 1, so an advisory fails the step after about
+  40 s. Run it locally with `deno task audit`. Fix an advisory by bumping the package, or the
+  package that pulls it in. When the package that pulls it in has no release with the fix, force
+  the fixed version under `overrides` in `package.json`. Deno applies an override only when it
+  resolves the package again, so bump the parent in the same change. Today `css-what` is forced to
+  8.1.0: `@preact/preset-vite` pulls an older one in through `vite-prerender-plugin` and
+  `css-select` 5, which works with 8.1.0. Drop that override once `node-html-parser` or
+  `css-select` pulls a fixed `css-what`. `deno audit --ignore` cannot accept an advisory yet: it
+  matches only CVE ids,
+  which the npm registry does not send
+  ([denoland/deno#36338](https://github.com/denoland/deno/issues/36338)). Once it works, an
+  accepted advisory goes into the `audit` task and the step as `--ignore=<GHSA or CVE id>`, with
+  a comment saying why and a link to the issue that removes it.
 - `secrets` scans commits for secrets with gitleaks, beside `install`, on every event. A pull request
   (and its title edit) scans its own commits since it left the target branch, so a key added and then removed in the
   same pull request still fails it; every other event scans the whole history. The log
@@ -99,24 +118,26 @@ the host with it.
   is already pushed goes into `.gitleaksignore` instead, as the fingerprint gitleaks prints, under
   a `#` comment that says why it is no secret. A real secret is revoked first: removing it from
   the history does not help once it is public.
-- `integration` runs `deno task test:integration --parallel`, four test files at a time, against a throw-away `postgres:18.6-alpine`
+- `integration` runs `deno task test:integration --parallel`, four test files at a time, against a throw-away `postgres:19.0-alpine`
   service (user `tester`, password `ci-throwaway`, database `template_test`, reachable as host
   `postgres`) and a `valkey/valkey:8.1` service (password `ci-throwaway`, host `valkey`). It waits
   over TCP for both servers, see docs/handoff.md trap 3. The Postgres service runs with `fsync`,
   `synchronous_commit` and `full_page_writes` off: its data is thrown away with the run.
-- `backup-restore` runs `infra/backup/restore.test.sh` in the `postgres:18.6` image against the same
+- `backup-restore` runs `infra/backup/restore.test.sh` in the `postgres:19.0` image against the same
   Postgres service: it backs a database up with restic, restores it into an empty one and compares
   them (docs/backups.md).
-- `browser` runs three checks, one after another:
-  - build: `deno task build` (the SPA production build);
-  - e2e-mpa: the website's browser tests (`e2e/mpa/run.sh`);
-  - e2e-spa: the SPA behind nginx (`e2e/spa/run.sh`).
-- `lighthouse` builds the website and runs `deno task lighthouse` (`apps/mpa/lighthouse/run.sh`):
+- `browser` builds and tests the website (`e2e/mpa/run.sh`), then builds and tests the SPA
+  behind nginx (`e2e/spa/run.sh`).
+- `lighthouse` reuses the website build in this checkout or builds it if missing, then runs
+  `deno task lighthouse` (`apps/mpa/lighthouse/run.sh`):
   the website's pages, served behind nginx with gzip, must score at least 95 for performance and
-  100 for accessibility, best practices and SEO in Lighthouse mobile. The pages are listed in
+  100 for accessibility, best practices and SEO in Lighthouse mobile; `/pricing`, noindex until
+  the cloud opens, passes every SEO audit but "is crawlable" instead. The pages are listed in
   `apps/mpa/lighthouse/lighthouserc.json`, and the nightly run and a tag measure each three times. A
   pull request measures only the pages in `apps/mpa/lighthouse/quick.ts`, one run each
-  (`LIGHTHOUSE_PAGES=quick`), against the same scores. It starts when `ready` and `browser` have
+  (`LIGHTHOUSE_PAGES=quick`), against the same scores. The full run first waits up to 8 minutes
+  for the host's 1-minute load to fall below its thread count (`apps/mpa/lighthouse/quiet.ts`),
+  then measures either way, and every run prints the load when it ends. It starts when `ready` and `browser` have
   ended, and the e2e steps wait for it, so nothing else of `ci-browser.yml` runs beside it. The nightly run and a tag
   always run it, and a push to `main` never. A pull request runs it only when it changes a file the website is built from: the
   `path` list of the step in `ci-browser.yml` (`apps/mpa`, `libs/ui`, `libs/domain`, the `libs/server`
@@ -159,6 +180,10 @@ the host with it.
   `e2e-smoke` keeps its keys in a scratch folder (`VAPID_KEYS_PATH`) and uses `valkey-smoke`, so
   neither worker takes the other's jobs. `ci.yml`'s steps, and each shard of `e2e-full`, have a
   checkout and services of their own, so they never meet.
+- When a step fails, Woodpecker's pipeline view marks the services (`postgres`, `valkey`,
+  `valkey-smoke`) failed or killed too, because the run stops them. The cause is the first failed
+  step that is not a service. A tool that reports a red pipeline should leave out the steps whose
+  `type` is `service` in Woodpecker's API.
 - Both steps stop after that many failed tests. With sign-in broken every test fails, each after
   30 s, and a step would otherwise run into the script's limit of 25 minutes.
 - A failed test is not retried: one failure fails the step, so a test that fails every second run
@@ -172,7 +197,7 @@ does not match `deno.jsonc` fails the pipeline instead of being rewritten.
 
 ## The nightly run
 
-A cron run on `main` every night runs all three workflows: `install`, `check`, `secrets`, the stack's steps
+A cron run on `main` every night runs all three workflows: `install`, `audit`, `check`, `secrets`, the stack's steps
 (`integration`, `backup-restore`, `alert-rules`, `runtimes`), in `ci-browser.yml` `browser` and
 the full `lighthouse` run, and after that `e2e-full.yml`'s two shards. It skips the images, which the push to `main` built, and `e2e-smoke`, whose specs
 `e2e-full` runs too. The slow steps, `e2e-full` (about 46 minutes of tests, about half in each
@@ -184,7 +209,7 @@ nightly run is the sign that a merge broke something pull requests do not test. 
 Woodpecker keeps crons on the server, not in the workflow files, so create it once per repository:
 
 - In the web interface: the repository's settings, **Crons**, name `nightly`, branch `main`,
-  schedule `0 3 * * *` (03:00 UTC every day).
+  schedule `0 3 * * *` (03:00 UTC every day; Pursekin's is `0 22 * * *`, see below).
 - Or with the API and a personal access token:
 
   ```sh
@@ -198,6 +223,17 @@ as `@daily`, with no seconds field, in the cron's time zone, UTC unless set. A p
 `ci.yml` and `ci-browser.yml` creates its own cron the same way. Each repository on the shared CI
 agent takes its own hour, so the nightly suites, about 55 minutes each, never run at once and time
 out.
+
+Pursekin's nightly cron fires at 22:00 UTC, the quietest hour of the shared server: the other
+nightlies fire at 21:00 (antonshubin.com, about 15 minutes, though it can wait in the queue past
+midnight), 02:00 (Seed), 04:00 (Issuemill), 05:00 (the component library) and 06:30 (Seed's
+deploy), and pushes come in daytime. At 03:00 it queued behind them: the full browser run started
+2 to 4.6 hours late and ran at half speed. It was moved on 2026-12-21 with (repository 1, cron 4):
+
+```sh
+~/sync/code/dotfiles/tools/woodpecker-api.sh repos/1/cron/4 -X PATCH \
+  -H 'Content-Type: application/json' -d '{"schedule":"0 22 * * *"}'
+```
 
 ## Deploy on every push to main
 
@@ -293,12 +329,14 @@ Deno image by tag and digest: update both. Keep them equal to `DENO_VERSION` in 
 ## Running the steps locally
 
 ```bash
-# The checks, the integration tests (recipe in docs/handoff.md) and the smoke set
+# The checks, the integration tests on a Postgres and Valkey of their own, and the smoke set
 deno task check
-deno task test:integration
+deno task test:integration:throwaway
 deno task e2e:local --smoke
 # The secrets scan of your branch
 gitleaks git . --redact --log-opts=origin/main..HEAD
+# The known advisories in deno.lock
+deno task audit
 ```
 
 ## Additional Resources

@@ -521,7 +521,7 @@ describe("TagEditorScreen", () => {
     const labels = [...document.querySelectorAll("[data-e2e=tag-color] label")]
       .map((label) => label.textContent?.trim())
     expect(labels).toHaveLength(17)
-    expect(labels.slice(0, 3)).toEqual(["Gray", "Red", "Orange"])
+    expect(labels.slice(0, 3)).toEqual(["Grey", "Red", "Orange"])
     expect(labels.at(-1)).toBe("Pick a custom colour")
     expect(find("[data-e2e=tag-color] legend").textContent).toBe("Colour")
   })
@@ -543,10 +543,10 @@ describe("TagEditorScreen", () => {
     await type("[data-e2e=tag-name]", "Errands")
     expect(change.calls).toEqual([[{ name: "Errands", color: "#4b5563" }]])
 
-    await click("[name=color][value='#15803d']")
+    await click("input[type=radio][value='#15803d']")
     expect(change.calls.at(-1)).toEqual([{ name: "", color: "#15803d" }])
 
-    await click("[name=color][value=custom]")
+    await click("input[type=radio][value=custom]")
     await type("[data-e2e=tag-color] input.font-mono", "#59168B")
     expect(change.calls.at(-1)).toEqual([{ name: "", color: "#59168b" }])
   })
@@ -743,7 +743,7 @@ describe("TagEditorScreen", () => {
 
   it("leaves focus in the fields when typing puts the saved name back", async () => {
     await mount(<TagEditorScreen {...editHome} value={{ name: "Hom", color: "#1d4ed8" }} dirty />)
-    find("[name=color][value='#b91c1c']").focus()
+    find("input[type=radio][value='#b91c1c']").focus()
     await rerender(<TagEditorScreen {...editHome} />)
     expect(document.activeElement?.getAttribute("value")).toBe("#b91c1c")
   })
@@ -919,5 +919,20 @@ describe("NoteEditorScreen tags", () => {
     await mount(<NoteEditorScreen {...editorDefaults} group={viewerOfTeam} />)
     expect(count("[data-e2e=note-tags-picker]")).toBe(0)
     expect(find("[data-e2e=note-tags]").textContent).toContain("Urgent")
+  })
+})
+
+describe("TagsScreen after a refused delete", () => {
+  it("leaves focus where the person put it when the refused tag disappears later in a live change", async () => {
+    await mount(<TagsScreen {...tagsDefaults} />)
+    await click(`[data-e2e=tag-${home.id}] [data-e2e=tag-menu]`)
+    await click(`[data-e2e=tag-${home.id}] [data-e2e=tag-delete]`)
+    await clickText("Delete tag", "[data-e2e=tag-delete-dialog]")
+    await rerender(<TagsScreen {...tagsDefaults} listError="Could not delete the tag" />)
+    find(`[data-e2e=tag-${urgent.id}] [data-e2e=tag-edit]`).focus()
+
+    await rerender(<TagsScreen {...tagsDefaults} tags={[urgent]} />)
+
+    expect(focused()).toBe("tag-edit")
   })
 })

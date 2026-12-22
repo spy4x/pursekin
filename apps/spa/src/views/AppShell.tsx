@@ -78,6 +78,7 @@ import { install } from "../install.ts"
 import { noteEditorPageActions } from "./NoteEditorView.tsx"
 import { tagEditorPageActions } from "./TagEditorView.tsx"
 import { groupEditorPageActions } from "./GroupEditorView.tsx"
+import { budgetsMonthKeys, budgetsPageActions } from "./BudgetsView.tsx"
 import { useAppText } from "@ui/i18n.ts"
 
 /**
@@ -89,6 +90,7 @@ function actionPages(notes: boolean): ActionPages {
     noteEditor: notes ? noteEditorPageActions.value : null,
     tagEditor: tagEditorPageActions.value,
     groupEditor: groupEditorPageActions.value,
+    budgets: budgetsPageActions.value,
   }
 }
 
@@ -305,7 +307,9 @@ export function AppShell(
     activityGroupId,
     overviewPage: overviewPageActions.value,
     accountPage: accountPageActions.value,
+    budgetsPage: budgetsPageActions.value,
     benchmarkPage: benchmarkPageActions.value !== null,
+    budgetsMonthKeys: budgetsMonthKeys.value,
     notes,
   })
   useShortcuts(rows, singleKeys.on.value)

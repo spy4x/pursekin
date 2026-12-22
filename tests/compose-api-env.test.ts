@@ -194,7 +194,26 @@ interface CheckedService {
   labels?: string[]
   stop_signal?: string
   command?: string[]
+  volumes?: (string | { source?: string; target?: string; read_only?: boolean })[]
 }
+
+// Without them the worker stops at start: it signs a notification's web push with the API's keys
+// as `mailto:DEV_EMAIL` (apps/worker/+main.ts), from the working directory, as the API reads them.
+Deno.test("the worker container reads the API's web push keys, read-only, and receives DEV_EMAIL", async () => {
+  expect(await environmentOf("worker")).toContain("DEV_EMAIL")
+  const worker = await checkedService("compose.shared.yml", "worker")
+  expect(worker.volumes).toContainEqual(expect.objectContaining({
+    source: "../../infra/configs/vapid.json",
+    target: "/app/vapid.json",
+    read_only: true,
+  }))
+  for (const file of ["compose.shared.yml", "compose.dev.yml"]) {
+    const read = (await checkedService(file, "worker")).command?.find((flag) =>
+      flag.startsWith("--allow-read=")
+    )
+    expect(read?.slice("--allow-read=".length).split(","), file).toContain("vapid.json")
+  }
+})
 
 async function checkedService(file: string, name: string): Promise<CheckedService> {
   const path = fromFileUrl(new URL(`../infra/compose/${file}`, import.meta.url))
@@ -272,7 +291,7 @@ Deno.test("the api container receives the SPA switch", async () => {
   expect(await environmentOf("api")).toContain("SPA")
 })
 
-Deno.test("the worker receives every exchange-rate variable, and only the worker gets the fallback and CoinGecko keys", async () => {
+Deno.test("the worker receives every exchange-rate variable, and only the worker gets the fallback, CoinGecko and Twelve Data keys", async () => {
   const worker = await environmentOf("worker")
   for (
     const name of [
@@ -281,6 +300,7 @@ Deno.test("the worker receives every exchange-rate variable, and only the worker
       "RATES_FALLBACK_MONTHLY_CAP",
       "RATES_COINGECKO_KEY",
       "RATES_COINGECKO_PLAN",
+      "RATES_TWELVEDATA_KEY",
     ]
   ) {
     expect(worker, name).toContain(name)
@@ -289,6 +309,7 @@ Deno.test("the worker receives every exchange-rate variable, and only the worker
   expect(api).toContain("RATES_FALLBACK_MONTHLY_CAP")
   expect(api).not.toContain("RATES_FALLBACK_KEY")
   expect(api).not.toContain("RATES_COINGECKO_KEY")
+  expect(api).not.toContain("RATES_TWELVEDATA_KEY")
 })
 
 // The API learns only that a key is set: the admin page must never be able to show the key.
@@ -296,4 +317,24 @@ Deno.test("the api container receives whether a CoinGecko key is set, never the 
   expect(await Deno.readTextFile(COMPOSE)).toContain(
     "\n      - RATES_COINGECKO_ON=${RATES_COINGECKO_KEY:+on}\n",
   )
+})
+
+Deno.test("the api container receives whether a Twelve Data key is set, never the key", async () => {
+  expect(await Deno.readTextFile(COMPOSE)).toContain(
+    "\n      - RATES_TWELVEDATA_ON=${RATES_TWELVEDATA_KEY:+on}\n",
+  )
+})
+
+// The bot check (docs/bot-check.md): the API verifies with the secret key; the pages that draw
+// the widget get the public site key only.
+Deno.test("only the api container receives the bot check's secret key", async () => {
+  expect(await environmentOf("api")).toEqual(
+    expect.arrayContaining(["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"]),
+  )
+  const pages = [["spa", "SPA_TURNSTILE_SITE_KEY"], ["mpa", "TURNSTILE_SITE_KEY"]]
+  for (const [service, siteKey] of pages) {
+    const names = await environmentOf(service)
+    expect(names, service).toContain(siteKey)
+    expect(names, service).not.toContain("TURNSTILE_SECRET_KEY")
+  }
 })

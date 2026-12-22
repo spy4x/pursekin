@@ -115,6 +115,36 @@ export const AUDIENCE_UPDATED = `2026-11-18`
  */
 export const AUDIENCE_PAGES: readonly AudiencePage[] = [
   {
+    slug: `individuals`,
+    name: `AudienceIndividuals.name`,
+    title: `AudienceIndividuals.title`,
+    description: `AudienceIndividuals.description`,
+    h1: `AudienceIndividuals.h1`,
+    answer: `AudienceIndividuals.answer`,
+    how: [`AudienceIndividuals.how1`, `AudienceIndividuals.how2`, `AudienceIndividuals.how3`],
+    block: {
+      id: `own-server`,
+      title: `AudienceIndividuals.blockTitle`,
+      kind: `text`,
+      body: `AudienceIndividuals.blockBody`,
+    },
+    limits: [`AudienceIndividuals.limit1`, `AudienceIndividuals.limit2`],
+    questions: [
+      { id: `alone`, question: `AudienceIndividuals.q1`, answer: `AudienceIndividuals.a1` },
+      { id: `free`, question: `AudienceIndividuals.q2`, answer: `AudienceIndividuals.a2` },
+      { id: `statements`, question: `AudienceIndividuals.q3`, answer: `AudienceIndividuals.a3` },
+      { id: `add-partner`, question: `AudienceIndividuals.q4`, answer: `AudienceIndividuals.a4` },
+    ],
+    shot: {
+      name: `feature-budgets`,
+      height: 880,
+      alt: `AudienceIndividuals.alt`,
+      caption: `AudienceIndividuals.caption`,
+    },
+    features: [`import`, `budgets`],
+    updated: `2026-12-20`,
+  },
+  {
     slug: `expats`,
     name: `AudienceExpats.name`,
     title: `AudienceExpats.title`,
@@ -128,7 +158,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       kind: `text`,
       body: `AudienceExpats.blockBody`,
     },
-    limits: [`AudienceExpats.limit1`, `AudienceExpats.limit2`, `AudienceExpats.limit3`],
+    limits: [`AudienceExpats.limit1`, `AudienceExpats.limit3`],
     questions: [
       { id: `bank-rate`, question: `AudienceExpats.q1`, answer: `AudienceExpats.a1` },
       { id: `past-transactions`, question: `AudienceExpats.q2`, answer: `AudienceExpats.a2` },

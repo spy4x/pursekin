@@ -6,7 +6,13 @@ import { CategoryKind } from "@domain/categories"
 import { BillingStatus } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
 import { type EntryRateLookup, summarizeLedger, TransactionKind } from "@domain/transactions"
-import { BudgetBand, budgetBand } from "@domain/budgets"
+import {
+  BudgetBand,
+  budgetBand,
+  type BudgetEnvelope,
+  BudgetMethod,
+  envelopeMonth,
+} from "@domain/budgets"
 import { convertAmount } from "@domain/money"
 import { isoDateInTz, zonedDateTime } from "@spy4x/time/tz"
 import {
@@ -14,6 +20,7 @@ import {
   DAY,
   DEMO_ACCOUNTS,
   DEMO_CATEGORIES,
+  DEMO_MOVE,
   DEMO_NEAR,
   DEMO_OVER,
   DEMO_TIME_ZONES,
@@ -445,6 +452,7 @@ Deno.test("a visitor's sample groups on another day's population are written onl
         ...content.entries.map((entry) => entry.author),
         ...content.transfers.map((transfer) => transfer.author),
         ...content.budgets.map((budget) => budget.author),
+        ...content.goals.map((goal) => goal.author),
         ...content.recurring.map((rule) => rule.author),
         ...content.tags.map((tag) => tag.author),
         ...content.notes.flatMap((note) => [note.author, ...(note.edit ? [note.edit.by] : [])]),
@@ -658,10 +666,17 @@ Deno.test("a household younger than a month has transfers only from both account
 })
 
 Deno.test("the demo's exchange rates fill the working days before now and skip the weekend", () => {
-  // From a Tuesday, the five working days before it run back to the Tuesday a week earlier.
+  // From a Tuesday, the 25 working days before it run back to the Tuesday five weeks earlier.
   const rates = fakeRates(NOW)
   const days = [...new Set(rates.map((rate) => rate.date))]
-  expect(days).toEqual([`2026-10-19`, `2026-10-16`, `2026-10-15`, `2026-10-14`, `2026-10-13`])
+  expect(days.slice(0, 5)).toEqual([
+    `2026-10-19`,
+    `2026-10-16`,
+    `2026-10-15`,
+    `2026-10-14`,
+    `2026-10-13`,
+  ])
+  expect(days.at(-1)).toBe(`2026-09-15`)
   expect(days).toHaveLength(FAKE_RATE_DAYS)
   expect(rates.filter((rate) => rate.date === `2026-10-19`)).toEqual([
     { base: `EUR`, quote: `GBP`, rate: `0.8338`, date: `2026-10-19`, source: `demo` },
@@ -686,6 +701,11 @@ function inMonthOf(now: Date, timeZone: string, ago: number): boolean {
   return date.slice(0, 7) === isoDateInTz(now, timeZone).slice(0, 7)
 }
 
+/** What an entry adds to its categories: each part by its own category, else the whole amount. */
+function countedParts(entry: FakeGroup["entries"][number]) {
+  return entry.parts ?? [{ category: entry.category, amount: entry.amount }]
+}
+
 /**
  * A rate lookup over the demo's own rates ({@link fakeRates}), as the rate repository answers it:
  * the euro leg of the day or the latest earlier one, else none.
@@ -702,10 +722,10 @@ function demoRates(now: Date): EntryRateLookup {
 }
 
 /**
- * Each limit's band in `group` at `now`, as the budgets screen computes it: a single-currency
- * category's spending summed this month, Food's through the ledger at the demo's rates.
+ * What `group` spends on each limit's category this month at `now`, in the limit's currency, as the
+ * budgets screen computes it: through the ledger at the demo's rates, each part by its category.
  */
-async function bandsOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetBand>> {
+async function spendingOf(group: FakeGroup, now: Date): Promise<Map<string, number>> {
   const thisMonth = group.entries.filter((entry) => inMonthOf(now, group.timeZone, entry.ago))
   const ledgerCategories = DEMO_CATEGORIES.flatMap((category) => [
     { id: category.name, kind: category.kind, parentId: null },
@@ -715,34 +735,145 @@ async function bandsOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetB
       parentId: category.name,
     })),
   ])
-  const bands = new Map<string, BudgetBand>()
+  const spending = new Map<string, number>()
   for (const budget of group.budgets) {
     const ledger = await summarizeLedger(
-      thisMonth.map((entry) => ({
-        categoryId: entry.category,
-        currency: group.accounts[entry.account].currency,
-        date: isoDateInTz(new Date(now.getTime() - entry.ago * 60_000), group.timeZone),
-        amount: entry.kind === TransactionKind.INCOME ? entry.amount : -entry.amount,
-      })),
+      thisMonth.flatMap((entry) =>
+        countedParts(entry).map((part) => ({
+          categoryId: part.category,
+          currency: group.accounts[entry.account].currency,
+          date: isoDateInTz(new Date(now.getTime() - entry.ago * 60_000), group.timeZone),
+          amount: entry.kind === TransactionKind.INCOME ? part.amount : -part.amount,
+        }))
+      ),
       ledgerCategories,
       { currency: budget.currency, from: ``, to: `` },
       demoRates(now),
     )
     const spent = ledger.categories.find((row) => row.categoryId === budget.category)
-    bands.set(budget.category, budgetBand(spent?.spending ?? 0, budget.amount).band)
+    spending.set(budget.category, spent?.spending ?? 0)
   }
-  return bands
+  return spending
 }
 
-Deno.test("every demo household has one limit near, one over and the rest green this month, at any moment of the month", async () => {
+/** Each limit's band in `group` at `now`, as the budgets screen computes it ({@link spendingOf}). */
+async function bandsOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetBand>> {
+  const spending = await spendingOf(group, now)
+  return new Map(group.budgets.map((budget) => [
+    budget.category,
+    budgetBand(spending.get(budget.category)!, budget.amount).band,
+  ]))
+}
+
+Deno.test("only the Lisbon family budgets by envelopes, with one move from Food to Housing in euros, in the population and a visitor's sample groups", () => {
+  for (const seed of [1, 7, 42]) {
+    for (const groups of [fakeDemoData(seed, NOW).groups, fakeWorkspace(seed, NOW)]) {
+      const lisbon = groups.filter((group) => group.name === `Family in Lisbon`)
+      expect(lisbon).toHaveLength(1)
+      for (const group of groups) {
+        if (group.name === `Family in Lisbon`) {
+          expect(group.method).toBe(BudgetMethod.ENVELOPES)
+          expect(group.moves.map(({ author: _, ...move }) => move)).toEqual([
+            { from: `Food`, to: `Housing`, amount: DEMO_MOVE.amount, currency: `EUR` },
+          ])
+        } else {
+          expect(group.method).toBe(BudgetMethod.LIMITS)
+          expect(group.moves).toEqual([])
+        }
+      }
+    }
+  }
+  // The visitor edits the Lisbon family's budgets: they can move money but not switch the method.
+  const visitor = fakeWorkspace(1, NOW).find((group) => group.name === `Family in Lisbon`)!
+  expect(visitor.members.find((m) => m.member === `you`)?.role).toBe(GroupRole.EDITOR)
+})
+
+/**
+ * Each envelope of `group` this month at `now`, by category name, as the budgets screen computes
+ * it: the month's ledger and assignments in euros at the demo's rates, the run starting this month.
+ */
+async function envelopesOf(group: FakeGroup, now: Date): Promise<Map<string, BudgetEnvelope>> {
+  const thisMonth = group.entries.filter((entry) => inMonthOf(now, group.timeZone, entry.ago))
+  const today = isoDateInTz(now, group.timeZone)
+  const month = today.slice(0, 7)
+  const categories = DEMO_CATEGORIES.flatMap((category) => [
+    { id: category.name, kind: category.kind, parentId: null, archived: !!category.archived },
+    ...(category.children ?? []).map((child) => ({
+      id: child.name,
+      kind: child.kind,
+      parentId: category.name,
+      archived: !!child.archived,
+    })),
+  ])
+  const rates = demoRates(now)
+  const ledger = await summarizeLedger(
+    thisMonth.flatMap((entry) =>
+      countedParts(entry).map((part) => ({
+        categoryId: part.category,
+        currency: group.accounts[entry.account].currency,
+        date: isoDateInTz(new Date(now.getTime() - entry.ago * 60_000), group.timeZone),
+        amount: entry.kind === TransactionKind.INCOME ? part.amount : -part.amount,
+      }))
+    ),
+    categories,
+    { currency: `EUR`, from: ``, to: `` },
+    rates,
+  )
+  const { envelopes } = await envelopeMonth({
+    baseCurrency: `EUR`,
+    categories: categories.filter((category) => category.kind === CategoryKind.EXPENSE),
+    months: [{ month, ledger, rateDate: today }],
+    assignments: group.budgets.map(({ category, amount, currency }) => ({
+      month,
+      categoryId: category,
+      amount,
+      currency,
+    })),
+    moves: group.moves.flatMap(({ from, to, amount, currency }) => [
+      { month, categoryId: from, currency, movedIn: 0, movedOut: amount },
+      { month, categoryId: to, currency, movedIn: amount, movedOut: 0 },
+    ]),
+  }, rates)
+  return envelopes
+}
+
+Deno.test("the Lisbon family's move leaves exactly one envelope overspent, Eating out, at any moment of the month", async () => {
+  for (const now of BUDGET_NOWS) {
+    const lisbon = everyGroup([1, 7, 42], now).filter((group) => group.name === `Family in Lisbon`)
+    expect(lisbon).toHaveLength(6)
+    for (const group of lisbon) {
+      const envelopes = await envelopesOf(group, now)
+      const overspent = [...envelopes].filter(([, envelope]) => envelope.available! < 0)
+      expect(overspent.map(([name]) => name)).toEqual([DEMO_OVER.category])
+      expect(envelopes.get(DEMO_MOVE.to)?.movedIn).toBe(DEMO_MOVE.amount)
+      expect(envelopes.get(DEMO_MOVE.from)?.movedOut).toBe(DEMO_MOVE.amount)
+      // Each assignment is a whole euro or dollar.
+      for (const budget of group.budgets) {
+        expect(budget.amount % 100).toBe(0)
+        expect(budget.amount).toBeGreaterThan(0)
+      }
+    }
+  }
+})
+
+Deno.test("every demo household on limits has one limit near, one over and the rest green this month, at any moment of the month", async () => {
   expect(DEMO_ACCOUNTS[DEMO_NEAR.account].currency).toBe(`EUR`)
   expect(DEMO_ACCOUNTS[DEMO_OVER.account].currency).toBe(`USD`)
   for (const now of BUDGET_NOWS) {
-    for (const group of everyGroup([1, 7, 42], now)) {
+    const onLimits = everyGroup([1, 7, 42], now)
+      .filter((group) => group.method === BudgetMethod.LIMITS)
+    expect(onLimits.length).toBeGreaterThan(10)
+    for (const group of onLimits) {
       const bands = await bandsOf(group, now)
       expect(bands.get(DEMO_NEAR.category)).toBeGreaterThanOrEqual(BudgetBand.YELLOW)
       expect(bands.get(DEMO_NEAR.category)).toBeLessThanOrEqual(BudgetBand.ORANGE)
       expect(bands.get(DEMO_OVER.category)).toBe(BudgetBand.RED)
+      const limit = group.budgets.find((budget) => budget.category === DEMO_OVER.category)!.amount
+      const share = (await spendingOf(group, now)).get(DEMO_OVER.category)! / limit * 100
+      // About 125 %, up to 185.5 % when a small limit is rounded down to whole dollars, never the
+      // split bill's part on top (it once reached 1,761 %).
+      expect(share).toBeGreaterThanOrEqual(120)
+      expect(share).toBeLessThanOrEqual(190)
       const all = [...bands.values()]
       expect(all.filter((band) => band === BudgetBand.RED)).toHaveLength(1)
       expect(all.filter((band) => band === BudgetBand.YELLOW || band === BudgetBand.ORANGE))
@@ -789,7 +920,8 @@ Deno.test("a household with no rent this month gets an electricity bill dated th
   for (const now of BUDGET_NOWS) {
     for (const group of everyGroup([1, 7, 42], now)) {
       const thisMonth = group.entries.filter((entry) => inMonthOf(now, group.timeZone, entry.ago))
-      const of = (category: string) => thisMonth.filter((entry) => entry.category === category)
+      const of = (category: string) =>
+        thisMonth.filter((entry) => countedParts(entry).some((part) => part.category === category))
       const bills = group.entries.filter((entry) => entry.memo === DEMO_NEAR.memo)
       const rent = of(DEMO_NEAR.category).filter((entry) => entry.memo !== DEMO_NEAR.memo)
       // At most one bill, this month, only when no rent was paid this month.
@@ -892,4 +1024,93 @@ Deno.test("the same seed gives the same repeating entries, and another seed othe
 
 Deno.test("the demo's exchange rates are labelled as the demo's, never as the ECB's", () => {
   expect(new Set(fakeRates(NOW).map((rate) => rate.source))).toEqual(new Set([`demo`]))
+})
+
+Deno.test("every demo household has two or three savings goals: one nearly reached, one with a future target date, one in a second currency, by a writer", () => {
+  const groups = everyGroup()
+  expect(groups.length).toBeGreaterThan(20)
+  for (const group of groups) {
+    expect(group.goals.length).toBeGreaterThanOrEqual(2)
+    expect(group.goals.length).toBeLessThanOrEqual(3)
+    for (const goal of group.goals) {
+      expect(Number.isSafeInteger(goal.targetAmount)).toBe(true)
+      expect(Number.isSafeInteger(goal.savedAmount)).toBe(true)
+      expect(goal.targetAmount).toBeGreaterThan(0)
+      expect(goal.savedAmount).toBeGreaterThanOrEqual(0)
+      expect(goal.name.length).toBeGreaterThan(0)
+      expect(goal.name.length).toBeLessThanOrEqual(80)
+    }
+    expect(
+      group.goals.some((goal) =>
+        goal.savedAmount < goal.targetAmount && goal.savedAmount >= goal.targetAmount * 0.8
+      ),
+    ).toBe(true)
+    const today = isoDateInTz(NOW, group.timeZone)
+    expect(group.goals.some((goal) => goal.targetDate !== null && goal.targetDate > today))
+      .toBe(true)
+    expect(group.goals.some((goal) => goal.currency !== `EUR`)).toBe(true)
+    const writers = [group.owner, ...group.members.map((m) => m.member)]
+    for (const { author } of group.goals) expect(writers).toContain(author)
+  }
+})
+
+Deno.test("a goal's target date follows the seed day, so the demo never shows a past one", () => {
+  const later = new Date(NOW.getTime() + 40 * 86_400_000)
+  for (const [now, groups] of [[NOW, everyGroup()], [later, everyGroup([1], later)]] as const) {
+    for (const group of groups) {
+      const today = isoDateInTz(now, group.timeZone)
+      for (const goal of group.goals) {
+        if (goal.targetDate !== null) expect(goal.targetDate > today).toBe(true)
+      }
+    }
+  }
+  expect(everyGroup([1], later)[0].goals).not.toEqual(everyGroup([1])[0].goals)
+})
+
+/** The entries of `group` that are split in parts. */
+function splitsOf(group: FakeGroup) {
+  return group.entries.filter((entry) => entry.parts !== undefined)
+}
+
+Deno.test("a household with a euro Groceries entry holds one split of its newest, a Supermarket bill in Groceries and Eating out, and one without holds none, in the population and a visitor's sample groups", () => {
+  let withBill = 0
+  for (const now of BUDGET_NOWS) {
+    const samples = [1, 2, 3, 7, 42, 100].flatMap((seed) => fakeWorkspace(seed, now))
+    for (const group of [...everyGroup([1, 7, 42], now), ...samples]) {
+      const splits = splitsOf(group)
+      const bills = group.entries.filter((entry) =>
+        entry.account === 0 && entry.category === `Groceries`
+      )
+      expect(splits.length).toBe(bills.length > 0 ? 1 : 0)
+      if (splits.length === 0) continue
+      withBill++
+      const [split] = splits
+      expect(split.ago).toBe(Math.min(...bills.map((entry) => entry.ago)))
+      expect(split.account).toBe(0)
+      expect(split.category).toBe(`Groceries`)
+      expect(split.memo).toBe(`Supermarket`)
+      expect(split.parts!.map((part) => part.category)).toEqual([`Groceries`, `Eating out`])
+      for (const part of split.parts!) expect(part.amount).toBeGreaterThan(0)
+      expect(split.parts!.reduce((sum, part) => sum + part.amount, 0)).toBe(split.amount)
+    }
+  }
+  expect(withBill).toBeGreaterThan(10)
+})
+
+Deno.test("a visitor's own household holds a split on every seed and moment", () => {
+  for (const now of BUDGET_NOWS) {
+    for (const seed of [1, 2, 3, 7, 42, 100]) {
+      const own = fakeWorkspace(seed, now).filter((group) => group.owner === `you`)
+      expect(own.map((group) => group.name)).toEqual([`Home in Da Nang`])
+      expect(splitsOf(own[0]).length).toBe(1)
+    }
+  }
+})
+
+Deno.test("each household older than three months holds a split bill", () => {
+  const old = everyGroup().filter((group) =>
+    Math.min(...group.accounts.map((account) => account.createdAgo)) > ENTRY_MONTHS * ENTRY_MONTH
+  )
+  expect(old.length).toBeGreaterThan(10)
+  for (const group of old) expect(splitsOf(group).length).toBe(1)
 })

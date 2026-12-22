@@ -69,6 +69,54 @@ describe("notifications screen", () => {
     expect(page).toContain("3 hours ago")
   })
 
+  it("writes a bill's amount with its currency's decimals: euro 2, yen 0, 0.5 BTC", () => {
+    const page = (amount: number, currency: string) =>
+      renderToString(screen({
+        notifications: [row(1, {
+          kind: "bill.upcoming",
+          payload: { groupName: "Family", title: "Rent", amount, currency, days: 3 },
+        })],
+        unreadCount: 1,
+      }))
+    expect(page(120000, "EUR")).toContain("1,200.00")
+    expect(page(1200, "JPY")).toContain("1,200")
+    expect(page(1200, "JPY")).not.toContain("12.00")
+    expect(page(50_000_000, "BTC")).toContain("0.5")
+    expect(page(50_000_000, "BTC")).not.toContain("500,000")
+  })
+
+  it("writes what is left to spend with its currency's decimals, and how far over budget", () => {
+    const page = (amount: number, currency: string) =>
+      renderToString(screen({
+        notifications: [row(1, {
+          kind: "budget.daily",
+          payload: { groupName: "Family", amount, currency },
+        })],
+        unreadCount: 1,
+      }))
+    expect(page(4500, "EUR")).toContain("€45.00 left to spend this month in “<bdi>Family</bdi>”.")
+    expect(page(4500, "JPY")).toContain("4,500 left")
+    expect(page(-1200, "EUR")).toContain("“<bdi>Family</bdi>” is €12.00 over budget this month.")
+  })
+
+  it("writes an unquoted sentence when a group notification lost its group name", () => {
+    const page = renderToString(screen({
+      notifications: [
+        row(4, { kind: "invitation.received", payload: { role: "editor" } }),
+        row(3, { kind: "group.role_changed", payload: { groupName: "  ", to: "admin" } }),
+        row(2, { kind: "group.removed", payload: {} }),
+        row(1, { kind: "group.ownership_received", payload: {} }),
+      ],
+      unreadCount: 4,
+    }))
+    expect(page).toContain("You were invited to join a group.")
+    expect(page).toContain("Your role in a group changed.")
+    expect(page).toContain("You were removed from a group.")
+    expect(page).toContain("You now own a group.")
+    expect(page).not.toContain("“a group”")
+    expect(page).not.toContain("<bdi>")
+  })
+
   it("marks an unread notification by a word, a dot and weight, never by colour alone", () => {
     const root = document.createElement("div")
     root.innerHTML = renderToString(screen({
@@ -102,8 +150,9 @@ describe("notifications screen", () => {
       expect(link.className).toContain("min-h-14")
       expect(link.contains(item.querySelector("time"))).toBe(true)
     }
-    // `AppFrame` owns the page's width; the screen sets none.
-    expect(root.innerHTML).not.toMatch(/\bmax-w-|\bmx-auto\b/)
+    // `AppFrame` owns the page's width; the screen sets none. `max-w-full` only caps the header's title
+    // at the column.
+    expect(root.innerHTML).not.toMatch(/\bmax-w-(?!full\b)|\bmx-auto\b/)
   })
 
   it("draws a row's keyboard focus as the library's ring inside the row, which the card cannot clip", () => {
@@ -282,6 +331,7 @@ describe("notifications screen in another language", () => {
       { kind: "group.role_changed", payload: { groupName: "Family", from: "viewer", to: "admin" } },
       { kind: "group.removed", payload: { groupName: "Family" } },
       { kind: "group.ownership_received", payload: { groupName: "Family" } },
+      { kind: "group.removed", payload: {} },
       { kind: "guest.reminder", payload: { title: "Keep the note you just wrote", text: "…" } },
       { kind: "account.data_export_ready", payload: { expiresAt: "2026-10-30T00:00:00Z" } },
       { kind: "from.the.future", payload: {} },

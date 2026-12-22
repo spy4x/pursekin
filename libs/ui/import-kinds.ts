@@ -10,8 +10,10 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { canMutateNotes, type GroupRole } from "@domain/groups"
 import type { ImportKindLimits, ImportRowReview } from "@domain/imports"
 import { NOTE_IMPORT_KIND, NOTE_RESTORE_DAYS } from "@domain/notes"
+import { POSITION_IMPORT_KIND } from "@domain/positions"
 import { APP_HISTORY_IMPORT_KIND, BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
 import { historyImportView } from "./history-import.tsx"
+import { positionImportView } from "./position-import.tsx"
 import { NOTE_PATHS } from "./progressive.tsx"
 import {
   NO_STATEMENT_DATA,
@@ -203,6 +205,9 @@ export function importKindView(kind: string | null, app: ImportKindApp): ImportK
   }
   if (kind === APP_HISTORY_IMPORT_KIND.id) {
     return historyImportView(app.statement ?? NO_STATEMENT_DATA)
+  }
+  if (kind === POSITION_IMPORT_KIND.id) {
+    return positionImportView(app.statement ?? NO_STATEMENT_DATA)
   }
   if (kind === NOTE_IMPORT_KIND.id && app.notes) {
     return {

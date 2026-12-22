@@ -6,7 +6,7 @@ import type postgres from "postgres"
  * all dated on or before `on` (`YYYY-MM-DD`), by default today in the household's time zone (R9,
  * R14). The accounts screen and the accounts spreadsheet both read it, so they never disagree.
  */
-export function accountBalance(sql: postgres.Sql, on?: string) {
+export function accountBalance(sql: postgres.Sql | postgres.TransactionSql, on?: string) {
   const day = on === undefined
     ? sql`(
         SELECT (CURRENT_TIMESTAMP AT TIME ZONE groups.time_zone)::date

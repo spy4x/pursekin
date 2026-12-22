@@ -100,6 +100,17 @@ describe(`the palette's commands`, () => {
     }
   })
 
+  it(`put Go to Goals first for goals, savings, targets, цели and накопления, with a household only`, () => {
+    for (const query of [`goals`, `savings`, `targets`, `цели`, `накопления`]) {
+      const found = matchCommands(paletteCommands(context(), () => {}), query)[0]
+      expect([found?.label, found?.choice], query).toEqual([
+        `Goals`,
+        { kind: `page`, href: `/goals` },
+      ])
+    }
+    expect(labels({ currentGroup: null })).not.toContain(`Goals`)
+  })
+
   it(`offer one Settings command per profile section, each opening its page`, () => {
     const hrefs = paletteCommands(context(), () => {})
       .filter((option) => option.group === `Settings` && option.choice?.kind === `page`)
@@ -129,7 +140,7 @@ describe(`the palette's commands`, () => {
     }
   })
 
-  it(`offer no API tokens setting with the notes off, and every other section`, () => {
+  it(`offer every section, API tokens included, with the notes on or off`, () => {
     const settings = (notes?: boolean) =>
       paletteCommands(context({ notes }), () => {})
         .filter((option) => option.group === `Settings` && option.choice?.kind === `page`)
@@ -137,7 +148,7 @@ describe(`the palette's commands`, () => {
     const on = settings()
 
     expect(on).toContain(`action-settings-api-tokens`)
-    expect(settings(false)).toEqual(on.filter((id) => id !== `action-settings-api-tokens`))
+    expect(settings(false)).toEqual(on)
   })
 
   it(`offer Activity only while the rail shows it, and opens that group's`, () => {

@@ -29,8 +29,11 @@ A group's page shows its plan, seats, dates and last payment, and offers five ac
 | Undo cancellation    | Takes back a cancellation that waits for period end. | Any operator         |
 
 Every action takes an optional note of up to 200 characters, and writes it to the audit log. A
-retried action acts once. An operator who owns or belongs to the group is refused: another operator
-handles it.
+retried action acts once. The same action sent again while its first try is still running is
+refused with 409 and does nothing, so it never skips the checks or the audit log. A try that ended
+without a clear answer from Stripe can be retried at once, and a try that stopped answering more
+than 5 minutes ago (`ADMIN_BILLING_CLAIM_LEASE_MS`) is retried too. An operator who owns or belongs
+to the group is refused: another operator handles it.
 
 Time at no charge counts from the later of now and the time already covered. Only a trialing,
 active or past-due subscription can get it.
@@ -53,11 +56,29 @@ plan. The admin API offers it; its page in the admin panel is not built yet.
 - A group with a subscription that is not cancelled gets no gift (409): Stripe may still charge it.
   Cancel the group's subscription first. A group with an active gift gets no second one (409): end
   the first.
-- At its end date the gift stops giving the plan at once; no job runs. The next gift closes it.
+- At its end date the gift stops giving the plan at once: the plan check compares the date with
+  the clock.
+- A daily job, `billing.gift-endings` at 03:30 UTC, does two things. It mails the group's owner
+  once, at their first proven address, when the gift ends within 7 days: the plan, the end date,
+  and that the group then goes back to its own plan. A gift given with less than a week left is
+  warned on the next run, and a gift with no end date never is. The mail is not sent when the gift
+  was ended before it ran, or while the group is in the trash. Then the job closes every gift past
+  its end date and writes one "Gift reached its end date" row on the owner's trail, which the
+  customer page lists as "Gift expired". A new gift given before the job ran closes the old one
+  and writes the same row, so each gift gets exactly one.
 - A gift whose plan leaves the catalog gives nothing, and the group's own subscription decides.
 - No billing notice mail is sent while a gift is active, since the plan does not end.
-- Both actions write the audit log, a retry with the same key acts once, and an operator who owns or
-  belongs to the group is refused, as for the actions above.
+- While it lasts, the group's Billing tab tells every member the plan is a gift, and until when,
+  and offers no checkout, period choice or price. An owner whose group has a Stripe customer keeps
+  the rows that open Stripe (card, invoices). Once the gift ends, the tab offers checkout again.
+  A checkout asked for anyway, from a stale page or over the API, is refused with 409
+  `GIFTED_PLAN`, and the owner's trial stays unused.
+- Both actions write the audit log, a retry with the same key acts once, a duplicate sent while the
+  first try is still running is refused, and an operator who owns or belongs to the group is
+  refused, as for the actions above.
+- Giving a gift, ending one and closing one past its end date each record `group.plan.changed` in
+  the outbox, by the group's owner, so every open page of the group reads the plan again. A gift
+  whose end date passed reloads open pages only once the daily job or a new gift closes it.
 
 ## Who may do what in the product
 

@@ -23,12 +23,15 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Give operators access](operator-access.md): the first administrator, roles, and opening
   Grafana.
 - [Run several projects on one server](several-projects.md): products that share one server and
-  one Traefik.
+  one Traefik, which services they share and which each keeps.
 - [Publish a release](releases.md): a version tag publishes the images to Docker Hub.
-- [Backups](backups.md): turn on the daily backup, and rehearse it.
-- [Restore from a backup](restore.md): bring back the database, the files and the push keys.
+- [Backups](backups.md): turn on the daily backup, and fix it when it is unhealthy.
+- [Restore from a backup](restore.md): bring back the database, the files and the push keys, and
+  rehearse it.
 - [Sign in with Google and GitHub](sign-in-providers.md): registering the providers and what a
   person gets.
+- [Bot check](bot-check.md): Cloudflare Turnstile on the forms that mail a typed address, off
+  until its two keys are set.
 - [Guest accounts](guests.md): "Try it now" without signing up, keeping the account, the limits
   and the clean-up.
 - [Set up billing](billing.md): paid plans through Stripe, test mode first, then live.
@@ -74,7 +77,7 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   tasks and how to read its results.
 - [Run the browser tests](browser-tests.md): the Playwright specs in e2e/, and which of them CI
   runs.
-- [Postgres 18 upgrade](postgres-18-upgrade.md): once per server that ran Postgres 16.
+- [Postgres upgrade](postgres-upgrade.md): once per server that ran an older Postgres major.
 
 ## Concepts
 
@@ -103,7 +106,11 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Settings](settings.md): every variable of the env file.
 - [Writing the docs](writing-docs.md): how a guide here is written and published.
 - [API errors](api-errors.md): the one error body every API answer that is not a success has.
-- [API reference](token-api.md): personal API tokens and the notes API they reach.
+- [API reference](token-api.md): personal API tokens and what they reach: accounts, categories,
+  entries and transfers, and the purchase read from a page (notes when on).
+- [Connect an AI assistant](mcp.md): the MCP endpoint, whose tools are notes tools today (Pursekin's
+  own come in #503), and Claude Desktop, Claude Code or another MCP client set up with a personal
+  token.
 - [Security headers](security-headers.md)
 - [Woodpecker CI setup](woodpecker-ci-setup.md)
 - [Handoff](handoff.md): the map of the repository, decisions made, traps.
@@ -132,6 +139,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 
 ## Pursekin
 
+- [Finance model](pursekin/finance.md): the finance aggregates, how they point at each other, their
+  offline level and the rules each enforces.
 - [Finance glossary](pursekin/glossary.md): the finance words of Pursekin's screens in all nine
   languages, next to the shared glossary in `i18n/TRANSLATING.md`.
 - [Exchange rates](pursekin/exchange-rates.md): where the daily rates come from, the paid

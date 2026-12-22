@@ -1,7 +1,8 @@
 /**
  * The website's feature loops: short silent clips of Pursekin's real app, recorded once, in the
  * light theme, by `deno task loops` (`screenshots/loops.ts`), and shown in both page themes. The
- * clips are in `media/video/` (served by `routes/video/[file].ts`), the posters in `static/video/`.
+ * clips are in `media/video/` (served by `routes/video/[file].ts` through `video-files.ts`), the
+ * posters in `static/video/`.
  */
 
 /** The loops, by the feature each one proves. */

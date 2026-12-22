@@ -66,6 +66,13 @@ export const RECURRING_PATHS = {
   rule: (ruleId: string) => `/recurring/${ruleId}`,
 } as const
 
+/** The savings goals of the person's selected household. */
+export const GOAL_PATHS = {
+  list: "/goals",
+  new: "/goals/new",
+  goal: (goalId: string) => `/goals/${goalId}`,
+} as const
+
 /** The pages of a household's accounts, in the person's selected group. */
 /** The transaction pages. `?next=` on the create page names the page to return to after a save. */
 export const TRANSACTION_PATHS = {
@@ -112,6 +119,15 @@ export const ACCOUNT_PATHS = {
   account: (accountId: string) => `/accounts/${accountId}`,
 } as const
 
+/** The pages of an investment account's positions; a list of them sits on the account's page. */
+export const POSITION_PATHS = {
+  /** The create page: the position editor with no position yet. */
+  new: (accountId: string) => `/accounts/${accountId}/positions/new`,
+  /** One position's editor. */
+  position: (accountId: string, positionId: string) =>
+    `/accounts/${accountId}/positions/${positionId}`,
+} as const
+
 /** Where the tags pages live. Tags are the SPA's: the website has no session. */
 export const TAG_PATHS = {
   /** A group's tags, each a link to its editor, and a delete in each row's menu. */
@@ -155,6 +171,15 @@ export const IMPORT_PATHS = {
 
 /** The API reference, a page of the product's website (`apps/mpa/routes/[[lang]]/docs/api.tsx`). */
 export const API_DOCS_PATH = "/docs/api"
+
+/**
+ * Whether the website's API reference has content. Pursekin documents its own token routes in
+ * `docs/token-api.md`, so the reference is always on, with the notes off too. It gates the page,
+ * the website's links to it and the token screens' link.
+ */
+export function apiDocsOn(_notes: boolean): boolean {
+  return true
+}
 
 /** The pages these screens link to. */
 export const SCREEN_PATHS = {
@@ -203,17 +228,9 @@ export const PROFILE_SECTIONS = [
 /** One section of the profile, the last part of its address. */
 export type ProfileSectionId = typeof PROFILE_SECTIONS[number]
 
-/**
- * The profile's sections the app shows: with the notes example off (`notes` false), no API tokens,
- * since the personal-token API serves the notes only and is not mounted then.
- */
-export function profileSections(notes = true): readonly ProfileSectionId[] {
-  return notes ? PROFILE_SECTIONS : PROFILE_SECTIONS.filter((id) => id !== `api-tokens`)
-}
-
-/** Whether `value` names a section of the profile the app shows, with the notes on or off. */
-export function isProfileSection(value: string, notes = true): value is ProfileSectionId {
-  return (profileSections(notes) as readonly string[]).includes(value)
+/** Whether `value` names a section of the profile. */
+export function isProfileSection(value: string): value is ProfileSectionId {
+  return (PROFILE_SECTIONS as readonly string[]).includes(value)
 }
 
 /** Where each section of the profile lives: `/profile/<section>`. */

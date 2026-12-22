@@ -1,7 +1,9 @@
 import type postgres from "postgres"
+import { allocate } from "@spy4x/platform/universal/money"
 import {
   assertCanWriteTransactions,
   assertEntryReferences,
+  checkEntryParts,
   deriveAmounts,
   type EntryRateLookup,
   type EntryReferences,
@@ -13,11 +15,16 @@ import {
   summarizeLedgerMonths,
   type Transaction,
   TRANSACTION_EVENTS,
+  TRANSACTION_LIST_MAX,
   type TransactionCreateInput,
   type TransactionDeleteInput,
   TransactionError,
   type TransactionFields,
   type TransactionKind,
+  type TransactionListFilters,
+  type TransactionListPage,
+  type TransactionListResult,
+  type TransactionPart,
   type TransactionRepository,
   type TransactionRestoreInput,
   type TransactionUpdateInput,
@@ -35,11 +42,42 @@ import { PostgresRateRepository } from "@server/money/postgres-rate-repository.t
 import type { GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
 import { countPlanTransactions } from "./plan-count.ts"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT columns come as decimal text, the date as text. */
-interface TransactionRow extends postgres.Row, Omit<Transaction, "accountAmount" | "amount"> {
+interface TransactionRow
+  extends postgres.Row, Omit<Transaction, "accountAmount" | "amount" | "parts"> {
   accountAmount: string
   amount: string
+  parts: { categoryId: string; amount: string; accountAmount: string }[]
+}
+
+/**
+ * Sets the parts of a split entry: replaces the stored ones with `parts`, signed like the
+ * entry's `amounts`, and shares the entry's account amount among them by their amounts, the
+ * largest remainder first, so the shares add up to it exactly. No parts removes the split.
+ */
+async function setTransactionParts(
+  transaction: postgres.TransactionSql,
+  entry: { groupId: string; id: string },
+  parts: readonly { categoryId: string; amount: number }[],
+  amounts: { amount: number; accountAmount: number },
+): Promise<void> {
+  await transaction`DELETE FROM transaction_parts WHERE transaction_id = ${entry.id}`
+  if (parts.length === 0) return
+  const sign = Math.sign(amounts.amount)
+  const shares = allocate(amounts.accountAmount, parts.map((part) => part.amount))
+  await transaction`
+    INSERT INTO transaction_parts (
+      transaction_id, group_id, position, category_id, amount, account_amount
+    )
+    SELECT ${entry.id}::uuid, ${entry.groupId}::uuid, position - 1, category_id, amount, account_amount
+    FROM unnest(
+      ${parts.map((part) => part.categoryId)}::uuid[],
+      ${parts.map((part) => String(sign * part.amount))}::bigint[],
+      ${shares.map(String)}::bigint[]
+    ) WITH ORDINALITY AS part(category_id, amount, account_amount, position)
+  `
 }
 
 /**
@@ -131,7 +169,11 @@ async function assertWriterNow(
 export class PostgresTransactionRepository implements TransactionRepository {
   private readonly rates: RateReader
 
-  constructor(private readonly sql: postgres.Sql, rates?: RateReader) {
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql, rates?: RateReader) {
+    this.sql = asPool(sql)
     this.rates = rates ?? new PostgresRateRepository(sql)
   }
 
@@ -143,6 +185,50 @@ export class PostgresTransactionRepository implements TransactionRepository {
       `
     )[0]
     return row ? toTransaction(row) : null
+  }
+
+  /**
+   * Reads one row more than the page holds, to know whether another page follows. The group and
+   * the live-only condition lead, so the read runs on `idx_transactions_group_date` (or, with an
+   * account, `idx_transactions_account_date`) and pages by `(date, id)` without an offset.
+   */
+  async list(
+    groupId: string,
+    filters: TransactionListFilters,
+    page: TransactionListPage,
+  ): Promise<TransactionListResult> {
+    const sql = this.sql
+    const limit = Math.max(1, Math.min(TRANSACTION_LIST_MAX, page.limit))
+    const { from, to, accountId, categoryId, kind } = filters
+    const rows = await sql<TransactionRow[]>`
+      SELECT ${this.columns()} FROM transactions
+      WHERE group_id = ${groupId}
+        AND deleted_at IS NULL
+        ${from !== undefined ? sql`AND date >= ${from}` : sql``}
+        ${to !== undefined ? sql`AND date <= ${to}` : sql``}
+        ${accountId !== undefined ? sql`AND account_id = ${accountId}` : sql``}
+        ${
+      categoryId !== undefined
+        ? sql`AND (category_id = ${categoryId} OR EXISTS (
+          SELECT 1 FROM transaction_parts
+          WHERE transaction_parts.transaction_id = transactions.id
+            AND transaction_parts.category_id = ${categoryId}
+        ))`
+        : sql``
+    }
+        ${kind !== undefined ? sql`AND kind = ${kind}` : sql``}
+        ${
+      page.after ? sql`AND (date, id) < (${page.after.date}::date, ${page.after.id}::uuid)` : sql``
+    }
+      ORDER BY date DESC, id DESC
+      LIMIT ${limit + 1}
+    `
+    const transactions = rows.slice(0, limit).map(toTransaction)
+    const last = transactions.at(-1)
+    return {
+      transactions,
+      nextPageKey: rows.length > limit && last ? { date: last.date, id: last.id } : null,
+    }
   }
 
   async listDeleted(groupId: string, limit: number): Promise<Transaction[]> {
@@ -251,10 +337,17 @@ export class PostgresTransactionRepository implements TransactionRepository {
     role: GroupRole,
     occurrence: { ruleId: string; date: string } | null,
   ): Promise<Transaction | null> {
-    const transaction = this.sql as postgres.TransactionSql
+    const transaction = this.sql as unknown as postgres.TransactionSql
     const references = await this.references(input)
     assertEntryReferences(input.kind, references)
-    const amounts = await deriveAmounts(input, references.account.currency, null, this.rate)
+    const amounts = await deriveAmounts(
+      input,
+      references.account.currency,
+      null,
+      this.rate,
+      input.convert ?? true,
+    )
+    const parts = await this.checkedParts(input, [])
     // The id is the primary key: another household's entry under it inserts nothing.
     const inserted = (
       await transaction<{ id: string }[]>`
@@ -276,6 +369,7 @@ export class PostgresTransactionRepository implements TransactionRepository {
     if (input.tagIds?.length) {
       await setTransactionTags(transaction, input.groupId, input.id, input.tagIds)
     }
+    if (parts.length) await setTransactionParts(transaction, input, parts, amounts)
     await this.assertRoom(input.groupId, input.allowance, role)
     return await this.stamp(transaction, input, actorId, TRANSACTION_EVENTS.created)
   }
@@ -297,12 +391,15 @@ export class PostgresTransactionRepository implements TransactionRepository {
       }
       const references = await repository.references(input)
       assertEntryReferences(input.kind, references)
+      const stored = toTransaction(current)
       const amounts = await deriveAmounts(
         input,
         references.account.currency,
-        toTransaction(current),
+        stored,
         repository.rate,
+        input.convert ?? true,
       )
+      const parts = await repository.checkedParts(input, stored.parts)
       await transaction`
         UPDATE transactions
         SET account_id = ${input.accountId}, category_id = ${input.categoryId},
@@ -316,6 +413,10 @@ export class PostgresTransactionRepository implements TransactionRepository {
       // Left out, the tags stay as they are; given, they replace the whole set.
       if (input.tagIds !== undefined) {
         await setTransactionTags(transaction, input.groupId, input.id, input.tagIds)
+      }
+      // A split is written again on every update: the account amount it shares may have changed.
+      if (parts.length || stored.parts.length) {
+        await setTransactionParts(transaction, input, parts, amounts)
       }
       return await repository.stamp(transaction, input, actorId, TRANSACTION_EVENTS.updated)
     })
@@ -381,7 +482,8 @@ export class PostgresTransactionRepository implements TransactionRepository {
    * The household's live entries from `from` to `to` as one {@link Ledger} in `currency`. The
    * database sums them per category, day and currency; {@link summarizeLedger} converts each sum
    * at its day's rate. An entry paid in `currency` counts its original amount, exact; any other
-   * counts what moved in its account, in the account's currency (R4).
+   * counts what moved in its account, in the account's currency (R4). A split entry counts each
+   * part in the part's own category, by the part's amount of the same kind.
    */
   async ledger(groupId: string, currency: string, from: string, to: string): Promise<Ledger> {
     const { rows, categories } = await this.ledgerRows(groupId, currency, from, to)
@@ -433,7 +535,10 @@ export class PostgresTransactionRepository implements TransactionRepository {
       : await this.rates.lookupRun(foreign, currency, from, to)
   }
 
-  /** The sums a ledger converts, per category, day and currency, and the household's categories. */
+  /**
+   * The sums a ledger converts, per category, day and currency, and the household's categories. A
+   * split entry has one row per part, in the part's category; any other entry has one row.
+   */
   private async ledgerRows(
     groupId: string,
     currency: string,
@@ -443,17 +548,21 @@ export class PostgresTransactionRepository implements TransactionRepository {
     const [rows, categories] = await Promise.all([
       this.sql<(Omit<LedgerRow, "amount"> & { amount: string })[]>`
         SELECT
-          transactions.category_id,
+          COALESCE(transaction_parts.category_id, transactions.category_id) AS category_id,
           CASE WHEN transactions.currency = ${currency} THEN transactions.currency
             ELSE accounts.currency END AS currency,
           to_char(transactions.date, 'YYYY-MM-DD') AS date,
           sum(
-            CASE WHEN transactions.currency = ${currency} THEN transactions.amount
-              ELSE transactions.account_amount END
+            CASE WHEN transactions.currency = ${currency}
+              THEN COALESCE(transaction_parts.amount, transactions.amount)
+              ELSE COALESCE(transaction_parts.account_amount, transactions.account_amount) END
           )::text AS amount
         FROM transactions
         INNER JOIN accounts
           ON accounts.id = transactions.account_id AND accounts.group_id = transactions.group_id
+        LEFT JOIN transaction_parts
+          ON transaction_parts.transaction_id = transactions.id
+          AND transaction_parts.group_id = transactions.group_id
         WHERE transactions.group_id = ${groupId} AND transactions.deleted_at IS NULL
           AND transactions.date BETWEEN ${from}::date AND ${to}::date
         GROUP BY 1, 2, 3
@@ -489,6 +598,20 @@ export class PostgresTransactionRepository implements TransactionRepository {
       `,
     ])
     return { account: account[0] ?? null, category: category[0] ?? null }
+  }
+
+  /** {@link checkEntryParts}, reading the categories' kinds inside the household. */
+  private checkedParts(
+    input: TransactionFields & { groupId: string },
+    stored: readonly TransactionPart[],
+  ) {
+    return checkEntryParts(input, stored, async (ids) =>
+      new Map(
+        (await this.sql<{ id: string; kind: number }[]>`
+          SELECT id, kind FROM categories
+          WHERE group_id = ${input.groupId} AND id IN ${this.sql(ids)}
+        `).map((row) => [row.id, row.kind]),
+      ))
   }
 
   /**
@@ -582,7 +705,19 @@ export class PostgresTransactionRepository implements TransactionRepository {
           WHERE transaction_id = transactions.id
         ),
         '{}'
-      ) AS tag_ids
+      ) AS tag_ids,
+      COALESCE(
+        (
+          SELECT json_agg(
+            json_build_object(
+              'categoryId', category_id,
+              'amount', amount::text,
+              'accountAmount', account_amount::text
+            ) ORDER BY position
+          ) FROM transaction_parts WHERE transaction_id = transactions.id
+        ),
+        '[]'
+      ) AS parts
     `
   }
 }
@@ -610,6 +745,11 @@ function toTransaction(row: TransactionRow): Transaction {
     memo: row.memo,
     date: row.date,
     tagIds: row.tagIds,
+    parts: row.parts.map((part) => ({
+      categoryId: part.categoryId,
+      amount: amountOf(part.amount),
+      accountAmount: amountOf(part.accountAmount),
+    })),
     version: row.version,
     changeSequence: row.changeSequence,
     createdByUserId: row.createdByUserId,

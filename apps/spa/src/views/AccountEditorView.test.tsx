@@ -12,6 +12,7 @@ import { AccountKind } from "@domain/accounts"
 import { GroupRole } from "@domain/groups"
 import { type AccountItem, accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
+import { positionsStore } from "../state/positions.ts"
 import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
 import { AccountEditorView, accountPageActions } from "./AccountEditorView.tsx"
@@ -130,6 +131,59 @@ describe("AccountEditorView", () => {
     await save()
 
     expect(toasts.list.value.map((toast) => toast.dataE2E)).toEqual(["account-saved"])
+  })
+
+  describe("positions", () => {
+    const broker: AccountItem = {
+      ...wallet,
+      id: "019a0000-0000-7000-8000-0000000000d2",
+      kind: AccountKind.INVESTMENT,
+      name: "Broker",
+    }
+    const realOpen = positionsStore.open
+    const shown = (e2e: string) => root!.querySelector(`[data-e2e=${e2e}]`) !== null
+
+    beforeEach(() => {
+      // The account's positions are read already, none yet.
+      positionsStore.open = () => Promise.resolve()
+      positionsStore.groupId.value = groupId
+      positionsStore.accountId.value = broker.id
+      accountsStore.accounts.value = [broker, wallet]
+    })
+
+    afterEach(() => {
+      positionsStore.open = realOpen
+      positionsStore.reset()
+    })
+
+    it("shows the positions below an investment account's editor", async () => {
+      await mount(broker.id)
+
+      expect(shown("positions")).toBe(true)
+      expect(shown("position-add-empty")).toBe(true)
+    })
+
+    it("shows no positions on any other kind of account", async () => {
+      await mount(wallet.id)
+
+      expect(shown("positions")).toBe(false)
+    })
+
+    it("shows no positions on the page that adds an account", async () => {
+      await mount(null)
+
+      expect(shown("positions")).toBe(false)
+    })
+
+    it("shows a viewer the positions but no way to add one", async () => {
+      groupsStore.groups.value = [{ ...groupsStore.groups.value[0], role: GroupRole.VIEWER }]
+      await mount(broker.id)
+
+      expect(shown("positions")).toBe(true)
+      expect(shown("positions-empty")).toBe(true)
+      expect(shown("position-add-empty")).toBe(false)
+      expect(shown("position-add")).toBe(false)
+    })
   })
 
   it("binds the Update value key only while online, like the page's own button", async () => {

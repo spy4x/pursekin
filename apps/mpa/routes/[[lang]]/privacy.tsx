@@ -139,6 +139,10 @@ export default define.page(function Privacy({ state }) {
           later. The time zone and language of the first device you signed in on are kept too.
         </li>
         <li>Your browser's push address, only if you allow notifications.</li>
+        <li>
+          Your weekly digest setting, only if you turn it on: the weekday, the hour and your time
+          zone. It is kept until you turn it off or delete your account.
+        </li>
       </ul>
       <h3 class={GROUP}>Your household</h3>
       <ul>
@@ -161,6 +165,11 @@ export default define.page(function Privacy({ state }) {
         <li>
           Savings goals: the name, the target, the amount saved so far, the currency, the target
           date and who added it. A deleted goal is kept until its household is deleted.
+        </li>
+        <li>
+          Investment positions: the ticker, the exchange, the quantity, the currency, the average
+          cost and who added it. A deleted position is kept until its account is removed for good or
+          its household is deleted.
         </li>
       </ul>
       <h3 class={GROUP}>Imports</h3>

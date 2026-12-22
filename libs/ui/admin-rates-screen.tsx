@@ -240,6 +240,7 @@ function RatesBody(
         </FactCard>
       </section>
       <CoinPrices coins={snapshot.coins} today={snapshot.days[0]?.date ?? ``} />
+      <SecurityPrices securities={snapshot.securities} />
       <RatesByDay snapshot={snapshot} />
     </>
   )
@@ -343,6 +344,94 @@ function CoinPrices(
       >
         {t.t(`AdminRates.coinsCredit`)}
       </a>
+    </FactCard>
+  )
+}
+
+/**
+ * Twelve Data's security prices: when the job last asked it, the newest close stored, the calls
+ * this month against the monthly limit, and the holdings whose last call failed, or a notice that
+ * security prices are off while no key is set.
+ */
+function SecurityPrices(
+  { securities }: { securities: AdminRatesSnapshot["securities"] },
+): JSX.Element {
+  const t = useAdminText()
+  const dates = useRateDates()
+  const { lastAttemptAt, latestDate, failed, failedTotal, calls } = securities
+  return (
+    <FactCard title={t.t(`AdminRates.securitiesTitle`)} dataE2E="admin-rates-securities">
+      {calls === null && (
+        <Notice tone="info" title={t.t(`AdminRates.securitiesOffTitle`)}>
+          {t.t(`AdminRates.securitiesOffText`)}
+        </Notice>
+      )}
+      {lastAttemptAt === null
+        ? <p class="text-sm text-muted">{t.t(`AdminRates.securitiesNone`)}</p>
+        : (
+          <FactList
+            class="-my-3"
+            facts={[
+              { label: t.t(`AdminRates.securitiesLastCall`), value: dates.at(lastAttemptAt) },
+              {
+                label: t.t(`AdminRates.securitiesLatestClose`),
+                value: latestDate === null
+                  ? t.t(`AdminRates.securitiesNoClose`)
+                  : dates.long(latestDate),
+              },
+            ]}
+          />
+        )}
+      {failed.length > 0 && (
+        <Notice tone="warning">
+          <span class="flex flex-col gap-1" data-e2e="admin-rates-securities-failed">
+            <span>{t.t(`AdminRates.securitiesFailed`)}</span>
+            <ul class="flex flex-col gap-1">
+              {failed.map((holding) => (
+                <li
+                  key={`${holding.ticker}:${holding.exchange}`}
+                  class="flex flex-wrap items-baseline gap-x-2"
+                >
+                  <span class="font-medium" translate={false}>
+                    {holding.exchange === ``
+                      ? holding.ticker
+                      : `${holding.ticker} · ${holding.exchange}`}
+                  </span>
+                  <span class="text-xs">
+                    {dates.at(holding.failedAt)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {failedTotal > failed.length && (
+              <span>
+                {t.t(`AdminRates.securitiesFailedMore`, { count: failedTotal - failed.length })}
+              </span>
+            )}
+          </span>
+        </Notice>
+      )}
+      {calls !== null && (
+        <>
+          <UsageMeter
+            used={calls.used}
+            limit={calls.cap}
+            label={t.t(`AdminRates.securitiesCalls`)}
+            format={(amount) => new Intl.NumberFormat(t.language).format(amount)}
+          />
+          {calls.used >= calls.cap
+            ? (
+              <Notice tone="warning">
+                {t.t(`AdminRates.securitiesCapped`, { date: dates.long(calls.resetsOn) })}
+              </Notice>
+            )
+            : (
+              <p class="text-xs text-muted">
+                {t.t(`AdminRates.securitiesCallsHint`, { date: dates.long(calls.resetsOn) })}
+              </p>
+            )}
+        </>
+      )}
     </FactCard>
   )
 }

@@ -102,6 +102,22 @@ export const COIN_PRICE_SOURCE = "coingecko"
  */
 export const COIN_PRICE_MONTHLY_CAP = 10_000
 
+/** Twelve Data, which prices the holdings: its id as the ts-libs client names itself. */
+export const SECURITY_PRICE_SOURCE = "twelvedata"
+
+/**
+ * The most calls the daily job makes to Twelve Data in one calendar month: the free key's 800
+ * credits a day for 30 days. One call prices one holding.
+ */
+export const SECURITY_PRICE_MONTHLY_CAP = 24_000
+
+/**
+ * The most Twelve Data calls one run of the daily job makes: the free key allows 8 a minute, and a
+ * job's claim lasts 60 seconds with no renewal, so the job cannot wait for the next minute. The
+ * holdings past it are asked on the next day's run, the oldest price first.
+ */
+export const SECURITY_PRICE_CALLS_PER_RUN = 8
+
 /**
  * Today's price of a listed coin: one coin buys `price` euros (a plain decimal string), as of
  * 00:00 UTC on `date`. Only the latest price is kept, never a history.
@@ -225,11 +241,44 @@ export const householdUpdateSettingsPayloadSchema = type({
 export const householdSettingsPayloadSchema = type({ ...groupIdField, "+": "reject" })
 
 /**
+ * How many days before a repeating expense falls due a member may ask to be reminded: on the day,
+ * or 1, 3 or 7 days ahead. No choice, `null`, is off.
+ */
+export type BillReminderDays = 0 | 1 | 3 | 7
+
+/** A member's bill reminder choice; off is `{ daysBefore: null, email: false }`. */
+export interface BillReminder {
+  daysBefore: BillReminderDays | null
+  /** Each reminder comes by e-mail too, besides the inbox and the push. */
+  email: boolean
+}
+
+/**
+ * The `household.setBillReminder` payload: the actor's own choice, never another member's. A
+ * missing `email` keeps the saved one, off on a new choice.
+ */
+export const householdSetBillReminderPayloadSchema = type({
+  ...groupIdField,
+  daysBefore: "0 | 1 | 3 | 7 | null",
+  "email?": "boolean",
+  "+": "reject",
+})
+
+/**
+ * The longest bill reminder unsubscribe token the API reads. A signed-payload token holding the
+ * largest user id is about 160 characters; the rest is headroom.
+ */
+export const BILL_REMINDER_TOKEN_MAX_LENGTH = 256
+
+/**
  * Validates a `household.*` payload. A currency is one of the ISO 4217 table in ts-libs; anything
  * else is refused with `HouseholdError("INVALID_REQUEST")`.
  */
 export function parseHouseholdRequest<
-  S extends typeof householdUpdateSettingsPayloadSchema | typeof householdSettingsPayloadSchema,
+  S extends
+    | typeof householdUpdateSettingsPayloadSchema
+    | typeof householdSettingsPayloadSchema
+    | typeof householdSetBillReminderPayloadSchema,
 >(schema: S, value: unknown): S["infer"] {
   const result = schema(value)
   if (result instanceof type.errors) {
@@ -294,6 +343,24 @@ export class HouseholdSettingsQuery
   __resultType?: HouseholdSettingsView
   constructor(public data: HouseholdSettingsPayload) {}
 }
+
+/** The actor's own bill reminder choice in a household; every member may change it. */
+export class HouseholdBillReminderQuery implements Query<HouseholdSettingsPayload, BillReminder> {
+  __resultType?: BillReminder
+  constructor(public data: HouseholdSettingsPayload) {}
+}
+
+export interface HouseholdSetBillReminderPayload extends HouseholdSettingsPayload {
+  daysBefore: BillReminderDays | null
+  /** `undefined` keeps the saved choice. */
+  email?: boolean
+}
+
+export class HouseholdSetBillReminderCommand
+  implements Command<HouseholdSetBillReminderPayload, BillReminder> {
+  __resultType?: BillReminder
+  constructor(public data: HouseholdSetBillReminderPayload) {}
+}
 // #endregion Commands and queries
 
 // #region Ports
@@ -318,6 +385,20 @@ export interface HouseholdSettingsRepository {
    * role below admin, and {@link HouseholdVersionConflictError} for a stale version.
    */
   update(input: HouseholdSettingsUpdateInput, actorId: number): Promise<HouseholdSettings>
+}
+
+/** Where each member's bill reminder choice is kept; no row is off. */
+export interface BillReminderRepository {
+  get(groupId: string, userId: number): Promise<BillReminder>
+  /**
+   * Saves the choice and answers it as saved; `daysBefore: null` removes it, e-mail too, and an
+   * `email` left out keeps the saved one. `null`, and nothing written, for a save by a non-member.
+   */
+  set(
+    groupId: string,
+    userId: number,
+    choice: { daysBefore: BillReminderDays | null; email?: boolean },
+  ): Promise<BillReminder | null>
 }
 
 /** The rates a settings view needs, without the fallback's. */
@@ -401,8 +482,8 @@ export function readHouseholdSettings(value: unknown): HouseholdSettings | null 
 /**
  * The admin's Exchange rates page (`GET /api/admin/rates`): the daily job's last run, each
  * source's last fetch, the main currencies in use with no rate on the latest rate day, the paid
- * fallback's calls this month, the last 7 days, and the coin prices. It names no household and
- * counts none.
+ * fallback's calls this month, the last 7 days, the coin prices and the security prices' job
+ * state. It names no household and counts none.
  */
 export interface AdminRatesSnapshot {
   /** The daily job's last finished run, or `null` before the first. */
@@ -423,6 +504,20 @@ export interface AdminRatesSnapshot {
   coins: {
     prices: { coin: string; price: string; date: string; fetchedAt: string }[]
     unpriced: string[]
+    calls: { used: number; cap: number; resetsOn: string } | null
+  }
+  /**
+   * Twelve Data's security prices, of the holdings a live position names: when the job last asked
+   * it (ISO 8601, `null` for never), the newest close stored (`YYYY-MM-DD`), the holdings whose
+   * last call failed with when (newest failure first, at most 20, `exchange` empty for none),
+   * how many there are in all, and the calls this month against the monthly cap, or `null` while
+   * security prices are off (no Twelve Data key is set).
+   */
+  securities: {
+    lastAttemptAt: string | null
+    latestDate: string | null
+    failed: { ticker: string; exchange: string; failedAt: string }[]
+    failedTotal: number
     calls: { used: number; cap: number; resetsOn: string } | null
   }
 }

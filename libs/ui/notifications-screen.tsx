@@ -6,14 +6,17 @@ import { EmptyState } from "@spy4x/preact-ui/empty-state"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { Stack } from "@spy4x/preact-ui/layout"
 import { followLinkClick } from "@spy4x/preact-ui/link"
+import { amountDecimals } from "@domain/money"
 import { type Notification, notificationMessage } from "@domain/notifications"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import type { Navigate } from "./progressive.tsx"
 import type { Formatters } from "@spy4x/time/format"
 import { useFormat, When } from "@spy4x/preact-ui/format"
 import { Rich } from "@spy4x/preact-ui/i18n"
+import { formatMoney } from "@spy4x/platform/universal/money"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { useAppText } from "./i18n.ts"
+import { type Message, messageText } from "./message.ts"
 
 /** One notification as the API sends it: the times are ISO timestamps, `readAt` is `null` unread. */
 export type NotificationRow =
@@ -39,7 +42,7 @@ export interface NotificationsScreenProps {
    * The error of the last read or write, such as an offline server: one of
    * {@link NOTIFICATION_MESSAGES}, or the API's own message.
    */
-  error: string | null
+  error: Message | null
   navigate?: Navigate
 }
 
@@ -50,8 +53,6 @@ export const NOTIFICATION_MESSAGES = {
   read: `NotificationsScreen.readFailed`,
   readAll: `NotificationsScreen.readAllFailed`,
 } as const
-
-const MESSAGE_KEYS: readonly string[] = Object.values(NOTIFICATION_MESSAGES)
 
 /**
  * One notification in the person's language: `You were invited to join «Family» as an editor.` The
@@ -65,12 +66,26 @@ export function notificationSentence(
 ): ComponentChildren {
   const message = notificationMessage({ kind, payload })
   if (message.group !== undefined) {
+    const { bill, budget } = message
+    const bdi = (text: ComponentChildren) => <bdi translate={false}>{text}</bdi>
+    const money = (amount: number, currency: string) =>
+      formatMoney(amount, currency, format.locale, { decimals: amountDecimals(currency) })
     return (
       <Rich
-        parts={t.parts(message.key, {
-          group: message.group ?? t.t(`NotificationsScreen.someGroup`),
-        })}
-        tags={{ group: (text) => <bdi translate={false}>{text}</bdi> }}
+        parts={t.parts(
+          message.key,
+          bill
+            ? {
+              group: message.group,
+              title: bill.title,
+              amount: money(bill.amount, bill.currency),
+              count: bill.days,
+            }
+            : budget
+            ? { group: message.group, amount: money(budget.amount, budget.currency) }
+            : { group: message.group },
+        )}
+        tags={{ group: bdi, title: bdi }}
       />
     )
   }
@@ -93,9 +108,7 @@ export function NotificationsScreen(props: NotificationsScreenProps): JSX.Elemen
   const readAllPressed = useRef(false)
   const anyUnread = props.unreadCount > 0
   const t = useAppText()
-  const error = props.error !== null && MESSAGE_KEYS.includes(props.error)
-    ? t.t(props.error)
-    : props.error
+  const error = messageText(t, props.error)
   useEffect(() => {
     if (anyUnread || !readAllPressed.current) return
     readAllPressed.current = false

@@ -22,10 +22,12 @@ export const KEPT_TABLES: readonly string[] = [
   `blog_channels`,
   `blog_post_shares`,
   `blog_share_results`,
-  // A post's video and Short, and an upload of one in progress: the website's, like its posts.
-  // Neither references `users` or `blog_upload_tokens`, which the wipe empties.
+  // A post's video and Short, an upload of one in progress, and where a video was sent: the
+  // website's, like its posts. None references `users` or `blog_upload_tokens`, which the wipe
+  // empties.
   `post_videos`,
   `post_video_uploads`,
+  `post_video_sends`,
   // The website's real contact channels.
   `contact_links`,
   // The website's sign-up is real: its subscribers, the replay guard of those who left and the send
@@ -106,9 +108,9 @@ export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
     await tx`
       DELETE FROM exchange_rates AS stored
       USING unnest(
-        ${tx.array(ecb.map((rate) => rate.base))}::text[],
-        ${tx.array(ecb.map((rate) => rate.quote))}::text[],
-        ${tx.array(ecb.map((rate) => String(rate.rate)))}::numeric[]
+        ${ecb.map((rate) => rate.base)}::text[],
+        ${ecb.map((rate) => rate.quote)}::text[],
+        ${ecb.map((rate) => String(rate.rate))}::numeric[]
       ) AS fixture (base, quote, rate)
       WHERE stored.source = ${RATE_SOURCES.ecb}
         AND stored.base = fixture.base

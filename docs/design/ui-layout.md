@@ -72,8 +72,8 @@ screens were redesigned against these rules in October 2026.
     ending with the selected group's "Activity", "All groups" and "New group". The bottom zone is
     the connection while it is not live, "Notifications" with its unread count, and the account:
     the avatar opening the library's `AccountMenu` (the name and address, which open the profile,
-    then Repeating entries, Tags, Notes, Keyboard shortcuts and Sign out; the theme is chosen on
-    the profile). The admin's menu keeps the theme. The skip link
+    then Repeating entries, Goals, Tags, Notes, Keyboard shortcuts and Sign out; the theme is
+    chosen on the profile). The admin's menu keeps the theme. The skip link
     jumps past the rail into `<main>`. The admin's rail has no switcher: its top holds only Search
     (Ctrl K), where the product's sits under the switcher, and its middle starts with Dashboard;
     a neutral "Admin" badge under the operator's avatar says where the operator is, and its tables
@@ -84,10 +84,11 @@ screens were redesigned against these rules in October 2026.
     household's list, and `t` opens a new transaction from any page. The groups list and the
     selected group's Activity open from the group switcher, in the rail and in the phone's sheet;
     Activity is left out when there is no selected group or the person may not read its log.
-    Budgets opens from the Overview's Budgets card ("Change limits or see other months"), `g b`
-    and the search palette. The profile opens from the account menu's name and address only.
-    Repeating entries, Tags and Notes live in the account menu, on their `g` keys and in the
-    search palette; Tags also in Notes' "More actions". Tags and Notes are left out when the
+    Budgets opens from the Overview's Budgets card ("Change limits or see other months", or under
+    envelopes "Assign money or see other months"), `g b` and the search palette. The profile opens
+    from the account menu's name and address only.
+    Repeating entries, Goals, Tags and Notes live in the account menu, on their `g` keys and in
+    the search palette; Tags also in Notes' "More actions". Tags and Notes are left out when the
     product turns the notes off (`SPA_NOTES=false`).
     Below `md` the rail becomes a tab bar; its last tab is "Account" ("Admin" in the admin), the
     avatar with the unread count, opening a sheet with Search, the groups, any destinations that
@@ -119,8 +120,8 @@ a width of their own.
   sideways on a phone (`overflow-x-auto`, `flex-nowrap`) rather than wrapping into many lines.
 - **Empty states:** `EmptyState` inside the section's own `Card`, never a dashed box beside solid
   cards: one sentence on what goes here and one primary action.
-- **Links inside rows** look like links (`text-accent underline-offset-2 hover:underline`), or the
-  whole row is the link.
+- **Links inside rows** take the link style of preact-components' `docs/design-language.md`
+  ("Colour, apart from the brand hue"), or the whole row is the link.
 - **Primary buttons** are `w-full sm:w-auto` and sit at the right of a form's footer from `sm`.
 
 ## Build

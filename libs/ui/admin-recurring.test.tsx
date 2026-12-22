@@ -74,7 +74,62 @@ const overview: AdminRecurringOverview = {
       lastChangeDate: `2026-10-31`,
     },
   ],
+  billReminders: {
+    counts: [
+      { daysBefore: 0, members: 1 },
+      { daysBefore: 1, members: 0 },
+      { daysBefore: 3, members: 1 },
+      { daysBefore: 7, members: 0 },
+    ],
+    members: [
+      {
+        groupId: home,
+        groupName: "Home",
+        member: { id: 7, name: "Ada Lovelace", email: "ada@example.com" },
+        daysBefore: 3,
+        email: true,
+        updatedDate: `2026-11-06`,
+      },
+      {
+        groupId: flat,
+        groupName: "Flat",
+        member: { id: 8, name: "", email: "bob@example.com" },
+        daysBefore: 0,
+        email: false,
+        updatedDate: `2026-11-01`,
+      },
+    ],
+  },
+  budgetMessages: {
+    total: 3,
+    members: [
+      {
+        groupId: home,
+        groupName: "Home",
+        member: { id: 7, name: "Ada Lovelace", email: "ada@example.com" },
+        hour: 21,
+        updatedDate: `2026-11-06`,
+      },
+      {
+        groupId: flat,
+        groupName: "Flat",
+        member: { id: 8, name: "", email: "bob@example.com" },
+        hour: 8,
+        updatedDate: `2026-11-01`,
+      },
+    ],
+  },
 }
+
+const NO_REMINDERS: AdminRecurringOverview["billReminders"] = {
+  counts: [0, 1, 3, 7].map((daysBefore) => ({
+    daysBefore: daysBefore as 0 | 1 | 3 | 7,
+    members: 0,
+  })),
+  members: [],
+}
+
+const NO_MESSAGES: AdminRecurringOverview["budgetMessages"] = { total: 0, members: [] }
 
 describe("AdminRecurringScreen", () => {
   it("shows the totals and each household's rules, made entries, paused count and day, linked to its page", async () => {
@@ -136,7 +191,15 @@ describe("AdminRecurringScreen", () => {
   it("shows an empty state instead of the list when no household has a rule", async () => {
     await mount(
       <AdminRecurringScreen
-        overview={{ households: 0, rules: 0, paused: 0, made: 0, topHouseholds: [] }}
+        overview={{
+          households: 0,
+          rules: 0,
+          paused: 0,
+          made: 0,
+          topHouseholds: [],
+          billReminders: NO_REMINDERS,
+          budgetMessages: NO_MESSAGES,
+        }}
         error={null}
         onRetry={() => {}}
       />,
@@ -145,6 +208,82 @@ describe("AdminRecurringScreen", () => {
     expect(text("[data-e2e=admin-recurring-empty]")).toContain("No repeating entries yet")
     expect(document.querySelector("[data-e2e=admin-recurring-stats]")).toBe(null)
     expect(document.querySelector("[data-e2e=admin-recurring-households]")).toBe(null)
+  })
+
+  it("shows the members' bill reminders: a count per choice, then each member's choice, household and day", async () => {
+    await mount(<AdminRecurringScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const counts = text("[data-e2e=admin-bill-reminders-counts]")
+    expect(counts).toContain("On the day1")
+    expect(counts).toContain("1 day before0")
+    expect(counts).toContain("3 days before1")
+    expect(counts).toContain("7 days before0")
+    const rows = [...document.querySelectorAll("[data-e2e=admin-bill-reminder-member]")]
+    // A member who set no name shows their address. The day is a calendar day, as it is stored.
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Ada Lovelace3 days beforeAlso by e-mailHomeChanged 6 Nov 2026",
+      "bob@example.comOn the dayFlatChanged 1 Nov 2026",
+    ])
+    expect(rows.map((row) => row.querySelector("a")?.getAttribute("href"))).toEqual([
+      `/groups/${home}`,
+      `/groups/${flat}`,
+    ])
+    expect(document.querySelector("[data-e2e=admin-bill-reminder-member] button")).toBe(null)
+  })
+
+  it("shows the Also by e-mail badge only for a member whose reminder e-mail is on", async () => {
+    await mount(<AdminRecurringScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    const [ada, bob] = [...document.querySelectorAll("[data-e2e=admin-bill-reminder-member]")]
+    expect(ada.textContent).toContain("Also by e-mail")
+    expect(bob.textContent).not.toContain("Also by e-mail")
+  })
+
+  it("says nobody turned on bill reminders, and still shows the section when no household has a rule", async () => {
+    await mount(
+      <AdminRecurringScreen
+        overview={{ ...overview, topHouseholds: [], billReminders: NO_REMINDERS }}
+        error={null}
+        onRetry={() => {}}
+      />,
+    )
+
+    expect(text("[data-e2e=admin-bill-reminders-empty]")).toContain(
+      "Nobody has turned on bill reminders",
+    )
+    expect(document.querySelector("[data-e2e=admin-bill-reminder-member]")).toBe(null)
+    expect(text("[data-e2e=admin-bill-reminders]")).toContain("Bill reminders")
+  })
+
+  it("shows the daily budget message: the total of members with it on, then each member's hour, household and day", async () => {
+    await mount(<AdminRecurringScreen overview={overview} error={null} onRetry={() => {}} />)
+
+    // The total counts every member, the two listed ones included. An hour is the household's
+    // wall clock, so the operator's own time zone (Los Angeles here) never shifts it.
+    expect(text("[data-e2e=admin-budget-messages-total]")).toContain("3 members have it on")
+    const rows = [...document.querySelectorAll("[data-e2e=admin-budget-message-member]")]
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Ada Lovelace\u206821:00\u2069HomeChanged 6 Nov 2026",
+      "bob@example.com\u206808:00\u2069FlatChanged 1 Nov 2026",
+    ])
+    expect(rows.map((row) => row.querySelector("a")?.getAttribute("href"))).toEqual([
+      `/groups/${home}`,
+      `/groups/${flat}`,
+    ])
+  })
+
+  it("says nobody turned on the daily budget message, with a total of 0 and no list", async () => {
+    await mount(
+      <AdminRecurringScreen
+        overview={{ ...overview, budgetMessages: NO_MESSAGES }}
+        error={null}
+        onRetry={() => {}}
+      />,
+    )
+
+    expect(text("[data-e2e=admin-budget-messages-empty]")).toContain("Nobody has")
+    expect(document.querySelector("[data-e2e=admin-budget-message-member]")).toBe(null)
+    expect(document.querySelector("[data-e2e=admin-budget-messages-total]")).toBe(null)
   })
 
   it("says it is loading until the counts arrive, and offers a retry when they fail", async () => {

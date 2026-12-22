@@ -17,10 +17,10 @@ import zhCn from "../../i18n/site/zh-CN.ts"
 const PAGES = [
   {
     language: `en`,
-    path: `/pricing`,
-    english: `/pricing`,
+    path: `/features`,
+    english: `/features`,
     dir: `ltr`,
-    heading: en[`PricingHero.title`],
+    heading: en[`FeaturesHero.title`],
   },
   {
     language: `ru`,
@@ -32,10 +32,10 @@ const PAGES = [
   { language: `es`, path: `/es`, english: `/`, dir: `ltr`, heading: es[`HomeHero.title`] },
   {
     language: `de`,
-    path: `/de/pricing`,
-    english: `/pricing`,
+    path: `/de/features`,
+    english: `/features`,
     dir: `ltr`,
-    heading: de[`PricingHero.title`],
+    heading: de[`FeaturesHero.title`],
   },
   { language: `pt-BR`, path: `/pt-BR`, english: `/`, dir: `ltr`, heading: ptBr[`HomeHero.title`] },
   {
@@ -48,10 +48,10 @@ const PAGES = [
   { language: `fr`, path: `/fr`, english: `/`, dir: `ltr`, heading: fr[`HomeHero.title`] },
   {
     language: `ja`,
-    path: `/ja/pricing`,
-    english: `/pricing`,
+    path: `/ja/features`,
+    english: `/features`,
     dir: `ltr`,
-    heading: ja[`PricingHero.title`],
+    heading: ja[`FeaturesHero.title`],
   },
   {
     language: `zh-CN`,

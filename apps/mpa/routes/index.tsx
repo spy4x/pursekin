@@ -6,7 +6,6 @@ import {
   IconCheck,
   IconCloudArrowUp,
   IconGitHub,
-  IconMinus,
   IconServer,
 } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
@@ -46,13 +45,13 @@ export function homeHead(t: Translator<string>): { title: string; description: s
 }
 
 /** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-11-16`
+export const HOME_UPDATED = `2026-12-15`
 
 /**
  * The day the rebuild's status (the hero's line and the "Where the rebuild stands" card) was last
  * checked against the issues. Change it whenever an item moves.
  */
-export const STATUS_UPDATED = `2026-11-16`
+export const STATUS_UPDATED = `2026-12-20`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead(siteEnglishText())
@@ -76,18 +75,21 @@ const WORKS_TODAY = [
   `HomeStatus.transactions`,
   `HomeStatus.transfers`,
   `HomeStatus.budgets`,
+  `HomeStatus.goals`,
+  `HomeStatus.import`,
+  `HomeStatus.splits`,
+  `HomeStatus.tags`,
+  `HomeStatus.positions`,
+  `HomeStatus.telegram`,
+  `HomeStatus.apiTokens`,
   `HomeStatus.recurring`,
+  `HomeStatus.month`,
   `HomeStatus.signIn`,
   `HomeStatus.groups`,
   `HomeStatus.realtime`,
   `HomeStatus.export`,
   `HomeStatus.languages`,
   `HomeStatus.selfHost`,
-] as const
-
-/** What is being built now, each with the issue that tracks it. */
-const BUILDING_NOW = [
-  { key: `HomeStatus.month`, issue: 99 },
 ] as const
 
 /** Who Pursekin is for, by catalog key. */
@@ -193,7 +195,7 @@ function HeroActions({ newsletter }: { newsletter: boolean }): JSX.Element {
   )
 }
 
-/** "Where the rebuild stands": what works, what is being built with its issue, and the plan. */
+/** "Where the rebuild stands": what works today, and the plan for what comes later. */
 function StatusCard(): JSX.Element {
   const { t, rich } = useSite()
   return (
@@ -213,22 +215,6 @@ function StatusCard(): JSX.Element {
           <li key={item} class="flex items-start gap-2">
             <IconCheck class="mt-1 size-4 shrink-0 text-primary" />
             <span class="text-pretty">{t.t(item)}</span>
-          </li>
-        ))}
-      </ul>
-      <h3 class="mt-4 text-sm font-semibold">
-        <StatusMark status="wip" label={t.t(`HomeStatus.building`)} />
-      </h3>
-      <ul class="mt-3 flex flex-col gap-2 text-sm">
-        {BUILDING_NOW.map(({ key, issue }) => (
-          <li key={key} class="flex items-start gap-2">
-            <IconMinus class="mt-1 size-4 shrink-0 text-muted" />
-            <span class="flex flex-wrap gap-x-2 text-pretty">
-              {t.t(key)}
-              <a href={`${REPOSITORY_URL}/issues/${issue}`} class="text-primary underline">
-                {t.t(`FeatureSection.issue`, { number: issue })}
-              </a>
-            </span>
           </li>
         ))}
       </ul>
@@ -261,7 +247,7 @@ function Hero({ newsletter }: { newsletter: boolean }): JSX.Element {
               class="flex items-start gap-2 text-sm text-muted text-pretty"
               data-e2e="home-status-line"
             >
-              <StatusMark status="wip" label="" class="mt-1" />
+              <StatusMark status="ready" label="" class="mt-1" />
               <span>
                 {rich(`HomeHero.status`, {
                   status: (text) => <a href="#status" class={TEXT_LINK}>{text}</a>,
@@ -344,7 +330,8 @@ function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
   )
 }
 
-function Newsletter(): JSX.Element {
+/** `ticket` is the page view's `State.formTicket`: the API mails only for a form that carries one. */
+function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <Band tone="alt" id="newsletter" labelledBy="newsletter-title" width="3xl">
@@ -363,6 +350,7 @@ function Newsletter(): JSX.Element {
         >
           {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
           <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
+          {ticket && <input type="hidden" name="ticket" value={ticket} />}
           <label for="home-email" class="text-sm font-medium">{t.t(`NewsletterForm.email`)}</label>
           <div class="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -435,7 +423,7 @@ export default define.page(function Home({ state }) {
       <Who />
       <Ways newsletter={newsletter} />
       <Questions />
-      {newsletter && <Newsletter />}
+      {newsletter && <Newsletter ticket={state.formTicket} />}
     </SiteFrame>
   )
 })

@@ -196,13 +196,26 @@ function element(html: string, tag: string): string | undefined {
   return html.match(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`))?.[0]
 }
 
+/** The home page's status card, which ends with its one paragraph, the plan's line. */
+function statusCard(html: string): string {
+  const start = html.indexOf(`data-e2e="home-status"`)
+  return html.slice(start, html.indexOf(`</p>`, start))
+}
+
+/** The status card's "Works today" list: from its heading to the end of its list. */
+function worksToday(html: string): string {
+  const card = statusCard(html)
+  const start = card.indexOf(`Works today`)
+  return card.slice(start, card.indexOf(`</ul>`, start))
+}
+
 /** The home hero's buttons in order: each one's `data-e2e`, address and look (`Button`'s fill). */
 function heroActions(html: string): [string, string | undefined, string][] {
   return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|notify|github))"[^>]*>/g)]
     .map(([tag, name]) => {
-      const look = tag.includes(`bg-accent-900`)
+      const look = tag.includes(`bg-primary-fill`)
         ? `primary`
-        : tag.includes(`border-control`)
+        : tag.includes(`border-button`)
         ? `outline`
         : `other`
       return [name, hrefOf(tag), look]
@@ -533,7 +546,7 @@ describe("the public website", () => {
     expect((await page("/")).html).toContain(`Categories with one level of subcategories`)
   })
 
-  it("lists transactions on /features as built, right after categories, and no longer calls them unbuilt", async () => {
+  it("lists transactions on /features as built, right after categories, and calls neither them nor the monthly overview unbuilt", async () => {
     const { html } = await page("/features")
 
     expect(html.indexOf(`<section id="transactions"`)).toBeGreaterThan(
@@ -546,44 +559,34 @@ describe("the public website", () => {
     expect(html).toContain(`/tree/main/libs/domain/transactions"`)
     expect(html).not.toContain(`Transactions are not built yet`)
     expect(html).not.toContain(`Transfers are not built yet`)
-    expect(html).toContain(`The monthly overview is not built yet`)
+    expect(html).not.toContain(`The monthly overview is not built yet`)
     expect(html).toContain(`transactions, transfers between accounts and monthly budgets`)
   })
 
-  it("lists transactions on the home page's Works today, not under Building now", async () => {
+  it("lists transactions on the home page's Works today, without an issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const building = card.indexOf(`Building now`)
-    const transactions = card.indexOf(`Income and expenses, with the original amount kept`)
 
-    expect(transactions).toBeGreaterThan(card.indexOf(`Works today`))
-    expect(transactions).toBeLessThan(building)
-    expect(card.indexOf(`Income and expenses`, building)).toBe(-1)
-    expect(card).not.toContain(`/issues/96"`)
+    expect(worksToday(html)).toContain(`Income and expenses, with the original amount kept`)
+    expect(statusCard(html)).not.toContain(`/issues/96"`)
   })
 
-  it("lists transfers on the home page's Works today, not under Building now", async () => {
+  it("lists transfers on the home page's Works today, without an issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const building = card.indexOf(`Building now`)
-    const transfers = card.indexOf(
+
+    expect(worksToday(html)).toContain(
       `Transfers between your own accounts, across currencies, with both amounts kept`,
     )
-
-    expect(transfers).toBeGreaterThan(card.indexOf(`Works today`))
-    expect(transfers).toBeLessThan(building)
-    expect(card).not.toContain(`/issues/97"`)
+    expect(statusCard(html)).not.toContain(`/issues/97"`)
   })
 
-  it("says under Building now that the overview shows each account's balance and the household total", async () => {
+  it("lists the month overview on the home page's Works today, with no Building now list or issue link", async () => {
     const { html } = await page("/")
-    const card = html.slice(html.indexOf(`data-e2e="home-status"`))
-    const line = card.indexOf(
+
+    expect(worksToday(html)).toContain(
       `This month's money and each account's balance at a glance, with the household total in one currency`,
     )
-
-    expect(line).toBeGreaterThan(card.indexOf(`Building now`))
-    expect(card.indexOf(`/issues/99"`)).toBeGreaterThan(line)
+    expect(statusCard(html)).not.toContain(`Building now`)
+    expect(statusCard(html)).not.toContain(`/issues/99"`)
   })
 
   it("lists budgets on /features as built, right after transactions, and on the home page's Works today, not under Later", async () => {
@@ -614,8 +617,7 @@ describe("the public website", () => {
     expect(html).toContain(`Rent, salary and subscriptions that add themselves`)
     expect(html).toContain(`/tree/main/libs/domain/recurring"`)
     const home = (await page("/")).html
-    const card = home.slice(home.indexOf(`data-e2e="home-status"`), home.indexOf(`Building now`))
-    expect(card).toContain(`Repeating entries for rent, salary and subscriptions`)
+    expect(worksToday(home)).toContain(`Repeating entries for rent, salary and subscriptions`)
   })
 
   it("lists passkeys on /features as built, not under Not built yet", async () => {
@@ -757,13 +759,27 @@ describe("the public website", () => {
     expect(await response.text()).toContain("prefers-color-scheme")
   })
 
-  it("links the Household card to the app's sign-up and the Self-host card to GitHub, each named for Umami", async () => {
-    const { html } = await page("/pricing")
+  it("links the Household card to the newsletter in the page's language, never to the app's closed sign-up, and the Self-host card to GitHub, each named for Umami", async () => {
+    const links = [["/pricing", "/subscribe"], ["/de/pricing", "/de/subscribe"]]
+    for (const [path, subscribePath] of links) {
+      const { html } = await page(path)
 
-    const signUp = html.match(/<a[^>]*data-e2e="pricing-signup"[^>]*>/)?.[0]
-    expect(hrefOf(signUp)).toBe(`${spa}/sign-up`)
-    expect(signUp).toContain(`data-umami-event="signup"`)
-    expect(signUp).toContain(`data-umami-event-from="pricing"`)
+      const notify = html.match(/<a[^>]*data-e2e="pricing-notify"[^>]*>/)?.[0]
+      expect(hrefOf(notify), path).toBe(subscribePath)
+      expect(notify, path).toContain(`data-umami-event="notify"`)
+      expect(notify, path).toContain(`data-umami-event-from="pricing"`)
+      expect(html, path).not.toContain(`href="${spa}/sign-up"`)
+    }
+    const closed = await page("/pricing")
+    expect(closed.html).toMatch(
+      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>The cloud is not open yet\./,
+    )
+    const closedDe = await page("/de/pricing")
+    const note = closedDe.html.match(
+      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>[\s\S]*?<\/p>/,
+    )?.[0]
+    expect(hrefOf(note?.match(/<a[^>]*>/)?.[0])).toBe("/de/subscribe")
+    const { html } = closed
     const github = html.match(/<a[^>]*data-e2e="pricing-github"[^>]*>/)?.[0]
     expect(hrefOf(github)).toBe(REPOSITORY_URL)
     expect(github).toContain(`data-umami-event="github"`)
@@ -852,27 +868,29 @@ describe("the public website", () => {
     expect(html).toMatch(/<a href="\/docs\/api"[^>]*><span[^>]*>API reference<\/span>/)
   })
 
-  it("answers the API reference with the site's 404 in every language while the notes are off", async () => {
-    expect((await page("/de/docs/api")).status).toBe(200)
+  it("answers the API reference in every language with the notes off, with no notes route in it", async () => {
     for (const path of ["/docs/api", "/de/docs/api"]) {
       const { status, html } = await page(path, withoutNotes)
 
-      expect(status, path).toBe(404)
-      expect(html, path).not.toContain(`<h2 id="quick-start">`)
-      expect(html, path).toContain(`<footer`)
+      expect(status, path).toBe(200)
+      expect(html, path).toContain(`<h2 id="quick-start">`)
+      expect(html, path).toContain(`<h2 id="list-entries"`)
+      expect(html, path).not.toContain(`<h2 id="list-notes"`)
+      expect(html, path).not.toContain(`<h2 id="search-notes"`)
     }
   })
 
-  it("links the API reference from no footer and no docs card while the notes are off", async () => {
-    for (const path of ["/", "/pricing", "/docs", "/de/docs/backups"]) {
+  it("links the API reference from the footer and the docs card with the notes off", async () => {
+    for (const path of ["/", "/docs"]) {
       const { status, html } = await page(path, withoutNotes)
 
       expect(status, path).toBe(200)
-      expect(html, path).toMatch(/href="(?:\/de)?\/docs"/)
-      expect(html, path).not.toMatch(/href="(?:\/[a-z]{2})?\/docs\/api[#"]/)
+      expect(html, path).toMatch(/href="\/docs\/api[#"]/)
     }
     const { html } = await page("/docs", withoutNotes)
-    expect(html).not.toContain(`API reference`)
+    expect(html).toContain(`API reference`)
+    expect(html).toContain(`entries and transfers endpoints`)
+    expect(html).not.toContain(`notes endpoints`)
   })
 
   it("draws a guide with its trail, its TechArticle and its links pointed at the website", async () => {
@@ -1002,14 +1020,12 @@ describe("the public website", () => {
     )
   })
 
-  it("leaves the API reference out of the sitemap while the notes are off", async () => {
+  it("lists the API reference in the sitemap with the notes off", async () => {
     const response = await withoutNotes(new Request(`${site}/sitemap.xml`), info)
 
     const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
     expect(locs).toEqual(
-      everyLanguage(SITE_PAGES.filter(({ path }) => path !== "/docs/api")).map((path) =>
-        `${site}${path}`
-      ),
+      everyLanguage(SITE_PAGES).map((path) => `${site}${path}`),
     )
   })
 
@@ -1017,6 +1033,16 @@ describe("the public website", () => {
     const { html } = await page("/unsubscribe")
 
     expect(html).toContain(`<meta name="robots" content="noindex, nofollow"`)
+  })
+
+  it("keeps the pricing page out of search results in every language, with no language alternates", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const path = localePath(language, `/pricing`)
+      const { html } = await page(path)
+
+      expect(html, path).toContain(`<meta name="robots" content="noindex, nofollow"`)
+      expect(html, path).not.toContain(`rel="alternate" hreflang=`)
+    }
   })
 
   it("points robots.txt at the sitemap on the website's own origin", async () => {
@@ -1092,23 +1118,23 @@ describe("the public website", () => {
 
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-11-16T00:00:00.000Z")
-    expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
+    expect(lastmods["/ar"]).toBe("2026-12-15T00:00:00.000Z")
+    expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/es/alternatives/maybe-finance-alternative"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/zenmoney-alternative"]).toBe("2026-12-11T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/coinkeeper-alternative"]).toBe("2026-12-11T00:00:00.000Z")
     expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)
     const english = Object.fromEntries(
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
     )
     expect(english).toEqual({
-      "/": "2026-11-16T00:00:00.000Z",
-      "/features": "2026-12-05T00:00:00.000Z",
+      "/": "2026-12-15T00:00:00.000Z",
+      "/features": "2026-12-15T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
@@ -1122,7 +1148,7 @@ describe("the public website", () => {
           `${checked}T00:00:00.000Z`,
         ]),
       ),
-      "/docs/api": "2026-10-23T00:00:00.000Z",
+      "/docs/api": "2026-12-16T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
       "/docs": "2026-11-01T00:00:00.000Z",
@@ -1174,6 +1200,8 @@ describe("the public website", () => {
         `Every transfer between your accounts: the two accounts, the amount sent and the amount`,
         `Categories, monthly budgets and recurring transactions`,
         `Savings goals: the name, the target, the amount saved so far, the currency, the target`,
+        `Investment positions: the ticker, the exchange, the quantity, the currency, the average`,
+        `A deleted position is kept until its account is removed for good or its household`,
         `A bank statement you upload, until its import is saved or fails`,
         `your Telegram account&#39;s id`,
         `Stripe&#39;s customer and subscription numbers`,
@@ -1374,7 +1402,7 @@ describe("the public website", () => {
 
     expect(html).not.toContain("page-hero-meta")
     expect(linkText(status ?? "")).toBe(
-      `Being rebuilt in public, not ready to use yet. Updated ${
+      `Live and ready to use: sign-up is by invite, and self-hosting is open. Updated ${
         new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" })
           .format(new Date(`${STATUS_UPDATED}T00:00:00Z`))
       }. Where it stands`,
@@ -1474,10 +1502,10 @@ describe("the public website", () => {
     expect(text).toContain(`${site}/terms)`)
   })
 
-  it("leaves the API reference out of llms.txt while the notes are off", async () => {
+  it("lists the API reference in llms.txt with the notes off", async () => {
     const text = await (await withoutNotes(new Request(`${site}/llms.txt`), info)).text()
 
-    expect(text).not.toContain(`${site}/docs/api)`)
+    expect(text).toContain(`${site}/docs/api)`)
     expect(text).toContain(`${site}/docs/self-host)`)
     expect(text).toContain(`${site}/terms)`)
   })
