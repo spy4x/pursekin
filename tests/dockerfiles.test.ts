@@ -31,6 +31,7 @@
 
 import { namesRegistry } from "./image-registry.ts"
 import { expect } from "@std/expect"
+import { parse } from "@std/jsonc"
 import { fromFileUrl } from "@std/path"
 
 const ROOT = fromFileUrl(new URL("../", import.meta.url))
@@ -633,4 +634,13 @@ Deno.test("the search for Dockerfiles stays out of git's folder, installed packa
     false,
     false,
   ])
+})
+
+Deno.test("server:build bundles the PDF worker beside the worker, under the name the PDF read asks for", async () => {
+  const { tasks } = parse(await read(`deno.jsonc`)) as {
+    tasks: Record<string, { command: string }>
+  }
+  expect(tasks[`server:build`].command.split(` && `)).toContain(
+    `deno bundle --platform deno -o dist/server/pdf-worker.js apps/worker/pdf-worker.ts`,
+  )
 })

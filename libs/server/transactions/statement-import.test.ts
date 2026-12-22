@@ -20,6 +20,7 @@ import {
   assertColumnsAsked,
   columnMapping,
   MAP_COLUMNS,
+  pdfWorker,
   statementFormat,
 } from "./statement-file.ts"
 
@@ -364,7 +365,7 @@ Deno.test("statement read: a scanned, password-protected, broken or too large PD
       [encode(`%PDF-1.7\nnot a PDF body`), `The file is not a valid PDF statement.`],
       [
         tooLarge,
-        `This PDF has too many pages or too much text. Split it into smaller files, or download ` +
+        `This PDF has too many pages or too much on them. Split it into smaller files, or download ` +
         `a CSV from your bank.`,
       ],
     ] as const
@@ -375,11 +376,17 @@ Deno.test("statement read: a scanned, password-protected, broken or too large PD
   }
 })
 
-// The database hands the job a Node Buffer, which pdf.js refuses.
-Deno.test("statement read: a PDF held as a Node Buffer reads", async () => {
+// The database hands the job a Node Buffer, which pdf.js refuses; only a worker's copy hides that.
+Deno.test("statement read: on a runtime without Worker, a PDF held as a Node Buffer still reads", async () => {
   const bytes = Buffer.from(await statementFile(`statement.pdf`))
-  const { result } = await readPdf(bytes, [PDF_FORMAT])
-  expect(result).toMatchObject({ ok: true, value: { rows: PDF_ROWS } })
+  const { Worker } = globalThis
+  Object.assign(globalThis, { Worker: undefined })
+  try {
+    const { result } = await readPdf(bytes, [PDF_FORMAT])
+    expect(result).toMatchObject({ ok: true, value: { rows: PDF_ROWS } })
+  } finally {
+    Object.assign(globalThis, { Worker })
+  }
 })
 
 Deno.test("statement read: a file of more rows than the kind takes is refused before its rows are kept", async () => {
@@ -603,4 +610,18 @@ Deno.test("statement answer: a column past the asked header is refused, unless t
   const columns = { ...columnMapping(ANSWER)!, balance: 3 }
   await assertColumnsAsked(tx, CONTEXT.groupId, { ...columns, delimiter: `;` })
   await expect(assertColumnsAsked(tx, CONTEXT.groupId, columns)).rejects.toBeInstanceOf(ImportError)
+})
+
+Deno.test("statement read: run from source, the PDF read passes no worker, so the library starts its own", () => {
+  expect(pdfWorker(`file:///app/libs/server/transactions/statement-file.ts`, true)).toBe(undefined)
+})
+
+Deno.test("statement read: run from the server bundle, the PDF read starts the worker bundled beside it", () => {
+  expect(pdfWorker(`file:///app/dist/server/worker.js`, true)?.href).toBe(
+    `file:///app/dist/server/pdf-worker.js`,
+  )
+})
+
+Deno.test("statement read: run from the bundle on a runtime without Worker, the PDF read passes no worker, so it is not refused as broken", () => {
+  expect(pdfWorker(`file:///app/dist/server/worker.js`, false)).toBe(undefined)
 })

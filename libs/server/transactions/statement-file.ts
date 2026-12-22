@@ -196,17 +196,27 @@ const PDF_REFUSALS: Record<PdfRefusalCode, string> = {
   "no-text-layer": NO_TEXT_LAYER_MESSAGE,
   encrypted: `This PDF is protected by a password. Download it again without one, or download a ` +
     `CSV from your bank.`,
-  "too-large": `This PDF has too many pages or too much text. Split it into smaller files, or ` +
+  "too-large": `This PDF has too many pages or too much on them. Split it into smaller files, or ` +
     `download a CSV from your bank.`,
   malformed: `The file is not a valid PDF statement.`,
 }
 
 /**
- * Reads a PDF statement: its text lines, within the kind's `maxBytes` and the library's page and
- * text limits, then the household's saved formats with a `pdf` layout, newest first, at most
- * {@link PDF_FORMATS_TRIED}, each in the import account's currency; the first whose read has rows
- * and does not fail the balance check wins. A format that no longer validates is skipped. Only the
- * import's own household's formats are looked at. No format reads it → refused in words.
+ * The worker the PDF read names to the library, `moduleUrl` being this file's URL. Run from source
+ * it names none: the library starts its own beside its `pdf.ts`. In the server bundle
+ * `server:build` writes `pdf-worker.js` beside it, which only a runtime with `Worker` gets: named
+ * on Node, which has none, the library would refuse every PDF.
+ */
+export function pdfWorker(moduleUrl: string, hasWorker: boolean): URL | undefined {
+  return hasWorker && !moduleUrl.endsWith(`.ts`) ? new URL(`./pdf-worker.js`, moduleUrl) : undefined
+}
+
+/**
+ * Reads a PDF statement: its text lines, within the kind's `maxBytes` and the library's page,
+ * text and time limits, then the household's saved formats with a `pdf` layout, newest first, at
+ * most {@link PDF_FORMATS_TRIED}, each in the import account's currency; the first whose read has
+ * rows and does not fail the balance check wins. A format that no longer validates is skipped.
+ * Only the import's own household's formats are looked at. No format reads it → refused in words.
  */
 async function readPdf(
   bytes: Uint8Array,
@@ -217,6 +227,7 @@ async function readPdf(
   // A plain copy: the database hands over a Node Buffer, which pdf.js refuses outside a worker.
   const pages = await extractPdfLines(new Uint8Array(bytes), {
     maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
+    worker: pdfWorker(import.meta.url, typeof Worker === `function`),
   })
   if (!pages.ok) return err(PDF_REFUSALS[pages.error.code])
   const saved = await context.tx<{ profile: unknown }[]>`

@@ -1,7 +1,7 @@
 # The API, the worker and the migration on Bun, for a product that sets APP_RUNTIME=bun: the
 # Bun counterpart of apps/api/dockerfile (infra/compose/compose.runtime-bun.yml, docs/apps.md).
 #
-# Deno bundles the four entry points at build time (`deno task server:build`, into dist/server),
+# Deno bundles the five entry points at build time (`deno task server:build`, into dist/server),
 # and the final image holds Bun, the bundles, the migrations and the `vips` command line the worker
 # processes images with. npm packages are inside the bundles; the image installs none.
 # Self-contained, so CI builds it with no base image from a registry. Images pinned by digest.
