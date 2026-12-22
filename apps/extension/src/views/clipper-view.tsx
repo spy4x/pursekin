@@ -535,7 +535,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
       <ClipperSummary
         pending={drafts.filter((draft) => draft.status === `pending`).length}
         refused={refused.length}
-        onSeeWhy={() => {
+        onSeeWhy={phase.at === `loading` ? undefined : () => {
           const heading = document.getElementById(`clipper-refused`)!
           heading.focus()
           heading.scrollIntoView({ block: `start` })

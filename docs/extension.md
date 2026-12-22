@@ -77,13 +77,13 @@ and then sent. The token is never written there.
   and the top of the popup says how many wait. A draft sent twice is added once, by its id and key.
 - **What keeps it waiting.** No answer, a server error, a rate limit, a success answer that does not
   name the entry sent, or a refusal of the connection (a revoked or read-only token, a lost role, a
-  household that is gone). A server error on the same draft three times in one opening counts as
-  refused.
+  household that is gone). An error the API itself reports on the same draft three times in one
+  opening counts as refused; an error page from a proxy in front of it counts as no answer.
 - **A refused draft** (an archived account, a plan limit) is counted at the top of the popup, where
   _See why_ goes to the _Not added_ list at the bottom. The list gives the reason, with Edit, which
   puts the draft back in the form, and Delete, which asks first. Both wait while a Save runs. A
-  refused draft does not hold back the drafts after it. With it the device stores the server's
-  reason code, status and field codes, never the server's own error text.
+  refused draft does not hold back the drafts after it. With it the device stores
+  which known reason or field rule refused it, never the server's own error text.
 - **Disconnect with drafts on the device** asks. _Keep them_ leaves them, to be sent after the same
   household is connected again. _Delete them_ removes the queue, for a shared computer. It asks the
   same when the queue cannot be read, and says so. An expired token is replaced this way:

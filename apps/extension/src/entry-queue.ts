@@ -15,7 +15,7 @@ import {
   type SendFailure,
 } from "@spy4x/realtime/outbox"
 import { createIndexedDbOutboxStore } from "@spy4x/realtime/outbox-indexeddb"
-import { type ErrorAnswer, known, type Message } from "@ui/message.ts"
+import { type ErrorAnswer, fieldMessage, known, type Message } from "@ui/message.ts"
 import type { TransactionEditorValue } from "@ui/transaction-editor-screen.tsx"
 import { ApiFailure, type Connection, type EntryFields, tokenApi } from "./api.ts"
 
@@ -73,21 +73,16 @@ function refusal(failure: ApiFailure): Message {
 
 /**
  * What a later refusal leaves on the device: enough to translate it, never the server's own text.
- * One the catalog cannot name gets the general sentence.
+ * Only a rule's numbers are kept. One the catalog cannot name gets the general sentence.
  */
 function stored({ reason, status, fields }: ErrorAnswer): Message {
-  const codes = Object.entries(fields ?? {})
-  if (!codes.length && !known(`Reason.${reason}`)) return `Code.bad_request`
-  return {
-    error: {
-      message: ``,
-      reason,
-      status,
-      fields: Object.fromEntries(
-        codes.map(([path, { code, values }]) => [path, { code, values }]),
-      ),
-    },
+  const [first] = Object.values(fields ?? {})
+  if (first) {
+    const { key, values } = fieldMessage(first)
+    const numeric = Object.values(values ?? {}).every((value) => typeof value === `number`)
+    return numeric ? { key, values } : { key: `Field.invalid` }
   }
+  return known(`Reason.${reason}`) ? { error: { message: ``, reason, status } } : `Code.bad_request`
 }
 
 /** Why a refused draft was refused, from what {@link classify} stored as its conflict's message. */

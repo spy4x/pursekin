@@ -387,7 +387,7 @@ describe(`entry queue`, () => {
     expect(rows.get(id)).toMatchObject({ memo: `Right` })
   })
 
-  it(`keeps a later refusal's reason and fields, never the server's text`, async () => {
+  it(`keeps a later refusal's known reason or field rule, never the server's text`, async () => {
     const secret = `server free text`
     const { ports, network, store } = device()
     const refuse = (reason: string, fields?: unknown) =>
@@ -408,19 +408,20 @@ describe(`entry queue`, () => {
       return (await store.readOutbox()).at(-1)!
     }
 
-    const named = await later(
-      refuse(`PLAN_LIMIT_REACHED`, { memo: { code: `maxLength`, message: secret } }),
+    const named = await later(refuse(`PLAN_LIMIT_REACHED`))
+    const field = await later(
+      refuse(secret, { memo: { code: `maxLength`, message: secret, values: { rule: 500 } } }),
     )
-    const unknown = await later(refuse(`SOMETHING_NEW`))
+    const hostile = await later(
+      refuse(secret, { [secret]: { code: `maxLength`, values: { rule: secret } } }),
+    )
+    const unknown = await later(refuse(secret))
 
     expect(refusalOf(named)).toEqual({
-      error: {
-        message: ``,
-        reason: `PLAN_LIMIT_REACHED`,
-        status: 402,
-        fields: { memo: { code: `maxLength` } },
-      },
+      error: { message: ``, reason: `PLAN_LIMIT_REACHED`, status: 402 },
     })
+    expect(refusalOf(field)).toEqual({ key: `Field.maxLength`, values: { rule: 500, count: 500 } })
+    expect(refusalOf(hostile)).toEqual({ key: `Field.invalid` })
     expect(refusalOf(unknown)).toBe(`Code.bad_request`)
     expect(JSON.stringify(await store.readOutbox())).not.toContain(secret)
   })

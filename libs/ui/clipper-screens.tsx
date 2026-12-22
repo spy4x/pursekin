@@ -247,8 +247,8 @@ export interface ClipperSummaryProps {
   pending: number
   /** How many refused drafts are listed below. */
   refused: number
-  /** Takes the person to that list. */
-  onSeeWhy: () => void
+  /** Takes the person to that list; without it, the list is not on the screen yet. */
+  onSeeWhy?: () => void
 }
 
 /**
@@ -278,7 +278,7 @@ export function ClipperSummary({ pending, refused, onSeeWhy }: ClipperSummaryPro
           </div>
         )}
       </div>
-      {refused > 0 && (
+      {refused > 0 && onSeeWhy && (
         <Button variant="ghost" class={ACTION} onClick={onSeeWhy} data-e2e="clipper-see-why">
           {t.t(`Clipper.seeWhy`)}
         </Button>

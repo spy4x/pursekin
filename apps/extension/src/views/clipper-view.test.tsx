@@ -609,11 +609,14 @@ describe("ClipperView summary and safety", () => {
     await popup()
     const region = find(`[data-e2e="clipper-summary"] [aria-live="polite"]`)
     expect(document.querySelector(`[role="status"]`)).not.toBeNull()
+    // The list it leads to is not there yet.
+    expect(shown("clipper-see-why")).toBeNull()
 
     answer.resolve()
     await settle()
 
     expect(region.isConnected).toBe(true)
+    expect(shown("clipper-see-why")).not.toBeNull()
     expect(region.textContent).toContain("1 entry wasn't added")
     // Above the screen's title.
     expect(
