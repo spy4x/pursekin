@@ -280,6 +280,8 @@ export function OverviewAiReview(
 ) {
   const [, navigate] = useLocation()
   useEffect(() => network.watch(), [])
+  // Some refusals leave nothing to press, and what caused them may change before the next visit.
+  useEffect(() => () => reviews.forgetFailure(groupId), [groupId])
   const view = household.groupId.value === groupId ? household.view.value : null
   if (!aiReviewShown(view, canRead(role))) return null
   return (

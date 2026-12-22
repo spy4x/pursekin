@@ -464,7 +464,7 @@ describe(`AiReviewSection`, () => {
   })
 
   describe(`focus`, () => {
-    async function answer(result: AiReviewResult, focusOnButton: boolean) {
+    async function answer(result: AiReviewResult, focusOnButton: boolean, offline = false) {
       await mount(section({ result: { status: `loading` } }))
       const outside = document.createElement(`button`)
       document.body.append(outside)
@@ -473,7 +473,9 @@ describe(`AiReviewSection`, () => {
       await act(() =>
         render(
           <I18nContext.Provider value={ENGLISH}>
-            <FormatContext.Provider value={FORMAT}>{section({ result })}</FormatContext.Provider>
+            <FormatContext.Provider value={FORMAT}>
+              {section({ result, offline })}
+            </FormatContext.Provider>
           </I18nContext.Provider>,
           root!,
         )
@@ -496,6 +498,12 @@ describe(`AiReviewSection`, () => {
     it(`stays where the person took it when focus left the button`, async () => {
       const outside = await answer({ status: `ready`, findings: [finding(1)], at }, false)
       expect(document.activeElement).toBe(outside)
+    })
+
+    it(`moves to the notice when the review fails offline, where the button is disabled`, async () => {
+      await answer({ status: `failed`, failure: `OFFLINE` }, true, true)
+      const target = document.activeElement as unknown as HTMLElement
+      expect(target.querySelector(`#ai-review-failure`)).not.toBeNull()
     })
 
     it(`moves to "Try again" when the review fails while focus is on the button`, async () => {

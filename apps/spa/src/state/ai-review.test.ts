@@ -140,6 +140,21 @@ describe(`the AI review store`, () => {
     expect(store.results.value[HOME]).toEqual({ status: `failed`, failure: `OTHER` })
   })
 
+  it(`forgets a group's failure, and never its findings or a review in flight`, async () => {
+    const answer = later()
+    const { store } = server([refused(`forbidden`, `AI_OFF`), () => answer.promise])
+    await store.request(HOME)
+    store.forgetFailure(HOME)
+    expect(HOME in store.results.value).toBe(false)
+    const done = store.request(HOME)
+    store.forgetFailure(HOME)
+    expect(store.results.value[HOME]).toEqual({ status: `loading` })
+    answer.settle({ findings: [] })
+    await done
+    store.forgetFailure(HOME)
+    expect(store.results.value[HOME]?.status).toBe(`ready`)
+  })
+
   it(`forgets every review on reset and drops an answer that comes after it`, async () => {
     const answer = later()
     const { store } = server([() => answer.promise])

@@ -324,7 +324,11 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
     if (before === status || !wasOnButton.current) return
     if (status === `loading`) button.current?.focus()
     else if (status === `ready`) (heading.current ?? empty.current)?.focus()
-    else if (status === `failed`) (retry.current ?? button.current ?? notice.current)?.focus()
+    else if (status === `failed`) {
+      // Offline the button is disabled, and a disabled button takes no focus.
+      const again = offline ? null : button.current
+      ;(retry.current ?? again ?? notice.current)?.focus()
+    }
   }, [status])
 
   const press = () => props.onRequest()

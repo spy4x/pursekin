@@ -90,12 +90,19 @@ export function createAiReviewStore(dependencies: AiReviewDependencies) {
     if (started === generation) set(groupId, result)
   }
 
+  /** Forgets why `groupId`'s last review failed, so the person can ask again. */
+  function forgetFailure(groupId: string): void {
+    if (results.value[groupId]?.status !== `failed`) return
+    const { [groupId]: _failed, ...others } = results.value
+    results.value = others
+  }
+
   function reset(): void {
     generation++
     results.value = {}
   }
 
-  return { results, request, reset }
+  return { results, request, forgetFailure, reset }
 }
 
 export type AiReviewStore = ReturnType<typeof createAiReviewStore>

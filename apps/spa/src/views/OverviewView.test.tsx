@@ -3,9 +3,13 @@
  * figures, and card links that name the overview's own household.
  */
 import { expect } from "@std/expect"
-import { afterEach, describe, it } from "@std/testing/bdd"
+import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
+import { Window } from "happy-dom"
+import { render } from "preact"
 import { renderToString } from "preact-render-to-string"
+import { act } from "preact/test-utils"
 import { Router } from "wouter-preact"
+import { memoryLocation } from "wouter-preact/memory-location"
 import { ACCOUNT_WIDGET_IDS, AccountKind, type AccountWidgetResult } from "@domain/accounts"
 import { BUDGET_WIDGET_IDS, BudgetMethod, type BudgetWidgetResult } from "@domain/budgets"
 import { GroupRole } from "@domain/groups"
@@ -16,6 +20,7 @@ import {
   MONEY_WIDGET_IDS,
   type MonthWidgetResult,
 } from "@domain/transactions"
+import { RealtimeRequestError } from "@spy4x/realtime"
 import { OVERVIEW_PATHS } from "@ui/progressive.tsx"
 import { createAiReviewStore } from "../state/ai-review.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -269,5 +274,53 @@ describe("the overview's AI review", () => {
     )
     expect(html).toContain(`data-e2e="ai-review-empty"`)
     expect(html).toContain("Get a new review")
+  })
+
+  describe("on the next visit", () => {
+    const window = new Window({ url: "http://app.localhost/" })
+    const own = { document: globalThis.document, window: globalThis.window }
+    beforeAll(() => void Object.assign(globalThis, { document: window.document, window }))
+    afterAll(async () => {
+      Object.assign(globalThis, own)
+      await window.happyDOM.close()
+    })
+
+    it("offers a review again after a refusal with nothing to press", async () => {
+      const refusal = new RealtimeRequestError("forbidden", "AI_OFF", { code: "AI_OFF" })
+      const reviews = createAiReviewStore({
+        query: () => Promise.reject(refusal),
+        online: () => true,
+        now: () => new Date("2026-12-15T09:30:00.000Z"),
+      })
+      const household = await settingsOfA(true)
+      const location = memoryLocation({ path: OVERVIEW_PATHS.group(A) })
+      const root = document.createElement("div")
+      const visit = () =>
+        act(() =>
+          render(
+            <Router hook={location.hook}>
+              <OverviewAiReview
+                groupId={A}
+                role={GroupRole.OWNER}
+                household={household}
+                reviews={reviews}
+              />
+            </Router>,
+            root,
+          )
+        )
+      const leave = () => act(() => render(null, root))
+      const button = () => root.querySelector(`[data-e2e="ai-review-request"]`)
+
+      // The refusal came while the person was elsewhere, so the first visit still says why.
+      await reviews.request(A)
+      await visit()
+      expect(root.textContent).toContain("The AI review is turned off")
+      expect(button()).toBeNull()
+      await leave()
+      await visit()
+      expect(button()?.textContent).toContain("Get an AI review")
+      await leave()
+    })
   })
 })
