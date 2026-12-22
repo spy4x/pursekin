@@ -158,6 +158,15 @@ function toForm(account: AccountItem): AccountForm {
   return { id: account.id, ...base, version: account.version, base }
 }
 
+/**
+ * Whether a form with unsaved changes may take `kept`'s version: only when it was at the version
+ * directly before this change (every server write adds 1). From an older one, someone else's change
+ * lies between, and the Save must be refused rather than overwrite it.
+ */
+function follows(kept: AccountItem, open: AccountForm): boolean {
+  return kept.version === open.version + 1
+}
+
 function sameFields(a: AccountFormValue, b: AccountFormValue): boolean {
   return a.name === b.name && a.kind === b.kind && a.currency === b.currency &&
     a.startingBalance === b.startingBalance && a.aliases.join("\n") === b.aliases.join("\n")
@@ -447,14 +456,15 @@ export function createAccountsStore(
       const open = form.value
       if (open?.id === id) {
         const startingBalance = kept.startingBalance
-        form.value = unsaved.value
-          ? {
+        if (!unsaved.value) form.value = toForm(kept)
+        else if (follows(kept, open)) {
+          form.value = {
             ...open,
             version: kept.version,
             startingBalance,
             base: { ...open.base, startingBalance },
           }
-          : toForm(kept)
+        }
       }
       return kept
     } catch (cause) {
@@ -474,8 +484,11 @@ export function createAccountsStore(
 
   function afterChange(changed: AccountItem): AccountItem {
     const kept = keep(changed)
-    if (form.value?.id === kept.id && !unsaved.value) form.value = toForm(kept)
-    else if (form.value?.id === kept.id) form.value = { ...form.value, version: kept.version }
+    const open = form.value
+    if (open?.id === kept.id) {
+      if (!unsaved.value) form.value = toForm(kept)
+      else if (follows(kept, open)) form.value = { ...open, version: kept.version }
+    }
     return kept
   }
 

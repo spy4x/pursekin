@@ -66,24 +66,32 @@ function harness(overrides: Partial<AccountsDependencies> = {}, device?: LocalRe
   let trash: AccountItem[] = []
   /** The write's answer: the account as saved, with no balance, as the server sends it. */
   const saved = (account: AccountItem) => ({ account: { ...account, balance: undefined } })
-  const store = createAccountsStore({
+  /** Writes `over` at the version the caller saw; a stale one is refused, as the server does. */
+  function write(input: { id: string; version: number }, over: Partial<AccountItem>) {
+    const account = live.find((one) => one.id === input.id)!
+    if (account.version !== input.version) return Promise.reject(refused("VERSION_CONFLICT"))
+    const next = { ...account, ...over, version: account.version + 1 }
+    live = live.map((one) => one.id === input.id ? next : one)
+    return Promise.resolve(saved(next))
+  }
+  const dependencies: AccountsDependencies = {
     fetchList: (_, deleted) => Promise.resolve(deleted ? trash : live),
     create(input) {
       calls.push({ name: "create", input })
       return Promise.resolve(saved(item(input.id, input)))
     },
-    update(input) {
-      calls.push({ name: "update", input })
-      return Promise.resolve(saved(item(input.id, { ...input, version: input.version + 1 })))
+    update({ groupId: _, id, version, ...fields }) {
+      calls.push({ name: "update", input: { groupId, id, version, ...fields } })
+      return write({ id, version }, fields)
     },
     archive(input) {
       calls.push({ name: "archive", input })
-      return Promise.resolve(saved(item(input.id, { archivedAt: "2026-11-06T01:00:00.000Z" })))
+      return write(input, { archivedAt: "2026-11-06T01:00:00.000Z" })
     },
     setDefault(input) {
       calls.push({ name: "setDefault", input })
-      live = live.map((account) => ({ ...account, isDefault: account.id === input.id }))
-      return Promise.resolve(saved(live.find((account) => account.id === input.id)!))
+      live = live.map((account) => ({ ...account, isDefault: false }))
+      return write(input, { isDefault: input.isDefault })
     },
     delete(input) {
       calls.push({ name: "delete", input })
@@ -99,24 +107,46 @@ function harness(overrides: Partial<AccountsDependencies> = {}, device?: LocalRe
       live = [...live, back]
       return Promise.resolve(saved(back))
     },
-    setValue(input) {
+    async setValue(input) {
       calls.push({ name: "setValue", input })
       const account = live.find((one) => one.id === input.id)!
       const moved = account.startingBalance + input.value - (account.balance ?? 0)
-      const next = {
-        ...account,
-        startingBalance: moved,
-        balance: input.value,
-        version: input.version + 1,
-        valueSetOn: "2026-11-06",
-      }
-      live = live.map((one) => one.id === input.id ? next : one)
-      return Promise.resolve({ account: next })
+      await write(input, { startingBalance: moved, balance: input.value, valueSetOn: "2026-11-06" })
+      return { account: live.find((one) => one.id === input.id)! }
     },
     newId: () => "new-1",
     ...overrides,
-  }, device)
-  return { store, calls }
+  }
+  const store = createAccountsStore(dependencies, device)
+  /** What another member does to an account on the server; this store hears nothing of it. */
+  const others = {
+    rename(id: string, name: string) {
+      live = live.map((one) => one.id === id ? { ...one, name, version: one.version + 1 } : one)
+    },
+    /** An entry moves the balance only, neither the version nor the starting balance. */
+    addEntry(id: string, amount: number) {
+      live = live.map((one) => one.id === id ? { ...one, balance: one.balance! + amount } : one)
+    },
+    setValue(id: string, value: number) {
+      live = live.map((one) =>
+        one.id === id
+          ? {
+            ...one,
+            startingBalance: one.startingBalance + value - one.balance!,
+            balance: value,
+            version: one.version + 1,
+          }
+          : one
+      )
+    },
+    overflow(id: string) {
+      live = live.map((one) => one.id === id ? { ...one, balance: null } : one)
+    },
+    remove(id: string) {
+      live = live.filter((one) => one.id !== id)
+    },
+  }
+  return { store, calls, others, dependencies }
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -457,5 +487,62 @@ describe("accounts store", () => {
     expect([...entries.keys()]).toEqual([`accounts:${groupId}`])
     const saved = entries.get(`accounts:${groupId}`)?.value as AccountItem[]
     expect(saved.map((account) => account.name)).toEqual([`Cash`, `b`])
+  })
+})
+
+const CHANGES = {
+  "a value update": (store: Store) => store.setValue("a", 1200),
+  "an archive": (store: Store) => store.archive("a", true),
+  "setting the default": (store: Store) => store.setDefault("a", true),
+}
+type Store = ReturnType<typeof createAccountsStore>
+
+/** The editor of "a" with an unsaved name; with `renamed`, another member renamed it since. */
+async function editing(renamed: boolean) {
+  const held = harness()
+  await held.store.open(groupId)
+  held.store.startEdit("a")
+  held.store.change({ ...held.store.form.value!, name: "Wallet" })
+  if (renamed) {
+    held.others.rename("a", "Joint")
+    await held.store.refresh()
+  }
+  return held
+}
+
+describe("accounts store, a change from the editor with unsaved edits", () => {
+  for (const [change, run] of Object.entries(CHANGES)) {
+    it(`saves the edits after ${change} when nobody else changed the account`, async () => {
+      const { store } = await editing(false)
+      await run(store)
+      await settle()
+
+      expect(store.form.value?.version).toBe(2)
+      expect((await store.save())?.name).toBe("Wallet")
+    })
+
+    it(`refuses the Save after ${change} when another member renamed the account first`, async () => {
+      const { store } = await editing(true)
+      expect(await run(store)).not.toBe(null)
+      await settle()
+
+      expect(await store.save()).toBe(null)
+
+      expect(store.byId.value.get("a")?.name).toBe("Joint")
+      expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.conflict)
+    })
+  }
+
+  it("shows another member's rename in a form with no edits after a value update", async () => {
+    const { store, others } = harness()
+    await store.open(groupId)
+    store.startEdit("a")
+    others.rename("a", "Joint")
+    await store.refresh()
+
+    await store.setValue("a", 1200)
+
+    expect(store.form.value?.name).toBe("Joint")
+    expect(store.unsaved.value).toBe(false)
   })
 })
