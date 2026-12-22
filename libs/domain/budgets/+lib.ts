@@ -579,6 +579,11 @@ export interface BudgetMonth {
    * Under envelopes only: each archived category whose envelope, with its children's, has a figure
    * other than zero this month, in the categories' order. Archiving never changes a month's
    * figures, so what such an envelope still holds stays in view; one that is all zeros is left out.
+   *
+   * An archived subcategory whose parent the month lists is listed here and also counted inside its
+   * parent's envelope, so adding both counts it twice: sum with {@link topLevelEnvelopes}. When an
+   * amount, a conversion or a ledger sum of the run is past the safe range, every figure is `null`,
+   * so every archived envelope is listed, even an empty one.
    */
   archivedEnvelopes?: ArchivedEnvelope[]
   /**
