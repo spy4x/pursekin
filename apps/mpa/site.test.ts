@@ -86,7 +86,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .get("{/:lang}?/alternatives", alternativesHub.GET!)
     .get("{/:lang}?/alternatives/:slug", alternativePage.GET!)
     .route("{/:lang}?/pricing", { component: view(Pricing) }, guarded)
-    .route("/privacy", { component: view(Privacy) })
+    .route("{/:lang}?/privacy", { component: view(Privacy) }, guarded)
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
     .get("/docs/:slug", doc.GET!)
@@ -1134,7 +1134,7 @@ describe("the public website", () => {
     )
     expect(english).toEqual({
       "/": "2026-12-15T00:00:00.000Z",
-      "/features": "2026-12-15T00:00:00.000Z",
+      "/features": "2026-12-22T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
@@ -1155,9 +1155,48 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-09T00:00:00.000Z",
+      "/privacy": "2026-12-22T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
+  })
+
+  /** The privacy page's section on AI, as HTML, from its heading to the next one. */
+  const aiSection = (html: string) =>
+    html.slice(html.indexOf(`<h2 id="ai"`), html.indexOf(`<h2 id="protection"`))
+
+  it("says on /privacy what the AI review sends, to which provider, what it never sends and what is kept", async () => {
+    const { html } = await page("/privacy")
+    const text = linkText(aiSection(html)).replaceAll("&#39;", "'")
+
+    for (
+      const words of [
+        "What AI providers receive",
+        "off until an admin or the owner turns it on",
+        "only when a member presses the button",
+        "its average of the three months before",
+        "the category, the month, the spending and the limit",
+        "per month and per year",
+        "for the last 12 months and the 12 before",
+        "the language code",
+        "When Pursekin's cloud offers the review, it uses DeepSeek, a company in China",
+        "never receives a memo, a bank's reference, the payee memory, an account's name, or a member's name or address",
+        "the text of a shop page",
+        "stays after the household is deleted",
+      ]
+    ) expect(text).toContain(words)
+  })
+
+  it("serves the same English AI section at every language's /privacy address", async () => {
+    const english = aiSection((await page("/privacy")).html)
+    expect(english).toContain("The AI review")
+
+    for (const language of SITE_LANGUAGES) {
+      const path = localePath(language, "/privacy")
+      const { status, html } = await page(path)
+
+      expect(status, path).toBe(200)
+      expect(aiSection(html), path).toBe(english)
+    }
   })
 
   it("names on the privacy page the controller, every company that handles data and every kind of record Pursekin stores", async () => {

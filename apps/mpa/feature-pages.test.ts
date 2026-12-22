@@ -382,6 +382,35 @@ describe("the feature pages", () => {
     expect(section).not.toMatch(/Recording a transfer/)
   })
 
+  it("lists the AI review on /features after repeating entries, with its not-yet item, in every language's words", async () => {
+    const keys = [
+      `FeatureAiReview.title`,
+      `FeatureAiReview.lead`,
+      `FeatureAiReview.fact1`,
+      `FeatureAiReview.fact2`,
+      `FeatureAiReview.fact3`,
+      `FeatureAiReview.fact4`,
+      `FeatureAiReview.notYetCloud`,
+    ] as const
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      const { html } = await get(language === `en` ? `/features` : `/${language}/features`)
+      const section = (html.match(/<section id="ai-review"[\s\S]*?<\/section>/)?.[0] ?? ``)
+        .replaceAll(`&#39;`, `'`).replaceAll(`&quot;`, `"`)
+
+      expect(html.indexOf(`<section id="ai-review"`), language).toBeGreaterThan(
+        html.indexOf(`<section id="recurring"`),
+      )
+      expect(html.indexOf(`<section id="ai-review"`), language).toBeLessThan(
+        html.indexOf(`<section id="multi-currency"`),
+      )
+      for (const key of keys) {
+        expect(section, `${language} ${key}`).toContain(t.t(key))
+        if (language !== `en`) expect(t.t(key), `${language} ${key}`).not.toBe(english.t(key))
+      }
+    }
+  })
+
   it("links every feature page from its section on /features, in the page's language", async () => {
     for (const [path, prefix] of [[`/features`, ``], [`/de/features`, `/de`]]) {
       const { html } = await get(path)

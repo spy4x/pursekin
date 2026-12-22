@@ -1326,6 +1326,19 @@ export default {
   "FeatureRecurring.fact3":
     "Criar um lançamento recorrente exige o plano Household; vê-los, nunca; o servidor confere",
   "FeatureRecurring.code": "Ler o código dos lançamentos recorrentes",
+  "FeatureAiReview.nav": "Revisão por IA",
+  "FeatureAiReview.title": "Uma revisão por IA, só quando você pede",
+  "FeatureAiReview.lead":
+    "Toque em um botão na visão geral e um modelo de IA aponta por onde o dinheiro da família está escapando. Cada apontamento mostra os seus próprios números, com um link para os lançamentos por trás dele.",
+  "FeatureAiReview.fact1": "Desativada até que um administrador ou o dono a ative para a família",
+  "FeatureAiReview.fact2":
+    "O provedor de IA recebe nomes de categorias e totais, nunca descrições, anotações, favorecidos, nomes de contas nem nomes de membros",
+  "FeatureAiReview.fact3":
+    "O Pursekin calcula todos os números; o modelo só escolhe o que apontar e escreve o texto",
+  "FeatureAiReview.fact4":
+    "No seu próprio servidor, ela funciona com a sua chave da OpenAI, DeepSeek ou Gemini, ou com um modelo local pelo Ollama",
+  "FeatureAiReview.notYetCloud": "Revisões por IA na nuvem do Pursekin e na demo",
+  "FeatureAiReview.code": "Ler o código das análises",
   "FeatureMultiCurrency.nav": "Moedas",
   "FeatureMultiCurrency.title": "Muitas moedas, um total só",
   "FeatureMultiCurrency.lead":

@@ -1262,6 +1262,19 @@ export default {
   "FeatureRecurring.fact3":
     "إضافة معاملة متكررة تتطلب خطة Household؛ أما قراءتها فلا تتطلبها أبدًا، ويتحقق الخادم من ذلك",
   "FeatureRecurring.code": "اقرأ شيفرة المعاملات المتكررة",
+  "FeatureAiReview.nav": "مراجعة الذكاء الاصطناعي",
+  "FeatureAiReview.title": "مراجعة بالذكاء الاصطناعي، حين تطلبها فقط",
+  "FeatureAiReview.lead":
+    "اضغط زرًا في صفحة النظرة العامة، فيدلّك نموذج ذكاء اصطناعي على مواضع تسرّب مال الأسرة. كل ملاحظة تعرض أرقامك أنت، مع رابط إلى المعاملات التي تقف خلفها.",
+  "FeatureAiReview.fact1": "متوقفة إلى أن يفعّلها للأسرة مسؤول أو المالك",
+  "FeatureAiReview.fact2":
+    "يتلقى مزوّد الذكاء الاصطناعي أسماء الفئات والمجاميع، ولا يتلقى أبدًا الأوصاف أو نصوص البيان أو أسماء المستفيدين أو أسماء الحسابات أو أسماء الأعضاء",
+  "FeatureAiReview.fact3":
+    "يحسب Pursekin كل رقم بنفسه، ولا يفعل النموذج سوى اختيار ما يستحق التنبيه وصياغته",
+  "FeatureAiReview.fact4":
+    "على خادمك، تعمل المراجعة بمفتاحك لدى OpenAI أو DeepSeek أو Gemini، أو بنموذج محلي عبر Ollama",
+  "FeatureAiReview.notYetCloud": "مراجعات الذكاء الاصطناعي على سحابة Pursekin وفي النسخة التجريبية",
+  "FeatureAiReview.code": "اقرأ شيفرة التحليلات",
   "FeatureMultiCurrency.nav": "العملات",
   "FeatureMultiCurrency.title": "عملات كثيرة، ومجموع واحد",
   "FeatureMultiCurrency.lead":

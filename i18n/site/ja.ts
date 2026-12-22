@@ -1286,6 +1286,19 @@ export default {
   "FeatureRecurring.fact3":
     "定期取引の追加には Household プランが必要です。閲覧には不要で、サーバーが確認します",
   "FeatureRecurring.code": "定期取引のコードを読む",
+  "FeatureAiReview.nav": "AIレビュー",
+  "FeatureAiReview.title": "AIレビューは、頼んだときだけ",
+  "FeatureAiReview.lead":
+    "概要のボタンを押すと、世帯のお金がどこから漏れているかをAIモデルが指摘します。どの指摘にもご自身の数字と、その元になった取引へのリンクが付きます。",
+  "FeatureAiReview.fact1": "管理者かオーナーが世帯でオンにするまではオフです",
+  "FeatureAiReview.fact2":
+    "AIプロバイダーが受け取るのはカテゴリ名と合計だけで、説明、摘要、取引先、口座名、メンバー名は渡りません",
+  "FeatureAiReview.fact3":
+    "数字はすべてPursekinが計算し、モデルは何を指摘するかを選んで文章にするだけです",
+  "FeatureAiReview.fact4":
+    "自分のサーバーでは、ご自身のOpenAI、DeepSeek、GeminiのキーやOllamaのローカルモデルで動きます",
+  "FeatureAiReview.notYetCloud": "PursekinのクラウドとデモでのAIレビュー",
+  "FeatureAiReview.code": "分析のコードを読む",
   "FeatureMultiCurrency.nav": "通貨",
   "FeatureMultiCurrency.title": "複数の通貨を、ひとつの合計に",
   "FeatureMultiCurrency.lead":
