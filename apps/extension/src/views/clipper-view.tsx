@@ -273,14 +273,16 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   }
 
   async function disconnect(): Promise<void> {
-    // Storage that cannot be read holds nothing to ask about.
-    const waiting = await queue!.reload().catch(() => [])
-    if (waiting.length) {
+    // Storage that cannot be read may hold drafts: there is nothing to ask about, so it stays.
+    const waiting = await queue!.reload().catch(() => null)
+    if (waiting?.length) {
       setLeaveError(null)
       setLeaving(true)
       return
     }
-    await queue!.destroy().catch((error) => console.error(`Clipper: the queue stayed`, error))
+    if (waiting) {
+      await queue!.destroy().catch((error) => console.error(`Clipper: the queue stayed`, error))
+    }
     await leave()
   }
 
