@@ -100,12 +100,14 @@ the host with it.
   40 s. Run it locally with `deno task audit`. Fix an advisory by bumping the package, or the
   package that pulls it in. When the package that pulls it in has no release with the fix, force
   the fixed version under `overrides` in `package.json`. Deno applies an override only when it
-  resolves the package again, so bump the parent in the same change. Today `css-what` is forced to
-  8.1.0: `@preact/preset-vite` pulls an older one in through `vite-prerender-plugin` and
-  `css-select` 5, which works with 8.1.0. Drop that override once `node-html-parser` or
-  `css-select` pulls a fixed `css-what`. `deno audit --ignore` cannot accept an advisory yet: it
-  matches only CVE ids,
-  which the npm registry does not send
+  resolves the package again, so bump the parent in the same change; with no newer parent, change
+  the parent's version, run `deno install`, change it back and run `deno install` again. Today
+  `css-what` is forced to 8.1.0 and `domutils` to 4.1.2: `@preact/preset-vite` pulls older ones in
+  through `vite-prerender-plugin`, `node-html-parser` 6 and `css-select` 5. `css-select` 5 works
+  with `domutils` 4 only because `node-html-parser` passes its own adapter; its default one throws.
+  Drop each override once `node-html-parser` or `css-select` pulls a fixed version.
+  `deno audit --ignore` cannot accept an advisory yet: it matches only CVE ids, which the npm
+  registry does not send
   ([denoland/deno#36338](https://github.com/denoland/deno/issues/36338)). Once it works, an
   accepted advisory goes into the `audit` task and the step as `--ignore=<GHSA or CVE id>`, with
   a comment saying why and a link to the issue that removes it.
