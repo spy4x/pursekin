@@ -79,6 +79,15 @@ export function createHouseholdSettingsStore(
   /** The value another member switched the AI review to while the page was open, or `null`. */
   const aiChangedElsewhere = signal<boolean | null>(null)
   let reads = 0
+  /**
+   * The AI switch as the server last told this page: a fresh read, a save or a conflict. Only a
+   * change from it is another member's; the device's copy may be old, so it never sets it.
+   */
+  let confirmed: boolean | undefined
+  /** How many switch saves started: a read that overlaps one may hold the switch as it was. */
+  let aiSaves = 0
+  /** Whether a read answered while the switch was saving, so it must be made again. */
+  let readAgain = false
 
   /**
    * The currency another member saved while the dialog was open, or `null`: the one a refused save
@@ -92,12 +101,28 @@ export function createHouseholdSettingsStore(
     return now.baseCurrency !== open.base.baseCurrency ? now.baseCurrency : null
   })
 
+  /** Puts the settings a save or a conflict answered with on the page, for the group `id`. */
+  function take(id: string, settings: HouseholdSettings): void {
+    if (groupId.value !== id || !view.value) return
+    view.value = { ...view.value, settings }
+    confirmed = settings.aiReview
+  }
+
   /** Reads the open group's settings again; an answer for another group is dropped. */
   async function refresh(): Promise<void> {
     const id = groupId.value
     if (id === null) return
     const read = ++reads
     const current = () => read === reads && groupId.value === id
+    const savesBefore = aiSaves
+    const duringSave = aiSaving.value !== null
+    /** Whether a switch save overlapped this read: its answer is dropped and it is made again. */
+    const overlapped = () => {
+      if (!duringSave && savesBefore === aiSaves) return false
+      if (aiSaving.value !== null) readAgain = true
+      else void refresh()
+      return true
+    }
     try {
       const answer = await device.through(
         READ_KEYS.householdSettings(id),
@@ -113,15 +138,16 @@ export function createHouseholdSettingsStore(
           view.value = copy ? copy.value : null
         },
       )
-      if (!current()) return
-      const before = view.value?.settings.aiReview
-      if (before !== undefined && before !== answer.value.settings.aiReview) {
-        aiChangedElsewhere.value = answer.value.settings.aiReview
+      if (!current() || overlapped()) return
+      if (answer.fresh) {
+        const on = answer.value.settings.aiReview
+        if (confirmed !== undefined && confirmed !== on) aiChangedElsewhere.value = on
+        confirmed = on
       }
       view.value = answer.value
       loadError.value = null
     } catch (cause) {
-      if (current()) loadError.value = describeError(cause, appText(HOUSEHOLD_MESSAGES.load))
+      if (current() && !overlapped()) loadError.value = describeError(cause, appText(HOUSEHOLD_MESSAGES.load))
     }
   }
 
@@ -165,13 +191,13 @@ export function createHouseholdSettingsStore(
       })
       const settings = readHouseholdSettings((answer as { settings?: unknown } | null)?.settings)
       if (!settings) throw new Error(`household.updateSettings answered something else`)
-      if (groupId.value === id && view.value) view.value = { ...view.value, settings }
+      take(id, settings)
       dialog.value = null
       return settings
     } catch (cause) {
       const theirs = conflictOf(cause)
       if (theirs && groupId.value === id && view.value) {
-        view.value = { ...view.value, settings: theirs }
+        take(id, theirs)
         dialog.value = { base: theirs, clash: theirs.baseCurrency }
       } else {
         saveError.value = cause instanceof RealtimeRequestError
@@ -197,11 +223,7 @@ export function createHouseholdSettingsStore(
     aiSaving.value = on
     aiError.value = null
     aiChangedElsewhere.value = null
-    // A read already on its way would paint the switch as it was before this save.
-    reads++
-    const take = (settings: HouseholdSettings) => {
-      if (groupId.value === id && view.value) view.value = { ...view.value, settings }
-    }
+    aiSaves++
     try {
       for (let tries = 0;; tries++) {
         try {
@@ -215,13 +237,16 @@ export function createHouseholdSettingsStore(
             (answer as { settings?: unknown } | null)?.settings,
           )
           if (!settings) throw new Error(`household.updateSettings answered something else`)
-          return take(settings)
+          return take(id, settings)
         } catch (cause) {
           const theirs = conflictOf(cause)
           if (!theirs || tries > 0) throw cause
-          take(theirs)
+          // With nothing confirmed, `base` may be an old device copy: a server that is already
+          // as the person pressed is then no news.
+          const news = confirmed !== undefined || theirs.aiReview !== on
+          take(id, theirs)
           if (theirs.aiReview !== base.aiReview) {
-            if (groupId.value === id) aiChangedElsewhere.value = theirs.aiReview
+            if (groupId.value === id && news) aiChangedElsewhere.value = theirs.aiReview
             return
           }
           base = theirs
@@ -233,13 +258,22 @@ export function createHouseholdSettingsStore(
         ? describeError(cause, appText(HOUSEHOLD_MESSAGES.aiSave))
         : appText(HOUSEHOLD_MESSAGES.aiSave)
     } finally {
-      aiSaving.value = null
+      // After a group change `reset` cleared these, and this save is no longer the page's.
+      if (groupId.value === id) {
+        aiSaving.value = null
+        if (readAgain) {
+          readAgain = false
+          void refresh()
+        }
+      }
     }
   }
 
   /** Forgets the settings and closes the dialog, as when the page closes or on sign-out. */
   function reset(): void {
     reads++
+    confirmed = undefined
+    readAgain = false
     groupId.value = null
     view.value = null
     loadError.value = null
