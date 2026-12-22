@@ -181,7 +181,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
     for (const other of known) if (other !== row.groupId) await remove(kind, row.id, other)
     known.add(row.groupId)
     const through = await copy.cursor(row.groupId) ?? 0
-    const held = (await copy.read(kind, row.groupId)).find((existing) => existing.id === row.id)
+    const held = await copy.get!(kind, row.groupId, row.id)
     if (held && held.version > row.version) return
     await copy.apply(row.groupId, {
       upserts: { ...NO_ROWS, [kind]: [row] },
@@ -196,12 +196,15 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
     await copy.apply(groupId, { upserts: NO_ROWS, tombstones: [{ kind, id }], through })
   }
 
-  /** The tag ids the stored row `id` names that the copy holds no tag for: those a read hides. */
+  /** Those of `tagIds` the copy holds no tag for, in their order: the ones a read hides. */
+  async function unheldTagIds(groupId: string, tagIds: string[] = []) {
+    const tags = await Promise.all(tagIds.map((id) => copy.get!("tags", groupId, id)))
+    return tagIds.filter((_, at) => !tags[at])
+  }
+
+  /** The tag ids the stored row `id` names that a read hides. */
   async function hiddenTagIds(kind: "notes" | "transactions", groupId: string, id: string) {
-    const [rows, tags] = await Promise.all([copy.read(kind, groupId), copy.read("tags", groupId)])
-    const held = new Set(tags.map((tag) => tag.id))
-    const row = rows.find((stored) => stored.id === id)
-    return (row?.tagIds ?? []).filter((tagId) => !held.has(tagId))
+    return unheldTagIds(groupId, (await copy.get!(kind, groupId, id))?.tagIds)
   }
 
   async function removeEverywhere(kind: keyof ChangesRows & string, id: string) {
@@ -268,6 +271,13 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           }))
           .sort(byDate)
       },
+      async readTransaction(groupId, id) {
+        known.add(groupId)
+        const entry = await copy.get!("transactions", groupId, id)
+        if (!entry) return
+        const unheld = await unheldTagIds(groupId, entry.tagIds)
+        return { ...entry, tagIds: (entry.tagIds ?? []).filter((tagId) => !unheld.includes(tagId)) }
+      },
       hiddenTagIds: (groupId, transactionId) =>
         hiddenTagIds("transactions", groupId, transactionId),
       putTransaction: (transaction) => put("transactions", transaction),
@@ -278,6 +288,10 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
       async readTransfers(groupId) {
         known.add(groupId)
         return (await copy.read("transfers", groupId)).sort(byDate)
+      },
+      readTransfer(groupId, id) {
+        known.add(groupId)
+        return copy.get!("transfers", groupId, id)
       },
       putTransfer: (transfer) => put("transfers", transfer),
       removeTransfer: (transferId) => removeEverywhere("transfers", transferId),
