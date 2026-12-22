@@ -147,7 +147,9 @@ export function createHouseholdSettingsStore(
       view.value = answer.value
       loadError.value = null
     } catch (cause) {
-      if (current() && !overlapped()) loadError.value = describeError(cause, appText(HOUSEHOLD_MESSAGES.load))
+      if (current() && !overlapped()) {
+        loadError.value = describeError(cause, appText(HOUSEHOLD_MESSAGES.load))
+      }
     }
   }
 
