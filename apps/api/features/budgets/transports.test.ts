@@ -843,6 +843,12 @@ for (const [via, open] of TRANSPORTS) {
         await editor.command("budget.move", move({ toCategoryId: old })),
         await editor.command("budget.move", move({ toCategoryId: otherCategory })),
         await editor.command("budget.move", move({ fromCategoryId: uuidV7() })),
+        await editor.command("budget.move", move({ fromCategoryId: salary })),
+        // From is checked first: its refusal answers, whatever is wrong with To.
+        await editor.command(
+          "budget.move",
+          move({ fromCategoryId: otherCategory, toCategoryId: old }),
+        ),
       ]
 
       expect(answers).toMatchObject([
@@ -851,6 +857,8 @@ for (const [via, open] of TRANSPORTS) {
         refused("bad_request", "BUDGET_INCOME_CATEGORY"),
         refused("conflict", "CATEGORY_ARCHIVED"),
         refused("not_found", "CATEGORY_NOT_FOUND"),
+        refused("not_found", "CATEGORY_NOT_FOUND"),
+        refused("bad_request", "BUDGET_INCOME_CATEGORY"),
         refused("not_found", "CATEGORY_NOT_FOUND"),
       ])
       expect(s.budgets.writes).toBe(0)

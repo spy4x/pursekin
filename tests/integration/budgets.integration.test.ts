@@ -653,6 +653,7 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
           refusal(budgets.move(moveOf(h, { toCategoryId: h.salary }), h.editor)),
           refusal(budgets.move(moveOf(h, { toCategoryId: old }), h.editor)),
           refusal(budgets.move(moveOf(h, { toCategoryId: other.food }), h.editor)),
+          refusal(budgets.move(moveOf(h, { fromCategoryId: other.food }), h.editor)),
         ])
 
         expect(errors.map((error) => (error as BudgetError).code)).toEqual([
@@ -660,6 +661,7 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
           "GROUP_NOT_FOUND",
           "BUDGET_INCOME_CATEGORY",
           "CATEGORY_ARCHIVED",
+          "CATEGORY_NOT_FOUND",
           "CATEGORY_NOT_FOUND",
         ])
         expect(await sql`SELECT id FROM budget_moves WHERE group_id = ${h.groupId}`).toEqual([])
