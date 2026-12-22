@@ -546,3 +546,150 @@ describe("accounts store, a change from the editor with unsaved edits", () => {
     expect(store.unsaved.value).toBe(false)
   })
 })
+
+/** "a" (balance 700, starting at 500) set to 1200: what the toast's Undo holds. */
+async function updated() {
+  const held = harness()
+  await held.store.open(groupId)
+  const before = held.store.byId.value.get("a")!
+  const after = (await held.store.setValue("a", 1200))!
+  held.calls.length = 0
+  return { ...held, before, after, undo: () => held.store.undoValue(before, after) }
+}
+
+/** A read of the list that answers only when the test says so, for `groupId` only. */
+function heldRead(dependencies: AccountsDependencies) {
+  const real = dependencies.fetchList
+  let answer: () => void = () => {}
+  let fail: (cause: unknown) => void = () => {}
+  dependencies.fetchList = (id, deleted) =>
+    id === groupId
+      ? new Promise((resolve, reject) => {
+        answer = () => resolve(real(id, deleted))
+        fail = reject
+      })
+      : Promise.resolve([item("z", { groupId: id })])
+  return { answer: () => answer(), fail: (cause: unknown) => fail(cause) }
+}
+
+describe("accounts store, undoing a value update", () => {
+  const sent = (version: number, value: number) => [{
+    name: "setValue",
+    input: { groupId, id: "a", version, value },
+  }]
+
+  it("sets the balance back when nothing happened since", async () => {
+    const { store, calls, undo } = await updated()
+
+    expect((await undo())?.balance).toBe(700)
+
+    expect(calls).toEqual(sent(2, 700))
+    expect(store.byId.value.get("a")?.balance).toBe(700)
+  })
+
+  it("keeps an entry added since", async () => {
+    const { calls, others, undo } = await updated()
+    others.addEntry("a", 50)
+
+    expect((await undo())?.balance).toBe(750)
+
+    expect(calls).toEqual(sent(2, 750))
+  })
+
+  it("keeps another member's rename made since", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.rename("a", "Joint")
+
+    expect((await undo())?.balance).toBe(700)
+
+    expect(calls).toEqual(sent(3, 700))
+    expect(store.byId.value.get("a")?.name).toBe("Joint")
+  })
+
+  it("sends nothing when the value was set again since", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.setValue("a", 2000)
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBe(`AccountValue.conflict`)
+    expect(store.byId.value.get("a")?.balance).toBe(2000)
+    expect(store.pendingId.value).toBe(null)
+  })
+
+  it("sends nothing and says the account is gone when it was deleted since", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.remove("a")
+    await store.refresh()
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBe(ACCOUNT_MESSAGES.gone)
+  })
+
+  it("sends nothing when the balance is now too large to show", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.overflow("a")
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBe(`AccountValue.tooLarge`)
+  })
+
+  it("says the update failed, sending nothing, when the account cannot be read", async () => {
+    const { store, calls, dependencies, undo } = await updated()
+    dependencies.fetchList = () => Promise.reject(new Error("offline"))
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBeTruthy()
+    expect(store.pendingId.value).toBe(null)
+  })
+
+  it("words a refused Undo as a refused update", async () => {
+    const { store, dependencies, undo } = await updated()
+    dependencies.setValue = () => Promise.reject(refused("ACCOUNT_ARCHIVED"))
+
+    expect(await undo()).toBe(null)
+
+    expect(store.valueError.value).toBe(`AccountValue.archived`)
+  })
+
+  for (const outcome of ["answers", "fails"]) {
+    it(`leaves the next household alone when the read ${outcome} after a switch`, async () => {
+      const { store, calls, dependencies, undo } = await updated()
+      const read = heldRead(dependencies)
+      const undone = undo()
+      await store.open("g-2")
+      // A change of the new household, still on its way.
+      dependencies.archive = () => new Promise(() => {})
+      void store.archive("z", true)
+
+      if (outcome === "answers") read.answer()
+      else read.fail(new Error("offline"))
+
+      expect(await undone).toBe(null)
+      expect(calls).toEqual([])
+      expect(store.accounts.value.map((account) => account.id)).toEqual(["z"])
+      expect(store.valueError.value).toBe(null)
+      expect(store.pendingId.value).toBe("z")
+    })
+  }
+
+  it("sends nothing when the store was reset while the read ran", async () => {
+    const { store, calls, dependencies, undo } = await updated()
+    const read = heldRead(dependencies)
+    const undone = undo()
+
+    store.reset()
+    read.answer()
+
+    expect(await undone).toBe(null)
+    expect(calls).toEqual([])
+    expect(store.accounts.value).toEqual([])
+  })
+})

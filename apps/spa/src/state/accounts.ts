@@ -211,6 +211,8 @@ export function createAccountsStore(
     return [...counts].sort((a, b) => b[1] - a[1]).map(([code]) => code)
   })
   let reads = 0
+  /** How often the store was reset: a change that awaits must not touch the next household. */
+  let resets = 0
   /** The id of the new account in the editor: every Save of that draft sends it, so a retry is the same create. */
   let draftId = ""
 
@@ -435,19 +437,58 @@ export function createAccountsStore(
    * Sets an asset's or a liability's balance to `value` at the version the person saw, which also
    * moves its starting balance on the server. Resolves the account as changed, with its new balance,
    * or `null` with {@link valueError} set. A refusal that means the list is stale (a conflict, an
-   * archive or a delete meanwhile) reads the list again. Undo is the same call with the old value.
+   * archive or a delete meanwhile) reads the list again.
    */
-  async function setValue(id: string, value: number): Promise<AccountItem | null> {
+  function setValue(id: string, value: number): Promise<AccountItem | null> {
+    const version = byId.value.get(id)?.version
+    if (version === undefined) return Promise.resolve(null)
+    return writeValue(id, () => ({ version, value }))
+  }
+
+  /**
+   * Takes back the value update that turned `before` into `after`: lowers the balance by what that
+   * update added, so an entry added since stays. The account is read from the server first. When its
+   * starting balance moved since, the value was set again and nothing is sent. Resolves and refuses
+   * as {@link setValue} does; also `null`, sending nothing, when the household changed during the read.
+   */
+  function undoValue(before: AccountItem, after: AccountItem): Promise<AccountItem | null> {
+    // Cleared before the guard: a change already on its way must not show an earlier refusal.
+    valueError.value = null
+    return writeValue(before.id, async (forGroup) => {
+      const all = await dependencies.fetchList(forGroup, false)
+      const fresh = all.find((account) => account.id === before.id)
+      // Thrown as the server words the same refusals, so they read and re-read the list alike.
+      const refuse = (code: string) =>
+        new RealtimeRequestError("conflict", "Undo refused", { code })
+      if (!fresh) throw refuse("ACCOUNT_NOT_FOUND")
+      if (fresh.startingBalance !== after.startingBalance) throw refuse("VERSION_CONFLICT")
+      // A balance past the safe-integer range is `null`: there is no number to take from.
+      if (fresh.balance === null) throw refuse("INVALID_REQUEST")
+      const balance = fresh.balance ?? fresh.startingBalance
+      const added = after.startingBalance - before.startingBalance
+      return { version: fresh.version, value: balance - added }
+    })
+  }
+
+  /** Sends the value `plan` words for the account, one change at a time. */
+  async function writeValue(
+    id: string,
+    plan: (
+      forGroup: string,
+    ) => { version: number; value: number } | Promise<{ version: number; value: number }>,
+  ): Promise<AccountItem | null> {
     const forGroup = groupId.value
-    const account = byId.value.get(id)
-    if (!forGroup || !account || pendingId.value) return null
+    if (!forGroup || pendingId.value) return null
+    const started = resets
     pendingId.value = id
     valueError.value = null
     try {
+      const { version, value } = await plan(forGroup)
+      if (resets !== started) return null
       const { account: changed } = await dependencies.setValue({
         groupId: forGroup,
         id,
-        version: account.version,
+        version,
         value,
       })
       const kept = keep(changed, changed.balance ?? value)
@@ -468,6 +509,7 @@ export function createAccountsStore(
       }
       return kept
     } catch (cause) {
+      if (resets !== started) return null
       const code = accountCode(cause)
       valueError.value = (code && VALUE_MESSAGES[code]) ||
         describeError(cause, `AccountValue.failed`)
@@ -478,7 +520,8 @@ export function createAccountsStore(
       }
       return null
     } finally {
-      pendingId.value = null
+      // After a reset the pending change, if any, is the next household's.
+      if (resets === started) pendingId.value = null
     }
   }
 
@@ -529,6 +572,7 @@ export function createAccountsStore(
 
   function reset(): void {
     reads++
+    resets++
     groupId.value = null
     accounts.value = []
     deleted.value = null
@@ -570,6 +614,7 @@ export function createAccountsStore(
     archive,
     setDefault,
     setValue,
+    undoValue,
     remove,
     restore,
     reset,
