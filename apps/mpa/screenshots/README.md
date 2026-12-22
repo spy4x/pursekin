@@ -20,7 +20,8 @@ is committed: the website serves the files, nothing builds them at deploy time.
 3. From `apps/mpa`: `deno task screenshots`.
    `deno task screenshots --og-only` renders only the social cards, from the shots already there.
    `deno task screenshots --play` makes only Google Play's six phone screenshots, in light, on a
-   432×768 phone at device scale 2.5, with dates as dd/mm/yyyy, as 1080×1920 PNGs in `docs/pursekin/google-play/`
+   432×768 phone at device scale 2.5, with dates as dd/mm/yyyy and the Android app's user agent, so
+   no Billing tab or price shows, as 1080×1920 PNGs in `docs/pursekin/google-play/`
    ([google-play.md](../../../docs/pursekin/google-play.md)).
    `deno task screenshots --app-store` makes the same six screens for the App Store, in light, with
    dates as dd/mm/yyyy and the iOS app's user agent, so no Billing tab or price shows: on a 440×956
@@ -61,7 +62,8 @@ Every screen is delivered at 780 and 390 px wide.
 | `feature-live-sync`    | `/features/live-sync`                     | Transactions               | 1096          |
 | `feature-self-hosting` | `/features/self-hosting`                  | System, in the admin panel | 1408          |
 | `feature-transfers`    | `/features/transfers`                     | Transfer editor            | 1504          |
-| `feature-budgets`      | `/features/budgets`                       | Budgets                    | 880           |
+| `feature-budgets`      | `/features/budgets`, `/for/individuals`   | Budgets                    | 880           |
+| `feature-goals`        | `/features/goals`                         | Goals                      | 912           |
 | `feature-telegram-bot` | `/features/telegram-bot`                  | Link Telegram dialog       | 802           |
 
 A crop's height is written twice: as its `clip` in `capture.ts`, and at twice the size in

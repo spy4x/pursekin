@@ -44,13 +44,53 @@ export interface RowContext {
   members: readonly NotePerson[] | null
 }
 
+const accountIndexes = new WeakMap<readonly TransactionAccount[], Map<string, TransactionAccount>>()
+
+/** An account by id, from an index built once per accounts array. */
+export function accountById(
+  accounts: readonly TransactionAccount[],
+  id: string,
+): TransactionAccount | undefined {
+  let index = accountIndexes.get(accounts)
+  if (!index) {
+    index = new Map(accounts.map((account) => [account.id, account]))
+    accountIndexes.set(accounts, index)
+  }
+  return index.get(id)
+}
+
+interface CategoryIndex {
+  byId: Map<string, TransactionCategory>
+  labels: Map<string, string>
+}
+const categoryIndexes = new WeakMap<readonly TransactionCategory[], CategoryIndex>()
+
+function categoryIndex(categories: readonly TransactionCategory[]): CategoryIndex {
+  let index = categoryIndexes.get(categories)
+  if (!index) {
+    index = {
+      byId: new Map(categories.map((category) => [category.id, category])),
+      labels: new Map(),
+    }
+    categoryIndexes.set(categories, index)
+  }
+  return index
+}
+
 /**
  * An entry as the screens draw it. An account or category the device does not know (deleted on
  * another device, not read yet) shows as "Unknown" rather than an empty line.
  */
 export function transactionRow(entry: TransactionItem, context: RowContext): TransactionRow {
-  const account = context.accounts.find((candidate) => candidate.id === entry.accountId)
-  const category = context.categories.find((candidate) => candidate.id === entry.categoryId)
+  const account = accountById(context.accounts, entry.accountId)
+  const { byId, labels } = categoryIndex(context.categories)
+  const category = byId.get(entry.categoryId)
+  let label = category ? labels.get(category.id) : undefined
+  if (category && label === undefined) {
+    const parent = category.parentId === null ? undefined : byId.get(category.parentId)
+    label = categoryLabel(category, parent ? [parent] : [])
+    labels.set(category.id, label)
+  }
   return {
     id: entry.id,
     kind: entry.kind,
@@ -67,11 +107,14 @@ export function transactionRow(entry: TransactionItem, context: RowContext): Tra
     accountName: account?.name ?? context.t.t(`Transactions.unknown`),
     categoryId: entry.categoryId,
     categoryParentId: category?.parentId ?? null,
-    categoryName: category
-      ? categoryLabel(category, context.categories)
-      : context.t.t(`Transactions.unknown`),
+    categoryName: label ?? context.t.t(`Transactions.unknown`),
+    otherParts: entry.parts && entry.parts.length >= 2 ? entry.parts.length - 1 : undefined,
     author: personName(context.t, entry.createdByUserId, context.youId, context.members),
     tagIds: entry.tagIds,
+    partCategoryIds: entry.parts?.flatMap(({ categoryId }) => {
+      const parentId = byId.get(categoryId)?.parentId
+      return parentId ? [categoryId, parentId] : [categoryId]
+    }),
     queued: entry.version === 0,
     createdAt: entry.createdAt,
     deletedAt: entry.deletedAt ?? null,

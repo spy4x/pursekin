@@ -1,6 +1,10 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
-import { readAdminCoinPrices, readAdminFallbackCap } from "./admin-rates.ts"
+import {
+  readAdminCoinPrices,
+  readAdminFallbackCap,
+  readAdminSecurityPrices,
+} from "./admin-rates.ts"
 
 const env = (cap?: string) => ({
   get: (name: string) => name === `RATES_FALLBACK_MONTHLY_CAP` ? cap : undefined,
@@ -26,4 +30,14 @@ Deno.test("the admin page reads coin prices as on only while compose says a key 
   expect(coins(`on`)).toBe(true)
   expect(coins()).toBe(false)
   expect(coins(`  `)).toBe(false)
+})
+
+Deno.test("the admin page reads security prices as on only while compose says a key is set", () => {
+  const securities = (on?: string) =>
+    readAdminSecurityPrices({
+      get: (name) => name === `RATES_TWELVEDATA_ON` ? on : undefined,
+    })
+  expect(securities(`on`)).toBe(true)
+  expect(securities()).toBe(false)
+  expect(securities(`  `)).toBe(false)
 })

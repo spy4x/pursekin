@@ -119,6 +119,15 @@ export const ACCOUNT_PATHS = {
   account: (accountId: string) => `/accounts/${accountId}`,
 } as const
 
+/** The pages of an investment account's positions; a list of them sits on the account's page. */
+export const POSITION_PATHS = {
+  /** The create page: the position editor with no position yet. */
+  new: (accountId: string) => `/accounts/${accountId}/positions/new`,
+  /** One position's editor. */
+  position: (accountId: string, positionId: string) =>
+    `/accounts/${accountId}/positions/${positionId}`,
+} as const
+
 /** Where the tags pages live. Tags are the SPA's: the website has no session. */
 export const TAG_PATHS = {
   /** A group's tags, each a link to its editor, and a delete in each row's menu. */
@@ -162,6 +171,15 @@ export const IMPORT_PATHS = {
 
 /** The API reference, a page of the product's website (`apps/mpa/routes/[[lang]]/docs/api.tsx`). */
 export const API_DOCS_PATH = "/docs/api"
+
+/**
+ * Whether the website's API reference has content. Pursekin documents its own token routes in
+ * `docs/token-api.md`, so the reference is always on, with the notes off too. It gates the page,
+ * the website's links to it and the token screens' link.
+ */
+export function apiDocsOn(_notes: boolean): boolean {
+  return true
+}
 
 /** The pages these screens link to. */
 export const SCREEN_PATHS = {

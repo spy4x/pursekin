@@ -19,7 +19,7 @@ import { siteEnglishText } from "@ui/site-text.ts"
 const english = siteEnglishText()
 /** The audience pages in English. */
 const PAGES = KEYED.map((page) => audiencePageIn(english, page))
-const SLUGS = [`expats`, `couples`, `families`, `small-business`]
+const SLUGS = [`individuals`, `expats`, `couples`, `families`, `small-business`]
 
 const site = `https://www.example.com`
 const info = {
@@ -60,7 +60,7 @@ function escaped(text: string): string {
 }
 
 describe("the audience pages", () => {
-  it("lists exactly the four audiences, in the order the links show them", () => {
+  it("lists exactly the five audiences, in the order the links show them", () => {
     expect(PAGES.map(({ slug }) => slug)).toEqual(SLUGS)
   })
 
@@ -134,7 +134,7 @@ describe("the audience pages", () => {
         for (const button of buttons) expect(button).toMatch(/class="[^"]*\bmin-h-11\b/)
       })
 
-      it("links the other three audience pages and never itself", async () => {
+      it("links the other four audience pages and never itself", async () => {
         const { html } = await get(`/for/${page.slug}`)
         const also = html.slice(html.indexOf(`data-e2e="audience-also"`))
         const nav = also.slice(0, also.indexOf(`</nav>`))

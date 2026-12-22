@@ -16,7 +16,9 @@ import { PendingInvitations } from "@ui/group-invitations.tsx"
 import { GroupCurrencySection } from "@ui/group-currency.tsx"
 import { CHOOSE_CURRENCY_QUERY } from "@ui/onboarding-card.tsx"
 import { BudgetMethodSection, CHOOSE_METHOD_QUERY, monthLabel } from "@ui/budget-method.tsx"
+import { billReminderName, BillReminderSection } from "@ui/bill-reminder.tsx"
 import { BudgetMethod } from "@domain/budgets"
+import { type BillReminderStore, billReminderStore } from "../state/bill-reminder.ts"
 import { type BudgetMethodStore, budgetMethodStore } from "../state/budget-method.ts"
 import { currencyOptions } from "@spy4x/platform/universal/money-core"
 import { GroupTransferForm } from "@ui/group-transfer.tsx"
@@ -33,10 +35,11 @@ import { invitationsStore } from "../state/invitations.ts"
 import { groupExportStore } from "../state/group-files.ts"
 import { type HouseholdSettingsStore, householdSettingsStore } from "../state/household-settings.ts"
 import { GroupBillingView } from "./BillingViews.tsx"
+import { GroupBudgetMessage } from "./GroupBudgetMessage.tsx"
 import { GroupActivityView } from "./GroupActivityView.tsx"
 import { toasts } from "../state/toasts.ts"
 import { isSpaPath } from "./spa-paths.ts"
-import { sellingOn } from "../ios-app.ts"
+import { sellingOn } from "../native-app.ts"
 import { currentLayer } from "../modules.ts"
 import { languages } from "../i18n.ts"
 import { isolate } from "@spy4x/preact-ui/bdi"
@@ -283,11 +286,60 @@ export function GroupBudgetMethod(
   )
 }
 
+/** Saves the dialog's choice and, when it worked, says what it is in a toast. */
+export async function saveBillReminderAndAnnounce(
+  store: Pick<BillReminderStore, "save">,
+  notices: Pick<typeof toasts, "success">,
+  t: Translator<string>,
+): Promise<boolean> {
+  const saved = await store.save()
+  if (saved === null) return false
+  notices.success({
+    title: t.t(`BillReminder.section`),
+    body: t.t(`BillReminder.saved`, { choice: billReminderName(t, saved.daysBefore) }),
+    dataE2E: "bill-reminder-saved",
+  })
+  return true
+}
+
+/** The "Bill reminders" section of a group's General tab: the member's own choice, any role. */
+export function GroupBillReminder(
+  { groupId, store = billReminderStore }: {
+    groupId: string
+    /** The store to read and save through; tests pass one over a fake server. */
+    store?: BillReminderStore
+  },
+) {
+  const t = useAppText()
+  const ours = store.groupId.value === groupId
+  useEffect(() => {
+    void store.open(groupId)
+    return () => store.reset()
+  }, [groupId])
+  return (
+    <BillReminderSection
+      view={ours ? store.view.value : null}
+      loadError={ours ? store.loadError.value : null}
+      offline={!network.online.value}
+      dialogOpen={ours && store.dialog.value !== null}
+      choice={store.dialog.value?.choice ?? null}
+      onOpen={() => store.openDialog()}
+      onClose={() => store.closeDialog()}
+      onChoose={(days) => store.choose(days)}
+      onSave={() => void saveBillReminderAndAnnounce(store, toasts, t)}
+      saving={store.saving.value}
+      error={store.saveError.value}
+      onEmail={(on) => void store.setEmail(on)}
+      emailError={ours ? store.emailError.value : null}
+    />
+  )
+}
+
 /**
  * `/groups/:groupId/:tab?`: the group's page on the tab its address names. The old plans page
  * (`/pricing`) opens the Billing tab, and an address with any other last part opens the
- * General tab, both in place of the address they came with. Inside the iOS app, which sells nothing,
- * the Billing tab and `/pricing` open the General tab too.
+ * General tab, both in place of the address they came with. Inside the iOS and Android apps, which sell
+ * nothing, the Billing tab and `/pricing` open the General tab too.
  */
 export function GroupPage({ groupId, tab }: { groupId: string; tab?: string }) {
   const [, navigate] = useLocation()
@@ -498,7 +550,7 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
         {
           count: movedAll.count,
           tags: movedAll.tags,
-          toName: movedTo?.name ?? t.t(`GroupMoveAll.otherGroup`),
+          toName: movedTo?.name ?? null,
         }}
       moveAllRefusal={failure?.action === "moveAll" ? failure.plan ?? null : null}
       onMoveAllTargetChange={() => store.forgetMoveAll()}
@@ -516,6 +568,8 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
         <>
           <GroupCurrency groupId={groupId} group={group} />
           <GroupBudgetMethod groupId={groupId} group={group} />
+          <GroupBillReminder groupId={groupId} />
+          <GroupBudgetMessage groupId={groupId} />
         </>
       )}
       pendingInvitations={group && (

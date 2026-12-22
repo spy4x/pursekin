@@ -108,6 +108,11 @@ export const GROUPS: TestGroup[] = [
     paths: [`tests/dockerignore.test.ts`, `tests/gitignore.test.ts`],
   },
   {
+    // Walks whatever a `.dockerignore` exception lets into the build context, wherever it points.
+    flags: [`--allow-read=.`],
+    paths: [`tests/deploy-list.test.ts`],
+  },
+  {
     flags: [`--allow-read=infra/compose,apps/worker/+main.ts`],
     paths: [
       `tests/compose-migrate.test.ts`,
@@ -119,6 +124,7 @@ export const GROUPS: TestGroup[] = [
       `tests/compose-deno-dir.test.ts`,
       `tests/compose-profiles.test.ts`,
       `tests/compose-images.test.ts`,
+      `tests/compose-assetlinks.test.ts`,
     ],
   },
   {
@@ -145,7 +151,7 @@ export const GROUPS: TestGroup[] = [
     flags: [
       `--allow-read=apps/android/capacitor.config.json,apps/ios/capacitor.config.json,apps/ios/ios/App/App/Info.plist`,
     ],
-    paths: [`tests/ios-app.test.ts`],
+    paths: [`tests/native-apps.test.ts`],
   },
   {
     flags: [`--allow-read=libs/server/db/migrations`],
@@ -169,7 +175,23 @@ export const GROUPS: TestGroup[] = [
       `--allow-sys=umask`,
     ],
     paths: [`infra/scripts`],
-    ignore: [`infra/scripts/video-cut-flow.test.ts`, `infra/scripts/heavy.test.ts`],
+    ignore: [
+      `infra/scripts/video-cut-flow.test.ts`,
+      `infra/scripts/heavy.test.ts`,
+      `infra/scripts/compose-ask.test.ts`,
+      `infra/scripts/test-capture.test.ts`,
+    ],
+  },
+  // Runs `sleep` as a command that misses its deadline.
+  {
+    flags: [`--allow-run=sleep`],
+    paths: [`infra/scripts/compose-ask.test.ts`],
+  },
+  // Runs `sh` and `deno test` in a temp dir as groups that hang or finish, and kills their process
+  // groups (`Deno.kill` needs unrestricted run access). It only writes and removes marker files.
+  {
+    flags: [`--allow-write`, `--allow-run`],
+    paths: [`infra/scripts/test-capture.test.ts`],
   },
   // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
   {
@@ -178,7 +200,7 @@ export const GROUPS: TestGroup[] = [
   },
   {
     flags: [`--allow-read`, `--allow-write`, `--allow-env`, `--allow-run=deno`],
-    paths: [`tests/db-reset-main.test.ts`],
+    paths: [`tests/db-reset-main.test.ts`, `tests/worker-demo-admins.test.ts`],
   },
   {
     flags: [`--allow-read=apps/spa,docs/offline.md`],
@@ -211,15 +233,27 @@ export const GROUPS: TestGroup[] = [
     // ci-notes-off is Pursekin's: it holds the notes-off spec in the pull-request check.
     paths: [`tests/ci-browser-tests.test.ts`, `tests/ci-notes-off.test.ts`],
   },
+  { flags: [], paths: [`tests/ci-stage-install.test.ts`] },
   // Reads every file git tracks (docs/ids.md), which `git ls-files` lists.
   {
     flags: [`--allow-read=.`, `--allow-write=tests`, `--allow-run=git`],
     paths: [`tests/no-uuid-v4.test.ts`],
   },
   // Reads every TypeScript file git tracks, which `git ls-files` lists.
-  { flags: [`--allow-read=.`, `--allow-run=git`], paths: [`tests/file-size.test.ts`] },
+  {
+    flags: [`--allow-read=.`, `--allow-run=git`],
+    paths: [`tests/file-size.test.ts`, `tests/no-lib-back-imports.test.ts`],
+  },
   { flags: [`--allow-read=apps,libs,e2e`], paths: [`tests/no-issue-numbers-in-comments.test.ts`] },
   { flags: [`--allow-read=e2e`], paths: [`tests/e2e-run-scripts.test.ts`] },
+  {
+    flags: [
+      `--allow-read=infra/backup,infra/compose/compose.shared.yml,infra/scripts/e2e-local.sh,tests`,
+      `--allow-write=tests`,
+      `--allow-run=bash`,
+    ],
+    paths: [`tests/backup-and-e2e-scripts.test.ts`],
+  },
   { flags: [`--allow-read=e2e`], paths: [`tests/e2e-spec-location.test.ts`] },
   {
     flags: [`--allow-read=.`, `--allow-env`, `--allow-sys`],
@@ -506,19 +540,112 @@ export function failuresOf(output: string): string {
 export const LOCALE_ENV = { LANG: `en_US.UTF-8`, LC_ALL: `en_US.UTF-8` }
 
 /**
- * Runs `deno <args>` and returns whether it passed, and its stdout and then its stderr. A run still
- * going after two minutes is named once, so a hung test shows where it hangs.
+ * How long one group may run before it is killed. The slowest group takes a few minutes on a loaded
+ * CI host, so this leaves a wide margin and still ends a hung group long before CI's own limit.
  */
-async function capture(args: string[]): Promise<{ success: boolean; output: string }> {
-  const slow = setTimeout(
-    () => console.log(`Still running after 2 min: deno ${args.join(` `)}`),
+const GROUP_DEADLINE_MS = 20 * 60_000
+
+/** What `deno test` prints on SIGINT before the tests that were still running. */
+const PENDING = `The following tests were pending:`
+
+/** How long a group gets to exit after each signal of the kill, before the next one. */
+const KILL_GRACE_MS = 5_000
+
+/**
+ * Runs `command args` and returns whether it passed, and its stdout and then its stderr. A run
+ * still going after two minutes is named once. One going after `deadlineMs` gets SIGINT, which
+ * makes `deno test` print the tests still pending, then SIGTERM and SIGKILL if it stays alive, and
+ * fails with the output so far and those pending tests. The group leads its own process group, so
+ * the kill reaches every child it started, and a SIGHUP, SIGINT or SIGTERM to this process is
+ * forwarded to the group before this process exits. A SIGKILL to this process cannot be forwarded,
+ * so it leaves the group running.
+ */
+export async function capture(
+  args: string[],
+  { command = `deno`, deadlineMs = GROUP_DEADLINE_MS, cwd, signal }: {
+    command?: string
+    deadlineMs?: number
+    cwd?: string
+    /** Ends the run at once like the deadline, for a test that must not race the clock. */
+    signal?: AbortSignal
+  } = {},
+): Promise<{ success: boolean; output: string }> {
+  const startedAt = performance.now()
+  const timers = new Set<number>()
+  const aborted = new Promise<`late`>((resolve) => {
+    if (signal?.aborted) resolve(`late`)
+    else signal?.addEventListener(`abort`, () => resolve(`late`), { once: true })
+  })
+  const after = (ms: number) =>
+    new Promise<`late`>((resolve) => timers.add(setTimeout(() => resolve(`late`), ms)))
+  timers.add(setTimeout(
+    () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
     120_000,
-  )
-  const { success, stdout, stderr } = await new Deno.Command(`deno`, { args, env: LOCALE_ENV })
-    .output()
-  clearTimeout(slow)
-  const decoder = new TextDecoder()
-  return { success, output: decoder.decode(stdout) + decoder.decode(stderr) }
+  ))
+  const child = new Deno.Command(command, {
+    args,
+    cwd,
+    env: LOCALE_ENV,
+    detached: true,
+    stdout: `piped`,
+    stderr: `piped`,
+  }).spawn()
+  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
+    const decoder = new TextDecoder()
+    const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
+    const close = () => void into.push(decoder.decode())
+    return stream.pipeTo(new WritableStream({ write, close }))
+  }
+  const out: string[] = []
+  const err: string[] = []
+  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
+  reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
+  // A closed terminal sends SIGHUP; the group, in a session of its own, would never get it.
+  const forwarded = [[`SIGHUP`, 129], [`SIGINT`, 130], [`SIGTERM`, 143]] as const
+  const listeners = forwarded.map(([name, code]) => {
+    const listener = () => {
+      try {
+        Deno.kill(-child.pid, name)
+      } catch { /* The group is already gone. */ }
+      // A microtask, so every group's listener runs before the exit, when two groups run at once.
+      queueMicrotask(() => Deno.exit(code))
+    }
+    Deno.addSignalListener(name, listener)
+    return [name, listener] as const
+  })
+  let timedOut = false
+  let success: boolean
+  try {
+    if (await Promise.race([child.status, after(deadlineMs), aborted]) === `late`) {
+      timedOut = true
+      for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
+        try {
+          Deno.kill(-child.pid, signal)
+        } catch {
+          break // It exited between the deadline and the signal.
+        }
+        if (await Promise.race([child.status, after(KILL_GRACE_MS)]) !== `late`) break
+      }
+      try {
+        // The leader may exit on SIGINT while a child that ignores it lives on.
+        Deno.kill(-child.pid, `SIGKILL`)
+      } catch { /* No process is left in the group. */ }
+    }
+    success = (await child.status).success
+    await Promise.race([reading, after(2_000)])
+  } finally {
+    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
+    timers.forEach(clearTimeout)
+  }
+  let output = out.join(``) + err.join(``)
+  if (timedOut) {
+    const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
+    const seconds = Math.round((performance.now() - startedAt) / 1000)
+    output += `\nKilled after ${seconds}s without finishing. Running: ${
+      pending ? `\n${pending}` : `unknown`
+    }\n`
+  }
+  return { success, output }
 }
 
 /**

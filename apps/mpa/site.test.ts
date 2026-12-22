@@ -213,7 +213,7 @@ function worksToday(html: string): string {
 function heroActions(html: string): [string, string | undefined, string][] {
   return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|notify|github))"[^>]*>/g)]
     .map(([tag, name]) => {
-      const look = tag.includes(`bg-accent-900`)
+      const look = tag.includes(`bg-primary-fill`)
         ? `primary`
         : tag.includes(`border-button`)
         ? `outline`
@@ -759,13 +759,27 @@ describe("the public website", () => {
     expect(await response.text()).toContain("prefers-color-scheme")
   })
 
-  it("links the Household card to the app's sign-up and the Self-host card to GitHub, each named for Umami", async () => {
-    const { html } = await page("/pricing")
+  it("links the Household card to the newsletter in the page's language, never to the app's closed sign-up, and the Self-host card to GitHub, each named for Umami", async () => {
+    const links = [["/pricing", "/subscribe"], ["/de/pricing", "/de/subscribe"]]
+    for (const [path, subscribePath] of links) {
+      const { html } = await page(path)
 
-    const signUp = html.match(/<a[^>]*data-e2e="pricing-signup"[^>]*>/)?.[0]
-    expect(hrefOf(signUp)).toBe(`${spa}/sign-up`)
-    expect(signUp).toContain(`data-umami-event="signup"`)
-    expect(signUp).toContain(`data-umami-event-from="pricing"`)
+      const notify = html.match(/<a[^>]*data-e2e="pricing-notify"[^>]*>/)?.[0]
+      expect(hrefOf(notify), path).toBe(subscribePath)
+      expect(notify, path).toContain(`data-umami-event="notify"`)
+      expect(notify, path).toContain(`data-umami-event-from="pricing"`)
+      expect(html, path).not.toContain(`href="${spa}/sign-up"`)
+    }
+    const closed = await page("/pricing")
+    expect(closed.html).toMatch(
+      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>The cloud is not open yet\./,
+    )
+    const closedDe = await page("/de/pricing")
+    const note = closedDe.html.match(
+      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>[\s\S]*?<\/p>/,
+    )?.[0]
+    expect(hrefOf(note?.match(/<a[^>]*>/)?.[0])).toBe("/de/subscribe")
+    const { html } = closed
     const github = html.match(/<a[^>]*data-e2e="pricing-github"[^>]*>/)?.[0]
     expect(hrefOf(github)).toBe(REPOSITORY_URL)
     expect(github).toContain(`data-umami-event="github"`)
@@ -854,27 +868,29 @@ describe("the public website", () => {
     expect(html).toMatch(/<a href="\/docs\/api"[^>]*><span[^>]*>API reference<\/span>/)
   })
 
-  it("answers the API reference with the site's 404 in every language while the notes are off", async () => {
-    expect((await page("/de/docs/api")).status).toBe(200)
+  it("answers the API reference in every language with the notes off, with no notes route in it", async () => {
     for (const path of ["/docs/api", "/de/docs/api"]) {
       const { status, html } = await page(path, withoutNotes)
 
-      expect(status, path).toBe(404)
-      expect(html, path).not.toContain(`<h2 id="quick-start">`)
-      expect(html, path).toContain(`<footer`)
+      expect(status, path).toBe(200)
+      expect(html, path).toContain(`<h2 id="quick-start">`)
+      expect(html, path).toContain(`<h2 id="list-entries"`)
+      expect(html, path).not.toContain(`<h2 id="list-notes"`)
+      expect(html, path).not.toContain(`<h2 id="search-notes"`)
     }
   })
 
-  it("links the API reference from no footer and no docs card while the notes are off", async () => {
-    for (const path of ["/", "/pricing", "/docs", "/de/docs/backups"]) {
+  it("links the API reference from the footer and the docs card with the notes off", async () => {
+    for (const path of ["/", "/docs"]) {
       const { status, html } = await page(path, withoutNotes)
 
       expect(status, path).toBe(200)
-      expect(html, path).toMatch(/href="(?:\/de)?\/docs"/)
-      expect(html, path).not.toMatch(/href="(?:\/[a-z]{2})?\/docs\/api[#"]/)
+      expect(html, path).toMatch(/href="\/docs\/api[#"]/)
     }
     const { html } = await page("/docs", withoutNotes)
-    expect(html).not.toContain(`API reference`)
+    expect(html).toContain(`API reference`)
+    expect(html).toContain(`entries and transfers endpoints`)
+    expect(html).not.toContain(`notes endpoints`)
   })
 
   it("draws a guide with its trail, its TechArticle and its links pointed at the website", async () => {
@@ -1004,14 +1020,12 @@ describe("the public website", () => {
     )
   })
 
-  it("leaves the API reference out of the sitemap while the notes are off", async () => {
+  it("lists the API reference in the sitemap with the notes off", async () => {
     const response = await withoutNotes(new Request(`${site}/sitemap.xml`), info)
 
     const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
     expect(locs).toEqual(
-      everyLanguage(SITE_PAGES.filter(({ path }) => path !== "/docs/api")).map((path) =>
-        `${site}${path}`
-      ),
+      everyLanguage(SITE_PAGES).map((path) => `${site}${path}`),
     )
   })
 
@@ -1019,6 +1033,16 @@ describe("the public website", () => {
     const { html } = await page("/unsubscribe")
 
     expect(html).toContain(`<meta name="robots" content="noindex, nofollow"`)
+  })
+
+  it("keeps the pricing page out of search results in every language, with no language alternates", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const path = localePath(language, `/pricing`)
+      const { html } = await page(path)
+
+      expect(html, path).toContain(`<meta name="robots" content="noindex, nofollow"`)
+      expect(html, path).not.toContain(`rel="alternate" hreflang=`)
+    }
   })
 
   it("points robots.txt at the sitemap on the website's own origin", async () => {
@@ -1095,15 +1119,15 @@ describe("the public website", () => {
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
     expect(lastmods["/ar"]).toBe("2026-12-15T00:00:00.000Z")
-    expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-11-29T00:00:00.000Z")
+    expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/es/alternatives/maybe-finance-alternative"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/zenmoney-alternative"]).toBe("2026-12-11T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/coinkeeper-alternative"]).toBe("2026-12-11T00:00:00.000Z")
     expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
-      .toBe("2026-12-10T00:00:00.000Z")
+      .toBe("2026-12-20T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)
     const english = Object.fromEntries(
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
@@ -1124,7 +1148,7 @@ describe("the public website", () => {
           `${checked}T00:00:00.000Z`,
         ]),
       ),
-      "/docs/api": "2026-12-05T00:00:00.000Z",
+      "/docs/api": "2026-12-16T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
       "/docs": "2026-11-01T00:00:00.000Z",
@@ -1176,6 +1200,8 @@ describe("the public website", () => {
         `Every transfer between your accounts: the two accounts, the amount sent and the amount`,
         `Categories, monthly budgets and recurring transactions`,
         `Savings goals: the name, the target, the amount saved so far, the currency, the target`,
+        `Investment positions: the ticker, the exchange, the quantity, the currency, the average`,
+        `A deleted position is kept until its account is removed for good or its household`,
         `A bank statement you upload, until its import is saved or fails`,
         `your Telegram account&#39;s id`,
         `Stripe&#39;s customer and subscription numbers`,
@@ -1376,7 +1402,7 @@ describe("the public website", () => {
 
     expect(html).not.toContain("page-hero-meta")
     expect(linkText(status ?? "")).toBe(
-      `Being rebuilt in public, not ready to use yet. Updated ${
+      `Live and ready to use: sign-up is by invite, and self-hosting is open. Updated ${
         new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" })
           .format(new Date(`${STATUS_UPDATED}T00:00:00Z`))
       }. Where it stands`,
@@ -1476,10 +1502,10 @@ describe("the public website", () => {
     expect(text).toContain(`${site}/terms)`)
   })
 
-  it("leaves the API reference out of llms.txt while the notes are off", async () => {
+  it("lists the API reference in llms.txt with the notes off", async () => {
     const text = await (await withoutNotes(new Request(`${site}/llms.txt`), info)).text()
 
-    expect(text).not.toContain(`${site}/docs/api)`)
+    expect(text).toContain(`${site}/docs/api)`)
     expect(text).toContain(`${site}/docs/self-host)`)
     expect(text).toContain(`${site}/terms)`)
   })

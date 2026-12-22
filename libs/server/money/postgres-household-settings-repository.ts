@@ -15,6 +15,7 @@ import {
   recordGroupChange,
 } from "@server/groups/group-change-log.ts"
 import { writeAuditEvent } from "@server/groups/audit.ts"
+import { asPool } from "../db/as-pool.ts"
 
 interface SettingsRow {
   groupId: string
@@ -43,7 +44,12 @@ function toSettings(row: SettingsRow): HouseholdSettings {
  * version check, and writes the audit row and the group's change record.
  */
 export class PostgresHouseholdSettingsRepository implements HouseholdSettingsRepository {
-  constructor(private readonly sql: postgres.Sql) {}
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+    this.sql = asPool(sql)
+  }
 
   async get(groupId: string): Promise<HouseholdSettings> {
     const [row] = await this.sql<SettingsRow[]>`

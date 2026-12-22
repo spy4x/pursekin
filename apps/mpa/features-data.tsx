@@ -8,297 +8,18 @@
  *
  * @module
  */
-import type { FeatureSectionProps, FeatureTierProps } from "./components/features-section.tsx"
 import type { PhoneShot } from "./components/shot.tsx"
-import { DeployVisual } from "./components/features-visuals.tsx"
-import { FeatureLoop } from "./components/feature-loop.tsx"
+import type { Feature } from "./feature-tiers.tsx"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { Language } from "@domain/identity"
 import { DOCS_PATH } from "./docs-site.ts"
-import { DEFAULT_LANGUAGE, languageList, localePath } from "./languages.ts"
+import { DEFAULT_LANGUAGE, localePath } from "./languages.ts"
 import { REPOSITORY_URL, SELF_HOST_GUIDE } from "./site.tsx"
-import type { Site } from "./use-site.tsx"
 
 /** A file or folder of the repository on GitHub, for the "where in the code" links. */
 export function source(path: string): string {
   const kind = path.endsWith(`/`) ? `tree` : `blob`
   return `${REPOSITORY_URL}/${kind}/main/${path.replace(/\/$/, ``)}`
-}
-
-/** The repository's issue `number` on GitHub, for a "Not built yet" item. */
-function issue(number: number): string {
-  return `${REPOSITORY_URL}/issues/${number}`
-}
-
-/** A feature as the page lists it, without the side its picture goes on: the tier decides that. */
-export type Feature = Omit<FeatureSectionProps, "flip"> & {
-  nav: string
-}
-
-/** One group of features with its heading, status line and features, in page order. */
-export interface Tier extends Omit<FeatureTierProps, "children"> {
-  features: readonly Feature[]
-}
-
-/**
- * What works in Pursekin today, one tier, each claim checked against the code on 2026-11-16, the
- * currencies, households, live sync and self-hosting sections on 2026-11-18, and the transfers,
- * budgets and Telegram bot sections on 2026-11-19, and the statement import section on
- * 2026-12-01, and the Telegram bot section again on 2026-12-05; the "where in the code" link of each section
- * points at it.
- */
-export function tiers({ t, language }: Site): readonly Tier[] {
-  return [
-    {
-      id: `settled`,
-      eyebrow: t.t(`FeatureTierSettled.eyebrow`),
-      title: t.t(`FeatureTierSettled.title`),
-      lead: t.t(`FeatureTierSettled.lead`),
-      status: t.t(`FeatureTierSettled.status`),
-      features: [
-        {
-          id: `accounts`,
-          nav: t.t(`FeatureAccounts.nav`),
-          title: t.t(`FeatureAccounts.title`),
-          lead: t.t(`FeatureAccounts.lead`),
-          facts: [
-            t.t(`FeatureAccounts.fact1`),
-            t.t(`FeatureAccounts.fact2`),
-            t.t(`FeatureAccounts.fact3`),
-          ],
-          code: { label: t.t(`FeatureAccounts.code`), href: source(`libs/domain/accounts/`) },
-        },
-        {
-          id: `categories`,
-          nav: t.t(`FeatureCategories.nav`),
-          title: t.t(`FeatureCategories.title`),
-          lead: t.t(`FeatureCategories.lead`),
-          facts: [
-            t.t(`FeatureCategories.fact1`),
-            t.t(`FeatureCategories.fact2`),
-            t.t(`FeatureCategories.fact3`),
-          ],
-          code: {
-            label: t.t(`FeatureCategories.code`),
-            href: source(`libs/domain/categories/`),
-          },
-        },
-        {
-          id: `transactions`,
-          nav: t.t(`FeatureTransactions.nav`),
-          title: t.t(`FeatureTransactions.title`),
-          lead: t.t(`FeatureTransactions.lead`),
-          facts: [
-            t.t(`FeatureTransactions.fact1`),
-            t.t(`FeatureTransactions.fact2`),
-            t.t(`FeatureTransactions.fact3`),
-            t.t(`FeatureTransactions.fact4`),
-          ],
-          code: {
-            label: t.t(`FeatureTransactions.code`),
-            href: source(`libs/domain/transactions/`),
-          },
-          visual: <FeatureLoop loop="shortcuts" />,
-        },
-        {
-          id: `transfers`,
-          nav: t.t(`FeatureTransfers.nav`),
-          title: t.t(`FeatureTransfers.title`),
-          lead: t.t(`FeatureTransfers.lead`),
-          facts: [
-            t.t(`FeatureTransfers.fact1`),
-            t.t(`FeatureTransfers.fact2`),
-            t.t(`FeatureTransfers.fact3`),
-            t.t(`FeatureTransfers.fact4`),
-          ],
-          notYet: [{ label: t.t(`FeatureTransfers.notYetRepeating`) }],
-          code: { label: t.t(`FeatureTransfers.code`), href: source(`libs/domain/transfers/`) },
-        },
-        {
-          id: `budgets`,
-          nav: t.t(`FeatureBudgets.nav`),
-          title: t.t(`FeatureBudgets.title`),
-          lead: t.t(`FeatureBudgets.lead`),
-          facts: [
-            t.t(`FeatureBudgets.fact1`),
-            t.t(`FeatureBudgets.fact2`),
-            t.t(`FeatureBudgets.fact3`),
-          ],
-          notYet: [
-            { label: t.t(`FeatureBudgets.notYetEnvelopes`), issue: issue(208) },
-          ],
-          code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
-        },
-        {
-          id: `recurring`,
-          nav: t.t(`FeatureRecurring.nav`),
-          title: t.t(`FeatureRecurring.title`),
-          lead: t.t(`FeatureRecurring.lead`),
-          facts: [
-            t.t(`FeatureRecurring.fact1`),
-            t.t(`FeatureRecurring.fact2`),
-            t.t(`FeatureRecurring.fact3`),
-          ],
-          code: { label: t.t(`FeatureRecurring.code`), href: source(`libs/domain/recurring/`) },
-        },
-        {
-          id: `multi-currency`,
-          nav: t.t(`FeatureMultiCurrency.nav`),
-          title: t.t(`FeatureMultiCurrency.title`),
-          lead: t.t(`FeatureMultiCurrency.lead`),
-          facts: [
-            t.t(`FeatureMultiCurrency.fact1`),
-            t.t(`FeatureMultiCurrency.fact2`),
-            t.t(`FeatureMultiCurrency.fact3`),
-          ],
-          notYet: [
-            { label: t.t(`FeatureMultiCurrency.notYetOffline`), issue: issue(226) },
-          ],
-          code: { label: t.t(`FeatureMultiCurrency.code`), href: source(`libs/domain/money/`) },
-        },
-        {
-          id: `sign-in`,
-          nav: t.t(`FeatureSignIn.nav`),
-          title: t.t(`FeatureSignIn.title`),
-          lead: t.t(`FeatureSignIn.lead`),
-          facts: [
-            t.t(`FeatureSignIn.fact1`),
-            t.t(`FeatureSignIn.fact2`),
-            t.t(`FeatureSignIn.fact3`),
-          ],
-          code: { label: t.t(`FeatureSignIn.code`), href: source(`apps/api/services/sign-in.ts`) },
-        },
-        {
-          id: `teams`,
-          nav: t.t(`FeatureTeams.nav`),
-          title: t.t(`FeatureTeams.title`),
-          lead: t.t(`FeatureTeams.lead`),
-          facts: [
-            t.t(`FeatureTeams.fact1`),
-            t.t(`FeatureTeams.fact2`),
-            t.t(`FeatureTeams.fact3`),
-          ],
-          notYet: [
-            {
-              label: t.t(`FeatureTeams.notYetClosedSignUp`),
-              issue: `https://github.com/spy4x/seed/issues/913`,
-            },
-            { label: t.t(`FeatureTeams.notYetGroupWord`), issue: issue(169) },
-          ],
-          code: { label: t.t(`FeatureTeams.code`), href: source(`libs/domain/groups/`) },
-        },
-        {
-          id: `live-sync`,
-          nav: t.t(`FeatureLiveSync.nav`),
-          title: t.t(`FeatureLiveSync.title`),
-          lead: t.t(`FeatureLiveSync.lead`),
-          facts: [
-            t.t(`FeatureLiveSync.fact1`),
-            t.t(`FeatureLiveSync.fact2`),
-            t.t(`FeatureLiveSync.fact3`),
-          ],
-          notYet: [
-            { label: t.t(`FeatureLiveSync.notYetSetup`) },
-            { label: t.t(`FeatureLiveSync.notYetRates`), issue: issue(226) },
-            { label: t.t(`FeatureLiveSync.notYetStores`), issue: issue(112) },
-          ],
-          code: {
-            label: t.t(`FeatureLiveSync.code`),
-            href: source(`docs/decisions/002-realtime-transport-and-sync.md`),
-          },
-          visual: (
-            <div class="grid gap-6">
-              <FeatureLoop loop="realtime" />
-              <FeatureLoop loop="offline" />
-            </div>
-          ),
-        },
-        {
-          id: `telegram-bot`,
-          nav: t.t(`FeatureTelegramBot.nav`),
-          title: t.t(`FeatureTelegramBot.title`),
-          lead: t.t(`FeatureTelegramBot.lead`),
-          facts: [
-            t.t(`FeatureTelegramBot.fact1`),
-            t.t(`FeatureTelegramBot.fact2`),
-            t.t(`FeatureTelegramBot.fact3`),
-            t.t(`FeatureTelegramBot.fact4`),
-          ],
-          notYet: [
-            { label: t.t(`FeatureTelegramBot.notYetVoice`), issue: issue(295) },
-            { label: t.t(`FeatureTelegramBot.notYetSentences`) },
-          ],
-          code: { label: t.t(`FeatureTelegramBot.code`), href: source(`apps/api/telegram/`) },
-        },
-        {
-          id: `import`,
-          nav: t.t(`FeatureImport.nav`),
-          title: t.t(`FeatureImport.title`),
-          lead: t.t(`FeatureImport.lead`),
-          facts: [
-            t.t(`FeatureImport.fact1`),
-            t.t(`FeatureImport.fact2`),
-            t.t(`FeatureImport.fact3`),
-            t.t(`FeatureImport.fact4`),
-          ],
-          notYet: [
-            { label: t.t(`FeatureImport.notYetPdf`), issue: issue(101) },
-          ],
-          code: {
-            label: t.t(`FeatureImport.code`),
-            href: source(`libs/server/transactions/statement-import.ts`),
-          },
-        },
-        {
-          id: `export`,
-          nav: t.t(`FeatureExport.nav`),
-          title: t.t(`FeatureExport.title`),
-          lead: t.t(`FeatureExport.lead`),
-          facts: [
-            t.t(`FeatureExport.fact1`),
-            t.t(`FeatureExport.fact2`),
-            t.t(`FeatureExport.fileAccounts`),
-            t.t(`FeatureExport.fileCategories`),
-            t.t(`FeatureExport.fileBudgets`),
-            t.t(`FeatureExport.fileTransactions`),
-            t.t(`FeatureExport.fileTransfers`),
-            t.t(`FeatureExport.fileGoals`),
-          ],
-          code: {
-            label: t.t(`FeatureExport.code`),
-            href: source(`libs/server/groups/portable.ts`),
-          },
-        },
-        {
-          id: `languages`,
-          nav: t.t(`FeatureLanguages.nav`),
-          title: t.t(`FeatureLanguages.title`),
-          lead: t.t(`FeatureLanguages.lead`, { languages: languageList(language) }),
-          facts: [
-            t.t(`FeatureLanguages.fact1`),
-            t.t(`FeatureLanguages.fact2`),
-            t.t(`FeatureLanguages.fact3`),
-          ],
-          code: { label: t.t(`FeatureLanguages.code`), href: source(`i18n/TRANSLATING.md`) },
-        },
-        {
-          id: `deploy`,
-          nav: t.t(`FeatureDeploy.nav`),
-          title: t.t(`FeatureDeploy.title`),
-          lead: t.t(`FeatureDeploy.lead`),
-          facts: [
-            t.t(`FeatureDeploy.fact1`),
-            t.t(`FeatureDeploy.fact2`),
-            t.t(`FeatureDeploy.fact3`),
-            t.t(`FeatureDeploy.fact4`),
-          ],
-          notYet: [{ label: t.t(`FeatureDeploy.notYetRehearsed`), issue: issue(310) }],
-          code: { label: t.t(`FeatureDeploy.code`), href: source(`infra/compose/`) },
-          visual: <DeployVisual />,
-        },
-      ],
-    },
-  ]
 }
 
 /** A question on a feature page, its answer starting with "Yes.", "No." or "Not yet.". */
@@ -356,7 +77,8 @@ export interface FeaturePage {
  * The feature pages, in the order "Other features" lists them, with their words as catalog keys.
  * Every claim was checked against the code and docs on `main` on 2026-11-18, and those of the
  * transfers, budgets and Telegram bot pages on 2026-11-19, and those of the statement import page
- * on 2026-12-01, and the Telegram bot page again on 2026-12-05; the pull request that added each page
+ * on 2026-12-01, and the Telegram bot page again on 2026-12-05, and the goals page on 2026-12-16;
+ * the pull request that added each page
  * lists its claims with the file behind them.
  */
 export const FEATURE_PAGES: readonly FeaturePage[] = [
@@ -577,7 +299,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     h1: `FeaturePageBudgets.h1`,
     answer: `FeaturePageBudgets.answer`,
     summary: `FeaturePageBudgets.summary`,
-    how: [`FeaturePageBudgets.how1`, `FeaturePageBudgets.how2`],
+    how: [`FeaturePageBudgets.how1`, `FeaturePageBudgets.how2`, `FeaturePageBudgets.how3`],
     questions: [
       {
         id: `faq-roll-over`,
@@ -611,7 +333,51 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageBudgets.alt`,
       caption: `FeaturePageBudgets.caption`,
     },
-    updated: `2026-11-19`,
+    updated: `2026-12-16`,
+  },
+  {
+    slug: `goals`,
+    name: `FeaturePageGoals.name`,
+    title: `FeaturePageGoals.title`,
+    description: `FeaturePageGoals.description`,
+    h1: `FeaturePageGoals.h1`,
+    answer: `FeaturePageGoals.answer`,
+    summary: `FeaturePageGoals.summary`,
+    how: [`FeaturePageGoals.how1`, `FeaturePageGoals.how2`],
+    questions: [
+      {
+        id: `faq-offline`,
+        question: `FeaturePageGoals.offlineQuestion`,
+        answer: `FeaturePageGoals.offlineAnswer`,
+      },
+      {
+        id: `faq-balance`,
+        question: `FeaturePageGoals.balanceQuestion`,
+        answer: `FeaturePageGoals.balanceAnswer`,
+      },
+      {
+        id: `faq-currency`,
+        question: `FeaturePageGoals.currencyQuestion`,
+        answer: `FeaturePageGoals.currencyAnswer`,
+      },
+      {
+        id: `faq-members`,
+        question: `FeaturePageGoals.membersQuestion`,
+        answer: `FeaturePageGoals.membersAnswer`,
+      },
+      {
+        id: `faq-plan`,
+        question: `FeaturePageGoals.planQuestion`,
+        answer: `FeaturePageGoals.planAnswer`,
+      },
+    ],
+    shot: {
+      name: `feature-goals`,
+      height: 912,
+      alt: `FeaturePageGoals.alt`,
+      caption: `FeaturePageGoals.caption`,
+    },
+    updated: `2026-12-16`,
   },
   {
     slug: `telegram-bot`,

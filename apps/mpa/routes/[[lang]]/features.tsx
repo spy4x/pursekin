@@ -12,7 +12,8 @@ import { Band } from "../../components/band.tsx"
 import { FeatureSection, FeatureTier } from "../../components/features-section.tsx"
 import { LINK } from "../../components/page-section.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
-import { FEATURE_PAGES, featurePath, tiers } from "../../features-data.tsx"
+import { FEATURE_PAGES, featurePath } from "../../features-data.tsx"
+import { tiers } from "../../feature-tiers.tsx"
 import {
   PERSON_JSON_LD,
   REPOSITORY_URL,

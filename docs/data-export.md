@@ -17,13 +17,14 @@ then shows no export row and the palette no "Download your data".
 ## What happens
 
 1. The person asks. The API records the request and queues a job for the worker.
-2. The worker reads the person's data in one consistent snapshot and writes a ZIP to the file
-   store.
+2. The worker reads the person's data in one consistent snapshot and streams a ZIP to the file
+   store (in multipart parts for large accounts).
 3. The person gets an inbox notice, and a mail at their first proven address. A person without a
    proven address gets the inbox notice only.
 4. The person downloads the ZIP from the app. The link works for five minutes and saves the file as
    an attachment.
-5. After 7 days the file is deleted and the request reads as expired.
+5. After 7 days the file is deleted and the request reads as expired. Deleting an account for good
+   moves its ready export files to be deleted right away instead of waiting out the 7 days.
 
 One request per person per 24 hours: a second one answers 429 with `Retry-After`. A request still
 not ready a day after it was made reads as failed, and the person may ask again.
@@ -59,7 +60,12 @@ six:
   those subcategories twice. It runs from the earliest limit through the household's current month,
   at most the last 240 months. Envelope figures are not in it;
 - `transactions.csv`: each live entry, oldest first, with the amount as typed, what moved in the
-  account and the amount in the household's main currency. Amounts are unsigned, and the type column
+  account and the amount in the household's main currency. A split entry has a row per part, in the
+  parts' order: each row has its part's category and amounts, the entry's other cells, and the
+  main-currency amount shared among the rows (by the parts' account amounts, or by their amounts
+  when the entry is typed in the main currency) so they add up to the entry's. The last column,
+  "Entry ID", holds the entry's id on every row, so the rows of one split can be grouped. Amounts are
+  unsigned, and the type column
   says whether the entry is an expense or an income. The main-currency amount follows the app's
   ledger: the amount typed when it is in the main currency, else what moved in the account, converted
   at that day's rate when the account is in another currency. So the rate is from the account's
@@ -67,7 +73,7 @@ six:
   keeps its row with empty conversion cells. A rate from the paid fallback provider is left out,
   because its terms forbid passing it on; the converted amount, the rate's date and its source stay.
   Adding up the rounded rows can differ slightly from a screen's total, because the ledger rounds
-  once per day and category. The last column names the entry's tags, sorted and joined with `, `;
+  once per day and category. The tags column names the entry's tags, sorted and joined with `, `;
 - `transfers.csv`: each live transfer, oldest first, with both amounts and, between two currencies,
   how much of the received currency one unit of the sent currency bought;
 - `goals.csv`: each live savings goal, in the goals screen's order, with its target and saved
@@ -84,17 +90,23 @@ It holds only what is about the person or made by them, never another person's d
 - their weekly digest setting, while it is on ([weekly-digest.md](weekly-digest.md));
 - their account activity, without the address and browser of an action an operator or the command
   line took on them;
-- their push devices, without the push address and its keys;
+- their push devices by name ("Firefox on Windows"), without the push address and its keys;
 - their linked Telegram account: its user id and when it was linked;
 - the groups they belong to, by name and role, never the other members;
 - the notes and tags they created in groups they still belong to, never the ones others wrote;
 - the finance accounts, categories, entries and transfers they created in households they still
   belong to, deleted ones included, never the ones others made; an entry lists only the tags they
-  created;
+  created, and a split entry's parts are listed too (category and both amounts per part, in the
+  parts' order);
 - the budget limits, budgeting methods and envelope moves they set in households they still belong
   to, never the ones others set;
 - the repeating entries they created in households they still belong to, deleted ones included,
   never the ones others made;
+- their bill reminder choice in each household they still belong to, the days ahead and whether
+  it also comes by e-mail, not the log of reminders already sent, which is kept only about a
+  month;
+- their daily budget message hour in each household they still belong to, where they turned it
+  on, not the log of messages already sent;
 - the savings goals they created in households they still belong to, deleted ones included, never
   the ones others made;
 - the payees whose category they chose last when saving a bank statement, in households they
@@ -134,9 +146,11 @@ A new table that holds a person's data adds a section to the export.
 ## Safety
 
 - Two requests at once still make one export: the API locks the person's row first.
-- A retried job finds the export ready and does nothing.
+- A retried job finds the export ready or superseded by a newer request and does nothing; one
+  superseded or whose account was deleted while uploading drops the file it wrote.
 - The download reads only the session's own export. There is no id in the address to change.
 - Only the app's own page may start a download (`Sec-Fetch-Site: same-origin`).
+- Deleting an account for good brings its ready exports' expiry jobs forward to run at once.
 - The nightly clean-up deletes any export file a day past its 7 days, in case an expiry job was
   lost to a demo wipe or a restored backup.
 

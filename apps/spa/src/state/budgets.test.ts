@@ -2,6 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { RealtimeRequestError } from "@spy4x/realtime"
 import {
+  type Budget,
   BudgetBand,
   type BudgetLimit,
   BudgetLimitSource,
@@ -65,6 +66,7 @@ function harness(overrides: Partial<BudgetsDependencies> = {}, device?: LocalRea
       return Promise.resolve({ budget: { version: ++version } })
     },
     move: () => Promise.reject(new Error("This test moves no money")),
+    assignSame: () => Promise.reject(new Error("This test assigns nothing from last month")),
     ...overrides,
   }, device)
   return { store, server, writes, refuse: (error: Error) => refusals.push(error) }
@@ -376,6 +378,7 @@ function envelopeHarness() {
   }
   const writes: BudgetSetInput[] = []
   const moves: BudgetMoveInput[] = []
+  const sames: { groupId: string; month: string }[] = []
   const refusals: Error[] = []
   let reads = 0
   const own = (id: string) => state.assigned.get(id) ?? 0
@@ -421,12 +424,27 @@ function envelopeHarness() {
       state.moved.set(input.toCategoryId, delta(input.toCategoryId) + input.amount)
       return Promise.resolve()
     },
+    async assignSame(input) {
+      sames.push(input)
+      const refusal = refusals.shift()
+      if (refusal) throw refusal
+      // Rent assigned 40.00 last month and has nothing yet; Eating out keeps its own 50.00.
+      const last: [string, number][] = [["rent", 40_000], ["eating-out", 7_000]]
+      const filled = last.filter(([id]) => own(id) === 0)
+      for (const [id, amount] of filled) state.assigned.set(id, amount)
+      return {
+        budgets: filled.map(([categoryId]) =>
+          ({ categoryId, month: input.month, version: 7 }) as unknown as Budget
+        ),
+      }
+    },
   })
   return {
     store,
     state,
     writes,
     moves,
+    sames,
     reads: () => reads,
     refuse: (error: Error) => refusals.push(error),
   }
@@ -696,5 +714,74 @@ describe("budgets store moving money", () => {
     expect(await store.move()).toBeNull()
     expect(store.moveForm.value?.plan).not.toBeNull()
     expect(store.moveForm.value?.error).toBeNull()
+  })
+})
+
+describe("budgets store assigning the same as last month", () => {
+  it("fills the month shown, reads it again and resolves how many envelopes it filled", async () => {
+    const { store, sames, reads } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    const before = reads()
+    expect(await store.assignSame()).toBe(1)
+    expect(sames).toEqual([{ groupId, month: "2026-12" }])
+    expect(reads()).toBe(before + 1)
+    expect(availableIn(store, "rent")).toBe(37_000)
+    expect(store.sameFailure.value).toBeNull()
+  })
+
+  it("resolves 0 when every envelope already had an amount", async () => {
+    const { store, sames } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    await store.assignSame()
+    expect(await store.assignSame()).toBe(0)
+    expect(sames.length).toBe(2)
+  })
+
+  it("sends once while a send is still on its way", async () => {
+    const { store, sames } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    const [first, second] = await Promise.all([store.assignSame(), store.assignSame()])
+    expect([first, second]).toEqual([1, null])
+    expect(sames.length).toBe(1)
+  })
+
+  it("sends a filled envelope's next change at the version the fill answered with", async () => {
+    const { store, writes } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    await store.assignSame()
+    store.startAssign("rent")
+    store.changeAssign(45_000)
+    expect(await store.assign()).toBe(true)
+    expect(writes[0].expectedVersion).toBe(7)
+  })
+
+  it("says why it failed, and shows the plan's refusal instead of a generic error", async () => {
+    const { store, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    refuse(new Error("Down"))
+    expect(await store.assignSame()).toBeNull()
+    expect(store.sameFailure.value).toEqual({ error: BUDGET_MESSAGES.assignSame, plan: null })
+    refuse(
+      new RealtimeRequestError("forbidden", "No plan", {
+        code: "PLAN_FEATURE_MISSING",
+        entitlement: "budgets",
+        limit: null,
+        canUpgrade: true,
+      }),
+    )
+    expect(await store.assignSame()).toBeNull()
+    expect(store.sameFailure.value?.plan?.entitlement).toBe("budgets")
+    expect(store.sameFailure.value?.error).toBeNull()
+    expect(await store.assignSame()).toBe(1)
+    expect(store.sameFailure.value).toBeNull()
+  })
+
+  it("forgets a failure when another month opens", async () => {
+    const { store, refuse } = envelopeHarness()
+    await store.open(groupId, "2026-12")
+    refuse(new Error("Down"))
+    await store.assignSame()
+    await store.open(groupId, "2027-01")
+    expect(store.sameFailure.value).toBeNull()
   })
 })

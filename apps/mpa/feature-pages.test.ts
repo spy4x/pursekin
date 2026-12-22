@@ -6,13 +6,12 @@ import Layout from "./routes/_layout.tsx"
 import Features from "./routes/[[lang]]/features.tsx"
 import { FEATURE_NOT_FOUND, handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
 import {
-  type Feature,
   FEATURE_PAGES as KEYED_PAGES,
   type FeaturePage,
   featurePageIn,
   featurePageSections,
-  tiers,
 } from "./features-data.tsx"
+import { type Feature, tiers } from "./feature-tiers.tsx"
 import type { Site } from "./use-site.tsx"
 import type { Language } from "@domain/identity"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
@@ -135,8 +134,8 @@ describe("the feature pages", () => {
       const notYet = features.find((feature) => feature.id === (page.feature ?? page.slug))!
         .notYet ?? []
 
-      expect(onThisPage(html), page.slug).toContain(`limits`)
-      expect(limits.match(/<li/g)?.length, page.slug).toBe(notYet.length)
+      expect(onThisPage(html).includes(`limits`), page.slug).toBe(notYet.length > 0)
+      expect(limits.match(/<li/g)?.length ?? 0, page.slug).toBe(notYet.length)
       const links = [
         ...limits.matchAll(
           /href="(https:\/\/github\.com\/spy4x\/(?:pursekin|seed)\/issues\/\d+)"/g,
@@ -285,6 +284,21 @@ describe("the feature pages", () => {
     expect(html).toMatch(/<a [^>]*href="\/features"[^>]*>[\s\S]*?See all features/)
     expect(html).toMatch(/<meta name="robots" content="noindex/)
   })
+
+  for (const prefix of [``, `/ru`, `/de`]) {
+    it(`names one language prefix in the canonical address and language links of a missing feature at ${prefix}/features (spy4x/seed#1475)`, async () => {
+      const { status, html } = await get(`${prefix}/features/no-such-xyz`)
+
+      expect(status).toBe(404)
+      expect(html).toContain(`<link rel="canonical" href="${site}${prefix}/features/no-such-xyz"`)
+      const languageLinks = [...html.matchAll(/<a [^>]*hreflang="([^"]+)"[^>]*>/g)]
+      expect(languageLinks.length).toBeGreaterThan(0)
+      for (const [link, language] of languageLinks) {
+        const own = language === `en` ? `` : `/${language}`
+        expect(link).toContain(`href="${own}/features/no-such-xyz"`)
+      }
+    })
+  }
 
   it("describes each page as about Pursekin, with its trail and its visible questions", async () => {
     for (const page of FEATURE_PAGES) {

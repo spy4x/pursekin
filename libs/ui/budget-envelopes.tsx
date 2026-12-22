@@ -14,12 +14,8 @@ import { Notice } from "@spy4x/preact-ui/notice"
 import { Progress } from "@spy4x/preact-ui/progress"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { formatMoney } from "@spy4x/platform/universal/money"
-import {
-  BUDGET_AMOUNT_MAX,
-  type BudgetEnvelope,
-  type BudgetMonth,
-  type BudgetRow,
-} from "@domain/budgets"
+import { periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
+import { BUDGET_AMOUNT_MAX, type BudgetEnvelope, type BudgetMonth } from "@domain/budgets"
 import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals } from "@domain/money"
 import { ListCard } from "./notes-screen.tsx"
@@ -60,10 +56,26 @@ export interface AssignActions {
   /** Sends the dialog's amount; resolves `true` once the server took it. */
   onSave(): Promise<boolean>
   onCancel(): void
+  /** Gives each envelope with no amount yet last month's, from the page's "Assign the same". */
+  onAssignSame?(): void
+}
+
+/** Why "Assign the same" failed: the plan's refusal, or else a message. */
+export interface AssignSameFailureView {
+  error: Message | null
+  plan: PlanRefusal | null
 }
 
 /** The value `data-budget-action` gives the page's "Assign money" button, for focus to return. */
 export const ASSIGN_MONEY_ACTION = `assign-money`
+
+/** The value `data-budget-action` gives the page's "Assign the same" button. */
+export const ASSIGN_SAME_ACTION = `assign-same`
+
+/** A `YYYY-MM` month written out in `language`: `October 2026`. */
+export function monthLabel(month: string, language: string): string {
+  return periodLabel(periodOf(PeriodUnit.Month, `${month}-01`), language)
+}
 
 /** The category's envelope figures as one figure each, or `null` when any is past the safe range. */
 function figuresOf(envelope: BudgetEnvelope | undefined):
@@ -95,7 +107,7 @@ export function nothingAssigned(budgets: BudgetMonth): boolean {
 }
 
 /** Formats an amount in the month's main currency. */
-function useMoney(currency: string): (amount: number) => string {
+export function useMoney(currency: string): (amount: number) => string {
   const format = useFormat()
   return (amount) =>
     formatMoney(amount, currency, format.locale, { decimals: amountDecimals(currency) })
@@ -109,6 +121,13 @@ export interface ReadyToAssignProps {
   onAssign?: () => void
   /** Shows "Move money"; left out when money cannot be moved in the month on screen. */
   onMove?: () => void
+  /**
+   * Shows "Assign the same as {last month}" when last month has assignments to copy; left out
+   * when the month cannot be changed here.
+   */
+  onAssignSame?: () => void
+  /** A send of "Assign the same" is on its way. */
+  assigningSame?: boolean
 }
 
 /**
@@ -117,11 +136,13 @@ export interface ReadyToAssignProps {
  * assigned than came in, which a warning says with the amount.
  */
 export function ReadyToAssign(
-  { budgets, monthName, onAssign, onMove }: ReadyToAssignProps,
+  { budgets, monthName, onAssign, onMove, onAssignSame, assigningSame }: ReadyToAssignProps,
 ): JSX.Element {
   const t = useAppText()
   const money = useMoney(budgets.baseCurrency)
   const ready = budgets.readyToAssign ?? null
+  const last = budgets.lastMonthAssignments ?? []
+  const same = onAssignSame && last.length > 0 ? onAssignSame : undefined
   return (
     <section class="flex flex-col gap-3" data-e2e="envelopes-ready" aria-labelledby="ready-title">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -164,8 +185,21 @@ export function ReadyToAssign(
             </p>
           )}
         </div>
-        {(onAssign || onMove) && (
+        {(onAssign || onMove || same) && (
           <div class="flex flex-col gap-2 sm:flex-row">
+            {same && (
+              <Button
+                type="button"
+                variant="secondary"
+                class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+                onClick={same}
+                busy={assigningSame}
+                data-budget-action={ASSIGN_SAME_ACTION}
+                data-e2e="envelopes-assign-same"
+              >
+                {t.t(`Envelopes.assignSame`, { month: monthLabel(last[0].month, t.language) })}
+              </Button>
+            )}
             {onMove && (
               <Button
                 type="button"
@@ -240,7 +274,7 @@ export function EnvelopeList(
             category={category}
             child={parent !== null}
             parent={parents.has(category.id)}
-            row={rowOf.get(category.id)!}
+            envelope={rowOf.get(category.id)!.envelope}
             money={money}
             onAssign={onAssign}
             onMove={onMove}
@@ -273,22 +307,26 @@ export function EnvelopeList(
 /**
  * One envelope: its chip and name with what is available, then a bar of what was spent from what
  * it got (danger when overspent, with the words saying so), then what was assigned and spent. An
- * envelope with every figure at 0 says "Nothing assigned" and has no bar.
+ * envelope with every figure at 0 says "Nothing assigned" and has no bar. The Budgets screen draws
+ * it with its buttons; the overview's budgets widget draws it read-only and flush.
  */
-function EnvelopeRow(
-  { category, child, parent, row, money, onAssign, onMove }: {
+export function EnvelopeRow(
+  { category, child, parent, envelope, money, onAssign, onMove, flush }: {
     category: CategoryRow
     child: boolean
     /** It has subcategories: its figures include theirs. */
     parent: boolean
-    row: BudgetRow
+    /** The category's envelope this month; none reads as every figure 0. */
+    envelope: BudgetEnvelope | undefined
     money(amount: number): string
     onAssign?: (categoryId: string) => void
     onMove?: (categoryId: string) => void
+    /** No side padding of its own, for a list inside a card that already has it. */
+    flush?: boolean
   },
 ): JSX.Element {
   const t = useAppText()
-  const figures = figuresOf(row.envelope)
+  const figures = figuresOf(envelope)
   const empty = figures !== null && isEmpty(figures)
   const over = figures !== null && figures.available < 0
   const name = isolate(category.name)
@@ -307,7 +345,9 @@ function EnvelopeRow(
   ].filter(Boolean)
   return (
     <li
-      class={`flex items-start gap-3 py-3 px-4 sm:px-6 ${child ? "ps-16 sm:ps-16" : ""}`}
+      class={`flex items-start gap-3 py-3 ${flush ? "" : "px-4 sm:px-6"} ${
+        child ? "ps-16 sm:ps-16" : ""
+      }`}
       data-e2e={`envelope-${category.id}`}
     >
       <CategoryChip icon={category.icon} color={category.color} size={child ? "sm" : "md"} />
@@ -421,6 +461,11 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
   const available = row?.envelope?.available ?? null
   const ready = budgets.readyToAssign ?? null
   const delta = form.base === null ? null : (form.amount ?? 0) - form.base
+  // The dialog assigns in the main currency: last month's amount in another one is not offered.
+  const lastMonth = form.categoryId === null ? undefined : budgets.lastMonthAssignments?.find(
+    (entry) =>
+      entry.categoryId === form.categoryId && entry.currency === currency && entry.amount > 0,
+  )
   const placed = placeCategories(
     [...named.values()].filter((category) =>
       budgets.rows.some((r) => r.categoryId === category.id)
@@ -501,6 +546,7 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
                   max={BUDGET_AMOUNT_MAX}
                   placeholder="0"
                   invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                  tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                   rangeMessage={() => t.t(`AssignDialog.amountRange`)}
                   decimalsMessage={(count) =>
                     count === 0
@@ -510,6 +556,20 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
               )}
             </Field>
           </div>
+          {lastMonth && (
+            <Button
+              type="button"
+              variant="outline"
+              class="min-h-11 self-start sm:min-h-9"
+              onClick={() => actions.onChange(lastMonth.amount)}
+              data-e2e="assign-same-fill"
+            >
+              {t.t(`AssignDialog.sameAs`, {
+                month: monthLabel(lastMonth.month, t.language),
+                amount: isolate(money(lastMonth.amount)),
+              })}
+            </Button>
+          )}
           {form.categoryId && (
             <div class="flex flex-col gap-1 text-sm tabular-nums" data-e2e="assign-figures">
               {available !== null && (

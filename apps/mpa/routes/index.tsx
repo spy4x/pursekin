@@ -51,7 +51,7 @@ export const HOME_UPDATED = `2026-12-15`
  * The day the rebuild's status (the hero's line and the "Where the rebuild stands" card) was last
  * checked against the issues. Change it whenever an item moves.
  */
-export const STATUS_UPDATED = `2026-12-15`
+export const STATUS_UPDATED = `2026-12-20`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead(siteEnglishText())
@@ -75,6 +75,13 @@ const WORKS_TODAY = [
   `HomeStatus.transactions`,
   `HomeStatus.transfers`,
   `HomeStatus.budgets`,
+  `HomeStatus.goals`,
+  `HomeStatus.import`,
+  `HomeStatus.splits`,
+  `HomeStatus.tags`,
+  `HomeStatus.positions`,
+  `HomeStatus.telegram`,
+  `HomeStatus.apiTokens`,
   `HomeStatus.recurring`,
   `HomeStatus.month`,
   `HomeStatus.signIn`,
@@ -240,7 +247,7 @@ function Hero({ newsletter }: { newsletter: boolean }): JSX.Element {
               class="flex items-start gap-2 text-sm text-muted text-pretty"
               data-e2e="home-status-line"
             >
-              <StatusMark status="wip" label="" class="mt-1" />
+              <StatusMark status="ready" label="" class="mt-1" />
               <span>
                 {rich(`HomeHero.status`, {
                   status: (text) => <a href="#status" class={TEXT_LINK}>{text}</a>,
@@ -323,7 +330,8 @@ function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
   )
 }
 
-function Newsletter(): JSX.Element {
+/** `ticket` is the page view's `State.formTicket`: the API mails only for a form that carries one. */
+function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <Band tone="alt" id="newsletter" labelledBy="newsletter-title" width="3xl">
@@ -342,6 +350,7 @@ function Newsletter(): JSX.Element {
         >
           {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
           <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
+          {ticket && <input type="hidden" name="ticket" value={ticket} />}
           <label for="home-email" class="text-sm font-medium">{t.t(`NewsletterForm.email`)}</label>
           <div class="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -414,7 +423,7 @@ export default define.page(function Home({ state }) {
       <Who />
       <Ways newsletter={newsletter} />
       <Questions />
-      {newsletter && <Newsletter />}
+      {newsletter && <Newsletter ticket={state.formTicket} />}
     </SiteFrame>
   )
 })

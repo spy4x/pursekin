@@ -166,6 +166,7 @@ export default {
   "StarterCategory.salary": "Salaire",
   "StarterCategory.interest": "Intérêts",
   "StarterCategory.otherIncome": "Autres revenus",
+  "SubscriberIssue.inShort": "En bref",
   "WeeklyDigestMail.subject": "Votre semaine dans vos groupes",
   "WeeklyDigestMail.intro":
     "Voici ce que les autres ont fait dans vos groupes sur {host} depuis votre dernier récapitulatif.",
@@ -194,4 +195,21 @@ export default {
   "WeeklyDigestMail.why":
     "Vous recevez cet e-mail parce que vous avez activé le récapitulatif hebdomadaire. Vous pouvez le désactiver en un clic :",
   "WeeklyDigestMail.unsubscribe": "Désactiver le récapitulatif hebdomadaire",
+  "BillReminderMail.subjectToday": "{title} est à payer aujourd’hui",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} est à payer dans {count} jour",
+    "many": "{title} est à payer dans {count} jours",
+    "other": "{title} est à payer dans {count} jours",
+  },
+  "BillReminderMail.today":
+    "<strong>{title}</strong>, {amount}, est à payer aujourd’hui dans « {group} ».",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, est à payer dans {count} jour dans « {group} ».",
+    "many": "<strong>{title}</strong>, {amount}, est à payer dans {count} jours dans « {group} ».",
+    "other": "<strong>{title}</strong>, {amount}, est à payer dans {count} jours dans « {group} ».",
+  },
+  "BillReminderMail.open": "Ouvrir les opérations récurrentes",
+  "BillReminderMail.why":
+    "Vous recevez cet e-mail parce que vous avez activé les rappels de paiement par e-mail. Vous pouvez les désactiver dans tous vos groupes en un clic ; les rappels dans l’app restent actifs :",
+  "BillReminderMail.unsubscribe": "Désactiver les rappels de paiement par e-mail",
 } satisfies Catalog

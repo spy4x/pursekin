@@ -13,6 +13,7 @@ import { GroupRole } from "@domain/groups"
 import { NOTE_WIDGET_IDS } from "@domain/notes"
 import { OVERVIEW_WIDGETS, overviewWidgets } from "@ui/overview-widgets.ts"
 import {
+  ACCOUNT_PATHS,
   homePath,
   isProfileSection,
   NOTE_PATHS,
@@ -45,6 +46,10 @@ import {
   PRO_PLAN_ID,
 } from "@domain/billing"
 import { OverviewView } from "./views/OverviewView.tsx"
+import { AccountKind } from "@domain/accounts"
+import { importKindView } from "@ui/import-kinds.ts"
+import { type AccountItem, accountsStore } from "./state/accounts.ts"
+import { AccountEditorView } from "./views/AccountEditorView.tsx"
 
 /** An address of the notes example: the notes, or a group's old notes links. */
 const NOTES_ADDRESS = /^\/notes(\/|$)|^\/groups\/[^/]+\/notes/
@@ -281,7 +286,7 @@ describe("the SPA with the notes off", () => {
     expect(off).not.toContain(`data-e2e="new-note-dialog"`)
     expect(hrefs(off)).toContain(OVERVIEW_PATHS.root)
     expect(off).not.toMatch(new RegExp(G_THEN_N))
-    expect(off).toContain(`>Overview (G O)<`)
+    expect(off).toContain(`>Overview (G then O)<`)
     // The account menu keeps Tags, with its keys.
     expect([on, off].map((html) => hrefs(html).includes(TAG_PATHS.list))).toEqual([true, true])
     newNoteStore.open.value = false
@@ -431,5 +436,43 @@ describe("the billing screen with the notes off", () => {
       expect(text(billing)).toContain(`Home`)
       expect(text(billing)).not.toMatch(names)
     }
+  })
+})
+
+describe("the account editor with the notes off", () => {
+  afterEach(() => {
+    accountsStore.reset()
+    selectionStore.groupId.value = null
+  })
+
+  it("links its statement import to a routed page, for a kind the app still takes", () => {
+    configureModules({ notes: false })
+    groupsStore.groups.value = [
+      { id: `g`, name: `Home`, role: GroupRole.OWNER } as typeof groupsStore.groups.value[number],
+    ]
+    selectionStore.groupId.value = `g`
+    accountsStore.groupId.value = `g`
+    accountsStore.accounts.value = [{
+      id: `a`,
+      name: `Cash`,
+      kind: AccountKind.BANK,
+      currency: `EUR`,
+      startingBalance: 0,
+      balance: 0,
+      archivedAt: null,
+    } as AccountItem]
+
+    const html = renderToString(
+      <Router ssrPath={ACCOUNT_PATHS.account(`a`)}>
+        <AccountEditorView accountId="a" />
+      </Router>,
+    )
+
+    const link = html.match(/<a [^>]*data-e2e="account-editor-import"[^>]*>/)?.[0] ?? ``
+    const href = link.match(/href="([^"]*)"/)?.[1].replaceAll(`&amp;`, `&`)
+    expect(href).toBeDefined()
+    const url = new URL(href!, `http://app.localhost`)
+    expect(spaRoutePaths(false) as string[]).toContain(url.pathname)
+    expect(importKindView(url.searchParams.get(`kind`), { notes: false })).not.toBe(null)
   })
 })

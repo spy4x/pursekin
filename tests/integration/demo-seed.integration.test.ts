@@ -7,7 +7,7 @@ import { GroupRole } from "@domain/groups"
 import { RATE_SOURCES } from "@domain/money"
 import { UserMFAStatus, UserRole } from "@domain/identity"
 import { DEV_ADMIN_EMAIL, PUBLIC_DEMO_ADMIN } from "@server/auth/demo-accounts.ts"
-import { OUTBOX_CLEANUP_JOB } from "@server/jobs/jobs.ts"
+import { JOB_AGGREGATE, OUTBOX_CLEANUP_JOB } from "@server/jobs/jobs.ts"
 import { WELCOME_NOTE_TITLE } from "@server/jobs/starter-data.ts"
 import { postgresFakePayments } from "@server/billing/fake-payments.ts"
 import { readOnboarding } from "@server/auth/onboarding.ts"
@@ -21,13 +21,20 @@ import { parseCsv } from "@spy4x/platform/universal/csv"
 import { unzipSync } from "fflate"
 import { AppDbBase, PORTABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
 import { createBudgetMonthHandler } from "../../apps/api/features/budgets/handlers.ts"
-import { BudgetBand, BudgetLimitSource, BudgetMonthQuery } from "@domain/budgets"
+import {
+  BudgetBand,
+  BudgetLimitSource,
+  BudgetMethod,
+  type BudgetMonth,
+  BudgetMonthQuery,
+} from "@domain/budgets"
 import { createApiApp } from "../../apps/api/app.ts"
 import { PASSWORD_METHOD } from "@spy4x/server/auth/password"
 import { type AppAuthState, createSignIn } from "../../apps/api/services/sign-in.ts"
 import { EmailChangeOutcome } from "../../apps/api/services/email-change.ts"
 import {
   DEMO_CATEGORY_COUNT,
+  DEMO_MOVE,
   FAKE_COUNTS,
   FAKE_PASSKEYS,
   fakeDemoData,
@@ -84,7 +91,10 @@ import {
   readAdminNewsletterStats,
 } from "@server/subscribers/admin-newsletter.ts"
 import { SAMPLE_CATALOG_ITEMS, SAMPLE_CATALOG_SOURCES } from "@server/catalog/sample-catalog.ts"
-import { NOTES_OFF } from "@server/notes/setup.ts"
+import { NOTES_OFF, NOTES_ON } from "@server/notes/setup.ts"
+import { BLOG_PUBLISH_JOB } from "@domain/blog"
+import { PostgresBlogRepository } from "@server/blog/postgres-blog-repository.ts"
+import { seedDatabase } from "../../infra/scripts/seed-data.ts"
 
 /**
  * The public demo's seed, sample groups, wipe and reset (docs/demo.md) against a real Postgres with every
@@ -283,6 +293,7 @@ interface Counts extends postgres.Row {
   defaults: number
   categories: number
   invitations: number
+  goals: number
   subscribers: number
   activeSessions: number
   passkeys: number
@@ -300,12 +311,26 @@ async function count(sql: postgres.Sql): Promise<Counts> {
       (SELECT COUNT(*)::int FROM accounts WHERE is_default) AS defaults,
       (SELECT COUNT(*)::int FROM categories) AS categories,
       (SELECT COUNT(*)::int FROM group_invitations) AS invitations,
+      (SELECT COUNT(*)::int FROM goals WHERE deleted_at IS NULL) AS goals,
       (SELECT COUNT(*)::int FROM subscribers) AS subscribers,
       (SELECT COUNT(*)::int FROM auth_sessions WHERE status = ${SessionStatus.Active})
         AS active_sessions,
       (SELECT COUNT(*)::int FROM auth_passkeys) AS passkeys
   `
   return row
+}
+
+/** A household's goals as its goals screen lists them: two or three, one nearly reached. */
+async function expectGoals(db: AppDbBase, groupId: string): Promise<void> {
+  const goals = await db.goal.list(groupId)
+  expect(goals.length).toBeGreaterThanOrEqual(2)
+  expect(goals.length).toBeLessThanOrEqual(3)
+  expect(goals.some((goal) =>
+    goal.savedAmount < goal.targetAmount &&
+    goal.savedAmount >= goal.targetAmount * 0.8
+  )).toBe(true)
+  expect(goals.some((goal) => goal.targetDate !== null)).toBe(true)
+  expect(goals.some((goal) => goal.currency !== `EUR`)).toBe(true)
 }
 
 /** Runs `run` inside a request to the API's own sign-in, as its routes do. */
@@ -415,6 +440,57 @@ async function workspaceOf(sql: postgres.Sql, userId: number) {
   return { groups, selected: selected?.name ?? null }
 }
 
+/** A household's budgets this month, read as the API reads them, by a member of it. */
+function budgetMonthOf(sql: postgres.Sql) {
+  const db = new AppDbBase({ sql })
+  const month = createBudgetMonthHandler({
+    budgets: db.budget,
+    groups: {
+      roleOf: async (groupId, userId) =>
+        (await db.group.getForMember(groupId, userId))?.role ?? null,
+    },
+    settings: db.householdSettings,
+    ledger: (groupId, currency, from, to) => db.transaction.ledger(groupId, currency, from, to),
+    ledgerMonths: (groupId, currency, from, to) =>
+      db.transaction.ledgerMonths(groupId, currency, from, to),
+    rate: async (base, quote, date) => {
+      const lookup = await db.rates.lookup(base, quote, date)
+      return lookup.found ? lookup.rate : null
+    },
+    rateRun: (codes, quote, from, to) => db.rates.lookupRun(codes, quote, from, to),
+    now: () => NOW,
+  })
+  return async (groupId: string, userId: number) =>
+    (await month(
+      new BudgetMonthQuery({
+        actor: { userId, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
+        groupId,
+      }),
+    )).budgets
+}
+
+/**
+ * The Lisbon family's envelopes, as `month` shows them: on envelopes, Eating out alone overspent,
+ * and {@link DEMO_MOVE} out of Food and into Housing.
+ */
+async function expectEnvelopes(sql: postgres.Sql, month: BudgetMonth): Promise<void> {
+  expect(month.method).toBe(BudgetMethod.ENVELOPES)
+  const names = new Map(
+    (await sql<{ id: string; name: string }[]>`
+      SELECT id, name FROM categories WHERE id IN ${sql(month.rows.map((row) => row.categoryId))}
+    `).map((category) => [category.id, category.name]),
+  )
+  const envelope = (name: string) =>
+    month.rows.find((row) => names.get(row.categoryId) === name)?.envelope
+  expect(
+    month.rows.filter((row) => row.envelope!.available! < 0).map((row) =>
+      names.get(row.categoryId)
+    ),
+  ).toEqual([`Eating out`])
+  expect(envelope(DEMO_MOVE.to)?.movedIn).toBe(DEMO_MOVE.amount)
+  expect(envelope(DEMO_MOVE.from)?.movedOut).toBe(DEMO_MOVE.amount)
+}
+
 /** The role, proven time and second factor of the person whose password key names `address`. */
 async function accountOf(sql: postgres.Sql, address: string) {
   const [row] = await sql<{ role: number; provenAt: Date | null; mfa: number }[]>`
@@ -497,6 +573,23 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
     `
     expect(Object.fromEntries(perMonth.map((row) => [`${row.month} ${row.currency}`, row.entries])))
       .toEqual(expected)
+    // A household with a split bill in the fake data holds exactly one split entry, its parts
+    // adding up to its amount.
+    const splitGroups = data.groups.filter((group) =>
+      group.entries.some((entry) => entry.parts !== undefined)
+    )
+    expect(splitGroups.length).toBeGreaterThan(0)
+    const splits = await sql<{ groupId: string; parts: number; difference: string }[]>`
+      SELECT t.group_id, COUNT(p.*)::int AS parts, (t.amount - SUM(p.amount))::text AS difference
+      FROM transactions t JOIN transaction_parts p ON p.transaction_id = t.id
+      GROUP BY t.id, t.group_id
+    `
+    expect(splits.length).toBe(splitGroups.length)
+    expect(new Set(splits.map((split) => split.groupId)).size).toBe(splitGroups.length)
+    for (const split of splits) {
+      expect(split.parts).toBe(2)
+      expect(split.difference).toBe(`0`)
+    }
     // The three latest months each hold entries in all three currencies. Around a month's end a
     // household east of the others is already in the next month, whose first hours may lack a
     // currency, so the months counted stop at the month every household has reached.
@@ -600,6 +693,28 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
     expect(counts.activeSessions).toBe(
       data.users.reduce((sum, user) => sum + user.sessions.length, 0),
     )
+    // Claire Hartley gets push notifications on each browser she is signed in on, named after
+    // it, at an address nobody can reach; nobody else has a push device.
+    const pushDevices = await sql<{ name: string; endpoint: string; ownSession: boolean }[]>`
+      SELECT p.device_name AS name, p.endpoint,
+        s.user_id IS NOT NULL AND s.user_id = p.user_id AS "ownSession"
+      FROM user_push_tokens p
+      LEFT JOIN auth_sessions s ON s.id = p.session_id AND s.device_name = p.device_name
+      ORDER BY p.device_name
+    `
+    expect(pushDevices.map(({ name, ownSession }) => ({ name, ownSession }))).toEqual([
+      { name: `Firefox on Windows`, ownSession: true },
+      { name: `Safari on iPhone`, ownSession: true },
+    ])
+    expect(
+      pushDevices.every(({ endpoint }) => endpoint.startsWith(`https://push.example.invalid/`)),
+    )
+      .toBe(true)
+    const [{ claire }] = await sql<{ claire: number }[]>`
+      SELECT COUNT(*)::int AS claire FROM user_push_tokens p JOIN users u ON u.id = p.user_id
+      WHERE u.first_name = 'Claire' AND u.last_name = 'Hartley'
+    `
+    expect(claire).toBe(2)
     // Every fake passkey is a device-bound key of method `passkey` with its row, linked in the
     // audit trail.
     expect(counts.passkeys).toBe(FAKE_PASSKEYS)
@@ -614,6 +729,12 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
         AND event_type = ${AuthAuditEventType.SIGN_IN_METHOD_LINKED}
     `
     expect(linked).toHaveLength(FAKE_PASSKEYS)
+    // Every household's goals screen, read as the API reads it: two or three goals each.
+    const db = new AppDbBase({ sql })
+    const households = await sql<{ id: string }[]>`SELECT DISTINCT group_id AS id FROM budgets`
+    expect(households).toHaveLength(data.groups.length)
+    for (const { id } of households) await expectGoals(db, id)
+    expect(counts.goals).toBe(data.groups.reduce((sum, group) => sum + group.goals.length, 0))
     // The shop's sample items, for a product that turns the catalog on.
     const [{ items }] = await sql<{ items: number }[]>`
       SELECT COUNT(*)::int AS items FROM catalog_items
@@ -630,38 +751,31 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
       SELECT COUNT(*)::int AS rates FROM exchange_rates
     `
     expect(rates).toBe(fakeRates(NOW).length)
-    // Each household's budgets screen, read as the API reads it, shows one limit near and one over.
-    const db = new AppDbBase({ sql })
-    const month = createBudgetMonthHandler({
-      budgets: db.budget,
-      groups: {
-        roleOf: async (groupId, userId) =>
-          (await db.group.getForMember(groupId, userId))?.role ?? null,
-      },
-      settings: db.householdSettings,
-      ledger: (groupId, currency, from, to) => db.transaction.ledger(groupId, currency, from, to),
-      ledgerMonths: (groupId, currency, from, to) =>
-        db.transaction.ledgerMonths(groupId, currency, from, to),
-      rate: async (base, quote, date) => {
-        const lookup = await db.rates.lookup(base, quote, date)
-        return lookup.found ? lookup.rate : null
-      },
-      rateRun: (codes, quote, from, to) => db.rates.lookupRun(codes, quote, from, to),
-      now: () => NOW,
-    })
-    const budgeted = await sql<{ groupId: string; userId: number }[]>`
-      SELECT b.group_id, MIN(m.user_id) AS user_id FROM budgets b
+    // Each household's budgets screen, read as the API reads it: the Lisbon family's on envelopes,
+    // every other one on limits with one limit near and one over.
+    const month = budgetMonthOf(sql)
+    const budgeted = await sql<{ groupId: string; name: string; userId: number }[]>`
+      SELECT b.group_id, g.name, MIN(m.user_id) AS user_id FROM budgets b
+      JOIN groups g ON g.id = b.group_id
       JOIN group_members m ON m.group_id = b.group_id
-      GROUP BY b.group_id
+      GROUP BY b.group_id, g.name
     `
     expect(budgeted).toHaveLength(data.groups.length)
-    for (const { groupId, userId } of budgeted) {
-      const { budgets } = await month(
-        new BudgetMonthQuery({
-          actor: { userId, userMfa: UserMFAStatus.NOT_CONFIGURED } as never,
-          groupId,
-        }),
-      )
+    const methods = await sql<{ name: string; method: number }[]>`
+      SELECT g.name, b.method FROM budget_methods b JOIN groups g ON g.id = b.group_id
+    `
+    expect(methods).toEqual([{ name: `Family in Lisbon`, method: BudgetMethod.ENVELOPES }])
+    const [{ moves }] = await sql<{ moves: number }[]>`
+      SELECT COUNT(*)::int AS moves FROM budget_moves
+    `
+    expect(moves).toBe(1)
+    for (const { groupId, name, userId } of budgeted) {
+      const budgets = await month(groupId, userId)
+      if (name === `Family in Lisbon`) {
+        await expectEnvelopes(sql, budgets)
+        continue
+      }
+      expect(budgets.method).toBe(BudgetMethod.LIMITS)
       const bands = budgets.rows.flatMap((row) =>
         row.source === BudgetLimitSource.OWN ? [row.band] : []
       )
@@ -821,6 +935,30 @@ Deno.test("a visitor who signs up to the demo gets sample groups once and opens 
     expect(statement.records).toBeLessThanOrEqual(STATEMENT_ENTRIES)
     expect(statement.rowCount).toBe(statement.records)
     expect(statement.savedCount).toBe(statement.records)
+    // The Lisbon family, where the visitor edits, budgets by envelopes with one move; their own
+    // household and the one they view keep limits.
+    const month = budgetMonthOf(sql)
+    const sampleGroups = await sql<{ id: string; name: string }[]>`
+      SELECT g.id, g.name FROM groups g JOIN group_members m ON m.group_id = g.id
+      WHERE m.user_id = ${userId} AND g.name <> 'Personal'
+    `
+    expect(sampleGroups).toHaveLength(sample.length)
+    for (const group of sampleGroups) {
+      const budgets = await month(group.id, userId)
+      if (group.name === `Family in Lisbon`) await expectEnvelopes(sql, budgets)
+      else expect(budgets.method).toBe(BudgetMethod.LIMITS)
+    }
+    // The visitor's own household holds one split entry, so the feature shows from the first day.
+    const [{ splits }] = await sql<{ splits: number }[]>`
+      SELECT COUNT(DISTINCT p.transaction_id)::int AS splits FROM transaction_parts p
+      JOIN transactions t ON t.id = p.transaction_id
+      JOIN groups g ON g.id = t.group_id AND g.owner_user_id = ${userId} AND g.name = ${owned.name}
+    `
+    expect(splits).toBe(1)
+    // Every sample group, the visitor's own and the ones they view, lists its goals.
+    for (const group of sampleGroups) await expectGoals(new AppDbBase({ sql }), group.id)
+    expect(sampleGroups.map((group) => group.name)).toContain(`Family in Lisbon`)
+    expect(sampleGroups.map((group) => group.name)).toContain(owned.name)
 
     // A retried job and a second sign-in add nothing.
     const before = await count(sql)
@@ -1008,6 +1146,11 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     // Where the posts were shared, seeded twice: the second run adds nothing.
     await seedSampleSharing(sql)
     await seedSampleSharing(sql)
+    // A post's video sent to a channel: the website's record, not demo data.
+    await sql`
+      INSERT INTO post_video_sends (id, video_id, channel_id, cut_version)
+      SELECT ${uuidV7()}, (SELECT id FROM post_videos LIMIT 1), (SELECT id FROM blog_channels LIMIT 1), 1
+    `
     // A website reader who left: the seed writes no unsubscribes, so this is the kept row.
     await websiteReader(sql, `left@seed.test`, { leaves: true })
     // A visitor's sample groups, whose files' objects the wipe queues for deletion.
@@ -1057,7 +1200,9 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     }
     `
 
+    expect((await count(sql)).goals).toBeGreaterThan(0)
     const wiped = await wipeDatabase(sql)
+    expect(wiped).toContain(`goals`)
     const queued = await sql<{ objectKey: string }[]>`SELECT object_key FROM file_deletions`
     expect(queued.map((row) => row.objectKey).sort()).toEqual(
       keys.map((row) => row.objectKey).sort(),
@@ -1196,6 +1341,8 @@ Deno.test("the reset wipes, seeds again and schedules the nightly cleanup", asyn
     expect(await isDemoSeeded(sql, DAY)).toBe(false)
     await resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY)
     const first = await count(sql)
+    // The reset's wipe removed the goals of the run before, and the seed made them again.
+    expect(first.goals).toBeGreaterThan(0)
     expect(await isDemoSeeded(sql, DAY)).toBe(true)
     // The next day's population is not there yet, so a start then seeds at once.
     expect(await isDemoSeeded(sql, new Date("2026-10-21T12:00:00Z"))).toBe(false)
@@ -1766,6 +1913,76 @@ Deno.test("a group's first log row is dated when the group was made: hours or we
         .toEqual({ name: group.name, apart: true })
       expect(Date.now() - group.created.valueOf()).toBeLessThan(60_000)
     }
+  })
+})
+
+Deno.test("the development seed adds a draft and a scheduled post to the blog list, once, and the public demo seed adds neither (#1592)", async (t) => {
+  const seedOptions = { pepper: DEV_OPTIONS.pepper, password: PASSWORD }
+  await t.step(
+    "development seed shows a draft and a scheduled post and queues the publish job",
+    async () => {
+      await withSchema(async (sql) => {
+        await seedDatabase(sql, {
+          dev: true,
+          options: seedOptions,
+          subscribers: SUBSCRIBERS,
+          notes: NOTES_ON,
+          now: NOW,
+        })
+
+        const blog = new PostgresBlogRepository(sql)
+        const list = await blog.list({ status: null, query: `` })
+        expect(list.counts.draft).toBe(1)
+        expect(list.counts.scheduled).toBeGreaterThanOrEqual(1)
+
+        const draft = list.posts.find((post) => post.status === `draft`)!
+        expect(draft.slug).toBe(`draft-pricing-notes`)
+        expect(draft.publishedAt).toBeNull()
+        expect(draft.publishAt).toBeNull()
+
+        const scheduled = list.posts.find((post) =>
+          post.status === `scheduled` && post.slug === `scheduled-jobs-explained`
+        )
+        expect(scheduled).toBeDefined()
+        expect(scheduled!.publishedAt).toBeNull()
+        expect(new Date(scheduled!.publishAt!).getTime()).toBeGreaterThan(NOW.getTime())
+
+        const jobs = await sql<{ id: string }[]>`
+          SELECT id FROM outbox_events
+          WHERE aggregate_type = ${JOB_AGGREGATE} AND aggregate_id = ${scheduled!.id}
+            AND event_kind = ${BLOG_PUBLISH_JOB}
+        `
+        expect(jobs).toHaveLength(1)
+
+        // Seeding again adds no duplicate draft or scheduled post.
+        await seedDatabase(sql, {
+          dev: true,
+          options: seedOptions,
+          subscribers: SUBSCRIBERS,
+          notes: NOTES_ON,
+          now: NOW,
+        })
+        const again = await blog.list({ status: null, query: `` })
+        expect(again.counts).toEqual(list.counts)
+      })
+    },
+  )
+
+  await t.step("public demo seed adds neither the dev draft nor the scheduled post", async () => {
+    await withSchema(async (sql) => {
+      await seedDatabase(sql, {
+        dev: false,
+        options: seedOptions,
+        subscribers: SUBSCRIBERS,
+        notes: NOTES_ON,
+        now: NOW,
+      })
+
+      const blog = new PostgresBlogRepository(sql)
+      const list = await blog.list({ status: null, query: `` })
+      expect(list.counts.draft).toBe(0)
+      expect(list.posts.some((post) => post.slug === `scheduled-jobs-explained`)).toBe(false)
+    })
   })
 })
 

@@ -126,6 +126,7 @@ export default {
   "StarterCategory.salary": "工资",
   "StarterCategory.interest": "利息",
   "StarterCategory.otherIncome": "其他收入",
+  "SubscriberIssue.inShort": "简而言之",
   "WeeklyDigestMail.subject": "你的群组本周动态",
   "WeeklyDigestMail.intro": "自上次摘要以来，其他成员在你 {host} 上的群组里做了这些事。",
   "WeeklyDigestMail.group": "<strong>{group}</strong>：{changes}。",
@@ -144,4 +145,16 @@ export default {
   "WeeklyDigestMail.allGroups": "查看你的所有群组",
   "WeeklyDigestMail.why": "你收到这封邮件，是因为你开启了每周摘要。一键即可关闭：",
   "WeeklyDigestMail.unsubscribe": "关闭每周摘要",
+  "BillReminderMail.subjectToday": "{title}今天到期",
+  "BillReminderMail.subjectDue": {
+    "other": "{title}将在 {count} 天后到期",
+  },
+  "BillReminderMail.today": "“{group}”中的<strong>{title}</strong>（{amount}）今天到期。",
+  "BillReminderMail.due": {
+    "other": "“{group}”中的<strong>{title}</strong>（{amount}）将在 {count} 天后到期。",
+  },
+  "BillReminderMail.open": "打开定期交易",
+  "BillReminderMail.why":
+    "你收到这封邮件，是因为你开启了账单邮件提醒。一键即可在你的所有群组中关闭，应用内的提醒仍会保留：",
+  "BillReminderMail.unsubscribe": "关闭账单邮件提醒",
 } satisfies Catalog

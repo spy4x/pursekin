@@ -152,6 +152,7 @@ export default {
   "StarterCategory.salary": "給与",
   "StarterCategory.interest": "利息",
   "StarterCategory.otherIncome": "その他の収入",
+  "SubscriberIssue.inShort": "要点",
   "WeeklyDigestMail.subject": "今週のグループの動き",
   "WeeklyDigestMail.intro":
     "前回のまとめ以降に、{host}のあなたのグループでほかのメンバーが行ったことです。",
@@ -172,4 +173,16 @@ export default {
   "WeeklyDigestMail.why":
     "このメールは、週次まとめをオンにした方にお送りしています。ワンクリックでオフにできます：",
   "WeeklyDigestMail.unsubscribe": "週次まとめをオフにする",
+  "BillReminderMail.subjectToday": "{title}の期限は今日です",
+  "BillReminderMail.subjectDue": {
+    "other": "{title}の期限まであと{count}日です",
+  },
+  "BillReminderMail.today": "「{group}」の<strong>{title}</strong>（{amount}）の期限は今日です。",
+  "BillReminderMail.due": {
+    "other": "「{group}」の<strong>{title}</strong>（{amount}）の期限まであと{count}日です。",
+  },
+  "BillReminderMail.open": "定期取引を開く",
+  "BillReminderMail.why":
+    "このメールは、支払いリマインダーのメール通知をオンにした方にお送りしています。ワンクリックですべてのグループでオフにできます。アプリ内のリマインダーはそのまま届きます：",
+  "BillReminderMail.unsubscribe": "支払いリマインダーのメールをオフにする",
 } satisfies Catalog

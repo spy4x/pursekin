@@ -1,10 +1,17 @@
 import type postgres from "postgres"
 import type { AdminRatesSnapshot } from "@domain/money"
-import { COIN_PRICE_MONTHLY_CAP, COIN_PRICE_SOURCE, RATE_SOURCES } from "@domain/money"
+import {
+  COIN_PRICE_MONTHLY_CAP,
+  COIN_PRICE_SOURCE,
+  RATE_SOURCES,
+  SECURITY_PRICE_MONTHLY_CAP,
+  SECURITY_PRICE_SOURCE,
+} from "@domain/money"
 import { readRepeatingRuns } from "@server/jobs/admin-jobs.ts"
 import { RATES_FETCH_JOB } from "@server/jobs/exchange-rates.ts"
 import { coinsInUse, readCoinPrices } from "./coin-prices.ts"
 import { monthOf, PostgresRateRepository } from "./postgres-rate-repository.ts"
+import { readSecurityPriceState } from "./security-prices.ts"
 
 /** How many days the page's table covers, today included. */
 export const ADMIN_RATE_DAYS = 7
@@ -21,18 +28,31 @@ function dayOf(at: Date, days = 0): string {
  * cap, or `null` while it is off; the API reads it from `RATES_FALLBACK_MONTHLY_CAP`, since the
  * key stays with the worker. `coinPrices` is whether CoinGecko's key is set
  * ({@link readAdminCoinPrices}); while it is not, the snapshot's coin calls are `null`.
+ * `securityPrices` is the same for Twelve Data's key ({@link readAdminSecurityPrices}).
  */
 export async function readAdminRates(
   sql: postgres.Sql,
   now: Date,
   fallbackCap: number | null,
   coinPrices: boolean,
+  securityPrices: boolean,
 ): Promise<AdminRatesSnapshot> {
   const rates = new PostgresRateRepository(sql)
   const today = dayOf(now)
   const oldest = dayOf(now, 1 - ADMIN_RATE_DAYS)
   const month = monthOf(now)
-  const [[run], fetches, latest, inUse, rows, coins, prices, coinCalls] = await Promise.all([
+  const [
+    [run],
+    fetches,
+    latest,
+    inUse,
+    rows,
+    coins,
+    prices,
+    coinCalls,
+    securities,
+    securityCalls,
+  ] = await Promise.all([
     readRepeatingRuns(sql, [RATES_FETCH_JOB]),
     rates.lastFetches(),
     rates.latestEcbDate(),
@@ -41,6 +61,8 @@ export async function readAdminRates(
     coinsInUse(sql),
     readCoinPrices(sql),
     rates.callsIn(COIN_PRICE_SOURCE, month),
+    readSecurityPriceState(sql),
+    rates.callsIn(SECURITY_PRICE_SOURCE, month),
   ])
   const date = latest ?? today
   const nextMonth = new Date(`${month}T00:00:00Z`)
@@ -73,6 +95,12 @@ export async function readAdminRates(
         ? { used: coinCalls, cap: COIN_PRICE_MONTHLY_CAP, resetsOn: dayOf(nextMonth) }
         : null,
     },
+    securities: {
+      ...securities,
+      calls: securityPrices
+        ? { used: securityCalls, cap: SECURITY_PRICE_MONTHLY_CAP, resetsOn: dayOf(nextMonth) }
+        : null,
+    },
   }
 }
 
@@ -83,6 +111,14 @@ export async function readAdminRates(
  */
 export function readAdminCoinPrices(env: { get(name: string): string | undefined }): boolean {
   return (env.get(`RATES_COINGECKO_ON`)?.trim() ?? ``) !== ``
+}
+
+/**
+ * Whether security prices are on, as the API sees it: `RATES_TWELVEDATA_ON`, which compose sets to
+ * `on` while `RATES_TWELVEDATA_KEY` is set and leaves empty otherwise, as for coin prices.
+ */
+export function readAdminSecurityPrices(env: { get(name: string): string | undefined }): boolean {
+  return (env.get(`RATES_TWELVEDATA_ON`)?.trim() ?? ``) !== ``
 }
 
 /**

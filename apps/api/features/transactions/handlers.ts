@@ -80,6 +80,7 @@ async function entryFields(
     memo: data.memo ?? "",
     date,
     ...(data.tagIds !== undefined && { tagIds: data.tagIds }),
+    ...(data.parts !== undefined && { parts: data.parts }),
   }
 }
 
@@ -134,6 +135,8 @@ export function createTransactionUpdateHandler(
         date: data.date,
         // Left out, the entry keeps its tags.
         ...(data.tagIds !== undefined && { tagIds: data.tagIds }),
+        // Left out, the entry keeps its parts, checked again against the new fields.
+        ...(data.parts !== undefined && { parts: data.parts }),
       },
       data.actor.userId,
     )

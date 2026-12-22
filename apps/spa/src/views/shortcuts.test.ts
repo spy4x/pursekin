@@ -101,6 +101,25 @@ describe("SPA keyboard shortcuts", () => {
     expect(page.map((row) => [row.keys, row.run])).toEqual([["r", undefined], ["c", undefined]])
   })
 
+  it("lists the budgets' [, ] and . while its month stepper shows, without binding them, since the stepper does", () => {
+    const monthKeys = (budgetsMonthKeys?: boolean) =>
+      spaShortcutRows({
+        navigate: () => {},
+        openShortcuts: () => {},
+        openNewNote: () => {},
+        openNewTransaction: null,
+        activityGroupId: null,
+        budgetsMonthKeys,
+      }).filter((row) => row.group === SHORTCUT_GROUPS.page)
+        .map((row) => [row.keys, row.description, row.run])
+    expect(monthKeys(true)).toEqual([
+      ["[", `Shortcuts.previousMonth`, undefined],
+      ["]", `Shortcuts.nextMonth`, undefined],
+      [".", `Shortcuts.thisMonth`, undefined],
+    ])
+    expect([monthKeys(false), monthKeys()]).toEqual([[], []])
+  })
+
   it("lists Activity only while the rail shows it", () => {
     expect(rows(null).list.some((row) => row.keys === "g a")).toBe(false)
   })
@@ -280,11 +299,17 @@ describe("the tag and group pages' commands in the search palette", () => {
   })
 
   it("offer the budgets page's Assign money, Move money and Change budgeting method only while it offers them", () => {
-    const all = { assign: noop, move: noop, changeMethod: noop }
+    const all = { assign: noop, assignSame: noop, move: noop, changeMethod: noop }
     const commands = pageCommands(RU, { ...closed, budgets: all }, [])
-    expect(commands?.map((c) => c.id)).toEqual(["budgets-assign", "budgets-move", "budgets-method"])
+    expect(commands?.map((c) => c.id)).toEqual([
+      "budgets-assign",
+      "budgets-assign-same",
+      "budgets-move",
+      "budgets-method",
+    ])
     expect(commands?.map((c) => c.englishWords)).toEqual([
       ["Assign money"],
+      ["Assign the same as last month"],
       ["Move money"],
       ["Change budgeting method"],
     ])

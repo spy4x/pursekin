@@ -159,6 +159,7 @@ export default {
   "StarterCategory.salary": "Nómina",
   "StarterCategory.interest": "Intereses",
   "StarterCategory.otherIncome": "Otros ingresos",
+  "SubscriberIssue.inShort": "En resumen",
   "WeeklyDigestMail.subject": "Tu semana en tus grupos",
   "WeeklyDigestMail.intro":
     "Esto es lo que han hecho otros en tus grupos de {host} desde tu último resumen.",
@@ -187,4 +188,20 @@ export default {
   "WeeklyDigestMail.why":
     "Recibes este correo porque activaste el resumen semanal. Puedes desactivarlo con un clic:",
   "WeeklyDigestMail.unsubscribe": "Desactivar el resumen semanal",
+  "BillReminderMail.subjectToday": "{title} vence hoy",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} vence en {count} día",
+    "many": "{title} vence en {count} días",
+    "other": "{title} vence en {count} días",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}, vence hoy en «{group}».",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, vence en {count} día en «{group}».",
+    "many": "<strong>{title}</strong>, {amount}, vence en {count} días en «{group}».",
+    "other": "<strong>{title}</strong>, {amount}, vence en {count} días en «{group}».",
+  },
+  "BillReminderMail.open": "Abrir los movimientos recurrentes",
+  "BillReminderMail.why":
+    "Recibes este correo porque activaste los recordatorios de pagos por correo. Puedes desactivarlos en todos tus grupos con un clic; los recordatorios en la app seguirán activos:",
+  "BillReminderMail.unsubscribe": "Desactivar los recordatorios de pagos por correo",
 } satisfies Catalog

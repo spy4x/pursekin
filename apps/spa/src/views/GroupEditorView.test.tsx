@@ -1,12 +1,21 @@
 import { expect } from "@std/expect"
-import { afterEach, describe, it } from "@std/testing/bdd"
+import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
+import { Window } from "happy-dom"
+import { render as mountDom } from "preact"
+import { act } from "preact/test-utils"
 import { renderToString } from "preact-render-to-string"
 import { Router } from "wouter-preact"
+import { memoryLocation } from "wouter-preact/memory-location"
 import { type GroupBilling, PRO_PLAN_ID } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
 import { GroupTab } from "@ui/group-editor-screen.tsx"
+import { FormatContext } from "@spy4x/preact-ui/format"
+import { I18nContext } from "@spy4x/preact-ui/i18n"
+import { createFormatters, type Formatters } from "@spy4x/time/format"
 import { createTranslator } from "@spy4x/platform/universal/i18n"
+import appDe from "@i18n/app/de.ts"
 import appEn from "@i18n/app/en.ts"
+import appRu from "@i18n/app/ru.ts"
 import { billingStore } from "../state/billing.ts"
 import { groupsStore } from "../state/groups.ts"
 import { invitationsStore } from "../state/invitations.ts"
@@ -15,15 +24,20 @@ import { createHouseholdSettingsStore } from "../state/household-settings.ts"
 import { memoryReads } from "../state/memory-reads.ts"
 import {
   createAndOpen,
+  GroupBillReminder,
   GroupBudgetMethod,
   GroupCurrency,
   GroupEditorView,
   GroupTransfer,
   saveAndAnnounce,
+  saveBillReminderAndAnnounce,
   saveMethodAndAnnounce,
   transferAndRefresh,
 } from "./GroupEditorView.tsx"
 import { BudgetMethod } from "@domain/budgets"
+import { type BudgetMessageStore, createBudgetMessageStore } from "../state/budget-message.ts"
+import { GroupBudgetMessage, saveBudgetMessageAndAnnounce } from "./GroupBudgetMessage.tsx"
+import { type BillReminderStore, createBillReminderStore } from "../state/bill-reminder.ts"
 import { type BudgetMethodStore, createBudgetMethodStore } from "../state/budget-method.ts"
 
 const known = {
@@ -448,5 +462,231 @@ describe("saveMethodAndAnnounce", () => {
       }, EN),
     ).toBe(false)
     expect(notices).toEqual([])
+  })
+})
+
+describe("GroupBillReminder", () => {
+  /** A reminder store read over a server whose member asked for 3 days before. */
+  async function threeDays() {
+    const store = createBillReminderStore({
+      read: () => Promise.resolve({ daysBefore: 3, email: false }),
+      save: () => Promise.resolve({ daysBefore: 3, email: false }),
+    })
+    await store.open(known.id)
+    return store
+  }
+
+  it("gives a viewer Change next to their own choice", async () => {
+    const html = renderToString(
+      <Router ssrPath="/">
+        <GroupBillReminder groupId={known.id} store={await threeDays()} />
+      </Router>,
+    )
+    expect(html).toContain(`data-e2e="bill-reminder-value">3 days before<`)
+    expect(html).toContain(`data-e2e="bill-reminder-change"`)
+  })
+
+  it("gives the member the e-mail switch under their choice", async () => {
+    const html = renderToString(
+      <Router ssrPath="/">
+        <GroupBillReminder groupId={known.id} store={await threeDays()} />
+      </Router>,
+    )
+    expect(html).toContain(`id="bill-reminder-email"`)
+    expect(html).toContain(`E-mail me too`)
+  })
+})
+
+describe("saveBillReminderAndAnnounce", () => {
+  const store = (saved: { daysBefore: 0 | 1 | 3 | 7 | null } | null) =>
+    ({ save: () => Promise.resolve(saved) }) as unknown as BillReminderStore
+
+  it("says what the choice is now, once the save worked", async () => {
+    const notices: unknown[] = []
+    const done = await saveBillReminderAndAnnounce(store({ daysBefore: 3 }), {
+      success: (notice) => String(notices.push(notice)),
+    }, EN)
+    expect(done).toBe(true)
+    expect(notices).toEqual([{
+      title: "Bill reminders",
+      body: "Your bill reminder is now: 3 days before.",
+      dataE2E: "bill-reminder-saved",
+    }])
+  })
+
+  it("says nothing when the save was refused", async () => {
+    const notices: unknown[] = []
+    expect(
+      await saveBillReminderAndAnnounce(store(null), {
+        success: (notice) => String(notices.push(notice)),
+      }, EN),
+    ).toBe(false)
+    expect(notices).toEqual([])
+  })
+})
+
+const US: Formatters = createFormatters({ locale: "en-US", timeZone: "UTC", hourCycle: "h12" })
+
+describe("GroupBudgetMessage", () => {
+  it("gives a viewer Change next to their own hour", async () => {
+    const store = createBudgetMessageStore({
+      read: () => Promise.resolve({ hour: 21 }),
+      save: () => Promise.resolve({ hour: 21 }),
+    })
+    await store.open(known.id)
+    const html = renderToString(
+      <FormatContext.Provider value={US}>
+        <Router ssrPath="/">
+          <GroupBudgetMessage groupId={known.id} store={store} />
+        </Router>
+      </FormatContext.Provider>,
+    )
+    expect(html).toContain(`data-e2e="budget-message-value">\u20689:00 PM\u2069<`)
+    expect(html).toContain(`data-e2e="budget-message-change"`)
+  })
+
+  it("shows the offline hint when the connection drops after the page loaded", async () => {
+    const window = new Window({ url: "http://app.localhost/" })
+    const own = { document: globalThis.document, window: globalThis.window }
+    Object.assign(globalThis, { document: window.document, window })
+    const root = window.document.createElement("div")
+    window.document.body.append(root)
+    const store = createBudgetMessageStore({
+      read: () => Promise.resolve({ hour: 21 }),
+      save: () => Promise.resolve({ hour: 21 }),
+    })
+    try {
+      await act(() =>
+        mountDom(
+          <FormatContext.Provider value={US}>
+            <GroupBudgetMessage groupId={known.id} store={store} />
+          </FormatContext.Provider>,
+          root as unknown as Element,
+        )
+      )
+      expect(root.querySelector("[data-e2e=budget-message-offline]")).toBeNull()
+      await act(() => {
+        window.dispatchEvent(new window.Event("offline"))
+      })
+      expect(root.querySelector("[data-e2e=budget-message-offline]")).not.toBeNull()
+    } finally {
+      await act(() => {
+        window.dispatchEvent(new window.Event("online"))
+      })
+      await act(() => mountDom(null, root as unknown as Element))
+      Object.assign(globalThis, own)
+      await window.happyDOM.close()
+    }
+  })
+})
+
+describe("saveBudgetMessageAndAnnounce", () => {
+  const store = (saved: { hour: number | null } | null) =>
+    ({ save: () => Promise.resolve(saved) }) as unknown as BudgetMessageStore
+
+  it("says what the choice is now, once the save worked", async () => {
+    const notices: unknown[] = []
+    const done = await saveBudgetMessageAndAnnounce(
+      store({ hour: 21 }),
+      {
+        success: (notice) => String(notices.push(notice)),
+      },
+      EN,
+      US,
+    )
+    expect(done).toBe(true)
+    expect(notices).toEqual([{
+      title: "Daily budget message",
+      body: "Your daily budget message is now: \u20689:00 PM\u2069.",
+      dataE2E: "budget-message-saved",
+    }])
+  })
+
+  it("says nothing when the save was refused", async () => {
+    const notices: unknown[] = []
+    expect(
+      await saveBudgetMessageAndAnnounce(
+        store(null),
+        {
+          success: (notice) => String(notices.push(notice)),
+        },
+        EN,
+        US,
+      ),
+    ).toBe(false)
+    expect(notices).toEqual([])
+  })
+})
+
+const DE = createTranslator({ language: `de`, catalogs: [{ source: appEn, translation: appDe }] })
+const RU = createTranslator({ language: `ru`, catalogs: [{ source: appEn, translation: appRu }] })
+
+describe("GroupEditorView move-all fallback", () => {
+  const window = new Window({ url: "http://app.localhost/" })
+  const own = {
+    document: globalThis.document,
+    window: globalThis.window,
+    getComputedStyle: globalThis.getComputedStyle,
+    fetch: globalThis.fetch,
+  }
+
+  beforeAll(() => {
+    Object.assign(globalThis, {
+      document: window.document,
+      window,
+      getComputedStyle: window.getComputedStyle.bind(window),
+    })
+  })
+
+  afterAll(async () => {
+    Object.assign(globalThis, own)
+    await window.happyDOM.close()
+  })
+
+  afterEach(() => {
+    globalThis.fetch = own.fetch
+    groupsStore.reset()
+    membersStore.reset()
+    billingStore.reset()
+    invitationsStore.reset()
+    document.body.innerHTML = ""
+  })
+
+  it("uses the unnamed move-all sentence in English, German and Russian when the target group is no longer in the list", async () => {
+    globalThis.fetch =
+      (() => Promise.resolve(Response.json({ members: [], invitations: [] }))) as typeof fetch
+    const other = { ...known, id: "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111002", name: "Archive" }
+    groupsStore.groups.value = [known, other]
+    groupsStore.moved.value = { groupId: known.id, toGroupId: strangerId, count: 2, tags: 1 }
+
+    for (
+      const [translator, expected] of [
+        [EN, `Moved 2 notes and 1 tag from "Secret Team" to the other group.`],
+        [DE, `2 Notizen und 1 Tag aus „Secret Team“ in die andere Gruppe verschoben.`],
+        [RU, `Перенесли 2 заметки и 1 метку из «Secret Team» в другую группу.`],
+      ] as const
+    ) {
+      const root = document.createElement("div")
+      document.body.append(root)
+      const location = memoryLocation({ path: `/groups/${known.id}` })
+      await act(() =>
+        mountDom(
+          <I18nContext.Provider value={translator}>
+            <Router hook={location.hook}>
+              <GroupEditorView groupId={known.id} tab={GroupTab.GENERAL} />
+            </Router>
+          </I18nContext.Provider>,
+          root,
+        )
+      )
+      await act(() => (root.querySelector("[data-e2e=group-move-all-open]") as HTMLElement).click())
+      const done = document.body.querySelector("[data-e2e=group-move-all-done]")!
+      expect(done.textContent).toContain(expected)
+      expect([...done.querySelectorAll("bdi")].map((node) => node.textContent)).toEqual([
+        `Secret Team`,
+      ])
+      await act(() => mountDom(null, root))
+      root.remove()
+    }
   })
 })

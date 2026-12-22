@@ -1,5 +1,5 @@
-import { TRANSACTION_PATHS } from "@ui/progressive.tsx"
-import { reviewChanges, type ReviewPorts } from "./review-changes.ts"
+import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/progressive.tsx"
+import { appPorts, reviewChanges, type ReviewPorts } from "./review-changes.ts"
 
 /**
  * "Review changes" on a line of the transactions list's sync strip: selects `groupId`, whose
@@ -13,4 +13,23 @@ export function reviewEntries(
   ports?: ReviewPorts,
 ): void {
   reviewChanges(groupId, () => navigate(TRANSACTION_PATHS.list), ports)
+}
+
+/**
+ * "Review unsent", in the sign-out dialog: selects `groupId`, when the dialog names one, and opens
+ * `path`, the page of that group which shows the writes with their choices. On the notes page focus
+ * lands on the strip's chooser; the transactions list marks its own rows. With the notes off the
+ * transactions list opens in place of the notes: it shows the same strip, tags and entries included.
+ */
+export function reviewUnsent(
+  groupId: string | null,
+  path: string,
+  navigate: (href: string) => void,
+  ports: ReviewPorts = appPorts,
+): void {
+  if (groupId) {
+    if (path === NOTE_PATHS.list) ports.review(groupId)
+    void ports.select(groupId)
+  }
+  navigate(path === NOTE_PATHS.list && !ports.notesOn() ? TRANSACTION_PATHS.list : path)
 }

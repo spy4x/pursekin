@@ -12,7 +12,7 @@ import { memoryLocation } from "wouter-preact/memory-location"
 import { GroupRole } from "@domain/groups"
 import { createHouseholdSettingsStore } from "../state/household-settings.ts"
 import { GroupCurrency, GroupPage } from "./GroupEditorView.tsx"
-import { configureSelling } from "../ios-app.ts"
+import { configureSelling } from "../native-app.ts"
 
 const window = new Window({ url: "http://app.localhost/" })
 const own = {
@@ -72,7 +72,7 @@ describe("GroupPage", () => {
     expect(await open("nonsense")).toEqual([`/groups/${groupId}`])
   })
 
-  it("opens the Billing tab's and the old plans page's addresses on the General tab inside the iOS app", async () => {
+  it("opens the Billing tab's and the old plans page's addresses on the General tab inside the native apps", async () => {
     configureSelling(false)
     expect(await open("billing")).toEqual([`/groups/${groupId}`])
     await act(() => render(null, root!))

@@ -1,5 +1,7 @@
 import type { JSX } from "preact"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
+import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { CategoryKind } from "@domain/categories"
 import type { TransactionKind } from "@domain/transactions"
 import { amountDecimals } from "@domain/money"
@@ -25,10 +27,17 @@ export interface TransactionRow {
   categoryParentId: string | null
   /** "Food › Coffee" for a subcategory. */
   categoryName: string
+  /** How many parts a split entry has beyond the first, whose category is `categoryName`; none if not split. */
+  otherParts?: number
   /** "You", the member's name, or `undefined` while the members are not read. */
   author?: string
   /** The household's tags the entry carries; left out, none. */
   tagIds?: readonly string[]
+  /**
+   * For a split entry, each part's category and that category's parent, so a category filter
+   * finds the entry by any of them; left out, the entry is not split.
+   */
+  partCategoryIds?: readonly string[]
   /** Not on the server yet: it waits in this device's queue. */
   queued: boolean
   /**
@@ -67,6 +76,16 @@ export function categoryLabel(
     ? undefined
     : all.find((candidate) => candidate.id === category.parentId)
   return parent ? `${parent.name} › ${category.name}` : category.name
+}
+
+/** The row's category, and "+ 2 more" after it for a split entry, the count picking the plural. */
+export function rowCategory(t: Translator<string>, row: TransactionRow): string {
+  return row.otherParts
+    ? t.t(`Transactions.splitCategory`, {
+      category: isolate(row.categoryName),
+      count: row.otherParts,
+    })
+    : row.categoryName
 }
 
 /**
@@ -149,7 +168,8 @@ export function hasFilters(filters: TransactionFilters): boolean {
 
 /**
  * The rows the filters keep, in their order. The search looks in memos, ignoring case; a
- * category keeps its subcategories' entries too; the dates are inclusive. A transfer has no
+ * category keeps its subcategories' entries and the entries split into it or into its
+ * subcategories too; the dates are inclusive. A transfer has no
  * category, no tags and is neither an expense nor an income, so a category or tag filter, Expense
  * and Income all leave it out; the account filter keeps it when either side is that account.
  */
@@ -170,7 +190,8 @@ export function filterTransactions<Row extends ListRow>(
       if (filters.accountId !== null && row.accountId !== filters.accountId) return false
       if (
         filters.categoryId !== null && row.categoryId !== filters.categoryId &&
-        row.categoryParentId !== filters.categoryId
+        row.categoryParentId !== filters.categoryId &&
+        !row.partCategoryIds?.includes(filters.categoryId)
       ) return false
       if (filters.kind !== null && row.kind !== filters.kind) return false
       if (filters.tagId !== null && !row.tagIds?.includes(filters.tagId)) return false

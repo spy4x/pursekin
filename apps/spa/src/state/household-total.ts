@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals"
 import type { HouseholdTotal } from "@domain/accounts"
-import { callQuery } from "../modules.ts"
+import { callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
+import { READ_KEYS } from "./read-keys.ts"
 
 /** What the total store needs from the outside. Injected so tests need no socket. */
 export interface HouseholdTotalDependencies {
@@ -11,9 +12,13 @@ export interface HouseholdTotalDependencies {
  * The open household's total in its base currency, as the server computes it (`account.total`).
  * It is read when the accounts page opens and again with every read of the accounts list, so it
  * follows the same hints: an account change, and a change of the base currency, both move the
- * household's change sequence.
+ * household's change sequence. It is level 2 (`docs/offline-data.md`): it reads through the
+ * device's copy, so the last total still shows with no network.
  */
-export function createHouseholdTotalStore(dependencies: HouseholdTotalDependencies) {
+export function createHouseholdTotalStore(
+  dependencies: HouseholdTotalDependencies,
+  device: LocalReads = noLocalReads,
+) {
   const groupId = signal<string | null>(null)
   /** The last total read for the open household; `null` until the first answer. */
   const total = signal<HouseholdTotal | null>(null)
@@ -27,9 +32,17 @@ export function createHouseholdTotalStore(dependencies: HouseholdTotalDependenci
     if (id === null) return
     const read = ++reads
     try {
-      const answer = await dependencies.read(id)
+      const answer = await device.through(
+        READ_KEYS.householdTotal(id),
+        () => dependencies.read(id),
+        (copy) => {
+          if (read !== reads) return false
+          if (copy && total.value !== null) return false
+          total.value = copy ? copy.value : null
+        },
+      )
       if (read !== reads) return
-      total.value = answer
+      total.value = answer.value
       failed.value = false
     } catch {
       if (read === reads) failed.value = true
@@ -60,4 +73,4 @@ export function createHouseholdTotalStore(dependencies: HouseholdTotalDependenci
 export const householdTotalStore = createHouseholdTotalStore({
   read: async (groupId) =>
     (await callQuery<{ total: HouseholdTotal }>(`account.total`, { groupId })).total,
-})
+}, localReads)

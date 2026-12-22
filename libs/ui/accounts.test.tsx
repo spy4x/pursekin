@@ -274,7 +274,7 @@ describe("AccountEditorScreen", () => {
     await type(BALANCE, "90071992.54740992")
 
     expect(seen.map((value) => value.startingBalance)).toEqual([Number.MAX_SAFE_INTEGER])
-    expect(find(BALANCE_STATUS).textContent).toBe("Type an amount, like 12.34.")
+    expect(find(BALANCE_STATUS).textContent).toBe("This amount is too large.")
   })
 
   /** The codes the open currency picker lists for `query`. */
@@ -662,8 +662,8 @@ describe("AccountsScreen", () => {
     expect(header.textContent).toContain("Add account")
     expect(empty.textContent).toContain("Add account")
     expect(document.body.textContent).not.toContain("New account")
-    expect(count(".bg-accent-900")).toBe(1)
-    expect(empty.className).not.toMatch(/\bbg-accent-900\b/)
+    expect(count(".bg-primary-fill")).toBe(1)
+    expect(empty.className).not.toMatch(/\bbg-primary-fill\b/)
   })
 
   it("gives a viewer no New button, no row menu and no links to the editor", async () => {

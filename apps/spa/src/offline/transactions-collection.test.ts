@@ -341,6 +341,59 @@ describe("the entries queue", () => {
   })
 })
 
+describe("an entry's split", () => {
+  const parts = [{ categoryId: "c-food", amount: 300 }, { categoryId: "c-fun", amount: 150 }]
+
+  it("sends the parts with a create, and none when the entry is not split", async () => {
+    const { dependencies, sent } = harness()
+
+    await dependencies.create({ ...typed, parts })
+    await dependencies.create({ ...typed, id: "t-plain" })
+
+    expect(sent[0].payload.parts).toEqual(parts)
+    expect("parts" in sent[1].payload).toBe(false)
+  })
+
+  it("sends an empty list with an edit that removes the split", async () => {
+    const { dependencies, sent, cache } = harness()
+    await cache.putTransaction(entry("t-1"))
+
+    await dependencies.update({ ...typed, id: "t-1", version: 1, parts: [] })
+
+    expect(sent[0].payload.parts).toEqual([])
+  })
+
+  it("shows a split expense queued offline with signed parts and their share of the account", async () => {
+    const { dependencies, state } = harness()
+    state.online = false
+
+    const { transaction } = await dependencies.create({
+      ...typed,
+      currency: "USD",
+      parts,
+    })
+
+    expect(transaction.parts).toEqual([
+      { categoryId: "c-food", amount: -300, accountAmount: -300 },
+      { categoryId: "c-fun", amount: -150, accountAmount: -150 },
+    ])
+  })
+
+  it("shows an offline edit's parts, and keeps the stored ones when the edit names none", async () => {
+    const { dependencies, state, cache } = harness()
+    const stored = [{ categoryId: "c-food", amount: -450, accountAmount: -488 }]
+    await cache.putTransaction(entry("t-1", { parts: stored }))
+    state.online = false
+    const edit = { ...typed, id: "t-1", date: "2026-11-10", version: 1 }
+
+    const kept = await dependencies.update(edit)
+    expect(kept.transaction.parts).toEqual(stored)
+
+    const replaced = await dependencies.update({ ...edit, parts })
+    expect(replaced.transaction.parts?.map((part) => part.amount)).toEqual([-300, -150])
+  })
+})
+
 describe("an entry's tags", () => {
   it("sends the picked tags with a create, and with an edit made offline once back online", async () => {
     const { dependencies, state, cache, collections, sent } = harness()
@@ -508,5 +561,94 @@ describe("an offline edit of an entry naming a tag the device does not hold yet"
   it("keeps the picked tags, and drops a hidden one, when an entry would go over its tag limit", async () => {
     const picked = Array.from({ length: TRANSACTION_TAG_MAX }, (_, i) => `t-${i}`)
     expect(await sentTagIds(picked, [...picked, "x"], picked)).toEqual(picked)
+  })
+})
+
+describe("one entry read by id, offline", () => {
+  /** A device whose copy holds `rows`, with no connection. */
+  async function offline(...rows: TransactionItem[]) {
+    const run = harness()
+    for (const row of rows) await run.cache.putTransaction(row)
+    run.state.online = false
+    const edit = (id: string) => run.dependencies.update({ ...typed, id, memo: "New", version: 1 })
+    const remove = async (id: string) => {
+      await run.dependencies.delete({ groupId, id, version: 1 })
+      return run.transactions.outbox.entries().find((queued) => queued.entityId === id)?.payload
+    }
+    return { ...run, edit, remove }
+  }
+  const missing = "The transaction is not in the local store"
+
+  it("gives the stored row when nothing is queued", async () => {
+    const { remove } = await offline(entry("t-1"))
+
+    expect(await remove("t-1")).toMatchObject({ accountId: "a-usd", amount: 450, memo: "Coffee" })
+  })
+
+  it("gives the stored row with the queued edit applied", async () => {
+    const { edit } = await offline(entry("t-1"))
+
+    expect((await edit("t-1")).transaction).toMatchObject({ memo: "New", version: 1 })
+  })
+
+  it("gives nothing for a row with a queued delete", async () => {
+    const { edit, remove } = await offline(entry("t-1"))
+    await remove("t-1")
+
+    await expect(edit("t-1")).rejects.toThrow(missing)
+  })
+
+  it("gives the queued create of an entry the copy does not hold, at version 0", async () => {
+    const { dependencies } = await offline()
+
+    const { transaction } = await dependencies.create(typed)
+
+    expect(transaction).toMatchObject({ id: "t-new", version: 0 })
+  })
+
+  it("gives nothing when only another entry's create is queued", async () => {
+    const { dependencies, edit } = await offline()
+    await dependencies.create(typed)
+
+    await expect(edit("t-1")).rejects.toThrow(missing)
+  })
+
+  it("gives nothing for an unknown id, and a delete of it queues empty fields", async () => {
+    const { edit, remove } = await offline()
+
+    await expect(edit("t-1")).rejects.toThrow(missing)
+    expect(await remove("t-2")).toMatchObject({ accountId: "", amount: 0, memo: "", date: "" })
+  })
+
+  it("gives nothing for a row the copy holds in another household", async () => {
+    const { edit } = await offline(entry("t-1", { groupId: "g-2" }))
+
+    await expect(edit("t-1")).rejects.toThrow(missing)
+  })
+
+  it("reads no whole kind to create, edit, delete or undo", async () => {
+    const memory = createMemoryChangesCopy()
+    const reads: string[] = []
+    const copy = deviceCopy({
+      copy: { ...memory, read: (kind, group) => (reads.push(kind), memory.read(kind, group)) },
+      fetch: () => Promise.reject(new TypeError("Failed to fetch")),
+    })
+    await memory.replace(groupId, {
+      notes: [],
+      tags: [tag("a")],
+      transactions: [entry("t-1")],
+      transfers: [],
+      recurring_rules: [],
+    }, 1)
+    const { dependencies, state, restored } = harness(copy.transactions)
+
+    await dependencies.create({ ...typed, tagIds: ["a"] })
+    state.online = false
+    await dependencies.update({ ...typed, id: "t-1", tagIds: ["a"], version: 1 })
+    await dependencies.delete({ groupId, id: "t-1", version: 1 })
+    await dependencies.restore({ groupId, id: "t-1" })
+
+    expect(restored).toEqual([])
+    expect(reads).toEqual([])
   })
 })

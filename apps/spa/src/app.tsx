@@ -30,6 +30,7 @@ import { transactionsStore } from "./state/transactions.ts"
 import { transfersStore } from "./state/transfers.ts"
 import { recurringStore } from "./state/recurring.ts"
 import { goalsStore } from "./state/goals.ts"
+import { positionsStore } from "./state/positions.ts"
 import { householdTotalStore } from "./state/household-total.ts"
 import { householdSettingsStore } from "./state/household-settings.ts"
 import { selectionStore } from "./state/selection.ts"
@@ -62,6 +63,9 @@ import { SignInCodeView } from "./views/SignInCodeView.tsx"
 import { GuestTakenView, KeepView, TryView } from "./views/GuestViews.tsx"
 import { ForgotPasswordView } from "./views/PasswordResetView.tsx"
 import { GroupsView } from "./views/GroupsView.tsx"
+import { EmailUnsubscribeView } from "./views/UnsubscribeView.tsx"
+import { WEEKLY_DIGEST_UNSUBSCRIBE_TEXT, weeklyDigestUnsubscribe } from "./state/weekly-digest.ts"
+import { BILL_REMINDER_UNSUBSCRIBE_TEXT, billReminderUnsubscribe } from "./state/bill-reminder.ts"
 import { SubscribeView, SubscriptionConfirmView, UnsubscribeView } from "./views/SubscribeViews.tsx"
 import { GroupEditorView, GroupPage } from "./views/GroupEditorView.tsx"
 import { GroupImportView } from "./views/GroupImportView.tsx"
@@ -82,6 +86,7 @@ import { RecurringView } from "./views/RecurringView.tsx"
 import { RecurringEditorView } from "./views/RecurringEditorView.tsx"
 import { GoalsView } from "./views/GoalsView.tsx"
 import { GoalEditorView } from "./views/GoalEditorView.tsx"
+import { PositionEditorView } from "./views/PositionEditorView.tsx"
 import { CategoriesView } from "./views/CategoriesView.tsx"
 import { CategoryEditorView } from "./views/CategoryEditorView.tsx"
 import { AccountEditorView } from "./views/AccountEditorView.tsx"
@@ -102,12 +107,12 @@ import {
   type SpaRoutePath,
   spaRoutePaths,
 } from "./views/spa-paths.ts"
-import { homePath, NOTE_PATHS, SCREEN_PATHS } from "@ui/progressive.tsx"
+import { homePath, NOTE_PATHS, profilePath, SCREEN_PATHS } from "@ui/progressive.tsx"
 import { NotFoundScreen } from "@ui/not-found-screen.tsx"
 import { FormatContext } from "@spy4x/preact-ui/format"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
 import { SellingContext } from "@ui/selling.ts"
-import { sellingOn } from "./ios-app.ts"
+import { sellingOn } from "./native-app.ts"
 import { languages } from "./i18n.ts"
 import "./state/page-language.ts"
 
@@ -178,6 +183,22 @@ const PAGES: {
   "/subscribe": () => <SubscribeView />,
   "/subscribe/confirm": () => <SubscriptionConfirmView />,
   "/unsubscribe": () => <UnsubscribeView />,
+  "/digest/unsubscribe": () => (
+    <EmailUnsubscribeView
+      api={weeklyDigestUnsubscribe}
+      text={WEEKLY_DIGEST_UNSUBSCRIBE_TEXT}
+      e2e="digest-unsubscribe"
+      settingsHref={profilePath(`notifications`)}
+    />
+  ),
+  "/reminders/unsubscribe": () => (
+    <EmailUnsubscribeView
+      api={billReminderUnsubscribe}
+      text={BILL_REMINDER_UNSUBSCRIBE_TEXT}
+      e2e="reminder-unsubscribe"
+      settingsHref={SCREEN_PATHS.groups}
+    />
+  ),
   "/groups": () => <GroupsView />,
   "/groups/new": () => <GroupEditorView key="new" />,
   "/groups/import": () => <GroupImportView />,
@@ -197,6 +218,16 @@ const PAGES: {
   "/accounts/new": () => <AccountEditorView key="new" />,
   "/accounts/:accountId": (params) => (
     <AccountEditorView key={params.accountId} accountId={params.accountId} />
+  ),
+  "/accounts/:accountId/positions/new": (params) => (
+    <PositionEditorView key="new" accountId={params.accountId} />
+  ),
+  "/accounts/:accountId/positions/:positionId": (params) => (
+    <PositionEditorView
+      key={params.positionId}
+      accountId={params.accountId}
+      positionId={params.positionId}
+    />
   ),
   "/transactions": () => <TransactionsView />,
   "/transactions/new": () => <TransactionEditorView key="new" />,
@@ -415,6 +446,7 @@ export function App() {
       transfers: transfersStore,
       recurring: recurringStore,
       goals: goalsStore,
+      positions: positionsStore,
       // The budgeting method is read with the month on screen: a partner's switch moves the
       // group's sequence, and the page draws the month and the method line from both.
       budgets: {
@@ -459,7 +491,7 @@ export function App() {
   ])
 
   // Every date and time on every screen is written in the person's own settings, and every word in
-  // their language. Inside the iOS app no screen sells (docs/ios.md).
+  // their language. Inside the iOS and Android apps no screen sells (docs/ios.md).
   return (
     <I18nContext.Provider value={languages.translator.value}>
       <FormatContext.Provider value={preferencesState.format.value}>

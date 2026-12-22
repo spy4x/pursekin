@@ -33,6 +33,10 @@ export const SPA_ROUTES = {
   "/subscribe": { open: true, title: "SubscribeForm.title" },
   "/subscribe/confirm": { open: true, title: "SubscriptionConfirm.title" },
   "/unsubscribe": { open: true, title: "Unsubscribe.title" },
+  // The weekly digest's unsubscribe link lands here, from the API's redirect.
+  "/digest/unsubscribe": { open: true, title: "DigestUnsubscribe.title" },
+  // The bill reminder e-mail's unsubscribe link lands here, from the API's redirect.
+  "/reminders/unsubscribe": { open: true, title: "ReminderUnsubscribe.title" },
   "/groups": { open: false, title: "Groups.title" },
   // Before `/groups/:groupId`, which would take "new" for a group's id.
   "/groups/new": { open: false, title: "GroupEditor.newTitle" },
@@ -55,6 +59,9 @@ export const SPA_ROUTES = {
   // Before the account's page, or "new" would be read as an account's id.
   "/accounts/new": { open: false, title: "AccountEditor.new" },
   "/accounts/:accountId": { open: false, title: "AccountEditor.title" },
+  // Before the position's page, or "new" would be read as a position's id.
+  "/accounts/:accountId/positions/new": { open: false, title: "PositionEditor.new" },
+  "/accounts/:accountId/positions/:positionId": { open: false, title: "PositionEditor.title" },
   "/transactions": { open: false, title: "Transactions.title" },
   // Before the transaction's page, or "new" would be read as a transaction's id.
   "/transactions/new": { open: false, title: "TransactionEditor.new" },

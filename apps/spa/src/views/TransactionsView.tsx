@@ -9,12 +9,7 @@ import { canMutateNotes, groupTimeZone } from "@domain/groups"
 import { hasFinePointer, singleKeys } from "@platform/shortcuts.ts"
 import { TransactionKind } from "@domain/transactions"
 import { TransactionsScreen } from "@ui/transactions-screen.tsx"
-import {
-  type ListKind,
-  type ListRow,
-  type TransactionFilters,
-  TRANSFERS_KIND,
-} from "@ui/transaction-parts.tsx"
+import { type ListKind, type TransactionFilters, TRANSFERS_KIND } from "@ui/transaction-parts.tsx"
 import { useAppText } from "@ui/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
@@ -24,7 +19,6 @@ import { sessionState } from "../state/session.ts"
 import { tagsStore } from "../state/tags.ts"
 import { toasts } from "../state/toasts.ts"
 import { transactionsStore } from "../state/transactions.ts"
-import { byDate, byDeletedAt } from "../state/transaction-order.ts"
 import { transfersStore } from "../state/transfers.ts"
 import {
   discardGoneEntry,
@@ -41,11 +35,15 @@ import {
   transactionUndoText,
 } from "./transaction-rows.ts"
 import { transferRow, transferUndoText, transferWhat } from "./transfer-rows.ts"
+import { deletedListRows, entryListRows } from "./entry-list-rows.ts"
 import { useLinkedGroup } from "./linked-group.ts"
 import { reviewEntries } from "./review-entries.ts"
 import { useUndoToast } from "./use-undo-toast.ts"
 
 const network = createOnlineStatus()
+
+/** One array for "no deleted list yet", so the deleted rows keep their identity. */
+const NONE: readonly never[] = []
 
 const text = (value: string | number | null) => String(value ?? "")
 /** A `YYYY-MM-DD` value from the address, or nothing for anything else. */
@@ -139,11 +137,18 @@ export function TransactionsView() {
     members: membersStore.groupId.value === groupId ? membersStore.members.value : null,
   }
   const rowContext = { ...context, t }
+  const source = {
+    t,
+    accounts: accountsStore.accounts.value,
+    categories: categoriesStore.categories.value,
+    youId: context.youId,
+    members: context.members,
+  }
   useUndoToast(store, transactionUndoText(context, locale))
   useUndoToast(transfersStore, transferUndoText(context, locale))
   const today = todayInTz(groupTimeZone(membership ?? {}))
   const gone = groupId ? goneEntries(groupId) : new Map()
-  const goneTransfer = groupId ? goneTransfers(groupId) : new Set()
+  const goneTransfer = groupId ? goneTransfers(groupId) : new Set<string>()
   return (
     <TransactionsScreen
       group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
@@ -158,23 +163,20 @@ export function TransactionsView() {
           onReview={(id) => reviewEntries(id, navigate)}
         />
       )}
-      rows={[
-        ...store.transactions.value.map((entry): ListRow => ({
-          ...transactionRow(entry, rowContext),
-          gone: gone.get(entry.id) ?? null,
-        })),
-        ...transfersStore.transfers.value.map((transfer) => ({
-          ...transferRow(transfer, rowContext),
-          gone: goneTransfer.has(transfer.id),
-        })),
-      ].sort(byDate)}
+      rows={entryListRows(
+        {
+          ...source,
+          transactions: store.transactions.value,
+          transfers: transfersStore.transfers.value,
+        },
+        { entries: gone, transfers: goneTransfer },
+      )}
       deleted={showDeleted && canWrite
-        ? [
-          ...(store.deleted.value ?? []).map((entry) => transactionRow(entry, rowContext)),
-          ...(transfersStore.deleted.value ?? []).map((transfer) =>
-            transferRow(transfer, rowContext)
-          ),
-        ].sort(byDeletedAt)
+        ? deletedListRows({
+          ...source,
+          transactions: store.deleted.value ?? NONE,
+          transfers: transfersStore.deleted.value ?? NONE,
+        })
         : null}
       accounts={accounts}
       categories={categories}

@@ -42,7 +42,7 @@ const COMPARISONS = [
   {
     slug: `monarch-money-europe`,
     name: `Monarch Money`,
-    checked: `2026-11-29`,
+    checked: `2026-12-20`,
     sources: [
       `https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency`,
       `https://help.monarch.com/hc/en-us/articles/19985735202068-Monarch-FAQs`,
@@ -56,7 +56,7 @@ const COMPARISONS = [
   {
     slug: `copilot-money-android-europe`,
     name: `Copilot Money`,
-    checked: `2026-12-10`,
+    checked: `2026-12-20`,
     sources: [
       `https://help.copilot.money/en/articles/13157382-web-faq`,
       `https://help.copilot.money/en/articles/10715424-international-currency`,
@@ -70,7 +70,7 @@ const COMPARISONS = [
   {
     slug: `maybe-finance-alternative`,
     name: `Sure`,
-    checked: `2026-12-10`,
+    checked: `2026-12-20`,
     sources: [
       `https://github.com/we-promise/sure`,
       `https://github.com/we-promise/sure/releases`,
@@ -106,7 +106,7 @@ const COMPARISONS = [
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     name: `Firefly III, Actual Budget and Sure`,
     names: [`Firefly III`, `Actual Budget`, `Sure`],
-    checked: `2026-12-10`,
+    checked: `2026-12-20`,
     sources: [
       `https://docs.firefly-iii.org/how-to/firefly-iii/features/currencies/`,
       `https://docs.firefly-iii.org/explanation/financial-concepts/exchange-rates/`,

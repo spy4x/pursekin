@@ -53,6 +53,8 @@ export interface AdminModuleContext {
   build: { version: string | null; commit: string | null }
   /** Who may make an account (`SIGN_UP`), for the System page. */
   signUp: SignUpMode
+  /** Whether the bot check is on (both `TURNSTILE_*` keys set), for the System page. */
+  botCheck: boolean
   /**
    * The public website's address from `MPA_DOMAIN` (`readSiteUrl`), or `null` while it is not
    * deployed. Read on its own, so it holds while the newsletter is off.
@@ -60,9 +62,9 @@ export interface AdminModuleContext {
   siteUrl: string | null
   /**
    * The exchange rates module's settings: the paid fallback's monthly cap, `null` while it is off,
-   * and whether coin prices are on. Neither key reaches the API.
+   * and whether coin and security prices are on. No key reaches the API.
    */
-  rates: { fallbackCap: number | null; coinPrices: boolean }
+  rates: { fallbackCap: number | null; coinPrices: boolean; securityPrices: boolean }
   /**
    * When the LinkedIn sign-in expires (`LINKEDIN_TOKEN_EXPIRES_AT`, `readLinkedinExpiry`), or
    * `null` when unset. Only the date: the token never reaches the API. Left out, it is `null`.

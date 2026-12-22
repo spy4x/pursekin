@@ -5,6 +5,10 @@ import {
   type ExchangeRateSource,
   type FrankfurterSource,
 } from "@spy4x/integrations/exchange-rates"
+import {
+  createTwelveDataPrices,
+  type SecurityPriceSource,
+} from "@spy4x/integrations/security-prices"
 import { COINS } from "@domain/money"
 
 /** The paid fallback: its source and the most calls it may get in one calendar month. */
@@ -15,15 +19,17 @@ export interface RatesFallback {
 
 /**
  * Where the rate jobs fetch from: the ECB through Frankfurter, always, the paid fallback only when
- * its key is set, and coin prices from CoinGecko only when its key is set
- * (docs/pursekin/exchange-rates.md). `ecb` also answers for a range of days, which the backfill job
- * asks for.
+ * its key is set, and coin and security prices from CoinGecko and Twelve Data only when each one's
+ * key is set (docs/pursekin/exchange-rates.md). `ecb` also answers for a range of days, which the
+ * backfill job asks for.
  */
 export interface RatesSetup {
   ecb: FrankfurterSource
   fallback: RatesFallback | null
   /** CoinGecko, which prices the listed coins (`COINS`), or `null` while its key is unset. */
   coins: ExchangeRateSource | null
+  /** Twelve Data, which prices the positions' securities, or `null` while its key is unset. */
+  securities: SecurityPriceSource | null
 }
 
 /** The environment variables of the rate jobs, by name; docs/settings.md lists them. */
@@ -33,6 +39,7 @@ export const RATES_ENV = {
   fallbackCap: `RATES_FALLBACK_MONTHLY_CAP`,
   coinKey: `RATES_COINGECKO_KEY`,
   coinPlan: `RATES_COINGECKO_PLAN`,
+  securityKey: `RATES_TWELVEDATA_KEY`,
 } as const
 
 /** The largest monthly cap the setting takes: the biggest plan of exchangerate-api.com. */
@@ -85,6 +92,25 @@ export function readCoinSource(
 }
 
 /**
+ * Twelve Data from the environment, or `null` while `RATES_TWELVEDATA_KEY` is empty: security
+ * prices are then off.
+ *
+ * @throws Error when the key is malformed. The message names the variable, never its value.
+ */
+function readSecuritySource(
+  env: { get(name: string): string | undefined },
+  fetch?: typeof globalThis.fetch,
+): SecurityPriceSource | null {
+  const apiKey = env.get(RATES_ENV.securityKey)?.trim()
+  if (!apiKey) return null
+  try {
+    return createTwelveDataPrices({ apiKey, fetch })
+  } catch {
+    throw new Error(`${RATES_ENV.securityKey} must be printable ASCII without spaces`)
+  }
+}
+
+/**
  * The rate sources from the environment. `RATES_FRANKFURTER_URL` points at a self-hosted
  * Frankfurter; the public one is the default. `fetch` is for tests.
  *
@@ -103,13 +129,14 @@ export function readRatesSetup(
     throw new Error(`${RATES_ENV.frankfurterUrl} is not an http or https address`)
   }
   const coins = readCoinSource(env, fetch)
+  const securities = readSecuritySource(env, fetch)
   const monthlyCap = readFallbackCap(env)
-  if (monthlyCap === null) return { ecb, fallback: null, coins }
+  if (monthlyCap === null) return { ecb, fallback: null, coins, securities }
   let source: ExchangeRateSource
   try {
     source = createExchangeRateApiRates({ apiKey: env.get(RATES_ENV.fallbackKey)!.trim(), fetch })
   } catch {
     throw new Error(`${RATES_ENV.fallbackKey} must be 8 to 64 letters and digits`)
   }
-  return { ecb, fallback: { source, monthlyCap }, coins }
+  return { ecb, fallback: { source, monthlyCap }, coins, securities }
 }

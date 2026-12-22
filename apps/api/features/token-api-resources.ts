@@ -9,9 +9,11 @@
 
 import type { NotesSetup } from "@server/notes/setup.ts"
 import type { TransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
+import type { TransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import type { TokenApiResource } from "../routes/token-api.ts"
 import { createAccountsTokenResource } from "./accounts/token-resource.ts"
 import { createCategoriesTokenResource } from "./categories/token-resource.ts"
+import { createClipsTokenResource } from "./clips/token-resource.ts"
 import type { NoteListDependencies } from "./notes/list.ts"
 import { createNotesTokenResource } from "./notes/token-resource.ts"
 import { createTransactionsTokenResource } from "./transactions/token-resource.ts"
@@ -23,20 +25,22 @@ export interface TokenApiResourcesSetup {
   notes: NotesSetup
   noteListCursor: NoteListDependencies[`cursor`]
   transactionListCursor: TransactionListCursor
+  transferListCursor: TransferListCursor
 }
 
 /**
- * Every resource the token API serves with `setup`: accounts, categories, entries and transfers
- * always.
+ * Every resource the token API serves with `setup`: accounts, categories, entries, transfers and
+ * the clip read always.
  */
 export function createTokenApiResources(
-  { notes, noteListCursor, transactionListCursor }: TokenApiResourcesSetup,
+  { notes, noteListCursor, transactionListCursor, transferListCursor }: TokenApiResourcesSetup,
 ): readonly TokenApiResource[] {
   return [
     createAccountsTokenResource(),
     createCategoriesTokenResource(),
     createTransactionsTokenResource(transactionListCursor),
-    createTransfersTokenResource(),
+    createTransfersTokenResource(transferListCursor),
+    createClipsTokenResource(),
     ...(notes.on ? [createNotesTokenResource(noteListCursor)] : []),
   ]
 }

@@ -2,6 +2,7 @@ import { signal } from "@preact/signals"
 import { describeError, RealtimeRequestError } from "@spy4x/realtime"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import {
+  type Budget,
   type BudgetBound,
   type BudgetLimit,
   BudgetLimitSource,
@@ -10,7 +11,10 @@ import {
 } from "@domain/budgets"
 import { readPlanRefusal } from "@domain/billing"
 import type { BudgetFormView as BudgetForm } from "@ui/budgets-screen.tsx"
-import type { AssignFormView as AssignForm } from "@ui/budget-envelopes.tsx"
+import type {
+  AssignFormView as AssignForm,
+  AssignSameFailureView as AssignSameFailure,
+} from "@ui/budget-envelopes.tsx"
 import type { MoveChange, MoveFormView as MoveForm } from "@ui/budget-move.tsx"
 import type { Message } from "@ui/message.ts"
 import { callCommand, callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
@@ -51,6 +55,8 @@ export interface BudgetsDependencies {
   set(input: BudgetSetInput): Promise<{ budget: { version: number } }>
   /** Moves money between two envelopes of one month. */
   move(input: BudgetMoveInput): Promise<unknown>
+  /** Gives each envelope with no amount in `month` last month's; resolves the rows it wrote. */
+  assignSame(input: { groupId: string; month: string }): Promise<{ budgets: Budget[] }>
 }
 
 /**
@@ -91,6 +97,7 @@ export const BUDGET_MESSAGES = {
   moveGone: `MoveDialog.gone`,
   move: `MoveDialog.failed`,
   moveBack: `MoveDialog.backFailed`,
+  assignSame: `Envelopes.assignSameFailed`,
 } as const
 
 /** The refusal's code (`VERSION_CONFLICT`, `CATEGORY_ARCHIVED`...) and current version, if any. */
@@ -150,6 +157,8 @@ export function createBudgetsStore(
    */
   const interrupted = signal<BudgetMethod | null>(null)
   const saving = signal(false)
+  /** Why "Assign the same" failed in the month shown, until the next send or month. */
+  const sameFailure = signal<AssignSameFailure | null>(null)
   /** The version of each month's row this page wrote, by `group:category:month`. */
   const versions = new Map<string, number>()
   let reads = 0
@@ -233,6 +242,7 @@ export function createBudgetsStore(
       form.value = null
       assignForm.value = null
       moveForm.value = null
+      sameFailure.value = null
     }
     await refresh()
   }
@@ -486,6 +496,41 @@ export function createBudgetsStore(
   }
 
   /**
+   * Gives each envelope with no amount in the month shown what it got last month, then reads the
+   * month again. The server fills only empty envelopes, so a second send fills none. Each written
+   * row's version is kept, so the next change to that envelope names it. Resolves how many
+   * envelopes it filled; `null` when a send was already on its way or it failed, with
+   * {@link sameFailure} saying why.
+   */
+  async function assignSame(): Promise<number | null> {
+    const forGroup = groupId.value
+    const forMonth = month.value
+    if (!forGroup || !forMonth || saving.value) return null
+    saving.value = true
+    sameFailure.value = null
+    try {
+      const { budgets: written } = await dependencies.assignSame({
+        groupId: forGroup,
+        month: forMonth,
+      })
+      for (const row of written) {
+        versions.set(versionKey(forGroup, row.categoryId, row.month), row.version)
+      }
+      await refresh()
+      return written.length
+    } catch (cause) {
+      const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
+      sameFailure.value = {
+        plan,
+        error: plan ? null : describeError(cause, BUDGET_MESSAGES.assignSame),
+      }
+      return null
+    } finally {
+      saving.value = false
+    }
+  }
+
+  /**
    * Sends the dialog's limit, or its removal. Resolves `true` once the server took it; `false`
    * with the dialog's message set when it was refused or failed.
    */
@@ -581,6 +626,7 @@ export function createBudgetsStore(
     moveForm.value = null
     interrupted.value = null
     saving.value = false
+    sameFailure.value = null
   }
 
   return {
@@ -612,6 +658,8 @@ export function createBudgetsStore(
     closeMove,
     move,
     moveBack,
+    sameFailure,
+    assignSame,
     reset,
   }
 }
@@ -630,6 +678,7 @@ export const onlineBudgets: BudgetsDependencies = {
   },
   set: (input) => callCommand("budget.set", input),
   move: (input) => callCommand("budget.move", input),
+  assignSame: (input) => callCommand("budget.assign.same", input),
 }
 
 /** The page's own store, reading through the device's copy of each month. */

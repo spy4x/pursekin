@@ -70,8 +70,66 @@ describe("transactionRow", () => {
     expect(row.accountCurrency).toBe("USD")
   })
 
+  describe("otherParts", () => {
+    const part = (categoryId: string) => ({ categoryId, amount: -150, accountAmount: -150 })
+    const others = (parts?: TransactionItem["parts"]) =>
+      transactionRow({ ...entry, parts }, context).otherParts
+
+    it("is absent for an entry cached before splits, with no parts field", () => {
+      expect(transactionRow(entry, context).otherParts).toBeUndefined()
+    })
+
+    it("is absent for no parts and for one part", () => {
+      expect(others([])).toBeUndefined()
+      expect(others([part("c-coffee")])).toBeUndefined()
+    })
+
+    it("counts the parts beyond the first, and keeps the first category's name", () => {
+      expect(others([part("c-coffee"), part("c-food")])).toBe(1)
+      const four = [part("c-coffee"), part("c-food"), part("c-food"), part("c-food")]
+      expect(transactionRow({ ...entry, parts: four }, context)).toMatchObject({
+        otherParts: 3,
+        categoryName: "Food › Coffee",
+      })
+    })
+
+    it("counts the parts of a split entry whose category is unknown", () => {
+      const row = transactionRow(
+        { ...entry, categoryId: "c-gone", parts: [part("c-gone"), part("c-food")] },
+        context,
+      )
+      expect(row).toMatchObject({ otherParts: 1, categoryName: "Unknown" })
+    })
+  })
+
+  it("names a subcategory whose parent the device does not know by its own name", () => {
+    const orphan = { ...context.categories[1], parentId: "c-gone" }
+    const row = transactionRow(entry, { ...context, categories: [orphan] })
+    expect(row.categoryName).toBe("Coffee")
+    expect(row.categoryParentId).toBe("c-gone")
+  })
+
   it("marks an entry the server has not taken yet as queued", () => {
     expect(transactionRow({ ...entry, version: 0 }, context).queued).toBe(true)
+  })
+
+  it("lists each part's category and the parent of a subcategory part, for the list filter (#709)", () => {
+    const part = { amount: -200, accountAmount: -200 }
+    const row = transactionRow({
+      ...entry,
+      parts: [{ ...part, categoryId: "c-coffee" }, { ...part, categoryId: "c-food" }],
+    }, context)
+    expect(row.partCategoryIds).toEqual(["c-coffee", "c-food", "c-food"])
+  })
+
+  it("adds nothing for an entry with no parts or an empty list of them (#709)", () => {
+    expect(transactionRow(entry, context).partCategoryIds).toBeUndefined()
+    expect(transactionRow({ ...entry, parts: [] }, context).partCategoryIds).toEqual([])
+  })
+
+  it("keeps the id of a part whose category the device does not know, with no parent (#709)", () => {
+    const parts = [{ categoryId: "c-gone", amount: -450, accountAmount: -450 }]
+    expect(transactionRow({ ...entry, parts }, context).partCategoryIds).toEqual(["c-gone"])
   })
 })
 

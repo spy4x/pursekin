@@ -16,10 +16,14 @@ The SPA's two pages name no kind, so a product's kind reuses them:
 - `/imports/new?kind=notes` picks the file, refusing a wrong type or a file past the kind's size
   before the upload, and lists the person's recent imports of that kind in the selected group.
 - `/imports/:importId` follows the import through its steps. While it is ready, the person matches
-  columns to fields; every change checks all the rows again 400 ms later. Problems show on the
+  columns to fields; every change checks all the rows again 400 ms later. One check runs at a
+  time: a change while one runs waits for its answer, drops it and checks again with the latest
+  mapping. Problems show on the
   20 preview rows, and the refused rows further down are listed by line, counted as a spreadsheet
   counts them (the header is line 1). The save button names the count of rows a save writes. A
-  saved import offers the kind's list and an undo behind a confirmation.
+  ready import, and one that asks the person for something, offers "Cancel import" behind a
+  confirmation: it deletes the import with its file and returns to the kind's picker. A saved
+  import offers the kind's list and an undo behind a confirmation.
 
 A kind's `ImportKindView` may add two parts. The notes kind adds neither, yet its server review
 shows the "Check the rows" section below, with no choice fields:
@@ -38,13 +42,17 @@ shows the "Check the rows" section below, with no choice fields:
   first row it adds. Each row shows its line, its mapped values, and "Will be imported" or the
   review's reason. An overridable skip has an "Import anyway" checkbox that adds the row to
   `keep`. Each row the save writes gets `review.choice(field, { row, value, suggestion, onChange,
-  disabled, id, label })` per choice field, or the suggestion as text without one. A mapped column
-  shows `review.cell(field, { row, text })` in place of the file's text when the kind gives one,
-  such as the name of the account a row matched. The store sends
+  disabled, id, label })` per choice field, or the suggestion as text without one; a cell with
+  neither, a skipped row's choice cell and an empty value say "Empty". A mapped column shows
+  `review.cell(field, { row, text })` in place of the file's text when the kind gives one, such as
+  the name of the account a row matched. The column mapper offers no choice field, since a choice
+  is set per row here, not read from a column. The store sends
   only the choices that differ from the suggestion, with `keep`, and forgets both when another
   import opens. The save button counts the valid rows less the skipped ones plus the kept ones.
   Below `sm` each row is a card with its controls at full width. While the review shows, the
-  page takes `AppFrame`'s wide column, so every column fits.
+  page takes `AppFrame`'s wide column, and the table scrolls sideways when its columns still do not
+  fit. From `sm`, a column whose shown values are short and have no space, such as a date, stays
+  on one line, and a choice control is at most 12 rem wide.
 
 The notes menu's "Import notes…" and the palette's "Import notes" open the picker, for an editor
 or above with the notes on. The app history kind's ways in are in "The app history kind" below.
@@ -69,7 +77,9 @@ never shows the file, its name, its cells, or the options and choices a person g
 
 The file's bytes are kept in `imports.file` only while they are needed. They are dropped, with the
 preview's first 20 rows (`imports.sample`), when the import is saved or fails, and the nightly cleanup deletes every import not saved a day after its
-upload, with its file, one waiting in `NEEDS_INPUT` included. Saved and undone imports stay until their group or their uploader goes.
+upload, with its file, one waiting in `NEEDS_INPUT` included. A `READY` or `NEEDS_INPUT` import
+the person cancels is deleted at once, with its file; no job waits on either status, so none is
+left behind. Saved and undone imports stay until their group or their uploader goes.
 
 ## The API
 
@@ -80,19 +90,26 @@ Under `/api/groups/:groupId/imports`, over HTTP only, because a file is an uploa
 | `POST /?kind=notes&name=notes.csv&options=…`, file   | 201 with the import. The body is the file, at most 5 MiB.      |
 | `GET /`                                              | The person's own imports in the group, newest first, up to 50. |
 | `GET /:importId`                                     | One import, with its preview.                                  |
-| `POST /:importId/check`, `{ mapping }`               | Every refused row (up to 100, 10 errors each). Saves nothing.  |
-| `POST /:importId/commit`, `{ mapping, choices?, keep? }` | 202 with the import. The commit job saves it.              |
+| `POST /:importId/check`, `{ mapping }`               | Every refused row (up to 100, 10 errors each). Saves nothing. 429 `IMPORT_BUSY` while another check of the import runs. |
+| `POST /:importId/commit`, `{ mapping, choices?, keep? }` | 202 with the import. The commit job saves it. 429 `IMPORT_BUSY` while another save of the import reads it. |
 | `POST /:importId/options`, `{ options }`             | 202 with the import, reading again. Only from `NEEDS_INPUT`.   |
 | `POST /:importId/undo`                               | The import, undone, in the same request.                       |
+| `DELETE /:importId`                                  | 204. Cancels a `READY` or `NEEDS_INPUT` import: deletes it and its file. |
 
 A mapping is the field's key to the zero-based column: `{ "title": 0, "body": 1 }`. A field the
 kind lacks, a column past the file and an unmapped required field are refused with 400 before
 anything is queued. `options`, `choices` and `keep` are optional, and a check of a kind with a review also
 answers `reviews`: see "Options, review and choices" below.
 
+A check and a save of a read import read the stored file and hold all its rows in memory, so the
+API caps those reads (`readLimit` in `apps/api/features/imports/handlers.ts`): one check and one
+save read per import at a time, and at most `IMPORT_READS_MAX` (4) file reads per API process. A
+request past either cap is refused at once with 429 `IMPORT_BUSY` and `Retry-After: 1`, before the
+file is read. A check and a save of the same import may run together.
+
 Every step records a change on the group's change log (`import.created`, `import.read`,
 `import.needs-input`, `import.rereading`, `import.failed`, `import.committing`,
-`import.committed`, `import.undone`). Each member's socket
+`import.committed`, `import.undone`, `import.cancelled`). Each member's socket
 gets the hint; the import's screen then reads the import again with `GET /:importId`. Imports are
 not part of the changes pull, because it would show them to every member.
 
@@ -100,13 +117,14 @@ Errors keep the API's one shape (`docs/api-errors.md`) and reuse reasons the app
 words for: `GROUP_NOT_FOUND` and `ITEM_NOT_FOUND` (404), `INVALID_REQUEST` (400, also an unknown
 kind), `IMPORT_REFUSED` (422, a file that cannot be read), `FILE_TOO_LARGE` (413),
 `VERSION_CONFLICT` (409, a step the import's status does not allow) and `ROLE_INSUFFICIENT` (403).
-The message names the exact problem.
+The one reason of their own is `IMPORT_BUSY` (429, a check or save past the read cap above). The
+message names the exact problem.
 
 ## Who may do what
 
 - **Upload, check, save and undo**: a member whose role may create the kind's records. For notes,
-  an editor or above. Answering what a read asked for (`/options`) follows the same rule as a save:
-  the uploader, or an admin whose role may create the kind's records.
+  an editor or above. Answering what a read asked for (`/options`) and cancelling follow the same
+  rule as a save: the uploader, or an admin whose role may create the kind's records.
 - **See an import**: the person who started it, and the group's admins and owner. Anyone else, a
   member of another group included, gets the API's usual not-found answer.
 - Every write checks the role again inside its own transaction, on the locked group. The commit
@@ -294,16 +312,21 @@ entries. The format comes from the bytes, never the file name.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn`, `decimalMark` (`.` or `,`), `headerLine` and `learnedBy` (`ai`, which the AI
-  read below sets; sent by hand, it only labels the household's own format). Columns count from 0
-  and differ.
+  `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`, `.`,
+  a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a tab or
+  `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it only
+  labels the household's own format). The AI read sets `delimiter` and `group` to the proposal's,
+  and a `guess` carries them. Without `group` the format's grouping is detected from the sample's
+  amounts. Columns count from 0 and differ.
   `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
   below preamble lines padded to the header's width; the header key stays the asked one. A header
   line past the end of the file, or one with fewer cells than a chosen column needs, fails the
-  import in words. A partial answer, a column named twice, or a header key no import of the
+  import in words. `delimiter` reads the header and rows with that delimiter instead of the asked
+  one, which the question does not carry, so a column past the asked header is not refused with
+  400 either: the read fails the import in words when the column is past the re-read header. A partial answer, a column named twice, or a header key no import of the
   household waits on with `map-columns` is refused with 400, and so is a column past that import's
-  header when the answer names no other header line; with another line, a column past that line
-  fails the import in words, as above. The options request names the import, but the kind's
+  header when the answer names no other header line or delimiter; with one, a column past the re-read
+  header fails the import in words, as above. The options request names the import, but the kind's
   `readOptions` only sees the household, so the header key finds the question. An answer for another header than the file's
   asks again.
 - **The column screen.** The import page draws the question with the shared `ImportMapper`
@@ -419,6 +442,34 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
   a refused reply fills the column screen with `guess` and asks the person to check it; each
   refusal code shows as a sentence that quotes nothing from the file, and `AI_UNAVAILABLE` also
   hides the offer. The column screen stays usable throughout.
+
+## The positions kind
+
+Pursekin's `positions` kind (`libs/server/positions/position-import.ts`) brings what an investment
+account holds from a broker's CSV or text file of at most 1 MiB, 500 rows (an account holds at
+most 500 positions) and 50 columns. The delimiter is guessed and a cell is at most 200 characters.
+A first row that names a column (`ticker`, `symbol`, `exchange`, `quantity`, `shares`, `average
+cost`, `currency` and similar) is the header; a file without one reads its first column as the
+ticker and its second as the quantity. The person chooses which column is which on the column
+screen. Fields: ticker and quantity (required), exchange, average cost and currency.
+
+The upload form asks for the account (`options.accountId`): a live investment account of the group,
+else `ITEM_NOT_FOUND` ("Account not found") for one that is missing, in another group or deleted,
+and `INVALID_REQUEST` ("Choose a live investment account") for a bank, card or crypto account or an
+archived one. The investment account's page links to it with the account preselected.
+
+A row is refused, naming the row, when its ticker is empty or its quantity is not a number, and
+when its average cost is negative or not an amount in the currency. The quantity and the cost
+accept `1,234.5`, `1.234,5` and spaces as grouping; a lone comma between groups of three digits
+is grouping, otherwise a decimal mark.
+
+Its review skips a row whose ticker and exchange a live position of the account already holds
+("Already in this account"), and a row repeated earlier in the file ("Listed twice in this
+file"). Neither skip is overridable: an import never updates a position, so importing the same
+file twice leaves the same positions as once, because the commit job reviews again under the
+group's lock. The commit refuses with `IMPORT_REFUSED` when the account would hold more than 500
+positions, and with `INVALID_REQUEST` when the account was archived or deleted after the upload.
+Undo deletes the batch's positions; nothing restores them.
 
 ## The app history kind
 

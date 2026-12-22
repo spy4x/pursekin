@@ -26,6 +26,7 @@ import {
   newInvitationToken,
   PostgresInvitationRepository,
 } from "@server/groups/postgres-invitation-repository.ts"
+import { BOT_CHECK_OFF } from "../../apps/api/_testing/bot-check.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
 import { createSignIn } from "../../apps/api/services/sign-in.ts"
 import type { SignUpMode } from "../../apps/api/services/sign-up-gate.ts"
@@ -57,7 +58,7 @@ import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
  * account, keeps a guest, still asks for an authenticator code, and leaves alone an account that
  * never proved the address.
  *
- * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md). It fails when
+ * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (`test:integration:throwaway`). It fails when
  * they are missing rather than skipping.
  */
 
@@ -206,6 +207,7 @@ async function withFixture(
       createAuthRoute({
         signIn,
         emit: () => {},
+        botCheck: BOT_CHECK_OFF,
         mutationGuards,
         rateLimits: openLimits,
         totpFailures: openLockout,

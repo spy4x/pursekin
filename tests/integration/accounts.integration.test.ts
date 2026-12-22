@@ -164,7 +164,7 @@ Deno.test("accounts against Postgres", async (t) => {
         expect((await accounts.get(groupId, account.id))?.aliases).toEqual([])
         expect(
           await refusal(sql`
-            UPDATE accounts SET aliases = ${sql.array(Array.from({ length: 21 }, String))}::text[]
+            UPDATE accounts SET aliases = ${Array.from({ length: 21 }, String)}::text[]
             WHERE id = ${account.id}
           `),
         ).toMatchObject({ constraint_name: "accounts_aliases_check" })
@@ -304,7 +304,7 @@ Deno.test("accounts against Postgres", async (t) => {
           .rejects.toThrow("accounts_currency_check")
         await expect(sql`UPDATE accounts SET currency = 'USD' WHERE id = ${btc.id}`)
           .rejects.toThrow("accounts_currency_check")
-        await expect(sql`UPDATE accounts SET kind = 8 WHERE id = ${bank.id}`)
+        await expect(sql`UPDATE accounts SET kind = 9 WHERE id = ${bank.id}`)
           .rejects.toThrow("accounts_kind_check")
       },
     )
@@ -713,6 +713,11 @@ Deno.test("the operator's accounts read counts live accounts by kind, currency a
       ],
       byCurrency: [{ currency: "EUR", accounts: 1 }, { currency: "VND", accounts: 1 }],
       topHouseholds: [{ groupId, groupName: "Team", accounts: 2, currencies: ["EUR", "VND"] }],
+      positions: 0,
+      accountsWithPositions: 0,
+      pricedPositions: 0,
+      unpricedPositions: 0,
+      positionsByCurrency: [],
     })
     const text = JSON.stringify(overview)
     expect(text).not.toContain("Secret savings")
@@ -763,6 +768,11 @@ Deno.test("the operator's accounts overview leaves out a household in the trash"
         accounts: 1,
         currencies: ["EUR"],
       }],
+      positions: 0,
+      accountsWithPositions: 0,
+      pricedPositions: 0,
+      unpricedPositions: 0,
+      positionsByCurrency: [],
     })
   })
 })

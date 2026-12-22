@@ -20,7 +20,7 @@ command, `group.updateDetails`.
    [Naming a migration](aggregates.md#2-database-libsserverdb) says, with a default or a nullable
    type so existing rows stay valid.
    Add a `CHECK` for a limit the database can hold. Mirror it in `libs/server/db/schema.sql`.
-2. **Domain.** Add the field to `Group` and `GroupSummary` in `libs/domain/groups/+lib.ts`. Write
+2. **Domain.** Add the field to `Group` and `GroupSummary` in `libs/domain/groups/group.ts`. Write
    one parser per field that throws `GroupError` with `INVALID_REQUEST`. Settings that change
    together share one command, so one request is one audit row.
 3. **Repository.** Add the column to the selects, `toGroup` and `toSummary`. The write locks the
@@ -119,8 +119,9 @@ group page shows only the `"counts"` widgets.
 6. **Registry.** Add the list and the drawings to `OVERVIEW_WIDGETS` and `OVERVIEW_VIEWS` in
    `libs/ui/overview-widgets.ts`. The SPA and the admin group page both read it.
 7. **Admin.** For a `"counts"` widget, add the list and the readers to `ADMIN_WIDGETS` in
-   `apps/api/routes/admin/groups.ts`. Without them the admin card shows its error. A `"never"`
-   widget needs nothing there.
+   `apps/api/routes/admin/groups.ts`. A reader receives the database and the request, reads its
+   own aggregate's repository, and returns `null` when the group does not exist. Without them the
+   admin card shows its error. A `"never"` widget needs nothing there.
 8. **Tests.** Copy `widgets.test.ts`, `tests/integration/note-overview.integration.test.ts` and the
    drawing's case in `libs/ui/overview.test.tsx`. Include another group's rows that must not count.
 
@@ -141,7 +142,7 @@ A widget that shows what another screen already reads answers with that screen's
 the two never disagree. The budgets widget (`BUDGET_WIDGETS` in `libs/domain/budgets/+lib.ts`)
 calls the `budget.month` handler for the month the range ends in, never later than the household's
 current month, and draws the Budgets screen's own bars read-only. "Where did the money go?"
-(`CATEGORY_WIDGETS` in `libs/domain/transactions/+lib.ts`) reads the range's ledger, the one Net,
+(`CATEGORY_WIDGETS` in `libs/domain/transactions/widgets.ts`) reads the range's ledger, the one Net,
 Income and Spending read, and lists its top-level categories by `categoryWidgetResult`. "How much do
 we have?" (`ACCOUNT_WIDGETS` in `libs/domain/accounts/+lib.ts`) shares one read with the
 `account.total` handler and draws its total with the Accounts screen's `TotalText`; a balance is
@@ -173,6 +174,17 @@ Nothing else is needed. `createNotification` sends `user_notification` in the sa
 and the API turns it into a hint on the person's sockets. The inbox and Telegram say the same
 sentence, in the person's language.
 
+To also reach the person's phone or desktop, pass `{ push: true }`:
+`createNotification(tx, input, { push: true })`. When the person has a device, it writes a row of
+`push_messages` and queues the `push.notification` job (`libs/server/jobs/push-notification.ts`)
+that names it, in the same transaction, so a rollback sends nothing; the job deletes the row when
+it is done, and the nightly cleanup removes one left by a job given up. The worker then pushes the same sentence, in the person's saved language, to every device that has
+notifications on, opening the notification's link. A sentence longer than a push title's 120
+characters is cut there with `…` and carried whole in the body. Nothing is sent when the person
+has no device, has been deleted or blocked, or the notification is gone by then. A device the push
+service refuses is logged and not retried, since a retry would push again to the devices that
+already got it. Without `push`, nothing is pushed: the kinds Seed itself writes leave it out.
+
 ## Give a new account starter data
 
 A new account should not open onto an empty app. Sign-up queues one worker job per account with
@@ -199,7 +211,7 @@ A new account's home page shows a first-steps checklist and offers a short tour
 stores.
 
 1. **The fact.** Add one `EXISTS (…)` to `readOnboarding` in `libs/server/auth/onboarding.ts`, and
-   its name to `OnboardingSteps` in `libs/domain/identity/+lib.ts`. Count only what the person did
+   its name to `OnboardingSteps` in `libs/domain/identity/user.ts`. Count only what the person did
    themselves, and give the read an index.
 2. **The step.** Add it to `onboardingSteps` in the card, with a link to the page that does it.
 3. **The tests.** Add a step to `tests/integration/onboarding.integration.test.ts` and its title to

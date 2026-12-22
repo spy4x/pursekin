@@ -205,6 +205,13 @@ const EMPTY_RATES: AdminRatesSnapshot = {
   fallback: null,
   days: [],
   coins: { prices: [], unpriced: [], calls: { used: 0, cap: 10_000, resetsOn: `2026-12-01` } },
+  securities: {
+    lastAttemptAt: null,
+    latestDate: null,
+    failed: [],
+    failedTotal: 0,
+    calls: { used: 0, cap: 24_000, resetsOn: `2026-12-01` },
+  },
 }
 
 /** Every path of the area, and one it does not have. */
@@ -474,6 +481,7 @@ describe("the public demo's admin account", () => {
     const module = new Hono<APIContext>()
       .get(`/blog/posts`, (c) => c.json({ demo: c.get("publicDemoAdmin") === true }))
       .post(`/blog/posts`, (c) => (reached.push(`post`), c.json({})))
+      .post(`/blog/comments/:id/approve`, (c) => (reached.push(`approve`), c.json({})))
       .post(`/users/:id/block`, (c) => (reached.push(`block`), c.json({})))
     const route = createAdminRoute({
       auth: testSessionGuards(),
@@ -494,6 +502,17 @@ describe("the public demo's admin account", () => {
       message: DEMO_REFUSED,
       reason: "DEMO_REFUSED",
     })
+    expect(reached).toEqual([])
+  })
+
+  it("is refused approving a comment with 403, since that would publish text on the website", async () => {
+    const { app, reached } = demoApp(7)
+    const response = await app.request(
+      `${API_URL}/admin/blog/comments/019a2f6c-0c00-7000-8000-00000000d001/approve`,
+      POST,
+    )
+
+    expect(response.status).toBe(403)
     expect(reached).toEqual([])
   })
 

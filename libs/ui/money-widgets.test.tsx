@@ -81,11 +81,11 @@ function card(id: string, current: LedgerFigures, previous: LedgerFigures | null
     element === null ? null : (element.textContent ?? "").replaceAll(/[⁨⁩]/g, "")
   return {
     html,
-    figure: read(root.querySelector("p.tabular-nums")),
-    about: root.querySelector("p.tabular-nums")?.getAttribute("aria-label")?.replaceAll(
-      /[\u2068\u2069]/g,
-      "",
-    ) ?? null,
+    // A shortened or converted figure is printed (aria-hidden) beside the text a screen reader reads.
+    figure: read(
+      root.querySelector("p.tabular-nums [aria-hidden]") ?? root.querySelector("p.tabular-nums"),
+    ),
+    about: read(root.querySelector("p.tabular-nums .sr-only")),
     line: (name: string) => read(root.querySelector(`[data-e2e=money-widget-${name}]`)),
     link: root.querySelector<HTMLAnchorElement>("[data-e2e=money-widget-link]")!,
   }

@@ -2,7 +2,7 @@
 import { expect } from "@std/expect"
 import type postgres from "postgres"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { COIN_PRICE_SOURCE, RATE_SOURCES } from "@domain/money"
+import { COIN_PRICE_SOURCE, RATE_SOURCES, SECURITY_PRICE_SOURCE } from "@domain/money"
 import { JOB_AGGREGATE } from "@server/jobs/jobs.ts"
 import { RATES_FETCH_JOB } from "@server/jobs/exchange-rates.ts"
 import { readAdminRates } from "@server/money/admin-rates.ts"
@@ -45,13 +45,20 @@ async function store(sql: postgres.Sql, quote: string, date: string, source: str
 
 Deno.test("admin rates: a server with no rates and no fallback shows seven empty days", async () => {
   await withSchema(async (sql) => {
-    expect(await readAdminRates(sql, MONDAY, null, false)).toEqual({
+    expect(await readAdminRates(sql, MONDAY, null, false, false)).toEqual({
       lastRun: null,
       fetches: [],
       missing: { date: `2026-11-02`, currencies: [] },
       fallback: null,
       days: DAYS.map((date) => ({ date, rows: [] })),
       coins: { prices: [], unpriced: [], calls: null },
+      securities: {
+        lastAttemptAt: null,
+        latestDate: null,
+        failed: [],
+        failedTotal: 0,
+        calls: null,
+      },
     })
   })
 })
@@ -82,7 +89,7 @@ Deno.test("admin rates: the page shows the last run, each source's fetch, the cu
           ${new Date(`2026-11-01T16:00:00Z`)}, 'RatesFetchError')
     `
 
-    const page = await readAdminRates(sql, MONDAY, 10, true)
+    const page = await readAdminRates(sql, MONDAY, 10, true, false)
     expect(page.lastRun).toEqual({ at: `2026-11-01T16:00:00.000Z`, failed: true })
     expect(page.fetches.toSorted((a, b) => a.source.localeCompare(b.source))).toEqual([
       { source: RATE_SOURCES.fallback, fetchedAt: FETCHED.toISOString(), count: 1 },
@@ -120,12 +127,29 @@ Deno.test("admin rates: the page shows each stored coin price, the coins in use 
     await rates.reserveCall(COIN_PRICE_SOURCE, `2026-11-01`, 10)
     await rates.reserveCall(COIN_PRICE_SOURCE, `2026-10-01`, 10)
 
-    expect((await readAdminRates(sql, MONDAY, null, true)).coins).toEqual({
+    expect((await readAdminRates(sql, MONDAY, null, true, false)).coins).toEqual({
       prices: [
         { coin: `BTC`, price: `69608.45`, date: `2026-11-02`, fetchedAt: FETCHED.toISOString() },
       ],
       unpriced: [`ETH`],
       calls: { used: 2, cap: 10_000, resetsOn: `2026-12-01` },
     })
+  })
+})
+
+Deno.test("admin rates: the page shows Twelve Data's calls this month while a key is set, and none while it is not", async () => {
+  await withSchema(async (sql) => {
+    const rates = new PostgresRateRepository(sql)
+    await rates.reserveCall(SECURITY_PRICE_SOURCE, `2026-11-01`, 10)
+    await rates.reserveCall(SECURITY_PRICE_SOURCE, `2026-11-01`, 10)
+    await rates.reserveCall(SECURITY_PRICE_SOURCE, `2026-10-01`, 10)
+    await rates.reserveCall(COIN_PRICE_SOURCE, `2026-11-01`, 10)
+
+    expect((await readAdminRates(sql, MONDAY, null, false, true)).securities.calls).toEqual({
+      used: 2,
+      cap: 24_000,
+      resetsOn: `2026-12-01`,
+    })
+    expect((await readAdminRates(sql, MONDAY, null, false, false)).securities.calls).toBeNull()
   })
 })

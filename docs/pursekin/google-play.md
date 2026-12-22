@@ -428,8 +428,8 @@ The screenshots come from the screenshot script, against the development stack
 ([apps/mpa/screenshots/README.md](../../apps/mpa/screenshots/README.md)): start it with
 `deno task proxy:start` and `deno task dev` from the repository root, then run
 `deno task screenshots --play` from `apps/mpa`. It photographs each screen on a 432×768 phone at
-device scale 2.5, with dates as dd/mm/yyyy, and writes `phone-<n>-<screen>.png` here. Look at every picture before you commit
-it.
+device scale 2.5, with dates as dd/mm/yyyy and the Android app's user agent, so no Billing tab or
+price shows, and writes `phone-<n>-<screen>.png` here. Look at every picture before you commit it.
 
 ## App content
 
@@ -466,7 +466,7 @@ Fill in the IARC questionnaire with these answers:
 | Gambling, simulated gambling                                    | No     | None.                                                                                          |
 | Users can interact or exchange content                          | Yes    | Members of one household see each other's entries and memos. Only people invited into that household see them; there is no public profile, chat or feed. |
 | Shares the user's location with other users                     | No     | The app reads no location.                                                                     |
-| Allows purchases of digital goods                               | Yes    | The household's subscription is sold in the app's Billing tab (see "Before the first upload"). |
+| Allows purchases of digital goods                               | No     | The app sells nothing: it shows no price, plan or Billing tab (see "Before the first upload"). |
 | Unrestricted internet access (a browser)                        | No     | The app opens only app.pursekin.com; any other address opens in the phone's browser (docs/android.md, "Known gaps"). |
 
 ### Target audience and content
@@ -549,9 +549,8 @@ no person and holds none of the household's data, so it adds no data type.
 2. `versionCode` in `apps/android/android/app/build.gradle` is `1` for the first upload; raise it
    for every upload after that.
 3. Create the reviewer account and fill in "App access" (above).
-4. **The Billing tab is still in the Android app.** Play requires its own billing for a digital
-   subscription sold inside an app. The iOS app already hides every price, plan and Billing link
-   (`apps/spa/src/ios-app.ts`); the Android app does not yet. Until it does, expect a review to
-   refuse the app or ask for Play's billing, and answer "Allows purchases of digital goods" with Yes.
+4. **The Android app sells nothing.** Play requires its own billing for a digital subscription
+   sold inside an app. Like the iOS app, the Android app now hides every price, plan and Billing
+   link (`apps/spa/src/native-app.ts`), so answer "Allows purchases of digital goods" with No.
 5. Read "Known gaps" in [docs/android.md](../android.md): Play may refuse an app that only shows a
    website.

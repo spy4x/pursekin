@@ -37,7 +37,7 @@ the device keeps. [aggregates.md](aggregates.md#choosing-the-offline-level) has 
 | Level               | What works with no network                         | Which lists                                                                                                                                              |
 | ------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Online only      | Nothing: the screen says the server is unreachable | Deleted notes, transactions, transfers and groups, sign-in, two-factor set-up, every write but a note's, a tag's, a transaction's or a transfer's  |
-| 2. Offline-readable | The last list the server sent                      | Groups, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, signed-in devices, budgets, repeating rules, household settings (main currency, exchange rates and coin prices with their dates) |
+| 2. Offline-readable | The last list the server sent                      | Groups, your profile, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, signed-in devices, accounts, the household total, categories, budgets, the budget method, savings goals, investment positions, repeating rules, household settings (main currency, exchange rates and coin prices with their dates), the member's bill reminder |
 | 3. Offline-writable | The last list, and create, edit and delete         | Notes, tags, transactions, transfers                                                                                                                     |
 
 The selected group can be switched offline only among groups already on the device.
@@ -146,7 +146,9 @@ The API's feature routes put a `reason` in every error ([api-errors.md](api-erro
 | 401 or 403           | A refusal: the copy is deleted.         |
 
 The rule is `isForeignAnswer` in `@spy4x/realtime`. The rate limiter's 429 and the auth routes'
-errors carry no reason, so with a saved copy, those show the copy too.
+errors carry no reason, so with a saved copy, those show the copy too. Without one, the screen
+says the server cannot be reached for each of these answers, as it does offline (`failureMessage`
+in `apps/spa/src/i18n.ts`).
 
 ## Next
 

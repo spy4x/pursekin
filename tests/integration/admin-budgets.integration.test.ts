@@ -188,7 +188,9 @@ Deno.test("the operator's budgets read takes the latest change day in UTC from b
     // A session far east of UTC: the days must still be UTC days.
     const east = await sql.reserve()
     await east`SET TIME ZONE 'Pacific/Kiritimati'`
-    const overview = await readAdminBudgets(east, TODAY).finally(() => east.release())
+    const overview = await readAdminBudgets(east as unknown as postgres.Sql, TODAY).finally(() =>
+      east.release()
+    )
 
     expect(overview).toEqual({
       month: MONTH,

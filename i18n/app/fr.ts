@@ -319,6 +319,43 @@ export default {
     "Quelqu’un d’autre l’a changée en {code} pendant que vous choisissiez. Gardez la vôtre, ou Annulez.",
   "GroupCurrency.loadFailed":
     "Impossible de charger la devise principale. Vérifiez votre connexion et réessayez.",
+  "BillReminder.section": "Rappels de factures",
+  "BillReminder.label": "Me rappeler",
+  "BillReminder.off": "Désactivé",
+  "BillReminder.onTheDay": "Le jour même",
+  "BillReminder.daysBefore": {
+    "one": "{count} jour avant",
+    "many": "{count} jours avant",
+    "other": "{count} jours avant",
+  },
+  "BillReminder.help":
+    "Les rappels de dépenses récurrentes arrivent dans votre boîte de réception et sur votre téléphone. Vous seul voyez ce choix.",
+  "BillReminder.change": "Changer<hidden> le rappel de factures</hidden>",
+  "BillReminder.offline": "Vous devez être connecté pour changer le rappel de factures.",
+  "BillReminder.save": "Enregistrer",
+  "BillReminder.saved": "Votre rappel de factures est maintenant : {choice}.",
+  "BillReminder.failed": "Impossible d’enregistrer le rappel de factures. Réessayez.",
+  "BillReminder.email": "Me prévenir aussi par e-mail",
+  "BillReminder.emailHint":
+    "Nous envoyons les rappels à la première adresse e-mail confirmée de votre compte.",
+  "BillReminder.emailNeedsReminder": "Activez d’abord le rappel.",
+  "BillReminder.emailFailed": "Impossible d’enregistrer le réglage e-mail. Réessayez.",
+  "BillReminder.loadFailed":
+    "Impossible de charger le rappel de factures. Vérifiez votre connexion et réessayez.",
+  "BudgetMessage.section": "Message budgétaire quotidien",
+  "BudgetMessage.label": "Envoyer à",
+  "BudgetMessage.off": "Désactivé",
+  "BudgetMessage.on": "Activé",
+  "BudgetMessage.time": "Heure",
+  "BudgetMessage.help":
+    "Une fois par jour, à partir de l’heure choisie dans le fuseau horaire de votre foyer, vous recevez un message avec ce qu’il vous reste à dépenser ce mois-ci. Vous seul voyez ce choix.",
+  "BudgetMessage.change": "Changer<hidden> le message budgétaire quotidien</hidden>",
+  "BudgetMessage.offline": "Vous devez être connecté pour changer le message budgétaire quotidien.",
+  "BudgetMessage.save": "Enregistrer",
+  "BudgetMessage.saved": "Votre message budgétaire quotidien est maintenant : {choice}.",
+  "BudgetMessage.failed": "Impossible d’enregistrer le message budgétaire quotidien. Réessayez.",
+  "BudgetMessage.loadFailed":
+    "Impossible de charger le message budgétaire quotidien. Vérifiez votre connexion et réessayez.",
   "GroupEditor.nameRequired": "Saisissez un nom.",
   "GroupEditor.nameInvalid":
     "100 caractères maximum, sans retour à la ligne ni caractère invisible.",
@@ -422,8 +459,7 @@ export default {
   "Import.readFailed": "Impossible de lire ce fichier",
   "Import.chooseAnother": "Choisir un autre fichier",
   "Import.needsInput": "Ce fichier a besoin de précisions de votre part",
-  "Import.needsInputCode":
-    "Le fichier ne peut pas être lu tant que vous n’avez pas répondu. Motif : {reason}",
+  "Import.needsInputNoForm": "Impossible de lire ce fichier ici. Choisissez un autre fichier.",
   "Import.readAgain": "Relire",
   "Import.readingAgain": "Nouvelle lecture…",
   "Import.match": "Associez les colonnes",
@@ -434,6 +470,7 @@ export default {
   },
   "Import.further": "Plus loin dans le fichier",
   "Import.line": "Ligne",
+  "Import.emptyCell": "Vide",
   "Import.problem": "Problème",
   "Import.more": {
     "one": "et {count} autre",
@@ -481,6 +518,11 @@ export default {
   "Import.undo": "Annuler l’import",
   "Import.undoing": "Annulation…",
   "Import.cancel": "Annuler",
+  "Import.cancelImport": "Abandonner l’import",
+  "Import.cancelling": "Abandon en cours…",
+  "Import.cancelTitle": "Abandonner cet import ?",
+  "Import.cancelText": "Le fichier et son aperçu sont supprimés. Rien n’en a été enregistré.",
+  "Import.cancelKeep": "Le garder",
   "Import.undone": "Import annulé",
   "Import.gone": "Cet import n’existe plus",
   "Import.goneText": "Un fichier jamais importé est supprimé au bout d’un jour.",
@@ -508,7 +550,7 @@ export default {
     "other": "{count} notes importées",
   },
   "ImportNotes.undoTitle": {
-    "one": "Supprimer la note de cet import ?",
+    "one": "Supprimer {count} note de cet import ?",
     "many": "Supprimer les {count} notes de cet import ?",
     "other": "Supprimer les {count} notes de cet import ?",
   },
@@ -533,6 +575,49 @@ export default {
   "ImportNotes.showRemoved": "Afficher les notes supprimées",
   "ImportNotes.goTo": "Aller aux notes",
   "ImportNotes.viewerTitle": "Vous ne pouvez pas importer de notes ici",
+  "ImportPositions.title": "Importer des positions",
+  "ImportPositions.fieldTicker": "Symbole",
+  "ImportPositions.fieldExchange": "Place de cotation",
+  "ImportPositions.fieldQuantity": "Quantité",
+  "ImportPositions.fieldAverageCost": "Coût moyen",
+  "ImportPositions.submit": {
+    "one": "Importer {count} position",
+    "many": "Importer {count} positions",
+    "other": "Importer {count} positions",
+  },
+  "ImportPositions.committing": {
+    "one": "Import de {count} position…",
+    "many": "Import de {count} positions…",
+    "other": "Import de {count} positions…",
+  },
+  "ImportPositions.committingUncounted": "Import des positions…",
+  "ImportPositions.committed": {
+    "one": "{count} position importée",
+    "many": "{count} positions importées",
+    "other": "{count} positions importées",
+  },
+  "ImportPositions.undoTitle": {
+    "one": "Retirer {count} position de cet import ?",
+    "many": "Retirer les {count} positions de cet import ?",
+    "other": "Retirer les {count} positions de cet import ?",
+  },
+  "ImportPositions.undoText":
+    "Elles sont retirées du compte définitivement. Les positions que vous avez modifiées depuis l'import le sont aussi.",
+  "ImportPositions.undoConfirm": {
+    "one": "Retirer {count} position",
+    "many": "Retirer {count} positions",
+    "other": "Retirer {count} positions",
+  },
+  "ImportPositions.undone": {
+    "one": "{count} position retirée.",
+    "many": "{count} positions retirées.",
+    "other": "{count} positions retirées.",
+  },
+  "ImportPositions.goTo": "Aller au compte",
+  "ImportPositions.viewerTitle": "Vous ne pouvez pas importer de positions ici",
+  "ImportPositions.noAccounts":
+    "Ajoutez d'abord un compte d'investissement, puis importez ses positions.",
+  "ImportPositions.accountHint": "Le compte d'investissement qui détient ces positions.",
   "ImportStatement.title": "Importer un relevé bancaire",
   "ImportStatement.fieldDate": "Date",
   "ImportStatement.fieldAmount": "Montant",
@@ -559,7 +644,7 @@ export default {
     "other": "{count} opérations importées",
   },
   "ImportStatement.undoTitle": {
-    "one": "Supprimer l’opération de cet import ?",
+    "one": "Supprimer {count} opération de cet import ?",
     "many": "Supprimer les {count} opérations de cet import ?",
     "other": "Supprimer les {count} opérations de cet import ?",
   },
@@ -685,7 +770,7 @@ export default {
     "other": "{count} entrées importées",
   },
   "ImportHistory.undoTitle": {
-    "one": "Supprimer l'entrée de cet import ?",
+    "one": "Supprimer {count} entrée de cet import ?",
     "many": "Supprimer les {count} entrées de cet import ?",
     "other": "Supprimer les {count} entrées de cet import ?",
   },
@@ -819,10 +904,13 @@ export default {
     "Vous avez déplacé {notes} de « <value>{from}</value> » vers « <value>{to}</value> ». Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
   "GroupMoveAll.doneWithTags":
     "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers « <value>{to}</value> ». Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+  "GroupMoveAll.doneUnnamed":
+    "Vous avez déplacé {notes} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+  "GroupMoveAll.doneWithTagsUnnamed":
+    "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
   "GroupMoveAll.keep": "Garder le groupe",
   "GroupMoveAll.delete": "Supprimer « {name} »…",
   "GroupMoveAll.failed": "Impossible de déplacer les données",
-  "GroupMoveAll.otherGroup": "l’autre groupe",
   "GroupPicker.label": "Groupe : {name}",
   "GroupPicker.choose": "Choisir un groupe",
   "GroupPicker.tip": "{name} · {role}",
@@ -1065,10 +1153,13 @@ export default {
     "Vous êtes maintenant propriétaire de « <group>{group}</group> ».",
   "NotificationsScreen.roleMember": "Vous êtes maintenant membre de « <group>{group}</group> ».",
   "NotificationsScreen.invited": "Vous êtes invité à rejoindre « <group>{group}</group> ».",
+  "NotificationsScreen.invitedUnnamed": "Vous êtes invité à rejoindre un groupe.",
   "NotificationsScreen.roleChanged": "Votre rôle dans « <group>{group}</group> » a changé.",
+  "NotificationsScreen.roleChangedUnnamed": "Votre rôle dans un groupe a changé.",
   "NotificationsScreen.removed": "Vous avez été retiré de « <group>{group}</group> ».",
+  "NotificationsScreen.removedUnnamed": "Vous avez été retiré d’un groupe.",
   "NotificationsScreen.owned": "Vous êtes maintenant propriétaire de « <group>{group}</group> ».",
-  "NotificationsScreen.someGroup": "un groupe",
+  "NotificationsScreen.ownedUnnamed": "Vous êtes maintenant propriétaire d’un groupe.",
   "NotificationsScreen.reminderFirstNote":
     "Gardez la note que vous venez d’écrire. Pour l’instant, elle n’existe que dans ce navigateur. Ajoutez une méthode de connexion pour l’ouvrir sur n’importe quel appareil.",
   "NotificationsScreen.reminderThirdVisit":
@@ -1082,6 +1173,20 @@ export default {
   "NotificationsScreen.exportReadyUntil":
     "Vos données sont prêtes. Téléchargez-les depuis votre profil avant le {date}.",
   "NotificationsScreen.unknown": "Vous avez une nouvelle notification.",
+  "NotificationsScreen.billDue": {
+    "one":
+      "<title>{title}</title>, {amount}, est à payer dans {count} jour dans « <group>{group}</group> ».",
+    "many":
+      "<title>{title}</title>, {amount}, est à payer dans {count} jours dans « <group>{group}</group> ».",
+    "other":
+      "<title>{title}</title>, {amount}, est à payer dans {count} jours dans « <group>{group}</group> ».",
+  },
+  "NotificationsScreen.billToday":
+    "<title>{title}</title>, {amount}, est à payer aujourd’hui dans « <group>{group}</group> ».",
+  "NotificationsScreen.budgetLeft":
+    "Il vous reste {amount} à dépenser ce mois-ci dans « <group>{group}</group> ».",
+  "NotificationsScreen.budgetOver":
+    "« <group>{group}</group> » dépasse le budget de {amount} ce mois-ci.",
   "NotificationsScreen.title": "Notifications",
   "NotificationsScreen.unread": {
     "one": "{count} non lue",
@@ -1152,7 +1257,7 @@ export default {
   "OverviewScreen.lastMonth": "Le mois dernier",
   "OverviewScreen.custom": "Personnalisée…",
   "OverviewScreen.period": {
-    "one": "{range}, comparé à la veille",
+    "one": "{range}, comparé à la période précédente ({count} jour)",
     "many": "{range}, comparé aux {count} jours précédents",
     "other": "{range}, comparé aux {count} jours précédents",
   },
@@ -1644,17 +1749,17 @@ export default {
     "other": "Notes déplacées",
   },
   "NoteToasts.moved": {
-    "one": "La note a été déplacée vers {group}.",
+    "one": "{count} note a été déplacée vers {group}.",
     "many": "{count} notes ont été déplacées vers {group}.",
     "other": "{count} notes ont été déplacées vers {group}.",
   },
   "NoteToasts.movedElsewhere": {
-    "one": "La note a été déplacée vers l’autre groupe.",
+    "one": "{count} note a été déplacée vers l’autre groupe.",
     "many": "{count} notes ont été déplacées vers l’autre groupe.",
     "other": "{count} notes ont été déplacées vers l’autre groupe.",
   },
   "NoteWidgets.previousPeriod": {
-    "one": "jour précédent",
+    "one": "la période précédente ({count} jour)",
     "many": "{count} jours précédents",
     "other": "{count} jours précédents",
   },
@@ -1679,7 +1784,7 @@ export default {
   "NoteWidgets.seriesFrom": "De {first} à {last}",
   "NoteWidgets.seriesCurrent": "Cette période",
   "NoteWidgets.seriesPrevious": {
-    "one": "La veille",
+    "one": "La période précédente ({count} jour)",
     "many": "Les {count} jours précédents",
     "other": "Les {count} jours précédents",
   },
@@ -1698,7 +1803,8 @@ export default {
   "OfflineStatus.discardTitle": "Supprimer cette modification ?",
   "OfflineStatus.dismiss": "Fermer",
   "OfflineStatus.held": {
-    "one": "Une note attend votre décision au sujet d’une étiquette ci-dessous. Rien n’est perdu.",
+    "one":
+      "{count} note attend votre décision au sujet d’une étiquette ci-dessous. Rien n’est perdu.",
     "many":
       "{count} notes attendent votre décision au sujet d’une étiquette ci-dessous. Rien n’est perdu.",
     "other":
@@ -1826,13 +1932,52 @@ export default {
     "Vous pouvez demander un fichier par jour. Réessayez aujourd’hui après {time}.",
   "ProfileExport.tooSoonTomorrow":
     "Vous pouvez demander un fichier par jour. Réessayez demain après {time}.",
+  "ReminderUnsubscribe.title": "Arrêter les rappels par e-mail",
+  "ReminderUnsubscribe.question":
+    "Vous ne recevrez plus de rappels de factures par e-mail pour tous vos foyers.",
+  "ReminderUnsubscribe.submit": "Arrêter les rappels",
+  "ReminderUnsubscribe.unsubscribing": "Un instant…",
+  "ReminderUnsubscribe.unavailable":
+    "Impossible d'arrêter les rappels par e-mail. Vérifiez votre connexion et réessayez.",
+  "ReminderUnsubscribe.doneTitle": "Les rappels par e-mail sont arrêtés",
+  "ReminderUnsubscribe.doneText":
+    "Vous ne recevrez plus de rappels de factures par e-mail. Les rappels dans l'app et les notifications push restent actifs.",
+  "ReminderUnsubscribe.settings": "Vos foyers",
+  "ReminderUnsubscribe.invalidTitle": "Ce lien ne fonctionne pas",
+  "ReminderUnsubscribe.invalidText":
+    "Le lien est incomplet ou ne fonctionne plus. Ouvrez le lien du dernier e-mail de rappel reçu.",
+  "DigestUnsubscribe.title": "Arrêter le résumé hebdomadaire",
+  "DigestUnsubscribe.question": "Ne plus recevoir le résumé hebdomadaire par e-mail ?",
+  "DigestUnsubscribe.submit": "Arrêter le résumé",
+  "DigestUnsubscribe.unsubscribing": "Un instant…",
+  "DigestUnsubscribe.unavailable":
+    "Impossible d’arrêter le résumé pour le moment. Réessayez plus tard.",
+  "DigestUnsubscribe.doneTitle": "Le résumé est arrêté",
+  "DigestUnsubscribe.doneText": "Vous ne recevrez plus le résumé hebdomadaire par e-mail.",
+  "DigestUnsubscribe.settings": "Réglages des notifications",
+  "DigestUnsubscribe.invalidTitle": "Ce lien ne fonctionne pas",
+  "DigestUnsubscribe.invalidText":
+    "Le lien est incomplet ou ne fonctionne plus. Ouvrez le lien du dernier résumé reçu par e-mail.",
   "ProfileNotifications.emptyTitle": "Aucun appareil pour l’instant",
   "ProfileNotifications.emptyText": "Ajoutez ce navigateur pour y recevoir des notifications.",
-  "ProfileNotifications.device": "Appareil {id}",
+  "ProfileNotifications.unknownDevice": "Appareil inconnu",
+  "ProfileNotifications.thisDevice": "Cet appareil",
   "ProfileNotifications.added": "Ajouté {date}",
-  "ProfileNotifications.remove": "Retirer<hidden> l’appareil {id}</hidden>",
+  "ProfileNotifications.remove": "Retirer<hidden> {device}, ajouté {date}</hidden>",
   "ProfileNotifications.working": "En cours…",
   "ProfileNotifications.add": "Ajouter cet appareil",
+  "ProfileWeeklyDigest.title": "Résumé hebdomadaire",
+  "ProfileWeeklyDigest.on": "Résumé hebdomadaire par e-mail",
+  "ProfileWeeklyDigest.onHint":
+    "Ce que les autres ont modifié dans vos groupes, une fois par semaine.",
+  "ProfileWeeklyDigest.weekday": "Jour",
+  "ProfileWeeklyDigest.hour": "Heure",
+  "ProfileWeeklyDigest.save": "Enregistrer",
+  "ProfileWeeklyDigest.next": "Prochain résumé : {date}",
+  "ProfileWeeklyDigest.loadFailed":
+    "Impossible de lire votre réglage du résumé pour le moment. Réessayez plus tard.",
+  "ProfileWeeklyDigest.saveFailed":
+    "Impossible d’enregistrer votre réglage du résumé pour le moment. Réessayez plus tard.",
   "ProfilePicture.network":
     "Impossible d’importer votre photo. Vérifiez votre connexion et réessayez.",
   "ProfilePicture.offline":
@@ -2016,7 +2161,7 @@ export default {
   "ProfileView.profileSavedBody": "Votre profil a été mis à jour.",
   "ProfileView.passwordChanged": "Mot de passe modifié",
   "ProfileView.tokensRevoked": {
-    "one": "Votre jeton d’API a été révoqué.",
+    "one": "{count} jeton d’API a été révoqué.",
     "many": "Vos {count} jetons d’API ont été révoqués.",
     "other": "Vos {count} jetons d’API ont été révoqués.",
   },
@@ -2302,7 +2447,7 @@ export default {
   "Tags.emptyHintPlain": "Créez des étiquettes pour tout retrouver facilement plus tard.",
   "Tags.edit": "Modifier {name}",
   "Tags.showNotes": {
-    "one": "Afficher la note étiquetée {name}",
+    "one": "Afficher {count} note étiquetée {name}",
     "many": "Afficher les {count} notes étiquetées {name}",
     "other": "Afficher les {count} notes étiquetées {name}",
   },
@@ -2538,9 +2683,9 @@ export default {
   "AccountDelete.blocked":
     "Vous êtes propriétaire de groupes que d’autres personnes utilisent ou paient encore. Réglez d’abord la situation de chacun, puis revenez.",
   "AuthScreen.demoNote":
-    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Les nouveaux comptes utilisateurs démarrent avec des foyers d’exemple à explorer.",
+    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Les nouveaux comptes utilisateurs démarrent avec des foyers d’exemple à explorer. Le panneau d’administration de la démo est public lui aussi, donc jusqu’à la réinitialisation de la nuit, les autres visiteurs peuvent voir votre adresse e-mail et votre adresse IP.",
   "AuthScreen.demoGuestNote":
-    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Chaque nouveau compte utilisateur, invité ou non, démarre avec des foyers d’exemple à explorer.",
+    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Chaque nouveau compte utilisateur, invité ou non, démarre avec des foyers d’exemple à explorer. Le panneau d’administration de la démo est public lui aussi, donc jusqu’à la réinitialisation de la nuit, les autres visiteurs peuvent voir votre adresse e-mail et votre adresse IP.",
   "AuthScreen.tryFirst":
     "Essayez d’abord l’application, ou créez un compte avec votre adresse e-mail.",
   "AuthScreen.invitedTitle": "Vous êtes invité dans un groupe",
@@ -2736,6 +2881,9 @@ export default {
   "Search.benchmarkDetail": "Mesurer les performances d’un grand groupe sur cet appareil",
   "Shortcuts.runBenchmark": "Lancer le benchmark",
   "Shortcuts.copyResults": "Copier les résultats",
+  "Shortcuts.previousMonth": "Mois précédent",
+  "Shortcuts.nextMonth": "Mois suivant",
+  "Shortcuts.thisMonth": "Ce mois-ci",
   "AccountEditor.amountDecimals": {
     "one": "{currency} accepte au plus {count} décimale.",
     "many": "{currency} accepte au plus {count} de décimales.",
@@ -2746,6 +2894,8 @@ export default {
   "AccountEditor.amountTooLarge": "Ce montant est trop élevé.",
   "AccountEditor.amountCleared":
     "{amount} ne peut pas s’écrire en {currency} : le solde initial a été vidé. Saisissez-le à nouveau.",
+  "MoneyField.amountCleared":
+    "{amount} ne peut pas s’écrire en {currency}, le champ a donc été vidé. Saisissez-le à nouveau.",
   "AccountEditor.back": "Retour aux comptes",
   "AccountEditor.balance": "Solde",
   "AccountEditor.cancel": "Annuler",
@@ -2780,6 +2930,7 @@ export default {
   "AccountKinds.card": "Carte",
   "AccountKinds.cash": "Espèces",
   "AccountKinds.crypto": "Crypto",
+  "AccountKinds.investment": "Investissement",
   "AccountKinds.liability": "Dette",
   "AccountKinds.savings": "Épargne",
   "AccountMessages.change": "Le compte n’a pas pu être modifié.",
@@ -2845,6 +2996,12 @@ export default {
     "one": "{count} compte non inclus : pas encore de taux de change pour {currencies}.",
     "many": "{count} comptes non inclus : pas encore de taux de change pour {currencies}.",
     "other": "{count} comptes non inclus : pas encore de taux de change pour {currencies}.",
+  },
+  "AccountsTotal.prices": "Aux prix des positions du {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "{count} position non incluse : pas encore de prix ou de taux de change.",
+    "many": "{count} positions non incluses : pas encore de prix ou de taux de change.",
+    "other": "{count} positions non incluses : pas encore de prix ou de taux de change.",
   },
   "AccountsTotal.tooLarge": "Le total est trop élevé pour être affiché.",
   "MoneyWidgets.netTitle": "Net",
@@ -2974,6 +3131,7 @@ export default {
   "BudgetWidgets.none": "Aucun budget pour {month}.",
   "BudgetWidgets.setLink": "Définir un budget",
   "BudgetWidgets.link": "Modifier les plafonds ou voir d'autres mois",
+  "BudgetWidgets.envelopeLink": "Affecter de l’argent ou voir d’autres mois",
   "AccountWidgets.title": "Combien avons-nous ?",
   "AccountWidgets.loading": "Chargement des soldes…",
   "AccountWidgets.error": "Impossible de charger les soldes.",
@@ -3088,6 +3246,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "Montant en devise du compte",
   "TransactionSpreadsheet.accountCurrency": "Devise du compte",
   "TransactionSpreadsheet.addedBy": "Ajouté par",
+  "TransactionSpreadsheet.entry": "ID de l’opération",
   "TransferSpreadsheet.date": "Date",
   "TransferSpreadsheet.fromAccount": "Compte de départ",
   "TransferSpreadsheet.sentAmount": "Montant envoyé",
@@ -3103,6 +3262,12 @@ export default {
   "GoalSpreadsheet.currency": "Devise",
   "GoalSpreadsheet.targetDate": "Date visée",
   "GoalSpreadsheet.reached": "Atteint",
+  "PositionSpreadsheet.account": "Compte",
+  "PositionSpreadsheet.ticker": "Ticker",
+  "PositionSpreadsheet.exchange": "Place de cotation",
+  "PositionSpreadsheet.quantity": "Quantité",
+  "PositionSpreadsheet.currency": "Devise",
+  "PositionSpreadsheet.averageCost": "Coût moyen",
   "GroupSpreadsheets.yes": "Oui",
   "GroupSpreadsheets.no": "Non",
   "NoteSpreadsheet.id": "ID",
@@ -3198,6 +3363,12 @@ export default {
   "BudgetsView.removed": "{name} n’a plus de plafond à partir de {month}.",
   "BudgetsView.assignedTitle": "Affecté à {name}",
   "BudgetsView.assigned": "{available} disponible, {ready} encore à affecter.",
+  "BudgetsView.assignedSame": {
+    "one": "{count} enveloppe a reçu le même montant qu’en {month}.",
+    "many": "{count} d’enveloppes ont reçu le même montant qu’en {month}.",
+    "other": "{count} enveloppes ont reçu le même montant qu’en {month}.",
+  },
+  "BudgetsView.assignedSameNone": "Chaque enveloppe avait déjà un montant. Rien n’a changé.",
   "BudgetMethod.section": "Budgets",
   "BudgetMethod.label": "Méthode de budget",
   "BudgetMethod.limits": "Plafonds mensuels",
@@ -3289,6 +3460,10 @@ export default {
     "Cette catégorie a été archivée ou supprimée, vous ne pouvez donc rien lui affecter.",
   "AssignDialog.failed": "Impossible d’affecter l’argent. Réessayez.",
   "AssignDialog.assign": "Affecter",
+  "AssignDialog.sameAs": "Comme en {month} ({amount})",
+  "Envelopes.assignSame": "Affecter comme en {month}",
+  "Envelopes.assignSameCommand": "Affecter comme le mois dernier",
+  "Envelopes.assignSameFailed": "Impossible d’affecter les montants du mois dernier. Réessayez.",
   "Envelopes.moveMoney": "Déplacer de l’argent",
   "Envelopes.moveOn": "Déplacer<hidden> de l’argent vers {name}</hidden>",
   "MoveDialog.from": "De",
@@ -3547,6 +3722,11 @@ export default {
   "Transactions.loading": "Chargement des opérations…",
   "Transactions.rowName": "{kind} de {amount} dans {category}, {date}",
   "Transactions.amountInCategory": "{amount} dans {category}",
+  "Transactions.splitCategory": {
+    "one": "{category} + {count} autre",
+    "many": "{category} + {count} autres",
+    "other": "{category} + {count} autres",
+  },
   "Transactions.convertedIn": "{amount} sur {account} · converti",
   "Transactions.amountIn": "{amount} sur {account}",
   "Transactions.convertLater": "Converti au retour de la connexion",
@@ -3648,6 +3828,16 @@ export default {
   "TransactionEditor.memoLabel": "Libellé",
   "TransactionEditor.tags": "Étiquettes",
   "TransactionEditor.memoCount": "{count} caractères sur {max}",
+  "TransactionEditor.split": "Répartir",
+  "TransactionEditor.splitTitle": "Répartir entre des catégories",
+  "TransactionEditor.partCategory": "Catégorie de la part {number}",
+  "TransactionEditor.partAmount": "Montant de la part {number}",
+  "TransactionEditor.partRemove": "Retirer la part {number}",
+  "TransactionEditor.partAdd": "Ajouter une part",
+  "TransactionEditor.unsplit": "Ne pas répartir",
+  "TransactionEditor.partsLeft": "Reste à répartir : {amount}",
+  "TransactionEditor.partsOver": "{amount} en trop",
+  "TransactionEditor.partDuplicate": "Cette catégorie est déjà dans une autre part.",
   "TransactionEditor.enterHint": "<key>{key}</key> ajoute l’opération",
   "TransactionEditor.cancel": "Annuler",
   "TransactionEditor.save": "Enregistrer l’opération",
@@ -3907,4 +4097,45 @@ export default {
   "GoalToasts.savedTitle": "Objectif enregistré",
   "GoalToasts.deletedTitle": "Objectif supprimé",
   "GoalToasts.deleted": "{name} a été supprimé.",
+  "Positions.title": "Positions",
+  "Positions.add": "Ajouter une position",
+  "Positions.loading": "Chargement des positions…",
+  "Positions.empty": "Aucune position pour le moment",
+  "Positions.emptyHint":
+    "Ajoutez ce que contient ce compte, avec un symbole, le nombre de parts et ce que vous avez payé.",
+  "Positions.readOnly":
+    "Vous pouvez consulter les positions. Seuls les éditeurs peuvent les modifier.",
+  "Positions.averageCost": "Coût moyen {price}",
+  "Positions.importCsv": "Importer depuis un CSV",
+  "Positions.priceOf": "Prix du {date}",
+  "Positions.priceOld": "Prix plus ancien",
+  "Positions.noPrice": "Pas encore de prix",
+  "Positions.tooLarge": "Trop grand pour être affiché",
+  "PositionEditor.title": "Position",
+  "PositionEditor.new": "Nouvelle position",
+  "PositionEditor.loading": "Chargement de la position…",
+  "PositionEditor.notFound": "Position introuvable",
+  "PositionEditor.notFoundHint":
+    "Elle a peut-être été supprimée, ou elle appartient à un autre compte.",
+  "PositionEditor.ticker": "Symbole",
+  "PositionEditor.exchange": "Place de cotation (facultatif)",
+  "PositionEditor.quantity": "Quantité",
+  "PositionEditor.averageCost": "Coût moyen par unité (facultatif)",
+  "PositionEditor.save": "Enregistrer",
+  "PositionEditor.saving": "Enregistrement…",
+  "PositionEditor.delete": "Supprimer la position",
+  "PositionEditor.deleteTitle": "Supprimer {name} ?",
+  "PositionEditor.deleteMessage":
+    "La position est retirée de ce compte. Cette action est irréversible.",
+  "PositionEditor.discard": "Vos modifications de cette position seront perdues.",
+  "PositionMessages.conflict":
+    "Quelqu'un d'autre a modifié cette position. Vous voyez maintenant sa version.",
+  "PositionMessages.offline": "Vous êtes hors ligne. Connectez-vous à internet et réessayez.",
+  "PositionMessages.load": "Impossible de charger les positions.",
+  "PositionMessages.save": "Impossible d'enregistrer la position. Réessayez.",
+  "PositionMessages.delete": "Impossible de supprimer la position. Réessayez.",
+  "PositionToasts.createdTitle": "Position ajoutée",
+  "PositionToasts.savedTitle": "Position enregistrée",
+  "PositionToasts.deletedTitle": "Position supprimée",
+  "PositionToasts.deleted": "{name} a été supprimée.",
 } satisfies Catalog

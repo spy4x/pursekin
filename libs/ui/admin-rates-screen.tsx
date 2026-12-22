@@ -240,6 +240,7 @@ function RatesBody(
         </FactCard>
       </section>
       <CoinPrices coins={snapshot.coins} today={snapshot.days[0]?.date ?? ``} />
+      <SecurityPrices securities={snapshot.securities} />
       <RatesByDay snapshot={snapshot} />
     </>
   )
@@ -247,8 +248,9 @@ function RatesBody(
 
 /**
  * CoinGecko's coin prices: each stored price with its day and fetch time, the coins accounts hold
- * that have no price, and the calls this month against the monthly limit, or a notice that coin
- * prices are off while no key is set. CoinGecko's terms ask for its credit next to its data.
+ * that have no price, and the calls this month against the monthly limit. While no key is set, a
+ * notice says coin prices are off, and it names the unpriced coins too, as a warning, so the
+ * missing key is said once. CoinGecko's terms ask for its credit next to its data.
  */
 function CoinPrices(
   { coins, today }: { coins: AdminRatesSnapshot["coins"]; today: string },
@@ -267,11 +269,21 @@ function CoinPrices(
     roundingMode: `trunc`,
   })
   const { prices, unpriced, calls } = coins
+  const named = unpriced.length > 0 && (
+    <span class="flex flex-col gap-1" data-e2e="admin-rates-coins-unpriced">
+      <span class="font-medium" translate={false}>{codes(t, unpriced)}</span>
+      <span>{t.t(`AdminRates.coinsUnpriced`)}</span>
+      {calls !== null && <span>{t.t(`AdminRates.coinsUnpricedHint`)}</span>}
+    </span>
+  )
   return (
     <FactCard title={t.t(`AdminRates.coinsTitle`)} dataE2E="admin-rates-coins">
       {calls === null && (
-        <Notice tone="info" title={t.t(`AdminRates.coinsOffTitle`)}>
-          {t.t(`AdminRates.coinsOffText`)}
+        <Notice tone={named ? `warning` : `info`} title={t.t(`AdminRates.coinsOffTitle`)}>
+          <span class="flex flex-col gap-2">
+            <span>{t.t(`AdminRates.coinsOffText`)}</span>
+            {named}
+          </span>
         </Notice>
       )}
       {prices.length > 0 && (
@@ -303,16 +315,10 @@ function CoinPrices(
           }))}
         />
       )}
-      {unpriced.length > 0
-        ? (
-          <Notice tone="warning">
-            <span class="flex flex-col gap-1" data-e2e="admin-rates-coins-unpriced">
-              <span class="font-medium" translate={false}>{codes(t, unpriced)}</span>
-              <span>{t.t(`AdminRates.coinsUnpriced`)}</span>
-            </span>
-          </Notice>
-        )
-        : prices.length === 0 && <p class="text-sm text-muted">{t.t(`AdminRates.coinsNone`)}</p>}
+      {calls !== null && named && <Notice tone="warning">{named}</Notice>}
+      {!named && prices.length === 0 && (
+        <p class="text-sm text-muted">{t.t(`AdminRates.coinsNone`)}</p>
+      )}
       {calls !== null && (
         <>
           <UsageMeter
@@ -343,6 +349,94 @@ function CoinPrices(
       >
         {t.t(`AdminRates.coinsCredit`)}
       </a>
+    </FactCard>
+  )
+}
+
+/**
+ * Twelve Data's security prices: when the job last asked it, the newest close stored, the calls
+ * this month against the monthly limit, and the holdings whose last call failed, or a notice that
+ * security prices are off while no key is set.
+ */
+function SecurityPrices(
+  { securities }: { securities: AdminRatesSnapshot["securities"] },
+): JSX.Element {
+  const t = useAdminText()
+  const dates = useRateDates()
+  const { lastAttemptAt, latestDate, failed, failedTotal, calls } = securities
+  return (
+    <FactCard title={t.t(`AdminRates.securitiesTitle`)} dataE2E="admin-rates-securities">
+      {calls === null && (
+        <Notice tone="info" title={t.t(`AdminRates.securitiesOffTitle`)}>
+          {t.t(`AdminRates.securitiesOffText`)}
+        </Notice>
+      )}
+      {lastAttemptAt === null
+        ? <p class="text-sm text-muted">{t.t(`AdminRates.securitiesNone`)}</p>
+        : (
+          <FactList
+            class="-my-3"
+            facts={[
+              { label: t.t(`AdminRates.securitiesLastCall`), value: dates.at(lastAttemptAt) },
+              {
+                label: t.t(`AdminRates.securitiesLatestClose`),
+                value: latestDate === null
+                  ? t.t(`AdminRates.securitiesNoClose`)
+                  : dates.long(latestDate),
+              },
+            ]}
+          />
+        )}
+      {failed.length > 0 && (
+        <Notice tone="warning">
+          <span class="flex flex-col gap-1" data-e2e="admin-rates-securities-failed">
+            <span>{t.t(`AdminRates.securitiesFailed`)}</span>
+            <ul class="flex flex-col gap-1">
+              {failed.map((holding) => (
+                <li
+                  key={`${holding.ticker}:${holding.exchange}`}
+                  class="flex flex-wrap items-baseline gap-x-2"
+                >
+                  <span class="font-medium" translate={false}>
+                    {holding.exchange === ``
+                      ? holding.ticker
+                      : `${holding.ticker} · ${holding.exchange}`}
+                  </span>
+                  <span class="text-xs">
+                    {dates.at(holding.failedAt)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {failedTotal > failed.length && (
+              <span>
+                {t.t(`AdminRates.securitiesFailedMore`, { count: failedTotal - failed.length })}
+              </span>
+            )}
+          </span>
+        </Notice>
+      )}
+      {calls !== null && (
+        <>
+          <UsageMeter
+            used={calls.used}
+            limit={calls.cap}
+            label={t.t(`AdminRates.securitiesCalls`)}
+            format={(amount) => new Intl.NumberFormat(t.language).format(amount)}
+          />
+          {calls.used >= calls.cap
+            ? (
+              <Notice tone="warning">
+                {t.t(`AdminRates.securitiesCapped`, { date: dates.long(calls.resetsOn) })}
+              </Notice>
+            )
+            : (
+              <p class="text-xs text-muted">
+                {t.t(`AdminRates.securitiesCallsHint`, { date: dates.long(calls.resetsOn) })}
+              </p>
+            )}
+        </>
+      )}
     </FactCard>
   )
 }

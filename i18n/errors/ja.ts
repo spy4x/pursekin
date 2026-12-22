@@ -12,6 +12,7 @@ export default {
   "Code.unauthorized": "続けるにはログインしてください。",
   "Field.after": "{rule}より後の日付を指定してください。",
   "Field.before": "{rule}より前の日付を指定してください。",
+  "Field.botCheck": "人間であることを確認してから、もう一度お試しください。",
   "Field.categorySlugTaken":
     "このアドレスは別のカテゴリーで使われています。別のものを選んでください。",
   "Field.channelAddress": "アドレスを入力してください。",
@@ -53,6 +54,13 @@ export default {
     "other": "メモに付けられるタグは{count}個までです。",
   },
   "Field.overviewRange": "開始は終了より前にし、期間は1年以内にしてください。",
+  "Field.partsCategory": "最初の内訳は、取引のカテゴリにしてください。",
+  "Field.partsCount": {
+    "other": "内訳は2〜{count}件にしてください。",
+  },
+  "Field.partsDuplicate": "1つの取引で同じカテゴリは1回しか使えません。",
+  "Field.partsStale": "内訳が取引と合わなくなりました。内訳を直すか、分割をやめてください。",
+  "Field.partsSum": "内訳の合計を取引の金額に合わせてください。",
   "Field.pattern": "形式が正しくありません。",
   "Field.predicate": "正しくありません。",
   "Field.priceTooHigh": "もっと低い価格を入力してください。",
@@ -105,6 +113,8 @@ export default {
   "Reason.ATTACHMENT_NOT_FOUND": "このファイルはもう存在しません。",
   "Reason.AUTH_REQUIRED": "セッションが終了しました。もう一度ログインしてください。",
   "Reason.BILLING_DISABLED": "請求機能はオフになっています。",
+  "Reason.BOT_CHECK_UNAVAILABLE":
+    "現在このリクエストを確認できません。1分後にもう一度お試しください。",
   "Reason.CATEGORY_NOT_EMPTY":
     "このカテゴリーにはまだアイテムがあります。先に移動または削除してください。",
   "Reason.CATEGORY_NOT_FOUND": "このカテゴリーはもう存在しません。別のものを選んでください。",
@@ -115,8 +125,7 @@ export default {
     "暗号資産の口座には暗号資産だけを、暗号資産は暗号資産の口座にだけ入れられます。口座の種類に合う通貨を選んでください。",
   "Reason.DEMO_ADMIN_ELSEWHERE":
     "これはデモ用の管理者アカウントです。管理画面からログインしてください。",
-  "Reason.DEMO_REFUSED":
-    "公開デモでは使えません。実際のWebサイトが変わったり、実在の人にメールが届いたりするためです。",
+  "Reason.DEMO_REFUSED": "公開デモの管理者アカウントではこの操作はできません。",
   "Reason.FILE_CONTENT": "ファイルの中身が種類と一致しません。",
   "Reason.FILE_MISSING": "ファイルが届きませんでした。ファイルを選んで、もう一度お試しください。",
   "Reason.FILE_TOO_LARGE": "ファイルが大きすぎます。",
@@ -131,6 +140,7 @@ export default {
   "Reason.IDEMPOTENCY_KEY_REUSED":
     "送信中に問題が発生しました。ページを再読み込みして、もう一度お試しください。",
   "Reason.ID_ALREADY_EXISTS": "すでに存在します。ページを再読み込みして、もう一度お試しください。",
+  "Reason.IMPORT_BUSY": "このインポートはまだ処理中です。少し待ってから、もう一度お試しください。",
   "Reason.IMPORT_REFUSED": "このファイルはインポートできません。何も変更されていません。",
   "Reason.INTERNAL_ERROR": "サーバー側で問題が発生しました。もう一度お試しください。",
   "Reason.INVALID_CURSOR": "リストが変更されました。ページを再読み込みしてください。",
@@ -183,9 +193,18 @@ export default {
   "Reason.POST_NOT_FOUND": "この記事はもう存在しません。",
   "Reason.REVISION_NOT_FOUND": "この以前の版はもう存在しません。",
   "Reason.PROVIDER_ERROR": "決済サービスから応答がありませんでした。もう一度お試しください。",
+  "Reason.AI_UNAVAILABLE": "このサーバーにはAIプロバイダーがないため、購入内容を読み取れません。",
+  "Reason.AI_OFF": "世帯のAIがオフになっています。管理者かオーナーが世帯の設定でオンにできます。",
+  "Reason.HOUSEHOLD_LIMIT":
+    "世帯の今月の購入読み取り回数を使い切りました。来月、もう一度お試しください。",
+  "Reason.SERVER_LIMIT":
+    "このサーバーの今月の購入読み取り回数を使い切りました。来月、もう一度お試しください。",
+  "Reason.PROVIDER_FAILED":
+    "AIプロバイダーから応答がありませんでした。この読み取りも今月の上限に数えられます。もう一度お試しください。",
   "Reason.REQUEST_ORIGIN_INVALID":
     "このリクエストの送信元を確認できませんでした。ページを再読み込みして、もう一度お試しください。",
   "Reason.ROLE_INSUFFICIENT": "このグループでのロールでは、この操作はできません。",
+  "Reason.ROLE_TOO_HIGH": "トークンのロールを自分のロールより高くすることはできません。",
   "Reason.SAME_GROUP": "すでにそのグループにあります。",
   "Reason.SEARCH_RATE_LIMITED": "検索回数が多すぎます。1分ほど待ってから、もう一度お試しください。",
   "Reason.SEAT_PRICE_NOT_ACCEPTED":
@@ -224,6 +243,10 @@ export default {
   "Reason.USER_NOT_ACTIVE": "このアカウントは有効ではありません。",
   "Reason.VERSION_CONFLICT":
     "ほかの人がこの内容を変更しました。再読み込みすると変更内容を確認できます。",
+  "Reason.VIDEO_ALREADY_SENT": "すでにチャンネルがこの動画を送信したため、取り下げできません。",
+  "Reason.VIDEO_CUT_CHANGED":
+    "この版を見た後に新しい版が届きました。新しい版を見てから承認してください。",
+  "Reason.VIDEO_NOT_APPROVED": "この動画は下書きなので、取り下げる承認がありません。",
   "Reason.VIDEO_NOT_DRAFT":
     "この動画は承認済みか公開済みです。テキストを変えるには新しい版をアップロードしてください。",
   "Reason.VIDEO_NOT_FOUND":
@@ -298,6 +321,11 @@ export default {
   "Reason.GOAL_LIMIT_REACHED":
     "この世帯にはこれ以上目標を追加できません。先に1つ削除してください。",
   "Reason.GOAL_NOT_FOUND": "この目標はもう存在しません。",
+  "Reason.POSITION_ACCOUNT_INVALID": "ポジションは有効な投資口座にのみ保有できます。",
+  "Reason.POSITION_DUPLICATE": "この口座はすでにこの取引所の同じ銘柄コードを保有しています。",
+  "Reason.POSITION_LIMIT_REACHED":
+    "この口座にはこれ以上ポジションを追加できません。先にひとつ削除してください。",
+  "Reason.POSITION_NOT_FOUND": "このポジションはもう存在しません。",
   "Reason.BUDGET_UNDER_CHILDREN": "この上限は、サブカテゴリーの上限の合計を下回っています。",
   "Reason.CATEGORY_ARCHIVED":
     "このカテゴリーはアーカイブ済みです。予算を設定するには、アーカイブを解除してください。",

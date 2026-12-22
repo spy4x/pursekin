@@ -1,8 +1,10 @@
 import type { CategoryKind } from "@domain/categories"
 import { assertRoomFor } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
+import { allocate } from "@spy4x/platform/universal/money"
 import {
   assertEntryReferences,
+  checkEntryParts,
   deriveAmounts,
   type EntryRateLookup,
   type Ledger,
@@ -15,10 +17,12 @@ import {
   type TransactionCreateInput,
   type TransactionDeleteInput,
   TransactionError,
+  type TransactionFields,
   type TransactionKind,
   type TransactionListFilters,
   type TransactionListPage,
   type TransactionListResult,
+  type TransactionPart,
   type TransactionRepository,
   type TransactionRestoreInput,
   type TransactionUpdateInput,
@@ -69,7 +73,8 @@ export class MemoryTransactionRepository implements TransactionRepository {
         entry.groupId === groupId && entry.deletedAt === null &&
         (from === undefined || entry.date >= from) && (to === undefined || entry.date <= to) &&
         (accountId === undefined || entry.accountId === accountId) &&
-        (categoryId === undefined || entry.categoryId === categoryId) &&
+        (categoryId === undefined || entry.categoryId === categoryId ||
+          entry.parts.some((part) => part.categoryId === categoryId)) &&
         (kind === undefined || entry.kind === kind) &&
         (!after || entry.date < after.date || (entry.date === after.date && entry.id < after.id))
       )
@@ -152,6 +157,7 @@ export class MemoryTransactionRepository implements TransactionRepository {
         GroupRole.EDITOR,
       )
     }
+    const parts = await this.#parts(input, [], amounts)
     const entry: Transaction = {
       id: input.id,
       groupId: input.groupId,
@@ -164,6 +170,7 @@ export class MemoryTransactionRepository implements TransactionRepository {
       date: input.date,
       // The fake holds no tags, so it keeps every id it is given, in id order.
       tagIds: [...input.tagIds ?? []].sort(),
+      parts,
       version: 1,
       changeSequence: String(this.#sequence++),
       createdByUserId: actorId,
@@ -188,6 +195,7 @@ export class MemoryTransactionRepository implements TransactionRepository {
       this.references.rates,
       input.convert ?? true,
     )
+    const parts = await this.#parts(input, current.parts, amounts)
     return this.#write({
       ...current,
       accountId: input.accountId,
@@ -198,6 +206,7 @@ export class MemoryTransactionRepository implements TransactionRepository {
       memo: input.memo,
       date: input.date,
       tagIds: input.tagIds === undefined ? current.tagIds : [...input.tagIds].sort(),
+      parts,
       updatedByUserId: actorId,
     })
   }
@@ -259,16 +268,22 @@ export class MemoryTransactionRepository implements TransactionRepository {
         entry.groupId === groupId && entry.deletedAt === null && entry.date >= from &&
         entry.date <= to
       )
-      .map((entry) =>
-        entry.currency === currency
-          ? { categoryId: entry.categoryId, currency, date: entry.date, amount: entry.amount }
-          : {
-            categoryId: entry.categoryId,
-            currency: this.references.accounts.get(entry.accountId)!.currency,
-            date: entry.date,
-            amount: entry.accountAmount,
-          }
-      )
+      .flatMap((entry) => {
+        const own = entry.currency === currency
+        const row = {
+          currency: own ? currency : this.references.accounts.get(entry.accountId)!.currency,
+          date: entry.date,
+        }
+        const amountOf = (of: { amount: number; accountAmount: number }) =>
+          own ? of.amount : of.accountAmount
+        return entry.parts.length > 0
+          ? entry.parts.map((part) => ({
+            ...row,
+            categoryId: part.categoryId,
+            amount: amountOf(part),
+          }))
+          : [{ ...row, categoryId: entry.categoryId, amount: amountOf(entry) }]
+      })
     const categories = [...this.references.categories]
       .filter(([, category]) => category.groupId === groupId)
       .map(([id, category]) => ({ id, kind: category.kind, parentId: category.parentId ?? null }))
@@ -298,6 +313,29 @@ export class MemoryTransactionRepository implements TransactionRepository {
         : null,
       category: category && category.groupId === input.groupId ? { kind: category.kind } : null,
     }
+  }
+
+  /** The parts to store, checked as Postgres does ({@link checkEntryParts}) and signed and shared. */
+  async #parts(
+    input: TransactionFields & { groupId: string },
+    stored: readonly TransactionPart[],
+    amounts: { amount: number; accountAmount: number },
+  ): Promise<TransactionPart[]> {
+    const parts = await checkEntryParts(input, stored, (ids) =>
+      Promise.resolve(
+        new Map(
+          ids.flatMap((id) => {
+            const category = this.references.categories.get(id)
+            return category?.groupId === input.groupId ? [[id, category.kind] as const] : []
+          }),
+        ),
+      ))
+    const shares = parts.length ? allocate(amounts.accountAmount, parts.map((p) => p.amount)) : []
+    return parts.map((part, index) => ({
+      categoryId: part.categoryId,
+      amount: Math.sign(amounts.amount) * part.amount,
+      accountAmount: shares[index],
+    }))
   }
 
   #write(entry: Transaction): Transaction {

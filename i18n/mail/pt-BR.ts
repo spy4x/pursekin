@@ -159,6 +159,7 @@ export default {
   "StarterCategory.salary": "Salário",
   "StarterCategory.interest": "Juros",
   "StarterCategory.otherIncome": "Outras receitas",
+  "SubscriberIssue.inShort": "Em resumo",
   "WeeklyDigestMail.subject": "Sua semana nos seus grupos",
   "WeeklyDigestMail.intro":
     "Veja o que outras pessoas fizeram nos seus grupos em {host} desde o seu último resumo.",
@@ -187,4 +188,20 @@ export default {
   "WeeklyDigestMail.why":
     "Você está recebendo este e-mail porque ativou o resumo semanal. Dá para desativar com um clique:",
   "WeeklyDigestMail.unsubscribe": "Desativar o resumo semanal",
+  "BillReminderMail.subjectToday": "{title} vence hoje",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} vence em {count} dia",
+    "many": "{title} vence em {count} dias",
+    "other": "{title} vence em {count} dias",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}, vence hoje em “{group}”.",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, vence em {count} dia em “{group}”.",
+    "many": "<strong>{title}</strong>, {amount}, vence em {count} dias em “{group}”.",
+    "other": "<strong>{title}</strong>, {amount}, vence em {count} dias em “{group}”.",
+  },
+  "BillReminderMail.open": "Abrir os lançamentos recorrentes",
+  "BillReminderMail.why":
+    "Você está recebendo este e-mail porque ativou os lembretes de contas por e-mail. Dá para desativar em todos os seus grupos com um clique; os lembretes no app continuam ativos:",
+  "BillReminderMail.unsubscribe": "Desativar os lembretes de contas por e-mail",
 } satisfies Catalog

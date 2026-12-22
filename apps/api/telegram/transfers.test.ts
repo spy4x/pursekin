@@ -310,6 +310,8 @@ function transferBot(options: Options = {}) {
         currency: `USD`,
         rateDate: null,
         coinPriceDate: null,
+        priceDate: null,
+        positionsLeftOut: 0,
         leftOut: [],
         tooLarge: false,
         assets: 0,

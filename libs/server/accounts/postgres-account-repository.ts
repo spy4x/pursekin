@@ -30,6 +30,7 @@ import type { AuditDetails, GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
 import { amountDecimals } from "@domain/money"
 import { accountBalance } from "./account-balance.ts"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the two BIGINT columns come as decimal text. */
 interface AccountRow extends postgres.Row, Omit<Account, "startingBalance"> {
@@ -98,7 +99,12 @@ async function assertWriterNow(
  * entry or a transfer names, live or in the trash, is archived rather than deleted.
  */
 export class PostgresAccountRepository implements AccountRepository {
-  constructor(private readonly sql: postgres.Sql) {}
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+    this.sql = asPool(sql)
+  }
 
   async list(groupId: string, deleted = false, on?: string): Promise<ListedAccount[]> {
     const rows = await this.sql<ListedAccountRow[]>`
@@ -153,7 +159,7 @@ export class PostgresAccountRepository implements AccountRepository {
             created_by_user_id, updated_by_user_id, value_set_on
           ) VALUES (
             ${input.id}, ${input.groupId}, ${input.name}, ${input.kind}, ${input.currency},
-            ${input.startingBalance}, ${transaction.array(input.aliases ?? [])}::text[], 1,
+            ${input.startingBalance}, ${input.aliases ?? []}::text[], 1,
             ${actorId}, ${actorId},
             ${
           // An asset's or a liability's starting balance is what it is worth on the day it is added.
@@ -589,7 +595,7 @@ function toListedAccount(row: ListedAccountRow): ListedAccount {
 const VALUED_KINDS = ACCOUNT_KINDS.filter(isValuedKind)
 
 /** Today in the household's time zone, as a `date` expression: the day a value is set on. */
-function householdToday(sql: postgres.Sql, groupId: string) {
+function householdToday(sql: postgres.Sql | postgres.TransactionSql, groupId: string) {
   return sql`(
     SELECT (CURRENT_TIMESTAMP AT TIME ZONE groups.time_zone)::date FROM groups
     WHERE groups.id = ${groupId}
@@ -601,13 +607,13 @@ function householdToday(sql: postgres.Sql, groupId: string) {
  * a liability stays one, and today when the account becomes one, since its balance is then what it
  * is worth. Reads `previous.kind`, the kind before the update.
  */
-function valueSetOnAfter(sql: postgres.Sql, input: AccountUpdateInput) {
+function valueSetOnAfter(sql: postgres.Sql | postgres.TransactionSql, input: AccountUpdateInput) {
   if (!isValuedKind(input.kind)) return null
   return sql`CASE WHEN previous.kind IN ${sql(VALUED_KINDS)} THEN accounts.value_set_on
     ELSE ${householdToday(sql, input.groupId)} END`
 }
 
 /** The new aliases of an update, or the stored ones when the command carried none. */
-function aliasesOrKept(sql: postgres.Sql, aliases: string[] | undefined) {
-  return aliases === undefined ? sql`aliases` : sql`${sql.array(aliases)}::text[]`
+function aliasesOrKept(sql: postgres.Sql | postgres.TransactionSql, aliases: string[] | undefined) {
+  return aliases === undefined ? sql`aliases` : sql`${aliases}::text[]`
 }

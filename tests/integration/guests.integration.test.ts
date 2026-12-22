@@ -18,6 +18,7 @@ import {
   GuestReminderKind,
   type GuestSwitchResponse,
 } from "@domain/identity"
+import { BOT_CHECK_OFF } from "../../apps/api/_testing/bot-check.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
 import { createSignIn, type SignIn } from "../../apps/api/services/sign-in.ts"
 import { createGuestRoute } from "../../apps/api/routes/auth-guest.ts"
@@ -45,7 +46,7 @@ import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
  * user id, the switch when the address belongs to another account, the limits, the reminders, the
  * deletion and the nightly clean-up with a clock the test sets.
  *
- * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md). It fails when
+ * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (`test:integration:throwaway`). It fails when
  * they are missing rather than skipping.
  */
 
@@ -176,6 +177,7 @@ async function withFixture(
       createAuthRoute({
         signIn,
         emit: () => {},
+        botCheck: BOT_CHECK_OFF,
         mutationGuards,
         rateLimits,
         totpFailures: openLockout,
@@ -466,6 +468,10 @@ Deno.test("switch and move signs in to the other account with the guest's groups
     const [group] = await fixture.sql<{ id: string }[]>`
       SELECT id FROM groups WHERE owner_user_id = ${userId}
     `
+    await fixture.sql`
+      INSERT INTO bill_reminder_settings (group_id, user_id, days_before)
+      VALUES (${group.id}, ${userId}, 3)
+    `
     await keepByEmail(fixture, browser, "ada@example.com")
     const switched = await browser.call("POST", "/auth/guest/switch", {
       choice: "move",
@@ -475,6 +481,11 @@ Deno.test("switch and move signs in to the other account with the guest's groups
 
     const me = await browser.call("GET", "/auth/me")
     expect(me).toMatchObject({ status: 200, body: { id: otherId } })
+    const reminders = await fixture.sql<{ userId: number; daysBefore: number }[]>`
+      SELECT user_id AS "userId", days_before AS "daysBefore" FROM bill_reminder_settings
+      WHERE group_id = ${group.id}
+    `
+    expect(reminders).toEqual([{ userId: otherId, daysBefore: 3 }])
     const [moved] = await fixture.sql<{ ownerUserId: number }[]>`
       SELECT owner_user_id AS "ownerUserId" FROM groups WHERE id = ${group.id}
     `

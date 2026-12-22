@@ -34,6 +34,7 @@ import {
   type PdfRefusalCode,
 } from "@spy4x/bank-statements/pdf"
 import {
+  CSV_DELIMITERS,
   type CsvDelimiter,
   decodeTextFile,
   parseCsv,
@@ -86,6 +87,10 @@ export const COLUMN_OPTIONS = {
   "decimalMark?": `'.' | ','`,
   /** The 1-based line of the header, when it is not the asked one; at most 99,999. */
   "headerLine?": /^[1-9][0-9]{0,4}$/,
+  /** The field delimiter, when it is not the asked layout's; the AI read sets it. */
+  "delimiter?": type.enumerated(...CSV_DELIMITERS),
+  /** The digit grouping of the amounts, `''` for none, when not detected; the AI read sets it. */
+  "group?": type.enumerated(``, `,`, `.`, ` `, `'`),
   /** `ai` when the columns came from the AI read (`statement.aiSend`), not from the person. */
   "learnedBy?": `'ai'`,
 } as const
@@ -105,6 +110,8 @@ export const COLUMN_KEYS = [
   `balanceColumn`,
   `decimalMark`,
   `headerLine`,
+  `delimiter`,
+  `group`,
   `learnedBy`,
 ] as const
 
@@ -122,6 +129,10 @@ export interface ColumnMapping {
   decimalMark?: `.` | `,`
   /** The 1-based line of the header; the asked layout's when left out. */
   headerLine?: number
+  /** The field delimiter; the asked layout's when left out. */
+  delimiter?: CsvDelimiter
+  /** The digit grouping of the amounts, `''` for none; detected from the rows when left out. */
+  group?: StatementProfile[`numberFormat`][`group`]
   /** The columns came from the AI read; the saved format says so. */
   learnedByAi?: true
 }
@@ -245,13 +256,16 @@ export interface CsvLayout {
 /**
  * The layout of a CSV file, read from its first {@link SAMPLE_BYTES}: the delimiter and header
  * line `guessProfile` finds, or the sniffed delimiter and line 1 when it finds no profile, and
- * that guess; the header on `line` instead when given. `null` when the sample is no CSV
- * `parseCsv` reads, or has no `line`.
+ * that guess; the header on `line` instead when given, and the given `delimiter` over both.
+ * Without a profile the delimiter is sniffed from the header line on, so the lines above it (a
+ * title, an account block) never outvote the table. `null` when the sample is no CSV `parseCsv`
+ * reads, or has no `line`.
  */
 function csvLayout(
   bytes: Uint8Array,
   currency: string,
   line?: number,
+  given?: CsvDelimiter,
 ): { layout: CsvLayout; guess: StatementProfile | null } | null {
   const decoded = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES))
   // A sample cut inside a line ends at the last whole one.
@@ -259,9 +273,10 @@ function csvLayout(
     ? decoded.text.slice(0, decoded.text.lastIndexOf(`\n`) + 1)
     : decoded.text
   const guess = guessProfile(text, currency)
-  const delimiter = guess?.delimiter ?? sniffCsv(text).delimiter
   const headerLine = line ?? guess?.headerLine ?? 1
-  const parsed = parseCsv(text.split(`\n`).slice(headerLine - 1).join(`\n`), { delimiter })
+  const table = text.split(`\n`).slice(headerLine - 1).join(`\n`)
+  const delimiter = given ?? guess?.delimiter ?? sniffCsv(table).delimiter
+  const parsed = parseCsv(table, { delimiter })
   if (!parsed.ok || parsed.value.length === 0) return null
   const [header, ...rows] = parsed.value
   return { layout: { header, rows, delimiter, headerLine, encoding: decoded.encoding }, guess }
@@ -332,7 +347,8 @@ async function csvProfile(
 
 /**
  * The layout an answer reads: the asked `layout`, or the sample read again with the header on the
- * answer's line. Refused in words when the file has no such line or a chosen column is past it.
+ * answer's line and the answer's delimiter. Refused in words when the file has no such line or a
+ * chosen column is past it.
  */
 function answeredLayout(
   bytes: Uint8Array,
@@ -341,7 +357,9 @@ function answeredLayout(
   currency: string,
 ): Result<CsvLayout, string> {
   const line = columns.headerLine ?? layout.headerLine
-  const chosen = line === layout.headerLine ? layout : csvLayout(bytes, currency, line)?.layout
+  const same = line === layout.headerLine && (columns.delimiter ?? layout.delimiter) ===
+      layout.delimiter
+  const chosen = same ? layout : csvLayout(bytes, currency, line, columns.delimiter)?.layout
   if (!chosen) return err(`The chosen header line is past the end of the file.`)
   if (columnsOf(columns).some((column) => column >= chosen.header.length)) {
     return err(`A chosen column is past the end of the chosen header line.`)
@@ -411,13 +429,16 @@ export function answerOf(guess: StatementProfile, headerKey: string): Record<str
   for (const [key, column] of optional) if (column !== undefined) answer[key] = String(column)
   answer.decimalMark = guess.numberFormat.decimal
   answer.headerLine = String(guess.headerLine)
+  answer.delimiter = guess.delimiter
+  answer.group = guess.numberFormat.group
   return answer
 }
 
 /**
  * The statement profile of a column choice for a CSV of `layout`, in `currency`: the amounts'
- * number format is the first `detectNumberFormat` finds in the sample's amount and balance cells
- * with the chosen decimal mark, else that mark with no grouping.
+ * number format is the chosen decimal mark with the chosen group when the choice names one, else
+ * the first `detectNumberFormat` finds in the sample's amount and balance cells with that mark,
+ * else that mark with no grouping.
  */
 export function statementFormat(
   columns: ColumnMapping,
@@ -431,8 +452,9 @@ export function statementFormat(
     ...(columns.balance === undefined ? [] : [columns.balance]),
   ]
   const cells = numeric.flatMap((column) => layout.rows.map((row) => row[column] ?? ``))
-  const numberFormat =
-    detectNumberFormat(cells).find((format) =>
+  const numberFormat = columns.group !== undefined
+    ? { decimal: columns.decimalMark ?? `.`, group: columns.group }
+    : detectNumberFormat(cells).find((format) =>
       columns.decimalMark === undefined || format.decimal === columns.decimalMark
     ) ?? { decimal: columns.decimalMark ?? `.`, group: `` }
   const profile: StatementProfile = {
@@ -495,7 +517,12 @@ export function columnMapping(parsed: typeof columnAnswer.infer): ColumnMapping 
   if (parsed.balanceColumn !== undefined) columns.balance = Number(parsed.balanceColumn)
   if (parsed.decimalMark !== undefined) columns.decimalMark = parsed.decimalMark
   if (parsed.headerLine !== undefined) columns.headerLine = Number(parsed.headerLine)
+  if (parsed.delimiter !== undefined) columns.delimiter = parsed.delimiter
+  if (parsed.group !== undefined) columns.group = parsed.group
   if (parsed.learnedBy === `ai`) columns.learnedByAi = true
+  if (columns.group !== undefined && columns.group === (columns.decimalMark ?? `.`)) {
+    throw new ImportError(`INVALID_REQUEST`, `The digit group cannot be the decimal mark`)
+  }
   const named = columnsOf(columns)
   if (new Set(named).size !== named.length) {
     throw new ImportError(`INVALID_REQUEST`, `Each column can be chosen once`)
@@ -506,9 +533,9 @@ export function columnMapping(parsed: typeof columnAnswer.infer): ColumnMapping 
 /**
  * Refuses a column choice no import of the household asks for: one in `NEEDS_INPUT` for
  * {@link MAP_COLUMNS} with the same header key. Every column must lie within its header, unless
- * the choice names another header line: the read checks that line, as {@link answeredLayout}
- * does. The options context names no import, so the header key finds it; another household's
- * never counts.
+ * the choice names another header line or a delimiter, which the question does not carry: the
+ * read checks them, as {@link answeredLayout} does. The options context names no import, so the
+ * header key finds it; another household's never counts.
  */
 export async function assertColumnsAsked(
   tx: postgres.TransactionSql,
@@ -528,7 +555,10 @@ export async function assertColumnsAsked(
     throw new ImportError(`INVALID_REQUEST`, `No statement of the household asks for these columns`)
   }
   const otherLine = columns.headerLine !== undefined && String(columns.headerLine) !== asked.line
-  if (!otherLine && columnsOf(columns).some((column) => column >= asked.width)) {
+  if (
+    !otherLine && columns.delimiter === undefined &&
+    columnsOf(columns).some((column) => column >= asked.width)
+  ) {
     throw new ImportError(`INVALID_REQUEST`, `A chosen column is not in the file`)
   }
 }

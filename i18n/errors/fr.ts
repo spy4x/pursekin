@@ -12,6 +12,7 @@ export default {
   "Code.unauthorized": "Connectez-vous pour continuer.",
   "Field.after": "Choisissez une date après {rule}.",
   "Field.before": "Choisissez une date avant {rule}.",
+  "Field.botCheck": "Confirmez que vous êtes une personne, puis réessayez.",
   "Field.categorySlugTaken":
     "Une autre catégorie utilise déjà cette adresse. Choisissez-en une autre.",
   "Field.channelAddress": "Ajoutez une adresse.",
@@ -63,6 +64,16 @@ export default {
     "other": "Une note peut avoir jusqu’à {count} étiquettes.",
   },
   "Field.overviewRange": "Choisissez un début antérieur à la fin, avec au plus un an d’écart.",
+  "Field.partsCategory": "La première part doit être la catégorie de l’opération.",
+  "Field.partsCount": {
+    "one": "Une répartition compte de 2 à {count} part.",
+    "many": "Une répartition compte de 2 à {count} parts.",
+    "other": "Une répartition compte de 2 à {count} parts.",
+  },
+  "Field.partsDuplicate": "Chaque catégorie ne peut servir qu’une fois dans une répartition.",
+  "Field.partsStale":
+    "La répartition ne correspond plus à l’opération. Modifiez les parts ou supprimez la répartition.",
+  "Field.partsSum": "Les parts doivent totaliser le montant de l’opération.",
   "Field.pattern": "Le format n’est pas correct.",
   "Field.predicate": "Cette valeur n’est pas valide.",
   "Field.priceTooHigh": "Saisissez un prix plus bas.",
@@ -87,7 +98,7 @@ export default {
   "Field.weightBothEnds": "Indiquez les deux bornes du poids, ou aucune.",
   "Field.weightWholeNumbers": "Indiquez le poids en nombres entiers.",
   "Field.withinYears": {
-    "one": "Choisissez un moment dans l’année qui vient.",
+    "one": "Choisissez un moment d’ici {count} an.",
     "many": "Choisissez un moment dans les {count} prochaines années.",
     "other": "Choisissez un moment dans les {count} prochaines années.",
   },
@@ -123,6 +134,8 @@ export default {
   "Reason.ATTACHMENT_NOT_FOUND": "Ce fichier n’existe plus.",
   "Reason.AUTH_REQUIRED": "Votre session a expiré. Reconnectez-vous.",
   "Reason.BILLING_DISABLED": "La facturation est désactivée.",
+  "Reason.BOT_CHECK_UNAVAILABLE":
+    "Nous ne pouvons pas vérifier cette demande pour le moment. Réessayez dans une minute.",
   "Reason.CATEGORY_NOT_EMPTY":
     "Cette catégorie contient encore des articles. Déplacez-les ou supprimez-les d’abord.",
   "Reason.CATEGORY_NOT_FOUND": "Cette catégorie n’existe plus. Choisissez-en une autre.",
@@ -133,8 +146,7 @@ export default {
     "Un compte crypto contient une cryptomonnaie, et seul un compte crypto le peut. Choisissez une devise adaptée au type de compte.",
   "Reason.DEMO_ADMIN_ELSEWHERE":
     "C’est le compte administrateur de la démo. Connectez-vous plutôt avec lui dans le panneau d’administration.",
-  "Reason.DEMO_REFUSED":
-    "Indisponible dans la démo publique : cette action modifierait le vrai site web ou enverrait des e-mails à de vraies personnes.",
+  "Reason.DEMO_REFUSED": "Le compte administrateur de la démo publique ne peut pas faire ça.",
   "Reason.FILE_CONTENT": "Le contenu de ce fichier ne correspond pas à son type.",
   "Reason.FILE_MISSING": "Aucun fichier n’est arrivé. Choisissez un fichier et réessayez.",
   "Reason.FILE_TOO_LARGE": "Ce fichier est trop volumineux.",
@@ -150,6 +162,8 @@ export default {
   "Reason.IDEMPOTENCY_KEY_REUSED":
     "Un problème est survenu lors de l’envoi. Rechargez la page et réessayez.",
   "Reason.ID_ALREADY_EXISTS": "Cet élément existe déjà. Rechargez la page et réessayez.",
+  "Reason.IMPORT_BUSY":
+    "Cette importation est encore en cours de traitement. Réessayez dans un instant.",
   "Reason.IMPORT_REFUSED": "Impossible d’importer ce fichier. Rien n’a été modifié.",
   "Reason.INTERNAL_ERROR": "Un problème est survenu de notre côté. Réessayez.",
   "Reason.INVALID_CURSOR": "La liste a changé. Rechargez la page.",
@@ -203,9 +217,19 @@ export default {
   "Reason.POST_NOT_FOUND": "Cet article de blog n’existe plus.",
   "Reason.REVISION_NOT_FOUND": "Cette version précédente n’existe plus.",
   "Reason.PROVIDER_ERROR": "Le prestataire de paiement n’a pas répondu. Réessayez.",
+  "Reason.AI_UNAVAILABLE": "Ce serveur n’a pas de fournisseur d’IA : il ne peut pas lire un achat.",
+  "Reason.AI_OFF":
+    "L’IA est désactivée pour votre foyer. Un administrateur ou le propriétaire peut l’activer dans les paramètres du foyer.",
+  "Reason.HOUSEHOLD_LIMIT":
+    "Votre foyer a utilisé toutes ses lectures d’achats de ce mois. Réessayez le mois prochain.",
+  "Reason.SERVER_LIMIT":
+    "Ce serveur a utilisé toutes ses lectures d’achats de ce mois. Réessayez le mois prochain.",
+  "Reason.PROVIDER_FAILED":
+    "Le fournisseur d’IA n’a pas répondu. La lecture compte quand même dans la limite de ce mois. Réessayez.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "Impossible de vérifier l’origine de cette requête. Rechargez la page et réessayez.",
   "Reason.ROLE_INSUFFICIENT": "Votre rôle dans ce groupe ne le permet pas.",
+  "Reason.ROLE_TOO_HIGH": "Le rôle d’un jeton ne peut pas dépasser le vôtre.",
   "Reason.SAME_GROUP": "C’est déjà dans ce groupe.",
   "Reason.SEARCH_RATE_LIMITED": "Trop de recherches. Patientez une minute et réessayez.",
   "Reason.SEAT_PRICE_NOT_ACCEPTED":
@@ -244,6 +268,12 @@ export default {
   "Reason.USER_NOT_ACTIVE": "Ce compte utilisateur n’est pas actif.",
   "Reason.VERSION_CONFLICT":
     "Quelqu’un d’autre a modifié cet élément. Rechargez pour voir ses modifications.",
+  "Reason.VIDEO_ALREADY_SENT":
+    "Un canal a déjà envoyé cette vidéo, elle ne peut donc plus être retirée.",
+  "Reason.VIDEO_CUT_CHANGED":
+    "Une nouvelle version est arrivée depuis que vous avez regardé celle-ci. Regardez la nouvelle, puis approuvez-la.",
+  "Reason.VIDEO_NOT_APPROVED":
+    "Cette vidéo est un brouillon, il n’y a donc pas d’approbation à retirer.",
   "Reason.VIDEO_NOT_DRAFT":
     "Cette vidéo est approuvée ou publiée. Envoyez une nouvelle version pour modifier son texte.",
   "Reason.VIDEO_NOT_FOUND":
@@ -328,6 +358,12 @@ export default {
   "Reason.GOAL_LIMIT_REACHED":
     "Ce foyer ne peut pas avoir plus d’objectifs. Supprimez-en un d’abord.",
   "Reason.GOAL_NOT_FOUND": "Cet objectif n’existe plus.",
+  "Reason.POSITION_ACCOUNT_INVALID":
+    "Une position ne peut être détenue que dans un compte d’investissement actif.",
+  "Reason.POSITION_DUPLICATE": "Ce compte détient déjà ce symbole sur cette place de marché.",
+  "Reason.POSITION_LIMIT_REACHED":
+    "Ce compte ne peut pas contenir plus de positions. Supprimez-en une d’abord.",
+  "Reason.POSITION_NOT_FOUND": "Cette position n’existe plus.",
   "Reason.BUDGET_UNDER_CHILDREN":
     "Ce plafond est inférieur à la somme des plafonds de ses sous-catégories.",
   "Reason.CATEGORY_ARCHIVED": "Cette catégorie est archivée. Désarchivez-la pour fixer un budget.",

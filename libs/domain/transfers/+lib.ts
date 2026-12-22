@@ -51,6 +51,7 @@ export type TransferErrorCode =
   | "ACCOUNT_NOT_FOUND"
   | "GROUP_NOT_FOUND"
   | "ID_ALREADY_EXISTS"
+  | "INVALID_CURSOR"
   | "INVALID_REQUEST"
   | "NO_RATE"
   | "ROLE_INSUFFICIENT"
@@ -447,6 +448,60 @@ export class TransferGetQuery implements Query<TransferGetPayload, { transfer: T
   constructor(public data: TransferGetPayload) {}
 }
 
+/** Where a page of transfers starts: after this `date` and `id`, newest first. */
+export interface TransferListPageKey {
+  date: string
+  id: string
+}
+
+/** The page key a list cursor carries: a calendar date and a UUID, nothing else. */
+export const transferListPageKeySchema = type({
+  date: calendarDate,
+  id: UUID_PATTERN,
+  "+": "reject",
+})
+
+/** Which live transfers a list holds. Every field left out matches every transfer. */
+export interface TransferListFilters {
+  /** The first calendar date listed, `YYYY-MM-DD`, included. */
+  from?: string
+  /** The last calendar date listed, `YYYY-MM-DD`, included. */
+  to?: string
+  /** Only the transfers this account sent from or received into. */
+  accountId?: string
+}
+
+export interface TransferListPage {
+  /** At most {@link TRANSFER_LIST_MAX}; a repository clamps a larger one. */
+  limit: number
+  after?: TransferListPageKey
+}
+
+export interface TransferListResult {
+  transfers: Transfer[]
+  nextPageKey: TransferListPageKey | null
+}
+
+export interface TransferListPayload {
+  actor: Actor
+  groupId: string
+  filters: TransferListFilters
+  page: TransferListPage
+}
+
+/** The largest page of transfers one read returns. */
+export const TRANSFER_LIST_MAX = 100
+
+/**
+ * A page of the household's live transfers that match the filters, the newest date first and then
+ * the larger id. Every member reads it; a stranger is told the household does not exist, and a
+ * period that ends before it starts is `INVALID_REQUEST`.
+ */
+export class TransferListQuery implements Query<TransferListPayload, TransferListResult> {
+  __resultType?: TransferListResult
+  constructor(public data: TransferListPayload) {}
+}
+
 export interface TransferListDeletedPayload {
   actor: Actor
   groupId: string
@@ -511,6 +566,15 @@ export interface TransferRestoreInput extends TransferInputBase, TransferAllowan
 export interface TransferRepository {
   /** A live transfer of the group; `null` for a deleted one or another group's. */
   get(groupId: string, id: string): Promise<Transfer | null>
+  /**
+   * A page of the group's live transfers matching `filters`, ordered by date and then id, both
+   * descending, starting after `page.after`. `nextPageKey` is set only when another one follows.
+   */
+  list(
+    groupId: string,
+    filters: TransferListFilters,
+    page: TransferListPage,
+  ): Promise<TransferListResult>
   /**
    * The household's deleted transfers, the latest deleted first, at most `limit`. The worker purges
    * a transfer {@link TRANSFER_RESTORE_DAYS} days after its delete, so every one listed can be

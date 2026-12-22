@@ -73,6 +73,8 @@ export interface Theme {
   tags: readonly { name: string; color: TagColor }[]
   notes: readonly ThemeNote[]
   timeZone?: string
+  /** The household budgets by envelopes rather than limits (`withBudgets` in `fake-data.ts`). */
+  envelopes?: true
 }
 
 /**
@@ -115,6 +117,8 @@ export const THEMES: readonly Theme[] = [
     name: `Family in Lisbon`,
     members: [2, 3],
     timeZone: `Europe/Lisbon`,
+    // A visitor is an editor here: they can move money between envelopes, not switch the method.
+    envelopes: true,
     tags: [
       { name: `school`, color: `#1d4ed8` },
       { name: `home`, color: `#15803d` },

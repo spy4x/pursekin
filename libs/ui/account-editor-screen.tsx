@@ -106,6 +106,8 @@ export interface AccountEditorScreenProps {
   onUpdateValue?: () => void
   /** `u` opens "Update value" (single-key shortcuts are on): the action shows the key. */
   valueKey?: boolean
+  /** What sits below the form: an investment account's positions. */
+  positions?: ComponentChildren
   navigate?: Navigate
 }
 
@@ -450,6 +452,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
                         max={ACCOUNT_AMOUNT_MAX}
                         placeholder="0"
                         invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                        tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                         rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}
                         decimalsMessage={(decimals) =>
                           decimals === 0
@@ -508,6 +511,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
           )}
         </Stack>
       </ScreenForm>
+      {props.positions}
     </Page>
   )
 }
