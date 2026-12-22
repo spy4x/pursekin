@@ -330,9 +330,9 @@ export default {
     "Il vous faut une connexion pour activer ou désactiver l’analyse par IA.",
   "GroupAiReview.failed": "Impossible d’enregistrer le réglage de l’analyse par IA. Réessayez.",
   "GroupAiReview.changedElsewhereOn":
-    "Quelqu’un d’autre a activé l’analyse par IA pendant que vous étiez sur cette page.Elle est maintenant activée.",
+    "Quelqu’un d’autre a activé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant activée.",
   "GroupAiReview.changedElsewhereOff":
-    "Quelqu’un d’autre a désactivé l’analyse par IA pendant que vous étiez sur cette page.Elle est maintenant désactivée.",
+    "Quelqu’un d’autre a désactivé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant désactivée.",
   "AiReview.providerUnknown": "le service d’IA de ce serveur",
   "AiReview.providerUnknownStart": "Le service d’IA de ce serveur",
   "AiReview.title": "Analyse par IA",
@@ -347,8 +347,8 @@ export default {
     "Texte rédigé par {provider}. Les chiffres sous chaque point viennent de vos opérations. Vérifiez-les avant d’agir.",
   "AiReview.reviewedAt": "Analyse effectuée à {time}",
   "AiReview.again": "Obtenir une nouvelle analyse",
-  "AiReview.link": "Voir ces opérations<hidden> : {category}, du {from} au {to}</hidden>",
-  "AiReview.linkAll": "Voir ces opérations<hidden> : du {from} au {to}</hidden>",
+  "AiReview.link": "Voir ces opérations<hidden> : {category}, {from} – {to}</hidden>",
+  "AiReview.linkAll": "Voir ces opérations<hidden> : {from} – {to}</hidden>",
   "AiReview.factGrowthAbove":
     "{category} : {spending} en {month}, {percent} au-dessus de sa moyenne de {average} sur les 3 mois précédents.",
   "AiReview.factGrowthBelow":
