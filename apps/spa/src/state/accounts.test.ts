@@ -80,8 +80,9 @@ function harness(overrides: Partial<AccountsDependencies> = {}, device?: LocalRe
       calls.push({ name: "create", input })
       return Promise.resolve(saved(item(input.id, input)))
     },
-    update({ groupId: _, id, version, ...fields }) {
-      calls.push({ name: "update", input: { groupId, id, version, ...fields } })
+    update(input) {
+      calls.push({ name: "update", input })
+      const { groupId: _, id, version, ...fields } = input
       return write({ id, version }, fields)
     },
     archive(input) {
