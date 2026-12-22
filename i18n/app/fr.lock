@@ -1586,6 +1586,7 @@ MoveDialog.gone	ec4e7a5156fb2177
 MoveDialog.move	6ecc3df6bffdd06c
 MoveDialog.moving	d6b618622216993e
 MoveDialog.note	07c03d88175c25cb
+MoveDialog.noteArchived	bdaba8bb9d744751
 MoveDialog.to	f4b06ef6d3c81436
 MoveDialog.toRequired	166a330ea65a2051
 MoveNote.cancel	19766ed6ccb2f4a3

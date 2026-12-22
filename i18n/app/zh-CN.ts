@@ -2759,6 +2759,7 @@ export default {
   "MoveDialog.after": "之后：{from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "这会让{name}低于零。",
   "MoveDialog.note": "挪用后无法编辑或删除。要撤销，请把资金挪回去。",
+  "MoveDialog.noteArchived": "挪用后无法编辑或删除。{name}已归档，因此无法把资金挪回去。",
   "MoveDialog.gone": "其中一个类别已被归档或删除。请选择其他类别。",
   "MoveDialog.failed": "无法挪用资金。请重试。",
   "MoveDialog.backFailed": "无法把资金挪回去。请重试。",

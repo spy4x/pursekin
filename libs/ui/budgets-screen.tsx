@@ -440,7 +440,7 @@ export function BudgetsScreen(props: BudgetsScreenProps): JSX.Element {
         <MoveDialog
           form={moveForm}
           budgets={budgets}
-          named={named}
+          categories={props.categories}
           saving={props.saving}
           groupId={group.id}
           actions={props.moveActions}

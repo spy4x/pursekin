@@ -3641,6 +3641,8 @@ export default {
   "MoveDialog.after": "بعد ذلك: {from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "سيصبح {name} أقل من صفر.",
   "MoveDialog.note": "لا يمكن تعديل النقل أو حذفه. للتراجع عنه، انقل المال مرة أخرى.",
+  "MoveDialog.noteArchived":
+    "لا يمكن تعديل النقل أو حذفه. {name} مؤرشف، لذلك لا يمكن إعادة المال إليه.",
   "MoveDialog.gone": "أُرشفت إحدى هذه الفئات أو حُذفت. اختر فئة أخرى.",
   "MoveDialog.failed": "تعذّر نقل المال. حاول مرة أخرى.",
   "MoveDialog.backFailed": "تعذّر إرجاع المال. حاول مرة أخرى.",

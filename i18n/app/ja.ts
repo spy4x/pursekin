@@ -3002,6 +3002,8 @@ export default {
   "MoveDialog.after": "移した後：{from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "{name}が0を下回ります。",
   "MoveDialog.note": "移したお金は編集も削除もできません。取り消すには、お金を元に戻してください。",
+  "MoveDialog.noteArchived":
+    "移したお金は編集も削除もできません。{name}はアーカイブ済みのため、お金を戻すことはできません。",
   "MoveDialog.gone":
     "カテゴリのひとつがアーカイブまたは削除されました。別のカテゴリを選んでください。",
   "MoveDialog.failed": "お金を移せませんでした。もう一度お試しください。",

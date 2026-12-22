@@ -3286,6 +3286,8 @@ export default {
   "MoveDialog.below": "Damit fällt {name} unter null.",
   "MoveDialog.note":
     "Eine Verschiebung lässt sich nicht bearbeiten oder löschen. Um sie rückgängig zu machen, verschieb das Geld zurück.",
+  "MoveDialog.noteArchived":
+    "Eine Verschiebung lässt sich nicht bearbeiten oder löschen. {name} ist archiviert, deshalb lässt sich das Geld nicht dorthin zurückverschieben.",
   "MoveDialog.gone": "Eine dieser Kategorien wurde archiviert oder gelöscht. Wähl eine andere.",
   "MoveDialog.failed": "Das Geld konnte nicht verschoben werden. Versuch es noch einmal.",
   "MoveDialog.backFailed": "Das Geld konnte nicht zurückverschoben werden. Versuch es noch einmal.",

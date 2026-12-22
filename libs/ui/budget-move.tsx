@@ -58,8 +58,12 @@ export const MOVE_MONEY_ACTION = `move-money`
 export const moveAction = (categoryId: string) => `move-to-${categoryId}`
 
 /** Whether `categoryId` is `ancestor` or sits under it, so `ancestor`'s envelope counts its money. */
-function within(rows: BudgetMonth["rows"], categoryId: string, ancestor: string): boolean {
-  const parentOf = new Map(rows.map((row) => [row.categoryId, row.parentId]))
+function within(
+  envelopes: readonly { categoryId: string; parentId: string | null }[],
+  categoryId: string,
+  ancestor: string,
+): boolean {
+  const parentOf = new Map(envelopes.map((one) => [one.categoryId, one.parentId]))
   for (let at: string | null | undefined = categoryId; at; at = parentOf.get(at)) {
     if (at === ancestor) return true
   }
@@ -69,8 +73,8 @@ function within(rows: BudgetMonth["rows"], categoryId: string, ancestor: string)
 export interface MoveDialogProps {
   form: MoveFormView
   budgets: BudgetMonth
-  /** Each row's category, for the selects and the figures. */
-  named: ReadonlyMap<string, CategoryRow>
+  /** Every category, archived ones included, for the selects and the figures. */
+  categories: readonly CategoryRow[]
   saving: boolean
   groupId: string
   actions: MoveActions
@@ -80,10 +84,11 @@ export interface MoveDialogProps {
 /**
  * The move dialog: From and To with what each holds, an amount above zero in the main currency,
  * what both hold after the move, a warning when From goes below zero (never a block), and that a
- * move is final. From is focused first: opened from an overspent row, To and the amount are set.
+ * move is final. From also offers the archived envelopes that hold money, which To never does.
+ * From is focused first: opened from an overspent row, To and the amount are set.
  */
 export function MoveDialog(props: MoveDialogProps): JSX.Element {
-  const { form, budgets, named, actions } = props
+  const { form, budgets, actions } = props
   const t = useAppText()
   const format = useFormat()
   const currency = budgets.baseCurrency
@@ -91,16 +96,21 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
     formatMoney(amount, currency, format.locale, { decimals: amountDecimals(currency) })
   // A word joiner keeps a minus on the line of its amount when the sentence wraps.
   const isolated = (amount: number) => isolate(money(amount).replace(/[-−]/g, `$&⁠`))
+  const { fromCategoryId: from, toCategoryId: to, amount } = form
+  const archived = budgets.archivedEnvelopes ?? []
+  const envelopes = [...budgets.rows, ...archived]
   const availableOf = (categoryId: string | null) =>
-    budgets.rows.find((row) => row.categoryId === categoryId)?.envelope?.available ?? null
-  const nameOf = (categoryId: string) => named.get(categoryId)?.name ?? ``
-  const placed = placeCategories(
-    [...named.values()].filter((category) =>
-      budgets.rows.some((row) => row.categoryId === category.id)
-    ),
-    t.language,
+    envelopes.find((one) => one.categoryId === categoryId)?.envelope?.available ?? null
+  const byId = new Map(props.categories.map((category) => [category.id, category]))
+  const nameOf = (categoryId: string) => byId.get(categoryId)?.name ?? ``
+  const place = (listed: readonly { categoryId: string }[]) =>
+    placeCategories(listed.flatMap((one) => byId.get(one.categoryId) ?? []), t.language)
+  const live = place(budgets.rows)
+  // The chosen one stays whatever a refresh leaves it, so the select never goes blank.
+  const held = place(
+    archived.filter((one) => one.categoryId === from || (one.envelope.available ?? 0) > 0),
   )
-  const options = (leftOut: string | null) =>
+  const options = (placed: typeof live, leftOut: string | null) =>
     placed.filter(({ category }) => category.id !== leftOut).map(({ category, parent }) => {
       const available = availableOf(category.id)
       return (
@@ -111,13 +121,12 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
         </option>
       )
     })
-  const { fromCategoryId: from, toCategoryId: to, amount } = form
   /** What an envelope holds after the move: a parent counts its subcategories' money. */
   const after = (categoryId: string) => {
     const available = availableOf(categoryId)
     if (available === null || from === null || to === null || !amount) return null
-    const taken = within(budgets.rows, from, categoryId) ? amount : 0
-    const given = within(budgets.rows, to, categoryId) ? amount : 0
+    const taken = within(envelopes, from, categoryId) ? amount : 0
+    const given = within(envelopes, to, categoryId) ? amount : 0
     return available - taken + given
   }
   const fromAfter = from === null ? null : after(from)
@@ -148,7 +157,10 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
           data-e2e={id}
         >
           <option value="">{t.t(`MoveDialog.choose`)}</option>
-          {options(leftOut)}
+          {options(live, leftOut)}
+          {id === `move-from` && held.length > 0 && (
+            <optgroup label={t.t(`Categories.archivedBadge`)}>{options(held, leftOut)}</optgroup>
+          )}
         </select>
       )}
     </Field>
@@ -236,7 +248,11 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
                 dataE2E="move-error"
               />
             )}
-          <p class="text-sm text-muted" data-e2e="move-note">{t.t(`MoveDialog.note`)}</p>
+          <p class="text-sm text-muted" data-e2e="move-note">
+            {from !== null && archived.some((one) => one.categoryId === from)
+              ? t.t(`MoveDialog.noteArchived`, { name: isolate(nameOf(from)) })
+              : t.t(`MoveDialog.note`)}
+          </p>
           <DialogActions>
             <Button type="button" variant="ghost" onClick={actions.onCancel}>
               {t.t(`BudgetDialog.cancel`)}

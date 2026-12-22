@@ -3477,6 +3477,8 @@ export default {
   "MoveDialog.below": "{name} passe sous zéro.",
   "MoveDialog.note":
     "Un déplacement ne peut être ni modifié ni supprimé. Pour l’annuler, déplacez l’argent dans l’autre sens.",
+  "MoveDialog.noteArchived":
+    "Un déplacement ne peut être ni modifié ni supprimé. {name} est archivée, l’argent ne peut donc pas y être remis.",
   "MoveDialog.gone": "Une de ces catégories a été archivée ou supprimée. Choisissez-en une autre.",
   "MoveDialog.failed": "Impossible de déplacer l’argent. Réessayez.",
   "MoveDialog.backFailed": "Impossible de remettre l’argent en place. Réessayez.",

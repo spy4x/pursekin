@@ -3106,6 +3106,8 @@ export default {
   "MoveDialog.after": "After this: {from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "This takes {name} below zero.",
   "MoveDialog.note": "A move can't be edited or deleted. To undo it, move the money back.",
+  "MoveDialog.noteArchived":
+    "A move can't be edited or deleted. {name} is archived, so the money can't be moved back into it.",
   "MoveDialog.gone": "One of these categories was archived or deleted. Choose another one.",
   "MoveDialog.failed": "The money could not be moved. Try again.",
   "MoveDialog.backFailed": "The money could not be moved back. Try again.",

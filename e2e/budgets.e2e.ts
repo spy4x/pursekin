@@ -497,6 +497,61 @@ test.describe("budgets", () => {
     }
   })
 
+  test("money moves out of an archived envelope, with no Move it back", async ({ page, request }) => {
+    const owner = "e2e_budgets_move_archived@example.com"
+    await cleanup(request, owner)
+    try {
+      await signUp(request, owner)
+      await signInOnline(page, owner)
+      const { groupId, groceries } = await household(page, request, "Archive team")
+      const eatingOut = uuidV7()
+      await call(page, `category.create`, {
+        groupId,
+        id: eatingOut,
+        name: "Eating out",
+        kind: EXPENSE,
+        icon: "utensils",
+        color: "#c2410c",
+        parentId: null,
+      })
+      await call(page, `budget.method.set`, { groupId, method: ENVELOPES, expectedVersion: null })
+      for (const [categoryId, amount] of [[groceries, 30_000], [eatingOut, 10_000]] as const) {
+        await call(page, `budget.set`, {
+          groupId,
+          categoryId,
+          month: monthFromNow(0),
+          amount,
+          currency: "EUR",
+          expectedVersion: null,
+        })
+      }
+      await call(page, `category.archive`, { groupId, id: eatingOut, version: 1, archived: true })
+
+      await openBudgets(page, "Archive team")
+      const available = page.locator(
+        `[data-e2e=envelope-${groceries}] [data-e2e=envelope-available]`,
+      )
+      const archived = page.locator("[data-e2e=envelopes-archived]")
+      await expect(available).toHaveText("€300.00")
+      await archived.locator("summary").click()
+      await expect(archived.locator("li")).toContainText("€100.00")
+
+      await pressOnPage(page, "m")
+      await page.locator("#move-from").selectOption(eatingOut)
+      await page.locator("#move-to").selectOption(groceries)
+      await page.locator("#move-amount").fill("40")
+      await page.locator("[data-e2e=move-save]").click()
+      await expect(page.locator("#move-from")).toHaveCount(0)
+      await expect(available).toHaveText("€340.00")
+      await expect(archived.locator("li")).toContainText("€60.00")
+      await expect(page.locator("[data-e2e=budget-moved]")).toBeVisible()
+      await expect(page.locator("[data-e2e=budget-move-back]")).toHaveCount(0)
+      await expect(page.locator("[data-e2e=envelopes-move-money]")).toBeFocused()
+    } finally {
+      await cleanup(request, owner)
+    }
+  })
+
   // `budget.method.set` takes no month, so the household runs envelopes from this month on and
   // the test works in next month, whose last month is this one.
   test("Assign the same fills only the envelope with no amount, a second press changes nothing, and the dialog offers last month's amount; a viewer gets neither", async ({ browser, request }) => {

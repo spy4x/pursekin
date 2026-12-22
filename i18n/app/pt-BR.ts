@@ -3367,6 +3367,8 @@ export default {
   "MoveDialog.below": "Isso deixa {name} abaixo de zero.",
   "MoveDialog.note":
     "Uma movimentação não pode ser editada nem excluída. Para desfazê-la, mova o dinheiro de volta.",
+  "MoveDialog.noteArchived":
+    "Uma movimentação não pode ser editada nem excluída. {name} está arquivada, então o dinheiro não pode voltar para ela.",
   "MoveDialog.gone": "Uma destas categorias foi arquivada ou excluída. Escolha outra.",
   "MoveDialog.failed": "Não foi possível mover o dinheiro. Tente de novo.",
   "MoveDialog.backFailed": "Não foi possível mover o dinheiro de volta. Tente de novo.",
