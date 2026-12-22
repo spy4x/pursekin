@@ -2205,8 +2205,8 @@ export default {
   "AdminRates.coinsOffText": "未设置 CoinGecko 密钥，因此不会获取新价格。汇率指南介绍了如何开启。",
   "AdminRates.coinPrice": "{date}：{price}",
   "AdminRates.coinFetched": "获取于 {time}",
-  "AdminRates.coinsUnpriced":
-    "有账户持有这些加密货币，但它们没有价格。设置 CoinGecko 密钥后，每天获取一次价格。",
+  "AdminRates.coinsUnpriced": "有账户持有这些加密货币，但它们没有价格。",
+  "AdminRates.coinsUnpricedHint": "设置 CoinGecko 密钥后，每天获取一次价格。",
   "AdminRates.coinsNone": "没有账户持有加密货币，因此不获取价格。",
   "AdminRates.coinCalls": "本月 CoinGecko 调用次数",
   "AdminRates.coinCallsHint":

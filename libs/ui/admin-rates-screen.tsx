@@ -248,8 +248,9 @@ function RatesBody(
 
 /**
  * CoinGecko's coin prices: each stored price with its day and fetch time, the coins accounts hold
- * that have no price, and the calls this month against the monthly limit, or a notice that coin
- * prices are off while no key is set. CoinGecko's terms ask for its credit next to its data.
+ * that have no price, and the calls this month against the monthly limit. While no key is set, a
+ * notice says coin prices are off, and it names the unpriced coins too, as a warning, so the
+ * missing key is said once. CoinGecko's terms ask for its credit next to its data.
  */
 function CoinPrices(
   { coins, today }: { coins: AdminRatesSnapshot["coins"]; today: string },
@@ -268,11 +269,21 @@ function CoinPrices(
     roundingMode: `trunc`,
   })
   const { prices, unpriced, calls } = coins
+  const named = unpriced.length > 0 && (
+    <span class="flex flex-col gap-1" data-e2e="admin-rates-coins-unpriced">
+      <span class="font-medium" translate={false}>{codes(t, unpriced)}</span>
+      <span>{t.t(`AdminRates.coinsUnpriced`)}</span>
+      {calls !== null && <span>{t.t(`AdminRates.coinsUnpricedHint`)}</span>}
+    </span>
+  )
   return (
     <FactCard title={t.t(`AdminRates.coinsTitle`)} dataE2E="admin-rates-coins">
       {calls === null && (
-        <Notice tone="info" title={t.t(`AdminRates.coinsOffTitle`)}>
-          {t.t(`AdminRates.coinsOffText`)}
+        <Notice tone={named ? `warning` : `info`} title={t.t(`AdminRates.coinsOffTitle`)}>
+          <span class="flex flex-col gap-2">
+            <span>{t.t(`AdminRates.coinsOffText`)}</span>
+            {named}
+          </span>
         </Notice>
       )}
       {prices.length > 0 && (
@@ -304,16 +315,10 @@ function CoinPrices(
           }))}
         />
       )}
-      {unpriced.length > 0
-        ? (
-          <Notice tone="warning">
-            <span class="flex flex-col gap-1" data-e2e="admin-rates-coins-unpriced">
-              <span class="font-medium" translate={false}>{codes(t, unpriced)}</span>
-              <span>{t.t(`AdminRates.coinsUnpriced`)}</span>
-            </span>
-          </Notice>
-        )
-        : prices.length === 0 && <p class="text-sm text-muted">{t.t(`AdminRates.coinsNone`)}</p>}
+      {calls !== null && named && <Notice tone="warning">{named}</Notice>}
+      {!named && prices.length === 0 && (
+        <p class="text-sm text-muted">{t.t(`AdminRates.coinsNone`)}</p>
+      )}
       {calls !== null && (
         <>
           <UsageMeter

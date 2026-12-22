@@ -2459,8 +2459,9 @@ export default {
     "Es ist kein CoinGecko-Schlüssel gesetzt, also werden keine neuen Preise abgerufen. Wie du sie einschaltest, steht in der Anleitung zu Wechselkursen.",
   "AdminRates.coinPrice": "{price} am {date}",
   "AdminRates.coinFetched": "Abgerufen {time}",
-  "AdminRates.coinsUnpriced":
-    "Konten halten diese Krypto, aber es gibt keinen Preis dafür. Preise werden einmal am Tag abgerufen, solange ein CoinGecko-Schlüssel gesetzt ist.",
+  "AdminRates.coinsUnpriced": "Konten halten diese Krypto, aber es gibt keinen Preis dafür.",
+  "AdminRates.coinsUnpricedHint":
+    "Preise werden einmal am Tag abgerufen, solange ein CoinGecko-Schlüssel gesetzt ist.",
   "AdminRates.coinsNone": "Kein Konto hält Krypto, daher wird kein Preis abgerufen.",
   "AdminRates.coinCalls": "CoinGecko-Aufrufe in diesem Monat",
   "AdminRates.coinCallsHint":

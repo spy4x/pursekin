@@ -2518,8 +2518,9 @@ export default {
     "Nenhuma chave da CoinGecko está definida, então nenhum preço novo é obtido. O guia de cotações explica como ativá-los.",
   "AdminRates.coinPrice": "{price} em {date}",
   "AdminRates.coinFetched": "Obtido {time}",
-  "AdminRates.coinsUnpriced":
-    "Há contas com estas cripto, mas elas não têm preço. Os preços são obtidos uma vez por dia enquanto houver uma chave da CoinGecko.",
+  "AdminRates.coinsUnpriced": "Há contas com estas cripto, mas elas não têm preço.",
+  "AdminRates.coinsUnpricedHint":
+    "Os preços são obtidos uma vez por dia enquanto houver uma chave da CoinGecko.",
   "AdminRates.coinsNone": "Nenhuma conta tem cripto, então nenhum preço é obtido.",
   "AdminRates.coinCalls": "Chamadas à CoinGecko neste mês",
   "AdminRates.coinCallsHint":
