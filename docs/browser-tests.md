@@ -56,6 +56,7 @@ with `--admin` too, but not with `--as guest` or `--site`, where nobody has an a
 deno task screens /groups/:group/billing --state gift  # a group an operator gave the paid plan
 deno task screens /groups/:group --state member        # a group the account is an editor of
 deno task screens /accounts --state finance            # a group with four accounts
+deno task screens /overview --state ai-review          # the overview's AI review, answered
 ```
 
 - `gift`: the account owns a new group that an operator gave the paid plan; `:group` is its id.
@@ -67,6 +68,8 @@ deno task screens /accounts --state finance            # a group with four accou
   huge quantity and a long exchange, one with a long value, one with a current price, one with a
   month-old price and one with none; `:group` and `:account` are their ids.
 - `split`: the group holds one expense split across two categories, the first with a long name.
+- `ai-review`: a paid group with the AI review on and figures for it; `:group` is its id. On the
+  overview the walk asks for the review and waits for its findings before the shots.
 
 A product adds its own state as one more entry of `WALK_STATES` in
 [`e2e/fixtures/walk-states.ts`](../e2e/fixtures/walk-states.ts): a description and a setup that
