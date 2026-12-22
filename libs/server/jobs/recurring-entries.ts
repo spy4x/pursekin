@@ -248,7 +248,7 @@ export async function makeRecurringEntries(
     return await finish(rule, due.through)
   }
 
-  const days = await householdDays(sql, now, log)
+  const days = await householdDays(sql, now, log, `recurring entries`)
   let after: string | null = null
   while (true) {
     const rules: DueRule[] = await readDueRules(sql, days, after, batch)
@@ -403,7 +403,7 @@ async function stampRule(
 }
 
 /** Each time zone's date at the run's `now`: zones and dates at the same index. */
-interface ZoneDays {
+export interface ZoneDays {
   zones: string[]
   dates: string[]
 }
@@ -412,12 +412,14 @@ interface ZoneDays {
  * The date at `now` in each time zone of a household with live rules, computed here rather than in
  * SQL: Postgres refuses some names the groups' validator accepts, and one such zone in the due-rules
  * query would fail the run for every household. A zone `Intl` refuses too is left out, so its
- * households make nothing this run, and each is logged by id.
+ * households make nothing this run, and each is logged by id, the line starting with the calling
+ * job's `prefix`.
  */
-async function householdDays(
+export async function householdDays(
   sql: postgres.Sql,
   now: Date,
   log: (line: string) => void,
+  prefix: string,
 ): Promise<ZoneDays> {
   const rows = await sql<{ timeZone: string }[]>`
     SELECT DISTINCT groups.time_zone FROM groups
@@ -438,13 +440,11 @@ async function householdDays(
   }
   if (refused.length > 0) {
     const groups = await sql<{ id: string }[]>`
-      SELECT id FROM groups WHERE deleted_at IS NULL AND time_zone = ANY(${
-      sql.array(refused)
-    }::text[])
+      SELECT id FROM groups WHERE deleted_at IS NULL AND time_zone = ANY(${refused}::text[])
       ORDER BY id
     `
     for (const { id } of groups) {
-      log(`recurring entries: group ${id} skipped for this run: its time zone is not known`)
+      log(`${prefix}: group ${id} skipped for this run: its time zone is not known`)
     }
   }
   return days
@@ -479,7 +479,7 @@ async function readDueRules(
       to_char(day.today, 'YYYY-MM-DD') AS today
     FROM recurring_rules AS rules
     INNER JOIN groups ON groups.id = rules.group_id AND groups.deleted_at IS NULL
-    INNER JOIN unnest(${sql.array(days.zones)}::text[], ${sql.array(days.dates)}::date[])
+    INNER JOIN unnest(${days.zones}::text[], ${days.dates}::date[])
       AS day (zone, today) ON day.zone = groups.time_zone
     WHERE rules.deleted_at IS NULL
       AND COALESCE(rules.made_through, rules.start_date - 1) < day.today

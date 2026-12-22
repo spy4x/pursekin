@@ -29,7 +29,10 @@ export interface DataExportSection {
   /** The columns, in order: the JSON keys of every row and the CSV header. */
   columns: readonly string[]
   /** The person's rows, oldest first, with exactly {@link columns} as fields. */
-  rows(sql: postgres.Sql, userId: number): postgres.PendingQuery<postgres.Row[]>
+  rows(
+    sql: postgres.Sql | postgres.TransactionSql,
+    userId: number,
+  ): postgres.PendingQuery<postgres.Row[]>
 }
 
 /** The export's word for each account kind; the type makes a new kind name its own word. */
@@ -41,10 +44,11 @@ const ACCOUNT_KIND_WORDS: Record<AccountKind, string> = {
   [AccountKind.ASSET]: `asset`,
   [AccountKind.LIABILITY]: `liability`,
   [AccountKind.CRYPTO]: `crypto`,
+  [AccountKind.INVESTMENT]: `investment`,
 }
 
 /** Groups the person belongs to now: the only groups whose notes and tags the export reads. */
-const memberOf = (sql: postgres.Sql, userId: number) =>
+const memberOf = (sql: postgres.Sql | postgres.TransactionSql, userId: number) =>
   sql`SELECT group_members.group_id FROM group_members
     JOIN groups ON groups.id = group_members.group_id AND groups.deleted_at IS NULL
     WHERE group_members.user_id = ${userId}`
@@ -142,9 +146,9 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
   {
     // The push endpoint and its keys are left out: they let anyone holding them reach the device.
     name: `push_devices`,
-    columns: [`deviceId`, `createdAt`, `removedAt`],
+    columns: [`deviceId`, `deviceName`, `createdAt`, `removedAt`],
     rows: (sql, userId) =>
-      sql`SELECT device_id, created_at, deleted_at AS removed_at
+      sql`SELECT device_id, device_name, created_at, deleted_at AS removed_at
       FROM user_push_tokens WHERE user_id = ${userId}
       ORDER BY id`,
   },
@@ -292,6 +296,22 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       ORDER BY created_at, id`,
   },
   {
+    // The parts of the split entries listed above, one row per category, in the entries' order and
+    // then the parts' (`position`, 0 first, the entry's own category). `amount` is in the entry's
+    // `currency` and `accountAmount` in the account's, each in its smallest unit, as decimal text.
+    name: `finance_entry_parts`,
+    columns: [`entryId`, `position`, `categoryId`, `amount`, `accountAmount`],
+    rows: (sql, userId) =>
+      sql`SELECT transaction_parts.transaction_id AS entry_id, transaction_parts.position,
+        transaction_parts.category_id, transaction_parts.amount::text AS amount,
+        transaction_parts.account_amount::text AS account_amount
+      FROM transaction_parts
+      JOIN transactions ON transactions.id = transaction_parts.transaction_id
+      WHERE transactions.created_by_user_id = ${userId}
+        AND transactions.group_id IN (${memberOf(sql, userId)})
+      ORDER BY transactions.created_at, transactions.id, transaction_parts.position`,
+  },
+  {
     // The transfers the person created, in households they still belong to, deleted ones waiting
     // in the trash included. `sentAmount` is in the from account's currency and `receivedAmount`
     // in the to account's, each in its smallest unit, as decimal text. The accounts are ids from
@@ -399,6 +419,31 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       ORDER BY created_at, id`,
   },
   {
+    // The investment positions the person created, in households they still belong to, deleted
+    // ones waiting to be purged included: the quantity as decimal text and the average cost in
+    // `currency`'s smallest unit as decimal text, empty for none.
+    name: `finance_positions`,
+    columns: [
+      `id`,
+      `groupId`,
+      `accountId`,
+      `ticker`,
+      `exchange`,
+      `quantity`,
+      `currency`,
+      `averageCost`,
+      `createdAt`,
+      `updatedAt`,
+      `deletedAt`,
+    ],
+    rows: (sql, userId) =>
+      sql`SELECT id, group_id, account_id, ticker, exchange, quantity::text AS quantity, currency,
+        average_cost::text AS average_cost, created_at, updated_at, deleted_at
+      FROM account_positions
+      WHERE created_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, id`,
+  },
+  {
     // The repeating entries the person created, in households they still belong to, deleted ones
     // waiting in the trash included: the entry each makes, as `finance_entries` has it, and when,
     // with dates as YYYY-MM-DD. `rrule` is the repeat as RFC 5545 text, `madeThrough` the last day
@@ -441,6 +486,30 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
       FROM recurring_rules
       WHERE created_by_user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
       ORDER BY created_at, id`,
+  },
+  {
+    // One row per household the person still belongs to where they set a bill reminder:
+    // `daysBefore` is the days before a repeating entry falls due, 0 the day itself, and `email`
+    // whether it also comes by e-mail. The log of reminders already sent is not here.
+    name: `bill_reminders`,
+    columns: [`groupId`, `daysBefore`, `email`, `createdAt`, `updatedAt`],
+    rows: (sql, userId) =>
+      sql`SELECT group_id, days_before, email, created_at, updated_at
+      FROM bill_reminder_settings
+      WHERE user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, group_id`,
+  },
+  {
+    // One row per household the person still belongs to where they turned the daily budget message
+    // on: `hour` is the hour of the household's day it comes from. The log of messages already
+    // sent is not here.
+    name: `budget_messages`,
+    columns: [`groupId`, `hour`, `createdAt`, `updatedAt`],
+    rows: (sql, userId) =>
+      sql`SELECT group_id, hour, created_at, updated_at
+      FROM budget_message_settings
+      WHERE user_id = ${userId} AND group_id IN (${memberOf(sql, userId)})
+      ORDER BY created_at, group_id`,
   },
   {
     // The payees whose category the person chose last when saving a bank statement, in households

@@ -84,6 +84,8 @@ const exact: HouseholdTotal = {
   currency: "EUR",
   rateDate: null,
   coinPriceDate: null,
+  priceDate: null,
+  positionsLeftOut: 0,
   leftOut: [],
   tooLarge: false,
   assets: 1_234_567,
@@ -186,6 +188,39 @@ describe("the household total card", () => {
       "Leaves out 3 accounts: no exchange rate for AMD and GEL yet.",
     )
     expect(count("[data-e2e=accounts-total-amount]")).toBe(0)
+  })
+
+  it("reads 'about' the total and names the oldest holding price date when holdings were counted", async () => {
+    await mount(<AccountsScreen {...screen} total={{ ...exact, priceDate: "2026-11-05" }} />)
+
+    expect(text("[data-e2e=accounts-total-amount]")).toBe("about \u2068€12,345.67\u2069")
+    expect(text("[data-e2e=accounts-total-prices]")).toBe("Position prices of 5 Nov 2026")
+    expect(count("[data-e2e=accounts-total-positions-left-out]")).toBe(0)
+  })
+
+  it("names how many holdings were left out for lack of a price or a rate", async () => {
+    await mount(<AccountsScreen {...screen} total={{ ...exact, positionsLeftOut: 1 }} />)
+    expect(text("[data-e2e=accounts-total-positions-left-out]")).toBe(
+      "Leaves out 1 position: no price or exchange rate yet.",
+    )
+    await act(() => render(null, root!))
+
+    await mount(<AccountsScreen {...screen} total={{ ...exact, positionsLeftOut: 2 }} />)
+    expect(text("[data-e2e=accounts-total-positions-left-out]")).toBe(
+      "Leaves out 2 positions: no price or exchange rate yet.",
+    )
+    expect(count("[data-e2e=accounts-total-prices]")).toBe(0)
+  })
+
+  it("draws a total the device kept before holdings counted, with neither new line", async () => {
+    const old: Partial<HouseholdTotal> = { ...exact }
+    delete old.priceDate
+    delete old.positionsLeftOut
+    await mount(<AccountsScreen {...screen} total={old as HouseholdTotal} />)
+
+    expect(text("[data-e2e=accounts-total-amount]")).toBe("\u2068€12,345.67\u2069")
+    expect(count("[data-e2e=accounts-total-prices]")).toBe(0)
+    expect(count("[data-e2e=accounts-total-positions-left-out]")).toBe(0)
   })
 
   it("says a total too large to hold exactly is not shown", async () => {

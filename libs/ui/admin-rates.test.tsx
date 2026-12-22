@@ -83,6 +83,16 @@ const SNAPSHOT: AdminRatesSnapshot = {
     unpriced: ["ETH"],
     calls: { used: 24, cap: 10000, resetsOn: "2026-12-01" },
   },
+  securities: {
+    lastAttemptAt: "2026-11-12T16:03:00.000Z",
+    latestDate: "2026-11-11",
+    failed: [
+      { ticker: "BRK.B", exchange: "XNYS", failedAt: "2026-11-12T16:03:00.000Z" },
+      { ticker: "AAPL", exchange: "", failedAt: "2026-11-11T16:03:00.000Z" },
+    ],
+    failedTotal: 2,
+    calls: { used: 8, cap: 24000, resetsOn: "2026-12-01" },
+  },
 }
 
 /** The snapshot's first day, which the screen reads as today, and the day before it. */
@@ -398,5 +408,100 @@ describe("AdminRatesScreen", () => {
       },
     })
     expect(text("[data-e2e=admin-rates-coins]")).toContain("The monthly limit is reached")
+  })
+
+  const SECURITIES = "[data-e2e=admin-rates-securities]"
+  const FAILED = "[data-e2e=admin-rates-securities-failed]"
+
+  it("shows when Twelve Data was last called, the newest close and the calls against the cap", async () => {
+    await draw()
+    expect(text(SECURITIES)).toContain("Last call to Twelve Data")
+    expect(text(SECURITIES)).toContain("Nov 12, 4:03 PM UTC")
+    expect(text(SECURITIES)).toMatch(/Newest close stored.*November 11, 2026/)
+    const meter = find(`${SECURITIES} [role=meter]`)
+    expect(meter.getAttribute("aria-valuenow")).toBe("8")
+    expect(meter.getAttribute("aria-valuemax")).toBe("24000")
+    expect(text(SECURITIES)).not.toContain("Security prices are off")
+  })
+
+  it("lists each holding whose last call failed, with its exchange when it has one and when it failed", async () => {
+    await draw()
+    const items = [...document.querySelectorAll(`${FAILED} li`)]
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^BRK\.B · XNYSNov 12, 4:03 PM UTC$/),
+      expect.stringMatching(/^AAPLNov 11, 4:03 PM UTC$/),
+    ])
+    expect(text(FAILED)).not.toContain("more holding")
+  })
+
+  it("says how many failed holdings are not listed, in the singular and the plural", async () => {
+    const more = (failedTotal: number) => ({
+      snapshot: {
+        ...SNAPSHOT,
+        securities: { ...SNAPSHOT.securities, failedTotal },
+      },
+    })
+    await draw(more(3))
+    expect(text(FAILED)).toContain("and 1 more holding")
+    expect(text(FAILED)).not.toContain("more holdings")
+    await draw(more(25))
+    expect(text(FAILED)).toContain("and 23 more holdings")
+  })
+
+  it("shows no failure while every holding's last call worked", async () => {
+    await draw({
+      snapshot: {
+        ...SNAPSHOT,
+        securities: { ...SNAPSHOT.securities, failed: [], failedTotal: 0 },
+      },
+    })
+    expect(has(FAILED)).toBe(false)
+  })
+
+  it("says security prices are off without a Twelve Data key, with no count of calls", async () => {
+    await draw({
+      snapshot: { ...SNAPSHOT, securities: { ...SNAPSHOT.securities, calls: null } },
+    })
+    expect(text(SECURITIES)).toContain("Security prices are off")
+    expect(has(`${SECURITIES} [role=meter]`)).toBe(false)
+  })
+
+  it("says no price was requested yet, with no facts, before any holding is asked", async () => {
+    await draw({
+      snapshot: {
+        ...SNAPSHOT,
+        securities: { ...SNAPSHOT.securities, lastAttemptAt: null, latestDate: null, failed: [] },
+      },
+    })
+    expect(text(SECURITIES)).toContain("No security price has been requested yet.")
+    expect(text(SECURITIES)).not.toContain("Last call to Twelve Data")
+  })
+
+  it("says no close is stored yet when every call so far failed", async () => {
+    await draw({
+      snapshot: { ...SNAPSHOT, securities: { ...SNAPSHOT.securities, latestDate: null } },
+    })
+    expect(text(SECURITIES)).toMatch(/Newest close stored.*None yet/)
+  })
+
+  it("warns that security prices stopped once Twelve Data's monthly limit is reached", async () => {
+    await draw({
+      snapshot: {
+        ...SNAPSHOT,
+        securities: {
+          ...SNAPSHOT.securities,
+          calls: { used: 24000, cap: 24000, resetsOn: "2026-12-01" },
+        },
+      },
+    })
+    expect(text(SECURITIES)).toContain("The monthly limit is reached")
+  })
+
+  it("keeps the tickers in order and says the plural in Arabic", async () => {
+    await draw({
+      snapshot: { ...SNAPSHOT, securities: { ...SNAPSHOT.securities, failedTotal: 3 } },
+    }, AR)
+    expect(text(FAILED)).toContain("BRK.B · XNYS")
+    expect(text(FAILED)).toContain("وحيازة أخرى")
   })
 })

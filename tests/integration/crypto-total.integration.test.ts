@@ -6,6 +6,7 @@ import { type Actor, UserMFAStatus } from "@domain/identity"
 import { RATE_SOURCES } from "@domain/money"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { holdingsOfGroup } from "@server/money/security-prices.ts"
 import { createAccountTotalHandler } from "../../apps/api/features/accounts/handlers.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresGroupRepository } from "@server/groups/postgres-group-repository.ts"
@@ -34,6 +35,7 @@ async function totalOf(sql: postgres.Sql, groupId: string, viewer: number) {
     },
     settings: new PostgresHouseholdSettingsRepository(sql),
     rates: new PostgresRateRepository(sql),
+    holdings: (group: string) => holdingsOfGroup(sql, group),
     today: () => TODAY,
   })
   const actor: Actor = {
@@ -84,7 +86,9 @@ Deno.test("crypto total: a household in euros values 0.5 BTC at the stored price
       currency: "EUR",
       rateDate: null,
       coinPriceDate: "2026-11-05",
+      priceDate: null,
       leftOut: [],
+      positionsLeftOut: 0,
       tooLarge: false,
       assets: 3_000_025 + 10_000,
       debts: 0,
@@ -111,7 +115,9 @@ Deno.test("crypto total: a household in dollars crosses the coin's euro price wi
       currency: "USD",
       rateDate: "2026-11-04",
       coinPriceDate: "2026-11-05",
+      priceDate: null,
       leftOut: [],
+      positionsLeftOut: 0,
       tooLarge: false,
       assets: 3_750_031 + 10_000,
       debts: 0,
@@ -128,7 +134,9 @@ Deno.test("crypto total: a coin with no stored price is left out and named, neve
       currency: "EUR",
       rateDate: null,
       coinPriceDate: null,
+      priceDate: null,
       leftOut: [{ currency: "BTC", accounts: 1 }],
+      positionsLeftOut: 0,
       tooLarge: false,
       assets: 10_000,
       debts: 0,

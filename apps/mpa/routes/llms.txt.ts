@@ -1,4 +1,4 @@
-import { FORM_ACTIONS } from "@ui/progressive.tsx"
+import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
 import { llmsTxt } from "@spy4x/platform/universal/seo"
 import { REPOSITORY_URL, SITE_NAME } from "../brand.ts"
 import { machineText } from "../site.tsx"
@@ -14,13 +14,13 @@ import { define } from "../utils.ts"
  * The website for AI assistants (llmstxt.org): what Pursekin is, in the home page's entity sentence
  * and with its status, then every public page with its
  * description, on this website's own origin. The newsletter page is left out while subscriptions
- * are off, and the API reference while the notes are off. The published guides follow in a Docs section. The blog's live posts follow in a section of their own, which is left out while no post
+ * are off, and the API reference when `apiDocsOn` is false, which Pursekin never is. The published guides follow in a Docs section. The blog's live posts follow in a section of their own, which is left out while no post
  * is live or the API cannot answer. A Catalog section names the catalog's page and each category's,
  * and is left out while the catalog is off, has no published item, or the API cannot answer.
  */
 /** What Pursekin is and where it stands, in English: the summary under the title. */
 export const LLMS_SUMMARY = `${siteEnglishText().t(`HomeHero.title`)} ` +
-  `Status: being rebuilt, not ready to use yet.`
+  `Status: live; sign-up is by invite and self-hosting is open.`
 
 export const handler = define.handlers({
   async GET(ctx) {
@@ -41,7 +41,7 @@ export const handler = define.handlers({
           title: `Pages`,
           links: SITE_PAGES
             .filter(({ path }) => ctx.state.newsletter || path !== FORM_ACTIONS.subscribe)
-            .filter(({ path }) => ctx.state.notes || path !== API_DOCS_PATH)
+            .filter(({ path }) => apiDocsOn(ctx.state.notes) || path !== API_DOCS_PATH)
             .filter(({ path }) => !path.startsWith(`${DOCS_PATH}/`) || path === API_DOCS_PATH)
             .map(link),
         },

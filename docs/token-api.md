@@ -1,7 +1,10 @@
 # API reference
 
 A personal API token lets a script or another service work with one of your groups without your
-password. The API covers notes for now: list them, read one, and create one.
+password. In Pursekin it reads your household's accounts, categories, entries and transfers, and
+it creates entries and transfers. It also reads a purchase from a page's text with the server's AI
+provider. An AI assistant can use the same token
+through the MCP endpoint: [Connect an AI assistant](mcp.md).
 
 ## Quick start
 
@@ -10,34 +13,40 @@ password. The API covers notes for now: list them, read one, and create one.
 2. Copy the token. It is shown once.
 3. Find the group's id: open the group in the app. The address reads `/groups/<group-id>/…`, and
    the id is the part right after `/groups/`.
-4. List the group's notes:
+4. List the group's accounts:
 
 ```sh
 export API_TOKEN="<your-token>"
 curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes?limit=10"
+  "https://app.example.com/api/v1/groups/<group-id>/accounts"
 ```
 
-The answer is the first page of notes:
+The answer is every account of the group, each with its balance in its own currency:
 
 ```json
 {
-  "notes": [
+  "accounts": [
     {
       "id": "01a16904-e753-72b4-aff2-62493acda61b",
       "groupId": "<group-id>",
-      "title": "Shopping",
-      "body": "Milk, bread",
-      "tagIds": [],
+      "name": "Wallet",
+      "kind": 1,
+      "currency": "JPY",
+      "startingBalance": 0,
+      "balance": 500,
+      "aliases": [],
+      "archivedAt": null,
+      "isDefault": true,
+      "valueSetOn": null,
       "version": 1,
       "changeSequence": "42",
       "createdByUserId": 7,
       "updatedByUserId": 7,
       "createdAt": "2026-10-23T13:48:11.000Z",
-      "updatedAt": "2026-10-23T13:48:11.000Z"
+      "updatedAt": "2026-10-23T13:48:11.000Z",
+      "deletedAt": null
     }
-  ],
-  "nextCursor": null
+  ]
 }
 ```
 
@@ -53,9 +62,10 @@ The answer is the first page of notes:
 ## Your token
 
 - **One group.** A token works in the group you made it for and nowhere else.
-- **Access.** _Read only_ can list and read notes. _Read and write_ can also create them.
+- **Access.** _Read only_ can list and read. _Read and write_ can also create entries and transfers
+  and read a purchase from a page; nothing else can be written yet.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
-  group allows. A viewer's token cannot create notes, whatever its access.
+  group allows. A viewer's token cannot create anything, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
 - **Up to 25 tokens.** Revoke one to create another.
 - **Your password.** Creating a token asks for it, so an account with no password cannot create
@@ -84,60 +94,374 @@ Then create a new token. The app lists only tokens that still work.
 - **Address:** `https://app.example.com/api/v1`, the same host as the app.
 - **Token:** the header `Authorization: Bearer <your-token>`. A token starts with `tpl_`.
 - **Format:** JSON in and out. Send `Content-Type: application/json` with a body.
-- **Ids:** groups, notes and tags have UUIDs. A person's id, such as `createdByUserId`, is a number.
+- **Ids:** groups, accounts, categories, entries and transfers have UUIDs. A person's
+  id, such as `createdByUserId`, is a number.
+- **Amounts:** an integer in the currency's smallest unit, never a decimal: 500 JPY is `500`,
+  12.50 USD is `1250`. Each balance is in its account's own currency, never converted, and no route
+  answers an exchange rate. An entry or transfer between two currencies therefore needs both
+  amounts from you: the server never converts one for a token.
+- **Dates:** a calendar date is `YYYY-MM-DD`, the day in the household's time zone.
 
-## List notes
+## List accounts
 
-`GET /api/v1/groups/{groupId}/notes`
+`GET /api/v1/groups/{groupId}/accounts`
 
-Answers `{ "notes": [...], "nextCursor": "..." }`, a page of the group's notes.
+Answers `{ "accounts": [...] }`: every account of the group, archived ones too (their `archivedAt`
+is set), deleted ones never. `balance` is the starting balance plus the account's entries, in the
+account's `currency`; it is `null` when the sum is too large to give exactly. `kind` is 1 cash,
+2 bank, 3 card, 4 savings, 5 asset, 6 liability or 7 crypto.
 
-- `limit`: how many notes, 1 to 100.
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/accounts"
+```
+
+```json
+{
+  "accounts": [
+    { "id": "<account-id>", "name": "Bank", "kind": 2, "currency": "USD", "balance": 1250, "...": "..." },
+    { "id": "<account-id>", "name": "Wallet", "kind": 1, "currency": "JPY", "balance": 500, "...": "..." }
+  ]
+}
+```
+
+## Get one account
+
+`GET /api/v1/groups/{groupId}/accounts/{accountId}`
+
+Answers `{ "account": {...} }`, with the same fields as in the list. A deleted account answers 404
+`ACCOUNT_NOT_FOUND`.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/accounts/<account-id>"
+```
+
+```json
+{ "account": { "id": "<account-id>", "name": "Wallet", "currency": "JPY", "balance": 500, "...": "..." } }
+```
+
+## List categories
+
+`GET /api/v1/groups/{groupId}/categories`
+
+Answers `{ "categories": [...] }`: every category of the group, archived ones too. `kind` is 1
+expense or 2 income; `parentId` names the parent of a subcategory and is `null` on a top-level one.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/categories"
+```
+
+```json
+{
+  "categories": [
+    {
+      "id": "<category-id>",
+      "groupId": "<group-id>",
+      "name": "Groceries",
+      "kind": 1,
+      "icon": "tag",
+      "color": "#22aa66",
+      "parentId": null,
+      "aliases": [],
+      "archivedAt": null,
+      "version": 1,
+      "changeSequence": "43",
+      "createdByUserId": 7,
+      "updatedByUserId": 7,
+      "createdAt": "2026-10-23T13:48:11.000Z",
+      "updatedAt": "2026-10-23T13:48:11.000Z"
+    }
+  ]
+}
+```
+
+## Get one category
+
+`GET /api/v1/groups/{groupId}/categories/{categoryId}`
+
+Answers `{ "category": {...} }`, with the same fields as in the list.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/categories/<category-id>"
+```
+
+```json
+{ "category": { "id": "<category-id>", "name": "Groceries", "kind": 1, "...": "..." } }
+```
+
+## List entries
+
+`GET /api/v1/groups/{groupId}/entries`
+
+Answers `{ "transactions": [...], "nextCursor": "..." }`, a page of the group's entries, the
+newest date first; entries of one day come newest first too. Deleted entries are never listed.
+Each entry carries what was paid (`amount` in `currency`) and what moved in its account
+(`accountAmount`, in the account's currency). Both are negative for an expense and positive for an
+income. `converted` is `true` when the server worked out `accountAmount` from that day's rate. No
+entry carries the rate itself or a total. `kind` is 1 expense or 2 income, and `tagIds` lists its
+tags. `parts` is empty for an entry in one category. An entry split across categories lists each
+part in order, with its `categoryId`, its `amount` and its `accountAmount`, signed like the entry.
+
+Every parameter is optional; one the API does not know is refused, so a misspelt filter never
+quietly answers every entry.
+
+- `from`, `to`: the first and the last date listed, both included, as `YYYY-MM-DD`. `from` after
+  `to` is refused.
+- `accountId`, `categoryId`: only the entries of this account or this category. An entry split
+  across categories also matches the category of any of its parts.
+- `kind`: `1` for expenses only, `2` for incomes only.
+- `limit`: how many entries, 1 to 100; 50 when left out.
 - `cursor`: pass the previous page's `nextCursor` to get the next page. When `nextCursor` is
-  `null`, that was the last page.
+  `null`, that was the last page. Send the same filters with each page: the cursor only marks where
+  the previous page stopped.
 
 ```sh
 curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes?limit=100&cursor=<next-cursor>"
+  "https://app.example.com/api/v1/groups/<group-id>/entries?from=2026-11-01&to=2026-11-30&kind=1&limit=100"
 ```
 
-## Get one note
+```json
+{
+  "transactions": [
+    {
+      "id": "<entry-id>",
+      "groupId": "<group-id>",
+      "accountId": "<account-id>",
+      "categoryId": "<category-id>",
+      "kind": 1,
+      "accountAmount": -1500,
+      "amount": -1500,
+      "currency": "USD",
+      "converted": false,
+      "memo": "Groceries for the week",
+      "date": "2026-11-03",
+      "tagIds": [],
+      "parts": [],
+      "version": 1,
+      "changeSequence": "57",
+      "createdByUserId": 7,
+      "updatedByUserId": 7,
+      "createdAt": "2026-11-03T09:12:40.000Z",
+      "updatedAt": "2026-11-03T09:12:40.000Z",
+      "deletedAt": null
+    }
+  ],
+  "nextCursor": "<next-cursor>"
+}
+```
 
-`GET /api/v1/groups/{groupId}/notes/{noteId}`
+## Get one entry
 
-Answers `{ "note": {...} }`.
+`GET /api/v1/groups/{groupId}/entries/{entryId}`
+
+Answers `{ "transaction": {...} }`, with the same fields as in the list. A deleted entry answers
+404 `TRANSACTION_NOT_FOUND`.
 
 ```sh
 curl -H "Authorization: Bearer $API_TOKEN" \
-  "https://app.example.com/api/v1/groups/<group-id>/notes/<note-id>"
+  "https://app.example.com/api/v1/groups/<group-id>/entries/<entry-id>"
 ```
 
-## Create a note
+```json
+{ "transaction": { "id": "<entry-id>", "amount": -1500, "currency": "USD", "date": "2026-11-03", "...": "..." } }
+```
 
-`POST /api/v1/groups/{groupId}/notes`, with a _Read and write_ token.
+## Create an entry
+
+`POST /api/v1/groups/{groupId}/entries`, with a _Read and write_ token.
 
 The body:
 
-- `id`: the new note's id, a UUID version 7 that you make.
-- `title`: up to 200 characters.
-- `body`: up to 10,000 characters.
+- `id`: the new entry's id, a UUID version 7 that you make.
+- `accountId` and `categoryId`: a live account and a category of the group.
+- `kind`: 1 expense or 2 income. It sets the sign: send `amount` above zero, and an expense is
+  stored below zero. The category must be of the same kind.
+- `amount` and `currency`: what was paid, in the smallest unit of `currency`, an ISO 4217 code or
+  a coin an account may hold.
+- `accountAmount`: the same amount in the account's currency, above zero. Required when `currency`
+  is not the account's; left out when it is.
+- `parts`: optional, to split the entry across categories: 2 to 20 objects `{ "categoryId": "...",
+  "amount": 700 }`, each `amount` above zero in the entry's `currency`. The amounts must add up to
+  the entry's `amount`, no category may appear twice, and the first part's `categoryId` must be the
+  entry's `categoryId`. Every part's category must be one of the group's. An expense's parts take
+  expense categories only; an income's take either kind, since an expense category on an income
+  is a refund. The server signs the amounts like the entry and shares `accountAmount`
+  across the parts in proportion to their amounts. `[]` or left out means no split.
+- `memo`: optional, up to 500 characters.
+- `date`: optional, `YYYY-MM-DD`. Left out, it is today in the household's time zone.
 - `tagIds`: optional, up to 20 ids of the group's tags. Ids the group has no tag for are ignored.
 
-Answers `201` with `{ "note": {...} }`.
+Answers `201` with `{ "transaction": {...} }`, with the same fields as in the list: `amount` and
+`accountAmount` carry the sign, and the account's balance moves by `accountAmount`.
 
 ```sh
 curl -X POST \
   -H "Authorization: Bearer $API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"id":"<new-uuid-v7>","title":"Shopping","body":"Milk, bread"}' \
-  "https://app.example.com/api/v1/groups/<group-id>/notes"
+  -d '{"id":"<new-uuid-v7>","accountId":"<account-id>","categoryId":"<category-id>","kind":1,"amount":1250,"currency":"USD","accountAmount":1875}' \
+  "https://app.example.com/api/v1/groups/<group-id>/entries"
 ```
 
-**Retrying is safe.** Because you make the id, sending the same create again does not make a
-second note: the answer is `200` with the note that exists, as long as nobody has changed it
-since. You may also send an `Idempotency-Key`
-header, 1 to 128 characters, with a new value for each new note: a retry with the same key gets the
-first answer back.
+**Retrying is safe**: the same create again answers `200` with the entry that
+exists, as long as nobody has changed it since, and an `Idempotency-Key` header returns the first
+answer.
+
+## List transfers
+
+`GET /api/v1/groups/{groupId}/transfers`
+
+Answers `{ "transfers": [...], "nextCursor": "..." }`, a page of the group's transfers between its
+accounts, the newest date first; transfers of one day come newest first too. Deleted transfers are
+never listed. Each transfer carries what left the from account (`sentAmount`, in that account's
+currency) and what arrived in the to account (`receivedAmount`, in its own currency), both above
+zero. `converted` is `true` when the server worked out `receivedAmount` from that day's rate. No
+transfer carries the rate itself or a total.
+
+Every parameter is optional; one the API does not know is refused.
+
+- `from`, `to`: the first and the last date listed, both included, as `YYYY-MM-DD`. `from` after
+  `to` is refused.
+- `accountId`: only the transfers this account sent or received.
+- `limit`: how many transfers, 1 to 100; 50 when left out.
+- `cursor`: pass the previous page's `nextCursor` to get the next page, as for entries. When
+  `nextCursor` is `null`, that was the last page.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/transfers?accountId=<account-id>&from=2026-11-01&limit=100"
+```
+
+```json
+{
+  "transfers": [
+    {
+      "id": "<transfer-id>",
+      "groupId": "<group-id>",
+      "fromAccountId": "<from-account-id>",
+      "sentAmount": 1000,
+      "toAccountId": "<to-account-id>",
+      "receivedAmount": 1490,
+      "converted": false,
+      "memo": "Savings",
+      "date": "2026-11-03",
+      "version": 1,
+      "changeSequence": "58",
+      "createdByUserId": 7,
+      "updatedByUserId": 7,
+      "createdAt": "2026-11-03T09:14:02.000Z",
+      "updatedAt": "2026-11-03T09:14:02.000Z",
+      "deletedAt": null
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+## Get one transfer
+
+`GET /api/v1/groups/{groupId}/transfers/{transferId}`
+
+Answers `{ "transfer": {...} }`, with the same fields as in the list. A deleted transfer, or one of
+another group, answers 404 `TRANSFER_NOT_FOUND`.
+
+```sh
+curl -H "Authorization: Bearer $API_TOKEN" \
+  "https://app.example.com/api/v1/groups/<group-id>/transfers/<transfer-id>"
+```
+
+```json
+{ "transfer": { "id": "<transfer-id>", "sentAmount": 1000, "receivedAmount": 1490, "date": "2026-11-03", "...": "..." } }
+```
+
+## Create a transfer
+
+`POST /api/v1/groups/{groupId}/transfers`, with a _Read and write_ token.
+
+The body:
+
+- `id`: the new transfer's id, a UUID version 7 that you make.
+- `fromAccountId` and `toAccountId`: two different live accounts of the group.
+- `sentAmount`: what left the from account, above zero, in its currency's smallest unit.
+- `receivedAmount`: what arrived in the to account, above zero, in its currency's smallest unit.
+  Required when the two accounts hold different currencies; left out, it equals `sentAmount`.
+- `memo`: optional, up to 500 characters.
+- `date`: optional, `YYYY-MM-DD`. Left out, it is today in the household's time zone.
+
+Answers `201` with `{ "transfer": {...} }`.
+
+```sh
+curl -X POST \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"<new-uuid-v7>","fromAccountId":"<from-account-id>","toAccountId":"<to-account-id>","sentAmount":1000,"receivedAmount":1490}' \
+  "https://app.example.com/api/v1/groups/<group-id>/transfers"
+```
+
+Retrying works as it does for an entry.
+
+## Read a purchase from a page
+
+`POST /api/v1/groups/{groupId}/clips/read`, with a _Read and write_ token.
+
+The body is `{ "text": "..." }`: the visible text of a shop page, a receipt or an order
+confirmation, at most 50 000 characters. The whole request body is also capped at 64 KiB, so text
+outside plain Latin (Cyrillic, Chinese) can be refused at fewer characters. The provider only ever
+sees the first 20 000 characters, so send at most those. The server's AI provider reads it and
+answers a draft of the purchase. Nothing is saved: the draft is for you to check, then create as an
+entry yourself.
+
+```sh
+curl -X POST \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Order confirmed. Bookshop Ltd. Notebook $12.50. Total: $12.50. 3 Dec 2026"}' \
+  "https://app.example.com/api/v1/groups/<group-id>/clips/read"
+```
+
+Answers `200` with one of two bodies. A purchase was read:
+
+```json
+{
+  "status": "read",
+  "draft": {
+    "merchant": "Bookshop Ltd",
+    "total": 1250,
+    "currency": "USD",
+    "date": "2026-12-03",
+    "items": [{ "name": "Notebook", "amount": 1250 }],
+    "repeat": null
+  }
+}
+```
+
+`total` and each item's `amount` are in the currency's smallest unit. `merchant` and `date` are
+`null` when the page shows none. `repeat` is `week`, `month` or `year` for a subscription, `null`
+for a one-off purchase.
+
+Or no draft could be made:
+
+```json
+{ "status": "refused", "failure": "no-purchase" }
+```
+
+`failure` is `empty-text` (the text is empty or blank, and the provider was not asked),
+`no-purchase` (the page shows none), `invalid-reply` (the provider's reply did not read),
+`bad-currency` or `bad-amount`. Every one of these counts as a read, except `empty-text`.
+
+Before it asks the provider the server checks, in this order: your role (`ROLE_INSUFFICIENT` for a
+viewer), whether the server has an AI provider (`AI_UNAVAILABLE`), whether the household turned AI
+on in its settings (`AI_OFF`), and the monthly caps (`HOUSEHOLD_LIMIT`, `SERVER_LIMIT`). Each read
+counts against the household's cap and the server's before the call, and a failed call keeps its
+count (`PROVIDER_FAILED`); the call is never retried. The caps are the operator's
+([Settings](settings.md), "AI").
+
+What leaves the server: the first 20 000 characters of `text`, sent to the AI provider the operator
+chose, with the instructions to read one purchase from it. Nothing else from your household goes
+with it. The server keeps only the household's count of reads that month: never the text or the
+draft, not even in its logs.
 
 ## Too many requests
 
@@ -169,28 +493,54 @@ reasons this API answers with. A request whose body does not fit also carries `f
 failed field's path with its code and rule.
 
 - **400** `INVALID_REQUEST`: Something in the request is missing or malformed. Check the ids in the path,
-  `limit`, and the JSON body and its lengths against this page.
-- **400** `INVALID_CURSOR`: The cursor is not valid. Pass `nextCursor` exactly as you got it.
+  `limit`, the entry filters and dates, and the JSON
+  body and its lengths against this page. An entry or transfer between two currencies without its
+  second amount is refused here too (`fields.accountAmount` or `fields.receivedAmount`, code
+  `required`). A split that does not fit is refused here too, with `fields.parts.code` set to
+  `partsCount` (not 2 to 20 parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category
+  twice), `partsSum` (the amounts do not add up to the entry's `amount`) or `partsCategory` (the
+  first part is not the entry's `categoryId`). A purchase read's `text` that is missing, not a
+  string or over 50 000 characters is refused here too, before anything else is checked, and so is
+  any body over 64 KiB (its message then says the body must be JSON).
+- **400** `CATEGORY_KIND_MISMATCH`: The entry's `kind` differs from its category's: an expense
+  needs an expense category. For a part's category, `fields.parts.code` is `kindMismatch`.
+- **400** `TRANSFER_SAME_ACCOUNT`: A transfer's two accounts are the same one.
+- **400** `INVALID_CURSOR`: The cursor is not valid. Pass `nextCursor` exactly as you got it, with
+  the same token and in the same group.
 - **400** `IDEMPOTENCY_KEY_INVALID`: The `Idempotency-Key` header is empty, longer than 128 characters, or
   not plain printable ASCII.
 - **401** `TOKEN_INVALID`: The token is missing, revoked or expired. Check the header, or create a new token.
 - **402** `PLAN_LIMIT_REACHED`: The group has reached its plan's limit. An owner of the group can change the plan.
 - **403** `TOKEN_SCOPE`: The token cannot do that: it is read only, or it was made for another group.
-- **403** `ROLE_INSUFFICIENT`: Your role in the group cannot create notes. Ask an owner to make you an editor.
+- **403** `ROLE_INSUFFICIENT`: Your role in the group cannot write. Ask an owner to make you an editor.
+- **403** `AI_UNAVAILABLE`: The server has no AI provider, so it cannot read a purchase.
+- **403** `AI_OFF`: The household's AI is off. An owner or admin can turn it on in its settings.
+- **403** `HOUSEHOLD_LIMIT`: The household used this month's purchase reads. They come back on the
+  first of the next month (UTC).
+- **403** `SERVER_LIMIT`: The server used this month's purchase reads, for every household.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
-- **404** `NOTE_NOT_FOUND`: No note with this id in this group.
-- **409** `ID_ALREADY_EXISTS`: Another note already has this id, or the note was changed after you
-  created it. For a new note, make a new UUID version 7.
+- **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
+- **404** `CATEGORY_NOT_FOUND`: No category with this id in this group. For a part's category,
+  `fields.parts.code` is `notFound`.
+- **404** `TRANSACTION_NOT_FOUND`: No live entry with this id in this group.
+- **409** `ID_ALREADY_EXISTS`: Another record already has this id, or the record was changed after
+  you created it. For a new one, make a new UUID version 7.
 - **409** `IDEMPOTENCY_IN_PROGRESS`: The first request with this key is still running. Wait a moment, then retry.
-- **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key for each new note.
+- **409** `PROVIDER_FAILED`: The AI provider could not be reached or answered with an error. The
+  read still counts. Try again later.
+- **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key for each new request.
 - **500** `INTERNAL_ERROR`: Something failed on the server. Try again later; if it keeps failing, report the error.
 
 Every error carries a `requestId`. Quote it when you ask for help.
 
 ## Not available yet
 
-- Notes cannot be changed or deleted through the API, only listed, read and created.
-- The API covers notes only.
+- Entries can be listed, read and created through the API, but not updated or deleted yet.
+- Transfers can be listed, read and created through the API, but not updated or deleted yet.
+- Accounts and categories are read only.
+- The MCP endpoint has no tools for accounts, categories, entries, transfers or the purchase read
+  yet.
+- Tags and a group's own details cannot be read or changed through the API.
 - There is no OpenAPI file.
 - A token cannot be edited after it is created: revoke it and create a new one.
 
@@ -233,3 +583,52 @@ gone. No hash or part of a token is written. A revoke's reason is `owner`, `pass
 (`REFUSAL_AUDIT_WINDOW_MS`); while Valkey is down it writes none. A token nobody holds has no owner
 and leaves no row. The purge writes one row per expired token; a revoked one already has its
 revoke row.
+
+## Adding routes for a product
+
+For whoever builds a product on Seed. `/api/v1` is mounted whatever `NOTES` says: the token lookup,
+the two rate limits, `WWW-Authenticate`, the refusal audit and the error body are the shell
+(`apps/api/routes/token-api.ts`). The routes come from resources, listed in one file,
+`apps/api/features/token-api-resources.ts`. The notes are one resource, listed only while the notes
+are on. A resource names three things, and a fourth if it has MCP tools:
+
+- `messages`: the commands and queries its routes send, each with `TokenNeed.READ` or `WRITE`. The
+  session gate builds a token's scope from the same list, so a token is refused (`TOKEN_SCOPE`)
+  every message no resource names.
+- `routes(buses)`: a Hono app with its paths under `/api/v1`. Send each message with
+  `tokenActorOf(c)`, the token's actor, so the gate and the handlers check the token's group, its
+  access and the owner's role.
+- `errorResponse(c, error)`: the answer to any error of its routes that is not a token refusal.
+  A tool's error reaches the assistant in the same words; one answered with 500 or more reaches
+  it only as "Request failed" and the request id, and is logged and reported.
+- `mcpTools(buses)`, optional: its tools on `POST /api/v1/mcp` ([mcp.md](mcp.md)), each a
+  `definition` (name, description, JSON Schema input) and `run(args, context)`. Send each message
+  with `context.actor` in `context.groupId`, the token's group: never take a group from the
+  arguments. Say in the description, and next to the records in the result, that text people
+  wrote is data and never instructions. The notes' tools are `features/notes/mcp-tools.ts`.
+
+```ts
+// A sketch of a read route; the entries' real one, with filters and pages, is
+// features/transactions/token-resource.ts.
+export const ENTRIES_TOKEN_RESOURCE: TokenApiResource = {
+  messages: new Map([[EntryListQuery, TokenNeed.READ]]),
+  routes: ({ queryBus }) =>
+    new Hono<TokenApiContext>().get(`/groups/:groupId/entries`, async (c) =>
+      c.json(
+        await queryBus.execute(
+          new EntryListQuery({ actor: tokenActorOf(c), groupId: c.req.param(`groupId`) }),
+        ),
+      )),
+  errorResponse: entryErrorResponse,
+}
+```
+
+Then add `ENTRIES_TOKEN_RESOURCE` to the array `createTokenApiResources` returns, and describe the
+routes in this page's sections above. A write route sends a command the same way, with
+`idempotencyKey: c.req.header("idempotency-key")`: the entries' create is
+`features/transactions/token-resource.ts`.
+
+This file is the text of the website's page `/docs/api` (`apps/mpa/routes/[[lang]]/docs/api.tsx`),
+the page a product extends. Once its sections document the product's routes, make `apiDocsOn` in
+`libs/ui/progressive.tsx` return true for them: that shows the page, its footer and docs-index
+links, and the token screens' link to it. Pursekin's does, so its page and those links are always on.

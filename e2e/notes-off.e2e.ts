@@ -85,8 +85,9 @@ test.describe("the notes switched off", () => {
       await expect(field).toBeFocused()
       // ">" lists every command, Go to included. Theme is listed there and for none of the queries
       // below, so its row going away shows the list followed the query.
+      // Its name ends with the chosen theme, System for a new person.
       const theme = page.locator(`[data-e2e=search]`).getByRole(`option`, {
-        name: `Theme`,
+        name: `Theme System`,
         exact: true,
       })
       const listed: string[] = []
@@ -104,6 +105,36 @@ test.describe("the notes switched off", () => {
     } finally {
       await cleanup(request, email)
     }
+  })
+
+  test.describe("with a website named", () => {
+    // The service worker would answer `/config.json` from its copy instead of the test's.
+    test.use({ serviceWorkers: "block" })
+
+    test("the API token screens link the API reference, which the website has with the notes off", async ({ page, request }) => {
+      test.setTimeout(120_000)
+      const email = `e2e-notes-off-tokens-${uuidV7().slice(-8)}@example.com`
+      const docsLink = `a[href*="/docs/api"]`
+      // The stack names no website, and a product without one links no docs either: name one, so
+      // the link shows for the website and not for a missing one.
+      await page.route(`**/config.json`, async (route) => {
+        const config = await (await route.fetch()).json()
+        await route.fulfill({ json: { ...config, site: `www.example.com` } })
+      })
+      try {
+        await signUpInPage(page, email, password, page.locator(`[data-e2e=shell-ws-status]`))
+
+        const tokens = page.locator(`[data-e2e=api-tokens]`)
+        await gotoApp(page, `${appBase}/profile/api-tokens`, tokens)
+        await expect(page.locator(`[data-e2e=api-token-create-open]`)).toBeVisible()
+        await expect(page.locator(docsLink).first()).toBeVisible()
+
+        await gotoApp(page, `${appBase}/tokens/new`, page.locator(`[data-e2e=api-token-name]`))
+        await expect(page.locator(docsLink).first()).toBeVisible()
+      } finally {
+        await cleanup(request, email)
+      }
+    })
   })
 
   test("/tags opens with no note count, and a tag can be made", async ({ page, request }) => {

@@ -2,7 +2,7 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "AdminApiTokens.tokenRevoked": "{token} revogado.",
-  "AdminApiTokens.deviceRemoved": "Dispositivo {device} removido.",
+  "AdminApiTokens.deviceRemoved": "Dispositivo removido: {device}.",
   "AdminApiTokens.title": "Tokens de API",
   "AdminApiTokens.subtitle":
     "Todos os tokens de API, de quem é cada um e quando foi usado pela última vez.",
@@ -42,7 +42,7 @@ export default {
   "AdminApiTokens.revoking": "Revogando…",
   "AdminApiTokens.removeDeviceTitle": "Remover este dispositivo",
   "AdminApiTokens.removeDeviceText":
-    "O dispositivo <device>{device}</device> deixa de receber notificações push. O dono pode ativá-las de novo nesse dispositivo.",
+    "<device>{device}</device> deixa de receber notificações push. O dono pode ativá-las de novo nesse dispositivo.",
   "AdminApiTokens.remove": "Remover",
   "AdminApiTokens.removing": "Removendo…",
   "AdminApiTokens.readWrite": "Leitura e escrita",
@@ -194,6 +194,19 @@ export default {
   "AdminAuditEvent.userBlocked": "Bloqueado por um operador",
   "AdminAuditEvent.userUnblocked": "Desbloqueado por um operador",
   "AdminAuditEvent.pushDeviceRemoved": "Dispositivo de push removido por um operador",
+  "AdminAuditEvent.weeklyDigestOff": "Resumo semanal desativado por um operador",
+  "AdminPersonDigest.loading": "Carregando o resumo semanal",
+  "AdminPersonDigest.off": "O resumo semanal está desativado.",
+  "AdminPersonDigest.weekday": "Dia",
+  "AdminPersonDigest.hour": "Hora",
+  "AdminPersonDigest.timeZone": "Fuso horário",
+  "AdminPersonDigest.next": "Próximo resumo",
+  "AdminPersonDigest.turnOff": "Desativar",
+  "AdminPersonDigest.turnOffTitle": "Desativar o resumo semanal?",
+  "AdminPersonDigest.turnOffText":
+    "Esta pessoa não receberá mais e-mails semanais até ativar o resumo de novo. O registro de auditoria anota isso.",
+  "AdminPersonDigest.turningOff": "Desativando…",
+  "AdminPersonDigest.turnedOff": "Resumo semanal desativado.",
   "AdminAuditEvent.subscriberRemoved": "Inscrito da newsletter removido",
   "AdminAuditEvent.confirmationResent": "Confirmação da newsletter reenviada",
   "AdminAuditEvent.subscribersExported": "Inscritos da newsletter exportados",
@@ -211,6 +224,9 @@ export default {
   "AdminAuditEvent.uploadTokenUsed": "Vídeo do blog enviado com um token",
   "AdminAuditEvent.uploadTokenRevoked": "Token de envio do blog revogado",
   "AdminAuditEvent.uploadTokenRefused": "Token de envio do blog recusado",
+  "AdminAuditEvent.operatorTokenCreated": "Token de operador criado",
+  "AdminAuditEvent.operatorTokenRevoked": "Token de operador revogado",
+  "AdminAuditEvent.operatorTokenRefused": "Token de operador recusado",
   "AdminAuditEvent.pictureChanged": "Foto de perfil alterada",
   "AdminAuditEvent.pictureRemovedByPerson": "Foto de perfil removida",
   "AdminAuditEvent.signedInWithLink": "Entrou com um link por e-mail",
@@ -222,6 +238,7 @@ export default {
   "AdminAuditEvent.cancellationUndone": "Cancelamento desfeito por um operador",
   "AdminAuditEvent.planGiven": "Plano pago dado de presente por um operador",
   "AdminAuditEvent.giftEnded": "Presente encerrado por um operador",
+  "AdminAuditEvent.giftExpired": "Presente chegou à data de término",
   "AdminAuditEvent.catalogItemCreated": "Item do catálogo adicionado",
   "AdminAuditEvent.catalogItemUpdated": "Item do catálogo salvo",
   "AdminAuditEvent.catalogItemPublished": "Item do catálogo publicado",
@@ -386,6 +403,8 @@ export default {
   "AdminBillingCustomer.cancellationUndone": "Cancelamento desfeito",
   "AdminBillingCustomer.planGiven": "Plano pago dado de presente",
   "AdminBillingCustomer.giftEnded": "Presente encerrado",
+  "AdminBillingCustomer.giftExpired": "Presente expirado",
+  "AdminBillingCustomer.onEndDate": "Automaticamente, na data de término.",
   "AdminBillingCustomer.by": "Por {operator}.",
   "AdminBillingCustomer.byRemoved": "Por um operador que já foi removido.",
   "AdminBillingCustomer.note": "Observação: {note}",
@@ -465,6 +484,7 @@ export default {
   "AdminBlog.noMatchHint": "Tente outro título ou limpe os filtros.",
   "AdminBlog.clear": "Limpar filtros",
   "AdminBlog.goesLive": "Publica em {date}",
+  "AdminBlog.unpublished": "Despublicado",
   "AdminBlog.notYet": "Ainda não",
   "AdminBlog.colTitle": "Título",
   "AdminBlog.colTopic": "Tema",
@@ -514,14 +534,14 @@ export default {
   "AdminBlogChannels.signInOk": "O login no LinkedIn vale até {date}.",
   "AdminBlogChannels.signInSoon": {
     "one":
-      "O login no LinkedIn expira daqui a {count} dia, em {date}. Renove com <cmd>{command}</cmd>.",
+      "O login no LinkedIn expira daqui a {count} dia, em {date}. Renove com <cmd>{command}</cmd>, cole as linhas que ele mostra no arquivo env do servidor e faça o deploy.",
     "many":
-      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>.",
+      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>, cole as linhas que ele mostra no arquivo env do servidor e faça o deploy.",
     "other":
-      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>.",
+      "O login no LinkedIn expira daqui a {count} dias, em {date}. Renove com <cmd>{command}</cmd>, cole as linhas que ele mostra no arquivo env do servidor e faça o deploy.",
   },
   "AdminBlogChannels.signInExpired":
-    "O login no LinkedIn expirou em {date}. Os posts ficam esperando até você rodar <cmd>{command}</cmd>.",
+    "O login no LinkedIn expirou em {date}. Os posts ficam esperando até você rodar <cmd>{command}</cmd>, colar as linhas que ele mostra no arquivo env do servidor e fazer o deploy.",
   "AdminBlogChannels.loading": "Carregando canais de divulgação",
   "AdminBlogChannels.listError":
     "Não foi possível carregar os canais de divulgação. Tente de novo daqui a pouco.",
@@ -658,8 +678,11 @@ export default {
   "AdminBlogSharing.presetLanguage": "Idioma errado",
   "AdminBlogSharing.presetLater": "Mais tarde",
   "AdminBlogSharing.linkRequired": "Adicione o link.",
-  "AdminBlogSharing.autoHint": "Publica automaticamente quando o post for ao ar.",
+  "AdminBlogSharing.autoIdle":
+    "Nada está na fila para publicar aqui. Publique agora, ou publique você mesmo e marque como publicado.",
+  "AdminBlogSharing.postNow": "Publicar agora",
   "AdminBlogSharing.posting": "Publicando…",
+  "AdminBlogSharing.postingAgain": "Publicando de novo",
   "AdminBlogSharing.autoFailed":
     "Não foi possível publicar: {reason}. Tente de novo ou publique manualmente e marque como publicado.",
   "AdminBlogSharing.autoNoKey":
@@ -731,7 +754,7 @@ export default {
   },
   "AdminBlogDialogs.publish": "Publicar",
   "AdminBlogDialogs.figuresHidden": {
-    "one": "1 figura não vai aparecer",
+    "one": "{count} figura não vai aparecer",
     "many": "{count} figuras não vão aparecer",
     "other": "{count} figuras não vão aparecer",
   },
@@ -837,14 +860,14 @@ export default {
   "AdminBlogEditor.bodyHintFigures":
     "Escrito em Markdown. Para adicionar uma figura interativa, coloque a tag dela em uma linha só: <code>{example}</code>",
   "AdminBlogEditor.problemsTitle": {
-    "one": "1 problema neste post",
+    "one": "{count} problema neste post",
     "many": "{count} problemas neste post",
     "other": "{count} problemas neste post",
   },
   "AdminBlogEditor.problemsLine":
     "Os leitores não verão estas linhas. O resto do post aparece como foi escrito.",
   "AdminBlogEditor.problemsCount": {
-    "one": "1 problema",
+    "one": "{count} problema",
     "many": "{count} problemas",
     "other": "{count} problemas",
   },
@@ -897,7 +920,7 @@ export default {
   "AdminBlogEditor.topicHint": "Agrupa os posts na página do blog. Escolha um ou digite um novo.",
   "AdminBlogEditor.authorUrl": "Link do autor",
   "AdminBlogEditor.authorUrlHint":
-    "O nome do autor no post vai levar para cá, como a página “Sobre mim”, para que leitores e buscadores saibam quem o escreveu. Deixe em branco se não quiser link.",
+    "Link no nome do autor no post, como a página “Sobre mim”. Deixe em branco se não quiser link.",
   "AdminBlogEditor.relatedFeature": "Recurso relacionado",
   "AdminBlogEditor.relatedFeatureHint":
     "A página de recurso do site de que o post trata, como realtime para /features/realtime. O post leva a ela abaixo da linha do autor. Deixe em branco se não houver.",
@@ -923,6 +946,7 @@ export default {
     "other": "{count} pendentes",
   },
   "AdminBlogEditor.sharingChecklist": "Checklist de divulgação",
+  "AdminBlogEditor.videoLink": "Vídeo e Short",
   "AdminBlogEditor.publishedUpdated": "Publicado em {date} · Atualizado em {updated}.",
   "AdminBlogEditor.emailedTo": {
     "one": "Enviado por e-mail a {count} em {date}",
@@ -979,6 +1003,63 @@ export default {
   "AdminBlogUploadTokens.stay": "Ficar",
   "AdminBlogUploadTokens.discardMessage":
     "O token ainda não foi criado, e o que você digitou será perdido.",
+  "AdminBlogVideo.title": "Vídeo e Short",
+  "AdminBlogVideo.back": "Voltar ao post",
+  "AdminBlogVideo.loading": "Carregando o vídeo",
+  "AdminBlogVideo.retry": "Tentar de novo",
+  "AdminBlogVideo.kinds": "Qual corte",
+  "AdminBlogVideo.video": "Vídeo",
+  "AdminBlogVideo.short": "Short",
+  "AdminBlogVideo.noVideo": "Este post ainda não tem vídeo",
+  "AdminBlogVideo.noShort": "Este post ainda não tem Short",
+  "AdminBlogVideo.noCutHint": "Envie um corte com deno task video:send e aprove-o aqui.",
+  "AdminBlogVideo.draft": "Rascunho",
+  "AdminBlogVideo.approved": "Aprovado",
+  "AdminBlogVideo.published": "Publicado",
+  "AdminBlogVideo.cut": "Corte {number}",
+  "AdminBlogVideo.approvedBy": "Aprovado por {name}, {date}.",
+  "AdminBlogVideo.draftHint": "Confira o texto e o horário e aprove este corte.",
+  "AdminBlogVideo.lockedHint": "Retire a aprovação para mudar o texto.",
+  "AdminBlogVideo.fieldTitle": "Título",
+  "AdminBlogVideo.fieldDescription": "Descrição",
+  "AdminBlogVideo.chapters": "Capítulos",
+  "AdminBlogVideo.noChapters": "Sem capítulos.",
+  "AdminBlogVideo.chapterStart": "Começa em, em segundos",
+  "AdminBlogVideo.chapterTitle": "Capítulo {number}",
+  "AdminBlogVideo.removeChapter": "Remover o capítulo {number}",
+  "AdminBlogVideo.addChapter": "Adicionar capítulo",
+  "AdminBlogVideo.publishAt": "Vai ao ar",
+  "AdminBlogVideo.publishAtHint":
+    "O horário de publicação do post, a menos que você escolha outro.",
+  "AdminBlogVideo.notScheduled": "Não agendado",
+  "AdminBlogVideo.noDescription": "Sem descrição.",
+  "AdminBlogVideo.save": "Salvar rascunho",
+  "AdminBlogVideo.saving": "Salvando…",
+  "AdminBlogVideo.approve": "Aprovar e agendar",
+  "AdminBlogVideo.approving": "Aprovando…",
+  "AdminBlogVideo.sends": "Envios",
+  "AdminBlogVideo.noChannelsTitle": "Nenhum canal aceita vídeos ainda",
+  "AdminBlogVideo.noChannelsHint":
+    "O envio de cada canal aparecerá aqui quando algum puder publicar vídeos.",
+  "AdminBlogVideo.noSendsTitle": "Nada enviado ainda",
+  "AdminBlogVideo.noSendsHint": "O envio de cada canal aparece aqui quando o corte é aprovado.",
+  "AdminBlogVideo.queued": "Na fila",
+  "AdminBlogVideo.sent": "Enviado",
+  "AdminBlogVideo.withdrawn": "Retirado",
+  "AdminBlogVideo.failed": "Falhou",
+  "AdminBlogVideo.open": "Abrir no {channel}",
+  "AdminBlogVideo.withdraw": "Retirar a aprovação",
+  "AdminBlogVideo.withdrawSent": "Um canal já o enviou",
+  "AdminBlogVideo.withdrawTitle": "Retirar a aprovação?",
+  "AdminBlogVideo.withdrawMessage":
+    "O corte volta a ser um rascunho, e os envios na fila param. Você pode aprová-lo de novo depois.",
+  "AdminBlogVideo.withdrawConfirm": "Retirar",
+  "AdminBlogVideo.withdrawing": "Retirando…",
+  "AdminBlogVideo.leaveMessage": "Suas alterações no texto do corte serão perdidas.",
+  "AdminBlogVideo.startInvalid": "Use um número inteiro de segundos.",
+  "AdminBlogVideo.doneSaved": "Rascunho salvo.",
+  "AdminBlogVideo.doneApproved": "Aprovado e agendado.",
+  "AdminBlogVideo.doneWithdrawn": "Aprovação retirada. O vídeo voltou a ser um rascunho.",
   "AdminCatalog.doneItemSaved": "Item salvo.",
   "AdminCatalog.doneDraftSaved": "Rascunho salvo. Adicione as fotos e depois publique.",
   "AdminCatalog.doneItemDeleted": "Item excluído.",
@@ -1241,7 +1322,7 @@ export default {
   "AdminCatalogSource.slugHint":
     "As estatísticas usam esse código para diferenciar suas fontes: letras minúsculas, números e hifens. Acompanha o nome até você mudá-lo.",
   "AdminCatalogSource.linksNote": {
-    "one": "O link continua o mesmo; o novo código conta a partir da próxima visita.",
+    "one": "{count} link continua o mesmo; o novo código conta a partir da próxima visita.",
     "many": "Os {count} links continuam os mesmos; o novo código conta a partir da próxima visita.",
     "other":
       "Os {count} links continuam os mesmos; o novo código conta a partir da próxima visita.",
@@ -1274,7 +1355,7 @@ export default {
   "AdminCatalogSources.deleteNoLinks": "Nenhum item tem link para ela ainda.",
   "AdminCatalogSources.deleteLinks": {
     "one":
-      "O link dela para de funcionar: quem abrir vai ver “Página não encontrada”. Não dá para desfazer.",
+      "{count} link dela para de funcionar: quem abrir vai ver “Página não encontrada”. Não dá para desfazer.",
     "many":
       "Os {count} links dela param de funcionar: quem abrir um deles vai ver “Página não encontrada”. Não dá para desfazer.",
     "other":
@@ -1527,12 +1608,10 @@ export default {
   "AdminFrame.sections": "Seções do admin",
   "AdminFrame.shortcuts": "Atalhos de teclado",
   "AdminFrame.signOut": "Sair",
-  "AdminFrame.comingSoon": "{title} chega em breve",
   "AdminFrame.noAccess": "Sem acesso",
   "AdminFrame.noAccessDescription":
     "Esta conta de usuário não é de operador. Saia e entre com uma conta de operador.",
   "AdminFrame.noAccessHint": "Um administrador pode dar essa função com <code>{command}</code>.",
-  "AdminFrame.comingSoonBadge": "Em breve",
   "AdminFrame.signInTitle": "Entrada de operadores",
   "AdminFrame.signInText": "Para quem administra este produto. Entre com sua conta de operador.",
   "AdminFrame.demoNote":
@@ -1820,7 +1899,7 @@ export default {
   "AdminJobs.noRepeatsHint":
     "Uma tarefa passa a se repetir quando a definição dela tem uma agenda.",
   "AdminJobs.retryAllTitle": {
-    "one": "Executar de novo a tarefa que falhou?",
+    "one": "Executar de novo {count} tarefa que falhou?",
     "many": "Executar de novo as {count} tarefas que falharam?",
     "other": "Executar de novo as {count} tarefas que falharam?",
   },
@@ -1891,7 +1970,7 @@ export default {
   "AdminImports.ready": "Pronta",
   "AdminImports.failed": "Com falha",
   "AdminImports.needsInput": "Aguarda resposta",
-  "AdminImports.inputReason": "Aguardando: {reason}",
+  "AdminImports.inputReason": "Aguardando: <reason>{reason}</reason>",
   "AdminImports.committing": "Salvando",
   "AdminImports.committed": "Salva",
   "AdminImports.undone": "Desfeita",
@@ -2043,9 +2122,8 @@ export default {
     "other": "{count} dispositivos",
   },
   "AdminPersonTabs.noDevices": "Nenhum dispositivo recebe notificações push.",
-  "AdminPersonTabs.device": "Dispositivo <device>{device}</device>",
   "AdminPersonTabs.deviceDates": "Adicionado <added></added>, renovado <renewed></renewed>",
-  "AdminPersonTabs.removeDevice": "Remover o dispositivo {device}",
+  "AdminPersonTabs.removeDevice": "Remover {device}",
   "AdminPersonTabs.loadingNotifications": "Carregando as notificações",
   "AdminPersonTabs.noNotifications": "Nenhuma notificação.",
   "AdminPersonTabs.notificationCount": {
@@ -2054,7 +2132,7 @@ export default {
     "other": "{count} notificações, {unread} não lidas.",
   },
   "AdminPersonTabs.newestShown": {
-    "one": "A mais recente está abaixo.",
+    "one": "A mais recente ({count}) está abaixo.",
     "many": "As {count} mais recentes estão abaixo.",
     "other": "As {count} mais recentes estão abaixo.",
   },
@@ -2173,6 +2251,12 @@ export default {
   "AdminSystem.developmentBuild": "Build de desenvolvimento",
   "AdminSystem.commit": "Commit",
   "AdminSystem.runtime": "Runtime",
+  "AdminSystem.signUp": "Cadastro",
+  "AdminSystem.signUpOpen": "Aberto a todos",
+  "AdminSystem.signUpInvite": "Somente por convite",
+  "AdminSystem.botCheck": "Verificação anti-robô",
+  "AdminSystem.botCheckOn": "Ativada",
+  "AdminSystem.botCheckOff": "Desativada",
   "AdminUser.notFound": "Usuário não encontrado",
   "AdminUser.thePerson": "A pessoa",
   "AdminUser.doneBlock":
@@ -2368,6 +2452,7 @@ export default {
   "AdminAccounts.kindCard": "Cartão",
   "AdminAccounts.kindCash": "Dinheiro",
   "AdminAccounts.kindCrypto": "Cripto",
+  "AdminAccounts.kindInvestment": "Investimento",
   "AdminAccounts.kindLiability": "Dívida",
   "AdminAccounts.kindSavings": "Poupança",
   "AdminAccounts.loading": "Carregando os números",
@@ -2441,6 +2526,25 @@ export default {
   "AdminRates.coinsCapped": "O limite mensal foi atingido. Sem preços de cripto até {date}.",
   "AdminRates.coinsCredit": "Dados fornecidos pela CoinGecko",
   "AdminRates.coinOld": "Não atualizado hoje",
+  "AdminRates.securitiesTitle": "Preços de ativos",
+  "AdminRates.securitiesOffTitle": "Preços de ativos desativados",
+  "AdminRates.securitiesOffText":
+    "Nenhuma chave da Twelve Data está definida, então nenhum preço novo é obtido. O guia de cotações explica como ativá-los.",
+  "AdminRates.securitiesNone": "Nenhum preço de ativo foi pedido ainda.",
+  "AdminRates.securitiesLastCall": "Última chamada à Twelve Data",
+  "AdminRates.securitiesLatestClose": "Último fechamento guardado",
+  "AdminRates.securitiesNoClose": "Nenhum ainda",
+  "AdminRates.securitiesFailed":
+    "A última chamada falhou para estas posições. Os preços antigos continuam até uma chamada funcionar.",
+  "AdminRates.securitiesFailedMore": {
+    "one": "e mais {count} posição",
+    "many": "e mais {count} posições",
+    "other": "e mais {count} posições",
+  },
+  "AdminRates.securitiesCalls": "Chamadas à Twelve Data neste mês",
+  "AdminRates.securitiesCallsHint":
+    "Cada chamada traz o preço de uma posição, no máximo uma vez por dia. A contagem recomeça em {date}.",
+  "AdminRates.securitiesCapped": "O limite mensal foi atingido. Sem preços de ativos até {date}.",
   "AdminAuditEvent.categoryCreated": "Categoria adicionada",
   "AdminAuditEvent.categoryUpdated": "Categoria alterada",
   "AdminAuditEvent.categoryArchived": "Categoria arquivada",
@@ -2483,6 +2587,8 @@ export default {
   "AdminEntries.householdsHint": "Com pelo menos um lançamento",
   "AdminEntries.taggedEntries": "Lançamentos com etiqueta",
   "AdminEntries.taggedEntriesHint": "Com pelo menos uma etiqueta",
+  "AdminEntries.splitEntries": "Lançamentos divididos",
+  "AdminEntries.splitEntriesHint": "Divididos entre categorias",
   "AdminEntries.lastEntry": "Último lançamento",
   "AdminEntries.lastEntryHint": "Pela data do próprio lançamento",
   "AdminEntries.byMonth": "Últimos 6 meses",
@@ -2508,6 +2614,11 @@ export default {
     "one": "{count} lançamento com etiqueta",
     "many": "{count} de lançamentos com etiqueta",
     "other": "{count} lançamentos com etiqueta",
+  },
+  "AdminEntries.splitCount": {
+    "one": "{count} lançamento dividido",
+    "many": "{count} de lançamentos divididos",
+    "other": "{count} lançamentos divididos",
   },
   "AdminEntries.byBotDay": "Bot do Telegram, últimos 30 dias",
   "AdminEntries.botNone": "Nenhum lançamento pelo bot",
@@ -2575,6 +2686,13 @@ export default {
   "AdminAccounts.valueUpdatesHint": "Últimos 30 dias",
   "AdminAccounts.withAliases": "Com outros nomes",
   "AdminAccounts.withAliasesHint": "Com pelo menos um outro nome",
+  "AdminAccounts.positions": "Posições",
+  "AdminAccounts.investmentAccounts": "Contas de investimento",
+  "AdminAccounts.investmentAccountsHint": "Com pelo menos uma posição",
+  "AdminAccounts.pricedPositions": "Posições com preço",
+  "AdminAccounts.unpricedPositions": "Posições sem preço",
+  "AdminAccounts.positionsByCurrency": "Posições por moeda",
+  "AdminAccounts.noPositions": "Nenhuma posição ainda",
   "AdminNav.recurring": "Lançamentos recorrentes",
   "AdminRecurring.title": "Lançamentos recorrentes",
   "AdminRecurring.subtitle":
@@ -2610,6 +2728,31 @@ export default {
     "other": "{count} pausados",
   },
   "AdminRecurring.householdLastChange": "Última alteração {date}",
+  "AdminRecurring.reminders": "Lembretes de contas",
+  "AdminRecurring.remindersHint":
+    "Quantos membros escolheram cada lembrete e quem são. Membros com os lembretes desativados não aparecem. Somente leitura.",
+  "AdminRecurring.remindersNone": "Ninguém ativou os lembretes de contas",
+  "AdminRecurring.remindersNoneHint":
+    "Os membros aparecem aqui quando escolhem um lembrete nas configurações da família deles.",
+  "AdminRecurring.reminderOnDay": "No dia",
+  "AdminRecurring.reminderDays": {
+    "one": "{count} dia antes",
+    "many": "{count} dias antes",
+    "other": "{count} dias antes",
+  },
+  "AdminRecurring.reminderChanged": "Alterado em {date}",
+  "AdminRecurring.reminderEmail": "Também por e-mail",
+  "AdminRecurring.budgetMessages": "Mensagem diária do orçamento",
+  "AdminRecurring.budgetMessagesHint":
+    "Quantos membros ativaram a mensagem e quem são. Membros com a mensagem desativada não aparecem. Somente leitura.",
+  "AdminRecurring.budgetMessagesNone": "Ninguém ativou a mensagem diária do orçamento",
+  "AdminRecurring.budgetMessagesNoneHint":
+    "Os membros aparecem aqui quando a ativam nas configurações da família deles.",
+  "AdminRecurring.budgetMessagesTotal": {
+    "one": "{count} membro ativou",
+    "many": "{count} de membros ativaram",
+    "other": "{count} membros ativaram",
+  },
   "AdminNav.goals": "Metas de economia",
   "AdminGoals.title": "Metas de economia",
   "AdminGoals.subtitle":

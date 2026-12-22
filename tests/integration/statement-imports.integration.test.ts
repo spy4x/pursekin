@@ -49,6 +49,7 @@ import {
   createImportOptionsHandler,
   createImportUndoHandler,
   type ImportHandlerDependencies,
+  importReadLimit,
 } from "../../apps/api/features/imports/handlers.ts"
 import { Hono } from "hono"
 import type { APIContext } from "../../apps/api/_types.ts"
@@ -87,6 +88,7 @@ function handlers(sql: postgres.Sql) {
       `)[0]?.role ?? null,
     imports: new PostgresImportRepository(sql, KINDS),
     kinds: KINDS,
+    readLimit: importReadLimit(),
   }
   return {
     create: createImportCreateHandler(dependencies),
@@ -335,6 +337,41 @@ Deno.test("statement imports: a bank's reference finds the saved entry even afte
     const file = await fixture(`statement.ofx`)
     await imported(sql, h, file)
     await sql`UPDATE transactions SET memo = 'Edited by hand' WHERE group_id = ${h.groupId}`
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([SKIP_SAVED_BEFORE, SKIP_SAVED_BEFORE])
+  })
+})
+
+Deno.test("statement imports: an imported entry later split is still found, and the same file skips every row (#113)", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`statement.ofx`)
+    await imported(sql, h, file)
+    const [entry] = await sql<{ id: string; version: number; amount: string; memo: string }[]>`
+      SELECT id, version, abs(amount)::text AS amount, memo FROM transactions
+      WHERE group_id = ${h.groupId} AND bank_reference = 'OFX-0001'
+    `
+    const stored = (await new PostgresTransactionRepository(sql).get(h.groupId, entry.id))!
+    const total = Math.abs(stored.amount)
+    // The groceries entry becomes groceries and shopping; the bank reference stays on the entry.
+    await new PostgresTransactionRepository(sql).update({
+      groupId: h.groupId,
+      id: entry.id,
+      expectedVersion: stored.version,
+      accountId: stored.accountId,
+      categoryId: stored.categoryId,
+      kind: stored.kind,
+      amount: total,
+      currency: stored.currency,
+      memo: stored.memo,
+      date: stored.date,
+      parts: [
+        { categoryId: stored.categoryId, amount: total - 1 },
+        { categoryId: h.shopping, amount: 1 },
+      ],
+    }, h.owner)
 
     const again = await uploaded(sql, h, file)
     const reviews = (await preview(sql, h, again.id)).reviews!
@@ -919,6 +956,38 @@ Deno.test("column choice: an answer naming a later header line wider than the as
       read.id,
       columns(h, question.headerKey, {
         headerLine: `5`,
+        memoColumn: `2`,
+        amountColumn: `3`,
+        balanceColumn: `4`,
+      }),
+    )
+    expect(done.status).toBe(ImportStatus.READY)
+    expect(done.rowCount).toBe(2)
+  })
+})
+
+Deno.test("column choice: a file whose first line is a lone title with no delimiter asks, and an answer naming the header on line 4 reads its rows", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const read = await uploaded(
+      sql,
+      h,
+      // Across the whole file the decimal commas outvote `;`; only the table from line 4 on says
+      // `;`, so the chosen line's delimiter must be sniffed from that line.
+      encode(
+        `Kontoauszug Example\nKonto;Example\nZeitraum;Januar 2026\n` +
+          `Datum;Valuta;Text;Betrag;Saldo;Waehrung\n` +
+          `02.01.2026;02.01.2026;Example Gehalt;2500,00;2500,00;EUR\n` +
+          `03.01.2026;03.01.2026;Example Laden;-84,37;2415,63;EUR\n`,
+      ),
+    )
+    const question = asked(read)
+    const done = await answered(
+      sql,
+      h,
+      read.id,
+      columns(h, question.headerKey, {
+        headerLine: `4`,
         memoColumn: `2`,
         amountColumn: `3`,
         balanceColumn: `4`,
@@ -1706,7 +1775,7 @@ Deno.test("statement transfers: an entry restored by hand and deleted again stay
   })
 })
 
-Deno.test("statement transfers: Undo in the old household after a move of all its data leaves the moved entry deleted", async () => {
+Deno.test("statement transfers: after a move of all its data, the import's Undo runs only in the new household", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
     const other = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
@@ -1723,8 +1792,15 @@ Deno.test("statement transfers: Undo in the old household after a move of all it
       {},
     )
 
-    await undone(sql, h, read.id)
+    // The import moved with the data, so the old household no longer finds it.
+    expect(await codeOf(() => undone(sql, h, read.id))).toBe(`ITEM_NOT_FOUND`)
     expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
+
+    await handlers(sql).undo(
+      new ImportUndoCommand({ actor: actor(h.owner), groupId: home, importId: read.id }),
+    )
+    expect(await entryRow(sql, other)).toMatchObject({ live: true, replaced: null })
+    expect(await transfers(sql, home)).toEqual([])
   })
 })
 
@@ -1772,6 +1848,7 @@ function route(sql: postgres.Sql, userId: number) {
       check: api.check,
       commit: api.commit,
       undo: api.undo,
+      cancel: () => Promise.reject(new Error(`not used`)),
       options: () => Promise.reject(new Error(`not used`)),
     }),
   )

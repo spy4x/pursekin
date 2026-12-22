@@ -8,12 +8,23 @@ the admin's Jobs module.
 
 ## Lanes
 
-The worker runs two outbox processors side by side, and each runs one row at a time. Image
-processing, about ten seconds a phone photo, has a lane of its own; every other job and every group
-change shares the other lane. So a batch of photos never holds a sign-in code or a reset mail back.
-The slow kinds are listed in `SLOW_JOB_KINDS` (`libs/server/jobs/registry.ts`), and
-`OUTBOX_LANES` (`libs/server/jobs/wiring.ts`) gives each kind to exactly one lane. A new job that
-takes seconds belongs in `SLOW_JOB_KINDS`.
+The worker runs three outbox processors side by side, and each runs one row at a time. Image
+processing, about ten seconds a phone photo, has a lane of its own, and so has long work: a whole
+mailing list, a person's whole data, an import file, a nightly sweep. Every other job and every
+group change shares the main lane. So a batch of photos or a newsletter send never holds a sign-in
+code or a reset mail back. `SLOW_JOB_KINDS` and `BULK_JOB_KINDS` (`libs/server/jobs/registry.ts`)
+list the kinds of the first two, and `OUTBOX_LANES` (`libs/server/jobs/wiring.ts`) gives each kind
+to exactly one lane.
+
+| Lane  | Kinds                                                                                  |
+| ----- | -------------------------------------------------------------------------------------- |
+| Image | `files.image-process`, `files.image-widths` (`SLOW_JOB_KINDS`)                          |
+| Bulk  | the newsletter send, the data export build, the import read and commit, the blog share-results read, the blog video send and the outbox clean-up (`BULK_JOB_KINDS`) |
+| Main  | every other job, and every group change                                                |
+
+The bulk jobs run one at a time among themselves, so an import's read still comes before its
+commit. A new job that takes seconds belongs in `SLOW_JOB_KINDS` if it processes images, and
+otherwise in `BULK_JOB_KINDS`.
 
 ## Add a job
 
@@ -36,7 +47,7 @@ takes seconds belongs in `SLOW_JOB_KINDS`.
    `{ group: true }` when the `aggregateId` is a group's id. `cannotCancel` (why, and what to do
    instead) hides Cancel for a kind whose own page stops it. The worker refuses to start with two
    jobs of one kind or an invalid definition. A job that takes seconds also goes in
-   `SLOW_JOB_KINDS` ([Lanes](#lanes)).
+   `SLOW_JOB_KINDS` (images) or `BULK_JOB_KINDS` ([Lanes](#lanes)).
 3. Queue it with `enqueueJob` where the change happens (below).
 4. Test the handler next to it, and add the kind to `libs/server/jobs/registry.test.ts` if the test
    lists kinds.
@@ -56,6 +67,14 @@ await sql.begin(async (tx) => {
 - **Now:** `{ inMs: 0 }`.
 - **Later:** `{ inMs: 15 * 60_000 }`, or `{ at: new Date("2026-12-01T09:00:00Z") }` for a time.
 
+A mail job queued by a request also takes the request's trace, `requestTrace()`
+(`apps/api/services/request-trace.ts`), as a fifth argument. The row keeps the request's id and
+the client's address, and every mail the run sends carries both: the SMTP sender puts the id in an
+`X-Request-Id` header and logs one line per send. So one entry in the mail server's log leads to
+the API's log line of the request that caused it. A job queued with no trace sends with a request
+id the sender makes. The API makes every request id itself and ignores a client's `X-Request-Id`
+(`apps/api/app.ts`), so a caller cannot give many sends one id.
+
 ## Repeat a job
 
 Give the definition a `repeat`:
@@ -68,7 +87,8 @@ Give the definition a `repeat`:
 The worker writes the first run when it starts (`startRepeatingJobs`), once per kind: a cron job at
 its next matching minute. After each run, whether it succeeded or was given up, it writes the next
 one. So a repeating job has one waiting row at a time. The nightly cleanup (`outbox.cleanup`) runs
-at `0 3 * * *`, the blog's sharing results read (`blog.share-results`, [blog.md](blog.md#sharing-results))
+at `0 3 * * *`, the gift endings (`billing.gift-endings`,
+[billing-operator.md](billing-operator.md#give-a-paid-plan-free)) at `30 3 * * *`, the blog's sharing results read (`blog.share-results`, [blog.md](blog.md#sharing-results))
 at `17 * * * *`, and the weekly digest's queue (`notifications.weekly-digest-schedule`,
 [weekly-digest.md](weekly-digest.md)) at `5 * * * *`. The repeating entries (`recurring.make-entries`, `libs/server/jobs/recurring-entries.ts`)
 run every hour: each run makes the entries of repeating rules whose day has begun in their
@@ -77,6 +97,55 @@ date makes a rerun write nothing twice. A rule whose author can no longer write,
 or category is archived, is paused with its reason, and a read-only or full household writes
 nothing that run; the missed dates are made once the cause is gone. A rule stopped by a missing
 rate is logged and tried again the next hour; only an error the job does not expect fails the run.
+The bill reminders (`recurring.bill-reminders`, `libs/server/jobs/bill-reminders.ts`) run at
+`15 * * * *`: a member who chose a lead of 0, 1, 3 or 7 days gets an inbox notification and a web
+push for each live, unpaused expense rule that falls on the household's date plus that lead, unless
+that date is skipped. A household's reminders go out in the first run once its local hour is 9 or
+later (`BILL_REMINDER_HOUR`), never at midnight. A unique key on member, rule and date makes a rerun send nothing twice, and
+the nightly cleanup removes the keys of dates over 30 days gone. A member sets the lead in the
+household's settings (`libs/ui/bill-reminder.tsx`, `apps/spa/src/state/bill-reminder.ts`): any role
+may change their own, online only, and the last answer stays readable offline. The admin
+panel's Repeating entries page counts members per lead and lists up to
+`ADMIN_BILL_REMINDER_MEMBER_LIMIT` (50) of them, newest change first; a member with the reminders
+off has no row and is neither counted nor listed. The data export has a `bill_reminders` section
+with the member's lead and e-mail flag per household, and leaves the sent keys out.
+The daily budget messages (`budgets.daily-messages`, `libs/server/jobs/budget-messages.ts`) run at
+`20 * * * *`: a member with a row in `budget_message_settings` gets one `budget.daily` inbox
+notification and web push a day, in the first run once the household's local hour reaches the
+row's `hour` (0 to 23). A member of any role turns it on, and picks the hour, in the household's
+settings (`household.setBudgetMessage`, default 8:00); off deletes the row. The admin panel's
+Repeating entries page counts the members with it on and lists up to
+`ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT` (50) of them, newest change first. The text says what is left to spend this month, or how far over
+the budget the household is (`budgetLeft` in `libs/domain/budgets/+lib.ts`). When the month has no
+limit or envelope, a budget is left out of the total, or the figure is too large to be exact, the
+member gets nothing that day and no key is written, so a budget set later the same day still
+sends. A unique key on member, household and local date (`budget_messages_sent`) makes a rerun send
+nothing twice, and the nightly cleanup removes keys over 30 days old. The worker builds the budget
+reader (`apps/worker/budget-reader.ts`) and reads the month once per member each hour until the
+message is sent; without a reader the job logs `budget messages: off` and does nothing. A household
+whose budgets cannot be read is logged by id and skipped for that run.
+
+### Bill reminders by e-mail
+
+A member can also turn on e-mail for a household's reminders (`household.setBillReminder` with
+`email: true`; a save that leaves `email` out keeps it), with the "E-mail me too" switch under the
+reminder choice in the group's settings; the admin repeating entries page shows it as an "Also by
+e-mail" badge. The reminder's key then gets an `id`, and the same transaction queues
+`recurring.bill-reminder-mail` (`libs/server/jobs/bill-reminder-mail.ts`) for it, so a rerun queues
+nothing twice. That job reads the rule, the household, the setting and the account again by the
+key's `id`, and sends nothing when the rule or the membership is gone, e-mail was turned off since,
+the account is deleted or blocked, or mail is off. Without a proven address or `SUBSCRIBERS_SECRET`
+it logs a warning and sends nothing; a failed send throws, so the job is retried. The mail is
+written in the reader's language and names the days left by the member's current lead.
+
+The mail carries a signed unsubscribe link, in its body and, for an `https` app address, as
+`List-Unsubscribe` with one-click POST. Its token carries only the user id, under a purpose of its
+own (`bill-reminder.unsubscribe`), so a weekly digest or newsletter token does not pass for it.
+`GET /api/bill-reminders/unsubscribe` redirects to the app's page `/reminders/unsubscribe`; `POST`
+turns e-mail off in every household of the person and keeps each lead, so the inbox and push
+reminders go on. It needs no session, answers `no-store`, shares the per-IP token budget with the
+newsletter and the digest, refuses a token over 256 characters before any crypto work, and answers
+503 without `SUBSCRIBERS_SECRET`.
 
 ## Failures
 

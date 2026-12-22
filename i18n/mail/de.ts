@@ -44,6 +44,8 @@ export default {
   },
   "EmailCodeMail.ignore":
     "Warst du das nicht? Dann ignoriere diese E-Mail einfach. Es ändert sich nichts.",
+  "EmailCodeMail.label":
+    "Dieser Code gehört zur Registrierung mit der Markierung {label}. Verwende ihn nur, wenn die Registrierungsseite dieselbe Markierung zeigt.",
   "InvitationMail.subject": "Du bist zu „{group}“ eingeladen",
   "InvitationMail.invited":
     "<strong>{who}</strong> hat dich eingeladen, „{group}“ bei {host} als {role} beizutreten.",
@@ -124,6 +126,11 @@ export default {
     "Das Abo von „{group}“ für {plan} wurde gekündigt und endet am <strong>{date}</strong>. Danach wechselt die Gruppe in den kostenlosen Tarif.",
   "BillingNoticeMail.planNext":
     "Doch anders überlegt? Verlängere es bis dahin auf der Seite der Gruppe.",
+  "GiftEndingMail.subject": "Dein geschenkter Tarif {plan} endet am {date}",
+  "GiftEndingMail.what":
+    "Der Tarif {plan} von „{group}“ ist ein Geschenk und kostet nichts. Das Geschenk endet am <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "Danach kehrt die Gruppe zu ihrem eigenen Tarif zurück: dem kostenlosen, es sei denn, du schließt auf der Seite der Gruppe ein Abo ab.",
   "SubscriberConfirmMail.subject": "Bestätige dein Abo des Newsletters von {host}",
   "SubscriberConfirmMail.asked":
     "Jemand hat diese E-Mail-Adresse für Neuigkeiten von {host} angemeldet.",
@@ -154,6 +161,7 @@ export default {
   "StarterCategory.salary": "Gehalt",
   "StarterCategory.interest": "Zinsen",
   "StarterCategory.otherIncome": "Sonstige Einnahmen",
+  "SubscriberIssue.inShort": "Kurz gesagt",
   "WeeklyDigestMail.subject": "Deine Woche in deinen Gruppen",
   "WeeklyDigestMail.intro":
     "Das haben andere seit deiner letzten Zusammenfassung in deinen Gruppen bei {host} gemacht.",
@@ -178,4 +186,18 @@ export default {
   "WeeklyDigestMail.why":
     "Du bekommst diese E-Mail, weil du die wöchentliche Zusammenfassung eingeschaltet hast. Mit einem Klick schaltest du sie wieder aus:",
   "WeeklyDigestMail.unsubscribe": "Wöchentliche Zusammenfassung ausschalten",
+  "BillReminderMail.subjectToday": "{title} ist heute fällig",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} ist in {count} Tag fällig",
+    "other": "{title} ist in {count} Tagen fällig",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}, ist heute in „{group}“ fällig.",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, ist in {count} Tag in „{group}“ fällig.",
+    "other": "<strong>{title}</strong>, {amount}, ist in {count} Tagen in „{group}“ fällig.",
+  },
+  "BillReminderMail.open": "Wiederkehrende Buchungen öffnen",
+  "BillReminderMail.why":
+    "Du bekommst diese E-Mail, weil du Zahlungserinnerungen per E-Mail eingeschaltet hast. Mit einem Klick schaltest du sie in all deinen Gruppen aus; die Erinnerungen in der App bleiben an:",
+  "BillReminderMail.unsubscribe": "Zahlungserinnerungen per E-Mail ausschalten",
 } satisfies Catalog

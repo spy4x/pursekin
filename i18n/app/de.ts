@@ -299,6 +299,43 @@ export default {
     "Jemand anderes hat das auf {code} geändert, während du gewählt hast. Nimm deine Wahl oder wähle Abbrechen.",
   "GroupCurrency.loadFailed":
     "Die Hauptwährung konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.",
+  "BillReminder.section": "Zahlungserinnerungen",
+  "BillReminder.label": "Erinnere mich",
+  "BillReminder.off": "Aus",
+  "BillReminder.onTheDay": "Am Tag selbst",
+  "BillReminder.daysBefore": { "one": "{count} Tag vorher", "other": "{count} Tage vorher" },
+  "BillReminder.help":
+    "Erinnerungen an wiederkehrende Ausgaben kommen in dein Postfach und auf dein Handy. Nur du siehst diese Auswahl.",
+  "BillReminder.change": "Ändern<hidden>: Zahlungserinnerung</hidden>",
+  "BillReminder.offline": "Du brauchst eine Verbindung, um die Zahlungserinnerung zu ändern.",
+  "BillReminder.save": "Speichern",
+  "BillReminder.saved": "Deine Zahlungserinnerung ist jetzt: {choice}.",
+  "BillReminder.failed":
+    "Die Zahlungserinnerung konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "BillReminder.email": "Auch per E-Mail erinnern",
+  "BillReminder.emailHint":
+    "Wir senden Erinnerungen an die erste bestätigte E-Mail-Adresse deines Kontos.",
+  "BillReminder.emailNeedsReminder": "Schalte zuerst die Erinnerung ein.",
+  "BillReminder.emailFailed":
+    "Die E-Mail-Einstellung konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "BillReminder.loadFailed":
+    "Die Zahlungserinnerung konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
+  "BudgetMessage.section": "Tägliche Budgetnachricht",
+  "BudgetMessage.label": "Senden um",
+  "BudgetMessage.off": "Aus",
+  "BudgetMessage.on": "An",
+  "BudgetMessage.time": "Uhrzeit",
+  "BudgetMessage.help":
+    "Einmal am Tag, ab der gewählten Uhrzeit in der Zeitzone deines Haushalts, bekommst du eine Nachricht darüber, wie viel du diesen Monat noch ausgeben kannst. Nur du siehst diese Auswahl.",
+  "BudgetMessage.change": "Ändern<hidden>: tägliche Budgetnachricht</hidden>",
+  "BudgetMessage.offline":
+    "Du brauchst eine Verbindung, um die tägliche Budgetnachricht zu ändern.",
+  "BudgetMessage.save": "Speichern",
+  "BudgetMessage.saved": "Deine tägliche Budgetnachricht ist jetzt: {choice}.",
+  "BudgetMessage.failed":
+    "Die tägliche Budgetnachricht konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "BudgetMessage.loadFailed":
+    "Die tägliche Budgetnachricht konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
   "GroupEditor.nameRequired": "Gib einen Namen ein.",
   "GroupEditor.nameInvalid": "Höchstens 100 Zeichen, ohne Zeilenumbrüche und unsichtbare Zeichen.",
   "GroupEditor.descriptionTooLong": {
@@ -338,6 +375,7 @@ export default {
   "GroupImport.tooLarge": "Die Datei ist größer als {size} MB.",
   "GroupImport.checking": "Datei wird geprüft …",
   "GroupImport.contains": "Enthält: {contents}.",
+  "GroupImport.skipped": "Nicht importiert, weil sie in dieser App ausgeschaltet sind: {contents}.",
   "GroupImport.refused": "Diese Datei lässt sich nicht importieren. Es wurde nichts gespeichert.",
   "GroupImport.unchecked": "Die Datei konnte nicht geprüft werden.",
   "GroupImport.title": "Gruppe importieren",
@@ -396,8 +434,8 @@ export default {
   "Import.readFailed": "Diese Datei konnte nicht gelesen werden",
   "Import.chooseAnother": "Andere Datei auswählen",
   "Import.needsInput": "Diese Datei braucht noch etwas von dir",
-  "Import.needsInputCode":
-    "Die Datei kann erst gelesen werden, wenn du antwortest. Grund: {reason}",
+  "Import.needsInputNoForm":
+    "Diese Datei lässt sich hier nicht lesen. Wähle eine andere Datei aus.",
   "Import.readAgain": "Erneut lesen",
   "Import.readingAgain": "Wird erneut gelesen…",
   "Import.match": "Spalten zuordnen",
@@ -407,6 +445,7 @@ export default {
   },
   "Import.further": "Weiter unten in der Datei",
   "Import.line": "Zeile",
+  "Import.emptyCell": "Leer",
   "Import.problem": "Problem",
   "Import.more": {
     "one": "und {count} weitere",
@@ -449,6 +488,12 @@ export default {
   "Import.undo": "Import rückgängig machen",
   "Import.undoing": "Wird rückgängig gemacht…",
   "Import.cancel": "Abbrechen",
+  "Import.cancelImport": "Import abbrechen",
+  "Import.cancelling": "Wird abgebrochen…",
+  "Import.cancelTitle": "Diesen Import abbrechen?",
+  "Import.cancelText":
+    "Die Datei und ihre Vorschau werden gelöscht. Daraus wurde nichts gespeichert.",
+  "Import.cancelKeep": "Behalten",
   "Import.undone": "Import rückgängig gemacht",
   "Import.gone": "Diesen Import gibt es nicht mehr",
   "Import.goneText": "Eine Datei, die nie importiert wurde, wird nach einem Tag entfernt.",
@@ -493,6 +538,43 @@ export default {
   "ImportNotes.showRemoved": "Gelöschte Notizen anzeigen",
   "ImportNotes.goTo": "Zu den Notizen",
   "ImportNotes.viewerTitle": "Du kannst hier keine Notizen importieren",
+  "ImportPositions.title": "Positionen importieren",
+  "ImportPositions.fieldTicker": "Kürzel",
+  "ImportPositions.fieldExchange": "Börse",
+  "ImportPositions.fieldQuantity": "Menge",
+  "ImportPositions.fieldAverageCost": "Ø Kaufkurs",
+  "ImportPositions.submit": {
+    "one": "{count} Position importieren",
+    "other": "{count} Positionen importieren",
+  },
+  "ImportPositions.committing": {
+    "one": "{count} Position wird importiert…",
+    "other": "{count} Positionen werden importiert…",
+  },
+  "ImportPositions.committingUncounted": "Die Positionen werden importiert…",
+  "ImportPositions.committed": {
+    "one": "{count} Position importiert",
+    "other": "{count} Positionen importiert",
+  },
+  "ImportPositions.undoTitle": {
+    "one": "Die Position aus diesem Import entfernen?",
+    "other": "Die {count} Positionen aus diesem Import entfernen?",
+  },
+  "ImportPositions.undoText":
+    "Sie werden endgültig aus dem Konto entfernt. Positionen, die du seit dem Import bearbeitet hast, werden ebenfalls entfernt.",
+  "ImportPositions.undoConfirm": {
+    "one": "{count} Position entfernen",
+    "other": "{count} Positionen entfernen",
+  },
+  "ImportPositions.undone": {
+    "one": "{count} Position entfernt.",
+    "other": "{count} Positionen entfernt.",
+  },
+  "ImportPositions.goTo": "Zum Konto",
+  "ImportPositions.viewerTitle": "Du kannst hier keine Positionen importieren",
+  "ImportPositions.noAccounts":
+    "Lege zuerst ein Anlagekonto an, dann kannst du seine Positionen importieren.",
+  "ImportPositions.accountHint": "Das Anlagekonto, das diese Positionen hält.",
   "ImportStatement.title": "Kontoauszug importieren",
   "ImportStatement.fieldDate": "Datum",
   "ImportStatement.fieldAmount": "Betrag",
@@ -758,10 +840,13 @@ export default {
     "{notes} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.doneWithTags":
     "{notes} und {tags} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.doneUnnamed":
+    "{notes} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.doneWithTagsUnnamed":
+    "{notes} und {tags} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.keep": "Gruppe behalten",
   "GroupMoveAll.delete": "„{name}“ löschen …",
   "GroupMoveAll.failed": "Die Daten konnten nicht verschoben werden",
-  "GroupMoveAll.otherGroup": "die andere Gruppe",
   "GroupPicker.label": "Gruppe: {name}",
   "GroupPicker.choose": "Gruppe auswählen",
   "GroupPicker.tip": "{name} · {role}",
@@ -898,6 +983,8 @@ export default {
   "GroupBillingPanel.endingNoDate":
     "{plan} endet mit diesem Zeitraum. Danach wechselt die Gruppe in den kostenlosen Tarif.",
   "GroupBillingPanel.renew": "{plan} verlängern",
+  "GroupBillingPanel.gift": "Dieser Tarif ist ein Geschenk bis zum {date}.",
+  "GroupBillingPanel.giftNoEnd": "Dieser Tarif ist ein Geschenk ohne Enddatum.",
   "GroupBillingPanel.planHeading": "Tarif <plan>{plan}</plan>",
   "GroupBillingPanel.confirming":
     "Stripe bestätigt gerade deinen Tarif. Diese Seite aktualisiert sich von selbst.",
@@ -988,10 +1075,13 @@ export default {
   "NotificationsScreen.roleOwner": "Du bist jetzt Inhaber von „<group>{group}</group>“.",
   "NotificationsScreen.roleMember": "Du bist jetzt Mitglied in „<group>{group}</group>“.",
   "NotificationsScreen.invited": "Du wurdest in „<group>{group}</group>“ eingeladen.",
+  "NotificationsScreen.invitedUnnamed": "Du wurdest in eine Gruppe eingeladen.",
   "NotificationsScreen.roleChanged": "Deine Rolle in „<group>{group}</group>“ hat sich geändert.",
+  "NotificationsScreen.roleChangedUnnamed": "Deine Rolle in einer Gruppe hat sich geändert.",
   "NotificationsScreen.removed": "Du wurdest aus „<group>{group}</group>“ entfernt.",
+  "NotificationsScreen.removedUnnamed": "Du wurdest aus einer Gruppe entfernt.",
   "NotificationsScreen.owned": "„<group>{group}</group>“ gehört jetzt dir.",
-  "NotificationsScreen.someGroup": "eine Gruppe",
+  "NotificationsScreen.ownedUnnamed": "Dir gehört jetzt eine Gruppe.",
   "NotificationsScreen.reminderFirstNote":
     "Behalte die Notiz, die du gerade geschrieben hast. Noch liegt sie nur in diesem Browser. Füge eine Anmeldemethode hinzu, um sie auf jedem Gerät zu öffnen.",
   "NotificationsScreen.reminderThirdVisit":
@@ -1004,6 +1094,18 @@ export default {
   "NotificationsScreen.exportReadyUntil":
     "Deine Daten sind bereit. Lade sie bis zum {date} in deinem Profil herunter.",
   "NotificationsScreen.unknown": "Du hast eine neue Benachrichtigung.",
+  "NotificationsScreen.billDue": {
+    "one":
+      "<title>{title}</title>, {amount}, ist in {count} Tag in „<group>{group}</group>“ fällig.",
+    "other":
+      "<title>{title}</title>, {amount}, ist in {count} Tagen in „<group>{group}</group>“ fällig.",
+  },
+  "NotificationsScreen.billToday":
+    "<title>{title}</title>, {amount}, ist heute in „<group>{group}</group>“ fällig.",
+  "NotificationsScreen.budgetLeft":
+    "In „<group>{group}</group>“ bleiben diesen Monat noch {amount} zum Ausgeben.",
+  "NotificationsScreen.budgetOver":
+    "„<group>{group}</group>“ liegt diesen Monat {amount} über dem Budget.",
   "NotificationsScreen.title": "Benachrichtigungen",
   "NotificationsScreen.unread": {
     "one": "{count} ungelesen",
@@ -1589,6 +1691,12 @@ export default {
   },
   "OfflineStatus.mine": "Deine Version",
   "OfflineStatus.noteGone": "Die Notiz ist nicht mehr in dieser Gruppe.",
+  "OfflineStatus.otherGroup": {
+    "one": "1 Änderung in {group} wartet auf deine Entscheidung.",
+    "other": "{count} Änderungen in {group} warten auf deine Entscheidung.",
+  },
+  "OfflineStatus.review": "Änderungen prüfen",
+  "OfflineStatus.reviewIn": "Änderungen in {group} prüfen",
   "OfflineStatus.sync": "Synchronisieren",
   "OfflineStatus.tag": "Tag {name}",
   "OfflineStatus.tagGone": "Der Tag ist nicht mehr in dieser Gruppe.",
@@ -1697,14 +1805,52 @@ export default {
     "Du kannst eine Datei pro Tag anfordern. Versuche es heute nach {time} noch einmal.",
   "ProfileExport.tooSoonTomorrow":
     "Du kannst eine Datei pro Tag anfordern. Versuche es morgen nach {time} noch einmal.",
+  "ReminderUnsubscribe.title": "Erinnerungs-E-Mails beenden",
+  "ReminderUnsubscribe.question":
+    "Damit enden die E-Mail-Erinnerungen an Rechnungen für alle deine Haushalte.",
+  "ReminderUnsubscribe.submit": "Erinnerungen beenden",
+  "ReminderUnsubscribe.unsubscribing": "Wird beendet …",
+  "ReminderUnsubscribe.unavailable":
+    "Die Erinnerungs-E-Mails konnten nicht beendet werden. Prüfe deine Verbindung und versuche es erneut.",
+  "ReminderUnsubscribe.doneTitle": "Erinnerungs-E-Mails sind aus",
+  "ReminderUnsubscribe.doneText":
+    "Du bekommst keine Rechnungserinnerungen mehr per E-Mail. Erinnerungen in der App und Push-Benachrichtigungen bleiben an.",
+  "ReminderUnsubscribe.settings": "Deine Haushalte",
+  "ReminderUnsubscribe.invalidTitle": "Dieser Link funktioniert nicht",
+  "ReminderUnsubscribe.invalidText":
+    "Der Link ist unvollständig oder funktioniert nicht mehr. Öffne den Link in der letzten Erinnerungs-E-Mail.",
+  "DigestUnsubscribe.title": "Wöchentliche Zusammenfassung beenden",
+  "DigestUnsubscribe.question": "Keine wöchentliche Zusammenfassung mehr per E-Mail bekommen?",
+  "DigestUnsubscribe.submit": "Zusammenfassung beenden",
+  "DigestUnsubscribe.unsubscribing": "Wird beendet …",
+  "DigestUnsubscribe.unavailable":
+    "Die Zusammenfassung konnte gerade nicht beendet werden. Versuche es später erneut.",
+  "DigestUnsubscribe.doneTitle": "Die Zusammenfassung ist aus",
+  "DigestUnsubscribe.doneText": "Du bekommst keine wöchentliche Zusammenfassung mehr per E-Mail.",
+  "DigestUnsubscribe.settings": "Benachrichtigungseinstellungen",
+  "DigestUnsubscribe.invalidTitle": "Dieser Link funktioniert nicht",
+  "DigestUnsubscribe.invalidText":
+    "Der Link ist unvollständig oder funktioniert nicht mehr. Öffne den Link in der letzten Zusammenfassung per E-Mail.",
   "ProfileNotifications.emptyTitle": "Noch keine Geräte",
   "ProfileNotifications.emptyText":
     "Füge diesen Browser hinzu, um hier Benachrichtigungen zu bekommen.",
-  "ProfileNotifications.device": "Gerät {id}",
+  "ProfileNotifications.unknownDevice": "Unbekanntes Gerät",
+  "ProfileNotifications.thisDevice": "Dieses Gerät",
   "ProfileNotifications.added": "Hinzugefügt am {date}",
-  "ProfileNotifications.remove": "Entfernen<hidden>: Gerät {id}</hidden>",
+  "ProfileNotifications.remove": "Entfernen<hidden>: {device}, hinzugefügt am {date}</hidden>",
   "ProfileNotifications.working": "Einen Moment …",
   "ProfileNotifications.add": "Dieses Gerät hinzufügen",
+  "ProfileWeeklyDigest.title": "Wöchentliche Zusammenfassung",
+  "ProfileWeeklyDigest.on": "Wöchentliche Zusammenfassung per E-Mail",
+  "ProfileWeeklyDigest.onHint": "Was andere in deinen Gruppen geändert haben, einmal pro Woche.",
+  "ProfileWeeklyDigest.weekday": "Tag",
+  "ProfileWeeklyDigest.hour": "Uhrzeit",
+  "ProfileWeeklyDigest.save": "Speichern",
+  "ProfileWeeklyDigest.next": "Nächste Zusammenfassung: {date}",
+  "ProfileWeeklyDigest.loadFailed":
+    "Deine Einstellung zur Zusammenfassung lässt sich gerade nicht lesen. Versuche es später noch einmal.",
+  "ProfileWeeklyDigest.saveFailed":
+    "Deine Einstellung zur Zusammenfassung lässt sich gerade nicht speichern. Versuche es später noch einmal.",
   "ProfilePicture.network":
     "Dein Bild konnte nicht hochgeladen werden. Prüfe deine Verbindung und versuche es noch einmal.",
   "ProfilePicture.offline": "Du bist offline. Lade dein Bild hoch, wenn du wieder online bist.",
@@ -2005,6 +2151,7 @@ export default {
       "Es hat länger als {count} Minuten gedauert, oder der Code wurde zu oft falsch eingegeben. Es wurde nichts erstellt.",
   },
   "SignUpCodeScreen.startAgain": "Neu beginnen",
+  "SignUpCodeScreen.label": "Verwende nur die E-Mail mit der Markierung <label>{label}</label>.",
   "SignedInDevices.failed": "Das Gerät konnte nicht abgemeldet werden",
   "SignedInDevices.savedTitle": "Gespeicherte Kopie deiner Geräte",
   "SignedInDevices.savedBody":
@@ -2379,9 +2526,9 @@ export default {
   "AccountDelete.blocked":
     "Dir gehören Gruppen, die andere noch nutzen oder für die noch bezahlt wird. Kläre zuerst jede davon und komm dann zurück.",
   "AuthScreen.demoNote":
-    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Neue Benutzerkonten starten mit Beispielhaushalten zum Ausprobieren.",
+    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Neue Benutzerkonten starten mit Beispielhaushalten zum Ausprobieren. Auch der Adminbereich der Demo ist öffentlich: Bis zum nächtlichen Zurücksetzen sehen andere Besucher deine E-Mail-Adresse und deine IP-Adresse.",
   "AuthScreen.demoGuestNote":
-    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Jedes neue Benutzerkonto, ob Gast oder nicht, startet mit Beispielhaushalten zum Ausprobieren.",
+    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Jedes neue Benutzerkonto, ob Gast oder nicht, startet mit Beispielhaushalten zum Ausprobieren. Auch der Adminbereich der Demo ist öffentlich: Bis zum nächtlichen Zurücksetzen sehen andere Besucher deine E-Mail-Adresse und deine IP-Adresse.",
   "AuthScreen.tryFirst":
     "Probier die App erst aus oder registriere dich mit deiner E-Mail-Adresse.",
   "AuthScreen.invitedTitle": "Du bist in eine Gruppe eingeladen",
@@ -2573,6 +2720,9 @@ export default {
   "Search.benchmarkDetail": "Messen, wie sich eine große Gruppe auf diesem Gerät verhält",
   "Shortcuts.runBenchmark": "Benchmark starten",
   "Shortcuts.copyResults": "Ergebnisse kopieren",
+  "Shortcuts.previousMonth": "Vorheriger Monat",
+  "Shortcuts.nextMonth": "Nächster Monat",
+  "Shortcuts.thisMonth": "Dieser Monat",
   "AccountEditor.amountDecimals": {
     "one": "{currency} hat höchstens {count} Nachkommastelle.",
     "other": "{currency} hat höchstens {count} Nachkommastellen.",
@@ -2582,6 +2732,8 @@ export default {
   "AccountEditor.amountTooLarge": "Der Betrag ist zu groß.",
   "AccountEditor.amountCleared":
     "{amount} passt nicht in {currency}, deshalb wurde der Anfangsbestand geleert. Gib ihn neu ein.",
+  "MoneyField.amountCleared":
+    "{amount} passt nicht in {currency}, deshalb wurde das Feld geleert. Gib den Betrag neu ein.",
   "AccountEditor.back": "Zurück zu den Konten",
   "AccountEditor.balance": "Kontostand",
   "AccountEditor.cancel": "Abbrechen",
@@ -2591,6 +2743,10 @@ export default {
   "AccountEditor.currency": "Währung",
   "AccountEditor.discard": "Verwerfen",
   "AccountEditor.kind": "Art",
+  "AccountEditor.kindClearedAmount":
+    "Die Art „{kind}“ passt nicht zu {currency}, deshalb wurden die Währung und der Anfangsbestand {amount} geleert. Wähle beides neu.",
+  "AccountEditor.kindClearedCurrency":
+    "Die Art „{kind}“ passt nicht zu {currency}, deshalb wurde die Währung geleert. Wähle eine neue.",
   "AccountEditor.liabilityHint": "Gib Schulden negativ ein, etwa −1200.",
   "AccountEditor.loading": "Konto wird geladen…",
   "AccountEditor.name": "Name",
@@ -2613,6 +2769,7 @@ export default {
   "AccountKinds.card": "Karte",
   "AccountKinds.cash": "Bargeld",
   "AccountKinds.crypto": "Krypto",
+  "AccountKinds.investment": "Geldanlage",
   "AccountKinds.liability": "Schulden",
   "AccountKinds.savings": "Ersparnisse",
   "AccountMessages.change": "Das Konto konnte nicht geändert werden.",
@@ -2677,6 +2834,11 @@ export default {
   "AccountsTotal.leftOut": {
     "one": "{count} Konto fehlt in der Summe: noch kein Wechselkurs für {currencies}.",
     "other": "{count} Konten fehlen in der Summe: noch kein Wechselkurs für {currencies}.",
+  },
+  "AccountsTotal.prices": "Zu den Kursen der Positionen vom {date}",
+  "AccountsTotal.positionsLeftOut": {
+    "one": "{count} Position fehlt in der Summe: noch kein Kurs oder Wechselkurs.",
+    "other": "{count} Positionen fehlen in der Summe: noch kein Kurs oder Wechselkurs.",
   },
   "AccountsTotal.tooLarge": "Die Summe ist zu groß, um sie anzuzeigen.",
   "MoneyWidgets.netTitle": "Saldo",
@@ -2790,6 +2952,7 @@ export default {
   "BudgetWidgets.none": "Keine Budgets für {month}.",
   "BudgetWidgets.setLink": "Budget festlegen",
   "BudgetWidgets.link": "Limits ändern oder andere Monate ansehen",
+  "BudgetWidgets.envelopeLink": "Geld zuweisen oder andere Monate ansehen",
   "AccountWidgets.title": "Wie viel haben wir?",
   "AccountWidgets.loading": "Kontostände werden geladen…",
   "AccountWidgets.error": "Die Kontostände konnten nicht geladen werden.",
@@ -2899,6 +3062,7 @@ export default {
   "TransactionSpreadsheet.accountAmount": "Betrag in Kontowährung",
   "TransactionSpreadsheet.accountCurrency": "Kontowährung",
   "TransactionSpreadsheet.addedBy": "Hinzugefügt von",
+  "TransactionSpreadsheet.entry": "Buchungs-ID",
   "TransferSpreadsheet.date": "Datum",
   "TransferSpreadsheet.fromAccount": "Von Konto",
   "TransferSpreadsheet.sentAmount": "Gesendeter Betrag",
@@ -2908,6 +3072,18 @@ export default {
   "TransferSpreadsheet.receivedCurrency": "Währung des erhaltenen Betrags",
   "TransferSpreadsheet.impliedRate": "Effektiver Kurs (erhalten für 1 gesendete Einheit)",
   "TransferSpreadsheet.note": "Vermerk",
+  "GoalSpreadsheet.name": "Name",
+  "GoalSpreadsheet.target": "Zielbetrag",
+  "GoalSpreadsheet.saved": "Gespart",
+  "GoalSpreadsheet.currency": "Währung",
+  "GoalSpreadsheet.targetDate": "Zieldatum",
+  "GoalSpreadsheet.reached": "Erreicht",
+  "PositionSpreadsheet.account": "Konto",
+  "PositionSpreadsheet.ticker": "Ticker",
+  "PositionSpreadsheet.exchange": "Börse",
+  "PositionSpreadsheet.quantity": "Menge",
+  "PositionSpreadsheet.currency": "Währung",
+  "PositionSpreadsheet.averageCost": "Durchschnittskosten",
   "GroupSpreadsheets.yes": "Ja",
   "GroupSpreadsheets.no": "Nein",
   "NoteSpreadsheet.id": "ID",
@@ -2943,7 +3119,7 @@ export default {
     "Der Server ist nicht erreichbar. Angezeigt werden die auf diesem Gerät gespeicherten Budgets: {time}. Seitdem geänderte Ausgaben und Limits fehlen.",
   "Budgets.emptyTitle": "Leg zuerst eine Ausgabenkategorie an",
   "Budgets.emptyText":
-    "Ein Budget ist ein monatliches Limit für eine Ausgabenkategorie, etwa Lebensmittel oder Miete.",
+    "Jede Ausgabenkategorie wird zu einem Umschlag, etwa Lebensmittel oder Miete.",
   "Budgets.emptyAction": "Kategorie anlegen",
   "Budgets.emptyViewer": "Noch keine Ausgabenkategorien",
   "Budgets.noLimits": "Setz ein Monatslimit für eine Kategorie, um zu sehen, wie viel übrig ist.",
@@ -2997,6 +3173,126 @@ export default {
   "BudgetsView.saved": "{name}: {amount} im Monat ab {month}.",
   "BudgetsView.removedTitle": "Limit entfernt",
   "BudgetsView.removed": "{name} hat ab {month} kein Limit.",
+  "BudgetsView.assignedTitle": "Zugewiesen an {name}",
+  "BudgetsView.assigned": "{available} verfügbar, {ready} noch zuzuweisen.",
+  "BudgetsView.assignedSame": {
+    "one": "{count} Umschlag hat denselben Betrag wie im {month} bekommen.",
+    "other": "{count} Umschläge haben denselben Betrag wie im {month} bekommen.",
+  },
+  "BudgetsView.assignedSameNone": "Jeder Umschlag hatte schon einen Betrag. Nichts geändert.",
+  "BudgetMethod.section": "Budgets",
+  "BudgetMethod.label": "Budgetmethode",
+  "BudgetMethod.limits": "Monatslimits",
+  "BudgetMethod.envelopes": "Umschläge",
+  "BudgetMethod.limitsHint":
+    "Setze für jede Kategorie ein Limit. Es gilt jeden Monat, bis du es änderst.",
+  "BudgetMethod.envelopesHint":
+    "Weise dein Einkommen jeden Monat den Kategorien zu. Was übrig bleibt, wird übertragen.",
+  "BudgetMethod.hint": "Gilt ab dem aktuellen Monat. Vergangene Monate behalten ihre Methode.",
+  "BudgetMethod.change": "Ändern<hidden>: Budgetmethode</hidden>",
+  "BudgetMethod.changeCommand": "Budgetmethode ändern",
+  "BudgetMethod.readOnly": "Nur Admins und der Inhaber können die Budgetmethode ändern.",
+  "BudgetMethod.offline": "Du brauchst eine Verbindung, um die Budgetmethode zu ändern.",
+  "BudgetMethod.from": "Ab {month}:",
+  "BudgetMethod.effectPast": "Monate vor {month} bleiben, wie sie waren.",
+  "BudgetMethod.effectStart":
+    "Umschläge starten leer, und was im {month} schon ausgegeben wurde, wird von ihnen abgezogen. Ältere Limits werden nicht verwendet; ein Limit für {month} wird zum zugewiesenen Betrag seiner Kategorie.",
+  "BudgetMethod.effectIncome":
+    "Bereit zum Zuweisen startet mit den Einnahmen von {month}. Geld, das schon auf Konten liegt, zählt nicht.",
+  "BudgetMethod.effectContinue":
+    "Umschläge knüpfen an {previous} an: Was jeder enthielt, wird übertragen, ebenso der Betrag „Bereit zum Zuweisen“.",
+  "BudgetMethod.effectLimits":
+    "Der letzte Betrag jeder Kategorie, zugewiesen oder Limit, wird ihr Limit und gilt jeden Monat, bis du ihn änderst. Eine Kategorie, deren letzter Betrag gelöscht wurde, hat keins.",
+  "BudgetMethod.effectCarry": "Umschlagsalden werden nicht mehr übertragen.",
+  "BudgetMethod.effectEveryone": "Alle in der Gruppe sehen die Änderung sofort.",
+  "BudgetMethod.useEnvelopes": "Umschläge ab {month} nutzen",
+  "BudgetMethod.useLimits": "Monatslimits ab {month} nutzen",
+  "BudgetMethod.inUse": "Aktiv",
+  "BudgetMethod.changedElsewhere":
+    "Jemand anderes hat die Budgetmethode geändert. Du siehst jetzt diese Wahl.",
+  "BudgetMethod.savedEnvelopes": "Budgets nutzen ab {month} Umschläge.",
+  "BudgetMethod.savedLimits": "Budgets nutzen ab {month} Monatslimits.",
+  "BudgetMethod.failed": "Die Budgetmethode konnte nicht geändert werden. Versuch es noch einmal.",
+  "BudgetMethod.loadFailed":
+    "Die Budgetmethode konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",
+  "Envelopes.methodLine": "Budgetmethode: {method}",
+  "Envelopes.ready": "Bereit zum Zuweisen",
+  "Envelopes.readyHelp": "So funktioniert „Bereit zum Zuweisen“",
+  "Envelopes.readyHelpBody":
+    "Bereit zum Zuweisen sind die bisherigen Einnahmen jedes Umschlagsmonats, abzüglich des Zugewiesenen. Endet ein Umschlag den Monat überzogen, wird dieser Betrag vom Bereit-zum-Zuweisen des nächsten Monats abgezogen.",
+  "Envelopes.readyHint":
+    "Einnahmen, die noch in keinem Umschlag sind. Weise sie den Umschlägen unten zu.",
+  "Envelopes.readyZero": "Das ganze Geld von {month} ist zugewiesen.",
+  "Envelopes.readyOver":
+    "Du hast {amount} mehr zugewiesen, als du hast. Senke einen Umschlag oder warte auf Einnahmen.",
+  "Envelopes.tooLarge": "Zu groß zum Anzeigen.",
+  "Envelopes.assignMoney": "Geld zuweisen",
+  "Envelopes.assignOn": "Zuweisen<hidden>: {name}</hidden>",
+  "Envelopes.rowName": "{name}: {available} verfügbar, {assigned} zugewiesen, {spent} ausgegeben.",
+  "Envelopes.includesChildren": "Mit Unterkategorien.",
+  "Envelopes.assignedSpent": "Zugewiesen {assigned} · Ausgegeben {spent}",
+  "Envelopes.movedIn": "{amount} hineinverschoben",
+  "Envelopes.movedOut": "{amount} herausverschoben",
+  "Envelopes.nothing": "Nichts zugewiesen",
+  "Envelopes.overspent":
+    "{amount} überzogen. Das geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",
+  "Envelopes.start":
+    "Umschläge starten im {month}. Bereit zum Zuweisen sind die bisherigen Einnahmen von {month}. Mit „Zuweisen“ gibst du jeder Kategorie ihren Anteil.",
+  "Envelopes.startViewer":
+    "Für {month} ist noch nichts zugewiesen. Bearbeitende können Geld zuweisen.",
+  "Envelopes.past": "{month} ist vorbei. Die Umschläge stehen so da, wie sie waren.",
+  "Envelopes.usedLimits": "{month} nutzte Monatslimits.",
+  "Envelopes.usedEnvelopes": "{month} nutzte Umschläge.",
+  "Envelopes.leftOut": "Beträge in {currencies} fehlen: Noch kein Wechselkurs.",
+  "Envelopes.archived": "Archivierte Kategorien mit Restgeld ({count})",
+  "Envelopes.interruptedEnvelopes":
+    "Budgets nutzen jetzt Umschläge. Deine Änderung wurde nicht gespeichert.",
+  "Envelopes.interruptedLimits":
+    "Budgets nutzen jetzt Monatslimits. Deine Änderung wurde nicht gespeichert.",
+  "AssignDialog.title": "{name} Geld zuweisen",
+  "AssignDialog.category": "Kategorie",
+  "AssignDialog.chooseCategory": "Kategorie wählen",
+  "AssignDialog.categoryRequired": "Wähle eine Kategorie.",
+  "AssignDialog.amount": "Zugewiesen im {month}",
+  "AssignDialog.hint": "Nur für {month}. Was übrig bleibt, wird in den nächsten Monat übertragen.",
+  "AssignDialog.parentHint":
+    "Geld für {name}, das keine Unterkategorie abdeckt. Unterkategorien haben eigene Umschläge.",
+  "AssignDialog.amountRange": "Gib einen Betrag von null oder mehr ein.",
+  "AssignDialog.availableNow": "Jetzt verfügbar {amount}",
+  "AssignDialog.ready": "Bereit zum Zuweisen {amount}",
+  "AssignDialog.after": "Danach: {name} {available} verfügbar, {ready} noch zuzuweisen.",
+  "AssignDialog.over": "Das sind {amount} mehr, als bereit zum Zuweisen ist.",
+  "AssignDialog.conflict":
+    "Jemand anderes hat diesen Betrag geändert. Du siehst jetzt diese Änderung.",
+  "AssignDialog.gone":
+    "Diese Kategorie wurde archiviert oder gelöscht, daher kannst du ihr nichts zuweisen.",
+  "AssignDialog.failed": "Das Geld konnte nicht zugewiesen werden. Versuch es noch einmal.",
+  "AssignDialog.assign": "Zuweisen",
+  "AssignDialog.sameAs": "Wie im {month} ({amount})",
+  "Envelopes.assignSame": "Wie im {month} zuweisen",
+  "Envelopes.assignSameCommand": "Wie im Vormonat zuweisen",
+  "Envelopes.assignSameFailed":
+    "Die Beträge vom Vormonat konnten nicht zugewiesen werden. Versuch es noch einmal.",
+  "Envelopes.moveMoney": "Geld verschieben",
+  "Envelopes.moveOn": "Verschieben<hidden>: Geld nach {name}</hidden>",
+  "MoveDialog.from": "Von",
+  "MoveDialog.to": "Nach",
+  "MoveDialog.choose": "Umschlag wählen",
+  "MoveDialog.amount": "Betrag",
+  "MoveDialog.fromRequired": "Wähl aus, woher das Geld kommt.",
+  "MoveDialog.toRequired": "Wähl aus, wohin das Geld geht.",
+  "MoveDialog.amountAboveZero": "Gib einen Betrag über null ein.",
+  "MoveDialog.after": "Danach: {from} {fromAfter} · {to} {toAfter}",
+  "MoveDialog.below": "Damit fällt {name} unter null.",
+  "MoveDialog.note":
+    "Eine Verschiebung lässt sich nicht bearbeiten oder löschen. Um sie rückgängig zu machen, verschieb das Geld zurück.",
+  "MoveDialog.gone": "Eine dieser Kategorien wurde archiviert oder gelöscht. Wähl eine andere.",
+  "MoveDialog.failed": "Das Geld konnte nicht verschoben werden. Versuch es noch einmal.",
+  "MoveDialog.backFailed": "Das Geld konnte nicht zurückverschoben werden. Versuch es noch einmal.",
+  "MoveDialog.move": "Verschieben",
+  "MoveDialog.moving": "Wird verschoben…",
+  "BudgetsView.moved": "{amount} von {from} nach {to} verschoben.",
+  "BudgetsView.moveBack": "Zurückverschieben",
   "Categories.title": "Kategorien",
   "Categories.add": "Neue Kategorie",
   "Categories.addFirst": "Kategorie hinzufügen",
@@ -3201,6 +3497,10 @@ export default {
   "Transactions.loading": "Buchungen werden geladen…",
   "Transactions.rowName": "{kind} über {amount} in {category}, {date}",
   "Transactions.amountInCategory": "{amount} in {category}",
+  "Transactions.splitCategory": {
+    "one": "{category} + {count} weitere",
+    "other": "{category} + {count} weitere",
+  },
   "Transactions.convertedIn": "{amount} auf {account} · umgerechnet",
   "Transactions.amountIn": "{amount} auf {account}",
   "Transactions.convertLater": "Wird umgerechnet, sobald du wieder online bist",
@@ -3300,6 +3600,16 @@ export default {
   "TransactionEditor.memoLabel": "Vermerk",
   "TransactionEditor.tags": "Tags",
   "TransactionEditor.memoCount": "{count} von {max} Zeichen",
+  "TransactionEditor.split": "Aufteilen",
+  "TransactionEditor.splitTitle": "Auf Kategorien aufteilen",
+  "TransactionEditor.partCategory": "Kategorie von Teil {number}",
+  "TransactionEditor.partAmount": "Betrag von Teil {number}",
+  "TransactionEditor.partRemove": "Teil {number} entfernen",
+  "TransactionEditor.partAdd": "Teil hinzufügen",
+  "TransactionEditor.unsplit": "Nicht aufteilen",
+  "TransactionEditor.partsLeft": "Noch zu verteilen: {amount}",
+  "TransactionEditor.partsOver": "{amount} zu viel",
+  "TransactionEditor.partDuplicate": "Diese Kategorie ist schon in einem anderen Teil.",
   "TransactionEditor.enterHint": "<key>{key}</key> fügt die Buchung hinzu",
   "TransactionEditor.cancel": "Abbrechen",
   "TransactionEditor.save": "Buchung speichern",
@@ -3560,4 +3870,45 @@ export default {
   "GoalToasts.savedTitle": "Sparziel gespeichert",
   "GoalToasts.deletedTitle": "Sparziel gelöscht",
   "GoalToasts.deleted": "{name} wurde gelöscht.",
+  "Positions.title": "Positionen",
+  "Positions.add": "Position hinzufügen",
+  "Positions.loading": "Positionen werden geladen …",
+  "Positions.empty": "Noch keine Positionen",
+  "Positions.emptyHint":
+    "Trage ein, was dieses Konto enthält: ein Kürzel, die Stückzahl und den Kaufpreis.",
+  "Positions.readOnly": "Du kannst Positionen ansehen. Nur Bearbeiter können sie ändern.",
+  "Positions.averageCost": "Ø Kaufkurs {price}",
+  "Positions.importCsv": "Aus CSV importieren",
+  "Positions.priceOf": "Kurs vom {date}",
+  "Positions.priceOld": "Älterer Kurs",
+  "Positions.noPrice": "Noch kein Kurs",
+  "Positions.tooLarge": "Zu groß für die Anzeige",
+  "PositionEditor.title": "Position",
+  "PositionEditor.new": "Neue Position",
+  "PositionEditor.loading": "Position wird geladen …",
+  "PositionEditor.notFound": "Position nicht gefunden",
+  "PositionEditor.notFoundHint":
+    "Sie wurde vielleicht gelöscht oder gehört zu einem anderen Konto.",
+  "PositionEditor.ticker": "Kürzel",
+  "PositionEditor.exchange": "Börse (optional)",
+  "PositionEditor.quantity": "Stückzahl",
+  "PositionEditor.averageCost": "Durchschnittlicher Kaufkurs pro Stück (optional)",
+  "PositionEditor.save": "Speichern",
+  "PositionEditor.saving": "Wird gespeichert …",
+  "PositionEditor.delete": "Position löschen",
+  "PositionEditor.deleteTitle": "{name} löschen?",
+  "PositionEditor.deleteMessage":
+    "Die Position wird aus diesem Konto entfernt. Das lässt sich nicht rückgängig machen.",
+  "PositionEditor.discard": "Deine Änderungen an dieser Position gehen verloren.",
+  "PositionMessages.conflict":
+    "Jemand anderes hat diese Position geändert. Du siehst jetzt deren Version.",
+  "PositionMessages.offline":
+    "Du bist offline. Verbinde dich mit dem Internet und versuche es erneut.",
+  "PositionMessages.load": "Die Positionen konnten nicht geladen werden.",
+  "PositionMessages.save": "Die Position konnte nicht gespeichert werden. Versuche es erneut.",
+  "PositionMessages.delete": "Die Position konnte nicht gelöscht werden. Versuche es erneut.",
+  "PositionToasts.createdTitle": "Position hinzugefügt",
+  "PositionToasts.savedTitle": "Position gespeichert",
+  "PositionToasts.deletedTitle": "Position gelöscht",
+  "PositionToasts.deleted": "{name} wurde gelöscht.",
 } satisfies Catalog

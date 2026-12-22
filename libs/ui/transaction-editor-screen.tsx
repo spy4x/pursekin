@@ -40,6 +40,7 @@ import {
 import { type Navigate, ScreenForm, TRANSACTION_PATHS } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
+import { CategoryOptions, categoryValue, SplitParts, useSplit } from "./transaction-split.tsx"
 import { PlanRefusalNotice } from "./plan-refusal.tsx"
 import { NoteTags, TagChips, type TagRow } from "./tag-parts.tsx"
 
@@ -57,6 +58,11 @@ export interface TransactionEditorValue {
   memo: string
   /** The household's tags the entry carries. */
   tagIds: string[]
+  /**
+   * The split: empty when the entry is not split, else every part, positive, in `currency`. The
+   * first part's category is the entry's `categoryId`, which the screen shows in its place.
+   */
+  parts: { categoryId: string | null; amount: number | null }[]
 }
 
 /** The editor's errors, per field and for the form. */
@@ -68,6 +74,7 @@ export interface TransactionEditorErrors {
   category: Message | null
   date: Message | null
   memo: Message | null
+  parts: Message | null
   form: Message | null
   /** The server has no rate for the date: the account amount is now required. */
   noRate: boolean
@@ -229,11 +236,11 @@ function Editor(props: Shown): JSX.Element {
   const refund = value.kind === TransactionKind.INCOME &&
     chosenCategory?.kind === CategoryKind.EXPENSE
   const tags = props.tags ?? []
-
   // The amount takes focus when the page opens, so the quick entry is: type, Enter. An entry
   // opened to fix its account or category focuses that field instead.
   const amountBox = useRef<HTMLDivElement>(null)
   const fields = useRef<HTMLDivElement>(null)
+  const split = useSplit(value, groups, change, fields)
   useEffect(() => {
     const fix = props.focusField
       ? fields.current?.querySelector<HTMLElement>(`#transaction-${props.focusField}`)
@@ -337,7 +344,7 @@ function Editor(props: Shown): JSX.Element {
       <ScreenForm
         pending={saving}
         onSubmit={() => {
-          if (transaction === null || props.dirty) props.onSave?.()
+          if (!split.invalid && (transaction === null || props.dirty)) props.onSave?.()
         }}
       >
         <Stack class={FORM_WIDTH}>
@@ -383,6 +390,7 @@ function Editor(props: Shown): JSX.Element {
                     max={TRANSACTION_AMOUNT_MAX}
                     placeholder="0"
                     invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                    tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                     rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}
                     decimalsMessage={(decimals) =>
                       decimals === 0
@@ -437,6 +445,7 @@ function Editor(props: Shown): JSX.Element {
                       max={TRANSACTION_AMOUNT_MAX}
                       required={errors.noRate}
                       invalidMessage={t.t(`AccountEditor.amountInvalid`)}
+                      tooLargeMessage={t.t(`AccountEditor.amountTooLarge`)}
                       rangeMessage={() => t.t(`AccountEditor.amountTooLarge`)}
                       decimalsMessage={(decimals) =>
                         decimals === 0
@@ -491,42 +500,51 @@ function Editor(props: Shown): JSX.Element {
                 `required`: the browser's bubble would block Enter before the editor's own
                 "Choose a category." and its focus move. */
             }
-            <Field
-              id="transaction-category"
-              label={t.t(`TransactionEditor.category`)}
-              error={messageText(t, errors.category)}
-              hint={refund ? t.t(`TransactionEditor.refundHint`) : undefined}
-              required
-            >
-              {(wiring) => (
-                <select
-                  id={wiring.id}
-                  aria-describedby={wiring["aria-describedby"]}
-                  aria-invalid={errors.category !== null}
-                  aria-required="true"
-                  class="pc-select"
-                  name="categoryId"
-                  data-e2e="transaction-category"
-                  // A deleted category, or one of the other kind, is no option: the placeholder.
-                  value={[...groups.own, ...groups.refund].some((c) => c.id === value.categoryId)
-                    ? value.categoryId!
-                    : ""}
-                  onChange={(e) => change({ categoryId: e.currentTarget.value || null })}
-                >
-                  <option value="">{t.t(`TransactionEditor.chooseCategory`)}</option>
-                  {groups.own.map((category) => (
-                    <option key={category.id} value={category.id}>{category.label}</option>
-                  ))}
-                  {groups.refund.length > 0 && (
-                    <optgroup label={t.t(`TransactionEditor.refundGroup`)}>
-                      {groups.refund.map((category) => (
-                        <option key={category.id} value={category.id}>{category.label}</option>
-                      ))}
-                    </optgroup>
-                  )}
-                </select>
+            {split.split
+              ? (
+                <SplitParts
+                  value={value}
+                  groups={groups}
+                  split={split}
+                  change={change}
+                  error={errors.parts ?? errors.category}
+                />
+              )
+              : (
+                <div class="flex flex-col gap-2">
+                  <Field
+                    id="transaction-category"
+                    label={t.t(`TransactionEditor.category`)}
+                    error={messageText(t, errors.category)}
+                    hint={refund ? t.t(`TransactionEditor.refundHint`) : undefined}
+                    required
+                  >
+                    {(wiring) => (
+                      <select
+                        id={wiring.id}
+                        aria-describedby={wiring["aria-describedby"]}
+                        aria-invalid={errors.category !== null}
+                        aria-required="true"
+                        class="pc-select"
+                        name="categoryId"
+                        data-e2e="transaction-category"
+                        value={categoryValue(value.categoryId, groups)}
+                        onChange={(e) => change({ categoryId: e.currentTarget.value || null })}
+                      >
+                        <CategoryOptions groups={groups} />
+                      </select>
+                    )}
+                  </Field>
+                  <Button
+                    variant="ghost"
+                    class="self-start"
+                    data-e2e="transaction-split"
+                    onClick={split.open}
+                  >
+                    {t.t(`TransactionEditor.split`)}
+                  </Button>
+                </div>
               )}
-            </Field>
             <Field
               id="transaction-date"
               label={t.t(`TransactionEditor.date`)}
@@ -603,6 +621,7 @@ function Editor(props: Shown): JSX.Element {
                   type="submit"
                   class="min-h-11 w-full sm:min-h-9 sm:w-auto"
                   data-e2e="transaction-save"
+                  disabled={split.invalid}
                   busy={saving}
                   busyLabel={transaction
                     ? t.t(`TransactionEditor.saving`)
@@ -656,6 +675,30 @@ function ReadOnly(props: Shown): JSX.Element {
           {category ? categoryLabel(category, props.categories) : transaction.categoryName}
         </bdi>,
       ],
+      ...(value.parts.length > 0
+        ? [[
+          t.t(`TransactionEditor.split`),
+          <ul key="parts" class="flex flex-col gap-1">
+            {value.parts.map((part, at) => {
+              const partCategory = props.categories.find((other) => other.id === part.categoryId)
+              return (
+                <li key={at} class="flex justify-between gap-4">
+                  <bdi>
+                    {partCategory
+                      ? categoryLabel(partCategory, props.categories)
+                      : t.t(`CategoryMessages.gone`)}
+                  </bdi>
+                  <bdi>
+                    {formatMoney(part.amount ?? 0, transaction.currency, locale, {
+                      decimals: amountDecimals(transaction.currency),
+                    })}
+                  </bdi>
+                </li>
+              )
+            })}
+          </ul>,
+        ]] as [string, ComponentChildren][]
+        : []),
       [t.t(`TransactionEditor.date`), dayLabel(value.date, locale)],
       ...(value.memo
         ? [[t.t(`TransactionEditor.memoLabel`), <bdi key="memo">{value.memo}</bdi>]] as [

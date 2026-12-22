@@ -10,7 +10,9 @@ import { transferRowName } from "@ui/transfer-parts.tsx"
 import type { TransferItem, TransfersDependencies } from "../state/transfers.ts"
 import { transferRow } from "../views/transfer-rows.ts"
 import { createMemoryTransfersCache } from "./memory-transfers-cache.ts"
-import type { TransferPayload } from "./transfers-cache.ts"
+import type { TransferPayload, TransfersCache } from "./transfers-cache.ts"
+import { deviceCopy } from "./device-copy.ts"
+import { createMemoryChangesCopy } from "./memory-changes.ts"
 import {
   goneAccount,
   offlineTransfers,
@@ -49,7 +51,7 @@ interface Sent {
 }
 
 /** The transfers of user 1 on one memory device, over a server the test plays. */
-function harness() {
+function harness(cache: TransfersCache = createMemoryTransfersCache()) {
   const sent: Sent[] = []
   const state = {
     online: true,
@@ -68,7 +70,6 @@ function harness() {
       return await state.server(call)
     },
   }
-  const cache = createMemoryTransfersCache()
   const definition = transfersCollection({
     userId: 1,
     cache,
@@ -382,5 +383,94 @@ describe("the transfers queue", () => {
       expect(queued?.conflict?.message).toBe(message)
       expect(goneAccount(queued)).toBe(false)
     }
+  })
+})
+
+describe("one transfer read by id, offline", () => {
+  /** A device whose copy holds `rows`, with no connection. */
+  async function offline(...rows: TransferItem[]) {
+    const run = harness()
+    for (const row of rows) await run.cache.putTransfer(row)
+    run.state.online = false
+    const edit = (id: string) => run.dependencies.update({ ...typed, id, memo: "New", version: 1 })
+    const remove = async (id: string) => {
+      await run.dependencies.delete({ groupId, id, version: 1 })
+      return run.transfers.outbox.entries().find((queued) => queued.entityId === id)?.payload
+    }
+    return { ...run, edit, remove }
+  }
+  const missing = "The transfer is not in the local store"
+
+  it("gives the stored row when nothing is queued", async () => {
+    const { remove } = await offline(transfer("tr-1"))
+
+    expect(await remove("tr-1")).toMatchObject({ sentAmount: 20000, memo: "ATM" })
+  })
+
+  it("gives the stored row with the queued edit applied", async () => {
+    const { edit } = await offline(transfer("tr-1"))
+
+    expect((await edit("tr-1")).transfer).toMatchObject({ memo: "New", version: 1 })
+  })
+
+  it("gives nothing for a row with a queued delete", async () => {
+    const { edit, remove } = await offline(transfer("tr-1"))
+    await remove("tr-1")
+
+    await expect(edit("tr-1")).rejects.toThrow(missing)
+  })
+
+  it("gives the queued create of a transfer the copy does not hold, at version 0", async () => {
+    const { dependencies } = await offline()
+
+    const { transfer: created } = await dependencies.create(typed)
+
+    expect(created).toMatchObject({ id: "tr-new", version: 0 })
+  })
+
+  it("gives nothing when only another transfer's create is queued", async () => {
+    const { dependencies, edit } = await offline()
+    await dependencies.create(typed)
+
+    await expect(edit("tr-1")).rejects.toThrow(missing)
+  })
+
+  it("gives nothing for an unknown id, and a delete of it queues empty fields", async () => {
+    const { edit, remove } = await offline()
+
+    await expect(edit("tr-1")).rejects.toThrow(missing)
+    expect(await remove("tr-2")).toMatchObject({ fromAccountId: "", sentAmount: 0, memo: "" })
+  })
+
+  it("gives nothing for a row the copy holds in another household", async () => {
+    const { edit } = await offline(transfer("tr-1", { groupId: "g-2" }))
+
+    await expect(edit("tr-1")).rejects.toThrow(missing)
+  })
+
+  it("reads no whole kind to create, edit, delete or undo", async () => {
+    const memory = createMemoryChangesCopy()
+    const reads: string[] = []
+    const copy = deviceCopy({
+      copy: { ...memory, read: (kind, group) => (reads.push(kind), memory.read(kind, group)) },
+      fetch: () => Promise.reject(new TypeError("Failed to fetch")),
+    })
+    await memory.replace(groupId, {
+      notes: [],
+      tags: [],
+      transactions: [],
+      transfers: [transfer("tr-1")],
+      recurring_rules: [],
+    }, 1)
+    const { dependencies, state, restored } = harness(copy.transfers)
+
+    await dependencies.create(typed)
+    state.online = false
+    await dependencies.update({ ...typed, id: "tr-1", version: 1 })
+    await dependencies.delete({ groupId, id: "tr-1", version: 1 })
+    await dependencies.restore({ groupId, id: "tr-1" })
+
+    expect(restored).toEqual([])
+    expect(reads).toEqual([])
   })
 })

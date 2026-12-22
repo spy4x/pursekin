@@ -30,6 +30,11 @@ const overview: AdminAccountsOverview = {
     accounts: 3,
     currencies: ["EUR", "VND"],
   }],
+  positions: 0,
+  accountsWithPositions: 0,
+  pricedPositions: 0,
+  unpricedPositions: 0,
+  positionsByCurrency: [],
 }
 
 function buildApp(role: UserRole) {

@@ -89,7 +89,7 @@ export const categoryPortable = portable<CategoryExportEntry, CategorySpreadshee
       icon: category.icon,
       color: category.color,
       // A file exported before aliases existed has none.
-      aliases: sql.array(category.aliases ?? []),
+      aliases: category.aliases ?? [],
       archived_at: category.archived ? category.updatedAt : null,
       change_sequence: context.changeSequence,
       created_by_user_id: context.actorId,

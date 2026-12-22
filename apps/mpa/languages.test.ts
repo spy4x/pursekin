@@ -3,12 +3,14 @@ import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
+import Features from "./routes/[[lang]]/features.tsx"
 import Pricing from "./routes/[[lang]]/pricing.tsx"
 import Terms from "./routes/[[lang]]/terms.tsx"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { localePath, pathLanguage, segmentLanguage, SITE_LANGUAGES } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
+import { catalogPrice } from "./components/catalog.tsx"
 
 const config: MpaConfig = {
   apiUrl: "http://api:8000",
@@ -34,6 +36,7 @@ const pages = new App<State>()
   .use(pageMiddleware(config, () => Promise.reject(new Error(`no API`)), () => true))
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
+  .route("{/:lang}?/features", { component: view(Features) })
   .route("{/:lang}?/pricing", { component: view(Pricing) })
   .route("{/:lang}?/terms", { component: view(Terms) })
   .handler()
@@ -199,17 +202,17 @@ describe("a page's head in each language", () => {
   })
 
   it("links every language version and x-default, and points the canonical at its own language", async () => {
-    const { html } = await get(pages, `/de/pricing`)
+    const { html } = await get(pages, `/de/features`)
 
     for (const language of SITE_LANGUAGES) {
       expect(html).toContain(
         `<link rel="alternate" hreflang="${language}" href="${site}${
-          localePath(language, `/pricing`)
+          localePath(language, `/features`)
         }"`,
       )
     }
-    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/pricing"`)
-    expect(html).toContain(`<link rel="canonical" href="${site}/de/pricing"`)
+    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/features"`)
+    expect(html).toContain(`<link rel="canonical" href="${site}/de/features"`)
     expect(html).toContain(`<meta property="og:locale" content="de_DE"`)
   })
 
@@ -231,6 +234,11 @@ describe("a page's head in each language", () => {
 
     expect(h1).toBe(`4 US$ al mes para todo tu hogar`)
     expect(html).toContain(`o 40 US$ al año: 2 meses gratis`)
+  })
+
+  it("ends only a right-to-left catalog price with a left-to-right mark", () => {
+    expect(catalogPrice(8000, `EUR`, `de`, { decimals: 0 })).toBe(`8.000 €`)
+    expect(catalogPrice(8000, `EUR`, `ar`, { decimals: 0 })).toBe(`‏8,000 €‎`)
   })
 
   it("keeps a legal page English at a translated address, says so, and names no alternates", async () => {

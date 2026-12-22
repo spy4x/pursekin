@@ -47,6 +47,8 @@ export default {
     "other": "Ele vale uma única vez, por {count} minutos.",
   },
   "EmailCodeMail.ignore": "Se não foi você, ignore este e-mail. Nada vai mudar.",
+  "EmailCodeMail.label":
+    "Este código é do cadastro marcado com {label}. Use-o só se a página de cadastro mostrar a mesma marca.",
   "InvitationMail.subject": "Um convite para o grupo “{group}”",
   "InvitationMail.invited":
     "<strong>{who}</strong> convidou você para entrar no grupo “{group}” em {host} como {role}.",
@@ -126,6 +128,11 @@ export default {
   "BillingNoticeMail.planWhat":
     "O plano {plan} do grupo “{group}” foi cancelado e termina em <strong>{date}</strong>. Depois disso, o grupo passa para o plano gratuito.",
   "BillingNoticeMail.planNext": "Mudou de ideia? Renove na página do grupo antes dessa data.",
+  "GiftEndingMail.subject": "Seu plano {plan} de presente termina em {date}",
+  "GiftEndingMail.what":
+    "O plano {plan} do grupo “{group}” é um presente, sem custo, e termina em <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "Depois disso, o grupo volta ao próprio plano: o gratuito, a menos que você assine na página do grupo.",
   "SubscriberConfirmMail.subject": "Confirme sua inscrição em {host}",
   "SubscriberConfirmMail.asked": "Alguém inscreveu este e-mail para receber novidades de {host}.",
   "SubscriberConfirmMail.within": "Confirme em até três dias para começar a receber.",
@@ -152,6 +159,7 @@ export default {
   "StarterCategory.salary": "Salário",
   "StarterCategory.interest": "Juros",
   "StarterCategory.otherIncome": "Outras receitas",
+  "SubscriberIssue.inShort": "Em resumo",
   "WeeklyDigestMail.subject": "Sua semana nos seus grupos",
   "WeeklyDigestMail.intro":
     "Veja o que outras pessoas fizeram nos seus grupos em {host} desde o seu último resumo.",
@@ -180,4 +188,20 @@ export default {
   "WeeklyDigestMail.why":
     "Você está recebendo este e-mail porque ativou o resumo semanal. Dá para desativar com um clique:",
   "WeeklyDigestMail.unsubscribe": "Desativar o resumo semanal",
+  "BillReminderMail.subjectToday": "{title} vence hoje",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} vence em {count} dia",
+    "many": "{title} vence em {count} dias",
+    "other": "{title} vence em {count} dias",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}, vence hoje em “{group}”.",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, vence em {count} dia em “{group}”.",
+    "many": "<strong>{title}</strong>, {amount}, vence em {count} dias em “{group}”.",
+    "other": "<strong>{title}</strong>, {amount}, vence em {count} dias em “{group}”.",
+  },
+  "BillReminderMail.open": "Abrir os lançamentos recorrentes",
+  "BillReminderMail.why":
+    "Você está recebendo este e-mail porque ativou os lembretes de contas por e-mail. Dá para desativar em todos os seus grupos com um clique; os lembretes no app continuam ativos:",
+  "BillReminderMail.unsubscribe": "Desativar os lembretes de contas por e-mail",
 } satisfies Catalog

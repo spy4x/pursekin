@@ -4,7 +4,7 @@ import type { TransferRow } from "@ui/transaction-parts.tsx"
 import { moneyText } from "@ui/transfer-parts.tsx"
 import type { TransferItem, TransferUndoOffer } from "../state/transfers.ts"
 import { personName } from "./note-people.ts"
-import type { RowContext } from "./transaction-rows.ts"
+import { accountById, type RowContext } from "./transaction-rows.ts"
 import type { UndoText } from "./use-undo-toast.ts"
 
 /**
@@ -16,8 +16,8 @@ export function transferRow(
   transfer: TransferItem,
   context: Omit<RowContext, "categories">,
 ): TransferRow {
-  const from = context.accounts.find((account) => account.id === transfer.fromAccountId)
-  const to = context.accounts.find((account) => account.id === transfer.toAccountId)
+  const from = accountById(context.accounts, transfer.fromAccountId)
+  const to = accountById(context.accounts, transfer.toAccountId)
   const unknown = context.t.t(`Transactions.unknown`)
   const fromCurrency = from?.currency ?? to?.currency ?? ``
   return {

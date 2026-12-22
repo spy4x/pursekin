@@ -156,6 +156,29 @@ const ON_MAIN: readonly string[] = [
   "2027_01_08_0001_import_formats.sql",
   "2027_01_09_0001_statement_formats_author.sql",
   "2027_01_10_0001_statement_ai_read.sql",
+  "2027_01_10_0002_billing_gift_endings.sql",
+  "2027_01_10_0003_passkey_backup_eligible.sql",
+  "2027_01_10_0004_file_uploads_cancelled.sql",
+  "2027_01_10_0005_profile_picture_images_backfill.sql",
+  "2027_01_10_0006_operator_tokens.sql",
+  "2027_01_10_0007_post_video_sends.sql",
+  "2027_01_10_0008_admin_billing_claim_token.sql",
+  "2027_01_10_0009_push_device_name.sql",
+  "2027_01_10_0010_post_video_review.sql",
+  "2027_01_10_0011_blog_comments.sql",
+  "2027_01_10_0012_push_messages.sql",
+  "2027_01_10_0013_bill_reminders.sql",
+  "2027_01_10_0014_bill_reminder_email.sql",
+  "2027_01_10_0015_budget_messages.sql",
+  "2027_01_10_0016_weekly_digest_operator_audit.sql",
+  "2027_01_10_0017_transaction_parts.sql",
+  "2027_01_10_0018_blog_svg_covers.sql",
+  "2027_01_10_0019_investment_positions.sql",
+  "2027_01_10_0020_outbox_request_trace.sql",
+  "2027_01_10_0021_subscriber_send_locks.sql",
+  "2027_01_10_0022_security_prices.sql",
+  "2027_01_10_0023_security_price_failures.sql",
+  "2027_01_10_0024_ai_clip_counts.sql",
 ]
 
 // `.no_transaction.sql` is the runner's ending for a statement that cannot run in a transaction.
@@ -199,7 +222,10 @@ export function nameProblems(inTree: readonly string[], onMain: readonly string[
 Deno.test("every migration file is listed, and none sorts before the newest one on main", () => {
   const inTree = [...Deno.readDirSync(MIGRATIONS_DIR)].map((entry) => entry.name)
   expect(inTree.length).toBeGreaterThan(0)
-  expect(nameProblems(inTree, ON_MAIN)).toEqual([])
+  expect(
+    nameProblems(inTree, ON_MAIN),
+    `A new migration sorts after every migration on main (docs/aggregates.md, "Naming a migration"); fix each problem below as it says.`,
+  ).toEqual([])
 })
 
 const A = "2026_10_27_0001_tags.sql"

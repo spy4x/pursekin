@@ -28,6 +28,7 @@ import {
   isTransfer,
   type ListKind,
   type ListRow,
+  rowCategory,
   type TransactionAccount,
   type TransactionCategory,
   type TransactionFilters,
@@ -358,6 +359,10 @@ function TransactionsFilterBar(
   const tags = props.tags ?? []
   if (tags.length > 0) {
     const entries = props.rows.filter((row) => !isTransfer(row)) as TransactionRow[]
+    const counts = new Map<string, number>()
+    for (const row of entries) {
+      for (const id of new Set(row.tagIds)) counts.set(id, (counts.get(id) ?? 0) + 1)
+    }
     menus.push({
       id: "tag",
       label: t.t(`Transactions.tag`),
@@ -365,7 +370,7 @@ function TransactionsFilterBar(
       options: tags.map((tag) => ({
         value: tag.id,
         label: tag.name,
-        count: entries.filter((row) => row.tagIds?.includes(tag.id)).length,
+        count: counts.get(tag.id) ?? 0,
       })),
       value: filters.tagId,
       onChange: (tagId) => change({ tagId }),
@@ -512,7 +517,7 @@ export function rowName(
       ? t.t(`TransactionEditor.income`)
       : t.t(`TransactionEditor.expense`),
     amount: money(Math.abs(row.amount), row.currency, locale),
-    category: row.categoryName,
+    category: rowCategory(t, row),
     date: relativeDayLabel(row.date, today, locale),
   })
 }
@@ -557,8 +562,13 @@ function Row(
         data-e2e="transaction-row"
       >
         <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <span class="line-clamp-2 break-words font-medium" data-e2e="transaction-category">
-            <bdi>{row.categoryName}</bdi>
+          {/* A split row wraps whole: a clamp would cut "+ 2 more" off a long name. */}
+          {/* Its message isolates the name; a <bdi> around it all would misorder it in Arabic. */}
+          <span
+            class={`break-words font-medium ${row.otherParts ? `` : `line-clamp-2`}`}
+            data-e2e="transaction-category"
+          >
+            {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
           </span>
           {meta.length > 0 && (
             <span class="line-clamp-2 break-words text-sm text-muted" data-e2e="transaction-meta">
@@ -706,7 +716,7 @@ function Trash(
                 })
                 : t.t(`Transactions.amountInCategory`, {
                   amount: money(Math.abs(row.amount), row.currency, locale),
-                  category: row.categoryName,
+                  category: rowCategory(t, row),
                 })
               return (
                 <li
@@ -715,13 +725,13 @@ function Trash(
                   data-e2e={`${transfer ? `transfer` : `transaction`}-${row.id}`}
                 >
                   <div class="flex min-w-0 flex-1 flex-col gap-1">
-                    {transfer
-                      ? <TransferAccounts row={row} />
-                      : (
-                        <span class="line-clamp-2 break-words font-medium">
-                          <bdi>{row.categoryName}</bdi>
-                        </span>
-                      )}
+                    {transfer ? <TransferAccounts row={row} /> : (
+                      <span
+                        class={`break-words font-medium ${row.otherParts ? `` : `line-clamp-2`}`}
+                      >
+                        {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
+                      </span>
+                    )}
                     {row.deletedAt && (
                       <span class="text-sm text-muted">
                         <Rich

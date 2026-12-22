@@ -112,11 +112,11 @@ describe("parsing an account request", () => {
     }
   })
 
-  it("takes the seven kinds and refuses any other number", () => {
-    for (const kind of [1, 2, 3, 4, 5, 6, 7]) {
+  it("takes the eight kinds and refuses any other number", () => {
+    for (const kind of [1, 2, 3, 4, 5, 6, 7, 8]) {
       expect(parseAccountRequest(accountCreatePayloadSchema, { ...base, kind }).kind).toBe(kind)
     }
-    for (const kind of [0, 8, 1.5, "bank"]) {
+    for (const kind of [0, 9, 1.5, "bank"]) {
       expect(() => parseAccountRequest(accountCreatePayloadSchema, { ...base, kind })).toThrow(
         "kind",
       )
@@ -268,6 +268,16 @@ describe("an account in an export file", () => {
     expect(() => parseAccountExportEntry({ ...entry, currency: "vnd" })).toThrow()
   })
 
+  it("reads a value date the calendar has, and refuses one it lacks before the database", () => {
+    expect(parseAccountExportEntry({ ...entry, valueSetOn: "2024-02-29" }).valueSetOn)
+      .toBe("2024-02-29")
+    expect(parseAccountExportEntry({ ...entry, valueSetOn: null }).valueSetOn).toBeNull()
+    for (const valueSetOn of ["2026-99-99", "2026-02-30", "2025-02-29"]) {
+      expect(() => parseAccountExportEntry({ ...entry, valueSetOn }))
+        .toThrow("value date must be a calendar date like 2026-11-30")
+    }
+  })
+
   it("trims the name of an imported account", () => {
     expect(parseAccountExportEntry({ ...entry, name: "  Wallet  " }).name).toBe("Wallet")
   })
@@ -343,6 +353,8 @@ describe("the household total in its base currency", () => {
       currency: "EUR",
       rateDate: "2026-11-05",
       coinPriceDate: null,
+      priceDate: null,
+      positionsLeftOut: 0,
       leftOut: [],
       tooLarge: false,
       assets: 6_250 + 11_431 + 309,
@@ -396,6 +408,8 @@ describe("the household total in its base currency", () => {
       currency: "EUR",
       rateDate: null,
       coinPriceDate: null,
+      priceDate: null,
+      positionsLeftOut: 0,
       leftOut: [{ currency: "AMD", accounts: 1 }, { currency: "GEL", accounts: 2 }],
       tooLarge: false,
       assets: 5_000,
@@ -426,6 +440,8 @@ describe("the household total in its base currency", () => {
       currency: "EUR",
       rateDate: null,
       coinPriceDate: null,
+      priceDate: null,
+      positionsLeftOut: 0,
       leftOut: [],
       tooLarge: false,
       assets: 12_345,
@@ -503,6 +519,8 @@ describe("the household total with coins at today's price", () => {
       currency: "EUR",
       rateDate: null,
       coinPriceDate: "2026-11-06",
+      priceDate: null,
+      positionsLeftOut: 0,
       leftOut: [],
       tooLarge: false,
       assets: 3_000_025,
@@ -566,6 +584,8 @@ describe("the household total with coins at today's price", () => {
       currency: "EUR",
       rateDate: "2026-11-05",
       coinPriceDate: "2026-11-04",
+      priceDate: null,
+      positionsLeftOut: 0,
       leftOut: [],
       tooLarge: false,
       assets: 3_000_025 + 400_000 + 10_000,

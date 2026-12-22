@@ -1,9 +1,11 @@
 import { devices, type Page } from "@playwright/test"
+import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { expect, test } from "./fixtures/stack.ts"
 import { signIn } from "./fixtures/app.ts"
 import { BILLING_WEBHOOK_PATH, stripeSignature, subscriptionEvent } from "./fixtures/billing.ts"
 import { createGroup, openGroups, openGroupTab } from "./fixtures/groups.ts"
 import { signUpWithCode } from "./fixtures/sign-up.ts"
+import { ANDROID_APP_MARKER, IOS_APP_MARKER } from "../apps/spa/src/native-app.ts"
 
 const apiBase = "http://app.localhost"
 const headers = { origin: apiBase, "sec-fetch-site": "same-origin" }
@@ -95,6 +97,75 @@ test.describe("group billing", () => {
     }
   })
 
+  test("a group an operator gives the paid plan shows the gift and no checkout, until the gift ends", async ({ page, request, browser }) => {
+    const email = "e2e_billing_gifted@example.com"
+    const operator = "e2e_billing_gift_operator@example.com"
+    const password = "Passw0rd!"
+    const cleanup = async () => {
+      for (const login of [email, operator]) {
+        const response = await request.post(`${apiBase}/api/test/cleanup-user`, { data: { login } })
+        expect.soft(response.status(), await response.text()).toBe(200)
+      }
+    }
+    const admin = await browser.newContext({ baseURL: "http://admin.localhost" })
+    await cleanup()
+    try {
+      for (const [login, keepFree] of [[email, true], [operator, false]] as const) {
+        const signUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+          headers,
+          data: { email: login, password },
+        }, { keepFree })
+        expect(signUp.ok(), await signUp.text()).toBe(true)
+      }
+      const promoted = await request.post(`${apiBase}/api/test/set-role`, {
+        data: { login: operator, role: 3 }, // A supervisor: the least role that gives a plan.
+      })
+      expect(promoted.ok(), await promoted.text()).toBe(true)
+
+      await signIn(page, email, password)
+      await openGroups(page)
+      await createGroup(page, "Family", { keepFree: true })
+      const groupId = new URL(page.url()).pathname.replace("/groups/", "")
+
+      // The operator's request goes from the admin page: the browser resolves `admin.localhost`.
+      const ops = await admin.newPage()
+      await ops.goto("/sign-in")
+      await ops.locator("[data-e2e=auth-form-login]").fill(operator)
+      await ops.locator("[data-e2e=auth-form-password]").fill(password)
+      await ops.locator("[data-e2e=auth-form-submit]").click()
+      await expect(ops.locator("[data-e2e=admin-dashboard-title]")).toBeVisible()
+      const post = (path: string, body: Record<string, unknown>) =>
+        ops.evaluate(
+          async ([url, data]) => {
+            const response = await fetch(url, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(data),
+            })
+            return `${response.status} ${await response.text()}`
+          },
+          [`/api/admin/billing/${groupId}/${path}`, { idempotencyKey: uuidV7(), ...body }] as const,
+        )
+      const endsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+      expect(await post("gift", { planId: "pro", reason: "Family", endsAt })).toMatch(/^200 /)
+
+      await openGroupTab(page, "Billing")
+      await expect(page.locator("[data-e2e=billing-plan]")).toHaveAttribute("data-state", "gift")
+      await expect(page.locator("[data-e2e=billing-gift]")).toContainText(
+        "This plan is a gift until",
+      )
+      await expect(page.locator("[data-e2e=billing-checkout]")).toHaveCount(0)
+
+      expect(await post("end-gift", {})).toMatch(/^200 /)
+      await page.reload()
+      await expect(page.locator("[data-e2e=billing-plan]")).toHaveAttribute("data-state", "free")
+      await expect(page.locator("[data-e2e=billing-checkout]")).toBeVisible()
+    } finally {
+      await admin.close()
+      await cleanup()
+    }
+  })
+
   test("the create-group page offers the person's trial until a group's checkout takes it, and none when no plan has one", async ({ page, request }) => {
     const email = "e2e_billing_trial@example.com"
     const password = "Passw0rd!"
@@ -145,42 +216,44 @@ test.describe("group billing", () => {
   })
 })
 
-// The iOS app's webview appends this marker to its user agent (apps/ios, docs/ios.md).
-test.describe("group billing inside the iOS app", () => {
-  test.use({ userAgent: `${devices["Desktop Chrome"].userAgent} SeedApp-iOS` })
+// Each native app's webview appends its marker to its user agent (docs/ios.md, docs/android.md).
+for (const [app, marker] of [[`iOS`, IOS_APP_MARKER], [`Android`, ANDROID_APP_MARKER]]) {
+  test.describe(`group billing inside the ${app} app`, () => {
+    test.use({ userAgent: `${devices["Desktop Chrome"].userAgent} ${marker}` })
 
-  test("the owner's group page has no Billing tab, and its address opens the General tab", async ({ page, request }) => {
-    const email = "e2e_billing_ios@example.com"
-    const password = "Passw0rd!"
-    const cleanup = async ({ soft = false } = {}) => {
-      const response = await request.post(`${apiBase}/api/test/cleanup-user`, {
-        data: { login: email },
-      })
-      ;(soft ? expect.soft : expect)(response.status(), await response.text()).toBe(200)
-    }
+    test("the owner's group page has no Billing tab, and its address opens the General tab", async ({ page, request }) => {
+      const email = `e2e_billing_${app.toLowerCase()}@example.com`
+      const password = "Passw0rd!"
+      const cleanup = async ({ soft = false } = {}) => {
+        const response = await request.post(`${apiBase}/api/test/cleanup-user`, {
+          data: { login: email },
+        })
+        ;(soft ? expect.soft : expect)(response.status(), await response.text()).toBe(200)
+      }
 
-    await cleanup()
-    try {
-      const signUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
-        headers,
-        data: { email, password },
-      }, { keepFree: true })
-      expect(signUp.ok()).toBe(true)
-      await signIn(page, email, password)
-      await openGroups(page)
-      await createGroup(page, "Club", { keepFree: true })
-      const groupId = new URL(page.url()).pathname.replace("/groups/", "")
+      await cleanup()
+      try {
+        const signUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+          headers,
+          data: { email, password },
+        }, { keepFree: true })
+        expect(signUp.ok()).toBe(true)
+        await signIn(page, email, password)
+        await openGroups(page)
+        await createGroup(page, "Club", { keepFree: true })
+        const groupId = new URL(page.url()).pathname.replace("/groups/", "")
 
-      await expect(page.getByRole("tab", { name: "Members", exact: true })).toBeVisible()
-      await expect(page.getByRole("tab", { name: "Billing", exact: true })).toHaveCount(0)
+        await expect(page.getByRole("tab", { name: "Members", exact: true })).toBeVisible()
+        await expect(page.getByRole("tab", { name: "Billing", exact: true })).toHaveCount(0)
 
-      await page.goto(`/groups/${groupId}/billing`)
-      await expect(page).toHaveURL(`/groups/${groupId}`)
-      await expect(page.getByRole("tab", { name: "General", exact: true }))
-        .toHaveAttribute("aria-selected", "true")
-      await expect(page.locator("[data-e2e=billing-plan]")).toHaveCount(0)
-    } finally {
-      await cleanup({ soft: true })
-    }
+        await page.goto(`/groups/${groupId}/billing`)
+        await expect(page).toHaveURL(`/groups/${groupId}`)
+        await expect(page.getByRole("tab", { name: "General", exact: true }))
+          .toHaveAttribute("aria-selected", "true")
+        await expect(page.locator("[data-e2e=billing-plan]")).toHaveCount(0)
+      } finally {
+        await cleanup({ soft: true })
+      }
+    })
   })
-})
+}

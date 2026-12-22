@@ -46,7 +46,8 @@ listed in `apps/mpa/screenshots/README.md`, "What it does"; the README's are nam
 4. Add `admin` to `COMPOSE_PROFILES` in `infra/envs/.env` and set `FILES=false` there (without
    it the API stays unhealthy and Traefik answers 404), then from the worktree root run
    `deno task proxy:start` and `deno task dev`. Both start detached Docker containers. When
-   `deno task dev` hangs on its `docker compose --dry-run` check (#200), run what it would run:
+   `deno task dev` waits 60 s on its `docker compose --dry-run` check (#200) and then goes on, or
+   you do not want to wait, run what it would run:
 
    ```bash
    docker compose -f ./infra/compose/compose.shared.yml -f ./infra/compose/compose.dev.yml \

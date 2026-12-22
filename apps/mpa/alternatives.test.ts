@@ -137,14 +137,14 @@ describe("the comparison pages", () => {
 
     expect(demo).toContain(`href="https://app.example.com/try"`)
     expect(demo).toContain(`rel="nofollow"`)
-    expect(demo).toContain(`bg-accent-900`)
+    expect(demo).toContain(`bg-primary-fill`)
     expect(demo).toContain(`min-h-11`)
     expect(demo).toContain(`data-umami-event="try-demo"`)
     expect(demo).toContain(`data-umami-event-from="alternative-actual-budget"`)
     expect(header).toContain(english.t(`AudiencePage.demoNote`))
     // The site's own header keeps its self-host button; the page's content has one filled button.
     const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? ``
-    expect(main.match(/<a\b[^>]*bg-accent-900[^>]*>/g)).toHaveLength(1)
+    expect(main.match(/<a\b[^>]*bg-primary-fill[^>]*>/g)).toHaveLength(1)
   })
 
   it("tells the visitor in the closing band where to hear when the cloud opens, while the newsletter is on", async () => {
@@ -209,7 +209,7 @@ describe("the comparison pages", () => {
     const { html } = await get(`/alternatives/firefly-iii-vs-actual-budget-vs-sure`)
     const head = html.match(/<thead[\s\S]*?<\/thead>/)?.[0] ?? ``
     const columns = [...head.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)]
-      .map(([, cell]) => cell.replace(/<span[\s\S]*?<\/span>/g, ``).trim())
+      .map(([, cell]) => cell.match(/^<span[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? cell.trim())
 
     expect(columns).toEqual(
       [`Capability`, `Pursekin`, `Firefly III`, `Actual Budget`, `Sure (the Maybe Finance fork)`],
@@ -234,18 +234,18 @@ describe("the comparison pages", () => {
     for (const page of KEYED) {
       expect(listed.get(`/alternatives/${page.slug}`), page.slug).toBe(page.checked)
     }
-    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-11`)
+    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-20`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
       [
         `2026-11-19`,
         `2026-11-19`,
         `2026-11-18`,
-        `2026-11-29`,
-        `2026-12-10`,
-        `2026-12-10`,
+        `2026-12-20`,
+        `2026-12-20`,
+        `2026-12-20`,
         `2026-12-11`,
         `2026-12-11`,
-        `2026-12-10`,
+        `2026-12-20`,
       ],
     )
   })
@@ -401,6 +401,21 @@ describe("the comparison pages", () => {
     ) {
       const row = rows.find((row) => row.capability === key)
       expect(row?.values[0], key).toBe(screen === null ? `no` : `yes`)
+    }
+  })
+
+  it("marks Pursekin's investments row partial with a note, and never says it has no investment tracking", () => {
+    const rows = KEYED.flatMap((page) => page.rows).filter(({ capability }) =>
+      capability.endsWith(`.rowInvestments`)
+    )
+    expect(rows.length).toBe(3)
+    for (const row of rows) {
+      expect(row.values[0], row.capability).toBe(`partial`)
+      expect(row.note, row.capability).toBeDefined()
+    }
+    for (const page of ALTERNATIVES) {
+      expect(JSON.stringify(page), page.slug).not.toMatch(/no investment tracking/i)
+      expect(JSON.stringify(page), page.slug).not.toMatch(/not in the accounts total/i)
     }
   })
 

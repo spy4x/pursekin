@@ -7,7 +7,8 @@ treats the server as unreachable.
 
 ## The pieces
 
-All of the layer lives in `apps/spa/src/offline/`. The queue, its rules and the read cache come
+Most of the layer lives in `apps/spa/src/offline/`; the table names the few files beside it, in
+`apps/spa/src/`. The queue, its rules and the read cache come
 from the shared library `@spy4x/realtime`.
 
 | Piece                         | What it does                                                                                |
@@ -19,7 +20,7 @@ from the shared library `@spy4x/realtime`.
 | `offline/transactions-collection.ts` | The same for a household's entries (transactions).                                  |
 | `offline/transfers-collection.ts` | The same for a household's transfers.                                               |
 | `offline/recurring-rules.ts`  | The device copy of a household's repeating rules. They are level 2, so they have no queue.  |
-| `offline/OfflineStatus.tsx`   | The sync line (offline, waiting, syncing, failed with Retry) and the conflict chooser.      |
+| `offline/OfflineStatus.tsx`   | The sync line, the conflict chooser, and a line per other group with conflicts.             |
 | `state/read-keys.ts`          | The key of every offline-readable list in the read cache.                                   |
 | `modules.ts`                  | The composition root: decides which modules run, and remembers who was signed in.           |
 | `sw.ts`, `sw-options.ts`      | The service worker that caches the app's files ([the app shell](offline-app-shell.md)).     |
@@ -36,7 +37,7 @@ the device keeps. [aggregates.md](aggregates.md#choosing-the-offline-level) has 
 | Level               | What works with no network                         | Which lists                                                                                                                                              |
 | ------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Online only      | Nothing: the screen says the server is unreachable | Deleted notes, transactions, transfers and groups, sign-in, two-factor set-up, every write but a note's, a tag's, a transaction's or a transfer's  |
-| 2. Offline-readable | The last list the server sent                      | Groups, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, signed-in devices, budgets, repeating rules, household settings (main currency, exchange rates and coin prices with their dates) |
+| 2. Offline-readable | The last list the server sent                      | Groups, your profile, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, signed-in devices, accounts, the household total, categories, budgets, the budget method, savings goals, investment positions, repeating rules, household settings (main currency, exchange rates and coin prices with their dates), the member's bill reminder |
 | 3. Offline-writable | The last list, and create, edit and delete         | Notes, tags, transactions, transfers                                                                                                                     |
 
 The selected group can be switched offline only among groups already on the device.
@@ -145,7 +146,9 @@ The API's feature routes put a `reason` in every error ([api-errors.md](api-erro
 | 401 or 403           | A refusal: the copy is deleted.         |
 
 The rule is `isForeignAnswer` in `@spy4x/realtime`. The rate limiter's 429 and the auth routes'
-errors carry no reason, so with a saved copy, those show the copy too.
+errors carry no reason, so with a saved copy, those show the copy too. Without one, the screen
+says the server cannot be reached for each of these answers, as it does offline (`failureMessage`
+in `apps/spa/src/i18n.ts`).
 
 ## Next
 

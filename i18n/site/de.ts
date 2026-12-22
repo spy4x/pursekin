@@ -63,6 +63,12 @@ export default {
   "SubscribeForm.email": "E-Mail-Adresse",
   "SubscribeForm.sending": "Wird gesendet …",
   "SubscribeForm.submit": "Benachrichtigen lassen",
+  "SubscribeForm.botCheckHandoff":
+    "Noch ein Schritt: Sobald die Prüfung unten bestanden ist, klicke noch einmal auf „Benachrichtigen lassen“.",
+  "SubscribeForm.botCheckRefused":
+    "Bestätige, dass du ein Mensch bist, und versuche es noch einmal.",
+  "SubscribeForm.botCheckNoScript":
+    "Die Bot-Prüfung braucht JavaScript. Schalte es in deinem Browser ein, um zu abonnieren.",
   "SubscriptionConfirm.askAgain": "Neuen Link anfordern",
   "SubscriptionConfirm.doneTitle": "Du bist dabei",
   "SubscriptionConfirm.doneText":
@@ -90,13 +96,13 @@ export default {
   "Unsubscribe.submit": "Abbestellen",
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description": "Bestätige oder beende dein Abo des {site}-Newsletters.",
-  "NewsletterPage.subscribeTitle": "{site}-Newsletter: erfahre, wann es fertig ist",
+  "NewsletterPage.subscribeTitle": "{site}-Newsletter: erfahre, was als Nächstes erscheint",
   "NewsletterPage.subscribeDescription":
-    "Eine E-Mail an dem Tag, an dem {site} nutzbar ist, und kurze Neuigkeiten während der Entwicklung: was erschienen ist, was kaputtging, was ich gelernt habe. Einmal bestätigen, mit einem Klick abbestellen.",
+    "Kurze Notizen dazu, was in {site} erschienen ist, was kaputtging und was ich gelernt habe. Einmal bestätigen, mit einem Klick abbestellen.",
   "NewsletterPage.about": "Über den Newsletter",
-  "NewsletterPage.heading": "Erfahre, wann {site} nutzbar ist",
+  "NewsletterPage.heading": "Erfahre, was es Neues in {site} gibt",
   "NewsletterPage.lead":
-    "Ich schreibe dir an dem Tag, an dem du loslegen kannst, und ab und zu darüber, was erschienen ist und was kaputtging. Keine anderen E-Mails.",
+    "Ich schreibe dir ab und zu kurz, was erschienen ist und was kaputtging. Keine anderen E-Mails.",
   "NewsletterPage.promiseConfirm":
     "Du bestätigst zuerst über einen Link, damit niemand sonst dich anmelden kann.",
   "NewsletterPage.promiseUnsubscribe":
@@ -112,7 +118,7 @@ export default {
   "NewsletterOff.releases": "Releases auf GitHub",
   "Home.title": "Pursekin: Haushaltsbuch für mehrere Währungen, selbst gehostet",
   "Home.description":
-    "Kostenloses Open-Source-Haushaltsbuch für dich oder deine Familie, in beliebig vielen Währungen. Selbst hosten unter AGPL‑3.0; eine bezahlte Cloud folgt. Wird gerade neu gebaut.",
+    "Kostenloses Open-Source-Haushaltsbuch für dich oder deine Familie, in beliebig vielen Währungen. Selbst hosten unter AGPL‑3.0; eine bezahlte Cloud folgt.",
   "HomeProof.tests": "Testdateien in den Apps und Bibliotheken, alle laufen in der CI",
   "HomeProof.licence": "Lizenz: kostenlos selbst zu hosten",
   "HomeStatus.signIn": "Anmeldung per E‑Mail, mit Passkeys und Zwei‑Faktor‑Schutz",
@@ -128,16 +134,16 @@ export default {
     "Pursekin ist ein kostenloses Open-Source-Haushaltsbuch (AGPL‑3.0) für dich oder deine Familie, in beliebig vielen Währungen: selbst hosten oder auf die kostenpflichtige Cloud warten.",
   "HomeHero.github": "Die Entwicklung auf GitHub verfolgen",
   "HomeHero.status":
-    "Wird öffentlich neu gebaut und ist noch nicht nutzbar. Stand: {date}. <status>Zum aktuellen Stand</status>",
+    "Läuft und ist nutzbar: Die Registrierung geht per Einladung, Selbst-Hosting steht offen. Stand: {date}. <status>Zum aktuellen Stand</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "So weit ist der Neubau",
+  "HomeStatus.title": "So weit ist Pursekin",
   "HomeStatus.works": "Funktioniert heute",
   "HomeStatus.notBuilt": "Noch nicht gebaut",
   "HomeWho.eyebrow": "Für wen",
   "HomeWho.title": "Geld in mehr als einer Währung",
-  "HomeNewsletter.title": "Erfahre, wann {site} nutzbar ist",
+  "HomeNewsletter.title": "Erfahre, was es Neues in {site} gibt",
   "HomeNewsletter.lead":
-    "Ich schreibe dir an dem Tag, an dem du loslegen kannst, und ab und zu kurz, was neu ist. Sonst nichts; abbestellen geht mit einem Klick.",
+    "Ich schreibe dir ab und zu kurz, was neu ist. Sonst nichts; abbestellen geht mit einem Klick.",
   "HomeNewsletter.hint": "Du bestätigst zuerst per E-Mail.",
   "HomeFaq.eyebrow": "Fragen",
   "HomeFaq.title": "Bevor du loslegst",
@@ -161,7 +167,6 @@ export default {
   "PricingHousehold.devices": "Live auf jedem Gerät und auch offline lesbar",
   "PricingHousehold.export": "Exportiere deinen Haushalt jederzeit in eine Datei",
   "PricingHousehold.noServer": "Kein Server, um den du dich kümmern musst",
-  "PricingHousehold.action": "Benutzerkonto erstellen",
   "PricingHousehold.payment":
     "Du zahlst bei der Registrierung, per Karte über Stripe. {days} Tage Geld-zurück-Garantie.",
   "PricingHousehold.currency":
@@ -228,9 +233,6 @@ export default {
   "FeatureTeams.fact2": "Jede Person sieht nur die Haushalte, zu denen sie gehört",
   "FeatureTeams.fact3":
     "Einladungen, Rollenwechsel und Übertragung der Inhaberschaft, jeweils mit eigenen Tests",
-  "FeatureTeams.notYetClosedSignUp":
-    "Einer Einladung folgen, während die Registrierung auf dem Server geschlossen ist",
-  "FeatureTeams.notYetGroupWord": "Die App sagt noch „Gruppe“, wo sie den Haushalt meint",
   "FeatureTeams.code": "Code der Gruppen lesen",
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Deine Daten gehen mit dir",
@@ -246,9 +248,10 @@ export default {
   "FeatureExport.fileBudgets":
     "budgets.csv: Monat, Kategorie, Limit, Währung des Limits, Ausgegeben, Nicht berücksichtigte Währungen (kein Wechselkurs)",
   "FeatureExport.fileTransactions":
-    "transactions.csv: Datum, Art, Konto, Kategorie, Oberkategorie, Vermerk, Betrag, Währung, Betrag in Hauptwährung, Hauptwährung, Wechselkurs (1 Einheit der Kontowährung in Hauptwährung), Kursdatum, Kursquelle, Betrag in Kontowährung, Kontowährung, Hinzugefügt von, Tags",
+    "transactions.csv: Datum, Art, Konto, Kategorie, Oberkategorie, Vermerk, Betrag, Währung, Betrag in Hauptwährung, Hauptwährung, Wechselkurs (1 Einheit der Kontowährung in Hauptwährung), Kursdatum, Kursquelle, Betrag in Kontowährung, Kontowährung, Hinzugefügt von, Tags, Buchungs-ID",
   "FeatureExport.fileTransfers":
     "transfers.csv: Datum, Von Konto, Gesendeter Betrag, Währung des gesendeten Betrags, Auf Konto, Erhaltener Betrag, Währung des erhaltenen Betrags, Effektiver Kurs (erhalten für 1 gesendete Einheit), Vermerk",
+  "FeatureExport.fileGoals": "goals.csv: Name, Zielbetrag, Gespart, Währung, Zieldatum, Erreicht",
   "FeatureExport.code": "Code des Exports lesen",
   "FeatureLanguages.nav": "Sprachen",
   "FeatureLanguages.title": "In neun Sprachen",
@@ -268,7 +271,6 @@ export default {
   "FeatureLiveSync.fact3":
     "Eine lokale Kopie in IndexedDB und eine Warteschlange für Offline-Änderungen mit Idempotenzschlüsseln",
   "FeatureLiveSync.notYetSetup": "Konten, Kategorien und Budgets ohne Netz ändern",
-  "FeatureLiveSync.notYetRates": "Wechselkurse, die du ohne Netz lesen kannst",
   "FeatureLiveSync.notYetStores": "Apps bei Google Play und im App Store",
   "FeatureLiveSync.code": "Echtzeit-Konzept lesen",
   "FeatureTelegramBot.nav": "Telegram-Bot",
@@ -304,7 +306,6 @@ export default {
   "FeatureDeploy.fact3": "Metriken, Logs und Alarme mit VictoriaMetrics, VictoriaLogs und Grafana",
   "FeatureDeploy.fact4":
     "Ein optionales tägliches, verschlüsseltes Backup der Datenbank, mit schriftlicher Anleitung zur Wiederherstellung",
-  "FeatureDeploy.notYetRehearsed": "Eine gemessene Installationszeit auf einem frischen Server",
   "FeatureDeploy.code": "Compose-Dateien lesen",
   "FeaturesFaq.serverlessQuestion": "Läuft Pursekin auf Shared Hosting oder Serverless?",
   "FeaturesFaq.serverlessAnswer":
@@ -385,6 +386,8 @@ export default {
     "Ein Modell der Warteschlange von Seed. Die echte liegt in IndexedDB und schickt jede Änderung mit ihrem Idempotenzschlüssel.",
   "PostFigure.OfflineSyncDemo.fallback":
     "Offline wird eine neue Notiz auf dem Gerät gespeichert und als „Wartet auf Sync“ markiert. Sobald das Netz zurück ist, geht die Warteschlange in der Reihenfolge an den Server, in der sie geschrieben wurde.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "Gezeigt offline, mit einer Notiz, die auf Sync wartet. Schalte JavaScript ein, um es selbst auszuprobieren.",
   "PostFigure.CostCalculator.title": "Was der Pro-Tarif der Demo dein Team kostet",
   "PostFigure.CostCalculator.lead":
     "Pro wird pro Mitglied abgerechnet. Stell die Größe deines Teams ein.",
@@ -597,10 +600,12 @@ export default {
     "Öffne Budgets, wähle eine Ausgabenkategorie und gib ihr Limit ein. Das Limit gilt ab diesem Monat, frühere Monate behalten ihre bisherigen Limits. Als Ausgaben zählen die Ausgaben des Monats abzüglich Erstattungen.",
   "FeaturePageBudgets.how2":
     "Ab 80 % des Limits warnt dich der Balken, und er zeigt, wie weit du darüber liegst. Das Limit einer Unterkategorie darf nicht höher sein als das, was vom Limit der Oberkategorie noch übrig ist.",
+  "FeaturePageBudgets.how3":
+    "Lieber mit Umschlägen? Ein Admin oder die Inhaberin bzw. der Inhaber stellt die Budgetmethode in den Einstellungen der Gruppe unter Budgets um. „Bereit zum Zuweisen“ zeigt das Einkommen, das noch keine Aufgabe hat: Weise es den Kategorien zu und verschiebe im Lauf des Monats Geld zwischen den Umschlägen.",
   "FeaturePageBudgets.rollOverQuestion":
     "Wird nicht ausgegebenes Geld in den nächsten Monat übernommen?",
   "FeaturePageBudgets.rollOverAnswer":
-    "Nein. Jeder Monat wird an seinem eigenen Limit gemessen, nicht ausgegebenes Geld kommt also nicht zum nächsten Monat hinzu.",
+    "Ja. Bei Umschlägen wird übertragen, was in einem Umschlag übrig bleibt. Bei Monatslimits nicht: Jeder Monat wird an seinem eigenen Limit gemessen, nicht ausgegebenes Geld kommt also nicht zum nächsten Monat hinzu.",
   "FeaturePageBudgets.currenciesQuestion": "Zählen Ausgaben in einer anderen Währung zum Limit?",
   "FeaturePageBudgets.currenciesAnswer":
     "Ja. Pursekin rechnet sie in die Währung des Limits um. Eine Währung, für die es noch keinen Wechselkurs gibt, wird in der Ansicht genannt, nicht still weggelassen.",
@@ -610,13 +615,45 @@ export default {
     "Nein. Pursekin verschickt zu Budgets keine Benachrichtigungen. In der Ansicht Budgets siehst du, wie weit eine Kategorie über dem Limit liegt.",
   "FeaturePageBudgets.envelopesQuestion": "Kann ich mit der Umschlagmethode budgetieren?",
   "FeaturePageBudgets.envelopesAnswer":
-    "Noch nicht. Heute hat jede Kategorie ein Monatslimit. Die Ansichten, mit denen du Geld in Umschläge legst und zwischen ihnen verschiebst, gibt es noch nicht.",
+    "Ja. In den Einstellungen der Gruppe stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode unter Budgets auf Umschläge um. Jeden Monat weist du das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, und was in einem Umschlag übrig bleibt, wird übertragen. Du kannst Geld zwischen Umschlägen verschieben, und ein überzogener Umschlag geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",
   "FeaturePageBudgets.planQuestion": "Brauche ich für Budgets einen kostenpflichtigen Tarif?",
   "FeaturePageBudgets.planAnswer":
     "Ja. In der Cloud von Pursekin brauchst du zum Setzen eines Limits den Tarif Household, Budgets ansehen und Limits entfernen kannst du immer. Auf deinem eigenen Server mit ausgeschalteter Abrechnung kann jeder Haushalt Limits setzen.",
   "FeaturePageBudgets.alt":
     "Die Budgetansicht von Pursekin für diesen Monat: Groceries €286.40 von €250.00, €36.40 über dem Limit; Rent €1,100.00 von €1,200.00, nah am Limit mit €100.00 übrig; Travel unter seinem Limit von €400.00.",
   "FeaturePageBudgets.caption": "Beispieldaten. Der Balken warnt dich ab 80 % des Limits.",
+  "FeaturePageGoals.name": "Sparziele",
+  "FeaturePageGoals.title": "Sparziele mit Zielbetrag und Datum verfolgen",
+  "FeaturePageGoals.description":
+    "Lege ein Sparziel mit Zielbetrag, bisher Gespartem und optionalem Datum fest. Sparziele gibt es in jedem Tarif.",
+  "FeaturePageGoals.h1": "Kann ich in Pursekin Sparziele verfolgen?",
+  "FeaturePageGoals.answer":
+    "Ja. Gib einem Sparziel einen Namen und einen Zielbetrag, trage ein, was du bisher gespart hast, und füge bei Bedarf ein Datum hinzu. Pursekin zeigt für den ganzen Haushalt einen Balken mit dem gesparten Prozentsatz und dem, was noch fehlt. Sparziele gibt es in jedem Tarif.",
+  "FeaturePageGoals.summary":
+    "Ein Zielbetrag, das bisher Gesparte und ein optionales Datum, für den ganzen Haushalt.",
+  "FeaturePageGoals.how1":
+    "Öffne Sparziele und wähle Neues Sparziel. Gib einen Namen, den Zielbetrag und das bisher Gesparte ein, wähle eine Währung (standardmäßig die Basiswährung des Haushalts) und, wenn du magst, ein Datum, bis zu dem du das Ziel erreichen willst.",
+  "FeaturePageGoals.how2":
+    "Jedes Sparziel in der Liste hat einen Balken mit dem gesparten Prozentsatz, auf ganze Prozent abgerundet, und dem, was noch fehlt. Ein Sparziel zeigt Erreicht, sobald der gesparte Betrag mindestens dem Zielbetrag entspricht. Den gesparten Betrag änderst du selbst, wenn du mehr zurücklegst.",
+  "FeaturePageGoals.offlineQuestion": "Sehe ich meine Sparziele ohne Netz?",
+  "FeaturePageGoals.offlineAnswer":
+    "Ja. Die Liste wird aus der Kopie auf deinem Gerät gelesen und erscheint deshalb auch ohne Netz. Zum Anlegen, Ändern oder Löschen eines Sparziels brauchst du eine Verbindung.",
+  "FeaturePageGoals.balanceQuestion": "Folgt ein Sparziel dem Kontostand eines Kontos?",
+  "FeaturePageGoals.balanceAnswer":
+    "Noch nicht. Heute trägst du den gesparten Betrag selbst ein und änderst ihn, wenn du mehr sparst. Kein Kontostand fließt hinein.",
+  "FeaturePageGoals.currencyQuestion": "Kann ein Sparziel in einer anderen Währung sein?",
+  "FeaturePageGoals.currencyAnswer":
+    "Ja. Jedes Sparziel hat seine eigene Währung, die Basiswährung des Haushalts, solange du keine andere wählst.",
+  "FeaturePageGoals.membersQuestion": "Sieht jeder in meinem Haushalt meine Sparziele?",
+  "FeaturePageGoals.membersAnswer":
+    "Ja. Alle Mitglieder des Haushalts sehen seine Sparziele. Wer bearbeiten darf, legt sie an, ändert und löscht sie; wer nur lesen darf, sieht sie nur.",
+  "FeaturePageGoals.planQuestion": "Brauchen Sparziele einen kostenpflichtigen Tarif?",
+  "FeaturePageGoals.planAnswer":
+    "Nein. Sparziele gibt es in jedem Tarif, auch im kostenlosen. Ein Haushalt kann bis zu 100 Sparziele haben.",
+  "FeaturePageGoals.alt":
+    "Die Sparziele-Ansicht von Pursekin: Emergency fund 62 %, €6,200.00 gespart und €3,800.00 fehlen; Summer trip 80 %, €2,400.00 gespart und €600.00 fehlen; New laptop 100 %, €1,500.00 gespart, als Erreicht markiert.",
+  "FeaturePageGoals.caption":
+    "Beispieldaten. Ein Sparziel zeigt Erreicht, sobald das Ersparte den Zielbetrag erreicht.",
   "FeaturePageTelegramBot.name": "Telegram-Bot",
   "FeaturePageTelegramBot.title": "Telegram-Bot für Ausgaben und Kontostände",
   "FeaturePageTelegramBot.description":
@@ -732,10 +769,9 @@ export default {
   "AlternativeYnab.sourcePricing": "YNAB-Preise",
   "AlternativeYnab.method":
     "Jede Aussage über YNAB stammt von der Website von YNAB und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
-  "AlternativeYnab.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank und keine Umschlagmethode.",
+  "AlternativeYnab.fit": "Pursekin hat keine automatische Synchronisierung mit der Bank.",
   "AlternativeYnab.better":
-    "Wenn du in einer Währung budgetierst, bleib bei <ynab>YNAB</ynab>. Für ein kostenloses Umschlagbudget, das du selbst hosten kannst, sieh dir <actual>Actual Budget</actual> an. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
+    "Wenn du in einer Währung budgetierst und die automatische Synchronisierung mit der Bank nutzt, bleib bei <ynab>YNAB</ynab>. Für ein anderes kostenloses Budget, das du selbst hosten kannst, sieh dir <actual>Actual Budget</actual> an. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeYnab.moving":
     "Deine Historie aus YNAB kannst du mitnehmen. Exportiere in YNAB dein Budget als ZIP-Datei oder ein Register als CSV-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Ein YNAB-Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
   "AlternativeYnab.currenciesQuestion": "Unterstützt YNAB mehrere Währungen?",
@@ -756,7 +792,7 @@ export default {
     "Actual Budget unterstützt mehrere Währungen noch nicht. Pursekin führt Konten in jeder Währung und summiert alle, für die es einen Kurs gibt.",
   "AlternativeActual.h1": "Eine Alternative zu Actual Budget für mehrere Währungen",
   "AlternativeActual.answer":
-    "Bleib bei Actual Budget, wenn du die Umschlagmethode, eine Synchronisierung mit der Bank oder eine App ohne Server willst. Nimm Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt und du eine Gesamtsumme sehen willst.",
+    "Bleib bei Actual Budget, wenn du eine Synchronisierung mit der Bank oder eine App ohne Server willst. Nimm Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt und du eine Gesamtsumme sehen willst.",
   "AlternativeActual.rowCurrencies": "Konten in mehreren Währungen",
   "AlternativeActual.rowCurrenciesNote":
     "Actual Budget: Laut Dokumentation arbeiten Leute an der Unterstützung für Währungen.",
@@ -784,9 +820,9 @@ export default {
   "AlternativeActual.method":
     "Jede Aussage über Actual Budget stammt von der Website, aus der Dokumentation oder dem Repository von Actual Budget und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
   "AlternativeActual.fit":
-    "Pursekin hat keine Umschlagmethode und keine automatische Synchronisierung mit der Bank, und es braucht einen Server.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, und es braucht einen Server.",
   "AlternativeActual.better":
-    "Für ein Umschlagbudget in einer Währung bleib bei <actual>Actual Budget</actual>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
+    "Für die Synchronisierung mit der Bank oder eine App ohne Server bleib bei <actual>Actual Budget</actual>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeActual.moving":
     "Deine Historie aus Actual Budget kannst du mitnehmen. Exportiere in den Einstellungen von Actual Budget deine Daten als ZIP-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Der Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
   "AlternativeActual.currenciesQuestion": "Unterstützt Actual Budget mehrere Währungen?",
@@ -794,7 +830,7 @@ export default {
     "Noch nicht. Die Dokumentation sagt, dass mehrere Währungen nicht unterstützt werden und Leute daran arbeiten, und beschreibt einen experimentellen Workaround mit Regelvorlagen. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt.",
   "AlternativeActual.envelopesQuestion": "Ist Pursekin ein Umschlagbudget wie Actual Budget?",
   "AlternativeActual.envelopesAnswer":
-    "Nein. Die App von Pursekin hat heute keine Umschlagmethode. Wenn du mit Umschlägen budgetieren willst, bleib bei Actual Budget.",
+    "Ja. In den Einstellungen der Gruppe stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode unter Budgets auf Umschläge um. Du weist das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, was übrig bleibt, wird übertragen, und du kannst Geld zwischen Umschlägen verschieben.",
   "AlternativeActual.dataQuestion":
     "Kann ich meine Daten aus Actual Budget in Pursekin übernehmen?",
   "AlternativeActual.dataAnswer":
@@ -867,6 +903,8 @@ export default {
   "AlternativeMonarch.rowBankSync": "Automatische Synchronisierung mit der Bank",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: über Plaid, Mastercard (Finicity) und MX.",
   "AlternativeMonarch.rowInvestments": "Wertpapierbestände und ihre Wertentwicklung",
+  "AlternativeMonarch.rowInvestmentsNote":
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und die Kontensumme zählt bei einem Anlagekonto das Bargeld und die Positionen zum letzten Kurs.",
   "AlternativeMonarch.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeMonarch.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Die Nutzungsbedingungen von Monarch verbieten jeden Versuch, an seinen Quellcode zu gelangen.",
@@ -883,7 +921,7 @@ export default {
   "AlternativeMonarch.method":
     "Jede Aussage über Monarch Money stammt aus dem Hilfecenter, der Preisseite oder den Nutzungsbedingungen von Monarch und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
   "AlternativeMonarch.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank und keinen Überblick über Geldanlagen.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, und seine Anlageübersicht ist einfach gehalten: Positionen und ihr heutiger Wert, ohne Gewinne.",
   "AlternativeMonarch.better":
     "Wenn du in den USA oder Kanada lebst und die Synchronisierung mit der Bank und deine Geldanlagen in einer App willst, bleib bei <monarch>Monarch Money</monarch>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeMonarch.moving":
@@ -923,6 +961,8 @@ export default {
   "AlternativeCopilot.rowBankSyncNote":
     "Copilot: US-Finanzinstitute, über Plaid, Mastercard, MX und Akoya.",
   "AlternativeCopilot.rowInvestments": "Wertpapierbestände und ihre Wertentwicklung",
+  "AlternativeCopilot.rowInvestmentsNote":
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf. Gewinne zeigt es noch nicht an, und die Kontensumme zählt bei einem Anlagekonto das Bargeld und die Positionen zum letzten Kurs.",
   "AlternativeCopilot.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeCopilot.rowOpenSourceNote":
     "Pursekin: AGPL-3.0. Die Nutzungsbedingungen von Copilot verbieten, die App per Reverse Engineering zu untersuchen oder zu dekompilieren.",
@@ -939,7 +979,7 @@ export default {
   "AlternativeCopilot.method":
     "Jede Aussage über Copilot Money stammt von der Website, aus dem Hilfecenter, von der Preisseite oder aus den Nutzungsbedingungen von Copilot und ist in ihrer Zeile verlinkt. Die Zeilen von Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate neu und ändern erst dann das Datum. Etwas ist veraltet? Schreib an <mail>{email}</mail>.",
   "AlternativeCopilot.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank und keinen Überblick über Geldanlagen.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, und seine Anlageübersicht ist einfach gehalten: Positionen und ihr heutiger Wert, ohne Gewinne.",
   "AlternativeCopilot.better":
     "Wenn du in den USA lebst, Apple-Geräte nutzt und die Synchronisierung mit der Bank und deine Geldanlagen in einer App willst, bleib bei <copilot>Copilot Money</copilot>. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeCopilot.moving":
@@ -980,7 +1020,8 @@ export default {
   "AlternativeMaybe.rowBankSyncNote":
     "Sure: Plaid (USA und EU), SimpleFIN, Enable Banking (Beta), TrueLayer für britische Banken (Alpha) und weitere. Verbinden kann nur ein Admin.",
   "AlternativeMaybe.rowInvestments": "Depots und ihre Wertpapiere",
-  "AlternativeMaybe.rowInvestmentsNote": "Sure erfasst zu jeder Position auch den Einstandswert.",
+  "AlternativeMaybe.rowInvestmentsNote":
+    "Pursekin listet jede Position mit Menge, Durchschnittskosten und Wert zum letzten Tageskurs auf und importiert Positionen aus der CSV-Datei eines Brokers. Gewinne zeigt es noch nicht an, und die Kontensumme zählt bei einem Anlagekonto das Bargeld und die Positionen zum letzten Kurs.",
   "AlternativeMaybe.rowAssistant": "Ein KI-Assistent, der Fragen zu deinem Geld beantwortet",
   "AlternativeMaybe.rowAssistantNote": "Sure: nutzt einen KI-Anbieter, den du selbst einrichtest.",
   "AlternativeMaybe.sourceReleases": "Releases von Sure",
@@ -988,7 +1029,7 @@ export default {
   "AlternativeMaybe.method":
     "Jede Angabe zu Sure stammt aus dem Repository von Sure und ist in ihrer Zeile verlinkt, jede Angabe zu Maybe Finance aus dem archivierten Repository von Maybe. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist dir etwas Veraltetes aufgefallen? Schreib an <mail>{email}</mail>.",
   "AlternativeMaybe.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank, keine Depotverwaltung und keinen KI-Assistenten.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank und keinen KI-Assistenten, und seine Anlageübersicht ist einfach gehalten: Positionen und ihr heutiger Wert, ohne Gewinne.",
   "AlternativeMaybe.better":
     "Wenn du Maybe Finance genutzt hast und seine Funktionen behalten willst, nimm <sure>Sure</sure>: den Community-Fork des Codes von Maybe, ebenfalls AGPL-3.0 und mit Docker selbst gehostet, mit Bank-Synchronisierung, Depots und einem KI-Assistenten.",
   "AlternativeMaybe.moving":
@@ -998,7 +1039,7 @@ export default {
     "Nein. Laut README wird das Repository von Maybe Finance nicht mehr aktiv gepflegt, und das letzte Release, v0.6.0, erschien im Juli 2025. Sure, ein Community-Fork davon, entwickelt den Code weiter: Das neueste Release, v2026.11.30, erschien am 1. Dezember 2026.",
   "AlternativeMaybe.sureQuestion": "Was ist Sure, und worin unterscheidet es sich von Pursekin?",
   "AlternativeMaybe.sureAnswer":
-    "Sure ist der Community-Fork von Maybe Finance, unter derselben AGPL-3.0-Lizenz. Es verbindet sich über Anbieter wie Plaid und SimpleFIN mit Banken, verwaltet Depots und hat einen KI-Assistenten. Pursekin hat nichts davon und liest stattdessen die Kontoauszüge deiner Bank als Datei. Beide führen Konten in mehreren Währungen, und in beiden meldet sich jede Person im Haushalt mit eigenem Login an.",
+    "Sure ist der Community-Fork von Maybe Finance, unter derselben AGPL-3.0-Lizenz. Es verbindet sich über Anbieter wie Plaid und SimpleFIN mit Banken, verwaltet Depots und hat einen KI-Assistenten. Pursekin verbindet sich nicht mit Banken, sondern liest die Kontoauszüge deiner Bank als Datei, und es hat keinen KI-Assistenten. Seine Anlagekonten zeigen Positionen und ihren heutigen Wert, ohne Gewinne. Beide führen Konten in mehreren Währungen, und in beiden meldet sich jede Person im Haushalt mit eigenem Login an.",
   "AlternativeMaybe.dataQuestion":
     "Kann ich meine Daten aus Maybe Finance oder Sure zu Pursekin mitnehmen?",
   "AlternativeMaybe.dataAnswer":
@@ -1100,7 +1141,7 @@ export default {
   "AlternativeFireflyActualSure.h1":
     "Firefly III vs. Actual Budget vs. Sure: Welche selbst gehostete App passt zu dir",
   "AlternativeFireflyActualSure.answer":
-    "Nimm Firefly III für doppelte Buchführung, Actual Budget für die Umschlagmethode oder eine App, die ohne Server läuft, und Sure für Depots und die Synchronisierung mit der Bank über die meisten Anbieter. Wähle Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt, sich jede Person mit eigenem Login anmeldet und ihr eure Kontoauszüge als Datei importiert, statt die Bank zu verbinden.",
+    "Nimm Firefly III für doppelte Buchführung, Actual Budget für eine App, die ohne Server läuft, und Sure für Depots und die Synchronisierung mit der Bank über die meisten Anbieter. Wähle Pursekin, wenn das Geld deines Haushalts in mehreren Währungen liegt, sich jede Person mit eigenem Login anmeldet und ihr eure Kontoauszüge als Datei importiert, statt die Bank zu verbinden.",
   "AlternativeFireflyActualSure.sureColumn": "{name} (der Fork von Maybe Finance)",
   "AlternativeFireflyActualSure.caption":
     "Pursekin, Firefly III, Actual Budget und Sure im Vergleich",
@@ -1135,9 +1176,9 @@ export default {
   "AlternativeFireflyActualSure.method":
     "Jede Angabe zu Firefly III, Actual Budget und Sure stammt aus der eigenen Doku oder dem README des Tools, verlinkt unter der Tabelle. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist dir etwas Veraltetes aufgefallen? Schreib an <mail>{email}</mail>.",
   "AlternativeFireflyActualSure.fit":
-    "Pursekin hat keine automatische Synchronisierung mit der Bank, keine Umschlagmethode und keine Depotverwaltung, und es braucht einen Server.",
+    "Pursekin hat keine automatische Synchronisierung mit der Bank, seine Anlageübersicht ist einfach gehalten, und es braucht einen Server.",
   "AlternativeFireflyActualSure.better":
-    "Für doppelte Buchführung nimm <firefly>Firefly III</firefly>. Für die Umschlagmethode oder eine App, die ohne Server läuft, nimm <actual>Actual Budget</actual>. Für Depots und die Synchronisierung mit der Bank über die meisten Anbieter nimm <sure>Sure</sure>.",
+    "Für doppelte Buchführung nimm <firefly>Firefly III</firefly>. Für eine App, die ohne Server läuft, nimm <actual>Actual Budget</actual>. Für Depots und die Synchronisierung mit der Bank über die meisten Anbieter nimm <sure>Sure</sure>.",
   "AlternativeFireflyActualSure.moving":
     "Deine Historie aus Firefly III oder Actual Budget kannst du mitnehmen. Exportiere in Firefly III deine Buchungen als CSV-Datei; in Actual Budget wählst du in den Einstellungen Daten exportieren und bekommst eine ZIP-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. <import>Mehr zum Import deiner Historie</import>. Einen Export aus Sure kann Pursekin noch nicht importieren, deine Historie aus Sure kommt also heute nicht in die App.",
   "AlternativeFireflyActualSure.householdQuestion":
@@ -1158,7 +1199,6 @@ export default {
   "HomeHero.selfHost": "Pursekin selbst hosten",
   "HomeProof.languages": "Sprachen in der App und auf dieser Website",
   "HomeStatus.selfHost": "Betrieb auf deinem eigenen Server mit Docker Compose",
-  "HomeStatus.building": "In Arbeit",
   "HomeStatus.accounts": "Konten in jeder Währung",
   "HomeStatus.transactions": "Einnahmen und Ausgaben, der ursprüngliche Betrag bleibt erhalten",
   "HomeStatus.transfers":
@@ -1166,7 +1206,7 @@ export default {
   "HomeStatus.month":
     "Das Geld dieses Monats und der Stand jedes Kontos auf einen Blick, mit der Haushaltssumme in einer Währung",
   "HomeStatus.later":
-    "Der Import von Kontoauszügen und die kostenpflichtige Cloud kommen später: <plan>den ganzen Plan ansehen</plan>.",
+    "Die kostenpflichtige Cloud und die Apps bei Google Play und im App Store kommen später: <plan>den ganzen Plan ansehen</plan>.",
   "HomeWho.keeperTitle": "Wer das Geld verwaltet",
   "HomeWho.keeperText":
     "Gehalt in einer Währung, Miete in einer anderen, Erspartes in einer dritten: eine Summe zu den Kursen der EZB, mit deren Datum.",
@@ -1192,7 +1232,8 @@ export default {
   "HomeFaq.ratesAnswer":
     "Von der Europäischen Zentralbank, an jedem Werktag über Frankfurter abgerufen, einen kostenlosen öffentlichen Dienst. Jede umgerechnete Summe zeigt das Datum der Kurse, mit denen sie gerechnet wurde. Eine Währung ohne Kurs wird genannt und aus der Summe herausgelassen, nie mit 1 gerechnet.",
   "HomeFaq.bankQuestion": "Verbindet sich Pursekin mit meiner Bank?",
-  "HomeFaq.bankAnswer": "Nein. Der Import von Kontoauszügen ist für die erste Version geplant.",
+  "HomeFaq.bankAnswer":
+    "Nein, aber sie importiert die Datei, die deine Bank exportiert: CSV, OFX, QFX, QIF, CAMT.053 oder MT940.",
   "HomeFaq.stopsQuestion": "Was passiert, wenn Pursekin eingestellt wird?",
   "HomeFaq.stopsAnswer":
     "Der Code steht unter AGPL‑3.0 auf GitHub, also kann ihn jeder weiter betreiben, und du kannst deine Daten jederzeit exportieren.",
@@ -1212,11 +1253,9 @@ export default {
     "Pursekin heute: Konten und Buchungen in jeder Währung, Monatsbudgets, Haushalte mit Rollen, Sync, Offline-App, Export, neun Sprachen, eigener Server.",
   "Features.title": "Pursekin-Funktionen: Konten, Haushalte, Sync, offline",
   "FeaturesHero.lead":
-    "Pursekin wird von Grund auf neu gebaut. Was heute funktioniert: Konten in jeder Währung, ihre Kategorien, Buchungen, Umbuchungen und Monatsbudgets, und das Fundament darunter: Anmeldung, Teilen mit Rollen, Änderungen in Echtzeit, eine Offline-App, Export, neun Sprachen und dein eigener Server. Jeder Abschnitt verlinkt den Code dahinter.",
-  "FeaturesHero.note":
-    "Den Monatsüberblick gibt es noch nicht. <status>Sieh nach, wie weit der Neubau ist</status>.",
+    "Pursekin läuft bereits, die Registrierung geht per Einladung. Was heute funktioniert: Konten in jeder Währung, ihre Kategorien, Buchungen (auf Wunsch auf mehrere Kategorien verteilt), Umbuchungen, Monatsbudgets, Sparziele, Tags, Depotpositionen, der Import von Kontoauszügen und ein Telegram-Bot, und das Fundament darunter: persönliche API-Tokens, Anmeldung, Teilen mit Rollen, Änderungen in Echtzeit, eine Offline-App, Export, neun Sprachen und dein eigener Server. Jeder Abschnitt verlinkt den Code dahinter.",
   "HomeFaq.useAnswer":
-    "Ja, auf deinem eigenen Server. Konten in jeder Währung, Einnahmen und Ausgaben, Umbuchungen, Kategorien, Budgets und wiederkehrende Buchungen funktionieren schon heute, live auf den Geräten aller im Haushalt. Der Import von Kontoauszügen und die kostenpflichtige Cloud kommen später.",
+    "Ja, auf deinem eigenen Server. Konten in jeder Währung, Einnahmen und Ausgaben, Umbuchungen, Kategorien, Budgets, Sparziele, der Import von Kontoauszügen und wiederkehrende Buchungen funktionieren schon heute, live auf den Geräten aller im Haushalt. Die Registrierung geht per Einladung. Die kostenpflichtige Cloud kommt später.",
   "Catalog.title": "Katalog",
   "Catalog.intro": "Alles, was wir verkaufen, mit Preisen, Größen und Farben.",
   "Catalog.categories": "Kategorien",
@@ -1246,6 +1285,15 @@ export default {
     "Diese Teile funktionieren und werden in CI getestet. Konten in jeder Währung, ihre Kategorien, Buchungen, Umbuchungen und Monatsbudgets sind da.",
   "HomeStatus.categories": "Kategorien mit einer Ebene Unterkategorien",
   "HomeStatus.budgets": "Ein Monatslimit für jede Kategorie",
+  "HomeStatus.goals": "Sparziele mit Betrag, bisher Gespartem und Datum",
+  "HomeStatus.import":
+    "Import von Kontoauszügen aus Dateien in CSV, OFX, QFX, QIF, CAMT.053 und MT940",
+  "HomeStatus.splits": "Eine Buchung, auf mehrere Kategorien verteilt",
+  "HomeStatus.tags": "Tags an Buchungen, um sie über Kategorien hinweg zu finden",
+  "HomeStatus.telegram":
+    "Ein Bot in Telegram, um Buchungen einzutragen oder den Kontostand zu lesen",
+  "HomeStatus.apiTokens": "Persönliche Tokens für die API, für deine eigenen Skripte",
+  "HomeStatus.positions": "Anlagekonten mit Positionen, ihren Kursen und Werten",
   "FeatureBudgets.nav": "Budgets",
   "FeatureBudgets.title": "Ein Monatslimit für jede Kategorie",
   "FeatureBudgets.lead":
@@ -1256,8 +1304,21 @@ export default {
     "Ausgaben sind Ausgaben minus Erstattungen; eine Währung ohne Wechselkurs wird genannt, nicht still weggelassen",
   "FeatureBudgets.fact3":
     "Ein Limit setzen braucht den Tarif Household; Budgets lesen und ein Limit entfernen nie, geprüft auf dem Server",
-  "FeatureBudgets.notYetEnvelopes": "Ansichten fürs Budgetieren mit Umschlägen",
+  "FeatureBudgets.fact4":
+    "Ein Haushalt kann stattdessen mit Umschlägen budgetieren: Das Einkommen wird aus „Bereit zum Zuweisen“ zugewiesen, was übrig bleibt, wird übertragen, und Geld wird zwischen Umschlägen verschoben",
   "FeatureBudgets.code": "Code der Budgets lesen",
+  "FeatureGoals.nav": "Sparziele",
+  "FeatureGoals.title": "Zielbetrag, Gespartes und ein Datum",
+  "FeatureGoals.lead":
+    "Lege fest, wofür der Haushalt spart, und sieh, wie weit er ist. Ein Sparziel hat einen Namen, einen Zielbetrag, das bisher Gesparte und ein optionales Datum, in seiner eigenen Währung.",
+  "FeatureGoals.fact1":
+    "Erreicht, sobald der gesparte Betrag mindestens dem Zielbetrag entspricht; der Balken zeigt ganze Prozent, abgerundet",
+  "FeatureGoals.fact2":
+    "Alle Mitglieder sehen Sparziele, wer bearbeiten darf, ändert sie; bis zu 100 Sparziele pro Haushalt",
+  "FeatureGoals.fact3":
+    "In jedem Tarif, auch im kostenlosen; die Liste erscheint auch ohne Netz, Änderungen brauchen eine Verbindung",
+  "FeatureGoals.notYetBalance": "Ein gesparter Betrag, der dem Kontostand eines Kontos folgt",
+  "FeatureGoals.code": "Code der Sparziele lesen",
   "HomeStatus.recurring": "Wiederkehrende Buchungen für Miete, Gehalt und Abos",
   "FeatureRecurring.nav": "Wiederkehrende Buchungen",
   "FeatureRecurring.title": "Miete, Gehalt und Abos, die sich selbst eintragen",
@@ -1280,7 +1341,6 @@ export default {
     "Ein umgerechneter Betrag wird einmal gespeichert, zum Kurs seines eigenen Datums, und nie überschrieben",
   "FeatureMultiCurrency.fact3":
     "Eine Währung ohne Kurs bleibt aus einer Summe heraus und wird genannt, nie als 0 gezählt",
-  "FeatureMultiCurrency.notYetOffline": "Wechselkurse, die du ohne Netz lesen kannst",
   "FeatureMultiCurrency.code": "Code der Geldbeträge lesen",
   "FeatureTransactions.nav": "Buchungen",
   "FeatureTransactions.title": "Jede Ausgabe und Einnahme, in der Währung, in der du bezahlt hast",
@@ -1310,6 +1370,42 @@ export default {
   "AudiencePage.limits": "Was Pursekin nicht kann",
   "AudiencePage.also": "Auch für",
   "AudiencePage.listTitle": "Pursekin für deine Situation",
+  "AudienceIndividuals.name": "Einzelpersonen",
+  "AudienceIndividuals.title": "Haushaltsbuch für eine Person, mehrere Währungen",
+  "AudienceIndividuals.description":
+    "Du allein, mit Konten in mehreren Währungen? Pursekin führt jedes Konto in seiner Währung und zeigt eine Summe. Kostenlos auf deinem eigenen Server.",
+  "AudienceIndividuals.h1":
+    "Finanzen im Griff: Haushaltsbuch für eine Person, in beliebig vielen Währungen",
+  "AudienceIndividuals.answer":
+    "Du hast Geld auf mehr als einem Konto oder in mehr als einer Währung, deshalb zeigt dir kein einzelner Kontostand, wo du stehst. Pursekin führt jedes Konto in seiner eigenen Währung, rechnet alles in deiner Hauptwährung zusammen und prüft deine Ausgaben gegen Monatslimits.",
+  "AudienceIndividuals.how1":
+    "Lege einen Haushalt für dich an: Du bist das einzige Mitglied, bis du jemanden einlädst. Füge für jeden Ort, an dem dein Geld liegt, ein Konto hinzu, jedes in seiner eigenen Währung.",
+  "AudienceIndividuals.how2":
+    "Trage Einnahmen und Ausgaben ein, sobald sie anfallen, oder importiere die Datei, die deine Bank exportiert. Wiederkehrende Buchungen erledigen die regelmäßigen, etwa Miete, Gehalt und Abos.",
+  "AudienceIndividuals.how3":
+    "Lege für eine Kategorie ein Monatslimit fest und sieh, wie viel du davon schon ausgegeben hast. Umgerechnete Summen nutzen einen veröffentlichten Tageskurs und können daher etwas von dem abweichen, was deine Bank berechnet hat.",
+  "AudienceIndividuals.blockTitle": "Kostenlos auf deinem eigenen Server",
+  "AudienceIndividuals.blockBody":
+    "Du kannst Pursekin mit Docker Compose auf deinem eigenen Server betreiben, kostenlos und mit allen Funktionen. Die Pursekin-Cloud ist noch nicht geöffnet. Probiere vorher die Demo aus.",
+  "AudienceIndividuals.limit1":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
+  "AudienceIndividuals.limit2": "Dich finanziell oder steuerlich beraten.",
+  "AudienceIndividuals.q1":
+    "Brauche ich eine Partnerin, einen Partner oder eine Familie für Pursekin?",
+  "AudienceIndividuals.a1":
+    "Nein. Ein Haushalt kann ein einziges Mitglied haben. Andere lädst du nur ein, wenn du möchtest.",
+  "AudienceIndividuals.q2": "Ist Pursekin für eine Person kostenlos?",
+  "AudienceIndividuals.a2":
+    "Ja, auf deinem eigenen Server: Es ist derselbe Code, mit allen Funktionen und ohne Mitgliederlimit. Die Pursekin-Cloud ist noch nicht geöffnet.",
+  "AudienceIndividuals.q3": "Kann ich meine Kontoauszüge in Pursekin importieren?",
+  "AudienceIndividuals.a3":
+    "Ja. Importiere die Datei, die deine Bank exportiert: CSV, OFX, QFX, QIF, CAMT.053 oder MT940. Du prüfst jede Zeile, bevor sie gespeichert wird.",
+  "AudienceIndividuals.q4": "Kann ich meine Partnerin oder meinen Partner später hinzufügen?",
+  "AudienceIndividuals.a4":
+    "Ja. Lade sie oder ihn per Link in deinen Haushalt ein, dann seht ihr beide dieselben Konten und Budgets. Geld, das du getrennt halten willst, kommt in einen zweiten Haushalt.",
+  "AudienceIndividuals.alt":
+    "Die Budgetübersicht von Pursekin mit Beispieldaten: Lebensmittel über dem Limit, Miete kurz vor dem Limit und Reisen unter dem Limit.",
+  "AudienceIndividuals.caption": "Beispieldaten. Der Balken warnt dich ab 80 % des Limits.",
   "AudienceExpats.name": "Expats",
   "AudienceExpats.title": "Haushaltsbuch in mehreren Währungen für Expats",
   "AudienceExpats.description":
@@ -1326,8 +1422,8 @@ export default {
   "AudienceExpats.blockTitle": "Welche Währungen automatisch umgerechnet werden",
   "AudienceExpats.blockBody":
     "Die Tageskurse der Europäischen Zentralbank decken diese Währungen ab: {codes}.",
-  "AudienceExpats.limit1": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
-  "AudienceExpats.limit2": "Noch keine Kontoauszüge importieren.",
+  "AudienceExpats.limit1":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceExpats.limit3": "Dich finanziell oder steuerlich beraten.",
   "AudienceExpats.q1": "Kann ich den Kurs festhalten, den meine Bank wirklich berechnet hat?",
   "AudienceExpats.a1":
@@ -1340,7 +1436,7 @@ export default {
     "Nein. Die Tageskurse der Europäischen Zentralbank decken rund 30 Währungen ab.",
   "AudienceExpats.q4": "Kann ich meine Kontoauszüge in Pursekin importieren?",
   "AudienceExpats.a4":
-    "Noch nicht. Aktuell trägst du Buchungen selbst ein, und regelmäßige Zahlungen deckst du mit wiederkehrenden Buchungen ab.",
+    "Ja. Importiere die Datei, die deine Bank exportiert: CSV, OFX, QFX, QIF, CAMT.053 oder MT940. Du prüfst jede Zeile, bevor sie gespeichert wird.",
   "AudienceExpats.alt":
     "Die Kontenübersicht von Pursekin mit Beispielkonten, jedes in seiner eigenen Währung, unter einer Gesamtsumme.",
   "AudienceExpats.caption": "Beispieldaten. Jedes Konto behält seine eigene Währung.",

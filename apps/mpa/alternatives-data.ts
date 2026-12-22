@@ -189,7 +189,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
       {
         capability: `AlternativeActual.rowEnvelopes`,
-        values: [`no`, `yes`],
+        values: [`yes`, `yes`],
         source: { label: `AlternativeActual.sourceSite`, href: ACTUAL.site },
       },
       {
@@ -369,7 +369,8 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
       {
         capability: `AlternativeMonarch.rowInvestments`,
-        values: [`no`, `yes`],
+        values: [`partial`, `yes`],
+        note: `AlternativeMonarch.rowInvestmentsNote`,
         source: { label: `AlternativeMonarch.sourceInvestments`, href: MONARCH.investments },
       },
       {
@@ -413,7 +414,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
     ],
     features: [`multi-currency`, `self-hosting`],
-    checked: `2026-11-29`,
+    checked: `2026-12-20`,
   },
   {
     slug: `copilot-money-android-europe`,
@@ -461,7 +462,8 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
       {
         capability: `AlternativeCopilot.rowInvestments`,
-        values: [`no`, `yes`],
+        values: [`partial`, `yes`],
+        note: `AlternativeCopilot.rowInvestmentsNote`,
         source: { label: `AlternativeCopilot.sourceSite`, href: COPILOT.site },
       },
       {
@@ -510,7 +512,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
     ],
     features: [`multi-currency`, `self-hosting`],
-    checked: `2026-12-10`,
+    checked: `2026-12-20`,
   },
   {
     slug: `maybe-finance-alternative`,
@@ -572,7 +574,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
       {
         capability: `AlternativeMaybe.rowInvestments`,
-        values: [`no`, `yes`],
+        values: [`partial`, `yes`],
         note: `AlternativeMaybe.rowInvestmentsNote`,
         source: { label: `AlternativeFireflyActualSure.sourceGuide`, href: SURE_DOCS.guide },
       },
@@ -611,7 +613,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
     ],
     features: [`self-hosting`, `households`],
-    checked: `2026-12-10`,
+    checked: `2026-12-20`,
   },
   ...RUSSIAN_ALTERNATIVES,
   {
@@ -741,6 +743,6 @@ export const ALTERNATIVES: readonly Alternative[] = [
       },
     ],
     features: [`households`, `self-hosting`],
-    checked: `2026-12-10`,
+    checked: `2026-12-20`,
   },
 ]

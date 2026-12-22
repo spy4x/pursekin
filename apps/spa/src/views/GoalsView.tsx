@@ -6,6 +6,7 @@ import { groupsStore } from "../state/groups.ts"
 import { GOAL_MESSAGES, goalRefusal, goalsStore } from "../state/goals.ts"
 import { selectionStore } from "../state/selection.ts"
 import { OfflineStatus } from "../modules.ts"
+import { reviewChanges } from "./review-changes.ts"
 
 /**
  * Wires the savings goals page to the store for `/goals`: the goals of the person's selected
@@ -28,7 +29,9 @@ export function GoalsView() {
       intro={groupId && (
         <OfflineStatus
           groupId={groupId}
+          groups={groupsStore.groups.value}
           onResolved={() => void store.refresh().catch(() => {})}
+          onReview={(id) => reviewChanges(id, navigate)}
         />
       )}
       group={membership ? { id: membership.id, name: membership.name, canWrite } : null}

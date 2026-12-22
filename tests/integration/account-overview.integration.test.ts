@@ -12,6 +12,7 @@ import { RATE_SOURCES } from "@domain/money"
 import { TransactionKind, TransactionWidgetQuery } from "@domain/transactions"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { holdingsOfGroup } from "@server/money/security-prices.ts"
 import {
   createAccountListHandler,
   createAccountTotalHandler,
@@ -56,6 +57,7 @@ Deno.test(`"How much do we have?" read against Postgres`, async (t) => {
       groups: roles,
       settings: new PostgresHouseholdSettingsRepository(sql),
       rates: new PostgresRateRepository(sql),
+      holdings: (group: string) => holdingsOfGroup(sql, group),
       today: () => TODAY,
     }
     const widget = createAccountWidgetHandler(totalDependencies)

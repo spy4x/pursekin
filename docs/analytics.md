@@ -41,6 +41,12 @@ token, and is counted.
 - **Forms, a page shown, and the video**: `/analytics.js`, from the markers
   `data-analytics-submit` (with `data-analytics-field`), `data-analytics-view` and
   `data-analytics-video`.
+- **The header's search** (Ctrl/⌘+K): the island itself (`apps/mpa/islands/site-search.tsx`),
+  through `SiteSearch`'s `onSearched`, once per palette session: when a result is chosen or the
+  palette closes. It calls the tracker, `window.umami`, so it sends nothing while analytics is off
+  (no tracker is loaded), when the tracker was blocked, or for a palette closed with nothing typed,
+  and a tracker that throws never breaks the search. The `/search` page, which works without
+  JavaScript, counts no search.
 
 Event names are kebab-case. Umami stores the page of every event, so a name never repeats the page.
 
@@ -95,8 +101,8 @@ UMAMI_API_TOKEN=<a token of an Umami user who may read the website>
 MPA_UMAMI_WEBSITE_ID=<the website id, the same as above>
 ```
 
-`UMAMI_API_URL` and `UMAMI_API_TOKEN` are the ones tracking links use
-([catalog.md](catalog.md)); the token is a secret, read by the API only and never sent to the
+`UMAMI_API_URL` and `UMAMI_API_TOKEN` are the ones tracking links use, with an optional
+`UMAMI_PUBLIC_URL` for the address visitors are sent to ([catalog.md](catalog.md)); the token is a secret, read by the API only and never sent to the
 browser. The page also names a refused token and an unknown website id.
 
 - **What it shows**: visits, order clicks and the order rate over 7, 30 or 90 days, each against
@@ -127,6 +133,7 @@ browser. The page also names a refused token and an unknown website id.
 | The policy's extra origin                     | `apps/mpa/middleware.ts`                 |
 | The two script tags                           | `apps/mpa/routes/_app.tsx`               |
 | Forms, pages shown, the video, unnamed links  | `apps/mpa/static/analytics.js`           |
+| The header search's events                    | `apps/mpa/islands/site-search.tsx`       |
 | The admin Stats page: reads and cache         | `apps/api/services/website-stats.ts`, `apps/api/routes/admin/stats.ts` |
 | The admin Stats page: the screen              | `libs/ui/admin-stats-screen.tsx`, `apps/admin/src/modules/stats/` |
-| Tests                                         | `apps/mpa/config.test.ts`, `apps/mpa/app.test.ts`, `apps/mpa/site.test.ts`, `e2e/mpa/analytics.mpa.ts` |
+| Tests                                         | `apps/mpa/config.test.ts`, `apps/mpa/app.test.ts`, `apps/mpa/site.test.ts`, `apps/mpa/islands/site-search.test.ts`, `e2e/mpa/analytics.mpa.ts` |

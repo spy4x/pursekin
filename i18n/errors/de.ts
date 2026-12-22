@@ -13,6 +13,7 @@ export default {
   "Code.unauthorized": "Melde dich an, um weiterzumachen.",
   "Field.after": "Wähle ein Datum nach {rule}.",
   "Field.before": "Wähle ein Datum vor {rule}.",
+  "Field.botCheck": "Bestätige, dass du ein Mensch bist, und versuche es noch einmal.",
   "Field.categorySlugTaken":
     "Diese Adresse hat schon eine andere Kategorie. Nimm bitte eine andere.",
   "Field.channelAddress": "Gib eine Adresse ein.",
@@ -60,6 +61,15 @@ export default {
   },
   "Field.overviewRange":
     "Der Anfang muss vor dem Ende liegen, und dazwischen darf höchstens ein Jahr sein.",
+  "Field.partsCategory": "Der erste Teil muss die Kategorie der Buchung sein.",
+  "Field.partsCount": {
+    "one": "Eine Aufteilung hat 2 bis {count} Teil.",
+    "other": "Eine Aufteilung hat 2 bis {count} Teile.",
+  },
+  "Field.partsDuplicate": "Jede Kategorie darf in einer Aufteilung nur einmal vorkommen.",
+  "Field.partsStale":
+    "Die Aufteilung passt nicht mehr zur Buchung. Ändere die Teile oder entferne die Aufteilung.",
+  "Field.partsSum": "Die Teile müssen zusammen den Betrag der Buchung ergeben.",
   "Field.pattern": "Das Format stimmt nicht.",
   "Field.predicate": "Das ist nicht gültig.",
   "Field.priceTooHigh": "Gib einen niedrigeren Preis ein.",
@@ -117,6 +127,8 @@ export default {
   "Reason.ATTACHMENT_NOT_FOUND": "Diese Datei gibt es nicht mehr.",
   "Reason.AUTH_REQUIRED": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
   "Reason.BILLING_DISABLED": "Die Abrechnung ist ausgeschaltet.",
+  "Reason.BOT_CHECK_UNAVAILABLE":
+    "Wir können diese Anfrage gerade nicht prüfen. Versuche es in einer Minute noch einmal.",
   "Reason.CATEGORY_NOT_EMPTY":
     "In dieser Kategorie sind noch Artikel. Verschiebe oder lösche sie zuerst.",
   "Reason.CATEGORY_NOT_FOUND": "Diese Kategorie gibt es nicht mehr. Wähle eine andere.",
@@ -127,13 +139,14 @@ export default {
     "Ein Krypto-Konto führt eine Kryptowährung, und nur ein Krypto-Konto kann das. Wähle eine Währung, die zur Kontoart passt.",
   "Reason.DEMO_ADMIN_ELSEWHERE":
     "Das ist das Admin-Konto der Demo. Melde dich damit stattdessen im Adminbereich an.",
-  "Reason.DEMO_REFUSED":
-    "In der öffentlichen Demo nicht verfügbar: Das würde die echte Website ändern oder echten Menschen E-Mails schicken.",
+  "Reason.DEMO_REFUSED": "Das Admin-Konto der öffentlichen Demo kann das nicht.",
   "Reason.FILE_CONTENT": "Der Inhalt dieser Datei passt nicht zu ihrem Dateityp.",
   "Reason.FILE_MISSING":
     "Es ist keine Datei angekommen. Wähle eine aus und versuche es noch einmal.",
   "Reason.FILE_TOO_LARGE": "Diese Datei ist zu groß.",
   "Reason.FILE_TYPE": "Dieser Dateityp ist hier nicht erlaubt.",
+  "Reason.GIFTED_PLAN":
+    "Der Tarif dieser Gruppe ist ein Geschenk, also gibt es bis zu seinem Ende nichts zu bezahlen.",
   "Reason.GROUP_NOT_FOUND": "Diese Gruppe gibt es nicht, oder du bist nicht mehr dabei.",
   "Reason.GROUP_SUBSCRIBED": "Kündige das Abo der Gruppe, bevor du sie löschst.",
   "Reason.GUEST_NEEDS_SIGN_IN_METHOD": "Füge zuerst eine Anmeldemethode hinzu.",
@@ -143,6 +156,7 @@ export default {
   "Reason.IDEMPOTENCY_KEY_REUSED":
     "Beim Senden ist etwas schiefgelaufen. Lade die Seite neu und versuche es noch einmal.",
   "Reason.ID_ALREADY_EXISTS": "Das gibt es schon. Lade die Seite neu und versuche es noch einmal.",
+  "Reason.IMPORT_BUSY": "Wir arbeiten noch an diesem Import. Versuche es gleich noch einmal.",
   "Reason.IMPORT_REFUSED": "Diese Datei können wir nicht importieren. Es wurde nichts geändert.",
   "Reason.INTERNAL_ERROR": "Bei uns ist etwas schiefgelaufen. Versuche es noch einmal.",
   "Reason.INVALID_CURSOR": "Die Liste hat sich geändert. Lade die Seite neu.",
@@ -199,9 +213,20 @@ export default {
   "Reason.POST_NOT_FOUND": "Diesen Beitrag gibt es nicht mehr.",
   "Reason.REVISION_NOT_FOUND": "Diese frühere Fassung gibt es nicht mehr.",
   "Reason.PROVIDER_ERROR": "Der Zahlungsanbieter antwortet nicht. Versuche es noch einmal.",
+  "Reason.AI_UNAVAILABLE":
+    "Dieser Server hat keinen KI-Anbieter und kann deshalb keinen Einkauf auslesen.",
+  "Reason.AI_OFF":
+    "KI ist für deinen Haushalt ausgeschaltet. Ein Admin oder der Inhaber kann sie in den Einstellungen des Haushalts einschalten.",
+  "Reason.HOUSEHOLD_LIMIT":
+    "Dein Haushalt hat seine Lesevorgänge für Einkäufe in diesem Monat aufgebraucht. Versuche es im nächsten Monat noch einmal.",
+  "Reason.SERVER_LIMIT":
+    "Dieser Server hat seine Lesevorgänge für Einkäufe in diesem Monat aufgebraucht. Versuche es im nächsten Monat noch einmal.",
+  "Reason.PROVIDER_FAILED":
+    "Der KI-Anbieter hat nicht geantwortet. Der Lesevorgang zählt trotzdem zum Limit dieses Monats. Versuche es noch einmal.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "Wir konnten nicht prüfen, woher diese Anfrage kommt. Lade die Seite neu und versuche es noch einmal.",
   "Reason.ROLE_INSUFFICIENT": "Mit deiner Rolle in dieser Gruppe geht das nicht.",
+  "Reason.ROLE_TOO_HIGH": "Die Rolle eines Tokens darf nicht höher sein als deine eigene.",
   "Reason.SAME_GROUP": "Das ist schon in dieser Gruppe.",
   "Reason.SEARCH_RATE_LIMITED":
     "Zu viele Suchen. Warte eine Minute und versuche es dann noch einmal.",
@@ -241,6 +266,12 @@ export default {
   "Reason.USER_NOT_ACTIVE": "Dieses Benutzerkonto ist nicht aktiv.",
   "Reason.VERSION_CONFLICT":
     "Jemand anderes hat das geändert. Lade die Seite neu, um die Änderungen zu sehen.",
+  "Reason.VIDEO_ALREADY_SENT":
+    "Ein Kanal hat dieses Video schon gesendet, deshalb lässt es sich nicht zurückziehen.",
+  "Reason.VIDEO_CUT_CHANGED":
+    "Seit du diese Fassung angesehen hast, ist eine neue gekommen. Sieh dir die neue an und gib sie dann frei.",
+  "Reason.VIDEO_NOT_APPROVED":
+    "Dieses Video ist ein Entwurf, es gibt also keine Freigabe zum Zurückziehen.",
   "Reason.VIDEO_NOT_DRAFT":
     "Dieses Video ist freigegeben oder veröffentlicht. Lade eine neue Fassung hoch, um den Text zu ändern.",
   "Reason.VIDEO_NOT_FOUND": "Dieser Beitrag hat noch kein Video dieser Art. Lade zuerst eins hoch.",
@@ -324,6 +355,12 @@ export default {
   "Reason.GOAL_LIMIT_REACHED":
     "Dieser Haushalt kann keine weiteren Ziele haben. Lösche zuerst eins.",
   "Reason.GOAL_NOT_FOUND": "Dieses Ziel gibt es nicht mehr.",
+  "Reason.POSITION_ACCOUNT_INVALID":
+    "Positionen lassen sich nur in einem aktiven Anlagekonto führen.",
+  "Reason.POSITION_DUPLICATE": "Dieses Konto hält diesen Ticker an dieser Börse bereits.",
+  "Reason.POSITION_LIMIT_REACHED":
+    "Dieses Konto kann keine weiteren Positionen halten. Lösche zuerst eine.",
+  "Reason.POSITION_NOT_FOUND": "Diese Position gibt es nicht mehr.",
   "Reason.BUDGET_UNDER_CHILDREN":
     "Dieses Limit ist niedriger als die Summe der Limits ihrer Unterkategorien.",
   "Reason.CATEGORY_ARCHIVED":

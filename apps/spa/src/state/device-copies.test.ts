@@ -92,6 +92,7 @@ const billing = (cancelAtPeriodEnd: boolean) => ({
       hasCustomer: true,
       seatPrice: { seats: 3, amount: 900, currency: "EUR", period: 1 },
       period: 1,
+      gift: null,
     },
   },
 })
@@ -167,7 +168,10 @@ const CASES: ListCase[] = [
       { month: "2026-11", baseCurrency: "EUR", rows: [{ categoryId: "c-1" }] },
     ],
     open(read, device) {
-      const store = createBudgetsStore({ month: read as never, set: unused }, device)
+      const store = createBudgetsStore(
+        { month: read as never, set: unused, move: unused, assignSame: unused },
+        device,
+      )
       return { load: () => store.open(groupId, "2026-11"), shown: () => store.budgets.value }
     },
     expected: (answer) => answer,
@@ -448,7 +452,10 @@ describe("a list that may mislead when it is old", () => {
       return { load: () => store.load(), savedAt: store.savedAt }
     },
     "the budgets": (read: () => Promise<unknown>, device: LocalReads) => {
-      const store = createBudgetsStore({ month: read as never, set: unused }, device)
+      const store = createBudgetsStore(
+        { month: read as never, set: unused, move: unused, assignSame: unused },
+        device,
+      )
       return { load: () => store.open(groupId, "2026-11"), savedAt: store.savedAt }
     },
   }

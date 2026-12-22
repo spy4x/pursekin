@@ -40,6 +40,8 @@ export default {
     "other": "It works once, for {count} minutes.",
   },
   "EmailCodeMail.ignore": "If you didn't ask for this, ignore this email. Nothing will change.",
+  "EmailCodeMail.label":
+    "This code answers the sign-up marked {label}. Use it only if the sign-up page shows the same mark.",
   "InvitationMail.subject": 'You\'re invited to join "{group}"',
   "InvitationMail.invited":
     '<strong>{who}</strong> invited you to join "{group}" at {host} as {role}.',
@@ -112,6 +114,11 @@ export default {
   "BillingNoticeMail.planWhat":
     'The {plan} plan of "{group}" was cancelled and ends on <strong>{date}</strong>. Then the group moves to the free plan.',
   "BillingNoticeMail.planNext": "Changed your mind? Renew it on the group's page before then.",
+  "GiftEndingMail.subject": "Your free {plan} plan ends on {date}",
+  "GiftEndingMail.what":
+    'The {plan} plan of "{group}" is a gift, free of charge, and it ends on <strong>{date}</strong>.',
+  "GiftEndingMail.next":
+    "Then the group goes back to its own plan: the free plan, unless you subscribe on the group's page.",
   "SubscriberConfirmMail.subject": "Confirm your subscription to {host}",
   "SubscriberConfirmMail.asked": "Someone signed this email up for news from {host}.",
   "SubscriberConfirmMail.within": "Confirm within three days to start getting it.",
@@ -138,6 +145,7 @@ export default {
   "StarterCategory.salary": "Salary",
   "StarterCategory.interest": "Interest",
   "StarterCategory.otherIncome": "Other income",
+  "SubscriberIssue.inShort": "In short",
   "WeeklyDigestMail.subject": "Your week in your groups",
   "WeeklyDigestMail.intro":
     "Here's what others did in your groups at {host} since your last digest.",
@@ -162,4 +170,18 @@ export default {
   "WeeklyDigestMail.why":
     "You're getting this email because you turned on the weekly digest. You can turn it off with one click:",
   "WeeklyDigestMail.unsubscribe": "Turn off the weekly digest",
+  "BillReminderMail.subjectToday": "{title} is due today",
+  "BillReminderMail.subjectDue": {
+    "one": "{title} is due in {count} day",
+    "other": "{title} is due in {count} days",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}, is due today in “{group}”.",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}, is due in {count} day in “{group}”.",
+    "other": "<strong>{title}</strong>, {amount}, is due in {count} days in “{group}”.",
+  },
+  "BillReminderMail.open": "Open repeating entries",
+  "BillReminderMail.why":
+    "You're getting this email because you turned on bill reminders by email. You can turn them off in all your groups with one click; the reminders in the app stay on:",
+  "BillReminderMail.unsubscribe": "Turn off bill reminder emails",
 } satisfies Catalog

@@ -90,7 +90,7 @@ const PASSWORD_ACCOUNT: ExistingAccountAnswer = {
 function props(heard: string[], overrides: Partial<SignUpCodeScreenProps> = {}) {
   return {
     isSignedIn: false,
-    pending: { email: "ada@example.com", expiresAt: "2026-10-17T10:10:00.000Z" },
+    pending: { email: "ada@example.com", expiresAt: "2026-10-17T10:10:00.000Z", label: "🐢🍉🍌" },
     exists: null,
     minutes: 10,
     busy: false,
@@ -112,7 +112,20 @@ describe("SignUpCodeScreen", () => {
 
     expect(find("h1").textContent).toBe("Check your inbox")
     expect(find("[data-e2e=sign-up-code] [data-e2e=mailed-code-step]").textContent)
-      .toContain("We sent a code to ada@example.com. The code works for 10 minutes.")
+      .toContain("We sent a code to ada@example.com.")
+    expect(find("[data-e2e=mailed-code-step]").textContent)
+      .toContain("The code works for 10 minutes.")
+  })
+
+  it("shows the sign-up's label and tells the reader to use only the email marked with it", async () => {
+    await mount(<SignUpCodeScreen {...props([])} />)
+
+    const label = find("[data-e2e=sign-up-code-label]")
+    expect(label.textContent).toBe("🐢🍉🍌")
+    expect(label.getAttribute("dir")).toBe("ltr")
+    expect(label.closest("h1, h2, h3")).toBe(null)
+    expect(find("[data-e2e=mailed-code-step]").textContent)
+      .toContain("Use only the email marked 🐢🍉🍌.")
   })
 
   it("focuses the code field when the step opens, and hands the typed code to the app", async () => {
@@ -139,7 +152,10 @@ describe("SignUpCodeScreen", () => {
     expect(focused()).toBe("mailed-code-step-code")
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, "wrong-00".length])
     const described = field.getAttribute("aria-describedby")!
-    expect(document.getElementById(described)?.textContent).toBe(refused)
+    // The spam hint is described too, after the error.
+    expect(described.split(" ").map((id) => document.getElementById(id)?.textContent)[0]).toBe(
+      refused,
+    )
   })
 
   it("takes no second code while one is being checked", async () => {
@@ -171,7 +187,10 @@ describe("SignUpCodeScreen", () => {
 
     const field = find<HTMLInputElement>("[data-e2e=mailed-code-step-code]")
     const described = field.getAttribute("aria-describedby")!
-    expect(document.getElementById(described)?.textContent).toBe("Too many codes. Wait a bit.")
+    // The spam hint is described too, after the error.
+    expect(described.split(" ").map((id) => document.getElementById(id)?.textContent)[0]).toBe(
+      "Too many codes. Wait a bit.",
+    )
   })
 
   it("goes back to another address on the app's call", async () => {

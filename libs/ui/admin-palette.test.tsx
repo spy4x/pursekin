@@ -166,7 +166,7 @@ function listed(): string[] {
 
 function text(row: Element): string {
   return [...row.querySelectorAll("span, div")]
-    .filter((part) => part.children.length === 0)
+    .filter((part) => [...part.children].every((child) => child.tagName === "MARK"))
     .map((part) => part.textContent?.trim())
     .filter(Boolean)
     .join(" | ")
@@ -216,7 +216,7 @@ describe("AdminSearchPalette", () => {
       "Users",
       "Groups",
       "# Settings",
-      "Theme | System",
+      "Theme | System | Has more options",
       "Single-key shortcuts | On",
       "Keyboard shortcuts",
       "# Account",

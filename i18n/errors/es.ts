@@ -11,6 +11,7 @@ export default {
   "Code.unauthorized": "Inicia sesión para continuar.",
   "Field.after": "Elige una fecha posterior a {rule}.",
   "Field.before": "Elige una fecha anterior a {rule}.",
+  "Field.botCheck": "Confirma que eres una persona y vuelve a intentarlo.",
   "Field.categorySlugTaken": "Otra categoría ya usa esta dirección. Elige otra.",
   "Field.channelAddress": "Añade una dirección.",
   "Field.channelHttps": "El enlace tiene que empezar por https://.",
@@ -61,6 +62,16 @@ export default {
     "other": "Una nota puede tener hasta {count} etiquetas.",
   },
   "Field.overviewRange": "Elige un inicio anterior al final, con un año de diferencia como máximo.",
+  "Field.partsCategory": "La primera parte debe ser la categoría del movimiento.",
+  "Field.partsCount": {
+    "one": "Una división tiene de 2 a {count} parte.",
+    "many": "Una división tiene de 2 a {count} partes.",
+    "other": "Una división tiene de 2 a {count} partes.",
+  },
+  "Field.partsDuplicate": "Cada categoría solo puede usarse una vez en una división.",
+  "Field.partsStale":
+    "La división ya no encaja con el movimiento. Cambia las partes o quita la división.",
+  "Field.partsSum": "Las partes deben sumar el importe del movimiento.",
   "Field.pattern": "El formato no es correcto.",
   "Field.predicate": "Esto no es válido.",
   "Field.priceTooHigh": "Pon un precio más bajo.",
@@ -121,6 +132,8 @@ export default {
   "Reason.ATTACHMENT_NOT_FOUND": "Este archivo ya no existe.",
   "Reason.AUTH_REQUIRED": "Tu sesión terminó. Vuelve a iniciar sesión.",
   "Reason.BILLING_DISABLED": "La facturación está desactivada.",
+  "Reason.BOT_CHECK_UNAVAILABLE":
+    "Ahora no podemos verificar esta solicitud. Vuelve a intentarlo en un minuto.",
   "Reason.CATEGORY_NOT_EMPTY":
     "Esta categoría todavía tiene artículos. Muévelos o elimínalos primero.",
   "Reason.CATEGORY_NOT_FOUND": "Esta categoría ya no existe. Elige otra.",
@@ -131,12 +144,13 @@ export default {
     "Una cuenta cripto guarda una criptomoneda, y solo una cuenta cripto puede hacerlo. Elige una moneda que encaje con el tipo de cuenta.",
   "Reason.DEMO_ADMIN_ELSEWHERE":
     "Esta es la cuenta de administración de la demo. Úsala en el panel de administración, no aquí.",
-  "Reason.DEMO_REFUSED":
-    "No disponible en la demo pública: cambiaría el sitio web real o enviaría correos a personas reales.",
+  "Reason.DEMO_REFUSED": "La cuenta de administrador de la demo pública no puede hacer esto.",
   "Reason.FILE_CONTENT": "El contenido de este archivo no coincide con su tipo.",
   "Reason.FILE_MISSING": "No llegó ningún archivo. Elige uno y vuelve a intentarlo.",
   "Reason.FILE_TOO_LARGE": "Este archivo es demasiado grande.",
   "Reason.FILE_TYPE": "Aquí no se admite este tipo de archivo.",
+  "Reason.GIFTED_PLAN":
+    "El plan de este grupo es un regalo, así que no hay nada que pagar hasta que termine.",
   "Reason.GROUP_NOT_FOUND": "Este grupo no existe o ya no formas parte de él.",
   "Reason.GROUP_SUBSCRIBED": "Cancela la suscripción del grupo antes de eliminarlo.",
   "Reason.GUEST_NEEDS_SIGN_IN_METHOD": "Primero añade un método de inicio de sesión.",
@@ -146,6 +160,7 @@ export default {
   "Reason.IDEMPOTENCY_KEY_REUSED":
     "Algo falló al enviar esto. Recarga la página y vuelve a intentarlo.",
   "Reason.ID_ALREADY_EXISTS": "Esto ya existe. Recarga la página y vuelve a intentarlo.",
+  "Reason.IMPORT_BUSY": "Todavía estamos con esta importación. Vuelve a intentarlo en un momento.",
   "Reason.IMPORT_REFUSED": "No podemos importar este archivo. No se cambió nada.",
   "Reason.INTERNAL_ERROR": "Algo falló por nuestra parte. Vuelve a intentarlo.",
   "Reason.INVALID_CURSOR": "La lista cambió. Recarga la página.",
@@ -196,9 +211,20 @@ export default {
   "Reason.POST_NOT_FOUND": "Esta entrada ya no existe.",
   "Reason.REVISION_NOT_FOUND": "Esta versión anterior ya no existe.",
   "Reason.PROVIDER_ERROR": "El proveedor de pagos no respondió. Vuelve a intentarlo.",
+  "Reason.AI_UNAVAILABLE":
+    "Este servidor no tiene proveedor de IA, así que no puede leer una compra.",
+  "Reason.AI_OFF":
+    "La IA está desactivada para tu hogar. Un administrador o el propietario puede activarla en los ajustes del hogar.",
+  "Reason.HOUSEHOLD_LIMIT":
+    "Tu hogar ya usó las lecturas de compras de este mes. Vuelve a intentarlo el mes que viene.",
+  "Reason.SERVER_LIMIT":
+    "Este servidor ya usó las lecturas de compras de este mes. Vuelve a intentarlo el mes que viene.",
+  "Reason.PROVIDER_FAILED":
+    "El proveedor de IA no respondió. La lectura cuenta igualmente para el límite de este mes. Vuelve a intentarlo.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "No pudimos comprobar de dónde venía esta solicitud. Recarga la página y vuelve a intentarlo.",
   "Reason.ROLE_INSUFFICIENT": "Tu rol en este grupo no te permite hacer esto.",
+  "Reason.ROLE_TOO_HIGH": "El rol de un token no puede ser más alto que el tuyo.",
   "Reason.SAME_GROUP": "Esto ya está en ese grupo.",
   "Reason.SEARCH_RATE_LIMITED": "Demasiadas búsquedas. Espera un minuto y vuelve a intentarlo.",
   "Reason.SEAT_PRICE_NOT_ACCEPTED": "Confirma que cada miembro nuevo aumenta la factura del grupo.",
@@ -233,6 +259,10 @@ export default {
   "Reason.UTM_SOURCE_TAKEN": "Otro canal ya usa esta etiqueta de origen.",
   "Reason.USER_NOT_ACTIVE": "Esta cuenta de usuario no está activa.",
   "Reason.VERSION_CONFLICT": "Otra persona cambió esto. Recarga para ver sus cambios.",
+  "Reason.VIDEO_ALREADY_SENT": "Un canal ya envió este video, así que no se puede retirar.",
+  "Reason.VIDEO_CUT_CHANGED":
+    "Llegó una versión nueva después de que viste esta. Mira la nueva y luego apruébala.",
+  "Reason.VIDEO_NOT_APPROVED": "Este video es un borrador, así que no hay aprobación que retirar.",
   "Reason.VIDEO_NOT_DRAFT":
     "Este video ya está aprobado o publicado. Sube una nueva versión para cambiar su texto.",
   "Reason.VIDEO_NOT_FOUND":
@@ -315,6 +345,11 @@ export default {
     "Este límite supera lo que deja el límite de su categoría principal.",
   "Reason.GOAL_LIMIT_REACHED": "Este hogar no admite más metas. Elimina una primero.",
   "Reason.GOAL_NOT_FOUND": "Esta meta ya no existe.",
+  "Reason.POSITION_ACCOUNT_INVALID":
+    "Las posiciones solo pueden estar en una cuenta de inversión activa.",
+  "Reason.POSITION_DUPLICATE": "Esta cuenta ya tiene este símbolo en este mercado.",
+  "Reason.POSITION_LIMIT_REACHED": "Esta cuenta no admite más posiciones. Elimina una primero.",
+  "Reason.POSITION_NOT_FOUND": "Esta posición ya no existe.",
   "Reason.BUDGET_UNDER_CHILDREN":
     "Este límite es menor que la suma de los límites de sus subcategorías.",
   "Reason.CATEGORY_ARCHIVED":

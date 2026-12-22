@@ -25,7 +25,7 @@ import { applyMigrations, migrationNames } from "./migrations.ts"
  * tables as one list, its keyset pages across entries written in the same microsecond, each
  * filter, and that a group entry's details never leave the database.
  *
- * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md). It fails when
+ * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (`test:integration:throwaway`). It fails when
  * they are missing rather than skipping.
  */
 
@@ -282,6 +282,36 @@ Deno.test("audit log: finds an operator's billing actions by them, about the gro
       `activity:${ADMIN_JOB_RETRIED_KIND}`,
       `account:${AuthAuditEventType.USER_BLOCKED}`,
     ])
+  })
+})
+
+Deno.test("audit log: an expired gift is the owner's row about the group, and no operator's action", async () => {
+  await withSchema(async (sql) => {
+    const { ada, groupId } = await seed(sql)
+    const expired = billingAuditIdentifier({
+      groupId,
+      objectId: uuidV7(),
+      until: "2026-10-15T00:00:00.000Z",
+      note: "",
+    })
+    // After every seeded entry, so it comes first. The owner is `user_id`: nobody acted.
+    await sql`
+      INSERT INTO auth_audits (user_id, event_type, identifier, created_at)
+      VALUES (${ada}, ${BILLING_AUDIT_EVENTS.giftExpired}, ${expired}, '2026-10-15T10:00:00Z')
+    `
+    const [entry] = (await listAdminAudit(sql, filter({ person: "ada" }), 50, null)).entries
+
+    expect(entry.event).toBe(`account:${BILLING_AUDIT_EVENTS.giftExpired}`)
+    expect([entry.person?.id, entry.actor?.id, entry.byOperator, entry.group]).toEqual([
+      ada,
+      ada,
+      false,
+      { id: groupId, name: "Family" },
+    ])
+    const asOperator = await listAdminAudit(sql, filter({ operator: ada }), 50, null)
+    expect(asOperator.entries.map((row) => row.event)).not.toContain(
+      `account:${BILLING_AUDIT_EVENTS.giftExpired}`,
+    )
   })
 })
 

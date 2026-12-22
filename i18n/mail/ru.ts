@@ -54,6 +54,8 @@ export default {
   },
   "EmailCodeMail.ignore":
     "Если это были не вы, просто не обращайте внимания на письмо. Ничего не изменится.",
+  "EmailCodeMail.label":
+    "Этот код относится к регистрации с меткой {label}. Используйте его, только если на странице регистрации та же метка.",
   "InvitationMail.subject": "Вас приглашают в группу «{group}»",
   "InvitationMail.invited":
     "<strong>{who}</strong> приглашает вас в группу «{group}» на {host} с ролью «{role}».",
@@ -129,6 +131,11 @@ export default {
   "BillingNoticeMail.planWhat":
     "Тариф {plan} для группы «{group}» отменён и закончится <strong>{date}</strong>. После этого группа перейдёт на бесплатный тариф.",
   "BillingNoticeMail.planNext": "Передумали? Продлите его на странице группы до этой даты.",
+  "GiftEndingMail.subject": "Подарочный тариф {plan} закончится {date}",
+  "GiftEndingMail.what":
+    "Тариф {plan} для группы «{group}» достался вам в подарок, бесплатно, и подарок закончится <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "После этого группа вернётся на свой тариф — бесплатный, если вы не оформите подписку на странице группы.",
   "SubscriberConfirmMail.subject": "Подтвердите подписку на {host}",
   "SubscriberConfirmMail.asked": "Кто-то подписал эту почту на новости {host}.",
   "SubscriberConfirmMail.within": "Подтвердите подписку в течение трёх дней, чтобы получать их.",
@@ -155,6 +162,7 @@ export default {
   "StarterCategory.salary": "Зарплата",
   "StarterCategory.interest": "Проценты",
   "StarterCategory.otherIncome": "Прочие доходы",
+  "SubscriberIssue.inShort": "Коротко",
   "WeeklyDigestMail.subject": "Ваша неделя в группах",
   "WeeklyDigestMail.intro": "Вот что сделали другие в ваших группах на {host} с прошлой сводки.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
@@ -186,4 +194,22 @@ export default {
   "WeeklyDigestMail.why":
     "Вы получаете это письмо, потому что включили еженедельную сводку. Выключить её можно в один клик:",
   "WeeklyDigestMail.unsubscribe": "Выключить еженедельную сводку",
+  "BillReminderMail.subjectToday": "{title}: оплата сегодня",
+  "BillReminderMail.subjectDue": {
+    "one": "{title}: оплата через {count} день",
+    "few": "{title}: оплата через {count} дня",
+    "many": "{title}: оплата через {count} дней",
+    "other": "{title}: оплата через {count} дня",
+  },
+  "BillReminderMail.today": "<strong>{title}</strong>, {amount}: срок платежа сегодня в «{group}».",
+  "BillReminderMail.due": {
+    "one": "<strong>{title}</strong>, {amount}: срок платежа через {count} день в «{group}».",
+    "few": "<strong>{title}</strong>, {amount}: срок платежа через {count} дня в «{group}».",
+    "many": "<strong>{title}</strong>, {amount}: срок платежа через {count} дней в «{group}».",
+    "other": "<strong>{title}</strong>, {amount}: срок платежа через {count} дня в «{group}».",
+  },
+  "BillReminderMail.open": "Открыть регулярные операции",
+  "BillReminderMail.why":
+    "Вы получаете это письмо, потому что включили напоминания о платежах по почте. Выключить их во всех ваших группах можно в один клик; напоминания в приложении останутся:",
+  "BillReminderMail.unsubscribe": "Выключить напоминания о платежах по почте",
 } satisfies Catalog

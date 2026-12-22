@@ -196,7 +196,7 @@ export async function startStack(onStop?: (stop: () => Promise<void>) => void): 
     await Deno.writeTextFile(envFile, env)
     const { keys } = await generateVapidKeyPair()
     await Deno.writeTextFile(`${work}/vapid.json`, JSON.stringify(keys))
-    for (const dir of [`postgres18`, `kv`, `traefik`]) {
+    for (const dir of [`postgres19`, `kv`, `traefik`]) {
       await Deno.mkdir(`${work}/volumes/${dir}`, { recursive: true })
       // The database runs as its own user; the temporary folder above keeps others out.
       await Deno.chmod(`${work}/volumes/${dir}`, 0o777)
@@ -206,7 +206,7 @@ export async function startStack(onStop?: (stop: () => Promise<void>) => void): 
       override,
       stringify({
         services: {
-          db: { volumes: [`${work}/volumes/postgres18:/var/lib/postgresql:Z`] },
+          db: { volumes: [`${work}/volumes/postgres19:/var/lib/postgresql:Z`] },
           kv: { volumes: [`${work}/volumes/kv:/data:Z`] },
           api: {
             volumes: [{

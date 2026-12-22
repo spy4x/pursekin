@@ -35,6 +35,17 @@ export const NotificationKind = {
   GuestReminder: "guest.reminder",
   /** The person's data export is ready. Its payload carries `expiresAt`, an ISO date. */
   DataExportReady: "account.data_export_ready",
+  /**
+   * A repeating expense falls due in `days` days (0 is today). Its payload carries `groupName`,
+   * the entry's `title`, its `amount` in the smallest unit of `currency`, and `days`.
+   */
+  BillUpcoming: "bill.upcoming",
+  /**
+   * The household's daily budget message (spy4x/pursekin#422). Its payload carries `groupName`, the
+   * `amount` left to spend this month, signed, negative when over budget, in the smallest unit of
+   * `currency`, the household's base currency.
+   */
+  BudgetDaily: "budget.daily",
 } as const
 
 /**
@@ -189,12 +200,16 @@ const GUEST_REMINDER_KEYS: Record<string, string> = {
 export interface NotificationMessage {
   key: string
   /**
-   * The group's name, which the sentence names as `{group}`: set for the kinds about a group, and
-   * `null` when the payload lost it (the sentence then says `NotificationsScreen.someGroup`).
+   * The group's name, which the sentence names as `{group}`: set for the kinds about a group when
+   * the payload holds one; otherwise the key names an unnamed sentence with no `{group}` slot.
    */
-  group?: string | null
+  group?: string
   /** The last day the data export can be downloaded, which the sentence names as `{date}`. */
   until?: Date
+  /** The bill a reminder names: `{title}`, `{amount}` and, for a later day, `{count}` days. */
+  bill?: { title: string; amount: number; currency: string; days: number }
+  /** What a budget message names as `{amount}`: how much is left, or how far over, never signed. */
+  budget?: { amount: number; currency: string }
 }
 
 /**
@@ -208,13 +223,21 @@ export function notificationMessage(
   const role = (word: unknown) => ROLE_SENTENCES[text(word) ?? `member`]
   switch (kind) {
     case NotificationKind.InvitationReceived:
-      return { key: role(payload.role)?.invited ?? `NotificationsScreen.invited`, group }
+      return group
+        ? { key: role(payload.role)?.invited ?? `NotificationsScreen.invited`, group }
+        : { key: `NotificationsScreen.invitedUnnamed` }
     case NotificationKind.RoleChanged:
-      return { key: role(payload.to)?.role ?? `NotificationsScreen.roleChanged`, group }
+      return group
+        ? { key: role(payload.to)?.role ?? `NotificationsScreen.roleChanged`, group }
+        : { key: `NotificationsScreen.roleChangedUnnamed` }
     case NotificationKind.RemovedFromGroup:
-      return { key: `NotificationsScreen.removed`, group }
+      return group
+        ? { key: `NotificationsScreen.removed`, group }
+        : { key: `NotificationsScreen.removedUnnamed` }
     case NotificationKind.OwnershipReceived:
-      return { key: `NotificationsScreen.owned`, group }
+      return group
+        ? { key: `NotificationsScreen.owned`, group }
+        : { key: `NotificationsScreen.ownedUnnamed` }
     case NotificationKind.GuestReminder:
       return {
         key: GUEST_REMINDER_KEYS[text(payload.title) ?? ``] ?? `NotificationsScreen.reminderKeep`,
@@ -224,6 +247,31 @@ export function notificationMessage(
       return Number.isNaN(until.getTime())
         ? { key: `NotificationsScreen.exportReady` }
         : { key: `NotificationsScreen.exportReadyUntil`, until }
+    }
+    case NotificationKind.BillUpcoming: {
+      const title = text(payload.title)
+      const { amount, days } = payload
+      const currency = text(payload.currency)
+      if (
+        !group || !title || !currency || typeof amount !== `number` || typeof days !== `number`
+      ) return { key: `NotificationsScreen.unknown` }
+      return {
+        key: days === 0 ? `NotificationsScreen.billToday` : `NotificationsScreen.billDue`,
+        group,
+        bill: { title, amount, currency, days },
+      }
+    }
+    case NotificationKind.BudgetDaily: {
+      const { amount } = payload
+      const currency = text(payload.currency)
+      if (!group || !currency || typeof amount !== `number`) {
+        return { key: `NotificationsScreen.unknown` }
+      }
+      return {
+        key: amount >= 0 ? `NotificationsScreen.budgetLeft` : `NotificationsScreen.budgetOver`,
+        group,
+        budget: { amount: Math.abs(amount), currency },
+      }
     }
     default:
       return { key: `NotificationsScreen.unknown` }

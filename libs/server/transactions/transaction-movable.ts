@@ -27,7 +27,11 @@ export async function moveAllTransactionRows(
   >,
 ): Promise<number> {
   const { fromGroupId, toGroupId } = context
-  await transaction`SET CONSTRAINTS transactions_account_fkey, transactions_category_fkey DEFERRED`
+  await transaction`
+    SET CONSTRAINTS transactions_account_fkey, transactions_category_fkey,
+      transaction_parts_category_fkey DEFERRED
+  `
+  await transaction`UPDATE transaction_parts SET group_id = ${toGroupId} WHERE group_id = ${fromGroupId}`
   const moved = await transaction<{ live: boolean }[]>`
     UPDATE transactions
     SET group_id = ${toGroupId},

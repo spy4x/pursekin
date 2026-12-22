@@ -55,6 +55,8 @@ export default {
     "other": "يعمل الرمز مرة واحدة فقط، وخلال {count} دقيقة.",
   },
   "EmailCodeMail.ignore": "إذا لم تطلب ذلك، فتجاهل هذه الرسالة، ولن يتغير شيء.",
+  "EmailCodeMail.label":
+    "هذا الرمز لعملية التسجيل التي تحمل العلامة {label}. لا تستخدمه إلا إذا أظهرت صفحة التسجيل العلامة نفسها.",
   "InvitationMail.subject": "دعوة للانضمام إلى «{group}»",
   "InvitationMail.invited":
     "دعاك <strong>{who}</strong> للانضمام إلى «{group}» على {host} بدور {role}.",
@@ -132,6 +134,11 @@ export default {
   "BillingNoticeMail.planWhat":
     "أُلغيت خطة {plan} في المجموعة «{group}»، وتنتهي في <strong>{date}</strong>، ثم تنتقل المجموعة إلى الخطة المجانية.",
   "BillingNoticeMail.planNext": "غيّرت رأيك؟ جدّد الخطة من صفحة المجموعة قبل ذلك التاريخ.",
+  "GiftEndingMail.subject": "تنتهي خطة {plan} المُهداة إليك في {date}",
+  "GiftEndingMail.what":
+    "خطة {plan} في المجموعة «{group}» هدية مجانية، وتنتهي في <strong>{date}</strong>.",
+  "GiftEndingMail.next":
+    "بعد ذلك تعود المجموعة إلى خطتها الخاصة، أي الخطة المجانية، ما لم تشترك من صفحة المجموعة.",
   "SubscriberConfirmMail.subject": "أكّد اشتراكك في أخبار {host}",
   "SubscriberConfirmMail.asked": "سُجّل هذا البريد الإلكتروني لتلقّي أخبار {host}.",
   "SubscriberConfirmMail.within": "أكّد الاشتراك خلال ثلاثة أيام لتبدأ في تلقّيها.",
@@ -157,6 +164,7 @@ export default {
   "StarterCategory.salary": "الراتب",
   "StarterCategory.interest": "الفوائد",
   "StarterCategory.otherIncome": "دخل آخر",
+  "SubscriberIssue.inShort": "باختصار",
   "WeeklyDigestMail.subject": "أسبوعك في مجموعاتك",
   "WeeklyDigestMail.intro": "إليك ما فعله الآخرون في مجموعاتك على {host} منذ ملخّصك الأخير.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
@@ -195,4 +203,26 @@ export default {
   "WeeklyDigestMail.allGroups": "اعرض كل مجموعاتك",
   "WeeklyDigestMail.why": "تصلك هذه الرسالة لأنك فعّلت الملخّص الأسبوعي. يمكنك إيقافه بنقرة واحدة:",
   "WeeklyDigestMail.unsubscribe": "أوقف الملخّص الأسبوعي",
+  "BillReminderMail.subjectToday": "يحين موعد {title} اليوم",
+  "BillReminderMail.subjectDue": {
+    "zero": "يحين موعد {title} اليوم",
+    "one": "يحين موعد {title} بعد يوم واحد",
+    "two": "يحين موعد {title} بعد يومين",
+    "few": "يحين موعد {title} بعد {count} أيام",
+    "many": "يحين موعد {title} بعد {count} يومًا",
+    "other": "يحين موعد {title} بعد {count} يوم",
+  },
+  "BillReminderMail.today": "يحين موعد <strong>{title}</strong> ({amount}) في «{group}» اليوم.",
+  "BillReminderMail.due": {
+    "zero": "يحين موعد <strong>{title}</strong> ({amount}) في «{group}» اليوم.",
+    "one": "يحين موعد <strong>{title}</strong> ({amount}) في «{group}» بعد يوم واحد.",
+    "two": "يحين موعد <strong>{title}</strong> ({amount}) في «{group}» بعد يومين.",
+    "few": "يحين موعد <strong>{title}</strong> ({amount}) في «{group}» بعد {count} أيام.",
+    "many": "يحين موعد <strong>{title}</strong> ({amount}) في «{group}» بعد {count} يومًا.",
+    "other": "يحين موعد <strong>{title}</strong> ({amount}) في «{group}» بعد {count} يوم.",
+  },
+  "BillReminderMail.open": "افتح المعاملات المتكررة",
+  "BillReminderMail.why":
+    "تصلك هذه الرسالة لأنك فعّلت تذكيرات الدفعات بالبريد الإلكتروني. يمكنك إيقافها في كل مجموعاتك بنقرة واحدة، وتبقى التذكيرات داخل التطبيق مفعّلة:",
+  "BillReminderMail.unsubscribe": "أوقف تذكيرات الدفعات بالبريد الإلكتروني",
 } satisfies Catalog

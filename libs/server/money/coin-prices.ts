@@ -55,5 +55,5 @@ export async function deleteCoinPricesExcept(
   sql: postgres.Sql,
   keep: readonly string[],
 ): Promise<void> {
-  await sql`DELETE FROM coin_prices WHERE NOT (coin = ANY(${sql.array([...keep])}::text[]))`
+  await sql`DELETE FROM coin_prices WHERE NOT (coin = ANY(${[...keep]}::text[]))`
 }

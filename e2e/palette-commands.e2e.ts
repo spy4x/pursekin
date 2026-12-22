@@ -47,10 +47,13 @@ async function pressCtrlK(page: Page, palette: Locator): Promise<void> {
   await page.keyboard.press("Control+k")
 }
 
+/** A palette row by its label, which starts its name; the rest of the name is what the row adds. */
+const labelled = (label: string) => new RegExp(`^${label}\\b`)
+
 /**
- * Types `words` into the palette, checks the first option is `name`, and picks it with Enter. Then
- * checks the dialog `dialog` opened holding the focus, closes it with Escape, and checks the focus
- * went back to the button `opener` that opened it, not to the page.
+ * Types `words` into the palette, checks the first option is labelled `name`, and picks it with
+ * Enter. Then checks the dialog `dialog` opened holding the focus, closes it with Escape, and checks
+ * the focus went back to the button `opener` that opened it, not to the page.
  */
 async function enterOpensOnly(
   page: Page,
@@ -62,7 +65,7 @@ async function enterOpensOnly(
   const palette = page.locator("[data-e2e=search]")
   await pressCtrlK(page, palette)
   await palette.getByRole("combobox").fill(words)
-  await expect(palette.getByRole("option").first()).toHaveAccessibleName(name)
+  await expect(palette.getByRole("option").first()).toHaveAccessibleName(labelled(name))
   await page.keyboard.press("Enter")
   await expect(palette).toBeHidden()
   const confirm = page.locator(`[data-e2e=${dialog}]`)
@@ -127,7 +130,7 @@ test.describe("the palette's commands", () => {
 
       await expect(html).toHaveClass(/\bdark\b/)
       await expect(palette).toBeVisible()
-      await expect(palette.getByRole("option", { name: /Dark/ })).toContainText("Current")
+      await expect(palette.getByRole("option", { name: /^Theme → Dark/ })).toContainText("Current")
       await page.screenshot({ path: test.info().outputPath(`dark-picked-1440.png`) })
       expect(errors).toEqual([])
     } finally {
@@ -177,7 +180,7 @@ test.describe("the palette's commands", () => {
         await palette.getByRole("combobox").fill(words)
         return {
           palette,
-          option: (name: string) => palette.getByRole("option", { name, exact: true }),
+          option: (name: string) => palette.getByRole("option", { name: labelled(name) }),
         }
       }
       /** Picks `name` after typing `words`, and checks its dialog opens focused and closes. */
@@ -493,7 +496,7 @@ test.describe("the palette's commands", () => {
       const palette = page.locator("[data-e2e=search]")
       await page.keyboard.press("Control+k")
       await palette.getByRole("combobox").fill("new transaction")
-      await palette.getByRole("option", { name: "New transaction", exact: true }).click()
+      await palette.getByRole("option", { name: "New transaction In Daily money" }).click()
       await expect(page).toHaveURL(/\/transactions\/new\?/)
       const opened = new URL(page.url())
       expect([opened.pathname, opened.searchParams.get("next")])

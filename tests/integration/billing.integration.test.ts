@@ -37,8 +37,8 @@ import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
 
 /**
  * Webhook events applied to a real Postgres built from the migrations. Needs `DB_HOST`, `DB_USER`,
- * `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md); it fails when they are missing rather than
- * skipping.
+ * `DB_PASS` and `DB_NAME` (`test:integration:throwaway`); it fails when they are missing rather
+ * than skipping.
  */
 
 async function withSchema(body: (sql: postgres.Sql) => Promise<void>): Promise<void> {
@@ -541,6 +541,42 @@ Deno.test("billing events against Postgres", async (t) => {
         expect(resent).toBe("applied")
         expect((await billing.get(groupId))?.planId).toBe(PRO_PLAN_ID)
         expect(await planChanges(sql, groupId)).toHaveLength(2)
+      },
+    )
+
+    await t.step(
+      "a group with an active gift refuses checkout and leaves the owner's trial unused",
+      async () => {
+        const { groupId, owner } = await seedGroup(sql)
+        await sql`
+          INSERT INTO billing_gifts (id, group_id, plan_id, reason, given_by, given_at)
+          VALUES (${uuidV7()}, ${groupId}, ${PRO_PLAN_ID}, 'a partner', ${owner}, ${T0})
+        `
+        const checkout = createBillingCheckoutHandler({
+          billing,
+          groups: { roleOf: () => Promise.resolve(GroupRole.OWNER) },
+          provider: {
+            createCheckout: () => Promise.reject(new Error("a gifted group must not check out")),
+          } as unknown as BillingProvider,
+          webAppUrl: "https://app.example.com",
+          log: () => {},
+          graceDays: 7,
+          trialRequiresCard: true,
+          promotionCodes: false,
+          now: () => T0,
+        })
+
+        const refused = await checkout(
+          new BillingCheckoutCommand({
+            groupId,
+            actor: { userId: owner } as BillingCheckoutCommand["data"]["actor"],
+            planId: PRO_PLAN_ID,
+            period: BillingPeriod.Monthly,
+          }),
+        ).then(() => null, (error) => error instanceof BillingError ? error.code : error)
+
+        expect(refused).toBe("GIFTED_PLAN")
+        expect(await billing.trialGroupOf(owner)).toBeNull()
       },
     )
 

@@ -61,7 +61,8 @@ Every screen is delivered at 780 and 390 px wide.
 | `feature-live-sync`    | `/features/live-sync`                     | Transactions               | 1096          |
 | `feature-self-hosting` | `/features/self-hosting`                  | System, in the admin panel | 1408          |
 | `feature-transfers`    | `/features/transfers`                     | Transfer editor            | 1504          |
-| `feature-budgets`      | `/features/budgets`                       | Budgets                    | 880           |
+| `feature-budgets`      | `/features/budgets`, `/for/individuals`   | Budgets                    | 880           |
+| `feature-goals`        | `/features/goals`                         | Goals                      | 912           |
 | `feature-telegram-bot` | `/features/telegram-bot`                  | Link Telegram dialog       | 802           |
 
 A crop's height is written twice: as its `clip` in `capture.ts`, and at twice the size in

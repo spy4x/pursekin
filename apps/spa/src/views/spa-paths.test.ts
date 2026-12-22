@@ -39,6 +39,8 @@ describe("isSpaPath", () => {
         "/subscribe",
         "/subscribe/confirm",
         "/unsubscribe",
+        "/digest/unsubscribe",
+        "/reminders/unsubscribe",
       ]
     ) {
       expect(isSpaPath(path), path).toBe(true)
@@ -95,6 +97,8 @@ describe("isMembersOnlyPath", () => {
       "/subscribe",
       "/subscribe/confirm",
       "/unsubscribe",
+      "/digest/unsubscribe",
+      "/reminders/unsubscribe",
       "/",
     ])
   })
@@ -243,11 +247,12 @@ describe("spaPageTitle", () => {
     expect(title("/nowhere")).toBe(PRODUCT_NAME)
     expect(title("/notes/abc/extra")).toBe(PRODUCT_NAME)
     expect(title("/notes", false)).toBe(PRODUCT_NAME)
-    expect(title("/tokens/new", false)).toBe(PRODUCT_NAME)
   })
 
-  it("names the tags pages with the notes off, as they stay", () => {
+  it("names the tags and new token pages with the notes off, as they stay", () => {
     expect(title("/tags", false)).toBe(`Tags · ${PRODUCT_NAME}`)
+    expect(title("/tokens/new", false)).toBe(title("/tokens/new"))
+    expect(title("/tokens/new")).not.toBe(PRODUCT_NAME)
     expect(title("/tags/abc", false)).toBe(`Tag · ${PRODUCT_NAME}`)
   })
 

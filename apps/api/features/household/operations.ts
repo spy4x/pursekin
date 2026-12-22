@@ -1,4 +1,8 @@
 import {
+  type BillReminder,
+  HouseholdBillReminderQuery,
+  HouseholdSetBillReminderCommand,
+  householdSetBillReminderPayloadSchema,
   type HouseholdSettings,
   householdSettingsPayloadSchema,
   HouseholdSettingsQuery,
@@ -7,6 +11,14 @@ import {
   householdUpdateSettingsPayloadSchema,
   parseHouseholdRequest,
 } from "@domain/money"
+import {
+  type BudgetMessage,
+  budgetMessageReadPayloadSchema,
+  budgetMessageSetPayloadSchema,
+  HouseholdBudgetMessageQuery,
+  HouseholdSetBudgetMessageCommand,
+  parseBudgetRequest,
+} from "@domain/budgets"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
 
@@ -14,6 +26,10 @@ import type { Operations } from "@spy4x/realtime/operations"
 export interface HouseholdOperationDependencies {
   updateSettings(command: HouseholdUpdateSettingsCommand): Promise<{ settings: HouseholdSettings }>
   settings(query: HouseholdSettingsQuery): Promise<HouseholdSettingsView>
+  setBillReminder(command: HouseholdSetBillReminderCommand): Promise<BillReminder>
+  billReminder(query: HouseholdBillReminderQuery): Promise<BillReminder>
+  setBudgetMessage(command: HouseholdSetBudgetMessageCommand): Promise<BudgetMessage>
+  budgetMessage(query: HouseholdBudgetMessageQuery): Promise<BudgetMessage>
 }
 
 /**
@@ -31,6 +47,40 @@ export function createHouseholdOperations(
         const input = parseHouseholdRequest(householdUpdateSettingsPayloadSchema, payload)
         return await dependencies.updateSettings(
           new HouseholdUpdateSettingsCommand({ actor, ...input, requestId, idempotencyKey }),
+        )
+      },
+    },
+    "household.setBillReminder": {
+      kind: "command",
+      handle: async ({ actor, payload }) => {
+        const input = parseHouseholdRequest(householdSetBillReminderPayloadSchema, payload)
+        return await dependencies.setBillReminder(
+          new HouseholdSetBillReminderCommand({ actor, ...input }),
+        )
+      },
+    },
+    "household.billReminder": {
+      kind: "query",
+      handle: async ({ actor, payload }) => {
+        const input = parseHouseholdRequest(householdSettingsPayloadSchema, payload)
+        return await dependencies.billReminder(new HouseholdBillReminderQuery({ actor, ...input }))
+      },
+    },
+    "household.setBudgetMessage": {
+      kind: "command",
+      handle: async ({ actor, payload }) => {
+        const input = parseBudgetRequest(budgetMessageSetPayloadSchema, payload)
+        return await dependencies.setBudgetMessage(
+          new HouseholdSetBudgetMessageCommand({ actor, ...input }),
+        )
+      },
+    },
+    "household.budgetMessage": {
+      kind: "query",
+      handle: async ({ actor, payload }) => {
+        const input = parseBudgetRequest(budgetMessageReadPayloadSchema, payload)
+        return await dependencies.budgetMessage(
+          new HouseholdBudgetMessageQuery({ actor, ...input }),
         )
       },
     },

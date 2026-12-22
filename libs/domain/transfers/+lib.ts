@@ -51,6 +51,7 @@ export type TransferErrorCode =
   | "ACCOUNT_NOT_FOUND"
   | "GROUP_NOT_FOUND"
   | "ID_ALREADY_EXISTS"
+  | "INVALID_CURSOR"
   | "INVALID_REQUEST"
   | "NO_RATE"
   | "ROLE_INSUFFICIENT"
@@ -306,6 +307,8 @@ export function assertOneCurrencyAmounts(sentAmount: number, receivedAmount?: nu
  *   and marked converted; no rate answers `NO_RATE`, so the form asks for the received amount.
  *   So doubling the sent dollars of a USD to JPY transfer recomputes the yen at that date's rate,
  *   and never stores the dollars as yen (legacy §4 item 6).
+ * - With `convert` off (an API token's write), no rate is looked up: a missing received amount is
+ *   refused instead, so a token never learns a rate from what it stores.
  */
 export async function deriveTransferAmounts(
   fields: TransferFields,
@@ -318,6 +321,7 @@ export async function deriveTransferAmounts(
     >
     | null,
   lookupRate: EntryRateLookup,
+  convert = true,
 ): Promise<DerivedTransferAmounts> {
   const sentAmount = fields.sentAmount
   if (fromCurrency === toCurrency) {
@@ -333,6 +337,13 @@ export async function deriveTransferAmounts(
     previous.date === fields.date
   ) {
     return { sentAmount, receivedAmount: previous.receivedAmount, converted: previous.converted }
+  }
+  if (!convert) {
+    throw new TransferError(
+      `INVALID_REQUEST`,
+      `A transfer between two currencies needs the received amount`,
+      { receivedAmount: { code: `required` } },
+    )
   }
   const rate = await lookupRate(fromCurrency, toCurrency, fields.date)
   const result = convertAmount(sentAmount, fromCurrency, toCurrency, rate)
@@ -437,6 +448,60 @@ export class TransferGetQuery implements Query<TransferGetPayload, { transfer: T
   constructor(public data: TransferGetPayload) {}
 }
 
+/** Where a page of transfers starts: after this `date` and `id`, newest first. */
+export interface TransferListPageKey {
+  date: string
+  id: string
+}
+
+/** The page key a list cursor carries: a calendar date and a UUID, nothing else. */
+export const transferListPageKeySchema = type({
+  date: calendarDate,
+  id: UUID_PATTERN,
+  "+": "reject",
+})
+
+/** Which live transfers a list holds. Every field left out matches every transfer. */
+export interface TransferListFilters {
+  /** The first calendar date listed, `YYYY-MM-DD`, included. */
+  from?: string
+  /** The last calendar date listed, `YYYY-MM-DD`, included. */
+  to?: string
+  /** Only the transfers this account sent from or received into. */
+  accountId?: string
+}
+
+export interface TransferListPage {
+  /** At most {@link TRANSFER_LIST_MAX}; a repository clamps a larger one. */
+  limit: number
+  after?: TransferListPageKey
+}
+
+export interface TransferListResult {
+  transfers: Transfer[]
+  nextPageKey: TransferListPageKey | null
+}
+
+export interface TransferListPayload {
+  actor: Actor
+  groupId: string
+  filters: TransferListFilters
+  page: TransferListPage
+}
+
+/** The largest page of transfers one read returns. */
+export const TRANSFER_LIST_MAX = 100
+
+/**
+ * A page of the household's live transfers that match the filters, the newest date first and then
+ * the larger id. Every member reads it; a stranger is told the household does not exist, and a
+ * period that ends before it starts is `INVALID_REQUEST`.
+ */
+export class TransferListQuery implements Query<TransferListPayload, TransferListResult> {
+  __resultType?: TransferListResult
+  constructor(public data: TransferListPayload) {}
+}
+
 export interface TransferListDeletedPayload {
   actor: Actor
   groupId: string
@@ -469,9 +534,19 @@ interface TransferAllowance {
   allowance: number | null
 }
 
-export interface TransferCreateInput extends TransferInputBase, TransferFields, TransferAllowance {}
+/**
+ * `convert: false` for a write made with an API token: the server then looks up no rate, and a
+ * transfer between two currencies must state the received amount ({@link
+ * deriveTransferAmounts}). Left out, the server converts.
+ */
+interface TransferConversion {
+  convert?: boolean
+}
 
-export interface TransferUpdateInput extends TransferInputBase, TransferFields {
+export interface TransferCreateInput
+  extends TransferInputBase, TransferFields, TransferAllowance, TransferConversion {}
+
+export interface TransferUpdateInput extends TransferInputBase, TransferFields, TransferConversion {
   expectedVersion: number
 }
 
@@ -491,6 +566,15 @@ export interface TransferRestoreInput extends TransferInputBase, TransferAllowan
 export interface TransferRepository {
   /** A live transfer of the group; `null` for a deleted one or another group's. */
   get(groupId: string, id: string): Promise<Transfer | null>
+  /**
+   * A page of the group's live transfers matching `filters`, ordered by date and then id, both
+   * descending, starting after `page.after`. `nextPageKey` is set only when another one follows.
+   */
+  list(
+    groupId: string,
+    filters: TransferListFilters,
+    page: TransferListPage,
+  ): Promise<TransferListResult>
   /**
    * The household's deleted transfers, the latest deleted first, at most `limit`. The worker purges
    * a transfer {@link TRANSFER_RESTORE_DAYS} days after its delete, so every one listed can be

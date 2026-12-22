@@ -11,6 +11,7 @@ export default {
   "Code.unauthorized": "Sign in to continue.",
   "Field.after": "Use a date after {rule}.",
   "Field.before": "Use a date before {rule}.",
+  "Field.botCheck": "Confirm you are a person, then try again.",
   "Field.categorySlugTaken": "Another category uses this address. Pick a different one.",
   "Field.channelAddress": "Add an address.",
   "Field.channelHttps": "Start the link with https://.",
@@ -56,6 +57,15 @@ export default {
     "other": "A note can have up to {count} tags.",
   },
   "Field.overviewRange": "Pick a start before the end, no more than a year apart.",
+  "Field.partsCategory": "The first part must be the transaction's own category.",
+  "Field.partsCount": {
+    "one": "A split has between 2 and {count} part.",
+    "other": "A split has between 2 and {count} parts.",
+  },
+  "Field.partsDuplicate": "Each category can be used only once in a split.",
+  "Field.partsStale":
+    "This split no longer fits the transaction. Change the parts or remove the split.",
+  "Field.partsSum": "The parts must add up to the transaction's amount.",
   "Field.pattern": "This isn't in the right format.",
   "Field.predicate": "This isn't valid.",
   "Field.priceTooHigh": "Enter a lower price.",
@@ -126,6 +136,7 @@ export default {
   "Reason.ATTACHMENT_NOT_FOUND": "This file no longer exists.",
   "Reason.AUTH_REQUIRED": "Your session has ended. Sign in again.",
   "Reason.BILLING_DISABLED": "Billing is turned off.",
+  "Reason.BOT_CHECK_UNAVAILABLE": "We can't check this request right now. Try again in a minute.",
   "Reason.CATEGORY_NOT_EMPTY": "This category still has items. Move or delete them first.",
   "Reason.CATEGORY_NOT_FOUND": "This category no longer exists. Pick another one.",
   "Reason.CATEGORY_REQUIRED":
@@ -135,12 +146,13 @@ export default {
     "A crypto account holds a coin, and only a crypto account can. Pick a currency that fits its kind.",
   "Reason.DEMO_ADMIN_ELSEWHERE":
     "This is the demo's admin account. Sign in with it in the admin panel instead.",
-  "Reason.DEMO_REFUSED":
-    "Not available in the public demo: this would change the real website or email real people.",
+  "Reason.DEMO_REFUSED": "The public demo's admin account can't do this.",
   "Reason.FILE_CONTENT": "This file's contents don't match its type.",
   "Reason.FILE_MISSING": "No file came through. Choose a file and try again.",
   "Reason.FILE_TOO_LARGE": "This file is too large.",
   "Reason.FILE_TYPE": "This type of file isn't allowed here.",
+  "Reason.GIFTED_PLAN":
+    "This group's plan is a gift, so there's nothing to pay until the gift ends.",
   "Reason.GROUP_NOT_FOUND": "This group doesn't exist, or you're no longer in it.",
   "Reason.GROUP_SUBSCRIBED": "Cancel the group's subscription before you delete it.",
   "Reason.GUEST_NEEDS_SIGN_IN_METHOD": "Add a sign-in method first.",
@@ -150,6 +162,7 @@ export default {
   "Reason.IDEMPOTENCY_KEY_REUSED":
     "Something went wrong sending this. Reload the page and try again.",
   "Reason.ID_ALREADY_EXISTS": "This already exists. Reload the page and try again.",
+  "Reason.IMPORT_BUSY": "We're still working on this import. Try again in a moment.",
   "Reason.IMPORT_REFUSED": "We can't import this file. Nothing was changed.",
   "Reason.INTERNAL_ERROR": "Something went wrong on our side. Try again.",
   "Reason.INVALID_CURSOR": "The list changed. Reload the page.",
@@ -198,9 +211,19 @@ export default {
   "Reason.POST_NOT_FOUND": "This post no longer exists.",
   "Reason.REVISION_NOT_FOUND": "This earlier version no longer exists.",
   "Reason.PROVIDER_ERROR": "The payment provider didn't respond. Try again.",
+  "Reason.AI_UNAVAILABLE": "This server has no AI provider, so it can't read a purchase.",
+  "Reason.AI_OFF":
+    "AI is off for your household. An admin or the owner can turn it on in the household's settings.",
+  "Reason.HOUSEHOLD_LIMIT":
+    "Your household has used its purchase reads for this month. Try again next month.",
+  "Reason.SERVER_LIMIT":
+    "This server has used its purchase reads for this month. Try again next month.",
+  "Reason.PROVIDER_FAILED":
+    "The AI provider didn't respond. The read still counts toward this month's limit. Try again.",
   "Reason.REQUEST_ORIGIN_INVALID":
     "We couldn't verify where this request came from. Reload the page and try again.",
   "Reason.ROLE_INSUFFICIENT": "Your role in this group doesn't allow this.",
+  "Reason.ROLE_TOO_HIGH": "A token's role can't be higher than your own.",
   "Reason.SAME_GROUP": "This is already in that group.",
   "Reason.SEARCH_RATE_LIMITED": "Too many searches. Wait a minute and try again.",
   "Reason.SEAT_PRICE_NOT_ACCEPTED": "Confirm that each new member adds to the group's bill.",
@@ -235,6 +258,10 @@ export default {
   "Reason.UTM_SOURCE_TAKEN": "Another channel already uses this source tag.",
   "Reason.USER_NOT_ACTIVE": "This account isn't active.",
   "Reason.VERSION_CONFLICT": "Someone else changed this. Reload to see their changes.",
+  "Reason.VIDEO_ALREADY_SENT": "A channel already sent this video, so it can't be withdrawn.",
+  "Reason.VIDEO_CUT_CHANGED":
+    "A new cut arrived since you watched this one. Watch the new cut, then approve it.",
+  "Reason.VIDEO_NOT_APPROVED": "This video is a draft, so there is no approval to withdraw.",
   "Reason.VIDEO_NOT_DRAFT":
     "This video is approved or published. Upload a new cut to change its text.",
   "Reason.VIDEO_NOT_FOUND": "This post has no video of this kind yet. Upload one first.",
@@ -294,6 +321,10 @@ export default {
   "Reason.BUDGET_OVER_PARENT": "This limit is more than its parent category's limit leaves for it.",
   "Reason.GOAL_LIMIT_REACHED": "This household can't have any more goals. Delete one first.",
   "Reason.GOAL_NOT_FOUND": "This goal no longer exists.",
+  "Reason.POSITION_ACCOUNT_INVALID": "Positions can only be held in a live investment account.",
+  "Reason.POSITION_DUPLICATE": "This account already holds this ticker on this exchange.",
+  "Reason.POSITION_LIMIT_REACHED": "This account can't hold any more positions. Delete one first.",
+  "Reason.POSITION_NOT_FOUND": "This position no longer exists.",
   "Reason.BUDGET_UNDER_CHILDREN": "This limit is less than its subcategories' limits add up to.",
   "Reason.CATEGORY_ARCHIVED": "This category is archived. Unarchive it to set a budget.",
 } satisfies Catalog

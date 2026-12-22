@@ -195,6 +195,17 @@ export function offlineTransfers(
     return await layer.transfers.overlay(base, groupId)
   }
 
+  /** The one transfer `id` as `visible` would list it, read from its row and the queue alone. */
+  async function visibleOne(
+    layer: TransfersLayer,
+    groupId: string,
+    id: string,
+  ): Promise<TransferItem | undefined> {
+    const row = await layer.transfersCache.readTransfer(groupId, id)
+    const items = await layer.transfers.overlay(row ? [row] : [], groupId)
+    return items.find((item) => item.id === id)
+  }
+
   async function answer(
     layer: TransfersLayer,
     outcome: Awaited<ReturnType<TransfersCollection["outbox"]["submit"]>>,
@@ -202,7 +213,7 @@ export function offlineTransfers(
     id: string,
   ): Promise<{ transfer: TransferItem }> {
     if (outcome.kind === "failed") throw outcome.error
-    const transfer = (await visible(layer, groupId)).find((item) => item.id === id)
+    const transfer = await visibleOne(layer, groupId, id)
     if (!transfer) throw new Error("The transfer is not in the local store")
     return { transfer }
   }
@@ -253,7 +264,7 @@ export function offlineTransfers(
     async delete(input) {
       const layer = current()
       if (!layer) return await online.delete(input)
-      const known = (await visible(layer, input.groupId)).find((item) => item.id === input.id)
+      const known = await visibleOne(layer, input.groupId, input.id)
       const outcome = await layer.transfers.outbox.submit({
         kind: "delete",
         entityId: input.id,
@@ -277,7 +288,7 @@ export function offlineTransfers(
       const layer = current()
       // Undo of a delete that has not left the device takes the queued delete back.
       if (layer && await layer.transfers.outbox.withdraw(input.id)) {
-        const transfer = (await visible(layer, input.groupId)).find((t) => t.id === input.id)
+        const transfer = await visibleOne(layer, input.groupId, input.id)
         if (transfer) return { transfer }
       }
       const result = await online.restore(input)

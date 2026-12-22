@@ -34,10 +34,20 @@ export interface SpaShortcutPorts {
    */
   accountPage?: { openValue(): void } | null
   /**
+   * The budgets page's `a` while the month on screen takes assignments from this person, and its
+   * `m` while it takes a move; `null` or left out otherwise, where neither key does anything.
+   */
+  budgetsPage?: { assign?(): void; move?(): void } | null
+  /**
    * Whether the benchmark page is open; left out, it is not. Its Run and Copy buttons bind `r` and
    * `c` themselves (`BenchmarkScreen`), so these rows are listed only.
    */
   benchmarkPage?: boolean
+  /**
+   * Whether the budgets page shows its month stepper; left out, it does not. The stepper binds
+   * `[`, `]` and `.` itself (`BudgetsScreen`), so these rows are listed only.
+   */
+  budgetsMonthKeys?: boolean
   /**
    * Whether the notes example is on (`SPA_NOTES`); left out, it is. Off, no row names notes: no
    * `n`, Undo, `g n` or the New note dialog's keys. `g t` stays, as the tags do.
@@ -49,10 +59,11 @@ export interface SpaShortcutPorts {
  * The SPA's keyboard shortcuts, the one list the "Keyboard shortcuts" dialog shows and the frame
  * binds, each described by a key of the `app` catalog. Search's keys, the New note dialog's and Undo's
  * (`useUndoToast`) are bound where they act and listed here, as are the benchmark's `r` and `c`,
- * which its buttons bind while it is open. `t` is listed and bound only for an editor of the
- * selected group, Activity only while there is a group whose log the person may read, and the
- * overview's `d` and `c` only while it is open. A `g` row names the page it opens (`href`), so the
- * frame shows its keys on that page's entry.
+ * which its buttons bind while it is open, and the budgets' `[`, `]` and `.`, which its month
+ * stepper binds while it shows. `t` is listed and bound only for an editor of the selected group,
+ * Activity only while there is a group whose log the person may read, and the overview's `d` and
+ * `c` only while it is open. A `g` row names the page it opens (`href`), so the frame shows its
+ * keys on that page's entry.
  */
 export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
   const { general, goTo, newNote, page } = SHORTCUT_GROUPS
@@ -123,10 +134,33 @@ export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
         run: ports.accountPage.openValue,
       }]
       : []),
+    ...(ports.budgetsPage?.assign
+      ? [{
+        keys: "a",
+        description: `Envelopes.assignMoney`,
+        group: page,
+        run: ports.budgetsPage.assign,
+      }]
+      : []),
+    ...(ports.budgetsPage?.move
+      ? [{
+        keys: "m",
+        description: `Envelopes.moveMoney`,
+        group: page,
+        run: ports.budgetsPage.move,
+      }]
+      : []),
     ...(ports.benchmarkPage
       ? [
         { keys: "r", description: `Shortcuts.runBenchmark`, group: page },
         { keys: "c", description: `Shortcuts.copyResults`, group: page },
+      ]
+      : []),
+    ...(ports.budgetsMonthKeys
+      ? [
+        { keys: "[", description: `Shortcuts.previousMonth`, group: page },
+        { keys: "]", description: `Shortcuts.nextMonth`, group: page },
+        { keys: ".", description: `Shortcuts.thisMonth`, group: page },
       ]
       : []),
     ...(notes
@@ -264,11 +298,51 @@ const GROUP_COMMANDS: readonly ActionCommand<GroupAction>[] = [
   },
 ]
 
+/**
+ * What the open budgets page lets the palette do: assign while the month on screen takes
+ * assignments from this person (and assign the same as last month when last month has amounts to
+ * copy), move money while it takes a move, change the method for an admin or the owner.
+ */
+export type BudgetsPageActions = Partial<
+  Record<"assign" | "assignSame" | "move" | "changeMethod", () => void>
+>
+
+/** The budgets page's commands in the palette, as {@link NOTE_COMMANDS}. */
+const BUDGETS_COMMANDS: readonly ActionCommand<
+  "assign" | "assignSame" | "move" | "changeMethod"
+>[] = [
+  {
+    id: "budgets-assign",
+    action: "assign",
+    label: `Envelopes.assignMoney`,
+    aliases: [`envelope`, `ready to assign`, `распределить`, `конверт`],
+  },
+  {
+    id: "budgets-assign-same",
+    action: "assignSame",
+    label: `Envelopes.assignSameCommand`,
+    aliases: [`copy last month`, `repeat last month`, `как в прошлом месяце`],
+  },
+  {
+    id: "budgets-move",
+    action: "move",
+    label: `Envelopes.moveMoney`,
+    aliases: [`cover overspending`, `between envelopes`, `переложить`, `перекинуть`],
+  },
+  {
+    id: "budgets-method",
+    action: "changeMethod",
+    label: `BudgetMethod.changeCommand`,
+    aliases: [`envelopes`, `monthly limits`, `способ бюджета`, `конверты`],
+  },
+]
+
 /** The pages whose palette commands each run one of the page's actions; `null` while not open. */
 export interface ActionPages {
   noteEditor: NotePageActions | null
   tagEditor?: TagPageActions | null
   groupEditor?: GroupPageActions | null
+  budgets?: BudgetsPageActions | null
 }
 
 /** Each open action page's commands that it offers now, with the action each runs. */
@@ -287,6 +361,7 @@ function offeredCommands(
     ...offered(NOTE_COMMANDS, open.noteEditor),
     ...offered(TAG_COMMANDS, open.tagEditor),
     ...offered(GROUP_COMMANDS, open.groupEditor),
+    ...offered(BUDGETS_COMMANDS, open.budgets),
   ]
 }
 
@@ -312,7 +387,7 @@ export function pageCommands(
       ? OVERVIEW_COMMANDS
       : open.benchmark
       ? BENCHMARK_COMMANDS
-      : open.noteEditor || open.tagEditor || open.groupEditor
+      : open.noteEditor || open.tagEditor || open.groupEditor || open.budgets
       ? actions
       : undefined
   return commands?.map((command) => ({

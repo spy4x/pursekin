@@ -26,6 +26,7 @@ import {
 import { writeAuditEvent } from "@server/groups/audit.ts"
 import type { AuditDetails, GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT sequence comes as decimal text. */
 interface CategoryRow extends postgres.Row, Category {}
@@ -84,7 +85,12 @@ async function assertWriterNow(
  * `CATEGORY_MAX_STORED`.
  */
 export class PostgresCategoryRepository implements CategoryRepository {
-  constructor(private readonly sql: postgres.Sql) {}
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+    this.sql = asPool(sql)
+  }
 
   async list(groupId: string): Promise<Category[]> {
     return await this.sql<CategoryRow[]>`
@@ -139,7 +145,7 @@ export class PostgresCategoryRepository implements CategoryRepository {
             created_by_user_id, updated_by_user_id
           ) VALUES (
             ${input.id}, ${input.groupId}, ${input.parentId}, ${input.name}, ${input.kind},
-            ${input.icon}, ${input.color}, ${transaction.array(input.aliases ?? [])}::text[], 1,
+            ${input.icon}, ${input.color}, ${input.aliases ?? []}::text[], 1,
             ${actorId}, ${actorId}
           )
           ON CONFLICT (id) DO NOTHING
@@ -271,13 +277,16 @@ export class PostgresCategoryRepository implements CategoryRepository {
   }
 
   /**
-   * Whether any entry of the household, live or in the trash, or any live repeating rule names the
-   * category. A rule in the trash does not count: its restore checks the kind again.
+   * Whether any entry of the household, live or in the trash, or any part of a split entry, or any
+   * live repeating rule names the category. A rule in the trash does not count: its restore checks
+   * the kind again.
    */
   private async inUse(groupId: string, id: string): Promise<boolean> {
     const [{ found }] = await this.sql<{ found: boolean }[]>`
       SELECT EXISTS (
         SELECT 1 FROM transactions WHERE group_id = ${groupId} AND category_id = ${id}
+      ) OR EXISTS (
+        SELECT 1 FROM transaction_parts WHERE group_id = ${groupId} AND category_id = ${id}
       ) OR EXISTS (
         SELECT 1 FROM recurring_rules
         WHERE group_id = ${groupId} AND category_id = ${id} AND deleted_at IS NULL
@@ -292,7 +301,7 @@ export class PostgresCategoryRepository implements CategoryRepository {
     actorId: number,
     details: AuditDetails,
   ): Promise<void> {
-    await writeAuditEvent(this.sql as postgres.TransactionSql, {
+    await writeAuditEvent(this.sql, {
       eventKind,
       actorId,
       groupId: input.groupId,
@@ -314,7 +323,7 @@ export class PostgresCategoryRepository implements CategoryRepository {
     eventKind: string,
   ): Promise<Category[]> {
     const sequence = await recordCategoryChange(
-      this.sql as postgres.TransactionSql,
+      this.sql as unknown as postgres.TransactionSql,
       input.groupId,
       actorId,
       eventKind,
@@ -354,6 +363,6 @@ export class PostgresCategoryRepository implements CategoryRepository {
 }
 
 /** The new aliases of an update, or the stored ones when the command carried none. */
-function aliasesOrKept(sql: postgres.Sql, aliases: string[] | undefined) {
-  return aliases === undefined ? sql`aliases` : sql`${sql.array(aliases)}::text[]`
+function aliasesOrKept(sql: postgres.Sql | postgres.TransactionSql, aliases: string[] | undefined) {
+  return aliases === undefined ? sql`aliases` : sql`${aliases}::text[]`
 }

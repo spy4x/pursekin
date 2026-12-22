@@ -6,6 +6,7 @@ import type { TagColor } from "@domain/tags"
 import { AccountKind } from "@domain/accounts"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { TransactionKind } from "@domain/transactions"
+import { BudgetMethod } from "@domain/budgets"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import { isoDateInTz, zonedDateTime } from "@spy4x/time/tz"
 import recordedEcbRates from "../../../libs/server/money/fixtures/frankfurter-saturday-ecb.json" with {
@@ -179,6 +180,12 @@ export interface FakeEntry {
   ago: number
   /** It came from the group's one saved statement import ({@link withStatementImport}). */
   fromStatement?: boolean
+  /**
+   * The entry split in parts: each category by its name and a positive amount in the account's
+   * currency. The first part is the entry's own category and the parts add up to `amount`. Absent
+   * means not split. The budgets count each part by its own category.
+   */
+  parts?: { category: string; amount: number }[]
 }
 
 /**
@@ -199,13 +206,41 @@ export interface FakeTransfer {
   ago: number
 }
 
-/** One monthly limit of a demo household, from the current month on. */
+/**
+ * One monthly limit of a demo household from the current month on, or under envelopes what it
+ * assigns to the envelope this month.
+ */
 export interface FakeBudget {
   /** The expense category, by its name. */
   category: string
   /** Above zero, in `currency`'s smallest unit. */
   amount: number
   currency: string
+  author: FakeMember
+}
+
+/** Money an envelope household moves between two envelopes in the current month. */
+export interface FakeBudgetMove {
+  /** The expense categories, by their names. */
+  from: string
+  to: string
+  /** Above zero, in `currency`'s smallest unit. */
+  amount: number
+  /** The household's main currency. */
+  currency: string
+  author: FakeMember
+}
+
+/** A savings goal of a demo household ({@link withGoals}). */
+export interface FakeGoal {
+  name: string
+  /** Above zero, in `currency`'s smallest unit. */
+  targetAmount: number
+  /** From zero, in `currency`'s smallest unit. */
+  savedAmount: number
+  currency: string
+  /** The target date as `YYYY-MM-DD` in the group's zone, or `null` for none. */
+  targetDate: string | null
   author: FakeMember
 }
 
@@ -248,8 +283,17 @@ export interface FakeGroup {
   entries: FakeEntry[]
   /** The household's transfers between its accounts, oldest first. */
   transfers: FakeTransfer[]
-  /** The household's monthly limits, each starting in the current month ({@link withBudgets}). */
+  /** How the household budgets from the current month on. */
+  method: BudgetMethod
+  /**
+   * The household's monthly limits, each starting in the current month, or under envelopes what
+   * it assigns this month ({@link withBudgets}).
+   */
   budgets: FakeBudget[]
+  /** Under envelopes, the moves between envelopes this month ({@link withBudgets}). */
+  moves: FakeBudgetMove[]
+  /** The household's savings goals ({@link withGoals}). */
+  goals: FakeGoal[]
   /** The household's repeating entries ({@link withRecurring}). */
   recurring: FakeRecurringRule[]
   notes: FakeNote[]
@@ -708,7 +752,10 @@ function fakeGroup(
     categories,
     entries: [],
     transfers: [],
+    method: theme.envelopes ? BudgetMethod.ENVELOPES : BudgetMethod.LIMITS,
     budgets: [],
+    moves: [],
+    goals: [],
     recurring: [],
     notes,
     invitations,
@@ -772,6 +819,8 @@ export function withStandIns(
       author: as(transfer.author, writer),
     })),
     budgets: group.budgets.map((budget) => ({ ...budget, author: as(budget.author, writer) })),
+    moves: group.moves.map((move) => ({ ...move, author: as(move.author, writer) })),
+    goals: group.goals.map((goal) => ({ ...goal, author: as(goal.author, writer) })),
     recurring: group.recurring.map((rule) => ({ ...rule, author: as(rule.author, writer) })),
     notes: group.notes.map((note) => ({
       ...note,
@@ -989,7 +1038,14 @@ export function fakeDemoData(seed: number, now: Date): FakeDemoData {
   const all = [...groups, ...small].map((group) =>
     withRecurring(
       recurringTools,
-      withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+      withGoals(
+        withBudgets(
+          budgetTools,
+          withSplitBill(withTransfers(transferTools, withEntries(entryTools, group))),
+          now,
+        ),
+        now,
+      ),
     )
   )
   return { users, groups: all, subscriptions, ...newsletter, operator }
@@ -1075,7 +1131,14 @@ export function fakeWorkspace(seed: number, now: Date = new Date()): FakeGroup[]
   ).map((group) =>
     withRecurring(
       recurringTools,
-      withBudgets(budgetTools, withTransfers(transferTools, withEntries(entryTools, group)), now),
+      withGoals(
+        withBudgets(
+          budgetTools,
+          withSplitBill(withTransfers(transferTools, withEntries(entryTools, group))),
+          now,
+        ),
+        now,
+      ),
     )
   ).map((group) => group.owner === `you` ? withStatementImport(group) : group)
 }
@@ -1356,13 +1419,38 @@ export const DEMO_OVER = {
 } as const
 
 /**
+ * The euros an envelope household assigns this month besides {@link DEMO_NEAR}'s and
+ * {@link DEMO_OVER}'s envelopes, so only Eating out is overspent. Groceries and Transport cover
+ * the most a calendar month can spend on them: 2 x 6 x 95.00 = 1,140.00 euros of groceries and
+ * 2 x 25.00 dollars of taxis, with the dong left out (the ECB does not quote it). Food's own
+ * envelope spends nothing and gives {@link DEMO_MOVE} away.
+ */
+export const DEMO_ENVELOPES = [
+  { category: `Food`, amount: 200_00 },
+  { category: `Groceries`, amount: 1_300_00 },
+  { category: `Transport`, amount: 100_00 },
+] as const
+
+/**
+ * The envelope household's one move this month: euros Food's own envelope does not need, into
+ * Housing, never into Eating out, which stays overspent. The demo never changes a household's
+ * main currency from the euro.
+ */
+export const DEMO_MOVE = { from: `Food`, to: `Housing`, amount: 100_00, currency: `EUR` } as const
+
+/**
  * `group` with monthly limits from the current month in its time zone: {@link DEMO_NEAR}'s at
  * about 90 % of what it spent this month, {@link DEMO_OVER}'s at about 80 % (spending at 125 %),
- * both in their one account's currency so no rate moves them, and Food's {@link FOOD_LIMIT}. Each
- * limit is a whole euro or dollar: rounded up near, down over. A category with no entry this
+ * both in their one account's currency, and Food's {@link FOOD_LIMIT}. A euro split part counts in
+ * Eating out at its face value, unconverted. Each limit is a whole euro or dollar: rounded up
+ * near, down over. A category with no entry this
  * month (just after the 1st, or a young household) gets one, written between the month's start
  * and now and after its account was made, so both bars always have spending. Every draw happens
  * either way, so the month changes no other group's rows.
+ *
+ * A household on envelopes assigns the same near and over amounts, then {@link DEMO_ENVELOPES}
+ * instead of Food's limit, and makes {@link DEMO_MOVE}, so exactly one envelope, Eating out, is
+ * overspent.
  */
 function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
   const authorAt = authorPicker(group)
@@ -1378,8 +1466,10 @@ function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
     const amount = tools.int(plan.amount[0], plan.amount[1])
     const share = tools.random()
     const spent = entries
-      .filter((entry) => entry.category === plan.category && thisMonth(entry.ago))
-      .reduce((sum, entry) => sum + entry.amount, 0)
+      .filter((entry) => thisMonth(entry.ago))
+      .flatMap((entry) => entry.parts ?? [entry])
+      .filter((part) => part.category === plan.category)
+      .reduce((sum, part) => sum + part.amount, 0)
     if (spent > 0) return spent
     const author = authorAt(ago, share, account.author)
     const { category, memo } = plan
@@ -1412,9 +1502,73 @@ function withBudgets(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
       currency: currency(DEMO_OVER),
       author,
     },
-    { category: `Food`, amount: FOOD_LIMIT, currency: `EUR`, author },
   ]
-  return { ...group, entries: entries.sort((a, b) => b.ago - a.ago), budgets }
+  const sorted = entries.sort((a, b) => b.ago - a.ago)
+  if (group.method === BudgetMethod.LIMITS) {
+    budgets.push({ category: `Food`, amount: FOOD_LIMIT, currency: `EUR`, author })
+    return { ...group, entries: sorted, budgets }
+  }
+  budgets.push(...DEMO_ENVELOPES.map((envelope) => ({ ...envelope, currency: `EUR`, author })))
+  return { ...group, entries: sorted, budgets, moves: [{ ...DEMO_MOVE, author }] }
+}
+
+/** The share of the split supermarket bill that goes to Eating out, in percent. */
+const SPLIT_EATING_OUT_PERCENT = 30
+
+/**
+ * Splits the newest Groceries entry of the euro account, whatever its date, into Groceries and
+ * Eating out (a ready meal from the deli) and names it `Supermarket`, so a visitor sees a split
+ * entry. Both categories are children of Food, so Food's total and limit do not move. It runs
+ * before {@link withBudgets}, which counts each part by its own category, so Eating out's limit
+ * is sized with its part and its spending stays at about 125 %. A household with no such entry
+ * has no split.
+ */
+function withSplitBill(group: FakeGroup): FakeGroup {
+  const bills = group.entries.filter((entry) =>
+    entry.account === 0 && entry.category === `Groceries`
+  )
+  if (bills.length === 0) return group
+  const bill = bills.reduce((newest, entry) => entry.ago < newest.ago ? entry : newest)
+  const eatingOut = Math.round(bill.amount * SPLIT_EATING_OUT_PERCENT / 100)
+  const split = {
+    ...bill,
+    memo: `Supermarket`,
+    parts: [
+      { category: `Groceries`, amount: bill.amount - eatingOut },
+      { category: `Eating out`, amount: eatingOut },
+    ],
+  }
+  return { ...group, entries: group.entries.map((entry) => entry === bill ? split : entry) }
+}
+
+/**
+ * The savings goals every demo household has: an emergency fund saved at 90 % of its target, a
+ * laptop with a target date and a trip in dollars, so a second currency shows. A date is
+ * `daysAhead` days after the seed day.
+ */
+const DEMO_GOALS = [
+  { name: `Emergency fund`, targetAmount: 6_000_00, savedAmount: 5_400_00, currency: `EUR` },
+  {
+    name: `New laptop`,
+    targetAmount: 1_800_00,
+    savedAmount: 650_00,
+    currency: `EUR`,
+    daysAhead: 120,
+  },
+  { name: `Trip fund`, targetAmount: 2_500_00, savedAmount: 400_00, currency: `USD` },
+] as const
+
+/** `group` with {@link DEMO_GOALS}, made by the author of its first account, as budgets are. */
+function withGoals(group: FakeGroup, now: Date): FakeGroup {
+  const author = group.accounts[0].author
+  const goals = DEMO_GOALS.map((goal): FakeGoal => {
+    const { daysAhead, ...rest } = { daysAhead: undefined, ...goal }
+    const targetDate = daysAhead === undefined
+      ? null
+      : isoDateInTz(new Date(now.getTime() + daysAhead * 86_400_000), group.timeZone)
+    return { ...rest, targetDate, author }
+  })
+  return { ...group, goals }
 }
 
 /** Repeating entries draw from a stream of their own, so adding them moved no other fake row. */
@@ -1482,8 +1636,11 @@ function withRecurring(tools: Tools, group: FakeGroup): FakeGroup {
   return { ...group, recurring }
 }
 
-/** How many working days of exchange rates the demo holds. */
-export const FAKE_RATE_DAYS = 5
+/**
+ * How many working days of exchange rates the demo holds: five weeks, longer than any month, so
+ * every entry of the current month converts, the Lisbon family's dollars of Eating out included.
+ */
+export const FAKE_RATE_DAYS = 25
 
 /**
  * The demo's exchange rates: the ECB's recorded rates of one day (the fixture the rate tests use),

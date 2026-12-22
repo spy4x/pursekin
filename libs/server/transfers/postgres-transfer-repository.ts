@@ -5,10 +5,14 @@ import {
   deriveTransferAmounts,
   type Transfer,
   TRANSFER_EVENTS,
+  TRANSFER_LIST_MAX,
   type TransferCreateInput,
   type TransferDeleteInput,
   TransferError,
   type TransferFields,
+  type TransferListFilters,
+  type TransferListPage,
+  type TransferListResult,
   type TransferReferences,
   type TransferRepository,
   type TransferRestoreInput,
@@ -28,6 +32,7 @@ import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { countPlanTransactions } from "@server/transactions/plan-count.ts"
+import { asPool } from "../db/as-pool.ts"
 
 /** A row as postgres.js reads it: the BIGINT columns come as decimal text, the date as text. */
 interface TransferRow extends postgres.Row, Omit<Transfer, "sentAmount" | "receivedAmount"> {
@@ -75,7 +80,11 @@ async function assertWriterNow(
 export class PostgresTransferRepository implements TransferRepository {
   private readonly rates: RateReader
 
-  constructor(private readonly sql: postgres.Sql, rates?: RateReader) {
+  private readonly sql: postgres.Sql
+
+  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  constructor(sql: postgres.Sql | postgres.TransactionSql, rates?: RateReader) {
+    this.sql = asPool(sql)
     this.rates = rates ?? new PostgresRateRepository(sql)
   }
 
@@ -87,6 +96,45 @@ export class PostgresTransferRepository implements TransferRepository {
       `
     )[0]
     return row ? toTransfer(row) : null
+  }
+
+  /**
+   * Reads one row more than the page holds, to know whether another page follows, and pages by
+   * `(date, id)` without an offset. No index leads with the group and the date: the group's rows
+   * come from `idx_transfers_group_change_sequence` and are sorted in memory. A household holds few
+   * transfers, so that sort stays small; an index waits until a read shows it is slow.
+   */
+  async list(
+    groupId: string,
+    filters: TransferListFilters,
+    page: TransferListPage,
+  ): Promise<TransferListResult> {
+    const sql = this.sql
+    const limit = Math.max(1, Math.min(TRANSFER_LIST_MAX, page.limit))
+    const { from, to, accountId } = filters
+    const rows = await sql<TransferRow[]>`
+      SELECT ${this.columns()} FROM transfers
+      WHERE group_id = ${groupId}
+        AND deleted_at IS NULL
+        ${from !== undefined ? sql`AND date >= ${from}` : sql``}
+        ${to !== undefined ? sql`AND date <= ${to}` : sql``}
+        ${
+      accountId !== undefined
+        ? sql`AND (from_account_id = ${accountId} OR to_account_id = ${accountId})`
+        : sql``
+    }
+        ${
+      page.after ? sql`AND (date, id) < (${page.after.date}::date, ${page.after.id}::uuid)` : sql``
+    }
+      ORDER BY date DESC, id DESC
+      LIMIT ${limit + 1}
+    `
+    const transfers = rows.slice(0, limit).map(toTransfer)
+    const last = transfers.at(-1)
+    return {
+      transfers,
+      nextPageKey: rows.length > limit && last ? { date: last.date, id: last.id } : null,
+    }
   }
 
   async listDeleted(groupId: string, limit: number): Promise<Transfer[]> {
@@ -155,6 +203,7 @@ export class PostgresTransferRepository implements TransferRepository {
         references.to.currency,
         null,
         repository.rate,
+        input.convert ?? true,
       )
       // The id is the primary key: another household's transfer under it inserts nothing.
       const inserted = (
@@ -201,6 +250,7 @@ export class PostgresTransferRepository implements TransferRepository {
         references.to.currency,
         toTransfer(current),
         repository.rate,
+        input.convert ?? true,
       )
       await transaction`
         UPDATE transfers

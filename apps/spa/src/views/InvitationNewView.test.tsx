@@ -21,7 +21,7 @@ import { groupsStore } from "../state/groups.ts"
 import { invitationsStore } from "../state/invitations.ts"
 import { sessionState } from "../state/session.ts"
 import { InvitationNewView } from "./InvitationNewView.tsx"
-import { configureSelling } from "../ios-app.ts"
+import { configureSelling } from "../native-app.ts"
 
 const known = {
   id: "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111001",
@@ -128,6 +128,7 @@ describe("InvitationNewView", () => {
       notice: null,
       seatPrice: null,
       period: null,
+      gift: null,
     })
     const hint = appEn["GroupInvitations.viewersOnly"]
 
@@ -157,6 +158,7 @@ describe("InvitationNewView", () => {
         notice: null,
         seatPrice: { seats: 2, amount: 900, currency: "EUR", period: BillingPeriod.Monthly },
         period: BillingPeriod.Monthly,
+        gift: null,
       },
     }
     const box = (html: string) => html.match(/<input[^>]*name="acceptSeatPrice"[^>]*>/)?.[0] ?? ""
@@ -214,7 +216,7 @@ describe("InvitationNewView", () => {
     expect(html).toContain("Confirm the higher price")
   })
 
-  describe("inside the iOS app, in a group billed per member", () => {
+  describe("inside the native apps, in a group billed per member", () => {
     const notInApp = appEn["SeatPriceConfirm.notInApp"]
     const email = (html: string) => html.match(/<input[^>]*name="email"[^>]*>/)?.[0] ?? ""
     const refuse = () =>
@@ -240,6 +242,7 @@ describe("InvitationNewView", () => {
           notice: null,
           seatPrice: { seats: 2, amount: 900, currency: "EUR", period: BillingPeriod.Monthly },
           period: BillingPeriod.Monthly,
+          gift: null,
         },
       }
     }
@@ -386,6 +389,7 @@ describe("InvitationNewView in the browser", () => {
         notice: null,
         seatPrice: null,
         period: null,
+        gift: null,
       },
     }
     await mount()
@@ -393,7 +397,7 @@ describe("InvitationNewView in the browser", () => {
     expect(reads).toEqual([`invitations ${known.id}`])
   })
 
-  it("moves focus to the app's notice, not the address, when the price refused a create inside the iOS app", async () => {
+  it("moves focus to the app's notice, not the address, when the price refused a create inside the native apps", async () => {
     configureSelling(false)
     try {
       await mount()

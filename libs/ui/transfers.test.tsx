@@ -704,6 +704,7 @@ describe("TransactionEditorScreen's Transfer kind", () => {
       date: "2026-11-13",
       memo: "",
       tagIds: [],
+      parts: [],
     },
     errors: {
       amount: null,
@@ -713,6 +714,7 @@ describe("TransactionEditorScreen's Transfer kind", () => {
       category: null,
       date: null,
       memo: null,
+      parts: null,
       form: null,
       noRate: false,
       plan: null,

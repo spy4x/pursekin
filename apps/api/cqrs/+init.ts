@@ -206,6 +206,7 @@ import {
   TransactionLatestQuery,
   TransactionLedgerQuery,
   TransactionListDeletedQuery,
+  TransactionListQuery,
   TransactionMonthWidgetQuery,
   TransactionRestoreCommand,
   TransactionUpdateCommand,
@@ -216,6 +217,7 @@ import { transactionUpdateHandler } from "@api/cqrs/command-handlers/transaction
 import { transactionDeleteHandler } from "@api/cqrs/command-handlers/transaction-delete.ts"
 import { transactionRestoreHandler } from "@api/cqrs/command-handlers/transaction-restore.ts"
 import { transactionGetHandler } from "@api/cqrs/query-handlers/transaction-get.ts"
+import { transactionListHandler } from "@api/cqrs/query-handlers/transaction-list.ts"
 import {
   transactionCategoryWidgetHandler,
   transactionLedgerHandler,
@@ -229,6 +231,7 @@ import {
   TransferDeleteCommand,
   TransferGetQuery,
   TransferListDeletedQuery,
+  TransferListQuery,
   TransferRestoreCommand,
   TransferUpdateCommand,
 } from "@domain/transfers"
@@ -237,17 +240,22 @@ import { transferUpdateHandler } from "@api/cqrs/command-handlers/transfer-updat
 import { transferDeleteHandler } from "@api/cqrs/command-handlers/transfer-delete.ts"
 import { transferRestoreHandler } from "@api/cqrs/command-handlers/transfer-restore.ts"
 import { transferGetHandler } from "@api/cqrs/query-handlers/transfer-get.ts"
+import { transferListHandler } from "@api/cqrs/query-handlers/transfer-list.ts"
 import { transferListDeletedHandler } from "@api/cqrs/query-handlers/transfer-list-deleted.ts"
 import {
+  BudgetAssignSameCommand,
   BudgetMethodSetCommand,
   BudgetMonthQuery,
   BudgetMoveCommand,
   BudgetSetCommand,
   BudgetWidgetQuery,
+  HouseholdBudgetMessageQuery,
+  HouseholdSetBudgetMessageCommand,
 } from "@domain/budgets"
 import { budgetSetHandler } from "@api/cqrs/command-handlers/budget-set.ts"
 import { budgetMethodSetHandler } from "@api/cqrs/command-handlers/budget-method-set.ts"
 import { budgetMoveHandler } from "@api/cqrs/command-handlers/budget-move.ts"
+import { budgetAssignSameHandler } from "@api/cqrs/command-handlers/budget-assign-same.ts"
 import { budgetMonthHandler, budgetWidgetHandler } from "@api/cqrs/query-handlers/budget-month.ts"
 import {
   GoalCreateCommand,
@@ -260,6 +268,17 @@ import { goalUpdateHandler } from "@api/cqrs/command-handlers/goal-update.ts"
 import { goalDeleteHandler } from "@api/cqrs/command-handlers/goal-delete.ts"
 import { goalListHandler } from "@api/cqrs/query-handlers/goal-list.ts"
 import {
+  PositionCreateCommand,
+  PositionDeleteCommand,
+  PositionListQuery,
+  PositionUpdateCommand,
+} from "@domain/positions"
+import { positionCreateHandler } from "@api/cqrs/command-handlers/position-create.ts"
+import { positionUpdateHandler } from "@api/cqrs/command-handlers/position-update.ts"
+import { positionDeleteHandler } from "@api/cqrs/command-handlers/position-delete.ts"
+import { positionListHandler } from "@api/cqrs/query-handlers/position-list.ts"
+import {
+  ImportCancelCommand,
   ImportCheckQuery,
   ImportCommitCommand,
   ImportCreateCommand,
@@ -269,6 +288,7 @@ import {
   ImportUndoCommand,
 } from "@domain/imports"
 import {
+  importCancelHandler,
   importCommitHandler,
   importCreateHandler,
   importOptionsHandler,
@@ -280,8 +300,17 @@ import {
   importListHandler,
 } from "@api/cqrs/query-handlers/imports.ts"
 import { tagCreateHandler } from "@api/cqrs/command-handlers/tag-create.ts"
-import { HouseholdSettingsQuery, HouseholdUpdateSettingsCommand } from "@domain/money"
 import {
+  HouseholdBillReminderQuery,
+  HouseholdSetBillReminderCommand,
+  HouseholdSettingsQuery,
+  HouseholdUpdateSettingsCommand,
+} from "@domain/money"
+import {
+  createHouseholdBillReminderHandler,
+  createHouseholdBudgetMessageHandler,
+  createHouseholdSetBillReminderHandler,
+  createHouseholdSetBudgetMessageHandler,
   createHouseholdSettingsHandler,
   createHouseholdUpdateSettingsHandler,
 } from "../features/household/handlers.ts"
@@ -289,7 +318,13 @@ import { householdDependencies } from "./household-dependencies.ts"
 import { InsightsReviewQuery } from "@domain/insights"
 import { createInsightsReviewHandler } from "../features/insights/handlers.ts"
 import { insightsDependencies } from "./insights-dependencies.ts"
-import { StatementAiSampleQuery, StatementAiSendCommand } from "@domain/transactions"
+import {
+  ClipReadCommand,
+  StatementAiSampleQuery,
+  StatementAiSendCommand,
+} from "@domain/transactions"
+import { createClipReadHandler } from "../features/clips/handlers.ts"
+import { clipDependencies } from "./clip-dependencies.ts"
 import {
   createStatementAiSampleHandler,
   createStatementAiSendHandler,
@@ -453,18 +488,32 @@ commandBus.register(TransferRestoreCommand, transferRestoreHandler)
 commandBus.register(BudgetSetCommand, budgetSetHandler)
 commandBus.register(BudgetMethodSetCommand, budgetMethodSetHandler)
 commandBus.register(BudgetMoveCommand, budgetMoveHandler)
+commandBus.register(BudgetAssignSameCommand, budgetAssignSameHandler)
 commandBus.register(GoalCreateCommand, goalCreateHandler)
 commandBus.register(GoalUpdateCommand, goalUpdateHandler)
 commandBus.register(GoalDeleteCommand, goalDeleteHandler)
+commandBus.register(PositionCreateCommand, positionCreateHandler)
+commandBus.register(PositionUpdateCommand, positionUpdateHandler)
+commandBus.register(PositionDeleteCommand, positionDeleteHandler)
 commandBus.register(
   HouseholdUpdateSettingsCommand,
   createHouseholdUpdateSettingsHandler(householdDependencies),
+)
+commandBus.register(
+  HouseholdSetBillReminderCommand,
+  createHouseholdSetBillReminderHandler(householdDependencies),
+)
+commandBus.register(
+  HouseholdSetBudgetMessageCommand,
+  createHouseholdSetBudgetMessageHandler(householdDependencies),
 )
 commandBus.register(ImportCreateCommand, importCreateHandler)
 commandBus.register(ImportCommitCommand, importCommitHandler)
 commandBus.register(ImportOptionsCommand, importOptionsHandler)
 commandBus.register(ImportUndoCommand, importUndoHandler)
 commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
+commandBus.register(ClipReadCommand, createClipReadHandler(clipDependencies))
+commandBus.register(ImportCancelCommand, importCancelHandler)
 queryBus.register(ImportGetQuery, importGetHandler)
 queryBus.register(ImportListQuery, importListHandler)
 queryBus.register(ImportCheckQuery, importCheckHandler)
@@ -493,6 +542,7 @@ queryBus.register(AccountWidgetQuery, accountWidgetHandler)
 queryBus.register(CategoryListQuery, categoryListHandler)
 queryBus.register(CategoryGetQuery, categoryGetHandler)
 queryBus.register(TransactionGetQuery, transactionGetHandler)
+queryBus.register(TransactionListQuery, transactionListHandler)
 queryBus.register(TransactionLedgerQuery, transactionLedgerHandler)
 queryBus.register(TransactionWidgetQuery, transactionWidgetHandler)
 queryBus.register(TransactionCategoryWidgetQuery, transactionCategoryWidgetHandler)
@@ -500,11 +550,21 @@ queryBus.register(TransactionMonthWidgetQuery, transactionMonthWidgetHandler)
 queryBus.register(TransactionListDeletedQuery, transactionListDeletedHandler)
 queryBus.register(TransactionLatestQuery, transactionLatestHandler)
 queryBus.register(TransferGetQuery, transferGetHandler)
+queryBus.register(TransferListQuery, transferListHandler)
 queryBus.register(TransferListDeletedQuery, transferListDeletedHandler)
 queryBus.register(BudgetMonthQuery, budgetMonthHandler)
 queryBus.register(BudgetWidgetQuery, budgetWidgetHandler)
 queryBus.register(GoalListQuery, goalListHandler)
+queryBus.register(PositionListQuery, positionListHandler)
 queryBus.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(householdDependencies))
+queryBus.register(
+  HouseholdBillReminderQuery,
+  createHouseholdBillReminderHandler(householdDependencies),
+)
+queryBus.register(
+  HouseholdBudgetMessageQuery,
+  createHouseholdBudgetMessageHandler(householdDependencies),
+)
 queryBus.register(InsightsReviewQuery, createInsightsReviewHandler(insightsDependencies))
 queryBus.register(
   StatementAiSampleQuery,

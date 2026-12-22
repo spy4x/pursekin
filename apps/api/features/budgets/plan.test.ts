@@ -4,6 +4,7 @@ import { CommandBus } from "@spy4x/platform/cqrs"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { FREE_PLAN_ID, PlanError, PLANS, PRO_PLAN_ID } from "@domain/billing"
 import {
+  BudgetAssignSameCommand,
   BudgetError,
   BudgetMethod,
   BudgetMethodSetCommand,
@@ -18,6 +19,7 @@ import { ENTITLEMENT_NEEDS } from "../../cqrs/entitlement-needs.ts"
 import { MemoryBudgetRepository } from "../../_testing/memory-budgets.ts"
 import { testUsage } from "../../../../libs/domain/billing/test-plans.ts"
 import {
+  createBudgetAssignSameHandler,
   createBudgetMethodSetHandler,
   createBudgetMoveHandler,
   createBudgetSetHandler,
@@ -65,6 +67,7 @@ function stack(plan: string, billingEnabled = true, role = GroupRole.OWNER) {
   commands.register(BudgetSetCommand, createBudgetSetHandler(dependencies))
   commands.register(BudgetMethodSetCommand, createBudgetMethodSetHandler(dependencies))
   commands.register(BudgetMoveCommand, createBudgetMoveHandler(dependencies))
+  commands.register(BudgetAssignSameCommand, createBudgetAssignSameHandler(dependencies))
   return { budgets, commands }
 }
 
@@ -84,6 +87,8 @@ const move = () =>
     toCategoryId: otherCategoryId,
     amount: 1000,
   })
+
+const assignSame = () => new BudgetAssignSameCommand({ actor, groupId, month: "2026-11" })
 
 describe("budgets under Pursekin's plans", () => {
   it("refuses a new limit in a household without the paid plan", async () => {
@@ -132,6 +137,18 @@ describe("budgets under Pursekin's plans", () => {
     expect(method).toMatchObject({ method: BudgetMethod.ENVELOPES })
     const { move: moved } = await s.commands.execute(move())
     expect(moved).toMatchObject({ amount: 1000, currency: "USD" })
+  })
+
+  it("refuses assigning the same as last month without the paid plan, and runs it on the Household plan", async () => {
+    const free = stack(FREE_PLAN_ID)
+    const paid = stack(PRO_PLAN_ID)
+    await paid.commands.execute(switchTo(BudgetMethod.ENVELOPES))
+
+    await expect(free.commands.execute(assignSame())).rejects.toThrow(PlanError)
+    const { budgets } = await paid.commands.execute(assignSame())
+
+    expect(free.budgets.writes).toBe(0)
+    expect(budgets).toEqual([])
   })
 
   it("tells an editor it cannot switch the method before it tells it about the plan", async () => {

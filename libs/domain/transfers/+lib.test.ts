@@ -12,6 +12,7 @@ import {
   parseTransferRequest,
   TRANSFER_MEMO_MAX_LENGTH,
   transferCreatePayloadSchema,
+  TransferError,
   type TransferFields,
   transferReferenceProblems,
   transferUpdatePayloadSchema,
@@ -314,6 +315,46 @@ describe("transfer amounts", () => {
         rates().lookup,
       ),
     ).toEqual({ sentAmount: 20000, receivedAmount: 29000, converted: false })
+  })
+})
+
+describe(`the amounts of a transfer the server may not convert (a token's)`, () => {
+  it(`still fills a missing received amount when converting is not turned off`, async () => {
+    const { asked, lookup } = rates()
+    expect(await deriveTransferAmounts(fields(), `USD`, `JPY`, null, lookup, true)).toEqual({
+      sentAmount: 10000,
+      receivedAmount: 15000,
+      converted: true,
+    })
+    expect(asked).toEqual([`USD:JPY:2026-11-05`])
+  })
+
+  it(`refuses a missing received amount across currencies without asking a rate`, async () => {
+    const { asked, lookup } = rates()
+    const error = await deriveTransferAmounts(fields(), `USD`, `JPY`, null, lookup, false)
+      .catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(TransferError)
+    expect((error as TransferError).code).toBe(`INVALID_REQUEST`)
+    expect((error as TransferError).fields).toEqual({ receivedAmount: { code: `required` } })
+    expect(asked).toEqual([])
+  })
+
+  it(`keeps a stated received amount, or the sent one in one currency`, async () => {
+    const { asked, lookup } = rates()
+    expect(
+      await deriveTransferAmounts(
+        fields({ receivedAmount: 1450000 }),
+        `USD`,
+        `JPY`,
+        null,
+        lookup,
+        false,
+      ),
+    ).toEqual({ sentAmount: 10000, receivedAmount: 1450000, converted: false })
+    expect(
+      await deriveTransferAmounts(fields({ toAccountId: cash }), `USD`, `USD`, null, lookup, false),
+    ).toEqual({ sentAmount: 10000, receivedAmount: 10000, converted: false })
+    expect(asked).toEqual([])
   })
 })
 

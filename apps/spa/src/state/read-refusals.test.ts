@@ -14,6 +14,8 @@ import { createInvitationsStore } from "./invitations.ts"
 import { createMembersStore, membersHttp } from "./members.ts"
 import { memoryReads } from "./memory-reads.ts"
 import { ReadRefused } from "@spy4x/realtime/read-cache"
+import { ENGLISH } from "@ui/i18n-testing.ts"
+import { messageText } from "@ui/message.ts"
 import { createNotificationsStore, notificationsHttp } from "./notifications.ts"
 import { sessionState } from "./session.ts"
 
@@ -44,6 +46,7 @@ const billing = {
     hasCustomer: true,
     seatPrice: { seats: 3, amount: 900, currency: "EUR", period: 1 },
     period: 1,
+    gift: null,
   },
 }
 
@@ -299,13 +302,15 @@ describe("a saved copy and the answer of the server", () => {
     expect(store.errors.value.list).toBeNull()
   })
 
-  it("show the error of a proxy's 502 when the device holds nothing", async () => {
+  it("say the server cannot be reached on a proxy's 502 when the device holds nothing", async () => {
     answer = { proxy: 502 }
     const store = createApiTokensStore(apiTokensHttp, memoryReads())
     await store.load()
 
     expect(store.tokens.value).toBeNull()
-    expect(store.errors.value.list).toBe("Something went wrong on our side. Try again.")
+    expect(messageText(ENGLISH, store.errors.value.list)).toBe(
+      "Can't reach the server. Try again.",
+    )
   })
 })
 

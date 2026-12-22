@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import postgres from "postgres"
-import { PlanError } from "@domain/billing"
+import { DEFAULT_GRACE_DAYS, PlanError } from "@domain/billing"
 import {
   type AuditDetails,
   GROUP_EXPORT_VERSION,
@@ -40,16 +40,33 @@ import { insertUser, withSchema } from "./group-team.ts"
 /**
  * A group's export file and the import of one against a real Postgres: the round trip under new
  * ids into a group the importer owns, the owner-only export, and nothing written for a file the
- * import refuses or an import that fails halfway. Needs `DB_*` (recipe in docs/handoff.md); it
+ * import refuses or an import that fails halfway. Needs `DB_*` (`test:integration:throwaway`); it
  * fails when they are missing.
  */
 
 const NO_CAP = { maxNotes: null }
 
-/** The aggregates a product added to Seed's notes and tags; a file carries a key for each. */
-const PRODUCT_AGGREGATES = PORTABLE_AGGREGATES.filter((aggregate) =>
-  aggregate.kind !== "notes" && aggregate.kind !== "tags"
-)
+/**
+ * The registered aggregates; with `notes` false, without the notes, as `NOTES=false` leaves them.
+ * Expectations derive from the registry, so an aggregate a product adds keeps these tests green.
+ */
+const registered = (notes = true) =>
+  PORTABLE_AGGREGATES.filter((aggregate) => notes || aggregate.kind !== "notes")
+/** What `seed` writes of each aggregate; one it writes nothing of stays empty. */
+const SEEDED: Record<string, number> = {
+  notes: 3,
+  tags: 2,
+  accounts: 2,
+  categories: 3,
+  transactions: 3,
+  transfers: 2,
+}
+/** The `[kind, count]` parts an import of `seed`'s group lists, in display order. */
+const seededParts = (notes = true) =>
+  [...registered(notes)].reverse().map(({ kind }): [string, number] => [kind, SEEDED[kind] ?? 0])
+/** The spreadsheet file names of the registered aggregates that have one, in registry order. */
+const spreadsheets = (notes = true) =>
+  registered(notes).filter((aggregate) => aggregate.csv).map(({ kind }) => `${kind}.csv`)
 
 async function seed(sql: postgres.Sql) {
   const groups = new PostgresGroupRepository(sql)
@@ -600,20 +617,8 @@ Deno.test("an export imported by another person gives the same notes, tags, acco
     const copy = result.group.id
     expect(copy).not.toBe(source.groupId)
     expect(result.group.role).toBe(GroupRole.OWNER)
-    // The parts come by kind: every product aggregate has a part, and this group's are its two
-    // accounts; the others have no entries.
-    const parts = result.parts.map((part) => [part.kind, part.count] as const)
-    expect(new Map(parts)).toEqual(
-      new Map([
-        ["notes", 3],
-        ["tags", 2],
-        ...PRODUCT_AGGREGATES.map((aggregate) => [aggregate.kind, 0] as const),
-        ["accounts", 2],
-        ["categories", 3],
-        ["transactions", 3],
-        ["transfers", 2],
-      ]),
-    )
+    expect(result.parts.map((part) => [part.kind, part.count])).toEqual(seededParts())
+    expect(result.skipped).toEqual([])
     expect(await contents(sql, copy)).toEqual(await contents(sql, source.groupId))
     // The default and the archived account keep their state and each its aliases; the one in the
     // trash stays behind.
@@ -796,26 +801,14 @@ Deno.test("an export imported by another person gives the same notes, tags, acco
       WHERE group_id = ${copy} AND event_kind = 'group.imported'
     `
     expect([...imported]).toEqual([
-      {
-        actorUserId: importer,
-        details: {
-          notes: 3,
-          tags: 2,
-          ...Object.fromEntries(PRODUCT_AGGREGATES.map((aggregate) => [aggregate.kind, 0])),
-          accounts: 2,
-          categories: 3,
-          transactions: 3,
-          transfers: 2,
-          count: 15,
-        },
-      },
+      { actorUserId: importer, details: { ...Object.fromEntries(seededParts()), count: 15 } },
     ])
     const outbox = await sql`SELECT 1 FROM outbox_events WHERE group_id = ${copy}`
     expect(outbox.length).toBe(1)
 
     // The admin panel says the copy was imported, and by whom; the source was created empty.
-    expect((await readAdminGroup(sql, copy))?.imported?.by?.id).toBe(importer)
-    expect((await readAdminGroup(sql, source.groupId))?.imported).toBe(null)
+    expect((await readAdminGroup(sql, copy, DEFAULT_GRACE_DAYS))?.imported?.by?.id).toBe(importer)
+    expect((await readAdminGroup(sql, source.groupId, DEFAULT_GRACE_DAYS))?.imported).toBe(null)
   })
 })
 
@@ -898,6 +891,64 @@ Deno.test("an import drops an entry's tag id the file has no tag for, and reads 
       { memo: "Lunch\nwith Sam", tags: [] },
       { memo: "Refund", tags: ["Work"] },
     ])
+  })
+})
+
+Deno.test("an export imported by another person keeps a split entry's parts in order, in the copy's own categories, with both amounts", async () => {
+  await withSchema(async (sql) => {
+    const source = await seed(sql)
+    const [food, groceries] = source.categoryIds
+    const extra = uuidV7()
+    await new PostgresCategoryRepository(sql).create({
+      groupId: source.groupId,
+      id: extra,
+      name: "Extra",
+      kind: CategoryKind.EXPENSE,
+      icon: "tag" as CategoryIcon,
+      color: "#c2410c",
+      parentId: null,
+      aliases: [],
+      allowance: null,
+    }, source.owner)
+    // The converted lunch: 13.30 EUR paid from a USD account as 14.50, in three parts.
+    await sql`
+      INSERT INTO transaction_parts (transaction_id, group_id, position, category_id, amount,
+        account_amount)
+      VALUES
+        (${source.entryIds[0]}, ${source.groupId}, 0, ${groceries}, -500, -545),
+        (${source.entryIds[0]}, ${source.groupId}, 1, ${extra}, -400, -437),
+        (${source.entryIds[0]}, ${source.groupId}, 2, ${food}, -430, -468)
+    `
+    const file = await exportAs(sql, source.groupId, source.owner) as {
+      aggregates: { transactions: { memo: string; parts?: unknown[] }[] }
+    }
+    // Entries that are not split carry no `parts` key.
+    expect(file.aggregates.transactions.filter((entry) => "parts" in entry)).toHaveLength(1)
+
+    const importer = await insertUser(sql)
+    const result = await new PostgresGroupPorter(sql, PORTABLE_AGGREGATES).importGroup(
+      { file, name: null, requestId: "req-import-parts" },
+      importer,
+      NO_CAP,
+    )
+
+    const partsOf = (groupId: string) =>
+      sql<{ memo: string; category: string; amount: string; accountAmount: string }[]>`
+        SELECT t.memo, c.name AS category, p.amount::text AS amount,
+          p.account_amount::text AS "accountAmount"
+        FROM transaction_parts p
+        JOIN transactions t ON t.id = p.transaction_id
+        JOIN categories c ON c.id = p.category_id AND c.group_id = p.group_id
+        WHERE p.group_id = ${groupId}
+        ORDER BY t.memo, p.position
+      `
+    const copied = await partsOf(result.group.id)
+    expect(copied).toEqual([
+      { memo: "Lunch\nwith Sam", category: "Groceries", amount: "-500", accountAmount: "-545" },
+      { memo: "Lunch\nwith Sam", category: "Extra", amount: "-400", accountAmount: "-437" },
+      { memo: "Lunch\nwith Sam", category: "Food", amount: "-430", accountAmount: "-468" },
+    ])
+    expect(copied).toEqual(await partsOf(source.groupId))
   })
 })
 
@@ -1037,18 +1088,10 @@ Deno.test("the owner's spreadsheets hold the live notes under headings in the as
   await withSchema(async (sql) => {
     const source = await seed(sql)
     const files = await spreadsheetsAs(sql, source.groupId, source.owner, "ru")
-    expect(Object.keys(files).sort()).toEqual([
-      "README.txt",
-      "accounts.csv",
-      "budgets.csv",
-      "categories.csv",
-      "notes.csv",
-      "transactions.csv",
-      "transfers.csv",
-    ])
+    expect(Object.keys(files).sort()).toEqual(["README.txt", ...spreadsheets()].sort())
     expect(files["README.txt"]).toContain("\n- tags\n")
-    // Goals have no spreadsheet yet, so the README names them.
-    expect(files["README.txt"]).toContain("\n- goals\n")
+    // Goals have their own spreadsheet, so the README no longer names them.
+    expect(files["README.txt"]).not.toContain("\n- goals\n")
     expect(files["notes.csv"].startsWith("\uFEFF")).toBe(true)
     const parsed = parseCsv(files["notes.csv"])
     if (!parsed.ok) throw new Error("notes.csv is not a CSV file")
@@ -1135,7 +1178,10 @@ Deno.test("a refused file, a file over the plan and a failure halfway write noth
     })
     await attempt(
       () =>
-        new PostgresGroupPorter(sql, [tagPortable, ...PRODUCT_AGGREGATES, failing]).importGroup(
+        new PostgresGroupPorter(
+          sql,
+          PORTABLE_AGGREGATES.map((aggregate) => aggregate.kind === "notes" ? failing : aggregate),
+        ).importGroup(
           { file, name: null },
           source.owner,
           NO_CAP,
@@ -2108,27 +2154,30 @@ Deno.test("the admin page lists a group's newest exports, each format as recorde
     const exported = (groupId: string, actorId: number, details: AuditDetails) =>
       writeAuditEvent(sql, { eventKind: GROUP_FILE_EVENTS.exported, actorId, groupId, details })
 
-    expect(await readAdminGroup(sql, groupId)).toMatchObject({ exports: [], exportsMore: false })
+    expect(await readAdminGroup(sql, groupId, DEFAULT_GRACE_DAYS)).toMatchObject({
+      exports: [],
+      exportsMore: false,
+    })
 
     await exported(other.groupId, other.owner, { format: "json" })
-    expect((await readAdminGroup(sql, groupId))?.exports).toEqual([])
+    expect((await readAdminGroup(sql, groupId, DEFAULT_GRACE_DAYS))?.exports).toEqual([])
 
     await exported(groupId, owner, { format: "json" })
     await exported(groupId, owner, { format: "csv" })
     await exported(groupId, owner, {})
     await exported(groupId, owner, { format: "<b>" })
-    const formats = await readAdminGroup(sql, groupId)
+    const formats = await readAdminGroup(sql, groupId, DEFAULT_GRACE_DAYS)
     expect(formats?.exports.map((row) => row.format)).toEqual([null, null, "csv", "json"])
     expect(formats?.exports[0].actor.userId).toBe(owner)
 
     // Ten fit the list; the eleventh pushes the oldest off and says older ones exist.
     for (let row = 0; row < 6; row++) await exported(groupId, owner, { format: "csv" })
-    const ten = await readAdminGroup(sql, groupId)
+    const ten = await readAdminGroup(sql, groupId, DEFAULT_GRACE_DAYS)
     expect(ten?.exports).toHaveLength(10)
     expect(ten?.exportsMore).toBe(false)
 
     await exported(groupId, owner, { format: "json" })
-    const eleven = await readAdminGroup(sql, groupId)
+    const eleven = await readAdminGroup(sql, groupId, DEFAULT_GRACE_DAYS)
     expect(eleven?.exports).toHaveLength(10)
     expect(eleven?.exportsMore).toBe(true)
     expect(eleven?.exports[0].format).toBe("json")
@@ -2144,9 +2193,7 @@ Deno.test("with the notes off, a group's export file holds its tags and no note,
     for await (const piece of (await porter.exportGroup(groupId, owner)).chunks) text += piece
     const file = JSON.parse(text)
     expect(file.group.name).toBe("Family")
-    // Pursekin's own aggregates stay, and so do the tags; only the notes leave.
-    expect(Object.keys(file.aggregates)).toContain("accounts")
-    expect(Object.keys(file.aggregates)).not.toContain("notes")
+    expect(Object.keys(file.aggregates)).toEqual(registered(false).map(({ kind }) => kind))
     expect(file.aggregates.tags.map((tag: { id: string }) => tag.id).sort()).toEqual(
       [...tagIds].sort(),
     )
@@ -2155,18 +2202,11 @@ Deno.test("with the notes off, a group's export file holds its tags and no note,
     const pieces: BlobPart[] = []
     for await (const piece of sheets.chunks) pieces.push(piece as BlobPart)
     const zip = unzipSync(new Uint8Array(await new Blob(pieces).arrayBuffer()))
-    expect(Object.keys(zip).sort()).toEqual([
-      "README.txt",
-      "accounts.csv",
-      "budgets.csv",
-      "categories.csv",
-      "transactions.csv",
-      "transfers.csv",
-    ])
+    expect(Object.keys(zip)).toEqual([...spreadsheets(false), "README.txt"])
   })
 })
 
-Deno.test("with the notes off, an import skips a file's notes: it writes the group and its tags, no note, and lists the tags only", async () => {
+Deno.test("with the notes off, an import skips a file's notes: it writes the group and its tags, no note, and lists the tags only, its notes as skipped", async () => {
   await withSchema(async (sql) => {
     const source = await seed(sql)
     const file = await exportAs(sql, source.groupId, source.owner)
@@ -2174,12 +2214,11 @@ Deno.test("with the notes off, an import skips a file's notes: it writes the gro
     const porter = notesOffPorter(sql)
 
     // Pursekin's own parts and the tags are still listed and written; only the notes are skipped.
-    const kinds = (parts: { kind: string }[]) => parts.map(({ kind }) => kind)
     const checked = porter.check(file, NO_CAP)
     expect(checked.name).toBe("Family")
-    expect(kinds(checked.parts)).toContain("accounts")
-    expect(kinds(checked.parts)).not.toContain("notes")
-    expect(checked.parts.find((part) => part.kind === "tags")?.count).toBe(2)
+    expect(checked.parts.map((part) => [part.kind, part.count])).toEqual(seededParts(false))
+    const skipped = [{ kind: "notes", count: 3, one: "note", other: "notes" }]
+    expect(checked.skipped).toEqual(skipped)
     const importer = await insertUser(sql)
     const result = await porter.importGroup(
       { file, name: null, requestId: "req-import" },
@@ -2187,7 +2226,8 @@ Deno.test("with the notes off, an import skips a file's notes: it writes the gro
       NO_CAP,
     )
 
-    expect(kinds(result.parts)).toEqual(kinds(checked.parts))
+    expect(result.parts.map((part) => [part.kind, part.count])).toEqual(seededParts(false))
+    expect(result.skipped).toEqual(skipped)
     const after = await counts(sql)
     expect(after).toMatchObject({
       groups: before.groups + 1,

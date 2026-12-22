@@ -162,4 +162,10 @@ export async function openBudgets(page: Page, name: string): Promise<void> {
   }
   await gotoApp(page, "/budgets", page.getByRole("heading", { level: 1, name: "Budgets" }))
   await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
+  // The heading shows before the group loads; the month stepper, which binds `[` `]` `.`, does not.
+  await expect(
+    page.locator("[data-e2e=budgets-stepper-wide], [data-e2e=budgets-stepper-narrow]").filter({
+      visible: true,
+    }),
+  ).toBeVisible()
 }

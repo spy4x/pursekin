@@ -13,6 +13,12 @@ import {
   readyDataExportFile,
   requestDataExport,
 } from "@server/auth/data-export.ts"
+import {
+  hardDeleteAccount,
+  HardDeleteOutcome,
+  recordAccountDeletion,
+} from "@server/auth/account-deletion.ts"
+import { createGuestIdentity, deleteGuest } from "@server/auth/guests.ts"
 import type { ServerFiles } from "@server/files/files.ts"
 import {
   buildDataExport,
@@ -20,16 +26,19 @@ import {
   DATA_EXPORT_MAIL_JOB,
   dataExportBuildJob,
   dataExportExpireJob,
+  writeDataExport,
 } from "@server/jobs/data-export.ts"
 import { DATA_EXPORT_SECTIONS } from "@server/jobs/data-export-sections.ts"
 import { type JobDeps, JOBS } from "@server/jobs/registry.ts"
+import { createOutboxProcessor } from "@server/jobs/wiring.ts"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
+import { createPostgresAuthStore } from "@spy4x/server/auth/postgres"
 import { team, withSchema } from "./group-team.ts"
 
 /**
  * A person's data export against a real Postgres built from schema.sql: what the ZIP holds and
  * leaves out, one request a day, the build job and the file's expiry. Needs "DB_HOST", "DB_USER",
- * "DB_PASS" and "DB_NAME" (recipe in docs/handoff.md); it fails when they are missing.
+ * "DB_PASS" and "DB_NAME" (`test:integration:throwaway`); it fails when they are missing.
  */
 
 /** Values that must never leave the database in an export. */
@@ -225,7 +234,7 @@ Deno.test("data export: lists the finance accounts the person created, the kind 
   await withSchema(async (sql) => {
     const { groupId, editor } = await team(sql)
     const id = await account(sql, groupId, editor, `Wallet`)
-    await sql`UPDATE accounts SET aliases = ${sql.array([`Purse`, `Наличка`])}::text[]
+    await sql`UPDATE accounts SET aliases = ${[`Purse`, `Наличка`]}::text[]
       WHERE id = ${id}`
 
     const files = unzip(await buildDataExport(sql, editor, new Date()))
@@ -264,6 +273,7 @@ Deno.test("data export: names every account kind by its own word and gives the d
       [AccountKind.ASSET]: `asset`,
       [AccountKind.LIABILITY]: `liability`,
       [AccountKind.CRYPTO]: `crypto`,
+      [AccountKind.INVESTMENT]: `investment`,
     }
     for (const kind of ACCOUNT_KINDS) {
       await sql`
@@ -296,7 +306,7 @@ Deno.test("data export: lists the finance categories the person created, archive
   await withSchema(async (sql) => {
     const { groupId, editor } = await team(sql)
     const id = await category(sql, groupId, editor, `Side income`)
-    await sql`UPDATE categories SET aliases = ${sql.array([`Freelance`, `Side gig`])}::text[]
+    await sql`UPDATE categories SET aliases = ${[`Freelance`, `Side gig`]}::text[]
       WHERE id = ${id}`
 
     const files = unzip(await buildDataExport(sql, editor, new Date()))
@@ -398,6 +408,92 @@ Deno.test("data export: lists the finance entries the person created, deleted on
     expect(Object.values(files).join(`\n`)).not.toContain(`Former household's lunch`)
     expect(files[`finance_entries.csv`].split(`\r\n`)[0]).toBe(
       `\uFEFFid,groupId,accountId,categoryId,kind,amount,currency,accountAmount,converted,memo,date,tagIds,createdAt,updatedAt,deletedAt`,
+    )
+  })
+})
+
+Deno.test("data export: lists the parts of the person's split entries in order, trash included, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const accountId = await account(sql, groupId, owner, `Shared wallet`)
+    const expenseCategory = async (group: string, name: string) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO categories (id, group_id, name, kind, icon, color, change_sequence)
+        VALUES (${id}, ${group}, ${name}, 1, 'tag', '#c2410c', 1)
+      `
+      return id
+    }
+    const food = await expenseCategory(groupId, `Food`)
+    const household = await expenseCategory(groupId, `Household`)
+    const split = async (
+      ids: { groupId: string; userId: number; accountId: string; categoryId: string },
+      other: string,
+      memo: string,
+      deleted = false,
+    ) => {
+      const id = await entry(sql, ids, memo, deleted)
+      await sql`
+        INSERT INTO transaction_parts
+          (transaction_id, group_id, position, category_id, amount, account_amount)
+        VALUES
+          (${id}, ${ids.groupId}, 0, ${ids.categoryId}, -1000, -3500),
+          (${id}, ${ids.groupId}, 1, ${other}, -330, -1500)
+      `
+      return id
+    }
+    const refs = { groupId, accountId, categoryId: food }
+    const mine = await split({ ...refs, userId: editor }, household, `Editor's shopping`)
+    const binned = await split({ ...refs, userId: editor }, household, `Editor's binned`, true)
+    const owners = await split({ ...refs, userId: owner }, household, `Owner's shopping`)
+    const unsplit = await entry(sql, { ...refs, userId: editor }, `Editor's lunch`)
+    const left = uuidV7()
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    await sql`
+      INSERT INTO group_members (group_id, user_id, role, added_by_user_id)
+      VALUES (${left}, ${editor}, 2, ${owner})
+    `
+    const oldFood = await expenseCategory(left, `Food`)
+    const former = await split(
+      {
+        groupId: left,
+        userId: editor,
+        accountId: await account(sql, left, owner, `Old wallet`),
+        categoryId: oldFood,
+      },
+      await expenseCategory(left, `Household`),
+      `Former household's shopping`,
+    )
+    await sql`DELETE FROM group_members WHERE group_id = ${left} AND user_id = ${editor}`
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const sections = JSON.parse(files[`data.json`]).sections
+    const parts: { entryId: string; position: number; amount: string; accountAmount: string }[] =
+      sections.finance_entry_parts
+    expect(parts.filter((part) => part.entryId === mine)).toEqual([
+      { entryId: mine, position: 0, categoryId: food, amount: `-1000`, accountAmount: `-3500` },
+      { entryId: mine, position: 1, categoryId: household, amount: `-330`, accountAmount: `-1500` },
+    ])
+    expect(parts.filter((part) => part.entryId === binned).map((part) => part.position))
+      .toEqual([0, 1])
+    const listed = new Set(parts.map((part) => part.entryId))
+    expect(listed).toEqual(new Set([mine, binned]))
+    for (const id of [owners, former, unsplit]) expect(listed.has(id)).toBe(false)
+    const entryRow = (sections.finance_entries as {
+      id: string
+      amount: string
+      accountAmount: string
+    }[]).find((row) => row.id === mine)!
+    const sum = (key: `amount` | `accountAmount`) =>
+      parts.filter((part) => part.entryId === mine)
+        .reduce((total, part) => total + BigInt(part[key]), 0n)
+    expect(sum(`amount`)).toBe(BigInt(entryRow.amount))
+    expect(sum(`accountAmount`)).toBe(BigInt(entryRow.accountAmount))
+    expect(files[`finance_entry_parts.csv`].split(`\r\n`)[0]).toBe(
+      `\uFEFFentryId,position,categoryId,amount,accountAmount`,
     )
   })
 })
@@ -666,6 +762,73 @@ Deno.test("data export: lists the goals the person created, deleted ones include
   })
 })
 
+Deno.test("data export: lists the positions the person created, deleted ones included, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor, owner } = await team(sql)
+    const left = uuidV7()
+    await sql`
+      INSERT INTO groups (id, name, owner_user_id) VALUES (${left}, 'Former household', ${owner})
+    `
+    const broker = async (inGroup: string, userId: number) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO accounts (
+          id, group_id, name, kind, currency, starting_balance, change_sequence, created_by_user_id
+        ) VALUES (${id}, ${inGroup}, 'Broker', 8, 'USD', 0, 1, ${userId})
+      `
+      return id
+    }
+    const position = async (
+      inGroup: string,
+      accountId: string,
+      userId: number,
+      ticker: string,
+      deleted = false,
+    ) => {
+      const id = uuidV7()
+      await sql`
+        INSERT INTO account_positions (id, group_id, account_id, ticker, exchange, quantity,
+          currency, average_cost, change_sequence, created_by_user_id, deleted_at)
+        VALUES (${id}, ${inGroup}, ${accountId}, ${ticker}, 'XNAS', 12.5, 'USD', 18950, 1,
+          ${userId}, ${deleted ? new Date() : null})
+      `
+      return id
+    }
+    const account = await broker(groupId, owner)
+    const mine = await position(groupId, account, editor, `MSFT`)
+    const binned = await position(groupId, account, editor, `AAPL`, true)
+    await position(groupId, account, owner, `OWNERS`)
+    await position(left, await broker(left, owner), editor, `FORMER`)
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    const rows: { id: string }[] = JSON.parse(files[`data.json`]).sections.finance_positions
+    expect(rows.map((row) => row.id).sort()).toEqual([mine, binned].sort())
+    expect(rows.find((row) => row.id === mine)).toEqual({
+      id: mine,
+      groupId,
+      accountId: account,
+      ticker: `MSFT`,
+      exchange: `XNAS`,
+      quantity: `12.50000000`,
+      currency: `USD`,
+      averageCost: `18950`,
+      createdAt: expect.stringMatching(/^\d{4}-/),
+      updatedAt: expect.stringMatching(/^\d{4}-/),
+      deletedAt: null,
+    })
+    expect(rows.find((row) => row.id === binned)).toMatchObject({
+      deletedAt: expect.stringMatching(/^\d{4}-/),
+    })
+    const everything = Object.values(files).join(`\n`)
+    expect(everything).not.toContain(`OWNERS`)
+    expect(everything).not.toContain(`FORMER`)
+    expect(files[`finance_positions.csv`].split(`\r\n`)[0]).toBe(
+      `﻿id,groupId,accountId,ticker,exchange,quantity,currency,averageCost,createdAt,updatedAt,deletedAt`,
+    )
+  })
+})
+
 Deno.test("data export: lists the payees whose category the person chose last, never another member's or a former household's", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)
@@ -695,6 +858,58 @@ Deno.test("data export: lists the payees whose category the person chose last, n
     }])
     expect(files[`finance_payee_memory.csv`].split(`\r\n`)[0]).toBe(
       `﻿id,groupId,payeeKey,categoryId,createdAt,updatedAt`,
+    )
+  })
+})
+
+Deno.test("data export: holds the person's bill reminder choice in each household, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { repository, groupId, editor, owner } = await team(sql)
+    const deleted = (await repository.create({ id: uuidV7(), name: `Deleted household` }, editor))
+      .group.id
+    await sql`
+      INSERT INTO bill_reminder_settings (group_id, user_id, days_before, email)
+      VALUES (${groupId}, ${editor}, 3, true), (${groupId}, ${owner}, 7, false),
+        (${deleted}, ${editor}, 1, true)
+    `
+    await sql`UPDATE groups SET deleted_at = now() WHERE id = ${deleted}`
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    expect(JSON.parse(files[`data.json`]).sections.bill_reminders).toEqual([{
+      groupId,
+      daysBefore: 3,
+      email: true,
+      createdAt: expect.stringMatching(/^\d{4}-/),
+      updatedAt: expect.stringMatching(/^\d{4}-/),
+    }])
+    expect(files[`bill_reminders.csv`].split(`\r\n`)[0]).toBe(
+      `﻿groupId,daysBefore,email,createdAt,updatedAt`,
+    )
+  })
+})
+
+Deno.test("data export: holds the person's budget message hour in each household they still belong to, never another member's or a former household's", async () => {
+  await withSchema(async (sql) => {
+    const { repository, groupId, editor, owner } = await team(sql)
+    const deleted = (await repository.create({ id: uuidV7(), name: `Deleted household` }, editor))
+      .group.id
+    await sql`
+      INSERT INTO budget_message_settings (group_id, user_id, hour)
+      VALUES (${groupId}, ${editor}, 21), (${groupId}, ${owner}, 6), (${deleted}, ${editor}, 9)
+    `
+    await sql`UPDATE groups SET deleted_at = now() WHERE id = ${deleted}`
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+
+    expect(JSON.parse(files[`data.json`]).sections.budget_messages).toEqual([{
+      groupId,
+      hour: 21,
+      createdAt: expect.stringMatching(/^\d{4}-/),
+      updatedAt: expect.stringMatching(/^\d{4}-/),
+    }])
+    expect(files[`budget_messages.csv`].split(`\r\n`)[0]).toBe(
+      `﻿groupId,hour,createdAt,updatedAt`,
     )
   })
 })
@@ -831,6 +1046,24 @@ Deno.test("data export: holds no secret, token, hash or key, nor another person'
   })
 })
 
+Deno.test("data export: names each push device as the profile does", async () => {
+  await withSchema(async (sql) => {
+    const { editor } = await team(sql)
+    await sql`
+      INSERT INTO user_push_tokens (user_id, device_id, device_name, endpoint, auth, p256dh)
+      VALUES (${editor}, 'device-1', 'Safari on iPhone', 'https://push.example.invalid/1', 'a', 'k')
+    `
+
+    const files = unzip(await buildDataExport(sql, editor, new Date()))
+    const data = JSON.parse(files[`data.json`]).sections
+
+    expect(data.push_devices.map((row: { deviceName: string }) => row.deviceName))
+      .toEqual([`Safari on iPhone`])
+    expect(files[`push_devices.csv`].split(`\r\n`)[0])
+      .toBe(`﻿deviceId,deviceName,createdAt,removedAt`)
+  })
+})
+
 Deno.test("data export: lists the person's linked Telegram account and when it was linked, not as a sign-in method, and no one else's", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor, owner } = await team(sql)
@@ -879,26 +1112,36 @@ Deno.test("data export: holds the person's weekly digest setting, and no one els
   })
 })
 
-Deno.test("data export: keeps an operator's action on the person but not the operator's address or browser", async () => {
+Deno.test("data export: keeps an operator's or CLI action on the person but not its address or browser", async () => {
   await withSchema(async (sql) => {
     const { editor } = await team(sql)
     await sql`
       INSERT INTO auth_audits (user_id, event_type, identifier, ip, user_agent) VALUES
         (${editor}, 1, 'operator:1', '198.51.100.77', 'OperatorBrowser/1.0'),
-        (${editor}, 1, ${`own@example.com`}, '192.0.2.10', 'MyBrowser/2.0')
+        (${editor}, 2, 'cli:user-role', '203.0.113.88', 'CliTool/1.0'),
+        (${editor}, 3, ${`own@example.com`}, '192.0.2.10', 'MyBrowser/2.0')
     `
 
     const files = unzip(await buildDataExport(sql, editor, new Date()))
     const text = Object.values(files).join(`\n`)
 
-    expect(text).not.toContain(`198.51.100.77`)
-    expect(text).not.toContain(`OperatorBrowser/1.0`)
-    // The person's own sign-in keeps its address and browser, and the operator's row stays.
+    for (
+      const redacted of [`198.51.100.77`, `OperatorBrowser/1.0`, `203.0.113.88`, `CliTool/1.0`]
+    ) {
+      expect(text).not.toContain(redacted)
+    }
+    // The person's own sign-in keeps its address and browser, while operator and CLI rows stay
+    // with both fields blanked.
     const activity = JSON.parse(files[`data.json`]).sections.account_activity
     expect(activity).toContainEqual(
-      expect.objectContaining({ ip: `192.0.2.10`, userAgent: `MyBrowser/2.0` }),
+      expect.objectContaining({ eventType: 1, ip: null, userAgent: null }),
     )
-    expect(activity).toContainEqual(expect.objectContaining({ ip: null, userAgent: null }))
+    expect(activity).toContainEqual(
+      expect.objectContaining({ eventType: 2, ip: null, userAgent: null }),
+    )
+    expect(activity).toContainEqual(
+      expect.objectContaining({ eventType: 3, ip: `192.0.2.10`, userAgent: `MyBrowser/2.0` }),
+    )
   })
 })
 
@@ -1081,5 +1324,229 @@ Deno.test("data export: leaves out an account the person created in a household 
 
     const accounts: { id: string }[] = JSON.parse(files[`data.json`]).sections.finance_accounts
     expect(accounts.map((row) => row.id)).toEqual([kept])
+  })
+})
+
+Deno.test("data export: a retried build after a re-ask stores only the newer file (#1604)", async () => {
+  await withSchema(async (sql) => {
+    const { editor } = await team(sql)
+    const first = await requestDataExport(sql, editor)
+    expect(first.success).toBe(true)
+    // Simulate the first build failing for more than 24 hours so the person may ask again.
+    await sql`
+      UPDATE data_exports SET requested_at = now() - interval '25 hours'
+      WHERE id = ${first.output.id}
+    `
+    const second = await requestDataExport(sql, editor)
+    expect(second.success).toBe(true)
+
+    const { files, stored } = memoryFiles()
+    const job = dataExportBuildJob({ sql, files })
+    // The older job retries before the newer one runs.
+    await job({ aggregateId: first.output.id } as Parameters<typeof job>[0])
+    await job({ aggregateId: second.output.id } as Parameters<typeof job>[0])
+    // And retrying the older one again after the newer one finished still stores nothing.
+    await job({ aggregateId: first.output.id } as Parameters<typeof job>[0])
+
+    expect([...stored.keys()]).toEqual([dataExportKey(second.output.id)])
+    const [firstRow] = await sql<{ readyAt: Date | null }[]>`
+      SELECT ready_at FROM data_exports WHERE id = ${first.output.id}
+    `
+    expect(firstRow.readyAt).toBeNull()
+    const inbox = await sql`SELECT kind FROM notifications WHERE user_id = ${editor}`
+    expect(inbox.length).toBe(1)
+    const mailJobs = await sql<{ aggregateId: string }[]>`
+      SELECT aggregate_id FROM outbox_events WHERE event_kind = ${DATA_EXPORT_MAIL_JOB}
+    `
+    expect(mailJobs.map((row) => row.aggregateId)).toEqual([second.output.id])
+  })
+})
+
+Deno.test("data export: a build superseded while uploading drops its file and marks nothing ready (#1604)", async () => {
+  await withSchema(async (sql) => {
+    const { editor } = await team(sql)
+    const first = await requestDataExport(sql, editor)
+    await sql`
+      UPDATE data_exports SET requested_at = now() - interval '25 hours'
+      WHERE id = ${first.output.id}
+    `
+    const { files, stored } = memoryFiles()
+    let secondId = ``
+    const racingFiles: ServerFiles = {
+      ...files,
+      async put(key, body) {
+        await files.put(key, body)
+        if (!secondId) {
+          const second = await requestDataExport(sql, editor)
+          expect(second.success).toBe(true)
+          secondId = second.output.id
+        }
+      },
+    }
+    const job = dataExportBuildJob({ sql, files: racingFiles })
+    await job({ aggregateId: first.output.id } as Parameters<typeof job>[0])
+
+    expect([...stored.keys()]).toEqual([])
+    const [firstRow] = await sql<{ readyAt: Date | null }[]>`
+      SELECT ready_at FROM data_exports WHERE id = ${first.output.id}
+    `
+    expect(firstRow.readyAt).toBeNull()
+
+    await job({ aggregateId: secondId } as Parameters<typeof job>[0])
+    expect([...stored.keys()]).toEqual([dataExportKey(secondId)])
+  })
+})
+
+Deno.test("data export: deleting an account for good deletes its export ZIP right away (#1604)", async () => {
+  await withSchema(async (sql) => {
+    const { viewer } = await team(sql)
+    const { output } = await requestDataExport(sql, viewer)
+    const { files, stored } = memoryFiles()
+    await dataExportBuildJob({ sql, files })(
+      { aggregateId: output.id } as Parameters<ReturnType<typeof dataExportBuildJob>>[0],
+    )
+    expect(stored.has(dataExportKey(output.id))).toBe(true)
+
+    const deletion = await sql.begin(async (tx) => {
+      await tx`UPDATE users SET deleted_at = now() WHERE id = ${viewer}`
+      return await recordAccountDeletion(tx, viewer)
+    })
+    await sql`
+      UPDATE account_deletions SET delete_after = now() - interval '1 second'
+      WHERE id = ${deletion.id}
+    `
+    expect(await hardDeleteAccount(sql, deletion.id)).toBe(HardDeleteOutcome.Deleted)
+
+    const expireJobs = await sql<{ id: string }[]>`
+      SELECT id FROM outbox_events
+      WHERE event_kind = ${DATA_EXPORT_EXPIRE_JOB} AND aggregate_id = ${output.id}
+        AND processed_at IS NULL
+    `
+    expect(expireJobs.length).toBe(1)
+
+    const processor = createOutboxProcessor(
+      sql,
+      {
+        store: createPostgresAuthStore(sql),
+        sender: null,
+        brand: { webAppUrl: `https://example.test` },
+        log: () => {},
+      },
+      null,
+      null,
+      0,
+      true,
+      null,
+      JOBS,
+      files,
+    )
+    while ((await processor.drainOnce()).claimed > 0) continue
+    expect(stored.has(dataExportKey(output.id))).toBe(false)
+  })
+})
+
+Deno.test("data export: deleting a guest account deletes its export ZIP right away (#1604)", async () => {
+  await withSchema(async (sql) => {
+    const guestId = await sql.begin(async (tx) => {
+      const { userId } = await createGuestIdentity(tx)
+      await tx`
+        INSERT INTO users (id, guest_since) VALUES (${userId}, now())
+      `
+      return userId
+    })
+    const { output } = await requestDataExport(sql, guestId)
+    const { files, stored } = memoryFiles()
+    await dataExportBuildJob({ sql, files })(
+      { aggregateId: output.id } as Parameters<ReturnType<typeof dataExportBuildJob>>[0],
+    )
+    expect(stored.has(dataExportKey(output.id))).toBe(true)
+
+    expect(await sql.begin((tx) => deleteGuest(tx, guestId))).toBe(true)
+
+    const processor = createOutboxProcessor(
+      sql,
+      {
+        store: createPostgresAuthStore(sql),
+        sender: null,
+        brand: { webAppUrl: `https://example.test` },
+        log: () => {},
+      },
+      null,
+      null,
+      0,
+      true,
+      null,
+      JOBS,
+      files,
+    )
+    while ((await processor.drainOnce()).claimed > 0) continue
+    expect(stored.has(dataExportKey(output.id))).toBe(false)
+  })
+})
+
+Deno.test("data export: streams ZIP chunks incrementally and uses putStream when the store supports it (#1604)", async () => {
+  await withSchema(async (sql) => {
+    const { editor } = await team(sql)
+    const { output } = await requestDataExport(sql, editor)
+    let chunkCount = 0
+    const streamedParts: Uint8Array[] = []
+    const streamedBytes = await writeDataExport(
+      sql,
+      editor,
+      new Date(`2026-10-23T10:00:00Z`),
+      (chunk) => {
+        chunkCount++
+        streamedParts.push(chunk.slice())
+      },
+    )
+    expect(chunkCount).toBeGreaterThan(1)
+    const joined = new Uint8Array(streamedBytes)
+    let offset = 0
+    for (const part of streamedParts) {
+      joined.set(part, offset)
+      offset += part.length
+    }
+    expect(Object.keys(unzip(joined))).toContain(`data.json`)
+
+    let putCalled = false
+    let putStreamCalled = false
+    const stored = new Map<string, Uint8Array>()
+    const streamingFiles: ServerFiles = {
+      put: () => {
+        putCalled = true
+        return Promise.resolve()
+      },
+      async putStream(key, write) {
+        putStreamCalled = true
+        const chunks: Uint8Array[] = []
+        let total = 0
+        await write((chunk) => {
+          chunks.push(chunk.slice())
+          total += chunk.length
+          return Promise.resolve()
+        })
+        const out = new Uint8Array(total)
+        let pos = 0
+        for (const chunk of chunks) {
+          out.set(chunk, pos)
+          pos += chunk.length
+        }
+        stored.set(key, out)
+        return total
+      },
+      read: (key) => Promise.resolve(stored.get(key) ?? null),
+      delete: (key) => (stored.delete(key), Promise.resolve()),
+      deleteOlderThan: () => Promise.resolve(0),
+    }
+    await dataExportBuildJob({ sql, files: streamingFiles })(
+      { aggregateId: output.id } as Parameters<ReturnType<typeof dataExportBuildJob>>[0],
+    )
+
+    expect(putStreamCalled).toBe(true)
+    expect(putCalled).toBe(false)
+    const latest = await latestDataExport(sql, editor)
+    expect(latest).toMatchObject({ status: DataExportStatus.Ready })
+    expect(latest!.sizeBytes).toBe(stored.get(dataExportKey(output.id))!.length)
+    expect(Object.keys(unzip(stored.get(dataExportKey(output.id))!))).toContain(`data.json`)
   })
 })

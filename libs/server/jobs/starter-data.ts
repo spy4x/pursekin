@@ -34,7 +34,7 @@ export const WELCOME_NOTE_BODY = [
  * names; only a language the apps offer is kept.
  */
 export async function scheduleStarterData(
-  tx: postgres.Sql,
+  tx: postgres.Sql | postgres.TransactionSql,
   userId: number,
   language: string | null = null,
 ): Promise<void> {

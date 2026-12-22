@@ -102,6 +102,22 @@ async function household(sql: postgres.Sql, name = `Family`) {
           ${date}, 1, ${owner}, ${owner})
       `
     },
+    /** A savings goal, amounts in the currency's smallest unit; `deleted` stores it deleted. */
+    async goal(
+      name: string,
+      currency: string,
+      target: number,
+      saved: number,
+      targetDate: string | null = null,
+      deleted = false,
+    ) {
+      await sql`
+        INSERT INTO goals (id, group_id, name, target_amount, saved_amount, currency, target_date,
+          change_sequence, created_by_user_id, updated_by_user_id, deleted_at)
+        VALUES (${uuidV7()}, ${groupId}, ${name}, ${target}, ${saved}, ${currency}, ${targetDate},
+          1, ${owner}, ${owner}, ${deleted ? new Date() : null})
+      `
+    },
     /** A limit from `month` on; no amount removes it from that month. */
     async limit(categoryId: string, month: string, amount: number | null, currency: string | null) {
       await sql`
@@ -145,6 +161,7 @@ async function sheets(sql: postgres.Sql, h: Household, language = `en`) {
     budgets: read(`budgets.csv`),
     transactions: read(`transactions.csv`),
     transfers: read(`transfers.csv`),
+    goals: read(`goals.csv`),
   }
 }
 
@@ -277,12 +294,21 @@ async function budgetedHousehold(sql: postgres.Sql) {
 Deno.test(`the spreadsheets of a household are in the ZIP under headings in its language`, async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
-    const { names, accounts, categories, budgets } = await sheets(sql, h, `ru`)
+    const { names, accounts, categories, budgets, goals } = await sheets(sql, h, `ru`)
     expect(names).toEqual(expect.arrayContaining([
       `accounts.csv`,
       `budgets.csv`,
       `categories.csv`,
+      `goals.csv`,
     ]))
+    expect(goals[0]).toEqual([
+      `Название`,
+      `Нужная сумма`,
+      `Накоплено`,
+      `Валюта`,
+      `Достичь к`,
+      `Достигнута`,
+    ])
     expect(accounts[0]).toEqual([
       `Название`,
       `Тип`,
@@ -362,6 +388,55 @@ Deno.test(`the accounts spreadsheet guards a name a spreadsheet would run as a f
     await h.account(`=SUM(A1:A9)`, `USD`)
     const { accounts } = await sheets(sql, h)
     expect(accounts[1][0]).toBe(`'=SUM(A1:A9)`)
+  })
+})
+
+Deno.test(`the goals spreadsheet writes each amount exactly, in its currency's decimals, in the goals screen's order`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await h.goal(`Trip`, `JPY`, 150000, 2500, `2027-06-30`)
+    await h.goal(`Car`, `BHD`, 1500, 250)
+    await h.goal(`Bike`, `USD`, 120050, 1)
+    const { goals } = await sheets(sql, h)
+    expect(goals.slice(1)).toEqual([
+      [`Trip`, `150000`, `2500`, `JPY`, `2027-06-30`, `No`],
+      [`Car`, `1.500`, `0.250`, `BHD`, ``, `No`],
+      [`Bike`, `1200.50`, `0.01`, `USD`, ``, `No`],
+    ])
+  })
+})
+
+Deno.test(`the goals spreadsheet leaves out a deleted goal`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await h.goal(`Kept`, `USD`, 1000, 0)
+    await h.goal(`Gone`, `USD`, 1000, 0, null, true)
+    const { goals } = await sheets(sql, h)
+    expect(goals.slice(1).map(([name]) => name)).toEqual([`Kept`])
+  })
+})
+
+Deno.test(`the goals spreadsheet says a goal is reached once saved meets or passes its target`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await h.goal(`Below`, `USD`, 1000, 999)
+    await h.goal(`Exact`, `USD`, 1000, 1000)
+    await h.goal(`Past`, `USD`, 1000, 1001)
+    const { goals } = await sheets(sql, h)
+    expect(goals.slice(1).map((row) => [row[0], row[5]])).toEqual([
+      [`Below`, `No`],
+      [`Exact`, `Yes`],
+      [`Past`, `Yes`],
+    ])
+  })
+})
+
+Deno.test(`the goals spreadsheet guards a name a spreadsheet would run as a formula`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await h.goal(`=SUM(A1:A9)`, `USD`, 1000, 0)
+    const { goals } = await sheets(sql, h)
+    expect(goals[1][0]).toBe(`'=SUM(A1:A9)`)
   })
 })
 
@@ -570,13 +645,16 @@ Deno.test(`the spreadsheets never show another household's rows`, async () => {
     const category = await theirs.category(`Their category`)
     await theirs.limit(category, `2026-01`, 12300, `USD`)
     await theirs.entry(account, category, -500, `USD`, `2026-01-10`)
+    await theirs.goal(`Their goal`, `USD`, 1000, 0)
 
     const ours = await household(sql)
     await ours.account(`Our account`, `USD`)
     await ours.limit(await ours.category(`Our category`), `2026-01`, 50000, `USD`)
+    await ours.goal(`Our goal`, `USD`, 1000, 0)
 
-    const { accounts, categories } = await sheets(sql, ours)
+    const { accounts, categories, goals } = await sheets(sql, ours)
     expect(accounts.slice(1).map(([name]) => name)).toEqual([`Our account`])
+    expect(goals.slice(1).map(([name]) => name)).toEqual([`Our goal`])
     expect(categories.slice(1).map(([name]) => name)).toEqual([`Our category`])
     const rows = await budgetRows(sql, ours.groupId)
     expect(new Set(rows.map(([_month, name]) => name))).toEqual(new Set([`Our category`]))
@@ -620,7 +698,7 @@ Deno.test(`the transactions spreadsheet shows a ¥1,500 expense from a yen accou
     const yen = await h.account(`Yen`, `JPY`)
     const food = await h.category(`Food`)
     const groceries = await h.category(`Groceries`, food)
-    await storedEntry(sql, h, {
+    const id = await storedEntry(sql, h, {
       accountId: yen,
       categoryId: groceries,
       amount: -1500,
@@ -648,6 +726,7 @@ Deno.test(`the transactions spreadsheet shows a ¥1,500 expense from a yen accou
       `JPY`,
       `Unnamed member`,
       ``,
+      id,
     ]])
   })
 })
@@ -684,8 +763,80 @@ Deno.test(`the transactions spreadsheet lists each entry's tags by name, sorted 
       await sql`INSERT INTO transaction_tags (transaction_id, tag_id) VALUES (${tagged}, ${id})`
     }
     const { transactions } = await sheets(sql, h)
-    expect(transactions[0].at(-1)).toBe(`Tags`)
-    expect(transactions.slice(1).map((row) => row.at(-1))).toEqual([`Alps, Trip, work`, ``])
+    expect(transactions[0][16]).toBe(`Tags`)
+    expect(transactions.slice(1).map((row) => row[16])).toEqual([`Alps, Trip, work`, ``])
+  })
+})
+
+Deno.test(`the transactions spreadsheet gives a split entry a row per part under its id, adding up to the entry, and an unsplit entry one row`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await storedRate(sql, `USD`, `2`, `2026-03-01`)
+    const usd = await h.account(`Card`, `USD`)
+    const food = await h.category(`Food`)
+    const groceries = await h.category(`Groceries`, food)
+    const extra = await h.category(`Extra`)
+    const parts = (id: string, rows: [string, number, number][]) =>
+      sql`
+        INSERT INTO transaction_parts (transaction_id, group_id, position, category_id, amount,
+          account_amount)
+        SELECT ${id}, ${h.groupId}, position - 1, category_id, amount, account_amount
+        FROM unnest(
+          ${rows.map(([category]) => category)}::uuid[],
+          ${rows.map(([, amount]) => amount)}::bigint[],
+          ${rows.map(([, , accountAmount]) => accountAmount)}::bigint[]
+        ) WITH ORDINALITY AS part(category_id, amount, account_amount, position)
+      `
+    // 3,000 yen paid from a dollar account as 10.00 USD, which the euro household counts as 5.00.
+    const yen = await storedEntry(sql, h, {
+      accountId: usd,
+      categoryId: groceries,
+      amount: -3000,
+      currency: `JPY`,
+      accountAmount: -1000,
+      date: `2026-03-02`,
+    })
+    await parts(yen, [[groceries, -1500, -333], [extra, -1000, -333], [food, -500, -334]])
+    // 13.30 EUR typed in the main currency, paid from the dollar account as 14.50 USD.
+    const euro = await storedEntry(sql, h, {
+      accountId: usd,
+      categoryId: food,
+      amount: -1330,
+      currency: `EUR`,
+      accountAmount: -1450,
+      date: `2026-03-03`,
+    })
+    await parts(euro, [[food, -1000, -1100], [extra, -330, -350]])
+    const plain = await storedEntry(sql, h, {
+      accountId: usd,
+      categoryId: food,
+      amount: -100,
+      currency: `USD`,
+      accountAmount: -100,
+      date: `2026-03-04`,
+    })
+
+    const { transactions } = await sheets(sql, h)
+
+    expect(transactions[0].at(-1)).toBe(`Entry ID`)
+    const rows = transactions.slice(1)
+    expect(rows.map((row) => row.at(-1))).toEqual([yen, yen, yen, euro, euro, plain])
+    const cell = (row: string[], column: number) => Number(row[column])
+    const column = { amount: 6, base: 8, account: 13 }
+    expect(rows.slice(0, 3).map((row) => [row[3], row[4]])).toEqual([
+      [`Groceries`, `Food`],
+      [`Extra`, ``],
+      [`Food`, ``],
+    ])
+    // Amounts, account amounts and base amounts each add up to the entry's, and the base is
+    // shared by the largest remainder, the tie to the earlier part.
+    expect(rows.slice(0, 3).map((row) => cell(row, column.amount))).toEqual([1500, 1000, 500])
+    expect(rows.slice(0, 3).map((row) => cell(row, column.account))).toEqual([3.33, 3.33, 3.34])
+    expect(rows.slice(0, 3).map((row) => row[column.base])).toEqual([`1.67`, `1.66`, `1.67`])
+    // An entry typed in the main currency shares the base by the parts' own amounts.
+    expect(rows.slice(3, 5).map((row) => cell(row, column.base))).toEqual([10, 3.3])
+    expect(rows.slice(3, 5).map((row) => cell(row, column.account))).toEqual([11, 3.5])
+    expect(rows[5][column.amount]).toBe(`1.00`)
   })
 })
 

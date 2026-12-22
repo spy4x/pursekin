@@ -32,12 +32,13 @@ import { AccountSection, EmailLoading } from "./profile-account.tsx"
 import type { DataExportRowProps } from "./profile-export.tsx"
 import { PushDevicesSection } from "./profile-notifications.tsx"
 import { TelegramLink, type TelegramLinkProps } from "./profile-telegram.tsx"
+import { WeeklyDigestSection, type WeeklyDigestSectionProps } from "./profile-weekly-digest.tsx"
 import { SecuritySection } from "./profile-security.tsx"
 import {
   type Navigate,
+  PROFILE_SECTIONS,
   profilePath,
   type ProfileSectionId,
-  profileSections,
   SCREEN_PATHS,
 } from "./progressive.tsx"
 import { type ProviderProof, providerProofOf } from "./provider-proof.tsx"
@@ -141,6 +142,10 @@ export interface ProfileScreenProps {
   pending: ProfilePending
   enrolment: TotpEnrolment | null
   pushDevices: readonly UserPushTokenPublic[]
+  /** The push device id this browser registered under, which the list marks "This device". */
+  currentPushDevice?: string | null
+  /** This browser holds a push subscription. */
+  pushSubscribed?: boolean
   onSaveProfile?: () => void
   /** Drops what was typed in the name dialog and its errors, when the person closes it. */
   onCancelProfile?: () => void
@@ -195,11 +200,6 @@ export interface ProfileScreenProps {
   devices?: SignedInDevicesProps
   /** The API tokens section's list. Without it the section is empty. */
   apiTokens?: ApiTokensProps
-  /**
-   * Whether the notes example is on; left out, it is. Off, the list has no API tokens section,
-   * since the personal-token API serves the notes only.
-   */
-  notes?: boolean
   /** The region and appearance settings. Without them those sections are empty. */
   preferences?: PreferencesProps
   /**
@@ -228,6 +228,8 @@ export interface ProfileScreenProps {
   onRemovePush: (deviceId: string) => void
   /** Telegram, under Notifications. Without it, or while the bot is off, no row shows. */
   telegram?: TelegramLinkProps
+  /** The weekly digest setting under Notifications; left out, nothing is drawn. */
+  weeklyDigest?: WeeklyDigestSectionProps
   /**
    * The "Delete account" section. Without it the section is empty. `twoFactor` and `navigate`
    * come from this screen's own props.
@@ -302,7 +304,7 @@ export function ProfileScreen(props: ProfileScreenProps): JSX.Element {
     ? props.providerProof
     : providerProofOf(methods?.methods, props.providerProofFresh ?? false, methods?.emailLink)
   const twoFactorOn = user.mfa === UserMFAStatus.CONFIGURED
-  const sections: SettingsSection[] = profileSections(props.notes).map((id) => ({
+  const sections: SettingsSection[] = PROFILE_SECTIONS.map((id) => ({
     id,
     label: t.t(PROFILE_SECTION_TEXT[id].label),
     description: t.t(PROFILE_SECTION_TEXT[id].description),
@@ -461,12 +463,19 @@ function ProfileSection(
           >
             <PushDevicesSection
               devices={props.pushDevices}
+              currentDevice={props.currentPushDevice}
+              subscribed={props.pushSubscribed}
               error={errors.push}
               pending={pending.push}
               onRegister={props.onRegisterPush}
               onRemove={props.onRemovePush}
             />
           </SettingGroup>
+          {props.weeklyDigest && (
+            <SettingGroup title={t.t(`ProfileWeeklyDigest.title`)}>
+              <WeeklyDigestSection {...props.weeklyDigest} />
+            </SettingGroup>
+          )}
           {props.telegram && <TelegramLink {...props.telegram} />}
         </>
       )

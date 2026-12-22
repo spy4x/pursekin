@@ -87,7 +87,8 @@ export function TotalText({ total }: { total: HouseholdTotal }): JSX.Element {
     ? null
     : isolate(formatMoney(total.amount, total.currency, format.locale))
   const leftOut = total.leftOut.reduce((sum, item) => sum + item.accounts, 0)
-  const approximate = total.rateDate !== null || total.coinPriceDate !== null
+  // A total the device kept before holdings counted has neither `priceDate` nor `positionsLeftOut`.
+  const approximate = total.rateDate !== null || total.coinPriceDate !== null || !!total.priceDate
   return (
     <>
       {amount !== null && (
@@ -122,6 +123,11 @@ export function TotalText({ total }: { total: HouseholdTotal }): JSX.Element {
           />
         </p>
       )}
+      {amount !== null && !!total.priceDate && (
+        <p class="text-sm text-muted" data-e2e="accounts-total-prices">
+          {t.t(`AccountsTotal.prices`, { date: format.utc().date(total.priceDate) })}
+        </p>
+      )}
       {total.tooLarge && (
         <p class="text-sm text-muted" data-e2e="accounts-total-too-large">
           {t.t(`AccountsTotal.tooLarge`)}
@@ -134,6 +140,11 @@ export function TotalText({ total }: { total: HouseholdTotal }): JSX.Element {
             currencies: new Intl.ListFormat(t.language, { type: `conjunction` })
               .format(total.leftOut.map((item) => item.currency)),
           })}
+        </p>
+      )}
+      {total.positionsLeftOut > 0 && (
+        <p class="text-sm text-muted" data-e2e="accounts-total-positions-left-out">
+          {t.t(`AccountsTotal.positionsLeftOut`, { count: total.positionsLeftOut })}
         </p>
       )}
     </>
