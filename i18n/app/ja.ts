@@ -266,28 +266,29 @@ export default {
     "メイン通貨を読み込めませんでした。接続を確認して、もう一度お試しください。",
   "GroupAiReview.label": "AIレビュー",
   "GroupAiReview.description":
-    "レビューは{provider}が作成します。{providerStart}が受け取るのは、カテゴリ名、カテゴリ別・月別の合計、上限を超えた予算、繰り返しの支出、収入のうち手元に残した割合です。説明、メモ、支払先、口座名、メンバー名は一切受け取りません。レビューは1回ごとにグループの月間の上限回数に数えられます。",
+    "レビューは{provider}が作成します。{providerStart}が受け取るのは、カテゴリ名、カテゴリ別・月別の合計、上限を超えた予算、定期支出、収入のうちどれだけ手元に残ったかです。説明、摘要、支払先、口座名、メンバー名がレビューに含まれることはありません。レビュー1回ごとに、グループの月間利用枠を1回分使います。また、この機能がオンのときは、あなたのAPIトークンで接続したアプリが、支出の下書きを作るためにショップのページのテキストを{provider}に送ることもできます。",
   "GroupAiReview.on": "オン",
   "GroupAiReview.off": "オフ",
   "GroupAiReview.readOnly": "AIレビューのオン/オフを切り替えられるのは管理者とオーナーだけです。",
-  "GroupAiReview.offline": "AIレビューのオン/オフを切り替えるには接続が必要です。",
+  "GroupAiReview.offline": "AIレビューのオン/オフを切り替えるにはインターネット接続が必要です。",
   "GroupAiReview.failed": "AIレビューの設定を保存できませんでした。もう一度お試しください。",
   "GroupAiReview.changedElsewhereOn":
-    "この画面を開いている間に、別の人がAIレビューをオンにしました。現在はオンです。",
+    "この画面を開いている間に、ほかの人がAIレビューをオンにしました。現在はオンです。",
   "GroupAiReview.changedElsewhereOff":
-    "この画面を開いている間に、別の人がAIレビューをオフにしました。現在はオフです。",
+    "この画面を開いている間に、ほかの人がAIレビューをオフにしました。現在はオフです。",
   "AiReview.providerUnknown": "このサーバーのAIサービス",
   "AiReview.providerUnknownStart": "このサーバーのAIサービス",
   "AiReview.title": "AIレビュー",
-  "AiReview.intro": "{providerStart}がグループの合計を読み、お金が漏れている所を指摘します。",
+  "AiReview.intro":
+    "{providerStart}がグループの合計を読み取り、お金がムダに出ていっているところを指摘します。",
   "AiReview.button": "AIレビューを受ける",
-  "AiReview.note": "レビューは1回ごとにグループの月間の上限回数に数えられます。",
+  "AiReview.note": "レビュー1回ごとに、グループの月間利用枠を1回分使います。",
   "AiReview.loading": "レビュー中…",
   "AiReview.loadingText":
-    "グループのお金をレビューしています。1〜2分かかることがあります。このページを離れても、結果はここで待っています。",
-  "AiReview.findingsTitle": "レビューで見つかったこと",
+    "グループのお金の状況をレビューしています。1〜2分かかることがあります。このページを離れても大丈夫です。結果はここに表示されます。",
+  "AiReview.findingsTitle": "レビューでわかったこと",
   "AiReview.findingsNote":
-    "{provider}が作成しました。各項目の下の数字はあなたの取引から計算したものです。行動する前に確認してください。",
+    "{provider}が作成しました。各項目の下の数字は、あなたの取引から計算したものです。行動に移す前にご確認ください。",
   "AiReview.reviewedAt": "{time}にレビュー",
   "AiReview.again": "新しいレビューを受ける",
   "AiReview.link": "これらの取引を見る<hidden>：{category}、{from}〜{to}</hidden>",
@@ -297,43 +298,43 @@ export default {
   "AiReview.factGrowthBelow":
     "{category}：{month}は{spending}で、直前3か月の平均{average}より{percent}少なくなっています。",
   "AiReview.factOverrunOne":
-    "{category}は{month}に上限を超えました：{limit}のうち{spending}を支出。",
+    "{category}は{month}に上限を超えました：上限{limit}に対して{spending}を支出。",
   "AiReview.factOverrunMany": {
-    "other": "{category}は{count}か月で上限を超えました：",
+    "other": "{category}が上限を超えた月（{count}か月）：",
   },
-  "AiReview.factOverrunMonth": "{month}：{limit}のうち{spending}を支出",
-  "AiReview.factRecurring": "{category}：繰り返しの支出が月{monthly}、年{yearly}です。",
+  "AiReview.factOverrunMonth": "{month}：上限{limit}に対して{spending}を支出",
+  "AiReview.factRecurring": "{category}：定期支出が月{monthly}、年間{yearly}です。",
   "AiReview.factSavingsKept":
-    "直近12か月：収入の{percent}を残しました（収入{income}、支出{spending}）。",
+    "直近12か月：収入の{percent}が手元に残りました（収入{income}、支出{spending}）。",
   "AiReview.factSavingsOver": "直近12か月：収入{income}より{over}多く支出しました。",
-  "AiReview.factSavingsPrevious": "その前の12か月：{percent}を残しました。",
+  "AiReview.factSavingsPrevious": "その前の12か月：収入の{percent}が手元に残りました。",
   "AiReview.factSavingsPreviousOver": "その前の12か月：収入より{over}多く支出しました。",
-  "AiReview.emptyTitle": "指摘することはありません",
+  "AiReview.emptyTitle": "特に指摘はありません",
   "AiReview.emptyText":
-    "レビューは、まるまる1か月分の支出、予算、繰り返しの支出を比べます。取引が数か月分しかないうちは、比べられることがまだ少ししかありません。",
+    "レビューでは、月初から月末までそろった月の支出、予算、定期支出を比べます。取引が数か月分しかないうちは、比べられる材料があまりありません。",
   "AiReview.readyCount": {
     "other": "レビュー完了：{count}件の指摘",
   },
-  "AiReview.readyNone": "レビュー完了：指摘はありません",
-  "AiReview.offline": "レビューを受けるには接続が必要です。",
-  "AiReview.retry": "もう一度試す",
+  "AiReview.readyNone": "レビュー完了：特に指摘はありません",
+  "AiReview.offline": "レビューを受けるにはインターネット接続が必要です。",
+  "AiReview.retry": "再試行",
   "AiReview.openSettings": "グループ設定を開く",
   "AiReview.householdLimitTitle": "このグループは今月のAIレビューをすべて使い切りました",
   "AiReview.householdLimitText": "来月になると新しいレビューを受けられます。",
   "AiReview.serverLimitTitle": "このサーバーは今月のAIレビューをすべて使い切りました",
   "AiReview.serverLimitText":
-    "来月になると新しいレビューを受けられます。このサーバーの管理者は上限を引き上げられます。",
+    "来月になると新しいレビューを受けられます。このサーバーの運営者は上限を引き上げられます。",
   "AiReview.aiOffTitle": "AIレビューはオフになっています",
   "AiReview.aiOffText":
     "待っている間に、誰かがこのグループのAIレビューをオフにしました。何も送信されていません。",
   "AiReview.unavailableTitle": "このサーバーではAIレビューを使えません",
   "AiReview.unavailableText":
-    "何も送信されていません。このサーバーの管理者がAIサービスを外しました。",
+    "何も送信されていません。このサーバーの運営者がAIサービスの設定を削除しました。",
   "AiReview.providerFailedTitle": "{providerStart}からレビューが返ってきませんでした",
   "AiReview.providerFailedText":
     "この試行も今月のレビュー回数に数えられます。数分後にもう一度お試しください。",
   "AiReview.offlineTitle": "オフラインです",
-  "AiReview.failedTitle": "レビューを受けられませんでした",
+  "AiReview.failedTitle": "レビューを取得できませんでした",
   "AiReview.failedText":
     "接続を確認して、もう一度お試しください。レビューが始まっていた場合は、今月のレビュー回数に数えられます。",
   "BillReminder.section": "支払いのリマインダー",

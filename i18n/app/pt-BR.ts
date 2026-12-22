@@ -300,11 +300,11 @@ export default {
     "Não foi possível carregar a moeda principal. Verifique sua conexão e tente de novo.",
   "GroupAiReview.label": "Revisão por IA",
   "GroupAiReview.description":
-    "As revisões são escritas por {provider}. {providerStart} recebe os nomes das suas categorias, os totais por categoria e mês, os orçamentos que passaram do limite, os gastos que se repetem e quanto da sua renda você guardou. Nunca recebe descrições, notas, favorecidos, nomes de contas nem nomes de membros. Cada revisão conta para a cota mensal do grupo.",
+    "{providerStart} escreve as revisões e recebe os nomes das suas categorias, os totais por categoria e mês, os orçamentos que passaram do limite, os gastos que se repetem e quanto da sua receita você guardou. Uma revisão nunca inclui descrições, anotações, favorecidos, nomes de contas nem nomes de membros. Cada revisão conta para a cota mensal do grupo. Com essa opção ativada, um app conectado com o seu token de API também pode enviar para {provider} o texto de uma página de loja, para criar a partir dele um rascunho de gasto.",
   "GroupAiReview.on": "Ativada",
   "GroupAiReview.off": "Desativada",
   "GroupAiReview.readOnly":
-    "Só administradores e o proprietário podem ativar ou desativar a revisão por IA.",
+    "Só os administradores e o dono podem ativar ou desativar a revisão por IA.",
   "GroupAiReview.offline": "Você precisa de conexão para ativar ou desativar a revisão por IA.",
   "GroupAiReview.failed":
     "Não foi possível salvar a configuração da revisão por IA. Tente de novo.",
@@ -321,38 +321,38 @@ export default {
   "AiReview.note": "Cada revisão conta para a cota mensal do grupo.",
   "AiReview.loading": "Revisando…",
   "AiReview.loadingText":
-    "Revisando o dinheiro do grupo. Isso pode levar um ou dois minutos. Você pode sair desta página; o resultado espera aqui.",
+    "Analisando as finanças do grupo. Isso pode levar um ou dois minutos. Você pode sair desta página; o resultado fica esperando aqui.",
   "AiReview.findingsTitle": "O que a revisão encontrou",
   "AiReview.findingsNote":
-    "Escrito por {provider}. Os números abaixo de cada ponto vêm das suas transações. Confira antes de agir.",
-  "AiReview.reviewedAt": "Revisado às {time}",
+    "Texto escrito com {provider}. Os números abaixo de cada ponto vêm dos seus lançamentos. Confira antes de agir.",
+  "AiReview.reviewedAt": "Revisão feita às {time}",
   "AiReview.again": "Pedir uma nova revisão",
-  "AiReview.link": "Ver estas transações<hidden>: {category}, de {from} a {to}</hidden>",
-  "AiReview.linkAll": "Ver estas transações<hidden>: de {from} a {to}</hidden>",
+  "AiReview.link": "Ver estes lançamentos<hidden>: {category}, de {from} a {to}</hidden>",
+  "AiReview.linkAll": "Ver estes lançamentos<hidden>: de {from} a {to}</hidden>",
   "AiReview.factGrowthAbove":
     "{category}: {spending} em {month}, {percent} acima da média de {average} dos 3 meses anteriores.",
   "AiReview.factGrowthBelow":
     "{category}: {spending} em {month}, {percent} abaixo da média de {average} dos 3 meses anteriores.",
   "AiReview.factOverrunOne":
-    "{category} passou do limite em {month}: {spending} gastos de {limit}.",
+    "{category} passou do limite em {month}: gasto de {spending}, limite de {limit}.",
   "AiReview.factOverrunMany": {
     "one": "{category} passou do limite em {count} mês:",
     "many": "{category} passou do limite em {count} meses:",
     "other": "{category} passou do limite em {count} meses:",
   },
-  "AiReview.factOverrunMonth": "{month}: {spending} gastos de {limit}",
+  "AiReview.factOverrunMonth": "{month}: gasto de {spending}, limite de {limit}",
   "AiReview.factRecurring":
-    "{category}: gastos que se repetem de {monthly} por mês, {yearly} por ano.",
+    "{category}: {monthly} por mês em gastos que se repetem, {yearly} por ano.",
   "AiReview.factSavingsKept":
-    "Últimos 12 meses: você guardou {percent} da sua renda ({income} de entrada, {spending} de saída).",
+    "Últimos 12 meses: você guardou {percent} da sua receita ({income} de entrada, {spending} de saída).",
   "AiReview.factSavingsOver":
-    "Últimos 12 meses: você gastou {over} a mais que sua renda de {income}.",
-  "AiReview.factSavingsPrevious": "Os 12 meses anteriores: você guardou {percent}.",
+    "Últimos 12 meses: você gastou {over} a mais do que a sua receita de {income}.",
+  "AiReview.factSavingsPrevious": "12 meses anteriores: você guardou {percent}.",
   "AiReview.factSavingsPreviousOver":
-    "Os 12 meses anteriores: você gastou {over} a mais que sua renda.",
+    "12 meses anteriores: você gastou {over} a mais do que a sua receita.",
   "AiReview.emptyTitle": "Nada a apontar",
   "AiReview.emptyText":
-    "A revisão compara meses completos de gastos, orçamentos e gastos que se repetem. Com transações de poucos meses, ainda há pouco para comparar.",
+    "A revisão compara meses completos de gastos, orçamentos e gastos que se repetem. Com poucos meses de lançamentos, ainda há pouco para comparar.",
   "AiReview.readyCount": {
     "one": "Revisão pronta: {count} ponto",
     "many": "Revisão pronta: {count} pontos",
@@ -369,14 +369,14 @@ export default {
     "Você poderá pedir uma nova revisão no mês que vem. Quem administra este servidor pode aumentar o limite.",
   "AiReview.aiOffTitle": "A revisão por IA está desativada",
   "AiReview.aiOffText":
-    "Alguém a desativou para este grupo enquanto você esperava. Nada foi enviado.",
+    "Alguém desativou a revisão neste grupo enquanto você esperava. Nada foi enviado.",
   "AiReview.unavailableTitle": "Revisões por IA não estão disponíveis neste servidor",
   "AiReview.unavailableText":
     "Nada foi enviado. Quem administra este servidor removeu o serviço de IA.",
-  "AiReview.providerFailedTitle": "{providerStart} não devolveu uma revisão",
+  "AiReview.providerFailedTitle": "{providerStart} não enviou uma revisão",
   "AiReview.providerFailedText":
     "Esta tentativa conta mesmo assim para as revisões deste mês. Tente de novo em alguns minutos.",
-  "AiReview.offlineTitle": "Você está sem conexão",
+  "AiReview.offlineTitle": "Você está offline",
   "AiReview.failedTitle": "Não foi possível obter a revisão",
   "AiReview.failedText":
     "Verifique sua conexão e tente de novo. Se a revisão chegou a começar, ela conta mesmo assim para as revisões deste mês.",

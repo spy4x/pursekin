@@ -301,11 +301,11 @@ export default {
     "Die Hauptwährung konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.",
   "GroupAiReview.label": "KI-Auswertung",
   "GroupAiReview.description":
-    "Die Auswertungen schreibt {provider}. {providerStart} erhält eure Kategorienamen, die Summen je Kategorie und Monat, Budgets über ihrem Limit, wiederkehrende Ausgaben und wie viel von eurem Einkommen übrig blieb. Beschreibungen, Notizen, Zahlungsempfänger, Kontonamen und Namen der Mitglieder erhält er nie. Jede Auswertung zählt zum monatlichen Kontingent der Gruppe.",
+    "Die Auswertungen schreibt {provider}. {providerStart} erhält die Namen deiner Kategorien, die Summen je Kategorie und Monat, überschrittene Budgets, wiederkehrende Ausgaben und wie viel von deinem Einkommen übrig geblieben ist. Eine Auswertung enthält nie Beschreibungen, Vermerke, Empfänger, Kontonamen oder Namen von Mitgliedern. Jede Auswertung zählt zum monatlichen Kontingent der Gruppe. Ist die KI-Auswertung eingeschaltet, kann {provider} außerdem den Text einer Shop-Seite erhalten: Eine App, die mit deinem API-Token verbunden ist, kann ihn senden, um daraus einen Ausgabenentwurf zu erstellen.",
   "GroupAiReview.on": "An",
   "GroupAiReview.off": "Aus",
   "GroupAiReview.readOnly":
-    "Nur Admins und der Eigentümer können die KI-Auswertung ein- oder ausschalten.",
+    "Nur Admins und der Inhaber können die KI-Auswertung ein- oder ausschalten.",
   "GroupAiReview.offline":
     "Du brauchst eine Verbindung, um die KI-Auswertung ein- oder auszuschalten.",
   "GroupAiReview.failed":
@@ -318,22 +318,22 @@ export default {
   "AiReview.providerUnknownStart": "Der KI-Dienst dieses Servers",
   "AiReview.title": "KI-Auswertung",
   "AiReview.intro": "{providerStart} liest die Summen der Gruppe und zeigt, wo Geld versickert.",
-  "AiReview.button": "KI-Auswertung holen",
+  "AiReview.button": "KI-Auswertung starten",
   "AiReview.note": "Jede Auswertung zählt zum monatlichen Kontingent der Gruppe.",
-  "AiReview.loading": "Wird ausgewertet…",
+  "AiReview.loading": "Wird ausgewertet …",
   "AiReview.loadingText":
     "Die Finanzen der Gruppe werden ausgewertet. Das kann ein, zwei Minuten dauern. Du kannst die Seite verlassen; das Ergebnis wartet hier.",
   "AiReview.findingsTitle": "Was die Auswertung gefunden hat",
   "AiReview.findingsNote":
-    "Geschrieben von {provider}. Die Zahlen unter jedem Punkt stammen aus deinen Buchungen. Prüf sie, bevor du etwas änderst.",
+    "Die Texte schreibt {provider}. Die Zahlen unter jedem Punkt stammen aus deinen Buchungen. Prüf sie, bevor du etwas änderst.",
   "AiReview.reviewedAt": "Ausgewertet um {time}",
-  "AiReview.again": "Neue Auswertung holen",
+  "AiReview.again": "Neue Auswertung starten",
   "AiReview.link": "Diese Buchungen ansehen<hidden>: {category}, {from} bis {to}</hidden>",
   "AiReview.linkAll": "Diese Buchungen ansehen<hidden>: {from} bis {to}</hidden>",
   "AiReview.factGrowthAbove":
-    "{category}: {spending} im {month}, {percent} über dem Durchschnitt von {average} der 3 Monate davor.",
+    "{category}: {spending} im {month}, {percent} über dem Durchschnitt der 3 Monate davor ({average}).",
   "AiReview.factGrowthBelow":
-    "{category}: {spending} im {month}, {percent} unter dem Durchschnitt von {average} der 3 Monate davor.",
+    "{category}: {spending} im {month}, {percent} unter dem Durchschnitt der 3 Monate davor ({average}).",
   "AiReview.factOverrunOne":
     "{category} hat im {month} das Limit überschritten: {spending} von {limit} ausgegeben.",
   "AiReview.factOverrunMany": {
@@ -352,22 +352,22 @@ export default {
     "Die 12 Monate davor: Du hast {over} mehr ausgegeben als dein Einkommen.",
   "AiReview.emptyTitle": "Nichts aufgefallen",
   "AiReview.emptyText":
-    "Die Auswertung vergleicht volle Monate mit Ausgaben, Budgets und wiederkehrenden Ausgaben. Mit Buchungen aus nur wenigen Monaten gibt es noch wenig zu vergleichen.",
+    "Die Auswertung vergleicht Ausgaben, Budgets und wiederkehrende Ausgaben über volle Monate. Bei Buchungen aus nur wenigen Monaten gibt es noch nicht viel zu vergleichen.",
   "AiReview.readyCount": {
     "one": "Auswertung fertig: {count} Punkt",
     "other": "Auswertung fertig: {count} Punkte",
   },
   "AiReview.readyNone": "Auswertung fertig: nichts aufgefallen",
-  "AiReview.offline": "Du brauchst eine Verbindung, um eine Auswertung zu holen.",
-  "AiReview.retry": "Noch einmal versuchen",
+  "AiReview.offline": "Du brauchst eine Verbindung, um eine Auswertung zu starten.",
+  "AiReview.retry": "Erneut versuchen",
   "AiReview.openSettings": "Gruppeneinstellungen öffnen",
   "AiReview.householdLimitTitle":
     "Diese Gruppe hat alle KI-Auswertungen für diesen Monat aufgebraucht",
-  "AiReview.householdLimitText": "Nächsten Monat kannst du eine neue Auswertung holen.",
+  "AiReview.householdLimitText": "Nächsten Monat kannst du eine neue Auswertung starten.",
   "AiReview.serverLimitTitle":
     "Dieser Server hat alle KI-Auswertungen für diesen Monat aufgebraucht",
   "AiReview.serverLimitText":
-    "Nächsten Monat kannst du eine neue Auswertung holen. Wer diesen Server betreibt, kann das Limit erhöhen.",
+    "Nächsten Monat kannst du eine neue Auswertung starten. Wer diesen Server betreibt, kann das Limit erhöhen.",
   "AiReview.aiOffTitle": "Die KI-Auswertung ist ausgeschaltet",
   "AiReview.aiOffText":
     "Jemand hat sie für diese Gruppe ausgeschaltet, während du gewartet hast. Es wurde nichts gesendet.",
@@ -378,7 +378,7 @@ export default {
   "AiReview.providerFailedText":
     "Dieser Versuch zählt trotzdem zu den Auswertungen dieses Monats. Versuch es in ein paar Minuten noch einmal.",
   "AiReview.offlineTitle": "Du bist offline",
-  "AiReview.failedTitle": "Die Auswertung konnte nicht geholt werden",
+  "AiReview.failedTitle": "Die Auswertung konnte nicht geladen werden",
   "AiReview.failedText":
     "Prüf deine Verbindung und versuch es noch einmal. Hatte die Auswertung schon begonnen, zählt sie trotzdem zu den Auswertungen dieses Monats.",
   "BillReminder.section": "Zahlungserinnerungen",

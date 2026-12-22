@@ -299,7 +299,7 @@ export default {
     "Couldn't load the main currency. Check your connection and try again.",
   "GroupAiReview.label": "AI review",
   "GroupAiReview.description":
-    "Reviews are written by {provider}. {providerStart} receives your category names, totals per category and month, budgets that went over their limit, repeating expenses, and how much of your income you kept. It never receives descriptions, memos, payees, account names or member names. Each review counts toward the group's monthly allowance.",
+    "Reviews are written by {provider}. {providerStart} receives your category names, totals per category and month, budgets that went over their limit, repeating expenses, and how much of your income you kept. A review never includes descriptions, memos, payees, account names or member names. Each review counts toward the group's monthly allowance. With this on, an app connected with your API token can also send {provider} the text of a shop page, to draft an expense from it.",
   "GroupAiReview.on": "On",
   "GroupAiReview.off": "Off",
   "GroupAiReview.readOnly": "Only admins and the owner can turn the AI review on or off.",

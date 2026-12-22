@@ -305,7 +305,7 @@ export default {
     "No se pudo cargar la moneda principal. Revisa tu conexión e inténtalo de nuevo.",
   "GroupAiReview.label": "Revisión con IA",
   "GroupAiReview.description":
-    "Las revisiones las escribe {provider}. {providerStart} recibe los nombres de tus categorías, los totales por categoría y mes, los presupuestos que superaron su límite, los gastos que se repiten y cuánto de tus ingresos conservaste. Nunca recibe descripciones, notas, beneficiarios, nombres de cuentas ni nombres de miembros. Cada revisión cuenta para el cupo mensual del grupo.",
+    "Las revisiones las escribe {provider}. {providerStart} recibe los nombres de tus categorías, los totales por categoría y mes, los presupuestos que superaron su límite, los gastos que se repiten y cuánto de tus ingresos conservaste. Una revisión nunca incluye descripciones, conceptos, beneficiarios, nombres de cuentas ni nombres de miembros. Cada revisión cuenta para el cupo mensual del grupo. Con esta opción activada, una aplicación conectada con tu token de API también puede hacer que {provider} reciba el texto de una página de una tienda, para crear a partir de él el borrador de un gasto.",
   "GroupAiReview.on": "Activada",
   "GroupAiReview.off": "Desactivada",
   "GroupAiReview.readOnly":
@@ -321,55 +321,56 @@ export default {
   "AiReview.title": "Revisión con IA",
   "AiReview.intro":
     "{providerStart} lee los totales del grupo y señala por dónde se escapa el dinero.",
-  "AiReview.button": "Obtener una revisión con IA",
+  "AiReview.button": "Pedir revisión con IA",
   "AiReview.note": "Cada revisión cuenta para el cupo mensual del grupo.",
   "AiReview.loading": "Revisando…",
   "AiReview.loadingText":
     "Revisando el dinero del grupo. Puede tardar uno o dos minutos. Puedes salir de esta página; el resultado te espera aquí.",
   "AiReview.findingsTitle": "Lo que encontró la revisión",
   "AiReview.findingsNote":
-    "Escrito por {provider}. Las cifras bajo cada punto salen de tus transacciones. Revísalas antes de actuar.",
-  "AiReview.reviewedAt": "Revisado a las {time}",
-  "AiReview.again": "Obtener una revisión nueva",
-  "AiReview.link": "Ver estas transacciones<hidden>: {category}, de {from} a {to}</hidden>",
-  "AiReview.linkAll": "Ver estas transacciones<hidden>: de {from} a {to}</hidden>",
+    "Escrito por {provider}. Las cifras que aparecen bajo cada observación salen de tus movimientos. Compruébalas antes de actuar.",
+  "AiReview.reviewedAt": "Revisada a las {time}",
+  "AiReview.again": "Pedir otra revisión",
+  "AiReview.link": "Ver estos movimientos<hidden>: {category}, de {from} a {to}</hidden>",
+  "AiReview.linkAll": "Ver estos movimientos<hidden>: de {from} a {to}</hidden>",
   "AiReview.factGrowthAbove":
     "{category}: {spending} en {month}, {percent} por encima de su promedio de {average} en los 3 meses anteriores.",
   "AiReview.factGrowthBelow":
     "{category}: {spending} en {month}, {percent} por debajo de su promedio de {average} en los 3 meses anteriores.",
   "AiReview.factOverrunOne":
-    "{category} superó su límite en {month}: {spending} gastados de {limit}.",
+    "{category} superó su límite en {month}: gasto de {spending} con un límite de {limit}.",
   "AiReview.factOverrunMany": {
     "one": "{category} superó su límite en {count} mes:",
     "many": "{category} superó su límite en {count} meses:",
     "other": "{category} superó su límite en {count} meses:",
   },
-  "AiReview.factOverrunMonth": "{month}: {spending} gastados de {limit}",
+  "AiReview.factOverrunMonth": "{month}: gasto de {spending} con un límite de {limit}",
   "AiReview.factRecurring":
-    "{category}: gastos que se repiten de {monthly} al mes, {yearly} al año.",
+    "{category}: {monthly} al mes en gastos que se repiten ({yearly} al año).",
   "AiReview.factSavingsKept":
-    "Últimos 12 meses: conservaste el {percent} de tus ingresos ({income} de entrada, {spending} de salida).",
-  "AiReview.factSavingsOver": "Últimos 12 meses: gastaste {over} más que tus ingresos de {income}.",
+    "Últimos 12 meses: conservaste el {percent} de tus ingresos (ingresos: {income}; gastos: {spending}).",
+  "AiReview.factSavingsOver":
+    "Últimos 12 meses: gastaste {over} más de lo que ingresaste ({income}).",
   "AiReview.factSavingsPrevious": "Los 12 meses anteriores: conservaste el {percent}.",
   "AiReview.factSavingsPreviousOver":
-    "Los 12 meses anteriores: gastaste {over} más que tus ingresos.",
+    "Los 12 meses anteriores: gastaste {over} más de lo que ingresaste.",
   "AiReview.emptyTitle": "Nada que señalar",
   "AiReview.emptyText":
-    "La revisión compara meses completos de gastos, presupuestos y gastos que se repiten. Con transacciones de solo unos pocos meses, todavía hay poco que comparar.",
+    "La revisión compara meses completos de gastos, presupuestos y gastos que se repiten. Con solo unos pocos meses de movimientos, todavía hay poco que comparar.",
   "AiReview.readyCount": {
-    "one": "Revisión lista: {count} punto",
-    "many": "Revisión lista: {count} puntos",
-    "other": "Revisión lista: {count} puntos",
+    "one": "Revisión lista: {count} observación",
+    "many": "Revisión lista: {count} observaciones",
+    "other": "Revisión lista: {count} observaciones",
   },
   "AiReview.readyNone": "Revisión lista: nada que señalar",
-  "AiReview.offline": "Necesitas conexión para obtener una revisión.",
-  "AiReview.retry": "Intentar de nuevo",
+  "AiReview.offline": "Necesitas conexión para pedir una revisión.",
+  "AiReview.retry": "Reintentar",
   "AiReview.openSettings": "Abrir los ajustes del grupo",
   "AiReview.householdLimitTitle": "Este grupo ya usó todas sus revisiones con IA de este mes",
-  "AiReview.householdLimitText": "Podrás obtener una revisión nueva el mes que viene.",
+  "AiReview.householdLimitText": "Podrás pedir otra revisión el mes que viene.",
   "AiReview.serverLimitTitle": "Este servidor ya usó todas sus revisiones con IA de este mes",
   "AiReview.serverLimitText":
-    "Podrás obtener una revisión nueva el mes que viene. Quien administra este servidor puede subir el límite.",
+    "Podrás pedir otra revisión el mes que viene. Quien administra este servidor puede subir el límite.",
   "AiReview.aiOffTitle": "La revisión con IA está desactivada",
   "AiReview.aiOffText":
     "Alguien la desactivó para este grupo mientras esperabas. No se envió nada.",
