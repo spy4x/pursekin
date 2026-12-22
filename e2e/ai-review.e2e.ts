@@ -1,10 +1,10 @@
 /**
  * The household's AI review: its switch in the group's settings and the section at the end of the
- * overview. The server asks the fake AI provider of `deno task e2e:local`. The app asks over its
- * socket, so the specs count, hold and answer the requests there.
+ * overview. The server asks the fake AI provider of `deno task e2e:local`. The app asks over HTTP,
+ * so the specs count, hold and answer the requests there.
  */
 import { AxeBuilder } from "@axe-core/playwright"
-import { type APIRequestContext, type Page } from "@playwright/test"
+import { type APIRequestContext, type Page, type Route } from "@playwright/test"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -15,38 +15,25 @@ const apiBase = "http://app.localhost"
 const headers = { origin: apiBase, "sec-fetch-site": "same-origin" }
 const password = "Passw0rd!"
 
-/** The socket's frame of a review request, as far as these specs read it. */
-interface Frame {
-  id: string
-  name?: string
-}
-
-/** How a held or faked request is answered: a frame to the page, or the frame on to the server. */
-type Answer = (frame: Frame, page: (frame: object) => void, server: () => void) => void
+/** How a held or faked request is answered. */
+type Answer = (route: Route) => void | Promise<void>
 
 /**
- * Watches the review requests `page` sends, over the socket or over HTTP. `answer` takes the next
- * ones over; unset, they go to the server. Must run before the page opens its socket.
+ * Watches the review requests `page` sends. `answer` takes the next ones over; unset, they go to
+ * the server. A socket frame naming the review counts too, so a second transport is caught. Must
+ * run before the page opens its socket.
  */
 async function reviewRequests(page: Page) {
   const requests: { sent: number; answer?: Answer } = { sent: 0 }
-  page.on("request", (request) => {
-    if (request.url().includes("/api/call/insights.review")) requests.sent++
+  await page.route("**/api/call/insights.review", (route) => {
+    requests.sent++
+    return requests.answer ? requests.answer(route) : route.continue()
   })
-  await page.routeWebSocket(/\/api\/ws$/, (route) => {
-    const server = route.connectToServer()
-    route.onMessage((message) => {
-      const frame = JSON.parse(String(message)) as Frame
-      if (frame.name !== "insights.review") return server.send(message)
-      requests.sent++
-      if (!requests.answer) return server.send(message)
-      requests.answer(
-        frame,
-        (reply) => route.send(JSON.stringify(reply)),
-        () => server.send(message),
-      )
-    })
-  })
+  page.on("websocket", (socket) =>
+    socket.on("framesent", ({ payload }) => {
+      const frame = JSON.parse(String(payload)) as { name?: string }
+      if (frame.name === "insights.review") requests.sent++
+    }))
   return requests
 }
 
@@ -132,7 +119,9 @@ test.describe("the AI review", () => {
       expect(requests.sent).toBe(0)
 
       let release = () => {}
-      requests.answer = (_frame, _page, server) => release = server
+      requests.answer = (route) => {
+        release = () => void route.continue()
+      }
       const button = section.locator("[data-e2e=ai-review-request]")
       const focused = () => button.evaluate((element) => element === document.activeElement)
       for (let tab = 0; tab < 100 && !(await focused()); tab++) await page.keyboard.press("Tab")
@@ -143,6 +132,7 @@ test.describe("the AI review", () => {
       await expect(button).toBeFocused()
       // A second press while the first is out would spend a second review.
       await page.keyboard.press("Enter")
+      await expect.poll(() => requests.sent).toBe(1)
       release()
       requests.answer = undefined
       await expect(section.locator("[data-e2e=ai-review-found]")).toBeFocused()
@@ -225,13 +215,10 @@ test.describe("the AI review", () => {
         ["SERVER_LIMIT", "This server has used all its AI reviews for this month"],
       ]
       for (const [code, title] of caps) {
-        requests.answer = (frame, reply) =>
-          reply({
-            kind: "server.error",
-            requestId: frame.id,
-            code: "forbidden",
-            message: "Refused",
-            details: { code },
+        requests.answer = (route) =>
+          route.fulfill({
+            status: 403,
+            json: { error: { code: "forbidden", message: "Refused", details: { code } } },
           })
         await open(page, "/overview")
         await button.click()
@@ -239,6 +226,20 @@ test.describe("the AI review", () => {
         await expect(section.locator("[data-e2e=ai-review-retry]")).toHaveCount(0)
       }
       expect(requests.sent).toBe(3)
+
+      // The connection drops mid-review: the review may have started, so it is not sent again.
+      requests.sent = 0
+      let drop = () => {}
+      requests.answer = (route) => {
+        drop = () => void route.abort("connectionreset")
+      }
+      await open(page, "/overview")
+      await button.click()
+      await expect.poll(() => requests.sent).toBe(1)
+      drop()
+      await expect(failure).toContainText("Couldn't get the review")
+      await page.waitForTimeout(5_000)
+      expect(requests.sent).toBe(1)
     } finally {
       await cleanup(request, email)
     }
