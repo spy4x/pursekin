@@ -250,6 +250,20 @@ describe(`what a rule's entries point at`, () => {
       ),
     ).toBeUndefined()
   })
+
+  it(`refuses another currency without an account amount only when nothing may be converted`, () => {
+    const euros = { ...fields, currency: `EUR`, accountAmount: null }
+    expect(refusalOf(() => assertRuleReferences({ ...euros, convert: false }, found)))
+      .toEqual({ code: `INVALID_REQUEST`, fields: { accountAmount: { code: `required` } } })
+    for (
+      const accepted of [
+        { ...euros, convert: true },
+        euros,
+        { ...euros, accountAmount: 1100, convert: false },
+        { ...fields, accountAmount: null, convert: false },
+      ]
+    ) expect(refusalOf(() => assertRuleReferences(accepted, found))).toBeUndefined()
+  })
 })
 
 describe(`skipping a date`, () => {
