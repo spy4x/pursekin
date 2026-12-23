@@ -202,7 +202,7 @@ does not match `deno.jsonc` fails the pipeline instead of being rewritten.
 A cron run on `main` every night runs all three workflows: `install`, `audit`, `check`, `secrets`, the stack's steps
 (`integration`, `backup-restore`, `alert-rules`, `runtimes`), in `ci-browser.yml` `browser` and
 the full `lighthouse` run, and after that `e2e-full.yml`'s four shards. It skips the images, which the push to `main` built, and `e2e-smoke`, whose specs
-`e2e-full` runs too. The slow steps, `e2e-full` (about an hour of tests on a quiet night, split over the four
+`e2e-full` runs too. The slow steps, `e2e-full` (about 46 minutes of tests on a quiet night, split over the four
 shards) and the full Lighthouse run (about 15), run here rather than on each push to `main` for two reasons: the repository cancels a
 running push or pull-request pipeline when a newer one starts, but never a cron one, so the run
 finishes; and a merge, and a deploy that waits for `ci.yml`, no longer waits about 55 minutes. A red
