@@ -1,4 +1,5 @@
 /** The fake `chrome` and server the popup's tests run against. */
+import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
 import { CategoryKind } from "@domain/categories"
 import type { Kept } from "../browser.ts"
 
@@ -34,6 +35,8 @@ export function fakes(
     refuse?: string
     /** Refuses each save with this status and reason. */
     refuseSave?: [number, string]
+    /** What the page's draft says besides {@link DRAFT}, such as its repeat. */
+    draft?: Partial<PurchaseDraft>
     wait?: { path: string; until: Promise<void> }
   } = {},
 ) {
@@ -79,7 +82,9 @@ export function fakes(
         if (server.ai) return refusal(403, server.ai)
         return json(200, { status: "refused", failure: { code: "empty-text" } })
       }
-      if (path === "/clips/read") return json(200, { status: "read", draft: DRAFT })
+      if (path === "/clips/read") {
+        return json(200, { status: "read", draft: { ...DRAFT, ...server.draft } })
+      }
       if (path === "/accounts") {
         if (server.refuse === "TOKEN_SCOPE") return json(200, { accounts: [] })
         return json(200, {
@@ -88,16 +93,18 @@ export function fakes(
       }
       if (path === "/categories") {
         return json(200, {
-          categories: [{
-            id: "food",
-            name: "Food",
+          categories: [["food", "Food"], ["home", "Home"]].map(([id, name]) => ({
+            id,
+            name,
             kind: CategoryKind.EXPENSE,
             parentId: null,
             archivedAt: null,
-          }],
+          })),
         })
       }
-      if (path === "/entries" && server.refuseSave) return refusal(...server.refuseSave)
+      const saving = path === "/entries" || path === "/recurring-rules"
+      if (saving && server.refuseSave) return refusal(...server.refuseSave)
+      if (path === "/recurring-rules") return json(201, { rule: { id: body?.id } })
       if (path === "/entries") return json(201, { transaction: { id: body?.id } })
       return refusal(404, "NOT_FOUND")
     },

@@ -259,6 +259,8 @@ function Editor(props: Shown): JSX.Element {
     [errors.accountAmount, "transaction-account-amount"],
     [errors.account, "transaction-account"],
     [errors.category, "transaction-category"],
+    [errors.parts, "transaction-parts-error"],
+    [errors.date, "transaction-date"],
     [errors.memo, "transaction-memo"],
   ] as const).filter(([error]) => error).map(([, id]) => id)
   const before = useRef<readonly string[]>([])

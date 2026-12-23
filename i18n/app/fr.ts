@@ -4280,8 +4280,17 @@ export default {
   "Clipper.nothingNotice": "Aucun achat trouvé sur cette page. Saisissez-le vous-même.",
   "Clipper.readFailed": "Impossible de lire cette page. Saisissez l’achat vous-même.",
   "Clipper.pageBlocked": "Cette page ne peut pas être lue. Saisissez l’achat vous-même.",
+  "Clipper.repeatWeek": "Répéter chaque semaine",
+  "Clipper.repeatMonth": "Répéter chaque mois",
+  "Clipper.repeatYear": "Répéter chaque année",
+  "Clipper.repeatHint": "{repeat}, à partir du {date}.",
+  "Clipper.repeatPast": "Les opérations depuis cette date sont aussi ajoutées.",
+  "Clipper.repeatSplit":
+    "Une opération récurrente ne peut pas être répartie. Supprimez la répartition ou désactivez la répétition.",
   "Clipper.savedTitle": "Enregistré",
   "Clipper.saved": "L’opération a été ajoutée à votre foyer.",
+  "Clipper.savedRepeat":
+    "L’opération récurrente a été ajoutée à votre foyer. Ses opérations apparaissent à leurs dates.",
   "Clipper.open": "Ouvrir dans Pursekin",
   "Clipper.connectedTo": "Connecté à {host}",
   "Clipper.disconnect": "Se déconnecter",

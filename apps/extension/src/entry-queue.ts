@@ -15,14 +15,26 @@ import {
   type SendFailure,
 } from "@spy4x/realtime/outbox"
 import { createIndexedDbOutboxStore } from "@spy4x/realtime/outbox-indexeddb"
+import type { PurchaseRepeat } from "@spy4x/bank-statements/purchase"
 import { type ErrorAnswer, fieldMessage, known, type Message } from "@ui/message.ts"
 import type { TransactionEditorValue } from "@ui/transaction-editor-screen.tsx"
-import { ApiFailure, type Connection, type EntryFields, tokenApi } from "./api.ts"
+import { ApiFailure, type Connection, type EntryFields, type RuleFields, tokenApi } from "./api.ts"
 
-/** What a queued draft holds: what is sent, and the form's value, so it can be opened again. */
+/** The page's repeat, and whether the person left it on. */
+export interface DraftRepeat {
+  every: PurchaseRepeat
+  on: boolean
+}
+
+/**
+ * What a queued draft holds: what is sent, an entry or a repeating one, and the form's value and
+ * its repeat switch, so it can be opened again.
+ */
 export interface DraftPayload {
-  fields: EntryFields
+  fields: EntryFields | RuleFields
   value: TransactionEditorValue
+  /** Absent when the page named no repeat, and on a draft kept before the switch existed. */
+  repeat?: DraftRepeat
 }
 
 /** The server's side of an entry, which the Clipper never reads back. */
@@ -136,7 +148,10 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
     canSend: ports.canSend ?? (() => navigator.onLine !== false),
     async send({ entityId, payload }, key) {
       try {
-        await api.addEntry(entityId, payload.fields, key)
+        const { fields } = payload
+        await (`rrule` in fields
+          ? api.addRule(entityId, fields, key)
+          : api.addEntry(entityId, fields, key))
         blocked = null
       } catch (error) {
         if (!(error instanceof ApiFailure)) throw error

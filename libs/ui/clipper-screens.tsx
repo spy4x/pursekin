@@ -13,11 +13,15 @@ import { Modal } from "@spy4x/preact-ui/modal"
 import { Notice } from "@spy4x/preact-ui/notice"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { PasswordInput } from "@spy4x/preact-ui/password-input"
+import { ToggleField } from "@spy4x/preact-ui/toggle-field"
 import { formatMoney } from "@spy4x/platform/universal/money-core"
+import { dayLabel } from "@spy4x/time/locale"
+import { RruleFreq } from "@spy4x/time/rrule"
 import { amountDecimals } from "@domain/money"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"
 import { ScreenForm } from "./progressive.tsx"
+import { previewDates, type RecurringEditorValue, repeatSentence } from "./recurring-parts.tsx"
 
 /** What the connect form's fields hold, as typed. */
 export interface ClipperConnectValue {
@@ -164,20 +168,65 @@ export function ClipperProblemScreen(props: ClipperProblemScreenProps): JSX.Elem
   )
 }
 
+export interface ClipperRepeatProps {
+  /** The repeating entry a save would add while the switch is on. */
+  value: RecurringEditorValue
+  on: boolean
+  onChange: (on: boolean) => void
+  /** Today's date on this device, `YYYY-MM-DD`. */
+  today: string
+}
+
+/**
+ * The switch that saves a subscription as a repeating entry instead of one entry. While on, it says
+ * how the entry repeats and from which date, and that past dates are added too.
+ */
+export function ClipperRepeat({ value, on, onChange, today }: ClipperRepeatProps): JSX.Element {
+  const t = useAppText()
+  const { locale } = useFormat()
+  const [first] = on ? previewDates(value, 1) : []
+  const hint = first && [
+    t.t(`Clipper.repeatHint`, {
+      repeat: repeatSentence(value, t)!,
+      date: dayLabel(first, locale),
+    }),
+    ...(first < today ? [t.t(`Clipper.repeatPast`)] : []),
+  ].join(` `)
+  return (
+    <div data-e2e="clipper-repeat">
+      <ToggleField
+        id="clipper-repeat"
+        label={value.freq === RruleFreq.Weekly
+          ? t.t(`Clipper.repeatWeek`)
+          : value.freq === RruleFreq.Yearly
+          ? t.t(`Clipper.repeatYear`)
+          : t.t(`Clipper.repeatMonth`)}
+        value={on}
+        onChange={onChange}
+        description={hint}
+      />
+    </div>
+  )
+}
+
 export interface ClipperSavedScreenProps {
-  /** The household's entries in the app, opened in a tab of its own: the popup cannot show it. */
+  /** Where the app shows it, opened in a tab of its own: the popup cannot show it. */
   href: string
+  /** A repeating entry was added, not one entry. */
+  repeats: boolean
   footer: ComponentChildren
 }
 
-/** The entry was added: says so, and opens it in the app. */
+/** The entry, or the repeating one, was added: says so, and opens it in the app. */
 export function ClipperSavedScreen(props: ClipperSavedScreenProps): JSX.Element {
   const t = useAppText()
   return (
     <Stack gap="lg">
       <PageHeader title={t.t(`Clipper.savedTitle`)} />
       <div data-e2e="clipper-saved">
-        <Notice tone="success" live>{t.t(`Clipper.saved`)}</Notice>
+        <Notice tone="success" live>
+          {props.repeats ? t.t(`Clipper.savedRepeat`) : t.t(`Clipper.saved`)}
+        </Notice>
       </div>
       <Button href={props.href} target="_blank" class={ACTION} data-e2e="clipper-open">
         {t.t(`Clipper.open`)}

@@ -2,10 +2,10 @@
 
 A personal API token lets a script or another service work with one of your groups without your
 password. In Pursekin it reads your household's accounts, categories, entries and transfers, and it
-creates entries and transfers. It also lists, reads, creates, updates and deletes tags, reads the
-household's details, members, activity and changes or exports it, and reads a purchase from a page's
-text with the server's AI provider. An AI assistant can use the same token through the MCP endpoint:
-[Connect an AI assistant](mcp.md).
+creates entries, transfers and repeating entries. It also lists, reads, creates, updates and deletes
+tags, reads the household's details, members, activity and changes or exports it, and reads a
+purchase from a page's text with the server's AI provider. An AI assistant can use the same token
+through the MCP endpoint: [Connect an AI assistant](mcp.md).
 
 ## Quick start
 
@@ -64,8 +64,8 @@ The answer is every account of the group, each with its balance in its own curre
 
 - **One group.** A token works in the group you made it for and nowhere else.
 - **Access.** _Read only_ can list and read, and read or export the household. _Read and write_ can
-  also create entries and transfers, change tags and read a purchase from a page. No token can
-  change the household itself, its members or its invitations.
+  also create entries, transfers and repeating entries, change tags and read a purchase from a page.
+  No token can change the household itself, its members or its invitations.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
   group allows. A viewer's token cannot create anything, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
@@ -96,12 +96,12 @@ Then create a new token. The app lists only tokens that still work.
 - **Address:** `https://app.example.com/api/v1`, the same host as the app.
 - **Token:** the header `Authorization: Bearer <your-token>`. A token starts with `tpl_`.
 - **Format:** JSON in and out. Send `Content-Type: application/json` with a body.
-- **Ids:** groups, accounts, categories, entries and transfers have UUIDs. A person's
-  id, such as `createdByUserId`, is a number.
+- **Ids:** groups, accounts, categories, entries, transfers and repeating entries have UUIDs. A
+  person's id, such as `createdByUserId`, is a number.
 - **Amounts:** an integer in the currency's smallest unit, never a decimal: 500 JPY is `500`,
   12.50 USD is `1250`. Each balance is in its account's own currency, never converted, and no route
-  answers an exchange rate. An entry or transfer between two currencies therefore needs both
-  amounts from you: the server never converts one for a token.
+  answers an exchange rate. An entry, a repeating entry or a transfer between two currencies
+  therefore needs both amounts from you: the server never converts one when a token creates it.
 - **Dates:** a calendar date is `YYYY-MM-DD`, the day in the household's time zone.
 
 ## List accounts
@@ -308,6 +308,47 @@ curl -X POST \
 ```
 
 **Retrying is safe**: the same create again answers `200` with the entry that
+exists, as long as nobody has changed it since, and an `Idempotency-Key` header returns the first
+answer.
+
+## Create a repeating entry
+
+`POST /api/v1/groups/{groupId}/recurring-rules`, with a _Read and write_ token.
+
+A repeating entry is a rule: Pursekin adds an entry on each of its dates. The create itself adds no
+entry. A `startDate` in the past is taken, and the entries since that date are then added too.
+
+The body:
+
+- `id`: the new rule's id, a UUID version 7 that you make.
+- `accountId`, `categoryId`, `kind`, `amount`, `currency` and `memo`: what each entry gets, as in
+  [Create an entry](#create-an-entry).
+- `accountAmount`: what each entry moves in the account, in its currency, above zero. Required when
+  `currency` is not the account's; left out when it is. If someone later changes the account's
+  currency in the app, a rule without it has its later entries converted at the day's rate.
+- `rrule`: how it repeats, an iCalendar `RRULE` of up to 200 characters. `FREQ` is `DAILY`,
+  `WEEKLY`, `MONTHLY` or `YEARLY`, and `INTERVAL` 1 to 99. Weekly names its weekdays, such as
+  `BYDAY=MO,TH`. Monthly names its days, 1 to 28, or -1 for the last day of the month, such as
+  `BYMONTHDAY=5`. Daily and yearly take neither: yearly repeats on the start date's day.
+  `WKST=MO` is taken and changes nothing. No other part is taken, `COUNT` and `UNTIL` included.
+- `startDate`: the first day an entry may fall on, `YYYY-MM-DD`. A yearly repeat cannot start on
+  29 February.
+- `endDate` or `count`: optional, the last day an entry may fall on, or how many entries it makes,
+  1 to 1000; not both. Left out, it has no end.
+
+A repeating entry has no `parts` and no `tagIds`.
+
+Answers `201` with `{ "rule": {...} }`.
+
+```sh
+curl -X POST \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"<new-uuid-v7>","accountId":"<account-id>","categoryId":"<category-id>","kind":1,"amount":1599,"currency":"USD","memo":"Music","rrule":"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=5","startDate":"2026-11-05"}' \
+  "https://app.example.com/api/v1/groups/<group-id>/recurring-rules"
+```
+
+**Retrying is safe**, as for an entry: the same create again answers `200` with the rule that
 exists, as long as nobody has changed it since, and an `Idempotency-Key` header returns the first
 answer.
 
@@ -749,14 +790,15 @@ failed field's path with its code and rule.
 
 - **400** `INVALID_REQUEST`: Something in the request is missing or malformed. Check the ids in the
   path, `limit`, `after`, `format`, the entry filters and dates, and the JSON body and its lengths
-  against this page. An entry or transfer between two currencies without its second amount is
-  refused here too (`fields.accountAmount` or `fields.receivedAmount`, code `required`). A split
-  that does not fit is refused here too, with `fields.parts.code` set to `partsCount` (not 2 to 20
-  parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category twice), `partsSum` (the
-  amounts do not add up to the entry's `amount`) or `partsCategory` (the first part is not the
-  entry's `categoryId`). A purchase read's `text` that is missing, not a string or over 50 000
-  characters is refused here too, before anything else is checked, and so is any body over 64 KiB
-  (its message then says the body must be JSON).
+  against this page. An entry, repeating entry or transfer between two currencies without its second
+  amount is refused here too (`fields.accountAmount` or `fields.receivedAmount`, code `required`). A
+  split that does not fit is refused here too, with `fields.parts.code` set to `partsCount` (not 2
+  to 20 parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category twice), `partsSum`
+  (the amounts do not add up to the entry's `amount`) or `partsCategory` (the first part is not the
+  entry's `categoryId`). A repeat that does not fit names `fields.rrule`, `fields.startDate`,
+  `fields.endDate` or `fields.count`. A purchase read's `text` that is missing, not a string or over
+  50 000 characters is refused here too, before anything else is checked, and so is any body over
+  64 KiB (its message then says the body must be JSON).
 - **400** `CATEGORY_KIND_MISMATCH`: The entry's `kind` differs from its category's: an expense
   needs an expense category. For a part's category, `fields.parts.code` is `kindMismatch`.
 - **400** `TRANSFER_SAME_ACCOUNT`: A transfer's two accounts are the same one.
@@ -804,9 +846,11 @@ Every error carries a `requestId`. Quote it when you ask for help.
 
 - Entries can be listed, read and created through the API, but not updated or deleted yet.
 - Transfers can be listed, read and created through the API, but not updated or deleted yet.
+- Repeating entries can only be created through the API: listing, reading, updating and deleting
+  them is for the app.
 - Accounts and categories are read only.
-- The MCP endpoint has no tools for accounts, categories, entries, transfers or the purchase read
-  yet.
+- The MCP endpoint has no tools for accounts, categories, entries, transfers, repeating entries or
+  the purchase read yet.
 - A group's details, members and invitations cannot be changed through the API.
 - There is no OpenAPI file.
 - A token cannot be edited after it is created: revoke it and create a new one.

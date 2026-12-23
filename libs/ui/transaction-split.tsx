@@ -203,7 +203,12 @@ export function SplitParts(props: {
           ? t.t(`TransactionEditor.partsOver`, { amount: split.money(-left) })
           : t.t(`TransactionEditor.partsLeft`, { amount: split.money(left) })}
       </p>
-      <ErrorState message={messageText(t, props.error)} />
+      {props.error && (
+        // Focused after a refused save, so the reason and the split's buttons are in view.
+        <div id="transaction-parts-error" tabIndex={-1}>
+          <ErrorState message={messageText(t, props.error)} />
+        </div>
+      )}
       <div class="flex flex-wrap gap-2">
         {value.parts.length < TRANSACTION_PARTS_MAX && (
           <Button variant="outline" data-e2e="transaction-part-add" onClick={split.add}>

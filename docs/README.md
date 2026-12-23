@@ -109,8 +109,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Writing the docs](writing-docs.md): how a guide here is written and published.
 - [API errors](api-errors.md): the one error body every API answer that is not a success has.
 - [API reference](token-api.md): personal API tokens and what they reach: accounts, categories,
-  entries and transfers, and the group and its tags, and the purchase read from a page (notes when
-  on).
+  entries, transfers and repeating entries, the group and its tags, and the purchase read from a page
+  (notes when on).
 - [The Clipper](extension.md): the Chrome extension that saves an online purchase in one click: how
   to build and load it, and what it sends.
 - [Connect an AI assistant](mcp.md): the MCP endpoint, whose tools are notes tools today (Pursekin's

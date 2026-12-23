@@ -4147,8 +4147,17 @@ export default {
   "Clipper.nothingNotice": "Nenhuma compra encontrada nesta página. Digite-a você mesmo.",
   "Clipper.readFailed": "Não foi possível ler esta página. Digite a compra você mesmo.",
   "Clipper.pageBlocked": "Esta página não pode ser lida. Digite a compra você mesmo.",
+  "Clipper.repeatWeek": "Repetir toda semana",
+  "Clipper.repeatMonth": "Repetir todo mês",
+  "Clipper.repeatYear": "Repetir todo ano",
+  "Clipper.repeatHint": "{repeat}, a partir de {date}.",
+  "Clipper.repeatPast": "Os lançamentos desde essa data também são adicionados.",
+  "Clipper.repeatSplit":
+    "Um lançamento recorrente não pode ser dividido. Remova a divisão ou desative a repetição.",
   "Clipper.savedTitle": "Salvo",
   "Clipper.saved": "O lançamento foi adicionado à sua família.",
+  "Clipper.savedRepeat":
+    "O lançamento recorrente foi adicionado à sua família. Os lançamentos dele aparecem nas suas datas.",
   "Clipper.open": "Abrir no Pursekin",
   "Clipper.connectedTo": "Conectado a {host}",
   "Clipper.disconnect": "Desconectar",

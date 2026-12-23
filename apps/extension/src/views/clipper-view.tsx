@@ -27,6 +27,7 @@ import {
   ClipperLeaveDialog,
   ClipperProblemScreen,
   type ClipperRefusedDraft,
+  ClipperRepeat,
   ClipperSavedScreen,
   ClipperSummary,
 } from "@ui/clipper-screens.tsx"
@@ -46,11 +47,13 @@ import {
   type EntryLists,
   entryReferences,
   NO_ENTRY_ERRORS,
+  repeatValue,
 } from "../entry-form.ts"
 import {
   CONNECTION_REFUSALS,
   createEntryQueue,
   type Draft,
+  type DraftRepeat,
   type EntryQueue,
   type QueuePorts,
   refusalOf,
@@ -61,8 +64,9 @@ type Phase =
   | { at: `connect` }
   | { at: `problem`; message: Message; retry: boolean }
   | { at: `entry`; lists: EntryLists; notice: Message | null }
-  | { at: `kept`; id: string }
-  | { at: `saved` }
+  /** `repeats`: a repeating entry was saved, not one entry. */
+  | { at: `kept`; id: string; repeats: boolean }
+  | { at: `saved`; repeats: boolean }
 
 const BLANK_CONNECT = { server: DEFAULT_SERVER, token: ``, group: `` }
 const NO_CONNECT_ERRORS: ClipperConnectErrors = {
@@ -149,6 +153,8 @@ function listed(draft: Draft): ClipperRefusedDraft {
   }
 }
 
+const today = () => todayInTz(deviceFormat().timeZone)
+
 /** Sends what waits; storage that fails shows on the next Save. */
 function send(queue: EntryQueue): void {
   queue.flush().catch((error) => console.error(`Clipper: the waiting drafts were not sent`, error))
@@ -166,6 +172,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   const [formErrors, setFormErrors] = useState(NO_CONNECT_ERRORS)
   const [pending, setPending] = useState(false)
   const [value, setValue] = useState<TransactionEditorValue | null>(null)
+  /** The page's repeat and its switch, `null` when the page named none. */
+  const [repeat, setRepeat] = useState<DraftRepeat | null>(null)
   const [errors, setErrors] = useState(NO_ENTRY_ERRORS)
   const [saving, setSaving] = useState(false)
   const [lists, setLists] = useState<EntryLists | null>(null)
@@ -206,6 +214,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     next: EntryLists,
     form: TransactionEditorValue,
     notice: Message | null,
+    repeat: DraftRepeat | null,
     id = uuidV7(),
     field: `account` | `category` | null = null,
   ): void {
@@ -214,6 +223,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     setFocusField(field)
     setLists(next)
     setValue(form)
+    setRepeat(repeat)
     setErrors(NO_ENTRY_ERRORS)
     setPhase({ at: `entry`, lists: next, notice })
   }
@@ -221,7 +231,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   /** A refused draft back in the form, under its own id, with why it was refused. */
   function edit(draft: Draft): void {
     const refusal = refusalOf(draft)
-    showEntry(lists!, draft.payload.value, null, draft.entityId, fieldToFix(refusal))
+    const { value, repeat = null } = draft.payload
+    showEntry(lists!, value, null, repeat, draft.entityId, fieldToFix(refusal))
     setReopened(true)
     setErrors({ ...NO_ENTRY_ERRORS, form: refusal })
   }
@@ -254,7 +265,6 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     setConnection(next)
     setPhase({ at: `loading` })
     const api = tokenApi(next)
-    const today = () => todayInTz(deviceFormat().timeZone)
     try {
       const ai = await api.probe()
       const [accounts, categories, read, last] = await Promise.all([
@@ -275,6 +285,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         live,
         draftValue({ ...live, draft: read.draft, kept: last, today: today() }),
         read.notice,
+        read.draft?.repeat ? { every: read.draft.repeat, on: true } : null,
       )
     } catch (cause) {
       const failure = failureOf(cause)
@@ -285,7 +296,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         : null
       if (failure.reason === `UNREACHABLE` && own) {
         const form = draftValue({ ...own, draft: null, kept: last, today: today() })
-        showEntry(own, form, `Clipper.offline`)
+        showEntry(own, form, `Clipper.offline`, null)
         return
       }
       const retry = !CONNECTION_REFUSALS.includes(failure.reason)
@@ -369,7 +380,9 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
 
   async function saveEntry(lists: EntryLists): Promise<void> {
     if (!value || !queue) return
-    const checked = entryFields(value, lists)
+    const every = repeat?.on ? repeat.every : null
+    const repeats = every !== null
+    const checked = entryFields(value, lists, every)
     if (`errors` in checked) {
       setErrors(checked.errors)
       return
@@ -378,7 +391,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     setErrors(NO_ENTRY_ERRORS)
     const id = draftId
     try {
-      const outcome = await queue.save(id, { fields: checked.fields, value }, reopened)
+      const payload = { fields: checked.fields, value, ...(repeat && { repeat }) }
+      const outcome = await queue.save(id, payload, reopened)
       if (outcome.kind === `refused`) {
         setErrors({ ...NO_ENTRY_ERRORS, form: outcome.message })
         return
@@ -388,9 +402,9 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         .catch((error) => console.error(`Clipper: the last choices were not kept`, error))
       setPhase(
         outcome.kind === `sent`
-          ? { at: `saved` }
+          ? { at: `saved`, repeats }
           : outcome.kind === `kept`
-          ? { at: `kept`, id }
+          ? { at: `kept`, id, repeats }
           : { at: `problem`, message: outcome.message, retry: false },
       )
     } catch {
@@ -439,9 +453,12 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
       />
     </>
   )
-  const savedScreen = () => (
+  const savedScreen = (repeats: boolean) => (
     <ClipperSavedScreen
-      href={`${connection!.server}/transactions?group=${connection!.groupId}`}
+      href={`${connection!.server}/${repeats ? `recurring` : `transactions`}?group=${
+        connection!.groupId
+      }`}
+      repeats={repeats}
       footer={footer}
     />
   )
@@ -478,10 +495,10 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
           />
         )
       case `saved`:
-        return savedScreen()
+        return savedScreen(phase.repeats)
       case `kept`:
         // Gone from the queue: it was sent.
-        return keptDraft ? <ClipperKeptScreen footer={footer} /> : savedScreen()
+        return keptDraft ? <ClipperKeptScreen footer={footer} /> : savedScreen(phase.repeats)
       case `entry`: {
         const { lists } = phase
         const references = entryReferences(lists)
@@ -517,11 +534,27 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
               onSave={() => saveEntry(lists)}
               backHref={`/transactions?group=${connection!.groupId}`}
               navigate={(href) => openTab(`${connection!.server}${href}`)}
-              notice={phase.notice === null ? undefined : (
-                <div data-e2e="clipper-notice">
-                  <Notice live>{messageText(t, phase.notice)}</Notice>
-                </div>
-              )}
+              notice={
+                <>
+                  {phase.notice !== null && (
+                    <div data-e2e="clipper-notice">
+                      <Notice live>{messageText(t, phase.notice)}</Notice>
+                    </div>
+                  )}
+                  {repeat && (
+                    <ClipperRepeat
+                      value={repeatValue(value!, repeat.every)}
+                      on={repeat.on}
+                      onChange={(on) => {
+                        setRepeat({ ...repeat, on })
+                        // The repeat's own refusals no longer hold; Save checks the rest again.
+                        setErrors({ ...errors, parts: null, date: null })
+                      }}
+                      today={today()}
+                    />
+                  )}
+                </>
+              }
             />
             {footer}
           </>

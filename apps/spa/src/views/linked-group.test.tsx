@@ -8,9 +8,14 @@ import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { signal } from "@preact/signals"
 import { Window } from "happy-dom"
 import { render } from "preact"
+import { renderToString } from "preact-render-to-string"
 import { act } from "preact/test-utils"
 import { Router } from "wouter-preact"
 import { memoryLocation } from "wouter-preact/memory-location"
+import { GroupRole } from "@domain/groups"
+import { groupsStore } from "../state/groups.ts"
+import { selectionStore } from "../state/selection.ts"
+import { RecurringView } from "./RecurringView.tsx"
 import { type LinkedGroupDependencies, useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
 
 const window = new Window({ url: "http://app.localhost/" })
@@ -125,6 +130,27 @@ describe("a link that names a household", () => {
 
     expect(page.shown.every((group) => group === B)).toBe(true)
     expect(page.selected).toEqual([])
+  })
+})
+
+describe("the repeating entries page", () => {
+  it("opens the household the Clipper's link names, not the selected one", () => {
+    groupsStore.groups.value = [
+      { id: A, name: "Seaside flat", role: GroupRole.EDITOR },
+      { id: B, name: "Town house", role: GroupRole.EDITOR },
+    ] as unknown as typeof groupsStore.groups.value
+    selectionStore.groupId.value = B
+
+    const page = renderToString(
+      <Router hook={memoryLocation({ path: `/recurring?group=${A}` }).hook}>
+        <RecurringView />
+      </Router>,
+    )
+    groupsStore.reset()
+    selectionStore.groupId.value = null
+
+    expect(page).toContain("Seaside flat")
+    expect(page).not.toContain("Town house")
   })
 })
 

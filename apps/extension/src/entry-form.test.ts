@@ -125,9 +125,73 @@ describe(`entryFields`, () => {
     const parts = [{ categoryId: null, amount: 1000 }, { categoryId: `food`, amount: 250 }]
     const checked = entryFields({ ...blank, amount: 1250, parts }, LISTS)
 
-    expect(`fields` in checked && checked.fields.parts).toEqual([
-      { categoryId: `food`, amount: 1000 },
-      { categoryId: `food`, amount: 250 },
-    ])
+    expect(checked).toMatchObject({
+      fields: {
+        parts: [{ categoryId: `food`, amount: 1000 }, { categoryId: `food`, amount: 250 }],
+      },
+    })
+  })
+
+  for (
+    const [every, date, rrule] of [
+      [`week`, `2026-12-21`, `FREQ=WEEKLY;INTERVAL=1;BYDAY=MO`],
+      [`month`, `2026-12-21`, `FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=21`],
+      [`month`, `2026-12-28`, `FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28`],
+      [`month`, `2026-12-29`, `FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1`],
+      [`month`, `2026-12-31`, `FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1`],
+      [`year`, `2026-12-21`, `FREQ=YEARLY;INTERVAL=1`],
+    ] as const
+  ) {
+    it(`sends the rule that repeats the entry each ${every} from ${date}`, () => {
+      const value = { ...blank, amount: 1250, date, memo: ` Streaming ` }
+
+      expect(entryFields(value, LISTS, every)).toEqual({
+        fields: {
+          accountId: `card`,
+          categoryId: `food`,
+          kind: 1,
+          amount: 1250,
+          currency: `EUR`,
+          memo: `Streaming`,
+          rrule,
+          startDate: date,
+        },
+      })
+    })
+  }
+
+  it(`asks for and sends the account's amount of a repeating entry in another currency`, () => {
+    const value = { ...blank, amount: 1250, currency: `USD` }
+
+    expect(entryFields(value, LISTS, `month`)).toMatchObject({
+      errors: { accountAmount: `TransactionMessages.amountRequired` },
+    })
+    expect(entryFields({ ...value, accountAmount: 1100 }, LISTS, `month`)).toMatchObject({
+      fields: { currency: `USD`, accountAmount: 1100 },
+    })
+  })
+
+  it(`leaves out an account's amount typed before the currency became the account's`, () => {
+    const checked = entryFields({ ...blank, amount: 1250, accountAmount: 9 }, LISTS, `month`)
+
+    expect(`fields` in checked && `accountAmount` in checked.fields).toBe(false)
+  })
+
+  it(`refuses a yearly repeat from 29 February, under the date`, () => {
+    const value = { ...blank, amount: 1250, date: `2028-02-29` }
+
+    expect(entryFields(value, LISTS, `year`)).toMatchObject({
+      errors: { date: `RecurringMessages.leapDay` },
+    })
+    expect(entryFields(value, LISTS, `month`)).toHaveProperty(`fields`)
+    expect(entryFields(value, LISTS)).toHaveProperty(`fields`)
+  })
+
+  it(`refuses to repeat a split, under the split`, () => {
+    const parts = [{ categoryId: null, amount: 1000 }, { categoryId: `food`, amount: 250 }]
+
+    expect(entryFields({ ...blank, amount: 1250, parts }, LISTS, `month`)).toMatchObject({
+      errors: { parts: `Clipper.repeatSplit` },
+    })
   })
 })

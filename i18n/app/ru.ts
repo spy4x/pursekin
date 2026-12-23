@@ -4321,8 +4321,17 @@ export default {
   "Clipper.nothingNotice": "На этой странице не найдена покупка. Введите её сами.",
   "Clipper.readFailed": "Не удалось прочитать страницу. Введите покупку сами.",
   "Clipper.pageBlocked": "Эту страницу нельзя прочитать. Введите покупку сами.",
+  "Clipper.repeatWeek": "Повторять каждую неделю",
+  "Clipper.repeatMonth": "Повторять каждый месяц",
+  "Clipper.repeatYear": "Повторять каждый год",
+  "Clipper.repeatHint": "{repeat}, начиная с {date}",
+  "Clipper.repeatPast": "Операции с этой даты тоже добавятся.",
+  "Clipper.repeatSplit":
+    "Регулярную операцию нельзя разбить. Уберите разбивку или выключите повтор.",
   "Clipper.savedTitle": "Сохранено",
   "Clipper.saved": "Операция добавлена в вашу семью.",
+  "Clipper.savedRepeat":
+    "Регулярная операция добавлена в вашу семью. Её операции появятся в свои даты.",
   "Clipper.open": "Открыть в Pursekin",
   "Clipper.connectedTo": "Подключено к {host}",
   "Clipper.disconnect": "Отключить",

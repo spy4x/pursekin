@@ -38,8 +38,8 @@ with positions, is in (https://github.com/spy4x/pursekin/issues/118).
   help for a layout Pursekin has not seen.
 - Investment accounts with positions: what you hold, its value and the date of its price.
 - Recurring transactions, and the Telegram bot for quick entry and balances.
-- A personal API token that reads accounts, categories, entries and transfers and creates entries
-  and transfers ([token API](../token-api.md)).
+- A personal API token that reads accounts, categories, entries and transfers and creates entries,
+  transfers and repeating entries ([token API](../token-api.md)).
 - Android and iOS apps, built and with their store listings prepared.
 - CSV export of everything, billing, the admin panel and the public website in nine languages.
 

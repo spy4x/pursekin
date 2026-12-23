@@ -4,20 +4,27 @@
  *
  * @module
  */
-import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
+import type { PurchaseDraft, PurchaseRepeat } from "@spy4x/bank-statements/purchase"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
+import { RruleFreq } from "@spy4x/time/rrule"
 import {
   type EntryFormReferences,
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
 } from "@domain/transactions"
+import {
+  newRecurringValue,
+  type RecurringEditorValue,
+  recurringErrors,
+  recurringRequest,
+} from "@ui/recurring-parts.tsx"
 import type {
   TransactionEditorErrors,
   TransactionEditorValue,
 } from "@ui/transaction-editor-screen.tsx"
 import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
 import { partLacksCategory, partsPayload } from "../../spa/src/state/transaction-parts.ts"
-import type { EntryFields } from "./api.ts"
+import type { EntryFields, RuleFields } from "./api.ts"
 import type { Kept } from "./browser.ts"
 
 /** The household's live accounts and categories, as the form offers them. */
@@ -82,14 +89,30 @@ export function draftValue(
   }
 }
 
+const FREQUENCIES: Record<PurchaseRepeat, RruleFreq> = {
+  week: RruleFreq.Weekly,
+  month: RruleFreq.Monthly,
+  year: RruleFreq.Yearly,
+}
+
+/** The form's entry repeating `every` week, month or year, from its own date and with no end. */
+export function repeatValue(
+  value: TransactionEditorValue,
+  every: PurchaseRepeat,
+): RecurringEditorValue {
+  return { ...newRecurringValue(value, value.date), freq: FREQUENCIES[every] }
+}
+
 /**
- * What a save sends, or what to fix first. The account's amount is required when the currency is
- * not the account's, as the token API asks.
+ * What a save sends, or what to fix first: the entry, or with `every` the rule that adds it each
+ * week, month or year. The account's amount is required when the currency is not the account's, as
+ * the token API asks.
  */
 export function entryFields(
   value: TransactionEditorValue,
   lists: EntryLists,
-): { fields: EntryFields } | { errors: TransactionEditorErrors } {
+  every: PurchaseRepeat | null = null,
+): { fields: EntryFields | RuleFields } | { errors: TransactionEditorErrors } {
   const references = entryReferences(lists)
   const memo = value.memo.trim()
   const accountCurrency = value.accountId === null
@@ -97,6 +120,10 @@ export function entryFields(
     : references.accountCurrency(value.accountId)
   const converted = value.currency !== null && accountCurrency !== undefined &&
     value.currency !== accountCurrency
+  const rule = every && {
+    ...repeatValue(value, every),
+    accountAmount: converted ? value.accountAmount : null,
+  }
   const errors: TransactionEditorErrors = {
     ...NO_ENTRY_ERRORS,
     amount: value.amount === null || value.amount <= 0
@@ -116,13 +143,17 @@ export function entryFields(
       : hasUnsafeTextCharacters(memo)
       ? `TransactionMessages.memoUnsafe`
       : null,
-    parts: partLacksCategory(value.parts, value.categoryId)
+    date: rule && recurringErrors(rule, lists).startDate,
+    parts: rule && value.parts.length > 0
+      ? `Clipper.repeatSplit`
+      : partLacksCategory(value.parts, value.categoryId)
       ? `TransactionMessages.categoryRequired`
       : value.parts.some((part) => !part.amount)
       ? `TransactionMessages.amountRequired`
       : null,
   }
   if (Object.values(errors).some(Boolean)) return { errors }
+  if (rule) return { fields: recurringRequest(rule) }
   return {
     fields: {
       accountId: value.accountId!,
