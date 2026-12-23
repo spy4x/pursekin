@@ -582,26 +582,11 @@ export async function capture(
     () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
     120_000,
   ))
-  const child = new Deno.Command(command, {
-    args,
-    cwd,
-    env: LOCALE_ENV,
-    detached: true,
-    stdout: `piped`,
-    stderr: `piped`,
-  }).spawn()
-  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
-    const decoder = new TextDecoder()
-    const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
-    const close = () => void into.push(decoder.decode())
-    return stream.pipeTo(new WritableStream({ write, close }))
-  }
-  const out: string[] = []
-  const err: string[] = []
-  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
-  reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
+  let child: Deno.ChildProcess
   // A closed terminal sends SIGHUP; the group, in a session of its own, would never get it.
   const forwarded = [[`SIGHUP`, 129], [`SIGINT`, 130], [`SIGTERM`, 143]] as const
+  // Added before the group starts: a signal with no listener ends this process and orphans the
+  // group. A listener waits for the event loop, so it cannot run before `child` is set.
   const listeners = forwarded.map(([name, code]) => {
     const listener = () => {
       try {
@@ -613,6 +598,33 @@ export async function capture(
     Deno.addSignalListener(name, listener)
     return [name, listener] as const
   })
+  const release = () => {
+    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
+    timers.forEach(clearTimeout)
+  }
+  try {
+    child = new Deno.Command(command, {
+      args,
+      cwd,
+      env: LOCALE_ENV,
+      detached: true,
+      stdout: `piped`,
+      stderr: `piped`,
+    }).spawn()
+  } catch (error) {
+    release()
+    throw error
+  }
+  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
+    const decoder = new TextDecoder()
+    const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
+    const close = () => void into.push(decoder.decode())
+    return stream.pipeTo(new WritableStream({ write, close }))
+  }
+  const out: string[] = []
+  const err: string[] = []
+  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
+  reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
   let timedOut = false
   let success: boolean
   try {
@@ -634,8 +646,7 @@ export async function capture(
     success = (await child.status).success
     await Promise.race([reading, after(2_000)])
   } finally {
-    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
-    timers.forEach(clearTimeout)
+    release()
   }
   let output = out.join(``) + err.join(``)
   if (timedOut) {

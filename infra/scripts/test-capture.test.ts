@@ -151,6 +151,41 @@ Deno.test(`capture ends a run whose signal was already aborted at once`, async (
   expect(performance.now() - started).toBeLessThan(20_000)
 })
 
+Deno.test(`capture of a missing command leaves no timer or signal listener behind`, async () => {
+  const dir = await Deno.makeTempDir()
+  let runner: Deno.ChildProcess | undefined
+  try {
+    const script = join(dir, `missing.ts`)
+    const testTs = new URL(`./test.ts`, import.meta.url).href
+    await Deno.writeTextFile(
+      script,
+      `import { capture } from ${JSON.stringify(testTs)}\n` +
+        `await capture([], { command: \`./missing\` }).then(() => Deno.exit(1), () => {})\n` +
+        `if (Deno.args[0]) {\n` +
+        `  Deno.kill(Deno.pid, \`SIGTERM\`)\n` +
+        `  await new Promise((resolve) => setTimeout(resolve, 30_000))\n` +
+        `}\n`,
+    )
+    const run = async (...args: string[]) => {
+      runner = new Deno.Command(`deno`, {
+        args: [`run`, `--no-prompt`, `--no-check`, `--allow-run`, script, ...args],
+        stdout: `null`,
+        stderr: `null`,
+      }).spawn()
+      // A timer left running would keep the script alive for minutes, so stop waiting at 30 s.
+      return await Promise.race([runner.status, delay(30_000).then(() => undefined)])
+    }
+    expect((await run())?.success).toBe(true)
+    // With no listener left the signal itself ends the script; a leftover one would call `exit`.
+    expect((await run(`signal-self`))?.signal).toBe(`SIGTERM`)
+  } finally {
+    try {
+      runner?.kill(`SIGKILL`)
+    } catch { /* Already gone. */ }
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
 /** Sends `name` to a script running `capture` and checks the group's child dies with it. */
 const forwards = (name: `SIGHUP` | `SIGTERM`, code: number) => async () => {
   const dir = await Deno.makeTempDir()
@@ -175,9 +210,16 @@ const forwards = (name: `SIGHUP` | `SIGTERM`, code: number) => async () => {
   try {
     const script = join(dir, `forward.ts`)
     const testTs = new URL(`./test.ts`, import.meta.url).href
+    // A loaded host can stall the runner between any two steps of `capture`. Stalling it before each
+    // signal listener is added shows a group that runs before the runner can forward to it.
     await Deno.writeTextFile(
       script,
       `import { capture } from ${JSON.stringify(testTs)}\n` +
+        `const add = Deno.addSignalListener\n` +
+        `Deno.addSignalListener = (signal, listener) => {\n` +
+        `  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2_000)\n` +
+        `  add(signal, listener)\n` +
+        `}\n` +
         `await capture([\`-c\`, \`sleep 600 & echo $! > pid; wait\`], { command: \`sh\` })\n`,
     )
     runner = new Deno.Command(`deno`, {
