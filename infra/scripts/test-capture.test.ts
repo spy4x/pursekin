@@ -48,7 +48,7 @@ Deno.test(`capture names every test a hung parallel deno run was still running`,
     abort.abort()
     const { success, output } = await hung
     expect(success).toBe(false)
-    expect(output).toContain(`s without finishing. Running: \n`)
+    expect(output).toContain(`s without a new test result. Running: \n`)
     const running = output.split(`Running: `)[1]
     expect(running).toContain(`outer ... inner => ./a.test.ts:1:43`)
     expect(running).toContain(`plain hang => ./c.test.ts:1:6\n`)
@@ -165,7 +165,7 @@ Deno.test(`capture restarts the deadline at every test or step result`, async ()
       `sleep 0.2; printf '${head.slice(1)}'; sleep 0.1; ` +
       `printf '${tail}\\033[0m \\033[38;5;245m(1ms)\\033[0m\\n'; sleep 0.2; done`
     const { success, output } = await capture([`-c`, script], { command: `sh`, deadlineMs: 5_000 })
-    expect(output).not.toContain(`without finishing`)
+    expect(output).not.toContain(`without a new test result`)
     expect(success).toBe(true)
   }))
 })
@@ -180,7 +180,7 @@ Deno.test(`capture kills a group whose output holds no new result`, async () => 
     interruptGraceMs: 5_000,
   })
   expect(success).toBe(false)
-  expect(output).toContain(`s without finishing. Running: unknown\n`)
+  expect(output).toContain(`s without a new test result. Running: unknown\n`)
 })
 
 Deno.test(`capture kills a group that goes silent after its results, naming the last`, async () => {
@@ -192,12 +192,12 @@ Deno.test(`capture kills a group that goes silent after its results, naming the 
 })
 
 Deno.test(`capture names the tests of a group that answers SIGINT slowly`, async () => {
-  // Like \`deno test\` on a starved host: it prints the pending tests seconds after the SIGINT.
+  // Like `deno test` on a starved host: it prints the pending tests seconds after the SIGINT.
   const slow = `trap 'sleep 8; echo "The following tests were pending:"; echo; ` +
     `echo "slow one => ./a.test.ts:1:6"; exit 130' INT; while :; do sleep 1; done`
   const { success, output } = await capture([`-c`, slow], { command: `sh`, deadlineMs: 5_000 })
   expect(success).toBe(false)
-  expect(output).toContain(`s without finishing. Running: \nslow one => ./a.test.ts:1:6\n`)
+  expect(output).toContain(`s without a new test result. Running: \nslow one => ./a.test.ts:1:6\n`)
 })
 
 /** Sends `name` to a script running `capture` and checks the group's child dies with it. */

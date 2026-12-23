@@ -549,7 +549,7 @@ const GROUP_DEADLINE_MS = 20 * 60_000
 const PENDING = `The following tests were pending:`
 
 /**
- * The end of the line \`deno test\` prints when a test or step finishes, colours stripped. Other
+ * The end of the line `deno test` prints when a test or step finishes, colours stripped. Other
  * output does not count, so a hung test that keeps logging is still killed.
  */
 const RESULT = / \.\.\. (?:ok|FAILED|ignored)(?: \([^()]*\))? \(\d[^()]*\)$/
@@ -558,7 +558,7 @@ const RESULT = / \.\.\. (?:ok|FAILED|ignored)(?: \([^()]*\))? \(\d[^()]*\)$/
 const LINE_TAIL = 4_096
 
 /**
- * How long a group gets to exit after SIGINT. A starved \`deno test\` needs seconds to print the
+ * How long a group gets to exit after SIGINT. A starved `deno test` needs seconds to print the
  * pending tests, and a SIGTERM before that loses them.
  */
 const INTERRUPT_GRACE_MS = 60_000
@@ -571,10 +571,9 @@ const KILL_GRACE_MS = 5_000
  * still going after two minutes is named once. One that prints no new test or step result for
  * `deadlineMs` gets SIGINT, which makes `deno test` print the tests still pending, then SIGTERM and
  * SIGKILL if it stays alive, and fails with the output so far and those pending tests, or else the
- * last result. The group leads its own process group, so
- * the kill reaches every child it started, and a SIGHUP, SIGINT or SIGTERM to this process is
- * forwarded to the group before this process exits. A SIGKILL to this process cannot be forwarded,
- * so it leaves the group running.
+ * last result. The group leads its own process group, so the kill reaches every child it started,
+ * and a SIGHUP, SIGINT or SIGTERM to this process is forwarded to the group before this process
+ * exits. A SIGKILL to this process cannot be forwarded, so it leaves the group running.
  */
 export async function capture(
   args: string[],
@@ -687,10 +686,10 @@ export async function capture(
   let output = out.join(``) + err.join(``)
   if (killed) {
     const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
-    // \`deno test\` prints no list when no test is pending, as while a module loads.
+    // `deno test` prints no list when no test is pending, as while a module loads.
     const last = killed.lastResult ? `\nLast result: ${killed.lastResult}` : ``
     const seconds = Math.round(killed.silentMs / 1000)
-    output += `\nKilled: no new test result for ${seconds}s without finishing. Running: ${
+    output += `\nKilled after ${seconds}s without a new test result. Running: ${
       pending ? `\n${pending}` : `unknown${last}`
     }\n`
   }
