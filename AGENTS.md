@@ -119,7 +119,7 @@ feature; a feature it does not list needs the owner first.
 ## Production
 
 Pursekin runs at pursekin.com (website), app.pursekin.com (app) and admin.pursekin.com (admin
-panel), on the homelab's `portable` server (the owner's workstation) next to Seed, behind its rostok
+panel), on the homelab's `mini` server (the owner's workstation) next to Seed, behind its rostok
 Traefik and the Pangolin tunnel. Its env file is `infra/envs/.env.prod.age`. Since 2026-11-30
 Woodpecker no longer deploys (`.woodpecker/deploy.yml` is paused): CI gets no SSH key to the
 workstation. So the agent that merges deploys `main` by hand from a clean checkout of it: `deno task
@@ -136,9 +136,11 @@ shares no secret with production; it is deployed right after production
 ([docs/demo.md](docs/demo.md), "Pursekin's demo").
 
 Backups run nightly from the homelab's backup runner
-(`servers/portable/configs/backup/pursekin.backup.ts` in spy4x/homelab). Uptime checks with alerts
-run on the cloud server's Gatus; metrics, logs and Grafana run in this project's `monitoring`
-profile, with Grafana on `127.0.0.1:13001` on the server.
+(`servers/mini/configs/backup/pursekin.backup.ts` in spy4x/homelab). Uptime checks with alerts
+run on the cloud server's Gatus. Metrics and logs go to the server's shared monitoring stack
+(`telemetry` in `COMPOSE_PROFILES`; [docs/stack.md](docs/stack.md#shared-stack-on-the-same-host)):
+read them in its Grafana with `project="pursekin"` and `project:pursekin`. That stack also runs a
+copy of Seed's `infra/configs/alerts.yml`, so a changed rule is copied there too.
 
 Sign-up is closed (`SIGN_UP=invite`) until live Stripe keys are in the env file, because without
 billing every household would get everything for free.
