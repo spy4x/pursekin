@@ -592,7 +592,6 @@ export async function capture(
     signal?: AbortSignal
   } = {},
 ): Promise<{ success: boolean; output: string }> {
-  const startedAt = performance.now()
   const timers = new Set<number>()
   const aborted = new Promise<`late`>((resolve) => {
     if (signal?.aborted) resolve(`late`)
@@ -604,15 +603,40 @@ export async function capture(
     () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
     120_000,
   ))
-  const child = new Deno.Command(command, {
-    args,
-    cwd,
-    env: LOCALE_ENV,
-    detached: true,
-    stdout: `piped`,
-    stderr: `piped`,
-  }).spawn()
-  let resultAt = startedAt
+  let child: Deno.ChildProcess
+  // A closed terminal sends SIGHUP; the group, in a session of its own, would never get it.
+  const forwarded = [[`SIGHUP`, 129], [`SIGINT`, 130], [`SIGTERM`, 143]] as const
+  // Added before the group starts: a signal with no listener ends this process and orphans the
+  // group. A listener waits for the event loop, so it cannot run before `child` is set.
+  const listeners = forwarded.map(([name, code]) => {
+    const listener = () => {
+      try {
+        Deno.kill(-child.pid, name)
+      } catch { /* The group is already gone. */ }
+      // A microtask, so every group's listener runs before the exit, when two groups run at once.
+      queueMicrotask(() => Deno.exit(code))
+    }
+    Deno.addSignalListener(name, listener)
+    return [name, listener] as const
+  })
+  const release = () => {
+    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
+    timers.forEach(clearTimeout)
+  }
+  try {
+    child = new Deno.Command(command, {
+      args,
+      cwd,
+      env: LOCALE_ENV,
+      detached: true,
+      stdout: `piped`,
+      stderr: `piped`,
+    }).spawn()
+  } catch (error) {
+    release()
+    throw error
+  }
+  let resultAt = performance.now()
   let lastResult: string | undefined
   const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
     const decoder = new TextDecoder()
@@ -636,19 +660,6 @@ export async function capture(
   const err: string[] = []
   const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
   reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
-  // A closed terminal sends SIGHUP; the group, in a session of its own, would never get it.
-  const forwarded = [[`SIGHUP`, 129], [`SIGINT`, 130], [`SIGTERM`, 143]] as const
-  const listeners = forwarded.map(([name, code]) => {
-    const listener = () => {
-      try {
-        Deno.kill(-child.pid, name)
-      } catch { /* The group is already gone. */ }
-      // A microtask, so every group's listener runs before the exit, when two groups run at once.
-      queueMicrotask(() => Deno.exit(code))
-    }
-    Deno.addSignalListener(name, listener)
-    return [name, listener] as const
-  })
   // One timer at a time: when it fires, it waits again for what is left since the last result.
   const silent = new Promise<`late`>((resolve) => {
     const check = () => {
@@ -680,8 +691,7 @@ export async function capture(
     success = (await child.status).success
     await Promise.race([reading, after(2_000)])
   } finally {
-    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
-    timers.forEach(clearTimeout)
+    release()
   }
   let output = out.join(``) + err.join(``)
   if (killed) {
