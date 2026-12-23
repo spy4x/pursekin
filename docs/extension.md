@@ -65,7 +65,7 @@ per entry. A retry after a lost answer sends the same pair, so it never adds the
 When the page states a price per week, month or year, the form shows a switch, on from the start,
 that says how the entry repeats and from which date. With it on, Add transaction sends one repeating
 entry to `POST /recurring-rules` instead of the entry, with an id and a key in the same way.
-Pursekin then adds the entries on their dates, the first on the form's date. A split entry cannot
+Pursekin then adds the entries on their dates, from the form's date on. A split entry cannot
 repeat.
 
 The token stays in the extension's own storage and in the `Authorization` header of these calls.
