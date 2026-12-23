@@ -2,7 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { type } from "arktype"
 import { renderToString } from "preact-render-to-string"
-import { PLANS, PRO_PLAN_ID } from "@domain/billing"
+import { TEST_PRO_PLAN } from "../../libs/domain/billing/test-plans.ts"
 import { formatMoney } from "@spy4x/platform/universal/money-core"
 import { renderBlogBody } from "@server/blog/render.ts"
 import {
@@ -158,9 +158,8 @@ describe(`a post's figures`, () => {
 })
 
 describe(`CostCalculator`, () => {
-  it(`prices the figure and its feed sentence with Pro as PLANS sells it: per member, up to its most members`, () => {
-    const pro = PLANS.find((plan) => plan.id === PRO_PLAN_ID)
-    if (!pro) throw new Error(`PLANS has no Pro plan`)
+  it(`prices the figure and its feed sentence with Seed's own Pro plan, as the test catalog keeps it: per member, up to its most members`, () => {
+    const pro = TEST_PRO_PLAN
     const money = (amount: number) => formatMoney(amount, pro.currency, `en`)
 
     expect(PRO_PRICE).toEqual({ amount: pro.amount, currency: pro.currency })

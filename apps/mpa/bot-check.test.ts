@@ -143,7 +143,7 @@ describe("the subscribe page with the bot check on", () => {
 
     expect(response.status).toBe(400)
     const page = await response.text()
-    expect(page).not.toContain(`did not load`)
+    // The widget's own hidden hint is in every page; the server's answer under it is not.
     expect(page).not.toContain(`subscribe-bot-check-error`)
     expect(page.split(`The bot check needs JavaScript.`).length - 1).toBe(1)
     expect(page).toMatch(

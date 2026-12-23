@@ -312,15 +312,16 @@ link, and the API accepts the app's passkeys.
 ## AI
 
 The operator sets one provider for the whole server; a household only turns its AI on or off (its
-settings, admin or owner), which gates the AI review and the purchase read. The review sends the household's computed figures and its
-category names, never a memo, a bank reference, the payee memory, an account's name or a member's
-name or address. A review is counted before its one call, which is never retried; a failed call
-keeps its count.
+settings, admin or owner), which gates the AI review and the purchase read. The review sends the
+household's computed figures and its category names, never a memo, a bank reference, the payee
+memory, an account's name or a member's name or address. A review is counted before its one call,
+which is never retried; a failed call keeps its count.
 
 In the app, the switch is the "AI review" row on the group's settings page, shown only when the
 server has a provider. With it on, the overview gains an "AI review" section under its widgets for
 anyone who may read the ledger. The app sends the review with one attempt and waits up to 150
-seconds, and keeps the last result per group in memory until the page reloads or the person signs out.
+seconds, and keeps the last result per group in memory until the page reloads or the person signs
+out.
 
 The same provider reads a bank statement CSV the import cannot read, when the person sends it
 after seeing exactly what would be sent: a masked sample in which every letter is an x and every

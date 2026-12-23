@@ -64,8 +64,8 @@ The answer is every account of the group, each with its balance in its own curre
 
 - **One group.** A token works in the group you made it for and nowhere else.
 - **Access.** _Read only_ can list and read, and read or export the household. _Read and write_ can
-  also create entries and transfers, change tags and read a purchase from a page. No token can change
-  the household itself, its members or its invitations.
+  also create entries and transfers, change tags and read a purchase from a page. No token can
+  change the household itself, its members or its invitations.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
   group allows. A viewer's token cannot create anything, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
@@ -747,26 +747,29 @@ Every other error answers with this body:
 reasons this API answers with. A request whose body does not fit also carries `fields`: each
 failed field's path with its code and rule.
 
-- **400** `INVALID_REQUEST`: Something in the request is missing or malformed. Check the ids in the path,
-  `limit`, `after`, `format`, the entry filters and dates, and the JSON
-  body and its lengths against this page. An entry or transfer between two currencies without its
-  second amount is refused here too (`fields.accountAmount` or `fields.receivedAmount`, code
-  `required`). A split that does not fit is refused here too, with `fields.parts.code` set to
-  `partsCount` (not 2 to 20 parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category
-  twice), `partsSum` (the amounts do not add up to the entry's `amount`) or `partsCategory` (the
-  first part is not the entry's `categoryId`). A purchase read's `text` that is missing, not a
-  string or over 50 000 characters is refused here too, before anything else is checked, and so is
-  any body over 64 KiB (its message then says the body must be JSON).
+- **400** `INVALID_REQUEST`: Something in the request is missing or malformed. Check the ids in the
+  path, `limit`, `after`, `format`, the entry filters and dates, and the JSON body and its lengths
+  against this page. An entry or transfer between two currencies without its second amount is
+  refused here too (`fields.accountAmount` or `fields.receivedAmount`, code `required`). A split
+  that does not fit is refused here too, with `fields.parts.code` set to `partsCount` (not 2 to 20
+  parts; `fields.parts.values.rule` is 20), `partsDuplicate` (a category twice), `partsSum` (the
+  amounts do not add up to the entry's `amount`) or `partsCategory` (the first part is not the
+  entry's `categoryId`). A purchase read's `text` that is missing, not a string or over 50 000
+  characters is refused here too, before anything else is checked, and so is any body over 64 KiB
+  (its message then says the body must be JSON).
 - **400** `CATEGORY_KIND_MISMATCH`: The entry's `kind` differs from its category's: an expense
   needs an expense category. For a part's category, `fields.parts.code` is `kindMismatch`.
 - **400** `TRANSFER_SAME_ACCOUNT`: A transfer's two accounts are the same one.
 - **400** `INVALID_CURSOR`: The cursor is not valid. Pass `nextCursor` exactly as you got it, with
   the same token and in the same group.
-- **400** `IDEMPOTENCY_KEY_INVALID`: The `Idempotency-Key` header is empty, longer than 128 characters, or
-  not plain printable ASCII.
-- **401** `TOKEN_INVALID`: The token is missing, revoked or expired. Check the header, or create a new token.
-- **402** `PLAN_LIMIT_REACHED`: The group has reached its plan's limit. An owner of the group can change the plan.
-- **403** `TOKEN_SCOPE`: The token cannot do that: it is read only, or it was made for another group.
+- **400** `IDEMPOTENCY_KEY_INVALID`: The `Idempotency-Key` header is empty, longer than 128
+  characters, or not plain printable ASCII.
+- **401** `TOKEN_INVALID`: The token is missing, revoked or expired. Check the header, or create a
+  new token.
+- **402** `PLAN_LIMIT_REACHED`: The group has reached its plan's limit. An owner of the group can
+  change the plan.
+- **403** `TOKEN_SCOPE`: The token cannot do that: it is read only, or it was made for another
+  group.
 - **403** `ROLE_INSUFFICIENT`: Your role in the group cannot write (ask an owner to make you an
   editor), read its activity (admins and the owner only) or export it (the owner only).
 - **403** `AI_UNAVAILABLE`: The server has no AI provider, so it cannot read a purchase.
@@ -786,11 +789,14 @@ failed field's path with its code and rule.
   version now: read it again and send your change on top of it.
 - **409** `TAG_NAME_TAKEN`: The group already has a tag of this name. Pick another name.
 - **409** `TAG_LIMIT_REACHED`: The group already holds 100 tags. Delete one first.
-- **409** `IDEMPOTENCY_IN_PROGRESS`: The first request with this key is still running. Wait a moment, then retry.
+- **409** `IDEMPOTENCY_IN_PROGRESS`: The first request with this key is still running. Wait a
+  moment, then retry.
 - **409** `PROVIDER_FAILED`: The AI provider could not be reached or answered with an error. The
   read still counts. Try again later.
-- **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key for each new request.
-- **500** `INTERNAL_ERROR`: Something failed on the server. Try again later; if it keeps failing, report the error.
+- **422** `IDEMPOTENCY_KEY_REUSED`: This key was already used for a different request. Use a new key
+  for each new request.
+- **500** `INTERNAL_ERROR`: Something failed on the server. Try again later; if it keeps failing,
+  report the error.
 
 Every error carries a `requestId`. Quote it when you ask for help.
 

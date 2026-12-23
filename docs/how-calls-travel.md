@@ -38,8 +38,9 @@ An edit of a note's title, from one tab until another tab of a member shows it.
    `notifyGroupChange` (`apps/api/services/realtime.ts`) sends a `change.hint` with the sequence to
    every member's open socket.
 9. **Pull.** The other tab's socket module (`apps/spa/src/realtime/index.ts`) takes the hint and
-   calls the pull (`apps/spa/src/state/pull.ts`), which reads the group's open lists again (the notes, here) and, while the overview is open, its widgets. A lost hint
-   costs nothing: the next reconnect or check reads the same way.
+   calls the pull (`apps/spa/src/state/pull.ts`), which reads the group's open lists again (the
+   notes, here) and, while the overview is open, its widgets. A lost hint costs nothing: the next
+   reconnect or check reads the same way.
 
 ## How a profile or push call travels
 

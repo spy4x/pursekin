@@ -342,17 +342,17 @@ describe("the feature pages", () => {
 
   it("describes a translated page in its own language, with its trail in that language", async () => {
     const german = siteTranslator(`de`)
-    const graph = jsonLdGraph((await get(`/de/features/accounts`)).html)
+    const graph = jsonLdGraph((await get(`/de/features/budgets`)).html)
     const webPage = graph.find((entity) => entity["@type"] === `WebPage`)!
     const trail = graph.find((entity) => entity["@type"] === `BreadcrumbList`) as {
       itemListElement: { name: string }[]
     }
 
     expect(webPage.inLanguage).toBe(`de`)
-    expect(webPage.url).toBe(`${site}/de/features/accounts`)
+    expect(webPage.url).toBe(`${site}/de/features/budgets`)
     const names = trail.itemListElement.map(({ name }) => name)
     expect(names[1]).toBe(german.t(`SiteNav.features`))
-    expect(names.at(-1)).toBe(german.t(`FeaturePageAccounts.name`))
+    expect(names.at(-1)).toBe(german.t(`FeaturePageBudgets.name`))
     expect(names[1]).not.toBe(english.t(`SiteNav.features`))
   })
 

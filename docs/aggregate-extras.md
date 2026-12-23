@@ -141,16 +141,16 @@ A number answers with `CountWidgetResult`, and a chart with `SeriesWidgetResult`
 for all of it. A person's saved layout gets the new widget at its end.
 
 A widget that shows what another screen already reads answers with that screen's read instead, so
-the two never disagree. The budgets widget (`BUDGET_WIDGETS` in `libs/domain/budgets/+lib.ts`)
-calls the `budget.month` handler for the month the range ends in, never later than the household's
-current month, and draws the Budgets screen's own bars read-only. "Where did the money go?"
+the two never disagree. The budgets widget (`BUDGET_WIDGETS` in `libs/domain/budgets/+lib.ts`) calls
+the `budget.month` handler for the month the range ends in, never later than the household's current
+month, and draws the Budgets screen's own bars read-only. "Where did the money go?"
 (`CATEGORY_WIDGETS` in `libs/domain/transactions/widgets.ts`) reads the range's ledger, the one Net,
 Income and Spending read, and lists its top-level categories by `categoryWidgetResult`. "How much do
 we have?" (`ACCOUNT_WIDGETS` in `libs/domain/accounts/+lib.ts`) shares one read with the
 `account.total` handler and draws its total with the Accounts screen's `TotalText`; a balance is
 today's, so it ignores the range. "Spending this month" (`MONTH_WIDGETS` in the same transactions
-file) also ignores the range: it reads one ledger per day, by the repository's `ledgerDays`, from the
-first of last month to today in the household's zone, and runs them into totals by
+file) also ignores the range: it reads one ledger per day, by the repository's `ledgerDays`, from
+the first of last month to today in the household's zone, and runs them into totals by
 `monthWidgetResult`, so its last point is the Spending card's figure for this month.
 
 While the overview is open, its group's change hint (or, with no socket, a moved change sequence)

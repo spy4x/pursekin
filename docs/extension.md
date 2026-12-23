@@ -71,10 +71,12 @@ and then sent. The token is never written there.
 
 - **No connection.** The popup offers a blank entry from the account and category lists of its last
   successful open of the same server and household. It needs one such open: before it, there is only
-  the "can't open your household" screen. Add transaction then says the entry is kept on this device.
-- **When it is sent.** Only while the popup is open: each time it opens, and when the browser reports
-  the connection is back. There is no background worker. Drafts go out in the order they were saved,
-  and the top of the popup says how many wait. A draft sent twice is added once, by its id and key.
+  the "can't open your household" screen. Add transaction then says the entry is kept on this
+  device.
+- **When it is sent.** Only while the popup is open: each time it opens, and when the browser
+  reports the connection is back. There is no background worker. Drafts go out in the order they
+  were saved, and the top of the popup says how many wait. A draft sent twice is added once, by its
+  id and key.
 - **What keeps it waiting.** No answer, a server error, a rate limit, a success answer that does not
   name the entry sent, or a refusal of the connection (a revoked or read-only token, a lost role, a
   household that is gone). An error the API itself reports on the same draft three times in one
@@ -92,8 +94,8 @@ and then sent. The token is never written there.
 ## Why the popup's calls are not blocked by CORS
 
 The popup is an extension page, not a web page, and Chrome lets it call an origin the extension
-holds a host permission for. Chrome's
-[network requests guide](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests)
-says: "A script executing in an extension service worker or foreground tab can talk to remote
-servers outside of its origin, as long as the extension requests host permissions." So the API needs
-no CORS header for the extension.
+holds a host permission for. Chrome's [network requests
+guide](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests) says: "A
+script executing in an extension service worker or foreground tab can talk to remote servers outside
+of its origin, as long as the extension requests host permissions." So the API needs no CORS header
+for the extension.

@@ -76,14 +76,14 @@ describe("sizePictures", () => {
 describe("shotSizes", () => {
   it("reads a real picture's size from the folder", async () => {
     const sizes = await shotSizes([`./static/shots/`], import.meta.url)()
-    expect(sizes(`palette-dark-800.webp`)).toEqual({ width: 800, height: 605 })
+    expect(sizes(`feature-budgets-light-780.webp`)).toEqual({ width: 780, height: 880 })
     expect(sizes(`../deno.json`)).toBeUndefined()
     expect(sizes(`unknown.webp`)).toBeUndefined()
   })
 
   it("takes the first folder that exists", async () => {
     const sizes = await shotSizes([`./nope/`, `./static/shots/`], import.meta.url)()
-    expect(sizes(`palette-dark-800.webp`)?.width).toBe(800)
+    expect(sizes(`feature-budgets-light-780.webp`)?.width).toBe(780)
   })
 
   it("leaves pictures unsized and warns once when no folder exists", async () => {
@@ -92,16 +92,16 @@ describe("shotSizes", () => {
     console.warn = (...args: unknown[]) => void warnings.push(args)
     try {
       const sizes = shotSizes([`./nope/`, `./nada/`], import.meta.url)
-      expect((await sizes())(`palette-dark-800.webp`)).toBeUndefined()
-      expect((await sizes())(`palette-dark-800.webp`)).toBeUndefined()
+      expect((await sizes())(`feature-budgets-light-780.webp`)).toBeUndefined()
+      expect((await sizes())(`feature-budgets-light-780.webp`)).toBeUndefined()
     } finally {
       console.warn = original
     }
     expect(warnings.length).toBe(1)
   })
 
-  const GOOD = `palette-dark-800.webp`
-  const BAD = `activity-dark-640.webp`
+  const GOOD = `feature-budgets-light-780.webp`
+  const BAD = `feature-goals-light-780.webp`
   const fsCalls = { readBytes: 0 }
 
   /** Runs `run` with `runtimeFileSystem` wrapped (`fail` decides what throws) and warnings kept. */
@@ -135,7 +135,7 @@ describe("shotSizes", () => {
   it("sizes the other pictures and warns once when one picture cannot be read", async () => {
     await withStubs({ read: () => true }, async (warnings) => {
       const sizes = await shotSizes([`./static/shots/`], import.meta.url)()
-      expect(sizes(GOOD)).toEqual({ width: 800, height: 605 })
+      expect(sizes(GOOD)).toEqual({ width: 780, height: 880 })
       expect(sizes(BAD)).toBeUndefined()
       expect(warnings.length).toBe(1)
       expect(String(warnings[0])).toContain(BAD)
@@ -170,7 +170,7 @@ describe("shotSizes", () => {
       expect((await lookup())(GOOD)).toBeUndefined()
       expect(warnings.length).toBe(1)
       failing = false
-      expect((await lookup())(GOOD)).toEqual({ width: 800, height: 605 })
+      expect((await lookup())(GOOD)).toEqual({ width: 780, height: 880 })
     })
   })
 

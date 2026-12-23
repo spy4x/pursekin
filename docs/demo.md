@@ -16,10 +16,10 @@ Pursekin's demo is a deployment of its own at demo.pursekin.com, below.
 
 ## Pursekin's demo
 
-demo.pursekin.com is a second Compose project, `pursekin-demo`, on the same server as production. Its
-env file is `infra/envs/.env.demo.age`. It is deployed by hand right after production, with `deno
-task deploy infra/envs/.env.demo`, so the demo runs the code production runs. The worker wipes and seeds
-it every night.
+demo.pursekin.com is a second Compose project, `pursekin-demo`, on the same server as production.
+Its env file is `infra/envs/.env.demo.age`. It is deployed by hand right after production, with
+`deno task deploy infra/envs/.env.demo`, so the demo runs the code production runs. The worker wipes
+and seeds it every night.
 
 Why it is safe next to production:
 

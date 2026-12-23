@@ -167,8 +167,8 @@ Deno.test("the api and worker containers receive the files switch", async () => 
   expect(await environmentOf("worker")).toContain("FILES")
 })
 
-// Without it `SEARCH_INSIGHTS=false` in `.env` would never reach the API, which would keep counting
-// the palette's searches in a product that holds private data.
+// Without it `SEARCH_INSIGHTS=true` in `.env` would never reach the API, which would count none of
+// the palette's searches: the count is off until the operator turns it on.
 Deno.test("the api container receives the search insights switch", async () => {
   expect(await environmentOf("api")).toContain("SEARCH_INSIGHTS")
 })

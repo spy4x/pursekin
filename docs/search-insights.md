@@ -1,8 +1,8 @@
 # Search insights
 
-This page says what Pursekin keeps about what people search for in the app's palette (Ctrl+K), what it
-throws away, and how to turn it on. It is off by default. On, it lets an operator see the top searches, the ones that find
-nothing and whether people pick the first result.
+This page says what Pursekin keeps about what people search for in the app's palette (Ctrl+K), what
+it throws away, and how to turn it on. It is off by default. On, it lets an operator see the top
+searches, the ones that find nothing and whether people pick the first result.
 
 **Built so far:** the server side (the table, the route, the switch and the retention). The
 palette that sends the events is [#2064](https://github.com/spy4x/seed/issues/2064), and the admin

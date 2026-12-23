@@ -301,47 +301,47 @@ from the bytes, never the file name.
   An account or category of another household is "not found"; an expense category that is not an
   expense category, an income category that is not an income category, or a crypto account is
   refused.
-- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it.
-  Any other CSV is read through the person's answer when it names the file's header key, else
-  through the household's saved format for that header, when there is one. Otherwise the import
-  asks with reason `map-columns` and the payload `{ headerKey, headerLine, header, rows, guess }`
+- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it. Any
+  other CSV is read through the person's answer when it names the file's header key, else through
+  the household's saved format for that header, when there is one. Otherwise the import asks with
+  reason `map-columns` and the payload `{ headerKey, headerLine, header, rows, guess }`
   (`columnQuestionSchema` in `libs/domain/transactions`): the header key is the SHA-256, in hex, of
   the header cells after `foldHeader` and the delimiter; the header is the line the library's guess
   names, or line 1 when it has none, and `headerLine` is that line, counted from 1, so a page can
   name each row's line in the file; `rows` are as many of the first rows as keep the payload within
   16 KiB; `guess` is the library's guess as an answer, or `null`. `aiProvider`, the server's AI
   provider's name, is there only when `AI_PROVIDER` is set, so the page offers the AI read below;
-  the worker builds the question, so it gets that name and nothing else of the AI settings. A header too long to fit the
-  payload alone fails the import in words. A saved format whose read has rows it cannot read or
-  balances that do not add up asks again, with the saved format as `guess` and a `problem` field
-  holding the refusal's words.
+  the worker builds the question, so it gets that name and nothing else of the AI settings. A header
+  too long to fit the payload alone fails the import in words. A saved format whose read has rows it
+  cannot read or balances that do not add up asks again, with the saved format as `guess` and a
+  `problem` field holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`, `.`,
-  a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a tab or
-  `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it only
-  labels the household's own format). The AI read sets `delimiter` and `group` to the proposal's,
-  and a `guess` carries them. Without `group` the format's grouping is detected from the sample's
-  amounts. Columns count from 0 and differ.
-  `headerLine` names the header's line, counted from 1, when it is not the asked one, such as
-  below preamble lines padded to the header's width; the header key stays the asked one. A header
-  line past the end of the file, or one with fewer cells than a chosen column needs, fails the
-  import in words. `delimiter` reads the header and rows with that delimiter instead of the asked
-  one, which the question does not carry, so a column past the asked header is not refused with
-  400 either: the read fails the import in words when the column is past the re-read header. A partial answer, a column named twice, or a header key no import of the
-  household waits on with `map-columns` is refused with 400, and so is a column past that import's
-  header when the answer names no other header line or delimiter; with one, a column past the re-read
-  header fails the import in words, as above. The options request names the import, but the kind's
-  `readOptions` only sees the household, so the header key finds the question. An answer for another header than the file's
-  asks again.
+  `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`,
+  `.`, a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a
+  tab or `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it
+  only labels the household's own format). The AI read sets `delimiter` and `group` to the
+  proposal's, and a `guess` carries them. Without `group` the format's grouping is detected from the
+  sample's amounts. Columns count from 0 and differ. `headerLine` names the header's line, counted
+  from 1, when it is not the asked one, such as below preamble lines padded to the header's width;
+  the header key stays the asked one. A header line past the end of the file, or one with fewer
+  cells than a chosen column needs, fails the import in words. `delimiter` reads the header and rows
+  with that delimiter instead of the asked one, which the question does not carry, so a column past
+  the asked header is not refused with 400 either: the read fails the import in words when the
+  column is past the re-read header. A partial answer, a column named twice, or a header key no
+  import of the household waits on with `map-columns` is refused with 400, and so is a column past
+  that import's header when the answer names no other header line or delimiter; with one, a column
+  past the re-read header fails the import in words, as above. The options request names the import,
+  but the kind's `readOptions` only sees the household, so the header key finds the question. An
+  answer for another header than the file's asks again.
 - **The column screen.** The import page draws the question with the shared `ImportMapper`
-  (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the
-  date order and the number format, a select per field, and the first rows read in the browser as
-  the server will read them, with a sentence for each row that would not read. It starts on the
-  guess, without its `headerLine`, since it answers on the asked line, and always carries the upload's account and categories, since the answer replaces the
-  stored options. "Read again" stays off until the date and the amount columns are chosen, each
-  column once.
+  (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the date
+  order and the number format, a select per field, and the first rows read in the browser as the
+  server will read them, with a sentence for each row that would not read. It starts on the guess,
+  without its `headerLine`, since it answers on the asked line, and always carries the upload's
+  account and categories, since the answer replaces the stored options. "Read again" stays off until
+  the date and the amount columns are chosen, each column once.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
   replaces it and makes its saver the format's author. A saved format reads the header on the line
@@ -362,20 +362,20 @@ from the bytes, never the file name.
   amounts are read in the account's). Money in becomes income, money out an expense. The payee
   and the memo are joined into the entry's memo, cut at 500 characters. The bank's own reference
   goes into `transactions.bank_reference`.
-- **Review.** A row is skipped as "Saved before" when a live entry of the account has its
-  reference, or else the same date, amount and memo. A row with a reference matches that way only
-  an entry without one (typed by hand, or brought back from an export), since another reference
-  is another payment. Each stored entry matches one row, so two equal rows in one file are both
-  saved the first time. A row is skipped as "Matches a transfer"
-  when a live transfer into or out of the account has its amount within 3 days. That skip is
-  overridable, since an expense may equal an unrelated transfer: a row the person keeps is saved
-  as an entry, with its payee memory's category as a suggestion. "Saved before" is final. A row
-  left to save is proposed as a transfer (its `transfer` suggestion is that entry's id) when another live
-  account of the household in the same currency has a live entry of the opposite amount within 3
-  days, such as the savings account's entry of money from this one, saved from that account's
-  statement or typed by hand. Each entry is proposed for one row, and each row takes the nearest
-  one still free. One query reads the candidates for the whole file: the household's live entries
-  in the file's dates plus 3 days on each side, with one of the file's amounts.
+- **Review.** A row is skipped as "Saved before" when a live entry of the account has its reference,
+  or else the same date, amount and memo. A row with a reference matches that way only an entry
+  without one (typed by hand, or brought back from an export), since another reference is another
+  payment. Each stored entry matches one row, so two equal rows in one file are both saved the first
+  time. A row is skipped as "Matches a transfer" when a live transfer into or out of the account has
+  its amount within 3 days. That skip is overridable, since an expense may equal an unrelated
+  transfer: a row the person keeps is saved as an entry, with its payee memory's category as a
+  suggestion. "Saved before" is final. A row left to save is proposed as a transfer (its `transfer`
+  suggestion is that entry's id) when another live account of the household in the same currency has
+  a live entry of the opposite amount within 3 days, such as the savings account's entry of money
+  from this one, saved from that account's statement or typed by hand. Each entry is proposed for
+  one row, and each row takes the nearest one still free. One query reads the candidates for the
+  whole file: the household's live entries in the file's dates plus 3 days on each side, with one of
+  the file's amounts.
 - **Choices.** `category` per row; without one, a row takes the upload's expense or income
   category by its sign. An income may take an expense category, as a refund. Payee memory
   (below) suggests a row's category. `transfer` per row: the review's proposal is taken unless the
@@ -479,11 +479,12 @@ two header columns only that app's export has together.
 
 The screen is "Import from another app" (`libs/ui/history-import.tsx`): it lists the eight apps
 above the picker, each with the export to make in it (the browser never translates the app names,
-only the hints), asks for the optional currency, and leaves out the picker's "The first row can name the
-columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows" names the
-account and category each row goes to, or "New: <name>" for one the save creates, as read-only
-text, since the kind takes no choices. An editor or above opens it from the Accounts page's "More actions", from
-the link under an empty account list, or from the palette's "Import from another app".
+only the hints), asks for the optional currency, and leaves out the picker's "The first row can name
+the columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows" names the
+account and category each row goes to, or "New: <name>" for one the save creates, as read-only text,
+since the kind takes no choices. An editor or above opens it from the Accounts page's "More
+actions", from the link under an empty account list, or from the palette's "Import from another
+app".
 
 - **Upload options.** `currency`, optional: the currency of a YNAB or Actual export, which name
   none. Left out, it is the household's base currency. Firefly III and the five phone apps above
@@ -541,10 +542,10 @@ payee's first 500 characters), is never remembered or looked up.
   suggestion, when that category is not archived and fits the row's sign. A person's own choice
   overrides it. All rows are looked up in one query, scoped to the household.
 - **Save.** Each saved row with a `category` choice, suggested or picked, remembers that category
-  for its payee, the last row of a payee winning, as one batched upsert in the save's
-  transaction. A row that took the upload's default category remembers nothing, and neither does
-  a choice of an archived category: the entry is saved with it, as any entry may be. Cancel, a refused
-  save and a preview write nothing.
+  for its payee, the last row of a payee winning, as one batched upsert in the save's transaction. A
+  row that took the upload's default category remembers nothing, and neither does a choice of an
+  archived category: the entry is saved with it, as any entry may be. Cancel, a refused save and a
+  preview write nothing.
 - **Undo** leaves the memory as it is.
 - **Elsewhere.** The memory goes into a household's export file (`payeeMemory`), moves with "move
   all data" (a payee the target household already remembers keeps the target's choice), and the

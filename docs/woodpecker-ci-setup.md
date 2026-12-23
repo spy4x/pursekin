@@ -119,14 +119,14 @@ the host with it.
   accepted advisory goes into the `audit` task and the step as `--ignore=<GHSA or CVE id>`, with
   a comment saying why and a link to the issue that removes it.
 - `secrets` scans commits for secrets with gitleaks, beside `install`, on every event. A pull
-  request (and its title edit) scans its own commits since it left the target branch, so a key added and then removed in
-  the same pull request still fails it; every other event scans the whole history. The log
-  shows each finding with its value redacted. Run it locally with `gitleaks git . --redact` (every
-  branch) or `gitleaks git . --redact --log-opts=origin/main..HEAD` (your branch, as CI does). To
-  allow a false positive, end its line with a `gitleaks:allow` comment; a finding in a commit that
-  is already pushed goes into `.gitleaksignore` instead, as the fingerprint gitleaks prints, under
-  a `#` comment that says why it is no secret. A real secret is revoked first: removing it from
-  the history does not help once it is public.
+  request (and its title edit) scans its own commits since it left the target branch, so a key added
+  and then removed in the same pull request still fails it; every other event scans the whole
+  history. The log shows each finding with its value redacted. Run it locally with `gitleaks git .
+  --redact` (every branch) or `gitleaks git . --redact --log-opts=origin/main..HEAD` (your branch,
+  as CI does). To allow a false positive, end its line with a `gitleaks:allow` comment; a finding in
+  a commit that is already pushed goes into `.gitleaksignore` instead, as the fingerprint gitleaks
+  prints, under a `#` comment that says why it is no secret. A real secret is revoked first:
+  removing it from the history does not help once it is public.
 - `integration` runs `deno task test:integration --parallel`, four test files at a time, against a
   throw-away `postgres:19.0-alpine` service (user `tester`, password `ci-throwaway`, database
   `template_test`, reachable as host `postgres`) and a `valkey/valkey:8.1` service (password
@@ -356,9 +356,9 @@ image, so there is no worker image. How to cut a release: [Publish a release](re
 ## The CI image
 
 `infra/ci/playwright.dockerfile` is the image of the browser steps (`browser`, `lighthouse` and
-`e2e-smoke` in `ci-browser.yml`, `e2e-full` in `e2e-full.yml`): the Playwright image, plus `unzip`, `nginx`,
-Deno and a Deno cache (`DENO_DIR=/opt/deno`) that already holds Lighthouse CI. A step that runs in
-it downloads none of them. For those steps, the Dockerfile is the one place that holds the
+`e2e-smoke` in `ci-browser.yml`, `e2e-full` in `e2e-full.yml`): the Playwright image, plus `unzip`,
+`nginx`, Deno and a Deno cache (`DENO_DIR=/opt/deno`) that already holds Lighthouse CI. A step that
+runs in it downloads none of them. For those steps, the Dockerfile is the one place that holds the
 versions of Playwright, Deno and Lighthouse CI.
 
 `infra/ci/runtimes.dockerfile` is the image for the `runtimes` step of `ci.yml`: the Node image plus

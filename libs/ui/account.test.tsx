@@ -751,6 +751,7 @@ describe("AppFrame", () => {
         "Goals: G then S",
         "Tags: G then T",
         "Notes: G then N",
+        "Billing",
         "Sign out",
       ])
     })
@@ -788,12 +789,13 @@ describe("AppFrame", () => {
         "Repeating entries: G then R",
         "Goals: G then S",
         "Tags: G then T",
+        "Billing",
         "Sign out",
       ])
     })
   })
 
-  it("offers no Notes destination in the rail, the phone bar or the menu when the notes are off, and moves Tags from the menu to the rail", async () => {
+  it("offers no Notes destination in the rail, the phone bar or the menu when the notes are off, and keeps Tags in the menu", async () => {
     const links = () =>
       [...document.querySelectorAll("a[href]")].map((link) => link.getAttribute("href")!)
     await mount(<AppFrame user={ada} onSignOut={() => {}}>page</AppFrame>)

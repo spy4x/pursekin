@@ -105,40 +105,41 @@ at `0 3 * * *`, the gift endings (`billing.gift-endings`,
 [billing-operator.md](billing-operator.md#give-a-paid-plan-free)) at `30 3 * * *`, the blog's
 sharing results read (`blog.share-results`, [blog.md](blog.md#sharing-results)) at `17 * * * *`, and
 the weekly digest's queue (`notifications.weekly-digest-schedule`,
-[weekly-digest.md](weekly-digest.md)) at `5 * * * *`. The repeating entries (`recurring.make-entries`, `libs/server/jobs/recurring-entries.ts`)
-run every hour: each run makes the entries of repeating rules whose day has begun in their
-household's time zone, at most 100 per rule, as the rule's author. A unique key on the rule and the
-date makes a rerun write nothing twice. A rule whose author can no longer write, or whose account
-or category is archived, is paused with its reason, and a read-only or full household writes
-nothing that run; the missed dates are made once the cause is gone. A rule stopped by a missing
-rate is logged and tried again the next hour; only an error the job does not expect fails the run.
-The bill reminders (`recurring.bill-reminders`, `libs/server/jobs/bill-reminders.ts`) run at
-`15 * * * *`: a member who chose a lead of 0, 1, 3 or 7 days gets an inbox notification and a web
-push for each live, unpaused expense rule that falls on the household's date plus that lead, unless
-that date is skipped. A household's reminders go out in the first run once its local hour is 9 or
-later (`BILL_REMINDER_HOUR`), never at midnight. A unique key on member, rule and date makes a rerun send nothing twice, and
-the nightly cleanup removes the keys of dates over 30 days gone. A member sets the lead in the
-household's settings (`libs/ui/bill-reminder.tsx`, `apps/spa/src/state/bill-reminder.ts`): any role
-may change their own, online only, and the last answer stays readable offline. The admin
-panel's Repeating entries page counts members per lead and lists up to
-`ADMIN_BILL_REMINDER_MEMBER_LIMIT` (50) of them, newest change first; a member with the reminders
-off has no row and is neither counted nor listed. The data export has a `bill_reminders` section
-with the member's lead and e-mail flag per household, and leaves the sent keys out.
-The daily budget messages (`budgets.daily-messages`, `libs/server/jobs/budget-messages.ts`) run at
-`20 * * * *`: a member with a row in `budget_message_settings` gets one `budget.daily` inbox
-notification and web push a day, in the first run once the household's local hour reaches the
-row's `hour` (0 to 23). A member of any role turns it on, and picks the hour, in the household's
-settings (`household.setBudgetMessage`, default 8:00); off deletes the row. The admin panel's
-Repeating entries page counts the members with it on and lists up to
-`ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT` (50) of them, newest change first. The text says what is left to spend this month, or how far over
-the budget the household is (`budgetLeft` in `libs/domain/budgets/+lib.ts`). When the month has no
-limit or envelope, a budget is left out of the total, or the figure is too large to be exact, the
-member gets nothing that day and no key is written, so a budget set later the same day still
-sends. A unique key on member, household and local date (`budget_messages_sent`) makes a rerun send
-nothing twice, and the nightly cleanup removes keys over 30 days old. The worker builds the budget
-reader (`apps/worker/budget-reader.ts`) and reads the month once per member each hour until the
-message is sent; without a reader the job logs `budget messages: off` and does nothing. A household
-whose budgets cannot be read is logged by id and skipped for that run.
+[weekly-digest.md](weekly-digest.md)) at `5 * * * *`. The repeating entries
+(`recurring.make-entries`, `libs/server/jobs/recurring-entries.ts`) run every hour: each run makes
+the entries of repeating rules whose day has begun in their household's time zone, at most 100 per
+rule, as the rule's author. A unique key on the rule and the date makes a rerun write nothing twice.
+A rule whose author can no longer write, or whose account or category is archived, is paused with
+its reason, and a read-only or full household writes nothing that run; the missed dates are made
+once the cause is gone. A rule stopped by a missing rate is logged and tried again the next hour;
+only an error the job does not expect fails the run. The bill reminders (`recurring.bill-reminders`,
+`libs/server/jobs/bill-reminders.ts`) run at `15 * * * *`: a member who chose a lead of 0, 1, 3 or 7
+days gets an inbox notification and a web push for each live, unpaused expense rule that falls on
+the household's date plus that lead, unless that date is skipped. A household's reminders go out in
+the first run once its local hour is 9 or later (`BILL_REMINDER_HOUR`), never at midnight. A unique
+key on member, rule and date makes a rerun send nothing twice, and the nightly cleanup removes the
+keys of dates over 30 days gone. A member sets the lead in the household's settings
+(`libs/ui/bill-reminder.tsx`, `apps/spa/src/state/bill-reminder.ts`): any role may change their own,
+online only, and the last answer stays readable offline. The admin panel's Repeating entries page
+counts members per lead and lists up to `ADMIN_BILL_REMINDER_MEMBER_LIMIT` (50) of them, newest
+change first; a member with the reminders off has no row and is neither counted nor listed. The data
+export has a `bill_reminders` section with the member's lead and e-mail flag per household, and
+leaves the sent keys out. The daily budget messages (`budgets.daily-messages`,
+`libs/server/jobs/budget-messages.ts`) run at `20 * * * *`: a member with a row in
+`budget_message_settings` gets one `budget.daily` inbox notification and web push a day, in the
+first run once the household's local hour reaches the row's `hour` (0 to 23). A member of any role
+turns it on, and picks the hour, in the household's settings (`household.setBudgetMessage`, default
+8:00); off deletes the row. The admin panel's Repeating entries page counts the members with it on
+and lists up to `ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT` (50) of them, newest change first. The text says
+what is left to spend this month, or how far over the budget the household is (`budgetLeft` in
+`libs/domain/budgets/+lib.ts`). When the month has no limit or envelope, a budget is left out of the
+total, or the figure is too large to be exact, the member gets nothing that day and no key is
+written, so a budget set later the same day still sends. A unique key on member, household and local
+date (`budget_messages_sent`) makes a rerun send nothing twice, and the nightly cleanup removes keys
+over 30 days old. The worker builds the budget reader (`apps/worker/budget-reader.ts`) and reads the
+month once per member each hour until the message is sent; without a reader the job logs `budget
+messages: off` and does nothing. A household whose budgets cannot be read is logged by id and
+skipped for that run.
 
 ### Bill reminders by e-mail
 
