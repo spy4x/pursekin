@@ -115,3 +115,9 @@
   --color-primary: oklch(0.48 0.19 262);
   --color-accent: oklch(0.48 0.19 262);
 }
+
+/* The library's dark tint for a selected row or cell, at 25% instead of 30%: this blue is lighter
+   than the library's accent, so at 30% muted text on a card reads 4.4:1, below 4.5:1. */
+.dark {
+  --color-selected-soft: color-mix(in oklab, var(--color-accent-900) 25%, transparent);
+}
