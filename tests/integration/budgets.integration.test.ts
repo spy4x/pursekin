@@ -849,7 +849,7 @@ Deno.test("budget methods and moves against Postgres", async (t) => {
         })
         expect(november).toMatchObject({ method: BudgetMethod.ENVELOPES, methodVersion: 1 })
         expect(november.readyToAssign).toBe(57500)
-        // No row converted anything: the month's rate date is the envelopes' (#525). December's
+        // No row converted anything: the month's rate date is the envelopes'. December's
         // assignment asked for 10 December and got the rate of 5 December.
         expect(november.rateDate).toBe("2026-11-30")
         expect(december.rateDate).toBe("2026-12-05")

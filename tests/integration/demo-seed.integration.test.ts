@@ -1125,12 +1125,12 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     )
     expect(seedPosts.length).toBeGreaterThan(0)
     await upsertSeedPosts(sql, seedPosts)
-    // A live post moved with "Change URL": its old address is the website's too (#418).
+    // A live post moved with "Change URL": its old address is the website's too.
     await sql`
       UPDATE blog_posts SET slug = slug || '-moved'
       WHERE id = (SELECT id FROM blog_posts WHERE published_at IS NOT NULL ORDER BY id LIMIT 1)
     `
-    // An operator's earlier version of a post, which History brings back (#418).
+    // An operator's earlier version of a post, which History brings back.
     await sql`
       INSERT INTO blog_post_revisions (
         id, post_id, slug, title, description, body_md, language, saved_by_id, saved_by_name
@@ -1138,7 +1138,7 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
       SELECT ${uuidV7()}, id, slug, title, description, body_md, language, ${before}, 'Maya Chen'
       FROM blog_posts ORDER BY id LIMIT 1
     `
-    // A post's draft video and a Short upload in progress (#1130): the website's, not demo data.
+    // A post's draft video and a Short upload in progress: the website's, not demo data.
     await sql`
       INSERT INTO post_videos (id, post_id, kind, file_key, content_type, size)
       SELECT ${uuidV7()}, id, 1, 'blog/videos/' || id || '/v.mp4', 'video/mp4', 1000
@@ -1167,14 +1167,14 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     await drainJobs(sql)
     const keys = await sql<{ objectKey: string }[]>`SELECT object_key FROM note_attachments`
     expect(keys.length).toBeGreaterThan(0)
-    // A profile picture's object is queued too (#228); the seed gives nobody one.
+    // A profile picture's object is queued too; the seed gives nobody one.
     const picture = uuidV7()
     await sql`
       UPDATE users SET picture_id = ${picture}, picture_type = 'image/webp', picture_state = 2
       WHERE id = (SELECT min(id) FROM users)
     `
     keys.push({ objectKey: `pictures/${picture}` })
-    // And its processed width (#464).
+    // And its processed width.
     await sql`
       INSERT INTO images (id, object_key, processed_at) VALUES (${picture}, ${`pictures/${picture}`}, now())
     `
@@ -1653,7 +1653,7 @@ async function outOfOrder(
 }
 
 Deno.test("the seeds' audit rows are never after now and have ids in the order of their times", async () => {
-  // A Friday that passed, and the Tuesday that dated a GitHub link 50 minutes after now (#469).
+  // A Friday that passed, and the Tuesday that dated a GitHub link 50 minutes after now.
   for (const now of [new Date("2026-10-23T12:00:00Z"), new Date("2026-10-27T18:25:59Z")]) {
     await withSchema(async (sql) => {
       await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, now })

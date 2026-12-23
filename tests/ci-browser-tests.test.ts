@@ -400,7 +400,7 @@ Deno.test("only the nightly run runs the whole suite, and it skips the smoke set
 })
 
 Deno.test("the whole suite runs in two shards after ci-browser, whether ci-browser passed or failed", async () => {
-  // One shard on one worker took longer than its deadline (#481); each shard is a workflow with
+  // One shard on one worker took longer than its deadline; each shard is a workflow with
   // its own checkout and services. Lighthouse in ci-browser measures with no suite beside it.
   const full = (await workflow(E2E_FULL)) as Workflow & {
     matrix?: { SHARD?: string[] }
@@ -770,7 +770,7 @@ Deno.test("only a metadata edit can reuse check, and WIP always checks and scans
 
 Deno.test(`#1732 browser scripts build both apps once and Lighthouse can run alone`, async () => {
   const { browser, lighthouse } = (await browserWorkflow()).steps!
-  expect(browser.commands).toContain(`e2e/mpa/run.sh`)
+  expect(browser.commands!.join(`\n`)).toContain(`*) e2e/mpa/run.sh ;;`)
   expect(browser.commands).toContain(`SPA_SERVER=nginx e2e/spa/run.sh`)
   expect(browser.commands!.join(`\n`)).not.toMatch(/deno task (?:spa:|mpa:)?build/)
   expect(lighthouse.commands).toContain(`test -f apps/mpa/dist/server.js || deno task mpa:build`)

@@ -129,7 +129,11 @@ from these steps.
 8. In `apps/spa/src/state/transactions.ts`, delete the `currentLayer` and `offlineTransactions`
    imports, and pass `onlineTransactions` to `createTransactionsStore` as it is. In
    `apps/spa/src/state/transfers.ts`, delete the `currentLayer` and `offlineTransfers` imports, and
-   pass `onlineTransfers` to `createTransfersStore` as it is.
+   pass `onlineTransfers` to `createTransfersStore` as it is. In
+   `apps/spa/src/state/recurring.ts`, delete the `offlineRecurring` import, and pass
+   `onlineRecurring` to `createRecurringStore` as it is. In `apps/spa/src/state/palette-data.ts`,
+   delete the `deviceCopyChanged` and `deviceEntries` imports, answer `[]` for the entries, and pass
+   `signal(null)` as `deviceChanged`.
 9. In `apps/spa/src/views/AppShell.tsx`:
    - delete the `readNotesOnDevice` import, and make the search's `deviceNotes` answer `[]`;
    - delete `useSignOut` and the `watchUnsentChanges`, `reviewConflicts` and `UnsentSignOut`
@@ -140,8 +144,8 @@ from these steps.
 11. In `apps/spa/src/views/NotesView.tsx`, `apps/spa/src/views/NoteEditorView.tsx`,
     `apps/spa/src/views/TagsView.tsx` and `apps/spa/src/views/TagEditorView.tsx`, delete the
     `OfflineStatus` import and element and the `reviewChanges` import. In
-    `apps/spa/src/views/TransactionsView.tsx`, delete the `OfflineStatus` import and the `intro`
-    prop that renders it. In `NoteEditorView.tsx`,
+    `apps/spa/src/views/TransactionsView.tsx` and `apps/spa/src/views/GoalsView.tsx`, delete the
+    `OfflineStatus` and `reviewChanges` imports and the `intro` prop that renders it. In `NoteEditorView.tsx`,
     also delete the `watchNotesQueue` import and the effect that calls it. Nothing then imports
     `apps/spa/src/views/review-changes.ts`. Delete it and
     `apps/spa/src/views/review-changes.test.ts`.
