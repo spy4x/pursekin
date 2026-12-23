@@ -61,7 +61,11 @@ Deno.test(`capture kills a group that ignores SIGINT and SIGTERM`, async () => {
   // `exec` keeps the ignored signals ignored, so only SIGKILL ends it, with no child left behind.
   const hang = `trap '' INT TERM; echo started; exec sleep 600`
   const started = performance.now()
-  const { success, output } = await capture([`-c`, hang], { command: `sh`, deadlineMs: 1_000 })
+  const { success, output } = await capture([`-c`, hang], {
+    command: `sh`,
+    deadlineMs: 1_000,
+    interruptGraceMs: 1_000,
+  })
   expect(success).toBe(false)
   expect(performance.now() - started).toBeLessThan(20_000)
   expect(output).toContain(`started\n`)
@@ -149,6 +153,51 @@ Deno.test(`capture ends a run whose signal was already aborted at once`, async (
   })
   expect(success).toBe(false)
   expect(performance.now() - started).toBeLessThan(20_000)
+})
+
+Deno.test(`capture restarts the deadline at every test or step result`, async () => {
+  // One run per kind of result, each longer than the deadline, with the line split inside a colour
+  // code and inside the result word, as a pipe may split it.
+  const results = [`32mo k`, `31mFAIL ED`, `33migno red`]
+  await Promise.all(results.map(async (result) => {
+    const [head, tail] = result.split(` `)
+    const script = `for i in $(seq 16); do printf './a.test.ts => t%s ... \\033[0m\\033[3' $i; ` +
+      `sleep 0.2; printf '${head.slice(1)}'; sleep 0.1; ` +
+      `printf '${tail}\\033[0m \\033[38;5;245m(1ms)\\033[0m\\n'; sleep 0.2; done`
+    const { success, output } = await capture([`-c`, script], { command: `sh`, deadlineMs: 5_000 })
+    expect(output).not.toContain(`without finishing`)
+    expect(success).toBe(true)
+  }))
+})
+
+Deno.test(`capture kills a group whose output holds no new result`, async () => {
+  // It ends by itself after 30 s or more, so a deadline that this output restarts fails the test.
+  const chatter = `for i in $(seq 150); do echo 'running 1 test from ./a.test.ts'; ` +
+    `echo 'Check a.test.ts'; echo 'still waiting ... ok'; echo 'retry (1ms)'; sleep 0.2; done`
+  const { success, output } = await capture([`-c`, chatter], {
+    command: `sh`,
+    deadlineMs: 2_000,
+    interruptGraceMs: 5_000,
+  })
+  expect(success).toBe(false)
+  expect(output).toContain(`s without finishing. Running: unknown\n`)
+})
+
+Deno.test(`capture kills a group that goes silent after its results, naming the last`, async () => {
+  // The results span longer than the deadline, and the silence ends by itself after 60 s.
+  const script = `for i in 1 2 3 4 5 6; do echo "t$i ... ok (1ms)"; sleep 1; done; exec sleep 60`
+  const { success, output } = await capture([`-c`, script], { command: `sh`, deadlineMs: 4_000 })
+  expect(success).toBe(false)
+  expect(output).toContain(`Running: unknown\nLast result: t6 ... ok (1ms)\n`)
+})
+
+Deno.test(`capture names the tests of a group that answers SIGINT slowly`, async () => {
+  // Like \`deno test\` on a starved host: it prints the pending tests seconds after the SIGINT.
+  const slow = `trap 'sleep 8; echo "The following tests were pending:"; echo; ` +
+    `echo "slow one => ./a.test.ts:1:6"; exit 130' INT; while :; do sleep 1; done`
+  const { success, output } = await capture([`-c`, slow], { command: `sh`, deadlineMs: 5_000 })
+  expect(success).toBe(false)
+  expect(output).toContain(`s without finishing. Running: \nslow one => ./a.test.ts:1:6\n`)
 })
 
 /** Sends `name` to a script running `capture` and checks the group's child dies with it. */
