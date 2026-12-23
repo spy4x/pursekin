@@ -3,118 +3,28 @@
  * what reaches the server before Save, what is kept on connect, and the saved entry.
  */
 import { expect } from "@std/expect"
-import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from "@std/testing/bdd"
-import { Window } from "happy-dom"
+import { describe, it } from "@std/testing/bdd"
 import { render } from "preact"
 import { act } from "preact/test-utils"
-import { I18nContext } from "@spy4x/preact-ui/i18n"
 import { fakes, GROUP, network, PAGE, type Sent } from "./clipper-view.fakes.ts"
-import { ENGLISH } from "@ui/i18n-testing.ts"
-import { createMemoryOutboxStore, createPromiseLock } from "@spy4x/realtime/outbox"
+import {
+  type Area,
+  CONNECTION,
+  find,
+  popup,
+  ports,
+  press,
+  root,
+  SERVER,
+  settle,
+  shown,
+  store,
+  submit,
+  TOKEN,
+  type,
+  window,
+} from "./clipper-view.harness.tsx"
 import type { Kept } from "../browser.ts"
-import type { DraftPayload, QueuePorts } from "../entry-queue.ts"
-import { ClipperView } from "./clipper-view.tsx"
-
-const window = new Window({ url: "http://clipper.localhost/popup.html" })
-const own = {
-  chrome: (globalThis as { chrome?: unknown }).chrome,
-  document: globalThis.document,
-  fetch: globalThis.fetch,
-  FormData: globalThis.FormData,
-  getComputedStyle: globalThis.getComputedStyle,
-  location: globalThis.location,
-}
-
-beforeAll(() => {
-  Object.assign(globalThis, {
-    document: window.document,
-    FormData: window.FormData,
-    getComputedStyle: window.getComputedStyle.bind(window),
-    location: window.location,
-  })
-})
-
-afterAll(async () => {
-  Object.assign(globalThis, own)
-  await window.happyDOM.close()
-})
-
-let root: HTMLElement | null = null
-
-/** This device's queue storage, new for each test. */
-let ports: QueuePorts
-let store: ReturnType<typeof createMemoryOutboxStore<DraftPayload, { version: number }>>
-beforeEach(() => {
-  network.online = true
-  store = createMemoryOutboxStore()
-  ports = {
-    store,
-    lock: createPromiseLock(),
-    canSend: () => network.online,
-    deleteStore: async () => {
-      for (const draft of await store.readOutbox()) await store.removeEntry(draft.seq!)
-    },
-  }
-})
-
-afterEach(async () => {
-  if (root) await act(() => render(null, root!))
-  document.body.innerHTML = ""
-  root = null
-})
-
-const SERVER = "https://app.pursekin.com"
-const TOKEN = "tpl_secret-token-0000"
-const CONNECTION = { server: SERVER, token: TOKEN, groupId: GROUP }
-
-/** The part of `chrome.storage.local` a test replaces. */
-type Area = { set: (items: Kept) => Promise<void> }
-
-/** Renders the popup and lets every call it starts settle. */
-async function popup(): Promise<void> {
-  if (root) await act(() => render(null, root!))
-  root?.remove()
-  root = document.createElement("div")
-  document.body.append(root)
-  await act(() =>
-    render(
-      <I18nContext.Provider value={ENGLISH}>
-        <ClipperView queuePorts={ports} />
-      </I18nContext.Provider>,
-      root!,
-    )
-  )
-  await settle()
-}
-
-async function settle(): Promise<void> {
-  for (let turn = 0; turn < 10; turn++) {
-    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
-  }
-}
-
-function find<T extends Element = HTMLElement>(selector: string): T {
-  const element = document.querySelector(selector)
-  if (!element) throw new Error(`nothing matches ${selector}`)
-  return element as unknown as T
-}
-
-async function type(selector: string, value: string): Promise<void> {
-  const field = find<HTMLInputElement>(selector)
-  field.value = value
-  await act(() => {
-    field.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event)
-  })
-}
-
-async function submit(selector: string): Promise<void> {
-  await act(() => {
-    find(selector).closest("form")!.dispatchEvent(
-      new window.SubmitEvent("submit", { bubbles: true, cancelable: true }) as unknown as Event,
-    )
-  })
-  await settle()
-}
 
 const pageTextSent = (sent: Sent[]) =>
   sent.filter((call) => call.path === "/clips/read" && call.body?.text !== "")
@@ -273,12 +183,6 @@ describe("ClipperView when the kept connection fails", () => {
   })
 })
 
-/** The text of an element, `null` when absent: a failed assertion never prints a DOM node. */
-const shown = (name: string) => document.querySelector(`[data-e2e="${name}"]`)?.textContent ?? null
-const press = async (name: string) => {
-  await act(() => find(`[data-e2e="${name}"]`).click())
-  await settle()
-}
 const saves = (sent: Sent[]) => sent.filter((call) => call.path === "/entries")
 
 /** Opens once with a connection, so the lists are kept, then again without one. */
@@ -295,163 +199,6 @@ async function saveOffline(amount: string): Promise<void> {
   await type(`#transaction-amount`, amount)
   await press("transaction-save")
 }
-
-/** The calls that add something: entries and repeating entries. */
-const added = (sent: Sent[]) =>
-  sent.filter((call) => call.path === "/entries" || call.path === "/recurring-rules")
-const repeatSwitch = () => find(`#clipper-repeat`)
-
-describe("ClipperView on a subscription's page", () => {
-  const kept = (): Kept => ({ connection: CONNECTION, categoryId: "food" })
-
-  it("offers the page's monthly repeat switched on, and says when it starts", async () => {
-    fakes(kept(), { draft: { repeat: "month" } })
-
-    await popup()
-
-    expect(repeatSwitch().getAttribute("aria-checked")).toBe("true")
-    expect(shown("clipper-repeat")).toContain("Repeat monthly")
-    expect(shown("clipper-repeat")).toContain("Monthly on day 20, starting December 20, 2026.")
-  })
-
-  it("adds one repeating entry on a double press, and no entry", async () => {
-    const { sent } = fakes(kept(), { draft: { repeat: "month" } })
-    await popup()
-
-    await act(() => {
-      find(`[data-e2e="transaction-save"]`).click()
-      find(`[data-e2e="transaction-save"]`).click()
-    })
-    await settle()
-
-    expect(added(sent).map((call) => call.path)).toEqual(["/recurring-rules"])
-    expect(added(sent)[0].body).toMatchObject({
-      accountId: "card",
-      categoryId: "food",
-      kind: 1,
-      amount: 1250,
-      currency: "USD",
-      memo: "Bookshop",
-      rrule: "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=20",
-      startDate: "2026-12-20",
-    })
-    expect(shown("clipper-saved")).toContain("The repeating transaction was added")
-    expect(find(`[data-e2e="clipper-open"]`).getAttribute("href")).toBe(
-      `${SERVER}/recurring?group=${GROUP}`,
-    )
-  })
-
-  it("adds one entry with the switch off, and says nothing of a repeat", async () => {
-    const { sent } = fakes(kept(), { draft: { repeat: "month" } })
-    await popup()
-
-    await act(() => repeatSwitch().click())
-    expect(repeatSwitch().getAttribute("aria-checked")).toBe("false")
-    expect(shown("clipper-repeat")).toBe("Repeat monthly")
-    await press("transaction-save")
-
-    expect(added(sent).map((call) => call.path)).toEqual(["/entries"])
-    expect(shown("clipper-saved")).toContain("The entry was added")
-  })
-
-  it("follows the form's date, and stays readable with the amount and account empty", async () => {
-    fakes({ connection: CONNECTION }, { draft: { repeat: "month", total: undefined } })
-    await popup()
-    const date = find<HTMLInputElement>(`[data-e2e="transaction-date"]`)
-
-    date.value = "2099-01-31"
-    await act(() =>
-      void date.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event)
-    )
-
-    expect(shown("clipper-repeat")).toContain("starting January 31, 2099.")
-    expect(shown("clipper-repeat")).not.toContain("since then")
-  })
-
-  it("shows no switch on a page without a repeat, or with the AI off", async () => {
-    fakes(kept())
-    await popup()
-    expect(shown("clipper-repeat")).toBeNull()
-
-    fakes(kept(), { ai: "AI_OFF", draft: { repeat: "month" } })
-    await popup()
-    expect(shown("clipper-repeat")).toBeNull()
-  })
-
-  it("keeps the form after a plan refusal, and then adds one entry with the switch off", async () => {
-    const server: Parameters<typeof fakes>[1] = {
-      draft: { repeat: "month" },
-      refuseSave: [402, "PLAN_LIMIT_REACHED"],
-    }
-    const { sent } = fakes(kept(), server)
-    await popup()
-    await press("transaction-save")
-    expect(find("form").textContent).toContain("reached its plan's limit")
-    expect(find<HTMLInputElement>(`#transaction-amount`).value).toContain("12.50")
-    delete server.refuseSave
-
-    await act(() => repeatSwitch().click())
-    await press("transaction-save")
-
-    expect(added(sent).map((call) => call.path)).toEqual(["/recurring-rules", "/entries"])
-    expect(shown("clipper-saved")).toContain("The entry was added")
-  })
-
-  it("moves to the split it cannot repeat, and to the leap day it cannot start on", async () => {
-    fakes(kept(), { draft: { repeat: "year", date: "2028-02-29" } })
-    await popup()
-    await press("transaction-save")
-    expect(find("form").textContent).toContain("can't start on 29 February")
-    expect(document.activeElement?.id).toBe("transaction-date")
-
-    await press("transaction-split")
-    const other = find<HTMLSelectElement>(`#transaction-part-category-1`)
-    other.value = "home"
-    await act(() =>
-      void other.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event)
-    )
-    await type(`#transaction-part-amount-0`, "10")
-    await type(`#transaction-part-amount-1`, "2.50")
-    await press("transaction-save")
-
-    expect(shown("transaction-parts")).toContain("A repeating transaction can't be split")
-    expect(document.activeElement?.id).toBe("transaction-parts-error")
-  })
-
-  it("says a rule kept offline was added as a repeating one once it is sent", async () => {
-    const { sent } = fakes(kept(), { draft: { repeat: "week" } })
-    await popup()
-    network.online = false
-    await press("transaction-save")
-    expect(shown("clipper-kept")).not.toBeNull()
-
-    network.online = true
-    await act(() => void globalThis.dispatchEvent(new Event("online")))
-    await settle()
-
-    expect(added(sent).map((call) => call.path)).toEqual(["/recurring-rules"])
-    expect(shown("clipper-saved")).toContain("The repeating transaction was added")
-  })
-
-  it("reopens a refused rule with its switch, on a page with no repeat", async () => {
-    const server: Parameters<typeof fakes>[1] = {
-      draft: { repeat: "month" },
-      refuseSave: [404, "ACCOUNT_NOT_FOUND"],
-    }
-    fakes(kept(), server)
-    await popup()
-    network.online = false
-    await press("transaction-save")
-    network.online = true
-    delete server.draft
-    await popup()
-    expect(shown("clipper-repeat")).toBeNull()
-
-    await press("clipper-draft-edit")
-
-    expect(repeatSwitch().getAttribute("aria-checked")).toBe("true")
-  })
-})
 
 describe("ClipperView without a connection", () => {
   it("offers a blank entry from the kept lists without reading the page", async () => {

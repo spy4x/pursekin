@@ -1,0 +1,174 @@
+/** The popup on a subscription's page: the repeat switch, what Save sends and what it says. */
+import { expect } from "@std/expect"
+import { describe, it } from "@std/testing/bdd"
+import { act } from "preact/test-utils"
+import { fakes, GROUP, network, type Sent } from "./clipper-view.fakes.ts"
+import {
+  CONNECTION,
+  find,
+  popup,
+  press,
+  SERVER,
+  settle,
+  shown,
+  type,
+  window,
+} from "./clipper-view.harness.tsx"
+import type { Kept } from "../browser.ts"
+
+/** The calls that add something: entries and repeating entries. */
+const added = (sent: Sent[]) =>
+  sent.filter((call) => call.path === "/entries" || call.path === "/recurring-rules")
+const repeatSwitch = () => find(`#clipper-repeat`)
+
+describe("ClipperView on a subscription's page", () => {
+  const kept = (): Kept => ({ connection: CONNECTION, categoryId: "food" })
+
+  it("offers the page's monthly repeat switched on, and says when it starts", async () => {
+    fakes(kept(), { draft: { repeat: "month" } })
+
+    await popup()
+
+    expect(repeatSwitch().getAttribute("aria-checked")).toBe("true")
+    expect(shown("clipper-repeat")).toContain("Repeat monthly")
+    expect(shown("clipper-repeat")).toContain("Monthly on day 20, starting December 20, 2026.")
+  })
+
+  it("adds one repeating entry on a double press, and no entry", async () => {
+    const { sent } = fakes(kept(), { draft: { repeat: "month" } })
+    await popup()
+
+    await act(() => {
+      find(`[data-e2e="transaction-save"]`).click()
+      find(`[data-e2e="transaction-save"]`).click()
+    })
+    await settle()
+
+    expect(added(sent).map((call) => call.path)).toEqual(["/recurring-rules"])
+    expect(added(sent)[0].body).toMatchObject({
+      accountId: "card",
+      categoryId: "food",
+      kind: 1,
+      amount: 1250,
+      currency: "USD",
+      memo: "Bookshop",
+      rrule: "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=20",
+      startDate: "2026-12-20",
+    })
+    expect(shown("clipper-saved")).toContain("The repeating transaction was added")
+    expect(find(`[data-e2e="clipper-open"]`).getAttribute("href")).toBe(
+      `${SERVER}/recurring?group=${GROUP}`,
+    )
+  })
+
+  it("adds one entry with the switch off, and says nothing of a repeat", async () => {
+    const { sent } = fakes(kept(), { draft: { repeat: "month" } })
+    await popup()
+
+    await act(() => repeatSwitch().click())
+    expect(repeatSwitch().getAttribute("aria-checked")).toBe("false")
+    expect(shown("clipper-repeat")).toBe("Repeat monthly")
+    await press("transaction-save")
+
+    expect(added(sent).map((call) => call.path)).toEqual(["/entries"])
+    expect(shown("clipper-saved")).toContain("The entry was added")
+  })
+
+  it("follows the form's date, and stays readable with the amount and account empty", async () => {
+    fakes({ connection: CONNECTION }, { draft: { repeat: "month", total: undefined } })
+    await popup()
+    const date = find<HTMLInputElement>(`[data-e2e="transaction-date"]`)
+
+    date.value = "2099-01-31"
+    await act(() =>
+      void date.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event)
+    )
+
+    expect(shown("clipper-repeat")).toContain("starting January 31, 2099.")
+    expect(shown("clipper-repeat")).not.toContain("since then")
+  })
+
+  it("shows no switch on a page without a repeat, or with the AI off", async () => {
+    fakes(kept())
+    await popup()
+    expect(shown("clipper-repeat")).toBeNull()
+
+    fakes(kept(), { ai: "AI_OFF", draft: { repeat: "month" } })
+    await popup()
+    expect(shown("clipper-repeat")).toBeNull()
+  })
+
+  it("keeps the form after a plan refusal, and then adds one entry with the switch off", async () => {
+    const server: Parameters<typeof fakes>[1] = {
+      draft: { repeat: "month" },
+      refuseSave: [402, "PLAN_LIMIT_REACHED"],
+    }
+    const { sent } = fakes(kept(), server)
+    await popup()
+    await press("transaction-save")
+    expect(find("form").textContent).toContain("reached its plan's limit")
+    expect(find<HTMLInputElement>(`#transaction-amount`).value).toContain("12.50")
+    delete server.refuseSave
+
+    await act(() => repeatSwitch().click())
+    await press("transaction-save")
+
+    expect(added(sent).map((call) => call.path)).toEqual(["/recurring-rules", "/entries"])
+    expect(shown("clipper-saved")).toContain("The entry was added")
+  })
+
+  it("moves to the split it cannot repeat, and to the leap day it cannot start on", async () => {
+    fakes(kept(), { draft: { repeat: "year", date: "2028-02-29" } })
+    await popup()
+    await press("transaction-save")
+    expect(find("form").textContent).toContain("can't start on 29 February")
+    expect(document.activeElement?.id).toBe("transaction-date")
+
+    await press("transaction-split")
+    const other = find<HTMLSelectElement>(`#transaction-part-category-1`)
+    other.value = "home"
+    await act(() =>
+      void other.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event)
+    )
+    await type(`#transaction-part-amount-0`, "10")
+    await type(`#transaction-part-amount-1`, "2.50")
+    await press("transaction-save")
+
+    expect(shown("transaction-parts")).toContain("A repeating transaction can't be split")
+    expect(document.activeElement?.id).toBe("transaction-parts-error")
+  })
+
+  it("says a rule kept offline was added as a repeating one once it is sent", async () => {
+    const { sent } = fakes(kept(), { draft: { repeat: "week" } })
+    await popup()
+    network.online = false
+    await press("transaction-save")
+    expect(shown("clipper-kept")).not.toBeNull()
+
+    network.online = true
+    await act(() => void globalThis.dispatchEvent(new Event("online")))
+    await settle()
+
+    expect(added(sent).map((call) => call.path)).toEqual(["/recurring-rules"])
+    expect(shown("clipper-saved")).toContain("The repeating transaction was added")
+  })
+
+  it("reopens a refused rule with its switch, on a page with no repeat", async () => {
+    const server: Parameters<typeof fakes>[1] = {
+      draft: { repeat: "month" },
+      refuseSave: [404, "ACCOUNT_NOT_FOUND"],
+    }
+    fakes(kept(), server)
+    await popup()
+    network.online = false
+    await press("transaction-save")
+    network.online = true
+    delete server.draft
+    await popup()
+    expect(shown("clipper-repeat")).toBeNull()
+
+    await press("clipper-draft-edit")
+
+    expect(repeatSwitch().getAttribute("aria-checked")).toBe("true")
+  })
+})
