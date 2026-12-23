@@ -7,6 +7,7 @@ import { AccessError, type Actor, UserMFAStatus } from "@domain/identity"
 import { ApiTokenError } from "@domain/api-tokens"
 import { AttachmentListQuery } from "@domain/attachments"
 import { NoteListQuery, NoteLocateQuery, NoteMoveCommand } from "@domain/notes"
+import { TransactionCreateCommand } from "@domain/transactions"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { ATTACHMENT_TOKEN_MESSAGES } from "../features/attachments/token-resource.ts"
 import { NOTE_TOKEN_MESSAGES } from "../features/notes/token-resource.ts"
@@ -411,6 +412,23 @@ describe("refuseViewOnly", () => {
 
     await expect(refused).rejects.toThrow(AccessError)
     await refused.catch((error) => expect(error.code).toBe("VIEW_ONLY"))
+    expect(handled).toBe(false)
+  })
+
+  it("refuses a view-as session's new entry, a finance command no list names", async () => {
+    const commandBus = new CommandBus()
+    commandBus.use(refuseViewOnly)
+    let handled = false
+    commandBus.register(TransactionCreateCommand, () => {
+      handled = true
+      return Promise.reject(new Error("written"))
+    })
+
+    const refused = commandBus.execute(
+      new TransactionCreateCommand({ actor: viewing } as TransactionCreateCommand["data"]),
+    )
+
+    await expect(refused).rejects.toMatchObject({ code: "VIEW_ONLY" })
     expect(handled).toBe(false)
   })
 
