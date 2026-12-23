@@ -2,8 +2,9 @@
 
 The Clipper saves an online purchase to a household in one click. On an order confirmation or a
 receipt, a person opens the extension's popup. The server's AI reads the page's visible text into a
-prefilled expense: the amount, the currency, the date and the shop as the memo. The person checks
-it and presses Add transaction. It talks to the server only through the
+prefilled expense: the amount, the currency, the date and the shop as the memo. On a subscription's
+billing page it offers a repeating entry instead of one entry. The person checks it and presses Add
+transaction. It talks to the server only through the
 [API reference](token-api.md), with a personal API token, so it needs no route of its own.
 
 The code is in `apps/extension`: a Manifest V3 extension whose popup is a Preact page built by Vite,
@@ -61,13 +62,19 @@ Web Store) get a blank entry too.
 Add transaction sends the entry to `POST /entries`, with an id and an `Idempotency-Key` made once
 per entry. A retry after a lost answer sends the same pair, so it never adds the entry twice.
 
+When the page states a price per week, month or year, the form shows a switch, on from the start,
+that says how the entry repeats and from which date. With it on, Add transaction sends one repeating
+entry to `POST /recurring-rules` instead of the entry, with an id and a key in the same way.
+Pursekin then adds the entries on their dates, the first on the form's date. A split entry cannot
+repeat.
+
 The token stays in the extension's own storage and in the `Authorization` header of these calls.
 It is never in an address, a message on screen or a log.
 
 ## Saving without a connection
 
-Every Save is first written to a queue in the extension's IndexedDB, one per server and household,
-and then sent. The token is never written there.
+Every Save, of an entry or a repeating one, is first written to a queue in the extension's
+IndexedDB, one per server and household, and then sent. The token is never written there.
 
 - **No connection.** The popup offers a blank entry from the account and category lists of its last
   successful open of the same server and household. It needs one such open: before it, there is only
