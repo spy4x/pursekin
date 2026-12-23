@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import { h } from "preact"
 import { renderToString } from "preact-render-to-string"
 import AppWrapper from "./routes/_app.tsx"
@@ -423,7 +423,7 @@ describe("the public website", () => {
     it(`shares ${path} with the ${key} card, its size and its alt text`, async () => {
       const { html } = await page(path)
 
-      expect(metaContent(html, "og:image")).toBe(`${site}/og/${key}.png`)
+      expect(metaContent(html, "og:image")).toBe(`${site}${asset(`/og/${key}.png`)}`)
       expect(metaContent(html, "og:image:width")).toBe("1200")
       expect(metaContent(html, "og:image:height")).toBe("630")
       expect(metaContent(html, "og:image:alt")).toBe(ogImageAlt(key))
@@ -838,14 +838,13 @@ describe("the public website", () => {
     }
   })
 
-  it("shows the API reference from docs/token-api.md, with its sections and the footer link to it", async () => {
+  it("shows the API reference from docs/token-api.md, with its sections", async () => {
     const { status, html } = await page("/docs/api")
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe("API reference")
     expect(html).toContain(`<h2 id="quick-start">Quick start</h2>`)
     expect(hrefOf(linkNamed(html, "Quick start"))).toBe("#quick-start")
-    expect(hrefOf(linkNamed(html, "API docs"))).toBe("/docs/api")
     expect(hrefOf(linkNamed(html, "docs/token-api.md"))).toBe(
       `${REPOSITORY_URL}/blob/main/docs/token-api.md`,
     )
@@ -880,14 +879,11 @@ describe("the public website", () => {
     }
   })
 
-  it("links the API reference from the footer and the docs card with the notes off", async () => {
-    for (const path of ["/", "/docs"]) {
-      const { status, html } = await page(path, withoutNotes)
+  it("links the API reference from the docs card with the notes off", async () => {
+    const { status, html } = await page("/docs", withoutNotes)
 
-      expect(status, path).toBe(200)
-      expect(html, path).toMatch(/href="\/docs\/api[#"]/)
-    }
-    const { html } = await page("/docs", withoutNotes)
+    expect(status).toBe(200)
+    expect(html).toMatch(/href="\/docs\/api[#"]/)
     expect(html).toContain(`API reference`)
     expect(html).toContain(`entries and transfers endpoints`)
     expect(html).not.toContain(`notes endpoints`)

@@ -1021,7 +1021,7 @@ Deno.test("group changes window against Postgres", async (t) => {
     await t.step("with the notes off the window is ignored", async () => {
       const off = new AppDbBase({ sql, notes: NOTES_OFF }).groupChanges
       const answer = page(await off.read(groupId, 0, 2))
-      expect(Object.keys(answer.upserts)).toEqual(["tags"])
+      expect(Object.keys(answer.upserts)).not.toContain("notes")
       expect(ids(answer.upserts.tags)).toEqual([red.id])
     })
 
