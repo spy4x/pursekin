@@ -74,7 +74,7 @@ describe("ClipperView on a subscription's page", () => {
     expect(shown("clipper-saved")).toContain("The entry was added")
   })
 
-  it("follows the form's date, and stays readable with the amount and account empty", async () => {
+  it("follows the form's date, and stays readable with the amount empty", async () => {
     fakes({ connection: CONNECTION }, { draft: { repeat: "month", total: undefined } })
     await popup()
     const date = find<HTMLInputElement>(`[data-e2e="transaction-date"]`)
@@ -136,6 +136,9 @@ describe("ClipperView on a subscription's page", () => {
 
     expect(shown("transaction-parts")).toContain("A repeating transaction can't be split")
     expect(document.activeElement?.id).toBe("transaction-parts-error")
+
+    await act(() => repeatSwitch().click())
+    expect(shown("transaction-parts")).not.toContain("can't be split")
   })
 
   it("says a rule kept offline was added as a repeating one once it is sent", async () => {

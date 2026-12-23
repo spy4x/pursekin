@@ -326,8 +326,8 @@ The body:
 - `rrule`: how it repeats, an iCalendar `RRULE` of up to 200 characters. `FREQ` is `DAILY`,
   `WEEKLY`, `MONTHLY` or `YEARLY`, and `INTERVAL` 1 to 99. Weekly names its weekdays, such as
   `BYDAY=MO,TH`. Monthly names its days, 1 to 28, or -1 for the last day of the month, such as
-  `BYMONTHDAY=5`. Daily and yearly take neither: yearly repeats on the start date's day. No other
-  part is taken, `COUNT` and `UNTIL` included.
+  `BYMONTHDAY=5`. Daily and yearly take neither: yearly repeats on the start date's day.
+  `WKST=MO` is taken and changes nothing. No other part is taken, `COUNT` and `UNTIL` included.
 - `startDate`: the first day an entry may fall on, `YYYY-MM-DD`. A yearly repeat cannot start on
   29 February.
 - `endDate` or `count`: optional, the last day an entry may fall on, or how many entries it makes,
