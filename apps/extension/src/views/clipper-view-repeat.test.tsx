@@ -123,6 +123,9 @@ describe("ClipperView on a subscription's page", () => {
     await press("transaction-save")
     expect(find("form").textContent).toContain("can't start on 29 February")
     expect(document.activeElement?.id).toBe("transaction-date")
+    await act(() => repeatSwitch().click())
+    expect(find("form").textContent).not.toContain("can't start on 29 February")
+    await act(() => repeatSwitch().click())
 
     await press("transaction-split")
     const other = find<HTMLSelectElement>(`#transaction-part-category-1`)

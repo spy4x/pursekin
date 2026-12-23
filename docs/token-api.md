@@ -99,7 +99,7 @@ Then create a new token. The app lists only tokens that still work.
 - **Amounts:** an integer in the currency's smallest unit, never a decimal: 500 JPY is `500`,
   12.50 USD is `1250`. Each balance is in its account's own currency, never converted, and no route
   answers an exchange rate. An entry, a repeating entry or a transfer between two currencies therefore needs both
-  amounts from you: the server never converts one for a token.
+  amounts from you: the server never converts one when a token creates it.
 - **Dates:** a calendar date is `YYYY-MM-DD`, the day in the household's time zone.
 
 ## List accounts
@@ -322,7 +322,8 @@ The body:
 - `accountId`, `categoryId`, `kind`, `amount`, `currency` and `memo`: what each entry gets, as in
   [Create an entry](#create-an-entry).
 - `accountAmount`: what each entry moves in the account, in its currency, above zero. Required when
-  `currency` is not the account's; left out when it is.
+  `currency` is not the account's; left out when it is. If someone later changes the account's
+  currency in the app, a rule without it has its later entries converted at the day's rate.
 - `rrule`: how it repeats, an iCalendar `RRULE` of up to 200 characters. `FREQ` is `DAILY`,
   `WEEKLY`, `MONTHLY` or `YEARLY`, and `INTERVAL` 1 to 99. Weekly names its weekdays, such as
   `BYDAY=MO,TH`. Monthly names its days, 1 to 28, or -1 for the last day of the month, such as
