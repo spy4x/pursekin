@@ -146,8 +146,9 @@ Deno.test(`capture returns output a group wrote after its shell exited`, async (
 
 Deno.test(`capture ends a run whose signal was already aborted at once`, async () => {
   const started = performance.now()
-  const { success } = await capture([`-c`, `sleep 600`], {
-    command: `sh`,
+  // No shell: a SIGINT that reaches `sh -c` as it turns into its command is sometimes lost.
+  const { success } = await capture([`600`], {
+    command: `sleep`,
     deadlineMs: 60_000,
     signal: AbortSignal.abort(),
   })
