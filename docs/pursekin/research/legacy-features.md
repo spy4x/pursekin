@@ -41,7 +41,7 @@ Where it belongs follows Pursekin's `AGENTS.md` order (ts-libs, then Seed, then 
 
 | #  | What a person can do                                         | Status  | Evidence                                                                  | Home    |
 | -- | ------------------------------------------------------------ | ------- | ------------------------------------------------------------------------- | ------- |
-| G1 | Create, rename, delete and restore a group                   | Built   | `apps/api/cqrs/command-handlers/group-{create,update,delete,undelete}.ts` | Seed    |
+| G1 | Create, rename, delete and restore a group                   | Built   | `apps/api/features/groups/handlers.ts`                                    | Seed    |
 | G2 | Give a group a base currency and a default account           | Built   | `libs/server/db/schema.sql:246-249`                                       | Pursekin |
 | G3 | Switch between groups                                        | Built   | `user_settings.selected_group_id`, `schema.sql:280`                       | Seed    |
 | G4 | Invite members, change their roles, remove them, hand over ownership | Planned | `docs/roadmap.md` "Member Invitations"; no member screen in `apps/web/src/routes/groups/` | Seed |
