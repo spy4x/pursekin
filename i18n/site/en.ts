@@ -138,8 +138,6 @@ export default {
   "Pricing.crumb": "Pricing",
   "PricingHero.eyebrow": "Pricing",
   "PricingFaq.title": "About the price",
-  "DemoPlans.tax": "Prices include VAT and sales tax where they apply.",
-  "DemoPlan.freeGroups": "Up to 3 Free groups per person",
   "Pricing.title": "Pursekin pricing: cloud {monthly} a month, self-hosting free",
   "Pricing.description":
     "The Pursekin cloud costs {monthly} a month or {yearly} a year per household, up to {members} members, with a {days}-day money-back guarantee. Self-hosting is free under AGPL‑3.0.",
@@ -342,19 +340,6 @@ export default {
     "T and Enter add a transaction. Ctrl+K then finds a hotel payment from a misspelled word, a Cyrillic word and a wrong-layout word, and Enter opens it.",
   "Loops.shortcutsCaption":
     "Press T to add a transaction and Ctrl+K (⌘K on a Mac) to find one. Search forgives typos, Cyrillic and the wrong keyboard layout.",
-  "CompareRow.uploadsNoteSeed": "Seed: images and PDFs on notes, profile pictures",
-  "CompareRow.uploadsNoteMakerkit": "Makerkit: Supabase kit only",
-  "CompareRow.opsNoteSupastarter": "Supastarter: Sentry, no backups listed",
-  "CompareRow.opsNoteMakerkit": "Makerkit: Sentry, no backups listed",
-  "CompareRow.noteJoin": "{first}. {next}",
-  "Compare.guidesTitle": "More comparisons",
-  "Compare.guideHono": "Hono SaaS starters compared",
-  "Compare.guideShipfastSupastarterMakerkit": "ShipFast vs Supastarter vs MakerKit",
-  "Compare.guideOpenSource": "The best open-source SaaS boilerplates",
-  "ComparePage.method":
-    "I read each product's sales page, pricing page, licence and public docs or README. Seed's column follows its README and code. I did not buy the paid kits, so their rows say what they publish, not what I ran. Every page read is linked under \"{heading}\".",
-  "ComparePage.fit":
-    "Seed is not for you if you want to deploy to Vercel or serverless functions, if you work in Next.js and React and want to stay there, or if you need a payment provider other than Stripe this month. It is also a young project with one maintainer and no community forum yet. Seed is for you if you build a product for groups of people, want sign-in, roles, per-member billing and operations settled before your first feature, and want to control the server and own the code outright.",
   "Blog.title": "Blog",
   "Blog.intro": "What we are building, and what we learn on the way.",
   "Blog.rssLabel": "Subscribe to the blog's RSS feed",

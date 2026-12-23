@@ -134,8 +134,6 @@ export default {
   "Pricing.crumb": "الأسعار",
   "PricingHero.eyebrow": "الأسعار",
   "PricingFaq.title": "عن السعر",
-  "DemoPlans.tax": "تشمل الأسعار ضريبة القيمة المضافة وضريبة المبيعات حيثما تنطبق.",
-  "DemoPlan.freeGroups": "حتى 3 مجموعات مجانية لكل شخص",
   "Pricing.title": "أسعار Pursekin: السحابة بـ{monthly} شهريًا، والاستضافة الذاتية مجانية",
   "Pricing.description":
     "سحابة Pursekin تكلّف {monthly} شهريًا أو {yearly} سنويًا لكل أسرة، حتى {members} أشخاص، مع ضمان استرداد المبلغ خلال {days} يومًا. الاستضافة الذاتية مجانية بموجب AGPL‑3.0.",
@@ -323,19 +321,6 @@ export default {
     "يضيف T ثم Enter معاملة. ثم يجد Ctrl+K دفعة لفندق من كلمة بها خطأ إملائي، وكلمة بالسيريلية، وكلمة كُتبت بتخطيط لوحة مفاتيح خاطئ، ويفتحها Enter.",
   "Loops.shortcutsCaption":
     "اضغط T لإضافة معاملة وCtrl+K (‏⌘K على Mac) للعثور على واحدة. يتسامح البحث مع الأخطاء الإملائية والسيريلية وتخطيط لوحة المفاتيح الخاطئ.",
-  "CompareRow.uploadsNoteSeed": "Seed: صور وملفات PDF في الملاحظات، وصور الملفات الشخصية",
-  "CompareRow.uploadsNoteMakerkit": "Makerkit: حزمة Supabase فقط",
-  "CompareRow.opsNoteSupastarter": "Supastarter: Sentry، دون ذكر للنسخ الاحتياطي",
-  "CompareRow.opsNoteMakerkit": "Makerkit: Sentry، دون ذكر للنسخ الاحتياطي",
-  "CompareRow.noteJoin": "{first}. {next}",
-  "Compare.guidesTitle": "مقارنات أخرى",
-  "Compare.guideHono": "قالب SaaS على Hono",
-  "Compare.guideShipfastSupastarterMakerkit": "مقارنة ShipFast وSupastarter وMakerKit",
-  "Compare.guideOpenSource": "أفضل قوالب SaaS مفتوحة المصدر",
-  "ComparePage.method":
-    "قرأت صفحة المبيعات وصفحة الأسعار والترخيص والتوثيق العام أو ملف README لكل منتج. عمود Seed يتبع ملف README والشيفرة. لم أشترِ القوالب المدفوعة، لذا تذكر صفوفها ما تنشره، لا ما شغّلته أنا. وكل صفحة قرأتها مرتبطة تحت «{heading}».",
-  "ComparePage.fit":
-    "Seed لا يناسبك إذا أردت النشر على Vercel أو على الدوال بلا خادم، أو إذا كنت تعمل بـNext.js وReact وتريد البقاء عليهما، أو إذا احتجت إلى مزوّد دفع غير Stripe هذا الشهر. وهو أيضًا مشروع حديث بمطوّر واحد ودون منتدى مجتمعي بعد. ويناسبك Seed إذا كنت تبني منتجًا لمجموعات من الناس، وتريد أن يكون تسجيل الدخول والأدوار والفوترة لكل عضو والتشغيل محسومة قبل ميزتك الأولى، وتريد التحكم في الخادم وامتلاك الشيفرة بالكامل.",
   "Blog.title": "المدونة",
   "Blog.intro": "ما نبنيه، وما نتعلمه في الطريق.",
   "Blog.rssLabel": "اشترك في موجز RSS للمدونة",

@@ -147,8 +147,6 @@ export default {
   "Pricing.crumb": "料金",
   "PricingHero.eyebrow": "料金",
   "PricingFaq.title": "料金について",
-  "DemoPlans.tax": "表示価格には、該当する付加価値税（VAT）や売上税が含まれています。",
-  "DemoPlan.freeGroups": "無料プランのグループは1人3つまで",
   "Pricing.title": "Pursekin の料金：クラウドは月 {monthly}、セルフホストは無料",
   "Pricing.description":
     "Pursekin のクラウドは1世帯あたり月 {monthly} または年 {yearly}。最大 {members} 人で使え、{days} 日間の返金保証付きです。セルフホストは AGPL‑3.0 で無料です。",
@@ -331,19 +329,6 @@ export default {
     "T と Enter で取引を追加します。続いて Ctrl+K で、打ち間違えた語、キリル文字の語、間違ったキーボード配列で打った語からホテルの支払いを見つけ、Enter で開きます。",
   "Loops.shortcutsCaption":
     "T で取引を追加し、Ctrl+K（Macでは⌘K）で取引を探せます。検索は打ち間違い、キリル文字、間違ったキーボード配列も受け付けます。",
-  "CompareRow.uploadsNoteSeed": "Seed：メモの画像とPDF、プロフィール写真",
-  "CompareRow.uploadsNoteMakerkit": "Makerkit：Supabaseキットのみ",
-  "CompareRow.opsNoteSupastarter": "Supastarter：Sentryあり、バックアップの記載なし",
-  "CompareRow.opsNoteMakerkit": "Makerkit：Sentryあり、バックアップの記載なし",
-  "CompareRow.noteJoin": "{first}。{next}",
-  "Compare.guidesTitle": "そのほかの比較",
-  "Compare.guideHono": "Hono で SaaS を作るスターター",
-  "Compare.guideShipfastSupastarterMakerkit": "ShipFast・Supastarter・MakerKit を比較",
-  "Compare.guideOpenSource": "オープンソースの SaaS ボイラープレート",
-  "ComparePage.method":
-    "各プロダクトの販売ページ、料金ページ、ライセンス、公開ドキュメントまたはREADMEを読みました。Seedの列はREADMEとコードに基づいています。有料キットは購入していないため、それらの行は私が動かした結果ではなく、公開されている内容です。確認したページはすべて「{heading}」にリンクしています。",
-  "ComparePage.fit":
-    "VercelやサーバーレスにデプロイしたいならSeedは向いていません。Next.jsとReactで開発していて今後もそうしたい場合や、今月中にStripe以外の決済サービスが必要な場合も同様です。また、Seedはメンテナーが1人の若いプロジェクトで、コミュニティフォーラムもまだありません。グループで使うプロダクトを作り、最初の機能より前にログイン、ロール、メンバー単位の課金、運用を片付けておきたく、サーバーを自分で管理してコードを完全に所有したいなら、Seedが向いています。",
   "Blog.title": "ブログ",
   "Blog.intro": "今作っているもの、そしてその過程で学んだこと。",
   "Blog.rssLabel": "ブログのRSSフィードを購読",

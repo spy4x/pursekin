@@ -148,8 +148,6 @@ export default {
   "Pricing.crumb": "Tarifs",
   "PricingHero.eyebrow": "Tarifs",
   "PricingFaq.title": "À propos du prix",
-  "DemoPlans.tax": "Les prix incluent la TVA et les taxes sur les ventes applicables.",
-  "DemoPlan.freeGroups": "Jusqu’à 3 groupes Gratuit par personne",
   "Pricing.title": "Tarifs Pursekin : cloud à {monthly} par mois, auto-hébergé gratuit",
   "Pricing.description":
     "Le cloud Pursekin coûte {monthly} par mois ou {yearly} par an par foyer, jusqu’à {members} personnes, avec une garantie satisfait ou remboursé de {days} jours. L’auto-hébergement est gratuit (AGPL‑3.0).",
@@ -346,19 +344,6 @@ export default {
     "T puis Enter ajoutent une opération. Ctrl+K retrouve ensuite un paiement d’hôtel à partir d’un mot mal orthographié, d’un mot en cyrillique et d’un mot tapé avec la mauvaise disposition de clavier, et Enter l’ouvre.",
   "Loops.shortcutsCaption":
     "Appuyez sur T pour ajouter une opération et sur Ctrl+K (⌘K sur Mac) pour en retrouver une. La recherche pardonne les fautes de frappe, le cyrillique et la mauvaise disposition de clavier.",
-  "CompareRow.uploadsNoteSeed": "Seed : images et PDF sur les notes, photos de profil",
-  "CompareRow.uploadsNoteMakerkit": "Makerkit : kit Supabase uniquement",
-  "CompareRow.opsNoteSupastarter": "Supastarter : Sentry, aucune sauvegarde mentionnée",
-  "CompareRow.opsNoteMakerkit": "Makerkit : Sentry, aucune sauvegarde mentionnée",
-  "CompareRow.noteJoin": "{first}. {next}",
-  "Compare.guidesTitle": "Autres comparatifs",
-  "Compare.guideHono": "Boilerplate SaaS avec Hono",
-  "Compare.guideShipfastSupastarterMakerkit": "ShipFast vs Supastarter vs MakerKit",
-  "Compare.guideOpenSource": "Les meilleurs boilerplates SaaS open source",
-  "ComparePage.method":
-    "J’ai lu la page de vente, la page de tarifs, la licence et la documentation publique ou le README de chaque produit. La colonne de Seed suit son README et son code. Je n’ai pas acheté les kits payants : leurs lignes reprennent ce qu’ils publient, pas ce que j’ai testé. Chaque page consultée est en lien sous « {heading} ».",
-  "ComparePage.fit":
-    "Seed n’est pas fait pour vous si vous voulez déployer sur Vercel ou en fonctions serverless, si vous travaillez en Next.js et React et voulez y rester, ou s’il vous faut ce mois-ci un autre prestataire de paiement que Stripe. C’est aussi un jeune projet avec un seul mainteneur et pas encore de forum communautaire. Seed est fait pour vous si vous construisez un produit pour des groupes de personnes, voulez que la connexion, les rôles, la facturation par membre et l’exploitation soient réglés avant votre première fonctionnalité, et voulez contrôler le serveur et posséder entièrement le code.",
   "Blog.title": "Blog",
   "Blog.intro": "Ce que nous construisons, et ce que nous apprenons en chemin.",
   "Blog.rssLabel": "S’abonner au flux RSS du blog",
