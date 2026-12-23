@@ -548,19 +548,13 @@ const GROUP_DEADLINE_MS = 20 * 60_000
 /** What `deno test` prints on SIGINT before the tests that were still running. */
 const PENDING = `The following tests were pending:`
 
-/**
- * The end of the line `deno test` prints when a test or step finishes, colours stripped. Other
- * output does not count, so a hung test that keeps logging is still killed.
- */
+/** A finished test or step line, colours stripped. Other output must not keep a hung test alive. */
 const RESULT = / \.\.\. (?:ok|FAILED|ignored)(?: \([^()]*\))? \(\d[^()]*\)$/
 
 /** How much of an unfinished line is kept to find a result in, so endless output costs no more. */
 const LINE_TAIL = 4_096
 
-/**
- * How long a group gets to exit after SIGINT. A starved `deno test` needs seconds to print the
- * pending tests, and a SIGTERM before that loses them.
- */
+/** After SIGINT: a starved `deno test` needs seconds to print pending tests; SIGTERM loses them. */
 const INTERRUPT_GRACE_MS = 60_000
 
 /** How long a group gets to exit after SIGTERM and after SIGKILL. */
@@ -698,10 +692,8 @@ export async function capture(
     const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
     // `deno test` prints no list when no test is pending, as while a module loads.
     const last = killed.lastResult ? `\nLast result: ${killed.lastResult}` : ``
-    const seconds = Math.round(killed.silentMs / 1000)
-    output += `\nKilled after ${seconds}s without a new test result. Running: ${
-      pending ? `\n${pending}` : `unknown${last}`
-    }\n`
+    output += `\nKilled after ${Math.round(killed.silentMs / 1000)}s without a new test result. ` +
+      `Running: ${pending ? `\n${pending}` : `unknown${last}`}\n`
   }
   return { success, output }
 }
