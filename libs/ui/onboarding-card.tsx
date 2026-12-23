@@ -16,7 +16,6 @@ import {
   NOTE_PATHS,
   profilePath,
   SCREEN_PATHS,
-  TRANSACTION_PATHS,
 } from "./progressive.tsx"
 import { TOUR_TARGETS } from "./tour-targets.ts"
 

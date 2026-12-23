@@ -89,7 +89,9 @@ describe(`the queue shared by the tabs of one browser`, () => {
     const { storage, device, opened, tab } = twoTabs()
     const layer = startOffline(7, offline, storage)
     await layer.loaded
-    expect(opened.toSorted()).toEqual([...QUEUES, `notes-copy`].map((name) => `7:${name}`).toSorted())
+    expect(opened.toSorted()).toEqual(
+      [...QUEUES, `notes-copy`].map((name) => `7:${name}`).toSorted(),
+    )
     expect(layer.entries.value).toEqual([])
 
     // The other tab writes to the store both tabs share, then tells this one.

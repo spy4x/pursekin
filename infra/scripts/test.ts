@@ -574,7 +574,7 @@ export async function capture(
   } = {},
 ): Promise<{ success: boolean; output: string }> {
   const startedAt = performance.now()
-  const timers = new Set<number>()
+  const timers = new Set<ReturnType<typeof setTimeout>>()
   const aborted = new Promise<`late`>((resolve) => {
     if (signal?.aborted) resolve(`late`)
     else signal?.addEventListener(`abort`, () => resolve(`late`), { once: true })

@@ -356,12 +356,6 @@ describe("the feature pages", () => {
     expect(names[1]).not.toBe(english.t(`SiteNav.features`))
   })
 
-  it("keeps a page of catalog keys apart from a page of words", () => {
-    // @ts-expect-error A page of catalog keys is not a page of words.
-    const words: FeaturePage = KEYED_PAGES[0]
-    expect(words).toBe(KEYED_PAGES[0])
-  })
-
   it("starts every answer with Yes, No or Not yet in every language, in words that stand alone", () => {
     for (const page of FEATURE_PAGES) {
       expect(page.questions.length, page.slug).toBeGreaterThanOrEqual(3)

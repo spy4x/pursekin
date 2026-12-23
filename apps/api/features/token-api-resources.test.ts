@@ -90,6 +90,8 @@ describe(`token API resources`, () => {
       notes: NOTES_ON,
       filesOn: true,
       noteListCursor: { encode: notUsed, decode: notUsed },
+      transactionListCursor: { encode: notUsed, decode: notUsed },
+      transferListCursor: { encode: notUsed, decode: notUsed },
       activityCursor: { encode: notUsed, decode: notUsed },
       exportByUser: (_c, next) => next(),
     })),

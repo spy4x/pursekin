@@ -17,8 +17,8 @@ import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { dayLabel } from "@spy4x/time/locale"
 import { GOAL_AMOUNT_MAX, GOAL_NAME_MAX_LENGTH } from "@domain/goals"
 import { amountDecimals } from "@domain/money"
-import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
-import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
+import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "./notes-screen.tsx"
+import { FORM_WIDTH } from "./tag-editor-screen.tsx"
 import {
   goalAmount,
   goalCurrencyOptions,

@@ -1301,7 +1301,7 @@ Deno.test("the worker hands every job the settings it was given, and the default
         true,
         null,
         [job],
-        ...[null, client, null, null, null, undefined, null, undefined, undefined] as const,
+        ...[null, client, null, null, null, undefined, null, undefined, null, undefined] as const,
         NOTES_OFF,
         push,
       ),

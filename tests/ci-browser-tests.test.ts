@@ -404,7 +404,7 @@ Deno.test("the whole suite runs in two shards after ci-browser, whether ci-brows
   // its own checkout and services. Lighthouse in ci-browser measures with no suite beside it.
   const full = (await workflow(E2E_FULL)) as Workflow & {
     matrix?: { SHARD?: string[] }
-    when?: (Condition & { status?: string[] })[]
+    when?: { status?: string[] }[]
   }
   expect(full.matrix).toEqual({ SHARD: [`1/2`, `2/2`] })
   expect(full.depends_on).toEqual([`ci-browser`])

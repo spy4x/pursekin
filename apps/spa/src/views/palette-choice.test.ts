@@ -93,7 +93,14 @@ describe(`runChoice`, () => {
     const note: SearchChoice = { kind: `note`, noteId: `n1`, groupId: STUDIO }
     expect(await run(note, false, undefined, true)).toEqual([`stay`])
     expect(await run({ kind: `page`, href: `/tags` }, false, undefined, true)).toEqual([`stay`])
-    expect(await run({ kind: `quick-create`, entity: `group`, title: `x`, now: true }, false, undefined, true))
+    expect(
+      await run(
+        { kind: `quick-create`, entity: `group`, title: `x`, now: true },
+        false,
+        undefined,
+        true,
+      ),
+    )
       .toEqual([`fillForm group x`, `createFromForm group`, `stay`])
   })
 

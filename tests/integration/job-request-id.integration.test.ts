@@ -1,5 +1,10 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
+import { Hono } from "hono"
+import postgres from "postgres"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { buildPostgresOptions } from "@spy4x/server/db/postgres"
+import { requireDbConnection } from "@spy4x/server/db/testing"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
 import { createApiApp } from "../../apps/api/app.ts"
 import { createSignIn } from "../../apps/api/services/sign-in.ts"
@@ -16,7 +21,7 @@ import {
 } from "../../apps/api/_testing/auth-routes.ts"
 import { DATA_EXPORT_BUILD_JOB, requestDataExport } from "@server/auth/data-export.ts"
 import { traceJobsFrom } from "@server/jobs/jobs.ts"
-import { COOKIE_SECRET, PASSWORD, PEPPER, signUpVisitor, withSchema } from "./demo.ts"
+import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
 
 /**
  * A real API request that queues a job other than a mail: the job's row names the request, the
@@ -26,10 +31,34 @@ import { COOKIE_SECRET, PASSWORD, PEPPER, signUpVisitor, withSchema } from "./de
 
 const WEB_APP = "http://app.example.com"
 const SAME_ORIGIN = { origin: WEB_APP, "sec-fetch-site": "same-origin" }
+const PEPPER = "integration-test-only-pepper-0123456789"
+const COOKIE_SECRET = "integration-test-only-cookie-secret-0123456789"
+const PASSWORD = "Passw0rd!"
+
+/** Runs `body` against a copy of the migrated database, and drops the copy after. */
+async function withSchema(body: (sql: postgres.Sql) => Promise<void>): Promise<void> {
+  const settings = buildPostgresOptions(requireDbConnection())
+  const admin = postgres({ ...settings, max: 1, onnotice: () => {} })
+  const database = `job_request_id_test_${uuidV7().replaceAll("-", "")}`
+  const sql = postgres({
+    ...settings,
+    max: 10,
+    transform: postgres.camel,
+    database,
+    onnotice: () => {},
+  })
+  try {
+    await createTestDatabase(admin, database)
+    await body(sql)
+  } finally {
+    await sql.end({ timeout: 5 })
+    await dropTestDatabase(admin, database)
+    await admin.end({ timeout: 5 })
+  }
+}
 
 Deno.test("a data export asked for in a request queues a job that records the request's id", async () => {
   await withSchema(async (sql) => {
-    await signUpVisitor(sql, "visitor@example.net")
     const signIn = createSignIn({
       db: new AppDbBase({ sql }),
       pepper: PEPPER,
@@ -38,6 +67,10 @@ Deno.test("a data export asked for in a request queues a job that records the re
       sessionMinutes: 60,
       totpIssuer: "example.test",
     })
+    await new Hono().post("/", async (c) => {
+      await signIn.signUp(c, "visitor@example.net", PASSWORD)
+      return c.body(null, 204)
+    }).request("/", { method: "POST" })
     const mutationGuards = createMutationGuards(WEB_APP)
     const app = await createApiApp({
       write: () => {},

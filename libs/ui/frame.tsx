@@ -26,6 +26,7 @@ import {
   ACCOUNT_PATHS,
   CATEGORY_PATHS,
   GOAL_PATHS,
+  GROUP_PATHS,
   type Navigate,
   NOTE_PATHS,
   OVERVIEW_PATHS,

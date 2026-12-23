@@ -3,13 +3,19 @@ import type { ContentfulStatusCode } from "hono/utils/http-status"
 import { AccountError, type AccountErrorCode, AccountVersionConflictError } from "@domain/accounts"
 import { AccessError } from "@domain/identity"
 import type { APIContext } from "../../_types.ts"
-import { codeForStatus, errorResponse, fieldsOf } from "../../services/error-response.ts"
+import {
+  codeForStatus,
+  errorResponse,
+  fieldsOf,
+  VIEW_ONLY_MESSAGE,
+} from "../../services/error-response.ts"
 
 export type AccountFeatureErrorCode =
   | AccountErrorCode
   | "AUTH_REQUIRED"
   | "INTERNAL_ERROR"
   | "MFA_REQUIRED"
+  | "VIEW_ONLY"
 
 /** A refusal the REST route makes itself, before anything is dispatched. */
 export class AccountFeatureError extends Error {
@@ -54,6 +60,7 @@ const ERROR_DEFINITIONS: Record<AccountFeatureErrorCode, ErrorDefinition> = {
   INTERNAL_ERROR: { status: 500, message: "Internal server error" },
   INVALID_REQUEST: { status: 400, message: "Request is invalid" },
   MFA_REQUIRED: { status: 401, message: "Complete MFA to access accounts" },
+  VIEW_ONLY: { status: 403, message: VIEW_ONLY_MESSAGE },
   ROLE_INSUFFICIENT: { status: 403, message: "Only an editor can change accounts" },
   VERSION_CONFLICT: { status: 409, message: "The account was changed by someone else" },
 }

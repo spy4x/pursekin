@@ -32,7 +32,7 @@ export function loggingProcessor(
     null,
     jobs,
     ...[undefined, undefined, undefined, undefined, undefined] as const,
-    ...[undefined, undefined, undefined, undefined, undefined] as const,
+    ...[undefined, undefined, undefined, undefined, undefined, undefined] as const,
     null,
     undefined,
     log,

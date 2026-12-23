@@ -53,6 +53,7 @@ function coinPriceRoute(isDev = true) {
     sql: sql as unknown as DevRouteDeps["sql"],
     closeSockets: () => 0,
     forgetCodeBudget: () => Promise.resolve(),
+    billingOn: false,
     freePlanAllowsNothing: false,
   })
   const post = (body: unknown) =>
@@ -106,6 +107,7 @@ Deno.test("the security price route stores a holding's price, currency and day, 
       sql: sql as unknown as DevRouteDeps["sql"],
       closeSockets: () => 0,
       forgetCodeBudget: () => Promise.resolve(),
+      billingOn: false,
       freePlanAllowsNothing: false,
     }).request("/security-price", {
       method: `POST`,
@@ -144,6 +146,7 @@ function recordBackupRoute(isDev: boolean) {
     sql: sql as unknown as DevRouteDeps["sql"],
     closeSockets: () => 0,
     forgetCodeBudget: () => Promise.resolve(),
+    billingOn: false,
     freePlanAllowsNothing: false,
   })
   return { statements, post: () => route.request("/record-backup", { method: `POST` }) }

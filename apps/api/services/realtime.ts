@@ -408,6 +408,7 @@ const IMPORT_ERROR_CODES: Record<
   FILE_TOO_LARGE: "bad_request",
   VERSION_CONFLICT: "conflict",
   IMPORT_BUSY: "conflict",
+  UPLOADS_PENDING: "conflict",
   ROLE_INSUFFICIENT: "forbidden",
 }
 

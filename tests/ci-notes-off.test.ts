@@ -8,7 +8,8 @@
 import { expect } from "@std/expect"
 import { fromFileUrl } from "@std/path"
 import { parse } from "@std/yaml"
-import { blockingSteps, type Step } from "./ci-browser-tests.test.ts"
+import { blockingSteps } from "./ci-browser-tests.test.ts"
+import type { Step } from "./woodpecker-when.ts"
 
 const ROOT = new URL("../", import.meta.url)
 const NOTES_OFF =

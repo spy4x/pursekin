@@ -41,7 +41,6 @@ const REASONS: Record<ErrorReason, true> = {
   ADDRESS_NOT_PROVEN: true,
   AI_BUDGET_SPENT: true,
   AI_FAILED: true,
-  AI_OFF: true,
   ALREADY_MEMBER: true,
   ALREADY_SUBSCRIBED: true,
   ATTACHMENT_NOT_FOUND: true,

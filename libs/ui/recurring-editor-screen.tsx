@@ -22,8 +22,8 @@ import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals, COINS } from "@domain/money"
 import { RECURRING_COUNT_MAX, RECURRING_INTERVAL_MAX } from "@domain/recurring"
 import { TRANSACTION_AMOUNT_MAX, TransactionKind } from "@domain/transactions"
-import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
-import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
+import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "./notes-screen.tsx"
+import { FORM_WIDTH } from "./tag-editor-screen.tsx"
 import { categoryGroups } from "./transaction-editor-screen.tsx"
 import {
   EntryAmount,
