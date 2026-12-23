@@ -3,7 +3,7 @@
  * Holds which browser tests CI runs. CI is two workflows that run at the same time:
  * `.woodpecker/ci.yml` (`audit`, `check`, `secrets`, the stack's steps and the images) and
  * `.woodpecker/ci-browser.yml` (`browser`, `lighthouse`, `e2e-smoke`), and in the nightly run a
- * third, `.woodpecker/e2e-full.yml`, after ci-browser in two shards. A merge is
+ * third, `.woodpecker/e2e-full.yml`, after ci-browser in four shards. A merge is
  * allowed on their pull-request checks alone, so ci-browser must run the smoke set (`SMOKE_SPECS` of `infra/scripts/e2e-local-plan.ts`), and the set
  * must keep the sign-in and the notes specs: without either, a pull request that breaks that
  * screen shows green again. The one exception is a pull request that changes only Markdown
@@ -451,14 +451,14 @@ Deno.test("only the nightly run runs the whole suite, and it skips the smoke set
   expect(blockingSteps(ci, SMOKE, "tag", "main")).toEqual(["e2e-smoke"])
 })
 
-Deno.test("the whole suite runs in two shards after ci-browser, whether ci-browser passed or failed", async () => {
-  // One shard on one worker took longer than its deadline (#481); each shard is a workflow with
-  // its own checkout and services. Lighthouse in ci-browser measures with no suite beside it.
+Deno.test("the whole suite runs in four shards after ci-browser, whether ci-browser passed or failed", async () => {
+  // With fewer shards a pass on a slow night does not fit its deadline; each shard is a workflow
+  // with its own checkout and services. Lighthouse in ci-browser measures with no suite beside it.
   const full = (await workflow(E2E_FULL)) as Workflow & {
     matrix?: { SHARD?: string[] }
     when?: (Condition & { status?: string[] })[]
   }
-  expect(full.matrix).toEqual({ SHARD: [`1/2`, `2/2`] })
+  expect(full.matrix).toEqual({ SHARD: [`1/4`, `2/4`, `3/4`, `4/4`] })
   expect(full.depends_on).toEqual([`ci-browser`])
   expect(list(full.when).map(({ status }) => [...(status ?? [])].sort())).toEqual([
     [`failure`, `success`],

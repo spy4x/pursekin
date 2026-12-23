@@ -45,9 +45,9 @@ image-node, image-bun,
 image-mpa-node, image-mpa-bun
 android (Android app changes, main)
 
-e2e-full.yml (nightly only, after ci-browser.yml; two shards, each with its own Postgres and Valkey)
+e2e-full.yml (nightly only, after ci-browser.yml; four shards, each with its own Postgres and Valkey)
 
-e2e-full (shard 1/2)    e2e-full (shard 2/2)
+e2e-full (shard 1/4)  (shard 2/4)  (shard 3/4)  (shard 4/4)
 ```
 
 `browser` and `e2e-smoke` start together, and `lighthouse` starts when both have ended. A pull
@@ -166,8 +166,8 @@ the host with it.
   `notes.e2e.ts`, `profile-two-tabs.e2e.ts`, `groups-pages.e2e.ts` and `url-filters.e2e.ts`. A pull
   request that breaks sign-in, the profile, notes or the groups pages in a browser fails here.
 - `e2e-full` (in `e2e-full.yml`) runs every `e2e/*.e2e.ts` in the nightly run only, split into
-  two Playwright shards that run at the same time, each a workflow with its own checkout and
-  services: `deno task e2e:local --max-failures=10 --shard=1/2` and `--shard=2/2`, with the built
+  four Playwright shards that run at the same time, each a workflow with its own checkout and
+  services: `deno task e2e:local --max-failures=10 --shard=1/4` up to `--shard=4/4`, with the built
   SPA in the container's own nginx for the specs that start the app with no network
   (`E2E_BUILT=nginx`). It starts when `ci-browser.yml` has ended, so Lighthouse measures alone, and
   runs whether that passed or failed. It is not part of the pull-request check, so it blocks no
@@ -201,9 +201,9 @@ does not match `deno.jsonc` fails the pipeline instead of being rewritten.
 
 A cron run on `main` every night runs all three workflows: `install`, `audit`, `check`, `secrets`, the stack's steps
 (`integration`, `backup-restore`, `alert-rules`, `runtimes`), in `ci-browser.yml` `browser` and
-the full `lighthouse` run, and after that `e2e-full.yml`'s two shards. It skips the images, which the push to `main` built, and `e2e-smoke`, whose specs
-`e2e-full` runs too. The slow steps, `e2e-full` (about 46 minutes of tests, about half in each
-shard) and the full Lighthouse run (about 15), run here rather than on each push to `main` for two reasons: the repository cancels a
+the full `lighthouse` run, and after that `e2e-full.yml`'s four shards. It skips the images, which the push to `main` built, and `e2e-smoke`, whose specs
+`e2e-full` runs too. The slow steps, `e2e-full` (about an hour of tests on a quiet night, split over the four
+shards) and the full Lighthouse run (about 15), run here rather than on each push to `main` for two reasons: the repository cancels a
 running push or pull-request pipeline when a newer one starts, but never a cron one, so the run
 finishes; and a merge, and a deploy that waits for `ci.yml`, no longer waits about 55 minutes. A red
 nightly run is the sign that a merge broke something pull requests do not test. It blocks nothing.

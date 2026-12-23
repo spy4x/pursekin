@@ -5,7 +5,7 @@
 # nightly cron run on `main` (docs/woodpecker-ci-setup.md, "The nightly run"). A push to `main`
 # runs no browser step, so it does not create this workflow, and a deploy on a push (deploy.yml.example) waits for
 # ci.yml alone. The nightly run takes the full Lighthouse run here; the whole browser suite runs
-# after this workflow in e2e-full.yml, in two shards.
+# after this workflow in e2e-full.yml, in four shards.
 #
 # A pull request whose title starts with `[WIP]` runs wip.yml instead, and neither this workflow
 # nor ci.yml. The filter below is ci.yml's (the top of ci.yml says how it works): a title edit that
