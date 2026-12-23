@@ -894,7 +894,7 @@ export default {
   "GroupInvitations.role": "Rôle",
   "GroupInvitations.email": "Adresse e-mail (facultatif)",
   "GroupInvitations.emailHint":
-    "Seul le compte qui a vérifié cette adresse e-mail peut accepter cette invitation, qui ne laisse entrer qu’une seule personne.",
+    "Seul le compte utilisateur qui a vérifié cette adresse e-mail peut accepter cette invitation, qui ne laisse entrer qu’une seule personne.",
   "GroupInvitations.sendEmail": "Envoyer le lien à cette adresse",
   "GroupInvitations.days": "Expire après (jours)",
   "GroupInvitations.uses": "Nombre de personnes pouvant rejoindre",
@@ -940,7 +940,7 @@ export default {
   "GroupInvitations.acceptNamed": "Accepter l’invitation à {name}",
   "GroupInvitations.verifyEmail": "Vérifier l’adresse e-mail",
   "GroupInvitations.notForYou":
-    "Cette invitation a été envoyée à une autre adresse e-mail. Si c’est la vôtre, vérifiez-la d’abord dans votre <link>profil</link>, ou connectez-vous avec le compte qui l’utilise.",
+    "Cette invitation a été envoyée à une autre adresse e-mail. Si c’est la vôtre, vérifiez-la d’abord dans votre <link>profil</link>, ou connectez-vous avec le compte utilisateur qui l’utilise.",
   "GroupInvitations.somethingWrong": "Impossible de traiter l’invitation. Réessayez.",
   "GroupInvitations.unreachable": "Impossible de joindre le serveur. Réessayez.",
   "GroupMembers.unnamed": "Membre sans nom",
@@ -2860,7 +2860,7 @@ export default {
   "ConfirmSignUpScreen.goBack":
     "Déjà inscrit ? Revenez en arrière et connectez-vous comme d’habitude, puis associez {provider} dans votre profil. Rien n’a encore été créé.",
   "ConfirmSignUpScreen.unconfirmed":
-    "<strong>Un compte ici utilise déjà cette adresse e-mail, mais ne l’a jamais vérifiée.</strong> Créer un nouveau compte verrouille celui-ci : son mot de passe cesse de fonctionner et ses appareils sont déconnectés. Pour le garder, revenez en arrière, connectez-vous avec son mot de passe et vérifiez l’adresse e-mail avec le code que nous vous enverrons.",
+    "<strong>Un compte utilisateur ici utilise déjà cette adresse e-mail, mais ne l’a jamais vérifiée.</strong> Créer un nouveau compte verrouille celui-ci : son mot de passe cesse de fonctionner et ses appareils sont déconnectés. Pour le garder, revenez en arrière, connectez-vous avec son mot de passe et vérifiez l’adresse e-mail avec le code que nous vous enverrons.",
   "ConfirmSignUpScreen.back": "Je suis déjà inscrit. Retour à la connexion",
   "ConfirmSignUpScreen.creating": "Création de votre compte…",
   "ConfirmSignUpScreen.create": "Créer un nouveau compte",

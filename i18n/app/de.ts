@@ -836,7 +836,7 @@ export default {
   "GroupInvitations.role": "Rolle",
   "GroupInvitations.email": "E-Mail-Adresse (optional)",
   "GroupInvitations.emailHint":
-    "Nur das Konto, das diese E-Mail-Adresse bestätigt hat, kann die Einladung annehmen, und sie gilt für genau eine Person.",
+    "Nur das Benutzerkonto, das diese E-Mail-Adresse bestätigt hat, kann die Einladung annehmen, und sie gilt für genau eine Person.",
   "GroupInvitations.sendEmail": "Link an diese E-Mail-Adresse senden",
   "GroupInvitations.days": "Gültig für (Tage)",
   "GroupInvitations.uses": "Wie viele Personen beitreten können",
@@ -879,7 +879,7 @@ export default {
   "GroupInvitations.acceptNamed": "Einladung in {name} annehmen",
   "GroupInvitations.verifyEmail": "E-Mail-Adresse bestätigen",
   "GroupInvitations.notForYou":
-    "Diese Einladung ging an eine andere E-Mail-Adresse. Wenn es deine ist, bestätige sie zuerst in deinem <link>Profil</link>, oder melde dich mit dem Konto an, das sie verwendet.",
+    "Diese Einladung ging an eine andere E-Mail-Adresse. Wenn es deine ist, bestätige sie zuerst in deinem <link>Profil</link>, oder melde dich mit dem Benutzerkonto an, das sie verwendet.",
   "GroupInvitations.somethingWrong":
     "Die Einladung konnte nicht verarbeitet werden. Versuche es noch einmal.",
   "GroupInvitations.unreachable": "Der Server ist nicht erreichbar. Versuche es noch einmal.",
@@ -2702,7 +2702,7 @@ export default {
   "ConfirmSignUpScreen.goBack":
     "Du hast schon ein Benutzerkonto? Geh zurück, melde dich wie gewohnt an und verknüpfe dann {provider} in deinem Profil. Es wurde noch nichts erstellt.",
   "ConfirmSignUpScreen.unconfirmed":
-    "<strong>Ein Konto hier nutzt diese E-Mail-Adresse bereits, hat sie aber nie bestätigt.</strong> Wenn du ein neues Konto erstellst, wird das alte gesperrt: Sein Passwort funktioniert nicht mehr, und seine Geräte werden abgemeldet. Um es zu behalten, geh zurück, melde dich mit seinem Passwort an und bestätige die E-Mail-Adresse mit dem Code, den wir dir schicken.",
+    "<strong>Ein Benutzerkonto hier nutzt diese E-Mail-Adresse bereits, hat sie aber nie bestätigt.</strong> Wenn du ein neues Benutzerkonto erstellst, wird das alte gesperrt: Sein Passwort funktioniert nicht mehr, und seine Geräte werden abgemeldet. Um es zu behalten, geh zurück, melde dich mit seinem Passwort an und bestätige die E-Mail-Adresse mit dem Code, den wir dir schicken.",
   "ConfirmSignUpScreen.back": "Ich habe schon ein Benutzerkonto. Zurück zur Anmeldung",
   "ConfirmSignUpScreen.creating": "Dein Benutzerkonto wird erstellt …",
   "ConfirmSignUpScreen.create": "Neues Benutzerkonto erstellen",

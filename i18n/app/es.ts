@@ -876,7 +876,7 @@ export default {
   "GroupInvitations.role": "Rol",
   "GroupInvitations.email": "Correo electrónico (opcional)",
   "GroupInvitations.emailHint":
-    "Solo podrá aceptarla la cuenta que haya verificado este correo, y sirve para una sola persona.",
+    "Solo podrá aceptarla la cuenta de usuario que haya verificado este correo, y sirve para una sola persona.",
   "GroupInvitations.sendEmail": "Enviar el enlace a este correo",
   "GroupInvitations.days": "Caduca en (días)",
   "GroupInvitations.uses": "Cuántas personas pueden unirse",
@@ -919,7 +919,7 @@ export default {
   "GroupInvitations.acceptNamed": "Aceptar la invitación a {name}",
   "GroupInvitations.verifyEmail": "Verificar correo",
   "GroupInvitations.notForYou":
-    "Esta invitación se envió a otro correo. Si es tuyo, verifícalo primero en tu <link>perfil</link> o inicia sesión con la cuenta que lo usa.",
+    "Esta invitación se envió a otro correo. Si es tuyo, verifícalo primero en tu <link>perfil</link> o inicia sesión con la cuenta de usuario que lo usa.",
   "GroupInvitations.somethingWrong": "No se pudo procesar la invitación. Vuelve a intentarlo.",
   "GroupInvitations.unreachable": "No se puede conectar con el servidor. Vuelve a intentarlo.",
   "GroupMembers.unnamed": "Miembro sin nombre",
@@ -2790,7 +2790,7 @@ export default {
   "ConfirmSignUpScreen.goBack":
     "¿Ya tienes una cuenta de usuario? Vuelve atrás, inicia sesión como siempre y luego vincula {provider} desde tu perfil. Todavía no se creó nada.",
   "ConfirmSignUpScreen.unconfirmed":
-    "<strong>Ya hay una cuenta aquí con este correo, pero nunca se verificó.</strong> Si creas una cuenta nueva, esa quedará bloqueada: su contraseña dejará de funcionar y se cerrará la sesión en sus dispositivos. Para conservarla, vuelve atrás, inicia sesión con su contraseña y verifica el correo con el código que te enviaremos.",
+    "<strong>Ya hay una cuenta de usuario aquí con este correo, pero nunca se verificó.</strong> Si creas una cuenta nueva, esa quedará bloqueada: su contraseña dejará de funcionar y se cerrará la sesión en sus dispositivos. Para conservarla, vuelve atrás, inicia sesión con su contraseña y verifica el correo con el código que te enviaremos.",
   "ConfirmSignUpScreen.back": "Ya tengo una cuenta de usuario. Volver a iniciar sesión",
   "ConfirmSignUpScreen.creating": "Creando tu cuenta…",
   "ConfirmSignUpScreen.create": "Crear una cuenta nueva",

@@ -871,7 +871,7 @@ export default {
   "GroupInvitations.role": "Função",
   "GroupInvitations.email": "E-mail (opcional)",
   "GroupInvitations.emailHint":
-    "Só a conta que confirmou este e-mail pode aceitar o convite, e ele vale para uma pessoa.",
+    "Só a conta de usuário que confirmou este e-mail pode aceitar o convite, e ele vale para uma pessoa.",
   "GroupInvitations.sendEmail": "Enviar o link para este e-mail",
   "GroupInvitations.days": "Expira em (dias)",
   "GroupInvitations.uses": "Quantas pessoas podem entrar",
@@ -914,7 +914,7 @@ export default {
   "GroupInvitations.acceptNamed": "Aceitar o convite para {name}",
   "GroupInvitations.verifyEmail": "Confirmar e-mail",
   "GroupInvitations.notForYou":
-    "Este convite foi enviado para outro e-mail. Se ele for seu, confirme-o primeiro no seu <link>perfil</link> ou entre com a conta que usa esse e-mail.",
+    "Este convite foi enviado para outro e-mail. Se ele for seu, confirme-o primeiro no seu <link>perfil</link> ou entre com a conta de usuário que usa esse e-mail.",
   "GroupInvitations.somethingWrong":
     "Não foi possível concluir a solicitação do convite. Tente de novo.",
   "GroupInvitations.unreachable": "Não foi possível falar com o servidor. Tente de novo.",
@@ -2771,7 +2771,7 @@ export default {
   "ConfirmSignUpScreen.goBack":
     "Já tem uma conta de usuário? Volte, entre do jeito de sempre e depois vincule {provider} no seu perfil. Nada foi criado ainda.",
   "ConfirmSignUpScreen.unconfirmed":
-    "<strong>Já existe uma conta aqui com este e-mail, mas ele nunca foi confirmado.</strong> Se você criar uma conta nova, aquela será bloqueada: a senha dela para de funcionar e os dispositivos dela são desconectados. Para mantê-la, volte, entre com a senha dela e confirme o e-mail com o código que vamos enviar.",
+    "<strong>Já existe uma conta de usuário aqui com este e-mail, mas ele nunca foi confirmado.</strong> Se você criar uma conta nova, aquela será bloqueada: a senha dela para de funcionar e os dispositivos dela são desconectados. Para mantê-la, volte, entre com a senha dela e confirme o e-mail com o código que vamos enviar.",
   "ConfirmSignUpScreen.back": "Já tenho uma conta de usuário. Voltar para o login",
   "ConfirmSignUpScreen.creating": "Criando sua conta…",
   "ConfirmSignUpScreen.create": "Criar uma conta nova",
