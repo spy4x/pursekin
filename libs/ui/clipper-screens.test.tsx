@@ -17,9 +17,12 @@ import {
   type ClipperDraftsProps,
   ClipperFooter,
   ClipperProblemScreen,
+  ClipperRepeat,
+  type ClipperRepeatProps,
   ClipperSavedScreen,
   ClipperSummary,
 } from "./clipper-screens.tsx"
+import { newRecurringValue } from "./recurring-parts.tsx"
 
 const window = new Window({ url: "chrome-extension://clipper/popup.html" })
 const own = {
@@ -179,12 +182,54 @@ describe("ClipperProblemScreen", () => {
 describe("ClipperSavedScreen", () => {
   it("opens the household's entries in a tab of their own, not in the popup", async () => {
     const href = "https://app.pursekin.com/transactions?group=g"
-    await mount(<ClipperSavedScreen href={href} footer={null} />)
+    await mount(<ClipperSavedScreen href={href} repeats={false} footer={null} />)
 
     const open = find<HTMLAnchorElement>(`[data-e2e="clipper-open"]`)
     expect(open.getAttribute("href")).toBe(href)
     expect(open.getAttribute("target")).toBe("_blank")
     expect(find(`[data-e2e="clipper-saved"]`).textContent).toContain("added to your household")
+  })
+})
+
+describe("ClipperRepeat", () => {
+  const entry = { kind: 1, amount: 999, currency: "USD", accountId: "a", categoryId: "c", memo: "" }
+  const repeat = (from: string, props: Partial<ClipperRepeatProps> = {}) => (
+    <ClipperRepeat
+      value={newRecurringValue(entry, from)}
+      on
+      onChange={() => {}}
+      today="2026-12-21"
+      {...props}
+    />
+  )
+  const text = () => find(`[data-e2e="clipper-repeat"]`).textContent
+
+  it("says past dates are added too, and only when there are any", async () => {
+    await mount(repeat("2026-12-20"))
+    expect(text()).toContain("starting December 20, 2026. Transactions since then are added too.")
+
+    await mount(repeat("2026-12-21"))
+    expect(text()).toContain("starting December 21, 2026.")
+    expect(text()).not.toContain("since then")
+  })
+
+  it("starts a last-day repeat on the month's last day, not on the page's 29th", async () => {
+    await mount(repeat("2026-12-29"))
+
+    expect(text()).toContain("starting December 31, 2026.")
+  })
+
+  it("names the switch and its hint, and hands the press to the extension", async () => {
+    const calls: boolean[] = []
+    await mount(repeat("2026-12-21", { onChange: (on) => void calls.push(on) }))
+    const button = find("#clipper-repeat")
+
+    expect(document.getElementById(button.getAttribute("aria-labelledby")!)?.textContent)
+      .toBe("Repeat monthly")
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent)
+      .toContain("starting December 21, 2026.")
+    await act(() => button.click())
+    expect(calls).toEqual([false])
   })
 })
 

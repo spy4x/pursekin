@@ -51,6 +51,17 @@ function refusal(status: number, reason: string): Response {
   return json(status, { error: { code: `x`, message: `m`, reason, requestId: `r` } })
 }
 
+const RULE = {
+  accountId: `01a16904-e753-72b4-aff2-62493acda61c`,
+  categoryId: `01a16904-e753-72b4-aff2-62493acda61d`,
+  kind: 1,
+  amount: 1250,
+  currency: `USD`,
+  memo: `Streaming`,
+  rrule: `FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=3`,
+  startDate: `2026-12-03`,
+}
+
 const ENTRY = {
   accountId: `01a16904-e753-72b4-aff2-62493acda61c`,
   categoryId: `01a16904-e753-72b4-aff2-62493acda61d`,
@@ -174,6 +185,28 @@ describe(`tokenApi addEntry`, () => {
   }
 })
 
+describe(`tokenApi addRule`, () => {
+  it(`posts the rule under its id and key`, async () => {
+    const { fetcher, sent } = fakeFetch(json(201, { rule: { id: `r1` } }))
+
+    await tokenApi(CONNECTION, fetcher).addRule(`r1`, RULE, `k1`)
+
+    expect(sent.map(({ method, url }) => `${method} ${new URL(url).pathname}`)).toEqual([
+      `POST /api/v1/groups/${CONNECTION.groupId}/recurring-rules`,
+    ])
+    expect(JSON.parse(sent[0].body)).toEqual({ ...RULE, id: `r1` })
+    expect(sent[0].headers[`idempotency-key`]).toBe(`k1`)
+  })
+
+  it(`counts a 200 without the sent rule as no answer`, async () => {
+    const { fetcher } = fakeFetch(json(200, { rule: { id: `other` } }))
+
+    await expect(tokenApi(CONNECTION, fetcher).addRule(`r1`, RULE, `k1`)).rejects.toMatchObject(
+      { reason: `UNREACHABLE` },
+    )
+  })
+})
+
 describe(`tokenApi token`, () => {
   it(`sends the token in the Authorization header only and no cookie, on every call`, async () => {
     const { fetcher, sent } = fakeFetch(
@@ -182,6 +215,7 @@ describe(`tokenApi token`, () => {
       json(200, { accounts: [] }),
       json(200, { categories: [] }),
       json(201, { transaction: { id: `e1` } }),
+      json(201, { rule: { id: `r1` } }),
     )
     const api = tokenApi(CONNECTION, fetcher)
 
@@ -190,8 +224,9 @@ describe(`tokenApi token`, () => {
     await api.accounts()
     await api.categories()
     await api.addEntry(`e1`, ENTRY, `k1`)
+    await api.addRule(`r1`, RULE, `k2`)
 
-    expect(sent.length).toBe(5)
+    expect(sent.length).toBe(6)
     for (const request of sent) {
       const { authorization, ...others } = request.headers
       expect(authorization).toBe(`Bearer ${CONNECTION.token}`)

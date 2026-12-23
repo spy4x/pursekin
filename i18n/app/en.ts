@@ -3817,8 +3817,17 @@ export default {
   "Clipper.nothingNotice": "No purchase found on this page. Enter it yourself.",
   "Clipper.readFailed": "Couldn't read this page. Enter the purchase yourself.",
   "Clipper.pageBlocked": "This page can't be read. Enter the purchase yourself.",
+  "Clipper.repeatWeek": "Repeat weekly",
+  "Clipper.repeatMonth": "Repeat monthly",
+  "Clipper.repeatYear": "Repeat yearly",
+  "Clipper.repeatHint": "{repeat}, starting {date}.",
+  "Clipper.repeatPast": "Transactions since then are added too.",
+  "Clipper.repeatSplit":
+    "A repeating transaction can't be split. Remove the split or switch off the repeat.",
   "Clipper.savedTitle": "Saved",
   "Clipper.saved": "The entry was added to your household.",
+  "Clipper.savedRepeat":
+    "The repeating transaction was added to your household. Its transactions appear on their dates.",
   "Clipper.open": "Open in Pursekin",
   "Clipper.connectedTo": "Connected to {host}",
   "Clipper.disconnect": "Disconnect",

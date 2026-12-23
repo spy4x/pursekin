@@ -11,7 +11,7 @@ import {
 } from "@spy4x/realtime/outbox"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { TransactionKind } from "@domain/transactions"
-import { type Connection, tokenApi } from "./api.ts"
+import { type Connection, type EntryFields, tokenApi } from "./api.ts"
 import { createEntryQueue, type DraftPayload, type QueuePorts, refusalOf } from "./entry-queue.ts"
 
 const CONNECTION: Connection = {
@@ -26,7 +26,7 @@ type Answer = `ok` | `down` | `lost` | `portal` | [status: number, reason: strin
 /** A server that keeps one row per id, and the store, lock and network of one device. */
 function device(...answers: Answer[]) {
   const rows = new Map<string, unknown>()
-  const sent: { id: string; key: string; group: string }[] = []
+  const sent: { id: string; key: string; group: string; path: string }[] = []
   const network = { online: true }
   const fetcher = (async (url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body))
@@ -34,6 +34,7 @@ function device(...answers: Answer[]) {
       id: body.id,
       key: (init.headers as Record<string, string>)[`idempotency-key`],
       group: url.split(`/`)[6],
+      path: url.split(`/`)[7],
     })
     const answer = answers.shift() ?? `ok`
     if (answer === `down`) throw new TypeError(`Failed to fetch`)
@@ -44,7 +45,8 @@ function device(...answers: Answer[]) {
     }
     rows.set(body.id, body)
     if (answer === `lost`) throw new TypeError(`Failed to fetch`)
-    return await Promise.resolve(Response.json({ transaction: { id: body.id } }, { status: 201 }))
+    const kind = url.endsWith(`/recurring-rules`) ? `rule` : `transaction`
+    return await Promise.resolve(Response.json({ [kind]: { id: body.id } }, { status: 201 }))
   }) as typeof fetch
   const store = createMemoryOutboxStore<DraftPayload, { version: number }>()
   const ports: QueuePorts = {
@@ -57,7 +59,7 @@ function device(...answers: Answer[]) {
   return { rows, sent, network, store, ports, open: () => createEntryQueue(CONNECTION, ports) }
 }
 
-function draft(memo = `Bookshop`): DraftPayload {
+function draft(memo = `Bookshop`): DraftPayload & { fields: EntryFields } {
   const fields = {
     accountId: `a`,
     categoryId: `c`,
@@ -72,6 +74,75 @@ function draft(memo = `Bookshop`): DraftPayload {
     value: { ...fields, accountAmount: null, tagIds: [], parts: [] },
   }
 }
+
+/** The draft with its monthly repeat on, which sends a rule instead of an entry. */
+function repeating(): DraftPayload {
+  const { fields: _fields, value } = draft()
+  const { date, accountAmount: _none, tagIds: _tags, parts: _parts, ...shared } = value
+  return {
+    fields: {
+      ...shared,
+      amount: 1250,
+      currency: `USD`,
+      accountId: `a`,
+      categoryId: `c`,
+      rrule: `FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=20`,
+      startDate: date,
+    },
+    value,
+    repeat: { every: `month`, on: true },
+  }
+}
+
+describe(`entry queue of repeating entries`, () => {
+  it(`resends a rule whose answer was lost under the same id and key, and adds one`, async () => {
+    const { rows, sent, open } = device(`lost`)
+    const id = uuidV7()
+    expect(await open().save(id, repeating())).toEqual({ kind: `kept` })
+
+    await open().flush()
+
+    expect(sent.map((call) => call.path)).toEqual([`recurring-rules`, `recurring-rules`])
+    expect(sent[1]).toEqual(sent[0])
+    expect([...rows.keys()]).toEqual([id])
+  })
+
+  it(`counts a rule the household already has as sent`, async () => {
+    const { open, store } = device([409, `ID_ALREADY_EXISTS`])
+
+    expect(await open().save(uuidV7(), repeating())).toEqual({ kind: `sent` })
+    expect(await store.readOutbox()).toEqual([])
+  })
+
+  it(`sends a rule kept offline as a rule, with its switch still in the draft`, async () => {
+    const { sent, network, store, open } = device()
+    network.online = false
+    expect(await open().save(uuidV7(), repeating())).toEqual({ kind: `kept` })
+    expect((await store.readOutbox())[0].payload.repeat).toEqual({ every: `month`, on: true })
+
+    network.online = true
+    await open().flush()
+
+    expect(sent.map((call) => call.path)).toEqual([`recurring-rules`])
+  })
+
+  it(`sends a refused rule saved again as an entry under a fresh key, and the reverse`, async () => {
+    for (const [first, second] of [[repeating(), draft()], [draft(), repeating()]]) {
+      const { rows, sent, open } = device([402, `PLAN_LIMIT_REACHED`])
+      const queue = open()
+      const id = uuidV7()
+      expect((await queue.save(id, first)).kind).toBe(`refused`)
+
+      expect(await queue.save(id, second)).toEqual({ kind: `sent` })
+
+      expect(sent.map((call) => call.path)).toEqual(
+        first.repeat ? [`recurring-rules`, `entries`] : [`entries`, `recurring-rules`],
+      )
+      expect(sent[1].key).not.toBe(sent[0].key)
+      expect(rows.size).toBe(1)
+    }
+  })
+})
 
 describe(`entry queue`, () => {
   it(`sends an online draft at once and keeps nothing`, async () => {

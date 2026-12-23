@@ -9,6 +9,7 @@
 
 import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
 import type { CategoryKind } from "@domain/categories"
+import type { RecurringRuleRequestFields } from "@domain/recurring"
 import type { TransactionKind } from "@domain/transactions"
 import type { ErrorAnswer } from "@ui/message.ts"
 import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
@@ -38,6 +39,9 @@ export interface EntryFields {
   memo: string
   parts?: { categoryId: string; amount: number }[]
 }
+
+/** What `POST /groups/{groupId}/recurring-rules` takes besides the rule's id. */
+export type RuleFields = RecurringRuleRequestFields & { memo: string }
 
 /**
  * A call the server refused or never answered. `reason` is the API's (`TOKEN_INVALID`,
@@ -154,6 +158,15 @@ export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) 
       })
       // A 200 without this entry is not the route's answer, so the draft waits.
       if (answer.transaction?.id !== id) throw new ApiFailure(`UNREACHABLE`)
+    },
+
+    /** Adds a repeating entry under `id`, once per `key`, as {@link addEntry} adds an entry. */
+    async addRule(id: string, rule: RuleFields, key: string): Promise<void> {
+      const answer = await call<{ rule?: { id?: string } }>(`/recurring-rules`, {
+        body: { ...rule, id },
+        key,
+      })
+      if (answer.rule?.id !== id) throw new ApiFailure(`UNREACHABLE`)
     },
   }
 }

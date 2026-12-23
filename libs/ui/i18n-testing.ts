@@ -16,6 +16,7 @@ import {
 import ui from "@spy4x/preact-ui/i18n/en"
 import system from "@spy4x/preact-system/i18n/en"
 import charts from "@spy4x/preact-charts/i18n/en"
+import rrule from "@spy4x/time/rrule-words/en"
 import app from "@i18n/app/en.ts"
 import admin from "@i18n/admin/en.ts"
 import errors from "@i18n/errors/en.ts"
@@ -25,7 +26,7 @@ import errors from "@i18n/errors/en.ts"
  * `apps/admin/src/i18n.ts`). The state catalog (`@spy4x/preact-signals`) is left out: no screen
  * reads it, and `libs/ui` takes no store package.
  */
-const PRODUCT = [ui, system, charts, app, errors] as Catalog[]
+const PRODUCT = [ui, system, charts, rrule, app, errors] as Catalog[]
 const OPERATOR = [ui, system, charts, app, admin, errors] as Catalog[]
 
 function english(catalogs: Catalog[]): Translator<string> {

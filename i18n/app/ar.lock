@@ -702,8 +702,15 @@ Clipper.readFailed	7ca706cb2c807207
 Clipper.readNotice	cd90d239b0ffc150
 Clipper.readOnly	507a0820a331af7a
 Clipper.refusedTitle	2460c620beba1352
+Clipper.repeatHint	0ce539721e090826
+Clipper.repeatMonth	ffcc2625ac8842a1
+Clipper.repeatPast	ee1f489bd5b09330
+Clipper.repeatSplit	ff479ebbba682f99
+Clipper.repeatWeek	b485d7e8e30d386b
+Clipper.repeatYear	f21a64df1c95acc6
 Clipper.retry	d8b8392e2c542950
 Clipper.saved	4a25a85e37407a6d
+Clipper.savedRepeat	ed5a4aa750e1dfe4
 Clipper.savedTitle	b5c120b316c237a0
 Clipper.seeWhy	0a641f8e126e6f7f
 Clipper.server	aef7de28d52977f1

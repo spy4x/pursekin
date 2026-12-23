@@ -4031,8 +4031,17 @@ export default {
   "Clipper.nothingNotice": "Auf dieser Seite wurde kein Kauf gefunden. Gib ihn selbst ein.",
   "Clipper.readFailed": "Diese Seite ließ sich nicht lesen. Gib den Kauf selbst ein.",
   "Clipper.pageBlocked": "Diese Seite kann nicht gelesen werden. Gib den Kauf selbst ein.",
+  "Clipper.repeatWeek": "Wöchentlich wiederholen",
+  "Clipper.repeatMonth": "Monatlich wiederholen",
+  "Clipper.repeatYear": "Jährlich wiederholen",
+  "Clipper.repeatHint": "{repeat}, ab dem {date}.",
+  "Clipper.repeatPast": "Buchungen seit diesem Datum werden ebenfalls hinzugefügt.",
+  "Clipper.repeatSplit":
+    "Eine wiederkehrende Buchung kann nicht aufgeteilt werden. Entferne die Aufteilung oder schalte die Wiederholung aus.",
   "Clipper.savedTitle": "Gespeichert",
   "Clipper.saved": "Die Buchung wurde deinem Haushalt hinzugefügt.",
+  "Clipper.savedRepeat":
+    "Die wiederkehrende Buchung wurde deinem Haushalt hinzugefügt. Ihre Buchungen erscheinen an ihren Terminen.",
   "Clipper.open": "In Pursekin öffnen",
   "Clipper.connectedTo": "Verbunden mit {host}",
   "Clipper.disconnect": "Trennen",

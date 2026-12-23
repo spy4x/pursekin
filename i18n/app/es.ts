@@ -4156,8 +4156,17 @@ export default {
   "Clipper.nothingNotice": "No se encontró ninguna compra en esta página. Introdúcela tú.",
   "Clipper.readFailed": "No se pudo leer esta página. Introduce la compra tú.",
   "Clipper.pageBlocked": "Esta página no se puede leer. Introduce la compra tú.",
+  "Clipper.repeatWeek": "Repetir cada semana",
+  "Clipper.repeatMonth": "Repetir cada mes",
+  "Clipper.repeatYear": "Repetir cada año",
+  "Clipper.repeatHint": "{repeat}, a partir del {date}.",
+  "Clipper.repeatPast": "También se añaden los movimientos desde esa fecha.",
+  "Clipper.repeatSplit":
+    "Un movimiento recurrente no se puede dividir. Quita la división o desactiva la repetición.",
   "Clipper.savedTitle": "Guardado",
   "Clipper.saved": "El movimiento se añadió a tu hogar.",
+  "Clipper.savedRepeat":
+    "El movimiento recurrente se añadió a tu hogar. Sus movimientos aparecen en sus fechas.",
   "Clipper.open": "Abrir en Pursekin",
   "Clipper.connectedTo": "Conectado a {host}",
   "Clipper.disconnect": "Desconectar",
