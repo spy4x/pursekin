@@ -489,6 +489,19 @@ CatalogItem.intro	bef0adc4ad8720d2
 CatalogItem.material	616cb218a65b982f
 CatalogItem.photos	5e3147ab51e0084c
 CatalogItem.soldOut	29f41c92e516ba81
+Compare.guideHono	b984347652e03e6c
+Compare.guideOpenSource	a6ff2ae2dde3c82e
+Compare.guideShipfastSupastarterMakerkit	c892283a1c16c717
+Compare.guidesTitle	79820453fbca7b06
+ComparePage.fit	e19835e7947d5feb
+ComparePage.method	09e9867d4487ded1
+CompareRow.noteJoin	3d0a75f061b8b5f5
+CompareRow.opsNoteMakerkit	75c7367760f14f5f
+CompareRow.opsNoteSupastarter	bd5b984e1dadb7b8
+CompareRow.uploadsNoteMakerkit	93a6274b336b52d0
+CompareRow.uploadsNoteSeed	2a1f9e08dd7eb15a
+DemoPlan.freeGroups	52c879559c5f9f42
+DemoPlans.tax	5edcfff7f576d555
 ErrorPage.errorDescription	b3a0b6714cc29f3a
 ErrorPage.errorTitle	ab827e3fe17da220
 ErrorPage.features	28dc7eea68ff949d
@@ -1045,7 +1058,6 @@ PricingSelfHost.server	74acd204bbe9bc96
 SiteFooter.about	904ad897903c3077
 SiteFooter.aboutHint	aeea9dbd023e2185
 SiteFooter.alternatives	41055f72edad1559
-SiteFooter.apiDocs	9e632d3b5010d2ce
 SiteFooter.builtBy	4fa863a9f0d37a6c
 SiteFooter.changelog	ead07c84baac57a9
 SiteFooter.company	de4743c879734dc3

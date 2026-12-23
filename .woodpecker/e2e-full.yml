@@ -14,6 +14,7 @@
 
 when:
   - event: cron
+    cron: nightly
     status: [success, failure]
 
 depends_on:

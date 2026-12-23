@@ -287,6 +287,7 @@ export function createSignUpOperations(own: SignInParts): SignUpOperations {
             signedUp.user.id,
             normalizeEmail(rawEmail),
             firstGroupId,
+            null,
           )
           return { user, ...signedUp.session }
         })

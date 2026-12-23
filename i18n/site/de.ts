@@ -15,7 +15,6 @@ export default {
   "SiteFooter.openSource": "Open Source",
   "SiteFooter.source": "Quellcode",
   "SiteFooter.issue": "Problem melden",
-  "SiteFooter.apiDocs": "API-Doku",
   "SiteFooter.docs": "Doku",
   "SiteFooter.changelog": "Änderungen",
   "SiteFooter.status": "Was heute funktioniert",
@@ -150,6 +149,8 @@ export default {
   "Pricing.crumb": "Preise",
   "PricingHero.eyebrow": "Preise",
   "PricingFaq.title": "Zum Preis",
+  "DemoPlans.tax": "Die Preise enthalten Mehrwertsteuer und andere Umsatzsteuern, wo sie anfallen.",
+  "DemoPlan.freeGroups": "Bis zu 3 Free-Gruppen pro Person",
   "Pricing.title": "Pursekin-Preise: Cloud {monthly} im Monat, selbst hosten gratis",
   "Pricing.description":
     "Die Pursekin-Cloud kostet {monthly} im Monat oder {yearly} im Jahr pro Haushalt, für bis zu {members} Personen, mit {days} Tagen Geld-zurück-Garantie. Selbst hosten ist kostenlos (AGPL‑3.0).",
@@ -340,6 +341,19 @@ export default {
     "T und Enter fügen eine Buchung hinzu. Danach findet Ctrl+K eine Hotelzahlung über ein falsch geschriebenes Wort, ein kyrillisches Wort und ein Wort im falschen Tastaturlayout, und Enter öffnet sie.",
   "Loops.shortcutsCaption":
     "Drück T, um eine Buchung hinzuzufügen, und Ctrl+K (⌘K auf dem Mac), um eine zu finden. Die Suche verzeiht Tippfehler, Kyrillisch und das falsche Tastaturlayout.",
+  "CompareRow.uploadsNoteSeed": "Seed: Bilder und PDFs an Notizen, Profilbilder",
+  "CompareRow.uploadsNoteMakerkit": "Makerkit: nur im Supabase-Kit",
+  "CompareRow.opsNoteSupastarter": "Supastarter: Sentry, keine Backups aufgeführt",
+  "CompareRow.opsNoteMakerkit": "Makerkit: Sentry, keine Backups aufgeführt",
+  "CompareRow.noteJoin": "{first}. {next}",
+  "Compare.guidesTitle": "Weitere Vergleiche",
+  "Compare.guideHono": "Hono SaaS Boilerplate",
+  "Compare.guideShipfastSupastarterMakerkit": "ShipFast vs. Supastarter vs. MakerKit",
+  "Compare.guideOpenSource": "Die besten Open-Source-SaaS-Boilerplates",
+  "ComparePage.method":
+    "Ich habe die Verkaufsseite, die Preisseite, die Lizenz und die öffentliche Doku oder das README jedes Produkts gelesen. Die Spalte von Seed folgt seinem README und Code. Die kostenpflichtigen Kits habe ich nicht gekauft, deshalb steht in ihren Zeilen, was sie veröffentlichen, nicht, was ich selbst ausprobiert habe. Jede gelesene Seite ist unter „{heading}“ verlinkt.",
+  "ComparePage.fit":
+    "Seed ist nichts für Sie, wenn Sie auf Vercel oder als Serverless-Funktionen deployen wollen, wenn Sie mit Next.js und React arbeiten und dabei bleiben wollen oder wenn Sie noch diesen Monat einen anderen Zahlungsanbieter als Stripe brauchen. Außerdem ist es ein junges Projekt mit einem einzigen Maintainer und noch ohne Community-Forum. Seed ist das Richtige für Sie, wenn Sie ein Produkt für Gruppen von Menschen bauen, Anmeldung, Rollen, Abrechnung pro Mitglied und Betrieb vor Ihrer ersten Funktion geklärt haben wollen und den Server selbst kontrollieren und den Code ganz besitzen möchten.",
   "Blog.title": "Blog",
   "Blog.intro": "Was wir bauen und was wir dabei lernen.",
   "Blog.rssLabel": "RSS-Feed des Blogs abonnieren",

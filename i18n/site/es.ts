@@ -15,7 +15,6 @@ export default {
   "SiteFooter.openSource": "Código abierto",
   "SiteFooter.source": "Código fuente",
   "SiteFooter.issue": "Reportar un problema",
-  "SiteFooter.apiDocs": "Documentación de la API",
   "SiteFooter.docs": "Documentación",
   "SiteFooter.changelog": "Registro de cambios",
   "SiteFooter.status": "Qué funciona hoy",
@@ -146,6 +145,8 @@ export default {
   "Pricing.crumb": "Precios",
   "PricingHero.eyebrow": "Precios",
   "PricingFaq.title": "Sobre el precio",
+  "DemoPlans.tax": "Los precios incluyen el IVA y los impuestos sobre las ventas que correspondan.",
+  "DemoPlan.freeGroups": "Hasta 3 grupos Gratis por persona",
   "Pricing.title": "Precios de Pursekin: nube a {monthly} al mes, autoalojado gratis",
   "Pricing.description":
     "La nube de Pursekin cuesta {monthly} al mes o {yearly} al año por hogar, hasta {members} personas, con garantía de reembolso de {days} días. Alojarlo tú es gratis (AGPL‑3.0).",
@@ -343,6 +344,19 @@ export default {
     "T y Enter añaden un movimiento. Después, Ctrl+K encuentra un pago de hotel con una palabra mal escrita, otra en cirílico y otra escrita con la distribución de teclado equivocada, y Enter lo abre.",
   "Loops.shortcutsCaption":
     "Pulsa T para añadir un movimiento y Ctrl+K (⌘K en un Mac) para encontrar uno. La búsqueda perdona erratas, el cirílico y la distribución de teclado equivocada.",
+  "CompareRow.uploadsNoteSeed": "Seed: imágenes y PDF en las notas, fotos de perfil",
+  "CompareRow.uploadsNoteMakerkit": "Makerkit: solo el kit de Supabase",
+  "CompareRow.opsNoteSupastarter": "Supastarter: Sentry, sin copias de seguridad indicadas",
+  "CompareRow.opsNoteMakerkit": "Makerkit: Sentry, sin copias de seguridad indicadas",
+  "CompareRow.noteJoin": "{first}. {next}",
+  "Compare.guidesTitle": "Más comparativas",
+  "Compare.guideHono": "Plantilla SaaS con Hono",
+  "Compare.guideShipfastSupastarterMakerkit": "ShipFast vs Supastarter vs MakerKit",
+  "Compare.guideOpenSource": "Los mejores boilerplates SaaS open source",
+  "ComparePage.method":
+    "Leí la página de venta, la de precios, la licencia y la documentación pública o el README de cada producto. La columna de Seed sigue su README y su código. No compré los kits de pago, así que sus filas dicen lo que publican, no lo que yo ejecuté. Cada página consultada está enlazada en «{heading}».",
+  "ComparePage.fit":
+    "Seed no es para ti si quieres desplegar en Vercel o en funciones serverless, si trabajas con Next.js y React y quieres seguir ahí, o si necesitas este mes un proveedor de pagos distinto de Stripe. También es un proyecto joven, con un solo mantenedor y todavía sin foro de comunidad. Seed es para ti si construyes un producto para grupos de personas, quieres tener resueltos el inicio de sesión, los roles, la facturación por miembro y la operación antes de tu primera función, y quieres controlar el servidor y que el código sea tuyo por completo.",
   "Blog.title": "Blog",
   "Blog.intro": "Lo que estamos construyendo y lo que aprendemos por el camino.",
   "Blog.rssLabel": "Suscríbete al feed RSS del blog",

@@ -48,6 +48,7 @@ COPY libs/domain/recurring/deno.json ./libs/domain/recurring/deno.json
 COPY libs/domain/money/deno.json ./libs/domain/money/deno.json
 COPY libs/domain/insights/deno.json ./libs/domain/insights/deno.json
 COPY libs/domain/notifications/deno.json ./libs/domain/notifications/deno.json
+COPY libs/domain/search-insights/deno.json ./libs/domain/search-insights/deno.json
 COPY libs/domain/subscribers/deno.json ./libs/domain/subscribers/deno.json
 COPY libs/domain/errors/deno.json ./libs/domain/errors/deno.json
 COPY libs/domain/aliases/deno.json ./libs/domain/aliases/deno.json
@@ -75,6 +76,7 @@ COPY libs/server/positions/deno.json ./libs/server/positions/deno.json
 COPY libs/server/recurring/deno.json ./libs/server/recurring/deno.json
 COPY libs/server/money/deno.json ./libs/server/money/deno.json
 COPY libs/server/notifications/deno.json ./libs/server/notifications/deno.json
+COPY libs/server/search-insights/deno.json ./libs/server/search-insights/deno.json
 COPY libs/server/subscribers/deno.json ./libs/server/subscribers/deno.json
 COPY libs/server/signals/deno.json ./libs/server/signals/deno.json
 COPY libs/server/telegram/deno.json ./libs/server/telegram/deno.json

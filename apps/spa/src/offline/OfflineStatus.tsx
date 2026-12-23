@@ -18,6 +18,7 @@ import type { TransferEntry } from "./transfers-cache.ts"
 import { goneAccount } from "./transfers-collection.ts"
 import { formatMoney } from "@spy4x/platform/universal/money-core"
 import { amountDecimals } from "@domain/money"
+import { TAGS_COLLECTION } from "./tags-collection.ts"
 import { isolate } from "@spy4x/preact-ui/bdi"
 
 const network = createOnlineStatus()
@@ -352,8 +353,14 @@ export function OfflineStatus(
     ...transferEntries.filter((entry) => entry.status === "conflict" && !goneAccount(entry))
       .map((entry) => transferView(t, entry, t.language)),
   ]
-  // Notes that wait for the person's choice about a tag they name.
-  const held = layer.collections.waiting().filter((w) => w.onPerson).length
+  // Notes of this group that wait for the person's choice about a tag they name. A held write is
+  // still `pending` in its own queue, which is how its group is found.
+  const held = layer.collections.waiting().filter((waiting) =>
+    waiting.onPerson &&
+    (waiting.collection === TAGS_COLLECTION ? tagEntries : entries).some((entry) =>
+      entry.entityId === waiting.entityId && entry.status === "pending"
+    )
+  ).length
   const notices = layer.notices.value
   const others = otherGroups(groupId, groups, [...layer.entries.value, ...layer.tagEntries.value])
   if (

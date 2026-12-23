@@ -171,12 +171,15 @@ export default {
   "Reason.INVITATION_WRONG_ACCOUNT":
     "Diese Einladung ist für eine andere E-Mail-Adresse. Melde dich mit dem Benutzerkonto an, zu dem sie gehört.",
   "Reason.ITEM_NOT_FOUND": "Diesen Artikel gibt es nicht mehr.",
+  "Reason.FREE_GROUP_LIMIT_REACHED":
+    "Du hast schon so viele Gruppen, wie der Free-Tarif erlaubt. Upgrade eine davon oder lösche eine, um eine neue zu erstellen.",
   "Reason.LAST_GROUP": "Du brauchst mindestens eine Gruppe. Erstelle zuerst eine neue.",
   "Reason.LAST_OWNER":
     "Eine Gruppe braucht einen Inhaber. Übertrage die Gruppe zuerst an ein anderes Mitglied.",
   "Reason.LINK_NOT_FOUND": "Diesen Link gibt es nicht mehr.",
   "Reason.MEMBER_NOT_FOUND": "Diese Person ist kein Mitglied der Gruppe.",
   "Reason.MFA_REQUIRED": "Gib zuerst deinen Einmalcode ein.",
+  "Reason.VIEW_ONLY": "Du siehst dieses Konto wie sein Inhaber und kannst es daher nicht ändern.",
   "Reason.HAS_SHARES":
     "Über diesen Kanal wurde schon geteilt, daher kannst du ihn nur archivieren.",
   "Reason.NAME_MISMATCH":
@@ -213,10 +216,16 @@ export default {
   "Reason.POST_NOT_FOUND": "Diesen Beitrag gibt es nicht mehr.",
   "Reason.REVISION_NOT_FOUND": "Diese frühere Fassung gibt es nicht mehr.",
   "Reason.PROVIDER_ERROR": "Der Zahlungsanbieter antwortet nicht. Versuche es noch einmal.",
+  "Reason.PROVIDER_PROOF_REQUIRED":
+    "Melde dich mit einer deiner Anmeldemethoden erneut an und übertrage die Inhaberschaft dann innerhalb weniger Minuten.",
   "Reason.AI_UNAVAILABLE":
     "Dieser Server hat keinen KI-Anbieter und kann deshalb keinen Einkauf auslesen.",
   "Reason.AI_OFF":
     "KI ist für deinen Haushalt ausgeschaltet. Ein Admin oder der Inhaber kann sie in den Einstellungen des Haushalts einschalten.",
+  "Reason.AI_BUDGET_SPENT":
+    "Die Tokens dieses Monats für Beiträge sind aufgebraucht. Versuch es später noch einmal.",
+  "Reason.AI_FAILED":
+    "Das Modell hat den Beitrag nicht geschrieben. Versuch es später noch einmal.",
   "Reason.HOUSEHOLD_LIMIT":
     "Dein Haushalt hat seine Lesevorgänge für Einkäufe in diesem Monat aufgebraucht. Versuche es im nächsten Monat noch einmal.",
   "Reason.SERVER_LIMIT":
@@ -240,7 +249,6 @@ export default {
   "Reason.SLUG_TAKEN": "Diese Adresse ist schon vergeben. Nimm bitte eine andere.",
   "Reason.SLUG_UNCHANGED": "Das ist schon die aktuelle Adresse.",
   "Reason.SOURCE_NOT_FOUND": "Diese Quelle gibt es nicht mehr.",
-  "Reason.SUBSCRIPTION_RENEWS": "Kündige das Abo der Gruppe, bevor du sie überträgst.",
   "Reason.TAG_LIMIT_REACHED": "Diese Gruppe kann keine weiteren Tags haben. Lösche zuerst einen.",
   "Reason.TAG_NAME_TAKEN": "Einen Tag mit diesem Namen gibt es schon.",
   "Reason.TAG_NOT_FOUND": "Diesen Tag gibt es nicht mehr.",
@@ -258,6 +266,7 @@ export default {
     "Dateien sind auf diesem Server nicht eingerichtet, daher lässt sich nichts hoch- oder herunterladen.",
   "Reason.TRACKING_OFF": "Für Tracking-Links braucht es die Adresse der Website.",
   "Reason.UNKNOWN_PLAN": "Diesen Tarif gibt es nicht.",
+  "Reason.UNKNOWN_PRODUCT": "Dieses Produkt gibt es nicht.",
   "Reason.UPLOADS_PENDING": "Warte, bis die laufenden Uploads fertig sind.",
   "Reason.UPLOAD_BUDGET":
     "Du hast das stündliche Upload-Limit erreicht. Versuche es später noch einmal.",

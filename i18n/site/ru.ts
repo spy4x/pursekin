@@ -14,7 +14,6 @@ export default {
   "SiteFooter.openSource": "Открытый код",
   "SiteFooter.source": "Исходный код",
   "SiteFooter.issue": "Сообщить о проблеме",
-  "SiteFooter.apiDocs": "Документация API",
   "SiteFooter.docs": "Документация",
   "SiteFooter.changelog": "Список изменений",
   "SiteFooter.status": "Что уже работает",
@@ -143,6 +142,8 @@ export default {
   "Pricing.crumb": "Цены",
   "PricingHero.eyebrow": "Цены",
   "PricingFaq.title": "О цене",
+  "DemoPlans.tax": "Цены указаны с НДС и налогом с продаж там, где они взимаются.",
+  "DemoPlan.freeGroups": "До 3 бесплатных групп на человека",
   "Pricing.title": "Цены Pursekin: облако за {monthly} в месяц, свой сервер бесплатно",
   "Pricing.description":
     "Облако Pursekin стоит {monthly} в месяц или {yearly} в год за семью до {members} человек, а в течение {days} дней можно вернуть деньги. На своём сервере — бесплатно по AGPL‑3.0.",
@@ -333,6 +334,19 @@ export default {
     "T и Enter добавляют операцию. Затем Ctrl+K находит оплату отеля по слову с опечаткой, по слову на кириллице и по слову в неверной раскладке, а Enter открывает её.",
   "Loops.shortcutsCaption":
     "Нажмите T, чтобы добавить операцию, и Ctrl+K (⌘K на Mac), чтобы найти её. Поиск прощает опечатки, кириллицу и неверную раскладку клавиатуры.",
+  "CompareRow.uploadsNoteSeed": "Seed: изображения и PDF в заметках, фото профиля",
+  "CompareRow.uploadsNoteMakerkit": "Makerkit: только в наборе для Supabase",
+  "CompareRow.opsNoteSupastarter": "Supastarter: Sentry, о резервных копиях не сказано",
+  "CompareRow.opsNoteMakerkit": "Makerkit: Sentry, о резервных копиях не сказано",
+  "CompareRow.noteJoin": "{first}. {next}",
+  "Compare.guidesTitle": "Другие сравнения",
+  "Compare.guideHono": "Шаблон SaaS на Hono",
+  "Compare.guideShipfastSupastarterMakerkit": "ShipFast, Supastarter или MakerKit",
+  "Compare.guideOpenSource": "Лучшие open-source шаблоны SaaS",
+  "ComparePage.method":
+    "Я прочитал у каждого продукта страницу продаж, страницу цен, лицензию и публичную документацию или README. Столбец Seed основан на его README и коде. Платные наборы я не покупал, поэтому в их строках то, что они публикуют, а не то, что я запускал. Все прочитанные страницы перечислены в разделе «{heading}».",
+  "ComparePage.fit":
+    "Seed вам не подойдёт, если вы хотите деплоить на Vercel или в serverless-функции, если вы пишете на Next.js и React и хотите на них остаться или если вам уже в этом месяце нужен платёжный сервис помимо Stripe. К тому же это молодой проект с одним мейнтейнером и пока без форума сообщества. Seed для вас, если вы делаете продукт для групп людей, хотите, чтобы вход, роли, оплата за участника и эксплуатация были решены до первой фичи, и хотите сами управлять сервером и полностью владеть кодом.",
   "Blog.title": "Блог",
   "Blog.intro": "Что мы делаем и чему учимся по дороге.",
   "Blog.rssLabel": "Подписаться на RSS-ленту блога",

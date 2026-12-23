@@ -67,8 +67,9 @@ export interface SignInParts {
   guests: GuestOperations
   oauth: OAuthOperations
   /**
-   * The profile, first group, starter data and `SIGNED_UP` audit row of a new auth user.
-   * `language` is the sign-up page's, for the starter data.
+   * The profile, first group, starter data and `SIGNED_UP` audit row of a new auth user. The
+   * group and the starter data are named in `language`, the asking page's as the request stored
+   * it, else in the browser's (`sign-up-language.ts`).
    */
   createProfile(
     c: Context,
@@ -76,7 +77,7 @@ export interface SignInParts {
     authUserId: number,
     email: string | null,
     firstGroupId: string,
-    language?: string | null,
+    language: string | null | undefined,
   ): Promise<User>
   /**
    * Throws `SignUpClosedError` unless a new account for `email` may be made: always on an open

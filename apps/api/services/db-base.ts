@@ -77,6 +77,7 @@ import {
   type SignInMethodChange,
 } from "@server/jobs/sign-in-method-mail.ts"
 import { touchUserSeen } from "@server/auth/sessions.ts"
+import { type ViewAsRows, viewAsRows } from "@server/auth/view-as.ts"
 import { type ApiTokenRows, apiTokenRows } from "@server/api-tokens/api-tokens.ts"
 import { type BlogUploadTokenRows, blogUploadTokenRows } from "@server/blog/upload-tokens.ts"
 import { type OperatorTokenRows, operatorTokenRows } from "@server/api-tokens/operator-tokens.ts"
@@ -296,7 +297,8 @@ export class AppDbBase extends DbServiceBase {
     const { sql } = this
     const changes = changesAggregatesOf(this.notes)
     return {
-      read: (groupId, after) => readGroupChanges(sql, changes, groupId, after),
+      read: (groupId, after, window) =>
+        readGroupChanges(sql, changes, groupId, after, undefined, window),
     }
   }
 
@@ -430,6 +432,14 @@ export class AppDbBase extends DbServiceBase {
   }
 
   /**
+   * The "view as" sessions of operators (`@server/auth/view-as.ts`). Built per access, like
+   * `group`, so a view's row shares the transaction that creates its session.
+   */
+  get viewAs(): ViewAsRows {
+    return viewAsRows(this.sql)
+  }
+
+  /**
    * Personal API tokens (`@server/api-tokens/api-tokens.ts`). Built per access, like `group`, so
    * inside `begin()` a create and its audit row share the transaction.
    */
@@ -525,8 +535,8 @@ export class AppDbBase extends DbServiceBase {
   }
 
   /**
-   * Queues the starter data a new account is owed (`@server/jobs/starter-data.ts`). Built per
-   * access, like `group`: `queue` belongs inside the sign-up's `begin()`.
+   * Queues and checks the starter data a new account is owed (`@server/jobs/starter-data.ts`).
+   * Built per access, like `group`: `queue` belongs inside the sign-up's `begin()`.
    */
   get starterData() {
     const sql = this.sql
@@ -538,6 +548,13 @@ export class AppDbBase extends DbServiceBase {
        */
       queue: (userId: number, language: string | null = null): Promise<void> =>
         scheduleStarterData(sql, userId, language),
+      /** Whether `userId` has a starter-data request the worker has not finished yet. */
+      pending: async (userId: number): Promise<boolean> => {
+        const rows = await sql`
+          SELECT 1 FROM starter_data_requests WHERE user_id = ${userId} AND done_at IS NULL LIMIT 1
+        `
+        return rows.length > 0
+      },
     }
   }
 

@@ -18,6 +18,7 @@ import {
   SCREEN_PATHS,
   TRANSACTION_PATHS,
 } from "./progressive.tsx"
+import { TOUR_TARGETS } from "./tour-targets.ts"
 
 /**
  * Shown when closing the card or the tour could not be saved and the server gave no message, by its
@@ -130,18 +131,6 @@ export function onboardingSteps(
   return [keep, ...all.filter((step) => step.id === "account" || step.id === "note")]
 }
 
-/** The link of the side navigation that opens `href`; hidden on a phone, where a step is a sheet. */
-const railLink = (href: string) => `[data-e2e="rail-shell-rail"] a[href="${href}"]`
-
-/**
- * The group switcher's button in the rail's top zone, whose menu opens all groups and a new one;
- * hidden on a phone, where a step is a sheet.
- */
-const groupSwitcher = `[data-e2e="rail-shell-top"] [data-e2e="group-picker"]`
-
-/** A control of the rail's bottom zone: the Notifications cell or the account trigger. */
-const railBottom = (selector: string) => `[data-e2e="rail-shell-bottom"] ${selector}`
-
 /**
  * The tour: the main screens, each shown by the control that opens it, in `t`'s words. With
  * `notes` off no stop is on a Notes link and none names notes.
@@ -150,28 +139,28 @@ export function tourSteps(t: Translator<string>, notes = true): TourStep[] {
   const all: TourStep[] = [
     {
       id: "transactions",
-      target: railLink(TRANSACTION_PATHS.list),
+      target: TOUR_TARGETS.transactions,
       title: t.t(`OnboardingCard.tourTransactionsTitle`),
       body: t.t(`OnboardingCard.tourTransactionsText`),
       placement: "right",
     },
     {
       id: "groups",
-      target: groupSwitcher,
+      target: TOUR_TARGETS.groups,
       title: t.t(`OnboardingCard.tourGroupsTitle`),
       body: t.t(notes ? `OnboardingCard.tourGroupsText` : `OnboardingCard.tourGroupsTextPlain`),
       placement: "right",
     },
     {
       id: "notifications",
-      target: railBottom(`a[href="${SCREEN_PATHS.notifications}"]`),
+      target: TOUR_TARGETS.notifications,
       title: t.t(`OnboardingCard.tourNotificationsTitle`),
       body: t.t(`OnboardingCard.tourNotificationsText`),
       placement: "right",
     },
     {
       id: "profile",
-      target: railBottom(`[data-e2e="account-menu-button"]`),
+      target: TOUR_TARGETS.profile,
       title: t.t(`OnboardingCard.tourProfileTitle`),
       body: t.t(`OnboardingCard.tourProfileText`),
       placement: "right",

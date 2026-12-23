@@ -57,7 +57,7 @@ export default {
   "GroupActivity.forbiddenHint": "Se precisar saber o que mudou, peça a um administrador.",
   "GroupActivity.loading": "Carregando a atividade…",
   "GroupActivity.empty": "Nada aconteceu por aqui ainda.",
-  "GroupActivity.emptyHint": "As mudanças no grupo e nas notas dele aparecem aqui.",
+  "GroupActivity.emptyHint": "As mudanças no grupo, nas notas e nas etiquetas dele aparecem aqui.",
   "GroupActivity.emptyHintGroupOnly": "As mudanças no grupo aparecem aqui.",
   "GroupActivity.loadingMore": "Carregando…",
   "GroupActivity.loadMore": "Carregar mais",
@@ -871,7 +871,7 @@ export default {
   "GroupInvitations.role": "Função",
   "GroupInvitations.email": "E-mail (opcional)",
   "GroupInvitations.emailHint":
-    "Só a conta de usuário que confirmou este e-mail pode aceitar o convite, e ele vale para uma pessoa.",
+    "Só a conta que confirmou este e-mail pode aceitar o convite, e ele vale para uma pessoa.",
   "GroupInvitations.sendEmail": "Enviar o link para este e-mail",
   "GroupInvitations.days": "Expira em (dias)",
   "GroupInvitations.uses": "Quantas pessoas podem entrar",
@@ -914,7 +914,7 @@ export default {
   "GroupInvitations.acceptNamed": "Aceitar o convite para {name}",
   "GroupInvitations.verifyEmail": "Confirmar e-mail",
   "GroupInvitations.notForYou":
-    "Este convite foi enviado para outro e-mail. Se ele for seu, confirme-o primeiro no seu <link>perfil</link> ou entre com a conta de usuário que usa esse e-mail.",
+    "Este convite foi enviado para outro e-mail. Se ele for seu, confirme-o primeiro no seu <link>perfil</link> ou entre com a conta que usa esse e-mail.",
   "GroupInvitations.somethingWrong":
     "Não foi possível concluir a solicitação do convite. Tente de novo.",
   "GroupInvitations.unreachable": "Não foi possível falar com o servidor. Tente de novo.",
@@ -928,6 +928,7 @@ export default {
     "other": "Mostrando os primeiros {shown} de {count} membros.",
   },
   "GroupMembers.you": "você",
+  "GroupMembers.guest": "Visitante",
   "GroupMembers.lastSeen": "Visto por último <value>{when}</value>",
   "GroupMembers.saving": "Salvando…",
   "GroupMembers.actions": "Ações para {name}",
@@ -1025,7 +1026,8 @@ export default {
   "Groups.roleEditor": "Editor",
   "Groups.roleAdmin": "Administrador",
   "Groups.roleOwner": "Dono",
-  "Groups.loadFailed": "Não foi possível carregar os grupos",
+  "Groups.loadFailed":
+    "Não foi possível carregar seus grupos. Verifique sua conexão e tente de novo.",
   "Groups.deleteFailed": "Não foi possível excluir o grupo",
   "Groups.restoreFailed": "Não foi possível restaurar o grupo",
   "InvitationNew.back": "Voltar para os membros",
@@ -1176,6 +1178,16 @@ export default {
     "many": "Mudou de ideia? Peça o reembolso total em até {count} de dias.",
     "other": "Mudou de ideia? Peça o reembolso total em até {count} dias.",
   },
+  "GroupBillingPanel.yearlyOffer": "Ou {price} por ano, {amount} a menos.",
+  "GroupBillingPanel.yearlyOfferMember": "Ou {price} por membro por ano, {amount} a menos.",
+  "GroupBillingPanel.continueToPaymentYear": "Ir para o pagamento anual",
+  "GroupBillingPanel.upgradeYear": "Mudar para o {plan} anual",
+  "GroupBillingPanel.renewsYear": "{amount} hoje e depois {amount} por ano até você cancelar.",
+  "GroupBillingPanel.renewsYearTrial": {
+    "one": "Grátis por {count} dia e depois {amount} por ano até você cancelar.",
+    "many": "Grátis por {count} de dias e depois {amount} por ano até você cancelar.",
+    "other": "Grátis por {count} dias e depois {amount} por ano até você cancelar.",
+  },
   "GroupBillingPanel.joinInstead":
     "Quer entrar no grupo de outra pessoa? Peça ao dono dele um link de convite em vez de pagar.",
   "HomeView.opening": "Abrindo o app…",
@@ -1305,7 +1317,7 @@ export default {
   "OverviewScreen.lastMonth": "Mês passado",
   "OverviewScreen.custom": "Personalizado…",
   "OverviewScreen.period": {
-    "one": "{range}, comparado com {count} dia anterior",
+    "one": "{range}, comparado com o período anterior de {count} dia",
     "many": "{range}, comparado com os {count} de dias anteriores",
     "other": "{range}, comparado com os {count} dias anteriores",
   },
@@ -1667,16 +1679,16 @@ export default {
   "NoteMessages.conflict": "Alguém alterou esta nota depois que você a abriu.",
   "NoteMessages.deleteConflict": "Alguém alterou essa nota, então ela não foi excluída.",
   "NoteMessages.gone": "Esta nota foi excluída.",
-  "NoteMessages.load": "Não foi possível carregar as notas",
+  "NoteMessages.load": "Não foi possível carregar as notas.",
   "NoteMessages.create": "Não foi possível criar a nota. Tente de novo.",
-  "NoteMessages.save": "Não foi possível salvar a nota",
-  "NoteMessages.delete": "Não foi possível excluir a nota",
-  "NoteMessages.move": "Não foi possível mover as notas",
+  "NoteMessages.save": "Não foi possível salvar a nota.",
+  "NoteMessages.delete": "Não foi possível excluir a nota.",
+  "NoteMessages.move": "Não foi possível mover as notas.",
   "NoteMessages.moveOffline":
     "Você precisa de conexão para mover notas. Tente de novo quando estiver online.",
   "NoteMessages.moveNone": "Selecione as notas que você quer mover.",
   "NoteMessages.moveUnsaved": "Salve ou descarte suas alterações antes de mover a nota.",
-  "NoteMessages.restore": "Não foi possível restaurar a nota",
+  "NoteMessages.restore": "Não foi possível restaurar a nota.",
   "NoteMessages.restoreOffline":
     "Você precisa de conexão para restaurar uma nota. Tente de novo quando estiver online.",
   "NoteMessages.restoreGone": "Essa nota não está mais entre as notas excluídas.",
@@ -1814,7 +1826,7 @@ export default {
   "NoteWidgets.seriesFrom": "De {first} para {last}",
   "NoteWidgets.seriesCurrent": "Este período",
   "NoteWidgets.seriesPrevious": {
-    "one": "{count} dia anterior",
+    "one": "O período anterior ({count} dia)",
     "many": "Os {count} de dias anteriores",
     "other": "Os {count} dias anteriores",
   },
@@ -1924,7 +1936,6 @@ export default {
   "ProfileAccount.notSet": "Não informado",
   "ProfileAccount.editName": "Editar<hidden> nome</hidden>",
   "ProfileAccount.email": "E-mail",
-  "ProfileAccount.enterCode": "Digitar código",
   "ProfileAccount.addEmail": "Adicionar<hidden> e-mail</hidden>",
   "ProfileAccount.changeEmail": "Alterar<hidden> e-mail</hidden>",
   "ProfileAccount.editTitle": "Editar nome",
@@ -2273,6 +2284,7 @@ export default {
   "SignInMethods.addedUsed": "Adicionada em <added></added> · Último uso <used></used>",
   "SignInMethods.addedUnused": "Adicionada em <added></added> · Ainda não usada",
   "SignInMethods.usedHere": "Usada neste dispositivo",
+  "SignInMethods.linkedAccount": "Conta vinculada",
   "SignInMethods.onlyPasskey": "Esta é sua única forma de entrar, então você não pode removê-la.",
   "SignInMethods.onlyLinked":
     "Esta é sua única forma de entrar, então você não pode desvinculá-la.",
@@ -2743,6 +2755,10 @@ export default {
   "AuthScreen.continueWith": "Continuar com {provider}",
   "Honeypot.label": "Deixe este campo em branco",
   "ConfirmSignUpScreen.failed": "Não foi possível criar sua conta",
+  "AppSignInScreen.title": "Termine no app",
+  "AppSignInScreen.openApp": "Você começou a entrar pelo app. Volte ao app para terminar.",
+  "AppSignInScreen.signInHere": "Entrar aqui mesmo",
+  "AppSignInScreen.pending": "Fazendo você entrar…",
   "ConfirmSignUpScreen.title": "Criar uma conta nova?",
   "ConfirmSignUpScreen.goneTitle": "Nada para confirmar",
   "ConfirmSignUpScreen.gone":
@@ -2755,7 +2771,7 @@ export default {
   "ConfirmSignUpScreen.goBack":
     "Já tem uma conta de usuário? Volte, entre do jeito de sempre e depois vincule {provider} no seu perfil. Nada foi criado ainda.",
   "ConfirmSignUpScreen.unconfirmed":
-    "<strong>Já existe uma conta de usuário aqui com este e-mail, mas ele nunca foi confirmado.</strong> Se você criar uma conta nova, aquela será bloqueada: a senha dela para de funcionar e os dispositivos dela são desconectados. Para mantê-la, volte, entre com a senha dela e confirme o e-mail com o código que vamos enviar.",
+    "<strong>Já existe uma conta aqui com este e-mail, mas ele nunca foi confirmado.</strong> Se você criar uma conta nova, aquela será bloqueada: a senha dela para de funcionar e os dispositivos dela são desconectados. Para mantê-la, volte, entre com a senha dela e confirme o e-mail com o código que vamos enviar.",
   "ConfirmSignUpScreen.back": "Já tenho uma conta de usuário. Voltar para o login",
   "ConfirmSignUpScreen.creating": "Criando sua conta…",
   "ConfirmSignUpScreen.create": "Criar uma conta nova",
@@ -2787,7 +2803,7 @@ export default {
     "other":
       "Digite o código do e-mail enviado para <email>{email}</email>. Ele funciona uma vez, por {count} minutos. Até lá, você continua entrando com <current>{current}</current>.",
   },
-  "EmailScreen.confirm": "Confirmar e-mail",
+  "EmailScreen.verify": "Confirmar e-mail",
   "EmailScreen.noMail": "Não recebeu? <button>Enviar novo código</button>",
   "EmailScreen.changeProvider":
     "Vamos enviar um código para o novo e-mail. Seu e-mail muda assim que você digitar o código. Você continua entrando com {providers}.",
@@ -3268,6 +3284,7 @@ export default {
   "GroupSpreadsheets.readme":
     "Os dados do grupo em planilhas: um arquivo CSV para cada tipo de item, em UTF-8 e com uma linha de cabeçalho. Datas e horários estão no formato ISO 8601, em UTC. Para levar o grupo para outro app, baixe o arquivo JSON: só ele pode ser importado.",
   "GroupSpreadsheets.notSpreadsheets": "Não disponível como planilha (está no arquivo JSON):",
+  "FirstGroup.name": "Pessoal",
   "Frame.categories": "Categorias",
   "Search.newCategory": "Nova categoria",
   "Search.openCategories": "Ir para categorias",

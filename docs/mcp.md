@@ -10,13 +10,16 @@ yet; MCP tools for accounts and entries come in
 [#503](https://github.com/spy4x/pursekin/issues/503). Meanwhile the [token API](token-api.md)
 already reads accounts, categories, entries and transfers.
 
+An operator's agent connects to the operator area's own server with an operator token instead:
+[Connect an agent](operator-access.md#connect-an-agent).
+
 Sign-in with OAuth, which claude.ai and the Claude apps need to connect without a token, is coming
 in [#1392](https://github.com/spy4x/seed/issues/1392).
 
 ## Before you start
 
-Create a token in the app: **Profile → API tokens → New token** ([API reference](token-api.md#quick-start)).
-Pick the group the assistant works in.
+Create a token in the app: **Profile → API tokens → New token** ([API
+reference](token-api.md#quick-start)). Pick the group the assistant works in.
 
 - A _Read only_ token lets the assistant list and read notes. It is refused every change.
 - A _Read and write_ token also lets it create and update notes. It never deletes one.

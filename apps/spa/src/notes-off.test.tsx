@@ -291,6 +291,27 @@ describe("the SPA with the notes off", () => {
     expect([on, off].map((html) => hrefs(html).includes(TAG_PATHS.list))).toEqual([true, true])
     newNoteStore.open.value = false
   })
+
+  it("marks Tags in the rail on the tags pages, and nothing on an address the router refuses", () => {
+    configureModules({ notes: false })
+    // The rail and the phone tab bar each draw the entry: the set counts it once.
+    const current = (path: string) => {
+      const html = renderToString(
+        <Router ssrPath={path}>
+          <AppShell user={{ id: 7, firstName: `Ada`, lastName: `L` } as User} wsStatus="open">
+            <p>page</p>
+          </AppShell>
+        </Router>,
+      )
+      const marks = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*aria-current="(page|true)"/g)]
+      return [...new Set(marks.map((match) => `${match[1]} ${match[2]}`))]
+    }
+
+    expect(current(TAG_PATHS.list)).toEqual([`/tags page`])
+    expect(current(TAG_PATHS.new)).toEqual([`/tags true`])
+    expect(current(TAG_PATHS.tag(`abc`))).toEqual([`/tags true`])
+    expect(current(`/tagsx`)).toEqual([])
+  })
 })
 
 describe("the first steps with the notes off", () => {

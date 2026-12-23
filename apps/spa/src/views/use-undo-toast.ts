@@ -70,7 +70,7 @@ export function useUndoToast<Offer extends { id: string; until: number }>(
   useEffect(() => {
     if (!offer) return
     const left = offer.until - Date.now()
-    if (left <= 0) return
+    if (left <= 0) return store.dismissUndo()
     toasts.info({
       id: offer.id,
       title: text.title(t, offer),
