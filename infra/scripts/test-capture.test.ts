@@ -158,9 +158,10 @@ Deno.test(`capture ends a run whose signal was already aborted at once`, async (
 Deno.test(`capture restarts the deadline at every test or step result`, async () => {
   // One run per kind of result, each longer than the deadline, with the line split inside a colour
   // code and inside the result word, as a pipe may split it.
-  const results = [`32mo k`, `31mFAIL ED`, `33migno red`]
+  const results = [`32mo k`, `31mFAIL ED`, `33migno red`, `31mFAIL ED (due to 1 failed step)`]
   await Promise.all(results.map(async (result) => {
-    const [head, tail] = result.split(` `)
+    const [head, ...rest] = result.split(` `)
+    const tail = rest.join(` `)
     const script = `for i in $(seq 16); do printf './a.test.ts => t%s ... \\033[0m\\033[3' $i; ` +
       `sleep 0.2; printf '${head.slice(1)}'; sleep 0.1; ` +
       `printf '${tail}\\033[0m \\033[38;5;245m(1ms)\\033[0m\\n'; sleep 0.2; done`
