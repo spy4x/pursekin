@@ -685,6 +685,7 @@ Clipper.groupHint	4d3d33659da49226
 Clipper.groupInvalid	79c4881a20ed8e99
 Clipper.keepDrafts	0d472b0953093973
 Clipper.kept	18635ac44039c385
+Clipper.keptServer	bffd449aaea31875
 Clipper.keptTitle	cd773d4c4aca1c8c
 Clipper.leaveBody	8b928e396472bf96
 Clipper.leaveClose	208e29928a02b40e
@@ -708,6 +709,10 @@ Clipper.repeatPast	ee1f489bd5b09330
 Clipper.repeatSplit	ff479ebbba682f99
 Clipper.repeatWeek	b485d7e8e30d386b
 Clipper.repeatYear	f21a64df1c95acc6
+Clipper.replaceBody	438228671526ed64
+Clipper.replaceCancel	19766ed6ccb2f4a3
+Clipper.replaceConfirm	8c75b3dfa5a38c0d
+Clipper.replaceTitle	7a176cc2be4b5666
 Clipper.retry	d8b8392e2c542950
 Clipper.saved	4a25a85e37407a6d
 Clipper.savedRepeat	ed5a4aa750e1dfe4
@@ -716,6 +721,8 @@ Clipper.seeWhy	0a641f8e126e6f7f
 Clipper.server	aef7de28d52977f1
 Clipper.serverHint	339c83ff554e4646
 Clipper.serverInvalid	0464248bc0db3d73
+Clipper.storageFailed	cd456c2ab698c2d7
+Clipper.storageTitle	2897d6394cd6b332
 Clipper.token	63a6d0f611449678
 Clipper.tokenHint	b3094cb4358498a9
 Clipper.tokenRequired	eb33d31cf7f3ee54

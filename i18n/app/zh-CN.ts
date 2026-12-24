@@ -3427,4 +3427,12 @@ export default {
   "Clipper.seeWhy": "查看原因",
   "Clipper.unreadTitle": "此设备上可能仍有交易",
   "Clipper.unreadBody": "无法读取它们。请将它们保留在此设备上，或删除。",
+  "Clipper.replaceTitle": "替换你输入的内容吗？",
+  "Clipper.replaceBody": "{memo}，{amount}。打开这笔交易会替换你在表单中输入的内容。",
+  "Clipper.replaceConfirm": "替换表单",
+  "Clipper.replaceCancel": "取消",
+  "Clipper.keptServer": "服务器刚才无法添加。下次打开 Clipper 时会重试。",
+  "Clipper.storageTitle": "无法读取已保存的设置",
+  "Clipper.storageFailed":
+    "Clipper 无法读取此设备上已保存的设置。请重试。如果问题持续存在，请重启浏览器。",
 } satisfies Catalog

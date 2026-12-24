@@ -4495,4 +4495,13 @@ export default {
   "Clipper.seeWhy": "اعرف السبب",
   "Clipper.unreadTitle": "قد تكون هناك معاملات على هذا الجهاز",
   "Clipper.unreadBody": "تعذّرت قراءتها. أبقها على هذا الجهاز أو احذفها.",
+  "Clipper.replaceTitle": "هل تريد استبدال ما أدخلته؟",
+  "Clipper.replaceBody": "{memo}، {amount}. فتح هذه المعاملة سيستبدل ما أدخلته في النموذج.",
+  "Clipper.replaceConfirm": "استبدال النموذج",
+  "Clipper.replaceCancel": "إلغاء",
+  "Clipper.keptServer":
+    "تعذّر على الخادم إضافتها الآن. ستُجرَّب مجدداً عند فتح Clipper في المرة القادمة.",
+  "Clipper.storageTitle": "تعذّرت قراءة الإعدادات المحفوظة",
+  "Clipper.storageFailed":
+    "تعذّر على Clipper قراءة إعداداته المحفوظة على هذا الجهاز. حاول مجدداً. إذا استمرت المشكلة، فأعد تشغيل المتصفح.",
 } satisfies Catalog

@@ -98,7 +98,7 @@ describe(`entry queue of repeating entries`, () => {
   it(`resends a rule whose answer was lost under the same id and key, and adds one`, async () => {
     const { rows, sent, open } = device(`lost`)
     const id = uuidV7()
-    expect(await open().save(id, repeating())).toEqual({ kind: `kept` })
+    expect(await open().save(id, repeating())).toEqual({ kind: `kept`, reason: `offline` })
 
     await open().flush()
 
@@ -117,7 +117,7 @@ describe(`entry queue of repeating entries`, () => {
   it(`sends a rule kept offline as a rule, with its switch still in the draft`, async () => {
     const { sent, network, store, open } = device()
     network.online = false
-    expect(await open().save(uuidV7(), repeating())).toEqual({ kind: `kept` })
+    expect(await open().save(uuidV7(), repeating())).toEqual({ kind: `kept`, reason: `offline` })
     expect((await store.readOutbox())[0].payload.repeat).toEqual({ every: `month`, on: true })
 
     network.online = true
@@ -160,7 +160,7 @@ describe(`entry queue`, () => {
     const queue = open()
     network.online = false
 
-    expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept` })
+    expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept`, reason: `offline` })
     expect(sent).toEqual([])
     network.online = true
     await queue.flush()
@@ -173,7 +173,7 @@ describe(`entry queue`, () => {
 
   it(`resends a lost answer under the same id and key after the popup is reopened`, async () => {
     const { rows, sent, open } = device(`lost`)
-    expect(await open().save(uuidV7(), draft())).toEqual({ kind: `kept` })
+    expect(await open().save(uuidV7(), draft())).toEqual({ kind: `kept`, reason: `offline` })
 
     await open().flush()
 
@@ -200,19 +200,19 @@ describe(`entry queue`, () => {
     expect(sent[1].key).not.toBe(sent[2].key)
   })
 
-  const kept: [string, Answer][] = [
-    [`no answer`, `down`],
-    [`a page that is not the API's`, `portal`],
-    [`a send still in progress`, [409, `IDEMPOTENCY_IN_PROGRESS`]],
-    [`a rate limit`, [429, `RATE_LIMITED`]],
-    [`a server error`, [500, `INTERNAL_ERROR`]],
+  const kept: [string, Answer, `offline` | `server`][] = [
+    [`no answer`, `down`, `offline`],
+    [`a page that is not the API's`, `portal`, `offline`],
+    [`a send still in progress`, [409, `IDEMPOTENCY_IN_PROGRESS`], `server`],
+    [`a rate limit`, [429, `RATE_LIMITED`], `server`],
+    [`a server error`, [500, `INTERNAL_ERROR`], `server`],
   ]
-  for (const [what, answer] of kept) {
+  for (const [what, answer, reason] of kept) {
     it(`keeps a draft after ${what} and sends it later`, async () => {
       const { rows, open, store } = device(answer)
       const queue = open()
 
-      expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept` })
+      expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept`, reason })
       expect((await store.readOutbox()).map((entry) => entry.status)).toEqual([`pending`])
       await queue.flush()
 

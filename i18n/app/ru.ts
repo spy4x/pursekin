@@ -4354,4 +4354,14 @@ export default {
   "Clipper.seeWhy": "Почему?",
   "Clipper.unreadTitle": "На устройстве могли остаться операции",
   "Clipper.unreadBody": "Их не удалось прочитать. Оставьте их на этом устройстве или удалите.",
+  "Clipper.replaceTitle": "Заменить то, что вы ввели?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Если открыть эту операцию, введённые данные в форме будут заменены.",
+  "Clipper.replaceConfirm": "Заменить форму",
+  "Clipper.replaceCancel": "Отмена",
+  "Clipper.keptServer":
+    "Сервер сейчас не смог её добавить. Попытка повторится при следующем открытии Clipper.",
+  "Clipper.storageTitle": "Не удаётся прочитать сохранённые настройки",
+  "Clipper.storageFailed":
+    "Clipper не смог прочитать сохранённые настройки на этом устройстве. Попробуйте ещё раз. Если проблема повторится, перезапустите браузер.",
 } satisfies Catalog

@@ -543,6 +543,129 @@ describe("ClipperView summary and safety", () => {
 
     expect(shown("clipper-summary")).toBe("")
   })
+
+  it("asks before Edit replaces typed form values, keeps them on Cancel, and focuses the field on Replace", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+    await type(`[data-e2e="transaction-memo"]`, "My typed note")
+    find(`[data-e2e="clipper-draft-edit"]`).focus()
+
+    await press("clipper-draft-edit")
+
+    expect(shown("clipper-replace")).toContain("Train ticket")
+    expect(shown("clipper-replace")).toContain("5.00")
+    await press("clipper-replace-cancel")
+    expect(shown("clipper-replace")).toBeNull()
+    expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("My typed note")
+    expect(document.activeElement?.getAttribute("data-e2e")).toBe("clipper-draft-edit")
+
+    await press("clipper-draft-edit")
+    await press("clipper-replace-confirm")
+    expect(shown("clipper-replace")).toBeNull()
+    expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("Train ticket")
+    expect(document.activeElement?.id).toBe("transaction-account")
+  })
+
+  it("opens Edit directly when the form has not been edited", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+
+    await press("clipper-draft-edit")
+
+    expect(shown("clipper-replace")).toBeNull()
+    expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("Train ticket")
+  })
+
+  it("never shows the saving entry as waiting to be sent while Save runs", async () => {
+    const answer = Promise.withResolvers<void>()
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      wait: { path: "/entries", until: answer.promise },
+    })
+    await popup()
+
+    await act(() => find(`[data-e2e="transaction-save"]`).click())
+    await settle()
+
+    expect(shown("clipper-waiting")).toBeNull()
+    answer.resolve()
+    await settle()
+    expect(shown("clipper-saved")).not.toBeNull()
+  })
+
+  it("keeps older waiting drafts counted without adding the entry currently saving", async () => {
+    const answer = Promise.withResolvers<void>()
+    await openOffline()
+    await saveOffline("5")
+    const server: Parameters<typeof fakes>[1] = {
+      ai: "AI_OFF",
+      refuseSave: [429, "RATE_LIMITED"],
+    }
+    fakes({ connection: CONNECTION, categoryId: "food" }, server)
+    network.online = true
+    await popup()
+    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
+
+    delete server.refuseSave
+    server.wait = { path: "/entries", until: answer.promise }
+    await type(`#transaction-amount`, "9")
+    await act(() => find(`[data-e2e="transaction-save"]`).click())
+    await settle()
+
+    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
+    answer.resolve()
+    await settle()
+  })
+
+  it("does not blame the connection on the kept screen after a 500 server error", async () => {
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      refuseSave: [500, "INTERNAL_ERROR"],
+    })
+    await popup()
+
+    await press("transaction-save")
+
+    const text = shown("clipper-kept") ?? ""
+    expect(text).toContain("server")
+    expect(text).not.toContain("connection")
+  })
+
+  it("shows a storage error screen with Retry when reading saved settings fails on mount", async () => {
+    const kept: Kept = { connection: CONNECTION }
+    fakes(kept, { ai: "AI_OFF" })
+    const local = (globalThis as unknown as {
+      chrome: { storage: { local: { get: () => Promise<Kept> } } }
+    }).chrome.storage.local
+    const originalGet = local.get
+    local.get = () => Promise.reject(new Error(`storage broken`))
+
+    await popup()
+
+    expect(shown("clipper-problem")).toContain("saved settings")
+    expect(shown("clipper-disconnect")).toBeNull()
+    expect(shown("clipper-retry")).not.toBeNull()
+
+    local.get = originalGet
+    await press("clipper-retry")
+    expect(shown("clipper-notice")).not.toBeNull()
+  })
+
+  it("shows a storage error screen instead of hanging when offline fallback cannot read storage", async () => {
+    const kept: Kept = { connection: CONNECTION }
+    fakes(kept, { ai: "AI_OFF" })
+    await popup()
+    network.online = false
+    const local = (globalThis as unknown as {
+      chrome: { storage: { local: { get: () => Promise<Kept> } } }
+    }).chrome.storage.local
+    let calls = 0
+    local.get = () => {
+      calls++
+      if (calls === 1) return Promise.resolve(structuredClone(kept))
+      return Promise.reject(new Error(`storage broken`))
+    }
+
+    await popup()
+
+    expect(shown("clipper-problem")).toContain("saved settings")
+  })
 })
 
 /** Saves "Train ticket" offline, then reopens online where the server refuses it for `reason`. */

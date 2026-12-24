@@ -191,7 +191,7 @@ Deno.test(`a Clipper draft saved offline adds one entry when the connection retu
     await queue.flush()
     await queue.flush()
 
-    expect(outcome).toEqual({ kind: `kept` })
+    expect(outcome).toEqual({ kind: `kept`, reason: `offline` })
     expect(statuses).toEqual([201, 201])
     expect(await queue.reload()).toEqual([])
     const rows = await sql<

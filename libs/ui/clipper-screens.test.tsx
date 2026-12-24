@@ -16,6 +16,7 @@ import {
   ClipperDrafts,
   type ClipperDraftsProps,
   ClipperFooter,
+  ClipperKeptScreen,
   ClipperProblemScreen,
   ClipperRepeat,
   type ClipperRepeatProps,
@@ -259,6 +260,24 @@ describe("ClipperDrafts", () => {
     expect(document.querySelector(`[data-e2e="clipper-draft-edit"]`)).toBeNull()
     expect(document.querySelector(`[data-e2e="clipper-draft-delete"]`)).not.toBeNull()
   })
+
+  it("gives the Not added heading a visible focus style", async () => {
+    await mount(drafts({ refused }))
+
+    const heading = find(`#clipper-refused`)
+    expect(heading.className).toContain("focus:ring-2")
+    expect(heading.className).toContain("focus:ring-focus")
+  })
+})
+
+describe("ClipperKeptScreen", () => {
+  it("does not mention the connection when the server errored", async () => {
+    await mount(<ClipperKeptScreen reason="server" footer={null} />)
+
+    const text = find(`[data-e2e="clipper-kept"]`).textContent ?? ""
+    expect(text).toContain("server")
+    expect(text).not.toContain("connection")
+  })
 })
 
 describe("ClipperSummary", () => {
@@ -275,6 +294,14 @@ describe("ClipperSummary", () => {
     expect(region.querySelectorAll("button").length).toBe(0)
     expect(region.querySelectorAll(`[aria-live], [role="status"], [role="alert"]`).length).toBe(0)
     expect(document.querySelectorAll(`[aria-live]`).length).toBe(1)
+  })
+
+  it("places See why inside the red notice and outside the live region", async () => {
+    await mount(<ClipperSummary pending={0} refused={1} onSeeWhy={() => {}} />)
+
+    const seeWhy = find(`[data-e2e="clipper-see-why"]`)
+    expect(find(`[data-e2e="clipper-not-added"]`).contains(seeWhy)).toBe(true)
+    expect(find(`[aria-live="polite"]`).contains(seeWhy)).toBe(false)
   })
 })
 

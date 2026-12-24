@@ -3729,4 +3729,14 @@ export default {
   "Clipper.seeWhy": "理由を見る",
   "Clipper.unreadTitle": "この端末に取引が残っている可能性があります",
   "Clipper.unreadBody": "読み込めませんでした。この端末に残すか、削除してください。",
+  "Clipper.replaceTitle": "入力した内容を置き換えますか？",
+  "Clipper.replaceBody":
+    "{memo}、{amount}。この取引を開くと、フォームに入力した内容が置き換わります。",
+  "Clipper.replaceConfirm": "フォームを置き換える",
+  "Clipper.replaceCancel": "キャンセル",
+  "Clipper.keptServer":
+    "現在サーバーに追加できませんでした。次にClipperを開いたときにもう一度試します。",
+  "Clipper.storageTitle": "保存された設定を読み込めません",
+  "Clipper.storageFailed":
+    "Clipperはこの端末に保存された設定を読み込めませんでした。もう一度お試しください。続く場合はブラウザを再起動してください。",
 } satisfies Catalog

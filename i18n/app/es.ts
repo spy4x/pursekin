@@ -4205,4 +4205,14 @@ export default {
   "Clipper.seeWhy": "Ver por qué",
   "Clipper.unreadTitle": "Puede que queden movimientos en este dispositivo",
   "Clipper.unreadBody": "No se pudieron leer. Consérvalos en este dispositivo o elimínalos.",
+  "Clipper.replaceTitle": "¿Reemplazar lo que escribiste?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Al abrir este movimiento se reemplaza lo que escribiste en el formulario.",
+  "Clipper.replaceConfirm": "Reemplazar formulario",
+  "Clipper.replaceCancel": "Cancelar",
+  "Clipper.keptServer":
+    "El servidor no pudo añadirlo ahora mismo. Se volverá a intentar la próxima vez que abras el Clipper.",
+  "Clipper.storageTitle": "No se pueden leer los ajustes guardados",
+  "Clipper.storageFailed":
+    "El Clipper no pudo leer sus ajustes guardados en este dispositivo. Inténtalo de nuevo. Si sigue pasando, reinicia el navegador.",
 } satisfies Catalog
