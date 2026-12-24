@@ -8,7 +8,11 @@
 # after this workflow in e2e-full.yml, in four shards.
 #
 # A pull request whose title starts with `[WIP]` runs wip.yml instead, and neither this workflow
-# nor ci.yml. The filter below is ci.yml's (the top of ci.yml says how it works): a title edit that
+# nor ci.yml.
+#
+# In spy4x/pursekin itself, a pull request's `browser` and `e2e-smoke` run on GitHub instead
+# (.github/workflows/browser.yml, which reads their `path` lists here). Another repository runs
+# them here. The filter below is ci.yml's (the top of ci.yml says how it works): a title edit that
 # drops `[WIP]` is a `pull_request_metadata` event, so every step that runs on `pull_request` has a
 # twin condition for it. Branch protection requires both `ci/woodpecker/pr/ci` and
 # `ci/woodpecker/pr/ci-browser`, so a commit pushed while the title starts with `[WIP]` cannot
@@ -74,9 +78,12 @@ variables:
     - event: pull_request
       path:
         exclude: *internal_markdown
+      # Pursekin's own pull requests run this step on GitHub (.github/workflows/browser.yml).
+      evaluate: &not_on_github 'CI_REPO != "spy4x/pursekin"'
     - event: pull_request_metadata
       path:
         exclude: *internal_markdown
+      evaluate: *not_on_github
     - event: cron
     - event: tag
 
@@ -226,9 +233,11 @@ steps:
       - event: pull_request
         path:
           exclude: *markdown_only
+        evaluate: *not_on_github
       - event: pull_request_metadata
         path:
           exclude: *markdown_only
+        evaluate: *not_on_github
       - event: tag
     environment:
       DB_HOST: postgres

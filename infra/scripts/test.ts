@@ -165,7 +165,6 @@ export const GROUPS: TestGroup[] = [
     flags: [`--allow-read=infra/agents`],
     paths: [`tests/self-improve-brief.test.ts`],
   },
-  // infra/scripts is left out of the other tools (deno.jsonc "exclude"); its tests run here.
   {
     flags: [
       `--allow-read=infra/envs,infra/compose/compose.shared.yml,deno.jsonc,tests,infra/scripts/init.ts`,
@@ -180,7 +179,14 @@ export const GROUPS: TestGroup[] = [
       `infra/scripts/heavy.test.ts`,
       `infra/scripts/compose-ask.test.ts`,
       `infra/scripts/test-capture.test.ts`,
+      `infra/scripts/browser-plan.test.ts`,
     ],
+  },
+  // Plans the GitHub browser jobs in a git repository of its own in a temp folder, and runs the
+  // script of the workflow's required check.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=bash,git`],
+    paths: [`infra/scripts/browser-plan.test.ts`, `tests/github-browser-workflow.test.ts`],
   },
   // Runs `sleep` as a command that misses its deadline.
   {
@@ -200,7 +206,11 @@ export const GROUPS: TestGroup[] = [
   },
   {
     flags: [`--allow-read`, `--allow-write`, `--allow-env`, `--allow-run=deno`],
-    paths: [`tests/db-reset-main.test.ts`, `tests/worker-demo-admins.test.ts`],
+    paths: [
+      `tests/check-types.test.ts`,
+      `tests/db-reset-main.test.ts`,
+      `tests/worker-demo-admins.test.ts`,
+    ],
   },
   {
     flags: [`--allow-read=apps/spa,docs/offline.md`],
@@ -228,10 +238,14 @@ export const GROUPS: TestGroup[] = [
   },
   {
     flags: [
-      `--allow-read=.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/e2e-full.yml,.woodpecker/wip.yml,.woodpecker/release.yml,.woodpecker/deploy.yml.example,.woodpecker/deploy.yml,e2e,docs/browser-tests.md,docs/woodpecker-ci-setup.md,deno.jsonc`,
+      `--allow-read=.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/e2e-full.yml,.woodpecker/wip.yml,.woodpecker/release.yml,.woodpecker/deploy.yml.example,.woodpecker/deploy.yml,.github/workflows/browser.yml,e2e,docs/browser-tests.md,docs/woodpecker-ci-setup.md,deno.jsonc`,
     ],
     // ci-notes-off is Pursekin's: it holds the notes-off spec in the pull-request check.
-    paths: [`tests/ci-browser-tests.test.ts`, `tests/ci-notes-off.test.ts`],
+    paths: [
+      `tests/ci-browser-tests.test.ts`,
+      `tests/ci-browser-paths.test.ts`,
+      `tests/ci-notes-off.test.ts`,
+    ],
   },
   { flags: [], paths: [`tests/ci-stage-install.test.ts`] },
   // Reads every file git tracks (docs/ids.md), which `git ls-files` lists.
@@ -586,7 +600,7 @@ export async function capture(
     signal?: AbortSignal
   } = {},
 ): Promise<{ success: boolean; output: string }> {
-  const timers = new Set<number>()
+  const timers = new Set<ReturnType<typeof setTimeout>>()
   const aborted = new Promise<`late`>((resolve) => {
     if (signal?.aborted) resolve(`late`)
     else signal?.addEventListener(`abort`, () => resolve(`late`), { once: true })

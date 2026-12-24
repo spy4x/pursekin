@@ -379,7 +379,7 @@
         "lint:check",
         "fmt:check",
         "ts:check",
-        "test"
+        "test:runtime"
       ]
     },
     "fmt:fix": {
@@ -414,6 +414,10 @@
     "test": {
       "command": "deno run --allow-run --allow-env=CI,CI_PIPELINE_EVENT,CI_COMMIT_TARGET_BRANCH infra/scripts/test.ts",
       "description": "Unit tests in parallel; prints failures and one summary line. Paths run only those files; CI=true or --verbose prints everything"
+    },
+    "test:runtime": {
+      "command": "deno task test --no-check",
+      "description": "Unit tests for check:all, which already runs ts:check"
     },
     // The task shell expands the glob, so only the files directly under tests/ run: the guards
     // that read the whole repository, never tests/integration, tests/files or tests/runtimes.
@@ -666,7 +670,6 @@
     "docs/**/*.md",
     "docs/**/*.svg",
     "media/demo/**/*.md",
-    "infra",
     // Capacitor generates the native project; `deno task android:build` installs its packages here.
     "apps/android/android",
     "apps/android/node_modules",
@@ -675,11 +678,11 @@
     "apps/ios/node_modules",
     "*.lock"
   ],
-  // Everything under infra stays out of fmt, lint and type checks; only infra/scripts' tests run.
   "test": {
-    "exclude": ["!infra/scripts"]
+    "exclude": ["infra", "!infra/scripts"]
   },
   "lint": {
+    "exclude": ["infra"],
     "rules": {
       "tags": [
         "recommended"
@@ -690,6 +693,7 @@
     }
   },
   "fmt": {
+    "exclude": ["infra"],
     "useTabs": false,
     "lineWidth": 100,
     "indentWidth": 2,

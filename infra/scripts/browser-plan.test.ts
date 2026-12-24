@@ -1,0 +1,97 @@
+/// <reference lib="deno.ns" />
+import { expect } from "@std/expect"
+import { fromFileUrl } from "@std/path"
+import { changedFiles, plan } from "./browser-plan.ts"
+
+const WORKFLOW = await Deno.readTextFile(
+  fromFileUrl(new URL("../../.woodpecker/ci-browser.yml", import.meta.url)),
+)
+
+/** A workflow whose two steps have `path` as the path condition of a pull request, in JSON. */
+const workflowWith = (path: unknown) => {
+  const step = { when: [{ event: `pull_request`, path }] }
+  return JSON.stringify({ steps: { browser: step, "e2e-smoke": step } })
+}
+
+Deno.test(`the plan skips a job only when every changed file is excluded from its step in ci-browser.yml`, () => {
+  const cases: [string[], boolean, boolean][] = [
+    [[`libs/ui/a.tsx`], true, true],
+    [[`tests/x.test.ts`], true, true],
+    [[`docs/capacity.md`], true, false],
+    [[`docs/decisions/a.md`], false, false],
+    [[`README.md`], false, false],
+    [[`libs/domain/README.md`, `.claude/skills/a/SKILL.md`], false, false],
+    [[`README.md`, `apps/api/x.ts`], true, true],
+    [[], true, true],
+  ]
+  for (const [files, pages, smoke] of cases) {
+    expect({ files, ...plan(WORKFLOW, files) }).toEqual({ files, pages, smoke })
+  }
+})
+
+Deno.test(`a change to the GitHub workflow or to what plans it runs both jobs`, () => {
+  const excludesAll = workflowWith({ exclude: [`**`] })
+  for (
+    const file of [
+      `.github/workflows/browser.yml`,
+      `infra/scripts/browser-plan.ts`,
+      `infra/scripts/woodpecker-path.ts`,
+    ]
+  ) {
+    expect({ file, ...plan(excludesAll, [file]) }).toEqual({ file, pages: true, smoke: true })
+    expect({ file, ...plan(WORKFLOW, [file]) }).toEqual({ file, pages: true, smoke: true })
+  }
+})
+
+Deno.test(`a path condition of any shape but an exclude list fails the plan`, () => {
+  const shapes = [
+    undefined,
+    [`apps/**`],
+    { include: [`apps/**`] },
+    { exclude: [`*.md`], include: [`apps/**`] },
+    { exclude: [`*.md`], on_empty: false },
+    { exclude: [`*.md`], ignore_message: `[skip]` },
+    { exclude: `*.md` },
+  ]
+  for (const path of shapes) {
+    expect(() => plan(workflowWith(path), [`apps/a.ts`]), JSON.stringify(path)).toThrow(
+      `only a path with an exclude list is supported`,
+    )
+  }
+})
+
+Deno.test(`the changed files hold a moved file's old path too, and a non-ASCII name as it is`, async () => {
+  const dir = await Deno.makeTempDir()
+  const git = async (...args: string[]) => {
+    const { success, stderr } = await new Deno.Command(`git`, {
+      args: [`-c`, `user.name=t`, `-c`, `user.email=t@example.com`, ...args],
+      cwd: dir,
+    }).output()
+    if (!success) throw new Error(new TextDecoder().decode(stderr))
+  }
+  try {
+    await git(`init`, `-q`)
+    await git(`config`, `diff.renames`, `true`)
+    await Deno.mkdir(`${dir}/libs`)
+    await Deno.writeTextFile(`${dir}/libs/a.ts`, `export const a = 1\n`)
+    await git(`add`, `.`)
+    await git(`commit`, `-qm`, `one`)
+    await Deno.mkdir(`${dir}/infra`)
+    await git(`mv`, `libs/a.ts`, `infra/a.ts`)
+    await Deno.writeTextFile(`${dir}/café.md`, `a\n`)
+    await git(`add`, `.`)
+    await git(`commit`, `-qm`, `two`)
+    expect((await changedFiles(dir)).sort()).toEqual([`café.md`, `infra/a.ts`, `libs/a.ts`])
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
+Deno.test(`a diff git cannot make fails the plan instead of skipping the jobs`, async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await expect(changedFiles(dir)).rejects.toThrow(`git diff failed`)
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
