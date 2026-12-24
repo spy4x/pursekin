@@ -208,7 +208,7 @@ export function SplitParts(props: {
         <div
           id="transaction-parts-error"
           tabIndex={-1}
-          class="rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus"
+          class="rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus"
         >
           <ErrorState message={messageText(t, props.error)} />
         </div>

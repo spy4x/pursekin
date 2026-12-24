@@ -398,7 +398,10 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
               >
                 <bdi class="min-w-0 break-words">{text(draft).memo}</bdi>
                 {draft.repeats && (
-                  <Badge text={t.t(`Clipper.repeatingBadge`)} tone="neutral" variant="outline" />
+                  <>
+                    {` `}
+                    <Badge text={t.t(`Clipper.repeatingBadge`)} tone="neutral" variant="outline" />
+                  </>
                 )}
               </span>
               <span class="shrink-0 tabular-nums">{text(draft).amount}</span>

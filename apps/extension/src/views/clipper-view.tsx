@@ -550,7 +550,12 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
                       onChange={(on) => {
                         setRepeat({ ...repeat, on })
                         // The repeat's own refusals no longer hold; Save checks the rest again.
-                        setErrors({ ...errors, parts: null, date: null })
+                        setErrors({
+                          ...errors,
+                          parts: null,
+                          date: null,
+                          form: errors.form === `Clipper.repeatPlanLimit` ? null : errors.form,
+                        })
                       }}
                       today={today()}
                     />

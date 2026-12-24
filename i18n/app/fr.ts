@@ -4264,7 +4264,7 @@ export default {
   "Clipper.repeatHint": "{repeat}, à partir du {date}.",
   "Clipper.repeatPast": "{hint} Les opérations depuis cette date sont aussi ajoutées.",
   "Clipper.repeatPlanLimit":
-    "Le groupe a atteint la limite de son forfait. Désactivez la récurrence pour l’ajouter une fois.",
+    "Le groupe a atteint la limite de son forfait. Désactivez la répétition pour l’ajouter une fois.",
   "Clipper.repeatingBadge": "Récurrente",
   "Clipper.repeatSplit":
     "Une opération récurrente ne peut pas être répartie. Supprimez la répartition ou désactivez la répétition.",
