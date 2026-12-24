@@ -352,16 +352,22 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   async function disconnect(): Promise<void> {
     const found = await queue!.inspect().catch((error) => {
       console.error(`Clipper: the queue could not be checked`, error)
-      return `empty` as const
+      return `unreadable` as const
     })
     setLeaveError(null)
     setLeaving(found)
   }
 
   async function confirmEmptyDisconnect(): Promise<void> {
-    await queue!.destroyIfEmpty().catch((error) => {
+    const found = await queue!.destroyIfEmpty().catch((error) => {
       console.error(`Clipper: the queue stayed`, error)
+      return `deleted` as const
     })
+    if (found !== `deleted`) {
+      setLeaveError(null)
+      setLeaving(found)
+      return
+    }
     await leave()
   }
 
