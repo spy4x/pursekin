@@ -4168,8 +4168,15 @@ export default {
   "Clipper.savedRepeat":
     "El movimiento recurrente se añadió a tu hogar. Sus movimientos aparecen en sus fechas.",
   "Clipper.open": "Abrir en Pursekin",
-  "Clipper.connectedTo": "Conectado a {host}",
+  "Clipper.connectedTo": "Conectado a",
   "Clipper.disconnect": "Desconectar",
+  "Clipper.disconnectTitle": "¿Desconectar de {host}?",
+  "Clipper.disconnectBody":
+    "Esto elimina tu token de API y los valores predeterminados guardados en este dispositivo. Los movimientos de tu hogar siguen igual. Pursekin muestra cada token solo una vez, así que para volver a conectar puede que necesites uno nuevo en Perfil, Tokens de API.",
+  "Clipper.problemNext":
+    "Para solucionarlo, desconecta y vuelve a conectar con un token de API nuevo desde Perfil, Tokens de API.",
+  "Clipper.groupNotFound": "Este hogar no existe o ya no formas parte de él.",
+  "Clipper.planLimit": "Este hogar ha alcanzado el límite de su plan.",
   "Clipper.offline":
     "No hay conexión, así que el formulario empieza en blanco. Lo que guardes queda en este dispositivo y se envía más tarde.",
   "Clipper.keptTitle": "Guardado en este dispositivo",

@@ -159,27 +159,100 @@ describe("ClipperView connecting", () => {
     expect(store).toEqual({})
   })
 
-  it("forgets the connection on Disconnect", async () => {
+  it("asks before disconnecting when no drafts wait, and Cancel keeps the connection", async () => {
     const store: Kept = { connection: CONNECTION, accountId: "card" }
     fakes(store, { ai: "AI_OFF" })
     await popup()
 
-    await act(() => find(`[data-e2e="clipper-disconnect"]`).click())
-    await settle()
+    await press("clipper-disconnect")
+    expect(shown("clipper-disconnect-dialog")).toContain("app.pursekin.com")
+    expect(store.connection).toEqual(CONNECTION)
+
+    await press("clipper-disconnect-cancel")
+    expect(shown("clipper-disconnect-dialog")).toBeNull()
+    expect(store.connection).toEqual(CONNECTION)
+    expect(shown("transaction-save")).not.toBeNull()
+  })
+
+  it("forgets the connection on confirmed Disconnect, and does not remove default origin", async () => {
+    const store: Kept = { connection: CONNECTION, accountId: "card" }
+    const { removedOrigins } = fakes(store, { ai: "AI_OFF" })
+    await popup()
+
+    await press("clipper-disconnect")
+    await press("clipper-disconnect-confirm")
 
     expect(store).toEqual({})
+    expect(removedOrigins).toEqual([])
     expect(document.querySelector(`[data-e2e="clipper-connect"]`)).not.toBeNull()
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it("removes host permission on confirmed Disconnect for a self-hosted server", async () => {
+    const selfHosted = { ...CONNECTION, server: "https://money.example.com" }
+    const store: Kept = { connection: selfHosted }
+    const { removedOrigins } = fakes(store, { ai: "AI_OFF" })
+    await popup()
+
+    await press("clipper-disconnect")
+    await press("clipper-disconnect-confirm")
+
+    expect(store).toEqual({})
+    expect(removedOrigins).toEqual(["https://money.example.com/*"])
+  })
+
+  it("closes the popup on Cancel, opens no tab, and renders no Back link", async () => {
+    let closed = 0
+    const prevClose = globalThis.close
+    globalThis.close = () => {
+      closed++
+    }
+    try {
+      const { tabs } = fakes({ connection: CONNECTION }, { ai: "AI_OFF" })
+      await popup()
+
+      expect(document.querySelector(`[data-e2e="page-back"]`)).toBeNull()
+      const cancel = find<HTMLButtonElement>(`[data-e2e="transaction-cancel"]`)
+      expect(cancel.tagName).toBe("BUTTON")
+      await press("transaction-cancel")
+
+      expect(closed).toBe(1)
+      expect(tabs).toEqual([])
+    } finally {
+      globalThis.close = prevClose
+    }
+  })
+
+  it("shows household wording for GROUP_NOT_FOUND and PLAN_LIMIT_REACHED", async () => {
+    const store: Kept = {}
+    fakes(store, { refuse: "GROUP_NOT_FOUND" })
+    await popup()
+    await type(`[data-e2e="clipper-token"]`, TOKEN)
+    await type(`[data-e2e="clipper-group"]`, GROUP)
+    await submit(`[data-e2e="clipper-connect"]`)
+    expect(document.body.textContent).toContain("household")
+    expect(document.body.textContent?.toLowerCase()).not.toContain("this group")
+
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      refuseSave: [402, "PLAN_LIMIT_REACHED"],
+    })
+    await popup()
+    await press("transaction-save")
+    expect(document.body.textContent).toContain("household")
+    expect(document.body.textContent?.toLowerCase()).not.toContain("the group")
   })
 })
 
 describe("ClipperView when the kept connection fails", () => {
-  it("says a revoked token is revoked, without Try again", async () => {
+  it("says a revoked token is revoked, without Try again, with next steps and focus", async () => {
     fakes({ connection: CONNECTION }, { refuse: "TOKEN_INVALID" })
 
     await popup()
 
     expect(find(`[data-e2e="clipper-problem"]`).textContent).toContain("revoked")
     expect(document.querySelector(`[data-e2e="clipper-retry"]`)).toBeNull()
+    expect(shown("clipper-problem-next")).toContain("API tokens")
+    expect(document.activeElement).not.toBe(document.body)
   })
 })
 
@@ -630,11 +703,12 @@ describe("ClipperView disconnecting with drafts waiting", () => {
     await popup()
 
     await press("clipper-disconnect")
+    await press("clipper-disconnect-confirm")
 
     expect(shown("clipper-connect")).not.toBeNull()
   })
 
-  it("disconnects at once when nothing waits, deleting the queue's storage", async () => {
+  it("disconnects after confirmation when nothing waits, deleting the queue's storage", async () => {
     const kept: Kept = { connection: CONNECTION }
     let deleted = 0
     ports.deleteStore = () => Promise.resolve(void deleted++)
@@ -642,6 +716,9 @@ describe("ClipperView disconnecting with drafts waiting", () => {
     await popup()
 
     await press("clipper-disconnect")
+    expect(deleted).toBe(0)
+    expect(kept.connection).toEqual(CONNECTION)
+    await press("clipper-disconnect-confirm")
 
     expect(deleted).toBe(1)
     expect(kept).toEqual({})

@@ -38,9 +38,10 @@ Connect checks all three with one call, a purchase read of empty text (`clips/re
 `{"text":""}`). No AI provider sees it. A refusal names the field to fix: a token that is wrong,
 revoked or expired, a token that can only read, a token for another household, or a household that
 does not exist. Only a connection that worked is kept, in `chrome.storage.local`, never in `sync`
-storage. Disconnect deletes it, with everything else kept there. It is at the bottom of every screen
-except the connect and loading screens, and cannot be pressed while an entry is being saved. While
-drafts are still on the device, it first asks what to do with them (below).
+storage. Disconnect asks first, removes the connection with everything else kept there, and drops
+the host permission of a self-hosted server. It is at the bottom of every screen except the
+connect and loading screens, and cannot be pressed while an entry is being saved. While drafts are
+still on the device, it asks what to do with them (below).
 
 ## What leaves the browser
 

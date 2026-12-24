@@ -3829,8 +3829,15 @@ export default {
   "Clipper.savedRepeat":
     "The repeating transaction was added to your household. Its transactions appear on their dates.",
   "Clipper.open": "Open in Pursekin",
-  "Clipper.connectedTo": "Connected to {host}",
+  "Clipper.connectedTo": "Connected to",
   "Clipper.disconnect": "Disconnect",
+  "Clipper.disconnectTitle": "Disconnect from {host}?",
+  "Clipper.disconnectBody":
+    "This removes your API token and saved defaults from this device. Entries in your household stay as they are. Pursekin shows each token only once, so to reconnect you may need a new one under Profile, API tokens.",
+  "Clipper.problemNext":
+    "To fix this, disconnect, then connect again with a new API token from Profile, API tokens.",
+  "Clipper.groupNotFound": "This household doesn't exist, or you're no longer in it.",
+  "Clipper.planLimit": "This household has reached its plan's limit.",
   "Clipper.offline":
     "No connection, so the form starts blank. What you save is kept on this device and sent later.",
   "Clipper.keptTitle": "Kept on this device",

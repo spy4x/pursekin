@@ -3401,8 +3401,15 @@ export default {
   "Clipper.saved": "这笔交易已添加到你的家庭。",
   "Clipper.savedRepeat": "这笔定期交易已添加到你的家庭。每笔交易会在对应日期出现。",
   "Clipper.open": "在 Pursekin 中打开",
-  "Clipper.connectedTo": "已连接到 {host}",
+  "Clipper.connectedTo": "已连接到",
   "Clipper.disconnect": "断开连接",
+  "Clipper.disconnectTitle": "要断开与 {host} 的连接吗？",
+  "Clipper.disconnectBody":
+    "这会从此设备移除你的 API 令牌和保存的默认值。你家庭中的交易会保持不变。Pursekin 每个令牌只显示一次，因此重新连接时可能需要在“个人资料”→“API 令牌”中创建新令牌。",
+  "Clipper.problemNext":
+    "要解决此问题，请先断开连接，然后在“个人资料”→“API 令牌”中创建新令牌并重新连接。",
+  "Clipper.groupNotFound": "此家庭不存在，或你已不在其中。",
+  "Clipper.planLimit": "此家庭已达到其套餐上限。",
   "Clipper.offline": "没有网络连接，因此表单从空白开始。你保存的内容会留在此设备上，稍后发送。",
   "Clipper.keptTitle": "已保存在此设备上",
   "Clipper.kept": "下次你在有网络连接时打开 Clipper，就会发送。",

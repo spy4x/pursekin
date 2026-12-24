@@ -668,7 +668,7 @@ CategorySpreadsheet.parent	68cc64147838206b
 Clipper.connect	1a2303ede07493ac
 Clipper.connectIntro	a0e6ddc1a4afe44e
 Clipper.connectTitle	fbcbe348da00dfd2
-Clipper.connectedTo	2ec1c7c51b2fd6fb
+Clipper.connectedTo	34e3fb3910508360
 Clipper.connecting	72021eb70e91b4d5
 Clipper.delete	e2d0a54968ead24e
 Clipper.deleteBody	3cbcc8426027ab55
@@ -679,10 +679,13 @@ Clipper.deleteEntryFailed	2e2829ec05b12d30
 Clipper.deleteFailed	f790e0880743b917
 Clipper.deleteTitle	9458c150744226ee
 Clipper.disconnect	acfc5be785a9bb3d
+Clipper.disconnectBody	643927bd077e14e6
+Clipper.disconnectTitle	05f980e502796828
 Clipper.edit	464c4ffd019e1e96
 Clipper.group	a1c6c97f415f0e0e
 Clipper.groupHint	4d3d33659da49226
 Clipper.groupInvalid	79c4881a20ed8e99
+Clipper.groupNotFound	e2c609bcd5ab300f
 Clipper.keepDrafts	0d472b0953093973
 Clipper.kept	18635ac44039c385
 Clipper.keptTitle	cd773d4c4aca1c8c
@@ -697,6 +700,8 @@ Clipper.offline	ee364396e7087d77
 Clipper.open	7c93eef96754fb68
 Clipper.pageBlocked	358408442ec1110f
 Clipper.permissionDenied	6e7655b45bd9eb20
+Clipper.planLimit	6072fbd065a80618
+Clipper.problemNext	c1d4593e9126bf5b
 Clipper.problemTitle	8c97c8625db2d6db
 Clipper.readFailed	7ca706cb2c807207
 Clipper.readNotice	cd90d239b0ffc150

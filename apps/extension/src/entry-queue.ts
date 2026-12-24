@@ -80,6 +80,8 @@ function deleteDatabase(name: string): Promise<void> {
 }
 
 function refusal(failure: ApiFailure): Message {
+  if (failure.reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
+  if (failure.reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
   return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
 }
 
@@ -96,6 +98,8 @@ function stored({ reason, status, fields }: ErrorAnswer): Message {
     if (typeof rule !== `number`) return { key: `Field.invalid` }
     return fieldMessage({ code, values: { rule, exclusive: exclusive === true } })
   }
+  if (reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
+  if (reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
   return known(`Reason.${reason}`) ? { error: { message: ``, reason, status } } : `Code.bad_request`
 }
 
@@ -206,6 +210,15 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
     /** Deletes the queue's storage, drafts included, once no send is in flight. */
     destroy(): Promise<void> {
       return lock(erase)
+    },
+
+    /** Checks whether the queue holds drafts without deleting anything. */
+    inspect(): Promise<`empty` | `waiting` | `unreadable`> {
+      return lock(async () => {
+        const drafts = await guarded.readOutbox().catch(() => null)
+        if (!drafts) return `unreadable`
+        return drafts.length ? `waiting` : `empty`
+      })
     },
 
     /**

@@ -13,9 +13,11 @@ import { ENGLISH, englishLeft, PSEUDO } from "./i18n-testing.ts"
 import {
   ClipperConnectScreen,
   type ClipperConnectScreenProps,
+  ClipperDisconnectDialog,
   ClipperDrafts,
   type ClipperDraftsProps,
   ClipperFooter,
+  ClipperKeptScreen,
   ClipperProblemScreen,
   ClipperRepeat,
   type ClipperRepeatProps,
@@ -153,6 +155,24 @@ describe("ClipperConnectScreen", () => {
     expect(described.join(" ")).toContain("Paste your household's address")
   })
 
+  it("omits native required and type=url so empty submits use the app's own messages", async () => {
+    await mount(<ClipperConnectScreen {...connectProps([])} />)
+
+    const server = find<HTMLInputElement>(`[data-e2e="clipper-server"]`)
+    const token = find<HTMLInputElement>(`[data-e2e="clipper-token"]`)
+    const group = find<HTMLInputElement>(`[data-e2e="clipper-group"]`)
+
+    expect(server.type).toBe("text")
+    expect(server.getAttribute("inputmode")).toBe("url")
+    expect(server.hasAttribute("required")).toBe(false)
+    expect(token.hasAttribute("required")).toBe(false)
+    expect(group.hasAttribute("required")).toBe(false)
+    expect(server.getAttribute("aria-required")).toBe("true")
+    expect(token.getAttribute("aria-required")).toBe("true")
+    expect(group.getAttribute("aria-required")).toBe("true")
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
   it("leaves no English in another language", async () => {
     await mount(<ClipperConnectScreen {...connectProps([])} />, PSEUDO)
 
@@ -161,11 +181,13 @@ describe("ClipperConnectScreen", () => {
 })
 
 describe("ClipperProblemScreen", () => {
-  it("offers Try again only when trying again may help", async () => {
+  it("offers Try again only when trying again may help, and next-step guidance otherwise", async () => {
     const calls: unknown[][] = []
     await mount(<ClipperProblemScreen message="Reason.TOKEN_INVALID" footer={null} />)
     expect(find(`[data-e2e="clipper-problem"]`).textContent).toContain("revoked")
     expect(document.querySelector(`[data-e2e="clipper-retry"]`)).toBeNull()
+    expect(find(`[data-e2e="clipper-problem-next"]`).textContent).toContain("API tokens")
+    expect(document.activeElement).not.toBe(document.body)
 
     await mount(
       <ClipperProblemScreen
@@ -174,6 +196,7 @@ describe("ClipperProblemScreen", () => {
         footer={null}
       />,
     )
+    expect(document.querySelector(`[data-e2e="clipper-problem-next"]`)).toBeNull()
     await act(() => find(`[data-e2e="clipper-retry"]`).click())
     expect(calls).toEqual([["retry"]])
   })
@@ -188,6 +211,15 @@ describe("ClipperSavedScreen", () => {
     expect(open.getAttribute("href")).toBe(href)
     expect(open.getAttribute("target")).toBe("_blank")
     expect(find(`[data-e2e="clipper-saved"]`).textContent).toContain("added to your household")
+    expect(document.activeElement).not.toBe(document.body)
+  })
+})
+
+describe("ClipperKeptScreen", () => {
+  it("moves focus off document.body on mount", async () => {
+    await mount(<ClipperKeptScreen footer={null} />)
+    expect(find(`[data-e2e="clipper-kept"]`).textContent).toContain("next time")
+    expect(document.activeElement).not.toBe(document.body)
   })
 })
 
@@ -279,14 +311,45 @@ describe("ClipperSummary", () => {
 })
 
 describe("ClipperFooter", () => {
-  it("names the server and disconnects on request", async () => {
+  it("stacks the label and an isolated LTR host, and disconnects on request", async () => {
     const calls: unknown[][] = []
     await mount(
       <ClipperFooter host="money.example.com" onDisconnect={() => void calls.push(["off"])} />,
     )
 
-    expect(document.body.textContent).toContain("Connected to money.example.com")
+    const host = find(`bdi[dir="ltr"]`)
+    expect(host.textContent).toBe("money.example.com")
+    expect(host.getAttribute("title")).toBe("money.example.com")
+    expect(document.body.textContent).toContain("Connected to")
     await act(() => find(`[data-e2e="clipper-disconnect"]`).click())
     expect(calls).toEqual([["off"]])
+  })
+
+  it("uses primary emphasis on Disconnect when requested", async () => {
+    await mount(
+      <ClipperFooter host="money.example.com" onDisconnect={() => {}} primary />,
+    )
+
+    expect(find(`[data-e2e="clipper-disconnect"]`).className).toContain("primary")
+  })
+})
+
+describe("ClipperDisconnectDialog", () => {
+  it("asks before disconnecting with danger tone and calls onConfirm/onCancel", async () => {
+    const calls: string[] = []
+    await mount(
+      <ClipperDisconnectDialog
+        host="money.example.com"
+        onConfirm={() => void calls.push("confirm")}
+        onCancel={() => void calls.push("cancel")}
+      />,
+    )
+
+    expect(find(`[data-e2e="clipper-disconnect-dialog"]`).textContent).toContain(
+      "money.example.com",
+    )
+    await act(() => find(`[data-e2e="clipper-disconnect-confirm"]`).click())
+    await act(() => find(`[data-e2e="clipper-disconnect-cancel"]`).click())
+    expect(calls).toEqual(["confirm", "cancel"])
   })
 })

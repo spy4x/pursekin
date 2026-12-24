@@ -232,7 +232,10 @@ describe(`entry queue`, () => {
 
       const outcome = await open().save(uuidV7(), draft())
 
-      expect(outcome).toMatchObject({ kind: `blocked`, message: { error: { reason } } })
+      expect(outcome).toMatchObject({
+        kind: `blocked`,
+        message: reason === `GROUP_NOT_FOUND` ? `Clipper.groupNotFound` : { error: { reason } },
+      })
       expect((await store.readOutbox()).map((entry) => entry.status)).toEqual([`pending`])
     })
   }
@@ -251,7 +254,7 @@ describe(`entry queue`, () => {
 
     expect(outcome).toMatchObject({
       kind: `refused`,
-      message: { error: { reason: `PLAN_LIMIT_REACHED` } },
+      message: `Clipper.planLimit`,
     })
     expect(await store.readOutbox()).toEqual([])
   })
@@ -491,9 +494,7 @@ describe(`entry queue`, () => {
     const malformed = await later(refuse(secret, { memo: { code: secret, values: null } }))
     const unknown = await later(refuse(secret))
 
-    expect(refusalOf(named)).toEqual({
-      error: { message: ``, reason: `PLAN_LIMIT_REACHED`, status: 402 },
-    })
+    expect(refusalOf(named)).toBe(`Clipper.planLimit`)
     expect(refusalOf(field)).toEqual({ key: `Field.maxLength`, values: { rule: 500, count: 500 } })
     expect(refusalOf(hostile)).toEqual({ key: `Field.invalid` })
     expect(refusalOf(extra)).toEqual({ key: `Field.minExclusive`, values: { rule: 0, count: 0 } })

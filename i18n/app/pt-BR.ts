@@ -4142,8 +4142,15 @@ export default {
   "Clipper.savedRepeat":
     "O lançamento recorrente foi adicionado à sua família. Os lançamentos dele aparecem nas suas datas.",
   "Clipper.open": "Abrir no Pursekin",
-  "Clipper.connectedTo": "Conectado a {host}",
+  "Clipper.connectedTo": "Conectado a",
   "Clipper.disconnect": "Desconectar",
+  "Clipper.disconnectTitle": "Desconectar de {host}?",
+  "Clipper.disconnectBody":
+    "Isso remove seu token de API e os padrões salvos deste dispositivo. Os lançamentos da sua família continuam como estão. O Pursekin mostra cada token apenas uma vez, então para reconectar você pode precisar de um novo em Perfil, Tokens de API.",
+  "Clipper.problemNext":
+    "Para corrigir isso, desconecte e conecte de novo com um novo token de API em Perfil, Tokens de API.",
+  "Clipper.groupNotFound": "Esta família não existe, ou você não faz mais parte dela.",
+  "Clipper.planLimit": "Esta família atingiu o limite do plano.",
   "Clipper.offline":
     "Sem conexão, por isso o formulário começa em branco. O que você salvar fica neste dispositivo e é enviado depois.",
   "Clipper.keptTitle": "Salvo neste dispositivo",

@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from "preact"
 import { useEffect, useMemo, useRef } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import { Card } from "@spy4x/preact-ui/card"
 import { CurrencyField } from "@spy4x/preact-ui/currency-field"
 import { DropdownItem } from "@spy4x/preact-ui/dropdown"
@@ -111,6 +112,10 @@ export interface TransactionEditorScreenProps {
   pending?: boolean
   /** Where Back and Cancel go: the page the person came from. */
   backHref?: string
+  /** Closes the form in place (such as the Clipper popup) instead of navigating back. */
+  onCancel?: () => void
+  /** Sticks the action footer to the bottom of a short viewport (such as the Clipper popup). */
+  stickyFooter?: boolean
   recentCurrencies?: readonly string[]
   /** The device has no network: the write waits in the queue. */
   offline?: boolean
@@ -334,7 +339,7 @@ function Editor(props: Shown): JSX.Element {
   return (
     <Page>
       <PageHeader
-        back={props.back}
+        back={props.onCancel ? undefined : props.back}
         navigate={navigate}
         title={transaction ? t.t(`TransactionEditor.title`) : t.t(`TransactionEditor.new`)}
         titleDataE2E="transaction-title"
@@ -489,6 +494,7 @@ function Editor(props: Shown): JSX.Element {
                   class="pc-select"
                   name="accountId"
                   data-e2e="transaction-account"
+                  title={account ? `${account.name} · ${account.currency}` : undefined}
                   value={account ? account.id : ""}
                   onChange={(e) => change({ accountId: e.currentTarget.value || null })}
                 >
@@ -499,7 +505,7 @@ function Editor(props: Shown): JSX.Element {
                     .filter((candidate) => !candidate.archived || candidate.id === value.accountId)
                     .map((candidate) => (
                       <option key={candidate.id} value={candidate.id}>
-                        {`${candidate.name} · ${candidate.currency}`}
+                        {`${isolate(candidate.name)} · ${isolate(candidate.currency)}`}
                       </option>
                     ))}
                 </select>
@@ -603,45 +609,87 @@ function Editor(props: Shown): JSX.Element {
           </div>
           {errors.plan
             ? <PlanRefusalNotice groupId={group.id} refusal={errors.plan} navigate={navigate} />
-            : <ErrorState message={messageText(t, errors.form)} />}
-          {showFooter && (
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-              {transaction === null && (
-                <p
-                  class="hidden text-sm text-muted sm:me-auto sm:block"
-                  data-e2e="transaction-keys"
-                >
-                  <Rich
-                    parts={t.parts(`TransactionEditor.enterHint`, { key: `` })}
-                    tags={{ key: () => <Kbd keys="enter" /> }}
-                  />
-                </p>
-              )}
-              <div class="flex flex-col-reverse gap-2 sm:flex-row">
-                <Button
-                  href={props.back.href}
-                  navigate={navigate}
-                  variant="ghost"
-                  class="min-h-11 w-full sm:min-h-9 sm:w-auto"
-                  data-e2e="transaction-cancel"
-                >
-                  {t.t(`TransactionEditor.cancel`)}
-                </Button>
-                <Button
-                  type="submit"
-                  class="min-h-11 w-full sm:min-h-9 sm:w-auto"
-                  data-e2e="transaction-save"
-                  disabled={split.invalid}
-                  busy={saving}
-                  busyLabel={transaction
-                    ? t.t(`TransactionEditor.saving`)
-                    : t.t(`TransactionEditor.adding`)}
-                >
-                  {transaction ? t.t(`TransactionEditor.save`) : t.t(`Transactions.add`)}
-                </Button>
+            : <ErrorState message={messageText(t, errors.form)} focusOnAppear />}
+          {showFooter && (props.stickyFooter
+            ? (
+              <div class="sticky bottom-0 z-10 -mx-4 border-t border-subtle bg-canvas px-4 py-2">
+                <div class="flex flex-row gap-2">
+                  <Button
+                    type="button"
+                    onClick={props.onCancel}
+                    variant="ghost"
+                    class="min-h-11 shrink-0"
+                    data-e2e="transaction-cancel"
+                  >
+                    {t.t(`TransactionEditor.cancel`)}
+                  </Button>
+                  <Button
+                    type="submit"
+                    class="min-h-11 flex-1 min-w-0"
+                    data-e2e="transaction-save"
+                    disabled={split.invalid}
+                    busy={saving}
+                    busyLabel={transaction
+                      ? t.t(`TransactionEditor.saving`)
+                      : t.t(`TransactionEditor.adding`)}
+                  >
+                    {transaction ? t.t(`TransactionEditor.save`) : t.t(`Transactions.add`)}
+                  </Button>
+                </div>
               </div>
-            </div>
-          )}
+            )
+            : (
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                {transaction === null && (
+                  <p
+                    class="hidden text-sm text-muted sm:me-auto sm:block"
+                    data-e2e="transaction-keys"
+                  >
+                    <Rich
+                      parts={t.parts(`TransactionEditor.enterHint`, { key: `` })}
+                      tags={{ key: () => <Kbd keys="enter" /> }}
+                    />
+                  </p>
+                )}
+                <div class="flex flex-col-reverse gap-2 sm:flex-row">
+                  {props.onCancel
+                    ? (
+                      <Button
+                        type="button"
+                        onClick={props.onCancel}
+                        variant="ghost"
+                        class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+                        data-e2e="transaction-cancel"
+                      >
+                        {t.t(`TransactionEditor.cancel`)}
+                      </Button>
+                    )
+                    : (
+                      <Button
+                        href={props.back.href}
+                        navigate={navigate}
+                        variant="ghost"
+                        class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+                        data-e2e="transaction-cancel"
+                      >
+                        {t.t(`TransactionEditor.cancel`)}
+                      </Button>
+                    )}
+                  <Button
+                    type="submit"
+                    class="min-h-11 w-full sm:min-h-9 sm:w-auto"
+                    data-e2e="transaction-save"
+                    disabled={split.invalid}
+                    busy={saving}
+                    busyLabel={transaction
+                      ? t.t(`TransactionEditor.saving`)
+                      : t.t(`TransactionEditor.adding`)}
+                  >
+                    {transaction ? t.t(`TransactionEditor.save`) : t.t(`Transactions.add`)}
+                  </Button>
+                </div>
+              </div>
+            ))}
         </Stack>
       </ScreenForm>
     </Page>

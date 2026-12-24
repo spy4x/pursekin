@@ -4454,8 +4454,15 @@ export default {
   "Clipper.saved": "أُضيفت المعاملة إلى أسرتك.",
   "Clipper.savedRepeat": "أُضيفت المعاملة المتكررة إلى أسرتك. ستظهر معاملاتها في تواريخها.",
   "Clipper.open": "فتح في Pursekin",
-  "Clipper.connectedTo": "متصل بـ {host}",
+  "Clipper.connectedTo": "متصل بـ",
   "Clipper.disconnect": "قطع الاتصال",
+  "Clipper.disconnectTitle": "قطع الاتصال بـ {host}؟",
+  "Clipper.disconnectBody":
+    "سيزيل هذا رمز API والإعدادات الافتراضية المحفوظة من هذا الجهاز. تبقى المعاملات في أسرتك كما هي. يعرض Pursekin كل رمز مرة واحدة فقط، لذا لإعادة الاتصال قد تحتاج إلى رمز جديد ضمن الملف الشخصي، رموز API.",
+  "Clipper.problemNext":
+    "لإصلاح ذلك، اقطع الاتصال ثم اتصل مجددًا برمز API جديد من الملف الشخصي، رموز API.",
+  "Clipper.groupNotFound": "هذه الأسرة غير موجودة، أو لم تعد عضوًا فيها.",
+  "Clipper.planLimit": "بلغت هذه الأسرة حدّ خطتها.",
   "Clipper.offline":
     "لا يوجد اتصال، لذلك يبدأ النموذج فارغًا. ما تحفظه يبقى على هذا الجهاز ويُرسل لاحقًا.",
   "Clipper.keptTitle": "محفوظة على هذا الجهاز",

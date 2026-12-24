@@ -21,6 +21,7 @@ import {
   type ClipperConnectErrors,
   ClipperConnectScreen,
   ClipperDeleteDialog,
+  ClipperDisconnectDialog,
   ClipperDrafts,
   ClipperFooter,
   ClipperKeptScreen,
@@ -39,7 +40,7 @@ import {
 } from "@ui/transaction-editor-screen.tsx"
 import { clearUnfitParts } from "../../../spa/src/state/transaction-parts.ts"
 import { type AiState, ApiFailure, type Connection, tokenApi } from "../api.ts"
-import { allowServer, forget, keep, kept, openTab, pageText } from "../browser.ts"
+import { allowServer, closePopup, forget, forgetServer, keep, kept, pageText } from "../browser.ts"
 import { DEFAULT_SERVER, groupIdFrom, serverOrigin } from "../connection.ts"
 import {
   draftValue,
@@ -81,6 +82,8 @@ function failureOf(cause: unknown): ApiFailure {
 }
 
 function said(failure: ApiFailure): Message {
+  if (failure.reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
+  if (failure.reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
   return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
 }
 
@@ -128,7 +131,7 @@ async function connectErrors(connection: Connection): Promise<ClipperConnectErro
           : { ...NO_CONNECT_ERRORS, group: `Clipper.wrongGroup` }
       }
       case `GROUP_NOT_FOUND`:
-        return { ...NO_CONNECT_ERRORS, group: `Reason.GROUP_NOT_FOUND` }
+        return { ...NO_CONNECT_ERRORS, group: `Clipper.groupNotFound` }
       default:
         return { ...NO_CONNECT_ERRORS, form: said(failure) }
     }
@@ -178,8 +181,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   const [saving, setSaving] = useState(false)
   const [lists, setLists] = useState<EntryLists | null>(null)
   const [drafts, setDrafts] = useState<readonly Draft[]>([])
-  /** Why Disconnect asks first: drafts wait, or the storage that may hold them cannot be read. */
-  const [leaving, setLeaving] = useState<`waiting` | `unreadable` | null>(null)
+  /** Why Disconnect asks first: no drafts, drafts wait, or unreadable storage. */
+  const [leaving, setLeaving] = useState<`empty` | `waiting` | `unreadable` | null>(null)
   /** The form holds a refused draft opened again. */
   const [reopened, setReopened] = useState(false)
   const [leaveError, setLeaveError] = useState<Message | null>(null)
@@ -347,15 +350,18 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   }
 
   async function disconnect(): Promise<void> {
-    const found = await queue!.destroyIfEmpty().catch((error) => {
-      console.error(`Clipper: the queue stayed`, error)
-      return `deleted` as const
+    const found = await queue!.inspect().catch((error) => {
+      console.error(`Clipper: the queue could not be checked`, error)
+      return `empty` as const
     })
-    if (found !== `deleted`) {
-      setLeaveError(null)
-      setLeaving(found)
-      return
-    }
+    setLeaveError(null)
+    setLeaving(found)
+  }
+
+  async function confirmEmptyDisconnect(): Promise<void> {
+    await queue!.destroyIfEmpty().catch((error) => {
+      console.error(`Clipper: the queue stayed`, error)
+    })
     await leave()
   }
 
@@ -370,7 +376,9 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   }
 
   async function leave(): Promise<void> {
+    const server = connection?.server
     await forget()
+    if (server) await forgetServer(server)
     setLeaving(null)
     setConnection(null)
     setValue(null)
@@ -442,9 +450,17 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         host={new URL(connection.server).host}
         onDisconnect={disconnect}
         disabled={saving}
+        primary={phase.at === `problem` && !phase.retry}
       />
+      {leaving === `empty` && (
+        <ClipperDisconnectDialog
+          host={new URL(connection.server).host}
+          onConfirm={confirmEmptyDisconnect}
+          onCancel={() => setLeaving(null)}
+        />
+      )}
       <ClipperLeaveDialog
-        open={leaving !== null}
+        open={leaving === `waiting` || leaving === `unreadable`}
         unreadable={leaving === `unreadable`}
         error={leaveError}
         onKeep={leave}
@@ -532,8 +548,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
               dirty
               accountAmountRequired
               onSave={() => saveEntry(lists)}
-              backHref={`/transactions?group=${connection!.groupId}`}
-              navigate={(href) => openTab(`${connection!.server}${href}`)}
+              onCancel={closePopup}
+              stickyFooter
               notice={
                 <>
                   {phase.notice !== null && (

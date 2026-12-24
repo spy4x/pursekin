@@ -4270,8 +4270,15 @@ export default {
   "Clipper.savedRepeat":
     "L’opération récurrente a été ajoutée à votre foyer. Ses opérations apparaissent à leurs dates.",
   "Clipper.open": "Ouvrir dans Pursekin",
-  "Clipper.connectedTo": "Connecté à {host}",
+  "Clipper.connectedTo": "Connecté à",
   "Clipper.disconnect": "Se déconnecter",
+  "Clipper.disconnectTitle": "Se déconnecter de {host}\u00a0?",
+  "Clipper.disconnectBody":
+    "Cela supprime votre jeton d’API et les valeurs par défaut enregistrées sur cet appareil. Les opérations de votre foyer restent inchangées. Pursekin n’affiche chaque jeton qu’une seule fois\u00a0: pour vous reconnecter, il vous en faudra peut-être un nouveau sous Profil, Jetons d’API.",
+  "Clipper.problemNext":
+    "Pour corriger cela, déconnectez-vous puis reconnectez-vous avec un nouveau jeton d’API depuis Profil, Jetons d’API.",
+  "Clipper.groupNotFound": "Ce foyer n’existe pas, ou vous n’en faites plus partie.",
+  "Clipper.planLimit": "Ce foyer a atteint la limite de son forfait.",
   "Clipper.offline":
     "Pas de connexion, le formulaire est donc vide au départ. Ce que vous enregistrez reste sur cet appareil et sera envoyé plus tard.",
   "Clipper.keptTitle": "Gardée sur cet appareil",

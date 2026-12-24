@@ -3700,8 +3700,15 @@ export default {
   "Clipper.saved": "取引を世帯に追加しました。",
   "Clipper.savedRepeat": "定期取引を世帯に追加しました。各取引はそれぞれの日付に表示されます。",
   "Clipper.open": "Pursekin で開く",
-  "Clipper.connectedTo": "{host} に接続中",
+  "Clipper.connectedTo": "接続先",
   "Clipper.disconnect": "接続を解除",
+  "Clipper.disconnectTitle": "{host} との接続を解除しますか？",
+  "Clipper.disconnectBody":
+    "この端末から API トークンと保存した既定値を削除します。世帯の取引はそのまま残ります。Pursekin は各トークンを一度しか表示しないため、再接続するにはプロフィール → API トークンで新しいトークンが必要になることがあります。",
+  "Clipper.problemNext":
+    "解決するには、接続を解除してから、プロフィール → API トークンで発行した新しい API トークンで再接続してください。",
+  "Clipper.groupNotFound": "この世帯は存在しないか、すでに所属していません。",
+  "Clipper.planLimit": "この世帯はプランの上限に達しました。",
   "Clipper.offline":
     "接続がないため、フォームは空の状態で始まります。保存した内容はこの端末に残り、後で送信されます。",
   "Clipper.keptTitle": "この端末に保存しました",

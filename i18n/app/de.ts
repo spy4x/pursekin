@@ -4043,8 +4043,15 @@ export default {
   "Clipper.savedRepeat":
     "Die wiederkehrende Buchung wurde deinem Haushalt hinzugefügt. Ihre Buchungen erscheinen an ihren Terminen.",
   "Clipper.open": "In Pursekin öffnen",
-  "Clipper.connectedTo": "Verbunden mit {host}",
+  "Clipper.connectedTo": "Verbunden mit",
   "Clipper.disconnect": "Trennen",
+  "Clipper.disconnectTitle": "Verbindung zu {host} trennen?",
+  "Clipper.disconnectBody":
+    "Damit werden dein API-Token und die gespeicherten Standardwerte von diesem Gerät entfernt. Die Buchungen in deinem Haushalt bleiben unverändert. Pursekin zeigt jedes Token nur einmal an; zum erneuten Verbinden brauchst du eventuell ein neues unter Profil, API-Tokens.",
+  "Clipper.problemNext":
+    "Trenne die Verbindung und verbinde dich dann mit einem neuen API-Token unter Profil, API-Tokens erneut.",
+  "Clipper.groupNotFound": "Diesen Haushalt gibt es nicht, oder du bist nicht mehr darin.",
+  "Clipper.planLimit": "Dieser Haushalt hat das Limit seines Tarifs erreicht.",
   "Clipper.offline":
     "Keine Verbindung, deshalb ist das Formular leer. Was du speicherst, bleibt auf diesem Gerät und wird später gesendet.",
   "Clipper.keptTitle": "Auf diesem Gerät gespeichert",
