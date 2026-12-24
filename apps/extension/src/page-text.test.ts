@@ -88,6 +88,59 @@ describe(`readVisibleText`, () => {
     expect(text).not.toContain(`typed-secret`)
   })
 
+  it(`returns nothing when the page body is editable and reads it when marked not editable`, () => {
+    window.document.body.innerHTML = `<p>Private note $12.50</p>`
+    try {
+      for (const value of [``, `true`, `plaintext-only`]) {
+        window.document.body.setAttribute(`contenteditable`, value)
+        expect(readVisibleText()).toBe(``)
+      }
+      window.document.body.setAttribute(`contenteditable`, `false`)
+      expect(readVisibleText()).toContain(`Private note $12.50`)
+    } finally {
+      window.document.body.removeAttribute(`contenteditable`)
+    }
+  })
+
+  it(`disables transitions while hiding fields and restores the inline style`, () => {
+    const inline = `transition: opacity 200ms; color: red`
+    const markup = `<p>Total: EUR 12.50</p>` +
+      `<select style="${inline}"><option>Visa ending 4242</option></select>` +
+      `<textarea>note</textarea><div contenteditable="true">typed-secret</div>`
+    window.document.body.innerHTML = markup
+    const observed: Array<{ transition: string; transitionPriority: string; display: string }> = []
+    Object.defineProperty(window.document.body, `innerText`, {
+      configurable: true,
+      get: () => {
+        for (const el of window.document.body.querySelectorAll(`select, textarea, div`)) {
+          const style = (el as unknown as HTMLElement).style
+          observed.push({
+            transition: style.getPropertyValue(`transition`),
+            transitionPriority: style.getPropertyPriority(`transition`),
+            display: style.getPropertyValue(`display`),
+          })
+        }
+        return `Total: EUR 12.50`
+      },
+    })
+
+    try {
+      expect(readVisibleText()).toBe(`Total: EUR 12.50`)
+    } finally {
+      Reflect.deleteProperty(window.document.body, `innerText`)
+    }
+
+    expect(observed).toHaveLength(3)
+    for (const entry of observed) {
+      expect(entry).toEqual({
+        transition: `none`,
+        transitionPriority: `important`,
+        display: `none`,
+      })
+    }
+    expect(window.document.body.innerHTML).toBe(markup)
+  })
+
   const fields = `<select style="color:red;display : block"><option>Visa</option></select>` +
     `<textarea>1</textarea><div contenteditable="true" style="">note</div>`
 

@@ -51,9 +51,9 @@ and, to the same server, only:
 2. The list of accounts and the list of categories, for the form.
 3. Only when the AI is on: the visible text of the open tab, cut to 20 000 characters, to
    `clips/read`. It is `document.body.innerText`, read while every dropdown, text area and editable
-   area is hidden, so neither a dropdown's options nor text typed into the page is in it. The page
-   is put back as it was at once. No cookie, form field value, address, title or page markup is
-   sent.
+   area is hidden with transitions turned off, so neither a dropdown's options nor text typed into
+   the page is in it. An editable page returns nothing. The page is put back as it was at once. No
+   cookie, form field value, address, title or page markup is sent.
 
 With the AI off for the household, or no AI on the server, the page is not read at all, and the
 popup offers a blank entry. Pages Chrome does not let an extension read (`chrome://` pages, the
