@@ -41,8 +41,7 @@ steps:
     depends_on: [install]
     commands:
       - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
-      # DENO_JOBS: see `check` in ci.yml.
-      - DENO_JOBS=4 deno task check
+      - deno task check
 
   secrets:
     image: ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
