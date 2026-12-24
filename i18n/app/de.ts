@@ -4035,7 +4035,10 @@ export default {
   "Clipper.repeatMonth": "Monatlich wiederholen",
   "Clipper.repeatYear": "Jährlich wiederholen",
   "Clipper.repeatHint": "{repeat}, ab dem {date}.",
-  "Clipper.repeatPast": "Buchungen seit diesem Datum werden ebenfalls hinzugefügt.",
+  "Clipper.repeatPast": "{hint} Buchungen seit diesem Datum werden ebenfalls hinzugefügt.",
+  "Clipper.repeatPlanLimit":
+    "Die Gruppe hat das Limit ihres Tarifs erreicht. Schalte die Wiederholung aus, um sie einmalig hinzuzufügen.",
+  "Clipper.repeatingBadge": "Wiederkehrend",
   "Clipper.repeatSplit":
     "Eine wiederkehrende Buchung kann nicht aufgeteilt werden. Entferne die Aufteilung oder schalte die Wiederholung aus.",
   "Clipper.savedTitle": "Gespeichert",
@@ -4055,6 +4058,10 @@ export default {
     "one": "{count} Buchung wartet auf den Versand",
     "other": "{count} Buchungen warten auf den Versand",
   },
+  "Clipper.waitingRepeat": {
+    "one": "{count} wiederkehrende Buchung wartet auf den Versand",
+    "other": "{count} wiederkehrende Buchungen warten auf den Versand",
+  },
   "Clipper.refusedTitle": "Nicht hinzugefügt",
   "Clipper.noMemo": "Buchung ohne Notiz",
   "Clipper.edit": "Bearbeiten",
@@ -4067,14 +4074,20 @@ export default {
   "Clipper.deleteDrafts": "Löschen",
   "Clipper.deleteFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
   "Clipper.deleteTitle": "Diese Buchung löschen?",
+  "Clipper.deleteRepeatTitle": "Diese wiederkehrende Buchung löschen?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Damit wird die Buchung von diesem Gerät gelöscht. Sie wurde nie zu deinem Haushalt hinzugefügt.",
   "Clipper.deleteEntry": "Buchung löschen",
+  "Clipper.deleteRepeat": "Wiederkehrende Buchung löschen",
   "Clipper.deleteCancel": "Abbrechen",
   "Clipper.deleteEntryFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
   "Clipper.notAdded": {
     "one": "{count} Buchung wurde nicht hinzugefügt",
     "other": "{count} Buchungen wurden nicht hinzugefügt",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} wiederkehrende Buchung wurde nicht hinzugefügt",
+    "other": "{count} wiederkehrende Buchungen wurden nicht hinzugefügt",
   },
   "Clipper.seeWhy": "Warum?",
   "Clipper.unreadTitle": "Auf diesem Gerät liegen vielleicht noch Buchungen",

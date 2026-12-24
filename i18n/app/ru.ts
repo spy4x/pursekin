@@ -4306,7 +4306,10 @@ export default {
   "Clipper.repeatMonth": "Повторять каждый месяц",
   "Clipper.repeatYear": "Повторять каждый год",
   "Clipper.repeatHint": "{repeat}, начиная с {date}",
-  "Clipper.repeatPast": "Операции с этой даты тоже добавятся.",
+  "Clipper.repeatPast": "{hint} Операции с этой даты тоже добавятся.",
+  "Clipper.repeatPlanLimit":
+    "Группа упёрлась в лимит своего тарифа. Выключите повтор, чтобы добавить один раз.",
+  "Clipper.repeatingBadge": "Регулярная",
   "Clipper.repeatSplit":
     "Регулярную операцию нельзя разбить. Уберите разбивку или выключите повтор.",
   "Clipper.savedTitle": "Сохранено",
@@ -4328,6 +4331,12 @@ export default {
     "many": "{count} операций ждут отправки",
     "other": "{count} операции ждут отправки",
   },
+  "Clipper.waitingRepeat": {
+    "one": "{count} регулярная операция ждёт отправки",
+    "few": "{count} регулярные операции ждут отправки",
+    "many": "{count} регулярных операций ждут отправки",
+    "other": "{count} регулярные операции ждут отправки",
+  },
   "Clipper.refusedTitle": "Не добавлены",
   "Clipper.noMemo": "Операция без комментария",
   "Clipper.edit": "Изменить",
@@ -4340,9 +4349,11 @@ export default {
   "Clipper.deleteDrafts": "Удалить",
   "Clipper.deleteFailed": "Не удалось удалить. Попробуйте ещё раз.",
   "Clipper.deleteTitle": "Удалить эту операцию?",
+  "Clipper.deleteRepeatTitle": "Удалить эту регулярную операцию?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Операция будет удалена с этого устройства. В семью она так и не была добавлена.",
   "Clipper.deleteEntry": "Удалить операцию",
+  "Clipper.deleteRepeat": "Удалить регулярную операцию",
   "Clipper.deleteCancel": "Отмена",
   "Clipper.deleteEntryFailed": "Не удалось удалить. Попробуйте ещё раз.",
   "Clipper.notAdded": {
@@ -4350,6 +4361,12 @@ export default {
     "few": "{count} операции не добавлены",
     "many": "{count} операций не добавлено",
     "other": "{count} операции не добавлено",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} регулярная операция не добавлена",
+    "few": "{count} регулярные операции не добавлены",
+    "many": "{count} регулярных операций не добавлено",
+    "other": "{count} регулярные операции не добавлено",
   },
   "Clipper.seeWhy": "Почему?",
   "Clipper.unreadTitle": "На устройстве могли остаться операции",

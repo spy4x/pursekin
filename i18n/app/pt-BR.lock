@@ -677,6 +677,8 @@ Clipper.deleteDrafts	25e3ed5f36f7dac9
 Clipper.deleteEntry	d2968b26e98552c9
 Clipper.deleteEntryFailed	2e2829ec05b12d30
 Clipper.deleteFailed	f790e0880743b917
+Clipper.deleteRepeat	c16232678a37f1b4
+Clipper.deleteRepeatTitle	71d4f1742fcbcfc1
 Clipper.deleteTitle	9458c150744226ee
 Clipper.disconnect	acfc5be785a9bb3d
 Clipper.edit	464c4ffd019e1e96
@@ -691,6 +693,7 @@ Clipper.leaveClose	208e29928a02b40e
 Clipper.leaveTitle	0ffeed5fd2167bd9
 Clipper.noMemo	a735297c873bd25a
 Clipper.notAdded	c36ca60b9328b316
+Clipper.notAddedRepeat	734c1a67eef59b45
 Clipper.notSaved	8c5958b885361a7a
 Clipper.nothingNotice	f6067c3637f96198
 Clipper.offline	ee364396e7087d77
@@ -704,10 +707,12 @@ Clipper.readOnly	507a0820a331af7a
 Clipper.refusedTitle	2460c620beba1352
 Clipper.repeatHint	0ce539721e090826
 Clipper.repeatMonth	ffcc2625ac8842a1
-Clipper.repeatPast	ee1f489bd5b09330
+Clipper.repeatPast	9c28b885c4503158
+Clipper.repeatPlanLimit	f419973372452f6b
 Clipper.repeatSplit	ff479ebbba682f99
 Clipper.repeatWeek	b485d7e8e30d386b
 Clipper.repeatYear	f21a64df1c95acc6
+Clipper.repeatingBadge	544d9e42216c2ac0
 Clipper.retry	d8b8392e2c542950
 Clipper.saved	4a25a85e37407a6d
 Clipper.savedRepeat	ed5a4aa750e1dfe4
@@ -723,6 +728,7 @@ Clipper.unreachable	7214a9ef1117beef
 Clipper.unreadBody	08fd999be950c6bd
 Clipper.unreadTitle	6b349e001181bff4
 Clipper.waiting	293528b352584ff2
+Clipper.waitingRepeat	6ac98a74033a6cc3
 Clipper.wrongGroup	2d1d8868bc289633
 CodeStep.dead	deefe8573b168783
 CodeStep.deadTitle	1d05b7ddaf5d58d2

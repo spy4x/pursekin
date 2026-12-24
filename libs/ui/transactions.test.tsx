@@ -1113,6 +1113,13 @@ describe("TransactionEditorScreen, split into parts", () => {
     expect(text(document.querySelector("[data-e2e=transaction-parts]"))).toContain(
       "The parts must add up to the amount.",
     )
+    const errorBox = document.getElementById("transaction-parts-error")!
+    expect(errorBox.className).toContain("rounded-lg")
+    expect(errorBox.className).toContain("focus:outline-hidden")
+    expect(errorBox.className).toContain("focus-visible:ring-2")
+    expect(errorBox.className).toContain("focus-visible:ring-focus")
+    expect(errorBox.className).toContain("focus-visible:ring-offset-2")
+    expect(errorBox.className).toContain("focus-visible:ring-offset-focus")
   })
 
   it("keeps Save disabled while a part's category was archived, so it is no option", async () => {
