@@ -136,7 +136,8 @@ steps:
     # their own; the Deno image has no git. On a pull request or its title edit, `deno task test`
     # also fetches the target branch with git over HTTPS, which needs ca-certificates, and runs
     # only the test files whose imports reach a change (`relatedFlags` in infra/scripts/test.ts);
-    # it fails when git does. Every other event runs them all.
+    # it fails when git does. Every other event runs them all. DENO_JOBS caps the test workers: one
+    # per core, next to the type check, took the step past an agent's 8 GiB limit per step.
     image: denoland/deno:2.9.7
     depends_on: [install]
     commands:
@@ -144,7 +145,7 @@ steps:
       - |
           if [ "$${CI_PIPELINE_EVENT}" != pull_request_metadata ] ||
              ! deno run --allow-env --allow-net infra/scripts/ci-check.ts; then
-            deno task check
+            DENO_JOBS=4 deno task check
           fi
 
   secrets:
