@@ -9,7 +9,8 @@ repository root as its own workflow and runs them at the same time, each in its 
 its own services, with no setting to change in its web interface. Every product copied from the
 template gets the pipeline the moment its repository is activated in Woodpecker. They report
 `ci/woodpecker/pr/ci` and `ci/woodpecker/pr/ci-browser` on a pull request, and branch protection
-requires both.
+requires both. A pull request's `browser` and `e2e-smoke` run
+[on GitHub](#the-browser-steps-on-github).
 
 `ci.yml` runs on every pull request, every push to `main`, every release tag `v<digit>*` and the
 nightly run on `main` (below); `ci-browser.yml` on all of them but a push to `main`. A tag

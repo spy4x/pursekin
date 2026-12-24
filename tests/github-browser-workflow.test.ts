@@ -21,7 +21,7 @@ interface Job {
   outputs?: Record<string, string>
   container?: { image: string }
   env?: Record<string, string>
-  services?: Record<string, { image: string; env?: Record<string, string> }>
+  services?: Record<string, { image: string; env?: Record<string, string>; options?: string }>
   steps: {
     uses?: string
     run?: string
@@ -123,6 +123,9 @@ Deno.test(`each GitHub browser job runs its Woodpecker step's commands in the sa
     // Woodpecker names the tag alone; GitHub pins the same tag by digest.
     expect(ours.services!.postgres.image).toMatch(pinned(woodpecker.services.postgres.image))
     expect(ours.services!.postgres.env).toEqual(woodpecker.services.postgres.environment)
+    // Without a health check the commands start before the service is ready.
+    expect(ours.services!.postgres.options).toContain(`--health-cmd "pg_isready -h 127.0.0.1 `)
+    expect(ours.services![valkey].options).toContain(`--health-cmd "valkey-cli `)
     expect(ours.services![valkey].image).toMatch(pinned(woodpecker.services[valkey].image))
     expect(ours.services![valkey].env).toEqual({
       VALKEY_EXTRA_FLAGS: `--requirepass ${theirs.environment!.KV_PASSWORD}`,
