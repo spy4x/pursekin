@@ -127,7 +127,6 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
   const store = ports.store ?? createIndexedDbOutboxStore<DraftPayload, Server>({ name })
   const lock = ports.lock ?? createWebLock(ports.locks ?? navigator.locks, name)
   let destroyed = false
-  let savingId: string | null = null
   let blocked: Message | null = null
   let keptReason: `offline` | `server` = `offline`
 
@@ -154,21 +153,17 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
         await (`rrule` in fields
           ? api.addRule(entityId, fields, key)
           : api.addEntry(entityId, fields, key))
-        if (entityId === savingId) {
-          blocked = null
-          keptReason = `offline`
-        }
+        blocked = null
+        keptReason = `offline`
       } catch (error) {
         if (!(error instanceof ApiFailure)) throw error
         // Only an earlier send of this draft can hold its id, so the household has it.
         if (error.reason === `ID_ALREADY_EXISTS`) return
-        if (entityId === savingId) {
-          if (CONNECTION_REFUSALS.includes(error.reason)) {
-            blocked = refusal(error)
-          } else {
-            blocked = null
-            keptReason = error.answer ? `server` : `offline`
-          }
+        if (CONNECTION_REFUSALS.includes(error.reason)) {
+          blocked = refusal(error)
+        } else {
+          blocked = null
+          keptReason = error.answer ? `server` : `offline`
         }
         throw error
       }
@@ -195,29 +190,22 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
       )
       // Another Clipper corrected or deleted it, so what this form holds is stale.
       if (reopened && !refused) return { kind: `refused`, message: `Reason.ID_ALREADY_EXISTS` }
-      savingId = id
       blocked = null
       keptReason = `offline`
-      try {
-        const outcome = await outbox.submit(
-          refused
-            ? { kind: `update`, entityId: id, payload, version: 1 }
-            : { kind: `create`, entityId: id, payload },
-        )
-        if (outcome.kind === `failed`) {
-          return { kind: `refused`, message: refusal(outcome.error as ApiFailure) }
-        }
-        if (outcome.kind === `conflict`) {
-          const draft = outbox.entries().find((entry) => entry.entityId === id)!
-          return { kind: `refused`, message: refusalOf(draft) }
-        }
-        if (outcome.kind === `sent`) return { kind: `sent` }
-        return blocked
-          ? { kind: `blocked`, message: blocked }
-          : { kind: `kept`, reason: keptReason }
-      } finally {
-        savingId = null
+      const outcome = await outbox.submit(
+        refused
+          ? { kind: `update`, entityId: id, payload, version: 1 }
+          : { kind: `create`, entityId: id, payload },
+      )
+      if (outcome.kind === `failed`) {
+        return { kind: `refused`, message: refusal(outcome.error as ApiFailure) }
       }
+      if (outcome.kind === `conflict`) {
+        const draft = outbox.entries().find((entry) => entry.entityId === id)!
+        return { kind: `refused`, message: refusalOf(draft) }
+      }
+      if (outcome.kind === `sent`) return { kind: `sent` }
+      return blocked ? { kind: `blocked`, message: blocked } : { kind: `kept`, reason: keptReason }
     },
 
     /** Deletes a refused draft. */

@@ -501,6 +501,33 @@ describe(`entry queue`, () => {
     expect(refusalOf(unknown)).toBe(`Code.bad_request`)
     expect(JSON.stringify(await store.readOutbox())).not.toContain(secret)
   })
+
+  it(`reports a connection refusal on an earlier queued draft when saving a new one`, async () => {
+    const { network, open } = device([401, `TOKEN_INVALID`])
+    const queue = open()
+    network.online = false
+    await queue.save(uuidV7(), draft(`First`))
+    network.online = true
+
+    const outcome = await queue.save(uuidV7(), draft(`Second`))
+
+    expect(outcome).toMatchObject({
+      kind: `blocked`,
+      message: { error: { reason: `TOKEN_INVALID` } },
+    })
+  })
+
+  it(`reports a server error on an earlier queued draft when saving a new one`, async () => {
+    const { network, open } = device([500, `INTERNAL_ERROR`])
+    const queue = open()
+    network.online = false
+    await queue.save(uuidV7(), draft(`First`))
+    network.online = true
+
+    const outcome = await queue.save(uuidV7(), draft(`Second`))
+
+    expect(outcome).toEqual({ kind: `kept`, reason: `server` })
+  })
 })
 
 describe(`tokenApi timeout`, () => {
