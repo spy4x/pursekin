@@ -274,8 +274,8 @@ export default define.page(function Privacy({ state }) {
           currency codes and dates, never amounts.
         </li>
         <li>
-          <strong>A cloud storage provider</strong>: keeps a copy of the backups. They are encrypted
-          before they reach it, and it cannot read them.
+          <strong>A cloud storage provider</strong>: keeps a copy of the backups, encrypted before
+          they arrive, so it cannot read them.
         </li>
         {state.analytics && (
           <li>
@@ -393,8 +393,7 @@ export default define.page(function Privacy({ state }) {
           those 7 days brings it back.
         </li>
         <li>
-          Backups are kept for up to seven months, so data you deleted is gone from them about eight
-          months after the delete: 30 days to restore, then up to seven months in backups.
+          Data you deleted is gone from the backups about eight months after the delete.
         </li>
         <li>
           A household's activity log is kept for a year, and outlives a deleted household.
@@ -481,9 +480,9 @@ export default define.page(function Privacy({ state }) {
         ? (
           <>
             <p>
-              This website counts visits with Umami, which I host myself, so no other company can
-              read the numbers. It sets no cookies and stores nothing that names you: no IP address,
-              no email address, and nothing that follows you to other sites.
+              This website counts visits with Umami, which I host myself, and I share the numbers
+              with no one. It sets no cookies and stores nothing that names you: no IP address, no
+              email address, and nothing that follows you to other sites.
             </p>
             <p>
               For each page it records the address of the page, the site you came from, your
@@ -514,8 +513,8 @@ export default define.page(function Privacy({ state }) {
         <li>9 December 2026: how to ask for your account's deletion without the app.</li>
         <li>22 December 2026: what the AI review sends, to whom, and what is kept.</li>
         <li>
-          24 December 2026: an encrypted copy of the backups with a cloud storage provider, and how
-          long backups are kept.
+          24 December 2026: an encrypted copy of the backups with a cloud storage provider, and when
+          deleted data leaves the backups.
         </li>
       </ul>
       <p>
