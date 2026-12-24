@@ -244,13 +244,13 @@ export default define.page(function Privacy({ state }) {
         account's details, its sign-in records with IP addresses, its devices, notifications and API
         tokens, and each household's members, plan and overview, and how many accounts and
         categories a household has, never their names. They also see how many entries were made
-        through the Telegram bot each day, across all households, as counts only. They also see
-        whether a household has the AI review turned on, how many AI reviews it ran each month, and
-        the server's monthly total, as counts only and never the text of a review. They can also
-        open and download a household's uploaded files, and each time they open one, it is recorded.
-        The small image previews in the file list are not recorded. Nobody at NeatSoft looks at a
-        household's accounts or transactions, except when the household asks for help with a
-        problem, or when the law requires it.
+        through the Telegram bot each day, across all households, as counts only. For the AI review,
+        they see whether a household has the AI review turned on, how many reviews it asked for each
+        month, and the server's monthly total, as counts only and never the text of a review. They
+        can also open and download a household's uploaded files, and each time they open one, it is
+        recorded. The small image previews in the file list are not recorded. Nobody at NeatSoft
+        looks at a household's accounts or transactions, except when the household asks for help
+        with a problem, or when the law requires it.
       </p>
 
       <h2 id="processors">Companies that handle it</h2>

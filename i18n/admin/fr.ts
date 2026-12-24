@@ -1680,9 +1680,9 @@ export default {
   },
   "AdminGroup.aiReviewMonthHint": "Ce mois-ci (UTC).",
   "AdminGroup.aiReviewCappedHint": "Réinitialisé le 1er du mois prochain (UTC).",
-  "AdminGroup.aiReviewNoProvider": "Aucun fournisseur IA n'est défini sur le serveur.",
+  "AdminGroup.aiReviewNoProvider": "Aucun fournisseur IA n’est défini sur le serveur.",
   "AdminGroup.aiReviewNoProviderUsed":
-    "Ce mois-ci (UTC). Aucun fournisseur IA n'est défini sur le serveur.",
+    "Ce mois-ci (UTC). Aucun fournisseur IA n’est défini sur le serveur.",
   "AdminGroup.activity": "Activité",
   "AdminGroup.ownedBy": "Propriétaire : {owner}",
   "AdminGroup.inTrash": "Dans la corbeille",

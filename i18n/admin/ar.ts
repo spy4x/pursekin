@@ -1775,7 +1775,7 @@ export default {
     "other": "{count} مراجعة",
   },
   "AdminGroup.aiReviewMonthHint": "هذا الشهر (UTC).",
-  "AdminGroup.aiReviewCappedHint": "تُعاد التعيين في اليوم الأول من الشهر القادم (UTC).",
+  "AdminGroup.aiReviewCappedHint": "يُعاد التعيين في اليوم الأول من الشهر القادم (UTC).",
   "AdminGroup.aiReviewNoProvider": "لم يُعيَّن مزود ذكاء اصطناعي على الخادم.",
   "AdminGroup.aiReviewNoProviderUsed": "هذا الشهر (UTC). لم يُعيَّن مزود ذكاء اصطناعي على الخادم.",
   "AdminGroup.activity": "النشاط",
