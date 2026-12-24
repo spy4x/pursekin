@@ -90,10 +90,10 @@ test.describe("transactions", () => {
       // No default account and no last entry: the editor starts with the first account, and the
       // amount's currency follows the account the person picks.
       const amountField = page.locator("[data-e2e=transaction-amount-field]")
-      await expect(chosen(page, "account")).toHaveText("Card · USD")
+      await expect(chosen(page, "account")).toHaveText("\u2068Card\u2069 · \u2068USD\u2069")
       await expect(amountField).toContainText("Currency: US Dollar")
       await page.locator("select[data-e2e=transaction-account]").selectOption({
-        label: "Wallet · EUR",
+        label: "\u2068Wallet\u2069 · \u2068EUR\u2069",
       })
       await expect(amountField).toContainText("Currency: Euro")
       // Enter with no category shows the editor's own message, not the browser's.
@@ -120,7 +120,7 @@ test.describe("transactions", () => {
       await page.keyboard.press("t")
       await expect(page).toHaveURL(/\/transactions\/new/)
       await expect(amount(page)).toBeFocused()
-      await expect(chosen(page, "account")).toHaveText("Wallet · EUR")
+      await expect(chosen(page, "account")).toHaveText("\u2068Wallet\u2069 · \u2068EUR\u2069")
       await expect(chosen(page, "category")).toHaveText("Coffee")
       await expect(page.locator("[data-e2e=transaction-kind] [aria-checked=true]")).toHaveText(
         "Expense",
