@@ -4152,6 +4152,8 @@ export default {
     "Isso remove seu token de API e os padrões salvos deste dispositivo. Os lançamentos da sua família continuam como estão. O Pursekin mostra cada token apenas uma vez, então para reconectar você pode precisar de um novo em Perfil, Tokens de API.",
   "Clipper.problemNext":
     "Para corrigir isso, desconecte e conecte de novo com um novo token de API em Perfil, Tokens de API.",
+  "Clipper.problemNextRole":
+    "Peça a um administrador ou ao dono a função de editor e abra o Clipper de novo.",
   "Clipper.groupNotFound": "Esta família não existe, ou você não faz mais parte dela.",
   "Clipper.planLimit": "Esta família atingiu o limite do plano.",
   "Clipper.offline":

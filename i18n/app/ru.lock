@@ -706,6 +706,7 @@ Clipper.pageBlocked	358408442ec1110f
 Clipper.permissionDenied	6e7655b45bd9eb20
 Clipper.planLimit	6072fbd065a80618
 Clipper.problemNext	c1d4593e9126bf5b
+Clipper.problemNextRole	379328d48aa6bd66
 Clipper.problemTitle	8c97c8625db2d6db
 Clipper.readFailed	7ca706cb2c807207
 Clipper.readNotice	cd90d239b0ffc150
