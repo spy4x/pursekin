@@ -3821,7 +3821,10 @@ export default {
   "Clipper.repeatMonth": "Repeat monthly",
   "Clipper.repeatYear": "Repeat yearly",
   "Clipper.repeatHint": "{repeat}, starting {date}.",
-  "Clipper.repeatPast": "Transactions since then are added too.",
+  "Clipper.repeatPast": "{hint} Transactions since then are added too.",
+  "Clipper.repeatPlanLimit":
+    "The group has reached its plan's limit. Switch off the repeat to add it once.",
+  "Clipper.repeatingBadge": "Repeating",
   "Clipper.repeatSplit":
     "A repeating transaction can't be split. Remove the split or switch off the repeat.",
   "Clipper.savedTitle": "Saved",
@@ -3847,6 +3850,10 @@ export default {
     "one": "{count} entry waiting to be sent",
     "other": "{count} entries waiting to be sent",
   },
+  "Clipper.waitingRepeat": {
+    "one": "{count} repeating transaction waiting to be sent",
+    "other": "{count} repeating transactions waiting to be sent",
+  },
   "Clipper.refusedTitle": "Not added",
   "Clipper.noMemo": "Entry without a note",
   "Clipper.edit": "Edit",
@@ -3859,14 +3866,20 @@ export default {
   "Clipper.deleteDrafts": "Delete them",
   "Clipper.deleteFailed": "Couldn't delete them. Try again.",
   "Clipper.deleteTitle": "Delete this entry?",
+  "Clipper.deleteRepeatTitle": "Delete this repeating transaction?",
   "Clipper.deleteBody":
     "{memo}, {amount}. This deletes it from this device. It was never added to your household.",
   "Clipper.deleteEntry": "Delete entry",
+  "Clipper.deleteRepeat": "Delete repeating transaction",
   "Clipper.deleteCancel": "Cancel",
   "Clipper.deleteEntryFailed": "Couldn't delete it. Try again.",
   "Clipper.notAdded": {
     "one": "{count} entry wasn't added",
     "other": "{count} entries weren't added",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} repeating transaction wasn't added",
+    "other": "{count} repeating transactions weren't added",
   },
   "Clipper.seeWhy": "See why",
   "Clipper.unreadTitle": "Entries may still be on this device",

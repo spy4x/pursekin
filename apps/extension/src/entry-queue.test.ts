@@ -12,7 +12,13 @@ import {
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { TransactionKind } from "@domain/transactions"
 import { type Connection, type EntryFields, tokenApi } from "./api.ts"
-import { createEntryQueue, type DraftPayload, type QueuePorts, refusalOf } from "./entry-queue.ts"
+import {
+  createEntryQueue,
+  type DraftPayload,
+  isRepeatingDraft,
+  type QueuePorts,
+  refusalOf,
+} from "./entry-queue.ts"
 
 const CONNECTION: Connection = {
   server: `https://app.example.com`,
@@ -141,6 +147,49 @@ describe(`entry queue of repeating entries`, () => {
       expect(sent[1].key).not.toBe(sent[0].key)
       expect(rows.size).toBe(1)
     }
+  })
+
+  it(`identifies repeating drafts by rrule`, async () => {
+    const { network, open, store } = device()
+    network.online = false
+    const queue = open()
+    await queue.save(uuidV7(), repeating())
+    await queue.save(uuidV7(), draft())
+    const [repeatDraft, singleDraft] = await store.readOutbox()
+    expect(isRepeatingDraft(repeatDraft)).toBe(true)
+    expect(isRepeatingDraft(singleDraft)).toBe(false)
+  })
+
+  it(`uses Clipper.repeatPlanLimit when a repeating save hits the plan limit, online or offline`, async () => {
+    const online = device([402, `PLAN_LIMIT_REACHED`])
+    expect(await online.open().save(uuidV7(), repeating())).toEqual({
+      kind: `refused`,
+      message: `Clipper.repeatPlanLimit`,
+    })
+
+    const offline = device([402, `PLAN_LIMIT_REACHED`])
+    offline.network.online = false
+    const queue = offline.open()
+    expect(await queue.save(uuidV7(), repeating())).toEqual({ kind: `kept` })
+    offline.network.online = true
+    await queue.flush()
+    const [refused] = await offline.store.readOutbox()
+    expect(refused.status).toBe(`conflict`)
+    expect(refusalOf(refused)).toBe(`Clipper.repeatPlanLimit`)
+  })
+
+  it(`uses Clipper.planLimit for a single plan limit and keeps the original reason for a repeating non-plan refusal`, async () => {
+    const single = device([402, `PLAN_LIMIT_REACHED`])
+    expect(await single.open().save(uuidV7(), draft())).toEqual({
+      kind: `refused`,
+      message: `Clipper.planLimit`,
+    })
+
+    const other = device([404, `ACCOUNT_NOT_FOUND`])
+    expect(await other.open().save(uuidV7(), repeating())).toMatchObject({
+      kind: `refused`,
+      message: { error: { reason: `ACCOUNT_NOT_FOUND` } },
+    })
   })
 })
 

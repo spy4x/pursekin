@@ -4262,7 +4262,10 @@ export default {
   "Clipper.repeatMonth": "Répéter chaque mois",
   "Clipper.repeatYear": "Répéter chaque année",
   "Clipper.repeatHint": "{repeat}, à partir du {date}.",
-  "Clipper.repeatPast": "Les opérations depuis cette date sont aussi ajoutées.",
+  "Clipper.repeatPast": "{hint} Les opérations depuis cette date sont aussi ajoutées.",
+  "Clipper.repeatPlanLimit":
+    "Le groupe a atteint la limite de son forfait. Désactivez la répétition pour l’ajouter une fois.",
+  "Clipper.repeatingBadge": "Récurrente",
   "Clipper.repeatSplit":
     "Une opération récurrente ne peut pas être répartie. Supprimez la répartition ou désactivez la répétition.",
   "Clipper.savedTitle": "Enregistré",
@@ -4290,6 +4293,11 @@ export default {
     "many": "{count} d’opérations en attente d’envoi",
     "other": "{count} opérations en attente d’envoi",
   },
+  "Clipper.waitingRepeat": {
+    "one": "{count} opération récurrente en attente d’envoi",
+    "many": "{count} d’opérations récurrentes en attente d’envoi",
+    "other": "{count} opérations récurrentes en attente d’envoi",
+  },
   "Clipper.refusedTitle": "Non ajoutées",
   "Clipper.noMemo": "Opération sans note",
   "Clipper.edit": "Modifier",
@@ -4302,15 +4310,22 @@ export default {
   "Clipper.deleteDrafts": "Les supprimer",
   "Clipper.deleteFailed": "Impossible de les supprimer. Réessayez.",
   "Clipper.deleteTitle": "Supprimer cette opération\u00a0?",
+  "Clipper.deleteRepeatTitle": "Supprimer cette opération récurrente\u00a0?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Elle sera supprimée de cet appareil. Elle n’a jamais été ajoutée à votre foyer.",
   "Clipper.deleteEntry": "Supprimer l’opération",
+  "Clipper.deleteRepeat": "Supprimer l’opération récurrente",
   "Clipper.deleteCancel": "Annuler",
   "Clipper.deleteEntryFailed": "Impossible de la supprimer. Réessayez.",
   "Clipper.notAdded": {
     "one": "{count} opération n’a pas été ajoutée",
     "many": "{count} d’opérations n’ont pas été ajoutées",
     "other": "{count} opérations n’ont pas été ajoutées",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} opération récurrente n’a pas été ajoutée",
+    "many": "{count} d’opérations récurrentes n’ont pas été ajoutées",
+    "other": "{count} opérations récurrentes n’ont pas été ajoutées",
   },
   "Clipper.seeWhy": "Voir pourquoi",
   "Clipper.unreadTitle": "Des opérations sont peut-être encore sur cet appareil",

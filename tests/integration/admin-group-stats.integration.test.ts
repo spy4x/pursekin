@@ -259,5 +259,27 @@ Deno.test(`the dashboard's group numbers`, async (t) => {
       await act(sql, await group(sql, grace, at(start, HOUR)), grace, at(start, 2 * WEEK))
       expect((await cohort(sql, start)).active).toEqual([1, 1, 0, 0])
     })
+
+    await t.step(
+      `aiReview counts this UTC month across live and deleted households, ignoring other months`,
+      async () => {
+        await reset(sql)
+        await sql`DELETE FROM ai_review_counts`
+        const live = await group(sql, ada, ago(DAY))
+        const gone = uuidV7()
+        const month = `${NOW.toISOString().slice(0, 7)}-01`
+        await sql`
+          INSERT INTO ai_review_counts (group_id, month, reviews) VALUES
+            (${live}, ${month}::date, 4),
+            (${gone}, ${month}::date, 3),
+            (${live}, '2026-06-01'::date, 9)
+        `
+        expect((await readAdminStats(sql, NOW, { aiReviewCap: 50 })).aiReview).toEqual({
+          used: 7,
+          cap: 50,
+        })
+        expect((await readAdminStats(sql, NOW)).aiReview).toEqual({ used: 7, cap: null })
+      },
+    )
   })
 })

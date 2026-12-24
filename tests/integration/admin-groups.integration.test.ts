@@ -724,3 +724,29 @@ Deno.test(`an operator's repeated file read under one request id writes one audi
     expect(await count(`note.attachment.removed`)).toBe(2)
   })
 })
+
+Deno.test(`a group's page carries its AI review switch, monthly count and cap`, async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    const rows = adminGroupRows(sql)
+    const now = new Date(`2026-12-24T12:00:00.000Z`)
+
+    const initial = await rows.find(groupId, GRACE_DAYS, { now, aiReviewCap: 10 })
+    expect(initial?.aiReview).toEqual({ enabled: false, used: 0, cap: 10 })
+
+    await sql`
+      INSERT INTO household_settings (group_id, ai_review)
+      VALUES (${groupId}, true)
+    `
+    await sql`
+      INSERT INTO ai_review_counts (group_id, month, reviews) VALUES
+        (${groupId}, '2026-12-01'::date, 4),
+        (${groupId}, '2026-11-01'::date, 9)
+    `
+    const withCap = await rows.find(groupId, GRACE_DAYS, { now, aiReviewCap: 10 })
+    expect(withCap?.aiReview).toEqual({ enabled: true, used: 4, cap: 10 })
+
+    const withoutCap = await rows.find(groupId, GRACE_DAYS, { now, aiReviewCap: null })
+    expect(withoutCap?.aiReview).toEqual({ enabled: true, used: 4, cap: null })
+  })
+})

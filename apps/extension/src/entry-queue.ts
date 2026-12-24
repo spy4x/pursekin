@@ -85,6 +85,18 @@ function refusal(failure: ApiFailure): Message {
   return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
 }
 
+/** Whether a queued draft adds a repeating entry rather than one entry. */
+export function isRepeatingDraft(draft: Draft): boolean {
+  return `rrule` in draft.payload.fields
+}
+
+function repeatRefusal(message: Message, repeating: boolean): Message {
+  const isPlanLimit = message === `Clipper.planLimit` ||
+    (typeof message === `object` && `error` in message &&
+      message.error.reason === `PLAN_LIMIT_REACHED`)
+  return repeating && isPlanLimit ? `Clipper.repeatPlanLimit` : message
+}
+
 /**
  * What a later refusal leaves on the device: enough to translate it, never the server's own text.
  * Of a field's rule only its number is kept. One the catalog cannot name gets the general sentence.
@@ -106,7 +118,7 @@ function stored({ reason, status, fields }: ErrorAnswer): Message {
 /** Why a refused draft was refused, from what {@link classify} stored as its conflict's message. */
 export function refusalOf(draft: Draft): Message {
   try {
-    return JSON.parse(draft.conflict!.message) as Message
+    return repeatRefusal(JSON.parse(draft.conflict!.message) as Message, isRepeatingDraft(draft))
   } catch {
     // Only the outbox's own refusal of a server error it saw three times stores a plain sentence.
     return `Code.internal`
@@ -194,7 +206,10 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
           : { kind: `create`, entityId: id, payload },
       )
       if (outcome.kind === `failed`) {
-        return { kind: `refused`, message: refusal(outcome.error as ApiFailure) }
+        return {
+          kind: `refused`,
+          message: repeatRefusal(refusal(outcome.error as ApiFailure), `rrule` in payload.fields),
+        }
       }
       if (outcome.kind === `conflict`) {
         const draft = outbox.entries().find((entry) => entry.entityId === id)!

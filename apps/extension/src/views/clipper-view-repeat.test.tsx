@@ -107,6 +107,7 @@ describe("ClipperView on a subscription's page", () => {
     await popup()
     await press("transaction-save")
     expect(find("form").textContent).toContain("reached its plan's limit")
+    expect(find("form").textContent).toContain("Switch off the repeat to add it once.")
     expect(find<HTMLInputElement>(`#transaction-amount`).value).toContain("12.50")
     delete server.refuseSave
 
@@ -115,6 +116,56 @@ describe("ClipperView on a subscription's page", () => {
 
     expect(added(sent).map((call) => call.path)).toEqual(["/recurring-rules", "/entries"])
     expect(shown("clipper-saved")).toContain("The entry was added")
+  })
+
+  it("does not mention the repeat when a single entry hits the plan limit", async () => {
+    fakes(kept(), { refuseSave: [402, "PLAN_LIMIT_REACHED"] })
+    await popup()
+    await type("#transaction-amount", "12.50")
+    await press("transaction-save")
+
+    expect(find("form").textContent).toContain("reached its plan's limit")
+    expect(find("form").textContent).not.toContain("Switch off the repeat")
+  })
+
+  it("badges a refused repeating draft and tells you to switch off repeat", async () => {
+    const server: Parameters<typeof fakes>[1] = {
+      draft: { repeat: "month" },
+      refuseSave: [402, "PLAN_LIMIT_REACHED"],
+    }
+    fakes(kept(), server)
+    await popup()
+    network.online = false
+    await press("transaction-save")
+    network.online = true
+    delete server.draft
+    await popup()
+
+    expect(shown("clipper-not-added")).toContain("1 repeating transaction wasn't added")
+    expect(shown("clipper-refused")).toContain("Repeating")
+    expect(shown("clipper-refused")).toContain("Switch off the repeat to add it once.")
+  })
+
+  it("uses entries wording in the summary when refused drafts are mixed", async () => {
+    const server: Parameters<typeof fakes>[1] = {
+      draft: { repeat: "month" },
+      refuseSave: [404, "ACCOUNT_NOT_FOUND"],
+    }
+    fakes(kept(), server)
+    await popup()
+    network.online = false
+    await press("transaction-save")
+    delete server.draft
+    await popup()
+    await type("#transaction-amount", "5")
+    await press("transaction-save")
+    network.online = true
+    await popup()
+
+    expect(shown("clipper-not-added")).toContain("2 entries weren't added")
+    const rows = document.querySelectorAll(`[data-e2e="clipper-refused"] li`)
+    expect(rows.length).toBe(2)
+    expect([...rows].filter((row) => row.textContent?.includes("Repeating")).length).toBe(1)
   })
 
   it("moves to the split it cannot repeat, and to the leap day it cannot start on", async () => {

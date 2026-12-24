@@ -4160,7 +4160,10 @@ export default {
   "Clipper.repeatMonth": "Repetir cada mes",
   "Clipper.repeatYear": "Repetir cada año",
   "Clipper.repeatHint": "{repeat}, a partir del {date}.",
-  "Clipper.repeatPast": "También se añaden los movimientos desde esa fecha.",
+  "Clipper.repeatPast": "{hint} También se añaden los movimientos desde esa fecha.",
+  "Clipper.repeatPlanLimit":
+    "El grupo llegó al límite de su plan. Desactiva la repetición para añadirlo una vez.",
+  "Clipper.repeatingBadge": "Recurrente",
   "Clipper.repeatSplit":
     "Un movimiento recurrente no se puede dividir. Quita la división o desactiva la repetición.",
   "Clipper.savedTitle": "Guardado",
@@ -4187,6 +4190,11 @@ export default {
     "many": "{count} de movimientos pendientes de envío",
     "other": "{count} movimientos pendientes de envío",
   },
+  "Clipper.waitingRepeat": {
+    "one": "{count} movimiento recurrente pendiente de envío",
+    "many": "{count} de movimientos recurrentes pendientes de envío",
+    "other": "{count} movimientos recurrentes pendientes de envío",
+  },
   "Clipper.refusedTitle": "No añadidos",
   "Clipper.noMemo": "Movimiento sin nota",
   "Clipper.edit": "Editar",
@@ -4199,15 +4207,22 @@ export default {
   "Clipper.deleteDrafts": "Eliminarlos",
   "Clipper.deleteFailed": "No se pudieron eliminar. Inténtalo de nuevo.",
   "Clipper.deleteTitle": "¿Eliminar este movimiento?",
+  "Clipper.deleteRepeatTitle": "¿Eliminar este movimiento recurrente?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Esto lo elimina de este dispositivo. Nunca se añadió a tu hogar.",
   "Clipper.deleteEntry": "Eliminar movimiento",
+  "Clipper.deleteRepeat": "Eliminar movimiento recurrente",
   "Clipper.deleteCancel": "Cancelar",
   "Clipper.deleteEntryFailed": "No se pudo eliminar. Inténtalo de nuevo.",
   "Clipper.notAdded": {
     "one": "No se añadió {count} movimiento",
     "many": "No se añadieron {count} de movimientos",
     "other": "No se añadieron {count} movimientos",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "No se añadió {count} movimiento recurrente",
+    "many": "No se añadieron {count} de movimientos recurrentes",
+    "other": "No se añadieron {count} movimientos recurrentes",
   },
   "Clipper.seeWhy": "Ver por qué",
   "Clipper.unreadTitle": "Puede que queden movimientos en este dispositivo",

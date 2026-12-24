@@ -375,6 +375,56 @@ export function AdminGroupScreen(props: AdminGroupScreenProps): JSX.Element {
                   ),
                 }]
                 : []),
+              ...(detail.aiReview
+                ? [{
+                  id: `admin-group-ai-review`,
+                  label: t.t(`AdminGroup.aiReview`),
+                  value: (
+                    <div class="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        tone={detail.aiReview.enabled &&
+                            detail.aiReview.cap !== null &&
+                            detail.aiReview.used < detail.aiReview.cap
+                          ? `success`
+                          : `neutral`}
+                        text={detail.aiReview.enabled
+                          ? t.t(`AdminGroup.aiReviewOn`)
+                          : t.t(`AdminGroup.aiReviewOff`)}
+                      />
+                      {detail.aiReview.cap !== null &&
+                        detail.aiReview.used >= detail.aiReview.cap && (
+                        <Badge
+                          variant="outline"
+                          tone="warning"
+                          text={t.t(`AdminGroup.aiReviewCapReached`)}
+                        />
+                      )}
+                      {(detail.aiReview.cap !== null || detail.aiReview.used > 0) && (
+                        <span
+                          class={detail.aiReview.cap !== null && detail.aiReview.enabled
+                            ? `tabular-nums`
+                            : `font-normal text-muted tabular-nums`}
+                        >
+                          {detail.aiReview.cap !== null
+                            ? t.t(`AdminGroup.aiReviewOf`, {
+                              used: format.number(detail.aiReview.used),
+                              cap: format.number(detail.aiReview.cap),
+                            })
+                            : t.t(`AdminGroup.aiReviewCount`, { count: detail.aiReview.used })}
+                        </span>
+                      )}
+                    </div>
+                  ),
+                  hint: detail.aiReview.cap === null
+                    ? detail.aiReview.used === 0
+                      ? t.t(`AdminGroup.aiReviewNoProvider`)
+                      : t.t(`AdminGroup.aiReviewNoProviderUsed`)
+                    : detail.aiReview.cap > 0 && detail.aiReview.used >= detail.aiReview.cap
+                    ? t.t(`AdminGroup.aiReviewCappedHint`)
+                    : t.t(`AdminGroup.aiReviewMonthHint`),
+                }]
+                : []),
               {
                 label: t.t(`AdminGroup.owner`),
                 value: (

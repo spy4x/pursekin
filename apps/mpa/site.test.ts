@@ -1155,7 +1155,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-22T00:00:00.000Z",
+      "/privacy": "2026-12-24T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
   })
@@ -1403,6 +1403,16 @@ describe("the public website", () => {
         expect(trial, path).toBe(`no free trial`)
       }
     }
+  })
+
+  it("says in #who-sees on /privacy that operators see the AI review switch and counts only", async () => {
+    const { html } = await page("/privacy")
+    const whoSees = linkText(
+      html.slice(html.indexOf(`<h2 id="who-sees"`), html.indexOf(`<h2 id="processors"`)),
+    ).replaceAll("&#39;", "'")
+    expect(whoSees).toContain("AI review turned on")
+    expect(whoSees).toContain("each month")
+    expect(whoSees).toContain("never the text of a review")
   })
 
   it("shows on each legal page the same day its sitemap entry carries", async () => {
