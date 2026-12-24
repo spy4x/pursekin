@@ -2254,6 +2254,7 @@ export default {
   "AdminAccounts.topHouseholds": "口座が多い世帯",
   "AdminAuditEvent.financeAccountArchived": "口座をアーカイブ",
   "AdminAuditEvent.mainCurrencyChanged": "メイン通貨を変更",
+  "AdminAuditEvent.aiReviewChanged": "AIレビューのオン/オフを変更",
   "AdminAuditEvent.financeAccountCreated": "口座を追加",
   "AdminAuditEvent.financeAccountDefaultCleared": "メインの口座を解除",
   "AdminAuditEvent.financeAccountValueSet": "口座の評価額を更新",
@@ -2304,8 +2305,8 @@ export default {
     "CoinGeckoのキーが設定されていないため、新しい価格は取得されません。オンにする方法は為替レートのガイドにあります。",
   "AdminRates.coinPrice": "{date}時点で{price}",
   "AdminRates.coinFetched": "{time}に取得",
-  "AdminRates.coinsUnpriced":
-    "これらの暗号資産を保有する口座がありますが、価格がありません。価格はCoinGeckoのキーが設定されている間、1日1回取得されます。",
+  "AdminRates.coinsUnpriced": "これらの暗号資産を保有する口座がありますが、価格がありません。",
+  "AdminRates.coinsUnpricedHint": "価格はCoinGeckoのキーが設定されている間、1日1回取得されます。",
   "AdminRates.coinsNone": "暗号資産を保有する口座がないため、価格は取得されません。",
   "AdminRates.coinCalls": "今月のCoinGecko呼び出し",
   "AdminRates.coinCallsHint":

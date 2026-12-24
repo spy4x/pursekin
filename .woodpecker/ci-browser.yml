@@ -5,7 +5,7 @@
 # nightly cron run on `main` (docs/woodpecker-ci-setup.md, "The nightly run"). A push to `main`
 # runs no browser step, so it does not create this workflow, and a deploy on a push (deploy.yml.example) waits for
 # ci.yml alone. The nightly run takes the full Lighthouse run here; the whole browser suite runs
-# after this workflow in e2e-full.yml, in two shards.
+# after this workflow in e2e-full.yml, in four shards.
 #
 # A pull request whose title starts with `[WIP]` runs wip.yml instead, and neither this workflow
 # nor ci.yml. The filter below is ci.yml's (the top of ci.yml says how it works): a title edit that
@@ -266,8 +266,13 @@ services:
       POSTGRES_USER: tester
       POSTGRES_PASSWORD: ci-throwaway
       POSTGRES_DB: template_test
-    commands:
-      - docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    entrypoint:
+      - sh
+      - -c
+      - |
+          if [ "$(stat -f -c %a /dev/shm)" -ge 262144 ]; then export PGDATA=/dev/shm/postgres; fi
+          exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off \
+            -c full_page_writes=off -c max_wal_size=256MB
   # Snapshots off (`--save ""`), as in ci.yml. Both services run in the shared workspace and saved
   # their snapshots there under the same temporary name (`temp-16.rdb`, after the same process
   # id), so one's rename could find the file gone; Valkey then refused every write until its next

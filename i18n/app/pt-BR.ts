@@ -298,6 +298,92 @@ export default {
     "Outra pessoa mudou para {code} enquanto você escolhia. Use a sua ou clique em Cancelar.",
   "GroupCurrency.loadFailed":
     "Não foi possível carregar a moeda principal. Verifique sua conexão e tente de novo.",
+  "GroupAiReview.label": "Revisão por IA",
+  "GroupAiReview.description":
+    "Quem escreve as revisões é {provider}. {providerStart} recebe os nomes das suas categorias, os totais por categoria e mês, os orçamentos que passaram do limite, os gastos que se repetem e os totais das suas receitas e despesas nos últimos 12 meses e nos 12 meses anteriores.",
+  "GroupAiReview.never":
+    "Uma revisão nunca inclui descrições, anotações, favorecidos, nomes de contas nem nomes de membros. Cada revisão conta para a cota mensal do grupo.",
+  "GroupAiReview.apps":
+    "Com essa opção ativada, um app conectado com o seu token de API também pode enviar para {provider} o texto de uma página de loja, para criar a partir dele um rascunho de gasto.",
+  "GroupAiReview.on": "Ativada",
+  "GroupAiReview.off": "Desativada",
+  "GroupAiReview.readOnly":
+    "Só os administradores e o dono podem ativar ou desativar a revisão por IA.",
+  "GroupAiReview.offline": "Você precisa de conexão para ativar ou desativar a revisão por IA.",
+  "GroupAiReview.failed":
+    "Não foi possível salvar a configuração da revisão por IA. Tente de novo.",
+  "GroupAiReview.changedElsewhereOn":
+    "Outra pessoa ativou a revisão por IA enquanto você estava aqui. Agora ela está ativada.",
+  "GroupAiReview.changedElsewhereOff":
+    "Outra pessoa desativou a revisão por IA enquanto você estava aqui. Agora ela está desativada.",
+  "AiReview.providerUnknown": "o serviço de IA deste servidor",
+  "AiReview.providerUnknownStart": "O serviço de IA deste servidor",
+  "AiReview.title": "Revisão por IA",
+  "AiReview.intro":
+    "{providerStart} lê os totais do grupo e aponta por onde o dinheiro está escapando.",
+  "AiReview.button": "Pedir uma revisão por IA",
+  "AiReview.note": "Cada revisão conta para a cota mensal do grupo.",
+  "AiReview.loading": "Revisando…",
+  "AiReview.loadingText":
+    "Analisando as finanças do grupo. Isso pode levar um ou dois minutos. Você pode sair desta página; o resultado fica esperando aqui.",
+  "AiReview.findingsTitle": "O que a revisão encontrou",
+  "AiReview.findingsNote":
+    "Texto escrito com {provider}. Os números abaixo de cada ponto vêm dos seus lançamentos. Confira antes de agir.",
+  "AiReview.reviewedAt": "Revisão feita às {time}",
+  "AiReview.again": "Pedir uma nova revisão",
+  "AiReview.link": "Ver estes lançamentos<hidden>: {category}, de {from} a {to}</hidden>",
+  "AiReview.linkAll": "Ver estes lançamentos<hidden>: de {from} a {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} em {month}, {percent} acima da média de {average} dos 3 meses anteriores.",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} em {month}, {percent} abaixo da média de {average} dos 3 meses anteriores.",
+  "AiReview.factOverrunOne":
+    "{category} passou do limite em {month}: gasto de {spending}, limite de {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} passou do limite em {count} mês:",
+    "many": "{category} passou do limite em {count} meses:",
+    "other": "{category} passou do limite em {count} meses:",
+  },
+  "AiReview.factOverrunMonth": "{month}: gasto de {spending}, limite de {limit}",
+  "AiReview.factRecurring":
+    "{category}: {monthly} por mês em gastos que se repetem, {yearly} por ano.",
+  "AiReview.factSavingsKept":
+    "Últimos 12 meses: você guardou {percent} da sua receita ({income} de entrada, {spending} de saída).",
+  "AiReview.factSavingsOver":
+    "Últimos 12 meses: você gastou {over} a mais do que a sua receita de {income}.",
+  "AiReview.factSavingsPrevious": "12 meses anteriores: você guardou {percent}.",
+  "AiReview.factSavingsPreviousOver":
+    "12 meses anteriores: você gastou {over} a mais do que a sua receita.",
+  "AiReview.emptyTitle": "Nada a apontar",
+  "AiReview.emptyText":
+    "A revisão compara meses completos de gastos, orçamentos e gastos que se repetem. Com poucos meses de lançamentos, ainda há pouco para comparar.",
+  "AiReview.readyCount": {
+    "one": "Revisão pronta: {count} ponto",
+    "many": "Revisão pronta: {count} pontos",
+    "other": "Revisão pronta: {count} pontos",
+  },
+  "AiReview.readyNone": "Revisão pronta: nada a apontar",
+  "AiReview.offline": "Você precisa de conexão para pedir uma revisão.",
+  "AiReview.retry": "Tentar de novo",
+  "AiReview.openSettings": "Abrir as configurações do grupo",
+  "AiReview.householdLimitTitle": "Este grupo já usou todas as revisões por IA deste mês",
+  "AiReview.householdLimitText": "Você poderá pedir uma nova revisão no mês que vem.",
+  "AiReview.serverLimitTitle": "Este servidor já usou todas as revisões por IA deste mês",
+  "AiReview.serverLimitText":
+    "Você poderá pedir uma nova revisão no mês que vem. Quem administra este servidor pode aumentar o limite.",
+  "AiReview.aiOffTitle": "A revisão por IA está desativada",
+  "AiReview.aiOffText":
+    "Alguém desativou a revisão neste grupo enquanto você esperava. Nada foi enviado.",
+  "AiReview.unavailableTitle": "Revisões por IA não estão disponíveis neste servidor",
+  "AiReview.unavailableText":
+    "Nada foi enviado. Quem administra este servidor removeu o serviço de IA.",
+  "AiReview.providerFailedTitle": "{providerStart} não enviou uma revisão",
+  "AiReview.providerFailedText":
+    "Esta tentativa conta mesmo assim para as revisões deste mês. Tente de novo em alguns minutos.",
+  "AiReview.offlineTitle": "Você está offline",
+  "AiReview.failedTitle": "Não foi possível obter a revisão",
+  "AiReview.failedText":
+    "Verifique sua conexão e tente de novo. Se a revisão chegou a começar, ela conta mesmo assim para as revisões deste mês.",
   "BillReminder.section": "Lembretes de contas",
   "BillReminder.label": "Lembrar-me",
   "BillReminder.off": "Desativado",
@@ -3092,6 +3178,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> alterou a moeda principal de <value>{from}</value> para <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> alterou a moeda principal",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> ativou a revisão por IA",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> desativou a revisão por IA",
   "GroupActivity.accountCreated": "<who>{who}</who> adicionou a conta “<value>{name}</value>”",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> deixou de usar a conta “<value>{name}</value>” como padrão",
@@ -3367,6 +3455,8 @@ export default {
   "MoveDialog.below": "Isso deixa {name} abaixo de zero.",
   "MoveDialog.note":
     "Uma movimentação não pode ser editada nem excluída. Para desfazê-la, mova o dinheiro de volta.",
+  "MoveDialog.noteArchived":
+    "Uma movimentação não pode ser editada nem excluída. {name} está arquivada, então o dinheiro não pode voltar para ela.",
   "MoveDialog.gone": "Uma destas categorias foi arquivada ou excluída. Escolha outra.",
   "MoveDialog.failed": "Não foi possível mover o dinheiro. Tente de novo.",
   "MoveDialog.backFailed": "Não foi possível mover o dinheiro de volta. Tente de novo.",
@@ -3692,6 +3782,8 @@ export default {
   "TransactionEditor.accountAmount": "Valor em {currency}",
   "TransactionEditor.accountAmountHint":
     "Deixe vazio para converter pela cotação de {date}. Digite o que foi cobrado na conta para usar sua própria cotação.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Digite o que foi cobrado na conta, na moeda dela.",
   "TransactionEditor.convertedAt":
     "Convertido pela cotação de {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Sua própria cotação: 1 {currency} = {rate} {accountCurrency}.",
@@ -4011,4 +4103,80 @@ export default {
   "PositionToasts.savedTitle": "Posição salva",
   "PositionToasts.deletedTitle": "Posição excluída",
   "PositionToasts.deleted": "{name} foi excluída.",
+  "Clipper.connectTitle": "Conectar ao Pursekin",
+  "Clipper.connectIntro":
+    "Salve uma compra da página de uma loja com um clique. O Clipper lê só o texto visível da página, e só quando você clica nele.",
+  "Clipper.server": "Servidor",
+  "Clipper.serverHint": "Mude só se você hospeda o Pursekin por conta própria.",
+  "Clipper.token": "Token de API",
+  "Clipper.tokenHint":
+    "Crie um no Pursekin em Perfil, Tokens de API, com acesso de Leitura e escrita.",
+  "Clipper.group": "Família",
+  "Clipper.groupHint":
+    "Abra sua família no Pursekin e cole aqui o endereço dela, ou o identificador.",
+  "Clipper.connecting": "Conectando…",
+  "Clipper.connect": "Conectar",
+  "Clipper.serverInvalid": "Digite o endereço https do servidor, como https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Cole seu token de API.",
+  "Clipper.groupInvalid": "Cole o endereço da sua família no Pursekin, ou o identificador.",
+  "Clipper.unreachable":
+    "Não foi possível acessar o servidor. Confira o endereço e sua conexão e tente de novo.",
+  "Clipper.permissionDenied": "O Clipper precisa da sua permissão para acessar este servidor.",
+  "Clipper.readOnly": "Este token só permite leitura. Crie um com acesso de Leitura e escrita.",
+  "Clipper.wrongGroup": "Este token foi criado para outra família.",
+  "Clipper.problemTitle": "Não foi possível abrir sua família",
+  "Clipper.retry": "Tentar de novo",
+  "Clipper.readNotice": "Preenchido a partir desta página. Confira e salve.",
+  "Clipper.nothingNotice": "Nenhuma compra encontrada nesta página. Digite-a você mesmo.",
+  "Clipper.readFailed": "Não foi possível ler esta página. Digite a compra você mesmo.",
+  "Clipper.pageBlocked": "Esta página não pode ser lida. Digite a compra você mesmo.",
+  "Clipper.repeatWeek": "Repetir toda semana",
+  "Clipper.repeatMonth": "Repetir todo mês",
+  "Clipper.repeatYear": "Repetir todo ano",
+  "Clipper.repeatHint": "{repeat}, a partir de {date}.",
+  "Clipper.repeatPast": "Os lançamentos desde essa data também são adicionados.",
+  "Clipper.repeatSplit":
+    "Um lançamento recorrente não pode ser dividido. Remova a divisão ou desative a repetição.",
+  "Clipper.savedTitle": "Salvo",
+  "Clipper.saved": "O lançamento foi adicionado à sua família.",
+  "Clipper.savedRepeat":
+    "O lançamento recorrente foi adicionado à sua família. Os lançamentos dele aparecem nas suas datas.",
+  "Clipper.open": "Abrir no Pursekin",
+  "Clipper.connectedTo": "Conectado a {host}",
+  "Clipper.disconnect": "Desconectar",
+  "Clipper.offline":
+    "Sem conexão, por isso o formulário começa em branco. O que você salvar fica neste dispositivo e é enviado depois.",
+  "Clipper.keptTitle": "Salvo neste dispositivo",
+  "Clipper.kept": "Será enviado na próxima vez que você abrir o Clipper com conexão.",
+  "Clipper.notSaved": "Não foi possível salvar o lançamento neste dispositivo. Tente de novo.",
+  "Clipper.waiting": {
+    "one": "{count} lançamento aguardando envio",
+    "many": "{count} de lançamentos aguardando envio",
+    "other": "{count} lançamentos aguardando envio",
+  },
+  "Clipper.refusedTitle": "Não adicionados",
+  "Clipper.noMemo": "Lançamento sem observação",
+  "Clipper.edit": "Editar",
+  "Clipper.delete": "Excluir",
+  "Clipper.leaveTitle": "Ainda há lançamentos neste dispositivo",
+  "Clipper.leaveBody":
+    "Eles ainda não estão na sua família. Se mantiver, conecte a mesma família de novo para enviá-los.",
+  "Clipper.leaveClose": "Continuar conectado",
+  "Clipper.keepDrafts": "Manter",
+  "Clipper.deleteDrafts": "Excluir",
+  "Clipper.deleteFailed": "Não foi possível excluir. Tente de novo.",
+  "Clipper.deleteTitle": "Excluir este lançamento?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}. Isso o exclui deste dispositivo. Ele nunca foi adicionado à sua família.",
+  "Clipper.deleteEntry": "Excluir lançamento",
+  "Clipper.deleteCancel": "Cancelar",
+  "Clipper.deleteEntryFailed": "Não foi possível excluir. Tente de novo.",
+  "Clipper.notAdded": {
+    "one": "{count} lançamento não foi adicionado",
+    "many": "{count} de lançamentos não foram adicionados",
+    "other": "{count} lançamentos não foram adicionados",
+  },
+  "Clipper.seeWhy": "Ver por quê",
+  "Clipper.unreadTitle": "Pode haver lançamentos neste dispositivo",
+  "Clipper.unreadBody": "Não foi possível lê-los. Mantenha-os neste dispositivo ou exclua-os.",
 } satisfies Catalog

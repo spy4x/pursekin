@@ -13,7 +13,7 @@ const PRIVACY_SECTIONS = [
   { label: `What Pursekin stores`, href: `#stores` },
   { label: `Who can see your data`, href: `#who-sees` },
   { label: `Companies that handle it`, href: `#processors` },
-  { label: `Reading statements with AI`, href: `#ai` },
+  { label: `What AI providers receive`, href: `#ai` },
   { label: `How it is protected`, href: `#protection` },
   { label: `How long it is kept`, href: `#retention` },
   { label: `Your copy, corrections and deletion`, href: `#rights` },
@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-09`,
+  updated: `2026-12-22`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -42,7 +42,7 @@ const SUMMARY = [
   ],
   [`Only the members of your household see its accounts, transactions and budgets.`, `#who-sees`],
   [
-    `Nothing is sold, there are no ads, and reading statements with AI stays off until you turn it on.`,
+    `Nothing is sold, there are no ads, and reading statements with AI and the AI review stay off until you turn them on.`,
     `#processors`,
   ],
   [
@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="9 December 2026"
+      updated="22 December 2026"
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -148,6 +148,10 @@ export default define.page(function Privacy({ state }) {
       <ul>
         <li>Its name and base currency, who is in it, each member's role, and its invitations.</li>
         <li>An activity log: who changed what in the household and when, kept for a year.</li>
+        <li>
+          Whether the AI review is turned on, and how many AI reviews and shop-page reads were asked
+          for each month.
+        </li>
       </ul>
       <h3 class={GROUP}>Your finances</h3>
       <ul>
@@ -280,8 +284,9 @@ export default define.page(function Privacy({ state }) {
         <li>
           <strong>DeepSeek</strong>{" "}
           (China), or the AI provider your household brings its own key for: reads a masked sample
-          of a bank statement Pursekin does not recognise. See{" "}
-          <a href="#ai">Reading statements with AI</a>.
+          of a bank statement Pursekin does not recognise. When Pursekin's cloud offers the AI
+          review, DeepSeek also writes it, from category names and totals, and reads the text of
+          shop pages sent for a draft expense. See <a href="#ai">What AI providers receive</a>.
         </li>
         <li>
           <strong>Google or GitHub</strong>: confirms who you are, if you sign in with them. They
@@ -297,7 +302,8 @@ export default define.page(function Privacy({ state }) {
         </li>
       </ul>
 
-      <h2 id="ai">Reading statements with AI</h2>
+      <h2 id="ai">What AI providers receive</h2>
+      <h3 class={GROUP}>Reading statements</h3>
       <p>
         Pursekin reads most bank statements on its own. For a layout it has not seen, it can ask an
         AI model which column holds the date, the amount and the description. This is off until your
@@ -317,6 +323,46 @@ export default define.page(function Privacy({ state }) {
       <p>
         On your own server, you can point Pursekin at a local model with Ollama instead, so the
         sample never leaves your machine.
+      </p>
+      <h3 class={GROUP}>The AI review</h3>
+      <p>
+        The AI review points out where your household's money is slipping. It is off until an admin
+        or the owner turns it on for the household, and even then a review is sent only when a
+        member presses the button.
+      </p>
+      <p>The provider receives these figures, each amount with its currency:</p>
+      <ul>
+        <li>
+          For a category that grew: its name, the last full month's spending, its average of the
+          three months before and the change in percent.
+        </li>
+        <li>For a budget that went over: the category, the month, the spending and the limit.</li>
+        <li>For repeating expenses: the category and what they cost per month and per year.</li>
+        <li>
+          Your household's income, spending and savings rate for the last 12 months and the 12
+          before.
+        </li>
+        <li>With them, the language code you use Pursekin in, so the review is written in it.</li>
+      </ul>
+      <p>
+        It never receives a memo, a bank's reference, the payee memory, an account's name, or a
+        member's name or address. Category names are your own words, so whatever you write in one is
+        sent with it.
+      </p>
+      <p>
+        Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a
+        company in China, even if your household uses its own key for statements. On your own
+        server, the provider you set receives the figures: OpenAI, DeepSeek or Gemini. With a local
+        model through Ollama, nothing leaves your machine.
+      </p>
+      <p>
+        The same switch lets an app connected with your API token send the text of a shop page to
+        the provider, to draft an expense from it.
+      </p>
+      <p>
+        Pursekin stores no review on its server. It keeps how many reviews and shop-page reads your
+        household asked for each month. Those counts stay after the household is deleted, with its
+        internal id and no name.
       </p>
 
       <h2 id="protection">How it is protected</h2>
@@ -347,6 +393,9 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>
           A household's activity log is kept for a year, and outlives a deleted household.
+        </li>
+        <li>
+          The monthly counts of AI reviews and shop-page reads also outlive a deleted household.
         </li>
         <li>
           A household that stops paying keeps its data, read access and its export, until its owner
@@ -458,6 +507,7 @@ export default define.page(function Privacy({ state }) {
           of those entries the operators see.
         </li>
         <li>9 December 2026: how to ask for your account's deletion without the app.</li>
+        <li>22 December 2026: what the AI review sends, to whom, and what is kept.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

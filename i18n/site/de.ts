@@ -1331,6 +1331,19 @@ export default {
   "FeatureRecurring.fact3":
     "Eine wiederkehrende Buchung anlegen braucht den Tarif Household; sie lesen nie, geprüft auf dem Server",
   "FeatureRecurring.code": "Code der wiederkehrenden Buchungen lesen",
+  "FeatureAiReview.nav": "KI-Auswertung",
+  "FeatureAiReview.title": "Eine KI-Auswertung, nur wenn du sie willst",
+  "FeatureAiReview.lead":
+    "Ein Klick in der Übersicht, und ein KI-Modell zeigt, wo im Haushalt Geld versickert. Jeder Hinweis zeigt deine eigenen Zahlen, mit einem Link zu passenden Buchungen.",
+  "FeatureAiReview.fact1": "Aus, bis ein Admin oder der Inhaber sie für den Haushalt einschaltet",
+  "FeatureAiReview.fact2":
+    "Der KI-Anbieter erhält Kategorienamen und Summen, nie Beschreibungen, Vermerke, Empfänger, Kontonamen oder Namen von Mitgliedern",
+  "FeatureAiReview.fact3":
+    "Pursekin berechnet jede Zahl selbst; das Modell wählt nur aus, worauf es hinweist, und formuliert es",
+  "FeatureAiReview.fact4":
+    "Auf deinem eigenen Server läuft sie mit deinem Schlüssel für OpenAI, DeepSeek oder Gemini oder mit einem lokalen Modell über Ollama",
+  "FeatureAiReview.notYetCloud": "KI-Auswertungen in der Pursekin-Cloud und in der Demo",
+  "FeatureAiReview.code": "Code der Auswertungen lesen",
   "FeatureMultiCurrency.nav": "Währungen",
   "FeatureMultiCurrency.title": "Viele Währungen, eine Summe",
   "FeatureMultiCurrency.lead":

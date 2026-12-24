@@ -299,6 +299,92 @@ export default {
     "Jemand anderes hat das auf {code} geändert, während du gewählt hast. Nimm deine Wahl oder wähle Abbrechen.",
   "GroupCurrency.loadFailed":
     "Die Hauptwährung konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.",
+  "GroupAiReview.label": "KI-Auswertung",
+  "GroupAiReview.description":
+    "Die Auswertungen schreibt {provider}. {providerStart} erhält die Namen deiner Kategorien, die Summen je Kategorie und Monat, überschrittene Budgets, wiederkehrende Ausgaben sowie die Summen deiner Einnahmen und Ausgaben für die letzten 12 Monate und für die 12 Monate davor.",
+  "GroupAiReview.never":
+    "Eine Auswertung enthält nie Beschreibungen, Vermerke, Empfänger, Kontonamen oder Namen von Mitgliedern. Jede Auswertung zählt zum monatlichen Kontingent der Gruppe.",
+  "GroupAiReview.apps":
+    "Ist die KI-Auswertung eingeschaltet, kann {provider} außerdem den Text einer Shop-Seite erhalten: Eine App, die mit deinem API-Token verbunden ist, kann ihn senden, um daraus einen Ausgabenentwurf zu erstellen.",
+  "GroupAiReview.on": "An",
+  "GroupAiReview.off": "Aus",
+  "GroupAiReview.readOnly":
+    "Nur Admins und der Inhaber können die KI-Auswertung ein- oder ausschalten.",
+  "GroupAiReview.offline":
+    "Du brauchst eine Verbindung, um die KI-Auswertung ein- oder auszuschalten.",
+  "GroupAiReview.failed":
+    "Die Einstellung zur KI-Auswertung konnte nicht gespeichert werden. Versuch es noch einmal.",
+  "GroupAiReview.changedElsewhereOn":
+    "Jemand anderes hat die KI-Auswertung eingeschaltet, während du hier warst. Sie ist jetzt an.",
+  "GroupAiReview.changedElsewhereOff":
+    "Jemand anderes hat die KI-Auswertung ausgeschaltet, während du hier warst. Sie ist jetzt aus.",
+  "AiReview.providerUnknown": "der KI-Dienst dieses Servers",
+  "AiReview.providerUnknownStart": "Der KI-Dienst dieses Servers",
+  "AiReview.title": "KI-Auswertung",
+  "AiReview.intro": "{providerStart} liest die Summen der Gruppe und zeigt, wo Geld versickert.",
+  "AiReview.button": "KI-Auswertung starten",
+  "AiReview.note": "Jede Auswertung zählt zum monatlichen Kontingent der Gruppe.",
+  "AiReview.loading": "Wird ausgewertet …",
+  "AiReview.loadingText":
+    "Die Finanzen der Gruppe werden ausgewertet. Das kann ein, zwei Minuten dauern. Du kannst die Seite verlassen; das Ergebnis wartet hier.",
+  "AiReview.findingsTitle": "Was die Auswertung gefunden hat",
+  "AiReview.findingsNote":
+    "Die Texte schreibt {provider}. Die Zahlen unter jedem Punkt stammen aus deinen Buchungen. Prüf sie, bevor du etwas änderst.",
+  "AiReview.reviewedAt": "Ausgewertet um {time}",
+  "AiReview.again": "Neue Auswertung starten",
+  "AiReview.link": "Diese Buchungen ansehen<hidden>: {category}, {from} bis {to}</hidden>",
+  "AiReview.linkAll": "Diese Buchungen ansehen<hidden>: {from} bis {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} im {month}, {percent} über dem Durchschnitt der 3 Monate davor ({average}).",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} im {month}, {percent} unter dem Durchschnitt der 3 Monate davor ({average}).",
+  "AiReview.factOverrunOne":
+    "{category} hat im {month} das Limit überschritten: {spending} von {limit} ausgegeben.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} hat in {count} Monat das Limit überschritten:",
+    "other": "{category} hat in {count} Monaten das Limit überschritten:",
+  },
+  "AiReview.factOverrunMonth": "{month}: {spending} von {limit} ausgegeben",
+  "AiReview.factRecurring":
+    "{category}: wiederkehrende Ausgaben von {monthly} im Monat, {yearly} im Jahr.",
+  "AiReview.factSavingsKept":
+    "Letzte 12 Monate: Du hast {percent} deines Einkommens behalten ({income} rein, {spending} raus).",
+  "AiReview.factSavingsOver":
+    "Letzte 12 Monate: Du hast {over} mehr ausgegeben als dein Einkommen von {income}.",
+  "AiReview.factSavingsPrevious": "Die 12 Monate davor: Du hast {percent} behalten.",
+  "AiReview.factSavingsPreviousOver":
+    "Die 12 Monate davor: Du hast {over} mehr ausgegeben als dein Einkommen.",
+  "AiReview.emptyTitle": "Nichts aufgefallen",
+  "AiReview.emptyText":
+    "Die Auswertung vergleicht Ausgaben, Budgets und wiederkehrende Ausgaben über volle Monate. Bei Buchungen aus nur wenigen Monaten gibt es noch nicht viel zu vergleichen.",
+  "AiReview.readyCount": {
+    "one": "Auswertung fertig: {count} Punkt",
+    "other": "Auswertung fertig: {count} Punkte",
+  },
+  "AiReview.readyNone": "Auswertung fertig: nichts aufgefallen",
+  "AiReview.offline": "Du brauchst eine Verbindung, um eine Auswertung zu starten.",
+  "AiReview.retry": "Erneut versuchen",
+  "AiReview.openSettings": "Gruppeneinstellungen öffnen",
+  "AiReview.householdLimitTitle":
+    "Diese Gruppe hat alle KI-Auswertungen für diesen Monat aufgebraucht",
+  "AiReview.householdLimitText": "Nächsten Monat kannst du eine neue Auswertung starten.",
+  "AiReview.serverLimitTitle":
+    "Dieser Server hat alle KI-Auswertungen für diesen Monat aufgebraucht",
+  "AiReview.serverLimitText":
+    "Nächsten Monat kannst du eine neue Auswertung starten. Wer diesen Server betreibt, kann das Limit erhöhen.",
+  "AiReview.aiOffTitle": "Die KI-Auswertung ist ausgeschaltet",
+  "AiReview.aiOffText":
+    "Jemand hat sie für diese Gruppe ausgeschaltet, während du gewartet hast. Es wurde nichts gesendet.",
+  "AiReview.unavailableTitle": "KI-Auswertungen gibt es auf diesem Server nicht",
+  "AiReview.unavailableText":
+    "Es wurde nichts gesendet. Wer diesen Server betreibt, hat den KI-Dienst entfernt.",
+  "AiReview.providerFailedTitle": "{providerStart} hat keine Auswertung geliefert",
+  "AiReview.providerFailedText":
+    "Dieser Versuch zählt trotzdem zu den Auswertungen dieses Monats. Versuch es in ein paar Minuten noch einmal.",
+  "AiReview.offlineTitle": "Du bist offline",
+  "AiReview.failedTitle": "Die Auswertung konnte nicht geladen werden",
+  "AiReview.failedText":
+    "Prüf deine Verbindung und versuch es noch einmal. Hatte die Auswertung schon begonnen, zählt sie trotzdem zu den Auswertungen dieses Monats.",
   "BillReminder.section": "Zahlungserinnerungen",
   "BillReminder.label": "Erinnere mich",
   "BillReminder.off": "Aus",
@@ -3007,6 +3093,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> hat die Hauptwährung von <value>{from}</value> auf <value>{to}</value> geändert",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> hat die Hauptwährung geändert",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> hat die KI-Auswertung eingeschaltet",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> hat die KI-Auswertung ausgeschaltet",
   "GroupActivity.accountCreated":
     "<who>{who}</who> hat das Konto „<value>{name}</value>“ hinzugefügt",
   "GroupActivity.accountDefaultCleared":
@@ -3286,6 +3374,8 @@ export default {
   "MoveDialog.below": "Damit fällt {name} unter null.",
   "MoveDialog.note":
     "Eine Verschiebung lässt sich nicht bearbeiten oder löschen. Um sie rückgängig zu machen, verschieb das Geld zurück.",
+  "MoveDialog.noteArchived":
+    "Eine Verschiebung lässt sich nicht bearbeiten oder löschen. {name} ist archiviert, deshalb lässt sich das Geld nicht dorthin zurückverschieben.",
   "MoveDialog.gone": "Eine dieser Kategorien wurde archiviert oder gelöscht. Wähl eine andere.",
   "MoveDialog.failed": "Das Geld konnte nicht verschoben werden. Versuch es noch einmal.",
   "MoveDialog.backFailed": "Das Geld konnte nicht zurückverschoben werden. Versuch es noch einmal.",
@@ -3585,6 +3675,8 @@ export default {
   "TransactionEditor.accountAmount": "Betrag in {currency}",
   "TransactionEditor.accountAmountHint":
     "Leer lassen, um zum Wechselkurs vom {date} umzurechnen. Gib ein, was dem Konto belastet wurde, um deinen eigenen Kurs zu nutzen.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Gib ein, was dem Konto in seiner Währung belastet wurde.",
   "TransactionEditor.convertedAt":
     "Umgerechnet zum Wechselkurs vom {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Dein eigener Kurs: 1 {currency} = {rate} {accountCurrency}.",
@@ -3911,4 +4003,81 @@ export default {
   "PositionToasts.savedTitle": "Position gespeichert",
   "PositionToasts.deletedTitle": "Position gelöscht",
   "PositionToasts.deleted": "{name} wurde gelöscht.",
+  "Clipper.connectTitle": "Mit Pursekin verbinden",
+  "Clipper.connectIntro":
+    "Speichere einen Kauf mit einem Klick von der Seite eines Shops. Der Clipper liest nur den sichtbaren Text der Seite, und nur, wenn du ihn anklickst.",
+  "Clipper.server": "Server",
+  "Clipper.serverHint": "Ändere ihn nur, wenn du Pursekin selbst betreibst.",
+  "Clipper.token": "API-Token",
+  "Clipper.tokenHint":
+    "Erstelle eines in Pursekin unter Profil, API-Tokens, mit dem Zugriff Lesen und schreiben.",
+  "Clipper.group": "Haushalt",
+  "Clipper.groupHint":
+    "Öffne deinen Haushalt in Pursekin und füge hier seine Adresse oder seine ID ein.",
+  "Clipper.connecting": "Wird verbunden…",
+  "Clipper.connect": "Verbinden",
+  "Clipper.serverInvalid": "Gib die https-Adresse des Servers ein, etwa https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Füge dein API-Token ein.",
+  "Clipper.groupInvalid": "Füge die Adresse deines Haushalts aus Pursekin oder seine ID ein.",
+  "Clipper.unreachable":
+    "Der Server ist nicht erreichbar. Prüfe seine Adresse und deine Verbindung und versuche es erneut.",
+  "Clipper.permissionDenied": "Der Clipper braucht deine Erlaubnis, um diesen Server zu erreichen.",
+  "Clipper.readOnly":
+    "Dieses Token darf nur lesen. Erstelle eines mit dem Zugriff Lesen und schreiben.",
+  "Clipper.wrongGroup": "Dieses Token wurde für einen anderen Haushalt erstellt.",
+  "Clipper.problemTitle": "Dein Haushalt lässt sich nicht öffnen",
+  "Clipper.retry": "Erneut versuchen",
+  "Clipper.readNotice": "Aus dieser Seite ausgefüllt. Prüfe es, dann speichere.",
+  "Clipper.nothingNotice": "Auf dieser Seite wurde kein Kauf gefunden. Gib ihn selbst ein.",
+  "Clipper.readFailed": "Diese Seite ließ sich nicht lesen. Gib den Kauf selbst ein.",
+  "Clipper.pageBlocked": "Diese Seite kann nicht gelesen werden. Gib den Kauf selbst ein.",
+  "Clipper.repeatWeek": "Wöchentlich wiederholen",
+  "Clipper.repeatMonth": "Monatlich wiederholen",
+  "Clipper.repeatYear": "Jährlich wiederholen",
+  "Clipper.repeatHint": "{repeat}, ab dem {date}.",
+  "Clipper.repeatPast": "Buchungen seit diesem Datum werden ebenfalls hinzugefügt.",
+  "Clipper.repeatSplit":
+    "Eine wiederkehrende Buchung kann nicht aufgeteilt werden. Entferne die Aufteilung oder schalte die Wiederholung aus.",
+  "Clipper.savedTitle": "Gespeichert",
+  "Clipper.saved": "Die Buchung wurde deinem Haushalt hinzugefügt.",
+  "Clipper.savedRepeat":
+    "Die wiederkehrende Buchung wurde deinem Haushalt hinzugefügt. Ihre Buchungen erscheinen an ihren Terminen.",
+  "Clipper.open": "In Pursekin öffnen",
+  "Clipper.connectedTo": "Verbunden mit {host}",
+  "Clipper.disconnect": "Trennen",
+  "Clipper.offline":
+    "Keine Verbindung, deshalb ist das Formular leer. Was du speicherst, bleibt auf diesem Gerät und wird später gesendet.",
+  "Clipper.keptTitle": "Auf diesem Gerät gespeichert",
+  "Clipper.kept": "Wird gesendet, wenn du den Clipper das nächste Mal mit Verbindung öffnest.",
+  "Clipper.notSaved":
+    "Die Buchung konnte auf diesem Gerät nicht gespeichert werden. Versuch es noch einmal.",
+  "Clipper.waiting": {
+    "one": "{count} Buchung wartet auf den Versand",
+    "other": "{count} Buchungen warten auf den Versand",
+  },
+  "Clipper.refusedTitle": "Nicht hinzugefügt",
+  "Clipper.noMemo": "Buchung ohne Notiz",
+  "Clipper.edit": "Bearbeiten",
+  "Clipper.delete": "Löschen",
+  "Clipper.leaveTitle": "Auf diesem Gerät liegen noch Buchungen",
+  "Clipper.leaveBody":
+    "Sie sind noch nicht in deinem Haushalt. Wenn du sie behältst, verbinde denselben Haushalt erneut, um sie zu senden.",
+  "Clipper.leaveClose": "Verbunden bleiben",
+  "Clipper.keepDrafts": "Behalten",
+  "Clipper.deleteDrafts": "Löschen",
+  "Clipper.deleteFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
+  "Clipper.deleteTitle": "Diese Buchung löschen?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}. Damit wird die Buchung von diesem Gerät gelöscht. Sie wurde nie zu deinem Haushalt hinzugefügt.",
+  "Clipper.deleteEntry": "Buchung löschen",
+  "Clipper.deleteCancel": "Abbrechen",
+  "Clipper.deleteEntryFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
+  "Clipper.notAdded": {
+    "one": "{count} Buchung wurde nicht hinzugefügt",
+    "other": "{count} Buchungen wurden nicht hinzugefügt",
+  },
+  "Clipper.seeWhy": "Warum?",
+  "Clipper.unreadTitle": "Auf diesem Gerät liegen vielleicht noch Buchungen",
+  "Clipper.unreadBody":
+    "Sie konnten nicht gelesen werden. Behalte sie auf diesem Gerät oder lösche sie.",
 } satisfies Catalog

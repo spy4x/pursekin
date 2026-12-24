@@ -1305,6 +1305,19 @@ export default {
   "FeatureRecurring.fact3":
     "Чтобы добавить регулярную операцию, нужен тариф Household; смотреть их можно всегда — это проверяет сервер",
   "FeatureRecurring.code": "Код регулярных операций",
+  "FeatureAiReview.nav": "ИИ-разбор",
+  "FeatureAiReview.title": "ИИ-разбор — только по вашей просьбе",
+  "FeatureAiReview.lead":
+    "Нажмите кнопку в обзоре, и модель ИИ покажет, куда утекают деньги семьи. В каждом выводе — ваши собственные цифры и ссылка на связанные операции.",
+  "FeatureAiReview.fact1": "Выключен, пока администратор или владелец не включит его для семьи",
+  "FeatureAiReview.fact2":
+    "Провайдер ИИ получает названия категорий и суммы, но никогда — описания, комментарии, контрагентов, названия счетов и имена участников",
+  "FeatureAiReview.fact3":
+    "Все цифры считает Pursekin, а модель лишь выбирает, на что обратить внимание, и формулирует это",
+  "FeatureAiReview.fact4":
+    "На своём сервере разбор работает по вашему ключу OpenAI, DeepSeek или Gemini либо на локальной модели через Ollama",
+  "FeatureAiReview.notYetCloud": "ИИ-разбор в облаке Pursekin и в демо",
+  "FeatureAiReview.code": "Код аналитики",
   "FeatureMultiCurrency.nav": "Валюты",
   "FeatureMultiCurrency.title": "Много валют, один итог",
   "FeatureMultiCurrency.lead":

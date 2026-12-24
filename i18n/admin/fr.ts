@@ -2494,6 +2494,7 @@ export default {
   "AdminAccounts.topHouseholds": "Foyers qui ont le plus de comptes",
   "AdminAuditEvent.financeAccountArchived": "Compte financier archivé",
   "AdminAuditEvent.mainCurrencyChanged": "Devise principale changée",
+  "AdminAuditEvent.aiReviewChanged": "Analyse par IA activée ou désactivée",
   "AdminAuditEvent.financeAccountCreated": "Compte financier ajouté",
   "AdminAuditEvent.financeAccountDefaultCleared": "Compte financier par défaut retiré",
   "AdminAuditEvent.financeAccountValueSet": "Valeur du compte financier mise à jour",
@@ -2546,8 +2547,9 @@ export default {
     "Aucune clé CoinGecko n’est définie, donc aucun nouveau prix n’est récupéré. Le guide des taux de change explique comment les activer.",
   "AdminRates.coinPrice": "{price} le {date}",
   "AdminRates.coinFetched": "Récupéré {time}",
-  "AdminRates.coinsUnpriced":
-    "Des comptes détiennent ces crypto, mais elles n'ont pas de prix. Les prix sont récupérés une fois par jour tant qu'une clé CoinGecko est définie.",
+  "AdminRates.coinsUnpriced": "Des comptes détiennent ces crypto, mais elles n'ont pas de prix.",
+  "AdminRates.coinsUnpricedHint":
+    "Les prix sont récupérés une fois par jour tant qu'une clé CoinGecko est définie.",
   "AdminRates.coinsNone": "Aucun compte ne détient de crypto, donc aucun prix n'est récupéré.",
   "AdminRates.coinCalls": "Appels à CoinGecko ce mois-ci",
   "AdminRates.coinCallsHint":

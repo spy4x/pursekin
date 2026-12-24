@@ -2464,6 +2464,7 @@ export default {
   "AdminAccounts.topHouseholds": "Famílias com mais contas",
   "AdminAuditEvent.financeAccountArchived": "Conta financeira arquivada",
   "AdminAuditEvent.mainCurrencyChanged": "Moeda principal alterada",
+  "AdminAuditEvent.aiReviewChanged": "Revisão por IA ativada ou desativada",
   "AdminAuditEvent.financeAccountCreated": "Conta financeira adicionada",
   "AdminAuditEvent.financeAccountDefaultCleared": "Conta financeira padrão removida",
   "AdminAuditEvent.financeAccountValueSet": "Valor da conta financeira atualizado",
@@ -2517,8 +2518,9 @@ export default {
     "Nenhuma chave da CoinGecko está definida, então nenhum preço novo é obtido. O guia de cotações explica como ativá-los.",
   "AdminRates.coinPrice": "{price} em {date}",
   "AdminRates.coinFetched": "Obtido {time}",
-  "AdminRates.coinsUnpriced":
-    "Há contas com estas cripto, mas elas não têm preço. Os preços são obtidos uma vez por dia enquanto houver uma chave da CoinGecko.",
+  "AdminRates.coinsUnpriced": "Há contas com estas cripto, mas elas não têm preço.",
+  "AdminRates.coinsUnpricedHint":
+    "Os preços são obtidos uma vez por dia enquanto houver uma chave da CoinGecko.",
   "AdminRates.coinsNone": "Nenhuma conta tem cripto, então nenhum preço é obtido.",
   "AdminRates.coinCalls": "Chamadas à CoinGecko neste mês",
   "AdminRates.coinCallsHint":

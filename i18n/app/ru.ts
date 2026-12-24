@@ -318,6 +318,89 @@ export default {
     "Пока вы выбирали, кто-то другой сменил её на {code}. Оставьте свой вариант или нажмите «Отмена».",
   "GroupCurrency.loadFailed":
     "Не удалось загрузить основную валюту. Проверьте подключение и попробуйте ещё раз.",
+  "GroupAiReview.label": "ИИ-разбор",
+  "GroupAiReview.description":
+    "Разборы пишет {provider}. {providerStart} получает названия ваших категорий, суммы по категориям и месяцам, бюджеты с превышенным лимитом, регулярные расходы, а также общие суммы ваших доходов и расходов за последние 12 месяцев и за 12 месяцев до этого.",
+  "GroupAiReview.never":
+    "В разбор никогда не попадают описания, комментарии, контрагенты, названия счетов и имена участников. Каждый разбор учитывается в месячном лимите группы.",
+  "GroupAiReview.apps":
+    "Когда ИИ-разбор включён, приложение, подключённое по вашему API-токену, может также отправлять в {provider} текст страницы магазина, чтобы составить по нему черновик расхода.",
+  "GroupAiReview.on": "Включён",
+  "GroupAiReview.off": "Выключен",
+  "GroupAiReview.readOnly":
+    "Включать и выключать ИИ-разбор могут только администраторы и владелец.",
+  "GroupAiReview.offline": "Чтобы включить или выключить ИИ-разбор, нужно подключение к интернету.",
+  "GroupAiReview.failed": "Не удалось сохранить настройку ИИ-разбора. Попробуйте ещё раз.",
+  "GroupAiReview.changedElsewhereOn":
+    "Пока страница была открыта, кто-то другой включил ИИ-разбор. Сейчас он включён.",
+  "GroupAiReview.changedElsewhereOff":
+    "Пока страница была открыта, кто-то другой выключил ИИ-разбор. Сейчас он выключен.",
+  "AiReview.providerUnknown": "ИИ-сервис этого сервера",
+  "AiReview.providerUnknownStart": "ИИ-сервис этого сервера",
+  "AiReview.title": "ИИ-разбор",
+  "AiReview.intro": "{providerStart} изучает итоги группы и подсказывает, куда утекают деньги.",
+  "AiReview.button": "Получить ИИ-разбор",
+  "AiReview.note": "Каждый разбор учитывается в месячном лимите группы.",
+  "AiReview.loading": "Разбираем…",
+  "AiReview.loadingText":
+    "Разбираем финансы группы. Это может занять минуту-две. Можно уйти с этой страницы: результат будет ждать здесь.",
+  "AiReview.findingsTitle": "Что нашёл разбор",
+  "AiReview.findingsNote":
+    "Автор разбора — {provider}. Цифры под каждым пунктом взяты из ваших операций. Проверьте их, прежде чем что-то менять.",
+  "AiReview.reviewedAt": "Разбор сделан в {time}",
+  "AiReview.again": "Получить новый разбор",
+  "AiReview.link": "Открыть эти операции<hidden>: {category}, {from} — {to}</hidden>",
+  "AiReview.linkAll": "Открыть эти операции<hidden>: {from} — {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} за {month}, на {percent} выше среднего за 3 предыдущих месяца ({average}).",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} за {month}, на {percent} ниже среднего за 3 предыдущих месяца ({average}).",
+  "AiReview.factOverrunOne":
+    "{category}: лимит превышен за {month}, потрачено {spending} из {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category}: лимит превышен в {count} месяце:",
+    "few": "{category}: лимит превышен в {count} месяцах:",
+    "many": "{category}: лимит превышен в {count} месяцах:",
+    "other": "{category}: лимит превышен в {count} месяца:",
+  },
+  "AiReview.factOverrunMonth": "{month}: потрачено {spending} из {limit}",
+  "AiReview.factRecurring": "{category}: регулярные расходы — {monthly} в месяц, {yearly} в год.",
+  "AiReview.factSavingsKept":
+    "За последние 12 месяцев вы сохранили {percent} дохода (пришло {income}, ушло {spending}).",
+  "AiReview.factSavingsOver":
+    "За последние 12 месяцев вы потратили на {over} больше дохода ({income}).",
+  "AiReview.factSavingsPrevious": "За 12 месяцев до этого: сохранено {percent}.",
+  "AiReview.factSavingsPreviousOver": "За 12 месяцев до этого: потрачено на {over} больше дохода.",
+  "AiReview.emptyTitle": "Замечаний нет",
+  "AiReview.emptyText":
+    "Разбор сравнивает расходы за полные месяцы, бюджеты и регулярные расходы. Пока операций набралось всего за несколько месяцев, сравнивать почти нечего.",
+  "AiReview.readyCount": {
+    "one": "Разбор готов: {count} пункт",
+    "few": "Разбор готов: {count} пункта",
+    "many": "Разбор готов: {count} пунктов",
+    "other": "Разбор готов: {count} пункта",
+  },
+  "AiReview.readyNone": "Разбор готов: замечаний нет",
+  "AiReview.offline": "Чтобы получить разбор, нужно подключение к интернету.",
+  "AiReview.retry": "Повторить",
+  "AiReview.openSettings": "Открыть настройки группы",
+  "AiReview.householdLimitTitle": "Группа уже использовала все ИИ-разборы за этот месяц",
+  "AiReview.householdLimitText": "Новый разбор можно будет получить в следующем месяце.",
+  "AiReview.serverLimitTitle": "Этот сервер уже использовал все ИИ-разборы за этот месяц",
+  "AiReview.serverLimitText":
+    "Новый разбор можно будет получить в следующем месяце. Лимит может поднять тот, кто управляет этим сервером.",
+  "AiReview.aiOffTitle": "ИИ-разбор выключен",
+  "AiReview.aiOffText": "Пока вы ждали, кто-то выключил его для этой группы. Ничего не отправлено.",
+  "AiReview.unavailableTitle": "ИИ-разборы на этом сервере недоступны",
+  "AiReview.unavailableText":
+    "Ничего не отправлено. Тот, кто управляет этим сервером, отключил ИИ-сервис.",
+  "AiReview.providerFailedTitle": "{providerStart} не прислал разбор",
+  "AiReview.providerFailedText":
+    "Эта попытка всё равно учитывается в лимите за месяц. Попробуйте ещё раз через несколько минут.",
+  "AiReview.offlineTitle": "Нет сети",
+  "AiReview.failedTitle": "Не удалось получить разбор",
+  "AiReview.failedText":
+    "Проверьте подключение и попробуйте ещё раз. Если разбор успел начаться, он учитывается в лимите за месяц.",
   "BillReminder.section": "Напоминания о счетах",
   "BillReminder.label": "Напоминать",
   "BillReminder.off": "Выключено",
@@ -3238,6 +3321,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> сменил(а) основную валюту с <value>{from}</value> на <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> сменил(а) основную валюту",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> включил(а) ИИ-разбор",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> выключил(а) ИИ-разбор",
   "GroupActivity.accountCreated": "<who>{who}</who> добавил(а) счёт «<value>{name}</value>»",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> сделал(а) счёт «<value>{name}</value>» не основным",
@@ -3517,6 +3602,8 @@ export default {
   "MoveDialog.below": "В «{name}» станет меньше нуля.",
   "MoveDialog.note":
     "Перекладывание нельзя изменить или удалить. Чтобы отменить его, переложите деньги обратно.",
+  "MoveDialog.noteArchived":
+    "Перекладывание нельзя изменить или удалить. «{name}» в архиве, поэтому вернуть туда деньги нельзя.",
   "MoveDialog.gone": "Одну из этих категорий архивировали или удалили. Выберите другую.",
   "MoveDialog.failed": "Не удалось переложить деньги. Попробуйте ещё раз.",
   "MoveDialog.backFailed": "Не удалось переложить деньги обратно. Попробуйте ещё раз.",
@@ -3861,6 +3948,7 @@ export default {
   "TransactionEditor.accountAmount": "Сумма в {currency}",
   "TransactionEditor.accountAmountHint":
     "Оставьте пустым, чтобы пересчитать по курсу на {date}, или введите, сколько списано со счёта, чтобы указать свой курс.",
+  "TransactionEditor.accountAmountRequiredHint": "Введите, сколько списано со счёта в его валюте.",
   "TransactionEditor.convertedAt":
     "Пересчитано по курсу на {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Ваш курс: 1 {currency} = {rate} {accountCurrency}.",
@@ -4188,4 +4276,82 @@ export default {
   "PositionToasts.savedTitle": "Позиция сохранена",
   "PositionToasts.deletedTitle": "Позиция удалена",
   "PositionToasts.deleted": "Позиция {name} удалена.",
+  "Clipper.connectTitle": "Подключение к Pursekin",
+  "Clipper.connectIntro":
+    "Сохраняйте покупку со страницы магазина в один клик. Clipper читает только видимый текст страницы и только когда вы нажимаете на него.",
+  "Clipper.server": "Сервер",
+  "Clipper.serverHint": "Меняйте, только если Pursekin работает на вашем сервере.",
+  "Clipper.token": "API-токен",
+  "Clipper.tokenHint":
+    "Создайте его в Pursekin: «Профиль», «API-токены», с доступом «Чтение и запись».",
+  "Clipper.group": "Семья",
+  "Clipper.groupHint": "Откройте свою семью в Pursekin и вставьте сюда её адрес или идентификатор.",
+  "Clipper.connecting": "Подключение…",
+  "Clipper.connect": "Подключить",
+  "Clipper.serverInvalid": "Введите https-адрес сервера, например https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Вставьте свой API-токен.",
+  "Clipper.groupInvalid": "Вставьте адрес своей семьи из Pursekin или её идентификатор.",
+  "Clipper.unreachable":
+    "Не удаётся связаться с сервером. Проверьте адрес и подключение, затем повторите.",
+  "Clipper.permissionDenied": "Clipper нужно ваше разрешение, чтобы обращаться к этому серверу.",
+  "Clipper.readOnly": "Этот токен только для чтения. Создайте токен с доступом «Чтение и запись».",
+  "Clipper.wrongGroup": "Этот токен создан для другой семьи.",
+  "Clipper.problemTitle": "Не удаётся открыть семью",
+  "Clipper.retry": "Повторить",
+  "Clipper.readNotice": "Заполнено по этой странице. Проверьте и сохраните.",
+  "Clipper.nothingNotice": "На этой странице не найдена покупка. Введите её сами.",
+  "Clipper.readFailed": "Не удалось прочитать страницу. Введите покупку сами.",
+  "Clipper.pageBlocked": "Эту страницу нельзя прочитать. Введите покупку сами.",
+  "Clipper.repeatWeek": "Повторять каждую неделю",
+  "Clipper.repeatMonth": "Повторять каждый месяц",
+  "Clipper.repeatYear": "Повторять каждый год",
+  "Clipper.repeatHint": "{repeat}, начиная с {date}",
+  "Clipper.repeatPast": "Операции с этой даты тоже добавятся.",
+  "Clipper.repeatSplit":
+    "Регулярную операцию нельзя разбить. Уберите разбивку или выключите повтор.",
+  "Clipper.savedTitle": "Сохранено",
+  "Clipper.saved": "Операция добавлена в вашу семью.",
+  "Clipper.savedRepeat":
+    "Регулярная операция добавлена в вашу семью. Её операции появятся в свои даты.",
+  "Clipper.open": "Открыть в Pursekin",
+  "Clipper.connectedTo": "Подключено к {host}",
+  "Clipper.disconnect": "Отключить",
+  "Clipper.offline":
+    "Нет соединения, поэтому форма пустая. То, что вы сохраните, останется на этом устройстве и отправится позже.",
+  "Clipper.keptTitle": "Сохранено на этом устройстве",
+  "Clipper.kept":
+    "Запись отправится, когда вы в следующий раз откроете Clipper при наличии соединения.",
+  "Clipper.notSaved": "Не удалось сохранить операцию на этом устройстве. Попробуйте ещё раз.",
+  "Clipper.waiting": {
+    "one": "{count} операция ждёт отправки",
+    "few": "{count} операции ждут отправки",
+    "many": "{count} операций ждут отправки",
+    "other": "{count} операции ждут отправки",
+  },
+  "Clipper.refusedTitle": "Не добавлены",
+  "Clipper.noMemo": "Операция без комментария",
+  "Clipper.edit": "Изменить",
+  "Clipper.delete": "Удалить",
+  "Clipper.leaveTitle": "На устройстве остались операции",
+  "Clipper.leaveBody":
+    "Они ещё не добавлены в семью. Если оставить их, подключитесь к той же семье, чтобы отправить.",
+  "Clipper.leaveClose": "Не отключаться",
+  "Clipper.keepDrafts": "Оставить",
+  "Clipper.deleteDrafts": "Удалить",
+  "Clipper.deleteFailed": "Не удалось удалить. Попробуйте ещё раз.",
+  "Clipper.deleteTitle": "Удалить эту операцию?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}. Операция будет удалена с этого устройства. В семью она так и не была добавлена.",
+  "Clipper.deleteEntry": "Удалить операцию",
+  "Clipper.deleteCancel": "Отмена",
+  "Clipper.deleteEntryFailed": "Не удалось удалить. Попробуйте ещё раз.",
+  "Clipper.notAdded": {
+    "one": "{count} операция не добавлена",
+    "few": "{count} операции не добавлены",
+    "many": "{count} операций не добавлено",
+    "other": "{count} операции не добавлено",
+  },
+  "Clipper.seeWhy": "Почему?",
+  "Clipper.unreadTitle": "На устройстве могли остаться операции",
+  "Clipper.unreadBody": "Их не удалось прочитать. Оставьте их на этом устройстве или удалите.",
 } satisfies Catalog

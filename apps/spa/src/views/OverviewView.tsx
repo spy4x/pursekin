@@ -5,7 +5,15 @@ import { LoadingSpinner } from "@spy4x/preact-ui/loading-spinner"
 import { type LayoutEntry, mergeLayout, setLayoutHidden } from "@spy4x/preact-ui/layout-customiser"
 import { rangeForPreset } from "@spy4x/preact-ui/date-range"
 import { rangeFromSearch, rangeToSearch } from "@spy4x/preact-ui/date-range-search"
-import { canMutateNotes, type CountWidgetResult, GroupRole, groupTimeZone } from "@domain/groups"
+import { createOnlineStatus } from "@spy4x/preact-signals/online"
+import {
+  canMutateNotes,
+  canRead,
+  canRename,
+  type CountWidgetResult,
+  GroupRole,
+  groupTimeZone,
+} from "@domain/groups"
 import { freePlanAllowsNothing, needsFirstPlan } from "@domain/billing"
 import { NOTE_WIDGET_IDS } from "@domain/notes"
 import { MONEY_WIDGET_IDS } from "@domain/transactions"
@@ -14,8 +22,12 @@ import { OVERVIEW_DEFAULT_PRESET, OVERVIEW_PRESETS, OverviewScreen } from "@ui/o
 import { OVERVIEW_VIEWS, overviewWidgets } from "@ui/overview-widgets.ts"
 import { GROUP_PATHS, OVERVIEW_PATHS, SCREEN_PATHS } from "@ui/progressive.tsx"
 import { useAppText } from "@ui/i18n.ts"
+import { AiReviewSection, aiReviewShown } from "@ui/ai-review.tsx"
 import { singleKeys } from "@platform/shortcuts.ts"
+import { type AiReviewStore, aiReviewStore } from "../state/ai-review.ts"
 import { billingStore } from "../state/billing.ts"
+import { type HouseholdSettingsStore, householdSettingsStore } from "../state/household-settings.ts"
+import { languages } from "../i18n.ts"
 import { groupsStore } from "../state/groups.ts"
 import { isGuestSession } from "../state/guest.ts"
 import { overviewStore } from "../state/overview.ts"
@@ -68,9 +80,11 @@ export function OverviewRedirect() {
  * which tests replace.
  */
 export function OverviewView(
-  { groupId, onboarding = onboardingStore }: {
+  { groupId, onboarding = onboardingStore, household = householdSettingsStore }: {
     groupId: string
     onboarding?: typeof onboardingStore
+    /** The group's settings, which say whether the AI review is on; tests pass their own. */
+    household?: HouseholdSettingsStore
   },
 ) {
   const [location, navigate] = useLocation()
@@ -113,6 +127,12 @@ export function OverviewView(
   }, [groupId, membership?.role, choice.range.from, choice.range.to, timeZone, shownKey])
   // While the page is closed its group's hints read nothing (`overviewStore.groupId`).
   useEffect(() => () => overviewStore.close(), [])
+  // The settings say whether the AI review is drawn.
+  useEffect(() => {
+    if (!membership) return
+    void household.open(groupId)
+    return () => household.reset()
+  }, [groupId, membership !== undefined])
 
   // The owner of a new group under a free plan that allows nothing is told to choose a plan, as the
   // home page tells them on sign-in, and with the same exceptions (`landingPath`).
@@ -235,6 +255,44 @@ export function OverviewView(
       singleKeys={singleKeys.on.value}
       navigate={navigate}
       intro={notesOn() ? null : <OnboardingView store={onboarding} />}
+      after={membership && (
+        <OverviewAiReview groupId={groupId} role={membership.role} household={household} />
+      )}
+    />
+  )
+}
+
+const network = createOnlineStatus()
+
+/**
+ * The AI review at the end of the overview, drawn only when the group turned it on, the server has
+ * a provider and the person may read the group's entries. The review lives in `aiReviewStore`, so
+ * an answer that comes while the person is elsewhere waits for them here.
+ */
+export function OverviewAiReview(
+  { groupId, role, household, reviews = aiReviewStore }: {
+    groupId: string
+    role: GroupRole
+    household: HouseholdSettingsStore
+    /** The store that asks for reviews; tests pass one over a fake server. */
+    reviews?: AiReviewStore
+  },
+) {
+  const [, navigate] = useLocation()
+  useEffect(() => network.watch(), [])
+  // Some refusals leave nothing to press, and what caused them may change before the next visit.
+  useEffect(() => () => reviews.forgetFailure(groupId), [groupId])
+  const view = household.groupId.value === groupId ? household.view.value : null
+  if (!aiReviewShown(view, canRead(role))) return null
+  return (
+    <AiReviewSection
+      groupId={groupId}
+      provider={view?.aiProvider ?? null}
+      result={reviews.results.value[groupId] ?? null}
+      offline={!network.online.value}
+      settingsHref={canRename(role) ? GROUP_PATHS.settings(groupId) : null}
+      onRequest={() => void reviews.request(groupId, languages.translator.peek().language)}
+      navigate={navigate}
     />
   )
 }

@@ -14,6 +14,7 @@ const SECTIONS = [
   `budgets`,
   `goals`,
   `recurring`,
+  `ai-review`,
   `multi-currency`,
   `sign-in`,
   `teams`,

@@ -19,6 +19,9 @@ export type ProductEntityType = "account" | "category"
  */
 const MAIN_CURRENCY_CHANGED = `household.main_currency_changed`
 
+/** The kind `HOUSEHOLD_EVENTS.aiReviewChanged` writes, written out for the same reason. */
+const AI_REVIEW_CHANGED = `household.ai_review_changed`
+
 function text(value: unknown): string | null {
   return typeof value === "string" && value !== "" ? value : null
 }
@@ -173,6 +176,16 @@ export const PRODUCT_ACTIVITY_KINDS: readonly ProductActivityKind[] = [
         ? `${who} changed the main currency from ${from} to ${to}`
         : `${who} changed the main currency`
     },
+  },
+  {
+    kind: AI_REVIEW_CHANGED,
+    label: `AdminAuditEvent.aiReviewChanged`,
+    // The server writes `on` or `off`.
+    message: (details): ProductActivityMessage => ({
+      key: details.to === `on` ? `GroupActivity.aiReviewOn` : `GroupActivity.aiReviewOff`,
+      values: {},
+    }),
+    describe: (who, details) => `${who} turned ${details.to === `on` ? `on` : `off`} the AI review`,
   },
   accountKind(
     `account.created`,

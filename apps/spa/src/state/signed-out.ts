@@ -1,4 +1,5 @@
 import { accountsStore } from "./accounts.ts"
+import { aiReviewStore } from "./ai-review.ts"
 import { billingStore } from "./billing.ts"
 import { billReminderStore } from "./bill-reminder.ts"
 import { budgetMessageStore } from "./budget-message.ts"
@@ -48,6 +49,7 @@ export function resetSignedInStores(): void {
   overviewStore.reset()
   householdTotalStore.reset()
   householdSettingsStore.reset()
+  aiReviewStore.reset()
   billReminderStore.reset()
   budgetMessageStore.reset()
   profileStore.reset()

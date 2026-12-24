@@ -11,10 +11,7 @@ import { createCacheService } from "./cache-service.ts"
 // this cache writes reads `api:<prefix>_<id>`. A rollback to unprefixed keys: docs/handoff.md,
 // trap 11.
 /** The API's one Valkey connection, shared by the cache and the auth rate limits. */
-export const kv = await RedisKvStore.connect({
-  hostname: config.kv.hostname,
-  port: config.kv.port,
-  keyPrefix: `api`,
+export const kv = await RedisKvStore.connect(config.kv.hostname, config.kv.port, "api", {
   password: config.kv.password,
 })
 console.log(`✅ Connected to KV`)

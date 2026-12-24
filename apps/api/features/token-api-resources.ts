@@ -16,6 +16,7 @@ import { createCategoriesTokenResource } from "./categories/token-resource.ts"
 import { createClipsTokenResource } from "./clips/token-resource.ts"
 import type { NoteListDependencies } from "./notes/list.ts"
 import { createNotesTokenResource } from "./notes/token-resource.ts"
+import { createRecurringTokenResource } from "./recurring/token-resource.ts"
 import { createTransactionsTokenResource } from "./transactions/token-resource.ts"
 import { createTransfersTokenResource } from "./transfers/token-resource.ts"
 
@@ -29,8 +30,8 @@ export interface TokenApiResourcesSetup {
 }
 
 /**
- * Every resource the token API serves with `setup`: accounts, categories, entries, transfers and
- * the clip read always.
+ * Every resource the token API serves with `setup`: accounts, categories, entries, repeating
+ * rules, transfers and the clip read always.
  */
 export function createTokenApiResources(
   { notes, noteListCursor, transactionListCursor, transferListCursor }: TokenApiResourcesSetup,
@@ -39,6 +40,7 @@ export function createTokenApiResources(
     createAccountsTokenResource(),
     createCategoriesTokenResource(),
     createTransactionsTokenResource(transactionListCursor),
+    createRecurringTokenResource(),
     createTransfersTokenResource(transferListCursor),
     createClipsTokenResource(),
     ...(notes.on ? [createNotesTokenResource(noteListCursor)] : []),

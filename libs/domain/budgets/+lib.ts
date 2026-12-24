@@ -341,7 +341,7 @@ export function assertCanSetBudgetMethod(role: GroupRole | null): void {
 /**
  * Checks the category a set names, read inside the household (R12, R17): another household's or
  * an unknown one is `CATEGORY_NOT_FOUND`, an income category carries no limit, and an archived one
- * takes no new amount but may have its limit removed.
+ * takes no new amount but may have its limit removed or money moved out of it.
  */
 export function assertBudgetCategory(
   category: { kind: CategoryKind; archived: boolean } | null,
@@ -579,6 +579,11 @@ export interface BudgetMonth {
    * Under envelopes only: each archived category whose envelope, with its children's, has a figure
    * other than zero this month, in the categories' order. Archiving never changes a month's
    * figures, so what such an envelope still holds stays in view; one that is all zeros is left out.
+   *
+   * An archived subcategory whose parent the month lists is listed here and also counted inside its
+   * parent's envelope, so adding both counts it twice: sum with {@link topLevelEnvelopes}. When an
+   * amount, a conversion or a ledger sum of the run is past the safe range, every figure is `null`,
+   * so every archived envelope is listed, even an empty one.
    */
   archivedEnvelopes?: ArchivedEnvelope[]
   /**
@@ -1412,9 +1417,10 @@ export interface BudgetRepository {
    */
   setMethod(input: BudgetMethodSetInput, actorId: number): Promise<BudgetMethodSetting>
   /**
-   * Stores a move, an editor or above only. Both categories pass {@link assertBudgetCategory} as a
-   * new amount would. A retry with the same id and fields returns the stored move and records
-   * nothing; the same id with other fields, or another household's, is `ID_ALREADY_EXISTS`.
+   * Stores a move, an editor or above only. Both categories pass {@link assertBudgetCategory},
+   * From first, taking no new amount, so it may be archived; To as a new amount would. A retry
+   * with the same id and fields returns the stored move and records nothing; the same id with
+   * other fields, or another household's, is `ID_ALREADY_EXISTS`.
    */
   move(input: BudgetMoveInput, actorId: number): Promise<BudgetMove>
   /**

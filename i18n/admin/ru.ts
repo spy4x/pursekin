@@ -2545,6 +2545,7 @@ export default {
   "AdminAccounts.topHouseholds": "Семьи с наибольшим числом счетов",
   "AdminAuditEvent.financeAccountArchived": "Счёт убран в архив",
   "AdminAuditEvent.mainCurrencyChanged": "Изменена основная валюта",
+  "AdminAuditEvent.aiReviewChanged": "ИИ-разбор включён или выключен",
   "AdminAuditEvent.financeAccountCreated": "Добавлен счёт",
   "AdminAuditEvent.financeAccountDefaultCleared": "Счёт больше не основной",
   "AdminAuditEvent.financeAccountValueSet": "Обновлена стоимость счёта",
@@ -2598,8 +2599,8 @@ export default {
     "Ключ CoinGecko не задан, поэтому новые цены не загружаются. Как их включить, написано в руководстве по курсам валют.",
   "AdminRates.coinPrice": "{price} на {date}",
   "AdminRates.coinFetched": "Получено {time}",
-  "AdminRates.coinsUnpriced":
-    "Эти криптовалюты есть на счетах, но цены для них нет. Цены загружаются раз в день, пока задан ключ CoinGecko.",
+  "AdminRates.coinsUnpriced": "Эти криптовалюты есть на счетах, но цены для них нет.",
+  "AdminRates.coinsUnpricedHint": "Цены загружаются раз в день, пока задан ключ CoinGecko.",
   "AdminRates.coinsNone": "Ни на одном счёте нет криптовалюты, поэтому цены не загружаются.",
   "AdminRates.coinCalls": "Запросы к CoinGecko в этом месяце",
   "AdminRates.coinCallsHint":

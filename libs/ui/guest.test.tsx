@@ -196,7 +196,8 @@ describe("KeepScreen", () => {
     await type("[data-e2e=keep-password]", "long enough")
     await click("[data-e2e=keep-password-toggle]")
     expect(find<HTMLInputElement>("[data-e2e=keep-password]").type).toBe("text")
-    expect(toggle.getAttribute("aria-pressed")).toBe("true")
+    // The name says what a press does; an aria-pressed beside "Hide password" would read as on.
+    expect(toggle.getAttribute("aria-pressed")).toBe(null)
     expect(toggle.getAttribute("aria-label")).toBe("Hide password")
 
     await click("[data-e2e=keep-password-toggle]")

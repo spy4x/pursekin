@@ -2158,6 +2158,7 @@ export default {
   "AdminAccounts.topHouseholds": "账户最多的家庭",
   "AdminAuditEvent.financeAccountArchived": "财务账户已归档",
   "AdminAuditEvent.mainCurrencyChanged": "已更改主货币",
+  "AdminAuditEvent.aiReviewChanged": "已开启或关闭 AI 分析",
   "AdminAuditEvent.financeAccountCreated": "已添加财务账户",
   "AdminAuditEvent.financeAccountDefaultCleared": "已取消默认财务账户",
   "AdminAuditEvent.financeAccountValueSet": "已更新财务账户价值",
@@ -2204,8 +2205,8 @@ export default {
   "AdminRates.coinsOffText": "未设置 CoinGecko 密钥，因此不会获取新价格。汇率指南介绍了如何开启。",
   "AdminRates.coinPrice": "{date}：{price}",
   "AdminRates.coinFetched": "获取于 {time}",
-  "AdminRates.coinsUnpriced":
-    "有账户持有这些加密货币，但它们没有价格。设置 CoinGecko 密钥后，每天获取一次价格。",
+  "AdminRates.coinsUnpriced": "有账户持有这些加密货币，但它们没有价格。",
+  "AdminRates.coinsUnpricedHint": "设置 CoinGecko 密钥后，每天获取一次价格。",
   "AdminRates.coinsNone": "没有账户持有加密货币，因此不获取价格。",
   "AdminRates.coinCalls": "本月 CoinGecko 调用次数",
   "AdminRates.coinCallsHint":

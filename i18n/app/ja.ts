@@ -264,6 +264,83 @@ export default {
     "選んでいる間に、ほかの人がこれを{code}に変更しました。自分の選択を使うか、「キャンセル」を押してください。",
   "GroupCurrency.loadFailed":
     "メイン通貨を読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "GroupAiReview.label": "AIレビュー",
+  "GroupAiReview.description":
+    "レビューは{provider}が作成します。{providerStart}が受け取るのは、カテゴリ名、カテゴリ別・月別の合計、上限を超えた予算、定期支出、そして直近12か月とその前の12か月それぞれの収入合計と支出合計です。",
+  "GroupAiReview.never":
+    "説明、摘要、取引先、口座名、メンバー名がレビューに含まれることはありません。レビュー1回ごとに、グループの月間利用枠を1回分使います。",
+  "GroupAiReview.apps":
+    "また、この機能がオンのときは、ご自身のAPIトークンで接続したアプリが、支出の下書きを作るためにショップのページのテキストを{provider}に送ることもできます。",
+  "GroupAiReview.on": "オン",
+  "GroupAiReview.off": "オフ",
+  "GroupAiReview.readOnly": "AIレビューのオン/オフを切り替えられるのは管理者とオーナーだけです。",
+  "GroupAiReview.offline": "AIレビューのオン/オフを切り替えるにはインターネット接続が必要です。",
+  "GroupAiReview.failed": "AIレビューの設定を保存できませんでした。もう一度お試しください。",
+  "GroupAiReview.changedElsewhereOn":
+    "この画面を開いている間に、ほかの人がAIレビューをオンにしました。現在はオンです。",
+  "GroupAiReview.changedElsewhereOff":
+    "この画面を開いている間に、ほかの人がAIレビューをオフにしました。現在はオフです。",
+  "AiReview.providerUnknown": "このサーバーのAIサービス",
+  "AiReview.providerUnknownStart": "このサーバーのAIサービス",
+  "AiReview.title": "AIレビュー",
+  "AiReview.intro":
+    "{providerStart}がグループの合計を読み取り、お金がムダに出ていっているところを指摘します。",
+  "AiReview.button": "AIレビューを受ける",
+  "AiReview.note": "レビュー1回ごとに、グループの月間利用枠を1回分使います。",
+  "AiReview.loading": "レビュー中…",
+  "AiReview.loadingText":
+    "グループのお金の状況をレビューしています。1〜2分かかることがあります。このページを離れても大丈夫です。結果はここに表示されます。",
+  "AiReview.findingsTitle": "レビューでわかったこと",
+  "AiReview.findingsNote":
+    "{provider}が作成しました。各項目の下の数字は、登録された取引から計算したものです。行動に移す前にご確認ください。",
+  "AiReview.reviewedAt": "{time}にレビュー",
+  "AiReview.again": "新しいレビューを受ける",
+  "AiReview.link": "これらの取引を見る<hidden>：{category}、{from}〜{to}</hidden>",
+  "AiReview.linkAll": "これらの取引を見る<hidden>：{from}〜{to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}：{month}は{spending}で、直前3か月の平均{average}より{percent}多くなっています。",
+  "AiReview.factGrowthBelow":
+    "{category}：{month}は{spending}で、直前3か月の平均{average}より{percent}少なくなっています。",
+  "AiReview.factOverrunOne":
+    "{category}は{month}に上限を超えました：上限{limit}に対して{spending}を支出。",
+  "AiReview.factOverrunMany": {
+    "other": "{category}が上限を超えた月（{count}か月）：",
+  },
+  "AiReview.factOverrunMonth": "{month}：上限{limit}に対して{spending}を支出",
+  "AiReview.factRecurring": "{category}：定期支出が月{monthly}、年間{yearly}です。",
+  "AiReview.factSavingsKept":
+    "直近12か月：収入の{percent}が手元に残りました（収入{income}、支出{spending}）。",
+  "AiReview.factSavingsOver": "直近12か月：収入{income}より{over}多く支出しました。",
+  "AiReview.factSavingsPrevious": "その前の12か月：収入の{percent}が手元に残りました。",
+  "AiReview.factSavingsPreviousOver": "その前の12か月：収入より{over}多く支出しました。",
+  "AiReview.emptyTitle": "特に指摘はありません",
+  "AiReview.emptyText":
+    "レビューでは、月初から月末までそろった月の支出、予算、定期支出を比べます。取引が数か月分しかないうちは、比べられる材料があまりありません。",
+  "AiReview.readyCount": {
+    "other": "レビュー完了：{count}件の指摘",
+  },
+  "AiReview.readyNone": "レビュー完了：特に指摘はありません",
+  "AiReview.offline": "レビューを受けるにはインターネット接続が必要です。",
+  "AiReview.retry": "再試行",
+  "AiReview.openSettings": "グループ設定を開く",
+  "AiReview.householdLimitTitle": "このグループは今月のAIレビューをすべて使い切りました",
+  "AiReview.householdLimitText": "来月になると新しいレビューを受けられます。",
+  "AiReview.serverLimitTitle": "このサーバーは今月のAIレビューをすべて使い切りました",
+  "AiReview.serverLimitText":
+    "来月になると新しいレビューを受けられます。このサーバーの運営者は上限を引き上げられます。",
+  "AiReview.aiOffTitle": "AIレビューはオフになっています",
+  "AiReview.aiOffText":
+    "待っている間に、誰かがこのグループのAIレビューをオフにしました。何も送信されていません。",
+  "AiReview.unavailableTitle": "このサーバーではAIレビューを使えません",
+  "AiReview.unavailableText":
+    "何も送信されていません。このサーバーの運営者がAIサービスの設定を削除しました。",
+  "AiReview.providerFailedTitle": "{providerStart}からレビューが返ってきませんでした",
+  "AiReview.providerFailedText":
+    "この試行も今月のレビュー回数に数えられます。数分後にもう一度お試しください。",
+  "AiReview.offlineTitle": "オフラインです",
+  "AiReview.failedTitle": "レビューを取得できませんでした",
+  "AiReview.failedText":
+    "接続を確認して、もう一度お試しください。レビューが始まっていた場合は、今月のレビュー回数に数えられます。",
   "BillReminder.section": "支払いのリマインダー",
   "BillReminder.label": "通知する",
   "BillReminder.off": "オフ",
@@ -2742,6 +2819,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who>がメイン通貨を<value>{from}</value>から<value>{to}</value>に変更しました",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who>がメイン通貨を変更しました",
+  "GroupActivity.aiReviewOn": "<who>{who}</who>がAIレビューをオンにしました",
+  "GroupActivity.aiReviewOff": "<who>{who}</who>がAIレビューをオフにしました",
   "GroupActivity.accountCreated": "<who>{who}</who>が口座「<value>{name}</value>」を追加しました",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who>が口座「<value>{name}</value>」をメインから外しました",
@@ -3002,6 +3081,8 @@ export default {
   "MoveDialog.after": "移した後：{from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "{name}が0を下回ります。",
   "MoveDialog.note": "移したお金は編集も削除もできません。取り消すには、お金を元に戻してください。",
+  "MoveDialog.noteArchived":
+    "移したお金は編集も削除もできません。{name}はアーカイブ済みのため、お金を戻すことはできません。",
   "MoveDialog.gone":
     "カテゴリのひとつがアーカイブまたは削除されました。別のカテゴリを選んでください。",
   "MoveDialog.failed": "お金を移せませんでした。もう一度お試しください。",
@@ -3273,6 +3354,8 @@ export default {
   "TransactionEditor.accountAmount": "{currency}での金額",
   "TransactionEditor.accountAmountHint":
     "空欄のままにすると{date}の為替レートで換算します。自分のレートを使うには、口座から引き落とされた金額を入力してください。",
+  "TransactionEditor.accountAmountRequiredHint":
+    "口座から引き落とされた金額を、口座の通貨で入力してください。",
   "TransactionEditor.convertedAt":
     "{date}の為替レートで換算：1 {currency} = {rate} {accountCurrency}。",
   "TransactionEditor.ownRate": "自分のレート：1 {currency} = {rate} {accountCurrency}。",
@@ -3579,4 +3662,71 @@ export default {
   "PositionToasts.savedTitle": "銘柄を保存しました",
   "PositionToasts.deletedTitle": "銘柄を削除しました",
   "PositionToasts.deleted": "{name} を削除しました。",
+  "Clipper.connectTitle": "Pursekin に接続",
+  "Clipper.connectIntro":
+    "ショップのページから購入をワンクリックで保存できます。Clipper が読むのはページに表示されているテキストだけで、読むのはクリックしたときだけです。",
+  "Clipper.server": "サーバー",
+  "Clipper.serverHint": "Pursekin を自分で運用している場合だけ変更してください。",
+  "Clipper.token": "APIトークン",
+  "Clipper.tokenHint":
+    "Pursekin の「プロフィール」→「APIトークン」で、「読み書き」の権限を付けて作成してください。",
+  "Clipper.group": "世帯",
+  "Clipper.groupHint": "Pursekin で世帯を開き、そのアドレスか ID をここに貼り付けてください。",
+  "Clipper.connecting": "接続中…",
+  "Clipper.connect": "接続",
+  "Clipper.serverInvalid":
+    "サーバーの https アドレスを入力してください（例: https://app.pursekin.com）。",
+  "Clipper.tokenRequired": "APIトークンを貼り付けてください。",
+  "Clipper.groupInvalid": "Pursekin の世帯のアドレスか ID を貼り付けてください。",
+  "Clipper.unreachable":
+    "サーバーに接続できません。アドレスとネットワーク接続を確認して、再試行してください。",
+  "Clipper.permissionDenied": "このサーバーに接続するには、Clipper への許可が必要です。",
+  "Clipper.readOnly":
+    "このトークンは読み取り専用です。「読み書き」の権限を付けたトークンを作成してください。",
+  "Clipper.wrongGroup": "このトークンは別の世帯用に作成されています。",
+  "Clipper.problemTitle": "世帯を開けません",
+  "Clipper.retry": "再試行",
+  "Clipper.readNotice": "このページから入力しました。確認してから保存してください。",
+  "Clipper.nothingNotice": "このページに購入が見つかりません。自分で入力してください。",
+  "Clipper.readFailed": "このページを読み取れませんでした。購入を自分で入力してください。",
+  "Clipper.pageBlocked": "このページは読み取れません。購入を自分で入力してください。",
+  "Clipper.repeatWeek": "毎週繰り返す",
+  "Clipper.repeatMonth": "毎月繰り返す",
+  "Clipper.repeatYear": "毎年繰り返す",
+  "Clipper.repeatHint": "{repeat}、{date}から。",
+  "Clipper.repeatPast": "その日以降の取引も追加されます。",
+  "Clipper.repeatSplit": "定期取引は分割できません。分割をやめるか、繰り返しをオフにしてください。",
+  "Clipper.savedTitle": "保存しました",
+  "Clipper.saved": "取引を世帯に追加しました。",
+  "Clipper.savedRepeat": "定期取引を世帯に追加しました。各取引はそれぞれの日付に表示されます。",
+  "Clipper.open": "Pursekin で開く",
+  "Clipper.connectedTo": "{host} に接続中",
+  "Clipper.disconnect": "接続を解除",
+  "Clipper.offline":
+    "接続がないため、フォームは空の状態で始まります。保存した内容はこの端末に残り、後で送信されます。",
+  "Clipper.keptTitle": "この端末に保存しました",
+  "Clipper.kept": "次に接続がある状態で Clipper を開くと送信されます。",
+  "Clipper.notSaved": "この端末に取引を保存できませんでした。もう一度お試しください。",
+  "Clipper.waiting": { "other": "送信待ちの取引が {count} 件あります" },
+  "Clipper.refusedTitle": "追加できなかった取引",
+  "Clipper.noMemo": "メモのない取引",
+  "Clipper.edit": "編集",
+  "Clipper.delete": "削除",
+  "Clipper.leaveTitle": "この端末に取引が残っています",
+  "Clipper.leaveBody":
+    "まだ世帯に追加されていません。残す場合は、同じ世帯にもう一度接続すると送信されます。",
+  "Clipper.leaveClose": "接続を続ける",
+  "Clipper.keepDrafts": "残す",
+  "Clipper.deleteDrafts": "削除する",
+  "Clipper.deleteFailed": "削除できませんでした。もう一度お試しください。",
+  "Clipper.deleteTitle": "この取引を削除しますか？",
+  "Clipper.deleteBody":
+    "{memo}、{amount}。この端末から削除します。世帯には一度も追加されていません。",
+  "Clipper.deleteEntry": "取引を削除",
+  "Clipper.deleteCancel": "キャンセル",
+  "Clipper.deleteEntryFailed": "削除できませんでした。もう一度お試しください。",
+  "Clipper.notAdded": { "other": "{count} 件の取引を追加できませんでした" },
+  "Clipper.seeWhy": "理由を見る",
+  "Clipper.unreadTitle": "この端末に取引が残っている可能性があります",
+  "Clipper.unreadBody": "読み込めませんでした。この端末に残すか、削除してください。",
 } satisfies Catalog

@@ -130,6 +130,7 @@ AdminAudit.view	dcc839a4015c4b7d
 AdminAudit.when	cf9c7aa24a26aac4
 AdminAuditEvent.accountRestored	b613d08fca4f8b32
 AdminAuditEvent.addressTaken	0ec25bdda176d891
+AdminAuditEvent.aiReviewChanged	52b589cd13727559
 AdminAuditEvent.apiTokenCreated	6265942ed2ac67cb
 AdminAuditEvent.apiTokenRefused	ab16d8ebea4af52b
 AdminAuditEvent.apiTokenRevoked	71fc47f613f828c2
@@ -1765,7 +1766,8 @@ AdminRates.coinsNone	23782f0bcd2c308a
 AdminRates.coinsOffText	7656a3841ec22bdb
 AdminRates.coinsOffTitle	2ca628dc20575843
 AdminRates.coinsTitle	7de02c4b83297ce0
-AdminRates.coinsUnpriced	c0101de1472e6ba9
+AdminRates.coinsUnpriced	78f8740d60d365c7
+AdminRates.coinsUnpricedHint	3834acb861adf990
 AdminRates.currencies	d079ee92c1cb3559
 AdminRates.day	8f2364e11b8be3ff
 AdminRates.daysTitle	d3a3f6100b6cff93

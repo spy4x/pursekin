@@ -434,13 +434,16 @@ export interface RecurringRuleFields {
  * Checks what a rule's entries will point at, as an entry's are checked (R12, R17): another
  * household's account or category answers `ACCOUNT_NOT_FOUND` or `CATEGORY_NOT_FOUND`, and an
  * expense takes an expense category. In the account's own currency a stated account amount must be
- * the amount, as on an entry. Throws `TransactionError`.
+ * the amount, as on an entry. With `convert: false` a rule in another currency must state it, since
+ * the job converts an entry that lacks it. Throws `TransactionError`.
  */
 export function assertRuleReferences(
-  fields: Pick<
-    RecurringRuleFields,
-    `kind` | `amount` | `currency` | `accountAmount`
-  >,
+  fields:
+    & Pick<
+      RecurringRuleFields,
+      `kind` | `amount` | `currency` | `accountAmount`
+    >
+    & RecurringRuleConversion,
   references: EntryReferences,
 ): void {
   assertEntryReferences(fields.kind, references)
@@ -453,6 +456,17 @@ export function assertRuleReferences(
       `INVALID_REQUEST`,
       `In the account's own currency, the account amount is the amount`,
       { accountAmount: { code: `mismatch` } },
+    )
+  }
+  if (
+    fields.convert === false &&
+    fields.currency !== references.account.currency &&
+    fields.accountAmount === null
+  ) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `State the account amount: this rule is in another currency than its account`,
+      { accountAmount: { code: `required` } },
     )
   }
 }
@@ -760,8 +774,21 @@ interface RecurringRuleAllowance {
   allowance: number | null
 }
 
+/**
+ * `convert: false` for a rule made with an API token, which is served no rate: the job would
+ * convert its entries, and the token can read them ({@link assertRuleReferences}). Left out, the
+ * job converts.
+ */
+interface RecurringRuleConversion {
+  convert?: boolean
+}
+
 export interface RecurringRuleCreateInput
-  extends RecurringRuleInputBase, RecurringRuleFields, RecurringRuleAllowance {}
+  extends
+    RecurringRuleInputBase,
+    RecurringRuleFields,
+    RecurringRuleAllowance,
+    RecurringRuleConversion {}
 
 export interface RecurringRuleUpdateInput extends RecurringRuleInputBase, RecurringRuleFields {
   expectedVersion: number

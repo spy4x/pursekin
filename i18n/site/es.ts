@@ -1333,6 +1333,20 @@ export default {
   "FeatureRecurring.fact3":
     "Añadir un movimiento recurrente requiere el plan Household; verlos, nunca; lo comprueba el servidor",
   "FeatureRecurring.code": "Ver el código de los movimientos recurrentes",
+  "FeatureAiReview.nav": "Revisión con IA",
+  "FeatureAiReview.title": "Una revisión con IA, solo cuando la pides",
+  "FeatureAiReview.lead":
+    "Pulsa un botón en el resumen y un modelo de IA señala por dónde se le escapa el dinero al hogar. Cada hallazgo muestra tus propias cifras, con un enlace a los movimientos relacionados.",
+  "FeatureAiReview.fact1":
+    "Desactivada hasta que un administrador o el propietario la activa para el hogar",
+  "FeatureAiReview.fact2":
+    "El proveedor de IA recibe nombres de categorías y totales, nunca descripciones, conceptos, beneficiarios, nombres de cuentas ni nombres de miembros",
+  "FeatureAiReview.fact3":
+    "Pursekin calcula todas las cifras; el modelo solo elige qué señalar y lo redacta",
+  "FeatureAiReview.fact4":
+    "En tu propio servidor funciona con tu clave de OpenAI, DeepSeek o Gemini, o con un modelo local mediante Ollama",
+  "FeatureAiReview.notYetCloud": "Revisiones con IA en la nube de Pursekin y en la demo",
+  "FeatureAiReview.code": "Ver el código de los análisis",
   "FeatureMultiCurrency.nav": "Monedas",
   "FeatureMultiCurrency.title": "Muchas monedas, un solo total",
   "FeatureMultiCurrency.lead":

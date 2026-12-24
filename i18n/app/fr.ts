@@ -319,6 +319,91 @@ export default {
     "Quelqu’un d’autre l’a changée en {code} pendant que vous choisissiez. Gardez la vôtre, ou Annulez.",
   "GroupCurrency.loadFailed":
     "Impossible de charger la devise principale. Vérifiez votre connexion et réessayez.",
+  "GroupAiReview.label": "Analyse par IA",
+  "GroupAiReview.description":
+    "Les analyses sont rédigées par {provider}. {providerStart} reçoit les noms de vos catégories, les totaux par catégorie et par mois, les budgets qui ont dépassé leur limite, les dépenses récurrentes, ainsi que le total de vos revenus et celui de vos dépenses sur les 12 derniers mois et sur les 12 mois précédents.",
+  "GroupAiReview.never":
+    "Une analyse n’inclut jamais les descriptions, les libellés, les bénéficiaires, les noms de comptes ni les noms des membres. Chaque analyse compte dans le quota mensuel du groupe.",
+  "GroupAiReview.apps":
+    "Quand cette option est activée, {provider} peut aussi recevoir le texte d’une page de boutique, envoyé par une application connectée avec votre jeton d’API, pour en tirer un brouillon de dépense.",
+  "GroupAiReview.on": "Activée",
+  "GroupAiReview.off": "Désactivée",
+  "GroupAiReview.readOnly":
+    "Seuls les administrateurs et le propriétaire peuvent activer ou désactiver l’analyse par IA.",
+  "GroupAiReview.offline":
+    "Il vous faut une connexion pour activer ou désactiver l’analyse par IA.",
+  "GroupAiReview.failed": "Impossible d’enregistrer le réglage de l’analyse par IA. Réessayez.",
+  "GroupAiReview.changedElsewhereOn":
+    "Quelqu’un d’autre a activé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant activée.",
+  "GroupAiReview.changedElsewhereOff":
+    "Quelqu’un d’autre a désactivé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant désactivée.",
+  "AiReview.providerUnknown": "le service d’IA de ce serveur",
+  "AiReview.providerUnknownStart": "Le service d’IA de ce serveur",
+  "AiReview.title": "Analyse par IA",
+  "AiReview.intro": "{providerStart} lit les totaux du groupe et signale où l’argent file.",
+  "AiReview.button": "Obtenir une analyse par IA",
+  "AiReview.note": "Chaque analyse compte dans le quota mensuel du groupe.",
+  "AiReview.loading": "Analyse en cours…",
+  "AiReview.loadingText":
+    "Analyse des finances du groupe en cours. Cela peut prendre une ou deux minutes. Vous pouvez quitter cette page ; le résultat vous attendra ici.",
+  "AiReview.findingsTitle": "Ce que l’analyse a relevé",
+  "AiReview.findingsNote":
+    "Texte rédigé par {provider}. Les chiffres sous chaque point viennent de vos opérations. Vérifiez-les avant d’agir.",
+  "AiReview.reviewedAt": "Analyse effectuée à {time}",
+  "AiReview.again": "Obtenir une nouvelle analyse",
+  "AiReview.link": "Voir ces opérations<hidden> : {category}, {from} – {to}</hidden>",
+  "AiReview.linkAll": "Voir ces opérations<hidden> : {from} – {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category} : {spending} en {month}, {percent} au-dessus de sa moyenne de {average} sur les 3 mois précédents.",
+  "AiReview.factGrowthBelow":
+    "{category} : {spending} en {month}, {percent} en dessous de sa moyenne de {average} sur les 3 mois précédents.",
+  "AiReview.factOverrunOne":
+    "{category} a dépassé sa limite en {month} : {spending} dépensés sur {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} a dépassé sa limite pendant {count} mois :",
+    "many": "{category} a dépassé sa limite pendant {count} mois :",
+    "other": "{category} a dépassé sa limite pendant {count} mois :",
+  },
+  "AiReview.factOverrunMonth": "{month} : {spending} dépensés sur {limit}",
+  "AiReview.factRecurring":
+    "{category} : dépenses récurrentes de {monthly} par mois, {yearly} par an.",
+  "AiReview.factSavingsKept":
+    "12 derniers mois : vous avez gardé {percent} de vos revenus ({income} entrés, {spending} sortis).",
+  "AiReview.factSavingsOver":
+    "12 derniers mois : vous avez dépensé {over} de plus que vos revenus de {income}.",
+  "AiReview.factSavingsPrevious": "Les 12 mois précédents : vous aviez gardé {percent}.",
+  "AiReview.factSavingsPreviousOver":
+    "Les 12 mois précédents : vous aviez dépensé {over} de plus que vos revenus.",
+  "AiReview.emptyTitle": "Rien à signaler",
+  "AiReview.emptyText":
+    "L’analyse compare des mois complets de dépenses, les budgets et les dépenses récurrentes. Avec seulement quelques mois d’opérations, il n’y a pas encore grand-chose à comparer.",
+  "AiReview.readyCount": {
+    "one": "Analyse prête : {count} point",
+    "many": "Analyse prête : {count} points",
+    "other": "Analyse prête : {count} points",
+  },
+  "AiReview.readyNone": "Analyse prête : rien à signaler",
+  "AiReview.offline": "Il vous faut une connexion pour obtenir une analyse.",
+  "AiReview.retry": "Réessayer",
+  "AiReview.openSettings": "Ouvrir les paramètres du groupe",
+  "AiReview.householdLimitTitle": "Ce groupe a utilisé toutes ses analyses par IA pour ce mois-ci",
+  "AiReview.householdLimitText": "Vous pourrez obtenir une nouvelle analyse le mois prochain.",
+  "AiReview.serverLimitTitle": "Ce serveur a utilisé toutes ses analyses par IA pour ce mois-ci",
+  "AiReview.serverLimitText":
+    "Vous pourrez obtenir une nouvelle analyse le mois prochain. La personne qui gère ce serveur peut relever la limite.",
+  "AiReview.aiOffTitle": "L’analyse par IA est désactivée",
+  "AiReview.aiOffText":
+    "Quelqu’un l’a désactivée pour ce groupe pendant que vous attendiez. Rien n’a été envoyé.",
+  "AiReview.unavailableTitle": "Les analyses par IA ne sont pas disponibles sur ce serveur",
+  "AiReview.unavailableText":
+    "Rien n’a été envoyé. La personne qui gère ce serveur a retiré le service d’IA.",
+  "AiReview.providerFailedTitle": "{providerStart} n’a pas renvoyé d’analyse",
+  "AiReview.providerFailedText":
+    "Cette tentative compte quand même dans les analyses du mois. Réessayez dans quelques minutes.",
+  "AiReview.offlineTitle": "Vous êtes hors ligne",
+  "AiReview.failedTitle": "Impossible d’obtenir l’analyse",
+  "AiReview.failedText":
+    "Vérifiez votre connexion et réessayez. Si l’analyse avait commencé, elle compte quand même dans les analyses du mois.",
   "BillReminder.section": "Rappels de factures",
   "BillReminder.label": "Me rappeler",
   "BillReminder.off": "Désactivé",
@@ -3187,6 +3272,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> a changé la devise principale de <value>{from}</value> à <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> a changé la devise principale",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> a activé l’analyse par IA",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> a désactivé l’analyse par IA",
   "GroupActivity.accountCreated": "<who>{who}</who> a ajouté le compte « <value>{name}</value> »",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> n’utilise plus le compte « <value>{name}</value> » par défaut",
@@ -3477,6 +3564,8 @@ export default {
   "MoveDialog.below": "{name} passe sous zéro.",
   "MoveDialog.note":
     "Un déplacement ne peut être ni modifié ni supprimé. Pour l’annuler, déplacez l’argent dans l’autre sens.",
+  "MoveDialog.noteArchived":
+    "Un déplacement ne peut être ni modifié ni supprimé. {name} est archivée, l’argent ne peut donc pas y être remis.",
   "MoveDialog.gone": "Une de ces catégories a été archivée ou supprimée. Choisissez-en une autre.",
   "MoveDialog.failed": "Impossible de déplacer l’argent. Réessayez.",
   "MoveDialog.backFailed": "Impossible de remettre l’argent en place. Réessayez.",
@@ -3813,6 +3902,8 @@ export default {
   "TransactionEditor.accountAmount": "Montant en {currency}",
   "TransactionEditor.accountAmountHint":
     "Laissez vide pour convertir au taux de change du {date}. Saisissez ce qui a été débité du compte pour utiliser votre propre taux.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Saisissez ce qui a été débité du compte, dans sa devise.",
   "TransactionEditor.convertedAt":
     "Converti au taux de change du {date} : 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Votre propre taux : 1 {currency} = {rate} {accountCurrency}.",
@@ -4138,4 +4229,83 @@ export default {
   "PositionToasts.savedTitle": "Position enregistrée",
   "PositionToasts.deletedTitle": "Position supprimée",
   "PositionToasts.deleted": "{name} a été supprimée.",
+  "Clipper.connectTitle": "Se connecter à Pursekin",
+  "Clipper.connectIntro":
+    "Enregistrez un achat depuis la page d’une boutique en un clic. Le Clipper ne lit que le texte visible de la page, et seulement quand vous cliquez dessus.",
+  "Clipper.server": "Serveur",
+  "Clipper.serverHint": "Ne le changez que si vous hébergez Pursekin vous-même.",
+  "Clipper.token": "Jeton d’API",
+  "Clipper.tokenHint":
+    "Créez-en un dans Pursekin, sous Profil, Jetons d’API, avec l’accès Lecture et écriture.",
+  "Clipper.group": "Foyer",
+  "Clipper.groupHint":
+    "Ouvrez votre foyer dans Pursekin et collez ici son adresse, ou son identifiant.",
+  "Clipper.connecting": "Connexion…",
+  "Clipper.connect": "Se connecter",
+  "Clipper.serverInvalid":
+    "Saisissez l’adresse https du serveur, par exemple https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Collez votre jeton d’API.",
+  "Clipper.groupInvalid": "Collez l’adresse de votre foyer dans Pursekin, ou son identifiant.",
+  "Clipper.unreachable":
+    "Impossible de joindre le serveur. Vérifiez son adresse et votre connexion, puis réessayez.",
+  "Clipper.permissionDenied": "Le Clipper a besoin de votre autorisation pour joindre ce serveur.",
+  "Clipper.readOnly":
+    "Ce jeton permet seulement la lecture. Créez-en un avec l’accès Lecture et écriture.",
+  "Clipper.wrongGroup": "Ce jeton a été créé pour un autre foyer.",
+  "Clipper.problemTitle": "Impossible d’ouvrir votre foyer",
+  "Clipper.retry": "Réessayer",
+  "Clipper.readNotice": "Rempli à partir de cette page. Vérifiez, puis enregistrez.",
+  "Clipper.nothingNotice": "Aucun achat trouvé sur cette page. Saisissez-le vous-même.",
+  "Clipper.readFailed": "Impossible de lire cette page. Saisissez l’achat vous-même.",
+  "Clipper.pageBlocked": "Cette page ne peut pas être lue. Saisissez l’achat vous-même.",
+  "Clipper.repeatWeek": "Répéter chaque semaine",
+  "Clipper.repeatMonth": "Répéter chaque mois",
+  "Clipper.repeatYear": "Répéter chaque année",
+  "Clipper.repeatHint": "{repeat}, à partir du {date}.",
+  "Clipper.repeatPast": "Les opérations depuis cette date sont aussi ajoutées.",
+  "Clipper.repeatSplit":
+    "Une opération récurrente ne peut pas être répartie. Supprimez la répartition ou désactivez la répétition.",
+  "Clipper.savedTitle": "Enregistré",
+  "Clipper.saved": "L’opération a été ajoutée à votre foyer.",
+  "Clipper.savedRepeat":
+    "L’opération récurrente a été ajoutée à votre foyer. Ses opérations apparaissent à leurs dates.",
+  "Clipper.open": "Ouvrir dans Pursekin",
+  "Clipper.connectedTo": "Connecté à {host}",
+  "Clipper.disconnect": "Se déconnecter",
+  "Clipper.offline":
+    "Pas de connexion, le formulaire est donc vide au départ. Ce que vous enregistrez reste sur cet appareil et sera envoyé plus tard.",
+  "Clipper.keptTitle": "Gardée sur cet appareil",
+  "Clipper.kept":
+    "Elle sera envoyée la prochaine fois que vous ouvrirez le Clipper avec une connexion.",
+  "Clipper.notSaved": "Impossible d’enregistrer l’opération sur cet appareil. Réessayez.",
+  "Clipper.waiting": {
+    "one": "{count} opération en attente d’envoi",
+    "many": "{count} d’opérations en attente d’envoi",
+    "other": "{count} opérations en attente d’envoi",
+  },
+  "Clipper.refusedTitle": "Non ajoutées",
+  "Clipper.noMemo": "Opération sans note",
+  "Clipper.edit": "Modifier",
+  "Clipper.delete": "Supprimer",
+  "Clipper.leaveTitle": "Des opérations sont encore sur cet appareil",
+  "Clipper.leaveBody":
+    "Elles ne sont pas encore dans votre foyer. Si vous les gardez, reconnectez le même foyer pour les envoyer.",
+  "Clipper.leaveClose": "Rester connecté",
+  "Clipper.keepDrafts": "Les garder",
+  "Clipper.deleteDrafts": "Les supprimer",
+  "Clipper.deleteFailed": "Impossible de les supprimer. Réessayez.",
+  "Clipper.deleteTitle": "Supprimer cette opération\u00a0?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}. Elle sera supprimée de cet appareil. Elle n’a jamais été ajoutée à votre foyer.",
+  "Clipper.deleteEntry": "Supprimer l’opération",
+  "Clipper.deleteCancel": "Annuler",
+  "Clipper.deleteEntryFailed": "Impossible de la supprimer. Réessayez.",
+  "Clipper.notAdded": {
+    "one": "{count} opération n’a pas été ajoutée",
+    "many": "{count} d’opérations n’ont pas été ajoutées",
+    "other": "{count} opérations n’ont pas été ajoutées",
+  },
+  "Clipper.seeWhy": "Voir pourquoi",
+  "Clipper.unreadTitle": "Des opérations sont peut-être encore sur cet appareil",
+  "Clipper.unreadBody": "Impossible de les lire. Gardez-les sur cet appareil ou supprimez-les.",
 } satisfies Catalog

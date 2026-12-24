@@ -756,6 +756,20 @@ describe("TransactionEditorScreen", () => {
       .toContain("convert at the rate of 13 November 2026.")
   })
 
+  it("asks for the account's amount, never offering to leave it empty, where no rate converts it", async () => {
+    await mount(
+      <TransactionEditorScreen
+        {...editorDefaults}
+        value={{ ...editorDefaults.value, currency: "USD", amount: 2000 }}
+        accountAmountRequired
+      />,
+    )
+    const field = document.querySelector("[data-e2e=transaction-account-amount-field]")!
+    expect(text(field)).not.toContain("Leave it empty")
+    expect(text(field)).toContain("Type what the account was charged in its currency.")
+    expect(field.querySelector("input")!.required).toBe(true)
+  })
+
   it("writes the date in words in a converted entry's rate hint, never as 2026-11-12", async () => {
     await mount(
       <FormatContext.Provider value={britishFormat}>

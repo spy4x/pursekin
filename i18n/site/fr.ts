@@ -1352,6 +1352,20 @@ export default {
   "FeatureRecurring.fact3":
     "Ajouter une opération récurrente demande le forfait Household ; les lire, jamais, et le serveur le vérifie",
   "FeatureRecurring.code": "Lire le code source des opérations récurrentes",
+  "FeatureAiReview.nav": "Analyse par IA",
+  "FeatureAiReview.title": "Une analyse par IA, seulement à votre demande",
+  "FeatureAiReview.lead":
+    "Appuyez sur un bouton à l’accueil et un modèle d’IA montre où file l’argent du foyer. Chaque constat affiche vos propres chiffres, avec un lien vers les opérations liées.",
+  "FeatureAiReview.fact1":
+    "Désactivée tant qu’un administrateur ou le propriétaire ne l’a pas activée pour le foyer",
+  "FeatureAiReview.fact2":
+    "Le fournisseur d’IA reçoit les noms de catégories et les totaux, jamais les descriptions, les libellés, les bénéficiaires, les noms de comptes ni les noms des membres",
+  "FeatureAiReview.fact3":
+    "Pursekin calcule tous les chiffres, et le modèle se contente de choisir quoi signaler et de le formuler",
+  "FeatureAiReview.fact4":
+    "Sur votre propre serveur, elle fonctionne avec votre clé OpenAI, DeepSeek ou Gemini, ou avec un modèle local via Ollama",
+  "FeatureAiReview.notYetCloud": "Les analyses par IA sur le cloud Pursekin et dans la démo",
+  "FeatureAiReview.code": "Lire le code source des analyses",
   "FeatureMultiCurrency.nav": "Devises",
   "FeatureMultiCurrency.title": "Plusieurs devises, un seul total",
   "FeatureMultiCurrency.lead":

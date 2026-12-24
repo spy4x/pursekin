@@ -292,6 +292,57 @@ describe("GroupCurrency offline", () => {
   })
 })
 
+describe("GroupCurrency's AI review switch", () => {
+  /** The General tab's settings for `role`, over a server whose settings carry `aiAvailable`. */
+  async function settingsHtml(aiAvailable: boolean, role = GroupRole.ADMIN) {
+    const view = {
+      settings: {
+        groupId: known.id,
+        baseCurrency: "EUR",
+        version: 1,
+        chosen: true,
+        aiReview: true,
+        updatedAt: "2026-11-06T16:02:00.000Z",
+      },
+      rates: [],
+      ratedCurrencies: ["EUR"],
+      coinPrices: [],
+      aiAvailable,
+      aiProvider: aiAvailable ? "openai" : null,
+    }
+    const household = createHouseholdSettingsStore({
+      read: () => Promise.resolve(view),
+      update: () => Promise.reject(new Error("unused")),
+    })
+    await household.open(known.id)
+    return renderToString(
+      <Router ssrPath="/">
+        <GroupCurrency groupId={known.id} group={{ ...known, role }} household={household} />
+      </Router>,
+    )
+  }
+
+  it("draws the switch after Money, as the group's settings say, on a server with a provider", async () => {
+    const html = await settingsHtml(true)
+    expect(html.indexOf(`data-e2e="group-ai-review"`)).toBeGreaterThan(
+      html.indexOf(`data-e2e="group-currency"`),
+    )
+    expect(html).toContain(`role="switch"`)
+    expect(html).toContain(`aria-checked="true"`)
+    expect(html).toContain("Reviews are written by OpenAI.")
+  })
+
+  it("draws no switch on a server with no provider", async () => {
+    expect(await settingsHtml(false)).not.toContain(`group-ai-review`)
+  })
+
+  it("gives a viewer the value and who may change it, with no switch", async () => {
+    const html = await settingsHtml(true, GroupRole.VIEWER)
+    expect(html).not.toContain(`role="switch"`)
+    expect(html).toContain(`group-ai-review-read-only`)
+  })
+})
+
 describe("transferAndRefresh", () => {
   it("reads the groups again after a transfer that worked, so the new role shows", async () => {
     let reads = 0

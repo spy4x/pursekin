@@ -10,8 +10,8 @@ import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { recurringStore } from "../state/recurring.ts"
 import { RECURRING_MESSAGES, recurringPlan, recurringRefusal } from "../state/recurring-refusal.ts"
-import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
+import { useLinkedGroup } from "./linked-group.ts"
 import { transactionAccounts, transactionCategories } from "./transaction-rows.ts"
 import { recurringScreenRows, recurringUndoText } from "./recurring-rows.ts"
 import { useUndoToast } from "./use-undo-toast.ts"
@@ -20,13 +20,15 @@ import { useUndoToast } from "./use-undo-toast.ts"
  * Wires the repeating entries page to the stores for `/recurring`: the rules of the person's
  * selected household and the dates they make next. Whoever may write notes may skip a date and
  * open a rule's editor; a viewer reads both lists. The Undo of a rule deleted in its editor shows
- * here, where the editor sends the person.
+ * here, where the editor sends the person. `?group=` opens a household other than the selected one
+ * (`useLinkedGroup`).
  */
 export function RecurringView() {
   const [, navigate] = useLocation()
   const t = useAppText()
   const store = recurringStore
-  const groupId = selectionStore.groupId.value
+  // The Clipper names its household in the link (`?group=`), which may not be the selected one.
+  const groupId = useLinkedGroup()
   const [skipping, setSkipping] = useState<string | null>(null)
   const [skipError, setSkipError] = useState<Message | null>(null)
   useEffect(() => {

@@ -125,6 +125,8 @@ interface Session {
    * runs and its socket is open.
    */
   port: CallPort
+  /** The same user's calls over HTTP alone, for {@link callQueryOverHttp}. */
+  httpPort: CallPort
   /** The timer and page events that trigger the pull while no socket is open. */
   runner: SyncRunner
   /** Whether the runner is started: it is while no socket is open. */
@@ -170,6 +172,18 @@ export async function callQuery<T>(
   options?: RetryOptions,
 ): Promise<T> {
   return await sendQuery<T>(sessionOrThrow().port, name, payload, options)
+}
+
+/**
+ * A query that never goes over the socket. When a socket drops mid-query, the composed port asks
+ * again over HTTP, so the server gets the query twice: a query that is paid for goes here.
+ */
+export async function callQueryOverHttp<T>(
+  name: string,
+  payload?: unknown,
+  options?: RetryOptions,
+): Promise<T> {
+  return await sendQuery<T>(sessionOrThrow().httpPort, name, payload, options)
 }
 
 /** Whether a call made now reaches the server as the signed-in user. */
@@ -266,6 +280,7 @@ export function startModules(userId: number, reads: ChangeReads, options: StartO
   const opened: Session = {
     userId,
     port,
+    httpPort: createAppCallPort({ userId }),
     runner,
     polling: false,
     full: true,
