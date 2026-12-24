@@ -55,6 +55,7 @@ import {
   type Draft,
   type DraftRepeat,
   type EntryQueue,
+  isRepeatingDraft,
   type QueuePorts,
   refusalOf,
 } from "../entry-queue.ts"
@@ -150,6 +151,7 @@ function listed(draft: Draft): ClipperRefusedDraft {
     amount: draft.payload.fields.amount,
     currency: draft.payload.fields.currency,
     reason: refusalOf(draft),
+    repeats: isRepeatingDraft(draft),
   }
 }
 
@@ -548,7 +550,12 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
                       onChange={(on) => {
                         setRepeat({ ...repeat, on })
                         // The repeat's own refusals no longer hold; Save checks the rest again.
-                        setErrors({ ...errors, parts: null, date: null })
+                        setErrors({
+                          ...errors,
+                          parts: null,
+                          date: null,
+                          form: errors.form === `Clipper.repeatPlanLimit` ? null : errors.form,
+                        })
                       }}
                       today={today()}
                     />
@@ -563,11 +570,14 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     }
   }
   // Outside the switch, so its live region stays mounted through every phase.
+  const pendingDrafts = drafts.filter((draft) => draft.status === `pending`)
   return (
     <>
       <ClipperSummary
-        pending={drafts.filter((draft) => draft.status === `pending`).length}
+        pending={pendingDrafts.length}
+        pendingRepeating={pendingDrafts.length > 0 && pendingDrafts.every(isRepeatingDraft)}
         refused={refused.length}
+        refusedRepeating={refused.length > 0 && refused.every(isRepeatingDraft)}
         onSeeWhy={phase.at === `loading` ? undefined : () => {
           const heading = document.getElementById(`clipper-refused`)!
           heading.focus()

@@ -4134,7 +4134,10 @@ export default {
   "Clipper.repeatMonth": "Repetir todo mês",
   "Clipper.repeatYear": "Repetir todo ano",
   "Clipper.repeatHint": "{repeat}, a partir de {date}.",
-  "Clipper.repeatPast": "Os lançamentos desde essa data também são adicionados.",
+  "Clipper.repeatPast": "{hint} Os lançamentos desde essa data também são adicionados.",
+  "Clipper.repeatPlanLimit":
+    "O grupo chegou ao limite do plano. Desative a repetição para adicionar uma vez.",
+  "Clipper.repeatingBadge": "Recorrente",
   "Clipper.repeatSplit":
     "Um lançamento recorrente não pode ser dividido. Remova a divisão ou desative a repetição.",
   "Clipper.savedTitle": "Salvo",
@@ -4154,6 +4157,11 @@ export default {
     "many": "{count} de lançamentos aguardando envio",
     "other": "{count} lançamentos aguardando envio",
   },
+  "Clipper.waitingRepeat": {
+    "one": "{count} lançamento recorrente aguardando envio",
+    "many": "{count} de lançamentos recorrentes aguardando envio",
+    "other": "{count} lançamentos recorrentes aguardando envio",
+  },
   "Clipper.refusedTitle": "Não adicionados",
   "Clipper.noMemo": "Lançamento sem observação",
   "Clipper.edit": "Editar",
@@ -4166,15 +4174,22 @@ export default {
   "Clipper.deleteDrafts": "Excluir",
   "Clipper.deleteFailed": "Não foi possível excluir. Tente de novo.",
   "Clipper.deleteTitle": "Excluir este lançamento?",
+  "Clipper.deleteRepeatTitle": "Excluir este lançamento recorrente?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Isso o exclui deste dispositivo. Ele nunca foi adicionado à sua família.",
   "Clipper.deleteEntry": "Excluir lançamento",
+  "Clipper.deleteRepeat": "Excluir lançamento recorrente",
   "Clipper.deleteCancel": "Cancelar",
   "Clipper.deleteEntryFailed": "Não foi possível excluir. Tente de novo.",
   "Clipper.notAdded": {
     "one": "{count} lançamento não foi adicionado",
     "many": "{count} de lançamentos não foram adicionados",
     "other": "{count} lançamentos não foram adicionados",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} lançamento recorrente não foi adicionado",
+    "many": "{count} de lançamentos recorrentes não foram adicionados",
+    "other": "{count} lançamentos recorrentes não foram adicionados",
   },
   "Clipper.seeWhy": "Ver por quê",
   "Clipper.unreadTitle": "Pode haver lançamentos neste dispositivo",

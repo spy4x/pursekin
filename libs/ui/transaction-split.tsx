@@ -205,7 +205,11 @@ export function SplitParts(props: {
       </p>
       {props.error && (
         // Focused after a refused save, so the reason and the split's buttons are in view.
-        <div id="transaction-parts-error" tabIndex={-1}>
+        <div
+          id="transaction-parts-error"
+          tabIndex={-1}
+          class="rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus"
+        >
           <ErrorState message={messageText(t, props.error)} />
         </div>
       )}
