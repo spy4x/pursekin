@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from "preact"
 import { useEffect, useRef } from "preact/hooks"
+import { Badge } from "@spy4x/preact-ui/badge"
 import { Button } from "@spy4x/preact-ui/button"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { ConfirmDialog } from "@spy4x/preact-ui/confirm-dialog"
@@ -187,13 +188,11 @@ export function ClipperRepeat({ value, on, onChange, today }: ClipperRepeatProps
   const t = useAppText()
   const { locale } = useFormat()
   const [first] = on ? previewDates(value, 1) : []
-  const hint = first && [
-    t.t(`Clipper.repeatHint`, {
-      repeat: repeatSentence(value, t)!,
-      date: dayLabel(first, locale),
-    }),
-    ...(first < today ? [t.t(`Clipper.repeatPast`)] : []),
-  ].join(` `)
+  const base = first && t.t(`Clipper.repeatHint`, {
+    repeat: repeatSentence(value, t)!,
+    date: dayLabel(first, locale),
+  })
+  const hint = base && (first < today ? t.t(`Clipper.repeatPast`, { hint: base }) : base)
   return (
     <div data-e2e="clipper-repeat">
       <ToggleField
@@ -295,13 +294,19 @@ export interface ClipperRefusedDraft {
   amount: number
   currency: string
   reason: Message
+  /** Whether the draft adds a repeating entry rather than one entry. */
+  repeats?: boolean
 }
 
 export interface ClipperSummaryProps {
   /** How many drafts wait to be sent. */
   pending: number
+  /** Whether every waiting draft repeats. */
+  pendingRepeating?: boolean
   /** How many refused drafts are listed below. */
   refused: number
+  /** Whether every refused draft repeats. */
+  refusedRepeating?: boolean
   /** Takes the person to that list; without it, the list is not on the screen yet. */
   onSeeWhy?: () => void
 }
@@ -311,8 +316,16 @@ export interface ClipperSummaryProps {
  * to those. Its live region is there before the first draft, because a screen reader skips a region
  * that appears with its text.
  */
-export function ClipperSummary({ pending, refused, onSeeWhy }: ClipperSummaryProps): JSX.Element {
+export function ClipperSummary({
+  pending,
+  pendingRepeating,
+  refused,
+  refusedRepeating,
+  onSeeWhy,
+}: ClipperSummaryProps): JSX.Element {
   const t = useAppText()
+  const waitingKey = pendingRepeating ? `Clipper.waitingRepeat` : `Clipper.waiting`
+  const notAddedKey = refusedRepeating ? `Clipper.notAddedRepeat` : `Clipper.notAdded`
   return (
     // Out of the layout while empty, so it takes no gap above the screen.
     <div
@@ -320,12 +333,12 @@ export function ClipperSummary({ pending, refused, onSeeWhy }: ClipperSummaryPro
       data-e2e="clipper-summary"
     >
       <div role="status" aria-live="polite" class="sr-only">
-        {pending > 0 && <p>{t.t(`Clipper.waiting`, { count: pending })}</p>}
-        {refused > 0 && <p>{t.t(`Clipper.notAdded`, { count: refused })}</p>}
+        {pending > 0 && <p>{t.t(waitingKey, { count: pending })}</p>}
+        {refused > 0 && <p>{t.t(notAddedKey, { count: refused })}</p>}
       </div>
       {pending > 0 && (
         <div data-e2e="clipper-waiting">
-          <Notice live={false}>{t.t(`Clipper.waiting`, { count: pending })}</Notice>
+          <Notice live={false}>{t.t(waitingKey, { count: pending })}</Notice>
         </div>
       )}
       {refused > 0 && (
@@ -346,7 +359,7 @@ export function ClipperSummary({ pending, refused, onSeeWhy }: ClipperSummaryPro
               )
               : undefined}
           >
-            {t.t(`Clipper.notAdded`, { count: refused })}
+            {t.t(notAddedKey, { count: refused })}
           </Notice>
         </div>
       )}
@@ -397,9 +410,18 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
         {props.refused.map((draft) => (
           <li key={draft.id} class="border-b border-subtle py-2 text-sm last:border-0">
             <div class="flex items-start justify-between gap-3">
-              <bdi id={`clipper-draft-${draft.id}`} class="min-w-0 break-words">
-                {text(draft).memo}
-              </bdi>
+              <span
+                id={`clipper-draft-${draft.id}`}
+                class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+              >
+                <bdi class="min-w-0 break-words">{text(draft).memo}</bdi>
+                {draft.repeats && (
+                  <>
+                    {` `}
+                    <Badge text={t.t(`Clipper.repeatingBadge`)} tone="neutral" variant="outline" />
+                  </>
+                )}
+              </span>
               <span class="shrink-0 tabular-nums">{text(draft).amount}</span>
             </div>
             <p class="text-muted">{messageText(t, draft.reason)}</p>
@@ -484,8 +506,8 @@ export function ClipperDeleteDialog(props: ClipperDeleteDialogProps): JSX.Elemen
   return (
     <ConfirmDialog
       tone="danger"
-      title={t.t(`Clipper.deleteTitle`)}
-      confirmLabel={t.t(`Clipper.deleteEntry`)}
+      title={t.t(props.draft.repeats ? `Clipper.deleteRepeatTitle` : `Clipper.deleteTitle`)}
+      confirmLabel={t.t(props.draft.repeats ? `Clipper.deleteRepeat` : `Clipper.deleteEntry`)}
       cancelLabel={t.t(`Clipper.deleteCancel`)}
       // The same name as Cancel, so no second, corner control with an English name is drawn.
       closeLabel={t.t(`Clipper.deleteCancel`)}

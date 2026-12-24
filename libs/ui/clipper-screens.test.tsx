@@ -8,11 +8,18 @@ import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
 import { act } from "preact/test-utils"
+import { createTranslator } from "@spy4x/platform/universal/i18n"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
+import rruleEn from "@spy4x/time/rrule-words/en"
+import appEn from "@i18n/app/en.ts"
+import appAr from "@i18n/app/ar.ts"
+import appJa from "@i18n/app/ja.ts"
+import appZhCn from "@i18n/app/zh-CN.ts"
 import { ENGLISH, englishLeft, PSEUDO } from "./i18n-testing.ts"
 import {
   ClipperConnectScreen,
   type ClipperConnectScreenProps,
+  ClipperDeleteDialog,
   ClipperDrafts,
   type ClipperDraftsProps,
   ClipperFooter,
@@ -232,6 +239,33 @@ describe("ClipperRepeat", () => {
     await act(() => button.click())
     expect(calls).toEqual([false])
   })
+
+  it("joins past-date hint sentences without a space in Japanese and Chinese, with one in English and Arabic", async () => {
+    const translator = (language: string, translation: Record<string, unknown>) =>
+      createTranslator({
+        language,
+        catalogs: [
+          { source: rruleEn },
+          { source: appEn, translation: translation as typeof appEn },
+        ],
+      })
+
+    await mount(repeat("2026-12-20"), translator("ja", appJa))
+    expect(text()).toContain("。その日以降の取引も追加されます。")
+    expect(text()).not.toContain("。 その日")
+
+    await mount(repeat("2026-12-20"), translator("zh-CN", appZhCn))
+    expect(text()).toContain("。此后至今的交易也会一并添加。")
+    expect(text()).not.toContain("。 此后")
+
+    await mount(repeat("2026-12-20"), translator("ar", appAr))
+    expect(text()?.replaceAll(/[\u2066-\u2069]/g, "")).toContain(
+      ". تُضاف أيضًا المعاملات منذ ذلك التاريخ.",
+    )
+
+    await mount(repeat("2026-12-20"), ENGLISH)
+    expect(text()).toContain(". Transactions since then are added too.")
+  })
 })
 
 describe("ClipperDrafts", () => {
@@ -268,6 +302,30 @@ describe("ClipperDrafts", () => {
     expect(heading.className).toContain("focus:ring-2")
     expect(heading.className).toContain("focus:ring-focus")
   })
+
+  it("badges repeating drafts and names the badge in Edit and Delete descriptions", async () => {
+    await mount(drafts({
+      refused: [
+        { ...refused[0], id: "single", memo: "Coffee", repeats: false },
+        { ...refused[0], id: "repeat", memo: "", repeats: true },
+      ],
+      onEdit: () => {},
+    }))
+
+    const rows = document.querySelectorAll(`[data-e2e="clipper-refused"] li`)
+    expect(rows[0].textContent).not.toContain("Repeating")
+    expect(rows[1].textContent).toContain("Entry without a note")
+    expect(rows[1].textContent).toContain("Repeating")
+
+    const editDesc = document.getElementById(
+      rows[1].querySelector(`[data-e2e="clipper-draft-edit"]`)!.getAttribute("aria-describedby")!,
+    )?.textContent
+    const deleteDesc = document.getElementById(
+      rows[1].querySelector(`[data-e2e="clipper-draft-delete"]`)!.getAttribute("aria-describedby")!,
+    )?.textContent
+    expect(editDesc).toContain("Repeating")
+    expect(deleteDesc).toContain("Repeating")
+  })
 })
 
 describe("ClipperKeptScreen", () => {
@@ -277,6 +335,42 @@ describe("ClipperKeptScreen", () => {
     const text = find(`[data-e2e="clipper-kept"]`).textContent ?? ""
     expect(text).toContain("server")
     expect(text).not.toContain("connection")
+  })
+})
+
+describe("ClipperDeleteDialog", () => {
+  const base = {
+    id: "a",
+    memo: "Music",
+    amount: 999,
+    currency: "USD",
+    reason: "Code.internal" as const,
+  }
+
+  it("names a repeating draft as a repeating transaction and a single draft as an entry", async () => {
+    await mount(
+      <ClipperDeleteDialog
+        draft={{ ...base, repeats: true }}
+        error={null}
+        onDelete={() => {}}
+        onCancel={() => {}}
+      />,
+    )
+    const repeatDialog = find(`[data-e2e="clipper-delete"]`).textContent
+    expect(repeatDialog).toContain("Delete this repeating transaction?")
+    expect(repeatDialog).toContain("Delete repeating transaction")
+
+    await mount(
+      <ClipperDeleteDialog
+        draft={{ ...base, repeats: false }}
+        error={null}
+        onDelete={() => {}}
+        onCancel={() => {}}
+      />,
+    )
+    const singleDialog = find(`[data-e2e="clipper-delete"]`).textContent
+    expect(singleDialog).toContain("Delete this entry?")
+    expect(singleDialog).toContain("Delete entry")
   })
 })
 
@@ -302,6 +396,36 @@ describe("ClipperSummary", () => {
     const seeWhy = find(`[data-e2e="clipper-see-why"]`)
     expect(find(`[data-e2e="clipper-not-added"]`).contains(seeWhy)).toBe(true)
     expect(find(`[aria-live="polite"]`).contains(seeWhy)).toBe(false)
+  })
+
+  it("calls drafts repeating transactions only when all drafts in that group repeat", async () => {
+    await mount(
+      <ClipperSummary
+        pending={1}
+        refused={2}
+        pendingRepeating
+        refusedRepeating
+        onSeeWhy={() => {}}
+      />,
+    )
+    expect(find(`[data-e2e="clipper-waiting"]`).textContent)
+      .toContain("1 repeating transaction waiting to be sent")
+    expect(find(`[data-e2e="clipper-not-added"]`).textContent)
+      .toContain("2 repeating transactions weren't added")
+
+    await mount(
+      <ClipperSummary
+        pending={2}
+        refused={2}
+        pendingRepeating={false}
+        refusedRepeating={false}
+        onSeeWhy={() => {}}
+      />,
+    )
+    expect(find(`[data-e2e="clipper-waiting"]`).textContent)
+      .toContain("2 entries waiting to be sent")
+    expect(find(`[data-e2e="clipper-not-added"]`).textContent)
+      .toContain("2 entries weren't added")
   })
 })
 
