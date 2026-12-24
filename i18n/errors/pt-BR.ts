@@ -301,7 +301,8 @@ export default {
     "Uma despesa precisa de uma categoria de despesas. Escolha outra.",
   "Reason.NO_RATE":
     "Ainda não há taxa de câmbio para esta data. Informe também o valor na moeda da conta.",
-  "Reason.CURRENCY_LOCKED": "Esta conta já tem lançamentos, então a moeda dela não pode mudar.",
+  "Reason.CURRENCY_LOCKED":
+    "Lançamentos ou lançamentos recorrentes já usam esta conta, então a moeda dela não pode mudar.",
   "Reason.KIND_LOCKED":
     "Lançamentos ou lançamentos recorrentes já usam esta categoria, então ela não pode trocar entre despesas e receitas.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":

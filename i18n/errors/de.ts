@@ -318,7 +318,7 @@ export default {
   "Reason.NO_RATE":
     "Für dieses Datum gibt es noch keinen Wechselkurs. Gib den Betrag auch in der Währung des Kontos ein.",
   "Reason.CURRENCY_LOCKED":
-    "Dieses Konto hat schon Buchungen, deshalb lässt sich seine Währung nicht mehr ändern.",
+    "Buchungen oder wiederkehrende Buchungen nutzen dieses Konto schon, deshalb lässt sich seine Währung nicht mehr ändern.",
   "Reason.KIND_LOCKED":
     "Buchungen oder wiederkehrende Buchungen nutzen diese Kategorie schon, deshalb kann sie nicht zwischen Ausgaben und Einnahmen wechseln.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":
