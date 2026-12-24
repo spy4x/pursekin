@@ -146,7 +146,7 @@ Deno.test(`capture returns output a group wrote after its shell exited`, async (
 
 Deno.test(`capture ends a run whose signal was already aborted at once`, async () => {
   const started = performance.now()
-  // No shell: a SIGINT that reaches `sh -c` as it turns into its command is sometimes lost.
+  // No shell: a SIGINT that reaches `sh -c` as it starts its command is sometimes lost.
   const { success } = await capture([`600`], {
     command: `sleep`,
     deadlineMs: 60_000,
@@ -303,3 +303,73 @@ const forwards = (name: `SIGHUP` | `SIGTERM`, code: number) => async () => {
 
 Deno.test(`capture forwards a SIGHUP to its group and exits 129`, forwards(`SIGHUP`, 129))
 Deno.test(`capture forwards a SIGTERM to its group and exits 143`, forwards(`SIGTERM`, 143))
+
+Deno.test(`capture stops both the shell and its child when aborted`, async () => {
+  const dir = await Deno.makeTempDir()
+  const readPid = async (file: string) =>
+    Number(
+      new TextDecoder().decode(
+        (await new Deno.Command(`sh`, { args: [`-c`, `cat ${file} 2>/dev/null`], cwd: dir })
+          .output()).stdout,
+      ),
+    )
+  const alive = (pid: number) => {
+    try {
+      Deno.kill(pid, `SIGCONT`)
+      return true
+    } catch {
+      return false
+    }
+  }
+  const abort = new AbortController()
+  const run = capture(
+    [
+      `-c`,
+      `echo $$ > parent.tmp && mv parent.tmp parent; ` +
+        `sh -c 'echo $$ > child.tmp && mv child.tmp child; exec sleep 600'; :`,
+    ],
+    {
+      command: `sh`,
+      cwd: dir,
+      signal: abort.signal,
+      deadlineMs: 60_000,
+      interruptGraceMs: 25_000,
+    },
+  )
+  let parentPid = 0
+  let childPid = 0
+  try {
+    const giveUp = performance.now() + 60_000
+    while ((parentPid <= 1 || childPid <= 1) && performance.now() < giveUp) {
+      await delay(100)
+      if (parentPid <= 1) parentPid = await readPid(`parent`)
+      if (childPid <= 1) childPid = await readPid(`child`)
+    }
+    if (parentPid <= 1 || childPid <= 1) {
+      abort.abort()
+      await run
+      throw new Error(`The shell and child did not write their PIDs within 60 s`)
+    }
+    expect(childPid).not.toBe(parentPid)
+    expect(alive(parentPid)).toBe(true)
+    expect(alive(childPid)).toBe(true)
+    const stoppedAt = performance.now()
+    abort.abort()
+    const { success } = await run
+    expect(success).toBe(false)
+    expect(performance.now() - stoppedAt).toBeLessThan(20_000)
+    // A killed process stays visible until its parent reaps it, so give that a few seconds.
+    const waitUntil = performance.now() + 5_000
+    while ((alive(parentPid) || alive(childPid)) && performance.now() < waitUntil) await delay(100)
+    expect(alive(parentPid)).toBe(false)
+    expect(alive(childPid)).toBe(false)
+  } finally {
+    try {
+      if (childPid > 1) Deno.kill(childPid, `SIGKILL`)
+    } catch { /* Already gone. */ }
+    try {
+      if (parentPid > 1) Deno.kill(parentPid, `SIGKILL`)
+    } catch { /* Already gone. */ }
+    await Deno.remove(dir, { recursive: true })
+  }
+})
