@@ -315,6 +315,51 @@ function Editor(props: Shown): JSX.Element {
     })
     : t.t(`TransactionEditor.accountAmountHint`, { date: dayLabel(value.date, locale) })
 
+  const cancelClass = props.stickyFooter
+    ? `min-h-11 shrink-0`
+    : `min-h-11 w-full sm:min-h-9 sm:w-auto`
+  const saveClass = props.stickyFooter
+    ? `min-h-11 flex-1 min-w-0`
+    : `min-h-11 w-full sm:min-h-9 sm:w-auto`
+  const actions = (
+    <div
+      class={props.stickyFooter ? `flex flex-row gap-2` : `flex flex-col-reverse gap-2 sm:flex-row`}
+    >
+      {props.onCancel
+        ? (
+          <Button
+            type="button"
+            onClick={props.onCancel}
+            variant="ghost"
+            class={cancelClass}
+            data-e2e="transaction-cancel"
+          >
+            {t.t(`TransactionEditor.cancel`)}
+          </Button>
+        )
+        : (
+          <Button
+            href={props.back.href}
+            navigate={navigate}
+            variant="ghost"
+            class={cancelClass}
+            data-e2e="transaction-cancel"
+          >
+            {t.t(`TransactionEditor.cancel`)}
+          </Button>
+        )}
+      <Button
+        type="submit"
+        class={saveClass}
+        data-e2e="transaction-save"
+        disabled={split.invalid}
+        busy={saving}
+        busyLabel={transaction ? t.t(`TransactionEditor.saving`) : t.t(`TransactionEditor.adding`)}
+      >
+        {transaction ? t.t(`TransactionEditor.save`) : t.t(`Transactions.add`)}
+      </Button>
+    </div>
+  )
   const showFooter = transaction === null || props.dirty
   const menu = transaction && (props.onDelete || props.repeatHref) && (
     <>
@@ -613,29 +658,7 @@ function Editor(props: Shown): JSX.Element {
           {showFooter && (props.stickyFooter
             ? (
               <div class="sticky bottom-0 z-10 -mx-4 border-t border-subtle bg-canvas px-4 py-2">
-                <div class="flex flex-row gap-2">
-                  <Button
-                    type="button"
-                    onClick={props.onCancel}
-                    variant="ghost"
-                    class="min-h-11 shrink-0"
-                    data-e2e="transaction-cancel"
-                  >
-                    {t.t(`TransactionEditor.cancel`)}
-                  </Button>
-                  <Button
-                    type="submit"
-                    class="min-h-11 flex-1 min-w-0"
-                    data-e2e="transaction-save"
-                    disabled={split.invalid}
-                    busy={saving}
-                    busyLabel={transaction
-                      ? t.t(`TransactionEditor.saving`)
-                      : t.t(`TransactionEditor.adding`)}
-                  >
-                    {transaction ? t.t(`TransactionEditor.save`) : t.t(`Transactions.add`)}
-                  </Button>
-                </div>
+                {actions}
               </div>
             )
             : (
@@ -651,43 +674,7 @@ function Editor(props: Shown): JSX.Element {
                     />
                   </p>
                 )}
-                <div class="flex flex-col-reverse gap-2 sm:flex-row">
-                  {props.onCancel
-                    ? (
-                      <Button
-                        type="button"
-                        onClick={props.onCancel}
-                        variant="ghost"
-                        class="min-h-11 w-full sm:min-h-9 sm:w-auto"
-                        data-e2e="transaction-cancel"
-                      >
-                        {t.t(`TransactionEditor.cancel`)}
-                      </Button>
-                    )
-                    : (
-                      <Button
-                        href={props.back.href}
-                        navigate={navigate}
-                        variant="ghost"
-                        class="min-h-11 w-full sm:min-h-9 sm:w-auto"
-                        data-e2e="transaction-cancel"
-                      >
-                        {t.t(`TransactionEditor.cancel`)}
-                      </Button>
-                    )}
-                  <Button
-                    type="submit"
-                    class="min-h-11 w-full sm:min-h-9 sm:w-auto"
-                    data-e2e="transaction-save"
-                    disabled={split.invalid}
-                    busy={saving}
-                    busyLabel={transaction
-                      ? t.t(`TransactionEditor.saving`)
-                      : t.t(`TransactionEditor.adding`)}
-                  >
-                    {transaction ? t.t(`TransactionEditor.save`) : t.t(`Transactions.add`)}
-                  </Button>
-                </div>
+                {actions}
               </div>
             ))}
         </Stack>
