@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-22`,
+  updated: `2026-12-24`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -50,7 +50,7 @@ const SUMMARY = [
     `#protection`,
   ],
   [
-    `You can download or delete your data at any time; a deleted household can be restored for 30 days and is gone from the backups about seven months after you delete it.`,
+    `You can download or delete your data at any time; a deleted household can be restored for 30 days and is gone from the backups about eight months after you delete it.`,
     `#retention`,
   ],
 ] as const
@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="22 December 2026"
+      updated="24 December 2026"
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -93,9 +93,10 @@ export default define.page(function Privacy({ state }) {
       </p>
       <p>
         Your household's data is stored in Singapore, on a server NeatSoft runs itself, so no
-        hosting company holds it. Its encrypted backups are kept on NeatSoft's own machines in
-        Singapore and Vietnam. Once Pursekin has more paying households, it moves to a dedicated
-        server at Hetzner in the European Union, and this page changes before it does.
+        hosting company holds the live data. Its backups are encrypted before they leave that server
+        and kept on NeatSoft's own machines and with a cloud storage provider, which cannot read
+        them. Once Pursekin has more paying households, it moves to a dedicated server at Hetzner in
+        the European Union, and this page changes before it does.
       </p>
       <p>
         If you live in the European Union, this means your data leaves it: the EU has not recognised
@@ -272,6 +273,10 @@ export default define.page(function Privacy({ state }) {
           Bank's rates, and a rate provider for the currencies the bank does not cover. They receive
           currency codes and dates, never amounts.
         </li>
+        <li>
+          <strong>A cloud storage provider</strong>: keeps a copy of the backups, encrypted before
+          they arrive, so it cannot read them.
+        </li>
         {state.analytics && (
           <li>
             <strong>Umami</strong>, on my own server: counts visits to this website, not to the app.
@@ -388,8 +393,7 @@ export default define.page(function Privacy({ state }) {
           those 7 days brings it back.
         </li>
         <li>
-          Backups are kept for six months, so data you deleted is gone from them about seven months
-          after the delete: 30 days to restore, then six months of backups.
+          Data you deleted is gone from the backups about eight months after the delete.
         </li>
         <li>
           A household's activity log is kept for a year, and outlives a deleted household.
@@ -476,8 +480,8 @@ export default define.page(function Privacy({ state }) {
         ? (
           <>
             <p>
-              This website counts visits with Umami, which I host myself, so the numbers reach no
-              other company. It sets no cookies and stores nothing that names you: no IP address, no
+              This website counts visits with Umami, which I host myself, and I share the numbers
+              with no one. It sets no cookies and stores nothing that names you: no IP address, no
               email address, and nothing that follows you to other sites.
             </p>
             <p>
@@ -508,6 +512,10 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>9 December 2026: how to ask for your account's deletion without the app.</li>
         <li>22 December 2026: what the AI review sends, to whom, and what is kept.</li>
+        <li>
+          24 December 2026: an encrypted copy of the backups with a cloud storage provider, and when
+          deleted data leaves the backups.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

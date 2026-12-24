@@ -1155,7 +1155,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-22T00:00:00.000Z",
+      "/privacy": "2026-12-24T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
   })
@@ -1288,17 +1288,20 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
-  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about seven months after the delete", async () => {
+  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about eight months after the delete", async () => {
     const { html } = await page("/privacy")
     const summary = html.slice(html.indexOf(`data-e2e="tldr-box"`), html.indexOf(`</section>`))
 
     expect(html).not.toContain(`leaves the live database at once`)
     expect(html).toContain(`stays restorable for 30 days and is then removed for good`)
     expect(html).toContain(`deleted for good 7 days later`)
-    expect(html).toContain(`gone from them about seven months after the delete`)
+    expect(html).toContain(
+      `Data you deleted is gone from the backups about eight months after the delete.`,
+    )
+    expect(html).not.toContain(`seven months`)
     expect(html).toContain(`activity log is kept for a year, and outlives a deleted household`)
     expect(summary).toContain(
-      `can be restored for 30 days and is gone from the backups about seven months`,
+      `can be restored for 30 days and is gone from the backups about eight months`,
     )
   })
 
@@ -1366,7 +1369,20 @@ describe("the public website", () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(`stored in Singapore, on a server NeatSoft runs itself`)
-    expect(html).toContain(`NeatSoft&#39;s own machines in Singapore and Vietnam`)
+    expect(html).toContain(`so no hosting company holds the live data.`)
+    expect(html).toContain(
+      `Its backups are encrypted before they leave that server and kept on NeatSoft&#39;s own ` +
+        `machines and with a cloud storage provider, which cannot read them.`,
+    )
+    expect(html).toContain(
+      `<strong>A cloud storage provider</strong>: keeps a copy of the backups, encrypted before ` +
+        `they arrive, so it cannot read them.`,
+    )
+    expect(html).toContain(
+      `24 December 2026: an encrypted copy of the backups with a cloud storage provider, and when ` +
+        `deleted data leaves the backups.`,
+    )
+    expect(html).not.toContain(`Vietnam`)
     expect(html).toContain(`the EU has not recognised Singapore`)
     expect(html).toContain(`a contact that EU residents and regulators can write to`)
     expect(html).toContain(`>the GitHub issue about it</a> or write to`)
@@ -1617,7 +1633,9 @@ describe("the public website", () => {
     const { html } = await page("/privacy", withAnalytics)
 
     expect(html).toContain(`<h2 id="website">This website and its statistics</h2>`)
-    expect(html).toContain("counts visits with Umami, which I host myself")
+    expect(html).toContain(
+      "counts visits with Umami, which I host myself, and I share the numbers with no one.",
+    )
     expect(html).toContain("It sets no cookies")
     expect(html).toContain("If your browser sends Do Not Track, nothing is counted.")
     expect(html).not.toContain("There are no advertising cookies, no analytics")
