@@ -180,7 +180,14 @@ export const GROUPS: TestGroup[] = [
       `infra/scripts/heavy.test.ts`,
       `infra/scripts/compose-ask.test.ts`,
       `infra/scripts/test-capture.test.ts`,
+      `infra/scripts/browser-plan.test.ts`,
     ],
+  },
+  // Plans the GitHub browser jobs in a git repository of its own in a temp folder, and runs the
+  // script of the workflow's required check.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=bash,git`],
+    paths: [`infra/scripts/browser-plan.test.ts`, `tests/github-browser-workflow.test.ts`],
   },
   // Runs `sleep` as a command that misses its deadline.
   {
@@ -228,10 +235,14 @@ export const GROUPS: TestGroup[] = [
   },
   {
     flags: [
-      `--allow-read=.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/e2e-full.yml,.woodpecker/wip.yml,.woodpecker/release.yml,.woodpecker/deploy.yml.example,.woodpecker/deploy.yml,e2e,docs/browser-tests.md,docs/woodpecker-ci-setup.md,deno.jsonc`,
+      `--allow-read=.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/e2e-full.yml,.woodpecker/wip.yml,.woodpecker/release.yml,.woodpecker/deploy.yml.example,.woodpecker/deploy.yml,.github/workflows/browser.yml,e2e,docs/browser-tests.md,docs/woodpecker-ci-setup.md,deno.jsonc`,
     ],
     // ci-notes-off is Pursekin's: it holds the notes-off spec in the pull-request check.
-    paths: [`tests/ci-browser-tests.test.ts`, `tests/ci-notes-off.test.ts`],
+    paths: [
+      `tests/ci-browser-tests.test.ts`,
+      `tests/ci-browser-paths.test.ts`,
+      `tests/ci-notes-off.test.ts`,
+    ],
   },
   { flags: [], paths: [`tests/ci-stage-install.test.ts`] },
   // Reads every file git tracks (docs/ids.md), which `git ls-files` lists.

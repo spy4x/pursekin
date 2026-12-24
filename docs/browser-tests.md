@@ -95,7 +95,8 @@ A run that needs both makes two passes: the dev server first, then the built SPA
 
 A merge needs the pull-request check, so that check runs a smoke set, unless the pull request
 changes only Markdown outside the product. The whole suite runs nightly on `main`. Every step of the
-pipeline is in [the CI guide](woodpecker-ci-setup.md).
+pipeline is in [the CI guide](woodpecker-ci-setup.md). In Pursekin's own repository, a pull request's
+`browser` and `e2e-smoke` run [on GitHub](woodpecker-ci-setup.md#the-browser-steps-on-github).
 
 | When                    | Step         | Specs                                                    |
 | ----------------------- | ------------ | -------------------------------------------------------- |

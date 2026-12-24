@@ -285,6 +285,24 @@ branch runs the deploy. A failed deploy turns that push pipeline red; fix it bef
    `ci/woodpecker/pr/ci` and `ci/woodpecker/pr/ci-browser` (`gh pr checks <number>`).
 5. In the forge's branch protection of `main`, require both statuses.
 
+## The browser steps on GitHub
+
+For a pull request of `spy4x/pursekin`, `browser` and `e2e-smoke` run in GitHub Actions
+(`.github/workflows/browser.yml`), free for a public repository, instead of Woodpecker: the pull
+request conditions of those two steps in `ci-browser.yml` carry `CI_REPO != "spy4x/pursekin"`.
+`lighthouse`, tags and the nightly run stay on Woodpecker, and `ci/woodpecker/pr/ci-browser` still
+reports.
+
+The GitHub jobs `browser-pages` and `e2e-smoke` run the same commands in the same images, and
+`tests/github-browser-workflow.test.ts` fails when they drift. `infra/scripts/browser-plan.ts`
+skips a job when every changed file is excluded by its step's `path` list in `ci-browser.yml`; a
+change to the workflow or the planner runs both. The job `browser` fails unless each one passed or
+was not needed: require it in branch protection beside the two Woodpecker statuses. The workflow
+runs on a `[WIP]` pull request too.
+
+Another repository built from this one keeps these steps on Woodpecker. What it does with the
+workflow: [Products built on Seed](products.md#the-github-browser-workflow).
+
 ## Releases
 
 `.woodpecker/release.yml` waits for `ci.yml` and `ci-browser.yml` and runs when a tag `v<digit>*` is pushed. Setup:

@@ -8,7 +8,7 @@
 import { expect } from "@std/expect"
 import { fromFileUrl } from "@std/path"
 import { parse } from "@std/yaml"
-import { blockingSteps, type Step } from "./ci-browser-tests.test.ts"
+import { blockingSteps, type Step } from "./woodpecker-when.ts"
 
 const ROOT = new URL("../", import.meta.url)
 const NOTES_OFF =
@@ -23,6 +23,15 @@ Deno.test("a pull request and a tag run the notes-off spec on a notes-off stack 
   const ci = await workflow()
   expect(blockingSteps(ci, NOTES_OFF, `pull_request`, `main`)).toEqual([`e2e-smoke`])
   expect(blockingSteps(ci, NOTES_OFF, `tag`, `main`)).toEqual([`e2e-smoke`])
+})
+
+Deno.test("Pursekin's own pull requests run the notes-off spec on GitHub, in a job the browser check needs", async () => {
+  // Woodpecker skips e2e-smoke there (tests/ci-browser-paths.test.ts).
+  const { jobs } = parse(
+    await Deno.readTextFile(fromFileUrl(new URL(`.github/workflows/browser.yml`, ROOT))),
+  ) as { jobs: Record<string, { needs?: string | string[]; steps: { run?: string }[] }> }
+  expect(jobs[`e2e-smoke`].steps.map(({ run }) => run?.trim())).toContain(NOTES_OFF)
+  expect(jobs.browser.needs).toContain(`e2e-smoke`)
 })
 
 Deno.test("the notes-off spec CI names is a file in e2e/", async () => {
