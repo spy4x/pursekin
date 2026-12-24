@@ -371,6 +371,8 @@ export function createFakeBilling(
         },
       }
     },
+    // Pursekin sells no one-time product, so Stripe's adapter refuses every one, without a request.
+    createPurchaseCheckout: stripe.createPurchaseCheckout,
     // Seed calls neither yet. They are here because `BillingSetup.provider` promises every call.
     readFirstPayment: () => Promise.resolve({ ok: true, value: null }),
     creditBalance: (request) =>

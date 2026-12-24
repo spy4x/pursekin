@@ -170,6 +170,8 @@ export function ClipperConnectScreen(props: ClipperConnectScreenProps): JSX.Elem
 }
 
 export interface ClipperProblemScreenProps {
+  /** Heading for the problem; defaults to `Clipper.problemTitle`. */
+  title?: Message
   /** Why the stored connection did not work. */
   message: Message
   /** Shown when trying again may help: the server was unreachable, not a refusal. */
@@ -185,7 +187,7 @@ export function ClipperProblemScreen(props: ClipperProblemScreenProps): JSX.Elem
   return (
     <div ref={screenRef} tabIndex={-1} class="outline-hidden">
       <Stack gap="lg">
-        <PageHeader title={t.t(`Clipper.problemTitle`)} />
+        <PageHeader title={messageText(t, props.title ?? null) ?? t.t(`Clipper.problemTitle`)} />
         <div data-e2e="clipper-problem">
           <Notice tone="danger" urgent>{messageText(t, props.message)}</Notice>
         </div>
@@ -317,8 +319,10 @@ export function ClipperFooter(
   )
 }
 
-/** The draft was saved without a connection: it is on this device and goes out later. */
-export function ClipperKeptScreen(props: { footer: ComponentChildren }): JSX.Element {
+/** The draft was saved on this device: it goes out later, either when online or on next open. */
+export function ClipperKeptScreen(
+  props: { footer: ComponentChildren; reason?: `offline` | `server` },
+): JSX.Element {
   const t = useAppText()
   const screenRef = useScreenFocus()
   return (
@@ -326,7 +330,9 @@ export function ClipperKeptScreen(props: { footer: ComponentChildren }): JSX.Ele
       <Stack gap="lg">
         <PageHeader title={t.t(`Clipper.keptTitle`)} />
         <div data-e2e="clipper-kept">
-          <Notice live>{t.t(`Clipper.kept`)}</Notice>
+          {props.reason === `server`
+            ? <Notice tone="warning" urgent>{t.t(`Clipper.keptServer`)}</Notice>
+            : <Notice live>{t.t(`Clipper.kept`)}</Notice>}
         </div>
         {props.footer}
       </Stack>
@@ -372,36 +378,44 @@ export function ClipperSummary({
   onSeeWhy,
 }: ClipperSummaryProps): JSX.Element {
   const t = useAppText()
+  const waitingKey = pendingRepeating ? `Clipper.waitingRepeat` : `Clipper.waiting`
+  const notAddedKey = refusedRepeating ? `Clipper.notAddedRepeat` : `Clipper.notAdded`
   return (
     // Out of the layout while empty, so it takes no gap above the screen.
     <div
       class={pending || refused ? `mb-4 flex flex-col gap-2` : `sr-only`}
       data-e2e="clipper-summary"
     >
-      <div aria-live="polite" class="flex flex-col gap-2">
-        {pending > 0 && (
-          <div data-e2e="clipper-waiting">
-            <Notice live={false}>
-              {t.t(pendingRepeating ? `Clipper.waitingRepeat` : `Clipper.waiting`, {
-                count: pending,
-              })}
-            </Notice>
-          </div>
-        )}
-        {refused > 0 && (
-          <div data-e2e="clipper-not-added">
-            <Notice tone="danger" live={false}>
-              {t.t(refusedRepeating ? `Clipper.notAddedRepeat` : `Clipper.notAdded`, {
-                count: refused,
-              })}
-            </Notice>
-          </div>
-        )}
+      <div role="status" aria-live="polite" class="sr-only">
+        {pending > 0 && <p>{t.t(waitingKey, { count: pending })}</p>}
+        {refused > 0 && <p>{t.t(notAddedKey, { count: refused })}</p>}
       </div>
-      {refused > 0 && onSeeWhy && (
-        <Button variant="ghost" class={ACTION} onClick={onSeeWhy} data-e2e="clipper-see-why">
-          {t.t(`Clipper.seeWhy`)}
-        </Button>
+      {pending > 0 && (
+        <div data-e2e="clipper-waiting">
+          <Notice live={false}>{t.t(waitingKey, { count: pending })}</Notice>
+        </div>
+      )}
+      {refused > 0 && (
+        <div data-e2e="clipper-not-added">
+          <Notice
+            tone="danger"
+            live={false}
+            action={onSeeWhy
+              ? (
+                <Button
+                  variant="outline"
+                  class="min-h-11"
+                  onClick={onSeeWhy}
+                  data-e2e="clipper-see-why"
+                >
+                  {t.t(`Clipper.seeWhy`)}
+                </Button>
+              )
+              : undefined}
+          >
+            {t.t(notAddedKey, { count: refused })}
+          </Notice>
+        </div>
       )}
     </div>
   )
@@ -439,7 +453,11 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
       class="border-t border-subtle pt-4"
       data-e2e="clipper-refused"
     >
-      <h2 id="clipper-refused" tabIndex={-1} class="text-sm font-semibold">
+      <h2
+        id="clipper-refused"
+        tabIndex={-1}
+        class="w-fit rounded-sm scroll-mt-4 text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-focus"
+      >
         {t.t(`Clipper.refusedTitle`)}
       </h2>
       <ul>
@@ -490,6 +508,38 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
         ))}
       </ul>
     </section>
+  )
+}
+
+export interface ClipperReplaceDialogProps {
+  /** The refused draft the person asked to open while the form has edits. */
+  draft: ClipperRefusedDraft
+  onReplace: () => void
+  onCancel: () => void
+}
+
+/** Asks before opening a refused draft replaces what the person entered in the form. */
+export function ClipperReplaceDialog(props: ClipperReplaceDialogProps): JSX.Element {
+  const t = useAppText()
+  const text = useDraftText()
+  const { memo, amount } = text(props.draft)
+  return (
+    <ConfirmDialog
+      tone="danger"
+      title={t.t(`Clipper.replaceTitle`)}
+      confirmLabel={t.t(`Clipper.replaceConfirm`)}
+      cancelLabel={t.t(`Clipper.replaceCancel`)}
+      closeLabel={t.t(`Clipper.replaceCancel`)}
+      onConfirm={props.onReplace}
+      onCancel={props.onCancel}
+      dataE2E="clipper-replace"
+      confirmDataE2E="clipper-replace-confirm"
+      cancelDataE2E="clipper-replace-cancel"
+    >
+      <p class="text-sm text-muted break-words">
+        {t.t(`Clipper.replaceBody`, { memo: isolate(memo), amount })}
+      </p>
+    </ConfirmDialog>
   )
 }
 

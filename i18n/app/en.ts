@@ -3845,6 +3845,11 @@ export default {
     "No connection, so the form starts blank. What you save is kept on this device and sent later.",
   "Clipper.keptTitle": "Kept on this device",
   "Clipper.kept": "It will be sent the next time you open the Clipper with a connection.",
+  "Clipper.keptServer":
+    "The server couldn't add it just now. It will be tried again the next time you open the Clipper.",
+  "Clipper.storageTitle": "Can't read saved settings",
+  "Clipper.storageFailed":
+    "The Clipper couldn't read its saved settings on this device. Try again. If this keeps happening, restart your browser.",
   "Clipper.notSaved": "This entry couldn't be saved on this device. Try again.",
   "Clipper.waiting": {
     "one": "{count} entry waiting to be sent",
@@ -3858,6 +3863,11 @@ export default {
   "Clipper.noMemo": "Entry without a note",
   "Clipper.edit": "Edit",
   "Clipper.delete": "Delete",
+  "Clipper.replaceTitle": "Replace what you entered?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Opening this entry replaces what you entered in the form.",
+  "Clipper.replaceConfirm": "Replace form",
+  "Clipper.replaceCancel": "Cancel",
   "Clipper.leaveTitle": "Entries are still on this device",
   "Clipper.leaveBody":
     "They aren't in your household yet. If you keep them, connect to the same household again to send them.",

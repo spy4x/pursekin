@@ -47,7 +47,7 @@ export type Draft = OutboxEntry<DraftPayload, Server>
 export type SaveOutcome =
   | { kind: `sent` }
   /** On this device; it goes out later. */
-  | { kind: `kept` }
+  | { kind: `kept`; reason: `offline` | `server` }
   /** On this device, but the connection was refused: it waits until that is fixed. */
   | { kind: `blocked`; message: Message }
   | { kind: `refused`; message: Message }
@@ -144,6 +144,7 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
   const lock = ports.lock ?? createWebLock(ports.locks ?? navigator.locks, name)
   let destroyed = false
   let blocked: Message | null = null
+  let keptReason: `offline` | `server` = `offline`
 
   // A deleted queue is neither read nor written again, which would create it anew.
   const gone = () => Promise.reject(new Error(`The queue was deleted`))
@@ -169,11 +170,17 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
           ? api.addRule(entityId, fields, key)
           : api.addEntry(entityId, fields, key))
         blocked = null
+        keptReason = `offline`
       } catch (error) {
         if (!(error instanceof ApiFailure)) throw error
         // Only an earlier send of this draft can hold its id, so the household has it.
         if (error.reason === `ID_ALREADY_EXISTS`) return
-        blocked = CONNECTION_REFUSALS.includes(error.reason) ? refusal(error) : null
+        if (CONNECTION_REFUSALS.includes(error.reason)) {
+          blocked = refusal(error)
+        } else {
+          blocked = null
+          keptReason = error.answer ? `server` : `offline`
+        }
         throw error
       }
     },
@@ -200,6 +207,7 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
       // Another Clipper corrected or deleted it, so what this form holds is stale.
       if (reopened && !refused) return { kind: `refused`, message: `Reason.ID_ALREADY_EXISTS` }
       blocked = null
+      keptReason = `offline`
       const outcome = await outbox.submit(
         refused
           ? { kind: `update`, entityId: id, payload, version: 1 }
@@ -216,7 +224,7 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
         return { kind: `refused`, message: refusalOf(draft) }
       }
       if (outcome.kind === `sent`) return { kind: `sent` }
-      return blocked ? { kind: `blocked`, message: blocked } : { kind: `kept` }
+      return blocked ? { kind: `blocked`, message: blocked } : { kind: `kept`, reason: keptReason }
     },
 
     /** Deletes a refused draft. */

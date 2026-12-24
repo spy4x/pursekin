@@ -4100,4 +4100,14 @@ export default {
   "Clipper.unreadTitle": "Auf diesem Gerät liegen vielleicht noch Buchungen",
   "Clipper.unreadBody":
     "Sie konnten nicht gelesen werden. Behalte sie auf diesem Gerät oder lösche sie.",
+  "Clipper.replaceTitle": "Deine Eingaben ersetzen?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Wenn du diese Buchung öffnest, werden deine Eingaben im Formular ersetzt.",
+  "Clipper.replaceConfirm": "Formular ersetzen",
+  "Clipper.replaceCancel": "Abbrechen",
+  "Clipper.keptServer":
+    "Der Server konnte sie gerade nicht hinzufügen. Sie wird beim nächsten Öffnen des Clippers erneut versucht.",
+  "Clipper.storageTitle": "Gespeicherte Einstellungen nicht lesbar",
+  "Clipper.storageFailed":
+    "Der Clipper konnte seine gespeicherten Einstellungen auf diesem Gerät nicht lesen. Versuch es noch einmal. Wenn das Problem bleibt, starte deinen Browser neu.",
 } satisfies Catalog

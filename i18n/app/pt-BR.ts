@@ -4201,4 +4201,14 @@ export default {
   "Clipper.seeWhy": "Ver por quê",
   "Clipper.unreadTitle": "Pode haver lançamentos neste dispositivo",
   "Clipper.unreadBody": "Não foi possível lê-los. Mantenha-os neste dispositivo ou exclua-os.",
+  "Clipper.replaceTitle": "Substituir o que você preencheu?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Abrir este lançamento substitui o que você preencheu no formulário.",
+  "Clipper.replaceConfirm": "Substituir formulário",
+  "Clipper.replaceCancel": "Cancelar",
+  "Clipper.keptServer":
+    "O servidor não conseguiu adicioná-lo agora. Ele será tentado de novo na próxima vez que você abrir o Clipper.",
+  "Clipper.storageTitle": "Não é possível ler as configurações salvas",
+  "Clipper.storageFailed":
+    "O Clipper não conseguiu ler as configurações salvas neste dispositivo. Tente de novo. Se continuar acontecendo, reinicie o navegador.",
 } satisfies Catalog

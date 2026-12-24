@@ -4330,4 +4330,14 @@ export default {
   "Clipper.seeWhy": "Voir pourquoi",
   "Clipper.unreadTitle": "Des opérations sont peut-être encore sur cet appareil",
   "Clipper.unreadBody": "Impossible de les lire. Gardez-les sur cet appareil ou supprimez-les.",
+  "Clipper.replaceTitle": "Remplacer ce que vous avez saisi\u00a0?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Ouvrir cette opération remplace ce que vous avez saisi dans le formulaire.",
+  "Clipper.replaceConfirm": "Remplacer le formulaire",
+  "Clipper.replaceCancel": "Annuler",
+  "Clipper.keptServer":
+    "Le serveur n’a pas pu l’ajouter pour le moment. Un nouvel essai aura lieu à la prochaine ouverture du Clipper.",
+  "Clipper.storageTitle": "Lecture des paramètres enregistrés impossible",
+  "Clipper.storageFailed":
+    "Le Clipper n’a pas pu lire ses paramètres enregistrés sur cet appareil. Réessayez. Si le problème persiste, redémarrez votre navigateur.",
 } satisfies Catalog
