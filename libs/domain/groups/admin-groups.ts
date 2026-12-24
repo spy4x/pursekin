@@ -241,6 +241,13 @@ export interface AdminGroupFiles {
   usage: { files: number; bytes: number; maxFiles: number | null; maxBytes: number | null }
 }
 
+/** One household's AI review switch, monthly count and cap (`null` when no provider). */
+export interface AdminGroupAiReview {
+  enabled: boolean
+  used: number
+  cap: number | null
+}
+
 /** The answer of `GET /api/admin/groups/:id`. */
 export interface AdminGroupDetail {
   group: AdminGroupRow
@@ -260,6 +267,8 @@ export interface AdminGroupDetail {
    * `null` for a group created empty.
    */
   imported: { at: string; by: AdminGroupPerson | null } | null
+  /** Whether the household turned AI review on, its reviews this UTC month, and its cap. */
+  aiReview?: AdminGroupAiReview
 }
 
 /** Whether the list shows active groups, groups in the trash, or both. */

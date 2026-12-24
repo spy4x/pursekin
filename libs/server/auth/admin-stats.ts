@@ -89,7 +89,10 @@ async function liveCounts(
 export async function readAdminStats(
   sql: postgres.Sql,
   now: Date,
-  { exactBelow = ADMIN_STATS_EXACT_BELOW }: { exactBelow?: number } = {},
+  {
+    exactBelow = ADMIN_STATS_EXACT_BELOW,
+    aiReviewCap = null,
+  }: { exactBelow?: number; aiReviewCap?: number | null } = {},
 ): Promise<AdminStats> {
   const days = statsDays(now)
   const from = new Date(`${days[0]}T00:00:00.000Z`)
@@ -97,10 +100,16 @@ export async function readAdminStats(
   const yesterday = days[days.length - 2]
   const weekAgo = new Date(now.getTime() - 7 * ONE_DAY_IN_MILLISECONDS)
   const twoWeeksAgo = new Date(now.getTime() - 14 * ONE_DAY_IN_MILLISECONDS)
+  const month = `${now.toISOString().slice(0, 7)}-01`
 
   const live = await liveCounts(sql, exactBelow)
   const guests = await guestStats(sql, from)
   const groupActivity = await groupStats(sql, now)
+  const [aiReviewRow] = await sql<{ used: number }[]>`
+    SELECT COALESCE(SUM(reviews), 0)::int AS used
+    FROM ai_review_counts
+    WHERE month = ${month}::date
+  `
   const [counts] = await sql<{ blocked: number; newThisWeek: number; newWeekBefore: number }[]>`
     SELECT
       (SELECT COUNT(*) FROM users WHERE blocked_at IS NOT NULL AND deleted_at IS NULL)::int
@@ -156,5 +165,6 @@ export async function readAdminStats(
     activePerDay,
     guests,
     groupActivity,
+    aiReview: { used: aiReviewRow.used, cap: aiReviewCap ?? null },
   }
 }

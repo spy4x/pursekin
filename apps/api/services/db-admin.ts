@@ -100,7 +100,8 @@ export function adminUsersAccess(sql: Sql) {
     export: (filter: AdminUserFilter, batchSize: number) =>
       exportAdminUsers(sql, filter, batchSize),
     /** The dashboard's counts and 30-day series as of `now`. */
-    stats: (now: Date) => readAdminStats(sql, now),
+    stats: (now: Date, aiReviewCap?: number | null) =>
+      readAdminStats(sql, now, { aiReviewCap: aiReviewCap ?? null }),
   }
 }
 

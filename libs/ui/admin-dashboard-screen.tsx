@@ -157,6 +157,28 @@ function DashboardBody({ stats, notes }: { stats: AdminStats; notes: boolean }):
               tone="neutral"
             />
           )}
+          {stats.aiReview && (
+            <Kpi
+              label={t.t(`AdminDashboard.aiReviews`)}
+              value={stats.aiReview.cap === null && stats.aiReview.used === 0
+                ? t.t(`AdminDashboard.aiReviewsOff`)
+                : format.number(stats.aiReview.used)}
+              sub={stats.aiReview.cap === null
+                ? stats.aiReview.used === 0
+                  ? t.t(`AdminDashboard.aiReviewsNoProvider`)
+                  : t.t(`AdminDashboard.aiReviewsNoProviderUsed`)
+                : stats.aiReview.used >= stats.aiReview.cap
+                ? t.t(`AdminDashboard.aiReviewsCapped`, {
+                  cap: format.number(stats.aiReview.cap),
+                })
+                : t.t(`AdminDashboard.aiReviewsOf`, {
+                  cap: format.number(stats.aiReview.cap),
+                })}
+              tone={stats.aiReview.cap !== null && stats.aiReview.used >= stats.aiReview.cap
+                ? `warning`
+                : `neutral`}
+            />
+          )}
         </KpiGrid>
       </section>
       {stats.guests && <GuestKpis guests={stats.guests} days={stats.signUpsPerDay.length} />}

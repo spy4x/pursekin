@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-22`,
+  updated: `2026-12-24`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="22 December 2026"
+      updated="24 December 2026"
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -244,9 +244,11 @@ export default define.page(function Privacy({ state }) {
         account's details, its sign-in records with IP addresses, its devices, notifications and API
         tokens, and each household's members, plan and overview, and how many accounts and
         categories a household has, never their names. They also see how many entries were made
-        through the Telegram bot each day, across all households, as counts only. They can also open
-        and download a household's uploaded files, and each time they open one, it is recorded. The
-        small image previews in the file list are not recorded. Nobody at NeatSoft looks at a
+        through the Telegram bot each day, across all households, as counts only. They also see
+        whether a household has the AI review turned on, how many AI reviews it ran each month, and
+        the server's monthly total, as counts only and never the text of a review. They can also
+        open and download a household's uploaded files, and each time they open one, it is recorded.
+        The small image previews in the file list are not recorded. Nobody at NeatSoft looks at a
         household's accounts or transactions, except when the household asks for help with a
         problem, or when the law requires it.
       </p>
@@ -508,6 +510,10 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>9 December 2026: how to ask for your account's deletion without the app.</li>
         <li>22 December 2026: what the AI review sends, to whom, and what is kept.</li>
+        <li>
+          24 December 2026: the AI review switch and monthly counts the operators see in the admin
+          panel.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

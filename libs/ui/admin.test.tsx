@@ -988,6 +988,68 @@ describe("the admin dashboard with the notes switched", () => {
   })
 })
 
+describe("the admin dashboard AI review card", () => {
+  const renderStats = (aiReview: AdminStats["aiReview"], locale = `en-US`) =>
+    mount(
+      inRegion(
+        locale,
+        <AdminDashboardScreen
+          stats={{ ...stats, aiReview }}
+          error={null}
+          onRetry={() => {}}
+        />,
+      ),
+    )
+
+  it("omits the card when aiReview is absent", async () => {
+    await renderStats(undefined)
+    expect(find("[data-e2e=admin-dashboard-stats]").textContent).not.toContain("AI reviews")
+  })
+
+  it("shows used of cap with neutral tone when below cap", async () => {
+    await renderStats({ used: 1200, cap: 5000 })
+    const text = find("[data-e2e=admin-dashboard-stats]").textContent ?? ``
+    expect(text).toContain("AI reviews")
+    expect(text).toContain("1,200")
+    expect(text).toContain("of 5,000 this month (UTC)")
+    expect(text).not.toContain("Cap reached")
+  })
+
+  it("shows warning tone and cap reached message when used reaches cap or cap is 0", async () => {
+    await renderStats({ used: 500, cap: 500 })
+    let card = [...find("[data-e2e=admin-dashboard-stats]").children[0].children].at(-1)!
+    expect(card.textContent).toContain("500")
+    expect(card.textContent).toContain("of 500 this month (UTC). Cap reached.")
+    expect(card.innerHTML).toContain("warning")
+
+    await renderStats({ used: 0, cap: 0 })
+    card = [...find("[data-e2e=admin-dashboard-stats]").children[0].children].at(-1)!
+    expect(card.textContent).toContain("0")
+    expect(card.textContent).toContain("of 0 this month (UTC). Cap reached.")
+    expect(card.innerHTML).toContain("warning")
+  })
+
+  it("shows Off when no provider is set and used is 0, or used count when > 0", async () => {
+    await renderStats({ used: 0, cap: null })
+    let text = find("[data-e2e=admin-dashboard-stats]").textContent ?? ``
+    expect(text).toContain("AI reviews")
+    expect(text).toContain("Off")
+    expect(text).toContain("No AI provider set")
+
+    await renderStats({ used: 7, cap: null })
+    text = find("[data-e2e=admin-dashboard-stats]").textContent ?? ``
+    expect(text).toContain("7")
+    expect(text).toContain("This month (UTC). No AI provider set.")
+  })
+
+  it("formats the digits in the operator's region format", async () => {
+    await renderStats({ used: 1200, cap: 5000 }, `de-DE`)
+    const text = find("[data-e2e=admin-dashboard-stats]").textContent ?? ``
+    expect(text).toContain("1.200")
+    expect(text).toContain("of 5.000 this month (UTC)")
+  })
+})
+
 describe("the admin sign-in", () => {
   it("sends the login and password, with no sign-up and no provider", async () => {
     const calls: unknown[][] = []
