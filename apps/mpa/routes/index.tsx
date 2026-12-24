@@ -1,13 +1,7 @@
 import type { JSX } from "preact"
 import type { PublicContactLink } from "@domain/contact-links"
 import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
-import {
-  IconArrowRight,
-  IconCheck,
-  IconCloudArrowUp,
-  IconGitHub,
-  IconServer,
-} from "@spy4x/preact-icons"
+import { IconArrowRight, IconCheck, IconCloudArrowUp, IconServer } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
 import { Card } from "@spy4x/preact-ui/card"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
@@ -19,11 +13,13 @@ import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { FORM_ACTIONS } from "@ui/progressive.tsx"
 import { Band } from "../components/band.tsx"
+import { DemoButton } from "../components/demo-button.tsx"
 import { ProofStrip } from "../components/proof-strip.tsx"
 import { TEST_FILE_COUNT } from "../repo-facts.ts"
 import { SectionIntro } from "../components/section-intro.tsx"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
 import {
+  demoHref,
   PERSON_JSON_LD,
   REPOSITORY_URL,
   SELF_HOST_GUIDE,
@@ -45,7 +41,7 @@ export function homeHead(t: Translator<string>): { title: string; description: s
 }
 
 /** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-15`
+export const HOME_UPDATED = `2026-12-24`
 
 /**
  * The day the rebuild's status (the hero's line and the "Where the rebuild stands" card) was last
@@ -150,47 +146,35 @@ function homeJsonLd(
 const TEXT_LINK = `font-medium text-primary underline`
 
 /**
- * The page's actions: "Self-host Pursekin" to its guide first, then "Get notified" to the form below
- * while the newsletter is on, else "Follow the build on GitHub".
+ * The page's actions: "Self-host Pursekin" to its guide first, then "Try the demo" to the public
+ * demo with its note below.
  */
-function HeroActions({ newsletter }: { newsletter: boolean }): JSX.Element {
+function HeroActions({ demo }: { demo: string }): JSX.Element {
   const { t, href } = useSite()
   return (
-    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-      <Button
-        href={href(SELF_HOST_GUIDE)}
-        size="lg"
-        data-e2e="home-self-host"
-        data-umami-event="self-host"
-        data-umami-event-from="hero"
-      >
-        <IconServer class="size-5" /> {t.t(`HomeHero.selfHost`)}
-      </Button>
-      {newsletter
-        ? (
-          <Button
-            href="#newsletter"
-            variant="outline"
-            size="lg"
-            data-e2e="home-notify"
-            data-umami-event="notify"
-            data-umami-event-from="hero"
-          >
-            {t.t(`HomeHero.notify`)}
-          </Button>
-        )
-        : (
-          <Button
-            href={REPOSITORY_URL}
-            variant="outline"
-            size="lg"
-            data-e2e="home-github"
-            data-umami-event="github"
-            data-umami-event-from="hero"
-          >
-            <IconGitHub class="size-5" /> {t.t(`HomeHero.github`)}
-          </Button>
-        )}
+    <div class="flex w-full flex-col gap-2">
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+        <Button
+          href={href(SELF_HOST_GUIDE)}
+          size="lg"
+          class="w-full sm:w-auto"
+          data-e2e="home-self-host"
+          data-umami-event="self-host"
+          data-umami-event-from="hero"
+        >
+          <IconServer class="size-5" /> {t.t(`HomeHero.selfHost`)}
+        </Button>
+        <DemoButton
+          demo={demo}
+          from="hero"
+          e2e="home-demo"
+          variant="outline"
+          describedBy="hero-demo-note"
+        />
+      </div>
+      <p id="hero-demo-note" class="max-w-lg text-sm text-muted text-pretty">
+        {t.t(`AudiencePage.demoNote`)}
+      </p>
     </div>
   )
 }
@@ -227,7 +211,7 @@ function StatusCard(): JSX.Element {
   )
 }
 
-function Hero({ newsletter }: { newsletter: boolean }): JSX.Element {
+function Hero({ demo }: { demo: string }): JSX.Element {
   const { t, rich } = useSite()
   const format = useFormat().utc()
   return (
@@ -242,7 +226,7 @@ function Hero({ newsletter }: { newsletter: boolean }): JSX.Element {
             >
               {t.t(`HomeHero.title`)}
             </h1>
-            <HeroActions newsletter={newsletter} />
+            <HeroActions demo={demo} />
             <p
               class="flex items-start gap-2 text-sm text-muted text-pretty"
               data-e2e="home-status-line"
@@ -403,10 +387,10 @@ function Questions(): JSX.Element {
 }
 
 /**
- * The home page: what Pursekin is, its main action (self-host it, by the guide; then get notified,
- * or follow the build when the newsletter is off), and an honest, dated account of where the rebuild
- * stands; then who it is for, how to run it, the questions and the newsletter. `/` in the default
- * language and `/<language>` in every other (`routes/[lang]/index.tsx`).
+ * The home page: what Pursekin is, its main actions (self-host it by the guide, then try the
+ * public demo), and an honest, dated account of where the rebuild stands; then who it is for, how
+ * to run it, the questions and the newsletter. `/` in the default language and `/<language>` in
+ * every other (`routes/[lang]/index.tsx`).
  */
 export default define.page(function Home({ state }) {
   const { t } = useSite()
@@ -418,7 +402,7 @@ export default define.page(function Home({ state }) {
   }
   return (
     <SiteFrame state={state} path="/" head={head} footerNewsletter={false}>
-      <Hero newsletter={newsletter} />
+      <Hero demo={demoHref(state)} />
       <ProofStrip facts={PROOF.map((fact) => ({ value: fact.value, label: t.t(fact.label) }))} />
       <Who />
       <Ways newsletter={newsletter} />

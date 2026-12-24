@@ -10,16 +10,16 @@ async function expectReadyToType(page: Page) {
   await expect(page.locator("#newsletter-title")).toBeInViewport()
 }
 
-test("every Get notified on the home page puts the cursor in the email field, also when the address already ends in #newsletter", async ({ page }) => {
+test("the cloud card's Get notified on the home page puts the cursor in the email field, also when the address already ends in #newsletter", async ({ page }) => {
   await page.goto("/")
   const notify = page.getByRole("main").getByRole("link", { name: "Get notified" })
-  await expect(notify).toHaveCount(2)
+  await expect(notify).toHaveCount(1)
 
-  // The hero's, then the cloud card's, with the address already at the form.
-  for (const link of [notify.first(), notify.last()]) {
+  // Click twice so the second click fires with the address already at `#newsletter`.
+  for (let i = 0; i < 2; i++) {
     await page.getByRole("heading", { level: 1 }).click()
     await expect(page.locator("#home-email")).not.toBeFocused()
-    await link.click()
+    await notify.click()
     await expectReadyToType(page)
   }
 })
