@@ -286,6 +286,27 @@ describe("billing configuration", () => {
     })
   })
 
+  it("refuses a one-time purchase checkout in development without calling the network", async () => {
+    const billing = createFakeBilling("price_dev")
+    const url = "http://app.localhost/groups/g/billing"
+
+    const refused = await billing.createPurchaseCheckout({
+      productId: "lifetime",
+      successUrl: url,
+      cancelUrl: url,
+    })
+    const invalid = await billing.createPurchaseCheckout({
+      productId: "lifetime",
+      successUrl: url,
+      cancelUrl: url,
+      customerId: "cus_1",
+      customerEmail: "buyer@example.com",
+    })
+
+    expect(refused).toMatchObject({ ok: false, error: { code: "unknown_plan", status: null } })
+    expect(invalid).toMatchObject({ ok: false, error: { code: "invalid_request", status: null } })
+  })
+
   describe("a subscription read after signed webhooks, as Stripe's current state", () => {
     const deliver = async (
       billing: ReturnType<typeof createFakeBilling>,

@@ -305,6 +305,41 @@ Deno.test("billing events against Postgres", async (t) => {
       expect(await billing.applyEvent(payment)).toBe("duplicate")
     })
 
+    await t.step(
+      "a one-time purchase event is recorded and ignored without changing a subscription",
+      async () => {
+        const { groupId } = await seedGroup(sql)
+        await billing.applyEvent(
+          event({ id: "evt_purchase_sub", reference: groupId, customerId: "cus_purchase" }),
+        )
+        const before = await billing.get(groupId)
+        const purchase: BillingEvent = {
+          id: "evt_purchase_1",
+          type: BillingEventType.PurchaseCompleted,
+          occurredAt: T0,
+          purchase: {
+            checkoutId: "cs_purchase_1",
+            productId: "lifetime",
+            quantity: 1,
+            customerId: "cus_purchase",
+            paymentId: "pi_purchase_1",
+            reference: groupId,
+            amount: 9900,
+            currency: "EUR",
+            decimals: 2,
+          },
+        }
+
+        expect(await billing.applyEvent(purchase)).toBe("ignored")
+        expect(await billing.get(groupId)).toEqual(before)
+        expect(await billing.applyEvent(purchase)).toBe("duplicate")
+        const [stored] = await sql<{ eventType: number }[]>`
+          SELECT event_type FROM billing_events WHERE id = ${purchase.id}
+        `
+        expect(stored?.eventType).toBe(BillingEventType.PurchaseCompleted)
+      },
+    )
+
     const YEARLY = {
       priceId: "price_pro_yearly",
       planId: PRO_PLAN_ID,
