@@ -33,6 +33,9 @@
 # second stage and none waits for another. `backup-restore`, `alert-rules` and `runtimes` use
 # nothing `install` writes: in the first stage they would hold back `check` for as long as they run.
 # `android`, which installs packages of its own, comes after `check`, in a stage of its own.
+# In spy4x/pursekin itself, a pull request's `integration` and `runtimes` run on GitHub instead
+# (.github/workflows/browser.yml, which reads their `path` lists here). Tags, the nightly run and
+# every other repository run them here.
 # Steps of one stage share the checkout, so no two of them may write the same file, and none may
 # write a file that `check`'s format, lint, type check or tests read.
 
@@ -78,6 +81,20 @@ variables:
   # the same `path` (see the top). Woodpecker applies `path` to both events, and GitHub lists the
   # pull request's changed files on both; were none listed, the step would run, which is safe.
   - &stack_when
+    - event: pull_request
+      path:
+        exclude: *markdown_only
+      # Pursekin's own pull requests run `integration` on GitHub (.github/workflows/browser.yml),
+      # and `runtimes` too.
+      evaluate: &not_on_github 'CI_REPO != "spy4x/pursekin"'
+    - event: pull_request_metadata
+      path:
+        exclude: *markdown_only
+      evaluate: *not_on_github
+    - event: cron
+    - event: tag
+  # `backup-restore` and `alert-rules` have no GitHub job: they run here on every repository.
+  - &stack_when_everywhere
     - event: pull_request
       path:
         exclude: *markdown_only
@@ -234,7 +251,7 @@ steps:
     # own pg_dump, in databases it creates and drops. The image has no restic; Debian's package is
     # of the same 0.18 line as the one in the backup image (infra/backup/Dockerfile).
     image: postgres:19.0
-    when: *stack_when
+    when: *stack_when_everywhere
     environment:
       PGHOST: postgres
       PGUSER: tester
@@ -248,7 +265,7 @@ steps:
     # The unit tests of the alert rules (infra/configs/alerts.test.yml), run by vmalert-tool of the
     # vmalert version in infra/compose/compose.shared.yml.
     image: victoriametrics/vmalert-tool:v1.146.0@sha256:4360dc66ac7e758d15a9704a3ab2348f8f3f47bbc0798642985d7945973a34ff
-    when: *stack_when
+    when: *stack_when_everywhere
     commands:
       - /vmalert-tool-prod unittest --files=infra/configs/alerts.test.yml
     depends_on: [install]
