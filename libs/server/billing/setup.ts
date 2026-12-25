@@ -366,13 +366,10 @@ export function createFakeBilling(
         value: { id: `cs_fake_${uuidV7()}`, url: request.successUrl },
       })
     },
-    // As Stripe's adapter does, a product with no price is `unknown_plan`.
+    // Stripe's adapter refuses a product with no price, without a request.
     createPurchaseCheckout(request) {
       if (!products.some((product) => product.productId === request.productId)) {
-        return Promise.resolve({
-          ok: false,
-          error: { code: "unknown_plan", message: "unknown product", status: null },
-        })
+        return stripe.createPurchaseCheckout(request)
       }
       return Promise.resolve({
         ok: true,

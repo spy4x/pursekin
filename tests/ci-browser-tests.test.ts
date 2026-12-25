@@ -3,7 +3,7 @@
  * Holds which browser tests CI runs. CI is two workflows that run at the same time:
  * `.woodpecker/ci.yml` (`audit`, `check`, `secrets`, the stack's steps and the images) and
  * `.woodpecker/ci-browser.yml` (`browser`, `lighthouse`, `e2e-smoke`), and in the nightly run a
- * third, `.woodpecker/e2e-full.yml`, after ci-browser in two shards. A merge is
+ * third, `.woodpecker/e2e-full.yml`, after ci-browser in four shards. A merge is
  * allowed on their pull-request checks alone, so ci-browser must run the smoke set (`SMOKE_SPECS` of `infra/scripts/e2e-local-plan.ts`), and the set
  * must keep the sign-in and the notes specs: without either, a pull request that breaks that
  * screen shows green again. The one exception is a pull request that changes only Markdown
@@ -42,7 +42,15 @@ import {
   type TaskDefinition,
   tasksRunningDenoInstall,
 } from "./ci-stage-install.ts"
-import { list, runsFor, type Step } from "./woodpecker-when.ts"
+import {
+  blockingSteps,
+  GITHUB_BROWSER_REPO,
+  list,
+  runs,
+  runsFor,
+  stages,
+  type Step,
+} from "./woodpecker-when.ts"
 
 const ROOT = new URL("../", import.meta.url)
 const read = (path: string) => Deno.readTextFile(fromFileUrl(new URL(path, ROOT)))
@@ -55,63 +63,6 @@ const E2E_FULL = ".woodpecker/e2e-full.yml"
 // `${SHARD}` before it reads the file.
 const SUITE = "deno task e2e:local --max-failures=10 --shard=${SHARD}"
 const SMOKE = `deno task e2e:local ${SMOKE_FLAG} --max-failures=3`
-
-/** Whether one of the step's commands is exactly `command`. A command in a comment is none. */
-export function runs(step: Step, command: string): boolean {
-  return list(step.commands).some((line) => line.trim() === command)
-}
-
-/** The names of the steps that run `command` for `event` on `branch` and fail the pipeline. */
-export function blockingSteps(
-  workflow: Step & { steps?: Record<string, Step> },
-  command: string,
-  event: string,
-  branch: string,
-  changed: string[] = [],
-): string[] {
-  if (!runsFor(workflow, event, branch, changed)) return []
-  return Object.entries(workflow.steps ?? {})
-    .filter(([, step]) =>
-      runs(step, command) && runsFor(step, event, branch, changed) && step.failure !== "ignore"
-    )
-    .map(([name]) => name)
-}
-
-/**
- * The stages Woodpecker runs for `event` on `branch` when `changed` files changed, as lists of step
- * names. A step's stage is one past the latest stage of the steps it depends on, and a stage starts
- * only when the one before it has ended (the top of `.woodpecker/ci.yml`). As in Woodpecker 3, a
- * dependency on a step that does not run is dropped when it is optional, and fails the whole
- * pipeline otherwise: this throws then.
- */
-export function stages(
-  workflow: Step & { steps?: Record<string, Step> },
-  event: string,
-  branch: string,
-  changed: string[] = [],
-): string[][] {
-  const steps = Object.entries(workflow.steps ?? {}).filter(([, step]) =>
-    runsFor(step, event, branch, changed)
-  )
-  const names = new Set(steps.map(([name]) => name))
-  const levels = new Map<string, number>()
-  const level = (name: string): number => {
-    const known = levels.get(name)
-    if (known !== undefined) return known
-    const deps = list(workflow.steps?.[name]?.depends_on).flatMap((dep) => {
-      const { name: on, optional = false } = typeof dep === `string` ? { name: dep } : dep
-      if (names.has(on)) return [on]
-      if (optional) return []
-      throw new Error(`${name} depends on ${on}, which does not run`)
-    })
-    const value = deps.length === 0 ? 0 : 1 + Math.max(...deps.map(level))
-    levels.set(name, value)
-    return value
-  }
-  const result: string[][] = []
-  for (const [name] of steps) (result[level(name)] ??= []).push(name)
-  return result.filter(Boolean)
-}
 
 /** A workflow: its own `when` and `depends_on`, its steps and its services. */
 type Workflow = Step & { steps?: Record<string, Step>; services?: Record<string, unknown> }
@@ -399,14 +350,14 @@ Deno.test("only the nightly run runs the whole suite, and it skips the smoke set
   expect(blockingSteps(ci, SMOKE, "tag", "main")).toEqual(["e2e-smoke"])
 })
 
-Deno.test("the whole suite runs in two shards after ci-browser, whether ci-browser passed or failed", async () => {
-  // One shard on one worker took longer than its deadline; each shard is a workflow with
-  // its own checkout and services. Lighthouse in ci-browser measures with no suite beside it.
+Deno.test("the whole suite runs in four shards after ci-browser, whether ci-browser passed or failed", async () => {
+  // With fewer shards a pass on a slow night does not fit its deadline; each shard is a workflow
+  // with its own checkout and services. Lighthouse in ci-browser measures with no suite beside it.
   const full = (await workflow(E2E_FULL)) as Workflow & {
     matrix?: { SHARD?: string[] }
     when?: { status?: string[] }[]
   }
-  expect(full.matrix).toEqual({ SHARD: [`1/2`, `2/2`] })
+  expect(full.matrix).toEqual({ SHARD: [`1/4`, `2/4`, `3/4`, `4/4`] })
   expect(full.depends_on).toEqual([`ci-browser`])
   expect(list(full.when).map(({ status }) => [...(status ?? [])].sort())).toEqual([
     [`failure`, `success`],
@@ -750,11 +701,12 @@ Deno.test("only a metadata edit can reuse check, and WIP always checks and scans
   const ci = (await workflow()).steps ?? {}
   const wip = (parse(await read(WIP)) as { steps?: Record<string, Step> }).steps ?? {}
   expect(Object.keys(wip)).toEqual([`install`, `check`, `secrets`])
-  // `check` has no reuse lookup: this workflow never runs on a title edit.
-  const expected: typeof ci = { ...ci, check: { ...ci.check, commands: [`deno task check`] } }
-  for (const name of [`install`, `check`, `secrets`]) {
-    expect({ name, step: wip[name] }).toEqual({ name, step: expected[name] })
-  }
+  expect({ step: wip.secrets }).toEqual({ step: ci.secrets })
+  // `install` skips Pursekin's repository with `check`, its one reader here.
+  expect(wip.install).toEqual({
+    ...ci.install,
+    when: [{ evaluate: `CI_REPO != "${GITHUB_BROWSER_REPO}"` }],
+  })
   const commands = ci.check.commands!
   expect(commands.at(-1)?.trim()).toBe([
     'if [ "$${CI_PIPELINE_EVENT}" != pull_request_metadata ] ||',

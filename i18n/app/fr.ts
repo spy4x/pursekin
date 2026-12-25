@@ -4284,7 +4284,10 @@ export default {
   "Clipper.repeatMonth": "Répéter chaque mois",
   "Clipper.repeatYear": "Répéter chaque année",
   "Clipper.repeatHint": "{repeat}, à partir du {date}.",
-  "Clipper.repeatPast": "Les opérations depuis cette date sont aussi ajoutées.",
+  "Clipper.repeatPast": "{hint} Les opérations depuis cette date sont aussi ajoutées.",
+  "Clipper.repeatPlanLimit":
+    "Le groupe a atteint la limite de son forfait. Désactivez la répétition pour l’ajouter une fois.",
+  "Clipper.repeatingBadge": "Récurrente",
   "Clipper.repeatSplit":
     "Une opération récurrente ne peut pas être répartie. Supprimez la répartition ou désactivez la répétition.",
   "Clipper.savedTitle": "Enregistré",
@@ -4292,8 +4295,15 @@ export default {
   "Clipper.savedRepeat":
     "L’opération récurrente a été ajoutée à votre foyer. Ses opérations apparaissent à leurs dates.",
   "Clipper.open": "Ouvrir dans Pursekin",
-  "Clipper.connectedTo": "Connecté à {host}",
+  "Clipper.connectedTo": "Connecté à",
   "Clipper.disconnect": "Se déconnecter",
+  "Clipper.disconnectTitle": "Se déconnecter de {host}\u00a0?",
+  "Clipper.disconnectBody":
+    "Cela supprime votre jeton d’API et les valeurs par défaut enregistrées sur cet appareil. Les opérations de votre foyer restent inchangées. Pursekin n’affiche chaque jeton qu’une seule fois\u00a0: pour vous reconnecter, il vous en faudra peut-être un nouveau sous Profil, Jetons d’API.",
+  "Clipper.problemNext":
+    "Pour corriger cela, déconnectez-vous puis reconnectez-vous avec un nouveau jeton d’API depuis Profil, Jetons d’API.",
+  "Clipper.groupNotFound": "Ce foyer n’existe pas, ou vous n’en faites plus partie.",
+  "Clipper.planLimit": "Ce foyer a atteint la limite de son forfait.",
   "Clipper.offline":
     "Pas de connexion, le formulaire est donc vide au départ. Ce que vous enregistrez reste sur cet appareil et sera envoyé plus tard.",
   "Clipper.keptTitle": "Gardée sur cet appareil",
@@ -4304,6 +4314,11 @@ export default {
     "one": "{count} opération en attente d’envoi",
     "many": "{count} d’opérations en attente d’envoi",
     "other": "{count} opérations en attente d’envoi",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} opération récurrente en attente d’envoi",
+    "many": "{count} d’opérations récurrentes en attente d’envoi",
+    "other": "{count} opérations récurrentes en attente d’envoi",
   },
   "Clipper.refusedTitle": "Non ajoutées",
   "Clipper.noMemo": "Opération sans note",
@@ -4317,9 +4332,11 @@ export default {
   "Clipper.deleteDrafts": "Les supprimer",
   "Clipper.deleteFailed": "Impossible de les supprimer. Réessayez.",
   "Clipper.deleteTitle": "Supprimer cette opération\u00a0?",
+  "Clipper.deleteRepeatTitle": "Supprimer cette opération récurrente\u00a0?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Elle sera supprimée de cet appareil. Elle n’a jamais été ajoutée à votre foyer.",
   "Clipper.deleteEntry": "Supprimer l’opération",
+  "Clipper.deleteRepeat": "Supprimer l’opération récurrente",
   "Clipper.deleteCancel": "Annuler",
   "Clipper.deleteEntryFailed": "Impossible de la supprimer. Réessayez.",
   "Clipper.notAdded": {
@@ -4327,7 +4344,22 @@ export default {
     "many": "{count} d’opérations n’ont pas été ajoutées",
     "other": "{count} opérations n’ont pas été ajoutées",
   },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} opération récurrente n’a pas été ajoutée",
+    "many": "{count} d’opérations récurrentes n’ont pas été ajoutées",
+    "other": "{count} opérations récurrentes n’ont pas été ajoutées",
+  },
   "Clipper.seeWhy": "Voir pourquoi",
   "Clipper.unreadTitle": "Des opérations sont peut-être encore sur cet appareil",
   "Clipper.unreadBody": "Impossible de les lire. Gardez-les sur cet appareil ou supprimez-les.",
+  "Clipper.replaceTitle": "Remplacer ce que vous avez saisi\u00a0?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Ouvrir cette opération remplace ce que vous avez saisi dans le formulaire.",
+  "Clipper.replaceConfirm": "Remplacer le formulaire",
+  "Clipper.replaceCancel": "Annuler",
+  "Clipper.keptServer":
+    "Le serveur n’a pas pu l’ajouter pour le moment. Un nouvel essai aura lieu à la prochaine ouverture du Clipper.",
+  "Clipper.storageTitle": "Lecture des paramètres enregistrés impossible",
+  "Clipper.storageFailed":
+    "Le Clipper n’a pas pu lire ses paramètres enregistrés sur cet appareil. Réessayez. Si le problème persiste, redémarrez votre navigateur.",
 } satisfies Catalog

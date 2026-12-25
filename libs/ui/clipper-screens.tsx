@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from "preact"
 import { useEffect, useRef } from "preact/hooks"
+import { Badge } from "@spy4x/preact-ui/badge"
 import { Button } from "@spy4x/preact-ui/button"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { ConfirmDialog } from "@spy4x/preact-ui/confirm-dialog"
@@ -52,6 +53,15 @@ export interface ClipperConnectScreenProps {
 /** Full-width buttons with a 44 px touch target: the popup is a phone's width. */
 const ACTION = `min-h-11 w-full`
 
+/** Moves focus to the screen wrapper on mount when `active` is true, so focus never stays on body. */
+function useScreenFocus(active = true) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (active) ref.current?.focus()
+  }, [])
+  return ref
+}
+
 /**
  * The Clipper's first screen, while it holds no connection: the server, an API token and the
  * household, which the person pastes from the app because a token cannot name its own household.
@@ -63,84 +73,105 @@ export function ClipperConnectScreen(props: ClipperConnectScreenProps): JSX.Elem
   // A refused connect moves focus to the first field it names, top to bottom.
   const fields = useRef<HTMLDivElement>(null)
   const named = ([`server`, `token`, `group`] as const).filter((field) => errors[field])
+  const screenRef = useScreenFocus(named.length === 0)
   useEffect(() => {
     if (named.length) fields.current?.querySelector<HTMLElement>(`#clipper-${named[0]}`)?.focus()
   }, [named.join(` `)])
   return (
-    <Stack gap="lg">
-      <PageHeader title={t.t(`Clipper.connectTitle`)} />
-      <p class="text-sm text-muted">{t.t(`Clipper.connectIntro`)}</p>
-      <ScreenForm pending={props.pending} onSubmit={props.onConnect}>
-        <div ref={fields}>
-          <Stack>
-            <Field
-              id="clipper-server"
-              label={t.t(`Clipper.server`)}
-              hint={t.t(`Clipper.serverHint`)}
-              error={messageText(t, errors.server)}
-              required
-            >
-              <Input
-                type="url"
-                name="server"
-                dir="ltr"
-                autocomplete="url"
-                value={value.server}
-                onInput={(e) => onChange({ server: e.currentTarget.value })}
-                data-e2e="clipper-server"
-              />
-            </Field>
-            <Field
-              id="clipper-token"
-              label={t.t(`Clipper.token`)}
-              hint={t.t(`Clipper.tokenHint`)}
-              error={messageText(t, errors.token)}
-              required
-            >
-              <PasswordInput
-                name="token"
-                autocomplete="off"
-                spellcheck={false}
-                value={value.token}
-                onInput={(e) => onChange({ token: e.currentTarget.value })}
-                data-e2e="clipper-token"
-              />
-            </Field>
-            <Field
-              id="clipper-group"
-              label={t.t(`Clipper.group`)}
-              hint={t.t(`Clipper.groupHint`)}
-              error={messageText(t, errors.group)}
-              required
-            >
-              <Input
-                name="group"
-                dir="ltr"
-                autocomplete="off"
-                spellcheck={false}
-                value={value.group}
-                onInput={(e) => onChange({ group: e.currentTarget.value })}
-                data-e2e="clipper-group"
-              />
-            </Field>
-            <ErrorState message={messageText(t, errors.form)} focusOnAppear />
-            <Button
-              type="submit"
-              class={ACTION}
-              busy={props.pending}
-              busyLabel={t.t(`Clipper.connecting`)}
-              data-e2e="clipper-connect"
-            >
-              {t.t(`Clipper.connect`)}
-            </Button>
-          </Stack>
-        </div>
-      </ScreenForm>
-    </Stack>
+    <div ref={screenRef} tabIndex={-1} class="outline-hidden">
+      <Stack gap="lg">
+        <PageHeader title={t.t(`Clipper.connectTitle`)} />
+        <p class="text-sm text-muted">{t.t(`Clipper.connectIntro`)}</p>
+        <ScreenForm pending={props.pending} onSubmit={props.onConnect}>
+          <div ref={fields}>
+            <Stack>
+              <Field
+                id="clipper-server"
+                label={t.t(`Clipper.server`)}
+                hint={t.t(`Clipper.serverHint`)}
+                error={messageText(t, errors.server)}
+                required
+              >
+                {(wiring) => (
+                  <Input
+                    {...wiring}
+                    aria-required="true"
+                    aria-invalid={errors.server !== null}
+                    type="text"
+                    inputMode="url"
+                    name="server"
+                    dir="ltr"
+                    autocomplete="url"
+                    value={value.server}
+                    onInput={(e) => onChange({ server: e.currentTarget.value })}
+                    data-e2e="clipper-server"
+                  />
+                )}
+              </Field>
+              <Field
+                id="clipper-token"
+                label={t.t(`Clipper.token`)}
+                hint={t.t(`Clipper.tokenHint`)}
+                error={messageText(t, errors.token)}
+                required
+              >
+                {(wiring) => (
+                  <PasswordInput
+                    {...wiring}
+                    aria-required="true"
+                    aria-invalid={errors.token !== null}
+                    name="token"
+                    autocomplete="off"
+                    spellcheck={false}
+                    value={value.token}
+                    onInput={(e) => onChange({ token: e.currentTarget.value })}
+                    data-e2e="clipper-token"
+                  />
+                )}
+              </Field>
+              <Field
+                id="clipper-group"
+                label={t.t(`Clipper.group`)}
+                hint={t.t(`Clipper.groupHint`)}
+                error={messageText(t, errors.group)}
+                required
+              >
+                {(wiring) => (
+                  <Input
+                    {...wiring}
+                    aria-required="true"
+                    aria-invalid={errors.group !== null}
+                    name="group"
+                    dir="ltr"
+                    autocomplete="off"
+                    spellcheck={false}
+                    value={value.group}
+                    onInput={(e) => onChange({ group: e.currentTarget.value })}
+                    data-e2e="clipper-group"
+                  />
+                )}
+              </Field>
+              <ErrorState message={messageText(t, errors.form)} focusOnAppear />
+              <Button
+                type="submit"
+                class={ACTION}
+                busy={props.pending}
+                busyLabel={t.t(`Clipper.connecting`)}
+                data-e2e="clipper-connect"
+              >
+                {t.t(`Clipper.connect`)}
+              </Button>
+            </Stack>
+          </div>
+        </ScreenForm>
+      </Stack>
+    </div>
   )
 }
 
 export interface ClipperProblemScreenProps {
+  /** Heading for the problem; defaults to `Clipper.problemTitle`. */
+  title?: Message
   /** Why the stored connection did not work. */
   message: Message
   /** Shown when trying again may help: the server was unreachable, not a refusal. */
@@ -152,19 +183,27 @@ export interface ClipperProblemScreenProps {
 /** The stored connection failed its check when the popup opened: why, and what to do. */
 export function ClipperProblemScreen(props: ClipperProblemScreenProps): JSX.Element {
   const t = useAppText()
+  const screenRef = useScreenFocus()
   return (
-    <Stack gap="lg">
-      <PageHeader title={t.t(`Clipper.problemTitle`)} />
-      <div data-e2e="clipper-problem">
-        <Notice tone="danger" urgent>{messageText(t, props.message)}</Notice>
-      </div>
-      {props.onRetry && (
-        <Button class={ACTION} onClick={props.onRetry} data-e2e="clipper-retry">
-          {t.t(`Clipper.retry`)}
-        </Button>
-      )}
-      {props.footer}
-    </Stack>
+    <div ref={screenRef} tabIndex={-1} class="outline-hidden">
+      <Stack gap="lg">
+        <PageHeader title={messageText(t, props.title ?? null) ?? t.t(`Clipper.problemTitle`)} />
+        <div data-e2e="clipper-problem">
+          <Notice tone="danger" urgent>{messageText(t, props.message)}</Notice>
+        </div>
+        {!props.onRetry && (
+          <p class="text-sm text-muted" data-e2e="clipper-problem-next">
+            {t.t(`Clipper.problemNext`)}
+          </p>
+        )}
+        {props.onRetry && (
+          <Button class={ACTION} onClick={props.onRetry} data-e2e="clipper-retry">
+            {t.t(`Clipper.retry`)}
+          </Button>
+        )}
+        {props.footer}
+      </Stack>
+    </div>
   )
 }
 
@@ -185,13 +224,11 @@ export function ClipperRepeat({ value, on, onChange, today }: ClipperRepeatProps
   const t = useAppText()
   const { locale } = useFormat()
   const [first] = on ? previewDates(value, 1) : []
-  const hint = first && [
-    t.t(`Clipper.repeatHint`, {
-      repeat: repeatSentence(value, t)!,
-      date: dayLabel(first, locale),
-    }),
-    ...(first < today ? [t.t(`Clipper.repeatPast`)] : []),
-  ].join(` `)
+  const base = first && t.t(`Clipper.repeatHint`, {
+    repeat: repeatSentence(value, t)!,
+    date: dayLabel(first, locale),
+  })
+  const hint = base && (first < today ? t.t(`Clipper.repeatPast`, { hint: base }) : base)
   return (
     <div data-e2e="clipper-repeat">
       <ToggleField
@@ -220,19 +257,22 @@ export interface ClipperSavedScreenProps {
 /** The entry, or the repeating one, was added: says so, and opens it in the app. */
 export function ClipperSavedScreen(props: ClipperSavedScreenProps): JSX.Element {
   const t = useAppText()
+  const screenRef = useScreenFocus()
   return (
-    <Stack gap="lg">
-      <PageHeader title={t.t(`Clipper.savedTitle`)} />
-      <div data-e2e="clipper-saved">
-        <Notice tone="success" live>
-          {props.repeats ? t.t(`Clipper.savedRepeat`) : t.t(`Clipper.saved`)}
-        </Notice>
-      </div>
-      <Button href={props.href} target="_blank" class={ACTION} data-e2e="clipper-open">
-        {t.t(`Clipper.open`)}
-      </Button>
-      {props.footer}
-    </Stack>
+    <div ref={screenRef} tabIndex={-1} class="outline-hidden">
+      <Stack gap="lg">
+        <PageHeader title={t.t(`Clipper.savedTitle`)} />
+        <div data-e2e="clipper-saved">
+          <Notice tone="success" live>
+            {props.repeats ? t.t(`Clipper.savedRepeat`) : t.t(`Clipper.saved`)}
+          </Notice>
+        </div>
+        <Button href={props.href} target="_blank" class={ACTION} data-e2e="clipper-open">
+          {t.t(`Clipper.open`)}
+        </Button>
+        {props.footer}
+      </Stack>
+    </div>
   )
 }
 
@@ -243,19 +283,31 @@ export interface ClipperFooterProps {
   onDisconnect: () => void
   /** Disconnect cannot be pressed, while a save still needs the connection. */
   disabled?: boolean
+  /** Gives Disconnect primary emphasis, such as on a non-retryable problem screen. */
+  primary?: boolean
 }
 
 /** Which server the Clipper is connected to, with Disconnect: under every connected screen. */
-export function ClipperFooter({ host, onDisconnect, disabled }: ClipperFooterProps): JSX.Element {
+export function ClipperFooter(
+  { host, onDisconnect, disabled, primary }: ClipperFooterProps,
+): JSX.Element {
   const t = useAppText()
   return (
     <div class="flex items-center justify-between gap-3 border-t border-subtle pt-3 text-sm text-muted">
-      <span class="min-w-0 truncate">
-        {t.t(`Clipper.connectedTo`, { host })}
-      </span>
+      <div class="flex min-w-0 flex-col">
+        <span>{t.t(`Clipper.connectedTo`)}</span>
+        <bdi
+          dir="ltr"
+          translate={false}
+          class="block max-w-full self-start truncate text-start"
+          title={host}
+        >
+          {host}
+        </bdi>
+      </div>
       <Button
         id="clipper-disconnect"
-        variant="ghost"
+        variant={primary ? `primary` : `ghost`}
         class="min-h-11 shrink-0"
         onClick={onDisconnect}
         disabled={disabled}
@@ -267,17 +319,24 @@ export function ClipperFooter({ host, onDisconnect, disabled }: ClipperFooterPro
   )
 }
 
-/** The draft was saved without a connection: it is on this device and goes out later. */
-export function ClipperKeptScreen(props: { footer: ComponentChildren }): JSX.Element {
+/** The draft was saved on this device: it goes out later, either when online or on next open. */
+export function ClipperKeptScreen(
+  props: { footer: ComponentChildren; reason?: `offline` | `server` },
+): JSX.Element {
   const t = useAppText()
+  const screenRef = useScreenFocus()
   return (
-    <Stack gap="lg">
-      <PageHeader title={t.t(`Clipper.keptTitle`)} />
-      <div data-e2e="clipper-kept">
-        <Notice live>{t.t(`Clipper.kept`)}</Notice>
-      </div>
-      {props.footer}
-    </Stack>
+    <div ref={screenRef} tabIndex={-1} class="outline-hidden">
+      <Stack gap="lg">
+        <PageHeader title={t.t(`Clipper.keptTitle`)} />
+        <div data-e2e="clipper-kept">
+          {props.reason === `server`
+            ? <Notice tone="warning" urgent>{t.t(`Clipper.keptServer`)}</Notice>
+            : <Notice live>{t.t(`Clipper.kept`)}</Notice>}
+        </div>
+        {props.footer}
+      </Stack>
+    </div>
   )
 }
 
@@ -289,13 +348,19 @@ export interface ClipperRefusedDraft {
   amount: number
   currency: string
   reason: Message
+  /** Whether the draft adds a repeating entry rather than one entry. */
+  repeats?: boolean
 }
 
 export interface ClipperSummaryProps {
   /** How many drafts wait to be sent. */
   pending: number
+  /** Whether every waiting draft repeats. */
+  pendingRepeating?: boolean
   /** How many refused drafts are listed below. */
   refused: number
+  /** Whether every refused draft repeats. */
+  refusedRepeating?: boolean
   /** Takes the person to that list; without it, the list is not on the screen yet. */
   onSeeWhy?: () => void
 }
@@ -305,32 +370,52 @@ export interface ClipperSummaryProps {
  * to those. Its live region is there before the first draft, because a screen reader skips a region
  * that appears with its text.
  */
-export function ClipperSummary({ pending, refused, onSeeWhy }: ClipperSummaryProps): JSX.Element {
+export function ClipperSummary({
+  pending,
+  pendingRepeating,
+  refused,
+  refusedRepeating,
+  onSeeWhy,
+}: ClipperSummaryProps): JSX.Element {
   const t = useAppText()
+  const waitingKey = pendingRepeating ? `Clipper.waitingRepeat` : `Clipper.waiting`
+  const notAddedKey = refusedRepeating ? `Clipper.notAddedRepeat` : `Clipper.notAdded`
   return (
     // Out of the layout while empty, so it takes no gap above the screen.
     <div
       class={pending || refused ? `mb-4 flex flex-col gap-2` : `sr-only`}
       data-e2e="clipper-summary"
     >
-      <div aria-live="polite" class="flex flex-col gap-2">
-        {pending > 0 && (
-          <div data-e2e="clipper-waiting">
-            <Notice live={false}>{t.t(`Clipper.waiting`, { count: pending })}</Notice>
-          </div>
-        )}
-        {refused > 0 && (
-          <div data-e2e="clipper-not-added">
-            <Notice tone="danger" live={false}>
-              {t.t(`Clipper.notAdded`, { count: refused })}
-            </Notice>
-          </div>
-        )}
+      <div role="status" aria-live="polite" class="sr-only">
+        {pending > 0 && <p>{t.t(waitingKey, { count: pending })}</p>}
+        {refused > 0 && <p>{t.t(notAddedKey, { count: refused })}</p>}
       </div>
-      {refused > 0 && onSeeWhy && (
-        <Button variant="ghost" class={ACTION} onClick={onSeeWhy} data-e2e="clipper-see-why">
-          {t.t(`Clipper.seeWhy`)}
-        </Button>
+      {pending > 0 && (
+        <div data-e2e="clipper-waiting">
+          <Notice live={false}>{t.t(waitingKey, { count: pending })}</Notice>
+        </div>
+      )}
+      {refused > 0 && (
+        <div data-e2e="clipper-not-added">
+          <Notice
+            tone="danger"
+            live={false}
+            action={onSeeWhy
+              ? (
+                <Button
+                  variant="outline"
+                  class="min-h-11"
+                  onClick={onSeeWhy}
+                  data-e2e="clipper-see-why"
+                >
+                  {t.t(`Clipper.seeWhy`)}
+                </Button>
+              )
+              : undefined}
+          >
+            {t.t(notAddedKey, { count: refused })}
+          </Notice>
+        </div>
       )}
     </div>
   )
@@ -368,16 +453,29 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
       class="border-t border-subtle pt-4"
       data-e2e="clipper-refused"
     >
-      <h2 id="clipper-refused" tabIndex={-1} class="text-sm font-semibold">
+      <h2
+        id="clipper-refused"
+        tabIndex={-1}
+        class="w-fit rounded-sm scroll-mt-4 text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-focus"
+      >
         {t.t(`Clipper.refusedTitle`)}
       </h2>
       <ul>
         {props.refused.map((draft) => (
           <li key={draft.id} class="border-b border-subtle py-2 text-sm last:border-0">
             <div class="flex items-start justify-between gap-3">
-              <bdi id={`clipper-draft-${draft.id}`} class="min-w-0 break-words">
-                {text(draft).memo}
-              </bdi>
+              <span
+                id={`clipper-draft-${draft.id}`}
+                class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+              >
+                <bdi class="min-w-0 break-words">{text(draft).memo}</bdi>
+                {draft.repeats && (
+                  <>
+                    {` `}
+                    <Badge text={t.t(`Clipper.repeatingBadge`)} tone="neutral" variant="outline" />
+                  </>
+                )}
+              </span>
               <span class="shrink-0 tabular-nums">{text(draft).amount}</span>
             </div>
             <p class="text-muted">{messageText(t, draft.reason)}</p>
@@ -413,6 +511,38 @@ export function ClipperDrafts(props: ClipperDraftsProps): JSX.Element | null {
   )
 }
 
+export interface ClipperReplaceDialogProps {
+  /** The refused draft the person asked to open while the form has edits. */
+  draft: ClipperRefusedDraft
+  onReplace: () => void
+  onCancel: () => void
+}
+
+/** Asks before opening a refused draft replaces what the person entered in the form. */
+export function ClipperReplaceDialog(props: ClipperReplaceDialogProps): JSX.Element {
+  const t = useAppText()
+  const text = useDraftText()
+  const { memo, amount } = text(props.draft)
+  return (
+    <ConfirmDialog
+      tone="danger"
+      title={t.t(`Clipper.replaceTitle`)}
+      confirmLabel={t.t(`Clipper.replaceConfirm`)}
+      cancelLabel={t.t(`Clipper.replaceCancel`)}
+      closeLabel={t.t(`Clipper.replaceCancel`)}
+      onConfirm={props.onReplace}
+      onCancel={props.onCancel}
+      dataE2E="clipper-replace"
+      confirmDataE2E="clipper-replace-confirm"
+      cancelDataE2E="clipper-replace-cancel"
+    >
+      <p class="text-sm text-muted break-words">
+        {t.t(`Clipper.replaceBody`, { memo: isolate(memo), amount })}
+      </p>
+    </ConfirmDialog>
+  )
+}
+
 export interface ClipperDeleteDialogProps {
   /** The refused draft the person asked to delete. */
   draft: ClipperRefusedDraft
@@ -430,8 +560,8 @@ export function ClipperDeleteDialog(props: ClipperDeleteDialogProps): JSX.Elemen
   return (
     <ConfirmDialog
       tone="danger"
-      title={t.t(`Clipper.deleteTitle`)}
-      confirmLabel={t.t(`Clipper.deleteEntry`)}
+      title={t.t(props.draft.repeats ? `Clipper.deleteRepeatTitle` : `Clipper.deleteTitle`)}
+      confirmLabel={t.t(props.draft.repeats ? `Clipper.deleteRepeat` : `Clipper.deleteEntry`)}
       cancelLabel={t.t(`Clipper.deleteCancel`)}
       // The same name as Cancel, so no second, corner control with an English name is drawn.
       closeLabel={t.t(`Clipper.deleteCancel`)}
@@ -447,6 +577,34 @@ export function ClipperDeleteDialog(props: ClipperDeleteDialogProps): JSX.Elemen
         </p>
         <ErrorState message={messageText(t, props.error)} />
       </Stack>
+    </ConfirmDialog>
+  )
+}
+
+export interface ClipperDisconnectDialogProps {
+  /** The server's host, such as `app.pursekin.com`. */
+  host: string
+  onConfirm: () => void
+  onCancel: () => void
+}
+
+/** Asks before disconnecting when no drafts wait, since tokens are shown only once. */
+export function ClipperDisconnectDialog(props: ClipperDisconnectDialogProps): JSX.Element {
+  const t = useAppText()
+  return (
+    <ConfirmDialog
+      tone="danger"
+      title={t.t(`Clipper.disconnectTitle`, { host: isolate(props.host) })}
+      confirmLabel={t.t(`Clipper.disconnect`)}
+      cancelLabel={t.t(`Clipper.leaveClose`)}
+      closeLabel={t.t(`Clipper.leaveClose`)}
+      onConfirm={props.onConfirm}
+      onCancel={props.onCancel}
+      dataE2E="clipper-disconnect-dialog"
+      confirmDataE2E="clipper-disconnect-confirm"
+      cancelDataE2E="clipper-disconnect-cancel"
+    >
+      <p class="text-sm text-muted">{t.t(`Clipper.disconnectBody`)}</p>
     </ConfirmDialog>
   )
 }

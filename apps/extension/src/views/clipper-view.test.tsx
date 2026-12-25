@@ -4,17 +4,17 @@
  */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { render } from "preact"
 import { act } from "preact/test-utils"
 import { fakes, GROUP, network, PAGE, type Sent } from "./clipper-view.fakes.ts"
 import {
   type Area,
   CONNECTION,
   find,
+  openOffline,
   popup,
   ports,
   press,
-  root,
+  saveOffline,
   SERVER,
   settle,
   shown,
@@ -159,162 +159,100 @@ describe("ClipperView connecting", () => {
     expect(store).toEqual({})
   })
 
-  it("forgets the connection on Disconnect", async () => {
+  it("asks before disconnecting when no drafts wait, and Cancel keeps the connection", async () => {
     const store: Kept = { connection: CONNECTION, accountId: "card" }
     fakes(store, { ai: "AI_OFF" })
     await popup()
 
-    await act(() => find(`[data-e2e="clipper-disconnect"]`).click())
-    await settle()
+    await press("clipper-disconnect")
+    expect(shown("clipper-disconnect-dialog")).toContain("app.pursekin.com")
+    expect(store.connection).toEqual(CONNECTION)
+
+    await press("clipper-disconnect-cancel")
+    expect(shown("clipper-disconnect-dialog")).toBeNull()
+    expect(store.connection).toEqual(CONNECTION)
+    expect(shown("transaction-save")).not.toBeNull()
+  })
+
+  it("forgets the connection on confirmed Disconnect, and does not remove default origin", async () => {
+    const store: Kept = { connection: CONNECTION, accountId: "card" }
+    const { removedOrigins } = fakes(store, { ai: "AI_OFF" })
+    await popup()
+
+    await press("clipper-disconnect")
+    await press("clipper-disconnect-confirm")
 
     expect(store).toEqual({})
+    expect(removedOrigins).toEqual([])
     expect(document.querySelector(`[data-e2e="clipper-connect"]`)).not.toBeNull()
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it("removes host permission on confirmed Disconnect for a self-hosted server", async () => {
+    const selfHosted = { ...CONNECTION, server: "https://money.example.com" }
+    const store: Kept = { connection: selfHosted }
+    const { removedOrigins } = fakes(store, { ai: "AI_OFF" })
+    await popup()
+
+    await press("clipper-disconnect")
+    await press("clipper-disconnect-confirm")
+
+    expect(store).toEqual({})
+    expect(removedOrigins).toEqual(["https://money.example.com/*"])
+  })
+
+  it("closes the popup on Cancel, opens no tab, and renders no Back link", async () => {
+    let closed = 0
+    const prevClose = globalThis.close
+    globalThis.close = () => {
+      closed++
+    }
+    try {
+      const { tabs } = fakes({ connection: CONNECTION }, { ai: "AI_OFF" })
+      await popup()
+
+      expect(document.querySelector(`[data-e2e="page-back"]`)).toBeNull()
+      const cancel = find<HTMLButtonElement>(`[data-e2e="transaction-cancel"]`)
+      expect(cancel.tagName).toBe("BUTTON")
+      await press("transaction-cancel")
+
+      expect(closed).toBe(1)
+      expect(tabs).toEqual([])
+    } finally {
+      globalThis.close = prevClose
+    }
+  })
+
+  it("shows household wording for GROUP_NOT_FOUND and PLAN_LIMIT_REACHED", async () => {
+    const store: Kept = {}
+    fakes(store, { refuse: "GROUP_NOT_FOUND" })
+    await popup()
+    await type(`[data-e2e="clipper-token"]`, TOKEN)
+    await type(`[data-e2e="clipper-group"]`, GROUP)
+    await submit(`[data-e2e="clipper-connect"]`)
+    expect(document.body.textContent).toContain("household")
+    expect(document.body.textContent?.toLowerCase()).not.toContain("this group")
+
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      refuseSave: [402, "PLAN_LIMIT_REACHED"],
+    })
+    await popup()
+    await press("transaction-save")
+    expect(document.body.textContent).toContain("household")
+    expect(document.body.textContent?.toLowerCase()).not.toContain("the group")
   })
 })
 
 describe("ClipperView when the kept connection fails", () => {
-  it("says a revoked token is revoked, without Try again", async () => {
+  it("says a revoked token is revoked, without Try again, with next steps and focus", async () => {
     fakes({ connection: CONNECTION }, { refuse: "TOKEN_INVALID" })
 
     await popup()
 
     expect(find(`[data-e2e="clipper-problem"]`).textContent).toContain("revoked")
     expect(document.querySelector(`[data-e2e="clipper-retry"]`)).toBeNull()
-  })
-})
-
-const saves = (sent: Sent[]) => sent.filter((call) => call.path === "/entries")
-
-/** Opens once with a connection, so the lists are kept, then again without one. */
-async function openOffline(kept: Kept = { connection: CONNECTION, categoryId: "food" }) {
-  const server = fakes(kept, { ai: "AI_OFF" })
-  await popup()
-  network.online = false
-  await popup()
-  return server
-}
-
-/** Saves the form with `amount`, offline. */
-async function saveOffline(amount: string): Promise<void> {
-  await type(`#transaction-amount`, amount)
-  await press("transaction-save")
-}
-
-describe("ClipperView without a connection", () => {
-  it("offers a blank entry from the kept lists without reading the page", async () => {
-    const { pageReads } = fakes({ connection: CONNECTION })
-    await popup()
-    network.online = false
-
-    await popup()
-
-    expect(pageReads).toEqual([7])
-    expect(find(`[data-e2e="clipper-notice"]`).textContent).toContain("No connection")
-    expect(find<HTMLInputElement>(`#transaction-amount`).value).toBe("")
-  })
-
-  it("opens the live form when the lists cannot be stored", async () => {
-    fakes({ connection: CONNECTION })
-    const { storage } = (globalThis as unknown as { chrome: { storage: { local: Area } } }).chrome
-    storage.local.set = () => Promise.reject(new Error(`quota`))
-
-    await popup()
-
-    expect(shown("clipper-notice")).toContain("Filled in from this page")
-  })
-
-  it("says it cannot reach the server when no lists were kept", async () => {
-    fakes({ connection: CONNECTION })
-    network.online = false
-
-    await popup()
-
-    expect(shown("clipper-problem")).not.toBeNull()
-  })
-
-  it("shows a connection refusal, not the kept lists' form", async () => {
-    const kept: Kept = { connection: CONNECTION }
-    fakes(kept, { ai: "AI_OFF" })
-    await popup()
-    fakes(kept, { refuse: "TOKEN_INVALID" })
-
-    await popup()
-
-    expect(shown("clipper-problem")).not.toBeNull()
-    expect(shown("transaction-save")).toBeNull()
-  })
-
-  it("sends what waits on Retry", async () => {
-    const kept: Kept = { connection: CONNECTION, categoryId: "food" }
-    await openOffline(kept)
-    await saveOffline("5")
-    const server: Parameters<typeof fakes>[1] = {
-      refuse: "RATE_LIMITED",
-      refuseSave: [429, "RATE_LIMITED"],
-    }
-    const { sent } = fakes(kept, server)
-    network.online = true
-    await popup()
-    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
-    delete server.refuse
-    delete server.refuseSave
-
-    await press("clipper-retry")
-
-    expect(saves(sent).length).toBe(2)
-    expect(shown("clipper-waiting")).toBeNull()
-  })
-
-  it("keeps a saved draft, counts it, and says saved once the connection is back", async () => {
-    const { sent } = await openOffline()
-
-    await saveOffline("5")
-
-    expect(shown("clipper-kept")).not.toBeNull()
-    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
-    network.online = true
-    await act(() => void globalThis.dispatchEvent(new Event("online")))
-    await settle()
-
-    expect(shown("clipper-saved")).not.toBeNull()
-    expect(shown("clipper-waiting")).toBeNull()
-    expect(saves(sent).length).toBe(1)
-  })
-
-  it("sends a waiting draft when the popup is opened again", async () => {
-    const { sent } = await openOffline()
-    await saveOffline("5")
-    await popup()
-    await saveOffline("6")
-    expect(shown("clipper-waiting")).toBe("2 entries waiting to be sent")
-    network.online = true
-
-    await popup()
-
-    expect(saves(sent).map((call) => call.body?.amount)).toEqual([500, 600])
-    expect(shown("clipper-waiting")).toBeNull()
-  })
-
-  it("stops listening for the connection once closed", async () => {
-    const { sent } = await openOffline()
-    await saveOffline("5")
-    await act(() => render(null, root!))
-    network.online = true
-
-    globalThis.dispatchEvent(new Event("online"))
-    await settle()
-
-    expect(saves(sent)).toEqual([])
-  })
-
-  it("says the entry is not saved, never kept, when the device's storage fails", async () => {
-    store.putEntry = () => Promise.reject(new Error(`full`))
-    await openOffline()
-
-    await saveOffline("5")
-
-    expect(shown("clipper-kept")).toBeNull()
-    expect(document.body.textContent).toContain("couldn't be saved on this device")
+    expect(shown("clipper-problem-next")).toContain("API tokens")
+    expect(document.activeElement).not.toBe(document.body)
   })
 })
 
@@ -543,6 +481,129 @@ describe("ClipperView summary and safety", () => {
 
     expect(shown("clipper-summary")).toBe("")
   })
+
+  it("asks before Edit replaces typed form values, keeps them on Cancel, and focuses the field on Replace", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+    await type(`[data-e2e="transaction-memo"]`, "My typed note")
+    find(`[data-e2e="clipper-draft-edit"]`).focus()
+
+    await press("clipper-draft-edit")
+
+    expect(shown("clipper-replace")).toContain("Train ticket")
+    expect(shown("clipper-replace")).toContain("5.00")
+    await press("clipper-replace-cancel")
+    expect(shown("clipper-replace")).toBeNull()
+    expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("My typed note")
+    expect(document.activeElement?.getAttribute("data-e2e")).toBe("clipper-draft-edit")
+
+    await press("clipper-draft-edit")
+    await press("clipper-replace-confirm")
+    expect(shown("clipper-replace")).toBeNull()
+    expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("Train ticket")
+    expect(document.activeElement?.id).toBe("transaction-account")
+  })
+
+  it("opens Edit directly when the form has not been edited", async () => {
+    await refusedLater("ACCOUNT_NOT_FOUND")
+
+    await press("clipper-draft-edit")
+
+    expect(shown("clipper-replace")).toBeNull()
+    expect(find<HTMLTextAreaElement>(`[data-e2e="transaction-memo"]`).value).toBe("Train ticket")
+  })
+
+  it("never shows the saving entry as waiting to be sent while Save runs", async () => {
+    const answer = Promise.withResolvers<void>()
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      wait: { path: "/entries", until: answer.promise },
+    })
+    await popup()
+
+    await act(() => find(`[data-e2e="transaction-save"]`).click())
+    await settle()
+
+    expect(shown("clipper-waiting")).toBeNull()
+    answer.resolve()
+    await settle()
+    expect(shown("clipper-saved")).not.toBeNull()
+  })
+
+  it("keeps older waiting drafts counted without adding the entry currently saving", async () => {
+    const answer = Promise.withResolvers<void>()
+    await openOffline()
+    await saveOffline("5")
+    const server: Parameters<typeof fakes>[1] = {
+      ai: "AI_OFF",
+      refuseSave: [429, "RATE_LIMITED"],
+    }
+    fakes({ connection: CONNECTION, categoryId: "food" }, server)
+    network.online = true
+    await popup()
+    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
+
+    delete server.refuseSave
+    server.wait = { path: "/entries", until: answer.promise }
+    await type(`#transaction-amount`, "9")
+    await act(() => find(`[data-e2e="transaction-save"]`).click())
+    await settle()
+
+    expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
+    answer.resolve()
+    await settle()
+  })
+
+  it("does not blame the connection on the kept screen after a 500 server error", async () => {
+    fakes({ connection: CONNECTION, categoryId: "food" }, {
+      refuseSave: [500, "INTERNAL_ERROR"],
+    })
+    await popup()
+
+    await press("transaction-save")
+
+    const text = shown("clipper-kept") ?? ""
+    expect(text).toContain("server")
+    expect(text).not.toContain("connection")
+  })
+
+  it("shows a storage error screen with Retry when reading saved settings fails on mount", async () => {
+    const kept: Kept = { connection: CONNECTION }
+    fakes(kept, { ai: "AI_OFF" })
+    const local = (globalThis as unknown as {
+      chrome: { storage: { local: { get: () => Promise<Kept> } } }
+    }).chrome.storage.local
+    const originalGet = local.get
+    local.get = () => Promise.reject(new Error(`storage broken`))
+
+    await popup()
+
+    expect(shown("clipper-problem")).toContain("saved settings")
+    expect(shown("clipper-disconnect")).toBeNull()
+    expect(shown("clipper-retry")).not.toBeNull()
+
+    local.get = originalGet
+    await press("clipper-retry")
+    expect(shown("clipper-notice")).not.toBeNull()
+  })
+
+  it("shows a storage error screen instead of hanging when offline fallback cannot read storage", async () => {
+    const kept: Kept = { connection: CONNECTION }
+    fakes(kept, { ai: "AI_OFF" })
+    await popup()
+    network.online = false
+    const local = (globalThis as unknown as {
+      chrome: { storage: { local: { get: () => Promise<Kept> } } }
+    }).chrome.storage.local
+    let calls = 0
+    local.get = () => {
+      calls++
+      if (calls === 1) return Promise.resolve(structuredClone(kept))
+      return Promise.reject(new Error(`storage broken`))
+    }
+
+    await popup()
+
+    expect(shown("clipper-problem")).toContain("saved settings")
+  })
 })
 
 /** Saves "Train ticket" offline, then reopens online where the server refuses it for `reason`. */
@@ -630,11 +691,12 @@ describe("ClipperView disconnecting with drafts waiting", () => {
     await popup()
 
     await press("clipper-disconnect")
+    await press("clipper-disconnect-confirm")
 
     expect(shown("clipper-connect")).not.toBeNull()
   })
 
-  it("disconnects at once when nothing waits, deleting the queue's storage", async () => {
+  it("disconnects after confirmation when nothing waits, deleting the queue's storage", async () => {
     const kept: Kept = { connection: CONNECTION }
     let deleted = 0
     ports.deleteStore = () => Promise.resolve(void deleted++)
@@ -642,6 +704,9 @@ describe("ClipperView disconnecting with drafts waiting", () => {
     await popup()
 
     await press("clipper-disconnect")
+    expect(deleted).toBe(0)
+    expect(kept.connection).toEqual(CONNECTION)
+    await press("clipper-disconnect-confirm")
 
     expect(deleted).toBe(1)
     expect(kept).toEqual({})

@@ -12,7 +12,13 @@ import {
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { TransactionKind } from "@domain/transactions"
 import { type Connection, type EntryFields, tokenApi } from "./api.ts"
-import { createEntryQueue, type DraftPayload, type QueuePorts, refusalOf } from "./entry-queue.ts"
+import {
+  createEntryQueue,
+  type DraftPayload,
+  isRepeatingDraft,
+  type QueuePorts,
+  refusalOf,
+} from "./entry-queue.ts"
 
 const CONNECTION: Connection = {
   server: `https://app.example.com`,
@@ -98,7 +104,7 @@ describe(`entry queue of repeating entries`, () => {
   it(`resends a rule whose answer was lost under the same id and key, and adds one`, async () => {
     const { rows, sent, open } = device(`lost`)
     const id = uuidV7()
-    expect(await open().save(id, repeating())).toEqual({ kind: `kept` })
+    expect(await open().save(id, repeating())).toEqual({ kind: `kept`, reason: `offline` })
 
     await open().flush()
 
@@ -117,7 +123,7 @@ describe(`entry queue of repeating entries`, () => {
   it(`sends a rule kept offline as a rule, with its switch still in the draft`, async () => {
     const { sent, network, store, open } = device()
     network.online = false
-    expect(await open().save(uuidV7(), repeating())).toEqual({ kind: `kept` })
+    expect(await open().save(uuidV7(), repeating())).toEqual({ kind: `kept`, reason: `offline` })
     expect((await store.readOutbox())[0].payload.repeat).toEqual({ every: `month`, on: true })
 
     network.online = true
@@ -142,6 +148,49 @@ describe(`entry queue of repeating entries`, () => {
       expect(rows.size).toBe(1)
     }
   })
+
+  it(`identifies repeating drafts by rrule`, async () => {
+    const { network, open, store } = device()
+    network.online = false
+    const queue = open()
+    await queue.save(uuidV7(), repeating())
+    await queue.save(uuidV7(), draft())
+    const [repeatDraft, singleDraft] = await store.readOutbox()
+    expect(isRepeatingDraft(repeatDraft)).toBe(true)
+    expect(isRepeatingDraft(singleDraft)).toBe(false)
+  })
+
+  it(`uses Clipper.repeatPlanLimit when a repeating save hits the plan limit, online or offline`, async () => {
+    const online = device([402, `PLAN_LIMIT_REACHED`])
+    expect(await online.open().save(uuidV7(), repeating())).toEqual({
+      kind: `refused`,
+      message: `Clipper.repeatPlanLimit`,
+    })
+
+    const offline = device([402, `PLAN_LIMIT_REACHED`])
+    offline.network.online = false
+    const queue = offline.open()
+    expect(await queue.save(uuidV7(), repeating())).toEqual({ kind: `kept`, reason: `offline` })
+    offline.network.online = true
+    await queue.flush()
+    const [refused] = await offline.store.readOutbox()
+    expect(refused.status).toBe(`conflict`)
+    expect(refusalOf(refused)).toBe(`Clipper.repeatPlanLimit`)
+  })
+
+  it(`uses Clipper.planLimit for a single plan limit and keeps the original reason for a repeating non-plan refusal`, async () => {
+    const single = device([402, `PLAN_LIMIT_REACHED`])
+    expect(await single.open().save(uuidV7(), draft())).toEqual({
+      kind: `refused`,
+      message: `Clipper.planLimit`,
+    })
+
+    const other = device([404, `ACCOUNT_NOT_FOUND`])
+    expect(await other.open().save(uuidV7(), repeating())).toMatchObject({
+      kind: `refused`,
+      message: { error: { reason: `ACCOUNT_NOT_FOUND` } },
+    })
+  })
 })
 
 describe(`entry queue`, () => {
@@ -160,7 +209,7 @@ describe(`entry queue`, () => {
     const queue = open()
     network.online = false
 
-    expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept` })
+    expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept`, reason: `offline` })
     expect(sent).toEqual([])
     network.online = true
     await queue.flush()
@@ -173,7 +222,7 @@ describe(`entry queue`, () => {
 
   it(`resends a lost answer under the same id and key after the popup is reopened`, async () => {
     const { rows, sent, open } = device(`lost`)
-    expect(await open().save(uuidV7(), draft())).toEqual({ kind: `kept` })
+    expect(await open().save(uuidV7(), draft())).toEqual({ kind: `kept`, reason: `offline` })
 
     await open().flush()
 
@@ -200,19 +249,19 @@ describe(`entry queue`, () => {
     expect(sent[1].key).not.toBe(sent[2].key)
   })
 
-  const kept: [string, Answer][] = [
-    [`no answer`, `down`],
-    [`a page that is not the API's`, `portal`],
-    [`a send still in progress`, [409, `IDEMPOTENCY_IN_PROGRESS`]],
-    [`a rate limit`, [429, `RATE_LIMITED`]],
-    [`a server error`, [500, `INTERNAL_ERROR`]],
+  const kept: [string, Answer, `offline` | `server`][] = [
+    [`no answer`, `down`, `offline`],
+    [`a page that is not the API's`, `portal`, `offline`],
+    [`a send still in progress`, [409, `IDEMPOTENCY_IN_PROGRESS`], `server`],
+    [`a rate limit`, [429, `RATE_LIMITED`], `server`],
+    [`a server error`, [500, `INTERNAL_ERROR`], `server`],
   ]
-  for (const [what, answer] of kept) {
+  for (const [what, answer, reason] of kept) {
     it(`keeps a draft after ${what} and sends it later`, async () => {
       const { rows, open, store } = device(answer)
       const queue = open()
 
-      expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept` })
+      expect(await queue.save(uuidV7(), draft())).toEqual({ kind: `kept`, reason })
       expect((await store.readOutbox()).map((entry) => entry.status)).toEqual([`pending`])
       await queue.flush()
 
@@ -232,7 +281,10 @@ describe(`entry queue`, () => {
 
       const outcome = await open().save(uuidV7(), draft())
 
-      expect(outcome).toMatchObject({ kind: `blocked`, message: { error: { reason } } })
+      expect(outcome).toMatchObject({
+        kind: `blocked`,
+        message: reason === `GROUP_NOT_FOUND` ? `Clipper.groupNotFound` : { error: { reason } },
+      })
       expect((await store.readOutbox()).map((entry) => entry.status)).toEqual([`pending`])
     })
   }
@@ -251,7 +303,7 @@ describe(`entry queue`, () => {
 
     expect(outcome).toMatchObject({
       kind: `refused`,
-      message: { error: { reason: `PLAN_LIMIT_REACHED` } },
+      message: `Clipper.planLimit`,
     })
     expect(await store.readOutbox()).toEqual([])
   })
@@ -491,15 +543,40 @@ describe(`entry queue`, () => {
     const malformed = await later(refuse(secret, { memo: { code: secret, values: null } }))
     const unknown = await later(refuse(secret))
 
-    expect(refusalOf(named)).toEqual({
-      error: { message: ``, reason: `PLAN_LIMIT_REACHED`, status: 402 },
-    })
+    expect(refusalOf(named)).toBe(`Clipper.planLimit`)
     expect(refusalOf(field)).toEqual({ key: `Field.maxLength`, values: { rule: 500, count: 500 } })
     expect(refusalOf(hostile)).toEqual({ key: `Field.invalid` })
     expect(refusalOf(extra)).toEqual({ key: `Field.minExclusive`, values: { rule: 0, count: 0 } })
     expect(refusalOf(malformed)).toEqual({ key: `Field.invalid` })
     expect(refusalOf(unknown)).toBe(`Code.bad_request`)
     expect(JSON.stringify(await store.readOutbox())).not.toContain(secret)
+  })
+
+  it(`reports a connection refusal on an earlier queued draft when saving a new one`, async () => {
+    const { network, open } = device([401, `TOKEN_INVALID`])
+    const queue = open()
+    network.online = false
+    await queue.save(uuidV7(), draft(`First`))
+    network.online = true
+
+    const outcome = await queue.save(uuidV7(), draft(`Second`))
+
+    expect(outcome).toMatchObject({
+      kind: `blocked`,
+      message: { error: { reason: `TOKEN_INVALID` } },
+    })
+  })
+
+  it(`reports a server error on an earlier queued draft when saving a new one`, async () => {
+    const { network, open } = device([500, `INTERNAL_ERROR`])
+    const queue = open()
+    network.online = false
+    await queue.save(uuidV7(), draft(`First`))
+    network.online = true
+
+    const outcome = await queue.save(uuidV7(), draft(`Second`))
+
+    expect(outcome).toEqual({ kind: `kept`, reason: `server` })
   })
 })
 

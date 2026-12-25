@@ -24,7 +24,10 @@ import {
   ADMIN_GROUP_NOT_FOUND,
   type AdminGroupsService,
   createAdminGroupsRoutes,
+  groupsAdminModule,
 } from "./groups.ts"
+import { dashboardAdminModule } from "./dashboard.ts"
+import type { AdminModuleContext } from "./module.ts"
 import { apiError } from "../../_testing/api-error.ts"
 import { brokenStore, memoryStore } from "../../_testing/auth-routes.ts"
 import {
@@ -683,5 +686,74 @@ describe(`admin group thumbnails: their own budget (#536)`, () => {
 
     expect((await send(app, thumbnail)).status).toBe(200)
     expect(errors.map((error) => (error as Error).message)).toEqual([`valkey is down`])
+  })
+})
+
+describe(`admin module AI review cap forwarding`, () => {
+  const FIXED_NOW = new Date(`2026-12-24T12:00:00.000Z`)
+
+  it(`dashboardAdminModule passes aiReview.server or null to db.admin.stats`, async () => {
+    const calls: unknown[][] = []
+    const context = (aiReview?: AdminModuleContext[`aiReview`]) =>
+      ({
+        db: {
+          admin: {
+            stats: (now: Date, cap?: number | null) => {
+              calls.push([now, cap])
+              return Promise.resolve({ aiReview: { used: 0, cap: cap ?? null } })
+            },
+          },
+        },
+        limit: passThrough,
+        now: () => FIXED_NOW,
+        aiReview,
+      }) as unknown as AdminModuleContext
+
+    await dashboardAdminModule.routes(context({ perHousehold: 5, server: 50 })).request(`/stats`)
+    await dashboardAdminModule.routes(context(null)).request(`/stats`)
+    await dashboardAdminModule.routes(context(undefined)).request(`/stats`)
+
+    expect(calls).toEqual([
+      [FIXED_NOW, 50],
+      [FIXED_NOW, null],
+      [FIXED_NOW, null],
+    ])
+  })
+
+  it(`groupsAdminModule passes now and aiReview.perHousehold or null to db.adminGroups.find`, async () => {
+    const calls: unknown[][] = []
+    const context = (aiReview?: AdminModuleContext[`aiReview`]) =>
+      ({
+        db: {
+          adminGroups: {
+            find: (
+              id: string,
+              graceDays: number,
+              opts?: { now?: Date; aiReviewCap?: number | null },
+            ) => {
+              calls.push([id, graceDays, opts])
+              return Promise.resolve(detail)
+            },
+          },
+        },
+        limit: passThrough,
+        thumbnailLimit: passThrough,
+        billing: { provider: null, graceDays: 3, dashboardUrl: null },
+        readFile: () => Promise.resolve(null),
+        now: () => FIXED_NOW,
+        aiReview,
+      }) as unknown as AdminModuleContext
+
+    await groupsAdminModule.routes(context({ perHousehold: 12, server: 99 })).request(
+      `/groups/${GROUP_ID}`,
+    )
+    await groupsAdminModule.routes(context(null)).request(`/groups/${GROUP_ID}`)
+    await groupsAdminModule.routes(context(undefined)).request(`/groups/${GROUP_ID}`)
+
+    expect(calls).toEqual([
+      [GROUP_ID, 3, { now: FIXED_NOW, aiReviewCap: 12 }],
+      [GROUP_ID, 3, { now: FIXED_NOW, aiReviewCap: null }],
+      [GROUP_ID, 3, { now: FIXED_NOW, aiReviewCap: null }],
+    ])
   })
 })

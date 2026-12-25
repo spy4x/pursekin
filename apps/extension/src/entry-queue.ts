@@ -47,7 +47,7 @@ export type Draft = OutboxEntry<DraftPayload, Server>
 export type SaveOutcome =
   | { kind: `sent` }
   /** On this device; it goes out later. */
-  | { kind: `kept` }
+  | { kind: `kept`; reason: `offline` | `server` }
   /** On this device, but the connection was refused: it waits until that is fixed. */
   | { kind: `blocked`; message: Message }
   | { kind: `refused`; message: Message }
@@ -80,7 +80,21 @@ function deleteDatabase(name: string): Promise<void> {
 }
 
 function refusal(failure: ApiFailure): Message {
+  if (failure.reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
+  if (failure.reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
   return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
+}
+
+/** Whether a queued draft adds a repeating entry rather than one entry. */
+export function isRepeatingDraft(draft: Draft): boolean {
+  return `rrule` in draft.payload.fields
+}
+
+function repeatRefusal(message: Message, repeating: boolean): Message {
+  const isPlanLimit = message === `Clipper.planLimit` ||
+    (typeof message === `object` && `error` in message &&
+      message.error.reason === `PLAN_LIMIT_REACHED`)
+  return repeating && isPlanLimit ? `Clipper.repeatPlanLimit` : message
 }
 
 /**
@@ -96,13 +110,15 @@ function stored({ reason, status, fields }: ErrorAnswer): Message {
     if (typeof rule !== `number`) return { key: `Field.invalid` }
     return fieldMessage({ code, values: { rule, exclusive: exclusive === true } })
   }
+  if (reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
+  if (reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
   return known(`Reason.${reason}`) ? { error: { message: ``, reason, status } } : `Code.bad_request`
 }
 
 /** Why a refused draft was refused, from what {@link classify} stored as its conflict's message. */
 export function refusalOf(draft: Draft): Message {
   try {
-    return JSON.parse(draft.conflict!.message) as Message
+    return repeatRefusal(JSON.parse(draft.conflict!.message) as Message, isRepeatingDraft(draft))
   } catch {
     // Only the outbox's own refusal of a server error it saw three times stores a plain sentence.
     return `Code.internal`
@@ -128,6 +144,7 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
   const lock = ports.lock ?? createWebLock(ports.locks ?? navigator.locks, name)
   let destroyed = false
   let blocked: Message | null = null
+  let keptReason: `offline` | `server` = `offline`
 
   // A deleted queue is neither read nor written again, which would create it anew.
   const gone = () => Promise.reject(new Error(`The queue was deleted`))
@@ -153,11 +170,17 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
           ? api.addRule(entityId, fields, key)
           : api.addEntry(entityId, fields, key))
         blocked = null
+        keptReason = `offline`
       } catch (error) {
         if (!(error instanceof ApiFailure)) throw error
         // Only an earlier send of this draft can hold its id, so the household has it.
         if (error.reason === `ID_ALREADY_EXISTS`) return
-        blocked = CONNECTION_REFUSALS.includes(error.reason) ? refusal(error) : null
+        if (CONNECTION_REFUSALS.includes(error.reason)) {
+          blocked = refusal(error)
+        } else {
+          blocked = null
+          keptReason = error.answer ? `server` : `offline`
+        }
         throw error
       }
     },
@@ -184,20 +207,24 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
       // Another Clipper corrected or deleted it, so what this form holds is stale.
       if (reopened && !refused) return { kind: `refused`, message: `Reason.ID_ALREADY_EXISTS` }
       blocked = null
+      keptReason = `offline`
       const outcome = await outbox.submit(
         refused
           ? { kind: `update`, entityId: id, payload, version: 1 }
           : { kind: `create`, entityId: id, payload },
       )
       if (outcome.kind === `failed`) {
-        return { kind: `refused`, message: refusal(outcome.error as ApiFailure) }
+        return {
+          kind: `refused`,
+          message: repeatRefusal(refusal(outcome.error as ApiFailure), `rrule` in payload.fields),
+        }
       }
       if (outcome.kind === `conflict`) {
         const draft = outbox.entries().find((entry) => entry.entityId === id)!
         return { kind: `refused`, message: refusalOf(draft) }
       }
       if (outcome.kind === `sent`) return { kind: `sent` }
-      return blocked ? { kind: `blocked`, message: blocked } : { kind: `kept` }
+      return blocked ? { kind: `blocked`, message: blocked } : { kind: `kept`, reason: keptReason }
     },
 
     /** Deletes a refused draft. */
@@ -206,6 +233,15 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
     /** Deletes the queue's storage, drafts included, once no send is in flight. */
     destroy(): Promise<void> {
       return lock(erase)
+    },
+
+    /** Checks whether the queue holds drafts without deleting anything. */
+    inspect(): Promise<`empty` | `waiting` | `unreadable`> {
+      return lock(async () => {
+        const drafts = await guarded.readOutbox().catch(() => null)
+        if (!drafts) return `unreadable`
+        return drafts.length ? `waiting` : `empty`
+      })
     },
 
     /**

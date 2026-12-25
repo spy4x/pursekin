@@ -21,6 +21,7 @@ import {
   type ClipperConnectErrors,
   ClipperConnectScreen,
   ClipperDeleteDialog,
+  ClipperDisconnectDialog,
   ClipperDrafts,
   ClipperFooter,
   ClipperKeptScreen,
@@ -28,6 +29,7 @@ import {
   ClipperProblemScreen,
   type ClipperRefusedDraft,
   ClipperRepeat,
+  ClipperReplaceDialog,
   ClipperSavedScreen,
   ClipperSummary,
 } from "@ui/clipper-screens.tsx"
@@ -39,7 +41,7 @@ import {
 } from "@ui/transaction-editor-screen.tsx"
 import { clearUnfitParts } from "../../../spa/src/state/transaction-parts.ts"
 import { type AiState, ApiFailure, type Connection, tokenApi } from "../api.ts"
-import { allowServer, forget, keep, kept, openTab, pageText } from "../browser.ts"
+import { allowServer, closePopup, forget, forgetServer, keep, kept, pageText } from "../browser.ts"
 import { DEFAULT_SERVER, groupIdFrom, serverOrigin } from "../connection.ts"
 import {
   draftValue,
@@ -55,6 +57,7 @@ import {
   type Draft,
   type DraftRepeat,
   type EntryQueue,
+  isRepeatingDraft,
   type QueuePorts,
   refusalOf,
 } from "../entry-queue.ts"
@@ -62,10 +65,10 @@ import {
 type Phase =
   | { at: `loading` }
   | { at: `connect` }
-  | { at: `problem`; message: Message; retry: boolean }
+  | { at: `problem`; title?: Message; message: Message; retry: boolean }
   | { at: `entry`; lists: EntryLists; notice: Message | null }
   /** `repeats`: a repeating entry was saved, not one entry. */
-  | { at: `kept`; id: string; repeats: boolean }
+  | { at: `kept`; id: string; repeats: boolean; reason: `offline` | `server` }
   | { at: `saved`; repeats: boolean }
 
 const BLANK_CONNECT = { server: DEFAULT_SERVER, token: ``, group: `` }
@@ -81,6 +84,8 @@ function failureOf(cause: unknown): ApiFailure {
 }
 
 function said(failure: ApiFailure): Message {
+  if (failure.reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
+  if (failure.reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
   return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
 }
 
@@ -128,7 +133,7 @@ async function connectErrors(connection: Connection): Promise<ClipperConnectErro
           : { ...NO_CONNECT_ERRORS, group: `Clipper.wrongGroup` }
       }
       case `GROUP_NOT_FOUND`:
-        return { ...NO_CONNECT_ERRORS, group: `Reason.GROUP_NOT_FOUND` }
+        return { ...NO_CONNECT_ERRORS, group: `Clipper.groupNotFound` }
       default:
         return { ...NO_CONNECT_ERRORS, form: said(failure) }
     }
@@ -150,6 +155,7 @@ function listed(draft: Draft): ClipperRefusedDraft {
     amount: draft.payload.fields.amount,
     currency: draft.payload.fields.currency,
     reason: refusalOf(draft),
+    repeats: isRepeatingDraft(draft),
   }
 }
 
@@ -178,8 +184,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   const [saving, setSaving] = useState(false)
   const [lists, setLists] = useState<EntryLists | null>(null)
   const [drafts, setDrafts] = useState<readonly Draft[]>([])
-  /** Why Disconnect asks first: drafts wait, or the storage that may hold them cannot be read. */
-  const [leaving, setLeaving] = useState<`waiting` | `unreadable` | null>(null)
+  /** Why Disconnect asks first: no drafts, drafts wait, or unreadable storage. */
+  const [leaving, setLeaving] = useState<`empty` | `waiting` | `unreadable` | null>(null)
   /** The form holds a refused draft opened again. */
   const [reopened, setReopened] = useState(false)
   const [leaveError, setLeaveError] = useState<Message | null>(null)
@@ -187,6 +193,10 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   const [draftId, setDraftId] = useState(``)
   /** The field a reopened draft's refusal names, which the form focuses instead of the amount. */
   const [focusField, setFocusField] = useState<`account` | `category` | null>(null)
+  /** JSON snapshot of the form when `showEntry` opened it, to tell if the person changed it. */
+  const [baseline, setBaseline] = useState(``)
+  /** The refused draft waiting for confirmation before it replaces edited form values. */
+  const [replacing, setReplacing] = useState<Draft | null>(null)
   /** The refused draft whose deletion is asked about. */
   const [deleting, setDeleting] = useState<Draft | null>(null)
   const [deleteError, setDeleteError] = useState<Message | null>(null)
@@ -224,6 +234,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     setLists(next)
     setValue(form)
     setRepeat(repeat)
+    setBaseline(JSON.stringify({ value: form, repeatOn: repeat?.on ?? false }))
     setErrors(NO_ENTRY_ERRORS)
     setPhase({ at: `entry`, lists: next, notice })
   }
@@ -271,7 +282,10 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         api.accounts(),
         api.categories(),
         pageDraft(api, ai),
-        kept(),
+        kept().catch((error) => {
+          console.error(`Clipper: the kept settings were not read`, error)
+          return {}
+        }),
       ])
       const live = {
         accounts: accounts.filter((account) => !account.archived),
@@ -289,7 +303,19 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
       )
     } catch (cause) {
       const failure = failureOf(cause)
-      const last = await kept()
+      const last = await kept().catch((error) => {
+        console.error(`Clipper: the kept settings were not read`, error)
+        return null
+      })
+      if (!last) {
+        setPhase({
+          at: `problem`,
+          title: `Clipper.storageTitle`,
+          message: `Clipper.storageFailed`,
+          retry: true,
+        })
+        return
+      }
       // Another household's accounts must not be offered for this one.
       const own = last.lists?.server === next.server && last.lists.groupId === next.groupId
         ? last.lists
@@ -304,10 +330,22 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     }
   }
 
-  useEffect(() => {
-    void kept().then((last) =>
-      last.connection ? open(last.connection) : setPhase({ at: `connect` })
+  function load(): void {
+    setPhase({ at: `loading` })
+    void kept().then(
+      (last) => (last.connection ? open(last.connection) : setPhase({ at: `connect` })),
+      () =>
+        setPhase({
+          at: `problem`,
+          title: `Clipper.storageTitle`,
+          message: `Clipper.storageFailed`,
+          retry: true,
+        }),
     )
+  }
+
+  useEffect(() => {
+    load()
   }, [])
 
   async function connect(): Promise<void> {
@@ -347,6 +385,15 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   }
 
   async function disconnect(): Promise<void> {
+    const found = await queue!.inspect().catch((error) => {
+      console.error(`Clipper: the queue could not be checked`, error)
+      return `unreadable` as const
+    })
+    setLeaveError(null)
+    setLeaving(found)
+  }
+
+  async function confirmEmptyDisconnect(): Promise<void> {
     const found = await queue!.destroyIfEmpty().catch((error) => {
       console.error(`Clipper: the queue stayed`, error)
       return `deleted` as const
@@ -370,7 +417,9 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   }
 
   async function leave(): Promise<void> {
+    const server = connection?.server
     await forget()
+    if (server) await forgetServer(server)
     setLeaving(null)
     setConnection(null)
     setValue(null)
@@ -404,7 +453,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         outcome.kind === `sent`
           ? { at: `saved`, repeats }
           : outcome.kind === `kept`
-          ? { at: `kept`, id, repeats }
+          ? { at: `kept`, id, repeats, reason: outcome.reason }
           : { at: `problem`, message: outcome.message, retry: false },
       )
     } catch {
@@ -415,6 +464,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   }
 
   const draftOf = (id: string) => drafts.find((draft) => draft.entityId === id)!
+  const formChanged = phase.at === `entry` && value !== null &&
+    JSON.stringify({ value, repeatOn: repeat?.on ?? false }) !== baseline
   // The draft open in the form is not listed, so it cannot be deleted or reopened from under it.
   const refused = drafts.filter((draft) =>
     draft.status === `conflict` && !(phase.at === `entry` && draft.entityId === draftId)
@@ -424,12 +475,29 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
       <ClipperDrafts
         refused={refused.map(listed)}
         disabled={saving}
-        onEdit={lists ? (id) => edit(draftOf(id)) : undefined}
+        onEdit={lists
+          ? (id) => {
+            const draft = draftOf(id)
+            if (formChanged) setReplacing(draft)
+            else edit(draft)
+          }
+          : undefined}
         onDelete={(id) => {
           setDeleteError(null)
           setDeleting(draftOf(id))
         }}
       />
+      {replacing && (
+        <ClipperReplaceDialog
+          draft={listed(replacing)}
+          onReplace={() => {
+            const draft = replacing
+            setReplacing(null)
+            edit(draft)
+          }}
+          onCancel={() => setReplacing(null)}
+        />
+      )}
       {deleting && (
         <ClipperDeleteDialog
           draft={listed(deleting)}
@@ -442,9 +510,17 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         host={new URL(connection.server).host}
         onDisconnect={disconnect}
         disabled={saving}
+        primary={phase.at === `problem` && !phase.retry}
       />
+      {leaving === `empty` && (
+        <ClipperDisconnectDialog
+          host={new URL(connection.server).host}
+          onConfirm={confirmEmptyDisconnect}
+          onCancel={() => setLeaving(null)}
+        />
+      )}
       <ClipperLeaveDialog
-        open={leaving !== null}
+        open={leaving === `waiting` || leaving === `unreadable`}
         unreadable={leaving === `unreadable`}
         error={leaveError}
         onKeep={leave}
@@ -484,11 +560,16 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
       case `problem`:
         return (
           <ClipperProblemScreen
+            title={phase.title}
             message={phase.message}
-            onRetry={phase.retry && connection
+            onRetry={phase.retry
               ? () => {
-                send(queue!)
-                void open(connection)
+                if (connection) {
+                  send(queue!)
+                  void open(connection)
+                } else {
+                  load()
+                }
               }
               : undefined}
             footer={footer}
@@ -498,7 +579,9 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         return savedScreen(phase.repeats)
       case `kept`:
         // Gone from the queue: it was sent.
-        return keptDraft ? <ClipperKeptScreen footer={footer} /> : savedScreen(phase.repeats)
+        return keptDraft
+          ? <ClipperKeptScreen reason={phase.reason} footer={footer} />
+          : savedScreen(phase.repeats)
       case `entry`: {
         const { lists } = phase
         const references = entryReferences(lists)
@@ -532,8 +615,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
               dirty
               accountAmountRequired
               onSave={() => saveEntry(lists)}
-              backHref={`/transactions?group=${connection!.groupId}`}
-              navigate={(href) => openTab(`${connection!.server}${href}`)}
+              onCancel={closePopup}
+              stickyFooter
               notice={
                 <>
                   {phase.notice !== null && (
@@ -548,7 +631,12 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
                       onChange={(on) => {
                         setRepeat({ ...repeat, on })
                         // The repeat's own refusals no longer hold; Save checks the rest again.
-                        setErrors({ ...errors, parts: null, date: null })
+                        setErrors({
+                          ...errors,
+                          parts: null,
+                          date: null,
+                          form: errors.form === `Clipper.repeatPlanLimit` ? null : errors.form,
+                        })
                       }}
                       today={today()}
                     />
@@ -563,11 +651,16 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     }
   }
   // Outside the switch, so its live region stays mounted through every phase.
+  const pendingDrafts = drafts.filter((draft) =>
+    draft.status === `pending` && !(saving && draft.entityId === draftId)
+  )
   return (
     <>
       <ClipperSummary
-        pending={drafts.filter((draft) => draft.status === `pending`).length}
+        pending={pendingDrafts.length}
+        pendingRepeating={pendingDrafts.length > 0 && pendingDrafts.every(isRepeatingDraft)}
         refused={refused.length}
+        refusedRepeating={refused.length > 0 && refused.every(isRepeatingDraft)}
         onSeeWhy={phase.at === `loading` ? undefined : () => {
           const heading = document.getElementById(`clipper-refused`)!
           heading.focus()

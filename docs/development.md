@@ -33,8 +33,8 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `ts:check`                   | Type check, including tests, scripts, benchmarks and translations                              |
 | `audit`                      | Fails on a known advisory in a locked npm package; CI's `audit` step ([how to fix or accept one](woodpecker-ci-setup.md#overview)) |
 | `test`                       | Unit tests, in parallel; one file or folder too (below the table)                               |
-| `guards`                     | The fast repo-wide guards in `tests/*.test.ts`, about a minute; run them before review          |
 | `test:runtime`               | Unit tests without type checking, paired with `ts:check` in `check:all`                         |
+| `guards`                     | The fast repo-wide guards in `tests/*.test.ts`, about a minute; run them before review          |
 | `test:integration`           | Integration tests (Postgres, Valkey); one file or folder too                                    |
 | `test:integration:throwaway` | The same, against a Postgres and Valkey of their own, removed when it ends                      |
 | `test:backup`                | Backs a database up and restores it, in containers of its own                                   |
@@ -94,10 +94,10 @@ those, with their permissions and all their output: `deno task test apps/api/rou
 groups and their permissions are in `infra/scripts/test.ts`. Source scans in `tests/` share one
 process and the union of their read paths. Scans that need the whole checkout, tests eligible for
 `--related` and tests without permissions each have a separate group. A full run fails at once and
-names each test file in no group, so a new test never skips silently. On a Woodpecker pull
-request, `deno task test` and `deno task test:integration` run only the test files a change can
-affect ([woodpecker-ci-setup.md](woodpecker-ci-setup.md)); a local run, without Woodpecker's
-variables, runs them all by default.
+names each test file in no group, so a new test never skips silently. On a CI pull request,
+`deno task test` and `deno task test:integration` run only the test files a change can affect
+([woodpecker-ci-setup.md](woodpecker-ci-setup.md)); a local run, without those CI variables, runs
+them all by default.
 
 For uncommitted edits, run `deno task test --changed` or `deno task test:integration --changed`.
 Both trace staged, unstaged and untracked TypeScript files, excluding ignored files. Explicit

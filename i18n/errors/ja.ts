@@ -296,7 +296,8 @@ export default {
   "Reason.CATEGORY_KIND_MISMATCH":
     "支出には支出カテゴリーが必要です。別のカテゴリーを選んでください。",
   "Reason.NO_RATE": "この日付の為替レートはまだありません。口座の通貨での金額も入力してください。",
-  "Reason.CURRENCY_LOCKED": "この口座にはすでに取引があるため、通貨を変更できません。",
+  "Reason.CURRENCY_LOCKED":
+    "取引または定期取引がすでにこの口座を使っているため、通貨を変更できません。",
   "Reason.KIND_LOCKED":
     "取引または定期取引がすでにこのカテゴリーを使っているため、支出と収入を切り替えられません。",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":

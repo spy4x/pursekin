@@ -230,6 +230,12 @@ export interface AdminDailyCount {
 /** How many days the dashboard's charts cover, today included. */
 export const ADMIN_STATS_DAYS = 30
 
+/** Monthly AI review count across the server, and its configured cap (`null` when no provider). */
+export interface AdminAiReviewStats {
+  used: number
+  cap: number | null
+}
+
 /**
  * The answer of `GET /api/admin/stats`: the dashboard's numbers. Counts only, never content. A
  * person is active on a day when they did something the product records that day: an entry in
@@ -266,6 +272,8 @@ export interface AdminStats {
   guests?: GuestStats
   /** Active groups, groups active together, and weekly sign-up cohorts. */
   groupActivity?: AdminGroupStats
+  /** Server-wide AI reviews used this UTC month and the configured cap (`null` when unset). */
+  aiReview?: AdminAiReviewStats
 }
 
 /** The roles an operator-area page may pick from, lowest first. */

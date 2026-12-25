@@ -4053,7 +4053,10 @@ export default {
   "Clipper.repeatMonth": "Monatlich wiederholen",
   "Clipper.repeatYear": "Jährlich wiederholen",
   "Clipper.repeatHint": "{repeat}, ab dem {date}.",
-  "Clipper.repeatPast": "Buchungen seit diesem Datum werden ebenfalls hinzugefügt.",
+  "Clipper.repeatPast": "{hint} Buchungen seit diesem Datum werden ebenfalls hinzugefügt.",
+  "Clipper.repeatPlanLimit":
+    "Die Gruppe hat das Limit ihres Tarifs erreicht. Schalte die Wiederholung aus, um sie einmalig hinzuzufügen.",
+  "Clipper.repeatingBadge": "Wiederkehrend",
   "Clipper.repeatSplit":
     "Eine wiederkehrende Buchung kann nicht aufgeteilt werden. Entferne die Aufteilung oder schalte die Wiederholung aus.",
   "Clipper.savedTitle": "Gespeichert",
@@ -4061,8 +4064,15 @@ export default {
   "Clipper.savedRepeat":
     "Die wiederkehrende Buchung wurde deinem Haushalt hinzugefügt. Ihre Buchungen erscheinen an ihren Terminen.",
   "Clipper.open": "In Pursekin öffnen",
-  "Clipper.connectedTo": "Verbunden mit {host}",
+  "Clipper.connectedTo": "Verbunden mit",
   "Clipper.disconnect": "Trennen",
+  "Clipper.disconnectTitle": "Verbindung zu {host} trennen?",
+  "Clipper.disconnectBody":
+    "Damit werden dein API-Token und die gespeicherten Standardwerte von diesem Gerät entfernt. Die Buchungen in deinem Haushalt bleiben unverändert. Pursekin zeigt jedes Token nur einmal an; zum erneuten Verbinden brauchst du eventuell ein neues unter Profil, API-Tokens.",
+  "Clipper.problemNext":
+    "Trenne die Verbindung und verbinde dich dann mit einem neuen API-Token unter Profil, API-Tokens erneut.",
+  "Clipper.groupNotFound": "Diesen Haushalt gibt es nicht, oder du bist nicht mehr darin.",
+  "Clipper.planLimit": "Dieser Haushalt hat das Limit seines Tarifs erreicht.",
   "Clipper.offline":
     "Keine Verbindung, deshalb ist das Formular leer. Was du speicherst, bleibt auf diesem Gerät und wird später gesendet.",
   "Clipper.keptTitle": "Auf diesem Gerät gespeichert",
@@ -4072,6 +4082,10 @@ export default {
   "Clipper.waiting": {
     "one": "{count} Buchung wartet auf den Versand",
     "other": "{count} Buchungen warten auf den Versand",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} wiederkehrende Buchung wartet auf den Versand",
+    "other": "{count} wiederkehrende Buchungen warten auf den Versand",
   },
   "Clipper.refusedTitle": "Nicht hinzugefügt",
   "Clipper.noMemo": "Buchung ohne Notiz",
@@ -4085,17 +4099,33 @@ export default {
   "Clipper.deleteDrafts": "Löschen",
   "Clipper.deleteFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
   "Clipper.deleteTitle": "Diese Buchung löschen?",
+  "Clipper.deleteRepeatTitle": "Diese wiederkehrende Buchung löschen?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Damit wird die Buchung von diesem Gerät gelöscht. Sie wurde nie zu deinem Haushalt hinzugefügt.",
   "Clipper.deleteEntry": "Buchung löschen",
+  "Clipper.deleteRepeat": "Wiederkehrende Buchung löschen",
   "Clipper.deleteCancel": "Abbrechen",
   "Clipper.deleteEntryFailed": "Löschen fehlgeschlagen. Versuch es noch einmal.",
   "Clipper.notAdded": {
     "one": "{count} Buchung wurde nicht hinzugefügt",
     "other": "{count} Buchungen wurden nicht hinzugefügt",
   },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} wiederkehrende Buchung wurde nicht hinzugefügt",
+    "other": "{count} wiederkehrende Buchungen wurden nicht hinzugefügt",
+  },
   "Clipper.seeWhy": "Warum?",
   "Clipper.unreadTitle": "Auf diesem Gerät liegen vielleicht noch Buchungen",
   "Clipper.unreadBody":
     "Sie konnten nicht gelesen werden. Behalte sie auf diesem Gerät oder lösche sie.",
+  "Clipper.replaceTitle": "Deine Eingaben ersetzen?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Wenn du diese Buchung öffnest, werden deine Eingaben im Formular ersetzt.",
+  "Clipper.replaceConfirm": "Formular ersetzen",
+  "Clipper.replaceCancel": "Abbrechen",
+  "Clipper.keptServer":
+    "Der Server konnte sie gerade nicht hinzufügen. Sie wird beim nächsten Öffnen des Clippers erneut versucht.",
+  "Clipper.storageTitle": "Gespeicherte Einstellungen nicht lesbar",
+  "Clipper.storageFailed":
+    "Der Clipper konnte seine gespeicherten Einstellungen auf diesem Gerät nicht lesen. Versuch es noch einmal. Wenn das Problem bleibt, starte deinen Browser neu.",
 } satisfies Catalog

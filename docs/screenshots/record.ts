@@ -380,7 +380,9 @@ async function recordGif(
     await page.waitForTimeout(300)
     // A native list draws outside the page, where no recording sees it: the pointer goes to the
     // field and the choice lands in it.
-    for (const [field, label] of [[`account`, `Bangkok account · THB`], [`category`, `Travel`]]) {
+    // The menu wraps the name and the currency in invisible direction marks.
+    const account = `\u2068Bangkok account\u2069 · \u2068THB\u2069`
+    for (const [field, label] of [[`account`, account], [`category`, `Travel`]]) {
       const select = page.locator(`select[data-e2e=transaction-${field}]`)
       const box = await select.boundingBox()
       if (!box) throw new Error(`the editor has no ${field} field`)

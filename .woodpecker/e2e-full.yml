@@ -1,4 +1,4 @@
-# Every browser test of the product (`e2e/*.e2e.ts`), split into two Playwright shards that run at
+# Every browser test of the product (`e2e/*.e2e.ts`), split into four Playwright shards that run at
 # the same time, each in a workflow of its own with its own checkout and services. Only the nightly
 # run on `main` runs it, so it never stands between a pull request and its merge, nor between a
 # tag and its images (release.yml waits for ci.yml and ci-browser.yml only), and no push cancels
@@ -17,20 +17,27 @@ when:
     cron: nightly
     status: [success, failure]
 
+# Route `now/<slug>` pull requests to the reserved `!lane=now/` CI lanes; other PRs match
+# general `lane=*` agents, and push/tag/cron events leave CI_COMMIT_SOURCE_BRANCH empty.
+labels:
+  lane: "${CI_COMMIT_SOURCE_BRANCH:0:4}"
+
 depends_on:
   - ci-browser
 
 # One workflow per shard. Woodpecker puts each value in for `${SHARD}` before it reads the file.
 matrix:
   SHARD:
-    - 1/2
-    - 2/2
+    - 1/4
+    - 2/4
+    - 3/4
+    - 4/4
 
 steps:
   e2e-full:
     # Every argument that is not a spec goes to both passes of `e2e:local`
-    # (infra/scripts/e2e-local-plan.ts), so a shard runs its half of the specs on the dev server
-    # and its half of the offline specs on the built SPA. Those need the built SPA behind nginx; a
+    # (infra/scripts/e2e-local-plan.ts), so a shard runs its quarter of the specs on the dev server
+    # and its quarter of the offline specs on the built SPA. Those need the built SPA behind nginx; a
     # step has no container tool, so `E2E_BUILT=nginx` installs the build into this container's own
     # nginx, as e2e/spa/run.sh does.
     image: antonshubin/template-ci:1@sha256:6d174ea92c9434daf036f0d9b25cffa7b60c0b56c8563e9f6e8bae200215000d
@@ -45,17 +52,14 @@ steps:
       KV_PASSWORD: ci-throwaway
       E2E_SERVICES: environment
       E2E_BUILT: nginx
-      # The deadline of one Playwright pass, in seconds. A shard's dev pass ran 111 results in 22 to
-      # 35 minutes on the nights of 2026-12-16 to 21 when the agents were quiet (16 s a result at
-      # most), but on three busy nights, with the agents shared with other repositories' nightly
-      # runs, shard 1 logged only 65 and 74 results in 2100 s (28 to 32 s a result) and
-      # a third never finished its last tests: 111 results at that pace take about 55 minutes. The
-      # cron now fires at 22:00 UTC, the quietest hour (antonshubin.com's 21:00 nightly can still
-      # overlap it), so the pass should take the quiet time; 3000 s (50 minutes) leaves 15 minutes
-      # for a slower night. The repository's Woodpecker timeout, set on the CI server rather than
-      # in this file, is 90 minutes (#751) and counts from this workflow's own start, not the
-      # pipeline's: setup (about 3 minutes), this pass and the built pass (up to 7 minutes) end
-      # by about minute 60 of it.
+      # The deadline of one Playwright pass, in seconds. In the dev pass, a test's first try took
+      # 13 s on average on a quiet night (2026-12-21, 03:00 UTC), 13 to 20 s on 2026-12-22, and
+      # 44 s on the slow night of 2026-12-21 (22:00 UTC, likely shared CPU), too slow for two
+      # shards. With four, a shard's dev pass has at most 57 tests, 42 minutes at 44 s each:
+      # inside 3000 s (50 minutes). The built pass has at most 16; shard 2/4 has no offline spec
+      # today and passes it with 0 tests. The repository's Woodpecker timeout, set on the CI server
+      # rather than in this file, is 90 minutes and counts from this workflow's own start,
+      # not the pipeline's.
       E2E_LOCAL_TIMEOUT: "3000"
     commands:
       - deno --version
@@ -77,16 +81,12 @@ services:
       POSTGRES_PASSWORD: ci-throwaway
       POSTGRES_DB: template_test
     entrypoint:
-      [
-        docker-entrypoint.sh,
-        postgres,
-        -c,
-        fsync=off,
-        -c,
-        synchronous_commit=off,
-        -c,
-        full_page_writes=off,
-      ]
+      - sh
+      - -c
+      - |
+          if [ "$(stat -f -c %a /dev/shm)" -ge 262144 ]; then export PGDATA=/dev/shm/postgres; fi
+          exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off \
+            -c full_page_writes=off -c max_wal_size=256MB
   valkey:
     image: valkey/valkey:8.1@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
     entrypoint: [valkey-server, --requirepass, ci-throwaway, --save, ""]

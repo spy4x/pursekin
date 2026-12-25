@@ -1227,4 +1227,59 @@ describe("TransactionEditorScreen, split into parts", () => {
     expect([...document.querySelectorAll("[data-e2e=transaction-facts] dt")].map(text))
       .not.toContain("Split")
   })
+
+  it("omits Back and renders a Cancel button when onCancel is provided", async () => {
+    let canceled = 0
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen
+          {...editorDefaults}
+          onCancel={() => canceled++}
+          stickyFooter
+        />
+      </FormatContext.Provider>,
+    )
+
+    expect(has("[data-e2e=page-back]")).toBe(false)
+    const cancel = document.querySelector<HTMLButtonElement>("[data-e2e=transaction-cancel]")!
+    expect(cancel.tagName).toBe("BUTTON")
+    expect(cancel.type).toBe("button")
+    await click(cancel)
+    expect(canceled).toBe(1)
+    expect(document.querySelector(".sticky.bottom-0")).not.toBeNull()
+  })
+
+  it("isolates account option name and currency and sets title on the select", async () => {
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen {...editorDefaults} />
+      </FormatContext.Provider>,
+    )
+
+    const select = document.querySelector<HTMLSelectElement>("[data-e2e=transaction-account]")!
+    expect(select.getAttribute("title")).toBe("Wallet · EUR")
+    const option = select.querySelector(`option[value="${euros.id}"]`)!
+    expect(option.textContent).toBe("\u2068Wallet\u2069 · \u2068EUR\u2069")
+  })
+
+  it("moves focus to the form error when one appears", async () => {
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionEditorScreen {...editorDefaults} />
+      </FormatContext.Provider>,
+    )
+    await act(() =>
+      render(
+        <FormatContext.Provider value={britishFormat}>
+          <TransactionEditorScreen
+            {...editorDefaults}
+            errors={{ ...editorDefaults.errors, form: "Clipper.notSaved" }}
+          />
+        </FormatContext.Provider>,
+        root!,
+      )
+    )
+
+    expect(document.activeElement?.textContent).toContain("couldn't be saved")
+  })
 })

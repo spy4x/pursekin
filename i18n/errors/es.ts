@@ -316,7 +316,7 @@ export default {
   "Reason.NO_RATE":
     "Todavía no hay tipo de cambio para esta fecha. Indica también el importe en la moneda de la cuenta.",
   "Reason.CURRENCY_LOCKED":
-    "Esta cuenta ya tiene movimientos, así que su moneda no se puede cambiar.",
+    "Hay movimientos o movimientos recurrentes que ya usan esta cuenta, así que su moneda no se puede cambiar.",
   "Reason.KIND_LOCKED":
     "Hay movimientos o movimientos recurrentes que ya usan esta categoría, así que no puede pasar de gastos a ingresos ni al revés.",
   "Reason.ACCOUNT_HAS_TRANSACTIONS":

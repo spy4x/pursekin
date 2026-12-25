@@ -171,7 +171,8 @@ them. Grafana is on
 user `admin`, password: the value of `GRAFANA_PASS` in the env file), with both data sources already
 there (`infra/configs/grafana-datasources.yml`); it downloads the VictoriaLogs data source plugin,
 at the version pinned in the Compose file, at its first start. Both databases keep 14 days, under
-`.volumes/victoriametrics` and `.volumes/victorialogs`.
+`.volumes/victoriametrics` and `.volumes/victorialogs`. They write new data to disk once a minute,
+so an unclean kill loses up to about two minutes of it.
 
 **External**: put `telemetry` in `COMPOSE_PROFILES` instead of `monitoring` and name the other
 server:
@@ -538,7 +539,9 @@ time, on all of them but a push to `main`. Their steps are listed once, in
 [woodpecker-ci-setup.md](woodpecker-ci-setup.md). A `v*` tag also publishes the images
 (`.woodpecker/release.yml`). A product can deploy every push to `main`
 (`.woodpecker/deploy.yml.example`). A weekly cron scans the images for CVEs
-(`.woodpecker/image-scan.yml`).
+(`.woodpecker/image-scan.yml`). In Pursekin's own repository, a pull request's `check`,
+`lighthouse`, `browser`, `e2e-smoke`, `integration` and `runtimes` run in GitHub Actions instead
+(`.github/workflows/browser.yml`).
 
 ## Conventions worth keeping
 

@@ -1,6 +1,8 @@
 # The image of the browser steps (`browser`, `lighthouse` and `e2e-smoke` in
-# .woodpecker/ci-browser.yml, `e2e-full` in .woodpecker/e2e-full.yml): the Playwright image with everything those steps would otherwise
-# download on every run. .woodpecker/ci-image.yml builds and publishes it on a `ci-image-<n>` tag
+# .woodpecker/ci-browser.yml, `e2e-full` in .woodpecker/e2e-full.yml), of the steps that need git
+# (`check`, `integration`, `changelog`) and of their copies in .github/workflows/browser.yml: the
+# Playwright image with everything the browser steps would otherwise download on every run.
+# .woodpecker/ci-image.yml builds and publishes it on a `ci-image-<n>` tag
 # (docs/woodpecker-ci-setup.md, "The CI image").
 #
 # Playwright 1.57.0 must equal the version `deno task e2e` runs (deno.jsonc), because the browser

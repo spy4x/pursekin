@@ -358,6 +358,11 @@ function exportFormatOf(details: AuditDetails): AdminGroupExport["format"] {
   return format === `json` || format === `csv` ? format : null
 }
 
+export interface ReadAdminGroupOptions {
+  now?: Date
+  aiReviewCap?: number | null
+}
+
 /**
  * One group's page: the group as the list shows it, its counts, its subscription, every member,
  * its newest invitations, its newest exports and the newest entries of its activity log. A group
@@ -368,7 +373,9 @@ export async function readAdminGroup(
   groupId: string,
   graceDays: number,
   kinds: readonly AttachmentKind[] = attachmentKinds(NOTES_ON),
+  { now = new Date(), aiReviewCap = null }: ReadAdminGroupOptions = {},
 ): Promise<AdminGroupDetail | null> {
+  const month = `${now.toISOString().slice(0, 7)}-01`
   const [group] = await sql<GroupRowRaw[]>`
     SELECT ${groupColumns(sql, graceDays)}
     FROM groups g JOIN users o ON o.id = g.owner_user_id
@@ -382,6 +389,8 @@ export async function readAdminGroup(
       pendingInvitations: number
       files: number
       fileBytes: string
+      aiReviewEnabled: boolean
+      aiReviewUsed: number
     }[]
   >`
     SELECT
@@ -399,7 +408,18 @@ export async function readAdminGroup(
       (
         SELECT COUNT(*)::int FROM group_invitations i
         WHERE i.group_id = ${groupId} AND ${invitationState(sql)} = 'pending'
-      ) AS pending_invitations
+      ) AS pending_invitations,
+      COALESCE(
+        (SELECT hs.ai_review FROM household_settings hs WHERE hs.group_id = ${groupId}),
+        false
+      ) AS ai_review_enabled,
+      COALESCE(
+        (
+          SELECT r.reviews FROM ai_review_counts r
+          WHERE r.group_id = ${groupId} AND r.month = ${month}::date
+        ),
+        0
+      )::int AS ai_review_used
   `
   const [billing] = await sql<
     {
@@ -540,6 +560,11 @@ export async function readAdminGroup(
       format: exportFormatOf(row.details),
     })),
     exportsMore: exportRows.length > ADMIN_GROUP_EXPORTS_LIMIT,
+    aiReview: {
+      enabled: counts.aiReviewEnabled,
+      used: counts.aiReviewUsed,
+      cap: aiReviewCap ?? null,
+    },
   }
 }
 
@@ -554,7 +579,8 @@ export function adminGroupRows(
   return {
     list: (filter: AdminGroupFilter, pageSize: number, graceDays: number) =>
       listAdminGroups(sql, filter, pageSize, graceDays),
-    find: (groupId: string, graceDays: number) => readAdminGroup(sql, groupId, graceDays, kinds),
+    find: (groupId: string, graceDays: number, options?: ReadAdminGroupOptions) =>
+      readAdminGroup(sql, groupId, graceDays, kinds, options),
     revokeInvitation: (operator: AdminGroupOperator, groupId: string, invitationId: string) =>
       revokeInvitationAsOperator(sql, operator, groupId, invitationId),
     removeMember: (operator: AdminGroupOperator, groupId: string, userId: number) =>

@@ -435,6 +435,7 @@ app.route(
       notes: config.notes,
       files: serverFiles,
       websiteStats,
+      aiReview: config.ai?.review ?? null,
       rates: {
         fallbackCap: readAdminFallbackCap(processEnv),
         coinPrices: readAdminCoinPrices(processEnv),

@@ -4176,7 +4176,10 @@ export default {
   "Clipper.repeatMonth": "Repetir cada mes",
   "Clipper.repeatYear": "Repetir cada año",
   "Clipper.repeatHint": "{repeat}, a partir del {date}.",
-  "Clipper.repeatPast": "También se añaden los movimientos desde esa fecha.",
+  "Clipper.repeatPast": "{hint} También se añaden los movimientos desde esa fecha.",
+  "Clipper.repeatPlanLimit":
+    "El grupo llegó al límite de su plan. Desactiva la repetición para añadirlo una vez.",
+  "Clipper.repeatingBadge": "Recurrente",
   "Clipper.repeatSplit":
     "Un movimiento recurrente no se puede dividir. Quita la división o desactiva la repetición.",
   "Clipper.savedTitle": "Guardado",
@@ -4184,8 +4187,15 @@ export default {
   "Clipper.savedRepeat":
     "El movimiento recurrente se añadió a tu hogar. Sus movimientos aparecen en sus fechas.",
   "Clipper.open": "Abrir en Pursekin",
-  "Clipper.connectedTo": "Conectado a {host}",
+  "Clipper.connectedTo": "Conectado a",
   "Clipper.disconnect": "Desconectar",
+  "Clipper.disconnectTitle": "¿Desconectar de {host}?",
+  "Clipper.disconnectBody":
+    "Esto elimina tu token de API y los valores predeterminados guardados en este dispositivo. Los movimientos de tu hogar siguen igual. Pursekin muestra cada token solo una vez, así que para volver a conectar puede que necesites uno nuevo en Perfil, Tokens de API.",
+  "Clipper.problemNext":
+    "Para solucionarlo, desconecta y vuelve a conectar con un token de API nuevo desde Perfil, Tokens de API.",
+  "Clipper.groupNotFound": "Este hogar no existe o ya no formas parte de él.",
+  "Clipper.planLimit": "Este hogar ha alcanzado el límite de su plan.",
   "Clipper.offline":
     "No hay conexión, así que el formulario empieza en blanco. Lo que guardes queda en este dispositivo y se envía más tarde.",
   "Clipper.keptTitle": "Guardado en este dispositivo",
@@ -4195,6 +4205,11 @@ export default {
     "one": "{count} movimiento pendiente de envío",
     "many": "{count} de movimientos pendientes de envío",
     "other": "{count} movimientos pendientes de envío",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} movimiento recurrente pendiente de envío",
+    "many": "{count} de movimientos recurrentes pendientes de envío",
+    "other": "{count} movimientos recurrentes pendientes de envío",
   },
   "Clipper.refusedTitle": "No añadidos",
   "Clipper.noMemo": "Movimiento sin nota",
@@ -4208,9 +4223,11 @@ export default {
   "Clipper.deleteDrafts": "Eliminarlos",
   "Clipper.deleteFailed": "No se pudieron eliminar. Inténtalo de nuevo.",
   "Clipper.deleteTitle": "¿Eliminar este movimiento?",
+  "Clipper.deleteRepeatTitle": "¿Eliminar este movimiento recurrente?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Esto lo elimina de este dispositivo. Nunca se añadió a tu hogar.",
   "Clipper.deleteEntry": "Eliminar movimiento",
+  "Clipper.deleteRepeat": "Eliminar movimiento recurrente",
   "Clipper.deleteCancel": "Cancelar",
   "Clipper.deleteEntryFailed": "No se pudo eliminar. Inténtalo de nuevo.",
   "Clipper.notAdded": {
@@ -4218,7 +4235,22 @@ export default {
     "many": "No se añadieron {count} de movimientos",
     "other": "No se añadieron {count} movimientos",
   },
+  "Clipper.notAddedRepeat": {
+    "one": "No se añadió {count} movimiento recurrente",
+    "many": "No se añadieron {count} de movimientos recurrentes",
+    "other": "No se añadieron {count} movimientos recurrentes",
+  },
   "Clipper.seeWhy": "Ver por qué",
   "Clipper.unreadTitle": "Puede que queden movimientos en este dispositivo",
   "Clipper.unreadBody": "No se pudieron leer. Consérvalos en este dispositivo o elimínalos.",
+  "Clipper.replaceTitle": "¿Reemplazar lo que escribiste?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Al abrir este movimiento se reemplaza lo que escribiste en el formulario.",
+  "Clipper.replaceConfirm": "Reemplazar formulario",
+  "Clipper.replaceCancel": "Cancelar",
+  "Clipper.keptServer":
+    "El servidor no pudo añadirlo ahora mismo. Se volverá a intentar la próxima vez que abras el Clipper.",
+  "Clipper.storageTitle": "No se pueden leer los ajustes guardados",
+  "Clipper.storageFailed":
+    "El Clipper no pudo leer sus ajustes guardados en este dispositivo. Inténtalo de nuevo. Si sigue pasando, reinicia el navegador.",
 } satisfies Catalog

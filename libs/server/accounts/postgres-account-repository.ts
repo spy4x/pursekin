@@ -95,8 +95,9 @@ async function assertWriterNow(
  * The balance is computed here, in SQL, for one household: the starting balance plus the
  * account's live entries and transfers dated on or before the day asked (R9,
  * {@link accountBalance}).
- * An account's currency is fixed once an entry or a transfer names it (R10), and an account an
- * entry or a transfer names, live or in the trash, is archived rather than deleted.
+ * An account's currency is fixed once an entry, a transfer or a repeating entry names it, live or
+ * in the trash (R10), and an account an entry or a transfer names, live or in the trash, is
+ * archived rather than deleted.
  */
 export class PostgresAccountRepository implements AccountRepository {
   private readonly sql: postgres.Sql
@@ -195,14 +196,15 @@ export class PostgresAccountRepository implements AccountRepository {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
       const repository = new PostgresAccountRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
-      // Under the household's lock no entry or transfer can be added in between: a currency change
-      // is refused while any entry or transfer, live or in the trash, names the account (R10). The
-      // refusal names no field: the currency is valid, the stored entries are what refuse it.
+      // Under the household's lock no entry, transfer or repeating entry can be added in between:
+      // a currency change is refused while any of them, live or in the trash, names the account
+      // (R10). The refusal names no field: the currency is valid, the stored rows are what refuse
+      // it.
       const current = await repository.usage(input)
-      if (current?.hasEntries && current.currency !== input.currency) {
+      if ((current?.hasEntries || current?.hasRules) && current.currency !== input.currency) {
         throw new AccountError(
           "CURRENCY_LOCKED",
-          "An account's currency is fixed once it has entries",
+          "An account's currency is fixed once entries or repeating entries use it",
         )
       }
       const [previous] = await transaction<{ name: string }[]>`
@@ -433,9 +435,9 @@ export class PostgresAccountRepository implements AccountRepository {
   }
 
   /**
-   * The live account a write names at the version it was edited at, and whether any entry or
-   * transfer names it, live or in the trash, on either side of a transfer; `null` otherwise, so the
-   * write itself answers not found or a version conflict.
+   * The live account a write names at the version it was edited at, and whether any entry,
+   * transfer (on either side) or repeating entry names it, live or in the trash; `null` otherwise,
+   * so the write itself answers not found or a version conflict.
    */
   private async usage(
     input: { groupId: string; id: string; expectedVersion: number },

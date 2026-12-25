@@ -69,6 +69,24 @@ product's first pull request:
 4. Remove or replace what belongs to Seed's own website and its author:
    [the checklist](start-a-product.md).
 
+## The GitHub browser workflow
+
+Seed runs a pull request's `check`, `lighthouse`, `browser`, `e2e-smoke`, `integration` and
+`runtimes` on GitHub
+([how](woodpecker-ci-setup.md#pull-request-steps-on-github)). A product runs them on Woodpecker
+with nothing to change. Choose what happens to `.github/workflows/browser.yml`:
+
+- **Woodpecker only:** delete it, `infra/scripts/browser-plan.ts`,
+  `infra/scripts/browser-plan.test.ts` and `tests/github-browser-workflow.test.ts`, and list the
+  four in `.seed/skip`. In `infra/scripts/test.ts`, delete the group that holds the last two and the
+  `browser-plan.test.ts` line in the `ignore` list above it. Left in place with GitHub Actions
+  enabled, the workflow runs the six steps a second time, and a private repository pays for the
+  minutes.
+- **GitHub too:** replace `spy4x/seed` with the product's `<owner>/<name>` in the `evaluate`
+  conditions of `.woodpecker/ci-browser.yml`, `.woodpecker/ci.yml` and `.woodpecker/wip.yml` and in
+  `GITHUB_BROWSER_REPO` (`tests/woodpecker-when.ts`), and require the `browser` check in branch
+  protection.
+
 ## Take Seed's changes
 
 Each sync is one pull request in the product, on its own branch.

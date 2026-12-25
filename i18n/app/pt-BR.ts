@@ -4151,7 +4151,10 @@ export default {
   "Clipper.repeatMonth": "Repetir todo mês",
   "Clipper.repeatYear": "Repetir todo ano",
   "Clipper.repeatHint": "{repeat}, a partir de {date}.",
-  "Clipper.repeatPast": "Os lançamentos desde essa data também são adicionados.",
+  "Clipper.repeatPast": "{hint} Os lançamentos desde essa data também são adicionados.",
+  "Clipper.repeatPlanLimit":
+    "O grupo chegou ao limite do plano. Desative a repetição para adicionar uma vez.",
+  "Clipper.repeatingBadge": "Recorrente",
   "Clipper.repeatSplit":
     "Um lançamento recorrente não pode ser dividido. Remova a divisão ou desative a repetição.",
   "Clipper.savedTitle": "Salvo",
@@ -4159,8 +4162,15 @@ export default {
   "Clipper.savedRepeat":
     "O lançamento recorrente foi adicionado à sua família. Os lançamentos dele aparecem nas suas datas.",
   "Clipper.open": "Abrir no Pursekin",
-  "Clipper.connectedTo": "Conectado a {host}",
+  "Clipper.connectedTo": "Conectado a",
   "Clipper.disconnect": "Desconectar",
+  "Clipper.disconnectTitle": "Desconectar de {host}?",
+  "Clipper.disconnectBody":
+    "Isso remove seu token de API e os padrões salvos deste dispositivo. Os lançamentos da sua família continuam como estão. O Pursekin mostra cada token apenas uma vez, então para reconectar você pode precisar de um novo em Perfil, Tokens de API.",
+  "Clipper.problemNext":
+    "Para corrigir isso, desconecte e conecte de novo com um novo token de API em Perfil, Tokens de API.",
+  "Clipper.groupNotFound": "Esta família não existe, ou você não faz mais parte dela.",
+  "Clipper.planLimit": "Esta família atingiu o limite do plano.",
   "Clipper.offline":
     "Sem conexão, por isso o formulário começa em branco. O que você salvar fica neste dispositivo e é enviado depois.",
   "Clipper.keptTitle": "Salvo neste dispositivo",
@@ -4170,6 +4180,11 @@ export default {
     "one": "{count} lançamento aguardando envio",
     "many": "{count} de lançamentos aguardando envio",
     "other": "{count} lançamentos aguardando envio",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} lançamento recorrente aguardando envio",
+    "many": "{count} de lançamentos recorrentes aguardando envio",
+    "other": "{count} lançamentos recorrentes aguardando envio",
   },
   "Clipper.refusedTitle": "Não adicionados",
   "Clipper.noMemo": "Lançamento sem observação",
@@ -4183,9 +4198,11 @@ export default {
   "Clipper.deleteDrafts": "Excluir",
   "Clipper.deleteFailed": "Não foi possível excluir. Tente de novo.",
   "Clipper.deleteTitle": "Excluir este lançamento?",
+  "Clipper.deleteRepeatTitle": "Excluir este lançamento recorrente?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Isso o exclui deste dispositivo. Ele nunca foi adicionado à sua família.",
   "Clipper.deleteEntry": "Excluir lançamento",
+  "Clipper.deleteRepeat": "Excluir lançamento recorrente",
   "Clipper.deleteCancel": "Cancelar",
   "Clipper.deleteEntryFailed": "Não foi possível excluir. Tente de novo.",
   "Clipper.notAdded": {
@@ -4193,7 +4210,22 @@ export default {
     "many": "{count} de lançamentos não foram adicionados",
     "other": "{count} lançamentos não foram adicionados",
   },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} lançamento recorrente não foi adicionado",
+    "many": "{count} de lançamentos recorrentes não foram adicionados",
+    "other": "{count} lançamentos recorrentes não foram adicionados",
+  },
   "Clipper.seeWhy": "Ver por quê",
   "Clipper.unreadTitle": "Pode haver lançamentos neste dispositivo",
   "Clipper.unreadBody": "Não foi possível lê-los. Mantenha-os neste dispositivo ou exclua-os.",
+  "Clipper.replaceTitle": "Substituir o que você preencheu?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Abrir este lançamento substitui o que você preencheu no formulário.",
+  "Clipper.replaceConfirm": "Substituir formulário",
+  "Clipper.replaceCancel": "Cancelar",
+  "Clipper.keptServer":
+    "O servidor não conseguiu adicioná-lo agora. Ele será tentado de novo na próxima vez que você abrir o Clipper.",
+  "Clipper.storageTitle": "Não é possível ler as configurações salvas",
+  "Clipper.storageFailed":
+    "O Clipper não conseguiu ler as configurações salvas neste dispositivo. Tente de novo. Se continuar acontecendo, reinicie o navegador.",
 } satisfies Catalog

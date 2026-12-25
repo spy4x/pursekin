@@ -42,6 +42,7 @@ interface ChromeApi {
   }
   permissions: {
     request(permissions: { origins: string[] }): Promise<boolean>
+    remove?(permissions: { origins: string[] }): Promise<boolean>
   }
 }
 
@@ -94,4 +95,23 @@ export function allowServer(origin: string): Promise<boolean> {
 /** Opens `url` in a new tab. */
 export function openTab(url: string): void {
   void chrome.tabs.create({ url })
+}
+
+/** Closes the popup window. */
+export function closePopup(): void {
+  globalThis.close()
+}
+
+/**
+ * Drops a self-hosted server's host permission when disconnecting. The default server is granted at
+ * install and cannot be removed; errors are ignored so disconnect still completes.
+ */
+export async function forgetServer(origin: string): Promise<void> {
+  if (origin === DEFAULT_SERVER) return
+  try {
+    const { protocol, hostname } = new URL(origin)
+    await chrome.permissions.remove?.({ origins: [`${protocol}//${hostname}/*`] })
+  } catch {
+    // Already removed or unsupported in this browser.
+  }
 }

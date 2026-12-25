@@ -9,8 +9,8 @@
  * - File or folder paths (`deno task test apps/api/routes/auth.test.ts --filter=429`): runs them
  *   with their group's permissions and prints everything. Other `-` arguments go to `deno test`.
  * - A full run first fails, naming each one, when a test file in the repository is in no group.
- * - On a Woodpecker pull request or with `--changed` locally, eligible groups run only tests
- *   whose imports reach a change (`relatedFlags` below).
+ * - On a pull request in CI or with `--changed` locally, eligible groups run only tests whose
+ *   imports reach a change (`relatedFlags` below).
  */
 
 /** One `deno test` run: its permission flags and the files and folders it tests. */
@@ -84,7 +84,7 @@ export const GROUPS: TestGroup[] = [
       `infra/envs/.env.example,infra/scripts/e2e-local.sh,infra/configs/glitchtip-db.sql,` +
       `infra/agents,.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/wip.yml,` +
       `.woodpecker/e2e-full.yml,.woodpecker/release.yml,.woodpecker/deploy.yml.example,` +
-      `.woodpecker/deploy.yml,tests,playwright.config.ts`,
+      `.woodpecker/deploy.yml,.github/workflows/browser.yml,tests,playwright.config.ts`,
     ],
     paths: [
       `tests/api-error-shape.test.ts`,
@@ -93,6 +93,7 @@ export const GROUPS: TestGroup[] = [
       `tests/api-operation-budget.test.ts`,
       `tests/api-spa-switch.test.ts`,
       `tests/brand-fonts.test.ts`,
+      `tests/ci-browser-paths.test.ts`,
       `tests/ci-browser-tests.test.ts`,
       // Pursekin: it holds the notes-off spec in the pull-request check.
       `tests/ci-notes-off.test.ts`,
@@ -109,6 +110,7 @@ export const GROUPS: TestGroup[] = [
       `tests/compose-postgres.test.ts`,
       `tests/compose-profiles.test.ts`,
       `tests/compose-runtime.test.ts`,
+      `tests/demo-video-stack.test.ts`,
       `tests/dockerfile-base.test.ts`,
       `tests/dockerignore.test.ts`,
       `tests/docs-map.test.ts`,
@@ -175,7 +177,14 @@ export const GROUPS: TestGroup[] = [
       `infra/scripts/heavy.test.ts`,
       `infra/scripts/compose-ask.test.ts`,
       `infra/scripts/test-capture.test.ts`,
+      `infra/scripts/browser-plan.test.ts`,
     ],
+  },
+  // Plans the GitHub jobs in a git repository of its own in a temp folder, and runs the
+  // script of the workflow's required check.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=bash,git`],
+    paths: [`infra/scripts/browser-plan.test.ts`, `tests/github-browser-workflow.test.ts`],
   },
   // Runs `sleep` as a command that misses its deadline.
   {
@@ -242,7 +251,7 @@ export const GROUPS: TestGroup[] = [
   },
   {
     flags: [
-      `--allow-read=infra/backup,infra/compose/compose.shared.yml,infra/scripts/e2e-local.sh,tests`,
+      `--allow-read=.woodpecker,infra/backup,infra/compose/compose.shared.yml,infra/scripts/e2e-local.sh,tests`,
       `--allow-write=tests`,
       `--allow-run=bash`,
     ],
@@ -382,10 +391,13 @@ async function git(args: string[]): Promise<string> {
 const PULL_REQUEST_EVENTS = [`pull_request`, `pull_request_metadata`]
 
 /**
- * Limit eligible groups to tests whose imports reach a change. Locally, opt in with `--changed`.
- * Git status includes staged and unstaged edits, plus new files that a diff against HEAD misses.
+ * The `--related` flags that limit eligible groups to tests whose imports reach a change, or none
+ * to run every test, with a note for the log that says which. A pull request in CI gets them;
+ * locally, opt in with `--changed`. Git status includes staged and unstaged edits, plus new files
+ * that a diff against HEAD misses.
  *
- * The secrets step deepens the checkout and fetches the target before either test job.
+ * Before either test job, the target and the history are there: on Woodpecker the secrets step
+ * fetches them, on GitHub (.github/workflows/browser.yml) the job's own checkout does.
  * Diff from the merge base so a newer change on the target alone cannot trigger every test.
  * A missing base fails the run instead of silently changing coverage.
  */
@@ -543,37 +555,52 @@ export function failuresOf(output: string): string {
 export const LOCALE_ENV = { LANG: `en_US.UTF-8`, LC_ALL: `en_US.UTF-8` }
 
 /**
- * How long one group may run before it is killed. The slowest group takes a few minutes on a loaded
- * CI host, so this leaves a wide margin and still ends a hung group long before CI's own limit.
+ * How long one group may go without a new test or step result before it is killed. A loaded host
+ * stretches a healthy group without limit, so its total time says nothing; silence this long does.
  */
 const GROUP_DEADLINE_MS = 20 * 60_000
 
 /** What `deno test` prints on SIGINT before the tests that were still running. */
 const PENDING = `The following tests were pending:`
 
-/** How long a group gets to exit after each signal of the kill, before the next one. */
+/** A finished test or step line, colours stripped. Other output must not keep a hung test alive. */
+const RESULT = / \.\.\. (?:ok|FAILED|ignored)(?: \([^()]*\))? \(\d[^()]*\)$/
+
+/** How much of an unfinished line is kept to find a result in, so endless output costs no more. */
+const LINE_TAIL = 4_096
+
+/** After SIGINT: a starved `deno test` needs seconds to print pending tests; SIGTERM loses them. */
+const INTERRUPT_GRACE_MS = 60_000
+
+/** How long a group gets to exit after SIGTERM and after SIGKILL. */
 const KILL_GRACE_MS = 5_000
 
 /**
  * Runs `command args` and returns whether it passed, and its stdout and then its stderr. A run
- * still going after two minutes is named once. One going after `deadlineMs` gets SIGINT, which
- * makes `deno test` print the tests still pending, then SIGTERM and SIGKILL if it stays alive, and
- * fails with the output so far and those pending tests. The group leads its own process group, so
- * the kill reaches every child it started, and a SIGHUP, SIGINT or SIGTERM to this process is
- * forwarded to the group before this process exits. A SIGKILL to this process cannot be forwarded,
- * so it leaves the group running.
+ * still going after two minutes is named once. One that prints no new test or step result for
+ * `deadlineMs` gets SIGINT, which makes `deno test` print the tests still pending, then SIGTERM and
+ * SIGKILL if it stays alive, and fails with the output so far and those pending tests, or else the
+ * last result. The group leads its own process group, so the kill reaches every child it started,
+ * and a SIGHUP, SIGINT or SIGTERM to this process is forwarded to the group before this process
+ * exits. A SIGKILL to this process cannot be forwarded, so it leaves the group running.
  */
 export async function capture(
   args: string[],
-  { command = `deno`, deadlineMs = GROUP_DEADLINE_MS, cwd, signal }: {
+  {
+    command = `deno`,
+    deadlineMs = GROUP_DEADLINE_MS,
+    interruptGraceMs = INTERRUPT_GRACE_MS,
+    cwd,
+    signal,
+  }: {
     command?: string
     deadlineMs?: number
+    interruptGraceMs?: number
     cwd?: string
     /** Ends the run at once like the deadline, for a test that must not race the clock. */
     signal?: AbortSignal
   } = {},
 ): Promise<{ success: boolean; output: string }> {
-  const startedAt = performance.now()
   const timers = new Set<ReturnType<typeof setTimeout>>()
   const aborted = new Promise<`late`>((resolve) => {
     if (signal?.aborted) resolve(`late`)
@@ -585,26 +612,11 @@ export async function capture(
     () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
     120_000,
   ))
-  const child = new Deno.Command(command, {
-    args,
-    cwd,
-    env: LOCALE_ENV,
-    detached: true,
-    stdout: `piped`,
-    stderr: `piped`,
-  }).spawn()
-  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
-    const decoder = new TextDecoder()
-    const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
-    const close = () => void into.push(decoder.decode())
-    return stream.pipeTo(new WritableStream({ write, close }))
-  }
-  const out: string[] = []
-  const err: string[] = []
-  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
-  reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
+  let child: Deno.ChildProcess
   // A closed terminal sends SIGHUP; the group, in a session of its own, would never get it.
   const forwarded = [[`SIGHUP`, 129], [`SIGINT`, 130], [`SIGTERM`, 143]] as const
+  // Added before the group starts: a signal with no listener ends this process and orphans the
+  // group. A listener waits for the event loop, so it cannot run before `child` is set.
   const listeners = forwarded.map(([name, code]) => {
     const listener = () => {
       try {
@@ -616,18 +628,69 @@ export async function capture(
     Deno.addSignalListener(name, listener)
     return [name, listener] as const
   })
-  let timedOut = false
+  const release = () => {
+    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
+    timers.forEach(clearTimeout)
+  }
+  try {
+    child = new Deno.Command(command, {
+      args,
+      cwd,
+      env: LOCALE_ENV,
+      detached: true,
+      stdout: `piped`,
+      stderr: `piped`,
+    }).spawn()
+  } catch (error) {
+    release()
+    throw error
+  }
+  let resultAt = performance.now()
+  let lastResult: string | undefined
+  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
+    const decoder = new TextDecoder()
+    let unfinished = ``
+    const write = (chunk: Uint8Array) => {
+      const text = decoder.decode(chunk, { stream: true })
+      into.push(text)
+      const lines = (unfinished + text).split(`\n`)
+      unfinished = lines.pop()!.slice(-LINE_TAIL)
+      for (const line of lines) {
+        const plain = line.replace(ANSI, ``)
+        if (!RESULT.test(plain)) continue
+        resultAt = performance.now()
+        lastResult = plain.trim()
+      }
+    }
+    const close = () => void into.push(decoder.decode())
+    return stream.pipeTo(new WritableStream({ write, close }))
+  }
+  const out: string[] = []
+  const err: string[] = []
+  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
+  reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
+  // One timer at a time: when it fires, it waits again for what is left since the last result.
+  const silent = new Promise<`late`>((resolve) => {
+    const check = () => {
+      const left = resultAt + deadlineMs - performance.now()
+      if (left > 0) timers.add(setTimeout(check, left))
+      else resolve(`late`)
+    }
+    check()
+  })
+  let killed: { silentMs: number; lastResult?: string } | undefined
   let success: boolean
   try {
-    if (await Promise.race([child.status, after(deadlineMs), aborted]) === `late`) {
-      timedOut = true
+    if (await Promise.race([child.status, silent, aborted]) === `late`) {
+      killed = { silentMs: performance.now() - resultAt, lastResult }
       for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
         try {
           Deno.kill(-child.pid, signal)
         } catch {
           break // It exited between the deadline and the signal.
         }
-        if (await Promise.race([child.status, after(KILL_GRACE_MS)]) !== `late`) break
+        const grace = signal === `SIGINT` ? interruptGraceMs : KILL_GRACE_MS
+        if (await Promise.race([child.status, after(grace)]) !== `late`) break
       }
       try {
         // The leader may exit on SIGINT while a child that ignores it lives on.
@@ -637,16 +700,15 @@ export async function capture(
     success = (await child.status).success
     await Promise.race([reading, after(2_000)])
   } finally {
-    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
-    timers.forEach(clearTimeout)
+    release()
   }
   let output = out.join(``) + err.join(``)
-  if (timedOut) {
+  if (killed) {
     const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
-    const seconds = Math.round((performance.now() - startedAt) / 1000)
-    output += `\nKilled after ${seconds}s without finishing. Running: ${
-      pending ? `\n${pending}` : `unknown`
-    }\n`
+    // `deno test` prints no list when no test is pending, as while a module loads.
+    const last = killed.lastResult ? `\nLast result: ${killed.lastResult}` : ``
+    output += `\nKilled after ${Math.round(killed.silentMs / 1000)}s without a new test result. ` +
+      `Running: ${pending ? `\n${pending}` : `unknown${last}`}\n`
   }
   return { success, output }
 }

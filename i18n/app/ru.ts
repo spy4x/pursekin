@@ -4325,7 +4325,10 @@ export default {
   "Clipper.repeatMonth": "Повторять каждый месяц",
   "Clipper.repeatYear": "Повторять каждый год",
   "Clipper.repeatHint": "{repeat}, начиная с {date}",
-  "Clipper.repeatPast": "Операции с этой даты тоже добавятся.",
+  "Clipper.repeatPast": "{hint} Операции с этой даты тоже добавятся.",
+  "Clipper.repeatPlanLimit":
+    "Группа упёрлась в лимит своего тарифа. Выключите повтор, чтобы добавить один раз.",
+  "Clipper.repeatingBadge": "Регулярная",
   "Clipper.repeatSplit":
     "Регулярную операцию нельзя разбить. Уберите разбивку или выключите повтор.",
   "Clipper.savedTitle": "Сохранено",
@@ -4333,8 +4336,15 @@ export default {
   "Clipper.savedRepeat":
     "Регулярная операция добавлена в вашу семью. Её операции появятся в свои даты.",
   "Clipper.open": "Открыть в Pursekin",
-  "Clipper.connectedTo": "Подключено к {host}",
+  "Clipper.connectedTo": "Подключено к",
   "Clipper.disconnect": "Отключить",
+  "Clipper.disconnectTitle": "Отключить {host}?",
+  "Clipper.disconnectBody":
+    "Токен API и сохранённые значения по умолчанию будут удалены с этого устройства. Операции в вашей семье останутся как есть. Pursekin показывает каждый токен только один раз, поэтому для повторного подключения может понадобиться новый в разделе Профиль, Токены API.",
+  "Clipper.problemNext":
+    "Чтобы исправить это, отключитесь и снова подключитесь с новым токеном API из раздела Профиль, Токены API.",
+  "Clipper.groupNotFound": "Эта семья не существует или вы больше в ней не состоите.",
+  "Clipper.planLimit": "Эта семья достигла лимита своего тарифа.",
   "Clipper.offline":
     "Нет соединения, поэтому форма пустая. То, что вы сохраните, останется на этом устройстве и отправится позже.",
   "Clipper.keptTitle": "Сохранено на этом устройстве",
@@ -4346,6 +4356,12 @@ export default {
     "few": "{count} операции ждут отправки",
     "many": "{count} операций ждут отправки",
     "other": "{count} операции ждут отправки",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} регулярная операция ждёт отправки",
+    "few": "{count} регулярные операции ждут отправки",
+    "many": "{count} регулярных операций ждут отправки",
+    "other": "{count} регулярные операции ждут отправки",
   },
   "Clipper.refusedTitle": "Не добавлены",
   "Clipper.noMemo": "Операция без комментария",
@@ -4359,9 +4375,11 @@ export default {
   "Clipper.deleteDrafts": "Удалить",
   "Clipper.deleteFailed": "Не удалось удалить. Попробуйте ещё раз.",
   "Clipper.deleteTitle": "Удалить эту операцию?",
+  "Clipper.deleteRepeatTitle": "Удалить эту регулярную операцию?",
   "Clipper.deleteBody":
     "{memo}, {amount}. Операция будет удалена с этого устройства. В семью она так и не была добавлена.",
   "Clipper.deleteEntry": "Удалить операцию",
+  "Clipper.deleteRepeat": "Удалить регулярную операцию",
   "Clipper.deleteCancel": "Отмена",
   "Clipper.deleteEntryFailed": "Не удалось удалить. Попробуйте ещё раз.",
   "Clipper.notAdded": {
@@ -4370,7 +4388,23 @@ export default {
     "many": "{count} операций не добавлено",
     "other": "{count} операции не добавлено",
   },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} регулярная операция не добавлена",
+    "few": "{count} регулярные операции не добавлены",
+    "many": "{count} регулярных операций не добавлено",
+    "other": "{count} регулярные операции не добавлено",
+  },
   "Clipper.seeWhy": "Почему?",
   "Clipper.unreadTitle": "На устройстве могли остаться операции",
   "Clipper.unreadBody": "Их не удалось прочитать. Оставьте их на этом устройстве или удалите.",
+  "Clipper.replaceTitle": "Заменить то, что вы ввели?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Если открыть эту операцию, введённые данные в форме будут заменены.",
+  "Clipper.replaceConfirm": "Заменить форму",
+  "Clipper.replaceCancel": "Отмена",
+  "Clipper.keptServer":
+    "Сервер сейчас не смог её добавить. Попытка повторится при следующем открытии Clipper.",
+  "Clipper.storageTitle": "Не удаётся прочитать сохранённые настройки",
+  "Clipper.storageFailed":
+    "Clipper не смог прочитать сохранённые настройки на этом устройстве. Попробуйте ещё раз. Если проблема повторится, перезапустите браузер.",
 } satisfies Catalog

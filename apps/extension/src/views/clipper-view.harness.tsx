@@ -4,7 +4,7 @@ import { Window } from "happy-dom"
 import { render } from "preact"
 import { act } from "preact/test-utils"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
-import { GROUP, network } from "./clipper-view.fakes.ts"
+import { fakes, GROUP, network } from "./clipper-view.fakes.ts"
 import { ENGLISH } from "@ui/i18n-testing.ts"
 import { createMemoryOutboxStore, createPromiseLock } from "@spy4x/realtime/outbox"
 import type { Kept } from "../browser.ts"
@@ -118,4 +118,19 @@ export const shown = (name: string) =>
 export const press = async (name: string) => {
   await act(() => find(`[data-e2e="${name}"]`).click())
   await settle()
+}
+
+/** Opens once with a connection, so the lists are kept, then again without one. */
+export async function openOffline(kept: Kept = { connection: CONNECTION, categoryId: `food` }) {
+  const server = fakes(kept, { ai: `AI_OFF` })
+  await popup()
+  network.online = false
+  await popup()
+  return server
+}
+
+/** Saves the form with `amount`, offline. */
+export async function saveOffline(amount: string): Promise<void> {
+  await type(`#transaction-amount`, amount)
+  await press(`transaction-save`)
 }

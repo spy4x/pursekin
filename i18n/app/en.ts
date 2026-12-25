@@ -3837,7 +3837,10 @@ export default {
   "Clipper.repeatMonth": "Repeat monthly",
   "Clipper.repeatYear": "Repeat yearly",
   "Clipper.repeatHint": "{repeat}, starting {date}.",
-  "Clipper.repeatPast": "Transactions since then are added too.",
+  "Clipper.repeatPast": "{hint} Transactions since then are added too.",
+  "Clipper.repeatPlanLimit":
+    "The group has reached its plan's limit. Switch off the repeat to add it once.",
+  "Clipper.repeatingBadge": "Repeating",
   "Clipper.repeatSplit":
     "A repeating transaction can't be split. Remove the split or switch off the repeat.",
   "Clipper.savedTitle": "Saved",
@@ -3845,21 +3848,42 @@ export default {
   "Clipper.savedRepeat":
     "The repeating transaction was added to your household. Its transactions appear on their dates.",
   "Clipper.open": "Open in Pursekin",
-  "Clipper.connectedTo": "Connected to {host}",
+  "Clipper.connectedTo": "Connected to",
   "Clipper.disconnect": "Disconnect",
+  "Clipper.disconnectTitle": "Disconnect from {host}?",
+  "Clipper.disconnectBody":
+    "This removes your API token and saved defaults from this device. Entries in your household stay as they are. Pursekin shows each token only once, so to reconnect you may need a new one under Profile, API tokens.",
+  "Clipper.problemNext":
+    "To fix this, disconnect, then connect again with a new API token from Profile, API tokens.",
+  "Clipper.groupNotFound": "This household doesn't exist, or you're no longer in it.",
+  "Clipper.planLimit": "This household has reached its plan's limit.",
   "Clipper.offline":
     "No connection, so the form starts blank. What you save is kept on this device and sent later.",
   "Clipper.keptTitle": "Kept on this device",
   "Clipper.kept": "It will be sent the next time you open the Clipper with a connection.",
+  "Clipper.keptServer":
+    "The server couldn't add it just now. It will be tried again the next time you open the Clipper.",
+  "Clipper.storageTitle": "Can't read saved settings",
+  "Clipper.storageFailed":
+    "The Clipper couldn't read its saved settings on this device. Try again. If this keeps happening, restart your browser.",
   "Clipper.notSaved": "This entry couldn't be saved on this device. Try again.",
   "Clipper.waiting": {
     "one": "{count} entry waiting to be sent",
     "other": "{count} entries waiting to be sent",
   },
+  "Clipper.waitingRepeat": {
+    "one": "{count} repeating transaction waiting to be sent",
+    "other": "{count} repeating transactions waiting to be sent",
+  },
   "Clipper.refusedTitle": "Not added",
   "Clipper.noMemo": "Entry without a note",
   "Clipper.edit": "Edit",
   "Clipper.delete": "Delete",
+  "Clipper.replaceTitle": "Replace what you entered?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Opening this entry replaces what you entered in the form.",
+  "Clipper.replaceConfirm": "Replace form",
+  "Clipper.replaceCancel": "Cancel",
   "Clipper.leaveTitle": "Entries are still on this device",
   "Clipper.leaveBody":
     "They aren't in your household yet. If you keep them, connect to the same household again to send them.",
@@ -3868,14 +3892,20 @@ export default {
   "Clipper.deleteDrafts": "Delete them",
   "Clipper.deleteFailed": "Couldn't delete them. Try again.",
   "Clipper.deleteTitle": "Delete this entry?",
+  "Clipper.deleteRepeatTitle": "Delete this repeating transaction?",
   "Clipper.deleteBody":
     "{memo}, {amount}. This deletes it from this device. It was never added to your household.",
   "Clipper.deleteEntry": "Delete entry",
+  "Clipper.deleteRepeat": "Delete repeating transaction",
   "Clipper.deleteCancel": "Cancel",
   "Clipper.deleteEntryFailed": "Couldn't delete it. Try again.",
   "Clipper.notAdded": {
     "one": "{count} entry wasn't added",
     "other": "{count} entries weren't added",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} repeating transaction wasn't added",
+    "other": "{count} repeating transactions weren't added",
   },
   "Clipper.seeWhy": "See why",
   "Clipper.unreadTitle": "Entries may still be on this device",

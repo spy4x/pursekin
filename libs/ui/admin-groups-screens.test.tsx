@@ -1291,3 +1291,77 @@ describe("the group screens in en-XA", () => {
     ])
   })
 })
+
+describe(`the group page AI review row`, () => {
+  const renderWith = (
+    aiReview: AdminGroupDetail[`aiReview`],
+    extra: Partial<Parameters<typeof AdminGroupScreen>[0]> = {},
+  ) =>
+    mount(
+      <AdminGroupScreen
+        {...groupProps([], {
+          detail: { ...detail, aiReview },
+          ...extra,
+        })}
+      />,
+    )
+
+  it(`omits the row when aiReview is absent`, async () => {
+    await renderWith(undefined)
+    expect(has(`[data-e2e=admin-group-ai-review]`)).toBe(false)
+  })
+
+  it(`shows On (success), count of cap, and month hint when enabled below cap`, async () => {
+    await renderWith({ enabled: true, used: 3, cap: 10 })
+    const row = find(`[data-e2e=admin-group-ai-review]`)
+    expect(row.textContent).toContain(`AI review`)
+    expect(row.textContent).toContain(`On`)
+    expect(row.textContent).toContain(`3 of 10`)
+    expect(row.textContent).toContain(`This month (UTC).`)
+    expect(row.textContent).not.toContain(`Cap reached`)
+    expect(row.innerHTML).toContain(`border-green-800`)
+  })
+
+  it(`shows Cap reached and reset hint when cap > 0 is reached`, async () => {
+    await renderWith({ enabled: true, used: 10, cap: 10 })
+    const row = find(`[data-e2e=admin-group-ai-review]`)
+    expect(row.textContent).toContain(`On`)
+    expect(row.textContent).toContain(`Cap reached`)
+    expect(row.textContent).toContain(`10 of 10`)
+    expect(row.textContent).toContain(`Resets on the 1st of next month (UTC).`)
+    expect(row.innerHTML).toContain(`border-orange-700`)
+  })
+
+  it(`shows Cap reached and month hint when cap is 0`, async () => {
+    await renderWith({ enabled: false, used: 0, cap: 0 })
+    const row = find(`[data-e2e=admin-group-ai-review]`)
+    expect(row.textContent).toContain(`Off`)
+    expect(row.textContent).toContain(`Cap reached`)
+    expect(row.textContent).toContain(`0 of 0`)
+    expect(row.textContent).toContain(`This month (UTC).`)
+  })
+
+  it(`handles no provider set with 0 or pluralized counts`, async () => {
+    await renderWith({ enabled: false, used: 0, cap: null })
+    let row = find(`[data-e2e=admin-group-ai-review]`)
+    expect(row.textContent).toContain(`Off`)
+    expect(row.textContent).toContain(`No AI provider is set on the server.`)
+    expect(row.querySelector(`.tabular-nums`)).toBe(null)
+
+    await renderWith({ enabled: true, used: 1, cap: null })
+    row = find(`[data-e2e=admin-group-ai-review]`)
+    expect(row.textContent).toContain(`On`)
+    expect(row.textContent).toContain(`1 review`)
+    expect(row.textContent).toContain(`This month (UTC). No AI provider is set on the server.`)
+
+    await renderWith({ enabled: true, used: 2, cap: null })
+    row = find(`[data-e2e=admin-group-ai-review]`)
+    expect(row.textContent).toContain(`2 reviews`)
+  })
+
+  it(`still renders when notes are off`, async () => {
+    await renderWith({ enabled: true, used: 2, cap: 5 }, { notes: false })
+    expect(has(`[data-e2e=admin-group-ai-review]`)).toBe(true)
+    expect(find(`[data-e2e=admin-group-ai-review]`).textContent).toContain(`2 of 5`)
+  })
+})

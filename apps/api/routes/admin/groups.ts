@@ -420,13 +420,18 @@ export function createAdminGroups(
   fileCaps: AdminFileCaps,
   readFile: AdminGroupsService[`readFile`],
   widgets: AdminWidgets,
+  aiReview?: { now(): Date; perHousehold: number | null },
 ): AdminGroupsService {
   return {
     async list(filter) {
       const { groups, total } = await db.adminGroups.list(filter, pageSize, billing.graceDays)
       return { groups, total, page: filter.page, pageSize }
     },
-    detail: (groupId) => db.adminGroups.find(groupId, billing.graceDays),
+    detail: (groupId) =>
+      db.adminGroups.find(groupId, billing.graceDays, {
+        now: aiReview ? aiReview.now() : undefined,
+        aiReviewCap: aiReview?.perHousehold ?? null,
+      }),
     revokeInvitation: (operator, groupId, invitationId) =>
       db.adminGroups.revokeInvitation(operator, groupId, invitationId),
     removeMember: (operator, groupId, userId) =>
@@ -466,7 +471,7 @@ export function createAdminGroups(
 /** The groups module: the list, one group and the operator's actions on it. */
 export const groupsAdminModule: AdminApiModule = {
   id: `groups`,
-  routes: ({ db, limit, thumbnailLimit, billing, readFile, notes }) => {
+  routes: ({ db, limit, thumbnailLimit, billing, readFile, notes, now, aiReview }) => {
     // Read on the first call: the routes are built before any database is reached.
     const fileCaps: AdminFileCaps = async (groupId) => {
       const plan = await createPlanOf(db.billing, billing)(groupId)
@@ -483,6 +488,7 @@ export const groupsAdminModule: AdminApiModule = {
         fileCaps,
         readFile,
         ADMIN_WIDGETS,
+        { now, perHousehold: aiReview?.perHousehold ?? null },
       ),
       notes,
     })

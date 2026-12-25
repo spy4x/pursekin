@@ -3,8 +3,9 @@
  * `deno task test:integration`: the integration tests, against your Postgres and Valkey, with
  * `ENV=test` and the read grants they need.
  *
- * - No paths: runs every file in `tests/integration`. On a pull request or with `--changed`, only those
- *   whose imports reach a change (`relatedFlags` in `test.ts`), and says how many it skipped.
+ * - No paths: runs every file in `tests/integration`. On a pull request in CI or with `--changed`,
+ *   only those whose imports reach a change (`relatedFlags` in `test.ts`), and says how many it
+ *   skipped.
  * - File or folder paths (`deno task test:integration tests/integration/notes.integration.test.ts`):
  *   runs only those.
  * - Arguments that start with `-` (`--parallel`, `--filter=…`) go to `deno test`.

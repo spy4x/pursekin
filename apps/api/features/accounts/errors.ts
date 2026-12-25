@@ -54,7 +54,10 @@ const ERROR_DEFINITIONS: Record<AccountFeatureErrorCode, ErrorDefinition> = {
     status: 400,
     message: "A crypto account holds a listed coin, and only a crypto account can",
   },
-  CURRENCY_LOCKED: { status: 409, message: "The account's currency is fixed once it has entries" },
+  CURRENCY_LOCKED: {
+    status: 409,
+    message: "The account's currency is fixed once entries or repeating entries use it",
+  },
   GROUP_NOT_FOUND: { status: 404, message: "Group not found" },
   ID_ALREADY_EXISTS: { status: 409, message: "Account id is already in use" },
   INTERNAL_ERROR: { status: 500, message: "Internal server error" },

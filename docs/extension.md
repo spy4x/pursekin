@@ -38,9 +38,10 @@ Connect checks all three with one call, a purchase read of empty text (`clips/re
 `{"text":""}`). No AI provider sees it. A refusal names the field to fix: a token that is wrong,
 revoked or expired, a token that can only read, a token for another household, or a household that
 does not exist. Only a connection that worked is kept, in `chrome.storage.local`, never in `sync`
-storage. Disconnect deletes it, with everything else kept there. It is at the bottom of every screen
-except the connect and loading screens, and cannot be pressed while an entry is being saved. While
-drafts are still on the device, it first asks what to do with them (below).
+storage. Disconnect asks first, removes the connection with everything else kept there, and drops
+the host permission of a self-hosted server. It is at the bottom of every screen except the
+connect and loading screens, and cannot be pressed while an entry is being saved. While drafts are
+still on the device, it asks what to do with them (below).
 
 ## What leaves the browser
 
@@ -51,9 +52,9 @@ and, to the same server, only:
 2. The list of accounts and the list of categories, for the form.
 3. Only when the AI is on: the visible text of the open tab, cut to 20 000 characters, to
    `clips/read`. It is `document.body.innerText`, read while every dropdown, text area and editable
-   area is hidden, so neither a dropdown's options nor text typed into the page is in it. The page
-   is put back as it was at once. No cookie, form field value, address, title or page markup is
-   sent.
+   area is hidden with transitions turned off, so neither a dropdown's options nor text typed into
+   the page is in it. An editable page returns nothing. The page is put back as it was at once. No
+   cookie, form field value, address, title or page markup is sent.
 
 With the AI off for the household, or no AI on the server, the page is not read at all, and the
 popup offers a blank entry. Pages Chrome does not let an extension read (`chrome://` pages, the
@@ -89,10 +90,11 @@ IndexedDB, one per server and household, and then sent. The token is never writt
   household that is gone). An error the API itself reports on the same draft three times in one
   opening counts as refused; an error page from a proxy in front of it counts as no answer.
 - **A refused draft** (an archived account, a plan limit) is counted at the top of the popup, where
-  _See why_ goes to the _Not added_ list at the bottom. The list gives the reason, with Edit, which
-  puts the draft back in the form, and Delete, which asks first. Both wait while a Save runs. A
-  refused draft does not hold back the drafts after it. With it the device stores
-  which known reason or field rule refused it, never the server's own error text.
+  _See why_ in the notice goes to the _Not added_ list at the bottom. The list gives the reason,
+  with Edit, which puts the draft back in the form (asking first if you changed the form), and
+  Delete, which asks first. Both wait while a Save runs. A refused draft does not hold back the
+  drafts after it. With it the device stores which known reason or field rule refused it, never the
+  server's own error text.
 - **Disconnect with drafts on the device** asks. _Keep them_ leaves them, to be sent after the same
   household is connected again. _Delete them_ removes the queue, for a shared computer. It asks the
   same when the queue cannot be read, and says so. An expired token is replaced this way:

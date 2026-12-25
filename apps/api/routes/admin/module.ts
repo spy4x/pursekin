@@ -90,6 +90,8 @@ export interface AdminModuleContext {
   files: Pick<ServerFiles, `put` | `read` | `readRange` | `delete`>
   /** Stats' Umami settings, or which are missing, and the website's item address. */
   websiteStats: WebsiteStatsContext
+  /** Monthly AI review caps (`config.ai?.review`), or `null` when no AI provider is set. */
+  aiReview?: { perHousehold: number; server: number } | null
 }
 
 /**

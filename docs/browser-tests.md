@@ -10,7 +10,8 @@ You need:
 ## Run them
 
 `e2e:local` starts a stack of its own on spare ports: Postgres, Valkey, the API, the worker, the
-SPA and a proxy. It removes all of it when it ends or is stopped.
+SPA and a proxy. It removes all of it when it ends or is stopped. Postgres and Valkey keep their
+data in memory, at most 1 GB and 256 MB, and write none of it to a volume on disk.
 
 ```sh
 deno task e2e:local
@@ -92,7 +93,9 @@ A run that needs both makes two passes: the dev server first, then the built SPA
 
 A merge needs the pull-request check, so that check runs a smoke set, unless the pull request
 changes only Markdown outside the product. The whole suite runs nightly on `main`. Every step of the
-pipeline is in [the CI guide](woodpecker-ci-setup.md).
+pipeline is in [the CI guide](woodpecker-ci-setup.md). In Pursekin's own repository, a pull request's
+`browser`, `lighthouse` and `e2e-smoke` run
+[on GitHub](woodpecker-ci-setup.md#pull-request-steps-on-github).
 
 | When                    | Step         | Specs                                                    |
 | ----------------------- | ------------ | -------------------------------------------------------- |
