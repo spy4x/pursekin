@@ -170,12 +170,11 @@ jobs:
         options: >-
           --health-cmd "valkey-cli -a ci-throwaway ping" --health-interval 2s --health-retries 30
     steps:
-      # The image has no git, and without it checkout downloads the files with no history.
+      # The image has no git. Without it checkout leaves no repository, and the test selection, which
+      # fetches `main` and compares with it, fails.
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The whole history: the test selection diffs from the merge base with origin/main.
-          fetch-depth: 0
           persist-credentials: false
       # The job runs as another user than the checkout's owner, so git would refuse it.
       - run: git config --global --add safe.directory "$PWD"

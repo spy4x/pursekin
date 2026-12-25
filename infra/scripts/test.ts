@@ -9,7 +9,7 @@
  * - File or folder paths (`deno task test apps/api/routes/auth.test.ts --filter=429`): runs them
  *   with their group's permissions and prints everything. Other `-` arguments go to `deno test`.
  * - A full run first fails, naming each one, when a test file in the repository is in no group.
- * - On a Woodpecker pull request, a full run tests only the files whose imports reach a change
+ * - On a pull request in CI, a full run tests only the files whose imports reach a change
  *   (`relatedFlags` below).
  */
 
@@ -407,7 +407,7 @@ async function git(args: string[]): Promise<string> {
 const PULL_REQUEST_EVENTS = [`pull_request`, `pull_request_metadata`]
 
 /**
- * The `--related` flags that limit a Woodpecker pull request's tests to the files whose imports
+ * The `--related` flags that limit a pull request's tests in CI to the files whose imports
  * reach a change, or none to run every test; on a pull request or its title edit, with a note for
  * the log that says which.
  *

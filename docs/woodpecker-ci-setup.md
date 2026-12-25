@@ -303,9 +303,8 @@ report.
 
 The GitHub jobs `browser-pages`, `e2e-smoke`, `integration` and `runtimes` run the same commands in
 the same images, and `tests/github-browser-workflow.test.ts` fails when they drift.
-`integration` also installs git (before the checkout, which needs it) and the npm packages
-(Woodpecker's `install` step), and checks out the whole history, so that it picks the pull
-request's test files as on Woodpecker.
+`integration` also installs the npm packages (Woodpecker's `install` step) and, before the checkout,
+git: the step that picks the pull request's test files fetches `main` and compares with it.
 `infra/scripts/browser-plan.ts` skips a job when every changed file is excluded by its step's `path`
 list in `ci-browser.yml` or `ci.yml`; a change to the workflow or the planner runs them all.
 The job `browser` stands for every job and fails unless each one passed or was not needed: require

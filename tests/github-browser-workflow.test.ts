@@ -187,11 +187,10 @@ Deno.test(`each GitHub job runs its Woodpecker step's commands in the same image
   }
 })
 
-Deno.test(`the integration job checks out the history its test selection diffs against`, () => {
+Deno.test(`the integration job installs git before the checkout, so its test selection has a repository`, () => {
   const { steps } = github.jobs.integration
   const checkout = steps.findIndex(({ uses }) => uses?.startsWith(`actions/checkout@`))
-  expect(steps[checkout].with?.[`fetch-depth`]).toBe(0)
-  // Without git already installed, checkout downloads the files with no history.
+  // Without git already installed, checkout downloads the files and leaves no repository.
   expect(steps.findIndex(({ run }) => / install .* git /.test(run ?? ``))).toBeLessThan(checkout)
   expect(steps.findIndex(({ run }) => / install .* git /.test(run ?? ``))).toBeGreaterThan(-1)
 })
