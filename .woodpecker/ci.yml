@@ -33,7 +33,7 @@
 # `backup-restore`, `alert-rules`, `runtimes`) and `video` all depend on it alone, so they form the
 # second stage and none waits for another. `backup-restore`, `alert-rules` and `runtimes` use
 # nothing `install` writes: in the first stage they would hold back `check` for as long as they run.
-# `android`, which installs packages of its own, comes after `check`, in a stage of its own.
+# `android`, which installs packages of its own, comes after them, in a stage of its own.
 # In spy4x/pursekin itself, a pull request's `check`, `integration` and `runtimes` run on GitHub
 # instead (.github/workflows/browser.yml, which reads the last two's `path` lists here). Tags, the
 # nightly run and every other repository run them here, and `check` runs on a push to `main` too.
@@ -412,6 +412,12 @@ steps:
     # may skip it, and Woodpecker drops an optional dependency on a skipped step.
     depends_on:
       - name: check
+        optional: true
+      - name: backup-restore
+        optional: true
+      - name: alert-rules
+        optional: true
+      - name: video
         optional: true
       - name: secrets
         optional: true

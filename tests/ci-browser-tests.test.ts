@@ -437,6 +437,18 @@ Deno.test("integration runs in the same stage as check, not after it, on every e
   expect(compared).toBe(5)
 })
 
+Deno.test("android runs alone in the last stage, on a pull request of the repository whose check runs on GitHub too", async () => {
+  // Its build writes into the shared checkout, so no step may read it at the same time. Without
+  // `check` there, only `android`'s own dependencies keep it after the second stage's steps.
+  const ci = await workflow()
+  for (const repo of [GITHUB_BROWSER_REPO, undefined]) {
+    for (const event of [`pull_request`, `pull_request_metadata`]) {
+      const order = stages(ci, event, `main`, [`deno.jsonc`], repo)
+      expect({ repo, event, last: order.at(-1) }).toEqual({ repo, event, last: [`android`] })
+    }
+  }
+})
+
 Deno.test("no two steps of one stage install packages into the shared checkout, and none installs beside check", async () => {
   // Steps of one stage run at once in one checkout: two installs write the same files, and
   // `check`'s walkers fail on a file that appears mid-read. Before `install` has populated
