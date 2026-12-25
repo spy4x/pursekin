@@ -446,7 +446,7 @@ test.describe("notes in a shared group", () => {
       await page.keyboard.press("Control+k")
       const palette = page.locator("[data-e2e=search]")
       await palette.getByRole("combobox").fill("Zebra plan")
-      await palette.getByRole("option", { name: "Zebra plan", exact: true }).click()
+      await palette.getByRole("option", { name: /^Zebra plan/ }).click()
       await stay()
 
       // A g shortcut, which binds only outside a text field.

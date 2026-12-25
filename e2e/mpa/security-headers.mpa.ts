@@ -58,7 +58,7 @@ test("the website sends the security headers with a page, its stylesheet and an 
 })
 
 test("the website lets other origins embed its images and no other answer (#1724)", async ({ request }) => {
-  const image = await request.get("/shots/activity-light-640.webp")
+  const image = await request.get("/shots/feature-budgets-light-780.webp")
   expect(image.status()).toBe(200)
   expect(image.headers()["content-type"]).toBe("image/webp")
   expect(image.headers()["cross-origin-resource-policy"]).toBe("cross-origin")
