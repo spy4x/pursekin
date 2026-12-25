@@ -12,3 +12,18 @@ export const transactionDependencies: TransactionHandlerDependencies = {
   },
   now: () => new Date(),
 }
+
+/**
+ * The ledger runs on the entries and the household's base currency; the rates come with entries.
+ * The overview's money widgets and "Spending so far", one day at a time, read the same ledger.
+ */
+export const transactionLedgerDependencies = {
+  ...transactionDependencies,
+  settings: db.householdSettings,
+}
+
+/** "Where did the money go?" reads the same ledger, and the household's category names. */
+export const transactionCategoryWidgetDependencies = {
+  ...transactionLedgerDependencies,
+  categories: db.category,
+}

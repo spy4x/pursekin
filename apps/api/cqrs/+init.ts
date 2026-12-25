@@ -237,19 +237,20 @@ import {
   AccountUpdateCommand,
   AccountWidgetQuery,
 } from "@domain/accounts"
-import { accountCreateHandler } from "@api/cqrs/command-handlers/account-create.ts"
-import { accountUpdateHandler } from "@api/cqrs/command-handlers/account-update.ts"
-import { accountArchiveHandler } from "@api/cqrs/command-handlers/account-archive.ts"
-import { accountSetDefaultHandler } from "@api/cqrs/command-handlers/account-set-default.ts"
-import { accountSetValueHandler } from "@api/cqrs/command-handlers/account-set-value.ts"
-import { accountDeleteHandler } from "@api/cqrs/command-handlers/account-delete.ts"
-import { accountRestoreHandler } from "@api/cqrs/command-handlers/account-restore.ts"
-import { accountListHandler } from "@api/cqrs/query-handlers/account-list.ts"
-import { accountGetHandler } from "@api/cqrs/query-handlers/account-get.ts"
 import {
-  accountTotalHandler,
-  accountWidgetHandler,
-} from "@api/cqrs/query-handlers/account-total.ts"
+  createAccountArchiveHandler,
+  createAccountCreateHandler,
+  createAccountDeleteHandler,
+  createAccountGetHandler,
+  createAccountListHandler,
+  createAccountRestoreHandler,
+  createAccountSetDefaultHandler,
+  createAccountSetValueHandler,
+  createAccountTotalHandler,
+  createAccountUpdateHandler,
+  createAccountWidgetHandler,
+} from "../features/accounts/handlers.ts"
+import { accountDependencies, accountTotalDependencies } from "./account-dependencies.ts"
 import {
   CategoryArchiveCommand,
   CategoryCreateCommand,
@@ -257,11 +258,14 @@ import {
   CategoryListQuery,
   CategoryUpdateCommand,
 } from "@domain/categories"
-import { categoryCreateHandler } from "@api/cqrs/command-handlers/category-create.ts"
-import { categoryUpdateHandler } from "@api/cqrs/command-handlers/category-update.ts"
-import { categoryArchiveHandler } from "@api/cqrs/command-handlers/category-archive.ts"
-import { categoryListHandler } from "@api/cqrs/query-handlers/category-list.ts"
-import { categoryGetHandler } from "@api/cqrs/query-handlers/category-get.ts"
+import {
+  createCategoryArchiveHandler,
+  createCategoryCreateHandler,
+  createCategoryGetHandler,
+  createCategoryListHandler,
+  createCategoryUpdateHandler,
+} from "../features/categories/handlers.ts"
+import { categoryDependencies } from "./category-dependencies.ts"
 import {
   TransactionCategoryWidgetQuery,
   TransactionCreateCommand,
@@ -276,20 +280,25 @@ import {
   TransactionUpdateCommand,
   TransactionWidgetQuery,
 } from "@domain/transactions"
-import { transactionCreateHandler } from "@api/cqrs/command-handlers/transaction-create.ts"
-import { transactionUpdateHandler } from "@api/cqrs/command-handlers/transaction-update.ts"
-import { transactionDeleteHandler } from "@api/cqrs/command-handlers/transaction-delete.ts"
-import { transactionRestoreHandler } from "@api/cqrs/command-handlers/transaction-restore.ts"
-import { transactionGetHandler } from "@api/cqrs/query-handlers/transaction-get.ts"
-import { transactionListHandler } from "@api/cqrs/query-handlers/transaction-list.ts"
 import {
-  transactionCategoryWidgetHandler,
-  transactionLedgerHandler,
-  transactionMonthWidgetHandler,
-  transactionWidgetHandler,
-} from "@api/cqrs/query-handlers/transaction-ledger.ts"
-import { transactionLatestHandler } from "@api/cqrs/query-handlers/transaction-latest.ts"
-import { transactionListDeletedHandler } from "@api/cqrs/query-handlers/transaction-list-deleted.ts"
+  createTransactionCategoryWidgetHandler,
+  createTransactionCreateHandler,
+  createTransactionDeleteHandler,
+  createTransactionGetHandler,
+  createTransactionLatestHandler,
+  createTransactionLedgerHandler,
+  createTransactionListDeletedHandler,
+  createTransactionListHandler,
+  createTransactionMonthWidgetHandler,
+  createTransactionRestoreHandler,
+  createTransactionUpdateHandler,
+  createTransactionWidgetHandler,
+} from "../features/transactions/handlers.ts"
+import {
+  transactionCategoryWidgetDependencies,
+  transactionDependencies,
+  transactionLedgerDependencies,
+} from "./transaction-dependencies.ts"
 import {
   TransferCreateCommand,
   TransferDeleteCommand,
@@ -299,13 +308,16 @@ import {
   TransferRestoreCommand,
   TransferUpdateCommand,
 } from "@domain/transfers"
-import { transferCreateHandler } from "@api/cqrs/command-handlers/transfer-create.ts"
-import { transferUpdateHandler } from "@api/cqrs/command-handlers/transfer-update.ts"
-import { transferDeleteHandler } from "@api/cqrs/command-handlers/transfer-delete.ts"
-import { transferRestoreHandler } from "@api/cqrs/command-handlers/transfer-restore.ts"
-import { transferGetHandler } from "@api/cqrs/query-handlers/transfer-get.ts"
-import { transferListHandler } from "@api/cqrs/query-handlers/transfer-list.ts"
-import { transferListDeletedHandler } from "@api/cqrs/query-handlers/transfer-list-deleted.ts"
+import {
+  createTransferCreateHandler,
+  createTransferDeleteHandler,
+  createTransferGetHandler,
+  createTransferListDeletedHandler,
+  createTransferListHandler,
+  createTransferRestoreHandler,
+  createTransferUpdateHandler,
+} from "../features/transfers/handlers.ts"
+import { transferDependencies } from "./transfer-dependencies.ts"
 import {
   BudgetAssignSameCommand,
   BudgetMethodSetCommand,
@@ -316,31 +328,41 @@ import {
   HouseholdBudgetMessageQuery,
   HouseholdSetBudgetMessageCommand,
 } from "@domain/budgets"
-import { budgetSetHandler } from "@api/cqrs/command-handlers/budget-set.ts"
-import { budgetMethodSetHandler } from "@api/cqrs/command-handlers/budget-method-set.ts"
-import { budgetMoveHandler } from "@api/cqrs/command-handlers/budget-move.ts"
-import { budgetAssignSameHandler } from "@api/cqrs/command-handlers/budget-assign-same.ts"
-import { budgetMonthHandler, budgetWidgetHandler } from "@api/cqrs/query-handlers/budget-month.ts"
+import {
+  createBudgetAssignSameHandler,
+  createBudgetMethodSetHandler,
+  createBudgetMonthHandler,
+  createBudgetMoveHandler,
+  createBudgetSetHandler,
+  createBudgetWidgetHandler,
+} from "../features/budgets/handlers.ts"
+import { budgetDependencies, budgetWidgetDependencies } from "./budget-dependencies.ts"
 import {
   GoalCreateCommand,
   GoalDeleteCommand,
   GoalListQuery,
   GoalUpdateCommand,
 } from "@domain/goals"
-import { goalCreateHandler } from "@api/cqrs/command-handlers/goal-create.ts"
-import { goalUpdateHandler } from "@api/cqrs/command-handlers/goal-update.ts"
-import { goalDeleteHandler } from "@api/cqrs/command-handlers/goal-delete.ts"
-import { goalListHandler } from "@api/cqrs/query-handlers/goal-list.ts"
+import {
+  createGoalCreateHandler,
+  createGoalDeleteHandler,
+  createGoalListHandler,
+  createGoalUpdateHandler,
+} from "../features/goals/handlers.ts"
+import { goalDependencies } from "./goal-dependencies.ts"
 import {
   PositionCreateCommand,
   PositionDeleteCommand,
   PositionListQuery,
   PositionUpdateCommand,
 } from "@domain/positions"
-import { positionCreateHandler } from "@api/cqrs/command-handlers/position-create.ts"
-import { positionUpdateHandler } from "@api/cqrs/command-handlers/position-update.ts"
-import { positionDeleteHandler } from "@api/cqrs/command-handlers/position-delete.ts"
-import { positionListHandler } from "@api/cqrs/query-handlers/position-list.ts"
+import {
+  createPositionCreateHandler,
+  createPositionDeleteHandler,
+  createPositionListHandler,
+  createPositionUpdateHandler,
+} from "../features/positions/handlers.ts"
+import { positionDependencies } from "./position-dependencies.ts"
 import {
   ImportCancelCommand,
   ImportCheckQuery,
@@ -535,34 +557,46 @@ commandBus.register(PictureSignCommand, createPictureSignHandler(pictureDependen
 commandBus.register(PictureConfirmCommand, createPictureConfirmHandler(pictureDependencies))
 commandBus.register(PictureCancelCommand, createPictureCancelHandler(pictureDependencies))
 commandBus.register(PictureRemoveCommand, createPictureRemoveHandler(pictureDependencies))
-commandBus.register(AccountCreateCommand, accountCreateHandler)
-commandBus.register(AccountUpdateCommand, accountUpdateHandler)
-commandBus.register(AccountArchiveCommand, accountArchiveHandler)
-commandBus.register(AccountSetDefaultCommand, accountSetDefaultHandler)
-commandBus.register(AccountSetValueCommand, accountSetValueHandler)
-commandBus.register(AccountDeleteCommand, accountDeleteHandler)
-commandBus.register(AccountRestoreCommand, accountRestoreHandler)
-commandBus.register(CategoryCreateCommand, categoryCreateHandler)
-commandBus.register(CategoryUpdateCommand, categoryUpdateHandler)
-commandBus.register(CategoryArchiveCommand, categoryArchiveHandler)
-commandBus.register(TransactionCreateCommand, transactionCreateHandler)
-commandBus.register(TransactionUpdateCommand, transactionUpdateHandler)
-commandBus.register(TransactionDeleteCommand, transactionDeleteHandler)
-commandBus.register(TransactionRestoreCommand, transactionRestoreHandler)
-commandBus.register(TransferCreateCommand, transferCreateHandler)
-commandBus.register(TransferUpdateCommand, transferUpdateHandler)
-commandBus.register(TransferDeleteCommand, transferDeleteHandler)
-commandBus.register(TransferRestoreCommand, transferRestoreHandler)
-commandBus.register(BudgetSetCommand, budgetSetHandler)
-commandBus.register(BudgetMethodSetCommand, budgetMethodSetHandler)
-commandBus.register(BudgetMoveCommand, budgetMoveHandler)
-commandBus.register(BudgetAssignSameCommand, budgetAssignSameHandler)
-commandBus.register(GoalCreateCommand, goalCreateHandler)
-commandBus.register(GoalUpdateCommand, goalUpdateHandler)
-commandBus.register(GoalDeleteCommand, goalDeleteHandler)
-commandBus.register(PositionCreateCommand, positionCreateHandler)
-commandBus.register(PositionUpdateCommand, positionUpdateHandler)
-commandBus.register(PositionDeleteCommand, positionDeleteHandler)
+commandBus.register(AccountCreateCommand, createAccountCreateHandler(accountDependencies))
+commandBus.register(AccountUpdateCommand, createAccountUpdateHandler(accountDependencies))
+commandBus.register(AccountArchiveCommand, createAccountArchiveHandler(accountDependencies))
+commandBus.register(AccountSetDefaultCommand, createAccountSetDefaultHandler(accountDependencies))
+commandBus.register(AccountSetValueCommand, createAccountSetValueHandler(accountDependencies))
+commandBus.register(AccountDeleteCommand, createAccountDeleteHandler(accountDependencies))
+commandBus.register(AccountRestoreCommand, createAccountRestoreHandler(accountDependencies))
+commandBus.register(CategoryCreateCommand, createCategoryCreateHandler(categoryDependencies))
+commandBus.register(CategoryUpdateCommand, createCategoryUpdateHandler(categoryDependencies))
+commandBus.register(CategoryArchiveCommand, createCategoryArchiveHandler(categoryDependencies))
+commandBus.register(
+  TransactionCreateCommand,
+  createTransactionCreateHandler(transactionDependencies),
+)
+commandBus.register(
+  TransactionUpdateCommand,
+  createTransactionUpdateHandler(transactionDependencies),
+)
+commandBus.register(
+  TransactionDeleteCommand,
+  createTransactionDeleteHandler(transactionDependencies),
+)
+commandBus.register(
+  TransactionRestoreCommand,
+  createTransactionRestoreHandler(transactionDependencies),
+)
+commandBus.register(TransferCreateCommand, createTransferCreateHandler(transferDependencies))
+commandBus.register(TransferUpdateCommand, createTransferUpdateHandler(transferDependencies))
+commandBus.register(TransferDeleteCommand, createTransferDeleteHandler(transferDependencies))
+commandBus.register(TransferRestoreCommand, createTransferRestoreHandler(transferDependencies))
+commandBus.register(BudgetSetCommand, createBudgetSetHandler(budgetDependencies))
+commandBus.register(BudgetMethodSetCommand, createBudgetMethodSetHandler(budgetDependencies))
+commandBus.register(BudgetMoveCommand, createBudgetMoveHandler(budgetDependencies))
+commandBus.register(BudgetAssignSameCommand, createBudgetAssignSameHandler(budgetDependencies))
+commandBus.register(GoalCreateCommand, createGoalCreateHandler(goalDependencies))
+commandBus.register(GoalUpdateCommand, createGoalUpdateHandler(goalDependencies))
+commandBus.register(GoalDeleteCommand, createGoalDeleteHandler(goalDependencies))
+commandBus.register(PositionCreateCommand, createPositionCreateHandler(positionDependencies))
+commandBus.register(PositionUpdateCommand, createPositionUpdateHandler(positionDependencies))
+commandBus.register(PositionDeleteCommand, createPositionDeleteHandler(positionDependencies))
 commandBus.register(
   HouseholdUpdateSettingsCommand,
   createHouseholdUpdateSettingsHandler(householdDependencies),
@@ -607,27 +641,42 @@ queryBus.register(GroupActivityQuery, createGroupActivityHandler(db.group, db.gr
 queryBus.register(GroupInvitationsQuery, createInvitationListHandler(invitationDependencies))
 queryBus.register(InvitationPreviewQuery, createInvitationPreviewHandler(invitationDependencies))
 queryBus.register(MyInvitationsQuery, createMyInvitationsHandler(invitationDependencies))
-queryBus.register(AccountListQuery, accountListHandler)
-queryBus.register(AccountGetQuery, accountGetHandler)
-queryBus.register(AccountTotalQuery, accountTotalHandler)
-queryBus.register(AccountWidgetQuery, accountWidgetHandler)
-queryBus.register(CategoryListQuery, categoryListHandler)
-queryBus.register(CategoryGetQuery, categoryGetHandler)
-queryBus.register(TransactionGetQuery, transactionGetHandler)
-queryBus.register(TransactionListQuery, transactionListHandler)
-queryBus.register(TransactionLedgerQuery, transactionLedgerHandler)
-queryBus.register(TransactionWidgetQuery, transactionWidgetHandler)
-queryBus.register(TransactionCategoryWidgetQuery, transactionCategoryWidgetHandler)
-queryBus.register(TransactionMonthWidgetQuery, transactionMonthWidgetHandler)
-queryBus.register(TransactionListDeletedQuery, transactionListDeletedHandler)
-queryBus.register(TransactionLatestQuery, transactionLatestHandler)
-queryBus.register(TransferGetQuery, transferGetHandler)
-queryBus.register(TransferListQuery, transferListHandler)
-queryBus.register(TransferListDeletedQuery, transferListDeletedHandler)
-queryBus.register(BudgetMonthQuery, budgetMonthHandler)
-queryBus.register(BudgetWidgetQuery, budgetWidgetHandler)
-queryBus.register(GoalListQuery, goalListHandler)
-queryBus.register(PositionListQuery, positionListHandler)
+queryBus.register(AccountListQuery, createAccountListHandler(accountDependencies))
+queryBus.register(AccountGetQuery, createAccountGetHandler(accountDependencies))
+queryBus.register(AccountTotalQuery, createAccountTotalHandler(accountTotalDependencies))
+queryBus.register(AccountWidgetQuery, createAccountWidgetHandler(accountTotalDependencies))
+queryBus.register(CategoryListQuery, createCategoryListHandler(categoryDependencies))
+queryBus.register(CategoryGetQuery, createCategoryGetHandler(categoryDependencies))
+queryBus.register(TransactionGetQuery, createTransactionGetHandler(transactionDependencies))
+queryBus.register(TransactionListQuery, createTransactionListHandler(transactionDependencies))
+queryBus.register(
+  TransactionLedgerQuery,
+  createTransactionLedgerHandler(transactionLedgerDependencies),
+)
+queryBus.register(
+  TransactionWidgetQuery,
+  createTransactionWidgetHandler(transactionLedgerDependencies),
+)
+queryBus.register(
+  TransactionCategoryWidgetQuery,
+  createTransactionCategoryWidgetHandler(transactionCategoryWidgetDependencies),
+)
+queryBus.register(
+  TransactionMonthWidgetQuery,
+  createTransactionMonthWidgetHandler(transactionLedgerDependencies),
+)
+queryBus.register(
+  TransactionListDeletedQuery,
+  createTransactionListDeletedHandler(transactionDependencies),
+)
+queryBus.register(TransactionLatestQuery, createTransactionLatestHandler(transactionDependencies))
+queryBus.register(TransferGetQuery, createTransferGetHandler(transferDependencies))
+queryBus.register(TransferListQuery, createTransferListHandler(transferDependencies))
+queryBus.register(TransferListDeletedQuery, createTransferListDeletedHandler(transferDependencies))
+queryBus.register(BudgetMonthQuery, createBudgetMonthHandler(budgetDependencies))
+queryBus.register(BudgetWidgetQuery, createBudgetWidgetHandler(budgetWidgetDependencies))
+queryBus.register(GoalListQuery, createGoalListHandler(goalDependencies))
+queryBus.register(PositionListQuery, createPositionListHandler(positionDependencies))
 queryBus.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(householdDependencies))
 queryBus.register(
   HouseholdBillReminderQuery,
