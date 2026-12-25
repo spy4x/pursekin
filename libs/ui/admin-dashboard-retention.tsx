@@ -12,6 +12,9 @@ const KEY_WEEK = 8
 /** What marks the key week's header and cells: a tint and weight, besides `data-highlight`. */
 const HIGHLIGHT = `bg-selected-soft font-semibold`
 
+/** Full-strength text in a tinted cell: muted text there is below 4.5:1 in a hovered dark row. */
+const HIGHLIGHT_TEXT = `[&_.text-muted]:text-foreground`
+
 /**
  * Whether groups keep using the product: the groups active this week against last week, and for
  * each of the last sign-up weeks the share of its groups active 1, 2, 4 and 8 weeks later. Counts
@@ -109,7 +112,7 @@ function CohortTable({ cohorts }: { cohorts: readonly AdminGroupCohort[] }): JSX
                 data-week={week}
                 data-highlight={key ? `true` : undefined}
                 class={`tabular-nums max-sm:flex max-sm:justify-between sm:text-end${
-                  key ? ` ${HIGHLIGHT}` : ``
+                  key ? ` ${HIGHLIGHT} ${HIGHLIGHT_TEXT}` : ``
                 }`}
               >
                 <TableCellLabel>{t.t(`AdminDashboard.retentionWeek`, { week })}</TableCellLabel>

@@ -175,8 +175,10 @@ test.describe("the admin app", () => {
       await ops.locator("[data-e2e=auth-form-password]").fill(password)
       await ops.locator("[data-e2e=auth-form-submit]").click()
       // The tinted column holds the muted text of the weeks that have not come yet.
-      await expect(ops.locator("[data-e2e=admin-retention-row] [data-highlight] .text-muted"))
-        .not.toHaveCount(0)
+      const notYet = ops.locator("[data-e2e=admin-retention-row] [data-highlight] .text-muted")
+      await expect(notYet).not.toHaveCount(0)
+      // A row under the pointer is lighter, which lowers the contrast of its text.
+      await notYet.last().hover()
 
       for (const colorScheme of ["light", "dark"] as const) {
         await ops.emulateMedia({ colorScheme, reducedMotion: "reduce" })
