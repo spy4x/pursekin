@@ -8,6 +8,7 @@ import {
   BudgetLimitSource,
   type BudgetMethod,
   type BudgetMonth,
+  ownAvailable,
 } from "@domain/budgets"
 import { readPlanRefusal } from "@domain/billing"
 import type { BudgetFormView as BudgetForm } from "@ui/budgets-screen.tsx"
@@ -387,18 +388,18 @@ export function createBudgetsStore(
 
   /**
    * Opens the move dialog with a new move id. Opened from an envelope (`toCategoryId`), that
-   * envelope is To and an overspent one's overspend is the amount.
+   * envelope is To and an overspent one's own overspend is the amount: a parent's own balance,
+   * without its subcategories', so a subcategory's overspend is never prefilled.
    */
   function startMove(toCategoryId: string | null): void {
     const shown = budgets.value
     if (!shown) return
-    const available = shown.rows.find((row) => row.categoryId === toCategoryId)?.envelope
-      ?.available
+    const available = toCategoryId === null ? null : ownAvailable(shown, toCategoryId)
     moveForm.value = {
       id: uuidV7(),
       fromCategoryId: null,
       toCategoryId,
-      amount: typeof available === "number" && available < 0 ? -available : null,
+      amount: available !== null && available < 0 ? -available : null,
       fromError: null,
       toError: null,
       amountError: null,
