@@ -1,5 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { FakeTime } from "@std/testing/time"
 import { GroupRole } from "@domain/groups"
 import type { Ledger } from "@domain/transactions"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
@@ -112,26 +113,28 @@ describe("budgetDependenciesFor", () => {
     ])
   })
 
-  it("reads the budgets, settings and roles of the database passed in, and no other", async () => {
-    const first = fakeDb()
-    const second = fakeDb()
-    const dependencies = budgetDependenciesFor(first.db)
+  it("reads the database passed in, and the role again at each call", async () => {
+    const { db, calls } = fakeDb()
+    const dependencies = budgetDependenciesFor(db)
 
+    await dependencies.groups.roleOf(groupId, MEMBER)
     await dependencies.groups.roleOf(groupId, MEMBER)
     await dependencies.rate("EUR", "USD", "2026-11-16")
 
-    expect(dependencies.budgets).toBe(first.db.budget)
-    expect(dependencies.settings).toBe(first.db.householdSettings)
-    expect(first.calls.map(([name]) => name)).toEqual(["getForMember", "lookup"])
-    expect(second.calls).toEqual([])
+    expect(dependencies.budgets).toBe(db.budget)
+    expect(dependencies.settings).toBe(db.householdSettings)
+    expect(calls.map(([name]) => name)).toEqual(["getForMember", "getForMember", "lookup"])
   })
 
   it("reads the clock at each call", () => {
-    const { now } = budgetDependenciesFor(fakeDb().db)
-    const before = Date.now()
-    const read = now().getTime()
+    const time = new FakeTime("2026-11-30T23:59:59.000Z")
+    try {
+      const { now } = budgetDependenciesFor(fakeDb().db)
+      time.tick(1000)
 
-    expect(read).toBeGreaterThanOrEqual(before)
-    expect(read).toBeLessThanOrEqual(Date.now())
+      expect(now().toISOString()).toBe("2026-12-01T00:00:00.000Z")
+    } finally {
+      time.restore()
+    }
   })
 })
