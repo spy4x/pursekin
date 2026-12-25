@@ -11,7 +11,7 @@ yet; MCP tools for accounts and entries come in
 already reads accounts, categories, entries and transfers.
 
 An operator's agent connects to the operator area's own server with an operator token instead:
-[Connect an agent](operator-access.md#connect-an-agent).
+[Operate the product with an agent](operator-mcp.md).
 
 Sign-in with OAuth, which claude.ai and the Claude apps need to connect without a token, is coming
 in [#1392](https://github.com/spy4x/seed/issues/1392).

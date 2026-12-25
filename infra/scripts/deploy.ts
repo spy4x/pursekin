@@ -126,9 +126,7 @@ export function unsafeSecretsIn(
   values: Record<string, string>,
   example: Record<string, string>,
 ): UnsafeSecret[] {
-  const required = Object.keys(example).filter((name) =>
-    isSecretName(name) && example[name] !== ""
-  )
+  const required = Object.keys(example).filter((name) => isSecretName(name) && example[name] !== "")
   const published = new Set(required.map((name) => example[name]))
   const names = new Set([...required, ...Object.keys(values).filter(isSecretName)])
   const unsafe: UnsafeSecret[] = []
@@ -483,7 +481,14 @@ export function planDeploy(
     {
       label: `Copying ${envFilePath} to infra/envs/.env`,
       command: "rsync",
-      args: ["-e", "ssh", "-p", "--chmod=F600", envFilePath, `${server}:${staging}/infra/envs/.env`],
+      args: [
+        "-e",
+        "ssh",
+        "-p",
+        "--chmod=F600",
+        envFilePath,
+        `${server}:${staging}/infra/envs/.env`,
+      ],
     },
     // A failed build stops the deploy here, with the live directory and its containers untouched.
     { label: "Building the app", command: "ssh", args: [server, buildCommand] },

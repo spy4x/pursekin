@@ -99,10 +99,11 @@ the host with it.
   its title edit, the unit tests and `integration` run only the test files whose imports reach a
   file the pull request changes, since the merge base with its target branch, and the log says how
   many ran and how many were skipped. A change the imports cannot show (`deno.lock`, a `deno.json`,
-  `.woodpecker/`, the migrations, `schema.sql`, fixtures, the test scripts: `RUN_ALL` in
-  `infra/scripts/test.ts`) runs them all. A git failure fails the step, so a broken selection
-  shows instead of silently costing a full run. Test groups that read the source tree from disk or
-  run a program always run whole. A push to `main`, a tag and the nightly run test everything.
+  `.woodpecker/`, the migrations, `db-migrate.ts`, `schema.sql`, fixtures, the test scripts:
+  `RUN_ALL` in `infra/scripts/test.ts`) runs them all. A git failure fails the step, so a broken
+  selection shows instead of silently costing a full run. Test groups that read the source tree from
+  disk or run a program always run whole. A push to `main`, a tag and the nightly run test
+  everything.
   On a title or body edit, `infra/scripts/ci-check.ts` looks for a successful pull request run
   with the same ref, target branch and commit. It waits briefly for a matching run in progress.
   Without a confirmed success, the step runs the check again. The secrets scan always runs.

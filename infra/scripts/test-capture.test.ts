@@ -326,7 +326,7 @@ Deno.test(`capture stops both the shell and its child when aborted`, async () =>
     [
       `-c`,
       `echo $$ > parent.tmp && mv parent.tmp parent; ` +
-        `sh -c 'echo $$ > child.tmp && mv child.tmp child; exec sleep 600'; :`,
+      `sh -c 'echo $$ > child.tmp && mv child.tmp child; exec sleep 600'; :`,
     ],
     {
       command: `sh`,
