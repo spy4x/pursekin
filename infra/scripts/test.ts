@@ -125,6 +125,7 @@ export const GROUPS: TestGroup[] = [
       `tests/compose-profiles.test.ts`,
       `tests/compose-images.test.ts`,
       `tests/compose-assetlinks.test.ts`,
+      `tests/demo-video-stack.test.ts`,
     ],
   },
   {

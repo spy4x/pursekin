@@ -15,8 +15,9 @@
  *
  * {@link Stack.stop} first ends every command this file still has running, with the processes
  * under it, so a `compose up --build` cut short by a signal cannot start containers after the
- * removal. Then it removes the containers, volumes and images it made, the temporary folder and
- * whatever of Traefik it started. It is safe to call twice and after a failed start.
+ * removal. Then it removes the containers, volumes and images it made, a container Docker finished
+ * creating too late for `compose down` included, the temporary folder and whatever of Traefik it
+ * started. It is safe to call twice and after a failed start.
  */
 import { stringify } from "@std/yaml"
 import { generateVapidKeyPair } from "@spy4x/integrations/push"
@@ -121,6 +122,48 @@ async function waitFor(url: string, seconds: number): Promise<void> {
   }
 }
 
+/**
+ * The Compose override for a run whose files sit in `work`: its own database, key-value data and
+ * web push keys. Compose matches a mount by its path in the container, so these replace the
+ * checkout's. Every service that mounts the checkout's keys needs one here: a checkout may have no
+ * `infra/configs/vapid.json`.
+ */
+export function videoOverride(work: string) {
+  const keys = () => ({
+    type: `bind`,
+    source: `${work}/vapid.json`,
+    target: `/app/vapid.json`,
+    bind: { create_host_path: false, selinux: `z` },
+  })
+  return {
+    services: {
+      db: { volumes: [`${work}/volumes/postgres19:/var/lib/postgresql:Z`] },
+      kv: { volumes: [`${work}/volumes/kv:/data:Z`] },
+      api: { volumes: [keys()] },
+      worker: { volumes: [{ ...keys(), read_only: true }] },
+    },
+  }
+}
+
+/**
+ * Removes the {@link PROJECT} containers that `compose down` left behind. Docker can finish creating
+ * a container after compose has given up on it, so this looks a second time after `pause`. A
+ * failing command is ignored, so the rest of the removal still runs.
+ */
+export async function removeLeftovers(
+  docker: (cmd: string[]) => Promise<string> = run,
+  pause = () => new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+): Promise<void> {
+  const remove = async () => {
+    const names = await docker([`docker`, `ps`, `-a`, `--format`, `{{.Names}}`]).catch(() => ``)
+    const left = names.split(`\n`).filter((name) => name.startsWith(`${PROJECT}-`))
+    if (left.length) await docker([`docker`, `rm`, `-f`, `-v`, ...left]).catch(() => {})
+  }
+  await remove()
+  await pause()
+  await remove()
+}
+
 /** A running stack: its temporary folder, and how to remove it. */
 export interface Stack {
   work: string
@@ -164,6 +207,7 @@ export async function startStack(onStop?: (stop: () => Promise<void>) => void): 
       await endRunning()
       if (await Deno.stat(envFile).catch(() => null)) {
         await ok([...compose, `--profile`, `*`, `down`, `-v`, `--rmi`, `local`, `--timeout`, `5`])
+        await removeLeftovers()
         if (traefikStarted === `created`) await ok([...proxy, `down`])
       }
       if (traefikStarted === `started`) await ok([`docker`, `stop`, `traefik`])
@@ -201,24 +245,7 @@ export async function startStack(onStop?: (stop: () => Promise<void>) => void): 
       // The database runs as its own user; the temporary folder above keeps others out.
       await Deno.chmod(`${work}/volumes/${dir}`, 0o777)
     }
-    // Compose matches a mount by its path in the container, so these replace the checkout's.
-    await Deno.writeTextFile(
-      override,
-      stringify({
-        services: {
-          db: { volumes: [`${work}/volumes/postgres19:/var/lib/postgresql:Z`] },
-          kv: { volumes: [`${work}/volumes/kv:/data:Z`] },
-          api: {
-            volumes: [{
-              type: `bind`,
-              source: `${work}/vapid.json`,
-              target: `/app/vapid.json`,
-              bind: { create_host_path: false, selinux: `z` },
-            }],
-          },
-        },
-      }),
-    )
+    await Deno.writeTextFile(override, stringify(videoOverride(work)))
     await Deno.writeTextFile(
       proxyOverride,
       stringify({ services: { traefik: { volumes: [`${work}/volumes/traefik:/letsencrypt`] } } }),
