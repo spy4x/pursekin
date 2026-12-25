@@ -64,8 +64,9 @@ The answer is every account of the group, each with its balance in its own curre
 
 - **One group.** A token works in the group you made it for and nowhere else.
 - **Access.** _Read only_ can list and read, and read or export the household. _Read and write_ can
-  also create entries, transfers and repeating entries, change tags and read a purchase from a page.
-  No token can change the household itself, its members or its invitations.
+  also create entries, transfers and repeating entries, change tags, add and delete note files, and
+  read a purchase from a page. No token can change the household itself, its members or its
+  invitations.
 - **Your role still applies.** A token acts as you, so it can never do more than your role in the
   group allows. A viewer's token cannot create anything, whatever its access.
 - **Expiry.** A token lasts 30, 90 or 365 days, or never expires. You choose when you create it.
