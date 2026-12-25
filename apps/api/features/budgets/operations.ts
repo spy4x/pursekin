@@ -21,6 +21,7 @@ import {
 } from "@domain/budgets"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the budget requests need from the app: the buses. */
 export interface BudgetOperationDependencies {
@@ -31,6 +32,20 @@ export interface BudgetOperationDependencies {
   month(query: BudgetMonthQuery): Promise<{ budgets: BudgetMonth }>
   /** The overview's budgets widget: the month the range ends in, as `month` reads it. */
   widget(query: BudgetWidgetQuery): Promise<BudgetWidgetResult>
+}
+
+/** {@link createBudgetOperations} with each request dispatched on its bus. */
+export function budgetOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createBudgetOperations({
+    set: (command) => commandBus.execute(command),
+    setMethod: (command) => commandBus.execute(command),
+    move: (command) => commandBus.execute(command),
+    assignSame: (command) => commandBus.execute(command),
+    month: (query) => queryBus.execute(query),
+    widget: (query) => queryBus.execute(query),
+  })
 }
 
 /**

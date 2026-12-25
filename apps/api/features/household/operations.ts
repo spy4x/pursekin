@@ -21,6 +21,7 @@ import {
 } from "@domain/budgets"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the household requests need from the app: the buses. */
 export interface HouseholdOperationDependencies {
@@ -32,8 +33,22 @@ export interface HouseholdOperationDependencies {
   budgetMessage(query: HouseholdBudgetMessageQuery): Promise<BudgetMessage>
 }
 
+/** {@link createHouseholdOperations} with each request dispatched on its bus. */
+export function householdOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createHouseholdOperations({
+    updateSettings: (command) => commandBus.execute(command),
+    settings: (query) => queryBus.execute(query),
+    setBillReminder: (command) => commandBus.execute(command),
+    billReminder: (query) => queryBus.execute(query),
+    setBudgetMessage: (command) => commandBus.execute(command),
+    budgetMessage: (query) => queryBus.execute(query),
+  })
+}
+
 /**
- * The household commands and queries. The socket and `POST /api/call/<name>` both serve this
+ * The household commands and queries.The socket and `POST /api/call/<name>` both serve this
  * list, so they have no REST route. Each one parses its payload and dispatches on the bus; who may
  * do what is decided in the handlers.
  */

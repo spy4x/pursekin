@@ -9,17 +9,17 @@ import { weeklyDigestOperationsOnBuses } from "../features/weekly-digest/operati
 import { profileOperationsOnBuses } from "../features/profile/operations.ts"
 import { pushOperationsOnBuses } from "../features/push/operations.ts"
 import { pictureOperationsOnBuses } from "../features/profile/picture.ts"
-import { createAccountOperations } from "../features/accounts/operations.ts"
-import { createCategoryOperations } from "../features/categories/operations.ts"
-import { createTransactionOperations } from "../features/transactions/operations.ts"
-import { createTransferOperations } from "../features/transfers/operations.ts"
-import { createBudgetOperations } from "../features/budgets/operations.ts"
-import { createGoalOperations } from "../features/goals/operations.ts"
-import { createPositionOperations } from "../features/positions/operations.ts"
-import { createHouseholdOperations } from "../features/household/operations.ts"
-import { createInsightsOperations } from "../features/insights/operations.ts"
-import { createStatementAiOperations } from "../features/statement-ai/operations.ts"
-import { createRecurringRuleOperations } from "../features/recurring/operations.ts"
+import { accountOperationsOnBuses } from "../features/accounts/operations.ts"
+import { categoryOperationsOnBuses } from "../features/categories/operations.ts"
+import { transactionOperationsOnBuses } from "../features/transactions/operations.ts"
+import { transferOperationsOnBuses } from "../features/transfers/operations.ts"
+import { budgetOperationsOnBuses } from "../features/budgets/operations.ts"
+import { goalOperationsOnBuses } from "../features/goals/operations.ts"
+import { positionOperationsOnBuses } from "../features/positions/operations.ts"
+import { householdOperationsOnBuses } from "../features/household/operations.ts"
+import { insightsOperationsOnBuses } from "../features/insights/operations.ts"
+import { statementAiOperationsOnBuses } from "../features/statement-ai/operations.ts"
+import { recurringRuleOperationsOnBuses } from "../features/recurring/operations.ts"
 import { createNotesOperations } from "../features/notes/switch.ts"
 import { attachmentOperationsOnBuses } from "../features/attachments/attachments.ts"
 import { attachmentKinds } from "@server/attachments/registry.ts"
@@ -69,88 +69,17 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
   // Every attachment kind's operations: `attachment.*` for the notes' kind, off with NOTES=false.
   ...attachmentOperationsOnBuses(attachmentKinds(config.notes), buses),
   ...pictureOperationsOnBuses(buses),
-  ...createAccountOperations({
-    create: (command) => commandBus.execute(command),
-    update: (command) => commandBus.execute(command),
-    archive: (command) => commandBus.execute(command),
-    setDefault: (command) => commandBus.execute(command),
-    setValue: (command) => commandBus.execute(command),
-    delete: (command) => commandBus.execute(command),
-    restore: (command) => commandBus.execute(command),
-    list: (query) => queryBus.execute(query),
-    get: (query) => queryBus.execute(query),
-    total: (query) => queryBus.execute(query),
-    widget: (query) => queryBus.execute(query),
-  }),
-  ...createCategoryOperations({
-    create: (command) => commandBus.execute(command),
-    update: (command) => commandBus.execute(command),
-    archive: (command) => commandBus.execute(command),
-    list: (query) => queryBus.execute(query),
-    get: (query) => queryBus.execute(query),
-  }),
-  ...createTransactionOperations({
-    create: (command) => commandBus.execute(command),
-    update: (command) => commandBus.execute(command),
-    delete: (command) => commandBus.execute(command),
-    restore: (command) => commandBus.execute(command),
-    get: (query) => queryBus.execute(query),
-    listDeleted: (query) => queryBus.execute(query),
-    ledger: (query) => queryBus.execute(query),
-    widget: (query) => queryBus.execute(query),
-    categoryWidget: (query) => queryBus.execute(query),
-    monthWidget: (query) => queryBus.execute(query),
-  }),
-  ...createTransferOperations({
-    create: (command) => commandBus.execute(command),
-    update: (command) => commandBus.execute(command),
-    delete: (command) => commandBus.execute(command),
-    restore: (command) => commandBus.execute(command),
-    get: (query) => queryBus.execute(query),
-    listDeleted: (query) => queryBus.execute(query),
-  }),
-  ...createBudgetOperations({
-    set: (command) => commandBus.execute(command),
-    setMethod: (command) => commandBus.execute(command),
-    move: (command) => commandBus.execute(command),
-    assignSame: (command) => commandBus.execute(command),
-    month: (query) => queryBus.execute(query),
-    widget: (query) => queryBus.execute(query),
-  }),
-  ...createGoalOperations({
-    create: (command) => commandBus.execute(command),
-    update: (command) => commandBus.execute(command),
-    delete: (command) => commandBus.execute(command),
-    list: (query) => queryBus.execute(query),
-  }),
-  ...createPositionOperations({
-    create: (command) => commandBus.execute(command),
-    update: (command) => commandBus.execute(command),
-    delete: (command) => commandBus.execute(command),
-    list: (query) => queryBus.execute(query),
-  }),
-  ...createHouseholdOperations({
-    updateSettings: (command) => commandBus.execute(command),
-    settings: (query) => queryBus.execute(query),
-    setBillReminder: (command) => commandBus.execute(command),
-    billReminder: (query) => queryBus.execute(query),
-    setBudgetMessage: (command) => commandBus.execute(command),
-    budgetMessage: (query) => queryBus.execute(query),
-  }),
-  ...createInsightsOperations({ review: (query) => queryBus.execute(query) }),
-  ...createStatementAiOperations({
-    sample: (query) => queryBus.execute(query),
-    send: (command) => commandBus.execute(command),
-  }),
-  ...createRecurringRuleOperations({
-    create: (command) => commandBus.execute(command),
-    update: (command) => commandBus.execute(command),
-    delete: (command) => commandBus.execute(command),
-    restore: (command) => commandBus.execute(command),
-    skip: (command) => commandBus.execute(command),
-    get: (query) => queryBus.execute(query),
-    list: (query) => queryBus.execute(query),
-  }),
+  ...accountOperationsOnBuses(buses),
+  ...categoryOperationsOnBuses(buses),
+  ...transactionOperationsOnBuses(buses),
+  ...transferOperationsOnBuses(buses),
+  ...budgetOperationsOnBuses(buses),
+  ...goalOperationsOnBuses(buses),
+  ...positionOperationsOnBuses(buses),
+  ...householdOperationsOnBuses(buses),
+  ...insightsOperationsOnBuses(buses),
+  ...statementAiOperationsOnBuses(buses),
+  ...recurringRuleOperationsOnBuses(buses),
 })
 
 /** The API's one realtime socket service; see {@link Realtime}. */

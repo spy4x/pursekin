@@ -13,6 +13,7 @@ import {
 } from "@domain/positions"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the position requests need from the app: the buses. */
 export interface PositionOperationDependencies {
@@ -20,6 +21,18 @@ export interface PositionOperationDependencies {
   update(command: PositionUpdateCommand): Promise<{ position: Position }>
   delete(command: PositionDeleteCommand): Promise<{ position: Position }>
   list(query: PositionListQuery): Promise<{ positions: Position[] }>
+}
+
+/** {@link createPositionOperations} with each request dispatched on its bus. */
+export function positionOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createPositionOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    delete: (command) => commandBus.execute(command),
+    list: (query) => queryBus.execute(query),
+  })
 }
 
 /**

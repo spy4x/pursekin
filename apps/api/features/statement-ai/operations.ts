@@ -7,11 +7,22 @@ import {
 } from "@domain/transactions"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the AI statement read's requests need from the app: the buses. */
 export interface StatementAiOperationDependencies {
   sample(query: StatementAiSampleQuery): Promise<StatementAiSample>
   send(command: StatementAiSendCommand): Promise<StatementAiResult>
+}
+
+/** {@link createStatementAiOperations} with each request dispatched on its bus. */
+export function statementAiOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createStatementAiOperations({
+    sample: (query) => queryBus.execute(query),
+    send: (command) => commandBus.execute(command),
+  })
 }
 
 /**
