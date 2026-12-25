@@ -254,7 +254,7 @@ export function AppFrame(
     language?: AccountMenuLanguage
     /** Gives the page the wider column (64 rem), for a data table that needs it. */
     wide?: boolean
-    /** Whether the product keeps the notes example; off, Tags takes Notes' place in the rail. */
+    /** Whether the product keeps the notes example; off, no Notes entry shows. Tags stays. */
     notes?: boolean
     children: ComponentChildren
   },
