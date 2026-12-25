@@ -20,7 +20,7 @@ interface Job {
   "runs-on": string
   "timeout-minutes": number
   outputs?: Record<string, string>
-  container?: { image: string }
+  container?: { image: string; options?: string }
   env?: Record<string, string>
   services?: Record<string, { image: string; env?: Record<string, string>; options?: string }>
   steps: {
@@ -64,6 +64,8 @@ interface Mirror {
   valkey?: string
   /** The plan output that says whether the job runs. A job without one always runs. */
   output?: string
+  /** The container's `docker create` flags. */
+  options?: string
   env: Record<string, string>
   first: string[]
   /** How many of the step's last commands need one shell, so one GitHub step. */
@@ -81,6 +83,9 @@ const JOBS: Mirror[] = [
     // wip.yml's `check` is ci.yml's without the reuse lookup, which asks Woodpecker.
     workflow: wip,
     step: `check`,
+    // A job container's first process reaps nothing, so a killed process would stay visible to the
+    // tests of the capture runner (infra/scripts/test-capture.test.ts).
+    options: `--init`,
     env: PULL_REQUEST,
     // The step's first command installs git, which the checkout needs for a repository.
     first: [wip.steps.check.commands![0], SAFE_DIRECTORY, ...ci.steps.install.commands!],
@@ -196,7 +201,8 @@ Deno.test(`the changes job sets up the Deno version of the repository`, async ()
 })
 
 Deno.test(`each GitHub job runs its Woodpecker step's commands in the same image, with the same env and services`, () => {
-  for (const { job, workflow, step, valkey, env, first, oneShell } of JOBS) {
+  for (const mirror of JOBS) {
+    const { job, workflow, step, valkey, options, env, first, oneShell } = mirror
     const ours = github.jobs[job]
     const theirs = workflow.steps[step]
     expect(ours[`runs-on`]).toBe(`ubuntu-latest`)
@@ -205,7 +211,8 @@ Deno.test(`each GitHub job runs its Woodpecker step's commands in the same image
     const image = theirs.image!.includes(`@`)
       ? theirs.image
       : expect.stringMatching(pinned(theirs.image!))
-    expect({ job, container: ours.container }).toEqual({ job, container: { image } })
+    expect({ job, container: ours.container })
+      .toEqual({ job, container: options ? { image, options } : { image } })
     expect({ job, env: ours.env }).toEqual({ job, env: { ...theirs.environment, ...env } })
     // GitHub waits for the services' health checks, so the port wait is left out.
     const commands = [
