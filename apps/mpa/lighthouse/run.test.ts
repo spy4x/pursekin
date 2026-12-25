@@ -21,7 +21,7 @@ it(`measures the quick page set on a pull request, so it never falls back to the
   const quick = script.match(/if \[ "\$PAGES" = quick \]; then\n([\s\S]*?)\nfi\n/)?.[1] ?? ``
   expect(quick).toMatch(/"\$HERE\/quick\.ts" \\\n\s+"\$CONFIG" "\$SCRATCH\/lighthouserc\.json"/)
   expect(quick).toContain(`CONFIG="$SCRATCH/lighthouserc.json"`)
-  expect(script).toContain(`autorun --config="$CONFIG"`)
+  expect(script).toContain(`"$HERE/measure.ts" "$CONFIG" "$SCRATCH/lhci"`)
   const ci = await read(`../../../.woodpecker/ci-browser.yml`)
   expect(ci).toContain(`pull_request | pull_request_metadata) export LIGHTHOUSE_PAGES=quick ;;`)
 })
