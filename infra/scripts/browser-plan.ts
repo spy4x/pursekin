@@ -1,7 +1,7 @@
 /**
- * Says whether `.github/workflows/browser.yml` runs `browser`, `e2e-smoke`, `integration` and
- * `runtimes` for a pull request, from the files it changes and the `path` lists of those steps in
- * `.woodpecker/ci-browser.yml` and `.woodpecker/ci.yml`.
+ * Says whether `.github/workflows/browser.yml` runs `lighthouse`, `browser`, `e2e-smoke`,
+ * `integration` and `runtimes` for a pull request, from the files it changes and the `path` lists
+ * of those steps in `.woodpecker/ci-browser.yml` and `.woodpecker/ci.yml`.
  * Runs on the pull request's merge commit, whose first parent is the base.
  *
  * @module
@@ -28,19 +28,29 @@ function assertExcludeList(name: string, path: PathCondition | undefined): void 
   throw new Error(`step ${name}: only a path with an exclude list is supported`)
 }
 
+/**
+ * `lighthouse` names the files the website is built from, so its `path` is a list of patterns.
+ * Throws for any other shape, as `assertExcludeList` does.
+ */
+function assertIncludeList(name: string, path: PathCondition | undefined): void {
+  if (Array.isArray(path) && path.length > 0) return
+  throw new Error(`step ${name}: only a list of patterns is supported`)
+}
+
 /** Which jobs must run when the `changed` files changed, given `ci-browser.yml` and `ci.yml`. */
 export function plan(browserWorkflow: string, ciWorkflow: string, changed: string[]) {
   const stepsOf = (workflow: string) => (parse(workflow) as { steps: Steps }).steps
   const browser = stepsOf(browserWorkflow)
   const ci = stepsOf(ciWorkflow)
   const own = changed.some((file) => OWN_FILES.includes(file))
-  const needed = (steps: Steps, name: string) => {
+  const needed = (steps: Steps, name: string, assertShape = assertExcludeList) => {
     const condition = list(steps[name].when).find(({ event }) => event === `pull_request`)
     if (!condition) throw new Error(`step ${name} has no pull_request condition`)
-    assertExcludeList(name, condition.path)
+    assertShape(name, condition.path)
     return own || pathHolds(condition.path, changed)
   }
   return {
+    lighthouse: needed(browser, `lighthouse`, assertIncludeList),
     pages: needed(browser, `browser`),
     smoke: needed(browser, `e2e-smoke`),
     integration: needed(ci, `integration`),

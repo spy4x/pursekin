@@ -13,12 +13,12 @@ const WORKFLOW = fromFileUrl(new URL("../.woodpecker/ci-browser.yml", import.met
 const browserSteps = async () =>
   (parse(await Deno.readTextFile(WORKFLOW)) as { steps: Record<string, Step> }).steps
 
-Deno.test("in Pursekin's repository Woodpecker leaves a pull request's browser and e2e-smoke to GitHub, and in another it runs them", async () => {
+Deno.test("in Pursekin's repository Woodpecker leaves a pull request's browser steps to GitHub, and in another it runs them", async () => {
   const steps = await browserSteps()
   const file = `apps/mpa/a.ts`
   for (const event of [`pull_request`, `pull_request_metadata`]) {
     expect(stages({ steps }, event, `main`, [file], GITHUB_BROWSER_REPO).flat().sort())
-      .toEqual([`lighthouse`, `ready`])
+      .toEqual([`ready`])
     expect(stages({ steps }, event, `main`, [file]).flat().sort())
       .toEqual([`browser`, `e2e-smoke`, `lighthouse`, `ready`])
   }

@@ -7,30 +7,40 @@ const read = (name: string) =>
   Deno.readTextFile(fromFileUrl(new URL(`../../.woodpecker/${name}`, import.meta.url)))
 const WORKFLOWS = [await read(`ci-browser.yml`), await read(`ci.yml`)] as const
 
-const ALL = { pages: true, smoke: true, integration: true, runtimes: true }
+const ALL = { lighthouse: true, pages: true, smoke: true, integration: true, runtimes: true }
 
-/** A workflow whose four steps have `path` as the path condition of a pull request, in JSON. */
-const workflowWith = (path: unknown) => {
-  const step = { when: [{ event: `pull_request`, path }] }
+/**
+ * A workflow whose steps have `path` as the path condition of a pull request, `lighthouse`
+ * having `website` instead, in JSON.
+ */
+const workflowWith = (path: unknown, website: unknown = [`apps/mpa/**`]) => {
+  const stepWith = (path: unknown) => ({ when: [{ event: `pull_request`, path }] })
+  const step = stepWith(path)
   return JSON.stringify({
-    steps: { browser: step, "e2e-smoke": step, integration: step, runtimes: step },
+    steps: {
+      lighthouse: stepWith(website),
+      browser: step,
+      "e2e-smoke": step,
+      integration: step,
+      runtimes: step,
+    },
   })
 }
 
-Deno.test(`the plan skips a job only when every changed file is excluded from its Woodpecker step`, () => {
-  const cases: [string[], boolean, boolean, boolean, boolean][] = [
-    [[`libs/ui/a.tsx`], true, true, true, true],
-    [[`tests/x.test.ts`], true, true, true, true],
-    [[`docs/capacity.md`], true, false, false, false],
-    [[`docs/decisions/a.md`], false, false, false, false],
-    [[`README.md`], false, false, false, false],
-    [[`libs/domain/README.md`, `.claude/skills/a/SKILL.md`], false, false, false, false],
-    [[`README.md`, `apps/api/x.ts`], true, true, true, true],
-    [[], true, true, true, true],
+Deno.test(`the plan skips a job only when its Woodpecker step's path condition does not hold`, () => {
+  const cases: [string[], boolean, boolean, boolean, boolean, boolean][] = [
+    [[`libs/ui/a.tsx`], true, true, true, true, true],
+    [[`tests/x.test.ts`], false, true, true, true, true],
+    [[`docs/capacity.md`], true, true, false, false, false],
+    [[`docs/decisions/a.md`], false, false, false, false, false],
+    [[`README.md`], false, false, false, false, false],
+    [[`libs/domain/README.md`, `.claude/skills/a/SKILL.md`], true, false, false, false, false],
+    [[`README.md`, `apps/api/x.ts`], false, true, true, true, true],
+    [[], true, true, true, true, true],
   ]
-  for (const [files, pages, smoke, integration, runtimes] of cases) {
+  for (const [files, lighthouse, pages, smoke, integration, runtimes] of cases) {
     expect({ files, ...plan(...WORKFLOWS, files) })
-      .toEqual({ files, pages, smoke, integration, runtimes })
+      .toEqual({ files, lighthouse, pages, smoke, integration, runtimes })
   }
 })
 
@@ -45,6 +55,16 @@ Deno.test(`a change to the GitHub workflow or to what plans it runs every job`, 
   ) {
     expect({ file, ...plan(excludesAll, excludesAll, [file]) }).toEqual({ file, ...ALL })
     expect({ file, ...plan(...WORKFLOWS, [file]) }).toEqual({ file, ...ALL })
+  }
+})
+
+Deno.test(`a lighthouse path condition of any shape but a list of patterns fails the plan`, () => {
+  const exclude = { exclude: [`*.md`] }
+  for (const website of [null, [], `apps/**`, { include: [`apps/**`] }, exclude]) {
+    const workflow = workflowWith(exclude, website)
+    expect(() => plan(workflow, WORKFLOWS[1], [`apps/a.ts`]), JSON.stringify(website)).toThrow(
+      `step lighthouse: only a list of patterns is supported`,
+    )
   }
 })
 

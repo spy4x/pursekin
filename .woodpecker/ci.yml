@@ -8,7 +8,8 @@
 # (https://github.com/spy4x/ringmaster-prototype/issues/297).
 #
 # A pull request whose title starts with `[WIP]` runs wip.yml instead (`install`, `check` and
-# `secrets` only, #1058), and neither this workflow nor ci-browser.yml. Woodpecker sets `CI_COMMIT_MESSAGE` to the
+# `secrets` only, #1058; in spy4x/pursekin `secrets` only), and neither this workflow nor
+# ci-browser.yml. Woodpecker sets `CI_COMMIT_MESSAGE` to the
 # pull request's title on `pull_request` and `pull_request_metadata`. Removing `[WIP]` from the
 # title is a `pull_request_metadata` event with the reason `edited`, so it starts this workflow
 # and ci-browser.yml without a push; every step that runs on `pull_request` therefore has a twin
@@ -33,9 +34,9 @@
 # second stage and none waits for another. `backup-restore`, `alert-rules` and `runtimes` use
 # nothing `install` writes: in the first stage they would hold back `check` for as long as they run.
 # `android`, which installs packages of its own, comes after `check`, in a stage of its own.
-# In spy4x/pursekin itself, a pull request's `integration` and `runtimes` run on GitHub instead
-# (.github/workflows/browser.yml, which reads their `path` lists here). Tags, the nightly run and
-# every other repository run them here.
+# In spy4x/pursekin itself, a pull request's `check`, `integration` and `runtimes` run on GitHub
+# instead (.github/workflows/browser.yml, which reads the last two's `path` lists here). Tags, the
+# nightly run and every other repository run them here, and `check` runs on a push to `main` too.
 # Steps of one stage share the checkout, so no two of them may write the same file, and none may
 # write a file that `check`'s format, lint, type check or tests read.
 
@@ -85,7 +86,7 @@ variables:
       path:
         exclude: *markdown_only
       # Pursekin's own pull requests run `integration` on GitHub (.github/workflows/browser.yml),
-      # and `runtimes` too.
+      # and `runtimes` and `check` too.
       evaluate: &not_on_github 'CI_REPO != "spy4x/pursekin"'
     - event: pull_request_metadata
       path:
@@ -155,7 +156,14 @@ steps:
     # only the test files whose imports reach a change (`relatedFlags` in infra/scripts/test.ts);
     # it fails when git does. Every other event runs them all.
     image: denoland/deno:2.9.7
-    depends_on: [install]
+    # Pursekin's own pull requests run it on GitHub (.github/workflows/browser.yml).
+    when:
+      - event: [push, tag, cron]
+      - event: [pull_request, pull_request_metadata]
+        evaluate: *not_on_github
+    depends_on:
+      - name: install
+        optional: true
     commands:
       - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
       - |

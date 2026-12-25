@@ -42,7 +42,15 @@ import {
   type TaskDefinition,
   tasksRunningDenoInstall,
 } from "./ci-stage-install.ts"
-import { blockingSteps, list, runs, runsFor, stages, type Step } from "./woodpecker-when.ts"
+import {
+  blockingSteps,
+  GITHUB_BROWSER_REPO,
+  list,
+  runs,
+  runsFor,
+  stages,
+  type Step,
+} from "./woodpecker-when.ts"
 
 const ROOT = new URL("../", import.meta.url)
 const read = (path: string) => Deno.readTextFile(fromFileUrl(new URL(path, ROOT)))
@@ -625,9 +633,12 @@ Deno.test("only a metadata edit can reuse check, and WIP always checks and scans
   const ci = (await workflow()).steps ?? {}
   const wip = (parse(await read(WIP)) as { steps?: Record<string, Step> }).steps ?? {}
   expect(Object.keys(wip)).toEqual([`install`, `check`, `secrets`])
-  for (const name of [`install`, `secrets`]) {
-    expect({ name, step: wip[name] }).toEqual({ name, step: ci[name] })
-  }
+  expect({ step: wip.secrets }).toEqual({ step: ci.secrets })
+  // `install` skips Pursekin's repository with `check`, its one reader here.
+  expect(wip.install).toEqual({
+    ...ci.install,
+    when: [{ evaluate: `CI_REPO != "${GITHUB_BROWSER_REPO}"` }],
+  })
   const commands = ci.check.commands!
   expect(commands.at(-1)?.trim()).toBe([
     'if [ "$${CI_PIPELINE_EVENT}" != pull_request_metadata ] ||',

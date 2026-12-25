@@ -9,8 +9,8 @@ repository root as its own workflow and runs them at the same time, each in its 
 its own services, with no setting to change in its web interface. Every product copied from the
 template gets the pipeline the moment its repository is activated in Woodpecker. They report
 `ci/woodpecker/pr/ci` and `ci/woodpecker/pr/ci-browser` on a pull request, and branch protection
-requires both. A pull request's `browser`, `e2e-smoke`, `integration` and `runtimes` run
-[on GitHub](#pull-request-steps-on-github).
+requires both. In `spy4x/pursekin` itself, a pull request's `check`, `lighthouse`, `browser`,
+`e2e-smoke`, `integration` and `runtimes` run [on GitHub](#pull-request-steps-on-github).
 
 `ci.yml` runs on every pull request, every push to `main`, every release tag `v<digit>*` and the
 nightly run on `main` (below); `ci-browser.yml` on all of them but a push to `main`. A tag
@@ -22,10 +22,10 @@ A pull request opened before the split into two workflows reports no `ci/woodpec
 until it merges `main`, so it cannot merge before that.
 
 A pull request whose title starts with `[WIP]` runs `.woodpecker/wip.yml` instead: `install`,
-`check` and `secrets` only, reported as `ci/woodpecker/pr/wip`. While the pull
-request changes no file, as with only the empty commit that claims an issue, it runs nothing
-(`on_empty: false`). Removing `[WIP]`
-from the title starts `ci.yml` and `ci-browser.yml` without a new push (Woodpecker's
+`check` and `secrets` only, reported as `ci/woodpecker/pr/wip` (in `spy4x/pursekin`, `secrets`
+only). While the pull request changes no file, as with only the empty commit that claims an issue,
+it runs nothing (`on_empty: false`). Removing `[WIP]` from the title starts `ci.yml` and
+`ci-browser.yml` without a new push (Woodpecker's
 `pull_request_metadata` event with the reason `edited`), and every later push runs them too. A
 commit pushed while the title starts with `[WIP]` has neither `ci/woodpecker/pr/ci` nor
 `ci/woodpecker/pr/ci-browser`, which branch protection requires, so it cannot merge. Putting
@@ -51,8 +51,9 @@ e2e-full.yml (nightly only, after ci-browser.yml; four shards, each with its own
 e2e-full (shard 1/4)  (shard 2/4)  (shard 3/4)  (shard 4/4)
 ```
 
-The drawing shows every step. On a pull request of `spy4x/pursekin`, `integration`, `runtimes`,
-`browser` and `e2e-smoke` are [on GitHub](#pull-request-steps-on-github) instead.
+The drawing shows every step. On a pull request of `spy4x/pursekin`, `check`, `integration`,
+`runtimes`, `browser`, `lighthouse` and `e2e-smoke` are [on GitHub](#pull-request-steps-on-github)
+instead.
 
 `browser` and `e2e-smoke` start together, and `lighthouse` starts when both have ended. A pull
 request that changes no file of the website skips `lighthouse`. `ready` only echoes a line: a pull request that changes only Markdown
@@ -294,19 +295,23 @@ branch runs the deploy. A failed deploy turns that push pipeline red; fix it bef
 
 ## Pull request steps on GitHub
 
-For a pull request of `spy4x/pursekin`, `browser`, `e2e-smoke`, `integration` and `runtimes` run in
-GitHub Actions (`.github/workflows/browser.yml`), free for a public repository, instead of
-Woodpecker: the pull request conditions of those steps in `ci-browser.yml` and `ci.yml` carry
-`CI_REPO != "spy4x/pursekin"`. `lighthouse`, `check`, `backup-restore`, `alert-rules`, tags and the
+For a pull request of `spy4x/pursekin`, `check`, `lighthouse`, `browser`, `e2e-smoke`,
+`integration` and `runtimes` run in GitHub Actions (`.github/workflows/browser.yml`), free for a
+public repository, instead of Woodpecker: the pull request conditions of those steps in
+`ci-browser.yml`, `ci.yml` and, for `check`, `wip.yml` carry `CI_REPO != "spy4x/pursekin"`. The
+secret scan (`secrets`), `audit`, `backup-restore`, `alert-rules`, tags, pushes to `main` and the
 nightly run stay on Woodpecker, and `ci/woodpecker/pr/ci` and `ci/woodpecker/pr/ci-browser` still
-report.
+report. Those two statuses say nothing about `check` or `lighthouse`: the GitHub check `browser`
+does.
 
-The GitHub jobs `browser-pages`, `e2e-smoke`, `integration` and `runtimes` run the same commands in
-the same images, and `tests/github-browser-workflow.test.ts` fails when they drift.
-`integration` also installs the npm packages (Woodpecker's `install` step) and, before the checkout,
-git: the step that picks the pull request's test files fetches `main` and compares with it.
-`infra/scripts/browser-plan.ts` skips a job when every changed file is excluded by its step's `path`
-list in `ci-browser.yml` or `ci.yml`; a change to the workflow or the planner runs them all.
+The GitHub jobs `check`, `lighthouse`, `browser-pages`, `e2e-smoke`, `integration` and `runtimes`
+run the same commands in the same images, and `tests/github-browser-workflow.test.ts` fails when
+they drift. `check` and `integration` also install the npm packages (Woodpecker's `install` step)
+and, before the checkout, git: the step that picks the pull request's test files fetches `main` and
+compares with it. `check` runs on every pull request, without Woodpecker's lookup of an earlier
+push check. `infra/scripts/browser-plan.ts` skips another job when its step's `path` condition in
+`ci-browser.yml` or `ci.yml` does not hold for the changed files; a change to the workflow or the
+planner runs them all.
 The job `browser` stands for every job and fails unless each one passed or was not needed: require
 it in branch protection beside the two Woodpecker statuses. The workflow runs on a `[WIP]` pull
 request too.
@@ -361,7 +366,8 @@ SHA-256 in `runtimes` and in `infra/ci/playwright.dockerfile`, then publish a ne
 it in the four browser steps of `ci-browser.yml` (above). `ready` in `ci-browser.yml` pins the
 Deno image by tag and digest: update both. Keep them equal to `DENO_VERSION` in `infra/envs/.env.example` and `Dockerfile.base`.
 `.github/workflows/browser.yml` holds copies: the Deno version of its `changes` job, the Deno image
-of its `integration` job, and the release URL and SHA-256 of its `runtimes` job.
+of its `check` and `integration` jobs, the CI image of its `lighthouse`, `browser-pages` and
+`e2e-smoke` jobs, and the release URL and SHA-256 of its `runtimes` job.
 
 ## Running the steps locally
 

@@ -522,8 +522,8 @@ CI is Woodpecker: `.woodpecker/ci.yml` on every pull request, push to `main`, ve
 nightly cron run on `main`, and the browser steps in `.woodpecker/ci-browser.yml`, at the same
 time, on all of them but a push to `main`. Their steps are listed once, in [woodpecker-ci-setup.md](woodpecker-ci-setup.md). A `v*` tag also
 publishes the images (`.woodpecker/release.yml`). A product can deploy every push to `main`
-(`.woodpecker/deploy.yml.example`). In Pursekin's own repository, a pull request's `browser`,
-`e2e-smoke`, `integration` and `runtimes` run in GitHub Actions instead
+(`.woodpecker/deploy.yml.example`). In Pursekin's own repository, a pull request's `check`,
+`lighthouse`, `browser`, `e2e-smoke`, `integration` and `runtimes` run in GitHub Actions instead
 (`.github/workflows/browser.yml`).
 
 ## Conventions worth keeping
