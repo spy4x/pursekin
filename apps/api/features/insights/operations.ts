@@ -16,7 +16,7 @@ export function insightsOperationsOnBuses(
 }
 
 /**
- * The insights queries.The socket and `POST /api/call/<name>` both serve this list. The query
+ * The insights queries. The socket and `POST /api/call/<name>` both serve this list. The query
  * parses its payload and dispatches on the bus; who may ask is decided in the handler. No API
  * token may send it (`cqrs/token-scope.ts` lists it nowhere), so a script never spends a review.
  */

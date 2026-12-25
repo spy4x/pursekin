@@ -48,7 +48,7 @@ export function householdOperationsOnBuses(
 }
 
 /**
- * The household commands and queries.The socket and `POST /api/call/<name>` both serve this
+ * The household commands and queries. The socket and `POST /api/call/<name>` both serve this
  * list, so they have no REST route. Each one parses its payload and dispatches on the bus; who may
  * do what is decided in the handlers.
  */
