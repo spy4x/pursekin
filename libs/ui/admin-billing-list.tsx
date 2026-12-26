@@ -390,6 +390,8 @@ export function AdminBillingListScreen(props: AdminBillingListScreenProps): JSX.
                   data-e2e="admin-billing-list"
                 >
                   <DataTable
+                    // The filter bar announces the count already.
+                    announce={false}
                     mode="server"
                     class={TABLE_CLASS}
                     columns={customerColumns(

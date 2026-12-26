@@ -197,6 +197,12 @@ async function chooseFrom(id: string, label: string): Promise<void> {
 }
 
 describe("the blog list", () => {
+  it("leaves announcing the count to the filter bar, not to the table as well", async () => {
+    await mount(<AdminBlogListScreen {...listProps([])} />)
+    expect(document.querySelector("table") !== null).toBe(true)
+    expect(document.querySelector("[data-e2e=data-table-status]") === null).toBe(true)
+  })
+
   it("counts each status in its menu and filters by the status chosen", async () => {
     const calls: unknown[][] = []
     await mount(<AdminBlogListScreen {...listProps(calls)} />)

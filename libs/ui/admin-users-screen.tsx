@@ -268,6 +268,8 @@ export function AdminUsersScreen(
             data-e2e="admin-users-list"
           >
             <DataTable
+              // The filter bar announces the count already.
+              announce={false}
               mode="server"
               // On a phone only the person column shows, with the role and status under the name,
               // so nothing scrolls sideways or is cut at the edge (ui-layout rule 8).

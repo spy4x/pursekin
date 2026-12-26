@@ -270,9 +270,9 @@ function CurrencyDialog(
       title={t.t(`GroupCurrency.label`)}
       cancelLabel={t.t(`EmailScreen.close`)}
       dataE2E="group-currency-dialog"
-      // The open list may reach past the dialog's foot; scrolling the dialog to it would hide the
-      // title and the buttons.
-      class="overflow-visible!"
+      // Let the list extend past both the scrollable body and the dialog. On short screens keep
+      // the body scrollable and fit the list between the field and the buttons instead.
+      class="[@media(height>=42rem)]:[&,&>div]:overflow-visible! [@media(height<42rem)]:[&_[role=listbox]]:static! [@media(height<42rem)]:[&_[role=listbox]]:max-h-[35dvh]!"
     >
       <ScreenForm pending={saving} onSubmit={() => props.onSave(choice)}>
         <Stack>

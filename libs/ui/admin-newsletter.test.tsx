@@ -198,6 +198,12 @@ function props(
 }
 
 describe("operator area: newsletter page", () => {
+  it("leaves announcing the count to the filter bar, not to the table as well", async () => {
+    await mount(<AdminNewsletterScreen {...props([])} />)
+    expect(document.querySelector("table") !== null).toBe(true)
+    expect(document.querySelector("[data-e2e=data-table-status]") === null).toBe(true)
+  })
+
   it("shows the counts, the growth over 30 days and the chart", async () => {
     await mount(<AdminNewsletterScreen {...props([])} />)
 
