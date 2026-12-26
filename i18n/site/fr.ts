@@ -14,7 +14,6 @@ export default {
   "SiteFooter.openSource": "Open source",
   "SiteFooter.source": "Code source",
   "SiteFooter.issue": "Signaler un problème",
-  "SiteFooter.apiDocs": "Documentation de l’API",
   "SiteFooter.docs": "Documentation",
   "SiteFooter.changelog": "Journal des modifications",
   "SiteFooter.status": "Ce qui fonctionne aujourd’hui",

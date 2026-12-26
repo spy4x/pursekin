@@ -140,7 +140,6 @@ const base: RecordAttachmentsProps = {
   },
   refusals: [],
   plan: null,
-  announcement: ``,
 }
 
 describe(`note attachments section`, () => {
@@ -281,17 +280,33 @@ describe(`note attachments section`, () => {
     expect(find(`[data-e2e=note-attachments]`).textContent).toContain(`1 МБ`)
   })
 
-  it(`names each refused file and announces a finished upload`, async () => {
+  it(`names each refused file`, async () => {
     await mount(
       <RecordAttachments
         {...base}
         items={[pdf]}
         refusals={[`photo.heic cannot be attached.`]}
-        announcement={`scan.pdf uploaded`}
       />,
     )
     expect(find(`[data-e2e=note-attachments-refusals]`).textContent).toContain(`photo.heic`)
-    expect(find(`[role=status]`).textContent).toBe(`scan.pdf uploaded`)
+  })
+
+  it(`announces the first file's failure and, after a retry, its upload, each exactly once`, async () => {
+    const spoken = () =>
+      [...root!.querySelectorAll(`[role=status], [aria-live]`)]
+        .map((region) => region.textContent)
+        .filter(Boolean)
+    const draw = (status: AttachmentItem["status"]) =>
+      act(() => render(<RecordAttachments {...base} items={[{ ...pdf, status }]} />, root!))
+    await mount(<RecordAttachments {...base} />)
+    await draw(`uploading`)
+    await draw(`failed`)
+    expect(spoken()).toEqual([`scan.pdf: Upload failed.`])
+    await draw(`uploading`)
+    await draw(`checking`)
+    expect(spoken()).toEqual([])
+    await draw(`ready`)
+    expect(spoken()).toEqual([`scan.pdf uploaded.`])
   })
 })
 
@@ -336,7 +351,6 @@ describe(`record attachments for another kind`, () => {
       `data-e2e=note-attachments-count`,
       `data-e2e=note-attachments-empty`,
       `data-e2e=note-attachments-quota`,
-      `data-e2e=note-attachments-status`,
       `id=note-attachments-0199c3a0-0000-7000-8000-000000000101-meta`,
       `id=note-attachments-attach`,
       `id=note-attachments-attach-input`,

@@ -130,7 +130,7 @@ export default {
   "Reason.ACCOUNT_NOT_FOUND": "This account no longer exists.",
   "Reason.ACCOUNT_NOT_VALUED":
     "Only an asset or a liability has a value to update. Add an entry to change this balance.",
-  "Reason.ADDRESS_NOT_PROVEN": "Confirm your email in your profile first.",
+  "Reason.ADDRESS_NOT_PROVEN": "Verify your email in your profile first.",
   "Reason.ALREADY_MEMBER": "You're already a member of this group.",
   "Reason.ALREADY_SUBSCRIBED": "This group already has a subscription.",
   "Reason.ATTACHMENT_NOT_FOUND": "This file no longer exists.",
@@ -177,11 +177,14 @@ export default {
   "Reason.INVITATION_WRONG_ACCOUNT":
     "This invitation is for a different email. Sign in with the account that uses it.",
   "Reason.ITEM_NOT_FOUND": "This item no longer exists.",
+  "Reason.FREE_GROUP_LIMIT_REACHED":
+    "You already own as many groups as the Free plan allows. Upgrade one of them or delete one to make another.",
   "Reason.LAST_GROUP": "You need at least one group. Create another one first.",
   "Reason.LAST_OWNER": "A group needs an owner. Transfer ownership to another member first.",
   "Reason.LINK_NOT_FOUND": "This link no longer exists.",
   "Reason.MEMBER_NOT_FOUND": "This person isn't a member of the group.",
   "Reason.MFA_REQUIRED": "Enter your one-time code first.",
+  "Reason.VIEW_ONLY": "You are viewing this account as its owner, so you cannot change it.",
   "Reason.HAS_SHARES": "This channel has shares, so you can only archive it.",
   "Reason.NAME_MISMATCH": "That's not the group's name. Type it exactly as shown.",
   "Reason.NAME_TAKEN": "Another channel already uses this name.",
@@ -211,9 +214,13 @@ export default {
   "Reason.POST_NOT_FOUND": "This post no longer exists.",
   "Reason.REVISION_NOT_FOUND": "This earlier version no longer exists.",
   "Reason.PROVIDER_ERROR": "The payment provider didn't respond. Try again.",
+  "Reason.PROVIDER_PROOF_REQUIRED":
+    "Sign in again with one of your sign-in methods, then transfer within a few minutes.",
   "Reason.AI_UNAVAILABLE": "This server has no AI provider, so it can't read a purchase.",
   "Reason.AI_OFF":
     "AI is off for your household. An admin or the owner can turn it on in the household's settings.",
+  "Reason.AI_BUDGET_SPENT": "This month's tokens for writing posts are spent. Try again later.",
+  "Reason.AI_FAILED": "The model didn't write the post. Try again later.",
   "Reason.HOUSEHOLD_LIMIT":
     "Your household has used its purchase reads for this month. Try again next month.",
   "Reason.SERVER_LIMIT":
@@ -235,7 +242,6 @@ export default {
   "Reason.SLUG_TAKEN": "This address is taken. Pick a different one.",
   "Reason.SLUG_UNCHANGED": "That's already the address.",
   "Reason.SOURCE_NOT_FOUND": "This source no longer exists.",
-  "Reason.SUBSCRIPTION_RENEWS": "Cancel the group's subscription before you transfer it.",
   "Reason.TAG_LIMIT_REACHED": "This group can't have any more tags. Delete one first.",
   "Reason.TAG_NAME_TAKEN": "A tag with this name already exists.",
   "Reason.TAG_NOT_FOUND": "This tag no longer exists.",
@@ -252,6 +258,7 @@ export default {
     "Files aren't set up on this server, so nothing can be uploaded or downloaded.",
   "Reason.TRACKING_OFF": "Tracking links need the website's address.",
   "Reason.UNKNOWN_PLAN": "This plan doesn't exist.",
+  "Reason.UNKNOWN_PRODUCT": "This product doesn't exist.",
   "Reason.UPLOADS_PENDING": "Wait for the current uploads to finish first.",
   "Reason.UPLOAD_BUDGET": "You've reached the hourly upload limit. Try again later.",
   "Reason.UPLOAD_NOT_FOUND": "This upload no longer exists.",

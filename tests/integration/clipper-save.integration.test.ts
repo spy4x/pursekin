@@ -19,6 +19,7 @@ import { PostgresTransactionRepository } from "@server/transactions/postgres-tra
 import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
 import { createEntryQueue, type DraftPayload } from "../../apps/extension/src/entry-queue.ts"
 import { useCommandMiddleware } from "../../apps/api/cqrs/command-middleware.ts"
+import { createGuestGate } from "../../apps/api/cqrs/guest-gate.ts"
 import { createEntitlementGate } from "../../apps/api/cqrs/entitlement-gate.ts"
 import { ENTITLEMENT_NEEDS } from "../../apps/api/cqrs/entitlement-needs.ts"
 import { createSessionGate } from "../../apps/api/cqrs/session-gate.ts"
@@ -67,6 +68,7 @@ async function buildApp(sql: postgres.Sql) {
   const commands = new CommandBus()
   commands.use(createSessionGate([], tokenMessagesOf(resources)))
   useCommandMiddleware(commands, {
+    guests: createGuestGate({ isGuest: () => Promise.resolve(false) }),
     idempotency: createIdempotencyMiddleware({
       store: new PostgresIdempotencyStore(sql),
       onStoreFailure: (error) => {

@@ -78,7 +78,6 @@ for a security fix.
    | `PROXY_HTTPS_HOST_PORT` | `443`                                          |
    | `PROXY_HTTP_HOST_PORT`  | `80`                                           |
    | `COMPOSE_PROFILES`      | `files`                                        |
-   | `TIMEZONE`              | Your IANA time zone, such as `Europe/Berlin`.  |
    | `SPA_CPU_LIMIT`         | `1`. The example's `4` fails on 2 CPUs.        |
    | `SMTP_*`                | All five: your mail provider's SMTP account.   |
 

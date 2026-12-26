@@ -193,6 +193,12 @@ function readable(): string[] {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     // A picker's options are data (region and zone names from `Intl`), not the screen's words.
     if (node.parentElement?.closest(`script, style, [role="listbox"]`)) continue
+    // The account menu breaks an e-mail into parts with `<wbr>` between them: read it whole.
+    const broken = node.parentElement?.parentElement
+    if (broken?.querySelector(`:scope > wbr`)) {
+      if (node.parentElement === broken.firstElementChild) texts.push(broken.textContent ?? ``)
+      continue
+    }
     texts.push(node.textContent ?? ``)
   }
   for (const element of document.body.querySelectorAll(`*`)) {

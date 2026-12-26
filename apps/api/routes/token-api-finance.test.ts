@@ -206,12 +206,14 @@ describe(`token API accounts and categories`, () => {
 
   // Amounts stay in each record's own currency: no answer carries an exchange rate, a converted
   // total or a base currency. An entry's boolean `converted` flag is allowed; it matches none of
-  // these words. Pursekin runs with the notes off, so the notes' routes are not walked.
-  it(`answers no rate, total or base currency on any route`, async () => {
+  // these words. The group's own routes (its details, members, tags, changes and export) are Seed's
+  // and carry the whole group, so only the finance resources are walked.
+  it(`answers no rate, total or base currency on any finance route`, async () => {
     const { get, resources } = await buildApp()
     const served = resources.flatMap((resource) =>
       resource.routes({ commandBus: new CommandBus(), queryBus: new QueryBus() }).routes
         .filter((route) => route.method === `GET`).map((route) => route.path)
+        .filter((path) => /\/(accounts|categories|entries|transfers)(\/|$)/.test(path))
     )
     expect(served.toSorted()).toEqual(Object.keys(ROUTES).toSorted())
     for (const path of Object.values(ROUTES)) {

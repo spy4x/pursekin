@@ -21,6 +21,7 @@ import {
 } from "@domain/budgets"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the household requests need from the app: the buses. */
 export interface HouseholdOperationDependencies {
@@ -30,6 +31,20 @@ export interface HouseholdOperationDependencies {
   billReminder(query: HouseholdBillReminderQuery): Promise<BillReminder>
   setBudgetMessage(command: HouseholdSetBudgetMessageCommand): Promise<BudgetMessage>
   budgetMessage(query: HouseholdBudgetMessageQuery): Promise<BudgetMessage>
+}
+
+/** {@link createHouseholdOperations} with each request dispatched on its bus. */
+export function householdOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createHouseholdOperations({
+    updateSettings: (command) => commandBus.execute(command),
+    settings: (query) => queryBus.execute(query),
+    setBillReminder: (command) => commandBus.execute(command),
+    billReminder: (query) => queryBus.execute(query),
+    setBudgetMessage: (command) => commandBus.execute(command),
+    budgetMessage: (query) => queryBus.execute(query),
+  })
 }
 
 /**

@@ -175,6 +175,12 @@ function tokensPage(overrides: Partial<AdminApiTokensScreenProps> = {}) {
 }
 
 describe("the API tokens page", () => {
+  it("leaves announcing the count to the filter bar, not to the table as well", async () => {
+    await mount(tokensPage().node)
+    expect(document.querySelector("table") !== null).toBe(true)
+    expect(document.querySelector("[data-e2e=data-table-status]") === null).toBe(true)
+  })
+
   it("shows each token's owner, name, group and access, state and dates", async () => {
     await mount(tokensPage().node)
     const list = text(`[data-e2e="admin-api-tokens-list"]`)
@@ -201,6 +207,16 @@ describe("the API tokens page", () => {
     expect(has(`[data-e2e="admin-api-token-state-revoked"]`)).toBe(true)
     expect(text(`[data-e2e="admin-api-tokens-filters"] [data-e2e="admin-api-tokens-count"]`))
       .toBe("3 tokens")
+  })
+
+  it("links the upload and operator token pages from More actions", async () => {
+    await mount(tokensPage().node)
+    await click(find(`[data-e2e="admin-api-tokens-menu"]`))
+    expect(find(`[data-e2e="admin-api-tokens-upload"]`).getAttribute("href"))
+      .toBe("/api-tokens/upload")
+    expect(text(`[data-e2e="admin-api-tokens-operator"]`)).toBe("Operator tokens")
+    expect(find(`[data-e2e="admin-api-tokens-operator"]`).getAttribute("href"))
+      .toBe("/api-tokens/operator")
   })
 
   it("offers revoke on someone else's live token only, never on a revoked one or the operator's", async () => {

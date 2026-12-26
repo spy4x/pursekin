@@ -17,6 +17,7 @@ import {
 } from "@domain/transfers"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the transfer requests need from the app: the buses. */
 export interface TransferOperationDependencies {
@@ -26,6 +27,20 @@ export interface TransferOperationDependencies {
   restore(command: TransferRestoreCommand): Promise<{ transfer: Transfer }>
   get(query: TransferGetQuery): Promise<{ transfer: Transfer }>
   listDeleted(query: TransferListDeletedQuery): Promise<{ transfers: Transfer[] }>
+}
+
+/** {@link createTransferOperations} with each request dispatched on its bus. */
+export function transferOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createTransferOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    delete: (command) => commandBus.execute(command),
+    restore: (command) => commandBus.execute(command),
+    get: (query) => queryBus.execute(query),
+    listDeleted: (query) => queryBus.execute(query),
+  })
 }
 
 /**

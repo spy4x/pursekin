@@ -45,7 +45,7 @@ const QUEUES = [`notes`, `tags`, `transactions`, `transfers`]
 function twoTabs() {
   const storage = createMemoryStorage()
   const ends = new Map<string, [ClosingChannel, ClosingChannel]>()
-  for (const name of QUEUES) {
+  for (const name of [...QUEUES, `notes-copy`]) {
     const here = new ClosingChannel()
     const there = new ClosingChannel()
     here.peer = there
@@ -89,7 +89,9 @@ describe(`the queue shared by the tabs of one browser`, () => {
     const { storage, device, opened, tab } = twoTabs()
     const layer = startOffline(7, offline, storage)
     await layer.loaded
-    expect(opened.toSorted()).toEqual(QUEUES.map((name) => `7:${name}`))
+    expect(opened.toSorted()).toEqual(
+      [...QUEUES, `notes-copy`].map((name) => `7:${name}`).toSorted(),
+    )
     expect(layer.entries.value).toEqual([])
 
     // The other tab writes to the store both tabs share, then tells this one.
@@ -118,13 +120,28 @@ describe(`the queue shared by the tabs of one browser`, () => {
     expect(heard).toEqual([`notes`])
   })
 
+  it(`tells the other tab when a write to the device copy has settled`, async () => {
+    const { storage, tab } = twoTabs()
+    const heard: string[] = []
+    tab(`notes-copy`).addEventListener(`message`, () => heard.push(`notes-copy`))
+    const layer = startOffline(7, offline, storage)
+    await layer.loaded
+
+    await layer.copy.notes.clear()
+    await settle()
+
+    expect(heard).toEqual([`notes-copy`])
+  })
+
   it(`closes its channels when it stops, and then neither hears the other tab nor fails a write still in flight`, async () => {
     const { storage, device, here, tab } = twoTabs()
     const layer = startOffline(7, offline, storage)
     await layer.loaded
 
     await stopOffline()
-    expect(QUEUES.map((name) => here(name).closed)).toEqual(QUEUES.map(() => true))
+    expect([...QUEUES, `notes-copy`].filter((name) => !here(name).closed)).toEqual([])
+    // A copy write settling after the stop posts on the closed copy channel without failing.
+    await expect(layer.copy.notes.clear()).resolves.toBeUndefined()
 
     // A write that was in flight at the sign-out lands in the store and posts to a closed channel.
     const written = layer.notes.outbox.submit({

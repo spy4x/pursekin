@@ -66,6 +66,28 @@ test.describe(`without JavaScript`, () => {
     expect(hrefs.every((href) => href.startsWith(REPOSITORY))).toBe(true)
   })
 
+  test(`a linked block's other links sit above its stretched heading link`, async ({ page }) => {
+    await page.goto(`/features`)
+    const links = page.locator(
+      `section[data-e2e^=feature-] div:has(> h3 a[data-e2e=feature-more-link]) a:not(h3 a)`,
+    )
+    const count = await links.count()
+    expect(count, `inner links found`).toBeGreaterThanOrEqual(8)
+    const covered: string[] = []
+    for (let i = 0; i < count; i++) {
+      const link = links.nth(i)
+      await link.scrollIntoViewIfNeeded()
+      // A click lands on the element at the link's first line box, which may be the heading link.
+      const hit = await link.evaluate((el) => {
+        const rect = el.getClientRects()[0]
+        const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        return el.contains(top)
+      })
+      if (!hit) covered.push((await link.getAttribute(`href`))!)
+    }
+    expect(covered, `links a click would not reach, covered by the heading link`).toEqual([])
+  })
+
   test(`the admin panel's old screenshots are gone`, async ({ page }) => {
     for (const theme of [`light`, `dark`]) {
       for (const width of [1280, 640]) {

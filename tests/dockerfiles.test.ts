@@ -26,6 +26,9 @@
  * Every `apk add` tries three times, waiting 10 and then 30 seconds, so one transient DNS or
  * Alpine mirror drop does not fail the build.
  *
+ * An image from the base image copies from the build context with `--chown=1000:1000`, so uid 1000
+ * can read the files whatever umask the checkout was made under.
+ *
  * These tests read the Dockerfiles and pin those lines; they do not run them.
  */
 
@@ -371,10 +374,10 @@ const ESBUILD_FETCH = `deno bundle --platform deno -o /tmp/esbuild-fetch.js apps
 const RETRIED_ESBUILD_FETCH =
   `RUN ${ESBUILD_FETCH} || { sleep 10; ${ESBUILD_FETCH}; } || { sleep 30; ${ESBUILD_FETCH}; }`
 
-/** The images of the API on Node and Bun (#748). */
+/** The images of the API on Node and Bun. */
 const NODE_BUN_DOCKERFILES = ["apps/api/dockerfile.node", "apps/api/dockerfile.bun"]
 
-/** The images of the website on Node and Bun (#623). */
+/** The images of the website on Node and Bun. */
 const WEBSITE_NODE_BUN_DOCKERFILES = ["apps/mpa/dockerfile.node", "apps/mpa/dockerfile.bun"]
 
 /** The image of every `FROM` that is not pinned by a digest; an earlier stage is no image. */
@@ -403,12 +406,13 @@ Deno.test("the Node and Bun images pin every image they start from by digest", a
   }
 })
 
-Deno.test("the CI image of the browser steps pins the Playwright image it starts from by digest", async () => {
-  const path = `infra/ci/playwright.dockerfile`
-  expect(
-    { path, loose: imagesWithoutDigest(await read(path)) },
-    `The browser steps' CI image pins the Playwright image by digest (tests/dockerfiles.test.ts); add @sha256:<digest> to each image below.`,
-  ).toEqual({ path, loose: [] })
+Deno.test("the CI images pin the image they start from by digest", async () => {
+  for (const path of [`infra/ci/playwright.dockerfile`, `infra/ci/runtimes.dockerfile`]) {
+    expect(
+      { path, loose: imagesWithoutDigest(await read(path)) },
+      `The CI images pin the image they start from by digest (tests/dockerfiles.test.ts); add @sha256:<digest> to each image below.`,
+    ).toEqual({ path, loose: [] })
+  }
 })
 
 Deno.test("the Node image runs the API on Node, and the Bun image on Bun", async () => {
@@ -523,6 +527,7 @@ const PUBLIC_BASE_DOCKERFILES = [
   `Dockerfile.base`,
   `infra/backup/Dockerfile`,
   `infra/ci/playwright.dockerfile`,
+  `infra/ci/runtimes.dockerfile`,
   `infra/postgres/Dockerfile`,
 ]
 
@@ -575,11 +580,33 @@ Deno.test("a Dockerfile uses the base image only with its ARG before a FROM ${BA
 /** The images whose nginx serves files of the build stage. */
 const NGINX_DOCKERFILES = [`apps/spa/dockerfile.prod`, `apps/admin/dockerfile.prod`]
 
+Deno.test("unrelated apps do not invalidate the nginx bundles", async () => {
+  for (const path of NGINX_DOCKERFILES) {
+    const app = path.split(`/`)[1]
+    const inputs = [`libs`, `i18n`, `apps/${app}`]
+    if (app === `admin`) {
+      // The editor previews the website's live figures. A missing glob silently drops them.
+      inputs.push(
+        `apps/mpa/post-figures.tsx`,
+        `apps/mpa/components/post-figure.tsx`,
+        `apps/mpa/islands/post`,
+      )
+    }
+    const lines = instructions(await read(path))
+    const build = lines.findIndex((line) => line.startsWith(`RUN deno task ${app}:build`))
+    const copies = lines.slice(0, build).filter((line) => /^(COPY|ADD)\s/i.test(line))
+    expect(
+      copies.sort(),
+      `In ${path}, copy only the bundle inputs below to their original paths before building, so unrelated changes stay cached.`,
+    ).toEqual(inputs.map((input) => `COPY --chown=1000:1000 ${input} ${input}`).sort())
+  }
+})
+
 /**
  * The sources the last stage copies from an earlier one that nginx may be unable to read: each
  * `COPY --from` without `--chmod` whose source no `chmod -R a+rX` of a `RUN` names. nginx runs as
  * another user than the owner, so a file the checkout made under umask 077 stays unreadable to it
- * unless the build opens it up (#1221). A source is named as the build stage sees it, under `/app`.
+ * unless the build opens it up. A source is named as the build stage sees it, under `/app`.
  */
 export function unreadableCopies(dockerfile: string): string[] {
   const lines = instructions(dockerfile)
@@ -623,6 +650,54 @@ Deno.test("a copy is unreadable unless a recursive a+rX chmod names it or the co
     COPY --from=build /app/app/secret /etc/secret
     COPY --from=build --chmod=755 /app/app/start.sh /docker-entrypoint.d/start.sh
   `)).toEqual([`/app/app/other.conf`, `/app/app/secret`])
+})
+
+/**
+ * The `COPY` and `ADD` instructions that take files from the build context without
+ * `--chown=1000:1000`; one with `--from` takes them from another stage or image.
+ */
+export function copiesWithoutOwner(dockerfile: string): string[] {
+  return instructions(dockerfile).filter((line) => {
+    const flags = /^(?:COPY|ADD)\s+((?:--\S+\s+)*)/i.exec(line)?.[1].split(/\s+/)
+    return flags !== undefined && !flags.some((flag) => flag.startsWith(`--from=`)) &&
+      !flags.includes(`--chown=1000:1000`)
+  })
+}
+
+Deno.test("every image from the base image gives its user the files it copies from the checkout", async () => {
+  const checked: string[] = []
+  const unowned: string[] = []
+  for (const path of await dockerfiles()) {
+    const text = await read(path)
+    if (!usesBaseImage(text)) continue
+    checked.push(path)
+    unowned.push(...copiesWithoutOwner(text).map((line) => `${path}: ${line}`))
+  }
+  // With no image found, nothing above would be checked.
+  expect(checked).toEqual(BASE_IMAGE_DOCKERFILES)
+  expect(
+    unowned,
+    `A container running as uid 1000 can read its source even from a checkout made under umask 077 (tests/dockerfiles.test.ts); add --chown=1000:1000 to each instruction below.`,
+  ).toEqual([])
+})
+
+Deno.test("a copy from the checkout is unowned without --chown=1000:1000, and one from a stage is not", () => {
+  expect(copiesWithoutOwner(`
+    COPY . .
+    COPY --chown=1000:1000 . .
+    COPY --from=build /app/dist /srv
+    COPY --link --from=build --chmod=755 /app/start.sh /start.sh
+    COPY --chown=0:0 libs libs
+    ADD archive.tar /app
+    COPY --link --chown=1000:1000 apps apps
+    copy i18n i18n
+    # COPY ignored ignored
+  `)).toEqual([
+    `COPY . .`,
+    `COPY --chown=0:0 libs libs`,
+    `ADD archive.tar /app`,
+    `copy i18n i18n`,
+  ])
 })
 
 Deno.test("the search for Dockerfiles stays out of git's folder, installed packages and the stack's data", () => {

@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import { h } from "preact"
 import { renderToString } from "preact-render-to-string"
 import AppWrapper from "./routes/_app.tsx"
@@ -211,7 +211,7 @@ function worksToday(html: string): string {
 
 /** The home hero's buttons in order: each one's `data-e2e`, address and look (`Button`'s fill). */
 function heroActions(html: string): [string, string | undefined, string][] {
-  return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|notify|github))"[^>]*>/g)]
+  return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|demo|notify|github))"[^>]*>/g)]
     .map(([tag, name]) => {
       const look = tag.includes(`bg-primary-fill`)
         ? `primary`
@@ -223,7 +223,7 @@ function heroActions(html: string): [string, string | undefined, string][] {
 }
 
 describe("the public website", () => {
-  it("answers the home page with what Pursekin is as its heading, self-hosting first, then Get notified, and its head tags", async () => {
+  it("answers the home page with what Pursekin is as its heading, self-hosting first, then the public demo, and its head tags", async () => {
     const { status, html } = await page("/")
     const main = element(html, "main")!
 
@@ -233,7 +233,7 @@ describe("the public website", () => {
     )
     expect(heroActions(html)).toEqual([
       ["home-self-host", "/docs/self-host", "primary"],
-      ["home-notify", "#newsletter", "outline"],
+      ["home-demo", `${spa}/try`, "outline"],
     ])
     expect(hrefOf(linkNamed(main, "Read the self-hosting guide"))).toBe("/docs/self-host")
     expect(linkNamed(main, "Follow the build on GitHub")).toBeUndefined()
@@ -285,7 +285,7 @@ describe("the public website", () => {
     expect((await page("/de/pricing")).status).toBe(200)
   })
 
-  it("answers the home page with self-hosting first and GitHub second while the newsletter is off", async () => {
+  it("answers the home page with self-hosting first and the public demo second while the newsletter is off", async () => {
     const { html } = await page("/", withoutNewsletter)
     const main = element(html, "main")!
 
@@ -293,8 +293,23 @@ describe("the public website", () => {
     expect(main).not.toContain(`id="newsletter"`)
     expect(heroActions(html)).toEqual([
       ["home-self-host", "/docs/self-host", "primary"],
-      ["home-github", REPOSITORY_URL, "outline"],
+      ["home-demo", `${spa}/try`, "outline"],
     ])
+  })
+
+  it("links the hero's demo button in every language with its note and nofollow", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      const { html } = await page(localePath(language, "/"))
+      const demo = html.match(/<a\b[^>]*data-e2e="home-demo"[^>]*>([\s\S]*?)<\/a>/)
+      const note = html.match(/<p\b[^>]*id="hero-demo-note"[^>]*>([\s\S]*?)<\/p>/)
+
+      expect(hrefOf(demo?.[0]), language).toBe(`${spa}/try`)
+      expect(demo?.[0], language).toContain(`rel="nofollow"`)
+      expect(demo?.[0], language).toContain(`aria-describedby="hero-demo-note"`)
+      expect(linkText(demo?.[1] ?? ""), language).toBe(t.t(`AudiencePage.demo`))
+      expect(linkText(note?.[1] ?? ""), language).toBe(t.t(`AudiencePage.demoNote`))
+    }
   })
 
   it("leads the hero's and the header's self-host buttons to the guide in the page's language", async () => {
@@ -423,7 +438,7 @@ describe("the public website", () => {
     it(`shares ${path} with the ${key} card, its size and its alt text`, async () => {
       const { html } = await page(path)
 
-      expect(metaContent(html, "og:image")).toBe(`${site}/og/${key}.png`)
+      expect(metaContent(html, "og:image")).toBe(`${site}${asset(`/og/${key}.png`)}`)
       expect(metaContent(html, "og:image:width")).toBe("1200")
       expect(metaContent(html, "og:image:height")).toBe("630")
       expect(metaContent(html, "og:image:alt")).toBe(ogImageAlt(key))
@@ -838,14 +853,13 @@ describe("the public website", () => {
     }
   })
 
-  it("shows the API reference from docs/token-api.md, with its sections and the footer link to it", async () => {
+  it("shows the API reference from docs/token-api.md, with its sections", async () => {
     const { status, html } = await page("/docs/api")
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe("API reference")
     expect(html).toContain(`<h2 id="quick-start">Quick start</h2>`)
     expect(hrefOf(linkNamed(html, "Quick start"))).toBe("#quick-start")
-    expect(hrefOf(linkNamed(html, "API docs"))).toBe("/docs/api")
     expect(hrefOf(linkNamed(html, "docs/token-api.md"))).toBe(
       `${REPOSITORY_URL}/blob/main/docs/token-api.md`,
     )
@@ -880,14 +894,11 @@ describe("the public website", () => {
     }
   })
 
-  it("links the API reference from the footer and the docs card with the notes off", async () => {
-    for (const path of ["/", "/docs"]) {
-      const { status, html } = await page(path, withoutNotes)
+  it("links the API reference from the docs card with the notes off", async () => {
+    const { status, html } = await page("/docs", withoutNotes)
 
-      expect(status, path).toBe(200)
-      expect(html, path).toMatch(/href="\/docs\/api[#"]/)
-    }
-    const { html } = await page("/docs", withoutNotes)
+    expect(status).toBe(200)
+    expect(html).toMatch(/href="\/docs\/api[#"]/)
     expect(html).toContain(`API reference`)
     expect(html).toContain(`entries and transfers endpoints`)
     expect(html).not.toContain(`notes endpoints`)
@@ -1118,7 +1129,7 @@ describe("the public website", () => {
 
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-12-15T00:00:00.000Z")
+    expect(lastmods["/ar"]).toBe("2026-12-24T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
       .toBe("2026-12-20T00:00:00.000Z")
@@ -1133,7 +1144,7 @@ describe("the public website", () => {
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
     )
     expect(english).toEqual({
-      "/": "2026-12-15T00:00:00.000Z",
+      "/": "2026-12-24T00:00:00.000Z",
       "/features": "2026-12-22T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
@@ -1603,7 +1614,7 @@ describe("the public website", () => {
     expect(html).not.toContain("/analytics.js")
   })
 
-  it("names the self-host links of the header and the hero, the hero's notify and GitHub links and the newsletter form for Umami", async () => {
+  it("names the self-host links of the header and the hero, the hero's demo link, the cloud card's notify and GitHub links and the newsletter form for Umami", async () => {
     const { html } = await page("/", withAnalytics)
     const umami = (source: string, e2e: string) => {
       const tag = source.match(new RegExp(`<a[^>]*data-e2e="${e2e}"[^>]*>`))?.[0] ?? ``
@@ -1615,9 +1626,16 @@ describe("the public website", () => {
 
     expect(umami(html, `site-self-host`)).toEqual([`self-host`, `header`])
     expect(umami(html, `home-self-host`)).toEqual([`self-host`, `hero`])
-    expect(umami(html, `home-notify`)).toEqual([`notify`, `hero`])
+    expect(umami(html, `home-demo`)).toEqual([`try-demo`, `hero`])
+    expect(linkNamed(html, "Get notified")).toContain(`data-umami-event="notify"`)
+    expect(linkNamed(html, "Get notified")).toContain(`data-umami-event-from="cloud"`)
     const withoutForm = siteWith(() => false, { ...config, analytics: UMAMI })
-    expect(umami((await page("/", withoutForm)).html, `home-github`)).toEqual([`github`, `hero`])
+    const cloudGithub = linkNamed(
+      element((await page("/", withoutForm)).html, "main")!,
+      "Follow the build on GitHub",
+    )
+    expect(cloudGithub).toContain(`data-umami-event="github"`)
+    expect(cloudGithub).toContain(`data-umami-event-from="cloud"`)
     expect(html.match(/<form[^>]*data-e2e="home-subscribe"[^>]*>/)?.[0]).toContain(
       `data-analytics-submit="newsletter-subscribe"`,
     )
@@ -1650,5 +1668,11 @@ describe("a demo on its own host (DEMO_ORIGIN)", () => {
     expect(html.match(/<script[^>]*src="\/analytics\.js"[^>]*>/)?.[0]).toContain(
       `data-demo-origin="${demo}"`,
     )
+  })
+
+  it("points the home hero's demo button at DEMO_ORIGIN/try when set", async () => {
+    const app = siteWith(() => true, { ...config, demoOrigin: demo })
+    const { html } = await page("/", app)
+    expect(heroActions(html)[1]).toEqual(["home-demo", `${demo}/try`, "outline"])
   })
 })

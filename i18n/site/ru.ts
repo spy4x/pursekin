@@ -14,7 +14,6 @@ export default {
   "SiteFooter.openSource": "Открытый код",
   "SiteFooter.source": "Исходный код",
   "SiteFooter.issue": "Сообщить о проблеме",
-  "SiteFooter.apiDocs": "Документация API",
   "SiteFooter.docs": "Документация",
   "SiteFooter.changelog": "Список изменений",
   "SiteFooter.status": "Что уже работает",

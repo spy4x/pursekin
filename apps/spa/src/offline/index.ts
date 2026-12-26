@@ -265,6 +265,29 @@ export function changesLock(userId: number): OutboxLock {
     : createPromiseLock()
 }
 
+let deviceVersion = 0
+
+/**
+ * A number that changes whenever the notes on this device, or the notes queue, may have changed: a
+ * write to the copy that has settled (done or failed), another tab's such write, a queue change
+ * (also another tab's), and a layer starting or stopping. The palette's device search keeps its
+ * index while it stays the same.
+ */
+export function notesOnDeviceVersion(): number {
+  return deviceVersion
+}
+
+/** `write` that runs `settled` when it settles, so a later read sees it. */
+function bumping<A extends unknown[]>(write: (...args: A) => Promise<void>, settled: () => void) {
+  return async (...args: A): Promise<void> => {
+    try {
+      await write(...args)
+    } finally {
+      settled()
+    }
+  }
+}
+
 /** The running layer as a signal, so a screen that shows the queue redraws when it starts. */
 export const activeLayer = signal<OfflineLayer | null>(null)
 
@@ -279,19 +302,51 @@ export function currentLayer(): OfflineLayer | null {
  * the device must not keep one person's data for the next. The queue is deleted with every other
  * database by `wipeDevice` in `modules.ts`, which a change of user runs. A device that refuses the
  * deletion is left to the debt `modules.ts` keeps for the person it remembered.
+ *
+ * `window` above 0 keeps the newest `window` notes of a group instead of all of them: a full read
+ * asks for it (`readGroupChanges`), a pull after the cursor never does.
  */
 export function startOffline(
   userId: number,
   transport: OfflineTransport,
   storage: OfflineStorage = browserStorage,
+  window = 0,
 ): OfflineLayer {
   if (layer?.userId === userId) return layer
   if (layer) void stopOffline({ forget: true }).catch(() => {})
-  const copy = deviceCopy({
+  const device = deviceCopy({
     copy: storage.openCopy(userId),
-    fetch: (groupId, after) => transport.calls.query("group.changes", { groupId, after }),
+    fetch: (groupId, after, { full }) =>
+      transport.calls.query(
+        "group.changes",
+        full && window > 0 ? { groupId, after, window } : { groupId, after },
+      ),
     lock: changesLock(userId),
   })
+  deviceVersion++
+  const channels: TabChannel[] = []
+  // The other tabs share this copy but not the counter, so a settled write tells them.
+  const copyChannel = storage.openChannel?.(userId, `notes-copy`)
+  if (copyChannel) channels.push(copyChannel)
+  const tabs = copyChannel && closedPostsDropped(copyChannel)
+  tabs?.addEventListener(`message`, () => deviceVersion++)
+  const settled = () => {
+    deviceVersion++
+    tabs?.postMessage(`changed`)
+  }
+  // Every write bumps the version once it settles, so a search that reads after it sees the write.
+  const copy: DeviceCopy = {
+    ...device,
+    pull: bumping(device.pull, settled),
+    drop: bumping(device.drop, settled),
+    clear: bumping(device.clear, settled),
+    notes: {
+      ...device.notes,
+      putNote: bumping(device.notes.putNote, settled),
+      removeNote: bumping(device.notes.removeNote, settled),
+      clear: bumping(device.notes.clear, settled),
+    },
+  }
   const cache = copy.notes
   const tagsCache = copy.tags
   const notices = signal<readonly OfflineNotice[]>([])
@@ -313,7 +368,6 @@ export function startOffline(
     cache: transfersCache,
     store: storage.openTransfersQueue?.(userId),
   })
-  const channels: TabChannel[] = []
   const openChannel = storage.openChannel
   const collections = createCollections({
     // Parents first (ADR 003, section 5): notes and entries name tags, so tags go out before
@@ -353,7 +407,10 @@ export function startOffline(
   const notes = collections.get(definition)
   const entries = signal<readonly NoteEntry[]>([])
   const tagEntries = signal<readonly TagEntry[]>([])
-  notes.outbox.subscribe((all) => entries.value = all)
+  notes.outbox.subscribe((all) => {
+    deviceVersion++
+    entries.value = all
+  })
   tags.outbox.subscribe((all) => tagEntries.value = all)
   const transactions = collections.get(transactionsDefinition)
   const transactionEntries = signal<readonly TransactionEntry[]>([])
@@ -407,6 +464,7 @@ export async function stopOffline({ forget = false } = {}): Promise<void> {
   const closing = layer
   layer = null
   activeLayer.value = null
+  deviceVersion++
   if (!closing) return
   closing.runner.stop()
   // A stopped layer must not reload its queue on another tab's message.

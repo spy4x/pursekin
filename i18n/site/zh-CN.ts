@@ -14,7 +14,6 @@ export default {
   "SiteFooter.openSource": "开源",
   "SiteFooter.source": "源代码",
   "SiteFooter.issue": "报告问题",
-  "SiteFooter.apiDocs": "API 文档",
   "SiteFooter.docs": "文档",
   "SiteFooter.changelog": "更新日志",
   "SiteFooter.status": "目前已完成的功能",

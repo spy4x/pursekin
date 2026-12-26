@@ -30,6 +30,7 @@
     "./libs/domain/money",
     "./libs/domain/insights",
     "./libs/domain/notifications",
+    "./libs/domain/search-insights",
     "./libs/domain/subscribers",
     "./libs/domain/errors",
     "./libs/domain/aliases",
@@ -57,6 +58,7 @@
     "./libs/server/recurring",
     "./libs/server/money",
     "./libs/server/notifications",
+    "./libs/server/search-insights",
     "./libs/server/subscribers",
     "./libs/server/telegram",
     "./libs/server/push",
@@ -335,13 +337,12 @@
       "command": "deno run -R=./infra --allow-run=docker,podman ./infra/scripts/proxy-network.ts",
       "description": "Creates the shared proxy network when it is missing"
     },
-    // keep in step with PROXY_UP in infra/scripts/proxy-network.ts
     "proxy:start": {
-      "command": "deno task proxy:network && docker compose -f ./infra/compose/compose.proxy.yml --env-file ./infra/envs/.env up -d",
+      "command": "deno run -R=./infra --allow-run=docker,podman ./infra/scripts/proxy-network.ts --up",
       "description": "Starts Traefik on its own"
     },
     "proxy:stop": {
-      "command": "docker compose -f ./infra/compose/compose.proxy.yml --env-file ./infra/envs/.env down",
+      "command": "deno run -R=./infra --allow-run=docker,podman ./infra/scripts/proxy-network.ts --down",
       "description": "Stops Traefik"
     },
     // the server builds the MPA image from the files sent, so the changelog is written first
@@ -379,7 +380,7 @@
         "lint:check",
         "fmt:check",
         "ts:check",
-        "test"
+        "test:runtime"
       ]
     },
     "fmt:fix": {
@@ -414,6 +415,10 @@
     "test": {
       "command": "deno run --allow-run --allow-env=CI,CI_PIPELINE_EVENT,CI_COMMIT_TARGET_BRANCH infra/scripts/test.ts",
       "description": "Unit tests in parallel; prints failures and one summary line. Paths run only those files; CI=true or --verbose prints everything"
+    },
+    "test:runtime": {
+      "command": "deno task test --no-check",
+      "description": "Unit tests for check:all, which already runs ts:check"
     },
     // The task shell expands the glob, so only the files directly under tests/ run: the guards
     // that read the whole repository, never tests/integration, tests/files or tests/runtimes.
@@ -520,6 +525,7 @@
     "@domain/money": "./libs/domain/money/+lib.ts",
     "@domain/insights": "./libs/domain/insights/+lib.ts",
     "@domain/notifications": "./libs/domain/notifications/+lib.ts",
+    "@domain/search-insights": "./libs/domain/search-insights/+lib.ts",
     "@domain/subscribers": "./libs/domain/subscribers/+lib.ts",
     "@domain/errors": "./libs/domain/errors/+lib.ts",
     "@domain/aliases": "./libs/domain/aliases/+lib.ts",
@@ -547,6 +553,7 @@
     "@server/recurring/": "./libs/server/recurring/",
     "@server/money/": "./libs/server/money/",
     "@server/notifications/": "./libs/server/notifications/",
+    "@server/search-insights/": "./libs/server/search-insights/",
     "@server/subscribers/": "./libs/server/subscribers/",
     "@server/telegram/": "./libs/server/telegram/",
     "@server/push/": "./libs/server/push/",
@@ -566,24 +573,27 @@
     // environment, `runCommand` and file storage on Node and Bun, serving HTTP and WebSockets,
     // Redis and DNS on Node and Bun, a billing period per plan price, the locale an "Automatic"
     // region format means, a cap on work in flight per key and in total, Cloudflare Turnstile's
-    // server check, the trace of each sent email).
+    // server check, a Postgres store for the quota meter, the trace of each sent email).
     // hono, postgres and arktype below must stay on the exact versions these packages were
     // published with, or two copies load and their types stop matching.
-    "@spy4x/validation": "jsr:@spy4x/validation@1.156.0",
-    "@spy4x/platform": "jsr:@spy4x/platform@1.156.0",
-    "@spy4x/server": "jsr:@spy4x/server@1.156.0",
-    "@spy4x/realtime": "jsr:@spy4x/realtime@1.156.0",
-    "@spy4x/integrations": "jsr:@spy4x/integrations@1.156.0",
-    "@spy4x/email": "jsr:@spy4x/email@1.156.0",
-    "@spy4x/net": "jsr:@spy4x/net@1.156.0",
-    "@spy4x/billing": "jsr:@spy4x/billing@1.156.0",
-    "@spy4x/bank-statements": "jsr:@spy4x/bank-statements@1.156.0",
-    // preact-components 19.0.0 imports these as caret ranges (time ^1.139.0, search ^1.126.0), and
+    "@spy4x/validation": "jsr:@spy4x/validation@1.160.0",
+    "@spy4x/platform": "jsr:@spy4x/platform@1.160.0",
+    "@spy4x/server": "jsr:@spy4x/server@1.160.0",
+    "@spy4x/realtime": "jsr:@spy4x/realtime@1.160.0",
+    // the client codec from before error frames gained `reason` and `fields`, for the SPA's
+    // version check test; declared here so a bump's `deno install` keeps it in deno.lock
+    "@spy4x/realtime-1.91.0/protocol": "jsr:@spy4x/realtime@1.91.0/protocol",
+    "@spy4x/integrations": "jsr:@spy4x/integrations@1.160.0",
+    "@spy4x/email": "jsr:@spy4x/email@1.160.0",
+    "@spy4x/net": "jsr:@spy4x/net@1.160.0",
+    "@spy4x/billing": "jsr:@spy4x/billing@1.160.0",
+    "@spy4x/bank-statements": "jsr:@spy4x/bank-statements@1.160.0",
+    // preact-components 20.0.0 imports these as caret ranges (time ^1.153.1, search ^1.135.0), and
     // other ts-libs packages (server, bank-statements) ask caret ranges of time too, which resolve
     // to this version, so Seed's own imports and theirs share one copy and the screens' `Formatters`
     // match theirs. Keep them on a version inside those ranges.
-    "@spy4x/time": "jsr:@spy4x/time@1.156.0",
-    "@spy4x/search": "jsr:@spy4x/search@1.156.0",
+    "@spy4x/time": "jsr:@spy4x/time@1.160.0",
+    "@spy4x/search": "jsr:@spy4x/search@1.160.0",
 
     // apps/api
     "hono": "jsr:@hono/hono@4.13.8",
@@ -593,18 +603,18 @@
     // apps/tgbot
 
     // client
-    // spy4x/preact-components 19.0.0. Every package is published at one version together, so all
+    // spy4x/preact-components 20.0.0. Every package is published at one version together, so all
     // seven move in one change, and so does the npm copy of `@spy4x/preact-system` further down
     // (the Playwright config imports it under that name). They take preact and the signals
     // packages as caret ranges, so the versions below are the one copy that loads. wouter-preact
     // must stay on the version they pin, or two copies load.
-    "@spy4x/preact-charts": "jsr:@spy4x/preact-charts@19.0.0",
-    "@spy4x/preact-icons": "jsr:@spy4x/preact-icons@19.0.0",
-    "@spy4x/preact-server": "jsr:@spy4x/preact-server@19.0.0",
-    "@spy4x/preact-signals": "jsr:@spy4x/preact-signals@19.0.0",
-    "@spy4x/preact-system": "jsr:@spy4x/preact-system@19.0.0",
-    "@spy4x/preact-theme": "jsr:@spy4x/preact-theme@19.0.0",
-    "@spy4x/preact-ui": "jsr:@spy4x/preact-ui@19.0.0",
+    "@spy4x/preact-charts": "jsr:@spy4x/preact-charts@20.0.0",
+    "@spy4x/preact-icons": "jsr:@spy4x/preact-icons@20.0.0",
+    "@spy4x/preact-server": "jsr:@spy4x/preact-server@20.0.0",
+    "@spy4x/preact-signals": "jsr:@spy4x/preact-signals@20.0.0",
+    "@spy4x/preact-system": "jsr:@spy4x/preact-system@20.0.0",
+    "@spy4x/preact-theme": "jsr:@spy4x/preact-theme@20.0.0",
+    "@spy4x/preact-ui": "jsr:@spy4x/preact-ui@20.0.0",
     "preact": "npm:preact@10.29.8",
     "wouter-preact": "npm:wouter-preact@3.9.0",
     "@preact/signals": "npm:@preact/signals@2.5.1",
@@ -629,10 +639,10 @@
     // The website's browser tests check each page with axe-core (e2e/mpa).
     "@axe-core/playwright": "npm:@axe-core/playwright@4.13.0",
     // The npm name of `@spy4x/preact-system` above, for Playwright's loader; it moves with the seven.
-    "@jsr/spy4x__preact-system": "npm:@jsr/spy4x__preact-system@19.0.0",
+    "@jsr/spy4x__preact-system": "npm:@jsr/spy4x__preact-system@20.0.0",
     // The npm name of `@spy4x/platform` above, for the same reason: every e2e spec takes `uuidV7`
     // from it. It moves with the `@spy4x/*` packages.
-    "@jsr/spy4x__platform": "npm:@jsr/spy4x__platform@1.156.0",
+    "@jsr/spy4x__platform": "npm:@jsr/spy4x__platform@1.160.0",
 
     // shared/types — 2.2.3 matches spy4x/ts-libs and spy4x/preact-components
     // (spy4x/preact-components#121)
@@ -666,7 +676,6 @@
     "docs/**/*.md",
     "docs/**/*.svg",
     "media/demo/**/*.md",
-    "infra",
     // Capacitor generates the native project; `deno task android:build` installs its packages here.
     "apps/android/android",
     "apps/android/node_modules",
@@ -675,11 +684,11 @@
     "apps/ios/node_modules",
     "*.lock"
   ],
-  // Everything under infra stays out of fmt, lint and type checks; only infra/scripts' tests run.
   "test": {
-    "exclude": ["!infra/scripts"]
+    "exclude": ["infra", "!infra/scripts"]
   },
   "lint": {
+    "exclude": ["infra", "!infra/scripts"],
     "rules": {
       "tags": [
         "recommended"
@@ -690,6 +699,7 @@
     }
   },
   "fmt": {
+    "exclude": ["infra", "!infra/scripts"],
     "useTabs": false,
     "lineWidth": 100,
     "indentWidth": 2,

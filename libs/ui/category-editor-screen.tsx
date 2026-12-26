@@ -26,7 +26,7 @@ import {
   CategoryKind,
 } from "@domain/categories"
 import type { PlanRefusal } from "@domain/billing"
-import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
+import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "./notes-screen.tsx"
 import {
   CategoryChip,
   categoryKindName,
@@ -35,7 +35,7 @@ import {
 } from "./category-parts.tsx"
 import { ArchiveCategoryDialog } from "./categories-screen.tsx"
 import { colorName } from "./tag-parts.tsx"
-import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
+import { FORM_WIDTH } from "./tag-editor-screen.tsx"
 import { CATEGORY_PATHS, type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"

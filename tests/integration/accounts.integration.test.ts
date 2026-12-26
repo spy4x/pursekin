@@ -465,8 +465,8 @@ Deno.test("accounts against Postgres", async (t) => {
         expect(audit.map((event) => event.details)).toEqual([
           { name: "Flat", currency: "USD", decimals: 2, from: "7500", to: "12000", on: today },
         ])
-        // An operator never sees an amount: only the numbers of an event reach the admin panel.
-        expect(numericDetails(audit[0].details)).toEqual({ decimals: 2 })
+        // An operator never sees an amount: the kind lists no number for the admin panel.
+        expect(numericDetails("account.value_set", audit[0].details)).toEqual({})
       },
     )
 

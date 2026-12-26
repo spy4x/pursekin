@@ -15,6 +15,7 @@ import type { GroupRoleLookup } from "@domain/notes"
 import { readAiSetup } from "@server/money/ai-setup.ts"
 import { createSessionGate } from "../../cqrs/session-gate.ts"
 import { buildAuthData } from "../../_testing/fake-auth.ts"
+import type { AppAuthState } from "../../services/sign-in.ts"
 import {
   API_URL,
   mountRoute,
@@ -159,8 +160,14 @@ interface Transport {
   shutdown(): void
 }
 
-function socket(stack: Stack, userId: number): Transport {
-  const auth = buildAuthData({ user: { id: userId }, session: { id: userId * 10, userId } })
+/** The session of `userId`; with `operatorId`, an operator's read-only view as that person. */
+const authOf = (userId: number, operatorId?: number): AppAuthState => ({
+  ...buildAuthData({ user: { id: userId }, session: { id: userId * 10, userId } }),
+  ...(operatorId === undefined ? {} : { viewAs: { operatorId } }),
+})
+
+function socket(stack: Stack, userId: number, operatorId?: number): Transport {
+  const auth = authOf(userId, operatorId)
   const realtime = new Realtime({
     clock: new FakeClock(),
     entitledSession: () => Promise.resolve(auth),
@@ -191,7 +198,7 @@ function socket(stack: Stack, userId: number): Transport {
   }
 }
 
-function callRoute(stack: Stack, userId: number): Transport {
+function callRoute(stack: Stack, userId: number, operatorId?: number): Transport {
   const app = mountRoute(
     "/call",
     createCallRoute({
@@ -200,7 +207,7 @@ function callRoute(stack: Stack, userId: number): Transport {
       log: () => {},
       expectedOrigin: WEB_APP_URL,
     }),
-    buildAuthData({ user: { id: userId }, session: { id: userId * 10, userId } }),
+    authOf(userId, operatorId),
   )
   return {
     review: async (payload = { groupId }) => {
@@ -273,6 +280,19 @@ for (const [via, open] of TRANSPORTS) {
         kind: "server.error",
         code: "forbidden",
         details: { code: "AI_OFF" },
+      })
+      expect(s.sent).toEqual([])
+      expect(s.counter.household).toBe(0)
+      as.shutdown()
+    })
+
+    it("refuses an operator who views the app as the owner, sends nothing and counts nothing", async () => {
+      const s = stack()
+      const as = open(s, OWNER, STRANGER)
+      expect(await as.review()).toMatchObject({
+        kind: "server.error",
+        code: "forbidden",
+        details: { code: "VIEW_ONLY" },
       })
       expect(s.sent).toEqual([])
       expect(s.counter.household).toBe(0)

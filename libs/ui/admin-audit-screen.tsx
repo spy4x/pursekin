@@ -708,6 +708,8 @@ function AuditTable(
   return (
     <div data-e2e="admin-audit-table">
       <DataTable
+        // The heading above says the count already.
+        announce={false}
         class={AUDIT_TABLE_CLASS}
         columns={columns}
         rows={entries}

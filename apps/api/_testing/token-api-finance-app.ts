@@ -43,6 +43,7 @@ import { createTransactionListCursor } from "@server/transactions/transaction-li
 import { createTransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import { createSessionGate } from "../cqrs/session-gate.ts"
 import { useCommandMiddleware } from "../cqrs/command-middleware.ts"
+import { createGuestGate } from "../cqrs/guest-gate.ts"
 import {
   createEntitlementGate,
   type EntitlementGateDependencies,
@@ -395,7 +396,10 @@ export async function buildFinanceApp(
   const transferCursor = await createTransferListCursor(COOKIE_SECRET)
   const resources = createTokenApiResources({
     notes,
+    filesOn: true,
     noteListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+    activityCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+    exportByUser: (_c, next) => next(),
     transactionListCursor: cursor,
     transferListCursor: transferCursor,
   })
@@ -403,6 +407,7 @@ export async function buildFinanceApp(
   const commands = new CommandBus()
   commands.use(sessionGate)
   useCommandMiddleware(commands, {
+    guests: createGuestGate({ isGuest: () => Promise.resolve(false) }),
     idempotency: createIdempotencyMiddleware({ store: new MemoryIdempotencyStore({}) }),
     entitlements: createEntitlementGate({
       billingEnabled,

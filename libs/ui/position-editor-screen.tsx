@@ -14,8 +14,8 @@ import { MoneyInput } from "@spy4x/preact-ui/money-input"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { POSITION_COST_MAX } from "@domain/positions"
 import { amountDecimals } from "@domain/money"
-import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
-import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
+import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "./notes-screen.tsx"
+import { FORM_WIDTH } from "./tag-editor-screen.tsx"
 import {
   positionCurrencyOptions,
   type PositionEditorErrors,

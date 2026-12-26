@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX, RefObject } from "preact"
 import { useRef } from "preact/hooks"
+import { canManageBilling } from "@domain/groups"
 import {
   IconBank,
   IconChartPie,
@@ -25,6 +26,7 @@ import {
   ACCOUNT_PATHS,
   CATEGORY_PATHS,
   GOAL_PATHS,
+  GROUP_PATHS,
   type Navigate,
   NOTE_PATHS,
   OVERVIEW_PATHS,
@@ -38,6 +40,7 @@ import { openSearch, searchHotkeys } from "./search-palette.tsx"
 import { entryKeys, ShortcutsList, type ShortcutsProps } from "./shortcuts.tsx"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { useAppText } from "./i18n.ts"
+import { useSelling } from "./selling.ts"
 
 /**
  * The daily destinations, in the order the rail and the phone tab bar show them: Overview,
@@ -191,8 +194,9 @@ export function shortcutsMenuItems(
  * - The middle is the destinations ({@link navItems}).
  * - The bottom is the connection while it is not live, Notifications with its unread count, and the
  *   account menu: the person's name and portrait, which open the profile, then Repeating entries,
- *   Goals, Tags and Notes, Keyboard shortcuts on a device with a fine pointer, then Sign out. The
- *   theme is chosen on the profile only.
+ *   Goals, Tags and Notes, then Billing for the owner of the selected group where the screens may
+ *   sell, then Keyboard shortcuts on a device with a fine pointer, then Sign out. The theme is
+ *   chosen on the profile only.
  *
  * On a phone the tab bar's last slot is "Account": the avatar with the unread count, opening a sheet
  * with "Search", the groups ({@link GroupSheet}), Notifications and the account's choices.
@@ -256,6 +260,9 @@ export function AppFrame(
   },
 ): JSX.Element {
   const t = useAppText()
+  const selected = groupPicker?.groups.find((group) => group.id === groupPicker.selectedId)
+  const selling = useSelling()
+  const billingGroupId = selected && canManageBilling(selected.role) && selling ? selected.id : null
   const name = displayName(user, t.t("Frame.user"))
   // A person known only by the address would read it twice.
   const email = user.email && user.email !== name ? user.email : undefined
@@ -316,6 +323,11 @@ export function AppFrame(
               keyshortcuts: keys.get(NOTE_PATHS.list),
             }]
             : []),
+          ...(billingGroupId === null ? [] : [{
+            label: t.t("GroupEditor.tabBilling"),
+            href: GROUP_PATHS.billing(billingGroupId),
+            dataE2E: "account-billing",
+          }]),
           ...shortcutsMenuItems(shortcuts, t.t("Frame.shortcuts")),
         ],
         signOut: { label: t.t("Frame.signOut"), onClick: onSignOut },

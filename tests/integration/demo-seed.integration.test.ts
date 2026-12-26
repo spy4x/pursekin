@@ -740,12 +740,21 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
       SELECT COUNT(*)::int AS items FROM catalog_items
     `
     expect(items).toBe(SAMPLE_CATALOG_ITEMS.length)
-    // Its tracking link sources (#483); the links are made by an operator's "Copy link".
+    // Its tracking link sources; the links are made by an operator's "Copy link".
     const [{ sources, links }] = await sql<{ sources: number; links: number }[]>`
       SELECT (SELECT COUNT(*)::int FROM catalog_link_sources) AS sources,
         (SELECT COUNT(*)::int FROM catalog_tracking_links) AS links
     `
     expect({ sources, links }).toEqual({ sources: SAMPLE_CATALOG_SOURCES.length, links: 0 })
+    // The sample search counts: queries that found nothing, and picks in every position bucket.
+    const [searches] = await sql<{ empty: number; first: number; last: number }[]>`
+      SELECT COUNT(*) FILTER (WHERE empty > 0)::int AS empty,
+        COUNT(*) FILTER (WHERE picked_1 > 0)::int AS first,
+        COUNT(*) FILTER (WHERE picked_4_plus > 0)::int AS last FROM search_counts
+    `
+    expect(searches.empty).toBeGreaterThan(1)
+    expect(searches.first).toBeGreaterThan(0)
+    expect(searches.last).toBeGreaterThan(0)
     // A few days of recorded exchange rates, so a demo household converts without the network.
     const [{ rates }] = await sql<{ rates: number }[]>`
       SELECT COUNT(*)::int AS rates FROM exchange_rates
@@ -1116,12 +1125,12 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     )
     expect(seedPosts.length).toBeGreaterThan(0)
     await upsertSeedPosts(sql, seedPosts)
-    // A live post moved with "Change URL": its old address is the website's too (#418).
+    // A live post moved with "Change URL": its old address is the website's too.
     await sql`
       UPDATE blog_posts SET slug = slug || '-moved'
       WHERE id = (SELECT id FROM blog_posts WHERE published_at IS NOT NULL ORDER BY id LIMIT 1)
     `
-    // An operator's earlier version of a post, which History brings back (#418).
+    // An operator's earlier version of a post, which History brings back.
     await sql`
       INSERT INTO blog_post_revisions (
         id, post_id, slug, title, description, body_md, language, saved_by_id, saved_by_name
@@ -1129,7 +1138,7 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
       SELECT ${uuidV7()}, id, slug, title, description, body_md, language, ${before}, 'Maya Chen'
       FROM blog_posts ORDER BY id LIMIT 1
     `
-    // A post's draft video and a Short upload in progress (#1130): the website's, not demo data.
+    // A post's draft video and a Short upload in progress: the website's, not demo data.
     await sql`
       INSERT INTO post_videos (id, post_id, kind, file_key, content_type, size)
       SELECT ${uuidV7()}, id, 1, 'blog/videos/' || id || '/v.mp4', 'video/mp4', 1000
@@ -1158,14 +1167,14 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     await drainJobs(sql)
     const keys = await sql<{ objectKey: string }[]>`SELECT object_key FROM note_attachments`
     expect(keys.length).toBeGreaterThan(0)
-    // A profile picture's object is queued too (#228); the seed gives nobody one.
+    // A profile picture's object is queued too; the seed gives nobody one.
     const picture = uuidV7()
     await sql`
       UPDATE users SET picture_id = ${picture}, picture_type = 'image/webp', picture_state = 2
       WHERE id = (SELECT min(id) FROM users)
     `
     keys.push({ objectKey: `pictures/${picture}` })
-    // And its processed width (#464).
+    // And its processed width.
     await sql`
       INSERT INTO images (id, object_key, processed_at) VALUES (${picture}, ${`pictures/${picture}`}, now())
     `
@@ -1644,7 +1653,7 @@ async function outOfOrder(
 }
 
 Deno.test("the seeds' audit rows are never after now and have ids in the order of their times", async () => {
-  // A Friday that passed, and the Tuesday that dated a GitHub link 50 minutes after now (#469).
+  // A Friday that passed, and the Tuesday that dated a GitHub link 50 minutes after now.
   for (const now of [new Date("2026-10-23T12:00:00Z"), new Date("2026-10-27T18:25:59Z")]) {
     await withSchema(async (sql) => {
       await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, now })

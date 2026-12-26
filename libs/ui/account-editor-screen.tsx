@@ -25,9 +25,9 @@ import {
   isValuedKind,
 } from "@domain/accounts"
 import { amountDecimals, COINS, isCoin } from "@domain/money"
-import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
+import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "./notes-screen.tsx"
 import { type AccountRow, BalanceTooLarge, kindName, kindOptions } from "./account-parts.tsx"
-import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
+import { FORM_WIDTH } from "./tag-editor-screen.tsx"
 import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate, ScreenForm } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"

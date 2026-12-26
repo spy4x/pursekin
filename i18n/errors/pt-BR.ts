@@ -172,11 +172,15 @@ export default {
   "Reason.INVITATION_WRONG_ACCOUNT":
     "Este convite é para outro e-mail. Entre com a conta de usuário que usa esse endereço.",
   "Reason.ITEM_NOT_FOUND": "Este item não existe mais.",
+  "Reason.FREE_GROUP_LIMIT_REACHED":
+    "Você já tem todos os grupos que o plano Gratuito permite. Mude um deles para um plano pago ou exclua um para criar outro.",
   "Reason.LAST_GROUP": "Você precisa ter pelo menos um grupo. Crie outro antes.",
   "Reason.LAST_OWNER": "Um grupo precisa de um dono. Passe a posse para outro membro antes.",
   "Reason.LINK_NOT_FOUND": "Este link não existe mais.",
   "Reason.MEMBER_NOT_FOUND": "Esta pessoa não é membro do grupo.",
   "Reason.MFA_REQUIRED": "Primeiro, digite seu código de uso único.",
+  "Reason.VIEW_ONLY":
+    "Você está vendo esta conta de usuário como o titular, então não pode alterá-la.",
   "Reason.HAS_SHARES": "Este canal já tem divulgações, então só dá para arquivá-lo.",
   "Reason.NAME_MISMATCH": "Esse não é o nome do grupo. Digite exatamente como aparece.",
   "Reason.NAME_TAKEN": "Outro canal já usa este nome.",
@@ -206,10 +210,15 @@ export default {
   "Reason.POST_NOT_FOUND": "Este post não existe mais.",
   "Reason.REVISION_NOT_FOUND": "Esta versão anterior não existe mais.",
   "Reason.PROVIDER_ERROR": "O provedor de pagamento não respondeu. Tente de novo.",
+  "Reason.PROVIDER_PROOF_REQUIRED":
+    "Entre de novo com uma das suas formas de entrar e transfira o grupo em poucos minutos.",
   "Reason.AI_UNAVAILABLE":
     "Este servidor não tem provedor de IA, então não consegue ler uma compra.",
   "Reason.AI_OFF":
     "A IA está desativada para a sua família. Um administrador ou o dono pode ativá-la nas configurações da família.",
+  "Reason.AI_BUDGET_SPENT":
+    "Os tokens deste mês para escrever publicações acabaram. Tente novamente mais tarde.",
+  "Reason.AI_FAILED": "O modelo não escreveu a publicação. Tente novamente mais tarde.",
   "Reason.HOUSEHOLD_LIMIT":
     "Sua família já usou as leituras de compras deste mês. Tente de novo no mês que vem.",
   "Reason.SERVER_LIMIT":
@@ -231,7 +240,6 @@ export default {
   "Reason.SLUG_TAKEN": "Este endereço já está em uso. Escolha outro.",
   "Reason.SLUG_UNCHANGED": "Esse já é o endereço.",
   "Reason.SOURCE_NOT_FOUND": "Esta origem não existe mais.",
-  "Reason.SUBSCRIPTION_RENEWS": "Cancele a assinatura do grupo antes de transferi-lo.",
   "Reason.TAG_LIMIT_REACHED": "Este grupo não pode ter mais etiquetas. Exclua uma antes.",
   "Reason.TAG_NAME_TAKEN": "Já existe uma etiqueta com este nome.",
   "Reason.TAG_NOT_FOUND": "Esta etiqueta não existe mais.",
@@ -248,6 +256,7 @@ export default {
     "Os arquivos não estão configurados neste servidor, então não dá para enviar nem baixar nada.",
   "Reason.TRACKING_OFF": "Links de rastreamento precisam do endereço do site.",
   "Reason.UNKNOWN_PLAN": "Este plano não existe.",
+  "Reason.UNKNOWN_PRODUCT": "Este produto não existe.",
   "Reason.UPLOADS_PENDING": "Espere os envios em andamento terminarem.",
   "Reason.UPLOAD_BUDGET": "Você chegou ao limite de envios por hora. Tente de novo mais tarde.",
   "Reason.UPLOAD_NOT_FOUND": "Este envio não existe mais.",

@@ -14,7 +14,6 @@ export default {
   "SiteFooter.openSource": "مفتوح المصدر",
   "SiteFooter.source": "الشيفرة المصدرية",
   "SiteFooter.issue": "أبلغ عن مشكلة",
-  "SiteFooter.apiDocs": "توثيق API",
   "SiteFooter.docs": "التوثيق",
   "SiteFooter.changelog": "سجل التغييرات",
   "SiteFooter.status": "ما يعمل اليوم",

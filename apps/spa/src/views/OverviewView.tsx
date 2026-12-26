@@ -11,10 +11,10 @@ import {
   canRead,
   canRename,
   type CountWidgetResult,
-  GroupRole,
+  type GroupRole,
   groupTimeZone,
 } from "@domain/groups"
-import { freePlanAllowsNothing, needsFirstPlan } from "@domain/billing"
+import { needsFirstPlan } from "@domain/billing"
 import { NOTE_WIDGET_IDS } from "@domain/notes"
 import { MONEY_WIDGET_IDS } from "@domain/transactions"
 import { BUDGET_WIDGET_IDS } from "@domain/budgets"
@@ -37,6 +37,7 @@ import { toasts } from "../state/toasts.ts"
 import { onboardingStore } from "../state/onboarding.ts"
 import { notesOn } from "../modules.ts"
 import { sellingOn } from "../native-app.ts"
+import { asksForFirstPlan } from "./HomeView.tsx"
 import { OnboardingView } from "./OnboardingView.tsx"
 
 /** The page's own keys, `d` and `c`, while the overview is open; `null` on every other page. */
@@ -134,11 +135,16 @@ export function OverviewView(
     return () => household.reset()
   }, [groupId, membership !== undefined])
 
+  // Leaving forgets the answers, so coming back reads every widget again, never the old numbers.
+  useEffect(() => () => overviewStore.reset(), [])
+
   // The owner of a new group under a free plan that allows nothing is told to choose a plan, as the
   // home page tells them on sign-in, and with the same exceptions (`landingPath`).
-  const asksForPlan = membership?.role === GroupRole.OWNER && freePlanAllowsNothing() &&
-    !isGuestSession() &&
-    groupsStore.groups.value.every((group) => group.role === GroupRole.OWNER)
+  const asksForPlan = asksForFirstPlan({
+    role: membership?.role,
+    groups: groupsStore.groups.value,
+    guest: isGuestSession(),
+  })
   useEffect(() => {
     if (asksForPlan) void billingStore.load(groupId)
   }, [asksForPlan, groupId, membership?.changeSequence])

@@ -14,7 +14,6 @@ export default {
   "SiteFooter.openSource": "オープンソース",
   "SiteFooter.source": "ソースコード",
   "SiteFooter.issue": "問題を報告",
-  "SiteFooter.apiDocs": "APIドキュメント",
   "SiteFooter.docs": "ドキュメント",
   "SiteFooter.changelog": "変更履歴",
   "SiteFooter.status": "現在の対応状況",

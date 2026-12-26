@@ -149,7 +149,7 @@ async function addExpense(page: Page, amount: string, accountName: string, memo:
   await page.locator("[data-e2e=transaction-new-empty], [data-e2e=transaction-new]").first()
     .click()
   await page.locator("select[data-e2e=transaction-account]").selectOption({
-    label: `${accountName} · EUR`,
+    label: `\u2068${accountName}\u2069 · \u2068EUR\u2069`,
   })
   await page.locator("select[data-e2e=transaction-category]").selectOption({ label: "Groceries" })
   await page.locator("[data-e2e=transaction-memo]").fill(memo)
@@ -263,7 +263,7 @@ test.describe("transactions offline", () => {
       await expect(account).toHaveValue("")
       await expect(account.locator("option:checked")).toHaveText("Choose an account")
       await account.selectOption({
-        label: "Wallet · EUR",
+        label: "\u2068Wallet\u2069 · \u2068EUR\u2069",
       })
       await partnerPage.locator("[data-e2e=transaction-save]").click()
       await gotoApp(partnerPage, "/transactions", stall)

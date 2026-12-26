@@ -9,14 +9,17 @@ can also sign up with their own address, and where the admin panel runs, its pub
 is the one shared account, which the API limits ("Visitors try the admin panel too" below).
 
 It is off unless `DEMO_MODE=true`, and never on in Pursekin's production, whose server holds real
-people's financial data. Pursekin's demo is a deployment of its own at demo.pursekin.com, below.
+people's financial data. As a second guard, the worker refuses to wipe a database that has accounts
+and none of the demo's fake people (a password on an `example.com` address other than
+`admin@example.com`), and logs the refusal every minute; a demo starts on an empty database.
+Pursekin's demo is a deployment of its own at demo.pursekin.com, below.
 
 ## Pursekin's demo
 
-demo.pursekin.com is a second Compose project, `pursekin-demo`, on the same server as production. Its
-env file is `infra/envs/.env.demo.age`. It is deployed by hand right after production, with `deno
-task deploy infra/envs/.env.demo`, so the demo runs the code production runs. The worker wipes and seeds
-it every night.
+demo.pursekin.com is a second Compose project, `pursekin-demo`, on the same server as production.
+Its env file is `infra/envs/.env.demo.age`. It is deployed by hand right after production, with
+`deno task deploy infra/envs/.env.demo`, so the demo runs the code production runs. The worker wipes
+and seeds it every night.
 
 Why it is safe next to production:
 
@@ -60,7 +63,7 @@ start. Sign-in and sign-up links stay on the production app.
 | Get-started checklist | `apps/spa/src/views/OnboardingView.tsx` | The Notes page's "Get started" checklist starts with "Invite someone to your group" already done, because every sample group already has members. |
 | Sign-in and sign-up pages | `libs/ui/auth-screen.tsx` (`DEMO_NOTE`, `DEMO_GUEST_NOTE`), `apps/spa/src/state/demo.ts` | One line above the form: the demo is public sample data, wiped every night, so nothing real goes in, and every new account, guest or not, starts with sample households; its admin panel is public too, so other visitors can see your email address and IP address until the nightly reset. A guest's banner gives the wipe's time in the visitor's own time zone. The SPA reads `demo` from its `/config.json` (`SPA_DEMO` in `apps/spa/public-env.allow`, which compose sets from `DEMO_MODE`). |
 | Wipe | `apps/worker/demo/wipe.ts` | Empties every table except `KEPT_TABLES` (the migration history, the backup status, the blog's posts, their videos and where they were shared, the contact links, the newsletter's subscribers, unsubscribes and send log, the queue of file deletions, the exchange-rate history and the calls made to a paid rate source this month) in one transaction: what is real survives, the rest goes. It first queues every attached file's object and every profile picture, which the worker's nightly clean-up then deletes from the file store. Ids are not restarted, so nothing cached under an old id describes a new row. |
-| Nightly reset | `apps/worker/demo/reset.ts`, `run.ts`, started in `apps/worker/+main.ts` | Checks every minute. When the date in `America/Los_Angeles` changes, it wipes, seeds the population and schedules the nightly cleanup again. After a deploy it seeds at once only when the day's population is missing, the public administrator (`demo-admin@example.com`) is missing or no longer an administrator, an operator account other than the public and the private administrator exists, or `DEMO_ADMIN_PASSWORD` is set and the private administrator is missing. A visitor cannot make it fail by taking a seeded address between the wipe and the seed: every way to claim an address (a password sign-up, a sign-in code, an address change, Google or GitHub) waits for a code mailed there, or for the provider to vouch for it, and `example.com` takes no mail. A failed reset is tried again a minute later; a worker that restarts in between keeps the half-seeded demo until the next midnight. |
+| Nightly reset | `apps/worker/demo/reset.ts`, `run.ts`, started in `apps/worker/+main.ts` | Checks every minute. When the date in `America/Los_Angeles` changes, it wipes, seeds the population, gives the welcome post its video and Short (when files are on) and schedules the nightly cleanup again. After a deploy it seeds at once only when the day's population is missing, the public administrator (`demo-admin@example.com`) is missing or no longer an administrator, an operator account other than the public and the private administrator exists, or `DEMO_ADMIN_PASSWORD` is set and the private administrator is missing. A visitor cannot make it fail by taking a seeded address between the wipe and the seed: every way to claim an address (a password sign-up, a sign-in code, an address change, Google or GitHub) waits for a code mailed there, or for the provider to vouch for it, and `example.com` takes no mail. It refuses to wipe a database that has accounts and no fake person (`mayWipeForDemo`). A failed reset is tried again a minute later; a worker that restarts in between keeps the half-seeded demo until the next midnight. |
 
 **A product without notes.** With `NOTES=false` ([Start a product](start-a-product.md#settings)),
 the population and the sample groups get no notes, tags or attachments: no group's notes, nobody's
@@ -72,9 +75,11 @@ since its sample tags label its sample notes.
 **Why a job, not sign-up itself.** Every sign-up (password, Google, GitHub, a guest) already
 queues the starter-data job in its own transaction, and the worker runs it within a second. While
 the demo is on, that job writes the sample groups before the welcome note. A slow or failing
-write never delays or fails a sign-up, and a failed job is retried. An account that is in any
-group besides its first one has its sample groups already and gets nothing more, so a retry or
-a second sign-in adds nothing. The population's fake people get none.
+write never fails a sign-up, and a failed job is retried. In the demo, a guest's start waits up to
+3 seconds for this job, so `/try` opens on a sample group, not on an empty first group; a slower
+job still lands later. Sign-up and guest start outside the demo never wait for it. An account
+that is in any group besides its first one has its sample groups already and gets nothing more,
+so a retry or a second sign-in adds nothing. The population's fake people get none.
 
 **Visitors try the admin panel too.** Every reset creates a public administrator,
 `demo-admin@example.com` with the password `try-the-admin-panel` (`PUBLIC_DEMO_ADMIN` in
@@ -142,11 +147,12 @@ adds no table, so the wipe and the seed are unchanged.
 
 In development, `deno task db:seed` adds `admin@example.com`, an administrator, so the admin app
 can be tried locally, with what an operator did over the weeks (blocks, a reset mail, a refund,
-time given, Pro given free to a group whose plan ended, exports) and a finished backup, so the System page shows a healthy server. The
-development billing provider answers a customer's last payment from the seeded subscription
-(`libs/server/billing/fake-payments.ts`): nothing for a trial, every seat's price at the start of
-the period, and refunded once the operator's refund is on record. The public demo gets
-neither: it has no operator history, and its server's own backup service records the backups.
+time given, Pro given free to a group whose plan ended, exports) and a finished backup, so the
+System page shows a healthy server. The development billing provider answers a customer's last
+payment from the seeded subscription (`libs/server/billing/fake-payments.ts`): nothing for a trial,
+every seat's price at the start of the period, and refunded once the operator's refund is on record.
+The public demo gets neither: it has no operator history, and its server's own backup service
+records the backups.
 
 ## When the database changes
 
@@ -158,6 +164,8 @@ updates the demo in the same PR:
   no guests, because every visitor who presses "Try it now" makes one). A table that must
   survive the night goes into `KEPT_TABLES`, with the reason, and references no table the wipe
   empties: `TRUNCATE ... CASCADE` would empty it too.
+- **Search counts** (`search_counts`, [Search insights](search-insights.md)) are wiped like the
+  rest and seeded with sample queries over the last days (`apps/worker/demo/search-counts.ts`).
 - **The blog survives the wipe.** `blog_posts` is in `KEPT_TABLES`, because the posts on the
   product's website (seedsaas.com for the template) are real, not demo data. So is
   `blog_slug_redirects`, a moved post's old addresses (#418), which references only `blog_posts`

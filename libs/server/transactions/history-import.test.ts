@@ -509,3 +509,41 @@ Deno.test("history plan: a new account takes the currency of the first row namin
   expect(plan.accounts[0].currency).toBe(`USD`)
   expect(plan.rows[1].problem).toBe(`The account is in USD, the row in EUR`)
 })
+
+Deno.test("history plan: a Firefly III loan payment and payout are transfers, and the loan is created once as a liability", async () => {
+  const loanRow = { currency_code: `EUR`, date: `2024-03-05T00:00:00+01:00` }
+  const values = await valuesOf(fireflyCsv([
+    {
+      ...loanRow,
+      type: `Withdrawal`,
+      amount: `'-250.00`,
+      description: `Loan payment`,
+      source_name: `Checking`,
+      source_type: `Asset account`,
+      destination_name: `Car loan`,
+      destination_type: `Loan`,
+    },
+    {
+      ...loanRow,
+      type: `Deposit`,
+      amount: `5000.00`,
+      description: `Loan payout`,
+      source_name: `Car loan`,
+      source_type: `Loan`,
+      destination_name: `Checking`,
+      destination_type: `Asset account`,
+    },
+  ]))
+  expect(
+    values.map((
+      { kind, account, to, amount, category },
+    ) => [kind, account.name, to?.name, amount, category]),
+  ).toEqual([
+    [`transfer`, `Checking`, `Car loan`, 25000, null],
+    [`transfer`, `Car loan`, `Checking`, 500000, null],
+  ])
+  expect(planHistory(values, [], []).accounts.map(({ name, kind }) => [name, kind])).toEqual([
+    [`Checking`, AccountKind.BANK],
+    [`Car loan`, AccountKind.LIABILITY],
+  ])
+})

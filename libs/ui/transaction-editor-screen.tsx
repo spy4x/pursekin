@@ -28,8 +28,8 @@ import {
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
 } from "@domain/transactions"
-import { ListEmpty, NoGroup, type NotesGroup } from "./notes-screen.tsx"
-import { FORM_WIDTH, useWaited } from "./tag-editor-screen.tsx"
+import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "./notes-screen.tsx"
+import { FORM_WIDTH } from "./tag-editor-screen.tsx"
 import {
   categoryLabel,
   EntryAmount,

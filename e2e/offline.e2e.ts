@@ -78,12 +78,13 @@ async function reloadOffline(context: BrowserContext, page: Page): Promise<void>
 }
 
 /**
- * Saves the open note with no network and waits until the change is in the queue. A save still on
- * its way when the network returns is sent as an online one, and a refusal then shows in the
- * editor, never as a conflict of the queue.
+ * Saves the open note offline and waits until the save is over (the editor is back on the list) and
+ * its change is queued. A save still on its way when the network returns is sent as an online one,
+ * and a refusal then shows in the editor, never as a conflict.
  */
 async function saveOffline(page: Page): Promise<void> {
   await page.locator("[data-e2e=note-save]").click()
+  await expect(page).toHaveURL("/notes")
   await expect(page.locator(WAITING)).toHaveText("Offline, 1 change waiting")
 }
 
@@ -276,9 +277,8 @@ test.describe("offline notes", () => {
       for (const [page, title] of [[a, "Edited on A"], [b, "Edited on B"]] as const) {
         await page.getByRole("link", { name: "Shared note" }).click()
         await page.locator("[data-e2e=note-title]").fill(title)
-        await page.locator("[data-e2e=note-save]").click()
+        await saveOffline(page)
         await expect(page.locator("[data-e2e=note-item-title]")).toHaveText([title])
-        await expect(page.locator(WAITING)).toBeVisible()
       }
 
       // Device A reconnects first: its edit reaches the server.

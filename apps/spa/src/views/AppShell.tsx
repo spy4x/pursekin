@@ -4,7 +4,7 @@ import { useSignal } from "@preact/signals"
 import { matchRoute, useLocation, useRouter, useSearch } from "wouter-preact"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, canViewActivity, groupTimeZone } from "@domain/groups"
+import { canManageBilling, canMutateNotes, canViewActivity, groupTimeZone } from "@domain/groups"
 import { UserMFAStatus } from "@domain/identity"
 import { ImportStatus } from "@domain/imports"
 import {
@@ -27,8 +27,11 @@ import { NewNoteDialog } from "@ui/new-note-dialog.tsx"
 import { emailStore } from "../state/email.ts"
 import { signOut } from "../state/auth.ts"
 import { groupsStore } from "../state/groups.ts"
+import { sellingOn } from "../native-app.ts"
 import { importsStore } from "../state/imports.ts"
-import { notesStore } from "../state/notes.ts"
+import { leaveGuard } from "../state/leave.ts"
+import { guardNavigate } from "@platform/leave.ts"
+import { notesOnDeviceVersion, notesStore, readNotesOnDevice } from "../state/notes.ts"
 import { notificationsStore } from "../state/notifications.ts"
 import { createNoteSearch } from "../state/search.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -49,7 +52,6 @@ import type { SessionUser } from "../state/session.ts"
 import {
   callQuery,
   canCall,
-  currentLayer,
   filesOn,
   notesOn,
   type UnsentWait,
@@ -130,7 +132,8 @@ const searchNotes = createNoteSearch({
   groupIds: () => groupsStore.groups.value.map((group) => group.id),
   selectedGroupId: () => selectionStore.groupId.value,
   loadedNotes: (groupId) => notesStore.groupId.value === groupId ? notesStore.notes.value : null,
-  deviceNotes: async (groupId) => await currentLayer()?.cache.readNotes(groupId) ?? [],
+  deviceNotes: readNotesOnDevice,
+  deviceVersion: notesOnDeviceVersion,
 })
 
 /**
@@ -292,8 +295,11 @@ export function AppShell(
         : withNext(TRANSACTION_PATHS.new, `${location}${search ? `?${search}` : ""}`),
     )
   const activityGroupId = current && canViewActivity(current.role) ? current.id : null
+  const billingGroupId = current && canManageBilling(current.role) && sellingOn()
+    ? current.id
+    : null
   const rows = spaShortcutRows({
-    navigate,
+    navigate: guardNavigate(leaveGuard, navigate),
     openShortcuts: () => shortcutsOpen.value = true,
     openNewNote: newNoteStore.show,
     openNewTransaction: current && canMutateNotes(current.role) ? newTransaction : null,
@@ -306,11 +312,13 @@ export function AppShell(
     notes,
   })
   useShortcuts(rows, singleKeys.on.value)
-  const switchGroup = (groupId: string) => {
-    void selectionStore.select(groupId)
-    // An open note belongs to the group just left.
-    if (location.startsWith(`${NOTE_PATHS.list}/`)) navigate(NOTE_PATHS.list)
-  }
+  // Asks before `select`, which empties the note editor's draft.
+  const switchGroup = (groupId: string) =>
+    leaveGuard.navigate(() => {
+      void selectionStore.select(groupId)
+      // An open note belongs to the group just left.
+      if (location.startsWith(`${NOTE_PATHS.list}/`)) navigate(NOTE_PATHS.list)
+    })
   useEffect(() => paletteData.watch(), [])
   const canWriteCurrent = current ? canMutateNotes(current.role) : false
   const today = todayInTz(groupTimeZone(current ?? {}))
@@ -326,6 +334,7 @@ export function AppShell(
     runChoice(choice, {
       // The quick entry keeps the way back to the page it was opened on.
       navigate: (href) => href === TRANSACTION_PATHS.new ? newTransaction() : navigate(href),
+      leave: leaveGuard.navigate,
       currentGroupId: selectionStore.groupId.value,
       selectGroup: (groupId) => selectionStore.select(groupId),
       switchGroup,
@@ -388,6 +397,7 @@ export function AppShell(
     theme: themeStore.preference.value,
     shortcuts: rows,
     activityGroupId,
+    billingGroupId,
     canInstall: install.mode.value === "prompt",
     slashKey: singleKeys.on.value,
     guest,

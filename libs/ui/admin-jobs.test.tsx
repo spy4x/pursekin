@@ -220,6 +220,13 @@ function jobPage(overrides: Partial<AdminJobScreenProps> = {}) {
 }
 
 describe("admin jobs list", () => {
+  it("leaves announcing the run count to its own line, not to the table as well", async () => {
+    await mount(jobsPage({}).node)
+    const runs = document.querySelector("[data-e2e=admin-jobs-list]")!
+    expect(runs.querySelector("table") !== null).toBe(true)
+    expect(runs.querySelector("[data-e2e=data-table-status]") === null).toBe(true)
+  })
+
   it("searches by the typed words on page 1, keeping the state chip", async () => {
     const filter = { query: "", state: "failed" as const, page: 4 }
     const { node, events } = jobsPage({ filter })

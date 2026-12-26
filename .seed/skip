@@ -125,3 +125,15 @@ e2e/mpa/built-with.mpa.ts
 e2e/mpa/get-app.mpa.ts
 libs/server/db/migrations/2027_01_09_0001_blog_comments.sql
 libs/server/db/migrations/2027_01_10_0001_push_messages.sql
+AGENTS.md
+apps/mpa/islands/search-the-site.test.tsx
+apps/mpa/screenshots/blog-og-card.ts
+apps/mpa/post-links.test.ts
+e2e/mpa/og-card.mpa.ts
+apps/worker/demo/videos.ts
+libs/server/blog/seed-posts/videos/
+tests/integration/demo-videos.integration.test.ts
+infra/scripts/merge-seed.sh
+infra/scripts/merge-seed.test.sh
+infra/scripts/seed-push-checks.sh
+infra/scripts/seed-push-checks.test.sh

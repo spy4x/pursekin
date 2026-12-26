@@ -22,7 +22,7 @@ Each collector is optional and runs only when its settings are there
 | --------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Web       | `UMAMI_API_URL`, `UMAMI_API_TOKEN` and `MPA_UMAMI_WEBSITE_ID`             | Visitors, visits, views, bounces and the goal for the period, 7 and 28 days; top pages, referrers, entry and exit pages and events |
 | Product   | The `DB_*` values, or `SIGNALS_DATABASE_URL`                              | Sign-ups, sign-ins, subscriptions created and canceled, payments succeeded and failed, failed jobs, and the new rows of `SIGNALS_MAIN_TABLE` |
-| Ops       | Not built yet                                                             | Its slot is in the bundle (`ops`) and in `libs/server/signals/run.ts`                              |
+| Ops       | Any [operations source](settings.md#self-improving-review) | Error logs, slow requests, failed pipelines, firing alerts, unresolved issues and failing checks |
 
 - **Web.** The same Umami values as the admin app's Stats page ([analytics](analytics.md)).
   `SIGNALS_GOAL_EVENT` names the event that counts as the goal, such as `signup-click`.
@@ -30,9 +30,34 @@ Each collector is optional and runs only when its settings are there
   database lacks is left out. For a separate database user, give it `SELECT` on `users`,
   `auth_audits`, `billing_events`, `outbox_events` and your main table, and pass its address as
   `SIGNALS_DATABASE_URL`. `SIGNALS_MAIN_TABLE` must name a table with a `created_at` column, or it
-  is skipped and listed under `failed`.
+  is skipped and listed under `failed`. A table in another schema is written `schema.table`, and
+  the user also needs `USAGE` on that schema.
 
-Every count comes with the same count for the period before, so a change shows.
+### Operations
+
+Set only the sources you want. A partial setup or a refused read names the source under
+`failed`. The others still run. Use read-only credentials in the collection step alone.
+
+- **VictoriaLogs** counts log lines containing the word error or fatal, ignoring case, and JSON
+  lines whose `level` is one of them. Copies of one line stored at the same nanosecond count once.
+  A JSON line with another `level`, such as `info` or `warn`, does not count, and one with a `msg`
+  is grouped by it. A plain-text line that starts with a time and then a lower level, such as
+  `INFO`, `LOG` or `WARNING`, does not count either. Other plain-text lines are grouped without
+  their colours, time and process number. At most 10,000 rows are read per period, and each
+  plain-text line with its own time is one row, so on a very noisy period the total and the order
+  can be too low or wrong. `signals.json` keeps the ten most frequent messages after scrubbing and
+  grouping.
+  Messages over 4,096 characters or containing a source URL or token count under `[omitted]`. Use
+  a feed without customer content. The scrubber cannot recognize arbitrary names or private text.
+- **VictoriaMetrics** estimates requests over one second from the difference between the
+  `+Inf` and `1` buckets of `http_server_request_duration_seconds_bucket`.
+- **Woodpecker** counts distinct failed or errored runs created on the default branch, excluding
+  pull requests. Only the most recent page is available, so either period may undercount.
+
+These three compare the requested period with the one before. The rest are snapshots.
+**vmalert** counts firing alerts. **GlitchTip** counts distinct unresolved issues on the first
+page. **Gatus** counts endpoints whose latest check failed. Use a Gatus instance dedicated to
+the product. VictoriaLogs, VictoriaMetrics and vmalert filter by `PROJECT`.
 
 ## The bundle
 
@@ -103,7 +128,7 @@ only the product's checkout (`./**`), so files elsewhere on the machine, such as
 stay out of its reach:
 
 ```
-Read(./**),Grep(./**),Glob(./**),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gitleaks stdin --redact),Bash(gh issue create:*),Bash(gh issue comment:*)
+Read(./**),Grep(./**),Glob(./**),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gitleaks stdin --redact),Bash(gh issue create:*),Bash(gh issue comment:*),Bash(deno task signals:notify:*)
 ```
 
 And these are refused even so:
@@ -158,21 +183,26 @@ steps:
     environment:
       GH_TOKEN: { from_secret: gh_issues_token }
       ANTHROPIC_API_KEY: { from_secret: anthropic_api_key }
+      SIGNALS_NOTIFY: { from_secret: signals_notify }
+      ALERT_NTFY_URL: { from_secret: alert_ntfy_url }
+      ALERT_NTFY_TOPIC: { from_secret: alert_ntfy_topic }
+      ALERT_NTFY_TOKEN: { from_secret: alert_ntfy_token }
     commands:
       - >-
         claude -p "The bundle is in .signals/today/. $(cat infra/agents/self-improve.md)"
-        --allowedTools "Read(./**),Grep(./**),Glob(./**),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gitleaks stdin --redact),Bash(gh issue create:*),Bash(gh issue comment:*)"
+        --allowedTools "Read(./**),Grep(./**),Glob(./**),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gitleaks stdin --redact),Bash(gh issue create:*),Bash(gh issue comment:*),Bash(deno task signals:notify:*)"
         --disallowedTools "Read(**/.env),Read(**/.env.*),Read(//**/.env),Read(//**/.env.*),Bash(* --body-file*),Bash(* -F*),Bash(* --recover*),Edit,Write,NotebookEdit"
 ```
 
 No public image has everything the `review` step needs, so `registry.example.com/agent-tools`
-stands for your own: an image with `claude`, `gh` and `gitleaks` installed at pinned versions.
+stands for your own: an image with `claude`, `gh`, `gitleaks` and `deno` (for `signals:notify`)
+installed at pinned versions.
 
 **Any agent harness**, from a checkout whose `infra/envs/.env.signals` holds the production read
 settings:
 
 ```sh
-ALLOW='Read(./**),Grep(./**),Glob(./**),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gitleaks stdin --redact),Bash(gh issue create:*),Bash(gh issue comment:*)'
+ALLOW='Read(./**),Grep(./**),Glob(./**),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gitleaks stdin --redact),Bash(gh issue create:*),Bash(gh issue comment:*),Bash(deno task signals:notify:*)'
 DENY='Read(**/.env),Read(**/.env.*),Read(//**/.env),Read(//**/.env.*),Bash(* --body-file*),Bash(* -F*),Bash(* --recover*),Edit,Write,NotebookEdit'
 deno task signals && claude -p "$(cat infra/agents/self-improve.md)" \
   --allowedTools "$ALLOW" --disallowedTools "$DENY"

@@ -28,7 +28,7 @@ import {
   placeCategories,
   type PlacedCategory,
 } from "./category-parts.tsx"
-import { useWaited } from "./tag-editor-screen.tsx"
+import { useWaited } from "./notes-screen.tsx"
 import { CATEGORY_PATHS, type Navigate } from "./progressive.tsx"
 import { useAppText } from "./i18n.ts"
 import { type Message, messageText } from "./message.ts"

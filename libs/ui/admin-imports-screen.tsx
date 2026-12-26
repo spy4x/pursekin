@@ -251,6 +251,8 @@ export function AdminImportsScreen(props: AdminImportsScreenProps): JSX.Element 
             </p>
             <div data-e2e="admin-imports-list">
               <DataTable
+                // The count line above says it already.
+                announce={false}
                 mode="server"
                 class={TABLE_CLASS}
                 columns={columns(t, navigate)}

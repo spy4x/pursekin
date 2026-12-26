@@ -1,4 +1,5 @@
 import {
+  GuestReminderKind,
   PictureCancelCommand,
   PictureConfirmCommand,
   PictureRemoveCommand,
@@ -30,9 +31,10 @@ import {
 } from "../features/attachments/attachments.ts"
 import { attachmentDependencies } from "./attachment-dependencies.ts"
 import { queryBus } from "@api/services/queryBus.ts"
-import { subscribe } from "@api/services/eventBus.ts"
-import { sql } from "@api/services/db.ts"
-import { log } from "@api/services/log.ts"
+import { eventBus, subscribe } from "@api/services/eventBus.ts"
+import { db, sql } from "@api/services/db.ts"
+import { createGuestGate } from "@api/cqrs/guest-gate.ts"
+import { log, logger } from "@api/services/log.ts"
 import { config } from "@api/services/config.ts"
 import { createIdempotencyMiddleware, PostgresIdempotencyStore } from "@spy4x/server/idempotency"
 import { entitlementGate } from "@api/cqrs/entitlements.ts"
@@ -93,52 +95,114 @@ import {
   createMyInvitationsHandler,
 } from "../features/groups/invitations.ts"
 import { invitationDependencies } from "./invitation-dependencies.ts"
-import { userProfileUpdateHandler } from "@api/cqrs/command-handlers/user-profile-update.ts"
 import { userProfileGetHandler } from "@api/cqrs/query-handlers/user-profile-get.ts"
-import { pushRegisterHandler } from "@api/cqrs/command-handlers/push-register.ts"
-import { pushRemoveHandler } from "@api/cqrs/command-handlers/push-remove.ts"
-import { pushListHandler } from "@api/cqrs/query-handlers/push-list.ts"
-import { onboardingGetHandler } from "@api/cqrs/query-handlers/onboarding-get.ts"
-import { onboardingMarkHandler } from "@api/cqrs/command-handlers/onboarding-mark.ts"
-import { preferencesGetHandler } from "@api/cqrs/query-handlers/preferences-get.ts"
-import { preferencesSaveHandler } from "@api/cqrs/command-handlers/preferences-save.ts"
-import { preferencesDeviceHandler } from "@api/cqrs/command-handlers/preferences-device.ts"
-import { weeklyDigestGetHandler } from "@api/cqrs/query-handlers/weekly-digest-get.ts"
-import { weeklyDigestSaveHandler } from "@api/cqrs/command-handlers/weekly-digest-save.ts"
-import { groupCreateHandler } from "@api/cqrs/command-handlers/group-create.ts"
-import { groupExportHandler, groupImportHandler } from "@api/cqrs/command-handlers/group-files.ts"
-import { groupImportCheckHandler } from "@api/cqrs/query-handlers/group-import-check.ts"
-import { groupGetHandler } from "@api/cqrs/query-handlers/group-get.ts"
-import { groupListHandler } from "@api/cqrs/query-handlers/group-list.ts"
-import { groupSelectHandler } from "@api/cqrs/command-handlers/group-select.ts"
-import { groupRenameHandler } from "@api/cqrs/command-handlers/group-rename.ts"
-import { groupUpdateDetailsHandler } from "@api/cqrs/command-handlers/group-update-details.ts"
-import { groupDeleteHandler } from "@api/cqrs/command-handlers/group-delete.ts"
-import { groupRestoreHandler } from "@api/cqrs/command-handlers/group-restore.ts"
-import { groupDeletedListHandler } from "@api/cqrs/query-handlers/group-deleted-list.ts"
-import { groupSelectedHandler } from "@api/cqrs/query-handlers/group-selected.ts"
-import { groupChangesHandler } from "@api/cqrs/query-handlers/group-changes.ts"
-import { groupMembersHandler } from "@api/cqrs/query-handlers/group-members.ts"
+import { createUserProfileUpdateHandler } from "../features/profile/handlers.ts"
+import {
+  createPushListHandler,
+  createPushRegisterHandler,
+  createPushRemoveHandler,
+} from "../features/push/handlers.ts"
+import {
+  createOnboardingGetHandler,
+  createOnboardingMarkHandler,
+} from "../features/onboarding/handlers.ts"
+import {
+  createPreferencesDeviceHandler,
+  createPreferencesGetHandler,
+  createPreferencesSaveHandler,
+} from "../features/preferences/handlers.ts"
+import {
+  createWeeklyDigestGetHandler,
+  createWeeklyDigestSaveHandler,
+} from "../features/weekly-digest/handlers.ts"
+import {
+  createGroupChangesHandler,
+  createGroupCreateHandler,
+  createGroupDeletedListHandler,
+  createGroupDeleteHandler,
+  createGroupGetHandler,
+  createGroupLeaveHandler,
+  createGroupListHandler,
+  createGroupMemberRemoveHandler,
+  createGroupMemberRoleHandler,
+  createGroupMembersHandler,
+  createGroupMoveAllHandler,
+  createGroupRenameHandler,
+  createGroupRestoreHandler,
+  createGroupSelectedHandler,
+  createGroupSelectHandler,
+  createGroupUpdateDetailsHandler,
+} from "../features/groups/handlers.ts"
+import {
+  createGroupExportHandler,
+  createGroupImportCheckHandler,
+  createGroupImportHandler,
+} from "../features/groups/files.ts"
+import { createGroupActivityHandler } from "../features/groups/activity.ts"
+import { wireGroupTransferHandler } from "./command-handlers/group-transfer-wiring.ts"
+import { groupFileDependencies } from "./group-file-dependencies.ts"
+import { freeGroupCap, groupPlanOf } from "./free-group-cap.ts"
+import { signIn } from "@api/services/auth.ts"
+import { getWebPush } from "@api/services/webPush.ts"
+import {
+  createNotificationListHandler,
+  createNotificationMarkAllReadHandler,
+  createNotificationMarkReadHandler,
+  createNotificationUnreadCountHandler,
+} from "../features/notifications/handlers.ts"
+import {
+  createImportCancelHandler,
+  createImportCheckHandler,
+  createImportCommitHandler,
+  createImportCreateHandler,
+  createImportGetHandler,
+  createImportListHandler,
+  createImportOptionsHandler,
+  createImportUndoHandler,
+} from "../features/imports/handlers.ts"
+import { importDependencies } from "./import-dependencies.ts"
+import {
+  createTagCreateHandler,
+  createTagDeleteHandler,
+  createTagGetHandler,
+  createTagListHandler,
+  createTagUpdateHandler,
+} from "../features/tags/handlers.ts"
+import { tagDependencies } from "./tag-dependencies.ts"
+import {
+  createNoteCreateHandler,
+  createNoteDeleteHandler,
+  createNoteGetHandler,
+  createNoteListHandler,
+  createNoteLocateHandler,
+  createNoteMoveHandler,
+  createNoteRestoreHandler,
+  createNoteSearchHandler,
+  createNoteUpdateHandler,
+} from "../features/notes/handlers.ts"
+import { createNoteSearchLimit } from "../features/notes/search-rate-limit.ts"
+import { createRedisRateLimitStore } from "@spy4x/server/kv"
+import { kv } from "@api/services/cache.ts"
+import {
+  createNoteAddedWidgetHandler,
+  createNoteSeriesWidgetHandler,
+  createNoteTotalWidgetHandler,
+} from "../features/notes/widgets.ts"
+import { noteDependencies, noteWidgetDependencies } from "./note-dependencies.ts"
+import {
+  createBillingCheckoutHandler,
+  createBillingGetHandler,
+  createBillingPortalHandler,
+  createBillingPurchaseHandler,
+  createBillingTrialHandler,
+} from "../features/billing/handlers.ts"
+import { billingDependencies } from "./billing-dependencies.ts"
 import {
   NotificationListQuery,
   NotificationMarkAllReadCommand,
   NotificationMarkReadCommand,
   NotificationUnreadCountQuery,
 } from "@domain/notifications"
-import {
-  notificationListHandler,
-  notificationUnreadCountHandler,
-} from "@api/cqrs/query-handlers/notifications.ts"
-import {
-  notificationMarkAllReadHandler,
-  notificationMarkReadHandler,
-} from "@api/cqrs/command-handlers/notifications.ts"
-import { groupActivityHandler } from "@api/cqrs/query-handlers/group-activity.ts"
-import { groupMemberRoleHandler } from "@api/cqrs/command-handlers/group-member-role.ts"
-import { groupMemberRemoveHandler } from "@api/cqrs/command-handlers/group-member-remove.ts"
-import { groupLeaveHandler } from "@api/cqrs/command-handlers/group-leave.ts"
-import { groupMoveAllHandler } from "@api/cqrs/command-handlers/group-move-all.ts"
-import { groupTransferHandler } from "@api/cqrs/command-handlers/group-transfer.ts"
 import {
   NoteAddedWidgetQuery,
   NoteCreateCommand,
@@ -173,19 +237,20 @@ import {
   AccountUpdateCommand,
   AccountWidgetQuery,
 } from "@domain/accounts"
-import { accountCreateHandler } from "@api/cqrs/command-handlers/account-create.ts"
-import { accountUpdateHandler } from "@api/cqrs/command-handlers/account-update.ts"
-import { accountArchiveHandler } from "@api/cqrs/command-handlers/account-archive.ts"
-import { accountSetDefaultHandler } from "@api/cqrs/command-handlers/account-set-default.ts"
-import { accountSetValueHandler } from "@api/cqrs/command-handlers/account-set-value.ts"
-import { accountDeleteHandler } from "@api/cqrs/command-handlers/account-delete.ts"
-import { accountRestoreHandler } from "@api/cqrs/command-handlers/account-restore.ts"
-import { accountListHandler } from "@api/cqrs/query-handlers/account-list.ts"
-import { accountGetHandler } from "@api/cqrs/query-handlers/account-get.ts"
 import {
-  accountTotalHandler,
-  accountWidgetHandler,
-} from "@api/cqrs/query-handlers/account-total.ts"
+  createAccountArchiveHandler,
+  createAccountCreateHandler,
+  createAccountDeleteHandler,
+  createAccountGetHandler,
+  createAccountListHandler,
+  createAccountRestoreHandler,
+  createAccountSetDefaultHandler,
+  createAccountSetValueHandler,
+  createAccountTotalHandler,
+  createAccountUpdateHandler,
+  createAccountWidgetHandler,
+} from "../features/accounts/handlers.ts"
+import { accountDependencies, accountTotalDependencies } from "./account-dependencies.ts"
 import {
   CategoryArchiveCommand,
   CategoryCreateCommand,
@@ -193,11 +258,14 @@ import {
   CategoryListQuery,
   CategoryUpdateCommand,
 } from "@domain/categories"
-import { categoryCreateHandler } from "@api/cqrs/command-handlers/category-create.ts"
-import { categoryUpdateHandler } from "@api/cqrs/command-handlers/category-update.ts"
-import { categoryArchiveHandler } from "@api/cqrs/command-handlers/category-archive.ts"
-import { categoryListHandler } from "@api/cqrs/query-handlers/category-list.ts"
-import { categoryGetHandler } from "@api/cqrs/query-handlers/category-get.ts"
+import {
+  createCategoryArchiveHandler,
+  createCategoryCreateHandler,
+  createCategoryGetHandler,
+  createCategoryListHandler,
+  createCategoryUpdateHandler,
+} from "../features/categories/handlers.ts"
+import { categoryDependencies } from "./category-dependencies.ts"
 import {
   TransactionCategoryWidgetQuery,
   TransactionCreateCommand,
@@ -212,20 +280,25 @@ import {
   TransactionUpdateCommand,
   TransactionWidgetQuery,
 } from "@domain/transactions"
-import { transactionCreateHandler } from "@api/cqrs/command-handlers/transaction-create.ts"
-import { transactionUpdateHandler } from "@api/cqrs/command-handlers/transaction-update.ts"
-import { transactionDeleteHandler } from "@api/cqrs/command-handlers/transaction-delete.ts"
-import { transactionRestoreHandler } from "@api/cqrs/command-handlers/transaction-restore.ts"
-import { transactionGetHandler } from "@api/cqrs/query-handlers/transaction-get.ts"
-import { transactionListHandler } from "@api/cqrs/query-handlers/transaction-list.ts"
 import {
-  transactionCategoryWidgetHandler,
-  transactionLedgerHandler,
-  transactionMonthWidgetHandler,
-  transactionWidgetHandler,
-} from "@api/cqrs/query-handlers/transaction-ledger.ts"
-import { transactionLatestHandler } from "@api/cqrs/query-handlers/transaction-latest.ts"
-import { transactionListDeletedHandler } from "@api/cqrs/query-handlers/transaction-list-deleted.ts"
+  createTransactionCategoryWidgetHandler,
+  createTransactionCreateHandler,
+  createTransactionDeleteHandler,
+  createTransactionGetHandler,
+  createTransactionLatestHandler,
+  createTransactionLedgerHandler,
+  createTransactionListDeletedHandler,
+  createTransactionListHandler,
+  createTransactionMonthWidgetHandler,
+  createTransactionRestoreHandler,
+  createTransactionUpdateHandler,
+  createTransactionWidgetHandler,
+} from "../features/transactions/handlers.ts"
+import {
+  transactionCategoryWidgetDependencies,
+  transactionDependencies,
+  transactionLedgerDependencies,
+} from "./transaction-dependencies.ts"
 import {
   TransferCreateCommand,
   TransferDeleteCommand,
@@ -235,13 +308,16 @@ import {
   TransferRestoreCommand,
   TransferUpdateCommand,
 } from "@domain/transfers"
-import { transferCreateHandler } from "@api/cqrs/command-handlers/transfer-create.ts"
-import { transferUpdateHandler } from "@api/cqrs/command-handlers/transfer-update.ts"
-import { transferDeleteHandler } from "@api/cqrs/command-handlers/transfer-delete.ts"
-import { transferRestoreHandler } from "@api/cqrs/command-handlers/transfer-restore.ts"
-import { transferGetHandler } from "@api/cqrs/query-handlers/transfer-get.ts"
-import { transferListHandler } from "@api/cqrs/query-handlers/transfer-list.ts"
-import { transferListDeletedHandler } from "@api/cqrs/query-handlers/transfer-list-deleted.ts"
+import {
+  createTransferCreateHandler,
+  createTransferDeleteHandler,
+  createTransferGetHandler,
+  createTransferListDeletedHandler,
+  createTransferListHandler,
+  createTransferRestoreHandler,
+  createTransferUpdateHandler,
+} from "../features/transfers/handlers.ts"
+import { transferDependencies } from "./transfer-dependencies.ts"
 import {
   BudgetAssignSameCommand,
   BudgetMethodSetCommand,
@@ -252,31 +328,41 @@ import {
   HouseholdBudgetMessageQuery,
   HouseholdSetBudgetMessageCommand,
 } from "@domain/budgets"
-import { budgetSetHandler } from "@api/cqrs/command-handlers/budget-set.ts"
-import { budgetMethodSetHandler } from "@api/cqrs/command-handlers/budget-method-set.ts"
-import { budgetMoveHandler } from "@api/cqrs/command-handlers/budget-move.ts"
-import { budgetAssignSameHandler } from "@api/cqrs/command-handlers/budget-assign-same.ts"
-import { budgetMonthHandler, budgetWidgetHandler } from "@api/cqrs/query-handlers/budget-month.ts"
+import {
+  createBudgetAssignSameHandler,
+  createBudgetMethodSetHandler,
+  createBudgetMonthHandler,
+  createBudgetMoveHandler,
+  createBudgetSetHandler,
+  createBudgetWidgetHandler,
+} from "../features/budgets/handlers.ts"
+import { budgetDependencies, budgetWidgetDependencies } from "./budget-dependencies.ts"
 import {
   GoalCreateCommand,
   GoalDeleteCommand,
   GoalListQuery,
   GoalUpdateCommand,
 } from "@domain/goals"
-import { goalCreateHandler } from "@api/cqrs/command-handlers/goal-create.ts"
-import { goalUpdateHandler } from "@api/cqrs/command-handlers/goal-update.ts"
-import { goalDeleteHandler } from "@api/cqrs/command-handlers/goal-delete.ts"
-import { goalListHandler } from "@api/cqrs/query-handlers/goal-list.ts"
+import {
+  createGoalCreateHandler,
+  createGoalDeleteHandler,
+  createGoalListHandler,
+  createGoalUpdateHandler,
+} from "../features/goals/handlers.ts"
+import { goalDependencies } from "./goal-dependencies.ts"
 import {
   PositionCreateCommand,
   PositionDeleteCommand,
   PositionListQuery,
   PositionUpdateCommand,
 } from "@domain/positions"
-import { positionCreateHandler } from "@api/cqrs/command-handlers/position-create.ts"
-import { positionUpdateHandler } from "@api/cqrs/command-handlers/position-update.ts"
-import { positionDeleteHandler } from "@api/cqrs/command-handlers/position-delete.ts"
-import { positionListHandler } from "@api/cqrs/query-handlers/position-list.ts"
+import {
+  createPositionCreateHandler,
+  createPositionDeleteHandler,
+  createPositionListHandler,
+  createPositionUpdateHandler,
+} from "../features/positions/handlers.ts"
+import { positionDependencies } from "./position-dependencies.ts"
 import {
   ImportCancelCommand,
   ImportCheckQuery,
@@ -287,19 +373,6 @@ import {
   ImportOptionsCommand,
   ImportUndoCommand,
 } from "@domain/imports"
-import {
-  importCancelHandler,
-  importCommitHandler,
-  importCreateHandler,
-  importOptionsHandler,
-  importUndoHandler,
-} from "@api/cqrs/command-handlers/imports.ts"
-import {
-  importCheckHandler,
-  importGetHandler,
-  importListHandler,
-} from "@api/cqrs/query-handlers/imports.ts"
-import { tagCreateHandler } from "@api/cqrs/command-handlers/tag-create.ts"
 import {
   HouseholdBillReminderQuery,
   HouseholdSetBillReminderCommand,
@@ -330,34 +403,13 @@ import {
   createStatementAiSendHandler,
 } from "../features/statement-ai/handlers.ts"
 import { statementAiDependencies } from "./statement-ai-dependencies.ts"
-import { tagUpdateHandler } from "@api/cqrs/command-handlers/tag-update.ts"
-import { tagDeleteHandler } from "@api/cqrs/command-handlers/tag-delete.ts"
-import { tagListHandler } from "@api/cqrs/query-handlers/tag-list.ts"
-import { tagGetHandler } from "@api/cqrs/query-handlers/tag-get.ts"
-import { noteCreateHandler } from "@api/cqrs/command-handlers/note-create.ts"
-import { noteUpdateHandler } from "@api/cqrs/command-handlers/note-update.ts"
-import { noteDeleteHandler } from "@api/cqrs/command-handlers/note-delete.ts"
-import { noteRestoreHandler } from "@api/cqrs/command-handlers/note-restore.ts"
-import { noteMoveHandler } from "@api/cqrs/command-handlers/note-move.ts"
-import { noteListHandler } from "@api/cqrs/query-handlers/note-list.ts"
-import {
-  noteAddedWidgetHandler,
-  noteSeriesWidgetHandler,
-  noteTotalWidgetHandler,
-} from "@api/cqrs/query-handlers/note-widgets.ts"
-import { noteGetHandler } from "@api/cqrs/query-handlers/note-get.ts"
-import { noteLocateHandler } from "@api/cqrs/query-handlers/note-locate.ts"
-import { noteSearchHandler } from "@api/cqrs/query-handlers/note-search.ts"
 import {
   BillingCheckoutCommand,
   BillingGetQuery,
   BillingPortalCommand,
+  BillingPurchaseCommand,
   BillingTrialQuery,
 } from "@domain/billing"
-import { billingCheckoutHandler } from "@api/cqrs/command-handlers/billing-checkout.ts"
-import { billingPortalHandler } from "@api/cqrs/command-handlers/billing-portal.ts"
-import { billingGetHandler } from "@api/cqrs/query-handlers/billing-get.ts"
-import { billingTrialHandler } from "@api/cqrs/query-handlers/billing-trial.ts"
 import {
   GroupOwnershipTransferredEvent,
   GroupSelectedEvent,
@@ -420,6 +472,14 @@ subscribe(GroupOwnershipTransferredEvent, pushOnOwnershipTransferredHandler)
 // After the session gate (added where the bus is built), in the order `command-middleware.ts`
 // explains. The idempotency store needs the database, so it is attached here and not there.
 useCommandMiddleware(commandBus, {
+  guests: createGuestGate({
+    isGuest: (userId) => db.guests.isGuest(userId),
+    // A refused invite reminds the guest, once, to keep the account.
+    onRefused: (action, userId) =>
+      action === "invite"
+        ? signIn.guests.remind(userId, GuestReminderKind.Invite)
+        : Promise.resolve(),
+  }),
   idempotency: createIdempotencyMiddleware({
     store: new PostgresIdempotencyStore(sql),
     onStoreFailure: log,
@@ -427,26 +487,56 @@ useCommandMiddleware(commandBus, {
   entitlements: entitlementGate,
 })
 
-commandBus.register(UserProfileUpdateCommand, userProfileUpdateHandler)
-commandBus.register(PushRegisterCommand, pushRegisterHandler)
-commandBus.register(PushRemoveCommand, pushRemoveHandler)
-commandBus.register(OnboardingMarkCommand, onboardingMarkHandler)
-commandBus.register(PreferencesSaveCommand, preferencesSaveHandler)
-commandBus.register(PreferencesDeviceCommand, preferencesDeviceHandler)
-commandBus.register(WeeklyDigestSaveCommand, weeklyDigestSaveHandler)
-commandBus.register(GroupCreateCommand, groupCreateHandler)
-commandBus.register(GroupSelectCommand, groupSelectHandler)
-commandBus.register(GroupRenameCommand, groupRenameHandler)
-commandBus.register(GroupUpdateDetailsCommand, groupUpdateDetailsHandler)
-commandBus.register(GroupDeleteCommand, groupDeleteHandler)
-commandBus.register(GroupRestoreCommand, groupRestoreHandler)
-commandBus.register(GroupMemberRoleCommand, groupMemberRoleHandler)
-commandBus.register(GroupMemberRemoveCommand, groupMemberRemoveHandler)
-commandBus.register(GroupLeaveCommand, groupLeaveHandler)
-commandBus.register(GroupTransferCommand, groupTransferHandler)
-commandBus.register(GroupMoveAllCommand, groupMoveAllHandler)
-commandBus.register(GroupExportCommand, groupExportHandler)
-commandBus.register(GroupImportCommand, groupImportHandler)
+commandBus.register(
+  UserProfileUpdateCommand,
+  createUserProfileUpdateHandler({ db, emit: (event) => eventBus.emit(event) }),
+)
+commandBus.register(
+  PushRegisterCommand,
+  createPushRegisterHandler({ webPush: getWebPush, emit: (event) => eventBus.emit(event) }),
+)
+commandBus.register(
+  PushRemoveCommand,
+  createPushRemoveHandler({ webPush: getWebPush, emit: (event) => eventBus.emit(event) }),
+)
+commandBus.register(
+  OnboardingMarkCommand,
+  createOnboardingMarkHandler({ onboarding: db.onboarding, emit: (event) => eventBus.emit(event) }),
+)
+commandBus.register(
+  PreferencesSaveCommand,
+  createPreferencesSaveHandler({
+    preferences: db.preferences,
+    emit: (event) => eventBus.emit(event),
+  }),
+)
+commandBus.register(
+  PreferencesDeviceCommand,
+  createPreferencesDeviceHandler({ preferences: db.preferences }),
+)
+commandBus.register(
+  WeeklyDigestSaveCommand,
+  createWeeklyDigestSaveHandler({ weeklyDigest: db.weeklyDigest }),
+)
+commandBus.register(GroupCreateCommand, createGroupCreateHandler(db.group, freeGroupCap))
+commandBus.register(
+  GroupSelectCommand,
+  createGroupSelectHandler(db.group, { emit: (event) => eventBus.emit(event) }),
+)
+commandBus.register(GroupRenameCommand, createGroupRenameHandler(db.group))
+commandBus.register(GroupUpdateDetailsCommand, createGroupUpdateDetailsHandler(db.group))
+commandBus.register(GroupDeleteCommand, createGroupDeleteHandler(db.group))
+commandBus.register(
+  GroupRestoreCommand,
+  createGroupRestoreHandler(db.group, { freeGroupCap, planOf: groupPlanOf }),
+)
+commandBus.register(GroupMemberRoleCommand, createGroupMemberRoleHandler(db.group))
+commandBus.register(GroupMemberRemoveCommand, createGroupMemberRemoveHandler(db.group))
+commandBus.register(GroupLeaveCommand, createGroupLeaveHandler(db.group))
+commandBus.register(GroupTransferCommand, wireGroupTransferHandler({ db, signIn, eventBus }))
+commandBus.register(GroupMoveAllCommand, createGroupMoveAllHandler(db.group, db.groupData))
+commandBus.register(GroupExportCommand, createGroupExportHandler(groupFileDependencies))
+commandBus.register(GroupImportCommand, createGroupImportHandler(groupFileDependencies))
 commandBus.register(
   GroupInvitationCreateCommand,
   createInvitationCreateHandler(invitationDependencies),
@@ -467,34 +557,46 @@ commandBus.register(PictureSignCommand, createPictureSignHandler(pictureDependen
 commandBus.register(PictureConfirmCommand, createPictureConfirmHandler(pictureDependencies))
 commandBus.register(PictureCancelCommand, createPictureCancelHandler(pictureDependencies))
 commandBus.register(PictureRemoveCommand, createPictureRemoveHandler(pictureDependencies))
-commandBus.register(AccountCreateCommand, accountCreateHandler)
-commandBus.register(AccountUpdateCommand, accountUpdateHandler)
-commandBus.register(AccountArchiveCommand, accountArchiveHandler)
-commandBus.register(AccountSetDefaultCommand, accountSetDefaultHandler)
-commandBus.register(AccountSetValueCommand, accountSetValueHandler)
-commandBus.register(AccountDeleteCommand, accountDeleteHandler)
-commandBus.register(AccountRestoreCommand, accountRestoreHandler)
-commandBus.register(CategoryCreateCommand, categoryCreateHandler)
-commandBus.register(CategoryUpdateCommand, categoryUpdateHandler)
-commandBus.register(CategoryArchiveCommand, categoryArchiveHandler)
-commandBus.register(TransactionCreateCommand, transactionCreateHandler)
-commandBus.register(TransactionUpdateCommand, transactionUpdateHandler)
-commandBus.register(TransactionDeleteCommand, transactionDeleteHandler)
-commandBus.register(TransactionRestoreCommand, transactionRestoreHandler)
-commandBus.register(TransferCreateCommand, transferCreateHandler)
-commandBus.register(TransferUpdateCommand, transferUpdateHandler)
-commandBus.register(TransferDeleteCommand, transferDeleteHandler)
-commandBus.register(TransferRestoreCommand, transferRestoreHandler)
-commandBus.register(BudgetSetCommand, budgetSetHandler)
-commandBus.register(BudgetMethodSetCommand, budgetMethodSetHandler)
-commandBus.register(BudgetMoveCommand, budgetMoveHandler)
-commandBus.register(BudgetAssignSameCommand, budgetAssignSameHandler)
-commandBus.register(GoalCreateCommand, goalCreateHandler)
-commandBus.register(GoalUpdateCommand, goalUpdateHandler)
-commandBus.register(GoalDeleteCommand, goalDeleteHandler)
-commandBus.register(PositionCreateCommand, positionCreateHandler)
-commandBus.register(PositionUpdateCommand, positionUpdateHandler)
-commandBus.register(PositionDeleteCommand, positionDeleteHandler)
+commandBus.register(AccountCreateCommand, createAccountCreateHandler(accountDependencies))
+commandBus.register(AccountUpdateCommand, createAccountUpdateHandler(accountDependencies))
+commandBus.register(AccountArchiveCommand, createAccountArchiveHandler(accountDependencies))
+commandBus.register(AccountSetDefaultCommand, createAccountSetDefaultHandler(accountDependencies))
+commandBus.register(AccountSetValueCommand, createAccountSetValueHandler(accountDependencies))
+commandBus.register(AccountDeleteCommand, createAccountDeleteHandler(accountDependencies))
+commandBus.register(AccountRestoreCommand, createAccountRestoreHandler(accountDependencies))
+commandBus.register(CategoryCreateCommand, createCategoryCreateHandler(categoryDependencies))
+commandBus.register(CategoryUpdateCommand, createCategoryUpdateHandler(categoryDependencies))
+commandBus.register(CategoryArchiveCommand, createCategoryArchiveHandler(categoryDependencies))
+commandBus.register(
+  TransactionCreateCommand,
+  createTransactionCreateHandler(transactionDependencies),
+)
+commandBus.register(
+  TransactionUpdateCommand,
+  createTransactionUpdateHandler(transactionDependencies),
+)
+commandBus.register(
+  TransactionDeleteCommand,
+  createTransactionDeleteHandler(transactionDependencies),
+)
+commandBus.register(
+  TransactionRestoreCommand,
+  createTransactionRestoreHandler(transactionDependencies),
+)
+commandBus.register(TransferCreateCommand, createTransferCreateHandler(transferDependencies))
+commandBus.register(TransferUpdateCommand, createTransferUpdateHandler(transferDependencies))
+commandBus.register(TransferDeleteCommand, createTransferDeleteHandler(transferDependencies))
+commandBus.register(TransferRestoreCommand, createTransferRestoreHandler(transferDependencies))
+commandBus.register(BudgetSetCommand, createBudgetSetHandler(budgetDependencies))
+commandBus.register(BudgetMethodSetCommand, createBudgetMethodSetHandler(budgetDependencies))
+commandBus.register(BudgetMoveCommand, createBudgetMoveHandler(budgetDependencies))
+commandBus.register(BudgetAssignSameCommand, createBudgetAssignSameHandler(budgetDependencies))
+commandBus.register(GoalCreateCommand, createGoalCreateHandler(goalDependencies))
+commandBus.register(GoalUpdateCommand, createGoalUpdateHandler(goalDependencies))
+commandBus.register(GoalDeleteCommand, createGoalDeleteHandler(goalDependencies))
+commandBus.register(PositionCreateCommand, createPositionCreateHandler(positionDependencies))
+commandBus.register(PositionUpdateCommand, createPositionUpdateHandler(positionDependencies))
+commandBus.register(PositionDeleteCommand, createPositionDeleteHandler(positionDependencies))
 commandBus.register(
   HouseholdUpdateSettingsCommand,
   createHouseholdUpdateSettingsHandler(householdDependencies),
@@ -507,55 +609,74 @@ commandBus.register(
   HouseholdSetBudgetMessageCommand,
   createHouseholdSetBudgetMessageHandler(householdDependencies),
 )
-commandBus.register(ImportCreateCommand, importCreateHandler)
-commandBus.register(ImportCommitCommand, importCommitHandler)
-commandBus.register(ImportOptionsCommand, importOptionsHandler)
-commandBus.register(ImportUndoCommand, importUndoHandler)
+commandBus.register(ImportCreateCommand, createImportCreateHandler(importDependencies))
+commandBus.register(ImportCommitCommand, createImportCommitHandler(importDependencies))
+commandBus.register(ImportOptionsCommand, createImportOptionsHandler(importDependencies))
+commandBus.register(ImportUndoCommand, createImportUndoHandler(importDependencies))
+commandBus.register(ImportCancelCommand, createImportCancelHandler(importDependencies))
+queryBus.register(ImportGetQuery, createImportGetHandler(importDependencies))
+queryBus.register(ImportListQuery, createImportListHandler(importDependencies))
+queryBus.register(ImportCheckQuery, createImportCheckHandler(importDependencies))
+commandBus.register(BillingCheckoutCommand, createBillingCheckoutHandler(billingDependencies))
+commandBus.register(BillingPortalCommand, createBillingPortalHandler(billingDependencies))
+commandBus.register(BillingPurchaseCommand, createBillingPurchaseHandler(billingDependencies))
 commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
 commandBus.register(ClipReadCommand, createClipReadHandler(clipDependencies))
-commandBus.register(ImportCancelCommand, importCancelHandler)
-queryBus.register(ImportGetQuery, importGetHandler)
-queryBus.register(ImportListQuery, importListHandler)
-queryBus.register(ImportCheckQuery, importCheckHandler)
-commandBus.register(BillingCheckoutCommand, billingCheckoutHandler)
-commandBus.register(BillingPortalCommand, billingPortalHandler)
 queryBus.register(UserProfileGetQuery, userProfileGetHandler)
-queryBus.register(PushListQuery, pushListHandler)
-queryBus.register(OnboardingGetQuery, onboardingGetHandler)
-queryBus.register(PreferencesGetQuery, preferencesGetHandler)
-queryBus.register(WeeklyDigestGetQuery, weeklyDigestGetHandler)
-queryBus.register(GroupListQuery, groupListHandler)
-queryBus.register(GroupGetQuery, groupGetHandler)
-queryBus.register(GroupImportCheckQuery, groupImportCheckHandler)
-queryBus.register(GroupSelectedQuery, groupSelectedHandler)
-queryBus.register(GroupDeletedListQuery, groupDeletedListHandler)
-queryBus.register(GroupMembersQuery, groupMembersHandler)
-queryBus.register(GroupChangesQuery, groupChangesHandler)
-queryBus.register(GroupActivityQuery, groupActivityHandler)
+queryBus.register(PushListQuery, createPushListHandler({ webPush: getWebPush }))
+queryBus.register(OnboardingGetQuery, createOnboardingGetHandler({ onboarding: db.onboarding }))
+queryBus.register(PreferencesGetQuery, createPreferencesGetHandler({ preferences: db.preferences }))
+queryBus.register(
+  WeeklyDigestGetQuery,
+  createWeeklyDigestGetHandler({ weeklyDigest: db.weeklyDigest }),
+)
+queryBus.register(GroupListQuery, createGroupListHandler(db.group))
+queryBus.register(GroupGetQuery, createGroupGetHandler(db.group))
+queryBus.register(GroupImportCheckQuery, createGroupImportCheckHandler(groupFileDependencies))
+queryBus.register(GroupSelectedQuery, createGroupSelectedHandler(db.group))
+queryBus.register(GroupDeletedListQuery, createGroupDeletedListHandler(db.group))
+queryBus.register(GroupMembersQuery, createGroupMembersHandler(db.group))
+queryBus.register(GroupChangesQuery, createGroupChangesHandler(db.group, db.groupChanges))
+queryBus.register(GroupActivityQuery, createGroupActivityHandler(db.group, db.groupActivity))
 queryBus.register(GroupInvitationsQuery, createInvitationListHandler(invitationDependencies))
 queryBus.register(InvitationPreviewQuery, createInvitationPreviewHandler(invitationDependencies))
 queryBus.register(MyInvitationsQuery, createMyInvitationsHandler(invitationDependencies))
-queryBus.register(AccountListQuery, accountListHandler)
-queryBus.register(AccountGetQuery, accountGetHandler)
-queryBus.register(AccountTotalQuery, accountTotalHandler)
-queryBus.register(AccountWidgetQuery, accountWidgetHandler)
-queryBus.register(CategoryListQuery, categoryListHandler)
-queryBus.register(CategoryGetQuery, categoryGetHandler)
-queryBus.register(TransactionGetQuery, transactionGetHandler)
-queryBus.register(TransactionListQuery, transactionListHandler)
-queryBus.register(TransactionLedgerQuery, transactionLedgerHandler)
-queryBus.register(TransactionWidgetQuery, transactionWidgetHandler)
-queryBus.register(TransactionCategoryWidgetQuery, transactionCategoryWidgetHandler)
-queryBus.register(TransactionMonthWidgetQuery, transactionMonthWidgetHandler)
-queryBus.register(TransactionListDeletedQuery, transactionListDeletedHandler)
-queryBus.register(TransactionLatestQuery, transactionLatestHandler)
-queryBus.register(TransferGetQuery, transferGetHandler)
-queryBus.register(TransferListQuery, transferListHandler)
-queryBus.register(TransferListDeletedQuery, transferListDeletedHandler)
-queryBus.register(BudgetMonthQuery, budgetMonthHandler)
-queryBus.register(BudgetWidgetQuery, budgetWidgetHandler)
-queryBus.register(GoalListQuery, goalListHandler)
-queryBus.register(PositionListQuery, positionListHandler)
+queryBus.register(AccountListQuery, createAccountListHandler(accountDependencies))
+queryBus.register(AccountGetQuery, createAccountGetHandler(accountDependencies))
+queryBus.register(AccountTotalQuery, createAccountTotalHandler(accountTotalDependencies))
+queryBus.register(AccountWidgetQuery, createAccountWidgetHandler(accountTotalDependencies))
+queryBus.register(CategoryListQuery, createCategoryListHandler(categoryDependencies))
+queryBus.register(CategoryGetQuery, createCategoryGetHandler(categoryDependencies))
+queryBus.register(TransactionGetQuery, createTransactionGetHandler(transactionDependencies))
+queryBus.register(TransactionListQuery, createTransactionListHandler(transactionDependencies))
+queryBus.register(
+  TransactionLedgerQuery,
+  createTransactionLedgerHandler(transactionLedgerDependencies),
+)
+queryBus.register(
+  TransactionWidgetQuery,
+  createTransactionWidgetHandler(transactionLedgerDependencies),
+)
+queryBus.register(
+  TransactionCategoryWidgetQuery,
+  createTransactionCategoryWidgetHandler(transactionCategoryWidgetDependencies),
+)
+queryBus.register(
+  TransactionMonthWidgetQuery,
+  createTransactionMonthWidgetHandler(transactionLedgerDependencies),
+)
+queryBus.register(
+  TransactionListDeletedQuery,
+  createTransactionListDeletedHandler(transactionDependencies),
+)
+queryBus.register(TransactionLatestQuery, createTransactionLatestHandler(transactionDependencies))
+queryBus.register(TransferGetQuery, createTransferGetHandler(transferDependencies))
+queryBus.register(TransferListQuery, createTransferListHandler(transferDependencies))
+queryBus.register(TransferListDeletedQuery, createTransferListDeletedHandler(transferDependencies))
+queryBus.register(BudgetMonthQuery, createBudgetMonthHandler(budgetDependencies))
+queryBus.register(BudgetWidgetQuery, createBudgetWidgetHandler(budgetWidgetDependencies))
+queryBus.register(GoalListQuery, createGoalListHandler(goalDependencies))
+queryBus.register(PositionListQuery, createPositionListHandler(positionDependencies))
 queryBus.register(HouseholdSettingsQuery, createHouseholdSettingsHandler(householdDependencies))
 queryBus.register(
   HouseholdBillReminderQuery,
@@ -570,12 +691,21 @@ queryBus.register(
   StatementAiSampleQuery,
   createStatementAiSampleHandler(statementAiDependencies),
 )
-queryBus.register(BillingGetQuery, billingGetHandler)
-queryBus.register(BillingTrialQuery, billingTrialHandler)
-queryBus.register(NotificationListQuery, notificationListHandler)
-queryBus.register(NotificationUnreadCountQuery, notificationUnreadCountHandler)
-commandBus.register(NotificationMarkReadCommand, notificationMarkReadHandler)
-commandBus.register(NotificationMarkAllReadCommand, notificationMarkAllReadHandler)
+queryBus.register(BillingGetQuery, createBillingGetHandler(billingDependencies))
+queryBus.register(BillingTrialQuery, createBillingTrialHandler(billingDependencies))
+queryBus.register(NotificationListQuery, createNotificationListHandler(db.notification))
+queryBus.register(
+  NotificationUnreadCountQuery,
+  createNotificationUnreadCountHandler(db.notification),
+)
+commandBus.register(
+  NotificationMarkReadCommand,
+  createNotificationMarkReadHandler(db.notification),
+)
+commandBus.register(
+  NotificationMarkAllReadCommand,
+  createNotificationMarkAllReadHandler(db.notification),
+)
 commandBus.register(
   RecurringRuleCreateCommand,
   createRecurringRuleCreateHandler(recurringRuleDependencies),
@@ -600,27 +730,35 @@ queryBus.register(RecurringRuleGetQuery, createRecurringRuleGetHandler(recurring
 queryBus.register(RecurringRuleListQuery, createRecurringRuleListHandler(recurringRuleDependencies))
 
 // Tags stay on with NOTES=false: a product tags its own records without the notes.
-commandBus.register(TagCreateCommand, tagCreateHandler)
-commandBus.register(TagUpdateCommand, tagUpdateHandler)
-commandBus.register(TagDeleteCommand, tagDeleteHandler)
-queryBus.register(TagListQuery, tagListHandler)
-queryBus.register(TagGetQuery, tagGetHandler)
+commandBus.register(TagCreateCommand, createTagCreateHandler(tagDependencies))
+commandBus.register(TagUpdateCommand, createTagUpdateHandler(tagDependencies))
+commandBus.register(TagDeleteCommand, createTagDeleteHandler(tagDependencies))
+queryBus.register(TagListQuery, createTagListHandler(tagDependencies))
+queryBus.register(TagGetQuery, createTagGetHandler(tagDependencies))
 
 // The notes example: off with NOTES=false, and then the buses refuse every note and note-widget
 // command and query as one with no handler.
 if (config.notes.on) {
-  commandBus.register(NoteCreateCommand, noteCreateHandler)
-  commandBus.register(NoteUpdateCommand, noteUpdateHandler)
-  commandBus.register(NoteDeleteCommand, noteDeleteHandler)
-  commandBus.register(NoteRestoreCommand, noteRestoreHandler)
-  commandBus.register(NoteMoveCommand, noteMoveHandler)
-  queryBus.register(NoteListQuery, noteListHandler)
-  queryBus.register(NoteGetQuery, noteGetHandler)
-  queryBus.register(NoteLocateQuery, noteLocateHandler)
-  queryBus.register(NoteSearchQuery, noteSearchHandler)
-  queryBus.register(NoteTotalWidgetQuery, noteTotalWidgetHandler)
-  queryBus.register(NoteAddedWidgetQuery, noteAddedWidgetHandler)
-  queryBus.register(NoteSeriesWidgetQuery, noteSeriesWidgetHandler)
+  commandBus.register(NoteCreateCommand, createNoteCreateHandler(noteDependencies))
+  commandBus.register(NoteUpdateCommand, createNoteUpdateHandler(noteDependencies))
+  commandBus.register(NoteDeleteCommand, createNoteDeleteHandler(noteDependencies))
+  commandBus.register(NoteRestoreCommand, createNoteRestoreHandler(noteDependencies))
+  commandBus.register(NoteMoveCommand, createNoteMoveHandler(noteDependencies))
+  queryBus.register(NoteListQuery, createNoteListHandler(noteDependencies))
+  queryBus.register(NoteGetQuery, createNoteGetHandler(noteDependencies))
+  queryBus.register(NoteLocateQuery, createNoteLocateHandler(noteDependencies))
+  queryBus.register(
+    NoteSearchQuery,
+    createNoteSearchHandler({
+      notes: noteDependencies.notes,
+      searchAllowed: createNoteSearchLimit({
+        store: (keyPrefix) => createRedisRateLimitStore(kv, { keyPrefix }),
+      }),
+    }),
+  )
+  queryBus.register(NoteTotalWidgetQuery, createNoteTotalWidgetHandler(noteWidgetDependencies))
+  queryBus.register(NoteAddedWidgetQuery, createNoteAddedWidgetHandler(noteWidgetDependencies))
+  queryBus.register(NoteSeriesWidgetQuery, createNoteSeriesWidgetHandler(noteWidgetDependencies))
 }
 
 // Attachments, on every kind the product serves (`attachmentKinds`): the notes' kind only while
@@ -646,4 +784,4 @@ if (attachmentDependencies.kinds.length > 0) {
   )
 }
 
-console.log("✅ CQRS handlers initialized")
+logger.info("✅ CQRS handlers initialized")
