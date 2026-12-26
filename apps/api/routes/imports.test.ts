@@ -15,6 +15,7 @@ import {
 import { ok } from "@spy4x/platform/universal/result"
 import { importKind, type ImportReadContext, readRows } from "@server/imports/import-kind.ts"
 import { noteImportKind } from "@server/notes/note-import.ts"
+import { statementImportKind } from "@server/transactions/statement-import.ts"
 import type { APIContext } from "../_types.ts"
 import { buildAuthData } from "../_testing/fake-auth.ts"
 import { apiError } from "../_testing/api-error.ts"
@@ -174,6 +175,18 @@ describe("uploading a file", () => {
     expect(response.status).toBe(201)
     expect((await response.json()).status).toBe(ImportStatus.READING)
     expect(writes).toEqual([`create notes.csv ${FILE.byteLength}`])
+  })
+
+  it("takes a PDF bank statement, leaving its reading to the parse job", async () => {
+    const { hono, writes } = app(STARTER, statementImportKind)
+    const pdf = new TextEncoder().encode(`%PDF-1.7\n`)
+    const response = await hono.request(`${base}?kind=bank-statement&name=Statement.PDF`, {
+      method: `POST`,
+      headers: origin,
+      body: pdf,
+    })
+    expect(response.status).toBe(201)
+    expect(writes).toEqual([`create Statement.PDF ${pdf.byteLength}`])
   })
 
   it("refuses a body declared larger than the cap with 413", async () => {

@@ -1,7 +1,8 @@
 /**
  * How the bank statement kind reads a file (`docs/imports.md`, "The bank statement kind"): its
  * format by content, a CSV through a built-in profile, the household's saved format for its header
- * or the person's answer to {@link MAP_COLUMNS}, then the balance check; and the saved formats
+ * or the person's answer to {@link MAP_COLUMNS}, a PDF with a text layer through the household's
+ * saved PDF formats, then the balance check; and the saved formats
  * themselves. Every refusal is in words that name lines, never the file's text, since the admin
  * panel shows why an import failed.
  *
@@ -26,6 +27,12 @@ import {
   statementProfile,
   verifyStatement,
 } from "@spy4x/bank-statements"
+import {
+  extractPdfLines,
+  NO_TEXT_LAYER_MESSAGE,
+  parsePdfStatement,
+  type PdfRefusalCode,
+} from "@spy4x/bank-statements/pdf"
 import {
   CSV_DELIMITERS,
   type CsvDelimiter,
@@ -133,8 +140,9 @@ export interface ColumnMapping {
 /**
  * Reads a statement file: its format by content; a CSV through the built-in profile whose header
  * it matches in full, else through the household's saved format or the person's answer for its
- * header ({@link csvProfile}), else the read asks for its columns; then the balance check. The
- * question names `aiProvider`, the server's AI provider, `null` for none.
+ * header ({@link csvProfile}), else the read asks for its columns; a PDF through the household's
+ * saved PDF formats ({@link readPdf}); then the balance check. The question names `aiProvider`, the
+ * server's AI provider, `null` for none.
  */
 export async function readStatementFile(
   bytes: Uint8Array,
@@ -142,9 +150,7 @@ export async function readStatementFile(
   aiProvider: string | null = null,
 ): Promise<Result<{ statement: ParsedStatement }, string> | ImportNeedsInput> {
   const format = detectFormat(bytes)
-  if (format === `pdf`) {
-    return err(`PDF statements cannot be imported yet. ${FORMATS}`)
-  }
+  if (format === `pdf`) return await readPdf(bytes, context)
   if (format === `unknown`) return err(`The file is not a bank statement. ${FORMATS}`)
   let profile
   let askAgain: ((problem: string) => Result<never, string> | ImportNeedsInput) | undefined
@@ -179,7 +185,65 @@ export async function readStatementFile(
 }
 
 /** The formats the kind reads, for a refusal. */
-const FORMATS = `Use a CSV, OFX, QIF, CAMT.053 or MT940 export from the bank.`
+const FORMATS = `Use a CSV, OFX, QIF, CAMT.053 or MT940 export, or a PDF with a text layer, ` +
+  `from the bank.`
+
+/** The most saved PDF formats a read tries, newest first; each parses the whole file once. */
+const PDF_FORMATS_TRIED = 20
+
+/** Why a PDF was refused before any format read it, by code, in words that quote nothing from it. */
+const PDF_REFUSALS: Record<PdfRefusalCode, string> = {
+  "no-text-layer": NO_TEXT_LAYER_MESSAGE,
+  encrypted: `This PDF is protected by a password. Download it again without one, or download a ` +
+    `CSV from your bank.`,
+  "too-large": `This PDF has too many pages or too much text. Split it into smaller files, or ` +
+    `download a CSV from your bank.`,
+  malformed: `The file is not a valid PDF statement.`,
+}
+
+/**
+ * Reads a PDF statement: its text lines, within the kind's `maxBytes` and the library's page and
+ * text limits, then the household's saved formats with a `pdf` layout, newest first, at most
+ * {@link PDF_FORMATS_TRIED}, each in the import account's currency; the first whose read has rows
+ * and does not fail the balance check wins. A format that no longer validates is skipped. Only the
+ * import's own household's formats are looked at. No format reads it → refused in words.
+ */
+async function readPdf(
+  bytes: Uint8Array,
+  context: ImportReadContext,
+): Promise<Result<{ statement: ParsedStatement }, string>> {
+  const options = context.options as StatementOptions | null
+  if (!options) return err(`Choose the account the statement belongs to.`)
+  // A plain copy: the database hands over a Node Buffer, which pdf.js refuses outside a worker.
+  const pages = await extractPdfLines(new Uint8Array(bytes), {
+    maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
+  })
+  if (!pages.ok) return err(PDF_REFUSALS[pages.error.code])
+  const saved = await context.tx<{ profile: unknown }[]>`
+    SELECT profile FROM statement_formats
+    WHERE group_id = ${context.groupId} AND profile ? 'pdf'
+    ORDER BY updated_at DESC
+    LIMIT ${PDF_FORMATS_TRIED}
+  `
+  for (const { profile } of saved) {
+    const stored = statementProfile(profile)
+    if (stored instanceof type.errors || !stored.pdf) continue
+    let statement: ParsedStatement
+    try {
+      statement = parsePdfStatement(pages.value, {
+        ...stored,
+        currency: { code: options.currency },
+      }, { maxRows: BANK_STATEMENT_IMPORT_KIND.maxRows })
+    } catch (error) {
+      if (error instanceof StatementError) return err(statementProblem(error, `pdf`))
+      throw error
+    }
+    if (statement.rows.length > 0 && verifyStatement(statement).status !== `failed`) {
+      return ok({ statement })
+    }
+  }
+  return err(`Pursekin cannot read this PDF's layout yet. Use a CSV export from the bank.`)
+}
 
 /** What a column choice reads of a CSV: its header row and the rows after it, in the sample. */
 export interface CsvLayout {

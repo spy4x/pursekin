@@ -331,6 +331,50 @@ for (
   })
 }
 
+/** A saved format that reads `statement.pdf` by its column ranges. */
+const PDF_FORMAT = {
+  id: uuidV7(),
+  name: `Example Bank, PDF statement`,
+  encoding: `utf-8`,
+  delimiter: `,`,
+  headerLine: 1,
+  date: { column: 0, pattern: `DD.MM.YYYY` },
+  amount: { column: 2 },
+  numberFormat: { decimal: `.`, group: `,` },
+  currency: { code: `USD` },
+  description: 1,
+  balance: 3,
+  fingerprint: { headers: [], columns: 4, delimiter: `,` },
+  pdf: {
+    columns: [{ from: 0, to: 120 }, { from: 120, to: 340 }, { from: 340, to: 440 }, {
+      from: 440,
+      to: 600,
+    }],
+  },
+}
+
+Deno.test("statement imports: a text PDF imports through the household's saved PDF format, and the balance is the statement's", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await sql`
+      INSERT INTO statement_formats (id, group_id, header_key, profile)
+      VALUES (${PDF_FORMAT.id}, ${h.groupId}, ${`0`.repeat(64)}, ${sql.json(PDF_FORMAT)})
+    `
+    const read = await uploaded(sql, h, await fixture(`statement.pdf`))
+    expect(read).toMatchObject({ status: ImportStatus.READY, rowCount: 5 })
+    const done = await confirm(sql, h, read.id)
+    expect(done.status).toBe(ImportStatus.COMMITTED)
+    expect((await entries(sql, h.groupId)).map((row) => [row.date, row.amount, row.memo])).toEqual([
+      [`2026-01-02`, 250_000, `Salary`],
+      [`2026-01-03`, -450, `Coffee Shop`],
+      [`2026-01-05`, -120_000, `Rent January`],
+      [`2026-01-07`, -8520, `Grocery Store`],
+      [`2026-01-09`, 1999, `Refund Online Shop`],
+    ])
+    expect((await h.balances()).Bank).toBe(123_029)
+  })
+})
+
 Deno.test("statement imports: a bank's reference finds the saved entry even after its memo was edited", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)

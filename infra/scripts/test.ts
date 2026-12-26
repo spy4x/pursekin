@@ -35,11 +35,12 @@ const TIMING_SENSITIVE = [
 
 /**
  * libs/ui's interaction tests load happy-dom, whose WebSocket package reads the two WS_* variables;
- * the blog's tests read its post-file folder, which Pursekin keeps empty.
+ * the blog's tests read its post-file folder, which Pursekin keeps empty; the bank statement
+ * import's tests read its PDF fixtures.
  */
 const APP_FLAGS = [
   `--allow-env=WS_NO_BUFFER_UTIL,WS_NO_UTF_8_VALIDATE`,
-  `--allow-read=libs/server/blog/seed-posts`,
+  `--allow-read=libs/server/blog/seed-posts,tests/integration/statements`,
 ]
 
 export const GROUPS: TestGroup[] = [

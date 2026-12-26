@@ -11,5 +11,13 @@ None is, or is derived from, a real bank statement, and a real one is never comm
 | `statement.qif`       | QIF, no balances                                    | 2          |
 | `camt053.xml`         | CAMT.053, opening and closing balance, one pending  | 2          |
 | `statement.mt940.sta` | MT940 in a SWIFT envelope, opening and closing      | 2          |
+| `statement.pdf`       | PDF with a text layer, two pages, running balances  | 5          |
+| `scanned.pdf`         | PDF whose one page is an image and holds no text    | refused    |
+| `encrypted.pdf`       | PDF behind the user password `secret`               | refused    |
+
+The three PDFs are copied unchanged from `bank-statements/fixtures/` of
+[spy4x/ts-libs](https://github.com/spy4x/ts-libs) at tag `v1.137.0`, where `make-pdfs.ts` writes
+them byte by byte; JSR does not publish that folder. The unit tests in
+`libs/server/transactions/statement-import.test.ts` read them too.
 
 `signed.csv` holds the same grocery payment twice on one day, so a first import must save both.
