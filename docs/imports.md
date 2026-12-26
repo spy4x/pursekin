@@ -505,7 +505,8 @@ app".
   as whole numbers, since `¥1,000` would otherwise read as one yen. A foreign amount goes into the
   entry's amount and currency, and the own amount into its account amount. The payee, description
   and notes are joined into the memo. Firefly III's expense and revenue accounts are payees, never
-  accounts: a row on one is refused.
+  accounts: a row on one is refused. Its withdrawal to a liability account, such as a loan, and its
+  deposit from one are transfers, not entries.
 - **Accounts and categories.** An account matches a live one by IBAN (kept in its aliases), then
   by name in any case; else one account is created per name, in the currency of its first row,
   with its IBAN as an alias. A category matches by name and a kind that fits the row (an income in
