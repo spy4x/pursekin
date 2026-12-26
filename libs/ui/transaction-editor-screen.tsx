@@ -261,6 +261,7 @@ function Editor(props: Shown): JSX.Element {
   // error stays, or one that clears while the person types, leaves the focus where it is.
   const named = ([
     [errors.amount, "transaction-amount"],
+    [errors.currency, "transaction-currency"],
     [errors.accountAmount, "transaction-account-amount"],
     [errors.account, "transaction-account"],
     [errors.category, "transaction-category"],
@@ -474,6 +475,7 @@ function Editor(props: Shown): JSX.Element {
                   <CurrencyField
                     id={wiring.id}
                     aria-describedby={wiring["aria-describedby"]}
+                    aria-invalid={errors.currency !== null}
                     value={value.currency}
                     onChange={(currency) => change({ currency })}
                     options={options}
