@@ -23,10 +23,10 @@
     "jsr:@spy4x/platform@^1.160.0": "1.160.0",
     "jsr:@spy4x/platform@^1.91.0": "1.160.0",
     "jsr:@spy4x/preact-charts@19.0.0": "19.0.0",
-    "jsr:@spy4x/preact-cn@19": "19.9.0",
+    "jsr:@spy4x/preact-cn@19": "19.5.2",
     "jsr:@spy4x/preact-icons@19": "19.0.0",
     "jsr:@spy4x/preact-icons@19.0.0": "19.0.0",
-    "jsr:@spy4x/preact-playwright@19": "19.9.0",
+    "jsr:@spy4x/preact-playwright@19": "19.5.2",
     "jsr:@spy4x/preact-server@19.0.0": "19.0.0",
     "jsr:@spy4x/preact-signals@19.0.0": "19.0.0",
     "jsr:@spy4x/preact-system@19.0.0": "19.0.0",
@@ -276,8 +276,8 @@
         "npm:preact@^10.29.8"
       ]
     },
-    "@spy4x/preact-cn@19.9.0": {
-      "integrity": "219b6384e4e8b3affd1fdacfb14611d5bf2470d21ab3de820e996993613c5909",
+    "@spy4x/preact-cn@19.5.2": {
+      "integrity": "62246a100a9501f3ccaaa3e9a41bdee6cfa23b086c4f42db6ac96dfd7705eb81",
       "dependencies": [
         "npm:tailwind-merge"
       ]
@@ -288,8 +288,8 @@
         "npm:preact@^10.29.8"
       ]
     },
-    "@spy4x/preact-playwright@19.9.0": {
-      "integrity": "d934d2e8a7a1e241c5ef6b24cd7774083075e0eca692e876075bb63a6badd585"
+    "@spy4x/preact-playwright@19.5.2": {
+      "integrity": "d467e86ae2cd9c15296fa3a28a750f0540eebd782e19d4781c601ba6ec624a8d"
     },
     "@spy4x/preact-server@19.0.0": {
       "integrity": "00b6d8a68866a9089a110dbf804288b38c46ae4f9ea724f199c15ec1bea15f3c",
