@@ -207,6 +207,22 @@ describe("ClipperProblemScreen", () => {
     await act(() => find(`[data-e2e="clipper-retry"]`).click())
     expect(calls).toEqual([["retry"]])
   })
+
+  const refused = (reason: string) => ({ error: { message: "m", reason } })
+  for (
+    const [name, message, title, next] of [
+      ["a viewer", refused("ROLE_INSUFFICIENT"), undefined, "editor role"],
+      ["a plain key", "Reason.TOKEN_INVALID", undefined, "API tokens"],
+      ["another refusal", refused("TOKEN_SCOPE"), undefined, "API tokens"],
+      ["a titled problem", "Clipper.storageFailed", "Clipper.storageTitle", "API tokens"],
+    ] as const
+  ) {
+    it(`names the next step for ${name}`, async () => {
+      await mount(<ClipperProblemScreen message={message} title={title} footer={null} />)
+
+      expect(find(`[data-e2e="clipper-problem-next"]`).textContent).toContain(next)
+    })
+  }
 })
 
 describe("ClipperSavedScreen", () => {

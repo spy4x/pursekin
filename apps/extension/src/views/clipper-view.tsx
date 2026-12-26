@@ -32,6 +32,7 @@ import {
   ClipperReplaceDialog,
   ClipperSavedScreen,
   ClipperSummary,
+  isRoleRefusal,
 } from "@ui/clipper-screens.tsx"
 import { useAppText } from "@ui/i18n.ts"
 import { type Message, messageText } from "@ui/message.ts"
@@ -40,7 +41,7 @@ import {
   type TransactionEditorValue,
 } from "@ui/transaction-editor-screen.tsx"
 import { clearUnfitParts } from "../../../spa/src/state/transaction-parts.ts"
-import { type AiState, ApiFailure, type Connection, tokenApi } from "../api.ts"
+import { type AiState, ApiFailure, type Connection, failureMessage, tokenApi } from "../api.ts"
 import { allowServer, closePopup, forget, forgetServer, keep, kept, pageText } from "../browser.ts"
 import { DEFAULT_SERVER, groupIdFrom, serverOrigin } from "../connection.ts"
 import {
@@ -83,12 +84,6 @@ function failureOf(cause: unknown): ApiFailure {
   return cause instanceof ApiFailure ? cause : new ApiFailure(`UNREACHABLE`)
 }
 
-function said(failure: ApiFailure): Message {
-  if (failure.reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
-  if (failure.reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
-  return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
-}
-
 /**
  * The draft read from the page, and the notice that says where the form's values came from. The
  * page is read only with the AI on; a page the browser keeps closed, or a read that fails, leaves
@@ -107,7 +102,7 @@ async function pageDraft(
     return { draft, notice: draft ? `Clipper.readNotice` : `Clipper.nothingNotice` }
   } catch (cause) {
     const failure = failureOf(cause)
-    return { draft: null, notice: failure.answer ? said(failure) : `Clipper.readFailed` }
+    return { draft: null, notice: failure.answer ? failureMessage(failure) : `Clipper.readFailed` }
   }
 }
 
@@ -133,9 +128,9 @@ async function connectErrors(connection: Connection): Promise<ClipperConnectErro
           : { ...NO_CONNECT_ERRORS, group: `Clipper.wrongGroup` }
       }
       case `GROUP_NOT_FOUND`:
-        return { ...NO_CONNECT_ERRORS, group: `Clipper.groupNotFound` }
+        return { ...NO_CONNECT_ERRORS, group: failureMessage(failure) }
       default:
-        return { ...NO_CONNECT_ERRORS, form: said(failure) }
+        return { ...NO_CONNECT_ERRORS, form: failureMessage(failure) }
     }
   }
 }
@@ -326,7 +321,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         return
       }
       const retry = !CONNECTION_REFUSALS.includes(failure.reason)
-      setPhase({ at: `problem`, message: said(failure), retry })
+      setPhase({ at: `problem`, message: failureMessage(failure), retry })
     }
   }
 
@@ -510,7 +505,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         host={new URL(connection.server).host}
         onDisconnect={disconnect}
         disabled={saving}
-        primary={phase.at === `problem` && !phase.retry}
+        primary={phase.at === `problem` && !phase.retry && !isRoleRefusal(phase.message)}
       />
       {leaving === `empty` && (
         <ClipperDisconnectDialog

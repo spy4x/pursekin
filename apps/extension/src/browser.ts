@@ -32,7 +32,6 @@ interface ChromeApi {
   }
   tabs: {
     query(query: { active: boolean; currentWindow: boolean }): Promise<{ id?: number }[]>
-    create(properties: { url: string }): Promise<unknown>
   }
   scripting: {
     executeScript(injection: {
@@ -90,11 +89,6 @@ export function allowServer(origin: string): Promise<boolean> {
   if (origin === DEFAULT_SERVER) return Promise.resolve(true)
   const { protocol, hostname } = new URL(origin)
   return chrome.permissions.request({ origins: [`${protocol}//${hostname}/*`] })
-}
-
-/** Opens `url` in a new tab. */
-export function openTab(url: string): void {
-  void chrome.tabs.create({ url })
 }
 
 /** Closes the popup window. */

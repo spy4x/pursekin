@@ -18,7 +18,15 @@ import { createIndexedDbOutboxStore } from "@spy4x/realtime/outbox-indexeddb"
 import type { PurchaseRepeat } from "@spy4x/bank-statements/purchase"
 import { type ErrorAnswer, fieldMessage, known, type Message } from "@ui/message.ts"
 import type { TransactionEditorValue } from "@ui/transaction-editor-screen.tsx"
-import { ApiFailure, type Connection, type EntryFields, type RuleFields, tokenApi } from "./api.ts"
+import {
+  ApiFailure,
+  type Connection,
+  type EntryFields,
+  failureMessage,
+  householdRefusal,
+  type RuleFields,
+  tokenApi,
+} from "./api.ts"
 
 /** The page's repeat, and whether the person left it on. */
 export interface DraftRepeat {
@@ -79,12 +87,6 @@ function deleteDatabase(name: string): Promise<void> {
   })
 }
 
-function refusal(failure: ApiFailure): Message {
-  if (failure.reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
-  if (failure.reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
-  return failure.answer ? { error: failure.answer } : `Clipper.unreachable`
-}
-
 /** Whether a queued draft adds a repeating entry rather than one entry. */
 export function isRepeatingDraft(draft: Draft): boolean {
   return `rrule` in draft.payload.fields
@@ -110,9 +112,8 @@ function stored({ reason, status, fields }: ErrorAnswer): Message {
     if (typeof rule !== `number`) return { key: `Field.invalid` }
     return fieldMessage({ code, values: { rule, exclusive: exclusive === true } })
   }
-  if (reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
-  if (reason === `PLAN_LIMIT_REACHED`) return `Clipper.planLimit`
-  return known(`Reason.${reason}`) ? { error: { message: ``, reason, status } } : `Code.bad_request`
+  return householdRefusal(reason) ??
+    (known(`Reason.${reason}`) ? { error: { message: ``, reason, status } } : `Code.bad_request`)
 }
 
 /** Why a refused draft was refused, from what {@link classify} stored as its conflict's message. */
@@ -176,7 +177,7 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
         // Only an earlier send of this draft can hold its id, so the household has it.
         if (error.reason === `ID_ALREADY_EXISTS`) return
         if (CONNECTION_REFUSALS.includes(error.reason)) {
-          blocked = refusal(error)
+          blocked = failureMessage(error)
         } else {
           blocked = null
           keptReason = error.answer ? `server` : `offline`
@@ -216,7 +217,10 @@ export function createEntryQueue(connection: Connection, ports: QueuePorts = {})
       if (outcome.kind === `failed`) {
         return {
           kind: `refused`,
-          message: repeatRefusal(refusal(outcome.error as ApiFailure), `rrule` in payload.fields),
+          message: repeatRefusal(
+            failureMessage(outcome.error as ApiFailure),
+            `rrule` in payload.fields,
+          ),
         }
       }
       if (outcome.kind === `conflict`) {
