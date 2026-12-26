@@ -506,6 +506,8 @@ function Runs(props: AdminJobsScreenProps): JSX.Element {
               : (
                 <div data-e2e="admin-jobs-list">
                   <DataTable
+                    // The count line above says it already.
+                    announce={false}
                     mode="server"
                     class={TABLE_CLASS}
                     columns={runColumns(t, navigate)}

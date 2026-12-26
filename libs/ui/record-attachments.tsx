@@ -74,8 +74,6 @@ export interface RecordAttachmentsProps {
   refusals: readonly Message[]
   /** The group's plan refused a file. */
   plan: PlanRefusal | null
-  /** The last finished upload, such as "scan.pdf uploaded", for the status region. */
-  announcement: Message
   /** A viewer's page: the list only, with no "Attach files" and no "Remove". */
   readOnly?: boolean
   /** The record is not created yet: a waiting file reads "Uploads when you create the note". */
@@ -304,9 +302,6 @@ export function RecordAttachments(props: RecordAttachmentsProps): JSX.Element | 
           />
         </p>
       )}
-      <p role="status" class="sr-only" data-e2e={`${hook}s-status`}>
-        {messageText(t, props.announcement)}
-      </p>
       {asking && (
         <ConfirmDialog
           title={labels.removeTitle ?? t.t(`NoteAttachments.removeTitle`)}

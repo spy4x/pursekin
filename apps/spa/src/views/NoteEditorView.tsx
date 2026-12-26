@@ -193,7 +193,6 @@ export function NoteEditorView({ noteId = null }: { noteId?: string | null }) {
           usage: attachments.usage.value,
           refusals: attachments.refusals.value,
           plan: attachments.plan.value,
-          announcement: attachments.announcement.value,
           onAdd: attachments.add,
           onCancel: attachments.cancel,
           onRetry: (id) => void attachments.retry(id),

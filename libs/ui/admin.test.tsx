@@ -191,6 +191,12 @@ function listProps(calls: unknown[][], props: Partial<AdminUsersScreenProps> = {
 }
 
 describe("the admin user list", () => {
+  it("leaves announcing the count to the filter bar, not to the table as well", async () => {
+    await mount(<AdminUsersScreen {...listProps([])} />)
+    expect(document.querySelector("table") !== null).toBe(true)
+    expect(document.querySelector("[data-e2e=data-table-status]") === null).toBe(true)
+  })
+
   it("sends the typed words once the typing pauses, on page 1, keeping filters and sort", async () => {
     const calls: unknown[][] = []
     const filter = { ...ADMIN_NO_FILTER, role: UserRole.OPERATOR, blocked: "blocked", page: 2 }

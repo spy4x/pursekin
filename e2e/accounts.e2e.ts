@@ -1,6 +1,6 @@
-import { type APIRequestContext, type Page } from "@playwright/test"
+import { type APIRequestContext, type Locator, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
-import { signIn } from "./fixtures/app.ts"
+import { gotoApp, signIn } from "./fixtures/app.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { openAccounts } from "./fixtures/groups.ts"
 import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
@@ -112,8 +112,51 @@ async function createAccount(
   await saveAndBack(page)
 }
 
+/** A clipped option still has a bounding box. Test the point a user would click. */
+async function expectReachable(target: Locator): Promise<void> {
+  await expect.poll(() =>
+    target.evaluate((node) => {
+      const { x, y, width, height } = node.getBoundingClientRect()
+      return node.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    })
+  ).toBe(true)
+}
+
 test.describe("accounts", () => {
   test.describe.configure({ timeout: 90_000 })
+
+  test("the main currency field and highlighted option stay reachable while arrowing down", async ({ page, request }) => {
+    const owner = "e2e_accounts_currency_list@example.com"
+    await cleanup(request, owner)
+    try {
+      await signUp(request, owner)
+      await signInOnline(page, owner)
+      const groupId = await household(page, request, "Currency choices")
+      const change = page.locator("[data-e2e=group-currency-change]")
+      await gotoApp(page, `/groups/${groupId}`, change)
+      const field = page.locator("[data-e2e=group-currency-field] input")
+      for (const [width, height] of [[1440, 900], [390, 844], [360, 360]]) {
+        await page.setViewportSize({ width, height })
+        await change.click()
+        await expect(field).toBeFocused()
+        await field.click()
+        await expectReachable(page.getByRole("option", { selected: true }))
+        for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowDown")
+        const active = await field.getAttribute("aria-activedescendant")
+        await expectReachable(page.locator(`[role=option][id="${active}"]`))
+        await expect(field).toBeInViewport({ ratio: 1 })
+        await page.keyboard.press("Escape")
+        await expect(field).toBeFocused()
+        await expectReachable(page.locator("[data-e2e=group-currency-dialog] h2"))
+        await page.keyboard.press("Tab")
+        await expectReachable(page.locator("[data-e2e=group-currency-use]"))
+        await page.keyboard.press("Escape")
+        await expect(change).toBeFocused()
+      }
+    } finally {
+      await cleanup(request, owner)
+    }
+  })
 
   test("an account created, edited and archived by the owner shows in a viewer's open tab without a reload, and the viewer gets no way to change it", async ({ browser, request }) => {
     const owner = "e2e_accounts_live_owner@example.com"

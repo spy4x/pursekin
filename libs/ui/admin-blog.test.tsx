@@ -197,6 +197,12 @@ async function chooseFrom(id: string, label: string): Promise<void> {
 }
 
 describe("the blog list", () => {
+  it("leaves announcing the count to the filter bar, not to the table as well", async () => {
+    await mount(<AdminBlogListScreen {...listProps([])} />)
+    expect(document.querySelector("table") !== null).toBe(true)
+    expect(document.querySelector("[data-e2e=data-table-status]") === null).toBe(true)
+  })
+
   it("counts each status in its menu and filters by the status chosen", async () => {
     const calls: unknown[][] = []
     await mount(<AdminBlogListScreen {...listProps(calls)} />)
@@ -1635,9 +1641,8 @@ describe("figure problems in the editor (#620)", () => {
     const goToClasses = goTo.className.split(" ")
     expect(goToClasses).toContain("text-sm")
     expect(goToClasses).not.toContain("text-xs")
-    expect(
-      [...find("dialog").querySelectorAll("[autofocus]")].map((element) => element.textContent),
-    ).toEqual(["Go to problems"])
+    // `showModal()` takes the first marked control in tree order; "Cancel" is marked too.
+    expect(find("dialog").querySelector("[autofocus]")?.textContent).toBe("Go to problems")
     await clickOn(button("Publish anyway"))
     expect(calls.at(-1)).toEqual(["publish", { at: null, list: null }])
   })

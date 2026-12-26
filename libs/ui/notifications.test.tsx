@@ -153,8 +153,9 @@ describe("notifications screen", () => {
       expect(link.contains(item.querySelector("time"))).toBe(true)
     }
     // `AppFrame` owns the page's width; the screen sets none. `max-w-full` only caps the header's title
-    // at the column.
-    expect(root.innerHTML).not.toMatch(/\bmax-w-(?!full\b)|\bmx-auto\b/)
+    // at the column, and the library's header keeps a phone title's column readable with its own cap.
+    const own = root.innerHTML.replace("min-w-full max-w-40 sm:max-w-none", "")
+    expect(own).not.toMatch(/\bmax-w-(?!full\b)|\bmx-auto\b/)
   })
 
   it("draws a row's keyboard focus as the library's ring inside the row, which the card cannot clip", () => {

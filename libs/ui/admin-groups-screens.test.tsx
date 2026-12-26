@@ -190,6 +190,12 @@ function listProps(calls: unknown[][], props: Partial<AdminGroupsListScreenProps
 }
 
 describe(`the admin group list`, () => {
+  it(`leaves announcing the count to the filter bar, not to the table as well`, async () => {
+    await mount(<AdminGroupsListScreen {...listProps([])} />)
+    expect(document.querySelector(`table`) !== null).toBe(true)
+    expect(document.querySelector(`[data-e2e=data-table-status]`) === null).toBe(true)
+  })
+
   it(`sends the typed words once the typing pauses, on page 1, keeping the status and sort`, async () => {
     using time = new FakeTime()
     const calls: unknown[][] = []

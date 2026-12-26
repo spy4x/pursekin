@@ -177,6 +177,12 @@ function props(
 }
 
 describe("audit log screen", () => {
+  it("leaves announcing the count to its heading, not to the table as well", async () => {
+    await mount(<AdminAuditScreen {...props([])} />)
+    expect(has("table")).toBe(true)
+    expect(has("[data-e2e=data-table-status]")).toBe(false)
+  })
+
   it("sends every typed filter together when the operator applies them", async () => {
     const calls: unknown[][] = []
     await mount(<AdminAuditScreen {...props(calls)} />)

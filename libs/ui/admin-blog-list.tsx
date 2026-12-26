@@ -245,6 +245,8 @@ export function AdminBlogListScreen(props: AdminBlogListScreenProps): JSX.Elemen
                   data-e2e="admin-blog-list"
                 >
                   <DataTable
+                    // The filter bar announces the count already.
+                    announce={false}
                     mode="server"
                     class={TABLE_CLASS}
                     columns={postColumns(t, sharing, navigate)}

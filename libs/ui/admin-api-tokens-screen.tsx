@@ -181,6 +181,8 @@ export function AdminApiTokensScreen(props: AdminApiTokensScreenProps): JSX.Elem
             data-e2e="admin-api-tokens-list"
           >
             <DataTable
+              // The filter bar announces the count already.
+              announce={false}
               mode="server"
               class={tokenTableClass(true)}
               columns={tokenColumns({ ...props, withOwner: true, t })}
