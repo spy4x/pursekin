@@ -30,6 +30,10 @@ services:
         '-c',
         'max_connections=30', # Limit max client connections
         '-c',
+        'lock_timeout=30s', # A statement that waits this long for a lock fails and its transaction rolls back
+        '-c',
+        'idle_in_transaction_session_timeout=2min', # A transaction left without a statement this long is ended. The data export uploads between reads inside one
+        '-c',
         'wal_buffers=16MB', # Increase write-ahead log (WAL) buffers
         '-c',
         'min_wal_size=1GB', # Minimum size of WAL files

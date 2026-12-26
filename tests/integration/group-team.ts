@@ -49,6 +49,42 @@ export async function withSchema(body: (sql: postgres.Sql) => Promise<void>): Pr
   }
 }
 
+/**
+ * Runs `body` with a second pool of `max` connections on the database `sql` reads. It ends at once,
+ * so a query still open when `body` fails does not keep the test running.
+ */
+export async function withPool(
+  sql: postgres.Sql,
+  options: { max: number; connection?: Record<string, number> },
+  body: (pool: postgres.Sql) => Promise<void>,
+): Promise<void> {
+  const pool = postgres({
+    ...buildPostgresOptions(requireDbConnection()),
+    database: sql.options.database!,
+    transform: postgres.camel,
+    onnotice: () => {},
+    ...options,
+  })
+  try {
+    await body(pool)
+  } finally {
+    await pool.end({ timeout: 0 })
+  }
+}
+
+/** What `promise` resolves to, or `"still waiting"` when it has not settled after 10 s. */
+export async function within<T>(promise: Promise<T>): Promise<T | "still waiting"> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<"still waiting">((resolve) => {
+    timer = setTimeout(() => resolve("still waiting"), 10_000)
+  })
+  try {
+    return await Promise.race([promise, deadline])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function insertUser(sql: postgres.Sql): Promise<number> {
   const rows = await sql<IdRow[]>`
     WITH auth_user AS (INSERT INTO auth_users DEFAULT VALUES RETURNING id)

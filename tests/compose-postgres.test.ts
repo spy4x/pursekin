@@ -132,6 +132,12 @@ Deno.test("the current Postgres keeps its data under /var/lib/postgresql, in a d
   expect(OLDER_MAJORS.map(dataDir)).not.toContain(DATA_DIR)
 })
 
+Deno.test("the Compose database ends a long lock wait and an idle transaction", async () => {
+  const command = (await dbService()).command ?? []
+  expect(command).toContain("lock_timeout=30s")
+  expect(command).toContain("idle_in_transaction_session_timeout=2min")
+})
+
 Deno.test("the Compose database writes less WAL and keeps every durability protection", async () => {
   const command = (await dbService()).command ?? []
   expect(command).toContain("wal_compression=zstd")

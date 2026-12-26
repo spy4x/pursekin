@@ -23,7 +23,7 @@ import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.t
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { TEST_FREE_PLAN, TEST_PRO_PLAN, testLimits } from "../../libs/domain/billing/test-plans.ts"
-import { holdMemberChange, stillWaiting, team, withSchema } from "./group-team.ts"
+import { holdMemberChange, stillWaiting, team, within, withPool, withSchema } from "./group-team.ts"
 import { expectVersion7Ids } from "./ids.ts"
 
 /**
@@ -849,5 +849,31 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
         expect((await state(rule.id)).madeThrough).toBe(`1990-04-10`)
       },
     )
+
+    await step(`makes a foreign-currency entry on a pool of one connection`, async () => {
+      // 5000 yen is 37.50 dollars.
+      await new PostgresRateRepository(sql).insert(
+        Object.entries({ USD: `1.2`, JPY: `160` }).map(([quote, rate]) => ({
+          base: `EUR`,
+          quote,
+          rate,
+          date: `2026-12-31`,
+          source: RATE_SOURCES.ecb,
+        })),
+        new Date(),
+        (_rate, problem) => {
+          throw new Error(problem)
+        },
+      )
+      const h = await household()
+      const rule = await h.rule({ currency: `JPY`, amount: 5000 })
+
+      await withPool(sql, { max: 1 }, async (pool) => {
+        const report = await within(run(`2027-01-01T12:00:00Z`, { sql: pool }))
+
+        expect(report).toMatchObject({ made: 1, failed: 0 })
+        expect(await made(rule.id)).toMatchObject([{ accountAmount: `-3750`, converted: true }])
+      })
+    })
   })
 })

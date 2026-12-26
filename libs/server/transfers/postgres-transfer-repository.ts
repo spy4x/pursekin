@@ -40,11 +40,6 @@ interface TransferRow extends postgres.Row, Omit<Transfer, "sentAmount" | "recei
   receivedAmount: string
 }
 
-/** Reads a rate on a day, as the rate repository does. */
-interface RateReader {
-  lookup: PostgresRateRepository["lookup"]
-}
-
 /**
  * Checks, in the write's own transaction, that the actor may still change the household's
  * transfers, and returns their role. The lock it takes on the group makes every other write of the
@@ -78,14 +73,14 @@ async function assertWriterNow(
  * it (R17). Transfers write no audit event, as entries write none.
  */
 export class PostgresTransferRepository implements TransferRepository {
-  private readonly rates: RateReader
+  private readonly rates: PostgresRateRepository
 
   private readonly sql: postgres.Sql
 
   /** Takes the pool or a transaction handle; see {@link asPool}. */
-  constructor(sql: postgres.Sql | postgres.TransactionSql, rates?: RateReader) {
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
     this.sql = asPool(sql)
-    this.rates = rates ?? new PostgresRateRepository(sql)
+    this.rates = new PostgresRateRepository(sql)
   }
 
   async get(groupId: string, id: string): Promise<Transfer | null> {
@@ -183,7 +178,7 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async create(input: TransferCreateInput, actorId: number): Promise<TransferWriteResult> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
       const existing = await repository.find(input.groupId, input.id)
       if (existing) {
@@ -229,7 +224,7 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async update(input: TransferUpdateInput, actorId: number): Promise<Transfer> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
       const current = (
         await transaction<TransferRow[]>`
@@ -267,7 +262,7 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async delete(input: TransferDeleteInput, actorId: number): Promise<Transfer> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
       const [row] = await transaction<{ id: string }[]>`
         UPDATE transfers
@@ -294,7 +289,7 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async restore(input: TransferRestoreInput, actorId: number): Promise<Transfer> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
       const [row] = await transaction<{ id: string }[]>`
         UPDATE transfers
