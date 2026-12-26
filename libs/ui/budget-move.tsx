@@ -10,7 +10,7 @@ import { MoneyInput } from "@spy4x/preact-ui/money-input"
 import { Notice } from "@spy4x/preact-ui/notice"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { formatMoney } from "@spy4x/platform/universal/money"
-import { BUDGET_AMOUNT_MAX, type BudgetMonth } from "@domain/budgets"
+import { BUDGET_AMOUNT_MAX, type BudgetMonth, ownAvailable } from "@domain/budgets"
 import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals } from "@domain/money"
 import { type CategoryRow, placeCategories } from "./category-parts.tsx"
@@ -57,19 +57,6 @@ export const MOVE_MONEY_ACTION = `move-money`
 /** The value `data-budget-action` gives an overspent envelope's Move button. */
 export const moveAction = (categoryId: string) => `move-to-${categoryId}`
 
-/** Whether `categoryId` is `ancestor` or sits under it, so `ancestor`'s envelope counts its money. */
-function within(
-  envelopes: readonly { categoryId: string; parentId: string | null }[],
-  categoryId: string,
-  ancestor: string,
-): boolean {
-  const parentOf = new Map(envelopes.map((one) => [one.categoryId, one.parentId]))
-  for (let at: string | null | undefined = categoryId; at; at = parentOf.get(at)) {
-    if (at === ancestor) return true
-  }
-  return false
-}
-
 export interface MoveDialogProps {
   form: MoveFormView
   budgets: BudgetMonth
@@ -98,9 +85,9 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
   const isolated = (amount: number) => isolate(money(amount).replace(/[-−]/g, `$&⁠`))
   const { fromCategoryId: from, toCategoryId: to, amount } = form
   const archived = budgets.archivedEnvelopes ?? []
-  const envelopes = [...budgets.rows, ...archived]
+  // Each envelope's own balance: a parent's money is its own, never its subcategories' too.
   const availableOf = (categoryId: string | null) =>
-    envelopes.find((one) => one.categoryId === categoryId)?.envelope?.available ?? null
+    categoryId === null ? null : ownAvailable(budgets, categoryId)
   const byId = new Map(props.categories.map((category) => [category.id, category]))
   const nameOf = (categoryId: string) => byId.get(categoryId)?.name ?? ``
   const place = (listed: readonly { categoryId: string }[]) =>
@@ -121,12 +108,12 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
         </option>
       )
     })
-  /** What an envelope holds after the move: a parent counts its subcategories' money. */
+  /** What an envelope's own balance is after the move: only the money it itself gives or gets. */
   const after = (categoryId: string) => {
     const available = availableOf(categoryId)
     if (available === null || from === null || to === null || !amount) return null
-    const taken = within(envelopes, from, categoryId) ? amount : 0
-    const given = within(envelopes, to, categoryId) ? amount : 0
+    const taken = from === categoryId ? amount : 0
+    const given = to === categoryId ? amount : 0
     return available - taken + given
   }
   const fromAfter = from === null ? null : after(from)

@@ -269,12 +269,48 @@ describe("Move money on the budgets page", () => {
     await click("[data-e2e=move-save]")
     expect(saved).toBe(1)
 
-    // A parent holds its subcategories' money: a move into one of them leaves its total.
+    // A parent's own balance is €60.00 here (its €50.00 total less Market's -€10.00): the move
+    // takes from that, not from the family total.
     await mount({
-      moveForm: moveForm({ fromCategoryId: "food", toCategoryId: "market", amount: 1_000 }),
+      moveForm: moveForm({ fromCategoryId: "food", toCategoryId: "rent", amount: 1_000 }),
     })
-    expect(text("[data-e2e=move-after]")).toBe("After this: Food €50.00 · Market €0.00")
+    expect(text("[data-e2e=move-after]")).toBe("After this: Food €50.00 · Rent €10.00")
     expect(count("[data-e2e=move-below]")).toBe(0)
+  })
+
+  it("moves by a parent's own balance, not its family's", async () => {
+    // Food itself holds 0.00; its Market is at -50.00, so Food's family total is -50.00 too.
+    await mount({
+      budgets: month({
+        rows: [
+          row("food", envelope(0, 5_000, -5_000)),
+          row("market", envelope(0, 5_000, -5_000), "food"),
+          row("rent", envelope(0, 0, 0)),
+        ],
+      }),
+      moveForm: moveForm({ fromCategoryId: "rent", toCategoryId: "food", amount: 5_000 }),
+    })
+    // Food gets no Move button: only Market's overspend has one.
+    expect(rowMoveButtons()).toEqual(["Move money to Market"])
+    expect(text("#move-to option[value=food]")).toBe("Food · €0.00")
+    // The €50.00 lands in Food itself, so Food ends at €50.00, not at its family's €0.00.
+    expect(text("[data-e2e=move-after]")).toContain("Food €50.00")
+
+    // Market holds 50.00 that belongs to it, so Food's own 0.00 cannot give any away: a move out
+    // of Food warns, and its family total of 50.00 does not offer that money.
+    await mount({
+      budgets: month({
+        rows: [
+          row("food", envelope(5_000, 0, 5_000)),
+          row("market", envelope(5_000, 0, 5_000), "food"),
+          row("rent", envelope(0, 0, 0)),
+        ],
+      }),
+      moveForm: moveForm({ fromCategoryId: "food", toCategoryId: "rent", amount: 5_000 }),
+    })
+    expect(text("#move-from option[value=food]")).toBe("Food · €0.00")
+    expect(text("[data-e2e=move-below]")).toBe("This takes Food below zero.")
+    expect(rowMoveButtons()).toEqual([])
   })
 
   it("says what each field lacks, that a move is final, and why a move failed", async () => {
@@ -369,7 +405,7 @@ describe("Move money on the budgets page", () => {
     expect(text("[data-e2e=move-after]")).toBe("After this: Fruit -⁠€5.00 · Rent €25.00")
     expect(text("[data-e2e=move-below]")).toBe("This takes Fruit below zero.")
 
-    // Its own live parent holds its money already: the parent's total stays.
+    // Food's own €40.00 gains the €10.00 Fruit gives it; its family total stays at €50.00.
     await mountArchived({ fromCategoryId: "fruit", toCategoryId: "food", amount: 1_000 })
     expect(text("[data-e2e=move-after]")).toBe("After this: Fruit €10.00 · Food €50.00")
   })

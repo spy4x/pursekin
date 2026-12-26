@@ -619,6 +619,29 @@ export interface ArchivedEnvelope {
 }
 
 /**
+ * What a category holds itself this month, without its subcategories': a parent's envelope sums its
+ * own and its children's, archived ones included, so their `available` is taken out. The move
+ * dialog works with this, never with the family total. `null` when a figure is past the safe range.
+ */
+export function ownAvailable(shown: BudgetMonth, categoryId: string): number | null {
+  const found = shown.rows.find((row) => row.categoryId === categoryId)?.envelope ??
+    shown.archivedEnvelopes?.find((item) => item.categoryId === categoryId)?.envelope
+  if (!found) return 0
+  if (found.available === null) return null
+  const children = [
+    ...shown.rows.filter((row) => row.parentId === categoryId).map((row) => row.envelope),
+    ...(shown.archivedEnvelopes ?? []).filter((item) => item.parentId === categoryId)
+      .map((item) => item.envelope),
+  ]
+  let own = found.available
+  for (const child of children) {
+    if (child?.available === null) return null
+    own -= child?.available ?? 0
+  }
+  return own
+}
+
+/**
  * The band and whole percent of `spending` against a `limit` above zero (R15). Integers only:
  * below 80% green, from 80% yellow, from 95% up to exactly 100% orange, past it red, so 100.01% is
  * red though it reports 100. Refunds past the spending read as 0%.
