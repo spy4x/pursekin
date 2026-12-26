@@ -252,9 +252,26 @@ describe("ClipperView when the kept connection fails", () => {
     expect(find(`[data-e2e="clipper-problem"]`).textContent).toContain("revoked")
     expect(document.querySelector(`[data-e2e="clipper-retry"]`)).toBeNull()
     expect(shown("clipper-problem-next")).toContain("API tokens")
+    expect(find(`[data-e2e="clipper-disconnect"]`).className).toContain("primary")
     expect(document.activeElement).not.toBe(document.body)
   })
+
+  it("sends a viewer to an admin for the editor role, without pushing Disconnect", async () => {
+    fakes({ connection: CONNECTION }, { refuse: "ROLE_INSUFFICIENT" })
+
+    await popup()
+
+    expectRoleAdvice()
+  })
 })
+
+/** The problem screen a viewer sees: who to ask, no Try again, and a quiet Disconnect. */
+function expectRoleAdvice(): void {
+  expect(shown("clipper-problem-next")).toContain("editor role")
+  expect(shown("clipper-problem-next")).not.toContain("API tokens")
+  expect(shown("clipper-retry")).toBeNull()
+  expect(find(`[data-e2e="clipper-disconnect"]`).className).not.toContain("primary")
+}
 
 describe("ClipperView with refused drafts", () => {
   it("shows why a connection refusal keeps the draft waiting", async () => {
@@ -267,6 +284,7 @@ describe("ClipperView with refused drafts", () => {
 
     expect(shown("clipper-problem")).toContain("role")
     expect(shown("clipper-waiting")).toBe("1 entry waiting to be sent")
+    expectRoleAdvice()
   })
 
   it("puts a draft refused while its kept screen is up back into the form", async () => {
@@ -682,6 +700,45 @@ describe("ClipperView disconnecting with drafts waiting", () => {
 
       expect(deleted).toBe(deletions)
       expect(shown("clipper-connect")).not.toBeNull()
+    })
+  }
+
+  it("says the drafts couldn't be read when the check itself fails", async () => {
+    const kept: Kept = { connection: CONNECTION }
+    const lock = ports.lock!
+    let broken = false
+    ports.lock = (work) => broken ? Promise.reject(new Error(`no lock`)) : lock(work)
+    fakes(kept, { ai: "AI_OFF" })
+    await popup()
+    broken = true
+
+    await press("clipper-disconnect")
+
+    expect(shown("clipper-leave")).toContain("couldn't be read")
+    expect(kept.connection).toEqual(CONNECTION)
+  })
+
+  for (const found of ["waiting", "unreadable"] as const) {
+    it(`asks again when the empty storage is ${found} by Confirm`, async () => {
+      const kept: Kept = { connection: CONNECTION }
+      let deleted = 0
+      ports.deleteStore = () => Promise.resolve(void deleted++)
+      fakes(kept, { ai: "AI_OFF" })
+      await popup()
+      await press("clipper-disconnect")
+      expect(shown("clipper-disconnect-dialog")).not.toBeNull()
+      // Another Clipper stores a draft, or the storage stops answering.
+      if (found === "waiting") {
+        await store.putEntry({ entityId: GROUP, status: "pending" } as never)
+      } else store.readOutbox = () => Promise.reject(new Error(`cannot open`))
+
+      await press("clipper-disconnect-confirm")
+
+      expect(shown("clipper-drafts-keep")).not.toBeNull()
+      expect(shown("clipper-leave")!.includes("couldn't be read")).toBe(found === "unreadable")
+      expect(kept.connection).toEqual(CONNECTION)
+      expect(deleted).toBe(0)
+      if (found === "waiting") expect((await store.readOutbox()).length).toBe(1)
     })
   }
 

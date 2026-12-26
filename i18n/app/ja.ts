@@ -3724,6 +3724,8 @@ export default {
     "この端末から API トークンと保存した既定値を削除します。世帯の取引はそのまま残ります。Pursekin は各トークンを一度しか表示しないため、再接続するにはプロフィール → API トークンで新しいトークンが必要になることがあります。",
   "Clipper.problemNext":
     "解決するには、接続を解除してから、プロフィール → API トークンで発行した新しい API トークンで再接続してください。",
+  "Clipper.problemNextRole":
+    "管理者かオーナーに編集者のロールを頼んでから、もう一度 Clipper を開いてください。",
   "Clipper.groupNotFound": "この世帯は存在しないか、すでに所属していません。",
   "Clipper.planLimit": "この世帯はプランの上限に達しました。",
   "Clipper.offline":

@@ -4193,6 +4193,8 @@ export default {
     "Esto elimina tu token de API y los valores predeterminados guardados en este dispositivo. Los movimientos de tu hogar siguen igual. Pursekin muestra cada token solo una vez, así que para volver a conectar puede que necesites uno nuevo en Perfil, Tokens de API.",
   "Clipper.problemNext":
     "Para solucionarlo, desconecta y vuelve a conectar con un token de API nuevo desde Perfil, Tokens de API.",
+  "Clipper.problemNextRole":
+    "Pide a un administrador o al propietario el rol de editor y vuelve a abrir el Clipper.",
   "Clipper.groupNotFound": "Este hogar no existe o ya no formas parte de él.",
   "Clipper.planLimit": "Este hogar ha alcanzado el límite de su plan.",
   "Clipper.offline":

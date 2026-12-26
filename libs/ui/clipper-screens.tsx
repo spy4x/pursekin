@@ -180,6 +180,12 @@ export interface ClipperProblemScreenProps {
   footer: ComponentChildren
 }
 
+/** Whether `message` refuses the person's role: a new token would be refused the same way. */
+export function isRoleRefusal(message: Message): boolean {
+  return typeof message === `object` && `error` in message &&
+    message.error.reason === `ROLE_INSUFFICIENT`
+}
+
 /** The stored connection failed its check when the popup opened: why, and what to do. */
 export function ClipperProblemScreen(props: ClipperProblemScreenProps): JSX.Element {
   const t = useAppText()
@@ -193,7 +199,7 @@ export function ClipperProblemScreen(props: ClipperProblemScreenProps): JSX.Elem
         </div>
         {!props.onRetry && (
           <p class="text-sm text-muted" data-e2e="clipper-problem-next">
-            {t.t(`Clipper.problemNext`)}
+            {t.t(isRoleRefusal(props.message) ? `Clipper.problemNextRole` : `Clipper.problemNext`)}
           </p>
         )}
         {props.onRetry && (

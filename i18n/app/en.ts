@@ -3854,6 +3854,8 @@ export default {
     "This removes your API token and saved defaults from this device. Entries in your household stay as they are. Pursekin shows each token only once, so to reconnect you may need a new one under Profile, API tokens.",
   "Clipper.problemNext":
     "To fix this, disconnect, then connect again with a new API token from Profile, API tokens.",
+  "Clipper.problemNextRole":
+    "Ask an admin or the owner for the editor role, then open the Clipper again.",
   "Clipper.groupNotFound": "This household doesn't exist, or you're no longer in it.",
   "Clipper.planLimit": "This household has reached its plan's limit.",
   "Clipper.offline":
