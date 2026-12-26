@@ -176,7 +176,9 @@ describe("GroupCurrencySection", () => {
     const input = find<HTMLInputElement>("[data-e2e=group-currency-field] input")
     // Compared as a flag: a diff of two DOM nodes runs out of memory.
     expect(document.activeElement === input).toBe(true)
-    // Focus opens the list, with the saved currency as its selected row.
+    // Focus alone opens nothing. A click opens the list, with the saved currency as its selected row.
+    expect(has("[role=option]")).toBe(false)
+    await act(() => input.click())
     expect(find("[role=option][aria-selected=true]").textContent).toMatch(/^EUR/)
     expect(find("[data-e2e=group-currency-use]").textContent).toBe("Use \u2068Euro\u2069")
   })

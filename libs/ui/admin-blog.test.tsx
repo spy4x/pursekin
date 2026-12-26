@@ -1635,9 +1635,8 @@ describe("figure problems in the editor (#620)", () => {
     const goToClasses = goTo.className.split(" ")
     expect(goToClasses).toContain("text-sm")
     expect(goToClasses).not.toContain("text-xs")
-    expect(
-      [...find("dialog").querySelectorAll("[autofocus]")].map((element) => element.textContent),
-    ).toEqual(["Go to problems"])
+    // `showModal()` takes the first marked control in tree order; "Cancel" is marked too.
+    expect(find("dialog").querySelector("[autofocus]")?.textContent).toBe("Go to problems")
     await clickOn(button("Publish anyway"))
     expect(calls.at(-1)).toEqual(["publish", { at: null, list: null }])
   })
