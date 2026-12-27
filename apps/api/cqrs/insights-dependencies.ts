@@ -1,5 +1,6 @@
 import { preferencesDefinition } from "@domain/identity"
 import type { InsightsHandlerDependencies } from "../features/insights/handlers.ts"
+import { createBudgetMonthHandler } from "../features/budgets/handlers.ts"
 import {
   PostgresAiReviewCounter,
   PostgresInsightsSource,
@@ -7,7 +8,9 @@ import {
 import { config } from "../services/config.ts"
 import { db, sql } from "../services/db.ts"
 import { log } from "../services/log.ts"
-import { budgetMonthHandler } from "./query-handlers/budget-month.ts"
+import { budgetDependencies } from "./budget-dependencies.ts"
+
+const budgetMonthHandler = createBudgetMonthHandler(budgetDependencies)
 
 /**
  * What the AI review runs on: the actor's role read from Postgres, the household's settings, the

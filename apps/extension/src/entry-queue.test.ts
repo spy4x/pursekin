@@ -468,6 +468,20 @@ describe(`entry queue`, () => {
     expect(deleted).toBe(0)
   })
 
+  for (const state of [`empty`, `waiting`, `unreadable`] as const) {
+    it(`finds its storage ${state} on a check, and deletes nothing`, async () => {
+      const { ports, store, network, open } = device()
+      let deleted = 0
+      ports.deleteStore = () => Promise.resolve(void deleted++)
+      network.online = false
+      if (state === `waiting`) await open().save(uuidV7(), draft())
+      if (state === `unreadable`) store.readOutbox = () => Promise.reject(new Error(`cannot open`))
+
+      expect(await open().inspect()).toBe(state)
+      expect(deleted).toBe(0)
+    })
+  }
+
   it(`refuses a save after the storage was deleted, writing nothing`, async () => {
     const { open, store, sent } = device()
     const queue = open()

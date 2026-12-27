@@ -26,7 +26,8 @@ const LOOP_KEYS: Record<LoopName, { name: string; title: string; caption: string
 
 /**
  * A feature loop in a plain frame, with its caption under it: the light clip in both page themes.
- * `feature-tiers.tsx` draws the loops beside the features they prove.
+ * `feature-tiers.tsx` draws the loops beside the features they prove. The pause button sits under
+ * the clip, whose every corner shows the app.
  */
 export function FeatureLoop(
   { loop, sizes = `(min-width: 1280px) 600px, (min-width: 768px) 672px, 100vw`, caption = true }: {
@@ -54,6 +55,7 @@ export function FeatureLoop(
           title={t.t(keys.title)}
           pauseLabel={t.t(`LoopVideo.pauseLabel`)}
           playLabel={t.t(`LoopVideo.playLabel`)}
+          buttonPlacement="below"
         />
       </WindowFrame>
     </div>

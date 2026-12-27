@@ -14,7 +14,7 @@ import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 
 const english = siteEnglishText()
 /** The audience pages in English. */
@@ -125,6 +125,19 @@ describe("the audience pages", () => {
           expect(button).toContain(`data-umami-event="try-demo"`)
           expect(button).toContain(`data-umami-event-from="for-${page.slug}"`)
         }
+      })
+
+      it("closes with account creation as the filled button, then the demo", async () => {
+        const { html } = await get(`/for/${page.slug}`)
+        const signUp = html.match(/<a[^>]*data-e2e="audience-sign-up-end"[^>]*>/)?.[0] ?? ``
+        const demo = html.match(/<a[^>]*data-e2e="audience-demo-end"[^>]*>/)?.[0] ?? ``
+
+        expect(signUp).toContain(`href="https://app.example.com/sign-up"`)
+        expect(signUp).toContain(`bg-primary-fill`)
+        expect(signUp).toContain(`data-umami-event="signup"`)
+        expect(signUp).toContain(`data-umami-event-from="for-${page.slug}"`)
+        expect(demo).not.toContain(`bg-primary-fill`)
+        expect(html.indexOf(signUp)).toBeLessThan(html.indexOf(demo))
       })
 
       it("gives both demo buttons a 44 px touch target", async () => {

@@ -1,4 +1,5 @@
 import type { APIRequestContext, BrowserContext } from "@playwright/test"
+import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
@@ -153,6 +154,45 @@ test.describe("the admin app", () => {
     } finally {
       await admin?.close()
       await cleanup(request, targetEmail)
+      await cleanup(request, operatorEmail)
+    }
+  })
+
+  test("the dashboard's retention table keeps 4.5:1 text contrast in the light and dark themes", async ({ browser, request }) => {
+    const operatorEmail = address("ops")
+    let admin: BrowserContext | null = null
+    try {
+      await signUp(request, operatorEmail)
+      const promoted = await request.post(`${appBase}/api/test/set-role`, {
+        data: { login: operatorEmail, role: OPERATOR },
+      })
+      expect(promoted.ok(), await promoted.text()).toBe(true)
+
+      admin = await browser.newContext({ baseURL: adminBase })
+      const ops = await admin.newPage()
+      await ops.goto(`${adminBase}/sign-in`)
+      await ops.locator("[data-e2e=auth-form-login]").fill(operatorEmail)
+      await ops.locator("[data-e2e=auth-form-password]").fill(password)
+      await ops.locator("[data-e2e=auth-form-submit]").click()
+      // The tinted column holds the muted text of the weeks that have not come yet.
+      const notYet = ops.locator("[data-e2e=admin-retention-row] [data-highlight] .text-muted")
+      await expect(notYet).not.toHaveCount(0)
+      // A row under the pointer is lighter, which lowers the contrast of its text.
+      await notYet.last().hover()
+
+      for (const colorScheme of ["light", "dark"] as const) {
+        await ops.emulateMedia({ colorScheme, reducedMotion: "reduce" })
+        await expect(ops.locator("html")).toHaveCSS("color-scheme", colorScheme)
+        const axe = await new AxeBuilder({ page: ops })
+          .include("[data-e2e=admin-dashboard-retention]")
+          .withRules(["color-contrast"])
+          .analyze()
+        expect(axe.passes, `axe measured no text in the ${colorScheme} theme`).toHaveLength(1)
+        expect(axe.violations.flatMap((v) => v.nodes.map((n) => n.failureSummary)), colorScheme)
+          .toEqual([])
+      }
+    } finally {
+      await admin?.close()
       await cleanup(request, operatorEmail)
     }
   })

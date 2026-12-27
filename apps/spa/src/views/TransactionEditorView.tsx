@@ -5,10 +5,15 @@ import { useFormat, When } from "@spy4x/preact-ui/format"
 import { Rich } from "@spy4x/preact-ui/i18n"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
-import { TransactionEditorScreen } from "@ui/transaction-editor-screen.tsx"
-import { readNext, RECURRING_PATHS, TRANSACTION_PATHS, TRANSFER_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { canWrite, groupTimeZone } from "@domain/groups"
+import { TransactionEditorScreen } from "@ui/transactions/transaction-editor-screen.tsx"
+import {
+  readNext,
+  RECURRING_PATHS,
+  TRANSACTION_PATHS,
+  TRANSFER_PATHS,
+} from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -60,7 +65,7 @@ export function TransactionEditorView(
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const youId = sessionState.value.user?.id ?? null
   const entry = transactionId === null ? undefined : store.byId.value.get(transactionId)
   const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
@@ -96,7 +101,7 @@ export function TransactionEditorView(
   return (
     <>
       <TransactionEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         loading={loading}
         notFound={transactionId !== null && !entry && entriesReady && !!membership}
         transaction={row}
@@ -160,12 +165,12 @@ export function TransactionEditorView(
             })
           }
         }}
-        onDelete={canWrite && entry
+        onDelete={writable && entry
           ? async () => {
             if (await store.remove(entry.id)) navigate(TRANSACTION_PATHS.list)
           }
           : undefined}
-        repeatHref={canWrite && entry ? RECURRING_PATHS.fromEntry(entry.id) : undefined}
+        repeatHref={writable && entry ? RECURRING_PATHS.fromEntry(entry.id) : undefined}
         pending={store.pendingId.value !== null}
         backHref={back}
         focusField={field === "account" || field === "category" ? field : null}
@@ -183,11 +188,11 @@ export function TransactionEditorView(
           }
           : undefined}
         recentCurrencies={accountsStore.currencies.value}
-        offline={canWrite && !network.online.value}
+        offline={writable && !network.online.value}
         navigate={navigate}
       />
       <UnsavedGuard
-        when={canWrite && store.unsaved.value}
+        when={writable && store.unsaved.value}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

@@ -26,7 +26,7 @@ import { downloadDisposition } from "@server/files/files.ts"
 import type { AppDbBase } from "@api/services/db-base.ts"
 import { readFeatureJson } from "@api/services/json-body.ts"
 import type { APIContext } from "../../_types.ts"
-import type { AdminApiModule } from "./module.ts"
+import { type AdminApiModule, servedAttachmentKinds } from "./module.ts"
 import { NOTE_WIDGETS, NoteError, parseNoteWidgetRequest } from "@domain/notes"
 import { NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { entitlementsOf } from "@domain/billing"
@@ -92,8 +92,10 @@ export interface AdminGroupsRouteDependencies {
   /** The image tiles' own, larger budget, so paging through pictures leaves `limit` alone. */
   thumbnailLimit: MiddlewareHandler<APIContext>
   groups: AdminGroupsService
-  /** The notes' switch; off, the widget and file routes, which read notes, are not mounted. */
+  /** The notes' switch; off, the widget route, which reads notes, is not mounted. */
   notes?: NotesSetup
+  /** Whether any attachment kind is served; off, the file routes are not mounted. Left out: on. */
+  attachments?: boolean
 }
 
 export const ADMIN_GROUP_NOT_FOUND = `Group not found`
@@ -113,7 +115,7 @@ function bareType(contentType: string): string {
 
 /**
  * A stored file's bytes on the admin host: its confirmed type, never sniffed. It sets the store's
- * sandbox policy, but the app-wide `securityHeaders` replaces it for now (spy4x/ts-libs#772); a
+ * sandbox policy, `sandbox; default-src 'none'`, which the app-wide `securityHeaders` keeps; a
  * file that is markup is never shown in place, only saved.
  */
 function fileBody(
@@ -166,13 +168,13 @@ const REFUSALS: Record<
     status: 409,
     error: `This is the person's only group, and everyone keeps at least one.`,
   },
-  [AdminGroupActOutcome.SubscriptionRenews]: {
-    status: 409,
-    error: `The group's subscription still renews. Its owner cancels it before a transfer.`,
-  },
   [AdminGroupActOutcome.RecipientBlocked]: {
     status: 409,
     error: `This member is blocked. Unblock them before handing the group over.`,
+  },
+  [AdminGroupActOutcome.NoAccess]: {
+    status: 403,
+    error: `Your account can no longer act in the operator area. Sign in again.`,
   },
 }
 
@@ -210,14 +212,14 @@ function operatorOf(c: Context<APIContext>): AdminGroupOperator {
  *   operator before it answers, and answers 403 unless `Sec-Fetch-Site` is `same-origin`, since a
  *   GET that writes the operator's audit row must not be one another site can start. A file is
  *   found only through its own group's path. Every answer carries the confirmed type and `nosniff`;
- *   its sandbox policy is replaced by the app's own for now (spy4x/ts-libs#772).
+ *   its own `sandbox; default-src 'none'` policy is kept by the app-wide headers.
  * - `GET /groups/:id/widgets/:widgetId?from=&to=&timeZone=` is one overview widget's data in the
  *   default layout, the same counts a member's overview shows. Never a member's layout.
  */
 export function createAdminGroupsRoutes(
   dependencies: AdminGroupsRouteDependencies,
 ): Hono<APIContext> {
-  const { groups, limit, thumbnailLimit, notes = NOTES_ON } = dependencies
+  const { groups, limit, thumbnailLimit, notes = NOTES_ON, attachments = true } = dependencies
 
   /** The answer after an action: the group as it reads now, or the refusal. */
   async function answer(c: Context<APIContext>, groupId: string, outcome: AdminGroupActOutcome) {
@@ -262,36 +264,40 @@ export function createAdminGroupsRoutes(
     return fileBody(file, bytes, disposition)
   }
 
-  /** The overview widget and file routes, which read notes: mounted only with the notes on. */
+  /** The overview widget route, which reads notes: mounted only with the notes on. */
   function mountNoteReads(app: Hono<APIContext>) {
     app.get(`/groups/:id/widgets/:widgetId`, limit, async (c) => {
       const groupId = c.req.param(`id`)
       if (!isUuid(groupId)) return errorResponse(c, `not_found`, { message: ADMIN_GROUP_NOT_FOUND })
-      let request: NoteWidgetRequest
+      let data
       try {
-        request = parseNoteWidgetRequest({
+        const request = parseNoteWidgetRequest({
           groupId,
           from: c.req.query(`from`),
           to: c.req.query(`to`),
           timeZone: c.req.query(`timeZone`),
         })
+        data = await groups.widget(groupId, c.req.param(`widgetId`), request)
       } catch (error) {
         if (error instanceof NoteError) {
           return errorResponse(c, `bad_request`, { message: error.message })
         }
         throw error
       }
-      const data = await groups.widget(groupId, c.req.param(`widgetId`), request)
       if (data === null) return errorResponse(c, `not_found`, { message: ADMIN_GROUP_NOT_FOUND })
       return c.json(data)
     })
-      .get(`/groups/:id/files`, limit, async (c) => {
-        const groupId = c.req.param(`id`)
-        const filter = parseAdminGroupFileFilter(new URL(c.req.url).searchParams)
-        const files = isUuid(groupId) ? await groups.files(groupId, filter) : null
-        if (!files) return errorResponse(c, `not_found`, { message: ADMIN_GROUP_NOT_FOUND })
-        return c.json(files)
-      })
+  }
+
+  /** The group's file routes, which read every served attachment kind: mounted with any kind. */
+  function mountFileReads(app: Hono<APIContext>) {
+    app.get(`/groups/:id/files`, limit, async (c) => {
+      const groupId = c.req.param(`id`)
+      const filter = parseAdminGroupFileFilter(new URL(c.req.url).searchParams)
+      const files = isUuid(groupId) ? await groups.files(groupId, filter) : null
+      if (!files) return errorResponse(c, `not_found`, { message: ADMIN_GROUP_NOT_FOUND })
+      return c.json(files)
+    })
       .get(`/groups/:id/files/:fileId/thumbnail`, thumbnailLimit, (c) => serveFile(c, `thumbnail`))
       .get(`/groups/:id/files/:fileId/open`, limit, (c) => serveFile(c, `open`))
       .get(`/groups/:id/files/:fileId/download`, limit, (c) => serveFile(c, `download`))
@@ -326,9 +332,9 @@ export function createAdminGroupsRoutes(
       if (!detail) return errorResponse(c, `not_found`, { message: ADMIN_GROUP_NOT_FOUND })
       return c.json(detail)
     })
-  // The overview's widgets count notes, and the admin app shows files under the notes' module:
-  // off with the notes, whatever other attachment kind is served.
+  // The overview's widgets count notes: off with the notes. The files follow the served kinds.
   if (notes.on) mountNoteReads(routes)
+  if (attachments) mountFileReads(routes)
   return routes
     .post(`/groups/:id/invitations/:invitationId/revoke`, limit, async (c) => {
       const groupId = c.req.param(`id`)
@@ -471,7 +477,8 @@ export function createAdminGroups(
 /** The groups module: the list, one group and the operator's actions on it. */
 export const groupsAdminModule: AdminApiModule = {
   id: `groups`,
-  routes: ({ db, limit, thumbnailLimit, billing, readFile, notes, now, aiReview }) => {
+  routes: (context) => {
+    const { db, limit, thumbnailLimit, billing, readFile, notes, now, aiReview } = context
     // Read on the first call: the routes are built before any database is reached.
     const fileCaps: AdminFileCaps = async (groupId) => {
       const plan = await createPlanOf(db.billing, billing)(groupId)
@@ -491,6 +498,7 @@ export const groupsAdminModule: AdminApiModule = {
         { now, perHousehold: aiReview?.perHousehold ?? null },
       ),
       notes,
+      attachments: servedAttachmentKinds(context).length > 0,
     })
   },
 }

@@ -272,8 +272,8 @@ test.describe("transactions offline", () => {
       // The Escape above kept the entry: after a whole trip to the editor, it is still there.
       await expect(flowers.locator("[data-e2e=transaction-conflict]")).toHaveCount(1)
 
-      // Confirmed, the entry leaves the device, and focus moves on to the next entry. The open
-      // dialog first focuses its close button, so focus moves to confirm only after it opens.
+      // The dialog opens with focus on “Keep it”. Move focus to “Discard transaction” to confirm.
+      // The entry then leaves the device and focus moves to the next entry.
       await discard.focus()
       await partnerPage.keyboard.press("Space")
       await expect(dialog).toBeVisible()

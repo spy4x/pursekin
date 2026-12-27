@@ -108,6 +108,7 @@ function categoryKind(
   return {
     kind,
     label,
+    adminNumbers: [`children`],
     message: (details) => {
       const said = named(alone, `GroupActivity.categoryChangedUnnamed`, details)
       const count = children(details)

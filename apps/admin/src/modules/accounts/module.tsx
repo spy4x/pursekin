@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconBank } from "@spy4x/preact-icons"
-import { ADMIN_ACCOUNTS_PATH, AdminAccountsScreen } from "@ui/admin-accounts-screen.tsx"
+import { ADMIN_ACCOUNTS_PATH, AdminAccountsScreen } from "@ui/admin/accounts-screen.tsx"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { type AccountsModuleState, createAccountsState } from "./state.ts"
 

@@ -34,6 +34,8 @@ export interface State {
    * Whether the notes example is on, as `MpaConfig.notes`.
    */
   notes: boolean
+  /** Whether the pages and the search name the referral reward, as `MpaConfig.referrals`. */
+  referrals: boolean
   /**
    * Whether the blog has a live post (`blogLinkMiddleware`); `false` hides the Blog link and the
    * RSS link from every page.

@@ -7,22 +7,26 @@ import { rangeForPreset } from "@spy4x/preact-ui/date-range"
 import { rangeFromSearch, rangeToSearch } from "@spy4x/preact-ui/date-range-search"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import {
-  canMutateNotes,
   canRead,
   canRename,
+  canWrite,
   type CountWidgetResult,
-  GroupRole,
+  type GroupRole,
   groupTimeZone,
 } from "@domain/groups"
-import { freePlanAllowsNothing, needsFirstPlan } from "@domain/billing"
+import { needsFirstPlan } from "@domain/billing"
 import { NOTE_WIDGET_IDS } from "@domain/notes"
 import { MONEY_WIDGET_IDS } from "@domain/transactions"
 import { BUDGET_WIDGET_IDS } from "@domain/budgets"
-import { OVERVIEW_DEFAULT_PRESET, OVERVIEW_PRESETS, OverviewScreen } from "@ui/overview-screen.tsx"
-import { OVERVIEW_VIEWS, overviewWidgets } from "@ui/overview-widgets.ts"
-import { GROUP_PATHS, OVERVIEW_PATHS, SCREEN_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
-import { AiReviewSection, aiReviewShown } from "@ui/ai-review.tsx"
+import {
+  OVERVIEW_DEFAULT_PRESET,
+  OVERVIEW_PRESETS,
+  OverviewScreen,
+} from "@ui/overview/overview-screen.tsx"
+import { OVERVIEW_VIEWS, overviewWidgets } from "@ui/overview/overview-widgets.ts"
+import { GROUP_PATHS, OVERVIEW_PATHS, SCREEN_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
+import { AiReviewSection, aiReviewShown } from "@ui/transactions/ai-review.tsx"
 import { singleKeys } from "@platform/shortcuts.ts"
 import { type AiReviewStore, aiReviewStore } from "../state/ai-review.ts"
 import { billingStore } from "../state/billing.ts"
@@ -37,6 +41,7 @@ import { toasts } from "../state/toasts.ts"
 import { onboardingStore } from "../state/onboarding.ts"
 import { notesOn } from "../modules.ts"
 import { sellingOn } from "../native-app.ts"
+import { asksForFirstPlan } from "./HomeView.tsx"
 import { OnboardingView } from "./OnboardingView.tsx"
 
 /** The page's own keys, `d` and `c`, while the overview is open; `null` on every other page. */
@@ -134,11 +139,16 @@ export function OverviewView(
     return () => household.reset()
   }, [groupId, membership !== undefined])
 
+  // Leaving forgets the answers, so coming back reads every widget again, never the old numbers.
+  useEffect(() => () => overviewStore.reset(), [])
+
   // The owner of a new group under a free plan that allows nothing is told to choose a plan, as the
   // home page tells them on sign-in, and with the same exceptions (`landingPath`).
-  const asksForPlan = membership?.role === GroupRole.OWNER && freePlanAllowsNothing() &&
-    !isGuestSession() &&
-    groupsStore.groups.value.every((group) => group.role === GroupRole.OWNER)
+  const asksForPlan = asksForFirstPlan({
+    role: membership?.role,
+    groups: groupsStore.groups.value,
+    guest: isGuestSession(),
+  })
   useEffect(() => {
     if (asksForPlan) void billingStore.load(groupId)
   }, [asksForPlan, groupId, membership?.changeSequence])
@@ -247,7 +257,7 @@ export function OverviewView(
           () => {},
         )}
       emptyGroup={totalNow === 0 && !showsMoney && membership
-        ? { canCreate: isSelected && canMutateNotes(membership.role) && !choosePlan }
+        ? { canCreate: isSelected && canWrite(membership.role) && !choosePlan }
         : null}
       // The native apps sell nothing: no notice that leads to the Billing tab.
       choosePlanHref={choosePlan && sellingOn() ? GROUP_PATHS.billing(groupId) : null}

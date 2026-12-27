@@ -10,7 +10,7 @@ import {
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
 } from "@domain/transactions"
-import type { Message } from "@ui/message.ts"
+import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
 import {

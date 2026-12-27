@@ -43,6 +43,7 @@ import { MemoryCategoryRepository } from "../_testing/memory-categories.ts"
 import { MemoryTransactionRepository } from "../_testing/memory-transactions.ts"
 import { MemoryTransferRepository } from "../_testing/memory-transfers.ts"
 import { useCommandMiddleware } from "../cqrs/command-middleware.ts"
+import { createGuestGate } from "../cqrs/guest-gate.ts"
 import { createEntitlementGate } from "../cqrs/entitlement-gate.ts"
 import { ENTITLEMENT_NEEDS } from "../cqrs/entitlement-needs.ts"
 import { PreferencesGetQuery } from "../cqrs/queries.ts"
@@ -258,6 +259,7 @@ function transferBot(options: Options = {}) {
   }, ENTITLEMENT_NEEDS)
   if (options.idempotent) {
     useCommandMiddleware(commandBus, {
+      guests: createGuestGate({ isGuest: () => Promise.resolve(false) }),
       idempotency: createIdempotencyMiddleware({ store: new MemoryIdempotencyStore({}) }),
       entitlements,
     })

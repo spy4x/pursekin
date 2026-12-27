@@ -120,6 +120,8 @@ export interface AdminUserDetail {
   preferences: AdminUserPreferences
   /** When their one billing trial went to a group, or `null` while unused. ISO 8601. */
   trialUsedAt: string | null
+  /** Whether the person finished setting up a second factor (`users.mfa` is configured). */
+  twoFactorOn: boolean
 }
 
 /** How many audit rows the detail page shows. */
@@ -244,10 +246,10 @@ export interface AdminStats {
   /** When the numbers were read. ISO 8601. */
   generatedAt: string
   /**
-   * True when `people`, `groups` or `notes` is the database's estimate rather than a count: a table
+   * Which of `people`, `groups` and `notes` are the database's estimate rather than a count: a table
    * that large is not counted on every load. Absent means counted.
    */
-  approximate?: boolean
+  approximate?: ("people" | "groups" | "notes")[]
   /** People with an account that is not deleted. */
   people: number
   /** Blocked people among them. */

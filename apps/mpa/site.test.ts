@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import { h } from "preact"
 import { renderToString } from "preact-render-to-string"
 import AppWrapper from "./routes/_app.tsx"
@@ -65,7 +65,8 @@ const info = {
 /** The plan /pricing sells, read from the catalog the page reads. */
 const HOUSEHOLD = findPlan(PRO_PLAN_ID)!
 
-const neverCalled = () => Promise.reject(new Error("the website called the API"))
+/** The API of a page view: it answers with the form ticket the newsletter forms post. */
+const ticketApi = () => Promise.resolve(Response.json({ ticket: "page-ticket" }))
 
 /** A page component, typed for `App.route`: `define.page` types its props for one handler. */
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
@@ -76,7 +77,7 @@ const guarded = { middlewares: [optionalLanguageGuard] }
 /** The website's pages behind its middleware and its `_app` document, as in production. */
 function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
   return new App<State>()
-    .use(pageMiddleware(siteConfig, neverCalled, newsletter))
+    .use(pageMiddleware(siteConfig, ticketApi, newsletter))
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
@@ -110,7 +111,7 @@ const handler = siteWith(() => true)
  * would answer every unknown address with the home page.
  */
 const languageHome = new App<State>()
-  .use(pageMiddleware(config, neverCalled, () => true))
+  .use(pageMiddleware(config, ticketApi, () => true))
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
   .route("/:lang", { component: view(Home) })
@@ -127,7 +128,10 @@ const UMAMI = {
 const withAnalytics = siteWith(() => true, { ...config, analytics: UMAMI })
 
 async function page(path: string, app = handler): Promise<{ status: number; html: string }> {
-  const response = await app(new Request(`${site}${path}`), info)
+  const response = await app(
+    new Request(`${site}${path}`, { headers: { accept: "text/html" } }),
+    info,
+  )
   return { status: response.status, html: await response.text() }
 }
 
@@ -211,7 +215,9 @@ function worksToday(html: string): string {
 
 /** The home hero's buttons in order: each one's `data-e2e`, address and look (`Button`'s fill). */
 function heroActions(html: string): [string, string | undefined, string][] {
-  return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|demo|notify|github))"[^>]*>/g)]
+  return [
+    ...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:sign-up|self-host|demo|notify|github))"[^>]*>/g),
+  ]
     .map(([tag, name]) => {
       const look = tag.includes(`bg-primary-fill`)
         ? `primary`
@@ -223,16 +229,17 @@ function heroActions(html: string): [string, string | undefined, string][] {
 }
 
 describe("the public website", () => {
-  it("answers the home page with what Pursekin is as its heading, self-hosting first, then the public demo, and its head tags", async () => {
+  it("answers the home page with what Pursekin is as its heading, account creation first, then self-hosting and the public demo, and its head tags", async () => {
     const { status, html } = await page("/")
     const main = element(html, "main")!
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe(
-      "Pursekin is a free, open-source (AGPL\u20113.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or wait for the paid cloud.",
+      "Pursekin is a free, open-source (AGPL\u20113.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or use the paid cloud.",
     )
     expect(heroActions(html)).toEqual([
-      ["home-self-host", "/docs/self-host", "primary"],
+      ["home-sign-up", `${spa}/sign-up`, "primary"],
+      ["home-self-host", "/docs/self-host", "outline"],
       ["home-demo", `${spa}/try`, "outline"],
     ])
     expect(hrefOf(linkNamed(main, "Read the self-hosting guide"))).toBe("/docs/self-host")
@@ -261,7 +268,7 @@ describe("the public website", () => {
     const { html } = await page("/ru")
 
     expect(headingOne(html)).toBe(
-      "Pursekin \u2014 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0439 \u0443\u0447\u0451\u0442 \u0444\u0438\u043d\u0430\u043d\u0441\u043e\u0432 \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c (AGPL\u20113.0) \u0434\u043b\u044f \u0441\u0435\u0431\u044f \u0438\u043b\u0438 \u0441\u0435\u043c\u044c\u0438, \u0432 \u043b\u044e\u0431\u044b\u0445 \u0432\u0430\u043b\u044e\u0442\u0430\u0445. \u0421\u0442\u0430\u0432\u044c\u0442\u0435 \u0435\u0433\u043e \u043d\u0430 \u0441\u0432\u043e\u0439 \u0441\u0435\u0440\u0432\u0435\u0440 \u0438\u043b\u0438 \u0434\u043e\u0436\u0434\u0438\u0442\u0435\u0441\u044c \u043f\u043b\u0430\u0442\u043d\u043e\u0433\u043e \u043e\u0431\u043b\u0430\u043a\u0430.",
+      "Pursekin \u2014 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0439 \u0443\u0447\u0451\u0442 \u0444\u0438\u043d\u0430\u043d\u0441\u043e\u0432 \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c (AGPL\u20113.0) \u0434\u043b\u044f \u0441\u0435\u0431\u044f \u0438\u043b\u0438 \u0441\u0435\u043c\u044c\u0438, \u0432 \u043b\u044e\u0431\u044b\u0445 \u0432\u0430\u043b\u044e\u0442\u0430\u0445. \u0421\u0442\u0430\u0432\u044c\u0442\u0435 \u0435\u0433\u043e \u043d\u0430 \u0441\u0432\u043e\u0439 \u0441\u0435\u0440\u0432\u0435\u0440 \u0438\u043b\u0438 \u0432\u043e\u0437\u044c\u043c\u0438\u0442\u0435 \u043f\u043b\u0430\u0442\u043d\u043e\u0435 \u043e\u0431\u043b\u0430\u043a\u043e.",
     )
   })
 
@@ -285,14 +292,15 @@ describe("the public website", () => {
     expect((await page("/de/pricing")).status).toBe(200)
   })
 
-  it("answers the home page with self-hosting first and the public demo second while the newsletter is off", async () => {
+  it("answers the home page with account creation first while the newsletter is off", async () => {
     const { html } = await page("/", withoutNewsletter)
     const main = element(html, "main")!
 
     expect(linkNamed(html, "Get notified")).toBeUndefined()
     expect(main).not.toContain(`id="newsletter"`)
     expect(heroActions(html)).toEqual([
-      ["home-self-host", "/docs/self-host", "primary"],
+      ["home-sign-up", `${spa}/sign-up`, "primary"],
+      ["home-self-host", "/docs/self-host", "outline"],
       ["home-demo", `${spa}/try`, "outline"],
     ])
   })
@@ -312,19 +320,34 @@ describe("the public website", () => {
     }
   })
 
-  it("leads the hero's and the header's self-host buttons to the guide in the page's language", async () => {
+  it("makes account creation the filled button of the header and the hero, in every language", async () => {
     for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
       for (const app of [handler, withoutNewsletter]) {
         const { html } = await page(localePath(language, "/"), app)
-        const guide = localePath(language, "/docs/self-host")
-        const button = element(html, "header")!
-          .match(/<a\b[^>]*data-e2e="site-self-host"[^>]*>([\s\S]*?)<\/a>/)
+        const header = element(html, "header")!
+          .match(/<a\b[^>]*data-e2e="site-sign-up"[^>]*>([\s\S]*?)<\/a>/)
+        const hero = html.match(/<a\b[^>]*data-e2e="home-sign-up"[^>]*>([\s\S]*?)<\/a>/)
 
-        expect(hrefOf(button?.[0]), language).toBe(guide)
-        expect(linkText(button?.[1] ?? ""), language)
-          .toBe(siteTranslator(language).t(`HeaderAction.selfHost`))
-        expect(heroActions(html)[0], language).toEqual(["home-self-host", guide, "primary"])
+        expect(hrefOf(header?.[0]), language).toBe(`${spa}/sign-up`)
+        expect(header?.[0], language).toContain("bg-primary-fill")
+        expect(linkText(header?.[1] ?? ""), language).toBe(t.t(`HeaderAction.signUp`))
+        expect(linkText(hero?.[1] ?? ""), language).toBe(t.t(`PricingHousehold.action`))
+        expect(heroActions(html)[0], language)
+          .toEqual(["home-sign-up", `${spa}/sign-up`, "primary"])
       }
+    }
+  })
+
+  it("keeps the self-hosting guide in the header's links, on desktop and in the mobile menu", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const header = element((await page(localePath(language, "/"))).html, "header")!
+      const guide = localePath(language, "/docs/self-host")
+      const label = siteTranslator(language).t(`HeaderAction.selfHost`)
+      const links = [...header.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)]
+        .filter(([tag]) => hrefOf(tag) === guide)
+
+      expect(links.map(([, text]) => linkText(text)), language).toEqual([label, label])
     }
   })
 
@@ -407,7 +430,8 @@ describe("the public website", () => {
       ["GitHub", REPOSITORY_URL],
       ["Self-host", "/docs/self-host"],
     ]))
-    expect(nav.map(([name]) => name)).not.toContain("Pricing")
+    expect(nav).toContainEqual(["Pricing", "/pricing"])
+    expect(hrefOf(linkNamed(footer, "Pricing"))).toBe("/pricing")
     expect(linkNamed(header, "Sign in")).toBeUndefined()
     expect(linkNamed(footer, "Sign in")).toBeUndefined()
     expect(header).not.toContain(`href="${site}/sign-`)
@@ -438,7 +462,7 @@ describe("the public website", () => {
     it(`shares ${path} with the ${key} card, its size and its alt text`, async () => {
       const { html } = await page(path)
 
-      expect(metaContent(html, "og:image")).toBe(`${site}/og/${key}.png`)
+      expect(metaContent(html, "og:image")).toBe(`${site}${asset(`/og/${key}.png`)}`)
       expect(metaContent(html, "og:image:width")).toBe("1200")
       expect(metaContent(html, "og:image:height")).toBe("630")
       expect(metaContent(html, "og:image:alt")).toBe(ogImageAlt(key))
@@ -724,10 +748,15 @@ describe("the public website", () => {
       "https://www.linkedin.com/in/anton-shubin",
       "https://www.upwork.com/freelancers/ashubin",
     ]))
-    expect(person.worksFor).toMatchObject({
-      "@type": "Organization",
-      "@id": "https://neatsoft.dev/#org",
-      name: "NeatSoft PTE LTD",
+    expect(person.worksFor).toEqual({
+      "@type": "Role",
+      roleName: "Co-Founder and CEO",
+      worksFor: {
+        "@type": "Organization",
+        "@id": "https://neatsoft.dev/#org",
+        name: "NeatSoft PTE LTD",
+        url: "https://neatsoft.dev",
+      },
     })
   })
 
@@ -774,34 +803,24 @@ describe("the public website", () => {
     expect(await response.text()).toContain("prefers-color-scheme")
   })
 
-  it("links the Household card to the newsletter in the page's language, never to the app's closed sign-up, and the Self-host card to GitHub, each named for Umami", async () => {
-    const links = [["/pricing", "/subscribe"], ["/de/pricing", "/de/subscribe"]]
-    for (const [path, subscribePath] of links) {
+  it("links the Household card to the app's sign-up in every language, and the Self-host card to GitHub, each named for Umami", async () => {
+    for (const path of ["/pricing", "/de/pricing"]) {
       const { html } = await page(path)
 
-      const notify = html.match(/<a[^>]*data-e2e="pricing-notify"[^>]*>/)?.[0]
-      expect(hrefOf(notify), path).toBe(subscribePath)
-      expect(notify, path).toContain(`data-umami-event="notify"`)
-      expect(notify, path).toContain(`data-umami-event-from="pricing"`)
-      expect(html, path).not.toContain(`href="${spa}/sign-up"`)
+      const signUp = html.match(/<a[^>]*data-e2e="pricing-signup"[^>]*>/)?.[0]
+      expect(hrefOf(signUp), path).toBe(`${spa}/sign-up`)
+      expect(signUp, path).toContain(`data-umami-event="signup"`)
+      expect(signUp, path).toContain(`data-umami-event-from="pricing"`)
+      expect(html, path).not.toContain(`data-e2e="pricing-cloud-closed"`)
     }
-    const closed = await page("/pricing")
-    expect(closed.html).toMatch(
-      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>The cloud is not open yet\./,
-    )
-    const closedDe = await page("/de/pricing")
-    const note = closedDe.html.match(
-      /<p[^>]*data-e2e="pricing-cloud-closed"[^>]*>[\s\S]*?<\/p>/,
-    )?.[0]
-    expect(hrefOf(note?.match(/<a[^>]*>/)?.[0])).toBe("/de/subscribe")
-    const { html } = closed
+    const { html } = await page("/pricing")
     const github = html.match(/<a[^>]*data-e2e="pricing-github"[^>]*>/)?.[0]
     expect(hrefOf(github)).toBe(REPOSITORY_URL)
     expect(github).toContain(`data-umami-event="github"`)
     expect(github).toContain(`data-umami-event-from="pricing"`)
   })
 
-  it("offers self-hosting at no cost and the Household plan monthly and yearly, before tax, in the pricing page's structured data", async () => {
+  it("offers self-hosting at no cost and the Household plan monthly and yearly, tax included, in the pricing page's structured data", async () => {
     const graph = jsonLdGraph((await page("/pricing")).html)
     const paid = (period: string, amount: number) => ({
       "@type": "Offer",
@@ -814,7 +833,7 @@ describe("the public website", () => {
         price: amount / 100,
         priceCurrency: "USD",
         billingDuration: period,
-        valueAddedTaxIncluded: false,
+        valueAddedTaxIncluded: true,
       },
     })
 
@@ -836,7 +855,7 @@ describe("the public website", () => {
     )
   })
 
-  it("offers only free self-hosting in the structured data of every page but pricing, while the cloud cannot be bought", async () => {
+  it("offers only free self-hosting in the structured data of every page but pricing, which alone shows the cloud's prices", async () => {
     for (
       const path of ["/", "/features/multi-currency", "/alternatives/actual-budget", "/for/expats"]
     ) {
@@ -853,14 +872,13 @@ describe("the public website", () => {
     }
   })
 
-  it("shows the API reference from docs/token-api.md, with its sections and the footer link to it", async () => {
+  it("shows the API reference from docs/token-api.md, with its sections", async () => {
     const { status, html } = await page("/docs/api")
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe("API reference")
     expect(html).toContain(`<h2 id="quick-start">Quick start</h2>`)
     expect(hrefOf(linkNamed(html, "Quick start"))).toBe("#quick-start")
-    expect(hrefOf(linkNamed(html, "API docs"))).toBe("/docs/api")
     expect(hrefOf(linkNamed(html, "docs/token-api.md"))).toBe(
       `${REPOSITORY_URL}/blob/main/docs/token-api.md`,
     )
@@ -895,14 +913,11 @@ describe("the public website", () => {
     }
   })
 
-  it("links the API reference from the footer and the docs card with the notes off", async () => {
-    for (const path of ["/", "/docs"]) {
-      const { status, html } = await page(path, withoutNotes)
+  it("links the API reference from the docs card with the notes off", async () => {
+    const { status, html } = await page("/docs", withoutNotes)
 
-      expect(status, path).toBe(200)
-      expect(html, path).toMatch(/href="\/docs\/api[#"]/)
-    }
-    const { html } = await page("/docs", withoutNotes)
+    expect(status).toBe(200)
+    expect(html).toMatch(/href="\/docs\/api[#"]/)
     expect(html).toContain(`API reference`)
     expect(html).toContain(`entries and transfers endpoints`)
     expect(html).not.toContain(`notes endpoints`)
@@ -963,6 +978,17 @@ describe("the public website", () => {
     expect(xml).toContain(`<link>${site}/changelog</link>`)
     const robots = await (await handler(new Request(`${site}/robots.txt`), info)).text()
     expect(robots).toContain(`# Changelog feed: ${site}/changelog.xml`)
+  })
+
+  it("says on the pricing page that tax is included and checkout may offer your currency", async () => {
+    const { html } = await page("/pricing")
+
+    expect(html).toContain(`Prices in US dollars, tax included.`)
+    expect(html).toContain(`includes any VAT or sales tax`)
+    expect(html).toContain(`Checkout may offer to charge you in your own currency.`)
+    expect(html).toContain(`Checkout may offer to charge it in your own currency`)
+    expect(html).not.toContain(`you pay exactly`)
+    expect(html).not.toContain(`added at checkout`)
   })
 
   it("links the docs and the changelog from every page's footer", async () => {
@@ -1050,13 +1076,14 @@ describe("the public website", () => {
     expect(html).toContain(`<meta name="robots" content="noindex, nofollow"`)
   })
 
-  it("keeps the pricing page out of search results in every language, with no language alternates", async () => {
+  it("offers the pricing page to search engines in every language, with its language alternates", async () => {
     for (const language of SITE_LANGUAGES) {
       const path = localePath(language, `/pricing`)
       const { html } = await page(path)
 
-      expect(html, path).toContain(`<meta name="robots" content="noindex, nofollow"`)
-      expect(html, path).not.toContain(`rel="alternate" hreflang=`)
+      expect(html, path).not.toContain(`content="noindex`)
+      expect(html, path).toContain(`<link rel="canonical" href="${site}${path}"`)
+      expect(html, path).toContain(`rel="alternate" hreflang=`)
     }
   })
 
@@ -1097,6 +1124,7 @@ describe("the public website", () => {
         ...FEATURE_PAGES.flatMap(({ slug }) =>
           SITE_LANGUAGES.map((language) => localePath(language, `/features/${slug}`))
         ),
+        ...SITE_LANGUAGES.map((language) => localePath(language, `/pricing`)),
         ...AUDIENCE_PAGES.flatMap(({ slug }) =>
           SITE_LANGUAGES.map((language) => localePath(language, `/for/${slug}`))
         ),
@@ -1133,7 +1161,7 @@ describe("the public website", () => {
 
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-12-24T00:00:00.000Z")
+    expect(lastmods["/ar"]).toBe("2026-12-27T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
       .toBe("2026-12-20T00:00:00.000Z")
@@ -1148,14 +1176,15 @@ describe("the public website", () => {
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
     )
     expect(english).toEqual({
-      "/": "2026-12-24T00:00:00.000Z",
-      "/features": "2026-12-22T00:00:00.000Z",
+      "/": "2026-12-27T00:00:00.000Z",
+      "/features": "2026-12-27T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
       ...Object.fromEntries(
         AUDIENCE_PAGES.map(({ slug, updated }) => [`/for/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
+      "/pricing": `${PRICING_UPDATED}T00:00:00.000Z`,
       "/alternatives": `${ALTERNATIVES_UPDATED}T00:00:00.000Z`,
       ...Object.fromEntries(
         ALTERNATIVES.map(({ slug, checked }) => [
@@ -1170,8 +1199,8 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-24T00:00:00.000Z",
-      "/terms": "2026-11-07T00:00:00.000Z",
+      "/privacy": "2026-12-27T00:00:00.000Z",
+      "/terms": "2026-12-27T00:00:00.000Z",
     })
   })
 
@@ -1264,6 +1293,8 @@ describe("the public website", () => {
     ) expect(html).toContain(record)
     expect(html).toContain(`Frankfurter`)
     expect(html).toContain(`It is not end-to-end encrypted`)
+    expect(html).toContain(`Link, its merchant of record service`)
+    expect(html).toContain(`its service Link acts as the merchant of record`)
   })
 
   it("says on the privacy page what passes through Telegram's servers when you use the bot, and that Telegram keeps that chat", async () => {
@@ -1366,6 +1397,19 @@ describe("the public website", () => {
     const { html } = await page("/terms")
 
     expect(html).toContain(`$4 a month or $40 a year, in US dollars, per household of up to 6`)
+    expect(html).toContain(`The price includes any VAT or sales tax`)
+    expect(html).toContain(`You can still read, edit, delete and export what it has`)
+    expect(html).toContain(`27 December 2026`)
+    expect(html).toContain(`sold through Link, Stripe&#39;s merchant of record service`)
+    expect(html).toContain(`LINK.COM*`)
+    expect(html).toContain(`Checkout may offer to charge it in your own currency`)
+    expect(html).toContain(`at its own exchange rate, which includes a markup`)
+    expect(html).toContain(`href="https://link.com/terms"`)
+    expect(html).toContain(`your agreement for using Pursekin itself is with NeatSoft`)
+    expect(html).toContain(
+      `Link, through which the subscription is sold, may also refund a payment within 60 days`,
+    )
+    expect(html).not.toContain(`you pay exactly`)
     expect(html).toContain(`$40 today, then $40 every year until you cancel.`)
     expect(html).toContain(`$4 today, then $4 every month until you cancel.`)
     expect(html).toContain(`If you are a consumer in Germany`)
@@ -1467,7 +1511,7 @@ describe("the public website", () => {
 
     expect(html).not.toContain("page-hero-meta")
     expect(linkText(status ?? "")).toBe(
-      `Live and ready to use: sign-up is by invite, and self-hosting is open. Updated ${
+      `Live and ready to use, in the cloud or on your own server. Updated ${
         new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" })
           .format(new Date(`${STATUS_UPDATED}T00:00:00Z`))
       }. Where it stands`,
@@ -1541,19 +1585,9 @@ describe("the public website", () => {
     }
   })
 
-  it("loads the focus script on the home page, naming the newsletter section and its email field", async () => {
-    const { html } = await page("/")
-    const script = html.match(/<script [^>]*src="\/field-focus\.js"[^>]*>/)?.[0] ?? ""
-
-    expect(script).toContain(`data-hash="newsletter"`)
-    expect(script).toContain(`data-field="home-email"`)
-    expect(script).toContain(`defer`)
-    expect(html).toContain(`id="newsletter"`)
-    expect(html).toMatch(/<input [^>]*id="home-email"/)
-  })
-
   it("names the source code's licence in llms.txt as AGPL-3.0, Pursekin's own", async () => {
     const text = await (await handler(new Request(`${site}/llms.txt`), info)).text()
+    expect(text).toContain(`Status: live, in the cloud and self-hosted.`)
 
     expect(text).toContain(
       `(${REPOSITORY_URL}): The code, the README and the docs, under the AGPL-3.0`,
@@ -1618,7 +1652,7 @@ describe("the public website", () => {
     expect(html).not.toContain("/analytics.js")
   })
 
-  it("names the self-host links of the header and the hero, the hero's demo link, the cloud card's notify and GitHub links and the newsletter form for Umami", async () => {
+  it("names the sign-up and self-host links of the header and the hero, the hero's demo link, the cloud card's sign-up link and the newsletter form for Umami", async () => {
     const { html } = await page("/", withAnalytics)
     const umami = (source: string, e2e: string) => {
       const tag = source.match(new RegExp(`<a[^>]*data-e2e="${e2e}"[^>]*>`))?.[0] ?? ``
@@ -1628,18 +1662,20 @@ describe("the public website", () => {
       ]
     }
 
-    expect(umami(html, `site-self-host`)).toEqual([`self-host`, `header`])
+    expect(umami(html, `site-sign-up`)).toEqual([`signup`, `header`])
+    expect(umami(html, `home-sign-up`)).toEqual([`signup`, `hero`])
+    const header = element(html, "header")!
+    expect(header.match(/data-umami-event="self-host" data-umami-event-from="header"/g))
+      .toHaveLength(2)
     expect(umami(html, `home-self-host`)).toEqual([`self-host`, `hero`])
     expect(umami(html, `home-demo`)).toEqual([`try-demo`, `hero`])
-    expect(linkNamed(html, "Get notified")).toContain(`data-umami-event="notify"`)
-    expect(linkNamed(html, "Get notified")).toContain(`data-umami-event-from="cloud"`)
     const withoutForm = siteWith(() => false, { ...config, analytics: UMAMI })
-    const cloudGithub = linkNamed(
-      element((await page("/", withoutForm)).html, "main")!,
-      "Follow the build on GitHub",
-    )
-    expect(cloudGithub).toContain(`data-umami-event="github"`)
-    expect(cloudGithub).toContain(`data-umami-event-from="cloud"`)
+    for (const home of [html, (await page("/", withoutForm)).html]) {
+      const signUp = element(home, "main")!
+        .match(/<a\b[^>]*data-umami-event-from="cloud"[^>]*>/g)
+        ?.find((tag) => tag.includes(`data-umami-event="signup"`))
+      expect(hrefOf(signUp)).toBe(`${spa}/sign-up`)
+    }
     expect(html.match(/<form[^>]*data-e2e="home-subscribe"[^>]*>/)?.[0]).toContain(
       `data-analytics-submit="newsletter-subscribe"`,
     )
@@ -1661,6 +1697,48 @@ describe("the public website", () => {
     expect(html).toContain("This website keeps no visitor statistics, and neither does the app.")
     expect(html).not.toContain("Umami")
   })
+
+  it("promises a household file on your own server only, not a new household in the cloud", async () => {
+    const home = (await page("/")).html
+    const features = (await page("/features")).html
+
+    expect(home).toContain("Export a household to a file, and import it on your own server")
+    expect(features).toContain("at any time, and import it into your own server.")
+    expect(home + features).not.toMatch(/import it (again|later)/)
+  })
+
+  it("names the price in the home page's cloud card, with a link to the pricing page", async () => {
+    const card = (await page("/")).html.match(/id="ways".*?<\/section>/s)![0]
+
+    expect(card).toContain("$4 a month or $40 a year")
+    expect(card).toContain(`href="/pricing"`)
+  })
+
+  it("says on the pricing page that an account comes first, then the plan and the payment", async () => {
+    const { html } = await page("/pricing")
+
+    expect(html).toContain("Create an account, then choose monthly or yearly and pay through Link")
+    expect(html).not.toContain("You pay when you sign up")
+  })
+
+  it("says on the terms page that a renewal in your own currency can differ", async () => {
+    const renewal = (await page("/terms")).html.match(/id="renewal".*?id="refunds"/s)![0]
+
+    expect(renewal).toContain("These amounts are in US dollars.")
+    expect(renewal).toContain("converted again at each renewal and can differ")
+  })
+
+  it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
+    const { html } = await page("/pricing")
+
+    expect(html).toContain("Read, edit, delete and export what you have.")
+    expect(html).toContain(
+      "You cannot add accounts, transactions, transfers, categories or repeating entries, " +
+        "invite members or set budget limits until you pay again.",
+    )
+    expect(html).toContain("open it, edit it, delete it and export it")
+    expect(html).toContain("inviting members and setting budget limits need the plan again")
+  })
 })
 
 describe("a demo on its own host (DEMO_ORIGIN)", () => {
@@ -1677,6 +1755,6 @@ describe("a demo on its own host (DEMO_ORIGIN)", () => {
   it("points the home hero's demo button at DEMO_ORIGIN/try when set", async () => {
     const app = siteWith(() => true, { ...config, demoOrigin: demo })
     const { html } = await page("/", app)
-    expect(heroActions(html)[1]).toEqual(["home-demo", `${demo}/try`, "outline"])
+    expect(heroActions(html)[2]).toEqual(["home-demo", `${demo}/try`, "outline"])
   })
 })

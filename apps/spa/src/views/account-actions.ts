@@ -1,8 +1,8 @@
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { AccountKind } from "@domain/accounts"
-import type { AccountActions } from "@ui/accounts-screen.tsx"
-import { messageText } from "@ui/message.ts"
+import type { AccountActions } from "@ui/accounts/accounts-screen.tsx"
+import { messageText } from "@ui/shell/message.ts"
 import type { accountsStore } from "../state/accounts.ts"
 import type { toasts } from "../state/toasts.ts"
 

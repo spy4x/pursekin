@@ -12,7 +12,7 @@ import {
   DEFAULT_CATEGORY_ICON,
 } from "@domain/categories"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
-import type { Message } from "@ui/message.ts"
+import type { Message } from "@ui/shell/message.ts"
 import { apiAsUser } from "./realtime-call.ts"
 import { READ_KEYS } from "./read-keys.ts"
 import { refusedField } from "../i18n.ts"

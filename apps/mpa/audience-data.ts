@@ -142,7 +142,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceIndividuals.caption`,
     },
     features: [`import`, `budgets`],
-    updated: `2026-12-20`,
+    updated: `2026-12-27`,
   },
   {
     slug: `expats`,
@@ -207,7 +207,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceCouples.caption`,
     },
     features: [`households`, `live-sync`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-27`,
   },
   {
     slug: `families`,

@@ -8,18 +8,20 @@ import {
   ADMIN_BLOG_PATHS,
   type AdminBlogFilter,
   AdminBlogListScreen,
-} from "@ui/admin-blog-list.tsx"
-import { AdminBlogEditorScreen } from "@ui/admin-blog-editor.tsx"
+} from "@ui/admin/blog-list.tsx"
+import { AdminBlogCommentsScreen } from "@ui/admin/blog-comments.tsx"
+import { AdminBlogEditorScreen } from "@ui/admin/blog-editor.tsx"
 import {
   ADMIN_BLOG_SHARING_PATHS,
   AdminBlogChannelScreen,
   AdminBlogChannelsScreen,
-} from "@ui/admin-blog-channels.tsx"
-import { AdminBlogSharingScreen } from "@ui/admin-blog-sharing.tsx"
-import { ADMIN_BLOG_VIDEO_PATH, AdminBlogVideoScreen } from "@ui/admin-blog-video.tsx"
-import { useAdminText } from "@ui/i18n.ts"
+} from "@ui/admin/blog-channels.tsx"
+import { AdminBlogSharingScreen } from "@ui/admin/blog-sharing.tsx"
+import { ADMIN_BLOG_VIDEO_PATH, AdminBlogVideoScreen } from "@ui/admin/blog-video.tsx"
+import { useAdminText } from "@ui/shell/i18n.ts"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { type BlogState, createBlogState } from "./state.ts"
+import { type BlogCommentsState, createBlogCommentsState } from "./comments-state.ts"
 import { createSharingState, type SharingState } from "./sharing-state.ts"
 import { createVideoState, type VideoState } from "./video-state.ts"
 
@@ -115,6 +117,7 @@ function BlogEditorView(
   }, [id, context])
   useEffect(() => {
     void state.loadExtras()
+    void state.readDemo()
   }, [context])
   const editor = state.editor.value
   // The Problems panel rechecks the body about a second after typing stops.
@@ -186,6 +189,15 @@ function BlogEditorView(
         onRetryHistory={() => void state.retryHistory()}
         now={state.now()}
         navigate={context.navigate}
+        // The demo's admin may not upload, so it does not see "Insert image" (docs/demo.md).
+        image={state.demo.value === false
+          ? {
+            image: state.image.value,
+            onOpen: state.openImage,
+            onClose: state.closeImage,
+            onInsert: state.insertImage,
+          }
+          : undefined}
       />
       <UnsavedGuard
         when={state.unsaved()}
@@ -308,6 +320,7 @@ function BlogSharingView(
       resultsError={page.resultsError}
       onResults={(channelId, counts) => void state.enterResults(channelId, counts)}
       onRetryPost={(channelId) => void state.retryPost(channelId)}
+      onReadNow={(channelId) => void state.readNow(channelId)}
       announcement={page.announcement}
       navigate={context.navigate}
     />
@@ -347,20 +360,30 @@ function BlogVideoView(
         postId={postId}
         postTitle={current ? page.postTitle : null}
         kind={kind}
-        onKindChange={(next) =>
-          context.navigate(ADMIN_BLOG_VIDEO_PATH(postId, next), { replace: true })}
+        // The router's own `navigate`: a tab change loses nothing, so the guard must not ask.
+        onKindChange={(next) => go(ADMIN_BLOG_VIDEO_PATH(postId, next), { replace: true })}
         videos={current ? page.videos : null}
         loadError={current ? page.loadError : null}
         onRetry={() => void state.load(postId)}
         form={current ? state.form(kind) : null}
         errors={page.errors}
         pending={page.pending}
+        assetErrors={page.assetErrors}
         withdrawError={page.withdrawError}
         onChange={(form) => state.edit(kind, form)}
         onSave={() => void state.save(kind)}
         onApprove={() => void state.approve(kind)}
+        onUpload={(asset, file) => void state.upload(kind, asset, file)}
+        onChoose={(name) => void state.choose(kind, name)}
         onWithdraw={() => void state.withdraw(kind)}
         onWithdrawClose={state.closeWithdraw}
+        edits={current ? state.edits() : null}
+        changesError={page.changesError}
+        onEdits={state.editTranscript}
+        onRequestChanges={() => void state.requestChanges()}
+        onCancelRequest={() => void state.cancelRequest()}
+        fileUrl={state.fileUrl}
+        candidateUrl={state.candidateUrl}
         navigate={context.navigate}
       />
       <UnsavedGuard
@@ -379,6 +402,39 @@ function BlogVideoView(
   )
 }
 
+/** One comments state per signed-in session, as for the blog's own. */
+const commentsStates = new WeakMap<AdminContext, BlogCommentsState>()
+
+function commentsState(context: AdminContext): BlogCommentsState {
+  let state = commentsStates.get(context)
+  if (!state) {
+    state = createBlogCommentsState(context.request, context.toasts)
+    commentsStates.set(context, state)
+  }
+  return state
+}
+
+/** The comments queue, at `/blog/comments`: it opens on the comments that wait. */
+function BlogCommentsView({ context }: { context: AdminContext }): JSX.Element {
+  const state = commentsState(context)
+  useEffect(() => {
+    void state.load(`pending`)
+  }, [context])
+  return (
+    <AdminBlogCommentsScreen
+      status={state.status.value}
+      comments={state.comments.value}
+      error={state.error.value}
+      busy={state.busy.value}
+      onStatus={(status) => void state.load(status)}
+      onRetry={() => void state.load(state.status.value)}
+      onApprove={(id) => void state.approve(id)}
+      onRemove={(id) => void state.remove(id)}
+      navigate={context.navigate}
+    />
+  )
+}
+
 /** Posts on the public website: the list, the editor, the sharing channels and checklists. */
 export const blogModule: AdminModule = {
   id: `blog`,
@@ -388,6 +444,7 @@ export const blogModule: AdminModule = {
     // Before `/blog/:id`, which would take `channels` for a post's id.
     { path: ADMIN_BLOG_SHARING_PATHS.channels, View: BlogChannelsView },
     { path: `/blog/channels/:id`, View: BlogChannelView },
+    { path: ADMIN_BLOG_PATHS.comments, View: BlogCommentsView },
     { path: `/blog/:id/sharing`, View: BlogSharingView },
     { path: `/blog/:id/video`, View: BlogVideoView },
     // One route for `/blog/new` and `/blog/:id`, so the first save's move to the post's address

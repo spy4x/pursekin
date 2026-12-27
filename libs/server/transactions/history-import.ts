@@ -21,7 +21,7 @@ import {
   CategoryKind,
   DEFAULT_CATEGORY_ICON,
 } from "@domain/categories"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
 import { ImportError } from "@domain/imports"
 import {
   APP_HISTORY_IMPORT_KIND,
@@ -211,7 +211,7 @@ export const historyImportKind = importKind<HistoryValue>({
     { key: `notes`, label: `Notes` },
     { key: `line`, label: `Line` },
   ],
-  canCreate: canMutateNotes,
+  canCreate: canWrite,
   read(bytes) {
     // Only the rows leave the lock; the parsed export is unreachable once they are built.
     return historyReads.runExclusive(async () => {

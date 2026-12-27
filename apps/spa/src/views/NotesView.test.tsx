@@ -15,6 +15,7 @@ import { memoryLocation } from "wouter-preact/memory-location"
 import { act } from "preact/test-utils"
 import { type OnboardingStatus, UserMFAStatus, UserRole } from "@domain/identity"
 import { GroupRole } from "@domain/groups"
+import { LIST_GLOBALS } from "@ui/shell/list-testing.ts"
 import { groupsStore } from "../state/groups.ts"
 import { notesStore } from "../state/notes.ts"
 import { onboardingStore } from "../state/onboarding.ts"
@@ -60,12 +61,13 @@ const fresh: OnboardingStatus = {
 
 beforeAll(() => {
   // Preact draws into `document`, the router reads `location` and `history`, the library's tour
-  // needs the rest (see `libs/ui/onboarding.test.tsx`), the address filters ask whether a text
+  // needs the rest (see `libs/ui/overview/onboarding.test.tsx`), the address filters ask whether a text
   // field has focus (the two field classes), and every read the page starts is refused.
   const refuse = () =>
     Promise.resolve(Response.json({ error: { code: "NO", message: "No" } }, { status: 503 }))
   Object.assign(
     globalThis,
+    LIST_GLOBALS,
     Object.fromEntries(NAMES.map((name) => {
       if (name === "fetch") return [name, refuse]
       // Deno has no media queries: each test that needs a wide screen sets its own answer.
@@ -196,6 +198,37 @@ describe("NotesView", () => {
       )
       return history!
     }
+
+    it("reuses the notes while typing and searches changed notes immediately", async () => {
+      const saved = notesStore.notes.value
+      let reads = 0
+      try {
+        notesStore.notes.value = [{
+          ...saved[0],
+          get body() {
+            reads++
+            return "Milk"
+          },
+        }]
+        await mountAt("/notes?q=zebra")
+        const title = () => root!.querySelector("[data-e2e=note-item-title]")?.textContent
+        expect(title()).toBeUndefined()
+        const before = reads
+        const input = root!.querySelector<HTMLInputElement>("[data-e2e=notes-filter-bar] input")!
+        await act(() => {
+          input.value = "milk"
+          input.dispatchEvent(new window.Event("input", { bubbles: true }) as never)
+        })
+        expect(title()).toBe("Plan")
+        expect(reads).toBe(before)
+        await act(() => {
+          notesStore.notes.value = saved
+        })
+        expect(title()).toBeUndefined()
+      } finally {
+        notesStore.notes.value = saved
+      }
+    })
 
     /** The sort menu's button, found by the order it names. */
     function sortButton(label: string): HTMLButtonElement {

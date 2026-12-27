@@ -146,8 +146,11 @@ export interface DeviceCopy {
 /** What {@link deviceCopy} is built from. */
 export interface DeviceCopyOptions {
   copy: ChangesCopy<ChangesRows>
-  /** Asks the server for `group.changes` after `after`; a refusal rejects. */
-  fetch: (groupId: string, after: number) => Promise<unknown>
+  /**
+   * Asks the server for `group.changes` after `after`; a refusal rejects. `full` is true on every
+   * page of a full read, the one a window of notes applies to.
+   */
+  fetch: (groupId: string, after: number, options: { full: boolean }) => Promise<unknown>
   /** One pull at a time across the tabs that share the copy. */
   lock?: OutboxLock
 }
@@ -161,7 +164,7 @@ function byNewest(a: NoteItem, b: NoteItem): number {
 const NO_ROWS = { notes: [], tags: [], transactions: [], transfers: [], recurring_rules: [] }
 
 /**
- * The copy behind the notes and tags views. A row a write answered with (`putNote`, `putTag`) is
+ * The copy behind the notes and tags views. A row a write answered with (`put`) is
  * put at the cursor the group already has, never past it: a change another member made meanwhile
  * still arrives with the next pull. A group with no copy yet (its first pull failed) keeps the row
  * at cursor `0`, so the write the person just made still shows. The pull reads a copy at cursor `0`
@@ -219,7 +222,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
     drop: (groupId) => copy.drop(groupId),
     clear: () => copy.clear(),
     notes: {
-      async readNotes(groupId) {
+      async read(groupId) {
         known.add(groupId)
         const [notes, tags] = await Promise.all([
           copy.read("notes", groupId),
@@ -233,12 +236,12 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           .sort(byNewest)
       },
       hiddenTagIds: (groupId, noteId) => hiddenTagIds("notes", groupId, noteId),
-      putNote: (note) => put("notes", note),
-      removeNote: (noteId) => removeEverywhere("notes", noteId),
+      put: (note) => put("notes", note),
+      remove: (noteId) => removeEverywhere("notes", noteId),
       clear: () => copy.clear(),
     },
     tags: {
-      async readTags(groupId) {
+      async read(groupId) {
         known.add(groupId)
         const [tags, notes] = await Promise.all([
           copy.read("tags", groupId),
@@ -251,8 +254,8 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
         }
         return tags.map((tag) => ({ ...tag, noteCount: counts.get(tag.id) ?? 0 }))
       },
-      putTag: (tag) => put("tags", tag),
-      removeTag: (tagId) => removeEverywhere("tags", tagId),
+      put: (tag) => put("tags", tag),
+      remove: (tagId) => removeEverywhere("tags", tagId),
       clear: () => copy.clear(),
     },
     transactions: {

@@ -19,6 +19,7 @@ import {
 } from "@domain/recurring"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the rule requests need from the app: the buses. */
 export interface RecurringRuleOperationDependencies {
@@ -29,6 +30,21 @@ export interface RecurringRuleOperationDependencies {
   skip(command: RecurringRuleSkipCommand): Promise<{ rule: RecurringRule }>
   get(query: RecurringRuleGetQuery): Promise<{ rule: RecurringRule }>
   list(query: RecurringRuleListQuery): Promise<{ rules: RecurringRule[] }>
+}
+
+/** {@link createRecurringRuleOperations} with each request dispatched on its bus. */
+export function recurringRuleOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createRecurringRuleOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    delete: (command) => commandBus.execute(command),
+    restore: (command) => commandBus.execute(command),
+    skip: (command) => commandBus.execute(command),
+    get: (query) => queryBus.execute(query),
+    list: (query) => queryBus.execute(query),
+  })
 }
 
 /**

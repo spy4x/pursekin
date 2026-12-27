@@ -4,11 +4,9 @@ import { createIndexedDbOutboxStore } from "@spy4x/realtime/outbox-indexeddb"
 import type { NoteItem } from "../state/notes.ts"
 import type { TagItem } from "../state/tags.ts"
 import { type OfflineStorage, type OfflineTransport, withBrowserLock } from "./index.ts"
-import { createMemoryNotesCache } from "./memory-notes-cache.ts"
-import { createMemoryTagsCache } from "./memory-tags-cache.ts"
-import { databasePrefix, type NotePayload } from "./notes-cache.ts"
+import { createMemoryNotesCache, databasePrefix, type NotePayload } from "./notes-cache.ts"
 import { notesCollection } from "./notes-collection.ts"
-import { type TagPayload, tagsQueueDatabase } from "./tags-cache.ts"
+import { createMemoryTagsCache, type TagPayload, tagsQueueDatabase } from "./tags-cache.ts"
 import { TAGS_COLLECTION, tagsCollection } from "./tags-collection.ts"
 import { createMemoryTransactionsCache } from "./memory-transactions-cache.ts"
 import { transactionsQueueDatabase } from "./transactions-cache.ts"
@@ -164,13 +162,14 @@ export type CountOnceOptions = Omit<SendOnceOptions, "transport">
  * How many writes the queue of `userId` on the device holds, read without a layer: for a sign-out
  * while none is open (the module is off, or the layer waits for a deletion the device owes).
  * Nothing is opened on a device without a queue, and a browser that cannot list its databases
- * counts none.
+ * returns `undefined` so the caller can distinguish an unreadable queue from an empty one.
  */
 export async function countQueueOnce(
   { userId, storage = {}, databases = browserDatabases }: CountOnceOptions,
-): Promise<number> {
+): Promise<number | undefined> {
   const found = await findQueue(userId, databases)
-  if (!found || !hasAny(found)) return 0
+  if (!found) return undefined
+  if (!hasAny(found)) return 0
   // Read without the queue's lock: counting changes nothing, and a layer whose own read of the
   // queue stalls holds the lock.
   const notes = found.hasNotes

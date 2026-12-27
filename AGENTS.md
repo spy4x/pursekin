@@ -142,8 +142,9 @@ run on the cloud server's Gatus. Metrics and logs go to the server's shared moni
 read them in its Grafana with `project="pursekin"` and `project:pursekin`. That stack also runs a
 copy of Seed's `infra/configs/alerts.yml`, so a changed rule is copied there too.
 
-Sign-up is closed (`SIGN_UP=invite`) until live Stripe keys are in the env file, because without
-billing every household would get everything for free.
+Billing runs on live Stripe, in the account that also bills the owner's consulting. Sign-up is open
+(`SIGN_UP=open`). Stripe Managed Payments (`BILLING_MANAGED_PAYMENTS=true`) makes Link, a Stripe
+company, the merchant of record: it collects and files VAT and sales tax in the countries it covers.
 
 ## Money and finance data
 

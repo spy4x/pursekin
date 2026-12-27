@@ -1,10 +1,10 @@
-import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
+import { apiDocsOn, FORM_ACTIONS } from "@ui/shell/progressive.tsx"
 import { llmsTxt } from "@spy4x/platform/universal/seo"
 import { REPOSITORY_URL, SITE_NAME } from "../brand.ts"
 import { machineText } from "../site.tsx"
 import { blogPages } from "../blog.ts"
 import { CATALOG_HEAD, catalogPages } from "../catalog.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { API_DOCS_PATH } from "../api-docs.ts"
 import { DOCS_PATH } from "../docs-site.ts"
 import { SITE_PAGES, type SitePage } from "../pages.ts"
@@ -20,7 +20,7 @@ import { define } from "../utils.ts"
  */
 /** What Pursekin is and where it stands, in English: the summary under the title. */
 export const LLMS_SUMMARY = `${siteEnglishText().t(`HomeHero.title`)} ` +
-  `Status: live; sign-up is by invite and self-hosting is open.`
+  `Status: live, in the cloud and self-hosted.`
 
 export const handler = define.handlers({
   async GET(ctx) {

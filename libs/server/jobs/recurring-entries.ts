@@ -1,5 +1,5 @@
 import type postgres from "postgres"
-import { effectivePlanId, entitlementsOf, type Plan, PlanError, UNLIMITED } from "@domain/billing"
+import { entitlementsOf, groupPlanId, type Plan, PlanError, UNLIMITED } from "@domain/billing"
 import type { GroupRole } from "@domain/groups"
 import {
   countUsedUp,
@@ -296,7 +296,7 @@ async function entryAllowance(
   now: Date,
 ): Promise<number | null> {
   if (!setup.billingEnabled) return UNLIMITED.limits.maxTransactions
-  const plan = effectivePlanId(await billing.get(groupId), now, setup.graceDays, setup.plans)
+  const plan = await groupPlanId(billing, groupId, now, setup.graceDays, setup.plans)
   return entitlementsOf(plan, true, setup.plans).limits.maxTransactions
 }
 

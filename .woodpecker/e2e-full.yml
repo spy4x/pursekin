@@ -3,7 +3,8 @@
 # run on `main` runs it, so it never stands between a pull request and its merge, nor between a
 # tag and its images (release.yml waits for ci.yml and ci-browser.yml only), and no push cancels
 # it. A red run here is the sign that a merge broke a screen the smoke set (`e2e-smoke` in
-# ci-browser.yml) does not open.
+# ci-browser.yml) does not open. The specs that need a switch skip here and run in
+# e2e-switched.yml.
 #
 # It starts after ci-browser.yml has ended, so the full Lighthouse run there measures with no
 # browser tests beside it (lab performance falls when other work shares the CPU; see `lighthouse`
@@ -14,6 +15,7 @@
 
 when:
   - event: cron
+    cron: nightly
     status: [success, failure]
 
 # Route `now/<slug>` pull requests to the reserved `!lane=now/` CI lanes; other PRs match
@@ -39,7 +41,7 @@ steps:
     # and its quarter of the offline specs on the built SPA. Those need the built SPA behind nginx; a
     # step has no container tool, so `E2E_BUILT=nginx` installs the build into this container's own
     # nginx, as e2e/spa/run.sh does.
-    image: antonshubin/template-ci:1@sha256:6d174ea92c9434daf036f0d9b25cffa7b60c0b56c8563e9f6e8bae200215000d
+    image: antonshubin/template-ci:3@sha256:c4d20a24d925f57ef3c28a407722321310e63ce98c64a116014375ab66016250
     environment:
       DB_HOST: postgres
       DB_PORT: "5432"
@@ -63,7 +65,7 @@ steps:
     commands:
       - deno --version
       # A download can fail on a dropped connection (#727): retry, as ci-browser.yml does.
-      - deno install --frozen || { sleep 10; deno install --frozen; } || { sleep 30; deno install --frozen; }
+      - timeout 300 deno install --frozen || { sleep 10; timeout 300 deno install --frozen; } || { sleep 30; timeout 300 deno install --frozen; }
       # Chromium resolves *.localhost itself. The requests a spec makes outside the browser ask the
       # system resolver, which in this container does not know the name.
       - echo "127.0.0.1 app.localhost" >> /etc/hosts
@@ -74,7 +76,7 @@ steps:
 services:
   # Copies of ci.yml's services; the reasons for the Postgres and Valkey settings are there.
   postgres:
-    image: postgres:19.0-alpine
+    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_USER: tester
       POSTGRES_PASSWORD: ci-throwaway
@@ -87,6 +89,5 @@ services:
           exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off \
             -c full_page_writes=off -c max_wal_size=256MB
   valkey:
-    image: valkey/valkey:8.1
-    commands:
-      - valkey-server --requirepass ci-throwaway --save ""
+    image: valkey/valkey:8.1@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
+    entrypoint: [valkey-server, --requirepass, ci-throwaway, --save, ""]

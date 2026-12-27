@@ -1,10 +1,18 @@
 import { type InsightsReview, InsightsReviewQuery, parseInsightsRequest } from "@domain/insights"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the insights requests need from the app: the query bus. */
 export interface InsightsOperationDependencies {
   review(query: InsightsReviewQuery): Promise<InsightsReview>
+}
+
+/** {@link createInsightsOperations} with each request dispatched on its bus. */
+export function insightsOperationsOnBuses(
+  { queryBus }: Pick<OperationBuses, `queryBus`>,
+): Operations<Actor> {
+  return createInsightsOperations({ review: (query) => queryBus.execute(query) })
 }
 
 /**

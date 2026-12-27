@@ -1,5 +1,6 @@
 import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
 import { FEATURES_HEAD, FEATURES_UPDATED } from "./routes/[[lang]]/features.tsx"
+import { PRICING_HEAD, PRICING_UPDATED } from "./routes/[[lang]]/pricing.tsx"
 import { HOME_HEAD, HOME_UPDATED } from "./routes/index.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
@@ -14,8 +15,8 @@ import { FEATURE_PAGES, featurePageIn, featurePath } from "./features-data.tsx"
 import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED } from "./alternatives.ts"
 import { ALTERNATIVES } from "./alternatives-data.ts"
 import { ALTERNATIVES_HEAD } from "./routes/[[lang]]/alternatives/index.tsx"
-import { siteEnglishText } from "@ui/site-text.ts"
-import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { apiDocsOn, FORM_ACTIONS } from "@ui/shell/progressive.tsx"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 
 /** A page's title and description. */
@@ -113,14 +114,13 @@ const ALTERNATIVE_SITE_PAGES: readonly SitePage[] = [
 
 /**
  * The website's public pages, in the order a visitor meets them. It lives apart from `site.tsx`
- * because it reads every page's head, and every page imports `site.tsx`. `/pricing` is left out
- * and noindex while sign-up is invite-only: its Household button offers the newsletter. #267
- * (live Stripe) lists it again, removes the noindex and points the button back at sign-up.
+ * because it reads every page's head, and every page imports `site.tsx`.
  */
 export const SITE_PAGES: readonly SitePage[] = [
   sitePage(`/`, HOME_HEAD, HOME_UPDATED),
   sitePage(`/features`, FEATURES_HEAD, FEATURES_UPDATED),
   ...FEATURE_SITE_PAGES,
+  sitePage(`/pricing`, PRICING_HEAD, PRICING_UPDATED),
   ...AUDIENCE_SITE_PAGES,
   ...ALTERNATIVE_SITE_PAGES,
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),

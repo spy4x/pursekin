@@ -28,6 +28,11 @@ export const KEPT_TABLES: readonly string[] = [
   `post_videos`,
   `post_video_uploads`,
   `post_video_sends`,
+  // An image uploaded from the editor, and its widths: a post's body names them. The wipe deletes
+  // every other image itself (below). `blog_images.created_by` is no reference to `users`.
+  `images`,
+  `image_variants`,
+  `blog_images`,
   // The website's real contact channels.
   `contact_links`,
   // The website's sign-up is real: its subscribers, the replay guard of those who left and the send
@@ -35,7 +40,9 @@ export const KEPT_TABLES: readonly string[] = [
   `subscribers`,
   `subscriber_unsubscribes`,
   `subscriber_sends`,
-  // The stored files to delete: the wipe queues every attachment and picture here for the clean-up.
+  `subscriber_send_recipients`,
+  // The stored files to delete, those the wipe itself queues included: emptying it would leave
+  // their files on the storage for good.
   `file_deletions`,
   // Rate history is shared public data the daily job fetched, not any household's. Only the demo's
   // sample rates in it are deleted, by {@link wipeDatabase}.
@@ -50,8 +57,12 @@ export const KEPT_TABLES: readonly string[] = [
  */
 const LEGACY_SAMPLE_DAYS = { from: `2026-11-01`, until: `2026-12-01` } as const
 
-/** How long the wipe waits for a lock before it gives up, instead of stalling the worker. */
-const LOCK_TIMEOUT = `30s`
+/**
+ * How long the wipe waits for a lock before it gives up. `TRUNCATE` takes an exclusive lock, and
+ * every API query on those tables queues behind a waiting one, so a short wait keeps the API
+ * moving; the worker tries the reset again a minute later.
+ */
+const LOCK_TIMEOUT = `2s`
 
 /**
  * Empties every table of the current schema except {@link KEPT_TABLES}, and deletes the demo's
@@ -92,9 +103,11 @@ export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
       SELECT 'pictures/' || picture_id FROM users WHERE picture_id IS NOT NULL
       ON CONFLICT DO NOTHING
     `
+    // A confirmed upload may have left its file with no row, and the ledger is emptied too.
     await tx`
       INSERT INTO file_deletions (object_key)
-      SELECT object_key FROM images UNION SELECT object_key FROM image_variants
+      SELECT CASE WHEN record_kind IS NULL THEN 'pictures/' ELSE 'attachments/' END || id
+      FROM file_uploads WHERE settled_at IS NOT NULL
       ON CONFLICT DO NOTHING
     `
     // The demo's sample rates go: the next seed writes them fresh for its own days, so the kept
@@ -124,6 +137,9 @@ export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
       const quoted = names.map((name) => `"${name.replaceAll(`"`, `""`)}"`)
       await tx.unsafe(`TRUNCATE ${quoted.join(`, `)} CASCADE`)
     }
+    // Every image but the blog's (profile pictures, catalog photos) goes row by row, so the
+    // deletion triggers of `images` and `image_variants` queue its original and its widths.
+    await tx`DELETE FROM images WHERE id NOT IN (SELECT id FROM blog_images)`
     return names
   })
 }

@@ -11,7 +11,7 @@ import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
 import { Input } from "@spy4x/preact-ui/input"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
-import { FORM_ACTIONS } from "@ui/progressive.tsx"
+import { FORM_ACTIONS } from "@ui/shell/progressive.tsx"
 import { Band } from "../components/band.tsx"
 import { DemoButton } from "../components/demo-button.tsx"
 import { ProofStrip } from "../components/proof-strip.tsx"
@@ -31,9 +31,10 @@ import {
 } from "../site.tsx"
 import { SITE_LANGUAGES } from "../languages.ts"
 import { useSite } from "../use-site.tsx"
+import { householdValues } from "./[[lang]]/pricing.tsx"
 import { define } from "../utils.ts"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 
 /** The home page's title and description in the language of `t`. */
 export function homeHead(t: Translator<string>): { title: string; description: string } {
@@ -41,13 +42,13 @@ export function homeHead(t: Translator<string>): { title: string; description: s
 }
 
 /** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-24`
+export const HOME_UPDATED = `2026-12-27`
 
 /**
  * The day the rebuild's status (the hero's line and the "Where the rebuild stands" card) was last
  * checked against the issues. Change it whenever an item moves.
  */
-export const STATUS_UPDATED = `2026-12-20`
+export const STATUS_UPDATED = `2026-12-27`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead(siteEnglishText())
@@ -146,17 +147,28 @@ function homeJsonLd(
 const TEXT_LINK = `font-medium text-primary underline`
 
 /**
- * The page's actions: "Self-host Pursekin" to its guide first, then "Try the demo" to the public
- * demo with its note below.
+ * The page's actions: "Create an account" in the app first, then "Self-host Pursekin" to its guide
+ * and "Try the demo" to the public demo, with the demo's note below.
  */
-function HeroActions({ demo }: { demo: string }): JSX.Element {
+function HeroActions({ demo, signUp }: { demo: string; signUp: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <div class="flex w-full flex-col gap-2">
       <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
         <Button
+          href={signUp}
+          size="lg"
+          class="w-full sm:w-auto"
+          data-e2e="home-sign-up"
+          data-umami-event="signup"
+          data-umami-event-from="hero"
+        >
+          {t.t(`PricingHousehold.action`)}
+        </Button>
+        <Button
           href={href(SELF_HOST_GUIDE)}
           size="lg"
+          variant="outline"
           class="w-full sm:w-auto"
           data-e2e="home-self-host"
           data-umami-event="self-host"
@@ -211,7 +223,7 @@ function StatusCard(): JSX.Element {
   )
 }
 
-function Hero({ demo }: { demo: string }): JSX.Element {
+function Hero({ demo, signUp }: { demo: string; signUp: string }): JSX.Element {
   const { t, rich } = useSite()
   const format = useFormat().utc()
   return (
@@ -226,7 +238,7 @@ function Hero({ demo }: { demo: string }): JSX.Element {
             >
               {t.t(`HomeHero.title`)}
             </h1>
-            <HeroActions demo={demo} />
+            <HeroActions demo={demo} signUp={signUp} />
             <p
               class="flex items-start gap-2 text-sm text-muted text-pretty"
               data-e2e="home-status-line"
@@ -271,8 +283,8 @@ function Who(): JSX.Element {
   )
 }
 
-/** Self-host it today, or wait for the paid cloud: two cards with a text link each. */
-function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
+/** Self-host it, or use the paid cloud: two cards with a text link each. */
+function Ways({ spaOrigin }: { spaOrigin: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <Band tone="alt" id="ways" labelledBy="ways-title">
@@ -298,14 +310,19 @@ function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
               <IconCloudArrowUp class="size-5 text-primary" /> {t.t(`HomeWays.cloudTitle`)}
             </h3>
             <p class="text-muted text-pretty">{t.t(`HomeWays.cloudText`)}</p>
+            <p class="text-pretty">
+              {t.t(`HomeWays.price`, householdValues(t.language))}{" "}
+              <a href={href(`/pricing`)} class="font-medium text-primary underline">
+                {t.t(`Pricing.crumb`)}
+              </a>
+            </p>
             <a
-              href={newsletter ? `#newsletter` : REPOSITORY_URL}
+              href={`${spaOrigin}/sign-up`}
               class="mt-auto inline-flex items-center gap-1 self-start font-medium text-primary hover:underline"
-              data-umami-event={newsletter ? `notify` : `github`}
+              data-umami-event="signup"
               data-umami-event-from="cloud"
             >
-              {t.t(newsletter ? `HomeHero.notify` : `HomeHero.github`)}{" "}
-              <IconArrowRight class="size-4" />
+              {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" />
             </a>
           </Card>
         </div>
@@ -315,7 +332,7 @@ function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
 }
 
 /** `ticket` is the page view's `State.formTicket`: the API mails only for a form that carries one. */
-function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
+function Newsletter({ ticket }: { ticket: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <Band tone="alt" id="newsletter" labelledBy="newsletter-title" width="3xl">
@@ -334,7 +351,7 @@ function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
         >
           {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
           <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
-          {ticket && <input type="hidden" name="ticket" value={ticket} />}
+          <input type="hidden" name="ticket" value={ticket} />
           <label for="home-email" class="text-sm font-medium">{t.t(`NewsletterForm.email`)}</label>
           <div class="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -357,8 +374,6 @@ function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
           </div>
           <p id="home-email-hint" class="text-sm text-muted">{t.t(`HomeNewsletter.hint`)}</p>
         </form>
-        {/* Every "Get notified" link leads here: arriving puts the cursor in the email field. */}
-        <script defer src="/field-focus.js" data-hash="newsletter" data-field="home-email" />
       </div>
     </Band>
   )
@@ -394,7 +409,6 @@ function Questions(): JSX.Element {
  */
 export default define.page(function Home({ state }) {
   const { t } = useSite()
-  const newsletter = Boolean(state.newsletter)
   const head: SitePageHead = {
     ...homeHead(t),
     og: `home`,
@@ -402,12 +416,12 @@ export default define.page(function Home({ state }) {
   }
   return (
     <SiteFrame state={state} path="/" head={head} footerNewsletter={false}>
-      <Hero demo={demoHref(state)} />
+      <Hero demo={demoHref(state)} signUp={`${state.spaOrigin}/sign-up`} />
       <ProofStrip facts={PROOF.map((fact) => ({ value: fact.value, label: t.t(fact.label) }))} />
       <Who />
-      <Ways newsletter={newsletter} />
+      <Ways spaOrigin={state.spaOrigin} />
       <Questions />
-      {newsletter && <Newsletter ticket={state.formTicket} />}
+      {state.formTicket && <Newsletter ticket={state.formTicket} />}
     </SiteFrame>
   )
 })

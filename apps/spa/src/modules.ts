@@ -1,4 +1,5 @@
 import { effect, type ReadonlySignal, untracked } from "@preact/signals"
+import { isGuest } from "@domain/identity"
 import { ConnectionLostError, type GapReport } from "@spy4x/realtime"
 import { type CallPort, type RetryOptions, sendCommand, sendQuery } from "@spy4x/realtime/calls"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
@@ -17,12 +18,14 @@ import {
   activeLayer,
   currentLayer as offlineLayer,
   flushOutbox as flushOfflineOutbox,
+  notesOnDeviceVersion,
   type OfflineLayer,
   type OfflineStorage,
   type OfflineTransport,
   startOffline as startOfflineLayer,
   stopOffline as stopOfflineLayer,
 } from "./offline/index.ts"
+import { pullOrKeep } from "./offline/device-copy.ts"
 import { createDeviceMemory } from "./offline/device-memory.ts"
 import { offlineNotes as notesOverLayer } from "./offline/notes-collection.ts"
 import { offlineTags as tagsOverLayer } from "./offline/tags-collection.ts"
@@ -39,11 +42,11 @@ import { conflictsToReview, OfflineStatus as OfflineStatusLine } from "./offline
 import { benchmarkLocalData as benchmarkOverLayer } from "./offline/benchmark.ts"
 import { type QueueDatabases, refusedMessage, sendQueueOnce } from "./offline/send-once.ts"
 import type { UnsentView, UnsentWait } from "./offline/unsent.ts"
-import { watchUnsentSession } from "./offline/watch-unsent.ts"
+import { checkGuestWrites, watchUnsentSession } from "./offline/watch-unsent.ts"
 import { clearBrowserStorage } from "./browser-storage.ts"
 import type { RuntimeConfig } from "./runtime-config.ts"
 import { canCallAs, createAppCallPort } from "./state/realtime-call.ts"
-import type { SessionState, SessionUser } from "./state/session.ts"
+import { type SessionState, sessionState, type SessionUser } from "./state/session.ts"
 import type { NoteItem } from "./state/notes.ts"
 import type { TagItem } from "./state/tags.ts"
 import type { TransactionItem } from "./state/transactions.ts"
@@ -77,23 +80,34 @@ const switches: ModuleSwitches = { realtime: true, offline: true }
  */
 let notes = true
 
+/** Referral routes are opt-in, unlike notes and files. */
+export let referralsOn = false
+
 /**
  * Whether the server keeps files (`SPA_FILES`, which compose sets from the API's `FILES`). Off, the
  * app draws no control that uploads a file or asks for a data export, since each would only fail.
  */
 let files = true
 
+/** How many of a group's newest notes the device keeps (`SPA_OFFLINE_WINDOW`); `0` is all. */
+let offlineWindow = 0
+
 /**
  * Reads the switches from the runtime configuration. Called once, before the first render. A
  * switch is off only when the configuration says so (`runtime-config.ts` reads the file's text).
  */
 export function configureModules(
-  config: Pick<RuntimeConfig, "realtime" | "offline" | "notes" | "files">,
+  config: Pick<
+    RuntimeConfig,
+    "realtime" | "offline" | "notes" | "files" | "offlineWindow" | "referrals"
+  >,
 ): void {
   switches.realtime = config.realtime !== false
   switches.offline = config.offline !== false
   notes = config.notes !== false
+  referralsOn = config.referrals === true
   files = config.files !== false
+  offlineWindow = config.offlineWindow ?? 0
 }
 
 /** Whether the notes example is on: the one read of `SPA_NOTES` for the views. */
@@ -293,7 +307,12 @@ export function startModules(userId: number, reads: ChangeReads, options: StartO
     const start = () => {
       // A queue kept when this person's session ended is theirs again: the layer opens and sends it.
       deviceMemory.claimKeptQueue(userId)
-      startOfflineLayer(userId, offlineTransportFor(userId, port), options.storage)
+      startOfflineLayer(
+        userId,
+        offlineTransportFor(userId, port),
+        options.storage,
+        offlineWindow,
+      )
     }
     // Copies an earlier page still owes a deletion are deleted before the layer opens, so none of
     // them can be shown. Until then, and for this visit when the device could not delete this
@@ -419,7 +438,7 @@ export function advanceGroupCursor(groupId: string, sequence: number): void {
 }
 
 /** Whether the browser has a network: what a page with no socket shows as its connection. */
-const network = createOnlineStatus()
+export const network = createOnlineStatus()
 
 /**
  * What the connection indicator shows. A page with no socket shows the browser's network: its
@@ -456,9 +475,17 @@ export interface BenchmarkLocalData {
 
 // --- Local data --------------------------------------------------------------------------------
 
+export { notesOnDeviceVersion }
+
 /** The running layer, or `null` when the module is off or nobody is signed in. */
 export function currentLayer(): OfflineLayer | null {
   return offlineLayer()
+}
+
+/** Brings the device copy of a group up to date; does nothing when no layer runs. */
+export async function pullCopy(groupId: string): Promise<void> {
+  const layer = offlineLayer()
+  if (layer) await pullOrKeep(layer, groupId)
 }
 
 /**
@@ -497,6 +524,28 @@ export function watchUnsentChanges(): Promise<UnsentWait | null> {
     isCurrent: () => session === opened,
     forgetting: deviceMemory.whenForgettingSettled(),
   })
+}
+
+/**
+ * Only `empty` permits moving a guest's groups. Inspecting starts no send and holds no
+ * subscription, so cancelling needs no cleanup. Pass the original guest id again on confirmation.
+ */
+export async function checkGuestQueue(guestId: number, action: `inspect` | `send`) {
+  const opened = session
+  if (opened?.userId !== guestId) return `blocked` as const
+  const { storage, databases, queueReadDeadlineMs } = opened.options
+  return await checkGuestWrites({
+    userId: guestId,
+    storage,
+    databases,
+    deadlineMs: queueReadDeadlineMs ?? QUEUE_READ_DEADLINE_MS,
+    forgetting: deviceMemory.whenForgettingSettled(),
+    online: network.online,
+    canSend: () => canCallAs(guestId),
+    isCurrent: () =>
+      session === opened && sessionState.value.user?.id === guestId &&
+      isGuest(sessionState.value.user) && !sessionState.value.isMfaRequired,
+  }, action)
 }
 
 /**
@@ -624,7 +673,7 @@ export async function deviceEntries(
       )
     ),
     notes
-      ? read(async () => await layer.tags.overlay(await layer.tagsCache.readTags(groupId), groupId))
+      ? read(async () => await layer.tags.overlay(await layer.tagsCache.read(groupId), groupId))
       : [],
   ])
   return { transactions, tags }
