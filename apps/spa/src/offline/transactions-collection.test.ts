@@ -5,7 +5,11 @@ import type { CallPort } from "@spy4x/realtime/calls"
 import { createCollections, type ReferenceRemoved } from "@spy4x/realtime/collections"
 import { createMemoryOutboxStore } from "@spy4x/realtime/outbox"
 import { TRANSACTION_TAG_MAX, TransactionKind } from "@domain/transactions"
-import type { TransactionItem, TransactionsDependencies } from "../state/transactions.ts"
+import {
+  createTransactionsStore,
+  type TransactionItem,
+  type TransactionsDependencies,
+} from "../state/transactions.ts"
 import type { TagItem } from "../state/tags.ts"
 import { createMemoryTagsCache } from "./tags-cache.ts"
 import type { TagPayload } from "./tags-cache.ts"
@@ -109,12 +113,14 @@ function harness(cache: TransactionsCache = createMemoryTransactionsCache()) {
     newId: () => "unused",
   }
   const layer = {
-    copy: { pull: () => Promise.resolve(), drop: () => Promise.resolve() },
+    copy: { pull: (): Promise<void> => Promise.resolve(), drop: () => cache.clear() },
     transactionsCache: cache,
     transactions,
   }
   const dependencies = offlineTransactions(online, () => layer)
   return {
+    copy: layer.copy,
+    online,
     sent,
     removed,
     state,
@@ -159,6 +165,60 @@ const typed = {
   accountCurrency: "USD",
   tagIds: [] as string[],
 }
+
+describe("opening the entries", () => {
+  const references = { accountCurrency: () => undefined, categoryKind: () => undefined }
+
+  it("shows saved entries during a slow pull and replaces them when it finishes", async () => {
+    const { dependencies, cache, copy } = harness()
+    await cache.putTransaction(entry("saved"))
+    const started = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    copy.pull = async () => {
+      started.resolve()
+      await release.promise
+      await cache.putTransaction(entry("saved", { memo: "Tea" }))
+    }
+    const store = createTransactionsStore(dependencies, references)
+    const opening = store.open(groupId)
+    await started.promise
+    expect(store.transactions.value.map((row) => row.memo)).toEqual(["Coffee"])
+    expect(store.loaded.value).toBe(false)
+    release.resolve()
+    await opening
+    expect(store.transactions.value.map((row) => row.memo)).toEqual(["Tea"])
+    expect(store.loaded.value).toBe(true)
+  })
+
+  it("keeps saved entries offline and clears them on refusal", async () => {
+    const { dependencies, cache, copy } = harness()
+    await cache.putTransaction(entry("saved"))
+    const store = createTransactionsStore(dependencies, references)
+    copy.pull = () => Promise.reject(new ConnectionLostError("offline"))
+    await store.open(groupId)
+    expect(store.transactions.value.map((row) => row.id)).toEqual(["saved"])
+    expect(store.listError.value).toBeNull()
+    copy.pull = () => Promise.reject(new RealtimeRequestError("forbidden", "gone"))
+    await store.refresh()
+    expect(store.transactions.value).toEqual([])
+    expect(store.listError.value).not.toBeNull()
+    expect(await cache.readTransactions(groupId)).toEqual([])
+  })
+
+  it("reads the first entries with an empty copy or without a device layer", async () => {
+    const { dependencies, cache, copy, online } = harness()
+    copy.pull = () => cache.putTransaction(entry("first"))
+    online.fetchList = () => Promise.resolve([entry("first")])
+    for (const source of [dependencies, offlineTransactions(online, () => null)]) {
+      const store = createTransactionsStore(source, references)
+      const opening = store.open(groupId)
+      expect(store.loading.value).toBe(true)
+      expect(store.loaded.value).toBe(false)
+      await opening
+      expect(store.transactions.value.map((row) => row.id)).toEqual(["first"])
+    }
+  })
+})
 
 describe("the entries queue", () => {
   it("sends only what the server reads: the account's currency stays on the device", async () => {

@@ -1,5 +1,6 @@
 import { computed, signal } from "@preact/signals"
 import { ConnectionLostError, describeError, RealtimeRequestError } from "@spy4x/realtime"
+import { isRefusal } from "@spy4x/realtime/read-cache"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
@@ -99,8 +100,8 @@ interface Versioned {
 
 /** What the transactions store needs from the outside. Injected so tests need no network. */
 export interface TransactionsDependencies {
-  /** A household's live entries, the latest date first. */
-  fetchList(groupId: string): Promise<TransactionItem[]>
+  /** Live entries, newest first. A device can publish its copy before the pull finishes. */
+  fetchList(id: string, publish?: (rows: TransactionItem[]) => void): Promise<TransactionItem[]>
   /** A household's deleted entries, the latest deleted first. Online only. */
   fetchDeleted(groupId: string): Promise<TransactionItem[]>
   create(
@@ -301,11 +302,7 @@ function typedFields(text: string, currency: string | null): Partial<Transaction
   return amount === null ? { memo } : { memo, amount }
 }
 
-/**
- * The entries of one household: the list (offline-writable, ADR 003 level 3, from the device's
- * copy with the queued writes applied), the deleted list while it is shown, the one editor the
- * transaction pages open, and the Undo a delete offers.
- */
+/** One household's offline-writable entries (ADR 003 level 3), deleted list, editor and Undo. */
 export function createTransactionsStore(
   dependencies: TransactionsDependencies,
   references: TransactionReferences,
@@ -343,16 +340,26 @@ export function createTransactionsStore(
     const id = groupId.value
     if (id === null) return
     const read = ++reads
+    const current = () => read === reads && groupId.value === id
+    let shown = transactions.peek()
+    let livePending = true
+    function publish(saved: TransactionItem[]) {
+      if (current() && transactions.value === shown) transactions.value = shown = saved
+    }
     loading.value = true
     try {
-      const rows = await dependencies.fetchList(id)
-      if (read !== reads || groupId.value !== id) return
+      const rows = await dependencies.fetchList(id, shown.length ? undefined : publish)
+      livePending = false
+      if (!current()) return
+      // A write overtook this read. Read again with the new queue applied.
+      if (transactions.value !== shown) return refresh()
       transactions.value = rows
       loaded.value = true
       listError.value = null
       if (deleted.value !== null) await readDeleted(id)
     } catch (cause) {
-      if (read !== reads || groupId.value !== id) return
+      if (!current()) return
+      if (livePending && isRefusal(cause)) transactions.value = []
       listError.value = describeError(cause, TRANSACTION_MESSAGES.load)
     } finally {
       if (read === reads) loading.value = false
@@ -749,10 +756,7 @@ interface ChangesPage {
   upserts?: { transactions?: TransactionItem[] }
 }
 
-/**
- * The entries as the server serves them, through the calls port. There is no list query: without
- * the device's copy, the live entries are read whole from the changes pull.
- */
+/** Without a device copy the changes pull supplies the whole list. There is no list query. */
 export const onlineTransactions: TransactionsDependencies = {
   async fetchList(groupId) {
     const rows: TransactionItem[] = []
