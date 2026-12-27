@@ -1,9 +1,9 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
 import { DEFAULT_BASE_CURRENCY } from "@domain/money"
-import { GoalEditorScreen } from "@ui/goal-editor-screen.tsx"
+import { GoalEditorScreen } from "@ui/goals/goal-editor-screen.tsx"
 import {
   type GoalEditorErrors,
   type GoalEditorValue,
@@ -13,9 +13,9 @@ import {
   hasGoalErrors,
   newGoalValue,
   NO_GOAL_ERRORS,
-} from "@ui/goal-parts.ts"
-import { GOAL_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+} from "@ui/goals/goal-parts.ts"
+import { GOAL_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -49,7 +49,7 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const goalsReady = store.groupId.value === groupId && !store.loading.value
   const goal = goalId === null ? undefined : store.goals.value.find((item) => item.id === goalId)
   const settings = householdSettingsStore.groupId.value === groupId
@@ -71,7 +71,7 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
 
   const dirty = value !== null && JSON.stringify(value) !== JSON.stringify(initial)
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
-    (goalId === null ? value === null && canWrite : !goal && !goalsReady)
+    (goalId === null ? value === null && writable : !goal && !goalsReady)
 
   async function save() {
     if (!value || !groupId) return
@@ -109,7 +109,7 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
   return (
     <>
       <GoalEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         loading={loading}
         notFound={goalId !== null && !goal && goalsReady && !!membership}
         goal={goal ?? null}
@@ -119,7 +119,7 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
         saving={saving}
         dirty={dirty}
         onSave={() => void save()}
-        onDelete={canWrite && goal
+        onDelete={writable && goal
           ? async () => {
             setDeleting(true)
             try {
@@ -144,7 +144,7 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
         navigate={navigate}
       />
       <UnsavedGuard
-        when={canWrite && dirty && !saving}
+        when={writable && dirty && !saving}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

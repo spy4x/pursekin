@@ -11,9 +11,11 @@ import {
   BillingPurchaseCommand,
   type BillingRepository,
   BillingTrialQuery,
+  entitlementsOf,
   findPlan,
   FREE_PLAN_ID,
   giftIsActive,
+  groupReference,
   type GroupRoleLookup,
   handoverTrialDays,
   hasLiveSubscription,
@@ -27,6 +29,7 @@ import {
   type StoredSubscription,
   toGroupBilling,
 } from "@domain/billing"
+import { canManageBilling } from "@domain/groups"
 
 /** What every billing handler needs. */
 export interface BillingHandlerDependencies {
@@ -46,6 +49,10 @@ export interface BillingHandlerDependencies {
   promotionCodes: boolean
   /** Whether checkout collects tax with Stripe Tax (`BILLING_TAX`). */
   tax: boolean
+  /** Whether groups get referral links (`BILLING_REFERRALS`). */
+  referrals: boolean
+  /** How many live notes the group holds, the count its plan's note cap is checked against. */
+  countNotes: (groupId: string) => Promise<number>
   /** The current time; tests pass a fixed one. */
   now: () => Date
   /**
@@ -63,7 +70,8 @@ export interface BillingHandlerDependencies {
  * call, never from a cache.
  */
 export function createBillingGetHandler(
-  { billing, groups, provider, graceDays, now, plans }: BillingHandlerDependencies,
+  { billing, groups, provider, graceDays, referrals, countNotes, now, plans }:
+    BillingHandlerDependencies,
 ): QueryHandler<BillingGetQuery> {
   return async ({ data }) => {
     const role = await groups.roleOf(data.groupId, data.actor.userId)
@@ -77,20 +85,26 @@ export function createBillingGetHandler(
         billing.giftOf(data.groupId),
       ])
       : [null, null, 0, false, null]
-    return {
-      billing: toGroupBilling(
-        subscription,
-        role,
-        provider !== null,
-        customerId !== null,
-        now(),
-        graceDays,
-        members,
-        handedOver,
-        plans,
-        gift,
-      ),
-    }
+    // Only someone who manages the billing gets the link, and only when a referral can pay off.
+    const referralCode = provider && referrals && canManageBilling(role)
+      ? await billing.referralCodeOf(data.groupId)
+      : null
+    const view = toGroupBilling(
+      subscription,
+      role,
+      provider !== null,
+      customerId !== null,
+      now(),
+      graceDays,
+      members,
+      handedOver,
+      plans,
+      gift,
+    )
+    // A group with no note cap may hold any number of notes, so they are not counted.
+    const capped = entitlementsOf(view.planId, view.enabled, plans).limits.maxNotes !== null
+    const notesUsed = capped ? await countNotes(data.groupId) : null
+    return { billing: { ...view, referralCode, notesUsed } }
   }
 }
 
@@ -142,13 +156,14 @@ export function createBillingCheckoutHandler(
           data.period === BillingPeriod.Yearly ? "?period=year" : ""
         }`,
       ),
-      reference: data.groupId,
+      reference: groupReference(data.groupId, data.actor.userId),
       // A per-member plan starts with a seat for every member; the worker keeps it in step after.
       ...(plan.perSeat ? { quantity: await dependencies.billing.membersOf(data.groupId) } : {}),
       // Only a group's first checkout starts with a trial: a group that ever paid, or tried, has a
       // customer already. After a transfer the new owner gets no customer of the old owner's, and
       // a trial only for the plan time the old owner already paid for, with a card always asked.
-      // Otherwise the trial is the owner's one trial, which goes to the first group they check out.
+      // Otherwise the trial is the owner's one trial, which goes to the first group they check out,
+      // unless a plan of their own had it (`personal-handlers.ts`).
       ...(customerId
         ? { customerId }
         : handedOver
@@ -226,12 +241,13 @@ export function createBillingTrialHandler(
   { billing, provider, plans }: BillingHandlerDependencies,
 ): QueryHandler<BillingTrialQuery> {
   return async ({ data }) => {
-    const groupId = provider === null ? null : await billing.trialGroupOf(data.actor.userId)
+    const used = provider === null ? null : await billing.trialOf(data.actor.userId)
     return {
       trial: {
         enabled: provider !== null,
-        used: groupId !== null,
-        groupId,
+        used: used !== null,
+        groupId: used?.groupId ?? null,
+        groupName: used?.groupName ?? null,
         days: provider === null ? 0 : longestTrialDays(plans),
       },
     }
@@ -248,7 +264,7 @@ function handoverTrial(
 }
 
 /** The checkout's trial fields: none for a plan without trial days. */
-function trialOf(
+export function trialOf(
   trialDays: number,
   requiresCard: boolean,
 ): { trialDays?: number; trialWithoutPaymentMethod?: boolean } {
@@ -289,6 +305,10 @@ async function authorize(
   return provider
 }
 
-function appUrl({ webAppUrl }: BillingHandlerDependencies, path: string): string {
+/** The absolute URL of the web app's `path`, for the provider to send the person back to. */
+export function appUrl(
+  { webAppUrl }: Pick<BillingHandlerDependencies, "webAppUrl">,
+  path: string,
+): string {
   return new URL(path, webAppUrl).href
 }

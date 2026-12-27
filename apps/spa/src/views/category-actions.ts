@@ -1,6 +1,6 @@
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { isolate } from "@spy4x/preact-ui/bdi"
-import type { CategoryActions } from "@ui/categories-screen.tsx"
+import type { CategoryActions } from "@ui/categories/categories-screen.tsx"
 import type { categoriesStore } from "../state/categories.ts"
 import type { toasts } from "../state/toasts.ts"
 

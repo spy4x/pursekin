@@ -14,9 +14,9 @@ import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
-import { importKindView } from "@ui/import-kinds.ts"
-import { HISTORY_APPS } from "@ui/history-import.tsx"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { importKindView } from "@ui/imports/import-kinds.ts"
+import { HISTORY_APPS } from "@ui/imports/history-import.tsx"
 import { findPlan, PRO_PLAN_ID } from "@domain/billing"
 
 const english = siteEnglishText()
@@ -37,7 +37,7 @@ function siteWith(newsletter: () => boolean) {
     .use(
       pageMiddleware(
         { apiUrl: "http://api:8000", webAppOrigin: site, apiOrigin: "https://app.example.com" },
-        () => Promise.reject(new Error("the page called the API")),
+        () => Promise.resolve(Response.json({ ticket: "page-ticket" })),
         newsletter,
       ),
     )
@@ -53,7 +53,10 @@ const handler = siteWith(() => true)
 const withoutNewsletter = siteWith(() => false)
 
 async function get(path: string, app = handler) {
-  const response = await app(new Request(`${site}${path}`), info)
+  const response = await app(
+    new Request(`${site}${path}`, { headers: { accept: "text/html" } }),
+    info,
+  )
   return { status: response.status, html: await response.text() }
 }
 

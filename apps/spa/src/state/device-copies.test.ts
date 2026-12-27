@@ -7,6 +7,7 @@ import { createBudgetsStore } from "./budgets.ts"
 import { createCategoriesStore } from "./categories.ts"
 import { createActivityStore } from "./activity.ts"
 import { createApiTokensStore } from "./api-tokens.ts"
+import { createAppCredentialsStore } from "./app-credentials.ts"
 import { createBillingStore } from "./billing.ts"
 import { createDevicesStore } from "./devices.ts"
 import { createGoalsStore } from "./goals.ts"
@@ -309,6 +310,22 @@ const CASES: ListCase[] = [
       return { load: () => store.load().catch(() => {}), shown: () => store.tokens.value }
     },
     expected: (answer) => (answer as { data: { tokens: unknown } }).data.tokens,
+    empty: null,
+  },
+  {
+    name: "the app credentials",
+    answers: [
+      { ok: true, data: { credentials: [{ id: "c-1" }] } },
+      { ok: true, data: { credentials: [{ id: "c-2" }, { id: "c-1" }] } },
+    ],
+    open(read, device) {
+      const store = createAppCredentialsStore(
+        { list: read as never, create: unused, remove: unused },
+        device,
+      )
+      return { load: () => store.load(), shown: () => store.credentials.value }
+    },
+    expected: (answer) => (answer as { data: { credentials: unknown } }).data.credentials,
     empty: null,
   },
   {

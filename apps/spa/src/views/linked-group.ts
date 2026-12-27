@@ -2,7 +2,7 @@ import type { ReadonlySignal } from "@preact/signals"
 import { useEffect, useRef } from "preact/hooks"
 import { useLocation, useSearchParams } from "wouter-preact"
 import { calendarMonth } from "@domain/budgets"
-import { LINKED_GROUP_PARAM, LINKED_MONTH_PARAM } from "@ui/progressive.tsx"
+import { LINKED_GROUP_PARAM, LINKED_MONTH_PARAM } from "@ui/shell/progressive.tsx"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
 

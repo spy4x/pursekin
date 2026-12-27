@@ -63,7 +63,7 @@ export default {
   "SubscribeForm.sending": "Enviando…",
   "SubscribeForm.submit": "Me avise",
   "SubscribeForm.botCheckHandoff":
-    "Só mais um passo: quando a verificação abaixo for concluída, pressione “Me avise” de novo.",
+    "Só mais um passo: quando a verificação abaixo for concluída, esta página enviará sua inscrição automaticamente. Se nada acontecer, pressione “Me avise”.",
   "SubscribeForm.botCheckRefused": "Confirme que você é uma pessoa e tente de novo.",
   "SubscribeForm.botCheckNoScript":
     "A verificação anti-robô precisa de JavaScript. Ative-o no navegador para se inscrever.",
@@ -105,6 +105,8 @@ export default {
     "Todo e-mail tem um link que cancela a inscrição com um clique.",
   "NewsletterPage.promisePrivate": "Seu e-mail serve só para esta newsletter e mais nada.",
   "NewsletterOff.title": "A newsletter de {site}",
+  "NewsletterOff.signupUnavailable":
+    "A inscrição está temporariamente indisponível. Tente novamente em um minuto.",
   "NewsletterOff.noticeTitle": "A newsletter está pausada",
   "NewsletterOff.notice":
     "No momento, este site não está aceitando inscrições nem enviando a newsletter. Os links de confirmação e de cancelamento voltam a funcionar quando ela for reativada.",
@@ -365,6 +367,9 @@ export default {
     "Um e-mail curto quando sai um post novo ou alguma coisa é lançada. Você confirma uma vez por e-mail e sai com um clique.",
   "Blog.readNext": "Leia também",
   "Blog.morePosts": "Mais posts",
+  "Blog.comments": "Comentários",
+  "Blog.commentByNobody": "Um leitor",
+  "Blog.writeComment": "Escrever um comentário",
   "Blog.breadcrumb": "Trilha de navegação",
   "PostFigure.noScript": "Mostrado com os números do post. Ative o JavaScript para testar os seus.",
   "PostFigure.rssLink": "Teste no site: {link}",

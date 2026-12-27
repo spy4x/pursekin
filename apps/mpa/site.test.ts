@@ -65,7 +65,8 @@ const info = {
 /** The plan /pricing sells, read from the catalog the page reads. */
 const HOUSEHOLD = findPlan(PRO_PLAN_ID)!
 
-const neverCalled = () => Promise.reject(new Error("the website called the API"))
+/** The API of a page view: it answers with the form ticket the newsletter forms post. */
+const ticketApi = () => Promise.resolve(Response.json({ ticket: "page-ticket" }))
 
 /** A page component, typed for `App.route`: `define.page` types its props for one handler. */
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
@@ -76,7 +77,7 @@ const guarded = { middlewares: [optionalLanguageGuard] }
 /** The website's pages behind its middleware and its `_app` document, as in production. */
 function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
   return new App<State>()
-    .use(pageMiddleware(siteConfig, neverCalled, newsletter))
+    .use(pageMiddleware(siteConfig, ticketApi, newsletter))
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
@@ -110,7 +111,7 @@ const handler = siteWith(() => true)
  * would answer every unknown address with the home page.
  */
 const languageHome = new App<State>()
-  .use(pageMiddleware(config, neverCalled, () => true))
+  .use(pageMiddleware(config, ticketApi, () => true))
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
   .route("/:lang", { component: view(Home) })
@@ -127,7 +128,10 @@ const UMAMI = {
 const withAnalytics = siteWith(() => true, { ...config, analytics: UMAMI })
 
 async function page(path: string, app = handler): Promise<{ status: number; html: string }> {
-  const response = await app(new Request(`${site}${path}`), info)
+  const response = await app(
+    new Request(`${site}${path}`, { headers: { accept: "text/html" } }),
+    info,
+  )
   return { status: response.status, html: await response.text() }
 }
 
@@ -724,10 +728,15 @@ describe("the public website", () => {
       "https://www.linkedin.com/in/anton-shubin",
       "https://www.upwork.com/freelancers/ashubin",
     ]))
-    expect(person.worksFor).toMatchObject({
-      "@type": "Organization",
-      "@id": "https://neatsoft.dev/#org",
-      name: "NeatSoft PTE LTD",
+    expect(person.worksFor).toEqual({
+      "@type": "Role",
+      roleName: "Co-Founder and CEO",
+      worksFor: {
+        "@type": "Organization",
+        "@id": "https://neatsoft.dev/#org",
+        name: "NeatSoft PTE LTD",
+        url: "https://neatsoft.dev",
+      },
     })
   })
 
@@ -1166,7 +1175,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-24T00:00:00.000Z",
+      "/privacy": "2026-12-27T00:00:00.000Z",
       "/terms": "2026-11-07T00:00:00.000Z",
     })
   })

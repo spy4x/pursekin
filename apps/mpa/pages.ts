@@ -14,8 +14,8 @@ import { FEATURE_PAGES, featurePageIn, featurePath } from "./features-data.tsx"
 import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED } from "./alternatives.ts"
 import { ALTERNATIVES } from "./alternatives-data.ts"
 import { ALTERNATIVES_HEAD } from "./routes/[[lang]]/alternatives/index.tsx"
-import { siteEnglishText } from "@ui/site-text.ts"
-import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { apiDocsOn, FORM_ACTIONS } from "@ui/shell/progressive.tsx"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 
 /** A page's title and description. */

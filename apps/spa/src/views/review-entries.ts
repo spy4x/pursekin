@@ -1,4 +1,4 @@
-import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/progressive.tsx"
+import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
 import { appPorts, reviewChanges, type ReviewPorts } from "./review-changes.ts"
 
 /**

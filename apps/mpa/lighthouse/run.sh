@@ -6,16 +6,16 @@
 # "is crawlable" instead of the SEO score. `LIGHTHOUSE_PAGES=quick`, which pull requests set
 # (.woodpecker/ci-browser.yml), measures only the pages in quick.ts, one run each, against the
 # same scores; `all`, the default, measures every page. Lab performance falls on a busy CPU, so
-# the full run first waits up to 8 minutes
-# for the host's 1-minute load to fall below its thread count (quiet.ts), then measures
-# either way; every run prints the load at the end and at its highest, so a red run's log says
-# whether the host was busy. A run that fails only on performance on a busy host waits again and
-# measures the failed pages once more, three runs each; that result decides (measure.ts). Starts
-# the blog API stand-in (blog-api.ts), the built MPA (`deno task mpa:build` first), nginx with gzip
-# in front of it (nginx.conf; production gets that from Traefik's compress middleware), and
-# Lighthouse CI. Each server gets a free port from the OS, so two runs on one machine never answer
-# each other. The 48411 in lighthouserc.json is only the template origin, rewritten to the run's
-# nginx origin in a scratch copy. Reports land in .lighthouseci/.
+# each run waits for the host's 1-minute load to fall below its thread count (quiet.ts), up to 8
+# minutes for a full run and 3 for a quick run. It measures either way and prints the load at the
+# end and at its highest, so a red run's log says whether the host was busy. A run that fails only
+# on performance on a busy host waits again and measures the failed pages once more, three runs
+# each; that result decides (measure.ts). Starts the blog API stand-in (blog-api.ts), the built MPA
+# (`deno task mpa:build` first), nginx with gzip in front of it (nginx.conf; production gets that
+# from Traefik's compress middleware), and Lighthouse CI. Each server gets a free port from the OS,
+# so two runs on one machine never answer each other. The 48411 in lighthouserc.json is only the
+# template origin, rewritten to the run's nginx origin in a scratch copy. Reports land in
+# .lighthouseci/.
 # CI runs this script (.woodpecker/ci-browser.yml); run it the same way on a machine, from the repository
 # root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright installed.
 set -euo pipefail
@@ -36,8 +36,11 @@ fi
 export CHROME_PATH
 
 # Before the servers start, so the wait does not eat into their 4800-second lifetime. A pull
-# request's quick run does not wait: it is short, and its author waits on it.
-[ "$PAGES" = all ] && deno run --allow-sys=loadavg "$HERE/quiet.ts"
+# request's quick run waits at most 3 minutes, since its author waits on it; one run per page
+# makes it more sensitive to load.
+QUIET_DEADLINE=480
+[ "$PAGES" = quick ] && QUIET_DEADLINE=180
+deno run --allow-sys=loadavg "$HERE/quiet.ts" "$QUIET_DEADLINE"
 
 SCRATCH=$(mktemp -d)
 PIDS=()
@@ -76,8 +79,8 @@ echo "api on 127.0.0.1:$API_PORT, mpa on 127.0.0.1:$MPA_PORT, nginx on 127.0.0.1
 
 # The blog's pages read the API: blog-api.ts answers its public routes with the run's own fixture
 # posts ($HERE/posts/), so /blog and a post are measured with content, and a product that deletes
-# Seed's posts changes nothing here. Every other API address answers 404, and the pages render
-# without it.
+# Seed's posts changes nothing here. It serves dummy tickets for signup forms. Every other API
+# address answers 404, and the pages render without it.
 # The servers outlive both measurements: 54 runs took over 20 minutes on a loaded CI host, and a
 # second wait and measurement (measure.ts) can follow them.
 timeout -k 5 4800 deno run --allow-net=127.0.0.1 --allow-read="$HERE/posts" "$HERE/blog-api.ts" "$API_PORT" >"$SCRATCH/api.log" 2>&1 &

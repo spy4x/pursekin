@@ -52,6 +52,7 @@ import {
   SeedRefusedError,
   seedWorkspace,
 } from "../../apps/worker/demo/seed.ts"
+import { FAKE_FEEDBACK } from "../../apps/worker/demo/feedback.ts"
 import { KEPT_TABLES, wipeDatabase } from "../../apps/worker/demo/wipe.ts"
 import { readSeedPosts, upsertSeedPosts } from "@server/blog/seed-posts.ts"
 import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
@@ -72,6 +73,7 @@ import {
   findPlan,
   groupPlanId,
   PRO_PLAN_ID,
+  ReferralStatus,
 } from "@domain/billing"
 import { readBillingGift } from "@server/billing/billing-gifts.ts"
 import { PostgresBillingRepository } from "@server/billing/postgres-billing-repository.ts"
@@ -523,6 +525,56 @@ Deno.test("the development seed adds an administrator", async () => {
     expect(account.provenAt).not.toBeNull()
     expect(account.mfa).toBe(1)
     expect(account.role).toBe(UserRole.ADMIN)
+  })
+})
+
+Deno.test("the seeded administrator revoked the demo's revoked referral, on the audit trail", async () => {
+  await withSnapshot("seededDev", async (sql) => {
+    const [revoked] = await sql<{ id: string; groupId: string; reason: string }[]>`
+      SELECT id, referrer_group_id AS group_id, status_reason AS reason FROM referrals
+      WHERE status = ${ReferralStatus.Revoked}
+    `
+    const trail = await sql<{ email: string; identifier: string }[]>`
+      SELECT k.email, a.identifier
+      FROM auth_audits a JOIN auth_keys k ON k.user_id = a.user_id
+      WHERE a.event_type = ${BILLING_AUDIT_EVENTS.referralRevoked}
+    `
+    expect([...trail]).toEqual([{
+      email: DEV_ADMIN_EMAIL,
+      identifier: `group:${revoked.groupId} obj:${revoked.id} note:${revoked.reason}`,
+    }])
+  })
+})
+
+Deno.test("the demo seed shows feedback, some new, some done by the administrator, one quotable", async () => {
+  await withSnapshot("seededDev", async (sql) => {
+    const admin = await sql`SELECT id FROM users WHERE role = ${UserRole.ADMIN}`
+    const rows = await sql<{ done: boolean; doneBy: number | null; mayQuote: boolean }[]>`
+      SELECT done_at IS NOT NULL AS done, done_by AS "doneBy", may_quote AS "mayQuote"
+      FROM feedback ORDER BY created_at DESC
+    `
+    expect(rows.length).toBe(FAKE_FEEDBACK.length)
+    expect(rows.filter((row) => !row.done).length).toBeGreaterThan(0)
+    expect(rows.filter((row) => row.done).map((row) => row.doneBy)).toEqual([
+      admin[0].id,
+      admin[0].id,
+    ])
+    expect(rows.filter((row) => row.mayQuote).length).toBe(1)
+    // The quotable one is shown under its sender's own name.
+    const names = await sql`
+      SELECT f.quote_name AS "quoteName", u.first_name || ' ' || u.last_name AS name
+      FROM feedback f JOIN users u ON u.id = f.user_id WHERE f.may_quote
+    `
+    expect(names[0].quoteName).toBe(names[0].name)
+
+    // One done item shows a reply, already sent, and no mail waits for it.
+    const replies = await sql`
+      SELECT r.sent_by AS "sentBy", r.sent_at IS NOT NULL AS sent, f.done_at IS NOT NULL AS done
+      FROM feedback_replies r JOIN feedback f ON f.id = r.feedback_id
+    `
+    expect(replies).toEqual([{ sentBy: admin[0].id, sent: true, done: true }])
+    expect(await sql`SELECT id FROM outbox_events WHERE event_kind = 'feedback.reply-mail'`)
+      .toEqual([])
   })
 })
 
@@ -1183,6 +1235,15 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
       VALUES (${`pictures/${picture}/480.webp`}, ${picture}, 'image/webp', 480, 480)
     `
     keys.push({ objectKey: `pictures/${picture}/480.webp` })
+    // An image a post's body shows stays, with its width, and nothing of it is queued.
+    const blogImage = await insertBlogImage(sql)
+    // A picture with no images row, as one not yet processed: only the user's own row names it.
+    const unprocessed = uuidV7()
+    await sql`
+      UPDATE users SET picture_id = ${unprocessed}, picture_type = 'image/webp', picture_state = 2
+      WHERE id = (SELECT max(id) FROM users)
+    `
+    keys.push({ objectKey: `pictures/${unprocessed}` })
     // A paid rate source's calls this month: its cap holds across the wipe.
     await sql`INSERT INTO rate_source_calls (source, month, calls) VALUES ('paid', date_trunc('month', now()), 3)`
     // Rate history next to the seed's sample rates: the ECB's real rate on a sample day, the
@@ -1254,6 +1315,8 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
         (SELECT COUNT(*)::int FROM blog_share_results) AS results
     `
     expect(shared).toEqual({ channels: SAMPLE_CHANNELS.length, shares: 2, results: 1 })
+    const images = await sql<{ id: string }[]>`SELECT id FROM images`
+    expect(images.map((row) => row.id)).toEqual([blogImage])
     const [{ calls }] = await sql<{ calls: number }[]>`
       SELECT sum(calls)::int AS calls FROM rate_source_calls
     `
@@ -1282,6 +1345,18 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     )
   })
 })
+
+/** A blog image the worker made only its first width of, as an upload leaves it; answers its id. */
+async function insertBlogImage(sql: postgres.Sql): Promise<string> {
+  const id = uuidV7()
+  await sql`INSERT INTO images (id, object_key) VALUES (${id}, ${`blog/${id}`})`
+  await sql`
+    INSERT INTO image_variants (object_key, image_id, content_type, width, height)
+    VALUES (${`blog/${id}/480.webp`}, ${id}, 'image/webp', 480, 320)
+  `
+  await sql`INSERT INTO blog_images (id, created_by) VALUES (${id}, 1)`
+  return id
+}
 
 /** Subscribes `email` to the newsletter as the website's confirm link does, and unsubscribes it. */
 async function websiteReader(sql: postgres.Sql, email: string, { leaves = false } = {}) {
@@ -1540,6 +1615,7 @@ Deno.test("what a visitor can start with a seeded address between the wipe and t
     expect(await seedDemo(db, sql, options)).toBe(true)
 
     // The day's population and the private administrator are there, so the worker is done.
+    await sql`INSERT INTO demo_seeds (data_seed) VALUES (${options.dataSeed})`
     expect(await isDemoSeeded(sql, DAY, { privateAdmin: true, publicAdmin: false })).toBe(true)
     const owners = await sql<{ userId: number }[]>`
       SELECT user_id FROM auth_keys WHERE method = 'password' AND subject IN ${

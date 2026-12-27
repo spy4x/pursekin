@@ -3,8 +3,8 @@ import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
   type AdminGroupPerson,
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -261,7 +261,7 @@ function refuse(
  *
  * - `FREQ` is daily, weekly, monthly or yearly, and `INTERVAL` at most
  *   {@link RECURRING_INTERVAL_MAX}.
- * - Weekly names its weekdays (`BYDAY=MO,TH`), without a number and each once.
+ * - Weekly names its weekdays (`BYDAY=MO,TH`), without a number; one named twice is kept once.
  * - Monthly names its days (`BYMONTHDAY`; one named twice is kept once), from 1 to 28 or -1 for
  *   the last day of the month: day 29, 30 or 31 would leave out the months that lack it.
  * - Daily and yearly take no `BY` part; yearly repeats on the start date's day, which therefore
@@ -298,10 +298,6 @@ export function parseRecurrence(text: string, startDate: string): string {
       `invalid`,
       `A repeat takes no BYMONTH and starts its week on Monday`,
     )
-  }
-  // The parser keeps a weekday named twice (`BYDAY=MO,MO`) and drops a repeated day of the month.
-  if (new Set(rule.byDay.map((day) => day.weekday)).size !== rule.byDay.length) {
-    refuse(`rrule`, `invalid`, `A repeat names each weekday once`)
   }
   if (rule.freq === RruleFreq.Weekly && rule.byDay.length === 0) {
     refuse(`rrule`, `invalid`, `A weekly repeat names its weekdays`)
@@ -405,7 +401,7 @@ export function assertCanReadRecurringRules(role: GroupRole | null): void {
 /** Throws unless `role` may add, change, skip, delete or restore rules (R16). */
 export function assertCanWriteRecurringRules(role: GroupRole | null): void {
   assertCanReadRecurringRules(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new RecurringRuleError(
       `ROLE_INSUFFICIENT`,
       `Only an editor can change repeating entries`,
@@ -622,7 +618,7 @@ export function pauseReasonOf(
   account: { archived: boolean } | null,
   category: { archived: boolean },
 ): RecurringPauseReason | null {
-  if (authorRole === null || !canMutateNotes(authorRole)) {
+  if (authorRole === null || !canWrite(authorRole)) {
     return RecurringPauseReason.AUTHOR_CANNOT_WRITE
   }
   if (account === null || account.archived) return RecurringPauseReason.ACCOUNT_ARCHIVED

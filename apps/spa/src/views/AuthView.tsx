@@ -1,26 +1,25 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import { supportsPasskeyAutofill, supportsPasskeys } from "@spy4x/platform/browser/passkey"
-import { useLocation, useSearch } from "wouter-preact"
+import { useLocation } from "wouter-preact"
+import { useQuery } from "../state/query.ts"
 import type { AuthCredentials } from "@spy4x/preact-system/auth-form"
-import { AUTH_PATHS, authFailureKey, AuthScreen, type AuthScreenKind } from "@ui/auth-screen.tsx"
+import {
+  AUTH_PATHS,
+  authFailureKey,
+  AuthScreen,
+  type AuthScreenKind,
+} from "@ui/auth/auth-screen.tsx"
 import {
   type ErrorAnswer,
   type KeyedMessage,
   type Message,
   messageText,
   OAUTH_NOTICE_KEYS,
-} from "@ui/message.ts"
-import { useAppText } from "@ui/i18n.ts"
-import {
-  afterSignIn,
-  homePath,
-  invitationTokenOf,
-  readNext,
-  SCREEN_PATHS,
-  withNext,
-} from "@ui/progressive.tsx"
-import { keepInvitationNext } from "../state/invitation-next.ts"
-import { SIGN_UP_OFFLINE } from "@ui/sign-up-code-screen.tsx"
+} from "@ui/shell/message.ts"
+import { useAppText } from "@ui/shell/i18n.ts"
+import { afterSignIn, invitationTokenOf, SCREEN_PATHS, withNext } from "@ui/shell/progressive.tsx"
+import { readAppNext, useApprovalReturn } from "../state/approval-return.ts"
+import { SIGN_UP_OFFLINE } from "@ui/auth/sign-up-code-screen.tsx"
 import {
   BOT_CHECK_ACTIONS,
   OAUTH_NOTICE_PARAM,
@@ -43,7 +42,6 @@ import { lastSignIn, lastSignInHint } from "../state/last-sign-in.ts"
 import { takeHandedOffAddress } from "../state/address-handoff.ts"
 import { sessionState } from "../state/session.ts"
 import { demoMode, guestMode, signUpMode, siteOrigin } from "../state/demo.ts"
-import { notesOn } from "../modules.ts"
 import { appSignInAvailable, startAppSignIn, takeAppSignInRefusal } from "../app-sign-in.ts"
 
 /** How long an autofill passkey request waits before it starts again with a fresh challenge. */
@@ -56,8 +54,8 @@ const PASSKEY_AUTOFILL_RENEW_MS = 4.5 * 60_000
  */
 export function AuthView({ screen }: { screen: AuthScreenKind }) {
   const [, navigate] = useLocation()
-  const query = new URLSearchParams(useSearch())
-  const next = readNext(query, homePath(notesOn()))
+  const query = useQuery()
+  const next = readAppNext(query)
   const t = useAppText()
   const failed = (): KeyedMessage => ({ key: authFailureKey(screen) })
   // A provider sign-in that failed comes back here with `?oauth=`, and the page says so.
@@ -86,11 +84,6 @@ export function AuthView({ screen }: { screen: AuthScreenKind }) {
     // moves focus to the page's heading on every route change.
     queueMicrotask(() => (screen === "sign-in" ? password : field)?.focus())
   }, [screen])
-  // A provider's round trip comes back to "Create a new account?" without `next`, which must still
-  // send the invitation: the page keeps what it was opened for.
-  useEffect(() => {
-    if (screen !== "one-time-code") keepInvitationNext(next)
-  }, [screen, next])
   useEffect(() => {
     if (screen === "one-time-code") return
     let shown = true
@@ -100,6 +93,8 @@ export function AuthView({ screen }: { screen: AuthScreenKind }) {
     }
   }, [screen])
   const session = sessionState.value
+  const hasSession = session.user !== null && !session.isMfaRequired
+  const isSignedIn = useApprovalReturn(next, hasSession)
 
   // Passkeys: the button when the browser has them, and the autofill request that waits
   // for a pick in the login field while the sign-in page is open. The server's challenge lives
@@ -283,7 +278,8 @@ export function AuthView({ screen }: { screen: AuthScreenKind }) {
   return (
     <AuthScreen
       screen={screen}
-      isSignedIn={session.user !== null && !session.isMfaRequired}
+      isSignedIn={isSignedIn}
+      signInAgain={hasSession && !isSignedIn}
       isMfaRequired={session.isMfaRequired}
       busy={busy}
       error={messageText(t, error)}

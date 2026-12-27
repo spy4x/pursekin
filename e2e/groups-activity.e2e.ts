@@ -38,8 +38,9 @@ async function personPage(browser: Browser, email: string): Promise<Page> {
 
 test.describe("group activity", () => {
   test("an admin reads what happened and follows a note; an editor and a viewer are refused", async ({ page, browser, request }) => {
-    // Four people sign in, and two of them open two pages each: past the default 30 s on a dev server.
-    test.setTimeout(60_000)
+    // Four people sign in, the group is paid for, and two of them open two pages each: 45 s on a
+    // quiet dev server, and past 60 s on a busy one.
+    test.setTimeout(120_000)
     const owner = "e2e_activity_owner@example.com"
     const admin = "e2e_activity_admin@example.com"
     const editor = "e2e_activity_editor@example.com"

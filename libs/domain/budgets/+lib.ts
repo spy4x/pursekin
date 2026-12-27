@@ -2,9 +2,9 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
   canRename,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   OVERVIEW_RANGE_MAX_DAYS,
@@ -319,7 +319,7 @@ export function assertCanReadBudgets(role: GroupRole | null): void {
 /** Throws unless `role` may set or remove a limit (R16). */
 export function assertCanWriteBudgets(role: GroupRole | null): void {
   assertCanReadBudgets(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new BudgetError("ROLE_INSUFFICIENT", "Only an editor can change budgets")
   }
 }
@@ -616,6 +616,30 @@ export interface ArchivedEnvelope {
    */
   parentId: string | null
   envelope: BudgetEnvelope
+}
+
+/**
+ * One figure of each envelope without its subcategories': a parent's envelope sums its own money
+ * and its children's, archived ones included, while a move or an assignment changes only its own.
+ * A category with no envelope holds 0; `null` when a figure is past the safe range.
+ */
+export function ownFigures(
+  shown: BudgetMonth,
+  field: keyof BudgetEnvelope,
+): ReadonlyMap<string, number | null> {
+  const held = [...shown.rows, ...shown.archivedEnvelopes ?? []].map((one) => ({
+    categoryId: one.categoryId,
+    parentId: one.parentId,
+    total: one.envelope ? one.envelope[field] : 0,
+  }))
+  const own = new Map(held.map((one) => [one.categoryId, one.total]))
+  for (const { parentId, total } of held) {
+    const left = parentId === null ? undefined : own.get(parentId)
+    if (parentId === null || left === undefined || left === null) continue
+    const rest = total === null ? NaN : left - total
+    own.set(parentId, Number.isSafeInteger(rest) ? rest : null)
+  }
+  return own
 }
 
 /**

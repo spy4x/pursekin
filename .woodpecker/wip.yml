@@ -41,17 +41,22 @@ steps:
       - evaluate: &not_on_github 'CI_REPO != "spy4x/pursekin"'
     depends_on: []
     commands:
-      - deno install --frozen || { sleep 10; deno install --frozen; } || { sleep 30; deno install --frozen; }
+      - timeout 300 deno install --frozen || { sleep 10; timeout 300 deno install --frozen; } || { sleep 30; timeout 300 deno install --frozen; }
 
   check:
-    image: antonshubin/template-ci:1@sha256:6d174ea92c9434daf036f0d9b25cffa7b60c0b56c8563e9f6e8bae200215000d
+    image: antonshubin/template-ci:3@sha256:c4d20a24d925f57ef3c28a407722321310e63ce98c64a116014375ab66016250
     when:
       - event: [push, tag, cron]
       - event: [pull_request, pull_request_metadata]
         evaluate: *not_on_github
-    depends_on: [install, secrets]
+    depends_on:
+      - name: install
+        optional: true
+      - secrets
     commands:
-      - deno task check
+      # Downloads the modules first and retries twice, as ci.yml's `check` does.
+      - timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration || { sleep 10; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; } || { sleep 30; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; }
+      - DENO_JOBS=4 deno task check
 
   secrets:
     image: ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
@@ -76,5 +81,7 @@ steps:
             if [ -n "$${deep}" ]; then git fetch --no-tags $${deep} origin "$${CI_COMMIT_SHA}"; fi
             range=HEAD
           fi
+          # The migration names test, in step `check`, reads main's names from origin/main.
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
           echo "Scanning $${range}"
           gitleaks git --redact --verbose --no-banner --log-opts="$${range}" .

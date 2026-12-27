@@ -17,7 +17,7 @@ import type { Language } from "@domain/identity"
 import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 
 /** Per language, the words that point up or down the page ("see below"). */
 const POINTS_UP_OR_DOWN: Record<Language, RegExp> = {

@@ -577,6 +577,17 @@ describe("budgets store moving money", () => {
     })
   })
 
+  it("moves by a parent's own balance, not its family's", async () => {
+    const { store, state } = envelopeHarness()
+    // Eating out is 170.00 over, which takes Food's family below zero; Food itself holds 100.00.
+    state.moved.set("eating-out", -22_000)
+    await store.open(groupId, "2026-12")
+    store.startMove("food")
+    expect(store.moveForm.value).toMatchObject({ toCategoryId: "food", amount: null })
+    store.startMove("eating-out")
+    expect(store.moveForm.value).toMatchObject({ toCategoryId: "eating-out", amount: 17_000 })
+  })
+
   it("empties To when From becomes the envelope To holds", async () => {
     const { store } = envelopeHarness()
     await store.open(groupId, "2026-12")

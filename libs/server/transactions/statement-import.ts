@@ -14,7 +14,7 @@ import type postgres from "postgres"
 import { type } from "arktype"
 import { assertRoomFor } from "@domain/billing"
 import { CategoryKind } from "@domain/categories"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
 import { ImportError, ImportStatus } from "@domain/imports"
 import {
   BANK_STATEMENT_IMPORT_KIND,
@@ -113,7 +113,7 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
       { key: `category`, label: `Category`, choice: true },
       { key: `transfer`, label: `Transfer`, choice: true },
     ],
-    canCreate: canMutateNotes,
+    canCreate: canWrite,
     async read(bytes, context) {
       const read = await readStatementFile(bytes, context, aiProvider)
       if (`needsInput` in read || !read.ok) return read
