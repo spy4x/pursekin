@@ -223,9 +223,11 @@ export async function readFeed(api: Api): Promise<PublicBlogFeedItem[]> {
  * Tells every page which live posts the blog has in the page's language (`State.blogPosts`),
  * whether there is one (`State.blog`), and in which languages there is one (`State.blogLanguages`),
  * so the home page, the header, the footer, the RSS link and the language links name the blog only
- * where there is something to read. The API is asked once before the first page, then at most once
- * a minute in the background (`createApiValue`). Until it has answered, and while it cannot be
- * reached before its first answer, the blog counts as empty, and the API is asked again every few seconds, so a website
+ * where there is something to read. It also says which posts are live in any language
+ * (`State.livePosts`), so a page links a post only while it is. The API is asked once before the
+ * first page, then at most once a minute in the background (`createApiValue`). Until it has
+ * answered, and while it cannot be reached before its first answer, the blog counts as empty, and
+ * the API is asked again every few seconds, so a website
  * that started before the API shows the Blog link soon after the API is up.
  */
 export async function blogLinkMiddleware(
@@ -235,23 +237,27 @@ export async function blogLinkMiddleware(
   const live = createApiValue<{
     posts: readonly PublicBlogPostSummary[]
     languages: ReadonlySet<Language>
+    addresses: ReadonlySet<string>
   }>({
     apiUrl: config.apiUrl,
     path: `/api/blog/posts`,
-    initial: { posts: [], languages: new Set() },
+    initial: { posts: [], languages: new Set(), addresses: new Set() },
     read: (body) => {
       const answer = postsAnswer(body)
-      return answer instanceof type.errors
-        ? undefined
-        : { posts: answer.posts, languages: new Set(answer.posts.map((post) => post.language)) }
+      return answer instanceof type.errors ? undefined : {
+        posts: answer.posts,
+        languages: new Set(answer.posts.map((post) => post.language)),
+        addresses: new Set(answer.posts.map(postAddress)),
+      }
     },
     fetch,
   })
   await live.refresh()
   return define.middleware((ctx) => {
-    const { posts, languages } = live.current()
+    const { posts, languages, addresses } = live.current()
     const { language } = pathLanguage(ctx.url.pathname)
     ctx.state.blogLanguages = languages
+    ctx.state.livePosts = addresses
     ctx.state.blogPosts = posts.filter((post) => post.language === language)
     ctx.state.blog = languages.has(language)
     return ctx.next()

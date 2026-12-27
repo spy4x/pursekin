@@ -456,6 +456,31 @@ export default {
   "PostFigure.CostCalculator.caption": "أسعار خطط العرض التجريبي، قبل الضريبة.",
   "PostFigure.CostCalculator.fallback":
     "أعضاء الفريق: {members}. في خطة Pro من العرض التجريبي يدفعون {total} شهريًا، أي {price} لكل عضو.",
+  "PostFigure.CurrencySwing.title": "ماذا يفعل سعر صرف جديد بمجموع أموالك",
+  "PostFigure.CurrencySwing.lead": "اكتب رصيديك وسعرين للصرف.",
+  "PostFigure.CurrencySwing.dollars": "الرصيد بالدولار",
+  "PostFigure.CurrencySwing.euros": "الرصيد باليورو",
+  "PostFigure.CurrencySwing.rateBefore": "سعر اليورو بالدولار قبل التغيّر",
+  "PostFigure.CurrencySwing.rateAfter": "سعر اليورو بالدولار بعد التغيّر",
+  "PostFigure.CurrencySwing.totalBefore": "المجموع قبل التغيّر",
+  "PostFigure.CurrencySwing.totalAfter": "المجموع بعد التغيّر",
+  "PostFigure.CurrencySwing.change": "الفرق",
+  "PostFigure.CurrencySwing.up":
+    "ارتفع مجموع أموالك بمقدار {amount}. لم تكسب شيئًا ولم تنفق شيئًا: سعر الصرف وحده تغيّر.",
+  "PostFigure.CurrencySwing.down":
+    "انخفض مجموع أموالك بمقدار {amount}. لم تنفق شيئًا: سعر الصرف وحده تغيّر.",
+  "PostFigure.CurrencySwing.sameRate": "بقي مجموع أموالك كما هو، لأن سعر الصرف لم يتغيّر.",
+  "PostFigure.CurrencySwing.noEuros": "بقي مجموع أموالك كما هو، لأنك لا تملك أي يورو.",
+  "PostFigure.CurrencySwing.underCent": "بقي مجموع أموالك كما هو، لأن التغيّر أقل من سنت واحد.",
+  "PostFigure.CurrencySwing.invalid": "أدخل رصيدًا لا يقل عن 0 وسعر صرف أكبر من 0.",
+  "PostFigure.CurrencySwing.rate": "سعر اليورو بالدولار",
+  "PostFigure.CurrencySwing.converted": "اليورو محوّلًا إلى دولار",
+  "PostFigure.CurrencySwing.total": "المجموع",
+  "PostFigure.CurrencySwing.changeFrom": "الفرق عن {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "المجاميع بالدولار، مقرّبة إلى أقرب سنت. لا يغادر هذه الصفحة شيء مما تكتبه.",
+  "PostFigure.CurrencySwing.fallback":
+    "مع {dollars} و{euros}، حين ينتقل سعر اليورو من {rateBefore} إلى {rateAfter} يتغيّر مجموع أموالك من {before} إلى {after}.",
   "PostFigure.HostingCost.title": "Seed على خادم واحد مقابل حزمة مُدارة",
   "PostFigure.HostingCost.lead":
     "اختر خادمًا من Hetzner وعدد المطوّرين الذين يحتاجون إلى مقعد في Vercel.",
@@ -807,9 +832,9 @@ export default {
     "إن كنت تضع ميزانيتك بعملة واحدة وتعتمد على المزامنة التلقائية مع البنك، فابقَ على <ynab>YNAB</ynab>. وإن أردت ميزانية مجانية أخرى تستضيفها بنفسك، فاطّلع على <actual>Actual Budget</actual>. وإن أردت تطبيقًا مفتوح المصدر يشبه Pursekin في شكله، فأقرب خيار هو <sure>Sure</sure>: بترخيص AGPL-3.0 أيضًا، ويُستضاف ذاتيًا عبر Docker.",
   "AlternativeYnab.moving":
     "يمكنك أن تنقل سجلك المالي من YNAB معك. في YNAB، صدِّر ميزانيتك ملفَّ zip، أو سجلَّ معاملات حساب ملفَّ CSV. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف: تنتقل معه حساباتك وفئاتك وتحويلاتك. لا يذكر ملف التصدير من YNAB العملة، لذا يسألك الاستيراد عنها؛ وإذا تركتها فارغة، تُستخدم العملة الرئيسية لأسرتك. <import>المزيد عن استيراد سجلك المالي</import>.",
-  "AlternativeYnab.currenciesQuestion": "هل يدعم YNAB عدة عملات؟",
+  "AlternativeYnab.currenciesQuestion": "هل يمكنني رؤية مجموع واحد لكل عملاتي، بخلاف YNAB؟",
   "AlternativeYnab.currenciesAnswer":
-    "ليس في خطة ميزانية واحدة. تقول صفحة أسعار YNAB إنه لا يمكنك استخدام عدة عملات معًا في خطة إنفاق واحدة، ويوصي مركز مساعدته بميزانية منفصلة لكل عملة. أما Pursekin فيحتفظ بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف.",
+    "نعم. يحتفظ Pursekin بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف. أما YNAB فلكل خطة ميزانية فيه عملة واحدة.",
   "AlternativeYnab.householdQuestion": "هل يمكن لأسرتي مشاركة Pursekin كما في YNAB Together؟",
   "AlternativeYnab.householdAnswer":
     "نعم. يسجّل كل فرد في أسرة Pursekin الدخول بحساب المستخدم الخاص به ودوره، ويرى الجميع الحسابات نفسها. كذلك لا يتطلب YNAB Together مشاركة كلمة مرور.",
@@ -1034,7 +1059,8 @@ export default {
   "AlternativeMaybe.rowForkNote":
     "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، الذي أُرشف مستودعه. أما Pursekin فتطبيق مستقل.",
   "AlternativeMaybe.rowMaintained": "يُطوَّر بنشاط",
-  "AlternativeMaybe.rowMaintainedNote": "صدر آخر إصدار من Sure، وهو v2026.11.30، في 1 ديسمبر 2026.",
+  "AlternativeMaybe.rowMaintainedNote":
+    "صدر آخر إصدار مستقر من Sure، وهو v2026.12.9، في 10 ديسمبر 2026.",
   "AlternativeMaybe.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
   "AlternativeMaybe.rowOpenSourceNote":
     "تعادل: كلاهما بترخيص AGPL-3.0. يعمل Sure عبر Docker، وPursekin عبر Docker Compose.",
@@ -1059,7 +1085,7 @@ export default {
     "لا يستطيع Pursekin بعد استيراد ملف مُصدَّر من Maybe Finance أو Sure، لذا لا يمكنك اليوم نقل سجلك المالي من Maybe إلى التطبيق. إذا كان هذا السجل مهمًا لك، فالانتقال إلى Sure أضمن في الوقت الحالي.",
   "AlternativeMaybe.maintainedQuestion": "هل ما زال Maybe Finance قيد التطوير؟",
   "AlternativeMaybe.maintainedAnswer":
-    "لا. يذكر ملف README الخاص بـ Maybe Finance أن مستودعه لم يعد يُطوَّر بنشاط، وقد صدر إصداره الأخير، v0.6.0، في يوليو 2025. ويواصل Sure، وهو نسخة مجتمعية مشتقة منه، تطوير الشيفرة: صدر آخر إصدار منه، v2026.11.30، في 1 ديسمبر 2026.",
+    "لا. يذكر ملف README الخاص بـ Maybe Finance أن مستودعه لم يعد يُطوَّر بنشاط، وقد صدر إصداره الأخير، v0.6.0، في يوليو 2025. ويواصل Sure، وهو نسخة مجتمعية مشتقة منه، تطوير الشيفرة: صدر آخر إصدار مستقر منه، v2026.12.9، في 10 ديسمبر 2026.",
   "AlternativeMaybe.sureQuestion": "ما هو Sure، وبماذا يختلف عن Pursekin؟",
   "AlternativeMaybe.sureAnswer":
     "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، بترخيص AGPL-3.0 نفسه. يتصل بالبنوك عبر مزوّدين مثل Plaid وSimpleFIN، ويتابع حسابات الاستثمار، وفيه مساعد ذكاء اصطناعي. يقرأ Pursekin ملفات كشوف الحساب من بنكك بدل الاتصال بالبنوك، وليس فيه مساعد ذكاء اصطناعي، وتعرض حسابات الاستثمار فيه الحيازات وقيمتها اليوم، دون أرباح. وكلاهما يحتفظ بحسابات بعدة عملات، ويسجّل فيهما كل فرد في الأسرة الدخول بحساب المستخدم الخاص به.",

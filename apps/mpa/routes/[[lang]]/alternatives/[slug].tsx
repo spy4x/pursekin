@@ -15,6 +15,7 @@ import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/s
 import { Band } from "../../../components/band.tsx"
 import { DemoButton } from "../../../components/demo-button.tsx"
 import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import {
   type Alternative,
   alternative,
@@ -38,7 +39,7 @@ import {
 } from "../../../site.tsx"
 import { FEATURES_UPDATED } from "../features.tsx"
 import { useSite } from "../../../use-site.tsx"
-import { define } from "../../../utils.ts"
+import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
 
 /**
@@ -67,6 +68,7 @@ export const handler = define.handlers({
           page={page}
           demo={demoHref(ctx.state)}
           signUp={`${ctx.state.spaOrigin}/sign-up`}
+          live={ctx.state.livePosts}
         />
       </SiteFrame>,
     )
@@ -119,7 +121,12 @@ const SECTIONS = [
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AlternativeBody(
-  { page, demo, signUp }: { page: Alternative; demo: string; signUp: string },
+  { page, demo, signUp, live }: {
+    page: Alternative
+    demo: string
+    signUp: string
+    live: State[`livePosts`]
+  },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
@@ -200,6 +207,7 @@ function AlternativeBody(
                 ),
               )}
             </p>
+            <PostLine path={alternativePath(page.slug)} live={live} />
           </Section>
           <Section id="moving" label={label(`moving`)}>
             <p class="text-pretty">
