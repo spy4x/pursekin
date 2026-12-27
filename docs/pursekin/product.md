@@ -60,7 +60,9 @@ natural-language entry, and MCP tools for Pursekin's own records
 
 - **Self-hosted**: free, AGPL-3.0.
 - **Cloud**: $4 a month or $40 a year (US dollars) per group (a household, a person or a small
-  team), up to 6 members. Inviting a partner never costs more.
+  team), up to 6 members. Inviting a partner never costs more. Or one payment for the lifetime
+  plan: $149, $99 until the end of 10 January 2027 (UTC). It gives one group the same plan for as
+  long as the cloud runs; the terms say what "lifetime" means.
 - **No trial.** A person tries Pursekin in the public demo, with sample data and no account, then
   pays from sign-up, with a 30-day money-back guarantee. With no users yet, the first thing to
   learn is whether people pay; a trial delays that answer and costs code (a trial clock, expiry
@@ -70,15 +72,17 @@ natural-language entry, and MCP tools for Pursekin's own records
   and an optional end date, logged (https://github.com/spy4x/seed/issues/721). Friends get a
   year free as founding testers, in exchange for feedback, then the founding price. The first
   100 paying groups get the founding price, $3 a month or $30 a year, kept while they stay
-  subscribed and shown with a real count and no timer. No lifetime deals, fake deadlines or
-  fake scarcity.
+  subscribed and shown with a real count and no timer. The lifetime plan's New Year price ends on
+  its stated day and is not extended. No countdowns, crossed-out prices, fake deadlines or fake
+  scarcity.
 - **Referral.** A free month for both groups. The friend's month comes after their first
   payment; the referrer's once that payment has cleared the 30-day refund window. Credit, never
   cash, with no yearly cap. Built once in Seed (https://github.com/spy4x/seed/issues/741).
 - **VAT.** The price includes it. Stripe Managed Payments makes Link, a Stripe company, the
   merchant of record, which collects and files VAT and sales tax in the countries it covers
-  (https://github.com/spy4x/pursekin/issues/116). Each Stripe price must have its tax behaviour
-  set to inclusive, or Link adds the tax on top.
+  (https://github.com/spy4x/pursekin/issues/116), so NeatSoft registers for none itself. Each
+  Stripe price, the lifetime plan's two included, must have its tax behaviour set to inclusive, or
+  Link adds the tax on top.
 
 ## Where it runs
 
@@ -115,7 +119,8 @@ description the option carried, or the owner's words.
 | AI providers: any OpenAI-compatible one, at least the three most used; DeepSeek allowed | "Can. We need to support OpenAI API-compatible providers, at least top 3 most popular. I'm ok with deepSeek [...]" |
 | hi@pursekin.com on the owner's existing mail server, which the lead found possible and light | "If it's technically possible to have hi@financy.dev there and it makes sense - I would love to reuse existing server [...]" |
 | The first deploy runs on the home server that also runs Seed's live demo, and reuses its Traefik and shared monitoring; what runs on the cloud server is open for the owner to decide, and the move to Pursekin's own server is set by the decision of 2026-11-06 below | "yes, we can use my [...] home server for now (same as for Seed) and something from cloud's server." |
-| Family free as a gift, friends a free year as founding testers, a founding price of $3 or $30 for the first 100 kept while subscribed, no lifetime deals or fake scarcity (2026-11-04) | "I like and agree with what you wrote in Family, friends and launch offers - let's keep those decisions as strategy." |
+| Family free as a gift, friends a free year as founding testers, a founding price of $3 or $30 for the first 100 kept while subscribed, no fake scarcity (2026-11-04; its "no lifetime deals" was replaced on 2026-12-27) | "I like and agree with what you wrote in Family, friends and launch offers - let's keep those decisions as strategy." |
+| A lifetime plan paid once, with a New Year price, sold through Stripe Managed Payments (2026-12-27) | "make a decision about lifetime subscription price and add it to the app. [...] And I want to do some Christmas/New Year sales, so count that in. If managed payments from Stripe are good and cheap, then yeah, sure, let's go." |
 | Referral not held back until 30 households; the lead sets its priority and milestone (2026-11-04) | "`It should be built after launch, once about 30 households are past the 30-day guarantee.` Just set correct priority and milestone. No need to limit." |
 | Stripe Tax for EU and UK VAT (2026-11-04) | "`Stripe Tax at about $0.02 per $4 charge.` sounds fair, i pick this." |
 | Individuals, households and small businesses, with a plain note that it is not double-entry (2026-11-04) | "We don't have to only focus marketing on households. Individuals are welcomed too! And small businesses (just note that it's not double entry)." |
