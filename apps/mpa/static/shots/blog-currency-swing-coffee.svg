@@ -1,135 +1,176 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900">
-<defs>
-  <linearGradient id="sky" x2="0" y2="1">
-    <stop stop-color="#e5edf5"/><stop offset="1" stop-color="#cbd9e6"/>
-  </linearGradient>
-  <linearGradient id="wood">
-    <stop stop-color="#b4aaa0"/><stop offset=".24" stop-color="#ded5c7"/><stop offset=".7" stop-color="#bcb2a6"/><stop offset="1" stop-color="#918c87"/>
-  </linearGradient>
-  <linearGradient id="top" x2=".35" y2="1">
-    <stop stop-color="#f4efe4"/><stop offset="1" stop-color="#fffcf3"/>
-  </linearGradient>
-  <linearGradient id="porcelain">
-    <stop stop-color="#dedcd4"/><stop offset=".22" stop-color="#fffdf5"/><stop offset=".46" stop-color="#faf6ed"/><stop offset=".85" stop-color="#cdc9c1"/><stop offset="1" stop-color="#b2b2b0"/>
-  </linearGradient>
-  <linearGradient id="bowl" x2=".8" y2=".45">
-    <stop stop-color="#928d85"/><stop offset=".55" stop-color="#cec6ba"/><stop offset="1" stop-color="#f2eade"/>
-  </linearGradient>
-  <linearGradient id="metal">
-    <stop stop-color="#222b36"/><stop offset=".24" stop-color="#586472"/><stop offset=".42" stop-color="#3b4552"/><stop offset="1" stop-color="#18212e"/>
-  </linearGradient>
-  <linearGradient id="blue">
-    <stop stop-color="#1853c6"/><stop offset=".29" stop-color="#4b89ee"/><stop offset=".6" stop-color="#1853c6"/><stop offset="1" stop-color="#0a3489"/>
-  </linearGradient>
-  <radialGradient id="ball" cx=".31" cy=".23" r=".8">
-    <stop stop-color="#659cff"/><stop offset=".55" stop-color="#2567e0"/><stop offset=".86" stop-color="#1853c6"/><stop offset="1" stop-color="#0d3fa4"/>
-  </radialGradient>
-  <linearGradient id="gold" x2=".6" y2="1">
-    <stop stop-color="#ffec9a"/><stop offset=".65" stop-color="#ffce52"/><stop offset="1" stop-color="#ecaa33"/>
-  </linearGradient>
-  <linearGradient id="edge" x2="0" y2="1">
-    <stop stop-color="#efae39"/><stop offset=".46" stop-color="#ffdc6e"/><stop offset="1" stop-color="#b77120"/>
-  </linearGradient>
-  <linearGradient id="glass" x2=".8" y2="1">
-    <stop stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#addaff" stop-opacity=".26"/><stop offset="1" stop-color="#7bb3ff" stop-opacity=".38"/>
-  </linearGradient>
-  <filter id="soft" x="-40%" y="-100%" width="180%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
-  <filter id="contact" x="-40%" y="-100%" width="180%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
-  <g id="cone">
-    <ellipse cx="12" cy="3" rx="35" ry="10" fill="#514d49" opacity=".19" filter="url(#contact)"/>
-    <path d="M-24 -5v6a24 10 0 0 0 48 0v-6" fill="#0c3482"/>
-    <ellipse cy="-5" rx="24" ry="10" fill="#3978e4"/>
-    <path d="M-19 -6L-4 -57Q0 -62 4 -57L19 -6C19 4 -19 4 -19 -6" fill="url(#blue)"/>
-    <ellipse cy="-57" rx="4" ry="1.8" fill="#76aaff"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600"
+  height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#e5edf5" />
+      <stop offset="1" stop-color="#cbd9e6" />
+    </linearGradient>
+    <linearGradient id="wood">
+      <stop stop-color="#b4aaa0" />
+      <stop offset=".24" stop-color="#ded5c7" />
+      <stop offset=".7" stop-color="#bcb2a6" />
+      <stop offset="1" stop-color="#918c87" />
+    </linearGradient>
+    <linearGradient id="top" x2=".35" y2="1">
+      <stop stop-color="#f4efe4" />
+      <stop offset="1" stop-color="#fffcf3" />
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop stop-color="#dedcd4" />
+      <stop offset=".22" stop-color="#fffdf5" />
+      <stop offset=".46" stop-color="#faf6ed" />
+      <stop offset=".85" stop-color="#cdc9c1" />
+      <stop offset="1" stop-color="#b2b2b0" />
+    </linearGradient>
+    <linearGradient id="bowl" x2=".8" y2=".45">
+      <stop stop-color="#928d85" />
+      <stop offset=".55" stop-color="#cec6ba" />
+      <stop offset="1" stop-color="#f2eade" />
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#222b36" />
+      <stop offset=".24" stop-color="#586472" />
+      <stop offset=".42" stop-color="#3b4552" />
+      <stop offset="1" stop-color="#18212e" />
+    </linearGradient>
+    <linearGradient id="blue">
+      <stop stop-color="#1853c6" />
+      <stop offset=".29" stop-color="#4b89ee" />
+      <stop offset=".6" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#0a3489" />
+    </linearGradient>
+    <radialGradient id="ball" cx=".31" cy=".23" r=".8">
+      <stop stop-color="#659cff" />
+      <stop offset=".55" stop-color="#2567e0" />
+      <stop offset=".86" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#0d3fa4" />
+    </radialGradient>
+    <linearGradient id="gold" x2=".6" y2="1">
+      <stop stop-color="#ffec9a" />
+      <stop offset=".65" stop-color="#ffce52" />
+      <stop offset="1" stop-color="#ecaa33" />
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#efae39" />
+      <stop offset=".46" stop-color="#ffdc6e" />
+      <stop offset="1" stop-color="#b77120" />
+    </linearGradient>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#fff" stop-opacity=".55" />
+      <stop offset=".5" stop-color="#addaff" stop-opacity=".26" />
+      <stop offset="1" stop-color="#7bb3ff" stop-opacity=".38" />
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-100%" width="180%" height="300%">
+      <feGaussianBlur stdDeviation="10" />
+    </filter>
+    <filter id="contact" x="-40%" y="-100%" width="180%" height="300%">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+    <g id="cone">
+      <ellipse cx="12" cy="3" rx="35" ry="10" fill="#514d49" opacity=".19" filter="url(#contact)" />
+      <path d="M-24 -5v6a24 10 0 0 0 48 0v-6" fill="#0c3482" />
+      <ellipse cy="-5" rx="24" ry="10" fill="#3978e4" />
+      <path d="M-19 -6L-4 -57Q0 -62 4 -57L19 -6C19 4 -19 4 -19 -6" fill="url(#blue)" />
+      <ellipse cy="-57" rx="4" ry="1.8" fill="#76aaff" />
+    </g>
+    <g id="cup">
+      <path d="M902 512C967 477 981 559 900 566" stroke="#adaaa4" stroke-width="18" fill="none" />
+      <path d="M902 508C965 476 976 554 900 562" stroke="#f8f4eb" stroke-width="14" fill="none" />
+      <path d="M774 578v13a52 21 0 0 0 104 0v-13" fill="url(#porcelain)" />
+      <path d="M734 493C738 572 771 601 826 601S914 572 918 493Z" fill="url(#porcelain)" />
+      <path d="M736 511C746 562 906 562 916 511" fill="none" stroke="#1853c6" stroke-width="6" />
+      <ellipse cx="826" cy="493" rx="92" ry="43" fill="#fffdf7" />
+      <ellipse cx="826" cy="493" rx="83" ry="36" fill="url(#bowl)" />
+      <path d="M770 519C782 495 861 489 886 518Q831 539 770 519" fill="#eee6da" />
+      <path d="M780 522C787 504 847 496 873 518C850 504 797 508 791 525Z" fill="#987456" />
+      <path d="M872 515q7 -7 10 -20q1 16 -5 22" fill="#ab896a" />
+      <ellipse cx="843" cy="517" rx="5" ry="2.6" fill="#906e54" />
+      <ellipse cx="854" cy="514" rx="2" ry="1.4" fill="#906e54" />
+    </g>
+    <clipPath id="lens">
+      <ellipse cx="711" cy="414" rx="93" ry="107" transform="rotate(-24 711 414)" />
+    </clipPath>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v900H0z" />
+  <g fill="#607692" opacity=".2" filter="url(#soft)">
+    <ellipse cx="819" cy="752" rx="288" ry="49" />
+    <ellipse cx="816" cy="803" rx="92" ry="12" />
   </g>
-  <g id="cup">
-    <path d="M902 512C967 477 981 559 900 566" stroke="#adaaa4" stroke-width="18" fill="none"/>
-    <path d="M902 508C965 476 976 554 900 562" stroke="#f8f4eb" stroke-width="14" fill="none"/>
-    <path d="M774 578v13a52 21 0 0 0 104 0v-13" fill="url(#porcelain)"/>
-    <path d="M734 493C738 572 771 601 826 601S914 572 918 493Z" fill="url(#porcelain)"/>
-    <path d="M736 511C746 562 906 562 916 511" fill="none" stroke="#1853c6" stroke-width="6"/>
-    <ellipse cx="826" cy="493" rx="92" ry="43" fill="#fffdf7"/>
-    <ellipse cx="826" cy="493" rx="83" ry="36" fill="url(#bowl)"/>
-    <path d="M770 519C782 495 861 489 886 518Q831 539 770 519" fill="#eee6da"/>
-    <path d="M780 522C787 504 847 496 873 518C850 504 797 508 791 525Z" fill="#987456"/>
-    <path d="M872 515q7 -7 10 -20q1 16 -5 22" fill="#ab896a"/>
-    <ellipse cx="843" cy="517" rx="5" ry="2.6" fill="#906e54"/>
-    <ellipse cx="854" cy="514" rx="2" ry="1.4" fill="#906e54"/>
+  <g fill="url(#wood)">
+    <path d="M565 592h54l-32 157q-12 11 -28 0Z" />
+    <path d="M980 592h54l7 157q-13 11 -28 0Z" />
+    <path d="M770 644h60l-14 165q-16 12 -32 0Z" />
+    <path d="M450 548v25a350 144 0 0 0 700 0v-25Z" />
   </g>
-  <clipPath id="lens"><ellipse cx="711" cy="414" rx="93" ry="107" transform="rotate(-24 711 414)"/></clipPath>
-</defs>
-<path fill="url(#sky)" d="M0 0h1600v900H0z"/>
-<g fill="#607692" opacity=".2" filter="url(#soft)">
-  <ellipse cx="819" cy="752" rx="288" ry="49"/>
-  <ellipse cx="816" cy="803" rx="92" ry="12"/>
-</g>
-<g fill="url(#wood)">
-  <path d="M565 592h54l-32 157q-12 11 -28 0Z"/>
-  <path d="M980 592h54l7 157q-13 11 -28 0Z"/>
-  <path d="M770 644h60l-14 165q-16 12 -32 0Z"/>
-  <path d="M450 548v25a350 144 0 0 0 700 0v-25Z"/>
-</g>
-<ellipse cx="800" cy="548" rx="350" ry="144" fill="url(#top)" stroke="#fffdf8" stroke-width="3"/>
-<!-- The getaway -->
-<g transform="translate(0 -10)">
-<path d="M982 250C996 260 1009 265 1001.83 271.4" fill="none" stroke="#46566b" stroke-width="3"/>
-<path fill="#1248ad" d="M980 245l-9 19q10 4 21 0l-8 -19"/>
-<path fill="url(#ball)" d="M982 254C948 254 892 193 892 143C892 91 931 58 981 58C1036 58 1072 96 1072 143C1072 196 1014 254 982 254"/>
-<path d="M913 130q6 -36 45 -49" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none" opacity=".58"/>
-<circle cx="911" cy="149" r="5" fill="#fff" opacity=".5"/>
-<path d="M1057 154q-5 44 -49 78q34 -37 49 -78" fill="#76abff" opacity=".55"/>
-<rect x="974" y="250" width="16" height="6" rx="3" fill="#092f82"/>
-</g>
-<g transform="translate(979 335) rotate(15)">
-  <ellipse cx="12" rx="60" ry="69" fill="url(#edge)"/>
-  <path d="M59 -38h-12m17 10H52m16 11H56m15 11H59m12 12H59m10 12H56m8 12H52m6 11H46m4 10H38" stroke="#bd7922" stroke-width="3"/>
-  <ellipse rx="60" ry="69" fill="url(#gold)" stroke="#ffea98" stroke-width="3"/>
-  <ellipse rx="50" ry="58" fill="#d69026"/>
-  <ellipse cx="1" cy="3" rx="49" ry="56" fill="url(#gold)"/>
-  <g fill="#ffec94"><path id="euro" d="M28 -34C5 -47 -17 -35 -22 -13H-31V-5H-23V4H-31V12H-22C-16 37 5 46 28 33V20C9 33 -5 27 -10 12H15L18 4H-12V-5H20L23 -13H-10C-4 -29 11 -31 28 -21Z"/></g>
-  <use xlink:href="#euro" x="-2" y="-3" fill="#915315"/>
-  <circle cy="-60" r="5" fill="#a86b24"/>
-  <path d="M0 -60Q-5 -71 3 -77" stroke="#46566b" stroke-width="3" fill="none"/>
-</g>
-<!-- Tabletop -->
-<g fill="#504e4e">
-  <ellipse cx="850" cy="602" rx="151" ry="59" opacity=".17" filter="url(#soft)"/>
-  <ellipse cx="831" cy="605" rx="132" ry="51" opacity=".22" filter="url(#contact)"/>
-  <ellipse cx="614" cy="555" rx="93" ry="29" opacity=".22" filter="url(#soft)"/>
-</g>
-<path d="M683 586a143 61 0 0 0 286 0" fill="url(#porcelain)" transform="translate(0 9)"/>
-<ellipse cx="826" cy="587" rx="144" ry="61" fill="#fffef9"/>
-<ellipse cx="826" cy="587" rx="135" ry="55" fill="none" stroke="#1853c6" stroke-width="4"/>
-<ellipse cx="826" cy="586" rx="108" ry="42" fill="url(#bowl)" opacity=".45"/>
-<ellipse cx="840" cy="592" rx="82" ry="29" fill="#655f55" opacity=".28" filter="url(#contact)"/>
-<use xlink:href="#cup"/>
-<use xlink:href="#cone" x="1041" y="533"/>
-<use xlink:href="#cone" x="1000" y="614"/>
-<use xlink:href="#cone" x="645" y="614"/>
-<!-- Bench magnifier -->
-<path d="M500 535v14a66 27 0 0 0 132 0v-14" fill="url(#metal)"/>
-<ellipse cx="566" cy="535" rx="66" ry="27" fill="#455262"/>
-<ellipse cx="566" cy="533" rx="59" ry="23" fill="#303c4c"/>
-<path d="M545 517v15a21 9 0 0 0 42 0v-15" fill="url(#blue)"/>
-<ellipse cx="566" cy="517" rx="21" ry="9" fill="#6594ed"/>
-<path d="M566 517V421Q566 395 591 395H626" stroke="#202b39" stroke-width="24" fill="none"/>
-<path d="M561 517V419Q561 390 591 390H622" stroke="#677685" stroke-width="6" fill="none"/>
-<circle cx="566" cy="395" r="22" fill="#162332"/>
-<circle cx="563" cy="392" r="18" fill="#465566"/>
-<circle cx="563" cy="392" r="9" fill="#a9bbce"/>
-<path d="M558 396l10 -8" stroke="#49586a" stroke-width="3"/>
-<g clip-path="url(#lens)">
-  <path d="M590 290h250v250H590z" fill="#dbe7f1"/>
-  <ellipse cx="800" cy="570" rx="450" ry="187" fill="#fffaf0"/>
-  <use xlink:href="#cup" transform="translate(830 471) scale(1.35) translate(-830 -493)"/>
-  <path d="M590 290h250v250H590z" fill="url(#glass)"/>
-  <path d="M590 457L762 285h46L596 497Zm22 45L815 299l9 9L621 511Z" fill="#fff" opacity=".35"/>
-</g>
-<g transform="rotate(-24 711 414)" fill="none">
-  <ellipse cx="719" cy="419" rx="103" ry="117" stroke="#172330" stroke-width="20"/>
-  <ellipse cx="711" cy="414" rx="102" ry="116" stroke="url(#metal)" stroke-width="22"/>
-  <ellipse cx="711" cy="414" rx="93" ry="107" stroke="#8fa9bf" stroke-width="4"/>
-  <ellipse cx="711" cy="414" rx="108" ry="122" stroke="#1853c6" stroke-width="5"/>
-  <path d="M631 391A83 96 0 0 1 710 318" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".88"/>
-</g>
+  <ellipse cx="800" cy="548" rx="350" ry="144" fill="url(#top)" stroke="#fffdf8" stroke-width="3" />
+  <!-- The getaway -->
+  <g transform="translate(0 -10)">
+    <path d="M982 250C996 260 1009 265 1001.83 271.4" fill="none" stroke="#46566b"
+      stroke-width="3" />
+    <path fill="#1248ad" d="M980 245l-9 19q10 4 21 0l-8 -19" />
+    <path fill="url(#ball)"
+      d="M982 254C948 254 892 193 892 143C892 91 931 58 981 58C1036 58 1072 96 1072 143C1072 196 1014 254 982 254" />
+    <path d="M913 130q6 -36 45 -49" stroke="#fff" stroke-width="11" stroke-linecap="round"
+      fill="none" opacity=".58" />
+    <circle cx="911" cy="149" r="5" fill="#fff" opacity=".5" />
+    <path d="M1057 154q-5 44 -49 78q34 -37 49 -78" fill="#76abff" opacity=".55" />
+    <rect x="974" y="250" width="16" height="6" rx="3" fill="#092f82" />
+  </g>
+  <g transform="translate(979 335) rotate(15)">
+    <ellipse cx="12" rx="60" ry="69" fill="url(#edge)" />
+    <path d="M59 -38h-12m17 10H52m16 11H56m15 11H59m12 12H59m10 12H56m8 12H52m6 11H46m4 10H38"
+      stroke="#bd7922" stroke-width="3" />
+    <ellipse rx="60" ry="69" fill="url(#gold)" stroke="#ffea98" stroke-width="3" />
+    <ellipse rx="50" ry="58" fill="#d69026" />
+    <ellipse cx="1" cy="3" rx="49" ry="56" fill="url(#gold)" />
+    <g fill="#ffec94">
+      <path id="euro"
+        d="M28 -34C5 -47 -17 -35 -22 -13H-31V-5H-23V4H-31V12H-22C-16 37 5 46 28 33V20C9 33 -5 27 -10 12H15L18 4H-12V-5H20L23 -13H-10C-4 -29 11 -31 28 -21Z" />
+    </g>
+    <use xlink:href="#euro" x="-2" y="-3" fill="#915315" />
+    <circle cy="-60" r="5" fill="#a86b24" />
+    <path d="M0 -60Q-5 -71 3 -77" stroke="#46566b" stroke-width="3" fill="none" />
+  </g>
+  <!-- Tabletop -->
+  <g fill="#504e4e">
+    <ellipse cx="850" cy="602" rx="151" ry="59" opacity=".17" filter="url(#soft)" />
+    <ellipse cx="831" cy="605" rx="132" ry="51" opacity=".22" filter="url(#contact)" />
+    <ellipse cx="614" cy="555" rx="93" ry="29" opacity=".22" filter="url(#soft)" />
+  </g>
+  <path d="M683 586a143 61 0 0 0 286 0" fill="url(#porcelain)" transform="translate(0 9)" />
+  <ellipse cx="826" cy="587" rx="144" ry="61" fill="#fffef9" />
+  <ellipse cx="826" cy="587" rx="135" ry="55" fill="none" stroke="#1853c6" stroke-width="4" />
+  <ellipse cx="826" cy="586" rx="108" ry="42" fill="url(#bowl)" opacity=".45" />
+  <ellipse cx="840" cy="592" rx="82" ry="29" fill="#655f55" opacity=".28" filter="url(#contact)" />
+  <use xlink:href="#cup" />
+  <use xlink:href="#cone" x="1041" y="533" />
+  <use xlink:href="#cone" x="1000" y="614" />
+  <use xlink:href="#cone" x="645" y="614" />
+  <!-- Bench magnifier -->
+  <path d="M500 535v14a66 27 0 0 0 132 0v-14" fill="url(#metal)" />
+  <ellipse cx="566" cy="535" rx="66" ry="27" fill="#455262" />
+  <ellipse cx="566" cy="533" rx="59" ry="23" fill="#303c4c" />
+  <path d="M545 517v15a21 9 0 0 0 42 0v-15" fill="url(#blue)" />
+  <ellipse cx="566" cy="517" rx="21" ry="9" fill="#6594ed" />
+  <path d="M566 517V421Q566 395 591 395H626" stroke="#202b39" stroke-width="24" fill="none" />
+  <path d="M561 517V419Q561 390 591 390H622" stroke="#677685" stroke-width="6" fill="none" />
+  <circle cx="566" cy="395" r="22" fill="#162332" />
+  <circle cx="563" cy="392" r="18" fill="#465566" />
+  <circle cx="563" cy="392" r="9" fill="#a9bbce" />
+  <path d="M558 396l10 -8" stroke="#49586a" stroke-width="3" />
+  <g clip-path="url(#lens)">
+    <path d="M590 290h250v250H590z" fill="#dbe7f1" />
+    <ellipse cx="800" cy="570" rx="450" ry="187" fill="#fffaf0" />
+    <use xlink:href="#cup" transform="translate(830 471) scale(1.35) translate(-830 -493)" />
+    <path d="M590 290h250v250H590z" fill="url(#glass)" />
+    <path d="M590 457L762 285h46L596 497Zm22 45L815 299l9 9L621 511Z" fill="#fff" opacity=".35" />
+  </g>
+  <g transform="rotate(-24 711 414)" fill="none">
+    <ellipse cx="719" cy="419" rx="103" ry="117" stroke="#172330" stroke-width="20" />
+    <ellipse cx="711" cy="414" rx="102" ry="116" stroke="url(#metal)" stroke-width="22" />
+    <ellipse cx="711" cy="414" rx="93" ry="107" stroke="#8fa9bf" stroke-width="4" />
+    <ellipse cx="711" cy="414" rx="108" ry="122" stroke="#1853c6" stroke-width="5" />
+    <path d="M631 391A83 96 0 0 1 710 318" stroke="#fff" stroke-width="8" stroke-linecap="round"
+      opacity=".88" />
+  </g>
 </svg>
