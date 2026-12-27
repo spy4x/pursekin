@@ -198,8 +198,7 @@ test.describe("group billing", () => {
       }
       await signIn(page, email, password)
       await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
-      await page.getByRole("navigation", { name: "Main navigation" })
-        .getByRole("link", { name: "Groups" }).click()
+      await openGroups(page)
       await createGroup(page, "Beekeepers", { keepFree: true })
       const groupId = new URL(page.url()).pathname.replace("/groups/", "")
       const added = await request.post(`${apiBase}/api/test/add-member`, {
