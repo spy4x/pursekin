@@ -1,28 +1,24 @@
 import type { JSX } from "preact"
-import { findPlan, type Plan, PRO_PLAN_ID, yearlySavingOf } from "@domain/billing"
 import type { Language } from "@domain/identity"
 import {
   IconArrowRight,
   IconDownload,
-  IconGitHub,
   IconServer,
   IconShieldCheck,
   IconUsers,
 } from "@spy4x/preact-icons"
-import { PlanCard } from "@spy4x/preact-ui/billing"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
 import { PageHero } from "@spy4x/preact-ui/page-hero"
-import { formatMoney } from "@spy4x/platform/universal/money"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
-import { textDirection, type Translator } from "@spy4x/platform/universal/i18n"
+import type { Translator } from "@spy4x/platform/universal/i18n"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
-import { CONTACT_EMAIL } from "../../brand.ts"
 import { Band } from "../../components/band.tsx"
+import { PlanCards } from "../../components/plan-cards.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
+import { householdValues } from "../../household.ts"
 import {
   machineText,
   PERSON_JSON_LD,
-  REPOSITORY_URL,
   SELF_HOST_GUIDE,
   SITE_AUTHOR,
   siteBreadcrumbsJsonLd,
@@ -38,37 +34,6 @@ import { define } from "../../utils.ts"
  * `lastmod`. Change it with them.
  */
 export const PRICING_UPDATED = `2026-12-27`
-
-/** The plan this page sells, from the catalog, so the page and the checkout never disagree. */
-const HOUSEHOLD: Plan = findPlan(PRO_PLAN_ID)!
-
-/**
- * A price of the catalog in `language`, with no `.00` on a whole amount: `400` is `$4` in English
- * and `4 US$` in Spanish.
- */
-export function planPrice(amount: number, currency: string, language: string): string {
-  return formatMoney(amount, currency, language, { trailingZeroDisplay: `stripIfInteger` })
-}
-
-/** The numbers the page's words name, all from the Household plan, written for `language`. */
-export function householdValues(language: string) {
-  // Right-to-left text would move the `$` of `4 US$` to the wrong side of `US`: U+2066 and U+2069
-  // keep the price left to right inside the sentence.
-  const isolated = textDirection(language) === `rtl`
-  const money = (amount: number) => {
-    const price = planPrice(amount, HOUSEHOLD.currency, language)
-    return isolated ? `\u2066${price}\u2069` : price
-  }
-  return {
-    monthly: money(HOUSEHOLD.amount),
-    yearly: money(HOUSEHOLD.yearlyAmount!),
-    members: HOUSEHOLD.entitlements.limits.maxMembers!,
-    days: HOUSEHOLD.refundDays!,
-    // How many monthly payments the yearly price saves: `count`, so the words can be plural.
-    count: Math.round(yearlySavingOf(HOUSEHOLD) / HOUSEHOLD.amount),
-    email: CONTACT_EMAIL,
-  }
-}
 
 /** The page's title and description in the language of `t`. */
 export function pricingHead(t: Translator<string>): { title: string; description: string } {
@@ -122,89 +87,29 @@ const PROMISES = [
   { Icon: IconServer, title: `PricingPromise.moveTitle`, text: `PricingPromise.moveText` },
 ] as const
 
-const NOTE_LINK = `underline underline-offset-2 hover:text-foreground`
-
-/** The two ways to have Pursekin, side by side: the Household cloud plan and self-hosting. */
+/** The two ways to have Pursekin, then what a buyer is promised. */
 function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
   const { t, href, language } = useSite()
   const values = householdValues(language)
-  // Declared apart: `ButtonLinkProps` passes `data-*` through, but an object literal written in
-  // place would fail TypeScript's excess-property check on the hyphenated names.
-  const signUp = {
-    href: `${spaOrigin}/sign-up`,
-    children: t.t(`PricingHousehold.action`),
-    "data-e2e": `pricing-signup`,
-    "data-umami-event": `signup`,
-    "data-umami-event-from": `pricing`,
-  }
-  const github = {
-    href: REPOSITORY_URL,
-    children: (
-      <>
-        <IconGitHub class="size-5" aria-hidden="true" /> {t.t(`PricingSelfHost.github`)}
-      </>
-    ),
-    "data-e2e": `pricing-github`,
-    "data-umami-event": `github`,
-    "data-umami-event-from": `pricing`,
-  }
   return (
     <Band id="plans">
       <div class="flex max-w-5xl flex-col gap-12">
-        <div class="grid gap-6 md:grid-cols-[3fr_2fr]">
-          <PlanCard
-            planName={HOUSEHOLD.name}
-            description={t.t(`PricingHousehold.description`)}
-            price={t.t(`PricingHousehold.price`, values)}
-            priceNote={t.t(`PricingHousehold.yearly`, values)}
-            features={[
-              t.t(`PricingHousehold.members`, values),
-              t.t(`PricingHousehold.partner`),
-              t.t(`PricingHousehold.devices`),
-              t.t(`PricingHousehold.export`),
-              t.t(`PricingHousehold.noServer`),
-            ]}
-            highlighted
-            subgrid
-            locale={language}
-            action={signUp}
-            notes={
-              <>
-                <p>{t.t(`PricingHousehold.payment`, values)}</p>
-                <p>{t.t(`PricingHousehold.currency`)}</p>
-                <p class="flex gap-4">
-                  <a class={NOTE_LINK} href={href(`/terms`)}>{t.t(`SiteFooter.terms`)}</a>
-                  <a class={NOTE_LINK} href={href(`/privacy`)}>{t.t(`SiteFooter.privacy`)}</a>
-                </p>
-              </>
-            }
-          />
-          <PlanCard
-            planName={t.t(`PricingSelfHost.name`)}
-            description={t.t(`PricingSelfHost.description`)}
-            price={t.t(`PricingSelfHost.price`)}
-            features={[
-              t.t(`PricingSelfHost.sameCode`),
-              t.t(`PricingSelfHost.noLimit`, values),
-              t.t(`PricingSelfHost.server`),
-              t.t(`PricingSelfHost.data`),
-            ]}
-            subgrid
-            locale={language}
-            action={github}
-            notes={
-              <p>
-                <a
-                  class={`inline-flex items-center gap-1 ${NOTE_LINK}`}
-                  href={href(SELF_HOST_GUIDE)}
-                >
-                  {t.t(`PricingSelfHost.deploy`)}
-                  <IconArrowRight class="size-4 rtl:-scale-x-100" aria-hidden="true" />
-                </a>
-              </p>
-            }
-          />
-        </div>
+        <PlanCards
+          spaOrigin={spaOrigin}
+          from={{ signUp: `pricing`, github: `pricing` }}
+          payment={t.t(`PricingHousehold.payment`, values)}
+          selfHostNotes={
+            <p>
+              <a
+                class="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
+                href={href(SELF_HOST_GUIDE)}
+              >
+                {t.t(`PricingSelfHost.deploy`)}
+                <IconArrowRight class="size-4" aria-hidden="true" />
+              </a>
+            </p>
+          }
+        />
         <ul
           role="list"
           class="grid gap-6 border-t border-subtle pt-8 sm:grid-cols-2 lg:grid-cols-4"

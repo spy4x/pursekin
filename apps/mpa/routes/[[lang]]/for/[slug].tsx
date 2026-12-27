@@ -211,7 +211,7 @@ function AudienceBody(
               size="lg"
               class="w-full sm:w-auto"
               data-e2e="audience-sign-up-end"
-              data-umami-event="signup"
+              data-umami-event="sign-up"
               data-umami-event-from={`for-${page.slug}`}
             >
               {t.t(`PricingHousehold.action`)}

@@ -10,8 +10,8 @@ import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { PhoneShot } from "./components/shot.tsx"
 import type { FeatureQuestion } from "./features-data.tsx"
+import { householdValues } from "./household.ts"
 import { DEFAULT_LANGUAGE, localePath } from "./languages.ts"
-import { householdValues } from "./routes/[[lang]]/pricing.tsx"
 
 /**
  * The currencies the European Central Bank publishes a daily rate for, and the euro they are

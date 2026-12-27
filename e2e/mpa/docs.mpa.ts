@@ -104,12 +104,10 @@ for (const { name, path } of AXE_PAGES) {
 }
 
 for (const width of [390, 1440]) {
-  test(`a visitor at ${width} px opens Docs from the header and starts with the first guide`, async ({ page }) => {
+  test(`a visitor at ${width} px opens Docs from the footer and starts with the first guide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto("/features")
-    if (width < 1024) await page.locator("header summary").last().click()
-    const nav = page.getByRole("navigation", { name: "Main navigation" }).filter({ visible: true })
-    await nav.getByRole("link", { name: "Docs", exact: true }).click()
+    await page.getByRole("contentinfo").getByRole("link", { name: "Docs", exact: true }).click()
 
     await expect(page).toHaveURL(/\/docs$/)
     const first = page.locator("[data-e2e=docs-first]").getByRole("link")
@@ -118,11 +116,6 @@ for (const width of [390, 1440]) {
     await first.click()
     await expect(page).toHaveURL(new RegExp(`${href}$`))
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title)
-    if (width < 1024) await page.locator("header summary").last().click()
-    await expect(nav.getByRole("link", { name: "Docs", exact: true })).toHaveAttribute(
-      "aria-current",
-      "true",
-    )
   })
 }
 

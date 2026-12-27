@@ -37,7 +37,7 @@ import {
   softwareId,
   softwareJsonLd,
 } from "../../../site.tsx"
-import { STATUS_UPDATED } from "../../index.tsx"
+import { FEATURES_UPDATED } from "../features.tsx"
 import { useSite } from "../../../use-site.tsx"
 import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
@@ -166,9 +166,9 @@ function AlternativeBody(
             <span>
               {rich(`HomeHero.status`, {
                 status: (text) => (
-                  <a href={`${href(`/`)}#status`} class="text-primary underline">{text}</a>
+                  <a href={href(`/features`)} class="text-primary underline">{text}</a>
                 ),
-              }, { date: format.date(STATUS_UPDATED) })}
+              }, { date: format.date(FEATURES_UPDATED) })}
             </span>
           </p>
           <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -289,7 +289,7 @@ function NextSteps(
             href={signUp}
             class={LINK}
             data-e2e="alternative-signup"
-            data-umami-event="signup"
+            data-umami-event="sign-up"
             data-umami-event-from={`alternative-${page.slug}`}
           >
             {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
