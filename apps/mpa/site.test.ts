@@ -211,7 +211,9 @@ function worksToday(html: string): string {
 
 /** The home hero's buttons in order: each one's `data-e2e`, address and look (`Button`'s fill). */
 function heroActions(html: string): [string, string | undefined, string][] {
-  return [...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:self-host|demo|notify|github))"[^>]*>/g)]
+  return [
+    ...html.matchAll(/<a\b[^>]*data-e2e="(home-(?:sign-up|self-host|demo|notify|github))"[^>]*>/g),
+  ]
     .map(([tag, name]) => {
       const look = tag.includes(`bg-primary-fill`)
         ? `primary`
@@ -223,7 +225,7 @@ function heroActions(html: string): [string, string | undefined, string][] {
 }
 
 describe("the public website", () => {
-  it("answers the home page with what Pursekin is as its heading, self-hosting first, then the public demo, and its head tags", async () => {
+  it("answers the home page with what Pursekin is as its heading, account creation first, then self-hosting and the public demo, and its head tags", async () => {
     const { status, html } = await page("/")
     const main = element(html, "main")!
 
@@ -232,7 +234,8 @@ describe("the public website", () => {
       "Pursekin is a free, open-source (AGPL\u20113.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or use the paid cloud.",
     )
     expect(heroActions(html)).toEqual([
-      ["home-self-host", "/docs/self-host", "primary"],
+      ["home-sign-up", `${spa}/sign-up`, "primary"],
+      ["home-self-host", "/docs/self-host", "outline"],
       ["home-demo", `${spa}/try`, "outline"],
     ])
     expect(hrefOf(linkNamed(main, "Read the self-hosting guide"))).toBe("/docs/self-host")
@@ -285,14 +288,15 @@ describe("the public website", () => {
     expect((await page("/de/pricing")).status).toBe(200)
   })
 
-  it("answers the home page with self-hosting first and the public demo second while the newsletter is off", async () => {
+  it("answers the home page with account creation first while the newsletter is off", async () => {
     const { html } = await page("/", withoutNewsletter)
     const main = element(html, "main")!
 
     expect(linkNamed(html, "Get notified")).toBeUndefined()
     expect(main).not.toContain(`id="newsletter"`)
     expect(heroActions(html)).toEqual([
-      ["home-self-host", "/docs/self-host", "primary"],
+      ["home-sign-up", `${spa}/sign-up`, "primary"],
+      ["home-self-host", "/docs/self-host", "outline"],
       ["home-demo", `${spa}/try`, "outline"],
     ])
   })
@@ -312,19 +316,34 @@ describe("the public website", () => {
     }
   })
 
-  it("leads the hero's and the header's self-host buttons to the guide in the page's language", async () => {
+  it("makes account creation the filled button of the header and the hero, in every language", async () => {
     for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
       for (const app of [handler, withoutNewsletter]) {
         const { html } = await page(localePath(language, "/"), app)
-        const guide = localePath(language, "/docs/self-host")
-        const button = element(html, "header")!
-          .match(/<a\b[^>]*data-e2e="site-self-host"[^>]*>([\s\S]*?)<\/a>/)
+        const header = element(html, "header")!
+          .match(/<a\b[^>]*data-e2e="site-sign-up"[^>]*>([\s\S]*?)<\/a>/)
+        const hero = html.match(/<a\b[^>]*data-e2e="home-sign-up"[^>]*>([\s\S]*?)<\/a>/)
 
-        expect(hrefOf(button?.[0]), language).toBe(guide)
-        expect(linkText(button?.[1] ?? ""), language)
-          .toBe(siteTranslator(language).t(`HeaderAction.selfHost`))
-        expect(heroActions(html)[0], language).toEqual(["home-self-host", guide, "primary"])
+        expect(hrefOf(header?.[0]), language).toBe(`${spa}/sign-up`)
+        expect(header?.[0], language).toContain("bg-primary-fill")
+        expect(linkText(header?.[1] ?? ""), language).toBe(t.t(`HeaderAction.signUp`))
+        expect(linkText(hero?.[1] ?? ""), language).toBe(t.t(`PricingHousehold.action`))
+        expect(heroActions(html)[0], language)
+          .toEqual(["home-sign-up", `${spa}/sign-up`, "primary"])
       }
+    }
+  })
+
+  it("keeps the self-hosting guide in the header's links, on desktop and in the mobile menu", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const header = element((await page(localePath(language, "/"))).html, "header")!
+      const guide = localePath(language, "/docs/self-host")
+      const label = siteTranslator(language).t(`HeaderAction.selfHost`)
+      const links = [...header.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)]
+        .filter(([tag]) => hrefOf(tag) === guide)
+
+      expect(links.map(([, text]) => linkText(text)), language).toEqual([label, label])
     }
   })
 
@@ -1609,7 +1628,7 @@ describe("the public website", () => {
     expect(html).not.toContain("/analytics.js")
   })
 
-  it("names the self-host links of the header and the hero, the hero's demo link, the cloud card's sign-up link and the newsletter form for Umami", async () => {
+  it("names the sign-up and self-host links of the header and the hero, the hero's demo link, the cloud card's sign-up link and the newsletter form for Umami", async () => {
     const { html } = await page("/", withAnalytics)
     const umami = (source: string, e2e: string) => {
       const tag = source.match(new RegExp(`<a[^>]*data-e2e="${e2e}"[^>]*>`))?.[0] ?? ``
@@ -1619,15 +1638,19 @@ describe("the public website", () => {
       ]
     }
 
-    expect(umami(html, `site-self-host`)).toEqual([`self-host`, `header`])
+    expect(umami(html, `site-sign-up`)).toEqual([`signup`, `header`])
+    expect(umami(html, `home-sign-up`)).toEqual([`signup`, `hero`])
+    const header = element(html, "header")!
+    expect(header.match(/data-umami-event="self-host" data-umami-event-from="header"/g))
+      .toHaveLength(2)
     expect(umami(html, `home-self-host`)).toEqual([`self-host`, `hero`])
     expect(umami(html, `home-demo`)).toEqual([`try-demo`, `hero`])
     const withoutForm = siteWith(() => false, { ...config, analytics: UMAMI })
     for (const home of [html, (await page("/", withoutForm)).html]) {
-      const signUp = linkNamed(element(home, "main")!, "Create an account")
+      const signUp = element(home, "main")!
+        .match(/<a\b[^>]*data-umami-event-from="cloud"[^>]*>/g)
+        ?.find((tag) => tag.includes(`data-umami-event="signup"`))
       expect(hrefOf(signUp)).toBe(`${spa}/sign-up`)
-      expect(signUp).toContain(`data-umami-event="signup"`)
-      expect(signUp).toContain(`data-umami-event-from="cloud"`)
     }
     expect(html.match(/<form[^>]*data-e2e="home-subscribe"[^>]*>/)?.[0]).toContain(
       `data-analytics-submit="newsletter-subscribe"`,
@@ -1675,6 +1698,6 @@ describe("a demo on its own host (DEMO_ORIGIN)", () => {
   it("points the home hero's demo button at DEMO_ORIGIN/try when set", async () => {
     const app = siteWith(() => true, { ...config, demoOrigin: demo })
     const { html } = await page("/", app)
-    expect(heroActions(html)[1]).toEqual(["home-demo", `${demo}/try`, "outline"])
+    expect(heroActions(html)[2]).toEqual(["home-demo", `${demo}/try`, "outline"])
   })
 })

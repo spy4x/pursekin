@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "ブログ",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "セルフ\u200bホスト",
+  "HeaderAction.signUp": "新規登録",
   "SiteFrame.skip": "本文へスキップ",
   "SiteFooter.pitch": "一人でも家族でも、複数の通貨をまとめて管理できる家計簿。",
   "SiteFooter.builtBy": "<author>{name}</author> が公開で開発しています。AGPL‑3.0 ライセンス。",
@@ -717,8 +718,6 @@ export default {
   "Alternative.demo": "デモを試す",
   "Alternative.selfHost": "セルフホストのガイドを読む",
   "Alternative.all": "すべての比較",
-  "Alternative.signUp":
-    "サーバーを運用したくない場合は、<signup>Pursekin のクラウドでアカウントを作成</signup>してください。",
   "Alternative.sources": "出典",
   "AlternativeYnab.title": "複数通貨対応の YNAB 代替アプリ",
   "AlternativeYnab.description":

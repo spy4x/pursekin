@@ -7,7 +7,6 @@ Alternative.glance	46b396c85919af7d
 Alternative.moving	d41832db4c3e9003
 Alternative.next	db1007ee494e5b5f
 Alternative.selfHost	e0960e5c3a8ed983
-Alternative.signUp	85e07f099fe9a908
 Alternative.sources	caf85b0888d78f1f
 AlternativeActual.answer	f391e060f36b4f42
 AlternativeActual.better	c51d7dad976a170d
@@ -853,6 +852,7 @@ FeaturesHero.title	3ab9a752a4f5700e
 FooterNewsletter.lead	6a7d30d6b0103052
 FooterNewsletter.title	f84ca2e7716bec94
 HeaderAction.selfHost	37a5d04181b5d8c4
+HeaderAction.signUp	5e2b8e96503d722e
 Home.description	60ffbee293aac5cc
 Home.title	60ed1ea92d290d18
 HomeFaq.bankAnswer	78d5128b7da56ddd

@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "Blog",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Selbst hosten",
+  "HeaderAction.signUp": "Konto anlegen",
   "SiteFrame.skip": "Zum Inhalt springen",
   "SiteFooter.pitch":
     "Ein Haushaltsbuch für dich oder deine Familie, in beliebig vielen Währungen.",
@@ -743,8 +744,6 @@ export default {
   "Alternative.demo": "Demo ausprobieren",
   "Alternative.selfHost": "Anleitung zum Selbsthosten lesen",
   "Alternative.all": "Alle Vergleiche",
-  "Alternative.signUp":
-    "Keine Lust auf einen eigenen Server? <signup>Erstelle ein Konto in der Pursekin-Cloud</signup>.",
   "Alternative.sources": "Quellen",
   "AlternativeYnab.title": "YNAB-Alternative für mehrere Währungen",
   "AlternativeYnab.description":

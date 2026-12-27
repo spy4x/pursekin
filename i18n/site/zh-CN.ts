@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "博客",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "自托管",
+  "HeaderAction.signUp": "注册",
   "SiteFrame.skip": "跳到正文",
   "SiteFooter.pitch": "为个人或家庭记账，支持任意多种货币。",
   "SiteFooter.builtBy": "由 <author>{name}</author> 公开构建。AGPL‑3.0 许可证。",
@@ -658,7 +659,6 @@ export default {
   "Alternative.demo": "试用演示版",
   "Alternative.selfHost": "阅读自托管指南",
   "Alternative.all": "所有对比",
-  "Alternative.signUp": "不想自己维护服务器？<signup>在 Pursekin 云端注册账号</signup>。",
   "Alternative.sources": "来源",
   "AlternativeYnab.title": "YNAB 多币种替代方案",
   "AlternativeYnab.description":

@@ -270,34 +270,28 @@ function Sources({ page }: { page: Alternative }): JSX.Element {
 function NextSteps(
   { page, demo, signUp }: { page: Alternative; demo: string; signUp: string },
 ): JSX.Element {
-  const { t, language, href, rich } = useSite()
+  const { t, language, href } = useSite()
   const features = page.features.map((slug) => featurePageIn(t, featurePage(slug)!))
   return (
     <Band id="next-steps" labelledBy="next-steps-title">
       <div class="flex flex-col gap-8">
         <h2 id="next-steps-title" class={HEADING}>{t.t(`Alternative.next`)}</h2>
         <p class="flex flex-wrap gap-x-6">
+          <a
+            href={signUp}
+            class={LINK}
+            data-e2e="alternative-signup"
+            data-umami-event="signup"
+            data-umami-event-from={`alternative-${page.slug}`}
+          >
+            {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
+          </a>
           <a href={demo} rel="nofollow" class={LINK} data-e2e="alternative-band-demo">
             {t.t(`Alternative.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
           <a href={href(SELF_HOST_GUIDE)} class={LINK}>
             {t.t(`Alternative.selfHost`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
-        </p>
-        <p class="text-pretty">
-          {rich(`Alternative.signUp`, {
-            signup: (text) => (
-              <a
-                href={signUp}
-                class="text-primary underline underline-offset-4"
-                data-e2e="alternative-signup"
-                data-umami-event="signup"
-                data-umami-event-from={`alternative-${page.slug}`}
-              >
-                {text}
-              </a>
-            ),
-          })}
         </p>
         <div class="grid gap-6 lg:grid-cols-2">
           {features.map((feature) => (

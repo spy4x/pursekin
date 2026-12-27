@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "Блог",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "На свой сервер",
+  "HeaderAction.signUp": "Создать аккаунт",
   "SiteFrame.skip": "Перейти к содержимому",
   "SiteFooter.pitch": "Учёт финансов для себя или семьи, в любых валютах.",
   "SiteFooter.builtBy": "Создаётся открыто, автор <author>{name}</author>. Лицензия AGPL‑3.0.",
@@ -732,8 +733,6 @@ export default {
   "Alternative.demo": "Открыть демо",
   "Alternative.selfHost": "Руководство по установке на свой сервер",
   "Alternative.all": "Все сравнения",
-  "Alternative.signUp":
-    "Не хотите держать свой сервер? <signup>Создайте аккаунт в облаке Pursekin</signup>.",
   "Alternative.sources": "Источники",
   "AlternativeYnab.title": "Аналог YNAB: учёт в нескольких валютах",
   "AlternativeYnab.description":

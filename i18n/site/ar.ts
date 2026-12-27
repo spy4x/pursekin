@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "المدونة",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "استضافة ذاتية",
+  "HeaderAction.signUp": "إنشاء حساب",
   "SiteFrame.skip": "انتقل إلى المحتوى",
   "SiteFooter.pitch": "تطبيق لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات.",
   "SiteFooter.builtBy": "يُبنى علنًا بيد <author>{name}</author>. رخصة AGPL‑3.0.",
@@ -705,7 +706,6 @@ export default {
   "Alternative.demo": "جرّب النسخة التجريبية",
   "Alternative.selfHost": "اقرأ دليل الاستضافة الذاتية",
   "Alternative.all": "كل المقارنات",
-  "Alternative.signUp": "لا تريد إدارة خادم؟ <signup>أنشئ حسابًا على سحابة Pursekin</signup>.",
   "Alternative.sources": "المصادر",
   "AlternativeYnab.title": "بديل YNAB يدعم عدة عملات",
   "AlternativeYnab.description":

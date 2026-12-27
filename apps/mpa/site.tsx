@@ -312,6 +312,9 @@ export interface SiteFrameProps {
   children: ComponentChildren
 }
 
+/** The self-hosting guide, linked from the header and the home page's hero. */
+export const SELF_HOST_GUIDE = `${DOCS_PATH}/self-host`
+
 /**
  * The header's links, in display order, by catalog key. The Blog link joins them once a post is
  * live.
@@ -319,6 +322,12 @@ export interface SiteFrameProps {
 export const NAV_LINKS = [
   { label: `SiteNav.features`, href: `/features` },
   { label: `Pricing.crumb`, href: `/pricing` },
+  {
+    label: `HeaderAction.selfHost`,
+    href: SELF_HOST_GUIDE,
+    "data-umami-event": `self-host`,
+    "data-umami-event-from": `header`,
+  },
   { label: `SiteNav.docs`, href: DOCS_PATH },
   { label: `SiteNav.blog`, href: BLOG_PATH },
   { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
@@ -335,12 +344,9 @@ export function demoHref(
   return `${demoOrigin}/try`
 }
 
-/** The self-hosting guide, the site's main action: the header's button and the home page's. */
-export const SELF_HOST_GUIDE = `${DOCS_PATH}/self-host`
-
 /**
  * The frame of every page of the public website: its head tags, a link that skips to the content,
- * the header with the language menu and the one call to action, the content as full-width bands,
+ * the header with the language menu and the sign-up button, the content as full-width bands,
  * and the footer with the legal pages, the language links and, while the API takes subscriptions,
  * the newsletter form.
  * Every link and form works with JavaScript turned off, and every link to another page of the site
@@ -424,7 +430,7 @@ export function SiteFrame(
                 href={languageHref}
               />
             </div>
-            <HeaderAction />
+            <HeaderAction spaOrigin={state.spaOrigin} />
           </>
         }
       />
@@ -470,18 +476,18 @@ export function SiteFrame(
   )
 }
 
-/** The header's one call to action: the self-hosting guide, in the page's language. */
-function HeaderAction(): JSX.Element {
-  const { t, href } = useSite()
+/** The header's button: account creation in the app, the same link as the pricing page's. */
+function HeaderAction({ spaOrigin }: { spaOrigin: string }): JSX.Element {
+  const { t } = useSite()
   return (
     <Button
-      href={href(SELF_HOST_GUIDE)}
+      href={`${spaOrigin}/sign-up`}
       size="sm"
-      data-e2e="site-self-host"
-      data-umami-event="self-host"
+      data-e2e="site-sign-up"
+      data-umami-event="signup"
       data-umami-event-from="header"
     >
-      {t.t(`HeaderAction.selfHost`)}
+      {t.t(`HeaderAction.signUp`)}
     </Button>
   )
 }

@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "Blog",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Alojarlo tú",
+  "HeaderAction.signUp": "Crear cuenta",
   "SiteFrame.skip": "Ir al contenido",
   "SiteFooter.pitch":
     "Control de finanzas para ti o tu familia, en cualquier combinación de monedas.",
@@ -748,8 +749,6 @@ export default {
   "Alternative.demo": "Probar la demo",
   "Alternative.selfHost": "Leer la guía para alojarlo tú",
   "Alternative.all": "Todas las comparativas",
-  "Alternative.signUp":
-    "¿Prefieres no mantener un servidor? <signup>Crea una cuenta en la nube de Pursekin</signup>.",
   "Alternative.sources": "Fuentes",
   "AlternativeYnab.title": "Alternativa a YNAB con varias monedas",
   "AlternativeYnab.description":

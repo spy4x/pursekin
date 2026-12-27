@@ -142,7 +142,7 @@ describe("the comparison pages", () => {
     expect(demo).toContain(`data-umami-event="try-demo"`)
     expect(demo).toContain(`data-umami-event-from="alternative-actual-budget"`)
     expect(header).toContain(english.t(`AudiencePage.demoNote`))
-    // The site's own header keeps its self-host button; the page's content has one filled button.
+    // The site's own header has its sign-up button; the page's content has one filled button.
     const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? ``
     expect(main.match(/<a\b[^>]*bg-primary-fill[^>]*>/g)).toHaveLength(1)
   })
@@ -157,6 +157,8 @@ describe("the comparison pages", () => {
       expect(link).toContain(`href="https://app.example.com/sign-up"`)
       expect(link).toContain(`data-umami-event="signup"`)
       expect(link).toContain(`data-umami-event-from="alternative-actual-budget"`)
+      expect(band.indexOf(`data-e2e="alternative-signup"`))
+        .toBeLessThan(band.indexOf(`data-e2e="alternative-band-demo"`))
       expect(band).not.toContain(`#footer-news`)
     }
   })

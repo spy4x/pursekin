@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "Blog",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Self-host",
+  "HeaderAction.signUp": "Sign up",
   "SiteFrame.skip": "Skip to content",
   "SiteFooter.pitch": "A finance tracker for a person or a family, in any mix of currencies.",
   "SiteFooter.builtBy": "Built in public by <author>{name}</author>. AGPL‑3.0 licence.",
@@ -732,8 +733,6 @@ export default {
   "Alternative.demo": "Try the demo",
   "Alternative.selfHost": "Read the self-hosting guide",
   "Alternative.all": "All comparisons",
-  "Alternative.signUp":
-    "Rather not run a server? <signup>Create an account on Pursekin's cloud</signup>.",
   "Alternative.sources": "Sources",
   "AlternativeYnab.title": "YNAB alternative for multiple currencies",
   "AlternativeYnab.description":

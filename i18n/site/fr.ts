@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "Blog",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Auto-héberger",
+  "HeaderAction.signUp": "S’inscrire",
   "SiteFrame.skip": "Aller au contenu",
   "SiteFooter.pitch": "Le suivi de vos finances, seul ou en famille, dans toutes vos devises.",
   "SiteFooter.builtBy": "Construit en public par <author>{name}</author>. Licence AGPL‑3.0.",
@@ -758,8 +759,6 @@ export default {
   "Alternative.demo": "Essayer la démo",
   "Alternative.selfHost": "Lire le guide d’auto-hébergement",
   "Alternative.all": "Toutes les comparaisons",
-  "Alternative.signUp":
-    "Pas envie de gérer un serveur ? <signup>Créez un compte sur le cloud Pursekin</signup>.",
   "Alternative.sources": "Sources",
   "AlternativeYnab.title": "Alternative multidevises à YNAB",
   "AlternativeYnab.description":
