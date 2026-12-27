@@ -884,18 +884,18 @@ describe("the public website", () => {
     )
   })
 
-  it("leads /docs with the self-hosting guide, then lists every published guide and the API reference in Pursekin's two sections", async () => {
+  it("leads /docs with the first steps, then lists every published guide and the API reference in Pursekin's three sections", async () => {
     const { status, html } = await page("/docs")
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe("Pursekin docs")
     const groups = [...html.matchAll(/<h2 id="docs-[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)]
       .map((m) => linkText(m[1]))
-    expect(groups).toEqual(["New to Pursekin?", "Self-hosting", "Reference"])
+    expect(groups).toEqual(["New to Pursekin?", "Using Pursekin", "Self-hosting", "Reference"])
     const first = /<section[^>]*data-e2e="docs-first"[\s\S]*?<\/section>/.exec(html)![0]
-    expect(hrefOf(linkNamed(first, "Self-host Pursekin"))).toBe("/docs/self-host")
-    expect(html.indexOf(`href="/docs/self-host"`)).toBeLessThan(
-      html.indexOf(`href="/docs/upgrade"`),
+    expect(hrefOf(linkNamed(first, "Get started with Pursekin"))).toBe("/docs/first-steps")
+    expect(html.indexOf(`href="/docs/first-steps"`)).toBeLessThan(
+      html.indexOf(`href="/docs/accounts"`),
     )
     for (const slug of DOC_SLUGS) expect(html, slug).toContain(`href="/docs/${slug}"`)
     expect(html).toMatch(/<a href="\/docs\/api"[^>]*><span[^>]*>API reference<\/span>/)
