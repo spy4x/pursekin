@@ -1163,7 +1163,6 @@ describe("the public website", () => {
         `A deleted position is kept until its account is removed for good or its household`,
         `A bank statement you upload, until its import is saved or fails`,
         `your Telegram account&#39;s id`,
-        `Stripe&#39;s customer and subscription numbers`,
       ]
     ) expect(html).toContain(record)
     expect(html).toContain(`Frankfurter`)
@@ -1187,6 +1186,20 @@ describe("the public website", () => {
         `your balances and the month's totals`,
         `under Telegram's own privacy policy`,
         `does not remove it from the chat`,
+      ]
+    ) expect(text).toContain(fact)
+  })
+
+  it("says on the privacy page what is kept about a payment, a one-time purchase included", async () => {
+    const { html } = await page("/privacy")
+    const payments = html.slice(html.indexOf(`>Payments</h3>`), html.indexOf(`id="who-sees"`))
+    const text = payments.replace(/\s+/g, ` `).replaceAll(`&#39;`, `'`)
+
+    for (
+      const fact of [
+        `Stripe's customer, subscription and payment numbers, never your card`,
+        `your plan with its dates`,
+        `the amount, the date and any refund`,
       ]
     ) expect(text).toContain(fact)
   })
