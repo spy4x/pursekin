@@ -280,7 +280,8 @@ export default {
     "Los archivos no están configurados en este servidor, así que no se puede subir ni descargar nada.",
   "Reason.TRACKING_OFF": "Los enlaces de seguimiento necesitan la dirección del sitio web.",
   "Reason.UNKNOWN_PLAN": "Este plan no existe.",
-  "Reason.UNKNOWN_PRODUCT": "Este producto no existe.",
+  "Reason.UNKNOWN_PRODUCT":
+    "Este producto ya no está a la venta. Recarga la página para ver qué puedes comprar.",
   "Reason.UPLOADS_PENDING": "Espera a que terminen de subirse los archivos.",
   "Reason.UPLOAD_BUDGET": "Llegaste al límite de subidas por hora. Vuelve a intentarlo más tarde.",
   "Reason.UPLOAD_NOT_FOUND": "Esta subida ya no existe.",

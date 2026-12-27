@@ -173,8 +173,9 @@ Wire it up:
    `tagOperationsOnBuses` in `apps/api/features/tags/operations.ts`. Spread its result into
    `operations` in `apps/api/services/realtimeHub.ts`. The hub holds no per-operation line, so a
    later command or query of the aggregate leaves the hub alone.
-3. Map its domain error in `toRequestError` (`apps/api/services/realtime.ts`). The client then gets
-   `forbidden`, `not_found` or `conflict`, with the domain code and the current version.
+3. Map its domain error in `financeRequestError` (`apps/api/services/finance-request-errors.ts`),
+   which `toRequestError` calls. The client then gets `forbidden`, `not_found` or `conflict`, with
+   the domain code and the current version.
 
 The worker needs no change: a note's outbox row names its group.
 

@@ -264,7 +264,8 @@ export default {
     "このサーバーではファイル機能が設定されていないため、アップロードもダウンロードもできません。",
   "Reason.TRACKING_OFF": "トラッキングリンクにはウェブサイトのアドレスが必要です。",
   "Reason.UNKNOWN_PLAN": "このプランは存在しません。",
-  "Reason.UNKNOWN_PRODUCT": "この商品は存在しません。",
+  "Reason.UNKNOWN_PRODUCT":
+    "この商品の販売は終了しました。ページを再読み込みして、購入できる商品を確認してください。",
   "Reason.UPLOADS_PENDING": "先に、進行中のアップロードが終わるまでお待ちください。",
   "Reason.UPLOAD_BUDGET":
     "1時間あたりのアップロード上限に達しました。しばらくしてからお試しください。",

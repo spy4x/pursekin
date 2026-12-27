@@ -40,6 +40,7 @@ import {
   AdminReferralsSection,
 } from "./referrals.tsx"
 import { ADMIN_PATHS } from "./frame.tsx"
+import { AdminPurchasesSection } from "./purchases.tsx"
 import {
   ADMIN_GROUP_PATHS,
   adminGroupPersonName,
@@ -537,6 +538,7 @@ export function AdminGroupScreen(props: AdminGroupScreenProps): JSX.Element {
 
       {props.overview}
 
+      {detail.purchases && <AdminPurchasesSection purchases={detail.purchases} />}
       {detail.referrals && (
         <AdminReferralsSection
           referrals={detail.referrals}

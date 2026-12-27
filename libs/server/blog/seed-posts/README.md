@@ -7,8 +7,8 @@ This folder held the posts of seedsaas.com's blog. Pursekin deleted them
 admin app, so it holds no post. `.seed/skip` keeps Seed's later posts, covers and cards out of a
 sync, and `seed-posts.test.ts` fails if a post file comes back.
 
-The worker still loads any post file here into the blog's database when `DEMO_MODE=true`, at every
-start (`libs/server/blog/seed-posts.ts`), and `deno task db:seed` loads them in development; with
+The worker still loads any post file here into the blog's database at every start when
+`DEMO_MODE=true` or `BLOG_POST_FILES=true` (`libs/server/blog/seed-posts.ts`), and `deno task db:seed` loads them in development; with
 no file, both load nothing. The Lighthouse run measures a fixture post in the same format
 (`apps/mpa/lighthouse/posts/`), whose cover is the one SVG in `covers/`, beside a one-pixel WebP that the covers route's test
 serves. `og/` is empty but

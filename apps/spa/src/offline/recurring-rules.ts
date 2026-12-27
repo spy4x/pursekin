@@ -45,7 +45,7 @@ export function offlineRecurring(
     async fetchList(groupId) {
       const layer = current()
       if (!layer) return await online.fetchList(groupId)
-      await pullOrKeep(layer, groupId)
+      await pullOrKeep(layer, groupId, true)
       return await layer.copy.recurringRules.readRules(groupId)
     },
     create: (input) => kept(online.create, input),
