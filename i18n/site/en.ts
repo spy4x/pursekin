@@ -391,12 +391,12 @@ export default {
   "FeatureImport.title": "Bring in your bank statement",
   "FeatureImport.lead":
     "Upload the file your bank exports for one account, check every row, and save it as one import you can undo.",
-  "FeatureImport.fact1": "Reads CSV from banks it knows, OFX, QFX, QIF, CAMT.053 and MT940",
+  "FeatureImport.fact1": "Reads CSV, OFX, QFX, QIF, CAMT.053 and MT940",
   "FeatureImport.fact2": "Rows already in the account are skipped, so nothing is saved twice",
   "FeatureImport.fact3":
     "Each row gets a category from its payee, and a match in another account becomes a transfer",
   "FeatureImport.fact4": "One Undo removes the whole import",
-  "FeatureImport.notYetPdf": "PDF statements and bank layouts Pursekin does not know",
+  "FeatureImport.notYetPdf": "PDF statements",
   "FeatureImport.code": "Read the statement import",
   "FeatureNoBankLogin.nav": "No bank login",
   "FeatureNoBankLogin.title": "Track your money without linking your bank",
@@ -879,7 +879,7 @@ export default {
     "Yes. Pick one if you want entries to appear by themselves, or if you know you won't download a file. YNAB connects to select banks in the US, Canada, the UK and the EU. Sure, which you can host yourself, connects through providers such as Plaid and SimpleFIN.",
   "FeaturePageNoBankLogin.saferQuestion": "Is it safer than connecting my bank?",
   "FeaturePageNoBankLogin.saferAnswer":
-    "Yes. Fewer companies hold your data, because no connection service sits between your bank and Pursekin. The statement file still lists your payments, so keep it as private as a paper statement.",
+    "Yes. No connection service between your bank and Pursekin holds your data too. Pursekin still stores what you import, and the statement file lists your payments, so keep it as private as a paper statement.",
   "FeaturePageNoBankLogin.alt":
     "Pursekin's accounts screen: one total in euros above sample accounts in Thai baht, British pounds, euros and US dollars.",
   "FeaturePageNoBankLogin.caption":

@@ -41,6 +41,8 @@ export interface FeaturePage {
   slug: string
   /** The feature's id in {@link tiers}, when it is not the slug. */
   feature?: string
+  /** The slug "Other features" offers first, when it is not one of the next three pages. */
+  related?: string
   /** The page's last crumb and its card's title under "Other features". */
   name: string
   /**
@@ -468,10 +470,11 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageImport.alt`,
       caption: `FeaturePageImport.caption`,
     },
-    updated: `2026-12-01`,
+    updated: `2026-12-28`,
   },
   {
     slug: `no-bank-login`,
+    related: `import`,
     name: `FeaturePageNoBankLogin.name`,
     title: `FeaturePageNoBankLogin.title`,
     description: `FeaturePageNoBankLogin.description`,

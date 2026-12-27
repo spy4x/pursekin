@@ -395,12 +395,12 @@ export default {
   "FeatureImport.title": "Importe seu extrato bancário",
   "FeatureImport.lead":
     "Envie o arquivo que seu banco exporta de uma conta, confira cada linha e salve tudo como uma única importação que você pode desfazer.",
-  "FeatureImport.fact1": "Lê CSV dos bancos que conhece, OFX, QFX, QIF, CAMT.053 e MT940",
+  "FeatureImport.fact1": "Lê CSV, OFX, QFX, QIF, CAMT.053 e MT940",
   "FeatureImport.fact2": "Linhas que já estão na conta são puladas, então nada é salvo duas vezes",
   "FeatureImport.fact3":
     "Cada linha recebe uma categoria pelo favorecido, e um par em outra conta vira transferência",
   "FeatureImport.fact4": "Um único Desfazer remove a importação inteira",
-  "FeatureImport.notYetPdf": "Extratos em PDF e formatos de banco que o Pursekin não conhece",
+  "FeatureImport.notYetPdf": "Extratos em PDF",
   "FeatureImport.code": "Ler o código da importação de extratos",
   "FeatureNoBankLogin.nav": "Sem conectar o banco",
   "FeatureNoBankLogin.title": "Controle seu dinheiro sem conectar o banco",
@@ -890,7 +890,7 @@ export default {
     "Sim. Escolha um se você quer que os lançamentos apareçam sozinhos ou se sabe que não vai baixar um arquivo. O YNAB se conecta a alguns bancos dos EUA, do Canadá, do Reino Unido e da UE. O Sure, que você pode hospedar, se conecta por provedores como Plaid e SimpleFIN.",
   "FeaturePageNoBankLogin.saferQuestion": "É mais seguro do que conectar meu banco?",
   "FeaturePageNoBankLogin.saferAnswer":
-    "Sim. Menos empresas ficam com seus dados, porque não há um serviço de conexão entre o seu banco e o Pursekin. O arquivo do extrato ainda mostra seus pagamentos, então guarde-o com o mesmo cuidado que um extrato em papel.",
+    "Sim. Não há um serviço de conexão entre o seu banco e o Pursekin que também guarde seus dados. Mesmo assim, o Pursekin armazena o que você importa, e o arquivo do extrato mostra seus pagamentos, então guarde-o com o mesmo cuidado que um extrato em papel.",
   "FeaturePageNoBankLogin.alt":
     "Tela de contas do Pursekin: um total só em euros acima de contas de exemplo em bahts tailandeses, libras esterlinas, euros e dólares americanos.",
   "FeaturePageNoBankLogin.caption":

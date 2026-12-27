@@ -394,12 +394,12 @@ export default {
   "FeatureImport.title": "Kontoauszug einfach importieren",
   "FeatureImport.lead":
     "Lade die Datei hoch, die deine Bank für ein Konto exportiert, prüfe jede Zeile und speichere alles als einen Import, den du rückgängig machen kannst.",
-  "FeatureImport.fact1": "Liest CSV bekannter Banken, OFX, QFX, QIF, CAMT.053 und MT940",
+  "FeatureImport.fact1": "Liest CSV, OFX, QFX, QIF, CAMT.053 und MT940",
   "FeatureImport.fact2": "Zeilen, die schon im Konto stehen, werden übersprungen: nichts doppelt",
   "FeatureImport.fact3":
     "Jede Zeile bekommt die Kategorie ihres Empfängers, ein Gegenstück in einem anderen Konto wird zur Umbuchung",
   "FeatureImport.fact4": "Ein Klick auf Rückgängig entfernt den ganzen Import",
-  "FeatureImport.notYetPdf": "PDF-Auszüge und Bankformate, die Pursekin nicht kennt",
+  "FeatureImport.notYetPdf": "Kontoauszüge als PDF",
   "FeatureImport.code": "Code des Kontoauszug-Imports lesen",
   "FeatureNoBankLogin.nav": "Ohne Bank-Login",
   "FeatureNoBankLogin.title": "Geld im Blick, ohne dein Bankkonto zu verknüpfen",
@@ -894,7 +894,7 @@ export default {
     "Ja. Nimm so eine App, wenn Buchungen von allein erscheinen sollen oder du weißt, dass du keine Datei herunterladen wirst. YNAB verbindet sich mit ausgewählten Banken in den USA, Kanada, Großbritannien und der EU. Sure, das du selbst hosten kannst, nutzt Anbieter wie Plaid und SimpleFIN.",
   "FeaturePageNoBankLogin.saferQuestion": "Ist das sicherer, als mein Bankkonto zu verbinden?",
   "FeaturePageNoBankLogin.saferAnswer":
-    "Ja. Weniger Firmen haben deine Daten, weil kein Verbindungsdienst zwischen deiner Bank und Pursekin steht. In der Datei mit dem Kontoauszug stehen trotzdem deine Zahlungen, also bewahre sie so sorgfältig auf wie einen Auszug auf Papier.",
+    "Ja. Es gibt keinen Verbindungsdienst zwischen deiner Bank und Pursekin, der deine Daten ebenfalls hat. Pursekin speichert trotzdem, was du importierst, und in der Datei mit dem Kontoauszug stehen deine Zahlungen. Bewahre sie also so sorgfältig auf wie einen Auszug auf Papier.",
   "FeaturePageNoBankLogin.alt":
     "Die Kontenansicht von Pursekin: eine Gesamtsumme in Euro über Beispielkonten in thailändischen Baht, britischen Pfund, Euro und US-Dollar.",
   "FeaturePageNoBankLogin.caption":

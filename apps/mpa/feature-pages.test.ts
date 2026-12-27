@@ -272,8 +272,11 @@ describe("the feature pages", () => {
     for (const href of others) expect(href).toMatch(/^\/fr\/features\//)
   })
 
-  it("offers the next three pages under Other features, wrapping round so no page is left out", async () => {
+  it("offers the next three pages under Other features, and statement import first on the page about no bank login", async () => {
     for (const [index, page] of FEATURE_PAGES.entries()) {
+      const next = [1, 2, 3].map((step) =>
+        FEATURE_PAGES[(index + step) % FEATURE_PAGES.length].slug
+      )
       const { html } = await get(`/features/${page.slug}`)
       const band =
         html.match(/id="other-features-title"[\s\S]*?data-e2e="feature-page-all"/)?.[0] ??
@@ -282,7 +285,7 @@ describe("the feature pages", () => {
         .map((match) => match[1])
 
       expect([...new Set(offered)], page.slug).toEqual(
-        [1, 2, 3].map((step) => FEATURE_PAGES[(index + step) % FEATURE_PAGES.length].slug),
+        page.slug === `no-bank-login` ? [`import`, ...next.slice(0, 2)] : next,
       )
     }
   })

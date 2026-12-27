@@ -346,11 +346,11 @@ export default {
   "FeatureImport.nav": "导入对账单",
   "FeatureImport.title": "导入你的银行对账单",
   "FeatureImport.lead": "上传银行为某个账户导出的文件，逐行核对，然后作为一次可撤销的导入保存。",
-  "FeatureImport.fact1": "支持已知银行的 CSV，以及 OFX、QFX、QIF、CAMT.053 和 MT940",
+  "FeatureImport.fact1": "支持 CSV、OFX、QFX、QIF、CAMT.053 和 MT940",
   "FeatureImport.fact2": "账户里已有的行会被跳过，不会重复保存",
   "FeatureImport.fact3": "每一行按收款方自动带出分类，其他账户里对应的一笔会变成转账",
   "FeatureImport.fact4": "一次撤销即可移除整次导入",
-  "FeatureImport.notYetPdf": "PDF 对账单，以及 Pursekin 不认识的银行格式",
+  "FeatureImport.notYetPdf": "PDF 对账单",
   "FeatureImport.code": "阅读对账单导入的代码",
   "FeatureNoBankLogin.nav": "不绑定银行",
   "FeatureNoBankLogin.title": "不绑定银行，也能记好账",
@@ -794,7 +794,7 @@ export default {
     "会。如果你希望交易自动出现，或知道自己不会去下载文件，就选这类应用。YNAB 可以连接美国、加拿大、英国和欧盟的部分银行。Sure 可以自托管，通过 Plaid 和 SimpleFIN 等服务商连接。",
   "FeaturePageNoBankLogin.saferQuestion": "这比连接银行更安全吗？",
   "FeaturePageNoBankLogin.saferAnswer":
-    "是的。你的银行和 Pursekin 之间没有连接服务商，所以持有你数据的公司更少。对账单文件里仍有你的付款记录，请像保管纸质对账单一样保管它。",
+    "是的。你的银行和 Pursekin 之间没有连接服务商，不会多一家公司持有你的数据。不过 Pursekin 仍会保存你导入的内容，对账单文件里也有你的付款记录，请像保管纸质对账单一样保管它。",
   "FeaturePageNoBankLogin.alt":
     "Pursekin 的账户页面：顶部是以欧元显示的总额，下方是泰铢、英镑、欧元和美元的示例账户。",
   "FeaturePageNoBankLogin.caption": "示例数据。余额由你记录或导入的交易算出。",

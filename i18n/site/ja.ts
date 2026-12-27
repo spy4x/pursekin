@@ -384,12 +384,12 @@ export default {
   "FeatureImport.title": "銀行明細をそのまま取り込む",
   "FeatureImport.lead":
     "銀行が口座ごとに書き出すファイルをアップロードし、1 行ずつ確認して、取り消しできる 1 回のインポートとして保存します。",
-  "FeatureImport.fact1": "対応銀行の CSV、OFX、QFX、QIF、CAMT.053、MT940 を読み込みます",
+  "FeatureImport.fact1": "CSV、OFX、QFX、QIF、CAMT.053、MT940 を読み込みます",
   "FeatureImport.fact2": "口座にすでにある行はスキップするので、二重に保存されません",
   "FeatureImport.fact3":
     "各行には支払先からカテゴリが付き、別の口座に対になる行があれば振替になります",
   "FeatureImport.fact4": "1 回の取り消しでインポート全体を元に戻せます",
-  "FeatureImport.notYetPdf": "PDF の明細や、Pursekin が知らない銀行の形式",
+  "FeatureImport.notYetPdf": "PDF の明細",
   "FeatureImport.code": "明細インポートのコードを読む",
   "FeatureNoBankLogin.nav": "銀行連携なし",
   "FeatureNoBankLogin.title": "銀行と連携せずに、お金を記録",
@@ -864,7 +864,7 @@ export default {
     "はい。取引が自動で入ってほしい方や、ファイルをダウンロードするのは続かないと思う方には、連携のあるアプリが合います。YNAB は米国、カナダ、英国、EU の一部の銀行と接続します。自分でホストできる Sure は、Plaid や SimpleFIN などのサービスを通じて接続します。",
   "FeaturePageNoBankLogin.saferQuestion": "銀行と連携するより安全ですか？",
   "FeaturePageNoBankLogin.saferAnswer":
-    "はい。銀行と Pursekin の間に接続サービスが入らないため、データを持つ会社が少なくなります。ただし明細のファイルには支払いの内容が載っているので、紙の明細と同じように大切に保管してください。",
+    "はい。銀行と Pursekin の間に、あなたのデータを持つ接続サービスが入りません。ただし、取り込んだ内容は Pursekin に保存されます。明細のファイルには支払いの内容が載っているので、紙の明細と同じように大切に保管してください。",
   "FeaturePageNoBankLogin.alt":
     "Pursekin の口座画面。ユーロの合計がひとつあり、その下にタイバーツ、英ポンド、ユーロ、米ドルのサンプル口座が並んでいます。",
   "FeaturePageNoBankLogin.caption":

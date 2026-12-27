@@ -622,13 +622,13 @@ FeatureGoals.nav	17ba2a1698eb41c5
 FeatureGoals.notYetBalance	f20f27632914f2b5
 FeatureGoals.title	6d8d8ce72835bc30
 FeatureImport.code	3f12dc22ae7a6ea8
-FeatureImport.fact1	0d7c481389d42ab2
+FeatureImport.fact1	cea064a3cc401756
 FeatureImport.fact2	577ee6e8d82cdf5d
 FeatureImport.fact3	78e28fc94bc1bf32
 FeatureImport.fact4	5ddf74e2b174411a
 FeatureImport.lead	64947c67602cb975
 FeatureImport.nav	853fdb47fa9fcee7
-FeatureImport.notYetPdf	df003a0375378c34
+FeatureImport.notYetPdf	57c7651b102c9b6b
 FeatureImport.title	859452032a16c124
 FeatureLanguages.code	cf2efaf06efc7511
 FeatureLanguages.fact1	db00fc8aca4b3760
@@ -805,7 +805,7 @@ FeaturePageNoBankLogin.h1	e52c86fc570460fe
 FeaturePageNoBankLogin.how1	bf667470dda594bb
 FeaturePageNoBankLogin.how2	7e4c639a3f48b00d
 FeaturePageNoBankLogin.name	a7490d4cdeda59a2
-FeaturePageNoBankLogin.saferAnswer	bcbe4dbf3b4a01c3
+FeaturePageNoBankLogin.saferAnswer	d0755f97ed82e7c5
 FeaturePageNoBankLogin.saferQuestion	8921e36e88324f36
 FeaturePageNoBankLogin.summary	644dd0458b861f27
 FeaturePageNoBankLogin.title	c81872d64c7cd0fa

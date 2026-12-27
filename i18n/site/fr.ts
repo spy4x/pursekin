@@ -399,12 +399,12 @@ export default {
   "FeatureImport.title": "Importez votre relevé bancaire",
   "FeatureImport.lead":
     "Envoyez le fichier que votre banque exporte pour un compte, vérifiez chaque ligne et enregistrez le tout comme un seul import, que vous pouvez annuler.",
-  "FeatureImport.fact1": "Lit le CSV des banques qu’il connaît, OFX, QFX, QIF, CAMT.053 et MT940",
+  "FeatureImport.fact1": "Lit les fichiers CSV, OFX, QFX, QIF, CAMT.053 et MT940",
   "FeatureImport.fact2": "Les lignes déjà présentes dans le compte sont ignorées : rien en double",
   "FeatureImport.fact3":
     "Chaque ligne reçoit une catégorie selon son bénéficiaire, et une correspondance dans un autre compte devient un virement",
   "FeatureImport.fact4": "Une seule annulation retire tout l’import",
-  "FeatureImport.notYetPdf": "Les relevés PDF et les formats de banque que Pursekin ne connaît pas",
+  "FeatureImport.notYetPdf": "Les relevés PDF",
   "FeatureImport.code": "Lire le code de l’import de relevés",
   "FeatureNoBankLogin.nav": "Sans connexion bancaire",
   "FeatureNoBankLogin.title": "Suivez votre argent sans connecter votre banque",
@@ -909,7 +909,7 @@ export default {
     "Oui. Choisissez-en une si vous voulez que les opérations apparaissent toutes seules, ou si vous savez que vous ne téléchargerez pas de fichier. YNAB se connecte à certaines banques aux États-Unis, au Canada, au Royaume-Uni et dans l’UE. Sure, que vous pouvez héberger vous-même, passe par des fournisseurs comme Plaid et SimpleFIN.",
   "FeaturePageNoBankLogin.saferQuestion": "Est-ce plus sûr que de connecter ma banque ?",
   "FeaturePageNoBankLogin.saferAnswer":
-    "Oui. Moins d’entreprises détiennent vos données, car aucun service de connexion ne se place entre votre banque et Pursekin. Le fichier du relevé contient toujours vos paiements, alors gardez-le aussi soigneusement qu’un relevé papier.",
+    "Oui. Aucun service de connexion entre votre banque et Pursekin ne détient aussi vos données. Pursekin conserve tout de même ce que vous importez, et le fichier du relevé contient vos paiements, alors gardez-le aussi soigneusement qu’un relevé papier.",
   "FeaturePageNoBankLogin.alt":
     "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
   "FeaturePageNoBankLogin.caption":
