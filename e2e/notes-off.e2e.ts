@@ -7,8 +7,8 @@ import { signUpInPage } from "./fixtures/sign-up.ts"
 /**
  * The product with the notes example off (`NOTES=false`, `SPA_NOTES=false`, docs/start-a-product.md):
  * no Notes in the rail, the page or the palette, and `/notes` is an unknown address, signed in or
- * out. The tags stay, in Notes' place in the rail: `/tags` opens and a tag can be made. It runs
- * only on a stack started that way; on any other it skips with the command that runs it, since the
+ * out. The tags stay, in the account menu: `/tags` opens and a tag can be made. It runs only on a
+ * stack started that way; on any other it skips with the command that runs it, since the
  * notes are on there. CI runs it with `deno task e2e:switched`: nightly (`e2e-switched.yml`), and
  * in `e2e-smoke` of a pull request that changes this file.
  */
