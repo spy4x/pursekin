@@ -7,9 +7,9 @@ import { rangeForPreset } from "@spy4x/preact-ui/date-range"
 import { rangeFromSearch, rangeToSearch } from "@spy4x/preact-ui/date-range-search"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import {
-  canMutateNotes,
   canRead,
   canRename,
+  canWrite,
   type CountWidgetResult,
   type GroupRole,
   groupTimeZone,
@@ -18,11 +18,15 @@ import { needsFirstPlan } from "@domain/billing"
 import { NOTE_WIDGET_IDS } from "@domain/notes"
 import { MONEY_WIDGET_IDS } from "@domain/transactions"
 import { BUDGET_WIDGET_IDS } from "@domain/budgets"
-import { OVERVIEW_DEFAULT_PRESET, OVERVIEW_PRESETS, OverviewScreen } from "@ui/overview-screen.tsx"
-import { OVERVIEW_VIEWS, overviewWidgets } from "@ui/overview-widgets.ts"
-import { GROUP_PATHS, OVERVIEW_PATHS, SCREEN_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
-import { AiReviewSection, aiReviewShown } from "@ui/ai-review.tsx"
+import {
+  OVERVIEW_DEFAULT_PRESET,
+  OVERVIEW_PRESETS,
+  OverviewScreen,
+} from "@ui/overview/overview-screen.tsx"
+import { OVERVIEW_VIEWS, overviewWidgets } from "@ui/overview/overview-widgets.ts"
+import { GROUP_PATHS, OVERVIEW_PATHS, SCREEN_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
+import { AiReviewSection, aiReviewShown } from "@ui/transactions/ai-review.tsx"
 import { singleKeys } from "@platform/shortcuts.ts"
 import { type AiReviewStore, aiReviewStore } from "../state/ai-review.ts"
 import { billingStore } from "../state/billing.ts"
@@ -253,7 +257,7 @@ export function OverviewView(
           () => {},
         )}
       emptyGroup={totalNow === 0 && !showsMoney && membership
-        ? { canCreate: isSelected && canMutateNotes(membership.role) && !choosePlan }
+        ? { canCreate: isSelected && canWrite(membership.role) && !choosePlan }
         : null}
       // The native apps sell nothing: no notice that leads to the Billing tab.
       choosePlanHref={choosePlan && sellingOn() ? GROUP_PATHS.billing(groupId) : null}

@@ -62,7 +62,7 @@ export default {
   "SubscribeForm.sending": "送信中…",
   "SubscribeForm.submit": "通知を受け取る",
   "SubscribeForm.botCheckHandoff":
-    "あと一歩です。下の確認が完了したら、もう一度「通知を受け取る」を押してください。",
+    "あと一歩です。下の確認が完了すると、このページが自動的に登録を送信します。何も起こらない場合は「通知を受け取る」を押してください。",
   "SubscribeForm.botCheckRefused": "人間であることを確認してから、もう一度お試しください。",
   "SubscribeForm.botCheckNoScript":
     "ボット対策の確認にはJavaScriptが必要です。購読するには、ブラウザでJavaScriptを有効にしてください。",
@@ -107,6 +107,8 @@ export default {
   "NewsletterPage.promisePrivate":
     "メールアドレスはこのニュースレターにのみ使い、ほかの用途には使いません。",
   "NewsletterOff.title": "{site}ニュースレター",
+  "NewsletterOff.signupUnavailable":
+    "現在、一時的に登録できません。1分後にもう一度お試しください。",
   "NewsletterOff.noticeTitle": "ニュースレターは停止中です",
   "NewsletterOff.notice":
     "このサイトでは現在、購読の受け付けとニュースレターの配信を停止しています。再開すれば、確認リンクと購読解除リンクも再び使えるようになります。",
@@ -352,6 +354,9 @@ export default {
     "新しい記事が出たときや何かをリリースしたときに、短いメールをお届けします。メールで一度確認するだけで登録でき、購読解除もワンクリックです。",
   "Blog.readNext": "次に読む",
   "Blog.morePosts": "ほかの記事",
+  "Blog.comments": "コメント",
+  "Blog.commentByNobody": "読者",
+  "Blog.writeComment": "コメントを書く",
   "Blog.breadcrumb": "パンくずリスト",
   "PostFigure.noScript":
     "記事の数値で表示しています。自分の数値で試すにはJavaScriptを有効にしてください。",

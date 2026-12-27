@@ -4,11 +4,11 @@ import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
+import { canWrite, groupTimeZone } from "@domain/groups"
 import type { TransactionKind } from "@domain/transactions"
-import { TransferEditorScreen } from "@ui/transfer-editor-screen.tsx"
-import { TRANSACTION_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { TransferEditorScreen } from "@ui/transfers/transfer-editor-screen.tsx"
+import { TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { membersStore } from "../state/members.ts"
@@ -49,7 +49,7 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const youId = sessionState.value.user?.id ?? null
   const transfer = transferId === null ? undefined : store.byId.value.get(transferId)
   const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
@@ -79,7 +79,7 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
   return (
     <>
       <TransferEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         loading={loading}
         notFound={transferId !== null && !transfer && transfersReady && !!membership}
         transfer={row}
@@ -135,13 +135,13 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
             })
           }
         }}
-        onDelete={canWrite && transfer
+        onDelete={writable && transfer
           ? async () => {
             if (await store.remove(transfer.id)) navigate(TRANSACTION_PATHS.list)
           }
           : undefined}
         pending={store.pendingId.value !== null}
-        offline={canWrite && !network.online.value}
+        offline={writable && !network.online.value}
         onKind={transferId === null && groupId
           ? (kind: TransactionKind) => {
             const carried = entryFromTransfer(form ?? prefillTransfer([], today), accountCurrency)
@@ -164,7 +164,7 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
         navigate={navigate}
       />
       <UnsavedGuard
-        when={canWrite && store.unsaved.value}
+        when={writable && store.unsaved.value}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

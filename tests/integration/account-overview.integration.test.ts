@@ -34,7 +34,7 @@ import { team, withSchema } from "./group-team.ts"
  * `account.list`'s and its total is `account.total`'s for the same household, a transfer moves two
  * balances and no income, spending or net figure (R11), another household's accounts never count,
  * and a stranger is told the household does not exist. The drawing is in
- * `libs/ui/account-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe
+ * `libs/ui/accounts/account-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe
  * in docs/handoff.md); it fails when they are missing rather than skipping.
  */
 

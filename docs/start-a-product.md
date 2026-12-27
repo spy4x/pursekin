@@ -11,6 +11,9 @@ You need:
 Seed's repository is also the home of seedsaas.com. A product that goes live with that content
 would carry someone else's offer and prices, and claims about competitors it never checked.
 
+Keep `.github/workflows/seed-sync.yml` and the browser workflow. Add the product's
+[`SEED_SYNC_TOKEN` secret](products.md#take-seeds-changes) for nightly updates.
+
 ## Find what is left
 
 Every file that can hold a comment marks such a place with `Seed's own site: see
@@ -67,10 +70,10 @@ The pricing FAQ on how `HIRE_PRICES.mvpFrom` is worked out goes with it.
 | Replace | The `llms.txt` summary                 | `HOME_HEAD` in `routes/index.tsx`                        |
 | Set     | The licence line of `llms.txt`         | "Source code" in `routes/llms.txt.ts`                    |
 | Replace | The privacy policy and terms           | `[[lang]]/privacy.tsx`, `[[lang]]/terms.tsx`             |
-| Set     | Name, icon and repository              | `SITE_NAME`, `SITE_ICON`, `REPOSITORY_URL` in `brand.ts` |
+| Set     | Icon and repository (the name is `PRODUCT_NAME` in `libs/domain/brand.ts`) | `SITE_ICON`, `REPOSITORY_URL` in `brand.ts` |
 | Set     | App Store and Google Play links, once listed | `STORE_LINKS` in `brand.ts`; `/app` shows them    |
 | Set     | The product's name in the translators' guide | "Seed" in `i18n/TRANSLATING.md`: its opening lines and "Terms kept in English" |
-| Replace | The newsletter's voice                 | Four keys in `i18n/site/` (below)                        |
+| Replace | The newsletter's voice                 | Three keys in `i18n/site/` (below)                       |
 | Replace | Open Graph images                      | `static/og/`, drawn by `screenshots/og.html`             |
 | Replace | Browser frames titled `app.seedsaas.com/…` | `routes/index.tsx`, `feature-tiers.tsx`, `components/features-visuals.tsx` |
 
@@ -136,7 +139,8 @@ Replace the "built by one developer" line in `[[lang]]/changelog.tsx`.
 **The product's own guides.** `/docs` publishes the guides listed in `docs-list.ts`, which holds
 nothing else:
 
-- each guide's import, file, address and line on the index, in groups;
+- each guide's import, file, address and line on the index, in groups, and, optionally, the
+  `pictures` it draws;
 - `DOCS_INDEX`, the index's title, description and intro.
 
 The index puts the list's first guide above the groups. `docs-site.ts`, the index page and the
@@ -151,11 +155,13 @@ tests read everything from that list and stay Seed's, so the product keeps takin
    `docs/…` lines in `/infra/deploy/include.txt`. Keep `docs/token-api.md` in both. For a
    guide in a folder, `include.txt` also needs a line for the folder, such as `docs/<product>/`,
    since rsync skips a file whose folder it was not told to enter. `tests/deploy-list.test.ts`
-   fails when a file `.dockerignore` lets in is missing from `include.txt`. A sync that changes
-   these two lists may conflict; keep the product's lines.
+   fails when a file `.dockerignore` lets in is missing from `include.txt`. A picture needs the
+   same two lines as its guide. A sync that changes these two lists may conflict; keep the
+   product's lines.
 4. In `/.woodpecker/ci-browser.yml`, add the folder, such as `docs/<product>/*.md`, to the
    Lighthouse step's `path` list. Put it next to `docs/*.md`, so a pull request that changes a guide
-   measures the site.
+   measures the site. A picture must sit directly in `docs/`, not in a subfolder, since the site
+   serves it at `/docs/<name>`; `docs/*.svg` is already in that list.
 
 `apps/mpa/docs-site.test.ts` and `tests/dockerignore.test.ts` check each listed guide: its import
 and its lines in both deploy lists.
@@ -216,15 +222,15 @@ it by hand in the repository's settings, "Social preview".
 
 | File                      | What says "Seed"                                                       |
 | ------------------------- | ---------------------------------------------------------------------- |
-| `libs/ui/brand.ts`        | `PRODUCT_NAME`: the brand marks, the manifest and both apps' tab titles |
+| `libs/domain/brand.ts`    | `PRODUCT_NAME`, the one place: the brand marks, the manifest, both apps' tab titles, the website's `SITE_NAME` and the newsletter's letters |
 | `apps/spa/index.html`     | `<title>` and `apple-mobile-web-app-title`                             |
 | `apps/admin/index.html`   | `<title>`                                                              |
-| `libs/ui/frame.tsx`       | The `Icon` of the `BrandMark`                                          |
+| `libs/ui/shell/frame.tsx`       | The `Icon` of the `BrandMark`                                          |
 | `apps/android/`           | The Android app's name and app id ([The Android app](android.md#make-it-the-products-app)) |
 | `apps/ios/`               | The iOS app's name and bundle id ([The iOS app](ios.md#make-it-the-products-app)) |
 
 The browser specs read `PRODUCT_NAME`, so they pass unchanged after a rename. These unit tests
-check the name: `libs/ui/admin-frame.test.tsx` and `libs/ui/account.test.tsx`.
+check the name: `libs/ui/admin/frame.test.tsx` and `libs/ui/profile/account.test.tsx`.
 
 The pictures carry no mark. Replace each with the product's own, at the same size and name:
 
@@ -248,6 +254,7 @@ read no `oklch()`, and the newsletter's buttons take it. The newsletter's header
 | Do     | What                                     | Where                                                   |
 | ------ | ---------------------------------------- | ------------------------------------------------------- |
 | Set    | The crawler policy                       | `ROBOTS_POLICY` in `apps/mpa/config.ts`                 |
+| Set    | The languages the website serves         | `SITE_LANGUAGES` in `libs/domain/identity/preferences.ts` |
 | Set    | Analytics ids ([Analytics](analytics.md)) | `MPA_UMAMI_ORIGIN`, `MPA_UMAMI_WEBSITE_ID` in the env file |
 | Set    | Domains and the demo ([demo](demo.md))   | `MPA_DOMAIN`, `DOMAIN`, `DEMO_MODE` in the env file     |
 | Set    | The address the Android app opens        | `server.url` in `apps/android/capacitor.config.json`: `https://` and `DOMAIN` |
@@ -255,18 +262,22 @@ read no `oklch()`, and the newsletter's buttons take it. The newsletter's header
 | Set    | A website with no customers              | `SPA=false` ([Without the SPA](apps.md#without-the-spa)) |
 | Set    | A product without the notes example      | `NOTES=false` and `SPA_NOTES=false` (below)             |
 | Set    | Where release images go                  | `IMAGE_PREFIX` in `.woodpecker/release.yml`             |
-| Set    | The billing guide link                   | `ADMIN_BILLING_SETUP_URL` in `libs/ui/admin-billing-list.tsx` |
-| Set    | The Stats guide link                     | `ADMIN_STATS_SETUP_URL` in `libs/ui/admin-stats-screen.tsx` |
+| Set    | The billing guide link                   | `ADMIN_BILLING_SETUP_URL` in `libs/ui/admin/billing-list.tsx` |
+| Set    | The Stats guide link                     | `ADMIN_STATS_SETUP_URL` in `libs/ui/admin/stats-screen.tsx` |
+| Set    | The app events guide link                | `ADMIN_APP_EVENTS_SETUP_URL` in `libs/ui/admin/stats-activation.tsx` |
 
 `NOTES=false` turns the notes example off while its files stay as Seed has them, so later syncs
 merge cleanly. The API then answers 404 to every note and note attachment route, including the
 personal-token API's note routes, and refuses their operations over the socket and `/api/call` as
 unknown ones. The personal-token API (`/api/v1`) itself stays on, for the product's own routes
 ([Adding routes for a product](token-api.md#adding-routes-for-a-product)), and a token may no longer
-send a note message. Tags stay on: a product tags its own records without the
+send a note message. The notes' tools are the MCP endpoint's only ones, so no app can be approved to
+connect to it either: `/authorize` and the discovery files answer 404
+([Connect an AI assistant](mcp.md)). Tags stay on: a product tags its own records without the
 notes, so `/api/groups/:groupId/tags` and the `tag.*` operations keep working (a tag's note count is
 0). The changes pull and the Telegram bot's `/notes` leave the notes out too, and the admin app's
-group page shows no note widgets, no Files tab and no note or file counts, but keeps the tag count
+group page shows no note widgets and no note count, and no Files tab or file count unless the
+product serves another attachment kind, but keeps the tag count
 ([admin-modules.md](admin-modules.md#what-an-operator-may-see)); its dashboard shows no Notes card,
 the group list no Notes column, and the audit log's event filter offers no note or file event, but
 keeps the tag events. Moving a group's data moves its tags and leaves its notes where they are, and
@@ -279,7 +290,8 @@ stay, as the catalog's do. Unset or anything but `false` keeps the notes on.
 
 Set `SPA_NOTES=false` with it, for the app's screens: the rail, the palette and the keyboard
 shortcuts then offer no notes, `/notes` shows the not-found page, sign-in and an
-accepted invitation open the overview, the overview shows no note widgets, and the API token
+accepted invitation open the overview, the overview shows no note widgets, the profile and
+the palette do not offer to connect an app, and the API token
 screens show no link to the website's API reference, which answers 404 then. The tags stay:
 `/tags`, the account menu's Tags, the palette's Tags and New
 tag, `g t`, and the tags' device copy and queue, so a tag made offline is sent later; the tags
@@ -313,6 +325,10 @@ deno task operator:create <address>
   [step 3](products.md#start-a-product) says.
 - **Keep** `AGENTS.md`, and write the product's own rules in a section of their own at its end, so
   each sync still brings Seed's changes to the rest of the file.
+- **Edit or delete** `.claude/skills/recapture-shots`, the skill for Seed's own pictures, as
+  [Seed's agent skills](products.md#seeds-agent-skills) says. Keep the other skills.
+- **Set** the product's own repository in the GitHub links of `CONTRIBUTING.md`, and create the
+  `good first agent task` label there: a copy of the repository does not bring labels.
 
 ## Next
 

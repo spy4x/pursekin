@@ -2,7 +2,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { signal } from "@preact/signals"
-import type { SearchChoice } from "@ui/search-palette.tsx"
+import type { SearchChoice } from "@ui/shell/search-palette.tsx"
 import { createGroupExportStore } from "../state/group-files.ts"
 import { type ChoicePorts, runChoice } from "./palette-choice.ts"
 
@@ -46,6 +46,7 @@ async function run(
     runPageCommand: record(`runPageCommand`),
     setTheme: record(`setTheme`),
     openShortcuts: record(`openShortcuts`),
+    openFeedback: record(`openFeedback`),
     signOut: record(`signOut`),
     install: record(`install`),
     groupExport: groupExport ?? {
@@ -75,6 +76,10 @@ describe(`runChoice`, () => {
     ])
   })
 
+  it(`opens the Send feedback dialog through the same port as f`, async () => {
+    expect(await run({ kind: `feedback` })).toEqual([`openFeedback`])
+  })
+
   it(`signs out through the shell's sign-out port, never on its own`, async () => {
     expect(await run({ kind: `sign-out` })).toEqual([`signOut`])
   })
@@ -93,15 +98,6 @@ describe(`runChoice`, () => {
     const note: SearchChoice = { kind: `note`, noteId: `n1`, groupId: STUDIO }
     expect(await run(note, false, undefined, true)).toEqual([`stay`])
     expect(await run({ kind: `page`, href: `/tags` }, false, undefined, true)).toEqual([`stay`])
-    expect(
-      await run(
-        { kind: `quick-create`, entity: `group`, title: `x`, now: true },
-        false,
-        undefined,
-        true,
-      ),
-    )
-      .toEqual([`fillForm group x`, `createFromForm group`, `stay`])
   })
 
   describe(`an Export group pick`, () => {
@@ -151,6 +147,12 @@ describe(`runChoice`, () => {
       title: `groceries`,
       ...(now ? { now } : {}),
     })
+
+    for (const entity of [`tag`, `group`] as const) {
+      it(`does not fill or create a ${entity} on Ctrl Enter when the person stays`, async () => {
+        expect(await run(quick(entity, true), false, undefined, true)).toEqual([`stay`])
+      })
+    }
 
     it(`opens the New note dialog with the text as its title on Enter`, async () => {
       expect(await run(quick(`note`))).toEqual([`newNote groceries`])

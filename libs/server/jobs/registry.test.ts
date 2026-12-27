@@ -7,12 +7,14 @@ import {
   BLOG_INDEXNOW_JOB,
   BLOG_POST_JOBS,
   BLOG_PUBLISH_JOB,
+  BLOG_SHARE_READ_JOB,
   BLOG_SHARE_RESULTS_JOB,
   BLOG_VIDEO_SEND_JOB,
 } from "@domain/blog"
 import { CATALOG_INDEXNOW_JOB } from "@domain/catalog"
 import { BILLING_NOTICE_JOBS } from "../billing/billing-notices.ts"
 import { GIFT_ENDING_MAIL_JOB, GIFT_ENDINGS_JOB } from "../billing/billing-gifts.ts"
+import { REFERRAL_REWARDS_JOB } from "../billing/referral-rewards.ts"
 import { SEAT_SYNC_JOB } from "../billing/seat-sync.ts"
 import { HANDOVER_CANCEL_JOB } from "../billing/handover-cancel.ts"
 import { DUPLICATE_SUBSCRIPTION_JOB } from "../billing/duplicate-subscriptions.ts"
@@ -22,6 +24,7 @@ import {
   ACCOUNT_RESTORED_MAIL_JOB,
 } from "./account-deletion.ts"
 import { API_TOKEN_CREATED_MAIL_JOB } from "./api-token-mail.ts"
+import { APP_CREDENTIALS_MAIL_JOB } from "./app-credentials-mail.ts"
 import {
   DATA_EXPORT_BUILD_JOB,
   DATA_EXPORT_EXPIRE_JOB,
@@ -29,6 +32,7 @@ import {
 } from "./data-export.ts"
 import { EMAIL_CODE_MAIL_JOB } from "./email-code-mail.ts"
 import { RATES_BACKFILL_JOB, RATES_FETCH_JOB } from "./exchange-rates.ts"
+import { FEEDBACK_REPLY_MAIL_JOB } from "./feedback-reply-mail.ts"
 import { OUTBOX_CLEANUP_JOB } from "./jobs.ts"
 import { BILL_REMINDERS_JOB } from "./bill-reminders.ts"
 import { BILL_REMINDER_MAIL_JOB } from "./bill-reminder-mail.ts"
@@ -64,6 +68,7 @@ const QUEUED_KINDS = [
   SIGN_IN_CODE_MAIL_JOB,
   SIGN_IN_METHOD_MAIL_JOB,
   API_TOKEN_CREATED_MAIL_JOB,
+  APP_CREDENTIALS_MAIL_JOB,
   ACCOUNT_DELETION_MAIL_JOB,
   ACCOUNT_RESTORED_MAIL_JOB,
   ACCOUNT_HARD_DELETE_JOB,
@@ -80,6 +85,8 @@ const QUEUED_KINDS = [
   ...Object.values(BILLING_NOTICE_JOBS),
   GIFT_ENDINGS_JOB,
   GIFT_ENDING_MAIL_JOB,
+  REFERRAL_REWARDS_JOB,
+  FEEDBACK_REPLY_MAIL_JOB,
   SUBSCRIBER_CONFIRM_MAIL_JOB,
   SUBSCRIBER_WELCOME_MAIL_JOB,
   SUBSCRIBER_SEND_ISSUE_JOB,
@@ -91,6 +98,7 @@ const QUEUED_KINDS = [
   RATES_BACKFILL_JOB,
   BLOG_VIDEO_SEND_JOB,
   BLOG_SHARE_RESULTS_JOB,
+  BLOG_SHARE_READ_JOB,
   ...Object.values(BLOG_POST_JOBS),
   IMPORT_READ_JOB,
   IMPORT_COMMIT_JOB,
@@ -119,7 +127,7 @@ describe(`job registry`, () => {
     }
   })
 
-  it(`repeats the nightly cleanup at 03:00 UTC, the gift endings at 03:30 UTC, the exchange rates at 16:00 UTC, the past rates, the sharing results and the weekly digest queue and the bill reminders and the daily budget messages hourly, and the repeating entries every hour`, () => {
+  it(`repeats the nightly cleanup at 03:00 UTC, the gift endings at 03:30 UTC, the exchange rates at 16:00 UTC, the past rates, the referral rewards, the sharing results and the weekly digest queue and the bill reminders and the daily budget messages hourly, and the repeating entries every hour`, () => {
     expect(repeatSchedules(JOBS)).toEqual({
       repeatEveryMs: { [RECURRING_ENTRIES_JOB]: 60 * 60_000 },
       repeatCron: {
@@ -127,6 +135,7 @@ describe(`job registry`, () => {
         [GIFT_ENDINGS_JOB]: `30 3 * * *`,
         [RATES_FETCH_JOB]: `0 16 * * *`,
         [RATES_BACKFILL_JOB]: `41 * * * *`,
+        [REFERRAL_REWARDS_JOB]: `41 * * * *`,
         [BLOG_SHARE_RESULTS_JOB]: `17 * * * *`,
         [WEEKLY_DIGEST_SCHEDULE_JOB]: `5 * * * *`,
         [BILL_REMINDERS_JOB]: `15 * * * *`,

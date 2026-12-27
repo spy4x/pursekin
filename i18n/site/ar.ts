@@ -56,7 +56,8 @@ export default {
   "SubscribeForm.email": "البريد الإلكتروني",
   "SubscribeForm.sending": "جارٍ الإرسال…",
   "SubscribeForm.submit": "أعلمني",
-  "SubscribeForm.botCheckHandoff": "خطوة أخيرة: بعد اجتياز التحقق أدناه، اضغط «أعلمني» مرة أخرى.",
+  "SubscribeForm.botCheckHandoff":
+    "خطوة أخيرة: بعد اجتياز التحقق أدناه، تُرسل هذه الصفحة اشتراكك تلقائيًا. إذا لم يحدث شيء، اضغط «أعلمني».",
   "SubscribeForm.botCheckRefused": "أكّد أنك إنسان، ثم حاول مرة أخرى.",
   "SubscribeForm.botCheckNoScript":
     "يحتاج التحقق من الروبوتات إلى JavaScript. فعّله في متصفحك لتشترك.",
@@ -95,6 +96,7 @@ export default {
   "NewsletterPage.promiseUnsubscribe": "في كل رسالة رابط يلغي اشتراكك بنقرة واحدة.",
   "NewsletterPage.promisePrivate": "نستخدم بريدك الإلكتروني لهذه النشرة فقط، ولا شيء غيرها.",
   "NewsletterOff.title": "النشرة البريدية لـ{site}",
+  "NewsletterOff.signupUnavailable": "التسجيل غير متاح مؤقتًا. يُرجى المحاولة مرة أخرى بعد دقيقة.",
   "NewsletterOff.noticeTitle": "النشرة البريدية متوقفة",
   "NewsletterOff.notice":
     "لا يقبل هذا الموقع اشتراكات جديدة حاليًا، ولا يرسل النشرة البريدية. ستعمل روابط التأكيد وإلغاء الاشتراك من جديد عند استئنافها.",
@@ -351,6 +353,9 @@ export default {
     "رسالة بريد إلكتروني قصيرة حين يُنشر مقال جديد أو يُطلق شيء جديد. تؤكد اشتراكك مرة واحدة عبر البريد الإلكتروني، وتلغيه بنقرة واحدة.",
   "Blog.readNext": "اقرأ أيضًا",
   "Blog.morePosts": "مقالات أخرى",
+  "Blog.comments": "التعليقات",
+  "Blog.commentByNobody": "قارئ",
+  "Blog.writeComment": "اكتب تعليقًا",
   "Blog.breadcrumb": "مسار التنقل",
   "PostFigure.noScript": "معروض بأرقام المقال. فعّل JavaScript لتجرّب أرقامك.",
   "PostFigure.rssLink": "جرّبه على الموقع: {link}",

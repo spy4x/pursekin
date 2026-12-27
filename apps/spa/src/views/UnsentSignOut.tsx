@@ -1,7 +1,7 @@
 import { useEffect } from "preact/hooks"
 import { UnsentChangesDialog } from "@spy4x/preact-system/unsent-changes-dialog"
 import type { UnsentWait } from "../modules.ts"
-import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/progressive.tsx"
+import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
 
 /**
  * The question a sign-out asks while writes wait in the offline queue: send them first, sign out

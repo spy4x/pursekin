@@ -24,6 +24,7 @@ const SHARED = [
   "BILLING_TRIAL_REQUIRES_CARD",
   "BILLING_PROMOTION_CODES",
   "BILLING_TAX",
+  "BILLING_REFERRALS",
   "STRIPE_PRICE_CREDITS",
   "BILLING_MANAGED_PAYMENTS",
 ]
@@ -312,6 +313,15 @@ Deno.test("in development, docker stop sends SIGINT to the api and the worker, w
   expect(worker.stop_signal).toBe("SIGINT")
 })
 
+// Without the two switches the website would never name the referral reward (docs/billing.md). It
+// takes no Stripe setting: it charges nothing.
+Deno.test("the mpa container receives the billing switches and no Stripe setting", async () => {
+  const names = await environmentOf("mpa")
+
+  expect(names).toEqual(expect.arrayContaining(["BILLING_PROVIDER", "BILLING_REFERRALS"]))
+  expect(names.filter((name) => name.startsWith("STRIPE_"))).toEqual([])
+})
+
 // Without it the API would keep sign-up open while Compose keeps the SPA off.
 Deno.test("the api container receives the SPA switch", async () => {
   expect(await environmentOf("api")).toContain("SPA")
@@ -363,4 +373,20 @@ Deno.test("only the api container receives the bot check's secret key", async ()
     expect(names, service).toContain(siteKey)
     expect(names, service).not.toContain("TURNSTILE_SECRET_KEY")
   }
+})
+
+// The admin Stats page reads the app's events under that website id (docs/analytics.md).
+Deno.test("the api container receives the app's Umami website id", async () => {
+  expect(await environmentOf("api")).toContain("SPA_UMAMI_WEBSITE_ID")
+})
+
+// The app's events (docs/analytics.md) go to the website's Umami under a website id of their own.
+Deno.test("the spa container takes the website's Umami origin and its own website id", async () => {
+  const compose = parse(await Deno.readTextFile(COMPOSE)) as {
+    services?: Record<string, { environment?: string[] }>
+  }
+  expect(compose.services?.spa?.environment).toContain("SPA_UMAMI_ORIGIN=${MPA_UMAMI_ORIGIN:-}")
+  expect(compose.services?.spa?.environment).toContain(
+    "SPA_UMAMI_WEBSITE_ID=${SPA_UMAMI_WEBSITE_ID:-}",
+  )
 })

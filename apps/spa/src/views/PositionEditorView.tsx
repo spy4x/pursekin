@@ -2,9 +2,9 @@ import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { isolate } from "@spy4x/preact-ui/bdi"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
 import { DEFAULT_BASE_CURRENCY } from "@domain/money"
-import { PositionEditorScreen } from "@ui/position-editor-screen.tsx"
+import { PositionEditorScreen } from "@ui/positions/position-editor-screen.tsx"
 import {
   newPositionValue,
   NO_POSITION_ERRORS,
@@ -12,9 +12,9 @@ import {
   type PositionEditorValue,
   positionRequest,
   positionValueOf,
-} from "@ui/position-parts.ts"
-import { ACCOUNT_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+} from "@ui/positions/position-parts.ts"
+import { ACCOUNT_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { POSITION_MESSAGES, positionRefusal, positionsStore } from "../state/positions.ts"
@@ -47,7 +47,7 @@ export function PositionEditorView(
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const shown = store.groupId.value === groupId && store.accountId.value === accountId
   const ready = shown && !store.loading.value
   const position = positionId === null || !shown
@@ -72,7 +72,7 @@ export function PositionEditorView(
     !accountsStore.loading.value && !accountsStore.listError.value
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
     (!accountMissing &&
-      (positionId === null ? value === null && canWrite : !position && !ready))
+      (positionId === null ? value === null && writable : !position && !ready))
   const backTo = ACCOUNT_PATHS.account(accountId)
 
   async function save() {
@@ -108,7 +108,7 @@ export function PositionEditorView(
   return (
     <>
       <PositionEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         accountId={accountId}
         accountName={account?.name}
         accountMissing={accountMissing}
@@ -124,7 +124,7 @@ export function PositionEditorView(
         saving={saving}
         dirty={dirty}
         onSave={() => void save()}
-        onDelete={canWrite && position
+        onDelete={writable && position
           ? async () => {
             setDeleting(true)
             try {
@@ -149,7 +149,7 @@ export function PositionEditorView(
         navigate={navigate}
       />
       <UnsavedGuard
-        when={canWrite && dirty && !saving}
+        when={writable && dirty && !saving}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

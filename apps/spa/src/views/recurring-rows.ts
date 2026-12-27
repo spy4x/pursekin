@@ -1,8 +1,11 @@
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { isolate } from "@spy4x/preact-ui/bdi"
-import { categoryLabel } from "@ui/transaction-parts.tsx"
-import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
-import { recurringRows, type RuleFacts } from "@ui/recurring-parts.tsx"
+import { categoryLabel } from "@ui/transactions/transaction-parts.tsx"
+import type {
+  TransactionAccount,
+  TransactionCategory,
+} from "@ui/transactions/transaction-parts.tsx"
+import { recurringRows, type RuleFacts } from "@ui/recurring/recurring-parts.tsx"
 import type { RecurringUndoOffer } from "../state/recurring.ts"
 import type { UndoText } from "./use-undo-toast.ts"
 

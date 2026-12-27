@@ -2,8 +2,8 @@ import type { ReadonlySignal } from "@preact/signals"
 import type { ThemePreference } from "@domain/identity"
 import type { GroupExportFormat } from "@domain/groups"
 import type { GroupExportJob } from "../state/group-files.ts"
-import { GROUP_PATHS, NOTE_PATHS, TAG_PATHS, TRANSACTION_PATHS } from "@ui/progressive.tsx"
-import type { SearchChoice } from "@ui/search-palette.tsx"
+import { GROUP_PATHS, NOTE_PATHS, TAG_PATHS, TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
+import type { SearchChoice } from "@ui/shell/search-palette.tsx"
 
 /** What {@link runChoice} drives: the shell's own functions, the ones its buttons and keys call. */
 export interface ChoicePorts {
@@ -36,6 +36,8 @@ export interface ChoicePorts {
   runPageCommand: (id: string) => void
   setTheme: (theme: ThemePreference) => void
   openShortcuts: () => void
+  /** Opens the Send feedback dialog, as `f` does. */
+  openFeedback: () => void
   /** The account menu's sign-out, which asks about unsent changes first. */
   signOut: () => void
   install: () => void
@@ -66,6 +68,8 @@ export async function runChoice(choice: SearchChoice, ports: ChoicePorts): Promi
       return ports.setTheme(choice.theme)
     case "shortcuts":
       return ports.openShortcuts()
+    case "feedback":
+      return ports.openFeedback()
     case "sign-out":
       return ports.signOut()
     case "install":
@@ -107,13 +111,18 @@ async function quickCreate(
     if (noteId !== null) go(ports, NOTE_PATHS.note(noteId))
     return
   }
-  ports.fillForm(entity, title)
-  if (entity === "transaction") return ports.navigate(TRANSACTION_PATHS.new)
-  const id = now ? await ports.createFromForm(entity) : null
-  if (id === null) return go(ports, entity === "tag" ? TAG_PATHS.new : GROUP_PATHS.new)
-  if (entity === "tag") return go(ports, TAG_PATHS.tag(id))
-  // The group is in the list before the address changes, so its page draws at once.
+  // The quick entry is a dialog of its own: nothing on the page behind it is left.
+  if (entity === "transaction") {
+    ports.fillForm(entity, title)
+    return ports.navigate(TRANSACTION_PATHS.new)
+  }
+  // Filling the form can replace the open draft. Ask before that, while it is still intact.
   ports.leave(async () => {
+    ports.fillForm(entity, title)
+    const id = now ? await ports.createFromForm(entity) : null
+    if (id === null) return ports.navigate(entity === "tag" ? TAG_PATHS.new : GROUP_PATHS.new)
+    if (entity === "tag") return ports.navigate(TAG_PATHS.tag(id))
+    // The group is in the list before the address changes, so its page draws at once.
     ports.navigate(GROUP_PATHS.settings(id))
     await ports.selectGroup(id)
   })

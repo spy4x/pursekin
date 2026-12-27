@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ConnectionLostError, RealtimeRequestError } from "@spy4x/realtime"
-import { NO_RECURRING_ERRORS } from "@ui/recurring-parts.tsx"
+import { NO_RECURRING_ERRORS } from "@ui/recurring/recurring-parts.tsx"
 import { RECURRING_MESSAGES, recurringPlan, recurringRefusal } from "./recurring-refusal.ts"
 import { TRANSACTION_MESSAGES } from "./transactions.ts"
 

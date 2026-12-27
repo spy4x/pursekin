@@ -11,8 +11,11 @@ import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
 import type { CategoryKind } from "@domain/categories"
 import type { RecurringRuleRequestFields } from "@domain/recurring"
 import type { TransactionKind } from "@domain/transactions"
-import type { ErrorAnswer, Message } from "@ui/message.ts"
-import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
+import type { ErrorAnswer, Message } from "@ui/shell/message.ts"
+import type {
+  TransactionAccount,
+  TransactionCategory,
+} from "@ui/transactions/transaction-parts.tsx"
 
 /** Where the extension sends its calls, as the person entered them when connecting. */
 export interface Connection {

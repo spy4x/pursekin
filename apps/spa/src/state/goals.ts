@@ -2,7 +2,7 @@ import { signal } from "@preact/signals"
 import { ConnectionLostError, describeError } from "@spy4x/realtime"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { type Goal, GOAL_MAX_PER_GROUP, type GoalFields } from "@domain/goals"
-import { type GoalEditorErrors, NO_GOAL_ERRORS } from "@ui/goal-parts.ts"
+import { type GoalEditorErrors, NO_GOAL_ERRORS } from "@ui/goals/goal-parts.ts"
 import { refusedField } from "../i18n.ts"
 import {
   callCommand,

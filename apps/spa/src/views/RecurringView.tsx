@@ -1,10 +1,10 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
-import { RecurringScreen } from "@ui/recurring-screen.tsx"
-import { useAppText } from "@ui/i18n.ts"
-import type { Message } from "@ui/message.ts"
+import { canWrite, groupTimeZone } from "@domain/groups"
+import { RecurringScreen } from "@ui/recurring/recurring-screen.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
+import type { Message } from "@ui/shell/message.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -40,7 +40,7 @@ export function RecurringView() {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const context = {
     accounts: transactionAccounts(accountsStore.accounts.value),
     categories: transactionCategories(categoriesStore.categories.value),
@@ -55,7 +55,7 @@ export function RecurringView() {
     (store.error.value ? recurringRefusal(store.error.value, RECURRING_MESSAGES.load).form : null)
   return (
     <RecurringScreen
-      group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+      group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
       rules={rules}
       upcoming={upcoming}
       today={context.today}
@@ -64,7 +64,7 @@ export function RecurringView() {
       listError={listError}
       listPlan={undoError ? recurringPlan(undoError) : null}
       skipping={skipping}
-      onSkip={canWrite && groupId
+      onSkip={writable && groupId
         ? async (id, date) => {
           setSkipping(`${id}:${date}`)
           setSkipError(null)

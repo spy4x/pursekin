@@ -28,7 +28,7 @@ import { team, withSchema } from "./group-team.ts"
  * the Spending card's figure for this month to today, in a mix of currencies, each converted at
  * its day's rate; last month is run by day and compared on the same day number; a currency with
  * no rate is named and not counted; another household's rows never count. The drawing is in
- * `libs/ui/month-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in
+ * `libs/ui/transactions/month-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in
  * docs/handoff.md); it fails when they are missing rather than skipping.
  */
 

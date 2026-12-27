@@ -7,7 +7,7 @@ import {
   type TransactionAccount,
   type TransactionCategory,
   type TransactionRow,
-} from "@ui/transaction-parts.tsx"
+} from "@ui/transactions/transaction-parts.tsx"
 import type { AccountItem } from "../state/accounts.ts"
 import type { CategoryItem } from "../state/categories.ts"
 import type { TransactionItem, TransactionUndoOffer } from "../state/transactions.ts"

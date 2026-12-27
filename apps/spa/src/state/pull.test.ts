@@ -394,6 +394,8 @@ function checkHarness(
   copy?: (groupId: string) => Promise<void>,
 ) {
   const calls: string[] = []
+  /** The inbox checks, apart from the reads the tests list in order. */
+  const inbox = { checks: 0 }
   const sequences: Record<string, string> = { home: "1", team: "5" }
   const groups = signal<readonly { id: string; changeSequence: string }[]>([])
   const check = createChangeCheck({
@@ -437,7 +439,10 @@ function checkHarness(
       groupId: signal(goals),
       refresh: () => Promise.resolve(void calls.push(`goals`)),
     },
-    notifications: { refresh: () => Promise.resolve(void calls.push("notifications")) },
+    notifications: {
+      refresh: () => Promise.resolve(void calls.push("notifications")),
+      check: () => Promise.resolve(void inbox.checks++),
+    },
     ...(copy ? { copies: { pull: copy } } : {}),
   })
   /** Runs one check and returns only what that check read. */
@@ -446,7 +451,7 @@ function checkHarness(
     await check(full)
     return [...calls]
   }
-  return { run, sequences }
+  return { run, sequences, inbox }
 }
 
 describe("the change check of a page with no socket", () => {
@@ -465,6 +470,16 @@ describe("the change check of a page with no socket", () => {
     const read = await run(false)
 
     expect(read).toEqual(["flush", "groups"])
+  })
+
+  it("asks about the inbox on every check, though no group's sequence moved", async () => {
+    const { run, inbox } = checkHarness("team")
+    await run(true)
+
+    await run(false)
+    await run(false)
+
+    expect(inbox.checks).toBe(2)
   })
 
   it("reads the open group's notes and members again once its sequence moved, and once only", async () => {
@@ -657,7 +672,7 @@ async function secondTab() {
     notes: { groupId: signal(null), refresh: () => Promise.resolve() },
     accounts: store,
     members: { groupId: signal(null), refresh: () => Promise.resolve() },
-    notifications: { refresh: () => Promise.resolve() },
+    notifications: { refresh: () => Promise.resolve(), check: () => Promise.resolve() },
   }
   /** The default's id and every listed account, as this tab shows them. */
   const shown = () => ({

@@ -74,11 +74,11 @@ export function cleanupSteps(
     }],
     ["remove old bill reminder records", async () => {
       const records = await removeOldBillReminders(sql)
-      if (records > 0) console.log(`Removed ${records} old bill reminder record(s)`)
+      if (records > 0) log(`Removed ${records} old bill reminder record(s)`)
     }],
     ["remove old budget message keys", async () => {
       const keys = await removeOldBudgetMessages(sql)
-      if (keys > 0) console.log(`Removed ${keys} old budget message key(s)`)
+      if (keys > 0) log(`Removed ${keys} old budget message key(s)`)
     }],
     ["remove imports left unsaved", async () => {
       const imports = await deleteStaleImports(sql)
@@ -118,31 +118,31 @@ export function cleanupSteps(
     ["purge deleted transactions", async () => {
       const transactions = await purgeDeletedTransactions(sql)
       if (transactions.removed > 0) {
-        console.log(`Removed ${transactions.removed} deleted transaction(s) for good`)
+        log(`Removed ${transactions.removed} deleted transaction(s) for good`)
       }
     }],
     // Before the accounts too: a transfer names both of its accounts.
     ["purge deleted transfers", async () => {
       const transfers = await purgeDeletedTransfers(sql)
       if (transfers.removed > 0) {
-        console.log(`Removed ${transfers.removed} deleted transfer(s) for good`)
+        log(`Removed ${transfers.removed} deleted transfer(s) for good`)
       }
     }],
     // Before the accounts too: a repeating rule names its account.
     ["purge deleted repeating rules", async () => {
       const rules = await purgeDeletedRecurringRules(sql)
       if (rules.removed > 0) {
-        console.log(`Removed ${rules.removed} deleted repeating rule(s) for good`)
+        log(`Removed ${rules.removed} deleted repeating rule(s) for good`)
       }
     }],
     ["purge deleted goals", async () => {
       const goals = await purgeDeletedGoals(sql)
-      if (goals.removed > 0) console.log(`Removed ${goals.removed} deleted goal(s) for good`)
+      if (goals.removed > 0) log(`Removed ${goals.removed} deleted goal(s) for good`)
     }],
     ["purge deleted finance accounts", async () => {
       const accounts = await purgeDeletedAccounts(sql)
       if (accounts.removed > 0) {
-        console.log(`Removed ${accounts.removed} deleted finance account(s) for good`)
+        log(`Removed ${accounts.removed} deleted finance account(s) for good`)
       }
     }],
     // After the purges above, so the files of notes and groups they removed go tonight.
@@ -151,8 +151,8 @@ export function cleanupSteps(
       const done = await cleanUpAttachments(sql, files)
       if (done.uploads + done.staging + done.deleted > 0) {
         log(
-          `Forgot ${done.uploads} unconfirmed upload(s), deleted ${done.staging} staging ` +
-            `object(s) and ${done.deleted} removed file(s)`,
+          `Forgot ${done.uploads} upload(s), deleted ${done.staging} staging ` +
+            `object(s) and ${done.deleted} queued file(s)`,
         )
       }
     }],

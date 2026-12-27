@@ -11,7 +11,7 @@ import {
   alternativesPath,
 } from "../../../alternatives.ts"
 import { ALTERNATIVES } from "../../../alternatives-data.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { localePath, siteTranslator } from "../../../languages.ts"
 import { PERSON_JSON_LD, SITE_NAME, SiteFrame } from "../../../site.tsx"
 import { useSite } from "../../../use-site.tsx"

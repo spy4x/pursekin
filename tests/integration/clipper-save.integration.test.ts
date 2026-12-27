@@ -104,6 +104,9 @@ async function buildApp(sql: postgres.Sql) {
     `/v1`,
     createTokenApiRoute({
       authenticate: (c, presented) => tokens.authenticate(c, presented),
+      authenticateGrant: () => Promise.resolve(null),
+      resourceMetadataUrl:
+        `https://app.example.com/.well-known/oauth-protected-resource/api/v1/mcp`,
       commandBus: commands,
       queryBus: new QueryBus(),
       limitByIp: passThrough,

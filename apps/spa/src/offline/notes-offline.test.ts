@@ -1,7 +1,12 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { NOTE_TAG_MAX } from "@domain/notes"
-import type { NoteItem, NotePage, NotesDependencies } from "../state/notes.ts"
+import {
+  createNotesStore,
+  type NoteItem,
+  type NotePage,
+  type NotesDependencies,
+} from "../state/notes.ts"
 import type { TagItem } from "../state/tags.ts"
 import type { CallPort } from "@spy4x/realtime/calls"
 import { createCollections } from "@spy4x/realtime/collections"
@@ -19,8 +24,8 @@ import {
   createMemoryChangesCopy,
 } from "./memory-changes.ts"
 import type { NoteEntry, NotePayload } from "./notes-cache.ts"
+import { createMemoryTagsCache } from "./tags-cache.ts"
 import { notesCollection, offlineNotes } from "./notes-collection.ts"
-import { createMemoryTagsCache } from "./memory-tags-cache.ts"
 import { createMemoryOutboxStore as memoryQueue } from "@spy4x/realtime/outbox"
 import { tagsCollection } from "./tags-collection.ts"
 
@@ -179,9 +184,9 @@ describe("offline notes reads", () => {
     const { net } = network([[]])
     const layer = layerWith({ socket: true }, net)
     // A write's answer, kept while the group has no copy yet (its first pull failed).
-    await layer.cache.putNote(note("x"))
+    await layer.cache.put(note("x"))
     await layer.copy.pull(groupId)
-    expect(await layer.cache.readNotes(groupId)).toEqual([])
+    expect(await layer.cache.read(groupId)).toEqual([])
   })
 
   it("shows a note created offline in the list read", async () => {
@@ -374,13 +379,13 @@ describe("offline notes moves", () => {
         notes: input.noteIds.map((id) => ({ ...note(id, 2), groupId: input.toGroupId })),
       })
     const deps = offlineNotes(online, () => layer)
-    await layer.cache.putNote(note("a"))
-    expect((await layer.cache.readNotes(groupId)).map((n) => n.id)).toEqual(["a"])
+    await layer.cache.put(note("a"))
+    expect((await layer.cache.read(groupId)).map((n) => n.id)).toEqual(["a"])
 
     await deps.move({ groupId, toGroupId: "g-2", noteIds: ["a"] })
 
-    expect((await layer.cache.readNotes(groupId)).map((n) => n.id)).toEqual([])
-    expect((await layer.cache.readNotes("g-2")).map((n) => n.id)).toEqual(["a"])
+    expect((await layer.cache.read(groupId)).map((n) => n.id)).toEqual([])
+    expect((await layer.cache.read("g-2")).map((n) => n.id)).toEqual(["a"])
   })
 
   it("leaves the device alone when the server refuses the move", async () => {
@@ -392,7 +397,7 @@ describe("offline notes moves", () => {
     await offlineNotes(online, () => layer).move({ groupId, toGroupId: "g-2", noteIds: ["a"] })
       .catch(() => {})
 
-    expect((await layer.cache.readNotes(groupId)).map((n) => n.id)).toEqual(["a"])
+    expect((await layer.cache.read(groupId)).map((n) => n.id)).toEqual(["a"])
   })
 
   it("restores a note on the server, keeps it on the device and queues nothing", async () => {
@@ -405,8 +410,33 @@ describe("offline notes moves", () => {
     const { note: restored } = await deps.restore({ groupId, id: "a" })
 
     expect(restored.version).toBe(3)
-    expect((await layer.cache.readNotes(groupId)).map((n) => n.id)).toEqual(["a"])
+    expect((await layer.cache.read(groupId)).map((n) => n.id)).toEqual(["a"])
     expect(await layer.notes.store.readOutbox()).toEqual([])
+  })
+
+  it("Undo queues the latest text and tags of a note deleted before its first send", async () => {
+    const { online, net, state } = network([[]])
+    const layer = layerWith({ socket: false }, net)
+    const deps = offlineNotes(online, () => layer)
+    const store = createNotesStore(deps)
+    const id = "mine"
+    const payload = { groupId, title: "Latest", body: "Only copy", tagIds: ["a", "b"] }
+    const { note } = await deps.create({ groupId, id, title: "First", body: "", tagIds: [] })
+    await store.open(groupId, null)
+    state.up = false
+    await deps.update({ id, version: note.version, ...payload })
+    expect(await store.remove(note)).toBe(true)
+    expect(layer.entries.value).toEqual([])
+    expect(store.notes.value).toEqual([])
+
+    expect(await store.restore(id)).toBe(false)
+    expect(layer.entries.value).toEqual([])
+    expect(await store.undoDelete()).toBe(true)
+    expect(await store.undoDelete()).toBe(false)
+    expect(store.notes.value).toEqual([expect.objectContaining({ id, ...payload })])
+    expect(layer.entries.value).toEqual([
+      expect.objectContaining({ kind: "create", entityId: id, payload }),
+    ])
   })
 
   it("undoes a delete that is still waiting on the device without asking the server", async () => {
@@ -434,7 +464,7 @@ describe("offline notes moves", () => {
       .toThrow(TypeError)
 
     expect(await layer.notes.store.readOutbox()).toEqual([])
-    expect(await layer.cache.readNotes(groupId)).toEqual([])
+    expect(await layer.cache.read(groupId)).toEqual([])
   })
 
   it("reads the deleted notes from the server only, and never stores them as live notes", async () => {
@@ -445,7 +475,7 @@ describe("offline notes moves", () => {
     const page = await deps.fetchPage(groupId, null, true)
 
     expect(page.notes.map((n) => n.id)).toEqual(["live"])
-    expect(await layer.cache.readNotes(groupId)).toEqual([])
+    expect(await layer.cache.read(groupId)).toEqual([])
   })
 })
 
@@ -574,7 +604,7 @@ describe("the palette's search over the running layer", () => {
       expect(await titles("Othertab")).toEqual([])
       // Simulates tab B: its settled write to the shared copy (an unwrapped view of the same
       // copy), then the message its layer posts on the copy channel.
-      await memory.of(1).notes.putNote(note("other", 1, "Othertab"))
+      await memory.of(1).notes.put(note("other", 1, "Othertab"))
       otherTab.get("notes-copy")!.postMessage("changed")
       await new Promise((done) => setTimeout(done, 0))
       expect(await titles("Othertab")).toEqual(["Othertab"])

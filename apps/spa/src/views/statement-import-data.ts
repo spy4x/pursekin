@@ -1,6 +1,6 @@
 import { useEffect } from "preact/hooks"
-import type { StatementImportData } from "@ui/statement-import.tsx"
-import type { Navigate } from "@ui/progressive.tsx"
+import type { StatementImportData } from "@ui/imports/statement-import.tsx"
+import type { Navigate } from "@ui/shell/progressive.tsx"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { importsStore } from "../state/imports.ts"

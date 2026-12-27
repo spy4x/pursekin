@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconFlag } from "@spy4x/preact-icons"
-import { ADMIN_GOALS_PATH, AdminGoalsScreen } from "@ui/admin-goals-screen.tsx"
+import { ADMIN_GOALS_PATH, AdminGoalsScreen } from "@ui/admin/goals-screen.tsx"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { createGoalsState, type GoalsModuleState } from "./state.ts"
 
