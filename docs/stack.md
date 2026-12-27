@@ -127,7 +127,7 @@ Without it, queries fail with `prepared statement "…" does not exist`. The oth
 false` on the client, is not an option `@spy4x/server/db` passes on, and it would plan every query
 again on every call.
 
-Two limits are set on the server (`compose.shared.yml`), so every client starts with them: a statement
+Two limits are set on the server (`compose.shared.yml`) for all clients. A statement
 that waits 30 seconds for a lock fails and its transaction rolls back, and a transaction that sends
 no statement for 2 minutes is ended with its connection. A migration that waits longer than 30
 seconds for a lock fails and the deploy is run again (a `.no_transaction` index build also leaves an
