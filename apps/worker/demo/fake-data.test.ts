@@ -301,7 +301,7 @@ Deno.test("a household that names its place lives in that place's zone, in the p
   const zoneOf = (groups: FakeGroup[], name: string) =>
     groups.find((g) => g.name === name)?.timeZone
   for (const groups of [fakeDemoData(1, NOW).groups, fakeWorkspace(1)]) {
-    expect(zoneOf(groups, `Home in Da Nang`)).toBe(`Asia/Ho_Chi_Minh`)
+    expect(zoneOf(groups, `Home in Hanoi`)).toBe(`Asia/Ho_Chi_Minh`)
     expect(zoneOf(groups, `Family in Lisbon`)).toBe(`Europe/Lisbon`)
   }
 })
@@ -1105,7 +1105,7 @@ Deno.test("a visitor's own household holds a split on every seed and moment", ()
   for (const now of BUDGET_NOWS) {
     for (const seed of [1, 2, 3, 7, 42, 100]) {
       const own = fakeWorkspace(seed, now).filter((group) => group.owner === `you`)
-      expect(own.map((group) => group.name)).toEqual([`Home in Da Nang`])
+      expect(own.map((group) => group.name)).toEqual([`Home in Hanoi`])
       expect(splitsOf(own[0]).length).toBe(1)
     }
   }
@@ -1131,7 +1131,7 @@ const GUEST_DAYS = [
 
 /**
  * A visitor's sample households at the start, just after it and near the end of each of
- * {@link GUEST_DAYS}, in each household's own zone: Da Nang and Lisbon from UTC on, New York
+ * {@link GUEST_DAYS}, in each household's own zone: Hanoi and Lisbon from UTC on, New York
  * behind it.
  */
 function guestMoments() {

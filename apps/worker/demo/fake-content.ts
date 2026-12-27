@@ -84,7 +84,7 @@ export interface Theme {
  */
 export const THEMES: readonly Theme[] = [
   {
-    name: `Home in Da Nang`,
+    name: `Home in Hanoi`,
     members: [1, 1],
     timeZone: `Asia/Ho_Chi_Minh`,
     tags: [
@@ -531,7 +531,7 @@ export const SMALL_THEMES: readonly Theme[] = [
     tags: [{ name: `health`, color: `#b91c1c` }],
     notes: [{
       title: `Dentist`,
-      body: `The cleaning in Da Nang costs 400,000 dong, a fraction of the price at home.`,
+      body: `The cleaning in Hanoi costs 400,000 dong, a fraction of the price at home.`,
     }],
   },
   {
