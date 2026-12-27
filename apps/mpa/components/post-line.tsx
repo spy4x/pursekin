@@ -12,7 +12,8 @@ interface PostLine {
 
 /**
  * The page addresses that name a blog post, and how. A German or Russian page has its own line
- * under its `/de` or `/ru` address. The words are not in the `site` catalog, because each post exists in one language only.
+ * under its `/de` or `/ru` address. The words are not in the `site` catalog, because each post exists
+ * in one language only.
  */
 export const POST_LINES = {
   "/alternatives": {

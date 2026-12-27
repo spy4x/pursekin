@@ -2,12 +2,12 @@
   height="900" viewBox="0 0 1600 900">
   <defs>
     <linearGradient id="wall" x2=".35" y2="1">
-      <stop stop-color="#c6d5e1" />
-      <stop offset="1" stop-color="#e3ebef" />
+      <stop stop-color="#33405f" />
+      <stop offset="1" stop-color="#55607c" />
     </linearGradient>
     <linearGradient id="wood" x2=".08" y2="1">
-      <stop stop-color="#e4d6c3" />
-      <stop offset="1" stop-color="#c8b49d" />
+      <stop stop-color="#a8906f" />
+      <stop offset="1" stop-color="#7d6850" />
     </linearGradient>
     <radialGradient id="pool">
       <stop stop-color="#fff8da" />

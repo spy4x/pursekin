@@ -100,15 +100,15 @@ und Firefly III da können, steht unter
 Haushalte zahlen 2026 im Schnitt [37,3 Cent pro Kilowattstunde][bdew], Grundpreis eingerechnet. Ein
 Gerät mit 1 Watt Dauerverbrauch kostet damit rund 27 Cent im Monat.
 
-|                        | Raspberry Pi 5             | Mini-PC mit Intel N100     | Gemieteter Server                  |
+| Posten                 | Raspberry Pi 5             | Mini-PC mit Intel N100     | Gemieteter Server                  |
 | ---------------------- | -------------------------- | -------------------------- | ---------------------------------- |
 | Passt für              | Actual Budget, Firefly III | Actual Budget, Firefly III | alle drei                          |
-| Verbrauch im Leerlauf  | [etwa 3,6 W][pi-watt]      | [etwa 9 W][mini-watt]      | entfällt                           |
-| Strom oder Miete       | 0,98 €                     | 2,45 €                     | [9,50 €][netcup] für 2 Kerne, 4 GB |
-| Domain                 | 0,00 € mit VPN             | 0,00 € mit VPN             | 0,36 € für [eine .de-Domain][inwx] |
-| Speicher für Backups   | 0,00 € [bis 10 GB][b2]     | 0,00 € [bis 10 GB][b2]     | 0,00 € [bis 10 GB][b2]             |
-| **Zusammen pro Monat** | **0,98 €**                 | **2,45 €**                 | **9,86 €**                         |
-| **Zusammen pro Jahr**  | **11,76 €**                | **29,40 €**                | **118,32 €**                       |
+| Verbrauch im Leerlauf  | [etwa 3,6 W][pi-watt]      | [etwa 9 W][mini-watt]      | entfällt                           |
+| Strom oder Miete       | 0,98 €                     | 2,45 €                     | [9,50 €][netcup] für 2 Kerne, 4 GB |
+| Domain                 | 0,00 € mit VPN             | 0,00 € mit VPN             | 0,36 € für [eine .de-Domain][inwx] |
+| Speicher für Backups   | 0,00 € [bis 10 GB][b2]     | 0,00 € [bis 10 GB][b2]     | 0,00 € [bis 10 GB][b2]             |
+| **Zusammen pro Monat** | **0,98 €**                 | **2,45 €**                 | **9,86 €**                         |
+| **Zusammen pro Jahr**  | **11,76 €**                | **29,40 €**                | **118,32 €**                       |
 
 Der Kauf des Geräts kommt dazu, falls deine Schublade leer ist. Der Mini-PC ist vorsichtig
 gerechnet, einzelne Geräte brauchen 6 Watt oder über 12. Beim Server habe ich den Preis ohne
@@ -142,16 +142,19 @@ Für ein Haushaltsbuch ohne Abo brauchst du nicht zwingend einen Server:
 
 ## Wie installiere ich Actual Budget mit Docker?
 
-Mit einem Befehl. Dieser stammt aus [der Anleitung von Actual][a-docker], du ersetzt nur den Pfad:
+Mit einem Befehl. Er stammt aus [der Anleitung von Actual][a-docker], du ersetzt nur den Pfad. Ich
+habe `127.0.0.1:` vor den Port gesetzt, damit zuerst nur der Server selbst Actual erreicht: Docker
+öffnet Ports an der Firewall `ufw` vorbei, und bei einem frischen Actual legt der erste Besucher das
+Passwort fest.
 
 ```sh
-docker run --pull=always --restart=unless-stopped -d -p 5006:5006 \
+docker run --pull=always --restart=unless-stopped -d -p 127.0.0.1:5006:5006 \
   -v YOUR/PATH/TO/DATA:/data --name my_actual_budget \
   actualbudget/actual-server:latest
 ```
 
-Danach läuft Actual auf Port 5006. Auf anderen Geräten will es [HTTPS][a-https], das bekommst du
-weiter unten zusammen mit dem Zugriff von unterwegs. Firefly III braucht zwei Konfigurationsdateien
+Danach läuft Actual auf Port 5006 dieses Geräts. Für alle anderen will es [HTTPS][a-https], das
+bekommst du weiter unten zusammen mit dem Zugriff von unterwegs. Firefly III braucht zwei Konfigurationsdateien
 und eine Datenbank dazu, das zeigt [die Anleitung für Docker Compose][ff-docker].
 
 ## Wie installiere ich Pursekin?
@@ -180,8 +183,9 @@ git tag --sort=-v:refname
 git switch --detach v0.3.1
 ```
 
-**4. Einstellungen schreiben.** Kopiere die Vorlage und trage Domain, Server, Mailzugang und eigene
-Geheimnisse ein:
+**4. Einstellungen schreiben.** Kopiere die Vorlage, setze `ENV=prod`, `PROXY_HTTPS_HOST_PORT=443` und
+`PROXY_HTTP_HOST_PORT=80` und trage Domain, Server, Zielordner (`PATH_ON_SERVER=pursekin`),
+Mailzugang und eigene Geheimnisse ein. Die übrigen Werte stehen in der Installationsanleitung:
 
 ```sh
 cp infra/envs/.env.example infra/envs/.env.prod
