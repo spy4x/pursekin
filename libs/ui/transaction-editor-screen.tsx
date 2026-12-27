@@ -271,9 +271,11 @@ function Editor(props: Shown): JSX.Element {
   ] as const).filter(([error]) => error).map(([, id]) => id)
   const before = useRef<readonly string[]>([])
   useEffect(() => {
-    const fresh = named.find((id) => !before.current.includes(id))
+    const fresh = named.filter((id) => !before.current.includes(id))
     before.current = named
-    if (fresh) fields.current?.querySelector<HTMLElement>(`#${fresh}`)?.focus()
+    // The amount is disabled until a currency is chosen, so the focus goes past it to the picker.
+    fresh.map((id) => fields.current?.querySelector<HTMLElement>(`#${id}`))
+      .find((field) => field && !field.matches(":disabled"))?.focus()
   }, [named.join(" ")])
 
   const accountName = account?.name ?? ""

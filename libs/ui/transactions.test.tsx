@@ -655,30 +655,38 @@ describe("TransactionEditorScreen", () => {
     expect(document.activeElement?.id).toBe("transaction-category")
   })
 
-  it("moves focus to the currency picker when only the currency is missing", async () => {
-    const noCurrency = { ...editorDefaults.value, amount: 450, currency: null }
-    await mount(
+  it("moves focus to the currency picker when a refused save lacks a currency", async () => {
+    const editor = (over: Partial<TransactionEditorScreenProps>) => (
       <FormatContext.Provider value={britishFormat}>
-        <TransactionEditorScreen {...editorDefaults} value={noCurrency} />
-      </FormatContext.Provider>,
+        <TransactionEditorScreen {...editorDefaults} {...over} />
+      </FormatContext.Provider>
     )
-    await act(() =>
-      render(
-        <FormatContext.Provider value={britishFormat}>
-          <TransactionEditorScreen
-            {...editorDefaults}
-            value={noCurrency}
-            errors={{ ...noErrors, currency: { text: "Choose a currency." } }}
-          />
-        </FormatContext.Provider>,
-        root!,
-      )
-    )
+    const currency = { text: "Choose a currency." }
+    const amount = { text: "Enter an amount." }
+    const noCurrency = { ...editorDefaults.value, amount: 450, currency: null }
+    await mount(editor({ value: noCurrency }))
+    await act(() => render(editor({ value: noCurrency, errors: { ...noErrors, currency } }), root!))
     expect(document.activeElement?.id).toBe("transaction-currency")
     expect(document.activeElement?.getAttribute("aria-invalid")).toBe("true")
-    expect(text(document.querySelector("[data-e2e=transaction-currency-field]"))).toContain(
-      "Choose a currency.",
+    expect(text(document.querySelector("#transaction-currency-error"))).toBe("Choose a currency.")
+    await act(() => render(null, root!))
+
+    // With no currency the amount is disabled and cannot take the focus.
+    const empty = { ...noCurrency, amount: null }
+    await mount(editor({ value: empty }))
+    await act(() =>
+      render(editor({ value: empty, errors: { ...noErrors, amount, currency } }), root!)
     )
+    expect(document.activeElement?.id).toBe("transaction-currency")
+    await act(() => render(null, root!))
+
+    // The currency comes before the account, so it is asked for first.
+    await mount(editor({ value: noCurrency }))
+    const account = { text: "Choose an account." }
+    await act(() =>
+      render(editor({ value: noCurrency, errors: { ...noErrors, currency, account } }), root!)
+    )
+    expect(document.activeElement?.id).toBe("transaction-currency")
   })
 
   /** The select's chosen option: its value, its words and whether it can be picked. */
