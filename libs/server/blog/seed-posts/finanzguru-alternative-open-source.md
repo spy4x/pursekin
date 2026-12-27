@@ -8,7 +8,7 @@ tldr:
   - "Bleib bei Finanzguru, wenn deine Konten sich selbst abrufen und deine Verträge sich selbst finden sollen. Keine der freien Apps hier ersetzt beides zusammen."
   - "Open Source mit Bankabruf auf dem eigenen Rechner: Hibiscus. Allein budgetieren, ohne Server: Actual Budget. Regeln auf eigenem Server: Firefly III."
   - "Pursekin, das ich entwickle, hat keinen Bankzugang. Du importierst Kontoauszüge als Datei, und ihr nutzt dasselbe Haushaltsbuch, jeder mit eigenem Login."
-  - "Muss es gar nicht Open Source sein, ist Outbank am nächsten dran: Vertragserkennung und lokale Daten, 39,99 € im Jahr."
+  - "Muss es gar nicht Open Source sein, ist Outbank am nächsten dran: Vertragserkennung und lokale Daten, 39,99 € im Jahr."
 topic: Questions
 intro: "Sieben Wege, deine Finanzen im Blick zu behalten, vom Bankabruf bis zur selbst gehosteten App. Einer davon ist von mir, und wer Komfort sucht, ist woanders besser aufgehoben."
 cover: covers/finanzguru-alternative-open-source.svg
@@ -20,7 +20,7 @@ newsletter: false
 devto: false
 ---
 
-Eine Finanzguru-Alternative mit offenem Quellcode gibt es, aber keine nimmt dir so viel ab.
+Finanzguru-Alternativen mit offenem Quellcode gibt es, aber keine nimmt dir so viel ab.
 Finanzguru liest deine Bankkonten von selbst. Pursekin, die Open-Source-App, die ich entwickle, tut
 das nicht: Du lädst den Kontoauszug bei deiner Bank als Datei herunter und importierst ihn. Dafür
 bekommt keine App deinen Bankzugang, du kannst alles selbst hosten, und ihr führt das
@@ -34,15 +34,15 @@ etwas nicht, [öffne ein Issue](https://github.com/spy4x/pursekin/issues), und i
 
 ## Welche Alternativen zu Finanzguru gibt es?
 
-| App                     | Holt Umsätze selbst ab?                                              | Wo liegen deine Daten?                                                        | Open Source?          | Preis                                                                   |
-| ----------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------- |
-| [Finanzguru][fg]        | Ja, bei [über 4.000 Banken und Anbietern][fg]                        | [Rechenzentrum in Deutschland][fg-sec]                                        | Nein                  | Kostenlos, [Plus regulär 0,99 € pro Woche][fg-plus]                     |
-| [Outbank][ob]           | Ja, bei über 4.500 Banken                                            | Verschlüsselt auf deinen Geräten, Abgleich über Server in Deutschland möglich | Nein                  | [3,99 € im Monat oder 39,99 € im Jahr][ob-preis]                        |
-| [MoneyMoney][mm]        | Ja, bei über 6.500 Banken                                            | Auf deinem Mac                                                                | Nein                  | [79,99 € im Jahr, Pro 99,99 €][mm-preis]                                |
-| [Hibiscus][hib]         | Ja, über FinTS                                                       | Auf deinem Rechner: Linux, Windows oder macOS                                 | [Ja, GPL][hib-lizenz] | Kostenlos                                                               |
-| [Actual Budget][actual] | [Optional, mit eigenem Server und Zugang bei Enable Banking][a-bank] | Auf deinem Rechner, auf Wunsch auf deinem Server                              | Ja, MIT               | Kostenlos                                                               |
-| [Firefly III][ff]       | [Optional, mit dem separaten Data Importer][ff-prov]                 | Auf deinem Server                                                             | Ja, AGPL-3.0          | Kostenlos, plus Server                                                  |
-| [Pursekin][pk] (meine)  | Nein, [nur Dateien](/de/features/import)                             | Auf deinem Server oder in meiner Cloud                                        | Ja, AGPL-3.0          | Selbst gehostet kostenlos, plus Server; Cloud 4 $ im Monat pro Haushalt |
+| App                     | Holt Umsätze selbst ab?                              | Wo liegen deine Daten?                                                                  | Open Source?          | Preis                                                                   |
+| ----------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------- |
+| [Finanzguru][fg]        | Ja, bei [über 4.000 Banken und Anbietern][fg]        | [Rechenzentrum in Deutschland][fg-sec]                                                  | Nein                  | Kostenlos, [Plus regulär 0,99 € pro Woche][fg-plus]                     |
+| [Outbank][ob]           | Ja, bei über 4.500 Banken                            | Verschlüsselt auf deinen Geräten, [Abgleich über Server in Deutschland möglich][ob-sec] | Nein                  | [3,99 € im Monat oder 39,99 € im Jahr][ob-preis]                        |
+| [MoneyMoney][mm]        | Ja, bei über 6.500 Banken                            | Auf deinem Mac                                                                          | Nein                  | [79,99 € im Jahr, Pro 99,99 €][mm-preis]                                |
+| [Hibiscus][hib]         | Ja, über FinTS                                       | Auf deinem Rechner: Linux, Windows oder macOS                                           | [Ja, GPL][hib-lizenz] | Kostenlos                                                               |
+| [Actual Budget][actual] | [Optional, über Enable Banking][a-bank]              | Auf deinem Rechner, auf Wunsch auf deinem Server                                        | Ja, MIT               | Kostenlos                                                               |
+| [Firefly III][ff]       | [Optional, mit dem separaten Data Importer][ff-prov] | Auf deinem Server                                                                       | Ja, AGPL-3.0          | Kostenlos, plus Server                                                  |
+| [Pursekin][pk] (meine)  | Nein, [nur Dateien](/de/features/import)             | Auf deinem Server oder in meiner Cloud                                                  | Ja, AGPL-3.0          | Selbst gehostet kostenlos, plus Server; Cloud 4 $ im Monat pro Haushalt |
 
 Outbank und MoneyMoney stehen hier, weil [Vergleichsseiten wie diese][nb] sie neben Finanzguru
 stellen. Achte bei älteren Listen auf den Preis: MoneyMoney war lange ein Einmalkauf und wird
@@ -56,7 +56,7 @@ Versicherung, erinnert an Kündigungsfristen und kündigt auf Wunsch für dich. 
 in der kostenlosen Version, ebenso der Versicherungsservice. Geld kosten Budgets, Prognosen, der
 Excel-Export und jeder Blick weiter zurück als drei Monate.
 
-![Eine verstaubte Hantel voller Spinnweben auf einem Regalbrett. An ihr hängt ein Schild, das eine Lupe vergrößert: Vertrag läuft noch.](/shots/blog-vergessener-vertrag.svg)
+![Eine verstaubte Hantel voller Spinnweben auf einem Regalbrett. An ihr hängt ein Schild, das von einer Lupe vergrößert wird: Vertrag läuft noch.](/shots/blog-vergessener-vertrag.svg)
 
 Pursekin erkennt keine Verträge und keine Versicherungen. Du kannst die Miete oder das
 Fitnessstudio als wiederkehrende Buchung anlegen, aber du musst selbst wissen, dass es sie gibt.
@@ -130,7 +130,9 @@ mittags abgebucht wurde, wird damit unglücklich.
 ## Was passt, wenn wir unser Geld zu zweit verwalten?
 
 Bei Finanzguru könnt ihr [dasselbe Konto in zwei Benutzerkonten einbinden][fg-paar], jeder mit
-seinen eigenen Zugangsdaten zur Bank. Für ein Gemeinschaftskonto kann das schon reichen.
+seinen eigenen Zugangsdaten zur Bank. Oder ihr meldet euch
+[auf mehreren Geräten im selben Benutzerkonto an][fg-geraete]. Für ein Gemeinschaftskonto kann das
+schon reichen.
 
 Firefly III trennt nach Personen: [Jede Buchhaltung gehört zu einem Login][ff-faq]. Actual Budget
 kennt mehrere Benutzer, braucht dafür aber einen Server und einen
@@ -138,7 +140,7 @@ kennt mehrere Benutzer, braucht dafür aber einen Server und einen
 
 Für diesen Fall habe ich Pursekin gebaut. Ihr meldet euch beide mit eigenem Login an und arbeitet
 in denselben Konten und Budgets, auch in mehreren Währungen. Alle in einem Haushalt sehen alles
-darin. Getrenntes Geld kommt in einen zweiten Haushalt, wie das geht, steht unter
+darin. Getrenntes Geld kommt in einen zweiten Haushalt. Wie das geht, steht unter
 [Haushaltsbuch für Paare](/de/for/couples). Ausrechnen, wer wem noch 14 Euro für die Pizza schuldet,
 kann Pursekin nicht.
 
@@ -198,5 +200,7 @@ wert, und vielleicht findest du darin sogar das Fitnessstudio.
 [n26]: https://support.n26.com/de-de/konto-und-personliche-informationen/kontoauszuege-und-kontobestatigungen/kontoauszug-herunterladen
 [coba]: https://www.commerzbank.de/hilfe/kontoverwaltung/umsaetze-einsehen-verwalten/
 [datev]: https://www.datev.de/web/de/berufsgruppenuebergreifend/gesetzliche-themen/payment/kontoumsaetze-bereitstellen-neues-format
+[ob-sec]: https://outbankapp.com/wp-content/uploads/outbank-security-whitepaper.pdf
+[fg-geraete]: https://hilfe.finanzguru.de/de/articles/1516738
 [pk]: https://github.com/spy4x/pursekin
 [pk-host]: https://pursekin.com/de/docs/self-host
