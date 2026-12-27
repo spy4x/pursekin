@@ -35,6 +35,7 @@ import {
 } from "../shell/progressive.tsx"
 import type { StatementAiPort } from "./statement-ai-read.tsx"
 import { statementColumnsInput } from "./statement-columns.tsx"
+import { ApiDocsLink } from "../tokens/api-tokens.tsx"
 import { categoryGroups } from "../transactions/transaction-editor-screen.tsx"
 import { categoryLabel, type TransactionCategory } from "../transactions/transaction-parts.tsx"
 
@@ -57,6 +58,8 @@ export interface StatementImportData {
   /** The name of the account that holds entry `entryId`, when this device has the entry. */
   entryAccount?(entryId: string): string | null
   navigate?: Navigate
+  /** The help page on the product's website; without one, the form shows no link to it. */
+  helpHref?: string | null
   /** The AI read of the open import's columns; without it the column question offers none. */
   ai?: StatementAiPort
 }
@@ -161,6 +164,13 @@ function OptionsForm({ data, value, onChange, disabled }: OptionsFormProps): JSX
     : null
   return (
     <>
+      {data.helpHref && (
+        <p class="text-sm">
+          <ApiDocsLink href={data.helpHref} dataE2E="statement-help">
+            {t.t(`HelpLink.importStatement`)}
+          </ApiDocsLink>
+        </p>
+      )}
       {missing && (
         <div data-e2e={missing.e2e}>
           <Notice

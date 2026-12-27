@@ -3,10 +3,12 @@ import type { StatementImportData } from "@ui/imports/statement-import.tsx"
 import type { Navigate } from "@ui/shell/progressive.tsx"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
+import { siteOrigin } from "../state/demo.ts"
 import { importsStore } from "../state/imports.ts"
 import { createStatementAiPort } from "../state/statement-ai.ts"
 import { callCommand, callQuery } from "../modules.ts"
 import { transactionsStore } from "../state/transactions.ts"
+import { HELP_SLUGS, helpHref } from "./help-href.ts"
 import { transactionCategories } from "./transaction-rows.ts"
 
 /**
@@ -45,6 +47,7 @@ export function useStatementImportData(
       return entry ? accountsStore.byId.value.get(entry.accountId)?.name ?? null : null
     },
     navigate,
+    helpHref: helpHref(siteOrigin.value, HELP_SLUGS.importStatement),
     ai: groupId && importId
       ? createStatementAiPort(
         groupId,

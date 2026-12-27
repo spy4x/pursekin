@@ -22,11 +22,13 @@ import { billingStore } from "../state/billing.ts"
 import { budgetMethodStore } from "../state/budget-method.ts"
 import { type BudgetMoved, budgetsStore } from "../state/budgets.ts"
 import { categoriesStore } from "../state/categories.ts"
+import { siteOrigin } from "../state/demo.ts"
 import { groupsStore } from "../state/groups.ts"
 import { toasts } from "../state/toasts.ts"
 import { categoryRow } from "./CategoriesView.tsx"
 import { announceInterruption } from "./budget-interruption.ts"
 import { offersMove, zonedMonth } from "./budgets-month.ts"
+import { HELP_SLUGS, helpHref } from "./help-href.ts"
 import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
 import type { BudgetsPageActions } from "./shortcuts.ts"
 
@@ -309,6 +311,7 @@ export function BudgetsView() {
       moveActions={movable ? moveActions : undefined}
       currentMethod={methodView?.method ?? null}
       canChangeMethod={canChangeMethod}
+      helpHref={helpHref(siteOrigin.value, HELP_SLUGS.budgets)}
       navigate={navigate}
     />
   )

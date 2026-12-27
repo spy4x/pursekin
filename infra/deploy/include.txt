@@ -12,6 +12,14 @@ infra/***
 docs/
 docs/token-api.md
 docs/pursekin/
+docs/pursekin/first-steps.md
+docs/pursekin/accounts.md
+docs/pursekin/import-statement.md
+docs/pursekin/transfers.md
+docs/pursekin/household-budgets.md
+docs/pursekin/share-household.md
+docs/pursekin/telegram-expenses.md
+docs/pursekin/export-and-leave.md
 docs/pursekin/self-host.md
 docs/pursekin/upgrade.md
 docs/pursekin/backups.md

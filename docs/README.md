@@ -179,6 +179,13 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   Privacy, age rating and review answers, and the iPhone and iPad screenshots.
 - [What we are building](pursekin/product.md): who Pursekin is for, the first version, the price,
   and the owner's decisions.
+- Using Pursekin, also on pursekin.com/docs, for people who use the app: [first
+  steps](pursekin/first-steps.md), [accounts and currencies](pursekin/accounts.md), [importing a
+  bank statement](pursekin/import-statement.md), [transfers](pursekin/transfers.md),
+  [budgets](pursekin/household-budgets.md), [sharing a household](pursekin/share-household.md),
+  [the Telegram bot](pursekin/telegram-expenses.md), and [exporting and
+  leaving](pursekin/export-and-leave.md). Their pictures come from
+  `apps/mpa/screenshots/help.ts`.
 - Self-hosting, also on pursekin.com/docs: [install](pursekin/self-host.md) Pursekin on your own
   server, [upgrade](pursekin/upgrade.md) it to a newer release, and [back it
   up](pursekin/backups.md) and rehearse a restore.
