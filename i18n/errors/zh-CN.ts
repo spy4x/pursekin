@@ -230,7 +230,7 @@ export default {
   "Reason.FILES_OFF": "此服务器未设置文件功能，无法上传或下载文件。",
   "Reason.TRACKING_OFF": "追踪链接需要先设置网站地址。",
   "Reason.UNKNOWN_PLAN": "这个套餐不存在。",
-  "Reason.UNKNOWN_PRODUCT": "这个商品不存在。",
+  "Reason.UNKNOWN_PRODUCT": "这个商品已停售。请刷新页面，查看可以购买的商品。",
   "Reason.UPLOADS_PENDING": "请等当前上传完成后再操作。",
   "Reason.UPLOAD_BUDGET": "你已达到每小时上传上限，请稍后再试。",
   "Reason.UPLOAD_NOT_FOUND": "这次上传已不存在。",

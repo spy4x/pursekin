@@ -273,7 +273,8 @@ export default {
     "Os arquivos não estão configurados neste servidor, então não dá para enviar nem baixar nada.",
   "Reason.TRACKING_OFF": "Links de rastreamento precisam do endereço do site.",
   "Reason.UNKNOWN_PLAN": "Este plano não existe.",
-  "Reason.UNKNOWN_PRODUCT": "Este produto não existe.",
+  "Reason.UNKNOWN_PRODUCT":
+    "Este produto não está mais à venda. Recarregue a página para ver o que você pode comprar.",
   "Reason.UPLOADS_PENDING": "Espere os envios em andamento terminarem.",
   "Reason.UPLOAD_BUDGET": "Você chegou ao limite de envios por hora. Tente de novo mais tarde.",
   "Reason.UPLOAD_NOT_FOUND": "Este envio não existe mais.",

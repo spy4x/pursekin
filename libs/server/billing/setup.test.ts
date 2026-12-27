@@ -47,6 +47,7 @@ describe("billing configuration", () => {
       promotionCodes: false,
       tax: false,
       referrals: false,
+      products: [],
     })
   })
 
@@ -355,6 +356,15 @@ describe("billing configuration", () => {
       expect(sold.purchase?.get("line_items[0][price]")).toBe("price_credits")
       expect(sold.purchase?.get("mode")).toBe("payment")
       expect(unset.purchase).toBeNull()
+    })
+
+    it("puts nothing on sale, even with a provider price or the development provider", () => {
+      const onSale = (env: Record<string, string>, appEnv: "dev" | "prod") =>
+        readBillingSetup(createEnvReader(env), appEnv, API).products
+      const stripe = { BILLING_PROVIDER: "stripe", ...STRIPE_KEYS }
+
+      expect(onSale({ ...stripe, STRIPE_PRICE_CREDITS: "price_credits" }, "prod")).toEqual([])
+      expect(onSale({ BILLING_PROVIDER: "fake" }, "dev")).toEqual([])
     })
 
     it("sells as merchant of record with BILLING_MANAGED_PAYMENTS=true, never with Stripe Tax", async () => {

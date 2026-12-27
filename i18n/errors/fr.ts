@@ -290,7 +290,8 @@ export default {
     "Les fichiers ne sont pas configurés sur ce serveur : impossible d’envoyer ou de télécharger quoi que ce soit.",
   "Reason.TRACKING_OFF": "Les liens de suivi nécessitent l’adresse du site web.",
   "Reason.UNKNOWN_PLAN": "Ce forfait n’existe pas.",
-  "Reason.UNKNOWN_PRODUCT": "Ce produit n’existe pas.",
+  "Reason.UNKNOWN_PRODUCT":
+    "Ce produit n’est plus en vente. Rechargez la page pour voir ce que vous pouvez acheter.",
   "Reason.UPLOADS_PENDING": "Attendez d’abord la fin des imports en cours.",
   "Reason.UPLOAD_BUDGET": "Vous avez atteint la limite d’imports par heure. Réessayez plus tard.",
   "Reason.UPLOAD_NOT_FOUND": "Cet import n’existe plus.",
