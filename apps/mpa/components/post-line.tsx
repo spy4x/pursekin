@@ -85,6 +85,16 @@ export const POST_LINES = {
     before: `Начинаете с нуля? Посмотрите,`,
     link: `как вести семейный бюджет в таблице`,
   },
+  "/de/alternatives/firefly-iii-vs-actual-budget-vs-sure": {
+    slug: `haushaltsbuch-selbst-hosten`,
+    before: `Was Strom und Server im Monat kosten, steht hier:`,
+    link: `Haushaltsbuch selbst hosten`,
+  },
+  "/de/features/self-hosting": {
+    slug: `haushaltsbuch-selbst-hosten`,
+    before: `Du überlegst noch? Hier steht,`,
+    link: `was es kostet, ein Haushaltsbuch selbst zu hosten`,
+  },
 } as const satisfies Readonly<Record<string, PostLine>>
 
 /**

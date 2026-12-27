@@ -29,6 +29,7 @@ const SELF_HOSTED = `best-self-hosted-budget-apps`
 const ENVELOPES = `envelope-vs-zero-based-budgeting`
 const FINANZGURU = `finanzguru-alternative-open-source`
 const FAMILY_BUDGET = `kak-vesti-semeynyy-byudzhet`
+const HAUSHALTSBUCH = `haushaltsbuch-selbst-hosten`
 
 /** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
 async function siteWith(slugs: string[], language = `en`) {
@@ -126,7 +127,7 @@ describe(`the lines that send a reader to a blog post`, () => {
   })
 
   it(`link a German post from the German pages only`, async () => {
-    const lines = await siteWith([FINANZGURU], `de`)
+    const lines = await siteWith([FINANZGURU, HAUSHALTSBUCH], `de`)
     const href = `/de/blog/${FINANZGURU}`
 
     expect(await lines(`/de/alternatives`)).toEqual([{
@@ -138,8 +139,18 @@ describe(`the lines that send a reader to a blog post`, () => {
       text: `Ihr nutzt heute Finanzguru? Hier stehen die Finanzguru-Alternativen im Vergleich.`,
       href,
     }])
+    const hosting = `/de/blog/${HAUSHALTSBUCH}`
+    expect(await lines(`/de/alternatives/firefly-iii-vs-actual-budget-vs-sure`)).toEqual([{
+      text: `Was Strom und Server im Monat kosten, steht hier: Haushaltsbuch selbst hosten.`,
+      href: hosting,
+    }])
+    expect(await lines(`/de/features/self-hosting`)).toEqual([{
+      text: `Du überlegst noch? Hier steht, was es kostet, ein Haushaltsbuch selbst zu hosten.`,
+      href: hosting,
+    }])
     expect(await lines(`/alternatives`)).toEqual([])
     expect(await lines(`/for/couples`)).toEqual([])
+    expect(await lines(`/features/self-hosting`)).toEqual([])
   })
 
   it(`link a Russian post from the Russian pages only`, async () => {
