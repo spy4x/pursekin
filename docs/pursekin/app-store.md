@@ -563,8 +563,8 @@ is used for tracking.
 | Surroundings, Body, Other Data Types         | No        |                                                    | None.                                                                                                                                                                                                                                                                            |
 
 Pursekin's cloud offers no statement reading with AI yet. When it does, DeepSeek receives a masked
-sample with every letter and digit replaced, only after a person sees it and sends it (`#ai`): it
-names no person and holds none of the household's data, so it adds no data type.
+sample with every letter and digit outside the header row replaced, only after a person sees it and
+sends it (`#ai`): it names no person and holds none of the household's data, so it adds no data type.
 
 ## Age rating
 
