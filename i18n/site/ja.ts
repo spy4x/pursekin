@@ -166,9 +166,9 @@ export default {
   "PricingHousehold.noServer": "サーバーの管理は不要",
   "PricingHousehold.action": "アカウントを作成",
   "PricingHousehold.payment":
-    "お支払いは新規登録時に、Stripe 経由のカード決済で。{days} 日間の返金保証付きです。",
+    "お支払いは新規登録時に、Stripe のグループ会社 Link を通じて行います。{days} 日間の返金保証付きです。",
   "PricingHousehold.currency":
-    "価格は米ドル、税込みです。表示されている金額どおりをお支払いいただきます。",
+    "価格は米ドル、税込みです。決済画面で、お使いの通貨での支払いを提示される場合があります。",
   "PricingSelfHost.name": "セルフホスト",
   "PricingSelfHost.description": "AGPL‑3.0、ご自身のサーバーで",
   "PricingSelfHost.price": "無料",
@@ -208,7 +208,7 @@ export default {
     "できます。世帯の「請求」タブから解約できます。プランはお支払い済みの期間の終わりまで有効です。",
   "PricingFaq.taxQuestion": "支払い通貨と税金はどうなりますか？",
   "PricingFaq.taxAnswer":
-    "お支払いは米ドルです。価格には付加価値税や売上税が含まれているため、決済時に加算されるものはありません。",
+    "価格は米ドル建てで、付加価値税や売上税を含みます。決済画面で、Link の為替レートによるお使いの通貨での支払いを提示される場合があります。",
   "FeatureTierSettled.eyebrow": "今できること",
   "FeatureTierSettled.title": "世帯のお金を載せる土台",
   "FeatureTierSettled.status":

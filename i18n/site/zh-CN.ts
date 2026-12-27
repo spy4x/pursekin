@@ -145,8 +145,8 @@ export default {
   "PricingHousehold.export": "随时把家庭数据导出为文件",
   "PricingHousehold.noServer": "不用自己维护服务器",
   "PricingHousehold.action": "注册账号",
-  "PricingHousehold.payment": "注册时通过 Stripe 刷卡付款。{days} 天内不满意可全额退款。",
-  "PricingHousehold.currency": "价格以美元计，含税：你实付的就是标示价格。",
+  "PricingHousehold.payment": "注册时通过 Stripe 旗下的 Link 付款。{days} 天内不满意可全额退款。",
+  "PricingHousehold.currency": "价格以美元计，含税。结账时可能会提供以你的本地货币付款的选项。",
   "PricingSelfHost.name": "自托管",
   "PricingSelfHost.description": "AGPL‑3.0，运行在你自己的服务器上",
   "PricingSelfHost.price": "免费",
@@ -182,7 +182,8 @@ export default {
   "PricingFaq.cancelQuestion": "可以随时取消吗？",
   "PricingFaq.cancelAnswer": "可以，在家庭的“账单”页取消。套餐会一直有效到已付费周期结束。",
   "PricingFaq.taxQuestion": "用什么货币付款？税费怎么算？",
-  "PricingFaq.taxAnswer": "以美元付款。价格已包含增值税或销售税，结账时不会另外加收。",
+  "PricingFaq.taxAnswer":
+    "价格以美元计，已包含增值税或销售税。结账时可能会提供按 Link 汇率以你的本地货币付款的选项。",
   "FeatureTierSettled.eyebrow": "现在可用",
   "FeatureTierSettled.title": "家庭财务的地基",
   "FeatureTierSettled.status":

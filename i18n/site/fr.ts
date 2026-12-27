@@ -171,9 +171,9 @@ export default {
   "PricingHousehold.noServer": "Aucun serveur à entretenir",
   "PricingHousehold.action": "Créer un compte",
   "PricingHousehold.payment":
-    "Vous payez à l’inscription, par carte via Stripe. Satisfait ou remboursé pendant {days} jours.",
+    "Vous payez à l’inscription, via Link, une société de Stripe. Satisfait ou remboursé pendant {days} jours.",
   "PricingHousehold.currency":
-    "Prix en dollars américains, taxes comprises : vous payez exactement le prix affiché.",
+    "Prix en dollars américains, taxes comprises. Au paiement, on peut vous proposer de payer dans votre devise.",
   "PricingSelfHost.name": "Auto-hébergé",
   "PricingSelfHost.description": "AGPL‑3.0, sur votre propre serveur",
   "PricingSelfHost.price": "Gratuit",
@@ -213,7 +213,7 @@ export default {
     "Oui, dans l’onglet « Facturation » de votre foyer. Le forfait reste actif jusqu’à la fin de la période payée.",
   "PricingFaq.taxQuestion": "Dans quelle devise je paie, et qu’en est-il des taxes ?",
   "PricingFaq.taxAnswer":
-    "Vous payez en dollars américains. Le prix comprend la TVA ou la taxe sur les ventes : rien ne s’ajoute au paiement.",
+    "Le prix est en dollars américains et comprend la TVA ou la taxe sur les ventes. Au paiement, on peut vous proposer de le régler dans votre devise, au taux de change de Link.",
   "FeatureTierSettled.eyebrow": "Fonctionne aujourd’hui",
   "FeatureTierSettled.title": "Le socle sur lequel reposera l’argent de votre foyer",
   "FeatureTierSettled.status":

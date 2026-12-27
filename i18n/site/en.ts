@@ -160,9 +160,9 @@ export default {
   "PricingHousehold.noServer": "No server to look after",
   "PricingHousehold.action": "Create an account",
   "PricingHousehold.payment":
-    "You pay when you sign up, by card through Stripe. {days}-day money-back guarantee.",
+    "You pay when you sign up, through Link, a Stripe company. {days}-day money-back guarantee.",
   "PricingHousehold.currency":
-    "Prices in US dollars, tax included: you pay exactly the price shown.",
+    "Prices in US dollars, tax included. Checkout may offer to charge you in your own currency.",
   "PricingSelfHost.name": "Self-host",
   "PricingSelfHost.description": "AGPL‑3.0, on your own server",
   "PricingSelfHost.price": "Free",
@@ -202,7 +202,7 @@ export default {
     "Yes, in your household's Billing settings. The plan runs until the end of the period you paid for.",
   "PricingFaq.taxQuestion": "Which currency do I pay in, and what about tax?",
   "PricingFaq.taxAnswer":
-    "You pay in US dollars. The price includes any VAT or sales tax, so nothing is added at checkout.",
+    "The price is in US dollars and includes any VAT or sales tax. Checkout may offer to charge it in your own currency, at Link's exchange rate.",
   "FeatureTierSettled.eyebrow": "Works today",
   "FeatureTierSettled.title": "The ground your household's money will sit on",
   "FeatureTierSettled.status":

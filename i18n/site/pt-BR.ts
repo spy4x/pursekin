@@ -168,9 +168,9 @@ export default {
   "PricingHousehold.noServer": "Nenhum servidor para manter",
   "PricingHousehold.action": "Criar conta",
   "PricingHousehold.payment":
-    "Você paga ao criar a conta, com cartão pelo Stripe. Garantia de reembolso de {days} dias.",
+    "Você paga ao criar a conta, pelo Link, uma empresa da Stripe. Garantia de reembolso de {days} dias.",
   "PricingHousehold.currency":
-    "Preços em dólares americanos, com impostos incluídos: você paga exatamente o preço mostrado.",
+    "Preços em dólares americanos, com impostos incluídos. No pagamento, pode aparecer a opção de cobrar na sua moeda.",
   "PricingSelfHost.name": "Auto-hospedado",
   "PricingSelfHost.description": "AGPL‑3.0, no seu próprio servidor",
   "PricingSelfHost.price": "Grátis",
@@ -210,7 +210,7 @@ export default {
     "Sim, na aba “Cobrança” da sua família. O plano continua até o fim do período que você pagou.",
   "PricingFaq.taxQuestion": "Em que moeda eu pago, e como ficam os impostos?",
   "PricingFaq.taxAnswer":
-    "Você paga em dólares americanos. O preço já inclui o imposto sobre valor agregado ou sobre vendas, então nada é somado no pagamento.",
+    "O preço é em dólares americanos e já inclui o imposto sobre valor agregado ou sobre vendas. No pagamento, pode aparecer a opção de cobrá-lo na sua moeda, pela taxa de câmbio do Link.",
   "FeatureTierSettled.eyebrow": "Funciona hoje",
   "FeatureTierSettled.title": "A base onde vai ficar o dinheiro da sua família",
   "FeatureTierSettled.status":

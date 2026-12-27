@@ -171,9 +171,9 @@ export default {
   "PricingHousehold.noServer": "Kein Server, um den du dich kümmern musst",
   "PricingHousehold.action": "Benutzerkonto erstellen",
   "PricingHousehold.payment":
-    "Du zahlst bei der Registrierung, per Karte über Stripe. {days} Tage Geld-zurück-Garantie.",
+    "Du zahlst bei der Registrierung, über Link, ein Unternehmen von Stripe. {days} Tage Geld-zurück-Garantie.",
   "PricingHousehold.currency":
-    "Preise in US-Dollar, inklusive Steuern: Du zahlst genau den angezeigten Preis.",
+    "Preise in US-Dollar, inklusive Steuern. An der Kasse wird dir eventuell angeboten, in deiner eigenen Währung zu zahlen.",
   "PricingSelfHost.name": "Selbst hosten",
   "PricingSelfHost.description": "AGPL‑3.0, auf deinem eigenen Server",
   "PricingSelfHost.price": "Kostenlos",
@@ -214,7 +214,7 @@ export default {
     "Ja, im Tab „Abrechnung“ deines Haushalts. Der Tarif läuft bis zum Ende des bezahlten Zeitraums.",
   "PricingFaq.taxQuestion": "In welcher Währung zahle ich, und wie ist es mit Steuern?",
   "PricingFaq.taxAnswer":
-    "Du zahlst in US-Dollar. Mehrwertsteuer oder Sales Tax sind im Preis enthalten, beim Bezahlen kommt also nichts hinzu.",
+    "Der Preis gilt in US-Dollar und enthält Mehrwertsteuer oder Sales Tax. An der Kasse wird dir eventuell angeboten, ihn in deiner eigenen Währung zum Wechselkurs von Link zu zahlen.",
   "FeatureTierSettled.eyebrow": "Funktioniert heute",
   "FeatureTierSettled.title": "Das Fundament für das Geld deines Haushalts",
   "FeatureTierSettled.status":

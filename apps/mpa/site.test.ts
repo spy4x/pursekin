@@ -980,12 +980,15 @@ describe("the public website", () => {
     expect(robots).toContain(`# Changelog feed: ${site}/changelog.xml`)
   })
 
-  it("says on the pricing page that the price includes tax, so nothing is added at checkout", async () => {
+  it("says on the pricing page that tax is included and checkout may offer your currency", async () => {
     const { html } = await page("/pricing")
 
-    expect(html).toContain(`tax included: you pay exactly the price shown`)
-    expect(html).toContain(`The price includes any VAT or sales tax`)
-    expect(html).not.toContain(`added at checkout, and you see`)
+    expect(html).toContain(`Prices in US dollars, tax included.`)
+    expect(html).toContain(`includes any VAT or sales tax`)
+    expect(html).toContain(`Checkout may offer to charge you in your own currency.`)
+    expect(html).toContain(`Checkout may offer to charge it in your own currency`)
+    expect(html).not.toContain(`you pay exactly`)
+    expect(html).not.toContain(`added at checkout`)
   })
 
   it("links the docs and the changelog from every page's footer", async () => {
@@ -1398,6 +1401,14 @@ describe("the public website", () => {
     expect(html).toContain(`27 December 2026`)
     expect(html).toContain(`sold through Link, Stripe&#39;s merchant of record service`)
     expect(html).toContain(`LINK.COM*`)
+    expect(html).toContain(`Checkout may offer to charge it in your own currency`)
+    expect(html).toContain(`at its own exchange rate, which includes a markup`)
+    expect(html).toContain(`href="https://link.com/terms"`)
+    expect(html).toContain(`your agreement for using Pursekin itself is with NeatSoft`)
+    expect(html).toContain(
+      `Link, which sells the subscription, may also refund a payment within 60 days`,
+    )
+    expect(html).not.toContain(`you pay exactly`)
     expect(html).toContain(`$40 today, then $40 every year until you cancel.`)
     expect(html).toContain(`$4 today, then $4 every month until you cancel.`)
     expect(html).toContain(`If you are a consumer in Germany`)

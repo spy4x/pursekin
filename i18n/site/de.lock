@@ -1011,7 +1011,7 @@ PricingFaq.selfAnswer	a5b91c6926d5759b
 PricingFaq.selfQuestion	e4622f2c8c9d70f0
 PricingFaq.stopAnswer	2065bdc2bf67c4e3
 PricingFaq.stopQuestion	db78fefc4937af8d
-PricingFaq.taxAnswer	79771d73e5315055
+PricingFaq.taxAnswer	e4fd362201f7e37f
 PricingFaq.taxQuestion	b19d529dea13010c
 PricingFaq.title	8e60889316ca7835
 PricingFaq.trialAnswer	28ddc800eff21a52
@@ -1020,14 +1020,14 @@ PricingHero.eyebrow	dfe95783edfef791
 PricingHero.lead	a93bccef25cdfd93
 PricingHero.title	ca3d5b6c1ab9e281
 PricingHousehold.action	86033f75a4c0876a
-PricingHousehold.currency	fa89a67527e81b5f
+PricingHousehold.currency	83510c44ac6606d2
 PricingHousehold.description	a71f50e2d42b6b3a
 PricingHousehold.devices	a74d22425a80ffb2
 PricingHousehold.export	7c51b549f152f22d
 PricingHousehold.members	a03d8d2aff126c4b
 PricingHousehold.noServer	03add43117f97879
 PricingHousehold.partner	4e0949de4ce389ad
-PricingHousehold.payment	95879da952c2c8c8
+PricingHousehold.payment	2299c7b7a195e977
 PricingHousehold.price	3862e2292997723a
 PricingHousehold.yearly	392fa725dac37e8b
 PricingPromise.keepText	40de0eb2a51cff0a

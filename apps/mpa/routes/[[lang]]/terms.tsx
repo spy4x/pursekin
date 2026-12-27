@@ -89,8 +89,10 @@ export default define.page(function Terms({ state }) {
       <h2 id="price">Price and payment</h2>
       <p>
         Pursekin's cloud costs $4 a month or $40 a year, in US dollars, per household of up to 6
-        members. Inviting a member never costs more. The price includes any VAT or sales tax:
-        nothing is added at checkout, so you pay exactly $4 or $40.
+        members. Inviting a member never costs more. The price includes any VAT or sales tax.
+        Checkout may offer to charge it in your own currency; Link then converts it at its own
+        exchange rate, which includes a markup, so the amount can differ from one renewal to the
+        next.
       </p>
       <p>
         You pay from sign-up. There is no free trial: the public demo shows Pursekin with sample
@@ -100,8 +102,9 @@ export default define.page(function Terms({ state }) {
       <p>
         The subscription is sold through Link, Stripe's merchant of record service: Link takes the
         payment, sends the receipt and, in the countries it covers, collects and files the tax. Your
-        card statement shows LINK.COM* followed by the product's name, and your contract for
-        Pursekin itself stays with NeatSoft.
+        card statement shows a line starting with LINK.COM*. The purchase is also subject to{" "}
+        <a href="https://link.com/terms">Link's terms</a>, and your agreement for using Pursekin
+        itself is with NeatSoft, on this page.
       </p>
       <p>
         If the price changes, I e-mail you at least 30 days before, and the new price applies from
@@ -137,6 +140,10 @@ export default define.page(function Terms({ state }) {
         within 14 days of the charge and I refund it in full and cancel the plan. If you have used
         it since the renewal, which means you opened the app or wrote to the Pursekin bot on
         Telegram, ask within 5 days of the charge and I still refund it in full.
+      </p>
+      <p>
+        Link, which sells the subscription, may also refund a payment within 60 days of it, in some
+        cases and by its own rules.
       </p>
       <p>
         Your rights under the consumer law of the country you live in come on top of these, and
@@ -211,9 +218,9 @@ export default define.page(function Terms({ state }) {
       <h2 id="changes">Changes and questions</h2>
       <ul>
         <li>
-          27 December 2026: the price includes any VAT or sales tax, the subscription is sold
-          through Stripe's Link, and "When you stop paying" now lists what a household can and
-          cannot do.
+          27 December 2026: the price includes any VAT or sales tax and checkout may offer your
+          currency, the subscription is sold through Stripe's Link, which may also refund a payment,
+          and "When you stop paying" now lists what a household can and cannot do.
         </li>
         <li>6 November 2026: the first version, for Pursekin's cloud.</li>
       </ul>

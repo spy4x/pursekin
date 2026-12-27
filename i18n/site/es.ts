@@ -168,9 +168,9 @@ export default {
   "PricingHousehold.noServer": "Sin servidores que mantener",
   "PricingHousehold.action": "Crear una cuenta",
   "PricingHousehold.payment":
-    "Pagas al registrarte, con tarjeta a través de Stripe. Garantía de reembolso de {days} días.",
+    "Pagas al registrarte, a través de Link, una empresa de Stripe. Garantía de reembolso de {days} días.",
   "PricingHousehold.currency":
-    "Precios en dólares estadounidenses, impuestos incluidos: pagas exactamente el precio que ves.",
+    "Precios en dólares estadounidenses, impuestos incluidos. Al pagar, puede que te ofrezcan cobrarte en tu moneda.",
   "PricingSelfHost.name": "Autoalojado",
   "PricingSelfHost.description": "AGPL‑3.0, en tu propio servidor",
   "PricingSelfHost.price": "Gratis",
@@ -210,7 +210,7 @@ export default {
     "Sí, en la pestaña «Facturación» de tu hogar. El plan sigue activo hasta el final del periodo que pagaste.",
   "PricingFaq.taxQuestion": "¿En qué moneda pago y qué pasa con los impuestos?",
   "PricingFaq.taxAnswer":
-    "Pagas en dólares estadounidenses. El precio ya incluye el IVA o el impuesto sobre las ventas, así que al pagar no se añade nada.",
+    "El precio es en dólares estadounidenses e incluye el IVA o el impuesto sobre las ventas. Al pagar, puede que te ofrezcan cobrarlo en tu moneda, al tipo de cambio de Link.",
   "FeatureTierSettled.eyebrow": "Funciona hoy",
   "FeatureTierSettled.title": "La base donde vivirá el dinero de tu hogar",
   "FeatureTierSettled.status":

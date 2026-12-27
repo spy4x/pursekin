@@ -160,8 +160,9 @@ export default {
   "PricingHousehold.noServer": "لا خادم عليك الاعتناء به",
   "PricingHousehold.action": "أنشئ حسابًا",
   "PricingHousehold.payment":
-    "تدفع عند إنشاء الحساب، بالبطاقة عبر Stripe. ضمان استرداد المبلغ خلال {days} يومًا.",
-  "PricingHousehold.currency": "الأسعار بالدولار الأمريكي وتشمل الضريبة: تدفع السعر المعروض تمامًا.",
+    "تدفع عند إنشاء الحساب عبر Link، وهي شركة تابعة لـ Stripe. ضمان استرداد المبلغ خلال {days} يومًا.",
+  "PricingHousehold.currency":
+    "الأسعار بالدولار الأمريكي وتشمل الضريبة. قد تعرض عليك صفحة الدفع أن تدفع بعملتك.",
   "PricingSelfHost.name": "استضافة ذاتية",
   "PricingSelfHost.description": "AGPL‑3.0، على خادمك الخاص",
   "PricingSelfHost.price": "مجانًا",
@@ -201,7 +202,7 @@ export default {
     "نعم، من تبويب «الفوترة» في أسرتك. تبقى الخطة سارية حتى نهاية الفترة التي دفعت ثمنها.",
   "PricingFaq.taxQuestion": "بأي عملة أدفع، وماذا عن الضرائب؟",
   "PricingFaq.taxAnswer":
-    "تدفع بالدولار الأمريكي. السعر يشمل ضريبة القيمة المضافة أو ضريبة المبيعات، فلا يُضاف شيء عند الدفع.",
+    "السعر بالدولار الأمريكي ويشمل ضريبة القيمة المضافة أو ضريبة المبيعات. قد تعرض عليك صفحة الدفع أن تدفعه بعملتك بسعر صرف Link.",
   "FeatureTierSettled.eyebrow": "يعمل اليوم",
   "FeatureTierSettled.title": "الأساس الذي ستقوم عليه أموال أسرتك",
   "FeatureTierSettled.status":
