@@ -16,8 +16,8 @@ import {
 } from "@spy4x/realtime/outbox"
 import { createIndexedDbOutboxStore } from "@spy4x/realtime/outbox-indexeddb"
 import type { PurchaseRepeat } from "@spy4x/bank-statements/purchase"
-import { type ErrorAnswer, fieldMessage, known, type Message } from "@ui/message.ts"
-import type { TransactionEditorValue } from "@ui/transaction-editor-screen.tsx"
+import { type ErrorAnswer, fieldMessage, known, type Message } from "@ui/shell/message.ts"
+import type { TransactionEditorValue } from "@ui/transactions/transaction-editor-screen.tsx"
 import {
   ApiFailure,
   type Connection,

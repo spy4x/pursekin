@@ -2,8 +2,8 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -216,7 +216,7 @@ export function assertCanReadGoals(role: GroupRole | null): void {
 /** Throws unless `role` may create, change or delete the household's goals: editor or above. */
 export function assertCanWriteGoals(role: GroupRole | null): void {
   assertCanReadGoals(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new GoalError("ROLE_INSUFFICIENT", "Only an editor can change goals")
   }
 }

@@ -59,7 +59,7 @@ export default {
   "SubscribeForm.sending": "Sending…",
   "SubscribeForm.submit": "Get notified",
   "SubscribeForm.botCheckHandoff":
-    "One more step: once the bot check below passes, press “Get notified” again.",
+    "One more step: once the bot check below passes, this page sends your sign-up by itself. If nothing happens, press “Get notified”.",
   "SubscribeForm.botCheckRefused": "Confirm you are a person, then try again.",
   "SubscribeForm.botCheckNoScript":
     "The bot check needs JavaScript. Turn it on in your browser to subscribe.",
@@ -99,6 +99,8 @@ export default {
   "NewsletterPage.promiseUnsubscribe": "Every email has a link that unsubscribes you in one click.",
   "NewsletterPage.promisePrivate": "Your email is used for this newsletter and nothing else.",
   "NewsletterOff.title": "The {site} newsletter",
+  "NewsletterOff.signupUnavailable":
+    "Signup is temporarily unavailable. Please try again in a minute.",
   "NewsletterOff.noticeTitle": "The newsletter is off",
   "NewsletterOff.notice":
     "This site isn't taking subscriptions right now and isn't sending the newsletter. Confirm and unsubscribe links will work again once it's back on.",
@@ -367,6 +369,9 @@ export default {
     "A short email when a new post is out or something ships. Confirm once by email, unsubscribe in one click.",
   "Blog.readNext": "Read next",
   "Blog.morePosts": "More posts",
+  "Blog.comments": "Comments",
+  "Blog.commentByNobody": "A reader",
+  "Blog.writeComment": "Write a comment",
   "Blog.breadcrumb": "Breadcrumb",
   "PostFigure.noScript": "Shown with the post's numbers. Turn on JavaScript to try your own.",
   "PostFigure.rssLink": "Try it on the website: {link}",

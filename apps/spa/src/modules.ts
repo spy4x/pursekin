@@ -1,4 +1,5 @@
 import { effect, type ReadonlySignal, untracked } from "@preact/signals"
+import { isGuest } from "@domain/identity"
 import { ConnectionLostError, type GapReport } from "@spy4x/realtime"
 import { type CallPort, type RetryOptions, sendCommand, sendQuery } from "@spy4x/realtime/calls"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
@@ -41,11 +42,11 @@ import { conflictsToReview, OfflineStatus as OfflineStatusLine } from "./offline
 import { benchmarkLocalData as benchmarkOverLayer } from "./offline/benchmark.ts"
 import { type QueueDatabases, refusedMessage, sendQueueOnce } from "./offline/send-once.ts"
 import type { UnsentView, UnsentWait } from "./offline/unsent.ts"
-import { watchUnsentSession } from "./offline/watch-unsent.ts"
+import { checkGuestWrites, watchUnsentSession } from "./offline/watch-unsent.ts"
 import { clearBrowserStorage } from "./browser-storage.ts"
 import type { RuntimeConfig } from "./runtime-config.ts"
 import { canCallAs, createAppCallPort } from "./state/realtime-call.ts"
-import type { SessionState, SessionUser } from "./state/session.ts"
+import { type SessionState, sessionState, type SessionUser } from "./state/session.ts"
 import type { NoteItem } from "./state/notes.ts"
 import type { TagItem } from "./state/tags.ts"
 import type { TransactionItem } from "./state/transactions.ts"
@@ -79,6 +80,9 @@ const switches: ModuleSwitches = { realtime: true, offline: true }
  */
 let notes = true
 
+/** Referral routes are opt-in, unlike notes and files. */
+export let referralsOn = false
+
 /**
  * Whether the server keeps files (`SPA_FILES`, which compose sets from the API's `FILES`). Off, the
  * app draws no control that uploads a file or asks for a data export, since each would only fail.
@@ -93,11 +97,15 @@ let offlineWindow = 0
  * switch is off only when the configuration says so (`runtime-config.ts` reads the file's text).
  */
 export function configureModules(
-  config: Pick<RuntimeConfig, "realtime" | "offline" | "notes" | "files" | "offlineWindow">,
+  config: Pick<
+    RuntimeConfig,
+    "realtime" | "offline" | "notes" | "files" | "offlineWindow" | "referrals"
+  >,
 ): void {
   switches.realtime = config.realtime !== false
   switches.offline = config.offline !== false
   notes = config.notes !== false
+  referralsOn = config.referrals === true
   files = config.files !== false
   offlineWindow = config.offlineWindow ?? 0
 }
@@ -519,6 +527,28 @@ export function watchUnsentChanges(): Promise<UnsentWait | null> {
 }
 
 /**
+ * Only `empty` permits moving a guest's groups. Inspecting starts no send and holds no
+ * subscription, so cancelling needs no cleanup. Pass the original guest id again on confirmation.
+ */
+export async function checkGuestQueue(guestId: number, action: `inspect` | `send`) {
+  const opened = session
+  if (opened?.userId !== guestId) return `blocked` as const
+  const { storage, databases, queueReadDeadlineMs } = opened.options
+  return await checkGuestWrites({
+    userId: guestId,
+    storage,
+    databases,
+    deadlineMs: queueReadDeadlineMs ?? QUEUE_READ_DEADLINE_MS,
+    forgetting: deviceMemory.whenForgettingSettled(),
+    online: network.online,
+    canSend: () => canCallAs(guestId),
+    isCurrent: () =>
+      session === opened && sessionState.value.user?.id === guestId &&
+      isGuest(sessionState.value.user) && !sessionState.value.isMfaRequired,
+  }, action)
+}
+
+/**
  * "Review changes" in the sign-out dialog: the conflict chooser of `groupId` takes focus the next
  * time its notes page, or its tags page with the notes off, shows it, so a keyboard or
  * screen-reader user lands on what they came to resolve.
@@ -643,7 +673,7 @@ export async function deviceEntries(
       )
     ),
     notes
-      ? read(async () => await layer.tags.overlay(await layer.tagsCache.readTags(groupId), groupId))
+      ? read(async () => await layer.tags.overlay(await layer.tagsCache.read(groupId), groupId))
       : [],
   ])
   return { transactions, tags }

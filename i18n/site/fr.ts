@@ -61,7 +61,7 @@ export default {
   "SubscribeForm.sending": "Envoi…",
   "SubscribeForm.submit": "Me prévenir",
   "SubscribeForm.botCheckHandoff":
-    "Encore une étape. Une fois la vérification ci-dessous réussie, appuyez de nouveau sur le bouton « Me prévenir ».",
+    "Encore une étape. Une fois la vérification ci-dessous réussie, cette page envoie votre inscription automatiquement. Si rien ne se passe, appuyez sur le bouton « Me prévenir ».",
   "SubscribeForm.botCheckRefused": "Confirmez que vous êtes une personne, puis réessayez.",
   "SubscribeForm.botCheckNoScript":
     "La vérification anti-robot a besoin de JavaScript. Activez-le dans votre navigateur pour vous abonner.",
@@ -107,6 +107,8 @@ export default {
   "NewsletterPage.promisePrivate":
     "Votre adresse e-mail sert à cette newsletter et à rien d’autre.",
   "NewsletterOff.title": "La newsletter de {site}",
+  "NewsletterOff.signupUnavailable":
+    "L’inscription est temporairement indisponible. Veuillez réessayer dans une minute.",
   "NewsletterOff.noticeTitle": "La newsletter est désactivée",
   "NewsletterOff.notice":
     "Ce site ne prend pas d’abonnements pour le moment et n’envoie pas la newsletter. Les liens de confirmation et de désabonnement fonctionneront à nouveau dès sa réactivation.",
@@ -373,6 +375,9 @@ export default {
     "Un e-mail court quand un nouvel article sort ou qu’une nouveauté est livrée. Une confirmation par e-mail, un désabonnement en un clic.",
   "Blog.readNext": "À lire ensuite",
   "Blog.morePosts": "Plus d’articles",
+  "Blog.comments": "Commentaires",
+  "Blog.commentByNobody": "Un lecteur",
+  "Blog.writeComment": "Écrire un commentaire",
   "Blog.breadcrumb": "Fil d’Ariane",
   "PostFigure.noScript":
     "Affiché avec les chiffres de l’article. Activez JavaScript pour essayer les vôtres.",

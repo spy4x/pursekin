@@ -62,7 +62,7 @@ export default {
   "SubscribeForm.sending": "Enviando…",
   "SubscribeForm.submit": "Avísame",
   "SubscribeForm.botCheckHandoff":
-    "Un paso más: cuando la verificación de abajo se complete, vuelve a pulsar «Avísame».",
+    "Un paso más: cuando la verificación de abajo se complete, esta página enviará tu suscripción automáticamente. Si no ocurre nada, pulsa «Avísame».",
   "SubscribeForm.botCheckRefused": "Confirma que eres una persona y vuelve a intentarlo.",
   "SubscribeForm.botCheckNoScript":
     "La verificación anti-bots necesita JavaScript. Actívalo en tu navegador para suscribirte.",
@@ -105,6 +105,8 @@ export default {
   "NewsletterPage.promisePrivate":
     "Tu correo electrónico se usa para este boletín y para nada más.",
   "NewsletterOff.title": "El boletín de {site}",
+  "NewsletterOff.signupUnavailable":
+    "La suscripción no está disponible temporalmente. Vuelve a intentarlo en un minuto.",
   "NewsletterOff.noticeTitle": "El boletín está desactivado",
   "NewsletterOff.notice":
     "Este sitio no acepta suscripciones por ahora ni envía el boletín. Los enlaces para confirmar y darse de baja volverán a funcionar cuando se reactive.",
@@ -371,6 +373,9 @@ export default {
     "Un correo breve cuando sale una entrada nueva o algo se lanza. Confirmas una vez por correo y te das de baja con un clic.",
   "Blog.readNext": "Sigue leyendo",
   "Blog.morePosts": "Más entradas",
+  "Blog.comments": "Comentarios",
+  "Blog.commentByNobody": "Un lector",
+  "Blog.writeComment": "Escribir un comentario",
   "Blog.breadcrumb": "Ruta de navegación",
   "PostFigure.noScript":
     "Se muestra con las cifras de la entrada. Activa JavaScript para probar las tuyas.",

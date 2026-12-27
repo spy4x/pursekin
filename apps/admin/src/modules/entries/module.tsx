@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconList } from "@spy4x/preact-icons"
-import { ADMIN_ENTRIES_PATH, AdminEntriesScreen } from "@ui/admin-entries-screen.tsx"
+import { ADMIN_ENTRIES_PATH, AdminEntriesScreen } from "@ui/admin/entries-screen.tsx"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { createEntriesState, type EntriesModuleState } from "./state.ts"
 

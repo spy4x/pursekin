@@ -445,6 +445,8 @@ export async function buildFinanceApp(
   })
   const route = createTokenApiRoute({
     authenticate: (_c, presented) => Promise.resolve(TOKENS.get(presented ?? ``) ?? null),
+    authenticateGrant: () => Promise.resolve(null),
+    resourceMetadataUrl: `https://app.example.com/.well-known/oauth-protected-resource/api/v1/mcp`,
     commandBus: commands,
     queryBus: queries,
     limitByIp: limits.failuresByIp,

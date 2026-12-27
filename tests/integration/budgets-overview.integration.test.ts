@@ -22,7 +22,7 @@ import { team, withSchema } from "./group-team.ts"
  * The overview's budgets widget against a real Postgres built from schema.sql: its figures are
  * `budget.month`'s for the month the range ends in, never past the household's current month in
  * the zone stored for it, and a stranger reads nothing. The drawing is in
- * `libs/ui/budget-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in
+ * `libs/ui/budgets/budget-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in
  * docs/handoff.md); it fails when they are missing rather than skipping.
  */
 

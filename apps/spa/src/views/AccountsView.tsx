@@ -1,10 +1,10 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
-import { canMutateNotes } from "@domain/groups"
-import { AccountsScreen } from "@ui/accounts-screen.tsx"
-import type { AccountRow } from "@ui/account-parts.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { canWrite } from "@domain/groups"
+import { AccountsScreen } from "@ui/accounts/accounts-screen.tsx"
+import type { AccountRow } from "@ui/accounts/account-parts.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { type AccountItem, accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { householdTotalStore } from "../state/household-total.ts"
@@ -49,14 +49,14 @@ export function AccountsView() {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const total = householdTotalStore.total.value
   const [valueFor, setValueFor] = useState<string | null>(null)
   useEffect(() => network.watch(), [])
   return (
     <>
       <AccountsScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         accounts={store.accounts.value.map(accountRow)}
         deleted={store.deleted.value?.map(accountRow) ?? null}
         total={total === null && householdTotalStore.failed.value ? undefined : total}
@@ -67,13 +67,13 @@ export function AccountsView() {
         listError={store.listError.value}
         listPlan={store.listPlan.value}
         pendingId={store.pendingId.value}
-        actions={canWrite
+        actions={writable
           ? { ...accountActions(t, store, toasts), onUpdateValue: setValueFor }
           : undefined}
         offline={!network.online.value}
         navigate={navigate}
       />
-      {canWrite && <AccountValueView accountId={valueFor} onClose={() => setValueFor(null)} />}
+      {writable && <AccountValueView accountId={valueFor} onClose={() => setValueFor(null)} />}
     </>
   )
 }

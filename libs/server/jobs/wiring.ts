@@ -82,7 +82,8 @@ export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
  * `fetcher` is how `blog.publish` asks the website whether a post is live; tests pass a fake.
  * With `shareResults`, the hourly `blog.share-results` job reads each posted copy's numbers;
  * without it, that job reads nothing. With `notes` off (`NOTES=false`), a data export holds no
- * notes, attachments or tags, and a new account gets no welcome note.
+ * notes, attachments or tags, and a new account gets no welcome note. With `referrals` off, no
+ * referral is rewarded.
  * `rates` is where the exchange rate jobs fetch from; without it they fetch nothing.
  *
  * `lane` limits the rows this processor claims to one of {@link OUTBOX_LANES}, so the worker runs
@@ -118,6 +119,8 @@ export function createOutboxProcessor(
   log: Logger = createLogger({ fields: { service: `worker` } }),
   aiProvider: JobDeps["aiProvider"] = null,
   budgets: JobDeps["budgets"] = null,
+  videoSenders: JobDeps["videoSenders"] = undefined,
+  referrals: JobDeps["referrals"] = false,
 ): OutboxProcessor {
   const notifier = new GroupChangeNotifier(sql)
   const deps: JobDeps = {
@@ -141,6 +144,8 @@ export function createOutboxProcessor(
     notes,
     aiProvider,
     budgets,
+    videoSenders,
+    referrals,
     fetch: fetcher,
     rates,
   }

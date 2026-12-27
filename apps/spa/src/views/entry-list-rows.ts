@@ -1,4 +1,4 @@
-import type { ListRow } from "@ui/transaction-parts.tsx"
+import type { ListRow } from "@ui/transactions/transaction-parts.tsx"
 import type { CategoryItem } from "../state/categories.ts"
 import type { AccountItem } from "../state/accounts.ts"
 import { byDate, byDeletedAt } from "../state/transaction-order.ts"

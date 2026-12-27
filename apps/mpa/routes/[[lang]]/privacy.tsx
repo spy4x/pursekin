@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="27 December 2026"
+      updated={PRIVACY_HEAD.updated}
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -124,6 +124,15 @@ export default define.page(function Privacy({ state }) {
           API tokens, if you create any: the name, the household, what the token may do, when it
           expires and when it was last used. The token itself is kept only as a keyed hash.
         </li>
+        <li>
+          Apps you approve, such as an AI assistant: the app's name and address, the household, what
+          it may do, when access ends and when it was last used.
+        </li>
+        <li>
+          Credentials you create for an app: the name you give them, the app's redirect address, the
+          Client ID and when you created them. The Client secret is kept only as a hash. They are
+          kept until you delete them or your account.
+        </li>
         <li>Your name and profile picture, if you add them.</li>
         <li>
           A record of each sign-in, with the time, your IP address and your browser's user agent,
@@ -142,6 +151,17 @@ export default define.page(function Privacy({ state }) {
         <li>
           Your weekly digest setting, only if you turn it on: the weekday, the hour and your time
           zone. It is kept until you turn it off or delete your account.
+        </li>
+        <li>
+          Feedback you send from the app: the message, the rating if you give one, and the page you
+          sent it from, stored with your account. Ticking "You may quote me on the website" is
+          optional. If you do, Pursekin also keeps the name you want shown, if any, and whether your
+          profile picture may appear. Even then, nothing you send is shown publicly unless I approve
+          it first.
+        </li>
+        <li>
+          Comments you write under a blog post. An operator reads each one before it appears; once
+          approved, it is public with your name.
         </li>
       </ul>
       <h3 class={GROUP}>Your household</h3>
@@ -251,6 +271,12 @@ export default define.page(function Privacy({ state }) {
         recorded. The small image previews in the file list are not recorded. Nobody at NeatSoft
         looks at a household's accounts or transactions, except when the household asks for help
         with a problem, or when the law requires it.
+      </p>
+      <p>
+        An app you approve can read what its access allows in the household you chose, and what it
+        reads goes to the company behind it, which handles it under its own terms. Nothing is sent
+        before you approve. Revoking access stops new reading; it does not delete what that company
+        already has.
       </p>
 
       <h2 id="processors">Companies that handle it</h2>
@@ -410,9 +436,9 @@ export default define.page(function Privacy({ state }) {
       <h2 id="rights">Your copy, corrections and deletion</h2>
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
-        of JSON and CSV files with your account, settings and sign-in methods, and tells you by
-        e-mail and in the app when it is ready. You can ask for one a day. The household's owner can
-        also export all of the household's finances as CSV.
+        of JSON and CSV files with your account, settings, sign-in methods and the feedback you sent
+        with any reply to it, and tells you by e-mail and in the app when it is ready. You can ask
+        for one a day. The household's owner can also export all of the household's finances as CSV.
       </p>
       <p>
         You can correct anything you entered in the app itself. You can delete your account from
@@ -428,8 +454,8 @@ export default define.page(function Privacy({ state }) {
       </p>
       <p>
         Deleting the account removes the households you own with everything in them, your sessions,
-        your profile and settings. What you entered in a household someone else owns stays there,
-        shown as entered by "Deleted user".
+        your profile and settings, and your feedback with its replies. What you entered in a
+        household someone else owns stays there, shown as entered by "Deleted user".
       </p>
 
       <h2 id="cookies">Cookies and your browser</h2>
@@ -516,6 +542,7 @@ export default define.page(function Privacy({ state }) {
           panel.
         </li>
         <li>27 December 2026: payments are sold through Link, Stripe's merchant of record.</li>
+        <li>27 December 2026: feedback, blog comments and the apps you approve.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

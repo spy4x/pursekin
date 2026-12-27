@@ -1,6 +1,6 @@
 import { ConnectionLostError, describeError, RealtimeRequestError } from "@spy4x/realtime"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
-import { NO_RECURRING_ERRORS, type RecurringEditorErrors } from "@ui/recurring-parts.tsx"
+import { NO_RECURRING_ERRORS, type RecurringEditorErrors } from "@ui/recurring/recurring-parts.tsx"
 import { refusedField } from "../i18n.ts"
 import { TRANSACTION_MESSAGES } from "./transactions.ts"
 

@@ -2,7 +2,7 @@ import { signal } from "@preact/signals"
 import { ConnectionLostError } from "@spy4x/realtime"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { HoldingPrice, Position, PositionFields } from "@domain/positions"
-import { NO_POSITION_ERRORS, type PositionEditorErrors } from "@ui/position-parts.ts"
+import { NO_POSITION_ERRORS, type PositionEditorErrors } from "@ui/positions/position-parts.ts"
 import { describeMessage, refusedField } from "../i18n.ts"
 import {
   callCommand,

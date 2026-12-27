@@ -2,8 +2,8 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -217,7 +217,7 @@ export function assertCanReadTransfers(role: GroupRole | null): void {
 /** Throws unless `role` may add, change, delete or restore transfers (R16). */
 export function assertCanWriteTransfers(role: GroupRole | null): void {
   assertCanReadTransfers(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new TransferError("ROLE_INSUFFICIENT", "Only an editor can change transfers")
   }
 }

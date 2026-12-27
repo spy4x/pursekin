@@ -1,7 +1,7 @@
 import {
   canManageMember,
-  canMutateNotes,
   canRename,
+  canWrite,
   GroupInvitationCreateCommand,
   GroupMemberRoleCommand,
   GroupMoveAllCommand,
@@ -31,7 +31,7 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     NoteCreateCommand,
     "maxNotes",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   // A restored note is live again and counts, so a full group cannot restore one. A viewer is not
   // judged, so the handler answers "not an editor" (403) before the plan answers 402.
@@ -39,7 +39,7 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     NoteRestoreCommand,
     "maxNotes",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   // A move adds its notes to the target group: the gate checks room for one there, and the write
   // counts all of them. A person who cannot write in the source is not judged, so the handler
@@ -49,9 +49,9 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     "maxNotes",
     (command) => command.data.toGroupId,
     async (actor, command, _roleOf, roleIn) => {
-      if (!canMutateNotes(actor)) return false
+      if (!canWrite(actor)) return false
       const source = await roleIn(command.data.groupId, command.data.actor.userId)
-      return source !== null && canMutateNotes(source)
+      return source !== null && canWrite(source)
     },
   ),
   // Moving a whole group adds every one of its rows to the target group, and how many is not known
@@ -75,13 +75,13 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     AccountCreateCommand,
     "maxAccounts",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   needsRoom(
     AccountRestoreCommand,
     "maxAccounts",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   // A category added, or brought back from the archive, counts against the household's plan: the
   // cap counts categories in use, so an unarchive takes a slot (D1). An edit or an archive passes
@@ -90,13 +90,13 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     CategoryCreateCommand,
     "maxCategories",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   needsRoom(
     CategoryArchiveCommand,
     "maxCategories",
     (command) => command.data.groupId,
-    (actor, command) => canMutateNotes(actor) && !command.data.archived,
+    (actor, command) => canWrite(actor) && !command.data.archived,
   ),
   // An entry added, or restored from the trash, counts against the household's plan. An edit or a
   // delete passes on every plan, so a household that stopped paying keeps its books in order.
@@ -104,13 +104,13 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     TransactionCreateCommand,
     "maxTransactions",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   needsRoom(
     TransactionRestoreCommand,
     "maxTransactions",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   // A transfer added or restored takes a slot of the same cap: the plan counts entries and
   // transfers together, so moving money is not a way around it. An edit or a delete passes.
@@ -118,13 +118,13 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     TransferCreateCommand,
     "maxTransactions",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   needsRoom(
     TransferRestoreCommand,
     "maxTransactions",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   // A repeating entry's rule added or restored counts the same way; editing, skipping a date or
   // deleting one passes on every plan.
@@ -132,13 +132,13 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     RecurringRuleCreateCommand,
     "maxRecurringRules",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   needsRoom(
     RecurringRuleRestoreCommand,
     "maxRecurringRules",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   // Setting a limit's amount needs the plan; removing one passes on every plan, so a household
   // that stopped paying can still take a limit away. A viewer is not judged: the handler answers
@@ -147,7 +147,7 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     BudgetSetCommand,
     "budgets",
     (command) => command.data.groupId,
-    (actor, command) => canMutateNotes(actor) && command.data.amount !== null,
+    (actor, command) => canWrite(actor) && command.data.amount !== null,
   ),
   // Envelopes are budgets too: switching to them, moving money and assigning last month's amounts
   // need the plan, and switching back to monthly limits passes on every plan, so a household that
@@ -162,13 +162,13 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
     BudgetMoveCommand,
     "budgets",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   needsFeature(
     BudgetAssignSameCommand,
     "budgets",
     (command) => command.data.groupId,
-    (actor) => canMutateNotes(actor),
+    (actor) => canWrite(actor),
   ),
   needsFeature(
     GroupMemberRoleCommand,

@@ -13,7 +13,7 @@ import {
   type StatementAiResult,
   type StatementAiSample,
 } from "@domain/transactions"
-import type { StatementAiPort } from "@ui/statement-ai-read.tsx"
+import type { StatementAiPort } from "@ui/imports/statement-ai-read.tsx"
 
 /** The app's calls, as `callQuery` and `callCommand` in `modules.ts` make them. */
 export interface StatementAiCalls {

@@ -10,44 +10,44 @@
     "jsr:@negrel/http-ece@0.7.0": "0.7.0",
     "jsr:@negrel/webpush@0.5.0": "0.5.0",
     "jsr:@simplewebauthn/server@14.0.3": "14.0.3",
-    "jsr:@spy4x/bank-statements@1.160.0": "1.160.0",
-    "jsr:@spy4x/billing@1.160.0": "1.160.0",
-    "jsr:@spy4x/email@1.160.0": "1.160.0",
-    "jsr:@spy4x/email@^1.160.0": "1.160.0",
-    "jsr:@spy4x/integrations@1.160.0": "1.160.0",
-    "jsr:@spy4x/integrations@^1.160.0": "1.160.0",
-    "jsr:@spy4x/net@1.160.0": "1.160.0",
-    "jsr:@spy4x/net@^1.160.0": "1.160.0",
-    "jsr:@spy4x/platform@1.160.0": "1.160.0",
-    "jsr:@spy4x/platform@^1.159.0": "1.160.0",
-    "jsr:@spy4x/platform@^1.160.0": "1.160.0",
-    "jsr:@spy4x/platform@^1.91.0": "1.160.0",
-    "jsr:@spy4x/preact-charts@20.0.0": "20.0.0",
-    "jsr:@spy4x/preact-cn@20": "20.0.0",
-    "jsr:@spy4x/preact-icons@20": "20.0.0",
-    "jsr:@spy4x/preact-icons@20.0.0": "20.0.0",
-    "jsr:@spy4x/preact-playwright@20": "20.0.0",
-    "jsr:@spy4x/preact-server@20.0.0": "20.0.0",
-    "jsr:@spy4x/preact-signals@20.0.0": "20.0.0",
-    "jsr:@spy4x/preact-system@20.0.0": "20.0.0",
+    "jsr:@spy4x/bank-statements@1.161.0": "1.161.0",
+    "jsr:@spy4x/billing@1.161.0": "1.161.0",
+    "jsr:@spy4x/email@1.161.0": "1.161.0",
+    "jsr:@spy4x/email@^1.161.0": "1.161.0",
+    "jsr:@spy4x/integrations@1.161.0": "1.161.0",
+    "jsr:@spy4x/integrations@^1.161.0": "1.161.0",
+    "jsr:@spy4x/net@1.161.0": "1.161.0",
+    "jsr:@spy4x/net@^1.161.0": "1.161.0",
+    "jsr:@spy4x/platform@1.161.0": "1.161.0",
+    "jsr:@spy4x/platform@^1.159.0": "1.161.0",
+    "jsr:@spy4x/platform@^1.161.0": "1.161.0",
+    "jsr:@spy4x/platform@^1.91.0": "1.161.0",
+    "jsr:@spy4x/preact-charts@20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-cn@^20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-icons@20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-icons@^20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-playwright@^20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-server@20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-signals@20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-system@20.1.1": "20.1.1",
     "jsr:@spy4x/preact-theme@13.11.1": "13.11.1",
     "jsr:@spy4x/preact-theme@14.3.0": "14.3.0",
-    "jsr:@spy4x/preact-theme@20": "20.0.0",
-    "jsr:@spy4x/preact-theme@20.0.0": "20.0.0",
-    "jsr:@spy4x/preact-ui@20": "20.0.0",
-    "jsr:@spy4x/preact-ui@20.0.0": "20.0.0",
-    "jsr:@spy4x/realtime@1.160.0": "1.160.0",
+    "jsr:@spy4x/preact-theme@20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-theme@^20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-ui@20.1.1": "20.1.1",
+    "jsr:@spy4x/preact-ui@^20.1.1": "20.1.1",
+    "jsr:@spy4x/realtime@1.161.0": "1.161.0",
     "jsr:@spy4x/realtime@1.91.0": "1.91.0",
-    "jsr:@spy4x/search@1.160.0": "1.160.0",
-    "jsr:@spy4x/search@^1.135.0": "1.160.0",
-    "jsr:@spy4x/server@1.160.0": "1.160.0",
-    "jsr:@spy4x/server@^1.158.0": "1.160.0",
-    "jsr:@spy4x/time@1.160.0": "1.160.0",
-    "jsr:@spy4x/time@^1.153.1": "1.160.0",
-    "jsr:@spy4x/time@^1.160.0": "1.160.0",
-    "jsr:@spy4x/validation@1.160.0": "1.160.0",
-    "jsr:@spy4x/validation@^1.126.0": "1.160.0",
-    "jsr:@spy4x/validation@^1.160.0": "1.160.0",
+    "jsr:@spy4x/search@1.161.0": "1.161.0",
+    "jsr:@spy4x/search@^1.135.0": "1.161.0",
+    "jsr:@spy4x/server@1.161.0": "1.161.0",
+    "jsr:@spy4x/server@^1.158.0": "1.161.0",
+    "jsr:@spy4x/time@1.161.0": "1.161.0",
+    "jsr:@spy4x/time@^1.153.1": "1.161.0",
+    "jsr:@spy4x/time@^1.161.0": "1.161.0",
+    "jsr:@spy4x/validation@1.161.0": "1.161.0",
+    "jsr:@spy4x/validation@^1.126.0": "1.161.0",
+    "jsr:@spy4x/validation@^1.161.0": "1.161.0",
     "jsr:@std/assert@^1.0.14": "1.0.19",
     "jsr:@std/assert@^1.0.15": "1.0.19",
     "jsr:@std/assert@~0.222.1": "0.222.1",
@@ -93,9 +93,10 @@
     "npm:@axe-core/playwright@4.13.0": "4.13.0_playwright-core@1.57.0",
     "npm:@deno/vite-plugin@2.0.4": "2.0.4_vite@7.3.8",
     "npm:@hexagon/base64@^1.1.27": "1.1.28",
-    "npm:@jsr/spy4x__platform@1.160.0": "1.160.0",
-    "npm:@jsr/spy4x__preact-system@20.0.0": "20.0.0",
+    "npm:@jsr/spy4x__platform@1.161.0": "1.161.0",
+    "npm:@jsr/spy4x__preact-system@20.1.1": "20.1.1",
     "npm:@levischuck/tiny-cbor@~0.2.2": "0.2.13",
+    "npm:@modelcontextprotocol/sdk@1.32.3": "1.32.3_zod@4.6.7",
     "npm:@noble/ciphers@^2.1.1": "2.5.0",
     "npm:@noble/curves@^2.0.1": "2.0.1",
     "npm:@noble/hashes@^2.0.1": "2.0.1",
@@ -115,7 +116,6 @@
     "npm:@preact/signals@^2.5.1": "2.5.1_preact@10.29.8",
     "npm:@scure/base@2": "2.5.1",
     "npm:@tailwindcss/vite@4.1.18": "4.1.18_vite@7.3.8",
-    "npm:@types/babel__core@7.20.5": "7.20.5",
     "npm:arktype@2.2.3": "2.2.3",
     "npm:fake-indexeddb@6.2.5": "6.2.5",
     "npm:fflate@0.8.3": "0.8.3",
@@ -136,8 +136,7 @@
     "npm:unpdf@2.1.0": "2.1.0",
     "npm:vite@7.3.8": "7.3.8",
     "npm:wouter-preact@3.9.0": "3.9.0_preact@10.29.8",
-    "npm:ws@8.23.1": "8.23.1",
-    "npm:x@*": "0.1.2"
+    "npm:ws@8.23.1": "8.23.1"
   },
   "jsr": {
     "@age/age-encryption@0.3.1": {
@@ -203,57 +202,57 @@
         "npm:reflect-metadata"
       ]
     },
-    "@spy4x/bank-statements@1.160.0": {
-      "integrity": "cdf6ef279c096b9b892fcc773317b1c7dbf5305da0c43df8d37700cb09e6f83c",
+    "@spy4x/bank-statements@1.161.0": {
+      "integrity": "f599970b88ad2e8fc81bb0c065143b459ef02cfec546b7017a11e2a531a21c9e",
       "dependencies": [
-        "jsr:@spy4x/platform@^1.160.0",
-        "jsr:@spy4x/time@^1.160.0",
+        "jsr:@spy4x/platform@^1.161.0",
+        "jsr:@spy4x/time@^1.161.0",
         "npm:arktype",
         "npm:sql.js",
         "npm:unpdf"
       ]
     },
-    "@spy4x/billing@1.160.0": {
-      "integrity": "dbfd9416bcc3f76d1f2d9fec9caa4ea7f0d4b5d23de9de1de5766c13958c1837",
+    "@spy4x/billing@1.161.0": {
+      "integrity": "1332bafde8a042ec43fd425fdd7ee788b025991d299b1d24e71e4b22bff3fc9f",
       "dependencies": [
-        "jsr:@spy4x/integrations@^1.160.0",
-        "jsr:@spy4x/net@^1.160.0",
-        "jsr:@spy4x/platform@^1.160.0",
+        "jsr:@spy4x/integrations@^1.161.0",
+        "jsr:@spy4x/net@^1.161.0",
+        "jsr:@spy4x/platform@^1.161.0",
         "npm:arktype"
       ]
     },
-    "@spy4x/email@1.160.0": {
-      "integrity": "f64dfc95e474dfc64cf3f15ad760f9872b2eac10e08222fe88ea94444c235988",
+    "@spy4x/email@1.161.0": {
+      "integrity": "31602693a41686003ba83b2718769e072cb5b3d9e33182ab63ab789b7c563a9e",
       "dependencies": [
-        "jsr:@spy4x/net@^1.160.0",
-        "jsr:@spy4x/time@^1.160.0",
+        "jsr:@spy4x/net@^1.161.0",
+        "jsr:@spy4x/time@^1.161.0",
         "jsr:@std/encoding@1.0.11",
         "jsr:@std/uuid",
         "npm:nodemailer"
       ]
     },
-    "@spy4x/integrations@1.160.0": {
-      "integrity": "7b977fda4544ebba3842d1ba16c53231535e163d7d04679b5df22ec9b144bba1",
+    "@spy4x/integrations@1.161.0": {
+      "integrity": "4158fe45c2bb87a3110d464e60a3787a2512858aa57785af0eda08a0840cd4d3",
       "dependencies": [
         "jsr:@negrel/http-ece",
         "jsr:@negrel/webpush",
-        "jsr:@spy4x/net@^1.160.0",
-        "jsr:@spy4x/platform@^1.160.0",
+        "jsr:@spy4x/net@^1.161.0",
+        "jsr:@spy4x/platform@^1.161.0",
         "jsr:@std/encoding@1.0.11",
         "npm:arktype"
       ]
     },
-    "@spy4x/net@1.160.0": {
-      "integrity": "372e57a0e2d00ca9b19445358377acc2f4741aa833599b8eeaec0c01402fb06d"
+    "@spy4x/net@1.161.0": {
+      "integrity": "b3d264f9754b144ae5573f860158c5df3b921ff0e5aa74ab8715db242d013011"
     },
-    "@spy4x/platform@1.160.0": {
-      "integrity": "02f7c544e3133eea43d1aea92bebe78057113dd952906eeca1d32f5bd344f80d",
+    "@spy4x/platform@1.161.0": {
+      "integrity": "85cc743c033b3d878e8779ccefb20471d93a75abcf567890e68a1f1f6bc50f92",
       "dependencies": [
         "jsr:@hono/hono",
-        "jsr:@spy4x/email@^1.160.0",
-        "jsr:@spy4x/net@^1.160.0",
-        "jsr:@spy4x/time@^1.160.0",
-        "jsr:@spy4x/validation@^1.160.0",
+        "jsr:@spy4x/email@^1.161.0",
+        "jsr:@spy4x/net@^1.161.0",
+        "jsr:@spy4x/time@^1.161.0",
+        "jsr:@spy4x/validation@^1.161.0",
         "jsr:@std/crypto",
         "jsr:@std/csv",
         "jsr:@std/encoding@1.0.11",
@@ -266,35 +265,35 @@
         "npm:ws"
       ]
     },
-    "@spy4x/preact-charts@20.0.0": {
-      "integrity": "261b08b8d113bf82aa4bd044a299b337c604bb9931ded4ee7f793a02520b770d",
+    "@spy4x/preact-charts@20.1.1": {
+      "integrity": "545bc8bb71119ef7e4be0d4a92e8c6f84701b8c1aefae4e58bae4afc79dc184f",
       "dependencies": [
         "jsr:@spy4x/platform@^1.159.0",
         "jsr:@spy4x/preact-cn",
-        "jsr:@spy4x/preact-icons@20",
-        "jsr:@spy4x/preact-ui@20",
+        "jsr:@spy4x/preact-icons@^20.1.1",
+        "jsr:@spy4x/preact-ui@^20.1.1",
         "jsr:@spy4x/time@^1.153.1",
         "npm:arktype",
         "npm:preact@^10.29.8"
       ]
     },
-    "@spy4x/preact-cn@20.0.0": {
-      "integrity": "44c8327cfae4a00c74efcedc5a060a346a876d3096a52108eec77317d480b838",
+    "@spy4x/preact-cn@20.1.1": {
+      "integrity": "365b8b0293b7a473719ac5c4f9b1ce91e3a31be3e12694a40f03757b316a0336",
       "dependencies": [
         "npm:tailwind-merge"
       ]
     },
-    "@spy4x/preact-icons@20.0.0": {
-      "integrity": "3b4377a3d1d390445c5ab5558c6ee2c8ef42bfa746d1550f89245f0c4bf4f4ad",
+    "@spy4x/preact-icons@20.1.1": {
+      "integrity": "27634647c110cfc61692fbcdf55ec6407a568cf103c9bb16dff7f0d9a5977da2",
       "dependencies": [
         "npm:preact@^10.29.8"
       ]
     },
-    "@spy4x/preact-playwright@20.0.0": {
-      "integrity": "4a6d8a025d824e47459e6a169486b9acf0a1d4e1a663fd12c6cb66c8843cac37"
+    "@spy4x/preact-playwright@20.1.1": {
+      "integrity": "31b5c35031a6a00d211fda6c00d4b28e9589f3f0c0ed727fb1fd948e88e65466"
     },
-    "@spy4x/preact-server@20.0.0": {
-      "integrity": "7fd4fc4b7183e2da786cb6173d73d754019bae2ec6ec7bfb69c565525ce61cb1",
+    "@spy4x/preact-server@20.1.1": {
+      "integrity": "f7b03f847be55d6a0cf57cb9ec74392eac7fb1d10fd3434a388c643a2032b0e5",
       "dependencies": [
         "jsr:@spy4x/server@^1.158.0",
         "jsr:@std/encoding@1.0.11",
@@ -304,8 +303,8 @@
         "npm:preact@^10.29.8"
       ]
     },
-    "@spy4x/preact-signals@20.0.0": {
-      "integrity": "0408c799b8d5da28e73dbf5075bb3c98f1759f0a30437b60dfdbdbd4780e83ab",
+    "@spy4x/preact-signals@20.1.1": {
+      "integrity": "86d8e71c8f892b4fc3220b8e3113cee9db0372f85f0fb866925dfab3ec1daa1e",
       "dependencies": [
         "jsr:@spy4x/platform@^1.159.0",
         "jsr:@spy4x/time@^1.153.1",
@@ -318,15 +317,15 @@
         "npm:wouter-preact"
       ]
     },
-    "@spy4x/preact-system@20.0.0": {
-      "integrity": "090a34cdd9a5f8c63e61216c0b8f2ba4df6a88452449e8117716a0bf984220e4",
+    "@spy4x/preact-system@20.1.1": {
+      "integrity": "203bcf1920cf458d12b1cdc2dd1d9d29a463ea554ed26a7239df52da872590ae",
       "dependencies": [
         "jsr:@spy4x/platform@^1.159.0",
         "jsr:@spy4x/preact-cn",
-        "jsr:@spy4x/preact-icons@20",
+        "jsr:@spy4x/preact-icons@^20.1.1",
         "jsr:@spy4x/preact-playwright",
-        "jsr:@spy4x/preact-theme@20",
-        "jsr:@spy4x/preact-ui@20",
+        "jsr:@spy4x/preact-theme@^20.1.1",
+        "jsr:@spy4x/preact-ui@^20.1.1",
         "jsr:@spy4x/time@^1.153.1",
         "npm:@preact/signals@^2.5.1",
         "npm:preact@^10.29.8"
@@ -338,21 +337,21 @@
     "@spy4x/preact-theme@14.3.0": {
       "integrity": "2937f14e8ff4bad6b7da6484575dfd7e0f4b5b1fcd96b5695e8d8c3226482877"
     },
-    "@spy4x/preact-theme@20.0.0": {
-      "integrity": "809a00e7ca0e8713691169ff2bdc7bc4929fb37c57048d92d444a578f2a5af44",
+    "@spy4x/preact-theme@20.1.1": {
+      "integrity": "ac9625cfda5ace12cc5a1d05ec4d0188298e261649e770907a5699d145446af2",
       "dependencies": [
         "jsr:@spy4x/platform@^1.159.0",
         "jsr:@std/path@1.1.6",
         "jsr:@std/semver"
       ]
     },
-    "@spy4x/preact-ui@20.0.0": {
-      "integrity": "4b5c87971b929734f7629a857c482c35cb2dfd68d4ccd62d92a44e03df7b3346",
+    "@spy4x/preact-ui@20.1.1": {
+      "integrity": "4d7ffac247097b45f54f7ae2d99987bcad139e2f0e214c80a2d779179ed79979",
       "dependencies": [
         "jsr:@spy4x/platform@^1.159.0",
         "jsr:@spy4x/preact-cn",
-        "jsr:@spy4x/preact-icons@20",
-        "jsr:@spy4x/preact-theme@20",
+        "jsr:@spy4x/preact-icons@^20.1.1",
+        "jsr:@spy4x/preact-theme@^20.1.1",
         "jsr:@spy4x/search@^1.135.0",
         "jsr:@spy4x/time@^1.153.1",
         "npm:@preact/signals@^2.5.1",
@@ -366,24 +365,24 @@
         "npm:arktype"
       ]
     },
-    "@spy4x/realtime@1.160.0": {
-      "integrity": "0668ab7d7e549c67ec4ba3b3fd8c01d97bca10236b0c7557c94848abe968c258",
+    "@spy4x/realtime@1.161.0": {
+      "integrity": "b406638fde484e508b221e37e617a5cebc4686acf9ac791fb9f4da7a402ce12d",
       "dependencies": [
-        "jsr:@spy4x/net@^1.160.0",
-        "jsr:@spy4x/platform@^1.160.0",
-        "jsr:@spy4x/validation@^1.160.0",
+        "jsr:@spy4x/net@^1.161.0",
+        "jsr:@spy4x/platform@^1.161.0",
+        "jsr:@spy4x/validation@^1.161.0",
         "npm:arktype"
       ]
     },
-    "@spy4x/search@1.160.0": {
-      "integrity": "6499bcdafe9d92969a06e5da5309ee52d160e5455d9a4c21395d5a06c61defcf",
+    "@spy4x/search@1.161.0": {
+      "integrity": "e6f2079f559cc07bd74e9eb251fc2337b38d4df2c45a18acb256efbf084110a8",
       "dependencies": [
-        "jsr:@spy4x/platform@^1.160.0",
+        "jsr:@spy4x/platform@^1.161.0",
         "npm:minisearch"
       ]
     },
-    "@spy4x/server@1.160.0": {
-      "integrity": "2ab2292f8b8b1379c5ddba065ba823f9fe193491802de699f8e97814b962ebcf",
+    "@spy4x/server@1.161.0": {
+      "integrity": "b50b902aa74ccd3e51d0cce58d60f7760dd836fb01e448b1870615c8c59c9b66",
       "dependencies": [
         "jsr:@age/age-encryption",
         "jsr:@hectorm/otpauth",
@@ -391,11 +390,11 @@
         "jsr:@iuioiua/redis",
         "jsr:@libs/qrcode",
         "jsr:@simplewebauthn/server",
-        "jsr:@spy4x/email@^1.160.0",
-        "jsr:@spy4x/net@^1.160.0",
-        "jsr:@spy4x/platform@^1.160.0",
-        "jsr:@spy4x/time@^1.160.0",
-        "jsr:@spy4x/validation@^1.160.0",
+        "jsr:@spy4x/email@^1.161.0",
+        "jsr:@spy4x/net@^1.161.0",
+        "jsr:@spy4x/platform@^1.161.0",
+        "jsr:@spy4x/time@^1.161.0",
+        "jsr:@spy4x/validation@^1.161.0",
         "jsr:@std/crypto",
         "jsr:@std/encoding@1.0.11",
         "jsr:@std/path@1.1.6",
@@ -403,11 +402,11 @@
         "npm:postgres"
       ]
     },
-    "@spy4x/time@1.160.0": {
-      "integrity": "95bdb3df1508a12ed40fa1e4f14cb06aaf67dd436f6e95c4076f12d57043bb0b"
+    "@spy4x/time@1.161.0": {
+      "integrity": "94ac474173624e83cb5b9d5b9d08aeed4d09c5bb063ec4eacf0b24a4041a511f"
     },
-    "@spy4x/validation@1.160.0": {
-      "integrity": "6a0698f270833a7937b03b58f8a3844ef2ebd6f0939b8e0541dcb7c83e7fadc9",
+    "@spy4x/validation@1.161.0": {
+      "integrity": "4c1713e2deb149f4855c67c18733621f7ffe9c8c779141b15ee5efcfd45d5435",
       "dependencies": [
         "npm:arktype"
       ]
@@ -872,6 +871,12 @@
     "@hexagon/base64@1.1.28": {
       "integrity": "sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw=="
     },
+    "@hono/node-server@2.2.0_hono@4.13.28": {
+      "integrity": "sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==",
+      "dependencies": [
+        "hono"
+      ]
+    },
     "@jridgewell/gen-mapping@0.3.13": {
       "integrity": "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==",
       "dependencies": [
@@ -907,8 +912,8 @@
       "integrity": "sha512-juxDlmpoejeDYSNwuNU+N6/J8aIppFAhds+DD5zoTk3VYUof2ZRly11O2jolZLs9AUezX3JLrOMweuHbRowtRg==",
       "tarball": "https://npm.jsr.io/~/11/@jsr/hono__hono/4.13.8.tgz"
     },
-    "@jsr/spy4x__email@1.160.0": {
-      "integrity": "sha512-qTSar7zUUV7XrO97rpaStQfopqSJdx+F5xpQVyDqsNu2FUF6V2LkMVtx8y2mnc3NLmc6+vDeTBK9kZBw3u7qgg==",
+    "@jsr/spy4x__email@1.163.1": {
+      "integrity": "sha512-Kg25dq1AeSjnftFK6gj70Lihtpb6Rlj54p1H1If7m76w3s3DzkBl7lVr+32PbO7GeXcK7XW1HDSMBLsrNRUPDQ==",
       "dependencies": [
         "@jsr/spy4x__net",
         "@jsr/spy4x__time",
@@ -916,14 +921,14 @@
         "@jsr/std__uuid",
         "nodemailer"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__email/1.160.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__email/1.163.1.tgz"
     },
-    "@jsr/spy4x__net@1.160.0": {
-      "integrity": "sha512-8OGgb9+7/jNnHyklrEyeEOFkBa4yPpJOlrE0kCrXQzvwHYNhXPNk8ks7GZcemWDBe4kYZdMp2U3UAx+FgXCScw==",
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__net/1.160.0.tgz"
+    "@jsr/spy4x__net@1.163.1": {
+      "integrity": "sha512-1pW7N3LnR8V23WbInlX6JBjMum8bS6JItFy+MueX3qASP+JuaUofcNJq/XPNzC8PRRJsO37a4aE51qtEaGGzHQ==",
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__net/1.163.1.tgz"
     },
-    "@jsr/spy4x__platform@1.160.0": {
-      "integrity": "sha512-bdeufUE+JEFilFYjdrI2bclNEYda9u8MWNpf81t1/tt/bNiv2Oeol1LutDJIPWTWA432LT8JFDc+VanPevgogw==",
+    "@jsr/spy4x__platform@1.161.0": {
+      "integrity": "sha512-lb0zDqcmDC2ST2nIuLd12DmuygkBhRvrqmaT5r+2ADwqikj8iCz0ZYbTvPjgDux7I1EdY+qSRk95a6Jt0+GKZw==",
       "dependencies": [
         "@jsr/hono__hono",
         "@jsr/spy4x__email",
@@ -941,30 +946,51 @@
         "marked",
         "ws"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__platform/1.160.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__platform/1.161.0.tgz"
     },
-    "@jsr/spy4x__preact-cn@20.0.0": {
-      "integrity": "sha512-Vef+hwuksX03kd+xh9skrz9QS9cLPmZ+6bVLStbWlTe7w266uKf1rsZm+sz8vKs5Dz4NAWnS7/2owGPkL2LCDg==",
+    "@jsr/spy4x__platform@1.163.1": {
+      "integrity": "sha512-/ber0YvqZcN5UGPXdCLlWUsqvzonlupiKOsx8FcwsDxIAmlVy9n5iVw5f/2ZfkSN0q8tAQANCGOWx/cs3C30Qg==",
+      "dependencies": [
+        "@jsr/hono__hono",
+        "@jsr/spy4x__email",
+        "@jsr/spy4x__net",
+        "@jsr/spy4x__time",
+        "@jsr/spy4x__validation",
+        "@jsr/std__crypto",
+        "@jsr/std__csv",
+        "@jsr/std__encoding",
+        "@jsr/std__html",
+        "@jsr/std__path",
+        "@jsr/std__ulid",
+        "@jsr/std__uuid",
+        "arktype",
+        "marked",
+        "ws"
+      ],
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__platform/1.163.1.tgz"
+    },
+    "@jsr/spy4x__preact-cn@20.2.2": {
+      "integrity": "sha512-AV4cUEOTVtqVE/RElw5X0I5m9XjaV7t2k4hwWFI811jlemZob3Pzngkj1c+RfIptTcPKZjIRkvjGApTT8qWSQQ==",
       "dependencies": [
         "tailwind-merge"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-cn/20.0.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-cn/20.2.2.tgz"
     },
-    "@jsr/spy4x__preact-icons@20.0.0": {
-      "integrity": "sha512-ihR10dhD6SWt840MaPsLLqNzslEZacqOL2wOSI5al/tk5M1/oW7P3Wm7/851V8U4bJlsW2cYoZW8WzBaurwEfw==",
+    "@jsr/spy4x__preact-icons@20.2.2": {
+      "integrity": "sha512-s9kOKsI4tGqYoH4bUi2LDHhjmS9MxcW5OUbjVv/kZ9xb5xHgC5tk4ox3BOuZM+lH1rMNknS4Ypo1roDDD9yMVQ==",
       "dependencies": [
         "preact"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-icons/20.0.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-icons/20.2.2.tgz"
     },
-    "@jsr/spy4x__preact-playwright@20.0.0": {
-      "integrity": "sha512-OeH9ku5EirfV+bXKb0bfurR0tIZ7C/N5yOY4CsplAPN+mW2upON61H+2NsAPQFla8RXKXFRv/gWR/arOgUdIag==",
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-playwright/20.0.0.tgz"
+    "@jsr/spy4x__preact-playwright@20.2.2": {
+      "integrity": "sha512-B9pvTrUWfjvRSoA8JvJKtLCA56KxURY1BTv2Zw0yAJXJ7EcpQcCUUoxMEPifZouAa3Ob3VFcEhF0eeBf2oXB8w==",
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-playwright/20.2.2.tgz"
     },
-    "@jsr/spy4x__preact-system@20.0.0": {
-      "integrity": "sha512-HJfUDv3iNU0z3Pr+Z4WLSJJ11uS75r+TIeb5cw3N6LQW6dRHcUuaxN99Vm/+H9z9TqHmpnh4glPCTHVxV6N07A==",
+    "@jsr/spy4x__preact-system@20.1.1": {
+      "integrity": "sha512-VZ51znJA5HeztUPQYhQmnmRibpjaK3gueA2s0CWlgZ8ucUlQ/04SdoYkyRF4T259gYk3Qzhr9PjdBrEIdgRaOQ==",
       "dependencies": [
-        "@jsr/spy4x__platform",
+        "@jsr/spy4x__platform@1.163.1",
         "@jsr/spy4x__preact-cn",
         "@jsr/spy4x__preact-icons",
         "@jsr/spy4x__preact-playwright",
@@ -974,21 +1000,21 @@
         "@preact/signals",
         "preact"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-system/20.0.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-system/20.1.1.tgz"
     },
-    "@jsr/spy4x__preact-theme@20.0.0": {
-      "integrity": "sha512-ashnYcCpXRRr3kXFOF9hWo8Y6901nQfT6tb9fd2wayFeVWudXDcTe5J7bKY31oMRCMuy7MTCq+//agsIf4Pqaw==",
+    "@jsr/spy4x__preact-theme@20.2.2": {
+      "integrity": "sha512-WfytnGPNVnFHHpkkLw02ul0kk4e86sFhRxMlfg9vV1cERTXtaf5/nweOiOFOqCjwXXNleBVFmdRwF3079Ll0Zg==",
       "dependencies": [
-        "@jsr/spy4x__platform",
+        "@jsr/spy4x__platform@1.163.1",
         "@jsr/std__path",
         "@jsr/std__semver"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-theme/20.0.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-theme/20.2.2.tgz"
     },
-    "@jsr/spy4x__preact-ui@20.0.0": {
-      "integrity": "sha512-L3wZc4U7S/+8Cjn/5svqOIol8DU254WYst0PVGulL0JDSceKaHTcMvm0IOnNRS9yI6qTkQXi3NE7RoMVNazQRw==",
+    "@jsr/spy4x__preact-ui@20.2.2": {
+      "integrity": "sha512-xhv+rs+6ERJSYZbB6xSy2I+nMA1lOCDXgQ4P9dlmdREkq/qXeg+s0jGhkoqDRvKWSBVhLNwe74m8JnAr4JIacA==",
       "dependencies": [
-        "@jsr/spy4x__platform",
+        "@jsr/spy4x__platform@1.163.1",
         "@jsr/spy4x__preact-cn",
         "@jsr/spy4x__preact-icons",
         "@jsr/spy4x__preact-theme",
@@ -997,26 +1023,26 @@
         "@preact/signals",
         "preact"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-ui/20.0.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__preact-ui/20.2.2.tgz"
     },
-    "@jsr/spy4x__search@1.160.0": {
-      "integrity": "sha512-Mzh4gudF/tOA9C41D/FslS2gObNw41UnAgnPtwOSbxhvCQtb55h8lthUWhh0P4ZVZjO2mDOI/nt8GRgXIDwyKg==",
+    "@jsr/spy4x__search@1.163.1": {
+      "integrity": "sha512-jlyXnMuuFzCI2osoDlrsUR+5jeoFCiDE9YcKajZvqm5AkAV8K8upN5x6nAe86BsUbN1hJvmytBh4/YxBoZc8/Q==",
       "dependencies": [
-        "@jsr/spy4x__platform",
+        "@jsr/spy4x__platform@1.163.1",
         "minisearch"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__search/1.160.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__search/1.163.1.tgz"
     },
-    "@jsr/spy4x__time@1.160.0": {
-      "integrity": "sha512-QjJZzaQi5G8mZ5zH4fO2vnIma5msUpoNy3EkA6Vh8bxEcuUb4WxjZbb59j6m7v4un1LdY68QipYr2XcywcZM0A==",
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__time/1.160.0.tgz"
+    "@jsr/spy4x__time@1.163.1": {
+      "integrity": "sha512-jfJSyoJf3zHsNG5zWNcpEGe9AI8zwHIM+uuHekSQKY7tNTMIJrPowc1EY0kGLTmYOZluP7xh+JU+2nv+CzqGIw==",
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__time/1.163.1.tgz"
     },
-    "@jsr/spy4x__validation@1.160.0": {
-      "integrity": "sha512-1XyIw7Y7fLDzI9QsP0qnf4wt57cVfaiFpjbC2VmcnwP7HEnq0ajcDz5F/tOhHtW0aoI7bwXAW7o99tgwS+pmvg==",
+    "@jsr/spy4x__validation@1.163.1": {
+      "integrity": "sha512-GeSpWdBGQPosgyLnF3ni1qZrhuVVFEAQM1oL0uwf7pNkH06PGGgFfGEOYndyPk6TMiKnlg2p6j3KveoMfqZt9g==",
       "dependencies": [
         "arktype"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__validation/1.160.0.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/spy4x__validation/1.163.1.tgz"
     },
     "@jsr/std__bytes@1.0.6": {
       "integrity": "sha512-St6yKggjFGhxS52IFLJWvkchRFbAKg2Xh8UxA4S1EGz7GJ2Ui+ssDDldj/w2c8vCxvl6qgR0HaYbKeFJNqujmA==",
@@ -1091,6 +1117,28 @@
     },
     "@levischuck/tiny-cbor@0.2.13": {
       "integrity": "sha512-cGi6gJbe8/gC11KLNeBSUlq6jyuPTO4xQWka+8xn3m3JROdW062nu/x156z/7N4TnhMMBKSNOOpNw7++prLr5Q=="
+    },
+    "@modelcontextprotocol/sdk@1.32.3_zod@4.6.7": {
+      "integrity": "sha512-S6tReHTa9RR8WYYnofFPnLG4nqKWAQV6Oso4565HRMaPf0UwwMnfjM1SM+7wwVWhnleXTxuf0C1C6CAqUjE90w==",
+      "dependencies": [
+        "@hono/node-server",
+        "ajv",
+        "ajv-formats",
+        "content-type@1.0.5",
+        "cors",
+        "cross-spawn",
+        "eventsource",
+        "eventsource-parser",
+        "express",
+        "express-rate-limit",
+        "hono",
+        "jose",
+        "json-schema-typed",
+        "pkce-challenge",
+        "raw-body",
+        "zod",
+        "zod-to-json-schema"
+      ]
     },
     "@napi-rs/lzma-linux-x64-gnu@1.5.1": {
       "integrity": "sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==",
@@ -1563,35 +1611,6 @@
         "vite"
       ]
     },
-    "@types/babel__core@7.20.5": {
-      "integrity": "sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==",
-      "dependencies": [
-        "@babel/parser",
-        "@babel/types",
-        "@types/babel__generator",
-        "@types/babel__template",
-        "@types/babel__traverse"
-      ]
-    },
-    "@types/babel__generator@7.27.0": {
-      "integrity": "sha512-ufFd2Xi92OAVPYsy+P4n7/U7e68fex0+Ee8gSG9KX7eo084CWiQ4sdxktvdl0bOPupXtVJPY19zk6EwWqUQ8lg==",
-      "dependencies": [
-        "@babel/types"
-      ]
-    },
-    "@types/babel__template@7.4.4": {
-      "integrity": "sha512-h/NUaSyG5EyxBIp8YRxo4RMe2/qQgvyowRwVMzhYhBCONbW8PUsg4lkFMrhgZhUe5z3L3MiLDuvyJ/CaPa2A8A==",
-      "dependencies": [
-        "@babel/parser",
-        "@babel/types"
-      ]
-    },
-    "@types/babel__traverse@7.28.0": {
-      "integrity": "sha512-8PvcXf70gTDZBgt9ptxJ8elBeBjcLOAcOtoO/mPJjtji1+CdGbHgm77om1GrsPxsiE+uXIpNSK64UYaIwQXd4Q==",
-      "dependencies": [
-        "@babel/types"
-      ]
-    },
     "@types/estree@1.0.9": {
       "integrity": "sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg=="
     },
@@ -1608,6 +1627,31 @@
       "integrity": "sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==",
       "dependencies": [
         "@types/node"
+      ]
+    },
+    "accepts@2.0.0": {
+      "integrity": "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==",
+      "dependencies": [
+        "mime-types",
+        "negotiator"
+      ]
+    },
+    "ajv-formats@3.0.1_ajv@8.20.0": {
+      "integrity": "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==",
+      "dependencies": [
+        "ajv"
+      ],
+      "optionalPeers": [
+        "ajv"
+      ]
+    },
+    "ajv@8.20.0": {
+      "integrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
+      "dependencies": [
+        "fast-deep-equal",
+        "fast-uri",
+        "json-schema-traverse",
+        "require-from-string"
       ]
     },
     "arkregex@0.0.8": {
@@ -1632,12 +1676,6 @@
         "tslib@2.9.1"
       ]
     },
-    "async@2.6.4": {
-      "integrity": "sha512-mzo5dfJYwAn29PeiJ0zvwTo04zj8HDJj0Mn8TD7sno7q12prdbnasKJHhkm2c1LgrhlJ0teaea8860oxi51mGA==",
-      "dependencies": [
-        "lodash"
-      ]
-    },
     "axe-core@4.13.0": {
       "integrity": "sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A=="
     },
@@ -1650,6 +1688,20 @@
     "baseline-browser-mapping@2.11.46": {
       "integrity": "sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==",
       "bin": true
+    },
+    "body-parser@2.4.0": {
+      "integrity": "sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==",
+      "dependencies": [
+        "bytes",
+        "content-type@2.1.0",
+        "debug",
+        "http-errors",
+        "iconv-lite",
+        "on-finished",
+        "qs",
+        "raw-body",
+        "type-is"
+      ]
     },
     "boolbase@2.0.0": {
       "integrity": "sha512-DkVaaQHymRhpYEYo9x1oo7Q7B0Y6KJUsjm3c9eTyFDby4MHLBTwZ6ZDWBel5zrYxj1WsZgC5oLpiz+93MluXeA=="
@@ -1671,20 +1723,58 @@
         "@types/node"
       ]
     },
+    "bytes@3.1.2": {
+      "integrity": "sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg=="
+    },
+    "call-bind-apply-helpers@1.0.2": {
+      "integrity": "sha512-Sp1ablJ0ivDkSzjcaJdxEunN5/XvksFJ2sMBFfq6x0ryhQV/2b/KwFe21cMpmHtPOSij8K99/wSfoEuTObmuMQ==",
+      "dependencies": [
+        "es-errors",
+        "function-bind"
+      ]
+    },
+    "call-bound@1.0.4": {
+      "integrity": "sha512-+ys997U96po4Kx/ABpBCqhA9EuxJaQWDQg7295H4hBphv3IZg0boBKuwYpt4YXp6MZ5AmZQnU/tyMTlRpaSejg==",
+      "dependencies": [
+        "call-bind-apply-helpers",
+        "get-intrinsic"
+      ]
+    },
     "caniuse-lite@1.0.30001835": {
       "integrity": "sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww=="
     },
-    "clone-stats@0.0.1": {
-      "integrity": "sha512-dhUqc57gSMCo6TX85FLfe51eC/s+Im2MLkAgJwfaRRexR2tA4dd3eLEW4L6efzHc2iNorrRRXITifnDLlRrhaA=="
+    "content-disposition@2.0.1": {
+      "integrity": "sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog=="
     },
-    "clone@1.0.4": {
-      "integrity": "sha512-JQHZ2QMW6l3aH/j6xCqQThY/9OH4D/9ls34cgkUBiEeocRTU04tHfKPBsUK1PqZCUQM7GiA0IIXJSuXHI64Kbg=="
+    "content-type@1.0.5": {
+      "integrity": "sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA=="
+    },
+    "content-type@2.1.0": {
+      "integrity": "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="
     },
     "convert-source-map@2.0.0": {
       "integrity": "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="
     },
-    "core-util-is@1.0.3": {
-      "integrity": "sha512-ZQBvi1DcpJ4GDqanjucZ2Hj3wEO5pZDS89BWbkcrvdxksJorwUDDZamX9ldFkp9aw2lmBDLgkObEA4DWNJ9FYQ=="
+    "cookie-signature@1.2.2": {
+      "integrity": "sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg=="
+    },
+    "cookie@0.7.2": {
+      "integrity": "sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w=="
+    },
+    "cors@2.8.6": {
+      "integrity": "sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==",
+      "dependencies": [
+        "object-assign",
+        "vary"
+      ]
+    },
+    "cross-spawn@7.1.2": {
+      "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
+      "dependencies": [
+        "path-key",
+        "shebang-command",
+        "which"
+      ]
     },
     "css-select@7.0.0": {
       "integrity": "sha512-snmjEVXy+1LnwXdxhYvTMj1d9tOh4HxkA1YmoayVBeeyR2C14Pum7fcxJIm4SswYspVy866eYNwlH6xC3/VH5g==",
@@ -1705,8 +1795,8 @@
         "ms"
       ]
     },
-    "denque@1.5.1": {
-      "integrity": "sha512-XwE+iZ4D6ZUB7mfYRMb5wByE8L74HCn30FBN7sWnXksWc1LO1bPDl67pBR9o/kC4z/xSNAwkMYcGgqDV3BE3Hw=="
+    "depd@2.0.0": {
+      "integrity": "sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw=="
     },
     "detect-libc@2.1.2": {
       "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ=="
@@ -1736,8 +1826,22 @@
         "domhandler"
       ]
     },
+    "dunder-proto@1.0.1": {
+      "integrity": "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==",
+      "dependencies": [
+        "call-bind-apply-helpers",
+        "es-errors",
+        "gopd"
+      ]
+    },
+    "ee-first@1.1.1": {
+      "integrity": "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="
+    },
     "electron-to-chromium@1.5.514": {
       "integrity": "sha512-RXFaN3odEsS5dAlmZ2k3HJ506RnVpTNBDobgViNgEQ5oz2OFAgOvB1DNgbdz/uff65MD5ngGKF8s3m3anj9uSw=="
+    },
+    "encodeurl@2.0.3": {
+      "integrity": "sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w=="
     },
     "enhanced-resolve@5.27.2": {
       "integrity": "sha512-Cpp3nuaI7ZdgEsvVP6zzk08uxrfGTSUnDwijv6PZfe8qHjcUYv5X9bJF71WTt5HwOeaeVandf9zACK4jcWroNw==",
@@ -1754,6 +1858,18 @@
     },
     "entities@9.0.0": {
       "integrity": "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg=="
+    },
+    "es-define-property@1.0.1": {
+      "integrity": "sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g=="
+    },
+    "es-errors@1.3.0": {
+      "integrity": "sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw=="
+    },
+    "es-object-atoms@1.1.2": {
+      "integrity": "sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw==",
+      "dependencies": [
+        "es-errors"
+      ]
     },
     "esbuild@0.28.2": {
       "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
@@ -1791,11 +1907,73 @@
     "escalade@3.2.0": {
       "integrity": "sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA=="
     },
+    "escape-html@1.0.3": {
+      "integrity": "sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow=="
+    },
     "estree-walker@2.0.2": {
       "integrity": "sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w=="
     },
+    "etag@1.8.1": {
+      "integrity": "sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg=="
+    },
+    "eventsource-parser@3.1.1": {
+      "integrity": "sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ=="
+    },
+    "eventsource@3.0.7": {
+      "integrity": "sha512-CRT1WTyuQoD771GW56XEZFQ/ZoSfWid1alKGDYMmkt2yl8UXrVR4pspqWNEcqKvVIzg6PAltWjxcSSPrboA4iA==",
+      "dependencies": [
+        "eventsource-parser"
+      ]
+    },
+    "express-rate-limit@8.7.6_express@5.3.0": {
+      "integrity": "sha512-dJhOEVq65pkGdDvM1sw/w8FbZTC+zvbfK53sW/7wXLnIaNw6p9lD9R5jz87T1XAyOKrxU8ICDlibW9VvlZ9p4Q==",
+      "dependencies": [
+        "debug",
+        "express",
+        "ip-address"
+      ]
+    },
+    "express@5.3.0": {
+      "integrity": "sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==",
+      "dependencies": [
+        "accepts",
+        "body-parser",
+        "content-disposition",
+        "content-type@2.1.0",
+        "cookie",
+        "cookie-signature",
+        "debug",
+        "depd",
+        "encodeurl",
+        "escape-html",
+        "etag",
+        "finalhandler",
+        "fresh",
+        "http-errors",
+        "merge-descriptors",
+        "mime-types",
+        "on-finished",
+        "once",
+        "parseurl",
+        "proxy-addr",
+        "qs",
+        "range-parser",
+        "router",
+        "send",
+        "serve-static",
+        "statuses",
+        "type-is",
+        "vary"
+      ]
+    },
     "fake-indexeddb@6.2.5": {
       "integrity": "sha512-CGnyrvbhPlWYMngksqrSSUT1BAVP49dZocrHuK0SvtR0D5TMs5wP0o3j7jexDJW01KSadjBp1M/71o/KR3nD1w=="
+    },
+    "fast-deep-equal@3.1.3": {
+      "integrity": "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q=="
+    },
+    "fast-uri@3.1.9": {
+      "integrity": "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ=="
     },
     "fdir@6.5.0_picomatch@4.0.5": {
       "integrity": "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==",
@@ -1809,11 +1987,22 @@
     "fflate@0.8.3": {
       "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA=="
     },
-    "first-chunk-stream@2.0.0": {
-      "integrity": "sha512-X8Z+b/0L4lToKYq+lwnKqi9X/Zek0NibLpsJgVsSxpoYq7JtiCtRb5HqKVEjEw/qAb/4AKKRLOwwKHlWNpm2Eg==",
+    "finalhandler@2.1.1": {
+      "integrity": "sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA==",
       "dependencies": [
-        "readable-stream"
+        "debug",
+        "encodeurl",
+        "escape-html",
+        "on-finished",
+        "parseurl",
+        "statuses"
       ]
+    },
+    "forwarded@0.2.0": {
+      "integrity": "sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow=="
+    },
+    "fresh@2.0.0": {
+      "integrity": "sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A=="
     },
     "fsevents@2.3.2": {
       "integrity": "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==",
@@ -1825,8 +2014,36 @@
       "os": ["darwin"],
       "scripts": true
     },
+    "function-bind@1.1.2": {
+      "integrity": "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA=="
+    },
     "gensync@1.0.0-beta.2": {
       "integrity": "sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg=="
+    },
+    "get-intrinsic@1.3.0": {
+      "integrity": "sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==",
+      "dependencies": [
+        "call-bind-apply-helpers",
+        "es-define-property",
+        "es-errors",
+        "es-object-atoms",
+        "function-bind",
+        "get-proto",
+        "gopd",
+        "has-symbols",
+        "hasown",
+        "math-intrinsics"
+      ]
+    },
+    "get-proto@1.0.1": {
+      "integrity": "sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==",
+      "dependencies": [
+        "dunder-proto",
+        "es-object-atoms"
+      ]
+    },
+    "gopd@1.2.0": {
+      "integrity": "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg=="
     },
     "graceful-fs@4.2.12": {
       "integrity": "sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw=="
@@ -1843,18 +2060,55 @@
         "ws"
       ]
     },
+    "has-symbols@1.1.0": {
+      "integrity": "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ=="
+    },
+    "hasown@2.0.4": {
+      "integrity": "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==",
+      "dependencies": [
+        "function-bind"
+      ]
+    },
+    "hono@4.13.28": {
+      "integrity": "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="
+    },
+    "http-errors@2.0.1": {
+      "integrity": "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==",
+      "dependencies": [
+        "depd",
+        "inherits",
+        "setprototypeof",
+        "statuses",
+        "toidentifier"
+      ]
+    },
+    "iconv-lite@0.7.3": {
+      "integrity": "sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==",
+      "dependencies": [
+        "safer-buffer"
+      ]
+    },
     "inherits@2.0.4": {
       "integrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="
     },
-    "is-utf8@0.2.1": {
-      "integrity": "sha512-rMYPYvCzsXywIsldgLaSoPlw5PfoB/ssr7hY4pLfcodrA5M/eArza1a9VmTiNIBNMjOGr1Ow9mTyU2o69U6U9Q=="
+    "ip-address@10.7.8": {
+      "integrity": "sha512-+8FnKCMojco38ZaIPeXH3tuGvPugGeu9qn3047/yst8m7wfd4B9H4rXTi9rD3hRTIQqYEj8EAea0MpBHR0m6Lg=="
     },
-    "isarray@1.0.0": {
-      "integrity": "sha512-VLghIWNM6ELQzo7zwmcg0NmTVyWKYjvIeM83yjp0wRDTmUnrM678fQbcKBo6n2CJEF0szoG//ytg+TKla89ALQ=="
+    "ipaddr.js@1.9.1": {
+      "integrity": "sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g=="
+    },
+    "is-promise@4.0.0": {
+      "integrity": "sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ=="
+    },
+    "isexe@2.0.0": {
+      "integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw=="
     },
     "jiti@2.7.0": {
       "integrity": "sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==",
       "bin": true
+    },
+    "jose@6.3.1": {
+      "integrity": "sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg=="
     },
     "js-tokens@4.0.0": {
       "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="
@@ -1862,6 +2116,12 @@
     "jsesc@3.1.0": {
       "integrity": "sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA==",
       "bin": true
+    },
+    "json-schema-traverse@1.0.0": {
+      "integrity": "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="
+    },
+    "json-schema-typed@8.0.2": {
+      "integrity": "sha512-fQhoXdcvc3V28x7C7BMs4P5+kNlgUURe2jmUT1T//oBRMDrqy1QPelJimwZGo7Hg9VPV3EQV5Bnq4hbFy2vetA=="
     },
     "json5@2.2.3": {
       "integrity": "sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==",
@@ -1944,9 +2204,6 @@
         "lightningcss-win32-x64-msvc"
       ]
     },
-    "lodash@4.18.1": {
-      "integrity": "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q=="
-    },
     "lru-cache@5.1.1": {
       "integrity": "sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==",
       "dependencies": [
@@ -1963,6 +2220,24 @@
       "integrity": "sha512-zEGgrtUG8crk+TrMacJSVABU4DYDDkS8uqgU3ohrn/2fW9C2AEfUrO3m6IhpIpQpl7YcVpiXXC9cSMWDANT3dg==",
       "bin": true
     },
+    "math-intrinsics@1.1.0": {
+      "integrity": "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="
+    },
+    "media-typer@1.1.1": {
+      "integrity": "sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ=="
+    },
+    "merge-descriptors@2.0.0": {
+      "integrity": "sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g=="
+    },
+    "mime-db@1.54.0": {
+      "integrity": "sha512-aU5EJuIN2WDemCcAp2vFBfp/m4EAhWJnUNSSw0ixs7/kXbd6Pg64EmwJkNdFhB8aWt1sH2CTXrLxo/iAGV3oPQ=="
+    },
+    "mime-types@3.0.2": {
+      "integrity": "sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A==",
+      "dependencies": [
+        "mime-db"
+      ]
+    },
     "minisearch@7.2.0": {
       "integrity": "sha512-dqT2XBYUOZOiC5t2HRnwADjhNS2cecp9u+TJRiJ1Qp/f5qjkeT5APcGPjHw+bz89Ms8Jp+cG4AlE+QZ/QnDglg=="
     },
@@ -1975,6 +2250,12 @@
     "nanoid@3.3.18": {
       "integrity": "sha512-DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w==",
       "bin": true
+    },
+    "negotiator@1.1.0": {
+      "integrity": "sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==",
+      "dependencies": [
+        "content-type@2.1.0"
+      ]
     },
     "node-html-parser@9.0.22": {
       "integrity": "sha512-R7HD3fEyVwkK7bTGYVEZSJF6XhTOvshPDSenuDVv7wDqXlnGxddVsyT3KkWFneKuTX0n2jnru3Hq01xEDbEPXA==",
@@ -1995,8 +2276,32 @@
         "boolbase"
       ]
     },
-    "parse5@2.2.3": {
-      "integrity": "sha512-yJQdbcT+hCt6HD+BuuUvjHUdNwerQIKSJSm7tXjtp6oIH5Mxbzlt/VIIeWxblsgcDt1+E7kxPeilD5McWswStA=="
+    "object-assign@4.1.1": {
+      "integrity": "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg=="
+    },
+    "object-inspect@1.14.0": {
+      "integrity": "sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ=="
+    },
+    "on-finished@2.4.2": {
+      "integrity": "sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ==",
+      "dependencies": [
+        "ee-first"
+      ]
+    },
+    "once@1.4.0": {
+      "integrity": "sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==",
+      "dependencies": [
+        "wrappy"
+      ]
+    },
+    "parseurl@1.3.3": {
+      "integrity": "sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ=="
+    },
+    "path-key@3.1.1": {
+      "integrity": "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q=="
+    },
+    "path-to-regexp@8.4.2": {
+      "integrity": "sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA=="
     },
     "picocolors@1.1.1": {
       "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="
@@ -2007,17 +2312,8 @@
     "picomatch@4.0.5": {
       "integrity": "sha512-RvwwcruNjI1ncT5xRakeyS9Lf8lcItv34KD+aif+VH9kduAyfYBipGh12274xtenIPZ119/R9BdTBa8gAwSh0A=="
     },
-    "pify@2.3.0": {
-      "integrity": "sha512-udgsAY+fTnvv7kI7aaxbqwWNb0AHiB0qBO89PZKPkoTmGOgdbrHDKD+0B2X4uTfJ/FT1R09r9gTsjUjNJotuog=="
-    },
-    "pinkie-promise@2.0.1": {
-      "integrity": "sha512-0Gni6D4UcLTbv9c57DfxDGdr41XfgUjqWZu492f0cIGr16zDU06BWP/RAEvOuo7CQ0CNjHaLlM59YJJFm3NWlw==",
-      "dependencies": [
-        "pinkie"
-      ]
-    },
-    "pinkie@2.0.4": {
-      "integrity": "sha512-MnUuEycAemtSaeFSjXKW/aroV7akBbY+Sv+RkyqFjgAe73F+MR0TBWKBRDkmfWq/HiFmdavfZ1G7h4SPZXaCSg=="
+    "pkce-challenge@5.0.2": {
+      "integrity": "sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA=="
     },
     "playwright-core@1.57.0": {
       "integrity": "sha512-agTcKlMw/mjBWOnD6kFZttAAGHgi/Nw0CZ2o6JqWSbMlI219lAFLZZCyqByTsvVAJq5XA5H8cA6PrvBRpBWEuQ==",
@@ -2059,8 +2355,12 @@
         "preact-render-to-string"
       ]
     },
-    "process-nextick-args@2.0.1": {
-      "integrity": "sha512-3ouUOpQhtgrbOa17J7+uxOTpITYWaGP7/AhoR3+A+/1e9skrzelGi/dXzEYyvbxubEF6Wn2ypscTKiKJFFn1ag=="
+    "proxy-addr@2.0.8": {
+      "integrity": "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==",
+      "dependencies": [
+        "forwarded",
+        "ipaddr.js"
+      ]
     },
     "pvtsutils@1.3.6": {
       "integrity": "sha512-PLgQXQ6H2FWCaeRak8vvk1GW462lMxB5s3Jm673N82zI4vqtVUPuZdffdZbPDFRoU8kAhItWFtPCWiPpp4/EDg==",
@@ -2071,16 +2371,23 @@
     "pvutils@1.2.0": {
       "integrity": "sha512-BbubeCEyTuQjVMakvJQ/Sxbc93F2pwmbsxONT/ZRrwU7Ua38d8unYTwXpTVLAKJ4BDuH9IGztCjQcd/N/39Dvg=="
     },
-    "readable-stream@2.3.8": {
-      "integrity": "sha512-8p0AUk4XODgIewSi0l8Epjs+EVnWiK7NoDIEGU0HhE7+ZyY8D1IMY7odu5lRrFXGg71L15KG8QrPmum45RTtdA==",
+    "qs@6.17.2": {
+      "integrity": "sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==",
       "dependencies": [
-        "core-util-is",
-        "inherits",
-        "isarray",
-        "process-nextick-args",
-        "safe-buffer",
-        "string_decoder",
-        "util-deprecate"
+        "es-define-property",
+        "side-channel"
+      ]
+    },
+    "range-parser@1.3.0": {
+      "integrity": "sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw=="
+    },
+    "raw-body@3.0.2": {
+      "integrity": "sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==",
+      "dependencies": [
+        "bytes",
+        "http-errors",
+        "iconv-lite",
+        "unpipe"
       ]
     },
     "reflect-metadata@0.2.2": {
@@ -2089,8 +2396,8 @@
     "regexparam@3.0.0": {
       "integrity": "sha512-RSYAtP31mvYLkAHrOlh25pCNQ5hWnT106VukGaaFfuJrZFkGRX5GhUAdPqpSDXxOhA2c4akmRuplv1mRqnBn6Q=="
     },
-    "replace-ext@0.0.1": {
-      "integrity": "sha512-AFBWBy9EVRTa/LhEcG8QDP3FvpwZqmvN2QFDuJswFeaVhWnZMp8q3E6Zd90SR04PlIwfGdyVjNyLPyen/ek5CQ=="
+    "require-from-string@2.0.2": {
+      "integrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="
     },
     "rollup@4.62.4": {
       "integrity": "sha512-RXOqwaPsBGjMNMa4sQjDjHieHEZDFoj/Rdr46l2MU5DfEs16wHJPC2RPTPHWhNl+M3aI472LLqFkFKut4SblOg==",
@@ -2128,12 +2435,95 @@
       ],
       "bin": true
     },
-    "safe-buffer@5.1.2": {
-      "integrity": "sha512-Gd2UZBJDkXlY7GbJxfsE8/nvKkUEU1G38c1siN6QP6a9PT9MmHB8GnpscSmMJSoF8LOIrt8ud/wPtojys4G6+g=="
+    "router@2.3.0": {
+      "integrity": "sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w==",
+      "dependencies": [
+        "debug",
+        "depd",
+        "is-promise",
+        "parseurl",
+        "path-to-regexp"
+      ]
+    },
+    "safer-buffer@2.1.2": {
+      "integrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg=="
     },
     "semver@6.3.2": {
       "integrity": "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==",
       "bin": true
+    },
+    "send@1.2.1": {
+      "integrity": "sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==",
+      "dependencies": [
+        "debug",
+        "encodeurl",
+        "escape-html",
+        "etag",
+        "fresh",
+        "http-errors",
+        "mime-types",
+        "ms",
+        "on-finished",
+        "range-parser",
+        "statuses"
+      ]
+    },
+    "serve-static@2.2.1": {
+      "integrity": "sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw==",
+      "dependencies": [
+        "encodeurl",
+        "escape-html",
+        "parseurl",
+        "send"
+      ]
+    },
+    "setprototypeof@1.2.0": {
+      "integrity": "sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw=="
+    },
+    "shebang-command@2.0.0": {
+      "integrity": "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==",
+      "dependencies": [
+        "shebang-regex"
+      ]
+    },
+    "shebang-regex@3.0.0": {
+      "integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A=="
+    },
+    "side-channel-list@1.0.1": {
+      "integrity": "sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==",
+      "dependencies": [
+        "es-errors",
+        "object-inspect"
+      ]
+    },
+    "side-channel-map@1.0.1": {
+      "integrity": "sha512-VCjCNfgMsby3tTdo02nbjtM/ewra6jPHmpThenkTYh8pG9ucZ/1P8So4u4FGBek/BjpOVsDCMoLA/iuBKIFXRA==",
+      "dependencies": [
+        "call-bound",
+        "es-errors",
+        "get-intrinsic",
+        "object-inspect"
+      ]
+    },
+    "side-channel-weakmap@1.0.2": {
+      "integrity": "sha512-WPS/HvHQTYnHisLo9McqBHOJk2FkHO/tlpvldyrnem4aeQp4hai3gythswg6p01oSoTl58rcpiFAjF2br2Ak2A==",
+      "dependencies": [
+        "call-bound",
+        "es-errors",
+        "get-intrinsic",
+        "object-inspect",
+        "side-channel-map"
+      ]
+    },
+    "side-channel@1.1.1": {
+      "integrity": "sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ==",
+      "dependencies": [
+        "es-errors",
+        "object-inspect",
+        "side-channel-list",
+        "side-channel-map",
+        "side-channel-weakmap"
+      ]
     },
     "simple-code-frame@1.3.0": {
       "integrity": "sha512-MB4pQmETUBlNs62BBeRjIFGeuy/x6gGKh7+eRUemn1rCFhqo7K+4slPqsyizCbcbYLnaYqaoZ2FWsZ/jN06D8w==",
@@ -2153,24 +2543,8 @@
     "stack-trace@1.0.0": {
       "integrity": "sha512-H6D7134xi6qONvh7ZHKgviXf+rd3vhGBSvebPZCaUkd8zvQ+7PtDw6CljPTe4cXWNf2IKZGNqw6VJXSb9IgBpA=="
     },
-    "string_decoder@1.1.1": {
-      "integrity": "sha512-n/ShnvDi6FHbbVfviro+WojiFzv+s8MPMHBczVePfUpDJLwoLT0ht1l4YwBCbi8pJAveEEdnkHyPyTP/mzRfwg==",
-      "dependencies": [
-        "safe-buffer"
-      ]
-    },
-    "strip-bom-stream@2.0.0": {
-      "integrity": "sha512-yH0+mD8oahBZWnY43vxs4pSinn8SMKAdml/EOGBewoe1Y0Eitd0h2Mg3ZRiXruUW6L4P+lvZiEgbh0NgUGia1w==",
-      "dependencies": [
-        "first-chunk-stream",
-        "strip-bom"
-      ]
-    },
-    "strip-bom@2.0.0": {
-      "integrity": "sha512-kwrX1y7czp1E69n2ajbG65mIo9dqvJ+8aBQXOGVxqwvNbsXdFM6Lq37dLAY3mknUwru8CfcCbfOLL/gMo+fi3g==",
-      "dependencies": [
-        "is-utf8"
-      ]
+    "statuses@2.0.2": {
+      "integrity": "sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw=="
     },
     "tailwind-merge@3.7.0": {
       "integrity": "sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA=="
@@ -2188,6 +2562,9 @@
         "picomatch@4.0.5"
       ]
     },
+    "toidentifier@1.0.1": {
+      "integrity": "sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA=="
+    },
     "tslib@1.14.1": {
       "integrity": "sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg=="
     },
@@ -2200,11 +2577,22 @@
         "tslib@1.14.1"
       ]
     },
+    "type-is@2.1.0": {
+      "integrity": "sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==",
+      "dependencies": [
+        "content-type@2.1.0",
+        "media-typer",
+        "mime-types"
+      ]
+    },
     "undici-types@8.9.0": {
       "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="
     },
     "unpdf@2.1.0": {
       "integrity": "sha512-G/Hsrm++g0EoubUhV8TDFItq6oQ+FUu9EMvIRtHUwseKXB0iJoCvaLvBGOpYUBqyvggv/XfxhYYtohL2QpE3xQ=="
+    },
+    "unpipe@1.0.0": {
+      "integrity": "sha512-pjy2bYhSsufwWlKwPc+l3cN7+wuJlK6uz0YdJEOlQDbl6jo/YlPi4mb8agUkVC8BF7V8NuzeyPNqRksA3hztKQ=="
     },
     "update-browserslist-db@1.4.0_browserslist@4.30.0": {
       "integrity": "sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==",
@@ -2215,27 +2603,8 @@
       ],
       "bin": true
     },
-    "util-deprecate@1.0.2": {
-      "integrity": "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw=="
-    },
-    "vinyl-file@2.0.0": {
-      "integrity": "sha512-44i5QVLwRPbiRyuiHJ+zJXooNNRXUUifdfYIC1Gm7YTlemMgYQrZ+q1LERS6AYAN8w0xe7n9OgjEYckQjR5+4g==",
-      "dependencies": [
-        "graceful-fs",
-        "pify",
-        "pinkie-promise",
-        "strip-bom",
-        "strip-bom-stream",
-        "vinyl"
-      ]
-    },
-    "vinyl@1.2.0": {
-      "integrity": "sha512-Ci3wnR2uuSAWFMSglZuB8Z2apBdtOyz8CV7dC6/U1XbltXBC+IuutUkXQISz01P+US2ouBuesSbV6zILZ6BuzQ==",
-      "dependencies": [
-        "clone",
-        "clone-stats",
-        "replace-ext"
-      ]
+    "vary@1.1.2": {
+      "integrity": "sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg=="
     },
     "vite-prerender-plugin@0.5.15_vite@7.3.8": {
       "integrity": "sha512-PpYg+jr4MRFD3SEcY5ei7HFPsLscwoEuR10kg8VBuJzUlVidPY53GINlc5erPukI7+cE4QL6RcT6Z9kSGS8t3w==",
@@ -2267,6 +2636,13 @@
     "whatwg-mimetype@3.0.0": {
       "integrity": "sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q=="
     },
+    "which@2.0.2": {
+      "integrity": "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==",
+      "dependencies": [
+        "isexe"
+      ],
+      "bin": true
+    },
     "wouter-preact@3.9.0_preact@10.29.8": {
       "integrity": "sha512-rldHdAwygx1yTn8zdopPy7v1uJyYTOF9WFuRg2GYT3zJGUSQZ2d97HfpQQezlxhWxpSEpWFl1YM9EwzekCXIUw==",
       "dependencies": [
@@ -2275,25 +2651,26 @@
         "regexparam"
       ]
     },
+    "wrappy@1.0.2": {
+      "integrity": "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ=="
+    },
     "ws@8.23.1": {
       "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA=="
-    },
-    "x@0.1.2": {
-      "integrity": "sha512-OWy4NiwlOw8nCHnMNQdNTxbhmYqBkrhFZUzad8rI47tagO6jYcGxhce1uUrGcA/vfHCJgrXyKX2mfZXtOaC2tg==",
-      "dependencies": [
-        "async",
-        "denque",
-        "parse5",
-        "pify",
-        "vinyl",
-        "vinyl-file"
-      ]
     },
     "yallist@3.1.1": {
       "integrity": "sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g=="
     },
     "zimmerframe@1.1.5": {
       "integrity": "sha512-msJxIvYDYcoNL+PJsu+7qmpDWsYmAxTY+2TNYXXF0hzBzBk0BMecOqDOG/EckUoKCuKwObfbugIl8QpqHDXeFA=="
+    },
+    "zod-to-json-schema@3.25.2_zod@4.6.7": {
+      "integrity": "sha512-O/PgfnpT1xKSDeQYSCfRI5Gy3hPf91mKVDuYLUHZJMiDFptvP41MSnWofm8dnCm0256ZNfZIM7DSzuSMAFnjHA==",
+      "dependencies": [
+        "zod"
+      ]
+    },
+    "zod@4.6.7": {
+      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     }
   },
   "remote": {
@@ -2581,27 +2958,25 @@
     "dependencies": [
       "jsr:@hectorm/otpauth@9.5.2",
       "jsr:@hono/hono@4.13.8",
-      "jsr:@iuioiua/redis@1.1.10",
-      "jsr:@libs/qrcode@3.1.0",
-      "jsr:@spy4x/bank-statements@1.160.0",
-      "jsr:@spy4x/billing@1.160.0",
-      "jsr:@spy4x/email@1.160.0",
-      "jsr:@spy4x/integrations@1.160.0",
-      "jsr:@spy4x/net@1.160.0",
-      "jsr:@spy4x/platform@1.160.0",
-      "jsr:@spy4x/preact-charts@20.0.0",
-      "jsr:@spy4x/preact-icons@20.0.0",
-      "jsr:@spy4x/preact-server@20.0.0",
-      "jsr:@spy4x/preact-signals@20.0.0",
-      "jsr:@spy4x/preact-system@20.0.0",
-      "jsr:@spy4x/preact-theme@20.0.0",
-      "jsr:@spy4x/preact-ui@20.0.0",
-      "jsr:@spy4x/realtime@1.160.0",
+      "jsr:@spy4x/bank-statements@1.161.0",
+      "jsr:@spy4x/billing@1.161.0",
+      "jsr:@spy4x/email@1.161.0",
+      "jsr:@spy4x/integrations@1.161.0",
+      "jsr:@spy4x/net@1.161.0",
+      "jsr:@spy4x/platform@1.161.0",
+      "jsr:@spy4x/preact-charts@20.1.1",
+      "jsr:@spy4x/preact-icons@20.1.1",
+      "jsr:@spy4x/preact-server@20.1.1",
+      "jsr:@spy4x/preact-signals@20.1.1",
+      "jsr:@spy4x/preact-system@20.1.1",
+      "jsr:@spy4x/preact-theme@20.1.1",
+      "jsr:@spy4x/preact-ui@20.1.1",
+      "jsr:@spy4x/realtime@1.161.0",
       "jsr:@spy4x/realtime@1.91.0",
-      "jsr:@spy4x/search@1.160.0",
-      "jsr:@spy4x/server@1.160.0",
-      "jsr:@spy4x/time@1.160.0",
-      "jsr:@spy4x/validation@1.160.0",
+      "jsr:@spy4x/search@1.161.0",
+      "jsr:@spy4x/server@1.161.0",
+      "jsr:@spy4x/time@1.161.0",
+      "jsr:@spy4x/validation@1.161.0",
       "jsr:@std/async@1.5.1",
       "jsr:@std/encoding@1.0.11",
       "jsr:@std/expect@1.0.17",
@@ -2612,18 +2987,25 @@
       "jsr:@std/testing@1.0.16",
       "jsr:@std/yaml@1.3.0",
       "npm:@axe-core/playwright@4.13.0",
-      "npm:@jsr/spy4x__platform@1.160.0",
-      "npm:@jsr/spy4x__preact-system@20.0.0",
+      "npm:@deno/vite-plugin@2.0.4",
+      "npm:@jsr/spy4x__platform@1.161.0",
+      "npm:@jsr/spy4x__preact-system@20.1.1",
+      "npm:@modelcontextprotocol/sdk@1.32.3",
       "npm:@playwright/test@1.57.0",
+      "npm:@preact/preset-vite@2.10.6",
       "npm:@preact/signals-core@1.12.1",
       "npm:@preact/signals@2.5.1",
+      "npm:@tailwindcss/vite@4.1.18",
       "npm:arktype@2.2.3",
       "npm:fflate@0.8.3",
+      "npm:happy-dom@21.0.4",
       "npm:playwright@1.57.0",
       "npm:postgres@4.2.0",
       "npm:preact-render-to-string@6.7.0",
       "npm:preact@10.29.8",
       "npm:source-map-js@1.2.2",
+      "npm:tailwindcss@4.1.18",
+      "npm:vite@7.3.8",
       "npm:wouter-preact@3.9.0"
     ],
     "packageJson": {
@@ -2632,16 +3014,6 @@
       }
     },
     "members": {
-      "apps/admin": {
-        "dependencies": [
-          "npm:@deno/vite-plugin@2.0.4",
-          "npm:@preact/preset-vite@2.10.6",
-          "npm:@tailwindcss/vite@4.1.18",
-          "npm:happy-dom@21.0.4",
-          "npm:tailwindcss@4.1.18",
-          "npm:vite@7.3.8"
-        ]
-      },
       "apps/extension": {
         "dependencies": [
           "npm:@deno/vite-plugin@2.0.4",
@@ -2654,37 +3026,17 @@
       },
       "apps/mpa": {
         "dependencies": [
-          "jsr:@spy4x/platform@1.160.0",
-          "jsr:@spy4x/server@1.160.0",
-          "jsr:@std/media-types@1.1.0",
-          "npm:@deno/vite-plugin@2.0.4",
-          "npm:@tailwindcss/vite@4.1.18",
-          "npm:@types/babel__core@7.20.5",
-          "npm:preact@10.29.8",
-          "npm:tailwindcss@4.1.18",
-          "npm:vite@7.3.8"
+          "npm:preact@10.29.8"
         ]
       },
       "apps/spa": {
         "dependencies": [
-          "npm:@deno/vite-plugin@2.0.4",
-          "npm:@preact/preset-vite@2.10.6",
-          "npm:@tailwindcss/vite@4.1.18",
           "npm:fake-indexeddb@6.2.5",
-          "npm:happy-dom@21.0.4",
-          "npm:preact-render-to-string@6.7.0",
-          "npm:tailwindcss@4.1.18",
-          "npm:vite@7.3.8"
-        ]
-      },
-      "libs/platform": {
-        "dependencies": [
-          "npm:happy-dom@21.0.4"
+          "npm:preact-render-to-string@6.7.0"
         ]
       },
       "libs/ui": {
         "dependencies": [
-          "npm:happy-dom@21.0.4",
           "npm:preact-render-to-string@6.7.0"
         ]
       }

@@ -35,7 +35,7 @@ import {
   type TransactionsCollection,
   transactionsCollection,
 } from "./transactions-collection.ts"
-import type { Message } from "@ui/message.ts"
+import type { Message } from "@ui/shell/message.ts"
 
 /** One notice the offline layer added, with a stable id so dismissing one leaves the others' DOM nodes untouched. */
 export interface OfflineNotice {
@@ -342,8 +342,8 @@ export function startOffline(
     clear: bumping(device.clear, settled),
     notes: {
       ...device.notes,
-      putNote: bumping(device.notes.putNote, settled),
-      removeNote: bumping(device.notes.removeNote, settled),
+      put: bumping(device.notes.put, settled),
+      remove: bumping(device.notes.remove, settled),
       clear: bumping(device.notes.clear, settled),
     },
   }

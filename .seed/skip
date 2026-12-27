@@ -44,6 +44,7 @@ libs/domain/groups/product-activity.ts
 libs/server/db/migrations/2026_12_16_0004_audit_file_access_once.sql
 apps/mpa/routes/[[lang]]/saas-launch-checklist.tsx
 apps/mpa/launch-checklist.ts
+apps/mpa/referral.test.ts
 apps/mpa/launch-checklist.test.ts
 apps/mpa/islands/launch-checklist.tsx
 apps/mpa/islands/checklist-actions.tsx
@@ -68,7 +69,6 @@ libs/server/db/migrations/2026_12_19_0001_weekly_digests.sql
 libs/server/db/migrations/2026_12_20_0001_attachments_any_record.sql
 libs/server/db/migrations/2026_12_21_0001_billing_gifts.sql
 libs/server/db/migrations/2026_12_22_0001_import_needs_input.sql
-tests/integration/demo.ts
 tests/integration/demo-admins.integration.test.ts
 tests/integration/demo-history.integration.test.ts
 tests/integration/demo-reset.integration.test.ts
@@ -137,3 +137,6 @@ infra/scripts/merge-seed.sh
 infra/scripts/merge-seed.test.sh
 infra/scripts/seed-push-checks.sh
 infra/scripts/seed-push-checks.test.sh
+apps/worker/demo/fake-cohorts.ts
+apps/worker/demo/fake-cohorts.test.ts
+tests/integration/demo-database.integration.test.ts
