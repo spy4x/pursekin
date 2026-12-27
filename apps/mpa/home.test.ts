@@ -138,7 +138,8 @@ describe(`the home page`, () => {
   it(`sells nothing while billing is off`, async () => {
     // The whole document: head tags, header, content, footer and structured data. `US$` is a
     // sample account's balance in a picture's description.
-    const selling = /\/sign-up|(?<!US)\$\d|P1M|you pay|paying|refund|money-back|free trial|paid plan/i
+    const selling =
+      /\/sign-up|(?<!US)\$\d|P1M|you pay|paying|refund|money-back|free trial|paid plan/i
     const html = await home({ billing: false })
 
     expect(html.match(selling)?.[0]).toBeUndefined()

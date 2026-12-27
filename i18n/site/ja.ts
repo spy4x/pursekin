@@ -4,7 +4,7 @@ export default {
   "SiteNav.features": "機能",
   "SiteNav.blog": "ブログ",
   "HeaderAction.selfHost": "セルフ\u200bホスト",
-  "HeaderAction.signUp": "アカウントを作成",
+  "HeaderAction.signUp": "新規登録",
   "SiteFrame.skip": "本文へスキップ",
   "SiteFooter.pitch":
     "カップル、家族、個人のための、複数通貨に対応したオープンソースの家計簿アプリ。",
@@ -118,7 +118,7 @@ export default {
   "CtaBand.title": "1分で動くところを見てみましょう",
   "CtaBand.lead":
     "登録なしでデモを開けます。ゲストアカウントには最初からサンプルデータが入っています。",
-  "CtaBand.signUp": "アカウントを作成",
+  "CtaBand.signUp": "新規登録",
   "SiteNav.logIn": "ログイン",
   "Home.title": "Pursekin：複数通貨で使える世帯の家計簿",
   "Home.description":
@@ -236,7 +236,7 @@ export default {
   "PricingHousehold.devices": "すべてのデバイスにすぐ反映、オフラインでも閲覧可能",
   "PricingHousehold.export": "世帯のデータをいつでもファイルに書き出せます",
   "PricingHousehold.noServer": "サーバーの管理は不要",
-  "PricingHousehold.action": "アカウントを作成",
+  "PricingHousehold.action": "新規登録",
   "PricingHousehold.payment":
     "アカウントを作成してから、月払いか年払いを選び、Stripe のグループ会社 Link を通じてお支払いください。{days} 日間の返金保証付きです。",
   "PricingHousehold.currency":

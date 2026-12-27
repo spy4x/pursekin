@@ -4,7 +4,7 @@ export default {
   "SiteNav.features": "Funktionen",
   "SiteNav.blog": "Blog",
   "HeaderAction.selfHost": "Selbst hosten",
-  "HeaderAction.signUp": "Registrieren",
+  "HeaderAction.signUp": "Regis\u00adtrieren",
   "SiteFrame.skip": "Zum Inhalt springen",
   "SiteFooter.pitch":
     "Ein Open-Source-Haushaltsbuch für mehrere Währungen, für Paare, Familien und Einzelpersonen.",
@@ -118,7 +118,7 @@ export default {
   "NewsletterOff.releases": "Releases auf GitHub",
   "CtaBand.title": "In einer Minute in Aktion sehen",
   "CtaBand.lead": "Öffne die Demo ohne Registrierung: Dein Gastkonto startet mit Beispieldaten.",
-  "CtaBand.signUp": "Registrieren",
+  "CtaBand.signUp": "Regis\u00adtrieren",
   "SiteNav.logIn": "Anmelden",
   "Home.title": "Pursekin: Haushaltsbuch für mehrere Währungen",
   "Home.description":
@@ -239,7 +239,7 @@ export default {
   "PricingHousehold.devices": "Live auf jedem Gerät und auch offline lesbar",
   "PricingHousehold.export": "Exportiere deinen Haushalt jederzeit in eine Datei",
   "PricingHousehold.noServer": "Kein Server, um den du dich kümmern musst",
-  "PricingHousehold.action": "Registrieren",
+  "PricingHousehold.action": "Regis\u00adtrieren",
   "PricingHousehold.payment":
     "Erstelle ein Konto, wähle dann monatlich oder jährlich und zahle über Link, ein Unternehmen von Stripe. {days} Tage Geld-zurück-Garantie.",
   "PricingHousehold.currency":
