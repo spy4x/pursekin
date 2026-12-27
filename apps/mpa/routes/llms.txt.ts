@@ -19,7 +19,7 @@ import { define } from "../utils.ts"
  * and is left out while the catalog is off, has no published item, or the API cannot answer.
  */
 /** What Pursekin is and where it stands, in English: the summary under the title. */
-export const LLMS_SUMMARY = `${siteEnglishText().t(`HomeHero.title`)} ` +
+export const LLMS_SUMMARY = `${siteEnglishText().t(`HomeHero.definition`)} ` +
   `Status: live, in the cloud and self-hosted.`
 
 export const handler = define.handlers({

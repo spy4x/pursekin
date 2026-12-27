@@ -55,19 +55,20 @@ Every screen is delivered at 780 and 390 px wide.
 
 | Screen                 | Page that shows it                        | Screen in the product      | Height at 780 |
 | ---------------------- | ----------------------------------------- | -------------------------- | ------------- |
+| `home-accounts`        | `/`                                       | Accounts, below its title  | 1072          |
 | `for-expats`           | `/for/expats`, `/features/multi-currency` | Accounts                   | 1268          |
 | `for-couples`          | `/for/couples`                            | Overview                   | 1268          |
 | `for-families`         | `/for/families`, `/features/households`   | Members                    | 880           |
 | `for-small-business`   | `/for/small-business`                     | Transactions               | 1096          |
 | `feature-live-sync`    | `/features/live-sync`                     | Transactions               | 1096          |
 | `feature-self-hosting` | `/features/self-hosting`                  | System, in the admin panel | 1408          |
-| `feature-transfers`    | `/features/transfers`                     | Transfer editor            | 1504          |
+| `feature-transfers`    | `/features/transfers`                     | Transfer editor            | 576           |
 | `feature-budgets`      | `/features/budgets`, `/for/individuals`   | Budgets                    | 880           |
 | `feature-goals`        | `/features/goals`                         | Goals                      | 912           |
-| `feature-telegram-bot` | `/features/telegram-bot`                  | Link Telegram dialog       | 802           |
+| `feature-telegram-bot` | `/features/telegram-bot`                  | Link Telegram dialog       | 883           |
 
 A crop's height is written twice: as its `clip` in `capture.ts`, and at twice the size in
-`audience-data.ts` or `features-data.tsx`. Change both together; `feature-pages.test.ts` fails when
+`audience-data.ts`, `features-data.tsx` or `routes/index.tsx`. Change both together; `feature-pages.test.ts` fails when
 a feature page's height differs from its file. The one exception is `feature-telegram-bot`: its crop
 is measured from the dialog, so only its height in `features-data.tsx` is written by hand.
 

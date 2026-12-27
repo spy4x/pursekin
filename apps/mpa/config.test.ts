@@ -20,8 +20,29 @@ describe("readMpaConfig", () => {
       webAppOrigin: "https://www.example.com",
       apiOrigin: "https://app.example.com",
       notes: true,
+      billing: false,
       referrals: false,
     })
+  })
+
+  it("sells plans only with a billing provider the API takes", () => {
+    const rows: [env: string, provider: string | undefined, boolean][] = [
+      ["prod", "stripe", true],
+      ["prod", "fake", false],
+      ["prod", undefined, false],
+      ["prod", "off", false],
+      ["dev", undefined, true],
+      ["dev", "off", false],
+    ]
+
+    for (const [ENV, provider, expected] of rows) {
+      const values = {
+        ...prod,
+        ENV,
+        ...(provider === undefined ? {} : { BILLING_PROVIDER: provider }),
+      }
+      expect(readMpaConfig(env(values)).billing, `${ENV} ${provider}`).toBe(expected)
+    }
   })
 
   it("names the referral reward only when referrals and billing are on, as the API reads them", () => {

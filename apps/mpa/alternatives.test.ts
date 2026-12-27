@@ -6,7 +6,7 @@ import Layout from "./routes/_layout.tsx"
 import { handler as hub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as comparison } from "./routes/[[lang]]/alternatives/[slug].tsx"
 import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
-import { planPrice } from "./routes/[[lang]]/pricing.tsx"
+import { planPrice } from "./household.ts"
 import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED, rivals } from "./alternatives.ts"
 import { ALTERNATIVES as KEYED } from "./alternatives-data.ts"
 import { featurePath } from "./features-data.tsx"
@@ -158,7 +158,7 @@ describe("the comparison pages", () => {
 
       expect(status).toBe(200)
       expect(link).toContain(`href="https://app.example.com/sign-up"`)
-      expect(link).toContain(`data-umami-event="signup"`)
+      expect(link).toContain(`data-umami-event="sign-up"`)
       expect(link).toContain(`data-umami-event-from="alternative-actual-budget"`)
       expect(band.indexOf(`data-e2e="alternative-signup"`))
         .toBeLessThan(band.indexOf(`data-e2e="alternative-band-demo"`))
