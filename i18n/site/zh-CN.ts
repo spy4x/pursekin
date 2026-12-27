@@ -99,6 +99,9 @@ export default {
   "NewsletterOff.lead":
     "想了解 {site} 的更新，可以在 GitHub 上关注它的版本发布，或者看看它现在能做什么。",
   "NewsletterOff.releases": "GitHub 上的版本发布",
+  "CtaBand.title": "一分钟看它跑起来",
+  "CtaBand.lead": "无需注册即可打开演示：你的访客账号自带示例数据。",
+  "CtaBand.signUp": "创建账号",
   "Home.title": "Pursekin：支持多币种的家庭记账软件，可自托管",
   "Home.description":
     "免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币。可部署在自己的服务器上；也可使用付费云服务。",

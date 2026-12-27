@@ -7,6 +7,8 @@ import { createActivityCursor } from "@server/groups/activity-cursor.ts"
 import { createGroupListCursor } from "@server/groups/group-list-cursor.ts"
 import { createNoteListCursor } from "@server/notes/note-list-cursor.ts"
 import { createNotificationCursor } from "@server/notifications/notification-cursor.ts"
+import { createTransactionListCursor } from "@server/transactions/transaction-list-cursor.ts"
+import { createTransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import { config } from "./config.ts"
 
 /** Signs the paging cursors of a group's activity log. */
@@ -20,3 +22,9 @@ export const noteListCursor = await createNoteListCursor(config.authCookieSecret
 
 /** Signs the paging cursors of a person's inbox. */
 export const notificationCursor = await createNotificationCursor(config.authCookieSecret)
+
+/** Signs the paging cursors of a group's entry list. */
+export const transactionListCursor = await createTransactionListCursor(config.authCookieSecret)
+
+/** Signs the paging cursors of a group's transfer list. */
+export const transferListCursor = await createTransferListCursor(config.authCookieSecret)

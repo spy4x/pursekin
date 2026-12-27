@@ -233,6 +233,7 @@ describe("GroupEditorView", () => {
       hasCustomer: true,
       trialEnd: null,
       notice: null,
+      owned: false,
       seatPrice: null,
       period: null,
       gift: null,

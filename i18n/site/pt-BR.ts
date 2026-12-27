@@ -114,6 +114,10 @@ export default {
   "NewsletterOff.lead":
     "Para saber quando {site} mudar, acompanhe as releases no GitHub. Ou veja o que {site} já faz hoje.",
   "NewsletterOff.releases": "Releases no GitHub",
+  "CtaBand.title": "Veja funcionando em um minuto",
+  "CtaBand.lead":
+    "Abra a demo sem criar conta: sua conta de visitante já começa com dados de exemplo.",
+  "CtaBand.signUp": "Criar conta",
   "Home.title": "Pursekin: controle financeiro em várias moedas no seu servidor",
   "Home.description":
     "Controle financeiro grátis e de código aberto para você ou sua família, em várias moedas. Hospede no seu servidor sob AGPL‑3.0 ou use a nuvem paga.",

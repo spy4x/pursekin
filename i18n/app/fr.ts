@@ -1266,8 +1266,7 @@ export default {
   "ReferralLink.copy": "Copier le lien",
   "ReferralLink.copied": "Lien copié",
   "GroupPurchases.title": "Achats ponctuels",
-  "GroupPurchases.description":
-    "Chaque achat est un paiement unique. Il ne se renouvelle pas et ne modifie pas le forfait.",
+  "GroupPurchases.description": "Chaque achat est un paiement unique, sans autre débit ensuite.",
   "GroupPurchases.bought": "Les achats de <group>{group}</group>.",
   "GroupPurchases.boughtMember":
     "Les achats de <group>{group}</group>. Seul le propriétaire du groupe peut acheter.",
@@ -1280,6 +1279,36 @@ export default {
   "GroupPurchases.checkHistory": "Consultez les derniers achats de « {group} ».",
   "PurchaseList.credits": "Pack de crédits",
   "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Remboursé le {date}",
+  "PlanOffer.heading": "{name}, payé une fois",
+  "PlanOffer.covers": {
+    "one":
+      "Tout ce que contient l’abonnement, pour tout le groupe, jusqu’à {count} membre. Payez une fois, sans renouvellement.",
+    "many":
+      "Tout ce que contient l’abonnement, pour tout le groupe, jusqu’à {count} membres. Payez une fois, sans renouvellement.",
+    "other":
+      "Tout ce que contient l’abonnement, pour tout le groupe, jusqu’à {count} membres. Payez une fois, sans renouvellement.",
+  },
+  "PlanOffer.coversNoCap":
+    "Tout ce que contient l’abonnement, pour tout le groupe. Payez une fois, sans renouvellement.",
+  "PlanOffer.until": "{now} jusqu’au {date} (UTC), puis {price}.",
+  "PlanOffer.onSaleUntil": "{now} jusqu’au {date} (UTC).",
+  "PlanOffer.subscribed":
+    "Si vous faites cet achat, votre abonnement prend fin à la fin de la période en cours et ne sera plus débité.",
+  "PlanOffer.subscribedUntil":
+    "Si vous faites cet achat, votre abonnement prend fin le {date} et ne sera plus débité.",
+  "PlanOffer.alreadyCancelled":
+    "Votre abonnement est déjà résilié et prend fin le {date}. Il ne sera plus débité.",
+  "PlanOffer.pastDue":
+    "Si vous faites cet achat, votre abonnement prend fin le {date} et n’est pas renouvelé. D’ici là, Stripe peut encore tenter d’encaisser le paiement qui a échoué.",
+  "PlanOffer.confirming":
+    "Si vous avez payé, cette page se mettra à jour toute seule dès que Stripe aura confirmé le paiement. Cela peut prendre quelques jours, ne payez donc pas une seconde fois.",
+  "PlanOffer.done": "Paiement confirmé",
+  "PlanOffer.doneText": "« {group} » a désormais le forfait {plan}.",
+  "PlanOffer.buy": "Acheter {product}",
+  "OwnedPlan.text": "Payé une seule fois, sans renouvellement.",
+  "OwnedPlan.ending": "Votre abonnement prend fin le {date} et ne sera plus débité.",
+  "OwnedPlan.cancel": "Vous avez déjà acheté {plan}, vous ne perdez donc rien en résiliant.",
   "PurchaseList.quantity": "Quantité\u00a0: {count}",
   "PurchaseList.limit": {
     "one": "Seul {count} achat est affiché, le plus récent.",
