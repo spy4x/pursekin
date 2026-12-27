@@ -238,7 +238,10 @@ function Hero(
   )
 }
 
-/** What the product does, a picture of the real app beside each part. */
+/**
+ * What the product does, a picture of the real app beside each part. Beside two lines of text, the
+ * tall stills are narrower than on a phone, so the desktop rows stay dense.
+ */
 function Rows({ tone }: { tone: BandTone }): JSX.Element {
   const { t, href } = useSite()
   return (
@@ -251,15 +254,17 @@ function Rows({ tone }: { tone: BandTone }): JSX.Element {
           lead={t.t(`HomeRows.currencyText`)}
           more={{ href: href(`/features/multi-currency`) }}
           visual={
-            <ShotFigure
-              lazy
-              shot={{
-                name: `for-expats`,
-                height: 1268,
-                alt: t.t(`FeaturePageMultiCurrency.alt`),
-                caption: t.t(`FeaturePageMultiCurrency.caption`),
-              }}
-            />
+            <div class="xl:mx-auto xl:max-w-xs">
+              <ShotFigure
+                lazy
+                shot={{
+                  name: `for-expats`,
+                  height: 1268,
+                  alt: t.t(`FeaturePageMultiCurrency.alt`),
+                  caption: t.t(`FeaturePageMultiCurrency.caption`),
+                }}
+              />
+            </div>
           }
         />
         <FeatureSection
@@ -276,15 +281,17 @@ function Rows({ tone }: { tone: BandTone }): JSX.Element {
           lead={t.t(`HomeRows.budgetText`)}
           more={{ href: href(`/features/budgets`) }}
           visual={
-            <ShotFigure
-              lazy
-              shot={{
-                name: `feature-budgets`,
-                height: 880,
-                alt: t.t(`FeaturePageBudgets.alt`),
-                caption: t.t(`FeaturePageBudgets.caption`),
-              }}
-            />
+            <div class="xl:mx-auto xl:max-w-xs">
+              <ShotFigure
+                lazy
+                shot={{
+                  name: `feature-budgets`,
+                  height: 880,
+                  alt: t.t(`FeaturePageBudgets.alt`),
+                  caption: t.t(`FeaturePageBudgets.caption`),
+                }}
+              />
+            </div>
           }
         />
         <a
