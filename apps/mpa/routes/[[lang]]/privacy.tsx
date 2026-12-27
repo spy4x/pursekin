@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-24`,
+  updated: `2026-12-27`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="24 December 2026"
+      updated="27 December 2026"
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -227,8 +227,8 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Payments</h3>
       <ul>
         <li>
-          Stripe takes the payment. Pursekin keeps only Stripe's customer and subscription numbers,
-          never your card.
+          Stripe takes the payment through Link, its merchant of record service. Pursekin keeps only
+          Stripe's customer and subscription numbers, never your card.
         </li>
       </ul>
 
@@ -262,8 +262,9 @@ export default define.page(function Privacy({ state }) {
       <ul>
         <li>
           <strong>Stripe</strong>{" "}
-          (United States): takes payments. It receives your email address and card, never your
-          finances.
+          (United States): takes payments, and its service Link sells the subscription as the
+          merchant of record. Stripe and Link receive your email address, card and billing address,
+          never your finances. Link sends the receipts and answers questions about payments.
         </li>
         <li>
           <strong>The mail provider</strong>: delivers sign-in codes, invitations, reminders and the
@@ -514,6 +515,7 @@ export default define.page(function Privacy({ state }) {
           24 December 2026: the AI review switch and monthly counts the operators see in the admin
           panel.
         </li>
+        <li>27 December 2026: payments are sold through Link, Stripe's merchant of record.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

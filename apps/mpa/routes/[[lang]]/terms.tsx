@@ -94,8 +94,14 @@ export default define.page(function Terms({ state }) {
       </p>
       <p>
         You pay from sign-up. There is no free trial: the public demo shows Pursekin with sample
-        data and no account, and the money-back guarantee below covers the rest. Stripe takes the
-        payment; Pursekin never sees your card.
+        data and no account, and the money-back guarantee below covers the rest. Pursekin never sees
+        your card.
+      </p>
+      <p>
+        The subscription is sold through Link, Stripe's merchant of record service: Link takes the
+        payment, sends the receipt and, in the countries it covers, collects and files the tax. Your
+        card statement shows LINK.COM* followed by the product's name, and your contract for
+        Pursekin itself stays with NeatSoft.
       </p>
       <p>
         If the price changes, I e-mail you at least 30 days before, and the new price applies from
@@ -205,8 +211,9 @@ export default define.page(function Terms({ state }) {
       <h2 id="changes">Changes and questions</h2>
       <ul>
         <li>
-          27 December 2026: the price includes any VAT or sales tax, and "When you stop paying" now
-          lists what a household can and cannot do.
+          27 December 2026: the price includes any VAT or sales tax, the subscription is sold
+          through Stripe's Link, and "When you stop paying" now lists what a household can and
+          cannot do.
         </li>
         <li>6 November 2026: the first version, for Pursekin's cloud.</li>
       </ul>

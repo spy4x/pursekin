@@ -1187,7 +1187,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-24T00:00:00.000Z",
+      "/privacy": "2026-12-27T00:00:00.000Z",
       "/terms": "2026-12-27T00:00:00.000Z",
     })
   })
@@ -1281,6 +1281,7 @@ describe("the public website", () => {
     ) expect(html).toContain(record)
     expect(html).toContain(`Frankfurter`)
     expect(html).toContain(`It is not end-to-end encrypted`)
+    expect(html).toContain(`Link, its merchant of record service`)
   })
 
   it("says on the privacy page what passes through Telegram's servers when you use the bot, and that Telegram keeps that chat", async () => {
@@ -1386,6 +1387,8 @@ describe("the public website", () => {
     expect(html).toContain(`The price includes any VAT or sales tax`)
     expect(html).toContain(`You can still read, edit, delete and export what it has`)
     expect(html).toContain(`27 December 2026`)
+    expect(html).toContain(`sold through Link, Stripe&#39;s merchant of record service`)
+    expect(html).toContain(`LINK.COM*`)
     expect(html).toContain(`$40 today, then $40 every year until you cancel.`)
     expect(html).toContain(`$4 today, then $4 every month until you cancel.`)
     expect(html).toContain(`If you are a consumer in Germany`)
