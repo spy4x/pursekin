@@ -368,9 +368,19 @@ test.describe("what a device keeps", () => {
     return { page, groupId, noteId, userId: await userIdOnDevice(page) }
   }
 
-  /** Puts `entry` into the user's queue the way the earlier version of the app wrote it. */
+  /**
+   * Puts `entry` into the user's queue the way the earlier version of the app wrote it: a queue
+   * database at version 1, made anew on a page without the app, which would hold the current
+   * version open. The app upgrades it when it opens next.
+   */
   async function queueAsEarlierVersion(page: Page, userId: number, entry: unknown): Promise<void> {
+    await page.goto("/api/health")
     await page.evaluate(async ({ name, entry }) => {
+      await new Promise<void>((resolve, reject) => {
+        const deleting = indexedDB.deleteDatabase(name)
+        deleting.onsuccess = () => resolve()
+        deleting.onerror = () => reject(deleting.error)
+      })
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         const opening = indexedDB.open(name, 1)
         opening.onupgradeneeded = () =>

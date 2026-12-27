@@ -82,8 +82,18 @@ function subscribePosts(page: Page): string[] {
 
 const email = () => `mpa-bot-check-${uuidV7().slice(-8)}@example.com`
 
-/** Types `address` into the footer's form on `path` and presses its button, once. */
-async function pressFooter(page: Page, address: string, path = "/"): Promise<void> {
+/** Types `address` into the home page's own form and presses its button, once. */
+async function pressHome(page: Page, address: string): Promise<void> {
+  await page.goto("/")
+  await page.locator("[data-e2e=home-subscribe-email]").fill(address)
+  await page.locator("[data-e2e=home-subscribe-submit]").click()
+}
+
+/**
+ * Types `address` into the footer's form on `path` and presses its button, once. Every page has
+ * that form but the home page, which has its own.
+ */
+async function pressFooter(page: Page, address: string, path = "/privacy"): Promise<void> {
   await page.goto(path)
   await page.locator("[data-e2e=footer-subscribe-email]").fill(address)
   await page.locator("[data-e2e=footer-subscribe-submit]").click()
@@ -158,7 +168,7 @@ test("one press on the home page's form ends at Check your inbox and mails the l
   const address = email()
 
   // At once, as with autofill: the API mails only for a form opened two seconds before its post.
-  await pressFooter(page, address)
+  await pressHome(page, address)
 
   await expect(page.locator("[data-e2e=subscribe-sent]")).toBeVisible()
   await expect(page).toHaveURL(`${SITE}/subscribe?state=sent`)

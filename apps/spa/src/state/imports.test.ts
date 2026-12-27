@@ -11,6 +11,8 @@ import { ENGLISH } from "@ui/shell/i18n-testing.ts"
 import { messageText } from "@ui/shell/message.ts"
 import {
   createImportsStore,
+  IMPORT_BUSY_RETRIES,
+  IMPORT_BUSY_RETRY_MS,
   IMPORT_CHECK_DELAY_MS,
   importsHttp,
   type ImportsResult,
@@ -187,6 +189,39 @@ describe(`the imports store`, () => {
     await ticks()
     expect(of(`check`).map((c) => c.args[2])).toEqual([{ title: 0 }, { title: 0, body: 1 }])
     expect(store.check.value).toEqual(newer)
+    expect(store.checking.value).toBe(false)
+  })
+
+  it(`checks again a second later when another device's check of the import was running`, async () => {
+    const { transport, of } = fake({ check: [refusal(429), ok(CHECK)] })
+    const clock = manualTimer()
+    const store = createImportsStore(transport, clock.timer)
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.check.value).toBe(null)
+    expect(store.checking.value).toBe(true)
+    expect(clock.delays).toEqual([IMPORT_BUSY_RETRY_MS])
+    await clock.fire()
+    await ticks()
+    expect(of(`check`).map((c) => c.args[2])).toEqual([{ title: 0 }, { title: 0 }])
+    expect(store.check.value).toEqual(CHECK)
+    expect(store.checking.value).toBe(false)
+  })
+
+  it(`stops checking again after ${IMPORT_BUSY_RETRIES} busy answers`, async () => {
+    const { transport, of } = fake({
+      check: Array.from({ length: IMPORT_BUSY_RETRIES + 1 }, () => refusal(429)),
+    })
+    const clock = manualTimer()
+    const store = createImportsStore(transport, clock.timer)
+    await store.open(GROUP, ID)
+    for (let i = 0; i < IMPORT_BUSY_RETRIES; i++) {
+      await ticks()
+      await clock.fire()
+    }
+    await ticks()
+    expect(of(`check`)).toHaveLength(IMPORT_BUSY_RETRIES + 1)
+    expect(clock.pending()).toBe(0)
     expect(store.checking.value).toBe(false)
   })
 

@@ -106,6 +106,8 @@ export function AdminBlogImage(props: AdminBlogImageProps): JSX.Element {
   useEffect(() => {
     const body = props.textarea()
     const mark = () => focused.current = true
+    // A quick click lands in the body before this effect runs, so its focus event is already gone.
+    if (body && body.ownerDocument.activeElement === body) mark()
     body?.addEventListener(`focus`, mark)
     return () => body?.removeEventListener(`focus`, mark)
   }, [])

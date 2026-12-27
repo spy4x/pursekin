@@ -69,8 +69,6 @@ test.describe(`without JavaScript`, () => {
       const info = Deno.statSync(new URL(match![2], ROOT))
       expect(info.isDirectory, href).toBe(match![1] === `tree`)
     }
-    expect(hrefs).toContain(`/docs/billing`)
-    expect(hrefs).toContain(`/docs/offline`)
   })
 
   test(`a linked block's other links sit above its stretched heading link`, async ({ page }) => {

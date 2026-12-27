@@ -7,7 +7,7 @@ import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render } from "preact"
-import { useRef, useState } from "preact/hooks"
+import { useLayoutEffect, useRef, useState } from "preact/hooks"
 import { act } from "preact/test-utils"
 import {
   AdminBlogImage,
@@ -62,13 +62,22 @@ const BODY = `First.\n\nLast.`
 /** What the fake upload answers: inserted, refused with a reason, or still under way. */
 type Answer = { error: string } | `ok` | Promise<void>
 
-/** A body textarea with the control beside it, and an app that uploads as `answer` says. */
-async function mount(answer: () => Answer = () => `ok`) {
+/**
+ * A body textarea with the control beside it, and an app that uploads as `answer` says.
+ * `focusFirst` puts the cursor in the body before the control is drawn.
+ */
+async function mount(answer: () => Answer = () => `ok`, focusFirst = false) {
   const calls: [string, string, BlogImageSelection | null][] = []
   function Harness() {
     const [image, setImage] = useState<BlogImageDialogState>(NO_BLOG_IMAGE_DIALOG)
     const [body, setBody] = useState(BODY)
     const area = useRef<HTMLTextAreaElement>(null)
+    // A layout effect of the page runs before the control's own effects, as a quick click does.
+    useLayoutEffect(() => {
+      if (!focusFirst) return
+      area.current!.focus()
+      area.current!.setSelectionRange(3, 3)
+    }, [])
     return (
       <ScreenForm onSubmit={() => postSaves++}>
         <textarea ref={area} data-e2e="body" value={body} />
@@ -207,6 +216,16 @@ describe(`the Insert image dialog`, () => {
     expect(dialogOpen()).toBe(false)
     expect(document.activeElement).toBe(textarea())
     expect([textarea().selectionStart, textarea().selectionEnd]).toEqual([head.length, head.length])
+  })
+
+  it(`inserts at the cursor of a body that had focus before the control was ready`, async () => {
+    const { calls } = await mount(undefined, true)
+    await open()
+    await chooseFile(png())
+    await describeAs(`A`)
+    await submit()
+
+    expect(calls[0][2]).toEqual({ start: 3, end: 3 })
   })
 
   it(`inserts at the end when the body never had focus`, async () => {

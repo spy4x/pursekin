@@ -10,7 +10,7 @@ import { type Browser, type Page, type Request } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signedInLanding } from "./fixtures/app.ts"
 import { BILLING_WEBHOOK_PATH, proWebhook } from "./fixtures/billing.ts"
-import { lastMail, nextCode, signUpWithCode } from "./fixtures/sign-up.ts"
+import { freePlanAllowsNothing, lastMail, nextCode, signUpWithCode } from "./fixtures/sign-up.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
 const apiBase = "http://app.localhost"
@@ -130,21 +130,29 @@ test.describe("sign-up through an invitation link", () => {
       await gotoApp(page, invitePath, page.locator("[data-e2e=auth-form-login]"))
 
       // While the free plan allows something, an open server leaves the invitation for its page.
+      // Where it allows nothing, a group of the person's own would be one they have to pay for, so
+      // the sign-up joins the invited group and opens the app.
+      const joinsAtOnce = await freePlanAllowsNothing(request, apiBase)
       const card = page.locator("[data-e2e=invitation-card]")
-      const { requested, verified } = await signUpFromLink(
-        page,
-        invitee,
-        () =>
-          gotoApp(page, invitePath, card, async () => {
-            await page.locator("[data-e2e=mailed-code-step-code]").press("Enter")
-            await page.waitForURL(invitePath)
-          }),
-      )
+      const { requested, verified } = await signUpFromLink(page, invitee, async () => {
+        const send = () => page.locator("[data-e2e=mailed-code-step-code]").press("Enter")
+        if (joinsAtOnce) {
+          await send()
+          await page.waitForURL(signedInLanding())
+          return
+        }
+        await gotoApp(page, invitePath, card, async () => {
+          await send()
+          await page.waitForURL(invitePath)
+        })
+      })
       expect(requested).toEqual([expect.objectContaining({ invitation: token })])
       expect(verified).toEqual([expect.objectContaining({ invitation: token })])
-      await expect(card.locator("[data-e2e=invitation-group]")).toHaveText("Invited team")
-      await card.locator("[data-e2e=invitation-accept]").click()
-      await page.waitForURL(signedInLanding())
+      if (!joinsAtOnce) {
+        await expect(card.locator("[data-e2e=invitation-group]")).toHaveText("Invited team")
+        await card.locator("[data-e2e=invitation-accept]").click()
+        await page.waitForURL(signedInLanding())
+      }
 
       const groups = await page.request.get(`${apiBase}/api/groups`)
       expect(groups.ok(), await groups.text()).toBe(true)

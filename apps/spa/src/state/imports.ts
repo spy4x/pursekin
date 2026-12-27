@@ -14,6 +14,10 @@ import { apiFetch } from "./api.ts"
 
 /** How long after a column change the check runs, so a run of changes costs one check. */
 export const IMPORT_CHECK_DELAY_MS = 400
+/** How long to wait when another device's check of the same import runs (429 `IMPORT_BUSY`). */
+export const IMPORT_BUSY_RETRY_MS = 1_000
+/** How often a busy import is checked again before the page gives up. */
+export const IMPORT_BUSY_RETRIES = 5
 
 /** One call's outcome: the data, or the refusal. `status` 0 means no answer: the network. */
 export type ImportsResult<T> = { ok: true; data: T } | {
@@ -256,9 +260,10 @@ export function createImportsStore(
   /**
    * Checks the open import under the current mapping, one check at a time: the API refuses a
    * second check of an import while one runs (429). A change while one runs waits for its answer,
-   * drops it as stale and sends one more check with the latest mapping.
+   * drops it as stale and sends one more check with the latest mapping. Another device's check
+   * refuses this one too: it is sent again a moment later, `retries` times at most.
    */
-  async function runCheck(): Promise<void> {
+  async function runCheck(retries = IMPORT_BUSY_RETRIES): Promise<void> {
     const group = groupId.value
     const id = openId
     if (group === null || id === null) return
@@ -276,6 +281,14 @@ export function createImportsStore(
     if (mine !== checks) return
     if (checkAgain) {
       void runCheck()
+      return
+    }
+    if (!result.ok && result.status === 429 && retries > 0) {
+      cancelCheck()
+      pendingCheck = timer.set(() => {
+        pendingCheck = null
+        void runCheck(retries - 1)
+      }, IMPORT_BUSY_RETRY_MS)
       return
     }
     checking.value = false
