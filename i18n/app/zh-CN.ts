@@ -643,7 +643,6 @@ export default {
     "仅用于不注明货币的 YNAB 或 Actual Budget 导出文件。留空则使用家庭的主要货币。Firefly III、Wallet by BudgetBakers、Toshl、Spendee、Cashew 和 Zenmoney 会注明每一行的货币。",
   "ImportHistory.newRecord": "新建：{name}",
   "ImportHistory.fieldKind": "类型",
-  "ImportHistory.fieldWholeAmount": "完整金额",
   "ImportHistory.fieldAccount": "账户",
   "ImportHistory.fieldAccountIban": "账户 IBAN",
   "ImportHistory.fieldAccountType": "账户类型",
