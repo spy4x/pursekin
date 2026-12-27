@@ -573,6 +573,25 @@ let liveEntryId: string | null = null
 
 const SCREENS: Screen[] = [
   {
+    name: "home-accounts",
+    // The total and the four accounts, without the page's title: the home page's first screen is
+    // short, so the picture starts with the number it is about.
+    clip: { x: 0, y: 98, width: 390, height: 536 },
+    async open(page) {
+      await gotoApp(page, "/accounts", page.locator("[data-e2e=accounts-total-amount]"))
+    },
+    // The accounts screen names the day of the rates only when every currency has one.
+    check: (page) =>
+      expectTexts(page.locator(`main`), [
+        `At the exchange rates of`,
+        `Bangkok account`,
+        `London account`,
+        `Salary account`,
+        `Dollar savings`,
+      ]),
+    last: (page) => page.locator(`main`).getByText(`Dollar savings`),
+  },
+  {
     // Also the multi-currency feature page's picture.
     name: "for-expats",
     // From the title to the end of the savings card: all four accounts the total adds up.
@@ -698,8 +717,8 @@ const SCREENS: Screen[] = [
   },
   {
     name: "feature-transfers",
-    // From the title to the end of the memo.
-    clip: { x: 0, y: 0, width: 390, height: 752 },
+    // The two amounts and the rate between them.
+    clip: { x: 0, y: 284, width: 390, height: 288 },
     async open(page, seeded) {
       await gotoApp(
         page,
@@ -711,10 +730,8 @@ const SCREENS: Screen[] = [
       await expectValue(page.locator(`[data-e2e=transfer-sent-field]`), `500.00`)
       await expectValue(page.locator(`[data-e2e=transfer-received-field]`), `18250.00`)
       await expectTexts(page.locator(`[data-e2e=transfer-rate]`), [`1 EUR = 36.5 THB`])
-      await expectTexts(page.locator(`[data-e2e=transfer-from]`), [`Salary account`])
-      await expectTexts(page.locator(`[data-e2e=transfer-to]`), [`Bangkok account`])
     },
-    last: (page) => page.locator(`[data-e2e=transfer-memo]`),
+    last: (page) => page.locator(`[data-e2e=transfer-rate]`),
   },
   {
     name: "feature-budgets",
