@@ -153,12 +153,13 @@ test.describe("the notes switched off", () => {
       const list = page.locator(`[data-e2e=tag-list]`)
       await gotoApp(page, `${appBase}/tags`, list)
       await expect(page.getByRole(`heading`, { level: 1, name: `Tags` })).toBeVisible()
-      const railTags = page.locator(`[data-e2e=rail-shell-rail] a[href="/tags"]`)
-      await expect(railTags).toBeVisible()
-      await expect(railTags).toHaveAttribute(`aria-current`, `page`)
       await expect(list).toContainText(`Groceries`)
       await expect(page.locator(`[data-e2e=tag-note-count]`)).toHaveCount(0)
       await expect(page.locator(NOTES_LINK)).toHaveCount(0)
+
+      // With no notes page to lead there, the account menu is the way to the tags.
+      await page.locator(`[data-e2e=account-menu-button]`).click()
+      await expect(page.getByRole(`menu`).locator(`a[href="/tags"]`)).toBeVisible()
     } finally {
       await cleanup(request, email)
     }

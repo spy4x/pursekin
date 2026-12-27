@@ -2,7 +2,7 @@ import type { APIRequestContext, Page } from "@playwright/test"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signedInHome, signedInLanding, signIn } from "./fixtures/app.ts"
-import { createGroup, openGroupTab } from "./fixtures/groups.ts"
+import { createGroup, openGroups, openGroupTab } from "./fixtures/groups.ts"
 import { lastMail, nextCode, signUpWithCode } from "./fixtures/sign-up.ts"
 
 // The stack runs with BILLING_REFERRALS=true (infra/scripts/e2e-local.sh).
@@ -40,8 +40,7 @@ test("a friend who opens the owner's referral link signs up with its code, and t
     }, { keepFree: true })
     expect(signedUp.ok()).toBe(true)
     await signIn(page, owner, password)
-    await page.getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "Groups" }).click()
+    await openGroups(page)
     await createGroup(page, "Club", { keepFree: true })
     await openGroupTab(page, "Billing")
 

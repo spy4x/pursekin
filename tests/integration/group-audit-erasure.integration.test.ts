@@ -143,3 +143,32 @@ Deno.test(`earlier deletions lose private details but live groups and unrelated 
     ])
   })
 })
+
+Deno.test(`earlier deletions of a household lose its account names, balances and category names`, async () => {
+  await withSchema(async (sql) => {
+    const group = uuidV7()
+    const owner = await insertUser(sql)
+    await sql`INSERT INTO groups (id, name, owner_user_id) VALUES (${group}, 'Home', ${owner})`
+    await sql`INSERT INTO audit_events (group_id, event_kind, details) VALUES
+      (NULL, 'account.value_set', '{"name":"Flat","currency":"EUR","from":100,"to":200}'),
+      (NULL, 'account.deleted', '{"name":"Wallet"}'),
+      (NULL, 'category.updated', '{"name":"Therapy","from":"Health"}'),
+      (NULL, 'household.main_currency_changed', '{"from":"EUR","to":"USD"}'),
+      (NULL, 'catalog.updated', '{"name":"Catalog"}'),
+      (NULL, 'blog.post_updated', '{"title":"Post"}'),
+      (${group}, 'account.value_set', '{"name":"Live","from":1,"to":2}')`
+
+    const migration = "2027_02_08_0005_finance_audit_erasure.sql"
+    await applyMigrations(sql, [migration, migration])
+    const rows = await sql`SELECT details FROM audit_events ORDER BY id`
+    expect(rows.map((row) => row.details)).toEqual([
+      {},
+      {},
+      {},
+      {},
+      { name: "Catalog" },
+      { title: "Post" },
+      { name: "Live", from: 1, to: 2 },
+    ])
+  })
+})

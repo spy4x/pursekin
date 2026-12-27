@@ -221,10 +221,11 @@ test.describe("first steps", () => {
   })
 
   for (
-    const [step, place, path, heading] of [
-      [2, "Groups", "/groups", "Groups"],
-      [3, "Notifications", "/notifications", "Notifications"],
-      [4, "Account", null, null],
+    const [step, place, path, menu] of [
+      // The group switcher's menu opens on the group in use, the account menu on its first item.
+      [2, "Group", null, "[role=menuitemradio][aria-checked=true]"],
+      [3, "Notifications", "/notifications", null],
+      [4, "Account", null, "[data-e2e=account-menu-header]"],
     ] as const
   ) {
     test(`the tour's Go to ${place} opens it and ends the tour`, async ({ page, request }) => {
@@ -244,14 +245,14 @@ test.describe("first steps", () => {
         await expect(tour).toBeHidden()
         if (path) {
           await expect(page).toHaveURL(new RegExp(`${path}$`))
-          await expect(page.getByRole("heading", { level: 1, name: heading, exact: true }))
+          await expect(page.getByRole("heading", { level: 1, name: place, exact: true }))
             .toBeFocused()
         } else {
           await expect(page.locator("[data-e2e=onboarding-tour-offer]")).toHaveCount(0)
-          // The menu's first item: open, with focus in it.
-          const first = page.locator("[data-e2e=account-menu-header]")
-          await expect(first).toBeVisible()
-          await expect(first).toBeFocused()
+          // The menu is open, with focus in it.
+          const item = page.locator(menu)
+          await expect(item).toBeVisible()
+          await expect(item).toBeFocused()
         }
       } finally {
         await cleanup(request, email)
