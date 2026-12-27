@@ -12,6 +12,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { BLOG_PATH, postAddress } from "../blog.ts"
 import { listCoverImage } from "../blog-covers.ts"
+import { ArrowLink } from "../components/arrow-link.tsx"
 import { Band, type BandTone } from "../components/band.tsx"
 import { CtaBand } from "../components/cta-band.tsx"
 import { DemoButton } from "../components/demo-button.tsx"
@@ -20,6 +21,7 @@ import { FeatureSection } from "../components/features-section.tsx"
 import { PlanCards } from "../components/plan-cards.tsx"
 import { SectionIntro } from "../components/section-intro.tsx"
 import { ShotFigure } from "../components/shot.tsx"
+import { TrustGrid, type TrustItem } from "../components/trust-grid.tsx"
 import { WhoBuilds } from "../components/who-builds.tsx"
 import { AUTHOR_URL, CONTACT_EMAIL, REPOSITORY_URL } from "../brand.ts"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
@@ -92,12 +94,12 @@ const ENTRIES = [
 ] as const
 
 /** What a careful person asks before trusting the product with money, by catalog key. */
-const TRUST = [
+const TRUST: readonly TrustItem[] = [
   { title: `HomeTrust.bankTitle`, text: `HomeTrust.bankText` },
   { title: `HomeTrust.seeTitle`, text: `HomeTrust.seeText` },
   { title: `HomeTrust.leaveTitle`, text: `HomeTrust.leaveText` },
   { title: `HomeTrust.stopTitle`, text: `HomeTrust.stopText` },
-] as const
+]
 
 /**
  * The questions by their catalog keys, each written out so the catalog test finds it. One with
@@ -378,27 +380,21 @@ function Cost(
   )
 }
 
-function Trust({ tone }: { tone: BandTone }): JSX.Element {
-  const { t } = useSite()
+function Trust({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
+  const { t, href } = useSite()
   return (
     <Band tone={tone} id="trust" labelledBy="trust-title">
       <div class="flex flex-col gap-8">
         <SectionIntro id="trust-title" title={t.t(`HomeTrust.title`)} />
-        <div class="grid gap-8 md:grid-cols-2 md:gap-x-12">
-          {TRUST.map(({ title, text }) => (
-            <div key={title} class="flex max-w-lg flex-col gap-2">
-              <h3 class="text-lg font-semibold">{t.t(title)}</h3>
-              <p class="text-muted text-pretty">{t.t(text)}</p>
-            </div>
-          ))}
-        </div>
+        <TrustGrid items={TRUST} />
+        {billing && <ArrowLink href={href(`/security`)}>{t.t(`SecurityHero.title`)}</ArrowLink>}
       </div>
     </Band>
   )
 }
 
-function Maker({ tone }: { tone: BandTone }): JSX.Element {
-  const { t, rich } = useSite()
+function Maker({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
+  const { t, rich, href } = useSite()
   return (
     <WhoBuilds
       tone={tone}
@@ -411,7 +407,7 @@ function Maker({ tone }: { tone: BandTone }): JSX.Element {
         ),
       }, { email: CONTACT_EMAIL })}
       links={[
-        { label: t.t(`HomeMaker.about`), href: AUTHOR_URL },
+        { label: t.t(`HomeMaker.about`), href: billing ? href(`/about`) : AUTHOR_URL },
         {
           label: t.t(`HomeMaker.code`),
           href: REPOSITORY_URL,
@@ -491,8 +487,8 @@ export default define.page(function Home({ state }) {
     (tone) => <Rows tone={tone} />,
     (tone) => <Entries tone={tone} />,
     ...(state.billing ? [(tone: BandTone) => <Cost tone={tone} state={state} />] : []),
-    (tone) => <Trust tone={tone} />,
-    (tone) => <Maker tone={tone} />,
+    (tone) => <Trust tone={tone} billing={state.billing} />,
+    (tone) => <Maker tone={tone} billing={state.billing} />,
     ...(posts.length > 0 ? [(tone: BandTone) => <Posts tone={tone} posts={posts} />] : []),
     (tone) => <Questions tone={tone} billing={state.billing} />,
   ]

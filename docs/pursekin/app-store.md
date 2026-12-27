@@ -562,9 +562,9 @@ is used for tracking.
 | Diagnostics: Other Diagnostic Data           | Yes       | App Functionality                                  | The server keeps request logs and metrics, with IP addresses, to run and fix the service (`#website`). Declared as linked, because a log line can be matched to a signed-in request.                                                                                           |
 | Surroundings, Body, Other Data Types         | No        |                                                    | None.                                                                                                                                                                                                                                                                            |
 
-Statement reading with AI (DeepSeek, or the household's own provider) is off unless a household
-turns it on, and it receives a masked sample with every letter and digit replaced (`#ai`): it names
-no person and holds none of the household's data, so it adds no data type.
+Pursekin's cloud offers no statement reading with AI yet. When it does, DeepSeek receives a masked
+sample with every letter and digit outside the header row replaced, only after a person sees it and
+sends it (`#ai`): it names no person and holds none of the household's data, so it adds no data type.
 
 ## Age rating
 

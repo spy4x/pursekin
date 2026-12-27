@@ -18,7 +18,8 @@ export default {
   "SiteFooter.changelog": "Registro de cambios",
   "SiteFooter.status": "Qué funciona hoy",
   "SiteFooter.company": "Empresa",
-  "SiteFooter.about": "Sobre Anton",
+  "SiteFooter.about": "Sobre Pursekin",
+  "SiteFooter.security": "Seguridad",
   "SiteFooter.privacy": "Privacidad",
   "SiteFooter.terms": "Términos",
   "FooterNewsletter.title": "Boletín",
@@ -169,7 +170,7 @@ export default {
   "HomeCost.title": "Cuánto cuesta",
   "HomeCost.lead": "La nube y tu propio servidor ejecutan el mismo código.",
   "HomeCost.payment":
-    "Primero creas la cuenta de usuario y después eliges un plan y pagas. No hay periodo de prueba, así que prueba antes la demo. Si no es para ti, escribe a {email} en los {days} días siguientes a la compra del plan y te devolvemos todo.",
+    "Primero creas la cuenta de usuario y después eliges un plan y pagas. No hay periodo de prueba, así que prueba antes la demo. Si no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo.",
   "HomeCost.guide": "Lee la guía para alojarlo tú",
   "HomeCost.compare": "Compáralo con {name}",
   "HomeTrust.title": "Antes de confiarle tu dinero",
@@ -199,7 +200,7 @@ export default {
     "No. Todas las personas de un hogar ven todas sus cuentas. Para tu dinero privado, crea otro hogar y cambia de uno a otro con el mismo acceso. Cada hogar necesita su propio plan de pago.",
   "HomeFaq.trialQuestion": "¿Hay prueba gratis?",
   "HomeFaq.trialAnswer":
-    "No, pero puedes probar la demo sin crear una cuenta de usuario. Si pagas y Pursekin no es para ti, escribe a {email} en los {days} días siguientes a la compra del plan y te devolvemos todo.",
+    "No, pero puedes probar la demo sin crear una cuenta de usuario. Si pagas y Pursekin no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo.",
   "HomeFaq.phoneQuestion": "¿Hay app para el móvil?",
   "HomeFaq.phoneAnswer":
     "Todavía no está en el App Store ni en Google Play. Puedes instalar Pursekin desde el navegador del móvil, y se abre sin conexión.",
@@ -289,7 +290,7 @@ export default {
   "PricingPromise.moveText": "Exporta tu hogar e impórtalo en tu propio servidor.",
   "PricingFaq.trialQuestion": "¿Hay una prueba gratis?",
   "PricingFaq.trialAnswer":
-    "No. Primero creas la cuenta de usuario y después eliges un plan y pagas. Si Pursekin no es para ti, escribe a {email} en los {days} días siguientes a la compra del plan y te devolvemos todo. Si prefieres no pagar nada, alójalo tú gratis.",
+    "No. Primero creas la cuenta de usuario y después eliges un plan y pagas. Si Pursekin no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo. Si prefieres no pagar nada, alójalo tú gratis.",
   "PricingFaq.partnerQuestion": "¿Invitar a mi pareja cuesta más?",
   "PricingFaq.partnerAnswer":
     "No. El precio es por hogar, no por persona. Hasta {members} personas comparten un plan, cada una con su propia cuenta de usuario.",
@@ -1332,7 +1333,6 @@ export default {
   "AlternativeFireflyActualSure.costAnswer":
     "Las cuatro son gratis si las alojas tú. Firefly III, Sure y Pursekin tienen licencia AGPL-3.0, y Actual Budget, MIT. La nube de Pursekin cuesta $40 al año por hogar, impuestos incluidos.",
   "HomeFaq.bankQuestion": "¿Pursekin se conecta a mi banco?",
-  "SiteFooter.aboutHint": "(abre antonshubin.com)",
   "FeatureAccounts.code": "Ver el código de las cuentas",
   "FeatureAccounts.fact1":
     "El servidor calcula el saldo en cada lectura y no lo guarda en ningún sitio, así que nunca se desvía",
@@ -1657,4 +1657,169 @@ export default {
     "Pantalla de movimientos de Pursekin con gastos de ejemplo, incluido un pago en otra moneda con los dos importes.",
   "AudienceSmallBusiness.caption":
     "Datos de ejemplo. Un pago en otra moneda guarda los dos importes.",
+  "AboutPage.title": "Sobre Pursekin: quién lo hace y cómo gana dinero",
+  "AboutPage.description":
+    "Quién hace Pursekin, cómo gana dinero y qué pasa con los datos de tu hogar si la nube cierra algún día.",
+  "AboutHero.eyebrow": "Sobre Pursekin",
+  "AboutHero.title": "Quién está detrás de la app",
+  "AboutHero.lead":
+    "Soy Anton y hago Pursekin. Antes de escribir tus ahorros en la app de un desconocido, conviene saber quién es ese desconocido.",
+  "AboutSummary.company": "Llevo la nube de Pursekin a través de NeatSoft, mi empresa en Singapur.",
+  "AboutSummary.income":
+    "Solo gana dinero con el plan de pago. No hay anuncios y tus datos no se venden.",
+  "AboutSummary.leave": "Puedes exportar tu hogar en cualquier momento, y el código es público.",
+  "AboutMaker.title": "La persona detrás de todo esto",
+  "AboutMaker.since": "Soy Anton Shubin. Creo software desde 2010.",
+  "AboutMaker.company":
+    "Llevo la nube de Pursekin a través de mi empresa, NeatSoft PTE LTD, en Singapur. Por ley, NeatSoft es responsable de los datos que guardas en la nube.",
+  "AboutMaker.code":
+    "Todo el código de Pursekin es público, así que puedes comprobar cómo trata tu dinero.",
+  "AboutMaker.more": "Más sobre mí",
+  "AboutFirst.title": "La primera versión hacía mal las cuentas",
+  "AboutFirst.yen":
+    "Una vez convirtió 100 000 yenes en 10 millones. Es una forma estupenda de hacerse rico, pero solo en la pantalla.",
+  "AboutFirst.rules":
+    "Me quedé con las reglas que me enseñó, tiré el código e hice la app de nuevo. Luego escribí qué había salido mal.",
+  "AboutFirst.link": "Lee sobre los cinco errores",
+  "AboutEarns.title": "Cómo gana dinero Pursekin",
+  "AboutEarns.plan":
+    "La gente paga por la nube: {monthly} al mes o {yearly} al año por un hogar de hasta {members} personas. Es su único ingreso.",
+  "AboutEarns.once": "También puedes pagar una sola vez y usar la nube mientras siga funcionando.",
+  "AboutEarns.noAds": "No hay anuncios y tus datos no se venden.",
+  "AboutEarns.refund":
+    "Si pagas y Pursekin no es para ti, escribe a <mail>{email}</mail> en los {days} días siguientes a tu primer pago y te devuelvo todo.",
+  "AboutEarns.self":
+    "También puedes usar Pursekin gratis en tu propio servidor. Entonces no me pagas nada.",
+  "AboutEarns.pricing": "Ver precios",
+  "AboutCloses.title": "Qué pasa con tus datos si la nube cierra",
+  "AboutCloses.intro": "No tienes que esperar a ese día para tener una salida:",
+  "AboutCloses.export":
+    "La persona propietaria del hogar puede exportarlo a un archivo en cualquier momento.",
+  "AboutCloses.import": "Puedes importar ese archivo en Pursekin en tu propio servidor.",
+  "AboutCloses.code":
+    "El código es público con la licencia AGPL‑3.0, así que puedes seguir usando Pursekin sin mí.",
+  "AboutCloses.notice":
+    "Si decido cerrar la nube, te escribiré un correo al menos {days} días antes.",
+  "AboutNext.title": "¿Aún lo estás pensando?",
+  "AboutNext.text": "Mira cómo se protegen tus datos o hazme una pregunta.",
+  "AboutNext.contact": "Escríbeme",
+  "SecurityPage.title": "¿Es seguro Pursekin? Cómo se protegen tus datos",
+  "SecurityPage.description":
+    "Dónde guarda Pursekin tus datos, cómo se protegen, quién puede verlos y qué falta todavía. Nunca te pide la clave del banco.",
+  "SecurityHero.title": "Cómo se protegen tus datos",
+  "SecurityHero.lead":
+    "Esta página dice dónde se guardan tus datos, quién puede verlos y qué los protege. También dice qué falta.",
+  "SecuritySummary.bank":
+    "Pursekin nunca te pide la clave del banco ni ve el número de tu tarjeta.",
+  "SecuritySummary.where":
+    "Tus datos se guardan en un servidor propio de NeatSoft en Vietnam, con copias de seguridad cifradas cada noche.",
+  "SecuritySummary.limits":
+    "No hay cifrado de extremo a extremo y el disco del servidor todavía no está cifrado. <limits>Ver todos los límites</limits>",
+  "SecurityBank.title": "La clave del banco se queda contigo",
+  "SecurityBank.files":
+    "Pursekin no se conecta a tu banco. Subes un archivo que exporta tu banco o escribes tú los movimientos.",
+  "SecurityBank.card":
+    "Pagas a través de Stripe y su servicio, Link. El número de tu tarjeta les llega a ellos y Pursekin nunca lo ve.",
+  "SecurityWhere.title": "Dónde se guardan tus datos",
+  "SecurityWhere.server":
+    "Tus datos se guardan en Vietnam, en un servidor que pertenece a NeatSoft, mi empresa. No es el servidor de una empresa de alojamiento.",
+  "SecurityWhere.entry":
+    "Tus peticiones llegan primero a un servidor en Singapur que NeatSoft alquila a Hetzner. Ese servidor las pasa al de Pursekin. Para hacerlo, abre el cifrado un momento y luego las vuelve a cifrar.",
+  "SecurityWhere.backup":
+    "Cada noche, Pursekin hace una copia de seguridad cifrada. Se guardan dos copias en máquinas propias de NeatSoft.",
+  "SecurityWhere.privacy": "Lee la página de privacidad",
+  "SecurityProtection.title": "Qué los protege",
+  "SecurityProtection.wayTitle": "En el camino",
+  "SecurityProtection.wayText":
+    "La conexión desde tu navegador está cifrada (HTTPS, con TLS 1.3 en los navegadores actuales). La conexión entre los dos servidores también está cifrada.",
+  "SecurityProtection.passwordTitle": "Tu contraseña",
+  "SecurityProtection.passwordText":
+    "Pursekin no guarda tu contraseña. Guarda un hash con sal, una forma revuelta hecha para que adivinarla sea lento (PBKDF2, 600 000 rondas, más un secreto guardado en el servidor). Tras varios intentos fallidos, el acceso se bloquea durante un rato.",
+  "SecurityProtection.signInTitle": "Iniciar sesión",
+  "SecurityProtection.signInText":
+    "Puedes usar una llave de acceso, un código enviado por correo o un código de una app de autenticación. También puedes ver la lista de dispositivos donde tienes la sesión abierta.",
+  "SecurityProtection.filesTitle": "Los archivos que subes",
+  "SecurityProtection.filesText":
+    "Pursekin revisa el tipo, el tamaño y los primeros bytes de los adjuntos y las imágenes, y ahí no acepta SVG ni HTML. Un extracto bancario debe estar en un formato que Pursekin sepa leer; si no, lo rechaza.",
+  "SecurityProtection.codeTitle": "El código",
+  "SecurityProtection.codeText":
+    "Cada cambio se prueba. El código ajeno que usa Pursekin se revisa en busca de problemas de seguridad conocidos, y el código propio de Pursekin, en busca de contraseñas y claves olvidadas.",
+  "SecurityWho.title": "Quién puede ver tus datos",
+  "SecurityWho.householdTitle": "Tu hogar",
+  "SecurityWho.householdText":
+    "Todas las personas que invitas ven las cuentas y los movimientos del hogar. El rol de cada una decide qué puede cambiar. La app mantiene los datos de cada hogar separados de los demás.",
+  "SecurityWho.operatorTitle": "Quienes llevan la nube",
+  "SecurityWho.operatorText":
+    "Para ayudarte con un problema, un operador puede abrir la app como la ves tú. Un operador es alguien que lleva la nube de Pursekin. La vista es de solo lectura y dura como máximo 30 minutos. Pursekin registra cuándo empieza y cuándo termina.",
+  "SecurityWho.operatorFiles":
+    "Un operador también puede abrir los archivos que subiste. Abrir uno en el panel de administración queda registrado. Las miniaturas de ese panel no se registran, y tampoco un archivo abierto dentro de la vista de solo lectura.",
+  "SecurityWho.aiTitle": "IA",
+  "SecurityWho.aiText":
+    "La IA lee un extracto bancario solo cuando tú se lo pides. La revisión con IA envía cifras de ingresos y gastos, y nombres de categorías, a un proveedor de IA. Está desactivada hasta que un administrador o el propietario la activa para el hogar.",
+  "SecurityWho.companies": "Mira qué empresas tratan tus datos",
+  "SecurityLimits.title": "Lo que Pursekin no tiene",
+  "SecurityLimits.intro": "Mejor leerlo aquí que descubrirlo después.",
+  "SecurityLimits.endToEndTitle": "Sin cifrado de extremo a extremo",
+  "SecurityLimits.endToEndText":
+    "El servidor tiene que leer tus datos para sumar tus totales. Así que quienes llevan el servidor también podrían leerlos.",
+  "SecurityLimits.diskTitle": "El disco del servidor aún no está cifrado",
+  "SecurityLimits.diskText":
+    "Si alguien robara el disco, podría leer lo que contiene. Las copias de seguridad están cifradas.",
+  "SecurityLimits.placeTitle": "Sin copia de seguridad en otro lugar",
+  "SecurityLimits.placeText":
+    "Las dos copias están en el mismo sitio, así que un solo desastre allí podría destruir ambas.",
+  "SecurityLimits.deletedTitle": "Sin fecha exacta para los datos eliminados en las copias",
+  "SecurityLimits.deletedText":
+    "Los datos que eliminas siguen un tiempo en las copias antiguas. Todavía no puedo darte un número exacto de días.",
+  "SecurityLimits.virusTitle": "Sin análisis de virus",
+  "SecurityLimits.virusText": "Pursekin revisa los archivos subidos, pero no busca virus en ellos.",
+  "SecurityLimits.auditTitle": "Sin auditoría externa",
+  "SecurityLimits.auditText":
+    "Ninguna empresa independiente ha revisado la seguridad de Pursekin, y no tiene informe SOC 2.",
+  "SecurityLimits.uptimeTitle": "Sin promesa de disponibilidad",
+  "SecurityLimits.uptimeText": "A veces la nube puede no estar disponible.",
+  "SecurityLimits.rewardTitle": "Sin recompensas por avisar de fallos de seguridad",
+  "SecurityLimits.rewardText": "Te llevas mi agradecimiento, que ninguna tienda acepta.",
+  "SecurityLimits.self":
+    "Si algo de esto te importa demasiado, puedes usar Pursekin en tu propio servidor. Entonces eliges tú el disco, las copias de seguridad y quién tiene acceso.",
+  "SecurityReport.title": "¿Encontraste un problema de seguridad?",
+  "SecurityReport.mail":
+    "Escribe a <mail>{email}</mail> y empieza el asunto con «Security». Por favor, no abras un issue en GitHub para esto, porque cualquiera puede leerlos.",
+  "SecurityReport.tell": "Cuéntame:",
+  "SecurityReport.what": "qué encontraste y dónde",
+  "SecurityReport.steps": "los pasos para volver a verlo",
+  "SecurityReport.harm": "qué podría hacer alguien con ello",
+  "SecurityReport.own":
+    "Por favor, prueba solo con tu propio hogar o tu propio servidor, nunca con datos de otras personas.",
+  "SecurityReport.button": "Avisar de un problema de seguridad",
+  "ContactPage.title": "Contacto de Pursekin: preguntas, reembolsos y errores",
+  "ContactPage.description":
+    "Escribe a Anton, que hace Pursekin, con una pregunta o para pedir un reembolso. Y adónde escribir sobre tus datos, errores y problemas de seguridad.",
+  "ContactHero.title": "Escribe a una persona",
+  "ContactHero.lead": "Soy Anton y hago Pursekin. Escríbeme a {email} y te respondo.",
+  "ContactHero.button": "Escribir a {email}",
+  "ContactPlaces.title": "Adónde escribir",
+  "ContactPlaces.anyTitle": "Preguntas, reembolsos y todo lo demás",
+  "ContactPlaces.anyText": "¿No sabes adónde va tu mensaje? Va aquí.",
+  "ContactPlaces.dataTitle": "Tus datos",
+  "ContactPlaces.dataText":
+    "Pide una copia de tus datos o pide que se eliminen. Por favor, escribe desde el correo de tu cuenta.",
+  "ContactPlaces.bugTitle": "Errores e ideas",
+  "ContactPlaces.bugText":
+    "Abre un issue en GitHub. Cualquiera puede leerlo, así que no incluyas tu nombre, tus saldos ni nada privado. ¿No tienes cuenta de GitHub? Escribe a {email}.",
+  "ContactPlaces.bugLink": "Avisar de un error o proponer una idea",
+  "ContactPlaces.securityTitle": "Problemas de seguridad",
+  "ContactPlaces.securityText":
+    "Por favor, envíalos por correo, para que nadie pueda aprovechar el problema antes de que esté arreglado.",
+  "ContactPlaces.securityLink": "Cómo avisar de un problema de seguridad",
+  "ContactHelp.title": "Si algo no funciona",
+  "ContactHelp.did": "qué hiciste",
+  "ContactHelp.expected": "qué esperabas",
+  "ContactHelp.happened": "qué pasó en su lugar",
+  "ContactHelp.device": "qué dispositivo y navegador usas",
+  "ContactHelp.privacy":
+    "Una captura de pantalla ayuda. Oculta antes tus saldos. Por favor, nunca envíes tu contraseña ni un extracto bancario.",
+  "ContactCompany.title": "La empresa",
+  "ContactCompany.text":
+    "La nube de Pursekin la lleva NeatSoft PTE LTD, una empresa de Singapur. El servidor que guarda tus datos está en Vietnam.",
 } satisfies Catalog

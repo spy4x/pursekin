@@ -43,7 +43,8 @@ export interface MpaConfig {
    */
   notes?: boolean
   /**
-   * Whether the site names the price, offers an account and has a `/pricing` page: on when
+   * Whether the site names the price, offers an account and has the pages about the cloud
+   * (`CLOUD_PAGES` in `pages.ts`): on when
    * `BILLING_PROVIDER` sells plans, as the API reads it (`readBillingSetup`). Missing counts as off.
    */
   billing?: boolean

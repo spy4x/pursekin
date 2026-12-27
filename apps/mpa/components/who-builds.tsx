@@ -1,11 +1,13 @@
 import { type ComponentChildren, Fragment, type JSX } from "preact"
 import { Avatar } from "@spy4x/preact-ui/avatar"
-import { Band, type BandTone } from "./band.tsx"
+import { Band, type BandProps, type BandTone } from "./band.tsx"
 import { SectionIntro } from "./section-intro.tsx"
 
 export interface WhoBuildsProps {
   /** The band's background, to set it apart from its neighbours. */
   tone?: BandTone
+  /** The band's content width: `3xl`, unless the page keeps another left edge. */
+  width?: BandProps["width"]
   /** The maker's photo, a file 64 px wide, and name. */
   photo: { src: string; name: string }
   eyebrow: string
@@ -23,10 +25,10 @@ export interface WhoBuildsProps {
 
 /** Who builds the product: a photo, a few sentences and links. */
 export function WhoBuilds(
-  { tone, photo, eyebrow, title, text, links }: WhoBuildsProps,
+  { tone, width = "3xl", photo, eyebrow, title, text, links }: WhoBuildsProps,
 ): JSX.Element {
   return (
-    <Band tone={tone} id="who" labelledBy="who-title" width="3xl">
+    <Band tone={tone} id="who" labelledBy="who-title" width={width}>
       <div class="flex flex-col gap-6">
         <div class="flex items-center gap-4">
           {/* 48 px drawn, so the 64 px file covers it on most screens. */}

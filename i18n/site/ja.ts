@@ -18,7 +18,8 @@ export default {
   "SiteFooter.changelog": "変更履歴",
   "SiteFooter.status": "現在の対応状況",
   "SiteFooter.company": "運営",
-  "SiteFooter.about": "Antonについて",
+  "SiteFooter.about": "Pursekin について",
+  "SiteFooter.security": "セキュリティ",
   "SiteFooter.privacy": "プライバシー",
   "SiteFooter.terms": "利用規約",
   "FooterNewsletter.title": "ニュースレター",
@@ -173,7 +174,7 @@ export default {
   "HomeCost.title": "料金",
   "HomeCost.lead": "クラウドでも自分のサーバーでも、動くコードは同じです。",
   "HomeCost.payment":
-    "アカウントを作成してから、プランを選んでお支払いください。無料トライアルはないので、まずデモをお試しください。合わなかった場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ、全額返金します。",
+    "アカウントを作成してから、プランを選んでお支払いください。無料トライアルはないので、まずデモをお試しください。合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "HomeCost.guide": "セルフホストの手順を読む",
   "HomeCost.compare": "{name} と比べる",
   "HomeTrust.title": "お金を任せる前に",
@@ -204,7 +205,7 @@ export default {
     "いいえ。世帯の全員が、その世帯のすべての口座を見られます。自分だけのお金は別の世帯を作って管理し、同じアカウントで切り替えてください。有料プランは世帯ごとに必要です。",
   "HomeFaq.trialQuestion": "無料トライアルはありますか？",
   "HomeFaq.trialAnswer":
-    "ありませんが、アカウントなしでデモを試せます。お支払い後に合わないと感じた場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ、全額返金します。",
+    "ありませんが、アカウントなしでデモを試せます。お支払い後に合わないと感じた場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "HomeFaq.phoneQuestion": "スマートフォンのアプリはありますか？",
   "HomeFaq.phoneAnswer":
     "App Store と Google Play にはまだありません。スマートフォンのブラウザからインストールでき、オフラインでも開きます。",
@@ -286,7 +287,7 @@ export default {
   "PricingPromise.moveText": "世帯のデータを書き出して、ご自身のサーバーで取り込めます。",
   "PricingFaq.trialQuestion": "無料トライアルはありますか？",
   "PricingFaq.trialAnswer":
-    "ありません。アカウントを作成してから、プランを選んでお支払いください。Pursekin が合わなかった場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
+    "ありません。アカウントを作成してから、プランを選んでお支払いください。Pursekin が合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
   "PricingFaq.partnerQuestion": "パートナーを招待すると料金は上がりますか？",
   "PricingFaq.partnerAnswer":
     "上がりません。料金は1人ごとではなく1世帯ごとです。最大 {members} 人で1つのプランを共有でき、一人ひとりに自分のアカウントがあります。",
@@ -1289,7 +1290,6 @@ export default {
   "AlternativeFireflyActualSure.costAnswer":
     "4 つともセルフホストなら無料です。Firefly III、Sure、Pursekin は AGPL-3.0、Actual Budget は MIT ライセンスです。Pursekin のクラウド版は 1 世帯あたり税込みで年 $40 です。",
   "HomeFaq.bankQuestion": "Pursekin は銀行と連携しますか？",
-  "SiteFooter.aboutHint": "（antonshubin.comが開きます）",
   "FeatureAccounts.code": "口座のコードを読む",
   "FeatureAccounts.fact1":
     "残高はサーバーが読み出すたびに計算し、どこにも保存しないので、ずれることがありません",
@@ -1601,4 +1601,169 @@ export default {
     "Pursekin の取引画面。サンプルの支出が並び、別の通貨での支払いには両方の金額が表示されています。",
   "AudienceSmallBusiness.caption":
     "サンプルデータです。別の通貨での支払いには両方の金額が残ります。",
+  "AboutPage.title": "Pursekin について：作っている人と収入のしくみ",
+  "AboutPage.description":
+    "Pursekin を作っているのは誰か、どうやって収入を得ているか、クラウドがいつか終了したら世帯のデータはどうなるかをまとめました。",
+  "AboutHero.eyebrow": "このアプリについて",
+  "AboutHero.title": "Pursekin を作っている人",
+  "AboutHero.lead":
+    "Anton です。Pursekin を作っています。知らない人のアプリに貯金の額を入力する前に、その人が誰なのかを知っておいてください。",
+  "AboutSummary.company":
+    "Pursekin のクラウドは、シンガポールの自分の会社 NeatSoft で運営しています。",
+  "AboutSummary.income": "収入は有料プランだけです。広告はなく、データを売ることもありません。",
+  "AboutSummary.leave": "世帯のデータはいつでもエクスポートでき、コードは公開されています。",
+  "AboutMaker.title": "作っている人",
+  "AboutMaker.since": "Anton Shubin です。2010年からソフトウェアを作っています。",
+  "AboutMaker.company":
+    "Pursekin のクラウドは、シンガポールの自分の会社 NeatSoft PTE LTD で運営しています。クラウドに保存されたデータについて、法律上の責任を負うのは NeatSoft です。",
+  "AboutMaker.code":
+    "Pursekin のコードはすべて公開されているので、お金がどう扱われるかを自分で確かめられます。",
+  "AboutMaker.more": "私についてもっと読む",
+  "AboutFirst.title": "最初のバージョンは計算を間違えていました",
+  "AboutFirst.yen":
+    "あるとき、10万円が1,000万円になりました。お金持ちになるには最高の方法ですが、画面の中だけの話です。",
+  "AboutFirst.rules":
+    "そこで学んだルールだけを残し、コードは捨てて、アプリを作り直しました。そのあと、何がうまくいかなかったのかを書きました。",
+  "AboutFirst.link": "5つの間違いについて読む",
+  "AboutEarns.title": "Pursekin の収入",
+  "AboutEarns.plan":
+    "クラウドは有料で、最大{members}人の世帯につき月{monthly}または年{yearly}です。収入はこれだけです。",
+  "AboutEarns.once": "一度だけ支払って、クラウドが続くかぎり使うこともできます。",
+  "AboutEarns.noAds": "広告はなく、データを売ることもありません。",
+  "AboutEarns.refund":
+    "支払ったあとで Pursekin が合わないと感じたら、最初の支払いから{days}日以内に <mail>{email}</mail> へメールをください。全額を返金します。",
+  "AboutEarns.self":
+    "Pursekin は自分のサーバーでも無料で動かせます。その場合、私への支払いはありません。",
+  "AboutEarns.pricing": "料金を見る",
+  "AboutCloses.title": "クラウドが終了したら、データはどうなるか",
+  "AboutCloses.intro": "その日を待たなくても、今すぐ使える出口があります。",
+  "AboutCloses.export": "世帯のオーナーは、いつでも世帯をファイルにエクスポートできます。",
+  "AboutCloses.import": "そのファイルは、自分のサーバーの Pursekin にインポートできます。",
+  "AboutCloses.code":
+    "コードは AGPL‑3.0 ライセンスで公開されているので、私がいなくても Pursekin を使い続けられます。",
+  "AboutCloses.notice":
+    "クラウドを終了すると決めたら、少なくとも{days}日前にメールでお知らせします。",
+  "AboutNext.title": "まだ迷っていますか？",
+  "AboutNext.text": "データがどう守られているかを見るか、私に質問してください。",
+  "AboutNext.contact": "問い合わせる",
+  "SecurityPage.title": "Pursekin は安全？お金のデータの守り方",
+  "SecurityPage.description":
+    "Pursekin がデータをどこに保存し、どう守り、誰が見られるのか、そしてまだ足りないものは何か。銀行のログイン情報を聞くことはありません。",
+  "SecurityHero.title": "データの守り方",
+  "SecurityHero.lead":
+    "データがどこに保存され、誰が見られ、何に守られているかをまとめたページです。足りないものも書いています。",
+  "SecuritySummary.bank":
+    "Pursekin が銀行のログイン情報を聞くことはなく、カード番号を見ることもありません。",
+  "SecuritySummary.where":
+    "データはベトナムにある NeatSoft 所有のサーバーに保存され、毎晩、暗号化されたバックアップが作られます。",
+  "SecuritySummary.limits":
+    "エンドツーエンドの暗号化はなく、サーバーのディスクもまだ暗号化されていません。<limits>制限をすべて見る</limits>",
+  "SecurityBank.title": "銀行のログイン情報は手元に残ります",
+  "SecurityBank.files":
+    "Pursekin は銀行に接続しません。銀行からエクスポートしたファイルをアップロードするか、取引を自分で入力します。",
+  "SecurityBank.card":
+    "支払いには Stripe とそのサービス Link を使います。カード番号はそちらに送られ、Pursekin が見ることはありません。",
+  "SecurityWhere.title": "データの保存場所",
+  "SecurityWhere.server":
+    "データはベトナムにある、私の会社 NeatSoft が所有するサーバーに保存されます。ホスティング会社のサーバーではありません。",
+  "SecurityWhere.entry":
+    "リクエストはまず、NeatSoft が Hetzner から借りているシンガポールのサーバーに届きます。そこから Pursekin のサーバーへ渡されます。その際、暗号化を一瞬だけ解き、もう一度暗号化します。",
+  "SecurityWhere.backup":
+    "Pursekin は毎晩、暗号化されたバックアップを作ります。2つのコピーを NeatSoft 所有のマシンに保存しています。",
+  "SecurityWhere.privacy": "プライバシーのページを読む",
+  "SecurityProtection.title": "データを守るしくみ",
+  "SecurityProtection.wayTitle": "通信中",
+  "SecurityProtection.wayText":
+    "ブラウザからの接続は暗号化されています（HTTPS、現在のブラウザでは TLS 1.3）。2台のサーバーの間の接続も暗号化されています。",
+  "SecurityProtection.passwordTitle": "パスワード",
+  "SecurityProtection.passwordText":
+    "Pursekin はパスワードを保存しません。保存するのはソルト付きハッシュです。元の文字がわからないように混ぜた形で、推測に時間がかかるように作られています（PBKDF2、600,000回、さらにサーバー上の秘密の値）。何度か間違えると、ログインはしばらくロックされます。",
+  "SecurityProtection.signInTitle": "ログイン",
+  "SecurityProtection.signInText":
+    "パスキー、メールで届くコード、認証アプリのコードが使えます。ログイン中のデバイスの一覧も見られます。",
+  "SecurityProtection.filesTitle": "アップロードするファイル",
+  "SecurityProtection.filesText":
+    "添付ファイルと画像については、Pursekin が種類、サイズ、先頭のバイトを確認し、SVG と HTML は受け付けません。銀行の明細は Pursekin が読み取れる形式でなければ、受け付けません。",
+  "SecurityProtection.codeTitle": "コード",
+  "SecurityProtection.codeText":
+    "変更はすべてテストされます。Pursekin が使う外部のコードには既知のセキュリティ問題がないか、Pursekin 自身のコードにはパスワードや鍵が残っていないかを確認しています。",
+  "SecurityWho.title": "データを見られる人",
+  "SecurityWho.householdTitle": "世帯のメンバー",
+  "SecurityWho.householdText":
+    "招待した人は全員、世帯の口座と取引を見られます。何を変更できるかはロールで決まります。世帯のデータは、アプリの中でほかの世帯と分けられています。",
+  "SecurityWho.operatorTitle": "クラウドを運営する人",
+  "SecurityWho.operatorText":
+    "問題の解決を手伝うために、オペレーターは利用者に見えているとおりにアプリを開けます。オペレーターとは、Pursekin のクラウドを運営する人のことです。この表示は閲覧専用で、長くても30分です。いつ始まり、いつ終わったかを Pursekin が記録します。",
+  "SecurityWho.operatorFiles":
+    "オペレーターは、アップロードされたファイルも開けます。管理画面でファイルを開くと記録されます。管理画面の小さなプレビューと、閲覧専用の表示の中で開いたファイルは記録されません。",
+  "SecurityWho.aiTitle": "AI",
+  "SecurityWho.aiText":
+    "AI が銀行の明細を読むのは、頼んだときだけです。AIレビューは、収入と支出の金額、カテゴリ名を AI プロバイダーに送ります。管理者かオーナーが世帯でオンにするまではオフです。",
+  "SecurityWho.companies": "データを扱う会社を見る",
+  "SecurityLimits.title": "Pursekin にないもの",
+  "SecurityLimits.intro": "あとで気づくより、ここで読んでおくほうがいいはずです。",
+  "SecurityLimits.endToEndTitle": "エンドツーエンドの暗号化はありません",
+  "SecurityLimits.endToEndText":
+    "合計を計算するために、サーバーはデータを読む必要があります。そのため、サーバーを運営する人もデータを読める状態にあります。",
+  "SecurityLimits.diskTitle": "サーバーのディスクはまだ暗号化されていません",
+  "SecurityLimits.diskText":
+    "ディスクが盗まれると、中身を読まれるおそれがあります。バックアップは暗号化されています。",
+  "SecurityLimits.placeTitle": "別の場所のバックアップはありません",
+  "SecurityLimits.placeText":
+    "2つのコピーは同じ場所にあるため、そこで災害が1度起きれば両方とも失われるおそれがあります。",
+  "SecurityLimits.deletedTitle": "削除したデータがバックアップから消える日は決まっていません",
+  "SecurityLimits.deletedText":
+    "削除したデータは、古いバックアップにしばらく残ります。正確な日数はまだお伝えできません。",
+  "SecurityLimits.virusTitle": "ウイルススキャンはありません",
+  "SecurityLimits.virusText":
+    "Pursekin はアップロードされたファイルを確認しますが、ウイルスは探しません。",
+  "SecurityLimits.auditTitle": "外部の監査は受けていません",
+  "SecurityLimits.auditText":
+    "Pursekin のセキュリティを確認した独立した会社はなく、SOC 2 レポートもありません。",
+  "SecurityLimits.uptimeTitle": "稼働率の約束はありません",
+  "SecurityLimits.uptimeText": "クラウドは、ときどき使えなくなることがあります。",
+  "SecurityLimits.rewardTitle": "セキュリティ問題の報告に賞金はありません",
+  "SecurityLimits.rewardText": "お礼の言葉は贈ります。使えるお店はありませんが。",
+  "SecurityLimits.self":
+    "どうしても気になる点があれば、Pursekin を自分のサーバーで動かせます。そうすれば、ディスク、バックアップ、アクセスできる人を自分で決められます。",
+  "SecurityReport.title": "セキュリティの問題を見つけたら",
+  "SecurityReport.mail":
+    "<mail>{email}</mail> にメールを送り、件名は「Security」で始めてください。GitHub の Issue は誰でも読めるため、この件では作らないでください。",
+  "SecurityReport.tell": "教えてほしいこと：",
+  "SecurityReport.what": "見つけた内容と場所",
+  "SecurityReport.steps": "もう一度起こすための手順",
+  "SecurityReport.harm": "それを使って何ができてしまうか",
+  "SecurityReport.own":
+    "試すときは自分の世帯か自分のサーバーだけにして、ほかの人のデータでは決して試さないでください。",
+  "SecurityReport.button": "セキュリティの問題を報告する",
+  "ContactPage.title": "Pursekin への問い合わせ：質問、返金、不具合",
+  "ContactPage.description":
+    "質問や返金の依頼は、Pursekin を作っている Anton に書いてください。データの依頼、不具合、セキュリティの問題の送り先もまとめました。",
+  "ContactHero.title": "人に直接書けます",
+  "ContactHero.lead":
+    "Anton です。Pursekin を作っています。{email} にメールをください。私が返信します。",
+  "ContactHero.button": "{email} にメールする",
+  "ContactPlaces.title": "送り先",
+  "ContactPlaces.anyTitle": "質問、返金、そのほか何でも",
+  "ContactPlaces.anyText": "どこに送ればいいかわからないときは、ここへどうぞ。",
+  "ContactPlaces.dataTitle": "自分のデータ",
+  "ContactPlaces.dataText":
+    "データのコピーや削除を依頼できます。アカウントのメールアドレスから送ってください。",
+  "ContactPlaces.bugTitle": "不具合とアイデア",
+  "ContactPlaces.bugText":
+    "GitHub で Issue を作ってください。誰でも読めるので、名前、残高、そのほか個人的なことは書かないでください。GitHub のアカウントがなければ、{email} にメールをください。",
+  "ContactPlaces.bugLink": "不具合を報告する・アイデアを提案する",
+  "ContactPlaces.securityTitle": "セキュリティの問題",
+  "ContactPlaces.securityText": "直る前に誰かに悪用されないよう、メールで送ってください。",
+  "ContactPlaces.securityLink": "セキュリティの問題を報告する方法",
+  "ContactHelp.title": "うまく動かないとき",
+  "ContactHelp.did": "何をしたか",
+  "ContactHelp.expected": "どうなると思ったか",
+  "ContactHelp.happened": "実際にはどうなったか",
+  "ContactHelp.device": "使っているデバイスとブラウザ",
+  "ContactHelp.privacy":
+    "スクリーンショットがあると助かります。先に残高を隠してください。パスワードや銀行明細は決して送らないでください。",
+  "ContactCompany.title": "会社",
+  "ContactCompany.text":
+    "Pursekin のクラウドは、シンガポールの会社 NeatSoft PTE LTD が運営しています。データを保存しているサーバーはベトナムにあります。",
 } satisfies Catalog

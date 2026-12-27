@@ -8,6 +8,9 @@ import { siteFormat } from "./site-format.ts"
 /** The plan the site sells, from the catalog, so a page and the checkout never disagree. */
 export const HOUSEHOLD: Plan = findPlan(PRO_PLAN_ID)!
 
+/** How many days before the cloud closes its customers get an email: the terms' promise. */
+export const CLOSING_NOTICE_DAYS = 90
+
 /**
  * A price of the catalog in `language`, with no `.00` on a whole amount: `400` is `$4` in English
  * and `4 US$` in Spanish.

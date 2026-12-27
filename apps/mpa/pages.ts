@@ -1,8 +1,11 @@
 import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
+import { ABOUT_UPDATED, aboutHead } from "./routes/[[lang]]/about.tsx"
+import { CONTACT_UPDATED, contactHead } from "./routes/[[lang]]/contact.tsx"
 import { FEATURES_HEAD, FEATURES_UPDATED } from "./routes/[[lang]]/features.tsx"
 import { PRICING_UPDATED, pricingHead } from "./routes/[[lang]]/pricing.tsx"
 import { HOME_HEAD, HOME_UPDATED } from "./routes/index.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
+import { SECURITY_UPDATED, securityHead } from "./routes/[[lang]]/security.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
 import { CHANGELOG, CHANGELOG_PATH } from "./changelog.ts"
@@ -137,6 +140,9 @@ export const sitePages = (lifetime?: LifetimeOffer): readonly SitePage[] => [
   ...DOC_PAGES,
   sitePage(CHANGELOG_PATH, CHANGELOG_HEAD, day(CHANGELOG.entries[0]?.date), true),
   sitePage(`/subscribe`, subscribeHead, SUBSCRIBE_UPDATED),
+  sitePage(`/about`, aboutHead, ABOUT_UPDATED),
+  sitePage(`/contact`, contactHead, CONTACT_UPDATED),
+  sitePage(`/security`, securityHead, SECURITY_UPDATED),
   sitePage(`/privacy`, PRIVACY_HEAD, PRIVACY_HEAD.updated, true),
   sitePage(`/terms`, TERMS_HEAD, TERMS_HEAD.updated, true),
 ]
@@ -144,16 +150,19 @@ export const sitePages = (lifetime?: LifetimeOffer): readonly SitePage[] => [
 /** The public pages as they read with no lifetime plan on sale. */
 export const SITE_PAGES: readonly SitePage[] = sitePages()
 
+/** The pages about the paid cloud, which answer 404 while billing is off. */
+const CLOUD_PAGES: ReadonlySet<string> = new Set([`/pricing`, `/about`, `/contact`, `/security`])
+
 /**
  * The pages a visitor can open now: {@link sitePages} without the newsletter page while
- * subscriptions are off, without the pricing page while billing is off, and without the API
+ * subscriptions are off, without {@link CLOUD_PAGES} while billing is off, and without the API
  * reference when `apiDocsOn` is false, which Pursekin never is.
  */
 export function livePages(
   flags: Pick<State, "newsletter" | "notes" | "billing" | "lifetime">,
 ): readonly SitePage[] {
   return sitePages(flags.lifetime)
-    .filter(({ path }) => flags.billing || path !== `/pricing`)
+    .filter(({ path }) => flags.billing || !CLOUD_PAGES.has(path))
     .filter(({ path }) => flags.newsletter || path !== FORM_ACTIONS.subscribe)
     .filter(({ path }) => apiDocsOn(flags.notes) || path !== API_DOCS_PATH)
 }

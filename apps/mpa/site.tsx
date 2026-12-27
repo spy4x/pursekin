@@ -476,7 +476,7 @@ export function SiteFrame(
             <p class="text-sm text-muted">{t.t(`SiteFooter.pitch`)}</p>
           </div>
         }
-        groups={footerGroups(t, href, { blog, pricing: state.billing }, state.contactLinks ?? [])}
+        groups={footerGroups(t, href, { blog, billing: state.billing }, state.contactLinks ?? [])}
         aside={state.formTicket && footerNewsletter
           ? <FooterNewsletter ticket={state.formTicket} />
           : undefined}
@@ -675,15 +675,16 @@ export function sectionLinks(
 }
 
 /**
- * The footer's link columns: the product, the source, the person and rules behind it, and, once the
+ * The footer's link columns: the product, the source, the company and its rules, and, once the
  * operator has added any, the contact links. The Blog link is there once a post is live, and
- * Pricing while billing is on. "Source code" is on every page, so a copy run as a network service offers its source (AGPL-3.0, section
- * 13).
+ * Pricing and the pages about the cloud (`/about`, `/contact`, `/security`) while billing is on.
+ * "Source code" is on every page, so a copy run as a network service offers its source (AGPL-3.0,
+ * section 13).
  */
 function footerGroups(
   t: Translator<string>,
   href: (path: string) => string,
-  live: { blog: boolean; pricing: boolean },
+  live: { blog: boolean; billing: boolean },
   contactLinks: readonly PublicContactLink[],
 ): SiteFooterGroup[] {
   const contact: SiteFooterGroup[] = contactLinks.length > 0
@@ -694,7 +695,7 @@ function footerGroups(
       title: t.t(`SiteFooter.product`),
       links: [
         { label: t.t(`SiteNav.features`), href: href(`/features`) },
-        ...(live.pricing ? [{ label: t.t(`Pricing.crumb`), href: href(`/pricing`) }] : []),
+        ...(live.billing ? [{ label: t.t(`Pricing.crumb`), href: href(`/pricing`) }] : []),
         { label: t.t(`SiteFooter.alternatives`), href: href(`/alternatives`) },
         // Written out: `audience-data.ts` reads the prices from a page that imports this file.
         { label: t.t(`AudienceIndividuals.name`), href: href(`/for/individuals`) },
@@ -718,12 +719,13 @@ function footerGroups(
       // Seed's own site: see docs/start-a-product.md
       title: t.t(`SiteFooter.company`),
       links: [
-        {
-          label: t.t(`SiteFooter.about`),
-          href: AUTHOR_URL,
-          external: true,
-          externalHint: t.t(`SiteFooter.aboutHint`),
-        },
+        ...(live.billing
+          ? [
+            { label: t.t(`SiteFooter.about`), href: href(`/about`) },
+            { label: t.t(`SiteFooter.contact`), href: href(`/contact`) },
+            { label: t.t(`SiteFooter.security`), href: href(`/security`) },
+          ]
+          : []),
         { label: t.t(`SiteFooter.privacy`), href: href(`/privacy`) },
         { label: t.t(`SiteFooter.terms`), href: href(`/terms`) },
       ],
