@@ -1134,10 +1134,10 @@ const GUEST_DAYS = [
  * {@link GUEST_DAYS}, in each household's own zone: Hanoi and Lisbon from UTC on, New York
  * behind it.
  */
-function guestMoments() {
+function guestMoments(days: readonly string[] = GUEST_DAYS) {
   const zones = fakeWorkspace(1, NOW).map((group) => group.timeZone)
   return zones.flatMap((zone, index) =>
-    GUEST_DAYS.flatMap((day) =>
+    days.flatMap((day) =>
       [`00:00`, `00:20`, `23:50`].flatMap((time) => {
         const now = zonedDateTime(day, time, zone)
         const dateOf = (ago: number) => isoDateInTz(new Date(now.getTime() - ago * 60_000), zone)
@@ -1150,26 +1150,58 @@ function guestMoments() {
   )
 }
 
+/** The income and spending in euros of the entries `counted` picks by date, at the latest rates. */
+function totalsOf(
+  { now, group, dateOf }: ReturnType<typeof guestMoments>[number],
+  counted: (date: string) => boolean,
+) {
+  // Newest first, so the first row of a currency is its latest rate.
+  const rates = fakeRates(now)
+  const total = { [TransactionKind.INCOME]: 0, [TransactionKind.EXPENSE]: 0 }
+  const incomes = new Set<string>()
+  for (const entry of group.entries) {
+    if (!counted(dateOf(entry.ago))) continue
+    const { currency } = group.accounts[entry.account]
+    const euros = currency === `EUR`
+      ? entry.amount / 100
+      : entry.amount / 10 ** (currency === `VND` ? 0 : 2) /
+        Number(rates.find((rate) => rate.quote === currency)!.rate)
+    total[entry.kind as keyof typeof total] += euros
+    if (entry.kind === TransactionKind.INCOME) incomes.add(currency)
+  }
+  const ahead = total[TransactionKind.INCOME] > total[TransactionKind.EXPENSE]
+  return { incomes: [...incomes].sort(), ahead }
+}
+
 Deno.test("a visitor's households have this month's income, above its spending, on any day", () => {
-  for (const { at, now, group, dateOf } of guestMoments()) {
+  for (const moment of guestMoments()) {
+    const { at, dateOf } = moment
     const month = dateOf(0).slice(0, 7)
-    // Newest first, so the first row of a currency is its latest rate.
-    const rates = fakeRates(now)
-    const total = { [TransactionKind.INCOME]: 0, [TransactionKind.EXPENSE]: 0 }
-    const incomes = new Set<string>()
-    for (const entry of group.entries) {
-      if (!dateOf(entry.ago).startsWith(month)) continue
-      const { currency } = group.accounts[entry.account]
-      const euros = currency === `EUR`
-        ? entry.amount / 100
-        : entry.amount / 10 ** (currency === `VND` ? 0 : 2) /
-          Number(rates.find((rate) => rate.quote === currency)!.rate)
-      total[entry.kind as keyof typeof total] += euros
-      if (entry.kind === TransactionKind.INCOME) incomes.add(currency)
-    }
-    expect({ at, incomes: [...incomes].sort() }).toEqual({ at, incomes: [`EUR`, `VND`] })
-    expect({ at, ahead: total[TransactionKind.INCOME] > total[TransactionKind.EXPENSE] })
-      .toEqual({ at, ahead: true })
+    expect({ at, ...totalsOf(moment, (date) => date.startsWith(month)) })
+      .toEqual({ at, incomes: [`EUR`, `VND`], ahead: true })
+  }
+})
+
+/** Days whose last 30 days can miss a month's 1st, and the days around the second payday. */
+const RANGE_DAYS = [
+  `2026-12-31`,
+  `2027-01-31`,
+  `2027-02-28`,
+  `2027-03-01`,
+  `2027-03-31`,
+  `2027-04-14`,
+  `2027-04-15`,
+  `2027-04-16`,
+  `2028-02-29`,
+]
+
+Deno.test("a visitor's households have income, above their spending, in the last 30 days", () => {
+  for (const moment of guestMoments(RANGE_DAYS)) {
+    const { at, dateOf } = moment
+    // The Overview's default range: today and the 29 days before it.
+    const from = new Date(Date.parse(dateOf(0)) - 29 * 86_400_000).toISOString().slice(0, 10)
+    const { incomes, ahead } = totalsOf(moment, (date) => date >= from)
+    expect({ at, income: incomes.length > 0, ahead }).toEqual({ at, income: true, ahead: true })
   }
 })
 

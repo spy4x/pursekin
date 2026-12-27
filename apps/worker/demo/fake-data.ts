@@ -1230,9 +1230,12 @@ function within(tools: Tools, from: number, to: number): number {
 /**
  * What a demo household books each month: an account by index into {@link DEMO_ACCOUNTS}, a
  * category of the right kind, how many entries (`per`, both ends included) and their amounts in
- * steps of `step`. Each income is dated the month's first day and is more than its account spends
- * in a month, and each starting balance covers a month's spending, so no balance ever drops below
- * zero, even in an account made mid-month that missed that month's income. The dollar card has no
+ * steps of `step`. An account's income in a month is more than it spends in one, and each starting
+ * balance covers a month's spending, so no balance ever drops below zero, even in an account made
+ * mid-month that missed an income. Euros are paid twice, on the 1st and the 15th: the first covers
+ * the rent and the month's spending, so the calendar month is ahead from its first day, and the
+ * second covers the spending alone, so the last 30 days are ahead on a 31st too, when they hold no
+ * 1st. The dollar card has no
  * income: the monthly top-up from euros pays for it ({@link withTransfers}). Both hold with the
  * transfers counted as spending, so a month's spending in euros includes its top-up.
  */
@@ -1244,6 +1247,8 @@ export const ENTRY_PLANS: readonly {
   per: readonly [number, number]
   amount: readonly [number, number]
   step: number
+  /** The day of the month the entry is dated, at about 01:00; see {@link withEntries}. */
+  day?: number
 }[] = [
   {
     account: 0,
@@ -1251,7 +1256,7 @@ export const ENTRY_PLANS: readonly {
     kind: TransactionKind.INCOME,
     memos: [`Monthly salary`],
     per: [1, 1],
-    amount: [3_400_00, 4_100_00],
+    amount: [2_600_00, 3_000_00],
     step: 100,
   },
   {
@@ -1317,12 +1322,22 @@ export const ENTRY_PLANS: readonly {
     amount: [50_000, 300_000],
     step: 1_000,
   },
+  {
+    account: 0,
+    category: `Salary`,
+    kind: TransactionKind.INCOME,
+    memos: [`Second salary`],
+    per: [1, 1],
+    amount: [1_200_00, 1_500_00],
+    step: 100,
+    day: 15,
+  },
 ]
 
 /**
  * `group` with {@link ENTRY_MONTHS} months of entries by {@link ENTRY_PLANS}, each by a writer
- * who was a member by then (the account's author when none was). Income and rent are dated the
- * month's first day, spending anywhere in the month. A row is dropped when it is still to come or
+ * who was a member by then (the account's author when none was). A plan with a `day` is dated
+ * that day, other income and the rent the month's first day, spending anywhere in the month. A row is dropped when it is still to come or
  * would be older than its account. Every draw happens either way, so neither a group's age nor
  * the moment changes another row's draws.
  */
@@ -1334,7 +1349,11 @@ function withEntries(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
       const account = group.accounts[plan.account]
       const onFirst = plan.kind === TransactionKind.INCOME || plan.category === DEMO_RENT.category
       for (let left = tools.int(plan.per[0], plan.per[1]); left > 0; left--) {
-        const ago = onFirst ? start : within(tools, start - 1, end + 1)
+        const ago = plan.day
+          ? start - (plan.day - 1) * DAY - 60
+          : onFirst
+          ? start
+          : within(tools, start - 1, end + 1)
         const steps = tools.int(plan.amount[0] / plan.step, plan.amount[1] / plan.step)
         const memo = tools.pick(plan.memos)
         const share = tools.random()
