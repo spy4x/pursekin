@@ -86,8 +86,11 @@ timeout -k 5 4800 deno run --allow-net=127.0.0.1 --allow-read="$HERE/posts" "$HE
 PIDS+=($!)
 wait_for api "${PIDS[-1]}" "http://127.0.0.1:$API_PORT/api/blog/posts"
 
-# Production mode, with example hosts.
+# Production mode, with example hosts. The plans are on sale, because `/pricing` answers 404 without
+# them. The website only checks that the two price ids are set.
 ENV=prod DOMAIN=app.example.com MPA_DOMAIN=www.example.com API_URL="http://127.0.0.1:$API_PORT" \
+  BILLING_PROVIDER=stripe STRIPE_PRICE_PRO_LIFETIME_LAUNCH=price_launch \
+  STRIPE_PRICE_PRO_LIFETIME=price_regular \
   timeout -k 5 4800 deno serve --allow-all --port "$MPA_PORT" --host 127.0.0.1 apps/mpa/dist/server.js \
   >"$SCRATCH/mpa.log" 2>&1 &
 PIDS+=($!)
