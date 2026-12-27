@@ -19,7 +19,7 @@ your main currency.
    statement later, use the balance from before the statement's first line.
 6. Press **Create account**.
 
-![Four accounts in euros, dollars, pounds and baht, with the net worth above them in euros](/shots/help-accounts.webp)
+![Two accounts in the list, one in pounds and one in euros, each with its balance in its own currency](/shots/help-accounts.webp)
 
 What you owe is a negative amount. A loan of 1,200 goes in as −1,200.
 

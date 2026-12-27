@@ -35,7 +35,7 @@ The app calls a household a **group**. Your first one is made when you sign up, 
    **Amount**, and choose the **Account** and the **Category**. Press **Add**.
 5. Open **Overview**. Your account, this month's spending and your net worth are there.
 
-![The New account form, filled in for a bank account in euros with a starting balance](/shots/help-first-steps.webp)
+![The end of the New account form: euros as the currency, a starting balance of 1,850 and Create account](/shots/help-first-steps.webp)
 
 On a computer, press T on any page to add a transaction. A small coffee today is a good first one.
 

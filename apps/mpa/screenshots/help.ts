@@ -23,14 +23,21 @@ import {
 } from "./capture.ts"
 
 const SHOTS = new URL(`../static/shots`, import.meta.url).pathname
-const VIEWPORT = { width: 1100, height: 1000 }
-const SCALE = 2
+/** The computer's window the page's steps are followed in. */
+const WINDOW = { width: 1100, height: 1000 }
+/** The window a picture is taken in: so narrow that a phone does not shrink the app's text. */
+const NARROW = { width: 300, height: 2600 }
+/** The backdrop around the app, in CSS pixels. */
+const BACKDROP = 13
+/** Every picture's width in its own pixels. The website never draws one wider than that. */
+const PICTURE_WIDTH = 496
+const BUDGET = 60 * 1024
 
 interface HelpShot {
   name: string
-  /** The window, when the computer's table would be too small to read on a help page. */
-  viewport?: typeof VIEWPORT
-  /** The space the crop keeps around what it shows, in CSS pixels: 16 unless the shot says. */
+  /** The width of the picture's window, when the app cuts names off in the usual one. */
+  width?: number
+  /** The space the crop keeps around what it shows, in CSS pixels: 8 unless the shot says. */
   margin?: number
   /** Follows the page's steps, and returns what the picture shows, top and bottom included. */
   open(page: Page, seeded: Seeded): Promise<Locator[]>
@@ -81,35 +88,26 @@ const HELP_SHOTS: HelpShot[] = [
       await page.getByRole(`option`, { name: /EUR/ }).first().click()
       await page.getByLabel(`Starting balance`).fill(`1850.00`)
       return [
-        page.getByLabel(/^Name/).locator(`xpath=../..`),
+        page.locator(`label`).filter({ hasText: /^Currency/ }),
         button(page, `Create account`),
       ]
     },
   },
   {
     name: `help-accounts`,
+    width: 320,
+    // Two whole rows, without the edge of the one above.
+    margin: 0,
     async open(page) {
       await page.goto(`/accounts`)
-      const total = page.locator(`[data-e2e=accounts-total-amount]`)
-      await total.waitFor()
-      await expectTexts(page.getByRole(`main`), [
-        `Bangkok account`,
-        `London account`,
-        `Salary account`,
-        `Dollar savings`,
-      ])
       return [
-        page.getByRole(`heading`, { name: `Net worth` }),
-        total,
-        page.locator(`main li`).filter({ hasText: `Dollar savings` }),
+        page.locator(`main li`).filter({ hasText: `London account` }),
+        page.locator(`main li`).filter({ hasText: `Salary account` }),
       ]
     },
   },
   {
     name: `help-import-statement`,
-    viewport: { width: 420, height: 1000 },
-    // Less than the gap to the next row's card.
-    margin: 11,
     async open(page, seeded) {
       await page.goto(`/accounts`)
       await link(page.getByRole(`main`), `Salary account`).click()
@@ -128,13 +126,11 @@ const HELP_SHOTS: HelpShot[] = [
       await button(page, `Read again`).click()
       const review = page.locator(`[data-e2e=import-review]`)
       await review.waitFor()
-      await review.evaluate((section) => {
-        section.style.scrollMarginTop = `16px`
-        section.scrollIntoView({ block: `start` })
-      })
+      // The rows are cards there, and a table in the computer's window.
+      await page.setViewportSize(NARROW)
       const row = review.locator(`[data-e2e=import-review-row]`).first()
       await expectTexts(row, [`City Supermarket`, `Category`])
-      return [review.getByRole(`heading`, { name: `Check the rows` }), row]
+      return [row.getByText(`Amount`, { exact: true }), row.getByRole(`combobox`)]
     },
   },
   {
@@ -143,18 +139,21 @@ const HELP_SHOTS: HelpShot[] = [
       await page.goto(`/transfers/${seeded.transferId}`)
       const rate = page.locator(`[data-e2e=transfer-rate]`)
       await expectTexts(rate, [`Your own rate`, `1 EUR = 36.5 THB`])
-      return [page.locator(`label[for=transfer-from]`), page.locator(`#transfer-from`), rate]
+      return [page.locator(`label[for=transfer-sent]`), page.locator(`#transfer-sent`), rate]
     },
   },
   {
     name: `help-budgets`,
+    // Two whole rows, without the edge of the third.
+    margin: 0,
     async open(page) {
       await page.goto(`/overview`)
       await link(page, `Change limits or see other months`).click()
       const list = page.locator(`[data-e2e=budgets-list]`)
       await list.getByText(`Travel`).waitFor()
       await expectTexts(list, [`Groceries`, `Rent`, `Travel`])
-      return [list]
+      const row = list.locator(`li`)
+      return [row.filter({ hasText: `Groceries` }), row.filter({ hasText: `Rent` })]
     },
   },
   {
@@ -165,15 +164,14 @@ const HELP_SHOTS: HelpShot[] = [
       await link(page, `Invite`).click()
       await page.getByLabel(`Role`, { exact: true }).selectOption({ label: `Editor` })
       return [
-        page.locator(`[data-e2e=invitation-form]`),
-        button(page, `Create invitation`),
+        page.locator(`label`).filter({ hasText: /^Role/ }),
+        page.getByText(/^Only the account that verified/),
       ]
     },
   },
   {
     name: `help-telegram`,
-    // The page behind the dialog stays out.
-    margin: 0,
+    margin: 12,
     async open(page, seeded) {
       await answerTelegram(page, seeded.now)
       await page.goto(`/profile`)
@@ -182,27 +180,30 @@ const HELP_SHOTS: HelpShot[] = [
       const dialog = page.locator(`[data-e2e=telegram-code-dialog]`)
       await page.locator(`[data-e2e=telegram-code]`).waitFor()
       await expectTexts(dialog, [`Open Telegram`, `Telegram on another device?`])
-      return [dialog]
+      return [
+        dialog.getByRole(`heading`, { name: `Link Telegram` }),
+        link(dialog, `Open Telegram`),
+      ]
     },
   },
   {
     name: `help-export`,
+    // The page behind the menu stays out.
+    margin: 0,
     async open(page) {
       await openGroup(page)
-      const more = button(page.getByRole(`main`), `More actions`)
-      await more.click()
-      const items = [`Export as JSON`, `Export as spreadsheets`]
+      await button(page.getByRole(`main`), `More actions`).click()
       const menu = page.getByRole(`menu`)
       // Off the first item, to the one the page starts with.
       await page.keyboard.press(`ArrowDown`)
-      await expectTexts(menu, items)
-      return [more, menu]
+      return [`Export as JSON`, `Export as spreadsheets`, `Move all data…`]
+        .map((name) => menu.getByRole(`menuitem`, { name }))
     },
   },
 ]
 
 /** The smallest box around `parts` with a margin, inside the window. */
-async function boxAround(parts: Locator[], viewport: typeof VIEWPORT, margin = 16) {
+async function boxAround(parts: Locator[], window: typeof NARROW, margin = 8) {
   const boxes = await Promise.all(parts.map(async (part) => {
     const box = await part.boundingBox()
     if (!box) throw new Error(`a part of the picture is not on the screen: ${part}`)
@@ -212,33 +213,64 @@ async function boxAround(parts: Locator[], viewport: typeof VIEWPORT, margin = 1
   const y = Math.max(0, Math.floor(Math.min(...boxes.map((box) => box.y)) - margin))
   const right = Math.ceil(Math.max(...boxes.map((box) => box.x + box.width)) + margin)
   const bottom = Math.ceil(Math.max(...boxes.map((box) => box.y + box.height)) + margin)
-  if (bottom > viewport.height) {
+  if (bottom > window.height) {
     throw new Error(`the picture ends below the window, at ${bottom} px`)
   }
-  return { x, y, width: Math.min(right, viewport.width) - x, height: bottom - y }
+  return { x, y, width: Math.min(right, window.width) - x, height: bottom - y }
+}
+
+/**
+ * Puts the picture of the app on a card with a border, on a backdrop in the brand's tint, so nobody
+ * takes a form in it for one they can fill in. The app's own page draws it, for its brand colour.
+ */
+async function frame(
+  page: Page,
+  app: Buffer,
+  size: { width: number; height: number },
+  frameWidth: number,
+  path: string,
+) {
+  await page.evaluate(
+    (html) => document.body.innerHTML = html,
+    `
+      <div id="frame" style="width: ${frameWidth}px; box-sizing: border-box; padding: ${BACKDROP}px;
+        background: color-mix(in oklab, var(--color-primary) 22%, white)">
+        <img src="data:image/png;base64,${app.toString(`base64`)}" alt="" style="display: block;
+          width: ${size.width}px; height: ${size.height}px; margin: 0 auto; border-radius: 10px;
+          outline: 1px solid color-mix(in oklab, var(--color-primary) 45%, white)">
+      </div>`,
+  )
+  const box = page.locator(`#frame`)
+  await box.screenshot({ path })
+  return (await box.boundingBox())!
 }
 
 async function capture(browser: Browser, contexts: BrowserContext[], seeded: Seeded) {
   for (const shot of HELP_SHOTS) {
-    const viewport = shot.viewport ?? VIEWPORT
+    const narrow = { ...NARROW, width: shot.width ?? NARROW.width }
+    // The app's own margin at both sides is 16 px, of which a crop keeps 8.
+    const frameWidth = narrow.width - 16 + 2 * BACKDROP
+    const scale = PICTURE_WIDTH / frameWidth
     const page = await openPage(browser, contexts, seeded, {
       theme: `light`,
       state: seeded.appState,
       baseURL: APP,
-      device: { viewport, deviceScaleFactor: SCALE, isMobile: false, hasTouch: false },
+      device: { viewport: WINDOW, deviceScaleFactor: scale, isMobile: false, hasTouch: false },
     })
     await selectGroup(page, seeded.householdId)
     const parts = await shot.open(page, seeded)
+    await page.setViewportSize(narrow)
     await settle(page)
     await expectRates(page)
-    const clip = await boxAround(parts, viewport, shot.margin)
+    const clip = await boxAround(parts, narrow, shot.margin)
+    const app = await page.screenshot({ animations: `disabled`, caret: `hide`, clip })
     const master = `${MASTERS}/${shot.name}.png`
-    await page.screenshot({ path: master, animations: `disabled`, caret: `hide`, clip })
+    const { height } = await frame(page, app, clip, frameWidth, master)
     const target = `${SHOTS}/${shot.name}.webp`
-    if (!await encodeWebp(master, target, clip.width * SCALE, 70 * 1024)) {
-      throw new Error(`${target} is over 70 KB at quality 50`)
+    if (!await encodeWebp(master, target, PICTURE_WIDTH, BUDGET)) {
+      throw new Error(`${target} is over ${BUDGET} bytes at quality 50`)
     }
-    console.log(`captured ${shot.name}: ${clip.width}×${clip.height}`)
+    console.log(`captured ${shot.name}: ${PICTURE_WIDTH}×${Math.round(height * scale)}`)
     await page.context().close()
   }
 }

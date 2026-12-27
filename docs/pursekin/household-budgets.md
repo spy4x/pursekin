@@ -14,7 +14,7 @@ Everyone in the household sees the same numbers.
 2. Press **Set limit** next to a category.
 3. Type the **Monthly limit** and press **Save limit**.
 
-![Budgets for the month: groceries over its limit, rent close to it and travel well under it](/shots/help-budgets.webp)
+![Two budgets for the month: groceries is over its limit and rent is close to it](/shots/help-budgets.webp)
 
 The limit starts in the month you are looking at and repeats every month until you change it.
 Earlier months keep what they had.

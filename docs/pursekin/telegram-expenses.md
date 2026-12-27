@@ -17,7 +17,7 @@ notifications arrive in the same chat.
 4. The bot asks whether to link this Telegram to your account. Check that it is yours, and press
    **Link**.
 
-![Link Telegram in the profile: a button that opens the bot, and a message to send instead](/shots/help-telegram.webp)
+![The Link Telegram window: it names the bot to chat with and has the button Open Telegram](/shots/help-telegram.webp)
 
 Is Telegram on another device? Send the bot the message shown under **Telegram on another device?**.
 It works once, for 10 minutes.

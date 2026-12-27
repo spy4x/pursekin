@@ -25,7 +25,7 @@ saved. You can undo the whole import afterwards.
 6. Under **Check the rows**, look at each row's category and change the wrong ones.
 7. Press **Import** with the number of transactions.
 
-![Check the rows: a supermarket payment from the statement, with its date, amount and category](/shots/help-import-statement.webp)
+![A row to check: a supermarket payment with its amount, payee and status, and a list to choose its category](/shots/help-import-statement.webp)
 
 Next month, import the new file the same way. Pursekin remembers which category you gave each payee.
 Rows it already has are skipped as **Saved before**, so two files may overlap.

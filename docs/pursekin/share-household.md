@@ -21,7 +21,7 @@ same accounts, transactions and budgets, live.
 6. Press **Create invitation**.
 7. Press **Copy invitation link** and send it to them. The link is shown only this once.
 
-![The New invitation form with the Editor role chosen](/shots/help-share-household.webp)
+![The New invitation form with the Editor role chosen and an optional email](/shots/help-share-household.webp)
 
 Your partner opens the link, signs up or signs in, and presses **Accept invitation**. They have an
 account of their own, so nobody shares a password.

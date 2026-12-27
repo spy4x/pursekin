@@ -102,8 +102,11 @@ admin panel, and `cwebp`.
   again at the end.
 - It reaches each screen through the buttons and field names the page tells a reader to use. Renaming
   one fails the run: correct the page's steps as well as the script.
-- The pictures show a computer's window in the light theme, cropped to the step, at device scale 2.
-  The statement import is at a phone's width, because its table is too wide to read on a help page.
+- The steps are followed in a computer's window. The picture is then taken in a window 300 px wide, in
+  the light theme, so a phone shows the app's text at its real size or larger.
+- The script draws a card with a border on a backdrop in the brand's tint around the app, so a
+  reader sees at once that a form in it is a picture. Every picture is 496 px wide.
+- Crop to the part the step talks about: a picture stays about 500 px high or less, and under 60 KB.
 - A screen a page's alt text describes changed → take the pictures again and read the alt text.
 
 ## Size budgets

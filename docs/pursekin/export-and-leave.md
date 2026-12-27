@@ -17,7 +17,7 @@ Only the group's owner can do this. It works without a plan too.
 4. Choose **Export as JSON** as well if you may come back, or if you are moving to your own Pursekin
    server. It is the only file Pursekin can import back.
 
-![The group's More actions menu with Export as JSON and Export as spreadsheets](/shots/help-export.webp)
+![Part of the group's More actions menu: Export as JSON, Export as spreadsheets and Move all data](/shots/help-export.webp)
 
 ## Get a copy of your own data
 
