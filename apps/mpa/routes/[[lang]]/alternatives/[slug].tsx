@@ -67,6 +67,7 @@ export const handler = define.handlers({
           page={page}
           demo={demoHref(ctx.state)}
           signUp={`${ctx.state.spaOrigin}/sign-up`}
+          payOnce={page.payOnce === true && ctx.state.lifetime !== undefined}
         />
       </SiteFrame>,
     )
@@ -119,7 +120,12 @@ const SECTIONS = [
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AlternativeBody(
-  { page, demo, signUp }: { page: Alternative; demo: string; signUp: string },
+  { page, demo, signUp, payOnce }: {
+    page: Alternative
+    demo: string
+    signUp: string
+    payOnce: boolean
+  },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
@@ -226,7 +232,7 @@ function AlternativeBody(
           </Section>
         </div>
       </article>
-      <NextSteps page={page} demo={demo} signUp={signUp} />
+      <NextSteps page={page} demo={demo} signUp={signUp} payOnce={payOnce} />
     </>
   )
 }
@@ -264,11 +270,16 @@ function Sources({ page }: { page: Alternative }): JSX.Element {
 }
 
 /**
- * The demo and the self-hosting guide, sign-up on the cloud, the feature pages the comparison is
- * about, every comparison.
+ * The demo and the self-hosting guide, sign-up on the cloud, paying once with `payOnce`, the
+ * feature pages the comparison is about, every comparison.
  */
 function NextSteps(
-  { page, demo, signUp }: { page: Alternative; demo: string; signUp: string },
+  { page, demo, signUp, payOnce }: {
+    page: Alternative
+    demo: string
+    signUp: string
+    payOnce: boolean
+  },
 ): JSX.Element {
   const { t, language, href } = useSite()
   const features = page.features.map((slug) => featurePageIn(t, featurePage(slug)!))
@@ -286,6 +297,11 @@ function NextSteps(
           >
             {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
+          {payOnce && (
+            <a href={href(`/pricing`)} class={LINK} data-e2e="pay-once">
+              {t.t(`PricingHousehold.payOnce`)} <IconArrowRight class="size-4" aria-hidden="true" />
+            </a>
+          )}
           <a href={demo} rel="nofollow" class={LINK} data-e2e="alternative-band-demo">
             {t.t(`Alternative.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>

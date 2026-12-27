@@ -4,6 +4,7 @@ import type { PublicBlogPostSummary } from "@domain/blog"
 import type { Language } from "@domain/identity"
 import type { Api } from "./api.ts"
 import type { AnalyticsConfig } from "./config.ts"
+import type { LifetimeOffer } from "./lifetime.ts"
 
 /** What the middleware hands every route. */
 export interface State {
@@ -35,8 +36,13 @@ export interface State {
    * Whether the notes example is on, as `MpaConfig.notes`.
    */
   notes: boolean
-  /** Whether the home page names the price and offers an account, as `MpaConfig.billing`. */
+  /** Whether the site names the price and offers an account, as `MpaConfig.billing`. */
   billing: boolean
+  /**
+   * The lifetime plan at the moment of the request (`pageMiddleware`): every page, the sitemap and
+   * `llms.txt` read it from here, never the clock. Missing when none is sold.
+   */
+  lifetime?: LifetimeOffer
   /** Whether the pages and the search name the referral reward, as `MpaConfig.referrals`. */
   referrals: boolean
   /**

@@ -241,6 +241,7 @@ steps:
           - libs/platform/oauth-paths.ts
           - libs/server/auth/demo-accounts.ts
           - libs/server/auth/picture-state.ts
+          - libs/server/billing/lifetime-prices.ts
           - libs/server/blog/**
           - libs/server/files/files.ts
           - libs/server/files/images.ts

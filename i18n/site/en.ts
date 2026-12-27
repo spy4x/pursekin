@@ -210,26 +210,50 @@ export default {
   "Pricing.crumb": "Pricing",
   "PricingHero.eyebrow": "Pricing",
   "PricingFaq.title": "About the price",
+  "PricingFaq.onceQuestion": "Should I subscribe or pay once?",
+  "PricingFaq.onceAnswer": {
+    "one":
+      "Subscribe if you want to try Pursekin for a while: a month costs {monthly}. Pay once if you expect to stay: {once} is less than {count} year at {yearly} a year.",
+    "other":
+      "Subscribe if you want to try Pursekin for a while: a month costs {monthly}. Pay once if you expect to stay: {once} is less than {count} years at {yearly} a year.",
+  },
+  "PricingFaq.lifetimeQuestion": "What does “lifetime” mean?",
+  "PricingFaq.lifetimeAnswer":
+    "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, I e-mail you at least 90 days before, and you can export your data and import it into the free self-hosted version.",
+  "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
+  "PricingFaq.switchAnswer":
+    "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
   "Pricing.title": "Pursekin pricing: cloud {monthly} a month, self-hosting free",
+  "Pricing.titleOnce": "Pursekin pricing: {monthly} a month or a one-time purchase",
   "Pricing.description":
     "The Pursekin cloud costs {monthly} a month or {yearly} a year per household, up to {members} members, with a {days}-day money-back guarantee. Self-hosting is free under AGPL‑3.0.",
+  "Pricing.descriptionOnce":
+    "The Pursekin cloud costs {monthly} a month or {yearly} a year for up to {members} people, or one payment for the lifetime plan. {days}-day refund. Self-hosting is free.",
   "PricingHero.title": "{monthly} a month for your whole household",
   "PricingHero.lead":
     "Or {yearly} a year, for up to {members} people, and inviting your partner never costs more. Self-hosting is free under AGPL‑3.0.",
+  "PricingHero.leadOnce":
+    "Or {yearly} a year, or {once} once, for up to {members} people. Self-hosting is free under AGPL‑3.0.",
   "PricingHousehold.description": "The cloud, run for you",
   "PricingHousehold.price": "{monthly} a month",
   "PricingHousehold.yearly": {
     "one": "or {yearly} a year, {count} month free",
     "other": "or {yearly} a year, {count} months free",
   },
+  "PricingHousehold.once": "or {once} once",
+  "PricingHousehold.onceNote": "No renewals, for as long as Pursekin's cloud runs.",
+  "PricingHousehold.onceEnds": "{once} until {date} (UTC), then {later}.",
   "PricingHousehold.members": "Up to {members} people, each with their own login",
   "PricingHousehold.partner": "Inviting your partner never costs more",
   "PricingHousehold.devices": "Live on every device, and readable offline",
   "PricingHousehold.export": "Export your household to a file at any time",
   "PricingHousehold.noServer": "No server to look after",
   "PricingHousehold.action": "Create an account",
+  "PricingHousehold.payOnce": "Or pay once",
   "PricingHousehold.payment":
     "Create an account, then choose monthly or yearly and pay through Link, a Stripe company. {days}-day money-back guarantee.",
+  "PricingHousehold.paymentOnce":
+    "Create an account, then choose monthly, yearly or pay once in your household's Billing settings, through Link, a Stripe company. {days}-day money-back guarantee.",
   "PricingHousehold.currency":
     "Prices in US dollars, tax included. Checkout may offer to charge you in your own currency.",
   "PricingSelfHost.name": "Self-host",
@@ -246,6 +270,8 @@ export default {
   "PricingPromise.refundTitle": "{days}-day money-back guarantee",
   "PricingPromise.refundText":
     "Email {email} within {days} days of your first payment for a full refund.",
+  "PricingPromise.refundTextOnce":
+    "Email {email} within {days} days of your first subscription payment, or of paying once, for a full refund.",
   "PricingPromise.keepTitle": "Stop paying, keep your data",
   "PricingPromise.keepText":
     "Read, edit, delete and export what you have. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
@@ -260,6 +286,8 @@ export default {
   "PricingFaq.stopQuestion": "What happens if I stop paying?",
   "PricingFaq.stopAnswer":
     "Your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
+  "PricingFaq.stopAnswerOnce":
+    "If you subscribe and stop paying, your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again. If you paid once, there is nothing more to pay.",
   "PricingFaq.moveQuestion": "Can I move from the cloud to my own server?",
   "PricingFaq.moveAnswer":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",
@@ -269,9 +297,11 @@ export default {
   "PricingFaq.cancelQuestion": "Can I cancel at any time?",
   "PricingFaq.cancelAnswer":
     "Yes, in your household's Billing settings. The plan runs until the end of the period you paid for.",
+  "PricingFaq.cancelAnswerOnce":
+    "Yes, you can cancel a subscription in your household's Billing settings. The plan runs until the end of the period you paid for. The lifetime plan never renews, so there is nothing to cancel.",
   "PricingFaq.taxQuestion": "Which currency do I pay in, and what about tax?",
   "PricingFaq.taxAnswer":
-    "The price is in US dollars and includes any VAT or sales tax. Checkout may offer to charge it in your own currency, at Link's exchange rate.",
+    "Every price is in US dollars and includes any VAT or sales tax. Checkout may offer to charge it in your own currency, at Link's exchange rate.",
   "FeatureTierSettled.eyebrow": "Works today",
   "FeatureTierSettled.title": "The ground your household's money will sit on",
   "FeatureTierSettled.status":
@@ -1447,6 +1477,8 @@ export default {
   "AudienceCouples.yoursDetail": "A household of your partner's own.",
   "AudienceCouples.blockNote":
     "On the Pursekin cloud, each household has its own plan at {monthly} a month or {yearly} a year. Self-hosting is free.",
+  "AudienceCouples.blockNoteOnce":
+    "On the Pursekin cloud, each household has its own plan at {monthly} a month or {yearly} a year, or {once} once. Self-hosting is free.",
   "AudienceCouples.limit1": "Hide an account inside a shared household.",
   "AudienceCouples.limit2": "Split bills or work out who owes whom.",
   "AudienceCouples.limit3": "Connect to your bank: you add transactions yourself.",
@@ -1459,6 +1491,8 @@ export default {
   "AudienceCouples.q3": "Does a second household cost extra on the Pursekin cloud?",
   "AudienceCouples.a3":
     "Yes. Each household has its own plan, at {monthly} a month or {yearly} a year. Inviting your partner to a household costs nothing more.",
+  "AudienceCouples.a3Once":
+    "Yes. Each household has its own plan, at {monthly} a month or {yearly} a year, or {once} once. Inviting your partner to a household costs nothing more.",
   "AudienceCouples.q4": "Does Pursekin split bills between us?",
   "AudienceCouples.a4":
     "No. Pursekin has no bill splitting. It shows everyone in a household the same accounts and transactions.",

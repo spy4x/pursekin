@@ -221,12 +221,32 @@ export default {
   "Pricing.crumb": "Tarifs",
   "PricingHero.eyebrow": "Tarifs",
   "PricingFaq.title": "À propos du prix",
+  "PricingFaq.onceQuestion": "Faut-il m’abonner ou payer une seule fois ?",
+  "PricingFaq.onceAnswer": {
+    "one":
+      "Abonnez-vous si vous voulez essayer Pursekin un moment : un mois coûte {monthly}. Payez une seule fois si vous comptez rester : {once}, c’est moins que {count} an à {yearly} par an.",
+    "many":
+      "Abonnez-vous si vous voulez essayer Pursekin un moment : un mois coûte {monthly}. Payez une seule fois si vous comptez rester : {once}, c’est moins que {count} d’années à {yearly} par an.",
+    "other":
+      "Abonnez-vous si vous voulez essayer Pursekin un moment : un mois coûte {monthly}. Payez une seule fois si vous comptez rester : {once}, c’est moins que {count} ans à {yearly} par an.",
+  },
+  "PricingFaq.lifetimeQuestion": "Que veut dire « à vie » ?",
+  "PricingFaq.lifetimeAnswer":
+    "Vous payez une seule fois, et un foyer de {members} personnes au maximum a le forfait Household tant que le cloud Pursekin existe. Il ne s’agit ni de votre vie, ni d’un nombre fixe d’années. Si le cloud ferme un jour, nous vous écrivons par e-mail au moins 90 jours avant, et vous pouvez exporter vos données et les importer dans la version gratuite que vous hébergez vous-même.",
+  "PricingFaq.switchQuestion": "J’ai déjà un abonnement. Puis-je passer au paiement unique ?",
+  "PricingFaq.switchAnswer":
+    "Oui. Le propriétaire du foyer paie une seule fois dans l’onglet « Facturation ». L’abonnement s’arrête ensuite tout seul à la fin de la période en cours et n’est plus débité. Ce que vous avez déjà payé pour l’abonnement n’est pas déduit du prix.",
   "Pricing.title": "Tarifs Pursekin : cloud à {monthly} par mois, auto-hébergé gratuit",
+  "Pricing.titleOnce": "Tarifs Pursekin : {monthly} par mois ou un paiement unique",
   "Pricing.description":
     "Le cloud Pursekin coûte {monthly} par mois ou {yearly} par an par foyer, jusqu’à {members} personnes, avec une garantie satisfait ou remboursé de {days} jours. L’auto-hébergement est gratuit (AGPL‑3.0).",
+  "Pricing.descriptionOnce":
+    "Le cloud Pursekin : {monthly} par mois, {yearly} par an ou un seul paiement à vie, jusqu’à {members} personnes. Remboursement sous {days} jours. Auto-hébergement gratuit.",
   "PricingHero.title": "{monthly} par mois pour tout votre foyer",
   "PricingHero.lead":
     "Ou {yearly} par an, jusqu’à {members} personnes, et inviter votre conjoint ne coûte jamais plus cher. L’auto-hébergement est gratuit sous AGPL‑3.0.",
+  "PricingHero.leadOnce":
+    "Ou {yearly} par an, ou {once} une seule fois, jusqu’à {members} personnes. L’auto-hébergement est gratuit sous AGPL‑3.0.",
   "PricingHousehold.description": "Le cloud, on s’occupe de tout",
   "PricingHousehold.price": "{monthly} par mois",
   "PricingHousehold.yearly": {
@@ -234,14 +254,20 @@ export default {
     "many": "ou {yearly} par an, soit {count} de mois offerts",
     "other": "ou {yearly} par an, soit {count} mois offerts",
   },
+  "PricingHousehold.once": "ou {once} une seule fois",
+  "PricingHousehold.onceNote": "Sans renouvellement, tant que le cloud Pursekin existe.",
+  "PricingHousehold.onceEnds": "{once} jusqu’au {date} inclus (UTC), puis {later}.",
   "PricingHousehold.members": "Jusqu’à {members} personnes, chacune avec son compte utilisateur",
   "PricingHousehold.partner": "Inviter votre conjoint ne coûte jamais plus cher",
   "PricingHousehold.devices": "À jour sur tous vos appareils, et lisible hors ligne",
   "PricingHousehold.export": "Exportez votre foyer dans un fichier à tout moment",
   "PricingHousehold.noServer": "Aucun serveur à entretenir",
   "PricingHousehold.action": "Créer un compte",
+  "PricingHousehold.payOnce": "Ou payer une seule fois",
   "PricingHousehold.payment":
     "Créez un compte, choisissez le paiement mensuel ou annuel, puis payez via Link, une société de Stripe. Satisfait ou remboursé pendant {days} jours.",
+  "PricingHousehold.paymentOnce":
+    "Créez un compte, puis choisissez le paiement mensuel, annuel ou unique dans l’onglet « Facturation » de votre foyer. Vous payez via Link, une société de Stripe. Satisfait ou remboursé pendant {days} jours.",
   "PricingHousehold.currency":
     "Prix en dollars américains, taxes comprises. Au paiement, on peut vous proposer de payer dans votre devise.",
   "PricingSelfHost.name": "Auto-hébergé",
@@ -258,6 +284,8 @@ export default {
   "PricingPromise.refundTitle": "Satisfait ou remboursé {days} jours",
   "PricingPromise.refundText":
     "Écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
+  "PricingPromise.refundTextOnce":
+    "Écrivez à {email} dans les {days} jours suivant le premier paiement de votre abonnement, ou votre paiement unique, pour être remboursé en totalité.",
   "PricingPromise.keepTitle": "Vous arrêtez de payer, vous gardez vos données",
   "PricingPromise.keepText":
     "Vous pouvez tout lire, modifier, supprimer et exporter. Ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget redevient possible dès que vous payez à nouveau.",
@@ -272,6 +300,8 @@ export default {
   "PricingFaq.stopQuestion": "Que se passe-t-il si j’arrête de payer ?",
   "PricingFaq.stopAnswer":
     "Vos données restent. Tout le foyer peut toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait.",
+  "PricingFaq.stopAnswerOnce":
+    "Si vous avez un abonnement et arrêtez de payer, vos données restent. Tout le foyer peut toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait. Si vous avez payé une seule fois, il n’y a plus rien à payer.",
   "PricingFaq.moveQuestion": "Puis-je passer du cloud à mon propre serveur ?",
   "PricingFaq.moveAnswer":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",
@@ -281,9 +311,11 @@ export default {
   "PricingFaq.cancelQuestion": "Puis-je résilier à tout moment ?",
   "PricingFaq.cancelAnswer":
     "Oui, dans l’onglet « Facturation » de votre foyer. Le forfait reste actif jusqu’à la fin de la période payée.",
+  "PricingFaq.cancelAnswerOnce":
+    "Oui, vous pouvez résilier un abonnement dans l’onglet « Facturation » de votre foyer. Le forfait reste actif jusqu’à la fin de la période payée. Le forfait à vie ne se renouvelle jamais : il n’y a rien à résilier.",
   "PricingFaq.taxQuestion": "Dans quelle devise je paie, et qu’en est-il des taxes ?",
   "PricingFaq.taxAnswer":
-    "Le prix est en dollars américains et comprend la TVA ou la taxe sur les ventes. Au paiement, on peut vous proposer de le régler dans votre devise, au taux de change de Link.",
+    "Tous les prix sont en dollars américains et comprennent la TVA ou la taxe sur les ventes. Au paiement, on peut vous proposer de les régler dans votre devise, au taux de change de Link.",
   "FeatureTierSettled.eyebrow": "Fonctionne aujourd’hui",
   "FeatureTierSettled.title": "Le socle sur lequel reposera l’argent de votre foyer",
   "FeatureTierSettled.status":
@@ -1514,6 +1546,8 @@ export default {
   "AudienceCouples.yoursDetail": "Un foyer à votre conjoint.",
   "AudienceCouples.blockNote":
     "Sur le cloud Pursekin, chaque foyer a son propre forfait, à {monthly} par mois ou {yearly} par an. L’auto-hébergement est gratuit.",
+  "AudienceCouples.blockNoteOnce":
+    "Sur le cloud Pursekin, chaque foyer a son propre forfait, à {monthly} par mois, {yearly} par an ou {once} une seule fois. L’auto-hébergement est gratuit.",
   "AudienceCouples.limit1": "Cacher un compte dans un foyer partagé.",
   "AudienceCouples.limit2": "Répartir les dépenses ou calculer qui doit combien à qui.",
   "AudienceCouples.limit3":
@@ -1527,6 +1561,8 @@ export default {
   "AudienceCouples.q3": "Un second foyer coûte-t-il plus cher sur le cloud Pursekin ?",
   "AudienceCouples.a3":
     "Oui. Chaque foyer a son propre forfait, à {monthly} par mois ou {yearly} par an. Inviter votre conjoint dans un foyer ne coûte rien de plus.",
+  "AudienceCouples.a3Once":
+    "Oui. Chaque foyer a son propre forfait, à {monthly} par mois, {yearly} par an ou {once} une seule fois. Inviter votre conjoint dans un foyer ne coûte rien de plus.",
   "AudienceCouples.q4": "Pursekin répartit-il les dépenses entre nous ?",
   "AudienceCouples.a4":
     "Non. Pursekin ne propose pas de partage des dépenses. Il montre à chaque membre d’un foyer les mêmes comptes et les mêmes opérations.",

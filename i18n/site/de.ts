@@ -222,26 +222,50 @@ export default {
   "Pricing.crumb": "Preise",
   "PricingHero.eyebrow": "Preise",
   "PricingFaq.title": "Zum Preis",
+  "PricingFaq.onceQuestion": "Abo oder einmalig zahlen?",
+  "PricingFaq.onceAnswer": {
+    "one":
+      "Nimm das Abo, wenn du Pursekin erst einmal ausprobieren willst: Ein Monat kostet {monthly}. Zahl einmalig, wenn du bleiben willst: {once} sind weniger als {count} Jahr zu {yearly} im Jahr.",
+    "other":
+      "Nimm das Abo, wenn du Pursekin erst einmal ausprobieren willst: Ein Monat kostet {monthly}. Zahl einmalig, wenn du bleiben willst: {once} sind weniger als {count} Jahre zu {yearly} im Jahr.",
+  },
+  "PricingFaq.lifetimeQuestion": "Was heißt „Lifetime“?",
+  "PricingFaq.lifetimeAnswer":
+    "Du zahlst einmal, und ein Haushalt mit bis zu {members} Personen hat den Tarif Household, solange die Pursekin-Cloud läuft. Gemeint ist weder deine Lebenszeit noch eine feste Zahl von Jahren. Sollte die Cloud je schließen, schreiben wir dir mindestens 90 Tage vorher eine E-Mail, und du kannst deine Daten exportieren und in die kostenlose, selbst gehostete Version importieren.",
+  "PricingFaq.switchQuestion": "Ich habe schon ein Abo. Kann ich stattdessen einmalig zahlen?",
+  "PricingFaq.switchAnswer":
+    "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und wird nicht mehr abgebucht. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
   "Pricing.title": "Pursekin-Preise: Cloud {monthly} im Monat, selbst hosten gratis",
+  "Pricing.titleOnce": "Pursekin-Preise: {monthly} im Monat oder einmalig zahlen",
   "Pricing.description":
     "Die Pursekin-Cloud kostet {monthly} im Monat oder {yearly} im Jahr pro Haushalt, für bis zu {members} Personen, mit {days} Tagen Geld-zurück-Garantie. Selbst hosten ist kostenlos (AGPL‑3.0).",
+  "Pricing.descriptionOnce":
+    "Pursekin-Cloud: {monthly} im Monat, {yearly} im Jahr oder einmalig für den Lifetime-Tarif, bis zu {members} Personen. {days} Tage Geld zurück. Selbst hosten ist gratis.",
   "PricingHero.title": "{monthly} im Monat für deinen ganzen Haushalt",
   "PricingHero.lead":
     "Oder {yearly} im Jahr, für bis zu {members} Personen, und deinen Partner einzuladen kostet nie mehr. Selbst hosten ist kostenlos unter AGPL‑3.0.",
+  "PricingHero.leadOnce":
+    "Oder {yearly} im Jahr, oder einmalig {once}, für bis zu {members} Personen. Selbst hosten ist kostenlos unter AGPL‑3.0.",
   "PricingHousehold.description": "Die Cloud, wir kümmern uns um alles",
   "PricingHousehold.price": "{monthly} im Monat",
   "PricingHousehold.yearly": {
     "one": "oder {yearly} im Jahr – {count} Monat geschenkt",
     "other": "oder {yearly} im Jahr – {count} Monate geschenkt",
   },
+  "PricingHousehold.once": "oder einmalig {once}",
+  "PricingHousehold.onceNote": "Keine Verlängerung, solange die Pursekin-Cloud läuft.",
+  "PricingHousehold.onceEnds": "{once} bis einschließlich {date} (UTC), danach {later}.",
   "PricingHousehold.members": "Bis zu {members} Personen, jede mit eigenem Benutzerkonto",
   "PricingHousehold.partner": "Deinen Partner einzuladen kostet nie mehr",
   "PricingHousehold.devices": "Live auf jedem Gerät und auch offline lesbar",
   "PricingHousehold.export": "Exportiere deinen Haushalt jederzeit in eine Datei",
   "PricingHousehold.noServer": "Kein Server, um den du dich kümmern musst",
   "PricingHousehold.action": "Regis\u00adtrieren",
+  "PricingHousehold.payOnce": "Oder einmalig zahlen",
   "PricingHousehold.payment":
     "Erstelle ein Konto, wähle dann monatlich oder jährlich und zahle über Link, ein Unternehmen von Stripe. {days} Tage Geld-zurück-Garantie.",
+  "PricingHousehold.paymentOnce":
+    "Erstelle ein Konto und wähle dann im Tab „Abrechnung“ deines Haushalts monatlich, jährlich oder einmalig. Du zahlst über Link, ein Unternehmen von Stripe. {days} Tage Geld-zurück-Garantie.",
   "PricingHousehold.currency":
     "Preise in US-Dollar, inklusive Steuern. An der Kasse wird dir eventuell angeboten, in deiner eigenen Währung zu zahlen.",
   "PricingSelfHost.name": "Selbst hosten",
@@ -258,6 +282,8 @@ export default {
   "PricingPromise.refundTitle": "{days} Tage Geld-zurück-Garantie",
   "PricingPromise.refundText":
     "Schreib innerhalb von {days} Tagen nach der ersten Zahlung an {email}, und du bekommst alles erstattet.",
+  "PricingPromise.refundTextOnce":
+    "Schreib innerhalb von {days} Tagen nach der ersten Abo-Zahlung oder nach der Einmalzahlung an {email}, und du bekommst alles erstattet.",
   "PricingPromise.keepTitle": "Nicht mehr zahlen, Daten behalten",
   "PricingPromise.keepText":
     "Du kannst alles lesen, bearbeiten, löschen und exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
@@ -273,6 +299,8 @@ export default {
   "PricingFaq.stopQuestion": "Was passiert, wenn ich nicht mehr zahle?",
   "PricingFaq.stopAnswer":
     "Deine Daten bleiben. Alle im Haushalt können sie weiter öffnen, bearbeiten, löschen und exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder.",
+  "PricingFaq.stopAnswerOnce":
+    "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt können sie weiter öffnen, bearbeiten, löschen und exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
   "PricingFaq.moveQuestion": "Kann ich von der Cloud auf meinen eigenen Server umziehen?",
   "PricingFaq.moveAnswer":
     "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
@@ -282,9 +310,11 @@ export default {
   "PricingFaq.cancelQuestion": "Kann ich jederzeit kündigen?",
   "PricingFaq.cancelAnswer":
     "Ja, im Tab „Abrechnung“ deines Haushalts. Der Tarif läuft bis zum Ende des bezahlten Zeitraums.",
+  "PricingFaq.cancelAnswerOnce":
+    "Ja, ein Abo kündigst du im Tab „Abrechnung“ deines Haushalts. Der Tarif läuft bis zum Ende des bezahlten Zeitraums. Der Lifetime-Tarif verlängert sich nie, da gibt es nichts zu kündigen.",
   "PricingFaq.taxQuestion": "In welcher Währung zahle ich, und wie ist es mit Steuern?",
   "PricingFaq.taxAnswer":
-    "Der Preis gilt in US-Dollar und enthält Mehrwertsteuer oder Sales Tax. An der Kasse wird dir eventuell angeboten, ihn in deiner eigenen Währung zum Wechselkurs von Link zu zahlen.",
+    "Alle Preise gelten in US-Dollar und enthalten Mehrwertsteuer oder Sales Tax. An der Kasse wird dir eventuell angeboten, in deiner eigenen Währung zum Wechselkurs von Link zu zahlen.",
   "FeatureTierSettled.eyebrow": "Funktioniert heute",
   "FeatureTierSettled.title": "Das Fundament für das Geld deines Haushalts",
   "FeatureTierSettled.status":
@@ -1491,6 +1521,8 @@ export default {
   "AudienceCouples.yoursDetail": "Ein Haushalt nur für deine Partnerin oder deinen Partner.",
   "AudienceCouples.blockNote":
     "In der Pursekin-Cloud hat jeder Haushalt seinen eigenen Tarif für {monthly} im Monat oder {yearly} im Jahr. Selbst hosten ist kostenlos.",
+  "AudienceCouples.blockNoteOnce":
+    "In der Pursekin-Cloud hat jeder Haushalt seinen eigenen Tarif für {monthly} im Monat, {yearly} im Jahr oder einmalig {once}. Selbst hosten ist kostenlos.",
   "AudienceCouples.limit1": "Ein Konto in einem gemeinsamen Haushalt verbergen.",
   "AudienceCouples.limit2": "Kosten aufteilen oder ausrechnen, wer wem etwas schuldet.",
   "AudienceCouples.limit3": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
@@ -1505,6 +1537,8 @@ export default {
   "AudienceCouples.q3": "Kostet ein zweiter Haushalt in der Pursekin-Cloud extra?",
   "AudienceCouples.a3":
     "Ja. Jeder Haushalt hat seinen eigenen Tarif für {monthly} im Monat oder {yearly} im Jahr. Deine Partnerin oder deinen Partner in einen Haushalt einzuladen kostet nichts extra.",
+  "AudienceCouples.a3Once":
+    "Ja. Jeder Haushalt hat seinen eigenen Tarif für {monthly} im Monat, {yearly} im Jahr oder einmalig {once}. Deine Partnerin oder deinen Partner in einen Haushalt einzuladen kostet nichts extra.",
   "AudienceCouples.q4": "Teilt Pursekin unsere Kosten zwischen uns auf?",
   "AudienceCouples.a4":
     "Nein. Pursekin kann keine Kosten aufteilen. Alle in einem Haushalt sehen dieselben Konten und Buchungen.",
