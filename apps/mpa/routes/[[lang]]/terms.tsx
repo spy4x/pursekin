@@ -29,7 +29,7 @@ export const TERMS_HEAD = {
   title: `Terms: price, renewal and refunds`,
   description: `What Pursekin's cloud costs, how renewal, cancelling and the 30-day money-back ` +
     `guarantee work, and what Pursekin is not: financial advice.`,
-  updated: `2026-11-07`,
+  updated: `2026-12-27`,
 } as const
 
 /** The "In short" points, each with the section that proves it. */
@@ -59,7 +59,7 @@ export default define.page(function Terms({ state }) {
       title="Terms"
       headTitle={TERMS_HEAD.title}
       description={TERMS_HEAD.description}
-      updated="7 November 2026"
+      updated="27 December 2026"
       sections={TERMS_SECTIONS}
       lead={
         <TldrBox
@@ -89,8 +89,8 @@ export default define.page(function Terms({ state }) {
       <h2 id="price">Price and payment</h2>
       <p>
         Pursekin's cloud costs $4 a month or $40 a year, in US dollars, per household of up to 6
-        members. Inviting a member never costs more. Where the law requires it, VAT or sales tax is
-        added at checkout, and you see the total before you pay.
+        members. Inviting a member never costs more. The price includes any VAT or sales tax:
+        nothing is added at checkout, so you pay exactly $4 or $40.
       </p>
       <p>
         You pay from sign-up. There is no free trial: the public demo shows Pursekin with sample
@@ -139,9 +139,10 @@ export default define.page(function Terms({ state }) {
 
       <h2 id="stop-paying">When you stop paying</h2>
       <p>
-        If you cancel or a payment fails, your household keeps its data. You can still read it all
-        and export it, but not add or change anything, until you pay again or the owner deletes the
-        household.
+        If you cancel or a payment fails, your household keeps its data. You can still read, edit,
+        delete and export what it has, but you cannot add accounts, transactions, transfers,
+        categories or repeating entries, invite members or set budget limits, until you pay again or
+        the owner deletes the household.
       </p>
 
       <h2 id="estimates">Converted totals are estimates</h2>
@@ -203,6 +204,10 @@ export default define.page(function Terms({ state }) {
 
       <h2 id="changes">Changes and questions</h2>
       <ul>
+        <li>
+          27 December 2026: the price includes any VAT or sales tax, and "When you stop paying" now
+          lists what a household can and cannot do.
+        </li>
         <li>6 November 2026: the first version, for Pursekin's cloud.</li>
       </ul>
       <p>

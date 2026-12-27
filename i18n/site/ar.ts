@@ -103,7 +103,7 @@ export default {
   "NewsletterOff.releases": "الإصدارات على GitHub",
   "Home.title": "Pursekin: إدارة الأموال الشخصية بعدة عملات، باستضافة ذاتية",
   "Home.description":
-    "تطبيق مجاني ومفتوح المصدر (AGPL‑3.0) لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات. استضفه على خادمك؛ وتأتي سحابة مدفوعة لاحقًا.",
+    "تطبيق مجاني ومفتوح المصدر (AGPL‑3.0) لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات. استضفه على خادمك؛ أو استخدم السحابة المدفوعة.",
   "HomeProof.tests": "ملفات اختبار في التطبيقات والمكتبات، وتعمل كلها في CI",
   "HomeProof.licence": "الرخصة: استضافة ذاتية مجانية",
   "HomeStatus.signIn": "تسجيل الدخول بالبريد الإلكتروني ومفاتيح المرور والتحقق بخطوتين",
@@ -113,12 +113,12 @@ export default {
   "HomeStatus.languages": "التطبيق وهذا الموقع بتسع لغات",
   "HomeFaq.freeQuestion": "هل Pursekin مجاني؟",
   "HomeFaq.freeAnswer":
-    "الاستضافة الذاتية مجانية بموجب AGPL‑3.0؛ تدفع فقط ثمن خادمك. وستكون السحابة خطة مدفوعة.",
+    "الاستضافة الذاتية مجانية بموجب AGPL‑3.0؛ تدفع فقط ثمن خادمك. والسحابة خطة مدفوعة.",
   "HomeHero.title":
-    "Pursekin تطبيق مجاني ومفتوح المصدر (AGPL‑3.0) لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات: استضفه بنفسك، أو انتظر السحابة المدفوعة.",
+    "Pursekin تطبيق مجاني ومفتوح المصدر (AGPL‑3.0) لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات: استضفه بنفسك، أو استخدم السحابة المدفوعة.",
   "HomeHero.github": "تابع التطوير على GitHub",
   "HomeHero.status":
-    "يعمل الآن وجاهز للاستخدام: التسجيل بدعوة، والاستضافة الذاتية متاحة. آخر تحديث {date}. <status>أين وصلنا</status>",
+    "يعمل الآن وجاهز للاستخدام، في السحابة أو على خادمك الخاص. آخر تحديث {date}. <status>أين وصلنا</status>",
   "HomeQuickStart.terminal": "الطرفية",
   "HomeStatus.title": "إلى أين وصل Pursekin",
   "HomeStatus.works": "يعمل اليوم",
@@ -155,10 +155,10 @@ export default {
   "PricingHousehold.devices": "محدّث على كل أجهزتك، ويمكن قراءته دون اتصال",
   "PricingHousehold.export": "صدّر بيانات أسرتك إلى ملف في أي وقت",
   "PricingHousehold.noServer": "لا خادم عليك الاعتناء به",
+  "PricingHousehold.action": "أنشئ حسابًا",
   "PricingHousehold.payment":
     "تدفع عند إنشاء الحساب، بالبطاقة عبر Stripe. ضمان استرداد المبلغ خلال {days} يومًا.",
-  "PricingHousehold.currency":
-    "الأسعار بالدولار الأمريكي. تُضاف ضريبة القيمة المضافة عند الدفع حيث تنطبق.",
+  "PricingHousehold.currency": "الأسعار بالدولار الأمريكي وتشمل الضريبة: تدفع السعر المعروض تمامًا.",
   "PricingSelfHost.name": "استضافة ذاتية",
   "PricingSelfHost.description": "AGPL‑3.0، على خادمك الخاص",
   "PricingSelfHost.price": "مجانًا",
@@ -197,7 +197,7 @@ export default {
     "نعم، من تبويب «الفوترة» في أسرتك. تبقى الخطة سارية حتى نهاية الفترة التي دفعت ثمنها.",
   "PricingFaq.taxQuestion": "بأي عملة أدفع، وماذا عن الضرائب؟",
   "PricingFaq.taxAnswer":
-    "تدفع بالدولار الأمريكي. وحيث يفرض القانون ذلك، تُضاف ضريبة القيمة المضافة أو ضريبة المبيعات عند الدفع، وترى المبلغ الإجمالي قبل أن تدفع.",
+    "تدفع بالدولار الأمريكي. السعر يشمل ضريبة القيمة المضافة أو ضريبة المبيعات، فلا يُضاف شيء عند الدفع.",
   "FeatureTierSettled.eyebrow": "يعمل اليوم",
   "FeatureTierSettled.title": "الأساس الذي ستقوم عليه أموال أسرتك",
   "FeatureTierSettled.status":
@@ -704,7 +704,7 @@ export default {
   "Alternative.demo": "جرّب النسخة التجريبية",
   "Alternative.selfHost": "اقرأ دليل الاستضافة الذاتية",
   "Alternative.all": "كل المقارنات",
-  "Alternative.notify": "السحابة لم تُفتح بعد. <notify>أعلمني عند افتتاحها</notify>",
+  "Alternative.signUp": "لا تريد إدارة خادم؟ <signup>أنشئ حسابًا على سحابة Pursekin</signup>.",
   "Alternative.sources": "المصادر",
   "AlternativeYnab.title": "بديل YNAB يدعم عدة عملات",
   "AlternativeYnab.description":
@@ -722,7 +722,7 @@ export default {
     "YNAB: بنوك مختارة في الولايات المتحدة وكندا والمملكة المتحدة والاتحاد الأوروبي.",
   "AlternativeYnab.rowPrice": "التكلفة أقل من ⁦$50⁩ سنويًا",
   "AlternativeYnab.rowPriceNote":
-    "Pursekin: مجاني للاستضافة الذاتية، وستكلّف السحابة ⁦$40⁩ سنويًا ولم تُفتح بعد. YNAB: ⁦$109⁩ سنويًا، إضافةً إلى الضريبة حيثما انطبقت.",
+    "Pursekin: مجاني للاستضافة الذاتية، وتكلّف السحابة ⁦$40⁩ سنويًا شاملة الضريبة. YNAB: ⁦$109⁩ سنويًا، إضافةً إلى الضريبة حيثما انطبقت.",
   "AlternativeYnab.sourceFaq": "الأسئلة الشائعة عن أسعار YNAB",
   "AlternativeYnab.sourceCurrencies": "مساعدة YNAB: العملات المتعددة",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -745,7 +745,7 @@ export default {
     "نعم. صدِّر ميزانيتك أو سجل معاملات حساب من YNAB، ثم في صفحة الحسابات في Pursekin افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. تنتقل معه حساباتك وفئاتك وتحويلاتك.",
   "AlternativeYnab.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeYnab.costAnswer":
-    "تبلغ تكلفة YNAB ⁦$109⁩ سنويًا، إضافةً إلى الضريبة حيثما انطبقت. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "تبلغ تكلفة YNAB ⁦$109⁩ سنويًا، إضافةً إلى الضريبة حيثما انطبقت. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وتبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeActual.title": "بديل Actual Budget يدعم عدة عملات",
   "AlternativeActual.description":
     "لا يدعم Actual Budget العملات المتعددة بعد. أما Pursekin فيحتفظ بحساباتك بأي عملة، ويحسب مجموع العملات التي يتوفر لها سعر صرف.",
@@ -792,7 +792,7 @@ export default {
     "نعم. صدِّر بياناتك من إعدادات Actual Budget، ثم في صفحة الحسابات في Pursekin افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. تنتقل معها حساباتك وفئاتك وتحويلاتك.",
   "AlternativeActual.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeActual.costAnswer":
-    "كلاهما مجاني للاستضافة الذاتية. يصدر Actual Budget بترخيص MIT، وPursekin بترخيص AGPL-3.0. وستبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "كلاهما مجاني للاستضافة الذاتية. يصدر Actual Budget بترخيص MIT، وPursekin بترخيص AGPL-3.0. وتبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeFirefly.title": "بديل Firefly III للأزواج",
   "AlternativeFirefly.description":
     "يمنح Firefly III كل إدارة مالية تسجيل دخول واحدًا. أما Pursekin فيتيح للشريكين ميزانية مشتركة، لكلٍّ منهما تسجيل دخوله، وبأي مزيج من العملات.",
@@ -837,7 +837,7 @@ export default {
     "نعم. صدِّر معاملاتك من Firefly III ملفَّ CSV، ثم في صفحة الحسابات في Pursekin افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. تنتقل معه حساباتك وفئاتك وتحويلاتك.",
   "AlternativeFirefly.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeFirefly.costAnswer":
-    "كلاهما مجاني للاستضافة الذاتية بترخيص AGPL-3.0. وبحسب الأسئلة الشائعة لـ Firefly III، لا يقدّم مطوّره نسخة مستضافة. أما سحابة Pursekin فستكون خطة مدفوعة.",
+    "كلاهما مجاني للاستضافة الذاتية بترخيص AGPL-3.0. وبحسب الأسئلة الشائعة لـ Firefly III، لا يقدّم مطوّره نسخة مستضافة. أما سحابة Pursekin فتبلغ تكلفتها ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeMonarch.title": "بديل Monarch Money في أوروبا",
   "AlternativeMonarch.description":
     "لا يعمل Monarch Money إلا في الولايات المتحدة وكندا وبالدولار. أما Pursekin فيحتفظ بحساباتك بأي عملة، ويحسب مجموع العملات التي يتوفر لها سعر صرف.",
@@ -852,7 +852,7 @@ export default {
     "لا يحوّل Monarch بين العملات، لذا تصبح المجاميع مضلِّلة إذا جمعت حسابات بعملات مختلفة.",
   "AlternativeMonarch.rowEurope": "متاح في أوروبا والمملكة المتحدة",
   "AlternativeMonarch.rowEuropeNote":
-    "Monarch: في الولايات المتحدة وكندا فقط. Pursekin: تستضيفه بنفسك في أي مكان، والسحابة لم تُفتح بعد.",
+    "Monarch: في الولايات المتحدة وكندا فقط. Pursekin: تستضيفه بنفسك في أي مكان، أو تستخدم السحابة.",
   "AlternativeMonarch.rowLogins": "يسجّل كل فرد في الأسرة الدخول بحساب المستخدم الخاص به",
   "AlternativeMonarch.rowBankSync": "مزامنة تلقائية مع البنك",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: عبر Plaid وMastercard (Finicity) وMX.",
@@ -864,7 +864,7 @@ export default {
     "Pursekin بترخيص AGPL-3.0. وتمنع شروط Monarch أي محاولة لكشف شيفرته المصدرية.",
   "AlternativeMonarch.rowPrice": "التكلفة أقل من ⁦$50⁩ سنويًا",
   "AlternativeMonarch.rowPriceNote":
-    "Pursekin: مجاني للاستضافة الذاتية، وستكلّف السحابة ⁦$40⁩ سنويًا ولم تُفتح بعد. Monarch: ابتداءً من ⁦$99.99⁩ سنويًا.",
+    "Pursekin: مجاني للاستضافة الذاتية، وتكلّف السحابة ⁦$40⁩ سنويًا شاملة الضريبة. Monarch: ابتداءً من ⁦$99.99⁩ سنويًا.",
   "AlternativeMonarch.sourceCurrencies": "مساعدة Monarch: العملات",
   "AlternativeMonarch.sourceFaq": "الأسئلة الشائعة لـ Monarch",
   "AlternativeMonarch.sourceHouseholds": "مساعدة Monarch: الأسر",
@@ -885,12 +885,12 @@ export default {
     "لا. يذكر مركز مساعدة Monarch أنه يعرض كل المبالغ بالرمز ⁦$⁩، ولا يميّز بين العملات ولا يحوّلها، وينصح بربط حسابات بالدولار الأمريكي أو الكندي فقط، ولا يخطط حاليًا لإضافة عملات أخرى. أما Pursekin فيحتفظ بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف.",
   "AlternativeMonarch.europeQuestion": "هل يتوفر Monarch Money في أوروبا أو المملكة المتحدة؟",
   "AlternativeMonarch.europeAnswer":
-    "لا. تذكر الأسئلة الشائعة لـ Monarch أنه متاح في الولايات المتحدة وكندا فقط. أما Pursekin فيعمل أينما استضفته، ولم تُفتح سحابته بعد.",
+    "لا. تذكر الأسئلة الشائعة لـ Monarch أنه متاح في الولايات المتحدة وكندا فقط. أما Pursekin فيعمل في السحابة، أو أينما استضفته.",
   "AlternativeMonarch.dataQuestion": "هل يمكنني نقل بياناتي من Monarch إلى Pursekin؟",
   "AlternativeMonarch.dataAnswer": "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من Monarch.",
   "AlternativeMonarch.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeMonarch.costAnswer":
-    "تبلغ تكلفة خطة Core من Monarch ⁦$99.99⁩ سنويًا أو ⁦$14.99⁩ شهريًا، وخطة Plus ⁦$199.99⁩ سنويًا. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "تبلغ تكلفة خطة Core من Monarch ⁦$99.99⁩ سنويًا أو ⁦$14.99⁩ شهريًا، وخطة Plus ⁦$199.99⁩ سنويًا. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وتبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeCopilot.title": "بديل Copilot Money لـ Android وأوروبا",
   "AlternativeCopilot.description":
     "Copilot Money مخصص لأجهزة Apple والبنوك الأمريكية وبالدولار فقط. أما Pursekin فيعمل على Android وفي أوروبا والمملكة المتحدة، وبحسابات بأي عملة.",
@@ -902,7 +902,7 @@ export default {
     "Copilot: تطبيقات لـ iPhone وiPad وMac، وتطبيق ويب مصمَّم لمتصفحات سطح المكتب. Pursekin: في المتصفح على Android، وتطبيقه على Google Play لم يصدر بعد.",
   "AlternativeCopilot.rowEurope": "متاح في أوروبا والمملكة المتحدة",
   "AlternativeCopilot.rowEuropeNote":
-    "Copilot: البنوك الأمريكية وApp Store الأمريكي فقط. Pursekin: تستضيفه بنفسك في أي مكان، والسحابة لم تُفتح بعد.",
+    "Copilot: البنوك الأمريكية وApp Store الأمريكي فقط. Pursekin: تستضيفه بنفسك في أي مكان، أو تستخدم السحابة.",
   "AlternativeCopilot.rowCurrencies": "حسابات بعدة عملات",
   "AlternativeCopilot.rowCurrenciesNote": "لا يدعم Copilot إلا الدولار الأمريكي.",
   "AlternativeCopilot.rowTotal": "مجموع محوَّل إلى عملة رئيسية واحدة",
@@ -920,7 +920,7 @@ export default {
     "Pursekin بترخيص AGPL-3.0. وتمنع شروط Copilot الهندسة العكسية لتطبيقه أو تفكيك شيفرته.",
   "AlternativeCopilot.rowPrice": "التكلفة أقل من ⁦$50⁩ سنويًا",
   "AlternativeCopilot.rowPriceNote":
-    "Pursekin: مجاني للاستضافة الذاتية، وستكلّف السحابة ⁦$40⁩ سنويًا ولم تُفتح بعد. Copilot: ⁦$109⁩ سنويًا بعرض لفترة محدودة بدلًا من ⁦$119⁩، أو ⁦$18⁩ شهريًا.",
+    "Pursekin: مجاني للاستضافة الذاتية، وتكلّف السحابة ⁦$40⁩ سنويًا شاملة الضريبة. Copilot: ⁦$109⁩ سنويًا بعرض لفترة محدودة بدلًا من ⁦$119⁩، أو ⁦$18⁩ شهريًا.",
   "AlternativeCopilot.sourceWeb": "مساعدة Copilot: أسئلة شائعة عن نسخة الويب",
   "AlternativeCopilot.sourceCurrencies": "مساعدة Copilot: العملات الأجنبية",
   "AlternativeCopilot.sourceHouseholds": "مساعدة Copilot: الأسر",
@@ -941,7 +941,7 @@ export default {
     "لا. يذكر مركز مساعدة Copilot أنه متاح على Mac وiPad وiPhone والويب، وأن تطبيق الويب مصمَّم لمتصفحات سطح المكتب. أما Pursekin فيعمل في المتصفح على Android، ولم يصدر تطبيقه على Google Play بعد.",
   "AlternativeCopilot.europeQuestion": "هل يتوفر Copilot Money في أوروبا أو المملكة المتحدة؟",
   "AlternativeCopilot.europeAnswer":
-    "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا المؤسسات المالية الأمريكية، وأنه متاح في App Store الأمريكي فقط. أما Pursekin فيعمل أينما استضفته، ولم تُفتح سحابته بعد.",
+    "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا المؤسسات المالية الأمريكية، وأنه متاح في App Store الأمريكي فقط. أما Pursekin فيعمل في السحابة، أو أينما استضفته.",
   "AlternativeCopilot.currenciesQuestion": "هل يدعم Copilot Money عدة عملات؟",
   "AlternativeCopilot.currenciesAnswer":
     "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا الدولار الأمريكي، ولا يحوّل المعاملات بالعملات الأجنبية. أما Pursekin فيحتفظ بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف.",
@@ -949,7 +949,7 @@ export default {
   "AlternativeCopilot.dataAnswer": "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من Copilot.",
   "AlternativeCopilot.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeCopilot.costAnswer":
-    "تبلغ تكلفة Copilot Money ⁦$18⁩ شهريًا، أو ⁦$109⁩ سنويًا بعرض لفترة محدودة بدلًا من ⁦$119⁩. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "تبلغ تكلفة Copilot Money ⁦$18⁩ شهريًا، أو ⁦$109⁩ سنويًا بعرض لفترة محدودة بدلًا من ⁦$119⁩. أما Pursekin فمجاني للاستضافة الذاتية بترخيص AGPL-3.0. وتبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeMaybe.title": "بدائل Maybe Finance: ‏Sure وPursekin",
   "AlternativeMaybe.description":
     "أُرشف Maybe Finance، ويواصله Sure، نسخته المجتمعية المشتقة، ويُعد Pursekin خيارًا آخر للاستضافة الذاتية. مقارنة بمعلومات موثّقة ومؤرّخة.",
@@ -995,7 +995,7 @@ export default {
     "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من Maybe Finance أو Sure.",
   "AlternativeMaybe.costQuestion": "كم تكلفة كلٍّ منهما؟",
   "AlternativeMaybe.costAnswer":
-    "كلاهما مجاني للاستضافة الذاتية بترخيص AGPL-3.0. وستبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "كلاهما مجاني للاستضافة الذاتية بترخيص AGPL-3.0. وتبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeZenmoney.title": "بديل مفتوح المصدر لتطبيق Zenmoney",
   "AlternativeZenmoney.description":
     "مقارنة بين Zenmoney وPursekin: مزامنة البنوك والتطبيقات والعمل على الحاسوب والعملات والسعر، بمعلومات موثقة ومؤرخة، ومتى تبقى على Zenmoney.",
@@ -1036,7 +1036,7 @@ export default {
   "AlternativeZenmoney.versusAnswer":
     "لكليهما تطبيقات لـ iPhone وAndroid وخطة مجانية. تُزامِن خطة Zenmoney المجانية بنوك الشريحة الناطقة بالروسية، باستثناء البنوك المخصّصة للشركات، وتضيف خطته المدفوعة البنوك الأوروبية. أما CoinKeeper فيستورد من البنوك الروسية التي يذكرها في خطته المدفوعة Platinum، وفي خطة Platinum PLUS يقرأ أيضًا كشف حساب بصيغة PDF أو لقطة شاشة من البنك، ويتشارك فيها ما يصل إلى خمسة أشخاص ميزانية واحدة. إذا أردت مزامنة بنوكك مجانًا أو كنت تعيش خارج روسيا، فـ Zenmoney أنسب لك. وإذا أردت تطبيقًا مفتوح المصدر لعملات أسرتك على خادمك الخاص، فاختر Pursekin.",
   "AlternativeZenmoney.costAnswer":
-    "Zenmoney مجاني، وخطته المجانية تُزامِن بالفعل بنوك الشريحة الناطقة بالروسية. ويضيف اشتراكه البنوك الأوروبية، ويختلف سعره قليلًا من بلد إلى آخر. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0، وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "Zenmoney مجاني، وخطته المجانية تُزامِن بالفعل بنوك الشريحة الناطقة بالروسية. ويضيف اشتراكه البنوك الأوروبية، ويختلف سعره قليلًا من بلد إلى آخر. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0، وتبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeCoinkeeper.title": "بديل لتطبيق CoinKeeper على حاسوبك",
   "AlternativeCoinkeeper.description":
     "مقارنة بين CoinKeeper وPursekin: الاستيراد من البنوك الروسية والتطبيقات والحاسوب والعملات والأسرة والسعر، بمعلومات موثقة ومؤرخة.",
@@ -1078,7 +1078,7 @@ export default {
   "AlternativeCoinkeeper.dataAnswer":
     "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من CoinKeeper.",
   "AlternativeCoinkeeper.costAnswer":
-    "CoinKeeper مجاني حتى 10 فئات. وتكلّف خطة Platinum ‏1490 ₽ سنويًا، وPlatinum PLUS ‏3990 ₽ سنويًا، ويمكن دفع كلٍّ منهما شهريًا أو مرة واحدة. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0، وستبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "CoinKeeper مجاني حتى 10 فئات. وتكلّف خطة Platinum ‏1490 ₽ سنويًا، وPlatinum PLUS ‏3990 ₽ سنويًا، ويمكن دفع كلٍّ منهما شهريًا أو مرة واحدة. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0، وتبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeFireflyActualSure.title": "Firefly III أم Actual Budget أم Sure",
   "AlternativeFireflyActualSure.description":
     "مقارنة Firefly III وActual Budget وSure مع Pursekin: العملات، وتسجيل دخول كل فرد في الأسرة، والمزامنة مع البنك، والاستيراد، بمعلومات موثّقة ومؤرّخة.",
@@ -1134,7 +1134,7 @@ export default {
     "من Firefly III وActual Budget، نعم: في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. ومن Sure، ليس بعد.",
   "AlternativeFireflyActualSure.costQuestion": "كم تكلفة كل منها؟",
   "AlternativeFireflyActualSure.costAnswer":
-    "الأربعة مجانية للاستضافة الذاتية. يصدر Firefly III وSure وPursekin بترخيص AGPL-3.0، وActual Budget بترخيص MIT. وستبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، ولم تُفتح بعد.",
+    "الأربعة مجانية للاستضافة الذاتية. يصدر Firefly III وSure وPursekin بترخيص AGPL-3.0، وActual Budget بترخيص MIT. وتبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "ErrorPage.status": "اطّلع على ما يعمل اليوم",
   "HomeHero.notify": "أعلمني",
   "HomeHero.selfHost": "استضف Pursekin بنفسك",
@@ -1145,7 +1145,7 @@ export default {
   "HomeStatus.transfers": "تحويلات بين حساباتك، وبين العملات أيضًا، مع حفظ المبلغين",
   "HomeStatus.month": "أموال هذا الشهر ورصيد كل حساب في لمحة، مع إجمالي الأسرة بعملة واحدة",
   "HomeStatus.later":
-    "السحابة المدفوعة وتطبيقات Google Play وApp Store تأتي لاحقًا: <plan>اطّلع على الخطة كاملة</plan>.",
+    "تطبيقات Google Play وApp Store تأتي لاحقًا: <plan>اطّلع على الخطة كاملة</plan>.",
   "HomeWho.keeperTitle": "من يدير المال",
   "HomeWho.keeperText":
     "الراتب بعملة، والإيجار بأخرى، والمدخرات بثالثة: مجموع واحد بأسعار البنك المركزي الأوروبي، مع تاريخها.",
@@ -1153,13 +1153,14 @@ export default {
   "HomeWho.partnerText": "يشارك أموال الأسرة بتسجيل دخوله الخاص، ويسجّل ما ينفقه في ثوانٍ.",
   "HomeWho.selfHostTitle": "من يستضيف بنفسه",
   "HomeWho.selfHostText": "يشغّل Pursekin على خادمه الخاص، ويقرأ الشيفرة، ويُبقي البيانات في بيته.",
-  "HomeWays.title": "استضفه بنفسك، أو انتظر السحابة",
+  "HomeWays.title": "استضفه بنفسك، أو استخدم السحابة",
   "HomeWays.selfHostTitle": "استضافة ذاتية",
   "HomeWays.selfHostText":
     "مجاني بموجب رخصة AGPL‑3.0. يعمل على خادمك باستخدام Docker Compose، وتبقى بياناتك هناك.",
   "HomeWays.selfHostLink": "اقرأ دليل الاستضافة الذاتية",
   "HomeWays.cloudTitle": "السحابة",
-  "HomeWays.cloudText": "لم تُفتح بعد. الشيفرة نفسها، دون عناء إدارة خادم، بخطة مدفوعة.",
+  "HomeWays.cloudText":
+    "الشيفرة نفسها، دون عناء إدارة خادم، بخطة مدفوعة مع ضمان استرداد المال خلال 30 يومًا.",
   "HomeFaq.useQuestion": "هل يمكنني استخدام Pursekin اليوم؟",
   "HomeFaq.currencyQuestion": "ما العملات التي يدعمها Pursekin؟",
   "HomeFaq.currencyAnswer":
@@ -1188,9 +1189,9 @@ export default {
     "Pursekin اليوم: حسابات ومعاملات بأي عملة، وميزانيات شهرية، وأُسر بأدوار، ومزامنة فورية، وتطبيق دون اتصال، وتصدير، وتسع لغات، وخادمك الخاص.",
   "Features.title": "ميزات Pursekin: الحسابات والأُسر والمزامنة",
   "FeaturesHero.lead":
-    "Pursekin يعمل الآن، والتسجيل بدعوة. ما يعمل اليوم: حسابات بأي عملة، وفئاتها، والمعاملات (ويمكن تقسيمها على عدة فئات)، والتحويلات بين الحسابات، والميزانيات الشهرية، وأهداف الادخار، والوسوم، ومراكز الاستثمار، واستيراد كشوف الحساب البنكية، وبوت تيليغرام، وتحتها الأساس: رموز API الشخصية، وتسجيل الدخول، والمشاركة بأدوار، والتحديثات الفورية، وتطبيق يعمل دون اتصال، والتصدير، وتسع لغات، وخادمك الخاص. كل قسم يقودك إلى شيفرته.",
+    "Pursekin يعمل الآن، في السحابة وبالاستضافة الذاتية. ما يعمل اليوم: حسابات بأي عملة، وفئاتها، والمعاملات (ويمكن تقسيمها على عدة فئات)، والتحويلات بين الحسابات، والميزانيات الشهرية، وأهداف الادخار، والوسوم، ومراكز الاستثمار، واستيراد كشوف الحساب البنكية، وبوت تيليغرام، وتحتها الأساس: رموز API الشخصية، وتسجيل الدخول، والمشاركة بأدوار، والتحديثات الفورية، وتطبيق يعمل دون اتصال، والتصدير، وتسع لغات، وخادمك الخاص. كل قسم يقودك إلى شيفرته.",
   "HomeFaq.useAnswer":
-    "نعم، على خادمك الخاص. الحسابات بأي عملة، والدخل والمصروفات، والتحويلات، والفئات، والميزانيات، والأهداف، واستيراد الكشوف، والمعاملات المتكررة تعمل اليوم، وتتزامن فورًا لكل أفراد الأسرة. التسجيل بدعوة. السحابة المدفوعة تأتي لاحقًا.",
+    "نعم، في السحابة أو على خادمك الخاص. الحسابات بأي عملة، والدخل والمصروفات، والتحويلات، والفئات، والميزانيات، والأهداف، واستيراد الكشوف، والمعاملات المتكررة تعمل اليوم، وتتزامن فورًا لكل أفراد الأسرة. السحابة خطة مدفوعة مع ضمان استرداد المال خلال 30 يومًا، والاستضافة الذاتية مجانية.",
   "Catalog.title": "الكتالوج",
   "Catalog.intro": "كل ما نبيعه، مع الأسعار والمقاسات والألوان.",
   "Catalog.categories": "الفئات",
@@ -1324,14 +1325,14 @@ export default {
     "حدّد حدًّا شهريًا لفئة، وتابع ما أنفقته مقارنةً به. تعتمد المجاميع المحوَّلة على سعر يومي منشور، لذا قد تختلف قليلًا عمّا طبّقه مصرفك.",
   "AudienceIndividuals.blockTitle": "مجاني على خادمك الخاص",
   "AudienceIndividuals.blockBody":
-    "يمكنك تشغيل Pursekin على خادمك الخاص باستخدام Docker Compose، مجانًا وبكل المزايا. سحابة Pursekin غير متاحة بعد. ويمكنك تجربة العرض التجريبي أولًا.",
+    "يمكنك تشغيل Pursekin على خادمك الخاص باستخدام Docker Compose، مجانًا وبكل المزايا، أو الدفع مقابل سحابة Pursekin. ويمكنك تجربة العرض التجريبي أولًا.",
   "AudienceIndividuals.limit1": "الاتصال بمصرفك، فأنت تضيف المعاملات بنفسك أو تستورد ملف مصرفك.",
   "AudienceIndividuals.limit2": "تقديم مشورة مالية أو ضريبية.",
   "AudienceIndividuals.q1": "هل أحتاج إلى شريك أو أسرة لاستخدام Pursekin؟",
   "AudienceIndividuals.a1": "لا. يمكن أن يكون في الأسرة عضو واحد. وتدعو غيرك فقط إن رغبت في ذلك.",
   "AudienceIndividuals.q2": "هل Pursekin مجاني لشخص واحد؟",
   "AudienceIndividuals.a2":
-    "نعم، على خادمك الخاص: الشيفرة نفسها، بكل المزايا ودون حد لعدد الأعضاء. سحابة Pursekin غير متاحة بعد.",
+    "نعم، على خادمك الخاص: الشيفرة نفسها، بكل المزايا ودون حد لعدد الأعضاء. أما سحابة Pursekin فخطة مدفوعة.",
   "AudienceIndividuals.q3": "هل يمكنني استيراد كشوف حسابي المصرفية إلى Pursekin؟",
   "AudienceIndividuals.a3":
     "نعم. استورد الملف الذي يصدّره مصرفك: CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940. وتراجع كل صف قبل حفظه.",
@@ -1390,7 +1391,7 @@ export default {
   "AudienceCouples.yoursTerm": "مال شريكك",
   "AudienceCouples.yoursDetail": "مجموعة لشريكك وحده.",
   "AudienceCouples.blockNote":
-    "على سحابة Pursekin، لكل أسرة خطتها بسعر {monthly} شهريًا أو {yearly} سنويًا. إنشاء حساب على السحابة غير متاح بعد. والاستضافة الذاتية مجانية.",
+    "على سحابة Pursekin، لكل أسرة خطتها بسعر {monthly} شهريًا أو {yearly} سنويًا. والاستضافة الذاتية مجانية.",
   "AudienceCouples.limit1": "إخفاء حساب داخل أسرة مشتركة.",
   "AudienceCouples.limit2": "تقسيم الفواتير أو حساب من يدين لمن.",
   "AudienceCouples.limit3": "الاتصال بمصرفك، فأنت تضيف المعاملات بنفسك.",

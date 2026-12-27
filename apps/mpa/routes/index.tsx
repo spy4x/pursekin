@@ -41,13 +41,13 @@ export function homeHead(t: Translator<string>): { title: string; description: s
 }
 
 /** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-24`
+export const HOME_UPDATED = `2026-12-27`
 
 /**
  * The day the rebuild's status (the hero's line and the "Where the rebuild stands" card) was last
  * checked against the issues. Change it whenever an item moves.
  */
-export const STATUS_UPDATED = `2026-12-20`
+export const STATUS_UPDATED = `2026-12-27`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead(siteEnglishText())
@@ -271,8 +271,8 @@ function Who(): JSX.Element {
   )
 }
 
-/** Self-host it today, or wait for the paid cloud: two cards with a text link each. */
-function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
+/** Self-host it, or use the paid cloud: two cards with a text link each. */
+function Ways({ spaOrigin }: { spaOrigin: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <Band tone="alt" id="ways" labelledBy="ways-title">
@@ -299,13 +299,12 @@ function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
             </h3>
             <p class="text-muted text-pretty">{t.t(`HomeWays.cloudText`)}</p>
             <a
-              href={newsletter ? `#newsletter` : REPOSITORY_URL}
+              href={`${spaOrigin}/sign-up`}
               class="mt-auto inline-flex items-center gap-1 self-start font-medium text-primary hover:underline"
-              data-umami-event={newsletter ? `notify` : `github`}
+              data-umami-event="signup"
               data-umami-event-from="cloud"
             >
-              {t.t(newsletter ? `HomeHero.notify` : `HomeHero.github`)}{" "}
-              <IconArrowRight class="size-4" />
+              {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" />
             </a>
           </Card>
         </div>
@@ -357,8 +356,6 @@ function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
           </div>
           <p id="home-email-hint" class="text-sm text-muted">{t.t(`HomeNewsletter.hint`)}</p>
         </form>
-        {/* Every "Get notified" link leads here: arriving puts the cursor in the email field. */}
-        <script defer src="/field-focus.js" data-hash="newsletter" data-field="home-email" />
       </div>
     </Band>
   )
@@ -405,7 +402,7 @@ export default define.page(function Home({ state }) {
       <Hero demo={demoHref(state)} />
       <ProofStrip facts={PROOF.map((fact) => ({ value: fact.value, label: t.t(fact.label) }))} />
       <Who />
-      <Ways newsletter={newsletter} />
+      <Ways spaOrigin={state.spaOrigin} />
       <Questions />
       {newsletter && <Newsletter ticket={state.formTicket} />}
     </SiteFrame>

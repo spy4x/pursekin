@@ -56,8 +56,8 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 | Event                     | Properties                    | When                                                                                 |
 | ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
 | `try-demo`                | `from`                        | A link to the public demo (home hero, feature, audience and comparison pages)        |
-| `sign-in`                 | `from`                        | A link to the app's sign-in (none on the website while the cloud takes no sign-ups)  |
-| `notify`                  | `from`                        | A "Get notified" link to the home page's newsletter form: cloud card, pricing page   |
+| `sign-in`                 | `from`                        | A link to the app's sign-in (none on the website today)                              |
+| `signup`                  | `from`                        | A link to the app's sign-up: cloud card, pricing page, comparison pages              |
 | `github`                  | `from`                        | A link into the GitHub repository that names no other event                          |
 | `read-code`               | `from`                        | A link to a part of the code or its docs ("Read the code", the deploy guide)         |
 | `on-this-page`            | `section`                     | A link of the "On this page" list (`/features`, `/privacy`, `/terms`)                |

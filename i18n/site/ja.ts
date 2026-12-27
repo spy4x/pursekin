@@ -115,7 +115,7 @@ export default {
   "NewsletterOff.releases": "GitHubのリリース",
   "Home.title": "Pursekin：複数通貨に対応した家計簿（セルフホスト・無料）",
   "Home.description":
-    "一人でも家族でも、複数の通貨をまとめて管理できるオープンソースの家計簿（AGPL‑3.0）。自分のサーバーで無料で動かせます。有料クラウドは今後提供予定。",
+    "一人でも家族でも、複数の通貨をまとめて管理できるオープンソースの家計簿（AGPL‑3.0）。自分のサーバーなら無料、有料クラウドも使えます。",
   "HomeProof.tests": "アプリとライブラリのテストファイル数。すべてCIで実行",
   "HomeProof.licence": "ライセンス：セルフホストは無料",
   "HomeStatus.signIn": "メールアドレス、パスキー、2段階認証でのログイン",
@@ -126,12 +126,12 @@ export default {
   "HomeStatus.languages": "アプリとこのサイトは9言語に対応",
   "HomeFaq.freeQuestion": "Pursekin は無料ですか？",
   "HomeFaq.freeAnswer":
-    "セルフホストは AGPL‑3.0 で無料です。払うのはサーバー代だけです。クラウドは有料プランになります。",
+    "セルフホストは AGPL‑3.0 で無料です。払うのはサーバー代だけです。クラウドは有料プランです。",
   "HomeHero.title":
-    "Pursekin は、一人でも家族でも、複数の通貨をまとめて管理できる無料のオープンソース家計簿（AGPL‑3.0）です。自分のサーバーで動かすことも、有料クラウドの提供開始を待つこともできます。",
+    "Pursekin は、一人でも家族でも、複数の通貨をまとめて管理できる無料のオープンソース家計簿（AGPL‑3.0）です。自分のサーバーで動かすことも、有料クラウドを使うこともできます。",
   "HomeHero.github": "GitHub で開発を追う",
   "HomeHero.status":
-    "公開中で、すぐ使えます。登録は招待制、セルフホストは誰でも可能です。{date}更新。<status>現在の状況</status>",
+    "公開中で、クラウドでもご自分のサーバーでもすぐ使えます。{date}更新。<status>現在の状況</status>",
   "HomeQuickStart.terminal": "ターミナル",
   "HomeStatus.title": "Pursekinの現在地",
   "HomeStatus.works": "現在使えるもの",
@@ -161,10 +161,11 @@ export default {
   "PricingHousehold.devices": "すべてのデバイスにすぐ反映、オフラインでも閲覧可能",
   "PricingHousehold.export": "世帯のデータをいつでもファイルに書き出せます",
   "PricingHousehold.noServer": "サーバーの管理は不要",
+  "PricingHousehold.action": "アカウントを作成",
   "PricingHousehold.payment":
     "お支払いは新規登録時に、Stripe 経由のカード決済で。{days} 日間の返金保証付きです。",
   "PricingHousehold.currency":
-    "価格は米ドルです。必要な地域では、決済時に付加価値税が加算されます。",
+    "価格は米ドル、税込みです。表示されている金額どおりをお支払いいただきます。",
   "PricingSelfHost.name": "セルフホスト",
   "PricingSelfHost.description": "AGPL‑3.0、ご自身のサーバーで",
   "PricingSelfHost.price": "無料",
@@ -204,7 +205,7 @@ export default {
     "できます。世帯の「請求」タブから解約できます。プランはお支払い済みの期間の終わりまで有効です。",
   "PricingFaq.taxQuestion": "支払い通貨と税金はどうなりますか？",
   "PricingFaq.taxAnswer":
-    "お支払いは米ドルです。法律で必要な地域では、決済時に付加価値税や売上税が加算され、お支払い前に合計金額を確認できます。",
+    "お支払いは米ドルです。価格には付加価値税や売上税が含まれているため、決済時に加算されるものはありません。",
   "FeatureTierSettled.eyebrow": "今できること",
   "FeatureTierSettled.title": "世帯のお金を載せる土台",
   "FeatureTierSettled.status":
@@ -716,8 +717,8 @@ export default {
   "Alternative.demo": "デモを試す",
   "Alternative.selfHost": "セルフホストのガイドを読む",
   "Alternative.all": "すべての比較",
-  "Alternative.notify":
-    "クラウド版はまだ提供していません。<notify>提供開始のお知らせを受け取る</notify>",
+  "Alternative.signUp":
+    "サーバーを運用したくない場合は、<signup>Pursekin のクラウドでアカウントを作成</signup>してください。",
   "Alternative.sources": "出典",
   "AlternativeYnab.title": "複数通貨対応の YNAB 代替アプリ",
   "AlternativeYnab.description":
@@ -735,7 +736,7 @@ export default {
     "YNAB：米国、カナダ、英国、EU の一部の銀行に対応しています。",
   "AlternativeYnab.rowPrice": "年間 $50 未満で使える",
   "AlternativeYnab.rowPriceNote":
-    "Pursekin：セルフホストなら無料です。クラウド版は年 $40 の予定で、まだ公開していません。YNAB：年 $109（該当する場合は別途税金がかかります）。",
+    "Pursekin：セルフホストなら無料です。クラウド版は税込みで年 $40 です。YNAB：年 $109（該当する場合は別途税金がかかります）。",
   "AlternativeYnab.sourceFaq": "YNAB の料金に関する FAQ",
   "AlternativeYnab.sourceCurrencies": "YNAB ヘルプ：複数の通貨",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -758,7 +759,7 @@ export default {
     "はい。YNAB で予算または口座の取引一覧をエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeYnab.costQuestion": "それぞれの料金は？",
   "AlternativeYnab.costAnswer":
-    "YNAB は年 $109 で、該当する場合は別途税金がかかります。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "YNAB は年 $109 で、該当する場合は別途税金がかかります。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり税込みで年 $40 です。",
   "AlternativeActual.title": "複数通貨対応の Actual Budget 代替アプリ",
   "AlternativeActual.description":
     "Actual Budget はまだ複数通貨に対応していません。Pursekin なら、どの通貨の口座も管理でき、為替レートのある通貨を合計します。",
@@ -807,7 +808,7 @@ export default {
     "はい。Actual Budget の設定からデータをエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeActual.costQuestion": "それぞれの料金は？",
   "AlternativeActual.costAnswer":
-    "どちらもセルフホストなら無料です。Actual Budget は MIT ライセンス、Pursekin は AGPL-3.0 です。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "どちらもセルフホストなら無料です。Actual Budget は MIT ライセンス、Pursekin は AGPL-3.0 です。Pursekin のクラウド版は 1 世帯あたり税込みで年 $40 です。",
   "AlternativeFirefly.title": "夫婦で使える Firefly III 代替アプリ",
   "AlternativeFirefly.description":
     "Firefly III は帳簿 1 つにつきログインが 1 つです。Pursekin なら家計簿を共有し、夫婦それぞれが自分のログインで、複数の通貨を扱えます。",
@@ -852,7 +853,7 @@ export default {
     "はい。Firefly III で取引を CSV ファイルとしてエクスポートし、Pursekin の口座のページで三点メニューを開いて「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もいっしょに取り込まれます。",
   "AlternativeFirefly.costQuestion": "それぞれの料金は？",
   "AlternativeFirefly.costAnswer":
-    "どちらも AGPL-3.0 で、セルフホストなら無料です。Firefly III の FAQ によると、開発者はホスティング版を提供していません。Pursekin のクラウドは有料プランになる予定です。",
+    "どちらも AGPL-3.0 で、セルフホストなら無料です。Firefly III の FAQ によると、開発者はホスティング版を提供していません。Pursekin のクラウドは 1 世帯あたり税込みで年 $40 です。",
   "AlternativeMonarch.title": "ヨーロッパで使える Monarch Money 代替アプリ",
   "AlternativeMonarch.description":
     "Monarch Money は米国とカナダ専用で、金額はドルでしか扱えません。Pursekin なら、どの通貨の口座も管理でき、為替レートのある通貨を合計します。",
@@ -867,7 +868,7 @@ export default {
     "Monarch は通貨を換算しないため、通貨の違う口座を混ぜると合計が実態とずれます。",
   "AlternativeMonarch.rowEurope": "ヨーロッパと英国で使える",
   "AlternativeMonarch.rowEuropeNote":
-    "Monarch：米国とカナダのみ。Pursekin：どこでもセルフホストでき、クラウド版はまだ公開していません。",
+    "Monarch：米国とカナダのみ。Pursekin：どこでもセルフホストでき、クラウドでも使えます。",
   "AlternativeMonarch.rowLogins": "世帯の一人ひとりが自分のアカウントでログインできる",
   "AlternativeMonarch.rowBankSync": "銀行との自動同期",
   "AlternativeMonarch.rowBankSyncNote": "Monarch：Plaid、Mastercard（Finicity）、MX を使います。",
@@ -879,7 +880,7 @@ export default {
     "Pursekin：AGPL-3.0。Monarch の利用規約は、ソースコードを解析しようとすることを禁じています。",
   "AlternativeMonarch.rowPrice": "年間 $50 未満で使える",
   "AlternativeMonarch.rowPriceNote":
-    "Pursekin：セルフホストなら無料。クラウド版は年 $40 の予定で、まだ公開していません。Monarch：年 $99.99 から。",
+    "Pursekin：セルフホストなら無料。クラウド版は税込みで年 $40 です。Monarch：年 $99.99 から。",
   "AlternativeMonarch.sourceCurrencies": "Monarch ヘルプ：通貨",
   "AlternativeMonarch.sourceFaq": "Monarch の FAQ",
   "AlternativeMonarch.sourceHouseholds": "Monarch ヘルプ：世帯",
@@ -900,13 +901,13 @@ export default {
     "対応していません。Monarch のヘルプセンターによると、すべての金額を $ 記号で表示し、通貨を区別も換算もしません。USD か CAD の口座だけをつなぐよう推奨しており、ほかの通貨に対応する予定も今のところないそうです。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
   "AlternativeMonarch.europeQuestion": "Monarch Money はヨーロッパや英国で使えますか？",
   "AlternativeMonarch.europeAnswer":
-    "使えません。Monarch の FAQ によると、使えるのは米国とカナダだけです。Pursekin はセルフホストすればどこでも動きます。クラウド版はまだ公開していません。",
+    "使えません。Monarch の FAQ によると、使えるのは米国とカナダだけです。Pursekin はクラウドで使えるほか、セルフホストすればどこでも動きます。",
   "AlternativeMonarch.dataQuestion": "Monarch のデータを Pursekin に移せますか？",
   "AlternativeMonarch.dataAnswer":
     "まだできません。現時点では、Monarch からエクスポートしたデータを Pursekin に取り込むことはできません。",
   "AlternativeMonarch.costQuestion": "それぞれの料金は？",
   "AlternativeMonarch.costAnswer":
-    "Monarch の Core プランは年 $99.99 または月 $14.99、Plus プランは年 $199.99 です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "Monarch の Core プランは年 $99.99 または月 $14.99、Plus プランは年 $199.99 です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり税込みで年 $40 です。",
   "AlternativeCopilot.title": "Android とヨーロッパで使える Copilot Money 代替アプリ",
   "AlternativeCopilot.description":
     "Copilot Money は Apple 製品と米国の銀行向けで、金額はドルのみです。Pursekin は Android でも、ヨーロッパや英国でも使え、どの通貨の口座も管理できます。",
@@ -918,7 +919,7 @@ export default {
     "Copilot：iPhone、iPad、Mac 向けのアプリと、パソコンのブラウザ向けの Web アプリ。Pursekin：Android ではブラウザで使えます。Google Play 版アプリはまだ公開していません。",
   "AlternativeCopilot.rowEurope": "ヨーロッパと英国で使える",
   "AlternativeCopilot.rowEuropeNote":
-    "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストでき、クラウド版はまだ公開していません。",
+    "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストでき、クラウドでも使えます。",
   "AlternativeCopilot.rowCurrencies": "複数の通貨の口座",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot は米ドルにしか対応していません。",
   "AlternativeCopilot.rowTotal": "1 つのメイン通貨に換算した合計",
@@ -937,7 +938,7 @@ export default {
     "Pursekin：AGPL-3.0。Copilot の利用規約は、リバースエンジニアリングや逆コンパイルを禁じています。",
   "AlternativeCopilot.rowPrice": "年間 $50 未満で使える",
   "AlternativeCopilot.rowPriceNote":
-    "Pursekin：セルフホストなら無料。クラウド版は年 $40 の予定で、まだ公開していません。Copilot：期間限定で年 $109（通常 $119）、または月 $18。",
+    "Pursekin：セルフホストなら無料。クラウド版は税込みで年 $40 です。Copilot：期間限定で年 $109（通常 $119）、または月 $18。",
   "AlternativeCopilot.sourceWeb": "Copilot ヘルプ：Web 版の FAQ",
   "AlternativeCopilot.sourceCurrencies": "Copilot ヘルプ：外貨",
   "AlternativeCopilot.sourceHouseholds": "Copilot ヘルプ：世帯",
@@ -958,7 +959,7 @@ export default {
     "使えません。Copilot のヘルプセンターによると、対応しているのは Mac、iPad、iPhone と Web で、Web アプリはパソコンのブラウザ向けです。Pursekin は Android のブラウザで動きます。Google Play 版アプリはまだ公開していません。",
   "AlternativeCopilot.europeQuestion": "Copilot Money はヨーロッパや英国で使えますか？",
   "AlternativeCopilot.europeAnswer":
-    "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はセルフホストすればどこでも動きます。クラウド版はまだ公開していません。",
+    "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はクラウドで使えるほか、セルフホストすればどこでも動きます。",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money は複数通貨に対応していますか？",
   "AlternativeCopilot.currenciesAnswer":
     "対応していません。Copilot のヘルプセンターによると、対応しているのは米ドルだけで、外貨建ての取引も換算しません。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
@@ -967,7 +968,7 @@ export default {
     "まだできません。現時点では、Copilot からエクスポートしたデータを Pursekin に取り込むことはできません。",
   "AlternativeCopilot.costQuestion": "それぞれの料金は？",
   "AlternativeCopilot.costAnswer":
-    "Copilot Money は月 $18、または期間限定で年 $109（通常 $119）です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "Copilot Money は月 $18、または期間限定で年 $109（通常 $119）です。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり税込みで年 $40 です。",
   "AlternativeMaybe.title": "Maybe Finance の代替アプリ：Sure と Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance は開発を終え、リポジトリはアーカイブ済みです。後を継ぐのはコミュニティフォークの Sure、もう 1 つの選択肢はセルフホストの Pursekin。出典と確認日つきで比べました。",
@@ -1014,7 +1015,7 @@ export default {
     "まだできません。現時点では、Maybe Finance や Sure からエクスポートしたデータを Pursekin に取り込むことはできません。",
   "AlternativeMaybe.costQuestion": "それぞれの料金は？",
   "AlternativeMaybe.costAnswer":
-    "どちらも AGPL-3.0 のもと、セルフホストなら無料です。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "どちらも AGPL-3.0 のもと、セルフホストなら無料です。Pursekin のクラウド版は 1 世帯あたり税込みで年 $40 です。",
   "AlternativeZenmoney.title": "Zenmoney のオープンソースの代わり",
   "AlternativeZenmoney.description":
     "Zenmoney と Pursekin を比較：銀行同期、アプリ、パソコン、通貨、料金。出典と確認日つきの事実と、Zenmoney のままがよい場合。",
@@ -1058,7 +1059,7 @@ export default {
   "AlternativeZenmoney.versusAnswer":
     "どちらも iPhone と Android のアプリと無料プランがあります。Zenmoney の無料プランはロシア語圏の銀行（法人向け銀行を除く）と同期し、有料プランではヨーロッパの銀行が加わります。CoinKeeper は有料の Platinum プランで、挙げているロシアの銀行から取引を取り込みます。Platinum PLUS では銀行の PDF 明細やスクリーンショットも読み取れ、最大 5 人で予算を共有できます。銀行を無料で同期したい、またはロシア国外に住んでいるなら、Zenmoney のほうが合います。家庭の通貨をまとめて扱えるオープンソースの家計簿を自分のサーバーで使いたいなら、Pursekin を選んでください。",
   "AlternativeZenmoney.costAnswer":
-    "Zenmoney は無料で、無料プランでもロシア語圏の銀行と同期できます。サブスクリプションではヨーロッパの銀行が加わり、料金は国によって少しずつ違います。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "Zenmoney は無料で、無料プランでもロシア語圏の銀行と同期できます。サブスクリプションではヨーロッパの銀行が加わり、料金は国によって少しずつ違います。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり税込みで年 $40 です。",
   "AlternativeCoinkeeper.title": "パソコンで使える CoinKeeper の代わり",
   "AlternativeCoinkeeper.description":
     "CoinKeeper と Pursekin を比較：ロシアの銀行からの取り込み、アプリ、パソコン、通貨、家族、料金。出典と確認日つきの事実です。",
@@ -1101,7 +1102,7 @@ export default {
   "AlternativeCoinkeeper.dataAnswer":
     "まだできません。現時点では、CoinKeeper からエクスポートしたデータを Pursekin に取り込むことはできません。",
   "AlternativeCoinkeeper.costAnswer":
-    "CoinKeeper はカテゴリ 10 個までなら無料です。Platinum は年 1,490 ₽、Platinum PLUS は年 3,990 ₽ で、どちらも月払いや買い切りもできます。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり年 $40 の予定で、まだ公開していません。",
+    "CoinKeeper はカテゴリ 10 個までなら無料です。Platinum は年 1,490 ₽、Platinum PLUS は年 3,990 ₽ で、どちらも月払いや買い切りもできます。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり税込みで年 $40 です。",
   "AlternativeFireflyActualSure.title": "Firefly III・Actual Budget・Sure の比較",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget、Sure を Pursekin と比較。通貨、世帯のログイン、銀行同期、取り込みを、出典と確認日つきで並べました。",
@@ -1157,7 +1158,7 @@ export default {
     "Firefly III と Actual Budget からは移せます。Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでください。Sure からはまだ移せません。",
   "AlternativeFireflyActualSure.costQuestion": "それぞれの料金は？",
   "AlternativeFireflyActualSure.costAnswer":
-    "4 つともセルフホストなら無料です。Firefly III、Sure、Pursekin は AGPL-3.0、Actual Budget は MIT ライセンスです。Pursekin のクラウド版は 1 世帯あたり年 $40 の予定で、まだ提供を始めていません。",
+    "4 つともセルフホストなら無料です。Firefly III、Sure、Pursekin は AGPL-3.0、Actual Budget は MIT ライセンスです。Pursekin のクラウド版は 1 世帯あたり税込みで年 $40 です。",
   "ErrorPage.status": "今できることを見る",
   "HomeHero.notify": "通知を受け取る",
   "HomeHero.selfHost": "Pursekin をセルフホスト",
@@ -1168,7 +1169,7 @@ export default {
   "HomeStatus.transfers": "自分の口座間の振替（通貨をまたいでも）。両方の金額を記録",
   "HomeStatus.month": "今月のお金と口座ごとの残高がひと目でわかる画面。世帯の合計は1つの通貨で表示",
   "HomeStatus.later":
-    "有料クラウドと、Google PlayおよびApp Storeのアプリは今後提供予定です：<plan>計画を見る</plan>。",
+    "Google PlayおよびApp Storeのアプリは今後提供予定です：<plan>計画を見る</plan>。",
   "HomeWho.keeperTitle": "家計を管理する人",
   "HomeWho.keeperText":
     "給料はある通貨、家賃は別の通貨、貯金はさらに別の通貨。欧州中央銀行のレートでひとつの合計にまとめ、レートの日付も添えます。",
@@ -1176,14 +1177,14 @@ export default {
   "HomeWho.partnerText": "自分のログインで世帯のお金を共有し、使った分を数秒で記録します。",
   "HomeWho.selfHostTitle": "セルフホストする人",
   "HomeWho.selfHostText": "自分のサーバーで動かし、コードを読み、データを手元に置きます。",
-  "HomeWays.title": "自分でホストするか、クラウドを待つか",
+  "HomeWays.title": "自分でホストするか、クラウドを使うか",
   "HomeWays.selfHostTitle": "セルフホスト",
   "HomeWays.selfHostText":
     "AGPL‑3.0 ライセンスで無料。Docker Compose であなたのサーバー上で動き、データはそこに残ります。",
   "HomeWays.selfHostLink": "セルフホストの手順を読む",
   "HomeWays.cloudTitle": "クラウド",
   "HomeWays.cloudText":
-    "まだ公開していません。同じコードを、サーバーの管理なしで使える有料プランです。",
+    "同じコードを、サーバーの管理なしで使える有料プランです。30日間の返金保証があります。",
   "HomeFaq.useQuestion": "Pursekin は今使えますか？",
   "HomeFaq.currencyQuestion": "どの通貨に対応していますか？",
   "HomeFaq.currencyAnswer":
@@ -1213,9 +1214,9 @@ export default {
     "Pursekin の現在：どの通貨でも使える口座と取引、月ごとの予算、ロール付きの世帯、リアルタイム同期、オフラインアプリ、エクスポート、9 言語、セルフホスト。",
   "Features.title": "Pursekin の機能：口座、世帯、同期、オフライン",
   "FeaturesHero.lead":
-    "Pursekinは公開中で、登録は招待制です。今できること：どの通貨の口座も、カテゴリ、取引（必要ならカテゴリ別に分割）、口座間の振替、月ごとの予算、貯蓄目標、タグ、投資のポジション、銀行明細の取り込み、Telegramボット。その土台として、個人用APIトークン、ログイン、役割つきの共有、リアルタイム更新、オフライン対応アプリ、エクスポート、9言語、自分のサーバーがあります。各セクションから該当のコードに移動できます。",
+    "Pursekinは公開中で、クラウドでもセルフホストでも使えます。今できること：どの通貨の口座も、カテゴリ、取引（必要ならカテゴリ別に分割）、口座間の振替、月ごとの予算、貯蓄目標、タグ、投資のポジション、銀行明細の取り込み、Telegramボット。その土台として、個人用APIトークン、ログイン、役割つきの共有、リアルタイム更新、オフライン対応アプリ、エクスポート、9言語、自分のサーバーがあります。各セクションから該当のコードに移動できます。",
   "HomeFaq.useAnswer":
-    "はい、ご自分のサーバーで使えます。どの通貨の口座も、収入と支出、振替、カテゴリ、予算、目標、明細の取り込み、定期的な取引が今すぐ使え、世帯の全員にリアルタイムで反映されます。登録は招待制です。有料クラウドは今後提供予定です。",
+    "はい、クラウドでもご自分のサーバーでも使えます。どの通貨の口座も、収入と支出、振替、カテゴリ、予算、目標、明細の取り込み、定期的な取引が今すぐ使え、世帯の全員にリアルタイムで反映されます。クラウドは30日間の返金保証が付いた有料プランで、セルフホストは無料です。",
   "Catalog.title": "カタログ",
   "Catalog.intro": "販売中のすべての商品を、価格・サイズ・カラーとあわせて掲載しています。",
   "Catalog.categories": "カテゴリ",
@@ -1349,7 +1350,7 @@ export default {
     "カテゴリに月の上限を設定すると、使った額を上限と並べて確認できます。換算後の合計には公表されている日次レートを使うため、銀行で実際に請求された額とは少し異なる場合があります。",
   "AudienceIndividuals.blockTitle": "自分のサーバーなら無料",
   "AudienceIndividuals.blockBody":
-    "Pursekin は Docker Compose で自分のサーバーに設置でき、すべての機能を無料で使えます。Pursekin のクラウドはまだ公開していません。まずはデモをお試しください。",
+    "Pursekin は Docker Compose で自分のサーバーに設置してすべての機能を無料で使うことも、有料の Pursekin クラウドを使うこともできます。まずはデモをお試しください。",
   "AudienceIndividuals.limit1":
     "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceIndividuals.limit2": "金融や税金に関するアドバイス。",
@@ -1358,7 +1359,7 @@ export default {
     "いいえ。世帯のメンバーはひとりでも構いません。誰かを招待するのは、そうしたいときだけです。",
   "AudienceIndividuals.q2": "ひとりで使う場合、Pursekin は無料ですか？",
   "AudienceIndividuals.a2":
-    "はい。自分のサーバーなら無料です。同じコードで、すべての機能が使え、メンバー数の上限もありません。Pursekin のクラウドはまだ公開していません。",
+    "はい。自分のサーバーなら無料です。同じコードで、すべての機能が使え、メンバー数の上限もありません。Pursekin のクラウドは有料プランです。",
   "AudienceIndividuals.q3": "銀行明細を Pursekin に取り込めますか？",
   "AudienceIndividuals.a3":
     "はい。銀行が書き出すCSV、OFX、QFX、QIF、CAMT.053、MT940のファイルを取り込めます。保存する前に、すべての行を確認できます。",
@@ -1419,7 +1420,7 @@ export default {
   "AudienceCouples.yoursTerm": "相手のお金",
   "AudienceCouples.yoursDetail": "パートナーだけがメンバーの世帯。",
   "AudienceCouples.blockNote":
-    "Pursekin のクラウドでは、世帯ごとにプランが必要で、料金は月 {monthly} または年 {yearly} です。クラウドの新規登録はまだ受け付けていません。セルフホストは無料です。",
+    "Pursekin のクラウドでは、世帯ごとにプランが必要で、料金は月 {monthly} または年 {yearly} です。セルフホストは無料です。",
   "AudienceCouples.limit1": "共有の世帯の中で、特定の口座を隠すこと。",
   "AudienceCouples.limit2": "割り勘や、誰がいくら払うべきかの計算。",
   "AudienceCouples.limit3": "銀行との連携。取引はご自身で入力します。",
