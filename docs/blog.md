@@ -432,12 +432,13 @@ and in "Read next": the first row of `/blog` loads at once, the others lazily.
   `libs/server/blog/seed-posts/covers/` (`<slug>.svg`, drawn at 1600×900 with no `srcset`), served
   at `/blog/covers/<file>` with a Content-Security-Policy that blocks script; a translation shares
   its original's. A WebP cover in three widths still works, and the pages draw it with a `srcset`.
-  Pursekin keeps no post file, so the only cover there is the Lighthouse fixture post's.
+  The only cover there today is the Lighthouse fixture post's; each of Pursekin's posts adds its
+  own.
 - **A post written in the admin** names an `https://` picture as its cover. An image uploaded from
   the editor goes in the body, not the cover ([above](#images-in-a-post)).
 - **The link preview.** A post file's card, 1200×630, would be `<slug>.jpg` in
   `libs/server/blog/seed-posts/og/`, served at `/blog/og/<slug>.jpg` as the post's `og:image`.
-  Pursekin deleted Seed's cards and the script that drew them, so the folder is empty. A post
+  Pursekin deleted Seed's cards and the script that drew them, so each post adds its card. A post
   written in the admin shares its cover, or the site's own image without one.
 
 Both kinds of file are cached for a month and then checked against their ETag.

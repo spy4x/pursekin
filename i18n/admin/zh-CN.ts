@@ -2553,6 +2553,7 @@ export default {
   "AdminRates.subtitle": "服务器每天按来源获取的汇率，以及付费备用来源本月的用量。",
   "AdminRates.loading": "正在加载汇率",
   "AdminRates.lastFetch": "上次获取",
+  "AdminRates.sourceBlend": "官方来源（经 Frankfurter）",
   "AdminRates.sourceEcb": "欧洲央行（经 Frankfurter）",
   "AdminRates.sourceFallback": "{provider}（付费备用来源）",
   "AdminRates.fetch": {
@@ -2565,11 +2566,11 @@ export default {
   "AdminRates.fallbackTitle": "付费备用来源",
   "AdminRates.fallbackCalls": "本月调用次数",
   "AdminRates.fallbackHint":
-    "只在欧洲央行缺少某种货币时才调用，达到上限后停止。计数将于 {date} 重新开始。",
+    "只在免费来源缺少某种货币时才调用，达到上限后停止。计数将于 {date} 重新开始。",
   "AdminRates.fallbackCapped":
-    "已达到本月上限。{date} 之前不再调用。在此之前，欧洲央行缺少的货币将显示为无汇率。",
+    "已达到本月上限。{date} 之前不再调用。在此之前，免费来源缺少的货币将显示为无汇率。",
   "AdminRates.fallbackOffTitle": "备用来源已关闭",
-  "AdminRates.fallbackOffText": "未设置密钥，因此只使用欧洲央行的汇率。汇率指南介绍了如何开启。",
+  "AdminRates.fallbackOffText": "未设置密钥，因此只使用免费汇率。汇率指南介绍了如何开启。",
   "AdminRates.daysTitle": "每日汇率",
   "AdminRates.day": "日期",
   "AdminRates.source": "来源",

@@ -457,7 +457,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Chaque compte dans sa devise, chaque total dans votre devise principale.",
   "FeaturePageMultiCurrency.how1":
-    "Votre foyer choisit une devise principale. Chaque jour, Pursekin récupère les taux de change de la Banque centrale européenne. Quand vous ajoutez une opération dans une autre devise que celle de son compte, Pursekin la convertit au taux de la date de l’opération et enregistre les deux montants. Si vous saisissez vous-même les deux montants, c’est votre taux qui est gardé.",
+    "Votre foyer choisit une devise principale. Chaque jour, Pursekin récupère les taux de change : ceux de la Banque centrale européenne et, pour les devises qu’elle ne publie pas, ceux d’autres sources officielles. Quand vous ajoutez une opération dans une autre devise que celle de son compte, Pursekin la convertit au taux de la date de l’opération et enregistre les deux montants. Si vous saisissez vous-même les deux montants, c’est votre taux qui est gardé.",
   "FeaturePageMultiCurrency.how2":
     "L’écran d’accueil montre vos revenus, vos dépenses et le total du foyer dans la devise principale. Quand une devise n’a pas de taux, un total la laisse de côté et le signale, au lieu de la compter pour zéro.",
   "FeaturePageMultiCurrency.historyQuestion":
@@ -475,7 +475,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "Pursekin a-t-il un taux quotidien pour chaque devise ?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "Non. Les taux quotidiens gratuits de la Banque centrale européenne couvrent une trentaine de devises. Les autres, comme le dong vietnamien, demandent une source de taux payante que le propriétaire du serveur active ; sans elle, les totaux laissent ces montants de côté et le signalent.",
+    "Non. Plus de 150 devises ont un taux quotidien gratuit : celui de la Banque centrale européenne pour celles qu’elle publie, et une combinaison de sources officielles pour les autres, comme le dong vietnamien. Une devise sans taux est laissée hors des totaux, qui le signalent.",
   "FeaturePageMultiCurrency.alt":
     "L’écran des comptes de Pursekin avec un total en euros au-dessus de quatre comptes d’exemple : Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 et Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -1238,7 +1238,7 @@ export default {
     "Les applis sur Google Play et l’App Store viendront plus tard : <plan>voir tout le plan</plan>.",
   "HomeWho.keeperTitle": "Celui ou celle qui tient les comptes",
   "HomeWho.keeperText":
-    "Le salaire dans une devise, le loyer dans une autre, l’épargne dans une troisième : un seul total aux taux de la BCE, avec leur date.",
+    "Le salaire dans une devise, le loyer dans une autre, l’épargne dans une troisième : un seul total dans votre devise principale, avec la date de ses taux.",
   "HomeWho.partnerTitle": "Le conjoint ou la conjointe",
   "HomeWho.partnerText":
     "Partage l’argent du foyer avec son propre identifiant, et note ses dépenses en quelques secondes.",
@@ -1260,7 +1260,7 @@ export default {
     "N’importe quel mélange de devises, plus le Bitcoin et l’Ethereum sur un compte crypto. Chaque opération garde son montant d’origine à côté du montant converti, et les totaux s’affichent dans la devise principale du foyer. Les cryptomonnaies arrivent par un virement depuis un autre compte, qui garde les deux montants : ce qui a été payé et ce qui est arrivé. Les totaux les valorisent au prix du jour de CoinGecko, avec sa date.",
   "HomeFaq.ratesQuestion": "D’où viennent les taux de change ?",
   "HomeFaq.ratesAnswer":
-    "De la Banque centrale européenne, récupérés chaque jour ouvré via Frankfurter, un service public et gratuit. Chaque total converti affiche la date des taux utilisés. Une devise sans taux est signalée et laissée hors du total, jamais comptée à 1.",
+    "De la Banque centrale européenne et, pour les devises qu’elle ne publie pas, d’autres sources officielles, récupérés chaque jour via Frankfurter, un service public et gratuit. Chaque total converti affiche la date des taux utilisés. Une devise sans taux est signalée et laissée hors du total, jamais comptée à 1.",
   "HomeFaq.bankQuestion": "Pursekin se connecte-t-il à ma banque ?",
   "HomeFaq.bankAnswer":
     "Non, mais elle importe le fichier que votre banque exporte : CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",
@@ -1381,7 +1381,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Choisissez la devise principale de votre foyer, et chaque total y est converti au taux du jour où l’argent a bougé. Une opération dans une autre devise garde son propre montant à côté du montant converti.",
   "FeatureMultiCurrency.fact1":
-    "Les taux de référence quotidiens de la Banque centrale européenne, via Frankfurter, sans clé à fournir",
+    "Les taux de référence quotidiens de la Banque centrale européenne et d’autres sources officielles, via Frankfurter, sans clé à fournir",
   "FeatureMultiCurrency.fact2":
     "Un montant converti est enregistré une seule fois, au taux de sa propre date, et jamais réécrit",
   "FeatureMultiCurrency.fact3":
@@ -1466,7 +1466,7 @@ export default {
     "Les totaux convertis utilisent un taux quotidien publié : ils peuvent donc différer légèrement de ce que votre banque a débité.",
   "AudienceExpats.blockTitle": "Les devises converties automatiquement",
   "AudienceExpats.blockBody":
-    "Les taux quotidiens de la Banque centrale européenne couvrent ces devises : {codes}.",
+    "Les taux quotidiens de la Banque centrale européenne couvrent ces devises : {codes}. Les autres utilisent une combinaison de sources officielles : plus de 150 devises ont ainsi un taux quotidien.",
   "AudienceExpats.limit1":
     "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceExpats.limit3": "Donner des conseils financiers ou fiscaux.",
@@ -1478,7 +1478,7 @@ export default {
     "Non. Une opération dans une autre devise garde les deux montants, et un taux plus récent ne la réécrit jamais.",
   "AudienceExpats.q3": "Pursekin convertit-il toutes les devises ?",
   "AudienceExpats.a3":
-    "Non. Les taux quotidiens de la Banque centrale européenne couvrent une trentaine de devises.",
+    "Non. Plus de 150 devises ont un taux quotidien gratuit. Un montant dans une devise sans taux est laissé hors du total, et Pursekin le signale.",
   "AudienceExpats.q4": "Puis-je importer mes relevés bancaires dans Pursekin ?",
   "AudienceExpats.a4":
     "Oui. Importez le fichier que votre banque exporte : CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Vous vérifiez chaque ligne avant l’enregistrement.",

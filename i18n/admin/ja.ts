@@ -2667,6 +2667,7 @@ export default {
     "サーバーが毎日取得したレートを取得元ごとに表示し、有料の予備ソースが今月どれだけ使われたかも示します。",
   "AdminRates.loading": "レートを読み込み中",
   "AdminRates.lastFetch": "前回の取得",
+  "AdminRates.sourceBlend": "公的機関（Frankfurter経由）",
   "AdminRates.sourceEcb": "ECB（Frankfurter経由）",
   "AdminRates.sourceFallback": "{provider}（有料の予備ソース）",
   "AdminRates.fetch": {
@@ -2680,12 +2681,12 @@ export default {
   "AdminRates.fallbackTitle": "有料の予備ソース",
   "AdminRates.fallbackCalls": "今月の呼び出し回数",
   "AdminRates.fallbackHint":
-    "ECBにない通貨のときだけ使われ、上限で止まります。カウントは{date}にリセットされます。",
+    "無料のソースにない通貨のときだけ使われ、上限で止まります。カウントは{date}にリセットされます。",
   "AdminRates.fallbackCapped":
-    "今月の上限に達しました。{date}まで呼び出しはありません。それまでECBにない通貨はレートなしと表示されます。",
+    "今月の上限に達しました。{date}まで呼び出しはありません。それまで無料のソースにない通貨はレートなしと表示されます。",
   "AdminRates.fallbackOffTitle": "予備ソースはオフです",
   "AdminRates.fallbackOffText":
-    "キーが設定されていないため、ECBのレートだけを使います。オンにする方法は為替レートのガイドにあります。",
+    "キーが設定されていないため、無料のレートだけを使います。オンにする方法は為替レートのガイドにあります。",
   "AdminRates.daysTitle": "日別のレート",
   "AdminRates.day": "日付",
   "AdminRates.source": "取得元",

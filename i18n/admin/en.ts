@@ -2743,6 +2743,7 @@ export default {
     "Rates the server fetched each day, by source, and what the paid fallback has used this month.",
   "AdminRates.loading": "Loading the rates",
   "AdminRates.lastFetch": "Last fetch",
+  "AdminRates.sourceBlend": "Official sources, through Frankfurter",
   "AdminRates.sourceEcb": "ECB, through Frankfurter",
   "AdminRates.sourceFallback": "{provider} (paid fallback)",
   "AdminRates.fetch": {
@@ -2757,12 +2758,12 @@ export default {
   "AdminRates.fallbackTitle": "Paid fallback",
   "AdminRates.fallbackCalls": "Calls this month",
   "AdminRates.fallbackHint":
-    "It's asked only for currencies the ECB lacks, and stops at the cap. The count starts again on {date}.",
+    "It's asked only for currencies the free sources lack, and stops at the cap. The count starts again on {date}.",
   "AdminRates.fallbackCapped":
-    "The monthly cap is reached. No more calls until {date}. Until then, currencies the ECB lacks show as rate missing.",
+    "The monthly cap is reached. No more calls until {date}. Until then, currencies the free sources lack show as rate missing.",
   "AdminRates.fallbackOffTitle": "Fallback is off",
   "AdminRates.fallbackOffText":
-    "No key is set, so only ECB rates are used. The exchange rates guide says how to turn it on.",
+    "No key is set, so only the free rates are used. The exchange rates guide says how to turn it on.",
   "AdminRates.daysTitle": "Rates by day",
   "AdminRates.day": "Day",
   "AdminRates.source": "Source",

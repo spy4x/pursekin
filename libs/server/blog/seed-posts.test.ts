@@ -88,10 +88,14 @@ function postWith(body: string, intro?: string): SeedPost {
   return parseSeedPost(name, text.replace(`The body.\n`, body))
 }
 
+/** Every post file of Pursekin's, sorted; a new post adds its own line. */
+const PURSEKIN_POSTS: string[] = []
+
 describe(`Seed's post files`, () => {
-  it(`reads Pursekin's empty seed-posts/ as no posts, so a Seed sync brought none`, async () => {
-    // Pursekin writes its posts in the admin app; Seed's files stay out (`.seed/skip`).
-    await expect(readSeedPosts(denoFileSystem)).resolves.toEqual([])
+  it(`holds only the posts listed as Pursekin's, so a Seed sync brought none of Seed's`, async () => {
+    // `.seed/skip` keeps Seed's posts out; one that slipped in would go live on Pursekin's blog.
+    const posts = await readSeedPosts(denoFileSystem)
+    expect(posts.map((post) => post.file).sort()).toEqual(PURSEKIN_POSTS)
   })
 
   it(`load with BLOG_POST_FILES or DEMO_MODE set to exactly "true", and otherwise not`, () => {
@@ -294,7 +298,6 @@ describe(`Seed's post files`, () => {
 
 describe(`A post's opening (#1155)`, () => {
   it(`no post file opens with a paragraph about the post itself`, async () => {
-    // Pursekin has no post files (`.seed/skip`), so this holds for any a later sync brings.
     const posts = await readSeedPosts(denoFileSystem)
     expect(posts.flatMap(selfDescriptions)).toEqual([])
   })
