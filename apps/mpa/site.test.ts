@@ -1074,7 +1074,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-27T00:00:00.000Z",
+      "/privacy": "2026-12-28T00:00:00.000Z",
       "/terms": "2026-12-28T00:00:00.000Z",
     })
   })
@@ -1298,12 +1298,15 @@ describe("the public website", () => {
     expect(html).toContain(`A total in your base currency is an estimate`)
   })
 
-  it("says on the privacy page that data stays in Singapore on an unencrypted disk, with no EU representative yet", async () => {
+  it("says on the privacy page that data stays in Vietnam on an unencrypted disk, with no EU representative yet", async () => {
     const { html } = await page("/privacy")
 
-    expect(html).toContain(`stored in Singapore, on a server NeatSoft runs itself`)
-    expect(html).toContain(`NeatSoft&#39;s own machines in Singapore and Vietnam`)
-    expect(html).toContain(`the EU has not recognised Singapore`)
+    expect(html).toContain(`stored in Vietnam, on a server NeatSoft runs itself`)
+    expect(html).toContain(`NeatSoft&#39;s own machines, in Vietnam too`)
+    expect(html).toContain(`the EU has not recognised the data protection law of Vietnam`)
+    expect(html).not.toContain(`stored in Singapore`)
+    expect(html).toContain(`<strong>Cloudflare</strong>`)
+    expect(html).toContain(`open the app as you see it, read-only and for at most 30 minutes`)
     expect(html).toContain(`a contact that EU residents and regulators can write to`)
     expect(html).toContain(`>the GitHub issue about it</a> or write to`)
     expect(html).toContain(`Pursekin has none yet. It will name one once 10 households in the EU`)
