@@ -886,7 +886,6 @@ export default {
     "Только для экспорта из YNAB или Actual Budget, где валюта не указана. Если оставить пустой, будет основная валюта семьи. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew и Zenmoney указывают валюту каждой строки.",
   "ImportHistory.newRecord": "Будет создано: {name}",
   "ImportHistory.fieldKind": "Тип",
-  "ImportHistory.fieldWholeAmount": "Сумма целиком",
   "ImportHistory.fieldAccount": "Счёт",
   "ImportHistory.fieldAccountIban": "IBAN счёта",
   "ImportHistory.fieldAccountType": "Тип счёта",

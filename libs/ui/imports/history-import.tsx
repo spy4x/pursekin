@@ -48,7 +48,6 @@ function historyWords(t: Translator<string>): ImportKindWords {
     kind: t.t(`ImportHistory.fieldKind`),
     date: t.t(`ImportStatement.fieldDate`),
     amount: t.t(`ImportStatement.fieldAmount`),
-    wholeAmount: t.t(`ImportHistory.fieldWholeAmount`),
     currency: t.t(`ImportStatement.fieldCurrency`),
     account: t.t(`ImportHistory.fieldAccount`),
     accountIban: t.t(`ImportHistory.fieldAccountIban`),
