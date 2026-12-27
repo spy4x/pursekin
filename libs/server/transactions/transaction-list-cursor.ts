@@ -1,4 +1,4 @@
-import { createKeysetCursorCodec, KeysetCursorError } from "@spy4x/platform/keyset-cursor"
+import { createListCursor } from "@server/cursors/list-cursor.ts"
 import {
   TransactionError,
   type TransactionListPageKey,
@@ -23,23 +23,15 @@ export interface TransactionListCursor {
 export async function createTransactionListCursor(
   cookieSecret: string,
 ): Promise<TransactionListCursor> {
-  const codec = await createKeysetCursorCodec({
+  const codec = await createListCursor({
     secret: cookieSecret,
     purpose: "transactions.list",
     scope: ["userId", "groupId"],
     pageKey: transactionListPageKeySchema,
+    invalid: () => new TransactionError("INVALID_CURSOR", "Entry list cursor is invalid"),
   })
   return {
     encode: (userId, groupId, pageKey) => codec.encode(pageKey, { userId, groupId }),
-    async decode(cursor, userId, groupId) {
-      try {
-        return await codec.decode(cursor, { userId, groupId })
-      } catch (error) {
-        if (error instanceof KeysetCursorError) {
-          throw new TransactionError("INVALID_CURSOR", "Entry list cursor is invalid")
-        }
-        throw error
-      }
-    },
+    decode: (cursor, userId, groupId) => codec.decode(cursor, { userId, groupId }),
   }
 }

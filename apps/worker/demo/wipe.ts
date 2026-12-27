@@ -41,6 +41,7 @@ export const KEPT_TABLES: readonly string[] = [
   `subscriber_unsubscribes`,
   `subscriber_sends`,
   `subscriber_send_recipients`,
+  `subscriber_send_failures`,
   // The stored files to delete, those the wipe itself queues included: emptying it would leave
   // their files on the storage for good.
   `file_deletions`,
