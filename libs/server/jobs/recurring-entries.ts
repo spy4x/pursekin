@@ -18,7 +18,6 @@ import {
   lockActorRole,
   recordGroupChange,
 } from "../groups/group-change-log.ts"
-import { PostgresRateRepository } from "../money/postgres-rate-repository.ts"
 import { PostgresTransactionRepository } from "../transactions/postgres-transaction-repository.ts"
 import type { JobHandler } from "./jobs.ts"
 
@@ -139,7 +138,6 @@ export async function makeRecurringEntries(
   const max = deps.max ?? RECURRING_MAKE_MAX
   const batch = deps.batch ?? RULE_BATCH
   const billing = new PostgresBillingRepository(sql)
-  const rates = new PostgresRateRepository(sql)
   /** Each household's `maxTransactions` this run; `0` is read-only. */
   const allowances = new Map<string, number | null>()
   /** Households that may write nothing more this run. */
@@ -158,7 +156,7 @@ export async function makeRecurringEntries(
       const checked = await checkRule(tx, rule)
       if (checked.outcome !== null) return checked.outcome
       if (checked.madeThrough !== null && checked.madeThrough >= date) return `stale`
-      const entry = await new PostgresTransactionRepository(tx, rates).writeNew(
+      const entry = await new PostgresTransactionRepository(tx).writeNew(
         {
           groupId: rule.groupId,
           id: uuidV7(),

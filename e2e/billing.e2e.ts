@@ -2,7 +2,12 @@ import { devices, type Page } from "@playwright/test"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { expect, test } from "./fixtures/stack.ts"
 import { signIn } from "./fixtures/app.ts"
-import { BILLING_WEBHOOK_PATH, stripeSignature, subscriptionEvent } from "./fixtures/billing.ts"
+import {
+  BILLING_WEBHOOK_PATH,
+  purchaseEvent,
+  stripeSignature,
+  subscriptionEvent,
+} from "./fixtures/billing.ts"
 import { createGroup, openGroups, openGroupTab } from "./fixtures/groups.ts"
 import { signUpWithCode } from "./fixtures/sign-up.ts"
 import { ANDROID_APP_MARKER, IOS_APP_MARKER } from "../apps/spa/src/native-app.ts"
@@ -161,6 +166,111 @@ test.describe("group billing", () => {
       await expect(page.locator("[data-e2e=billing-plan]")).toHaveAttribute("data-state", "free")
       await expect(page.locator("[data-e2e=billing-checkout]")).toBeVisible()
     } finally {
+      await admin.close()
+      await cleanup()
+    }
+  })
+
+  test("nobody is offered a one-time purchase, and a recorded one reaches the owner, a member and the admin app", async ({ page, request, browser }) => {
+    test.setTimeout(120_000)
+    const email = "e2e_billing_buyer@example.com"
+    const memberEmail = "e2e_billing_buyer_member@example.com"
+    const operator = "e2e_billing_buyer_operator@example.com"
+    const password = "Passw0rd!"
+    const cleanup = async () => {
+      for (const login of [email, memberEmail, operator]) {
+        const response = await request.post(`${apiBase}/api/test/cleanup-user`, { data: { login } })
+        expect.soft(response.status(), await response.text()).toBe(200)
+      }
+    }
+    const theirs = await browser.newContext({ baseURL: apiBase })
+    const admin = await browser.newContext({ baseURL: "http://admin.localhost" })
+    await cleanup()
+    try {
+      for (
+        const [login, keepFree] of [[email, true], [memberEmail, true], [operator, false]] as const
+      ) {
+        const signUp = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
+          headers,
+          data: { email: login, password },
+        }, { keepFree })
+        expect(signUp.ok(), await signUp.text()).toBe(true)
+      }
+      await signIn(page, email, password)
+      await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
+      await openGroups(page)
+      await createGroup(page, "Beekeepers", { keepFree: true })
+      const groupId = new URL(page.url()).pathname.replace("/groups/", "")
+      const added = await request.post(`${apiBase}/api/test/add-member`, {
+        data: { login: memberEmail, groupId, role: 2 },
+      })
+      expect(added.ok(), await added.text()).toBe(true)
+
+      await openGroupTab(page, "Billing")
+      const rows = page.locator("[data-e2e=purchase]")
+      const waiting = page.locator("[data-e2e=purchase-confirming]")
+      // Pursekin sells no product once, so nothing is on offer. The page still handles a return from
+      // Stripe and a recorded purchase, as it will once a product exists. A reload keeps the waiting
+      // line: the address says what it waits for.
+      await expect(page.locator("[data-e2e=group-section-billing]")).toBeVisible()
+      await expect(page.locator("[data-e2e=group-purchases]")).toHaveCount(0)
+      await page.goto(`/groups/${groupId}/billing?purchase=done`)
+      await expect(waiting).toBeFocused()
+      await page.reload()
+      await expect(waiting).toBeVisible()
+      await expect(rows).toHaveCount(0)
+      await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
+
+      const body = purchaseEvent({ reference: groupId, quantity: 3 })
+      const delivered = await request.post(`${apiBase}${BILLING_WEBHOOK_PATH}`, {
+        headers: {
+          "content-type": "application/json",
+          "stripe-signature": await stripeSignature(body),
+        },
+        data: body,
+      })
+      expect(delivered.status(), await delivered.text()).toBe(200)
+
+      // No reload: the purchase reaches the open page through the group's change hint.
+      await expect(rows).toHaveCount(1)
+      await expect(rows).toContainText("€15.00")
+      await expect(page.locator("[data-e2e=purchase-confirmed]")).toContainText("Beekeepers")
+      await expect(waiting).toHaveCount(0)
+      await expect(page).toHaveURL(`/groups/${groupId}/billing`)
+
+      const member = await theirs.newPage()
+      await signIn(member, memberEmail, password)
+      await member.goto(`/groups/${groupId}/billing`)
+      await expect(member.locator("[data-e2e=purchase]")).toContainText("€15.00")
+      await expect(member.locator("[data-e2e=group-purchases]")).toContainText(
+        "Only the group's owner can buy.",
+      )
+      await expect(member.locator("[data-e2e=purchase-buy]")).toHaveCount(0)
+
+      const promoted = await request.post(`${apiBase}/api/test/set-role`, {
+        data: { login: operator, role: 3 },
+      })
+      expect(promoted.ok(), await promoted.text()).toBe(true)
+      const ops = await admin.newPage()
+      await ops.goto("/sign-in")
+      await ops.locator("[data-e2e=auth-form-login]").fill(operator)
+      await ops.locator("[data-e2e=auth-form-password]").fill(password)
+      await ops.locator("[data-e2e=auth-form-submit]").click()
+      await expect(ops.locator("[data-e2e=admin-dashboard-title]")).toBeVisible()
+      // The group has no subscription, so its page in Groups lists the purchase.
+      await ops.goto(`/groups/${groupId}`)
+      await expect(ops.locator("[data-e2e=admin-purchases]")).toContainText("€15.00")
+
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.addInitScript(() => localStorage.setItem("language", "ar"))
+      await page.reload()
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
+      await expect(rows).toHaveCount(1)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        390,
+      )
+    } finally {
+      await theirs.close()
       await admin.close()
       await cleanup()
     }

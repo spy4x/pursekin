@@ -854,7 +854,6 @@ export default {
     "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew et Zenmoney indiquent la devise de chaque ligne.",
   "ImportHistory.newRecord": "À créer : {name}",
   "ImportHistory.fieldKind": "Type",
-  "ImportHistory.fieldWholeAmount": "Montant entier",
   "ImportHistory.fieldAccount": "Compte",
   "ImportHistory.fieldAccountIban": "IBAN du compte",
   "ImportHistory.fieldAccountType": "Type de compte",
@@ -1188,7 +1187,7 @@ export default {
   "GroupBillingPanel.paymentMethodText": "La carte que Stripe débite pour ce forfait.",
   "GroupBillingPanel.changeCard": "Changer de carte",
   "GroupBillingPanel.invoices": "Factures",
-  "GroupBillingPanel.invoicesText": "Toutes vos factures et reçus, à consulter ou télécharger.",
+  "GroupBillingPanel.invoicesText": "Factures et reçus du forfait, à consulter ou télécharger.",
   "GroupBillingPanel.viewInvoices": "Voir les factures",
   "GroupBillingPanel.cancelTitle": "Résilier {plan}",
   "GroupBillingPanel.cancelFree":
@@ -1266,6 +1265,27 @@ export default {
   "ReferralLink.label": "Votre lien de parrainage",
   "ReferralLink.copy": "Copier le lien",
   "ReferralLink.copied": "Lien copié",
+  "GroupPurchases.title": "Achats ponctuels",
+  "GroupPurchases.description":
+    "Chaque achat est un paiement unique. Il ne se renouvelle pas et ne modifie pas le forfait.",
+  "GroupPurchases.bought": "Les achats de <group>{group}</group>.",
+  "GroupPurchases.boughtMember":
+    "Les achats de <group>{group}</group>. Seul le propriétaire du groupe peut acheter.",
+  "GroupPurchases.buy": "Acheter",
+  "GroupPurchases.buyLabel": "Acheter {product} (ouvre Stripe)",
+  "GroupPurchases.total": "Stripe affiche le total avant le paiement.",
+  "GroupPurchases.history": "Historique des achats",
+  "GroupPurchases.confirming":
+    "Si vous avez payé, votre achat apparaîtra ici dès que Stripe aura confirmé le paiement. Cela peut prendre quelques jours. Consultez votre historique d’achats avant de payer à nouveau.",
+  "GroupPurchases.checkHistory": "Consultez les derniers achats de « {group} ».",
+  "PurchaseList.credits": "Pack de crédits",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.quantity": "Quantité\u00a0: {count}",
+  "PurchaseList.limit": {
+    "one": "Seul {count} achat est affiché, le plus récent.",
+    "many": "Les {count} d’achats les plus récents sont affichés.",
+    "other": "Les {count} achats les plus récents sont affichés.",
+  },
   "HomeView.opening": "Ouverture de l’app…",
   "GroupBillingView.trialStarted": {
     "one": "Votre essai {plan} de {count} jour a commencé",
@@ -1522,9 +1542,9 @@ export default {
   "GuestProfile.uploadTitle": "L’importation nécessite une méthode de connexion",
   "GuestProfile.uploadText":
     "Ajoutez-en d’abord une à votre compte utilisateur, puis importez le fichier.",
-  "GuestProfile.billingTitle": "Les forfaits payants nécessitent une méthode de connexion",
+  "GuestProfile.billingTitle": "Pour payer, il faut une méthode de connexion",
   "GuestProfile.billingText":
-    "Les forfaits sont facturés à un compte utilisateur auquel vous pouvez toujours vous reconnecter. Ajoutez d’abord une méthode de connexion.",
+    "Les paiements sont liés à un compte utilisateur auquel vous pouvez toujours vous reconnecter. Ajoutez d’abord une méthode de connexion.",
   "GuestProfile.telegramTitle": "Telegram nécessite une méthode de connexion",
   "GuestProfile.telegramText":
     "Une conversation associée agit en votre nom depuis l’extérieur du navigateur. Ajoutez d’abord une méthode de connexion.",

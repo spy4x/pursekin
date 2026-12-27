@@ -34,7 +34,7 @@ import {
   readPublicPost,
 } from "@server/blog/public-blog.ts"
 import {
-  loadDemoBlogPosts,
+  loadBlogPostFiles,
   readSeedPosts,
   type SeedPost,
   upsertSeedPosts,
@@ -1220,14 +1220,14 @@ Deno.test(`blog: lost jobs come back once`, async () => {
   })
 })
 
-Deno.test(`blog: Seed's post files load only in demo mode, and loading twice writes nothing (#621)`, async (t) => {
+Deno.test(`blog: the post files load only when turned on, and loading twice writes nothing (#621)`, async (t) => {
   await withSchema(async (sql) => {
-    await t.step(`demo off reads no file and loads nothing`, async () => {
+    await t.step(`off reads no file and loads nothing`, async () => {
       const untouchable = {
-        readDir: () => Promise.reject(new Error(`read a file with demo mode off`)),
-        readText: () => Promise.reject(new Error(`read a file with demo mode off`)),
+        readDir: () => Promise.reject(new Error(`read a file with the post files off`)),
+        readText: () => Promise.reject(new Error(`read a file with the post files off`)),
       }
-      expect(await loadDemoBlogPosts(sql, { demo: false, fs: untouchable })).toBe(0)
+      expect(await loadBlogPostFiles(sql, { enabled: false, fs: untouchable })).toBe(0)
       const [{ posts }] = await sql<
         { posts: number }[]
       >`SELECT COUNT(*)::int AS posts FROM blog_posts`
@@ -1235,11 +1235,11 @@ Deno.test(`blog: Seed's post files load only in demo mode, and loading twice wri
     })
 
     // Pursekin keeps no post files, so the load reads the Lighthouse run's fixture folder.
-    const demo = { demo: true, fs: denoFileSystem, dir: FIXTURE_POSTS_DIR }
+    const posts = { enabled: true, fs: denoFileSystem, dir: FIXTURE_POSTS_DIR }
     const files = await readSeedPosts(denoFileSystem, FIXTURE_POSTS_DIR)
-    await t.step(`demo on loads every file, with its author and no account`, async () => {
+    await t.step(`on loads every file, with its author and no account`, async () => {
       expect(files.length).toBeGreaterThan(0)
-      expect(await loadDemoBlogPosts(sql, demo)).toBe(files.length)
+      expect(await loadBlogPostFiles(sql, posts)).toBe(files.length)
       const [file] = files
       expect(await bySlug(sql, file.fields.slug)).toMatchObject({
         status: `published`,
@@ -1252,7 +1252,7 @@ Deno.test(`blog: Seed's post files load only in demo mode, and loading twice wri
 
     await t.step(`a second load writes nothing`, async () => {
       const before = await sql`SELECT * FROM blog_posts ORDER BY id`
-      expect(await loadDemoBlogPosts(sql, demo)).toBe(0)
+      expect(await loadBlogPostFiles(sql, posts)).toBe(0)
       expect(await sql`SELECT * FROM blog_posts ORDER BY id`).toEqual(before)
     })
   })

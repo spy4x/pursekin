@@ -127,6 +127,13 @@ Without it, queries fail with `prepared statement "…" does not exist`. The oth
 false` on the client, is not an option `@spy4x/server/db` passes on, and it would plan every query
 again on every call.
 
+Two limits are set on the server (`compose.shared.yml`) for all clients. A statement
+that waits 30 seconds for a lock fails and its transaction rolls back, and a transaction that sends
+no statement for 2 minutes is ended with its connection. A migration that waits longer than 30
+seconds for a lock fails and the deploy is run again (a `.no_transaction` index build also leaves an
+invalid index to drop first), while `pg_dump` switches both limits off for itself. Code inside
+`sql.begin` uses only the transaction's handle, never the pool.
+
 ## Monitoring
 
 The stack is VictoriaMetrics for metrics and VictoriaLogs for logs, the same as the owner's
@@ -148,6 +155,7 @@ Two parts ship them, in the bundled and the external mode:
   `api_requests_total`, one series per HTTP status class (`status="2xx"` to `"5xx"`) and one
   for unexpected WebSocket request failures (`status="socket_error"`). Successful socket calls
   and expected errors such as edit conflicts do not increment the counter.
+  `billing_webhook_failures_total` also counts billing webhook failures by status (400 or 500).
   `tests/monitoring-alerts.test.ts` holds the patterns to the lines the API's logger writes.
 
 **Deno's metrics.** The API (`service_name="${PROJECT}-api"`) and the worker
@@ -243,7 +251,7 @@ VLOGS_SHIP=false
   joins the network.
 - **Logs.** The host's own shipper (promtail in rostok's stack) already stores every container's
   log, labelled with `project`, the Compose project name. `VLOGS_SHIP=false` stops Vector from
-  sending them a second time; it still reads them and makes `api_requests_total` and the backup's
+  sending them a second time; it still reads them and makes the API counters and the backup's
   gauge for vmagent. Query them in the host's Grafana as `project:<project>`, with the lower-case
   `PROJECT`, because Compose lower-cases its project name. Any value of
   `VLOGS_SHIP` but empty, `true` or `false` stops Vector at its start.
@@ -272,6 +280,8 @@ shared host the host's vmalert does ("Shared stack on the same host" above):
 
 - **ApiErrors** - a project had at least 5 API failures in 5 minutes, counting HTTP 5xx
   responses and unexpected WebSocket request failures together.
+- **BillingWebhookFailures** - in 5 minutes, a project's `POST /api/webhooks/billing` returned
+  HTTP 500 at least once or HTTP 400 at least twice. Check payment deliveries and the API log.
 - **DataDiskSpaceLow** - the disk holding `.volumes` (Postgres' data too) has under 2 GiB free
   for 10 minutes. VictoriaMetrics reports this about its own storage and vmagent scrapes it, so no
   host exporter is needed.

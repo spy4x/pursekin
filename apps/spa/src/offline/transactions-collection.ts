@@ -308,7 +308,7 @@ export function offlineTransactions(
     async fetchList(groupId) {
       const layer = current()
       if (!layer) return await online.fetchList(groupId)
-      await pullOrKeep(layer, groupId)
+      await pullOrKeep(layer, groupId, true)
       return await visible(layer, groupId)
     },
     async create(input) {

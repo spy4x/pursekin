@@ -84,7 +84,6 @@ const KEYS = [
   `kind`,
   `date`,
   `amount`,
-  `wholeAmount`,
   `currency`,
   `account`,
   `accountIban`,
@@ -305,7 +304,7 @@ describe("the app history rows to check", () => {
         kind={VIEW}
         groupName="Family"
         summary={summary}
-        mapping={{ account: 5, payee: 14 }}
+        mapping={{ account: 4, payee: 13 }}
         check={{
           rowCount: 1,
           valid: 1,

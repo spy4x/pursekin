@@ -131,6 +131,7 @@ function device(shared: ReturnType<typeof server>, ...others: ReturnType<typeof 
   const store = reload()
   const idle = { groupId: signal(null), refresh: () => Promise.resolve() }
   const pull = createPull({
+    advance: () => {},
     userId: USER,
     flushOutbox: () => Promise.resolve(),
     profile: idle,

@@ -287,7 +287,8 @@ export default {
     "Dateien sind auf diesem Server nicht eingerichtet, daher lässt sich nichts hoch- oder herunterladen.",
   "Reason.TRACKING_OFF": "Für Tracking-Links braucht es die Adresse der Website.",
   "Reason.UNKNOWN_PLAN": "Diesen Tarif gibt es nicht.",
-  "Reason.UNKNOWN_PRODUCT": "Dieses Produkt gibt es nicht.",
+  "Reason.UNKNOWN_PRODUCT":
+    "Dieses Produkt wird nicht mehr verkauft. Lade die Seite neu, um zu sehen, was du kaufen kannst.",
   "Reason.UPLOADS_PENDING": "Warte, bis die laufenden Uploads fertig sind.",
   "Reason.UPLOAD_BUDGET":
     "Du hast das stündliche Upload-Limit erreicht. Versuche es später noch einmal.",

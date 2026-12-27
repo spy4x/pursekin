@@ -83,6 +83,8 @@ deno task screens /overview --state ai-review          # the overview's AI revie
   at the video page's transcript with
   `deno task screens /blog/:post/video --admin --state review`; `:post` is its id.
 - `gift`: the account owns a new group that an operator gave the paid plan; `:group` is its id.
+- `purchases`: the account owns a new group on the paid plan, with a long name and several one-time
+  purchases; `:group` is its id.
 - `member`: the account is an editor, not the owner, of another new account's group; `:group` is
   its id.
 - `finance`: the account's group, named Family, holds a bank account with a positive balance, an

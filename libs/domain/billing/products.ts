@@ -7,7 +7,7 @@
  * @module
  */
 
-/** The sample product. Its provider price comes from `STRIPE_PRICE_CREDITS`. */
+/** Seed's sample product, which Pursekin does not sell. Its provider price comes from `STRIPE_PRICE_CREDITS`. */
 export const CREDITS_PRODUCT_ID = "credits"
 
 /** One product of the catalog. */
@@ -18,7 +18,5 @@ export interface Product {
   currency: string
 }
 
-/** Every product a purchase may name. */
-export const PRODUCTS: readonly Product[] = [
-  { id: CREDITS_PRODUCT_ID, amount: 500, currency: "EUR" },
-]
+/** Every product a purchase may name. Pursekin sells its plan only, so there is none. */
+export const PRODUCTS: readonly Product[] = []
