@@ -248,8 +248,9 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Payments</h3>
       <ul>
         <li>
-          Stripe takes the payment through Link, its merchant of record service. Pursekin keeps only
-          Stripe's customer and subscription numbers, never your card.
+          Stripe takes the payment through Link, its merchant of record service. Pursekin keeps
+          Stripe's customer, subscription and payment numbers, never your card, and your plan with
+          its dates. For a plan you pay for once, it also keeps the amount, the date and any refund.
         </li>
       </ul>
 
@@ -559,6 +560,7 @@ export default define.page(function Privacy({ state }) {
           said before; Cloudflare's bot check; what a bill reminder by email holds; and the
           read-only view an operator can open to help you.
         </li>
+        <li>28 December 2026: what is kept about a payment, a one-time purchase included.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

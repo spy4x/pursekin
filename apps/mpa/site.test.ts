@@ -1036,7 +1036,7 @@ describe("the public website", () => {
 
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-12-27T00:00:00.000Z")
+    expect(lastmods["/ar"]).toBe("2026-12-28T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
       .toBe("2026-12-20T00:00:00.000Z")
@@ -1051,7 +1051,7 @@ describe("the public website", () => {
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
     )
     expect(english).toEqual({
-      "/": "2026-12-27T00:00:00.000Z",
+      "/": "2026-12-28T00:00:00.000Z",
       "/features": "2026-12-27T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
@@ -1075,7 +1075,7 @@ describe("the public website", () => {
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
       "/privacy": "2026-12-28T00:00:00.000Z",
-      "/terms": "2026-12-27T00:00:00.000Z",
+      "/terms": "2026-12-28T00:00:00.000Z",
     })
   })
 
@@ -1163,7 +1163,6 @@ describe("the public website", () => {
         `A deleted position is kept until its account is removed for good or its household`,
         `A bank statement you upload, until its import is saved or fails`,
         `your Telegram account&#39;s id`,
-        `Stripe&#39;s customer and subscription numbers`,
       ]
     ) expect(html).toContain(record)
     expect(html).toContain(`Frankfurter`)
@@ -1187,6 +1186,20 @@ describe("the public website", () => {
         `your balances and the month's totals`,
         `under Telegram's own privacy policy`,
         `does not remove it from the chat`,
+      ]
+    ) expect(text).toContain(fact)
+  })
+
+  it("says on the privacy page what is kept about a payment, a one-time purchase included", async () => {
+    const { html } = await page("/privacy")
+    const payments = html.slice(html.indexOf(`>Payments</h3>`), html.indexOf(`id="who-sees"`))
+    const text = payments.replace(/\s+/g, ` `).replaceAll(`&#39;`, `'`)
+
+    for (
+      const fact of [
+        `Stripe's customer, subscription and payment numbers, never your card`,
+        `your plan with its dates`,
+        `the amount, the date and any refund`,
       ]
     ) expect(text).toContain(fact)
   })
@@ -1274,7 +1287,7 @@ describe("the public website", () => {
     expect(html).toContain(`$4 a month or $40 a year, in US dollars, per household of up to 6`)
     expect(html).toContain(`The price includes any VAT or sales tax`)
     expect(html).toContain(`You can still read, edit, delete and export what it has`)
-    expect(html).toContain(`27 December 2026`)
+    expect(html).toContain(`28 December 2026`)
     expect(html).toContain(`sold through Link, Stripe&#39;s merchant of record service`)
     expect(html).toContain(`LINK.COM*`)
     expect(html).toContain(`Checkout may offer to charge it in your own currency`)
@@ -1282,13 +1295,15 @@ describe("the public website", () => {
     expect(html).toContain(`href="https://link.com/terms"`)
     expect(html).toContain(`your agreement for using Pursekin itself is with NeatSoft`)
     expect(html).toContain(
-      `Link, through which the subscription is sold, may also refund a payment within 60 days`,
+      `Link, through which every plan is sold, may also refund a payment within 60 days`,
     )
     expect(html).not.toContain(`you pay exactly`)
     expect(html).toContain(`$40 today, then $40 every year until you cancel.`)
     expect(html).toContain(`$4 today, then $4 every month until you cancel.`)
     expect(html).toContain(`If you are a consumer in Germany`)
-    expect(html).toContain(`If you ask within 30 days of your first payment, I refund it in full`)
+    expect(html).toContain(
+      `within 30 days of your first subscription payment, monthly or yearly, or of`,
+    )
     expect(html).toContain(
       `Your rights under the consumer law of the country you live in come on top of these`,
     )

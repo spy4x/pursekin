@@ -21,6 +21,7 @@ describe("readMpaConfig", () => {
       apiOrigin: "https://app.example.com",
       notes: true,
       billing: false,
+      products: [],
       referrals: false,
     })
   })
@@ -42,6 +43,27 @@ describe("readMpaConfig", () => {
         ...(provider === undefined ? {} : { BILLING_PROVIDER: provider }),
       }
       expect(readMpaConfig(env(values)).billing, `${ENV} ${provider}`).toBe(expected)
+    }
+  })
+
+  it("offers each lifetime price only while its Stripe price is set and billing is on", () => {
+    const launch = { STRIPE_PRICE_PRO_LIFETIME_LAUNCH: "price_99" }
+    const regular = { STRIPE_PRICE_PRO_LIFETIME: "price_149" }
+    const stripe = { BILLING_PROVIDER: "stripe" }
+    const both = ["pro-lifetime-launch", "pro-lifetime"]
+    const rows: [string, Record<string, string>, string[]][] = [
+      ["both prices", { ...stripe, ...launch, ...regular }, both],
+      ["the regular price", { ...stripe, ...regular }, ["pro-lifetime"]],
+      ["no price", stripe, []],
+      // As Compose passes a variable the env file does not name.
+      ["a blank price", { ...stripe, STRIPE_PRICE_PRO_LIFETIME: "" }, []],
+      ["billing off", { ...launch, ...regular }, []],
+      ["the development provider", { ENV: "dev" }, both],
+    ]
+
+    for (const [name, extra, expected] of rows) {
+      const { products } = readMpaConfig(env({ ...prod, ...extra }))
+      expect(products?.map(({ id }) => id), name).toEqual(expected)
     }
   })
 

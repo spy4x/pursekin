@@ -12,7 +12,7 @@ import { localePath, SITE_LANGUAGES } from "../languages.ts"
  * `/de/pricing`, …), except one that is English at every address: the legal pages and the API
  * reference, the docs and the changelog are listed at their English address only; every other page
  * names its language versions (`hreflang`), as its own head does. The newsletter page is left out while
- * subscriptions are off, and the API reference when `apiDocsOn` is false, which Pursekin never is. The blog's index in each language with a live post follows, then each
+ * subscriptions are off, the pricing page while billing is, and the API reference when `apiDocsOn` is false, which Pursekin never is. The blog's index in each language with a live post follows, then each
  * post at its own language's address, with the day it was published or last significantly
  * updated; with no live post, or while the API cannot answer, the blog is left out. The catalog's
  * page, each category's and each item's follow, in every language both the site and the catalog
@@ -50,6 +50,8 @@ export const handler = define.handlers({
         }))
       }),
     ])
-    return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8" } })
+    return new Response(body, {
+      headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "no-cache" },
+    })
   },
 })

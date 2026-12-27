@@ -28,6 +28,7 @@ import {
 import { currencyDecimals } from "@spy4x/platform/universal/money"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { FakeFirstPayments, FakePayment, FakePayments } from "./fake-payments.ts"
+import { lifetimePrices, pricedProducts } from "./lifetime-prices.ts"
 
 /**
  * The webhook signing secret of the development provider. It is public on purpose: the e2e tests
@@ -129,7 +130,9 @@ export const MAX_GRACE_DAYS = 90
  * each `true` or `false` (unset: false).
  *
  * - `STRIPE_PRICE_CREDITS`, optional, is the Stripe price of the sample product
- *   (`CREDITS_PRODUCT_ID`). Unset, Stripe sells nothing once and every purchase is `unknown_plan`.
+ *   (`CREDITS_PRODUCT_ID`). Unset, that product is `unknown_plan`.
+ * - `STRIPE_PRICE_PRO_LIFETIME_LAUNCH` and `STRIPE_PRICE_PRO_LIFETIME`, optional, are the Stripe
+ *   prices of the lifetime plan (`lifetime-prices.ts`). Each one unset takes its price off sale.
  * - `BILLING_MANAGED_PAYMENTS=true` has Stripe sell as the merchant of record; its checkouts then
  *   leave out Stripe Tax, whatever `BILLING_TAX` says.
  * - Unset, it is `fake` in development and `off` in production, so a deployment with no billing
@@ -173,12 +176,13 @@ export function readBillingSetup(
         referrals,
         products: [],
       }
-    case "fake":
+    case "fake": {
       if (appEnv !== "dev") {
         throw new BillingConfigError(
           "BILLING_PROVIDER=fake is for development only; use stripe or off in production",
         )
       }
+      const lifetime = lifetimePrices(env, { fake: true })
       return {
         mode: BillingMode.Fake,
         provider: createFakeBilling(
@@ -188,6 +192,7 @@ export function readBillingSetup(
           options.plans,
           env.get("STRIPE_PRICE_CREDITS") ?? FAKE_CREDITS_PRICE_ID,
           options.fakeFirstPayments,
+          lifetime,
         ),
         dashboardUrl: null,
         graceDays,
@@ -195,8 +200,9 @@ export function readBillingSetup(
         promotionCodes,
         tax,
         referrals,
-        products: pricedProducts(productRefs(FAKE_CREDITS_PRICE_ID)),
+        products: pricedProducts(productRefs(FAKE_CREDITS_PRICE_ID, lifetime)),
       }
+    }
     case "stripe": {
       const yearly = sellsYearly(options.plans ?? PAID_PLANS)
       if (!yearly && env.get("STRIPE_PRICE_PRO_YEARLY") !== undefined) {
@@ -216,7 +222,7 @@ export function readBillingSetup(
           `BILLING_PROVIDER=stripe needs ${missing.join(", ")} (see docs/billing.md)`,
         )
       }
-      const products = productRefs(env.get("STRIPE_PRICE_CREDITS"))
+      const products = productRefs(env.get("STRIPE_PRICE_CREDITS"), lifetimePrices(env))
       return {
         mode: BillingMode.Stripe,
         provider: createStripeBilling({
@@ -302,16 +308,17 @@ function planRefs(proPriceId: string, proYearlyPriceId: string | null): PlanRef[
   ]
 }
 
-/** The products the provider sells once: the credits on `creditsPriceId`, or none while unset. */
-function productRefs(creditsPriceId: string | undefined): ProductRef[] {
+/**
+ * The products the provider sells once: the credits on `creditsPriceId`, unless it is unset, and
+ * the plans of `lifetime`.
+ */
+function productRefs(
+  creditsPriceId: string | undefined,
+  lifetime: readonly ProductRef[],
+): ProductRef[] {
   return creditsPriceId === undefined
-    ? []
-    : [{ productId: CREDITS_PRODUCT_ID, priceId: creditsPriceId }]
-}
-
-/** The products of the catalog the provider has a price for. */
-function pricedProducts(refs: readonly ProductRef[]): Product[] {
-  return PRODUCTS.filter((product) => refs.some((ref) => ref.productId === product.id))
+    ? [...lifetime]
+    : [{ productId: CREDITS_PRODUCT_ID, priceId: creditsPriceId }, ...lifetime]
 }
 
 /**
@@ -326,8 +333,8 @@ function pricedProducts(refs: readonly ProductRef[]): Product[] {
  * answered. A customer's first payment comes from `firstPayments` (none without it), on no known
  * card. A retried refund or balance credit with the same idempotency key answers the same one. It
  * bills Pro monthly on `proPriceId` and yearly on `proYearlyPriceId`, and sells the credits once on
- * `creditsPriceId`: a purchase checkout returns to the app as if paid, and a signed purchase event
- * records it.
+ * `creditsPriceId` and the plans of `lifetime` on theirs: a purchase checkout returns to the app as
+ * if paid, and a signed purchase event records it.
  *
  * It holds Stripe's current state: a subscription read answers the subscription of the newest
  * verified event for it (by `occurredAt`, a tie going to the later delivery), and one on the Pro
@@ -340,12 +347,13 @@ export function createFakeBilling(
   catalog: readonly Plan[] = PAID_PLANS,
   creditsPriceId: string = FAKE_CREDITS_PRICE_ID,
   firstPayments?: FakeFirstPayments,
+  lifetime: readonly ProductRef[] = [],
 ): Required<BillingProvider> {
   const pro = findPlan(PRO_PLAN_ID, catalog)
   if (!pro) throw new BillingConfigError(`The plan catalog has no "${PRO_PLAN_ID}" plan`)
   const money = { currency: pro.currency, decimals: currencyDecimals(pro.currency) }
   const plans = planRefs(proPriceId, proYearlyPriceId)
-  const products = productRefs(creditsPriceId)
+  const products = productRefs(creditsPriceId, lifetime)
   const stripe = createStripeBilling({
     secretKey: "sk_test_fake",
     webhookSecret: FAKE_WEBHOOK_SECRET,

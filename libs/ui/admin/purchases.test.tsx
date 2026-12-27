@@ -67,10 +67,11 @@ describe(`AdminPurchasesSection`, () => {
     expect(page.querySelector(`button, a`)).toBeNull()
   })
 
-  it(`shows no empty section for a group without purchases, as no product is sold`, async () => {
+  it(`says so for a group without purchases, as the lifetime plan is sold`, async () => {
     const page = await mount([])
 
-    expect(page.innerHTML).toBe(``)
+    expect(page.querySelector(`[data-e2e=admin-purchases-empty]`)).not.toBeNull()
+    expect(page.querySelector(`[data-e2e=purchase]`)).toBeNull()
   })
 
   it(`sends the operator to Stripe for purchases older than the newest 20`, async () => {

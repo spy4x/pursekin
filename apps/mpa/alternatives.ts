@@ -86,6 +86,11 @@ export interface Alternative {
   /** 3 to 5 questions people type, with answers that stand alone. */
   questions: readonly FeatureQuestion[]
   /**
+   * The other tool is paid, so the page links `/pricing` as "Or pay once" while the lifetime plan
+   * is sold.
+   */
+  payOnce?: boolean
+  /**
    * The feature pages the page's closing band shows as cards, by slug. Each of them links back
    * with "Coming from …? Read the comparison", to the first comparison that names it.
    */

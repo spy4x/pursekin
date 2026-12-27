@@ -51,8 +51,11 @@ function homeHead(
   }
 }
 
-/** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-27`
+/**
+ * The day the home page's words last changed: the sitemap's `lastmod`, until the lifetime plan's
+ * price changes after it (`priceUpdated`). Change it with them.
+ */
+export const HOME_UPDATED = `2026-12-28`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead(siteEnglishText(), true)
@@ -149,7 +152,7 @@ function faqItems(t: Translator<string>, billing: boolean) {
 function homeJsonLd(
   t: Translator<string>,
   origin: string,
-  billing: boolean,
+  { billing, lifetime }: Pick<State, "billing" | "lifetime">,
   contactLinks: readonly PublicContactLink[],
 ): unknown[] {
   const organization = organizationJsonLd(origin, contactLinks)
@@ -167,7 +170,7 @@ function homeJsonLd(
     softwareJsonLd(
       origin,
       { description: t.t(`HomeHero.definition`) },
-      { withPaidPlans: billing },
+      { withPaidPlans: billing, lifetime },
     ),
     PERSON_JSON_LD,
     faqPageJsonLd(faqItems(t, billing)),
@@ -326,7 +329,12 @@ function Entries({ tone }: { tone: BandTone }): JSX.Element {
 }
 
 /** The plans of `/pricing`, with the self-hosting guide and the comparisons under the free one. */
-function Cost({ tone, spaOrigin }: { tone: BandTone; spaOrigin: string }): JSX.Element {
+function Cost(
+  { tone, state: { spaOrigin, lifetime } }: {
+    tone: BandTone
+    state: Pick<State, "spaOrigin" | "lifetime">
+  },
+): JSX.Element {
   const { t, language, href } = useSite()
   const noteLink = `inline-flex min-h-11 items-center underline underline-offset-2 ` +
     `hover:text-foreground sm:min-h-8`
@@ -338,6 +346,7 @@ function Cost({ tone, spaOrigin }: { tone: BandTone; spaOrigin: string }): JSX.E
           spaOrigin={spaOrigin}
           from={{ signUp: `cloud`, github: `ways` }}
           payment={t.t(`HomeCost.payment`, householdValues(language))}
+          lifetime={lifetime}
           headingLevel={3}
           selfHostNotes={
             <ul role="list" class="flex flex-col">
@@ -475,15 +484,13 @@ export default define.page(function Home({ state }) {
   const head: SitePageHead = {
     ...homeHead(t, state.billing),
     og: `home`,
-    jsonLd: homeJsonLd(t, state.webAppOrigin, state.billing, state.contactLinks ?? []),
+    jsonLd: homeJsonLd(t, state.webAppOrigin, state, state.contactLinks ?? []),
   }
   const posts = (state.blogPosts ?? []).slice(0, POSTS_SHOWN)
   const bands: ((tone: BandTone) => JSX.Element)[] = [
     (tone) => <Rows tone={tone} />,
     (tone) => <Entries tone={tone} />,
-    ...(state.billing
-      ? [(tone: BandTone) => <Cost tone={tone} spaOrigin={state.spaOrigin} />]
-      : []),
+    ...(state.billing ? [(tone: BandTone) => <Cost tone={tone} state={state} />] : []),
     (tone) => <Trust tone={tone} />,
     (tone) => <Maker tone={tone} />,
     ...(posts.length > 0 ? [(tone: BandTone) => <Posts tone={tone} posts={posts} />] : []),

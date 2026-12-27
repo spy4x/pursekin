@@ -173,7 +173,7 @@ export default {
   "HomeCost.title": "料金",
   "HomeCost.lead": "クラウドでも自分のサーバーでも、動くコードは同じです。",
   "HomeCost.payment":
-    "アカウントを作成してから、プランを選んでお支払いください。無料トライアルはないので、まずデモをお試しください。合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
+    "アカウントを作成してから、プランを選んでお支払いください。無料トライアルはないので、まずデモをお試しください。合わなかった場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "HomeCost.guide": "セルフホストの手順を読む",
   "HomeCost.compare": "{name} と比べる",
   "HomeTrust.title": "お金を任せる前に",
@@ -204,7 +204,7 @@ export default {
     "いいえ。世帯の全員が、その世帯のすべての口座を見られます。自分だけのお金は別の世帯を作って管理し、同じアカウントで切り替えてください。有料プランは世帯ごとに必要です。",
   "HomeFaq.trialQuestion": "無料トライアルはありますか？",
   "HomeFaq.trialAnswer":
-    "ありませんが、アカウントなしでデモを試せます。お支払い後に合わないと感じた場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
+    "ありませんが、アカウントなしでデモを試せます。お支払い後に合わないと感じた場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "HomeFaq.phoneQuestion": "スマートフォンのアプリはありますか？",
   "HomeFaq.phoneAnswer":
     "App Store と Google Play にはまだありません。スマートフォンのブラウザからインストールでき、オフラインでも開きます。",
@@ -222,23 +222,45 @@ export default {
   "Pricing.crumb": "料金",
   "PricingHero.eyebrow": "料金",
   "PricingFaq.title": "料金について",
+  "PricingFaq.onceQuestion": "サブスクリプションと買い切り、どちらがいいですか？",
+  "PricingFaq.onceAnswer": {
+    "other":
+      "しばらく試したい場合は、月 {monthly} のサブスクリプションがおすすめです。長く使うつもりなら買い切りをどうぞ。{once} は、年 {yearly} の {count} 年分より安くなります。",
+  },
+  "PricingFaq.lifetimeQuestion": "買い切りプランはいつまで使えますか？",
+  "PricingFaq.lifetimeAnswer":
+    "お支払いは1回だけで、最大 {members} 人の1世帯が、Pursekin のクラウドが続くかぎり Household プランを使えます。お客様の一生や、決まった年数を意味するものではありません。クラウドを終了することになった場合は、少なくとも 90 日前にメールでお知らせします。データを書き出して、無料のセルフホスト版に取り込めます。",
+  "PricingFaq.switchQuestion": "すでにサブスクリプションを利用中です。買い切りに変更できますか？",
+  "PricingFaq.switchAnswer":
+    "できます。世帯のオーナーが「請求」タブで買い切りのお支払いをします。サブスクリプションは現在の期間の終わりに自動で終了し、その後の請求はありません。サブスクリプションでお支払い済みの分は、買い切りの価格から差し引かれません。",
   "Pricing.title": "Pursekin の料金：クラウドは月 {monthly}、セルフホストは無料",
+  "Pricing.titleOnce": "Pursekin の料金：月 {monthly}、または買い切り",
   "Pricing.description":
     "Pursekin のクラウドは1世帯あたり月 {monthly} または年 {yearly}。最大 {members} 人で使え、{days} 日間の返金保証付きです。セルフホストは AGPL‑3.0 で無料です。",
+  "Pricing.descriptionOnce":
+    "Pursekin のクラウドは最大 {members} 人で月 {monthly} または年 {yearly}。1回のお支払いで使い続けられる買い切りプランもあります。{days} 日間の返金保証付き。セルフホストは無料です。",
   "PricingHero.title": "世帯まるごと月 {monthly}",
   "PricingHero.lead":
     "年払いなら {yearly}。最大 {members} 人まで使え、パートナーを招待しても料金は変わりません。セルフホストは AGPL‑3.0 で無料です。",
+  "PricingHero.leadOnce":
+    "年払いなら {yearly}、買い切りなら {once}。最大 {members} 人まで使えます。セルフホストは AGPL‑3.0 で無料です。",
   "PricingHousehold.description": "運用はおまかせのクラウド版",
   "PricingHousehold.price": "月 {monthly}",
   "PricingHousehold.yearly": { "other": "年払いなら {yearly}（{count}か月分お得）" },
+  "PricingHousehold.once": "または買い切り {once}",
+  "PricingHousehold.onceNote": "更新なし。Pursekin のクラウドが続くかぎり使えます。",
+  "PricingHousehold.onceEnds": "{date}（UTC）までは {once}、その後は {later} です。",
   "PricingHousehold.members": "最大 {members} 人、一人ひとりに自分のアカウント",
   "PricingHousehold.partner": "パートナーを招待しても追加料金なし",
   "PricingHousehold.devices": "すべてのデバイスにすぐ反映、オフラインでも閲覧可能",
   "PricingHousehold.export": "世帯のデータをいつでもファイルに書き出せます",
   "PricingHousehold.noServer": "サーバーの管理は不要",
   "PricingHousehold.action": "新規登録",
+  "PricingHousehold.payOnce": "買い切りも選べます",
   "PricingHousehold.payment":
     "アカウントを作成してから、月払いか年払いを選び、Stripe のグループ会社 Link を通じてお支払いください。{days} 日間の返金保証付きです。",
+  "PricingHousehold.paymentOnce":
+    "アカウントを作成してから、世帯の「請求」タブで月払い、年払い、買い切りのいずれかを選び、Stripe のグループ会社 Link を通じてお支払いください。{days} 日間の返金保証付きです。",
   "PricingHousehold.currency":
     "価格は米ドル、税込みです。決済画面で、お使いの通貨での支払いを提示される場合があります。",
   "PricingSelfHost.name": "セルフホスト",
@@ -255,6 +277,8 @@ export default {
   "PricingPromise.refundTitle": "{days} 日間の返金保証",
   "PricingPromise.refundText":
     "初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
+  "PricingPromise.refundTextOnce":
+    "サブスクリプションの初回のお支払い、または買い切りのお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "PricingPromise.keepTitle": "支払いをやめても、データはそのまま",
   "PricingPromise.keepText":
     "今あるデータは閲覧・編集・削除・書き出しができます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定は、再びお支払いいただくまでできません。",
@@ -262,13 +286,15 @@ export default {
   "PricingPromise.moveText": "世帯のデータを書き出して、ご自身のサーバーで取り込めます。",
   "PricingFaq.trialQuestion": "無料トライアルはありますか？",
   "PricingFaq.trialAnswer":
-    "ありません。アカウントを作成してから、プランを選んでお支払いください。Pursekin が合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
+    "ありません。アカウントを作成してから、プランを選んでお支払いください。Pursekin が合わなかった場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
   "PricingFaq.partnerQuestion": "パートナーを招待すると料金は上がりますか？",
   "PricingFaq.partnerAnswer":
     "上がりません。料金は1人ごとではなく1世帯ごとです。最大 {members} 人で1つのプランを共有でき、一人ひとりに自分のアカウントがあります。",
   "PricingFaq.stopQuestion": "支払いをやめるとどうなりますか？",
   "PricingFaq.stopAnswer":
     "データは残ります。世帯の全員がこれまでどおり開いて、編集し、削除し、書き出せます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定には、再びプランが必要です。",
+  "PricingFaq.stopAnswerOnce":
+    "サブスクリプションの支払いをやめても、データは残ります。世帯の全員がこれまでどおり開いて、編集し、削除し、書き出せます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定には、再びプランが必要です。買い切りの場合、それ以上のお支払いはありません。",
   "PricingFaq.moveQuestion": "クラウドから自分のサーバーに移行できますか？",
   "PricingFaq.moveAnswer":
     "できます。世帯のオーナーがデータをファイルに書き出し、そのファイルをご自身のサーバーで新しい世帯として取り込みます。",
@@ -278,9 +304,11 @@ export default {
   "PricingFaq.cancelQuestion": "いつでも解約できますか？",
   "PricingFaq.cancelAnswer":
     "できます。世帯の「請求」タブから解約できます。プランはお支払い済みの期間の終わりまで有効です。",
+  "PricingFaq.cancelAnswerOnce":
+    "できます。サブスクリプションは世帯の「請求」タブから解約できます。プランはお支払い済みの期間の終わりまで有効です。買い切りプランは更新がないため、解約の必要はありません。",
   "PricingFaq.taxQuestion": "支払い通貨と税金はどうなりますか？",
   "PricingFaq.taxAnswer":
-    "価格は米ドル建てで、付加価値税や売上税を含みます。決済画面で、Link の為替レートによるお使いの通貨での支払いを提示される場合があります。",
+    "価格はすべて米ドル建てで、付加価値税や売上税を含みます。決済画面で、Link の為替レートによるお使いの通貨での支払いを提示される場合があります。",
   "FeatureTierSettled.eyebrow": "今できること",
   "FeatureTierSettled.title": "世帯のお金を載せる土台",
   "FeatureTierSettled.status":
@@ -696,7 +724,7 @@ export default {
     "はい。Pursekin が上限の通貨に換算します。まだ為替レートがない通貨は、黙って除外せず、画面に通貨名を表示します。",
   "FeaturePageBudgets.warningQuestion": "上限を超えたら Pursekin から通知が届きますか？",
   "FeaturePageBudgets.warningAnswer":
-    "いいえ。Pursekin は予算についての通知を送りません。カテゴリが上限をどれだけ超えたかは、「予算」画面に表示されます。",
+    "いいえ。超えた瞬間の通知はありません。今月あといくら使えるかを毎日知らせるメッセージをオンにできます。カテゴリが上限をどれだけ超えたかは、「予算」画面に表示されます。",
   "FeaturePageBudgets.envelopesQuestion": "袋分け（封筒式）で予算を管理できますか？",
   "FeaturePageBudgets.envelopesAnswer":
     "はい。グループの設定の「予算」で、管理者またはオーナーが予算の方式を袋分けに切り替えます。毎月、「割り当て可能」から収入をカテゴリに割り当てると、袋に残った分は翌月に繰り越されます。お金は袋の間で移せて、使いすぎた分は翌月の割り当て可能から差し引かれます。",
@@ -1473,6 +1501,8 @@ export default {
   "AudienceCouples.yoursDetail": "パートナーだけがメンバーの世帯。",
   "AudienceCouples.blockNote":
     "Pursekin のクラウドでは、世帯ごとにプランが必要で、料金は月 {monthly} または年 {yearly} です。セルフホストは無料です。",
+  "AudienceCouples.blockNoteOnce":
+    "Pursekin のクラウドでは、世帯ごとにプランが必要で、料金は月 {monthly}、年 {yearly}、または買い切り {once} です。セルフホストは無料です。",
   "AudienceCouples.limit1": "共有の世帯の中で、特定の口座を隠すこと。",
   "AudienceCouples.limit2": "割り勘や、誰がいくら払うべきかの計算。",
   "AudienceCouples.limit3": "銀行との連携。取引はご自身で入力します。",
@@ -1485,6 +1515,8 @@ export default {
   "AudienceCouples.q3": "Pursekin のクラウドでは、2つ目の世帯に追加料金がかかりますか？",
   "AudienceCouples.a3":
     "はい。世帯ごとにプランが必要で、料金は月 {monthly} または年 {yearly} です。世帯にパートナーを招待しても、追加料金はかかりません。",
+  "AudienceCouples.a3Once":
+    "はい。世帯ごとにプランが必要で、料金は月 {monthly}、年 {yearly}、または買い切り {once} です。世帯にパートナーを招待しても、追加料金はかかりません。",
   "AudienceCouples.q4": "Pursekin で割り勘はできますか？",
   "AudienceCouples.a4":
     "いいえ。Pursekin に割り勘の機能はありません。世帯の全員に、同じ口座と取引を表示します。",
