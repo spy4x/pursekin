@@ -113,6 +113,24 @@ export default {
   "HomeHero.alt":
     "Pursekin 的账户页面：顶部是以欧元显示的总额，下方是泰铢、英镑、欧元和美元的示例账户。",
   "HomeHero.caption": "示例数据。每个账户保留自己的币种，总额以欧元显示。",
+  "HomeRows.title": "家里每个人看到的是同一本账",
+  "HomeRows.currencyTitle": "所有货币汇成一个总额",
+  "HomeRows.currencyText":
+    "每个账户保留自己的币种，总额以本位币显示。用其他货币付款时，两边的金额都会保留。",
+  "HomeRows.householdTitle": "一份预算，每人一个账号",
+  "HomeRows.householdText":
+    "邀请伴侣或家人，每个人都有自己的账号和角色。任何改动都会立刻显示在所有打开的设备上。",
+  "HomeRows.budgetTitle": "这个月还剩多少",
+  "HomeRows.budgetText": "可以选择每月限额或信封预算。每个人都能看到各分类还剩多少。",
+  "HomeRows.all": "查看全部功能",
+  "HomeMaker.eyebrow": "谁在做",
+  "HomeMaker.title": "由 Anton Shubin 公开开发",
+  "HomeMaker.text":
+    "我是 Anton，从 2010 年开始做软件，通过我在新加坡的公司 NeatSoft 运营 Pursekin 云端。Pursekin 的全部代码都是公开的，你可以查看它如何处理你的账目。写信到 <mail>{email}</mail>，我会回复。",
+  "HomeMaker.about": "关于我",
+  "HomeMaker.code": "在 GitHub 上阅读代码",
+  "HomeClosing.title": "先看看，再决定",
+  "HomeClosing.lead": "演示版就是装有示例数据的完整应用，无需账号。",
   "HomeEntries.title": "交易怎么记进来",
   "HomeEntries.lead": "Pursekin 不连接你的银行，也从不索要银行登录信息。记什么由你决定。",
   "HomeEntries.fileTitle": "导入银行的文件",

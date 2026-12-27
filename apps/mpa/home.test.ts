@@ -202,6 +202,8 @@ describe(`the home page`, () => {
   it(`loads the hero's picture first and every other one late, each with its size and words`, async () => {
     const pictures = [...mainOf(await home({ posts: POSTS })).matchAll(/<img\b[^>]*>/g)]
       .map(([tag]) => tag)
+      // The maker's photo is decoration beside his name, so it has no words.
+      .filter((tag) => !tag.includes(`/anton/`))
 
     expect(pictures[0]).toContain(`/shots/home-accounts-light-780.webp`)
     expect(pictures[0]).toContain(`loading="eager"`)

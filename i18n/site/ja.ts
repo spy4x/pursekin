@@ -134,6 +134,25 @@ export default {
     "Pursekin の口座画面。ユーロの合計がひとつあり、その下にタイバーツ、英ポンド、ユーロ、米ドルのサンプル口座が並んでいます。",
   "HomeHero.caption":
     "サンプルデータです。口座はそれぞれの通貨のままで、合計はユーロで表示します。",
+  "HomeRows.title": "世帯の全員が、同じお金を見られます",
+  "HomeRows.currencyTitle": "すべての通貨をひとつの合計に",
+  "HomeRows.currencyText":
+    "口座はそれぞれの通貨のまま、合計は基準通貨で表示します。別の通貨での支払いは、両方の金額を残します。",
+  "HomeRows.householdTitle": "予算はひとつ、アカウントは一人ずつ",
+  "HomeRows.householdText":
+    "パートナーや家族を招待すると、それぞれが自分のアカウントと役割を持ちます。変更は、開いているすべての端末にすぐ表示されます。",
+  "HomeRows.budgetTitle": "今月あといくら使えるか",
+  "HomeRows.budgetText":
+    "月ごとの上限か、袋分けを選べます。カテゴリごとの残りを、全員が確認できます。",
+  "HomeRows.all": "すべての機能を見る",
+  "HomeMaker.eyebrow": "作っている人",
+  "HomeMaker.title": "Anton Shubin が公開で開発しています",
+  "HomeMaker.text":
+    "Anton です。2010年からソフトウェアを作っています。Pursekin のクラウドは、シンガポールの自分の会社 NeatSoft で運営しています。コードはすべて公開しているので、お金のデータの扱い方を確かめられます。<mail>{email}</mail> に書いていただければ、私が返事をします。",
+  "HomeMaker.about": "私について",
+  "HomeMaker.code": "GitHub でコードを読む",
+  "HomeClosing.title": "決める前に、中を見てみませんか",
+  "HomeClosing.lead": "デモはサンプルデータの入った完全なアプリです。アカウント登録は不要です。",
   "HomeEntries.title": "取引の入れ方",
   "HomeEntries.lead":
     "Pursekin は銀行と連携せず、銀行のログイン情報を尋ねることもありません。何を入れるかは自分で選べます。",

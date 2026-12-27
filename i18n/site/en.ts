@@ -124,6 +124,25 @@ export default {
     "Pursekin's accounts screen: one total in euros above sample accounts in Thai baht, British pounds, euros and US dollars.",
   "HomeHero.caption":
     "Sample data. Each account keeps its own currency, and the total is in euros.",
+  "HomeRows.title": "Everyone in the household sees the same money",
+  "HomeRows.currencyTitle": "Every currency in one total",
+  "HomeRows.currencyText":
+    "Keep each account in its own currency and see one total in your base currency. A payment in another currency keeps both amounts.",
+  "HomeRows.householdTitle": "One budget, a login for everyone",
+  "HomeRows.householdText":
+    "Invite your partner or family, each with their own login and role. A change shows on every open device at once.",
+  "HomeRows.budgetTitle": "What is left this month",
+  "HomeRows.budgetText":
+    "Choose monthly limits or envelopes. Everyone sees what is left in each category.",
+  "HomeRows.all": "See all features",
+  "HomeMaker.eyebrow": "Who makes it",
+  "HomeMaker.title": "Made in the open by Anton Shubin",
+  "HomeMaker.text":
+    "I'm Anton. I have built software since 2010, and I run Pursekin's cloud through NeatSoft, my company in Singapore. All of Pursekin's code is public, so you can check how it handles your money. Write to <mail>{email}</mail> and I answer.",
+  "HomeMaker.about": "About me",
+  "HomeMaker.code": "Read the code on GitHub",
+  "HomeClosing.title": "Look around before you decide",
+  "HomeClosing.lead": "The demo is the full app with sample data. You do not need an account.",
   "HomeEntries.title": "How your transactions get in",
   "HomeEntries.lead":
     "Pursekin does not connect to your bank and never asks for your bank login. You choose what goes in.",

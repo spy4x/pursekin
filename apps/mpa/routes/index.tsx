@@ -13,10 +13,15 @@ import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { BLOG_PATH, postAddress } from "../blog.ts"
 import { listCoverImage } from "../blog-covers.ts"
 import { Band, type BandTone } from "../components/band.tsx"
+import { CtaBand } from "../components/cta-band.tsx"
 import { DemoButton } from "../components/demo-button.tsx"
+import { FeatureLoop } from "../components/feature-loop.tsx"
+import { FeatureSection } from "../components/features-section.tsx"
 import { PlanCards } from "../components/plan-cards.tsx"
 import { SectionIntro } from "../components/section-intro.tsx"
 import { ShotFigure } from "../components/shot.tsx"
+import { WhoBuilds } from "../components/who-builds.tsx"
+import { AUTHOR_URL, CONTACT_EMAIL, REPOSITORY_URL } from "../brand.ts"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
 import { householdValues } from "../household.ts"
 import { SITE_LANGUAGES } from "../languages.ts"
@@ -200,6 +205,66 @@ function Hero(
   )
 }
 
+/** What the product does, a picture of the real app beside each part. */
+function Rows({ tone }: { tone: BandTone }): JSX.Element {
+  const { t, href } = useSite()
+  return (
+    <Band tone={tone} id="what" labelledBy="what-title">
+      <div class="flex flex-col gap-12">
+        <SectionIntro id="what-title" title={t.t(`HomeRows.title`)} />
+        <FeatureSection
+          id="currencies"
+          title={t.t(`HomeRows.currencyTitle`)}
+          lead={t.t(`HomeRows.currencyText`)}
+          more={{ href: href(`/features/multi-currency`) }}
+          visual={
+            <ShotFigure
+              lazy
+              shot={{
+                name: `feature-transfers`,
+                height: 576,
+                alt: t.t(`FeaturePageTransfers.alt`),
+                caption: t.t(`FeaturePageTransfers.caption`),
+              }}
+            />
+          }
+        />
+        <FeatureSection
+          id="household"
+          title={t.t(`HomeRows.householdTitle`)}
+          lead={t.t(`HomeRows.householdText`)}
+          more={{ href: href(`/features/households`) }}
+          visual={<FeatureLoop loop="realtime" />}
+          flip
+        />
+        <FeatureSection
+          id="budgets"
+          title={t.t(`HomeRows.budgetTitle`)}
+          lead={t.t(`HomeRows.budgetText`)}
+          more={{ href: href(`/features/budgets`) }}
+          visual={
+            <ShotFigure
+              lazy
+              shot={{
+                name: `feature-budgets`,
+                height: 880,
+                alt: t.t(`FeaturePageBudgets.alt`),
+                caption: t.t(`FeaturePageBudgets.caption`),
+              }}
+            />
+          }
+        />
+        <a
+          href={href(`/features`)}
+          class="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline"
+        >
+          {t.t(`HomeRows.all`)} <IconArrowRight class="size-4" />
+        </a>
+      </div>
+    </Band>
+  )
+}
+
 function Entries({ tone }: { tone: BandTone }): JSX.Element {
   const { t, href } = useSite()
   return (
@@ -293,6 +358,32 @@ function Trust({ tone }: { tone: BandTone }): JSX.Element {
   )
 }
 
+function Maker({ tone }: { tone: BandTone }): JSX.Element {
+  const { t, rich } = useSite()
+  return (
+    <WhoBuilds
+      tone={tone}
+      photo={{ src: `/anton/photo-64.webp`, name: PERSON_JSON_LD.name }}
+      eyebrow={t.t(`HomeMaker.eyebrow`)}
+      title={t.t(`HomeMaker.title`)}
+      text={rich(`HomeMaker.text`, {
+        mail: (text) => (
+          <a href={`mailto:${CONTACT_EMAIL}`} class="text-primary underline">{text}</a>
+        ),
+      }, { email: CONTACT_EMAIL })}
+      links={[
+        { label: t.t(`HomeMaker.about`), href: AUTHOR_URL },
+        {
+          label: t.t(`HomeMaker.code`),
+          href: REPOSITORY_URL,
+          "data-umami-event": `github`,
+          "data-umami-event-from": `maker`,
+        },
+      ]}
+    />
+  )
+}
+
 function Posts(
   { tone, posts }: { tone: BandTone; posts: readonly PublicBlogPostSummary[] },
 ): JSX.Element {
@@ -344,8 +435,9 @@ function Questions({ tone }: { tone: BandTone }): JSX.Element {
 }
 
 /**
- * The home page: what Pursekin looks like and costs, with the demo as its main action; then how
- * transactions get in, the plans, what makes it safe to trust, the newest posts and the questions.
+ * The home page: what Pursekin looks like and costs, with the demo as its main action; then what it
+ * does, how transactions get in, the plans, what makes it safe to trust, who makes it, the newest
+ * posts, the questions and the demo again.
  * `/` in the default language and `/<language>` in every other (`routes/[lang]/index.tsx`).
  */
 export default define.page(function Home({ state }) {
@@ -357,11 +449,13 @@ export default define.page(function Home({ state }) {
   }
   const posts = (state.blogPosts ?? []).slice(0, POSTS_SHOWN)
   const bands: ((tone: BandTone) => JSX.Element)[] = [
+    (tone) => <Rows tone={tone} />,
     (tone) => <Entries tone={tone} />,
     ...(state.billing
       ? [(tone: BandTone) => <Cost tone={tone} spaOrigin={state.spaOrigin} />]
       : []),
     (tone) => <Trust tone={tone} />,
+    (tone) => <Maker tone={tone} />,
     ...(posts.length > 0 ? [(tone: BandTone) => <Posts tone={tone} posts={posts} />] : []),
     (tone) => <Questions tone={tone} />,
   ]
@@ -370,6 +464,15 @@ export default define.page(function Home({ state }) {
       <Hero state={state} />
       {/* The hero is plain, so the tones alternate from `alt`, whichever bands are there. */}
       {bands.map((band, index) => band(index % 2 === 0 ? `alt` : `plain`))}
+      <CtaBand
+        demoHref={demoHref(state)}
+        {...(state.billing
+          ? { ask: `account`, signUpHref: `${state.spaOrigin}/sign-up` }
+          : { ask: `demo` })}
+        title={t.t(`HomeClosing.title`)}
+        lead={t.t(`HomeClosing.lead`)}
+        from="closing"
+      />
     </SiteFrame>
   )
 })

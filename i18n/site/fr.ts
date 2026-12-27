@@ -133,6 +133,26 @@ export default {
     "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
   "HomeHero.caption":
     "Données d’exemple. Chaque compte garde sa devise, et le total s’affiche en euros.",
+  "HomeRows.title": "Tout le foyer voit le même argent",
+  "HomeRows.currencyTitle": "Toutes les devises en un seul total",
+  "HomeRows.currencyText":
+    "Chaque compte reste dans sa devise et le total s’affiche dans votre devise principale. Un paiement dans une autre devise garde les deux montants.",
+  "HomeRows.householdTitle": "Un seul budget, un identifiant par personne",
+  "HomeRows.householdText":
+    "Invitez votre partenaire ou votre famille, chacun avec son identifiant et son rôle. Une modification apparaît aussitôt sur tous les appareils ouverts.",
+  "HomeRows.budgetTitle": "Ce qu’il reste ce mois-ci",
+  "HomeRows.budgetText":
+    "Choisissez des plafonds mensuels ou des enveloppes. Tout le monde voit ce qu’il reste dans chaque catégorie.",
+  "HomeRows.all": "Voir toutes les fonctionnalités",
+  "HomeMaker.eyebrow": "Qui est derrière",
+  "HomeMaker.title": "Développé au grand jour par Anton Shubin",
+  "HomeMaker.text":
+    "Je m’appelle Anton. Je crée des logiciels depuis 2010 et je gère le cloud de Pursekin avec NeatSoft, ma société à Singapour. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent. Écrivez à <mail>{email}</mail>, je réponds.",
+  "HomeMaker.about": "À propos de moi",
+  "HomeMaker.code": "Lire le code sur GitHub",
+  "HomeClosing.title": "Faites le tour avant de décider",
+  "HomeClosing.lead":
+    "La démo est l’application complète avec des données d’exemple. Aucun compte utilisateur requis.",
   "HomeEntries.title": "Comment vos opérations arrivent dans Pursekin",
   "HomeEntries.lead":
     "Pursekin ne se connecte pas à votre banque et ne demande jamais vos identifiants bancaires. Vous choisissez ce qui y entre.",
