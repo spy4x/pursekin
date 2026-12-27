@@ -405,6 +405,11 @@ export default define.page(function Privacy({ state }) {
         converts currencies and reads statements for you. That is why the previous section lists
         exactly who else can.
       </p>
+      {state.billing && (
+        <p>
+          <a href="/security">How your data is protected</a>, with everything that is still missing.
+        </p>
+      )}
 
       <h2 id="retention">How long it is kept</h2>
       <ul>

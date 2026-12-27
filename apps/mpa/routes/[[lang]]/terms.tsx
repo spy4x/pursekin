@@ -3,6 +3,7 @@
 // English does not, so it is not translated. The frame around it is.
 import { Fragment } from "preact"
 import { TldrBox } from "@spy4x/preact-ui/tldr-box"
+import { CLOSING_NOTICE_DAYS } from "../../household.ts"
 import { LegalPage, REPOSITORY_URL } from "../../site.tsx"
 import { define } from "../../utils.ts"
 
@@ -157,8 +158,9 @@ export default define.page(function Terms({ state }) {
         changes.
       </p>
       <p>
-        If I decide to close the cloud, I e-mail you at least 90 days before. The lifetime plan ends
-        with it. You can export your data and import it into the self-hosted version, which is free.
+        If I decide to close the cloud, I e-mail you at least {CLOSING_NOTICE_DAYS}{" "}
+        days before. The lifetime plan ends with it. You can export your data and import it into the
+        self-hosted version, which is free.
       </p>
       <p>
         If you already subscribe when you pay once, your subscription ends at the end of the current

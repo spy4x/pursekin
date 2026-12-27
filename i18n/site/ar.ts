@@ -17,7 +17,8 @@ export default {
   "SiteFooter.changelog": "سجل التغييرات",
   "SiteFooter.status": "ما يعمل اليوم",
   "SiteFooter.company": "الشركة",
-  "SiteFooter.about": "عن أنطون",
+  "SiteFooter.about": "عن Pursekin",
+  "SiteFooter.security": "الأمان",
   "SiteFooter.privacy": "الخصوصية",
   "SiteFooter.terms": "الشروط",
   "FooterNewsletter.title": "النشرة البريدية",
@@ -1273,7 +1274,6 @@ export default {
   "AlternativeFireflyActualSure.costAnswer":
     "الأربعة مجانية للاستضافة الذاتية. يصدر Firefly III وSure وPursekin بترخيص AGPL-3.0، وActual Budget بترخيص MIT. وتبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "HomeFaq.bankQuestion": "هل يتصل Pursekin بمصرفي؟",
-  "SiteFooter.aboutHint": "(يفتح antonshubin.com)",
   "FeatureAccounts.code": "اقرأ شيفرة الحسابات",
   "FeatureAccounts.fact1": "يحسب الخادم كل رصيد عند قراءته ولا يخزّنه أبدًا، فلا يمكن أن ينحرف",
   "FeatureAccounts.fact2":
@@ -1577,4 +1577,158 @@ export default {
   "AudienceSmallBusiness.alt":
     "شاشة المعاملات في Pursekin بإنفاق تجريبي، منها دفعة بعملة أخرى تظهر بمبلغيها.",
   "AudienceSmallBusiness.caption": "بيانات تجريبية. تحتفظ الدفعة بعملة أخرى بالمبلغين معًا.",
+  "AboutPage.title": "عن Pursekin: من يصنعه وكيف يكسب المال",
+  "AboutPage.description":
+    "من يصنع Pursekin، وكيف يكسب المال، وماذا يحدث لبيانات أسرتك إذا أُغلقت السحابة يومًا ما.",
+  "AboutHero.eyebrow": "عن التطبيق",
+  "AboutHero.title": "من يصنع Pursekin",
+  "AboutHero.lead":
+    "أنا أنطون، وأنا من يصنع Pursekin. قبل أن تكتب مدخراتك في تطبيق شخص غريب، من حقك أن تعرف من هو هذا الغريب.",
+  "AboutSummary.company": "أدير سحابة Pursekin من خلال NeatSoft، شركتي في سنغافورة.",
+  "AboutSummary.income": "لا تكسب المال إلا من الخطة المدفوعة. لا إعلانات، وبياناتك لا تُباع.",
+  "AboutSummary.leave": "يمكنك تصدير بيانات أسرتك في أي وقت، والشيفرة متاحة للجميع.",
+  "AboutMaker.title": "الشخص الذي يقف وراءه",
+  "AboutMaker.since": "أنا أنطون شوبين. أبني البرمجيات منذ 2010.",
+  "AboutMaker.company":
+    "أدير سحابة Pursekin من خلال شركتي NeatSoft PTE LTD في سنغافورة. وبحكم القانون، NeatSoft هي المسؤولة عن البيانات التي تحفظها في السحابة.",
+  "AboutMaker.code": "شيفرة Pursekin كلها متاحة للجميع، فيمكنك أن تتحقق من طريقة تعامله مع أموالك.",
+  "AboutMaker.more": "المزيد عني",
+  "AboutFirst.title": "النسخة الأولى أخطأت في الحساب",
+  "AboutFirst.yen": "حوّلت مرة 100,000 ين إلى 10 ملايين. طريقة رائعة للثراء، لكن على الشاشة فقط.",
+  "AboutFirst.rules":
+    "احتفظت بالقواعد التي علّمتني إياها، ورميت الشيفرة، وبنيت التطبيق من جديد. ثم كتبت ما الذي حدث من أخطاء.",
+  "AboutFirst.link": "اقرأ عن الأخطاء الخمسة",
+  "AboutEarns.title": "كيف يكسب Pursekin المال",
+  "AboutEarns.plan":
+    "يدفع الناس مقابل السحابة: {monthly} في الشهر أو {yearly} في السنة، لأسرة يصل عدد أفرادها إلى {members}. هذا هو دخله الوحيد.",
+  "AboutEarns.once": "يمكنك أيضًا أن تدفع مرة واحدة وتستخدم السحابة ما دامت تعمل.",
+  "AboutEarns.noAds": "لا إعلانات، وبياناتك لا تُباع.",
+  "AboutEarns.refund":
+    "إذا دفعت ولم يناسبك Pursekin، فاكتب إلى <mail>{email}</mail> خلال {days} يومًا من شراء الخطة وسأعيد لك المبلغ كله.",
+  "AboutEarns.self": "يمكنك أيضًا تشغيل Pursekin على خادمك الخاص مجانًا. وعندها لا تدفع لي شيئًا.",
+  "AboutEarns.pricing": "اطّلع على الأسعار",
+  "AboutCloses.title": "ماذا يحدث لبياناتك إذا أُغلقت السحابة",
+  "AboutCloses.intro": "لست مضطرًا إلى انتظار ذلك اليوم، فالمخرج متاح لك من الآن:",
+  "AboutCloses.export": "يمكن لمالك الأسرة تصدير بياناتها إلى ملف في أي وقت.",
+  "AboutCloses.import": "يمكنك استيراد ذلك الملف إلى Pursekin على خادمك الخاص.",
+  "AboutCloses.code":
+    "الشيفرة متاحة للجميع بموجب رخصة AGPL‑3.0، فيمكنك الاستمرار في استخدام Pursekin من دوني.",
+  "AboutCloses.notice":
+    "إذا قررت إغلاق السحابة، فسأراسلك بالبريد الإلكتروني قبل ذلك بما لا يقل عن {days} يومًا.",
+  "AboutNext.title": "ما زلت تفكر؟",
+  "AboutNext.text": "اطّلع على طريقة حماية بياناتك، أو اطرح عليّ سؤالًا.",
+  "AboutNext.contact": "تواصل معي",
+  "SecurityPage.title": "هل Pursekin آمن؟ كيف تُحمى بياناتك المالية",
+  "SecurityPage.description":
+    "أين يحفظ Pursekin بياناتك، وكيف تُحمى، ومن يمكنه رؤيتها، وما الذي ينقص بعد. لا يطلب أبدًا بيانات الدخول إلى مصرفك.",
+  "SecurityHero.title": "كيف تُحمى بياناتك",
+  "SecurityHero.lead":
+    "تشرح هذه الصفحة أين تُحفظ بياناتك، ومن يمكنه رؤيتها، وما الذي يحميها. وتشرح أيضًا ما الذي ينقص.",
+  "SecuritySummary.bank": "لا يطلب Pursekin أبدًا بيانات الدخول إلى مصرفك، ولا يرى رقم بطاقتك.",
+  "SecuritySummary.where":
+    "تُحفظ بياناتك على خادم تملكه NeatSoft في فيتنام، مع نسخ احتياطية مشفّرة كل ليلة.",
+  "SecuritySummary.limits":
+    "لا يوجد تشفير من الطرف إلى الطرف، وقرص الخادم غير مشفّر بعد. <limits>اطّلع على كل الحدود</limits>",
+  "SecurityBank.title": "بيانات الدخول إلى مصرفك تبقى معك",
+  "SecurityBank.files": "لا يتصل Pursekin بمصرفك. ترفع ملفًا يصدّره مصرفك، أو تكتب معاملاتك بنفسك.",
+  "SecurityBank.card":
+    "تدفع عبر Stripe وخدمتها Link. يصل رقم بطاقتك إليهما، ولا يراه Pursekin أبدًا.",
+  "SecurityWhere.title": "أين تُحفظ بياناتك",
+  "SecurityWhere.server":
+    "تُحفظ بياناتك في فيتنام، على خادم تملكه شركتي NeatSoft. وهو ليس خادمًا لدى شركة استضافة.",
+  "SecurityWhere.entry":
+    "تصل طلباتك أولًا إلى خادم في سنغافورة تستأجره NeatSoft من Hetzner. ثم يمررها إلى خادم Pursekin. ولكي يفعل ذلك، يفك التشفير للحظة ثم يشفّر الطلبات من جديد.",
+  "SecurityWhere.backup":
+    "في كل ليلة، ينشئ Pursekin نسخة احتياطية مشفّرة. وتُحفظ منها نسختان على أجهزة تملكها NeatSoft.",
+  "SecurityWhere.privacy": "اقرأ صفحة الخصوصية",
+  "SecurityProtection.title": "ما الذي يحميها",
+  "SecurityProtection.wayTitle": "في الطريق",
+  "SecurityProtection.wayText":
+    "الاتصال من متصفحك مشفّر (HTTPS مع TLS 1.3). والاتصال بين الخادمين مشفّر أيضًا.",
+  "SecurityProtection.passwordTitle": "كلمة مرورك",
+  "SecurityProtection.passwordText":
+    "لا يحفظ Pursekin كلمة مرورك. بل يحفظ تجزئة مملّحة، وهي صورة مخلوطة منها صُممت ليكون تخمينها بطيئًا (PBKDF2 بعدد 600,000 جولة، مع سر محفوظ على الخادم). وبعد عدة محاولات خاطئة، يُقفل تسجيل الدخول لفترة.",
+  "SecurityProtection.signInTitle": "تسجيل الدخول",
+  "SecurityProtection.signInText":
+    "يمكنك استخدام مفتاح المرور، أو رمز يصلك بالبريد الإلكتروني، أو رمز من تطبيق مصادقة. ويمكنك أيضًا رؤية قائمة الأجهزة التي سجّلت الدخول منها.",
+  "SecurityProtection.filesTitle": "الملفات التي ترفعها",
+  "SecurityProtection.filesText":
+    "يتحقق Pursekin من نوع كل ملف وحجمه وأول بايتات فيه. ولا يقبل ملفات SVG أو HTML، لأنها قد تحمل شيفرة.",
+  "SecurityProtection.codeTitle": "الشيفرة",
+  "SecurityProtection.codeText":
+    "يُختبر كل تغيير. وتُفحص شيفرة الآخرين التي يستخدمها Pursekin بحثًا عن مشكلات أمان معروفة، وتُفحص شيفرة Pursekin نفسه بحثًا عن كلمات مرور ومفاتيح تُركت فيها سهوًا.",
+  "SecurityWho.title": "من يمكنه رؤية بياناتك",
+  "SecurityWho.householdTitle": "أسرتك",
+  "SecurityWho.householdText":
+    "كل من تدعوه يرى حسابات الأسرة ومعاملاتها. ودور كل شخص يحدد ما يمكنه تغييره. ويُبقي التطبيق بيانات كل أسرة منفصلة عن غيرها.",
+  "SecurityWho.operatorTitle": "من يديرون السحابة",
+  "SecurityWho.operatorText":
+    "لمساعدتك في حل مشكلة، يمكن للمشغّل أن يفتح التطبيق كما تراه أنت. والمشغّل هو من يدير سحابة Pursekin. العرض للقراءة فقط ولا يدوم أكثر من 30 دقيقة. ويسجّل Pursekin متى بدأ ومتى انتهى.",
+  "SecurityWho.operatorFiles":
+    "يمكن للمشغّل أيضًا أن يفتح الملفات التي رفعتها. فتح ملف في لوحة الإدارة يُسجَّل. أما الصور المصغّرة في تلك اللوحة فلا تُسجَّل، ولا يُسجَّل ملف فُتح داخل عرض القراءة فقط.",
+  "SecurityWho.aiTitle": "الذكاء الاصطناعي",
+  "SecurityWho.aiText": "قراءة كشوف الحساب بالذكاء الاصطناعي متوقفة حتى تشغّلها أنت.",
+  "SecurityWho.companies": "اطّلع على الشركات التي تعالج بياناتك",
+  "SecurityLimits.title": "ما ليس في Pursekin",
+  "SecurityLimits.intro": "أن تقرأه هنا أفضل من أن تكتشفه لاحقًا.",
+  "SecurityLimits.endToEndTitle": "لا تشفير من الطرف إلى الطرف",
+  "SecurityLimits.endToEndText":
+    "يحتاج الخادم إلى قراءة بياناتك ليحسب مجاميعك. لذلك يستطيع من يديرون الخادم قراءتها أيضًا.",
+  "SecurityLimits.diskTitle": "قرص الخادم غير مشفّر بعد",
+  "SecurityLimits.diskText": "من يسرق القرص يستطيع قراءة ما عليه. أما النسخ الاحتياطية فمشفّرة.",
+  "SecurityLimits.placeTitle": "لا نسخة احتياطية في مكان آخر",
+  "SecurityLimits.placeText": "النسختان في المكان نفسه، لذلك قد تدمّرهما كارثة واحدة هناك.",
+  "SecurityLimits.deletedTitle": "لا موعد محدد لزوال البيانات المحذوفة من النسخ الاحتياطية",
+  "SecurityLimits.deletedText":
+    "البيانات التي تحذفها تبقى في النسخ الاحتياطية القديمة لفترة. ولا أستطيع أن أعطيك عدد أيام محددًا بعد.",
+  "SecurityLimits.virusTitle": "لا فحص للفيروسات",
+  "SecurityLimits.virusText": "يتحقق Pursekin من الملفات المرفوعة، لكنه لا يبحث فيها عن فيروسات.",
+  "SecurityLimits.auditTitle": "لا تدقيق خارجي",
+  "SecurityLimits.auditText": "لم تراجع أي شركة مستقلة أمان Pursekin، وليس لديه تقرير SOC 2.",
+  "SecurityLimits.uptimeTitle": "لا وعد باستمرار الخدمة دون انقطاع",
+  "SecurityLimits.uptimeText": "قد لا تكون السحابة متاحة أحيانًا.",
+  "SecurityLimits.rewardTitle": "لا مكافآت مالية على الإبلاغ عن ثغرات الأمان",
+  "SecurityLimits.rewardText": "لك مني كلمة شكر، ولا يقبلها أي متجر.",
+  "SecurityLimits.self":
+    "إذا كان أي من هذا مهمًا لك إلى حد لا تقبله، فيمكنك تشغيل Pursekin على خادمك الخاص. وعندها تختار أنت القرص والنسخ الاحتياطية ومن له حق الوصول.",
+  "SecurityReport.title": "وجدت مشكلة أمان؟",
+  "SecurityReport.mail":
+    "اكتب إلى <mail>{email}</mail> وابدأ عنوان الرسالة بكلمة «Security». من فضلك لا تفتح بلاغًا على GitHub لهذا، لأن أي شخص يستطيع قراءته.",
+  "SecurityReport.tell": "أخبرني:",
+  "SecurityReport.what": "ماذا وجدت وأين",
+  "SecurityReport.steps": "الخطوات اللازمة لرؤية المشكلة مرة أخرى",
+  "SecurityReport.harm": "ماذا يمكن لشخص أن يفعل بها",
+  "SecurityReport.own":
+    "من فضلك جرّب على أسرتك أنت أو خادمك الخاص فقط، ولا تجرّب أبدًا على بيانات الآخرين.",
+  "SecurityReport.button": "أبلغ عن مشكلة أمان",
+  "ContactPage.title": "تواصل مع Pursekin: أسئلة واسترداد وأخطاء",
+  "ContactPage.description":
+    "اكتب إلى أنطون، الذي يصنع Pursekin، بسؤال أو طلب استرداد. واعرف أين ترسل طلبات البيانات والأخطاء ومشكلات الأمان.",
+  "ContactHero.title": "اكتب إلى إنسان",
+  "ContactHero.lead": "أنا أنطون، وأنا من يصنع Pursekin. راسلني على {email} وسأجيبك.",
+  "ContactHero.button": "راسل {email}",
+  "ContactPlaces.title": "إلى أين تكتب",
+  "ContactPlaces.anyTitle": "الأسئلة واسترداد المبالغ وكل ما عدا ذلك",
+  "ContactPlaces.anyText": "لا تعرف إلى أين ترسل رسالتك؟ أرسلها إلى هنا.",
+  "ContactPlaces.dataTitle": "بياناتك",
+  "ContactPlaces.dataText":
+    "اطلب نسخة من بياناتك، أو اطلب حذفها. من فضلك اكتب من البريد الإلكتروني المرتبط بحسابك.",
+  "ContactPlaces.bugTitle": "الأخطاء والأفكار",
+  "ContactPlaces.bugText":
+    "افتح بلاغًا على GitHub. يستطيع أي شخص قراءته، فلا تذكر اسمك أو أرصدتك أو أي شيء خاص. ليس لديك حساب على GitHub؟ اكتب إلى {email}.",
+  "ContactPlaces.bugLink": "أبلغ عن خطأ أو اقترح فكرة",
+  "ContactPlaces.securityTitle": "مشكلات الأمان",
+  "ContactPlaces.securityText":
+    "من فضلك أرسلها بالبريد الإلكتروني، حتى لا يستغل أحد المشكلة قبل إصلاحها.",
+  "ContactPlaces.securityLink": "كيف تبلغ عن مشكلة أمان",
+  "ContactHelp.title": "إذا لم يعمل شيء ما",
+  "ContactHelp.did": "ماذا فعلت",
+  "ContactHelp.expected": "ماذا توقعت",
+  "ContactHelp.happened": "ماذا حدث بدلًا من ذلك",
+  "ContactHelp.device": "أي جهاز ومتصفح تستخدم",
+  "ContactHelp.privacy":
+    "لقطة الشاشة تساعد. أخفِ أرصدتك أولًا. ومن فضلك لا ترسل أبدًا كلمة مرورك أو كشف حساب بنكي.",
+  "ContactCompany.title": "الشركة",
+  "ContactCompany.text":
+    "تدير سحابة Pursekin شركة NeatSoft PTE LTD في سنغافورة. والخادم الذي يحفظ بياناتك موجود في فيتنام.",
 } satisfies Catalog

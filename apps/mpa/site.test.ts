@@ -12,6 +12,9 @@ import { handler as audiencePage } from "./routes/[[lang]]/for/[slug].tsx"
 import { handler as alternativesHub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as alternativePage } from "./routes/[[lang]]/alternatives/[slug].tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
+import About, { ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
+import Contact, { CONTACT_UPDATED } from "./routes/[[lang]]/contact.tsx"
+import Security, { SECURITY_UPDATED } from "./routes/[[lang]]/security.tsx"
 import Pricing, { PRICING_UPDATED } from "./routes/[[lang]]/pricing.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
@@ -88,6 +91,9 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .get("{/:lang}?/alternatives", alternativesHub.GET!)
     .get("{/:lang}?/alternatives/:slug", alternativePage.GET!)
     .route("{/:lang}?/pricing", { component: view(Pricing) }, guarded)
+    .route("{/:lang}?/about", { component: view(About) }, guarded)
+    .route("{/:lang}?/security", { component: view(Security) }, guarded)
+    .route("{/:lang}?/contact", { component: view(Contact) }, guarded)
     .route("{/:lang}?/privacy", { component: view(Privacy) }, guarded)
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
@@ -470,12 +476,10 @@ describe("the public website", () => {
     }
   })
 
-  it("says where the footer's link to antonshubin.com goes, and offers no hire link", async () => {
+  it("tells who makes it from the footer, on a page of its own, and offers no hire link", async () => {
     const footer = element((await page("/")).html, "footer")!
 
-    expect(hrefOf(linkNamed(footer, "About Anton (opens antonshubin.com)"))).toBe(
-      "https://antonshubin.com",
-    )
+    expect(hrefOf(linkNamed(footer, "About Pursekin"))).toBe("/about")
     expect(linkNamed(footer, "Hire me")).toBeUndefined()
   })
 
@@ -1020,6 +1024,9 @@ describe("the public website", () => {
         "/fr/subscribe",
         "/ja/subscribe",
         "/zh-CN/subscribe",
+        ...["/about", "/contact", "/security"].flatMap((path) =>
+          SITE_LANGUAGES.map((language) => localePath(language, path))
+        ),
         "/privacy",
         "/terms",
       ]
@@ -1060,6 +1067,9 @@ describe("the public website", () => {
         AUDIENCE_PAGES.map(({ slug, updated }) => [`/for/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
       "/pricing": `${PRICING_UPDATED}T00:00:00.000Z`,
+      "/about": `${ABOUT_UPDATED}T00:00:00.000Z`,
+      "/contact": `${CONTACT_UPDATED}T00:00:00.000Z`,
+      "/security": `${SECURITY_UPDATED}T00:00:00.000Z`,
       "/alternatives": `${ALTERNATIVES_UPDATED}T00:00:00.000Z`,
       ...Object.fromEntries(
         ALTERNATIVES.map(({ slug, checked }) => [

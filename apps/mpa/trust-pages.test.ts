@@ -1,0 +1,324 @@
+import { expect } from "@std/expect"
+import { describe, it } from "@std/testing/bdd"
+import { PRODUCTS } from "@domain/billing"
+import { App } from "@spy4x/preact-server"
+import { contactLinksMiddleware } from "./contact-links.ts"
+import { HOUSEHOLD, householdValues } from "./household.ts"
+import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
+import { pageMiddleware } from "./middleware.ts"
+import AppWrapper from "./routes/_app.tsx"
+import Layout from "./routes/_layout.tsx"
+import About, { handler as about } from "./routes/[[lang]]/about.tsx"
+import Contact, { handler as contact } from "./routes/[[lang]]/contact.tsx"
+import Pricing, { handler as pricing } from "./routes/[[lang]]/pricing.tsx"
+import Privacy from "./routes/[[lang]]/privacy.tsx"
+import Security, { handler as security } from "./routes/[[lang]]/security.tsx"
+import Terms from "./routes/[[lang]]/terms.tsx"
+import Home from "./routes/index.tsx"
+import { handler as llms } from "./routes/llms.txt.ts"
+import { handler as sitemap } from "./routes/sitemap.xml.ts"
+import type { State } from "./utils.ts"
+
+const SITE = `https://www.example.com`
+const TRUST_PAGES = [`/about`, `/security`, `/contact`]
+const SECURITY_MAIL = `mailto:hi@pursekin.com?subject=Security`
+
+const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
+
+/** The website as it serves these pages, with the operator's contact `links`. */
+async function website(
+  { billing = true, products = [] as typeof PRODUCTS, links = [] as unknown[] } = {},
+) {
+  const config = {
+    apiUrl: `http://api:8000`,
+    webAppOrigin: SITE,
+    apiOrigin: `https://app.example.com`,
+    billing,
+    products,
+  }
+  const api = ((input: string | URL | Request) =>
+    Promise.resolve(
+      new URL(new Request(input).url).pathname === `/api/contact-links`
+        ? Response.json({ links })
+        : Response.json({ ticket: `page-ticket` }),
+    )) as typeof globalThis.fetch
+  const app = new App<State>()
+    .use(pageMiddleware(config, api, () => true))
+    .use(await contactLinksMiddleware(config, api))
+    .appWrapper(view(AppWrapper))
+    .layout(`*`, view(Layout))
+    .route(`/`, { component: view(Home) })
+    .route(`{/:lang}?/about`, { component: view(About), handler: about })
+    .route(`{/:lang}?/security`, { component: view(Security), handler: security })
+    .route(`{/:lang}?/contact`, { component: view(Contact), handler: contact })
+    .route(`{/:lang}?/pricing`, { component: view(Pricing), handler: pricing })
+    .route(`/privacy`, { component: view(Privacy) })
+    .route(`/terms`, { component: view(Terms) })
+    .get(`/llms.txt`, llms.GET!)
+    .get(`/sitemap.xml`, sitemap.GET!)
+    .route(`/:lang`, { component: view(Home) })
+    .handler()
+  const info = {
+    remoteAddr: { transport: `tcp`, hostname: `192.0.2.7`, port: 4000 },
+    completed: Promise.resolve(),
+  } as Deno.ServeHandlerInfo<Deno.NetAddr>
+  return (path: string) =>
+    app(new Request(`${SITE}${path}`, { headers: { accept: `text/html` } }), info)
+}
+
+type Website = Awaited<ReturnType<typeof website>>
+
+const body = async (get: Website, path: string) => await (await get(path)).text()
+
+/** The `tag` element of the page, its last one. */
+const part = (html: string, tag: string) =>
+  html.slice(html.lastIndexOf(`<${tag}`), html.lastIndexOf(`</${tag}>`))
+
+/** The words of `html` as a reader sees them, without the invisible marks of right-to-left text. */
+const textOf = (html: string) =>
+  html.replace(/<script[\s\S]*?<\/script>/g, ` `).replace(/<[^>]+>/g, ` `)
+    .replaceAll(`&#39;`, `'`).replaceAll(`&quot;`, `"`).replaceAll(`&amp;`, `&`)
+    .replaceAll(/[\u2066-\u2069\u200e\u200f]/g, ``).replace(/\s+/g, ` `)
+
+/** The address and usage event of every link of `html`. */
+const linksOf = (html: string) =>
+  [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => {
+    const attribute = (name: string) =>
+      tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1].replaceAll(`&amp;`, `&`)
+    return {
+      href: attribute(`href`),
+      event: attribute(`data-umami-event`),
+      from: attribute(`data-umami-event-from`),
+      kind: attribute(`data-umami-event-kind`),
+    }
+  })
+
+const hrefs = (html: string) => linksOf(html).map(({ href }) => href)
+
+/** The entities of the page's structured data. */
+const jsonLd = (html: string): Record<string, unknown>[] =>
+  JSON.parse(
+    html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)![1],
+  )["@graph"]
+
+describe(`the about, security and contact pages`, () => {
+  it(`answer in every language, each in its own words`, async () => {
+    const get = await website()
+    for (const path of TRUST_PAGES) {
+      const headings = new Set<string>()
+      for (const language of SITE_LANGUAGES) {
+        const response = await get(localePath(language, path))
+        const html = await response.text()
+
+        expect(response.status, `${language} ${path}`).toBe(200)
+        const found = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)]
+        expect(found, `${language} ${path}`).toHaveLength(1)
+        headings.add(found[0][1])
+      }
+      expect(headings.size, path).toBe(SITE_LANGUAGES.length)
+    }
+  })
+
+  it(`are in the sitemap and in the footer of every language, in the footer's order`, async () => {
+    const get = await website()
+    const xml = await body(get, `/sitemap.xml`)
+    for (const language of SITE_LANGUAGES) {
+      const footer = hrefs(part(await body(get, localePath(language, `/`)), `footer`))
+      const company = [`/about`, `/contact`, `/security`, `/privacy`, `/terms`]
+        .map((path) => localePath(language, path))
+
+      expect(footer.filter((href) => company.includes(href!)), language).toEqual(company)
+      for (const path of TRUST_PAGES) {
+        expect(xml).toContain(`<loc>${SITE}${localePath(language, path)}</loc>`)
+      }
+    }
+    for (const path of TRUST_PAGES) {
+      expect(await body(get, `/llms.txt`)).toContain(`(${SITE}${path})`)
+    }
+  })
+
+  it(`do not exist, and nothing links to them, while billing is off`, async () => {
+    const get = await website({ billing: false })
+    for (const language of SITE_LANGUAGES) {
+      for (const path of TRUST_PAGES) {
+        const address = localePath(language, path)
+        expect((await get(address)).status, address).toBe(404)
+      }
+    }
+    for (const path of [`/`, `/de`, `/privacy`, `/terms`, `/sitemap.xml`, `/llms.txt`]) {
+      expect(await body(get, path), path)
+        .not.toMatch(/(?:example\.com|href=")(?:\/[a-zA-Z-]{2,5})?\/(?:about|security|contact)\b/)
+    }
+  })
+
+  it(`name their place under the home page in the structured data, and the company on /about`, async () => {
+    const get = await website()
+    for (const path of TRUST_PAGES) {
+      const html = await body(get, localePath(`de`, path))
+      const trail = jsonLd(html).find((node) => node[`@type`] === `BreadcrumbList`)
+      expect(JSON.stringify(trail), path).toContain(`${SITE}/de`)
+      expect(html, path).not.toContain(`FAQPage`)
+    }
+    const graph = jsonLd(await body(get, `/about`))
+    const person = graph.find((node) => node[`@type`] === `Person`)!
+    const company = graph.find((node) => node[`@type`] === `Organization`)!
+    expect(company).toMatchObject({
+      "@id": `https://neatsoft.dev/#org`,
+      name: `NeatSoft PTE LTD`,
+      founder: { "@id": person[`@id`] },
+    })
+  })
+})
+
+describe(`the links to the trust pages`, () => {
+  it(`end at a section the page has, in every language`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const at = (path: string) => localePath(language, path)
+      const expected: [from: string, to: string][] = [
+        [at(`/contact`), `${at(`/security`)}#report`],
+        [at(`/pricing`), `${at(`/about`)}#if-it-closes`],
+        [at(`/security`), `#limits`],
+        [at(`/security`), `${at(`/privacy`)}#processors`],
+      ]
+      for (const [from, to] of expected) {
+        expect(hrefs(part(await body(get, from), `main`)), from).toContain(to)
+        const [page, id] = to.split(`#`)
+        const target = page.endsWith(`/privacy`) ? `/privacy` : page || from
+        expect(await body(get, target), to).toMatch(new RegExp(`<(section|h2)[^>]* id="${id}"`))
+      }
+    }
+  })
+
+  it(`stand where a visitor doubts: the home page, the plan card and the privacy page`, async () => {
+    const get = await website()
+    const home = part(await body(get, `/de`), `main`)
+    const section = (html: string, id: string) =>
+      html.match(new RegExp(`<section[^>]* id="${id}"[\\s\\S]*?</section>`))?.[0] ?? ``
+
+    expect(hrefs(section(home, `trust`))).toContain(`/de/security`)
+    expect(hrefs(section(home, `who`))).toContain(`/de/about`)
+    expect(hrefs(section(home, `cost`))).toContain(`/de/security`)
+    expect(hrefs(section(await body(get, `/de/pricing`), `plans`))).toContain(`/de/security`)
+    expect(hrefs(part(await body(get, `/privacy`), `main`))).toContain(`/security`)
+  })
+})
+
+describe(`the contact links`, () => {
+  it(`report a security problem by email with the subject filled in, in every language`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const html = await body(get, localePath(language, `/security`))
+      const mails = hrefs(part(html, `main`)).filter((href) => href?.startsWith(`mailto:`))
+
+      expect(mails.length, language).toBeGreaterThan(0)
+      expect(new Set(mails), language).toEqual(new Set([SECURITY_MAIL]))
+    }
+  })
+
+  it(`count what a message is about, and never its address or text`, async () => {
+    const get = await website()
+    const contacts = async (path: string) =>
+      linksOf(part(await body(get, path), `main`)).filter(({ event }) => event === `contact`)
+        .map(({ href, kind }) => `${kind} ${href}`)
+
+    expect(new Set(await contacts(`/contact`))).toEqual(
+      new Set([
+        `email mailto:hi@pursekin.com`,
+        `privacy mailto:privacy@pursekin.com`,
+        `bug https://github.com/spy4x/pursekin/issues`,
+      ]),
+    )
+    expect(new Set(await contacts(`/security`))).toEqual(new Set([`security ${SECURITY_MAIL}`]))
+    expect(new Set(await contacts(`/about`))).toEqual(new Set([`email mailto:hi@pursekin.com`]))
+  })
+
+  it(`of the operator stand on the contact page, and take no room while there are none`, async () => {
+    const link = { kind: `telegram`, value: `my_shop`, label: null }
+    const withLink = part(await body(await website({ links: [link] }), `/contact`), `main`)
+    const without = part(await body(await website(), `/contact`), `main`)
+
+    expect(hrefs(withLink)).toContain(`https://t.me/my_shop`)
+    expect(withLink).toContain(`data-e2e="contact-links"`)
+    expect(without).not.toContain(`data-e2e="contact-links"`)
+  })
+})
+
+describe(`the about page`, () => {
+  it(`names the plan's prices, members and refund days from the catalog in every language`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const { monthly, yearly } = householdValues(language)
+      const earns = textOf(
+        (await body(get, localePath(language, `/about`)))
+          .match(/<section[^>]* id="earns"[\s\S]*?<\/section>/)![0],
+      )
+      const facts = [
+        monthly,
+        yearly,
+        String(HOUSEHOLD.entitlements.limits.maxMembers),
+        String(HOUSEHOLD.refundDays),
+      ].map(textOf)
+      expect(facts.filter((fact) => !earns.includes(fact)), `${language}: ${earns}`).toEqual([])
+    }
+  })
+
+  it(`takes those numbers as values of the message, so no language types them by hand`, () => {
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      const values = { monthly: `M`, yearly: `Y`, members: 77, days: 88, email: `E` }
+      expect(t.t(`AboutEarns.plan`, values), language).toContain(`77`)
+      expect(t.t(`AboutEarns.plan`, values), language).not.toMatch(/\b6\b/)
+      expect(t.t(`AboutEarns.refund`, values), language).toContain(`88`)
+      expect(t.t(`AboutEarns.refund`, values), language).not.toMatch(/\b30\b/)
+    }
+  })
+
+  it(`offers paying once only while a lifetime plan is sold`, async () => {
+    const once = siteTranslator(`en`).t(`AboutEarns.once`)
+
+    expect(textOf(await body(await website(), `/about`))).not.toContain(once)
+    expect(textOf(await body(await website({ products: PRODUCTS }), `/about`))).toContain(once)
+  })
+
+  it(`promises the notice before the cloud closes that the terms promise`, async () => {
+    const get = await website()
+    const notice = /close the cloud, I (?:will email|e-mail) you at least (\d+) days before/
+    const [, onAbout] = textOf(await body(get, `/about`)).match(notice)!
+    const [, inTerms] = textOf(await body(get, `/terms`)).match(notice)!
+
+    expect(onAbout).toBe(inTerms)
+  })
+})
+
+describe(`the demo button of the trust pages`, () => {
+  it(`says which page it was pressed on`, async () => {
+    const get = await website()
+    for (const [path, from] of [[`/about`, `about`], [`/security`, `security`]]) {
+      const demo = linksOf(part(await body(get, path), `main`))
+        .filter(({ event }) => event === `try-demo`)
+      expect(demo.map((link) => link.from), path).toEqual([from])
+    }
+  })
+})
+
+describe(`the security page`, () => {
+  it(`gives every limit a heading of its own under "What Pursekin does not have"`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const html = await body(get, localePath(language, `/security`))
+      const limits = html.match(/<section[^>]* id="limits"[\s\S]*?<\/section>/)![0]
+      expect(limits.match(/<h3/g), language).toHaveLength(8)
+    }
+  })
+
+  it(`names no address of the server beyond the country, and claims no certificate`, async () => {
+    const get = await website()
+    for (const path of TRUST_PAGES) {
+      const text = textOf(part(await body(get, path), `main`))
+      expect(text, path).not.toMatch(
+        /\b(we|our|home|house|apartment|office|city|GDPR|compliant|audited|bank-level)\b/i,
+      )
+    }
+  })
+})

@@ -82,9 +82,10 @@ export function PlanCards(
           <>
             <p>{payment}</p>
             <p>{t.t(`PricingHousehold.currency`)}</p>
-            <p class="flex gap-4">
+            <p class="flex flex-wrap gap-x-4 gap-y-6">
               <a class={NOTE_LINK} href={href(`/terms`)}>{t.t(`SiteFooter.terms`)}</a>
               <a class={NOTE_LINK} href={href(`/privacy`)}>{t.t(`SiteFooter.privacy`)}</a>
+              <a class={NOTE_LINK} href={href(`/security`)}>{t.t(`SiteFooter.security`)}</a>
             </p>
           </>
         }

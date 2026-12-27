@@ -12,6 +12,7 @@ import { PageHero } from "@spy4x/preact-ui/page-hero"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { HttpError } from "@spy4x/preact-server"
 import type { Translator } from "@spy4x/platform/universal/i18n"
+import { ArrowLink } from "../../components/arrow-link.tsx"
 import { Band } from "../../components/band.tsx"
 import { PlanCards } from "../../components/plan-cards.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
@@ -206,7 +207,7 @@ export const handler = define.handlers({
  * and the questions about the price.
  */
 export default define.page(function Pricing({ state }) {
-  const { t, language } = useSite()
+  const { t, language, href } = useSite()
   const { lifetime } = state
   const head: SitePageHead = {
     ...pricingHead(t, lifetime),
@@ -237,7 +238,16 @@ export default define.page(function Pricing({ state }) {
             items={faqItems(t, lifetime).map((item) => ({
               id: item.id,
               question: item.question,
-              answer: <p>{item.answerText}</p>,
+              answer: item.id === `faq-stop`
+                ? (
+                  <>
+                    <p>{item.answerText}</p>
+                    <ArrowLink href={`${href(`/about`)}#if-it-closes`}>
+                      {t.t(`AboutCloses.title`)}
+                    </ArrowLink>
+                  </>
+                )
+                : <p>{item.answerText}</p>,
             }))}
           />
         </div>

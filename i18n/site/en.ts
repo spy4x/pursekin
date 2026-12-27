@@ -18,7 +18,8 @@ export default {
   "SiteFooter.changelog": "Changelog",
   "SiteFooter.status": "What works today",
   "SiteFooter.company": "Company",
-  "SiteFooter.about": "About Anton",
+  "SiteFooter.about": "About Pursekin",
+  "SiteFooter.security": "Security",
   "SiteFooter.privacy": "Privacy",
   "SiteFooter.terms": "Terms",
   "FooterNewsletter.title": "Newsletter",
@@ -1302,7 +1303,6 @@ export default {
   "AlternativeFireflyActualSure.costAnswer":
     "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT. Pursekin's cloud costs $40 a year per household, tax included.",
   "HomeFaq.bankQuestion": "Does Pursekin connect to my bank?",
-  "SiteFooter.aboutHint": "(opens antonshubin.com)",
   "Catalog.title": "Catalog",
   "Catalog.intro": "Everything for sale, with prices, sizes and colours.",
   "Catalog.categories": "Categories",
@@ -1601,4 +1601,167 @@ export default {
   "AudienceSmallBusiness.alt":
     "Pursekin's transactions screen with sample spending, including a payment in another currency with both amounts.",
   "AudienceSmallBusiness.caption": "Sample data. A payment in another currency keeps both amounts.",
+  "AboutPage.title": "About Pursekin: who makes it and how it earns",
+  "AboutPage.description":
+    "Who makes Pursekin, how it earns money, and what happens to your household's data if the cloud ever closes.",
+  "AboutHero.eyebrow": "About",
+  "AboutHero.title": "Who makes Pursekin",
+  "AboutHero.lead":
+    "I'm Anton, and I make Pursekin. Before you type your savings into a stranger's app, you should know who the stranger is.",
+  "AboutSummary.company": "I run Pursekin's cloud through NeatSoft, my company in Singapore.",
+  "AboutSummary.income":
+    "It earns only from the plan people pay for. There are no ads, and your data is not sold.",
+  "AboutSummary.leave": "You can export your household at any time, and the code is public.",
+  "AboutMaker.title": "The person behind it",
+  "AboutMaker.since": "I'm Anton Shubin. I have built software since 2010.",
+  "AboutMaker.company":
+    "I run Pursekin's cloud through my company, NeatSoft PTE LTD, in Singapore. By law, NeatSoft is responsible for the data you keep in the cloud.",
+  "AboutMaker.code":
+    "All of Pursekin's code is public, so you can check how it handles your money.",
+  "AboutMaker.more": "More about me",
+  "AboutFirst.title": "The first version got its sums wrong",
+  "AboutFirst.yen":
+    "It once turned 100,000 yen into 10 million. That is a lovely way to get rich, but only on the screen.",
+  "AboutFirst.rules":
+    "I kept the rules it taught me, threw the code away and built the app again. Then I wrote down what went wrong.",
+  "AboutFirst.link": "Read about the five bugs",
+  "AboutEarns.title": "How Pursekin earns money",
+  "AboutEarns.plan":
+    "People pay for the cloud: {monthly} a month or {yearly} a year for a household of up to {members} people. That is its only income.",
+  "AboutEarns.once": "You can also pay once and use the cloud for as long as it runs.",
+  "AboutEarns.noAds": "There are no ads, and your data is not sold.",
+  "AboutEarns.refund":
+    "If you pay and Pursekin is not right for you, email <mail>{email}</mail> within {days} days of buying a plan for a full refund.",
+  "AboutEarns.self":
+    "You can also run Pursekin on your own server for free. Then you pay me nothing.",
+  "AboutEarns.pricing": "See pricing",
+  "AboutCloses.title": "What happens to your data if the cloud closes",
+  "AboutCloses.intro": "You do not have to wait for that day to have a way out:",
+  "AboutCloses.export": "The household's owner can export it to a file at any time.",
+  "AboutCloses.import": "You can import that file into Pursekin on your own server.",
+  "AboutCloses.code":
+    "The code is public under the AGPL‑3.0 licence, so you can keep using Pursekin without me.",
+  "AboutCloses.notice":
+    "If I decide to close the cloud, I will email you at least {days} days before.",
+  "AboutNext.title": "Still deciding?",
+  "AboutNext.text": "See how your data is protected, or ask me a question.",
+  "AboutNext.contact": "Contact me",
+  "SecurityPage.title": "Is Pursekin safe? How your money data is protected",
+  "SecurityPage.description":
+    "Where Pursekin keeps your data, how it is protected, who can see it, and what is still missing. It never asks for your bank login.",
+  "SecurityHero.title": "How your data is protected",
+  "SecurityHero.lead":
+    "This page says where your data is kept, who can see it and what protects it. It also says what is missing.",
+  "SecuritySummary.bank":
+    "Pursekin never asks for your bank login and never sees your card number.",
+  "SecuritySummary.where":
+    "Your data is kept on NeatSoft's own server in Vietnam, with encrypted backups every night.",
+  "SecuritySummary.limits":
+    "It is not end-to-end encrypted, and the server's disk is not encrypted yet. <limits>See all the limits</limits>",
+  "SecurityBank.title": "Your bank login stays with you",
+  "SecurityBank.files":
+    "Pursekin does not connect to your bank. You upload a file that your bank exports, or you type your entries yourself.",
+  "SecurityBank.card":
+    "You pay through Stripe and its service, Link. Your card number goes to them, and Pursekin never sees it.",
+  "SecurityWhere.title": "Where your data is kept",
+  "SecurityWhere.server":
+    "Your data is kept in Vietnam, on a server that belongs to NeatSoft, my company. It is not on a hosting company's server.",
+  "SecurityWhere.entry":
+    "Your requests first reach a server in Singapore that NeatSoft rents from Hetzner. That server passes them on to Pursekin's server. To do that, it opens the encryption for a moment and then encrypts them again.",
+  "SecurityWhere.backup":
+    "Every night, Pursekin makes an encrypted backup. Two copies are kept on NeatSoft's own machines.",
+  "SecurityWhere.privacy": "Read the privacy page",
+  "SecurityProtection.title": "What protects it",
+  "SecurityProtection.wayTitle": "On the way",
+  "SecurityProtection.wayText":
+    "The connection from your browser is encrypted (HTTPS, with TLS 1.3). The connection between the two servers is encrypted too.",
+  "SecurityProtection.passwordTitle": "Your password",
+  "SecurityProtection.passwordText":
+    "Pursekin does not store your password. It stores a salted hash, which is a scrambled form that is made slow to guess (PBKDF2, 600,000 rounds, plus a secret kept on the server). After several wrong tries, sign-in is locked for a while.",
+  "SecurityProtection.signInTitle": "Signing in",
+  "SecurityProtection.signInText":
+    "You can use a passkey, a code sent by email or a code from an authenticator app. You can also see a list of the devices where you are signed in.",
+  "SecurityProtection.filesTitle": "Files you upload",
+  "SecurityProtection.filesText":
+    "Pursekin checks each file's type, its size and its first bytes. It does not accept SVG or HTML files, because they can carry code.",
+  "SecurityProtection.codeTitle": "The code",
+  "SecurityProtection.codeText":
+    "Every change is tested. The outside code that Pursekin uses is checked for known security problems, and Pursekin's own code is scanned for passwords and keys left in by mistake.",
+  "SecurityWho.title": "Who can see your data",
+  "SecurityWho.householdTitle": "Your household",
+  "SecurityWho.householdText":
+    "Everyone you invite sees the household's accounts and transactions. Each person's role decides what they can change. The app keeps each household's data separate from the others.",
+  "SecurityWho.operatorTitle": "The people who run the cloud",
+  "SecurityWho.operatorText":
+    "To help you with a problem, an operator can open the app as you see it. An operator is someone who runs Pursekin's cloud. The view is read-only and lasts at most 30 minutes. Pursekin records when it starts and when it ends.",
+  "SecurityWho.operatorFiles":
+    "An operator can also open files you uploaded. Opening one in the admin panel is recorded. The small previews there are not, and neither is a file opened inside the read-only view.",
+  "SecurityWho.aiTitle": "AI",
+  "SecurityWho.aiText": "Reading statements with AI is off until you turn it on.",
+  "SecurityWho.companies": "See which companies handle your data",
+  "SecurityLimits.title": "What Pursekin does not have",
+  "SecurityLimits.intro": "Better to read it here than to find out later.",
+  "SecurityLimits.endToEndTitle": "No end-to-end encryption",
+  "SecurityLimits.endToEndText":
+    "The server has to read your data to add up your totals. So the people who run the server could read it too.",
+  "SecurityLimits.diskTitle": "No encryption on the server's disk yet",
+  "SecurityLimits.diskText":
+    "Someone who stole the disk could read what is on it. The backups are encrypted.",
+  "SecurityLimits.placeTitle": "No backup in a second location",
+  "SecurityLimits.placeText":
+    "Both copies are in the same place, so one disaster there could destroy both.",
+  "SecurityLimits.deletedTitle": "No exact date for deleted data in backups",
+  "SecurityLimits.deletedText":
+    "Data you delete stays in older backups for some time. I cannot give you an exact number of days yet.",
+  "SecurityLimits.virusTitle": "No virus scan",
+  "SecurityLimits.virusText": "Pursekin checks uploaded files, but does not scan them for viruses.",
+  "SecurityLimits.auditTitle": "No outside audit",
+  "SecurityLimits.auditText":
+    "No independent company has checked Pursekin's security, and it has no SOC 2 report.",
+  "SecurityLimits.uptimeTitle": "No uptime promise",
+  "SecurityLimits.uptimeText": "The cloud can be unavailable at times.",
+  "SecurityLimits.rewardTitle": "No paid rewards for security reports",
+  "SecurityLimits.rewardText": "You get my thanks, which no shop accepts.",
+  "SecurityLimits.self":
+    "If one of these matters too much to you, you can run Pursekin on your own server. Then you choose the disk, the backups and who has access.",
+  "SecurityReport.title": "Found a security problem?",
+  "SecurityReport.mail":
+    "Email <mail>{email}</mail> and start the subject with “Security”. Please do not open a GitHub issue for it, because everyone can read those.",
+  "SecurityReport.tell": "Tell me:",
+  "SecurityReport.what": "what you found and where",
+  "SecurityReport.steps": "the steps to see it again",
+  "SecurityReport.harm": "what someone could do with it",
+  "SecurityReport.own":
+    "Please test only with your own household or your own server, never with other people's data.",
+  "SecurityReport.button": "Report a security problem",
+  "ContactPage.title": "Contact Pursekin: questions, refunds and bugs",
+  "ContactPage.description":
+    "Email Anton, who makes Pursekin, with a question or a refund request. Also here: where to send privacy requests, bugs and security problems.",
+  "ContactHero.title": "Write to a person",
+  "ContactHero.lead": "I'm Anton, and I make Pursekin. Write to me at {email}, and I answer.",
+  "ContactHero.button": "Email {email}",
+  "ContactPlaces.title": "Where to write",
+  "ContactPlaces.anyTitle": "Questions, refunds and anything else",
+  "ContactPlaces.anyText": "Not sure where your message belongs? It belongs here.",
+  "ContactPlaces.dataTitle": "Your data",
+  "ContactPlaces.dataText":
+    "Ask for a copy of your data, or ask for it to be deleted. Please write from the email address of your account.",
+  "ContactPlaces.bugTitle": "Bugs and ideas",
+  "ContactPlaces.bugText":
+    "Open an issue on GitHub. Everyone can read it, so leave out your name, your balances and anything else private. No GitHub account? Send an email to {email}.",
+  "ContactPlaces.bugLink": "Report a bug or suggest an idea",
+  "ContactPlaces.securityTitle": "Security problems",
+  "ContactPlaces.securityText":
+    "Please send these by email, so that nobody can misuse the problem before it is fixed.",
+  "ContactPlaces.securityLink": "How to report a security problem",
+  "ContactHelp.title": "If something does not work",
+  "ContactHelp.did": "what you did",
+  "ContactHelp.expected": "what you expected",
+  "ContactHelp.happened": "what happened instead",
+  "ContactHelp.device": "which device and browser you use",
+  "ContactHelp.privacy":
+    "A screenshot helps. Hide your balances first. Please never send your password or a bank statement.",
+  "ContactCompany.title": "The company",
+  "ContactCompany.text":
+    "Pursekin's cloud is run by NeatSoft PTE LTD, a company in Singapore. The server that keeps your data is in Vietnam.",
 } satisfies Catalog
