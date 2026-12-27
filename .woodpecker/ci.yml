@@ -186,6 +186,8 @@ steps:
     # only after every first-stage step ends, `secrets` included.
     # This container starts with an empty Deno cache. The modules `deno task check` needs are
     # downloaded first and retried twice, so one dropped download does not fail the run.
+    # Four test workers, as in `integration`: a worker per core on a 12-core host used 7.9 GB next to
+    # the type check, and the kernel killed the tests at this container's 8 GB limit. Four use 5.3 GB.
     depends_on:
       - name: install
         optional: true
@@ -195,7 +197,7 @@ steps:
           if [ "$${CI_PIPELINE_EVENT}" != pull_request_metadata ] ||
              ! deno run --allow-env --allow-net infra/scripts/ci-check.ts; then
             timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration || { sleep 10; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; } || { sleep 30; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; }
-            deno task check
+            DENO_JOBS=4 deno task check
           fi
 
   secrets:
