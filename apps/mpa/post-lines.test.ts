@@ -26,12 +26,13 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 
 const YNAB = `does-ynab-support-multiple-currencies`
 const SELF_HOSTED = `best-self-hosted-budget-apps`
+const FINANZGURU = `finanzguru-alternative-open-source`
 
-/** Reads the post line of a page while the blog's API lists `slugs` as live English posts. */
-async function siteWith(slugs: string[]) {
+/** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
+async function siteWith(slugs: string[], language = `en`) {
   const posts = slugs.map((slug) => ({
     slug,
-    language: `en`,
+    language,
     title: slug,
     description: slug,
     topic: null,
@@ -67,11 +68,13 @@ async function siteWith(slugs: string[]) {
   }
 }
 
+type EnglishPath = Exclude<keyof typeof POST_LINES, `/de/${string}`>
+
 describe(`the lines that send a reader to a blog post`, () => {
   it(`link the post from each page where a reader would want it`, async () => {
     const lines = await siteWith([YNAB, SELF_HOSTED])
 
-    const expected: Record<keyof typeof POST_LINES, { text: string; slug: string }> = {
+    const expected: Record<EnglishPath, { text: string; slug: string }> = {
       "/alternatives": {
         text: `Want to host it yourself? Read about the best self-hosted budget apps.`,
         slug: SELF_HOSTED,
@@ -110,11 +113,29 @@ describe(`the lines that send a reader to a blog post`, () => {
     }
   })
 
-  it(`are absent on a German page, because the posts are in English`, async () => {
+  it(`link a German post from the German pages only`, async () => {
+    const lines = await siteWith([FINANZGURU], `de`)
+    const href = `/de/blog/${FINANZGURU}`
+
+    expect(await lines(`/de/alternatives`)).toEqual([{
+      text: `Du kommst von einer deutschen App? ` +
+        `Lies den Vergleich: Finanzguru-Alternativen mit Open Source.`,
+      href,
+    }])
+    expect(await lines(`/de/for/couples`)).toEqual([{
+      text: `Ihr nutzt heute Finanzguru? Hier stehen die Finanzguru-Alternativen im Vergleich.`,
+      href,
+    }])
+    expect(await lines(`/alternatives`)).toEqual([])
+    expect(await lines(`/for/couples`)).toEqual([])
+  })
+
+  it(`are absent on a German page while only the English posts are live`, async () => {
     const lines = await siteWith([YNAB, SELF_HOSTED])
 
     for (const path of Object.keys(POST_LINES)) {
-      expect({ path, lines: await lines(`/de${path}`) }).toEqual({ path, lines: [] })
+      const german = path.startsWith(`/de/`) ? path : `/de${path}`
+      expect({ german, lines: await lines(german) }).toEqual({ german, lines: [] })
     }
   })
 

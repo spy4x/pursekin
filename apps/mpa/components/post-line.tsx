@@ -1,5 +1,6 @@
 import type { JSX } from "preact"
 import { postAddress } from "../blog.ts"
+import { localePath } from "../languages.ts"
 import { useSite } from "../use-site.tsx"
 
 /** One sentence that sends a reader of a page to a blog post: `link` is the linked part. */
@@ -10,8 +11,8 @@ interface PostLine {
 }
 
 /**
- * The page paths that name a blog post, and how. The words are English and not in the `site`
- * catalog, because the posts exist in English only.
+ * The page addresses that name a blog post, and how. A German page has its own line under its `/de`
+ * address. The words are not in the `site` catalog, because each post exists in one language only.
  */
 export const POST_LINES = {
   "/alternatives": {
@@ -49,18 +50,28 @@ export const POST_LINES = {
     before: `From the blog:`,
     link: `budgeting in two currencies with YNAB`,
   },
+  "/de/alternatives": {
+    slug: `finanzguru-alternative-open-source`,
+    before: `Du kommst von einer deutschen App? Lies den Vergleich:`,
+    link: `Finanzguru-Alternativen mit Open Source`,
+  },
+  "/de/for/couples": {
+    slug: `finanzguru-alternative-open-source`,
+    before: `Ihr nutzt heute Finanzguru? Hier stehen die`,
+    link: `Finanzguru-Alternativen im Vergleich`,
+  },
 } as const satisfies Readonly<Record<string, PostLine>>
 
 /**
  * The line of the page at `path` ({@link POST_LINES}), or nothing: for a page without one, and
- * unless `live` (`State.livePosts`) holds the post in the page's own language. So a German page,
- * and a website whose blog lacks the post, never link to it.
+ * unless `live` (`State.livePosts`) holds the post in the page's own language. So a page never links
+ * to a post in another language, nor to one the website's blog lacks.
  */
 export function PostLine(
   { path, live }: { path: string; live: ReadonlySet<string> | undefined },
 ): JSX.Element | null {
   const { language } = useSite()
-  const line = (POST_LINES as Readonly<Record<string, PostLine>>)[path]
+  const line = (POST_LINES as Readonly<Record<string, PostLine>>)[localePath(language, path)]
   if (!line) return null
   const address = postAddress({ language, slug: line.slug })
   if (!live?.has(address)) return null
