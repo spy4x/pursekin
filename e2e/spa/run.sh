@@ -165,12 +165,15 @@ if [ "$SPA_SERVER" = container ]; then
   # Podman keeps every step of a build, the SPA's build stage included, as an untagged image that
   # the cleanup above cannot name. Switched off, nothing untagged stays behind. Docker with
   # BuildKit keeps no such images and does not know the option.
-  LAYERS=()
-  if "$CONTAINER" build --help 2>/dev/null | grep -q -- --layers; then LAYERS=(--layers=false); fi
-  "$CONTAINER" build --quiet "${LAYERS[@]}" --build-arg "DENO_VERSION=$DENO_VERSION" \
+  # On the host network Podman needs no pasta helper, which SELinux can keep alive after a build.
+  BUILD_OPTIONS=(--network=host)
+  if "$CONTAINER" build --help 2>/dev/null | grep -q -- --layers; then
+    BUILD_OPTIONS+=(--layers=false)
+  fi
+  "$CONTAINER" build --quiet "${BUILD_OPTIONS[@]}" --build-arg "DENO_VERSION=$DENO_VERSION" \
     --tag "$BASE_IMAGE" --file Dockerfile.base . >"$SCRATCH/base-image.log" 2>&1 ||
     { echo "the base image did not build"; tail -n 40 "$SCRATCH/base-image.log"; exit 1; }
-  "$CONTAINER" build --quiet "${LAYERS[@]}" --build-arg "BASE_IMAGE=$BASE_IMAGE" \
+  "$CONTAINER" build --quiet "${BUILD_OPTIONS[@]}" --build-arg "BASE_IMAGE=$BASE_IMAGE" \
     --tag "$SPA_IMAGE" --file apps/spa/dockerfile.prod . >"$SCRATCH/spa-image.log" 2>&1 ||
     { echo "the SPA image did not build"; tail -n 40 "$SCRATCH/spa-image.log"; exit 1; }
   "$CONTAINER" run --detach --name "$SPA_CONTAINER" --publish "127.0.0.1:$SITE_PORT:8080" \
