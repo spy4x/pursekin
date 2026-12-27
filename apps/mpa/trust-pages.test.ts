@@ -23,6 +23,23 @@ const SITE = `https://www.example.com`
 const TRUST_PAGES = [`/about`, `/security`, `/contact`]
 const SECURITY_MAIL = `mailto:hi@pursekin.com?subject=Security`
 
+/** Vietnam's large cities as the site's languages write them. */
+const CITY =
+  /H[aà] ?N[oộó][iï]|H[oồô][ -]Ch[ií][ -]Minh|S[aà][iï][ -]?g[oò]n|(Da|Đà) ?N[aẵ]ng|Хано[йяею]|Хошимин|Сайгон|Дананг|هانوي|هو تشي منه|سايغون|دا نانغ|ハノイ|ホーチミン|サイゴン|ダナン|河内|胡志明|西贡|岘港/iu
+
+/** Where a person lives, in the words of each language. */
+const HOME: Record<(typeof SITE_LANGUAGES)[number], RegExp> = {
+  en: /\b(home|house|flat|apartment)\b/i,
+  ru: /(?<!\p{L})(дом|дома|доме|домой|квартир\p{L}*)(?!\p{L})/iu,
+  es: /(?<!\p{L})(casa|piso|apartamento|departamento|vivienda)(?!\p{L})/iu,
+  de: /(?<!\p{L})(zu ?hause|haus|hause|wohnung|apartment)(?!\p{L})/iu,
+  "pt-BR": /(?<!\p{L})(casa|apartamento|residência)(?!\p{L})/iu,
+  ar: /منزل|شقة|شقتي|(?<!\p{L})(ال|ب)?بيتي?(?!\p{L})/u,
+  fr: /(?<!\p{L})(maison|chez moi|appartement|domicile|logement)(?!\p{L})/iu,
+  ja: /自宅|我が家|家に|家で|アパート|マンション/u,
+  "zh-CN": /家里|家中|在家|我家|公寓|住宅|住所/u,
+}
+
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
 /** The website as it serves these pages, with the operator's contact `links`. */
@@ -312,12 +329,23 @@ describe(`the security page`, () => {
     }
   })
 
-  it(`names no address of the server beyond the country, and claims no certificate`, async () => {
+  it(`names no place of the server beyond the country, in every language`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      for (const path of TRUST_PAGES) {
+        const text = textOf(part(await body(get, localePath(language, path)), `main`))
+        expect(text, `${language} ${path}`).not.toMatch(CITY)
+        expect(text, `${language} ${path}`).not.toMatch(HOME[language])
+      }
+    }
+  })
+
+  it(`claims no team and no certificate in English`, async () => {
     const get = await website()
     for (const path of TRUST_PAGES) {
       const text = textOf(part(await body(get, path), `main`))
       expect(text, path).not.toMatch(
-        /\b(we|our|home|house|apartment|office|city|GDPR|compliant|audited|bank-level)\b/i,
+        /\b(we|our|office|city|GDPR|compliant|audited|bank-level)\b/i,
       )
     }
   })
