@@ -11,15 +11,16 @@ import { Router } from "wouter-preact"
 import type { User } from "@domain/identity"
 import { GroupRole } from "@domain/groups"
 import { NOTE_WIDGET_IDS } from "@domain/notes"
-import { OVERVIEW_WIDGETS, overviewWidgets } from "@ui/overview-widgets.ts"
+import { OVERVIEW_WIDGETS, overviewWidgets } from "@ui/overview/overview-widgets.ts"
 import {
+  ACCOUNT_PATHS,
   homePath,
   isProfileSection,
   NOTE_PATHS,
   OVERVIEW_PATHS,
   readNext,
   TAG_PATHS,
-} from "@ui/progressive.tsx"
+} from "@ui/shell/progressive.tsx"
 import { configureModules, notesOn, offlineNotes, offlineTags } from "./modules.ts"
 import { loadRuntimeConfig } from "./runtime-config.ts"
 import { AppShell } from "./views/AppShell.tsx"
@@ -32,10 +33,10 @@ import { newNoteStore } from "./state/new-note.ts"
 import type { NotesDependencies } from "./state/notes.ts"
 import type { TagsDependencies } from "./state/tags.ts"
 import { createOnboardingStore } from "./state/onboarding.ts"
-import { onboardingSteps, tourSteps } from "@ui/onboarding-card.tsx"
-import { ENGLISH } from "@ui/i18n-testing.ts"
-import { paletteCommands, quickCreateRows } from "@ui/palette-commands.ts"
-import { GroupBillingPanel } from "@ui/billing-screen.tsx"
+import { onboardingSteps, tourSteps } from "@ui/overview/onboarding-card.tsx"
+import { ENGLISH } from "@ui/shell/i18n-testing.ts"
+import { paletteCommands, quickCreateRows } from "@ui/shell/palette-commands.ts"
+import { GroupBillingPanel } from "@ui/billing/billing-screen.tsx"
 import {
   BillingPeriod,
   BillingStatus,
@@ -45,6 +46,10 @@ import {
   PRO_PLAN_ID,
 } from "@domain/billing"
 import { OverviewView } from "./views/OverviewView.tsx"
+import { AccountKind } from "@domain/accounts"
+import { importKindView } from "@ui/imports/import-kinds.ts"
+import { type AccountItem, accountsStore } from "./state/accounts.ts"
+import { AccountEditorView } from "./views/AccountEditorView.tsx"
 
 /** An address of the notes example: the notes, or a group's old notes links. */
 const NOTES_ADDRESS = /^\/notes(\/|$)|^\/groups\/[^/]+\/notes/
@@ -112,7 +117,7 @@ describe("the SPA with the notes off", () => {
   it("routes no notes or group notes address but every tags address, and every address with the notes on", () => {
     const tags = SPA_ROUTE_PATHS.filter((path) => TAGS_ADDRESS.test(path))
 
-    expect(spaRoutePaths(true)).toEqual(SPA_ROUTE_PATHS)
+    expect(spaRoutePaths(true, true)).toEqual(SPA_ROUTE_PATHS)
     expect(SPA_ROUTE_PATHS.filter((path) => NOTES_ADDRESS.test(path)).length).toBe(5)
     expect(spaRoutePaths(false).filter((path) => NOTES_ADDRESS.test(path))).toEqual([])
     expect(tags).toEqual([`/tags`, `/tags/new`, `/tags/:tagId`])
@@ -173,7 +178,7 @@ describe("the SPA with the notes off", () => {
     ])
   })
 
-  it("offers the API token page, profile section and palette command, as with the notes on", () => {
+  it("offers the token page and commands, but no app to connect: the MCP server has no tools", () => {
     const settings = (notes?: boolean) =>
       paletteCommands({
         t: ENGLISH,
@@ -188,17 +193,29 @@ describe("the SPA with the notes off", () => {
         benchmark: false,
         canInstall: false,
         notes,
-      }, () => {}).map((option) => option.id).filter((id) => id.includes(`api-tokens`))
+      }, () => {}).map((option) => option.id).filter((id) => /api-tokens|connect-app/.test(id))
     const offers = (notes: boolean) => ({
-      route: spaRoutePaths(notes).includes(`/tokens/new`),
+      routes: spaRoutePaths(notes).filter((path) => /^\/(tokens|apps)\/new$/.test(path)),
       signIn: isMembersOnlyPath(`/tokens/new`, notes),
       section: isProfileSection(`api-tokens`),
-      palette: settings(notes ? undefined : false).length > 0,
+      connect: settings(notes ? undefined : false).some((id) => id.endsWith(`connect-app`)),
+      palette: settings(notes ? undefined : false).length,
     })
 
     // The token API stays on with the notes off: a product serves its own routes there.
-    expect(offers(true)).toEqual({ route: true, signIn: true, section: true, palette: true })
-    expect(offers(false)).toEqual(offers(true))
+    const tokens = { signIn: true, section: true }
+    expect(offers(true)).toEqual({
+      ...tokens,
+      routes: [`/tokens/new`, `/apps/new`],
+      connect: true,
+      palette: 2,
+    })
+    expect(offers(false)).toEqual({
+      ...tokens,
+      routes: [`/tokens/new`],
+      connect: false,
+      palette: 1,
+    })
   })
 
   it("lands every signed-in person on the overview, never the notes", () => {
@@ -232,6 +249,7 @@ describe("the SPA with the notes off", () => {
       openShortcuts: () => {},
       openNewNote: () => {},
       openNewTransaction: null,
+      openFeedback: () => {},
     }
     const keys = (notes?: boolean) =>
       spaShortcutRows({ ...ports, activityGroupId: `g`, notes }).map((row) => row.keys)
@@ -397,6 +415,8 @@ describe("the billing screen with the notes off", () => {
       seatPrice: null,
       period: null,
       gift: null,
+      referralCode: null,
+      notesUsed: null,
     }
     const pro: GroupBilling = {
       ...free,
@@ -417,7 +437,7 @@ describe("the billing screen with the notes off", () => {
           billing={billing}
           memberCount={2}
           ownerName="Ada"
-          trial={{ enabled: true, used: false, groupId: null, days: 14 }}
+          trial={{ enabled: true, used: false, groupId: null, groupName: null, days: 14 }}
           now={new Date(`2026-10-21T12:00:00Z`)}
         />,
       ).replace(/<[^>]*>/g, ` `)
@@ -431,5 +451,43 @@ describe("the billing screen with the notes off", () => {
       expect(text(billing)).toContain(`Home`)
       expect(text(billing)).not.toMatch(names)
     }
+  })
+})
+
+describe("the account editor with the notes off", () => {
+  afterEach(() => {
+    accountsStore.reset()
+    selectionStore.groupId.value = null
+  })
+
+  it("links its statement import to a routed page, for a kind the app still takes", () => {
+    configureModules({ notes: false })
+    groupsStore.groups.value = [
+      { id: `g`, name: `Home`, role: GroupRole.OWNER } as typeof groupsStore.groups.value[number],
+    ]
+    selectionStore.groupId.value = `g`
+    accountsStore.groupId.value = `g`
+    accountsStore.accounts.value = [{
+      id: `a`,
+      name: `Cash`,
+      kind: AccountKind.BANK,
+      currency: `EUR`,
+      startingBalance: 0,
+      balance: 0,
+      archivedAt: null,
+    } as AccountItem]
+
+    const html = renderToString(
+      <Router ssrPath={ACCOUNT_PATHS.account(`a`)}>
+        <AccountEditorView accountId="a" />
+      </Router>,
+    )
+
+    const link = html.match(/<a [^>]*data-e2e="account-editor-import"[^>]*>/)?.[0] ?? ``
+    const href = link.match(/href="([^"]*)"/)?.[1].replaceAll(`&amp;`, `&`)
+    expect(href).toBeDefined()
+    const url = new URL(href!, `http://app.localhost`)
+    expect(spaRoutePaths(false) as string[]).toContain(url.pathname)
+    expect(importKindView(url.searchParams.get(`kind`), { notes: false })).not.toBe(null)
   })
 })

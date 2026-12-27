@@ -28,7 +28,7 @@ Play's limits: the name 30 characters, the short description 80, the full descri
 block below states its count, measured with `[...text].length` in Deno (code points, as Play
 counts). Each language lists the language itself first among the nine. The texts claim only what
 the Android app does today: sign-in with a password or an email code (not Google, GitHub or a
-passkey), no push notifications, sign-up by invitation (`SIGN_UP=invite`).
+passkey), no push notifications.
 
 ### en-US
 
@@ -44,7 +44,7 @@ Short description (78):
 Your household's money in any mix of currencies, shared live with your family.
 ```
 
-Full description (1993):
+Full description (1959):
 
 ```text
 Pursekin is a finance tracker for a person or a family whose money lives in more than one currency. Every account keeps its own currency, and you see one honest total.
@@ -67,7 +67,7 @@ Pursekin shows no ads and sells no data. Your household's accounts and transacti
 Open source
 Pursekin is free and open source under AGPL-3.0. This app connects to Pursekin's cloud at app.pursekin.com; you can also run Pursekin on your own server and use it in a browser.
 
-Sign-up is by invitation for now. In the app you sign in with your email and password, or with a code sent to your email.
+In the app you sign in with your email and password, or with a code sent to your email.
 ```
 
 ### ru-RU
@@ -84,7 +84,7 @@ Short description (68):
 Семейный бюджет в разных валютах: все видят одни и те же цифры сразу
 ```
 
-Full description (1980):
+Full description (1940):
 
 ```text
 Pursekin — учёт личных финансов для человека или семьи, у которых деньги лежат в разных валютах. Каждый счёт ведётся в своей валюте, а итог вы видите один.
@@ -107,7 +107,7 @@ Pursekin — учёт личных финансов для человека ил
 Открытый код
 Pursekin бесплатен и открыт под лицензией AGPL-3.0. Это приложение работает с облаком Pursekin на app.pursekin.com; Pursekin можно также запустить на своём сервере и пользоваться им в браузере.
 
-Регистрация пока только по приглашению. В приложении вы входите по email и паролю или по коду, который придёт на почту.
+В приложении вы входите по email и паролю или по коду, который придёт на почту.
 ```
 
 ### es-ES
@@ -124,7 +124,7 @@ Short description (77):
 El dinero de tu hogar en varias monedas, compartido al momento con tu familia
 ```
 
-Full description (2074):
+Full description (2028):
 
 ```text
 Pursekin es una app de finanzas personales para una persona o una familia cuyo dinero está en más de una moneda. Cada cuenta lleva su propia moneda y tú ves un único total.
@@ -147,7 +147,7 @@ Pursekin no muestra anuncios ni vende datos. Las cuentas y movimientos de tu hog
 Código abierto
 Pursekin es gratuito y de código abierto, con licencia AGPL-3.0. Esta app se conecta a la nube de Pursekin en app.pursekin.com; también puedes instalar Pursekin en tu propio servidor y usarlo en el navegador.
 
-Por ahora el registro es solo por invitación. En la app entras con tu correo y contraseña, o con un código que te llega por correo.
+En la app entras con tu correo y contraseña, o con un código que te llega por correo.
 ```
 
 ### de-DE
@@ -164,7 +164,7 @@ Short description (77):
 Das Geld deines Haushalts in mehreren Währungen, live mit der Familie geteilt
 ```
 
-Full description (2294):
+Full description (2243):
 
 ```text
 Pursekin ist ein Haushaltsbuch für eine Person oder eine Familie, deren Geld in mehr als einer Währung liegt. Jedes Konto bleibt in seiner eigenen Währung, und du siehst eine ehrliche Summe.
@@ -187,7 +187,7 @@ Pursekin zeigt keine Werbung und verkauft keine Daten. Die Konten und Buchungen 
 Open Source
 Pursekin ist kostenlos und Open Source unter AGPL-3.0. Diese App verbindet sich mit Pursekins Cloud unter app.pursekin.com; du kannst Pursekin auch auf deinem eigenen Server betreiben und im Browser nutzen.
 
-Die Registrierung läuft vorerst nur auf Einladung. In der App meldest du dich mit E-Mail und Passwort an oder mit einem Code, den du per E-Mail bekommst.
+In der App meldest du dich mit E-Mail und Passwort an oder mit einem Code, den du per E-Mail bekommst.
 ```
 
 ### pt-BR
@@ -204,7 +204,7 @@ Short description (71):
 O dinheiro da família em várias moedas, compartilhado na hora com todos
 ```
 
-Full description (2088):
+Full description (2045):
 
 ```text
 O Pursekin é um app de controle financeiro para uma pessoa ou uma família com dinheiro em mais de uma moeda. Cada conta fica na própria moeda, e você vê um único total.
@@ -227,7 +227,7 @@ O Pursekin não mostra anúncios e não vende dados. As contas e os lançamentos
 Código aberto
 O Pursekin é gratuito e de código aberto, sob a licença AGPL-3.0. Este app se conecta à nuvem do Pursekin em app.pursekin.com; você também pode rodar o Pursekin no seu próprio servidor e usá-lo no navegador.
 
-Por enquanto, o cadastro é só por convite. No app, você entra com e-mail e senha, ou com um código enviado para o seu e-mail.
+No app, você entra com e-mail e senha, ou com um código enviado para o seu e-mail.
 ```
 
 ### ar
@@ -244,7 +244,7 @@ Short description (55):
 أموال أسرتك بعدة عملات، مشتركة مع العائلة وتتحدّث فورًا
 ```
 
-Full description (1717):
+Full description (1689):
 
 ```text
 Pursekin تطبيق لإدارة الأموال الشخصية لفرد أو أسرة تتوزع أموالها على أكثر من عملة. يحتفظ كل حساب بعملته، وترى أنت مجموعًا واحدًا.
@@ -267,7 +267,7 @@ Pursekin تطبيق لإدارة الأموال الشخصية لفرد أو أ�
 مفتوح المصدر
 Pursekin مجاني ومفتوح المصدر بترخيص AGPL-3.0. يتصل هذا التطبيق بسحابة Pursekin على app.pursekin.com، ويمكنك أيضًا تشغيل Pursekin على خادمك الخاص واستخدامه في المتصفح.
 
-التسجيل حاليًا بالدعوة فقط. تسجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور، أو برمز يصلك على بريدك.
+تسجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور، أو برمز يصلك على بريدك.
 ```
 
 ### fr-FR
@@ -284,7 +284,7 @@ Short description (75):
 L’argent du foyer dans plusieurs devises, partagé en direct avec la famille
 ```
 
-Full description (2261):
+Full description (2196):
 
 ```text
 Pursekin est une app de finances personnelles pour une personne ou une famille dont l’argent est dans plusieurs devises. Chaque compte garde sa devise, et vous voyez un seul total.
@@ -307,7 +307,7 @@ Pursekin n’affiche aucune publicité et ne vend aucune donnée. Les comptes et
 Open source
 Pursekin est gratuit et open source, sous licence AGPL-3.0. Cette app se connecte au cloud de Pursekin sur app.pursekin.com ; vous pouvez aussi installer Pursekin sur votre propre serveur et l’utiliser dans un navigateur.
 
-Pour l’instant, l’inscription se fait uniquement sur invitation. Dans l’app, vous vous connectez avec votre e-mail et votre mot de passe, ou avec un code reçu par e-mail.
+Dans l’app, vous vous connectez avec votre e-mail et votre mot de passe, ou avec un code reçu par e-mail.
 ```
 
 ### ja-JP
@@ -324,7 +324,7 @@ Short description (31):
 複数の通貨で動くお金を一つの家計簿に。家族とリアルタイムで共有
 ```
 
-Full description (1009):
+Full description (995):
 
 ```text
 Pursekin は、お金が複数の通貨にまたがる個人や家族のための家計簿アプリです。口座はそれぞれの通貨のまま、合計は一つにまとめて表示します。
@@ -347,7 +347,7 @@ Pursekin には広告がなく、データを販売することもありませ�
 オープンソース
 Pursekin は無料のオープンソースソフトウェアです（AGPL-3.0）。このアプリは app.pursekin.com の Pursekin クラウドに接続します。自分のサーバーで Pursekin を動かし、ブラウザで使うこともできます。
 
-現在、新規登録は招待制です。アプリではメールアドレスとパスワード、またはメールに届くコードでサインインします。
+アプリではメールアドレスとパスワード、またはメールに届くコードでサインインします。
 ```
 
 ### zh-CN
@@ -364,7 +364,7 @@ Short description (19):
 多币种家庭记账，全家共享，改动实时同步
 ```
 
-Full description (752):
+Full description (743):
 
 ```text
 Pursekin 是一款记账应用，适合资金分布在多种货币中的个人或家庭。每个账户保留自己的币种，你看到的是一个统一的总额。
@@ -387,7 +387,7 @@ Pursekin 没有广告，也不出售数据。家庭的账户和交易只供家�
 开源
 Pursekin 免费且开源，采用 AGPL-3.0 许可证。此应用连接 app.pursekin.com 上的 Pursekin 云服务；你也可以在自己的服务器上运行 Pursekin，并在浏览器中使用。
 
-目前仅限受邀注册。在应用中，你可以用邮箱和密码登录，或使用发送到邮箱的验证码登录。
+在应用中，你可以用邮箱和密码登录，或使用发送到邮箱的验证码登录。
 ```
 
 ## Graphics
@@ -428,8 +428,8 @@ The screenshots come from the screenshot script, against the development stack
 ([apps/mpa/screenshots/README.md](../../apps/mpa/screenshots/README.md)): start it with
 `deno task proxy:start` and `deno task dev` from the repository root, then run
 `deno task screenshots --play` from `apps/mpa`. It photographs each screen on a 432×768 phone at
-device scale 2.5, with dates as dd/mm/yyyy, and writes `phone-<n>-<screen>.png` here. Look at every picture before you commit
-it.
+device scale 2.5, with dates as dd/mm/yyyy and the Android app's user agent, so no Billing tab or
+price shows, and writes `phone-<n>-<screen>.png` here. Look at every picture before you commit it.
 
 ## App content
 
@@ -439,7 +439,7 @@ it.
 
 ### App access
 
-All or some functionality is restricted: everything needs an account, and sign-up is by invitation.
+All or some functionality is restricted: everything needs an account.
 Before submitting, the owner creates an account for Play's reviewers on app.pursekin.com and puts its
 email and password in Play Console, "App access", with this note:
 
@@ -466,7 +466,7 @@ Fill in the IARC questionnaire with these answers:
 | Gambling, simulated gambling                                    | No     | None.                                                                                          |
 | Users can interact or exchange content                          | Yes    | Members of one household see each other's entries and memos. Only people invited into that household see them; there is no public profile, chat or feed. |
 | Shares the user's location with other users                     | No     | The app reads no location.                                                                     |
-| Allows purchases of digital goods                               | Yes    | The household's subscription is sold in the app's Billing tab (see "Before the first upload"). |
+| Allows purchases of digital goods                               | No     | The app sells nothing: it shows no price, plan or Billing tab (see "Before the first upload"). |
 | Unrestricted internet access (a browser)                        | No     | The app opens only app.pursekin.com; any other address opens in the phone's browser (docs/android.md, "Known gaps"). |
 
 ### Target audience and content

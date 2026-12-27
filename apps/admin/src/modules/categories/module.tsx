@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconTag } from "@spy4x/preact-icons"
-import { ADMIN_CATEGORIES_PATH, AdminCategoriesScreen } from "@ui/admin-categories-screen.tsx"
+import { ADMIN_CATEGORIES_PATH, AdminCategoriesScreen } from "@ui/admin/categories-screen.tsx"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { type CategoriesModuleState, createCategoriesState } from "./state.ts"
 

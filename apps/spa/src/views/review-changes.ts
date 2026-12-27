@@ -1,4 +1,4 @@
-import { homePath, TAG_PATHS } from "@ui/progressive.tsx"
+import { homePath, TAG_PATHS } from "@ui/shell/progressive.tsx"
 import { notesOn, reviewConflicts } from "../modules.ts"
 import { selectionStore } from "../state/selection.ts"
 
@@ -10,7 +10,7 @@ export interface ReviewPorts {
   notesOn: () => boolean
 }
 
-const appPorts: ReviewPorts = {
+export const appPorts: ReviewPorts = {
   review: reviewConflicts,
   select: (groupId) => selectionStore.select(groupId),
   notesOn,

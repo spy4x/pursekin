@@ -1,5 +1,5 @@
 import { type Type, type } from "arktype"
-import { canMutateNotes, canRead, type GroupRole } from "@domain/groups"
+import { canRead, canWrite, type GroupRole } from "@domain/groups"
 import { accountCurrencyCode } from "@domain/money"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
@@ -210,7 +210,7 @@ export function assertCanReadTransactions(role: GroupRole | null): void {
 /** Throws unless `role` may add, change, delete or restore entries (R16). */
 export function assertCanWriteTransactions(role: GroupRole | null): void {
   assertCanReadTransactions(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new TransactionError("ROLE_INSUFFICIENT", "Only an editor can change entries")
   }
 }

@@ -3,6 +3,7 @@
 import type { JSX } from "preact"
 import type { Language } from "@domain/identity"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
+import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { useFormat } from "@spy4x/preact-ui/format"
@@ -57,7 +58,11 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(ctx.state.webAppOrigin, page, language),
         }}
       >
-        <AudienceBody page={page} demo={demoHref(ctx.state)} />
+        <AudienceBody
+          page={page}
+          demo={demoHref(ctx.state)}
+          signUp={`${ctx.state.spaOrigin}/sign-up`}
+        />
       </SiteFrame>,
     )
   },
@@ -123,10 +128,12 @@ function Block({ block }: { block: AudienceBlock }): JSX.Element {
 
 /**
  * The page in its fixed order: trail, heading, answer, the demo, the date, the screenshot, then How
- * it works, the page's own block, What Pursekin does not do, Questions and the demo again. From
- * 1280 px "On this page" stands beside the body, as on a feature page.
+ * it works, the page's own block, What Pursekin does not do, Questions, then account creation and
+ * the demo. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
-function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX.Element {
+function AudienceBody(
+  { page, demo, signUp }: { page: AudiencePage; demo: string; signUp: string },
+): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
   const sections = [
@@ -190,8 +197,23 @@ function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX
               }))}
             />
           </Section>
-          <div>
-            <DemoButton demo={demo} from={`for-${page.slug}`} e2e="audience-demo-end" />
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <Button
+              href={signUp}
+              size="lg"
+              class="w-full sm:w-auto"
+              data-e2e="audience-sign-up-end"
+              data-umami-event="signup"
+              data-umami-event-from={`for-${page.slug}`}
+            >
+              {t.t(`PricingHousehold.action`)}
+            </Button>
+            <DemoButton
+              demo={demo}
+              from={`for-${page.slug}`}
+              e2e="audience-demo-end"
+              variant="outline"
+            />
           </div>
         </div>
       </article>

@@ -13,7 +13,7 @@ const PRIVACY_SECTIONS = [
   { label: `What Pursekin stores`, href: `#stores` },
   { label: `Who can see your data`, href: `#who-sees` },
   { label: `Companies that handle it`, href: `#processors` },
-  { label: `Reading statements with AI`, href: `#ai` },
+  { label: `What AI providers receive`, href: `#ai` },
   { label: `How it is protected`, href: `#protection` },
   { label: `How long it is kept`, href: `#retention` },
   { label: `Your copy, corrections and deletion`, href: `#rights` },
@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-09`,
+  updated: `2026-12-27`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -42,7 +42,7 @@ const SUMMARY = [
   ],
   [`Only the members of your household see its accounts, transactions and budgets.`, `#who-sees`],
   [
-    `Nothing is sold, there are no ads, and reading statements with AI stays off until you turn it on.`,
+    `Nothing is sold, there are no ads, and reading statements with AI and the AI review stay off until you turn them on.`,
     `#processors`,
   ],
   [
@@ -68,7 +68,7 @@ export default define.page(function Privacy({ state }) {
       title="Privacy"
       headTitle={PRIVACY_HEAD.title}
       description={PRIVACY_HEAD.description}
-      updated="9 December 2026"
+      updated={PRIVACY_HEAD.updated}
       sections={PRIVACY_SECTIONS}
       lead={
         <TldrBox
@@ -124,6 +124,15 @@ export default define.page(function Privacy({ state }) {
           API tokens, if you create any: the name, the household, what the token may do, when it
           expires and when it was last used. The token itself is kept only as a keyed hash.
         </li>
+        <li>
+          Apps you approve, such as an AI assistant: the app's name and address, the household, what
+          it may do, when access ends and when it was last used.
+        </li>
+        <li>
+          Credentials you create for an app: the name you give them, the app's redirect address, the
+          Client ID and when you created them. The Client secret is kept only as a hash. They are
+          kept until you delete them or your account.
+        </li>
         <li>Your name and profile picture, if you add them.</li>
         <li>
           A record of each sign-in, with the time, your IP address and your browser's user agent,
@@ -143,11 +152,26 @@ export default define.page(function Privacy({ state }) {
           Your weekly digest setting, only if you turn it on: the weekday, the hour and your time
           zone. It is kept until you turn it off or delete your account.
         </li>
+        <li>
+          Feedback you send from the app: the message, the rating if you give one, and the page you
+          sent it from, stored with your account. Ticking "You may quote me on the website" is
+          optional. If you do, Pursekin also keeps the name you want shown, if any, and whether your
+          profile picture may appear. Even then, nothing you send is shown publicly unless I approve
+          it first.
+        </li>
+        <li>
+          Comments you write under a blog post. An operator reads each one before it appears; once
+          approved, it is public with your name.
+        </li>
       </ul>
       <h3 class={GROUP}>Your household</h3>
       <ul>
         <li>Its name and base currency, who is in it, each member's role, and its invitations.</li>
         <li>An activity log: who changed what in the household and when, kept for a year.</li>
+        <li>
+          Whether the AI review is turned on, and how many AI reviews and shop-page reads were asked
+          for each month.
+        </li>
       </ul>
       <h3 class={GROUP}>Your finances</h3>
       <ul>
@@ -223,8 +247,8 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Payments</h3>
       <ul>
         <li>
-          Stripe takes the payment. Pursekin keeps only Stripe's customer and subscription numbers,
-          never your card.
+          Stripe takes the payment through Link, its merchant of record service. Pursekin keeps only
+          Stripe's customer and subscription numbers, never your card.
         </li>
       </ul>
 
@@ -240,11 +264,19 @@ export default define.page(function Privacy({ state }) {
         account's details, its sign-in records with IP addresses, its devices, notifications and API
         tokens, and each household's members, plan and overview, and how many accounts and
         categories a household has, never their names. They also see how many entries were made
-        through the Telegram bot each day, across all households, as counts only. They can also open
-        and download a household's uploaded files, and each time they open one, it is recorded. The
-        small image previews in the file list are not recorded. Nobody at NeatSoft looks at a
-        household's accounts or transactions, except when the household asks for help with a
-        problem, or when the law requires it.
+        through the Telegram bot each day, across all households, as counts only. For the AI review,
+        they see whether a household has the AI review turned on, how many reviews it asked for each
+        month, and the server's monthly total, as counts only and never the text of a review. They
+        can also open and download a household's uploaded files, and each time they open one, it is
+        recorded. The small image previews in the file list are not recorded. Nobody at NeatSoft
+        looks at a household's accounts or transactions, except when the household asks for help
+        with a problem, or when the law requires it.
+      </p>
+      <p>
+        An app you approve can read what its access allows in the household you chose, and what it
+        reads goes to the company behind it, which handles it under its own terms. Nothing is sent
+        before you approve. Revoking access stops new reading; it does not delete what that company
+        already has.
       </p>
 
       <h2 id="processors">Companies that handle it</h2>
@@ -256,8 +288,9 @@ export default define.page(function Privacy({ state }) {
       <ul>
         <li>
           <strong>Stripe</strong>{" "}
-          (United States): takes payments. It receives your email address and card, never your
-          finances.
+          (United States): takes payments, and its service Link acts as the merchant of record.
+          Stripe and Link receive your email address, card and billing address, never your finances.
+          Link sends the receipts and answers questions about payments.
         </li>
         <li>
           <strong>The mail provider</strong>: delivers sign-in codes, invitations, reminders and the
@@ -280,8 +313,9 @@ export default define.page(function Privacy({ state }) {
         <li>
           <strong>DeepSeek</strong>{" "}
           (China), or the AI provider your household brings its own key for: reads a masked sample
-          of a bank statement Pursekin does not recognise. See{" "}
-          <a href="#ai">Reading statements with AI</a>.
+          of a bank statement Pursekin does not recognise. When Pursekin's cloud offers the AI
+          review, DeepSeek also writes it, from category names and totals, and reads the text of
+          shop pages sent for a draft expense. See <a href="#ai">What AI providers receive</a>.
         </li>
         <li>
           <strong>Google or GitHub</strong>: confirms who you are, if you sign in with them. They
@@ -297,7 +331,8 @@ export default define.page(function Privacy({ state }) {
         </li>
       </ul>
 
-      <h2 id="ai">Reading statements with AI</h2>
+      <h2 id="ai">What AI providers receive</h2>
+      <h3 class={GROUP}>Reading statements</h3>
       <p>
         Pursekin reads most bank statements on its own. For a layout it has not seen, it can ask an
         AI model which column holds the date, the amount and the description. This is off until your
@@ -317,6 +352,46 @@ export default define.page(function Privacy({ state }) {
       <p>
         On your own server, you can point Pursekin at a local model with Ollama instead, so the
         sample never leaves your machine.
+      </p>
+      <h3 class={GROUP}>The AI review</h3>
+      <p>
+        The AI review points out where your household's money is slipping. It is off until an admin
+        or the owner turns it on for the household, and even then a review is sent only when a
+        member presses the button.
+      </p>
+      <p>The provider receives these figures, each amount with its currency:</p>
+      <ul>
+        <li>
+          For a category that grew: its name, the last full month's spending, its average of the
+          three months before and the change in percent.
+        </li>
+        <li>For a budget that went over: the category, the month, the spending and the limit.</li>
+        <li>For repeating expenses: the category and what they cost per month and per year.</li>
+        <li>
+          Your household's income, spending and savings rate for the last 12 months and the 12
+          before.
+        </li>
+        <li>With them, the language code you use Pursekin in, so the review is written in it.</li>
+      </ul>
+      <p>
+        It never receives a memo, a bank's reference, the payee memory, an account's name, or a
+        member's name or address. Category names are your own words, so whatever you write in one is
+        sent with it.
+      </p>
+      <p>
+        Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a
+        company in China, even if your household uses its own key for statements. On your own
+        server, the provider you set receives the figures: OpenAI, DeepSeek or Gemini. With a local
+        model through Ollama, nothing leaves your machine.
+      </p>
+      <p>
+        The same switch lets an app connected with your API token send the text of a shop page to
+        the provider, to draft an expense from it.
+      </p>
+      <p>
+        Pursekin stores no review on its server. It keeps how many reviews and shop-page reads your
+        household asked for each month. Those counts stay after the household is deleted, with its
+        internal id and no name.
       </p>
 
       <h2 id="protection">How it is protected</h2>
@@ -349,6 +424,9 @@ export default define.page(function Privacy({ state }) {
           A household's activity log is kept for a year, and outlives a deleted household.
         </li>
         <li>
+          The monthly counts of AI reviews and shop-page reads also outlive a deleted household.
+        </li>
+        <li>
           A household that stops paying keeps its data, read access and its export, until its owner
           deletes it.
         </li>
@@ -358,9 +436,9 @@ export default define.page(function Privacy({ state }) {
       <h2 id="rights">Your copy, corrections and deletion</h2>
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
-        of JSON and CSV files with your account, settings and sign-in methods, and tells you by
-        e-mail and in the app when it is ready. You can ask for one a day. The household's owner can
-        also export all of the household's finances as CSV.
+        of JSON and CSV files with your account, settings, sign-in methods and the feedback you sent
+        with any reply to it, and tells you by e-mail and in the app when it is ready. You can ask
+        for one a day. The household's owner can also export all of the household's finances as CSV.
       </p>
       <p>
         You can correct anything you entered in the app itself. You can delete your account from
@@ -376,8 +454,8 @@ export default define.page(function Privacy({ state }) {
       </p>
       <p>
         Deleting the account removes the households you own with everything in them, your sessions,
-        your profile and settings. What you entered in a household someone else owns stays there,
-        shown as entered by "Deleted user".
+        your profile and settings, and your feedback with its replies. What you entered in a
+        household someone else owns stays there, shown as entered by "Deleted user".
       </p>
 
       <h2 id="cookies">Cookies and your browser</h2>
@@ -458,6 +536,13 @@ export default define.page(function Privacy({ state }) {
           of those entries the operators see.
         </li>
         <li>9 December 2026: how to ask for your account's deletion without the app.</li>
+        <li>22 December 2026: what the AI review sends, to whom, and what is kept.</li>
+        <li>
+          24 December 2026: the AI review switch and monthly counts the operators see in the admin
+          panel.
+        </li>
+        <li>27 December 2026: payments are sold through Link, Stripe's merchant of record.</li>
+        <li>27 December 2026: feedback, blog comments and the apps you approve.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

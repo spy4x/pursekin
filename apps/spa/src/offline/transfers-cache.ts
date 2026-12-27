@@ -31,6 +31,8 @@ export type TransferEntry = OutboxEntry<TransferPayload, TransferItem>
 export interface TransfersCache {
   /** A household's live transfers on the device, the latest date first. */
   readTransfers(groupId: string): Promise<TransferItem[]>
+  /** One transfer as `readTransfers` would give it, or `undefined` when the device holds none. */
+  readTransfer(groupId: string, id: string): Promise<TransferItem | undefined>
   putTransfer(transfer: TransferItem): Promise<void>
   removeTransfer(transferId: string): Promise<void>
 }

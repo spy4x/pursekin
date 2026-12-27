@@ -1,6 +1,9 @@
 import { expect } from "@std/expect"
+import { NAME_MAX_LENGTH } from "@domain/identity"
 import { describe, it } from "@std/testing/bdd"
 import type { SignIn } from "../services/sign-in.ts"
+import type { SignInParts } from "../services/sign-in-parts.ts"
+import { createViewAsOperations } from "../services/view-as.ts"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { buildAuthData } from "../_testing/fake-auth.ts"
 import {
@@ -371,6 +374,18 @@ describe("auth routes rate-limit", () => {
     expect(await response.json()).toEqual({ secondFactor: "Pending" })
   })
 
+  it(`keeps the view operator behind the pending second factor on GET /auth/me`, async () => {
+    const { app } = buildApp({
+      ...buildAuthData({ session: { secondFactor: SecondFactorStatus.Pending } }),
+      viewAs: { operatorId: 7 },
+    })
+
+    const response = await app.request(`${API_URL}/auth/me`, { headers: sameOriginHeaders })
+
+    expect(response.status).toBe(202)
+    expect(await response.json()).toEqual({ secondFactor: "Pending" })
+  })
+
   it("answers POST /auth/password/check with 202 and no profile while the second factor is pending", async () => {
     const { app } = buildApp(undefined, { secondFactor: SecondFactorStatus.Pending })
 
@@ -401,13 +416,63 @@ describe("auth routes rate-limit", () => {
     const secondFactor of [SecondFactorStatus.NotRequired, SecondFactorStatus.Completed]
   ) {
     it(`answers GET /auth/me with 200 when the second factor is ${SecondFactorStatus[secondFactor]}`, async () => {
-      const { app } = buildApp(buildAuthData({ session: { secondFactor } }))
+      const auth = buildAuthData({ session: { secondFactor } })
+      const { app } = buildApp(auth)
 
-      const response = await app.request(`${API_URL}/auth/me`, { headers: sameOriginHeaders })
+      const response = await app.request(`${API_URL}/auth/me?operatorId=7`, {
+        headers: sameOriginHeaders,
+      })
 
       expect(response.status).toBe(200)
+      expect(await response.json()).toEqual(JSON.parse(JSON.stringify(auth.user)))
     })
   }
+
+  const longest = `A`.repeat(NAME_MAX_LENGTH)
+  for (
+    const [profile, operatorName] of [
+      [{ firstName: ` Ada `, lastName: ` Lovelace ` }, `Ada Lovelace`],
+      [{ firstName: longest, lastName: longest }, `${longest} ${longest}`],
+      [{ firstName: null, lastName: ` Lee ` }, `Lee`],
+      [{ firstName: ` `, lastName: `` }, null],
+      [{ firstName: null, lastName: null }, null],
+      [null, null],
+    ] as const
+  ) {
+    it(`returns only the view operator id and name for ${JSON.stringify(profile)} on GET /auth/me`, async () => {
+      const auth = buildAuthData({ session: { secondFactor: SecondFactorStatus.Completed } })
+      const lookups: number[] = []
+      const signIn = createViewAsOperations({
+        db: {
+          user: {
+            findOne({ id }: { id: number }) {
+              lookups.push(id)
+              return Promise.resolve(profile && { ...profile, email: `private@example.com` })
+            },
+          },
+        },
+      } as SignInParts)
+      const { app } = buildApp({ ...auth, viewAs: { operatorId: 7 } }, { signIn })
+      const response = await app.request(`${API_URL}/auth/me?operatorId=8`, {
+        headers: sameOriginHeaders,
+      })
+      expect(response.status).toBe(200)
+      expect(await response.json()).toEqual({
+        ...JSON.parse(JSON.stringify(auth.user)),
+        viewAs: { operatorId: 7, operatorName },
+      })
+      expect(lookups).toEqual([7])
+    })
+  }
+
+  it(`fails GET /auth/me safely when the view operator lookup throws`, async () => {
+    const { app } = buildApp({ ...buildAuthData(), viewAs: { operatorId: 7 } }, {
+      signIn: { viewAsOperatorName: () => Promise.reject(new Error(`private failure`)) },
+    })
+    const response = await app.request(`${API_URL}/auth/me`, { headers: sameOriginHeaders })
+    expect(response.status).toBe(500)
+    expect(await response.text()).not.toContain(`private failure`)
+  })
 
   it("answers GET /auth/me with 401 without a session", async () => {
     const { app } = buildApp(null)
@@ -579,6 +644,18 @@ describe("auth routes lock a sign-in name after repeated wrong passwords", () =>
     return { ...built, clock, signIn }
   }
 
+  for (const login of [`alice@example.com`, `unknown@example.com`]) {
+    it(`gives the same sign-in refusal for ${login} with a wrong password`, async () => {
+      const { signIn } = lockedApp()
+      const response = await signIn(0, login, `wrong-horse`)
+      expect(response.status).toBe(401)
+      expect(await apiError(response)).toMatchObject({
+        reason: `INVALID_CREDENTIALS`,
+        message: `Invalid e-mail, username or password`,
+      })
+    })
+  }
+
   it("locks the name for a minute after six wrong passwords from six addresses, and says when to try again", async () => {
     const { signIn, calls } = lockedApp()
     const statuses = []
@@ -734,7 +811,9 @@ describe("auth routes on the public demo (docs/demo.md)", () => {
       succeed: false,
     })
 
-    expect((await checkPassword(app, demoLogin)).status).toBe(401)
+    const response = await checkPassword(app, demoLogin)
+    expect(response.status).toBe(401)
+    expect((await apiError(response)).reason).toBe(`INVALID_CREDENTIALS`)
     expect(passwordFailureCalls).toEqual([])
   })
 
@@ -854,6 +933,13 @@ describe("password/check budgets around the device cookie (#1071)", () => {
     expect(response.status).toBe(401)
     expect(response.headers.getSetCookie().some((line) => line.startsWith(`sign_in_device=`)))
       .toBe(false)
+  })
+
+  it(`gives the same refusal with a remembered device`, async () => {
+    const { app } = buildApp(null, { succeed: false })
+    const response = await send(app, signInRoute, { ...oneAddress, cookie: await deviceCookie() })
+    expect(response.status).toBe(401)
+    expect((await apiError(response)).reason).toBe(`INVALID_CREDENTIALS`)
   })
 
   it("refuses a sign-in with a device cookie without checking the password while the device budget's store is down", async () => {

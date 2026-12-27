@@ -20,7 +20,8 @@ is committed: the website serves the files, nothing builds them at deploy time.
 3. From `apps/mpa`: `deno task screenshots`.
    `deno task screenshots --og-only` renders only the social cards, from the shots already there.
    `deno task screenshots --play` makes only Google Play's six phone screenshots, in light, on a
-   432×768 phone at device scale 2.5, with dates as dd/mm/yyyy, as 1080×1920 PNGs in `docs/pursekin/google-play/`
+   432×768 phone at device scale 2.5, with dates as dd/mm/yyyy and the Android app's user agent, so
+   no Billing tab or price shows, as 1080×1920 PNGs in `docs/pursekin/google-play/`
    ([google-play.md](../../../docs/pursekin/google-play.md)).
    `deno task screenshots --app-store` makes the same six screens for the App Store, in light, with
    dates as dd/mm/yyyy and the iOS app's user agent, so no Billing tab or price shows: on a 440×956

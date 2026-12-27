@@ -16,6 +16,7 @@ import {
 import { installLocalStorage } from "@spy4x/platform/browser/testing"
 import { userChangeGroupId } from "@domain/identity"
 import { sessionState, type SessionUser } from "./state/session.ts"
+import { aiReviewStore } from "./state/ai-review.ts"
 
 const realFetch = globalThis.fetch
 const globals = globalThis as { document?: unknown; location?: unknown; WebSocket?: unknown }
@@ -334,6 +335,37 @@ describe("a page whose socket module is on", () => {
     expect(overHttp).toEqual([])
   })
 
+  it("sends an AI review once, over HTTP, when the connection drops mid-review", async () => {
+    pageWithSockets()
+    configureModules({ realtime: true, offline: false })
+    const overHttp: string[] = []
+    let lose = () => {}
+    globalThis.fetch = ((input: string | URL | Request) => {
+      const url = String(input instanceof Request ? input.url : input)
+      if (!url.includes("insights.review")) return Promise.resolve(Response.json({ result: {} }))
+      overHttp.push(url)
+      return new Promise((_resolve, reject) => lose = () => reject(new TypeError("reset")))
+    }) as typeof fetch
+    const reviewFrames = (socket: FakeWebSocket) =>
+      socket.sent.filter((frame) => frame.name === "insights.review").length
+    startModules(7, checksOf([]))
+    const socket = FakeWebSocket.opened[0]
+    socket.accept()
+    await acknowledge(socket)
+
+    const review = aiReviewStore.request("g1")
+    await until(() => overHttp.length > 0 || reviewFrames(socket) > 0)
+    socket.drop()
+    await until(() => overHttp.length > 0)
+    lose()
+    await review
+    const status = aiReviewStore.results.value.g1?.status
+    aiReviewStore.reset()
+
+    expect({ overSocket: reviewFrames(socket), overHttp: overHttp.length, status })
+      .toEqual({ overSocket: 0, overHttp: 1, status: "failed" })
+  })
+
   it("checks on the timer while the socket is not open, stops once it opens, and starts again when it drops", async () => {
     pageWithSockets()
     configureModules({ realtime: true, offline: false })
@@ -587,6 +619,51 @@ describe("the start-up reads of a page whose socket module is on", () => {
     await pause(30)
 
     expect(log).toEqual([`full`, `pull g1 5-9`])
+  })
+
+  it("a burst of hints costs one pull while it runs, and one more for a hint after it", async () => {
+    const log: string[] = []
+    let release = () => {}
+    const reads = {
+      // A hint's pull stays open until `release`, then reads the groups list, which moves every
+      // group's cursor to the server's sequence (10), as `groups.refresh` does through `advance`.
+      pull: (gap?: GapReport) => {
+        if (!gap) return
+        log.push(`pull ${gap.groupId} ${gap.since}-${gap.received}`)
+        return new Promise<void>((resolve) => {
+          release = () => {
+            advanceGroupCursor(gap.groupId, 10)
+            resolve()
+          }
+        })
+      },
+      check: (full: boolean) => Promise.resolve(void log.push(full ? `full` : `check`)),
+    }
+    startModules(7, reads, {})
+    advanceGroupCursor(`g1`, 5)
+    const socket = FakeWebSocket.opened[0]
+    socket.accept()
+    await acknowledge(socket)
+    await until(() => log.length > 0)
+
+    for (const sequence of [6, 7, 8, 9, 10]) {
+      socket.receive({ kind: `change.hint`, groupId: `g1`, sequence })
+    }
+    await until(() => log.length > 1)
+    await pause(30)
+    const whileHeld = [...log]
+
+    release()
+    await pause(30)
+    const afterRelease = [...log]
+
+    socket.receive({ kind: `change.hint`, groupId: `g1`, sequence: 11 })
+    await until(() => log.length > 2)
+    await pause(30)
+
+    expect(whileHeld).toEqual([`full`, `pull g1 5-6`])
+    expect(afterRelease).toEqual([`full`, `pull g1 5-6`])
+    expect(log).toEqual([`full`, `pull g1 5-6`, `pull g1 10-11`])
   })
 
   it("pulls every held cursor after a reconnect that follows a warm start", async () => {

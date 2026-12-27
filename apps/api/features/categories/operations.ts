@@ -16,6 +16,7 @@ import {
 } from "@domain/categories"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the category requests need from the app: the buses. */
 export interface CategoryOperationDependencies {
@@ -24,6 +25,19 @@ export interface CategoryOperationDependencies {
   archive(command: CategoryArchiveCommand): Promise<CategoryArchiveResult>
   get(query: CategoryGetQuery): Promise<{ category: Category }>
   list(query: CategoryListQuery): Promise<{ categories: Category[] }>
+}
+
+/** {@link createCategoryOperations} with each request dispatched on its bus. */
+export function categoryOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createCategoryOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    archive: (command) => commandBus.execute(command),
+    list: (query) => queryBus.execute(query),
+    get: (query) => queryBus.execute(query),
+  })
 }
 
 /**

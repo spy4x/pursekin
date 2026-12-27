@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import type postgres from "postgres"
-import { AccountKind } from "@domain/accounts"
+import { AccountError, AccountKind } from "@domain/accounts"
 import { PlanError } from "@domain/billing"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { TransactionKind } from "@domain/transactions"
@@ -278,6 +278,44 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
         ).toBeInstanceOf(PlanError)
         expect(await rules.count(h.groupId)).toBe(1)
         expect((await rules.list(h.groupId)).map((rule) => rule.id)).toEqual([second.id])
+      },
+    )
+
+    await t.step(
+      `locks an account's currency while a live or trashed rule names it, and frees it once purged`,
+      async () => {
+        const h = await household()
+        const updateAccount = (currency: string, name: string, expectedVersion: number) =>
+          accounts.update({
+            groupId: h.groupId,
+            id: h.account.id,
+            name,
+            kind: AccountKind.BANK,
+            currency,
+            startingBalance: 0,
+            expectedVersion,
+          }, h.owner)
+
+        expect((await updateAccount(`EUR`, `Main`, 1)).currency).toBe(`EUR`)
+
+        const rule = await h.rule({ currency: `EUR` })
+        const liveLock = await refusal(updateAccount(`USD`, `Main`, 2))
+        expect(liveLock).toBeInstanceOf(AccountError)
+        expect(liveLock).toMatchObject({ code: `CURRENCY_LOCKED`, fields: undefined })
+
+        expect((await updateAccount(`EUR`, `Checking`, 2)).name).toBe(`Checking`)
+
+        await rules.delete({ groupId: h.groupId, id: rule.id, expectedVersion: 1 }, h.owner)
+        const trashedLock = await refusal(updateAccount(`USD`, `Checking`, 3))
+        expect(trashedLock).toBeInstanceOf(AccountError)
+        expect(trashedLock).toMatchObject({ code: `CURRENCY_LOCKED`, fields: undefined })
+
+        const [{ deletedAt }] = await sql<{ deletedAt: Date }[]>`
+          SELECT deleted_at FROM recurring_rules WHERE id = ${rule.id}
+        `
+        const past = new Date(deletedAt.getTime() + RECURRING_RULE_RESTORE_DAYS * 86_400_000 + 1)
+        await purgeDeletedRecurringRules(sql, past)
+        expect((await updateAccount(`USD`, `Checking`, 3)).currency).toBe(`USD`)
       },
     )
 

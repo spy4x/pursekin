@@ -81,9 +81,10 @@ describe(`the repeat of a rule`, () => {
       .toBe(`FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1`)
   })
 
-  it(`refuses a weekly weekday with a number, a weekday twice and a weekly repeat without weekdays`, () => {
+  it(`refuses a weekly weekday with a number and a weekly repeat without weekdays, and keeps a weekday named twice once`, () => {
     expect(repeatRefusal(`FREQ=WEEKLY;BYDAY=1MO`)).toBe(`invalid`)
-    expect(repeatRefusal(`FREQ=WEEKLY;BYDAY=MO,MO`)).toBe(`invalid`)
+    expect(parseRecurrence(`FREQ=WEEKLY;BYDAY=MO,TH,MO`, `2026-11-01`))
+      .toBe(`FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH`)
     expect(repeatRefusal(`FREQ=WEEKLY`)).toBe(`invalid`)
     expect(parseRecurrence(`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH`, `2026-11-01`))
       .toBe(`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH`)
@@ -249,6 +250,20 @@ describe(`what a rule's entries point at`, () => {
         assertRuleReferences({ ...fields, currency: `EUR`, accountAmount: 999 }, found)
       ),
     ).toBeUndefined()
+  })
+
+  it(`refuses another currency without an account amount only when nothing may be converted`, () => {
+    const euros = { ...fields, currency: `EUR`, accountAmount: null }
+    expect(refusalOf(() => assertRuleReferences({ ...euros, convert: false }, found)))
+      .toEqual({ code: `INVALID_REQUEST`, fields: { accountAmount: { code: `required` } } })
+    for (
+      const accepted of [
+        { ...euros, convert: true },
+        euros,
+        { ...euros, accountAmount: 1100, convert: false },
+        { ...fields, accountAmount: null, convert: false },
+      ]
+    ) expect(refusalOf(() => assertRuleReferences(accepted, found))).toBeUndefined()
   })
 })
 

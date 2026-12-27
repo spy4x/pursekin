@@ -1,7 +1,5 @@
 # Sign-out and the device's data
 
-> Also on the website: [seedsaas.com/docs/offline-sign-out](https://seedsaas.com/docs/offline-sign-out).
-
 This page explains what the SPA deletes from the browser when a person signs out, what it keeps
 when the server ends the session, and when it asks before signing out.
 
@@ -27,7 +25,9 @@ When the person ends the session themselves, `wipeDevice` in `apps/spa/src/modul
 - every IndexedDB database of the app, the queues of unsent writes included;
 - every `localStorage` key but the ones in the table below;
 - every `sessionStorage` key but `sign-in-code:sent` and `sign-up-code:sent`, so the code step
-  keeps its wait for a new code after a reload.
+  keeps its wait for a new code after a reload;
+- every entry of the service worker's cache but the app shell (`apps/spa/src/sw-cache.ts`), such
+  as an attachment image an older worker stored.
 
 That covers the account menu's sign-out, the two-factor step's sign-out, a sign-out still owed to
 the server, and an account deletion. A write still in the queue is lost, so the app asks first
@@ -84,8 +84,14 @@ nobody (`"1"`, the form pages before this change wrote) and is sent as before, w
 
 ## Signing out with unsent changes
 
-When the person signs out from the account menu while the queue holds writes, a dialog asks first.
-It says how many changes are unsent, and that signing out now deletes them.
+The note, tag and group editors, the blog comment page, the page that connects an app and the API
+token and invitation pages ask first, with the question they ask before any other way off the page.
+They ask when something there would be lost, such as text not saved or files not uploaded. Stay
+keeps it and the session. Leave goes on with the sign-out and discards the draft of a new note, so
+a Cancel in a later question does not bring it back. A guest is then asked about losing the account.
+
+When the person signs out from the account menu or the palette while the queue holds writes, a
+dialog asks next. It says how many changes are unsent, and that signing out now deletes them.
 
 | Button              | What it does                                                        |
 | ------------------- | ------------------------------------------------------------------- |

@@ -22,6 +22,15 @@ Deno.test("product activity: a main-currency change missing a currency still say
   )
 })
 
+Deno.test("product activity: the AI review's switch says which way it went", () => {
+  expect(say(HOUSEHOLD_EVENTS.aiReviewChanged, { from: "off", to: "on" })).toBe(
+    "Ada turned on the AI review",
+  )
+  expect(say(HOUSEHOLD_EVENTS.aiReviewChanged, { from: "on", to: "off" })).toBe(
+    "Ada turned off the AI review",
+  )
+})
+
 Deno.test("product activity: an account's changes read as sentences that name the account", () => {
   expect(say("account.created", { name: "Wallet" })).toBe("Ada added the account “Wallet”")
   expect(say("account.created")).toBe("Ada added an account")

@@ -4,12 +4,12 @@ import { signal } from "@preact/signals"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { isolate } from "@spy4x/preact-ui/bdi"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
 import { AccountKind, isValuedKind } from "@domain/accounts"
 import { hasFinePointer, singleKeys } from "@platform/shortcuts.ts"
-import { AccountEditorScreen } from "@ui/account-editor-screen.tsx"
-import { ACCOUNT_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { AccountEditorScreen } from "@ui/accounts/account-editor-screen.tsx"
+import { ACCOUNT_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -47,7 +47,7 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const account = accountId === null ? undefined : store.byId.value.get(accountId)
   const form = store.form.value
   useEffect(() => {
@@ -62,10 +62,10 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
       : { name: "", kind: AccountKind.BANK, currency: null, startingBalance: 0, aliases: [] })
   const listLoading = store.loading.value || store.groupId.value !== groupId
   const groupLoading = !membership && (groupsStore.loading.value || groupId === null)
-  const actions = canWrite ? accountActions(t, store, toasts) : undefined
+  const actions = writable ? accountActions(t, store, toasts) : undefined
   const [valueOpen, setValueOpen] = useState(false)
   const [params, setParams] = useSearchParams()
-  const canValue = canWrite && account !== undefined && isValuedKind(account.kind) &&
+  const canValue = writable && account !== undefined && isValuedKind(account.kind) &&
     account.archivedAt === null
   // The palette's "Update value of …" opens this page with `?value`: the dialog opens once, and
   // the query goes, so Back or a reload does not open it again. Offline it opens nothing, since
@@ -90,7 +90,7 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
   return (
     <>
       <AccountEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         loading={groupLoading || (accountId !== null && !account && listLoading)}
         notFound={accountId !== null && !account && !listLoading && !groupLoading}
         account={account ? accountRow(account) : null}
@@ -154,7 +154,7 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
         />
       )}
       <UnsavedGuard
-        when={canWrite && store.unsaved.value}
+        when={writable && store.unsaved.value}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

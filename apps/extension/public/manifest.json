@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Pursekin Clipper",
+  "description": "Save an online purchase to your Pursekin household in one click.",
+  "version": "0.1.0",
+  "icons": {
+    "96": "icons/favicon-96x96.png",
+    "192": "icons/android-launchericon-192-192.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "96": "icons/favicon-96x96.png",
+      "192": "icons/android-launchericon-192-192.png"
+    }
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://app.pursekin.com/*"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*"]
+}

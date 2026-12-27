@@ -10,11 +10,11 @@ import {
   SCREEN_PATHS,
   TAG_PATHS,
   TRANSACTION_PATHS,
-} from "@ui/progressive.tsx"
-import { generalRows, SHORTCUT_GROUPS, type ShortcutRow } from "@ui/shortcuts.tsx"
-import type { PageCommand } from "@ui/search-palette.tsx"
-import type { GroupAction } from "@ui/group-editor-screen.tsx"
-import { englishText } from "@ui/message.ts"
+} from "@ui/shell/progressive.tsx"
+import { generalRows, SHORTCUT_GROUPS, type ShortcutRow } from "@ui/shell/shortcuts.tsx"
+import type { PageCommand } from "@ui/shell/search-palette.tsx"
+import type { GroupAction } from "@ui/groups/group-editor-screen.tsx"
+import { englishText } from "@ui/shell/message.ts"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 
 /** What the SPA's shortcuts act on. */
@@ -24,6 +24,8 @@ export interface SpaShortcutPorts {
   openNewNote: () => void
   /** Opens the new transaction; `null` for a viewer, who gets no `t` but keeps `g x`. */
   openNewTransaction: (() => void) | null
+  /** Opens the Send feedback dialog, on every signed-in page. */
+  openFeedback: () => void
   /** The group whose Activity the rail shows, or `null` while it shows none. */
   activityGroupId: string | null
   /** The overview's own keys while it is open; `null` or left out on every other page. */
@@ -53,6 +55,11 @@ export interface SpaShortcutPorts {
    * `n`, Undo, `g n` or the New note dialog's keys. `g t` stays, as the tags do.
    */
   notes?: boolean
+  /**
+   * Whether the selected group's plan lets a note be made; left out, it does. Off (a note cap of
+   * 0), there is no `n`, Undo or New note dialog's keys, as the notes list offers none of them.
+   */
+  newNote?: boolean
 }
 
 /**
@@ -76,6 +83,7 @@ export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
   })
   const [show, close] = generalRows(ports.openShortcuts)
   const notes = ports.notes ?? true
+  const makesNotes = notes && ports.newNote !== false
   return [
     show,
     { keys: "mod+k", description: `Shortcuts.search`, group: general },
@@ -88,12 +96,13 @@ export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
         run: ports.openNewTransaction,
       }]
       : []),
-    ...(notes
+    ...(makesNotes
       ? [
         { keys: "n", description: `Shortcuts.newNoteRow`, group: general, run: ports.openNewNote },
         { keys: "mod+z", description: `Shortcuts.undo`, group: general },
       ]
       : []),
+    { keys: "f", description: `Shortcuts.feedbackRow`, group: general, run: ports.openFeedback },
     close,
     go("g o", `Frame.overview`, OVERVIEW_PATHS.root),
     go("g x", `Frame.transactions`, TRANSACTION_PATHS.list),
@@ -163,7 +172,7 @@ export function spaShortcutRows(ports: SpaShortcutPorts): ShortcutRow[] {
         { keys: ".", description: `Shortcuts.thisMonth`, group: page },
       ]
       : []),
-    ...(notes
+    ...(makesNotes
       ? [
         { keys: "enter", description: `Shortcuts.addNote`, group: newNote },
         { keys: "mod+enter", description: `Shortcuts.addAndOpen`, group: newNote },

@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from "preact"
-import { Head } from "@spy4x/preact-server"
+import { asset, Head } from "@spy4x/preact-server"
 import { BillingPeriod, PAID_PLANS, periodsOf, priceOf } from "@domain/billing"
 import type { PublicContactLink } from "@domain/contact-links"
 import type { Language } from "@domain/identity"
@@ -22,12 +22,11 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { currencyDecimals } from "@spy4x/platform/universal/money"
 import { breadcrumbListJsonLd } from "@spy4x/platform/universal/seo"
 import { createFormatters, type Formatters } from "@spy4x/time/format"
-import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { FORM_ACTIONS } from "@ui/shell/progressive.tsx"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { BLOG_PATH, RSS_PATH } from "./blog.ts"
 import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME } from "./brand.ts"
-import { API_DOCS_PATH } from "./api-docs.ts"
-import { CHANGELOG_PATH } from "./changelog.ts"
+import { CHANGELOG_FORMAT, CHANGELOG_PATH } from "./changelog.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
 import {
@@ -93,7 +92,7 @@ export const PERSON_JSON_LD = {
   "@id": `${AUTHOR_URL}/#person`,
   name: `Anton Shubin`,
   url: AUTHOR_URL,
-  jobTitle: `Senior full-stack engineer`,
+  jobTitle: `Senior Full-Stack Engineer & Tech Lead`,
   sameAs: [
     `https://www.upwork.com/freelancers/ashubin`,
     `https://github.com/spy4x`,
@@ -103,10 +102,14 @@ export const PERSON_JSON_LD = {
     `https://x.com/spy4x`,
   ],
   worksFor: {
-    "@type": `Organization`,
-    "@id": `https://neatsoft.dev/#org`,
-    name: `NeatSoft PTE LTD`,
-    url: `https://neatsoft.dev`,
+    "@type": `Role`,
+    roleName: `Co-Founder and CEO`,
+    worksFor: {
+      "@type": `Organization`,
+      "@id": `https://neatsoft.dev/#org`,
+      name: `NeatSoft PTE LTD`,
+      url: `https://neatsoft.dev`,
+    },
   },
 } as const
 
@@ -133,7 +136,7 @@ export function softwareId(origin: string): string {
 /**
  * What Pursekin costs, as JSON-LD offers: self-hosting at no cost, then, with `withPaidPlans`, each
  * paid plan of the catalog (`PAID_PLANS`) once per period it is sold for, its price in the
- * currency's main unit, before tax.
+ * currency's main unit, tax included.
  */
 function softwareOffers(withPaidPlans: boolean): unknown[] {
   const paid = PAID_PLANS.flatMap((plan) =>
@@ -151,7 +154,7 @@ function softwareOffers(withPaidPlans: boolean): unknown[] {
           price,
           priceCurrency: plan.currency,
           billingDuration: yearly ? `P1Y` : `P1M`,
-          valueAddedTaxIncluded: false,
+          valueAddedTaxIncluded: true,
         },
       }
     })
@@ -171,7 +174,7 @@ function softwareOffers(withPaidPlans: boolean): unknown[] {
  * describes the product draws this node, so all copies agree; `extra` adds what only that page
  * shows, such as the feature list or the description in the page's language. The node offers only
  * free self-hosting; `withPaidPlans` adds the paid plans, which only the pricing page sets, since
- * it is the one page that shows their prices and sign-up is still invite-only.
+ * it is the one page that shows their prices.
  */
 export function softwareJsonLd(
   origin: string,
@@ -243,6 +246,8 @@ export interface SitePageHead {
   ogType?: `website` | `article`
   /** Structured data about the page, such as a FAQ or the software, for its JSON-LD graph. */
   jsonLd?: readonly unknown[]
+  /** The path of the page's Markdown twin, linked from the head: `/docs/deploy.md`. */
+  markdown?: string
 }
 
 /**
@@ -284,7 +289,7 @@ export function languageAlternates(
 export interface SiteFrameProps {
   /**
    * The request's state: the website's own origin for canonical links, the SPA's for actions, and
-   * whether the footer offers the newsletter and the API docs.
+   * whether the footer offers the newsletter.
    */
   state: Pick<
     State,
@@ -293,7 +298,6 @@ export interface SiteFrameProps {
     | "demoOrigin"
     | "newsletter"
     | "formTicket"
-    | "notes"
     | "blog"
     | "blogLanguages"
     | "contactLinks"
@@ -312,12 +316,22 @@ export interface SiteFrameProps {
   children: ComponentChildren
 }
 
+/** The self-hosting guide, linked from the header and the home page's hero. */
+export const SELF_HOST_GUIDE = `${DOCS_PATH}/self-host`
+
 /**
  * The header's links, in display order, by catalog key. The Blog link joins them once a post is
- * live. Pricing is left out until it describes Pursekin's own plan.
+ * live.
  */
 export const NAV_LINKS = [
   { label: `SiteNav.features`, href: `/features` },
+  { label: `Pricing.crumb`, href: `/pricing` },
+  {
+    label: `HeaderAction.selfHost`,
+    href: SELF_HOST_GUIDE,
+    "data-umami-event": `self-host`,
+    "data-umami-event-from": `header`,
+  },
   { label: `SiteNav.docs`, href: DOCS_PATH },
   { label: `SiteNav.blog`, href: BLOG_PATH },
   { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
@@ -334,12 +348,9 @@ export function demoHref(
   return `${demoOrigin}/try`
 }
 
-/** The self-hosting guide, the site's main action: the header's button and the home page's. */
-export const SELF_HOST_GUIDE = `${DOCS_PATH}/self-host`
-
 /**
  * The frame of every page of the public website: its head tags, a link that skips to the content,
- * the header with the language menu and the one call to action, the content as full-width bands,
+ * the header with the language menu and the sign-up button, the content as full-width bands,
  * and the footer with the legal pages, the language links and, while the API takes subscriptions,
  * the newsletter form.
  * Every link and form works with JavaScript turned off, and every link to another page of the site
@@ -370,7 +381,7 @@ export function SiteFrame(
           description={machineText(head.description)}
           canonical={`${origin}${localePath(head.oneLanguage ? DEFAULT_LANGUAGE : language, path)}`}
           ogType={head.ogType}
-          ogImage={head.image?.url ?? `${origin}/og/${og}.png`}
+          ogImage={head.image?.url ?? `${origin}${asset(`/og/${og}.png`)}`}
           imageAlt={head.image?.alt ?? ogImageAlt(og)}
           imageWidth={head.image ? head.image.width : OG_IMAGE_SIZE.width}
           imageHeight={head.image ? head.image.height : OG_IMAGE_SIZE.height}
@@ -381,6 +392,9 @@ export function SiteFrame(
           alternates={languageAlternates(origin, path, head)
             .map(({ hreflang, href }) => ({ lang: hreflang, url: href }))}
         />
+        {head.markdown && (
+          <link rel="alternate" type="text/markdown" href={`${origin}${head.markdown}`} />
+        )}
         {blog && (
           <link
             rel="alternate"
@@ -420,7 +434,7 @@ export function SiteFrame(
                 href={languageHref}
               />
             </div>
-            <HeaderAction />
+            <HeaderAction spaOrigin={state.spaOrigin} />
           </>
         }
       />
@@ -434,8 +448,8 @@ export function SiteFrame(
             <p class="text-sm text-muted">{t.t(`SiteFooter.pitch`)}</p>
           </div>
         }
-        groups={footerGroups(t, href, path, blog, state.notes, state.contactLinks ?? [])}
-        aside={state.newsletter && footerNewsletter
+        groups={footerGroups(t, href, path, blog, state.contactLinks ?? [])}
+        aside={state.formTicket && footerNewsletter
           ? <FooterNewsletter ticket={state.formTicket} />
           : undefined}
         bottom={
@@ -466,18 +480,18 @@ export function SiteFrame(
   )
 }
 
-/** The header's one call to action: the self-hosting guide, in the page's language. */
-function HeaderAction(): JSX.Element {
-  const { t, href } = useSite()
+/** The header's button: account creation in the app, the same link as the pricing page's. */
+function HeaderAction({ spaOrigin }: { spaOrigin: string }): JSX.Element {
+  const { t } = useSite()
   return (
     <Button
-      href={href(SELF_HOST_GUIDE)}
+      href={`${spaOrigin}/sign-up`}
       size="sm"
-      data-e2e="site-self-host"
-      data-umami-event="self-host"
+      data-e2e="site-sign-up"
+      data-umami-event="signup"
       data-umami-event-from="header"
     >
-      {t.t(`HeaderAction.selfHost`)}
+      {t.t(`HeaderAction.signUp`)}
     </Button>
   )
 }
@@ -503,12 +517,37 @@ export interface LegalPageProps extends Omit<SiteFrameProps, "head"> {
   /** The `<title>` and social title, when it says more than the `h1`. Defaults to `title`. */
   headTitle?: string
   description: string
-  /** The date the text last changed, as people read it, such as `16 October 2026`. */
+  /** The day the text last changed, `YYYY-MM-DD`: shown as `16 October 2026` and in the JSON-LD. */
   updated: string
   /** The page's `h2` anchors, for its table of contents. */
   sections: readonly { label: string; href: string }[]
   /** Shown under the date in place of the legal notice, on a page that is not a legal one. */
   lead?: ComponentChildren
+}
+
+/**
+ * A translated page's `WebPage` entity: its head, the day it last changed and its author, about
+ * Seed. `head` is the one the page's `<head>` uses, so the two never differ.
+ */
+export function webPageJsonLd(
+  origin: string,
+  language: Language,
+  path: string,
+  head: { title: string; description: string },
+  dateModified: string,
+): unknown {
+  const url = `${origin}${localePath(language, path)}`
+  return {
+    "@type": `WebPage`,
+    "@id": `${url}#webpage`,
+    url,
+    name: head.title,
+    description: head.description,
+    inLanguage: language,
+    dateModified,
+    author: { "@id": PERSON_JSON_LD["@id"] },
+    about: { "@id": softwareId(origin) },
+  }
 }
 
 /**
@@ -521,6 +560,7 @@ function legalPageJsonLd(
   crumb: string,
   name: string,
   description: string,
+  updated: string,
 ): unknown[] {
   const url = `${origin}${path}`
   return [
@@ -531,6 +571,7 @@ function legalPageJsonLd(
       name,
       description,
       inLanguage: DEFAULT_LANGUAGE,
+      dateModified: updated,
       isPartOf: { "@id": `${origin}/#website` },
     },
     siteBreadcrumbsJsonLd(origin, path, crumb),
@@ -558,7 +599,14 @@ export function LegalPage(
         title: headTitle ?? title,
         description,
         oneLanguage: true,
-        jsonLd: legalPageJsonLd(state.webAppOrigin, path, title, headTitle ?? title, description),
+        jsonLd: legalPageJsonLd(
+          state.webAppOrigin,
+          path,
+          title,
+          headTitle ?? title,
+          description,
+          updated,
+        ),
       }}
     >
       <div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -570,7 +618,7 @@ export function LegalPage(
           <header class="flex max-w-3xl flex-col gap-4">
             <h1 class="text-3xl font-semibold tracking-tight lg:text-4xl">{title}</h1>
             <p class="font-mono text-sm text-muted">
-              {en.t(`LegalPage.updated`, { date: updated })}
+              {en.t(`LegalPage.updated`, { date: CHANGELOG_FORMAT.date(updated, `long`) })}
             </p>
             {lead ?? (
               <Notice title={en.t(`LegalPage.noticeTitle`)}>
@@ -610,16 +658,15 @@ export function sectionLinks(
 
 /**
  * The footer's link columns: the product, the source, the person and rules behind it, and, once the
- * operator has added any, the contact links. The Blog link is there once a post is live, and the
- * API docs link when `apiDocsOn` is true, always for Pursekin. "Source code" is on every page, so a
- * copy run as a network service offers its source (AGPL-3.0, section 13).
+ * operator has added any, the contact links. The Blog link is there once a post is live. "Source
+ * code" is on every page, so a copy run as a network service offers its source (AGPL-3.0, section
+ * 13).
  */
 function footerGroups(
   t: Translator<string>,
   href: (path: string) => string,
   path: string,
   blog: boolean,
-  notes: boolean,
   contactLinks: readonly PublicContactLink[],
 ): SiteFooterGroup[] {
   const contact: SiteFooterGroup[] = contactLinks.length > 0
@@ -633,6 +680,7 @@ function footerGroups(
       title: t.t(`SiteFooter.product`),
       links: [
         { label: t.t(`SiteNav.features`), href: href(`/features`) },
+        { label: t.t(`Pricing.crumb`), href: href(`/pricing`) },
         { label: t.t(`SiteFooter.alternatives`), href: href(`/alternatives`) },
         // Written out: `audience-data.ts` reads the prices from a page that imports this file.
         { label: t.t(`AudienceIndividuals.name`), href: href(`/for/individuals`) },
@@ -649,9 +697,6 @@ function footerGroups(
         { label: t.t(`SiteFooter.source`), href: REPOSITORY_URL, external: true },
         { label: t.t(`SiteFooter.issue`), href: `${REPOSITORY_URL}/issues`, external: true },
         { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
-        ...(apiDocsOn(notes)
-          ? [{ label: t.t(`SiteFooter.apiDocs`), href: href(API_DOCS_PATH) }]
-          : []),
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
         { label: t.t(`SiteFooter.status`), href: homeSection(`status`) },
       ],
@@ -675,7 +720,7 @@ function footerGroups(
 }
 
 /** The footer's newsletter: a heading, one line on what it sends, and {@link NewsletterForm}. */
-function FooterNewsletter({ ticket }: { ticket?: string }): JSX.Element {
+function FooterNewsletter({ ticket }: { ticket: string }): JSX.Element {
   const { t } = useSite()
   return (
     <section aria-labelledby="footer-news" class="flex flex-col gap-3">
@@ -691,10 +736,10 @@ function FooterNewsletter({ ticket }: { ticket?: string }): JSX.Element {
  * page's language, so it works without JavaScript and answers in that language. `id` names its
  * field (`<id>-email`) and its `data-e2e` hooks, so two forms never share an id; a page shows at
  * most one besides the footer's, and hides the footer's then (`SiteFrameProps.footerNewsletter`).
- * `ticket` is the page view's `State.formTicket`, posted as a hidden field when there is one.
+ * `ticket` is the page view's `State.formTicket`, posted as a hidden field.
  */
 export function NewsletterForm(
-  { id, ticket }: { id: string; ticket?: string },
+  { id, ticket }: { id: string; ticket: string },
 ): JSX.Element {
   const { t, href, language } = useSite()
   return (
@@ -707,7 +752,7 @@ export function NewsletterForm(
       {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
       <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
       <input type="hidden" name="language" value={language} />
-      {ticket && <input type="hidden" name="ticket" value={ticket} />}
+      <input type="hidden" name="ticket" value={ticket} />
       <label for={`${id}-email`} class="sr-only">{t.t(`NewsletterForm.email`)}</label>
       <Input
         id={`${id}-email`}

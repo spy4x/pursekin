@@ -1,4 +1,4 @@
-import type { APIRequestContext, APIResponse, Browser } from "@playwright/test"
+import type { APIRequestContext, APIResponse, Browser, Page } from "@playwright/test"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
 /**
@@ -36,6 +36,8 @@ export interface WalkState {
   /** One line for the usage text and the docs. */
   description: string
   setup(ctx: WalkStateContext): Promise<WalkStateResult>
+  /** Run once per language, after the route loaded and before the shots. */
+  act?(page: Page): Promise<void>
 }
 
 /** A supervisor: the least operator role that gives a plan. */
@@ -83,6 +85,111 @@ export const WALK_STATES: Record<string, WalkState> = {
         await admin.close()
       }
       return { params: { group }, cleanup: [operator] }
+    },
+  },
+  comments: {
+    description:
+      `a live post with three waiting comments, long names and bodies, by the account; :slug is its address`,
+    async setup(ctx) {
+      const { liveWithWaitingComments } = await import(`./blog-comments.ts`)
+      const operator = await signUp(ctx, `operator`)
+      await ok(
+        ctx.request.post(`${ctx.appBase}/api/test/set-role`, {
+          data: { login: operator, role: SUPERVISOR },
+        }),
+        `promote ${operator}`,
+      )
+      // The walk's account writes the comments, with a name as long as the profile allows.
+      await ok(
+        ctx.request.patch(`${ctx.appBase}/api/users/me`, {
+          headers: sameOrigin(ctx.appBase),
+          data: {
+            firstName: `Bartholomew-Alexander-Maximilian-Featherstonehaugh`,
+            lastName: `Montgomery-Cholmondeley-Wolfeschlegelstein`,
+          },
+        }),
+        `name ${ctx.email}`,
+      )
+      let slug = ``
+      const admin = await ctx.browser.newContext({ baseURL: ctx.adminBase })
+      try {
+        const ops = await admin.newPage()
+        await ops.goto(`/sign-in`)
+        await ops.locator(`[data-e2e=auth-form-login]`).fill(operator)
+        await ops.locator(`[data-e2e=auth-form-password]`).fill(ctx.password)
+        await ops.locator(`[data-e2e=auth-form-submit]`).click()
+        await ops.locator(`[data-e2e=admin-dashboard-title]`).waitFor()
+        const unbroken = `x`.repeat(80)
+        slug = await liveWithWaitingComments(
+          ops,
+          ctx.request,
+          ctx.appBase,
+          {
+            title:
+              `What we learned running a self-hosted product for two years: backups, upgrades and the incident nobody saw coming`,
+          },
+          [
+            `${`A long, honest comment that keeps going. `.repeat(46)}${unbroken}`,
+            `First line of a reply.\nSecond line, after a break.\n\nA third, after a blank one.`,
+            `Looks fine: <b>bold</b> and [a link](https://example.com) stay as typed.`,
+          ],
+        )
+      } finally {
+        await admin.close()
+      }
+      return { params: { slug }, cleanup: [operator] }
+    },
+  },
+  review: {
+    description:
+      `a post with a long cut, its review and thumbnail candidates, for an admin route; :post is its id`,
+    async setup(ctx) {
+      const { callAdmin, longReview, sendCandidates, sendCut, sendReview } = await import(
+        `./blog-video.ts`
+      )
+      const operator = await signUp(ctx, `operator`)
+      await ok(
+        ctx.request.post(`${ctx.appBase}/api/test/set-role`, {
+          data: { login: operator, role: SUPERVISOR },
+        }),
+        `promote ${operator}`,
+      )
+      const post = uuidV7()
+      const admin = await ctx.browser.newContext({ baseURL: ctx.adminBase })
+      try {
+        const ops = await admin.newPage()
+        await ops.goto(`/sign-in`)
+        await ops.locator(`[data-e2e=auth-form-login]`).fill(operator)
+        await ops.locator(`[data-e2e=auth-form-password]`).fill(ctx.password)
+        await ops.locator(`[data-e2e=auth-form-submit]`).click()
+        await ops.locator(`[data-e2e=admin-dashboard-title]`).waitFor()
+        const created = await callAdmin(ops, `POST`, `/api/admin/blog/posts`, {
+          id: post,
+          title: `A form that never loses what you typed`,
+          slug: `review-${post.slice(-12)}`,
+          description: `A post with a video.`,
+          bodyMd: `A post with a video.`,
+        })
+        if (created.status !== 201) {
+          throw new Error(`create post: ${created.status} ${JSON.stringify(created.json)}`)
+        }
+        const secret = await sendCut(ops, ctx.request, post, ctx.password)
+        await sendReview(ops, post, secret, longReview())
+        const names = [1, 2, 3].flatMap((n) => [`thumb-${n}`, `thumb-${n}-text`])
+        await sendCandidates(ops, post, secret, names)
+        const chosen = await callAdmin(
+          ops,
+          `POST`,
+          `/api/admin/blog/posts/${post}/videos/video/thumbnail-candidates/thumb-2/choose`,
+          { cutVersion: 1 },
+        )
+        if (chosen.status !== 200) {
+          throw new Error(`choose: ${chosen.status} ${JSON.stringify(chosen.json)}`)
+        }
+      } finally {
+        await admin.close()
+      }
+      return { params: { post }, cleanup: [operator] }
     },
   },
   member: {
@@ -265,17 +372,168 @@ export const WALK_STATES: Record<string, WalkState> = {
       return { params: { group } }
     },
   },
+  referral: {
+    description:
+      `another new account's group has a pending referral of a third one, for an admin route; :group is its id`,
+    async setup(ctx) {
+      const owner = await ctx.browser.newContext()
+      const friend = await ctx.browser.newContext()
+      try {
+        const referrer = await signUp({ ...ctx, request: owner.request }, `referrer`)
+        const group = await newGroup(owner.request, ctx.appBase, `Club`)
+        const response = await owner.request.get(`${ctx.appBase}/api/groups/${group}/billing`)
+        const answer = await response.text()
+        const code = response.ok() ? JSON.parse(answer).billing.referralCode : null
+        if (!code) throw new Error(`referral code of ${group}: ${response.status()} ${answer}`)
+        const referred = await signUp({ ...ctx, request: friend.request }, `referred`, code)
+        return { params: { group }, cleanup: [referrer, referred] }
+      } finally {
+        await owner.close()
+        await friend.close()
+      }
+    },
+  },
+  "ai-review": {
+    description:
+      `the account owns a paid group with the AI review on and figures to review; on the overview the review is asked for; :group is its id`,
+    async setup(ctx) {
+      const { payForGroup } = await import(`./sign-up.ts`)
+      const group = await newGroup(ctx.request, ctx.appBase, `Family`)
+      await payForGroup(ctx.request, ctx.appBase, group)
+      await aiReviewFigures(ctx.request, ctx.appBase, group)
+      await call(ctx.request, ctx.appBase, `household.updateSettings`, {
+        groupId: group,
+        baseCurrency: `EUR`,
+        version: 1,
+        aiReview: true,
+      })
+      await ok(
+        ctx.request.put(`${ctx.appBase}/api/groups/selected`, {
+          headers: sameOrigin(ctx.appBase),
+          data: { groupId: group },
+        }),
+        `select ${group}`,
+      )
+      return { params: { group } }
+    },
+    async act(page) {
+      const button = page.locator(`[data-e2e=ai-review-request]`)
+      // The group's settings have the switch and no button.
+      await button.or(page.locator(`[data-e2e=group-ai-review]`)).first().waitFor()
+      if (await button.count() === 0) return
+      await button.click()
+      await page.locator(`[data-e2e=ai-review-findings]`).waitFor()
+    },
+  },
 }
 
-/** Signs a new account up on `ctx.request`, which it leaves signed in, and answers its login. */
-async function signUp(ctx: WalkStateContext, who: string): Promise<string> {
+/** The long category name of {@link aiReviewFigures}, whose spending grew. */
+export const AI_REVIEW_CATEGORY = `Household cleaning supplies and detergents`
+
+/** What {@link aiReviewFigures} wrote, for a spec that checks what a finding links to. */
+export interface AiReviewFigures {
+  cleaningId: string
+  groceriesId: string
+  /** `YYYY-MM` of the month `offset` months from this one, in UTC. */
+  month(offset: number): string
+}
+
+/**
+ * Gives the group an account in EUR and the figures a review finds something in: a category that
+ * grew last month, a monthly repeating expense and an income, so it has a growth, a repeating
+ * charge and a savings fact. `request` is signed in as a member who may write them; the group's
+ * main currency becomes EUR and its AI switch stays off. `refuse` adds a grown category of that
+ * name, which the fake AI provider fails on when it starts with `Refuse`.
+ */
+export async function aiReviewFigures(
+  request: APIRequestContext,
+  appBase: string,
+  groupId: string,
+  refuse?: string,
+): Promise<AiReviewFigures> {
+  const now = new Date()
+  const month = (offset: number) =>
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1)).toISOString()
+      .slice(0, 7)
+  const send = (name: string, data: Record<string, unknown>) =>
+    call(request, appBase, name, { groupId, ...data })
+  await send(`household.updateSettings`, { baseCurrency: `EUR`, version: 0 })
+  const accountId = uuidV7()
+  await send(`account.create`, {
+    id: accountId,
+    name: `Wallet`,
+    kind: 1,
+    currency: `EUR`,
+    startingBalance: 0,
+  })
+  const category = async (name: string, kind = 1) => {
+    const id = uuidV7()
+    await send(`category.create`, {
+      id,
+      name,
+      kind,
+      icon: `shopping-cart`,
+      color: `#16a34a`,
+      parentId: null,
+    })
+    return id
+  }
+  const entry = (categoryId: string, offset: number, amount: number, kind = 1) =>
+    send(`transaction.create`, {
+      id: uuidV7(),
+      accountId,
+      categoryId,
+      kind,
+      amount,
+      currency: `EUR`,
+      date: `${month(offset)}-05`,
+    })
+  const cleaningId = await category(AI_REVIEW_CATEGORY)
+  const groceriesId = await category(`Groceries`)
+  for (const offset of [-4, -3, -2]) {
+    await entry(cleaningId, offset, 4_000)
+    await entry(groceriesId, offset, 20_000)
+  }
+  await entry(cleaningId, -1, 12_000)
+  await entry(groceriesId, -1, 15_000)
+  await entry(await category(`Salary`, 2), -1, 300_000, 2)
+  // From next month, so the job makes no entry of it that would show under a finding's link.
+  await send(`recurring.create`, {
+    id: uuidV7(),
+    accountId,
+    categoryId: groceriesId,
+    kind: 1,
+    amount: 999,
+    currency: `EUR`,
+    rrule: `FREQ=MONTHLY;BYMONTHDAY=1`,
+    startDate: `${month(1)}-01`,
+  })
+  if (refuse) {
+    const id = await category(refuse)
+    await entry(id, -2, 3_000)
+    await entry(id, -1, 5_000)
+  }
+  return { cleaningId, groceriesId, month }
+}
+
+/**
+ * Signs a new account up on `ctx.request`, which it leaves signed in, and answers its login; with
+ * `referral`, through the link of that code.
+ */
+async function signUp(ctx: WalkStateContext, who: string, referral?: string): Promise<string> {
   const { signUpWithCode } = await import(`./sign-up.ts`)
   const email = `e2e-walk-${who}-${uuidV7().slice(-8)}@example.com`
   await ok(
-    signUpWithCode(ctx.request, `${ctx.appBase}/api/auth/password/sign-up`, {
-      headers: sameOrigin(ctx.appBase),
-      data: { email, password: ctx.password },
-    }),
+    signUpWithCode(
+      ctx.request,
+      `${ctx.appBase}/api/auth/password/sign-up`,
+      {
+        headers: sameOrigin(ctx.appBase),
+        data: { email, password: ctx.password },
+      },
+      {},
+      referral,
+    ),
     `sign up ${email}`,
   )
   return email
@@ -293,6 +551,28 @@ async function newGroup(request: APIRequestContext, appBase: string, name: strin
 
 function sameOrigin(appBase: string) {
   return { origin: appBase, "sec-fetch-site": `same-origin` }
+}
+
+/** Runs the operation `name` as the account signed in on `request`, as the app does. */
+async function call(
+  request: APIRequestContext,
+  appBase: string,
+  name: string,
+  data: unknown,
+): Promise<void> {
+  const me = await request.get(`${appBase}/api/auth/me`)
+  if (!me.ok()) throw new Error(`auth/me: ${me.status()} ${await me.text()}`)
+  await ok(
+    request.post(`${appBase}/api/call/${name}`, {
+      headers: {
+        ...sameOrigin(appBase),
+        "x-realtime-user": String((await me.json()).id),
+        "idempotency-key": uuidV7(),
+      },
+      data,
+    }),
+    name,
+  )
 }
 
 /** Throws with the answer's status and body unless it is a success. */

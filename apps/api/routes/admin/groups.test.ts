@@ -24,7 +24,10 @@ import {
   ADMIN_GROUP_NOT_FOUND,
   type AdminGroupsService,
   createAdminGroupsRoutes,
+  groupsAdminModule,
 } from "./groups.ts"
+import { dashboardAdminModule } from "./dashboard.ts"
+import type { AdminModuleContext } from "./module.ts"
 import { apiError } from "../../_testing/api-error.ts"
 import { brokenStore, memoryStore } from "../../_testing/auth-routes.ts"
 import {
@@ -106,6 +109,7 @@ const detail: AdminGroupDetail = {
   },
   counts: { notes: 3, deletedNotes: 0, tags: 1, pendingInvitations: 1, files: 1, fileBytes: 700 },
   billing: null,
+  referrals: { referredBy: null, referrals: [] },
   members: [],
   invitations: [],
   imported: null,
@@ -125,12 +129,14 @@ function buildApp(
     stored = true,
     auditFails = false,
     notes,
+    attachments,
     rateLimits,
   }: {
     outcome?: AdminGroupActOutcome
     stored?: boolean
     auditFails?: boolean
     notes?: NotesSetup
+    attachments?: boolean
     rateLimits?: AuthRateLimits
   } = {},
 ) {
@@ -182,6 +188,7 @@ function buildApp(
       thumbnailLimit: rateLimits?.thumbnail ?? passThrough,
       groups,
       notes,
+      attachments,
     })],
   })
   return { app: mountRoute(`/admin`, route, auth), calls, requestIds }
@@ -248,8 +255,8 @@ describe(`operator area group routes`, () => {
     })
   }
 
-  it(`answers 404 on every widget and file route with the notes off, reading nothing`, async () => {
-    const { app, calls } = buildApp(operator(), { notes: NOTES_OFF })
+  it(`answers 404 on every widget and file route with the notes and the attachments off, reading nothing`, async () => {
+    const { app, calls } = buildApp(operator(), { notes: NOTES_OFF, attachments: false })
     const noteReads = ROUTES.filter(({ path }) => /\/(widgets|files)\b/.test(path))
     expect(noteReads).toHaveLength(6)
     for (const route of noteReads) {
@@ -260,6 +267,24 @@ describe(`operator area group routes`, () => {
     }
     expect(calls).toEqual([])
     expect((await send(app, ROUTES[2])).status).toBe(200)
+  })
+
+  it(`mounts the file routes but not the widget route with the notes off and a kind served`, async () => {
+    const { app } = buildApp(operator(), { notes: NOTES_OFF, attachments: true })
+    const status = async (route: Route) => (await send(app, route)).status
+    for (const route of ROUTES.filter(({ path }) => /\/files\b/.test(path))) {
+      expect({ ...route, status: await status(route) }).not.toEqual({ ...route, status: 404 })
+    }
+    const widget = ROUTES.find(({ path }) => /\/widgets\b/.test(path))!
+    expect(await status(widget)).toBe(404)
+  })
+
+  it(`mounts the widget route but not the file routes with the notes on and no kind served`, async () => {
+    const { app } = buildApp(operator(), { attachments: false })
+    const widget = ROUTES.find(({ path }) => /\/widgets\b/.test(path))!
+    expect((await send(app, widget)).status).toBe(200)
+    const list = ROUTES.find(({ path }) => /\/files$/.test(path))!
+    expect((await send(app, list)).status).toBe(404)
   })
 
   it(`lists groups with the search, status, sort and page the address asks for`, async () => {
@@ -360,8 +385,8 @@ describe(`operator area group routes`, () => {
     [AdminGroupActOutcome.Unchanged, 409],
     [AdminGroupActOutcome.IsOwner, 409],
     [AdminGroupActOutcome.LastGroup, 409],
-    [AdminGroupActOutcome.SubscriptionRenews, 409],
     [AdminGroupActOutcome.RecipientBlocked, 409],
+    [AdminGroupActOutcome.NoAccess, 403],
   ]
   for (const [outcome, status] of refusals) {
     it(`answers ${status} with a sentence when the service refuses with outcome ${outcome}`, async () => {
@@ -683,5 +708,74 @@ describe(`admin group thumbnails: their own budget (#536)`, () => {
 
     expect((await send(app, thumbnail)).status).toBe(200)
     expect(errors.map((error) => (error as Error).message)).toEqual([`valkey is down`])
+  })
+})
+
+describe(`admin module AI review cap forwarding`, () => {
+  const FIXED_NOW = new Date(`2026-12-24T12:00:00.000Z`)
+
+  it(`dashboardAdminModule passes aiReview.server or null to db.admin.stats`, async () => {
+    const calls: unknown[][] = []
+    const context = (aiReview?: AdminModuleContext[`aiReview`]) =>
+      ({
+        db: {
+          admin: {
+            stats: (now: Date, cap?: number | null) => {
+              calls.push([now, cap])
+              return Promise.resolve({ aiReview: { used: 0, cap: cap ?? null } })
+            },
+          },
+        },
+        limit: passThrough,
+        now: () => FIXED_NOW,
+        aiReview,
+      }) as unknown as AdminModuleContext
+
+    await dashboardAdminModule.routes(context({ perHousehold: 5, server: 50 })).request(`/stats`)
+    await dashboardAdminModule.routes(context(null)).request(`/stats`)
+    await dashboardAdminModule.routes(context(undefined)).request(`/stats`)
+
+    expect(calls).toEqual([
+      [FIXED_NOW, 50],
+      [FIXED_NOW, null],
+      [FIXED_NOW, null],
+    ])
+  })
+
+  it(`groupsAdminModule passes now and aiReview.perHousehold or null to db.adminGroups.find`, async () => {
+    const calls: unknown[][] = []
+    const context = (aiReview?: AdminModuleContext[`aiReview`]) =>
+      ({
+        db: {
+          adminGroups: {
+            find: (
+              id: string,
+              graceDays: number,
+              opts?: { now?: Date; aiReviewCap?: number | null },
+            ) => {
+              calls.push([id, graceDays, opts])
+              return Promise.resolve(detail)
+            },
+          },
+        },
+        limit: passThrough,
+        thumbnailLimit: passThrough,
+        billing: { provider: null, graceDays: 3, dashboardUrl: null },
+        readFile: () => Promise.resolve(null),
+        now: () => FIXED_NOW,
+        aiReview,
+      }) as unknown as AdminModuleContext
+
+    await groupsAdminModule.routes(context({ perHousehold: 12, server: 99 })).request(
+      `/groups/${GROUP_ID}`,
+    )
+    await groupsAdminModule.routes(context(null)).request(`/groups/${GROUP_ID}`)
+    await groupsAdminModule.routes(context(undefined)).request(`/groups/${GROUP_ID}`)
+
+    expect(calls).toEqual([
+      [GROUP_ID, 3, { now: FIXED_NOW, aiReviewCap: 12 }],
+      [GROUP_ID, 3, { now: FIXED_NOW, aiReviewCap: null }],
+      [GROUP_ID, 3, { now: FIXED_NOW, aiReviewCap: null }],
+    ])
   })
 })

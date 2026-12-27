@@ -192,6 +192,11 @@ Rules:
 
 - An income category takes no limit, and an archived one takes no new amount but may lose its
   limit: [`assertBudgetCategory`](../../libs/domain/budgets/+lib.ts).
+- Under envelopes, money moves out of an archived category's envelope but never into one:
+  [`BudgetRepository.move`](../../libs/domain/budgets/+lib.ts).
+- A move changes only the category's own envelope, so the move dialog shows a parent without its
+  subcategories, while its row on the page shows them together:
+  [`ownFigures`](../../libs/domain/budgets/+lib.ts).
 - A subcategory's limit may not pass its parent's less its siblings', and a parent's own limit may
   not fall below its children's sum: [`assertBudgetFits`](../../libs/domain/budgets/+lib.ts) and
   [`budgetAllowance`](../../libs/domain/budgets/+lib.ts).

@@ -1,7 +1,7 @@
 import { useEffect } from "preact/hooks"
 import { useLocation } from "wouter-preact"
-import { canMutateNotes } from "@domain/groups"
-import { GoalsScreen } from "@ui/goals-screen.tsx"
+import { canWrite } from "@domain/groups"
+import { GoalsScreen } from "@ui/goals/goals-screen.tsx"
 import { groupsStore } from "../state/groups.ts"
 import { GOAL_MESSAGES, goalRefusal, goalsStore } from "../state/goals.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -22,7 +22,7 @@ export function GoalsView() {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const goals = store.groupId.value === groupId ? store.goals.value : []
   return (
     <GoalsScreen
@@ -34,7 +34,7 @@ export function GoalsView() {
           onReview={(id) => reviewChanges(id, navigate)}
         />
       )}
-      group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+      group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
       goals={goals}
       loading={(store.loading.value && goals.length === 0) || groupsStore.loading.value ||
         groupId === null}

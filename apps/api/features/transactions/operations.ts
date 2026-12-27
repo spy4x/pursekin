@@ -30,6 +30,7 @@ import {
 } from "@domain/transactions"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the entry requests need from the app: the buses. */
 export interface TransactionOperationDependencies {
@@ -46,6 +47,24 @@ export interface TransactionOperationDependencies {
   categoryWidget(query: TransactionCategoryWidgetQuery): Promise<CategoryWidgetResult>
   /** "Spending so far", this month's running spending against last month's. */
   monthWidget(query: TransactionMonthWidgetQuery): Promise<MonthWidgetResult>
+}
+
+/** {@link createTransactionOperations} with each request dispatched on its bus. */
+export function transactionOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createTransactionOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    delete: (command) => commandBus.execute(command),
+    restore: (command) => commandBus.execute(command),
+    get: (query) => queryBus.execute(query),
+    listDeleted: (query) => queryBus.execute(query),
+    ledger: (query) => queryBus.execute(query),
+    widget: (query) => queryBus.execute(query),
+    categoryWidget: (query) => queryBus.execute(query),
+    monthWidget: (query) => queryBus.execute(query),
+  })
 }
 
 /**

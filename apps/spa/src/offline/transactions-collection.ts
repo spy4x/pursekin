@@ -261,6 +261,17 @@ export function offlineTransactions(
     return await layer.transactions.overlay(base, groupId)
   }
 
+  /** The one entry `id` as `visible` would list it, read from its row and the queue alone. */
+  async function visibleOne(
+    layer: TransactionsLayer,
+    groupId: string,
+    id: string,
+  ): Promise<TransactionItem | undefined> {
+    const row = await layer.transactionsCache.readTransaction(groupId, id)
+    const items = await layer.transactions.overlay(row ? [row] : [], groupId)
+    return items.find((item) => item.id === id)
+  }
+
   async function answer(
     layer: TransactionsLayer,
     outcome: Awaited<ReturnType<TransactionsCollection["outbox"]["submit"]>>,
@@ -268,7 +279,7 @@ export function offlineTransactions(
     id: string,
   ): Promise<{ transaction: TransactionItem }> {
     if (outcome.kind === "failed") throw outcome.error
-    const transaction = (await visible(layer, groupId)).find((entry) => entry.id === id)
+    const transaction = await visibleOne(layer, groupId, id)
     if (!transaction) throw new Error("The transaction is not in the local store")
     return { transaction }
   }
@@ -327,7 +338,7 @@ export function offlineTransactions(
     async delete(input) {
       const layer = current()
       if (!layer) return await online.delete(input)
-      const known = (await visible(layer, input.groupId)).find((entry) => entry.id === input.id)
+      const known = await visibleOne(layer, input.groupId, input.id)
       const outcome = await layer.transactions.outbox.submit({
         kind: "delete",
         entityId: input.id,
@@ -351,7 +362,7 @@ export function offlineTransactions(
       const layer = current()
       // Undo of a delete that has not left the device takes the queued delete back.
       if (layer && await layer.transactions.outbox.withdraw(input.id)) {
-        const transaction = (await visible(layer, input.groupId)).find((e) => e.id === input.id)
+        const transaction = await visibleOne(layer, input.groupId, input.id)
         if (transaction) return { transaction }
       }
       const result = await online.restore(input)

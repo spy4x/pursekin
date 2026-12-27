@@ -1,6 +1,7 @@
 import type {
   ApiSuccessResponse,
   ExistingAccountAnswer,
+  InvitationMark,
   SignUpAccountExistsResponse,
   SignUpGuestTakenResponse,
   User,
@@ -13,8 +14,9 @@ import {
   signalUnknownPasskey,
 } from "@spy4x/platform/browser/passkey"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
-import type { ErrorAnswer } from "@ui/message.ts"
+import type { ErrorAnswer } from "@ui/shell/message.ts"
 import { languages } from "../i18n.ts"
+import { track } from "../analytics.ts"
 import { apiFetch } from "./api.ts"
 import { spendBotCheck } from "./bot-check.ts"
 import {
@@ -25,6 +27,7 @@ import {
   useFlagStorage,
 } from "./auth-owed-sign-out.ts"
 import { PendingSecondFactor, sessionState, SessionUser, signOutChosen } from "./session.ts"
+import { referralField } from "./referral.ts"
 
 export { type OwedSignOutOutcome, settleOwedSignOut, useFlagStorage }
 export {
@@ -119,7 +122,9 @@ export async function bootstrapSession(
 
 async function handleAuthResponse(
   result: Awaited<ReturnType<typeof apiFetch<SessionUser | PendingSecondFactor>>>,
-): Promise<{ ok: boolean; mfaRequired: boolean; error?: string; refusal?: ErrorAnswer }> {
+): Promise<
+  { ok: boolean; mfaRequired: boolean; error?: string; refusal?: ErrorAnswer } & InvitationMark
+> {
   if (!result.ok) {
     return {
       ok: false,
@@ -129,14 +134,16 @@ async function handleAuthResponse(
     }
   }
   const mfaRequired = result.status === 202
+  // The mark is about this sign-up, not the person, so the kept profile leaves it out.
+  const { invitationAccepted, ...user } = (result.data ?? {}) as User & InvitationMark
   forgetOwedSignOut()
   sessionState.value = {
     ...sessionState.value,
-    user: mfaRequired ? null : result.data as User,
+    user: mfaRequired || !result.data ? null : user,
     isMfaRequired: mfaRequired,
     isReady: true,
   }
-  return { ok: true, mfaRequired }
+  return { ok: true, mfaRequired, invitationAccepted }
 }
 
 /** Signs in with an e-mail address, or the username of an account made before addresses. */
@@ -145,11 +152,18 @@ export async function signIn(login: string, password: string): Promise<{
   mfaRequired: boolean
   error?: string
   refusal?: ErrorAnswer
+  /** The request never reached the API, such as with the network off. */
+  offline?: boolean
 }> {
-  const result = await apiFetch<SessionUser | PendingSecondFactor>(`/api/auth/password/check`, {
-    method: `POST`,
-    body: JSON.stringify({ login, password }),
-  })
+  let result
+  try {
+    result = await apiFetch<SessionUser | PendingSecondFactor>(`/api/auth/password/check`, {
+      method: `POST`,
+      body: JSON.stringify({ login, password }),
+    })
+  } catch (_unreachable) {
+    return { ok: false, mfaRequired: false, offline: true }
+  }
   return handleAuthResponse(result)
 }
 
@@ -160,9 +174,17 @@ export type PasskeySignInAnswer =
   | { ok: false; cancelled: true }
   /**
    * It failed. `picked` says whether the device gave a passkey and the server refused it; before
-   * that, the server's options or the device itself failed.
+   * that, the server's options or the device itself failed. `offline` when a request never
+   * reached the API.
    */
-  | { ok: false; cancelled: false; picked: boolean; error: string; refusal?: ErrorAnswer }
+  | {
+    ok: false
+    cancelled: false
+    picked: boolean
+    error: string
+    refusal?: ErrorAnswer
+    offline?: boolean
+  }
 
 /**
  * Signs in with a passkey. Signed out, any passkey of the site will do, and `autofill`
@@ -180,10 +202,18 @@ export async function signInWithPasskey(
   } = {},
 ): Promise<PasskeySignInAnswer> {
   const base = confirm ? `/api/auth/passkeys/confirm` : `/api/auth/passkeys/sign-in`
-  const options = await apiFetch<Parameters<typeof getPasskey>[0]>(`${base}/options`, {
-    method: `POST`,
-    signal,
-  })
+  let options
+  try {
+    options = await apiFetch<Parameters<typeof getPasskey>[0]>(`${base}/options`, {
+      method: `POST`,
+      signal,
+    })
+  } catch (_unreachable) {
+    // An aborted request was given up on purpose: nothing to say.
+    return signal?.aborted
+      ? { ok: false, cancelled: true }
+      : { ok: false, cancelled: false, picked: false, error: ``, offline: true }
+  }
   if (!options.ok) {
     return {
       ok: false,
@@ -201,10 +231,15 @@ export async function signInWithPasskey(
     return { ok: false, cancelled: false, picked: false, error: `` }
   }
   if (!credential) return { ok: false, cancelled: true }
-  const result = await apiFetch<SessionUser | PendingSecondFactor>(base, {
-    method: `POST`,
-    body: JSON.stringify(credential),
-  })
+  let result
+  try {
+    result = await apiFetch<SessionUser | PendingSecondFactor>(base, {
+      method: `POST`,
+      body: JSON.stringify(credential),
+    })
+  } catch (_unreachable) {
+    return { ok: false, cancelled: false, picked: true, error: ``, offline: true }
+  }
   if (!result.ok && result.status === 404 && options.data.rpId) {
     await signalUnknownPasskey(options.data.rpId, credential.id, browser)
   }
@@ -224,18 +259,20 @@ export async function signInWithPasskey(
 /**
  * Answers "Create a new account" after a provider sign-in nobody here was known by: the server
  * creates the account the provider vouched for and signs it in. `invitation` is the token of the
- * invitation link the person came from (`invitationTokenOf`): the account joins its group.
+ * invitation link the person came from (`invitationTokenOf`); `invitationAccepted` says that the
+ * account joined its group.
  */
-export async function confirmProviderSignUp(invitation: string | null = null): Promise<{
-  ok: boolean
-  mfaRequired: boolean
-  error?: string
-}> {
+export async function confirmProviderSignUp(
+  invitation: string | null = null,
+): Promise<{ ok: boolean; mfaRequired: boolean; error?: string } & InvitationMark> {
+  const fields = invitationField(invitation)
   const result = await apiFetch<SessionUser | PendingSecondFactor>(`/api/auth/sign-up/confirm`, {
     method: `POST`,
-    ...(invitation === null ? {} : { body: JSON.stringify({ invitation }) }),
+    ...(Object.keys(fields).length === 0 ? {} : { body: JSON.stringify(fields) }),
   })
-  return handleAuthResponse(result)
+  const signedUp = await handleAuthResponse(result)
+  if (signedUp.ok) track(`signed-up`)
+  return signedUp
 }
 
 /** What a request of the sign-up's code step answered. */
@@ -249,14 +286,15 @@ export type SignUpStepAnswer =
 
 /**
  * The `invitation` field of a sign-up's body, or none without a token: an `invite` server needs it
- * to make the account, an `open` one ignores it.
+ * to make the account, and an `open` one accepts it while its free plan allows nothing, else
+ * ignores it. With it goes the kept `referral` code, if any.
  */
-function invitationField(invitation: string | null): { invitation?: string } {
-  return invitation === null ? {} : { invitation }
+function invitationField(invitation: string | null): { invitation?: string; referral?: string } {
+  return { ...(invitation === null ? {} : { invitation }), ...referralField() }
 }
 
 /** The answer of a call that never reached the API, such as with the network off. */
-const UNREACHED: SignUpStepAnswer = { ok: false, offline: true }
+const UNREACHED: Extract<SignUpStepAnswer, { ok: false }> = { ok: false, offline: true }
 
 /**
  * Starts a sign-up with an address and a password. The API answers the same for every address and
@@ -305,7 +343,9 @@ export async function readWaitingSignUp(): Promise<WaitingPasswordSignUp | null 
 
 /** What the right code, or a wrong one, did to the waiting sign-up. */
 export type SignUpVerifyAnswer =
-  | SignUpStepAnswer
+  | Extract<SignUpStepAnswer, { ok: false }>
+  /** Signed in; `invitationAccepted` when the new account joined its invitation's group. */
+  | ({ ok: true } & InvitationMark)
   /** An account already uses the address. Nothing was created; the sign-up is gone. */
   | { ok: false; accountExists: ExistingAccountAnswer }
   /** A guest's address belongs to another account: the choice waits on `/keep/taken`. */
@@ -337,7 +377,10 @@ export async function verifySignUp(
   const signedIn = await handleAuthResponse(
     result as Awaited<ReturnType<typeof apiFetch<SessionUser | PendingSecondFactor>>>,
   )
-  return signedIn.ok ? { ok: true } : { ok: false, error: signedIn.error }
+  if (signedIn.ok) track(`signed-up`)
+  return signedIn.ok
+    ? { ok: true, invitationAccepted: signedIn.invitationAccepted }
+    : { ok: false, error: signedIn.error }
 }
 
 /** Asks for a new code for the waiting sign-up. */
@@ -407,11 +450,16 @@ export async function signOut(): Promise<void> {
 
 export async function checkTotp(
   otp: string,
-): Promise<{ ok: boolean; error?: string; refusal?: ErrorAnswer }> {
-  const result = await apiFetch<SessionUser>(`/api/auth/totp/check`, {
-    method: `POST`,
-    body: JSON.stringify({ otp }),
-  })
+): Promise<{ ok: boolean; error?: string; refusal?: ErrorAnswer; offline?: boolean }> {
+  let result
+  try {
+    result = await apiFetch<SessionUser>(`/api/auth/totp/check`, {
+      method: `POST`,
+      body: JSON.stringify({ otp }),
+    })
+  } catch (_unreachable) {
+    return { ok: false, offline: true }
+  }
   if (!result.ok) {
     return { ok: false, error: result.error.message, refusal: result.error }
   }

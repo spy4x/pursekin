@@ -106,7 +106,11 @@ export function fakeSignIn(
     completeSignUp: async () => {
       calls.push("completeSignUp")
       return succeed
-        ? { outcome: SignUpOutcome.Created, signedIn: await signedIn() }
+        ? {
+          outcome: SignUpOutcome.Created,
+          signedIn: await signedIn(),
+          invitationAccepted: false,
+        }
         : { outcome: SignUpOutcome.WrongCode }
     },
     requestSignInCode: () => (calls.push("requestSignInCode"), Promise.resolve()),
@@ -122,6 +126,7 @@ export function fakeSignIn(
           signedIn: await signedIn(),
           email: "alice@example.com",
           next: "/notes",
+          invitationAccepted: false,
         }
         : { outcome: SignInCodeOutcome.WrongCode }
     },
@@ -183,6 +188,9 @@ export function fakeSignIn(
     endOtherSessions: () => (calls.push("endOtherSessions"), Promise.resolve(1)),
     expireSessions: () => Promise.resolve(),
     entitledSession: () => Promise.resolve(null),
+    startViewAs: () => Promise.reject(new Error("not used by these routes")),
+    openViewAs: () => Promise.reject(new Error("not used by these routes")),
+    viewAsOperatorName: () => Promise.reject(new Error(`unexpected view operator lookup`)),
   }
 }
 

@@ -1,17 +1,17 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
-import { RecurringScreen } from "@ui/recurring-screen.tsx"
-import { useAppText } from "@ui/i18n.ts"
-import type { Message } from "@ui/message.ts"
+import { canWrite, groupTimeZone } from "@domain/groups"
+import { RecurringScreen } from "@ui/recurring/recurring-screen.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
+import type { Message } from "@ui/shell/message.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { recurringStore } from "../state/recurring.ts"
 import { RECURRING_MESSAGES, recurringPlan, recurringRefusal } from "../state/recurring-refusal.ts"
-import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
+import { useLinkedGroup } from "./linked-group.ts"
 import { transactionAccounts, transactionCategories } from "./transaction-rows.ts"
 import { recurringScreenRows, recurringUndoText } from "./recurring-rows.ts"
 import { useUndoToast } from "./use-undo-toast.ts"
@@ -20,13 +20,15 @@ import { useUndoToast } from "./use-undo-toast.ts"
  * Wires the repeating entries page to the stores for `/recurring`: the rules of the person's
  * selected household and the dates they make next. Whoever may write notes may skip a date and
  * open a rule's editor; a viewer reads both lists. The Undo of a rule deleted in its editor shows
- * here, where the editor sends the person.
+ * here, where the editor sends the person. `?group=` opens a household other than the selected one
+ * (`useLinkedGroup`).
  */
 export function RecurringView() {
   const [, navigate] = useLocation()
   const t = useAppText()
   const store = recurringStore
-  const groupId = selectionStore.groupId.value
+  // The Clipper names its household in the link (`?group=`), which may not be the selected one.
+  const groupId = useLinkedGroup()
   const [skipping, setSkipping] = useState<string | null>(null)
   const [skipError, setSkipError] = useState<Message | null>(null)
   useEffect(() => {
@@ -38,7 +40,7 @@ export function RecurringView() {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const context = {
     accounts: transactionAccounts(accountsStore.accounts.value),
     categories: transactionCategories(categoriesStore.categories.value),
@@ -53,7 +55,7 @@ export function RecurringView() {
     (store.error.value ? recurringRefusal(store.error.value, RECURRING_MESSAGES.load).form : null)
   return (
     <RecurringScreen
-      group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+      group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
       rules={rules}
       upcoming={upcoming}
       today={context.today}
@@ -62,7 +64,7 @@ export function RecurringView() {
       listError={listError}
       listPlan={undoError ? recurringPlan(undoError) : null}
       skipping={skipping}
-      onSkip={canWrite && groupId
+      onSkip={writable && groupId
         ? async (id, date) => {
           setSkipping(`${id}:${date}`)
           setSkipError(null)

@@ -14,10 +14,23 @@ import {
 import { type Feature, tiers } from "./feature-tiers.tsx"
 import type { Site } from "./use-site.tsx"
 import type { Language } from "@domain/identity"
-import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
+import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+
+/** Per language, the words that point up or down the page ("see below"). */
+const POINTS_UP_OR_DOWN: Record<Language, RegExp> = {
+  en: /\b(above|below)\b/i,
+  de: /(?<!\p{L})(oben|unten)(?!\p{L})/iu,
+  es: /(?<!\p{L})(arriba|abajo)(?!\p{L})/iu,
+  fr: /ci-dessus|ci-dessous|plus haut|plus bas/i,
+  "pt-BR": /(?<!\p{L})(acima|abaixo)(?!\p{L})/iu,
+  ru: /(?<!\p{L})(выше|ниже)(?!\p{L})/iu,
+  ar: /أعلاه|أدناه/,
+  ja: /上記|下記/,
+  "zh-CN": /上文|下文|上述|如下/,
+}
 
 const english = siteEnglishText()
 /** The feature pages in English. */
@@ -327,6 +340,22 @@ describe("the feature pages", () => {
     }
   })
 
+  it("describes a translated page in its own language, with its trail in that language", async () => {
+    const german = siteTranslator(`de`)
+    const graph = jsonLdGraph((await get(`/de/features/budgets`)).html)
+    const webPage = graph.find((entity) => entity["@type"] === `WebPage`)!
+    const trail = graph.find((entity) => entity["@type"] === `BreadcrumbList`) as {
+      itemListElement: { name: string }[]
+    }
+
+    expect(webPage.inLanguage).toBe(`de`)
+    expect(webPage.url).toBe(`${site}/de/features/budgets`)
+    const names = trail.itemListElement.map(({ name }) => name)
+    expect(names[1]).toBe(german.t(`SiteNav.features`))
+    expect(names.at(-1)).toBe(german.t(`FeaturePageBudgets.name`))
+    expect(names[1]).not.toBe(english.t(`SiteNav.features`))
+  })
+
   it("starts every answer with Yes, No or Not yet in every language, in words that stand alone", () => {
     for (const page of FEATURE_PAGES) {
       expect(page.questions.length, page.slug).toBeGreaterThanOrEqual(3)
@@ -356,15 +385,21 @@ describe("the feature pages", () => {
     }
   })
 
-  it("answers each /features question in words that stand alone, with no pointer up or down the page", async () => {
-    const faq = jsonLdGraph((await get(`/features`)).html)
-      .find((entity) => entity["@type"] === `FAQPage`) as {
-        mainEntity: { name: string; acceptedAnswer: { text: string } }[]
-      }
+  it("answers each /features question in words that stand alone, with no pointer up or down the page, in every language", async () => {
+    expect(Object.keys(POINTS_UP_OR_DOWN).sort(), `a language has no words in the table`)
+      .toEqual([...SITE_LANGUAGES].sort())
+    for (const language of SITE_LANGUAGES) {
+      const faq = jsonLdGraph((await get(localePath(language, `/features`))).html)
+        .find((entity) => entity["@type"] === `FAQPage`) as {
+          mainEntity: { name: string; acceptedAnswer: { text: string } }[]
+        }
 
-    expect(faq.mainEntity.length).toBeGreaterThan(0)
-    for (const { name, acceptedAnswer } of faq.mainEntity) {
-      expect(acceptedAnswer.text, name).not.toMatch(/\b(above|below)\b/i)
+      expect(faq.mainEntity.length, language).toBeGreaterThan(0)
+      for (const { name, acceptedAnswer } of faq.mainEntity) {
+        expect(acceptedAnswer.text, `${language}: ${name}`).not.toMatch(
+          POINTS_UP_OR_DOWN[language],
+        )
+      }
     }
   })
 
@@ -380,6 +415,38 @@ describe("the feature pages", () => {
     }
     expect(limits).not.toMatch(/transfer/i)
     expect(section).not.toMatch(/Recording a transfer/)
+  })
+
+  it("lists the AI review on /features after repeating entries, with its not-yet item, in every language's words", async () => {
+    const keys = [
+      `FeatureAiReview.title`,
+      `FeatureAiReview.lead`,
+      `FeatureAiReview.fact1`,
+      `FeatureAiReview.fact2`,
+      `FeatureAiReview.fact3`,
+      `FeatureAiReview.fact4`,
+      `FeatureAiReview.notYetCloud`,
+      `FeatureAiReview.code`,
+    ] as const
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      const { html } = await get(language === `en` ? `/features` : `/${language}/features`)
+      const section = (html.match(/<section id="ai-review"[\s\S]*?<\/section>/)?.[0] ?? ``)
+        .replaceAll(`&#39;`, `'`).replaceAll(`&quot;`, `"`)
+
+      expect(html.indexOf(`<section id="ai-review"`), language).toBeGreaterThan(
+        html.indexOf(`<section id="recurring"`),
+      )
+      expect(html.indexOf(`<section id="ai-review"`), language).toBeLessThan(
+        html.indexOf(`<section id="multi-currency"`),
+      )
+      const link = html.match(/href="#ai-review"[^>]*>([\s\S]*?)<\/a>/)?.[1]
+      expect(link, `${language} contents link`).toContain(t.t(`FeatureAiReview.nav`))
+      for (const key of keys) {
+        expect(section, `${language} ${key}`).toContain(t.t(key))
+        if (language !== `en`) expect(t.t(key), `${language} ${key}`).not.toBe(english.t(key))
+      }
+    }
   })
 
   it("links every feature page from its section on /features, in the page's language", async () => {

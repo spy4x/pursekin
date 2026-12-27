@@ -33,7 +33,6 @@ export default {
     "many": "В заметке может быть не больше {max} файлов. Не прикреплено {count} файлов: {names}.",
     "other": "В заметке может быть не больше {max} файлов. Не прикреплено {count} файла: {names}.",
   },
-  "AttachmentMessages.uploaded": "Файл {name} загружен",
   "AttachmentMessages.notReallyPdf": "{name} — на самом деле не PDF, поэтому файл не прикреплён.",
   "AttachmentMessages.notReallyJpeg": "{name} — на самом деле не JPEG, поэтому файл не прикреплён.",
   "AttachmentMessages.notReallyPng": "{name} — на самом деле не PNG, поэтому файл не прикреплён.",
@@ -42,6 +41,36 @@ export default {
   "AttachmentMessages.remove":
     "Не удалось убрать {name}. Проверьте подключение к интернету и попробуйте ещё раз.",
   "AttachmentMessages.linkExpired": "Ссылка устарела. Попробуйте ещё раз.",
+  "BlogComment.title": "Написать комментарий",
+  "BlogComment.loading": "Загружаем пост…",
+  "BlogComment.loadFailed":
+    "Не удалось загрузить пост. Проверьте подключение и попробуйте ещё раз.",
+  "BlogComment.retry": "Повторить",
+  "BlogComment.gone": "Этого поста больше нет.",
+  "BlogComment.field": "Ваш комментарий",
+  "BlogComment.hint": "Каждый комментарий перед публикацией читает человек.",
+  "BlogComment.send": "Отправить",
+  "BlogComment.sending": "Отправляем…",
+  "BlogComment.back": "Вернуться к посту",
+  "BlogComment.sentTitle": "Ваш комментарий ждёт одобрения",
+  "BlogComment.sentText": "Он появится под постом, когда его одобрят.",
+  "BlogComment.tooMany": {
+    "one":
+      "Вы отправили несколько комментариев за короткое время. Попробуйте ещё раз через {count} минуту.",
+    "few":
+      "Вы отправили несколько комментариев за короткое время. Попробуйте ещё раз через {count} минуты.",
+    "many":
+      "Вы отправили несколько комментариев за короткое время. Попробуйте ещё раз через {count} минут.",
+    "other":
+      "Вы отправили несколько комментариев за короткое время. Попробуйте ещё раз через {count} минуты.",
+  },
+  "BlogComment.offlineTitle": "Нет сети",
+  "BlogComment.offline":
+    "Чтобы отправить комментарий, нужен интернет. Текст останется здесь, пока вы снова не будете в сети.",
+  "BlogComment.discardTitle": "Удалить комментарий?",
+  "BlogComment.discardMessage": "Вы его ещё не отправили.",
+  "BlogComment.discardLeave": "Удалить комментарий",
+  "BlogComment.discardStay": "Продолжить писать",
   "Frame.overview": "Обзор",
   "Frame.notes": "Заметки",
   "Frame.activity": "История",
@@ -55,7 +84,7 @@ export default {
   "GroupActivity.forbiddenHint": "Если хотите узнать, что поменялось, спросите администратора.",
   "GroupActivity.loading": "Загружаем историю…",
   "GroupActivity.empty": "Пока ничего не происходило.",
-  "GroupActivity.emptyHint": "Здесь появятся изменения в группе и её заметках.",
+  "GroupActivity.emptyHint": "Здесь появятся изменения в группе, её заметках и метках.",
   "GroupActivity.emptyHintGroupOnly": "Здесь появятся изменения в группе.",
   "GroupActivity.loadingMore": "Загрузка…",
   "GroupActivity.loadMore": "Показать ещё",
@@ -318,6 +347,89 @@ export default {
     "Пока вы выбирали, кто-то другой сменил её на {code}. Оставьте свой вариант или нажмите «Отмена».",
   "GroupCurrency.loadFailed":
     "Не удалось загрузить основную валюту. Проверьте подключение и попробуйте ещё раз.",
+  "GroupAiReview.label": "ИИ-разбор",
+  "GroupAiReview.description":
+    "Разборы пишет {provider}. {providerStart} получает названия ваших категорий, суммы по категориям и месяцам, бюджеты с превышенным лимитом, регулярные расходы, а также общие суммы ваших доходов и расходов за последние 12 месяцев и за 12 месяцев до этого.",
+  "GroupAiReview.never":
+    "В разбор никогда не попадают описания, комментарии, контрагенты, названия счетов и имена участников. Каждый разбор учитывается в месячном лимите группы.",
+  "GroupAiReview.apps":
+    "Когда ИИ-разбор включён, приложение, подключённое по вашему API-токену, может также отправлять в {provider} текст страницы магазина, чтобы составить по нему черновик расхода.",
+  "GroupAiReview.on": "Включён",
+  "GroupAiReview.off": "Выключен",
+  "GroupAiReview.readOnly":
+    "Включать и выключать ИИ-разбор могут только администраторы и владелец.",
+  "GroupAiReview.offline": "Чтобы включить или выключить ИИ-разбор, нужно подключение к интернету.",
+  "GroupAiReview.failed": "Не удалось сохранить настройку ИИ-разбора. Попробуйте ещё раз.",
+  "GroupAiReview.changedElsewhereOn":
+    "Пока страница была открыта, кто-то другой включил ИИ-разбор. Сейчас он включён.",
+  "GroupAiReview.changedElsewhereOff":
+    "Пока страница была открыта, кто-то другой выключил ИИ-разбор. Сейчас он выключен.",
+  "AiReview.providerUnknown": "ИИ-сервис этого сервера",
+  "AiReview.providerUnknownStart": "ИИ-сервис этого сервера",
+  "AiReview.title": "ИИ-разбор",
+  "AiReview.intro": "{providerStart} изучает итоги группы и подсказывает, куда утекают деньги.",
+  "AiReview.button": "Получить ИИ-разбор",
+  "AiReview.note": "Каждый разбор учитывается в месячном лимите группы.",
+  "AiReview.loading": "Разбираем…",
+  "AiReview.loadingText":
+    "Разбираем финансы группы. Это может занять минуту-две. Можно уйти с этой страницы: результат будет ждать здесь.",
+  "AiReview.findingsTitle": "Что нашёл разбор",
+  "AiReview.findingsNote":
+    "Автор разбора — {provider}. Цифры под каждым пунктом взяты из ваших операций. Проверьте их, прежде чем что-то менять.",
+  "AiReview.reviewedAt": "Разбор сделан в {time}",
+  "AiReview.again": "Получить новый разбор",
+  "AiReview.link": "Открыть эти операции<hidden>: {category}, {from} — {to}</hidden>",
+  "AiReview.linkAll": "Открыть эти операции<hidden>: {from} — {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} за {month}, на {percent} выше среднего за 3 предыдущих месяца ({average}).",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} за {month}, на {percent} ниже среднего за 3 предыдущих месяца ({average}).",
+  "AiReview.factOverrunOne":
+    "{category}: лимит превышен за {month}, потрачено {spending} из {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category}: лимит превышен в {count} месяце:",
+    "few": "{category}: лимит превышен в {count} месяцах:",
+    "many": "{category}: лимит превышен в {count} месяцах:",
+    "other": "{category}: лимит превышен в {count} месяца:",
+  },
+  "AiReview.factOverrunMonth": "{month}: потрачено {spending} из {limit}",
+  "AiReview.factRecurring": "{category}: регулярные расходы — {monthly} в месяц, {yearly} в год.",
+  "AiReview.factSavingsKept":
+    "За последние 12 месяцев вы сохранили {percent} дохода (пришло {income}, ушло {spending}).",
+  "AiReview.factSavingsOver":
+    "За последние 12 месяцев вы потратили на {over} больше дохода ({income}).",
+  "AiReview.factSavingsPrevious": "За 12 месяцев до этого: сохранено {percent}.",
+  "AiReview.factSavingsPreviousOver": "За 12 месяцев до этого: потрачено на {over} больше дохода.",
+  "AiReview.emptyTitle": "Замечаний нет",
+  "AiReview.emptyText":
+    "Разбор сравнивает расходы за полные месяцы, бюджеты и регулярные расходы. Пока операций набралось всего за несколько месяцев, сравнивать почти нечего.",
+  "AiReview.readyCount": {
+    "one": "Разбор готов: {count} пункт",
+    "few": "Разбор готов: {count} пункта",
+    "many": "Разбор готов: {count} пунктов",
+    "other": "Разбор готов: {count} пункта",
+  },
+  "AiReview.readyNone": "Разбор готов: замечаний нет",
+  "AiReview.offline": "Чтобы получить разбор, нужно подключение к интернету.",
+  "AiReview.retry": "Повторить",
+  "AiReview.openSettings": "Открыть настройки группы",
+  "AiReview.householdLimitTitle": "Группа уже использовала все ИИ-разборы за этот месяц",
+  "AiReview.householdLimitText": "Новый разбор можно будет получить в следующем месяце.",
+  "AiReview.serverLimitTitle": "Этот сервер уже использовал все ИИ-разборы за этот месяц",
+  "AiReview.serverLimitText":
+    "Новый разбор можно будет получить в следующем месяце. Лимит может поднять тот, кто управляет этим сервером.",
+  "AiReview.aiOffTitle": "ИИ-разбор выключен",
+  "AiReview.aiOffText": "Пока вы ждали, кто-то выключил его для этой группы. Ничего не отправлено.",
+  "AiReview.unavailableTitle": "ИИ-разборы на этом сервере недоступны",
+  "AiReview.unavailableText":
+    "Ничего не отправлено. Тот, кто управляет этим сервером, отключил ИИ-сервис.",
+  "AiReview.providerFailedTitle": "{providerStart} не прислал разбор",
+  "AiReview.providerFailedText":
+    "Эта попытка всё равно учитывается в лимите за месяц. Попробуйте ещё раз через несколько минут.",
+  "AiReview.offlineTitle": "Нет сети",
+  "AiReview.failedTitle": "Не удалось получить разбор",
+  "AiReview.failedText":
+    "Проверьте подключение и попробуйте ещё раз. Если разбор успел начаться, он учитывается в лимите за месяц.",
   "BillReminder.section": "Напоминания о счетах",
   "BillReminder.label": "Напоминать",
   "BillReminder.off": "Выключено",
@@ -909,6 +1021,8 @@ export default {
     "other": "Показаны первые {shown} из {count} участника.",
   },
   "GroupMembers.you": "вы",
+  "GroupMembers.guest": "Гость",
+  "GroupMembers.waitingForDeletion": "Ожидает удаления",
   "GroupMembers.lastSeen": "Последний визит: <value>{when}</value>",
   "GroupMembers.saving": "Сохраняем…",
   "GroupMembers.actions": "Действия с участником {name}",
@@ -1011,7 +1125,7 @@ export default {
   "Groups.roleEditor": "Редактор",
   "Groups.roleAdmin": "Администратор",
   "Groups.roleOwner": "Владелец",
-  "Groups.loadFailed": "Не удалось загрузить группы",
+  "Groups.loadFailed": "Не удалось загрузить группы. Проверьте подключение и попробуйте ещё раз.",
   "Groups.deleteFailed": "Не удалось удалить группу",
   "Groups.restoreFailed": "Не удалось восстановить группу",
   "InvitationNew.back": "К участникам",
@@ -1035,6 +1149,7 @@ export default {
   "InvitationNew.discardLeave": "Не сохранять",
   "InvitationNew.discardStay": "Продолжить редактирование",
   "GroupBillingPanel.planFree": "Бесплатный",
+  "GroupBillingPanel.noPlan": "<plan>Нет тарифа</plan>",
   "GroupBillingPanel.paymentFailed": {
     "one":
       "Платёж не прошёл. Чтобы сохранить тариф {plan}, обновите карту кнопкой «Сменить карту» до {date} (остался {count} день).",
@@ -1047,6 +1162,8 @@ export default {
   },
   "GroupBillingPanel.paymentFailedFree":
     "Платёж не прошёл, и группа перешла на бесплатный тариф. Чтобы вернуть {plan}, обновите карту кнопкой «Сменить карту».",
+  "GroupBillingPanel.paymentFailedNoPlan":
+    "Платёж не прошёл, и группа осталась без тарифа. Чтобы вернуть {plan}, обновите карту кнопкой «Сменить карту».",
   "GroupBillingPanel.offline": "Сервер недоступен. Попробуйте ещё раз.",
   "GroupBillingPanel.unreadable": "Не удалось загрузить тариф",
   "GroupBillingPanel.unsafePage":
@@ -1085,6 +1202,8 @@ export default {
   },
   "GroupBillingPanel.upgrade": "Перейти на {plan}",
   "GroupBillingPanel.trialUsed": "Вы уже использовали пробный период в другой группе.",
+  "GroupBillingPanel.trialUsedOn":
+    "Вы уже использовали пробный период в группе «<name>{name}</name>».",
   "GroupBillingPanel.finePrint":
     "Оплата ежемесячно за каждого участника. Отменить можно в любой момент — {plan} останется до конца оплаченного периода.",
   "GroupBillingPanel.trialEnds": {
@@ -1104,6 +1223,10 @@ export default {
   "GroupBillingPanel.ending": "Тариф {plan} закончится {date}, и группа перейдёт на бесплатный.",
   "GroupBillingPanel.endingNoDate":
     "Тариф {plan} закончится вместе с текущим периодом, и группа перейдёт на бесплатный.",
+  "GroupBillingPanel.endingNoPlan":
+    "Тариф {plan} закончится {date}, и группа останется без тарифа.",
+  "GroupBillingPanel.endingNoDateNoPlan":
+    "Тариф {plan} закончится вместе с текущим периодом, и группа останется без тарифа.",
   "GroupBillingPanel.renew": "Продлить {plan}",
   "GroupBillingPanel.gift": "До {date} этот тариф у вас в подарок.",
   "GroupBillingPanel.giftNoEnd": "Этот тариф подарен вам бессрочно.",
@@ -1172,8 +1295,26 @@ export default {
     "many": "Передумали? Попросите о возврате в течение {count} дней — вернём всю сумму.",
     "other": "Передумали? Попросите о возврате в течение {count} дня — вернём всю сумму.",
   },
+  "GroupBillingPanel.yearlyOffer": "Или {price} за год — на {amount} меньше.",
+  "GroupBillingPanel.yearlyOfferMember": "Или {price} в год за участника — на {amount} меньше.",
+  "GroupBillingPanel.continueToPaymentYear": "Перейти к оплате за год",
+  "GroupBillingPanel.upgradeYear": "Перейти на {plan} с оплатой за год",
+  "GroupBillingPanel.renewsYear":
+    "Сегодня {amount}, затем {amount} каждый год, пока вы не отмените подписку.",
+  "GroupBillingPanel.renewsYearTrial": {
+    "one": "{count} день бесплатно, затем {amount} каждый год, пока вы не отмените подписку.",
+    "few": "{count} дня бесплатно, затем {amount} каждый год, пока вы не отмените подписку.",
+    "many": "{count} дней бесплатно, затем {amount} каждый год, пока вы не отмените подписку.",
+    "other": "{count} дня бесплатно, затем {amount} каждый год, пока вы не отмените подписку.",
+  },
   "GroupBillingPanel.joinInstead":
     "Хотите присоединиться к чужой группе? Попросите её владельца прислать ссылку-приглашение — платить не нужно.",
+  "ReferralLink.title": "Пригласите друга",
+  "ReferralLink.description":
+    "Поделитесь ссылкой. Когда друг зарегистрируется по ней и оплатит подписку, вы оба получите месяц бесплатно.",
+  "ReferralLink.label": "Ваша реферальная ссылка",
+  "ReferralLink.copy": "Скопировать ссылку",
+  "ReferralLink.copied": "Ссылка скопирована",
   "HomeView.opening": "Открываем приложение…",
   "GroupBillingView.trialStarted": {
     "one": "Начался пробный период {plan} на {count} день",
@@ -1323,7 +1464,7 @@ export default {
   "OverviewScreen.emptyGroupText":
     "Обзор наполнится, когда участники группы начнут добавлять заметки.",
   "OverviewScreen.newNote": "Новая заметка",
-  "OverviewScreen.choosePlanText": "Чтобы что-то добавить, выберите тариф.",
+  "OverviewScreen.choosePlanText": "Чтобы добавлять счета и операции, выберите тариф.",
   "OverviewScreen.choosePlan": "Выбрать тариф",
   "OverviewScreen.allHidden": "Все виджеты скрыты",
   "OverviewScreen.allHiddenText": "Выберите, какие показывать.",
@@ -1401,6 +1542,17 @@ export default {
   "PlanRefusalNotice.noPlanTitle": "У группы {group} нет платного тарифа",
   "PlanRefusalNotice.noPlanTitleUnnamed": "У этой группы нет платного тарифа",
   "PlanRefusalNotice.noPlanText": "Чтобы что-то добавить, выберите тариф.",
+  "PlanRefusalNotice.noNotesTitle": "Заметки не входят в тариф группы {group}",
+  "PlanRefusalNotice.noNotesTitleUnnamed": "Заметки не входят в тариф этой группы",
+  "PlanRefusalNotice.noNotesText": "Чтобы добавлять заметки, выберите тариф.",
+  "PlanRefusalNotice.noMembersTitle":
+    "Тариф группы {group} не позволяет добавлять других участников",
+  "PlanRefusalNotice.noMembersTitleUnnamed":
+    "Тариф этой группы не позволяет добавлять других участников",
+  "PlanRefusalNotice.noMembersText": "Чтобы добавлять участников, выберите тариф.",
+  "PlanRefusalNotice.noFilesTitle": "Файлы не входят в тариф группы {group}",
+  "PlanRefusalNotice.noFilesTitleUnnamed": "Файлы не входят в тариф этой группы",
+  "PlanRefusalNotice.noFilesText": "Чтобы добавлять файлы, выберите тариф.",
   "GuestProfile.accountType": "Тип аккаунта",
   "GuestProfile.guestAccount": "Гостевой аккаунт. Открывается только в этом браузере.",
   "GuestProfile.methods": "Способы входа",
@@ -1429,6 +1581,8 @@ export default {
   "GuestProfile.telegramTitle": "Для Telegram нужен способ входа",
   "GuestProfile.telegramText":
     "Привязанный чат действует от вашего имени не из браузера. Сначала добавьте способ входа.",
+  "GuestProfile.commentTitle": "Для комментариев нужен способ входа",
+  "GuestProfile.commentText": "Сначала добавьте способ входа, а потом напишите комментарий.",
   "GuestProfile.otherTitle": "Для этого нужен способ входа",
   "GuestProfile.otherText": "Сначала добавьте способ входа, а потом попробуйте ещё раз.",
   "GuestProfile.notNow": "Не сейчас",
@@ -1589,6 +1743,21 @@ export default {
   "MoveNote.move": "Перенести",
   "NewNote.title": "Новая заметка",
   "NewNote.close": "Закрыть",
+  "Feedback.title": "Отправить отзыв",
+  "Feedback.close": "Закрыть",
+  "Feedback.message": "Сообщение",
+  "Feedback.rating": "Оценка (необязательно)",
+  "Feedback.noRating": "Без оценки",
+  "Feedback.mayQuote": "Можно цитировать меня на сайте",
+  "Feedback.quoteName": "Имя для показа (необязательно)",
+  "Feedback.quoteNameHint":
+    "Показывается рядом с цитатой. Оставьте пустым, чтобы вас процитировали без имени.",
+  "Feedback.showPicture": "Показывать моё фото профиля",
+  "Feedback.cancel": "Отмена",
+  "Feedback.send": "Отправить",
+  "Feedback.sending": "Отправляем…",
+  "Feedback.sent": "Спасибо, ваш отзыв отправлен.",
+  "Feedback.failed": "Отзыв не отправлен. Проверьте подключение и попробуйте ещё раз.",
   "NewNote.titleLabel": "Заголовок",
   "NewNote.groupLabel": "Группа",
   "NewNote.chooseGroup": "Выберите группу",
@@ -1681,21 +1850,25 @@ export default {
   "NoteEditorView.duplicateFailed": "Не удалось дублировать заметку",
   "NoteEditorView.savedTitle": "Заметка сохранена",
   "NoteEditorView.saved": "Изменения в «{title}» сохранены.",
+  "NoteEditor.lostAccess":
+    "У вас больше нет доступа к этой группе. Скопируйте черновик перед выходом.",
+  "NoteEditorView.groupChanged":
+    "Группа изменилась в другом месте. Чтобы переключиться, сохраните или удалите этот черновик.",
   "NoteEditorView.unsaved": "Есть несохранённые изменения. Если уйти сейчас, они пропадут.",
   "NoteMessages.titleRequired": "Введите заголовок.",
   "NoteMessages.conflict": "Пока вы редактировали, кто-то изменил эту заметку.",
   "NoteMessages.deleteConflict": "Кто-то изменил эту заметку, поэтому она не удалена.",
   "NoteMessages.gone": "Эту заметку удалили.",
-  "NoteMessages.load": "Не удалось загрузить заметки",
+  "NoteMessages.load": "Не удалось загрузить заметки.",
   "NoteMessages.create": "Не удалось создать заметку. Попробуйте ещё раз.",
-  "NoteMessages.save": "Не удалось сохранить заметку",
-  "NoteMessages.delete": "Не удалось удалить заметку",
-  "NoteMessages.move": "Не удалось перенести заметки",
+  "NoteMessages.save": "Не удалось сохранить заметку.",
+  "NoteMessages.delete": "Не удалось удалить заметку.",
+  "NoteMessages.move": "Не удалось перенести заметки.",
   "NoteMessages.moveOffline":
     "Чтобы переносить заметки, нужен интернет. Попробуйте, когда снова будете в сети.",
   "NoteMessages.moveNone": "Выберите заметки, которые хотите перенести.",
   "NoteMessages.moveUnsaved": "Сохраните или отмените изменения, прежде чем переносить заметку.",
-  "NoteMessages.restore": "Не удалось восстановить заметку",
+  "NoteMessages.restore": "Не удалось восстановить заметку.",
   "NoteMessages.restoreOffline":
     "Чтобы восстановить заметку, нужен интернет. Попробуйте, когда снова будете в сети.",
   "NoteMessages.restoreGone": "Этой заметки уже нет среди удалённых.",
@@ -1953,7 +2126,6 @@ export default {
   "ProfileAccount.notSet": "Не указано",
   "ProfileAccount.editName": "Изменить<hidden> имя</hidden>",
   "ProfileAccount.email": "Почта",
-  "ProfileAccount.enterCode": "Ввести код",
   "ProfileAccount.addEmail": "Добавить<hidden> почту</hidden>",
   "ProfileAccount.changeEmail": "Изменить<hidden> почту</hidden>",
   "ProfileAccount.editTitle": "Изменить имя",
@@ -2080,9 +2252,9 @@ export default {
   "ProfileScreen.appearanceText": "Как приложение выглядит на этом устройстве.",
   "ProfileScreen.notifications": "Уведомления",
   "ProfileScreen.notificationsText": "Куда сообщать об изменениях в ваших группах.",
-  "ProfileScreen.apiTokens": "API-токены",
+  "ProfileScreen.apiTokens": "API-токены и приложения",
   "ProfileScreen.apiTokensText":
-    "Дайте скрипту или другому сервису доступ к одной из ваших групп без пароля.",
+    "Дайте скрипту, ИИ-помощнику или другому сервису доступ к одной из ваших групп без пароля.",
   "ProfileScreen.dangerZone": "Удаление аккаунта",
   "ProfileScreen.dangerZoneText": "Удалите аккаунт и всё, что видите только вы.",
   "ProfileScreen.codeTitle": "Введите одноразовый код",
@@ -2204,10 +2376,10 @@ export default {
   "ProfileView.profileSavedBody": "Изменения в профиле сохранены.",
   "ProfileView.passwordChanged": "Пароль изменён",
   "ProfileView.tokensRevoked": {
-    "one": "Отозван {count} API-токен.",
-    "few": "Отозваны {count} API-токена.",
-    "many": "Отозвано {count} API-токенов.",
-    "other": "Отозвано {count} API-токена.",
+    "one": "Отозван {count} API-токен или приложение.",
+    "few": "Отозваны API-токены и приложения: {count}.",
+    "many": "Отозваны API-токены и приложения: {count}.",
+    "other": "Отозваны API-токены и приложения: {count}.",
   },
   "ProfileView.usePassword": "При следующем входе используйте новый пароль.",
   "ProfileView.passwordSet": "Пароль задан",
@@ -2220,7 +2392,11 @@ export default {
   "ProfileView.emailVerified": "Почта подтверждена",
   "ProfileView.emailVerifiedBody": "Ваш адрес подтверждён.",
   "ProfileView.tokenRevoked": "Токен отозван",
-  "ProfileView.tokenRevokedBody": "Этот токен больше не работает.",
+  "ProfileView.tokenRevokedBody": "«{name}» больше не работает.",
+  "ProfileView.appRevoked": "Доступ отозван",
+  "ProfileView.appRevokedBody": "{app} больше не может работать с вашей группой.",
+  "ProfileView.credentialsDeleted": "Учётные данные удалены",
+  "ProfileView.credentialsDeletedBody": "«{name}» больше не сможет подключиться.",
   "ProviderProof.passkey": "ключ доступа",
   "ProviderProof.link": "код из письма",
   "ProviderProof.fresh": "Вы только что вошли через {methods}, поэтому пароль не нужен.",
@@ -2305,6 +2481,7 @@ export default {
   "SignInMethods.addedUsed": "Добавлен <added></added> · последний вход <used></used>",
   "SignInMethods.addedUnused": "Добавлен <added></added> · ещё не использовался",
   "SignInMethods.usedHere": "Использован на этом устройстве",
+  "SignInMethods.linkedAccount": "Привязанный аккаунт",
   "SignInMethods.onlyPasskey": "Это ваш единственный способ входа, поэтому его нельзя убрать.",
   "SignInMethods.onlyLinked": "Это ваш единственный способ входа, поэтому его нельзя отвязать.",
   "SignInMethods.passkeyNotSaved": "Не удалось сохранить ключ доступа. Попробуйте ещё раз.",
@@ -2406,6 +2583,7 @@ export default {
   "Search.downloadDetailPlain": "ZIP-архив с профилем и группами",
   "Search.changePicture": "Сменить фото профиля",
   "Search.turnOffTwoFactor": "Отключить двухфакторную защиту",
+  "Search.feedback": "Отправить отзыв",
   "Search.newAccount": "Новый счёт",
   "Search.exportGroup": "Экспорт группы",
   "Search.switchToAccount": "Перейти в {account}",
@@ -2421,6 +2599,7 @@ export default {
   "Shortcuts.off": "Горячие клавиши из одной буквы на этом устройстве выключены.",
   "Shortcuts.search": "Поиск или команда",
   "Shortcuts.newNoteRow": "Новая заметка",
+  "Shortcuts.feedbackRow": "Отправить отзыв",
   "Shortcuts.undo": "Отменить удаление, пока видно сообщение",
   "Shortcuts.notifications": "Уведомления",
   "Shortcuts.profile": "Профиль",
@@ -2636,7 +2815,7 @@ export default {
   "ApiDocsLink.newTab": ", откроется в новой вкладке",
   "ApiTokenNewScreen.title": "Новый API-токен",
   "ApiTokenNewScreen.copyTitle": "Скопируйте токен",
-  "ApiTokenNewScreen.back": "К API-токенам",
+  "ApiTokenNewScreen.back": "К API-токенам и приложениям",
   "ApiTokenNewScreen.intro": "Токен даёт скрипту доступ к одной группе через API.",
   "ApiTokenNewScreen.docs": "Документация API",
   "ApiTokenNewScreen.loadingGroups": "Загружаем ваши группы…",
@@ -2683,22 +2862,34 @@ export default {
   "ApiTokenNewView.discardMessage": "Токен ещё не создан.",
   "ApiTokenNewView.discard": "Не сохранять",
   "ApiTokenNewView.keepEditing": "Продолжить редактирование",
-  "ApiTokens.failed": "Не удалось загрузить или отозвать API-токены. Попробуйте ещё раз.",
-  "ApiTokens.savedCopyTitle": "Сохранённый список API-токенов",
+  "ApiTokens.failed": "Не удалось загрузить или изменить токены и приложения. Попробуйте ещё раз.",
+  "ApiTokens.savedCopyTitle": "Сохранённый список токенов и приложений",
   "ApiTokens.savedCopyBody":
-    "Сервер недоступен. Показываем список, сохранённый на этом устройстве: {time}. Токенов, созданных или отозванных после этого, в нём нет.",
+    "Сервер недоступен. Показываем список, сохранённый на этом устройстве: {time}. Того, что добавлено или отозвано после этого, в нём нет.",
+  "ApiTokens.connectApp": "Подключить приложение",
   "ApiTokens.new": "Новый токен",
   "ApiTokens.howToUse": "Как пользоваться токеном",
-  "ApiTokens.loading": "Загружаем токены…",
-  "ApiTokens.emptyTitle": "API-токенов нет",
+  "ApiTokens.loading": "Загружаем токены и приложения…",
+  "ApiTokens.emptyTitle": "Доступ пока никому не выдан",
   "ApiTokens.emptyText":
-    "Токен действует от вашего имени в одной группе — только чтение или чтение и запись.",
+    "Создайте токен для скрипта или подключите приложение, например Claude или Gemini. И токен, и приложение работают только в одной группе.",
+  "ApiTokens.revokeFailed": "Не удалось отозвать «{name}». {reason}",
+  "ApiTokens.stillApproved":
+    "Приложение разрешали несколько раз, и у него ещё есть доступ. Отзовите его в списке.",
+  "ApiTokens.alreadyEnded": "У «{name}» уже нет доступа. Отзывать больше нечего.",
   "ApiTokens.revokeNamed": "Отозвать <name>{name}</name>",
-  "ApiTokens.passwordRevokes": "Если сменить или сбросить пароль, все токены будут отозваны.",
+  "ApiTokens.appBadge": "Приложение",
+  "ApiTokens.selfNamed": "Называет себя «<name>{selfName}</name>»",
+  "ApiTokens.passwordRevokes":
+    "Если сменить или сбросить пароль, все токены и приложения будут отозваны.",
   "ApiTokens.revokeTitle": "Отозвать «<name>{name}</name>»?",
   "ApiTokens.revokeMessage":
     "Всё, что использует этот токен, сразу перестанет работать. Отменить это нельзя.",
   "ApiTokens.revoke": "Отозвать",
+  "ApiTokens.revokeAppTitle": "Отозвать доступ у «<name>{name}</name>»?",
+  "ApiTokens.revokeAppMessage":
+    "С этого момента оно больше не сможет работать с вашей группой. То, что оно уже прочитало, останется у компании, которой оно принадлежит. Чтобы снова им пользоваться, подключите его ещё раз.",
+  "ApiTokens.revokeApp": "Отозвать доступ",
   "ApiTokens.cancel": "Отмена",
   "ApiTokens.readWrite": "Чтение и запись",
   "ApiTokens.readOnly": "Только чтение",
@@ -2706,6 +2897,75 @@ export default {
   "ApiTokens.neverExpires": "Бессрочный",
   "ApiTokens.lastUsed": "Последнее использование: <when>{when}</when>",
   "ApiTokens.neverUsed": "Ещё не использовался",
+  "AppCredentials.title": "Учётные данные приложений",
+  "AppCredentials.text": "Все Client ID и Client secret, которые вы создали для приложений.",
+  "AppCredentials.redirect": "Возвращает вас на <host>{redirectHost}</host>",
+  "AppCredentials.created": "Созданы <date>{date}</date>",
+  "AppCredentials.deleteFailed": "Не удалось удалить «{name}». {reason}",
+  "AppCredentials.alreadyDeleted": "Учётные данные «{name}» уже удалены.",
+  "AppCredentials.deleteNamed": "Удалить <name>{name}</name>",
+  "AppCredentials.deleteTitle": "Удалить учётные данные «<name>{name}</name>»?",
+  "AppCredentials.deleteMessage":
+    "Приложение, которое их использует, сразу потеряет доступ. Отменить это нельзя, но можно создать новые.",
+  "AppCredentials.delete": "Удалить учётные данные",
+  "AppCredentials.cancel": "Отмена",
+  "AppCredentials.failed":
+    "Не удалось загрузить или удалить учётные данные приложений. Попробуйте ещё раз.",
+  "AppNewScreen.title": "Подключить приложение",
+  "AppNewScreen.back": "К API-токенам и приложениям",
+  "AppNewScreen.intro":
+    "Дайте ИИ-помощнику, например Claude или Gemini, доступ к одной из ваших групп. Пока вы его не разрешите, он ничего не прочитает.",
+  "AppNewScreen.docs": "Как подключить приложение",
+  "AppNewScreen.noGroupText":
+    "Приложение работает в одной группе, а вы пока ни в одной не состоите.",
+  "AppNewScreen.addressTitle": "1. Скопируйте адрес сервера",
+  "AppNewScreen.addressText":
+    "Вставьте его в приложении там, где оно просит адрес сервера или URL.",
+  "AppNewScreen.address": "Адрес сервера",
+  "AppNewScreen.copyAddress": "Скопировать адрес",
+  "AppNewScreen.addressEnough":
+    "Если приложение больше ничего не просит, здесь всё готово. Оно откроет страницу, где вы его разрешите.",
+  "AppNewScreen.credentialsTitle": "2. Создайте учётные данные, если приложение их просит",
+  "AppNewScreen.credentialsText":
+    "Некоторые приложения, например Gemini, просят ещё Client ID и Client secret.",
+  "AppNewScreen.name": "Название",
+  "AppNewScreen.nameHint": "Приложение, которое вы подключаете, например «Gemini».",
+  "AppNewScreen.nameMissing": "Введите название.",
+  "AppNewScreen.redirect": "Адрес перенаправления",
+  "AppNewScreen.redirectHint":
+    "Приложение показывает его, часто под названием «Redirect URI». Скопируйте его точно.",
+  "AppNewScreen.redirectMissing": "Введите адрес перенаправления, который показывает приложение.",
+  "AppNewScreen.redirectInvalid": "Введите полный адрес, который начинается с https://.",
+  "AppNewScreen.password": "Ваш пароль",
+  "AppNewScreen.passwordHint":
+    "Нужен, чтобы убедиться, что это вы, прежде чем создать учётные данные.",
+  "AppNewScreen.passwordMissing": "Введите пароль, чтобы создать учётные данные.",
+  "AppNewScreen.noPassword": "У этого аккаунта нет пароля. Сначала задайте его в профиле.",
+  "AppNewScreen.cancel": "Отмена",
+  "AppNewScreen.create": "Создать учётные данные",
+  "AppNewScreen.creating": "Создаём…",
+  "AppNewScreen.limit":
+    "Одновременно можно иметь не больше {max} пар учётных данных. Удалите ненужную и попробуйте ещё раз.",
+  "AppNewScreen.createFailed": "Не удалось создать учётные данные. Попробуйте ещё раз.",
+  "AppNewScreen.answerLost":
+    "Сервер не ответил. Возможно, учётные данные уже созданы: проверьте профиль, прежде чем пробовать снова.",
+  "AppNewScreen.offline":
+    "Чтобы создать учётные данные, нужен интернет. Попробуйте, когда снова будете в сети.",
+  "AppNewScreen.copyTitle": "Скопируйте учётные данные",
+  "AppNewScreen.copyNow": "Скопируйте Client secret сейчас. Посмотреть его снова не получится.",
+  "AppNewScreen.clientId": "Client ID",
+  "AppNewScreen.copyId": "Скопировать Client ID",
+  "AppNewScreen.clientSecret": "Client secret",
+  "AppNewScreen.copySecret": "Скопировать Client secret",
+  "AppNewScreen.copied": "Скопировано",
+  "AppNewScreen.copyFailed": "Не удалось скопировать. Выделите текст и скопируйте его вручную.",
+  "AppNewScreen.next":
+    "Вставьте все три значения в приложение и подключите его. Оно откроет страницу, где вы его разрешите.",
+  "AppNewScreen.lostSecret": "Потеряете secret? Удалите эти учётные данные и создайте новые.",
+  "AppNewScreen.done": "Готово",
+  "AppNewView.leaveMessage":
+    "Посмотреть Client secret снова не получится. Без него придётся удалить эти учётные данные и создать новые.",
+  "AppNewView.discardMessage": "Вы ещё не создали эти учётные данные.",
   "AccountDelete.members": "Ею пользуются другие люди. Передайте её или исключите их.",
   "AccountDelete.subscription": "У неё ещё действует платный тариф. Сначала отмените его.",
   "AccountDelete.planEnding": "Тариф отменён, но действует до {day} — дождитесь его окончания.",
@@ -2738,6 +2998,87 @@ export default {
   "AccountDelete.deleting": "Удаляем…",
   "AccountDelete.blocked":
     "У вас есть группы, которыми пользуются или за которые платят другие люди. Сначала разберитесь с каждой из них, а потом возвращайтесь.",
+  "ApprovalPage.pageTitle": "Подключение {app} · {product}",
+  "ApprovalPage.title": "Подключить {app} к {product}?",
+  "ApprovalPage.selfNamed":
+    "Приложение называет себя «<name>{selfName}</name>». Это имя мы не проверяли.",
+  "ApprovalPage.ownCredentials": "{date} вы создали эти учётные данные.",
+  "ApprovalPage.signedInAs": "Вы вошли как",
+  "ApprovalPage.sendsBackTo": "Куда вы вернётесь",
+  "ApprovalPage.thisComputer": "Этот компьютер ({redirectHost})",
+  "ApprovalPage.accessEnds": "Доступ закончится",
+  "ApprovalPage.accessEndsValue": "{date} или когда вы его отзовёте",
+  "ApprovalPage.replaces":
+    "{date} вы уже разрешили доступ для {app}. Когда приложение подключится снова, новое разрешение заменит прежнее.",
+  "ApprovalPage.oneAccount":
+    "Группа работает с одним аккаунтом {app}. Если подключить к ней второй, первый перестанет работать.",
+  "ApprovalPage.oneGroup":
+    "Приложение будет работать только в вашей группе «<name>{group}</name>».",
+  "ApprovalPage.group": "Группа",
+  "ApprovalPage.groupHint": "Приложение будет работать только в этой группе.",
+  "ApprovalPage.access": "Доступ",
+  "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
+  "ApprovalPage.readOnlyHint":
+    "Приложение может читать заметки группы, но ничего не может изменить.",
+  "ApprovalPage.readWriteHint":
+    "Ещё оно может добавлять и изменять заметки, но не может их удалять.",
+  "ApprovalPage.readOnlyDataHint":
+    "Приложение может читать данные группы, но ничего не может изменить.",
+  "ApprovalPage.readWriteDataHint": "Ещё оно может добавлять и изменять данные группы.",
+  "ApprovalPage.cannot":
+    "Приложение никогда не получит ваш пароль, профиль и доступ к другим вашим группам.",
+  "ApprovalPage.data":
+    "Всё, что читает {app}, отправляется компании, которой принадлежит приложение, и обрабатывается по её условиям. Если отозвать доступ, приложение больше ничего не прочитает, но уже отправленное не удалится.",
+  "ApprovalPage.loopbackTitle": "Подключается программа на вашем компьютере",
+  "ApprovalPage.loopback":
+    "Разрешайте доступ, только если приложение {app} прямо сейчас запущено на этом компьютере. Этим именем может пользоваться и другая программа.",
+  "ApprovalPage.startedByYou":
+    "Разрешайте доступ, только если вы сами только что начали подключение в {app}. Если эту ссылку вам прислали, нажмите «Отмена».",
+  "ApprovalPage.password": "Ваш пароль",
+  "ApprovalPage.passwordHint":
+    "Приложение его не увидит. Мы спрашиваем пароль, чтобы никто другой не разрешил доступ за вас.",
+  "ApprovalPage.code": "Код из приложения-аутентификатора",
+  "ApprovalPage.approve": "Разрешить доступ",
+  "ApprovalPage.cancel": "Отмена",
+  "ApprovalPage.groupMissing": "Выберите группу, в которой будет работать приложение.",
+  "ApprovalPage.passwordMissing": "Введите пароль, чтобы разрешить доступ.",
+  "ApprovalPage.codeMissing": "Введите пароль ещё раз и код из приложения-аутентификатора.",
+  "ApprovalPage.codeInvalid": "Код не подошёл. Введите пароль ещё раз и новый код.",
+  "ApprovalPage.locked": "Слишком много неверных попыток. Подождите немного и попробуйте ещё раз.",
+  "ApprovalPage.failed":
+    "Что-то пошло не так на нашей стороне. Доступ не разрешён. Попробуйте ещё раз.",
+  "ApprovalPage.expiredTitle": "Срок действия запроса истёк",
+  "ApprovalPage.expiredText": "Доступ не разрешён. Вернитесь в приложение и подключите его снова.",
+  "ApprovalPage.unknownTitle": "Мы не знаем это приложение",
+  "ApprovalPage.unknownText":
+    "Проверьте Client ID, который вы ввели в приложении. Если вы удалили его учётные данные, создайте новые.",
+  "ApprovalPage.unreachableTitle": "Не удалось проверить приложение",
+  "ApprovalPage.unreachableText":
+    "Приложение {app} не прислало нужные нам данные. Подождите несколько минут и подключите его снова.",
+  "ApprovalPage.redirectTitle": "Адрес перенаправления не совпадает",
+  "ApprovalPage.redirectText":
+    "Мы остановились здесь, чтобы защитить ваши данные. Подключите приложение снова. Если это повторяется, сообщите его разработчикам.",
+  "ApprovalPage.redirectOwnText":
+    "Мы остановились здесь, чтобы защитить ваши данные. Удалите эти учётные данные и создайте новые с точным адресом, который показывает приложение.",
+  "ApprovalPage.notYoursTitle": "Эти учётные данные принадлежат другому аккаунту",
+  "ApprovalPage.notYoursText":
+    "Разрешить им доступ может только аккаунт, в котором они созданы. Если он ваш, войдите в него и подключите приложение снова. Если нет, создайте свои учётные данные.",
+  "ApprovalPage.noGroupTitle": "Сначала нужна группа",
+  "ApprovalPage.noGroupText":
+    "Приложение работает в одной группе, а вы пока ни в одной не состоите. Создайте группу и подключите приложение снова.",
+  "ApprovalPage.noPasswordTitle": "Сначала задайте пароль",
+  "ApprovalPage.noPasswordText":
+    "Чтобы разрешить доступ приложению, нужен пароль, а у этого аккаунта его нет. Задайте его в профиле и подключите приложение снова.",
+  "ApprovalPage.limitTitle": "Достигнут лимит токенов и приложений",
+  "ApprovalPage.limitText":
+    "Одновременно можно иметь не больше {max}. Отзовите то, чем больше не пользуетесь, и подключите приложение снова.",
+  "ApprovalPage.brokenTitle": "Ссылка неполная",
+  "ApprovalPage.brokenText":
+    "Вернитесь в приложение и подключите его снова. Не используйте скопированную ссылку.",
+  "ApprovalPage.createGroup": "Создать группу",
+  "ApprovalPage.openTokens": "Открыть API-токены и приложения",
+  "ApprovalPage.openCredentials": "Открыть учётные данные приложений",
+  "ApprovalPage.openProduct": "Открыть {product}",
   "AuthScreen.demoNote":
     "Это публичное демо: данные в нём ненастоящие, и каждую ночь всё стирается, поэтому не вводите ничего реального. В новых аккаунтах уже есть несколько семей для примера. Панель администратора демо тоже открыта всем, так что до ночного сброса другие посетители видят ваш e-mail и IP-адрес.",
   "AuthScreen.demoGuestNote":
@@ -2782,6 +3123,9 @@ export default {
   "AuthScreen.sending": "Отправляем…",
   "AuthScreen.orCreate": "или создайте аккаунт",
   "AuthScreen.createAccount": "Создать аккаунт",
+  "AuthScreen.connectSignIn": "Войдите, чтобы продолжить подключение приложения.",
+  "AuthScreen.connectSignUp": "Создайте аккаунт, чтобы продолжить подключение приложения.",
+  "AuthScreen.connectAgain": "Войдите ещё раз, чтобы продолжить подключение приложения.",
   "AuthScreen.continue": "Продолжить",
   "AuthScreen.codeHint": "Шесть цифр из приложения-аутентификатора.",
   "AuthScreen.forgotPassword": "Забыли пароль?",
@@ -2791,6 +3135,11 @@ export default {
   "AuthScreen.continueWith": "Продолжить через {provider}",
   "Honeypot.label": "Оставьте это поле пустым",
   "ConfirmSignUpScreen.failed": "Не удалось создать аккаунт",
+  "AppSignInScreen.title": "Завершите вход в приложении",
+  "AppSignInScreen.openApp":
+    "Вы начали этот вход в приложении. Вернитесь в приложение, чтобы его завершить.",
+  "AppSignInScreen.signInHere": "Войти здесь",
+  "AppSignInScreen.pending": "Выполняем вход…",
   "ConfirmSignUpScreen.title": "Создать новый аккаунт?",
   "ConfirmSignUpScreen.goneTitle": "Нечего подтверждать",
   "ConfirmSignUpScreen.gone":
@@ -2838,7 +3187,7 @@ export default {
     "other":
       "Введите код из письма, отправленного на <email>{email}</email>. Он сработает один раз в течение {count} минуты. До тех пор вы входите с почтой <current>{current}</current>.",
   },
-  "EmailScreen.confirm": "Подтвердить почту",
+  "EmailScreen.verify": "Подтвердить почту",
   "EmailScreen.noMail": "Письмо не пришло? <button>Отправить новый код</button>",
   "EmailScreen.changeProvider":
     "Мы отправим код на новую почту. Адрес сменится, как только вы его введёте. Входить вы по-прежнему будете через {providers}.",
@@ -2854,6 +3203,8 @@ export default {
   "Benchmark.title": "Бенчмарк",
   "Benchmark.subtitle": "Как большая группа работает на этом устройстве.",
   "Benchmark.opening": "Открываем бенчмарк…",
+  "Benchmark.loadFailed":
+    "Не удалось открыть бенчмарк. Перезагрузите страницу, чтобы попробовать снова.",
   "Benchmark.groupLabel": "Группа для измерения",
   "Benchmark.groupPlaceholder": "Выберите группу",
   "Benchmark.groupHint": "Запуск скачает на это устройство все заметки группы.",
@@ -3238,6 +3589,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> сменил(а) основную валюту с <value>{from}</value> на <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> сменил(а) основную валюту",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> включил(а) ИИ-разбор",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> выключил(а) ИИ-разбор",
   "GroupActivity.accountCreated": "<who>{who}</who> добавил(а) счёт «<value>{name}</value>»",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> сделал(а) счёт «<value>{name}</value>» не основным",
@@ -3327,6 +3680,7 @@ export default {
   "GroupSpreadsheets.readme":
     "Данные группы в виде таблиц: по одному CSV-файлу на каждый вид записей, в кодировке UTF-8, с заголовками в первой строке. Даты и время указаны в формате ISO 8601, по UTC. Чтобы перенести группу в другое приложение, скачайте JSON-файл: импортировать можно только его.",
   "GroupSpreadsheets.notSpreadsheets": "Нет в таблицах, но есть в JSON-файле:",
+  "FirstGroup.name": "Личная",
   "Frame.categories": "Категории",
   "Search.newCategory": "Новая категория",
   "Search.openCategories": "Перейти к категориям",
@@ -3508,6 +3862,7 @@ export default {
   "Envelopes.moveOn": "Переложить<hidden> деньги в «{name}»</hidden>",
   "MoveDialog.from": "Откуда",
   "MoveDialog.to": "Куда",
+  "MoveDialog.ownHint": "Эти суммы не включают подкатегории: у них свои конверты.",
   "MoveDialog.choose": "Выберите конверт",
   "MoveDialog.amount": "Сумма",
   "MoveDialog.fromRequired": "Выберите, откуда взять деньги.",
@@ -3517,6 +3872,8 @@ export default {
   "MoveDialog.below": "В «{name}» станет меньше нуля.",
   "MoveDialog.note":
     "Перекладывание нельзя изменить или удалить. Чтобы отменить его, переложите деньги обратно.",
+  "MoveDialog.noteArchived":
+    "Перекладывание нельзя изменить или удалить. «{name}» в архиве, поэтому вернуть туда деньги нельзя.",
   "MoveDialog.gone": "Одну из этих категорий архивировали или удалили. Выберите другую.",
   "MoveDialog.failed": "Не удалось переложить деньги. Попробуйте ещё раз.",
   "MoveDialog.backFailed": "Не удалось переложить деньги обратно. Попробуйте ещё раз.",
@@ -3861,6 +4218,7 @@ export default {
   "TransactionEditor.accountAmount": "Сумма в {currency}",
   "TransactionEditor.accountAmountHint":
     "Оставьте пустым, чтобы пересчитать по курсу на {date}, или введите, сколько списано со счёта, чтобы указать свой курс.",
+  "TransactionEditor.accountAmountRequiredHint": "Введите, сколько списано со счёта в его валюте.",
   "TransactionEditor.convertedAt":
     "Пересчитано по курсу на {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Ваш курс: 1 {currency} = {rate} {accountCurrency}.",
@@ -4188,4 +4546,118 @@ export default {
   "PositionToasts.savedTitle": "Позиция сохранена",
   "PositionToasts.deletedTitle": "Позиция удалена",
   "PositionToasts.deleted": "Позиция {name} удалена.",
+  "Clipper.connectTitle": "Подключение к Pursekin",
+  "Clipper.connectIntro":
+    "Сохраняйте покупку со страницы магазина в один клик. Clipper читает только видимый текст страницы и только когда вы нажимаете на него.",
+  "Clipper.server": "Сервер",
+  "Clipper.serverHint": "Меняйте, только если Pursekin работает на вашем сервере.",
+  "Clipper.token": "API-токен",
+  "Clipper.tokenHint":
+    "Создайте его в Pursekin: «Профиль», «API-токены», с доступом «Чтение и запись».",
+  "Clipper.group": "Семья",
+  "Clipper.groupHint": "Откройте свою семью в Pursekin и вставьте сюда её адрес или идентификатор.",
+  "Clipper.connecting": "Подключение…",
+  "Clipper.connect": "Подключить",
+  "Clipper.serverInvalid": "Введите https-адрес сервера, например https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Вставьте свой API-токен.",
+  "Clipper.groupInvalid": "Вставьте адрес своей семьи из Pursekin или её идентификатор.",
+  "Clipper.unreachable":
+    "Не удаётся связаться с сервером. Проверьте адрес и подключение, затем повторите.",
+  "Clipper.permissionDenied": "Clipper нужно ваше разрешение, чтобы обращаться к этому серверу.",
+  "Clipper.readOnly": "Этот токен только для чтения. Создайте токен с доступом «Чтение и запись».",
+  "Clipper.wrongGroup": "Этот токен создан для другой семьи.",
+  "Clipper.problemTitle": "Не удаётся открыть семью",
+  "Clipper.retry": "Повторить",
+  "Clipper.readNotice": "Заполнено по этой странице. Проверьте и сохраните.",
+  "Clipper.nothingNotice": "На этой странице не найдена покупка. Введите её сами.",
+  "Clipper.readFailed": "Не удалось прочитать страницу. Введите покупку сами.",
+  "Clipper.pageBlocked": "Эту страницу нельзя прочитать. Введите покупку сами.",
+  "Clipper.repeatWeek": "Повторять каждую неделю",
+  "Clipper.repeatMonth": "Повторять каждый месяц",
+  "Clipper.repeatYear": "Повторять каждый год",
+  "Clipper.repeatHint": "{repeat}, начиная с {date}",
+  "Clipper.repeatPast": "{hint} Операции с этой даты тоже добавятся.",
+  "Clipper.repeatPlanLimit":
+    "Группа упёрлась в лимит своего тарифа. Выключите повтор, чтобы добавить один раз.",
+  "Clipper.repeatingBadge": "Регулярная",
+  "Clipper.repeatSplit":
+    "Регулярную операцию нельзя разбить. Уберите разбивку или выключите повтор.",
+  "Clipper.savedTitle": "Сохранено",
+  "Clipper.saved": "Операция добавлена в вашу семью.",
+  "Clipper.savedRepeat":
+    "Регулярная операция добавлена в вашу семью. Её операции появятся в свои даты.",
+  "Clipper.open": "Открыть в Pursekin",
+  "Clipper.connectedTo": "Подключено к",
+  "Clipper.disconnect": "Отключить",
+  "Clipper.disconnectTitle": "Отключить {host}?",
+  "Clipper.disconnectBody":
+    "Токен API и сохранённые значения по умолчанию будут удалены с этого устройства. Операции в вашей семье останутся как есть. Pursekin показывает каждый токен только один раз, поэтому для повторного подключения может понадобиться новый в разделе Профиль, Токены API.",
+  "Clipper.problemNext":
+    "Чтобы исправить это, отключитесь и снова подключитесь с новым токеном API из раздела Профиль, Токены API.",
+  "Clipper.problemNextRole":
+    "Попросите администратора или владельца дать вам роль редактора, затем снова откройте Clipper.",
+  "Clipper.groupNotFound": "Эта семья не существует или вы больше в ней не состоите.",
+  "Clipper.planLimit": "Эта семья достигла лимита своего тарифа.",
+  "Clipper.offline":
+    "Нет соединения, поэтому форма пустая. То, что вы сохраните, останется на этом устройстве и отправится позже.",
+  "Clipper.keptTitle": "Сохранено на этом устройстве",
+  "Clipper.kept":
+    "Запись отправится, когда вы в следующий раз откроете Clipper при наличии соединения.",
+  "Clipper.notSaved": "Не удалось сохранить операцию на этом устройстве. Попробуйте ещё раз.",
+  "Clipper.waiting": {
+    "one": "{count} операция ждёт отправки",
+    "few": "{count} операции ждут отправки",
+    "many": "{count} операций ждут отправки",
+    "other": "{count} операции ждут отправки",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} регулярная операция ждёт отправки",
+    "few": "{count} регулярные операции ждут отправки",
+    "many": "{count} регулярных операций ждут отправки",
+    "other": "{count} регулярные операции ждут отправки",
+  },
+  "Clipper.refusedTitle": "Не добавлены",
+  "Clipper.noMemo": "Операция без комментария",
+  "Clipper.edit": "Изменить",
+  "Clipper.delete": "Удалить",
+  "Clipper.leaveTitle": "На устройстве остались операции",
+  "Clipper.leaveBody":
+    "Они ещё не добавлены в семью. Если оставить их, подключитесь к той же семье, чтобы отправить.",
+  "Clipper.leaveClose": "Не отключаться",
+  "Clipper.keepDrafts": "Оставить",
+  "Clipper.deleteDrafts": "Удалить",
+  "Clipper.deleteFailed": "Не удалось удалить. Попробуйте ещё раз.",
+  "Clipper.deleteTitle": "Удалить эту операцию?",
+  "Clipper.deleteRepeatTitle": "Удалить эту регулярную операцию?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}. Операция будет удалена с этого устройства. В семью она так и не была добавлена.",
+  "Clipper.deleteEntry": "Удалить операцию",
+  "Clipper.deleteRepeat": "Удалить регулярную операцию",
+  "Clipper.deleteCancel": "Отмена",
+  "Clipper.deleteEntryFailed": "Не удалось удалить. Попробуйте ещё раз.",
+  "Clipper.notAdded": {
+    "one": "{count} операция не добавлена",
+    "few": "{count} операции не добавлены",
+    "many": "{count} операций не добавлено",
+    "other": "{count} операции не добавлено",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} регулярная операция не добавлена",
+    "few": "{count} регулярные операции не добавлены",
+    "many": "{count} регулярных операций не добавлено",
+    "other": "{count} регулярные операции не добавлено",
+  },
+  "Clipper.seeWhy": "Почему?",
+  "Clipper.unreadTitle": "На устройстве могли остаться операции",
+  "Clipper.unreadBody": "Их не удалось прочитать. Оставьте их на этом устройстве или удалите.",
+  "Clipper.replaceTitle": "Заменить то, что вы ввели?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Если открыть эту операцию, введённые данные в форме будут заменены.",
+  "Clipper.replaceConfirm": "Заменить форму",
+  "Clipper.replaceCancel": "Отмена",
+  "Clipper.keptServer":
+    "Сервер сейчас не смог её добавить. Попытка повторится при следующем открытии Clipper.",
+  "Clipper.storageTitle": "Не удаётся прочитать сохранённые настройки",
+  "Clipper.storageFailed":
+    "Clipper не смог прочитать сохранённые настройки на этом устройстве. Попробуйте ещё раз. Если проблема повторится, перезапустите браузер.",
 } satisfies Catalog

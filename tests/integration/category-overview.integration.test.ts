@@ -21,7 +21,7 @@ import { team, withSchema } from "./group-team.ts"
  * "Where did the money go?" against a real Postgres built from schema.sql: each category's figure
  * is the ledger read's, a child's spending shows under its parent only, a refund lowers its
  * category, transfers never reach it (R11), an archived category keeps its name, and another
- * household's rows never count. The drawing is in `libs/ui/category-widgets.test.tsx`. Needs
+ * household's rows never count. The drawing is in `libs/ui/categories/category-widgets.test.tsx`. Needs
  * `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md); it fails when they are
  * missing rather than skipping.
  */

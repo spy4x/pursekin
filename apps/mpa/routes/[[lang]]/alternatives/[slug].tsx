@@ -66,7 +66,7 @@ export const handler = define.handlers({
         <AlternativeBody
           page={page}
           demo={demoHref(ctx.state)}
-          newsletter={ctx.state.newsletter}
+          signUp={`${ctx.state.spaOrigin}/sign-up`}
         />
       </SiteFrame>,
     )
@@ -119,7 +119,7 @@ const SECTIONS = [
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AlternativeBody(
-  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+  { page, demo, signUp }: { page: Alternative; demo: string; signUp: string },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
@@ -226,7 +226,7 @@ function AlternativeBody(
           </Section>
         </div>
       </article>
-      <NextSteps page={page} demo={demo} newsletter={newsletter} />
+      <NextSteps page={page} demo={demo} signUp={signUp} />
     </>
   )
 }
@@ -264,19 +264,28 @@ function Sources({ page }: { page: Alternative }): JSX.Element {
 }
 
 /**
- * The demo and the self-hosting guide, while the newsletter is on a way to hear when the cloud
- * opens (the footer's form), the feature pages the comparison is about, every comparison.
+ * The demo and the self-hosting guide, sign-up on the cloud, the feature pages the comparison is
+ * about, every comparison.
  */
 function NextSteps(
-  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+  { page, demo, signUp }: { page: Alternative; demo: string; signUp: string },
 ): JSX.Element {
-  const { t, language, href, rich } = useSite()
+  const { t, language, href } = useSite()
   const features = page.features.map((slug) => featurePageIn(t, featurePage(slug)!))
   return (
     <Band id="next-steps" labelledBy="next-steps-title">
       <div class="flex flex-col gap-8">
         <h2 id="next-steps-title" class={HEADING}>{t.t(`Alternative.next`)}</h2>
         <p class="flex flex-wrap gap-x-6">
+          <a
+            href={signUp}
+            class={LINK}
+            data-e2e="alternative-signup"
+            data-umami-event="signup"
+            data-umami-event-from={`alternative-${page.slug}`}
+          >
+            {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
+          </a>
           <a href={demo} rel="nofollow" class={LINK} data-e2e="alternative-band-demo">
             {t.t(`Alternative.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
@@ -284,15 +293,6 @@ function NextSteps(
             {t.t(`Alternative.selfHost`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
         </p>
-        {newsletter && (
-          <p class="text-pretty" data-e2e="alternative-notify">
-            {rich(`Alternative.notify`, {
-              notify: (text) => (
-                <a href="#footer-news" class="text-primary underline underline-offset-4">{text}</a>
-              ),
-            })}
-          </p>
-        )}
         <div class="grid gap-6 lg:grid-cols-2">
           {features.map((feature) => (
             <FeatureCard

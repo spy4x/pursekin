@@ -4,6 +4,7 @@ import { isoDateInTz } from "@spy4x/time/tz"
 import { endOfMonth, shiftMonth, startOfMonth } from "@spy4x/time/date"
 import { type BudgetMonth, BudgetMonthQuery } from "@domain/budgets"
 import { groupTimeZone } from "@domain/groups"
+import { AccessError } from "@domain/identity"
 import {
   type AiReviewCounter,
   buildInsightFacts,
@@ -47,8 +48,9 @@ export interface InsightsHandlerDependencies {
 
 /**
  * `insights.review`: one AI review of the household. In this order: the actor must read the ledger
- * (a stranger is told the household does not exist), the server must have a provider
- * (`AI_UNAVAILABLE`), the household's switch must be on (`AI_OFF`). Then the facts are computed;
+ * (a stranger is told the household does not exist), the session must not be an operator's view of
+ * the person (`VIEW_ONLY`), the server must have a provider (`AI_UNAVAILABLE`), the household's
+ * switch must be on (`AI_OFF`). Then the facts are computed;
  * none answers an empty review and sends nothing. Only then is the review counted against the
  * household's and the server's monthly caps (`HOUSEHOLD_LIMIT`, `SERVER_LIMIT`), before the one
  * call to the provider, which is never retried. A failed call keeps its count
@@ -60,6 +62,10 @@ export function createInsightsReviewHandler(
   const { groups, settings, ai, counter, source, now } = dependencies
   return async ({ data }) => {
     assertCanReadTransactions(await groups.roleOf(data.groupId, data.actor.userId))
+    // A query, so the command bus's refusal does not cover it, yet it spends the household's reviews.
+    if (data.actor.viewAs) {
+      throw new AccessError(`VIEW_ONLY`, `A view-as session may not ask for an AI review`)
+    }
     if (ai === null) {
       throw new InsightError(`AI_UNAVAILABLE`, `This server has no AI provider`)
     }

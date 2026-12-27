@@ -795,6 +795,32 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
     )
 
     await step(
+      `makes entries for a household on a gifted plan, and none once the gift has ended`,
+      async () => {
+        const gifted = await household()
+        const lapsed = await household()
+        const giftedRule = await gifted.rule()
+        const lapsedRule = await lapsed.rule()
+        const gift = (h: { groupId: string; editor: number }, endsAt: string | null) =>
+          sql`
+            INSERT INTO billing_gifts (id, group_id, plan_id, reason, given_by, given_at, ends_at)
+            VALUES (
+              ${uuidV7()}, ${h.groupId}, ${PRO_PLAN_ID}, 'family', ${h.editor},
+              '2026-12-01T00:00:00Z', ${endsAt}
+            )
+          `
+        await gift(gifted, null)
+        await gift(lapsed, `2027-01-31T00:00:00Z`)
+        const billing = { billingEnabled: true, graceDays: 0, plans: plans(null) }
+
+        await run(`2027-02-01T12:00:00Z`, { billing })
+
+        expect(await datesOf(giftedRule.id)).toEqual([`2027-01-01`, `2027-02-01`])
+        expect(await datesOf(lapsedRule.id)).toEqual([])
+      },
+    )
+
+    await step(
       `stops a household at its plan's cap for the run, without a pause, and leaves its other rules`,
       async () => {
         const h = await household()

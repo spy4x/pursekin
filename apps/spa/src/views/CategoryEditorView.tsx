@@ -4,11 +4,11 @@ import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { COLOR_PRESETS } from "@spy4x/preact-ui/color-field"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
 import { CategoryKind, DEFAULT_CATEGORY_ICON } from "@domain/categories"
-import { CategoryEditorScreen } from "@ui/category-editor-screen.tsx"
-import { CATEGORY_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { CategoryEditorScreen } from "@ui/categories/category-editor-screen.tsx"
+import { CATEGORY_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -47,7 +47,7 @@ export function CategoryEditorView({ categoryId = null }: { categoryId?: string 
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const category = categoryId === null ? undefined : store.byId.value.get(categoryId)
   const form = store.form.value
   const listLoading = store.loading.value || store.groupId.value !== groupId
@@ -69,11 +69,11 @@ export function CategoryEditorView({ categoryId = null }: { categoryId?: string 
     aliases: [],
   }
   const groupLoading = !membership && (groupsStore.loading.value || groupId === null)
-  const actions = canWrite ? categoryActions(t, store, toasts) : undefined
+  const actions = writable ? categoryActions(t, store, toasts) : undefined
   return (
     <>
       <CategoryEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         // A new category's fields wait for its draft: text typed before the draft starts would be
         // dropped when it does.
         loading={groupLoading || (categoryId === null && !creating) ||
@@ -122,7 +122,7 @@ export function CategoryEditorView({ categoryId = null }: { categoryId?: string 
         navigate={navigate}
       />
       <UnsavedGuard
-        when={canWrite && store.unsaved.value}
+        when={writable && store.unsaved.value}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

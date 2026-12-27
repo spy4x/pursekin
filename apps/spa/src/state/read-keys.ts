@@ -36,5 +36,6 @@ export const READ_KEYS = {
   goals: (groupId: string) => `goals:${groupId}`,
   positions: (groupId: string, accountId: string) => `positions:${groupId}:${accountId}`,
   apiTokens: "api-tokens",
+  appCredentials: "app-credentials",
   devices: "devices",
 } as const

@@ -7,12 +7,10 @@ test.use({ javaScriptEnabled: false })
 test("a visitor without JavaScript reads what Pursekin is on the home page and subscribes there", async ({ page }) => {
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Pursekin is a free, open-source (AGPL\u20113.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or wait for the paid cloud.",
+    "Pursekin is a free, open-source (AGPL\u20113.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or use the paid cloud.",
   )
 
-  // The hero's "Get notified", the first of the two in the content.
-  await page.getByRole("main").getByRole("link", { name: "Get notified" }).first().click()
-  await expect(page).toHaveURL("/#newsletter")
+  await page.goto("/#newsletter")
   // A fresh address each run: the per-address limit allows three confirm mails an hour.
   const email = `mpa-site-${uuidV7().slice(-8)}@example.com`
   await page.locator("[data-e2e=home-subscribe-email]").fill(email)

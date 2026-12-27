@@ -31,6 +31,7 @@ import {
 } from "@domain/accounts"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the account requests need from the app: the buses. */
 export interface AccountOperationDependencies {
@@ -46,6 +47,25 @@ export interface AccountOperationDependencies {
   total(query: AccountTotalQuery): Promise<{ total: HouseholdTotal }>
   /** "How much do we have?" on the overview: the accounts and the same total. */
   widget(query: AccountWidgetQuery): Promise<AccountWidgetResult>
+}
+
+/** {@link createAccountOperations} with each request dispatched on its bus. */
+export function accountOperationsOnBuses(
+  { commandBus, queryBus }: OperationBuses,
+): Operations<Actor> {
+  return createAccountOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    archive: (command) => commandBus.execute(command),
+    setDefault: (command) => commandBus.execute(command),
+    setValue: (command) => commandBus.execute(command),
+    delete: (command) => commandBus.execute(command),
+    restore: (command) => commandBus.execute(command),
+    list: (query) => queryBus.execute(query),
+    get: (query) => queryBus.execute(query),
+    total: (query) => queryBus.execute(query),
+    widget: (query) => queryBus.execute(query),
+  })
 }
 
 /**

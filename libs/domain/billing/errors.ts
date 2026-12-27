@@ -15,9 +15,12 @@ export type BillingErrorCode =
   | "INVALID_REQUEST"
   | "NO_SUBSCRIPTION"
   | "PERIOD_NOT_OFFERED"
+  | "PERSONAL_PLAN_EXISTS"
+  | "PERSONAL_PLAN_MISSING"
   | "PROVIDER_ERROR"
   | "ROLE_INSUFFICIENT"
   | "UNKNOWN_PLAN"
+  | "UNKNOWN_PRODUCT"
 
 export class BillingError extends Error {
   constructor(

@@ -5,12 +5,16 @@ import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { useUrlFilters } from "@spy4x/preact-signals/use-url-filters"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
+import { canWrite, groupTimeZone } from "@domain/groups"
 import { hasFinePointer, singleKeys } from "@platform/shortcuts.ts"
 import { TransactionKind } from "@domain/transactions"
-import { TransactionsScreen } from "@ui/transactions-screen.tsx"
-import { type ListKind, type TransactionFilters, TRANSFERS_KIND } from "@ui/transaction-parts.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { TransactionsScreen } from "@ui/transactions/transactions-screen.tsx"
+import {
+  type ListKind,
+  type TransactionFilters,
+  TRANSFERS_KIND,
+} from "@ui/transactions/transaction-parts.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -127,7 +131,7 @@ export function TransactionsView() {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const accounts = transactionAccounts(accountsStore.accounts.value)
   const categories = transactionCategories(categoriesStore.categories.value)
   const context = {
@@ -151,7 +155,7 @@ export function TransactionsView() {
   const goneTransfer = groupId ? goneTransfers(groupId) : new Set<string>()
   return (
     <TransactionsScreen
-      group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+      group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
       intro={groupId && (
         <OfflineStatus
           groupId={groupId}
@@ -171,7 +175,7 @@ export function TransactionsView() {
         },
         { entries: gone, transfers: goneTransfer },
       )}
-      deleted={showDeleted && canWrite
+      deleted={showDeleted && writable
         ? deletedListRows({
           ...source,
           transactions: store.deleted.value ?? NONE,
@@ -214,7 +218,7 @@ export function TransactionsView() {
           else next.delete("deleted")
           return next
         })}
-      onRestore={canWrite
+      onRestore={writable
         ? async (id) => {
           if (transfersStore.deleted.value?.some((transfer) => transfer.id === id)) {
             const restored = await transfersStore.restore(id)
@@ -240,7 +244,7 @@ export function TransactionsView() {
         }
         : undefined}
       pendingId={store.pendingId.value ?? transfersStore.pendingId.value}
-      onDiscard={canWrite
+      onDiscard={writable
         ? async (id) => {
           // The id is an entry's or a transfer's; the other discard finds nothing and does nothing.
           await discardGoneEntry(id)

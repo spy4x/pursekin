@@ -33,8 +33,8 @@ export interface Tier extends Omit<FeatureTierProps, "children"> {
  * currencies, households, live sync and self-hosting sections on 2026-11-18, and the transfers,
  * budgets and Telegram bot sections on 2026-11-19, and the statement import section on
  * 2026-12-01, and the Telegram bot section again on 2026-12-05, and the goals section on
- * 2026-12-16; the "where in the code" link of each section
- * points at it.
+ * 2026-12-16, and the AI review section on 2026-12-22; the "where in the code" link of each
+ * section points at it.
  */
 export function tiers({ t, language }: Site): readonly Tier[] {
   return [
@@ -140,6 +140,20 @@ export function tiers({ t, language }: Site): readonly Tier[] {
             t.t(`FeatureRecurring.fact3`),
           ],
           code: { label: t.t(`FeatureRecurring.code`), href: source(`libs/domain/recurring/`) },
+        },
+        {
+          id: `ai-review`,
+          nav: t.t(`FeatureAiReview.nav`),
+          title: t.t(`FeatureAiReview.title`),
+          lead: t.t(`FeatureAiReview.lead`),
+          facts: [
+            t.t(`FeatureAiReview.fact1`),
+            t.t(`FeatureAiReview.fact2`),
+            t.t(`FeatureAiReview.fact3`),
+            t.t(`FeatureAiReview.fact4`),
+          ],
+          notYet: [{ label: t.t(`FeatureAiReview.notYetCloud`) }],
+          code: { label: t.t(`FeatureAiReview.code`), href: source(`libs/domain/insights/`) },
         },
         {
           id: `multi-currency`,

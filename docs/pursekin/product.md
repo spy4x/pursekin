@@ -38,8 +38,8 @@ with positions, is in (https://github.com/spy4x/pursekin/issues/118).
   help for a layout Pursekin has not seen.
 - Investment accounts with positions: what you hold, its value and the date of its price.
 - Recurring transactions, and the Telegram bot for quick entry and balances.
-- A personal API token that reads accounts, categories, entries and transfers and creates entries
-  and transfers ([token API](../token-api.md)).
+- A personal API token that reads accounts, categories, entries and transfers and creates entries,
+  transfers and repeating entries ([token API](../token-api.md)).
 - Android and iOS apps, built and with their store listings prepared.
 - CSV export of everything, billing, the admin panel and the public website in nine languages.
 
@@ -75,9 +75,10 @@ natural-language entry, and MCP tools for Pursekin's own records
 - **Referral.** A free month for both groups. The friend's month comes after their first
   payment; the referrer's once that payment has cleared the 30-day refund window. Credit, never
   cash, with no yearly cap. Built once in Seed (https://github.com/spy4x/seed/issues/741).
-- **VAT.** Stripe Tax collects EU and UK VAT at checkout (https://github.com/spy4x/seed/issues/742);
-  NeatSoft registers for the EU's non-Union OSS scheme and UK VAT
-  (https://github.com/spy4x/pursekin/issues/116).
+- **VAT.** The price includes it. Stripe Managed Payments makes Link, a Stripe company, the
+  merchant of record, which collects and files VAT and sales tax in the countries it covers
+  (https://github.com/spy4x/pursekin/issues/116). Each Stripe price must have its tax behaviour
+  set to inclusive, or Link adds the tax on top.
 
 ## Where it runs
 

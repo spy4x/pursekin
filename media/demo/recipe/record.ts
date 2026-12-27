@@ -371,7 +371,7 @@ async function takePart(take: Take, browser: Browser, seeded: Seeded, userAgent:
       .inputValue()
     const category = await chosen(page.locator(`[data-e2e=transaction-category]`))
     if (
-      !account.startsWith(DINNER.account) || !currency.includes(DINNER.currency) ||
+      !account.startsWith(`\u2068${DINNER.account}\u2069`) || !currency.includes(DINNER.currency) ||
       category !== DINNER.category
     ) {
       throw new Error(`the form starts on ${account}, ${currency}, ${category}, not the dinner's`)

@@ -8,7 +8,12 @@ import { describe, it } from "@std/testing/bdd"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { createToastStore } from "@spy4x/preact-signals/toast"
 import { AccountKind } from "@domain/accounts"
-import type { AccountItem, accountsStore } from "../state/accounts.ts"
+import {
+  type AccountItem,
+  type AccountsDependencies,
+  type accountsStore,
+  createAccountsStore,
+} from "../state/accounts.ts"
 import { ACCOUNT_ARCHIVED_TOAST_ID, accountActions, updateAccountValue } from "./account-actions.ts"
 
 const wallet: AccountItem = {
@@ -90,14 +95,53 @@ describe("updateAccountValue", () => {
     return { store, values }
   }
 
-  it("offers Undo that sets the balance back to what it was", async () => {
-    const { store, values } = valueStore({ ...wallet, balance: 700 })
+  /** The app's store over fake calls, with the wallet at 700, and the values it sent. */
+  async function liveStore() {
+    let live: AccountItem = { ...wallet, startingBalance: 500, balance: 700 }
+    const values: number[] = []
+    const dependencies = {
+      fetchList: () => Promise.resolve([live]),
+      setValue: ({ value }: { value: number }) => {
+        values.push(value)
+        const startingBalance = live.startingBalance + value - live.balance!
+        live = { ...live, startingBalance, balance: value, version: live.version + 1 }
+        return Promise.resolve({ account: live })
+      },
+      // Another change that is still on its way.
+      archive: () => new Promise(() => {}),
+    } as unknown as AccountsDependencies
+    const store = createAccountsStore(dependencies)
+    await store.open(wallet.groupId)
     const toasts = createToastStore()
+    let changes = 0
+    await updateAccountValue(t, store, toasts, wallet.id, 1200, () => changes++)
+    const undo = () => toasts.list.value[0].action!.onAction()
+    const failures = () =>
+      toasts.list.value.filter((toast) => toast.title === `AccountValue.failed`)
+        .map((toast) => toast.body)
+    return { store, values, undo, failures, changes: () => changes }
+  }
 
-    await updateAccountValue(t, store, toasts, wallet.id, 1200, () => {})
-    await toasts.list.value[0].action?.onAction()
+  it("offers Undo that sets the balance back to what it was", async () => {
+    const { values, undo, failures, changes } = await liveStore()
+
+    await undo()
 
     expect(values).toEqual([1200, 700])
+    expect(changes()).toBe(2)
+    expect(failures()).toEqual([])
+  })
+
+  it("says why an Undo sent nothing while another change is saving, not an earlier refusal", async () => {
+    const { store, values, undo, failures } = await liveStore()
+    // A refusal the store still holds from before.
+    store.valueError.value = `AccountValue.conflict`
+    void store.archive(wallet.id, true)
+
+    await undo()
+
+    expect(values).toEqual([1200])
+    expect(failures()).toEqual([`AccountMessages.change`])
   })
 
   it("offers no Undo after repairing a balance too large to show, which no value can set back (#617)", async () => {

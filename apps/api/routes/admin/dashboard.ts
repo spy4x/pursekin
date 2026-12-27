@@ -25,6 +25,9 @@ export function createAdminStatsRoutes(
 /** The dashboard module: the numbers on the operator area's first page. */
 export const dashboardAdminModule: AdminApiModule = {
   id: `dashboard`,
-  routes: ({ db, limit, now }) =>
-    createAdminStatsRoutes({ limit, stats: () => db.admin.stats(now()) }),
+  routes: ({ db, limit, now, aiReview }) =>
+    createAdminStatsRoutes({
+      limit,
+      stats: () => db.admin.stats(now(), aiReview?.server ?? null),
+    }),
 }

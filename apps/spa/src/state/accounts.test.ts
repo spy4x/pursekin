@@ -10,7 +10,9 @@ import {
   type AccountsDependencies,
   createAccountsStore,
 } from "./accounts.ts"
+import { memoryReads } from "./memory-reads.ts"
 import { withTranslatedErrors } from "./realtime-call.ts"
+import type { LocalReads } from "../modules.ts"
 
 const groupId = "g-1"
 
@@ -58,13 +60,21 @@ function planRefused() {
 }
 
 /** A store over fake calls that records each one; `live` and `trash` are what the server holds. */
-function harness(overrides: Partial<AccountsDependencies> = {}) {
+function harness(overrides: Partial<AccountsDependencies> = {}, device?: LocalReads) {
   const calls: { name: string; input: unknown }[] = []
   let live = [item("a", { name: "Cash", balance: 700, startingBalance: 500 }), item("b")]
   let trash: AccountItem[] = []
   /** The write's answer: the account as saved, with no balance, as the server sends it. */
   const saved = (account: AccountItem) => ({ account: { ...account, balance: undefined } })
-  const store = createAccountsStore({
+  /** Writes `over` at the version the caller saw; a stale one is refused, as the server does. */
+  function write(input: { id: string; version: number }, over: Partial<AccountItem>) {
+    const account = live.find((one) => one.id === input.id)!
+    if (account.version !== input.version) return Promise.reject(refused("VERSION_CONFLICT"))
+    const next = { ...account, ...over, version: account.version + 1 }
+    live = live.map((one) => one.id === input.id ? next : one)
+    return Promise.resolve(saved(next))
+  }
+  const dependencies: AccountsDependencies = {
     fetchList: (_, deleted) => Promise.resolve(deleted ? trash : live),
     create(input) {
       calls.push({ name: "create", input })
@@ -72,16 +82,17 @@ function harness(overrides: Partial<AccountsDependencies> = {}) {
     },
     update(input) {
       calls.push({ name: "update", input })
-      return Promise.resolve(saved(item(input.id, { ...input, version: input.version + 1 })))
+      const { groupId: _, id, version, ...fields } = input
+      return write({ id, version }, fields)
     },
     archive(input) {
       calls.push({ name: "archive", input })
-      return Promise.resolve(saved(item(input.id, { archivedAt: "2026-11-06T01:00:00.000Z" })))
+      return write(input, { archivedAt: "2026-11-06T01:00:00.000Z" })
     },
     setDefault(input) {
       calls.push({ name: "setDefault", input })
-      live = live.map((account) => ({ ...account, isDefault: account.id === input.id }))
-      return Promise.resolve(saved(live.find((account) => account.id === input.id)!))
+      live = live.map((account) => ({ ...account, isDefault: false }))
+      return write(input, { isDefault: input.isDefault })
     },
     delete(input) {
       calls.push({ name: "delete", input })
@@ -97,24 +108,46 @@ function harness(overrides: Partial<AccountsDependencies> = {}) {
       live = [...live, back]
       return Promise.resolve(saved(back))
     },
-    setValue(input) {
+    async setValue(input) {
       calls.push({ name: "setValue", input })
       const account = live.find((one) => one.id === input.id)!
       const moved = account.startingBalance + input.value - (account.balance ?? 0)
-      const next = {
-        ...account,
-        startingBalance: moved,
-        balance: input.value,
-        version: input.version + 1,
-        valueSetOn: "2026-11-06",
-      }
-      live = live.map((one) => one.id === input.id ? next : one)
-      return Promise.resolve({ account: next })
+      await write(input, { startingBalance: moved, balance: input.value, valueSetOn: "2026-11-06" })
+      return { account: live.find((one) => one.id === input.id)! }
     },
     newId: () => "new-1",
     ...overrides,
-  })
-  return { store, calls }
+  }
+  const store = createAccountsStore(dependencies, device)
+  /** What another member does to an account on the server; this store hears nothing of it. */
+  const others = {
+    rename(id: string, name: string) {
+      live = live.map((one) => one.id === id ? { ...one, name, version: one.version + 1 } : one)
+    },
+    /** An entry moves the balance only, neither the version nor the starting balance. */
+    addEntry(id: string, amount: number) {
+      live = live.map((one) => one.id === id ? { ...one, balance: one.balance! + amount } : one)
+    },
+    setValue(id: string, value: number) {
+      live = live.map((one) =>
+        one.id === id
+          ? {
+            ...one,
+            startingBalance: one.startingBalance + value - one.balance!,
+            balance: value,
+            version: one.version + 1,
+          }
+          : one
+      )
+    },
+    overflow(id: string) {
+      live = live.map((one) => one.id === id ? { ...one, balance: null } : one)
+    },
+    remove(id: string) {
+      live = live.filter((one) => one.id !== id)
+    },
+  }
+  return { store, calls, others, dependencies }
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -446,5 +479,218 @@ describe("accounts store", () => {
     expect(store.valueError.value).toBe(`AccountValue.conflict`)
     expect(reads).toBe(2)
     expect(store.pendingId.value).toBeNull()
+  })
+
+  it("keeps the household's accounts under the key older devices saved them at", async () => {
+    const entries = new Map<string, { value: unknown; savedAt: number }>()
+    await harness({}, memoryReads(() => 1_000, entries)).store.open(groupId)
+    // The literal key: a renamed key would leave every device's saved list unread.
+    expect([...entries.keys()]).toEqual([`accounts:${groupId}`])
+    const saved = entries.get(`accounts:${groupId}`)?.value as AccountItem[]
+    expect(saved.map((account) => account.name)).toEqual([`Cash`, `b`])
+  })
+})
+
+const CHANGES = {
+  "a value update": (store: Store) => store.setValue("a", 1200),
+  "an archive": (store: Store) => store.archive("a", true),
+  "setting the default": (store: Store) => store.setDefault("a", true),
+}
+type Store = ReturnType<typeof createAccountsStore>
+
+/** The editor of "a" with an unsaved name; with `renamed`, another member renamed it since. */
+async function editing(renamed: boolean) {
+  const held = harness()
+  await held.store.open(groupId)
+  held.store.startEdit("a")
+  held.store.change({ ...held.store.form.value!, name: "Wallet" })
+  if (renamed) {
+    held.others.rename("a", "Joint")
+    await held.store.refresh()
+  }
+  return held
+}
+
+describe("accounts store, a change from the editor with unsaved edits", () => {
+  for (const [change, run] of Object.entries(CHANGES)) {
+    it(`saves the edits after ${change} when nobody else changed the account`, async () => {
+      const { store } = await editing(false)
+      await run(store)
+      await settle()
+
+      expect(store.form.value?.version).toBe(2)
+      expect((await store.save())?.name).toBe("Wallet")
+    })
+
+    it(`refuses the Save after ${change} when another member renamed the account first`, async () => {
+      const { store } = await editing(true)
+      expect(await run(store)).not.toBe(null)
+      await settle()
+
+      expect(await store.save()).toBe(null)
+
+      expect(store.byId.value.get("a")?.name).toBe("Joint")
+      expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.conflict)
+    })
+  }
+
+  it("shows another member's rename in a form with no edits after a value update", async () => {
+    const { store, others } = harness()
+    await store.open(groupId)
+    store.startEdit("a")
+    others.rename("a", "Joint")
+    await store.refresh()
+
+    await store.setValue("a", 1200)
+
+    expect(store.form.value?.name).toBe("Joint")
+    expect(store.unsaved.value).toBe(false)
+  })
+})
+
+/** "a" (balance 700, starting at 500) set to 1200: what the toast's Undo holds. */
+async function updated() {
+  const held = harness()
+  await held.store.open(groupId)
+  const before = held.store.byId.value.get("a")!
+  const after = (await held.store.setValue("a", 1200))!
+  held.calls.length = 0
+  return { ...held, before, after, undo: () => held.store.undoValue(before, after) }
+}
+
+/** A read of the list that answers only when the test says so, for `groupId` only. */
+function heldRead(dependencies: AccountsDependencies) {
+  const real = dependencies.fetchList
+  let answer: () => void = () => {}
+  let fail: (cause: unknown) => void = () => {}
+  dependencies.fetchList = (id, deleted) =>
+    id === groupId
+      ? new Promise((resolve, reject) => {
+        answer = () => resolve(real(id, deleted))
+        fail = reject
+      })
+      : Promise.resolve([item("z", { groupId: id })])
+  return { answer: () => answer(), fail: (cause: unknown) => fail(cause) }
+}
+
+describe("accounts store, undoing a value update", () => {
+  const sent = (version: number, value: number) => [{
+    name: "setValue",
+    input: { groupId, id: "a", version, value },
+  }]
+
+  it("sets the balance back when nothing happened since", async () => {
+    const { store, calls, undo } = await updated()
+
+    expect((await undo())?.balance).toBe(700)
+
+    expect(calls).toEqual(sent(2, 700))
+    expect(store.byId.value.get("a")?.balance).toBe(700)
+  })
+
+  it("keeps an entry added since", async () => {
+    const { calls, others, undo } = await updated()
+    others.addEntry("a", 50)
+
+    expect((await undo())?.balance).toBe(750)
+
+    expect(calls).toEqual(sent(2, 750))
+  })
+
+  it("keeps another member's rename made since", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.rename("a", "Joint")
+
+    expect((await undo())?.balance).toBe(700)
+
+    expect(calls).toEqual(sent(3, 700))
+    expect(store.byId.value.get("a")?.name).toBe("Joint")
+  })
+
+  it("sends nothing when the value was set again since", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.setValue("a", 2000)
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBe(`AccountValue.conflict`)
+    expect(store.byId.value.get("a")?.balance).toBe(2000)
+    expect(store.pendingId.value).toBe(null)
+  })
+
+  it("sends nothing and says the account is gone when it was deleted since", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.remove("a")
+    await store.refresh()
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBe(ACCOUNT_MESSAGES.gone)
+  })
+
+  it("sends nothing when the balance is now too large to show", async () => {
+    const { store, calls, others, undo } = await updated()
+    others.overflow("a")
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBe(`AccountValue.tooLarge`)
+  })
+
+  it("says the update failed, sending nothing, when the account cannot be read", async () => {
+    const { store, calls, dependencies, undo } = await updated()
+    dependencies.fetchList = () => Promise.reject(new Error("offline"))
+
+    expect(await undo()).toBe(null)
+
+    expect(calls).toEqual([])
+    expect(store.valueError.value).toBeTruthy()
+    expect(store.pendingId.value).toBe(null)
+  })
+
+  it("words a refused Undo as a refused update", async () => {
+    const { store, dependencies, undo } = await updated()
+    dependencies.setValue = () => Promise.reject(refused("ACCOUNT_ARCHIVED"))
+
+    expect(await undo()).toBe(null)
+
+    expect(store.valueError.value).toBe(`AccountValue.archived`)
+  })
+
+  for (const outcome of ["answers", "fails"]) {
+    it(`leaves the next household alone when the read ${outcome} after a switch`, async () => {
+      const { store, calls, dependencies, undo } = await updated()
+      const read = heldRead(dependencies)
+      const undone = undo()
+      await store.open("g-2")
+      // A change of the new household, still on its way.
+      dependencies.archive = () => new Promise(() => {})
+      void store.archive("z", true)
+
+      if (outcome === "answers") read.answer()
+      else read.fail(new Error("offline"))
+
+      expect(await undone).toBe(null)
+      expect(calls).toEqual([])
+      expect(store.accounts.value.map((account) => account.id)).toEqual(["z"])
+      expect(store.valueError.value).toBe(null)
+      expect(store.pendingId.value).toBe("z")
+    })
+  }
+
+  it("sends nothing when the store was reset while the read ran", async () => {
+    const { store, calls, dependencies, undo } = await updated()
+    const read = heldRead(dependencies)
+    const undone = undo()
+
+    store.reset()
+    read.answer()
+
+    expect(await undone).toBe(null)
+    expect(calls).toEqual([])
+    expect(store.accounts.value).toEqual([])
   })
 })

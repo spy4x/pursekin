@@ -19,7 +19,7 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { gotoApp } from "../../../e2e/fixtures/app.ts"
 import { stripeSignature, subscriptionEvent } from "../../../e2e/fixtures/billing.ts"
 import { signUpWithCode } from "../../../e2e/fixtures/sign-up.ts"
-import { IOS_APP_MARKER } from "../../spa/src/native-app.ts"
+import { ANDROID_APP_MARKER, IOS_APP_MARKER } from "../../spa/src/native-app.ts"
 
 export const APP = Deno.env.get("SHOTS_APP_URL") ?? "http://app.localhost"
 const ADMIN = Deno.env.get("SHOTS_ADMIN_URL") ?? "http://admin.localhost"
@@ -877,12 +877,25 @@ interface StoreTarget {
 }
 
 /**
+ * The Android app's webview: `apps/android/capacitor.config.json` appends the marker, and with it
+ * the SPA sells nothing (docs/android.md, "The app sells nothing").
+ */
+const ANDROID_USER_AGENT = `Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 ` +
+  `(KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 ${ANDROID_APP_MARKER}`
+
+/**
  * Google Play: 1080×1920, because Play refuses a picture whose long side is over twice the short.
  * At 360 px wide the app cuts account names and the tab bar's labels short.
  */
 const PLAY_TARGET: StoreTarget = {
   dir: PLAY,
-  devices: { phone: { viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 } },
+  devices: {
+    phone: {
+      viewport: { width: 432, height: 768 },
+      deviceScaleFactor: 2.5,
+      userAgent: ANDROID_USER_AGENT,
+    },
+  },
 }
 
 /**

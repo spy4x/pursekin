@@ -2,8 +2,8 @@ import { expect } from "@std/expect"
 import { afterEach, describe, it } from "@std/testing/bdd"
 import type { SignInMethod } from "@domain/identity"
 import type { PasskeyBrowser } from "@spy4x/platform/browser/passkey"
-import { ENGLISH } from "@ui/i18n-testing.ts"
-import { messageText } from "@ui/message.ts"
+import { ENGLISH } from "@ui/shell/i18n-testing.ts"
+import { messageText } from "@ui/shell/message.ts"
 
 const english = (message: Parameters<typeof messageText>[1]) => messageText(ENGLISH, message)
 import {
@@ -194,6 +194,37 @@ describe("the sign-in methods store", () => {
     // The refusal stays shown: the read after it does not clear it.
     expect(english(store.error.value)).toBe("Sign in with your provider again")
     expect(store.pending.value).toBe(false)
+  })
+
+  it("frees the buttons when the browser brings the page back from its cache", async () => {
+    const page = new EventTarget()
+    const store = createSignInMethodsStore(fakeHttp([password]), () => {}, {}, page)
+    await store.link("github")
+
+    page.dispatchEvent(Object.assign(new Event(`pageshow`), { persisted: true }))
+
+    expect(store.pending.value).toBe(false)
+  })
+
+  it("keeps the buttons disabled when the page is shown fresh, not from the cache", async () => {
+    const page = new EventTarget()
+    const store = createSignInMethodsStore(fakeHttp([password]), () => {}, {}, page)
+    await store.link("github")
+
+    page.dispatchEvent(Object.assign(new Event(`pageshow`), { persisted: false }))
+
+    expect(store.pending.value).toBe(true)
+  })
+
+  it("stops listening for the page coming back once disposed", async () => {
+    const page = new EventTarget()
+    const store = createSignInMethodsStore(fakeHttp([password]), () => {}, {}, page)
+    await store.link("github")
+
+    store.dispose()
+    page.dispatchEvent(Object.assign(new Event(`pageshow`), { persisted: true }))
+
+    expect(store.pending.value).toBe(true)
   })
 
   it("stays on the page with the reason when a link is refused", async () => {

@@ -119,6 +119,7 @@ if (walk) {
         // The language's words load after the page: a cold dev server can take a while.
         await expect(page.locator("html")).toHaveAttribute("lang", language, { timeout: 60_000 })
         await page.waitForLoadState("networkidle")
+        if (walk.state) await WALK_STATES[walk.state].act?.(page)
         for (const theme of THEMES) {
           await page.emulateMedia({ colorScheme: theme })
           for (const width of WIDTHS) {

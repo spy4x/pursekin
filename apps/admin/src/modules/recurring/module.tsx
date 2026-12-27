@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconRefresh } from "@spy4x/preact-icons"
-import { ADMIN_RECURRING_PATH, AdminRecurringScreen } from "@ui/admin-recurring-screen.tsx"
+import { ADMIN_RECURRING_PATH, AdminRecurringScreen } from "@ui/admin/recurring-screen.tsx"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { createRecurringState, type RecurringModuleState } from "./state.ts"
 
