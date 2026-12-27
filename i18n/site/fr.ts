@@ -124,7 +124,7 @@ export default {
   "HomeStatus.signIn": "Connexion par e‑mail, clés d’accès et double authentification",
   "HomeStatus.groups":
     "Des foyers partagés : invitez des personnes et donnez à chacune un rôle, de lecteur à propriétaire",
-  "HomeStatus.export": "Exporter un foyer dans un fichier, et le réimporter",
+  "HomeStatus.export": "Exporter un foyer dans un fichier, et l’importer sur votre propre serveur",
   "HomeStatus.realtime":
     "Mises à jour instantanées sur chaque appareil, et une app qui s’ouvre hors ligne",
   "HomeStatus.languages": "L’app et ce site en neuf langues",
@@ -190,7 +190,7 @@ export default {
     "Écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
   "PricingPromise.keepTitle": "Vous arrêtez de payer, vous gardez vos données",
   "PricingPromise.keepText":
-    "Vous pouvez tout lire, modifier, supprimer et exporter. Ajouter, inviter des membres ou fixer des limites de budget redevient possible dès que vous payez à nouveau.",
+    "Vous pouvez tout lire, modifier, supprimer et exporter. Ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget redevient possible dès que vous payez à nouveau.",
   "PricingPromise.moveTitle": "Passez sur votre propre serveur",
   "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
@@ -240,7 +240,7 @@ export default {
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Vos données partent avec vous",
   "FeatureExport.lead":
-    "Le propriétaire peut à tout moment exporter un foyer dans un fichier JSON ouvert, puis l’importer plus tard comme nouveau foyer. L’import n’écrase jamais l’original. Il peut aussi le télécharger en feuilles de calcul : un ZIP de fichiers CSV pour un tableur ou un comptable, avec les en-têtes dans sa langue.",
+    "Le propriétaire peut à tout moment exporter un foyer dans un fichier JSON ouvert, et l’importer sur son propre serveur. Il peut aussi le télécharger en feuilles de calcul : un ZIP de fichiers CSV pour un tableur ou un comptable, avec les en-têtes dans sa langue.",
   "FeatureExport.fact1":
     "Tout le fichier est vérifié avant la moindre écriture, puis importé en une seule étape",
   "FeatureExport.fact2":

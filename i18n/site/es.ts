@@ -121,7 +121,7 @@ export default {
   "HomeStatus.signIn": "Inicio de sesión con correo, llaves de acceso y verificación en dos pasos",
   "HomeStatus.groups":
     "Hogares compartidos: invita a otras personas y dale a cada una un rol, de lector a propietario",
-  "HomeStatus.export": "Exportar un hogar a un archivo e importarlo de nuevo",
+  "HomeStatus.export": "Exportar un hogar a un archivo e importarlo en tu propio servidor",
   "HomeStatus.realtime":
     "Cambios al instante en cada dispositivo, y una app que se abre sin conexión",
   "HomeStatus.languages": "La app y este sitio en nueve idiomas",
@@ -187,7 +187,7 @@ export default {
     "Escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo.",
   "PricingPromise.keepTitle": "Si dejas de pagar, tus datos siguen ahí",
   "PricingPromise.keepText":
-    "Puedes leer, editar, eliminar y exportar lo que tienes. No puedes añadir nada nuevo, invitar miembros ni fijar límites de presupuesto hasta que vuelvas a pagar.",
+    "Puedes leer, editar, eliminar y exportar lo que tienes. No puedes añadir cuentas, movimientos, transferencias, categorías ni movimientos recurrentes, invitar miembros ni fijar límites de presupuesto hasta que vuelvas a pagar.",
   "PricingPromise.moveTitle": "Pásate a tu propio servidor",
   "PricingPromise.moveText": "Exporta tu hogar e impórtalo en tu propio servidor.",
   "PricingFaq.trialQuestion": "¿Hay una prueba gratis?",
@@ -237,7 +237,7 @@ export default {
   "FeatureExport.nav": "Exportación",
   "FeatureExport.title": "Tus datos se van contigo",
   "FeatureExport.lead":
-    "El propietario puede exportar un hogar a un archivo JSON abierto en cualquier momento e importarlo después como un hogar nuevo. Importar nunca sobrescribe el original. También puede descargarlo como hojas de cálculo: un ZIP de archivos CSV para una app de hojas de cálculo o para contabilidad, con los encabezados en su idioma.",
+    "El propietario puede exportar un hogar a un archivo JSON abierto en cualquier momento e importarlo en su propio servidor. También puede descargarlo como hojas de cálculo: un ZIP de archivos CSV para una app de hojas de cálculo o para contabilidad, con los encabezados en su idioma.",
   "FeatureExport.fact1":
     "Se comprueba todo el archivo antes de escribir nada, y luego se importa en un solo paso",
   "FeatureExport.fact2":

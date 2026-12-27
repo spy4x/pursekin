@@ -106,7 +106,7 @@ export default {
   "HomeProof.licence": "许可证：自托管免费",
   "HomeStatus.signIn": "邮箱登录、通行密钥和双重验证",
   "HomeStatus.groups": "共享家庭：邀请成员，并为每人分配从查看者到所有者的角色",
-  "HomeStatus.export": "把家庭数据导出为文件，并可重新导入",
+  "HomeStatus.export": "把家庭数据导出为文件，并导入到你自己的服务器",
   "HomeStatus.realtime": "所有设备实时更新，应用离线也能打开",
   "HomeStatus.languages": "应用和本网站支持九种语言",
   "HomeFaq.freeQuestion": "Pursekin 免费吗？",
@@ -162,7 +162,7 @@ export default {
   "PricingPromise.refundText": "首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "PricingPromise.keepTitle": "停止付费，数据照样保留",
   "PricingPromise.keepText":
-    "已有数据仍可查看、编辑、删除和导出。重新付费之前，不能添加新内容、邀请成员或设置预算限额。",
+    "已有数据仍可查看、编辑、删除和导出。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员或设置预算限额。",
   "PricingPromise.moveTitle": "迁移到你自己的服务器",
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
@@ -207,7 +207,7 @@ export default {
   "FeatureExport.nav": "导出",
   "FeatureExport.title": "你的数据，随你带走",
   "FeatureExport.lead":
-    "所有者可以随时把家庭导出为开放的 JSON 文件，之后再作为新家庭导入。导入从不覆盖原有家庭。也可以下载为电子表格：一个包含 CSV 文件的 ZIP 压缩包，适合表格软件或会计使用，表头使用界面语言。",
+    "所有者可以随时把家庭导出为开放的 JSON 文件，并导入到自己的服务器。也可以下载为电子表格：一个包含 CSV 文件的 ZIP 压缩包，适合表格软件或会计使用，表头使用界面语言。",
   "FeatureExport.fact1": "写入任何内容之前先检查整个文件，然后一步导入",
   "FeatureExport.fact2": "每条记录都会获得新的 id，因此导入不会与现有数据冲突",
   "FeatureExport.fileAccounts": "accounts.csv：名称、类型、币种、初始余额、今日余额、已归档",

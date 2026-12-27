@@ -402,7 +402,6 @@ function Questions(): JSX.Element {
  */
 export default define.page(function Home({ state }) {
   const { t } = useSite()
-  // Without a ticket the API would mail nobody, so the page shows no form and no link to one.
   const head: SitePageHead = {
     ...homeHead(t),
     og: `home`,

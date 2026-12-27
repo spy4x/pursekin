@@ -142,8 +142,8 @@ export default define.page(function Terms({ state }) {
         Telegram, ask within 5 days of the charge and I still refund it in full.
       </p>
       <p>
-        Link, which sells the subscription, may also refund a payment within 60 days of it, in some
-        cases and by its own rules.
+        Link, through which the subscription is sold, may also refund a payment within 60 days of
+        it, in some cases and by its own rules.
       </p>
       <p>
         Your rights under the consumer law of the country you live in come on top of these, and

@@ -115,7 +115,7 @@ export default {
   "HomeStatus.signIn": "Sign‑in with email, passkeys and two‑factor authentication",
   "HomeStatus.groups":
     "Shared households: invite people and give each a role, from viewer to owner",
-  "HomeStatus.export": "Export a household to a file, and import it again",
+  "HomeStatus.export": "Export a household to a file, and import it on your own server",
   "HomeStatus.realtime": "Live updates on every device, and an app that opens offline",
   "HomeStatus.languages": "The app and this website in nine languages",
   "HomeFaq.freeQuestion": "Is Pursekin free?",
@@ -179,7 +179,7 @@ export default {
     "Email {email} within {days} days of your first payment for a full refund.",
   "PricingPromise.keepTitle": "Stop paying, keep your data",
   "PricingPromise.keepText":
-    "Read, edit, delete and export what you have. You cannot add anything new, invite members or set budget limits until you pay again.",
+    "Read, edit, delete and export what you have. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
   "PricingPromise.moveTitle": "Move to your own server",
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
@@ -238,7 +238,7 @@ export default {
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Your data leaves with you",
   "FeatureExport.lead":
-    "The owner can export a household to an open JSON file at any time, and import it later as a new household. Importing never overwrites the original. They can also download it as spreadsheets: a ZIP of CSV files for a spreadsheet app or an accountant, with the headings in their language.",
+    "The owner can export a household to an open JSON file at any time, and import it into your own server. They can also download it as spreadsheets: a ZIP of CSV files for a spreadsheet app or an accountant, with the headings in their language.",
   "FeatureExport.fact1":
     "The whole file is checked before anything is written, then imported in one step",
   "FeatureExport.fact2":

@@ -122,7 +122,7 @@ export default {
   "HomeStatus.signIn": "Entrar com e‑mail, chaves de acesso e verificação em duas etapas",
   "HomeStatus.groups":
     "Famílias compartilhadas: convide pessoas e dê uma função a cada uma, de leitor a dono",
-  "HomeStatus.export": "Exportar uma família para um arquivo e importar de novo",
+  "HomeStatus.export": "Exportar uma família para um arquivo e importar no seu próprio servidor",
   "HomeStatus.realtime": "Atualizações na hora em todos os dispositivos e um app que abre offline",
   "HomeStatus.languages": "O app e este site em nove idiomas",
   "HomeFaq.freeQuestion": "O Pursekin é grátis?",
@@ -187,7 +187,7 @@ export default {
     "Mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
   "PricingPromise.keepTitle": "Parou de pagar, os dados continuam seus",
   "PricingPromise.keepText":
-    "Você pode ler, editar, excluir e exportar o que já tem. Só não dá para adicionar nada novo, convidar membros ou definir limites de orçamento até voltar a pagar.",
+    "Você pode ler, editar, excluir e exportar o que já tem. Só não dá para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros ou definir limites de orçamento até voltar a pagar.",
   "PricingPromise.moveTitle": "Mude para o seu próprio servidor",
   "PricingPromise.moveText": "Exporte os dados da família e importe no seu próprio servidor.",
   "PricingFaq.trialQuestion": "Tem teste grátis?",
@@ -237,7 +237,7 @@ export default {
   "FeatureExport.nav": "Exportação",
   "FeatureExport.title": "Seus dados vão com você",
   "FeatureExport.lead":
-    "O dono pode exportar uma família para um arquivo JSON aberto a qualquer hora, e importá-lo depois como uma nova família. A importação nunca sobrescreve o original. Também pode baixá-la como planilhas: um ZIP de arquivos CSV para um app de planilhas ou para o contador, com os cabeçalhos no seu idioma.",
+    "O dono pode exportar uma família para um arquivo JSON aberto a qualquer hora, e importá-lo no próprio servidor. Também pode baixá-la como planilhas: um ZIP de arquivos CSV para um app de planilhas ou para o contador, com os cabeçalhos no seu idioma.",
   "FeatureExport.fact1":
     "O arquivo inteiro é verificado antes de qualquer gravação, e depois importado num único passo",
   "FeatureExport.fact2":

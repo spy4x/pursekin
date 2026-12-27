@@ -288,9 +288,9 @@ export default define.page(function Privacy({ state }) {
       <ul>
         <li>
           <strong>Stripe</strong>{" "}
-          (United States): takes payments, and its service Link sells the subscription as the
-          merchant of record. Stripe and Link receive your email address, card and billing address,
-          never your finances. Link sends the receipts and answers questions about payments.
+          (United States): takes payments, and its service Link acts as the merchant of record.
+          Stripe and Link receive your email address, card and billing address, never your finances.
+          Link sends the receipts and answers questions about payments.
         </li>
         <li>
           <strong>The mail provider</strong>: delivers sign-in codes, invitations, reminders and the

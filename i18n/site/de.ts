@@ -126,7 +126,8 @@ export default {
   "HomeStatus.signIn": "Anmeldung per E‑Mail, mit Passkeys und Zwei‑Faktor‑Schutz",
   "HomeStatus.groups":
     "Gemeinsame Haushalte: Leute einladen und jedem eine Rolle geben, von Betrachter bis Inhaber",
-  "HomeStatus.export": "Einen Haushalt in eine Datei exportieren und wieder importieren",
+  "HomeStatus.export":
+    "Einen Haushalt in eine Datei exportieren und auf dem eigenen Server importieren",
   "HomeStatus.realtime": "Live‑Updates auf jedem Gerät und eine App, die auch offline startet",
   "HomeStatus.languages": "Die App und diese Website in neun Sprachen",
   "HomeFaq.freeQuestion": "Ist Pursekin kostenlos?",
@@ -190,7 +191,7 @@ export default {
     "Schreib innerhalb von {days} Tagen nach der ersten Zahlung an {email}, und du bekommst alles erstattet.",
   "PricingPromise.keepTitle": "Nicht mehr zahlen, Daten behalten",
   "PricingPromise.keepText":
-    "Du kannst alles lesen, bearbeiten, löschen und exportieren. Neues anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
+    "Du kannst alles lesen, bearbeiten, löschen und exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
   "PricingPromise.moveTitle": "Auf den eigenen Server umziehen",
   "PricingPromise.moveText":
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
@@ -240,7 +241,7 @@ export default {
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Deine Daten gehen mit dir",
   "FeatureExport.lead":
-    "Wer Inhaber ist, kann einen Haushalt jederzeit in eine offene JSON-Datei exportieren und später als neuen Haushalt importieren. Ein Import überschreibt nie das Original. Außerdem lässt er sich als Tabellen herunterladen: eine ZIP-Datei mit CSV-Dateien für Tabellen-Apps oder die Buchhaltung, mit Spaltenüberschriften in der eigenen Sprache.",
+    "Wer Inhaber ist, kann einen Haushalt jederzeit in eine offene JSON-Datei exportieren und auf dem eigenen Server importieren. Außerdem lässt er sich als Tabellen herunterladen: eine ZIP-Datei mit CSV-Dateien für Tabellen-Apps oder die Buchhaltung, mit Spaltenüberschriften in der eigenen Sprache.",
   "FeatureExport.fact1":
     "Die ganze Datei wird geprüft, bevor etwas gespeichert wird, und dann in einem Schritt importiert",
   "FeatureExport.fact2":

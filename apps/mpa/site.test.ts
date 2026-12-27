@@ -1294,6 +1294,7 @@ describe("the public website", () => {
     expect(html).toContain(`Frankfurter`)
     expect(html).toContain(`It is not end-to-end encrypted`)
     expect(html).toContain(`Link, its merchant of record service`)
+    expect(html).toContain(`its service Link acts as the merchant of record`)
   })
 
   it("says on the privacy page what passes through Telegram's servers when you use the bot, and that Telegram keeps that chat", async () => {
@@ -1406,7 +1407,7 @@ describe("the public website", () => {
     expect(html).toContain(`href="https://link.com/terms"`)
     expect(html).toContain(`your agreement for using Pursekin itself is with NeatSoft`)
     expect(html).toContain(
-      `Link, which sells the subscription, may also refund a payment within 60 days`,
+      `Link, through which the subscription is sold, may also refund a payment within 60 days`,
     )
     expect(html).not.toContain(`you pay exactly`)
     expect(html).toContain(`$40 today, then $40 every year until you cancel.`)
@@ -1697,11 +1698,23 @@ describe("the public website", () => {
     expect(html).not.toContain("Umami")
   })
 
+  it("promises a household file on your own server only, not a new household in the cloud", async () => {
+    const home = (await page("/")).html
+    const features = (await page("/features")).html
+
+    expect(home).toContain("Export a household to a file, and import it on your own server")
+    expect(features).toContain("at any time, and import it into your own server.")
+    expect(home + features).not.toMatch(/import it (again|later)/)
+  })
+
   it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
     const { html } = await page("/pricing")
 
     expect(html).toContain("Read, edit, delete and export what you have.")
-    expect(html).toContain("invite members or set budget limits until you pay again")
+    expect(html).toContain(
+      "You cannot add accounts, transactions, transfers, categories or repeating entries, " +
+        "invite members or set budget limits until you pay again.",
+    )
     expect(html).toContain("open it, edit it, delete it and export it")
     expect(html).toContain("inviting members and setting budget limits need the plan again")
   })
