@@ -26,6 +26,7 @@ import { GuestTakenView, KeepView, withKept } from "./GuestViews.tsx"
 import { ForgotPasswordView } from "./PasswordResetView.tsx"
 import { SignInCodeView } from "./SignInCodeView.tsx"
 import { SignUpCodeView } from "./SignUpCodeView.tsx"
+import { configureModules } from "../modules.ts"
 
 /** An app's request with everything a careless hop would change: `%26`, `%2F`, `+`, a long state. */
 const APPROVAL = `/authorize?client_id=https%3A%2F%2Fapp.example%2Fclient.json` +
@@ -101,6 +102,7 @@ afterEach(async () => {
   root.remove()
   sessionState.value = signedOut
   globalThis.fetch = own.fetch
+  configureModules({})
   forgetApprovalSignIn()
   forgetSentCode()
   forgetSentCode(`sign-up`)
@@ -703,5 +705,94 @@ describe(`a guest on the way to an app's approval`, () => {
     await press(`[data-e2e=keep-done-button]`)
     expect(loads).toEqual([])
     expect(history.at(-1)).toBe(`/notes`)
+  })
+})
+
+describe(`an app's approval with the notes off, when no app can be connected`, () => {
+  beforeEach(() => configureModules({ notes: false }))
+
+  const views: [string, () => VNode][] = [
+    [`/sign-in`, () => <AuthView screen="sign-in" />],
+    [`/sign-up`, () => <AuthView screen="sign-up" />],
+    [`/sign-in/code`, () => <SignInCodeView />],
+    [`/sign-up/code`, () => <SignUpCodeView />],
+    [`/forgot-password`, () => <ForgotPasswordView />],
+    [`/sign-up/confirm`, () => <ConfirmSignUpView />],
+  ]
+  for (const [path, view] of views) {
+    it(`is left out of ${path}, signed out and signed in`, async () => {
+      for (const user of [null, ACCOUNT]) {
+        sessionState.value = { ...sessionState.value, user }
+        await open(view(), withNext(path, APPROVAL), {
+          "GET /api/auth/password/sign-up": pendingSignUp,
+        })
+        expect(links().filter((link) => link?.includes(`authorize`))).toEqual([])
+        expect(root.textContent).not.toContain(appEn["AuthScreen.connectAgain"])
+        await act(() => render(null, root))
+        root.remove()
+      }
+      expect(loads).toEqual([])
+    })
+  }
+
+  it(`signs in to the app itself, and still to any other page asked for`, async () => {
+    for (const [next, landing] of [[APPROVAL, `/`], [`/invite/abc`, `/invite/abc`]]) {
+      loads = []
+      sessionState.value = { ...sessionState.value, user: null }
+      await open(<AuthView screen="sign-in" />, withNext(`/sign-in`, next), {
+        "POST /api/auth/password/check": () => Response.json(ACCOUNT),
+      })
+      await type(`input[name=login]`, `ada@example.com`)
+      await type(`input[name=password]`, `Passw0rd!`)
+      await submit(`input[name=login]`)
+      expect(loads).toEqual([landing])
+      await act(() => render(null, root))
+      root.remove()
+    }
+  })
+
+  it(`is left out of the /keep address a guest's e-mail step carries, which stays`, async () => {
+    signedInAs(GUEST)
+    const history = await open(<SignUpCodeView />, withNext(`/sign-up/code`, withKept(APPROVAL)), {
+      "GET /api/auth/password/sign-up": pendingSignUp,
+      "POST /api/auth/password/sign-up/verify": () => Response.json(ACCOUNT),
+    })
+    await type(`[data-e2e=mailed-code-step-code]`, `Ab3_-x9Z`)
+    expect(history.at(-1)).toBe(withKept(null))
+    expect(loads).toEqual([])
+  })
+
+  it(`is left out when a guest's address belongs to another account, on both code pages`, async () => {
+    const taken = () => Response.json({ guestTaken: true })
+    const pages: [string, () => VNode][] = [
+      [`/sign-up/code`, () => <SignUpCodeView />],
+      [`/sign-in/code`, () => <SignInCodeView />],
+    ]
+    for (const [path, view] of pages) {
+      signedInAs(GUEST)
+      const history = await open(view(), withNext(path, withKept(APPROVAL)), {
+        "GET /api/auth/password/sign-up": pendingSignUp,
+        "POST /api/auth/password/sign-up/verify": taken,
+        "GET /api/auth/code": waiting(`ada@example.com`),
+        "POST /api/auth/code/verify": taken,
+      })
+      await type(`[data-e2e=mailed-code-step-code]`, `Ab3_-x9Z`)
+      expect(history.at(-1)).toBe(`/keep/taken`)
+      await act(() => render(null, root))
+      root.remove()
+    }
+  })
+
+  it(`is not opened by "Done" on /keep, from the address or kept for a provider`, async () => {
+    for (const kept of [false, true]) {
+      signedInAs(ACCOUNT)
+      if (kept) rememberKeep({ method: `google`, next: APPROVAL })
+      const path = kept ? `/keep?oauth=kept` : withKept(APPROVAL)
+      const history = await open(<KeepView />, path)
+      await press(`[data-e2e=keep-done-button]`)
+      expect({ loads, at: history.at(-1) }).toEqual({ loads: [], at: `/profile` })
+      await act(() => render(null, root))
+      root.remove()
+    }
   })
 })

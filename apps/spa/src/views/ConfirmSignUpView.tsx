@@ -1,22 +1,15 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
+import { readAppNext } from "../state/approval-return.ts"
 import { useQuery } from "../state/query.ts"
 import type { PendingSignUp } from "@domain/identity"
 import { AUTH_PATHS } from "@ui/auth/auth-screen.tsx"
 import { CONFIRM_SIGN_UP_FAILURE, ConfirmSignUpScreen } from "@ui/auth/confirm-sign-up-screen.tsx"
-import {
-  afterSignUp,
-  homePath,
-  invitationTokenOf,
-  readNext,
-  SCREEN_PATHS,
-  withNext,
-} from "@ui/shell/progressive.tsx"
+import { afterSignUp, invitationTokenOf, SCREEN_PATHS, withNext } from "@ui/shell/progressive.tsx"
 import { signUpMode } from "../state/demo.ts"
 import { useAppText } from "@ui/shell/i18n.ts"
 import { confirmProviderSignUp } from "../state/auth.ts"
 import { cancelSignUp, readPendingSignUp } from "../state/sign-in-methods.ts"
-import { notesOn } from "../modules.ts"
 
 /**
  * Wires `ConfirmSignUpScreen`: reads the provider sign-up that waits, and answers it. Going back
@@ -25,7 +18,7 @@ import { notesOn } from "../modules.ts"
  */
 export function ConfirmSignUpView() {
   const [, navigate] = useLocation()
-  const next = readNext(useQuery(), homePath(notesOn()))
+  const next = readAppNext(useQuery())
   const t = useAppText()
   const [pending, setPending] = useState<PendingSignUp | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)

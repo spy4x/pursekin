@@ -11,9 +11,7 @@ import { GUEST_PATHS } from "@ui/auth/guest-screens.tsx"
 import {
   afterSignIn,
   afterSignUp,
-  homePath,
   invitationTokenOf,
-  readNext,
   SCREEN_PATHS,
   withNext,
 } from "@ui/shell/progressive.tsx"
@@ -39,12 +37,11 @@ import {
   sentCodeFor,
 } from "../state/sign-in-code.ts"
 import { lastSignIn } from "../state/last-sign-in.ts"
-import { approvalIn, useApprovalReturn } from "../state/approval-return.ts"
+import { approvalIn, readAppNext, useApprovalReturn } from "../state/approval-return.ts"
 import { sessionState } from "../state/session.ts"
 import { isGuestSession } from "../state/guest.ts"
 import { signUpMode } from "../state/demo.ts"
 import { emailStore } from "../state/email.ts"
-import { notesOn } from "../modules.ts"
 import { botCheckProps, refuseBotCheck } from "../state/bot-check.ts"
 import { BOT_CHECK_ACTIONS } from "@domain/identity"
 import { useAppText } from "@ui/shell/i18n.ts"
@@ -103,7 +100,7 @@ export function isProofReturn(next: string): boolean {
  */
 export function SignInCodeView() {
   const [, navigate] = useLocation()
-  const next = readNext(useQuery(), homePath(notesOn()))
+  const next = readAppNext(useQuery())
   const t = useAppText()
   const [sent, setSent] = useState(readSentCode)
   const [email, setEmail] = useState(() => takeHandedOffAddress() ?? sent?.email ?? "")
