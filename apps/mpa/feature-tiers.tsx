@@ -19,9 +19,14 @@ function issue(number: number): string {
 }
 
 /** A feature as the page lists it, without the side its picture goes on: the tier decides that. */
-export type Feature = Omit<FeatureSectionProps, "flip"> & {
-  nav: string
-}
+export type Feature =
+  & Omit<FeatureSectionProps, "flip">
+  & Required<
+    Pick<FeatureSectionProps, "facts" | "code">
+  >
+  & {
+    nav: string
+  }
 
 /** One group of features with its heading, status line and features, in page order. */
 export interface Tier extends Omit<FeatureTierProps, "children"> {

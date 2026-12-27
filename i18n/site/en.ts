@@ -107,6 +107,9 @@ export default {
   "NewsletterOff.lead":
     "To hear when {site} changes, watch its releases on GitHub. Or see what it does today.",
   "NewsletterOff.releases": "Releases on GitHub",
+  "CtaBand.title": "See it working in a minute",
+  "CtaBand.lead": "Open the demo without signing up: your guest account starts with sample data.",
+  "CtaBand.signUp": "Create an account",
   "Home.title": "Pursekin: self-hosted multi-currency finance tracker",
   "Home.description":
     "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0, or use the paid cloud.",

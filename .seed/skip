@@ -11,7 +11,6 @@ apps/mpa/admin-modules.ts
 apps/mpa/admin-video.ts
 apps/mpa/components/admin-video.tsx
 apps/mpa/components/compare-alternatives.tsx
-apps/mpa/components/cta-band.tsx
 apps/mpa/components/founders-handoff.tsx
 apps/mpa/hire.ts
 apps/mpa/routes/[[lang]]/admin.tsx

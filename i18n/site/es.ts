@@ -113,6 +113,10 @@ export default {
   "NewsletterOff.lead":
     "Para enterarte de los cambios en {site}, sigue sus versiones en GitHub. O mira lo que ya hace hoy.",
   "NewsletterOff.releases": "Versiones en GitHub",
+  "CtaBand.title": "Míralo funcionar en un minuto",
+  "CtaBand.lead":
+    "Abre la demo sin registrarte: tu cuenta de invitado empieza con datos de ejemplo.",
+  "CtaBand.signUp": "Crear una cuenta",
   "Home.title": "Pursekin: finanzas personales en varias monedas, autoalojado",
   "Home.description":
     "Control de finanzas gratis y de código abierto para ti o tu familia, en varias monedas. Alójalo tú bajo AGPL‑3.0 o usa la nube de pago.",

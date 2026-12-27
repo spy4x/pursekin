@@ -1420,7 +1420,7 @@ export default {
   "ReferralLink.copy": "نسخ الرابط",
   "ReferralLink.copied": "تم نسخ الرابط",
   "GroupPurchases.title": "مشتريات لمرة واحدة",
-  "GroupPurchases.description": "كل عملية شراء دفعة واحدة، لا تتجدد ولا تغيّر الخطة.",
+  "GroupPurchases.description": "كل عملية شراء دفعة واحدة، ولا يُخصم منك مبلغ مرة أخرى.",
   "GroupPurchases.bought": "ما اشترته <group>{group}</group>.",
   "GroupPurchases.boughtMember":
     "ما اشترته <group>{group}</group>. لا يستطيع الشراء إلا مالك المجموعة.",
@@ -1433,6 +1433,34 @@ export default {
   "GroupPurchases.checkHistory": "راجع أحدث مشتريات «{group}».",
   "PurchaseList.credits": "حزمة أرصدة",
   "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "استُرد المبلغ في {date}",
+  "PlanOffer.heading": "{name}، بدفعة واحدة",
+  "PlanOffer.covers": {
+    "zero": "كل ما في الاشتراك، للمجموعة كلها، حتى {count} عضو. ادفع مرة واحدة، دون تجديد.",
+    "one": "كل ما في الاشتراك، للمجموعة كلها، حتى عضو واحد. ادفع مرة واحدة، دون تجديد.",
+    "two": "كل ما في الاشتراك، للمجموعة كلها، حتى عضوين. ادفع مرة واحدة، دون تجديد.",
+    "few": "كل ما في الاشتراك، للمجموعة كلها، حتى {count} أعضاء. ادفع مرة واحدة، دون تجديد.",
+    "many": "كل ما في الاشتراك، للمجموعة كلها، حتى {count} عضوًا. ادفع مرة واحدة، دون تجديد.",
+    "other": "كل ما في الاشتراك، للمجموعة كلها، حتى {count} عضو. ادفع مرة واحدة، دون تجديد.",
+  },
+  "PlanOffer.coversNoCap": "كل ما في الاشتراك، للمجموعة كلها. ادفع مرة واحدة، دون تجديد.",
+  "PlanOffer.until": "{now} حتى {date} (UTC)، ثم {price}.",
+  "PlanOffer.onSaleUntil": "{now} حتى {date} (UTC).",
+  "PlanOffer.subscribed":
+    "إذا اشتريت هذا، ينتهي اشتراكك بنهاية الفترة الحالية ولن يُخصم منك مرة أخرى.",
+  "PlanOffer.subscribedUntil": "إذا اشتريت هذا، ينتهي اشتراكك في {date} ولن يُخصم منك مرة أخرى.",
+  "PlanOffer.alreadyCancelled":
+    "اشتراكك ملغى بالفعل وينتهي في {date}. لن يُخصم منك مقابله مرة أخرى.",
+  "PlanOffer.pastDue":
+    "إذا اشتريت هذا، ينتهي اشتراكك في {date} ولا يتجدد. وحتى ذلك الحين قد تحاول Stripe تحصيل الدفعة التي فشلت.",
+  "PlanOffer.confirming":
+    "إذا كنت قد دفعت، فستتحدث هذه الصفحة تلقائيًا بعد أن تؤكد Stripe الدفع. قد يستغرق ذلك بضعة أيام، فلا تدفع مرة أخرى.",
+  "PlanOffer.done": "تم تأكيد الدفع",
+  "PlanOffer.doneText": "أصبحت خطة {plan} مفعّلة الآن للمجموعة «{group}».",
+  "PlanOffer.buy": "شراء {product}",
+  "OwnedPlan.text": "دُفعت مرة واحدة، دون تجديد.",
+  "OwnedPlan.ending": "ينتهي اشتراكك في {date} ولن يُخصم منك مرة أخرى.",
+  "OwnedPlan.cancel": "لقد اشتريت {plan} بالفعل، فلن تخسر شيئًا بالإلغاء.",
   "PurchaseList.quantity": "الكمية: {count}",
   "PurchaseList.limit": {
     "zero": "لا تظهر أي عمليات شراء.",
