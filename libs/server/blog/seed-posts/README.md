@@ -1,20 +1,17 @@
-# Seed's own blog posts
+# Pursekin's blog posts
 
-<!-- Seed's own site: see docs/start-a-product.md -->
+Every post of pursekin.com's blog is a Markdown file here, and a deploy publishes it. The worker
+loads the files at every start when `BLOG_POST_FILES=true`, which only pursekin.com's own env file
+sets, so nobody who hosts Pursekin themselves gets these posts. The demo (`DEMO_MODE=true`) and
+`deno task db:seed` load them too (`libs/server/blog/seed-posts.ts`).
 
-This folder held the posts of seedsaas.com's blog. Pursekin deleted them
-([docs/start-a-product.md](../../../../docs/start-a-product.md)) and writes its own posts in the
-admin app, so it holds no post. `.seed/skip` keeps Seed's later posts, covers and cards out of a
-sync, and `seed-posts.test.ts` fails if a post file comes back.
+`.seed/skip` keeps Seed's own posts, covers and cards out of a sync, and `seed-posts.test.ts` fails
+if one of its posts comes in. The Lighthouse run measures fixture posts of its own
+(`apps/mpa/lighthouse/posts/`); their cover is `covers/admin-panel-for-every-feature.svg`, and the
+one-pixel WebP beside it serves the covers route's test.
 
-The worker still loads any post file here into the blog's database at every start when
-`DEMO_MODE=true` or `BLOG_POST_FILES=true` (`libs/server/blog/seed-posts.ts`), and `deno task db:seed` loads them in development; with
-no file, both load nothing. The Lighthouse run measures a fixture post in the same format
-(`apps/mpa/lighthouse/posts/`), whose cover is the one SVG in `covers/`, beside a one-pixel WebP that the covers route's test
-serves. `og/` is empty but
-stays, because the website reads it at start and the MPA image copies it.
-
-The format below is kept for that fixture.
+To take a post down, delete its file and deploy, then delete the post in the admin app. A post
+deleted only there comes back at the next start.
 
 One Markdown file per post and language, named `<slug>.md`. The file is the source: a load
 updates the post to match its file, and an edit made in the admin app to one of these posts is
