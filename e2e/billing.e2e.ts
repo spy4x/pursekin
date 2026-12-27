@@ -171,7 +171,7 @@ test.describe("group billing", () => {
     }
   })
 
-  test("nobody is offered a one-time purchase, and a recorded one reaches the owner, a member and the admin app", async ({ page, request, browser }) => {
+  test("the owner is offered the lifetime plan alone for one payment, and a recorded purchase reaches the owner, a member and the admin app", async ({ page, request, browser }) => {
     test.setTimeout(120_000)
     const email = "e2e_billing_buyer@example.com"
     const memberEmail = "e2e_billing_buyer_member@example.com"
@@ -198,8 +198,7 @@ test.describe("group billing", () => {
       }
       await signIn(page, email, password)
       await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
-      await page.getByRole("navigation", { name: "Main navigation" })
-        .getByRole("link", { name: "Groups" }).click()
+      await openGroups(page)
       await createGroup(page, "Beekeepers", { keepFree: true })
       const groupId = new URL(page.url()).pathname.replace("/groups/", "")
       const added = await request.post(`${apiBase}/api/test/add-member`, {
@@ -210,10 +209,14 @@ test.describe("group billing", () => {
       await openGroupTab(page, "Billing")
       const rows = page.locator("[data-e2e=purchase]")
       const waiting = page.locator("[data-e2e=purchase-confirming]")
-      // Pursekin sells no product once, so nothing is on offer. The page still handles a return from
-      // Stripe and a recorded purchase, as it will once a product exists. A reload keeps the waiting
-      // line: the address says what it waits for.
       await expect(page.locator("[data-e2e=group-section-billing]")).toBeVisible()
+      const offer = page.locator("[data-e2e=plan-offer]")
+      await expect(offer.getByRole("heading")).toContainText("Household")
+      await expect(offer).toContainText(/\$99 until 10 January 2027 \(UTC\), then \$149|\$149/)
+      await expect(page.locator("[data-e2e=plan-offer-buy]")).toBeEnabled()
+      // Pursekin sells nothing else once. The page still handles a return from Stripe and a recorded
+      // purchase of a product it does not sell. A reload keeps the waiting line: the address says
+      // what it waits for.
       await expect(page.locator("[data-e2e=group-purchases]")).toHaveCount(0)
       await page.goto(`/groups/${groupId}/billing?purchase=done`)
       await expect(waiting).toBeFocused()

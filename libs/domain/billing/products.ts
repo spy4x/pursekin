@@ -8,6 +8,8 @@
  * @module
  */
 
+import { PRO_PLAN_ID } from "./plans.ts"
+
 /** Seed's sample product, which Pursekin does not sell. Its provider price comes from `STRIPE_PRICE_CREDITS`. */
 export const CREDITS_PRODUCT_ID = "credits"
 
@@ -40,5 +42,33 @@ export interface ProductOffer {
   then?: { amount: number; currency: string }
 }
 
-/** Every product a purchase may name. Pursekin sells its plan only, so there is none. */
-export const PRODUCTS: readonly Product[] = []
+/** The lifetime plan at its launch price. A purchase keeps the id for good, so never rename it. */
+export const LIFETIME_LAUNCH_PRODUCT_ID = "pro-lifetime-launch"
+
+/** The lifetime plan at its regular price. A purchase keeps the id for good, so never rename it. */
+export const LIFETIME_PRODUCT_ID = "pro-lifetime"
+
+/** The first moment of the lifetime plan's regular price: 11 January 2027 (UTC). */
+const LAUNCH_ENDS = new Date("2027-01-11T00:00:00Z")
+
+/**
+ * Every product a purchase may name: the Household plan for one payment, at its launch price until
+ * {@link LAUNCH_ENDS} and at its regular price from then on. Both stay here for as long as anyone
+ * who bought one keeps the plan.
+ */
+export const PRODUCTS: readonly Product[] = [
+  {
+    id: LIFETIME_LAUNCH_PRODUCT_ID,
+    amount: 9900,
+    currency: "USD",
+    grantsPlan: PRO_PLAN_ID,
+    availableUntil: LAUNCH_ENDS,
+  },
+  {
+    id: LIFETIME_PRODUCT_ID,
+    amount: 14900,
+    currency: "USD",
+    grantsPlan: PRO_PLAN_ID,
+    availableFrom: LAUNCH_ENDS,
+  },
+]

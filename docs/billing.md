@@ -29,7 +29,7 @@ The billing guides:
 ## Settings
 
 Set these in `infra/envs/.env` (development) or `infra/envs/.env.prod` (the server). Compose passes
-them to the API and the worker.
+them to the API and the worker, and `BILLING_PROVIDER` and the lifetime prices to the website too.
 
 | Variable                      | What it does                                                   | Default                      |
 | ----------------------------- | -------------------------------------------------------------- | ---------------------------- |
@@ -44,6 +44,8 @@ them to the API and the worker.
 | `BILLING_TAX` | `true` or `false`: whether checkout collects [tax with Stripe Tax](#tax-eu-and-uk-vat). | `false` |
 | `BILLING_REFERRALS` | `true` or `false`: whether owners get a [referral link](#referrals) and both groups a free month. | `false` |
 | `STRIPE_PRICE_CREDITS` | The price id of the [one-time](#one-time-purchases) `credits` product. | none |
+| `STRIPE_PRICE_PRO_LIFETIME_LAUNCH` | The [lifetime plan's](#the-lifetime-plan) price id for $99, sold until 10 January 2027 (UTC). | none |
+| `STRIPE_PRICE_PRO_LIFETIME` | The lifetime plan's price id for $149, sold from 11 January 2027 (UTC). | none |
 | `BILLING_MANAGED_PAYMENTS` | `true` or `false`: whether Stripe sells as [merchant of record](#managed-payments). | `false` |
 
 What each provider does:
@@ -252,7 +254,8 @@ price paid.
 
 Besides its subscription, a group can buy a product once, such as a pack of credits. The products
 are in `PRODUCTS` (`libs/domain/billing/products.ts`), each with its id, amount and currency; Seed
-ships one sample, `credits`. Pursekin sells none, so its list is empty and nobody sees an offer. A
+ships one sample, `credits`, which Pursekin does not sell: it sells only
+[the lifetime plan](#the-lifetime-plan). A
 group on a paid plan or a gift may buy too. A product can also
 [sell a plan for one payment](#a-plan-for-one-payment).
 
@@ -335,6 +338,28 @@ the API and the worker from starting.
   unrefunded purchase remains, the group keeps the plan.
 - A group that owns its plan gets no renewal, trial or failed-payment mail that no longer applies.
 
+## The lifetime plan
+
+Pursekin sells its Household plan for one payment too: $99 until the end of 10 January 2027 (UTC),
+then $149. The dates and amounts are in `PRODUCTS`, so nobody has to act when the price changes.
+
+1. In Stripe's dashboard, add two one-time prices in US dollars to the Household product, $99.00 and
+   $149.00, tax included. Copy their ids into `STRIPE_PRICE_PRO_LIFETIME_LAUNCH` and
+   `STRIPE_PRICE_PRO_LIFETIME`. An amount that differs from `PRODUCTS` would charge something other
+   than the pages say.
+2. Check that the webhook endpoint also gets `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded` and `charge.refunded` ([go live](#go-live)). Without
+   the first two, a paid household never gets the plan; without the third, a refunded one keeps it.
+3. Deploy. The API, the worker and the website read the two ids at start-up.
+
+A price id left empty takes that price off sale and nothing else: the servers start, the Billing tab
+does not offer it, and the website does not name it (`libs/server/billing/lifetime-prices.ts`). The
+website offers neither while billing is off, and has no `/pricing` page then.
+
+The website reads its clock once for each page it draws, so the card, the questions, the structured
+data, the sitemap and `llms.txt` all change at the same moment. The terms of sale name both prices
+and the date, so change `apps/mpa/routes/[[lang]]/terms.tsx` with `PRODUCTS`; a test compares them.
+
 ## Personal plans
 
 A plan with `subject: PlanSubject.User` is paid by a person for themselves, not for a group. Seed
@@ -390,7 +415,8 @@ for every checkout, subscriptions and one-time purchases alike.
    `charge.refunded`, a refunded one still counts. The dashboard creates an endpoint on the latest
    release only; for another one, create the endpoint with the API and set its `api_version`.
 3. In `infra/envs/.env.prod`, set `BILLING_PROVIDER=stripe`, the live secret key, the endpoint's
-   signing secret and the live price id.
+   signing secret and the live price ids, the two of [the lifetime plan](#the-lifetime-plan)
+   included.
 4. Deploy:
 
    ```sh
