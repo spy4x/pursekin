@@ -250,7 +250,7 @@ export interface SitePageHead {
 
 /**
  * A page's `<title>`: its own title, then the site's name, unless the title names the site
- * already, so no title says "Seed" twice.
+ * already, so no title names the site twice.
  */
 export function pageTitle(title: string): string {
   return title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`
@@ -534,7 +534,7 @@ export interface LegalPageProps extends Omit<SiteFrameProps, "head"> {
 
 /**
  * A translated page's `WebPage` entity: its head, the day it last changed and its author, about
- * Seed. `head` is the one the page's `<head>` uses, so the two never differ.
+ * the product. `head` is the one the page's `<head>` uses, so the two never differ.
  */
 export function webPageJsonLd(
   origin: string,
