@@ -175,7 +175,8 @@ export default {
   "PricingPromise.refundText":
     "Email {email} within {days} days of your first payment for a full refund.",
   "PricingPromise.keepTitle": "Stop paying, keep your data",
-  "PricingPromise.keepText": "Read, edit and export it; only adding new entries stops.",
+  "PricingPromise.keepText":
+    "Read, edit, delete and export what you have. You cannot add anything new, invite members or set budget limits until you pay again.",
   "PricingPromise.moveTitle": "Move to your own server",
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
@@ -186,7 +187,7 @@ export default {
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",
   "PricingFaq.stopQuestion": "What happens if I stop paying?",
   "PricingFaq.stopAnswer":
-    "Your data stays. Everyone in the household can still open it, edit it and export it. Only adding anything new needs the plan again.",
+    "Your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
   "PricingFaq.moveQuestion": "Can I move from the cloud to my own server?",
   "PricingFaq.moveAnswer":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",

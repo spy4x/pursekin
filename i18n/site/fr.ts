@@ -187,7 +187,7 @@ export default {
     "Écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
   "PricingPromise.keepTitle": "Vous arrêtez de payer, vous gardez vos données",
   "PricingPromise.keepText":
-    "Vous pouvez les lire, les modifier et les exporter ; seul l’ajout de nouvelles entrées s’arrête.",
+    "Vous pouvez tout lire, modifier, supprimer et exporter. Ajouter, inviter des membres ou fixer des limites de budget redevient possible dès que vous payez à nouveau.",
   "PricingPromise.moveTitle": "Passez sur votre propre serveur",
   "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
@@ -198,7 +198,7 @@ export default {
     "Non. Le prix est par foyer, pas par personne. Jusqu’à {members} personnes partagent un forfait, chacune avec son compte utilisateur.",
   "PricingFaq.stopQuestion": "Que se passe-t-il si j’arrête de payer ?",
   "PricingFaq.stopAnswer":
-    "Vos données restent. Tout le foyer peut toujours les ouvrir, les modifier et les exporter. Seul l’ajout de nouveautés demande de reprendre le forfait.",
+    "Vos données restent. Tout le foyer peut toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait.",
   "PricingFaq.moveQuestion": "Puis-je passer du cloud à mon propre serveur ?",
   "PricingFaq.moveAnswer":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",

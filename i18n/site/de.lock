@@ -1005,7 +1005,7 @@ PricingFaq.partnerAnswer	a5f70181e93c0adc
 PricingFaq.partnerQuestion	e1b901f724862b67
 PricingFaq.selfAnswer	a5b91c6926d5759b
 PricingFaq.selfQuestion	e4622f2c8c9d70f0
-PricingFaq.stopAnswer	76c528d5adda26aa
+PricingFaq.stopAnswer	2065bdc2bf67c4e3
 PricingFaq.stopQuestion	db78fefc4937af8d
 PricingFaq.taxAnswer	79771d73e5315055
 PricingFaq.taxQuestion	b19d529dea13010c
@@ -1026,7 +1026,7 @@ PricingHousehold.partner	4e0949de4ce389ad
 PricingHousehold.payment	95879da952c2c8c8
 PricingHousehold.price	3862e2292997723a
 PricingHousehold.yearly	392fa725dac37e8b
-PricingPromise.keepText	ccea1b696e03154f
+PricingPromise.keepText	40de0eb2a51cff0a
 PricingPromise.keepTitle	c8bab3ab50e7e5fd
 PricingPromise.membersText	285c2ade227d91a1
 PricingPromise.membersTitle	5567619347006fb3

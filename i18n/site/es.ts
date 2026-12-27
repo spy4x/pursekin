@@ -184,7 +184,7 @@ export default {
     "Escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo.",
   "PricingPromise.keepTitle": "Si dejas de pagar, tus datos siguen ahí",
   "PricingPromise.keepText":
-    "Puedes leerlos, editarlos y exportarlos; solo dejas de poder añadir entradas nuevas.",
+    "Puedes leer, editar, eliminar y exportar lo que tienes. No puedes añadir nada nuevo, invitar miembros ni fijar límites de presupuesto hasta que vuelvas a pagar.",
   "PricingPromise.moveTitle": "Pásate a tu propio servidor",
   "PricingPromise.moveText": "Exporta tu hogar e impórtalo en tu propio servidor.",
   "PricingFaq.trialQuestion": "¿Hay una prueba gratis?",
@@ -195,7 +195,7 @@ export default {
     "No. El precio es por hogar, no por persona. Hasta {members} personas comparten un plan, cada una con su propia cuenta de usuario.",
   "PricingFaq.stopQuestion": "¿Qué pasa si dejo de pagar?",
   "PricingFaq.stopAnswer":
-    "Tus datos se quedan. Todos en el hogar pueden seguir abriéndolos, editándolos y exportándolos. Solo para añadir algo nuevo hace falta volver a tener el plan.",
+    "Tus datos se quedan. Todos en el hogar pueden seguir abriéndolos, editándolos, eliminándolos y exportándolos. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan.",
   "PricingFaq.moveQuestion": "¿Puedo pasar de la nube a mi propio servidor?",
   "PricingFaq.moveAnswer":
     "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",

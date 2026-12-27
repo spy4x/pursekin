@@ -158,7 +158,8 @@ export default {
   "PricingPromise.refundTitle": "{days} 天无理由退款",
   "PricingPromise.refundText": "首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "PricingPromise.keepTitle": "停止付费，数据照样保留",
-  "PricingPromise.keepText": "仍可查看、编辑和导出，只是不能再添加新记录。",
+  "PricingPromise.keepText":
+    "已有数据仍可查看、编辑、删除和导出。重新付费之前，不能添加新内容、邀请成员或设置预算限额。",
   "PricingPromise.moveTitle": "迁移到你自己的服务器",
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
@@ -169,7 +170,7 @@ export default {
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",
   "PricingFaq.stopQuestion": "停止付费后会怎样？",
   "PricingFaq.stopAnswer":
-    "数据都还在。家庭里的每个人仍然可以打开、编辑和导出。只有添加新内容时才需要重新开通套餐。",
+    "数据都还在。家庭里的每个人仍然可以打开、编辑、删除和导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。",
   "PricingFaq.moveQuestion": "可以从云端迁移到自己的服务器吗？",
   "PricingFaq.moveAnswer":
     "可以。家庭的所有者把数据导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",

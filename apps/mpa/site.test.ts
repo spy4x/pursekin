@@ -1650,6 +1650,15 @@ describe("the public website", () => {
     expect(html).toContain("This website keeps no visitor statistics, and neither does the app.")
     expect(html).not.toContain("Umami")
   })
+
+  it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
+    const { html } = await page("/pricing")
+
+    expect(html).toContain("Read, edit, delete and export what you have.")
+    expect(html).toContain("invite members or set budget limits until you pay again")
+    expect(html).toContain("open it, edit it, delete it and export it")
+    expect(html).toContain("inviting members and setting budget limits need the plan again")
+  })
 })
 
 describe("a demo on its own host (DEMO_ORIGIN)", () => {

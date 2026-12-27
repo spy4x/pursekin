@@ -187,7 +187,7 @@ export default {
     "Schreib innerhalb von {days} Tagen nach der ersten Zahlung an {email}, und du bekommst alles erstattet.",
   "PricingPromise.keepTitle": "Nicht mehr zahlen, Daten behalten",
   "PricingPromise.keepText":
-    "Du kannst sie lesen, bearbeiten und exportieren; nur neue Einträge gehen nicht mehr.",
+    "Du kannst alles lesen, bearbeiten, löschen und exportieren. Neues anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
   "PricingPromise.moveTitle": "Auf den eigenen Server umziehen",
   "PricingPromise.moveText":
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
@@ -199,7 +199,7 @@ export default {
     "Nein. Der Preis gilt pro Haushalt, nicht pro Person. Bis zu {members} Personen teilen sich einen Tarif, jede mit eigenem Benutzerkonto.",
   "PricingFaq.stopQuestion": "Was passiert, wenn ich nicht mehr zahle?",
   "PricingFaq.stopAnswer":
-    "Deine Daten bleiben. Alle im Haushalt können sie weiter öffnen, bearbeiten und exportieren. Nur für neue Einträge braucht ihr den Tarif wieder.",
+    "Deine Daten bleiben. Alle im Haushalt können sie weiter öffnen, bearbeiten, löschen und exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder.",
   "PricingFaq.moveQuestion": "Kann ich von der Cloud auf meinen eigenen Server umziehen?",
   "PricingFaq.moveAnswer":
     "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
