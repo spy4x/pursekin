@@ -158,7 +158,7 @@ describe("the comparison pages", () => {
 
       expect(status).toBe(200)
       expect(link).toContain(`href="https://app.example.com/sign-up"`)
-      expect(link).toContain(`data-umami-event="signup"`)
+      expect(link).toContain(`data-umami-event="sign-up"`)
       expect(link).toContain(`data-umami-event-from="alternative-actual-budget"`)
       expect(band.indexOf(`data-e2e="alternative-signup"`))
         .toBeLessThan(band.indexOf(`data-e2e="alternative-band-demo"`))

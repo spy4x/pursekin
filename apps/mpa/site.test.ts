@@ -695,7 +695,7 @@ describe("the public website", () => {
 
       const signUp = html.match(/<a[^>]*data-e2e="pricing-signup"[^>]*>/)?.[0]
       expect(hrefOf(signUp), path).toBe(`${spa}/sign-up`)
-      expect(signUp, path).toContain(`data-umami-event="signup"`)
+      expect(signUp, path).toContain(`data-umami-event="sign-up"`)
       expect(signUp, path).toContain(`data-umami-event-from="pricing"`)
       expect(html, path).not.toContain(`data-e2e="pricing-cloud-closed"`)
     }
@@ -1498,8 +1498,8 @@ describe("the public website", () => {
       ]
     }
 
-    expect(umami(html, `site-sign-up`)).toEqual([`signup`, `header`])
-    expect(umami(html, `home-sign-up`)).toEqual([`signup`, `hero`])
+    expect(umami(html, `site-sign-up`)).toEqual([`sign-up`, `header`])
+    expect(umami(html, `home-sign-up`)).toEqual([`sign-up`, `hero`])
     const header = element(html, "header")!
     expect(header.match(/data-umami-event="self-host" data-umami-event-from="header"/g))
       .toHaveLength(2)
@@ -1511,7 +1511,7 @@ describe("the public website", () => {
     for (const home of [html, (await page("/", withoutForm)).html]) {
       const signUp = element(home, "main")!
         .match(/<a\b[^>]*data-umami-event-from="cloud"[^>]*>/g)
-        ?.find((tag) => tag.includes(`data-umami-event="signup"`))
+        ?.find((tag) => tag.includes(`data-umami-event="sign-up"`))
       expect(hrefOf(signUp)).toBe(`${spa}/sign-up`)
     }
     expect(html).toContain(`data-analytics-submit="newsletter-subscribe"`)

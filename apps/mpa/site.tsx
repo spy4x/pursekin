@@ -494,7 +494,7 @@ function HeaderAction({ spaOrigin }: { spaOrigin: string }): JSX.Element {
       variant="outline"
       class="min-h-11 max-[374px]:px-1 min-[375px]:whitespace-nowrap sm:px-4 sm:text-sm"
       data-e2e="site-sign-up"
-      data-umami-event="signup"
+      data-umami-event="sign-up"
       data-umami-event-from="header"
     >
       {t.t(`HeaderAction.signUp`)}

@@ -32,7 +32,7 @@ export function PlanCards(
     href: `${spaOrigin}/sign-up`,
     children: t.t(`PricingHousehold.action`),
     "data-e2e": `pricing-signup`,
-    "data-umami-event": `signup`,
+    "data-umami-event": `sign-up`,
     "data-umami-event-from": from.signUp,
   }
   const github = {

@@ -281,7 +281,7 @@ function NextSteps(
             href={signUp}
             class={LINK}
             data-e2e="alternative-signup"
-            data-umami-event="signup"
+            data-umami-event="sign-up"
             data-umami-event-from={`alternative-${page.slug}`}
           >
             {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />

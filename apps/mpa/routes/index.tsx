@@ -181,7 +181,7 @@ function Hero(
             variant="outline"
             class="w-full sm:w-auto"
             data-e2e="home-sign-up"
-            data-umami-event="signup"
+            data-umami-event="sign-up"
             data-umami-event-from="hero"
           >
             {t.t(`PricingHousehold.action`)}

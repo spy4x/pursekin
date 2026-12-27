@@ -134,7 +134,7 @@ describe("the audience pages", () => {
 
         expect(signUp).toContain(`href="https://app.example.com/sign-up"`)
         expect(signUp).toContain(`bg-primary-fill`)
-        expect(signUp).toContain(`data-umami-event="signup"`)
+        expect(signUp).toContain(`data-umami-event="sign-up"`)
         expect(signUp).toContain(`data-umami-event-from="for-${page.slug}"`)
         expect(demo).not.toContain(`bg-primary-fill`)
         expect(html.indexOf(signUp)).toBeLessThan(html.indexOf(demo))
