@@ -1108,7 +1108,8 @@ describe("the public website", () => {
         "the language code",
         "income, spending and savings rate for the last 12 months and the 12 before",
         "Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a company in China",
-        "even if your household uses its own key for statements",
+        "only when you press the button for that file, after showing you the exact text it would send",
+        "Pursekin's cloud does not offer this yet",
         "never receives a memo, a bank's reference, the payee memory, an account's name, or a member's name or address",
         "the text of a shop page",
         "stay after the household is deleted, with its internal id and no name",
@@ -1338,9 +1339,8 @@ describe("the public website", () => {
     expect(html).toContain(
       `Your data is encrypted on its way to Pursekin and in backups. It is not end-to-end encrypted.`,
     )
-    expect(html).toContain(`Pursekin&#39;s cloud uses DeepSeek, a company in China.`)
     expect(html).toContain(`<strong>DeepSeek</strong> (China)`)
-    expect(html).toContain(`own API key for another AI provider, with the API address`)
+    expect(html).not.toMatch(/your household (can enter|brings) its own (API )?key/)
     expect(html).toContain(`href="mailto:privacy@pursekin.com"`)
   })
 
