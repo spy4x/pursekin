@@ -246,7 +246,8 @@ function Editor(props: Shown): JSX.Element {
     chosenCategory?.kind === CategoryKind.EXPENSE
   const tags = props.tags ?? []
   // The amount takes focus when the page opens, so the quick entry is: type, Enter. An entry
-  // opened to fix its account or category focuses that field instead.
+  // opened to fix its account or category focuses that field instead. With no currency the amount
+  // is disabled, so the focus goes to the currency picker, the field that needs an answer first.
   const amountBox = useRef<HTMLDivElement>(null)
   const fields = useRef<HTMLDivElement>(null)
   const split = useSplit(value, groups, change, fields)
@@ -254,7 +255,10 @@ function Editor(props: Shown): JSX.Element {
     const fix = props.focusField
       ? fields.current?.querySelector<HTMLElement>(`#transaction-${props.focusField}`)
       : null
-    const target = fix ?? amountBox.current?.querySelector("input")
+    const amount = amountBox.current?.querySelector<HTMLElement>("input")
+    const target = fix ?? (amount && !amount.matches(":disabled")
+      ? amount
+      : fields.current?.querySelector<HTMLElement>("#transaction-currency"))
     target?.focus()
   }, [])
   // A refused save moves focus to the first field it newly names, top to bottom. A field whose
