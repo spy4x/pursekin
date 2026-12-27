@@ -62,8 +62,8 @@ export function parseCurrencyInput(value: string, decimals = 2): number | null {
 `decimals = 2` is the bug. The account form forgot to pass the second argument, TypeScript saw
 nothing wrong, and every yen was multiplied by 100.
 
-There was a unit test, too. It said that "12" becomes 1200, which is true for dollars, and it never
-mentioned yen. The bug report proudly noted that the unit tests were passing.
+There was a unit test, too. It said that "12" becomes 1200, which is true for dollars. The tests for
+yen arrived together with the fix.
 
 [The fix](https://github.com/spy4x/pursekin/commit/fd34b2db1e7b78a85b4089c4c50d231934fc0383) passed
 the currency's decimals from the forms, as `decimalPlaces ?? 2`. So the guess survived its own bug

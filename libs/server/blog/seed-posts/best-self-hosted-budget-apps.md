@@ -90,7 +90,8 @@ Three smaller things to know before you start:
 - **Import is a second app.** The [Data Importer][ff-imp] is installed and updated separately. It
   reads CSV and CAMT.053 files, and connects to banks through
   [Enable Banking, SimpleFIN and others][ff-prov].
-- **Currency conversion starts switched off.** Once on, it
+- **Currency conversion starts switched off**, and so does downloading rates. With both on and its
+  daily cron job running, it
   [downloads new rates about once a week and no past ones][ff-rates]. A pair with no rate is
   converted at 1, so check a total that looks too good.
 - **There is no official phone app.** The docs list [apps by other people][ff-apps], such as
@@ -104,8 +105,8 @@ word about his commitment.
 
 It shows everything you own in one place. Sure has [account types][s-guide] for investments, crypto,
 property and vehicles next to the everyday ones, and its guide lists more bank connections than any
-other app here: Plaid for the US and EU, SimpleFIN, Enable Banking, and single banks in Ukraine, the
-Czech Republic and Australia. Some are marked beta or alpha.
+other app here: Plaid for the US and EU, SimpleFIN, Enable Banking, and single providers for the UK,
+Ukraine, the Czech Republic, Australia and New Zealand. Some are marked beta or alpha.
 
 It also handles a family properly. [Each person has a login and a role][s-arch], accounts can be
 shared or kept private, and reports convert to the family's currency at the rate of the day. An
