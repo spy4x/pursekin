@@ -271,7 +271,9 @@ merge cleanly. The API then answers 404 to every note and note attachment route,
 personal-token API's note routes, and refuses their operations over the socket and `/api/call` as
 unknown ones. The personal-token API (`/api/v1`) itself stays on, for the product's own routes
 ([Adding routes for a product](token-api.md#adding-routes-for-a-product)), and a token may no longer
-send a note message. Tags stay on: a product tags its own records without the
+send a note message. The notes' tools are the MCP endpoint's only ones, so no app can be approved to
+connect to it either: `/authorize` and the discovery files answer 404
+([Connect an AI assistant](mcp.md)). Tags stay on: a product tags its own records without the
 notes, so `/api/groups/:groupId/tags` and the `tag.*` operations keep working (a tag's note count is
 0). The changes pull and the Telegram bot's `/notes` leave the notes out too, and the admin app's
 group page shows no note widgets and no note count, and no Files tab or file count unless the
@@ -288,7 +290,8 @@ stay, as the catalog's do. Unset or anything but `false` keeps the notes on.
 
 Set `SPA_NOTES=false` with it, for the app's screens: the rail, the palette and the keyboard
 shortcuts then offer no notes, `/notes` shows the not-found page, sign-in and an
-accepted invitation open the overview, the overview shows no note widgets, and the API token
+accepted invitation open the overview, the overview shows no note widgets, the profile and
+the palette do not offer to connect an app, and the API token
 screens show no link to the website's API reference, which answers 404 then. The tags stay:
 `/tags`, the account menu's Tags, the palette's Tags and New
 tag, `g t`, and the tags' device copy and queue, so a tag made offline is sent later; the tags

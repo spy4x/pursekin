@@ -178,7 +178,7 @@ describe("the SPA with the notes off", () => {
     ])
   })
 
-  it("offers the token and app pages, profile section and commands, as with the notes on", () => {
+  it("offers the token page and commands, but no app to connect: the MCP server has no tools", () => {
     const settings = (notes?: boolean) =>
       paletteCommands({
         t: ENGLISH,
@@ -195,15 +195,27 @@ describe("the SPA with the notes off", () => {
         notes,
       }, () => {}).map((option) => option.id).filter((id) => /api-tokens|connect-app/.test(id))
     const offers = (notes: boolean) => ({
-      routes: spaRoutePaths(notes).filter((path) => /^\/(tokens|apps)\/new$/.test(path)).length,
-      signIn: isMembersOnlyPath(`/tokens/new`, notes) && isMembersOnlyPath(`/apps/new`, notes),
+      routes: spaRoutePaths(notes).filter((path) => /^\/(tokens|apps)\/new$/.test(path)),
+      signIn: isMembersOnlyPath(`/tokens/new`, notes),
       section: isProfileSection(`api-tokens`),
+      connect: settings(notes ? undefined : false).some((id) => id.endsWith(`connect-app`)),
       palette: settings(notes ? undefined : false).length,
     })
 
     // The token API stays on with the notes off: a product serves its own routes there.
-    expect(offers(true)).toEqual({ routes: 2, signIn: true, section: true, palette: 2 })
-    expect(offers(false)).toEqual(offers(true))
+    const tokens = { signIn: true, section: true }
+    expect(offers(true)).toEqual({
+      ...tokens,
+      routes: [`/tokens/new`, `/apps/new`],
+      connect: true,
+      palette: 2,
+    })
+    expect(offers(false)).toEqual({
+      ...tokens,
+      routes: [`/tokens/new`],
+      connect: false,
+      palette: 1,
+    })
   })
 
   it("lands every signed-in person on the overview, never the notes", () => {

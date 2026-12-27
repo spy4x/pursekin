@@ -180,8 +180,9 @@ export interface PaletteContext {
   /** Whether two-factor sign-in is on: "Turn off two-factor sign-in" is listed only then. */
   twoFactor?: boolean
   /**
-   * Whether the notes example is on; left out, it is. Off, no command names notes. Tags, New tag
-   * and the API tokens setting stay: the token API serves a product's own routes too.
+   * Whether the notes example is on; left out, it is. Off, no command names notes or
+   * connects an app, whose tools are the notes'. Tags, New tag and the API tokens setting stay: the
+   * token API serves a product's own routes too.
    */
   notes?: boolean
   /**
@@ -609,21 +610,23 @@ export function paletteCommands(
     command("new-group", `Search.newGroup`, heading.create, page(GROUP_PATHS.new), {
       aliases: [`add group`, `create group`, `new team`, `новая группа`, `создать группу`],
     }),
-    command("connect-app", `ApiTokens.connectApp`, heading.create, page(APP_PATHS.new), {
-      aliases: [
-        `ai assistant`,
-        `mcp`,
-        `oauth`,
-        `client id`,
-        `client secret`,
-        `app credentials`,
-        `connector`,
-        `claude`,
-        `gemini`,
-        `подключить приложение`,
-        `ассистент`,
-      ],
-    }),
+    ...(context.notes === false
+      ? []
+      : [command("connect-app", `ApiTokens.connectApp`, heading.create, page(APP_PATHS.new), {
+        aliases: [
+          `ai assistant`,
+          `mcp`,
+          `oauth`,
+          `client id`,
+          `client secret`,
+          `app credentials`,
+          `connector`,
+          `claude`,
+          `gemini`,
+          `подключить приложение`,
+          `ассистент`,
+        ],
+      })]),
   ]
 
   const goTo: PaletteOption[] = GO_TO.flatMap((entry) => {

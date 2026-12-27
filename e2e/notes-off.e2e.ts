@@ -128,6 +128,9 @@ test.describe("the notes switched off", () => {
         const tokens = page.locator(`[data-e2e=api-tokens]`)
         await gotoApp(page, `${appBase}/profile/api-tokens`, tokens)
         await expect(page.locator(`[data-e2e=api-token-create-open]`)).toBeVisible()
+        // The MCP server's only tools are the notes', so no app is offered or can be approved.
+        await expect(page.locator(`[data-e2e=app-connect-open]`)).toHaveCount(0)
+        expect((await request.get(`${appBase}/authorize`)).status()).toBe(404)
         await expect(page.locator(docsLink).first()).toBeVisible()
 
         await gotoApp(page, `${appBase}/tokens/new`, page.locator(`[data-e2e=api-token-name]`))

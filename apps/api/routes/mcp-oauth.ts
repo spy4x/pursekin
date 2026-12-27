@@ -63,7 +63,10 @@ export interface McpOAuthOptions {
   totpFailures: Lockout
   /** `normal` covers every caller, signed in or not; `strictByUser` each password check. */
   rateLimits: Pick<AuthRateLimits, "normal" | "strictByUser">
-  /** Whether the product keeps the notes example, which the page's hints name. */
+  /**
+   * Whether the product keeps the notes example, whose tools are the MCP endpoint's only ones: off,
+   * nobody can approve an app, as it could do nothing with the access (docs/mcp.md).
+   */
   notes: NotesSetup
   /** Told when an approval failed and the person was shown the page again. */
   reportError: (c: Context, error: unknown) => void
@@ -108,11 +111,12 @@ interface DeadEnd {
  *
  * The proxies put `/api` in front of the public path (`@platform/oauth-paths.ts`), so it is taken
  * off again before the library sees the request. `resourceMetadataUrl` goes into the MCP
- * endpoint's 401.
+ * endpoint's 401; it is `null`, and no route answers, while `notes` is off.
  */
 export function createMcpOAuth(
   options: McpOAuthOptions,
-): { app: Hono<APIContext>; resourceMetadataUrl: string } {
+): { app: Hono<APIContext>; resourceMetadataUrl: string | null } {
+  if (!options.notes.on) return { app: new Hono(), resourceMetadataUrl: null }
   const { sql, webAppUrl, signIn, tokens, rateLimits, clock = systemClock } = options
   const issuer = new URL(webAppUrl).origin
   const resource = mcpResourceUrl(webAppUrl)

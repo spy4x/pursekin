@@ -129,10 +129,13 @@ export function isNotesRoute(path: SpaRoutePath): boolean {
   return section(path) === `notes` || path.startsWith(`/groups/:groupId/notes`)
 }
 
-/** The routes the router tries, in order: with `notes` off, none of {@link isNotesRoute}. */
+/**
+ * The routes the router tries, in order. With `notes` off, none of {@link isNotesRoute}, and no page
+ * to connect an app, whose only tools are the notes'.
+ */
 export function spaRoutePaths(notes: boolean, referrals = false): SpaRoutePath[] {
   return SPA_ROUTE_PATHS.filter((path) =>
-    (notes || !isNotesRoute(path)) && (referrals || path !== `/r/:code`)
+    (notes || !(isNotesRoute(path) || path === `/apps/new`)) && (referrals || path !== `/r/:code`)
   )
 }
 

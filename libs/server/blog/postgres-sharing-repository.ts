@@ -545,7 +545,7 @@ export class PostgresSharingRepository {
         throw new BlogSharingError(`CHANNEL_NOT_FOUND`, `This channel does not exist any more.`)
       }
       if (!BLOG_READ_KINDS.has(channel.kind)) {
-        throw new BlogSharingError(`NOT_READABLE`, `Seed cannot read numbers from this channel.`)
+        throw new BlogSharingError(`NOT_READABLE`, `Statistics aren't available for this channel.`)
       }
       const [share] = await tx<{ id: string }[]>`
         SELECT id FROM blog_post_shares

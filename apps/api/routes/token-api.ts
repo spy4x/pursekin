@@ -102,9 +102,9 @@ export interface TokenApiDependencies extends TokenApiBuses {
   authenticateGrant(c: Context, presented: string | undefined): Promise<LiveApiToken | null>
   /**
    * The document that names the MCP endpoint's authorization server (RFC 9728). Its 401 carries it,
-   * which is how a client learns where to ask for access.
+   * which is how a client learns where to ask for access. `null` when no app can be approved.
    */
-  resourceMetadataUrl: string
+  resourceMetadataUrl: string | null
   /**
    * Audits that a live token was refused for its scope, or an approval for its app's narrower scope
    * alone, within the audit budget. Never throws.
@@ -221,7 +221,9 @@ export function createTokenApiRoute(
         async (c, presented) =>
           await dependencies.authenticate(c, presented) ??
             await dependencies.authenticateGrant(c, presented),
-        `Bearer resource_metadata="${dependencies.resourceMetadataUrl}"`,
+        dependencies.resourceMetadataUrl === null
+          ? undefined
+          : `Bearer resource_metadata="${dependencies.resourceMetadataUrl}"`,
       ),
       dependencies.limitByToken,
       (c) => serveMcp(c, mcp),
