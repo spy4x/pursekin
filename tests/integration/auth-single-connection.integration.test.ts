@@ -1,6 +1,7 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import postgres from "postgres"
+import { PRO_PLAN_ID } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
 import type { SignInMethodsResponse } from "@domain/identity"
 import { createFakeBilling, FAKE_PRO_PRICE_ID } from "@server/billing/setup.ts"
@@ -232,12 +233,16 @@ async function connectGoogle(visitor: Browser): Promise<string> {
   return await visitor.throughGoogle((await link.json()).url)
 }
 
-/** A working invitation to the first group of `owner`, for `email`. */
+/** A working invitation to the first group of `owner`, on the paid plan, for `email`. */
 async function invitationFor(setup: postgres.Sql, owner: number, email: string) {
   // A sign-up made the owner's first group already; `ensureFirst` keeps it.
   await new PostgresGroupRepository(setup).ensureFirst({ id: uuidV7(), name: "Home" }, owner)
   const [{ groupId }] = await setup<{ groupId: string }[]>`
     SELECT group_id FROM group_members WHERE user_id = ${owner}`
+  // Pursekin's free plan has no room for a second member, so the group gets the paid one.
+  await setup`
+    INSERT INTO billing_gifts (id, group_id, plan_id, reason, given_by, given_at)
+    VALUES (${uuidV7()}, ${groupId}, ${PRO_PLAN_ID}, 'test', ${owner}, now())`
   const token = newInvitationToken()
   const created = await new PostgresInvitationRepository(setup).create(
     {

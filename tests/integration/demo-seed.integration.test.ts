@@ -1235,6 +1235,15 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
       VALUES (${`pictures/${picture}/480.webp`}, ${picture}, 'image/webp', 480, 480)
     `
     keys.push({ objectKey: `pictures/${picture}/480.webp` })
+    // An image a post's body shows stays, with its width, and nothing of it is queued.
+    const blogImage = await insertBlogImage(sql)
+    // A picture with no images row, as one not yet processed: only the user's own row names it.
+    const unprocessed = uuidV7()
+    await sql`
+      UPDATE users SET picture_id = ${unprocessed}, picture_type = 'image/webp', picture_state = 2
+      WHERE id = (SELECT max(id) FROM users)
+    `
+    keys.push({ objectKey: `pictures/${unprocessed}` })
     // A paid rate source's calls this month: its cap holds across the wipe.
     await sql`INSERT INTO rate_source_calls (source, month, calls) VALUES ('paid', date_trunc('month', now()), 3)`
     // Rate history next to the seed's sample rates: the ECB's real rate on a sample day, the
@@ -1306,6 +1315,8 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
         (SELECT COUNT(*)::int FROM blog_share_results) AS results
     `
     expect(shared).toEqual({ channels: SAMPLE_CHANNELS.length, shares: 2, results: 1 })
+    const images = await sql<{ id: string }[]>`SELECT id FROM images`
+    expect(images.map((row) => row.id)).toEqual([blogImage])
     const [{ calls }] = await sql<{ calls: number }[]>`
       SELECT sum(calls)::int AS calls FROM rate_source_calls
     `
@@ -1334,6 +1345,18 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     )
   })
 })
+
+/** A blog image the worker made only its first width of, as an upload leaves it; answers its id. */
+async function insertBlogImage(sql: postgres.Sql): Promise<string> {
+  const id = uuidV7()
+  await sql`INSERT INTO images (id, object_key) VALUES (${id}, ${`blog/${id}`})`
+  await sql`
+    INSERT INTO image_variants (object_key, image_id, content_type, width, height)
+    VALUES (${`blog/${id}/480.webp`}, ${id}, 'image/webp', 480, 320)
+  `
+  await sql`INSERT INTO blog_images (id, created_by) VALUES (${id}, 1)`
+  return id
+}
 
 /** Subscribes `email` to the newsletter as the website's confirm link does, and unsubscribes it. */
 async function websiteReader(sql: postgres.Sql, email: string, { leaves = false } = {}) {
@@ -1592,6 +1615,7 @@ Deno.test("what a visitor can start with a seeded address between the wipe and t
     expect(await seedDemo(db, sql, options)).toBe(true)
 
     // The day's population and the private administrator are there, so the worker is done.
+    await sql`INSERT INTO demo_seeds (data_seed) VALUES (${options.dataSeed})`
     expect(await isDemoSeeded(sql, DAY, { privateAdmin: true, publicAdmin: false })).toBe(true)
     const owners = await sql<{ userId: number }[]>`
       SELECT user_id FROM auth_keys WHERE method = 'password' AND subject IN ${
