@@ -536,6 +536,44 @@ export default {
     "other":
       "A new group starts on the free plan, which holds up to {count} notes. This file has {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} member. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} members. This file holds more.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} file. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} files. This file holds more.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} account. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} accounts. This file holds more.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} category. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} categories. This file holds more.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} entry or transfer. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} entries and transfers. This file holds more.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} repeating entry. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} repeating entries. This file holds more.",
+  },
+  "GroupImport.planStorage":
+    "A new group starts on the free plan, which allows up to {size} MB of files. This file holds more.",
   "GroupImport.failed": "The import stopped and nothing was saved. Try again.",
   "GroupImport.name": "Name",
   "GroupImport.importing": "Importing…",
@@ -1344,6 +1382,7 @@ export default {
   "OnboardingCard.goTo": "Go to {place}",
   "OnboardingCard.goToHighlighted": "Go to the highlighted control",
   "OnboardingCard.title": "Get started",
+  "OnboardingCard.firstSteps": "First steps",
   "OnboardingCard.tourOffer": "New here? Take a quick tour.",
   "OnboardingCard.tourStart": "Take the tour",
   "OnboardingCard.tourSkip": "Skip the tour",
@@ -1495,8 +1534,8 @@ export default {
   "GuestScreens.tryWithout": "Try it without an account",
   "GuestScreens.tryFromSignIn": "You'll get a fresh, empty account in this browser.",
   "GuestScreens.tryFromSignInDemo": "You'll get a new account with sample data to explore.",
-  "GuestScreens.demoWipe":
-    "This is a public demo with sample data. Everything here is wiped every night at {time}, even if you add a sign-in method. Add one anyway to see how keeping an account works.",
+  "GuestScreens.demoWipe": "Public demo, wiped nightly at {time}.",
+  "GuestScreens.createRealAccount": "Create your real account",
   "GuestScreens.banner":
     "This account lives only in this browser. If the browser's data is cleared, it's gone. Add a sign-in method to keep it.",
   "GuestScreens.hide": "Hide this message",

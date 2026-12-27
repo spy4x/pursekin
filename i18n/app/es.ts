@@ -525,6 +525,56 @@ export default {
     "other":
       "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} notas. Este archivo tiene {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} miembro. Este archivo tiene más.",
+    "many":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} miembros. Este archivo tiene más.",
+    "other":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} miembros. Este archivo tiene más.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} archivo. Este archivo tiene más.",
+    "many":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} archivos. Este archivo tiene más.",
+    "other":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} archivos. Este archivo tiene más.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} cuenta. Este archivo tiene más.",
+    "many":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} cuentas. Este archivo tiene más.",
+    "other":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} cuentas. Este archivo tiene más.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} categoría. Este archivo tiene más.",
+    "many":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} categorías. Este archivo tiene más.",
+    "other":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} categorías. Este archivo tiene más.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimiento o transferencia. Este archivo tiene más.",
+    "many":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimientos y transferencias. Este archivo tiene más.",
+    "other":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimientos y transferencias. Este archivo tiene más.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimiento recurrente. Este archivo tiene más.",
+    "many":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimientos recurrentes. Este archivo tiene más.",
+    "other":
+      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimientos recurrentes. Este archivo tiene más.",
+  },
+  "GroupImport.planStorage":
+    "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {size} MB de archivos. Este archivo tiene más.",
   "GroupImport.failed": "La importación se detuvo y no se guardó nada. Vuelve a intentarlo.",
   "GroupImport.name": "Nombre",
   "GroupImport.importing": "Importando…",
@@ -1399,6 +1449,7 @@ export default {
   "OnboardingCard.goTo": "Ir a {place}",
   "OnboardingCard.goToHighlighted": "Ir al control resaltado",
   "OnboardingCard.title": "Primeros pasos",
+  "OnboardingCard.firstSteps": "Primeros pasos",
   "OnboardingCard.tourOffer": "¿Primera vez aquí? Haz un recorrido rápido.",
   "OnboardingCard.tourStart": "Hacer el recorrido",
   "OnboardingCard.tourSkip": "Saltar el recorrido",
@@ -1567,8 +1618,8 @@ export default {
   "GuestScreens.tryFromSignIn": "Tendrás una cuenta de usuario nueva y vacía en este navegador.",
   "GuestScreens.tryFromSignInDemo":
     "Tendrás una cuenta de usuario nueva con datos de ejemplo para explorar.",
-  "GuestScreens.demoWipe":
-    "Esta es una demo pública con datos de ejemplo. Todo se borra cada noche a las {time}, aunque añadas un método de inicio de sesión. Añade uno de todos modos para ver cómo funciona conservar una cuenta de usuario.",
+  "GuestScreens.demoWipe": "Demo pública, se borra cada noche a las {time}.",
+  "GuestScreens.createRealAccount": "Crea tu cuenta de usuario real",
   "GuestScreens.banner":
     "Esta cuenta de usuario solo existe en este navegador. Si se borran los datos del navegador, se pierde. Añade un método de inicio de sesión para conservarla.",
   "GuestScreens.hide": "Ocultar este mensaje",

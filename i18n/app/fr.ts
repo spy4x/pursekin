@@ -542,6 +542,56 @@ export default {
     "other":
       "Un nouveau groupe démarre avec le forfait Gratuit, qui contient jusqu’à {count} notes. Ce fichier en contient {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} membre. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} membres. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} membres. Ce fichier en contient plus.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} fichier. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} fichiers. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} fichiers. Ce fichier en contient plus.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} compte. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} comptes. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} comptes. Ce fichier en contient plus.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} catégorie. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} catégories. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} catégories. Ce fichier en contient plus.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opération ou virement. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations et virements. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations et virements. Ce fichier en contient plus.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opération récurrente. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations récurrentes. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations récurrentes. Ce fichier en contient plus.",
+  },
+  "GroupImport.planStorage":
+    "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {size} Mo de fichiers. Ce fichier en contient plus.",
   "GroupImport.failed": "L’importation s’est arrêtée et rien n’a été enregistré. Réessayez.",
   "GroupImport.name": "Nom",
   "GroupImport.importing": "Importation…",
@@ -1439,6 +1489,7 @@ export default {
   "OnboardingCard.goTo": "Aller à {place}",
   "OnboardingCard.goToHighlighted": "Aller à l’élément mis en évidence",
   "OnboardingCard.title": "Bien démarrer",
+  "OnboardingCard.firstSteps": "Premiers pas",
   "OnboardingCard.tourOffer": "Nouveau ici ? Faites une visite rapide.",
   "OnboardingCard.tourStart": "Faire la visite",
   "OnboardingCard.tourSkip": "Passer la visite",
@@ -1612,8 +1663,8 @@ export default {
     "Vous obtiendrez un nouveau compte utilisateur vide dans ce navigateur.",
   "GuestScreens.tryFromSignInDemo":
     "Vous obtiendrez un nouveau compte utilisateur avec des données d’exemple à explorer.",
-  "GuestScreens.demoWipe":
-    "Ceci est une démo publique avec des données d’exemple. Tout y est effacé chaque nuit à {time}, même si vous ajoutez une méthode de connexion. Ajoutez-en une quand même pour voir comment fonctionne la conservation d’un compte utilisateur.",
+  "GuestScreens.demoWipe": "Démo publique, effacée chaque nuit à {time}.",
+  "GuestScreens.createRealAccount": "Créez votre vrai compte utilisateur",
   "GuestScreens.banner":
     "Ce compte utilisateur n’existe que dans ce navigateur. Si les données du navigateur sont effacées, il disparaît. Ajoutez une méthode de connexion pour le garder.",
   "GuestScreens.hide": "Masquer ce message",
