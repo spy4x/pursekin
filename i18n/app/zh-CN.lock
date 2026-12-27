@@ -1622,6 +1622,9 @@ GuestScreens.tryNow	addb776b173a84f2
 GuestScreens.tryTitle	f9c92b54d085e8e6
 GuestScreens.tryWithout	6d4769dacd1a0e82
 GuestScreens.ways	5854d46a1053c8f6
+HelpLink.accounts	8e81cf7eeabb2856
+HelpLink.budgets	1742a436c12e5820
+HelpLink.importStatement	827ce2ff83e93e99
 HomeView.opening	127ba8678ee3e9b3
 Honeypot.label	a0958dac523e8c03
 Import.allSkipped	4d780c25c9a003bc

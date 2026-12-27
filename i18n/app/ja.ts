@@ -746,6 +746,9 @@ export default {
   "Accounts.importHistory": "ほかのアプリからインポート…",
   "Accounts.importHistoryEmpty": "またはほかのアプリから履歴をインポート",
   "Search.importHistory": "ほかのアプリからインポート",
+  "HelpLink.accounts": "口座の使い方",
+  "HelpLink.budgets": "予算の使い方",
+  "HelpLink.importStatement": "明細のインポート方法",
   "GroupInvitations.viewersOnly":
     "このグループのプランでは、招待で追加できるのは閲覧者のみです。編集者や管理者も招待するには、有料プランにアップグレードしてください。",
   "GroupInvitations.copyNow": "今すぐこのリンクをコピーしてください。二度と表示されません。",

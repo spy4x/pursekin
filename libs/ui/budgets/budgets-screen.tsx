@@ -49,10 +49,11 @@ import {
 import { CHOOSE_METHOD_QUERY, methodName } from "./budget-method.tsx"
 import { PlanRefusalNotice } from "../billing/plan-refusal.tsx"
 import { useSelling } from "../billing/selling.ts"
-import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "../notes/notes-screen.tsx"
+import { ListCard, NoGroup, type NotesGroup } from "../notes/notes-screen.tsx"
 import { CategoryChip, type CategoryRow, placeCategories } from "../categories/category-parts.tsx"
 import { useWaited } from "../notes/notes-screen.tsx"
-import { CATEGORY_PATHS, GROUP_PATHS, type Navigate } from "../shell/progressive.tsx"
+import { BudgetsEmpty, BudgetsHelp } from "./budgets-empty.tsx"
+import { GROUP_PATHS, type Navigate } from "../shell/progressive.tsx"
 import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 
@@ -131,6 +132,8 @@ export interface BudgetsScreenProps {
   currentMethod?: BudgetMethod | null
   /** An admin or the owner, who may change the method: the method line links to it. */
   canChangeMethod?: boolean
+  /** The help page on the product's website; without one, a month with no budget has no link to it. */
+  helpHref?: string | null
   navigate?: Navigate
   /**
    * Whether the month stepper's single keys (`[`, `]` and `.`) work: the app passes its
@@ -538,21 +541,11 @@ function List(props: Listed): JSX.Element | null {
       : null
   }
   if (budgets.rows.length === 0) {
-    const canWrite = group?.canWrite === true
     return (
-      <ListEmpty
-        title={canWrite ? t.t(`Budgets.emptyTitle`) : t.t(`Budgets.emptyViewer`)}
-        description={canWrite ? t.t(`Budgets.emptyText`) : undefined}
-        action={canWrite && (
-          <Button
-            href={CATEGORY_PATHS.new}
-            navigate={navigate}
-            variant="secondary"
-            data-e2e="budgets-add-category"
-          >
-            {t.t(`Budgets.emptyAction`)}
-          </Button>
-        )}
+      <BudgetsEmpty
+        canWrite={group?.canWrite === true}
+        helpHref={props.helpHref}
+        navigate={navigate}
       />
     )
   }
@@ -585,6 +578,7 @@ function List(props: Listed): JSX.Element | null {
             {onAssign
               ? t.t(`Envelopes.start`, { month: props.monthName })
               : t.t(`Envelopes.startViewer`, { month: props.monthName })}
+            <BudgetsHelp href={props.helpHref} />
           </p>
         )}
         <EnvelopeList
@@ -603,6 +597,7 @@ function List(props: Listed): JSX.Element | null {
       {noLimits && (props.canSet || !group?.canWrite) && (
         <p class="text-sm text-muted" data-e2e="budgets-no-limits">
           {props.canSet ? t.t(`Budgets.noLimits`) : t.t(`Budgets.noLimitsViewer`)}
+          <BudgetsHelp href={props.helpHref} />
         </p>
       )}
       <ListCard dataE2E="budgets-list">
