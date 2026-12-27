@@ -10,9 +10,8 @@ import { useAdminText } from "../shell/i18n.ts"
 import { ExternalButton, listOf, percent, StaleNotice } from "./stats-shared.tsx"
 
 /** Where sending the app's events to Umami is described, for the card's off state. */
-// Seed's own site: see docs/start-a-product.md
 export const ADMIN_APP_EVENTS_SETUP_URL =
-  `https://github.com/spy4x/seed/blob/main/docs/analytics.md#the-apps-events`
+  `https://github.com/spy4x/pursekin/blob/main/docs/analytics.md#the-apps-events`
 
 /** Each step's name. */
 const STEP_NAME = {
