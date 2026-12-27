@@ -95,9 +95,9 @@ export default define.page(function Terms({ state }) {
         next.
       </p>
       <p>
-        You pay from sign-up. There is no free trial: the public demo shows Pursekin with sample
-        data and no account, and the money-back guarantee below covers the rest. Pursekin never sees
-        your card.
+        You create an account, then choose a monthly or yearly plan and pay. There is no free trial:
+        the public demo shows Pursekin with sample data and no account, and the money-back guarantee
+        below covers the rest. Pursekin never sees your card.
       </p>
       <p>
         The subscription is sold through Link, Stripe's merchant of record service: Link takes the
@@ -119,6 +119,10 @@ export default define.page(function Terms({ state }) {
       <p>
         $4 today, then $4 every month until you cancel. A monthly plan renews the same way each
         month.
+      </p>
+      <p>
+        These amounts are in US dollars. If checkout charges you in your own currency, the amount is
+        converted again at each renewal and can differ.
       </p>
       <p>
         You can cancel at any time on the billing page of the app. The plan then runs to the end of

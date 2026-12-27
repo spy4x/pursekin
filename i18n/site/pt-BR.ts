@@ -168,7 +168,7 @@ export default {
   "PricingHousehold.noServer": "Nenhum servidor para manter",
   "PricingHousehold.action": "Criar conta",
   "PricingHousehold.payment":
-    "Você paga ao criar a conta, pelo Link, uma empresa da Stripe. Garantia de reembolso de {days} dias.",
+    "Crie uma conta, escolha mensal ou anual e pague pelo Link, uma empresa da Stripe. Garantia de reembolso de {days} dias.",
   "PricingHousehold.currency":
     "Preços em dólares americanos, com impostos incluídos. No pagamento, pode aparecer a opção de cobrar na sua moeda.",
   "PricingSelfHost.name": "Auto-hospedado",
@@ -1226,6 +1226,7 @@ export default {
   "HomeWays.cloudTitle": "A nuvem",
   "HomeWays.cloudText":
     "O mesmo código, sem você precisar cuidar de servidor, num plano pago com 30 dias de garantia de reembolso.",
+  "HomeWays.price": "{monthly} por mês ou {yearly} por ano.",
   "HomeFaq.useQuestion": "Posso usar o Pursekin hoje?",
   "HomeFaq.currencyQuestion": "Quais moedas ele aceita?",
   "HomeFaq.currencyAnswer":

@@ -166,7 +166,7 @@ export default {
   "PricingHousehold.noServer": "Никакого сервера, за которым нужно следить",
   "PricingHousehold.action": "Создать аккаунт",
   "PricingHousehold.payment":
-    "Оплата при регистрации через Link, компанию Stripe. Передумаете в течение {days} дней — вернём деньги.",
+    "Создайте аккаунт, затем выберите оплату за месяц или за год и оплатите через Link, компанию Stripe. Передумаете в течение {days} дней — вернём деньги.",
   "PricingHousehold.currency":
     "Цены в долларах США, налоги включены. При оплате вам могут предложить списать сумму в вашей валюте.",
   "PricingSelfHost.name": "Свой сервер",
@@ -1207,6 +1207,7 @@ export default {
   "HomeWays.cloudTitle": "Облако",
   "HomeWays.cloudText":
     "Тот же код, но без забот о сервере, по платному тарифу. Деньги вернём в течение 30 дней.",
+  "HomeWays.price": "{monthly} в месяц или {yearly} в год.",
   "HomeFaq.useQuestion": "Можно ли пользоваться Pursekin уже сейчас?",
   "HomeFaq.currencyQuestion": "С какими валютами он работает?",
   "HomeFaq.currencyAnswer":

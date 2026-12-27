@@ -31,6 +31,7 @@ import {
 } from "../site.tsx"
 import { SITE_LANGUAGES } from "../languages.ts"
 import { useSite } from "../use-site.tsx"
+import { householdValues } from "./[[lang]]/pricing.tsx"
 import { define } from "../utils.ts"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
@@ -309,6 +310,12 @@ function Ways({ spaOrigin }: { spaOrigin: string }): JSX.Element {
               <IconCloudArrowUp class="size-5 text-primary" /> {t.t(`HomeWays.cloudTitle`)}
             </h3>
             <p class="text-muted text-pretty">{t.t(`HomeWays.cloudText`)}</p>
+            <p class="text-pretty">
+              {t.t(`HomeWays.price`, householdValues(t.language))}{" "}
+              <a href={href(`/pricing`)} class="font-medium text-primary underline">
+                {t.t(`Pricing.crumb`)}
+              </a>
+            </p>
             <a
               href={`${spaOrigin}/sign-up`}
               class="mt-auto inline-flex items-center gap-1 self-start font-medium text-primary hover:underline"

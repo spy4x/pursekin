@@ -1464,7 +1464,7 @@ export default {
   "OverviewScreen.emptyGroupText":
     "Обзор наполнится, когда участники группы начнут добавлять заметки.",
   "OverviewScreen.newNote": "Новая заметка",
-  "OverviewScreen.choosePlanText": "Чтобы добавлять заметки, выберите тариф.",
+  "OverviewScreen.choosePlanText": "Чтобы добавлять счета и операции, выберите тариф.",
   "OverviewScreen.choosePlan": "Выбрать тариф",
   "OverviewScreen.allHidden": "Все виджеты скрыты",
   "OverviewScreen.allHiddenText": "Выберите, какие показывать.",

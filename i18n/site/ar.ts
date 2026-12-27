@@ -160,7 +160,7 @@ export default {
   "PricingHousehold.noServer": "لا خادم عليك الاعتناء به",
   "PricingHousehold.action": "أنشئ حسابًا",
   "PricingHousehold.payment":
-    "تدفع عند إنشاء الحساب عبر Link، وهي شركة تابعة لـ Stripe. ضمان استرداد المبلغ خلال {days} يومًا.",
+    "أنشئ حسابًا، ثم اختر الدفع الشهري أو السنوي وادفع عبر Link، وهي شركة تابعة لـ Stripe. ضمان استرداد المبلغ خلال {days} يومًا.",
   "PricingHousehold.currency":
     "الأسعار بالدولار الأمريكي وتشمل الضريبة. قد تعرض عليك صفحة الدفع أن تدفع بعملتك.",
   "PricingSelfHost.name": "استضافة ذاتية",
@@ -1168,6 +1168,7 @@ export default {
   "HomeWays.cloudTitle": "السحابة",
   "HomeWays.cloudText":
     "الشيفرة نفسها، دون عناء إدارة خادم، بخطة مدفوعة مع ضمان استرداد المال خلال 30 يومًا.",
+  "HomeWays.price": "{monthly} شهريًا أو {yearly} سنويًا.",
   "HomeFaq.useQuestion": "هل يمكنني استخدام Pursekin اليوم؟",
   "HomeFaq.currencyQuestion": "ما العملات التي يدعمها Pursekin؟",
   "HomeFaq.currencyAnswer":

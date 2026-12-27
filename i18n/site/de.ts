@@ -172,7 +172,7 @@ export default {
   "PricingHousehold.noServer": "Kein Server, um den du dich kümmern musst",
   "PricingHousehold.action": "Benutzerkonto erstellen",
   "PricingHousehold.payment":
-    "Du zahlst bei der Registrierung, über Link, ein Unternehmen von Stripe. {days} Tage Geld-zurück-Garantie.",
+    "Erstelle ein Konto, wähle dann monatlich oder jährlich und zahle über Link, ein Unternehmen von Stripe. {days} Tage Geld-zurück-Garantie.",
   "PricingHousehold.currency":
     "Preise in US-Dollar, inklusive Steuern. An der Kasse wird dir eventuell angeboten, in deiner eigenen Währung zu zahlen.",
   "PricingSelfHost.name": "Selbst hosten",
@@ -1229,6 +1229,7 @@ export default {
   "HomeWays.cloudTitle": "Die Cloud",
   "HomeWays.cloudText":
     "Derselbe Code, für dich betrieben, als bezahlter Tarif mit 30 Tagen Geld-zurück-Garantie.",
+  "HomeWays.price": "{monthly} im Monat oder {yearly} im Jahr.",
   "HomeFaq.useQuestion": "Kann ich Pursekin heute schon nutzen?",
   "HomeFaq.currencyQuestion": "Welche Währungen unterstützt Pursekin?",
   "HomeFaq.currencyAnswer":

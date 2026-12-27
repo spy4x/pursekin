@@ -1079,7 +1079,7 @@ export default {
   "OverviewScreen.emptyGroup": "{group}中还没有笔记",
   "OverviewScreen.emptyGroupText": "群组成员添加笔记后，概览就会逐渐丰富起来。",
   "OverviewScreen.newNote": "新建笔记",
-  "OverviewScreen.choosePlanText": "选择一个套餐即可开始添加笔记。",
+  "OverviewScreen.choosePlanText": "选择一个套餐即可开始添加账户和交易。",
   "OverviewScreen.choosePlan": "选择套餐",
   "OverviewScreen.allHidden": "所有小组件都已隐藏",
   "OverviewScreen.allHiddenText": "选择你想看的小组件。",

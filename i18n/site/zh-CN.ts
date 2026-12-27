@@ -145,7 +145,8 @@ export default {
   "PricingHousehold.export": "随时把家庭数据导出为文件",
   "PricingHousehold.noServer": "不用自己维护服务器",
   "PricingHousehold.action": "注册账号",
-  "PricingHousehold.payment": "注册时通过 Stripe 旗下的 Link 付款。{days} 天内不满意可全额退款。",
+  "PricingHousehold.payment":
+    "先创建账户，再选择按月或按年，通过 Stripe 旗下的 Link 付款。{days} 天内不满意可全额退款。",
   "PricingHousehold.currency": "价格以美元计，含税。结账时可能会提供以你的本地货币付款的选项。",
   "PricingSelfHost.name": "自托管",
   "PricingSelfHost.description": "AGPL‑3.0，运行在你自己的服务器上",
@@ -1109,6 +1110,7 @@ export default {
   "HomeWays.selfHostLink": "阅读自托管指南",
   "HomeWays.cloudTitle": "云服务",
   "HomeWays.cloudText": "同样的代码，免去自己维护服务器，按付费方案使用，30 天内可退款。",
+  "HomeWays.price": "每月 {monthly}，或每年 {yearly}。",
   "HomeFaq.useQuestion": "现在能用 Pursekin 吗？",
   "HomeFaq.currencyQuestion": "Pursekin 支持哪些货币？",
   "HomeFaq.currencyAnswer":

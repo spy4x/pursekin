@@ -1321,7 +1321,7 @@ export default {
   "OverviewScreen.emptyGroup": "No notes in {group} yet",
   "OverviewScreen.emptyGroupText": "The overview fills in as people in the group add notes.",
   "OverviewScreen.newNote": "New note",
-  "OverviewScreen.choosePlanText": "Choose a plan to start adding notes.",
+  "OverviewScreen.choosePlanText": "Choose a plan to start adding accounts and transactions.",
   "OverviewScreen.choosePlan": "Choose a plan",
   "OverviewScreen.allHidden": "All widgets are hidden",
   "OverviewScreen.allHiddenText": "Choose the ones you want to see.",

@@ -1563,7 +1563,7 @@ export default {
   "OverviewScreen.emptyGroup": "لا ملاحظات في {group} بعد",
   "OverviewScreen.emptyGroupText": "ستمتلئ هذه الصفحة كلما أضاف أعضاء المجموعة ملاحظات.",
   "OverviewScreen.newNote": "ملاحظة جديدة",
-  "OverviewScreen.choosePlanText": "اختر خطة لتبدأ إضافة الملاحظات.",
+  "OverviewScreen.choosePlanText": "اختر خطة لتبدأ إضافة الحسابات والمعاملات.",
   "OverviewScreen.choosePlan": "اختيار خطة",
   "OverviewScreen.allHidden": "كل الأدوات مخفية",
   "OverviewScreen.allHiddenText": "اختر الأدوات التي تريد رؤيتها.",

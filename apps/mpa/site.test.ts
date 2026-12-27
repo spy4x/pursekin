@@ -1707,6 +1707,27 @@ describe("the public website", () => {
     expect(home + features).not.toMatch(/import it (again|later)/)
   })
 
+  it("names the price in the home page's cloud card, with a link to the pricing page", async () => {
+    const card = (await page("/")).html.match(/id="ways".*?<\/section>/s)![0]
+
+    expect(card).toContain("$4 a month or $40 a year")
+    expect(card).toContain(`href="/pricing"`)
+  })
+
+  it("says on the pricing page that an account comes first, then the plan and the payment", async () => {
+    const { html } = await page("/pricing")
+
+    expect(html).toContain("Create an account, then choose monthly or yearly and pay through Link")
+    expect(html).not.toContain("You pay when you sign up")
+  })
+
+  it("says on the terms page that a renewal in your own currency can differ", async () => {
+    const renewal = (await page("/terms")).html.match(/id="renewal".*?id="refunds"/s)![0]
+
+    expect(renewal).toContain("These amounts are in US dollars.")
+    expect(renewal).toContain("converted again at each renewal and can differ")
+  })
+
   it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
     const { html } = await page("/pricing")
 

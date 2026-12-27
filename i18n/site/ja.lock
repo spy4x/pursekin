@@ -910,6 +910,7 @@ HomeStatus.transfers	c9caa66b52180eb5
 HomeStatus.works	07e5472296689ad6
 HomeWays.cloudText	c3e775d80b3822ed
 HomeWays.cloudTitle	c34a12e7d3a5e262
+HomeWays.price	d525bb93e143fae7
 HomeWays.selfHostLink	e0960e5c3a8ed983
 HomeWays.selfHostText	98072fc871e69c0b
 HomeWays.selfHostTitle	37a5d04181b5d8c4
@@ -1027,7 +1028,7 @@ PricingHousehold.export	7c51b549f152f22d
 PricingHousehold.members	a03d8d2aff126c4b
 PricingHousehold.noServer	03add43117f97879
 PricingHousehold.partner	4e0949de4ce389ad
-PricingHousehold.payment	2299c7b7a195e977
+PricingHousehold.payment	6766e4aa81504fdc
 PricingHousehold.price	3862e2292997723a
 PricingHousehold.yearly	392fa725dac37e8b
 PricingPromise.keepText	bbc75b88dbecd9a4

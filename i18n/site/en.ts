@@ -160,7 +160,7 @@ export default {
   "PricingHousehold.noServer": "No server to look after",
   "PricingHousehold.action": "Create an account",
   "PricingHousehold.payment":
-    "You pay when you sign up, through Link, a Stripe company. {days}-day money-back guarantee.",
+    "Create an account, then choose monthly or yearly and pay through Link, a Stripe company. {days}-day money-back guarantee.",
   "PricingHousehold.currency":
     "Prices in US dollars, tax included. Checkout may offer to charge you in your own currency.",
   "PricingSelfHost.name": "Self-host",
@@ -1213,6 +1213,7 @@ export default {
   "HomeWays.cloudTitle": "The cloud",
   "HomeWays.cloudText":
     "The same code, run for you, as a paid plan with a 30-day money-back guarantee.",
+  "HomeWays.price": "{monthly} a month or {yearly} a year.",
   "HomeFaq.useQuestion": "Can I use Pursekin today?",
   "HomeFaq.useAnswer":
     "Yes, in the cloud or on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets, goals, statement import and repeating entries work today, synced live for everyone in the household. The cloud is a paid plan with a 30-day money-back guarantee; self-hosting is free.",

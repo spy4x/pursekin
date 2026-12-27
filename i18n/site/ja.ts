@@ -166,7 +166,7 @@ export default {
   "PricingHousehold.noServer": "サーバーの管理は不要",
   "PricingHousehold.action": "アカウントを作成",
   "PricingHousehold.payment":
-    "お支払いは新規登録時に、Stripe のグループ会社 Link を通じて行います。{days} 日間の返金保証付きです。",
+    "アカウントを作成してから、月払いか年払いを選び、Stripe のグループ会社 Link を通じてお支払いください。{days} 日間の返金保証付きです。",
   "PricingHousehold.currency":
     "価格は米ドル、税込みです。決済画面で、お使いの通貨での支払いを提示される場合があります。",
   "PricingSelfHost.name": "セルフホスト",
@@ -1189,6 +1189,7 @@ export default {
   "HomeWays.cloudTitle": "クラウド",
   "HomeWays.cloudText":
     "同じコードを、サーバーの管理なしで使える有料プランです。30日間の返金保証があります。",
+  "HomeWays.price": "月額 {monthly}、または年額 {yearly}。",
   "HomeFaq.useQuestion": "Pursekin は今使えますか？",
   "HomeFaq.currencyQuestion": "どの通貨に対応していますか？",
   "HomeFaq.currencyAnswer":
