@@ -222,7 +222,8 @@ export async function readFeed(api: Api): Promise<PublicBlogFeedItem[]> {
 /**
  * Tells every page whether the blog has a live post in the page's language (`State.blog`), and in
  * which languages it has one (`State.blogLanguages`), so the header, the footer, the RSS link and
- * the language links name the blog only where there is something to read. The
+ * the language links name the blog only where there is something to read, and which posts are live
+ * (`State.livePosts`), so a page links a post only while it is. The
  * API is asked once before the first page, then at most once a minute in the background
  * (`createApiValue`). Until it has answered, and while it cannot be reached before its first
  * answer, the blog counts as empty, and the API is asked again every few seconds, so a website
@@ -232,21 +233,20 @@ export async function blogLinkMiddleware(
   config: Pick<MpaConfig, "apiUrl">,
   fetch: typeof globalThis.fetch = globalThis.fetch,
 ) {
-  const languages = createApiValue<ReadonlySet<Language>>({
+  const posts = createApiValue<readonly { language: Language; slug: string }[]>({
     apiUrl: config.apiUrl,
     path: `/api/blog/posts`,
-    initial: new Set(),
+    initial: [],
     read: (body) => {
       const answer = postsAnswer(body)
-      return answer instanceof type.errors
-        ? undefined
-        : new Set(answer.posts.map((post) => post.language))
+      return answer instanceof type.errors ? undefined : answer.posts
     },
     fetch,
   })
-  await languages.refresh()
+  await posts.refresh()
   return define.middleware((ctx) => {
-    ctx.state.blogLanguages = languages.current()
+    ctx.state.blogLanguages = new Set(posts.current().map((post) => post.language))
+    ctx.state.livePosts = new Set(posts.current().map(postAddress))
     ctx.state.blog = ctx.state.blogLanguages.has(pathLanguage(ctx.url.pathname).language)
     return ctx.next()
   })

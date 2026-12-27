@@ -403,6 +403,32 @@ export default {
   "PostFigure.CostCalculator.caption": "Цены тарифов демо, без налогов.",
   "PostFigure.CostCalculator.fallback":
     "Участников в команде: {members}. На тарифе Pro из демо они платят {total} в месяц, по {price} за участника.",
+  "PostFigure.CurrencySwing.title": "Как новый курс меняет вашу общую сумму",
+  "PostFigure.CurrencySwing.lead": "Введите свои балансы и два курса.",
+  "PostFigure.CurrencySwing.dollars": "Баланс в долларах",
+  "PostFigure.CurrencySwing.euros": "Баланс в евро",
+  "PostFigure.CurrencySwing.rateBefore": "Долларов за один евро, было",
+  "PostFigure.CurrencySwing.rateAfter": "Долларов за один евро, стало",
+  "PostFigure.CurrencySwing.totalBefore": "Всего было",
+  "PostFigure.CurrencySwing.totalAfter": "Всего стало",
+  "PostFigure.CurrencySwing.change": "Разница",
+  "PostFigure.CurrencySwing.up":
+    "Общая сумма выросла на {amount}. Вы ничего не заработали и не потратили: изменился только курс.",
+  "PostFigure.CurrencySwing.down":
+    "Общая сумма уменьшилась на {amount}. Вы ничего не потратили: изменился только курс.",
+  "PostFigure.CurrencySwing.sameRate": "Общая сумма не изменилась, потому что курс тот же.",
+  "PostFigure.CurrencySwing.noEuros": "Общая сумма не изменилась, потому что у вас нет евро.",
+  "PostFigure.CurrencySwing.underCent":
+    "Общая сумма не изменилась, потому что разница меньше цента.",
+  "PostFigure.CurrencySwing.invalid": "Введите баланс не меньше 0 и курс больше 0.",
+  "PostFigure.CurrencySwing.rate": "Долларов за один евро",
+  "PostFigure.CurrencySwing.converted": "Евро в долларах",
+  "PostFigure.CurrencySwing.total": "Всего",
+  "PostFigure.CurrencySwing.changeFrom": "Разница с {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Суммы в долларах, округлены до цента. Всё, что вы вводите, остаётся на этой странице.",
+  "PostFigure.CurrencySwing.fallback":
+    "Если у вас {dollars} и {euros}, а евро подорожает с {rateBefore} до {rateAfter}, общая сумма изменится с {before} на {after}.",
   "PostFigure.HostingCost.title": "Seed на одном сервере против управляемого стека",
   "PostFigure.HostingCost.lead": "Выберите сервер Hetzner и число разработчиков с местом в Vercel.",
   "PostFigure.HostingCost.server": "Сервер Hetzner",
@@ -769,9 +795,10 @@ export default {
     "Если ведёте бюджет в одной валюте и пользуетесь автоматической синхронизацией с банком, оставайтесь на <ynab>YNAB</ynab>. Нужен другой бесплатный бюджет на своём сервере — посмотрите <actual>Actual Budget</actual>. Ближе всего к Pursekin по устройству среди открытых приложений — <sure>Sure</sure>: тоже AGPL-3.0, и ставится на свой сервер через Docker.",
   "AlternativeYnab.moving":
     "Историю из YNAB можно взять с собой. В YNAB выгрузите бюджет в ZIP-файл или реестр операций в CSV-файл. Затем на странице «Счета» в Pursekin откройте меню с тремя точками, выберите «Импорт из другого приложения» и загрузите файл: счета, категории и переводы перенесутся вместе с ним. В выгрузке YNAB валюта не указана, поэтому импорт спросит её; если оставить поле пустым, будет основная валюта семьи. <import>Подробнее об импорте истории</import>.",
-  "AlternativeYnab.currenciesQuestion": "Поддерживает ли YNAB несколько валют?",
+  "AlternativeYnab.currenciesQuestion":
+    "Можно ли, в отличие от YNAB, увидеть общий итог по всем валютам?",
   "AlternativeYnab.currenciesAnswer":
-    "В одном бюджетном плане — нет. На странице цен YNAB сказано, что несколько валют нельзя использовать вместе в одном плане расходов, а в справке советуют вести отдельный бюджет для каждой валюты. Pursekin ведёт каждый счёт в его валюте и показывает один общий итог по валютам, для которых есть курс, а валюты без курса называет.",
+    "Да. Pursekin ведёт каждый счёт в его валюте и показывает один общий итог по валютам, для которых есть курс, а валюты без курса называет. В YNAB у каждого бюджетного плана только одна валюта.",
   "AlternativeYnab.householdQuestion":
     "Можно ли пользоваться Pursekin всей семьёй, как YNAB Together?",
   "AlternativeYnab.householdAnswer":
@@ -1003,7 +1030,7 @@ export default {
     "Sure — форк Maybe Finance от сообщества, а репозиторий Maybe Finance в архиве. Pursekin — отдельное приложение.",
   "AlternativeMaybe.rowMaintained": "Активно развивается",
   "AlternativeMaybe.rowMaintainedNote":
-    "Последний релиз Sure, v2026.11.30, вышел 1 декабря 2026 года.",
+    "Последний стабильный релиз Sure, v2026.12.9, вышел 10 декабря 2026 года.",
   "AlternativeMaybe.rowOpenSource": "Открытый код и бесплатно на своём сервере",
   "AlternativeMaybe.rowOpenSourceNote":
     "Ничья: оба под AGPL-3.0. Sure запускается через Docker, Pursekin — через Docker Compose.",
@@ -1028,7 +1055,7 @@ export default {
     "Pursekin пока не умеет импортировать выгрузку из Maybe Finance или Sure, поэтому перенести историю из Maybe в приложение сегодня нельзя. Если история для вас важна, пока надёжнее перейти на Sure.",
   "AlternativeMaybe.maintainedQuestion": "Поддерживается ли ещё Maybe Finance?",
   "AlternativeMaybe.maintainedAnswer":
-    "Нет. В README Maybe Finance сказано, что репозиторий больше активно не поддерживается, а последний релиз, v0.6.0, вышел в июле 2025 года. Код развивает дальше Sure, форк Maybe от сообщества: его последний релиз, v2026.11.30, вышел 1 декабря 2026 года.",
+    "Нет. В README Maybe Finance сказано, что репозиторий больше активно не поддерживается, а последний релиз, v0.6.0, вышел в июле 2025 года. Код развивает дальше Sure, форк Maybe от сообщества: его последний стабильный релиз, v2026.12.9, вышел 10 декабря 2026 года.",
   "AlternativeMaybe.sureQuestion": "Что такое Sure и чем он отличается от Pursekin?",
   "AlternativeMaybe.sureAnswer":
     "Sure — форк Maybe Finance от сообщества, под той же лицензией AGPL-3.0. Он подключается к банкам через провайдеров вроде Plaid и SimpleFIN, учитывает инвестиционные счета, и в нём есть ИИ-ассистент. Pursekin не подключается к банкам, а читает файлы выписок вашего банка, и ИИ-ассистента в нём нет. Инвестиционные счета в Pursekin показывают активы и их стоимость на сегодня, без прибыли. Оба ведут счета в нескольких валютах, и в обоих каждый в семье входит под своим логином.",

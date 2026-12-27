@@ -407,6 +407,35 @@ export default {
   "PostFigure.CostCalculator.caption": "Preise der Demo-Tarife, ohne Steuern.",
   "PostFigure.CostCalculator.fallback":
     "Teammitglieder: {members}. Im Pro-Tarif der Demo zahlen sie {total} im Monat, {price} pro Mitglied.",
+  "PostFigure.CurrencySwing.title": "Was ein neuer Wechselkurs mit deiner Gesamtsumme macht",
+  "PostFigure.CurrencySwing.lead": "Gib deine eigenen Kontostände und zwei Wechselkurse ein.",
+  "PostFigure.CurrencySwing.dollars": "Kontostand in Dollar",
+  "PostFigure.CurrencySwing.euros": "Kontostand in Euro",
+  "PostFigure.CurrencySwing.rateBefore": "Dollar für einen Euro, vorher",
+  "PostFigure.CurrencySwing.rateAfter": "Dollar für einen Euro, nachher",
+  "PostFigure.CurrencySwing.totalBefore": "Summe vorher",
+  "PostFigure.CurrencySwing.totalAfter": "Summe nachher",
+  "PostFigure.CurrencySwing.change": "Differenz",
+  "PostFigure.CurrencySwing.up":
+    "Deine Gesamtsumme ist um {amount} gestiegen. Du hast nichts verdient und nichts ausgegeben: Nur der Kurs hat sich geändert.",
+  "PostFigure.CurrencySwing.down":
+    "Deine Gesamtsumme ist um {amount} gesunken. Du hast nichts ausgegeben: Nur der Kurs hat sich geändert.",
+  "PostFigure.CurrencySwing.sameRate":
+    "Deine Gesamtsumme ist gleich geblieben, weil der Kurs gleich geblieben ist.",
+  "PostFigure.CurrencySwing.noEuros":
+    "Deine Gesamtsumme ist gleich geblieben, weil du keine Euro hast.",
+  "PostFigure.CurrencySwing.underCent":
+    "Deine Gesamtsumme ist gleich geblieben, weil die Änderung weniger als einen Cent ausmacht.",
+  "PostFigure.CurrencySwing.invalid":
+    "Gib einen Kontostand von mindestens 0 und einen Kurs über 0 ein.",
+  "PostFigure.CurrencySwing.rate": "Dollar für einen Euro",
+  "PostFigure.CurrencySwing.converted": "Euro in Dollar",
+  "PostFigure.CurrencySwing.total": "Summe",
+  "PostFigure.CurrencySwing.changeFrom": "Änderung gegenüber {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Summen in Dollar, auf den Cent gerundet. Nichts, was du eingibst, verlässt diese Seite.",
+  "PostFigure.CurrencySwing.fallback":
+    "Bei {dollars} und {euros} ändert sich deine Gesamtsumme von {before} auf {after}, wenn der Euro von {rateBefore} auf {rateAfter} steigt.",
   "PostFigure.HostingCost.title": "Seed auf einem Server gegen einen Managed Stack",
   "PostFigure.HostingCost.lead":
     "Wähle einen Hetzner-Server und wie viele Entwickler einen Vercel-Platz brauchen.",
@@ -782,9 +811,10 @@ export default {
     "Wenn du in einer Währung budgetierst und die automatische Synchronisierung mit der Bank nutzt, bleib bei <ynab>YNAB</ynab>. Für ein anderes kostenloses Budget, das du selbst hosten kannst, sieh dir <actual>Actual Budget</actual> an. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeYnab.moving":
     "Deine Historie aus YNAB kannst du mitnehmen. Exportiere in YNAB dein Budget als ZIP-Datei oder ein Register als CSV-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Ein YNAB-Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
-  "AlternativeYnab.currenciesQuestion": "Unterstützt YNAB mehrere Währungen?",
+  "AlternativeYnab.currenciesQuestion":
+    "Sehe ich, anders als bei YNAB, eine Gesamtsumme über alle Währungen?",
   "AlternativeYnab.currenciesAnswer":
-    "Nicht in einem Plan. Laut der Preisseite von YNAB kannst du in einem einzelnen Ausgabenplan nicht mehrere Währungen zusammen nutzen, und die Hilfe von YNAB empfiehlt für jede Währung ein eigenes Budget. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt.",
+    "Ja. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt. Bei YNAB hat jeder Plan nur eine Währung.",
   "AlternativeYnab.householdQuestion":
     "Kann mein Haushalt Pursekin gemeinsam nutzen wie YNAB Together?",
   "AlternativeYnab.householdAnswer":
@@ -1019,7 +1049,7 @@ export default {
     "Sure ist der Community-Fork von Maybe Finance, dessen Repository archiviert ist. Pursekin ist eine eigenständige App.",
   "AlternativeMaybe.rowMaintained": "Wird aktiv weiterentwickelt",
   "AlternativeMaybe.rowMaintainedNote":
-    "Das neueste Release von Sure, v2026.11.30, erschien am 1. Dezember 2026.",
+    "Das neueste stabile Release von Sure, v2026.12.9, erschien am 10. Dezember 2026.",
   "AlternativeMaybe.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeMaybe.rowOpenSourceNote":
     "Gleichstand: Beide stehen unter AGPL-3.0. Sure läuft mit Docker, Pursekin mit Docker Compose.",
@@ -1044,7 +1074,7 @@ export default {
     "Pursekin kann einen Export aus Maybe Finance oder Sure noch nicht importieren, du kannst deine Historie aus Maybe also heute nicht in die App übernehmen. Wenn dir deine Historie wichtig ist, ist Sure vorerst der sicherere Weg.",
   "AlternativeMaybe.maintainedQuestion": "Wird Maybe Finance noch weiterentwickelt?",
   "AlternativeMaybe.maintainedAnswer":
-    "Nein. Laut README wird das Repository von Maybe Finance nicht mehr aktiv gepflegt, und das letzte Release, v0.6.0, erschien im Juli 2025. Sure, ein Community-Fork davon, entwickelt den Code weiter: Das neueste Release, v2026.11.30, erschien am 1. Dezember 2026.",
+    "Nein. Laut README wird das Repository von Maybe Finance nicht mehr aktiv gepflegt, und das letzte Release, v0.6.0, erschien im Juli 2025. Sure, ein Community-Fork davon, entwickelt den Code weiter: Das neueste stabile Release, v2026.12.9, erschien am 10. Dezember 2026.",
   "AlternativeMaybe.sureQuestion": "Was ist Sure, und worin unterscheidet es sich von Pursekin?",
   "AlternativeMaybe.sureAnswer":
     "Sure ist der Community-Fork von Maybe Finance, unter derselben AGPL-3.0-Lizenz. Es verbindet sich über Anbieter wie Plaid und SimpleFIN mit Banken, verwaltet Depots und hat einen KI-Assistenten. Pursekin verbindet sich nicht mit Banken, sondern liest die Kontoauszüge deiner Bank als Datei, und es hat keinen KI-Assistenten. Seine Anlagekonten zeigen Positionen und ihren heutigen Wert, ohne Gewinne. Beide führen Konten in mehreren Währungen, und in beiden meldet sich jede Person im Haushalt mit eigenem Login an.",

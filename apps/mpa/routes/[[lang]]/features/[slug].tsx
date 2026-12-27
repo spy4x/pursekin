@@ -17,6 +17,7 @@ import { Band } from "../../../components/band.tsx"
 import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
 import { FactList, NotYetList } from "../../../components/features-section.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import { shortcutKeys } from "../../../components/shortcut-keys.tsx"
 import {
   FEATURE_PAGES,
@@ -71,7 +72,7 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(t, ctx.state.webAppOrigin, page, language),
         }}
       >
-        <FeaturePageBody page={page} demo={demoHref(ctx.state)} />
+        <FeaturePageBody page={page} demo={demoHref(ctx.state)} live={ctx.state.livePosts} />
       </SiteFrame>,
     )
   },
@@ -146,7 +147,7 @@ function CodePath({ path }: { path: string }) {
  * demo's address, linked under the answer.
  */
 function FeaturePageBody(
-  { page, demo }: { page: FeaturePage; demo: string },
+  { page, demo, live }: { page: FeaturePage; demo: string; live: State[`livePosts`] },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const feature = useFeature(page.feature ?? page.slug)
@@ -242,6 +243,7 @@ function FeaturePageBody(
                   })}
                 </a>
               </div>
+              <PostLine path={featurePath(page.slug)} live={live} />
             </Section>
           )}
           {drawn.has(`limits`) && (

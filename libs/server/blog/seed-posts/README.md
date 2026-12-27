@@ -53,6 +53,9 @@ post with `newsletter: false` is marked as already mailed, so turning it on late
 Every original has a cover in `covers/`: `<name>.svg`, drawn at 1600×900. A WebP cover in three
 widths (`<name>.webp`, `<name>-960.webp` and `<name>-640.webp`) still works.
 
+Every original also has a link-preview card, `og/<slug>.jpg`, drawn by `deno task og:blog` in
+`apps/mpa`. Run it again when a title, a cover or the length of a post changes.
+
 A body can hold an interactive figure, a tag such as `<CostCalculator members={4} />` on a line
 of its own ([docs/blog.md](../../../../docs/blog.md#interactive-figures)).
 

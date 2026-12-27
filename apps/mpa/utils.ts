@@ -47,6 +47,11 @@ export interface State {
    */
   blogLanguages?: ReadonlySet<Language>
   /**
+   * The address of every live post (`blogLinkMiddleware`), such as `/de/blog/hallo-welt`: a page
+   * links a post only while it is here. Missing counts as none.
+   */
+  livePosts?: ReadonlySet<string>
+  /**
    * Where people reach the product (`contactLinksMiddleware`), in the operator's order; the footer
    * lists them and the home page's structured data names them. Missing or empty shows none.
    */

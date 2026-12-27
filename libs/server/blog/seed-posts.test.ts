@@ -89,7 +89,11 @@ function postWith(body: string, intro?: string): SeedPost {
 }
 
 /** Every post file of Pursekin's, sorted; a new post adds its own line. */
-const PURSEKIN_POSTS: string[] = []
+const PURSEKIN_POSTS: string[] = [
+  `best-self-hosted-budget-apps.md`,
+  `does-ynab-support-multiple-currencies.md`,
+  `what-the-first-version-of-my-finance-app-got-wrong.md`,
+]
 
 describe(`Seed's post files`, () => {
   it(`holds only the posts listed as Pursekin's, so a Seed sync brought none of Seed's`, async () => {

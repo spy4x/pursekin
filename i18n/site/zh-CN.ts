@@ -358,6 +358,29 @@ export default {
   "PostFigure.CostCalculator.caption": "演示版套餐的税前价格。",
   "PostFigure.CostCalculator.fallback":
     "团队成员：{members} 人。使用演示版 Pro 套餐，每月共需 {total}，每位成员 {price}。",
+  "PostFigure.CurrencySwing.title": "汇率一变，你的总额会怎样",
+  "PostFigure.CurrencySwing.lead": "输入你自己的余额和两个汇率。",
+  "PostFigure.CurrencySwing.dollars": "美元余额",
+  "PostFigure.CurrencySwing.euros": "欧元余额",
+  "PostFigure.CurrencySwing.rateBefore": "1 欧元兑美元，变动前",
+  "PostFigure.CurrencySwing.rateAfter": "1 欧元兑美元，变动后",
+  "PostFigure.CurrencySwing.totalBefore": "变动前总额",
+  "PostFigure.CurrencySwing.totalAfter": "变动后总额",
+  "PostFigure.CurrencySwing.change": "差额",
+  "PostFigure.CurrencySwing.up": "你的总额增加了 {amount}。你没有收入，也没有支出，变的只是汇率。",
+  "PostFigure.CurrencySwing.down": "你的总额减少了 {amount}。你什么都没花，变的只是汇率。",
+  "PostFigure.CurrencySwing.sameRate": "你的总额没有变，因为汇率没有变。",
+  "PostFigure.CurrencySwing.noEuros": "你的总额没有变，因为你没有欧元。",
+  "PostFigure.CurrencySwing.underCent": "你的总额没有变，因为差额不到 1 美分。",
+  "PostFigure.CurrencySwing.invalid": "请输入不小于 0 的余额和大于 0 的汇率。",
+  "PostFigure.CurrencySwing.rate": "1 欧元兑美元",
+  "PostFigure.CurrencySwing.converted": "欧元折合美元",
+  "PostFigure.CurrencySwing.total": "总额",
+  "PostFigure.CurrencySwing.changeFrom": "与 {rate} 相比",
+  "PostFigure.CurrencySwing.caption":
+    "总额以美元计，四舍五入到美分。你输入的内容不会离开这个页面。",
+  "PostFigure.CurrencySwing.fallback":
+    "假设你有 {dollars} 和 {euros}，欧元从 {rateBefore} 涨到 {rateAfter}，你的总额就从 {before} 变为 {after}。",
   "PostFigure.HostingCost.title": "Seed 单台服务器与托管技术栈的对比",
   "PostFigure.HostingCost.lead": "选择一台 Hetzner 服务器，以及需要 Vercel 席位的开发者人数。",
   "PostFigure.HostingCost.server": "Hetzner 服务器",
@@ -697,9 +720,9 @@ export default {
     "如果你只用一种货币做预算，而且离不开自动银行同步，就继续用 <ynab>YNAB</ynab>。如果想要另一款可以自己托管的免费预算应用，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
     "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
-  "AlternativeYnab.currenciesQuestion": "YNAB 支持多币种吗？",
+  "AlternativeYnab.currenciesQuestion": "和 YNAB 不同，我能把所有币种汇总成一个总额来看吗？",
   "AlternativeYnab.currenciesAnswer":
-    "同一个预算计划里不支持。YNAB 的价格页面说明，不能在单个支出计划中同时使用多种货币，它的帮助文档也建议每种货币单独建一个预算。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
+    "可以。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。YNAB 的每个预算计划只能使用一种货币。",
   "AlternativeYnab.householdQuestion": "我的家人能像 YNAB Together 那样共享 Pursekin 吗？",
   "AlternativeYnab.householdAnswer":
     "可以。Pursekin 家庭里的每个人都用自己的账号和角色登录，看到同样的账户。YNAB Together 同样不需要共用密码。",
@@ -919,7 +942,7 @@ export default {
   "AlternativeMaybe.rowForkNote":
     "Sure 是 Maybe Finance 的社区分支，Maybe Finance 的代码仓库已归档。Pursekin 是一款独立的应用。",
   "AlternativeMaybe.rowMaintained": "仍在积极维护",
-  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新稳定版 v2026.12.9 于 2026 年 12 月 10 日发布。",
   "AlternativeMaybe.rowOpenSource": "开源，可免费自托管",
   "AlternativeMaybe.rowOpenSourceNote":
     "不分高下：两者都采用 AGPL-3.0。Sure 用 Docker 运行，Pursekin 用 Docker Compose 运行。",
@@ -943,7 +966,7 @@ export default {
     "Pursekin 暂时还不能导入 Maybe Finance 或 Sure 的导出文件，所以目前无法把你在 Maybe 里的历史记录迁移到应用中。如果你很看重历史记录，现在选 Sure 更稳妥。",
   "AlternativeMaybe.maintainedQuestion": "Maybe Finance 还在维护吗？",
   "AlternativeMaybe.maintainedAnswer":
-    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新稳定版 v2026.12.9 于 2026 年 12 月 10 日发布。",
   "AlternativeMaybe.sureQuestion": "Sure 是什么？它和 Pursekin 有什么不同？",
   "AlternativeMaybe.sureAnswer":
     "Sure 是 Maybe Finance 的社区分支，同样采用 AGPL-3.0 许可证。它通过 Plaid、SimpleFIN 等服务商连接银行，能跟踪投资账户，还有 AI 助手。Pursekin 不连接银行，而是读取你的银行对账单文件，也没有 AI 助手；它的投资账户会列出持仓及其当前价值，但不显示收益。两者都支持多种货币的账户，也都让家里每个人用自己的账号登录。",

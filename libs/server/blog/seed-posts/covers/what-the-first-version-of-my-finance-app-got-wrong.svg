@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600"
+  height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#e4ecf1" />
+      <stop offset="1" stop-color="#c6d6e2" />
+    </linearGradient>
+    <linearGradient id="counter" x2=".2" y2="1">
+      <stop stop-color="#dce6eb" />
+      <stop offset="1" stop-color="#edf1f1" />
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#263950" stop-opacity=".48" />
+      <stop offset=".64" stop-color="#344964" stop-opacity=".23" />
+      <stop offset="1" stop-color="#405675" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#5085e3" />
+      <stop offset=".12" stop-color="#2766d8" />
+      <stop offset=".52" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#103f9a" />
+    </linearGradient>
+    <linearGradient id="side" x2=".92" y2=".3">
+      <stop stop-color="#143e8c" />
+      <stop offset="1" stop-color="#0b2862" />
+    </linearGradient>
+    <linearGradient id="ivory" x2=".15" y2="1">
+      <stop stop-color="#fffdf1" />
+      <stop offset="1" stop-color="#e6dfcf" />
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#797b7d" />
+      <stop offset=".14" stop-color="#d3d1c8" />
+      <stop offset=".32" stop-color="#fff8e6" />
+      <stop offset=".56" stop-color="#c5c1b7" />
+      <stop offset=".75" stop-color="#918f8a" />
+      <stop offset="1" stop-color="#62636a" />
+    </linearGradient>
+    <linearGradient id="screen" x2=".3" y2="1">
+      <stop stop-color="#192431" />
+      <stop offset=".65" stop-color="#303e50" />
+      <stop offset="1" stop-color="#455365" />
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#b29c78" />
+      <stop offset=".18" stop-color="#e6cc9f" />
+      <stop offset=".34" stop-color="#fff0c9" />
+      <stop offset=".39" stop-color="#dcc296" />
+      <stop offset=".8" stop-color="#b49a74" />
+      <stop offset="1" stop-color="#88765f" />
+    </linearGradient>
+    <g id="coin">
+      <path d="M-30 0V8A30 9 0 0 0 30 8V0" fill="url(#rim)" stroke="#685c50" stroke-width="1.5" />
+      <path d="M-26 5v6m5-4v6m6-5v6m7-5v6m8-6v7m8-7v6m7-7v6m6-7v6m5-8v6" fill="none"
+        stroke="#695845" stroke-opacity=".38" stroke-width="1.6" />
+      <ellipse rx="30" ry="9.5" fill="#fff2cd" stroke="#fdf5dc" stroke-width="1.5" />
+      <ellipse rx="23" ry="6" fill="#ead5aa" />
+      <path d="M-23 0a23 6 0 0 1 46 0c-5-5-40-5-46 0" fill="#bdab8a" />
+    </g>
+    <g id="three">
+      <use xlink:href="#coin" />
+      <use xlink:href="#coin" y="-11" />
+      <use xlink:href="#coin" y="-22" />
+    </g>
+    <g id="post">
+      <rect x="-14" y="-15" width="28" height="67" fill="url(#steel)" />
+      <rect x="-14" width="28" height="14" fill="#252b38" opacity=".42" />
+      <path d="M-22 54V46Q0 52 22 46V54A22 6 0 0 1-22 54" fill="url(#steel)" />
+      <path d="M-22 46Q-14 44-14 39Q0 43 14 39Q14 44 22 46Q0 53-22 46" fill="#eee9dc" />
+    </g>
+    <g id="panel">
+      <use xlink:href="#post" x="77" y="179" />
+      <path d="M7 6L20-4Q26-9 36-9H146Q166-9 166 11V151Q166 164 159 169L147 177Z" fill="#827f79" />
+      <path d="M7 6L20-4Q26-9 36-9H146Q156-9 161-3L148 9Z" fill="#fffdf4" />
+      <rect width="154" height="179" rx="19" fill="url(#ivory)" />
+      <rect x="9" y="9" width="136" height="161" rx="13" fill="#fffdf4" />
+      <rect x="9" y="8" width="136" height="160" rx="13" fill="#aca99e" />
+      <rect x="12" y="11" width="130" height="155" rx="11" fill="#131e2c" />
+      <rect x="18" y="18" width="124" height="148" rx="8" fill="url(#screen)" />
+      <path d="M18 102L80 18H106L18 137ZM18 88V76L61 18H70Z" fill="#fff" opacity=".045" />
+      <ellipse cx="79" cy="151" rx="49" ry="8" fill="#131e2c" opacity=".65" />
+    </g>
+    <g id="key">
+      <ellipse cx="2" cy="13" rx="21" ry="10" fill="#0c327d" />
+      <rect x="-7" y="1" width="14" height="12" fill="url(#steel)" />
+      <path d="M-18 0V6A18 9 0 0 0 18 6V0" fill="#afa696" />
+      <ellipse rx="18" ry="9" fill="#fffbed" />
+      <ellipse rx="13" ry="6" fill="#ebe4d4" stroke="#cdc4b3" />
+    </g>
+    <g id="row">
+      <use xlink:href="#key" />
+      <use xlink:href="#key" x="48" />
+      <use xlink:href="#key" x="96" />
+      <use xlink:href="#key" x="144" />
+      <use xlink:href="#key" x="192" />
+      <use xlink:href="#key" x="240" />
+      <use xlink:href="#key" x="288" />
+    </g>
+    <g id="screw">
+      <circle r="5" fill="#88867f" />
+      <circle cy="1" r="4" fill="#c8c5bc" />
+      <path d="M-2 2L2-2" stroke="#74777b" stroke-width="1.5" />
+    </g>
+    <radialGradient id="fruit" cx=".28" cy=".22" r=".81">
+      <stop stop-color="#5489ed" />
+      <stop offset=".45" stop-color="#1853c6" />
+      <stop offset=".85" stop-color="#103e9a" />
+      <stop offset="1" stop-color="#102f6d" />
+    </radialGradient>
+  </defs>
+  <path fill="url(#wall)" d="M0 0H1600V900H0Z" />
+  <path fill="url(#counter)" d="M0 435L1600 611V900H0Z" />
+  <ellipse cx="821" cy="666" rx="404" ry="99" fill="url(#shade)" transform="rotate(5 821 666)" />
+  <g transform="translate(480 550) skewY(6.2773)">
+    <!-- Plinth and cash drawer -->
+    <path d="M8 120L157 19H583L454 128H15Z" fill="#283346" opacity=".26" />
+    <path d="M9 102H454L588 9V24Q588 30 580 36L460 123Q454 128 441 128H19Q9 128 9 118Z"
+      fill="#222f40" />
+    <path d="M434 0L589-97V8Q589 16 580 22L459 110Q452 115 434 115Z" fill="url(#side)" />
+    <rect width="457" height="115" rx="14" fill="url(#blue)" />
+    <rect x="15" y="14" width="426" height="88" rx="9" fill="#102f66" />
+    <rect x="18" y="17" width="419" height="81" rx="7" fill="#aaa59b" />
+    <rect x="18" y="17" width="416" height="77" rx="7" fill="url(#ivory)" />
+    <use xlink:href="#screw" x="35" y="34" />
+    <use xlink:href="#screw" x="417" y="34" />
+    <use xlink:href="#screw" x="35" y="78" />
+    <use xlink:href="#screw" x="417" y="78" />
+    <rect x="150" y="38" width="152" height="44" rx="16" fill="#c6c0b3" />
+    <rect x="148" y="31" width="152" height="43" rx="15" fill="#747577" />
+    <rect x="151" y="34" width="146" height="37" rx="13" fill="#202b38" />
+    <path d="M144 43Q144 28 159 28H289Q304 28 304 43V52H144Z" fill="url(#steel)" />
+    <path d="M144 49H304V55H144Z" fill="#555b63" />
+    <path d="M151 34H295" stroke="#fff9e9" stroke-width="3" stroke-linecap="round" />
+    <circle cx="368" cy="55" r="15" fill="url(#steel)" />
+    <circle cx="368" cy="55" r="11" fill="#eee9de" />
+    <path d="M366 56a4 4 0 1 1 4 0l2 6h-8Z" fill="#313843" />
+    <!-- Rolled lip -->
+    <path d="M-4-8L134-109H579Q593-109 593-97V-85L458 12H7Q-4 12-4 1Z" fill="#999995" />
+    <path d="M-4-8H458V8H6Q-4 8-4-2Z" fill="url(#ivory)" />
+    <path d="M-4-8L134-109H589L458-5H-4Z" fill="#fffbed" />
+    <!-- Curved enamel housing -->
+    <path d="M443-9L579-107V-175Q579-210 556-216H168L124-182L391-121Z" fill="url(#side)" />
+    <path d="M443-9L577-107V-173Q577-196 567-206L530-177Q511-149 501-116Q490-88 443-71Z"
+      fill="url(#side)" />
+    <path d="M113-184L151-212Q159-218 167-218H544Q560-218 568-207L524-174Z" fill="#5489e6" />
+    <path
+      d="M14-9V-25Q14-41 31-51L75-81Q93-94 96-127L99-161Q101-187 123-187H500Q534-187 530-155L526-120Q523-94 507-80L463-44Q449-33 449-9Z"
+      fill="url(#blue)" />
+    <path d="M16-23Q19-42 39-54L79-82Q89-91 93-107H523Q518-89 505-78L466-46Q454-37 450-23Z"
+      fill="#366fd7" />
+    <path d="M110-156H513M108-147H512M107-138H511" stroke="#0f43a5" stroke-width="4"
+      stroke-linecap="round" />
+    <path d="M109-153H512M107-144H511M106-135H510" stroke="#6297f0" stroke-width="1.7"
+      stroke-linecap="round" />
+    <path d="M22-29Q24-39 40-49L81-78Q99-92 102-126L105-160Q107-181 126-181H498" fill="none"
+      stroke="#8fbaff" stroke-width="3" stroke-linecap="round" />
+    <path d="M447-14Q446-34 461-46L504-81Q521-95 523-122L526-154Q529-178 507-181" fill="none"
+      stroke="#87b4fb" stroke-width="3" />
+    <path d="M482 9L557-45M482 16L557-38M482 23L557-31" stroke="#3964a6" stroke-width="3"
+      stroke-linecap="round" />
+    <use xlink:href="#row" x="149" y="-115" />
+    <use xlink:href="#row" x="116" y="-85" />
+    <use xlink:href="#row" x="83" y="-55" />
+  </g>
+  <g transform="translate(580 126) skewY(6.2773)">
+    <use xlink:href="#panel" />
+    <use xlink:href="#coin" x="78" y="137" />
+    <use xlink:href="#coin" x="75" y="126" />
+    <g transform="translate(174)">
+      <use xlink:href="#panel" />
+      <use xlink:href="#three" x="78" y="137" />
+      <use xlink:href="#three" x="79" y="104" />
+      <use xlink:href="#three" x="77" y="71" />
+      <use xlink:href="#coin" x="78" y="38" />
+    </g>
+    <g transform="translate(348)">
+      <use xlink:href="#panel" />
+      <use xlink:href="#three" x="103" y="111" />
+      <use xlink:href="#three" x="101" y="78" />
+      <use xlink:href="#three" x="53" y="136" />
+      <use xlink:href="#coin" x="54" y="103" />
+      <use xlink:href="#three" x="110" y="143" />
+      <use xlink:href="#coin" transform="translate(80 90) rotate(22)" />
+      <use xlink:href="#coin" transform="translate(133 109) rotate(16)" />
+      <use xlink:href="#coin" transform="translate(161 130) rotate(47)" />
+    </g>
+  </g>
+  <use xlink:href="#coin" transform="translate(1116 387) rotate(69)" />
+  <use xlink:href="#coin" transform="translate(1132 472) rotate(-24)" />
+  <use xlink:href="#coin" transform="translate(1119 572) rotate(49)" />
+  <g transform="translate(1092 679) skewY(6.2773)">
+    <ellipse cx="8" cy="15" rx="88" ry="24" fill="url(#shade)" />
+    <use xlink:href="#coin" x="-26" y="-6" />
+    <use xlink:href="#coin" x="-23" y="-17" />
+    <use xlink:href="#coin" x="39" />
+    <use xlink:href="#coin" transform="translate(14 -17) rotate(26)" />
+    <ellipse cx="-54" cy="54" rx="51" ry="14" fill="url(#shade)" />
+    <use xlink:href="#coin" x="-61" y="39" />
+  </g>
+  <!-- Apple -->
+  <g transform="translate(569 681)">
+    <ellipse cx="25" cy="70" rx="121" ry="27" fill="url(#shade)" />
+    <ellipse cy="69" rx="62" ry="14" fill="url(#shade)" />
+    <path
+      d="M0-56C25-65 49-71 68-50C93-22 75 34 51 60C32 81 16 67 1 67C-16 67-31 81-50 60C-73 35-91-21-69-49C-49-74-20-62 0-56Z"
+      fill="url(#fruit)" />
+    <path d="M-29-48Q-11-46-2-42Q10-51 28-49Q-1-33-29-48" fill="#103882" />
+    <path d="M-2-44Q-3-74-23-94L-13-100Q5-74 3-44Z" fill="#333741" />
+    <path d="M0-70Q15-114 66-103Q49-57 0-70Z" fill="#213d67" />
+    <path d="M0-70Q15-114 66-103Q29-94 0-70Z" fill="#4876ba" />
+    <path d="M-56-19Q-54-38-38-42" fill="none" stroke="#a6caff" stroke-width="9"
+      stroke-linecap="round" />
+    <circle cx="-56" cy="-3" r="4" fill="#8db9ff" />
+  </g>
+</svg>
