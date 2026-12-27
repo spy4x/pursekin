@@ -107,16 +107,16 @@ This month is an example, with made-up amounts and rates. I worked it out on pap
 own instructions and did not run it through the apps. You are paid in dollars, you pay rent in
 euros, and you think in dollars. It starts with the same two accounts: $4,000.00 and €2,000.00.
 
-| What happened                         |    Dollars |      Euros | Dollars per euro that day | In dollars |
-| ------------------------------------- | ---------: | ---------: | ------------------------: | ---------: |
-| Balance at the start                  |  $4,000.00 |  €2,000.00 |                      1.10 |  $6,200.00 |
-| Salary                                | +$5,000.00 |            |                           | +$5,000.00 |
-| Insurance                             |   −$300.00 |            |                           |   −$300.00 |
-| Moved to the euro account             | −$2,240.00 | +€2,000.00 |                      1.11 |    −$20.00 |
-| Rent                                  |            | −€1,200.00 |                      1.11 | −$1,332.00 |
-| Groceries                             |            |   −€400.00 |                      1.14 |   −$456.00 |
-| The euro's rise on the euros you held |            |            |                           |   +$128.00 |
-| **Balance at the end**                |  $6,460.00 |  €2,400.00 |                      1.15 |  $9,220.00 |
+| What happened                         |           Dollars |             Euros | Dollars per euro that day |        In dollars |
+| ------------------------------------- | ----------------: | ----------------: | ------------------------: | ----------------: |
+| Balance at the start                  |         $4,000.00 |         €2,000.00 |                      1.10 |         $6,200.00 |
+| Salary                                | +&#8288;$5,000.00 |                   |                           | +&#8288;$5,000.00 |
+| Insurance                             |   −&#8288;$300.00 |                   |                           |   −&#8288;$300.00 |
+| Moved to the euro account             | −&#8288;$2,240.00 | +&#8288;€2,000.00 |                      1.11 |    −&#8288;$20.00 |
+| Rent                                  |                   | −&#8288;€1,200.00 |                      1.11 | −&#8288;$1,332.00 |
+| Groceries                             |                   |   −&#8288;€400.00 |                      1.14 |   −&#8288;$456.00 |
+| The euro's rise on the euros you held |                   |                   |                           |   +&#8288;$128.00 |
+| **Balance at the end**                |         $6,460.00 |         €2,400.00 |                      1.15 |         $9,220.00 |
 
 The bank charged $2,240.00 for euros worth $2,220.00 that day. The missing $20.00 is what the
 conversion cost you.

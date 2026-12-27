@@ -52,7 +52,10 @@ The amount is stored as a whole number of the currency's smallest unit, which is
 [the function that did the storing](https://github.com/spy4x/pursekin/blob/bd3b956e92cc03da84e7a227a7ed8a850b93619f/libs/shared/helpers/format.ts#L159):
 
 ```ts
-export function parseCurrencyInput(value: string, decimals = 2): number | null {
+export function parseCurrencyInput(
+  value: string,
+  decimals = 2,
+): number | null {
   // …
   const multiplier = Math.pow(10, decimals)
   return Math.round(parsed * multiplier)

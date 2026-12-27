@@ -85,6 +85,15 @@ describe(`readField`, () => {
   it(`reads the decimal mark of the post's language`, () => {
     expect(readField(`rateBefore`, `1,15`, `de`)).toBe(11500)
   })
+
+  it(`takes the other decimal mark too, since some phone keypads offer only a comma`, () => {
+    expect(readField(`rateBefore`, `1,1`, `en`)).toBe(11000)
+    expect(readField(`rateBefore`, `1,105`, `en`)).toBe(11050)
+    expect(readField(`rateBefore`, `1.15`, `de`)).toBe(11500)
+    expect(readField(`euros`, `2000,50`, `en`)).toBe(200050)
+    expect(readField(`euros`, `4,000`, `en`)).toBe(400000)
+    expect(readField(`euros`, `4.000`, `de`)).toBe(400000)
+  })
 })
 
 describe(`edit`, () => {

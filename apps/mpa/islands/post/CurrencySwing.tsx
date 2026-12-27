@@ -92,9 +92,12 @@ export function swing(values: Values): Swing | null {
 /** A field's text as `Values` holds it, or `null` unless it is a balance of 0 or more or a rate above 0. */
 export function readField(name: FieldName, text: string, language: string): number | null {
   const isRate = name === `rateBefore` || name === `rateAfter`
+  // Some phone keypads offer one decimal mark, not always this language's. "4,000" stays grouped.
+  const typed = (isRate ? /^(\d+)[.,](\d{1,4})$/ : /^(\d+)[.,](\d{1,2})$/).exec(text.trim())
+  const [number, locale] = typed ? [`${typed[1]}.${typed[2]}`, `en`] : [text, language]
   const parsed = isRate
-    ? parseMoney(text, `USD`, language, { decimals: RATE_DECIMALS })
-    : parseMoney(text, name === `euros` ? `EUR` : `USD`, language)
+    ? parseMoney(number, `USD`, locale, { decimals: RATE_DECIMALS })
+    : parseMoney(number, name === `euros` ? `EUR` : `USD`, locale)
   return parsed.ok && parsed.value >= (isRate ? 1 : 0) ? parsed.value : null
 }
 

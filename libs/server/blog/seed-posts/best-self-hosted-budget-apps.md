@@ -33,7 +33,7 @@ December 2026, and every fact links to its source. If you run one of them and I 
 
 ## The five, side by side
 
-|                            | [Actual Budget][actual]            | [Firefly III][ff]                           | [Sure][sure]                       | [ezBookkeeping][ez]                   | [Pursekin][pk]                                      |
+| Compared                   | [Actual Budget][actual]            | [Firefly III][ff]                           | [Sure][sure]                       | [ezBookkeeping][ez]                   | [Pursekin][pk]                                      |
 | -------------------------- | ---------------------------------- | ------------------------------------------- | ---------------------------------- | ------------------------------------- | --------------------------------------------------- |
 | **Best at**                | Envelope budgeting                 | Rules and detailed records                  | Bank connections, investments      | Fast expense logging                  | A household in several currencies                   |
 | **Budgets**                | Envelopes                          | [Yes][ff]                                   | [Yes][s-guide]                     | [None][ez-comp]                       | Envelopes or monthly limits                         |
