@@ -6,8 +6,10 @@ import { AccountsScreen } from "@ui/accounts/accounts-screen.tsx"
 import type { AccountRow } from "@ui/accounts/account-parts.tsx"
 import { useAppText } from "@ui/shell/i18n.ts"
 import { type AccountItem, accountsStore } from "../state/accounts.ts"
+import { siteOrigin } from "../state/demo.ts"
 import { groupsStore } from "../state/groups.ts"
 import { householdTotalStore } from "../state/household-total.ts"
+import { HELP_SLUGS, helpHref } from "./help-href.ts"
 import { useLinkedGroup } from "./linked-group.ts"
 import { toasts } from "../state/toasts.ts"
 import { accountActions } from "./account-actions.ts"
@@ -71,6 +73,7 @@ export function AccountsView() {
           ? { ...accountActions(t, store, toasts), onUpdateValue: setValueFor }
           : undefined}
         offline={!network.online.value}
+        helpHref={helpHref(siteOrigin.value, HELP_SLUGS.accounts)}
         navigate={navigate}
       />
       {writable && <AccountValueView accountId={valueFor} onClose={() => setValueFor(null)} />}

@@ -227,6 +227,14 @@ describe("the bank statement import kind", () => {
     }])
   })
 
+  it("links to the help page above the form, and nothing without a website", async () => {
+    const helpHref = `https://www.example.com/docs/import-statement`
+    await form(statementImportView(data({ helpHref })))
+    expect(find(`[data-e2e=statement-help]`).getAttribute(`href`)).toBe(helpHref)
+    await form(statementImportView(data({ helpHref: null })))
+    expect(document.querySelector(`[data-e2e=statement-help]`)).toBeNull()
+  })
+
   it("tells a household with no account a statement can go into to add one", async () => {
     await form(
       statementImportView(data({ accounts: [account(`coin`, { kind: AccountKind.CRYPTO })] })),
