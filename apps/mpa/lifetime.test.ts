@@ -244,7 +244,7 @@ describe(`the lifetime plan on the website`, () => {
     }
   })
 
-  it(`is on no page while its prices are not set`, async () => {
+  it(`is on no page but the terms while its prices are not set`, async () => {
     const get = website({ products: [] })
     for (
       const path of [`/`, `/pricing`, `/for/couples`, `/alternatives/ynab-multiple-currencies`]

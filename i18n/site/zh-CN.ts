@@ -146,7 +146,7 @@ export default {
   "HomeCost.title": "价格",
   "HomeCost.lead": "云端和你自己的服务器运行的是同一套代码。",
   "HomeCost.payment":
-    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。",
   "HomeCost.guide": "阅读自托管指南",
   "HomeCost.compare": "与 {name} 对比",
   "HomeTrust.title": "把账本交给它之前",
@@ -175,7 +175,7 @@ export default {
     "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。每个家庭都需要自己的付费套餐。",
   "HomeFaq.trialQuestion": "有免费试用吗？",
   "HomeFaq.trialAnswer":
-    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。",
   "HomeFaq.phoneQuestion": "有手机应用吗？",
   "HomeFaq.phoneAnswer":
     "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
@@ -200,7 +200,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "“终身”是什么意思？",
   "PricingFaq.lifetimeAnswer":
-    "你只付一次钱，一个最多 {members} 人的家庭就能一直使用 Household 套餐，直到 Pursekin 云端停止运行。它不是指你的一生，也不是固定的年数。如果有一天云端关闭，我们会至少提前 90 天发邮件通知你，你可以导出数据，再导入到免费的自托管版本。",
+    "你只付一次钱，一个最多 {members} 人的家庭就能一直使用 Household 套餐，直到 Pursekin 云端停止运行。它不是指你的一生，也不是固定的年数。如果有一天云端关闭，你会至少提前 90 天收到邮件通知，并可以导出数据，再导入到免费的自托管版本。",
   "PricingFaq.switchQuestion": "我已经订阅了，可以改为一次性付款吗？",
   "PricingFaq.switchAnswer":
     "可以。由家庭的所有者在“账单”页一次性付款。之后订阅会在当前周期结束时自动终止，不再扣款。之前为订阅付的钱不会从价格中扣除。",
@@ -255,7 +255,7 @@ export default {
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
   "PricingFaq.trialAnswer":
-    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
+    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
   "PricingFaq.partnerQuestion": "邀请另一半要多付钱吗？",
   "PricingFaq.partnerAnswer":
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",
@@ -661,7 +661,7 @@ export default {
     "是的。Pursekin 会把它们换算成限额的币种。还没有汇率的币种会在页面上列出，而不是悄悄丢掉。",
   "FeaturePageBudgets.warningQuestion": "超出限额时，Pursekin 会发消息提醒我吗？",
   "FeaturePageBudgets.warningAnswer":
-    "不会。Pursekin 不会发送任何有关预算的消息。你可以在“预算”页面看到某个分类超出限额多少。",
+    "超出的那一刻不会。你可以开启每日消息，查看本月还剩多少可花，也可以在“预算”页面看到某个分类超出限额多少。",
   "FeaturePageBudgets.envelopesQuestion": "能用信封预算法吗？",
   "FeaturePageBudgets.envelopesAnswer":
     "可以。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。每个月你从待分配中把收入分配到各个分类，信封里剩下的钱会结转到下个月。你可以在信封之间挪用资金，超支的部分会从下个月的待分配中扣除。",

@@ -170,7 +170,7 @@ export default {
   "HomeCost.title": "Quanto custa",
   "HomeCost.lead": "A nuvem e o seu próprio servidor rodam o mesmo código.",
   "HomeCost.payment":
-    "Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Não há período de teste, então experimente a demo antes. Se não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
+    "Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Não há período de teste, então experimente a demo antes. Se não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo.",
   "HomeCost.guide": "Leia o guia para hospedar",
   "HomeCost.compare": "Compare com {name}",
   "HomeTrust.title": "Antes de confiar seu dinheiro a ele",
@@ -201,7 +201,7 @@ export default {
     "Não. Todo mundo da família vê todas as contas dela. Para o dinheiro só seu, crie outra família e alterne entre as duas com o mesmo login. Cada família precisa do próprio plano pago.",
   "HomeFaq.trialQuestion": "Tem teste grátis?",
   "HomeFaq.trialAnswer":
-    "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
+    "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo.",
   "HomeFaq.phoneQuestion": "Tem app para celular?",
   "HomeFaq.phoneAnswer":
     "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
@@ -230,7 +230,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "O que quer dizer “vitalício”?",
   "PricingFaq.lifetimeAnswer":
-    "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, avisamos por e-mail pelo menos 90 dias antes, e você pode exportar seus dados e importar na versão gratuita que você mesmo hospeda.",
+    "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, você recebe um e-mail pelo menos 90 dias antes e pode exportar seus dados e importar na versão gratuita que você mesmo hospeda.",
   "PricingFaq.switchQuestion": "Já tenho uma assinatura. Posso trocar pelo pagamento único?",
   "PricingFaq.switchAnswer":
     "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é cobrada de novo. O que você já pagou pela assinatura não é descontado do preço.",
@@ -291,7 +291,7 @@ export default {
   "PricingPromise.moveText": "Exporte os dados da família e importe no seu próprio servidor.",
   "PricingFaq.trialQuestion": "Tem teste grátis?",
   "PricingFaq.trialAnswer":
-    "Não. Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Se o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois desse primeiro pagamento e devolvemos tudo. Se preferir não pagar nada, hospede você mesmo de graça.",
+    "Não. Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Se o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo. Se preferir não pagar nada, hospede você mesmo de graça.",
   "PricingFaq.partnerQuestion": "Convidar meu parceiro ou parceira custa mais?",
   "PricingFaq.partnerAnswer":
     "Não. O preço é por família, não por pessoa. Até {members} pessoas dividem um plano, cada uma com sua conta de usuário.",
@@ -743,7 +743,7 @@ export default {
     "Sim. O Pursekin as converte para a moeda do limite. Se uma moeda ainda não tem cotação, a tela mostra qual é, em vez de deixá-la de fora sem avisar.",
   "FeaturePageBudgets.warningQuestion": "O Pursekin me avisa por mensagem quando passo do limite?",
   "FeaturePageBudgets.warningAnswer":
-    "Não. O Pursekin não envia nenhuma mensagem sobre orçamentos. A tela Orçamentos mostra quanto uma categoria passou do limite.",
+    "Não na hora em que você passa. Você pode ativar uma mensagem diária com o que ainda resta para gastar no mês, e a tela Orçamentos mostra quanto uma categoria passou do limite.",
   "FeaturePageBudgets.envelopesQuestion": "Posso fazer orçamento por envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
     "Sim. Nas configurações do grupo, em Orçamentos, um administrador ou o dono troca o método de orçamento para envelopes. Todo mês você atribui a receita às categorias a partir do pronto para atribuir, e o que sobra em um envelope passa para o mês seguinte. Você pode mover dinheiro entre envelopes, e um envelope com gasto a mais sai do pronto para atribuir do mês seguinte.",

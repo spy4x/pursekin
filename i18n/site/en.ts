@@ -162,7 +162,7 @@ export default {
   "HomeCost.title": "What it costs",
   "HomeCost.lead": "The cloud and your own server run the same code.",
   "HomeCost.payment":
-    "You choose a plan and pay after you create your account. There is no trial, so try the demo first. If it is not for you, email {email} within {days} days of your first payment for a full refund.",
+    "You choose a plan and pay after you create your account. There is no trial, so try the demo first. If it is not for you, email {email} within {days} days of buying a plan for a full refund.",
   "HomeCost.guide": "Read the self-hosting guide",
   "HomeCost.compare": "Compare with {name}",
   "HomeTrust.title": "Before you trust it with your money",
@@ -192,7 +192,7 @@ export default {
     "No. Everyone in a household sees all its accounts. For private money, create a separate household and switch between the two with the same login. Each household needs its own paid plan.",
   "HomeFaq.trialQuestion": "Is there a free trial?",
   "HomeFaq.trialAnswer":
-    "No, but you can try the demo without an account. If you pay and Pursekin is not right for you, email {email} within {days} days of your first payment for a full refund.",
+    "No, but you can try the demo without an account. If you pay and Pursekin is not right for you, email {email} within {days} days of buying a plan for a full refund.",
   "HomeFaq.phoneQuestion": "Is there a phone app?",
   "HomeFaq.phoneAnswer":
     "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
@@ -219,7 +219,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "What does “lifetime” mean?",
   "PricingFaq.lifetimeAnswer":
-    "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, I e-mail you at least 90 days before, and you can export your data and import it into the free self-hosted version.",
+    "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an e-mail at least 90 days before, and you can export your data and import it into the free self-hosted version.",
   "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
   "PricingFaq.switchAnswer":
     "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
@@ -279,7 +279,7 @@ export default {
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
   "PricingFaq.trialAnswer":
-    "No. You choose a plan and pay after you create your account. If Pursekin is not right for you, email {email} within {days} days of that first payment for a full refund. If you would rather not pay at all, self-host it for free.",
+    "No. You choose a plan and pay after you create your account. If Pursekin is not right for you, email {email} within {days} days of buying it for a full refund. If you would rather not pay at all, self-host it for free.",
   "PricingFaq.partnerQuestion": "Does inviting my partner cost more?",
   "PricingFaq.partnerAnswer":
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",
@@ -734,7 +734,7 @@ export default {
     "Yes. Pursekin converts them into the limit's currency. A currency with no exchange rate yet is named on the screen instead of being quietly dropped.",
   "FeaturePageBudgets.warningQuestion": "Will Pursekin message me when I go over a limit?",
   "FeaturePageBudgets.warningAnswer":
-    "No. Pursekin sends no message about a budget. The Budgets screen shows how far over the limit a category went.",
+    "Not at the moment you go over. You can switch on a daily message with what is left to spend this month, and the Budgets screen shows how far over the limit a category went.",
   "FeaturePageBudgets.envelopesQuestion": "Can I budget with envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
     "Yes. In the group's settings, under Budgets, an admin or the owner switches the budgeting method to envelopes. Each month you assign income to categories from Ready to assign, and what is left in an envelope carries over. You can move money between envelopes, and an overspent envelope comes out of next month's Ready to assign.",

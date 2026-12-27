@@ -172,7 +172,7 @@ export default {
   "HomeCost.title": "Ce que ça coûte",
   "HomeCost.lead": "Le cloud et votre propre serveur font tourner le même code.",
   "HomeCost.payment":
-    "Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Il n’y a pas d’essai : commencez par la démo. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
+    "Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Il n’y a pas d’essai : commencez par la démo. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant l’achat de votre forfait pour être remboursé en totalité.",
   "HomeCost.guide": "Lire le guide d’auto-hébergement",
   "HomeCost.compare": "Comparer avec {name}",
   "HomeTrust.title": "Avant de lui confier votre argent",
@@ -203,7 +203,7 @@ export default {
     "Non. Tout le foyer voit tous ses comptes. Pour votre argent personnel, créez un autre foyer et passez de l’un à l’autre avec le même identifiant. Chaque foyer a besoin de son propre forfait payant.",
   "HomeFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "HomeFaq.trialAnswer":
-    "Non, mais vous pouvez essayer la démo sans compte utilisateur. Si vous payez et que Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
+    "Non, mais vous pouvez essayer la démo sans compte utilisateur. Si vous payez et que Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant l’achat de votre forfait pour être remboursé en totalité.",
   "HomeFaq.phoneQuestion": "Y a-t-il une application pour téléphone ?",
   "HomeFaq.phoneAnswer":
     "Pas encore sur l’App Store ni sur Google Play. Vous pouvez installer Pursekin depuis le navigateur de votre téléphone, et il s’ouvre sans connexion.",
@@ -232,7 +232,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "Que veut dire « à vie » ?",
   "PricingFaq.lifetimeAnswer":
-    "Vous payez une seule fois, et un foyer de {members} personnes au maximum a le forfait Household tant que le cloud Pursekin existe. Il ne s’agit ni de votre vie, ni d’un nombre fixe d’années. Si le cloud ferme un jour, nous vous écrivons par e-mail au moins 90 jours avant, et vous pouvez exporter vos données et les importer dans la version gratuite que vous hébergez vous-même.",
+    "Vous payez une seule fois, et un foyer de {members} personnes au maximum a le forfait Household tant que le cloud Pursekin existe. Il ne s’agit ni de votre vie, ni d’un nombre fixe d’années. Si le cloud ferme un jour, vous recevez un e-mail au moins 90 jours avant, et vous pouvez exporter vos données et les importer dans la version gratuite que vous hébergez vous-même.",
   "PricingFaq.switchQuestion": "J’ai déjà un abonnement. Puis-je passer au paiement unique ?",
   "PricingFaq.switchAnswer":
     "Oui. Le propriétaire du foyer paie une seule fois dans l’onglet « Facturation ». L’abonnement s’arrête ensuite tout seul à la fin de la période en cours et n’est plus débité. Ce que vous avez déjà payé pour l’abonnement n’est pas déduit du prix.",
@@ -293,7 +293,7 @@ export default {
   "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "PricingFaq.trialAnswer":
-    "Non. Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant ce premier paiement pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
+    "Non. Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant l’achat de votre forfait pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
   "PricingFaq.partnerQuestion": "Inviter mon conjoint coûte-t-il plus cher ?",
   "PricingFaq.partnerAnswer":
     "Non. Le prix est par foyer, pas par personne. Jusqu’à {members} personnes partagent un forfait, chacune avec son compte utilisateur.",
@@ -759,7 +759,7 @@ export default {
     "Oui. Pursekin les convertit dans la devise du plafond. Une devise qui n’a pas encore de taux de change est nommée à l’écran, au lieu d’être écartée en silence.",
   "FeaturePageBudgets.warningQuestion": "Pursekin me prévient-il quand je dépasse un plafond ?",
   "FeaturePageBudgets.warningAnswer":
-    "Non. Pursekin n’envoie aucun message au sujet des budgets. L’écran Budgets montre de combien une catégorie a dépassé son plafond.",
+    "Pas au moment où vous le dépassez. Vous pouvez activer un message quotidien qui indique ce qu’il vous reste à dépenser ce mois-ci, et l’écran Budgets montre de combien une catégorie a dépassé son plafond.",
   "FeaturePageBudgets.envelopesQuestion":
     "Puis-je gérer mon budget avec la méthode des enveloppes ?",
   "FeaturePageBudgets.envelopesAnswer":

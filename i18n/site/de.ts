@@ -173,7 +173,7 @@ export default {
   "HomeCost.title": "Was es kostet",
   "HomeCost.lead": "In der Cloud und auf deinem eigenen Server läuft derselbe Code.",
   "HomeCost.payment":
-    "Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Es gibt keine Testphase, also probier zuerst die Demo aus. Passt es nicht, schreib innerhalb von {days} Tagen nach der ersten Zahlung an {email}, und du bekommst alles erstattet.",
+    "Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Es gibt keine Testphase, also probier zuerst die Demo aus. Passt es nicht, schreib innerhalb von {days} Tagen nach dem Kauf des Tarifs an {email}, und du bekommst alles erstattet.",
   "HomeCost.guide": "Anleitung zum Selbsthosten lesen",
   "HomeCost.compare": "Mit {name} vergleichen",
   "HomeTrust.title": "Bevor du ihm dein Geld anvertraust",
@@ -204,7 +204,7 @@ export default {
     "Nein. Alle im Haushalt sehen alle seine Konten. Für eigenes Geld legst du einen zweiten Haushalt an und wechselst mit demselben Login zwischen beiden. Jeder Haushalt braucht seinen eigenen bezahlten Tarif.",
   "HomeFaq.trialQuestion": "Gibt es eine kostenlose Testphase?",
   "HomeFaq.trialAnswer":
-    "Nein, aber du kannst die Demo ohne Benutzerkonto ausprobieren. Wenn du zahlst und Pursekin nicht zu dir passt, schreib innerhalb von {days} Tagen nach der ersten Zahlung an {email}, und du bekommst alles erstattet.",
+    "Nein, aber du kannst die Demo ohne Benutzerkonto ausprobieren. Wenn du zahlst und Pursekin nicht zu dir passt, schreib innerhalb von {days} Tagen nach dem Kauf des Tarifs an {email}, und du bekommst alles erstattet.",
   "HomeFaq.phoneQuestion": "Gibt es eine App fürs Handy?",
   "HomeFaq.phoneAnswer":
     "Noch nicht im App Store oder bei Google Play. Du kannst Pursekin aus dem Browser deines Handys installieren, und es öffnet sich auch ohne Verbindung.",
@@ -231,7 +231,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "Was heißt „Lifetime“?",
   "PricingFaq.lifetimeAnswer":
-    "Du zahlst einmal, und ein Haushalt mit bis zu {members} Personen hat den Tarif Household, solange die Pursekin-Cloud läuft. Gemeint ist weder deine Lebenszeit noch eine feste Zahl von Jahren. Sollte die Cloud je schließen, schreiben wir dir mindestens 90 Tage vorher eine E-Mail, und du kannst deine Daten exportieren und in die kostenlose, selbst gehostete Version importieren.",
+    "Du zahlst einmal, und ein Haushalt mit bis zu {members} Personen hat den Tarif Household, solange die Pursekin-Cloud läuft. Gemeint ist weder deine Lebenszeit noch eine feste Zahl von Jahren. Sollte die Cloud je schließen, bekommst du mindestens 90 Tage vorher eine E-Mail und kannst deine Daten exportieren und in die kostenlose, selbst gehostete Version importieren.",
   "PricingFaq.switchQuestion": "Ich habe schon ein Abo. Kann ich stattdessen einmalig zahlen?",
   "PricingFaq.switchAnswer":
     "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und wird nicht mehr abgebucht. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
@@ -292,7 +292,7 @@ export default {
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
   "PricingFaq.trialQuestion": "Gibt es eine kostenlose Testphase?",
   "PricingFaq.trialAnswer":
-    "Nein. Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Passt Pursekin nicht zu dir, schreib innerhalb von {days} Tagen nach dieser ersten Zahlung an {email}, und du bekommst alles erstattet. Wenn du gar nichts zahlen willst, hoste Pursekin kostenlos selbst.",
+    "Nein. Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Passt Pursekin nicht zu dir, schreib innerhalb von {days} Tagen nach dem Kauf des Tarifs an {email}, und du bekommst alles erstattet. Wenn du gar nichts zahlen willst, hoste Pursekin kostenlos selbst.",
   "PricingFaq.partnerQuestion": "Kostet es mehr, wenn ich meinen Partner einlade?",
   "PricingFaq.partnerAnswer":
     "Nein. Der Preis gilt pro Haushalt, nicht pro Person. Bis zu {members} Personen teilen sich einen Tarif, jede mit eigenem Benutzerkonto.",
@@ -747,7 +747,7 @@ export default {
   "FeaturePageBudgets.warningQuestion":
     "Benachrichtigt mich Pursekin, wenn ich ein Limit überschreite?",
   "FeaturePageBudgets.warningAnswer":
-    "Nein. Pursekin verschickt zu Budgets keine Benachrichtigungen. In der Ansicht Budgets siehst du, wie weit eine Kategorie über dem Limit liegt.",
+    "Nicht in dem Moment, in dem du es überschreitest. Du kannst aber eine tägliche Nachricht einschalten, die sagt, was dir diesen Monat noch bleibt. In der Ansicht Budgets siehst du, wie weit eine Kategorie über dem Limit liegt.",
   "FeaturePageBudgets.envelopesQuestion": "Kann ich mit der Umschlagmethode budgetieren?",
   "FeaturePageBudgets.envelopesAnswer":
     "Ja. In den Einstellungen der Gruppe stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode unter Budgets auf Umschläge um. Jeden Monat weist du das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, und was in einem Umschlag übrig bleibt, wird übertragen. Du kannst Geld zwischen Umschlägen verschieben, und ein überzogener Umschlag geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",

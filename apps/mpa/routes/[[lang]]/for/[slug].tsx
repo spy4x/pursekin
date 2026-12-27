@@ -206,29 +206,32 @@ function AudienceBody(
               }))}
             />
           </Section>
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <Button
-              href={signUp}
-              size="lg"
-              class="w-full sm:w-auto"
-              data-e2e="audience-sign-up-end"
-              data-umami-event="sign-up"
-              data-umami-event-from={`for-${page.slug}`}
-            >
-              {t.t(`PricingHousehold.action`)}
-            </Button>
-            <DemoButton
-              demo={demo}
-              from={`for-${page.slug}`}
-              e2e="audience-demo-end"
-              variant="outline"
-            />
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <Button
+                href={signUp}
+                size="lg"
+                class="w-full sm:w-auto"
+                data-e2e="audience-sign-up-end"
+                data-umami-event="sign-up"
+                data-umami-event-from={`for-${page.slug}`}
+              >
+                {t.t(`PricingHousehold.action`)}
+              </Button>
+              <DemoButton
+                demo={demo}
+                from={`for-${page.slug}`}
+                e2e="audience-demo-end"
+                variant="outline"
+              />
+            </div>
+            {page.once && (
+              <a href={href(`/pricing`)} class={`${LINK} self-start`} data-e2e="pay-once">
+                {t.t(`PricingHousehold.payOnce`)}{" "}
+                <IconArrowRight class="size-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
-          {page.once && (
-            <a href={href(`/pricing`)} class={`${LINK} self-start`} data-e2e="pay-once">
-              {t.t(`PricingHousehold.payOnce`)} <IconArrowRight class="size-4" aria-hidden="true" />
-            </a>
-          )}
         </div>
       </article>
       <NextSteps page={page} />
