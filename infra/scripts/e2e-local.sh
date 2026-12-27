@@ -372,7 +372,8 @@ wait_for worker "${PIDS[-1]}" 60 grep -q "Worker started" "$SCRATCH/worker.log"
 # ends, because a build that is killed leaves its working containers behind, which carry no name
 # of the run to find them by.
 build_image() { # <name> <arguments for `build`…>
-  local name=$1 options=(--label "$IMAGE_LABEL")
+  # On the host network Podman needs no pasta helper, which SELinux can keep alive after a build.
+  local name=$1 options=(--network=host --label "$IMAGE_LABEL")
   shift
   # Podman keeps every step of a build as an untagged image and starts the next build from those.
   # Switched off: nothing untagged stays behind, and no build depends on a step image that

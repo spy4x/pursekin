@@ -124,6 +124,86 @@ Deno.test(`infra/scripts/e2e-local.sh keeps both databases in bounded memory and
   }
 })
 
+for (const script of [`e2e/spa/run.sh`, `infra/scripts/e2e-local.sh`]) {
+  Deno.test(`${script} uses the host network only for both image builds to avoid orphaned pasta`, async () => {
+    const dir = await tempDir()
+    try {
+      // Run the launcher's SPA selection without starting the rest of the stack. Stop at
+      // the first non-container build or dev command, before nginx can touch system files.
+      const local = script === `infra/scripts/e2e-local.sh`
+      const launch = !local
+        ? `source <(sed -n '/^if .*SPA_SERVER.*container/,/^fi$/p' "$1")`
+        : `source <(sed -n '/^build_image()/,/^}/p; /^start_spa()/,/^}/p' "$1")
+           start_spa "$2"`
+      const shell = `
+        set -e
+        engine() {
+          if [ "$2" = --help ]; then echo "$HELP"; return; fi
+          printf '%s\\0' "$@" >&3
+          printf '\\x1e' >&3
+          [[ "$*" != *" --file $FAIL "* ]]
+        }
+        exec 3>"$SCRATCH/calls"
+        setsid() { shift; "$@"; }
+        timeout() { shift; "$@"; }
+        answers() { :; }
+        log() { :; }
+        deno() { exit 42; }
+        sh() { exit 42; }
+        ${launch}
+      `
+      for (
+        const [mode, help, fail] of [
+          [`container`, `--layers`, ``],
+          [`container`, ``, ``],
+          [`container`, ``, `Dockerfile.base`],
+          [`container`, ``, `apps/spa/dockerfile.prod`],
+          [`nginx`, ``, ``],
+          ...local ? [[`dev`, ``, ``]] : [],
+        ]
+      ) {
+        const { code } = await new Deno.Command(`bash`, {
+          args: [`-c`, shell, `bash`, script, mode === `dev` ? mode : `built`],
+          cwd: ROOT,
+          clearEnv: true,
+          env: {
+            CONTAINER: `engine`,
+            SCRATCH: dir,
+            IMAGE_LABEL: `run=test`,
+            SPA_SERVER: local ? `` : mode,
+            BUILT_SERVER: mode,
+            HELP: help,
+            FAIL: fail,
+          },
+        }).output()
+        const calls = parseCalls(await Deno.readTextFile(`${dir}/calls`))
+        if (mode !== `container`) {
+          expect({ code, calls }).toEqual({ code: 42, calls: [] })
+          continue
+        }
+        expect(code).toBe(fail ? 1 : 0)
+        if (!fail) {
+          const run = calls.pop()!
+          expect(run[0]).toBe(`run`)
+          expect(run).not.toContain(`--network=host`)
+        }
+        const files = [`Dockerfile.base`, `apps/spa/dockerfile.prod`]
+        expect(calls.map((args) => args[args.indexOf(`--file`) + 1])).toEqual(
+          fail === files[0] ? [fail] : files,
+        )
+        for (const args of calls) {
+          expect(args[0]).toBe(`build`)
+          expect(args).toContain(`--network=host`)
+          expect(args.includes(`--layers=false`)).toBe(Boolean(help))
+          if (local) expect(args[args.indexOf(`--label`) + 1]).toBe(`run=test`)
+        }
+      }
+    } finally {
+      await Deno.remove(dir, { recursive: true })
+    }
+  })
+}
+
 Deno.test(`run-throwaway.sh keeps both databases in bounded memory`, async () => {
   const dir = await tempDir()
   try {
