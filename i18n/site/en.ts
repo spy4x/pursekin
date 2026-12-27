@@ -105,6 +105,9 @@ export default {
   "NewsletterOff.lead":
     "To hear when {site} changes, watch its releases on GitHub. Or see what it does today.",
   "NewsletterOff.releases": "Releases on GitHub",
+  "CtaBand.title": "See it working in a minute",
+  "CtaBand.lead": "Open the demo without signing up: your guest account starts with sample data.",
+  "CtaBand.signUp": "Create an account",
   "SiteNav.logIn": "Log in",
   "Home.title": "Pursekin: multi-currency budget app for households",
   "Home.description":

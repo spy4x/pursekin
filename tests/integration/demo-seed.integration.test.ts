@@ -1214,6 +1214,11 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     `
     // A website reader who left: the seed writes no unsubscribes, so this is the kept row.
     await websiteReader(sql, `left@seed.test`, { leaves: true })
+    // An address the mail server refused for an issue: the seed writes none.
+    await sql`
+      INSERT INTO subscriber_send_failures (list_id, issue, mark, kind)
+      SELECT list_id, issue, 'refused-mark', 'permanent' FROM subscriber_sends LIMIT 1
+    `
     // A visitor's sample groups, whose files' objects the wipe queues for deletion.
     await signUpVisitor(sql, "wiped@example.net")
     await drainJobs(sql)
@@ -1385,6 +1390,10 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
       INSERT INTO subscriber_sends (list_id, issue, subject, started_at)
       VALUES (${list}, 'welcome-post', 'Welcome', now())
     `
+    await sql`
+      INSERT INTO subscriber_send_failures (list_id, issue, mark, kind)
+      VALUES (${list}, 'welcome-post', 'refused-mark', 'permanent')
+    `
 
     // Two nights: the second day's fake people are others, so yesterday's must go.
     await resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY)
@@ -1401,6 +1410,8 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
     expect(emails.filter(isExampleAddress).length).toBe(FAKE_COUNTS.subscribers)
     const marks = await sql<{ mark: string }[]>`SELECT mark FROM subscriber_unsubscribes`
     expect(marks.map((row) => row.mark)).toEqual([left])
+    const refusals = await sql`SELECT mark FROM subscriber_send_failures WHERE list_id = ${list}`
+    expect(refusals).toEqual([{ mark: `refused-mark` }])
     const sends = await sql<{ issue: string }[]>`SELECT issue FROM subscriber_sends ORDER BY issue`
     expect(sends.map((row) => row.issue)).toEqual(
       [`welcome-post`, ...SENT_ISSUES.map((sent) => sent.issue)].sort(),

@@ -114,6 +114,10 @@ export default {
   "NewsletterOff.lead":
     "{site}の変更を知りたい場合は、GitHubでリリースをウォッチしてください。今できることを見ることもできます。",
   "NewsletterOff.releases": "GitHubのリリース",
+  "CtaBand.title": "1分で動くところを見てみましょう",
+  "CtaBand.lead":
+    "登録なしでデモを開けます。ゲストアカウントには最初からサンプルデータが入っています。",
+  "CtaBand.signUp": "アカウントを作成",
   "SiteNav.logIn": "ログイン",
   "Home.title": "Pursekin：複数通貨で使える世帯の家計簿",
   "Home.description":

@@ -113,6 +113,10 @@ export default {
   "NewsletterOff.lead":
     "Pour savoir quand {site} évolue, suivez ses versions sur GitHub. Ou découvrez ce qu’il fait aujourd’hui.",
   "NewsletterOff.releases": "Versions sur GitHub",
+  "CtaBand.title": "Voyez-le fonctionner en une minute",
+  "CtaBand.lead":
+    "Ouvrez la démo sans inscription : votre compte invité démarre avec des données d’exemple.",
+  "CtaBand.signUp": "Créer un compte",
   "SiteNav.logIn": "Se connecter",
   "Home.title": "Pursekin : budget multidevise pour toute la famille",
   "Home.description":
