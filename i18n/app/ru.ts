@@ -3611,6 +3611,7 @@ export default {
   "Envelopes.moveOn": "Переложить<hidden> деньги в «{name}»</hidden>",
   "MoveDialog.from": "Откуда",
   "MoveDialog.to": "Куда",
+  "MoveDialog.ownHint": "Эти суммы не включают подкатегории: у них свои конверты.",
   "MoveDialog.choose": "Выберите конверт",
   "MoveDialog.amount": "Сумма",
   "MoveDialog.fromRequired": "Выберите, откуда взять деньги.",

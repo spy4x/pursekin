@@ -3489,6 +3489,8 @@ export default {
   "Envelopes.moveOn": "Mover<hidden> dinero a {name}</hidden>",
   "MoveDialog.from": "Desde",
   "MoveDialog.to": "Hacia",
+  "MoveDialog.ownHint":
+    "Estos importes no incluyen las subcategorías, que tienen sus propios sobres.",
   "MoveDialog.choose": "Elige un sobre",
   "MoveDialog.amount": "Importe",
   "MoveDialog.fromRequired": "Elige de dónde sale el dinero.",

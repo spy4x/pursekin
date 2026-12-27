@@ -2833,6 +2833,7 @@ export default {
   "Envelopes.moveOn": "挪用<hidden>资金到{name}</hidden>",
   "MoveDialog.from": "从",
   "MoveDialog.to": "到",
+  "MoveDialog.ownHint": "这里的金额不含子分类，子分类有各自的信封。",
   "MoveDialog.choose": "选择一个信封",
   "MoveDialog.amount": "金额",
   "MoveDialog.fromRequired": "请选择资金从哪里来。",

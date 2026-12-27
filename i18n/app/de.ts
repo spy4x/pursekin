@@ -3382,6 +3382,8 @@ export default {
   "Envelopes.moveOn": "Verschieben<hidden>: Geld nach {name}</hidden>",
   "MoveDialog.from": "Von",
   "MoveDialog.to": "Nach",
+  "MoveDialog.ownHint":
+    "Diese Beträge zählen Unterkategorien nicht mit. Sie haben eigene Umschläge.",
   "MoveDialog.choose": "Umschlag wählen",
   "MoveDialog.amount": "Betrag",
   "MoveDialog.fromRequired": "Wähl aus, woher das Geld kommt.",

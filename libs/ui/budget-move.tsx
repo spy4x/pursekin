@@ -87,6 +87,8 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
   const archived = budgets.archivedEnvelopes ?? []
   // Each envelope's own balance: a parent's money is its own, never its subcategories' too.
   const own = ownFigures(budgets, "available")
+  // The page's rows show a parent with its subcategories, so the dialog says that it does not.
+  const nested = [...budgets.rows, ...archived].some((one) => one.parentId !== null)
   const byId = new Map(props.categories.map((category) => [category.id, category]))
   const nameOf = (categoryId: string) => byId.get(categoryId)?.name ?? ``
   const place = (listed: readonly { categoryId: string }[]) =>
@@ -127,6 +129,7 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
     <Field
       id={id}
       label={t.t(id === `move-from` ? `MoveDialog.from` : `MoveDialog.to`)}
+      hint={id === `move-from` && nested ? t.t(`MoveDialog.ownHint`) : undefined}
       error={messageText(t, error)}
       required
     >

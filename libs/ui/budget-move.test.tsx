@@ -325,6 +325,18 @@ describe("Move money on the budgets page", () => {
     expect(rowMoveButtons()).toEqual(["Move money to Food"])
   })
 
+  it("says its amounts leave out subcategories, only where there are any", async () => {
+    const hint = "These amounts leave out subcategories, which have their own envelopes."
+    await mount({ moveForm: moveForm() })
+    const from = document.querySelector("#move-from")!
+    const described = from.getAttribute("aria-describedby")!.split(" ")
+    expect(described.map((id) => text(`#${id}`))).toContain(hint)
+
+    const rows = [row("food", envelope(0, 0, 0)), row("rent", envelope(0, 0, 0))]
+    await mount({ budgets: month({ rows }), moveForm: moveForm() })
+    expect(document.body.textContent).not.toContain(hint)
+  })
+
   it("says what each field lacks, that a move is final, and why a move failed", async () => {
     await mount({
       moveForm: moveForm({
