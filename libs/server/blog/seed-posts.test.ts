@@ -88,14 +88,14 @@ function postWith(body: string, intro?: string): SeedPost {
   return parseSeedPost(name, text.replace(`The body.\n`, body))
 }
 
+/** Every post file of Pursekin's, sorted; a new post adds its own line. */
+const PURSEKIN_POSTS: string[] = []
+
 describe(`Seed's post files`, () => {
-  it(`holds only posts that name Pursekin, so a Seed sync brought none of Seed's`, async () => {
+  it(`holds only the posts listed as Pursekin's, so a Seed sync brought none of Seed's`, async () => {
     // `.seed/skip` keeps Seed's posts out; one that slipped in would go live on Pursekin's blog.
     const posts = await readSeedPosts(denoFileSystem)
-    expect(
-      posts.filter((post) => !post.fields.bodyMd.includes(`Pursekin`)).map((post) => post.file),
-    )
-      .toEqual([])
+    expect(posts.map((post) => post.file).sort()).toEqual(PURSEKIN_POSTS)
   })
 
   it(`load with BLOG_POST_FILES or DEMO_MODE set to exactly "true", and otherwise not`, () => {

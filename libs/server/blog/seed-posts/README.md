@@ -5,8 +5,9 @@ loads the files at every start when `BLOG_POST_FILES=true`, which only pursekin.
 sets, so nobody who hosts Pursekin themselves gets these posts. The demo (`DEMO_MODE=true`) and
 `deno task db:seed` load them too (`libs/server/blog/seed-posts.ts`).
 
-`.seed/skip` keeps Seed's own posts, covers and cards out of a sync, and `seed-posts.test.ts` fails
-if one of its posts comes in. The Lighthouse run measures fixture posts of its own
+`.seed/skip` keeps Seed's own posts, covers and cards out of a sync. `seed-posts.test.ts` lists
+Pursekin's post files (`PURSEKIN_POSTS`) and fails on any other, so a new post adds its name there.
+The Lighthouse run measures fixture posts of its own
 (`apps/mpa/lighthouse/posts/`); their cover is `covers/admin-panel-for-every-feature.svg`, and the
 one-pixel WebP beside it serves the covers route's test.
 
