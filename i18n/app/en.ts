@@ -3195,6 +3195,7 @@ export default {
   "Envelopes.moveOn": "Move<hidden> money to {name}</hidden>",
   "MoveDialog.from": "From",
   "MoveDialog.to": "To",
+  "MoveDialog.ownHint": "These amounts leave out subcategories, which have their own envelopes.",
   "MoveDialog.choose": "Choose an envelope",
   "MoveDialog.amount": "Amount",
   "MoveDialog.fromRequired": "Choose where the money comes from.",

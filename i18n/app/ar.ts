@@ -3736,6 +3736,7 @@ export default {
   "Envelopes.moveOn": "نقل<hidden> المال إلى {name}</hidden>",
   "MoveDialog.from": "من",
   "MoveDialog.to": "إلى",
+  "MoveDialog.ownHint": "هذه المبالغ لا تشمل الفئات الفرعية، فلها ظروفها الخاصة.",
   "MoveDialog.choose": "اختر ظرفًا",
   "MoveDialog.amount": "المبلغ",
   "MoveDialog.fromRequired": "اختر من أين يأتي المال.",

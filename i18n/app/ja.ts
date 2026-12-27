@@ -3087,6 +3087,8 @@ export default {
   "Envelopes.moveOn": "<hidden>{name}に</hidden>お金を移す",
   "MoveDialog.from": "移動元",
   "MoveDialog.to": "移動先",
+  "MoveDialog.ownHint":
+    "ここの金額にサブカテゴリの分は含まれません。サブカテゴリにはそれぞれの袋があります。",
   "MoveDialog.choose": "袋を選んでください",
   "MoveDialog.amount": "金額",
   "MoveDialog.fromRequired": "お金をどこから移すか選んでください。",
