@@ -12,6 +12,9 @@ import { isoDateInTz, zonedDateTime } from "@spy4x/time/tz"
 import recordedEcbRates from "../../../libs/server/money/fixtures/frankfurter-saturday-ecb.json" with {
   type: "json",
 }
+import recordedBlendRates from "../../../libs/server/money/fixtures/frankfurter-saturday-blend.json" with {
+  type: "json",
+}
 import {
   DEVICES,
   FIRST_GROUP_NAMES,
@@ -1402,9 +1405,9 @@ const BUDGET_SEED_OFFSET = 555
  * {@link ENTRY_MONTH}s, so by {@link ENTRY_PLANS} Food spends at most 2 x 6 x 95.00 = 1,140.00
  * euros of groceries, 2 x 3 x 32.00 = 192.00 dollars of eating out (or one {@link DEMO_OVER}
  * coffee instead) and 2 x 3 x 300,000 dong of groceries. The dollars are at most 192 euros while
- * a euro buys a dollar or more (the demo's rate is 1.1172), and the dong, which the ECB does not
- * quote, at most 72 euros at 25,000 dong a euro: at most 1,404 euros, 70 % of this limit, so Food
- * stays green.
+ * a euro buys a dollar or more (the demo's rate is 1.1172), and the dong at most 72 euros while a
+ * euro buys 25,000 or more (the demo's rate is 28,831): at most 1,404 euros, 70 % of this limit,
+ * so Food stays green.
  */
 export const FOOD_LIMIT = 2_000_00
 
@@ -1649,11 +1652,11 @@ function withRecurring(tools: Tools, group: FakeGroup): FakeGroup {
 export const FAKE_RATE_DAYS = 25
 
 /**
- * The demo's exchange rates: the ECB's recorded rates of one day (the fixture the rate tests use),
- * on each of the {@link FAKE_RATE_DAYS} working days before `now`, so a demo household converts
- * without the network. They are labelled {@link RATE_SOURCES}`.demo`, never as the ECB's: the
- * daily job's real rates then never collide with them, and a lookup takes the ECB's on a day both
- * have.
+ * The demo's exchange rates: the recorded rates of one day, the ECB's and, for the currencies it
+ * lacks (the dong), the blend's (the fixtures the rate tests use), on each of the
+ * {@link FAKE_RATE_DAYS} working days before `now`, so a demo household converts without the
+ * network. They are labelled {@link RATE_SOURCES}`.demo`, never as a real source's: the daily job's
+ * real rates then never collide with them, and a lookup takes a real one on a day both have.
  */
 export function fakeRates(now: Date): ExchangeRate[] {
   const days: string[] = []
@@ -1663,8 +1666,13 @@ export function fakeRates(now: Date): ExchangeRate[] {
     const weekday = day.getUTCDay()
     if (weekday !== 0 && weekday !== 6) days.push(day.toISOString().slice(0, 10))
   }
+  const fromEcb = new Set(recordedEcbRates.map((rate) => rate.quote))
+  const recorded = [
+    ...recordedEcbRates,
+    ...recordedBlendRates.filter((rate) => !fromEcb.has(rate.quote)),
+  ]
   return days.flatMap((date) =>
-    recordedEcbRates.map((rate) => ({
+    recorded.map((rate) => ({
       base: rate.base,
       quote: rate.quote,
       rate: String(rate.rate),
