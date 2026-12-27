@@ -54,7 +54,8 @@ export default {
   "SubscribeForm.email": "邮箱",
   "SubscribeForm.sending": "正在发送…",
   "SubscribeForm.submit": "上线时通知我",
-  "SubscribeForm.botCheckHandoff": "还差一步：下方的验证通过后，请再次点击“上线时通知我”。",
+  "SubscribeForm.botCheckHandoff":
+    "还差一步：下方的验证通过后，本页会自动提交订阅。如果没有反应，请点击“上线时通知我”。",
   "SubscribeForm.botCheckRefused": "请先完成人机验证，然后重试。",
   "SubscribeForm.botCheckNoScript": "人机验证需要 JavaScript。请在浏览器中启用它后再订阅。",
   "SubscriptionConfirm.askAgain": "重新获取链接",
@@ -90,6 +91,7 @@ export default {
   "NewsletterPage.promiseUnsubscribe": "每封邮件都附有链接，一键即可退订。",
   "NewsletterPage.promisePrivate": "你的邮箱只用于这份邮件简报，不做他用。",
   "NewsletterOff.title": "{site} 邮件简报",
+  "NewsletterOff.signupUnavailable": "暂时无法订阅。请一分钟后重试。",
   "NewsletterOff.noticeTitle": "邮件简报已关闭",
   "NewsletterOff.notice":
     "本站目前不接受订阅，也不发送邮件简报。重新开启后，确认链接和退订链接会恢复可用。",
@@ -125,6 +127,9 @@ export default {
   "HomeFaq.eyebrow": "常见问题",
   "HomeFaq.title": "开始之前",
   "Pricing.crumb": "价格",
+  "PricingFaq.referralQuestion": "邀请好友有什么奖励吗？",
+  "PricingFaq.referralAnswer":
+    "有，适用于应用内的付费套餐：分享你的推荐链接，好友的群组付款后，双方群组都能免费获得一个月。Seed 本身仍然免费。",
   "PricingHero.eyebrow": "价格",
   "PricingFaq.title": "关于价格",
   "Pricing.title": "Pursekin 价格：云端每月 {monthly}，自托管免费",
@@ -190,6 +195,8 @@ export default {
   "FeatureSignIn.fact1": "密码通过 Web Crypto 用 PBKDF2-SHA-256 哈希，默认 600,000 轮",
   "FeatureSignIn.fact2": "签名的会话 Cookie，每次登录事件都有审计记录",
   "FeatureSignIn.fact3": "个人 API 令牌，只以带密钥的哈希形式存储",
+  "FeatureSignIn.mcp":
+    "MCP 端点 <code>/api/v1/mcp</code>：用户可以批准 Claude 或 Gemini 访问一个群组，并随时撤销。<guide>查看设置方法</guide>",
   "FeatureSignIn.code": "阅读登录代码",
   "FeatureTeams.nav": "家庭和角色",
   "FeatureTeams.title": "一个家庭，每人一个账号",
@@ -199,6 +206,7 @@ export default {
   "FeatureTeams.fact2": "每个人只能看到自己所属的家庭",
   "FeatureTeams.fact3": "邀请、角色变更和所有权转让，各有自己的测试",
   "FeatureTeams.code": "阅读群组领域代码",
+  "FeatureBilling.referral": "推荐奖励：分享你的链接，好友付款后，双方群组都能免费获得一个月",
   "FeatureExport.nav": "导出",
   "FeatureExport.title": "你的数据，随你带走",
   "FeatureExport.lead":
@@ -223,6 +231,7 @@ export default {
   "FeatureLanguages.fact2": "数字和日期使用浏览器自带的 Intl",
   "FeatureLanguages.fact3": "阿拉伯语页面从右向左阅读",
   "FeatureLanguages.code": "阅读翻译指南",
+  "FeatureAdmin.fact4": "应用内反馈：用户按 F 发送，你在管理后台用邮件回复",
   "FeatureLiveSync.nav": "实时同步",
   "FeatureLiveSync.title": "每台设备实时同步，离线也能用",
   "FeatureLiveSync.lead":
@@ -292,6 +301,8 @@ export default {
     "按 T 再按 Enter 即可添加一笔交易。随后按 Ctrl+K，无论输入拼错的词、西里尔字母的词，还是用错键盘布局打出的词，都能找到同一笔酒店付款，再按 Enter 打开。",
   "Loops.shortcutsCaption":
     "按 T 添加交易，按 Ctrl+K（Mac 上为 ⌘K）查找交易。搜索能容忍拼写错误、西里尔字母和用错的键盘布局。",
+  "AdminTour.feedback": "反馈",
+  "AdminTour.feedbackText": "用户从应用发来的反馈，附带页面和评分，可用邮件回复。",
   "Blog.title": "博客",
   "Blog.intro": "我们在做什么，以及一路上学到了什么。",
   "Blog.rssLabel": "订阅博客的 RSS",
@@ -315,6 +326,9 @@ export default {
     "有新文章发布或新功能上线时，给你发一封简短的邮件。通过邮件确认一次即可订阅，一键退订。",
   "Blog.readNext": "接着读",
   "Blog.morePosts": "更多文章",
+  "Blog.comments": "评论",
+  "Blog.commentByNobody": "一位读者",
+  "Blog.writeComment": "写评论",
   "Blog.breadcrumb": "面包屑导航",
   "PostFigure.noScript": "显示的是文章中的数字。开启 JavaScript 即可试试你自己的数字。",
   "PostFigure.rssLink": "在网站上试一试：{link}",

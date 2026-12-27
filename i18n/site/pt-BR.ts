@@ -63,7 +63,7 @@ export default {
   "SubscribeForm.sending": "Enviando…",
   "SubscribeForm.submit": "Me avise",
   "SubscribeForm.botCheckHandoff":
-    "Só mais um passo: quando a verificação abaixo for concluída, pressione “Me avise” de novo.",
+    "Só mais um passo: quando a verificação abaixo for concluída, esta página enviará sua inscrição automaticamente. Se nada acontecer, pressione “Me avise”.",
   "SubscribeForm.botCheckRefused": "Confirme que você é uma pessoa e tente de novo.",
   "SubscribeForm.botCheckNoScript":
     "A verificação anti-robô precisa de JavaScript. Ative-o no navegador para se inscrever.",
@@ -105,6 +105,8 @@ export default {
     "Todo e-mail tem um link que cancela a inscrição com um clique.",
   "NewsletterPage.promisePrivate": "Seu e-mail serve só para esta newsletter e mais nada.",
   "NewsletterOff.title": "A newsletter de {site}",
+  "NewsletterOff.signupUnavailable":
+    "A inscrição está temporariamente indisponível. Tente novamente em um minuto.",
   "NewsletterOff.noticeTitle": "A newsletter está pausada",
   "NewsletterOff.notice":
     "No momento, este site não está aceitando inscrições nem enviando a newsletter. Os links de confirmação e de cancelamento voltam a funcionar quando ela for reativada.",
@@ -143,6 +145,9 @@ export default {
   "HomeFaq.eyebrow": "Perguntas",
   "HomeFaq.title": "Antes de começar",
   "Pricing.crumb": "Preços",
+  "PricingFaq.referralQuestion": "Ganho algo por convidar um amigo?",
+  "PricingFaq.referralAnswer":
+    "Sim, em um plano pago no app: compartilhe seu link de indicação e os dois grupos ganham um mês grátis quando o grupo do seu amigo pagar. O Seed em si continua gratuito.",
   "PricingHero.eyebrow": "Preços",
   "PricingFaq.title": "Sobre o preço",
   "Pricing.title": "Preços do Pursekin: nuvem por {monthly} ao mês, auto-hospedado grátis",
@@ -220,6 +225,8 @@ export default {
   "FeatureSignIn.fact2":
     "Cookies de sessão assinados e um histórico de auditoria de cada evento de login",
   "FeatureSignIn.fact3": "Tokens de API pessoais, guardados só como hashes com chave",
+  "FeatureSignIn.mcp":
+    "Um endpoint MCP, <code>/api/v1/mcp</code>: a pessoa aprova o Claude ou o Gemini para um grupo e pode revogar o acesso quando quiser. <guide>Como configurar</guide>",
   "FeatureSignIn.code": "Ler o código de login",
   "FeatureTeams.nav": "Famílias e funções",
   "FeatureTeams.title": "Uma família, cada pessoa com seu próprio login",
@@ -230,6 +237,8 @@ export default {
   "FeatureTeams.fact3":
     "Convites, troca de funções e transferência de dono, cada um com seus próprios testes",
   "FeatureTeams.code": "Ler o domínio de grupos",
+  "FeatureBilling.referral":
+    "Uma recompensa por indicação: compartilhe seu link e os dois grupos ganham um mês grátis quando o amigo pagar",
   "FeatureExport.nav": "Exportação",
   "FeatureExport.title": "Seus dados vão com você",
   "FeatureExport.lead":
@@ -259,6 +268,8 @@ export default {
   "FeatureLanguages.fact2": "Números e datas pelo Intl do próprio navegador",
   "FeatureLanguages.fact3": "As páginas em árabe são lidas da direita para a esquerda",
   "FeatureLanguages.code": "Ler o guia de tradução",
+  "FeatureAdmin.fact4":
+    "Feedback no app: as pessoas apertam F e você responde por e-mail direto do painel",
   "FeatureLiveSync.nav": "Sincronização ao vivo",
   "FeatureLiveSync.title": "Ao vivo em todos os dispositivos, até offline",
   "FeatureLiveSync.lead":
@@ -338,6 +349,9 @@ export default {
     "T e Enter adicionam um lançamento. Depois, Ctrl+K encontra um pagamento de hotel a partir de uma palavra com erro de digitação, outra em cirílico e outra digitada no layout de teclado errado, e Enter o abre.",
   "Loops.shortcutsCaption":
     "Pressione T para adicionar um lançamento e Ctrl+K (⌘K no Mac) para encontrar um. A busca perdoa erros de digitação, cirílico e o layout de teclado errado.",
+  "AdminTour.feedback": "Feedback",
+  "AdminTour.feedbackText":
+    "O que as pessoas mandam pelo app, com a página e a nota. Dá para responder por e-mail.",
   "Blog.title": "Blog",
   "Blog.intro": "O que estamos construindo e o que aprendemos no caminho.",
   "Blog.rssLabel": "Assinar o feed RSS do blog",
@@ -365,6 +379,9 @@ export default {
     "Um e-mail curto quando sai um post novo ou alguma coisa é lançada. Você confirma uma vez por e-mail e sai com um clique.",
   "Blog.readNext": "Leia também",
   "Blog.morePosts": "Mais posts",
+  "Blog.comments": "Comentários",
+  "Blog.commentByNobody": "Um leitor",
+  "Blog.writeComment": "Escrever um comentário",
   "Blog.breadcrumb": "Trilha de navegação",
   "PostFigure.noScript": "Mostrado com os números do post. Ative o JavaScript para testar os seus.",
   "PostFigure.rssLink": "Teste no site: {link}",

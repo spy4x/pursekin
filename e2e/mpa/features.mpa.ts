@@ -52,18 +52,25 @@ test.describe(`without JavaScript`, () => {
     }
   })
 
-  test(`every code link points at a file or folder that exists in the repository`, async ({ page }) => {
+  test(`every code link opens a site docs page or a repository file or folder that exists`, async ({ page }) => {
     await page.goto(`/features`)
     const hrefs = await page.locator(`[data-e2e=feature-code-link]`)
       .evaluateAll((links) => links.map((link) => link.getAttribute(`href`)!))
     expect(hrefs.length).toBe(SECTIONS.length - 1)
     for (const href of hrefs) {
+      const doc = href.match(/^\/docs\/([a-z0-9-]+)$/)
+      if (doc) {
+        expect(Deno.statSync(new URL(`docs/${doc[1]}.md`, ROOT)).isFile, href).toBe(true)
+        expect((await page.request.get(href)).status(), href).toBe(200)
+        continue
+      }
       const match = href.match(new RegExp(`^${REPOSITORY}/(tree|blob)/main/(.+)$`))
       expect(match, href).not.toBeNull()
       const info = Deno.statSync(new URL(match![2], ROOT))
       expect(info.isDirectory, href).toBe(match![1] === `tree`)
     }
-    expect(hrefs.every((href) => href.startsWith(REPOSITORY))).toBe(true)
+    expect(hrefs).toContain(`/docs/billing`)
+    expect(hrefs).toContain(`/docs/offline`)
   })
 
   test(`a linked block's other links sit above its stretched heading link`, async ({ page }) => {

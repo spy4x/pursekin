@@ -11,13 +11,13 @@ import {
   ownFigures,
 } from "@domain/budgets"
 import { readPlanRefusal } from "@domain/billing"
-import type { BudgetFormView as BudgetForm } from "@ui/budgets-screen.tsx"
+import type { BudgetFormView as BudgetForm } from "@ui/budgets/budgets-screen.tsx"
 import type {
   AssignFormView as AssignForm,
   AssignSameFailureView as AssignSameFailure,
-} from "@ui/budget-envelopes.tsx"
-import type { MoveChange, MoveFormView as MoveForm } from "@ui/budget-move.tsx"
-import type { Message } from "@ui/message.ts"
+} from "@ui/budgets/budget-envelopes.tsx"
+import type { MoveChange, MoveFormView as MoveForm } from "@ui/budgets/budget-move.tsx"
+import type { Message } from "@ui/shell/message.ts"
 import { callCommand, callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
 import { READ_KEYS } from "./read-keys.ts"
 

@@ -1,7 +1,7 @@
 import { useEffect } from "preact/hooks"
 import { useLocation } from "wouter-preact"
-import { canMutateNotes } from "@domain/groups"
-import { PositionsSection } from "@ui/positions-section.tsx"
+import { canWrite } from "@domain/groups"
+import { PositionsSection } from "@ui/positions/positions-section.tsx"
 import { groupsStore } from "../state/groups.ts"
 import { POSITION_MESSAGES, positionRefusal, positionsStore } from "../state/positions.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -32,7 +32,7 @@ export function PositionsView({ accountId }: { accountId: string }) {
       listError={shown && store.error.value
         ? positionRefusal(store.error.value, POSITION_MESSAGES.load).form
         : null}
-      canWrite={membership ? canMutateNotes(membership.role) : false}
+      canWrite={membership ? canWrite(membership.role) : false}
       navigate={navigate}
     />
   )

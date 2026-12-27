@@ -6,7 +6,7 @@
  */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/progressive.tsx"
+import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
 import type { ReviewPorts } from "./review-changes.ts"
 import { reviewEntries, reviewUnsent } from "./review-entries.ts"
 

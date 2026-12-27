@@ -9,6 +9,7 @@ import { attachmentOperationsOnBuses } from "./attachments/attachments.ts"
 import { budgetOperationsOnBuses } from "./budgets/operations.ts"
 import { categoryOperationsOnBuses } from "./categories/operations.ts"
 import { goalOperationsOnBuses } from "./goals/operations.ts"
+import { feedbackOperationsOnBuses } from "./feedback/operations.ts"
 import { groupOperationsOnBuses } from "./groups/operations.ts"
 import { householdOperationsOnBuses } from "./household/operations.ts"
 import { insightsOperationsOnBuses } from "./insights/operations.ts"
@@ -112,6 +113,7 @@ const OPERATIONS: ReadonlyArray<[string, unknown, `command` | `query`, string]> 
   ],
   [`weekly-digest.get`, undefined, `query`, `WeeklyDigestGetQuery`],
   [`weekly-digest.save`, { on: false }, `command`, `WeeklyDigestSaveCommand`],
+  [`feedback.send`, { message: `Hi`, page: `/notes` }, `command`, `FeedbackSendCommand`],
   [`push.register`, { deviceId: `device-1`, subscription }, `command`, `PushRegisterCommand`],
   [`push.remove`, { deviceId: `device-1` }, `command`, `PushRemoveCommand`],
   [`push.list`, undefined, `query`, `PushListQuery`],
@@ -280,6 +282,7 @@ function build() {
     ...onboardingOperationsOnBuses(buses),
     ...preferencesOperationsOnBuses(buses),
     ...weeklyDigestOperationsOnBuses(buses),
+    ...feedbackOperationsOnBuses(buses),
     ...pushOperationsOnBuses(buses),
     ...tagOperationsOnBuses(buses),
     ...createNotesOperations(NOTES_ON, {

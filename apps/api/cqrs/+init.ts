@@ -40,6 +40,7 @@ import { createIdempotencyMiddleware, PostgresIdempotencyStore } from "@spy4x/se
 import { entitlementGate } from "@api/cqrs/entitlements.ts"
 import { useCommandMiddleware } from "@api/cqrs/command-middleware.ts"
 import {
+  FeedbackSendCommand,
   OnboardingMarkCommand,
   PreferencesDeviceCommand,
   PreferencesSaveCommand,
@@ -115,6 +116,8 @@ import {
   createWeeklyDigestGetHandler,
   createWeeklyDigestSaveHandler,
 } from "../features/weekly-digest/handlers.ts"
+import { createFeedbackSendHandler } from "../features/feedback/handlers.ts"
+import { feedbackDependencies } from "./feedback-dependencies.ts"
 import {
   createGroupChangesHandler,
   createGroupCreateHandler,
@@ -196,7 +199,11 @@ import {
   createBillingPurchaseHandler,
   createBillingTrialHandler,
 } from "../features/billing/handlers.ts"
-import { billingDependencies } from "./billing-dependencies.ts"
+import {
+  createPersonalBillingCheckoutHandler,
+  createPersonalBillingPortalHandler,
+} from "../features/billing/personal-handlers.ts"
+import { billingDependencies, personalBillingDependencies } from "./billing-dependencies.ts"
 import {
   NotificationListQuery,
   NotificationMarkAllReadCommand,
@@ -409,6 +416,8 @@ import {
   BillingPortalCommand,
   BillingPurchaseCommand,
   BillingTrialQuery,
+  PersonalBillingCheckoutCommand,
+  PersonalBillingPortalCommand,
 } from "@domain/billing"
 import {
   GroupOwnershipTransferredEvent,
@@ -518,6 +527,7 @@ commandBus.register(
   WeeklyDigestSaveCommand,
   createWeeklyDigestSaveHandler({ weeklyDigest: db.weeklyDigest }),
 )
+commandBus.register(FeedbackSendCommand, createFeedbackSendHandler(feedbackDependencies))
 commandBus.register(GroupCreateCommand, createGroupCreateHandler(db.group, freeGroupCap))
 commandBus.register(
   GroupSelectCommand,
@@ -622,6 +632,14 @@ commandBus.register(BillingPortalCommand, createBillingPortalHandler(billingDepe
 commandBus.register(BillingPurchaseCommand, createBillingPurchaseHandler(billingDependencies))
 commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
 commandBus.register(ClipReadCommand, createClipReadHandler(clipDependencies))
+commandBus.register(
+  PersonalBillingCheckoutCommand,
+  createPersonalBillingCheckoutHandler(personalBillingDependencies),
+)
+commandBus.register(
+  PersonalBillingPortalCommand,
+  createPersonalBillingPortalHandler(personalBillingDependencies),
+)
 queryBus.register(UserProfileGetQuery, userProfileGetHandler)
 queryBus.register(PushListQuery, createPushListHandler({ webPush: getWebPush }))
 queryBus.register(OnboardingGetQuery, createOnboardingGetHandler({ onboarding: db.onboarding }))

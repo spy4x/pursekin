@@ -16,7 +16,7 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { deviceFormat } from "@spy4x/time/format"
 import { todayInTz } from "@spy4x/time/tz"
 import { entryChange } from "@domain/transactions"
-import { PRODUCT_NAME } from "@ui/brand.ts"
+import { PRODUCT_NAME } from "@ui/shell/brand.ts"
 import {
   type ClipperConnectErrors,
   ClipperConnectScreen,
@@ -33,13 +33,13 @@ import {
   ClipperSavedScreen,
   ClipperSummary,
   isRoleRefusal,
-} from "@ui/clipper-screens.tsx"
-import { useAppText } from "@ui/i18n.ts"
-import { type Message, messageText } from "@ui/message.ts"
+} from "@ui/clipper/clipper-screens.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
+import { type Message, messageText } from "@ui/shell/message.ts"
 import {
   TransactionEditorScreen,
   type TransactionEditorValue,
-} from "@ui/transaction-editor-screen.tsx"
+} from "@ui/transactions/transaction-editor-screen.tsx"
 import { clearUnfitParts } from "../../../spa/src/state/transaction-parts.ts"
 import { type AiState, ApiFailure, type Connection, failureMessage, tokenApi } from "../api.ts"
 import { allowServer, closePopup, forget, forgetServer, keep, kept, pageText } from "../browser.ts"

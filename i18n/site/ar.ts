@@ -56,7 +56,8 @@ export default {
   "SubscribeForm.email": "البريد الإلكتروني",
   "SubscribeForm.sending": "جارٍ الإرسال…",
   "SubscribeForm.submit": "أعلمني",
-  "SubscribeForm.botCheckHandoff": "خطوة أخيرة: بعد اجتياز التحقق أدناه، اضغط «أعلمني» مرة أخرى.",
+  "SubscribeForm.botCheckHandoff":
+    "خطوة أخيرة: بعد اجتياز التحقق أدناه، تُرسل هذه الصفحة اشتراكك تلقائيًا. إذا لم يحدث شيء، اضغط «أعلمني».",
   "SubscribeForm.botCheckRefused": "أكّد أنك إنسان، ثم حاول مرة أخرى.",
   "SubscribeForm.botCheckNoScript":
     "يحتاج التحقق من الروبوتات إلى JavaScript. فعّله في متصفحك لتشترك.",
@@ -95,6 +96,7 @@ export default {
   "NewsletterPage.promiseUnsubscribe": "في كل رسالة رابط يلغي اشتراكك بنقرة واحدة.",
   "NewsletterPage.promisePrivate": "نستخدم بريدك الإلكتروني لهذه النشرة فقط، ولا شيء غيرها.",
   "NewsletterOff.title": "النشرة البريدية لـ{site}",
+  "NewsletterOff.signupUnavailable": "التسجيل غير متاح مؤقتًا. يُرجى المحاولة مرة أخرى بعد دقيقة.",
   "NewsletterOff.noticeTitle": "النشرة البريدية متوقفة",
   "NewsletterOff.notice":
     "لا يقبل هذا الموقع اشتراكات جديدة حاليًا، ولا يرسل النشرة البريدية. ستعمل روابط التأكيد وإلغاء الاشتراك من جديد عند استئنافها.",
@@ -132,6 +134,9 @@ export default {
   "HomeFaq.eyebrow": "أسئلة",
   "HomeFaq.title": "قبل أن تبدأ",
   "Pricing.crumb": "الأسعار",
+  "PricingFaq.referralQuestion": "هل أحصل على شيء مقابل دعوة صديق؟",
+  "PricingFaq.referralAnswer":
+    "نعم، مع خطة مدفوعة في التطبيق: شارك رابط الإحالة الخاص بك، وتحصل المجموعتان على شهر مجاني بمجرد أن تدفع مجموعة صديقك. أما Seed نفسه فيبقى مجانيًا.",
   "PricingHero.eyebrow": "الأسعار",
   "PricingFaq.title": "عن السعر",
   "Pricing.title": "أسعار Pursekin: السحابة بـ{monthly} شهريًا، والاستضافة الذاتية مجانية",
@@ -210,6 +215,8 @@ export default {
     "كلمات المرور مُجزّأة بخوارزمية PBKDF2-SHA-256 عبر Web Crypto، بـ600,000 دورة افتراضيًا",
   "FeatureSignIn.fact2": "ملفات تعريف ارتباط موقّعة للجلسات، وسجل تدقيق لكل حدث تسجيل دخول",
   "FeatureSignIn.fact3": "رموز API مميزة شخصية، لا تُخزَّن إلا كقيم مُجزّأة بمفتاح",
+  "FeatureSignIn.mcp":
+    "نقطة نهاية MCP، <code>/api/v1/mcp</code>: يوافق الشخص على Claude أو Gemini لمجموعة واحدة ويستطيع إلغاء الوصول في أي وقت. <guide>طريقة الإعداد</guide>",
   "FeatureSignIn.code": "اقرأ شيفرة تسجيل الدخول",
   "FeatureTeams.nav": "الأُسر والأدوار",
   "FeatureTeams.title": "أسرة واحدة، ولكل شخص تسجيل دخوله الخاص",
@@ -219,6 +226,8 @@ export default {
   "FeatureTeams.fact2": "يرى كل شخص الأُسر التي ينتمي إليها فقط",
   "FeatureTeams.fact3": "الدعوات وتغيير الأدوار ونقل الملكية، ولكلٍّ منها اختباراته",
   "FeatureTeams.code": "اقرأ شيفرة المجموعات",
+  "FeatureBilling.referral":
+    "مكافأة الإحالة: شارك رابطك، وتحصل المجموعتان على شهر مجاني بمجرد أن يدفع الصديق",
   "FeatureExport.nav": "التصدير",
   "FeatureExport.title": "بياناتك ترحل معك",
   "FeatureExport.lead":
@@ -245,6 +254,8 @@ export default {
   "FeatureLanguages.fact2": "الأرقام والتواريخ عبر Intl المدمج في المتصفح",
   "FeatureLanguages.fact3": "الصفحات العربية تُقرأ من اليمين إلى اليسار",
   "FeatureLanguages.code": "اقرأ دليل الترجمة",
+  "FeatureAdmin.fact4":
+    "ملاحظات من داخل التطبيق: يضغط الناس F وتردّ عليهم بالبريد الإلكتروني من لوحة الإدارة",
   "FeatureLiveSync.nav": "المزامنة الفورية",
   "FeatureLiveSync.title": "مباشر على كل جهاز، حتى دون اتصال",
   "FeatureLiveSync.lead":
@@ -321,6 +332,9 @@ export default {
     "يضيف T ثم Enter معاملة. ثم يجد Ctrl+K دفعة لفندق من كلمة بها خطأ إملائي، وكلمة بالسيريلية، وكلمة كُتبت بتخطيط لوحة مفاتيح خاطئ، ويفتحها Enter.",
   "Loops.shortcutsCaption":
     "اضغط T لإضافة معاملة وCtrl+K (‏⌘K على Mac) للعثور على واحدة. يتسامح البحث مع الأخطاء الإملائية والسيريلية وتخطيط لوحة المفاتيح الخاطئ.",
+  "AdminTour.feedback": "الملاحظات",
+  "AdminTour.feedbackText":
+    "ما يرسله الناس من التطبيق، مع الصفحة والتقييم، ويمكنك الرد بالبريد الإلكتروني.",
   "Blog.title": "المدونة",
   "Blog.intro": "ما نبنيه، وما نتعلمه في الطريق.",
   "Blog.rssLabel": "اشترك في موجز RSS للمدونة",
@@ -351,6 +365,9 @@ export default {
     "رسالة بريد إلكتروني قصيرة حين يُنشر مقال جديد أو يُطلق شيء جديد. تؤكد اشتراكك مرة واحدة عبر البريد الإلكتروني، وتلغيه بنقرة واحدة.",
   "Blog.readNext": "اقرأ أيضًا",
   "Blog.morePosts": "مقالات أخرى",
+  "Blog.comments": "التعليقات",
+  "Blog.commentByNobody": "قارئ",
+  "Blog.writeComment": "اكتب تعليقًا",
   "Blog.breadcrumb": "مسار التنقل",
   "PostFigure.noScript": "معروض بأرقام المقال. فعّل JavaScript لتجرّب أرقامك.",
   "PostFigure.rssLink": "جرّبه على الموقع: {link}",

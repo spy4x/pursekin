@@ -11,7 +11,7 @@ import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
 import { Input } from "@spy4x/preact-ui/input"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
-import { FORM_ACTIONS } from "@ui/progressive.tsx"
+import { FORM_ACTIONS } from "@ui/shell/progressive.tsx"
 import { Band } from "../components/band.tsx"
 import { DemoButton } from "../components/demo-button.tsx"
 import { ProofStrip } from "../components/proof-strip.tsx"
@@ -33,7 +33,7 @@ import { SITE_LANGUAGES } from "../languages.ts"
 import { useSite } from "../use-site.tsx"
 import { define } from "../utils.ts"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 
 /** The home page's title and description in the language of `t`. */
 export function homeHead(t: Translator<string>): { title: string; description: string } {

@@ -1,6 +1,6 @@
 import { type } from "arktype"
 import { AccountKind } from "@domain/accounts"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
 import { ImportError } from "@domain/imports"
 import {
   parsePositionRequest,
@@ -66,7 +66,7 @@ export const positionImportKind = importKind<PositionFields>({
     { key: `averageCost`, label: `Average cost` },
     { key: `currency`, label: `Currency` },
   ],
-  canCreate: canMutateNotes,
+  canCreate: canWrite,
   read(bytes) {
     const { text } = decodeTextFile(bytes)
     // A binary file named `.csv` decodes to text with NUL bytes, which Postgres cannot store.

@@ -2,9 +2,9 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
   canRename,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   OVERVIEW_RANGE_MAX_DAYS,
@@ -319,7 +319,7 @@ export function assertCanReadBudgets(role: GroupRole | null): void {
 /** Throws unless `role` may set or remove a limit (R16). */
 export function assertCanWriteBudgets(role: GroupRole | null): void {
   assertCanReadBudgets(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new BudgetError("ROLE_INSUFFICIENT", "Only an editor can change budgets")
   }
 }

@@ -17,12 +17,15 @@ import {
   type RecurringEditorValue,
   recurringErrors,
   recurringRequest,
-} from "@ui/recurring-parts.tsx"
+} from "@ui/recurring/recurring-parts.tsx"
 import type {
   TransactionEditorErrors,
   TransactionEditorValue,
-} from "@ui/transaction-editor-screen.tsx"
-import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
+} from "@ui/transactions/transaction-editor-screen.tsx"
+import type {
+  TransactionAccount,
+  TransactionCategory,
+} from "@ui/transactions/transaction-parts.tsx"
 import { partLacksCategory, partsPayload } from "../../spa/src/state/transaction-parts.ts"
 import type { EntryFields, RuleFields } from "./api.ts"
 import type { Kept } from "./browser.ts"

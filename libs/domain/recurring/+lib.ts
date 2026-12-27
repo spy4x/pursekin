@@ -3,8 +3,8 @@ import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
   type AdminGroupPerson,
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -405,7 +405,7 @@ export function assertCanReadRecurringRules(role: GroupRole | null): void {
 /** Throws unless `role` may add, change, skip, delete or restore rules (R16). */
 export function assertCanWriteRecurringRules(role: GroupRole | null): void {
   assertCanReadRecurringRules(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new RecurringRuleError(
       `ROLE_INSUFFICIENT`,
       `Only an editor can change repeating entries`,
@@ -622,7 +622,7 @@ export function pauseReasonOf(
   account: { archived: boolean } | null,
   category: { archived: boolean },
 ): RecurringPauseReason | null {
-  if (authorRole === null || !canMutateNotes(authorRole)) {
+  if (authorRole === null || !canWrite(authorRole)) {
     return RecurringPauseReason.AUTHOR_CANNOT_WRITE
   }
   if (account === null || account.archived) return RecurringPauseReason.ACCOUNT_ARCHIVED

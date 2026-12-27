@@ -14,9 +14,9 @@ import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
-import { importKindView } from "@ui/import-kinds.ts"
-import { HISTORY_APPS } from "@ui/history-import.tsx"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { importKindView } from "@ui/imports/import-kinds.ts"
+import { HISTORY_APPS } from "@ui/imports/history-import.tsx"
 import { findPlan, PRO_PLAN_ID } from "@domain/billing"
 
 const english = siteEnglishText()

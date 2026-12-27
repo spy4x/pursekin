@@ -111,7 +111,8 @@ function pageJsonLd(
 
 /** The feature `slug` as `/features` draws it, in the page's language. */
 function useFeature(slug: string): Feature {
-  const feature = tiers(useSite()).flatMap((tier) => tier.features).find((f) => f.id === slug)
+  const feature = tiers(useSite()).flatMap((tier) => tier.features)
+    .find((f) => f.id === slug)
   if (!feature) throw new Error(`The feature page "${slug}" has no feature in tiers()`)
   return feature
 }
@@ -144,7 +145,9 @@ function CodePath({ path }: { path: string }) {
  * 1280 px "On this page" stands beside the body, in the blog post's grid. `demo` is the public
  * demo's address, linked under the answer.
  */
-function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): JSX.Element {
+function FeaturePageBody(
+  { page, demo }: { page: FeaturePage; demo: string },
+): JSX.Element {
   const { t, href, rich } = useSite()
   const feature = useFeature(page.feature ?? page.slug)
   const format = useFormat().utc()

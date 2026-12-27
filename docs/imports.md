@@ -56,8 +56,8 @@ shows the "Check the rows" section below, with no choice fields:
 
 The notes menu's "Import notes…" and the palette's "Import notes" open the picker, for an editor
 or above with the notes on. The app history kind's ways in are in "The app history kind" below.
-The screens are `libs/ui/import-screen.tsx`, their words per kind are
-`libs/ui/import-kinds.ts`, and the state is `apps/spa/src/state/imports.ts`.
+The screens are `libs/ui/imports/import-screen.tsx`, their words per
+kind are `libs/ui/imports/import-kinds.ts`, and the state is `apps/spa/src/state/imports.ts`.
 
 The admin app's Imports module (`/imports`) lists every group's imports by status: the group, the
 kind, the uploader's id, the counts, how long the read and the save took, and why one failed. It
@@ -256,11 +256,11 @@ undo still takes its ids from `import_records`.
 2. List it in `importKinds` (`libs/server/imports/registry.ts`).
 3. Put its `id`, `accept`, `maxBytes` and `maxRows` in `libs/domain` (`ImportKindLimits`, as
    `NOTE_IMPORT_KIND`), so the server kind and the SPA's picker read the same limits.
-4. Add its case to `importKindView` (`libs/ui/import-kinds.ts`), with its words as catalog keys,
-   `href` (where "Go to" leads) and `removed`: the address that lists the records an undo removed,
-   and an optional `show` step before going there (the notes turn on their deleted notes).
-   Optionally add `options` and `review` ("The screens" above), and `input` for a read that asks
-   the person.
+4. Add its case to `importKindView` (`libs/ui/imports/import-kinds.ts`), with its words as catalog
+   keys, `href` (where "Go to" leads) and `removed`: the address that lists the records an undo
+   removed, and an optional `show` step before going there (the notes turn on their deleted notes).
+   Optionally add `options` and `review` ("The screens" above), and `input` for a read that asks the
+   person.
 5. A kind whose options or choices list the app's data (accounts, categories) reads it from
    `importKindView`'s second argument, `ImportKindApp`: add the kind's optional field to that
    interface, and fill it in `useImportKindApp` (`apps/spa/src/views/import-kind-app.ts`), which
@@ -270,7 +270,8 @@ undo still takes its ids from `import_records`.
 6. Link to `IMPORT_PATHS.new(id)` where its records are listed, with the options that place knows,
    such as `IMPORT_PATHS.new(id, { accountId })` on an account's page.
 7. Test its `read` with an awkward file (another encoding, a file past its limits, formula and
-   HTML cells, which stay text), and its view's `removed` and options in `libs/ui/imports.test.tsx`.
+   HTML cells, which stay text), and its view's `removed` and options in
+   `libs/ui/imports/imports.test.tsx`.
 
 ## The notes kind
 
@@ -336,7 +337,7 @@ from the bytes, never the file name.
   but the kind's `readOptions` only sees the household, so the header key finds the question. An
   answer for another header than the file's asks again.
 - **The column screen.** The import page draws the question with the shared `ImportMapper`
-  (`libs/ui/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the date
+  (`libs/ui/imports/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the date
   order and the number format, a select per field, and the first rows read in the browser as the
   server will read them, with a sentence for each row that would not read. It starts on the guess,
   without its `headerLine`, since it answers on the asked line, and always carries the upload's
@@ -432,7 +433,7 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
   `not-asked`, a proposal the question cannot take. `guess` is the proposal as the option keys of
   an answer, for the column screen.
 - **The screen.** Above the column screen, when the question names `aiProvider`, the page offers
-  "Let AI read the format" (`libs/ui/statement-ai-read.tsx`). Pressing it asks for the sample and
+  "Let AI read the format" (`libs/ui/imports/statement-ai-read.tsx`). Pressing it asks for the sample and
   shows it in a consent panel: the provider's name, the masked text verbatim, and "Send this
   sample" or "Cancel"; with `prompt: null` the panel says Pursekin reads the file on its own. Only
   "Send this sample" sends, with one idempotency key per press. A read moves the page to the rows;
@@ -477,7 +478,7 @@ Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney. `@spy4x/bank-statem
 file, at most 5 MiB and 20,000 rows. The app comes from the bytes, never the file name: a zip, or
 two header columns only that app's export has together.
 
-The screen is "Import from another app" (`libs/ui/history-import.tsx`): it lists the eight apps
+The screen is "Import from another app" (`libs/ui/imports/history-import.tsx`): it lists the eight apps
 above the picker, each with the export to make in it (the browser never translates the app names,
 only the hints), asks for the optional currency, and leaves out the picker's "The first row can name
 the columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows" names the

@@ -1,9 +1,9 @@
 import { useEffect } from "preact/hooks"
 import { useLocation } from "wouter-preact"
-import { canMutateNotes } from "@domain/groups"
-import { CategoriesScreen } from "@ui/categories-screen.tsx"
-import type { CategoryRow } from "@ui/category-parts.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { canWrite } from "@domain/groups"
+import { CategoriesScreen } from "@ui/categories/categories-screen.tsx"
+import type { CategoryRow } from "@ui/categories/category-parts.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { categoriesStore, type CategoryItem } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -38,10 +38,10 @@ export function CategoriesView() {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   return (
     <CategoriesScreen
-      group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+      group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
       categories={store.categories.value.map(categoryRow)}
       showArchived={store.showArchived.value}
       onShowArchived={(show) => void (store.showArchived.value = show)}
@@ -49,7 +49,7 @@ export function CategoriesView() {
       listError={store.listError.value}
       listPlan={store.listPlan.value}
       pendingId={store.pendingId.value}
-      actions={canWrite ? categoryActions(t, store, toasts) : undefined}
+      actions={writable ? categoryActions(t, store, toasts) : undefined}
       navigate={navigate}
     />
   )

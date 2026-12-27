@@ -8,27 +8,28 @@ import {
   groupMenuActions,
   GroupTab,
   groupTabOf,
-} from "@ui/group-editor-screen.tsx"
-import { memberLabel } from "@ui/group-members.tsx"
-import { useAppText } from "@ui/i18n.ts"
+} from "@ui/groups/group-editor-screen.tsx"
+import { memberLabel } from "@ui/groups/group-members.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { PendingInvitations } from "@ui/group-invitations.tsx"
-import { GroupAiReviewSettings, GroupCurrencySection } from "@ui/group-currency.tsx"
-import { CHOOSE_CURRENCY_QUERY } from "@ui/onboarding-card.tsx"
-import { BudgetMethodSection, CHOOSE_METHOD_QUERY, monthLabel } from "@ui/budget-method.tsx"
-import { billReminderName, BillReminderSection } from "@ui/bill-reminder.tsx"
+import { PendingInvitations } from "@ui/groups/group-invitations.tsx"
+import { GroupAiReviewSettings, GroupCurrencySection } from "@ui/groups/group-currency.tsx"
+import { CHOOSE_CURRENCY_QUERY } from "@ui/overview/onboarding-card.tsx"
+import { BudgetMethodSection, CHOOSE_METHOD_QUERY, monthLabel } from "@ui/budgets/budget-method.tsx"
+import { billReminderName, BillReminderSection } from "@ui/recurring/bill-reminder.tsx"
 import { BudgetMethod } from "@domain/budgets"
 import { type BillReminderStore, billReminderStore } from "../state/bill-reminder.ts"
 import { type BudgetMethodStore, budgetMethodStore } from "../state/budget-method.ts"
 import { currencyOptions } from "@spy4x/platform/universal/money-core"
-import { GroupTransferForm } from "@ui/group-transfer.tsx"
-import { providerProofOf } from "@ui/provider-proof.tsx"
+import { GroupTransferForm } from "@ui/groups/group-transfer.tsx"
+import { providerProofOf } from "@ui/auth/provider-proof.tsx"
 import { canManageInvitations, canRename, type GroupExportFormat, GroupRole } from "@domain/groups"
-import type { GroupRow } from "@ui/groups-screen.tsx"
-import { moveTargetsOf } from "@ui/notes-screen.tsx"
-import { GROUP_PATHS, SCREEN_PATHS } from "@ui/progressive.tsx"
+import type { GroupRow } from "@ui/groups/groups-screen.tsx"
+import { moveTargetsOf } from "@ui/notes/notes-screen.tsx"
+import { GROUP_PATHS, SCREEN_PATHS } from "@ui/shell/progressive.tsx"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { groupsStore } from "../state/groups.ts"
+import { leaveGuard } from "../state/leave.ts"
 import { membersStore } from "../state/members.ts"
 import { selectionStore } from "../state/selection.ts"
 import { billingStore } from "../state/billing.ts"
@@ -411,6 +412,7 @@ export function GroupEditorView(
         when={store.unsaved(groupId)}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
+        leaveGuard={leaveGuard}
         labels={{
           title: t.t(`GroupEditor.discardTitle`),
           message: discardMessage(t, groupId),
@@ -610,8 +612,8 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
           actorRole={group.role}
           invitations={invitesOurs ? invites.invitations.value : null}
           error={invitesOurs ? invites.loadError.value : null}
-          revokingId={invites.revokingId.value}
-          revokeError={invites.revokeError.value}
+          revokingIds={invites.revokingIds.value}
+          revokeErrors={invites.revokeErrors.value}
           onRevoke={(invitationId) => void invites.revoke(invitationId)}
         />
       )}

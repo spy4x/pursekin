@@ -63,7 +63,7 @@ export default {
   "SubscribeForm.sending": "Wird gesendet …",
   "SubscribeForm.submit": "Benachrichtigen lassen",
   "SubscribeForm.botCheckHandoff":
-    "Noch ein Schritt: Sobald die Prüfung unten bestanden ist, klicke noch einmal auf „Benachrichtigen lassen“.",
+    "Noch ein Schritt: Sobald die Prüfung unten bestanden ist, schickt diese Seite deine Anmeldung von selbst ab. Wenn nichts passiert, klicke auf „Benachrichtigen lassen“.",
   "SubscribeForm.botCheckRefused":
     "Bestätige, dass du ein Mensch bist, und versuche es noch einmal.",
   "SubscribeForm.botCheckNoScript":
@@ -109,6 +109,8 @@ export default {
   "NewsletterPage.promisePrivate":
     "Deine E-Mail-Adresse wird nur für diesen Newsletter verwendet, für nichts anderes.",
   "NewsletterOff.title": "Der {site}-Newsletter",
+  "NewsletterOff.signupUnavailable":
+    "Die Anmeldung ist vorübergehend nicht möglich. Bitte versuche es in einer Minute erneut.",
   "NewsletterOff.noticeTitle": "Der Newsletter ist pausiert",
   "NewsletterOff.notice":
     "Diese Website nimmt gerade keine Anmeldungen an und verschickt keinen Newsletter. Links zum Bestätigen und Abbestellen funktionieren wieder, sobald er zurück ist.",
@@ -147,6 +149,9 @@ export default {
   "HomeFaq.eyebrow": "Fragen",
   "HomeFaq.title": "Bevor du loslegst",
   "Pricing.crumb": "Preise",
+  "PricingFaq.referralQuestion": "Bekomme ich etwas, wenn ich Freunde einlade?",
+  "PricingFaq.referralAnswer":
+    "Ja, mit einem bezahlten Tarif in der App: Teile deinen Empfehlungslink, und beide Gruppen bekommen einen Monat gratis, sobald die Gruppe der eingeladenen Person bezahlt. Seed selbst bleibt kostenlos.",
   "PricingHero.eyebrow": "Preise",
   "PricingFaq.title": "Zum Preis",
   "Pricing.title": "Pursekin-Preise: Cloud {monthly} im Monat, selbst hosten gratis",
@@ -223,6 +228,8 @@ export default {
     "Passwörter mit PBKDF2-SHA-256 über Web Crypto gehasht, standardmäßig mit 600.000 Runden",
   "FeatureSignIn.fact2": "Signierte Sitzungscookies und ein Audit-Trail für jedes Anmeldeereignis",
   "FeatureSignIn.fact3": "Persönliche API-Tokens, nur als Hashes mit Schlüssel gespeichert",
+  "FeatureSignIn.mcp":
+    "Ein MCP-Endpunkt, <code>/api/v1/mcp</code>: Man gibt Claude oder Gemini für eine Gruppe frei und kann den Zugriff jederzeit widerrufen. <guide>So richtest du es ein</guide>",
   "FeatureSignIn.code": "Code der Anmeldung lesen",
   "FeatureTeams.nav": "Haushalte und Rollen",
   "FeatureTeams.title": "Ein Haushalt, jede Person mit eigenem Login",
@@ -233,6 +240,8 @@ export default {
   "FeatureTeams.fact3":
     "Einladungen, Rollenwechsel und Übertragung der Inhaberschaft, jeweils mit eigenen Tests",
   "FeatureTeams.code": "Code der Gruppen lesen",
+  "FeatureBilling.referral":
+    "Eine Empfehlungsprämie: Teile deinen Link, und beide Gruppen bekommen einen Monat gratis, sobald die eingeladene Person bezahlt",
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Deine Daten gehen mit dir",
   "FeatureExport.lead":
@@ -261,6 +270,8 @@ export default {
   "FeatureLanguages.fact2": "Zahlen und Daten über das Intl des Browsers",
   "FeatureLanguages.fact3": "Arabische Seiten laufen von rechts nach links",
   "FeatureLanguages.code": "Übersetzungsanleitung lesen",
+  "FeatureAdmin.fact4":
+    "Feedback aus der App: Leute drücken F, und du antwortest per E-Mail aus der Admin-App",
   "FeatureLiveSync.nav": "Live-Sync",
   "FeatureLiveSync.title": "Live auf jedem Gerät, auch offline",
   "FeatureLiveSync.lead":
@@ -339,6 +350,9 @@ export default {
     "T und Enter fügen eine Buchung hinzu. Danach findet Ctrl+K eine Hotelzahlung über ein falsch geschriebenes Wort, ein kyrillisches Wort und ein Wort im falschen Tastaturlayout, und Enter öffnet sie.",
   "Loops.shortcutsCaption":
     "Drück T, um eine Buchung hinzuzufügen, und Ctrl+K (⌘K auf dem Mac), um eine zu finden. Die Suche verzeiht Tippfehler, Kyrillisch und das falsche Tastaturlayout.",
+  "AdminTour.feedback": "Feedback",
+  "AdminTour.feedbackText":
+    "Was Leute aus der App schicken, mit Seite und Bewertung. Du antwortest per E-Mail.",
   "Blog.title": "Blog",
   "Blog.intro": "Was wir bauen und was wir dabei lernen.",
   "Blog.rssLabel": "RSS-Feed des Blogs abonnieren",
@@ -362,6 +376,9 @@ export default {
     "Eine kurze E-Mail, wenn ein neuer Beitrag erscheint oder etwas Neues fertig ist. Einmal per E-Mail bestätigen, mit einem Klick abbestellen.",
   "Blog.readNext": "Weiterlesen",
   "Blog.morePosts": "Weitere Beiträge",
+  "Blog.comments": "Kommentare",
+  "Blog.commentByNobody": "Ein Leser",
+  "Blog.writeComment": "Kommentar schreiben",
   "Blog.breadcrumb": "Brotkrümelnavigation",
   "PostFigure.noScript":
     "Gezeigt mit den Zahlen des Beitrags. Schalte JavaScript ein, um deine eigenen auszuprobieren.",

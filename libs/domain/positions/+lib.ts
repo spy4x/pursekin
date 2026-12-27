@@ -2,8 +2,8 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -393,7 +393,7 @@ export function assertCanReadPositions(role: GroupRole | null): void {
 /** Throws unless `role` may create, change or delete the household's positions: editor or above. */
 export function assertCanWritePositions(role: GroupRole | null): void {
   assertCanReadPositions(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new PositionError("ROLE_INSUFFICIENT", "Only an editor can change positions")
   }
 }

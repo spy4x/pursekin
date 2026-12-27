@@ -1,3 +1,5 @@
+AdminTour.feedback	aac77df347205252
+AdminTour.feedbackText	b6798fa8e151a3ac
 Alternative.all	ed36a5ad084513c1
 Alternative.better	cbb6e5cce4c114df
 Alternative.caption	139895913ee31a74
@@ -455,6 +457,8 @@ Blog.allPosts	3a2e5c2c34923fd5
 Blog.allTopics	29366ff59789ad75
 Blog.alsoIn	c7b368b2f3fb7197
 Blog.breadcrumb	2bd873d6c734e63e
+Blog.commentByNobody	6352afe3255298b4
+Blog.comments	355f79f29d7d3c2d
 Blog.empty	f2bd677095e47a53
 Blog.emptyLead	eaa8d325a9dff415
 Blog.emptyNewsletter	9b01ca3d129ed1ee
@@ -475,6 +479,7 @@ Blog.title	8c6bc099534a0251
 Blog.topicEmpty	6cfb7f485099f080
 Blog.topics	e22820fcf5cd90e3
 Blog.updated	5df6f8767b337d4e
+Blog.writeComment	134e8c4a38d6b281
 Catalog.all	a52ace420f2175d0
 Catalog.categories	b8b1d894c6837252
 Catalog.categoryIntro	ffdacc45b09c9865
@@ -506,6 +511,7 @@ FeatureAccounts.fact3	45c27b45fd1d8f76
 FeatureAccounts.lead	726844a56431fadd
 FeatureAccounts.nav	8a7c8b67fe8bde8b
 FeatureAccounts.title	65065bc2d2936e56
+FeatureAdmin.fact4	354d6fcffd7df6c2
 FeatureAiReview.code	b2fe76d0f9e2b093
 FeatureAiReview.fact1	d9c7b8106cab0695
 FeatureAiReview.fact2	b010b53fe25999c5
@@ -515,6 +521,7 @@ FeatureAiReview.lead	ba199f16efc3ad25
 FeatureAiReview.nav	7a24fad466517e9b
 FeatureAiReview.notYetCloud	180ba42b7efb9406
 FeatureAiReview.title	910f5eca0befc672
+FeatureBilling.referral	729be00150f23da4
 FeatureBudgets.code	2bc784351d987083
 FeatureBudgets.fact1	8caf7a03852bdbb5
 FeatureBudgets.fact2	10c37ade88151a94
@@ -795,6 +802,7 @@ FeatureSignIn.fact1	aec8b2b239ceac9e
 FeatureSignIn.fact2	97e80d9e26f20fb7
 FeatureSignIn.fact3	2d60ac796ef3b0ef
 FeatureSignIn.lead	bae3d3c88a963796
+FeatureSignIn.mcp	4d6fba65b0d26e45
 FeatureSignIn.nav	67c8b6750b978619
 FeatureSignIn.title	e9d3d56a1e0a0283
 FeatureTeams.code	55c84b920bd8b4d5
@@ -940,6 +948,7 @@ NewsletterOff.lead	b0608a4bbe00235e
 NewsletterOff.notice	f292853c72f26c3a
 NewsletterOff.noticeTitle	5e7d9510bea7263d
 NewsletterOff.releases	ff84d5159927d356
+NewsletterOff.signupUnavailable	7181382adb2ee542
 NewsletterOff.title	e0b22082c5e9c5df
 NewsletterPage.about	67a6acfdf9a328c7
 NewsletterPage.description	e8f7b0622934718f
@@ -1003,6 +1012,8 @@ PricingFaq.moveAnswer	2f0ae17b2ed515a8
 PricingFaq.moveQuestion	a9c39709be77f65c
 PricingFaq.partnerAnswer	a5f70181e93c0adc
 PricingFaq.partnerQuestion	e1b901f724862b67
+PricingFaq.referralAnswer	57a887402f0a6c7b
+PricingFaq.referralQuestion	101921b8d78d199c
 PricingFaq.selfAnswer	a5b91c6926d5759b
 PricingFaq.selfQuestion	e4622f2c8c9d70f0
 PricingFaq.stopAnswer	76c528d5adda26aa

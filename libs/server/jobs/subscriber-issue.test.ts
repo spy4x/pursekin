@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { PRODUCT_NAME } from "@ui/brand.ts"
+import { PRODUCT_NAME } from "@ui/shell/brand.ts"
 import { blogTeaserIssue } from "../blog/blog-publish-job.ts"
 import { MAIL_ACCENT, renderSubscriberIssue } from "./subscriber-issue.ts"
 

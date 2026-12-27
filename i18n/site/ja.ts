@@ -62,7 +62,7 @@ export default {
   "SubscribeForm.sending": "送信中…",
   "SubscribeForm.submit": "通知を受け取る",
   "SubscribeForm.botCheckHandoff":
-    "あと一歩です。下の確認が完了したら、もう一度「通知を受け取る」を押してください。",
+    "あと一歩です。下の確認が完了すると、このページが自動的に登録を送信します。何も起こらない場合は「通知を受け取る」を押してください。",
   "SubscribeForm.botCheckRefused": "人間であることを確認してから、もう一度お試しください。",
   "SubscribeForm.botCheckNoScript":
     "ボット対策の確認にはJavaScriptが必要です。購読するには、ブラウザでJavaScriptを有効にしてください。",
@@ -107,6 +107,8 @@ export default {
   "NewsletterPage.promisePrivate":
     "メールアドレスはこのニュースレターにのみ使い、ほかの用途には使いません。",
   "NewsletterOff.title": "{site}ニュースレター",
+  "NewsletterOff.signupUnavailable":
+    "現在、一時的に登録できません。1分後にもう一度お試しください。",
   "NewsletterOff.noticeTitle": "ニュースレターは停止中です",
   "NewsletterOff.notice":
     "このサイトでは現在、購読の受け付けとニュースレターの配信を停止しています。再開すれば、確認リンクと購読解除リンクも再び使えるようになります。",
@@ -145,6 +147,9 @@ export default {
   "HomeFaq.eyebrow": "よくある質問",
   "HomeFaq.title": "始める前に",
   "Pricing.crumb": "料金",
+  "PricingFaq.referralQuestion": "友だちを招待すると何か特典はありますか？",
+  "PricingFaq.referralAnswer":
+    "はい、アプリの有料プランが対象です。紹介リンクをシェアすると、友だちのグループが支払った時点で、双方のグループが1か月無料になります。Seed自体は無料のままです。",
   "PricingHero.eyebrow": "料金",
   "PricingFaq.title": "料金について",
   "Pricing.title": "Pursekin の料金：クラウドは月 {monthly}、セルフホストは無料",
@@ -216,6 +221,8 @@ export default {
   "FeatureSignIn.fact1": "パスワードはWeb CryptoのPBKDF2-SHA-256でハッシュ化（デフォルトで60万回）",
   "FeatureSignIn.fact2": "署名付きのセッションCookieと、すべてのログインイベントの監査ログ",
   "FeatureSignIn.fact3": "個人用APIトークンは鍵付きハッシュとしてのみ保存",
+  "FeatureSignIn.mcp":
+    "MCPエンドポイント<code>/api/v1/mcp</code>：ClaudeやGeminiを1つのグループに対して承認し、いつでも取り消せます。<guide>設定方法を見る</guide>",
   "FeatureSignIn.code": "ログインのコードを読む",
   "FeatureTeams.nav": "世帯とロール",
   "FeatureTeams.title": "ひとつの世帯、一人ひとりに自分のログイン",
@@ -225,6 +232,8 @@ export default {
   "FeatureTeams.fact2": "各自は自分が属する世帯だけを見られます",
   "FeatureTeams.fact3": "招待、ロール変更、オーナー譲渡のそれぞれにテストがあります",
   "FeatureTeams.code": "グループのドメインを読む",
+  "FeatureBilling.referral":
+    "紹介特典：リンクをシェアすると、友だちの支払い後に双方のグループが1か月無料になります",
   "FeatureExport.nav": "書き出し",
   "FeatureExport.title": "データは自分のもの",
   "FeatureExport.lead":
@@ -252,6 +261,7 @@ export default {
   "FeatureLanguages.fact2": "数値と日付はブラウザ標準の Intl で表示します",
   "FeatureLanguages.fact3": "アラビア語のページは右から左に表示されます",
   "FeatureLanguages.code": "翻訳ガイドを読む",
+  "FeatureAdmin.fact4": "アプリ内フィードバック。F キーで送られた声に、管理画面からメールで返信",
   "FeatureLiveSync.nav": "リアルタイム同期",
   "FeatureLiveSync.title": "すべてのデバイスにすぐ反映、オフラインでも",
   "FeatureLiveSync.lead":
@@ -329,6 +339,8 @@ export default {
     "T と Enter で取引を追加します。続いて Ctrl+K で、打ち間違えた語、キリル文字の語、間違ったキーボード配列で打った語からホテルの支払いを見つけ、Enter で開きます。",
   "Loops.shortcutsCaption":
     "T で取引を追加し、Ctrl+K（Macでは⌘K）で取引を探せます。検索は打ち間違い、キリル文字、間違ったキーボード配列も受け付けます。",
+  "AdminTour.feedback": "フィードバック",
+  "AdminTour.feedbackText": "アプリから届いた声を、送信ページと評価つきで確認し、メールで返信。",
   "Blog.title": "ブログ",
   "Blog.intro": "今作っているもの、そしてその過程で学んだこと。",
   "Blog.rssLabel": "ブログのRSSフィードを購読",
@@ -352,6 +364,9 @@ export default {
     "新しい記事が出たときや何かをリリースしたときに、短いメールをお届けします。メールで一度確認するだけで登録でき、購読解除もワンクリックです。",
   "Blog.readNext": "次に読む",
   "Blog.morePosts": "ほかの記事",
+  "Blog.comments": "コメント",
+  "Blog.commentByNobody": "読者",
+  "Blog.writeComment": "コメントを書く",
   "Blog.breadcrumb": "パンくずリスト",
   "PostFigure.noScript":
     "記事の数値で表示しています。自分の数値で試すにはJavaScriptを有効にしてください。",
