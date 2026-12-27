@@ -150,7 +150,8 @@ export default {
   "HomeMaker.about": "Sobre mim",
   "HomeMaker.code": "Leia o código no GitHub",
   "HomeClosing.title": "Dê uma olhada antes de decidir",
-  "HomeClosing.lead": "A demo é o app completo com dados de exemplo. Você não precisa criar conta.",
+  "HomeClosing.lead":
+    "Teste o app de verdade com dados de exemplo, sem criar conta. Você só precisa de uma para importar arquivos, convidar pessoas e usar o Telegram.",
   "HomeEntries.title": "Como seus lançamentos entram",
   "HomeEntries.lead":
     "O Pursekin não se conecta ao seu banco e nunca pede a senha do banco. Você escolhe o que entra.",
@@ -192,10 +193,12 @@ export default {
     "Sim. O Pursekin importa exportações do YNAB, do Actual Budget, do Firefly III e de vários outros apps, com as contas, categorias e transferências.",
   "HomeFaq.ratesQuestion": "Quais moedas têm cotação?",
   "HomeFaq.ratesAnswer":
-    "As cotações diárias cobrem cerca de 30 moedas. Para as outras, digite os dois valores e o Pursekin guarda a sua própria cotação. Se uma moeda não tem cotação, o total a deixa de fora e avisa.",
+    "As cotações diárias cobrem mais de 150 moedas. Para as outras, digite os dois valores e o Pursekin guarda a sua própria cotação. Se uma moeda não tem cotação, o total a deixa de fora e avisa.",
   "HomeFaq.hideQuestion": "Posso esconder uma conta do meu par?",
   "HomeFaq.hideAnswer":
     "Não. Todo mundo da família vê todas as contas dela. Para o dinheiro só seu, crie outra família e alterne entre as duas com o mesmo login.",
+  "HomeFaq.hideAnswerPlan":
+    "Não. Todo mundo da família vê todas as contas dela. Para o dinheiro só seu, crie outra família e alterne entre as duas com o mesmo login. Cada família precisa do próprio plano pago.",
   "HomeFaq.trialQuestion": "Tem teste grátis?",
   "HomeFaq.trialAnswer":
     "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
@@ -204,7 +207,7 @@ export default {
     "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
   "HomeFaq.stopQuestion": "O que acontece com meus dados se eu parar de pagar?",
   "HomeFaq.stopAnswer":
-    "Eles ficam. Você continua podendo abrir, editar, excluir e exportar. Também pode levar sua família para o seu próprio servidor.",
+    "Eles ficam. Você continua podendo abrir, editar, excluir e exportar. Para adicionar algo novo, precisa assinar o plano de novo. Também pode levar sua família para o seu próprio servidor.",
   "HomeHero.github": "Acompanhe a construção no GitHub",
   "HomeHero.status":
     "No ar e pronto para usar, na nuvem ou no seu próprio servidor. Atualizado em {date}. <status>Como está</status>",

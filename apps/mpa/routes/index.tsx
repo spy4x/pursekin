@@ -38,11 +38,16 @@ import {
 import { useSite } from "../use-site.tsx"
 import { define, type State } from "../utils.ts"
 
-/** The home page's title and description in the language of `t`. */
-export function homeHead(t: Translator<string>): { title: string; description: string } {
+/** The home page's title and description in the language of `t`: the price only with `billing`. */
+function homeHead(
+  t: Translator<string>,
+  billing: boolean,
+): { title: string; description: string } {
   return {
     title: t.t(`Home.title`),
-    description: t.t(`Home.description`, householdValues(t.language)),
+    description: billing
+      ? t.t(`Home.description`, householdValues(t.language))
+      : t.t(`HomeHero.definition`),
   }
 }
 
@@ -50,7 +55,7 @@ export function homeHead(t: Translator<string>): { title: string; description: s
 export const HOME_UPDATED = `2026-12-27`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
-export const HOME_HEAD = homeHead(siteEnglishText())
+export const HOME_HEAD = homeHead(siteEnglishText(), true)
 
 /** How many of the newest posts the page shows. */
 const POSTS_SHOWN = 3
@@ -91,25 +96,50 @@ const TRUST = [
   { title: `HomeTrust.stopTitle`, text: `HomeTrust.stopText` },
 ] as const
 
-/** The questions by their catalog keys, each written out so the catalog test finds it. */
-const FAQ = [
+/**
+ * The questions by their catalog keys, each written out so the catalog test finds it. One with
+ * `billing` shows only while billing is so: a copy that sells nothing never mentions paying.
+ */
+const FAQ: readonly { id: string; question: string; answer: string; billing?: boolean }[] = [
   { id: `faq-bank`, question: `HomeFaq.bankQuestion`, answer: `HomeFaq.bankAnswer` },
   { id: `faq-other`, question: `HomeFaq.otherQuestion`, answer: `HomeFaq.otherAnswer` },
   { id: `faq-rates`, question: `HomeFaq.ratesQuestion`, answer: `HomeFaq.ratesAnswer` },
-  { id: `faq-hide`, question: `HomeFaq.hideQuestion`, answer: `HomeFaq.hideAnswer` },
-  { id: `faq-trial`, question: `HomeFaq.trialQuestion`, answer: `HomeFaq.trialAnswer` },
+  {
+    id: `faq-hide`,
+    question: `HomeFaq.hideQuestion`,
+    answer: `HomeFaq.hideAnswer`,
+    billing: false,
+  },
+  {
+    id: `faq-hide`,
+    question: `HomeFaq.hideQuestion`,
+    answer: `HomeFaq.hideAnswerPlan`,
+    billing: true,
+  },
+  {
+    id: `faq-trial`,
+    question: `HomeFaq.trialQuestion`,
+    answer: `HomeFaq.trialAnswer`,
+    billing: true,
+  },
   { id: `faq-phone`, question: `HomeFaq.phoneQuestion`, answer: `HomeFaq.phoneAnswer` },
-  { id: `faq-stop`, question: `HomeFaq.stopQuestion`, answer: `HomeFaq.stopAnswer` },
-] as const
+  {
+    id: `faq-stop`,
+    question: `HomeFaq.stopQuestion`,
+    answer: `HomeFaq.stopAnswer`,
+    billing: true,
+  },
+]
 
 /** The questions in the language of `t`, each answer as plain text for the structured data. */
-function faqItems(t: Translator<string>) {
+function faqItems(t: Translator<string>, billing: boolean) {
   const values = householdValues(t.language)
-  return FAQ.map(({ id, question, answer }) => ({
-    id,
-    question: t.t(question),
-    answerText: t.t(answer, values),
-  }))
+  return FAQ.filter((item) => item.billing === undefined || item.billing === billing)
+    .map(({ id, question, answer }) => ({
+      id,
+      question: t.t(question),
+      answerText: t.t(answer, values),
+    }))
 }
 
 /**
@@ -140,7 +170,7 @@ function homeJsonLd(
       { withPaidPlans: billing },
     ),
     PERSON_JSON_LD,
-    faqPageJsonLd(faqItems(t)),
+    faqPageJsonLd(faqItems(t, billing)),
     ...(organization ? [organization] : []),
   ]
 }
@@ -221,10 +251,10 @@ function Rows({ tone }: { tone: BandTone }): JSX.Element {
             <ShotFigure
               lazy
               shot={{
-                name: `feature-transfers`,
-                height: 576,
-                alt: t.t(`FeaturePageTransfers.alt`),
-                caption: t.t(`FeaturePageTransfers.caption`),
+                name: `for-expats`,
+                height: 1268,
+                alt: t.t(`FeaturePageMultiCurrency.alt`),
+                caption: t.t(`FeaturePageMultiCurrency.caption`),
               }}
             />
           }
@@ -416,14 +446,14 @@ function Posts(
   )
 }
 
-function Questions({ tone }: { tone: BandTone }): JSX.Element {
+function Questions({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
   const { t } = useSite()
   return (
     <Band tone={tone} id="faq" labelledBy="faq-title" width="3xl">
       <div class="flex flex-col gap-8">
         <SectionIntro id="faq-title" title={t.t(`HomeFaq.title`)} />
         <FaqList
-          items={faqItems(t).map((item) => ({
+          items={faqItems(t, billing).map((item) => ({
             id: item.id,
             question: item.question,
             answer: <p>{item.answerText}</p>,
@@ -443,7 +473,7 @@ function Questions({ tone }: { tone: BandTone }): JSX.Element {
 export default define.page(function Home({ state }) {
   const { t } = useSite()
   const head: SitePageHead = {
-    ...homeHead(t),
+    ...homeHead(t, state.billing),
     og: `home`,
     jsonLd: homeJsonLd(t, state.webAppOrigin, state.billing, state.contactLinks ?? []),
   }
@@ -457,7 +487,7 @@ export default define.page(function Home({ state }) {
     (tone) => <Trust tone={tone} />,
     (tone) => <Maker tone={tone} />,
     ...(posts.length > 0 ? [(tone: BandTone) => <Posts tone={tone} posts={posts} />] : []),
-    (tone) => <Questions tone={tone} />,
+    (tone) => <Questions tone={tone} billing={state.billing} />,
   ]
   return (
     <SiteFrame state={state} path="/" head={head}>

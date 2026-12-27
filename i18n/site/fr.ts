@@ -4,7 +4,7 @@ export default {
   "SiteNav.features": "Fonctionnalités",
   "SiteNav.blog": "Blog",
   "HeaderAction.selfHost": "Auto-héberger",
-  "HeaderAction.signUp": "S’inscrire",
+  "HeaderAction.signUp": "Créer un compte",
   "SiteFrame.skip": "Aller au contenu",
   "SiteFooter.pitch":
     "Une application de budget multidevise et open source, pour les couples, les familles et les personnes seules.",
@@ -153,7 +153,7 @@ export default {
   "HomeMaker.code": "Lire le code sur GitHub",
   "HomeClosing.title": "Faites le tour avant de décider",
   "HomeClosing.lead":
-    "La démo est l’application complète avec des données d’exemple. Aucun compte utilisateur requis.",
+    "Essayez la vraie application avec des données d’exemple, sans compte utilisateur. Il en faut un seulement pour importer des fichiers, inviter des proches ou utiliser Telegram.",
   "HomeEntries.title": "Comment vos opérations arrivent dans Pursekin",
   "HomeEntries.lead":
     "Pursekin ne se connecte pas à votre banque et ne demande jamais vos identifiants bancaires. Vous choisissez ce qui y entre.",
@@ -195,10 +195,12 @@ export default {
     "Oui. Pursekin importe les exports de YNAB, Actual Budget, Firefly III et de plusieurs autres applications, avec leurs comptes, catégories et virements.",
   "HomeFaq.ratesQuestion": "Quelles devises ont un taux de change ?",
   "HomeFaq.ratesAnswer":
-    "Les taux du jour couvrent environ 30 devises. Pour les autres, tapez les deux montants et Pursekin garde votre propre taux. Si une devise n’a pas de taux, le total la laisse de côté et l’indique.",
+    "Les taux du jour couvrent plus de 150 devises. Pour les autres, tapez les deux montants et Pursekin garde votre propre taux. Si une devise n’a pas de taux, le total la laisse de côté et l’indique.",
   "HomeFaq.hideQuestion": "Puis-je cacher un compte à mon partenaire ?",
   "HomeFaq.hideAnswer":
     "Non. Tout le foyer voit tous ses comptes. Pour votre argent personnel, créez un autre foyer et passez de l’un à l’autre avec le même identifiant.",
+  "HomeFaq.hideAnswerPlan":
+    "Non. Tout le foyer voit tous ses comptes. Pour votre argent personnel, créez un autre foyer et passez de l’un à l’autre avec le même identifiant. Chaque foyer a besoin de son propre forfait payant.",
   "HomeFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "HomeFaq.trialAnswer":
     "Non, mais vous pouvez essayer la démo sans compte utilisateur. Si vous payez et que Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
@@ -207,7 +209,7 @@ export default {
     "Pas encore sur l’App Store ni sur Google Play. Vous pouvez installer Pursekin depuis le navigateur de votre téléphone, et il s’ouvre sans connexion.",
   "HomeFaq.stopQuestion": "Que deviennent mes données si j’arrête de payer ?",
   "HomeFaq.stopAnswer":
-    "Elles restent. Vous pouvez toujours les ouvrir, les modifier, les supprimer et les exporter. Vous pouvez aussi déplacer votre foyer sur votre propre serveur.",
+    "Elles restent. Vous pouvez toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter quoi que ce soit, il faut reprendre le forfait. Vous pouvez aussi déplacer votre foyer sur votre propre serveur.",
   "HomeHero.github": "Suivre le développement sur GitHub",
   "HomeHero.status":
     "En ligne et utilisable, dans le cloud ou sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",

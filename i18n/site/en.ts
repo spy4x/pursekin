@@ -143,7 +143,8 @@ export default {
   "HomeMaker.about": "About me",
   "HomeMaker.code": "Read the code on GitHub",
   "HomeClosing.title": "Look around before you decide",
-  "HomeClosing.lead": "The demo is the full app with sample data. You do not need an account.",
+  "HomeClosing.lead":
+    "Try the real app with sample data, no account needed. Importing files, inviting people and Telegram need an account.",
   "HomeEntries.title": "How your transactions get in",
   "HomeEntries.lead":
     "Pursekin does not connect to your bank and never asks for your bank login. You choose what goes in.",
@@ -183,10 +184,12 @@ export default {
     "Yes. Pursekin imports exports from YNAB, Actual Budget, Firefly III and several other apps, with their accounts, categories and transfers.",
   "HomeFaq.ratesQuestion": "Which currencies have exchange rates?",
   "HomeFaq.ratesAnswer":
-    "Daily rates cover about 30 currencies. For any other, type both amounts and Pursekin keeps your own rate. If a currency has no rate, the total leaves it out and says so.",
+    "Daily rates cover more than 150 currencies. For any other, type both amounts and Pursekin keeps your own rate. If a currency has no rate, the total leaves it out and says so.",
   "HomeFaq.hideQuestion": "Can I hide an account from my partner?",
   "HomeFaq.hideAnswer":
     "No. Everyone in a household sees all its accounts. For private money, create a separate household and switch between the two with the same login.",
+  "HomeFaq.hideAnswerPlan":
+    "No. Everyone in a household sees all its accounts. For private money, create a separate household and switch between the two with the same login. Each household needs its own paid plan.",
   "HomeFaq.trialQuestion": "Is there a free trial?",
   "HomeFaq.trialAnswer":
     "No, but you can try the demo without an account. If you pay and Pursekin is not right for you, email {email} within {days} days of your first payment for a full refund.",
@@ -195,7 +198,7 @@ export default {
     "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
   "HomeFaq.stopQuestion": "What happens to my data if I stop paying?",
   "HomeFaq.stopAnswer":
-    "It stays. You can still open, edit, delete and export it. You can also move your household to your own server.",
+    "It stays. You can still open, edit, delete and export it. To add anything new, you need the plan again. You can also move your household to your own server.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
     "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",

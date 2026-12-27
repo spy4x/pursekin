@@ -4,7 +4,7 @@ export default {
   "SiteNav.features": "Funktionen",
   "SiteNav.blog": "Blog",
   "HeaderAction.selfHost": "Selbst hosten",
-  "HeaderAction.signUp": "Konto anlegen",
+  "HeaderAction.signUp": "Registrieren",
   "SiteFrame.skip": "Zum Inhalt springen",
   "SiteFooter.pitch":
     "Ein Open-Source-Haushaltsbuch für mehrere Währungen, für Paare, Familien und Einzelpersonen.",
@@ -118,7 +118,7 @@ export default {
   "NewsletterOff.releases": "Releases auf GitHub",
   "CtaBand.title": "In einer Minute in Aktion sehen",
   "CtaBand.lead": "Öffne die Demo ohne Registrierung: Dein Gastkonto startet mit Beispieldaten.",
-  "CtaBand.signUp": "Konto erstellen",
+  "CtaBand.signUp": "Registrieren",
   "SiteNav.logIn": "Anmelden",
   "Home.title": "Pursekin: Haushaltsbuch für mehrere Währungen",
   "Home.description":
@@ -154,7 +154,7 @@ export default {
   "HomeMaker.code": "Den Code auf GitHub lesen",
   "HomeClosing.title": "Sieh dich um, bevor du dich entscheidest",
   "HomeClosing.lead":
-    "Die Demo ist die vollständige App mit Beispieldaten. Du brauchst kein Benutzerkonto.",
+    "Probier die echte App mit Beispieldaten aus, ganz ohne Benutzerkonto. Nur um Dateien zu importieren, andere einzuladen oder Telegram zu nutzen, brauchst du eins.",
   "HomeEntries.title": "So kommen deine Buchungen hinein",
   "HomeEntries.lead":
     "Pursekin verbindet sich nicht mit deiner Bank und fragt nie nach deinen Bankzugangsdaten. Du entscheidest, was hineinkommt.",
@@ -196,10 +196,12 @@ export default {
     "Ja. Pursekin importiert Exporte aus YNAB, Actual Budget, Firefly III und einigen weiteren Apps, samt Konten, Kategorien und Umbuchungen.",
   "HomeFaq.ratesQuestion": "Für welche Währungen gibt es Wechselkurse?",
   "HomeFaq.ratesAnswer":
-    "Tageskurse gibt es für rund 30 Währungen. Bei allen anderen gibst du beide Beträge ein, und Pursekin merkt sich deinen eigenen Kurs. Hat eine Währung keinen Kurs, bleibt sie aus der Summe heraus, und das steht auch dabei.",
+    "Tageskurse gibt es für mehr als 150 Währungen. Bei allen anderen gibst du beide Beträge ein, und Pursekin merkt sich deinen eigenen Kurs. Hat eine Währung keinen Kurs, bleibt sie aus der Summe heraus, und das steht auch dabei.",
   "HomeFaq.hideQuestion": "Kann ich ein Konto vor meinem Partner verbergen?",
   "HomeFaq.hideAnswer":
     "Nein. Alle im Haushalt sehen alle seine Konten. Für eigenes Geld legst du einen zweiten Haushalt an und wechselst mit demselben Login zwischen beiden.",
+  "HomeFaq.hideAnswerPlan":
+    "Nein. Alle im Haushalt sehen alle seine Konten. Für eigenes Geld legst du einen zweiten Haushalt an und wechselst mit demselben Login zwischen beiden. Jeder Haushalt braucht seinen eigenen bezahlten Tarif.",
   "HomeFaq.trialQuestion": "Gibt es eine kostenlose Testphase?",
   "HomeFaq.trialAnswer":
     "Nein, aber du kannst die Demo ohne Benutzerkonto ausprobieren. Wenn du zahlst und Pursekin nicht zu dir passt, schreib innerhalb von {days} Tagen nach der ersten Zahlung an {email}, und du bekommst alles erstattet.",
@@ -208,7 +210,7 @@ export default {
     "Noch nicht im App Store oder bei Google Play. Du kannst Pursekin aus dem Browser deines Handys installieren, und es öffnet sich auch ohne Verbindung.",
   "HomeFaq.stopQuestion": "Was passiert mit meinen Daten, wenn ich nicht mehr zahle?",
   "HomeFaq.stopAnswer":
-    "Sie bleiben. Du kannst sie weiter öffnen, bearbeiten, löschen und exportieren. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
+    "Sie bleiben. Du kannst sie weiter öffnen, bearbeiten, löschen und exportieren. Um Neues hinzuzufügen, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
   "HomeHero.github": "Die Entwicklung auf GitHub verfolgen",
   "HomeHero.status":
     "Läuft und ist nutzbar, in der Cloud oder auf deinem eigenen Server. Stand: {date}. <status>Zum aktuellen Stand</status>",
@@ -237,7 +239,7 @@ export default {
   "PricingHousehold.devices": "Live auf jedem Gerät und auch offline lesbar",
   "PricingHousehold.export": "Exportiere deinen Haushalt jederzeit in eine Datei",
   "PricingHousehold.noServer": "Kein Server, um den du dich kümmern musst",
-  "PricingHousehold.action": "Benutzerkonto erstellen",
+  "PricingHousehold.action": "Registrieren",
   "PricingHousehold.payment":
     "Erstelle ein Konto, wähle dann monatlich oder jährlich und zahle über Link, ein Unternehmen von Stripe. {days} Tage Geld-zurück-Garantie.",
   "PricingHousehold.currency":

@@ -6,6 +6,7 @@ import type { Language } from "@domain/identity"
 import { App } from "@spy4x/preact-server"
 import { blogLinkMiddleware } from "./blog.ts"
 import type { MpaConfig } from "./config.ts"
+import { householdValues } from "./household.ts"
 import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import AppWrapper from "./routes/_app.tsx"
@@ -135,15 +136,39 @@ describe(`the home page`, () => {
   })
 
   it(`sells nothing while billing is off`, async () => {
+    // The whole document: head tags, header, content, footer and structured data. `US$` is a
+    // sample account's balance in a picture's description.
+    const selling = /\/sign-up|(?<!US)\$\d|P1M|you pay|paying|refund|money-back|free trial|paid plan/i
     const html = await home({ billing: false })
-    const main = mainOf(html)
 
-    expect(main).not.toContain(`/sign-up`)
-    expect(main).not.toContain(`$`)
-    expect(main).toContain(`data-e2e="home-demo"`)
-    expect(main).toContain(`data-e2e="home-self-host"`)
-    expect(JSON.stringify(jsonLd(html))).not.toContain(`P1M`)
-    expect(JSON.stringify(jsonLd(await home()))).toContain(`P1M`)
+    expect(html.match(selling)?.[0]).toBeUndefined()
+    expect(await home()).toMatch(selling)
+    expect(mainOf(html)).toContain(`data-e2e="home-demo"`)
+    expect(mainOf(html)).toContain(`data-e2e="home-self-host"`)
+  })
+
+  it(`names no price and links no sign-up in any language while billing is off`, async () => {
+    for (const language of SITE_LANGUAGES) {
+      const html = await home({ language, billing: false })
+      const { monthly, yearly } = householdValues(language)
+      const found = [`/sign-up`, monthly, yearly].filter((text) => html.includes(text))
+
+      expect({ language, found }).toEqual({ language, found: [] })
+    }
+  })
+
+  it(`names the button that creates an account the same way across the page`, async () => {
+    for (const language of SITE_LANGUAGES) {
+      const html = await home({ language })
+      const buttons = [...html.matchAll(/<a\b[^>]*\/sign-up"[^>]*>([\s\S]*?)<\/a>/g)]
+        .map(([tag, label]) => ({ header: tag.includes(`site-sign-up`), label: textOf(label) }))
+        // The English header is shorter on purpose: "Sign up".
+        .filter(({ header }) => !(header && language === `en`))
+
+      expect(buttons.length).toBeGreaterThanOrEqual(language === `en` ? 3 : 4)
+      expect({ language, labels: [...new Set(buttons.map(({ label }) => label))] })
+        .toEqual({ language, labels: [buttons[0].label] })
+    }
   })
 
   it(`shows the three newest posts of the page's language`, async () => {

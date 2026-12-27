@@ -5,7 +5,9 @@ import { HOUSEHOLD, householdValues } from "../household.ts"
 import { REPOSITORY_URL } from "../brand.ts"
 import { useSite } from "../use-site.tsx"
 
-const NOTE_LINK = `underline underline-offset-2 hover:text-foreground`
+// 44 px to tap in a line of 20 px: the negative margin keeps the card's height.
+const NOTE_LINK =
+  `-my-3 inline-flex min-h-11 items-center underline underline-offset-2 hover:text-foreground`
 
 export interface PlanCardsProps {
   /** The app's origin, where "Create an account" leads. */

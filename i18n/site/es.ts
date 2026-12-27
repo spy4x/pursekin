@@ -114,7 +114,7 @@ export default {
   "CtaBand.title": "Míralo funcionar en un minuto",
   "CtaBand.lead":
     "Abre la demo sin registrarte: tu cuenta de invitado empieza con datos de ejemplo.",
-  "CtaBand.signUp": "Crear una cuenta",
+  "CtaBand.signUp": "Crear cuenta",
   "SiteNav.logIn": "Entrar",
   "Home.title": "Pursekin: presupuesto familiar en varias monedas",
   "Home.description":
@@ -150,7 +150,7 @@ export default {
   "HomeMaker.code": "Lee el código en GitHub",
   "HomeClosing.title": "Echa un vistazo antes de decidir",
   "HomeClosing.lead":
-    "La demo es la app completa con datos de ejemplo. No necesitas una cuenta de usuario.",
+    "Prueba la app real con datos de ejemplo, sin crear una cuenta de usuario. Solo la necesitas para importar archivos, invitar a otras personas y usar Telegram.",
   "HomeEntries.title": "Cómo entran tus movimientos",
   "HomeEntries.lead":
     "Pursekin no se conecta a tu banco y nunca te pide la clave del banco. Tú decides qué entra.",
@@ -191,10 +191,12 @@ export default {
     "Sí. Pursekin importa las exportaciones de YNAB, Actual Budget, Firefly III y varias apps más, con sus cuentas, categorías y transferencias.",
   "HomeFaq.ratesQuestion": "¿Qué monedas tienen tipo de cambio?",
   "HomeFaq.ratesAnswer":
-    "Hay tipos diarios para unas 30 monedas. Para las demás, escribe los dos importes y Pursekin guarda tu propio tipo. Si una moneda no tiene tipo de cambio, el total la deja fuera y te lo dice.",
+    "Hay tipos diarios para más de 150 monedas. Para las demás, escribe los dos importes y Pursekin guarda tu propio tipo. Si una moneda no tiene tipo de cambio, el total la deja fuera y te lo dice.",
   "HomeFaq.hideQuestion": "¿Puedo ocultarle una cuenta a mi pareja?",
   "HomeFaq.hideAnswer":
     "No. Todas las personas de un hogar ven todas sus cuentas. Para tu dinero privado, crea otro hogar y cambia de uno a otro con el mismo acceso.",
+  "HomeFaq.hideAnswerPlan":
+    "No. Todas las personas de un hogar ven todas sus cuentas. Para tu dinero privado, crea otro hogar y cambia de uno a otro con el mismo acceso. Cada hogar necesita su propio plan de pago.",
   "HomeFaq.trialQuestion": "¿Hay prueba gratis?",
   "HomeFaq.trialAnswer":
     "No, pero puedes probar la demo sin crear una cuenta de usuario. Si pagas y Pursekin no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo.",
@@ -203,7 +205,7 @@ export default {
     "Todavía no está en el App Store ni en Google Play. Puedes instalar Pursekin desde el navegador del móvil, y se abre sin conexión.",
   "HomeFaq.stopQuestion": "¿Qué pasa con mis datos si dejo de pagar?",
   "HomeFaq.stopAnswer":
-    "Se quedan. Puedes seguir abriéndolos, editándolos, eliminándolos y exportándolos. También puedes llevar tu hogar a tu propio servidor.",
+    "Se quedan. Puedes seguir abriéndolos, editándolos, eliminándolos y exportándolos. Para añadir algo nuevo, necesitas volver a tener el plan. También puedes llevar tu hogar a tu propio servidor.",
   "HomeHero.github": "Sigue el desarrollo en GitHub",
   "HomeHero.status":
     "Ya funciona y puedes usarlo, en la nube o en tu propio servidor. Actualizado el {date}. <status>Cómo va</status>",
@@ -233,7 +235,7 @@ export default {
   "PricingHousehold.devices": "Al día en todos tus dispositivos, y se puede leer sin conexión",
   "PricingHousehold.export": "Exporta tu hogar a un archivo cuando quieras",
   "PricingHousehold.noServer": "Sin servidores que mantener",
-  "PricingHousehold.action": "Crear una cuenta",
+  "PricingHousehold.action": "Crear cuenta",
   "PricingHousehold.payment":
     "Crea una cuenta, elige pago mensual o anual y paga a través de Link, una empresa de Stripe. Garantía de reembolso de {days} días.",
   "PricingHousehold.currency":

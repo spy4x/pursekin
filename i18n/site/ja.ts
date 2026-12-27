@@ -4,7 +4,7 @@ export default {
   "SiteNav.features": "機能",
   "SiteNav.blog": "ブログ",
   "HeaderAction.selfHost": "セルフ\u200bホスト",
-  "HeaderAction.signUp": "新規登録",
+  "HeaderAction.signUp": "アカウントを作成",
   "SiteFrame.skip": "本文へスキップ",
   "SiteFooter.pitch":
     "カップル、家族、個人のための、複数通貨に対応したオープンソースの家計簿アプリ。",
@@ -153,7 +153,8 @@ export default {
   "HomeMaker.about": "私について",
   "HomeMaker.code": "GitHub でコードを読む",
   "HomeClosing.title": "決める前に、中を見てみませんか",
-  "HomeClosing.lead": "デモはサンプルデータの入った完全なアプリです。アカウント登録は不要です。",
+  "HomeClosing.lead":
+    "サンプルデータの入った本物のアプリを、アカウントなしで試せます。ファイルの取り込み、メンバーの招待、Telegram の利用にはアカウントが必要です。",
   "HomeEntries.title": "取引の入れ方",
   "HomeEntries.lead":
     "Pursekin は銀行と連携せず、銀行のログイン情報を尋ねることもありません。何を入れるかは自分で選べます。",
@@ -181,7 +182,7 @@ export default {
     "Pursekin が銀行のログイン情報を持つことはなく、お金を動かすこともできません。",
   "HomeTrust.seeTitle": "見られる人",
   "HomeTrust.seeText":
-    "招待した人だけです。広告はなく、データを売ることもありません。エンドツーエンドの暗号化はしていません。合計を計算するために、サーバーがデータを読みます。",
+    "あなたが招待した人です。広告はなく、データを売ることもありません。エンドツーエンドの暗号化はしていません。合計を計算するために、サーバーがデータを読みます。",
   "HomeTrust.leaveTitle": "いつでもやめられます",
   "HomeTrust.leaveText":
     "世帯のオーナーは、いつでもファイルに書き出して、自分のサーバーに取り込めます。",
@@ -195,10 +196,12 @@ export default {
     "はい。YNAB、Actual Budget、Firefly III など、いくつかのアプリから書き出したデータを、口座、カテゴリ、振替ごと取り込めます。",
   "HomeFaq.ratesQuestion": "為替レートがあるのはどの通貨ですか？",
   "HomeFaq.ratesAnswer":
-    "毎日のレートがあるのは約30通貨です。それ以外は両方の金額を入力すれば、Pursekin がそのレートを記録します。レートのない通貨は合計に含めず、そのことを表示します。",
+    "150を超える通貨に毎日のレートがあります。それ以外は両方の金額を入力すれば、Pursekin がそのレートを記録します。レートのない通貨は合計に含めず、そのことを表示します。",
   "HomeFaq.hideQuestion": "パートナーに口座を隠せますか？",
   "HomeFaq.hideAnswer":
     "いいえ。世帯の全員が、その世帯のすべての口座を見られます。自分だけのお金は別の世帯を作って管理し、同じアカウントで切り替えてください。",
+  "HomeFaq.hideAnswerPlan":
+    "いいえ。世帯の全員が、その世帯のすべての口座を見られます。自分だけのお金は別の世帯を作って管理し、同じアカウントで切り替えてください。有料プランは世帯ごとに必要です。",
   "HomeFaq.trialQuestion": "無料トライアルはありますか？",
   "HomeFaq.trialAnswer":
     "ありませんが、アカウントなしでデモを試せます。お支払い後に合わないと感じた場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
@@ -207,7 +210,7 @@ export default {
     "App Store と Google Play にはまだありません。スマートフォンのブラウザからインストールでき、オフラインでも開きます。",
   "HomeFaq.stopQuestion": "支払いをやめると、データはどうなりますか？",
   "HomeFaq.stopAnswer":
-    "残ります。これまでどおり開いて、編集し、削除し、書き出せます。世帯を自分のサーバーに移すこともできます。",
+    "残ります。これまでどおり開いて、編集し、削除し、書き出せます。新しく追加するには、もう一度プランが必要です。世帯を自分のサーバーに移すこともできます。",
   "HomeHero.github": "GitHub で開発を追う",
   "HomeHero.status":
     "公開中で、クラウドでもご自分のサーバーでもすぐ使えます。{date}更新。<status>現在の状況</status>",

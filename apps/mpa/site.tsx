@@ -286,14 +286,15 @@ export function languageAlternates(
 /** What every page hands {@link SiteFrame}. */
 export interface SiteFrameProps {
   /**
-   * The request's state: the website's own origin for canonical links, the SPA's for actions, and
-   * whether the footer offers the newsletter.
+   * The request's state: the website's own origin for canonical links, the SPA's for actions,
+   * whether the header offers an account, and whether the footer offers the newsletter.
    */
   state: Pick<
     State,
     | "webAppOrigin"
     | "spaOrigin"
     | "demoOrigin"
+    | "billing"
     | "newsletter"
     | "formTicket"
     | "blog"
@@ -435,7 +436,7 @@ export function SiteFrame(
                 href={languageHref}
               />
             </div>
-            <HeaderAction spaOrigin={state.spaOrigin} />
+            {state.billing && <HeaderAction spaOrigin={state.spaOrigin} />}
           </>
         }
       />
@@ -482,8 +483,8 @@ export function SiteFrame(
 }
 
 /**
- * The header's button: account creation in the app, the same link as the pricing page's. An
- * outline, so it never outshines the page's own main button.
+ * The header's button while billing is on: account creation in the app, the same link as the
+ * pricing page's. An outline, so it never outshines the page's own main button.
  */
 function HeaderAction({ spaOrigin }: { spaOrigin: string }): JSX.Element {
   const { t } = useSite()

@@ -861,7 +861,7 @@ HeaderAction.signUp	5e2b8e96503d722e
 Home.description	6e0607ef3421c1a8
 Home.title	8fdbce8c00aa1ae5
 HomeBlog.title	47c53aa6db0a5937
-HomeClosing.lead	f6082c34ce25b598
+HomeClosing.lead	c2374d538d9d87aa
 HomeClosing.title	50caf7620d4f66a0
 HomeCost.compare	a0648053ce8aaaa3
 HomeCost.guide	e0960e5c3a8ed983
@@ -883,14 +883,15 @@ HomeFaq.bankAnswer	ff80eea0600be5bb
 HomeFaq.bankQuestion	4a1487e8b5619f17
 HomeFaq.eyebrow	9a72221a27476f3e
 HomeFaq.hideAnswer	ce3bece41c059db2
+HomeFaq.hideAnswerPlan	c8c52b175181be06
 HomeFaq.hideQuestion	d2fd2ba3d3e11b5f
 HomeFaq.otherAnswer	2d08394ee30dddfe
 HomeFaq.otherQuestion	0df62d7dd779c29f
 HomeFaq.phoneAnswer	6fcb25fc2e7f93b7
 HomeFaq.phoneQuestion	8147970704cbda8a
-HomeFaq.ratesAnswer	d8556f968895138a
+HomeFaq.ratesAnswer	f7a0289f0e5c2403
 HomeFaq.ratesQuestion	3650f801708db1f2
-HomeFaq.stopAnswer	b94ad547856733f9
+HomeFaq.stopAnswer	3bcc2dd409b5d7d0
 HomeFaq.stopQuestion	f17e3eaa33090098
 HomeFaq.title	74e492d5d0df0bab
 HomeFaq.trialAnswer	fbb9c8e16ce0bb24

@@ -4,7 +4,7 @@ export default {
   "SiteNav.features": "功能",
   "SiteNav.blog": "博客",
   "HeaderAction.selfHost": "自托管",
-  "HeaderAction.signUp": "注册",
+  "HeaderAction.signUp": "注册账号",
   "SiteFrame.skip": "跳到正文",
   "SiteFooter.pitch": "支持多币种的开源记账应用，适合情侣、家庭和个人使用。",
   "SiteFooter.builtBy": "由 <author>{name}</author> 公开构建。AGPL‑3.0 许可证。",
@@ -99,7 +99,7 @@ export default {
   "NewsletterOff.releases": "GitHub 上的版本发布",
   "CtaBand.title": "一分钟看它跑起来",
   "CtaBand.lead": "无需注册即可打开演示：你的访客账号自带示例数据。",
-  "CtaBand.signUp": "创建账号",
+  "CtaBand.signUp": "注册账号",
   "SiteNav.logIn": "登录",
   "Home.title": "Pursekin：支持多币种的家庭记账应用",
   "Home.description":
@@ -130,7 +130,8 @@ export default {
   "HomeMaker.about": "关于我",
   "HomeMaker.code": "在 GitHub 上阅读代码",
   "HomeClosing.title": "先看看，再决定",
-  "HomeClosing.lead": "演示版就是装有示例数据的完整应用，无需账号。",
+  "HomeClosing.lead":
+    "无需账号，就能用示例数据试用真实的应用。导入文件、邀请他人和使用 Telegram 则需要账号。",
   "HomeEntries.title": "交易怎么记进来",
   "HomeEntries.lead": "Pursekin 不连接你的银行，也从不索要银行登录信息。记什么由你决定。",
   "HomeEntries.fileTitle": "导入银行的文件",
@@ -153,7 +154,7 @@ export default {
   "HomeTrust.bankText": "Pursekin 从不掌握你的银行登录信息，也无法动用你的钱。",
   "HomeTrust.seeTitle": "谁能看到",
   "HomeTrust.seeText":
-    "只有你邀请的人。没有广告，也绝不出售你的数据。数据没有端到端加密：服务器需要读取数据来计算总额。",
+    "你邀请的人。没有广告，也绝不出售你的数据。数据没有端到端加密：服务器需要读取数据来计算总额。",
   "HomeTrust.leaveTitle": "随时可以离开",
   "HomeTrust.leaveText": "家庭的所有者可以随时把数据导出为文件，并导入到自己的服务器。",
   "HomeTrust.stopTitle": "如果 Pursekin 停止运营",
@@ -166,10 +167,12 @@ export default {
     "可以。Pursekin 能导入 YNAB、Actual Budget、Firefly III 等多款应用导出的数据，包括账户、分类和转账。",
   "HomeFaq.ratesQuestion": "哪些货币有汇率？",
   "HomeFaq.ratesAnswer":
-    "每日汇率覆盖约 30 种货币。其他货币可以同时输入两边的金额，Pursekin 会保存你自己的汇率。没有汇率的货币不会计入总额，页面上会注明。",
+    "每日汇率覆盖 150 多种货币。其他货币可以同时输入两边的金额，Pursekin 会保存你自己的汇率。没有汇率的货币不会计入总额，页面上会注明。",
   "HomeFaq.hideQuestion": "能对伴侣隐藏某个账户吗？",
   "HomeFaq.hideAnswer":
     "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。",
+  "HomeFaq.hideAnswerPlan":
+    "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。每个家庭都需要自己的付费套餐。",
   "HomeFaq.trialQuestion": "有免费试用吗？",
   "HomeFaq.trialAnswer":
     "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
@@ -178,7 +181,7 @@ export default {
     "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
   "HomeFaq.stopQuestion": "停止付费后，我的数据会怎样？",
   "HomeFaq.stopAnswer":
-    "数据会保留。你仍然可以打开、编辑、删除和导出，也可以把家庭迁移到自己的服务器。",
+    "数据会保留。你仍然可以打开、编辑、删除和导出，但要添加新内容，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器。",
   "HomeHero.github": "在 GitHub 上关注开发进展",
   "HomeHero.status":
     "已上线，可以直接使用，云端或自己的服务器均可。更新于 {date}。<status>当前进展</status>",
