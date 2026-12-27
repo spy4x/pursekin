@@ -1,0 +1,128 @@
+import { expect } from "@std/expect"
+import { describe, it } from "@std/testing/bdd"
+import { App } from "@spy4x/preact-server"
+import AppWrapper from "./routes/_app.tsx"
+import Layout from "./routes/_layout.tsx"
+import { handler as hub } from "./routes/[[lang]]/alternatives/index.tsx"
+import { handler as comparison } from "./routes/[[lang]]/alternatives/[slug].tsx"
+import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
+import { handler as audience } from "./routes/[[lang]]/for/[slug].tsx"
+import { blogLinkMiddleware } from "./blog.ts"
+import { POST_LINES } from "./components/post-line.tsx"
+import { pageMiddleware } from "./middleware.ts"
+import type { State } from "./utils.ts"
+
+const site = `https://www.example.com`
+const config = {
+  apiUrl: `http://api:8000`,
+  webAppOrigin: site,
+  apiOrigin: `https://app.example.com`,
+}
+const info = {
+  remoteAddr: { transport: `tcp`, hostname: `192.0.2.7`, port: 4000 },
+  completed: Promise.resolve(),
+} as Deno.ServeHandlerInfo<Deno.NetAddr>
+const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
+
+const YNAB = `does-ynab-support-multiple-currencies`
+const SELF_HOSTED = `best-self-hosted-budget-apps`
+
+/** Reads the post line of a page while the blog's API lists `slugs` as live English posts. */
+async function siteWith(slugs: string[]) {
+  const posts = slugs.map((slug) => ({
+    slug,
+    language: `en`,
+    title: slug,
+    description: slug,
+    topic: null,
+    publishedAt: `2026-12-28T06:00:00.000Z`,
+    updatedAt: null,
+    readingMinutes: 4,
+    coverUrl: null,
+    coverFile: null,
+  }))
+  const handler = new App<State>()
+    .use(pageMiddleware(config, () => Promise.resolve(Response.json({ ticket: `t` })), () => true))
+    .use(await blogLinkMiddleware(config, () => Promise.resolve(Response.json({ posts }))))
+    .appWrapper(view(AppWrapper))
+    .layout(`*`, view(Layout))
+    .get(`{/:lang}?/alternatives`, hub.GET!)
+    .get(`{/:lang}?/alternatives/:slug`, comparison.GET!)
+    .get(`{/:lang}?/features/:slug`, feature.GET!)
+    .get(`{/:lang}?/for/:slug`, audience.GET!)
+    .handler()
+  /** The page's post lines, each as its text and where it links to. */
+  return async (path: string) => {
+    const response = await handler(
+      new Request(`${site}${path}`, { headers: { accept: `text/html` } }),
+      info,
+    )
+    expect(response.status).toBe(200)
+    const html = await response.text()
+    return [...html.matchAll(/<p\b[^>]*data-e2e="post-line"[^>]*>([\s\S]*?)<\/p>/g)]
+      .map(([, line]) => ({
+        text: line.replace(/<[^>]*>/g, ``),
+        href: line.match(/href="([^"]*)"/)?.[1],
+      }))
+  }
+}
+
+describe(`the lines that send a reader to a blog post`, () => {
+  it(`link the post from each page where a reader would want it`, async () => {
+    const lines = await siteWith([YNAB, SELF_HOSTED])
+
+    const expected: Record<keyof typeof POST_LINES, { text: string; slug: string }> = {
+      "/alternatives": {
+        text: `Want to host it yourself? Read about the best self-hosted budget apps.`,
+        slug: SELF_HOSTED,
+      },
+      "/alternatives/ynab-multiple-currencies": {
+        text: `Staying on YNAB? Read how to use multiple currencies in YNAB.`,
+        slug: YNAB,
+      },
+      "/alternatives/actual-budget": {
+        text: `Staying on Actual Budget with more than one currency? ` +
+          `See how the Actual Budget workaround plays out over a month.`,
+        slug: YNAB,
+      },
+      "/alternatives/firefly-iii-vs-actual-budget-vs-sure": {
+        text: `For a wider list that includes ezBookkeeping, see the best self-hosted budget apps.`,
+        slug: SELF_HOSTED,
+      },
+      "/features/multi-currency": {
+        text: `From the blog: does YNAB support multiple currencies?`,
+        slug: YNAB,
+      },
+      "/features/self-hosting": {
+        text: `Still choosing what to host? Here you can compare the best self-hosted budget apps.`,
+        slug: SELF_HOSTED,
+      },
+      "/for/expats": {
+        text: `From the blog: budgeting in two currencies with YNAB.`,
+        slug: YNAB,
+      },
+    }
+    for (const [path, { text, slug }] of Object.entries(expected)) {
+      expect({ path, lines: await lines(path) }).toEqual({
+        path,
+        lines: [{ text, href: `/blog/${slug}` }],
+      })
+    }
+  })
+
+  it(`are absent on a German page, because the posts are in English`, async () => {
+    const lines = await siteWith([YNAB, SELF_HOSTED])
+
+    for (const path of Object.keys(POST_LINES)) {
+      expect({ path, lines: await lines(`/de${path}`) }).toEqual({ path, lines: [] })
+    }
+  })
+
+  it(`are absent while the post they name is not live, whatever else the blog has`, async () => {
+    const lines = await siteWith([YNAB])
+
+    expect(await lines(`/for/expats`)).toHaveLength(1)
+    expect(await lines(`/features/self-hosting`)).toEqual([])
+    expect(await lines(`/alternatives`)).toEqual([])
+  })
+})

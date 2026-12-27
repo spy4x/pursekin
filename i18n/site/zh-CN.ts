@@ -446,6 +446,29 @@ export default {
   "PostFigure.CostCalculator.caption": "演示版套餐的税前价格。",
   "PostFigure.CostCalculator.fallback":
     "团队成员：{members} 人。使用演示版 Pro 套餐，每月共需 {total}，每位成员 {price}。",
+  "PostFigure.CurrencySwing.title": "汇率一变，你的总额会怎样",
+  "PostFigure.CurrencySwing.lead": "输入你自己的余额和两个汇率。",
+  "PostFigure.CurrencySwing.dollars": "美元余额",
+  "PostFigure.CurrencySwing.euros": "欧元余额",
+  "PostFigure.CurrencySwing.rateBefore": "1 欧元兑美元，变动前",
+  "PostFigure.CurrencySwing.rateAfter": "1 欧元兑美元，变动后",
+  "PostFigure.CurrencySwing.totalBefore": "变动前总额",
+  "PostFigure.CurrencySwing.totalAfter": "变动后总额",
+  "PostFigure.CurrencySwing.change": "差额",
+  "PostFigure.CurrencySwing.up": "你的总额增加了 {amount}。你没有收入，也没有支出，变的只是汇率。",
+  "PostFigure.CurrencySwing.down": "你的总额减少了 {amount}。你什么都没花，变的只是汇率。",
+  "PostFigure.CurrencySwing.sameRate": "你的总额没有变，因为汇率没有变。",
+  "PostFigure.CurrencySwing.noEuros": "你的总额没有变，因为你没有欧元。",
+  "PostFigure.CurrencySwing.underCent": "你的总额没有变，因为差额不到 1 美分。",
+  "PostFigure.CurrencySwing.invalid": "请输入不小于 0 的余额和大于 0 的汇率。",
+  "PostFigure.CurrencySwing.rate": "1 欧元兑美元",
+  "PostFigure.CurrencySwing.converted": "欧元折合美元",
+  "PostFigure.CurrencySwing.total": "总额",
+  "PostFigure.CurrencySwing.changeFrom": "与 {rate} 相比",
+  "PostFigure.CurrencySwing.caption":
+    "总额以美元计，四舍五入到美分。你输入的内容不会离开这个页面。",
+  "PostFigure.CurrencySwing.fallback":
+    "假设你有 {dollars} 和 {euros}，欧元从 {rateBefore} 涨到 {rateAfter}，你的总额就从 {before} 变为 {after}。",
   "PostFigure.HostingCost.title": "Seed 单台服务器与托管技术栈的对比",
   "PostFigure.HostingCost.lead": "选择一台 Hetzner 服务器，以及需要 Vercel 席位的开发者人数。",
   "PostFigure.HostingCost.server": "Hetzner 服务器",
@@ -485,7 +508,7 @@ export default {
     "是的。每个账户保留自己的币种，Pursekin 按每天的汇率把它们换算成家庭的主货币再相加。用其他货币支付的交易，会在换算金额旁保留原始金额。",
   "FeaturePageMultiCurrency.summary": "每个账户用自己的币种，所有合计用你的主货币。",
   "FeaturePageMultiCurrency.how1":
-    "你的家庭选定一种主货币。Pursekin 每天获取欧洲央行的汇率。当你添加一笔与账户币种不同的交易时，Pursekin 按这笔交易当天的汇率换算，并保存两个金额。如果你自己填写两个金额，则保留你自己的汇率。",
+    "你的家庭选定一种主货币。Pursekin 每天获取汇率：欧洲央行的汇率，以及该行未公布的货币所用的其他官方来源汇率。当你添加一笔与账户币种不同的交易时，Pursekin 按这笔交易当天的汇率换算，并保存两个金额。如果你自己填写两个金额，则保留你自己的汇率。",
   "FeaturePageMultiCurrency.how2":
     "概览页以主货币显示你的收入、支出和家庭总额。某种货币没有汇率时，合计会把它排除在外并加以说明，而不是按 0 计算。",
   "FeaturePageMultiCurrency.historyQuestion": "汇率更新后，以前的交易会跟着变吗？",
@@ -499,7 +522,7 @@ export default {
     "可以。填写两个金额，即你支付的金额和从账户扣除的金额，Pursekin 就会保留你自己的汇率，而不用当天的汇率。",
   "FeaturePageMultiCurrency.everyCurrencyQuestion": "Pursekin 每种货币都有每日汇率吗？",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "不是。欧洲央行免费提供的每日汇率覆盖约 30 种货币。其他货币，比如越南盾，需要服务器所有者开启付费汇率源；没有的话，合计会排除这些金额并加以说明。",
+    "不是。有免费每日汇率的货币超过 150 种：欧洲央行公布的货币用欧洲央行汇率，其余货币（比如越南盾）用多个官方来源的综合汇率。没有汇率的货币不计入合计，合计处会注明。",
   "FeaturePageMultiCurrency.alt":
     "Pursekin 的账户页面，以欧元显示的总额下方是四个示例账户：Bangkok account THB 104,750.00、London account £1,840.00、Salary account €5,965.80 和 Dollar savings US$12,500.00。",
   "FeaturePageMultiCurrency.caption": "示例数据。每个账户保留自己的币种，总额以欧元显示。",
@@ -785,9 +808,9 @@ export default {
     "如果你只用一种货币做预算，而且离不开自动银行同步，就继续用 <ynab>YNAB</ynab>。如果想要另一款可以自己托管的免费预算应用，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
     "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
-  "AlternativeYnab.currenciesQuestion": "YNAB 支持多币种吗？",
+  "AlternativeYnab.currenciesQuestion": "和 YNAB 不同，我能把所有币种汇总成一个总额来看吗？",
   "AlternativeYnab.currenciesAnswer":
-    "同一个预算计划里不支持。YNAB 的价格页面说明，不能在单个支出计划中同时使用多种货币，它的帮助文档也建议每种货币单独建一个预算。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
+    "可以。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。YNAB 的每个预算计划只能使用一种货币。",
   "AlternativeYnab.householdQuestion": "我的家人能像 YNAB Together 那样共享 Pursekin 吗？",
   "AlternativeYnab.householdAnswer":
     "可以。Pursekin 家庭里的每个人都用自己的账号和角色登录，看到同样的账户。YNAB Together 同样不需要共用密码。",
@@ -1007,7 +1030,7 @@ export default {
   "AlternativeMaybe.rowForkNote":
     "Sure 是 Maybe Finance 的社区分支，Maybe Finance 的代码仓库已归档。Pursekin 是一款独立的应用。",
   "AlternativeMaybe.rowMaintained": "仍在积极维护",
-  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新稳定版 v2026.12.9 于 2026 年 12 月 10 日发布。",
   "AlternativeMaybe.rowOpenSource": "开源，可免费自托管",
   "AlternativeMaybe.rowOpenSourceNote":
     "不分高下：两者都采用 AGPL-3.0。Sure 用 Docker 运行，Pursekin 用 Docker Compose 运行。",
@@ -1031,7 +1054,7 @@ export default {
     "Pursekin 暂时还不能导入 Maybe Finance 或 Sure 的导出文件，所以目前无法把你在 Maybe 里的历史记录迁移到应用中。如果你很看重历史记录，现在选 Sure 更稳妥。",
   "AlternativeMaybe.maintainedQuestion": "Maybe Finance 还在维护吗？",
   "AlternativeMaybe.maintainedAnswer":
-    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新稳定版 v2026.12.9 于 2026 年 12 月 10 日发布。",
   "AlternativeMaybe.sureQuestion": "Sure 是什么？它和 Pursekin 有什么不同？",
   "AlternativeMaybe.sureAnswer":
     "Sure 是 Maybe Finance 的社区分支，同样采用 AGPL-3.0 许可证。它通过 Plaid、SimpleFIN 等服务商连接银行，能跟踪投资账户，还有 AI 助手。Pursekin 不连接银行，而是读取你的银行对账单文件，也没有 AI 助手；它的投资账户会列出持仓及其当前价值，但不显示收益。两者都支持多种货币的账户，也都让家里每个人用自己的账号登录。",
@@ -1259,7 +1282,8 @@ export default {
   "FeatureMultiCurrency.title": "多种货币，一个总额",
   "FeatureMultiCurrency.lead":
     "选定家庭的主货币后，每个合计都会按资金变动当天的汇率换算成主货币。用其他货币记的交易，会在换算金额旁保留原始金额。",
-  "FeatureMultiCurrency.fact1": "每日参考汇率来自欧洲央行，通过 Frankfurter 获取，无需密钥",
+  "FeatureMultiCurrency.fact1":
+    "每日参考汇率来自欧洲央行和其他官方来源，通过 Frankfurter 获取，无需密钥",
   "FeatureMultiCurrency.fact2": "换算金额按其自身日期的汇率只保存一次，从不改写",
   "FeatureMultiCurrency.fact3": "没有汇率的货币会被排除在合计之外并列出，绝不按 0 计算",
   "FeatureMultiCurrency.code": "阅读资金领域代码",
@@ -1333,7 +1357,8 @@ export default {
   "AudienceExpats.how3":
     "换算后的合计使用公开发布的每日汇率，所以可能与银行实际收取的金额略有出入。",
   "AudienceExpats.blockTitle": "哪些货币可以自动换算",
-  "AudienceExpats.blockBody": "欧洲央行的每日汇率覆盖这些货币：{codes}。",
+  "AudienceExpats.blockBody":
+    "欧洲央行的每日汇率覆盖这些货币：{codes}。其他货币使用多个官方来源的综合汇率，因此超过 150 种货币有每日汇率。",
   "AudienceExpats.limit1": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceExpats.limit3": "提供财务或税务建议。",
   "AudienceExpats.q1": "可以记录银行实际使用的汇率吗？",
@@ -1342,7 +1367,8 @@ export default {
   "AudienceExpats.q2": "新汇率会改变我以前的交易吗？",
   "AudienceExpats.a2": "不会。其他货币的交易会保留两个金额，之后的汇率绝不会改写它。",
   "AudienceExpats.q3": "Pursekin 能换算所有货币吗？",
-  "AudienceExpats.a3": "不能。欧洲央行的每日汇率覆盖约 30 种货币。",
+  "AudienceExpats.a3":
+    "不能。有免费每日汇率的货币超过 150 种。没有汇率的货币金额不计入总额，Pursekin 会注明。",
   "AudienceExpats.q4": "可以把银行对账单导入 Pursekin 吗？",
   "AudienceExpats.a4":
     "可以。导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940。保存前你可以检查每一行。",

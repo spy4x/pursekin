@@ -503,6 +503,35 @@ export default {
   "PostFigure.CostCalculator.caption": "Preise der Demo-Tarife, ohne Steuern.",
   "PostFigure.CostCalculator.fallback":
     "Teammitglieder: {members}. Im Pro-Tarif der Demo zahlen sie {total} im Monat, {price} pro Mitglied.",
+  "PostFigure.CurrencySwing.title": "Was ein neuer Wechselkurs mit deiner Gesamtsumme macht",
+  "PostFigure.CurrencySwing.lead": "Gib deine eigenen Kontostände und zwei Wechselkurse ein.",
+  "PostFigure.CurrencySwing.dollars": "Kontostand in Dollar",
+  "PostFigure.CurrencySwing.euros": "Kontostand in Euro",
+  "PostFigure.CurrencySwing.rateBefore": "Dollar für einen Euro, vorher",
+  "PostFigure.CurrencySwing.rateAfter": "Dollar für einen Euro, nachher",
+  "PostFigure.CurrencySwing.totalBefore": "Summe vorher",
+  "PostFigure.CurrencySwing.totalAfter": "Summe nachher",
+  "PostFigure.CurrencySwing.change": "Differenz",
+  "PostFigure.CurrencySwing.up":
+    "Deine Gesamtsumme ist um {amount} gestiegen. Du hast nichts verdient und nichts ausgegeben: Nur der Kurs hat sich geändert.",
+  "PostFigure.CurrencySwing.down":
+    "Deine Gesamtsumme ist um {amount} gesunken. Du hast nichts ausgegeben: Nur der Kurs hat sich geändert.",
+  "PostFigure.CurrencySwing.sameRate":
+    "Deine Gesamtsumme ist gleich geblieben, weil der Kurs gleich geblieben ist.",
+  "PostFigure.CurrencySwing.noEuros":
+    "Deine Gesamtsumme ist gleich geblieben, weil du keine Euro hast.",
+  "PostFigure.CurrencySwing.underCent":
+    "Deine Gesamtsumme ist gleich geblieben, weil die Änderung weniger als einen Cent ausmacht.",
+  "PostFigure.CurrencySwing.invalid":
+    "Gib einen Kontostand von mindestens 0 und einen Kurs über 0 ein.",
+  "PostFigure.CurrencySwing.rate": "Dollar für einen Euro",
+  "PostFigure.CurrencySwing.converted": "Euro in Dollar",
+  "PostFigure.CurrencySwing.total": "Summe",
+  "PostFigure.CurrencySwing.changeFrom": "Änderung gegenüber {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Summen in Dollar, auf den Cent gerundet. Nichts, was du eingibst, verlässt diese Seite.",
+  "PostFigure.CurrencySwing.fallback":
+    "Bei {dollars} und {euros} ändert sich deine Gesamtsumme von {before} auf {after}, wenn der Euro von {rateBefore} auf {rateAfter} steigt.",
   "PostFigure.HostingCost.title": "Seed auf einem Server gegen einen Managed Stack",
   "PostFigure.HostingCost.lead":
     "Wähle einen Hetzner-Server und wie viele Entwickler einen Vercel-Platz brauchen.",
@@ -545,7 +574,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Jedes Konto in seiner eigenen Währung, jede Summe in deiner Hauptwährung.",
   "FeaturePageMultiCurrency.how1":
-    "Dein Haushalt wählt eine Hauptwährung. Jeden Tag holt Pursekin die Wechselkurse der Europäischen Zentralbank. Trägst du eine Buchung in einer anderen Währung als der ihres Kontos ein, rechnet Pursekin sie zum Kurs ihres eigenen Datums um und speichert beide Beträge. Gibst du beide Beträge selbst ein, gilt stattdessen dein eigener Kurs.",
+    "Dein Haushalt wählt eine Hauptwährung. Jeden Tag holt Pursekin die Wechselkurse: die der Europäischen Zentralbank und, für Währungen, die sie nicht veröffentlicht, die anderer amtlicher Quellen. Trägst du eine Buchung in einer anderen Währung als der ihres Kontos ein, rechnet Pursekin sie zum Kurs ihres eigenen Datums um und speichert beide Beträge. Gibst du beide Beträge selbst ein, gilt stattdessen dein eigener Kurs.",
   "FeaturePageMultiCurrency.how2":
     "Die Übersicht zeigt deine Einnahmen, deine Ausgaben und die Gesamtsumme des Haushalts in der Hauptwährung. Hat eine Währung keinen Kurs, lässt eine Summe sie weg und sagt das, statt sie als null zu zählen.",
   "FeaturePageMultiCurrency.historyQuestion": "Ändert ein neuer Wechselkurs meine alten Buchungen?",
@@ -562,7 +591,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "Hat Pursekin für jede Währung einen Tageskurs?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "Nein. Die kostenlosen Tageskurse der Europäischen Zentralbank decken etwa 30 Währungen ab. Andere, etwa der vietnamesische Dong, brauchen eine kostenpflichtige Kursquelle, die der Betreiber des Servers einschaltet; ohne sie lassen Summen diese Beträge weg und sagen das.",
+    "Nein. Mehr als 150 Währungen haben einen kostenlosen Tageskurs: den der Europäischen Zentralbank, wo sie einen veröffentlicht, und für die übrigen, etwa den vietnamesischen Dong, einen Mischkurs aus amtlichen Quellen. Eine Währung ohne Kurs fehlt in den Summen, und das steht dabei.",
   "FeaturePageMultiCurrency.alt":
     "Die Kontenansicht von Pursekin mit einer Gesamtsumme in Euro über vier Beispielkonten: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 und Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -878,9 +907,10 @@ export default {
     "Wenn du in einer Währung budgetierst und die automatische Synchronisierung mit der Bank nutzt, bleib bei <ynab>YNAB</ynab>. Für ein anderes kostenloses Budget, das du selbst hosten kannst, sieh dir <actual>Actual Budget</actual> an. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeYnab.moving":
     "Deine Historie aus YNAB kannst du mitnehmen. Exportiere in YNAB dein Budget als ZIP-Datei oder ein Register als CSV-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Ein YNAB-Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
-  "AlternativeYnab.currenciesQuestion": "Unterstützt YNAB mehrere Währungen?",
+  "AlternativeYnab.currenciesQuestion":
+    "Sehe ich, anders als bei YNAB, eine Gesamtsumme über alle Währungen?",
   "AlternativeYnab.currenciesAnswer":
-    "Nicht in einem Plan. Laut der Preisseite von YNAB kannst du in einem einzelnen Ausgabenplan nicht mehrere Währungen zusammen nutzen, und die Hilfe von YNAB empfiehlt für jede Währung ein eigenes Budget. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt.",
+    "Ja. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt. Bei YNAB hat jeder Plan nur eine Währung.",
   "AlternativeYnab.householdQuestion":
     "Kann mein Haushalt Pursekin gemeinsam nutzen wie YNAB Together?",
   "AlternativeYnab.householdAnswer":
@@ -1115,7 +1145,7 @@ export default {
     "Sure ist der Community-Fork von Maybe Finance, dessen Repository archiviert ist. Pursekin ist eine eigenständige App.",
   "AlternativeMaybe.rowMaintained": "Wird aktiv weiterentwickelt",
   "AlternativeMaybe.rowMaintainedNote":
-    "Das neueste Release von Sure, v2026.11.30, erschien am 1. Dezember 2026.",
+    "Das neueste stabile Release von Sure, v2026.12.9, erschien am 10. Dezember 2026.",
   "AlternativeMaybe.rowOpenSource": "Open Source und kostenlos selbst zu hosten",
   "AlternativeMaybe.rowOpenSourceNote":
     "Gleichstand: Beide stehen unter AGPL-3.0. Sure läuft mit Docker, Pursekin mit Docker Compose.",
@@ -1140,7 +1170,7 @@ export default {
     "Pursekin kann einen Export aus Maybe Finance oder Sure noch nicht importieren, du kannst deine Historie aus Maybe also heute nicht in die App übernehmen. Wenn dir deine Historie wichtig ist, ist Sure vorerst der sicherere Weg.",
   "AlternativeMaybe.maintainedQuestion": "Wird Maybe Finance noch weiterentwickelt?",
   "AlternativeMaybe.maintainedAnswer":
-    "Nein. Laut README wird das Repository von Maybe Finance nicht mehr aktiv gepflegt, und das letzte Release, v0.6.0, erschien im Juli 2025. Sure, ein Community-Fork davon, entwickelt den Code weiter: Das neueste Release, v2026.11.30, erschien am 1. Dezember 2026.",
+    "Nein. Laut README wird das Repository von Maybe Finance nicht mehr aktiv gepflegt, und das letzte Release, v0.6.0, erschien im Juli 2025. Sure, ein Community-Fork davon, entwickelt den Code weiter: Das neueste stabile Release, v2026.12.9, erschien am 10. Dezember 2026.",
   "AlternativeMaybe.sureQuestion": "Was ist Sure, und worin unterscheidet es sich von Pursekin?",
   "AlternativeMaybe.sureAnswer":
     "Sure ist der Community-Fork von Maybe Finance, unter derselben AGPL-3.0-Lizenz. Es verbindet sich über Anbieter wie Plaid und SimpleFIN mit Banken, verwaltet Depots und hat einen KI-Assistenten. Pursekin verbindet sich nicht mit Banken, sondern liest die Kontoauszüge deiner Bank als Datei, und es hat keinen KI-Assistenten. Seine Anlagekonten zeigen Positionen und ihren heutigen Wert, ohne Gewinne. Beide führen Konten in mehreren Währungen, und in beiden meldet sich jede Person im Haushalt mit eigenem Login an.",
@@ -1397,7 +1427,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Wähle die Hauptwährung deines Haushalts, und jede Summe wird zum Kurs des Tages umgerechnet, an dem das Geld geflossen ist. Eine Buchung in einer anderen Währung behält ihren eigenen Betrag neben dem umgerechneten.",
   "FeatureMultiCurrency.fact1":
-    "Tägliche Referenzkurse der Europäischen Zentralbank über Frankfurter, ohne API-Schlüssel",
+    "Tägliche Referenzkurse der Europäischen Zentralbank und anderer amtlicher Quellen über Frankfurter, ohne API-Schlüssel",
   "FeatureMultiCurrency.fact2":
     "Ein umgerechneter Betrag wird einmal gespeichert, zum Kurs seines eigenen Datums, und nie überschrieben",
   "FeatureMultiCurrency.fact3":
@@ -1482,7 +1512,7 @@ export default {
     "Umgerechnete Summen nutzen einen veröffentlichten Tageskurs und können daher etwas von dem abweichen, was deine Bank berechnet hat.",
   "AudienceExpats.blockTitle": "Welche Währungen automatisch umgerechnet werden",
   "AudienceExpats.blockBody":
-    "Die Tageskurse der Europäischen Zentralbank decken diese Währungen ab: {codes}.",
+    "Die Tageskurse der Europäischen Zentralbank decken diese Währungen ab: {codes}. Andere Währungen nutzen einen Mischkurs aus amtlichen Quellen, sodass mehr als 150 einen Tageskurs haben.",
   "AudienceExpats.limit1":
     "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceExpats.limit3": "Dich finanziell oder steuerlich beraten.",
@@ -1494,7 +1524,7 @@ export default {
     "Nein. Eine Buchung in einer anderen Währung behält beide Beträge, und ein späterer Kurs überschreibt sie nie.",
   "AudienceExpats.q3": "Rechnet Pursekin jede Währung um?",
   "AudienceExpats.a3":
-    "Nein. Die Tageskurse der Europäischen Zentralbank decken rund 30 Währungen ab.",
+    "Nein. Mehr als 150 Währungen haben einen kostenlosen Tageskurs. Ein Betrag in einer Währung ohne Kurs bleibt aus der Summe heraus, und Pursekin sagt das.",
   "AudienceExpats.q4": "Kann ich meine Kontoauszüge in Pursekin importieren?",
   "AudienceExpats.a4":
     "Ja. Importiere die Datei, die deine Bank exportiert: CSV, OFX, QFX, QIF, CAMT.053 oder MT940. Du prüfst jede Zeile, bevor sie gespeichert wird.",

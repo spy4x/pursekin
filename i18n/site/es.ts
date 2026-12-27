@@ -510,6 +510,33 @@ export default {
   "PostFigure.CostCalculator.caption": "Precios de los planes de la demo, sin impuestos.",
   "PostFigure.CostCalculator.fallback":
     "Miembros del equipo: {members}. Con el plan Pro de la demo pagan {total} al mes, {price} por miembro.",
+  "PostFigure.CurrencySwing.title": "Cómo afecta un nuevo tipo de cambio a tu total",
+  "PostFigure.CurrencySwing.lead": "Escribe tus propios saldos y dos tipos de cambio.",
+  "PostFigure.CurrencySwing.dollars": "Saldo en dólares",
+  "PostFigure.CurrencySwing.euros": "Saldo en euros",
+  "PostFigure.CurrencySwing.rateBefore": "Dólares por un euro, antes",
+  "PostFigure.CurrencySwing.rateAfter": "Dólares por un euro, después",
+  "PostFigure.CurrencySwing.totalBefore": "Total antes",
+  "PostFigure.CurrencySwing.totalAfter": "Total después",
+  "PostFigure.CurrencySwing.change": "Diferencia",
+  "PostFigure.CurrencySwing.up":
+    "Tu total subió {amount}. No ganaste ni gastaste nada: solo cambió el tipo de cambio.",
+  "PostFigure.CurrencySwing.down":
+    "Tu total bajó {amount}. No gastaste nada: solo cambió el tipo de cambio.",
+  "PostFigure.CurrencySwing.sameRate": "Tu total no cambió, porque el tipo de cambio es el mismo.",
+  "PostFigure.CurrencySwing.noEuros": "Tu total no cambió, porque no tienes euros.",
+  "PostFigure.CurrencySwing.underCent":
+    "Tu total no cambió, porque la diferencia es de menos de un centavo.",
+  "PostFigure.CurrencySwing.invalid":
+    "Escribe un saldo de 0 o más y un tipo de cambio mayor que 0.",
+  "PostFigure.CurrencySwing.rate": "Dólares por un euro",
+  "PostFigure.CurrencySwing.converted": "Euros en dólares",
+  "PostFigure.CurrencySwing.total": "Total",
+  "PostFigure.CurrencySwing.changeFrom": "Diferencia con {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Totales en dólares, redondeados al centavo. Nada de lo que escribes sale de esta página.",
+  "PostFigure.CurrencySwing.fallback":
+    "Con {dollars} y {euros}, si el euro pasa de {rateBefore} a {rateAfter}, tu total pasa de {before} a {after}.",
   "PostFigure.HostingCost.title": "Seed en un servidor frente a un stack gestionado",
   "PostFigure.HostingCost.lead":
     "Elige un servidor de Hetzner y cuántos desarrolladores necesitan un asiento en Vercel.",
@@ -552,7 +579,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Cada cuenta en su propia moneda, cada total en tu moneda principal.",
   "FeaturePageMultiCurrency.how1":
-    "Tu hogar elige una moneda principal. Cada día, Pursekin obtiene los tipos de cambio del Banco Central Europeo. Cuando añades un movimiento en una moneda distinta de la de su cuenta, Pursekin lo convierte al tipo de cambio de la fecha del movimiento y guarda los dos importes. Si escribes tú los dos importes, se guarda tu propio tipo de cambio.",
+    "Tu hogar elige una moneda principal. Cada día, Pursekin obtiene los tipos de cambio: los del Banco Central Europeo y, para las monedas que el banco no publica, los de otras fuentes oficiales. Cuando añades un movimiento en una moneda distinta de la de su cuenta, Pursekin lo convierte al tipo de cambio de la fecha del movimiento y guarda los dos importes. Si escribes tú los dos importes, se guarda tu propio tipo de cambio.",
   "FeaturePageMultiCurrency.how2":
     "El resumen muestra tus ingresos, tus gastos y el total del hogar en la moneda principal. Cuando una moneda no tiene tipo de cambio, el total la deja fuera y lo indica, en lugar de contarla como cero.",
   "FeaturePageMultiCurrency.historyQuestion":
@@ -570,7 +597,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "¿Tiene Pursekin un tipo de cambio diario para todas las monedas?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "No. Los tipos de cambio diarios y gratuitos del Banco Central Europeo cubren unas 30 monedas. Otras, como el dong vietnamita, necesitan una fuente de pago que active el propietario del servidor; sin ella, los totales dejan fuera esos importes y lo indican.",
+    "No. Más de 150 monedas tienen un tipo diario gratuito: el del Banco Central Europeo para las que publica, y una combinación de fuentes oficiales para las demás, como el dong vietnamita. Una moneda sin tipo queda fuera de los totales, y estos lo indican.",
   "FeaturePageMultiCurrency.alt":
     "Pantalla de cuentas de Pursekin con un total en euros sobre cuatro cuentas de ejemplo: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 y Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -884,9 +911,10 @@ export default {
     "Si presupuestas en una sola moneda y usas la sincronización automática con el banco, quédate en <ynab>YNAB</ynab>. Para otro presupuesto gratis que puedas alojar tú, mira <actual>Actual Budget</actual>. Si buscas una app de código abierto parecida a Pursekin, la más cercana es <sure>Sure</sure>: también AGPL-3.0, y la alojas tú con Docker.",
   "AlternativeYnab.moving":
     "Puedes traer tu historial de YNAB. En YNAB, exporta tu presupuesto como archivo zip, o un registro como archivo CSV. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo: también se importan tus cuentas, categorías y transferencias. Una exportación de YNAB no indica moneda, así que la importación te pide una; si la dejas vacía, se usa la moneda principal de tu hogar. <import>Más sobre cómo importar tu historial</import>.",
-  "AlternativeYnab.currenciesQuestion": "¿YNAB admite varias monedas?",
+  "AlternativeYnab.currenciesQuestion":
+    "¿Puedo ver un único total con todas mis monedas, a diferencia de YNAB?",
   "AlternativeYnab.currenciesAnswer":
-    "En un mismo plan, no. La página de precios de YNAB dice que no se pueden usar varias monedas juntas en un único plan de gastos, y su ayuda recomienda un presupuesto distinto para cada moneda. Pursekin mantiene cada cuenta en su propia moneda, muestra un único total y nombra cualquier moneda para la que no tenga tipo de cambio.",
+    "Sí. Pursekin mantiene cada cuenta en su propia moneda, muestra un único total y nombra cualquier moneda para la que no tenga tipo de cambio. En YNAB, cada plan de gastos usa una sola moneda.",
   "AlternativeYnab.householdQuestion":
     "¿Puedo compartir Pursekin con mi hogar como con YNAB Together?",
   "AlternativeYnab.householdAnswer":
@@ -1123,7 +1151,7 @@ export default {
     "Sure es el fork comunitario de Maybe Finance, cuyo repositorio está archivado. Pursekin es una app independiente.",
   "AlternativeMaybe.rowMaintained": "En desarrollo activo",
   "AlternativeMaybe.rowMaintainedNote":
-    "La última versión de Sure, v2026.11.30, salió el 1 de diciembre de 2026.",
+    "La última versión estable de Sure, v2026.12.9, salió el 10 de diciembre de 2026.",
   "AlternativeMaybe.rowOpenSource": "Código abierto y gratis si lo alojas tú",
   "AlternativeMaybe.rowOpenSourceNote":
     "Empate: los dos tienen licencia AGPL-3.0. Sure funciona con Docker, y Pursekin, con Docker Compose.",
@@ -1148,7 +1176,7 @@ export default {
     "Pursekin aún no puede importar una exportación de Maybe Finance ni de Sure, así que hoy tu historial de Maybe no puede pasar a la app. Si tu historial te importa, por ahora Sure es la opción más segura.",
   "AlternativeMaybe.maintainedQuestion": "¿Maybe Finance sigue en desarrollo?",
   "AlternativeMaybe.maintainedAnswer":
-    "No. El README de Maybe Finance dice que su repositorio ya no se mantiene activamente, y su última versión, v0.6.0, salió en julio de 2025. Sure, un fork comunitario, mantiene vivo el código: su última versión, v2026.11.30, salió el 1 de diciembre de 2026.",
+    "No. El README de Maybe Finance dice que su repositorio ya no se mantiene activamente, y su última versión, v0.6.0, salió en julio de 2025. Sure, un fork comunitario, mantiene vivo el código: su última versión estable, v2026.12.9, salió el 10 de diciembre de 2026.",
   "AlternativeMaybe.sureQuestion": "¿Qué es Sure y en qué se diferencia de Pursekin?",
   "AlternativeMaybe.sureAnswer":
     "Sure es el fork comunitario de Maybe Finance, con la misma licencia AGPL-3.0. Se conecta a los bancos mediante proveedores como Plaid y SimpleFIN, controla cuentas de inversión y tiene un asistente de IA. Pursekin, en lugar de conectarse a los bancos, lee los extractos de tu banco desde archivo, y no tiene asistente de IA. Sus cuentas de inversión muestran las posiciones y su valor actual, sin ganancias. Los dos admiten cuentas en varias monedas y dan a cada persona del hogar su propio acceso.",
@@ -1403,7 +1431,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Elige la moneda principal de tu hogar y cada total se convierte a ella al tipo de cambio del día en que se movió el dinero. Un movimiento en otra moneda conserva su propio importe junto al convertido.",
   "FeatureMultiCurrency.fact1":
-    "Tipos de referencia diarios del Banco Central Europeo, a través de Frankfurter, sin necesidad de clave",
+    "Tipos de referencia diarios del Banco Central Europeo y de otras fuentes oficiales, a través de Frankfurter, sin necesidad de clave",
   "FeatureMultiCurrency.fact2":
     "Un importe convertido se guarda una sola vez, al tipo de cambio de su propia fecha, y nunca se reescribe",
   "FeatureMultiCurrency.fact3":
@@ -1487,7 +1515,7 @@ export default {
     "Los totales convertidos usan un tipo de cambio diario publicado, así que pueden diferir un poco de lo que te cobró tu banco.",
   "AudienceExpats.blockTitle": "Qué monedas se convierten solas",
   "AudienceExpats.blockBody":
-    "Los tipos de cambio diarios del Banco Central Europeo cubren estas monedas: {codes}.",
+    "Los tipos de cambio diarios del Banco Central Europeo cubren estas monedas: {codes}. Las demás usan una combinación de fuentes oficiales, así que más de 150 tienen un tipo diario.",
   "AudienceExpats.limit1":
     "Conectarse a tu banco: tú añades las transacciones o importas el archivo de tu banco.",
   "AudienceExpats.limit3": "Dar asesoramiento financiero o fiscal.",
@@ -1499,7 +1527,7 @@ export default {
     "No. Un movimiento en otra moneda conserva los dos importes, y un tipo posterior nunca lo reescribe.",
   "AudienceExpats.q3": "¿Pursekin convierte todas las monedas?",
   "AudienceExpats.a3":
-    "No. Los tipos de cambio diarios del Banco Central Europeo cubren unas 30 monedas.",
+    "No. Más de 150 monedas tienen un tipo diario gratuito. Un importe en una moneda sin tipo queda fuera del total, y Pursekin lo indica.",
   "AudienceExpats.q4": "¿Puedo importar mis extractos bancarios a Pursekin?",
   "AudienceExpats.a4":
     "Sí. Importa el archivo que exporta tu banco: CSV, OFX, QFX, QIF, CAMT.053 o MT940. Revisas cada fila antes de guardarla.",

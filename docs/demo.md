@@ -248,10 +248,10 @@ updates the demo in the same PR:
 - **Rate history survives the wipe.** `exchange_rates` is shared public data the daily
   `rates.fetch` job writes (#93), not any household's, and references no table. `rate_source_calls`
   counts the calls made to a paid rate source each month, so its monthly cap holds across wipes.
-  The seed writes sample rates (`fakeRates`, the ECB's recorded rates of one day) for the last 25
-  working days under the source `demo`, so a household converts every entry of the current month
-  before the job runs. The ECB's
-  real rate for the same day still goes in, and a lookup takes it over the sample. The wipe
+  The seed writes sample rates (`fakeRates`, the recorded rates of one day: the ECB's, and the
+  blend's for the dong and others the ECB lacks) for the last 25 working days under the source
+  `demo`, so a household converts every entry of the current month before the job runs. A real
+  rate for the same day still goes in, and a lookup takes it over the sample. The wipe
   deletes the `demo` rows and the seed writes them fresh, so the history keeps only real rates
   and the current sample days. The wipe also deletes the copies an earlier seed stored under the
   ECB's label: ECB rows with the fixture's exact pair and rate on another day in November 2026, the
@@ -297,9 +297,8 @@ updates the demo in the same PR:
   revoked one with a failed credit, one the worker refused and two pending ones. The admin app's
   billing page lists them.
 - **One-time purchases** ([billing.md](billing.md#one-time-purchases)) are demo data: the wipe
-  empties `billing_purchases` and `billing_refunds`, and the seed gives the first paying group
-  three purchases and a group without a subscription one (`apps/worker/demo/purchases.ts`), so the
-  admin app's billing page and the group's own page both have some to list.
+  empties `billing_purchases` and `billing_refunds`. Pursekin sells no product, so the seed writes
+  no purchases.
 - **The tests**: `tests/integration/demo-*.integration.test.ts` check that the wipe leaves
   every table but the kept ones empty, that the seed's counts match the fake data, what a new
   account's sample groups hold, what the admin's dashboard, billing and newsletter read from

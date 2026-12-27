@@ -79,12 +79,12 @@ Read Seed's `AGENTS.md` and `AGENTS.seed.md` (`~/sync/code/seed/`, or on GitHub)
 here. Their sections apply to Pursekin as written, with "Seed" read as "Pursekin" where they name
 the product: "Three layers of UI", "Adding a feature", "The admin panel stays in sync", "The public
 website stays in sync", "Product screenshots" (in `AGENTS.seed.md`), "Blog" (in both files) and
-"Handoff". Under "Blog", Pursekin's posts are a product's: written in Pursekin's admin app, not as
-Markdown files in the repository, and the monthly changelog is "What's new in Pursekin". Three
-sections do not apply: "The live demo is not production", "Products built on Seed" (Seed's rule for
-its own sync doc; "Taking Seed's changes" below is Pursekin's side) and "Pursekin". "The public
-demo" applies to Pursekin's demo, which is its own deployment with its own database: `DEMO_MODE` is
-never on in production.
+"Handoff". Under "Blog", Pursekin's posts are Markdown files in `libs/server/blog/seed-posts/`,
+published by a deploy, and the monthly changelog is "What's new in Pursekin". Three sections do not
+apply: "The live demo is not production", "Products built on Seed" (Seed's rule for its own sync
+doc; "Taking Seed's changes" below is Pursekin's side) and "Pursekin". "The public demo" applies to
+Pursekin's demo, which is its own deployment with its own database: `DEMO_MODE` is never on in
+production.
 
 A Pursekin aggregate (accounts, transactions, budgets and the rest) copies Seed's aggregate shape
 file by file ([docs/aggregates.md](docs/aggregates.md)). Seed's example content (the notes

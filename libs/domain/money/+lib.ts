@@ -83,12 +83,15 @@ export function convertAmount(
 
 /**
  * The sources a rate row names, as the ts-libs clients name themselves: the ECB through
- * Frankfurter, and the paid fallback (exchangerate-api.com). A fallback rate never leaves the
- * server: its provider's terms forbid serving it through an API. `demo` labels the public demo's
- * sample rates, which the nightly reset replaces, so a real rate is never stored under their label.
+ * Frankfurter, Frankfurter's blend of official sources for the currencies the ECB lacks, and the
+ * paid fallback (exchangerate-api.com). Listed in the order they win in on one day. A fallback rate
+ * never leaves the server: its provider's terms forbid serving it through an API. `demo` labels the
+ * public demo's sample rates, which the nightly reset replaces, so a real rate is never stored
+ * under their label.
  */
 export const RATE_SOURCES = {
   ecb: "frankfurter:ECB",
+  blend: "frankfurter",
   fallback: "exchangerate-api",
   demo: "demo",
 } as const
@@ -179,7 +182,7 @@ export function defaultHouseholdSettings(groupId: string): HouseholdSettings {
 }
 
 /**
- * What the settings section reads: the settings, the latest ECB rate of each currency the group
+ * What the settings section reads: the settings, the latest free rate of each currency the group
  * uses with its date, every currency this server has a daily rate for, and today's price of each
  * coin an account on this server holds. Fallback rates are never in `rates`; a currency only the
  * fallback covers is still in `ratedCurrencies`, which names codes, not rates.
@@ -403,8 +406,8 @@ export interface BillReminderRepository {
 
 /** The rates a settings view needs, without the fallback's. */
 export interface HouseholdRateReader {
-  /** The latest ECB rate of each of `currencies` against the euro, with its date. */
-  latestEcbRates(currencies: readonly string[]): Promise<ExchangeRate[]>
+  /** The latest free rate of each of `currencies` against the euro, with its date and source. */
+  latestServedRates(currencies: readonly string[]): Promise<ExchangeRate[]>
   /** Every currency with a rate from any source in the last week, plus the euro. */
   ratedCurrencies(): Promise<string[]>
   /** Every stored coin price, by coin: one per coin, never a history. */

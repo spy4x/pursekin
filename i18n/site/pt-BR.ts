@@ -506,6 +506,32 @@ export default {
   "PostFigure.CostCalculator.caption": "Preços dos planos da demo, sem impostos.",
   "PostFigure.CostCalculator.fallback":
     "Membros da equipe: {members}. No plano Pro da demo, pagam {total} por mês, {price} por membro.",
+  "PostFigure.CurrencySwing.title": "O que uma nova cotação faz com o seu total",
+  "PostFigure.CurrencySwing.lead": "Digite seus próprios saldos e duas cotações.",
+  "PostFigure.CurrencySwing.dollars": "Saldo em dólares",
+  "PostFigure.CurrencySwing.euros": "Saldo em euros",
+  "PostFigure.CurrencySwing.rateBefore": "Dólares por um euro, antes",
+  "PostFigure.CurrencySwing.rateAfter": "Dólares por um euro, depois",
+  "PostFigure.CurrencySwing.totalBefore": "Total antes",
+  "PostFigure.CurrencySwing.totalAfter": "Total depois",
+  "PostFigure.CurrencySwing.change": "Diferença",
+  "PostFigure.CurrencySwing.up":
+    "Seu total subiu {amount}. Você não ganhou nem gastou nada: só a cotação mudou.",
+  "PostFigure.CurrencySwing.down":
+    "Seu total caiu {amount}. Você não gastou nada: só a cotação mudou.",
+  "PostFigure.CurrencySwing.sameRate": "Seu total não mudou, porque a cotação é a mesma.",
+  "PostFigure.CurrencySwing.noEuros": "Seu total não mudou, porque você não tem euros.",
+  "PostFigure.CurrencySwing.underCent":
+    "Seu total não mudou, porque a diferença é de menos de um centavo.",
+  "PostFigure.CurrencySwing.invalid": "Digite um saldo de 0 ou mais e uma cotação acima de 0.",
+  "PostFigure.CurrencySwing.rate": "Dólares por um euro",
+  "PostFigure.CurrencySwing.converted": "Euros em dólares",
+  "PostFigure.CurrencySwing.total": "Total",
+  "PostFigure.CurrencySwing.changeFrom": "Diferença para {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Totais em dólares, arredondados para o centavo. Nada do que você digita sai desta página.",
+  "PostFigure.CurrencySwing.fallback":
+    "Com {dollars} e {euros}, quando o euro vai de {rateBefore} para {rateAfter}, seu total vai de {before} para {after}.",
   "PostFigure.HostingCost.title": "Seed em um servidor contra uma stack gerenciada",
   "PostFigure.HostingCost.lead":
     "Escolha um servidor da Hetzner e quantos desenvolvedores precisam de um assento na Vercel.",
@@ -548,7 +574,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Cada conta na própria moeda, cada total na sua moeda principal.",
   "FeaturePageMultiCurrency.how1":
-    "Sua família escolhe uma moeda principal. Todo dia, o Pursekin busca as cotações do Banco Central Europeu. Quando você adiciona um lançamento numa moeda diferente da moeda da conta, o Pursekin converte pela cotação da data do próprio lançamento e guarda os dois valores. Se você mesmo digitar os dois valores, a sua cotação é mantida no lugar.",
+    "Sua família escolhe uma moeda principal. Todo dia, o Pursekin busca as cotações: as do Banco Central Europeu e, para as moedas que o banco não publica, as de outras fontes oficiais. Quando você adiciona um lançamento numa moeda diferente da moeda da conta, o Pursekin converte pela cotação da data do próprio lançamento e guarda os dois valores. Se você mesmo digitar os dois valores, a sua cotação é mantida no lugar.",
   "FeaturePageMultiCurrency.how2":
     "A visão geral mostra suas receitas, seus gastos e o total da família na moeda principal. Quando uma moeda não tem cotação, o total a deixa de fora e avisa, em vez de contá-la como zero.",
   "FeaturePageMultiCurrency.historyQuestion": "Uma cotação nova muda meus lançamentos antigos?",
@@ -565,7 +591,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "O Pursekin tem cotação diária para todas as moedas?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "Não. As cotações diárias gratuitas do Banco Central Europeu cobrem cerca de 30 moedas. Outras, como o dong vietnamita, precisam de uma fonte de cotações paga que o dono do servidor ativa; sem ela, os totais deixam esses valores de fora e avisam.",
+    "Não. Mais de 150 moedas têm cotação diária gratuita: a do Banco Central Europeu para as que ele publica e uma combinação de fontes oficiais para as demais, como o dong vietnamita. Uma moeda sem cotação fica fora dos totais, e eles avisam.",
   "FeaturePageMultiCurrency.alt":
     "Tela de contas do Pursekin com um total em euros acima de quatro contas de exemplo: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 e Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -877,9 +903,10 @@ export default {
     "Se você faz seu orçamento em uma só moeda e usa a sincronização automática com o banco, fique no <ynab>YNAB</ynab>. Para outro orçamento grátis e hospedado por você, veja o <actual>Actual Budget</actual>. Se você quer um app de código aberto no formato do Pursekin, o mais próximo é o <sure>Sure</sure>: também AGPL-3.0 e hospedado por você com Docker.",
   "AlternativeYnab.moving":
     "Você pode trazer seu histórico do YNAB. No YNAB, exporte seu orçamento como arquivo zip, ou um registro como arquivo CSV. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. Uma exportação do YNAB não informa a moeda, então a importação pede uma; se ficar vazio, vale a moeda principal da sua casa. <import>Saiba mais sobre como importar seu histórico</import>.",
-  "AlternativeYnab.currenciesQuestion": "O YNAB funciona com várias moedas?",
+  "AlternativeYnab.currenciesQuestion":
+    "Dá para ver um total único de todas as moedas, ao contrário do YNAB?",
   "AlternativeYnab.currenciesAnswer":
-    "Não em um mesmo plano. A página de preços do YNAB diz que não dá para usar várias moedas juntas em um único plano de gastos, e a ajuda dele recomenda um orçamento separado para cada moeda. O Pursekin mantém cada conta na própria moeda e mostra um total único, informando o nome de qualquer moeda sem cotação.",
+    "Sim. O Pursekin mantém cada conta na própria moeda e mostra um total único, informando o nome de qualquer moeda sem cotação. No YNAB, cada plano de gastos tem uma única moeda.",
   "AlternativeYnab.householdQuestion":
     "Dá para compartilhar o Pursekin com a família, como no YNAB Together?",
   "AlternativeYnab.householdAnswer":
@@ -1117,7 +1144,7 @@ export default {
     "O Sure é o fork do Maybe Finance mantido pela comunidade; o repositório do Maybe foi arquivado. O Pursekin é um app independente.",
   "AlternativeMaybe.rowMaintained": "Mantido ativamente",
   "AlternativeMaybe.rowMaintainedNote":
-    "A versão mais recente do Sure, v2026.11.30, saiu em 1º de dezembro de 2026.",
+    "A versão estável mais recente do Sure, v2026.12.9, saiu em 10 de dezembro de 2026.",
   "AlternativeMaybe.rowOpenSource": "Código aberto e grátis para hospedar você mesmo",
   "AlternativeMaybe.rowOpenSourceNote":
     "Empate: os dois são AGPL-3.0. O Sure roda com Docker, o Pursekin com Docker Compose.",
@@ -1143,7 +1170,7 @@ export default {
     "O Pursekin ainda não importa exportações do Maybe Finance nem do Sure, então hoje você não consegue trazer seu histórico do Maybe para o app. Se o seu histórico é importante para você, o Sure é a opção mais segura por enquanto.",
   "AlternativeMaybe.maintainedQuestion": "O Maybe Finance ainda está sendo mantido?",
   "AlternativeMaybe.maintainedAnswer":
-    "Não. O README do Maybe Finance diz que o repositório não é mais mantido ativamente, e a última versão, v0.6.0, saiu em julho de 2025. O Sure, um fork feito pela comunidade, mantém o código vivo: a versão mais recente dele, v2026.11.30, saiu em 1º de dezembro de 2026.",
+    "Não. O README do Maybe Finance diz que o repositório não é mais mantido ativamente, e a última versão, v0.6.0, saiu em julho de 2025. O Sure, um fork feito pela comunidade, mantém o código vivo: a versão estável mais recente dele, v2026.12.9, saiu em 10 de dezembro de 2026.",
   "AlternativeMaybe.sureQuestion": "O que é o Sure e qual a diferença dele para o Pursekin?",
   "AlternativeMaybe.sureAnswer":
     "O Sure é o fork do Maybe Finance mantido pela comunidade, sob a mesma licença AGPL-3.0. Ele se conecta aos bancos por provedores como Plaid e SimpleFIN, acompanha contas de investimento e tem um assistente de IA. O Pursekin lê os arquivos de extrato do seu banco em vez de se conectar a bancos e não tem assistente de IA; as contas de investimento dele listam os ativos e o valor de hoje, sem ganhos. Os dois mantêm contas em várias moedas e dão a cada pessoa da família o próprio login.",
@@ -1397,7 +1424,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Escolha a moeda principal da família, e cada total é convertido para ela pela cotação do dia em que o dinheiro se moveu. Um lançamento em outra moeda guarda o próprio valor ao lado do valor convertido.",
   "FeatureMultiCurrency.fact1":
-    "Cotações de referência diárias do Banco Central Europeu, via Frankfurter, sem precisar de chave",
+    "Cotações de referência diárias do Banco Central Europeu e de outras fontes oficiais, via Frankfurter, sem precisar de chave",
   "FeatureMultiCurrency.fact2":
     "Um valor convertido é gravado uma vez, pela cotação da própria data, e nunca é reescrito",
   "FeatureMultiCurrency.fact3":
@@ -1483,7 +1510,7 @@ export default {
     "Os totais convertidos usam uma cotação diária publicada, então podem ficar um pouco diferentes do que o banco cobrou.",
   "AudienceExpats.blockTitle": "Quais moedas são convertidas automaticamente",
   "AudienceExpats.blockBody":
-    "As cotações diárias do Banco Central Europeu cobrem estas moedas: {codes}.",
+    "As cotações diárias do Banco Central Europeu cobrem estas moedas: {codes}. As outras usam uma combinação de fontes oficiais, então mais de 150 têm cotação diária.",
   "AudienceExpats.limit1":
     "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceExpats.limit3": "Dar conselhos financeiros ou fiscais.",
@@ -1495,7 +1522,7 @@ export default {
     "Não. Um lançamento em outra moeda guarda os dois valores, e uma cotação posterior nunca o reescreve.",
   "AudienceExpats.q3": "O Pursekin converte todas as moedas?",
   "AudienceExpats.a3":
-    "Não. As cotações diárias do Banco Central Europeu cobrem cerca de 30 moedas.",
+    "Não. Mais de 150 moedas têm cotação diária gratuita. Um valor numa moeda sem cotação fica fora do total, e o Pursekin avisa.",
   "AudienceExpats.q4": "Posso importar meus extratos bancários para o Pursekin?",
   "AudienceExpats.a4":
     "Sim. Importe o arquivo que o seu banco exporta: CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Você confere cada linha antes de salvar.",
