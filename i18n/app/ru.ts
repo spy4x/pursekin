@@ -898,6 +898,7 @@ export default {
   "ImportHistory.fieldDescription": "Описание",
   "ImportHistory.fieldNotes": "Заметки",
   "ImportHistory.fieldLine": "Строка в экспорте",
+  "ImportHistory.fieldTwoDecimalAmount": "Сумма с двумя знаками после запятой",
   "ImportHistory.submit": {
     "one": "Импортировать {count} запись",
     "few": "Импортировать {count} записи",

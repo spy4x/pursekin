@@ -198,11 +198,76 @@ Deno.test("history check: a placeholder amount is read again in the upload's cur
 })
 
 Deno.test("history check: an amount with more decimals than the upload's currency has is refused", async () => {
-  const result = await checked(ynabCsv(`$12.345`), `EUR`)
+  const result = await checked(ynabCsv(`$12.3456`), `KWD`)
   expect(result.result.rows).toEqual([
-    { row: 1, errors: [`The amount has more decimal places than EUR has.`] },
+    { row: 1, errors: [`The amount has more decimal places than KWD has.`] },
   ])
   expect(result.values).toHaveLength(2)
+})
+
+/** YNAB's register with the lunch, the transfer and the income written as given. */
+function ynabWritten(lunch: string, transfer: string, income: string, zero: string) {
+  const text = new TextDecoder().decode(ynabCsv(lunch, income))
+  return encode(text.replaceAll(`$0.00`, zero).replaceAll(`$100.00`, transfer))
+}
+
+// The lunch, the transfer (two rows of the register) and the income, in the smallest unit.
+const WRITTEN: [string, string, string, string, string, number[]][] = [
+  [`IDR`, `Rp150,000`, `Rp2,500`, `Rp1,234`, `Rp0`, [-15_000_000, 250_000, 123_400]],
+  [
+    `IDR`,
+    `Rp1,500,000`,
+    `Rp2,500,000`,
+    `Rp3,500,000`,
+    `Rp0`,
+    [-150_000_000, 250_000_000, 350_000_000],
+  ],
+  [
+    `HUF`,
+    `150 000 Ft`,
+    `150.000 Ft`,
+    `1.500.000 Ft`,
+    `0 Ft`,
+    [-15_000_000, 15_000_000, 150_000_000],
+  ],
+  [`USD`, `$1,234.56`, `$12.50`, `$1.234`, `$0.00`, [-123_456, 1_250, 123_400]],
+  [`EUR`, `$12.345`, `$100.00`, `$0.01`, `$0.00`, [-1_234_500, 10_000, 1]],
+  [`JPY`, `¥1,000`, `¥2,500,000`, `¥1,500,000`, `¥0`, [-1_000, 2_500_000, 1_500_000]],
+  [`KWD`, `1.234`, `100.000`, `1,500.000`, `0.000`, [-1_234, 100_000, 1_500_000]],
+]
+
+for (const [currency, lunch, transfer, income, zero, amounts] of WRITTEN) {
+  Deno.test(`history check: YNAB's ${lunch}, ${transfer} and ${income} read at full size in ${currency}`, async () => {
+    const result = await checked(ynabWritten(lunch, transfer, income, zero), currency)
+    expect(result.result.rows).toEqual([])
+    const values = result.values as HistoryValue[]
+    expect(values.map(({ kind, amount }) => [kind, amount]))
+      .toEqual([[`entry`, amounts[0]], [`transfer`, amounts[1]], [`entry`, amounts[2]]])
+    // An account only the transfer names keeps its type, whichever reading read the row.
+    expect(values[1].to).toEqual({ name: `Savings`, iban: null, type: `asset` })
+  })
+}
+
+Deno.test("history check: a YNAB amount that does not read in a two-decimal currency is refused", async () => {
+  const result = await checked(ynabCsv(`$1.2345`), `EUR`)
+  expect(result.result.rows).toEqual([{ row: 1, errors: [`The amount is not a sum in EUR.`] }])
+})
+
+Deno.test("history check: a YNAB row only a shorter currency reads stays unread in a three-decimal one, once per transfer", async () => {
+  const file = ynabWritten(`1,500,000`, `2,500,000`, `1.234`, `0`)
+  const result = await checked(file, `KWD`)
+  expect(result.result.rows).toEqual([
+    { row: 1, errors: [`Line 2 of the export could not be read.`] },
+    { row: 2, errors: [`Line 3 of the export could not be read.`] },
+  ])
+  expect((result.values as HistoryValue[]).map(({ amount }) => amount)).toEqual([1_234])
+})
+
+Deno.test("history check: a YNAB preview read before the two-decimal column checks as it did", async () => {
+  const { twoDecimalAmount: _, ...before } = MAPPING
+  const rows = await rowsOf(ynabCsv(`Rp150,000`))
+  const result = checkRows(historyImportKind, rows, before, { currency: `IDR` })
+  expect((result.values[0] as HistoryValue).amount).toBe(-15_000)
 })
 
 Deno.test("history check: YNAB's thousands in a currency without decimals read as whole amounts", async () => {
@@ -366,7 +431,7 @@ async function withInflations(run: (log: (string | number)[]) => Promise<void>) 
   }
 }
 
-Deno.test("history read: two YNAB zip reads at once never parse at the same time: one inflates its register twice, then the other", async () => {
+Deno.test("history read: two YNAB zip reads at once never parse at the same time: one inflates its register three times, then the other", async () => {
   const [small, large] = [ynabCsv(), ynabCsv(`$1,012.34`)]
   await withInflations(async (log) => {
     const reads = await Promise.all([
@@ -374,12 +439,12 @@ Deno.test("history read: two YNAB zip reads at once never parse at the same time
       readFile(ynabZip(large)),
     ])
     expect(reads.map((read) => read.ok)).toEqual([true, true])
-    const twice = (register: Uint8Array) => [`+`, register.length, `+`, register.length]
-    expect(log).toEqual([...twice(small), ...twice(large)])
+    const thrice = (register: Uint8Array) => Array(3).fill([`+`, register.length]).flat()
+    expect(log).toEqual([...thrice(small), ...thrice(large)])
   })
 })
 
-Deno.test("history read: a Firefly III read waits until a YNAB zip read in flight has parsed its register twice", async () => {
+Deno.test("history read: a Firefly III read waits until a YNAB zip read in flight has parsed its register three times", async () => {
   const register = ynabCsv()
   await withInflations(async (log) => {
     const logged = async (name: string, read: ReturnType<typeof readFile>) => {
@@ -392,7 +457,8 @@ Deno.test("history read: a Firefly III read waits until a YNAB zip read in fligh
       logged(`firefly`, readFile(fireflyCsv(FIREFLY_ROWS))),
     ])
     expect(reads.map((read) => read.ok)).toEqual([true, true])
-    expect(log).toEqual([`+`, register.length, `+`, register.length, `ynab`, `firefly`])
+    const parses = Array(3).fill([`+`, register.length]).flat()
+    expect(log).toEqual([...parses, `ynab`, `firefly`])
   })
 })
 

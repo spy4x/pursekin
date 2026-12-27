@@ -99,6 +99,7 @@ const KEYS = [
   `description`,
   `notes`,
   `line`,
+  `twoDecimalAmount`,
 ]
 
 /** One row as the server reads it: `cells` by column key, the rest empty. */

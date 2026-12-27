@@ -813,6 +813,7 @@ export default {
   "ImportHistory.fieldDescription": "Beschreibung",
   "ImportHistory.fieldNotes": "Notizen",
   "ImportHistory.fieldLine": "Zeile im Export",
+  "ImportHistory.fieldTwoDecimalAmount": "Betrag mit zwei Dezimalstellen",
   "ImportHistory.submit": {
     "one": "{count} Eintrag importieren",
     "other": "{count} Einträge importieren",

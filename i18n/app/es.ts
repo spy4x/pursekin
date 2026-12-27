@@ -848,6 +848,7 @@ export default {
   "ImportHistory.fieldDescription": "Descripción",
   "ImportHistory.fieldNotes": "Notas",
   "ImportHistory.fieldLine": "Línea en la exportación",
+  "ImportHistory.fieldTwoDecimalAmount": "Importe con dos decimales",
   "ImportHistory.submit": {
     "one": "Importar {count} registro",
     "many": "Importar {count} registros",

@@ -966,6 +966,7 @@ export default {
   "ImportHistory.fieldDescription": "الوصف",
   "ImportHistory.fieldNotes": "الملاحظات",
   "ImportHistory.fieldLine": "السطر في ملف التصدير",
+  "ImportHistory.fieldTwoDecimalAmount": "المبلغ بمنزلتين عشريتين",
   "ImportHistory.submit": {
     "zero": "استيراد {count} سجل",
     "one": "استيراد سجل واحد",

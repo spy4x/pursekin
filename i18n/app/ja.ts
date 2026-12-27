@@ -721,6 +721,7 @@ export default {
   "ImportHistory.fieldDescription": "説明",
   "ImportHistory.fieldNotes": "メモ",
   "ImportHistory.fieldLine": "エクスポートの行",
+  "ImportHistory.fieldTwoDecimalAmount": "金額（小数点以下2桁）",
   "ImportHistory.submit": {
     "other": "{count}件の記録をインポート",
   },

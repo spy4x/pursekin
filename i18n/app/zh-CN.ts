@@ -655,6 +655,7 @@ export default {
   "ImportHistory.fieldDescription": "描述",
   "ImportHistory.fieldNotes": "备注",
   "ImportHistory.fieldLine": "导出文件中的行",
+  "ImportHistory.fieldTwoDecimalAmount": "两位小数金额",
   "ImportHistory.submit": {
     "other": "导入 {count} 条记录",
   },

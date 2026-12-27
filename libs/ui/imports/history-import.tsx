@@ -63,6 +63,7 @@ function historyWords(t: Translator<string>): ImportKindWords {
     description: t.t(`ImportHistory.fieldDescription`),
     notes: t.t(`ImportHistory.fieldNotes`),
     line: t.t(`ImportHistory.fieldLine`),
+    twoDecimalAmount: t.t(`ImportHistory.fieldTwoDecimalAmount`),
   }
   return {
     title: t.t(`ImportHistory.title`),
