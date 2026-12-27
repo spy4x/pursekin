@@ -1549,7 +1549,8 @@ export default {
     "On the Pursekin cloud, each household has its own plan at {monthly} a month or {yearly} a year, or {once} once. Self-hosting is free.",
   "AudienceCouples.limit1": "Hide an account inside a shared household.",
   "AudienceCouples.limit2": "Split bills or work out who owes whom.",
-  "AudienceCouples.limit3": "Connect to your bank: you add transactions yourself.",
+  "AudienceCouples.limit3":
+    "Connect to your bank: you add transactions yourself or import your bank's file.",
   "AudienceCouples.q1": "Can I hide an account from my partner in a shared household?",
   "AudienceCouples.a1":
     "No. Everyone in a household sees all its accounts and transactions. Keep separate money in a second household, and switch to it with the same login.",
@@ -1587,7 +1588,8 @@ export default {
   "AudienceFamilies.ownerDetail": "Also hands the household over.",
   "AudienceFamilies.limit1": "Offer child accounts or allowances.",
   "AudienceFamilies.limit2": "Hide accounts from other members.",
-  "AudienceFamilies.limit3": "Connect to your bank: you add transactions yourself.",
+  "AudienceFamilies.limit3":
+    "Connect to your bank: you add transactions yourself or import your bank's file.",
   "AudienceFamilies.q1": "Is self-hosted Pursekin missing any features?",
   "AudienceFamilies.a1": "No. It is the same code, with every feature and no member limit.",
   "AudienceFamilies.q2": "Can my child have their own account or an allowance?",
@@ -1627,7 +1629,8 @@ export default {
   "AudienceSmallBusiness.limit1": "Keep a double-entry ledger.",
   "AudienceSmallBusiness.limit2": "Send invoices.",
   "AudienceSmallBusiness.limit3": "Prepare tax reports.",
-  "AudienceSmallBusiness.limit4": "Connect to your bank: you add transactions yourself.",
+  "AudienceSmallBusiness.limit4":
+    "Connect to your bank: you add transactions yourself or import your bank's file.",
   "AudienceSmallBusiness.q1": "Can Pursekin replace my accounting software?",
   "AudienceSmallBusiness.a1":
     "No. Pursekin is not accounting software: it has no double-entry ledger, invoices or tax reports. Keep your accountant's tool for that.",
@@ -1638,7 +1641,7 @@ export default {
     "Yes. Put each in its own group, and one login switches between them. Everyone in a group sees all its accounts and transactions.",
   "AudienceSmallBusiness.q4": "Does Pursekin connect to our bank?",
   "AudienceSmallBusiness.a4":
-    "No. Pursekin has no bank sync, so you add transactions yourself. Repeating entries cover the regular ones.",
+    "No. Pursekin has no bank sync, so you add transactions yourself or import your bank's file. Repeating entries cover the regular ones.",
   "AudienceSmallBusiness.alt":
     "Pursekin's transactions screen with sample spending, including a payment in another currency with both amounts.",
   "AudienceSmallBusiness.caption": "Sample data. A payment in another currency keeps both amounts.",

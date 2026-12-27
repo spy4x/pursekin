@@ -1547,7 +1547,7 @@ export default {
     "Pursekin のクラウドでは、世帯ごとにプランが必要で、料金は月 {monthly}、年 {yearly}、または買い切り {once} です。セルフホストは無料です。",
   "AudienceCouples.limit1": "共有の世帯の中で、特定の口座を隠すこと。",
   "AudienceCouples.limit2": "割り勘や、誰がいくら払うべきかの計算。",
-  "AudienceCouples.limit3": "銀行との連携。取引はご自身で入力します。",
+  "AudienceCouples.limit3": "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceCouples.q1": "共有の世帯で、パートナーに口座を隠せますか？",
   "AudienceCouples.a1":
     "いいえ。世帯のメンバーは全員、その世帯のすべての口座と取引を見られます。分けておきたいお金は別の世帯に入れ、同じログインで切り替えてください。",
@@ -1585,7 +1585,7 @@ export default {
   "AudienceFamilies.ownerDetail": "世帯の譲渡もできます。",
   "AudienceFamilies.limit1": "子ども用アカウントやお小遣いの機能。",
   "AudienceFamilies.limit2": "ほかのメンバーから口座を隠すこと。",
-  "AudienceFamilies.limit3": "銀行との連携。取引はご自身で入力します。",
+  "AudienceFamilies.limit3": "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceFamilies.q1": "セルフホスト版の Pursekin に足りない機能はありますか？",
   "AudienceFamilies.a1": "いいえ。同じコードで、すべての機能が使え、メンバー数の上限もありません。",
   "AudienceFamilies.q2": "子どもに専用のアカウントを持たせたり、お小遣いを管理したりできますか？",
@@ -1626,7 +1626,8 @@ export default {
   "AudienceSmallBusiness.limit1": "複式簿記の帳簿をつけること。",
   "AudienceSmallBusiness.limit2": "請求書の送付。",
   "AudienceSmallBusiness.limit3": "税務レポートの作成。",
-  "AudienceSmallBusiness.limit4": "銀行との連携。取引はご自身で入力します。",
+  "AudienceSmallBusiness.limit4":
+    "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceSmallBusiness.q1": "Pursekin は会計ソフトの代わりになりますか？",
   "AudienceSmallBusiness.a1":
     "いいえ。Pursekin は会計ソフトではありません。複式簿記の帳簿、請求書、税務レポートの機能はありません。これらには、会計担当者が使うツールをお使いください。",
@@ -1638,7 +1639,7 @@ export default {
     "はい。それぞれを別のグループに入れれば、ひとつのログインで切り替えられます。グループのメンバーは全員、そのグループのすべての口座と取引を見られます。",
   "AudienceSmallBusiness.q4": "Pursekin は銀行と連携しますか？",
   "AudienceSmallBusiness.a4":
-    "いいえ。Pursekin に銀行との同期機能はないため、取引はご自身で入力します。繰り返す取引は、定期取引で記録できます。",
+    "いいえ。Pursekin に銀行との同期機能はないため、取引はご自身で入力するか、銀行のファイルを取り込みます。繰り返す取引は、定期取引で記録できます。",
   "AudienceSmallBusiness.alt":
     "Pursekin の取引画面。サンプルの支出が並び、別の通貨での支払いには両方の金額が表示されています。",
   "AudienceSmallBusiness.caption":

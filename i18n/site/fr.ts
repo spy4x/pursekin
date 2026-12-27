@@ -1621,7 +1621,7 @@ export default {
   "AudienceCouples.limit1": "Cacher un compte dans un foyer partagé.",
   "AudienceCouples.limit2": "Répartir les dépenses ou calculer qui doit combien à qui.",
   "AudienceCouples.limit3":
-    "Se connecter à votre banque : vous saisissez vous-même vos opérations.",
+    "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceCouples.q1": "Puis-je cacher un compte à mon conjoint dans un foyer partagé ?",
   "AudienceCouples.a1":
     "Non. Chaque membre d’un foyer voit tous les comptes et toutes les opérations de ce foyer. Gardez l’argent séparé dans un second foyer, et passez-y avec le même identifiant.",
@@ -1660,7 +1660,7 @@ export default {
   "AudienceFamilies.limit1": "Proposer des comptes enfants ou de l’argent de poche.",
   "AudienceFamilies.limit2": "Cacher des comptes aux autres membres.",
   "AudienceFamilies.limit3":
-    "Se connecter à votre banque : vous saisissez vous-même vos opérations.",
+    "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceFamilies.q1": "Manque-t-il des fonctionnalités à Pursekin en auto-hébergement ?",
   "AudienceFamilies.a1":
     "Non. C’est le même code, avec toutes les fonctionnalités et sans limite de membres.",
@@ -1704,7 +1704,7 @@ export default {
   "AudienceSmallBusiness.limit2": "Envoyer des factures.",
   "AudienceSmallBusiness.limit3": "Préparer des rapports fiscaux.",
   "AudienceSmallBusiness.limit4":
-    "Se connecter à votre banque : vous saisissez vous-même vos opérations.",
+    "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceSmallBusiness.q1": "Pursekin peut-il remplacer mon logiciel de comptabilité ?",
   "AudienceSmallBusiness.a1":
     "Non. Pursekin n’est pas un logiciel de comptabilité : il n’a ni grand livre en partie double, ni factures, ni rapports fiscaux. Pour cela, gardez l’outil de votre comptable.",
@@ -1716,7 +1716,7 @@ export default {
     "Oui. Mettez chacun dans son propre groupe, et un seul identifiant permet de passer de l’un à l’autre. Chaque membre d’un groupe voit tous les comptes et toutes les opérations de ce groupe.",
   "AudienceSmallBusiness.q4": "Pursekin se connecte-t-il à notre banque ?",
   "AudienceSmallBusiness.a4":
-    "Non. Pursekin n’a pas de synchronisation bancaire : vous saisissez vous-même vos opérations. Les opérations récurrentes couvrent celles qui reviennent régulièrement.",
+    "Non. Pursekin n’a pas de synchronisation bancaire : vous saisissez vous-même vos opérations ou vous importez le fichier de votre banque. Les opérations récurrentes couvrent celles qui reviennent régulièrement.",
   "AudienceSmallBusiness.alt":
     "L’écran des opérations de Pursekin avec des dépenses d’exemple, dont un paiement dans une autre devise avec ses deux montants.",
   "AudienceSmallBusiness.caption":

@@ -1436,7 +1436,7 @@ export default {
     "在 Pursekin 云端，每个家庭都有自己的套餐，每月 {monthly}、每年 {yearly}，或一次性付 {once}。自托管免费。",
   "AudienceCouples.limit1": "在共用的家庭里隐藏某个账户。",
   "AudienceCouples.limit2": "分摊账单或计算谁欠谁。",
-  "AudienceCouples.limit3": "连接你的银行：交易需要你自己添加。",
+  "AudienceCouples.limit3": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceCouples.q1": "在共用的家庭里，可以对伴侣隐藏某个账户吗？",
   "AudienceCouples.a1":
     "不可以。群组里的每个人都能看到它的所有账户和交易。分开的钱请放在第二个群组里，用同一个账号切换过去。",
@@ -1473,7 +1473,7 @@ export default {
   "AudienceFamilies.ownerDetail": "还能转让家庭。",
   "AudienceFamilies.limit1": "提供儿童账号或零花钱功能。",
   "AudienceFamilies.limit2": "对其他成员隐藏账户。",
-  "AudienceFamilies.limit3": "连接你的银行：交易需要你自己添加。",
+  "AudienceFamilies.limit3": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceFamilies.q1": "自托管的 Pursekin 少了什么功能吗？",
   "AudienceFamilies.a1": "没有。代码完全相同，功能齐全，成员人数不限。",
   "AudienceFamilies.q2": "孩子可以有自己的账号或零花钱吗？",
@@ -1513,7 +1513,7 @@ export default {
   "AudienceSmallBusiness.limit1": "建立复式账簿。",
   "AudienceSmallBusiness.limit2": "发送发票。",
   "AudienceSmallBusiness.limit3": "编制税务报表。",
-  "AudienceSmallBusiness.limit4": "连接你的银行：交易需要你自己添加。",
+  "AudienceSmallBusiness.limit4": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceSmallBusiness.q1": "Pursekin 能取代我的会计软件吗？",
   "AudienceSmallBusiness.a1":
     "不能。Pursekin 不是会计软件：没有复式账簿、发票或税务报表。这些工作请继续使用你的会计所用的工具。",
@@ -1524,7 +1524,7 @@ export default {
     "可以。把它们分别放在各自的群组里，用一个账号就能切换。群组里的每个人都能看到它的所有账户和交易。",
   "AudienceSmallBusiness.q4": "Pursekin 能连接我们的银行吗？",
   "AudienceSmallBusiness.a4":
-    "不能。Pursekin 没有银行同步功能，所以交易需要你自己添加。固定的收支可以用定期交易来记录。",
+    "不能。Pursekin 没有银行同步功能，所以交易需要你自己添加，或导入银行的文件。固定的收支可以用定期交易来记录。",
   "AudienceSmallBusiness.alt":
     "Pursekin 的交易页面：示例支出中有一笔用其他货币支付，同时显示两个金额。",
   "AudienceSmallBusiness.caption": "示例数据。用其他货币支付的交易会保留两个金额。",

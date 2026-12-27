@@ -1596,7 +1596,7 @@ export default {
   "AudienceCouples.limit1": "Esconder uma conta dentro de um grupo compartilhado.",
   "AudienceCouples.limit2": "Dividir despesas ou calcular quem deve a quem.",
   "AudienceCouples.limit3":
-    "Conectar ao seu banco: você adiciona os lançamentos por conta própria.",
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceCouples.q1":
     "Posso esconder uma conta do meu parceiro ou parceira em um grupo compartilhado?",
   "AudienceCouples.a1":
@@ -1637,7 +1637,7 @@ export default {
   "AudienceFamilies.limit1": "Oferecer contas de usuário para crianças ou mesadas.",
   "AudienceFamilies.limit2": "Esconder contas de outros membros.",
   "AudienceFamilies.limit3":
-    "Conectar ao seu banco: você adiciona os lançamentos por conta própria.",
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceFamilies.q1": "Falta algum recurso no Pursekin auto-hospedado?",
   "AudienceFamilies.a1": "Não. É o mesmo código, com todos os recursos e sem limite de membros.",
   "AudienceFamilies.q2": "Meu filho ou minha filha pode ter conta de usuário própria ou mesada?",
@@ -1682,7 +1682,7 @@ export default {
   "AudienceSmallBusiness.limit2": "Emitir notas fiscais.",
   "AudienceSmallBusiness.limit3": "Preparar relatórios fiscais.",
   "AudienceSmallBusiness.limit4":
-    "Conectar ao seu banco: você adiciona os lançamentos por conta própria.",
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceSmallBusiness.q1": "O Pursekin pode substituir meu software de contabilidade?",
   "AudienceSmallBusiness.a1":
     "Não. O Pursekin não é um software de contabilidade: não tem livro-razão de partidas dobradas, notas fiscais nem relatórios fiscais. Para isso, continue usando a ferramenta do seu contador.",
@@ -1694,7 +1694,7 @@ export default {
     "Sim. Coloque cada um no próprio grupo e alterne entre eles com um só login. Todos em um grupo veem todas as contas e todos os lançamentos dele.",
   "AudienceSmallBusiness.q4": "O Pursekin se conecta ao nosso banco?",
   "AudienceSmallBusiness.a4":
-    "Não. O Pursekin não sincroniza com bancos, então você adiciona os lançamentos por conta própria. Os lançamentos recorrentes cobrem os que se repetem.",
+    "Não. O Pursekin não sincroniza com bancos, então você adiciona os lançamentos por conta própria ou importa o arquivo do banco. Os lançamentos recorrentes cobrem os que se repetem.",
   "AudienceSmallBusiness.alt":
     "Tela de lançamentos do Pursekin com gastos de exemplo, incluindo um pagamento em outra moeda com os dois valores.",
   "AudienceSmallBusiness.caption":

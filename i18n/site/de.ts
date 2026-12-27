@@ -1597,7 +1597,8 @@ export default {
     "In der Pursekin-Cloud hat jeder Haushalt seinen eigenen Tarif für {monthly} im Monat, {yearly} im Jahr oder einmalig {once}. Selbst hosten ist kostenlos.",
   "AudienceCouples.limit1": "Ein Konto in einem gemeinsamen Haushalt verbergen.",
   "AudienceCouples.limit2": "Kosten aufteilen oder ausrechnen, wer wem etwas schuldet.",
-  "AudienceCouples.limit3": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
+  "AudienceCouples.limit3":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceCouples.q1":
     "Kann ich in einem gemeinsamen Haushalt ein Konto vor meiner Partnerin oder meinem Partner verbergen?",
   "AudienceCouples.a1":
@@ -1637,7 +1638,8 @@ export default {
   "AudienceFamilies.ownerDetail": "Kann den Haushalt zusätzlich übertragen.",
   "AudienceFamilies.limit1": "Benutzerkonten für Kinder oder Taschengeld anbieten.",
   "AudienceFamilies.limit2": "Konten vor anderen Mitgliedern verbergen.",
-  "AudienceFamilies.limit3": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
+  "AudienceFamilies.limit3":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceFamilies.q1": "Fehlen dem selbst gehosteten Pursekin Funktionen?",
   "AudienceFamilies.a1":
     "Nein. Es ist derselbe Code, mit allen Funktionen und ohne Mitgliederlimit.",
@@ -1682,7 +1684,8 @@ export default {
   "AudienceSmallBusiness.limit1": "Bücher nach der doppelten Buchführung führen.",
   "AudienceSmallBusiness.limit2": "Rechnungen verschicken.",
   "AudienceSmallBusiness.limit3": "Steuerberichte erstellen.",
-  "AudienceSmallBusiness.limit4": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
+  "AudienceSmallBusiness.limit4":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceSmallBusiness.q1": "Kann Pursekin meine Buchhaltungssoftware ersetzen?",
   "AudienceSmallBusiness.a1":
     "Nein. Pursekin ist keine Buchhaltungssoftware: Es gibt keine doppelte Buchführung, keine Rechnungen und keine Steuerberichte. Dafür behältst du das Programm deiner Buchhaltung.",
@@ -1694,7 +1697,7 @@ export default {
     "Ja. Lege für beides jeweils eine eigene Gruppe an, und mit einem Login wechselst du zwischen ihnen. Alle in einer Gruppe sehen sämtliche Konten und Buchungen.",
   "AudienceSmallBusiness.q4": "Verbindet sich Pursekin mit unserer Bank?",
   "AudienceSmallBusiness.a4":
-    "Nein. Pursekin hat keine Bankanbindung, du trägst Buchungen also selbst ein. Regelmäßige Zahlungen deckst du mit wiederkehrenden Buchungen ab.",
+    "Nein. Pursekin hat keine Bankanbindung, du trägst Buchungen also selbst ein oder importierst die Datei deiner Bank. Regelmäßige Zahlungen deckst du mit wiederkehrenden Buchungen ab.",
   "AudienceSmallBusiness.alt":
     "Die Buchungsansicht von Pursekin mit Beispielausgaben, darunter eine Zahlung in einer anderen Währung mit beiden Beträgen.",
   "AudienceSmallBusiness.caption":

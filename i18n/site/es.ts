@@ -1600,7 +1600,8 @@ export default {
     "En la nube de Pursekin, cada hogar tiene su propio plan, a {monthly} al mes o {yearly} al año, o {once} una sola vez. Alojarlo tú es gratis.",
   "AudienceCouples.limit1": "Ocultar una cuenta dentro de un hogar compartido.",
   "AudienceCouples.limit2": "Repartir gastos o calcular quién debe a quién.",
-  "AudienceCouples.limit3": "Conectarse a tu banco: los movimientos los añades tú.",
+  "AudienceCouples.limit3":
+    "Conectarse a tu banco: tú añades las transacciones o importas el archivo de tu banco.",
   "AudienceCouples.q1": "¿Puedo ocultarle una cuenta a mi pareja en un hogar compartido?",
   "AudienceCouples.a1":
     "No. Todos los miembros de un hogar ven todas sus cuentas y movimientos. Guarda el dinero separado en un segundo hogar y cambia a él con la misma cuenta de usuario.",
@@ -1638,7 +1639,8 @@ export default {
   "AudienceFamilies.ownerDetail": "Además, puede transferir el hogar.",
   "AudienceFamilies.limit1": "Ofrecer cuentas de usuario para niños o dinero de bolsillo.",
   "AudienceFamilies.limit2": "Ocultar cuentas a otros miembros.",
-  "AudienceFamilies.limit3": "Conectarse a tu banco: los movimientos los añades tú.",
+  "AudienceFamilies.limit3":
+    "Conectarse a tu banco: tú añades las transacciones o importas el archivo de tu banco.",
   "AudienceFamilies.q1": "¿A Pursekin autoalojado le falta alguna función?",
   "AudienceFamilies.a1":
     "No. Es el mismo código, con todas las funciones y sin límite de miembros.",
@@ -1682,7 +1684,8 @@ export default {
   "AudienceSmallBusiness.limit1": "Llevar una contabilidad por partida doble.",
   "AudienceSmallBusiness.limit2": "Enviar facturas.",
   "AudienceSmallBusiness.limit3": "Preparar informes fiscales.",
-  "AudienceSmallBusiness.limit4": "Conectarse a tu banco: los movimientos los añades tú.",
+  "AudienceSmallBusiness.limit4":
+    "Conectarse a tu banco: tú añades las transacciones o importas el archivo de tu banco.",
   "AudienceSmallBusiness.q1": "¿Pursekin puede sustituir a mi software de contabilidad?",
   "AudienceSmallBusiness.a1":
     "No. Pursekin no es software de contabilidad: no tiene contabilidad por partida doble, facturas ni informes fiscales. Para eso, sigue usando la herramienta de quien lleva tu contabilidad.",
@@ -1694,7 +1697,7 @@ export default {
     "Sí. Pon cada uno en su propio grupo y cambia de uno a otro con una sola cuenta de usuario. Todos los miembros de un grupo ven todas sus cuentas y movimientos.",
   "AudienceSmallBusiness.q4": "¿Pursekin se conecta a nuestro banco?",
   "AudienceSmallBusiness.a4":
-    "No. Pursekin no se sincroniza con el banco, así que los movimientos los añades tú. Los movimientos recurrentes cubren los habituales.",
+    "No. Pursekin no se sincroniza con el banco, así que añades los movimientos tú o importas el archivo de tu banco. Los movimientos recurrentes cubren los habituales.",
   "AudienceSmallBusiness.alt":
     "Pantalla de movimientos de Pursekin con gastos de ejemplo, incluido un pago en otra moneda con los dos importes.",
   "AudienceSmallBusiness.caption":
