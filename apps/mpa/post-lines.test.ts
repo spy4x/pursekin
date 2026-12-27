@@ -28,6 +28,7 @@ const YNAB = `does-ynab-support-multiple-currencies`
 const SELF_HOSTED = `best-self-hosted-budget-apps`
 const ENVELOPES = `envelope-vs-zero-based-budgeting`
 const FINANZGURU = `finanzguru-alternative-open-source`
+const FAMILY_BUDGET = `kak-vesti-semeynyy-byudzhet`
 
 /** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
 async function siteWith(slugs: string[], language = `en`) {
@@ -69,7 +70,7 @@ async function siteWith(slugs: string[], language = `en`) {
   }
 }
 
-type EnglishPath = Exclude<keyof typeof POST_LINES, `/de/${string}`>
+type EnglishPath = Exclude<keyof typeof POST_LINES, `/${`de` | `ru`}/${string}`>
 
 describe(`the lines that send a reader to a blog post`, () => {
   it(`link the post from each page where a reader would want it`, async () => {
@@ -141,11 +142,32 @@ describe(`the lines that send a reader to a blog post`, () => {
     expect(await lines(`/for/couples`)).toEqual([])
   })
 
+  it(`link a Russian post from the Russian pages only`, async () => {
+    const lines = await siteWith([FAMILY_BUDGET], `ru`)
+    const href = `/ru/blog/${FAMILY_BUDGET}`
+
+    expect(await lines(`/ru/features/budgets`)).toEqual([{
+      text: `Не знаете, какие лимиты поставить? ` +
+        `Прочитайте, как вести семейный бюджет, с таблицей и примером на месяц.`,
+      href,
+    }])
+    expect(await lines(`/ru/for/couples`)).toEqual([{
+      text: `Доходы разные? Вот три способа складываться на общие расходы, с расчётом.`,
+      href,
+    }])
+    expect(await lines(`/ru/for/families`)).toEqual([{
+      text: `Начинаете с нуля? Посмотрите, как вести семейный бюджет в таблице.`,
+      href,
+    }])
+    expect(await lines(`/for/couples`)).toEqual([])
+    expect(await lines(`/for/families`)).toEqual([])
+  })
+
   it(`are absent on a German page while only the English posts are live`, async () => {
     const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES])
 
     for (const path of Object.keys(POST_LINES)) {
-      const german = path.startsWith(`/de/`) ? path : `/de${path}`
+      const german = `/de${path.replace(/^\/(de|ru)\//, `/`)}`
       expect({ german, lines: await lines(german) }).toEqual({ german, lines: [] })
     }
   })
