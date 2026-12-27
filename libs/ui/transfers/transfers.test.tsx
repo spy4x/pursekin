@@ -6,6 +6,7 @@
 import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
+import { LIST_GLOBALS } from "../shell/list-testing.ts"
 import { render, type VNode } from "preact"
 import { act } from "preact/test-utils"
 import { TransactionKind } from "@domain/transactions"
@@ -47,6 +48,7 @@ beforeAll(() => {
   // Preact draws into `document`; a form is read with the DOM's own FormData, a link is routed
   // only on the page's own origin, and a dropdown reads styles.
   Object.assign(globalThis, {
+    ...LIST_GLOBALS,
     document: window.document,
     FormData: window.FormData,
     location: window.location,
