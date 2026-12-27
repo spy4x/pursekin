@@ -102,8 +102,8 @@ export const OG_CARDS: OgCard[] = [
     title: "A finance tracker for every currency you use.",
     sub: "Pursekin · free to self-host · AGPL-3.0 · live",
     shot: "shots/for-expats-dark-780.webp",
-    // Starts at the total and ends after the London account, so no row's words are cut.
-    top: 170,
+    // Starts at the total and ends after the Salary account, so no row's words are cut.
+    top: 184,
   },
   {
     file: "features",
@@ -111,8 +111,8 @@ export const OG_CARDS: OgCard[] = [
     title: "What Pursekin does today, and what it does not yet.",
     sub: "Households · live updates · offline · nine languages",
     shot: "shots/feature-budgets-dark-780.webp",
-    // Starts at the month and ends after the last budget, so no row is cut.
-    top: 184,
+    // Starts under the month's buttons and ends after the last budget, so no row is cut.
+    top: 200,
   },
   {
     file: "pricing",
