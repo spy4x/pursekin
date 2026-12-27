@@ -112,7 +112,8 @@ the host with it.
   the same history. `runtimes` works in a copy of the checkout (with the checkout's `node_modules`)
   and `backup-restore` in a scratch folder
   ([#1179](https://github.com/spy4x/seed/issues/1179)).
-- `check` runs `deno task check`: format, lint, type check and unit tests. On a pull request or
+- `check` runs `deno task check` with four test workers, to stay inside the container's 8 GB:
+  format, lint, type check and unit tests. On a pull request or
   its title edit, the unit tests and `integration` run only the test files whose imports reach a
   file the pull request changes, since the merge base with its target branch, and the log says how
   many ran and how many were skipped. A change the imports cannot show (`deno.lock`, a `deno.json`,

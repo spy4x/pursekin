@@ -762,9 +762,9 @@ Deno.test("check and integration download their modules with two retries before 
     /^(timeout 300 deno cache --frozen .+?) \|\| \{ sleep 10; \1; \} \|\| \{ sleep 30; \1; \}$/
   for (
     const [path, name, tests] of [
-      [CI, `check`, `deno task check`],
+      [CI, `check`, `DENO_JOBS=4 deno task check`],
       [CI, `integration`, `DENO_JOBS=4 deno task test:integration --parallel`],
-      [WIP, `check`, `deno task check`],
+      [WIP, `check`, `DENO_JOBS=4 deno task check`],
     ]
   ) {
     const lines = ((await workflow(path)).steps?.[name].commands ?? [])
