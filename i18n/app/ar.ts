@@ -954,7 +954,6 @@ export default {
     "فقط لملف تصدير من YNAB أو Actual Budget، لأنه لا يذكر العملة. إذا تركته فارغًا، تُستخدم العملة الرئيسية للأسرة. يذكر كل من Firefly III وWallet by BudgetBakers وToshl وSpendee وCashew وZenmoney عملة كل صف.",
   "ImportHistory.newRecord": "جديد: {name}",
   "ImportHistory.fieldKind": "النوع",
-  "ImportHistory.fieldWholeAmount": "المبلغ كاملًا",
   "ImportHistory.fieldAccount": "الحساب",
   "ImportHistory.fieldAccountIban": "رقم IBAN للحساب",
   "ImportHistory.fieldAccountType": "نوع الحساب",

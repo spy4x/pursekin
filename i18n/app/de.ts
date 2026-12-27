@@ -801,7 +801,6 @@ export default {
     "Nur für einen Export aus YNAB oder Actual Budget, der keine Währung nennt. Bleibt das Feld leer, gilt die Hauptwährung des Haushalts. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew und Zenmoney nennen die Währung jeder Zeile.",
   "ImportHistory.newRecord": "Neu: {name}",
   "ImportHistory.fieldKind": "Art",
-  "ImportHistory.fieldWholeAmount": "Ganzer Betrag",
   "ImportHistory.fieldAccount": "Konto",
   "ImportHistory.fieldAccountIban": "IBAN des Kontos",
   "ImportHistory.fieldAccountType": "Kontoart",

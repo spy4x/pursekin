@@ -502,12 +502,15 @@ another app".
   limit parallel requests yet (spy4x/seed#1091): about 6 to 8 parallel previews of a 20,000-row
   file at the 5 MiB cap can exhaust an API limited to 512 MiB.
 - **Each row.** An entry or a transfer, named in the `Kind` column. An amount with more decimals
-  than its currency has is refused. In a currency without decimals, YNAB's amounts are read again
-  as whole numbers, since `¥1,000` would otherwise read as one yen. A foreign amount goes into the
-  entry's amount and currency, and the own amount into its account amount. The payee, description
-  and notes are joined into the memo. Firefly III's expense and revenue accounts are payees, never
-  accounts: a row on one is refused. Its withdrawal to a liability account, such as a loan, and its
-  deposit from one are transfers, not entries.
+  than its currency has is refused. YNAB writes amounts in the budget's format, so its register is
+  read in the upload's currency: `¥1,000` is a thousand yen and `Rp150,000` is 150,000 rupiah. A
+  YNAB amount that does not read in that currency is a row the reader cannot read. In a two-decimal
+  currency, three digits after a mark group thousands, so `$1.234` is 1,234.00; a budget shown with
+  three decimals is therefore read a thousand times too large in such a currency. A foreign amount
+  goes into the entry's amount and currency, and the own amount into its account amount. The payee,
+  description and notes are joined into the memo. Firefly III's expense and revenue accounts are
+  payees, never accounts: a row on one is refused. Its withdrawal to a liability account, such as a
+  loan, and its deposit from one are transfers, not entries.
 - **Accounts and categories.** An account matches a live one by IBAN (kept in its aliases), then
   by name in any case; else one account is created per name, in the currency of its first row,
   with its IBAN as an alias. A category matches by name and a kind that fits the row (an income in
