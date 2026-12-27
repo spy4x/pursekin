@@ -2,9 +2,7 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "SiteNav.features": "Recursos",
-  "SiteNav.docs": "Docs",
   "SiteNav.blog": "Blog",
-  "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Hospedar você mesmo",
   "HeaderAction.signUp": "Criar conta",
   "SiteFrame.skip": "Pular para o conteúdo",
@@ -114,35 +112,82 @@ export default {
   "NewsletterOff.lead":
     "Para saber quando {site} mudar, acompanhe as releases no GitHub. Ou veja o que {site} já faz hoje.",
   "NewsletterOff.releases": "Releases no GitHub",
-  "Home.title": "Pursekin: controle financeiro em várias moedas no seu servidor",
+  "SiteNav.logIn": "Entrar",
+  "Home.title": "Pursekin: orçamento da família em várias moedas",
   "Home.description":
-    "Controle financeiro grátis e de código aberto para você ou sua família, em várias moedas. Hospede no seu servidor sob AGPL‑3.0 ou use a nuvem paga.",
-  "HomeProof.tests": "arquivos de teste nos apps e nas bibliotecas, todos rodando no CI",
-  "HomeProof.licence": "licença: grátis para hospedar",
-  "HomeStatus.signIn": "Entrar com e‑mail, chaves de acesso e verificação em duas etapas",
-  "HomeStatus.groups":
-    "Famílias compartilhadas: convide pessoas e dê uma função a cada uma, de leitor a dono",
-  "HomeStatus.export": "Exportar uma família para um arquivo e importar no seu próprio servidor",
-  "HomeStatus.realtime": "Atualizações na hora em todos os dispositivos e um app que abre offline",
-  "HomeStatus.languages": "O app e este site em nove idiomas",
-  "HomeFaq.freeQuestion": "O Pursekin é grátis?",
-  "HomeFaq.freeAnswer":
-    "Hospedar você mesmo é grátis sob AGPL‑3.0; você paga só pelo seu servidor. A nuvem é um plano pago.",
-  "HomeHero.title":
-    "Pursekin é um controle financeiro grátis e de código aberto (AGPL‑3.0) para você ou sua família, em qualquer combinação de moedas: hospede no seu servidor ou use a nuvem paga.",
+    "Cada conta na própria moeda e um total só com seu par ou sua família. {monthly} por mês para até {members} pessoas, ou grátis no seu servidor.",
+  "HomeHero.title": "Todo o seu dinheiro em um total só, em qualquer moeda",
+  "HomeHero.definition":
+    "O Pursekin é um app de orçamento de código aberto e em várias moedas para casais, famílias e quem cuida do dinheiro sozinho.",
+  "HomeHero.lead":
+    "{definition} Cada conta mantém a própria moeda, e todo mundo que você convida vê os mesmos números na hora.",
+  "HomeHero.price":
+    "{monthly} por mês ou {yearly} por ano para uma família de até {members} pessoas, com impostos incluídos. Garantia de reembolso de {days} dias.",
+  "HomeHero.selfHost": "Ou hospede você mesmo, de graça",
+  "HomeHero.alt":
+    "Tela de contas do Pursekin: um total só em euros acima de contas de exemplo em bahts tailandeses, libras esterlinas, euros e dólares americanos.",
+  "HomeHero.caption":
+    "Dados de exemplo. Cada conta mantém a própria moeda, e o total aparece em euros.",
+  "HomeEntries.title": "Como seus lançamentos entram",
+  "HomeEntries.lead":
+    "O Pursekin não se conecta ao seu banco e nunca pede a senha do banco. Você escolhe o que entra.",
+  "HomeEntries.fileTitle": "Importe o arquivo do seu banco",
+  "HomeEntries.fileText":
+    "Importe o arquivo que o seu banco exporta e confira cada linha antes de salvar. Dá para desfazer a importação inteira.",
+  "HomeEntries.fileLink": "Como funciona a importação",
+  "HomeEntries.handTitle": "Adicione à mão",
+  "HomeEntries.handText":
+    "Digite um valor, escolha uma conta e salve. Funciona offline e sincroniza quando a conexão volta.",
+  "HomeEntries.handLink": "Como funciona offline",
+  "HomeEntries.telegramTitle": "Mande pelo Telegram",
+  "HomeEntries.telegramText":
+    "Adicione uma despesa ou veja seus saldos em uma conversa privada no Telegram.",
+  "HomeEntries.telegramLink": "Como funciona o bot",
+  "HomeCost.title": "Quanto custa",
+  "HomeCost.lead": "A nuvem e o seu próprio servidor rodam o mesmo código.",
+  "HomeCost.payment":
+    "Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Não há período de teste, então experimente a demo antes. Se não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
+  "HomeCost.guide": "Leia o guia para hospedar",
+  "HomeCost.compare": "Compare com {name}",
+  "HomeTrust.title": "Antes de confiar seu dinheiro a ele",
+  "HomeTrust.bankTitle": "Seu banco fica de fora",
+  "HomeTrust.bankText":
+    "O Pursekin nunca tem a senha do seu banco e não consegue mexer no seu dinheiro.",
+  "HomeTrust.seeTitle": "Quem pode ver",
+  "HomeTrust.seeText":
+    "As pessoas que você convida. Sem anúncios, e seus dados nunca são vendidos. Não há criptografia de ponta a ponta: o servidor lê os dados para somar seus totais.",
+  "HomeTrust.leaveTitle": "Você pode sair",
+  "HomeTrust.leaveText":
+    "O dono da família pode exportar tudo para um arquivo quando quiser e importar no próprio servidor.",
+  "HomeTrust.stopTitle": "Se o Pursekin acabar",
+  "HomeTrust.stopText": "O código é público, então você pode continuar rodando por conta própria.",
+  "HomeBlog.title": "Do blog",
+  "HomeFaq.bankAnswer":
+    "Não. Você importa o arquivo que o seu banco exporta: CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Também dá para adicionar lançamentos à mão ou pelo Telegram.",
+  "HomeFaq.otherQuestion": "Posso trazer meus dados de outro app?",
+  "HomeFaq.otherAnswer":
+    "Sim. O Pursekin importa exportações do YNAB, do Actual Budget, do Firefly III e de vários outros apps, com as contas, categorias e transferências.",
+  "HomeFaq.ratesQuestion": "Quais moedas têm cotação?",
+  "HomeFaq.ratesAnswer":
+    "As cotações diárias cobrem cerca de 30 moedas. Para as outras, digite os dois valores e o Pursekin guarda a sua própria cotação. Se uma moeda não tem cotação, o total a deixa de fora e avisa.",
+  "HomeFaq.hideQuestion": "Posso esconder uma conta do meu par?",
+  "HomeFaq.hideAnswer":
+    "Não. Todo mundo da família vê todas as contas dela. Para o dinheiro só seu, crie outra família e alterne entre as duas com o mesmo login.",
+  "HomeFaq.trialQuestion": "Tem teste grátis?",
+  "HomeFaq.trialAnswer":
+    "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
+  "HomeFaq.phoneQuestion": "Tem app para celular?",
+  "HomeFaq.phoneAnswer":
+    "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
+  "HomeFaq.stopQuestion": "O que acontece com meus dados se eu parar de pagar?",
+  "HomeFaq.stopAnswer":
+    "Eles ficam. Você continua podendo abrir, editar, excluir e exportar. Também pode levar sua família para o seu próprio servidor.",
   "HomeHero.github": "Acompanhe a construção no GitHub",
   "HomeHero.status":
     "No ar e pronto para usar, na nuvem ou no seu próprio servidor. Atualizado em {date}. <status>Como está</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "Em que pé está o Pursekin",
   "HomeStatus.works": "Já funciona",
   "HomeStatus.notBuilt": "Ainda não existe",
-  "HomeWho.eyebrow": "Para quem é",
-  "HomeWho.title": "Dinheiro em mais de uma moeda",
-  "HomeNewsletter.title": "Saiba o que chega ao {site}",
-  "HomeNewsletter.lead":
-    "Eu te escrevo de vez em quando, com uma nota curta sobre o que saiu. Nada além disso; um clique cancela a inscrição.",
-  "HomeNewsletter.hint": "Antes, você confirma por e-mail.",
   "HomeFaq.eyebrow": "Perguntas",
   "HomeFaq.title": "Antes de começar",
   "Pricing.crumb": "Preços",
@@ -589,7 +634,7 @@ export default {
   "FeaturePageTransfers.statementAnswer":
     "Sim. Ao importar um extrato, uma linha cujo valor oposto está em outra conta sua, na mesma moeda e com até 3 dias de diferença, é sugerida como transferência entre as duas. Você pode aceitar ou salvar a linha como lançamento.",
   "FeaturePageTransfers.alt":
-    "Tela de transferência do Pursekin: 500.00 EUR enviados de Salary account e 18250.00 THB recebidos em Bangkok account, na sua própria cotação de 1 EUR = 36.5 THB.",
+    "Tela de transferência do Pursekin: 500.00 EUR enviados e 18250.00 THB recebidos, na sua própria cotação de 1 EUR = 36.5 THB.",
   "FeaturePageTransfers.caption":
     "Dados de exemplo. A transferência guarda os dois valores, cada um na moeda da sua conta.",
   "FeaturePageBudgets.name": "Orçamentos",
@@ -1196,50 +1241,7 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "Quanto custa cada um?",
   "AlternativeFireflyActualSure.costAnswer":
     "Os quatro são grátis para hospedar você mesmo. O Firefly III, o Sure e o Pursekin são AGPL-3.0, e o Actual Budget é MIT. A nuvem do Pursekin custa $40 por ano por família, com impostos incluídos.",
-  "ErrorPage.status": "Ver o que funciona hoje",
-  "HomeHero.notify": "Me avise",
-  "HomeHero.selfHost": "Hospede o Pursekin você mesmo",
-  "HomeProof.languages": "idiomas no app e neste site",
-  "HomeStatus.selfHost": "Roda no seu próprio servidor com Docker Compose",
-  "HomeStatus.accounts": "Contas em qualquer moeda",
-  "HomeStatus.transactions": "Receitas e despesas, com o valor original guardado",
-  "HomeStatus.transfers":
-    "Transferências entre suas próprias contas, também entre moedas, com os dois valores guardados",
-  "HomeStatus.month":
-    "O dinheiro do mês e o saldo de cada conta num relance, com o total da casa em uma só moeda",
-  "HomeStatus.later":
-    "Os apps no Google Play e na App Store vêm depois: <plan>veja o plano completo</plan>.",
-  "HomeWho.keeperTitle": "Quem cuida das contas",
-  "HomeWho.keeperText":
-    "Salário numa moeda, aluguel em outra, poupança numa terceira: um só total pelas taxas do BCE, com a data delas.",
-  "HomeWho.partnerTitle": "O parceiro ou a parceira",
-  "HomeWho.partnerText":
-    "Divide o dinheiro da família com o próprio login e registra o que gasta em segundos.",
-  "HomeWho.selfHostTitle": "Quem hospeda por conta própria",
-  "HomeWho.selfHostText":
-    "Roda o Pursekin no próprio servidor, lê o código e mantém os dados em casa.",
-  "HomeWays.title": "Hospede você mesmo, ou use a nuvem",
-  "HomeWays.selfHostTitle": "Hospedar você mesmo",
-  "HomeWays.selfHostText":
-    "Grátis sob a licença AGPL‑3.0. Roda no seu servidor com Docker Compose, e seus dados ficam lá.",
-  "HomeWays.selfHostLink": "Leia o guia de auto-hospedagem",
-  "HomeWays.cloudTitle": "A nuvem",
-  "HomeWays.cloudText":
-    "O mesmo código, sem você precisar cuidar de servidor, num plano pago com 30 dias de garantia de reembolso.",
-  "HomeWays.price": "{monthly} por mês ou {yearly} por ano.",
-  "HomeFaq.useQuestion": "Posso usar o Pursekin hoje?",
-  "HomeFaq.currencyQuestion": "Quais moedas ele aceita?",
-  "HomeFaq.currencyAnswer":
-    "Qualquer combinação de moedas, além de Bitcoin e Ethereum em uma conta cripto. Cada lançamento guarda o valor original ao lado do convertido, e os totais aparecem na moeda principal da família. As criptomoedas entram com uma transferência de outra conta que guarda os dois valores, o que foi pago e o que entrou, e os totais as avaliam pelo preço de hoje da CoinGecko, com a data dele.",
-  "HomeFaq.ratesQuestion": "De onde vêm as taxas de câmbio?",
-  "HomeFaq.ratesAnswer":
-    "Do Banco Central Europeu, buscadas a cada dia útil pelo Frankfurter, um serviço público e gratuito. Todo total convertido mostra a data das taxas que usou. Uma moeda sem taxa aparece pelo nome e fica fora do total; nunca conta como 1.",
   "HomeFaq.bankQuestion": "O Pursekin se conecta ao meu banco?",
-  "HomeFaq.bankAnswer":
-    "Não, mas ele importa o arquivo que o seu banco exporta: CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",
-  "HomeFaq.stopsQuestion": "E se o Pursekin for abandonado?",
-  "HomeFaq.stopsAnswer":
-    "O código está no GitHub sob AGPL‑3.0, então qualquer pessoa pode continuar rodando, e você pode exportar seus dados quando quiser.",
   "SiteFooter.aboutHint": "(abre antonshubin.com)",
   "FeatureAccounts.code": "Ler o código das contas",
   "FeatureAccounts.fact1":
@@ -1257,8 +1259,6 @@ export default {
   "Features.title": "Recursos do Pursekin: contas, famílias, sincronização",
   "FeaturesHero.lead":
     "O Pursekin já está no ar, na nuvem e no seu próprio servidor. O que funciona hoje: contas em qualquer moeda, suas categorias, transações (divididas entre categorias, se você quiser), transferências entre contas, orçamentos mensais, metas de economia, etiquetas, posições de investimento, importação de extratos bancários e um bot do Telegram, e a base por baixo: tokens de API pessoais, login, acesso compartilhado com funções, atualizações em tempo real, um app offline, exportação, nove idiomas e o seu próprio servidor. Cada seção leva ao seu código.",
-  "HomeFaq.useAnswer":
-    "Sim, na nuvem ou no seu próprio servidor. Contas em qualquer moeda, receitas e despesas, transferências, categorias, orçamentos, metas, importação de extratos e lançamentos recorrentes funcionam hoje, sincronizados ao vivo para todos da casa. A nuvem é um plano pago com 30 dias de garantia de reembolso; hospedar você mesmo é grátis.",
   "Catalog.title": "Catálogo",
   "Catalog.intro": "Tudo o que vendemos, com preços, tamanhos e cores.",
   "Catalog.categories": "Categorias",
@@ -1285,16 +1285,6 @@ export default {
   "FeatureCategories.code": "Ler o código das categorias",
   "FeatureTierSettled.lead":
     "Estas partes funcionam e são testadas na CI. As contas em qualquer moeda, suas categorias, os lançamentos, as transferências entre contas e os orçamentos mensais já estão aqui.",
-  "HomeStatus.categories": "Categorias com um nível de subcategorias",
-  "HomeStatus.budgets": "Um limite mensal para cada categoria",
-  "HomeStatus.goals": "Metas de economia com um valor a alcançar, o que já foi guardado e uma data",
-  "HomeStatus.import":
-    "Importação de extratos bancários de arquivos CSV, OFX, QFX, QIF, CAMT.053 e MT940",
-  "HomeStatus.splits": "Uma transação dividida entre várias categorias",
-  "HomeStatus.tags": "Etiquetas nas transações, para encontrar as transações entre categorias",
-  "HomeStatus.telegram": "Um bot do Telegram para adicionar uma transação ou ver seu saldo",
-  "HomeStatus.apiTokens": "Tokens de API pessoais para os seus próprios scripts",
-  "HomeStatus.positions": "Contas de investimento com posições, seus preços e valores",
   "FeatureBudgets.nav": "Orçamentos",
   "FeatureBudgets.title": "Um limite mensal para cada categoria",
   "FeatureBudgets.lead":
@@ -1320,7 +1310,6 @@ export default {
     "Em todos os planos, inclusive o gratuito; a lista aparece sem rede, e as alterações exigem conexão",
   "FeatureGoals.notYetBalance": "Um valor guardado que acompanhe o saldo de uma conta",
   "FeatureGoals.code": "Ler o código das metas",
-  "HomeStatus.recurring": "Lançamentos recorrentes para aluguel, salário e assinaturas",
   "FeatureRecurring.nav": "Lançamentos recorrentes",
   "FeatureRecurring.title": "Aluguel, salário e assinaturas que se lançam sozinhos",
   "FeatureRecurring.lead":

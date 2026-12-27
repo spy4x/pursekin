@@ -1,5 +1,6 @@
 import { createDefine } from "@spy4x/preact-server"
 import type { PublicContactLink } from "@domain/contact-links"
+import type { PublicBlogPostSummary } from "@domain/blog"
 import type { Language } from "@domain/identity"
 import type { Api } from "./api.ts"
 import type { AnalyticsConfig } from "./config.ts"
@@ -34,6 +35,8 @@ export interface State {
    * Whether the notes example is on, as `MpaConfig.notes`.
    */
   notes: boolean
+  /** Whether the home page names the price and offers an account, as `MpaConfig.billing`. */
+  billing: boolean
   /** Whether the pages and the search name the referral reward, as `MpaConfig.referrals`. */
   referrals: boolean
   /**
@@ -46,6 +49,11 @@ export interface State {
    * to the blog of a language outside it, which would be empty. Missing counts as none.
    */
   blogLanguages?: ReadonlySet<Language>
+  /**
+   * The live posts in the page's language, newest first (`blogLinkMiddleware`): the home page shows
+   * the first of them. Missing counts as none.
+   */
+  blogPosts?: readonly PublicBlogPostSummary[]
   /**
    * Where people reach the product (`contactLinksMiddleware`), in the operator's order; the footer
    * lists them and the home page's structured data names them. Missing or empty shows none.

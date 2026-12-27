@@ -4,7 +4,6 @@ import { BillingPeriod, PAID_PLANS, periodsOf, priceOf } from "@domain/billing"
 import type { PublicContactLink } from "@domain/contact-links"
 import type { Language } from "@domain/identity"
 import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
-import { IconGitHub } from "@spy4x/preact-icons"
 import { BrandMark } from "@spy4x/preact-ui/brand-mark"
 import { Button } from "@spy4x/preact-ui/button"
 import { FormatContext } from "@spy4x/preact-ui/format"
@@ -117,7 +116,7 @@ export const PERSON_JSON_LD = {
 export const SITE_AUTHOR = { name: PERSON_JSON_LD.name, href: AUTHOR_URL } as const
 
 /** What the product is, in the home page's first sentence, for the product's structured data. */
-const SOFTWARE_DESCRIPTION = siteEnglishText().t(`HomeHero.title`)
+const SOFTWARE_DESCRIPTION = siteEnglishText().t(`HomeHero.definition`)
 
 /**
  * `text` for search engines and AI assistants: the catalogs write the licence as `AGPL‑3.0`, with a
@@ -173,8 +172,7 @@ function softwareOffers(withPaidPlans: boolean): unknown[] {
  * Pursekin as one JSON-LD entity: free software and its source code under one id. Every page that
  * describes the product draws this node, so all copies agree; `extra` adds what only that page
  * shows, such as the feature list or the description in the page's language. The node offers only
- * free self-hosting; `withPaidPlans` adds the paid plans, which only the pricing page sets, since
- * it is the one page that shows their prices.
+ * free self-hosting; `withPaidPlans` adds the paid plans, for a page that shows their prices.
  */
 export function softwareJsonLd(
   origin: string,
@@ -316,25 +314,24 @@ export interface SiteFrameProps {
   children: ComponentChildren
 }
 
-/** The self-hosting guide, linked from the header and the home page's hero. */
+/** The self-hosting guide, linked from the header and the home page. */
 export const SELF_HOST_GUIDE = `${DOCS_PATH}/self-host`
 
 /**
  * The header's links, in display order, by catalog key. The Blog link joins them once a post is
- * live.
+ * live, and "Log in" to the app comes last.
  */
 export const NAV_LINKS = [
   { label: `SiteNav.features`, href: `/features` },
   { label: `Pricing.crumb`, href: `/pricing` },
+  { label: `SiteFooter.alternatives`, href: `/alternatives` },
   {
     label: `HeaderAction.selfHost`,
     href: SELF_HOST_GUIDE,
     "data-umami-event": `self-host`,
     "data-umami-event-from": `header`,
   },
-  { label: `SiteNav.docs`, href: DOCS_PATH },
   { label: `SiteNav.blog`, href: BLOG_PATH },
-  { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
 ] as const
 
 /**
@@ -419,11 +416,15 @@ export function SiteFrame(
             <BrandMark Icon={SITE_ICON} name={SITE_NAME} />
           </a>
         }
-        links={navLinks.map((link) => ({
-          ...link,
-          label: t.t(link.label),
-          href: link.href.startsWith(`/`) ? href(link.href) : link.href,
-        }))}
+        links={[
+          ...navLinks.map((link) => ({ ...link, label: t.t(link.label), href: href(link.href) })),
+          {
+            label: t.t(`SiteNav.logIn`),
+            href: `${state.spaOrigin}/sign-in`,
+            "data-umami-event": `sign-in`,
+            "data-umami-event-from": `header`,
+          },
+        ]}
         actions={
           <>
             <div data-e2e="site-header-languages">
@@ -448,7 +449,7 @@ export function SiteFrame(
             <p class="text-sm text-muted">{t.t(`SiteFooter.pitch`)}</p>
           </div>
         }
-        groups={footerGroups(t, href, path, blog, state.contactLinks ?? [])}
+        groups={footerGroups(t, href, blog, state.contactLinks ?? [])}
         aside={state.formTicket && footerNewsletter
           ? <FooterNewsletter ticket={state.formTicket} />
           : undefined}
@@ -480,13 +481,18 @@ export function SiteFrame(
   )
 }
 
-/** The header's button: account creation in the app, the same link as the pricing page's. */
+/**
+ * The header's button: account creation in the app, the same link as the pricing page's. An
+ * outline, so it never outshines the page's own main button.
+ */
 function HeaderAction({ spaOrigin }: { spaOrigin: string }): JSX.Element {
   const { t } = useSite()
   return (
     <Button
       href={`${spaOrigin}/sign-up`}
       size="sm"
+      variant="outline"
+      class="min-h-11 max-[374px]:px-1 min-[375px]:whitespace-nowrap sm:px-4 sm:text-sm"
       data-e2e="site-sign-up"
       data-umami-event="signup"
       data-umami-event-from="header"
@@ -665,16 +671,12 @@ export function sectionLinks(
 function footerGroups(
   t: Translator<string>,
   href: (path: string) => string,
-  path: string,
   blog: boolean,
   contactLinks: readonly PublicContactLink[],
 ): SiteFooterGroup[] {
   const contact: SiteFooterGroup[] = contactLinks.length > 0
     ? [{ title: t.t(`SiteFooter.contact`), links: contactFooterLinks(contactLinks) }]
     : []
-  // On the home page, its sections are bare fragments: the renderer marks every root-relative link
-  // to the current path as the current page, `#fragment` or not.
-  const homeSection = (id: string) => path === `/` ? `#${id}` : href(`/#${id}`)
   return [
     {
       title: t.t(`SiteFooter.product`),
@@ -698,7 +700,6 @@ function footerGroups(
         { label: t.t(`SiteFooter.issue`), href: `${REPOSITORY_URL}/issues`, external: true },
         { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
-        { label: t.t(`SiteFooter.status`), href: homeSection(`status`) },
       ],
     },
     {

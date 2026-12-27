@@ -61,11 +61,6 @@ function ErrorPage(
                       {t.t(`ErrorPage.features`)}
                     </a>
                   </li>
-                  <li>
-                    <a href={`${href(`/`)}#status`} class="text-primary underline">
-                      {t.t(`ErrorPage.status`)}
-                    </a>
-                  </li>
                 </ul>
                 <p class="text-sm text-muted">
                   {rich(`ErrorPage.report`, {

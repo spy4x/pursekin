@@ -2,9 +2,7 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "SiteNav.features": "功能",
-  "SiteNav.docs": "文档",
   "SiteNav.blog": "博客",
-  "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "自托管",
   "HeaderAction.signUp": "注册",
   "SiteFrame.skip": "跳到正文",
@@ -99,32 +97,73 @@ export default {
   "NewsletterOff.lead":
     "想了解 {site} 的更新，可以在 GitHub 上关注它的版本发布，或者看看它现在能做什么。",
   "NewsletterOff.releases": "GitHub 上的版本发布",
-  "Home.title": "Pursekin：支持多币种的家庭记账软件，可自托管",
+  "SiteNav.logIn": "登录",
+  "Home.title": "Pursekin：支持多币种的家庭记账应用",
   "Home.description":
-    "免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币。可部署在自己的服务器上；也可使用付费云服务。",
-  "HomeProof.tests": "测试文件，覆盖各个应用和库，全部在 CI 中运行",
-  "HomeProof.licence": "许可证：自托管免费",
-  "HomeStatus.signIn": "邮箱登录、通行密钥和双重验证",
-  "HomeStatus.groups": "共享家庭：邀请成员，并为每人分配从查看者到所有者的角色",
-  "HomeStatus.export": "把家庭数据导出为文件，并导入到你自己的服务器",
-  "HomeStatus.realtime": "所有设备实时更新，应用离线也能打开",
-  "HomeStatus.languages": "应用和本网站支持九种语言",
-  "HomeFaq.freeQuestion": "Pursekin 免费吗？",
-  "HomeFaq.freeAnswer": "自托管依据 AGPL‑3.0 免费，你只需支付服务器费用。云服务是付费方案。",
-  "HomeHero.title":
-    "Pursekin 是一款免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币：可以自托管，也可以使用付费云服务。",
+    "每个账户保留自己的币种，和伴侣或家人一起看到同一个总额。每月 {monthly}，最多 {members} 人使用；自托管免费。",
+  "HomeHero.title": "所有的钱汇成一个总额，不限币种",
+  "HomeHero.definition": "Pursekin 是一款支持多币种的开源记账应用，适合情侣、家庭和个人使用。",
+  "HomeHero.lead": "{definition}每个账户保留自己的币种，你邀请的每个人都能实时看到同样的数字。",
+  "HomeHero.price":
+    "每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人，含税。{days} 天内不满意可全额退款。",
+  "HomeHero.selfHost": "也可以免费自托管",
+  "HomeHero.alt":
+    "Pursekin 的账户页面：顶部是以欧元显示的总额，下方是泰铢、英镑、欧元和美元的示例账户。",
+  "HomeHero.caption": "示例数据。每个账户保留自己的币种，总额以欧元显示。",
+  "HomeEntries.title": "交易怎么记进来",
+  "HomeEntries.lead": "Pursekin 不连接你的银行，也从不索要银行登录信息。记什么由你决定。",
+  "HomeEntries.fileTitle": "导入银行的文件",
+  "HomeEntries.fileText": "导入银行导出的文件，保存前逐行检查。整次导入都可以撤销。",
+  "HomeEntries.fileLink": "了解导入功能",
+  "HomeEntries.handTitle": "手动添加",
+  "HomeEntries.handText": "输入金额，选择账户，保存。离线也能用，联网后自动同步。",
+  "HomeEntries.handLink": "了解离线使用",
+  "HomeEntries.telegramTitle": "用 Telegram 发送",
+  "HomeEntries.telegramText": "在 Telegram 私聊中添加支出或查看余额。",
+  "HomeEntries.telegramLink": "了解机器人",
+  "HomeCost.title": "价格",
+  "HomeCost.lead": "云端和你自己的服务器运行的是同一套代码。",
+  "HomeCost.payment":
+    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+  "HomeCost.guide": "阅读自托管指南",
+  "HomeCost.compare": "与 {name} 对比",
+  "HomeTrust.title": "把账本交给它之前",
+  "HomeTrust.bankTitle": "银行与它无关",
+  "HomeTrust.bankText": "Pursekin 从不掌握你的银行登录信息，也无法动用你的钱。",
+  "HomeTrust.seeTitle": "谁能看到",
+  "HomeTrust.seeText":
+    "只有你邀请的人。没有广告，也绝不出售你的数据。数据没有端到端加密：服务器需要读取数据来计算总额。",
+  "HomeTrust.leaveTitle": "随时可以离开",
+  "HomeTrust.leaveText": "家庭的所有者可以随时把数据导出为文件，并导入到自己的服务器。",
+  "HomeTrust.stopTitle": "如果 Pursekin 停止运营",
+  "HomeTrust.stopText": "代码是公开的，你可以自己继续运行。",
+  "HomeBlog.title": "博客文章",
+  "HomeFaq.bankAnswer":
+    "不会。你可以导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940，也可以手动或通过 Telegram 添加交易。",
+  "HomeFaq.otherQuestion": "能从其他应用迁移数据吗？",
+  "HomeFaq.otherAnswer":
+    "可以。Pursekin 能导入 YNAB、Actual Budget、Firefly III 等多款应用导出的数据，包括账户、分类和转账。",
+  "HomeFaq.ratesQuestion": "哪些货币有汇率？",
+  "HomeFaq.ratesAnswer":
+    "每日汇率覆盖约 30 种货币。其他货币可以同时输入两边的金额，Pursekin 会保存你自己的汇率。没有汇率的货币不会计入总额，页面上会注明。",
+  "HomeFaq.hideQuestion": "能对伴侣隐藏某个账户吗？",
+  "HomeFaq.hideAnswer":
+    "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。",
+  "HomeFaq.trialQuestion": "有免费试用吗？",
+  "HomeFaq.trialAnswer":
+    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+  "HomeFaq.phoneQuestion": "有手机应用吗？",
+  "HomeFaq.phoneAnswer":
+    "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
+  "HomeFaq.stopQuestion": "停止付费后，我的数据会怎样？",
+  "HomeFaq.stopAnswer":
+    "数据会保留。你仍然可以打开、编辑、删除和导出，也可以把家庭迁移到自己的服务器。",
   "HomeHero.github": "在 GitHub 上关注开发进展",
   "HomeHero.status":
     "已上线，可以直接使用，云端或自己的服务器均可。更新于 {date}。<status>当前进展</status>",
   "HomeQuickStart.terminal": "终端",
-  "HomeStatus.title": "Pursekin 的现状",
   "HomeStatus.works": "目前可用",
   "HomeStatus.notBuilt": "尚未完成",
-  "HomeWho.eyebrow": "适合谁",
-  "HomeWho.title": "钱不止一种货币",
-  "HomeNewsletter.title": "了解 {site} 的新动态",
-  "HomeNewsletter.lead": "我会不定期发一封简短的邮件，告诉你有什么新上线。仅此而已；一键即可退订。",
-  "HomeNewsletter.hint": "你需要先通过邮件确认。",
   "HomeFaq.eyebrow": "常见问题",
   "HomeFaq.title": "开始之前",
   "Pricing.crumb": "价格",
@@ -523,7 +562,7 @@ export default {
   "FeaturePageTransfers.statementAnswer":
     "可以。导入对账单时，如果你的另一个账户在 3 天内有同币种、金额相反的一笔，这一行会被建议为两个账户之间的转账。你可以保留转账，也可以把这一行存为普通交易。",
   "FeaturePageTransfers.alt":
-    "Pursekin 的转账页面：从 Salary account 转出 500.00 EUR，Bangkok account 收到 18250.00 THB，使用你自己的汇率 1 EUR = 36.5 THB。",
+    "Pursekin 的转账页面：转出 500.00 EUR，收到 18250.00 THB，使用你自己的汇率 1 EUR = 36.5 THB。",
   "FeaturePageTransfers.caption": "示例数据。转账会保留两笔金额，各用对应账户的币种。",
   "FeaturePageBudgets.name": "预算",
   "FeaturePageBudgets.title": "为每个分类设置每月预算限额",
@@ -1086,43 +1125,7 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "各自要花多少钱？",
   "AlternativeFireflyActualSure.costAnswer":
     "四款都可免费自托管。Firefly III、Sure 和 Pursekin 采用 AGPL-3.0，Actual Budget 采用 MIT。Pursekin 的云服务按每个家庭每年 $40 收费，含税。",
-  "ErrorPage.status": "看看现在有哪些功能可用",
-  "HomeHero.notify": "上线时通知我",
-  "HomeHero.selfHost": "自托管 Pursekin",
-  "HomeProof.languages": "种语言，覆盖应用和本网站",
-  "HomeStatus.selfHost": "用 Docker Compose 在自己的服务器上运行",
-  "HomeStatus.accounts": "任意货币的账户",
-  "HomeStatus.transactions": "收入和支出，保留原始金额",
-  "HomeStatus.transfers": "在你自己的账户间转账，包括跨币种，两边金额都会保留",
-  "HomeStatus.month": "本月资金和每个账户的余额一目了然，家庭总额以一种货币显示",
-  "HomeStatus.later": "Google Play 和 App Store 上的应用，稍后推出：<plan>查看完整计划</plan>。",
-  "HomeWho.keeperTitle": "管钱的人",
-  "HomeWho.keeperText":
-    "工资是一种货币，房租是另一种，存款又是第三种：按欧洲央行汇率算出一个总额，并标明汇率日期。",
-  "HomeWho.partnerTitle": "伴侣",
-  "HomeWho.partnerText": "用自己的账号共享家庭资金，几秒钟就能记下一笔开销。",
-  "HomeWho.selfHostTitle": "自托管玩家",
-  "HomeWho.selfHostText": "在自己的服务器上运行 Pursekin，读得到代码，数据留在家里。",
-  "HomeWays.title": "自己托管，或使用云服务",
-  "HomeWays.selfHostTitle": "自托管",
-  "HomeWays.selfHostText":
-    "依据 AGPL‑3.0 许可证免费。用 Docker Compose 在你的服务器上运行，数据留在那里。",
-  "HomeWays.selfHostLink": "阅读自托管指南",
-  "HomeWays.cloudTitle": "云服务",
-  "HomeWays.cloudText": "同样的代码，免去自己维护服务器，按付费方案使用，30 天内可退款。",
-  "HomeWays.price": "每月 {monthly}，或每年 {yearly}。",
-  "HomeFaq.useQuestion": "现在能用 Pursekin 吗？",
-  "HomeFaq.currencyQuestion": "Pursekin 支持哪些货币？",
-  "HomeFaq.currencyAnswer":
-    "任意货币组合，另外还支持放在加密货币账户里的比特币和以太坊。每笔交易都会在换算金额旁保留原始金额，合计以家庭的主货币显示。加密货币通过从另一个账户转账转入，两边金额都会保留：付了多少、到账多少。合计按 CoinGecko 当天的价格计算，并注明日期。",
-  "HomeFaq.ratesQuestion": "汇率从哪里来？",
-  "HomeFaq.ratesAnswer":
-    "来自欧洲央行，每个工作日通过免费公共服务 Frankfurter 获取。每个换算后的总额都会标明所用汇率的日期。没有汇率的货币会被列出并排除在总额之外，绝不会按 1 计算。",
   "HomeFaq.bankQuestion": "Pursekin 会连接我的银行吗？",
-  "HomeFaq.bankAnswer": "不会，但可以导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940。",
-  "HomeFaq.stopsQuestion": "如果 Pursekin 停止开发怎么办？",
-  "HomeFaq.stopsAnswer":
-    "代码以 AGPL‑3.0 开源在 GitHub 上，任何人都能继续运行它，你也可以随时导出数据。",
   "SiteFooter.aboutHint": "（打开 antonshubin.com）",
   "FeatureAccounts.code": "阅读账户代码",
   "FeatureAccounts.fact1": "服务器在每次读取时计算余额，从不存储，因此余额不会偏差",
@@ -1137,8 +1140,6 @@ export default {
   "Features.title": "Pursekin 功能：账户、家庭、同步、离线",
   "FeaturesHero.lead":
     "Pursekin 已上线，可用云服务，也可自托管。目前可用的功能：任意币种的账户、分类、交易（需要时可拆分到多个分类）、账户间转账、月度预算、储蓄目标、标签、投资持仓、银行对账单导入和 Telegram 机器人，以及底层能力：个人 API 令牌、登录、带角色的共享访问、实时更新、可离线使用的应用、导出、九种语言和你自己的服务器。每个部分都链接到对应的代码。",
-  "HomeFaq.useAnswer":
-    "可以，在云端或你自己的服务器上使用。任意币种的账户、收入与支出、转账、分类、预算、目标、对账单导入和定期记账今天都已可用，并实时同步给家里的每个人。云服务是付费方案，30 天内可退款；自托管免费。",
   "Catalog.title": "商品目录",
   "Catalog.intro": "在售的全部商品，附价格、尺码和颜色。",
   "Catalog.categories": "分类",
@@ -1163,15 +1164,6 @@ export default {
   "FeatureCategories.code": "阅读分类代码",
   "FeatureTierSettled.lead":
     "这些部分已经可用，并在 CI 中测试。任意币种的账户、分类、交易、账户间转账和每月预算已经上线。",
-  "HomeStatus.categories": "带一级子分类的分类",
-  "HomeStatus.budgets": "每个分类的每月限额",
-  "HomeStatus.goals": "储蓄目标：目标金额、已存金额和日期",
-  "HomeStatus.import": "从 CSV、OFX、QFX、QIF、CAMT.053 和 MT940 文件导入银行对账单",
-  "HomeStatus.splits": "一笔交易拆分到多个分类",
-  "HomeStatus.tags": "给交易加标签，跨分类查找",
-  "HomeStatus.telegram": "用 Telegram 机器人添加交易或查看余额",
-  "HomeStatus.apiTokens": "用于你自己脚本的个人 API 令牌",
-  "HomeStatus.positions": "带持仓、价格和市值的投资账户",
   "FeatureBudgets.nav": "预算",
   "FeatureBudgets.title": "每个分类的每月限额",
   "FeatureBudgets.lead":
@@ -1191,7 +1183,6 @@ export default {
   "FeatureGoals.fact3": "所有套餐都有，免费套餐也有；没有网络也能看到列表，修改需要联网",
   "FeatureGoals.notYetBalance": "跟随账户余额变化的已存金额",
   "FeatureGoals.code": "阅读储蓄目标代码",
-  "HomeStatus.recurring": "房租、工资和订阅的定期交易",
   "FeatureRecurring.nav": "定期交易",
   "FeatureRecurring.title": "房租、工资和订阅，自动记账",
   "FeatureRecurring.lead":

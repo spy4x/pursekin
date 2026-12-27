@@ -328,7 +328,7 @@ function renderOff(
                 <IconGitHub class="size-5" /> {t.t(`NewsletterOff.releases`)}
               </Button>
               <Button
-                href={`${localePath(ctx.state.language, `/`)}#status`}
+                href={localePath(ctx.state.language, `/features`)}
                 variant="outline"
               >
                 {t.t(`SiteFooter.status`)}

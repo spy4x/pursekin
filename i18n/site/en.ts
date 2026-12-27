@@ -2,9 +2,7 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "SiteNav.features": "Features",
-  "SiteNav.docs": "Docs",
   "SiteNav.blog": "Blog",
-  "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Self-host",
   "HeaderAction.signUp": "Sign up",
   "SiteFrame.skip": "Skip to content",
@@ -107,35 +105,80 @@ export default {
   "NewsletterOff.lead":
     "To hear when {site} changes, watch its releases on GitHub. Or see what it does today.",
   "NewsletterOff.releases": "Releases on GitHub",
-  "Home.title": "Pursekin: self-hosted multi-currency finance tracker",
+  "SiteNav.logIn": "Log in",
+  "Home.title": "Pursekin: multi-currency budget app for households",
   "Home.description":
-    "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0, or use the paid cloud.",
-  "HomeProof.tests": "test files in the apps and libraries, all run in CI",
-  "HomeProof.licence": "licence: free to self-host",
-  "HomeStatus.signIn": "Sign‑in with email, passkeys and two‑factor authentication",
-  "HomeStatus.groups":
-    "Shared households: invite people and give each a role, from viewer to owner",
-  "HomeStatus.export": "Export a household to a file, and import it on your own server",
-  "HomeStatus.realtime": "Live updates on every device, and an app that opens offline",
-  "HomeStatus.languages": "The app and this website in nine languages",
-  "HomeFaq.freeQuestion": "Is Pursekin free?",
-  "HomeFaq.freeAnswer":
-    "Self-hosting is free under AGPL‑3.0; you pay only for your server. The cloud is a paid plan.",
-  "HomeHero.title":
-    "Pursekin is a free, open-source (AGPL‑3.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or use the paid cloud.",
+    "Track every account in its own currency and see one total with your partner or family. {monthly} a month for up to {members} people, or self-host it free.",
+  "HomeHero.title": "All your money in one total, in any currency",
+  "HomeHero.definition":
+    "Pursekin is an open-source, multi-currency budget app for couples, families and individuals.",
+  "HomeHero.lead":
+    "{definition} Each account keeps its own currency, and everyone you invite sees the same numbers live.",
+  "HomeHero.price":
+    "{monthly} a month or {yearly} a year for a household of up to {members}, tax included. {days}‑day money-back guarantee.",
+  "HomeHero.selfHost": "Or self-host it for free",
+  "HomeHero.alt":
+    "Pursekin's accounts screen: one total in euros above sample accounts in Thai baht, British pounds, euros and US dollars.",
+  "HomeHero.caption":
+    "Sample data. Each account keeps its own currency, and the total is in euros.",
+  "HomeEntries.title": "How your transactions get in",
+  "HomeEntries.lead":
+    "Pursekin does not connect to your bank and never asks for your bank login. You choose what goes in.",
+  "HomeEntries.fileTitle": "Import your bank's file",
+  "HomeEntries.fileText":
+    "Import the file your bank exports and check every row before you save. You can undo the whole import.",
+  "HomeEntries.fileLink": "How import works",
+  "HomeEntries.handTitle": "Add them by hand",
+  "HomeEntries.handText":
+    "Type an amount, pick an account and save. It works offline and syncs when you reconnect.",
+  "HomeEntries.handLink": "How it works offline",
+  "HomeEntries.telegramTitle": "Send them in Telegram",
+  "HomeEntries.telegramText": "Add an expense or check your balances from a private Telegram chat.",
+  "HomeEntries.telegramLink": "How the bot works",
+  "HomeCost.title": "What it costs",
+  "HomeCost.lead": "The cloud and your own server run the same code.",
+  "HomeCost.payment":
+    "You choose a plan and pay after you create your account. There is no trial, so try the demo first. If it is not for you, email {email} within {days} days of your first payment for a full refund.",
+  "HomeCost.guide": "Read the self-hosting guide",
+  "HomeCost.compare": "Compare with {name}",
+  "HomeTrust.title": "Before you trust it with your money",
+  "HomeTrust.bankTitle": "Your bank stays separate",
+  "HomeTrust.bankText": "Pursekin never has your bank login and cannot move your money.",
+  "HomeTrust.seeTitle": "Who can see it",
+  "HomeTrust.seeText":
+    "The people you invite. No ads, and your data is never sold. It is not end-to-end encrypted: the server reads your data to add up your totals.",
+  "HomeTrust.leaveTitle": "You can leave",
+  "HomeTrust.leaveText":
+    "The household's owner can export it to a file at any time and import it on your own server.",
+  "HomeTrust.stopTitle": "If Pursekin stops",
+  "HomeTrust.stopText": "The code is public, so you can keep running it yourself.",
+  "HomeBlog.title": "From the blog",
+  "HomeFaq.bankAnswer":
+    "No. You import the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940. You can also add transactions by hand or in Telegram.",
+  "HomeFaq.otherQuestion": "Can I bring my data from another app?",
+  "HomeFaq.otherAnswer":
+    "Yes. Pursekin imports exports from YNAB, Actual Budget, Firefly III and several other apps, with their accounts, categories and transfers.",
+  "HomeFaq.ratesQuestion": "Which currencies have exchange rates?",
+  "HomeFaq.ratesAnswer":
+    "Daily rates cover about 30 currencies. For any other, type both amounts and Pursekin keeps your own rate. If a currency has no rate, the total leaves it out and says so.",
+  "HomeFaq.hideQuestion": "Can I hide an account from my partner?",
+  "HomeFaq.hideAnswer":
+    "No. Everyone in a household sees all its accounts. For private money, create a separate household and switch between the two with the same login.",
+  "HomeFaq.trialQuestion": "Is there a free trial?",
+  "HomeFaq.trialAnswer":
+    "No, but you can try the demo without an account. If you pay and Pursekin is not right for you, email {email} within {days} days of your first payment for a full refund.",
+  "HomeFaq.phoneQuestion": "Is there a phone app?",
+  "HomeFaq.phoneAnswer":
+    "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
+  "HomeFaq.stopQuestion": "What happens to my data if I stop paying?",
+  "HomeFaq.stopAnswer":
+    "It stays. You can still open, edit, delete and export it. You can also move your household to your own server.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
     "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "Where Pursekin stands",
   "HomeStatus.works": "Works today",
   "HomeStatus.notBuilt": "Not built yet",
-  "HomeWho.eyebrow": "Who it is for",
-  "HomeWho.title": "Money in more than one currency",
-  "HomeNewsletter.title": "Hear what ships next in {site}",
-  "HomeNewsletter.lead":
-    "I'll email you now and then with a short note on what shipped. Nothing else; one click unsubscribes.",
-  "HomeNewsletter.hint": "You'll confirm by email first.",
   "HomeFaq.eyebrow": "Questions",
   "HomeFaq.title": "Before you start",
   "Pricing.crumb": "Pricing",
@@ -584,7 +627,7 @@ export default {
   "FeaturePageTransfers.statementAnswer":
     "Yes. When you import a statement, a row whose opposite amount is in another of your accounts in the same currency within 3 days is proposed as a transfer between the two, and you can keep it or save the row as an entry.",
   "FeaturePageTransfers.alt":
-    "Pursekin's transfer screen: 500.00 EUR sent from Salary account and 18250.00 THB received in Bangkok account, at your own rate of 1 EUR = 36.5 THB.",
+    "Pursekin's transfer screen: 500.00 EUR sent and 18250.00 THB received, at your own rate of 1 EUR = 36.5 THB.",
   "FeaturePageTransfers.caption":
     "Sample data. A transfer keeps both amounts, each in its account's currency.",
   "FeaturePageBudgets.name": "Budgets",
@@ -1176,59 +1219,7 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "What does each cost?",
   "AlternativeFireflyActualSure.costAnswer":
     "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT. Pursekin's cloud costs $40 a year per household, tax included.",
-  "ErrorPage.status": "See what works today",
-  "HomeHero.notify": "Get notified",
-  "HomeHero.selfHost": "Self-host Pursekin",
-  "HomeProof.languages": "languages in the app and on this site",
-  "HomeStatus.selfHost": "Running on your own server with Docker Compose",
-  "HomeStatus.accounts": "Accounts in any currency",
-  "HomeStatus.transactions": "Income and expenses, with the original amount kept",
-  "HomeStatus.transfers":
-    "Transfers between your own accounts, across currencies, with both amounts kept",
-  "HomeStatus.month":
-    "This month's money and each account's balance at a glance, with the household total in one currency",
-  "HomeStatus.later":
-    "The apps in Google Play and the App Store come later: <plan>see the whole plan</plan>.",
-  "HomeStatus.goals": "Savings goals with a target, what is saved and a date",
-  "HomeStatus.import": "Bank statement import from CSV, OFX, QFX, QIF, CAMT.053 and MT940 files",
-  "HomeStatus.splits": "One entry split across several categories",
-  "HomeStatus.tags": "Tags on entries, to find them across categories",
-  "HomeStatus.telegram": "A Telegram bot to add an entry or read your balance",
-  "HomeStatus.apiTokens": "Personal API tokens for your own scripts",
-  "HomeStatus.positions": "Investment accounts with positions, their prices and values",
-  "HomeWho.keeperTitle": "The money keeper",
-  "HomeWho.keeperText":
-    "Salary in one currency, rent in another, savings in a third: one total at the ECB's rates, with their date on it.",
-  "HomeWho.partnerTitle": "The partner",
-  "HomeWho.partnerText":
-    "Shares the household's money with their own login, and adds what they spend in seconds.",
-  "HomeWho.selfHostTitle": "The self-hoster",
-  "HomeWho.selfHostText":
-    "Runs it on their own server, reads the code, and keeps the data at home.",
-  "HomeWays.title": "Self-host it, or use the cloud",
-  "HomeWays.selfHostTitle": "Self-host",
-  "HomeWays.selfHostText":
-    "Free under the AGPL‑3.0 licence. It runs on your server with Docker Compose, and your data stays there.",
-  "HomeWays.selfHostLink": "Read the self-hosting guide",
-  "HomeWays.cloudTitle": "The cloud",
-  "HomeWays.cloudText":
-    "The same code, run for you, as a paid plan with a 30-day money-back guarantee.",
-  "HomeWays.price": "{monthly} a month or {yearly} a year.",
-  "HomeFaq.useQuestion": "Can I use Pursekin today?",
-  "HomeFaq.useAnswer":
-    "Yes, in the cloud or on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets, goals, statement import and repeating entries work today, synced live for everyone in the household. The cloud is a paid plan with a 30-day money-back guarantee; self-hosting is free.",
-  "HomeFaq.currencyQuestion": "Which currencies does it handle?",
-  "HomeFaq.currencyAnswer":
-    "Any mix of currencies, plus Bitcoin and Ethereum held in a crypto account. Each transaction keeps its original amount next to the converted one, and totals show in the household's main currency. Coins arrive with a transfer from another account that keeps both amounts, what was paid and what came in, and totals value them at today's CoinGecko price, with its date.",
-  "HomeFaq.ratesQuestion": "Where do the exchange rates come from?",
-  "HomeFaq.ratesAnswer":
-    "From the European Central Bank, fetched each working day through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1.",
   "HomeFaq.bankQuestion": "Does Pursekin connect to my bank?",
-  "HomeFaq.bankAnswer":
-    "No, but it imports the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940.",
-  "HomeFaq.stopsQuestion": "What happens if Pursekin stops?",
-  "HomeFaq.stopsAnswer":
-    "The code is AGPL‑3.0 on GitHub, so anyone can keep running it, and you can export your data at any time.",
   "SiteFooter.aboutHint": "(opens antonshubin.com)",
   "Catalog.title": "Catalog",
   "Catalog.intro": "Everything for sale, with prices, sizes and colours.",
@@ -1256,8 +1247,6 @@ export default {
   "FeatureCategories.code": "Read the categories domain",
   "FeatureTierSettled.lead":
     "These parts work and are tested in CI. Accounts in any currency, their categories, transactions, transfers between accounts and monthly budgets are here.",
-  "HomeStatus.categories": "Categories with one level of subcategories",
-  "HomeStatus.budgets": "A monthly limit for each category",
   "FeatureBudgets.nav": "Budgets",
   "FeatureBudgets.title": "A monthly limit for each category",
   "FeatureBudgets.lead":
@@ -1283,7 +1272,6 @@ export default {
     "On every plan, free included; the list still shows with no network, while changes need a connection",
   "FeatureGoals.notYetBalance": "A saved amount that follows an account's balance",
   "FeatureGoals.code": "Read the goals domain",
-  "HomeStatus.recurring": "Repeating entries for rent, salary and subscriptions",
   "FeatureRecurring.nav": "Repeating entries",
   "FeatureRecurring.title": "Rent, salary and subscriptions that add themselves",
   "FeatureRecurring.lead":
