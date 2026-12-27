@@ -39,13 +39,6 @@ export function rateProblem(rate: ExchangeRate): string | null {
   return null
 }
 
-interface LegRow {
-  rateDate: string
-  source: string
-  baseRate: string
-  quoteRate: string
-}
-
 /** One stored rate from the euro: its currency, day, source and value. */
 export interface StoredLeg {
   quote: string
@@ -54,60 +47,76 @@ export interface StoredLeg {
   rate: string
 }
 
+/** The sources in the order they win in on one day; any other comes after them. */
+const SOURCE_ORDER: string[] = Object.values(RATE_SOURCES)
+
 /**
- * What {@link PostgresRateRepository.lookup} answers for one row: the stored leg when the euro is
- * on one side, quoted from the euro, else the cross rate of the two legs of one source and day.
+ * The answer a pair's legs give: the stored leg when the euro is on one side, quoted from the
+ * euro, else the cross rate of the two, dated the older of them and naming each source. No rate
+ * when a leg the pair needs is missing. The euro's own leg is never read.
  */
-function answerOf(base: string, quote: string, row: LegRow): RateLookup {
-  const leg = (code: string, rate: string): ExchangeRate => ({
+function answerOf(base: string, quote: string, from?: StoredLeg, to?: StoredLeg): RateLookup {
+  const noRate: RateLookup = { found: false, reason: `no-rate` }
+  const rateOf = (leg: StoredLeg): ExchangeRate => ({
     base: ECB_BASE,
-    quote: code,
-    rate,
-    date: row.rateDate,
-    source: row.source,
+    quote: leg.quote,
+    rate: leg.rate,
+    date: leg.rateDate,
+    source: leg.source,
   })
-  if (base === ECB_BASE) return { found: true, rate: leg(quote, row.quoteRate) }
-  if (quote === ECB_BASE) return { found: true, rate: leg(base, row.baseRate) }
-  const crossed = crossRate(leg(base, row.baseRate), leg(quote, row.quoteRate))
-  return crossed.ok ? { found: true, rate: crossed.value } : { found: false, reason: `no-rate` }
+  if (base === ECB_BASE) return to ? { found: true, rate: rateOf(to) } : noRate
+  if (quote === ECB_BASE) return from ? { found: true, rate: rateOf(from) } : noRate
+  if (!from || !to) return noRate
+  const crossed = crossRate(rateOf(from), rateOf(to))
+  return crossed.ok ? { found: true, rate: crossed.value } : noRate
+}
+
+/**
+ * Whether the two legs of a pair need a day their source has both on: each latest leg is from one
+ * source, but from different days.
+ */
+function wantsOneDay(from?: StoredLeg, to?: StoredLeg): boolean {
+  return !!from && !!to && from.source === to.source && from.rateDate !== to.rateDate
 }
 
 /**
  * Answers lookups from `legs` alone, as {@link PostgresRateRepository.lookup} answers them from
- * the table: for a date, the latest day on or before it where one source has every leg the pair
- * needs, the ECB's on a day more than one source has them. `undefined` when no day of `legs`
- * answers, so the caller asks the days before them.
+ * the table. `legs` must hold every stored leg of the run and, for each currency and source, the
+ * latest one before it. `undefined` when the pair's legs are of one source but `legs` holds no
+ * day with both, so the caller asks the table.
  */
 export function runRates(legs: readonly StoredLeg[]) {
-  /** Each day's rates, by source, then by currency. */
-  const days = new Map<string, Map<string, Map<string, string>>>()
-  for (const { quote, rateDate, source, rate } of legs) {
-    const sources = days.get(rateDate) ?? new Map<string, Map<string, string>>()
-    days.set(rateDate, sources)
-    sources.set(source, (sources.get(source) ?? new Map<string, string>()).set(quote, rate))
+  const rank = (source: string) => (SOURCE_ORDER.indexOf(source) + 1) || SOURCE_ORDER.length + 1
+  /** Each currency's legs by day, a day's winning source last. */
+  const byQuote = new Map<string, { dates: string[]; legs: StoredLeg[] }>()
+  const stored = new Map<string, StoredLeg>()
+  const sorted = [...legs].sort((a, b) =>
+    a.rateDate.localeCompare(b.rateDate) || rank(b.source) - rank(a.source)
+  )
+  for (const leg of sorted) {
+    const own = byQuote.get(leg.quote) ?? { dates: [], legs: [] }
+    byQuote.set(leg.quote, own)
+    own.dates.push(leg.rateDate)
+    own.legs.push(leg)
+    stored.set(`${leg.quote} ${leg.source} ${leg.rateDate}`, leg)
   }
-  const sorted = [...days.keys()].sort()
-  const preferred = (a: string, b: string) =>
-    Number(b === RATE_SOURCES.ecb) - Number(a === RATE_SOURCES.ecb) || a.localeCompare(b)
+  const latest = (code: string, date: string): StoredLeg | undefined => {
+    const own = byQuote.get(code)
+    return own?.legs[latestAtOrBefore(own.dates, date)]
+  }
   return (base: string, quote: string, date: string): RateLookup | undefined => {
     if (base === quote) {
       return { found: true, rate: { base, quote, rate: `1`, date, source: `same currency` } }
     }
-    const needed = [base, quote].filter((code) => code !== ECB_BASE)
-    for (let index = latestAtOrBefore(sorted, date); index >= 0; index--) {
-      const rateDate = sorted[index]
-      const sources = days.get(rateDate)!
-      const [source] = [...sources.keys()]
-        .filter((name) => needed.every((code) => sources.get(name)!.has(code)))
-        .sort(preferred)
-      if (source === undefined) continue
-      const rates = sources.get(source)!
-      return answerOf(base, quote, {
-        rateDate,
-        source,
-        baseRate: rates.get(base) ?? ``,
-        quoteRate: rates.get(quote) ?? ``,
-      })
+    const from = latest(base, date)
+    const to = latest(quote, date)
+    if (!wantsOneDay(from, to)) return answerOf(base, quote, from, to)
+    const own = byQuote.get(base)!
+    for (let index = latestAtOrBefore(own.dates, date); index >= 0; index--) {
+      const leg = own.legs[index]
+      if (leg.source !== from!.source) continue
+      const other = stored.get(`${quote} ${leg.source} ${leg.rateDate}`)
+      if (other) return answerOf(base, quote, leg, other)
     }
     return undefined
   }
@@ -194,33 +203,33 @@ export class PostgresRateRepository implements HouseholdRateReader {
   }
 
   /**
-   * The rate from `base` to `quote` on `date` (`YYYY-MM-DD`): that day's, else the latest earlier
-   * one (R6), so a Saturday gets Friday's rate and Friday's date. Rates are stored against the
-   * euro, so any other pair is a cross rate, rate(EUR to quote) / rate(EUR to base), with both legs
-   * from one source on one day (R7). On a day both sources have, the ECB's is taken. No rate is
+   * The rate from `base` to `quote` on `date` (`YYYY-MM-DD`). Rates are stored against the euro,
+   * and each currency's leg is its latest on or before `date` (R6), so a Saturday gets Friday's
+   * rate and Friday's date; on a day more than one source has, the first of {@link RATE_SOURCES}
+   * wins. Any other pair is a cross rate, rate(EUR to quote) / rate(EUR to base): two legs of one
+   * source are taken from the latest day it has both (R7), and legs of two sources each from their
+   * own latest, so a pair goes through the euro as the two currencies' totals do. No rate is
    * `{ found: false }`, never a rate of 0 or 1.
    */
   async lookup(base: string, quote: string, date: string): Promise<RateLookup> {
     if (base === quote) {
       return { found: true, rate: { base, quote, rate: `1`, date, source: `same currency` } }
     }
-    const legs = [base, quote].filter((code) => code !== ECB_BASE)
-    const [row] = legs.length === 1
-      ? await this.sql<LegRow[]>`
-        SELECT
-          to_char(rate_date, 'YYYY-MM-DD') AS rate_date,
-          source,
-          rate::text AS base_rate,
-          rate::text AS quote_rate
-        FROM exchange_rates
-        WHERE base = ${ECB_BASE} AND quote = ${legs[0]} AND rate_date <= ${date}::date
-        ORDER BY rate_date DESC, (source = ${RATE_SOURCES.ecb}) DESC
-        LIMIT 1
-      `
-      : await this.sql<LegRow[]>`
+    const latest = await this.sql<StoredLeg[]>`
+      SELECT DISTINCT ON (quote)
+        quote, to_char(rate_date, 'YYYY-MM-DD') AS rate_date, source, rate::text AS rate
+      FROM exchange_rates
+      WHERE base = ${ECB_BASE}
+        AND quote IN ${this.sql([base, quote].filter((code) => code !== ECB_BASE))}
+        AND rate_date <= ${date}::date
+      ORDER BY quote, rate_date DESC, array_position(${SOURCE_ORDER}::text[], source::text)
+    `
+    const from = latest.find((leg) => leg.quote === base)
+    const to = latest.find((leg) => leg.quote === quote)
+    if (wantsOneDay(from, to)) {
+      const [day] = await this.sql<{ rateDate: string; baseRate: string; quoteRate: string }[]>`
         SELECT
           to_char(from_base.rate_date, 'YYYY-MM-DD') AS rate_date,
-          from_base.source,
           from_base.rate::text AS base_rate,
           to_quote.rate::text AS quote_rate
         FROM exchange_rates AS from_base
@@ -229,21 +238,31 @@ export class PostgresRateRepository implements HouseholdRateReader {
           AND to_quote.rate_date = from_base.rate_date
           AND to_quote.source = from_base.source
         WHERE from_base.base = ${ECB_BASE}
+          AND from_base.source = ${from!.source}
           AND from_base.quote = ${base}
           AND to_quote.quote = ${quote}
           AND from_base.rate_date <= ${date}::date
-        ORDER BY from_base.rate_date DESC, (from_base.source = ${RATE_SOURCES.ecb}) DESC
+        ORDER BY from_base.rate_date DESC
         LIMIT 1
       `
-    return row ? answerOf(base, quote, row) : { found: false, reason: `no-rate` }
+      if (day) {
+        return answerOf(
+          base,
+          quote,
+          { ...from!, rateDate: day.rateDate, rate: day.baseRate },
+          { ...to!, rateDate: day.rateDate, rate: day.quoteRate },
+        )
+      }
+    }
+    return answerOf(base, quote, from, to)
   }
 
   /**
    * A lookup that answers exactly as {@link lookup} does, from one read of every stored euro rate
    * of `codes` and `quote` from `from` to `to`, so a run of months converts with a fixed number
-   * of queries however many days it has. A date in the run that no rate in it answers takes the
-   * latest rate before the run, read once per pair. A date outside the run, or a pair the run did
-   * not read, is asked of {@link lookup}.
+   * of queries however many days it has. The read holds the latest rate of each currency and
+   * source before the run too. A date outside the run, a pair the run did not read, or two legs of
+   * one source with no day in common in the read, is asked of {@link lookup}.
    */
   async lookupRun(
     codes: readonly string[],
@@ -258,9 +277,17 @@ export class PostgresRateRepository implements HouseholdRateReader {
       WHERE base = ${ECB_BASE}
         AND quote IN ${this.sql(read)}
         AND rate_date BETWEEN ${from}::date AND ${to}::date
+      UNION ALL
+      (
+        SELECT DISTINCT ON (quote, source)
+          quote, to_char(rate_date, 'YYYY-MM-DD'), source, rate::text
+        FROM exchange_rates
+        WHERE base = ${ECB_BASE} AND quote IN ${this.sql(read)} AND rate_date < ${from}::date
+        ORDER BY quote, source, exchange_rates.rate_date DESC
+      )
     `
     const inRun = runRates(legs)
-    const beforeRun = new Map<string, Promise<RateLookup>>()
+    const asTable = new Map<string, Promise<RateLookup>>()
     const covered = new Set([ECB_BASE, ...read])
     const answer = async (base: string, asked: string, date: string): Promise<RateLookup> => {
       if (date < from || date > to || !covered.has(base) || !covered.has(asked)) {
@@ -268,10 +295,9 @@ export class PostgresRateRepository implements HouseholdRateReader {
       }
       const found = inRun(base, asked, date)
       if (found !== undefined) return found
-      // Every such date of the pair has the same answer: the latest rate before the run.
-      const key = `${base}:${asked}`
-      if (!beforeRun.has(key)) beforeRun.set(key, this.lookup(base, asked, date))
-      return await beforeRun.get(key)!
+      const key = `${base}:${asked}:${date}`
+      if (!asTable.has(key)) asTable.set(key, this.lookup(base, asked, date))
+      return await asTable.get(key)!
     }
     return async (base, asked, date) => {
       const lookup = await answer(base, asked, date)
@@ -288,12 +314,12 @@ export class PostgresRateRepository implements HouseholdRateReader {
   }
 
   /**
-   * The latest ECB rate of each of `currencies` against the euro, with its date. Only the ECB's:
-   * a fallback rate never leaves the server. The public demo's sample rates, which are the ECB's
-   * recorded ones under the demo's label, count too, so a demo household converts before the daily
-   * job has run; on a day both have, the ECB's is taken.
+   * The latest free rate of each of `currencies` against the euro, with its date and source: the
+   * ECB's or the blend's, never a fallback rate, which may not leave the server. The public demo's
+   * sample rates, recorded ones under the demo's label, count too, so a demo household converts
+   * before the daily job has run; on one day the first of {@link RATE_SOURCES} wins.
    */
-  async latestEcbRates(currencies: readonly string[]): Promise<ExchangeRate[]> {
+  async latestServedRates(currencies: readonly string[]): Promise<ExchangeRate[]> {
     const quotes = [...new Set(currencies)].filter((code) => code !== ECB_BASE)
     if (quotes.length === 0) return []
     return await this.sql<ExchangeRate[]>`
@@ -301,9 +327,9 @@ export class PostgresRateRepository implements HouseholdRateReader {
         base, quote, rate::text AS rate, to_char(rate_date, 'YYYY-MM-DD') AS date, source
       FROM exchange_rates
       WHERE base = ${ECB_BASE}
-        AND source IN (${RATE_SOURCES.ecb}, ${RATE_SOURCES.demo})
+        AND source IN (${RATE_SOURCES.ecb}, ${RATE_SOURCES.blend}, ${RATE_SOURCES.demo})
         AND quote IN ${this.sql(quotes)}
-      ORDER BY quote, rate_date DESC, (source = ${RATE_SOURCES.ecb}) DESC
+      ORDER BY quote, rate_date DESC, array_position(${SOURCE_ORDER}::text[], source::text)
     `
   }
 

@@ -1034,6 +1034,34 @@ Deno.test(`the transactions spreadsheet leaves a fallback rate's value out and k
   })
 })
 
+Deno.test(`the transactions spreadsheet leaves out the value of a cross rate with a fallback leg, and names both sources`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await baseCurrency(sql, h, `USD`)
+    await storedRate(sql, `VND`, `30000`, `2026-03-01`, RATE_SOURCES.fallback)
+    await storedRate(sql, `USD`, `1.25`, `2026-03-01`)
+    await storedRate(sql, `AED`, `4`, `2026-03-01`, RATE_SOURCES.blend)
+    const food = await h.category(`Food`)
+    for (const [name, currency, date] of [[`V`, `VND`, `2026-03-02`], [`A`, `AED`, `2026-03-03`]]) {
+      await storedEntry(sql, h, {
+        accountId: await h.account(name, currency),
+        categoryId: food,
+        amount: -3000000,
+        currency,
+        accountAmount: -3000000,
+        date,
+      })
+    }
+    const { transactions } = await sheets(sql, h)
+    const [dong, dirham] = transactions.slice(1).map(conversion)
+    expect(dong).toMatchObject({ rate: ``, rateSource: `ExchangeRate-API, ECB` })
+    expect(dirham).toMatchObject({
+      rate: `0.3125`,
+      rateSource: `Frankfurter (official sources), ECB`,
+    })
+  })
+})
+
 Deno.test(`the transactions spreadsheet names the demo's rates and shows any other source as stored`, async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
