@@ -538,9 +538,9 @@ shared.
 | Device or other IDs                          | No        |                      |                                             | No advertising id or hardware id is read. The device list keeps a name made from the user agent and a shortened IP address (`#stores`), which identify no device.                                    |
 | Health and fitness                           | No        |                      |                                             | None.                                                                                                                                                                                                 |
 
-Statement reading with AI (DeepSeek, or the household's own provider) is off unless a household
-turns it on, and it receives a masked sample with every letter and digit replaced (`#ai`): it names
-no person and holds none of the household's data, so it adds no data type.
+Pursekin's cloud offers no statement reading with AI yet. When it does, DeepSeek receives a masked
+sample with every letter and digit replaced, only after a person sees it and sends it (`#ai`): it
+names no person and holds none of the household's data, so it adds no data type.
 
 ## Before the first upload
 

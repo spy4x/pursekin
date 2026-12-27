@@ -42,7 +42,7 @@ const SUMMARY = [
   ],
   [`Only the members of your household see its accounts, transactions and budgets.`, `#who-sees`],
   [
-    `Nothing is sold, there are no ads, and reading statements with AI and the AI review stay off until you turn them on.`,
+    `Nothing is sold, there are no ads, and nothing goes to an AI provider unless your household asks for it.`,
     `#processors`,
   ],
   [
@@ -324,10 +324,10 @@ export default define.page(function Privacy({ state }) {
       <ul>
         <li>
           <strong>DeepSeek</strong>{" "}
-          (China), or the AI provider your household brings its own key for: reads a masked sample
-          of a bank statement Pursekin does not recognise. When Pursekin's cloud offers the AI
-          review, DeepSeek also writes it, from category names and totals, and reads the text of
-          shop pages sent for a draft expense. See <a href="#ai">What AI providers receive</a>.
+          (China): receives nothing today, because Pursekin's cloud offers no AI feature yet. When
+          it does, DeepSeek reads a masked sample of a bank statement Pursekin does not recognise,
+          writes the AI review from category names and totals, and reads the text of shop pages sent
+          for a draft expense. See <a href="#ai">What AI providers receive</a>.
         </li>
         <li>
           <strong>Google or GitHub</strong>: confirms who you are, if you sign in with them. They
@@ -347,23 +347,22 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Reading statements</h3>
       <p>
         Pursekin reads most bank statements on its own. For a layout it has not seen, it can ask an
-        AI model which column holds the date, the amount and the description. This is off until your
-        household turns it on.
+        AI model which column holds the date, the amount and the description. It asks only when you
+        press the button for that file, after showing you the exact text it would send. Each file
+        needs its own yes.
       </p>
       <p>
-        Pursekin's cloud uses DeepSeek, a company in China. Instead, your household can enter its
-        own API key for another AI provider, with the API address Pursekin sends requests to; the
-        sample then goes to that provider, under your own agreement with it.
+        Pursekin's cloud does not offer this yet. When it does, it will use DeepSeek, a company in
+        China. On your own server, the provider you set receives the sample: OpenAI, DeepSeek or
+        Gemini.
       </p>
       <p>
         The provider receives a masked sample of the statement, never the file. Every letter and
         digit outside the header row is replaced, so it sees the shape of the rows (where columns
-        start, which hold numbers) but no names, amounts, dates or account numbers. Turning the
-        setting off stops it at once.
+        start, which hold numbers) but no names, amounts, dates or account numbers.
       </p>
       <p>
-        On your own server, you can point Pursekin at a local model with Ollama instead, so the
-        sample never leaves your machine.
+        With a local model through Ollama, the sample never leaves your machine.
       </p>
       <h3 class={GROUP}>The AI review</h3>
       <p>
@@ -392,9 +391,8 @@ export default define.page(function Privacy({ state }) {
       </p>
       <p>
         Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a
-        company in China, even if your household uses its own key for statements. On your own
-        server, the provider you set receives the figures: OpenAI, DeepSeek or Gemini. With a local
-        model through Ollama, nothing leaves your machine.
+        company in China. On your own server, the provider you set receives the figures: OpenAI,
+        DeepSeek or Gemini. With a local model through Ollama, nothing leaves your machine.
       </p>
       <p>
         The same switch lets an app connected with your API token send the text of a shop page to
@@ -567,6 +565,11 @@ export default define.page(function Privacy({ state }) {
           read-only view an operator can open to help you.
         </li>
         <li>28 December 2026: what is kept about a payment, a one-time purchase included.</li>
+        <li>
+          28 December 2026: a correction. This page said that reading a statement with AI has a
+          household setting and can use your own key. It has neither: it asks you for each file, and
+          Pursekin's cloud does not offer it yet.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is
