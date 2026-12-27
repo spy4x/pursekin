@@ -1326,7 +1326,7 @@ export default {
   "OverviewScreen.emptyGroupText":
     "Die Übersicht füllt sich, sobald Leute in der Gruppe Notizen anlegen.",
   "OverviewScreen.newNote": "Neue Notiz",
-  "OverviewScreen.choosePlanText": "Wähle einen Tarif, um Notizen hinzuzufügen.",
+  "OverviewScreen.choosePlanText": "Wähle einen Tarif, um Konten und Buchungen hinzuzufügen.",
   "OverviewScreen.choosePlan": "Tarif wählen",
   "OverviewScreen.allHidden": "Alle Widgets sind ausgeblendet",
   "OverviewScreen.allHiddenText": "Wähle aus, welche du sehen willst.",

@@ -1416,7 +1416,8 @@ export default {
   "OverviewScreen.emptyGroupText":
     "La vue d’ensemble se remplit à mesure que les membres du groupe ajoutent des notes.",
   "OverviewScreen.newNote": "Nouvelle note",
-  "OverviewScreen.choosePlanText": "Choisissez un forfait pour commencer à ajouter des notes.",
+  "OverviewScreen.choosePlanText":
+    "Choisissez un forfait pour commencer à ajouter des comptes et des opérations.",
   "OverviewScreen.choosePlan": "Choisir un forfait",
   "OverviewScreen.allHidden": "Tous les widgets sont masqués",
   "OverviewScreen.allHiddenText": "Choisissez ceux que vous voulez voir.",

@@ -1376,7 +1376,7 @@ export default {
   "OverviewScreen.emptyGroupText":
     "El resumen se irá llenando a medida que las personas del grupo añadan notas.",
   "OverviewScreen.newNote": "Nueva nota",
-  "OverviewScreen.choosePlanText": "Elige un plan para empezar a añadir notas.",
+  "OverviewScreen.choosePlanText": "Elige un plan para empezar a añadir cuentas y movimientos.",
   "OverviewScreen.choosePlan": "Elegir un plan",
   "OverviewScreen.allHidden": "Todos los widgets están ocultos",
   "OverviewScreen.allHiddenText": "Elige los que quieras ver.",

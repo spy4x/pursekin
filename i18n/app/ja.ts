@@ -1184,7 +1184,7 @@ export default {
   "OverviewScreen.emptyGroup": "{group}にはまだメモがありません",
   "OverviewScreen.emptyGroupText": "グループのメンバーがメモを追加すると、概要が埋まっていきます。",
   "OverviewScreen.newNote": "新しいメモ",
-  "OverviewScreen.choosePlanText": "メモを追加するには、プランを選んでください。",
+  "OverviewScreen.choosePlanText": "口座や取引を追加するには、プランを選んでください。",
   "OverviewScreen.choosePlan": "プランを選ぶ",
   "OverviewScreen.allHidden": "すべてのウィジェットが非表示です",
   "OverviewScreen.allHiddenText": "表示したいウィジェットを選んでください。",

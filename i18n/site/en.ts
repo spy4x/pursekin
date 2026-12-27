@@ -6,6 +6,7 @@ export default {
   "SiteNav.blog": "Blog",
   "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Self-host",
+  "HeaderAction.signUp": "Sign up",
   "SiteFrame.skip": "Skip to content",
   "SiteFooter.pitch": "A finance tracker for a person or a family, in any mix of currencies.",
   "SiteFooter.builtBy": "Built in public by <author>{name}</author>. AGPL‑3.0 licence.",
@@ -108,23 +109,23 @@ export default {
   "NewsletterOff.releases": "Releases on GitHub",
   "Home.title": "Pursekin: self-hosted multi-currency finance tracker",
   "Home.description":
-    "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0; a paid cloud follows.",
+    "A free, open-source finance tracker for a person or a family, in any mix of currencies. Self-host it under AGPL‑3.0, or use the paid cloud.",
   "HomeProof.tests": "test files in the apps and libraries, all run in CI",
   "HomeProof.licence": "licence: free to self-host",
   "HomeStatus.signIn": "Sign‑in with email, passkeys and two‑factor authentication",
   "HomeStatus.groups":
     "Shared households: invite people and give each a role, from viewer to owner",
-  "HomeStatus.export": "Export a household to a file, and import it again",
+  "HomeStatus.export": "Export a household to a file, and import it on your own server",
   "HomeStatus.realtime": "Live updates on every device, and an app that opens offline",
   "HomeStatus.languages": "The app and this website in nine languages",
   "HomeFaq.freeQuestion": "Is Pursekin free?",
   "HomeFaq.freeAnswer":
-    "Self-hosting is free under AGPL‑3.0; you pay only for your server. The cloud will be a paid plan.",
+    "Self-hosting is free under AGPL‑3.0; you pay only for your server. The cloud is a paid plan.",
   "HomeHero.title":
-    "Pursekin is a free, open-source (AGPL‑3.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or wait for the paid cloud.",
+    "Pursekin is a free, open-source (AGPL‑3.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or use the paid cloud.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
-    "Live and ready to use: sign-up is by invite, and self-hosting is open. Updated {date}. <status>Where it stands</status>",
+    "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.title": "Where Pursekin stands",
   "HomeStatus.works": "Works today",
@@ -157,9 +158,11 @@ export default {
   "PricingHousehold.devices": "Live on every device, and readable offline",
   "PricingHousehold.export": "Export your household to a file at any time",
   "PricingHousehold.noServer": "No server to look after",
+  "PricingHousehold.action": "Create an account",
   "PricingHousehold.payment":
-    "You pay when you sign up, by card through Stripe. {days}-day money-back guarantee.",
-  "PricingHousehold.currency": "Prices in US dollars. VAT is added at checkout where it applies.",
+    "Create an account, then choose monthly or yearly and pay through Link, a Stripe company. {days}-day money-back guarantee.",
+  "PricingHousehold.currency":
+    "Prices in US dollars, tax included. Checkout may offer to charge you in your own currency.",
   "PricingSelfHost.name": "Self-host",
   "PricingSelfHost.description": "AGPL‑3.0, on your own server",
   "PricingSelfHost.price": "Free",
@@ -175,7 +178,8 @@ export default {
   "PricingPromise.refundText":
     "Email {email} within {days} days of your first payment for a full refund.",
   "PricingPromise.keepTitle": "Stop paying, keep your data",
-  "PricingPromise.keepText": "Read, edit and export it; only adding new entries stops.",
+  "PricingPromise.keepText":
+    "Read, edit, delete and export what you have. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
   "PricingPromise.moveTitle": "Move to your own server",
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
@@ -186,7 +190,7 @@ export default {
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",
   "PricingFaq.stopQuestion": "What happens if I stop paying?",
   "PricingFaq.stopAnswer":
-    "Your data stays. Everyone in the household can still open it, edit it and export it. Only adding anything new needs the plan again.",
+    "Your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
   "PricingFaq.moveQuestion": "Can I move from the cloud to my own server?",
   "PricingFaq.moveAnswer":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",
@@ -198,7 +202,7 @@ export default {
     "Yes, in your household's Billing settings. The plan runs until the end of the period you paid for.",
   "PricingFaq.taxQuestion": "Which currency do I pay in, and what about tax?",
   "PricingFaq.taxAnswer":
-    "You pay in US dollars. Where the law requires it, VAT or sales tax is added at checkout, and you see the total before you pay.",
+    "The price is in US dollars and includes any VAT or sales tax. Checkout may offer to charge it in your own currency, at Link's exchange rate.",
   "FeatureTierSettled.eyebrow": "Works today",
   "FeatureTierSettled.title": "The ground your household's money will sit on",
   "FeatureTierSettled.status":
@@ -234,7 +238,7 @@ export default {
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Your data leaves with you",
   "FeatureExport.lead":
-    "The owner can export a household to an open JSON file at any time, and import it later as a new household. Importing never overwrites the original. They can also download it as spreadsheets: a ZIP of CSV files for a spreadsheet app or an accountant, with the headings in their language.",
+    "The owner can export a household to an open JSON file at any time, and import it into your own server. They can also download it as spreadsheets: a ZIP of CSV files for a spreadsheet app or an accountant, with the headings in their language.",
   "FeatureExport.fact1":
     "The whole file is checked before anything is written, then imported in one step",
   "FeatureExport.fact2":
@@ -318,7 +322,7 @@ export default {
     "Pursekin today: accounts and transactions in any currency, monthly budgets, households with roles, sync, offline app, export, nine languages, self-hosting.",
   "FeaturesHero.title": "What Pursekin does today, and what comes next",
   "FeaturesHero.lead":
-    "Pursekin is live, with sign-up by invite. What works today: accounts in any currency, their categories, transactions (split across categories if you like), transfers between accounts, monthly budgets, savings goals, tags, investment positions, bank statement import and a Telegram bot, and the ground under them: personal API tokens, sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
+    "Pursekin is live, in the cloud and self-hosted. What works today: accounts in any currency, their categories, transactions (split across categories if you like), transfers between accounts, monthly budgets, savings goals, tags, investment positions, bank statement import and a Telegram bot, and the ground under them: personal API tokens, sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
   "FeaturesFaq.title": "Can Pursekin do that?",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "For developers",
@@ -734,7 +738,6 @@ export default {
   "Alternative.demo": "Try the demo",
   "Alternative.selfHost": "Read the self-hosting guide",
   "Alternative.all": "All comparisons",
-  "Alternative.notify": "The cloud is not open yet. <notify>Hear when it opens</notify>",
   "Alternative.sources": "Sources",
   "AlternativeYnab.title": "YNAB alternative for multiple currencies",
   "AlternativeYnab.description":
@@ -751,7 +754,7 @@ export default {
   "AlternativeYnab.rowBankImportNote": "YNAB: select US, Canadian, UK and EU banks.",
   "AlternativeYnab.rowPrice": "Costs under $50 a year",
   "AlternativeYnab.rowPriceNote":
-    "Pursekin: free to self-host; the cloud will be $40 a year and is not open yet. YNAB: $109 a year, plus tax where applicable.",
+    "Pursekin: free to self-host; the cloud is $40 a year, tax included. YNAB: $109 a year, plus tax where applicable.",
   "AlternativeYnab.sourceFaq": "YNAB pricing FAQ",
   "AlternativeYnab.sourceCurrencies": "YNAB help: multiple currencies",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -774,7 +777,7 @@ export default {
     "Yes. Export your budget or a register from YNAB, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeYnab.costQuestion": "What does each cost?",
   "AlternativeYnab.costAnswer":
-    "YNAB costs $109 a year, plus tax where applicable. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+    "YNAB costs $109 a year, plus tax where applicable. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
   "AlternativeActual.title": "Actual Budget alternative for many currencies",
   "AlternativeActual.description":
     "Actual Budget does not support multiple currencies yet. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
@@ -822,7 +825,7 @@ export default {
     "Yes. Choose Export data in Actual Budget's settings, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeActual.costQuestion": "What does each cost?",
   "AlternativeActual.costAnswer":
-    "Both are free to self-host. Actual Budget is MIT-licensed and Pursekin is AGPL-3.0. Pursekin's cloud will cost $40 a year per household and is not open yet.",
+    "Both are free to self-host. Actual Budget is MIT-licensed and Pursekin is AGPL-3.0. Pursekin's cloud costs $40 a year per household, tax included.",
   "AlternativeFirefly.title": "Firefly III alternative for couples",
   "AlternativeFirefly.description":
     "Firefly III gives each administration one login. Pursekin lets partners share one household, each with a login, in any mix of currencies.",
@@ -870,7 +873,7 @@ export default {
     "Yes. Export your transactions from Firefly III as a CSV file, then on Pursekin's Accounts page open the three-dot menu and choose Import from another app. Your accounts, categories and transfers come with it.",
   "AlternativeFirefly.costQuestion": "What does each cost?",
   "AlternativeFirefly.costAnswer":
-    "Both are free to self-host under AGPL-3.0. Firefly III's FAQ says its maker runs no hosted version. Pursekin's cloud will be a paid plan.",
+    "Both are free to self-host under AGPL-3.0. Firefly III's FAQ says its maker runs no hosted version. Pursekin's cloud costs $40 a year per household, tax included.",
   "AlternativeMonarch.title": "Monarch Money alternative for Europe",
   "AlternativeMonarch.description":
     "Monarch Money works only in the US and Canada, in dollars. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
@@ -885,7 +888,7 @@ export default {
     "Monarch converts no currency, so mixed accounts give misleading totals.",
   "AlternativeMonarch.rowEurope": "Available in Europe and the UK",
   "AlternativeMonarch.rowEuropeNote":
-    "Monarch: the US and Canada only. Pursekin: self-host it anywhere; the cloud is not open yet.",
+    "Monarch: the US and Canada only. Pursekin: self-host it anywhere, or use the cloud.",
   "AlternativeMonarch.rowLogins": "Each person in the household signs in with their own login",
   "AlternativeMonarch.rowBankSync": "Automatic bank sync",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: through Plaid, Mastercard (Finicity) and MX.",
@@ -897,7 +900,7 @@ export default {
     "Pursekin: AGPL-3.0. Monarch's terms forbid trying to discover its source code.",
   "AlternativeMonarch.rowPrice": "Costs under $50 a year",
   "AlternativeMonarch.rowPriceNote":
-    "Pursekin: free to self-host; the cloud will be $40 a year and is not open yet. Monarch: from $99.99 a year.",
+    "Pursekin: free to self-host; the cloud is $40 a year, tax included. Monarch: from $99.99 a year.",
   "AlternativeMonarch.sourceCurrencies": "Monarch help: currency",
   "AlternativeMonarch.sourceFaq": "Monarch FAQs",
   "AlternativeMonarch.sourceHouseholds": "Monarch help: households",
@@ -918,12 +921,12 @@ export default {
     "No. Monarch's help center says it shows every amount with the $ symbol, neither tells currencies apart nor converts them, recommends connecting only USD or CAD accounts, and has no plans to add other currencies. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
   "AlternativeMonarch.europeQuestion": "Is Monarch Money available in Europe or the UK?",
   "AlternativeMonarch.europeAnswer":
-    "No. Monarch's FAQ says it is only available in the US and Canada. Pursekin runs wherever you host it; its cloud is not open yet.",
+    "No. Monarch's FAQ says it is only available in the US and Canada. Pursekin runs in the cloud, or wherever you host it.",
   "AlternativeMonarch.dataQuestion": "Can I bring my Monarch data to Pursekin?",
   "AlternativeMonarch.dataAnswer": "Not yet. Pursekin cannot import a Monarch export today.",
   "AlternativeMonarch.costQuestion": "What does each cost?",
   "AlternativeMonarch.costAnswer":
-    "Monarch's Core plan costs $99.99 a year or $14.99 a month, and Plus $199.99 a year. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+    "Monarch's Core plan costs $99.99 a year or $14.99 a month, and Plus $199.99 a year. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
   "AlternativeCopilot.title": "Copilot Money alternative for Android and Europe",
   "AlternativeCopilot.description":
     "Copilot Money is for Apple devices and US banks, in dollars. Pursekin runs on Android, in Europe and the UK, with accounts in any currency.",
@@ -935,7 +938,7 @@ export default {
     "Copilot: apps for iPhone, iPad and Mac, and a web app made for desktop browsers. Pursekin: in the browser on Android; the Play Store app is not out yet.",
   "AlternativeCopilot.rowEurope": "Available in Europe and the UK",
   "AlternativeCopilot.rowEuropeNote":
-    "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere; the cloud is not open yet.",
+    "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere, or use the cloud.",
   "AlternativeCopilot.rowCurrencies": "Accounts in several currencies",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot supports only US dollars.",
   "AlternativeCopilot.rowTotal": "A total converted to one main currency",
@@ -953,7 +956,7 @@ export default {
     "Pursekin: AGPL-3.0. Copilot's terms forbid reverse engineering or decompiling it.",
   "AlternativeCopilot.rowPrice": "Costs under $50 a year",
   "AlternativeCopilot.rowPriceNote":
-    "Pursekin: free to self-host; the cloud will be $40 a year and is not open yet. Copilot: $109 a year on a limited-time offer instead of $119, or $18 a month.",
+    "Pursekin: free to self-host; the cloud is $40 a year, tax included. Copilot: $109 a year on a limited-time offer instead of $119, or $18 a month.",
   "AlternativeCopilot.sourceWeb": "Copilot help: web FAQ",
   "AlternativeCopilot.sourceCurrencies": "Copilot help: international currency",
   "AlternativeCopilot.sourceHouseholds": "Copilot help: households",
@@ -974,7 +977,7 @@ export default {
     "No. Copilot's help center says it is available on Mac, iPad, iPhone and the web, and that its web app is made for desktop browsers. Pursekin runs in the browser on Android; its Play Store app is not out yet.",
   "AlternativeCopilot.europeQuestion": "Is Copilot Money available in Europe or the UK?",
   "AlternativeCopilot.europeAnswer":
-    "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs wherever you host it; its cloud is not open yet.",
+    "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs in the cloud, or wherever you host it.",
   "AlternativeCopilot.currenciesQuestion": "Does Copilot Money support multiple currencies?",
   "AlternativeCopilot.currenciesAnswer":
     "No. Copilot's help center says it supports only US dollars and does not convert foreign currency transactions. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
@@ -982,7 +985,7 @@ export default {
   "AlternativeCopilot.dataAnswer": "Not yet. Pursekin cannot import a Copilot export today.",
   "AlternativeCopilot.costQuestion": "What does each cost?",
   "AlternativeCopilot.costAnswer":
-    "Copilot Money costs $18 a month, or $109 a year on a limited-time offer instead of $119. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+    "Copilot Money costs $18 a month, or $109 a year on a limited-time offer instead of $119. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
   "AlternativeMaybe.title": "Maybe Finance alternatives: Sure and Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance is archived. Sure, its community fork, carries it on, and Pursekin is another self-hosted pick. Sourced, dated facts side by side.",
@@ -1029,7 +1032,7 @@ export default {
     "Not yet. Pursekin cannot import a Maybe Finance or Sure export today.",
   "AlternativeMaybe.costQuestion": "What does each cost?",
   "AlternativeMaybe.costAnswer":
-    "Both are free to self-host under AGPL-3.0. Pursekin's cloud will cost $40 a year per household and is not open yet.",
+    "Both are free to self-host under AGPL-3.0. Pursekin's cloud costs $40 a year per household, tax included.",
   "AlternativeZenmoney.title": "Open-source Zenmoney alternative",
   "AlternativeZenmoney.description":
     "Zenmoney and Pursekin side by side: bank sync, apps, a computer, currencies and price. Sourced, dated facts, and when to stay on Zenmoney.",
@@ -1073,7 +1076,7 @@ export default {
   "AlternativeZenmoney.versusAnswer":
     "Both have iPhone and Android apps and a free plan. Zenmoney's free plan syncs banks of the Russian-language segment, except business banks, and its paid plan adds European banks. CoinKeeper imports from the Russian banks it lists on its paid Platinum plan; Platinum PLUS also reads a bank statement PDF or a screenshot and lets up to five people share a budget. If you want your banks synced for free, or you live outside Russia, Zenmoney fits better. If you want an open-source tracker for your household's currencies on your own server, choose Pursekin.",
   "AlternativeZenmoney.costAnswer":
-    "Zenmoney is free, and its free plan already syncs banks of the Russian-language segment. Its subscription adds European banks and costs a little differently in each country. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+    "Zenmoney is free, and its free plan already syncs banks of the Russian-language segment. Its subscription adds European banks and costs a little differently in each country. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
   "AlternativeCoinkeeper.title": "CoinKeeper alternative for your computer",
   "AlternativeCoinkeeper.description":
     "CoinKeeper and Pursekin side by side: Russian bank import, apps, a computer, currencies, family and price, with sourced, dated facts.",
@@ -1114,7 +1117,7 @@ export default {
   "AlternativeCoinkeeper.dataQuestion": "Can I bring my CoinKeeper data to Pursekin?",
   "AlternativeCoinkeeper.dataAnswer": "Not yet. Pursekin cannot import a CoinKeeper export today.",
   "AlternativeCoinkeeper.costAnswer":
-    "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0. Its cloud will cost $40 a year per household and is not open yet.",
+    "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget and Sure side by side with Pursekin: currencies, household logins, bank sync and import, with sourced, dated facts.",
@@ -1172,7 +1175,7 @@ export default {
     "From Firefly III and Actual Budget, yes: on Pursekin's Accounts page, open the three-dot menu and choose Import from another app. From Sure, not yet.",
   "AlternativeFireflyActualSure.costQuestion": "What does each cost?",
   "AlternativeFireflyActualSure.costAnswer":
-    "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT. Pursekin's cloud will cost $40 a year per household and is not open yet.",
+    "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT. Pursekin's cloud costs $40 a year per household, tax included.",
   "ErrorPage.status": "See what works today",
   "HomeHero.notify": "Get notified",
   "HomeHero.selfHost": "Self-host Pursekin",
@@ -1185,7 +1188,7 @@ export default {
   "HomeStatus.month":
     "This month's money and each account's balance at a glance, with the household total in one currency",
   "HomeStatus.later":
-    "The paid cloud and the apps in Google Play and the App Store come later: <plan>see the whole plan</plan>.",
+    "The apps in Google Play and the App Store come later: <plan>see the whole plan</plan>.",
   "HomeStatus.goals": "Savings goals with a target, what is saved and a date",
   "HomeStatus.import": "Bank statement import from CSV, OFX, QFX, QIF, CAMT.053 and MT940 files",
   "HomeStatus.splits": "One entry split across several categories",
@@ -1202,16 +1205,18 @@ export default {
   "HomeWho.selfHostTitle": "The self-hoster",
   "HomeWho.selfHostText":
     "Runs it on their own server, reads the code, and keeps the data at home.",
-  "HomeWays.title": "Self-host it, or wait for the cloud",
+  "HomeWays.title": "Self-host it, or use the cloud",
   "HomeWays.selfHostTitle": "Self-host",
   "HomeWays.selfHostText":
     "Free under the AGPL‑3.0 licence. It runs on your server with Docker Compose, and your data stays there.",
   "HomeWays.selfHostLink": "Read the self-hosting guide",
   "HomeWays.cloudTitle": "The cloud",
-  "HomeWays.cloudText": "Not open yet. The same code, run for you, as a paid plan.",
+  "HomeWays.cloudText":
+    "The same code, run for you, as a paid plan with a 30-day money-back guarantee.",
+  "HomeWays.price": "{monthly} a month or {yearly} a year.",
   "HomeFaq.useQuestion": "Can I use Pursekin today?",
   "HomeFaq.useAnswer":
-    "Yes, on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets, goals, statement import and repeating entries work today, synced live for everyone in the household. Sign-up is by invite. The paid cloud comes later.",
+    "Yes, in the cloud or on your own server. Accounts in any currency, income and expenses, transfers, categories, budgets, goals, statement import and repeating entries work today, synced live for everyone in the household. The cloud is a paid plan with a 30-day money-back guarantee; self-hosting is free.",
   "HomeFaq.currencyQuestion": "Which currencies does it handle?",
   "HomeFaq.currencyAnswer":
     "Any mix of currencies, plus Bitcoin and Ethereum held in a crypto account. Each transaction keeps its original amount next to the converted one, and totals show in the household's main currency. Coins arrive with a transfer from another account that keeps both amounts, what was paid and what came in, and totals value them at today's CoinGecko price, with its date.",
@@ -1356,7 +1361,7 @@ export default {
     "Set a monthly limit on a category and watch what you have spent against it. Converted totals use a published daily rate, so they can differ a little from what your bank charged.",
   "AudienceIndividuals.blockTitle": "Free on your own server",
   "AudienceIndividuals.blockBody":
-    "You can run Pursekin on your own server with Docker Compose, free and with every feature. The Pursekin cloud is not open yet. You can try the demo first.",
+    "You can run Pursekin on your own server with Docker Compose, free and with every feature, or pay for the Pursekin cloud. You can try the demo first.",
   "AudienceIndividuals.limit1":
     "Connect to your bank: you add transactions yourself or import your bank's file.",
   "AudienceIndividuals.limit2": "Give financial or tax advice.",
@@ -1365,7 +1370,7 @@ export default {
     "No. A household can have one member. You invite others only if you want to.",
   "AudienceIndividuals.q2": "Is Pursekin free for one person?",
   "AudienceIndividuals.a2":
-    "Yes, on your own server: it is the same code, with every feature and no member limit. The Pursekin cloud is not open yet.",
+    "Yes, on your own server: it is the same code, with every feature and no member limit. The Pursekin cloud is a paid plan.",
   "AudienceIndividuals.q3": "Can I import my bank statements into Pursekin?",
   "AudienceIndividuals.a3":
     "Yes. Import the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940. You check every row before it is saved.",
@@ -1427,7 +1432,7 @@ export default {
   "AudienceCouples.yoursTerm": "Yours",
   "AudienceCouples.yoursDetail": "A household of your partner's own.",
   "AudienceCouples.blockNote":
-    "On the Pursekin cloud, each household has its own plan at {monthly} a month or {yearly} a year. Cloud sign-up is not open yet. Self-hosting is free.",
+    "On the Pursekin cloud, each household has its own plan at {monthly} a month or {yearly} a year. Self-hosting is free.",
   "AudienceCouples.limit1": "Hide an account inside a shared household.",
   "AudienceCouples.limit2": "Split bills or work out who owes whom.",
   "AudienceCouples.limit3": "Connect to your bank: you add transactions yourself.",

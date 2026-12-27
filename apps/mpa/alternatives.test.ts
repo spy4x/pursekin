@@ -145,28 +145,25 @@ describe("the comparison pages", () => {
     expect(demo).toContain(`data-umami-event="try-demo"`)
     expect(demo).toContain(`data-umami-event-from="alternative-actual-budget"`)
     expect(header).toContain(english.t(`AudiencePage.demoNote`))
-    // The site's own header keeps its self-host button; the page's content has one filled button.
+    // The site's own header has its sign-up button; the page's content has one filled button.
     const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? ``
     expect(main.match(/<a\b[^>]*bg-primary-fill[^>]*>/g)).toHaveLength(1)
   })
 
-  it("tells the visitor in the closing band where to hear when the cloud opens, while the newsletter is on", async () => {
-    const { html } = await get(`/alternatives/actual-budget`)
-    const band = html.match(/<section[^>]*id="next-steps"[\s\S]*?<\/section>/)?.[0] ?? ``
-    const notify = band.match(/<p[^>]*data-e2e="alternative-notify"[\s\S]*?<\/p>/)?.[0] ?? ``
+  it("offers sign-up in the app in the closing band, with the newsletter on or off", async () => {
+    for (const app of [undefined, withoutNewsletter]) {
+      const { status, html } = await get(`/alternatives/actual-budget`, app)
+      const band = html.match(/<section[^>]*id="next-steps"[\s\S]*?<\/section>/)?.[0] ?? ``
+      const link = linkMarked(band, `alternative-signup`)
 
-    expect(notify).toContain(`The cloud is not open yet.`)
-    expect(notify).toMatch(/<a href="#footer-news"[^>]*>Hear when it opens<\/a>/)
-    expect(html).toContain(`id="footer-news"`)
-  })
-
-  it("leaves the cloud's notify line out of the closing band while the newsletter is off", async () => {
-    const { status, html } = await get(`/alternatives/actual-budget`, withoutNewsletter)
-
-    expect(status).toBe(200)
-    expect(html).toContain(`id="next-steps"`)
-    expect(html).not.toContain(`data-e2e="alternative-notify"`)
-    expect(html).not.toContain(`#footer-news`)
+      expect(status).toBe(200)
+      expect(link).toContain(`href="https://app.example.com/sign-up"`)
+      expect(link).toContain(`data-umami-event="signup"`)
+      expect(link).toContain(`data-umami-event-from="alternative-actual-budget"`)
+      expect(band.indexOf(`data-e2e="alternative-signup"`))
+        .toBeLessThan(band.indexOf(`data-e2e="alternative-band-demo"`))
+      expect(band).not.toContain(`#footer-news`)
+    }
   })
 
   it("draws every row's source as a link in the table of a page with one other tool", async () => {

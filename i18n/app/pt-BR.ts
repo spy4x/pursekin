@@ -1370,7 +1370,8 @@ export default {
   "OverviewScreen.emptyGroupText":
     "A visão geral vai se preenchendo conforme as pessoas do grupo criam notas.",
   "OverviewScreen.newNote": "Nova nota",
-  "OverviewScreen.choosePlanText": "Escolha um plano para começar a adicionar notas.",
+  "OverviewScreen.choosePlanText":
+    "Escolha um plano para começar a adicionar contas e lançamentos.",
   "OverviewScreen.choosePlan": "Escolher um plano",
   "OverviewScreen.allHidden": "Todos os widgets estão ocultos",
   "OverviewScreen.allHiddenText": "Escolha os que você quer ver.",

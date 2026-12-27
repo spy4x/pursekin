@@ -349,7 +349,7 @@ describe("NotesScreen", () => {
 
     expect(tagOf(html, "notes-choose-plan")).toContain(`href="${billing}"`)
     expect(tagOf(html, "notes-choose-plan")).toContain("min-h-11")
-    expect(html).toContain("Choose a plan to start adding notes.")
+    expect(html).toContain("Choose a plan to start adding accounts and transactions.")
     expect(html).not.toContain(`data-e2e="note-new"`)
     // A link the app passes while the plan allows notes is not drawn: New note is.
     const allowed = renderToString(

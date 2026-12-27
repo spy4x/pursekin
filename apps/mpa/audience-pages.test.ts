@@ -127,6 +127,19 @@ describe("the audience pages", () => {
         }
       })
 
+      it("closes with account creation as the filled button, then the demo", async () => {
+        const { html } = await get(`/for/${page.slug}`)
+        const signUp = html.match(/<a[^>]*data-e2e="audience-sign-up-end"[^>]*>/)?.[0] ?? ``
+        const demo = html.match(/<a[^>]*data-e2e="audience-demo-end"[^>]*>/)?.[0] ?? ``
+
+        expect(signUp).toContain(`href="https://app.example.com/sign-up"`)
+        expect(signUp).toContain(`bg-primary-fill`)
+        expect(signUp).toContain(`data-umami-event="signup"`)
+        expect(signUp).toContain(`data-umami-event-from="for-${page.slug}"`)
+        expect(demo).not.toContain(`bg-primary-fill`)
+        expect(html.indexOf(signUp)).toBeLessThan(html.indexOf(demo))
+      })
+
       it("gives both demo buttons a 44 px touch target", async () => {
         const { html } = await get(`/for/${page.slug}`)
         const buttons = html.match(/<a[^>]*data-e2e="audience-demo(-end)?"[^>]*>/g) ?? []

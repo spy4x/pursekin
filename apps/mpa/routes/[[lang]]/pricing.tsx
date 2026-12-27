@@ -37,7 +37,7 @@ import { define } from "../../utils.ts"
  * The day this page's prices or wording last changed: the hero's "Updated" line and the sitemap's
  * `lastmod`. Change it with them.
  */
-export const PRICING_UPDATED = `2026-11-08`
+export const PRICING_UPDATED = `2026-12-27`
 
 /** The plan this page sells, from the catalog, so the page and the checkout never disagree. */
 const HOUSEHOLD: Plan = findPlan(PRO_PLAN_ID)!
@@ -125,16 +125,16 @@ const PROMISES = [
 const NOTE_LINK = `underline underline-offset-2 hover:text-foreground`
 
 /** The two ways to have Pursekin, side by side: the Household cloud plan and self-hosting. */
-function PricingPlans(): JSX.Element {
-  const { t, href, rich, language } = useSite()
+function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
+  const { t, href, language } = useSite()
   const values = householdValues(language)
   // Declared apart: `ButtonLinkProps` passes `data-*` through, but an object literal written in
   // place would fail TypeScript's excess-property check on the hyphenated names.
-  const notify = {
-    href: href(`/subscribe`),
-    children: t.t(`HomeHero.notify`),
-    "data-e2e": `pricing-notify`,
-    "data-umami-event": `notify`,
+  const signUp = {
+    href: `${spaOrigin}/sign-up`,
+    children: t.t(`PricingHousehold.action`),
+    "data-e2e": `pricing-signup`,
+    "data-umami-event": `signup`,
     "data-umami-event-from": `pricing`,
   }
   const github = {
@@ -167,14 +167,9 @@ function PricingPlans(): JSX.Element {
             highlighted
             subgrid
             locale={language}
-            action={notify}
+            action={signUp}
             notes={
               <>
-                <p data-e2e="pricing-cloud-closed">
-                  {rich(`Alternative.notify`, {
-                    notify: (text) => <a class={NOTE_LINK} href={href(`/subscribe`)}>{text}</a>,
-                  })}
-                </p>
                 <p>{t.t(`PricingHousehold.payment`, values)}</p>
                 <p>{t.t(`PricingHousehold.currency`)}</p>
                 <p class="flex gap-4">
@@ -233,9 +228,7 @@ function PricingPlans(): JSX.Element {
 
 /**
  * The pricing page: the Household cloud plan and free self-hosting, then what a buyer is promised
- * and the questions about the price. Left out of the nav, the footer and the sitemap, and noindex,
- * while sign-up is invite-only: its Household button offers the newsletter. #267 opens the cloud,
- * lists it, drops the noindex and points the button back at sign-up.
+ * and the questions about the price.
  */
 export default define.page(function Pricing({ state }) {
   const { t, language } = useSite()
@@ -243,7 +236,6 @@ export default define.page(function Pricing({ state }) {
   const head: SitePageHead = {
     ...pricingHead(t),
     og: `pricing`,
-    noindex: true,
     jsonLd: pricingJsonLd(t, state.webAppOrigin, language),
   }
   return (
@@ -256,7 +248,7 @@ export default define.page(function Pricing({ state }) {
         author={SITE_AUTHOR}
         updated={PRICING_UPDATED}
       />
-      <PricingPlans />
+      <PricingPlans spaOrigin={state.spaOrigin} />
       <Band id="faq" labelledBy="faq-title" width="3xl">
         <div class="flex flex-col gap-8">
           <SectionIntro
