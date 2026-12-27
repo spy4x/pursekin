@@ -41,6 +41,11 @@ export interface MpaConfig {
    */
   notes?: boolean
   /**
+   * Whether the home page names the price and offers an account: on when `BILLING_PROVIDER` sells
+   * plans, as the API reads it (`readBillingSetup`). Missing counts as off.
+   */
+  billing?: boolean
+  /**
    * Whether `/pricing`, `/features` and the site's search name the referral reward: on when
    * `BILLING_REFERRALS` is `true` and billing is on, as the API reads them (`readBillingSetup`).
    * Missing counts as off.
@@ -93,7 +98,7 @@ export const ROBOTS_POLICY: RobotsPolicy = {
  * required one is missing, when `MPA_DOMAIN` carries a scheme (it would become the host `https`),
  * when only one of the Umami pair is set, when the IndexNow key is malformed, or when `DEMO_ORIGIN`
  * is not a bare `https:` origin, so a misconfigured MPA refuses to start. A bad billing value only
- * leaves the referral reward unnamed: the API is the one that refuses it.
+ * leaves the prices and the referral reward unnamed: the API is the one that refuses it.
  */
 export function readMpaConfig(env: { get(name: string): string | undefined }): MpaConfig {
   const required = (name: string): string => {
@@ -105,6 +110,7 @@ export function readMpaConfig(env: { get(name: string): string | undefined }): M
   if (required("MPA_DOMAIN").includes("://")) {
     throw new Error("MPA_DOMAIN must be a host such as www.example.com, without a scheme")
   }
+  const billing = readBilling(env)
   const apiOrigin = new URL(`${scheme}://${required("DOMAIN")}`).origin
   return {
     apiUrl: new URL(required("API_URL")).origin,
@@ -118,19 +124,19 @@ export function readMpaConfig(env: { get(name: string): string | undefined }): M
     demoOrigin: readDemoOrigin(env.get("DEMO_ORIGIN")),
     notes: readNotesSetup(env).on,
     botCheckSiteKey: env.get("TURNSTILE_SITE_KEY")?.trim() || undefined,
-    referrals: readReferrals(env),
+    billing,
+    referrals: billing && env.get("BILLING_REFERRALS") === `true`,
   }
 }
 
 /**
- * Whether `BILLING_REFERRALS` and `BILLING_PROVIDER` turn referrals on: `false` for a value of either
- * that the API refuses. Missing Stripe keys stop the API only; the website never receives them.
+ * Whether `BILLING_PROVIDER` turns billing on: `false` for a value that the API refuses. Missing
+ * Stripe keys stop the API only; the website never receives them.
  */
-function readReferrals(env: { get(name: string): string | undefined }): boolean {
+function readBilling(env: { get(name: string): string | undefined }): boolean {
   const dev = env.get("ENV") === `dev`
   const provider = env.get("BILLING_PROVIDER") || (dev ? `fake` : `off`)
-  return env.get("BILLING_REFERRALS") === `true` &&
-    (provider === `stripe` || (provider === `fake` && dev))
+  return provider === `stripe` || (provider === `fake` && dev)
 }
 
 /** An `https:` origin and nothing more, or `undefined` when the setting is empty. */

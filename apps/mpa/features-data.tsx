@@ -285,7 +285,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `feature-transfers`,
-      height: 1504,
+      height: 576,
       alt: `FeaturePageTransfers.alt`,
       caption: `FeaturePageTransfers.caption`,
     },
@@ -417,7 +417,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `feature-telegram-bot`,
-      height: 802,
+      height: 883,
       alt: `FeaturePageTelegramBot.alt`,
       caption: `FeaturePageTelegramBot.caption`,
     },

@@ -10,13 +10,7 @@ import {
   preactThemeCss,
   requireComponentCss,
 } from "@spy4x/preact-theme/vite"
-import {
-  BROWSER_SUITE_FOLDER,
-  countBrowserSuites,
-  COUNTED_FOLDERS,
-  countTestFiles,
-  skipPatterns,
-} from "./repo-facts.ts"
+import { BROWSER_SUITE_FOLDER, countBrowserSuites, skipPatterns } from "./repo-facts.ts"
 import { npmFileIds } from "./npm-file-ids.ts"
 import { buildIdFrom, fontVersion } from "./font-version.ts"
 import { website } from "@spy4x/preact-server/vite"
@@ -37,20 +31,17 @@ const REQUIRED_SELECTORS = [
 ]
 
 /**
- * Every file under the counted folders and the browser suites' folder, relative to the repository
- * root (`repo-facts.ts`).
+ * Every file under the browser suites' folder, relative to the repository root (`repo-facts.ts`).
  */
 async function repositoryFiles(): Promise<string[]> {
   const root = fromFileUrl(new URL("../../", import.meta.url))
   const paths: string[] = []
-  for (const folder of [...COUNTED_FOLDERS, BROWSER_SUITE_FOLDER]) {
-    const entries = walk(`${root}${folder}`, {
-      includeDirs: false,
-      skip: skipPatterns(root),
-    })
-    for await (const entry of entries) {
-      paths.push(relative(root, entry.path).split(SEPARATOR).join("/"))
-    }
+  const entries = walk(`${root}${BROWSER_SUITE_FOLDER}`, {
+    includeDirs: false,
+    skip: skipPatterns(root),
+  })
+  for await (const entry of entries) {
+    paths.push(relative(root, entry.path).split(SEPARATOR).join("/"))
   }
   return paths
 }
@@ -78,8 +69,7 @@ Deno.env.set("CI_COMMIT_SHA", BUILD_ID)
 
 export default defineConfig({
   define: await repositoryFiles().then(async (files) => ({
-    // The site's proof numbers, counted from the files the build sees (`repo-facts.ts`).
-    __SEED_TEST_FILES__: JSON.stringify(countTestFiles(files)),
+    // The number /features names, counted from the files the build sees (`repo-facts.ts`).
     __SEED_BROWSER_SUITES__: JSON.stringify(countBrowserSuites(files)),
     // The changelog and the docs' dates (`changelog.ts`).
     __SEED_CHANGELOG__: await changelogData(),

@@ -170,6 +170,7 @@ export function pageMiddleware(
       if (!ctx.state.formTicket) retryTicketsAt = Date.now() + 5_000
     }
     ctx.state.notes = config.notes !== false
+    ctx.state.billing = config.billing === true
     ctx.state.referrals = config.referrals === true
     ctx.state.analytics = config.analytics
     ctx.state.botCheckSiteKey = config.botCheckSiteKey

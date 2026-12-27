@@ -8,7 +8,8 @@ saved. You can undo the whole import afterwards.
 **You need:**
 
 - a file from your bank in CSV, OFX, QFX, QIF, CAMT.053 (`.xml`) or MT940. A PDF doesn't work;
-- the account it belongs to, already in Pursekin and in the statement's currency;
+- the account it belongs to, already in Pursekin and in the statement's currency. Its
+  starting balance has to be from before the statement's first line, or the total will be wrong;
 - at least one expense category and one income category;
 - the editor, admin or owner role in the group, and a connection.
 

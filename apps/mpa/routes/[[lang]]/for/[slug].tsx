@@ -20,6 +20,7 @@ import {
 import { Band } from "../../../components/band.tsx"
 import { DemoButton } from "../../../components/demo-button.tsx"
 import { LINK, Section } from "../../../components/page-section.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
 import { featurePage, featurePageIn, featurePath } from "../../../features-data.tsx"
 import { localePath, siteTranslator } from "../../../languages.ts"
@@ -33,7 +34,7 @@ import {
   softwareJsonLd,
 } from "../../../site.tsx"
 import { useSite } from "../../../use-site.tsx"
-import { define } from "../../../utils.ts"
+import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
 
 /**
@@ -62,6 +63,7 @@ export const handler = define.handlers({
           page={page}
           demo={demoHref(ctx.state)}
           signUp={`${ctx.state.spaOrigin}/sign-up`}
+          live={ctx.state.livePosts}
         />
       </SiteFrame>,
     )
@@ -132,7 +134,12 @@ function Block({ block }: { block: AudienceBlock }): JSX.Element {
  * the demo. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AudienceBody(
-  { page, demo, signUp }: { page: AudiencePage; demo: string; signUp: string },
+  { page, demo, signUp, live }: {
+    page: AudiencePage
+    demo: string
+    signUp: string
+    live: State[`livePosts`]
+  },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
@@ -179,6 +186,7 @@ function AudienceBody(
         <div class="mt-12 flex min-w-0 flex-col gap-12 xl:col-start-2">
           <Section id="how" label={t.t(`FeaturePage.how`)}>
             {page.how.map((paragraph) => <p key={paragraph} class="text-pretty">{paragraph}</p>)}
+            <PostLine path={audiencePath(page.slug)} live={live} />
           </Section>
           <Section id={page.block.id} label={page.block.title}>
             <Block block={page.block} />
@@ -203,7 +211,7 @@ function AudienceBody(
               size="lg"
               class="w-full sm:w-auto"
               data-e2e="audience-sign-up-end"
-              data-umami-event="signup"
+              data-umami-event="sign-up"
               data-umami-event-from={`for-${page.slug}`}
             >
               {t.t(`PricingHousehold.action`)}

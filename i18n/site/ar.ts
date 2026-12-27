@@ -2,13 +2,11 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "SiteNav.features": "الميزات",
-  "SiteNav.docs": "التوثيق",
   "SiteNav.blog": "المدونة",
-  "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "استضافة ذاتية",
   "HeaderAction.signUp": "إنشاء حساب",
   "SiteFrame.skip": "انتقل إلى المحتوى",
-  "SiteFooter.pitch": "تطبيق لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات.",
+  "SiteFooter.pitch": "تطبيق ميزانية مفتوح المصدر ومتعدد العملات، للأزواج والأُسر والأفراد.",
   "SiteFooter.builtBy": "يُبنى علنًا بيد <author>{name}</author>. رخصة AGPL‑3.0.",
   "SiteFooter.contact": "تواصل",
   "SiteFooter.product": "المنتج",
@@ -107,34 +105,99 @@ export default {
   "CtaBand.title": "شاهده يعمل خلال دقيقة",
   "CtaBand.lead": "افتح العرض من دون إنشاء حساب: يبدأ حساب الضيف لديك ببيانات تجريبية.",
   "CtaBand.signUp": "إنشاء حساب",
-  "Home.title": "Pursekin: إدارة الأموال الشخصية بعدة عملات، باستضافة ذاتية",
+  "SiteNav.logIn": "تسجيل الدخول",
+  "Home.title": "Pursekin: ميزانية الأسرة بعدة عملات",
   "Home.description":
-    "تطبيق مجاني ومفتوح المصدر (AGPL‑3.0) لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات. استضفه على خادمك؛ أو استخدم السحابة المدفوعة.",
-  "HomeProof.tests": "ملفات اختبار في التطبيقات والمكتبات، وتعمل كلها في CI",
-  "HomeProof.licence": "الرخصة: استضافة ذاتية مجانية",
-  "HomeStatus.signIn": "تسجيل الدخول بالبريد الإلكتروني ومفاتيح المرور والتحقق بخطوتين",
-  "HomeStatus.groups": "أسر مشتركة: ادعُ الآخرين وامنح كلًّا منهم دورًا، من القارئ إلى المالك",
-  "HomeStatus.export": "تصدير الأسرة إلى ملف، واستيرادها على خادمك الخاص",
-  "HomeStatus.realtime": "تحديثات فورية على كل جهاز، وتطبيق يفتح دون اتصال",
-  "HomeStatus.languages": "التطبيق وهذا الموقع بتسع لغات",
-  "HomeFaq.freeQuestion": "هل Pursekin مجاني؟",
-  "HomeFaq.freeAnswer":
-    "الاستضافة الذاتية مجانية بموجب AGPL‑3.0؛ تدفع فقط ثمن خادمك. والسحابة خطة مدفوعة.",
-  "HomeHero.title":
-    "Pursekin تطبيق مجاني ومفتوح المصدر (AGPL‑3.0) لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات: استضفه بنفسك، أو استخدم السحابة المدفوعة.",
+    "كل حساب بعملته، وإجمالي واحد لك ولشريك حياتك أو لأسرتك. {monthly} شهريًا لما يصل إلى {members} أشخاص، أو استضفه بنفسك مجانًا.",
+  "HomeHero.title": "كل أموالك في إجمالي واحد، بأي عملة",
+  "HomeHero.definition":
+    "تطبيق Pursekin للميزانية مفتوح المصدر ومتعدد العملات، للأزواج والأُسر والأفراد.",
+  "HomeHero.lead": "{definition} يحتفظ كل حساب بعملته، ويرى كل من تدعوه الأرقام نفسها فورًا.",
+  "HomeHero.price":
+    "{monthly} شهريًا أو {yearly} سنويًا لأسرة تصل إلى {members} أشخاص، شاملًا الضريبة. ضمان استرداد المبلغ خلال {days} يومًا.",
+  "HomeHero.selfHost": "أو استضفه بنفسك مجانًا",
+  "HomeHero.alt":
+    "شاشة الحسابات في Pursekin: إجمالي واحد باليورو فوق حسابات تجريبية بالبات التايلاندي والجنيه الإسترليني واليورو والدولار الأمريكي.",
+  "HomeHero.caption": "بيانات تجريبية. يحتفظ كل حساب بعملته، ويظهر الإجمالي باليورو.",
+  "HomeRows.title": "كل من في الأسرة يرى الأموال نفسها",
+  "HomeRows.currencyTitle": "كل العملات في إجمالي واحد",
+  "HomeRows.currencyText":
+    "يبقى كل حساب بعملته، ويظهر الإجمالي بعملتك الأساسية. والدفعة بعملة أخرى تحتفظ بالمبلغين معًا.",
+  "HomeRows.householdTitle": "ميزانية واحدة، ولكل شخص حساب مستخدم",
+  "HomeRows.householdText":
+    "ادعُ شريك حياتك أو أسرتك، ولكل شخص حساب مستخدم ودور خاصان به. ويظهر أي تغيير فورًا على كل جهاز مفتوح.",
+  "HomeRows.budgetTitle": "ما تبقّى هذا الشهر",
+  "HomeRows.budgetText": "اختر الحدود الشهرية أو الظروف. ويرى الجميع ما تبقّى في كل فئة.",
+  "HomeRows.all": "شاهد كل الميزات",
+  "HomeMaker.eyebrow": "من يصنعه",
+  "HomeMaker.title": "يطوّره Anton Shubin في العلن",
+  "HomeMaker.text":
+    "أنا أنطون. أبني البرمجيات منذ 2010، وأدير سحابة Pursekin من خلال NeatSoft، شركتي في سنغافورة. شيفرة Pursekin كلها متاحة للجميع، فيمكنك التحقق من طريقة تعامله مع أموالك. راسلني على <mail>{email}</mail> وسأجيبك.",
+  "HomeMaker.about": "عنّي",
+  "HomeMaker.code": "اقرأ الشيفرة على GitHub",
+  "HomeClosing.title": "ألقِ نظرة قبل أن تقرر",
+  "HomeClosing.lead":
+    "جرّب التطبيق الحقيقي ببيانات تجريبية دون إنشاء حساب مستخدم. أما استيراد الملفات ودعوة الآخرين واستخدام Telegram فتحتاج إلى حساب مستخدم.",
+  "HomeEntries.title": "كيف تدخل معاملاتك",
+  "HomeEntries.lead":
+    "لا يتصل Pursekin بمصرفك ولا يطلب بيانات الدخول إليه أبدًا. أنت من يختار ما يدخل.",
+  "HomeEntries.fileTitle": "استورد ملف مصرفك",
+  "HomeEntries.fileText":
+    "استورد الملف الذي يصدّره مصرفك وراجع كل صف قبل الحفظ. ويمكنك التراجع عن الاستيراد كله.",
+  "HomeEntries.fileLink": "كيف يعمل الاستيراد",
+  "HomeEntries.handTitle": "أضفها يدويًا",
+  "HomeEntries.handText":
+    "اكتب المبلغ واختر الحساب واحفظ. يعمل ذلك دون اتصال، ثم تتم المزامنة حين يعود الاتصال.",
+  "HomeEntries.handLink": "كيف يعمل دون اتصال",
+  "HomeEntries.telegramTitle": "أرسلها عبر تيليجرام",
+  "HomeEntries.telegramText": "أضف مصروفًا أو اطّلع على أرصدتك من محادثة خاصة في تيليجرام.",
+  "HomeEntries.telegramLink": "كيف يعمل البوت",
+  "HomeCost.title": "كم يكلّف",
+  "HomeCost.lead": "تعمل السحابة وخادمك الخاص بالشيفرة نفسها.",
+  "HomeCost.payment":
+    "تنشئ حساب المستخدم أولًا، ثم تختار خطة وتدفع. لا توجد فترة تجريبية، فجرّب العرض التجريبي قبل ذلك. وإذا لم يناسبك، راسلنا على {email} خلال {days} يومًا من دفعتك الأولى لاسترداد المبلغ كاملًا.",
+  "HomeCost.guide": "اقرأ دليل الاستضافة الذاتية",
+  "HomeCost.compare": "قارنه مع {name}",
+  "HomeTrust.title": "قبل أن تأتمنه على أموالك",
+  "HomeTrust.bankTitle": "مصرفك يبقى بعيدًا",
+  "HomeTrust.bankText": "لا يملك Pursekin بيانات الدخول إلى مصرفك، ولا يستطيع تحريك أموالك.",
+  "HomeTrust.seeTitle": "من يمكنه رؤية بياناتك",
+  "HomeTrust.seeText":
+    "الأشخاص الذين تدعوهم. لا إعلانات، ولا تُباع بياناتك أبدًا. وهي غير مشفّرة من الطرف إلى الطرف: يقرؤها الخادم ليحسب إجمالياتك.",
+  "HomeTrust.leaveTitle": "يمكنك المغادرة",
+  "HomeTrust.leaveText":
+    "يستطيع مالك الأسرة تصديرها إلى ملف في أي وقت، ثم استيرادها على خادمه الخاص.",
+  "HomeTrust.stopTitle": "إذا توقف Pursekin",
+  "HomeTrust.stopText": "الشيفرة متاحة للجميع، فيمكنك مواصلة تشغيله بنفسك.",
+  "HomeBlog.title": "من المدونة",
+  "HomeFaq.bankAnswer":
+    "لا. تستورد الملف الذي يصدّره مصرفك: CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940. ويمكنك أيضًا إضافة المعاملات يدويًا أو عبر تيليجرام.",
+  "HomeFaq.otherQuestion": "هل يمكنني نقل بياناتي من تطبيق آخر؟",
+  "HomeFaq.otherAnswer":
+    "نعم. يستورد Pursekin الملفات المصدّرة من YNAB وActual Budget وFirefly III وعدة تطبيقات أخرى، مع حساباتها وفئاتها وتحويلاتها.",
+  "HomeFaq.ratesQuestion": "ما العملات التي تتوفر لها أسعار صرف؟",
+  "HomeFaq.ratesAnswer":
+    "تغطي الأسعار اليومية أكثر من 150 عملة. ولغيرها اكتب المبلغين فيحفظ Pursekin سعرك الخاص. وإذا لم يكن لعملة ما سعر صرف، استبعدها الإجمالي وأخبرك بذلك.",
+  "HomeFaq.hideQuestion": "هل يمكنني إخفاء حساب عن شريك حياتي؟",
+  "HomeFaq.hideAnswer":
+    "لا. يرى كل من في الأسرة جميع حساباتها. ولأموالك الخاصة، أنشئ أسرة منفصلة وتنقّل بين الاثنتين بحساب المستخدم نفسه.",
+  "HomeFaq.hideAnswerPlan":
+    "لا. يرى كل من في الأسرة جميع حساباتها. ولأموالك الخاصة، أنشئ أسرة منفصلة وتنقّل بين الاثنتين بحساب المستخدم نفسه. وتحتاج كل أسرة إلى خطتها المدفوعة.",
+  "HomeFaq.trialQuestion": "هل توجد فترة تجريبية مجانية؟",
+  "HomeFaq.trialAnswer":
+    "لا، لكن يمكنك تجربة العرض التجريبي دون حساب مستخدم. وإذا دفعت ولم يناسبك Pursekin، راسلنا على {email} خلال {days} يومًا من دفعتك الأولى لاسترداد المبلغ كاملًا.",
+  "HomeFaq.phoneQuestion": "هل يوجد تطبيق للهاتف؟",
+  "HomeFaq.phoneAnswer":
+    "ليس على App Store أو Google Play بعد. يمكنك تثبيت Pursekin من متصفح هاتفك، وهو يفتح دون اتصال.",
+  "HomeFaq.stopQuestion": "ماذا يحدث لبياناتي إذا توقفت عن الدفع؟",
+  "HomeFaq.stopAnswer":
+    "تبقى كما هي. يظل بإمكانك فتحها وتعديلها وحذفها وتصديرها، لكن إضافة أي جديد تتطلب الاشتراك في الخطة من جديد. ويمكنك أيضًا نقل أسرتك إلى خادمك الخاص.",
   "HomeHero.github": "تابع التطوير على GitHub",
   "HomeHero.status":
     "يعمل الآن وجاهز للاستخدام، في السحابة أو على خادمك الخاص. آخر تحديث {date}. <status>أين وصلنا</status>",
   "HomeQuickStart.terminal": "الطرفية",
-  "HomeStatus.title": "إلى أين وصل Pursekin",
   "HomeStatus.works": "يعمل اليوم",
   "HomeStatus.notBuilt": "لم يُبنَ بعد",
-  "HomeWho.eyebrow": "لمن هو",
-  "HomeWho.title": "أموال بأكثر من عملة",
-  "HomeNewsletter.title": "تابع جديد {site}",
-  "HomeNewsletter.lead":
-    "سأراسلك بين حين وآخر بملاحظة قصيرة عمّا صدر. لا شيء غير ذلك، ويكفي نقرة واحدة لإلغاء الاشتراك.",
-  "HomeNewsletter.hint": "ستؤكد اشتراكك عبر البريد أولًا.",
   "HomeFaq.eyebrow": "أسئلة",
   "HomeFaq.title": "قبل أن تبدأ",
   "Pricing.crumb": "الأسعار",
@@ -161,7 +224,7 @@ export default {
   "PricingHousehold.devices": "محدّث على كل أجهزتك، ويمكن قراءته دون اتصال",
   "PricingHousehold.export": "صدّر بيانات أسرتك إلى ملف في أي وقت",
   "PricingHousehold.noServer": "لا خادم عليك الاعتناء به",
-  "PricingHousehold.action": "أنشئ حسابًا",
+  "PricingHousehold.action": "إنشاء حساب",
   "PricingHousehold.payment":
     "أنشئ حسابًا، ثم اختر الدفع الشهري أو السنوي وادفع عبر Link، وهي شركة تابعة لـ Stripe. ضمان استرداد المبلغ خلال {days} يومًا.",
   "PricingHousehold.currency":
@@ -187,7 +250,7 @@ export default {
   "PricingPromise.moveText": "صدّر بيانات أسرتك واستوردها على خادمك الخاص.",
   "PricingFaq.trialQuestion": "هل هناك فترة تجريبية مجانية؟",
   "PricingFaq.trialAnswer":
-    "لا. تدفع عند إنشاء حسابك. وإذا لم يناسبك Pursekin، راسلنا على {email} خلال {days} يومًا من تلك الدفعة الأولى لاسترداد المبلغ كاملًا. وإن كنت تفضّل ألّا تدفع شيئًا، فاستضفه بنفسك مجانًا.",
+    "لا. تنشئ حساب المستخدم أولًا، ثم تختار خطة وتدفع. وإذا لم يناسبك Pursekin، راسلنا على {email} خلال {days} يومًا من تلك الدفعة الأولى لاسترداد المبلغ كاملًا. وإن كنت تفضّل ألّا تدفع شيئًا، فاستضفه بنفسك مجانًا.",
   "PricingFaq.partnerQuestion": "هل تكلّف دعوة شريك حياتي أكثر؟",
   "PricingFaq.partnerAnswer":
     "لا. السعر لكل أسرة، لا لكل شخص. يتشارك حتى {members} أشخاص خطة واحدة، لكل منهم حساب مستخدم خاص.",
@@ -393,6 +456,31 @@ export default {
   "PostFigure.CostCalculator.caption": "أسعار خطط العرض التجريبي، قبل الضريبة.",
   "PostFigure.CostCalculator.fallback":
     "أعضاء الفريق: {members}. في خطة Pro من العرض التجريبي يدفعون {total} شهريًا، أي {price} لكل عضو.",
+  "PostFigure.CurrencySwing.title": "ماذا يفعل سعر صرف جديد بمجموع أموالك",
+  "PostFigure.CurrencySwing.lead": "اكتب رصيديك وسعرين للصرف.",
+  "PostFigure.CurrencySwing.dollars": "الرصيد بالدولار",
+  "PostFigure.CurrencySwing.euros": "الرصيد باليورو",
+  "PostFigure.CurrencySwing.rateBefore": "سعر اليورو بالدولار قبل التغيّر",
+  "PostFigure.CurrencySwing.rateAfter": "سعر اليورو بالدولار بعد التغيّر",
+  "PostFigure.CurrencySwing.totalBefore": "المجموع قبل التغيّر",
+  "PostFigure.CurrencySwing.totalAfter": "المجموع بعد التغيّر",
+  "PostFigure.CurrencySwing.change": "الفرق",
+  "PostFigure.CurrencySwing.up":
+    "ارتفع مجموع أموالك بمقدار {amount}. لم تكسب شيئًا ولم تنفق شيئًا: سعر الصرف وحده تغيّر.",
+  "PostFigure.CurrencySwing.down":
+    "انخفض مجموع أموالك بمقدار {amount}. لم تنفق شيئًا: سعر الصرف وحده تغيّر.",
+  "PostFigure.CurrencySwing.sameRate": "بقي مجموع أموالك كما هو، لأن سعر الصرف لم يتغيّر.",
+  "PostFigure.CurrencySwing.noEuros": "بقي مجموع أموالك كما هو، لأنك لا تملك أي يورو.",
+  "PostFigure.CurrencySwing.underCent": "بقي مجموع أموالك كما هو، لأن التغيّر أقل من سنت واحد.",
+  "PostFigure.CurrencySwing.invalid": "أدخل رصيدًا لا يقل عن 0 وسعر صرف أكبر من 0.",
+  "PostFigure.CurrencySwing.rate": "سعر اليورو بالدولار",
+  "PostFigure.CurrencySwing.converted": "اليورو محوّلًا إلى دولار",
+  "PostFigure.CurrencySwing.total": "المجموع",
+  "PostFigure.CurrencySwing.changeFrom": "الفرق عن {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "المجاميع بالدولار، مقرّبة إلى أقرب سنت. لا يغادر هذه الصفحة شيء مما تكتبه.",
+  "PostFigure.CurrencySwing.fallback":
+    "مع {dollars} و{euros}، حين ينتقل سعر اليورو من {rateBefore} إلى {rateAfter} يتغيّر مجموع أموالك من {before} إلى {after}.",
   "PostFigure.HostingCost.title": "Seed على خادم واحد مقابل حزمة مُدارة",
   "PostFigure.HostingCost.lead":
     "اختر خادمًا من Hetzner وعدد المطوّرين الذين يحتاجون إلى مقعد في Vercel.",
@@ -567,7 +655,7 @@ export default {
   "FeaturePageTransfers.statementAnswer":
     "نعم. عند استيراد كشف حساب، يُقترح السطر الذي يوجد مبلغه المعاكس في حساب آخر لك بالعملة نفسها خلال 3 أيام كتحويل بين الحسابين، ويمكنك إبقاؤه أو حفظ السطر كمعاملة.",
   "FeaturePageTransfers.alt":
-    "شاشة التحويل في Pursekin: إرسال 500.00 EUR من Salary account واستلام 18250.00 THB في Bangkok account، بسعرك الخاص 1 EUR = 36.5 THB.",
+    "شاشة التحويل في Pursekin: إرسال 500.00 EUR واستلام 18250.00 THB، بسعرك الخاص 1 EUR = 36.5 THB.",
   "FeaturePageTransfers.caption": "بيانات تجريبية. يحتفظ التحويل بالمبلغين، كلٌّ بعملة حسابه.",
   "FeaturePageBudgets.name": "الميزانيات",
   "FeaturePageBudgets.title": "حدّد ميزانية شهرية لكل فئة",
@@ -744,9 +832,9 @@ export default {
     "إن كنت تضع ميزانيتك بعملة واحدة وتعتمد على المزامنة التلقائية مع البنك، فابقَ على <ynab>YNAB</ynab>. وإن أردت ميزانية مجانية أخرى تستضيفها بنفسك، فاطّلع على <actual>Actual Budget</actual>. وإن أردت تطبيقًا مفتوح المصدر يشبه Pursekin في شكله، فأقرب خيار هو <sure>Sure</sure>: بترخيص AGPL-3.0 أيضًا، ويُستضاف ذاتيًا عبر Docker.",
   "AlternativeYnab.moving":
     "يمكنك أن تنقل سجلك المالي من YNAB معك. في YNAB، صدِّر ميزانيتك ملفَّ zip، أو سجلَّ معاملات حساب ملفَّ CSV. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف: تنتقل معه حساباتك وفئاتك وتحويلاتك. لا يذكر ملف التصدير من YNAB العملة، لذا يسألك الاستيراد عنها؛ وإذا تركتها فارغة، تُستخدم العملة الرئيسية لأسرتك. <import>المزيد عن استيراد سجلك المالي</import>.",
-  "AlternativeYnab.currenciesQuestion": "هل يدعم YNAB عدة عملات؟",
+  "AlternativeYnab.currenciesQuestion": "هل يمكنني رؤية مجموع واحد لكل عملاتي، بخلاف YNAB؟",
   "AlternativeYnab.currenciesAnswer":
-    "ليس في خطة ميزانية واحدة. تقول صفحة أسعار YNAB إنه لا يمكنك استخدام عدة عملات معًا في خطة إنفاق واحدة، ويوصي مركز مساعدته بميزانية منفصلة لكل عملة. أما Pursekin فيحتفظ بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف.",
+    "نعم. يحتفظ Pursekin بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف. أما YNAB فلكل خطة ميزانية فيه عملة واحدة.",
   "AlternativeYnab.householdQuestion": "هل يمكن لأسرتي مشاركة Pursekin كما في YNAB Together؟",
   "AlternativeYnab.householdAnswer":
     "نعم. يسجّل كل فرد في أسرة Pursekin الدخول بحساب المستخدم الخاص به ودوره، ويرى الجميع الحسابات نفسها. كذلك لا يتطلب YNAB Together مشاركة كلمة مرور.",
@@ -971,7 +1059,8 @@ export default {
   "AlternativeMaybe.rowForkNote":
     "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، الذي أُرشف مستودعه. أما Pursekin فتطبيق مستقل.",
   "AlternativeMaybe.rowMaintained": "يُطوَّر بنشاط",
-  "AlternativeMaybe.rowMaintainedNote": "صدر آخر إصدار من Sure، وهو v2026.11.30، في 1 ديسمبر 2026.",
+  "AlternativeMaybe.rowMaintainedNote":
+    "صدر آخر إصدار مستقر من Sure، وهو v2026.12.9، في 10 ديسمبر 2026.",
   "AlternativeMaybe.rowOpenSource": "مفتوح المصدر ومجاني للاستضافة الذاتية",
   "AlternativeMaybe.rowOpenSourceNote":
     "تعادل: كلاهما بترخيص AGPL-3.0. يعمل Sure عبر Docker، وPursekin عبر Docker Compose.",
@@ -996,7 +1085,7 @@ export default {
     "لا يستطيع Pursekin بعد استيراد ملف مُصدَّر من Maybe Finance أو Sure، لذا لا يمكنك اليوم نقل سجلك المالي من Maybe إلى التطبيق. إذا كان هذا السجل مهمًا لك، فالانتقال إلى Sure أضمن في الوقت الحالي.",
   "AlternativeMaybe.maintainedQuestion": "هل ما زال Maybe Finance قيد التطوير؟",
   "AlternativeMaybe.maintainedAnswer":
-    "لا. يذكر ملف README الخاص بـ Maybe Finance أن مستودعه لم يعد يُطوَّر بنشاط، وقد صدر إصداره الأخير، v0.6.0، في يوليو 2025. ويواصل Sure، وهو نسخة مجتمعية مشتقة منه، تطوير الشيفرة: صدر آخر إصدار منه، v2026.11.30، في 1 ديسمبر 2026.",
+    "لا. يذكر ملف README الخاص بـ Maybe Finance أن مستودعه لم يعد يُطوَّر بنشاط، وقد صدر إصداره الأخير، v0.6.0، في يوليو 2025. ويواصل Sure، وهو نسخة مجتمعية مشتقة منه، تطوير الشيفرة: صدر آخر إصدار مستقر منه، v2026.12.9، في 10 ديسمبر 2026.",
   "AlternativeMaybe.sureQuestion": "ما هو Sure، وبماذا يختلف عن Pursekin؟",
   "AlternativeMaybe.sureAnswer":
     "Sure هو النسخة المجتمعية المشتقة من Maybe Finance، بترخيص AGPL-3.0 نفسه. يتصل بالبنوك عبر مزوّدين مثل Plaid وSimpleFIN، ويتابع حسابات الاستثمار، وفيه مساعد ذكاء اصطناعي. يقرأ Pursekin ملفات كشوف الحساب من بنكك بدل الاتصال بالبنوك، وليس فيه مساعد ذكاء اصطناعي، وتعرض حسابات الاستثمار فيه الحيازات وقيمتها اليوم، دون أرباح. وكلاهما يحتفظ بحسابات بعدة عملات، ويسجّل فيهما كل فرد في الأسرة الدخول بحساب المستخدم الخاص به.",
@@ -1145,46 +1234,7 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "كم تكلفة كل منها؟",
   "AlternativeFireflyActualSure.costAnswer":
     "الأربعة مجانية للاستضافة الذاتية. يصدر Firefly III وSure وPursekin بترخيص AGPL-3.0، وActual Budget بترخيص MIT. وتبلغ تكلفة سحابة Pursekin ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
-  "ErrorPage.status": "اطّلع على ما يعمل اليوم",
-  "HomeHero.notify": "أعلمني",
-  "HomeHero.selfHost": "استضف Pursekin بنفسك",
-  "HomeProof.languages": "لغات في التطبيق وعلى هذا الموقع",
-  "HomeStatus.selfHost": "التشغيل على خادمك الخاص باستخدام Docker Compose",
-  "HomeStatus.accounts": "حسابات بأي عملة",
-  "HomeStatus.transactions": "الدخل والمصروفات، مع حفظ المبلغ الأصلي",
-  "HomeStatus.transfers": "تحويلات بين حساباتك، وبين العملات أيضًا، مع حفظ المبلغين",
-  "HomeStatus.month": "أموال هذا الشهر ورصيد كل حساب في لمحة، مع إجمالي الأسرة بعملة واحدة",
-  "HomeStatus.later":
-    "تطبيقات Google Play وApp Store تأتي لاحقًا: <plan>اطّلع على الخطة كاملة</plan>.",
-  "HomeWho.keeperTitle": "من يدير المال",
-  "HomeWho.keeperText":
-    "الراتب بعملة، والإيجار بأخرى، والمدخرات بثالثة: مجموع واحد بعملتك الرئيسية، مع تاريخ أسعار الصرف المستخدمة.",
-  "HomeWho.partnerTitle": "شريك الحياة",
-  "HomeWho.partnerText": "يشارك أموال الأسرة بتسجيل دخوله الخاص، ويسجّل ما ينفقه في ثوانٍ.",
-  "HomeWho.selfHostTitle": "من يستضيف بنفسه",
-  "HomeWho.selfHostText": "يشغّل Pursekin على خادمه الخاص، ويقرأ الشيفرة، ويُبقي البيانات في بيته.",
-  "HomeWays.title": "استضفه بنفسك، أو استخدم السحابة",
-  "HomeWays.selfHostTitle": "استضافة ذاتية",
-  "HomeWays.selfHostText":
-    "مجاني بموجب رخصة AGPL‑3.0. يعمل على خادمك باستخدام Docker Compose، وتبقى بياناتك هناك.",
-  "HomeWays.selfHostLink": "اقرأ دليل الاستضافة الذاتية",
-  "HomeWays.cloudTitle": "السحابة",
-  "HomeWays.cloudText":
-    "الشيفرة نفسها، دون عناء إدارة خادم، بخطة مدفوعة مع ضمان استرداد المال خلال 30 يومًا.",
-  "HomeWays.price": "{monthly} شهريًا أو {yearly} سنويًا.",
-  "HomeFaq.useQuestion": "هل يمكنني استخدام Pursekin اليوم؟",
-  "HomeFaq.currencyQuestion": "ما العملات التي يدعمها Pursekin؟",
-  "HomeFaq.currencyAnswer":
-    "أي مزيج من العملات، إضافةً إلى البيتكوين والإيثريوم في حساب عملات مشفّرة. تحفظ كل معاملة مبلغها الأصلي بجانب المبلغ المحوَّل، وتظهر المجاميع بالعملة الرئيسية للأسرة. تصل العملات المشفّرة بتحويل من حساب آخر يحفظ المبلغين: ما دُفع وما وصل، وتُحسب في المجاميع بسعر اليوم من CoinGecko مع تاريخه.",
-  "HomeFaq.ratesQuestion": "من أين تأتي أسعار الصرف؟",
-  "HomeFaq.ratesAnswer":
-    "من البنك المركزي الأوروبي، ومن مصادر رسمية أخرى للعملات التي لا ينشرها، ونجلبها يوميًا عبر Frankfurter، وهي خدمة عامة مجانية. يُظهر كل مجموع محوَّل تاريخ الأسعار التي استخدمها. والعملة التي لا سعر لها تُذكر باسمها وتُستبعد من المجموع، ولا تُحسب أبدًا على أنها 1.",
   "HomeFaq.bankQuestion": "هل يتصل Pursekin بمصرفي؟",
-  "HomeFaq.bankAnswer":
-    "لا، لكنه يستورد الملف الذي يصدّره مصرفك: CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940.",
-  "HomeFaq.stopsQuestion": "ماذا يحدث إذا توقف تطوير Pursekin؟",
-  "HomeFaq.stopsAnswer":
-    "الشيفرة متاحة على GitHub بموجب AGPL‑3.0، فيستطيع أي أحد مواصلة تشغيلها، ويمكنك تصدير بياناتك في أي وقت.",
   "SiteFooter.aboutHint": "(يفتح antonshubin.com)",
   "FeatureAccounts.code": "اقرأ شيفرة الحسابات",
   "FeatureAccounts.fact1": "يحسب الخادم كل رصيد عند قراءته ولا يخزّنه أبدًا، فلا يمكن أن ينحرف",
@@ -1201,8 +1251,6 @@ export default {
   "Features.title": "ميزات Pursekin: الحسابات والأُسر والمزامنة",
   "FeaturesHero.lead":
     "Pursekin يعمل الآن، في السحابة وبالاستضافة الذاتية. ما يعمل اليوم: حسابات بأي عملة، وفئاتها، والمعاملات (ويمكن تقسيمها على عدة فئات)، والتحويلات بين الحسابات، والميزانيات الشهرية، وأهداف الادخار، والوسوم، ومراكز الاستثمار، واستيراد كشوف الحساب البنكية، وبوت تيليغرام، وتحتها الأساس: رموز API الشخصية، وتسجيل الدخول، والمشاركة بأدوار، والتحديثات الفورية، وتطبيق يعمل دون اتصال، والتصدير، وتسع لغات، وخادمك الخاص. كل قسم يقودك إلى شيفرته.",
-  "HomeFaq.useAnswer":
-    "نعم، في السحابة أو على خادمك الخاص. الحسابات بأي عملة، والدخل والمصروفات، والتحويلات، والفئات، والميزانيات، والأهداف، واستيراد الكشوف، والمعاملات المتكررة تعمل اليوم، وتتزامن فورًا لكل أفراد الأسرة. السحابة خطة مدفوعة مع ضمان استرداد المال خلال 30 يومًا، والاستضافة الذاتية مجانية.",
   "Catalog.title": "الكتالوج",
   "Catalog.intro": "كل ما نبيعه، مع الأسعار والمقاسات والألوان.",
   "Catalog.categories": "الفئات",
@@ -1229,15 +1277,6 @@ export default {
   "FeatureCategories.code": "اقرأ شيفرة الفئات",
   "FeatureTierSettled.lead":
     "هذه الأجزاء تعمل وتُختبر في CI. الحسابات بأي عملة وفئاتها والمعاملات والتحويلات بين الحسابات والميزانيات الشهرية موجودة الآن.",
-  "HomeStatus.categories": "فئات بمستوى واحد من الفئات الفرعية",
-  "HomeStatus.budgets": "حد شهري لكل فئة",
-  "HomeStatus.goals": "أهداف ادخار بمبلغ مستهدف وما تم ادخاره وتاريخ",
-  "HomeStatus.import": "استيراد كشوف الحساب البنكية من ملفات CSV وOFX وQFX وQIF وCAMT.053 وMT940",
-  "HomeStatus.splits": "معاملة واحدة مقسّمة على عدة فئات",
-  "HomeStatus.tags": "وسوم على المعاملات للعثور عليها عبر الفئات",
-  "HomeStatus.telegram": "بوت تيليغرام لإضافة معاملة أو الاطلاع على رصيدك",
-  "HomeStatus.apiTokens": "رموز API شخصية لسكربتاتك الخاصة",
-  "HomeStatus.positions": "حسابات استثمار بمراكزها وأسعارها وقيمها",
   "FeatureBudgets.nav": "الميزانيات",
   "FeatureBudgets.title": "حد شهري لكل فئة",
   "FeatureBudgets.lead":
@@ -1261,7 +1300,6 @@ export default {
     "في جميع الخطط ومنها المجانية؛ تظهر القائمة بلا شبكة، أما التغييرات فتحتاج إلى اتصال",
   "FeatureGoals.notYetBalance": "مبلغ مدّخر يتبع رصيد حساب",
   "FeatureGoals.code": "اقرأ شيفرة الأهداف",
-  "HomeStatus.recurring": "معاملات متكررة للإيجار والراتب والاشتراكات",
   "FeatureRecurring.nav": "المعاملات المتكررة",
   "FeatureRecurring.title": "الإيجار والراتب والاشتراكات تُسجَّل وحدها",
   "FeatureRecurring.lead":

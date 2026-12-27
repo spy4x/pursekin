@@ -231,6 +231,15 @@ async function realtime(
   frames: string,
 ): Promise<Take> {
   const setup = await addTravel(seeded.margaret, seeded, { amount: 2_400, currency: `EUR` })
+  // The seeded Groceries budget is over its limit: red, it would take the eye from Travel, and it
+  // would stand still in the poster.
+  await operation(seeded.ada.page, seeded.ada.id, `budget.set`, {
+    groupId: seeded.household.householdId,
+    categoryId: seeded.household.groceriesId,
+    month: new Date().toISOString().slice(0, 7),
+    amount: 40_000,
+    expectedVersion: 1,
+  })
   const half = LOOP_SIZE.width / 2
   const left = await openWindow(browser, contexts, seeded.margaret, half, frames, {
     x: 300,

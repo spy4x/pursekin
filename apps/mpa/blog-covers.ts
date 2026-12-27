@@ -10,7 +10,7 @@ import type { PublicBlogPostSummary } from "@domain/blog"
  * @module
  */
 
-/** Where the website serves the covers of Seed's own posts. */
+/** Where the website serves the covers of the posts kept as files. */
 export const COVERS_PATH = `/blog/covers`
 
 /** The size of a cover file, in pixels: 16:9. */
@@ -59,13 +59,13 @@ export function coverImage(
   return post.coverUrl === null ? null : { src: post.coverUrl, ...COVER_SIZE }
 }
 
-/** Where the website serves the link-preview cards of Seed's own posts. */
+/** Where the website serves the link-preview cards of the posts kept as files. */
 export const OG_CARDS_PATH = `/blog/og`
 
 /**
  * The link-preview card of `post`, `<slug>.jpg` (made by `deno task og:blog`), or `null` for a
- * post that has none. Every Seed post has one, which `og-cards.test.ts` checks; a product's post,
- * written in the admin, shares its own cover or the site's image instead.
+ * post that has none. Every post kept as a file has one, which `og-cards.test.ts` checks; a post
+ * written in the admin shares its own cover or the site's image instead.
  */
 export function ogCard(
   post: Pick<PublicBlogPostSummary, `coverFile` | `slug`>,
