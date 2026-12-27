@@ -146,7 +146,7 @@ export default {
   "HomeCost.title": "价格",
   "HomeCost.lead": "云端和你自己的服务器运行的是同一套代码。",
   "HomeCost.payment":
-    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。",
   "HomeCost.guide": "阅读自托管指南",
   "HomeCost.compare": "与 {name} 对比",
   "HomeTrust.title": "把账本交给它之前",
@@ -175,7 +175,7 @@ export default {
     "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。每个家庭都需要自己的付费套餐。",
   "HomeFaq.trialQuestion": "有免费试用吗？",
   "HomeFaq.trialAnswer":
-    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。",
   "HomeFaq.phoneQuestion": "有手机应用吗？",
   "HomeFaq.phoneAnswer":
     "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
@@ -193,23 +193,45 @@ export default {
   "Pricing.crumb": "价格",
   "PricingHero.eyebrow": "价格",
   "PricingFaq.title": "关于价格",
+  "PricingFaq.onceQuestion": "该订阅还是一次性付款？",
+  "PricingFaq.onceAnswer": {
+    "other":
+      "想先用一段时间试试，就选订阅：一个月 {monthly}。打算长期使用，就一次性付款：{once} 比按每年 {yearly} 付 {count} 年还便宜。",
+  },
+  "PricingFaq.lifetimeQuestion": "“终身”是什么意思？",
+  "PricingFaq.lifetimeAnswer":
+    "你只付一次钱，一个最多 {members} 人的家庭就能一直使用 Household 套餐，直到 Pursekin 云端停止运行。它不是指你的一生，也不是固定的年数。如果有一天云端关闭，你会至少提前 90 天收到邮件通知，并可以导出数据，再导入到免费的自托管版本。",
+  "PricingFaq.switchQuestion": "我已经订阅了，可以改为一次性付款吗？",
+  "PricingFaq.switchAnswer":
+    "可以。由家庭的所有者在“账单”页一次性付款。之后订阅会在当前周期结束时自动终止，不再扣款。之前为订阅付的钱不会从价格中扣除。",
   "Pricing.title": "Pursekin 价格：云端每月 {monthly}，自托管免费",
+  "Pricing.titleOnce": "Pursekin 价格：每月 {monthly}，或一次性买断",
   "Pricing.description":
     "Pursekin 云端每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人使用，{days} 天内不满意可全额退款。自托管免费，采用 AGPL‑3.0 许可。",
+  "Pricing.descriptionOnce":
+    "Pursekin 云端每月 {monthly} 或每年 {yearly}，最多 {members} 人使用；也可以一次付清，买下终身套餐。{days} 天内可全额退款。自托管免费。",
   "PricingHero.title": "每月 {monthly}，全家一起用",
   "PricingHero.lead":
     "或每年 {yearly}，最多 {members} 人，邀请另一半也不多花一分钱。自托管免费，采用 AGPL‑3.0 许可。",
+  "PricingHero.leadOnce":
+    "或每年 {yearly}，或一次性付 {once}，最多 {members} 人使用。自托管免费，采用 AGPL‑3.0 许可。",
   "PricingHousehold.description": "云端服务，由我们来运维",
   "PricingHousehold.price": "每月 {monthly}",
   "PricingHousehold.yearly": { "other": "或每年 {yearly}，相当于免费送 {count} 个月" },
+  "PricingHousehold.once": "或一次性付 {once}",
+  "PricingHousehold.onceNote": "无需续费，Pursekin 云端运行多久就能用多久。",
+  "PricingHousehold.onceEnds": "{date}（UTC）当天及之前为 {once}，之后为 {later}。",
   "PricingHousehold.members": "最多 {members} 人，每人都有自己的账号",
   "PricingHousehold.partner": "邀请另一半不额外收费",
   "PricingHousehold.devices": "所有设备实时同步，离线也能查看",
   "PricingHousehold.export": "随时把家庭数据导出为文件",
   "PricingHousehold.noServer": "不用自己维护服务器",
   "PricingHousehold.action": "注册账号",
+  "PricingHousehold.payOnce": "或一次性付款",
   "PricingHousehold.payment":
     "先创建账户，再选择按月或按年，通过 Stripe 旗下的 Link 付款。{days} 天内不满意可全额退款。",
+  "PricingHousehold.paymentOnce":
+    "先创建账户，再到家庭的“账单”页选择按月、按年或一次性付款，通过 Stripe 旗下的 Link 支付。{days} 天内不满意可全额退款。",
   "PricingHousehold.currency": "价格以美元计，含税。结账时可能会提供以你的本地货币付款的选项。",
   "PricingSelfHost.name": "自托管",
   "PricingSelfHost.description": "AGPL‑3.0，运行在你自己的服务器上",
@@ -224,6 +246,8 @@ export default {
   "PricingPromise.membersText": "邀请另一半不额外收费。",
   "PricingPromise.refundTitle": "{days} 天无理由退款",
   "PricingPromise.refundText": "首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+  "PricingPromise.refundTextOnce":
+    "订阅首次付款后，或一次性付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "PricingPromise.keepTitle": "停止付费，数据照样保留",
   "PricingPromise.keepText":
     "已有数据仍可查看、编辑、删除和导出。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员或设置预算限额。",
@@ -231,13 +255,15 @@ export default {
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
   "PricingFaq.trialAnswer":
-    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
+    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
   "PricingFaq.partnerQuestion": "邀请另一半要多付钱吗？",
   "PricingFaq.partnerAnswer":
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",
   "PricingFaq.stopQuestion": "停止付费后会怎样？",
   "PricingFaq.stopAnswer":
     "数据都还在。家庭里的每个人仍然可以打开、编辑、删除和导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。",
+  "PricingFaq.stopAnswerOnce":
+    "如果你是订阅用户，停止付费后数据都还在。家庭里的每个人仍然可以打开、编辑、删除和导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。如果你是一次性付款，就不用再付任何费用。",
   "PricingFaq.moveQuestion": "可以从云端迁移到自己的服务器吗？",
   "PricingFaq.moveAnswer":
     "可以。家庭的所有者把数据导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
@@ -245,9 +271,11 @@ export default {
   "PricingFaq.selfAnswer": "没有。代码完全相同，成员人数也不限。服务器和更新由你自己负责。",
   "PricingFaq.cancelQuestion": "可以随时取消吗？",
   "PricingFaq.cancelAnswer": "可以，在家庭的“账单”页取消。套餐会一直有效到已付费周期结束。",
+  "PricingFaq.cancelAnswerOnce":
+    "可以，在家庭的“账单”页取消订阅。套餐会一直有效到已付费周期结束。终身套餐不会续费，所以没有什么需要取消。",
   "PricingFaq.taxQuestion": "用什么货币付款？税费怎么算？",
   "PricingFaq.taxAnswer":
-    "价格以美元计，已包含增值税或销售税。结账时可能会提供按 Link 汇率以你的本地货币付款的选项。",
+    "所有价格都以美元计，已包含增值税或销售税。结账时可能会提供按 Link 汇率以你的本地货币付款的选项。",
   "FeatureTierSettled.eyebrow": "现在可用",
   "FeatureTierSettled.title": "家庭财务的地基",
   "FeatureTierSettled.status":
@@ -633,7 +661,7 @@ export default {
     "是的。Pursekin 会把它们换算成限额的币种。还没有汇率的币种会在页面上列出，而不是悄悄丢掉。",
   "FeaturePageBudgets.warningQuestion": "超出限额时，Pursekin 会发消息提醒我吗？",
   "FeaturePageBudgets.warningAnswer":
-    "不会。Pursekin 不会发送任何有关预算的消息。你可以在“预算”页面看到某个分类超出限额多少。",
+    "不会。超出的那一刻 Pursekin 不会发消息，但你可以开启每日消息，查看本月还剩多少可花，也可以在“预算”页面看到某个分类超出限额多少。",
   "FeaturePageBudgets.envelopesQuestion": "能用信封预算法吗？",
   "FeaturePageBudgets.envelopesAnswer":
     "可以。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。每个月你从待分配中把收入分配到各个分类，信封里剩下的钱会结转到下个月。你可以在信封之间挪用资金，超支的部分会从下个月的待分配中扣除。",
@@ -1366,6 +1394,8 @@ export default {
   "AudienceCouples.yoursDetail": "只属于伴侣自己的群组。",
   "AudienceCouples.blockNote":
     "在 Pursekin 云端，每个家庭都有自己的套餐，每月 {monthly} 或每年 {yearly}。自托管免费。",
+  "AudienceCouples.blockNoteOnce":
+    "在 Pursekin 云端，每个家庭都有自己的套餐，每月 {monthly}、每年 {yearly}，或一次性付 {once}。自托管免费。",
   "AudienceCouples.limit1": "在共用的家庭里隐藏某个账户。",
   "AudienceCouples.limit2": "分摊账单或计算谁欠谁。",
   "AudienceCouples.limit3": "连接你的银行：交易需要你自己添加。",
@@ -1378,6 +1408,8 @@ export default {
   "AudienceCouples.q3": "在 Pursekin 云端，第二个群组要额外付费吗？",
   "AudienceCouples.a3":
     "要。每个群组都有自己的套餐，每月 {monthly} 或每年 {yearly}。邀请伴侣加入群组不额外收费。",
+  "AudienceCouples.a3Once":
+    "要。每个群组都有自己的套餐，每月 {monthly}、每年 {yearly}，或一次性付 {once}。邀请伴侣加入群组不额外收费。",
   "AudienceCouples.q4": "Pursekin 能帮我们分摊账单吗？",
   "AudienceCouples.a4":
     "不能。Pursekin 没有分摊账单的功能。它只是让家庭里的每个人看到相同的账户和交易。",

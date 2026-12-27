@@ -1006,6 +1006,9 @@ export default {
   "Accounts.importHistory": "Импорт из другого приложения…",
   "Accounts.importHistoryEmpty": "Или импортируйте историю из другого приложения",
   "Search.importHistory": "Импорт из другого приложения",
+  "HelpLink.accounts": "Как работают счета",
+  "HelpLink.budgets": "Как работают бюджеты",
+  "HelpLink.importStatement": "Как импортировать выписку",
   "GroupInvitations.viewersOnly":
     "На тарифе этой группы можно приглашать только читателей. Чтобы приглашать редакторов и администраторов, перейдите на платный тариф.",
   "GroupInvitations.copyNow": "Скопируйте ссылку сейчас — больше вы её не увидите.",

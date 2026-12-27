@@ -699,6 +699,9 @@ export default {
   "Accounts.importHistory": "从其他应用导入…",
   "Accounts.importHistoryEmpty": "或者从其他应用导入你的历史记录",
   "Search.importHistory": "从其他应用导入",
+  "HelpLink.accounts": "账户的使用方法",
+  "HelpLink.budgets": "预算的使用方法",
+  "HelpLink.importStatement": "如何导入对账单",
   "GroupInvitations.viewersOnly":
     "在这个群组的套餐下，邀请只能添加查看者。升级到付费套餐后，还可以邀请编辑者和管理员。",
   "GroupInvitations.copyNow": "请立即复制这个链接，之后将无法再次查看。",

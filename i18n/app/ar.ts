@@ -1112,6 +1112,9 @@ export default {
   "Accounts.importHistory": "الاستيراد من تطبيق آخر…",
   "Accounts.importHistoryEmpty": "أو استورد سجلك من تطبيق آخر",
   "Search.importHistory": "الاستيراد من تطبيق آخر",
+  "HelpLink.accounts": "كيف تعمل الحسابات",
+  "HelpLink.budgets": "كيف تعمل الميزانيات",
+  "HelpLink.importStatement": "كيفية استيراد كشف حساب",
   "GroupInvitations.viewersOnly":
     "في خطة هذه المجموعة، لا تضيف الدعوات إلا قرّاء. انتقل إلى خطة مدفوعة لتدعو محررين ومسؤولين أيضًا.",
   "GroupInvitations.copyNow": "انسخ هذا الرابط الآن، فلن تراه مرة أخرى.",

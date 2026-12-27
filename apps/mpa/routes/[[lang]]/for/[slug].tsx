@@ -5,6 +5,7 @@ import type { Language } from "@domain/identity"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
 import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
+import { IconArrowRight } from "@spy4x/preact-icons"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
@@ -47,7 +48,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = audiencePageIn(t, keys)
+    const page = audiencePageIn(t, keys, ctx.state.lifetime)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -205,23 +206,31 @@ function AudienceBody(
               }))}
             />
           </Section>
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <Button
-              href={signUp}
-              size="lg"
-              class="w-full sm:w-auto"
-              data-e2e="audience-sign-up-end"
-              data-umami-event="sign-up"
-              data-umami-event-from={`for-${page.slug}`}
-            >
-              {t.t(`PricingHousehold.action`)}
-            </Button>
-            <DemoButton
-              demo={demo}
-              from={`for-${page.slug}`}
-              e2e="audience-demo-end"
-              variant="outline"
-            />
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <Button
+                href={signUp}
+                size="lg"
+                class="w-full sm:w-auto"
+                data-e2e="audience-sign-up-end"
+                data-umami-event="sign-up"
+                data-umami-event-from={`for-${page.slug}`}
+              >
+                {t.t(`PricingHousehold.action`)}
+              </Button>
+              <DemoButton
+                demo={demo}
+                from={`for-${page.slug}`}
+                e2e="audience-demo-end"
+                variant="outline"
+              />
+            </div>
+            {page.once && (
+              <a href={href(`/pricing`)} class={`${LINK} self-start`} data-e2e="pay-once">
+                {t.t(`PricingHousehold.payOnce`)}{" "}
+                <IconArrowRight class="size-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </article>

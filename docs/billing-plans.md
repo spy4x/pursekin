@@ -17,6 +17,8 @@ Pursekin is paid from sign-up: the free plan allows nothing, so a new owner is s
 a household whose subscription ended can read, edit and export what it has but add nothing.
 Household refunds the first payment within 30 days (`refundDays`).
 
+Household is also sold for one payment, as [the lifetime plan](billing.md#the-lifetime-plan).
+
 A plan with a `yearlyAmount` is sold a year at a time too
 ([yearly price](billing.md#sell-a-yearly-price)).
 

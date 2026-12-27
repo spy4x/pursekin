@@ -39,6 +39,7 @@ import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate } from "../shell/progressive
 import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 import { PlanRefusalNotice } from "../billing/plan-refusal.tsx"
+import { ApiDocsLink } from "../tokens/api-tokens.tsx"
 import type { PlanRefusal } from "@domain/billing"
 
 export type { AccountRow }
@@ -79,6 +80,8 @@ export interface AccountsScreenProps {
   actions?: AccountActions
   /** The device has no network: "Update value…" is disabled, since a value is saved online only. */
   offline?: boolean
+  /** The help page on the product's website; without one, an empty list shows no link to it. */
+  helpHref?: string | null
   navigate?: Navigate
 }
 
@@ -209,6 +212,13 @@ function Live(props: Listed): JSX.Element {
             >
               {t.t(`Accounts.importHistoryEmpty`)}
             </Link>
+            {props.helpHref && (
+              <p class="text-sm">
+                <ApiDocsLink href={props.helpHref} dataE2E="accounts-help">
+                  {t.t(`HelpLink.accounts`)}
+                </ApiDocsLink>
+              </p>
+            )}
           </div>
         )}
       />

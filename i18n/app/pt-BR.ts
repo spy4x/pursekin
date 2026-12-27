@@ -929,6 +929,9 @@ export default {
   "Accounts.importHistory": "Importar de outro app…",
   "Accounts.importHistoryEmpty": "Ou importe seu histórico de outro app",
   "Search.importHistory": "Importar de outro app",
+  "HelpLink.accounts": "Como funcionam as contas",
+  "HelpLink.budgets": "Como funcionam os orçamentos",
+  "HelpLink.importStatement": "Como importar um extrato",
   "GroupInvitations.viewersOnly":
     "No plano deste grupo, os convites só podem adicionar leitores. Mude para um plano pago para convidar editores e administradores também.",
   "GroupInvitations.copyNow": "Copie este link agora. Ele não vai aparecer de novo.",

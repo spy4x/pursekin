@@ -279,12 +279,17 @@ describe("BudgetsScreen in envelope mode", () => {
     expect(count("[data-e2e=envelope-rent] [role=progressbar]")).toBe(0)
   })
 
-  it("tells an editor how the first month starts, and a viewer who can assign", async () => {
+  it("tells an editor how the first month starts, with the help page, and a viewer who can assign", async () => {
     const empty = month({
       rows: [row("food", envelope(0, 2_000, -2_000)), row("rent", envelope(0, 0, 0))],
     })
     await mount({ budgets: empty })
     expect(text("[data-e2e=envelopes-start]")).toContain("Envelopes start in November 2026")
+    expect(count("[data-e2e=budgets-help]")).toBe(0)
+    const helpHref = "https://www.example.com/docs/household-budgets"
+    await mount({ budgets: empty, helpHref })
+    expect(document.querySelector("[data-e2e=envelopes-start] a")!.getAttribute("href"))
+      .toBe(helpHref)
 
     await mount({ budgets: empty, group: { ...home, canWrite: false } })
     expect(text("[data-e2e=envelopes-start]")).toBe(

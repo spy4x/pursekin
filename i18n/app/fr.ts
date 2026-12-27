@@ -955,6 +955,9 @@ export default {
   "Accounts.importHistory": "Importer depuis une autre application…",
   "Accounts.importHistoryEmpty": "Ou importez votre historique depuis une autre application",
   "Search.importHistory": "Importer depuis une autre application",
+  "HelpLink.accounts": "Comment fonctionnent les comptes",
+  "HelpLink.budgets": "Comment fonctionnent les budgets",
+  "HelpLink.importStatement": "Comment importer un relevé",
   "GroupInvitations.viewersOnly":
     "Avec le forfait de ce groupe, les invitations ne peuvent ajouter que des lecteurs. Passez à un forfait payant pour inviter aussi des éditeurs et des administrateurs.",
   "GroupInvitations.copyNow": "Copiez ce lien maintenant. Vous ne pourrez plus le revoir.",

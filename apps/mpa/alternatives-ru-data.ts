@@ -194,6 +194,7 @@ export const RUSSIAN_ALTERNATIVES: readonly Alternative[] = [
         answer: `AlternativeCoinkeeper.costAnswer`,
       },
     ],
+    payOnce: true,
     features: [`multi-currency`, `households`],
     checked: `2026-12-11`,
   },

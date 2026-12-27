@@ -170,7 +170,7 @@ export default {
   "HomeCost.title": "Quanto custa",
   "HomeCost.lead": "A nuvem e o seu próprio servidor rodam o mesmo código.",
   "HomeCost.payment":
-    "Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Não há período de teste, então experimente a demo antes. Se não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
+    "Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Não há período de teste, então experimente a demo antes. Se não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo.",
   "HomeCost.guide": "Leia o guia para hospedar",
   "HomeCost.compare": "Compare com {name}",
   "HomeTrust.title": "Antes de confiar seu dinheiro a ele",
@@ -201,7 +201,7 @@ export default {
     "Não. Todo mundo da família vê todas as contas dela. Para o dinheiro só seu, crie outra família e alterne entre as duas com o mesmo login. Cada família precisa do próprio plano pago.",
   "HomeFaq.trialQuestion": "Tem teste grátis?",
   "HomeFaq.trialAnswer":
-    "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
+    "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo.",
   "HomeFaq.phoneQuestion": "Tem app para celular?",
   "HomeFaq.phoneAnswer":
     "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
@@ -219,12 +219,32 @@ export default {
   "Pricing.crumb": "Preços",
   "PricingHero.eyebrow": "Preços",
   "PricingFaq.title": "Sobre o preço",
+  "PricingFaq.onceQuestion": "Assino ou pago uma única vez?",
+  "PricingFaq.onceAnswer": {
+    "one":
+      "Assine se quiser experimentar o Pursekin por um tempo: um mês custa {monthly}. Pague uma única vez se pretende ficar: {once} é menos que {count} ano a {yearly} por ano.",
+    "many":
+      "Assine se quiser experimentar o Pursekin por um tempo: um mês custa {monthly}. Pague uma única vez se pretende ficar: {once} é menos que {count} de anos a {yearly} por ano.",
+    "other":
+      "Assine se quiser experimentar o Pursekin por um tempo: um mês custa {monthly}. Pague uma única vez se pretende ficar: {once} é menos que {count} anos a {yearly} por ano.",
+  },
+  "PricingFaq.lifetimeQuestion": "O que quer dizer “vitalício”?",
+  "PricingFaq.lifetimeAnswer":
+    "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, você recebe um e-mail pelo menos 90 dias antes e pode exportar seus dados e importar na versão gratuita que você mesmo hospeda.",
+  "PricingFaq.switchQuestion": "Já tenho uma assinatura. Posso trocar pelo pagamento único?",
+  "PricingFaq.switchAnswer":
+    "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é cobrada de novo. O que você já pagou pela assinatura não é descontado do preço.",
   "Pricing.title": "Preços do Pursekin: nuvem por {monthly} ao mês, auto-hospedado grátis",
+  "Pricing.titleOnce": "Preços do Pursekin: {monthly} por mês ou pagamento único",
   "Pricing.description":
     "A nuvem do Pursekin custa {monthly} por mês ou {yearly} por ano por família, até {members} pessoas, com garantia de reembolso de {days} dias. Hospedar você mesmo é grátis (AGPL‑3.0).",
+  "Pricing.descriptionOnce":
+    "Nuvem do Pursekin: {monthly} por mês, {yearly} por ano ou pagamento único vitalício, até {members} pessoas. Reembolso em até {days} dias. Hospedar você mesmo é grátis.",
   "PricingHero.title": "{monthly} por mês para a família toda",
   "PricingHero.lead":
     "Ou {yearly} por ano, para até {members} pessoas, e convidar seu parceiro ou parceira nunca custa mais. Hospedar no seu próprio servidor é grátis com AGPL‑3.0.",
+  "PricingHero.leadOnce":
+    "Ou {yearly} por ano, ou {once} uma única vez, para até {members} pessoas. Hospedar no seu próprio servidor é grátis com AGPL‑3.0.",
   "PricingHousehold.description": "A nuvem, e a gente cuida de tudo",
   "PricingHousehold.price": "{monthly} por mês",
   "PricingHousehold.yearly": {
@@ -232,14 +252,20 @@ export default {
     "many": "ou {yearly} por ano, {count} de meses grátis",
     "other": "ou {yearly} por ano, {count} meses grátis",
   },
+  "PricingHousehold.once": "ou {once} uma única vez",
+  "PricingHousehold.onceNote": "Sem renovação, enquanto a nuvem do Pursekin existir.",
+  "PricingHousehold.onceEnds": "{once} até {date}, inclusive (UTC); depois, {later}.",
   "PricingHousehold.members": "Até {members} pessoas, cada uma com sua conta de usuário",
   "PricingHousehold.partner": "Convidar quem divide a casa com você nunca custa mais",
   "PricingHousehold.devices": "Atualizado em todos os dispositivos, e dá para ler offline",
   "PricingHousehold.export": "Exporte os dados da família para um arquivo quando quiser",
   "PricingHousehold.noServer": "Nenhum servidor para manter",
   "PricingHousehold.action": "Criar conta",
+  "PricingHousehold.payOnce": "Ou pague uma única vez",
   "PricingHousehold.payment":
     "Crie uma conta, escolha mensal ou anual e pague pelo Link, uma empresa da Stripe. Garantia de reembolso de {days} dias.",
+  "PricingHousehold.paymentOnce":
+    "Crie uma conta e escolha pagamento mensal, anual ou único na aba “Cobrança” da sua família. Você paga pelo Link, uma empresa da Stripe. Garantia de reembolso de {days} dias.",
   "PricingHousehold.currency":
     "Preços em dólares americanos, com impostos incluídos. No pagamento, pode aparecer a opção de cobrar na sua moeda.",
   "PricingSelfHost.name": "Auto-hospedado",
@@ -256,6 +282,8 @@ export default {
   "PricingPromise.refundTitle": "Garantia de reembolso de {days} dias",
   "PricingPromise.refundText":
     "Mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
+  "PricingPromise.refundTextOnce":
+    "Mande um e-mail para {email} em até {days} dias depois do primeiro pagamento da assinatura, ou do pagamento único, e devolvemos tudo.",
   "PricingPromise.keepTitle": "Parou de pagar, os dados continuam seus",
   "PricingPromise.keepText":
     "Você pode ler, editar, excluir e exportar o que já tem. Só não dá para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros ou definir limites de orçamento até voltar a pagar.",
@@ -263,13 +291,15 @@ export default {
   "PricingPromise.moveText": "Exporte os dados da família e importe no seu próprio servidor.",
   "PricingFaq.trialQuestion": "Tem teste grátis?",
   "PricingFaq.trialAnswer":
-    "Não. Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Se o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois desse primeiro pagamento e devolvemos tudo. Se preferir não pagar nada, hospede você mesmo de graça.",
+    "Não. Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Se o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo. Se preferir não pagar nada, hospede você mesmo de graça.",
   "PricingFaq.partnerQuestion": "Convidar meu parceiro ou parceira custa mais?",
   "PricingFaq.partnerAnswer":
     "Não. O preço é por família, não por pessoa. Até {members} pessoas dividem um plano, cada uma com sua conta de usuário.",
   "PricingFaq.stopQuestion": "O que acontece se eu parar de pagar?",
   "PricingFaq.stopAnswer":
     "Seus dados ficam. Todo mundo da família continua podendo abrir, editar, excluir e exportar. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano.",
+  "PricingFaq.stopAnswerOnce":
+    "Se você assina e para de pagar, seus dados ficam. Todo mundo da família continua podendo abrir, editar, excluir e exportar. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
   "PricingFaq.moveQuestion": "Posso sair da nuvem e ir para o meu próprio servidor?",
   "PricingFaq.moveAnswer":
     "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova.",
@@ -279,9 +309,11 @@ export default {
   "PricingFaq.cancelQuestion": "Posso cancelar quando quiser?",
   "PricingFaq.cancelAnswer":
     "Sim, na aba “Cobrança” da sua família. O plano continua até o fim do período que você pagou.",
+  "PricingFaq.cancelAnswerOnce":
+    "Sim, dá para cancelar a assinatura na aba “Cobrança” da sua família. O plano continua até o fim do período que você pagou. O plano vitalício nunca renova, então não há o que cancelar.",
   "PricingFaq.taxQuestion": "Em que moeda eu pago, e como ficam os impostos?",
   "PricingFaq.taxAnswer":
-    "O preço é em dólares americanos e já inclui o imposto sobre valor agregado ou sobre vendas. No pagamento, pode aparecer a opção de cobrá-lo na sua moeda, pela taxa de câmbio do Link.",
+    "Todos os preços são em dólares americanos e já incluem o imposto sobre valor agregado ou sobre vendas. No pagamento, pode aparecer a opção de cobrar na sua moeda, pela taxa de câmbio do Link.",
   "FeatureTierSettled.eyebrow": "Funciona hoje",
   "FeatureTierSettled.title": "A base onde vai ficar o dinheiro da sua família",
   "FeatureTierSettled.status":
@@ -711,7 +743,7 @@ export default {
     "Sim. O Pursekin as converte para a moeda do limite. Se uma moeda ainda não tem cotação, a tela mostra qual é, em vez de deixá-la de fora sem avisar.",
   "FeaturePageBudgets.warningQuestion": "O Pursekin me avisa por mensagem quando passo do limite?",
   "FeaturePageBudgets.warningAnswer":
-    "Não. O Pursekin não envia nenhuma mensagem sobre orçamentos. A tela Orçamentos mostra quanto uma categoria passou do limite.",
+    "Não. O Pursekin não avisa na hora em que você passa, mas você pode ativar uma mensagem diária com o que ainda resta para gastar no mês, e a tela Orçamentos mostra quanto uma categoria passou do limite.",
   "FeaturePageBudgets.envelopesQuestion": "Posso fazer orçamento por envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
     "Sim. Nas configurações do grupo, em Orçamentos, um administrador ou o dono troca o método de orçamento para envelopes. Todo mês você atribui a receita às categorias a partir do pronto para atribuir, e o que sobra em um envelope passa para o mês seguinte. Você pode mover dinheiro entre envelopes, e um envelope com gasto a mais sai do pronto para atribuir do mês seguinte.",
@@ -1517,6 +1549,8 @@ export default {
   "AudienceCouples.yoursDetail": "Um grupo só do seu parceiro ou parceira.",
   "AudienceCouples.blockNote":
     "Na nuvem do Pursekin, cada grupo tem o próprio plano, por {monthly} ao mês ou {yearly} ao ano. Hospedar você mesmo é grátis.",
+  "AudienceCouples.blockNoteOnce":
+    "Na nuvem do Pursekin, cada grupo tem o próprio plano, por {monthly} ao mês, {yearly} ao ano ou {once} uma única vez. Hospedar você mesmo é grátis.",
   "AudienceCouples.limit1": "Esconder uma conta dentro de um grupo compartilhado.",
   "AudienceCouples.limit2": "Dividir despesas ou calcular quem deve a quem.",
   "AudienceCouples.limit3":
@@ -1531,6 +1565,8 @@ export default {
   "AudienceCouples.q3": "Um segundo grupo custa mais na nuvem do Pursekin?",
   "AudienceCouples.a3":
     "Sim. Cada grupo tem o próprio plano, por {monthly} ao mês ou {yearly} ao ano. Convidar seu parceiro ou parceira para um grupo não custa nada a mais.",
+  "AudienceCouples.a3Once":
+    "Sim. Cada grupo tem o próprio plano, por {monthly} ao mês, {yearly} ao ano ou {once} uma única vez. Convidar seu parceiro ou parceira para um grupo não custa nada a mais.",
   "AudienceCouples.q4": "O Pursekin divide as despesas entre nós?",
   "AudienceCouples.a4":
     "Não. O Pursekin não divide despesas. Ele mostra as mesmas contas e os mesmos lançamentos a todos em um grupo.",

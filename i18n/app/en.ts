@@ -897,6 +897,9 @@ export default {
   "Accounts.importHistory": "Import from another app…",
   "Accounts.importHistoryEmpty": "Or import your history from another app",
   "Search.importHistory": "Import from another app",
+  "HelpLink.accounts": "How accounts work",
+  "HelpLink.budgets": "How budgets work",
+  "HelpLink.importStatement": "How to import a statement",
   "GroupInvitations.viewersOnly":
     "On this group's plan, invitations can add viewers only. Upgrade to a paid plan to invite editors and admins too.",
   "GroupInvitations.copyNow": "Copy this link now. You won't see it again.",

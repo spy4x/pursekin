@@ -7,6 +7,8 @@
     "e2e": "deno run -A --node-modules-dir npm:playwright@1.57.0 test --config=../../e2e/mpa/playwright.config.ts",
     // Needs the dev stack, cwebp, magick and tar: screenshots/README.md.
     "screenshots": "deno run -A screenshots/capture.ts",
+    // The help pages' pictures. Needs the dev stack and cwebp: screenshots/README.md.
+    "help-shots": "deno run -A screenshots/help.ts",
     // Needs magick: draws the link-preview card of each post in libs/server/blog/seed-posts/.
     "og:blog": "deno run -A screenshots/blog-og.ts",
     // Needs the dev stack, ffmpeg (with libsvtav1 and libx264) and cwebp: screenshots/README.md.
@@ -42,7 +44,7 @@
   // the `site` catalog (`i18n/site`). A page that is English at every address, such as a
   // legal page, opts out with `// deno-lint-ignore-file ui-text/no-literal` and the reason.
   "lint": {
-    "plugins": ["jsr:@spy4x/preact-theme@20.1.1/lint"],
+    "plugins": ["jsr:@spy4x/preact-theme@20.3.0/lint"],
     "rules": {
       "tags": ["recommended"]
     }
