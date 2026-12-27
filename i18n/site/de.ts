@@ -747,7 +747,7 @@ export default {
   "FeaturePageBudgets.warningQuestion":
     "Benachrichtigt mich Pursekin, wenn ich ein Limit überschreite?",
   "FeaturePageBudgets.warningAnswer":
-    "Nicht in dem Moment, in dem du es überschreitest. Du kannst aber eine tägliche Nachricht einschalten, die sagt, was dir diesen Monat noch bleibt. In der Ansicht Budgets siehst du, wie weit eine Kategorie über dem Limit liegt.",
+    "Nein. In dem Moment, in dem du es überschreitest, meldet sich Pursekin nicht. Du kannst aber eine tägliche Nachricht einschalten, die sagt, was dir diesen Monat noch bleibt. In der Ansicht Budgets siehst du, wie weit eine Kategorie über dem Limit liegt.",
   "FeaturePageBudgets.envelopesQuestion": "Kann ich mit der Umschlagmethode budgetieren?",
   "FeaturePageBudgets.envelopesAnswer":
     "Ja. In den Einstellungen der Gruppe stellt ein Admin oder die Inhaberin bzw. der Inhaber die Budgetmethode unter Budgets auf Umschläge um. Jeden Monat weist du das Einkommen aus „Bereit zum Zuweisen“ den Kategorien zu, und was in einem Umschlag übrig bleibt, wird übertragen. Du kannst Geld zwischen Umschlägen verschieben, und ein überzogener Umschlag geht vom Bereit-zum-Zuweisen des nächsten Monats ab.",

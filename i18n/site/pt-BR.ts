@@ -743,7 +743,7 @@ export default {
     "Sim. O Pursekin as converte para a moeda do limite. Se uma moeda ainda não tem cotação, a tela mostra qual é, em vez de deixá-la de fora sem avisar.",
   "FeaturePageBudgets.warningQuestion": "O Pursekin me avisa por mensagem quando passo do limite?",
   "FeaturePageBudgets.warningAnswer":
-    "Não na hora em que você passa. Você pode ativar uma mensagem diária com o que ainda resta para gastar no mês, e a tela Orçamentos mostra quanto uma categoria passou do limite.",
+    "Não. O Pursekin não avisa na hora em que você passa, mas você pode ativar uma mensagem diária com o que ainda resta para gastar no mês, e a tela Orçamentos mostra quanto uma categoria passou do limite.",
   "FeaturePageBudgets.envelopesQuestion": "Posso fazer orçamento por envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
     "Sim. Nas configurações do grupo, em Orçamentos, um administrador ou o dono troca o método de orçamento para envelopes. Todo mês você atribui a receita às categorias a partir do pronto para atribuir, e o que sobra em um envelope passa para o mês seguinte. Você pode mover dinheiro entre envelopes, e um envelope com gasto a mais sai do pronto para atribuir do mês seguinte.",

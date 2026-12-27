@@ -752,7 +752,7 @@ export default {
     "Sí. Pursekin los convierte a la moneda del límite. Una moneda que aún no tiene tipo de cambio se nombra en la pantalla, en lugar de descartarse en silencio.",
   "FeaturePageBudgets.warningQuestion": "¿Pursekin me envía un mensaje cuando supero un límite?",
   "FeaturePageBudgets.warningAnswer":
-    "No en el momento en que lo superas. Puedes activar un mensaje diario con lo que te queda por gastar este mes, y la pantalla Presupuestos muestra cuánto se pasó del límite cada categoría.",
+    "No. Pursekin no te avisa en el momento en que lo superas, pero puedes activar un mensaje diario con lo que te queda por gastar este mes, y la pantalla Presupuestos muestra cuánto se pasó del límite cada categoría.",
   "FeaturePageBudgets.envelopesQuestion": "¿Puedo presupuestar con el método de los sobres?",
   "FeaturePageBudgets.envelopesAnswer":
     "Sí. En los ajustes del grupo, en Presupuestos, un administrador o el propietario cambia el método de presupuesto a sobres. Cada mes asignas los ingresos a las categorías desde Listo para asignar, y lo que queda en un sobre pasa al mes siguiente. Puedes mover dinero entre sobres, y un sobre gastado de más sale de lo listo para asignar del mes siguiente.",

@@ -759,7 +759,7 @@ export default {
     "Oui. Pursekin les convertit dans la devise du plafond. Une devise qui n’a pas encore de taux de change est nommée à l’écran, au lieu d’être écartée en silence.",
   "FeaturePageBudgets.warningQuestion": "Pursekin me prévient-il quand je dépasse un plafond ?",
   "FeaturePageBudgets.warningAnswer":
-    "Pas au moment où vous le dépassez. Vous pouvez activer un message quotidien qui indique ce qu’il vous reste à dépenser ce mois-ci, et l’écran Budgets montre de combien une catégorie a dépassé son plafond.",
+    "Non. Pursekin n’envoie rien au moment où vous le dépassez, mais vous pouvez activer un message quotidien qui indique ce qu’il vous reste à dépenser ce mois-ci, et l’écran Budgets montre de combien une catégorie a dépassé son plafond.",
   "FeaturePageBudgets.envelopesQuestion":
     "Puis-je gérer mon budget avec la méthode des enveloppes ?",
   "FeaturePageBudgets.envelopesAnswer":

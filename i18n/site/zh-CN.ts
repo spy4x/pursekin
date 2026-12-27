@@ -661,7 +661,7 @@ export default {
     "是的。Pursekin 会把它们换算成限额的币种。还没有汇率的币种会在页面上列出，而不是悄悄丢掉。",
   "FeaturePageBudgets.warningQuestion": "超出限额时，Pursekin 会发消息提醒我吗？",
   "FeaturePageBudgets.warningAnswer":
-    "超出的那一刻不会。你可以开启每日消息，查看本月还剩多少可花，也可以在“预算”页面看到某个分类超出限额多少。",
+    "不会。超出的那一刻 Pursekin 不会发消息，但你可以开启每日消息，查看本月还剩多少可花，也可以在“预算”页面看到某个分类超出限额多少。",
   "FeaturePageBudgets.envelopesQuestion": "能用信封预算法吗？",
   "FeaturePageBudgets.envelopesAnswer":
     "可以。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。每个月你从待分配中把收入分配到各个分类，信封里剩下的钱会结转到下个月。你可以在信封之间挪用资金，超支的部分会从下个月的待分配中扣除。",

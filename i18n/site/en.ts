@@ -734,7 +734,7 @@ export default {
     "Yes. Pursekin converts them into the limit's currency. A currency with no exchange rate yet is named on the screen instead of being quietly dropped.",
   "FeaturePageBudgets.warningQuestion": "Will Pursekin message me when I go over a limit?",
   "FeaturePageBudgets.warningAnswer":
-    "Not at the moment you go over. You can switch on a daily message with what is left to spend this month, and the Budgets screen shows how far over the limit a category went.",
+    "No. Pursekin sends nothing at the moment you go over, but you can switch on a daily message with what is left to spend this month, and the Budgets screen shows how far over the limit a category went.",
   "FeaturePageBudgets.envelopesQuestion": "Can I budget with envelopes?",
   "FeaturePageBudgets.envelopesAnswer":
     "Yes. In the group's settings, under Budgets, an admin or the owner switches the budgeting method to envelopes. Each month you assign income to categories from Ready to assign, and what is left in an envelope carries over. You can move money between envelopes, and an overspent envelope comes out of next month's Ready to assign.",
