@@ -462,6 +462,23 @@ describe("BudgetsScreen", () => {
       .toBe("Set a monthly limit on a category to see how much is left.")
   })
 
+  it("links to the help page while no budget is set, and nothing without a website", async () => {
+    const helpHref = "https://www.example.com/docs/household-budgets"
+    const href = () => document.querySelector("[data-e2e=budgets-help]")?.getAttribute("href")
+    const empty = { ...defaults.budgets!, rows: [] }
+    const unset = { ...defaults.budgets!, rows: [row("rent", null)] }
+    for (const budgets of [empty, unset]) {
+      await mount({ budgets, helpHref })
+      expect(href()).toBe(helpHref)
+      await act(() => render(null, root!))
+      await mount({ budgets, helpHref: null })
+      expect(href()).toBeUndefined()
+      await act(() => render(null, root!))
+    }
+    await mount({ helpHref })
+    expect(href()).toBeUndefined()
+  })
+
   it("offers Try again when the month could not be loaded", async () => {
     let retried = 0
     await mount({ budgets: null, error: `Budgets.loadError`, onRetry: () => void retried++ })

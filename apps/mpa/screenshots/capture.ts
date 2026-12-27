@@ -566,6 +566,22 @@ async function expectHealthy(scope: Locator): Promise<void> {
   if (health !== `ok`) throw new Error(`the health badge reads "${health}" instead of "ok"`)
 }
 
+/** Answers the app's two Telegram requests as a running bot would: the development stack has none. */
+export async function answerTelegram(page: Page, now: Date): Promise<void> {
+  await page.route(`**/api/telegram`, (route) =>
+    route.fulfill({
+      json: { enabled: true, botUsername: `pursekin_sample_bot`, linkedAt: null },
+    }))
+  await page.route(`**/api/telegram/code`, (route) =>
+    route.fulfill({
+      json: {
+        code: `SAMPLE-CODE`,
+        expiresAt: new Date(now.valueOf() + 10 * 60_000).toISOString(),
+        url: `https://t.me/pursekin_sample_bot?start=SAMPLE-CODE`,
+      },
+    }))
+}
+
 /** The memo of the entry Grace adds while the live-sync picture's page is open. */
 const LIVE_MEMO = `Farmers market`
 /** That entry's id while it exists: it is made anew for each theme, and deleted after each. */
@@ -784,19 +800,7 @@ const SCREENS: Screen[] = [
     // The dialog alone: the page behind it never shows along an edge.
     clip: (page) => dialogBox(page.locator(`[data-e2e=telegram-code-dialog]`)),
     async open(page, seeded) {
-      // The development stack has no bot: these are the two answers a running one gives.
-      await page.route(`**/api/telegram`, (route) =>
-        route.fulfill({
-          json: { enabled: true, botUsername: `pursekin_sample_bot`, linkedAt: null },
-        }))
-      await page.route(`**/api/telegram/code`, (route) =>
-        route.fulfill({
-          json: {
-            code: `SAMPLE-CODE`,
-            expiresAt: new Date(seeded.now.valueOf() + 10 * 60_000).toISOString(),
-            url: `https://t.me/pursekin_sample_bot?start=SAMPLE-CODE`,
-          },
-        }))
+      await answerTelegram(page, seeded.now)
       await gotoApp(page, "/profile/notifications", page.locator(`[data-e2e=telegram-link]`))
       await page.locator(`[data-e2e=telegram-link]`).click()
       await page.locator(`[data-e2e=telegram-code]`).waitFor()

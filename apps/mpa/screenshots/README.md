@@ -93,6 +93,23 @@ running stack, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
 - It writes `media/video/<name>-loop-light.webm` (AV1) and `.mp4` (H.264), each under 600 KB, and
   the first frame as `static/video/<name>-loop-light-<720|1440>.webp`, the poster.
 
+## Help pictures
+
+`help.ts` (`deno task help-shots`) takes the pictures of the "Using Pursekin" help pages in
+`docs/pursekin/`: `static/shots/help-<page>.webp`, one per page. It needs the running stack with the
+admin panel, and `cwebp`.
+
+- It signs up the same four people as `capture.ts`, seeds the same household and deletes the people
+  again at the end.
+- It reaches each screen through the buttons and field names the page tells a reader to use. Renaming
+  one fails the run: correct the page's steps as well as the script.
+- The steps are followed in a computer's window. The picture is then taken in a window 300 px wide, in
+  the light theme, so a phone shows the app's text at its real size or larger.
+- The script draws a card with a border on a backdrop in the brand's tint around the app, so a
+  reader sees at once that a form in it is a picture. Every picture is 496 px wide.
+- Crop to the part the step talks about: a picture stays about 500 px high or less, and under 60 KB.
+- A screen a page's alt text describes changed → take the pictures again and read the alt text.
+
 ## Size budgets
 
 `cwebp` starts at quality 80 and steps down until a file fits 70 KB. The whole `static/shots` folder
