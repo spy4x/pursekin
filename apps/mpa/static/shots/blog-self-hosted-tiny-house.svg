@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+  <linearGradient id="wall" x2=".25" y2="1">
+    <stop stop-color="#e5edf2"/><stop offset="1" stop-color="#c0d2e1"/>
+  </linearGradient>
+  <linearGradient id="desk" x2=".85" y2=".55">
+    <stop stop-color="#edf1f2"/><stop offset="1" stop-color="#d6e2eb"/>
+  </linearGradient>
+  <linearGradient id="ceramic">
+    <stop stop-color="#376fd4"/><stop offset=".07" stop-color="#5088e6"/><stop offset=".25" stop-color="#3977e1"/><stop offset=".56" stop-color="#1853c6"/><stop offset=".85" stop-color="#113e99"/><stop offset="1" stop-color="#1e4fa8"/>
+  </linearGradient>
+  <linearGradient id="glaze" x2="0" y2="1">
+    <stop stop-color="#93bcff" stop-opacity=".24"/><stop offset=".67" stop-color="#1853c6" stop-opacity="0"/><stop offset="1" stop-color="#092c70" stop-opacity=".55"/>
+  </linearGradient>
+  <linearGradient id="handle" x1=".3" x2=".65" y2="1">
+    <stop stop-color="#699cf0"/><stop offset=".2" stop-color="#3774d9"/><stop offset=".7" stop-color="#1853c6"/><stop offset="1" stop-color="#0e3686"/>
+  </linearGradient>
+  <linearGradient id="inside">
+    <stop stop-color="#828796"/><stop offset=".6" stop-color="#cec9bf"/><stop offset="1" stop-color="#f5efdd"/>
+  </linearGradient>
+  <linearGradient id="coffee" x2=".35" y2="1">
+    <stop stop-color="#302b2b"/><stop offset="1" stop-color="#58453c"/>
+  </linearGradient>
+  <linearGradient id="roof" x1=".2" x2=".8" y2="1">
+    <stop stop-color="#558dee"/><stop offset="1" stop-color="#1853c6"/>
+  </linearGradient>
+  <linearGradient id="case" x2=".1" y2="1">
+    <stop stop-color="#d6d0c2"/><stop offset=".55" stop-color="#fffdf3"/><stop offset="1" stop-color="#efeade"/>
+  </linearGradient>
+  <linearGradient id="side" x2="0" y2="1">
+    <stop stop-color="#767988"/><stop offset=".44" stop-color="#b1b4b9"/><stop offset="1" stop-color="#979eab"/>
+  </linearGradient>
+  <radialGradient id="light" cx=".47" cy=".61" r=".75">
+    <stop stop-color="#fffcd7"/><stop offset=".58" stop-color="#ffe8ad"/><stop offset="1" stop-color="#deb47c"/>
+  </radialGradient>
+  <filter id="soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
+  <filter id="touch" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  <clipPath id="lip"><ellipse cx="915" cy="227" rx="151" ry="46"/></clipPath>
+  <clipPath id="room"><rect x="29" y="24" width="152" height="124" rx="5"/></clipPath>
+  <g id="usb">
+    <rect width="45" height="30" rx="4" fill="#d6d9dc"/>
+    <rect width="45" height="28" rx="4" fill="#535969"/>
+    <rect x="3" y="3" width="39" height="22" rx="2" fill="#202637"/>
+    <path d="M4 17h34l4 4H4" fill="#173978"/>
+    <path d="M4 13h34v5H4" fill="#6599ed"/>
+  </g>
+  <g id="screw">
+    <circle cy="1" r="4" fill="#fffdf6"/><circle r="4" fill="#858995"/><path d="M-2 1.5l4-3" stroke="#474d59" stroke-width="1.6"/>
+  </g>
+</defs>
+<path fill="url(#wall)" d="M0 0H1600V900H0Z"/>
+<path fill="url(#desk)" d="M0 307L1600 512V900H0Z"/>
+<path d="M0 307L1600 512" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+<g fill="#425b7a">
+  <ellipse cx="973" cy="582" rx="218" ry="53" opacity=".22" filter="url(#soft)"/>
+  <ellipse cx="921" cy="578" rx="145" ry="44" opacity=".46" filter="url(#touch)"/>
+  <path d="M453 654L633 590 920 642 717 713Z" opacity=".26" filter="url(#soft)"/>
+  <path d="M466 654L661 604 802 650 676 704Z" opacity=".5" filter="url(#touch)"/>
+</g>
+<!-- Thrown ceramic handle -->
+<path d="M1047 328C1117 281 1179 311 1179 378C1179 445 1115 517 1049 514L1042 472C1098 470 1141 412 1136 370C1133 344 1104 337 1053 374Z" fill="#0c3483"/>
+<path d="M1064 326C1134 281 1186 312 1186 374C1186 439 1128 506 1060 514L1056 478C1115 467 1152 419 1152 374C1152 340 1124 326 1066 366Z" fill="url(#handle)"/>
+<path d="M1082 319Q1148 286 1174 335" fill="none" stroke="#a4caff" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+<!-- Cup and foot -->
+<ellipse cx="915" cy="574" rx="129" ry="44" fill="#102f70"/>
+<path d="M752 227L766 543C768 586 832 610 915 610S1062 586 1064 543L1078 227Z" fill="url(#ceramic)"/>
+<path d="M752 227L766 543C768 586 832 610 915 610S1062 586 1064 543L1078 227Z" fill="url(#glaze)"/>
+<path d="M776 274Q781 280 790 283L796 416Q789 414 782 407Z" fill="#d2e8ff" opacity=".18"/>
+<ellipse cx="915" cy="229" rx="163" ry="57" fill="#80aaf0"/>
+<ellipse cx="915" cy="226" rx="163" ry="55" fill="#fffaf0"/>
+<ellipse cx="915" cy="227" rx="151" ry="46" fill="url(#inside)"/>
+<g clip-path="url(#lip)">
+  <ellipse cx="915" cy="252" rx="154" ry="49" fill="#856955"/>
+  <ellipse cx="916" cy="254" rx="151" ry="48" fill="url(#coffee)"/>
+  <path d="M802 231Q856 205 956 213Q854 215 802 231" fill="#c8b8a4"/>
+  <path d="M981 219Q1030 225 1045 243Q1026 229 981 219" fill="#a49282"/>
+  <g fill="#ac9177"><ellipse cx="820" cy="237" rx="6" ry="2.6"/><ellipse cx="834" cy="232" rx="3" ry="1.6"/><ellipse cx="810" cy="241" rx="2.7" ry="1.5"/></g>
+</g>
+<path d="M435 472L564 415L699 293L570 350Z" fill="#1d489a"/>
+<!-- Feet and computer chassis -->
+<path fill="#343a48" d="M477 635l31 7v15l-10 4-21-5ZM642 674l31 6 15-6v17l-15 10-31-8ZM754 639l29-12v21l-29 12Z"/>
+<g transform="matrix(1 -.44 0 1 675 519)">
+  <path d="M0 0H115V163Q115 171 107 171H0Z" fill="url(#side)"/>
+  <path d="M0 136H115V163Q115 171 107 171H0Z" fill="#737c8d"/>
+  <path d="M0 136H115" stroke="#464e61" stroke-width="3"/>
+  <path d="M16 151H64" stroke="#333b4b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M16 151H51" stroke="#1c2230" stroke-width="3"/>
+  <path d="M13 33V53M23 33V53M33 33V53M43 33V53M53 33V53M63 33V53M73 33V53M83 33V53M93 33V53M103 33V53" stroke="#505969" stroke-width="5" stroke-linecap="round"/>
+  <use xlink:href="#usb" x="10" y="65"/><use xlink:href="#usb" x="10" y="98"/>
+  <rect x="62" y="70" width="46" height="57" rx="5" fill="#d8dadd"/>
+  <rect x="62" y="68" width="46" height="57" rx="5" fill="#5e6370"/>
+  <path d="M66 73H104V107H97V113H92V120H78V113H73V107H66Z" fill="#222735"/>
+  <path d="M70 75v10m5-10v10m5-10v10m5-10v10m5-10v10m5-10v10m5-10v10" stroke="#d6bc91" stroke-width="2.6"/>
+  <circle cx="96" cy="152" r="6" fill="#30394c"/><circle cx="96" cy="152" r="3.6" fill="#a6d9ff"/>
+</g>
+<g transform="matrix(1 .23333 0 1 465 470)">
+  <path d="M0-14L105-130 210-14V171H9Q0 171 0 162Z" fill="url(#case)"/>
+  <path d="M0-14L105-130 210-14V32L105-83 0 32Z" fill="#bdb8ae" opacity=".55"/>
+  <path d="M0 136H210V171H9Q0 171 0 162Z" fill="#d7d5cf"/>
+  <path d="M0 136H210" stroke="#93969c" stroke-width="3"/>
+  <use xlink:href="#screw" x="12" y="153"/><use xlink:href="#screw" x="198" y="153"/>
+  <circle cx="105" cy="-41" r="21" fill="#fffdf5"/><circle cx="105" cy="-43" r="20" fill="#596376"/>
+  <path d="M94-51h22M90-43h30M94-35h22" stroke="#b4bbc2" stroke-width="4"/>
+  <rect x="20" y="18" width="170" height="140" rx="9" fill="#999697"/>
+  <rect x="20" y="14" width="170" height="141" rx="9" fill="#414956"/>
+  <g clip-path="url(#room)">
+    <path fill="url(#light)" d="M29 24H181V148H29Z"/>
+    <path d="M29 24H48V148H29Z" fill="#bc905e" opacity=".55"/>
+    <g transform="translate(6 -5)">
+    <path d="M108 37H162V85H108Z" fill="#9d734e" opacity=".32"/>
+    <path d="M104 33H158V81H104Z" fill="#745543"/>
+    <path d="M109 38H153V76H109Z" fill="#b68c5e"/>
+    <path d="M112 41H150V73H112Z" fill="#fff0c9"/>
+    </g>
+    <path d="M54 121H68V153H54ZM149 121H162V153H149Z" fill="#705340"/>
+    <path d="M41 115L65 100H191L167 115Z" fill="#c59061"/>
+    <path d="M41 115H167V125H41Z" fill="#906044"/>
+    <path d="M167 115L191 100V110L167 125Z" fill="#624638"/>
+    <path d="M55 112L73 96L160 99L145 114Z" fill="#795439"/>
+    <!-- Open book -->
+    <path d="M52 107L70 91L155 95L138 112L99 111Z" fill="#18489a" stroke="#18489a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M55 101L97 105L138 103V110L97 109L55 106Z" fill="#dad4c3"/>
+    <path d="M55 101L73 85Q98 81 114 94L97 108Q82 98 55 101Z" fill="#fffdf2"/>
+    <path d="M97 108L114 94Q130 83 155 88L138 104Q115 99 97 108Z" fill="#fffef6"/>
+    <path d="M97 108L114 94Q119 90 127 89Z" fill="#ded9c8"/>
+    <path d="M138 104L155 88V94L138 110Z" fill="#bdbab4"/>
+  </g>
+  <path d="M25 148H185L178 154H18Z" fill="#fff9e7"/>
+  <path d="M18 154H178V160H18Z" fill="#c9c6bc"/>
+  <path d="M178 154L185 148V154L178 160Z" fill="#8c909a"/>
+</g>
+<!-- Standing seam roof -->
+<path d="M435 472L570 350L704 534V549L570 369L435 487Z" fill="#0e347f"/>
+<path d="M570 350L704 534L833 477L699 293Z" fill="url(#roof)"/>
+<path d="M704 534L833 477V492L704 549Z" fill="#113d95"/>
+<path d="M570 350L699 293" stroke="#81adf6" stroke-width="6" stroke-linecap="round"/>
+<path d="M601 337L735 521M634 322L768 506M667 308L801 492" stroke="#17469e" stroke-width="6" opacity=".6"/>
+<path d="M598 337L732 521M631 322L765 506M664 308L798 492" stroke="#78a6f4" stroke-width="4"/>
+<path d="M435 472L570 350L704 534" fill="none" stroke="#3067cb" stroke-width="5" stroke-linejoin="round"/>
+</svg>

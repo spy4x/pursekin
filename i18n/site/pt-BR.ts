@@ -403,6 +403,32 @@ export default {
   "PostFigure.CostCalculator.caption": "Preços dos planos da demo, sem impostos.",
   "PostFigure.CostCalculator.fallback":
     "Membros da equipe: {members}. No plano Pro da demo, pagam {total} por mês, {price} por membro.",
+  "PostFigure.CurrencySwing.title": "O que uma nova cotação faz com o seu total",
+  "PostFigure.CurrencySwing.lead": "Digite seus próprios saldos e duas cotações.",
+  "PostFigure.CurrencySwing.dollars": "Saldo em dólares",
+  "PostFigure.CurrencySwing.euros": "Saldo em euros",
+  "PostFigure.CurrencySwing.rateBefore": "Dólares por um euro, antes",
+  "PostFigure.CurrencySwing.rateAfter": "Dólares por um euro, depois",
+  "PostFigure.CurrencySwing.totalBefore": "Total antes",
+  "PostFigure.CurrencySwing.totalAfter": "Total depois",
+  "PostFigure.CurrencySwing.change": "Diferença",
+  "PostFigure.CurrencySwing.up":
+    "Seu total subiu {amount}. Você não ganhou nem gastou nada: só a cotação mudou.",
+  "PostFigure.CurrencySwing.down":
+    "Seu total caiu {amount}. Você não gastou nada: só a cotação mudou.",
+  "PostFigure.CurrencySwing.sameRate": "Seu total não mudou, porque a cotação é a mesma.",
+  "PostFigure.CurrencySwing.noEuros": "Seu total não mudou, porque você não tem euros.",
+  "PostFigure.CurrencySwing.underCent":
+    "Seu total não mudou, porque a diferença é de menos de um centavo.",
+  "PostFigure.CurrencySwing.invalid": "Digite um saldo de 0 ou mais e uma cotação acima de 0.",
+  "PostFigure.CurrencySwing.rate": "Dólares por um euro",
+  "PostFigure.CurrencySwing.converted": "Euros em dólares",
+  "PostFigure.CurrencySwing.total": "Total",
+  "PostFigure.CurrencySwing.changeFrom": "Diferença para {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Totais em dólares, arredondados para o centavo. Nada do que você digita sai desta página.",
+  "PostFigure.CurrencySwing.fallback":
+    "Com {dollars} e {euros}, quando o euro vai de {rateBefore} para {rateAfter}, seu total vai de {before} para {after}.",
   "PostFigure.HostingCost.title": "Seed em um servidor contra uma stack gerenciada",
   "PostFigure.HostingCost.lead":
     "Escolha um servidor da Hetzner e quantos desenvolvedores precisam de um assento na Vercel.",
@@ -774,9 +800,10 @@ export default {
     "Se você faz seu orçamento em uma só moeda e usa a sincronização automática com o banco, fique no <ynab>YNAB</ynab>. Para outro orçamento grátis e hospedado por você, veja o <actual>Actual Budget</actual>. Se você quer um app de código aberto no formato do Pursekin, o mais próximo é o <sure>Sure</sure>: também AGPL-3.0 e hospedado por você com Docker.",
   "AlternativeYnab.moving":
     "Você pode trazer seu histórico do YNAB. No YNAB, exporte seu orçamento como arquivo zip, ou um registro como arquivo CSV. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. Uma exportação do YNAB não informa a moeda, então a importação pede uma; se ficar vazio, vale a moeda principal da sua casa. <import>Saiba mais sobre como importar seu histórico</import>.",
-  "AlternativeYnab.currenciesQuestion": "O YNAB funciona com várias moedas?",
+  "AlternativeYnab.currenciesQuestion":
+    "Dá para ver um total único de todas as moedas, ao contrário do YNAB?",
   "AlternativeYnab.currenciesAnswer":
-    "Não em um mesmo plano. A página de preços do YNAB diz que não dá para usar várias moedas juntas em um único plano de gastos, e a ajuda dele recomenda um orçamento separado para cada moeda. O Pursekin mantém cada conta na própria moeda e mostra um total único, informando o nome de qualquer moeda sem cotação.",
+    "Sim. O Pursekin mantém cada conta na própria moeda e mostra um total único, informando o nome de qualquer moeda sem cotação. No YNAB, cada plano de gastos tem uma única moeda.",
   "AlternativeYnab.householdQuestion":
     "Dá para compartilhar o Pursekin com a família, como no YNAB Together?",
   "AlternativeYnab.householdAnswer":
@@ -1014,7 +1041,7 @@ export default {
     "O Sure é o fork do Maybe Finance mantido pela comunidade; o repositório do Maybe foi arquivado. O Pursekin é um app independente.",
   "AlternativeMaybe.rowMaintained": "Mantido ativamente",
   "AlternativeMaybe.rowMaintainedNote":
-    "A versão mais recente do Sure, v2026.11.30, saiu em 1º de dezembro de 2026.",
+    "A versão estável mais recente do Sure, v2026.12.9, saiu em 10 de dezembro de 2026.",
   "AlternativeMaybe.rowOpenSource": "Código aberto e grátis para hospedar você mesmo",
   "AlternativeMaybe.rowOpenSourceNote":
     "Empate: os dois são AGPL-3.0. O Sure roda com Docker, o Pursekin com Docker Compose.",
@@ -1040,7 +1067,7 @@ export default {
     "O Pursekin ainda não importa exportações do Maybe Finance nem do Sure, então hoje você não consegue trazer seu histórico do Maybe para o app. Se o seu histórico é importante para você, o Sure é a opção mais segura por enquanto.",
   "AlternativeMaybe.maintainedQuestion": "O Maybe Finance ainda está sendo mantido?",
   "AlternativeMaybe.maintainedAnswer":
-    "Não. O README do Maybe Finance diz que o repositório não é mais mantido ativamente, e a última versão, v0.6.0, saiu em julho de 2025. O Sure, um fork feito pela comunidade, mantém o código vivo: a versão mais recente dele, v2026.11.30, saiu em 1º de dezembro de 2026.",
+    "Não. O README do Maybe Finance diz que o repositório não é mais mantido ativamente, e a última versão, v0.6.0, saiu em julho de 2025. O Sure, um fork feito pela comunidade, mantém o código vivo: a versão estável mais recente dele, v2026.12.9, saiu em 10 de dezembro de 2026.",
   "AlternativeMaybe.sureQuestion": "O que é o Sure e qual a diferença dele para o Pursekin?",
   "AlternativeMaybe.sureAnswer":
     "O Sure é o fork do Maybe Finance mantido pela comunidade, sob a mesma licença AGPL-3.0. Ele se conecta aos bancos por provedores como Plaid e SimpleFIN, acompanha contas de investimento e tem um assistente de IA. O Pursekin lê os arquivos de extrato do seu banco em vez de se conectar a bancos e não tem assistente de IA; as contas de investimento dele listam os ativos e o valor de hoje, sem ganhos. Os dois mantêm contas em várias moedas e dão a cada pessoa da família o próprio login.",

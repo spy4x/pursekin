@@ -403,6 +403,32 @@ export default {
   "PostFigure.CostCalculator.caption": "Prices of the demo's plans, before tax.",
   "PostFigure.CostCalculator.fallback":
     "Team members: {members}. On the demo's Pro plan they pay {total} a month, {price} per member.",
+  "PostFigure.CurrencySwing.title": "What a new exchange rate does to your total",
+  "PostFigure.CurrencySwing.lead": "Type your own balances and two exchange rates.",
+  "PostFigure.CurrencySwing.dollars": "Balance in dollars",
+  "PostFigure.CurrencySwing.euros": "Balance in euros",
+  "PostFigure.CurrencySwing.rateBefore": "Dollars for one euro, before",
+  "PostFigure.CurrencySwing.rateAfter": "Dollars for one euro, after",
+  "PostFigure.CurrencySwing.totalBefore": "Total before",
+  "PostFigure.CurrencySwing.totalAfter": "Total after",
+  "PostFigure.CurrencySwing.change": "Difference",
+  "PostFigure.CurrencySwing.up":
+    "Your total went up by {amount}. You earned nothing and spent nothing: only the rate changed.",
+  "PostFigure.CurrencySwing.down":
+    "Your total went down by {amount}. You spent nothing: only the rate changed.",
+  "PostFigure.CurrencySwing.sameRate": "Your total stayed the same, because the rate did.",
+  "PostFigure.CurrencySwing.noEuros": "Your total stayed the same, because you hold no euros.",
+  "PostFigure.CurrencySwing.underCent":
+    "Your total stayed the same, because the change is less than a cent.",
+  "PostFigure.CurrencySwing.invalid": "Enter a balance of 0 or more and a rate above 0.",
+  "PostFigure.CurrencySwing.rate": "Dollars for one euro",
+  "PostFigure.CurrencySwing.converted": "Euros in dollars",
+  "PostFigure.CurrencySwing.total": "Total",
+  "PostFigure.CurrencySwing.changeFrom": "Change from {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Totals are in dollars, rounded to the cent. Nothing you type leaves this page.",
+  "PostFigure.CurrencySwing.fallback":
+    "With {dollars} and {euros}, a euro going from {rateBefore} to {rateAfter} moves your total from {before} to {after}.",
   "PostFigure.HostingCost.title": "Seed on one server against a managed stack",
   "PostFigure.HostingCost.lead":
     "Pick a Hetzner server and how many developers need a Vercel seat.",
@@ -766,9 +792,9 @@ export default {
     "If you budget in one currency and rely on automatic bank sync, stay on <ynab>YNAB</ynab>. For another free budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeYnab.moving":
     "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
-  "AlternativeYnab.currenciesQuestion": "Does YNAB support multiple currencies?",
+  "AlternativeYnab.currenciesQuestion": "Can I see one total across currencies, unlike in YNAB?",
   "AlternativeYnab.currenciesAnswer":
-    "Not in one plan. YNAB's pricing page says you can't use multiple currencies together in a single spending plan, and its help recommends a separate budget for each currency. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
+    "Yes. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for. YNAB keeps one currency per plan.",
   "AlternativeYnab.householdQuestion": "Can my household share Pursekin like YNAB Together?",
   "AlternativeYnab.householdAnswer":
     "Yes. Everyone in a Pursekin household signs in with their own login and role, and sees the same accounts. YNAB Together also needs no shared password.",
@@ -998,7 +1024,7 @@ export default {
     "Sure is the community fork of Maybe Finance, whose repository is archived. Pursekin is a separate app.",
   "AlternativeMaybe.rowMaintained": "Actively maintained",
   "AlternativeMaybe.rowMaintainedNote":
-    "Sure's latest release, v2026.11.30, came out on 1 December 2026.",
+    "Sure's latest stable release, v2026.12.9, came out on 10 December 2026.",
   "AlternativeMaybe.rowOpenSource": "Open source and free to self-host",
   "AlternativeMaybe.rowOpenSourceNote":
     "A tie: both are AGPL-3.0. Sure runs with Docker, Pursekin with Docker Compose.",
@@ -1023,7 +1049,7 @@ export default {
     "Pursekin cannot import a Maybe Finance or Sure export yet, so your Maybe history cannot move into the app today. If your history matters to you, Sure is the safer move for now.",
   "AlternativeMaybe.maintainedQuestion": "Is Maybe Finance still maintained?",
   "AlternativeMaybe.maintainedAnswer":
-    "No. Maybe Finance's README says its repository is no longer actively maintained, and its final release, v0.6.0, came out in July 2025. Sure, a community fork of it, keeps the code going: its latest release, v2026.11.30, came out on 1 December 2026.",
+    "No. Maybe Finance's README says its repository is no longer actively maintained, and its final release, v0.6.0, came out in July 2025. Sure, a community fork of it, keeps the code going: its latest stable release, v2026.12.9, came out on 10 December 2026.",
   "AlternativeMaybe.sureQuestion": "What is Sure, and how does it differ from Pursekin?",
   "AlternativeMaybe.sureAnswer":
     "Sure is the community fork of Maybe Finance, under the same AGPL-3.0 licence. It connects to banks through providers such as Plaid and SimpleFIN, tracks investment accounts and has an AI assistant. Pursekin reads your bank's statement files instead of connecting to banks and has no AI assistant; its investment accounts list holdings and their value today, without gains. Both keep accounts in several currencies and give each person in the household their own login.",

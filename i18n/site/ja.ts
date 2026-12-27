@@ -392,6 +392,31 @@ export default {
   "PostFigure.CostCalculator.caption": "デモのプランの税抜価格です。",
   "PostFigure.CostCalculator.fallback":
     "チームのメンバー：{members}人。デモのProプランでは月額{total}、1人あたり{price}です。",
+  "PostFigure.CurrencySwing.title": "為替レートが変わると合計はどう動くか",
+  "PostFigure.CurrencySwing.lead": "自分の残高と、2つの為替レートを入力してください。",
+  "PostFigure.CurrencySwing.dollars": "ドルの残高",
+  "PostFigure.CurrencySwing.euros": "ユーロの残高",
+  "PostFigure.CurrencySwing.rateBefore": "1ユーロのドル価格（変更前）",
+  "PostFigure.CurrencySwing.rateAfter": "1ユーロのドル価格（変更後）",
+  "PostFigure.CurrencySwing.totalBefore": "変更前の合計",
+  "PostFigure.CurrencySwing.totalAfter": "変更後の合計",
+  "PostFigure.CurrencySwing.change": "差額",
+  "PostFigure.CurrencySwing.up":
+    "合計が{amount}増えました。収入も支出もありません。変わったのはレートだけです。",
+  "PostFigure.CurrencySwing.down":
+    "合計が{amount}減りました。何も使っていません。変わったのはレートだけです。",
+  "PostFigure.CurrencySwing.sameRate": "レートが同じなので、合計は変わりません。",
+  "PostFigure.CurrencySwing.noEuros": "ユーロを持っていないので、合計は変わりません。",
+  "PostFigure.CurrencySwing.underCent": "差が1セント未満なので、合計は変わりません。",
+  "PostFigure.CurrencySwing.invalid": "残高は0以上、レートは0より大きい数を入力してください。",
+  "PostFigure.CurrencySwing.rate": "1ユーロのドル価格",
+  "PostFigure.CurrencySwing.converted": "ユーロのドル換算",
+  "PostFigure.CurrencySwing.total": "合計",
+  "PostFigure.CurrencySwing.changeFrom": "{rate}との差",
+  "PostFigure.CurrencySwing.caption":
+    "合計はドル建てで、セント単位に四捨五入しています。入力した内容がこのページの外に送られることはありません。",
+  "PostFigure.CurrencySwing.fallback":
+    "{dollars}と{euros}を持っているとき、1ユーロが{rateBefore}から{rateAfter}になると、合計は{before}から{after}に変わります。",
   "PostFigure.HostingCost.title": "1台のサーバーで動く Seed とマネージドスタックの比較",
   "PostFigure.HostingCost.lead":
     "Hetzner のサーバーと、Vercel のシートが必要な開発者の人数を選んでください。",
@@ -752,9 +777,9 @@ export default {
     "1 つの通貨で予算を立てて、銀行との自動同期も使うなら、<ynab>YNAB</ynab> のままがおすすめです。自分でホストできる別の無料の予算アプリなら、<actual>Actual Budget</actual> を検討してください。Pursekin に近い形のオープンソースアプリなら、いちばん近いのは <sure>Sure</sure> です。こちらも AGPL-3.0 で、Docker でセルフホストします。",
   "AlternativeYnab.moving":
     "YNAB の履歴はそのまま持ってこられます。YNAB で予算を zip ファイルとして、または口座の取引一覧を CSV ファイルとしてエクスポートします。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。口座・カテゴリ・振替もいっしょに取り込まれます。YNAB のエクスポートには通貨が書かれていないため、インポート時に通貨を尋ねます。空欄のままなら世帯のメイン通貨になります。<import>履歴のインポートについて詳しく見る</import>。",
-  "AlternativeYnab.currenciesQuestion": "YNAB は複数通貨に対応していますか？",
+  "AlternativeYnab.currenciesQuestion": "YNAB と違って、複数の通貨を 1 つの合計で見られますか？",
   "AlternativeYnab.currenciesAnswer":
-    "1 つの予算計画の中では対応していません。YNAB の料金ページには、1 つの支出計画で複数の通貨を一緒に使うことはできないと書かれており、ヘルプでは通貨ごとに別々の予算を作ることをすすめています。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
+    "はい。Pursekin は口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。YNAB で使える通貨は、1 つの予算計画につき 1 つだけです。",
   "AlternativeYnab.householdQuestion": "YNAB Together のように、Pursekin を世帯で共有できますか？",
   "AlternativeYnab.householdAnswer":
     "はい。Pursekin では、世帯の全員が自分のログインとロールで入り、同じ口座を見られます。YNAB Together も、パスワードを共有せずに使えます。",
@@ -985,7 +1010,7 @@ export default {
     "Sure は Maybe Finance のコミュニティフォークで、Maybe Finance のリポジトリはアーカイブされています。Pursekin はまったく別のアプリです。",
   "AlternativeMaybe.rowMaintained": "今も開発が続いている",
   "AlternativeMaybe.rowMaintainedNote":
-    "Sure の最新リリース v2026.11.30 は 2026 年 12 月 1 日に公開されました。",
+    "Sure の最新の安定版リリース v2026.12.9 は 2026 年 12 月 10 日に公開されました。",
   "AlternativeMaybe.rowOpenSource": "オープンソースで、セルフホストなら無料",
   "AlternativeMaybe.rowOpenSourceNote":
     "互角です。どちらも AGPL-3.0 です。Sure は Docker、Pursekin は Docker Compose で動きます。",
@@ -1010,7 +1035,7 @@ export default {
     "Pursekin はまだ Maybe Finance や Sure からエクスポートしたデータを取り込めないため、現時点では Maybe の履歴をアプリに移せません。履歴が大切な場合は、当面 Sure に移るほうが安心です。",
   "AlternativeMaybe.maintainedQuestion": "Maybe Finance は今も開発が続いていますか？",
   "AlternativeMaybe.maintainedAnswer":
-    "続いていません。Maybe Finance の README には、リポジトリはもう積極的にメンテナンスされていないと書かれていて、最後のリリース v0.6.0 は 2025 年 7 月に公開されました。コードを引き継いでいるのはコミュニティフォークの Sure で、最新リリースの v2026.11.30 は 2026 年 12 月 1 日に公開されています。",
+    "続いていません。Maybe Finance の README には、リポジトリはもう積極的にメンテナンスされていないと書かれていて、最後のリリース v0.6.0 は 2025 年 7 月に公開されました。コードを引き継いでいるのはコミュニティフォークの Sure で、最新の安定版リリース v2026.12.9 は 2026 年 12 月 10 日に公開されています。",
   "AlternativeMaybe.sureQuestion": "Sure とは何ですか？Pursekin とはどう違いますか？",
   "AlternativeMaybe.sureAnswer":
     "Sure は Maybe Finance のコミュニティフォークで、ライセンスも同じ AGPL-3.0 です。Plaid や SimpleFIN などのプロバイダーを通じて銀行と接続し、投資口座を管理でき、AI アシスタントもあります。Pursekin は銀行と接続する代わりに銀行の明細ファイルを読み込み、AI アシスタントもありません。投資口座では保有銘柄と現在の評価額を一覧できますが、損益は表示されません。どちらも複数の通貨の口座を管理でき、世帯の一人ひとりが自分のログインで入れます。",
