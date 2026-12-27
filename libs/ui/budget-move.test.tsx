@@ -311,6 +311,18 @@ describe("Move money on the budgets page", () => {
     expect(text("#move-from option[value=food]")).toBe("Food · €0.00")
     expect(text("[data-e2e=move-below]")).toBe("This takes Food below zero.")
     expect(rowMoveButtons()).toEqual([])
+
+    // Food itself is overspent by 10.00, which Market's 50.00 hides in the family total.
+    await mount({
+      budgets: month({
+        rows: [
+          row("food", envelope(5_000, 1_000, 4_000)),
+          row("market", envelope(5_000, 0, 5_000), "food"),
+          row("rent", envelope(0, 0, 0)),
+        ],
+      }),
+    })
+    expect(rowMoveButtons()).toEqual(["Move money to Food"])
   })
 
   it("says what each field lacks, that a move is final, and why a move failed", async () => {
@@ -381,6 +393,18 @@ describe("Move money on the budgets page", () => {
     expect(text("#move-from option[value=gym]")).toBe("Gym · €30.00")
     expect(text("#move-from option[value=part]")).toBe("— Part · €4.00")
     expect(choices("#move-to")).toEqual(["food", "market", "rent"])
+  })
+
+  it("offers an archived parent by its own money, not its family's", async () => {
+    const offered = async (family: number, child: number) => {
+      const archivedEnvelopes = [held("old", family), held("part", child, "old")]
+      const budgets = month({ archivedEnvelopes })
+      await mount({ categories: archivedCategories, budgets, moveForm: moveForm() })
+      return choices("#move-from optgroup")
+    }
+    expect(await offered(400, 400)).toEqual(["part"])
+    expect(await offered(-100, -600)).toEqual(["old"])
+    expect(text("#move-from option[value=old]")).toBe("Old · €5.00")
   })
 
   it("draws no Archived group while no archived envelope holds money", async () => {

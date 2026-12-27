@@ -578,30 +578,14 @@ describe("budgets store moving money", () => {
   })
 
   it("moves by a parent's own balance, not its family's", async () => {
-    // Food itself holds 0.00; its Market is at -50.00, so Food's family total is -50.00 too.
-    const envelope = (available: number) => ({
-      assigned: 0,
-      movedIn: 0,
-      movedOut: 0,
-      spent: 0,
-      available,
-    })
-    const { store } = harness({
-      month: (_group, at) =>
-        Promise.resolve({
-          ...month(at, [
-            row("food", null, { envelope: envelope(-5_000) }),
-            row("market", null, { parentId: "food", envelope: envelope(-5_000) }),
-          ]),
-          method: BudgetMethod.ENVELOPES,
-          methodVersion: null,
-        }),
-    })
-    await store.open(groupId, "2026-11")
+    const { store, state } = envelopeHarness()
+    // Eating out is 170.00 over, which takes Food's family below zero; Food itself holds 100.00.
+    state.moved.set("eating-out", -22_000)
+    await store.open(groupId, "2026-12")
     store.startMove("food")
     expect(store.moveForm.value).toMatchObject({ toCategoryId: "food", amount: null })
-    store.startMove("market")
-    expect(store.moveForm.value).toMatchObject({ toCategoryId: "market", amount: 5_000 })
+    store.startMove("eating-out")
+    expect(store.moveForm.value).toMatchObject({ toCategoryId: "eating-out", amount: 17_000 })
   })
 
   it("empties To when From becomes the envelope To holds", async () => {
