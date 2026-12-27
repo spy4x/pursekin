@@ -12,7 +12,7 @@ function mounted(notes: NotesSetup): Hono<APIContext> {
   const oauth = createMcpOAuth(
     {
       // The OAuth store wants a pool, and nothing here queries it.
-      sql: Object.assign(() => {}, { begin: () => {} }),
+      sql: Object.assign(() => {}, { reserve: () => {} }),
       webAppUrl: `https://app.example.com`,
       rateLimits: { normal: pass, strictByUser: pass },
       notes,
