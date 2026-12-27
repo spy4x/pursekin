@@ -1,6 +1,7 @@
 import { type ComponentChildren, Fragment, type JSX } from "preact"
-import { useEffect, useState } from "preact/hooks"
+import { useEffect, useMemo, useState } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
+import { Card } from "@spy4x/preact-ui/card"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { FilterBar, type FilterBarMenu } from "@spy4x/preact-ui/filter-bar"
 import { useFormat, When } from "@spy4x/preact-ui/format"
@@ -10,6 +11,7 @@ import { Stack } from "@spy4x/preact-ui/layout"
 import { Link } from "@spy4x/preact-ui/link"
 import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
 import { PageAction, PageHeader } from "@spy4x/preact-ui/page-header"
+import { VirtualList } from "@spy4x/preact-ui/virtual-list"
 import { ConfirmDialog } from "@spy4x/preact-ui/confirm-dialog"
 import { DropdownItem } from "@spy4x/preact-ui/dropdown"
 import { IconExclamationCircle, IconPlus } from "@spy4x/preact-icons"
@@ -172,7 +174,8 @@ function Live(props: TransactionsScreenProps): JSX.Element {
   const t = useAppText()
   const { filters } = props
   const canWrite = props.group!.canWrite
-  const shown = filterTransactions(props.rows, filters)
+  // A new array each render would lay the list out again on every keystroke elsewhere.
+  const shown = useMemo(() => filterTransactions(props.rows, filters), [props.rows, filters])
   const filtered = hasFilters(filters) || filters.q.trim() !== ""
   const discard = useDiscard(props)
   return (
@@ -445,63 +448,105 @@ function TransactionsFilterBar(
   )
 }
 
-/** The entries under a heading per day: "Today", "Yesterday", then the date. */
+/** Approximate heights until the list measures each heading and row. */
+const ESTIMATES = { heading: 40, row: 76 }
+
+type DayItem =
+  | { kind: "heading"; key: string; date: string; first: boolean }
+  | { kind: "row"; key: string; row: ListRow; heading: string; first: boolean; last: boolean }
+
+/** Window individual entries, even when a whole import falls on one day. */
 function Days(
   props: TransactionsScreenProps & { rows: ListRow[]; discard?: DiscardControl },
 ): JSX.Element {
   const t = useAppText()
   const { locale } = useFormat()
   const accountId = props.filters.accountId
+  const items = useMemo(() => {
+    const items: DayItem[] = []
+    for (const { date, rows } of byDay(props.rows)) {
+      const heading = `transactions-day-${date}-${rows[0].id}`
+      items.push({ kind: "heading", key: heading, date, first: items.length === 0 })
+      rows.forEach((row, index) => {
+        items.push({
+          kind: "row",
+          key: row.id,
+          row,
+          heading,
+          first: index === 0,
+          last: index === rows.length - 1,
+        })
+      })
+    }
+    return items
+  }, [props.rows])
   return (
-    <>
-      {byDay(props.rows).map((day) => {
-        const heading = `transactions-day-${day.date}`
+    <VirtualList
+      items={items}
+      estimates={ESTIMATES}
+      renderItem={(item) => {
+        if (item.kind === "heading") {
+          return (
+            <section class={item.first ? "pb-2" : "pt-4 pb-2"}>
+              <h2
+                id={item.key}
+                class="px-1 text-xs font-semibold uppercase tracking-wide text-muted"
+              >
+                {relativeDayLabel(item.date, props.today, locale)}
+              </h2>
+            </section>
+          )
+        }
+        const { row, heading, first, last } = item
+        // Join the card edges at row boundaries, leaving one divider between neighbours.
         return (
-          <section key={day.date} aria-labelledby={heading} class="flex flex-col gap-2">
-            <h2 id={heading} class="px-1 text-xs font-semibold uppercase tracking-wide text-muted">
-              {relativeDayLabel(day.date, props.today, locale)}
-            </h2>
-            <ListCard dataE2E="transaction-list">
-              {day.rows.map((row) =>
-                isTransfer(row)
-                  ? (
-                    <TransferListRow
-                      key={row.id}
-                      row={row}
-                      today={props.today}
-                      accountId={accountId}
-                      navigate={props.navigate}
-                      describedBy={row.gone ? `transfer-problem-${row.id}` : undefined}
-                    >
-                      {row.gone && (
-                        <Refused
-                          id={row.id}
-                          problem={`transfer-problem-${row.id}`}
-                          message={t.t(`TransferSync.accountGone`)}
-                          pickHref={TRANSFER_PATHS.transfer(row.id)}
-                          pickLabel={t.t(`Transactions.pickAccount`)}
-                          navigate={props.navigate}
-                          discard={props.discard}
-                        />
-                      )}
-                    </TransferListRow>
-                  )
-                  : (
-                    <Row
-                      key={row.id}
-                      row={row}
-                      today={props.today}
-                      tags={props.tags ?? []}
-                      navigate={props.navigate}
-                      discard={props.discard}
-                    />
-                  )
-              )}
-            </ListCard>
-          </section>
+          <Card
+            class={`${first ? "" : "rounded-t-none"} ${last ? "" : "rounded-b-none border-b-0"}`}
+            style={{ clipPath: `inset(${first ? -16 : 0}px -16px ${last ? -16 : 0}px)` }}
+          >
+            <ul
+              aria-labelledby={heading}
+              data-e2e="transaction-list"
+              class={`${first ? "*:rounded-t-[var(--radius-primary,0.5rem)]" : ""} ${
+                last ? "*:rounded-b-[var(--radius-primary,0.5rem)]" : ""
+              }`}
+            >
+              {isTransfer(row)
+                ? (
+                  <TransferListRow
+                    row={row}
+                    today={props.today}
+                    accountId={accountId}
+                    navigate={props.navigate}
+                    describedBy={row.gone ? `transfer-problem-${row.id}` : undefined}
+                  >
+                    {row.gone && (
+                      <Refused
+                        id={row.id}
+                        problem={`transfer-problem-${row.id}`}
+                        message={t.t(`TransferSync.accountGone`)}
+                        pickHref={TRANSFER_PATHS.transfer(row.id)}
+                        pickLabel={t.t(`Transactions.pickAccount`)}
+                        navigate={props.navigate}
+                        discard={props.discard}
+                      />
+                    )}
+                  </TransferListRow>
+                )
+                : (
+                  <Row
+                    row={row}
+                    today={props.today}
+                    tags={props.tags ?? []}
+                    navigate={props.navigate}
+                    discard={props.discard}
+                  />
+                )}
+            </ul>
+          </Card>
         )
-      })}
-    </>
+      }}
+    />
   )
 }
 
