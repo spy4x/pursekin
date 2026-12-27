@@ -297,9 +297,9 @@ export default define.page(function Privacy({ state }) {
           newsletter. It receives your email address and the message, never your finances.
         </li>
         <li>
-          <strong>Exchange-rate sources</strong>: Frankfurter, which publishes the European Central
-          Bank's rates, and a rate provider for the currencies the bank does not cover. They receive
-          currency codes and dates, never amounts.
+          <strong>Exchange-rate sources</strong>: Frankfurter, which publishes the rates of the
+          European Central Bank and other official sources, and a rate provider for the currencies
+          those lack. They receive currency codes and dates, never amounts.
         </li>
         {state.analytics && (
           <li>

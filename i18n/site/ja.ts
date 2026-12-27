@@ -433,7 +433,7 @@ export default {
     "はい。口座はそれぞれの通貨のままで、Pursekin が日ごとの為替レートで世帯のメイン通貨に換算して合計します。別の通貨で支払った取引は、換算後の金額の隣に元の金額も残ります。",
   "FeaturePageMultiCurrency.summary": "口座はそれぞれの通貨で、合計はすべてメイン通貨で。",
   "FeaturePageMultiCurrency.how1":
-    "世帯でメイン通貨をひとつ選びます。Pursekin は毎日、欧州中央銀行の為替レートを取得します。口座と違う通貨で取引を追加すると、その取引の日付のレートで換算し、両方の金額を保存します。両方の金額を自分で入力すれば、そのレートがそのまま残ります。",
+    "世帯でメイン通貨をひとつ選びます。Pursekin は毎日、為替レートを取得します。欧州中央銀行のレートと、同行が公表していない通貨については他の公的機関のレートです。口座と違う通貨で取引を追加すると、その取引の日付のレートで換算し、両方の金額を保存します。両方の金額を自分で入力すれば、そのレートがそのまま残ります。",
   "FeaturePageMultiCurrency.how2":
     "概要画面には、収入、支出、世帯の合計をメイン通貨で表示します。レートのない通貨があるときは、0 として数えずに合計から外し、そのことを表示します。",
   "FeaturePageMultiCurrency.historyQuestion":
@@ -449,7 +449,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "Pursekin はすべての通貨の為替レートを毎日取得できますか？",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "いいえ。欧州中央銀行の無料の日次レートが対応するのは約30通貨です。ベトナムドンなどほかの通貨には、サーバーの運営者が有効にする有料のレート提供元が必要です。それがない場合、その金額は合計から外し、そのことを表示します。",
+    "いいえ。無料の日次レートがあるのは150通貨以上です。欧州中央銀行が公表する通貨は同行のレート、ベトナムドンなどそれ以外の通貨は複数の公的機関のレートを合成した値を使います。レートのない通貨は合計から外し、そのことを表示します。",
   "FeaturePageMultiCurrency.alt":
     "Pursekin の口座画面。ユーロの合計の下に、サンプルの口座が4つ並んでいます。Bangkok account THB 104,750.00、London account £1,840.00、Salary account €5,965.80、Dollar savings US$12,500.00。",
   "FeaturePageMultiCurrency.caption":
@@ -1176,7 +1176,7 @@ export default {
     "Google PlayおよびApp Storeのアプリは今後提供予定です：<plan>計画を見る</plan>。",
   "HomeWho.keeperTitle": "家計を管理する人",
   "HomeWho.keeperText":
-    "給料はある通貨、家賃は別の通貨、貯金はさらに別の通貨。欧州中央銀行のレートでひとつの合計にまとめ、レートの日付も添えます。",
+    "給料はある通貨、家賃は別の通貨、貯金はさらに別の通貨。メイン通貨でひとつの合計にまとめ、使ったレートの日付も添えます。",
   "HomeWho.partnerTitle": "パートナー",
   "HomeWho.partnerText": "自分のログインで世帯のお金を共有し、使った分を数秒で記録します。",
   "HomeWho.selfHostTitle": "セルフホストする人",
@@ -1196,7 +1196,7 @@ export default {
     "どんな通貨の組み合わせにも対応し、暗号資産口座でビットコインとイーサリアムも持てます。各取引は換算後の金額の隣に元の金額を残し、合計は世帯のメイン通貨で表示します。暗号資産は別の口座からの振替で入り、支払った額と受け取った額の両方を記録します。合計では CoinGecko の今日の価格で評価し、その日付も表示します。",
   "HomeFaq.ratesQuestion": "為替レートはどこから取得していますか？",
   "HomeFaq.ratesAnswer":
-    "欧州中央銀行のレートを、無料の公開サービス Frankfurter を通じて営業日ごとに取得します。換算した合計には、使ったレートの日付を表示します。レートのない通貨は名前を示したうえで合計から外し、1 として数えることはありません。",
+    "欧州中央銀行と、同行が公表していない通貨については他の公的機関のレートを、無料の公開サービス Frankfurter を通じて毎日取得します。換算した合計には、使ったレートの日付を表示します。レートのない通貨は名前を示したうえで合計から外し、1 として数えることはありません。",
   "HomeFaq.bankQuestion": "Pursekin は銀行と連携しますか？",
   "HomeFaq.bankAnswer":
     "いいえ。ただし、銀行が書き出すCSV、OFX、QFX、QIF、CAMT.053、MT940のファイルを取り込めます。",
@@ -1309,7 +1309,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "世帯のメイン通貨を選ぶと、すべての合計がお金の動いた日のレートでその通貨に換算されます。別の通貨の取引は、換算後の金額の隣に元の金額も残します。",
   "FeatureMultiCurrency.fact1":
-    "欧州中央銀行の日次参照レートを Frankfurter 経由で取得（APIキー不要）",
+    "欧州中央銀行やその他の公的機関の日次参照レートを Frankfurter 経由で取得（APIキー不要）",
   "FeatureMultiCurrency.fact2": "換算した金額はその日付のレートで一度だけ保存し、書き換えません",
   "FeatureMultiCurrency.fact3": "レートのない通貨は名前を示して合計から外し、0 として数えません",
   "FeatureMultiCurrency.code": "お金のドメインのコードを読む",
@@ -1389,7 +1389,7 @@ export default {
     "換算後の合計には公表されている日次レートを使うため、銀行で実際に請求された額とは少し異なる場合があります。",
   "AudienceExpats.blockTitle": "自動で換算できる通貨",
   "AudienceExpats.blockBody":
-    "欧州中央銀行の日次レートが対応している通貨は次のとおりです：{codes}。",
+    "欧州中央銀行の日次レートが対応している通貨は次のとおりです：{codes}。その他の通貨には複数の公的機関のレートを合成した値を使うため、150通貨以上に日次レートがあります。",
   "AudienceExpats.limit1": "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceExpats.limit3": "金融や税金に関するアドバイス。",
   "AudienceExpats.q1": "銀行で実際に適用されたレートを記録できますか？",
@@ -1399,7 +1399,8 @@ export default {
   "AudienceExpats.a2":
     "いいえ。別の通貨の取引には両方の金額が残り、あとのレートで書き換わることはありません。",
   "AudienceExpats.q3": "Pursekin はすべての通貨を換算できますか？",
-  "AudienceExpats.a3": "いいえ。欧州中央銀行の日次レートが対応しているのは約30通貨です。",
+  "AudienceExpats.a3":
+    "いいえ。無料の日次レートがあるのは150通貨以上です。レートのない通貨の金額は合計から外し、Pursekin がそのことを表示します。",
   "AudienceExpats.q4": "銀行明細を Pursekin に取り込めますか？",
   "AudienceExpats.a4":
     "はい。銀行が書き出すCSV、OFX、QFX、QIF、CAMT.053、MT940のファイルを取り込めます。保存する前に、すべての行を確認できます。",
