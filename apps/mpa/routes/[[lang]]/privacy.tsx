@@ -50,7 +50,7 @@ const SUMMARY = [
     `#protection`,
   ],
   [
-    `You can download or delete your data at any time; a deleted household can be restored for 30 days and is gone from the backups about seven months after you delete it.`,
+    `You can download or delete your data at any time; a deleted household can be restored for 30 days, and older backups keep it for some time after that.`,
     `#retention`,
   ],
 ] as const
@@ -434,8 +434,8 @@ export default define.page(function Privacy({ state }) {
           those 7 days brings it back.
         </li>
         <li>
-          Backups are kept for six months, so data you deleted is gone from them about seven months
-          after the delete: 30 days to restore, then six months of backups.
+          Data you deleted stays in older backups for some time after that. I cannot give you an
+          exact number of days yet.
         </li>
         <li>
           A household's activity log is kept for a year, and outlives a deleted household.
@@ -560,6 +560,7 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>27 December 2026: payments are sold through Link, Stripe's merchant of record.</li>
         <li>27 December 2026: feedback, blog comments and the apps you approve.</li>
+        <li>28 December 2026: how long backups keep deleted data has no exact number yet.</li>
         <li>
           28 December 2026: the server and its backups are in Vietnam, not in Singapore as this page
           said before; Cloudflare's bot check; what a bill reminder by email holds; and the

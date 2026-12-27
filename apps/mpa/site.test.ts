@@ -1232,17 +1232,17 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
-  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about seven months after the delete", async () => {
+  it("says on the privacy page that a deleted household stays restorable for 30 days and in older backups for longer", async () => {
     const { html } = await page("/privacy")
     const summary = html.slice(html.indexOf(`data-e2e="tldr-box"`), html.indexOf(`</section>`))
 
     expect(html).not.toContain(`leaves the live database at once`)
     expect(html).toContain(`stays restorable for 30 days and is then removed for good`)
     expect(html).toContain(`deleted for good 7 days later`)
-    expect(html).toContain(`gone from them about seven months after the delete`)
+    expect(html).toContain(`stays in older backups for some time after that`)
     expect(html).toContain(`activity log is kept for a year, and outlives a deleted household`)
     expect(summary).toContain(
-      `can be restored for 30 days and is gone from the backups about seven months`,
+      `can be restored for 30 days, and older backups keep it for some time after that`,
     )
   })
 
