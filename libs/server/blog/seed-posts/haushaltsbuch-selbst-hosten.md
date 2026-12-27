@@ -148,7 +148,8 @@ habe `127.0.0.1:` vor den Port gesetzt, damit zuerst nur der Server selbst Actua
 Passwort fest.
 
 ```sh
-docker run --pull=always --restart=unless-stopped -d -p 127.0.0.1:5006:5006 \
+docker run --pull=always --restart=unless-stopped -d \
+  -p 127.0.0.1:5006:5006 \
   -v YOUR/PATH/TO/DATA:/data --name my_actual_budget \
   actualbudget/actual-server:latest
 ```
