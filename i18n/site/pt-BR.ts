@@ -593,7 +593,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "Não. Mais de 150 moedas têm cotação diária gratuita: a do Banco Central Europeu para as que ele publica e uma combinação de fontes oficiais para as demais, como o dong vietnamita. Uma moeda sem cotação fica fora dos totais, e eles avisam.",
   "FeaturePageMultiCurrency.alt":
-    "Tela de contas do Pursekin com um total em euros acima de quatro contas de exemplo: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 e Dollar savings US$12,500.00.",
+    "Tela de contas do Pursekin com um total em euros acima de quatro contas de exemplo: Thai bank THB 104,750.00, London account £1,840.00, Salary account €5,965.80 e Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "Dados de exemplo. Cada conta mantém a própria moeda, e o total aparece em euros.",
   "FeaturePageHouseholds.name": "Famílias",

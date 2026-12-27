@@ -599,7 +599,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "No. Más de 150 monedas tienen un tipo diario gratuito: el del Banco Central Europeo para las que publica, y una combinación de fuentes oficiales para las demás, como el dong vietnamita. Una moneda sin tipo queda fuera de los totales, y estos lo indican.",
   "FeaturePageMultiCurrency.alt":
-    "Pantalla de cuentas de Pursekin con un total en euros sobre cuatro cuentas de ejemplo: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 y Dollar savings US$12,500.00.",
+    "Pantalla de cuentas de Pursekin con un total en euros sobre cuatro cuentas de ejemplo: Thai bank THB 104,750.00, London account £1,840.00, Salary account €5,965.80 y Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "Datos de ejemplo. Cada cuenta conserva su propia moneda y el total aparece en euros.",
   "FeaturePageHouseholds.name": "Hogares",

@@ -586,7 +586,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "Нет. Бесплатный ежедневный курс есть более чем у 150 валют: курс Европейского центрального банка для тех, что он публикует, и сводный курс официальных источников для остальных, например вьетнамского донга. Валюту без курса итоги не учитывают и прямо об этом говорят.",
   "FeaturePageMultiCurrency.alt":
-    "Экран счетов Pursekin с общим итогом в евро над четырьмя счетами из демо-данных: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 и Dollar savings US$12,500.00.",
+    "Экран счетов Pursekin с общим итогом в евро над четырьмя счетами из демо-данных: Thai bank THB 104,750.00, London account £1,840.00, Salary account €5,965.80 и Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "Демо-данные. У каждого счёта своя валюта, а итог показан в евро.",
   "FeaturePageHouseholds.name": "Семейный бюджет",

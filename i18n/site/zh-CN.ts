@@ -524,7 +524,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "不是。有免费每日汇率的货币超过 150 种：欧洲央行公布的货币用欧洲央行汇率，其余货币（比如越南盾）用多个官方来源的综合汇率。没有汇率的货币不计入合计，合计处会注明。",
   "FeaturePageMultiCurrency.alt":
-    "Pursekin 的账户页面，以欧元显示的总额下方是四个示例账户：Bangkok account THB 104,750.00、London account £1,840.00、Salary account €5,965.80 和 Dollar savings US$12,500.00。",
+    "Pursekin 的账户页面，以欧元显示的总额下方是四个示例账户：Thai bank THB 104,750.00、London account £1,840.00、Salary account €5,965.80 和 Dollar savings US$12,500.00。",
   "FeaturePageMultiCurrency.caption": "示例数据。每个账户保留自己的币种，总额以欧元显示。",
   "FeaturePageHouseholds.name": "家庭",
   "FeaturePageHouseholds.title": "情侣共享预算：一起记账，每人独立账号",

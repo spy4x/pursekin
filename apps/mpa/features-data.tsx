@@ -156,7 +156,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `for-families`,
-      height: 880,
+      height: 1000,
       alt: `FeaturePageHouseholds.alt`,
       caption: `FeaturePageHouseholds.caption`,
     },

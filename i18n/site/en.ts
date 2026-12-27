@@ -589,7 +589,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "No. More than 150 currencies have a free daily rate: the European Central Bank's for those it publishes, and a blend of official sources for the rest, such as the Vietnamese dong. A currency with no rate is left out of totals, and they say so.",
   "FeaturePageMultiCurrency.alt":
-    "Pursekin's accounts screen with one total in euros above four sample accounts: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 and Dollar savings US$12,500.00.",
+    "Pursekin's accounts screen with one total in euros above four sample accounts: Thai bank THB 104,750.00, London account £1,840.00, Salary account €5,965.80 and Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "Sample data. Each account keeps its own currency, and the total is in euros.",
   "FeaturePageHouseholds.name": "Households",

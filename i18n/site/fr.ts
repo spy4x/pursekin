@@ -601,7 +601,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "Non. Plus de 150 devises ont un taux quotidien gratuit : celui de la Banque centrale européenne pour celles qu’elle publie, et une combinaison de sources officielles pour les autres, comme le dong vietnamien. Une devise sans taux est laissée hors des totaux, qui le signalent.",
   "FeaturePageMultiCurrency.alt":
-    "L’écran des comptes de Pursekin avec un total en euros au-dessus de quatre comptes d’exemple : Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 et Dollar savings US$12,500.00.",
+    "L’écran des comptes de Pursekin avec un total en euros au-dessus de quatre comptes d’exemple : Thai bank THB 104,750.00, London account £1,840.00, Salary account €5,965.80 et Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "Données d’exemple. Chaque compte garde sa devise, et le total s’affiche en euros.",
   "FeaturePageHouseholds.name": "Foyers",

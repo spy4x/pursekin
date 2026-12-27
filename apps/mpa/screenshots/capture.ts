@@ -20,6 +20,17 @@ import { gotoApp } from "../../../e2e/fixtures/app.ts"
 import { stripeSignature, subscriptionEvent } from "../../../e2e/fixtures/billing.ts"
 import { signUpWithCode } from "../../../e2e/fixtures/sign-up.ts"
 import { ANDROID_APP_MARKER, IOS_APP_MARKER } from "../../spa/src/native-app.ts"
+import postgres from "postgres"
+import {
+  SAMPLE_ACCOUNTS,
+  SAMPLE_BALANCES,
+  SAMPLE_ENTRIES,
+  SAMPLE_LIMITS,
+  SAMPLE_NOW,
+  SAMPLE_RATES,
+  SAMPLE_TOTAL,
+  SAMPLE_TRANSFER,
+} from "./sample.ts"
 
 export const APP = Deno.env.get("SHOTS_APP_URL") ?? "http://app.localhost"
 const ADMIN = Deno.env.get("SHOTS_ADMIN_URL") ?? "http://admin.localhost"
@@ -138,8 +149,10 @@ export interface Seeded {
   transferId: string
   /** The id of each payment the household starts with, by its memo. */
   entryIds: Record<string, string>
-  /** The moment every page's clock is fixed at, a few minutes after the data was made. */
+  /** The day of the sample data, which the pages' clocks are fixed at. */
   now: Date
+  /** The same for a `liveClock` screen: the real time, a few minutes after the data was made. */
+  liveNow: Date
   /** Ada's signed-in session on the app host. */
   appState: StorageState
   /** Linus's signed-in session on the admin host. */
@@ -280,10 +293,10 @@ export type Household =
   & { travelId: string }
 
 /**
- * Builds the household the website shows: four adults, and accounts in the euro, the dollar, the
- * pound and the baht only, the currencies the free daily rates cover. Two payments in another
- * currency state both amounts, so they keep the rate the bank charged. This month's budgets put
- * Groceries over its limit, Rent close to it and Travel well under it.
+ * Builds the household the website shows (`sample.ts`): four adults, and accounts in the euro, the
+ * dollar, the pound and the baht. Two payments in another currency state both amounts, so they keep
+ * the rate the bank charged. The budgets of `now`'s month put Groceries over its limit, Rent close
+ * to it and Travel well under it.
  */
 export async function seedHousehold(ada: Page, adaId: number, now: Date): Promise<Household> {
   const groupId = await createGroup(ada, "Sample household")
@@ -293,63 +306,47 @@ export async function seedHousehold(ada: Page, adaId: number, now: Date): Promis
   await addMember(ada, LINUS, groupId, 1)
   const call = (name: string, data: Record<string, unknown>) =>
     operation(ada, adaId, name, { groupId, ...data })
-  const account = async (name: string, kind: number, currency: string, balance: number) => {
-    const id = uuidV7()
-    await call(`account.create`, { id, name, kind, currency, startingBalance: balance })
-    return id
+  const accountIds: Record<string, string> = {}
+  for (const account of SAMPLE_ACCOUNTS) {
+    accountIds[account.name] = uuidV7()
+    await call(`account.create`, { id: accountIds[account.name], ...account })
   }
   const category = async (name: string, kind: number, icon: string, color: string) => {
     const id = uuidV7()
     await call(`category.create`, { id, name, kind, icon, color, parentId: null })
     return id
   }
-  const salaryId = await account("Salary account", 2, "EUR", 420_000)
-  await account("Dollar savings", 4, "USD", 1_250_000)
-  await account("London account", 2, "GBP", 184_000)
-  const bangkok = await account("Bangkok account", 2, "THB", 8_650_000)
-  const income = await category("Salary", 2, "briefcase", "#16a34a")
-  const home = await category("Rent", 1, "house", "#2563eb")
-  const groceriesId = await category("Groceries", 1, "shopping-cart", "#d97706")
-  const travel = await category("Travel", 1, "plane", "#9333ea")
-  const entries = [
-    { categoryId: income, kind: 2, amount: 380_000, currency: "EUR", memo: "Monthly salary" },
-    { categoryId: home, kind: 1, amount: 110_000, currency: "EUR", memo: "Rent" },
-    { categoryId: groceriesId, kind: 1, amount: 28_640, currency: "EUR", memo: "Weekly groceries" },
-    {
-      categoryId: travel,
-      kind: 1,
-      amount: 185_000,
-      currency: "THB",
-      accountAmount: 4_920,
-      memo: "Hotel in Bangkok",
-    },
-    {
-      categoryId: travel,
-      kind: 1,
-      amount: 8_400,
-      currency: "GBP",
-      accountAmount: 9_860,
-      memo: "Train in London",
-    },
-  ]
+  const categoryIds = {
+    Salary: await category("Salary", 2, "briefcase", "#16a34a"),
+    Rent: await category("Rent", 1, "house", "#2563eb"),
+    Groceries: await category("Groceries", 1, "shopping-cart", "#d97706"),
+    Travel: await category("Travel", 1, "plane", "#9333ea"),
+  }
+  const salaryId = accountIds[`Salary account`]
+  const date = now.toISOString().slice(0, 10)
   const entryIds: Record<string, string> = {}
-  for (const entry of entries) {
+  for (const { category, ...entry } of SAMPLE_ENTRIES) {
     entryIds[entry.memo] = uuidV7()
-    await call(`transaction.create`, { id: entryIds[entry.memo], accountId: salaryId, ...entry })
+    const categoryId = categoryIds[category]
+    const id = entryIds[entry.memo]
+    await call(`transaction.create`, { id, accountId: salaryId, categoryId, date, ...entry })
   }
   const transferId = uuidV7()
   await call(`transfer.create`, {
     id: transferId,
     fromAccountId: salaryId,
-    toAccountId: bangkok,
-    sentAmount: 50_000,
-    receivedAmount: 1_825_000,
-    memo: "Money for Bangkok",
+    toAccountId: accountIds[`Thai bank`],
+    ...SAMPLE_TRANSFER,
     date: new Date(now.valueOf() - 2 * 24 * 3600_000).toISOString().slice(0, 10),
   })
-  const month = now.toISOString().slice(0, 7)
-  for (const [categoryId, amount] of [[groceriesId, 25_000], [home, 120_000], [travel, 40_000]]) {
-    await call(`budget.set`, { categoryId, month, amount, expectedVersion: null })
+  const month = date.slice(0, 7)
+  for (const name of [`Groceries`, `Rent`, `Travel`] as const) {
+    await call(`budget.set`, {
+      categoryId: categoryIds[name],
+      month,
+      amount: SAMPLE_LIMITS[name],
+      expectedVersion: null,
+    })
   }
   const inDays = (days: number) =>
     new Date(now.valueOf() + days * 24 * 3600_000).toISOString().slice(0, 10)
@@ -369,7 +366,8 @@ export async function seedHousehold(ada: Page, adaId: number, now: Date): Promis
       targetDate,
     })
   }
-  return { householdId: groupId, salaryId, groceriesId, travelId: travel, transferId, entryIds }
+  const { Groceries: groceriesId, Travel: travelId } = categoryIds
+  return { householdId: groupId, salaryId, groceriesId, travelId, transferId, entryIds }
 }
 
 /** Signs Linus in to the admin app as an administrator, and returns his page there. */
@@ -390,8 +388,8 @@ export async function signInToAdmin(browser: Browser, contexts: BrowserContext[]
 }
 
 /**
- * Has the worker fetch today's exchange rates now and waits for it: the job otherwise runs at
- * 16:00 UTC, and a fresh stack holds no rate to total the accounts with.
+ * Has the worker fetch today's exchange rates now and waits for it, for the demo video, which shows
+ * the real day. The website's pictures use `storeSampleRates`.
  */
 export async function fetchRates(admin: Page): Promise<void> {
   const url = `${ADMIN}/api/admin/jobs/repeating`
@@ -414,6 +412,32 @@ export async function fetchRates(admin: Page): Promise<void> {
   throw new Error(`the exchange rates job did not finish in 90 seconds`)
 }
 
+/**
+ * Makes `SAMPLE_RATES` the only exchange rates of the stack, so no picture depends on the day it
+ * was taken. It writes to the database `SHOTS_DB_URL` names, which must be a development one.
+ */
+export async function storeSampleRates(): Promise<void> {
+  const url = Deno.env.get(`SHOTS_DB_URL`)
+  if (!url) throw new Error(`SHOTS_DB_URL is not set: screenshots/README.md says what to put in it`)
+  const sql = postgres(url, { onnotice: () => {} })
+  try {
+    const rows = Object.entries(SAMPLE_RATES).map(([quote, rate]) => ({
+      id: uuidV7(),
+      base: `EUR`,
+      quote,
+      rate,
+      rate_date: SAMPLE_NOW.toISOString().slice(0, 10),
+      source: `frankfurter:ECB`,
+    }))
+    await sql.begin(async (tx) => {
+      await tx`DELETE FROM exchange_rates`
+      await tx`INSERT INTO exchange_rates ${tx(rows)}`
+    })
+  } finally {
+    await sql.end()
+  }
+}
+
 /** Builds everything the screens show. Each person has a browser context of their own. */
 export async function seed(
   browser: Browser,
@@ -424,11 +448,11 @@ export async function seed(
   const adaId = ids.get(ADA)!
   // Ada has used the product for a while: her first-steps card is gone.
   await operation(ada, adaId, `onboarding.dismiss`, null)
-  const now = new Date(Date.now() + 3 * 60_000)
+  const now = SAMPLE_NOW
   const household = await seedHousehold(ada, adaId, now)
 
   const admin = await signInToAdmin(browser, contexts)
-  await fetchRates(admin)
+  await storeSampleRates()
   // The System page reports an error while no backup was ever recorded.
   const backup = await admin.request.post(`${APP}/api/test/record-backup`)
   await expectOk(`the recorded backup`, backup)
@@ -436,6 +460,7 @@ export async function seed(
   return {
     ...household,
     now,
+    liveNow: new Date(Date.now() + 3 * 60_000),
     appState: await ada.context().storageState(),
     adminState: await admin.context().storageState(),
     grace: pages.get(GRACE)!,
@@ -475,13 +500,6 @@ export async function openPage(
   const page = await context.newPage()
   await page.clock.setFixedTime(seeded.now)
   return page
-}
-
-/** Scrolls so `target`'s top sits just under the window's top edge: the shell has no header bar. */
-async function scrollToTop(target: Locator): Promise<void> {
-  await target.evaluate((element) => {
-    globalThis.scrollTo({ top: element.getBoundingClientRect().top + globalThis.scrollY - 16 })
-  })
 }
 
 /** Waits until the page is still: no animation, caret, focus ring or hover, every font loaded. */
@@ -534,9 +552,15 @@ interface Screen {
   last(page: Page): Locator
   /** Shows the admin app, signed in as Linus, instead of the app, signed in as Ada. */
   admin?: boolean
+  /** Shows times the running server set, so the browser keeps the real time, not `SAMPLE_NOW`. */
+  liveClock?: boolean
   /** Undoes what `open` wrote, so the next screen reads the household as it was. */
   after?(seeded: Seeded): Promise<void>
 }
+
+/** The browser's clock on a screen. */
+const clockOf = (screen: Screen, seeded: Seeded) =>
+  screen.liveClock ? { now: seeded.liveNow } : seeded
 
 /** Makes `groupId` the group the app opens with. */
 export async function selectGroup(page: Page, groupId: string): Promise<void> {
@@ -599,11 +623,9 @@ const SCREENS: Screen[] = [
     // The accounts screen names the day of the rates only when every currency has one.
     check: (page) =>
       expectTexts(page.locator(`main`), [
+        SAMPLE_TOTAL,
         `At the exchange rates of`,
-        `Bangkok account`,
-        `London account`,
-        `Salary account`,
-        `Dollar savings`,
+        ...Object.keys(SAMPLE_BALANCES),
       ]),
     last: (page) => page.locator(`main`).getByText(`Dollar savings`),
   },
@@ -617,14 +639,8 @@ const SCREENS: Screen[] = [
     },
     check: (page) =>
       expectTexts(page.locator(`main`), [
-        `Bangkok account`,
-        `THB 104,750.00`,
-        `London account`,
-        `£1,840.00`,
-        `Salary account`,
-        `€5,965.80`,
-        `Dollar savings`,
-        `US$12,500.00`,
+        SAMPLE_TOTAL,
+        ...Object.entries(SAMPLE_BALANCES).flat(),
       ]),
     last: (page) => page.locator(`main`).getByText(`Dollar savings`),
   },
@@ -646,14 +662,15 @@ const SCREENS: Screen[] = [
     // Also the households feature page's picture.
     name: "for-families",
     // The four members alone: the invitations below them stay out of the picture.
-    clip: { x: 0, y: 176, width: 390, height: 440 },
+    clip: { x: 0, y: 227, width: 390, height: 500 },
+    // "Last seen" counts from the server's clock.
+    liveClock: true,
     async open(page, seeded) {
       await gotoApp(
         page,
         `/groups/${seeded.householdId}/members`,
         page.locator("[data-e2e=group-member]").nth(3),
       )
-      await scrollToTop(page.locator("[data-e2e=group-section-members]"))
     },
     check: (page) =>
       expectTexts(page.locator(`main`), [
@@ -691,6 +708,7 @@ const SCREENS: Screen[] = [
         id,
         accountId: seeded.salaryId,
         categoryId: seeded.groceriesId,
+        date: seeded.now.toISOString().slice(0, 10),
         kind: 1,
         amount: 1_840,
         currency: `EUR`,
@@ -715,6 +733,7 @@ const SCREENS: Screen[] = [
   {
     name: "feature-self-hosting",
     admin: true,
+    liveClock: true,
     // From the title to the end of the cache card.
     clip: { x: 0, y: 0, width: 390, height: 704 },
     async open(page) {
@@ -861,7 +880,7 @@ async function captureScreens(browser: Browser, contexts: BrowserContext[], seed
     for (const screen of SCREENS) {
       const name = `${screen.name}-${theme}`
       await attempt(name, async () => {
-        const page = await openPage(browser, contexts, seeded, {
+        const page = await openPage(browser, contexts, clockOf(screen, seeded), {
           theme,
           state: screen.admin ? seeded.adminState : seeded.appState,
           baseURL: screen.admin ? ADMIN : APP,
@@ -968,7 +987,7 @@ async function captureStore(
       const screen = SCREENS.find((candidate) => candidate.name === screenName)!
       const name = `${prefix}-${index + 1}-${file}`
       await attempt(name, async () => {
-        const page = await openPage(browser, contexts, seeded, {
+        const page = await openPage(browser, contexts, clockOf(screen, seeded), {
           theme: `light`,
           state: seeded.appState,
           baseURL: APP,
