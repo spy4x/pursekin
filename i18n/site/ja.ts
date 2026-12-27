@@ -129,7 +129,7 @@ export default {
   "HomeHero.lead":
     "{definition}口座はそれぞれの通貨のままで、招待した全員が同じ数字をリアルタイムで見られます。",
   "HomeHero.price":
-    "月額 {monthly}、または年額 {yearly}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
+    "月額 {monthly}、または年額 {yearly}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
   "HomeHero.selfHost": "無料でセルフホストもできます",
   "HomeHero.alt":
     "Pursekin の口座画面。ユーロの合計がひとつあり、その下にタイバーツ、英ポンド、ユーロ、米ドルのサンプル口座が並んでいます。",
