@@ -1,29 +1,32 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
-import type postgres from "postgres"
-import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import { RATE_SOURCES } from "@domain/money"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import type { ExchangeRateSource, RatesResult } from "@spy4x/integrations/exchange-rates"
-import {
-  ecbQuotes,
-  ratesBackfillJob,
-  ratesFetchJob,
-  type RatesJobDeps,
-} from "@server/jobs/exchange-rates.ts"
-import type { JobHandler } from "@server/jobs/jobs.ts"
+import { ecbQuotes } from "@server/jobs/exchange-rates.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { openBackfillRequests, requestBackfillBefore } from "@server/money/rate-backfill.ts"
-import { type RatesSetup, readRatesSetup } from "@server/money/rates-setup.ts"
+import { readRatesSetup } from "@server/money/rates-setup.ts"
 import { team, withSchema } from "./group-team.ts"
-import { countQueries } from "./query-count.ts"
+import {
+  backfillOnce,
+  chooseCurrency,
+  ECB_HOST,
+  env,
+  fakeFetch,
+  fakeSources,
+  fetchOnce,
+  fixture,
+  found,
+  PAID_HOST,
+  PAST_DAYS,
+  rate,
+  rowCount,
+  runAndLookup,
+  SATURDAY_16H,
+  storedRates,
+  storeRates,
+} from "./exchange-rates-setup.ts"
 import saturdayEcb from "../../libs/server/money/fixtures/frankfurter-saturday-ecb.json" with {
-  type: "json",
-}
-import ecbLacksVndAed from "../../libs/server/money/fixtures/frankfurter-ecb-lacks-vnd-aed.json" with {
-  type: "json",
-}
-import paidHistory from "../../libs/server/money/fixtures/exchangerate-api-history-eur-2026-10-31.json" with {
   type: "json",
 }
 
@@ -34,69 +37,6 @@ import paidHistory from "../../libs/server/money/fixtures/exchangerate-api-histo
  * from a fake range source. Needs "DB_HOST",
  * "DB_USER", "DB_PASS" and "DB_NAME" (recipe in docs/handoff.md); it fails when they are missing.
  */
-
-/** A Saturday: Frankfurter answers with Friday 2026-10-30. */
-const SATURDAY_16H = new Date("2026-10-31T16:00:00Z")
-
-const FIXTURES = {
-  "frankfurter-saturday-ecb.json": saturdayEcb,
-  "frankfurter-ecb-lacks-vnd-aed.json": ecbLacksVndAed,
-  "exchangerate-api-history-eur-2026-10-31.json": paidHistory,
-}
-
-/** A recorded reply, as the body the fake fetch sends. Imported, so the test reads no files. */
-function fixture(name: keyof typeof FIXTURES): string {
-  return JSON.stringify(FIXTURES[name])
-}
-
-/** A fetch that answers every call with `body`, and counts the calls to each host. */
-function fakeFetch(bodies: Record<string, string>) {
-  const calls: Record<string, number> = {}
-  const fetch: typeof globalThis.fetch = (input) => {
-    const host = new URL(input instanceof Request ? input.url : String(input)).host
-    calls[host] = (calls[host] ?? 0) + 1
-    const body = bodies[host]
-    if (body === undefined) return Promise.resolve(new Response(`{}`, { status: 404 }))
-    return Promise.resolve(
-      new Response(body, { status: 200, headers: { "content-type": `application/json` } }),
-    )
-  }
-  return { fetch, calls }
-}
-
-const ECB_HOST = `api.frankfurter.dev`
-const PAID_HOST = `v6.exchangerate-api.com`
-
-/** One run of the daily job; it reads no job row, so the event is a stand-in. */
-async function fetchOnce(deps: RatesJobDeps): Promise<void> {
-  await ratesFetchJob(deps)({} as Parameters<JobHandler>[0])
-}
-
-function env(values: Record<string, string>) {
-  return { get: (name: string) => values[name] }
-}
-
-function rate(quote: string, value: string, date: string, source: string = RATE_SOURCES.ecb) {
-  return { base: `EUR`, quote, rate: value, date, source }
-}
-
-async function storeRates(sql: postgres.Sql, rates: ExchangeRate[]): Promise<void> {
-  await new PostgresRateRepository(sql).insert(rates, new Date(), () => {
-    throw new Error(`a test rate was refused`)
-  })
-}
-
-async function rowCount(sql: postgres.Sql): Promise<number> {
-  return (await sql<{ count: number }[]>`SELECT count(*)::int AS count FROM exchange_rates`)[0]
-    .count
-}
-
-async function chooseCurrency(sql: postgres.Sql, groupId: string, code: string, by: number) {
-  await sql`
-    INSERT INTO household_settings (group_id, base_currency, updated_by_user_id, chosen_at)
-    VALUES (${groupId}, ${code}, ${by}, CURRENT_TIMESTAMP)
-  `
-}
 
 Deno.test("rate lookup: a day's rate, else the latest earlier one with its own date", async () => {
   await withSchema(async (sql) => {
@@ -149,11 +89,8 @@ Deno.test("rate lookup: USD to JPY is a cross rate through the euro, from one so
       rate: number
     }[]
     await storeRates(sql, recorded.map((row) => rate(row.quote, String(row.rate), row.date)))
-    // On a newer day USD comes from the fallback and JPY from the ECB: two sources, never mixed.
-    await storeRates(sql, [
-      rate(`USD`, `1.2000`, `2026-10-31`, RATE_SOURCES.fallback),
-      rate(`JPY`, `180.00`, `2026-10-31`),
-    ])
+    // On a newer day only JPY has a rate: two legs of one source still come from one day.
+    await storeRates(sql, [rate(`JPY`, `180.00`, `2026-10-31`)])
 
     const found = await new PostgresRateRepository(sql).lookup(`USD`, `JPY`, `2026-10-31`)
     if (!found.found) throw new Error(`no cross rate`)
@@ -178,16 +115,26 @@ Deno.test("rate lookup: on a day both sources have, the ECB's rate is taken", as
   })
 })
 
-Deno.test("rates sent to clients: the latest ECB rate of each currency, never a fallback rate", async () => {
+Deno.test("rates sent to clients: the latest free rate of each currency, never a fallback rate", async () => {
   await withSchema(async (sql) => {
     await storeRates(sql, [
       rate(`USD`, `1.1100`, `2026-10-29`),
       rate(`USD`, `1.1172`, `2026-10-30`),
       rate(`USD`, `1.2000`, `2026-10-31`, RATE_SOURCES.fallback),
+      rate(`VND`, `28831`, `2026-10-30`, RATE_SOURCES.blend),
       rate(`VND`, `29000`, `2026-10-31`, RATE_SOURCES.fallback),
+      rate(`AED`, `4.0000`, `2026-10-31`, RATE_SOURCES.fallback),
     ])
-    const sent = await new PostgresRateRepository(sql).latestEcbRates([`EUR`, `USD`, `VND`])
-    expect(sent).toEqual([rate(`USD`, `1.1172`, `2026-10-30`)])
+    const sent = await new PostgresRateRepository(sql).latestServedRates([
+      `EUR`,
+      `USD`,
+      `VND`,
+      `AED`,
+    ])
+    expect(sent).toEqual([
+      rate(`USD`, `1.1172`, `2026-10-30`),
+      rate(`VND`, `28831`, `2026-10-30`, RATE_SOURCES.blend),
+    ])
   })
 })
 
@@ -203,44 +150,12 @@ Deno.test("the demo's sample rates: a lookup and the rates sent to clients take 
       found: true,
       rate: rate(`USD`, `1.1000`, `2026-10-30`),
     })
-    expect(await rates.latestEcbRates([`USD`, `GBP`])).toEqual([
+    expect(await rates.latestServedRates([`USD`, `GBP`])).toEqual([
       rate(`GBP`, `0.8338`, `2026-10-30`, RATE_SOURCES.demo),
       rate(`USD`, `1.1000`, `2026-10-30`),
     ])
   })
 })
-
-/** A run of October and November 2026, the window every `lookupRun` test reads. */
-const RUN = { from: `2026-10-01`, to: `2026-11-30` }
-
-/**
- * A run lookup over {@link RUN} on a counted connection, the plain `lookup` to compare it with, and
- * the count of rate queries the run lookup sent.
- */
-async function runAndLookup(sql: postgres.Sql, codes: string[], quote: string) {
-  const counted = countQueries(sql, `exchange_rates`)
-  const run = await new PostgresRateRepository(counted.sql).lookupRun(
-    codes,
-    quote,
-    RUN.from,
-    RUN.to,
-  )
-  const rates = new PostgresRateRepository(sql)
-  return {
-    run,
-    queries: counted.count,
-    /** Fails unless the run lookup answers each of `asks` as `lookup` does, `null` for none. */
-    async expectSameAsLookup(asks: [string, string, string][]) {
-      for (const [base, to, date] of asks) {
-        const lookup = await rates.lookup(base, to, date)
-        expect({ ask: [base, to, date], rate: await run(base, to, date) }).toEqual({
-          ask: [base, to, date],
-          rate: lookup.found ? lookup.rate : null,
-        })
-      }
-    },
-  }
-}
 
 Deno.test("run lookup: the same currency is a rate of 1 and sends no query", async () => {
   await withSchema(async (sql) => {
@@ -319,7 +234,7 @@ Deno.test("run lookup: on a day both sources have, the ECB's rate is taken, alon
   })
 })
 
-Deno.test("run lookup: days before the window's first rate take the rate before the window, one query per currency however many days", async () => {
+Deno.test("run lookup: days before the window's first rate take the rate before the window, from one read", async () => {
   await withSchema(async (sql) => {
     await storeRates(sql, [
       rate(`USD`, `1.0900`, `2026-09-25`),
@@ -333,8 +248,8 @@ Deno.test("run lookup: days before the window's first rate take the rate before 
       expect(await run(`USD`, `EUR`, day)).toEqual(rate(`USD`, `1.0900`, `2026-09-25`))
       expect(await run(`GBP`, `EUR`, day)).toEqual(rate(`GBP`, `0.8500`, `2026-09-28`))
     }
-    // One read of the window, then one lookup before it per currency.
-    expect(queries()).toBe(3)
+    // The window and the latest rate before it are one read.
+    expect(queries()).toBe(1)
     await expectSameAsLookup([
       [`USD`, `EUR`, `2026-10-01`],
       [`GBP`, `EUR`, `2026-10-19`],
@@ -551,63 +466,6 @@ Deno.test("backfill requests: a request that ends the day before an open one joi
     ])
   })
 })
-
-/** A range call's answer: the rates found, none missing. */
-function found(rates: ExchangeRate[]): RatesResult {
-  return { success: true, output: { rates, missing: [] }, error: null }
-}
-
-/**
- * Rate sources that never touch the network: the ECB answers each range call with `answer`, and
- * the paid fallback answers nothing. Both record every call.
- */
-function fakeSources(answer: (from: string, to: string) => RatesResult | Promise<RatesResult>) {
-  const ranges: { from: string; to: string; base: string; quotes: readonly string[] }[] = []
-  const paidCalls: string[] = []
-  const unused = () => Promise.reject(new Error(`daily must not be called`))
-  const paid: ExchangeRateSource = {
-    id: RATE_SOURCES.fallback,
-    daily: (date) => {
-      paidCalls.push(date)
-      return unused()
-    },
-  }
-  const setup: RatesSetup = {
-    ecb: {
-      id: RATE_SOURCES.ecb,
-      daily: unused,
-      timeSeries: (from, to, base, quotes) => {
-        ranges.push({ from, to, base, quotes })
-        return Promise.resolve(answer(from, to))
-      },
-    },
-    fallback: { source: paid, monthlyCap: 100 },
-    coins: null,
-    securities: null,
-  }
-  return { setup, ranges, paidCalls }
-}
-
-/** One run of the backfill job. */
-async function backfillOnce(sql: postgres.Sql, setup: RatesSetup): Promise<void> {
-  await ratesBackfillJob({ sql, setup, log: () => {} })({} as Parameters<JobHandler>[0])
-}
-
-/** The stored rates, by day and quote. */
-async function storedRates(sql: postgres.Sql): Promise<string[]> {
-  const rows = await sql<{ line: string }[]>`
-    SELECT to_char(rate_date, 'YYYY-MM-DD') || ' ' || quote || ' ' || rate AS line
-    FROM exchange_rates ORDER BY rate_date, quote
-  `
-  return rows.map((row) => row.line)
-}
-
-const PAST_DAYS = [
-  rate(`USD`, `1.1000`, `2026-10-26`),
-  rate(`USD`, `1.1050`, `2026-10-27`),
-  rate(`USD`, `1.1100`, `2026-10-28`),
-  rate(`USD`, `1.1150`, `2026-10-29`),
-]
 
 Deno.test("rates.backfill: fills a request with the ECB's range and deletes the filled request", async () => {
   await withSchema(async (sql) => {
