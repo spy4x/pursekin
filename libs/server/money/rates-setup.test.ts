@@ -41,6 +41,22 @@ describe("reading the rate sources from the environment", () => {
     expect(setup.ecb.id).toBe("frankfurter:ECB")
   })
 
+  it("asks one Frankfurter address for both the ECB's rates and the blend", async () => {
+    const asked: URL[] = []
+    const fetch: typeof globalThis.fetch = (input) => {
+      asked.push(new URL(String(input instanceof Request ? input.url : input)))
+      return Promise.resolve(new Response("[]", { status: 200 }))
+    }
+    const setup = readRatesSetup(env({ RATES_FRANKFURTER_URL: "https://rates.example.com" }), fetch)
+    expect(setup.blend.id).toBe("frankfurter")
+    await setup.ecb.daily("2026-10-30", "EUR", ["USD"])
+    await setup.blend.daily("2026-10-30", "EUR", ["VND"])
+    expect(asked.map((url) => [url.host, url.searchParams.get("providers")])).toEqual([
+      ["rates.example.com", "ECB"],
+      ["rates.example.com", null],
+    ])
+  })
+
   it("refuses a Frankfurter address that is not http or https", () => {
     expect(() => readRatesSetup(env({ RATES_FRANKFURTER_URL: "ftp://rates.example.com" }))).toThrow(
       "RATES_FRANKFURTER_URL is not an http or https address",

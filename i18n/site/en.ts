@@ -471,7 +471,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Every account in its own currency, every total in your main one.",
   "FeaturePageMultiCurrency.how1":
-    "Your household picks one main currency. Every day, Pursekin fetches the European Central Bank's exchange rates. When you add a transaction in another currency than its account's, Pursekin converts it at the rate of the transaction's own date and saves both amounts. Type both amounts yourself, and your own rate is kept instead.",
+    "Your household picks one main currency. Every day, Pursekin fetches the exchange rates: the European Central Bank's, and those of other official sources for the currencies the bank does not publish. When you add a transaction in another currency than its account's, Pursekin converts it at the rate of the transaction's own date and saves both amounts. Type both amounts yourself, and your own rate is kept instead.",
   "FeaturePageMultiCurrency.how2":
     "The overview shows your income, spending and the household's total in the main currency. When a currency has no rate, a total leaves it out and says so, rather than counting it as zero.",
   "FeaturePageMultiCurrency.historyQuestion":
@@ -488,7 +488,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "Does Pursekin have a daily rate for every currency?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "No. The European Central Bank's free daily rates cover about 30 currencies. Others, such as the Vietnamese dong, need a paid rate source that the server's owner turns on; without one, totals leave those amounts out and say so.",
+    "No. More than 150 currencies have a free daily rate: the European Central Bank's for those it publishes, and a blend of official sources for the rest, such as the Vietnamese dong. A currency with no rate is left out of totals, and they say so.",
   "FeaturePageMultiCurrency.alt":
     "Pursekin's accounts screen with one total in euros above four sample accounts: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 and Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -1224,7 +1224,7 @@ export default {
   "HomeStatus.positions": "Investment accounts with positions, their prices and values",
   "HomeWho.keeperTitle": "The money keeper",
   "HomeWho.keeperText":
-    "Salary in one currency, rent in another, savings in a third: one total at the ECB's rates, with their date on it.",
+    "Salary in one currency, rent in another, savings in a third: one total in your main currency, with the date of its rates on it.",
   "HomeWho.partnerTitle": "The partner",
   "HomeWho.partnerText":
     "Shares the household's money with their own login, and adds what they spend in seconds.",
@@ -1248,7 +1248,7 @@ export default {
     "Any mix of currencies, plus Bitcoin and Ethereum held in a crypto account. Each transaction keeps its original amount next to the converted one, and totals show in the household's main currency. Coins arrive with a transfer from another account that keeps both amounts, what was paid and what came in, and totals value them at today's CoinGecko price, with its date.",
   "HomeFaq.ratesQuestion": "Where do the exchange rates come from?",
   "HomeFaq.ratesAnswer":
-    "From the European Central Bank, fetched each working day through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1.",
+    "From the European Central Bank, and from other official sources for the currencies it does not publish, fetched daily through Frankfurter, a free public service. Every converted total shows the date of the rates it used. A currency with no rate is named and left out of the total, never counted as 1.",
   "HomeFaq.bankQuestion": "Does Pursekin connect to my bank?",
   "HomeFaq.bankAnswer":
     "No, but it imports the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940.",
@@ -1339,7 +1339,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Pick your household's main currency, and every total is converted into it at the rate of the day the money moved. A transaction in another currency keeps its own amount next to the converted one.",
   "FeatureMultiCurrency.fact1":
-    "Daily reference rates from the European Central Bank, through Frankfurter, with no key needed",
+    "Daily reference rates from the European Central Bank and other official sources, through Frankfurter, with no key needed",
   "FeatureMultiCurrency.fact2":
     "A converted amount is stored once, at the rate of its own date, and never rewritten",
   "FeatureMultiCurrency.fact3":
@@ -1421,7 +1421,7 @@ export default {
     "Converted totals use a published daily rate, so they can differ a little from what your bank charged.",
   "AudienceExpats.blockTitle": "Which currencies convert on their own",
   "AudienceExpats.blockBody":
-    "The European Central Bank's daily rates cover these currencies: {codes}.",
+    "The European Central Bank's daily rates cover these currencies: {codes}. Other currencies use a blend of official sources, so more than 150 have a daily rate.",
   "AudienceExpats.limit1":
     "Connect to your bank: you add transactions yourself or import your bank's file.",
   "AudienceExpats.limit3": "Give financial or tax advice.",
@@ -1432,7 +1432,8 @@ export default {
   "AudienceExpats.a2":
     "No. A transaction in another currency keeps both amounts, and a later rate never rewrites it.",
   "AudienceExpats.q3": "Does Pursekin convert every currency?",
-  "AudienceExpats.a3": "No. The European Central Bank's daily rates cover about 30 currencies.",
+  "AudienceExpats.a3":
+    "No. More than 150 currencies have a free daily rate. An amount in a currency without one is left out of the total, and Pursekin says so.",
   "AudienceExpats.q4": "Can I import my bank statements into Pursekin?",
   "AudienceExpats.a4":
     "Yes. Import the file your bank exports: CSV, OFX, QFX, QIF, CAMT.053 or MT940. You check every row before it is saved.",

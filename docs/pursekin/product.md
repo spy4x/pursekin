@@ -53,8 +53,9 @@ natural-language entry, and MCP tools for Pursekin's own records
   moved, and a transfer is one record with two sides.
 - A refund is income in an expense category, and it lowers that category's spending.
 - Amounts are integers in each currency's smallest unit, with at most 8 decimals.
-- Rates: free ECB rates (via Frankfurter) for everyone, a manual rate on any transaction, and in
-  the cloud one paid provider for the currencies the ECB lacks.
+- Rates: free ECB rates and, for the currencies the ECB lacks, Frankfurter's free blend of official
+  sources for everyone, a manual rate on any transaction, and in the cloud one paid provider for
+  what neither has.
 
 ## Price
 

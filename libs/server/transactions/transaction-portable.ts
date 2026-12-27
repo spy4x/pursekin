@@ -30,8 +30,14 @@ const KIND_WORDS: Record<TransactionKind, string> = {
 /** The name a person knows each rate source by; any other source reads as stored. */
 const RATE_SOURCE_WORDS: Readonly<Record<string, string>> = {
   [RATE_SOURCES.ecb]: `ECB`,
+  [RATE_SOURCES.blend]: `Frankfurter (official sources)`,
   [RATE_SOURCES.fallback]: `ExchangeRate-API`,
   [RATE_SOURCES.demo]: `Demo`,
+}
+
+/** The sources of a rate: a cross rate of two names both, as `crossRate` joins them. */
+function sourcesOf(rate: ExchangeRate): string[] {
+  return rate.source.split(`, `)
 }
 
 /** The conversion cells of a row of `transactions.csv`. */
@@ -102,11 +108,11 @@ function unsigned(amount: string): string {
 
 /**
  * The rate cell: how much of the base currency one unit of `accountCurrency` buys. `lookup` quotes
- * a pair with the euro from the euro, so such a rate is turned round first. A fallback rate's value
- * stays out, because its provider's terms forbid serving it.
+ * a pair with the euro from the euro, so such a rate is turned round first. A fallback rate's
+ * value, or a cross rate made with one, stays out, because its provider's terms forbid serving it.
  */
 function accountRateCell(rate: ExchangeRate, accountCurrency: string): CsvDecimal | string {
-  if (rate.source === RATE_SOURCES.fallback) return ``
+  if (sourcesOf(rate).includes(RATE_SOURCES.fallback)) return ``
   if (rate.base === accountCurrency) return csvDecimal(rate.rate)
   const turned = crossRate(rate, { ...rate, quote: rate.base, rate: `1` })
   return turned.ok ? csvDecimal(turned.value.rate) : ``
@@ -149,7 +155,8 @@ async function entryConversion(
       baseAmount: amountCell(units, baseCurrency),
       rate: accountRateCell(lookup.rate, entry.accountCurrency),
       rateDate: lookup.rate.date,
-      rateSource: RATE_SOURCE_WORDS[lookup.rate.source] ?? lookup.rate.source,
+      rateSource: sourcesOf(lookup.rate).map((source) => RATE_SOURCE_WORDS[source] ?? source)
+        .join(`, `),
     },
     units: Number.isSafeInteger(units) ? units : null,
   }

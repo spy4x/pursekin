@@ -56,7 +56,10 @@ afterEach(async () => {
 /** Fri 6 Nov to Thu 12 Nov 2026, newest first: the weekend has no rows. */
 const SNAPSHOT: AdminRatesSnapshot = {
   lastRun: { at: "2026-11-12T16:02:00.000Z", failed: false },
-  fetches: [{ source: "frankfurter:ECB", fetchedAt: "2026-11-12T16:02:00.000Z", count: 30 }],
+  fetches: [
+    { source: "frankfurter:ECB", fetchedAt: "2026-11-12T16:02:00.000Z", count: 30 },
+    { source: "frankfurter", fetchedAt: "2026-11-12T16:02:00.000Z", count: 124 },
+  ],
   missing: { date: "2026-11-12", currencies: ["ARS", "NGN"] },
   fallback: { used: 12, cap: 1000, resetsOn: "2026-12-01" },
   days: [
@@ -178,6 +181,11 @@ describe("AdminRatesScreen", () => {
     await draw()
     expect(text("[data-e2e=admin-rates-last-fetch]")).toContain("ECB, through Frankfurter")
     expect(text("[data-e2e=admin-rates-last-fetch]")).toContain("30")
+    // The blend is named as what it is, never as the ECB or a paid fallback.
+    expect(text("[data-e2e=admin-rates-last-fetch]")).toContain(
+      "Official sources, through Frankfurter",
+    )
+    expect(text("[data-e2e=admin-rates-last-fetch]")).not.toContain("frankfurter (paid fallback)")
     expect(text("[data-e2e=admin-rates-missing]")).toContain("ARS and NGN")
     const meter = find("[data-e2e=admin-rates-fallback] [role=meter]")
     expect(meter.getAttribute("aria-valuenow")).toBe("12")

@@ -1,0 +1,6 @@
+[
+  { "date": "2026-10-30", "base": "EUR", "quote": "AED", "rate": 4.1021 },
+  { "date": "2026-10-30", "base": "EUR", "quote": "UAH", "rate": 50.769 },
+  { "date": "2026-10-30", "base": "EUR", "quote": "USD", "rate": 1.117 },
+  { "date": "2026-10-30", "base": "EUR", "quote": "VND", "rate": 28831 }
+]

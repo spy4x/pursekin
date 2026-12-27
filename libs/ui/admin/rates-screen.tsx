@@ -40,9 +40,10 @@ interface DayRow {
   fetchedAt: string | null
 }
 
-/** A source as the operator reads it: the ECB through Frankfurter, or the paid fallback. */
+/** A source as the operator reads it: the ECB or the blend through Frankfurter, or the fallback. */
 function sourceName(t: Translator<string>, source: string): string {
   if (source === RATE_SOURCES.ecb) return t.t(`AdminRates.sourceEcb`)
+  if (source === RATE_SOURCES.blend) return t.t(`AdminRates.sourceBlend`)
   return t.t(`AdminRates.sourceFallback`, {
     provider: source === RATE_SOURCES.fallback ? `ExchangeRate-API` : source,
   })
