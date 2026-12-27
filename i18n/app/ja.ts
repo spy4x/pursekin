@@ -709,7 +709,6 @@ export default {
     "通貨が書かれていない YNAB または Actual Budget のエクスポートの場合だけ指定します。空欄のままなら世帯のメイン通貨になります。Firefly III、Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney は行ごとに通貨を記録しています。",
   "ImportHistory.newRecord": "新規：{name}",
   "ImportHistory.fieldKind": "種類",
-  "ImportHistory.fieldWholeAmount": "金額（全体）",
   "ImportHistory.fieldAccount": "口座",
   "ImportHistory.fieldAccountIban": "口座の IBAN",
   "ImportHistory.fieldAccountType": "口座の種類",
@@ -721,7 +720,6 @@ export default {
   "ImportHistory.fieldDescription": "説明",
   "ImportHistory.fieldNotes": "メモ",
   "ImportHistory.fieldLine": "エクスポートの行",
-  "ImportHistory.fieldTwoDecimalAmount": "金額（小数点以下2桁）",
   "ImportHistory.submit": {
     "other": "{count}件の記録をインポート",
   },

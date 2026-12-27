@@ -815,7 +815,6 @@ export default {
     "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney name each row's currency.",
   "ImportHistory.newRecord": "New: {name}",
   "ImportHistory.fieldKind": "Kind",
-  "ImportHistory.fieldWholeAmount": "Whole amount",
   "ImportHistory.fieldAccount": "Account",
   "ImportHistory.fieldAccountIban": "Account IBAN",
   "ImportHistory.fieldAccountType": "Account type",
@@ -827,7 +826,6 @@ export default {
   "ImportHistory.fieldDescription": "Description",
   "ImportHistory.fieldNotes": "Notes",
   "ImportHistory.fieldLine": "Line in the export",
-  "ImportHistory.fieldTwoDecimalAmount": "Two-decimal amount",
   "ImportHistory.submit": {
     "one": "Import {count} entry",
     "other": "Import {count} entries",

@@ -828,7 +828,6 @@ export default {
     "Só para uma exportação do YNAB ou do Actual Budget, que não informa a moeda. Se ficar vazio, vale a moeda principal da casa. O Firefly III, o Wallet by BudgetBakers, o Toshl, o Spendee, o Cashew e o Zenmoney informam a moeda de cada linha.",
   "ImportHistory.newRecord": "Nova: {name}",
   "ImportHistory.fieldKind": "Tipo",
-  "ImportHistory.fieldWholeAmount": "Valor inteiro",
   "ImportHistory.fieldAccount": "Conta",
   "ImportHistory.fieldAccountIban": "IBAN da conta",
   "ImportHistory.fieldAccountType": "Tipo de conta",
@@ -840,7 +839,6 @@ export default {
   "ImportHistory.fieldDescription": "Descrição",
   "ImportHistory.fieldNotes": "Notas",
   "ImportHistory.fieldLine": "Linha na exportação",
-  "ImportHistory.fieldTwoDecimalAmount": "Valor com duas casas decimais",
   "ImportHistory.submit": {
     "one": "Importar {count} registro",
     "many": "Importar {count} registros",

@@ -66,7 +66,6 @@ const COLUMNS = [
   `Kind`,
   `Date`,
   `Amount`,
-  `Whole amount`,
   `Currency`,
   `Account`,
   `Account IBAN`,
@@ -81,48 +80,32 @@ const COLUMNS = [
   `Description`,
   `Notes`,
   `Line`,
-  // Last, so the columns of an import previewed without it keep their places.
-  `Two-decimal amount`,
 ]
 const MAPPING = {
   kind: 0,
   date: 1,
   amount: 2,
-  wholeAmount: 3,
-  currency: 4,
-  account: 5,
-  accountIban: 6,
-  accountType: 7,
-  toAccount: 8,
-  toAccountIban: 9,
-  toAccountType: 10,
-  foreignAmount: 11,
-  foreignCurrency: 12,
-  category: 13,
-  payee: 14,
-  description: 15,
-  notes: 16,
-  line: 17,
-  twoDecimalAmount: 18,
+  currency: 3,
+  account: 4,
+  accountIban: 5,
+  accountType: 6,
+  toAccount: 7,
+  toAccountIban: 8,
+  toAccountType: 9,
+  foreignAmount: 10,
+  foreignCurrency: 11,
+  category: 12,
+  payee: 13,
+  description: 14,
+  notes: 15,
+  line: 16,
 }
 
 /**
- * YNAB and Actual Budget name no currency, and the read job does not know the upload's options.
- * Their amounts are read in a currency with four decimals, the most ISO 4217 has, so nothing is
- * lost; the check reads them again in the upload's currency and refuses digits it lacks.
+ * Actual Budget stores hundredths whatever the budget's currency, so its export is read in a
+ * two-decimal currency, which writes each amount exactly; the check then reads it in the upload's.
  */
-const PLACEHOLDER_CURRENCY = `CLF`
-
-/**
- * YNAB writes amounts in the budget's own format, and a lone mark followed by three digits
- * (`Rp150,000`, `¥1,000`) groups thousands there but is a decimal mark in the placeholder. The
- * register is read again in a currency without decimals and in one with two, each into its own
- * column, which the check reads for a currency with as many decimals.
- */
-const SECOND_READINGS = [
-  { column: `wholeAmount`, currency: `JPY` },
-  { column: `twoDecimalAmount`, currency: `USD` },
-] as const
+const ACTUAL_READ_CURRENCY = `USD`
 
 /**
  * The most bytes Actual Budget's database may inflate to: years of history. One read near the cap
@@ -134,9 +117,9 @@ export const ACTUAL_DATABASE_MAX_BYTES = 32 * 1024 * 1024
 /**
  * One history read at a time in this process, from format detection through every parse to the
  * rows. A zip of a few kilobytes can inflate to a database near {@link ACTUAL_DATABASE_MAX_BYTES}
- * or a register near the file cap, a YNAB register is parsed three times, and every check request
- * reads the file again, so parallel reads would each hold a parsed export in memory. A read waiting
- * here holds only its upload. Exported for its tests only.
+ * or a register near the file cap, and every check request reads the file again, so parallel reads
+ * would each hold a parsed export in memory. A read waiting here holds only its upload. Exported
+ * for its tests only.
  */
 export const historyReads = new AsyncMutex()
 
@@ -149,10 +132,7 @@ export const UNCATEGORIZED = `Uncategorized`
 /** The colour of a category an import creates: the colour field's gray preset. */
 const NEW_CATEGORY_COLOR = `#4b5563`
 
-/**
- * The `Kind` cell of a row the reader could not read, and an amount cell of a YNAB row that did
- * not read that way.
- */
+/** The `Kind` cell of a row the reader could not read. */
 const UNREADABLE = `unreadable`
 
 /** What a review suggests for a record the save creates instead of matching. */
@@ -201,7 +181,6 @@ export const historyImportKind = importKind<HistoryValue>({
     { key: `kind`, label: `Kind`, required: true },
     { key: `date`, label: `Date`, required: true },
     { key: `amount`, label: `Amount`, required: true },
-    { key: `wholeAmount`, label: `Whole amount` },
     { key: `currency`, label: `Currency` },
     { key: `account`, label: `Account`, required: true },
     { key: `accountIban`, label: `Account IBAN` },
@@ -216,13 +195,14 @@ export const historyImportKind = importKind<HistoryValue>({
     { key: `description`, label: `Description` },
     { key: `notes`, label: `Notes` },
     { key: `line`, label: `Line` },
-    { key: `twoDecimalAmount`, label: `Two-decimal amount` },
   ],
   canCreate: canWrite,
-  read(bytes) {
+  read(bytes, context) {
+    // `readOptions` below runs at every upload, so a read always has its currency.
+    const { currency } = context.options as HistoryOptions
     // Only the rows leave the lock; the parsed export is unreachable once they are built.
     return historyReads.runExclusive(async () => {
-      const read = await readHistoryFile(bytes)
+      const read = await readHistoryFile(bytes, currency)
       if (!read.ok) return read
       return ok({ columns: [...COLUMNS], rows: historyRows(read.value), mapping: { ...MAPPING } })
     })
@@ -541,10 +521,8 @@ const APP_CSV_READERS: Partial<
 /** What a reader got, and how its amounts are written. */
 export interface ReadHistory {
   history: ParsedHistory
-  /** Whether amounts are in {@link PLACEHOLDER_CURRENCY}: the file names no currency. */
+  /** Whether the file names no currency: the `Currency` cell stays blank. */
   placeholder: boolean
-  /** YNAB's register read again, in {@link SECOND_READINGS} order; empty for the other apps. */
-  again: ParsedHistory[]
 }
 
 /** The formats the kind reads, for a refusal. */
@@ -553,33 +531,34 @@ const FORMATS =
   `Spendee, Cashew or Zenmoney.`
 
 /**
- * Reads an export: its app by content, then its reader with the kind's limits. Every refusal is in
- * words that quote nothing from the file, since the admin panel shows why an import failed. Called
- * only under {@link historyReads}, by the kind's `read`.
+ * Reads an export: its app by content, then its reader with the kind's limits. `currency` is the
+ * upload's, in which YNAB's amounts are read: its register writes them in the budget's format,
+ * where the currency's decimals say whether a mark groups thousands (`Rp150,000`, `¥1,000`). Every
+ * refusal is in words that quote nothing from the file, since the admin panel shows why an import
+ * failed. Called only under {@link historyReads}, by the kind's `read`.
  */
-async function readHistoryFile(bytes: Uint8Array): Promise<Result<ReadHistory, string>> {
+async function readHistoryFile(
+  bytes: Uint8Array,
+  currency: string,
+): Promise<Result<ReadHistory, string>> {
   const limits = {
     maxBytes: APP_HISTORY_IMPORT_KIND.maxBytes,
     maxRows: APP_HISTORY_IMPORT_KIND.maxRows,
   }
   const format = detectHistoryFormat(bytes)
   if (format === `unknown`) return err(`The file is not an export Pursekin reads. ${FORMATS}`)
+  const readYnab = async (): Promise<ReadHistory> => ({
+    history: await parseYnab(bytes, { ...limits, currency }),
+    placeholder: true,
+  })
   let read: ReadHistory
   try {
     const appCsv = APP_CSV_READERS[format]
     if (appCsv) {
-      read = {
-        history: appCsv(decodeTextFile(bytes).text, limits),
-        placeholder: false,
-        again: [],
-      }
+      read = { history: appCsv(decodeTextFile(bytes).text, limits), placeholder: false }
     } else if (format === `firefly-iii`) {
-      read = {
-        history: parseFireflyIii(decodeTextFile(bytes).text, limits),
-        placeholder: false,
-        again: [],
-      }
-    } else if (format === `ynab`) read = await readYnab(bytes, limits)
+      read = { history: parseFireflyIii(decodeTextFile(bytes).text, limits), placeholder: false }
+    } else if (format === `ynab`) read = await readYnab()
     else {
       // A zip is Actual Budget's when it holds `db.sqlite`, else YNAB's when it holds a register;
       // each reader looks for its own entry before it reads anything else.
@@ -588,14 +567,13 @@ async function readHistoryFile(bytes: Uint8Array): Promise<Result<ReadHistory, s
           history: await parseActualBudget(bytes, {
             ...limits,
             maxDatabaseBytes: ACTUAL_DATABASE_MAX_BYTES,
-            currency: PLACEHOLDER_CURRENCY,
+            currency: ACTUAL_READ_CURRENCY,
           }),
           placeholder: true,
-          again: [],
         }
       } catch (error) {
         if (!(error instanceof StatementError) || error.code !== `malformed`) throw error
-        read = await readYnab(bytes, limits)
+        read = await readYnab()
       }
     }
   } catch (error) {
@@ -627,23 +605,10 @@ const FORMAT_NAMES: Record<HistoryFormat, string> = {
   unknown: `an export`,
 }
 
-/** YNAB's export read in the placeholder, and again for each of {@link SECOND_READINGS}. */
-async function readYnab(
-  bytes: Uint8Array,
-  limits: { maxBytes: number; maxRows: number },
-): Promise<ReadHistory> {
-  const history = await parseYnab(bytes, { ...limits, currency: PLACEHOLDER_CURRENCY })
-  const again: ParsedHistory[] = []
-  for (const { currency } of SECOND_READINGS) {
-    again.push(await parseYnab(bytes, { ...limits, currency }))
-  }
-  return { history, placeholder: true, again }
-}
-
 /** The rows of the kind's fixed columns, in the file's line order; unread rows become refusals. */
-export function historyRows({ history, placeholder, again }: ReadHistory): ImportRow[] {
+export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] {
   const accounts = new Map<string, HistoryAccount>()
-  for (const account of [history, ...again].flatMap((reading) => reading.accounts)) {
+  for (const account of history.accounts) {
     if (!accounts.has(account.name)) accounts.set(account.name, account)
   }
   const accountCells = (name: string) => {
@@ -651,82 +616,53 @@ export function historyRows({ history, placeholder, again }: ReadHistory): Impor
     return [name, account?.iban ?? ``, account?.kind ?? ``]
   }
   const money = (amount: number, currency: string) =>
-    moneyDecimalString(amount, currencyDecimals(placeholder ? PLACEHOLDER_CURRENCY : currency))
+    moneyDecimalString(amount, currencyDecimals(currency))
   const foreign = (amount: number | undefined, currency: string | undefined) =>
     amount === undefined || currency === undefined
       ? [``, ``]
       : [moneyDecimalString(amount, currencyDecimals(currency)), currency]
-  // Each later reading's amounts by the line of their row.
-  const amountsAgain = again.map((one, at) => {
-    const decimals = currencyDecimals(SECOND_READINGS[at].currency)
-    return new Map(
-      [...one.entries, ...one.transfers].map((item) =>
-        [item.line, moneyDecimalString(item.amount, decimals)] as const
-      ),
-    )
-  })
-  const amountAgain = (at: number, line: number) =>
-    again.length === 0 ? `` : amountsAgain[at].get(line) ?? UNREADABLE
-  // The placeholder refuses `Rp1,500,000`, so a row it lacks comes from a later reading.
   const rows: { line: number; cells: string[] }[] = []
-  const taken = new Set<number>()
-  for (const reading of [history, ...again]) {
-    const amountOf = (amount: number, currency: string) =>
-      reading === history ? money(amount, currency) : UNREADABLE
-    for (const entry of reading.entries) {
-      if (taken.has(entry.line)) continue
-      taken.add(entry.line)
-      rows.push({
-        line: entry.line,
-        cells: [
-          `entry`,
-          entry.date,
-          amountOf(entry.amount, entry.currency),
-          amountAgain(0, entry.line),
-          placeholder ? `` : entry.currency,
-          ...accountCells(entry.account),
-          ``,
-          ``,
-          ``,
-          ...foreign(entry.foreignAmount, entry.foreignCurrency),
-          entry.category ?? ``,
-          entry.payee ?? ``,
-          entry.description,
-          entry.notes ?? ``,
-          String(entry.line),
-          amountAgain(1, entry.line),
-        ],
-      })
-    }
-    for (const transfer of reading.transfers) {
-      if (taken.has(transfer.line)) continue
-      taken.add(transfer.line)
-      rows.push({
-        line: transfer.line,
-        cells: [
-          `transfer`,
-          transfer.date,
-          amountOf(transfer.amount, transfer.currency),
-          amountAgain(0, transfer.line),
-          placeholder ? `` : transfer.currency,
-          ...accountCells(transfer.from),
-          ...accountCells(transfer.to),
-          ...foreign(transfer.foreignAmount, transfer.foreignCurrency),
-          ``,
-          ``,
-          transfer.description,
-          transfer.notes ?? ``,
-          String(transfer.line),
-          amountAgain(1, transfer.line),
-        ],
-      })
-    }
+  for (const entry of history.entries) {
+    rows.push({
+      line: entry.line,
+      cells: [
+        `entry`,
+        entry.date,
+        money(entry.amount, entry.currency),
+        placeholder ? `` : entry.currency,
+        ...accountCells(entry.account),
+        ``,
+        ``,
+        ``,
+        ...foreign(entry.foreignAmount, entry.foreignCurrency),
+        entry.category ?? ``,
+        entry.payee ?? ``,
+        entry.description,
+        entry.notes ?? ``,
+        String(entry.line),
+      ],
+    })
   }
-  // A line is refused only when no reading read it. One a later reading did not refuse, yet has no
-  // row of its own, is the other half of a transfer.
-  const refusedAgain = again.map((one) => new Set(one.rowErrors.map((error) => error.line)))
+  for (const transfer of history.transfers) {
+    rows.push({
+      line: transfer.line,
+      cells: [
+        `transfer`,
+        transfer.date,
+        money(transfer.amount, transfer.currency),
+        placeholder ? `` : transfer.currency,
+        ...accountCells(transfer.from),
+        ...accountCells(transfer.to),
+        ...foreign(transfer.foreignAmount, transfer.foreignCurrency),
+        ``,
+        ``,
+        transfer.description,
+        transfer.notes ?? ``,
+        String(transfer.line),
+      ],
+    })
+  }
   for (const error of history.rowErrors) {
-    if (!refusedAgain.every((lines) => lines.has(error.line))) continue
     const cells = COLUMNS.map(() => ``)
     cells[MAPPING.kind] = UNREADABLE
     cells[MAPPING.line] = String(error.line)
@@ -742,7 +678,8 @@ export function checkHistoryRow(
   options: HistoryOptions | null | undefined,
 ): Result<HistoryValue, string[]> {
   const cell = (key: string) => cellOf(row, mapping, key)
-  const unreadLine = () => {
+  const kind = cell(`kind`)
+  if (kind === UNREADABLE) {
     const line = cell(`line`)
     return err([
       /^\d{1,9}$/.test(line)
@@ -750,8 +687,6 @@ export function checkHistoryRow(
         : `A line of the export could not be read.`,
     ])
   }
-  const kind = cell(`kind`)
-  if (kind === UNREADABLE) return unreadLine()
   if (kind !== `entry` && kind !== `transfer`) return err([`The kind is not entry or transfer.`])
   const problems: string[] = []
   const date = cell(`date`)
@@ -763,18 +698,7 @@ export function checkHistoryRow(
       currency === `` ? `Choose the currency the export is in.` : `The currency is not known.`,
     )
   } else {
-    const decimals = currencyDecimals(currency)
-    const reading = SECOND_READINGS.find((one) => currencyDecimals(one.currency) === decimals)
-    // Empty for an export read once, and in an import previewed before the column existed.
-    const second = reading ? cell(reading.column) : ``
-    const own = cell(`amount`)
-    // Only another reading could read this row.
-    if (second === `` && own === UNREADABLE) return unreadLine()
-    const read = second === ``
-      ? readAmount(own, currency)
-      : second === UNREADABLE
-      ? err(`The amount is not a sum in ${currency}.`)
-      : readAmount(second, currency)
+    const read = readAmount(cell(`amount`), currency)
     if (!read.ok) problems.push(read.error)
     else if (read.value === 0) problems.push(`An amount of zero cannot be saved.`)
     else if (kind === `transfer` && read.value < 0) {
