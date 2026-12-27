@@ -1058,8 +1058,7 @@ export default {
   "ReferralLink.copy": "リンクをコピー",
   "ReferralLink.copied": "リンクをコピーしました",
   "GroupPurchases.title": "買い切りの商品",
-  "GroupPurchases.description":
-    "お支払いは1回限りです。自動で更新されることも、プランが変わることもありません。",
+  "GroupPurchases.description": "お支払いは1回限りで、その後の請求はありません。",
   "GroupPurchases.bought": "<group>{group}</group>が購入した商品です。",
   "GroupPurchases.boughtMember":
     "<group>{group}</group>が購入した商品です。購入できるのは、グループのオーナーだけです。",
@@ -1072,6 +1071,32 @@ export default {
   "GroupPurchases.checkHistory": "「{group}」の最近の購入内容をご確認ください。",
   "PurchaseList.credits": "クレジットパック",
   "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "{date}に返金済み",
+  "PlanOffer.heading": "{name}（お支払いは1回のみ）",
+  "PlanOffer.covers": {
+    "other":
+      "サブスクリプションのすべての内容を、グループ全体で使えます（メンバー{count}人まで）。お支払いは一度だけで、更新はありません。",
+  },
+  "PlanOffer.coversNoCap":
+    "サブスクリプションのすべての内容を、グループ全体で使えます。お支払いは一度だけで、更新はありません。",
+  "PlanOffer.until": "{date}（UTC）まで{now}。以降は{price}です。",
+  "PlanOffer.onSaleUntil": "{date}（UTC）まで{now}。",
+  "PlanOffer.subscribed":
+    "購入すると、サブスクリプションは現在の期間の終わりに終了し、以降の請求はありません。",
+  "PlanOffer.subscribedUntil":
+    "購入すると、サブスクリプションは{date}に終了し、以降の請求はありません。",
+  "PlanOffer.alreadyCancelled":
+    "サブスクリプションはすでに解約済みで、{date}に終了します。以降の請求はありません。",
+  "PlanOffer.pastDue":
+    "購入すると、サブスクリプションは{date}に終了し、更新されません。それまでは、失敗したお支払いをStripeが引き続き請求する場合があります。",
+  "PlanOffer.confirming":
+    "お支払いが済んでいれば、Stripeで確認が取れしだい、このページは自動で更新されます。数日かかることがあるため、もう一度支払わないでください。",
+  "PlanOffer.done": "お支払いを確認しました",
+  "PlanOffer.doneText": "「{group}」は{plan}プランになりました。",
+  "PlanOffer.buy": "{product}を購入",
+  "OwnedPlan.text": "1回のお支払いで購入済みです。更新はありません。",
+  "OwnedPlan.ending": "サブスクリプションは{date}に終了し、以降の請求はありません。",
+  "OwnedPlan.cancel": "{plan}は購入済みのため、解約しても失うものはありません。",
   "PurchaseList.quantity": "数量：{count}",
   "PurchaseList.limit": {
     "other": "最新の{count}件の購入を表示しています。",

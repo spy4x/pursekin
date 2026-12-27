@@ -1316,7 +1316,7 @@ export default {
   "ReferralLink.copy": "Скопировать ссылку",
   "ReferralLink.copied": "Ссылка скопирована",
   "GroupPurchases.title": "Разовые покупки",
-  "GroupPurchases.description": "Вы платите один раз. Покупка не продлевается и не меняет тариф.",
+  "GroupPurchases.description": "Вы платите один раз, и больше деньги не списываются.",
   "GroupPurchases.bought": "Покупки группы <group>{group}</group>.",
   "GroupPurchases.boughtMember":
     "Покупки группы <group>{group}</group>. Покупать может только владелец группы.",
@@ -1329,6 +1329,38 @@ export default {
   "GroupPurchases.checkHistory": "Проверьте последние покупки группы «{group}».",
   "PurchaseList.credits": "Пакет кредитов",
   "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Возвращено {date}",
+  "PlanOffer.heading": "{name}: один платёж",
+  "PlanOffer.covers": {
+    "one":
+      "Всё, что есть в подписке, для всей группы, до {count} участника. Заплатите один раз, продление не нужно.",
+    "few":
+      "Всё, что есть в подписке, для всей группы, до {count} участников. Заплатите один раз, продление не нужно.",
+    "many":
+      "Всё, что есть в подписке, для всей группы, до {count} участников. Заплатите один раз, продление не нужно.",
+    "other":
+      "Всё, что есть в подписке, для всей группы, до {count} участника. Заплатите один раз, продление не нужно.",
+  },
+  "PlanOffer.coversNoCap":
+    "Всё, что есть в подписке, для всей группы. Заплатите один раз, продление не нужно.",
+  "PlanOffer.until": "{now} до {date} (UTC) включительно, затем {price}.",
+  "PlanOffer.onSaleUntil": "{now} до {date} (UTC) включительно.",
+  "PlanOffer.subscribed":
+    "После покупки подписка закончится в конце текущего периода, и деньги по ней больше не спишутся.",
+  "PlanOffer.subscribedUntil":
+    "После покупки подписка закончится {date}, и деньги по ней больше не спишутся.",
+  "PlanOffer.alreadyCancelled":
+    "Подписка уже отменена: она закончится {date}, и деньги по ней больше не спишутся.",
+  "PlanOffer.pastDue":
+    "После покупки подписка закончится {date} и не продлится. До этого Stripe может ещё пытаться списать платёж, который не прошёл.",
+  "PlanOffer.confirming":
+    "Если вы заплатили, страница обновится сама, когда Stripe подтвердит платёж. Это может занять несколько дней, поэтому не платите повторно.",
+  "PlanOffer.done": "Платёж подтверждён",
+  "PlanOffer.doneText": "У группы «{group}» теперь тариф {plan}.",
+  "PlanOffer.buy": "Купить: {product}",
+  "OwnedPlan.text": "Тариф оплачен один раз, продление не нужно.",
+  "OwnedPlan.ending": "Подписка закончится {date}, и деньги больше не спишутся.",
+  "OwnedPlan.cancel": "Тариф {plan} куплен, поэтому отмена подписки ничего у вас не отнимет.",
   "PurchaseList.quantity": "Количество: {count}",
   "PurchaseList.limit": {
     "one": "Показана {count} последняя покупка.",

@@ -1187,8 +1187,7 @@ export default {
   "ReferralLink.copy": "Link kopieren",
   "ReferralLink.copied": "Link kopiert",
   "GroupPurchases.title": "Einmalkäufe",
-  "GroupPurchases.description":
-    "Du zahlst jeweils nur einmal. Ein Kauf verlängert sich nicht und ändert den Tarif nicht.",
+  "GroupPurchases.description": "Du zahlst jeweils nur einmal. Danach wird nichts mehr abgebucht.",
   "GroupPurchases.bought": "Das hat <group>{group}</group> gekauft.",
   "GroupPurchases.boughtMember":
     "Das hat <group>{group}</group> gekauft. Nur der Inhaber der Gruppe kann etwas kaufen.",
@@ -1201,6 +1200,34 @@ export default {
   "GroupPurchases.checkHistory": "Sieh dir die letzten Käufe von „{group}“ an.",
   "PurchaseList.credits": "Guthabenpaket",
   "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Erstattet am {date}",
+  "PlanOffer.heading": "{name}, einmal bezahlt",
+  "PlanOffer.covers": {
+    "one":
+      "Alles aus dem Abo, für die ganze Gruppe, bis zu {count} Mitglied. Einmal zahlen, ohne Verlängerung.",
+    "other":
+      "Alles aus dem Abo, für die ganze Gruppe, bis zu {count} Mitglieder. Einmal zahlen, ohne Verlängerung.",
+  },
+  "PlanOffer.coversNoCap":
+    "Alles aus dem Abo, für die ganze Gruppe. Einmal zahlen, ohne Verlängerung.",
+  "PlanOffer.until": "{now} bis {date} (UTC), danach {price}.",
+  "PlanOffer.onSaleUntil": "{now} bis {date} (UTC).",
+  "PlanOffer.subscribed":
+    "Wenn du das kaufst, endet dein Abo zum Ende des laufenden Zeitraums und wird nicht erneut abgebucht.",
+  "PlanOffer.subscribedUntil":
+    "Wenn du das kaufst, endet dein Abo am {date} und wird nicht erneut abgebucht.",
+  "PlanOffer.alreadyCancelled":
+    "Dein Abo ist bereits gekündigt und endet am {date}. Es wird nicht erneut abgebucht.",
+  "PlanOffer.pastDue":
+    "Wenn du das kaufst, endet dein Abo am {date} und verlängert sich nicht. Bis dahin kann Stripe noch versuchen, die fehlgeschlagene Zahlung einzuziehen.",
+  "PlanOffer.confirming":
+    "Wenn du bezahlt hast, aktualisiert sich diese Seite von selbst, sobald Stripe die Zahlung bestätigt. Das kann einige Tage dauern, also bezahle nicht noch einmal.",
+  "PlanOffer.done": "Zahlung bestätigt",
+  "PlanOffer.doneText": "„{group}“ hat jetzt den Tarif {plan}.",
+  "PlanOffer.buy": "{product} kaufen",
+  "OwnedPlan.text": "Einmal bezahlt, ohne Verlängerung.",
+  "OwnedPlan.ending": "Dein Abo endet am {date} und wird nicht erneut abgebucht.",
+  "OwnedPlan.cancel": "Du hast {plan} bereits gekauft, durch eine Kündigung verlierst du nichts.",
   "PurchaseList.quantity": "Anzahl: {count}",
   "PurchaseList.limit": {
     "one": "Nur der neueste Kauf wird angezeigt.",

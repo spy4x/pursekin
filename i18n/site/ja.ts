@@ -116,6 +116,10 @@ export default {
   "NewsletterOff.lead":
     "{site}の変更を知りたい場合は、GitHubでリリースをウォッチしてください。今できることを見ることもできます。",
   "NewsletterOff.releases": "GitHubのリリース",
+  "CtaBand.title": "1分で動くところを見てみましょう",
+  "CtaBand.lead":
+    "登録なしでデモを開けます。ゲストアカウントには最初からサンプルデータが入っています。",
+  "CtaBand.signUp": "アカウントを作成",
   "Home.title": "Pursekin：複数通貨に対応した家計簿（セルフホスト・無料）",
   "Home.description":
     "一人でも家族でも、複数の通貨をまとめて管理できるオープンソースの家計簿（AGPL‑3.0）。自分のサーバーなら無料、有料クラウドも使えます。",
