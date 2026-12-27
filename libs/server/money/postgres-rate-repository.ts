@@ -17,6 +17,8 @@ import { asPool } from "../db/as-pool.ts"
 const PLAIN_POSITIVE_DECIMAL = /^(?=.*[1-9])\d+(\.\d+)?$/
 const CODE = /^[A-Z][A-Z0-9]{1,11}$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+/** Rows per statement: seven values each, under the 65,534 one statement can carry. */
+const INSERT_ROWS = 5000
 
 /**
  * Why a rate is refused before it is stored, or `null` when it may be. A rate is a plain decimal
@@ -194,12 +196,16 @@ export class PostgresRateRepository implements HouseholdRateReader {
       })
     }
     if (rows.length === 0) return 0
-    const inserted = await this.sql`
-      INSERT INTO exchange_rates ${this.sql(rows)}
-      ON CONFLICT (base, quote, rate_date, source) DO NOTHING
-      RETURNING id
-    `
-    return inserted.length
+    let stored = 0
+    for (let start = 0; start < rows.length; start += INSERT_ROWS) {
+      const inserted = await this.sql`
+        INSERT INTO exchange_rates ${this.sql(rows.slice(start, start + INSERT_ROWS))}
+        ON CONFLICT (base, quote, rate_date, source) DO NOTHING
+        RETURNING id
+      `
+      stored += inserted.length
+    }
+    return stored
   }
 
   /**

@@ -46,8 +46,8 @@ export async function requestBackfillBefore(
 
 /**
  * Asks for the stored days of ECB rates that have no blended rate on them or in the week before:
- * the history of a database that held the ECB's alone. It covers them in one request, and asks
- * nothing once they are filled.
+ * the history of a database that held the ECB's alone. It covers them in one request. Days for
+ * which no blended rate exists are asked for again after each daily run.
  */
 export async function requestBackfillOfBlend(sql: postgres.Sql): Promise<void> {
   await sql.begin(async (transaction: postgres.TransactionSql) => {

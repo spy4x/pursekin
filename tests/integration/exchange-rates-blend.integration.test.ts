@@ -267,3 +267,24 @@ Deno.test("rates.backfill: a failed blend range stores nothing and leaves the re
     expect(await rowCount(sql)).toBe(1)
   })
 })
+
+Deno.test("rates.backfill: a year of days for every currency the ECB lacks is stored in one run", async () => {
+  await withSchema(async (sql) => {
+    await storeRates(sql, [rate(`USD`, `1.1172`, `2026-10-30`)])
+    await requestBackfillBefore(sql, `2025-10-30`)
+    // About 120 currencies a day: more values than one statement can carry.
+    const letters = [...`ABCDEFGHIJKLMNOPQRSTUVWXYZ`]
+    const quotes = letters.slice(0, 5).flatMap((a) => letters.slice(0, 24).map((b) => `X${a}${b}`))
+    const days = Array.from(
+      { length: 365 },
+      (_, day) => new Date(Date.UTC(2025, 9, 30 + day)).toISOString().slice(0, 10),
+    )
+    const fake = fakeSources(
+      () => ({ success: true, output: { rates: PAST_DAYS, missing: quotes }, error: null }),
+      days.flatMap((day) => quotes.map((quote) => rate(quote, `2.5`, day, RATE_SOURCES.blend))),
+    )
+    await backfillOnce(sql, fake.setup)
+    expect(await rowCount(sql)).toBe(1 + PAST_DAYS.length + days.length * quotes.length)
+    expect(await openBackfillRequests(sql)).toEqual([])
+  })
+})
