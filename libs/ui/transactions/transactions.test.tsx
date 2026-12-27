@@ -647,6 +647,21 @@ describe("TransactionEditorScreen", () => {
     expect(text(document.querySelector("[data-e2e=transaction-save]"))).toBe("Add transaction")
   })
 
+  it("puts focus on the currency picker when the entry opens with no currency", async () => {
+    await mount(
+      <TransactionEditorScreen
+        {...editorDefaults}
+        value={{ ...editorDefaults.value, currency: null }}
+      />,
+    )
+    expect(document.activeElement?.id).toBe("transaction-currency")
+    await act(() => render(null, root!))
+
+    // With a currency the amount still takes the focus.
+    await mount(<TransactionEditorScreen {...editorDefaults} />)
+    expect(document.activeElement?.closest("[data-e2e=transaction-amount-field]")).not.toBe(null)
+  })
+
   it("puts focus on the account or category to fix, when opened for that", async () => {
     await mount(<TransactionEditorScreen {...editorDefaults} focusField="account" />)
     expect(document.activeElement?.getAttribute("data-e2e")).toBe("transaction-account")

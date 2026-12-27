@@ -246,15 +246,15 @@ function Editor(props: Shown): JSX.Element {
     chosenCategory?.kind === CategoryKind.EXPENSE
   const tags = props.tags ?? []
   // The amount takes focus when the page opens, so the quick entry is: type, Enter. An entry
-  // opened to fix its account or category focuses that field instead.
-  const amountBox = useRef<HTMLDivElement>(null)
+  // opened to fix its account or category focuses that field instead. With no currency the amount
+  // is disabled, so the focus goes to the currency picker, the field that needs an answer first.
   const fields = useRef<HTMLDivElement>(null)
   const split = useSplit(value, groups, change, fields)
   useEffect(() => {
-    const fix = props.focusField
-      ? fields.current?.querySelector<HTMLElement>(`#transaction-${props.focusField}`)
-      : null
-    const target = fix ?? amountBox.current?.querySelector("input")
+    const find = (field: string) =>
+      fields.current?.querySelector<HTMLElement>(`#transaction-${field}`)
+    const fix = props.focusField ? find(props.focusField) : null
+    const target = fix ?? find(value.currency === null ? "currency" : "amount")
     target?.focus()
   }, [])
   // A refused save moves focus to the first field it newly names, top to bottom. A field whose
@@ -428,7 +428,7 @@ function Editor(props: Shown): JSX.Element {
                 />
               </div>
             </div>
-            <div data-e2e="transaction-amount-field" ref={amountBox}>
+            <div data-e2e="transaction-amount-field">
               <Field
                 id="transaction-amount"
                 label={t.t(`TransactionEditor.amount`)}
