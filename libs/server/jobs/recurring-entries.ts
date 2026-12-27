@@ -286,8 +286,9 @@ export async function makeRecurringEntries(
 
 /**
  * A household's `maxTransactions` at `now`, mirroring the API's entitlement gate: no cap while
- * billing is off, else the cap of the plan the household is on, the free plan's once a lapsed
- * subscription's grace has ended.
+ * billing is off, else the cap of the plan the household is on ({@link groupPlanId}), an active
+ * gift or a purchase included. A lapsed subscription past its grace leaves the free plan's cap
+ * when no gift or purchase gives a plan.
  */
 async function entryAllowance(
   billing: PostgresBillingRepository,
