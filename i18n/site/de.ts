@@ -1778,7 +1778,7 @@ export default {
     "Pursekin prüft hochgeladene Dateien, sucht darin aber nicht nach Viren.",
   "SecurityLimits.auditTitle": "Keine Prüfung von außen",
   "SecurityLimits.auditText":
-    "Keine unabhängige Firma hat die Sicherheit von Pursekin geprüft, und es gibt keinen SOC-2-Bericht.",
+    "Keine unabhängige Firma hat die Sicherheit von Pursekin geprüft, und es gibt keinen SOC‑2‑Bericht.",
   "SecurityLimits.uptimeTitle": "Keine zugesagte Verfügbarkeit",
   "SecurityLimits.uptimeText": "Die Cloud kann zeitweise nicht erreichbar sein.",
   "SecurityLimits.rewardTitle": "Kein Geld für gemeldete Sicherheitslücken",
