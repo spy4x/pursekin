@@ -517,6 +517,56 @@ export default {
     "other":
       "Todo grupo novo começa no plano gratuito, que aceita até {count} notas. Este arquivo tem {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} membro. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} de membros. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} membros. Este arquivo tem mais.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} arquivo. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} de arquivos. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} arquivos. Este arquivo tem mais.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} conta. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} contas. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} contas. Este arquivo tem mais.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categoria. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categorias. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categorias. Este arquivo tem mais.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamento ou transferência. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos e transferências. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos e transferências. Este arquivo tem mais.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamento recorrente. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos recorrentes. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos recorrentes. Este arquivo tem mais.",
+  },
+  "GroupImport.planStorage":
+    "Todo grupo novo começa no plano gratuito, que aceita até {size} MB de arquivos. Este arquivo tem mais.",
   "GroupImport.failed": "A importação parou e nada foi salvo. Tente de novo.",
   "GroupImport.name": "Nome",
   "GroupImport.importing": "Importando…",
@@ -1393,6 +1443,7 @@ export default {
   "OnboardingCard.goTo": "Ir para {place}",
   "OnboardingCard.goToHighlighted": "Ir para o item destacado",
   "OnboardingCard.title": "Primeiros passos",
+  "OnboardingCard.firstSteps": "Primeiros passos",
   "OnboardingCard.tourOffer": "Chegou agora? Faça um tour rápido.",
   "OnboardingCard.tourStart": "Fazer o tour",
   "OnboardingCard.tourSkip": "Pular o tour",
@@ -1562,8 +1613,8 @@ export default {
   "GuestScreens.tryFromSignIn": "Você recebe uma conta de usuário nova e vazia neste navegador.",
   "GuestScreens.tryFromSignInDemo":
     "Você recebe uma conta de usuário nova com dados de exemplo para explorar.",
-  "GuestScreens.demoWipe":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo aqui é apagado toda noite às {time}, mesmo se você adicionar uma forma de entrar. Adicione uma assim mesmo para ver como funciona manter a conta de usuário.",
+  "GuestScreens.demoWipe": "Demo pública, apagada toda noite às {time}.",
+  "GuestScreens.createRealAccount": "Crie sua conta de usuário de verdade",
   "GuestScreens.banner":
     "Esta conta de usuário só existe neste navegador. Se os dados do navegador forem apagados, ela some. Adicione uma forma de entrar para não perdê-la.",
   "GuestScreens.hide": "Ocultar esta mensagem",

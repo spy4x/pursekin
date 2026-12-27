@@ -11,8 +11,9 @@ interface PostLine {
 }
 
 /**
- * The page addresses that name a blog post, and how. A German page has its own line under its `/de`
- * address. The words are not in the `site` catalog, because each post exists in one language only.
+ * The page addresses that name a blog post, and how. A German or Russian page has its own line
+ * under its `/de` or `/ru` address. The words are not in the `site` catalog, because each post exists
+ * in one language only.
  */
 export const POST_LINES = {
   "/alternatives": {
@@ -69,6 +70,31 @@ export const POST_LINES = {
     slug: `finanzguru-alternative-open-source`,
     before: `Ihr nutzt heute Finanzguru? Hier stehen die`,
     link: `Finanzguru-Alternativen im Vergleich`,
+  },
+  "/ru/features/budgets": {
+    slug: `kak-vesti-semeynyy-byudzhet`,
+    before: `Не знаете, какие лимиты поставить? Прочитайте,`,
+    link: `как вести семейный бюджет, с таблицей и примером на месяц`,
+  },
+  "/ru/for/couples": {
+    slug: `kak-vesti-semeynyy-byudzhet`,
+    before: `Доходы разные? Вот`,
+    link: `три способа складываться на общие расходы, с расчётом`,
+  },
+  "/ru/for/families": {
+    slug: `kak-vesti-semeynyy-byudzhet`,
+    before: `Начинаете с нуля? Посмотрите,`,
+    link: `как вести семейный бюджет в таблице`,
+  },
+  "/de/alternatives/firefly-iii-vs-actual-budget-vs-sure": {
+    slug: `haushaltsbuch-selbst-hosten`,
+    before: `Was Strom und Server im Monat kosten, steht hier:`,
+    link: `Haushaltsbuch selbst hosten`,
+  },
+  "/de/features/self-hosting": {
+    slug: `haushaltsbuch-selbst-hosten`,
+    before: `Du überlegst noch? Hier steht,`,
+    link: `was es kostet, ein Haushaltsbuch selbst zu hosten`,
   },
 } as const satisfies Readonly<Record<string, PostLine>>
 

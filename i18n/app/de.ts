@@ -515,6 +515,44 @@ export default {
     "other":
       "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Notizen erlaubt. Diese Datei enthält {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Mitglied erlaubt. Diese Datei enthält mehr.",
+    "other":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Mitglieder erlaubt. Diese Datei enthält mehr.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Datei erlaubt. Diese Datei enthält mehr.",
+    "other":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Dateien erlaubt. Diese Datei enthält mehr.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Konto erlaubt. Diese Datei enthält mehr.",
+    "other":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Konten erlaubt. Diese Datei enthält mehr.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Kategorie erlaubt. Diese Datei enthält mehr.",
+    "other":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Kategorien erlaubt. Diese Datei enthält mehr.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Buchung oder Umbuchung erlaubt. Diese Datei enthält mehr.",
+    "other":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Buchungen und Umbuchungen erlaubt. Diese Datei enthält mehr.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} wiederkehrende Buchung erlaubt. Diese Datei enthält mehr.",
+    "other":
+      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} wiederkehrende Buchungen erlaubt. Diese Datei enthält mehr.",
+  },
+  "GroupImport.planStorage":
+    "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {size} MB an Dateien erlaubt. Diese Datei enthält mehr.",
   "GroupImport.failed":
     "Der Import wurde abgebrochen, es wurde nichts gespeichert. Versuche es noch einmal.",
   "GroupImport.name": "Name",
@@ -1348,6 +1386,7 @@ export default {
   "OnboardingCard.goTo": "{place} öffnen",
   "OnboardingCard.goToHighlighted": "Hervorgehobenes Element öffnen",
   "OnboardingCard.title": "Los geht’s",
+  "OnboardingCard.firstSteps": "Erste Schritte",
   "OnboardingCard.tourOffer": "Neu hier? Mach eine kurze Tour.",
   "OnboardingCard.tourStart": "Tour starten",
   "OnboardingCard.tourSkip": "Tour überspringen",
@@ -1513,8 +1552,8 @@ export default {
   "GuestScreens.tryFromSignIn": "Du bekommst ein neues, leeres Benutzerkonto in diesem Browser.",
   "GuestScreens.tryFromSignInDemo":
     "Du bekommst ein neues Benutzerkonto mit Beispieldaten zum Erkunden.",
-  "GuestScreens.demoWipe":
-    "Das ist eine öffentliche Demo mit Beispieldaten. Hier wird jede Nacht um {time} alles gelöscht, auch wenn du eine Anmeldemethode hinzufügst. Füge trotzdem eine hinzu, um zu sehen, wie das Behalten eines Benutzerkontos funktioniert.",
+  "GuestScreens.demoWipe": "Öffentliche Demo, Löschung nachts um {time}.",
+  "GuestScreens.createRealAccount": "Echtes Benutzerkonto erstellen",
   "GuestScreens.banner":
     "Dieses Benutzerkonto gibt es nur in diesem Browser. Werden die Browserdaten gelöscht, ist es weg. Füge eine Anmeldemethode hinzu, um es zu behalten.",
   "GuestScreens.hide": "Diese Meldung ausblenden",
