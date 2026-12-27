@@ -9,7 +9,7 @@ tldr:
   - "Open Source mit Bankabruf auf dem eigenen Rechner: Hibiscus. Allein budgetieren, ohne Server: Actual Budget. Regeln auf eigenem Server: Firefly III."
   - "Pursekin, das ich entwickle, hat keinen Bankzugang. Du importierst Kontoauszüge als Datei, und ihr nutzt dasselbe Haushaltsbuch, jeder mit eigenem Login."
   - "Muss es gar nicht Open Source sein, ist Outbank am nächsten dran: Vertragserkennung und lokale Daten, 39,99 € im Jahr."
-topic: Questions
+topic: Fragen
 intro: "Sieben Wege, deine Finanzen im Blick zu behalten, vom Bankabruf bis zur selbst gehosteten App. Einer davon ist von mir, und wer Komfort sucht, ist woanders besser aufgehoben."
 cover: covers/finanzguru-alternative-open-source.svg
 coverAlt: "Ein Silbertablett mit angehobener Servierglocke. Darauf liegt ein aufgeschlitzter Umschlag mit einem Kontoauszug, drei Zeilen sind blau eingekreist. Der Butler hat sein Monokel darauf liegen lassen."
