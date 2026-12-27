@@ -1235,9 +1235,9 @@ function within(tools: Tools, from: number, to: number): number {
  * mid-month that missed an income. Euros are paid twice, on the 1st and the 15th: the first covers
  * the rent and the month's spending, so the calendar month is ahead from its first day, and the
  * second covers the spending alone, so the last 30 days are ahead on a 31st too, when they hold no
- * 1st. The dollar card has no
- * income: the monthly top-up from euros pays for it ({@link withTransfers}). Both hold with the
- * transfers counted as spending, so a month's spending in euros includes its top-up.
+ * 1st. The dollar card has no income: the monthly top-up from euros pays for it
+ * ({@link withTransfers}). Both hold with the transfers counted as spending, so a month's spending
+ * in euros includes its top-up.
  */
 export const ENTRY_PLANS: readonly {
   account: number
@@ -1337,9 +1337,9 @@ export const ENTRY_PLANS: readonly {
 /**
  * `group` with {@link ENTRY_MONTHS} months of entries by {@link ENTRY_PLANS}, each by a writer
  * who was a member by then (the account's author when none was). A plan with a `day` is dated
- * that day, other income and the rent the month's first day, spending anywhere in the month. A row is dropped when it is still to come or
- * would be older than its account. Every draw happens either way, so neither a group's age nor
- * the moment changes another row's draws.
+ * that day, other income and the rent the month's first day, spending anywhere in the month. A row
+ * is dropped when it is still to come or would be older than its account. Every draw happens either
+ * way, so neither a group's age nor the moment changes another row's draws.
  */
 function withEntries(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
   const authorAt = authorPicker(group)
