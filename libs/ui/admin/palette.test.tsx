@@ -219,7 +219,7 @@ describe("AdminSearchPalette", () => {
       "Users",
       "Groups",
       "# Settings",
-      "Theme | System | Has more options",
+      "Theme | System",
       "Single-key shortcuts | On",
       "Keyboard shortcuts",
       "# Account",

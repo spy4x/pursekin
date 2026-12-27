@@ -15,7 +15,7 @@ import { adminText } from "./i18n.ts"
 /** The blog's own pages' `g` sequences, next to the modules'. */
 const BLOG_PAGE_KEYS = new Set(["g h", "g n"])
 /** The app credentials page, reached from the API tokens page's menu, has a g sequence of its own. */
-const APPS_KEYS = `g r`
+const APPS_KEYS = `g q`
 
 function rows(path: string, modules = ADMIN_MODULES) {
   const seen = { navigated: [] as string[], filters: 0, shortcuts: 0 }
@@ -74,7 +74,7 @@ describe("admin keyboard shortcuts", () => {
     expect(goTo.map((row) => row.description)).toEqual(shown.map((m) => adminText().t(m.nav.name)))
   })
 
-  it("opens the app credentials with g r while the API tokens module is shown", () => {
+  it("opens the app credentials with g q while the API tokens module is shown", () => {
     const row = (modules?: AdminModule[]) =>
       rows("/", modules).list.find((row) => row.keys === APPS_KEYS)
     expect(row()?.href).toBe("/api-tokens/apps")

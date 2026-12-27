@@ -337,12 +337,12 @@ from the bytes, never the file name.
   but the kind's `readOptions` only sees the household, so the header key finds the question. An
   answer for another header than the file's asks again.
 - **The column screen.** The import page draws the question with the shared `ImportMapper`
-  (`libs/ui/imports/statement-columns.tsx`): "Amounts are" (one column, or money out and money in), the date
-  order and the number format, a select per field, and the first rows read in the browser as the
-  server will read them, with a sentence for each row that would not read. It starts on the guess,
-  without its `headerLine`, since it answers on the asked line, and always carries the upload's
-  account and categories, since the answer replaces the stored options. "Read again" stays off until
-  the date and the amount columns are chosen, each column once.
+  (`libs/ui/imports/statement-columns.tsx`): "Amounts are" (one column, or money out and money in),
+  the date order and the number format, a select per field, and the first rows read in the browser
+  as the server will read them, with a sentence for each row that would not read. It starts on the
+  guess, without its `headerLine`, since it answers on the asked line, and always carries the
+  upload's account and categories, since the answer replaces the stored options. "Read again" stays
+  off until the date and the amount columns are chosen, each column once.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
   replaces it and makes its saver the format's author. A saved format reads the header on the line
@@ -433,11 +433,11 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
   `not-asked`, a proposal the question cannot take. `guess` is the proposal as the option keys of
   an answer, for the column screen.
 - **The screen.** Above the column screen, when the question names `aiProvider`, the page offers
-  "Let AI read the format" (`libs/ui/imports/statement-ai-read.tsx`). Pressing it asks for the sample and
-  shows it in a consent panel: the provider's name, the masked text verbatim, and "Send this
-  sample" or "Cancel"; with `prompt: null` the panel says Pursekin reads the file on its own. Only
-  "Send this sample" sends, with one idempotency key per press. A read moves the page to the rows;
-  a refused reply fills the column screen with `guess` and asks the person to check it; each
+  "Let AI read the format" (`libs/ui/imports/statement-ai-read.tsx`). Pressing it asks for the
+  sample and shows it in a consent panel: the provider's name, the masked text verbatim, and "Send
+  this sample" or "Cancel"; with `prompt: null` the panel says Pursekin reads the file on its own.
+  Only "Send this sample" sends, with one idempotency key per press. A read moves the page to the
+  rows; a refused reply fills the column screen with `guess` and asks the person to check it; each
   refusal code shows as a sentence that quotes nothing from the file, and `AI_UNAVAILABLE` also
   hides the offer. The column screen stays usable throughout.
 
@@ -478,14 +478,14 @@ Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney. `@spy4x/bank-statem
 file, at most 5 MiB and 20,000 rows. The app comes from the bytes, never the file name: a zip, or
 two header columns only that app's export has together.
 
-The screen is "Import from another app" (`libs/ui/imports/history-import.tsx`): it lists the eight apps
-above the picker, each with the export to make in it (the browser never translates the app names,
-only the hints), asks for the optional currency, and leaves out the picker's "The first row can name
-the columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows" names the
-account and category each row goes to, or "New: <name>" for one the save creates, as read-only text,
-since the kind takes no choices. An editor or above opens it from the Accounts page's "More
-actions", from the link under an empty account list, or from the palette's "Import from another
-app".
+The screen is "Import from another app" (`libs/ui/imports/history-import.tsx`): it lists the eight
+apps above the picker, each with the export to make in it (the browser never translates the app
+names, only the hints), asks for the optional currency, and leaves out the picker's "The first row
+can name the columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows"
+names the account and category each row goes to, or "New: <name>" for one the save creates, as
+read-only text, since the kind takes no choices. An editor or above opens it from the Accounts
+page's "More actions", from the link under an empty account list, or from the palette's "Import from
+another app".
 
 - **Upload options.** `currency`, optional: the currency of a YNAB or Actual export, which name
   none. Left out, it is the household's base currency. Firefly III and the five phone apps above

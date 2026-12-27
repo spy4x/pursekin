@@ -142,9 +142,6 @@ export default {
   "HomeFaq.eyebrow": "Вопросы",
   "HomeFaq.title": "Прежде чем начать",
   "Pricing.crumb": "Цены",
-  "PricingFaq.referralQuestion": "Получу ли я что-нибудь за приглашение друга?",
-  "PricingFaq.referralAnswer":
-    "Да, на платном тарифе в приложении: поделитесь своей реферальной ссылкой, и обе группы получат месяц бесплатно, когда группа вашего друга оплатит тариф. Сам Seed остаётся бесплатным.",
   "PricingHero.eyebrow": "Цены",
   "PricingFaq.title": "О цене",
   "Pricing.title": "Цены Pursekin: облако за {monthly} в месяц, свой сервер бесплатно",
@@ -221,8 +218,6 @@ export default {
     "Пароли хешируются PBKDF2-SHA-256 через Web Crypto, по умолчанию 600 000 итераций",
   "FeatureSignIn.fact2": "Подписанные cookie сеанса и журнал всех событий входа",
   "FeatureSignIn.fact3": "Личные API-токены, которые хранятся только как хеши с ключом",
-  "FeatureSignIn.mcp":
-    "MCP-сервер по адресу <code>/api/v1/mcp</code>: человек разрешает Claude или Gemini доступ к одной группе и может отозвать его в любой момент. <guide>Как настроить</guide>",
   "FeatureSignIn.code": "Код входа",
   "FeatureTeams.nav": "Семьи и роли",
   "FeatureTeams.title": "Одна семья, у каждого свой логин",
@@ -232,8 +227,6 @@ export default {
   "FeatureTeams.fact2": "Каждый видит только те семьи, в которых состоит",
   "FeatureTeams.fact3": "Приглашения, смена ролей и передача владения — у каждого свои тесты",
   "FeatureTeams.code": "Код групп",
-  "FeatureBilling.referral":
-    "Бонус за приглашение: поделитесь ссылкой, и обе группы получат месяц бесплатно, как только друг оплатит тариф",
   "FeatureExport.nav": "Экспорт",
   "FeatureExport.title": "Ваши данные уходят вместе с вами",
   "FeatureExport.lead":
@@ -262,8 +255,6 @@ export default {
   "FeatureLanguages.fact2": "Числа и даты — через встроенный в браузер Intl",
   "FeatureLanguages.fact3": "Арабские страницы читаются справа налево",
   "FeatureLanguages.code": "Руководство по переводу",
-  "FeatureAdmin.fact4":
-    "Отзывы из приложения: человек жмёт F, а вы отвечаете по почте из админ-панели",
   "FeatureLiveSync.nav": "Синхронизация",
   "FeatureLiveSync.title": "В реальном времени на каждом устройстве, даже без сети",
   "FeatureLiveSync.lead":
@@ -343,9 +334,6 @@ export default {
     "T и Enter добавляют операцию. Затем Ctrl+K находит оплату отеля по слову с опечаткой, по слову на кириллице и по слову в неверной раскладке, а Enter открывает её.",
   "Loops.shortcutsCaption":
     "Нажмите T, чтобы добавить операцию, и Ctrl+K (⌘K на Mac), чтобы найти её. Поиск прощает опечатки, кириллицу и неверную раскладку клавиатуры.",
-  "AdminTour.feedback": "Отзывы",
-  "AdminTour.feedbackText":
-    "Что люди присылают из приложения, со страницей и оценкой. Ответить можно по почте.",
   "Blog.title": "Блог",
   "Blog.intro": "Что мы делаем и чему учимся по дороге.",
   "Blog.rssLabel": "Подписаться на RSS-ленту блога",

@@ -298,10 +298,10 @@ Deno.test(`a seed blog post runs the full check, because tests read it`, () =>
     expect(await repo.calls()).toEqual(FULL_CHECK)
   }))
 
-Deno.test(`a Lighthouse fixture post runs the scoped check, because tests parse it`, () =>
+Deno.test(`a Lighthouse fixture post runs the full check, because tests parse it`, () =>
   withRepo(async (repo) => {
     await pushFiles(repo, [`apps/mpa/lighthouse/posts/x.md`])
-    expect(await repo.calls()).toEqual(SCOPED_CHECK)
+    expect(await repo.calls()).toEqual(FULL_CHECK)
   }))
 
 Deno.test(`Markdown deeper inside i18n runs the scoped check`, () =>

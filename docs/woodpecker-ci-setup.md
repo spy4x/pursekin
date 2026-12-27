@@ -14,7 +14,8 @@ protection requires both. In `spy4x/pursekin` itself, a pull request's `check`, 
 [on GitHub](#pull-request-steps-on-github).
 
 The nightly run adds three workflows: `e2e-full.yml`, the whole browser suite in four shards,
-`e2e-switched.yml`, the browser specs that need a stack started with a switch, and `nightly-notice.yml`, which [reports a red night](#the-notice-of-a-red-night).
+`e2e-switched.yml`, the browser specs that need a stack started with a switch, and
+`nightly-notice.yml`, which [reports a red night](#the-notice-of-a-red-night).
 
 `ci.yml` runs on every pull request, every push to `main` and every release tag `v<digit>*`.
 It also runs nightly on `main` (below). `ci-browser.yml` runs on each except pushes to `main`. A tag
@@ -190,13 +191,13 @@ the host with it.
   measures either way, and prints the load at the end and at its highest. When only performance
   failed and the host was busy during the run, it waits again, up to 8 minutes, and measures the
   failed pages once more, three runs each; that result decides (`measure.ts`). It starts when
-  `ready`, `browser` and `e2e-smoke` have ended, so nothing else of `ci-browser.yml` runs beside it. The nightly run and a tag run it unless `browser` failed, and a
-  push to `main` never. A pull request runs it only when it changes a file the website is built
-  from: the `path` list of the step in `ci-browser.yml` (`apps/mpa`, `libs/ui`, `libs/domain`, the
-  `libs/server` members the website imports, the two API files its stand-in blog API serves, `i18n`,
-  the guides in `docs/*.md` and their pictures in `docs/*.svg`, the manifests, `deno.lock` and
-  `ci-browser.yml` itself). A new import of the website from another folder adds that folder to the
-  list.
+  `ready`, `browser` and `e2e-smoke` have ended, so nothing else of `ci-browser.yml` runs beside it.
+  The nightly run and a tag run it unless `browser` failed, and a push to `main` never. A pull
+  request runs it only when it changes a file the website is built from: the `path` list of the step
+  in `ci-browser.yml` (`apps/mpa`, `libs/ui`, `libs/domain`, the `libs/server` members the website
+  imports, the two API files its stand-in blog API serves, `i18n`, the guides in `docs/*.md`, the
+  manifests, `deno.lock` and `ci-browser.yml` itself). A new import of the website from another
+  folder adds that folder to the list.
 - `image-node`, `image-bun`, `image-mpa-node` and `image-mpa-bun` build the Node and Bun images of
   the API and the website with kaniko, pushing nothing. A push to `main` always builds them, the
   nightly run and a tag never (`release.yml` builds the images on a tag);

@@ -1,6 +1,6 @@
 /// <reference lib="deno.ns" />
 /**
- * Holds what the nightly run does beside `ci.yml` and `ci-browser.yml`: `e2e-full` runs after an
+ * Holds what the nightly run does beside `ci.yml` and `ci-browser.yml`: `e2e-full.yml` runs after an
  * earlier failure, `e2e-switched.yml` runs the specs that need a switch, and `nightly-notice.yml`
  * sends one notice when a step failed and none when all passed. The notice's script is taken from
  * the workflow file and run against a server that stands for both Woodpecker and ntfy.
@@ -36,8 +36,8 @@ async function nightly(): Promise<string[]> {
 }
 
 Deno.test(`e2e-full runs on the nightly run whether or not an earlier step failed`, async () => {
-  expect((await workflow(`ci-browser`)).steps[`e2e-full`].when)
-    .toEqual([{ event: `cron`, status: [`success`, `failure`] }])
+  expect((await workflow(`e2e-full`)).when)
+    .toEqual([{ event: `cron`, cron: `nightly`, status: [`success`, `failure`] }])
 })
 
 Deno.test(`only the nightly cron creates the switched specs' workflow and the notice's`, async () => {
@@ -54,7 +54,7 @@ Deno.test(`only the nightly cron creates the switched specs' workflow and the no
 
 Deno.test(`the switched specs run nightly as e2e-full does, on copies of ci.yml's services`, async () => {
   const { steps, services } = await workflow(`e2e-switched`)
-  const { steps: { "e2e-full": full } } = await workflow(`ci-browser`)
+  const { steps: { "e2e-full": full } } = await workflow(`e2e-full`)
   const { E2E_LOCAL_TIMEOUT: _deadline, ...environment } = full.environment!
   expect(Object.keys(steps)).toEqual([`e2e-switched`])
   expect(steps[`e2e-switched`]).toEqual({
@@ -107,8 +107,9 @@ const ran = (name: string, state: string, children: [name: string, state: string
 const OWN = ran(`nightly-notice`, `running`, [[`nightly-notice`, `running`]])
 const GREEN = [
   ran(`ci`, `success`, [[`clone`, `success`], [`check`, `success`]]),
-  ran(`ci-browser`, `success`, [[`postgres`, `success`], [`e2e-full`, `success`]]),
+  ran(`ci-browser`, `success`, [[`postgres`, `success`], [`browser`, `success`]]),
   ran(`e2e-switched`, `success`, [[`e2e-switched`, `success`]]),
+  ran(`e2e-full`, `success`, [[`postgres`, `success`], [`e2e-full`, `success`]]),
 ]
 
 /**

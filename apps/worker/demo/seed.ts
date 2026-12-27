@@ -128,8 +128,7 @@ export async function seedDemo(
   const admin = options.adminPassword === null
     ? null
     : await ensureAdmin(db, sql, options.pepper, options.adminPassword)
-  // Sign-up answers `null` for a taken address and for a refused one alike, so "exists already"
-  // is decided here, not from its answer.
+  // Sign-up answers `null` for a taken and for a refused address alike, so this decides "exists".
   if (await db.authStore.findKey(PASSWORD_METHOD, populationMarker(options.dataSeed))) return false
 
   const data = fakeDemoData(options.dataSeed, now)

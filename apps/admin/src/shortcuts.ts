@@ -24,7 +24,7 @@ export const ADMIN_GO_KEYS: Readonly<Record<string, string>> = {
   newsletter: "m",
   blog: "p",
   "contact-links": "l",
-  feedback: "f",
+  feedback: "w",
   catalog: "c",
   audit: "a",
   jobs: "j",
@@ -36,7 +36,7 @@ export const ADMIN_GO_KEYS: Readonly<Record<string, string>> = {
 
 /**
  * A module's own pages that a `g` sequence opens too, while the module is shown: `g h` the blog's
- * sharing channels, `g n` the live posts that still need sharing, `g r` the app credentials.
+ * sharing channels, `g n` the live posts that still need sharing, `g q` the app credentials.
  */
 const MODULE_GO_PAGES: readonly (AdminGoTo & { module: string })[] = [
   {
@@ -56,7 +56,7 @@ const MODULE_GO_PAGES: readonly (AdminGoTo & { module: string })[] = [
   {
     module: `api-tokens`,
     id: `app-credentials`,
-    keys: `g r`,
+    keys: `g q`,
     key: `AdminShortcuts.appCredentials`,
     href: `/api-tokens/apps`,
   },

@@ -404,7 +404,7 @@ it(`gives a gift with the dialog's key, kept for a retry and fresh for the next 
   expect(state.gift.value).toEqual({ groupId: GROUP_ID, gift: GIFT })
   expect(state.dialog.value).toEqual({ dialog: null, error: null, pending: false })
   expect(toasts.list.value.map((toast) => toast.body)).toContain(
-    `⁨Family⁩ has the Pro plan free now.`,
+    `⁨Family⁩ has the Household plan free now.`,
   )
 })
 

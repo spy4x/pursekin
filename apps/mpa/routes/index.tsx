@@ -315,7 +315,7 @@ function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
 }
 
 /** `ticket` is the page view's `State.formTicket`: the API mails only for a form that carries one. */
-function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
+function Newsletter({ ticket }: { ticket: string }): JSX.Element {
   const { t, href } = useSite()
   return (
     <Band tone="alt" id="newsletter" labelledBy="newsletter-title" width="3xl">
@@ -334,7 +334,7 @@ function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
         >
           {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
           <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
-          {ticket && <input type="hidden" name="ticket" value={ticket} />}
+          <input type="hidden" name="ticket" value={ticket} />
           <label for="home-email" class="text-sm font-medium">{t.t(`NewsletterForm.email`)}</label>
           <div class="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -394,7 +394,8 @@ function Questions(): JSX.Element {
  */
 export default define.page(function Home({ state }) {
   const { t } = useSite()
-  const newsletter = Boolean(state.newsletter)
+  // Without a ticket the API would mail nobody, so the page shows no form and no link to one.
+  const newsletter = Boolean(state.formTicket)
   const head: SitePageHead = {
     ...homeHead(t),
     og: `home`,
@@ -407,7 +408,7 @@ export default define.page(function Home({ state }) {
       <Who />
       <Ways newsletter={newsletter} />
       <Questions />
-      {newsletter && <Newsletter ticket={state.formTicket} />}
+      {state.formTicket && <Newsletter ticket={state.formTicket} />}
     </SiteFrame>
   )
 })

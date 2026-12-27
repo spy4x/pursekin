@@ -360,6 +360,8 @@ for (const script of [`e2e/spa/run.sh`, `infra/scripts/e2e-local.sh`]) {
         exec 3>"$SCRATCH/calls"
         setsid() { shift; "$@"; }
         timeout() { shift; "$@"; }
+        without_inherited_fds() { "$@"; }
+        LABELS=(--label run=test)
         answers() { :; }
         log() { :; }
         deno() { exit 42; }
@@ -383,7 +385,6 @@ for (const script of [`e2e/spa/run.sh`, `infra/scripts/e2e-local.sh`]) {
           env: {
             CONTAINER: `engine`,
             SCRATCH: dir,
-            IMAGE_LABEL: `run=test`,
             SPA_SERVER: local ? `` : mode,
             BUILT_SERVER: mode,
             HELP: help,

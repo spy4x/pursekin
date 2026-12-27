@@ -324,7 +324,13 @@ describe("OnboardingView under a plan that refuses actions", () => {
   })
 
   it("offers Finish once the steps left are done, when the group's plan allows nothing", async () => {
-    const steps = { ...fresh.steps, emailVerified: true, notificationsOn: true, twoFactorOn: true }
+    const steps = {
+      ...fresh.steps,
+      accountCreated: true,
+      emailVerified: true,
+      notificationsOn: true,
+      twoFactorOn: true,
+    }
     const { store, commands } = storeOver({ ...fresh, steps })
     await mountOn(store, testLimits(0, { maxMembers: 1 }))
 

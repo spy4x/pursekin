@@ -66,7 +66,7 @@ export const handler = define.handlers({
         <AlternativeBody
           page={page}
           demo={demoHref(ctx.state)}
-          newsletter={ctx.state.newsletter}
+          newsletter={Boolean(ctx.state.formTicket)}
         />
       </SiteFrame>,
     )

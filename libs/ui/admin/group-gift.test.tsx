@@ -274,7 +274,7 @@ describe(`the gift on the admin group page`, () => {
   it(`shows a viewer the gift's plan, reason, giver and end date, with no action`, async () => {
     await mount(<AdminGroupScreen {...props([], { operator: viewer, gift })} />)
     const fact = find(FACT).textContent
-    expect(fact).toContain(`Pro`)
+    expect(fact).toContain(`Household`)
     expect(fact).toContain(`Family and friends`)
     expect(fact).toContain(`Olga Operator`)
     expect(fact).toContain(`15 Jan 2027`)
@@ -335,7 +335,7 @@ describe(`the gift dialogs`, () => {
     const calls: unknown[][] = []
     await mount(<AdminGroupScreen {...props(calls, { dialog: { kind: `gift` } })} />)
     expect(has(`[data-e2e=admin-group-gift-plan] input[type=radio]`)).toBe(false)
-    expect(find(`[data-e2e=admin-group-dialog]`).textContent).toContain(`Pro`)
+    expect(find(`[data-e2e=admin-group-dialog]`).textContent).toContain(`Household`)
     await type(`[data-e2e=admin-group-gift-reason]`, `  Family and friends `)
     await type(`[data-e2e=admin-group-gift-ends]`, `2027-01-15`)
     await submit(`[data-e2e=admin-group-action-submit]`)

@@ -41,6 +41,8 @@ const SHARED_DATABASE_WIRING =
   `the worker shares the API's database wiring; apps/api/services moves out in seed#2143`
 const BLOG_FIGURES = `the admin preview draws the website's figures; they move in seed#2129`
 const CHECKS_APPS_AGREE = `the test's job is to check that two apps agree`
+const CLIPPER_USES_APP = `the Clipper shows the app's own words and splits an entry as the app does`
+const BUDGET_MESSAGE = `the daily budget message must show the very figure the Budgets screen does`
 
 const EXCEPTIONS: Exception[] = [
   {
@@ -74,15 +76,41 @@ const EXCEPTIONS: Exception[] = [
     reason: CHECKS_APPS_AGREE,
   },
   {
-    file: `apps/mpa/admin-modules.test.ts`,
-    specifier: `../admin/src/modules/registry.ts`,
-    reason: CHECKS_APPS_AGREE,
-  },
-  {
     file: `apps/mpa/lighthouse/blog-api.ts`,
     specifier: `../../api/routes/blog.ts`,
     reason: `the Lighthouse helper serves the real blog route, so the budget measures what ships`,
   },
+  {
+    file: `apps/extension/src/entry-form.ts`,
+    specifier: `../../spa/src/state/transaction-parts.ts`,
+    reason: CLIPPER_USES_APP,
+  },
+  {
+    file: `apps/extension/src/views/clipper-view.tsx`,
+    specifier: `../../../spa/src/state/transaction-parts.ts`,
+    reason: CLIPPER_USES_APP,
+  },
+  ...[`ru`, `es`, `de`, `pt-BR`, `ar`, `fr`, `ja`, `zh-CN`].map((language) => ({
+    file: `apps/extension/src/popup.tsx`,
+    specifier: `../../spa/src/i18n/${language}.ts`,
+    reason: CLIPPER_USES_APP,
+  })),
+  {
+    file: `apps/mpa/screenshots/capture.ts`,
+    specifier: `../../spa/src/native-app.ts`,
+    reason: `the phone pictures are taken as the native app, under the name the app checks`,
+  },
+  {
+    file: `apps/worker/budget-reader.ts`,
+    specifier: `../api/features/budgets/dependencies.ts`,
+    reason: BUDGET_MESSAGE,
+  },
+  {
+    file: `apps/worker/budget-reader.ts`,
+    specifier: `../api/features/budgets/handlers.ts`,
+    reason: BUDGET_MESSAGE,
+  },
+  { file: `apps/worker/budget-reader.ts`, specifier: `../api/services/db-base.ts` },
   { file: `apps/worker/+main.ts`, specifier: `../api/services/config-env.ts` },
   { file: `apps/worker/+main.ts`, specifier: `../api/services/db-base.ts` },
   { file: `apps/worker/demo/history.ts`, specifier: `../../api/services/admin.ts` },

@@ -913,11 +913,11 @@ describe("a blog post", () => {
     expect(body).not.toContain(`data-e2e="cta-github"`)
   })
 
-  it("keeps the demo and RSS but drops every signup when tickets fail", async () => {
+  it("keeps the pages and RSS but drops every signup when tickets fail", async () => {
     const down = { "/api/subscribers/ticket": () => new Response(null, { status: 503 }) }
     const { get } = await blogSite({ ...answers(FULL), ...down })
     const post = await get("/blog/cron-jobs")
-    expect(post.body).toContain(`data-e2e="cta-github"`)
+    expect(post.status).toBe(200)
     expect(post.body).not.toContain(`action="/subscribe"`)
     const home = await get("/")
     expect(home.status).toBe(200)

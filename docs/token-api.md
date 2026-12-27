@@ -1021,5 +1021,5 @@ routes in this page's sections above. A write route sends a command the same way
 
 This file is the text of the website's page `/docs/api` (`apps/mpa/routes/[[lang]]/docs/api.tsx`),
 the page a product extends. Once its sections document the product's routes, make `apiDocsOn` in
-`libs/ui/shell/progressive.tsx` return true for them: that shows the page, its docs-index link, and the
-token screens' link to it. Pursekin's does, so its page and those links are always on.
+`libs/ui/shell/progressive.tsx` return true for them: that shows the page, its docs-index link, and
+the token screens' link to it. Pursekin's does, so its page and those links are always on.

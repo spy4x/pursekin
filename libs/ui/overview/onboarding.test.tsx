@@ -618,23 +618,48 @@ describe("first steps under a plan that refuses actions", () => {
     onboardingSteps(ENGLISH, NONE, "g-1", undefined, guest, true, refused).map((step) => step.id)
 
   it("leaves out the note step at a note cap of 0, whose welcome note the group never gets", () => {
-    expect(ids({ notes: true })).toEqual(["email", "invite", "notifications", "two-factor"])
-    expect(ids({ notes: true }, true)).toEqual(["keep"])
+    expect(ids({ notes: true })).toEqual([
+      "account",
+      "email",
+      "invite",
+      "notifications",
+      "two-factor",
+    ])
+    expect(ids({ notes: true }, true)).toEqual(["keep", "account"])
   })
 
   it("leaves out the invitation step at a member cap of 1", () => {
-    expect(ids({ members: true })).toEqual(["email", "note", "notifications", "two-factor"])
+    expect(ids({ members: true })).toEqual([
+      "account",
+      "email",
+      "note",
+      "notifications",
+      "two-factor",
+    ])
   })
 
   it("keeps every step when the plan refuses nothing", () => {
-    expect(ids({})).toEqual(["email", "note", "invite", "notifications", "two-factor"])
+    expect(ids({})).toEqual([
+      "account",
+      "email",
+      "note",
+      "invite",
+      "notifications",
+      "two-factor",
+    ])
   })
 
-  it("draws three steps and offers Finish once they are done, when the plan allows nothing", async () => {
-    const done = { ...NONE, emailVerified: true, notificationsOn: true, twoFactorOn: true }
+  it("draws four steps and offers Finish once they are done, when the plan allows nothing", async () => {
+    const done = {
+      ...NONE,
+      accountCreated: true,
+      emailVerified: true,
+      notificationsOn: true,
+      twoFactorOn: true,
+    }
     const { calls } = await mount({ refused: { notes: true, members: true }, steps: done })
 
-    expect(stepLines().length).toBe(3)
+    expect(stepLines().length).toBe(4)
     await press("Finish")
 
     expect(calls.log).toEqual(["dismiss"])

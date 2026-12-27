@@ -148,9 +148,6 @@ export default {
   "HomeFaq.eyebrow": "Questions",
   "HomeFaq.title": "Avant de commencer",
   "Pricing.crumb": "Tarifs",
-  "PricingFaq.referralQuestion": "Est-ce que je gagne quelque chose en invitant un ami ?",
-  "PricingFaq.referralAnswer":
-    "Oui, avec un forfait payant dans l’application : partagez votre lien de parrainage, et les deux groupes obtiennent un mois offert dès que le groupe de votre ami paie. Seed lui-même reste gratuit.",
   "PricingHero.eyebrow": "Tarifs",
   "PricingFaq.title": "À propos du prix",
   "Pricing.title": "Tarifs Pursekin : cloud à {monthly} par mois, auto-hébergé gratuit",
@@ -228,8 +225,6 @@ export default {
   "FeatureSignIn.fact2":
     "Cookies de session signés, et une piste d’audit de chaque événement de connexion",
   "FeatureSignIn.fact3": "Jetons d’API personnels, stockés uniquement sous forme de hachages à clé",
-  "FeatureSignIn.mcp":
-    "Un point d’accès MCP, <code>/api/v1/mcp</code> : chacun approuve Claude ou Gemini pour un groupe et peut révoquer l’accès à tout moment. <guide>Comment le configurer</guide>",
   "FeatureSignIn.code": "Lire le code source de la connexion",
   "FeatureTeams.nav": "Foyers et rôles",
   "FeatureTeams.title": "Un foyer, chacun avec son propre identifiant",
@@ -240,8 +235,6 @@ export default {
   "FeatureTeams.fact3":
     "Invitations, changements de rôle et transfert de propriété, chacun avec ses tests",
   "FeatureTeams.code": "Lire le domaine des groupes",
-  "FeatureBilling.referral":
-    "Une récompense de parrainage : partagez votre lien, et les deux groupes obtiennent un mois offert dès que votre ami paie",
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Vos données partent avec vous",
   "FeatureExport.lead":
@@ -270,8 +263,6 @@ export default {
   "FeatureLanguages.fact2": "Les nombres et les dates via l’Intl du navigateur",
   "FeatureLanguages.fact3": "Les pages en arabe se lisent de droite à gauche",
   "FeatureLanguages.code": "Lire le guide de traduction",
-  "FeatureAdmin.fact4":
-    "Avis depuis l’app, les gens appuient sur F et vous répondez par e-mail depuis l’app d’administration",
   "FeatureLiveSync.nav": "Synchro en direct",
   "FeatureLiveSync.title": "En direct sur chaque appareil, même hors ligne",
   "FeatureLiveSync.lead":
@@ -355,9 +346,6 @@ export default {
     "T puis Enter ajoutent une opération. Ctrl+K retrouve ensuite un paiement d’hôtel à partir d’un mot mal orthographié, d’un mot en cyrillique et d’un mot tapé avec la mauvaise disposition de clavier, et Enter l’ouvre.",
   "Loops.shortcutsCaption":
     "Appuyez sur T pour ajouter une opération et sur Ctrl+K (⌘K sur Mac) pour en retrouver une. La recherche pardonne les fautes de frappe, le cyrillique et la mauvaise disposition de clavier.",
-  "AdminTour.feedback": "Avis",
-  "AdminTour.feedbackText":
-    "Ce que les gens envoient depuis l’app, avec la page et la note. Vous répondez par e-mail.",
   "Blog.title": "Blog",
   "Blog.intro": "Ce que nous construisons, et ce que nous apprenons en chemin.",
   "Blog.rssLabel": "S’abonner au flux RSS du blog",

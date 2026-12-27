@@ -636,7 +636,6 @@ describe("SearchPalette", () => {
       "New transaction | In Home",
       "New transfer | In Home",
       "New account | In Home",
-      "Connect an app",
     ])
     for (const row of [...before, ...notesQuery, ...tagQuery]) {
       expect(row).not.toMatch(/^(# Notes|Notes|New note|Import notes)\b/)

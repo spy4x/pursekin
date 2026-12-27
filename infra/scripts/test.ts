@@ -62,6 +62,7 @@ export const GROUPS: TestGroup[] = [
       `apps/api`,
       `apps/spa/src`,
       `apps/admin/src`,
+      `apps/extension/src`,
       `apps/worker`,
       `apps/healthcheck.test.ts`,
       `libs`,
@@ -123,8 +124,6 @@ export const GROUPS: TestGroup[] = [
       `tests/compose-profiles.test.ts`,
       `tests/compose-runtime.test.ts`,
       `tests/console-calls.test.ts`,
-      // Pursekin: it holds the notes-off spec in the pull-request check.
-      `tests/ci-notes-off.test.ts`,
       `tests/demo-video-stack.test.ts`,
       `tests/dockerfile-base.test.ts`,
       `tests/dockerignore.test.ts`,
@@ -222,7 +221,11 @@ export const GROUPS: TestGroup[] = [
   // script of the workflow's required check.
   {
     flags: [`--allow-read`, `--allow-write`, `--allow-run=bash,deno,git`],
-    paths: [`infra/scripts/browser-plan.test.ts`, `tests/github-browser-workflow.test.ts`],
+    paths: [
+      `infra/scripts/browser-plan.test.ts`,
+      `tests/github-browser-workflow.test.ts`,
+      `tests/ci-notes-off.test.ts`,
+    ],
   },
   // Runs the task's script with a fake `deno` first on PATH.
   {

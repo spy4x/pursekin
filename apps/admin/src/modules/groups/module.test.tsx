@@ -222,7 +222,9 @@ describe(`one group's page in the admin app`, () => {
 
     expect(widgetIds(paths)).toEqual([])
     expect(asked(paths, `/files`)).toHaveLength(1)
-    expect(noWidgetsCard()).not.toBe(null)
+    expect(membersOnly()).toBe(
+      `Every widget on this group's Overview page shows the group's own figures, so only its members can see them.`,
+    )
     expect(hasFilesTab()).toBe(true)
     expect(commandIds()).toContain(`group-tab-files`)
     expect(countTerms()).toEqual(expect.arrayContaining([`Tags`, `Files`]))

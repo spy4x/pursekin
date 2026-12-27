@@ -149,9 +149,6 @@ export default {
   "HomeFaq.eyebrow": "Fragen",
   "HomeFaq.title": "Bevor du loslegst",
   "Pricing.crumb": "Preise",
-  "PricingFaq.referralQuestion": "Bekomme ich etwas, wenn ich Freunde einlade?",
-  "PricingFaq.referralAnswer":
-    "Ja, mit einem bezahlten Tarif in der App: Teile deinen Empfehlungslink, und beide Gruppen bekommen einen Monat gratis, sobald die Gruppe der eingeladenen Person bezahlt. Seed selbst bleibt kostenlos.",
   "PricingHero.eyebrow": "Preise",
   "PricingFaq.title": "Zum Preis",
   "Pricing.title": "Pursekin-Preise: Cloud {monthly} im Monat, selbst hosten gratis",
@@ -228,8 +225,6 @@ export default {
     "Passwörter mit PBKDF2-SHA-256 über Web Crypto gehasht, standardmäßig mit 600.000 Runden",
   "FeatureSignIn.fact2": "Signierte Sitzungscookies und ein Audit-Trail für jedes Anmeldeereignis",
   "FeatureSignIn.fact3": "Persönliche API-Tokens, nur als Hashes mit Schlüssel gespeichert",
-  "FeatureSignIn.mcp":
-    "Ein MCP-Endpunkt, <code>/api/v1/mcp</code>: Man gibt Claude oder Gemini für eine Gruppe frei und kann den Zugriff jederzeit widerrufen. <guide>So richtest du es ein</guide>",
   "FeatureSignIn.code": "Code der Anmeldung lesen",
   "FeatureTeams.nav": "Haushalte und Rollen",
   "FeatureTeams.title": "Ein Haushalt, jede Person mit eigenem Login",
@@ -240,8 +235,6 @@ export default {
   "FeatureTeams.fact3":
     "Einladungen, Rollenwechsel und Übertragung der Inhaberschaft, jeweils mit eigenen Tests",
   "FeatureTeams.code": "Code der Gruppen lesen",
-  "FeatureBilling.referral":
-    "Eine Empfehlungsprämie: Teile deinen Link, und beide Gruppen bekommen einen Monat gratis, sobald die eingeladene Person bezahlt",
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Deine Daten gehen mit dir",
   "FeatureExport.lead":
@@ -270,8 +263,6 @@ export default {
   "FeatureLanguages.fact2": "Zahlen und Daten über das Intl des Browsers",
   "FeatureLanguages.fact3": "Arabische Seiten laufen von rechts nach links",
   "FeatureLanguages.code": "Übersetzungsanleitung lesen",
-  "FeatureAdmin.fact4":
-    "Feedback aus der App: Leute drücken F, und du antwortest per E-Mail aus der Admin-App",
   "FeatureLiveSync.nav": "Live-Sync",
   "FeatureLiveSync.title": "Live auf jedem Gerät, auch offline",
   "FeatureLiveSync.lead":
@@ -347,12 +338,9 @@ export default {
     "Erfasse Buchungen ohne Verbindung. Sie warten auf diesem Gerät und werden gesendet, sobald du wieder verbunden bist.",
   "Loops.shortcutsName": "Tastenkürzel",
   "Loops.shortcutsTitle":
-    "T und Enter fügen eine Buchung hinzu. Danach findet Ctrl+K eine Hotelzahlung über ein falsch geschriebenes Wort, ein kyrillisches Wort und ein Wort im falschen Tastaturlayout, und Enter öffnet sie.",
+    "T und Enter fügen eine Buchung hinzu. Danach findet Strg+K eine Hotelzahlung über ein falsch geschriebenes Wort, ein kyrillisches Wort und ein Wort im falschen Tastaturlayout, und Enter öffnet sie.",
   "Loops.shortcutsCaption":
-    "Drück T, um eine Buchung hinzuzufügen, und Ctrl+K (⌘K auf dem Mac), um eine zu finden. Die Suche verzeiht Tippfehler, Kyrillisch und das falsche Tastaturlayout.",
-  "AdminTour.feedback": "Feedback",
-  "AdminTour.feedbackText":
-    "Was Leute aus der App schicken, mit Seite und Bewertung. Du antwortest per E-Mail.",
+    "Drück T, um eine Buchung hinzuzufügen, und Strg+K (⌘K auf dem Mac), um eine zu finden. Die Suche verzeiht Tippfehler, Kyrillisch und das falsche Tastaturlayout.",
   "Blog.title": "Blog",
   "Blog.intro": "Was wir bauen und was wir dabei lernen.",
   "Blog.rssLabel": "RSS-Feed des Blogs abonnieren",

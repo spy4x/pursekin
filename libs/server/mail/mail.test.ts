@@ -762,7 +762,7 @@ describe("mail in the reader's language (#277)", () => {
       locale: "de-DE",
       timeZone: "Pacific/Auckland",
       hourCycle: null,
-    }).slice(11)
+    }).slice(12)
     expect(notice.subject).toBe("Deine Testphase für Pro endet am 15. Oktober 2026")
   })
 

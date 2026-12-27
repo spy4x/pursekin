@@ -261,7 +261,7 @@ function refuse(
  *
  * - `FREQ` is daily, weekly, monthly or yearly, and `INTERVAL` at most
  *   {@link RECURRING_INTERVAL_MAX}.
- * - Weekly names its weekdays (`BYDAY=MO,TH`), without a number and each once.
+ * - Weekly names its weekdays (`BYDAY=MO,TH`), without a number; one named twice is kept once.
  * - Monthly names its days (`BYMONTHDAY`; one named twice is kept once), from 1 to 28 or -1 for
  *   the last day of the month: day 29, 30 or 31 would leave out the months that lack it.
  * - Daily and yearly take no `BY` part; yearly repeats on the start date's day, which therefore
@@ -298,10 +298,6 @@ export function parseRecurrence(text: string, startDate: string): string {
       `invalid`,
       `A repeat takes no BYMONTH and starts its week on Monday`,
     )
-  }
-  // The parser keeps a weekday named twice (`BYDAY=MO,MO`) and drops a repeated day of the month.
-  if (new Set(rule.byDay.map((day) => day.weekday)).size !== rule.byDay.length) {
-    refuse(`rrule`, `invalid`, `A repeat names each weekday once`)
   }
   if (rule.freq === RruleFreq.Weekly && rule.byDay.length === 0) {
     refuse(`rrule`, `invalid`, `A weekly repeat names its weekdays`)

@@ -179,7 +179,7 @@ let rates: RatesSetup
 try {
   rates = readRatesSetup(processEnv)
 } catch (error) {
-  console.error(`❌ ${(error as Error).message}`)
+  log.error(`❌ ${(error as Error).message}`)
   exitProcess(1)
 }
 

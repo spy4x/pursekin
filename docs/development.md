@@ -60,7 +60,6 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `admin:dev`, `admin:build`   | Starts or builds the admin app                                                                  |
 | `mpa:dev`, `mpa:build`       | Starts or builds the public website                                                             |
 | `mpa:start`, `mpa:check`     | Serves the built website, or checks it                                                          |
-| `--cwd apps/extension build` | Builds the Chrome extension into `apps/extension/dist` ([the Clipper](extension.md))            |
 | `mpa:node`, `mpa:bun`        | Builds the website and serves it on Node or Bun                                                 |
 | `changelog`                  | Reads the git history into `apps/mpa/changelog.json` for `/changelog`                           |
 | `lighthouse`                 | Measures the built website against its Lighthouse budget                                        |
@@ -85,7 +84,6 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `video:cut`                  | Cuts a talking-head recording into a long cut, one Short and drafts ([guide](video.md))         |
 | `video:test`                 | Runs `video:cut` end to end on a generated clip; needs ffmpeg ([guide](video.md))               |
 | `video:send`                 | Sends a `video:cut` folder to a blog post as a draft ([guide](video.md))                        |
-| `blog:cover`                 | Makes the SVG cover of one of Seed's own posts with an AI command-line tool ([guide](../libs/server/blog/seed-posts/README.md)) |
 | `blog:social`                | Prints the LinkedIn, Telegram and X texts of one of Seed's own posts ([guide](../libs/server/blog/seed-posts/README.md)) |
 | `agent-bench`                | Runs a standard task with a fresh Claude Code agent and records its cost ([guide](../bench/README.md)) |
 | `deps:check`, `deps:update`  | Lists outdated dependencies, or updates them one by one                                         |

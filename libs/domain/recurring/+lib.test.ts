@@ -81,9 +81,10 @@ describe(`the repeat of a rule`, () => {
       .toBe(`FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1`)
   })
 
-  it(`refuses a weekly weekday with a number, a weekday twice and a weekly repeat without weekdays`, () => {
+  it(`refuses a weekly weekday with a number and a weekly repeat without weekdays, and keeps a weekday named twice once`, () => {
     expect(repeatRefusal(`FREQ=WEEKLY;BYDAY=1MO`)).toBe(`invalid`)
-    expect(repeatRefusal(`FREQ=WEEKLY;BYDAY=MO,MO`)).toBe(`invalid`)
+    expect(parseRecurrence(`FREQ=WEEKLY;BYDAY=MO,TH,MO`, `2026-11-01`))
+      .toBe(`FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH`)
     expect(repeatRefusal(`FREQ=WEEKLY`)).toBe(`invalid`)
     expect(parseRecurrence(`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH`, `2026-11-01`))
       .toBe(`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH`)

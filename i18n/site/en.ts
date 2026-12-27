@@ -138,9 +138,6 @@ export default {
   "HomeFaq.eyebrow": "Questions",
   "HomeFaq.title": "Before you start",
   "Pricing.crumb": "Pricing",
-  "PricingFaq.referralQuestion": "Do I get anything for inviting a friend?",
-  "PricingFaq.referralAnswer":
-    "Yes, on a paid plan in the app: share your referral link, and both groups get a free month once your friend's group pays. Seed itself stays free.",
   "PricingHero.eyebrow": "Pricing",
   "PricingFaq.title": "About the price",
   "Pricing.title": "Pursekin pricing: cloud {monthly} a month, self-hosting free",
@@ -225,8 +222,6 @@ export default {
     "Passwords hashed with PBKDF2-SHA-256 through Web Crypto, 600,000 rounds by default",
   "FeatureSignIn.fact2": "Signed session cookies, and an audit trail of every sign-in event",
   "FeatureSignIn.fact3": "Personal API tokens, stored only as keyed hashes",
-  "FeatureSignIn.mcp":
-    "An MCP endpoint, <code>/api/v1/mcp</code>: a person approves Claude or Gemini for one group and can revoke it at any time. <guide>Set it up</guide>",
   "FeatureSignIn.code": "Read the sign-in code",
   "FeatureTeams.nav": "Households and roles",
   "FeatureTeams.title": "One household, each person with their own login",
@@ -236,8 +231,6 @@ export default {
   "FeatureTeams.fact2": "Each person sees only the households they belong to",
   "FeatureTeams.fact3": "Invitations, role changes and ownership transfer, each with its own tests",
   "FeatureTeams.code": "Read the groups domain",
-  "FeatureBilling.referral":
-    "A referral reward: share your link, and both groups get a free month once the friend pays",
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Your data leaves with you",
   "FeatureExport.lead":
@@ -266,8 +259,6 @@ export default {
   "FeatureLanguages.fact2": "Numbers and dates through the browser's own Intl",
   "FeatureLanguages.fact3": "Arabic pages read right to left",
   "FeatureLanguages.code": "Read the translation guide",
-  "FeatureAdmin.fact4":
-    "In-app feedback: people press F in the app, and you answer by email from the admin app",
   "FeatureLiveSync.nav": "Live sync",
   "FeatureLiveSync.title": "Live on every device, even offline",
   "FeatureLiveSync.lead":
@@ -351,9 +342,6 @@ export default {
     "T and Enter add a transaction. Ctrl+K then finds a hotel payment from a misspelled word, a Cyrillic word and a wrong-layout word, and Enter opens it.",
   "Loops.shortcutsCaption":
     "Press T to add a transaction and Ctrl+K (⌘K on a Mac) to find one. Search forgives typos, Cyrillic and the wrong keyboard layout.",
-  "AdminTour.feedback": "Feedback",
-  "AdminTour.feedbackText":
-    "What people send from the app, with its page and rating, to answer by email and mark done.",
   "Blog.title": "Blog",
   "Blog.intro": "What we are building, and what we learn on the way.",
   "Blog.rssLabel": "Subscribe to the blog's RSS feed",

@@ -145,9 +145,6 @@ export default {
   "HomeFaq.eyebrow": "Perguntas",
   "HomeFaq.title": "Antes de começar",
   "Pricing.crumb": "Preços",
-  "PricingFaq.referralQuestion": "Ganho algo por convidar um amigo?",
-  "PricingFaq.referralAnswer":
-    "Sim, em um plano pago no app: compartilhe seu link de indicação e os dois grupos ganham um mês grátis quando o grupo do seu amigo pagar. O Seed em si continua gratuito.",
   "PricingHero.eyebrow": "Preços",
   "PricingFaq.title": "Sobre o preço",
   "Pricing.title": "Preços do Pursekin: nuvem por {monthly} ao mês, auto-hospedado grátis",
@@ -225,8 +222,6 @@ export default {
   "FeatureSignIn.fact2":
     "Cookies de sessão assinados e um histórico de auditoria de cada evento de login",
   "FeatureSignIn.fact3": "Tokens de API pessoais, guardados só como hashes com chave",
-  "FeatureSignIn.mcp":
-    "Um endpoint MCP, <code>/api/v1/mcp</code>: a pessoa aprova o Claude ou o Gemini para um grupo e pode revogar o acesso quando quiser. <guide>Como configurar</guide>",
   "FeatureSignIn.code": "Ler o código de login",
   "FeatureTeams.nav": "Famílias e funções",
   "FeatureTeams.title": "Uma família, cada pessoa com seu próprio login",
@@ -237,8 +232,6 @@ export default {
   "FeatureTeams.fact3":
     "Convites, troca de funções e transferência de dono, cada um com seus próprios testes",
   "FeatureTeams.code": "Ler o domínio de grupos",
-  "FeatureBilling.referral":
-    "Uma recompensa por indicação: compartilhe seu link e os dois grupos ganham um mês grátis quando o amigo pagar",
   "FeatureExport.nav": "Exportação",
   "FeatureExport.title": "Seus dados vão com você",
   "FeatureExport.lead":
@@ -268,8 +261,6 @@ export default {
   "FeatureLanguages.fact2": "Números e datas pelo Intl do próprio navegador",
   "FeatureLanguages.fact3": "As páginas em árabe são lidas da direita para a esquerda",
   "FeatureLanguages.code": "Ler o guia de tradução",
-  "FeatureAdmin.fact4":
-    "Feedback no app: as pessoas apertam F e você responde por e-mail direto do painel",
   "FeatureLiveSync.nav": "Sincronização ao vivo",
   "FeatureLiveSync.title": "Ao vivo em todos os dispositivos, até offline",
   "FeatureLiveSync.lead":
@@ -349,9 +340,6 @@ export default {
     "T e Enter adicionam um lançamento. Depois, Ctrl+K encontra um pagamento de hotel a partir de uma palavra com erro de digitação, outra em cirílico e outra digitada no layout de teclado errado, e Enter o abre.",
   "Loops.shortcutsCaption":
     "Pressione T para adicionar um lançamento e Ctrl+K (⌘K no Mac) para encontrar um. A busca perdoa erros de digitação, cirílico e o layout de teclado errado.",
-  "AdminTour.feedback": "Feedback",
-  "AdminTour.feedbackText":
-    "O que as pessoas mandam pelo app, com a página e a nota. Dá para responder por e-mail.",
   "Blog.title": "Blog",
   "Blog.intro": "O que estamos construindo e o que aprendemos no caminho.",
   "Blog.rssLabel": "Assinar o feed RSS do blog",
