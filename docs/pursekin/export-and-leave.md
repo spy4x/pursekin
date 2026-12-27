@@ -14,8 +14,9 @@ Only the group's owner can do this. It works without a plan too.
 2. Open **More actions** at the top.
 3. Choose **Export as spreadsheets**. You get a CSV file each for accounts, transactions, transfers,
    categories, budgets and savings goals. Excel, Google Sheets and Numbers open them.
-4. Choose **Export as JSON** as well if you may come back, or if you are moving to your own Pursekin
-   server. It is the only file Pursekin can import back.
+4. Choose **Export as JSON** as well if you are moving to your own Pursekin server: import the file
+   there. The file can be up to 5 MB. For now, app.pursekin.com cannot import it, so do not delete a
+   household there if you may come back to it.
 
 ![Part of the group's More actions menu: Export as JSON, Export as spreadsheets and Move all data](/shots/help-export.webp)
 
@@ -59,9 +60,11 @@ export what you have, but you can't add anything. The
 - **There is no export in the menu.** You are not the owner. Ask them, or download your own data.
 - **"You need a connection to do this".** You are offline. The file is made on the server.
 - **Your account can't be deleted.** You own a group that other people still use, or one with a paid
-  plan. The page names it. Hand it over, remove the people or cancel the plan first.
-- **"Leave group" or "Delete group" is off.** It is your only group. Delete your account instead, or
-  make another group first.
+  plan. The page names it. Hand it over, remove the people, or cancel the plan and wait until it
+  ends.
+- **"Leave group" or "Delete group" is off.** It is your only group: delete your account instead, or
+  make another group first. "Delete group" is also off while the group's plan is active: cancel the
+  plan first.
 
 ## Next
 

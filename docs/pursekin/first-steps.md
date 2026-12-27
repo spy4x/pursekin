@@ -29,8 +29,9 @@ The app calls a household a **group**. Your first one is made when you sign up, 
    pick one and press **Use** with its name. Every total is shown in this currency. It is the euro
    until you choose.
 3. Open **Accounts** and press **Add account**. Type a **Name**, choose a **Kind** and a
-   **Currency**, and type the **Starting balance**: what the account holds today. Press
-   **Create account**.
+   **Currency**, and type the **Starting balance**: what the account holds today. If you
+   will bring in past months from your bank, type what it held before the first of them instead,
+   because Pursekin adds every entry to this number. Press **Create account**.
 4. Open **Transactions** and press **Add transaction**. Choose **Expense** or **Income**, type the
    **Amount**, and choose the **Account** and the **Category**. Press **Add**.
 5. Open **Overview**. Your account, this month's spending and your net worth are there.
