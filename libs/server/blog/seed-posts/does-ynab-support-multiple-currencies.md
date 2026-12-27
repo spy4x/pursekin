@@ -163,10 +163,10 @@ on any app, mine included. [Its page on several currencies](/features/multi-curr
 handles each one. With the example month's rates that makes $2,088.00 spent and $9,220.00 in total.
 
 It has gaps. It does not name the $108.00 for you, so you would still work out that difference
-yourself. It has no automatic bank sync. Its free daily rates come from the European Central Bank
-and cover about 30 currencies; for the rest, the server needs
-[a paid rate source](/docs/exchange-rates), or a total leaves them out and says
-so.
+yourself. It has no automatic bank sync. Its [free daily rates](/docs/exchange-rates) come from the
+European Central Bank, and from a blend of other sources for the currencies the bank leaves out.
+Together they cover more than 150 currencies. A currency without a rate stays out of the total, and
+the app says so.
 
 ## Which other budget apps support multiple currencies?
 
