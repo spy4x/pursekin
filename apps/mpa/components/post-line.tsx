@@ -39,10 +39,20 @@ export const POST_LINES = {
     before: `From the blog:`,
     link: `does YNAB support multiple currencies?`,
   },
+  "/features/budgets": {
+    slug: `envelope-vs-zero-based-budgeting`,
+    before: `Not sure which method suits you? Compare`,
+    link: `envelope budgeting vs zero-based budgeting`,
+  },
   "/features/self-hosting": {
     slug: `best-self-hosted-budget-apps`,
     before: `Still choosing what to host? Here you can`,
     link: `compare the best self-hosted budget apps`,
+  },
+  "/for/couples": {
+    slug: `envelope-vs-zero-based-budgeting`,
+    before: `Sharing one grocery budget? See`,
+    link: `how envelopes and zero-based budgeting handle the same month`,
   },
   "/for/expats": {
     slug: `does-ynab-support-multiple-currencies`,

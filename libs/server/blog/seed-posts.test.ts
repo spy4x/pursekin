@@ -92,6 +92,7 @@ function postWith(body: string, intro?: string): SeedPost {
 const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps.md`,
   `does-ynab-support-multiple-currencies.md`,
+  `envelope-vs-zero-based-budgeting.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
 

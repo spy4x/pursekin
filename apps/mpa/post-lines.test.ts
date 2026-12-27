@@ -26,6 +26,7 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 
 const YNAB = `does-ynab-support-multiple-currencies`
 const SELF_HOSTED = `best-self-hosted-budget-apps`
+const ENVELOPES = `envelope-vs-zero-based-budgeting`
 
 /** Reads the post line of a page while the blog's API lists `slugs` as live English posts. */
 async function siteWith(slugs: string[]) {
@@ -69,7 +70,7 @@ async function siteWith(slugs: string[]) {
 
 describe(`the lines that send a reader to a blog post`, () => {
   it(`link the post from each page where a reader would want it`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED])
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES])
 
     const expected: Record<keyof typeof POST_LINES, { text: string; slug: string }> = {
       "/alternatives": {
@@ -93,9 +94,19 @@ describe(`the lines that send a reader to a blog post`, () => {
         text: `From the blog: does YNAB support multiple currencies?`,
         slug: YNAB,
       },
+      "/features/budgets": {
+        text: `Not sure which method suits you? ` +
+          `Compare envelope budgeting vs zero-based budgeting.`,
+        slug: ENVELOPES,
+      },
       "/features/self-hosting": {
         text: `Still choosing what to host? Here you can compare the best self-hosted budget apps.`,
         slug: SELF_HOSTED,
+      },
+      "/for/couples": {
+        text: `Sharing one grocery budget? ` +
+          `See how envelopes and zero-based budgeting handle the same month.`,
+        slug: ENVELOPES,
       },
       "/for/expats": {
         text: `From the blog: budgeting in two currencies with YNAB.`,
@@ -111,7 +122,7 @@ describe(`the lines that send a reader to a blog post`, () => {
   })
 
   it(`are absent on a German page, because the posts are in English`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED])
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES])
 
     for (const path of Object.keys(POST_LINES)) {
       expect({ path, lines: await lines(`/de${path}`) }).toEqual({ path, lines: [] })
