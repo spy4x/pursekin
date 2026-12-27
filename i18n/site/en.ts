@@ -6,7 +6,8 @@ export default {
   "HeaderAction.selfHost": "Self-host",
   "HeaderAction.signUp": "Sign up",
   "SiteFrame.skip": "Skip to content",
-  "SiteFooter.pitch": "A finance tracker for a person or a family, in any mix of currencies.",
+  "SiteFooter.pitch":
+    "An open-source, multi-currency budget app for couples, families and individuals.",
   "SiteFooter.builtBy": "Built in public by <author>{name}</author>. AGPL‑3.0 licence.",
   "SiteFooter.contact": "Contact",
   "SiteFooter.product": "Product",
@@ -249,7 +250,7 @@ export default {
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
   "PricingFaq.trialAnswer":
-    "No. You pay when you create an account. If Pursekin is not right for you, email {email} within {days} days of that first payment for a full refund. If you would rather not pay at all, self-host it for free.",
+    "No. You choose a plan and pay after you create your account. If Pursekin is not right for you, email {email} within {days} days of that first payment for a full refund. If you would rather not pay at all, self-host it for free.",
   "PricingFaq.partnerQuestion": "Does inviting my partner cost more?",
   "PricingFaq.partnerAnswer":
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",

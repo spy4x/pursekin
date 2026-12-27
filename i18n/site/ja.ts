@@ -6,7 +6,8 @@ export default {
   "HeaderAction.selfHost": "セルフ\u200bホスト",
   "HeaderAction.signUp": "新規登録",
   "SiteFrame.skip": "本文へスキップ",
-  "SiteFooter.pitch": "一人でも家族でも、複数の通貨をまとめて管理できる家計簿。",
+  "SiteFooter.pitch":
+    "カップル、家族、個人のための、複数通貨に対応したオープンソースの家計簿アプリ。",
   "SiteFooter.builtBy": "<author>{name}</author> が公開で開発しています。AGPL‑3.0 ライセンス。",
   "SiteFooter.contact": "お問い合わせ",
   "SiteFooter.product": "プロダクト",
@@ -258,7 +259,7 @@ export default {
   "PricingPromise.moveText": "世帯のデータを書き出して、ご自身のサーバーで取り込めます。",
   "PricingFaq.trialQuestion": "無料トライアルはありますか？",
   "PricingFaq.trialAnswer":
-    "ありません。アカウント作成時にお支払いいただきます。Pursekin が合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
+    "ありません。アカウントを作成してから、プランを選んでお支払いください。Pursekin が合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
   "PricingFaq.partnerQuestion": "パートナーを招待すると料金は上がりますか？",
   "PricingFaq.partnerAnswer":
     "上がりません。料金は1人ごとではなく1世帯ごとです。最大 {members} 人で1つのプランを共有でき、一人ひとりに自分のアカウントがあります。",

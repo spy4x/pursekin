@@ -6,7 +6,7 @@ export default {
   "HeaderAction.selfHost": "自托管",
   "HeaderAction.signUp": "注册",
   "SiteFrame.skip": "跳到正文",
-  "SiteFooter.pitch": "为个人或家庭记账，支持任意多种货币。",
+  "SiteFooter.pitch": "支持多币种的开源记账应用，适合情侣、家庭和个人使用。",
   "SiteFooter.builtBy": "由 <author>{name}</author> 公开构建。AGPL‑3.0 许可证。",
   "SiteFooter.contact": "联系",
   "SiteFooter.product": "产品",
@@ -228,7 +228,7 @@ export default {
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
   "PricingFaq.trialAnswer":
-    "没有。注册账号时就需要付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
+    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
   "PricingFaq.partnerQuestion": "邀请另一半要多付钱吗？",
   "PricingFaq.partnerAnswer":
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",

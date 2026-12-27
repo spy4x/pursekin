@@ -7,7 +7,7 @@ export default {
   "HeaderAction.signUp": "Crear cuenta",
   "SiteFrame.skip": "Ir al contenido",
   "SiteFooter.pitch":
-    "Control de finanzas para ti o tu familia, en cualquier combinación de monedas.",
+    "Una app de presupuesto de código abierto y en varias monedas para parejas, familias y personas solas.",
   "SiteFooter.builtBy": "Hecho en público por <author>{name}</author>. Licencia AGPL‑3.0.",
   "SiteFooter.contact": "Contacto",
   "SiteFooter.product": "Producto",
@@ -259,7 +259,7 @@ export default {
   "PricingPromise.moveText": "Exporta tu hogar e impórtalo en tu propio servidor.",
   "PricingFaq.trialQuestion": "¿Hay una prueba gratis?",
   "PricingFaq.trialAnswer":
-    "No. Pagas al crear la cuenta. Si Pursekin no es para ti, escribe a {email} en los {days} días siguientes a ese primer pago y te devolvemos todo. Si prefieres no pagar nada, alójalo tú gratis.",
+    "No. Primero creas la cuenta de usuario y después eliges un plan y pagas. Si Pursekin no es para ti, escribe a {email} en los {days} días siguientes a ese primer pago y te devolvemos todo. Si prefieres no pagar nada, alójalo tú gratis.",
   "PricingFaq.partnerQuestion": "¿Invitar a mi pareja cuesta más?",
   "PricingFaq.partnerAnswer":
     "No. El precio es por hogar, no por persona. Hasta {members} personas comparten un plan, cada una con su propia cuenta de usuario.",

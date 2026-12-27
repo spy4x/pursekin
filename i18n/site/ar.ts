@@ -6,7 +6,7 @@ export default {
   "HeaderAction.selfHost": "استضافة ذاتية",
   "HeaderAction.signUp": "إنشاء حساب",
   "SiteFrame.skip": "انتقل إلى المحتوى",
-  "SiteFooter.pitch": "تطبيق لإدارة أموالك أو أموال أسرتك، بأي مزيج من العملات.",
+  "SiteFooter.pitch": "تطبيق ميزانية مفتوح المصدر ومتعدد العملات، للأزواج والأُسر والأفراد.",
   "SiteFooter.builtBy": "يُبنى علنًا بيد <author>{name}</author>. رخصة AGPL‑3.0.",
   "SiteFooter.contact": "تواصل",
   "SiteFooter.product": "المنتج",
@@ -247,7 +247,7 @@ export default {
   "PricingPromise.moveText": "صدّر بيانات أسرتك واستوردها على خادمك الخاص.",
   "PricingFaq.trialQuestion": "هل هناك فترة تجريبية مجانية؟",
   "PricingFaq.trialAnswer":
-    "لا. تدفع عند إنشاء حسابك. وإذا لم يناسبك Pursekin، راسلنا على {email} خلال {days} يومًا من تلك الدفعة الأولى لاسترداد المبلغ كاملًا. وإن كنت تفضّل ألّا تدفع شيئًا، فاستضفه بنفسك مجانًا.",
+    "لا. تنشئ حساب المستخدم أولًا، ثم تختار خطة وتدفع. وإذا لم يناسبك Pursekin، راسلنا على {email} خلال {days} يومًا من تلك الدفعة الأولى لاسترداد المبلغ كاملًا. وإن كنت تفضّل ألّا تدفع شيئًا، فاستضفه بنفسك مجانًا.",
   "PricingFaq.partnerQuestion": "هل تكلّف دعوة شريك حياتي أكثر؟",
   "PricingFaq.partnerAnswer":
     "لا. السعر لكل أسرة، لا لكل شخص. يتشارك حتى {members} أشخاص خطة واحدة، لكل منهم حساب مستخدم خاص.",

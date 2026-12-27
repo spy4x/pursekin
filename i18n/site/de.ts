@@ -7,7 +7,7 @@ export default {
   "HeaderAction.signUp": "Konto anlegen",
   "SiteFrame.skip": "Zum Inhalt springen",
   "SiteFooter.pitch":
-    "Ein Haushaltsbuch für dich oder deine Familie, in beliebig vielen Währungen.",
+    "Ein Open-Source-Haushaltsbuch für mehrere Währungen, für Paare, Familien und Einzelpersonen.",
   "SiteFooter.builtBy": "Öffentlich gebaut von <author>{name}</author>. AGPL‑3.0-Lizenz.",
   "SiteFooter.contact": "Kontakt",
   "SiteFooter.product": "Produkt",
@@ -264,7 +264,7 @@ export default {
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
   "PricingFaq.trialQuestion": "Gibt es eine kostenlose Testphase?",
   "PricingFaq.trialAnswer":
-    "Nein. Du zahlst, wenn du dein Benutzerkonto erstellst. Passt Pursekin nicht zu dir, schreib innerhalb von {days} Tagen nach dieser ersten Zahlung an {email}, und du bekommst alles erstattet. Wenn du gar nichts zahlen willst, hoste Pursekin kostenlos selbst.",
+    "Nein. Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Passt Pursekin nicht zu dir, schreib innerhalb von {days} Tagen nach dieser ersten Zahlung an {email}, und du bekommst alles erstattet. Wenn du gar nichts zahlen willst, hoste Pursekin kostenlos selbst.",
   "PricingFaq.partnerQuestion": "Kostet es mehr, wenn ich meinen Partner einlade?",
   "PricingFaq.partnerAnswer":
     "Nein. Der Preis gilt pro Haushalt, nicht pro Person. Bis zu {members} Personen teilen sich einen Tarif, jede mit eigenem Benutzerkonto.",

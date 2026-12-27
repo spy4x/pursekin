@@ -6,7 +6,8 @@ export default {
   "HeaderAction.selfHost": "Auto-héberger",
   "HeaderAction.signUp": "S’inscrire",
   "SiteFrame.skip": "Aller au contenu",
-  "SiteFooter.pitch": "Le suivi de vos finances, seul ou en famille, dans toutes vos devises.",
+  "SiteFooter.pitch":
+    "Une application de budget multidevise et open source, pour les couples, les familles et les personnes seules.",
   "SiteFooter.builtBy": "Construit en public par <author>{name}</author>. Licence AGPL‑3.0.",
   "SiteFooter.contact": "Contact",
   "SiteFooter.product": "Produit",
@@ -262,7 +263,7 @@ export default {
   "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "PricingFaq.trialAnswer":
-    "Non. Vous payez en créant votre compte. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant ce premier paiement pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
+    "Non. Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant ce premier paiement pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
   "PricingFaq.partnerQuestion": "Inviter mon conjoint coûte-t-il plus cher ?",
   "PricingFaq.partnerAnswer":
     "Non. Le prix est par foyer, pas par personne. Jusqu’à {members} personnes partagent un forfait, chacune avec son compte utilisateur.",

@@ -1021,7 +1021,7 @@ PricingFaq.stopQuestion	db78fefc4937af8d
 PricingFaq.taxAnswer	e4fd362201f7e37f
 PricingFaq.taxQuestion	b19d529dea13010c
 PricingFaq.title	8e60889316ca7835
-PricingFaq.trialAnswer	28ddc800eff21a52
+PricingFaq.trialAnswer	63320952994a725e
 PricingFaq.trialQuestion	76487af404477a76
 PricingHero.eyebrow	dfe95783edfef791
 PricingHero.lead	a93bccef25cdfd93
@@ -1064,7 +1064,7 @@ SiteFooter.contact	2b5c3d26721ae9c3
 SiteFooter.docs	7af023c43013b9a5
 SiteFooter.issue	635ae219ad13dc71
 SiteFooter.openSource	67a0d2e0dab41fca
-SiteFooter.pitch	a0d7e279d41fc7b8
+SiteFooter.pitch	5653e418c80676e9
 SiteFooter.privacy	54a57c3147c49f33
 SiteFooter.product	fb9ef894175c3274
 SiteFooter.source	bf046c7395cb38ee
