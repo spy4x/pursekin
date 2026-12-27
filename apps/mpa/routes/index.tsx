@@ -20,6 +20,7 @@ import { FeatureSection } from "../components/features-section.tsx"
 import { PlanCards } from "../components/plan-cards.tsx"
 import { SectionIntro } from "../components/section-intro.tsx"
 import { ShotFigure } from "../components/shot.tsx"
+import { TrustGrid, type TrustItem } from "../components/trust-grid.tsx"
 import { WhoBuilds } from "../components/who-builds.tsx"
 import { AUTHOR_URL, CONTACT_EMAIL, REPOSITORY_URL } from "../brand.ts"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
@@ -92,12 +93,12 @@ const ENTRIES = [
 ] as const
 
 /** What a careful person asks before trusting the product with money, by catalog key. */
-const TRUST = [
+const TRUST: readonly TrustItem[] = [
   { title: `HomeTrust.bankTitle`, text: `HomeTrust.bankText` },
   { title: `HomeTrust.seeTitle`, text: `HomeTrust.seeText` },
   { title: `HomeTrust.leaveTitle`, text: `HomeTrust.leaveText` },
   { title: `HomeTrust.stopTitle`, text: `HomeTrust.stopText` },
-] as const
+]
 
 /**
  * The questions by their catalog keys, each written out so the catalog test finds it. One with
@@ -384,14 +385,7 @@ function Trust({ tone }: { tone: BandTone }): JSX.Element {
     <Band tone={tone} id="trust" labelledBy="trust-title">
       <div class="flex flex-col gap-8">
         <SectionIntro id="trust-title" title={t.t(`HomeTrust.title`)} />
-        <div class="grid gap-8 md:grid-cols-2 md:gap-x-12">
-          {TRUST.map(({ title, text }) => (
-            <div key={title} class="flex max-w-lg flex-col gap-2">
-              <h3 class="text-lg font-semibold">{t.t(title)}</h3>
-              <p class="text-muted text-pretty">{t.t(text)}</p>
-            </div>
-          ))}
-        </div>
+        <TrustGrid items={TRUST} />
       </div>
     </Band>
   )
