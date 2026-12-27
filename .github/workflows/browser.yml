@@ -70,7 +70,7 @@ jobs:
       - run: git config --global --add safe.directory "$PWD"
       - run: timeout 300 deno install --frozen || { sleep 10; timeout 300 deno install --frozen; } || { sleep 30; timeout 300 deno install --frozen; }
       - run: timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration || { sleep 10; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; } || { sleep 30; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; }
-      - run: deno task check
+      - run: DENO_JOBS=4 deno task check
 
   lighthouse:
     needs: changes
