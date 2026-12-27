@@ -227,8 +227,8 @@ test.describe("categories", () => {
       await menu.click()
       await page.locator("[data-e2e=category-editor-archive]:visible").click()
       await expect(dialog).toContainText("Groceries")
-      // Focus starts inside the question, on its close button (the dialog's default).
-      await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused()
+      // Focus starts on Cancel so pressing Enter cannot archive the category by accident.
+      await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused()
       await page.keyboard.press("Escape")
       await expect(dialog).toHaveCount(0)
       await expect(menu).toBeFocused()
