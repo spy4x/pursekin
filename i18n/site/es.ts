@@ -404,6 +404,14 @@ export default {
   "FeatureImport.fact4": "Un solo Deshacer quita toda la importación",
   "FeatureImport.notYetPdf": "Extractos en PDF y formatos de bancos que Pursekin no conoce",
   "FeatureImport.code": "Ver el código de la importación de extractos",
+  "FeatureNoBankLogin.nav": "Sin conectar el banco",
+  "FeatureNoBankLogin.title": "Lleva tus cuentas sin conectar el banco",
+  "FeatureNoBankLogin.lead":
+    "Anota un movimiento cuando pagas o sube el archivo que tu banco te deja descargar. Nada llega solo, así que tus saldos están tan al día como tu última importación.",
+  "FeatureNoBankLogin.fact1": "Nunca te pide la clave de tu banco",
+  "FeatureNoBankLogin.fact2": "Lee el archivo CSV, OFX, QFX, QIF, CAMT.053 o MT940 que descargas",
+  "FeatureNoBankLogin.fact3": "Revisas cada fila antes de que se guarde",
+  "FeatureNoBankLogin.code": "Lee qué archivos acepta",
   "FeatureDeploy.nav": "Alojamiento propio",
   "FeatureDeploy.title": "Funciona en tu propio servidor",
   "FeatureDeploy.lead":
@@ -861,6 +869,40 @@ export default {
     "La pantalla de movimientos de Pursekin con gastos de ejemplo, entre ellos un pago en otra moneda con ambos importes.",
   "FeaturePageImport.caption":
     "Datos de ejemplo. Las filas importadas llegan a tus movimientos, como cualquiera que escribas.",
+  "FeaturePageNoBankLogin.name": "Sin conectar el banco",
+  "FeaturePageNoBankLogin.title": "App para llevar gastos sin conectar el banco",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin nunca te pide la clave del banco. Anota tus gastos o importa el archivo de tu banco, en cualquier moneda, y revisa cada fila antes.",
+  "FeaturePageNoBankLogin.h1": "¿Hay una app para llevar los gastos sin conectar el banco?",
+  "FeaturePageNoBankLogin.answer":
+    "Sí. Pursekin nunca te pide la clave de tu banco ni tiene conexión con él. Anotas los movimientos tú o importas el archivo que tu banco te deja descargar, y revisas cada fila antes de que se guarde.",
+  "FeaturePageNoBankLogin.summary":
+    "La clave de tu banco se queda contigo: anota los movimientos o importa el archivo del banco.",
+  "FeaturePageNoBankLogin.how1":
+    "Descarga un extracto en la web de tu banco e impórtalo. Pursekin lee archivos CSV, OFX, QFX, QIF, CAMT.053 y MT940. O anota un movimiento cuando pagas. El alquiler y el sueldo pueden ser movimientos recurrentes, que Pursekin añade en su fecha.",
+  "FeaturePageNoBankLogin.how2":
+    "Te cuesta un poco de tiempo. Nada llega solo: descargas un archivo y revisas sus filas, por ejemplo una vez al mes. Tus saldos solo están tan al día como tu última importación o anotación.",
+  "FeaturePageNoBankLogin.accessQuestion":
+    "¿Pursekin puede ver mi cuenta del banco o mover mi dinero?",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "No. No tiene conexión con tu banco, así que solo guarda lo que anotas o importas, y no puede hacer ningún pago.",
+  "FeaturePageNoBankLogin.banksQuestion": "¿Funciona con mi banco?",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "Sí. Funciona con cualquier banco que te deje descargar un extracto en CSV, OFX, QFX, QIF, CAMT.053 o MT940. Si Pursekin no conoce las columnas de un CSV, eliges cuáles tienen la fecha, el importe y el beneficiario, y las recuerda. Un PDF por sí solo no sirve.",
+  "FeaturePageNoBankLogin.typingQuestion": "¿Tendré que anotarlo todo a mano?",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "No. Una importación trae un extracto entero, y Pursekin sugiere la categoría que ya le diste al mismo beneficiario. Los movimientos recurrentes añaden el alquiler y el sueldo en su fecha. El efectivo sí lo anotas tú.",
+  "FeaturePageNoBankLogin.connectedQuestion":
+    "¿A algunas personas les conviene más una app conectada al banco?",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "Sí. Elige una si quieres que los movimientos aparezcan solos o si sabes que no vas a descargar un archivo. YNAB se conecta a ciertos bancos de EE. UU., Canadá, el Reino Unido y la UE. Sure, que puedes alojar tú, se conecta mediante proveedores como Plaid y SimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "¿Es más seguro que conectar mi banco?",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "Sí. Menos empresas tienen tus datos, porque no hay un servicio de conexión entre tu banco y Pursekin. El archivo del extracto sigue mostrando tus pagos, así que guárdalo con el mismo cuidado que un extracto en papel.",
+  "FeaturePageNoBankLogin.alt":
+    "Pantalla de cuentas de Pursekin: un solo total en euros sobre cuentas de ejemplo en bahts tailandeses, libras esterlinas, euros y dólares estadounidenses.",
+  "FeaturePageNoBankLogin.caption":
+    "Datos de ejemplo. Los saldos salen de los movimientos que anotas o importas.",
   "FeaturePageMissing.title": "Esta página de función no existe",
   "FeaturePageMissing.description":
     "Puede que se haya movido. Todas las funciones están en la página de funciones.",
@@ -1718,6 +1760,7 @@ export default {
   "SecurityBank.title": "La clave del banco se queda contigo",
   "SecurityBank.files":
     "Pursekin no se conecta a tu banco. Subes un archivo que exporta tu banco o escribes tú los movimientos.",
+  "SecurityBank.how": "Cómo funciona Pursekin sin conectar el banco",
   "SecurityBank.card":
     "Pagas a través de Stripe y su servicio, Link. El número de tu tarjeta les llega a ellos y Pursekin nunca lo ve.",
   "SecurityWhere.title": "Dónde se guardan tus datos",

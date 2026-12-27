@@ -219,6 +219,15 @@ describe(`the links to the trust pages`, () => {
     expect(hrefs(section(await body(get, `/de/pricing`), `plans`))).toContain(`/de/security`)
     expect(hrefs(part(await body(get, `/privacy`), `main`))).toContain(`/security`)
   })
+
+  it(`lead from the security page's bank section to the page on using no bank login`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const html = await body(get, localePath(language, `/security`))
+      const bank = html.match(/<section[^>]* id="bank"[\s\S]*?<\/section>/)?.[0] ?? ``
+      expect(hrefs(bank), language).toContain(localePath(language, `/features/no-bank-login`))
+    }
+  })
 })
 
 describe(`the contact links`, () => {

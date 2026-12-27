@@ -389,6 +389,14 @@ export default {
   "FeatureImport.fact4": "تراجع واحد يزيل الاستيراد كله",
   "FeatureImport.notYetPdf": "كشوف PDF وصيغ البنوك التي لا يعرفها Pursekin",
   "FeatureImport.code": "اقرأ شيفرة استيراد كشوف الحساب",
+  "FeatureNoBankLogin.nav": "بدون ربط البنك",
+  "FeatureNoBankLogin.title": "تابع أموالك بدون ربط حسابك البنكي",
+  "FeatureNoBankLogin.lead":
+    "سجّل المعاملة عند الدفع، أو ارفع الملف الذي يتيح لك بنكك تنزيله. لا يصل شيء من تلقاء نفسه، لذا تكون أرصدتك محدّثة حتى آخر استيراد.",
+  "FeatureNoBankLogin.fact1": "لا يطلب أبدًا بيانات الدخول إلى بنكك",
+  "FeatureNoBankLogin.fact2": "يقرأ ملف CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940 الذي تنزّله",
+  "FeatureNoBankLogin.fact3": "تراجع كل صف قبل حفظه",
+  "FeatureNoBankLogin.code": "اقرأ أي الملفات يقبلها",
   "FeatureDeploy.nav": "الاستضافة الذاتية",
   "FeatureDeploy.title": "يعمل على خادمك الخاص",
   "FeatureDeploy.lead":
@@ -821,6 +829,37 @@ export default {
     "شاشة المعاملات في Pursekin مع مصروفات تجريبية، منها دفعة بعملة أخرى تظهر بالمبلغين.",
   "FeaturePageImport.caption":
     "بيانات تجريبية. تظهر الأسطر المستوردة في معاملاتك، مثل أي معاملة تكتبها بنفسك.",
+  "FeaturePageNoBankLogin.name": "بدون ربط البنك",
+  "FeaturePageNoBankLogin.title": "تطبيق ميزانية بدون ربط الحساب البنكي",
+  "FeaturePageNoBankLogin.description":
+    "لا يطلب Pursekin بيانات الدخول إلى بنكك أبدًا. سجّل مصاريفك أو استورد الملف الذي يصدّره بنكك، بأي عملة، وراجع كل صف أولًا.",
+  "FeaturePageNoBankLogin.h1": "هل يوجد تطبيق ميزانية بدون ربط الحساب البنكي؟",
+  "FeaturePageNoBankLogin.answer":
+    "نعم. لا يطلب Pursekin أبدًا بيانات الدخول إلى بنكك، ولا يتصل به. تسجّل معاملاتك بنفسك أو تستورد الملف الذي يتيح لك بنكك تنزيله، وتراجع كل صف قبل حفظه.",
+  "FeaturePageNoBankLogin.summary": "تبقى كلمة مرور بنكك معك: سجّل المعاملات أو استورد ملف بنكك.",
+  "FeaturePageNoBankLogin.how1":
+    "نزّل كشف الحساب من موقع بنكك ثم استورده. يقرأ Pursekin ملفات CSV وOFX وQFX وQIF وCAMT.053 وMT940. أو سجّل المعاملة عند الدفع. ويمكن أن يكون الإيجار والراتب معاملات متكررة يضيفها Pursekin في تواريخها.",
+  "FeaturePageNoBankLogin.how2":
+    "يكلّفك ذلك بعض الوقت. لا يصل شيء من تلقاء نفسه: تنزّل ملفًا وتراجع صفوفه، مرة في الشهر مثلًا. ولا تكون أرصدتك محدّثة إلا حتى آخر استيراد أو تسجيل.",
+  "FeaturePageNoBankLogin.accessQuestion": "هل يستطيع Pursekin رؤية حسابي البنكي أو تحريك أموالي؟",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "لا. لا يتصل Pursekin ببنكك، فلا يحفظ إلا ما تسجّله أو تستورده، ولا يمكنه إجراء أي دفعة.",
+  "FeaturePageNoBankLogin.banksQuestion": "هل يعمل مع بنكي؟",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "نعم. يعمل مع أي بنك يتيح لك تنزيل كشف الحساب بصيغة CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940. وإذا لم يعرف Pursekin أعمدة ملف CSV، تختار أيها للتاريخ والمبلغ والمستفيد، فيتذكّر اختيارك. أما ملف PDF وحده فلا يكفي.",
+  "FeaturePageNoBankLogin.typingQuestion": "هل سأضطر إلى كتابة كل شيء بنفسي؟",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "لا. يجلب الاستيراد كشف حساب كاملًا، ويقترح Pursekin الفئة التي اخترتها سابقًا للمستفيد نفسه. وتضيف المعاملات المتكررة الإيجار والراتب في تواريخهما. أما ما تدفعه نقدًا فتسجّله بنفسك.",
+  "FeaturePageNoBankLogin.connectedQuestion": "هل يناسب بعض الناس أكثر تطبيقٌ يتصل بالبنك؟",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "نعم. اختر تطبيقًا كهذا إذا أردت أن تظهر المعاملات من تلقاء نفسها، أو إذا كنت تعرف أنك لن تنزّل ملفًا. يتصل YNAB ببنوك مختارة في الولايات المتحدة وكندا والمملكة المتحدة والاتحاد الأوروبي. ويتصل Sure، الذي يمكنك استضافته بنفسك، عبر مزوّدين مثل Plaid وSimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "هل هذا أكثر أمانًا من ربط حسابي البنكي؟",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "نعم. عدد الشركات التي تحتفظ ببياناتك أقل، لأنه لا توجد خدمة ربط بين بنكك وPursekin. ويظل ملف كشف الحساب يعرض مدفوعاتك، فاحفظه بعناية كما تحفظ كشفًا ورقيًا.",
+  "FeaturePageNoBankLogin.alt":
+    "شاشة الحسابات في Pursekin: إجمالي واحد باليورو فوق حسابات تجريبية بالبات التايلاندي والجنيه الإسترليني واليورو والدولار الأمريكي.",
+  "FeaturePageNoBankLogin.caption":
+    "بيانات تجريبية. تُحسب الأرصدة من المعاملات التي تسجّلها أو تستوردها.",
   "FeaturePageMissing.title": "صفحة هذه الميزة غير موجودة",
   "FeaturePageMissing.description": "ربما انتقلت. كل الميزات موجودة في صفحة الميزات.",
   "FeaturePageMissing.action": "عرض كل الميزات",
@@ -1631,6 +1670,7 @@ export default {
     "لا يوجد تشفير من الطرف إلى الطرف، وقرص الخادم غير مشفّر بعد. <limits>اطّلع على كل الحدود</limits>",
   "SecurityBank.title": "بيانات الدخول إلى مصرفك تبقى معك",
   "SecurityBank.files": "لا يتصل Pursekin بمصرفك. ترفع ملفًا يصدّره مصرفك، أو تكتب معاملاتك بنفسك.",
+  "SecurityBank.how": "كيف يعمل Pursekin بدون ربط البنك",
   "SecurityBank.card":
     "تدفع عبر Stripe وخدمتها Link. يصل رقم بطاقتك إليهما، ولا يراه Pursekin أبدًا.",
   "SecurityWhere.title": "أين تُحفظ بياناتك",

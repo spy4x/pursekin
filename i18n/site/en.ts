@@ -398,6 +398,14 @@ export default {
   "FeatureImport.fact4": "One Undo removes the whole import",
   "FeatureImport.notYetPdf": "PDF statements and bank layouts Pursekin does not know",
   "FeatureImport.code": "Read the statement import",
+  "FeatureNoBankLogin.nav": "No bank login",
+  "FeatureNoBankLogin.title": "Track your money without linking your bank",
+  "FeatureNoBankLogin.lead":
+    "Type an entry when you pay, or upload the file your bank lets you download. Nothing arrives by itself, so your balances are as fresh as your last import.",
+  "FeatureNoBankLogin.fact1": "Never asks for your bank login",
+  "FeatureNoBankLogin.fact2": "Reads the CSV, OFX, QFX, QIF, CAMT.053 or MT940 file you download",
+  "FeatureNoBankLogin.fact3": "You check every row before it is saved",
+  "FeatureNoBankLogin.code": "Read which files it accepts",
   "FeatureDeploy.nav": "Self-hosting",
   "FeatureDeploy.title": "Runs on your own server",
   "FeatureDeploy.lead":
@@ -843,6 +851,39 @@ export default {
     "Pursekin's transactions screen with sample spending, including a payment in another currency with both amounts.",
   "FeaturePageImport.caption":
     "Sample data. Imported rows land in your transactions, like any entry you type.",
+  "FeaturePageNoBankLogin.name": "No bank login",
+  "FeaturePageNoBankLogin.title": "Budget app without a bank login",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin never asks for your bank login. Type your entries or import the file your bank exports, in any currency, and check every row first.",
+  "FeaturePageNoBankLogin.h1": "Is there a budget app that doesn't need my bank login?",
+  "FeaturePageNoBankLogin.answer":
+    "Yes. Pursekin never asks for your bank login and has no connection to your bank. You type your entries, or import the file your bank lets you download, and you check every row before it is saved.",
+  "FeaturePageNoBankLogin.summary":
+    "Your bank password stays with you: type entries or import your bank's file.",
+  "FeaturePageNoBankLogin.how1":
+    "Download a statement from your bank's own site and import it. Pursekin reads CSV, OFX, QFX, QIF, CAMT.053 and MT940 files. Or type an entry when you pay. Rent and salary can be repeating entries, which Pursekin adds on their dates.",
+  "FeaturePageNoBankLogin.how2":
+    "It costs you a little time. Nothing arrives by itself: you download a file and check its rows, for example once a month. Your balances are only as fresh as your last import or entry.",
+  "FeaturePageNoBankLogin.accessQuestion": "Can Pursekin see my bank account or move my money?",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "No. It has no connection to your bank, so it holds only what you type or import, and it cannot make a payment.",
+  "FeaturePageNoBankLogin.banksQuestion": "Does it work with my bank?",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "Yes. It works with any bank that lets you download a statement as CSV, OFX, QFX, QIF, CAMT.053 or MT940. If Pursekin does not know the columns of a CSV, you choose which ones hold the date, the amount and the payee, and it remembers. A PDF alone does not work.",
+  "FeaturePageNoBankLogin.typingQuestion": "Will I have to type everything?",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "No. An import brings in a whole statement, and Pursekin suggests the category you gave the same payee before. Repeating entries add rent and salary on their dates. Cash you still type.",
+  "FeaturePageNoBankLogin.connectedQuestion":
+    "Is an app with a bank connection better for some people?",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "Yes. Pick one if you want entries to appear by themselves, or if you know you won't download a file. YNAB connects to select banks in the US, Canada, the UK and the EU. Sure, which you can host yourself, connects through providers such as Plaid and SimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "Is it safer than connecting my bank?",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "Yes. Fewer companies hold your data, because no connection service sits between your bank and Pursekin. The statement file still lists your payments, so keep it as private as a paper statement.",
+  "FeaturePageNoBankLogin.alt":
+    "Pursekin's accounts screen: one total in euros above sample accounts in Thai baht, British pounds, euros and US dollars.",
+  "FeaturePageNoBankLogin.caption":
+    "Sample data. Balances come from the entries you type or import.",
   "FeaturePageMissing.title": "This feature page isn't here",
   "FeaturePageMissing.description": "It may have moved. Every feature is on the features page.",
   "FeaturePageMissing.action": "See all features",
@@ -1661,6 +1702,7 @@ export default {
   "SecurityBank.title": "Your bank login stays with you",
   "SecurityBank.files":
     "Pursekin does not connect to your bank. You upload a file that your bank exports, or you type your entries yourself.",
+  "SecurityBank.how": "How Pursekin works without a bank login",
   "SecurityBank.card":
     "You pay through Stripe and its service, Link. Your card number goes to them, and Pursekin never sees it.",
   "SecurityWhere.title": "Where your data is kept",

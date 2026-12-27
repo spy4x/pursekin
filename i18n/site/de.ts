@@ -401,6 +401,15 @@ export default {
   "FeatureImport.fact4": "Ein Klick auf Rückgängig entfernt den ganzen Import",
   "FeatureImport.notYetPdf": "PDF-Auszüge und Bankformate, die Pursekin nicht kennt",
   "FeatureImport.code": "Code des Kontoauszug-Imports lesen",
+  "FeatureNoBankLogin.nav": "Ohne Bank-Login",
+  "FeatureNoBankLogin.title": "Geld im Blick, ohne dein Bankkonto zu verknüpfen",
+  "FeatureNoBankLogin.lead":
+    "Trag eine Buchung beim Bezahlen ein oder lade die Datei hoch, die du bei deiner Bank herunterlädst. Von allein kommt nichts, deine Kontostände sind also so aktuell wie dein letzter Import.",
+  "FeatureNoBankLogin.fact1": "Fragt nie nach deinen Bankzugangsdaten",
+  "FeatureNoBankLogin.fact2":
+    "Liest die CSV-, OFX-, QFX-, QIF-, CAMT.053- oder MT940-Datei, die du herunterlädst",
+  "FeatureNoBankLogin.fact3": "Du prüfst jede Zeile, bevor sie gespeichert wird",
+  "FeatureNoBankLogin.code": "Nachlesen, welche Dateien es annimmt",
   "FeatureDeploy.nav": "Selbst hosten",
   "FeatureDeploy.title": "Läuft auf deinem eigenen Server",
   "FeatureDeploy.lead":
@@ -857,6 +866,39 @@ export default {
     "Die Buchungsansicht von Pursekin mit Beispielausgaben, darunter eine Zahlung in einer anderen Währung mit beiden Beträgen.",
   "FeaturePageImport.caption":
     "Beispieldaten. Importierte Zeilen landen bei deinen Buchungen, wie jede Buchung, die du eintippst.",
+  "FeaturePageNoBankLogin.name": "Ohne Bank-Login",
+  "FeaturePageNoBankLogin.title": "Haushaltsbuch-App ohne Kontoanbindung",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin fragt nie nach deinem Bank-Login. Trag Buchungen selbst ein oder importiere die Datei deiner Bank, in jeder Währung, und prüfe jede Zeile.",
+  "FeaturePageNoBankLogin.h1": "Gibt es eine Haushaltsbuch-App ohne Kontoanbindung?",
+  "FeaturePageNoBankLogin.answer":
+    "Ja. Pursekin fragt nie nach deinen Bankzugangsdaten und hat keine Verbindung zu deiner Bank. Du trägst Buchungen selbst ein oder importierst die Datei, die du bei deiner Bank herunterlädst, und prüfst jede Zeile, bevor sie gespeichert wird.",
+  "FeaturePageNoBankLogin.summary":
+    "Dein Bankpasswort bleibt bei dir: Buchungen eintragen oder die Datei deiner Bank importieren.",
+  "FeaturePageNoBankLogin.how1":
+    "Lade einen Kontoauszug auf der Website deiner Bank herunter und importiere ihn. Pursekin liest CSV-, OFX-, QFX-, QIF-, CAMT.053- und MT940-Dateien. Oder trag eine Buchung gleich beim Bezahlen ein. Für Miete und Gehalt gibt es wiederkehrende Buchungen, die Pursekin an ihrem Datum einträgt.",
+  "FeaturePageNoBankLogin.how2":
+    "Das kostet dich etwas Zeit. Von allein kommt nichts: Du lädst eine Datei herunter und prüfst ihre Zeilen, zum Beispiel einmal im Monat. Deine Kontostände sind nur so aktuell wie dein letzter Import oder deine letzte Buchung.",
+  "FeaturePageNoBankLogin.accessQuestion":
+    "Kann Pursekin mein Bankkonto einsehen oder mein Geld bewegen?",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "Nein. Es hat keine Verbindung zu deiner Bank, kennt also nur, was du einträgst oder importierst, und kann keine Zahlung auslösen.",
+  "FeaturePageNoBankLogin.banksQuestion": "Funktioniert es mit meiner Bank?",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "Ja. Es funktioniert mit jeder Bank, bei der du einen Kontoauszug als CSV, OFX, QFX, QIF, CAMT.053 oder MT940 herunterladen kannst. Kennt Pursekin die Spalten einer CSV-Datei nicht, wählst du aus, wo Datum, Betrag und Empfänger stehen, und es merkt sich das. Ein PDF allein reicht nicht.",
+  "FeaturePageNoBankLogin.typingQuestion": "Muss ich alles von Hand eintragen?",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "Nein. Ein Import übernimmt einen ganzen Kontoauszug, und Pursekin schlägt die Kategorie vor, die du demselben Empfänger schon einmal gegeben hast. Wiederkehrende Buchungen tragen Miete und Gehalt an ihrem Datum ein. Bargeld trägst du weiter selbst ein.",
+  "FeaturePageNoBankLogin.connectedQuestion": "Ist eine App mit Kontoanbindung für manche besser?",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "Ja. Nimm so eine App, wenn Buchungen von allein erscheinen sollen oder du weißt, dass du keine Datei herunterladen wirst. YNAB verbindet sich mit ausgewählten Banken in den USA, Kanada, Großbritannien und der EU. Sure, das du selbst hosten kannst, nutzt Anbieter wie Plaid und SimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "Ist das sicherer, als mein Bankkonto zu verbinden?",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "Ja. Weniger Firmen haben deine Daten, weil kein Verbindungsdienst zwischen deiner Bank und Pursekin steht. In der Datei mit dem Kontoauszug stehen trotzdem deine Zahlungen, also bewahre sie so sorgfältig auf wie einen Auszug auf Papier.",
+  "FeaturePageNoBankLogin.alt":
+    "Die Kontenansicht von Pursekin: eine Gesamtsumme in Euro über Beispielkonten in thailändischen Baht, britischen Pfund, Euro und US-Dollar.",
+  "FeaturePageNoBankLogin.caption":
+    "Beispieldaten. Die Kontostände ergeben sich aus den Buchungen, die du einträgst oder importierst.",
   "FeaturePageMissing.title": "Diese Funktionsseite gibt es hier nicht",
   "FeaturePageMissing.description":
     "Vielleicht ist sie umgezogen. Alle Funktionen findest du auf der Funktionsseite.",
@@ -1720,6 +1762,7 @@ export default {
   "SecurityBank.title": "Dein Bank-Login bleibt bei dir",
   "SecurityBank.files":
     "Pursekin verbindet sich nicht mit deiner Bank. Du lädst eine Datei hoch, die deine Bank exportiert, oder tippst deine Buchungen selbst ein.",
+  "SecurityBank.how": "So funktioniert Pursekin ohne Bank-Login",
   "SecurityBank.card":
     "Du zahlst über Stripe und dessen Dienst Link. Deine Kartennummer geht an sie, Pursekin sieht sie nie.",
   "SecurityWhere.title": "Wo deine Daten liegen",

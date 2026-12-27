@@ -406,6 +406,15 @@ export default {
   "FeatureImport.fact4": "Une seule annulation retire tout l’import",
   "FeatureImport.notYetPdf": "Les relevés PDF et les formats de banque que Pursekin ne connaît pas",
   "FeatureImport.code": "Lire le code de l’import de relevés",
+  "FeatureNoBankLogin.nav": "Sans connexion bancaire",
+  "FeatureNoBankLogin.title": "Suivez votre argent sans connecter votre banque",
+  "FeatureNoBankLogin.lead":
+    "Saisissez une opération au moment de payer, ou envoyez le fichier que votre banque vous laisse télécharger. Rien n’arrive tout seul : vos soldes sont aussi à jour que votre dernier import.",
+  "FeatureNoBankLogin.fact1": "Ne demande jamais vos identifiants bancaires",
+  "FeatureNoBankLogin.fact2":
+    "Lit le fichier CSV, OFX, QFX, QIF, CAMT.053 ou MT940 que vous téléchargez",
+  "FeatureNoBankLogin.fact3": "Vous vérifiez chaque ligne avant qu’elle soit enregistrée",
+  "FeatureNoBankLogin.code": "Lire quels fichiers il accepte",
   "FeatureDeploy.nav": "Auto-hébergement",
   "FeatureDeploy.title": "Tourne sur votre propre serveur",
   "FeatureDeploy.lead":
@@ -871,6 +880,40 @@ export default {
     "L’écran des opérations de Pursekin avec des dépenses d’exemple, dont un paiement dans une autre devise avec les deux montants.",
   "FeaturePageImport.caption":
     "Données d’exemple. Les lignes importées arrivent dans vos opérations, comme celles que vous saisissez.",
+  "FeaturePageNoBankLogin.name": "Sans connexion bancaire",
+  "FeaturePageNoBankLogin.title": "Application budget sans banque connectée",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin ne demande jamais vos identifiants bancaires. Saisissez vos opérations ou importez le fichier de votre banque, et vérifiez chaque ligne.",
+  "FeaturePageNoBankLogin.h1": "Existe-t-il une application de budget sans connecter sa banque ?",
+  "FeaturePageNoBankLogin.answer":
+    "Oui. Pursekin ne demande jamais vos identifiants bancaires et n’a aucune connexion à votre banque. Vous saisissez vos opérations, ou vous importez le fichier que votre banque vous laisse télécharger, et vous vérifiez chaque ligne avant qu’elle soit enregistrée.",
+  "FeaturePageNoBankLogin.summary":
+    "Votre mot de passe bancaire reste chez vous : saisissez vos opérations ou importez le fichier de votre banque.",
+  "FeaturePageNoBankLogin.how1":
+    "Téléchargez un relevé sur le site de votre banque, puis importez-le. Pursekin lit les fichiers CSV, OFX, QFX, QIF, CAMT.053 et MT940. Ou saisissez une opération au moment de payer. Le loyer et le salaire peuvent être des opérations récurrentes, que Pursekin ajoute à leur date.",
+  "FeaturePageNoBankLogin.how2":
+    "Cela vous demande un peu de temps. Rien n’arrive tout seul : vous téléchargez un fichier et vous vérifiez ses lignes, par exemple une fois par mois. Vos soldes ne sont à jour que jusqu’à votre dernier import ou votre dernière saisie.",
+  "FeaturePageNoBankLogin.accessQuestion":
+    "Pursekin peut-il voir mon compte bancaire ou déplacer mon argent ?",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "Non. Il n’a aucune connexion à votre banque : il contient seulement ce que vous saisissez ou importez, et il ne peut pas faire de paiement.",
+  "FeaturePageNoBankLogin.banksQuestion": "Est-ce que cela marche avec ma banque ?",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "Oui. Cela marche avec toute banque qui vous laisse télécharger un relevé en CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Si Pursekin ne connaît pas les colonnes d’un CSV, vous indiquez celles de la date, du montant et du bénéficiaire, et il s’en souvient. Un PDF seul ne suffit pas.",
+  "FeaturePageNoBankLogin.typingQuestion": "Devrai-je tout saisir à la main ?",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "Non. Un import reprend un relevé entier, et Pursekin propose la catégorie que vous avez déjà donnée au même bénéficiaire. Les opérations récurrentes ajoutent le loyer et le salaire à leur date. Les espèces restent à saisir.",
+  "FeaturePageNoBankLogin.connectedQuestion":
+    "Une application connectée à la banque convient-elle mieux à certaines personnes ?",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "Oui. Choisissez-en une si vous voulez que les opérations apparaissent toutes seules, ou si vous savez que vous ne téléchargerez pas de fichier. YNAB se connecte à certaines banques aux États-Unis, au Canada, au Royaume-Uni et dans l’UE. Sure, que vous pouvez héberger vous-même, passe par des fournisseurs comme Plaid et SimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "Est-ce plus sûr que de connecter ma banque ?",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "Oui. Moins d’entreprises détiennent vos données, car aucun service de connexion ne se place entre votre banque et Pursekin. Le fichier du relevé contient toujours vos paiements, alors gardez-le aussi soigneusement qu’un relevé papier.",
+  "FeaturePageNoBankLogin.alt":
+    "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
+  "FeaturePageNoBankLogin.caption":
+    "Données d’exemple. Les soldes viennent des opérations que vous saisissez ou importez.",
   "FeaturePageMissing.title": "Cette page de fonctionnalité est introuvable",
   "FeaturePageMissing.description":
     "Elle a peut-être changé d’adresse. Toutes les fonctionnalités sont sur la page des fonctionnalités.",
@@ -1740,6 +1783,7 @@ export default {
   "SecurityBank.title": "Vos identifiants bancaires restent chez vous",
   "SecurityBank.files":
     "Pursekin ne se connecte pas à votre banque. Vous importez un fichier que votre banque exporte, ou vous saisissez vos opérations vous-même.",
+  "SecurityBank.how": "Comment Pursekin fonctionne sans connecter votre banque",
   "SecurityBank.card":
     "Vous payez avec Stripe et son service, Link. Votre numéro de carte leur est transmis, et Pursekin ne le voit jamais.",
   "SecurityWhere.title": "Où vos données sont conservées",

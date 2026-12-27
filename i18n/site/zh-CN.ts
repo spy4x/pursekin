@@ -352,6 +352,14 @@ export default {
   "FeatureImport.fact4": "一次撤销即可移除整次导入",
   "FeatureImport.notYetPdf": "PDF 对账单，以及 Pursekin 不认识的银行格式",
   "FeatureImport.code": "阅读对账单导入的代码",
+  "FeatureNoBankLogin.nav": "不绑定银行",
+  "FeatureNoBankLogin.title": "不绑定银行，也能记好账",
+  "FeatureNoBankLogin.lead":
+    "付款时记一笔，或上传从银行下载的文件。交易不会自动出现，所以余额只更新到你最近一次导入。",
+  "FeatureNoBankLogin.fact1": "从不索要你的网银账号和密码",
+  "FeatureNoBankLogin.fact2": "读取你下载的 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 文件",
+  "FeatureNoBankLogin.fact3": "每一行都由你核对后才保存",
+  "FeatureNoBankLogin.code": "查看它支持哪些文件",
   "FeatureDeploy.nav": "自托管",
   "FeatureDeploy.title": "运行在你自己的服务器上",
   "FeatureDeploy.lead":
@@ -760,6 +768,36 @@ export default {
     "不能。Pursekin 不接受 PDF，需要银行导出的 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 文件。",
   "FeaturePageImport.alt": "Pursekin 的交易页面，显示示例支出，其中一笔外币付款同时显示两种金额。",
   "FeaturePageImport.caption": "示例数据。导入的行会出现在你的交易里，和手动输入的一样。",
+  "FeaturePageNoBankLogin.name": "不绑定银行",
+  "FeaturePageNoBankLogin.title": "不用绑定银行卡的记账软件",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin 从不索要网银密码。自己记账，或导入银行导出的文件，支持任何货币，每一行都由你先核对。",
+  "FeaturePageNoBankLogin.h1": "不绑定银行卡，也能用记账软件吗？",
+  "FeaturePageNoBankLogin.answer":
+    "可以。Pursekin 从不索要你的网银账号和密码，也不与你的银行连接。你可以自己记录交易，或导入从银行下载的文件，每一行都由你核对后才保存。",
+  "FeaturePageNoBankLogin.summary": "网银密码只留在你手里：自己记账，或导入银行的文件。",
+  "FeaturePageNoBankLogin.how1":
+    "在银行自己的网站下载对账单，然后导入。Pursekin 能读取 CSV、OFX、QFX、QIF、CAMT.053 和 MT940 文件。你也可以在付款时记一笔。房租和工资可以设为定期交易，由 Pursekin 在当天添加。",
+  "FeaturePageNoBankLogin.how2":
+    "代价是要花一点时间。交易不会自动出现：你需要下载文件并核对每一行，比如每月一次。余额只更新到你最近一次导入或记账。",
+  "FeaturePageNoBankLogin.accessQuestion": "Pursekin 能看到我的银行账户或动用我的钱吗？",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "不能。它没有连接你的银行，只保存你记录或导入的内容，也无法付款。",
+  "FeaturePageNoBankLogin.banksQuestion": "我的银行能用吗？",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "可以。只要银行允许你把对账单下载为 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 就行。如果 Pursekin 不认识某个 CSV 的列，你来选择哪一列是日期、金额和收款方，它会记住。只有 PDF 是不行的。",
+  "FeaturePageNoBankLogin.typingQuestion": "所有交易都要手动输入吗？",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "不用。一次导入就能带来整份对账单，Pursekin 还会建议你以前给同一收款方选过的分类。房租和工资由定期交易在当天添加。现金支出仍需要你自己记。",
+  "FeaturePageNoBankLogin.connectedQuestion": "连接银行的应用会更适合某些人吗？",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "会。如果你希望交易自动出现，或知道自己不会去下载文件，就选这类应用。YNAB 可以连接美国、加拿大、英国和欧盟的部分银行。Sure 可以自托管，通过 Plaid 和 SimpleFIN 等服务商连接。",
+  "FeaturePageNoBankLogin.saferQuestion": "这比连接银行更安全吗？",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "是的。你的银行和 Pursekin 之间没有连接服务商，所以持有你数据的公司更少。对账单文件里仍有你的付款记录，请像保管纸质对账单一样保管它。",
+  "FeaturePageNoBankLogin.alt":
+    "Pursekin 的账户页面：顶部是以欧元显示的总额，下方是泰铢、英镑、欧元和美元的示例账户。",
+  "FeaturePageNoBankLogin.caption": "示例数据。余额由你记录或导入的交易算出。",
   "FeaturePageMissing.title": "这个功能页面不存在",
   "FeaturePageMissing.description": "这个页面可能已经搬家了。所有功能都在功能页上。",
   "FeaturePageMissing.action": "查看所有功能",
@@ -1540,6 +1578,7 @@ export default {
     "没有端到端加密，服务器的磁盘也还没有加密。<limits>查看所有局限</limits>",
   "SecurityBank.title": "银行登录信息只留在你手里",
   "SecurityBank.files": "Pursekin 不会连接你的银行。你可以上传银行导出的文件，或者自己录入交易。",
+  "SecurityBank.how": "不绑定银行时 Pursekin 如何使用",
   "SecurityBank.card": "你通过 Stripe 和它的服务 Link 付款。卡号交给它们，Pursekin 看不到。",
   "SecurityWhere.title": "你的数据存放在哪里",
   "SecurityWhere.server":
