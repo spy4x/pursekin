@@ -1,6 +1,6 @@
+/// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import { Hono } from "hono"
-import postgres from "postgres"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import type { APIContext } from "../_types.ts"
 import { createMcpOAuth, type McpOAuthOptions } from "./mcp-oauth.ts"
@@ -11,8 +11,8 @@ function mounted(notes: NotesSetup): Hono<APIContext> {
   const pass = async (_c: unknown, next: () => Promise<void>) => await next()
   const oauth = createMcpOAuth(
     {
-      // Connects at the first query, and nothing here makes one.
-      sql: postgres(`postgres://nobody@127.0.0.1:1/none`),
+      // The OAuth store wants a pool, and nothing here queries it.
+      sql: Object.assign(() => {}, { begin: () => {} }),
       webAppUrl: `https://app.example.com`,
       rateLimits: { normal: pass, strictByUser: pass },
       notes,

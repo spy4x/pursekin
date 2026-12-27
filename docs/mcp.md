@@ -9,9 +9,9 @@ an app's tools. It gets in one of two ways, and can do what that access allows a
 - **You give it a personal API token.** For any client that lets you set a header.
 
 Today the endpoint's tools are the notes tools. In Pursekin notes are off, so it offers no tools
-yet, the profile does not offer to connect an app and nobody can approve one; MCP tools for accounts and entries come in
-[#503](https://github.com/spy4x/pursekin/issues/503). Meanwhile the [token API](token-api.md)
-already reads accounts, categories, entries and transfers.
+yet, the profile does not offer to connect an app and nobody can approve one; MCP tools for accounts
+and entries come in [#503](https://github.com/spy4x/pursekin/issues/503). Meanwhile the [token
+API](token-api.md) already reads accounts, categories, entries and transfers.
 
 An operator's agent connects to the operator area's own server with an operator token instead:
 [Operate the product with an agent](operator-mcp.md).
