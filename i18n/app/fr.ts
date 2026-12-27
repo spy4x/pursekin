@@ -854,7 +854,6 @@ export default {
     "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew et Zenmoney indiquent la devise de chaque ligne.",
   "ImportHistory.newRecord": "À créer : {name}",
   "ImportHistory.fieldKind": "Type",
-  "ImportHistory.fieldWholeAmount": "Montant entier",
   "ImportHistory.fieldAccount": "Compte",
   "ImportHistory.fieldAccountIban": "IBAN du compte",
   "ImportHistory.fieldAccountType": "Type de compte",
