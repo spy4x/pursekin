@@ -58,7 +58,7 @@ export what you have, but you can't add anything. The
 ## When something goes wrong
 
 - **There is no export in the menu.** You are not the owner. Ask them, or download your own data.
-- **"You need a connection to do this".** You are offline. The file is made on the server.
+- **"You're offline".** You need a connection: the file is made on the server.
 - **Your account can't be deleted.** You own a group that other people still use, or one with a paid
   plan. The page names it. Hand it over, remove the people, or cancel the plan and wait until it
   ends.
