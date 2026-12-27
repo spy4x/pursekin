@@ -619,24 +619,25 @@ export interface ArchivedEnvelope {
 }
 
 /**
- * What a category holds itself this month, without its subcategories': a parent's envelope sums its
- * own and its children's, archived ones included, so their `available` is taken out. The move
- * dialog works with this, never with the family total. `null` when a figure is past the safe range.
+ * One figure of each envelope without its subcategories': a parent's envelope sums its own money
+ * and its children's, archived ones included, while a move or an assignment changes only its own.
+ * A category with no envelope holds 0; `null` when a figure is past the safe range.
  */
-export function ownAvailable(shown: BudgetMonth, categoryId: string): number | null {
-  const found = shown.rows.find((row) => row.categoryId === categoryId)?.envelope ??
-    shown.archivedEnvelopes?.find((item) => item.categoryId === categoryId)?.envelope
-  if (!found) return 0
-  if (found.available === null) return null
-  const children = [
-    ...shown.rows.filter((row) => row.parentId === categoryId).map((row) => row.envelope),
-    ...(shown.archivedEnvelopes ?? []).filter((item) => item.parentId === categoryId)
-      .map((item) => item.envelope),
-  ]
-  let own = found.available
-  for (const child of children) {
-    if (child?.available === null) return null
-    own -= child?.available ?? 0
+export function ownFigures(
+  shown: BudgetMonth,
+  field: keyof BudgetEnvelope,
+): ReadonlyMap<string, number | null> {
+  const held = [...shown.rows, ...shown.archivedEnvelopes ?? []].map((one) => ({
+    categoryId: one.categoryId,
+    parentId: one.parentId,
+    total: one.envelope ? one.envelope[field] : 0,
+  }))
+  const own = new Map(held.map((one) => [one.categoryId, one.total]))
+  for (const { parentId, total } of held) {
+    const left = parentId === null ? undefined : own.get(parentId)
+    if (parentId === null || left === undefined || left === null) continue
+    const rest = total === null ? NaN : left - total
+    own.set(parentId, Number.isSafeInteger(rest) ? rest : null)
   }
   return own
 }

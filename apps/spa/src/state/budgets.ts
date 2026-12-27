@@ -8,7 +8,7 @@ import {
   BudgetLimitSource,
   type BudgetMethod,
   type BudgetMonth,
-  ownAvailable,
+  ownFigures,
 } from "@domain/budgets"
 import { readPlanRefusal } from "@domain/billing"
 import type { BudgetFormView as BudgetForm } from "@ui/budgets-screen.tsx"
@@ -58,27 +58,6 @@ export interface BudgetsDependencies {
   move(input: BudgetMoveInput): Promise<unknown>
   /** Gives each envelope with no amount in `month` last month's; resolves the rows it wrote. */
   assignSame(input: { groupId: string; month: string }): Promise<{ budgets: Budget[] }>
-}
-
-/**
- * What a category assigned itself in an envelope month, without its subcategories': a parent's
- * envelope sums its own and its children's, archived ones included. `null` when a figure is past
- * the safe range.
- */
-export function ownAssigned(shown: BudgetMonth, categoryId: string): number | null {
-  const total = shown.rows.find((row) => row.categoryId === categoryId)?.envelope?.assigned
-  if (total === undefined || total === null) return total ?? 0
-  const children = [
-    ...shown.rows.filter((row) => row.parentId === categoryId).map((row) => row.envelope),
-    ...(shown.archivedEnvelopes ?? []).filter((item) => item.parentId === categoryId)
-      .map((item) => item.envelope),
-  ]
-  let own = total
-  for (const child of children) {
-    if (child?.assigned === null) return null
-    own -= child?.assigned ?? 0
-  }
-  return own
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
@@ -279,7 +258,8 @@ export function createBudgetsStore(
   /** What the category assigned itself in the month shown; 0 when nothing, `null` past range. */
   function assignedOwn(categoryId: string): number | null {
     const shown = budgets.value
-    return shown ? ownAssigned(shown, categoryId) : 0
+    const own = shown ? ownFigures(shown, "assigned").get(categoryId) : 0
+    return own === undefined ? 0 : own
   }
 
   /** A fresh assign form on `categoryId`, its field holding what the category assigned itself. */
@@ -394,7 +374,7 @@ export function createBudgetsStore(
   function startMove(toCategoryId: string | null): void {
     const shown = budgets.value
     if (!shown) return
-    const available = toCategoryId === null ? null : ownAvailable(shown, toCategoryId)
+    const available = ownFigures(shown, "available").get(toCategoryId ?? "") ?? null
     moveForm.value = {
       id: uuidV7(),
       fromCategoryId: null,

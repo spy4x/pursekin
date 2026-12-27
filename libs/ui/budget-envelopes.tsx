@@ -19,7 +19,7 @@ import {
   BUDGET_AMOUNT_MAX,
   type BudgetEnvelope,
   type BudgetMonth,
-  ownAvailable,
+  ownFigures,
 } from "@domain/budgets"
 import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals } from "@domain/money"
@@ -270,12 +270,7 @@ export function EnvelopeList(
   const parents = new Set(budgets.rows.flatMap((row) => row.parentId ?? []))
   const archived = budgets.archivedEnvelopes ?? []
   const byId = new Map(categories.map((category) => [category.id, category]))
-  // Move offers only on what a category holds itself: a parent whose overspend is its
-  // subcategory's gets none, and that subcategory its own.
-  const moveable = (categoryId: string) => {
-    const own = ownAvailable(budgets, categoryId)
-    return own !== null && own < 0
-  }
+  const own = ownFigures(budgets, "available")
   return (
     <>
       <ListCard dataE2E="envelopes-list">
@@ -286,10 +281,10 @@ export function EnvelopeList(
             child={parent !== null}
             parent={parents.has(category.id)}
             envelope={rowOf.get(category.id)!.envelope}
-            moveable={moveable(category.id)}
             money={money}
             onAssign={onAssign}
-            onMove={onMove}
+            // A parent whose overspend is its subcategory's offers no Move: that subcategory does.
+            onMove={(own.get(category.id) ?? 0) < 0 ? onMove : undefined}
           />
         ))}
       </ListCard>
@@ -323,20 +318,16 @@ export function EnvelopeList(
  * it with its buttons; the overview's budgets widget draws it read-only and flush.
  */
 export function EnvelopeRow(
-  { category, child, parent, envelope, moveable, money, onAssign, onMove, flush }: {
+  { category, child, parent, envelope, money, onAssign, onMove, flush }: {
     category: CategoryRow
     child: boolean
     /** It has subcategories: its figures include theirs. */
     parent: boolean
     /** The category's envelope this month; none reads as every figure 0. */
     envelope: BudgetEnvelope | undefined
-    /**
-     * Whether its Move button shows: its own balance is below zero, which for a parent leaves out
-     * its subcategories' overspend. Defaults to the envelope's own overspend when not given.
-     */
-    moveable?: boolean
     money(amount: number): string
     onAssign?: (categoryId: string) => void
+    /** Draws the row's Move button; left out where there is no overspend of its own to cover. */
     onMove?: (categoryId: string) => void
     /** No side padding of its own, for a list inside a card that already has it. */
     flush?: boolean
@@ -415,7 +406,7 @@ export function EnvelopeRow(
           </span>
         )}
       </div>
-      {onMove && (moveable ?? over) && (
+      {onMove && (
         <Button
           type="button"
           variant="ghost"

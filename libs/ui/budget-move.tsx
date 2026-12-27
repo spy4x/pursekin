@@ -10,7 +10,7 @@ import { MoneyInput } from "@spy4x/preact-ui/money-input"
 import { Notice } from "@spy4x/preact-ui/notice"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { formatMoney } from "@spy4x/platform/universal/money"
-import { BUDGET_AMOUNT_MAX, type BudgetMonth, ownAvailable } from "@domain/budgets"
+import { BUDGET_AMOUNT_MAX, type BudgetMonth, ownFigures } from "@domain/budgets"
 import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals } from "@domain/money"
 import { type CategoryRow, placeCategories } from "./category-parts.tsx"
@@ -86,8 +86,7 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
   const { fromCategoryId: from, toCategoryId: to, amount } = form
   const archived = budgets.archivedEnvelopes ?? []
   // Each envelope's own balance: a parent's money is its own, never its subcategories' too.
-  const availableOf = (categoryId: string | null) =>
-    categoryId === null ? null : ownAvailable(budgets, categoryId)
+  const own = ownFigures(budgets, "available")
   const byId = new Map(props.categories.map((category) => [category.id, category]))
   const nameOf = (categoryId: string) => byId.get(categoryId)?.name ?? ``
   const place = (listed: readonly { categoryId: string }[]) =>
@@ -95,11 +94,11 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
   const live = place(budgets.rows)
   // The chosen one stays whatever a refresh leaves it, so the select never goes blank.
   const held = place(
-    archived.filter((one) => one.categoryId === from || (one.envelope.available ?? 0) > 0),
+    archived.filter((one) => one.categoryId === from || (own.get(one.categoryId) ?? 0) > 0),
   )
   const options = (placed: typeof live, leftOut: string | null) =>
     placed.filter(({ category }) => category.id !== leftOut).map(({ category, parent }) => {
-      const available = availableOf(category.id)
+      const available = own.get(category.id) ?? null
       return (
         <option key={category.id} value={category.id}>
           {`${parent ? `— ` : ``}${category.name} · ${
@@ -110,7 +109,7 @@ export function MoveDialog(props: MoveDialogProps): JSX.Element {
     })
   /** What an envelope's own balance is after the move: only the money it itself gives or gets. */
   const after = (categoryId: string) => {
-    const available = availableOf(categoryId)
+    const available = own.get(categoryId) ?? null
     if (available === null || from === null || to === null || !amount) return null
     const taken = from === categoryId ? amount : 0
     const given = to === categoryId ? amount : 0

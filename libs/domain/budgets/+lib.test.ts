@@ -52,6 +52,7 @@ import {
   ENVELOPE_RUN_MAX_MONTHS,
   envelopeMonth,
   envelopeRunStart,
+  ownFigures,
   parseBudgetExportEntry,
   parseBudgetMethodExportEntry,
   parseBudgetMoveExportEntry,
@@ -979,6 +980,75 @@ describe("a month of envelopes", () => {
     expect(december.envelopes.get(groceries)).toMatchObject({ available: 0 })
     expect(december.envelopes.get(food)).toMatchObject({ available: 10000 })
     expect(december.readyToAssign).toBe(-16000)
+  })
+
+  /** A month as the page gets it: a row per live category, archived ones apart. */
+  const shown = (month: Awaited<ReturnType<typeof run>>, archived: string[] = []): BudgetMonth => ({
+    month: "2026-12",
+    from: "2026-12-01",
+    to: "2026-12-31",
+    baseCurrency: "EUR",
+    method: BudgetMethod.ENVELOPES,
+    methodVersion: 1,
+    rateDate: null,
+    rows: CATEGORIES.filter(({ id }) => !archived.includes(id)).map(({ id, parentId }) => ({
+      categoryId: id,
+      parentId,
+      envelope: month.envelopes.get(id),
+    } as BudgetRow)),
+    archivedEnvelopes: month.archived,
+  })
+
+  it("gives a parent's own figures back from its family's, over archived, carried and converted ones", async () => {
+    const december = await run({
+      to: "2026-12",
+      categories: archiving(cafes),
+      rows: [
+        spent(food, 1000),
+        spent(groceries, 6000),
+        spent(food, 9500, "EUR", "2026-12-03"),
+        spent(groceries, 333, "USD", "2026-12-03"),
+      ],
+      assignments: [assigned(food, 10000), assigned(groceries, 5000), assigned(cafes, 2000)],
+      moves: [moved(groceries, 3001, 0, "2026-12", "USD")],
+      rates: { "USD:EUR:2026-12-03": "0.5", "USD:EUR:2026-12-31": "0.7" },
+    })
+    const leaf = (id: string) => december.envelopes.get(id)!.available!
+
+    // Food keeps 9000 from November and spends 9500: 500 over, whatever its family holds.
+    expect(leaf(food)).toBe(-500 + leaf(groceries) + 2000)
+    expect(leaf(food)).toBeGreaterThan(0)
+    const own = ownFigures(shown(december, [cafes]), "available")
+    expect(Object.fromEntries(own)).toEqual({
+      [food]: -500,
+      [groceries]: leaf(groceries),
+      [cafes]: 2000,
+      [rent]: 0,
+    })
+  })
+
+  it("has no own figure where one is past the safe range, and 0 for a row with no envelope", () => {
+    const figures = (available: number | null) => ({
+      assigned: 0,
+      movedIn: 0,
+      movedOut: 0,
+      spent: 0,
+      available,
+    })
+    const ownFood = (family: number, child: number | null) =>
+      ownFigures({
+        ...shown({ envelopes: new Map(), archived: [] } as never),
+        rows: [
+          { categoryId: food, parentId: null, envelope: figures(family) } as BudgetRow,
+          { categoryId: groceries, parentId: food, envelope: figures(child) } as BudgetRow,
+          { categoryId: cafes, parentId: food } as BudgetRow,
+        ],
+      }, "available")
+
+    expect(ownFood(5000, -1000).get(food)).toBe(6000)
+    expect(ownFood(5000, -1000).get(cafes)).toBe(0)
+    expect(ownFood(5000, null).get(food)).toBe(null)
+    expect(ownFood(Number.MAX_SAFE_INTEGER, -2).get(food)).toBe(null)
   })
 
   it("reads every month as before when a category with a positive balance is archived (#212)", async () => {
