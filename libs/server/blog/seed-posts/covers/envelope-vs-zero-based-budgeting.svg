@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="air" x2=".3" y2="1">
+      <stop stop-color="#d3e0e9" />
+      <stop offset="1" stop-color="#e6edf0" />
+    </linearGradient>
+    <linearGradient id="road" gradientUnits="userSpaceOnUse" x1="-320" x2="1180">
+      <stop stop-color="#adbdd0" stop-opacity="0" />
+      <stop offset=".3" stop-color="#adbdd0" stop-opacity=".46" />
+      <stop offset=".7" stop-color="#adbdd0" stop-opacity=".46" />
+      <stop offset="1" stop-color="#adbdd0" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".25" y2="1">
+      <stop stop-color="#3877e5" />
+      <stop offset=".55" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#1344a6" />
+    </linearGradient>
+    <linearGradient id="glass" x2=".25" y2="1">
+      <stop stop-color="#60799d" />
+      <stop offset="1" stop-color="#354561" />
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fffaf0" />
+      <stop offset="1" stop-color="#ede3d2" />
+    </linearGradient>
+    <linearGradient id="flap" x2="0" y2="1">
+      <stop stop-color="#fffdf5" />
+      <stop offset="1" stop-color="#fff5de" />
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+    <filter id="soft" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+    <g id="wheel">
+      <path fill="#20293b" d="M0 0L0-76Q46-86 47-51Q51-30 37-15L27-5Q20 0 0 0Z" />
+      <ellipse fill="#313c50" rx="34" ry="39" cy="-39" />
+      <ellipse fill="#20293b" rx="24" ry="28" cy="-39" />
+      <ellipse fill="#b5bac1" rx="20" ry="24" cy="-38" />
+      <ellipse fill="#f7f4e9" rx="19" ry="22" cy="-40" />
+      <ellipse fill="#a2acbb" rx="12" ry="14" cy="-40" />
+      <ellipse fill="#dce2e7" rx="10" ry="12" cx="-2" cy="-38" />
+    </g>
+    <g id="mail">
+      <path fill="#526888" opacity=".29" filter="url(#blur)" d="M-76 15L-61-4H68L52 18Z" />
+      <path fill="#50607a" opacity=".45" filter="url(#soft)" d="M-68 6L-61-3H65L57 6Z" />
+      <g transform="matrix(1 0 -.13 1 0 0)">
+        <path fill="#b7a997" d="M-64-89L-56-98H67Q72-98 72-93V-12L63-1Z" />
+        <path fill="#fffef7" d="M-64-89L-56-98H67Q71-98 71-95L64-87Z" />
+        <rect fill="#e2d3be" x="-65" y="-92" width="130" height="92" rx="4" />
+        <path fill="#bcae9d" d="M-64-3L-6-53H6L64-3Z" />
+        <path fill="url(#paper)" d="M-64-1L-5-49Q0-53 5-49L64-1Q63 0 60 0H-60Z" />
+        <path fill="#a49382" opacity=".65" d="M-65-87L-7-33Q0-27 7-33L65-87Z" />
+        <path fill="url(#flap)" d="M-65-89Q-65-92-61-92H61Q65-92 65-89L6-39Q0-34-6-39Z" />
+        <path stroke="#fffef8" stroke-width="3" d="M-61-91H61" />
+        <path fill="none" stroke="#1247aa" stroke-width="7" stroke-linejoin="round"
+          d="M-65-21H65L72-29" />
+        <path stroke="#3877e5" stroke-width="3" d="M-65-23H65" />
+        <path fill="#1853c6" d="M-52-29H-41V-13H-52ZM42-29H53V-13H42Z" />
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#air)" d="M0 0H1600V900H0Z" />
+  <g transform="matrix(1 .24 0 1 365 465)">
+    <path fill="url(#road)" d="M-400-240H1300V109H-400Z" />
+    <path stroke="#f9fbfb" opacity=".76" stroke-width="8" stroke-dasharray="84 59"
+      d="M-80-214H1005M-188 81H897" />
+    <path fill="#526888" opacity=".32" filter="url(#blur)" d="M-12 15L85-104H392L296 24Z" />
+    <path fill="#4f6585" opacity=".24" d="M-8 14L85-99H393L303 13Z" />
+    <use xlink:href="#wheel" x="330" y="-99" />
+    <path fill="#192336" d="M15-90H306L386-134 302-29H18Z" />
+    <use xlink:href="#wheel" x="65" />
+    <use xlink:href="#wheel" x="246" />
+    <path fill="#6398ed"
+      d="M7-115L91-214 131-287Q139-302 163-302H230Q251-302 261-285L302-218 218-119Z" />
+    <path fill="#99bdfa" d="M47-189L131-287Q141-302 163-302H230Q242-302 251-295L169-197Z" />
+    <path fill="url(#glass)" d="M177-192L256-285 299-216 220-123Z" />
+    <path fill="#92b2dc" d="M189-190L254-267 285-217 220-141Z" />
+    <path fill="#bfd4ed" d="M195-197L216-222 267-195 246-170ZM224-231L230-238 281-211 275-204Z" />
+    <path fill="#1246a7" d="M218-120L302-219H372Q395-219 395-195V-146L311-47H281Z" />
+    <path fill="#21314b" d="M231-123L310-214H375L296-123Z" />
+    <path fill="#667994" d="M249-133L291-182H331L289-133Z" />
+    <path fill="#9caec4" d="M265-133L310-186H327L282-133Z" />
+    <path fill="url(#blue)"
+      d="M3-50V-101Q3-115 13-130L44-188Q52-204 72-204H145Q167-204 178-187L218-120H281Q311-120 311-95V-46Q311-36 301-36H286C282-100 210-100 206-36H105C101-100 29-100 25-36H14Q3-36 3-50Z" />
+    <path fill="#0d3c92" d="M27-119L59-178Q63-188 76-188H146Q159-188 166-176L199-119Z" />
+    <path fill="url(#glass)"
+      d="M36-125L63-176Q66-182 77-182H99V-125ZM110-182H146Q155-182 161-172L190-125H110Z" />
+    <path fill="#8198b9" opacity=".56"
+      d="M51-129L79-182H95L65-125H49ZM116-125L146-182Q153-182 157-177L130-125Z" />
+    <path fill="none" stroke="#103e99" stroke-width="3"
+      d="M104-118V-52Q104-46 112-46H190Q198-46 198-54V-118" />
+    <path fill="none" stroke="#5791eb" stroke-width="3" d="M10-115H281Q301-115 305-102" />
+    <path stroke="#d7e2ef" stroke-linecap="round" stroke-width="6" d="M119-102H135" />
+    <rect x="179" y="-134" width="28" height="17" rx="8" fill="#123d91" />
+    <rect x="179" y="-137" width="26" height="15" rx="7" fill="#548eef" />
+    <path fill="#b4bdc7" d="M0-62H22V-43H0ZM293-62H313L398-162V-144L313-44H293Z" />
+    <path fill="#f9f5eb" d="M0-62H22V-56H0ZM293-62H313L398-162V-156L313-56H293Z" />
+    <g transform="matrix(1 -1.18 0 1 311 -96)">
+      <rect fill="#243149" x="22" y="5" width="40" height="23" rx="4" />
+      <path stroke="#73869d" stroke-width="3" d="M24 12H60M24 20H60" />
+      <g fill="#fff7db" stroke="#b0c5df" stroke-width="4">
+        <ellipse cx="10" cy="12" rx="8" ry="13" />
+        <ellipse cx="74" cy="12" rx="8" ry="13" />
+      </g>
+    </g>
+    <path stroke="#3c4c66" stroke-width="4" d="M283-123L245-176" />
+    <path fill="#0d398a" d="M217-120L301-219 341-314 257-215Z" />
+    <path fill="url(#blue)" d="M214-123L298-222 334-319Q336-324 341-319L304-218 220-119Z" />
+    <path fill="#83aff5" d="M214-123L251-219 334-319 298-222Z" />
+    <path fill="#254f96" d="M235-153L297-226 324-294 262-222Z" />
+    <g fill="#fffef7">
+      <path
+        d="M322-164C343-213 299-208 320-250C301-261 305-292 326-297C329-339 383-345 393-306C423-298 415-248 385-248C383-215 342-234 347-202Q347-182 322-164Z" />
+      <circle cx="310" cy="-357" r="22" />
+      <circle cx="347" cy="-382" r="10" />
+    </g>
+    <g fill="none" stroke="#1853c6" stroke-width="7" stroke-linejoin="round">
+      <path d="M353-101L428-156H660L738-59M353-101L398 13H693L738-59" />
+    </g>
+    <circle cx="353" cy="-101" r="9" fill="#173e85" stroke="#dbe7f6" stroke-width="4" />
+    <use xlink:href="#mail" x="490" y="-135" />
+    <use xlink:href="#mail" x="655" y="-135" />
+    <use xlink:href="#mail" x="460" y="34" />
+    <use xlink:href="#mail" x="625" y="34" />
+    <use xlink:href="#mail" x="800" y="-38" />
+  </g>
+</svg>
