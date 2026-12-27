@@ -1,7 +1,6 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import { deviceName } from "@spy4x/net/user-agent"
-import { AccountKind } from "@domain/accounts"
 import { CategoryKind } from "@domain/categories"
 import { BillingStatus } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
@@ -16,7 +15,6 @@ import {
 import { convertAmount } from "@domain/money"
 import { isoDateInTz, zonedDateTime } from "@spy4x/time/tz"
 import {
-  BTC_PURCHASE,
   DAY,
   DEMO_ACCOUNTS,
   DEMO_CATEGORIES,
@@ -49,6 +47,15 @@ const NOW = new Date("2026-10-20T12:00:00Z")
 
 /** The UTC weekday `ago` minutes before {@link NOW}: 0 is Sunday. */
 const weekdayOf = (ago: number) => new Date(NOW.getTime() - ago * 60_000).getUTCDay()
+
+/** How many calendar months before {@link NOW}'s, in `timeZone`, the moment `ago` minutes back is. */
+function monthsBack(timeZone: string, ago: number): number {
+  const count = (now: Date) => {
+    const [year, month] = isoDateInTz(now, timeZone).split(`-`).map(Number)
+    return year * 12 + month
+  }
+  return count(NOW) - count(new Date(NOW.getTime() - ago * 60_000))
+}
 
 Deno.test("fake demo data is the same for the same seed and moment, and differs for another seed", () => {
   expect(fakeDemoData(42, NOW)).toEqual(fakeDemoData(42, NOW))
@@ -500,15 +507,16 @@ function everyGroup(seeds: readonly number[] = [1, 7, 42, 20261020], now = NOW):
   ])
 }
 
-Deno.test("a household older than three months has 10 to 25 entries in each month and entries in each of its three currencies", () => {
+Deno.test("a household older than three months has 10 to 25 entries in each earlier month and entries in each of its three currencies", () => {
   const old = everyGroup().filter((group) =>
     Math.min(...group.accounts.map((account) => account.createdAgo)) > ENTRY_MONTHS * ENTRY_MONTH
   )
   expect(old.length).toBeGreaterThan(10)
   for (const group of old) {
     const perMonth = Array.from({ length: ENTRY_MONTHS }, () => 0)
-    for (const entry of group.entries) perMonth[Math.floor(entry.ago / ENTRY_MONTH)]++
-    for (const count of perMonth) {
+    for (const entry of group.entries) perMonth[monthsBack(group.timeZone, entry.ago)]++
+    // The current month is still filling up.
+    for (const count of perMonth.slice(1)) {
       expect(count).toBeGreaterThanOrEqual(10)
       expect(count).toBeLessThanOrEqual(25)
     }
@@ -536,7 +544,7 @@ Deno.test("every demo entry is a whole positive amount, after its account was ma
       const account = group.accounts[entry.account]
       expect(entry.ago).toBeGreaterThan(0)
       expect(entry.ago).toBeLessThan(account.createdAgo)
-      expect(entry.ago).toBeLessThan(ENTRY_MONTHS * ENTRY_MONTH)
+      expect(monthsBack(group.timeZone, entry.ago)).toBeLessThan(ENTRY_MONTHS)
       expect(Number.isInteger(entry.amount)).toBe(true)
       expect(entry.amount).toBeGreaterThan(0)
       const category = categories.get(entry.category)!
@@ -563,7 +571,7 @@ Deno.test("a household younger than three months has entries only from its accou
 })
 
 Deno.test("no demo account's balance ever drops below zero, on a hundred nights' seeds", () => {
-  expect(DEMO_ACCOUNTS.map((account) => account.currency)).toEqual([`EUR`, `USD`, `VND`, `BTC`])
+  expect(DEMO_ACCOUNTS.map((account) => account.currency)).toEqual([`EUR`, `USD`, `VND`])
   const groups = [
     ...everyGroup(Array.from({ length: 100 }, (_, i) => i + 1)),
     // The entries the budgets add at the turn of a month count too.
@@ -607,7 +615,7 @@ Deno.test("every demo transfer moves a whole positive amount between two of the 
       expect(transfer.ago).toBeGreaterThan(0)
       expect(transfer.ago).toBeLessThan(from.createdAgo)
       expect(transfer.ago).toBeLessThan(to.createdAgo)
-      expect(transfer.ago).toBeLessThan(ENTRY_MONTHS * ENTRY_MONTH)
+      expect(monthsBack(group.timeZone, transfer.ago)).toBeLessThan(ENTRY_MONTHS)
       for (const amount of [transfer.sentAmount, transfer.receivedAmount]) {
         expect(Number.isInteger(amount)).toBe(true)
         expect(amount).toBeGreaterThan(0)
@@ -626,43 +634,26 @@ Deno.test("a household older than three months tops up its dollar card after its
   )
   expect(old.length).toBeGreaterThan(10)
   for (const group of old) {
-    for (let month = 0; month < ENTRY_MONTHS; month++) {
-      const inMonth = group.transfers
-        .filter((transfer) => Math.floor(transfer.ago / ENTRY_MONTH) === month)
-      const routes = inMonth.map((transfer) => `${transfer.from}>${transfer.to}`)
-        .filter((route) => route !== `0>3`)
+    const back = (ago: number) => monthsBack(group.timeZone, ago)
+    // The current month's withdrawals may still be to come.
+    for (let month = 1; month < ENTRY_MONTHS; month++) {
+      const routes = group.transfers
+        .filter((transfer) => back(transfer.ago) === month)
+        .map((transfer) => `${transfer.from}>${transfer.to}`)
       // Oldest first, so the top-up comes before the withdrawals it pays for.
       expect(routes[0]).toBe(`0>1`)
       expect(routes.filter((route) => route === `0>1`)).toHaveLength(1)
       expect(routes.filter((route) => route === `1>2`).length).toBeGreaterThanOrEqual(1)
       expect(routes.filter((route) => route === `1>2`).length).toBeLessThanOrEqual(2)
       expect(routes).toHaveLength(routes.filter((r) => r === `0>1` || r === `1>2`).length)
-      // The top-up lands after the month's income: in its spending days, not its first three.
-      expect(inMonth[0].ago).toBeLessThan((month + 1) * ENTRY_MONTH - 3 * DAY)
     }
-  }
-})
-
-Deno.test("a household whose euro account had the latest month's income buys 0.01 BTC for 600 euros into its bitcoin wallet once, and no other one does", () => {
-  expect(DEMO_ACCOUNTS[3]).toMatchObject({ kind: AccountKind.CRYPTO, currency: `BTC` })
-  expect([BTC_PURCHASE.euros, BTC_PURCHASE.satoshi]).toEqual([600_00, 1_000_000])
-  const groups = everyGroup()
-  const buyers = groups.filter((group) => group.accounts[0].createdAgo > ENTRY_MONTH)
-  expect(buyers.length).toBeGreaterThan(10)
-  expect(buyers.length).toBeLessThan(groups.length)
-  for (const group of groups) {
-    const purchases = group.transfers.filter((transfer) => transfer.to === 3)
-    if (!buyers.includes(group)) {
-      expect(purchases).toEqual([])
-      continue
+    // Each top-up lands after its month's income, which is dated the 1st.
+    for (const topUp of group.transfers.filter((transfer) => transfer.from === 0)) {
+      const salary = group.entries.find((entry) =>
+        entry.memo === `Monthly salary` && back(entry.ago) === back(topUp.ago)
+      )!
+      expect(topUp.ago).toBeLessThan(salary.ago)
     }
-    expect(purchases).toHaveLength(1)
-    expect(purchases[0]).toMatchObject({
-      from: 0,
-      sentAmount: BTC_PURCHASE.euros,
-      receivedAmount: BTC_PURCHASE.satoshi,
-      ago: BTC_PURCHASE.ago,
-    })
   }
 })
 
@@ -679,7 +670,7 @@ Deno.test("a household younger than a month has transfers only from both account
 })
 
 Deno.test("the demo's exchange rates fill the working days before now and skip the weekend", () => {
-  // From a Tuesday, the 25 working days before it run back to the Tuesday five weeks earlier.
+  // From a Tuesday, the 70 working days before it run back to the Tuesday fourteen weeks earlier.
   const rates = fakeRates(NOW)
   const days = [...new Set(rates.map((rate) => rate.date))]
   expect(days.slice(0, 5)).toEqual([
@@ -689,7 +680,7 @@ Deno.test("the demo's exchange rates fill the working days before now and skip t
     `2026-10-14`,
     `2026-10-13`,
   ])
-  expect(days.at(-1)).toBe(`2026-09-15`)
+  expect(days.at(-1)).toBe(`2026-07-14`)
   expect(days).toHaveLength(FAKE_RATE_DAYS)
   expect(rates.filter((rate) => rate.date === `2026-10-19`)).toEqual([
     { base: `EUR`, quote: `GBP`, rate: `0.8338`, date: `2026-10-19`, source: `demo` },
@@ -935,11 +926,8 @@ Deno.test("Food's limit stays green in the most a month can spend on food, at th
 })
 
 Deno.test("a household with no rent this month gets an electricity bill dated this month, one with rent gets none, and eating out always has spending this month", () => {
-  const firstNight = BUDGET_NOWS.slice(1, -1)
   let added = 0
   let kept = 0
-  let firstNight1st = 0
-  let firstNightBills = 0
   for (const now of BUDGET_NOWS) {
     for (const group of everyGroup([1, 7, 42], now)) {
       const thisMonth = group.entries.filter((entry) => inMonthOf(now, group.timeZone, entry.ago))
@@ -958,17 +946,10 @@ Deno.test("a household with no rent this month gets an electricity bill dated th
         expect(entry.ago).toBeGreaterThanOrEqual(0)
         expect(entry.ago).toBeLessThan(group.accounts[entry.account].createdAgo)
       }
-      // Twenty minutes into the month, almost no household has paid its rent yet.
-      if (firstNight.includes(now) && isoDateInTz(now, group.timeZone).endsWith(`-01`)) {
-        firstNight1st++
-        firstNightBills += bills.length
-      }
     }
   }
   expect(added).toBeGreaterThan(10)
   expect(kept).toBeGreaterThan(10)
-  expect(firstNight1st).toBeGreaterThan(10)
-  expect(firstNightBills).toBeGreaterThan(firstNight1st * 0.9)
 })
 
 Deno.test("every demo household repeats its euro rent and a dollar subscription monthly, in live expense categories, by a writer", () => {
@@ -1136,4 +1117,101 @@ Deno.test("each household older than three months holds a split bill", () => {
   )
   expect(old.length).toBeGreaterThan(10)
   for (const group of old) expect(splitsOf(group).length).toBe(1)
+})
+
+/** The calendar days a guest may open the demo on that a month's edges can get wrong. */
+const GUEST_DAYS = [
+  `2026-12-01`,
+  `2026-12-02`,
+  `2026-12-15`,
+  `2026-12-28`,
+  `2026-12-31`,
+  `2027-02-28`,
+]
+
+/**
+ * A visitor's sample households at the start, just after it and near the end of each of
+ * {@link GUEST_DAYS}, in each household's own zone: Da Nang and Lisbon from UTC on, New York
+ * behind it.
+ */
+function guestMoments() {
+  const zones = fakeWorkspace(1, NOW).map((group) => group.timeZone)
+  return zones.flatMap((zone, index) =>
+    GUEST_DAYS.flatMap((day) =>
+      [`00:00`, `00:20`, `23:50`].flatMap((time) => {
+        const now = zonedDateTime(day, time, zone)
+        const dateOf = (ago: number) => isoDateInTz(new Date(now.getTime() - ago * 60_000), zone)
+        return [1, 2, 3, 7, 42].map((seed) => {
+          const group = fakeWorkspace(seed, now)[index]
+          return { at: `${group.name}, ${day} ${time}, seed ${seed}`, now, group, dateOf }
+        })
+      })
+    )
+  )
+}
+
+Deno.test("a visitor's households have this month's income, above its spending, on any day", () => {
+  for (const { at, now, group, dateOf } of guestMoments()) {
+    const month = dateOf(0).slice(0, 7)
+    // Newest first, so the first row of a currency is its latest rate.
+    const rates = fakeRates(now)
+    const total = { [TransactionKind.INCOME]: 0, [TransactionKind.EXPENSE]: 0 }
+    const incomes = new Set<string>()
+    for (const entry of group.entries) {
+      if (!dateOf(entry.ago).startsWith(month)) continue
+      const { currency } = group.accounts[entry.account]
+      const euros = currency === `EUR`
+        ? entry.amount / 100
+        : entry.amount / 10 ** (currency === `VND` ? 0 : 2) /
+          Number(rates.find((rate) => rate.quote === currency)!.rate)
+      total[entry.kind as keyof typeof total] += euros
+      if (entry.kind === TransactionKind.INCOME) incomes.add(currency)
+    }
+    expect({ at, incomes: [...incomes].sort() }).toEqual({ at, incomes: [`EUR`, `VND`] })
+    expect({ at, ahead: total[TransactionKind.INCOME] > total[TransactionKind.EXPENSE] })
+      .toEqual({ at, ahead: true })
+  }
+})
+
+Deno.test("each month a visitor's households show has its salary, dong income and rent on the 1st", () => {
+  for (const { at, group, dateOf } of guestMoments()) {
+    const months = new Set(group.entries.map((entry) => dateOf(entry.ago).slice(0, 7)))
+    expect({ at, months: months.size }).toEqual({ at, months: ENTRY_MONTHS })
+    for (const month of months) {
+      const onFirst = group.entries
+        .filter((entry) => dateOf(entry.ago) === `${month}-01`)
+        .filter((entry) => entry.kind === TransactionKind.INCOME || entry.memo === `Rent`)
+        .map((entry) => entry.memo)
+      expect({ at, month, onFirst: onFirst.sort() }).toEqual({
+        at,
+        month,
+        onFirst: [`English lessons, paid in cash`, `Monthly salary`, `Rent`],
+      })
+    }
+    expect(group.recurring[0]).toMatchObject({ memo: `Rent`, day: 1 })
+  }
+})
+
+Deno.test("a visitor's households date nothing after now and hold only currencies with a demo rate", () => {
+  for (const { at, now, group } of guestMoments()) {
+    const rows = [...group.entries, ...group.transfers].map((row) => row.ago)
+    const starts = group.recurring.map((rule) => rule.startAgo)
+    expect({ at, future: [...rows, ...starts].filter((ago) => ago < 0) })
+      .toEqual({ at, future: [] })
+    const rated = new Set([`EUR`, ...fakeRates(now).map((rate) => rate.quote)])
+    expect({ at, unrated: group.accounts.map((a) => a.currency).filter((c) => !rated.has(c)) })
+      .toEqual({ at, unrated: [] })
+  }
+})
+
+Deno.test("every entry a visitor's households show has a rate on or before its day", () => {
+  for (const { at, now, group } of guestMoments()) {
+    // The oldest day the demo's rates reach: an entry before it is left out of the totals.
+    const firstRate = fakeRates(now).map((rate) => rate.date).sort()[0]
+    const early = group.entries
+      .filter((entry) => group.accounts[entry.account].currency !== `EUR`)
+      .map((entry) => isoDateInTz(new Date(now.getTime() - entry.ago * 60_000), group.timeZone))
+      .filter((date) => date < firstRate)
+    expect({ at, early }).toEqual({ at, early: [] })
+  }
 })
