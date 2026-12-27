@@ -179,7 +179,8 @@ What it does not do:
 - It does not count money you already had when you switch envelopes on, only that month's income.
 - It has no bank connection. You type entries in or import a file from your bank.
 - It is not in the app stores. It is a website you can install on your phone.
-- It sends no message when an envelope runs out. You have to look.
+- It sends no message when a single envelope runs out. There is an optional daily message with what is
+  left to spend this month, for the whole household.
 
 If you are choosing between the two, here is
 [Pursekin next to Actual Budget](/alternatives/actual-budget), including where Actual is ahead.
