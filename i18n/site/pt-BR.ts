@@ -516,7 +516,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Cada conta na própria moeda, cada total na sua moeda principal.",
   "FeaturePageMultiCurrency.how1":
-    "Sua família escolhe uma moeda principal. Todo dia, o Pursekin busca as cotações do Banco Central Europeu. Quando você adiciona um lançamento numa moeda diferente da moeda da conta, o Pursekin converte pela cotação da data do próprio lançamento e guarda os dois valores. Se você mesmo digitar os dois valores, a sua cotação é mantida no lugar.",
+    "Sua família escolhe uma moeda principal. Todo dia, o Pursekin busca as cotações: as do Banco Central Europeu e, para as moedas que o banco não publica, as de outras fontes oficiais. Quando você adiciona um lançamento numa moeda diferente da moeda da conta, o Pursekin converte pela cotação da data do próprio lançamento e guarda os dois valores. Se você mesmo digitar os dois valores, a sua cotação é mantida no lugar.",
   "FeaturePageMultiCurrency.how2":
     "A visão geral mostra suas receitas, seus gastos e o total da família na moeda principal. Quando uma moeda não tem cotação, o total a deixa de fora e avisa, em vez de contá-la como zero.",
   "FeaturePageMultiCurrency.historyQuestion": "Uma cotação nova muda meus lançamentos antigos?",
@@ -533,7 +533,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "O Pursekin tem cotação diária para todas as moedas?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "Não. As cotações diárias gratuitas do Banco Central Europeu cobrem cerca de 30 moedas. Outras, como o dong vietnamita, precisam de uma fonte de cotações paga que o dono do servidor ativa; sem ela, os totais deixam esses valores de fora e avisam.",
+    "Não. Mais de 150 moedas têm cotação diária gratuita: a do Banco Central Europeu para as que ele publica e uma combinação de fontes oficiais para as demais, como o dong vietnamita. Uma moeda sem cotação fica fora dos totais, e eles avisam.",
   "FeaturePageMultiCurrency.alt":
     "Tela de contas do Pursekin com um total em euros acima de quatro contas de exemplo: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 e Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -1365,7 +1365,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Escolha a moeda principal da família, e cada total é convertido para ela pela cotação do dia em que o dinheiro se moveu. Um lançamento em outra moeda guarda o próprio valor ao lado do valor convertido.",
   "FeatureMultiCurrency.fact1":
-    "Cotações de referência diárias do Banco Central Europeu, via Frankfurter, sem precisar de chave",
+    "Cotações de referência diárias do Banco Central Europeu e de outras fontes oficiais, via Frankfurter, sem precisar de chave",
   "FeatureMultiCurrency.fact2":
     "Um valor convertido é gravado uma vez, pela cotação da própria data, e nunca é reescrito",
   "FeatureMultiCurrency.fact3":
@@ -1451,7 +1451,7 @@ export default {
     "Os totais convertidos usam uma cotação diária publicada, então podem ficar um pouco diferentes do que o banco cobrou.",
   "AudienceExpats.blockTitle": "Quais moedas são convertidas automaticamente",
   "AudienceExpats.blockBody":
-    "As cotações diárias do Banco Central Europeu cobrem estas moedas: {codes}.",
+    "As cotações diárias do Banco Central Europeu cobrem estas moedas: {codes}. As outras usam uma combinação de fontes oficiais, então mais de 150 têm cotação diária.",
   "AudienceExpats.limit1":
     "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceExpats.limit3": "Dar conselhos financeiros ou fiscais.",
@@ -1463,7 +1463,7 @@ export default {
     "Não. Um lançamento em outra moeda guarda os dois valores, e uma cotação posterior nunca o reescreve.",
   "AudienceExpats.q3": "O Pursekin converte todas as moedas?",
   "AudienceExpats.a3":
-    "Não. As cotações diárias do Banco Central Europeu cobrem cerca de 30 moedas.",
+    "Não. Mais de 150 moedas têm cotação diária gratuita. Um valor numa moeda sem cotação fica fora do total, e o Pursekin avisa.",
   "AudienceExpats.q4": "Posso importar meus extratos bancários para o Pursekin?",
   "AudienceExpats.a4":
     "Sim. Importe o arquivo que o seu banco exporta: CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Você confere cada linha antes de salvar.",

@@ -515,7 +515,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Jedes Konto in seiner eigenen Währung, jede Summe in deiner Hauptwährung.",
   "FeaturePageMultiCurrency.how1":
-    "Dein Haushalt wählt eine Hauptwährung. Jeden Tag holt Pursekin die Wechselkurse der Europäischen Zentralbank. Trägst du eine Buchung in einer anderen Währung als der ihres Kontos ein, rechnet Pursekin sie zum Kurs ihres eigenen Datums um und speichert beide Beträge. Gibst du beide Beträge selbst ein, gilt stattdessen dein eigener Kurs.",
+    "Dein Haushalt wählt eine Hauptwährung. Jeden Tag holt Pursekin die Wechselkurse: die der Europäischen Zentralbank und, für Währungen, die sie nicht veröffentlicht, die anderer amtlicher Quellen. Trägst du eine Buchung in einer anderen Währung als der ihres Kontos ein, rechnet Pursekin sie zum Kurs ihres eigenen Datums um und speichert beide Beträge. Gibst du beide Beträge selbst ein, gilt stattdessen dein eigener Kurs.",
   "FeaturePageMultiCurrency.how2":
     "Die Übersicht zeigt deine Einnahmen, deine Ausgaben und die Gesamtsumme des Haushalts in der Hauptwährung. Hat eine Währung keinen Kurs, lässt eine Summe sie weg und sagt das, statt sie als null zu zählen.",
   "FeaturePageMultiCurrency.historyQuestion": "Ändert ein neuer Wechselkurs meine alten Buchungen?",
@@ -532,7 +532,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "Hat Pursekin für jede Währung einen Tageskurs?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "Nein. Die kostenlosen Tageskurse der Europäischen Zentralbank decken etwa 30 Währungen ab. Andere, etwa der vietnamesische Dong, brauchen eine kostenpflichtige Kursquelle, die der Betreiber des Servers einschaltet; ohne sie lassen Summen diese Beträge weg und sagen das.",
+    "Nein. Mehr als 150 Währungen haben einen kostenlosen Tageskurs: den der Europäischen Zentralbank, wo sie einen veröffentlicht, und für die übrigen, etwa den vietnamesischen Dong, einen Mischkurs aus amtlichen Quellen. Eine Währung ohne Kurs fehlt in den Summen, und das steht dabei.",
   "FeaturePageMultiCurrency.alt":
     "Die Kontenansicht von Pursekin mit einer Gesamtsumme in Euro über vier Beispielkonten: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 und Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -1367,7 +1367,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Wähle die Hauptwährung deines Haushalts, und jede Summe wird zum Kurs des Tages umgerechnet, an dem das Geld geflossen ist. Eine Buchung in einer anderen Währung behält ihren eigenen Betrag neben dem umgerechneten.",
   "FeatureMultiCurrency.fact1":
-    "Tägliche Referenzkurse der Europäischen Zentralbank über Frankfurter, ohne API-Schlüssel",
+    "Tägliche Referenzkurse der Europäischen Zentralbank und anderer amtlicher Quellen über Frankfurter, ohne API-Schlüssel",
   "FeatureMultiCurrency.fact2":
     "Ein umgerechneter Betrag wird einmal gespeichert, zum Kurs seines eigenen Datums, und nie überschrieben",
   "FeatureMultiCurrency.fact3":
@@ -1452,7 +1452,7 @@ export default {
     "Umgerechnete Summen nutzen einen veröffentlichten Tageskurs und können daher etwas von dem abweichen, was deine Bank berechnet hat.",
   "AudienceExpats.blockTitle": "Welche Währungen automatisch umgerechnet werden",
   "AudienceExpats.blockBody":
-    "Die Tageskurse der Europäischen Zentralbank decken diese Währungen ab: {codes}.",
+    "Die Tageskurse der Europäischen Zentralbank decken diese Währungen ab: {codes}. Andere Währungen nutzen einen Mischkurs aus amtlichen Quellen, sodass mehr als 150 einen Tageskurs haben.",
   "AudienceExpats.limit1":
     "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceExpats.limit3": "Dich finanziell oder steuerlich beraten.",
@@ -1464,7 +1464,7 @@ export default {
     "Nein. Eine Buchung in einer anderen Währung behält beide Beträge, und ein späterer Kurs überschreibt sie nie.",
   "AudienceExpats.q3": "Rechnet Pursekin jede Währung um?",
   "AudienceExpats.a3":
-    "Nein. Die Tageskurse der Europäischen Zentralbank decken rund 30 Währungen ab.",
+    "Nein. Mehr als 150 Währungen haben einen kostenlosen Tageskurs. Ein Betrag in einer Währung ohne Kurs bleibt aus der Summe heraus, und Pursekin sagt das.",
   "AudienceExpats.q4": "Kann ich meine Kontoauszüge in Pursekin importieren?",
   "AudienceExpats.a4":
     "Ja. Importiere die Datei, die deine Bank exportiert: CSV, OFX, QFX, QIF, CAMT.053 oder MT940. Du prüfst jede Zeile, bevor sie gespeichert wird.",

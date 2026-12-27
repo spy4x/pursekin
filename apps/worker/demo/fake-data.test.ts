@@ -695,6 +695,10 @@ Deno.test("the demo's exchange rates fill the working days before now and skip t
     { base: `EUR`, quote: `GBP`, rate: `0.8338`, date: `2026-10-19`, source: `demo` },
     { base: `EUR`, quote: `JPY`, rate: `175.68`, date: `2026-10-19`, source: `demo` },
     { base: `EUR`, quote: `USD`, rate: `1.1172`, date: `2026-10-19`, source: `demo` },
+    // The blend's, only for what the ECB lacks: its own USD row is left out.
+    { base: `EUR`, quote: `AED`, rate: `4.1021`, date: `2026-10-19`, source: `demo` },
+    { base: `EUR`, quote: `UAH`, rate: `50.769`, date: `2026-10-19`, source: `demo` },
+    { base: `EUR`, quote: `VND`, rate: `28831`, date: `2026-10-19`, source: `demo` },
   ])
 })
 
@@ -915,9 +919,15 @@ Deno.test("Food's limit stays green in the most a month can spend on food, at th
   const rate = await demoRates(NOW)(`USD`, `EUR`, `2026-10-19`)
   const dollars = convertAmount(worst.get(`USD`)!, `USD`, `EUR`, rate)
   if (!dollars.ok) throw new Error(`the demo has no dollar rate`)
-  // The ECB quotes no dong, so the demo's Food leaves it out.
-  expect(await demoRates(NOW)(`VND`, `EUR`, `2026-10-19`)).toBeNull()
-  const atDemoRates = worst.get(`EUR`)! + dollars.value
+  // The ECB quotes no dong, but the demo counts it, at the blend's recorded rate.
+  const dong = convertAmount(
+    worst.get(`VND`)!,
+    `VND`,
+    `EUR`,
+    await demoRates(NOW)(`VND`, `EUR`, `2026-10-19`),
+  )
+  if (!dong.ok) throw new Error(`the demo has no dong rate`)
+  const atDemoRates = worst.get(`EUR`)! + dollars.value + dong.value
   expect(budgetBand(atDemoRates, FOOD_LIMIT).band).toBe(BudgetBand.GREEN)
   // The comment's margin: a dollar a euro, and the dong at 25,000 a euro.
   const atWorstRates = worst.get(`EUR`)! + worst.get(`USD`)! + worst.get(`VND`)! / 250

@@ -520,7 +520,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Cada cuenta en su propia moneda, cada total en tu moneda principal.",
   "FeaturePageMultiCurrency.how1":
-    "Tu hogar elige una moneda principal. Cada día, Pursekin obtiene los tipos de cambio del Banco Central Europeo. Cuando añades un movimiento en una moneda distinta de la de su cuenta, Pursekin lo convierte al tipo de cambio de la fecha del movimiento y guarda los dos importes. Si escribes tú los dos importes, se guarda tu propio tipo de cambio.",
+    "Tu hogar elige una moneda principal. Cada día, Pursekin obtiene los tipos de cambio: los del Banco Central Europeo y, para las monedas que el banco no publica, los de otras fuentes oficiales. Cuando añades un movimiento en una moneda distinta de la de su cuenta, Pursekin lo convierte al tipo de cambio de la fecha del movimiento y guarda los dos importes. Si escribes tú los dos importes, se guarda tu propio tipo de cambio.",
   "FeaturePageMultiCurrency.how2":
     "El resumen muestra tus ingresos, tus gastos y el total del hogar en la moneda principal. Cuando una moneda no tiene tipo de cambio, el total la deja fuera y lo indica, en lugar de contarla como cero.",
   "FeaturePageMultiCurrency.historyQuestion":
@@ -538,7 +538,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "¿Tiene Pursekin un tipo de cambio diario para todas las monedas?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "No. Los tipos de cambio diarios y gratuitos del Banco Central Europeo cubren unas 30 monedas. Otras, como el dong vietnamita, necesitan una fuente de pago que active el propietario del servidor; sin ella, los totales dejan fuera esos importes y lo indican.",
+    "No. Más de 150 monedas tienen un tipo diario gratuito: el del Banco Central Europeo para las que publica, y una combinación de fuentes oficiales para las demás, como el dong vietnamita. Una moneda sin tipo queda fuera de los totales, y estos lo indican.",
   "FeaturePageMultiCurrency.alt":
     "Pantalla de cuentas de Pursekin con un total en euros sobre cuatro cuentas de ejemplo: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 y Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
@@ -1371,7 +1371,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Elige la moneda principal de tu hogar y cada total se convierte a ella al tipo de cambio del día en que se movió el dinero. Un movimiento en otra moneda conserva su propio importe junto al convertido.",
   "FeatureMultiCurrency.fact1":
-    "Tipos de referencia diarios del Banco Central Europeo, a través de Frankfurter, sin necesidad de clave",
+    "Tipos de referencia diarios del Banco Central Europeo y de otras fuentes oficiales, a través de Frankfurter, sin necesidad de clave",
   "FeatureMultiCurrency.fact2":
     "Un importe convertido se guarda una sola vez, al tipo de cambio de su propia fecha, y nunca se reescribe",
   "FeatureMultiCurrency.fact3":
@@ -1455,7 +1455,7 @@ export default {
     "Los totales convertidos usan un tipo de cambio diario publicado, así que pueden diferir un poco de lo que te cobró tu banco.",
   "AudienceExpats.blockTitle": "Qué monedas se convierten solas",
   "AudienceExpats.blockBody":
-    "Los tipos de cambio diarios del Banco Central Europeo cubren estas monedas: {codes}.",
+    "Los tipos de cambio diarios del Banco Central Europeo cubren estas monedas: {codes}. Las demás usan una combinación de fuentes oficiales, así que más de 150 tienen un tipo diario.",
   "AudienceExpats.limit1":
     "Conectarse a tu banco: tú añades las transacciones o importas el archivo de tu banco.",
   "AudienceExpats.limit3": "Dar asesoramiento financiero o fiscal.",
@@ -1467,7 +1467,7 @@ export default {
     "No. Un movimiento en otra moneda conserva los dos importes, y un tipo posterior nunca lo reescribe.",
   "AudienceExpats.q3": "¿Pursekin convierte todas las monedas?",
   "AudienceExpats.a3":
-    "No. Los tipos de cambio diarios del Banco Central Europeo cubren unas 30 monedas.",
+    "No. Más de 150 monedas tienen un tipo diario gratuito. Un importe en una moneda sin tipo queda fuera del total, y Pursekin lo indica.",
   "AudienceExpats.q4": "¿Puedo importar mis extractos bancarios a Pursekin?",
   "AudienceExpats.a4":
     "Sí. Importa el archivo que exporta tu banco: CSV, OFX, QFX, QIF, CAMT.053 o MT940. Revisas cada fila antes de guardarla.",

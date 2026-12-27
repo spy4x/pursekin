@@ -6,6 +6,7 @@ import { render } from "preact"
 import { act } from "preact/test-utils"
 import { TransactionKind } from "@domain/transactions"
 import { TransactionsScreen } from "./transactions-screen.tsx"
+import { LIST_GLOBALS } from "../shell/list-testing.ts"
 import { NO_FILTERS, type TransactionRow } from "./transaction-parts.tsx"
 
 const window = new Window({ url: "http://app.localhost/" })
@@ -15,6 +16,7 @@ let root: HTMLElement | null = null
 
 beforeAll(() => {
   Object.assign(globalThis, {
+    ...LIST_GLOBALS,
     document: window.document,
     location: window.location,
     getComputedStyle: window.getComputedStyle.bind(window),
