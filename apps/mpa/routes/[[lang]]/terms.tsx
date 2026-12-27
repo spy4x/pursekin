@@ -42,8 +42,8 @@ const SUMMARY = [
     `#price`,
   ],
   [
-    `A subscription renews until you cancel, and Stripe e-mails you before each yearly renewal. ` +
-    `The lifetime plan never renews.`,
+    `A subscription renews until you cancel, and Link, Stripe's company, e-mails you before each ` +
+    `yearly renewal. The lifetime plan never renews.`,
     `#renewal`,
   ],
   [
@@ -125,7 +125,7 @@ export default define.page(function Terms({ state }) {
       <h2 id="renewal">Renewal and cancelling</h2>
       <p>
         $40 today, then $40 every year until you cancel. A yearly plan renews automatically on the
-        day you first paid, every year, and Stripe e-mails you before each renewal.
+        day you first paid, every year, and Link, Stripe's company, e-mails you before each renewal.
       </p>
       <p>
         $4 today, then $4 every month until you cancel. A monthly plan renews the same way each
