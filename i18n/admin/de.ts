@@ -2822,6 +2822,7 @@ export default {
     "Die Kurse, die der Server jeden Tag abgerufen hat, nach Quelle, und was die kostenpflichtige Ersatzquelle diesen Monat verbraucht hat.",
   "AdminRates.loading": "Kurse werden geladen",
   "AdminRates.lastFetch": "Letzter Abruf",
+  "AdminRates.sourceBlend": "Amtliche Quellen, über Frankfurter",
   "AdminRates.sourceEcb": "EZB, über Frankfurter",
   "AdminRates.sourceFallback": "{provider} (kostenpflichtige Ersatzquelle)",
   "AdminRates.fetch": {
@@ -2836,12 +2837,12 @@ export default {
   "AdminRates.fallbackTitle": "Kostenpflichtige Ersatzquelle",
   "AdminRates.fallbackCalls": "Abfragen diesen Monat",
   "AdminRates.fallbackHint":
-    "Sie wird nur für Währungen gefragt, die die EZB nicht hat, und stoppt am Limit. Der Zähler beginnt am {date} neu.",
+    "Sie wird nur für Währungen gefragt, die den kostenlosen Quellen fehlen, und stoppt am Limit. Der Zähler beginnt am {date} neu.",
   "AdminRates.fallbackCapped":
-    "Das Monatslimit ist erreicht. Bis zum {date} gibt es keine Abfragen mehr. Bis dahin fehlt der Kurs für Währungen, die die EZB nicht hat.",
+    "Das Monatslimit ist erreicht. Bis zum {date} gibt es keine Abfragen mehr. Bis dahin fehlt der Kurs für Währungen, die den kostenlosen Quellen fehlen.",
   "AdminRates.fallbackOffTitle": "Ersatzquelle ist aus",
   "AdminRates.fallbackOffText":
-    "Es ist kein Schlüssel gesetzt, also werden nur EZB-Kurse verwendet. Wie du sie einschaltest, steht in der Anleitung zu Wechselkursen.",
+    "Es ist kein Schlüssel gesetzt, also werden nur die kostenlosen Kurse verwendet. Wie du sie einschaltest, steht in der Anleitung zu Wechselkursen.",
   "AdminRates.daysTitle": "Kurse nach Tag",
   "AdminRates.day": "Tag",
   "AdminRates.source": "Quelle",

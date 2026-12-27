@@ -2889,6 +2889,7 @@ export default {
     "As taxas que o servidor buscou a cada dia, por fonte, e quanto a fonte reserva paga já usou este mês.",
   "AdminRates.loading": "Carregando as cotações",
   "AdminRates.lastFetch": "Última busca",
+  "AdminRates.sourceBlend": "Fontes oficiais, via Frankfurter",
   "AdminRates.sourceEcb": "BCE, via Frankfurter",
   "AdminRates.sourceFallback": "{provider} (reserva paga)",
   "AdminRates.fetch": {
@@ -2904,12 +2905,12 @@ export default {
   "AdminRates.fallbackTitle": "Reserva paga",
   "AdminRates.fallbackCalls": "Consultas este mês",
   "AdminRates.fallbackHint":
-    "Ela só é consultada para moedas que o BCE não tem e para no limite. A contagem recomeça em {date}.",
+    "Ela só é consultada para moedas que as fontes gratuitas não têm e para no limite. A contagem recomeça em {date}.",
   "AdminRates.fallbackCapped":
-    "O limite mensal foi atingido. Não haverá mais consultas até {date}. Até lá, as moedas que o BCE não tem aparecem sem cotação.",
+    "O limite mensal foi atingido. Não haverá mais consultas até {date}. Até lá, as moedas que as fontes gratuitas não têm aparecem sem cotação.",
   "AdminRates.fallbackOffTitle": "Reserva desativada",
   "AdminRates.fallbackOffText":
-    "Nenhuma chave está definida, então só as cotações do BCE são usadas. O guia de cotações explica como ativá-la.",
+    "Nenhuma chave está definida, então só as cotações gratuitas são usadas. O guia de cotações explica como ativá-la.",
   "AdminRates.daysTitle": "Cotações por dia",
   "AdminRates.day": "Dia",
   "AdminRates.source": "Fonte",

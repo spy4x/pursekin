@@ -2899,6 +2899,7 @@ export default {
     "Los tipos que el servidor obtuvo cada día, por fuente, y lo que lleva gastado este mes la fuente de respaldo de pago.",
   "AdminRates.loading": "Cargando los tipos",
   "AdminRates.lastFetch": "Última obtención",
+  "AdminRates.sourceBlend": "Fuentes oficiales, a través de Frankfurter",
   "AdminRates.sourceEcb": "BCE, a través de Frankfurter",
   "AdminRates.sourceFallback": "{provider} (respaldo de pago)",
   "AdminRates.fetch": {
@@ -2914,12 +2915,12 @@ export default {
   "AdminRates.fallbackTitle": "Respaldo de pago",
   "AdminRates.fallbackCalls": "Consultas este mes",
   "AdminRates.fallbackHint":
-    "Solo se consulta para monedas que el BCE no tiene, y se detiene al llegar al límite. El contador se reinicia el {date}.",
+    "Solo se consulta para monedas que las fuentes gratuitas no tienen, y se detiene al llegar al límite. El contador se reinicia el {date}.",
   "AdminRates.fallbackCapped":
-    "Se alcanzó el límite mensual. No habrá más consultas hasta el {date}. Hasta entonces, las monedas que el BCE no tiene aparecen sin tipo.",
+    "Se alcanzó el límite mensual. No habrá más consultas hasta el {date}. Hasta entonces, las monedas que las fuentes gratuitas no tienen aparecen sin tipo.",
   "AdminRates.fallbackOffTitle": "El respaldo está desactivado",
   "AdminRates.fallbackOffText":
-    "No hay ninguna clave configurada, así que solo se usan los tipos del BCE. La guía de tipos de cambio explica cómo activarlo.",
+    "No hay ninguna clave configurada, así que solo se usan los tipos gratuitos. La guía de tipos de cambio explica cómo activarlo.",
   "AdminRates.daysTitle": "Tipos por día",
   "AdminRates.day": "Día",
   "AdminRates.source": "Fuente",
