@@ -174,7 +174,7 @@ export default {
   "HomeCost.title": "料金",
   "HomeCost.lead": "クラウドでも自分のサーバーでも、動くコードは同じです。",
   "HomeCost.payment":
-    "アカウントを作成してから、プランを選んでお支払いください。無料トライアルはないので、まずデモをお試しください。合わなかった場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ、全額返金します。",
+    "アカウントを作成してから、プランを選んでお支払いください。無料トライアルはないので、まずデモをお試しください。合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "HomeCost.guide": "セルフホストの手順を読む",
   "HomeCost.compare": "{name} と比べる",
   "HomeTrust.title": "お金を任せる前に",
@@ -205,7 +205,7 @@ export default {
     "いいえ。世帯の全員が、その世帯のすべての口座を見られます。自分だけのお金は別の世帯を作って管理し、同じアカウントで切り替えてください。有料プランは世帯ごとに必要です。",
   "HomeFaq.trialQuestion": "無料トライアルはありますか？",
   "HomeFaq.trialAnswer":
-    "ありませんが、アカウントなしでデモを試せます。お支払い後に合わないと感じた場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ、全額返金します。",
+    "ありませんが、アカウントなしでデモを試せます。お支払い後に合わないと感じた場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "HomeFaq.phoneQuestion": "スマートフォンのアプリはありますか？",
   "HomeFaq.phoneAnswer":
     "App Store と Google Play にはまだありません。スマートフォンのブラウザからインストールでき、オフラインでも開きます。",
@@ -287,7 +287,7 @@ export default {
   "PricingPromise.moveText": "世帯のデータを書き出して、ご自身のサーバーで取り込めます。",
   "PricingFaq.trialQuestion": "無料トライアルはありますか？",
   "PricingFaq.trialAnswer":
-    "ありません。アカウントを作成してから、プランを選んでお支払いください。Pursekin が合わなかった場合は、プランのご購入から {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
+    "ありません。アカウントを作成してから、プランを選んでお支払いください。Pursekin が合わなかった場合は、初回のお支払いから {days} 日以内に {email} までご連絡いただければ全額返金します。まったく費用をかけたくない場合は、無料でセルフホストできます。",
   "PricingFaq.partnerQuestion": "パートナーを招待すると料金は上がりますか？",
   "PricingFaq.partnerAnswer":
     "上がりません。料金は1人ごとではなく1世帯ごとです。最大 {members} 人で1つのプランを共有でき、一人ひとりに自分のアカウントがあります。",
@@ -1631,7 +1631,7 @@ export default {
   "AboutEarns.once": "一度だけ支払って、クラウドが続くかぎり使うこともできます。",
   "AboutEarns.noAds": "広告はなく、データを売ることもありません。",
   "AboutEarns.refund":
-    "支払ったあとで Pursekin が合わないと感じたら、プランの購入から{days}日以内に <mail>{email}</mail> へメールをください。全額を返金します。",
+    "支払ったあとで Pursekin が合わないと感じたら、最初の支払いから{days}日以内に <mail>{email}</mail> へメールをください。全額を返金します。",
   "AboutEarns.self":
     "Pursekin は自分のサーバーでも無料で動かせます。その場合、私への支払いはありません。",
   "AboutEarns.pricing": "料金を見る",
@@ -1674,7 +1674,7 @@ export default {
   "SecurityProtection.title": "データを守るしくみ",
   "SecurityProtection.wayTitle": "通信中",
   "SecurityProtection.wayText":
-    "ブラウザからの接続は暗号化されています（HTTPS、TLS 1.3）。2台のサーバーの間の接続も暗号化されています。",
+    "ブラウザからの接続は暗号化されています（HTTPS、現在のブラウザでは TLS 1.3）。2台のサーバーの間の接続も暗号化されています。",
   "SecurityProtection.passwordTitle": "パスワード",
   "SecurityProtection.passwordText":
     "Pursekin はパスワードを保存しません。保存するのはソルト付きハッシュです。元の文字がわからないように混ぜた形で、推測に時間がかかるように作られています（PBKDF2、600,000回、さらにサーバー上の秘密の値）。何度か間違えると、ログインはしばらくロックされます。",
@@ -1683,7 +1683,7 @@ export default {
     "パスキー、メールで届くコード、認証アプリのコードが使えます。ログイン中のデバイスの一覧も見られます。",
   "SecurityProtection.filesTitle": "アップロードするファイル",
   "SecurityProtection.filesText":
-    "Pursekin はファイルごとに、種類、サイズ、先頭のバイトを確認します。SVG と HTML のファイルはコードを含むことがあるため、受け付けません。",
+    "添付ファイルと画像については、Pursekin が種類、サイズ、先頭のバイトを確認し、SVG と HTML は受け付けません。銀行の明細は Pursekin が読み取れる形式でなければ、受け付けません。",
   "SecurityProtection.codeTitle": "コード",
   "SecurityProtection.codeText":
     "変更はすべてテストされます。Pursekin が使う外部のコードには既知のセキュリティ問題がないか、Pursekin 自身のコードにはパスワードや鍵が残っていないかを確認しています。",
@@ -1697,7 +1697,8 @@ export default {
   "SecurityWho.operatorFiles":
     "オペレーターは、アップロードされたファイルも開けます。管理画面でファイルを開くと記録されます。管理画面の小さなプレビューと、閲覧専用の表示の中で開いたファイルは記録されません。",
   "SecurityWho.aiTitle": "AI",
-  "SecurityWho.aiText": "AI による明細の読み取りは、自分でオンにするまでオフです。",
+  "SecurityWho.aiText":
+    "AI が銀行の明細を読むのは、頼んだときだけです。AIレビューは、収入と支出の金額、カテゴリ名を AI プロバイダーに送ります。管理者かオーナーが世帯でオンにするまではオフです。",
   "SecurityWho.companies": "データを扱う会社を見る",
   "SecurityLimits.title": "Pursekin にないもの",
   "SecurityLimits.intro": "あとで気づくより、ここで読んでおくほうがいいはずです。",

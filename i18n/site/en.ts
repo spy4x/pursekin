@@ -163,7 +163,7 @@ export default {
   "HomeCost.title": "What it costs",
   "HomeCost.lead": "The cloud and your own server run the same code.",
   "HomeCost.payment":
-    "You choose a plan and pay after you create your account. There is no trial, so try the demo first. If it is not for you, email {email} within {days} days of buying a plan for a full refund.",
+    "You choose a plan and pay after you create your account. There is no trial, so try the demo first. If it is not for you, email {email} within {days} days of your first payment for a full refund.",
   "HomeCost.guide": "Read the self-hosting guide",
   "HomeCost.compare": "Compare with {name}",
   "HomeTrust.title": "Before you trust it with your money",
@@ -193,7 +193,7 @@ export default {
     "No. Everyone in a household sees all its accounts. For private money, create a separate household and switch between the two with the same login. Each household needs its own paid plan.",
   "HomeFaq.trialQuestion": "Is there a free trial?",
   "HomeFaq.trialAnswer":
-    "No, but you can try the demo without an account. If you pay and Pursekin is not right for you, email {email} within {days} days of buying a plan for a full refund.",
+    "No, but you can try the demo without an account. If you pay and Pursekin is not right for you, email {email} within {days} days of your first payment for a full refund.",
   "HomeFaq.phoneQuestion": "Is there a phone app?",
   "HomeFaq.phoneAnswer":
     "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
@@ -280,7 +280,7 @@ export default {
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
   "PricingFaq.trialAnswer":
-    "No. You choose a plan and pay after you create your account. If Pursekin is not right for you, email {email} within {days} days of buying it for a full refund. If you would rather not pay at all, self-host it for free.",
+    "No. You choose a plan and pay after you create your account. If Pursekin is not right for you, email {email} within {days} days of your first payment for a full refund. If you would rather not pay at all, self-host it for free.",
   "PricingFaq.partnerQuestion": "Does inviting my partner cost more?",
   "PricingFaq.partnerAnswer":
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",
@@ -1631,7 +1631,7 @@ export default {
   "AboutEarns.once": "You can also pay once and use the cloud for as long as it runs.",
   "AboutEarns.noAds": "There are no ads, and your data is not sold.",
   "AboutEarns.refund":
-    "If you pay and Pursekin is not right for you, email <mail>{email}</mail> within {days} days of buying a plan for a full refund.",
+    "If you pay and Pursekin is not right for you, email <mail>{email}</mail> within {days} days of your first payment for a full refund.",
   "AboutEarns.self":
     "You can also run Pursekin on your own server for free. Then you pay me nothing.",
   "AboutEarns.pricing": "See pricing",
@@ -1674,7 +1674,7 @@ export default {
   "SecurityProtection.title": "What protects it",
   "SecurityProtection.wayTitle": "On the way",
   "SecurityProtection.wayText":
-    "The connection from your browser is encrypted (HTTPS, with TLS 1.3). The connection between the two servers is encrypted too.",
+    "The connection from your browser is encrypted (HTTPS, with TLS 1.3 in current browsers). The connection between the two servers is encrypted too.",
   "SecurityProtection.passwordTitle": "Your password",
   "SecurityProtection.passwordText":
     "Pursekin does not store your password. It stores a salted hash, which is a scrambled form that is made slow to guess (PBKDF2, 600,000 rounds, plus a secret kept on the server). After several wrong tries, sign-in is locked for a while.",
@@ -1683,7 +1683,7 @@ export default {
     "You can use a passkey, a code sent by email or a code from an authenticator app. You can also see a list of the devices where you are signed in.",
   "SecurityProtection.filesTitle": "Files you upload",
   "SecurityProtection.filesText":
-    "Pursekin checks each file's type, its size and its first bytes. It does not accept SVG or HTML files, because they can carry code.",
+    "Pursekin checks the type, the size and the first bytes of attachments and pictures, and does not accept SVG or HTML there. A bank statement must be in a format Pursekin can read, or it is refused.",
   "SecurityProtection.codeTitle": "The code",
   "SecurityProtection.codeText":
     "Every change is tested. The outside code that Pursekin uses is checked for known security problems, and Pursekin's own code is scanned for passwords and keys left in by mistake.",
@@ -1697,7 +1697,8 @@ export default {
   "SecurityWho.operatorFiles":
     "An operator can also open files you uploaded. Opening one in the admin panel is recorded. The small previews there are not, and neither is a file opened inside the read-only view.",
   "SecurityWho.aiTitle": "AI",
-  "SecurityWho.aiText": "Reading statements with AI is off until you turn it on.",
+  "SecurityWho.aiText":
+    "AI reads a bank statement only when you ask it to. The AI review sends income and spending figures and category names to an AI provider. It is off until an admin or the owner turns it on for the household.",
   "SecurityWho.companies": "See which companies handle your data",
   "SecurityLimits.title": "What Pursekin does not have",
   "SecurityLimits.intro": "Better to read it here than to find out later.",

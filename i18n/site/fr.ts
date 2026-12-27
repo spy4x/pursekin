@@ -173,7 +173,7 @@ export default {
   "HomeCost.title": "Ce que ça coûte",
   "HomeCost.lead": "Le cloud et votre propre serveur font tourner le même code.",
   "HomeCost.payment":
-    "Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Il n’y a pas d’essai : commencez par la démo. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant l’achat de votre forfait pour être remboursé en totalité.",
+    "Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Il n’y a pas d’essai : commencez par la démo. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
   "HomeCost.guide": "Lire le guide d’auto-hébergement",
   "HomeCost.compare": "Comparer avec {name}",
   "HomeTrust.title": "Avant de lui confier votre argent",
@@ -204,7 +204,7 @@ export default {
     "Non. Tout le foyer voit tous ses comptes. Pour votre argent personnel, créez un autre foyer et passez de l’un à l’autre avec le même identifiant. Chaque foyer a besoin de son propre forfait payant.",
   "HomeFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "HomeFaq.trialAnswer":
-    "Non, mais vous pouvez essayer la démo sans compte utilisateur. Si vous payez et que Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant l’achat de votre forfait pour être remboursé en totalité.",
+    "Non, mais vous pouvez essayer la démo sans compte utilisateur. Si vous payez et que Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
   "HomeFaq.phoneQuestion": "Y a-t-il une application pour téléphone ?",
   "HomeFaq.phoneAnswer":
     "Pas encore sur l’App Store ni sur Google Play. Vous pouvez installer Pursekin depuis le navigateur de votre téléphone, et il s’ouvre sans connexion.",
@@ -294,7 +294,7 @@ export default {
   "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "PricingFaq.trialAnswer":
-    "Non. Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant l’achat de votre forfait pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
+    "Non. Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
   "PricingFaq.partnerQuestion": "Inviter mon conjoint coûte-t-il plus cher ?",
   "PricingFaq.partnerAnswer":
     "Non. Le prix est par foyer, pas par personne. Jusqu’à {members} personnes partagent un forfait, chacune avec son compte utilisateur.",
@@ -1709,7 +1709,7 @@ export default {
     "Vous pouvez aussi payer une seule fois et utiliser le cloud tant qu’il fonctionne.",
   "AboutEarns.noAds": "Il n’y a pas de publicité et vos données ne sont pas vendues.",
   "AboutEarns.refund":
-    "Si vous payez et que Pursekin ne vous convient pas, écrivez à <mail>{email}</mail> dans les {days} jours qui suivent l’achat d’un forfait et je vous rembourse tout.",
+    "Si vous payez et que Pursekin ne vous convient pas, écrivez à <mail>{email}</mail> dans les {days} jours qui suivent votre premier paiement et je vous rembourse tout.",
   "AboutEarns.self":
     "Vous pouvez aussi faire tourner Pursekin sur votre propre serveur, gratuitement. Dans ce cas, vous ne me payez rien.",
   "AboutEarns.pricing": "Voir les tarifs",
@@ -1753,16 +1753,16 @@ export default {
   "SecurityProtection.title": "Ce qui les protège",
   "SecurityProtection.wayTitle": "En chemin",
   "SecurityProtection.wayText":
-    "La connexion depuis votre navigateur est chiffrée (HTTPS, avec TLS 1.3). La connexion entre les deux serveurs l’est aussi.",
+    "La connexion depuis votre navigateur est chiffrée (HTTPS, avec TLS 1.3 dans les navigateurs actuels). La connexion entre les deux serveurs l’est aussi.",
   "SecurityProtection.passwordTitle": "Votre mot de passe",
   "SecurityProtection.passwordText":
-    "Pursekin ne conserve pas votre mot de passe. Il conserve un hachage salé, une forme brouillée et conçue pour être lente à deviner (PBKDF2, 600 000 tours, plus un secret gardé sur le serveur). Après plusieurs essais ratés, la connexion est bloquée pendant un moment.",
+    "Pursekin ne conserve pas votre mot de passe. Il conserve un hachage salé, une forme brouillée et conçue pour être lente à deviner (PBKDF2, 600 000 tours, plus un secret gardé sur le serveur). Après plusieurs essais ratés, la connexion est bloquée pendant un moment.",
   "SecurityProtection.signInTitle": "Connexion",
   "SecurityProtection.signInText":
     "Vous pouvez utiliser une clé d’accès, un code envoyé par e-mail ou un code d’une application d’authentification. Vous pouvez aussi voir la liste des appareils où vous êtes connecté.",
   "SecurityProtection.filesTitle": "Les fichiers que vous importez",
   "SecurityProtection.filesText":
-    "Pursekin vérifie le type, la taille et les premiers octets de chaque fichier. Il n’accepte pas les fichiers SVG ou HTML, car ils peuvent contenir du code.",
+    "Pursekin vérifie le type, la taille et les premiers octets des pièces jointes et des images, et n’y accepte ni SVG ni HTML. Un relevé bancaire doit être dans un format que Pursekin sait lire, sinon il est refusé.",
   "SecurityProtection.codeTitle": "Le code",
   "SecurityProtection.codeText":
     "Chaque modification est testée. Le code tiers qu’utilise Pursekin est contrôlé pour repérer les failles connues, et le code de Pursekin lui-même, pour repérer des mots de passe ou des clés oubliés.",
@@ -1777,7 +1777,7 @@ export default {
     "Un opérateur peut aussi ouvrir les fichiers que vous avez importés. Chaque ouverture dans le panneau d’administration est enregistrée. Les petits aperçus de ce panneau ne le sont pas, ni un fichier ouvert dans la vue en lecture seule.",
   "SecurityWho.aiTitle": "IA",
   "SecurityWho.aiText":
-    "La lecture des relevés par l’IA est désactivée tant que vous ne l’activez pas.",
+    "L’IA ne lit un relevé bancaire que si vous le lui demandez. L’analyse par IA envoie des montants de revenus et de dépenses, ainsi que des noms de catégories, à un fournisseur d’IA. Elle est désactivée tant qu’un administrateur ou le propriétaire ne l’a pas activée pour le foyer.",
   "SecurityWho.companies": "Voir quelles entreprises traitent vos données",
   "SecurityLimits.title": "Ce que Pursekin n’a pas",
   "SecurityLimits.intro": "Mieux vaut le lire ici que le découvrir plus tard.",

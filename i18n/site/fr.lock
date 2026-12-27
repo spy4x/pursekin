@@ -8,7 +8,7 @@ AboutEarns.noAds	81725b04e55804f1
 AboutEarns.once	c0ac8f59d58fd045
 AboutEarns.plan	eee017429096f4b1
 AboutEarns.pricing	e64f4839ef20fc55
-AboutEarns.refund	1bc7d60b4d6cf657
+AboutEarns.refund	2e250f8a736b985f
 AboutEarns.self	2104ae6499184c49
 AboutEarns.title	d19e9948ecea0b10
 AboutFirst.link	be22a80350a61931
@@ -925,7 +925,7 @@ HomeClosing.title	50caf7620d4f66a0
 HomeCost.compare	a0648053ce8aaaa3
 HomeCost.guide	e0960e5c3a8ed983
 HomeCost.lead	504226165758341e
-HomeCost.payment	deb2e73492a1c71c
+HomeCost.payment	e0d75de7977b97fe
 HomeCost.title	00499529d7492b11
 HomeEntries.fileLink	6a163144ea6965ec
 HomeEntries.fileText	5a5626bfd1a7eb1e
@@ -953,7 +953,7 @@ HomeFaq.ratesQuestion	3650f801708db1f2
 HomeFaq.stopAnswer	3bcc2dd409b5d7d0
 HomeFaq.stopQuestion	f17e3eaa33090098
 HomeFaq.title	74e492d5d0df0bab
-HomeFaq.trialAnswer	340bc9dfe6712292
+HomeFaq.trialAnswer	fbb9c8e16ce0bb24
 HomeFaq.trialQuestion	76487af404477a76
 HomeHero.alt	7c73780f3478659c
 HomeHero.caption	41e3aad5608ea076
@@ -1112,7 +1112,7 @@ PricingFaq.switchQuestion	0643757890e1e976
 PricingFaq.taxAnswer	0d77e0667d5a3d00
 PricingFaq.taxQuestion	b19d529dea13010c
 PricingFaq.title	8e60889316ca7835
-PricingFaq.trialAnswer	3c3a78bcb3afdeba
+PricingFaq.trialAnswer	f1482e701e96e6dd
 PricingFaq.trialQuestion	76487af404477a76
 PricingHero.eyebrow	dfe95783edfef791
 PricingHero.lead	a93bccef25cdfd93
@@ -1180,14 +1180,14 @@ SecurityPage.description	9a07fa91c38953f7
 SecurityPage.title	525cf1adf09f993d
 SecurityProtection.codeText	afa7b9c34b6dd0cb
 SecurityProtection.codeTitle	73887dbb42d2b4d6
-SecurityProtection.filesText	39a94256e7af0298
+SecurityProtection.filesText	b567ef48a4b79f17
 SecurityProtection.filesTitle	fb2f9c6906c74a0f
 SecurityProtection.passwordText	d0296b4f03848a2b
 SecurityProtection.passwordTitle	bbda702b4b0324a1
 SecurityProtection.signInText	00a3f49942c9fbfb
 SecurityProtection.signInTitle	824a1d703ce676bb
 SecurityProtection.title	5eb704210314f211
-SecurityProtection.wayText	d72bea3e1170a315
+SecurityProtection.wayText	61f3b0926aacbe4e
 SecurityProtection.wayTitle	b63a305d73a35bc2
 SecurityReport.button	68f4f8ed1c5fda65
 SecurityReport.harm	f8bba91f53fc50a9
@@ -1205,7 +1205,7 @@ SecurityWhere.entry	29b2f26e4b083903
 SecurityWhere.privacy	c5430a1354dcd925
 SecurityWhere.server	e55fa1a2b058af20
 SecurityWhere.title	5f899c33bc980d97
-SecurityWho.aiText	0b3a6b6f9915b2c7
+SecurityWho.aiText	ed80f9a099e3ab10
 SecurityWho.aiTitle	11fb682be0a0233d
 SecurityWho.companies	207725a3a8e60cf0
 SecurityWho.householdText	e14993b72c17aa5b

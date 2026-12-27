@@ -174,7 +174,7 @@ export default {
   "HomeCost.title": "Was es kostet",
   "HomeCost.lead": "In der Cloud und auf deinem eigenen Server läuft derselbe Code.",
   "HomeCost.payment":
-    "Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Es gibt keine Testphase, also probier zuerst die Demo aus. Passt es nicht, schreib innerhalb von {days} Tagen nach dem Kauf des Tarifs an {email}, und du bekommst alles erstattet.",
+    "Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Es gibt keine Testphase, also probier zuerst die Demo aus. Passt es nicht, schreib innerhalb von {days} Tagen nach deiner ersten Zahlung an {email}, und du bekommst alles erstattet.",
   "HomeCost.guide": "Anleitung zum Selbsthosten lesen",
   "HomeCost.compare": "Mit {name} vergleichen",
   "HomeTrust.title": "Bevor du ihm dein Geld anvertraust",
@@ -205,7 +205,7 @@ export default {
     "Nein. Alle im Haushalt sehen alle seine Konten. Für eigenes Geld legst du einen zweiten Haushalt an und wechselst mit demselben Login zwischen beiden. Jeder Haushalt braucht seinen eigenen bezahlten Tarif.",
   "HomeFaq.trialQuestion": "Gibt es eine kostenlose Testphase?",
   "HomeFaq.trialAnswer":
-    "Nein, aber du kannst die Demo ohne Benutzerkonto ausprobieren. Wenn du zahlst und Pursekin nicht zu dir passt, schreib innerhalb von {days} Tagen nach dem Kauf des Tarifs an {email}, und du bekommst alles erstattet.",
+    "Nein, aber du kannst die Demo ohne Benutzerkonto ausprobieren. Wenn du zahlst und Pursekin nicht zu dir passt, schreib innerhalb von {days} Tagen nach deiner ersten Zahlung an {email}, und du bekommst alles erstattet.",
   "HomeFaq.phoneQuestion": "Gibt es eine App fürs Handy?",
   "HomeFaq.phoneAnswer":
     "Noch nicht im App Store oder bei Google Play. Du kannst Pursekin aus dem Browser deines Handys installieren, und es öffnet sich auch ohne Verbindung.",
@@ -293,7 +293,7 @@ export default {
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
   "PricingFaq.trialQuestion": "Gibt es eine kostenlose Testphase?",
   "PricingFaq.trialAnswer":
-    "Nein. Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Passt Pursekin nicht zu dir, schreib innerhalb von {days} Tagen nach dem Kauf des Tarifs an {email}, und du bekommst alles erstattet. Wenn du gar nichts zahlen willst, hoste Pursekin kostenlos selbst.",
+    "Nein. Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Passt Pursekin nicht zu dir, schreib innerhalb von {days} Tagen nach deiner ersten Zahlung an {email}, und du bekommst alles erstattet. Wenn du gar nichts zahlen willst, hoste Pursekin kostenlos selbst.",
   "PricingFaq.partnerQuestion": "Kostet es mehr, wenn ich meinen Partner einlade?",
   "PricingFaq.partnerAnswer":
     "Nein. Der Preis gilt pro Haushalt, nicht pro Person. Bis zu {members} Personen teilen sich einen Tarif, jede mit eigenem Benutzerkonto.",
@@ -1689,7 +1689,7 @@ export default {
   "AboutEarns.once": "Du kannst auch einmalig zahlen und die Cloud nutzen, solange sie läuft.",
   "AboutEarns.noAds": "Es gibt keine Werbung, und deine Daten werden nicht verkauft.",
   "AboutEarns.refund":
-    "Wenn du zahlst und Pursekin nicht zu dir passt, schreib innerhalb von {days} Tagen nach dem Kauf eines Tarifs an <mail>{email}</mail>, und du bekommst alles erstattet.",
+    "Wenn du zahlst und Pursekin nicht zu dir passt, schreib innerhalb von {days} Tagen nach deiner ersten Zahlung an <mail>{email}</mail>, und du bekommst alles erstattet.",
   "AboutEarns.self":
     "Du kannst Pursekin auch kostenlos auf deinem eigenen Server betreiben. Dann zahlst du mir nichts.",
   "AboutEarns.pricing": "Preise ansehen",
@@ -1733,7 +1733,7 @@ export default {
   "SecurityProtection.title": "Was sie schützt",
   "SecurityProtection.wayTitle": "Unterwegs",
   "SecurityProtection.wayText":
-    "Die Verbindung von deinem Browser ist verschlüsselt (HTTPS, mit TLS 1.3). Die Verbindung zwischen den beiden Servern ist es auch.",
+    "Die Verbindung von deinem Browser ist verschlüsselt (HTTPS, in aktuellen Browsern mit TLS 1.3). Die Verbindung zwischen den beiden Servern ist es auch.",
   "SecurityProtection.passwordTitle": "Dein Passwort",
   "SecurityProtection.passwordText":
     "Pursekin speichert dein Passwort nicht. Es speichert einen Hash mit Salt, eine verwürfelte Form, die sich nur langsam erraten lässt (PBKDF2, 600.000 Runden, dazu ein Geheimnis auf dem Server). Nach mehreren falschen Versuchen ist die Anmeldung eine Weile gesperrt.",
@@ -1742,7 +1742,7 @@ export default {
     "Du kannst einen Passkey, einen Code per E-Mail oder einen Code aus einer Authenticator-App verwenden. Außerdem siehst du eine Liste der Geräte, auf denen du angemeldet bist.",
   "SecurityProtection.filesTitle": "Dateien, die du hochlädst",
   "SecurityProtection.filesText":
-    "Pursekin prüft bei jeder Datei den Typ, die Größe und die ersten Bytes. SVG- und HTML-Dateien nimmt es nicht an, weil sie Code enthalten können.",
+    "Bei Anhängen und Bildern prüft Pursekin den Typ, die Größe und die ersten Bytes und nimmt dort weder SVG noch HTML an. Ein Kontoauszug muss in einem Format sein, das Pursekin lesen kann, sonst wird er abgelehnt.",
   "SecurityProtection.codeTitle": "Der Code",
   "SecurityProtection.codeText":
     "Jede Änderung wird getestet. Fremder Code, den Pursekin nutzt, wird auf bekannte Sicherheitsprobleme geprüft, und der eigene Code von Pursekin auf Passwörter und Schlüssel, die versehentlich darin geblieben sind.",
@@ -1756,7 +1756,8 @@ export default {
   "SecurityWho.operatorFiles":
     "Ein Operator kann auch Dateien öffnen, die du hochgeladen hast. Wird eine im Adminbereich geöffnet, wird das protokolliert. Die kleinen Vorschaubilder dort werden es nicht, und auch keine Datei, die in der schreibgeschützten Ansicht geöffnet wird.",
   "SecurityWho.aiTitle": "KI",
-  "SecurityWho.aiText": "Kontoauszüge mit KI zu lesen ist ausgeschaltet, bis du es einschaltest.",
+  "SecurityWho.aiText":
+    "KI liest einen Kontoauszug nur, wenn du sie darum bittest. Die KI-Auswertung schickt Einnahmen, Ausgaben und Kategorienamen an einen KI-Anbieter. Sie ist aus, bis ein Admin oder der Inhaber sie für den Haushalt einschaltet.",
   "SecurityWho.companies": "Welche Firmen deine Daten verarbeiten",
   "SecurityLimits.title": "Was Pursekin nicht hat",
   "SecurityLimits.intro": "Besser, du liest es hier, als dass du es später herausfindest.",

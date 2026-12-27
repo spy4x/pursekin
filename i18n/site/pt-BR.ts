@@ -171,7 +171,7 @@ export default {
   "HomeCost.title": "Quanto custa",
   "HomeCost.lead": "A nuvem e o seu próprio servidor rodam o mesmo código.",
   "HomeCost.payment":
-    "Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Não há período de teste, então experimente a demo antes. Se não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo.",
+    "Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Não há período de teste, então experimente a demo antes. Se não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
   "HomeCost.guide": "Leia o guia para hospedar",
   "HomeCost.compare": "Compare com {name}",
   "HomeTrust.title": "Antes de confiar seu dinheiro a ele",
@@ -202,7 +202,7 @@ export default {
     "Não. Todo mundo da família vê todas as contas dela. Para o dinheiro só seu, crie outra família e alterne entre as duas com o mesmo login. Cada família precisa do próprio plano pago.",
   "HomeFaq.trialQuestion": "Tem teste grátis?",
   "HomeFaq.trialAnswer":
-    "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo.",
+    "Não, mas você pode experimentar a demo sem criar conta. Se pagar e o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo.",
   "HomeFaq.phoneQuestion": "Tem app para celular?",
   "HomeFaq.phoneAnswer":
     "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
@@ -292,7 +292,7 @@ export default {
   "PricingPromise.moveText": "Exporte os dados da família e importe no seu próprio servidor.",
   "PricingFaq.trialQuestion": "Tem teste grátis?",
   "PricingFaq.trialAnswer":
-    "Não. Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Se o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois da compra do plano e devolvemos tudo. Se preferir não pagar nada, hospede você mesmo de graça.",
+    "Não. Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Se o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo. Se preferir não pagar nada, hospede você mesmo de graça.",
   "PricingFaq.partnerQuestion": "Convidar meu parceiro ou parceira custa mais?",
   "PricingFaq.partnerAnswer":
     "Não. O preço é por família, não por pessoa. Até {members} pessoas dividem um plano, cada uma com sua conta de usuário.",
@@ -1687,7 +1687,7 @@ export default {
   "AboutEarns.once": "Você também pode pagar uma única vez e usar a nuvem enquanto ela existir.",
   "AboutEarns.noAds": "Não há anúncios, e seus dados não são vendidos.",
   "AboutEarns.refund":
-    "Se você pagar e o Pursekin não servir para você, escreva para <mail>{email}</mail> em até {days} dias depois de comprar um plano e eu devolvo tudo.",
+    "Se você pagar e o Pursekin não servir para você, escreva para <mail>{email}</mail> em até {days} dias depois do primeiro pagamento e eu devolvo tudo.",
   "AboutEarns.self":
     "Você também pode rodar o Pursekin no seu próprio servidor, de graça. Aí você não me paga nada.",
   "AboutEarns.pricing": "Ver preços",
@@ -1730,7 +1730,7 @@ export default {
   "SecurityProtection.title": "O que os protege",
   "SecurityProtection.wayTitle": "No caminho",
   "SecurityProtection.wayText":
-    "A conexão do seu navegador é criptografada (HTTPS, com TLS 1.3). A conexão entre os dois servidores também.",
+    "A conexão do seu navegador é criptografada (HTTPS, com TLS 1.3 nos navegadores atuais). A conexão entre os dois servidores também.",
   "SecurityProtection.passwordTitle": "Sua senha",
   "SecurityProtection.passwordText":
     "O Pursekin não guarda sua senha. Ele guarda um hash com salt, uma forma embaralhada feita para ser lenta de adivinhar (PBKDF2, 600.000 rodadas, mais um segredo guardado no servidor). Depois de várias tentativas erradas, o login fica bloqueado por um tempo.",
@@ -1739,7 +1739,7 @@ export default {
     "Você pode usar uma chave de acesso, um código enviado por e-mail ou um código de um app autenticador. Também pode ver a lista dos dispositivos em que sua conta está aberta.",
   "SecurityProtection.filesTitle": "Arquivos que você envia",
   "SecurityProtection.filesText":
-    "O Pursekin verifica o tipo, o tamanho e os primeiros bytes de cada arquivo. Ele não aceita arquivos SVG nem HTML, porque eles podem carregar código.",
+    "O Pursekin verifica o tipo, o tamanho e os primeiros bytes de anexos e imagens, e neles não aceita SVG nem HTML. Um extrato bancário precisa estar em um formato que o Pursekin saiba ler; senão, é recusado.",
   "SecurityProtection.codeTitle": "O código",
   "SecurityProtection.codeText":
     "Cada mudança é testada. O código de terceiros que o Pursekin usa é verificado contra problemas de segurança conhecidos, e o código do próprio Pursekin, contra senhas e chaves esquecidas nele.",
@@ -1753,7 +1753,8 @@ export default {
   "SecurityWho.operatorFiles":
     "Um operador também pode abrir arquivos que você enviou. Abrir um deles no painel de administração fica registrado. As miniaturas desse painel não ficam, nem um arquivo aberto dentro da visualização somente leitura.",
   "SecurityWho.aiTitle": "IA",
-  "SecurityWho.aiText": "A leitura de extratos com IA fica desligada até você ligar.",
+  "SecurityWho.aiText":
+    "A IA só lê um extrato bancário quando você pede. A revisão por IA envia valores de receitas e gastos e nomes de categorias a um provedor de IA. Ela fica desativada até que um administrador ou o dono a ative para a família.",
   "SecurityWho.companies": "Veja quais empresas lidam com seus dados",
   "SecurityLimits.title": "O que o Pursekin não tem",
   "SecurityLimits.intro": "Melhor ler aqui do que descobrir depois.",

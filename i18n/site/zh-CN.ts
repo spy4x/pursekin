@@ -147,7 +147,7 @@ export default {
   "HomeCost.title": "价格",
   "HomeCost.lead": "云端和你自己的服务器运行的是同一套代码。",
   "HomeCost.payment":
-    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。",
+    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "HomeCost.guide": "阅读自托管指南",
   "HomeCost.compare": "与 {name} 对比",
   "HomeTrust.title": "把账本交给它之前",
@@ -176,7 +176,7 @@ export default {
     "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。每个家庭都需要自己的付费套餐。",
   "HomeFaq.trialQuestion": "有免费试用吗？",
   "HomeFaq.trialAnswer":
-    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。",
+    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "HomeFaq.phoneQuestion": "有手机应用吗？",
   "HomeFaq.phoneAnswer":
     "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
@@ -256,7 +256,7 @@ export default {
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
   "PricingFaq.trialAnswer":
-    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在购买套餐后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
+    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
   "PricingFaq.partnerQuestion": "邀请另一半要多付钱吗？",
   "PricingFaq.partnerAnswer":
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",
@@ -1517,7 +1517,7 @@ export default {
   "AboutEarns.once": "你也可以只付一次，云端运营多久就用多久。",
   "AboutEarns.noAds": "没有广告，你的数据也不会被出售。",
   "AboutEarns.refund":
-    "如果你付了款却觉得 Pursekin 不适合你，请在购买套餐后 {days} 天内写信到 <mail>{email}</mail>，我会全额退款。",
+    "如果你付了款却觉得 Pursekin 不适合你，请在首次付款后 {days} 天内写信到 <mail>{email}</mail>，我会全额退款。",
   "AboutEarns.self": "你也可以在自己的服务器上免费运行 Pursekin，那样就不用付给我一分钱。",
   "AboutEarns.pricing": "查看价格",
   "AboutCloses.title": "如果云端关闭，你的数据会怎样",
@@ -1552,7 +1552,7 @@ export default {
   "SecurityProtection.title": "靠什么保护",
   "SecurityProtection.wayTitle": "传输途中",
   "SecurityProtection.wayText":
-    "你的浏览器发出的连接是加密的（HTTPS，使用 TLS 1.3）。两台服务器之间的连接也是加密的。",
+    "你的浏览器发出的连接是加密的（HTTPS，在当前的浏览器中使用 TLS 1.3）。两台服务器之间的连接也是加密的。",
   "SecurityProtection.passwordTitle": "你的密码",
   "SecurityProtection.passwordText":
     "Pursekin 不保存你的密码。它保存的是加盐哈希，也就是一种打乱后的形式，专门让猜测变得很慢（PBKDF2，600,000 轮，再加上服务器上的一个密钥）。连续输错几次后，登录会锁定一段时间。",
@@ -1561,7 +1561,7 @@ export default {
     "你可以使用通行密钥、邮件验证码或验证器应用的验证码。你还可以查看已登录设备的列表。",
   "SecurityProtection.filesTitle": "你上传的文件",
   "SecurityProtection.filesText":
-    "Pursekin 会检查每个文件的类型、大小和开头的字节。它不接受 SVG 或 HTML 文件，因为这些文件可能带有代码。",
+    "对于附件和图片，Pursekin 会检查类型、大小和开头的字节，并且不接受 SVG 或 HTML。银行对账单必须是 Pursekin 能读取的格式，否则会被拒绝。",
   "SecurityProtection.codeTitle": "代码",
   "SecurityProtection.codeText":
     "每次改动都会经过测试。Pursekin 用到的他人代码会检查是否有已知的安全问题，Pursekin 自己的代码会检查是否有遗留的密码和密钥。",
@@ -1575,7 +1575,8 @@ export default {
   "SecurityWho.operatorFiles":
     "运营人员也可以打开你上传的文件。在管理后台打开文件会留下记录。后台里的小预览图不会记录，在只读查看中打开的文件也不会记录。",
   "SecurityWho.aiTitle": "AI",
-  "SecurityWho.aiText": "用 AI 读取对账单的功能默认关闭，由你决定是否开启。",
+  "SecurityWho.aiText":
+    "只有在你要求时，AI 才会读取银行对账单。AI 分析会把收入、支出金额和分类名称发送给 AI 服务商，默认关闭，需由管理员或所有者为家庭开启。",
   "SecurityWho.companies": "查看哪些公司处理你的数据",
   "SecurityLimits.title": "Pursekin 没有什么",
   "SecurityLimits.intro": "在这里读到，总比以后才发现好。",

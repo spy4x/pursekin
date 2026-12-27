@@ -170,7 +170,7 @@ export default {
   "HomeCost.title": "Cuánto cuesta",
   "HomeCost.lead": "La nube y tu propio servidor ejecutan el mismo código.",
   "HomeCost.payment":
-    "Primero creas la cuenta de usuario y después eliges un plan y pagas. No hay periodo de prueba, así que prueba antes la demo. Si no es para ti, escribe a {email} en los {days} días siguientes a la compra del plan y te devolvemos todo.",
+    "Primero creas la cuenta de usuario y después eliges un plan y pagas. No hay periodo de prueba, así que prueba antes la demo. Si no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo.",
   "HomeCost.guide": "Lee la guía para alojarlo tú",
   "HomeCost.compare": "Compáralo con {name}",
   "HomeTrust.title": "Antes de confiarle tu dinero",
@@ -200,7 +200,7 @@ export default {
     "No. Todas las personas de un hogar ven todas sus cuentas. Para tu dinero privado, crea otro hogar y cambia de uno a otro con el mismo acceso. Cada hogar necesita su propio plan de pago.",
   "HomeFaq.trialQuestion": "¿Hay prueba gratis?",
   "HomeFaq.trialAnswer":
-    "No, pero puedes probar la demo sin crear una cuenta de usuario. Si pagas y Pursekin no es para ti, escribe a {email} en los {days} días siguientes a la compra del plan y te devolvemos todo.",
+    "No, pero puedes probar la demo sin crear una cuenta de usuario. Si pagas y Pursekin no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo.",
   "HomeFaq.phoneQuestion": "¿Hay app para el móvil?",
   "HomeFaq.phoneAnswer":
     "Todavía no está en el App Store ni en Google Play. Puedes instalar Pursekin desde el navegador del móvil, y se abre sin conexión.",
@@ -290,7 +290,7 @@ export default {
   "PricingPromise.moveText": "Exporta tu hogar e impórtalo en tu propio servidor.",
   "PricingFaq.trialQuestion": "¿Hay una prueba gratis?",
   "PricingFaq.trialAnswer":
-    "No. Primero creas la cuenta de usuario y después eliges un plan y pagas. Si Pursekin no es para ti, escribe a {email} en los {days} días siguientes a la compra del plan y te devolvemos todo. Si prefieres no pagar nada, alójalo tú gratis.",
+    "No. Primero creas la cuenta de usuario y después eliges un plan y pagas. Si Pursekin no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo. Si prefieres no pagar nada, alójalo tú gratis.",
   "PricingFaq.partnerQuestion": "¿Invitar a mi pareja cuesta más?",
   "PricingFaq.partnerAnswer":
     "No. El precio es por hogar, no por persona. Hasta {members} personas comparten un plan, cada una con su propia cuenta de usuario.",
@@ -1687,7 +1687,7 @@ export default {
   "AboutEarns.once": "También puedes pagar una sola vez y usar la nube mientras siga funcionando.",
   "AboutEarns.noAds": "No hay anuncios y tus datos no se venden.",
   "AboutEarns.refund":
-    "Si pagas y Pursekin no es para ti, escribe a <mail>{email}</mail> en los {days} días siguientes a la compra de un plan y te devuelvo todo.",
+    "Si pagas y Pursekin no es para ti, escribe a <mail>{email}</mail> en los {days} días siguientes a tu primer pago y te devuelvo todo.",
   "AboutEarns.self":
     "También puedes usar Pursekin gratis en tu propio servidor. Entonces no me pagas nada.",
   "AboutEarns.pricing": "Ver precios",
@@ -1731,16 +1731,16 @@ export default {
   "SecurityProtection.title": "Qué los protege",
   "SecurityProtection.wayTitle": "En el camino",
   "SecurityProtection.wayText":
-    "La conexión desde tu navegador está cifrada (HTTPS, con TLS 1.3). La conexión entre los dos servidores también está cifrada.",
+    "La conexión desde tu navegador está cifrada (HTTPS, con TLS 1.3 en los navegadores actuales). La conexión entre los dos servidores también está cifrada.",
   "SecurityProtection.passwordTitle": "Tu contraseña",
   "SecurityProtection.passwordText":
-    "Pursekin no guarda tu contraseña. Guarda un hash con sal, una forma revuelta hecha para que adivinarla sea lento (PBKDF2, 600 000 rondas, más un secreto guardado en el servidor). Tras varios intentos fallidos, el acceso se bloquea durante un rato.",
+    "Pursekin no guarda tu contraseña. Guarda un hash con sal, una forma revuelta hecha para que adivinarla sea lento (PBKDF2, 600 000 rondas, más un secreto guardado en el servidor). Tras varios intentos fallidos, el acceso se bloquea durante un rato.",
   "SecurityProtection.signInTitle": "Iniciar sesión",
   "SecurityProtection.signInText":
     "Puedes usar una llave de acceso, un código enviado por correo o un código de una app de autenticación. También puedes ver la lista de dispositivos donde tienes la sesión abierta.",
   "SecurityProtection.filesTitle": "Los archivos que subes",
   "SecurityProtection.filesText":
-    "Pursekin revisa el tipo, el tamaño y los primeros bytes de cada archivo. No acepta archivos SVG ni HTML, porque pueden llevar código.",
+    "Pursekin revisa el tipo, el tamaño y los primeros bytes de los adjuntos y las imágenes, y ahí no acepta SVG ni HTML. Un extracto bancario debe estar en un formato que Pursekin sepa leer; si no, lo rechaza.",
   "SecurityProtection.codeTitle": "El código",
   "SecurityProtection.codeText":
     "Cada cambio se prueba. El código ajeno que usa Pursekin se revisa en busca de problemas de seguridad conocidos, y el código propio de Pursekin, en busca de contraseñas y claves olvidadas.",
@@ -1754,7 +1754,8 @@ export default {
   "SecurityWho.operatorFiles":
     "Un operador también puede abrir los archivos que subiste. Abrir uno en el panel de administración queda registrado. Las miniaturas de ese panel no se registran, y tampoco un archivo abierto dentro de la vista de solo lectura.",
   "SecurityWho.aiTitle": "IA",
-  "SecurityWho.aiText": "La lectura de extractos con IA está desactivada hasta que tú la actives.",
+  "SecurityWho.aiText":
+    "La IA lee un extracto bancario solo cuando tú se lo pides. La revisión con IA envía cifras de ingresos y gastos, y nombres de categorías, a un proveedor de IA. Está desactivada hasta que un administrador o el propietario la activa para el hogar.",
   "SecurityWho.companies": "Mira qué empresas tratan tus datos",
   "SecurityLimits.title": "Lo que Pursekin no tiene",
   "SecurityLimits.intro": "Mejor leerlo aquí que descubrirlo después.",
