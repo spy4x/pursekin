@@ -498,6 +498,7 @@ async function main(): Promise<void> {
         groupId: seeded.householdId,
         accountId: seeded.salaryId,
         categoryId: seeded.groceriesId,
+        date: seeded.now.toISOString().slice(0, 10),
         kind: 1,
         ...GRACE_ENTRY,
       })
