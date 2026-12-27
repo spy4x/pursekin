@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600"
+  height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#d5e1e9" />
+      <stop offset="1" stop-color="#e9eff1" />
+    </linearGradient>
+    <linearGradient id="maple" x2=".15" y2="1">
+      <stop stop-color="#f8e7ca" />
+      <stop offset="1" stop-color="#dfc19c" />
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#edd1ac" />
+      <stop offset="1" stop-color="#cea880" />
+    </linearGradient>
+    <linearGradient id="panel" x2=".25" y2="1">
+      <stop stop-color="#d5b792" />
+      <stop offset="1" stop-color="#ad8966" />
+    </linearGradient>
+    <linearGradient id="pull" x2="0" y2="1">
+      <stop stop-color="#637082" />
+      <stop offset=".42" stop-color="#354053" />
+      <stop offset="1" stop-color="#242c39" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".2" y2="1">
+      <stop stop-color="#6398ed" />
+      <stop offset=".62" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#103b94" />
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <filter id="close" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <g id="box">
+      <rect width="109" height="78" rx="3" fill="#b08b68" />
+      <rect width="108" height="74" rx="3" fill="url(#maple)" />
+      <path d="M3 1H105" stroke="#fff5df" stroke-width="2" />
+      <g transform="translate(2.4 7) scale(1.2)">
+        <path d="M27 32q0-8 16-8t16 8v3q-16 5-32 0Z" fill="#906f54" opacity=".35" />
+        <path d="M26 29q0-10 17-10t17 10v3H26Z" fill="url(#pull)" />
+        <path d="M29 30h28" stroke="#1c2433" stroke-width="4" stroke-linecap="round" />
+        <path d="M31 23q10-6 23-1" fill="none" stroke="#97a0ab" stroke-width="1.6" />
+      </g>
+    </g>
+    <g id="row">
+      <use xlink:href="#box" />
+      <use xlink:href="#box" x="112" />
+      <use xlink:href="#box" x="224" />
+      <use xlink:href="#box" x="336" />
+    </g>
+    <g id="step">
+      <path d="M0 0l119 17 27-16-119-17Z" fill="#8fb8f6" />
+      <path d="M0 0l119 17v12L0 12Z" fill="#1853c6" />
+      <path d="M119 17l27-16v12l-27 16Z" fill="#103984" />
+      <path d="M1 1l117 16.7" stroke="#c4ddff" stroke-width="2" />
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V900H0Z" />
+  <g fill="#40516c">
+    <path d="M455 716l179-92 539 64-216 124Z" opacity=".23" filter="url(#soft)" />
+    <path d="M468 708l137-79 484 65-145 99Z" opacity=".26" filter="url(#close)" />
+    <path d="M951 782l115-77 205 25-100 89Z" opacity=".17" filter="url(#soft)" />
+  </g>
+  <g transform="matrix(1 .14 0 1 470 190)">
+    <path d="M0 495h480v37H0Z" fill="#977454" />
+    <path d="M480 495l135-101v37L480 532Z" fill="#765c47" />
+    <path d="M480 0l135-101v513L480 513Z" fill="url(#panel)" />
+    <path d="M494 8l107-80v474l-107 80Z" fill="#997856" />
+    <path d="M498 10l103-77v469l-103 77Z" fill="url(#panel)" />
+    <path d="M493 482l108-80v-473" stroke="#eed1aa" stroke-width="3" fill="none" />
+    <path d="M0 0h480v514H0Z" fill="url(#edge)" />
+    <rect x="13" y="8" width="454" height="498" rx="3" fill="#826347" />
+    <g transform="translate(17.5 13)">
+      <use xlink:href="#row" />
+      <use xlink:href="#row" y="82" />
+      <g transform="translate(0 164)">
+        <use xlink:href="#box" />
+        <use xlink:href="#box" x="112" />
+        <rect x="223" y="-1" width="111" height="80" fill="#392c27" />
+        <use xlink:href="#box" x="336" />
+      </g>
+      <use xlink:href="#row" y="246" />
+      <use xlink:href="#row" y="328" />
+      <use xlink:href="#row" y="410" />
+    </g>
+    <path d="M-6 508h492v13H-6Z" fill="url(#edge)" />
+    <path d="M486 508l136-102v13L486 521Z" fill="#a28160" />
+    <path d="M-6 508h492" stroke="#fff0d3" stroke-width="3" />
+    <path d="M-8-14l145-108h496L488-14Z" fill="#f6e4c7" />
+    <path d="M-8-14h496V3H-8Z" fill="url(#maple)" />
+    <path d="M488-14l145-108v17L488 3Z" fill="#ba9670" />
+    <path d="M-7-14h495l144-108" stroke="#fff6e2" stroke-width="3" fill="none" />
+    <g transform="translate(241.5 177)">
+      <path d="M1 72H108L10 221H-103Z" fill="#543821" opacity=".39" filter="url(#soft)" />
+      <path d="M0 73H109L50 149H-54Z" fill="#452d1e" opacity=".28" filter="url(#close)" />
+      <!-- Wall tops are 28 units above the floor. -->
+      <path d="M2 18H11V46L-133 154H-142V126Z" fill="#ae825b" />
+      <path d="M11 18V46L-133 154V126Z" fill="url(#edge)" />
+      <path d="M2 18H11L-133 126H-142Z" fill="#fff0d4" />
+      <path d="M11 46H98L-46 154H-133Z" fill="#b58b60" />
+      <path d="M-1 55H86L-46 154H-133Z" fill="#e3bd8e" />
+      <!-- The cushion spans 62 by 88 on the 87 by 136 floor. -->
+      <g transform="matrix(1 0 -1 .75 0 46)">
+        <rect x="26" y="10" width="62" height="88" rx="12" fill="#755337" opacity=".6"
+          filter="url(#close)" />
+        <rect x="26" y="10" width="62" height="88" rx="12" fill="#102e70" />
+      </g>
+      <path d="M-64 110V99L12 45H65Q74 45 70 56V66L-5 122H-60Z" fill="#103b94" />
+      <g transform="matrix(1 0 -1 .75 0 38)">
+        <rect x="26" y="10" width="62" height="88" rx="12" fill="url(#blue)" />
+        <path d="M28 85V23Q28 12 39 12H74" fill="none" stroke="#95beff" stroke-width="3" />
+      </g>
+      <path d="M-51 91L14 53Q46 54 50 69L-33 96Z" fill="#061e59" opacity=".72"
+        filter="url(#close)" />
+      <g transform="translate(0 11) scale(.87)">
+        <!-- Cheese -->
+        <path d="M-47 48L10 6Q40 6 51 20V62L-47 90Z" fill="#f7ce70" />
+        <path d="M-47 48L10 6Q40 6 51 20Z" fill="#fff1ab" />
+        <path d="M-46 48L50 20" stroke="#fff7ce" stroke-width="2" />
+        <g fill="#dca646">
+          <circle cx="30" cy="44" r="9" />
+          <circle cx="3" cy="62" r="6" />
+          <circle cx="-30" cy="60" r="5" />
+          <circle cx="-38" cy="76" r="3" />
+          <ellipse cx="12" cy="18" rx="9" ry="4.5" />
+          <ellipse cx="-14" cy="30" rx="5" ry="3" />
+        </g>
+        <path d="M21 44a9 9 0 0 0 18 0M-3 62a6 6 0 0 0 12 0" stroke="#ffe694" stroke-width="2"
+          fill="none" />
+      </g>
+      <!-- Right wall and full-height front -->
+      <path d="M98 18H107V76L-37 184H-46V126Z" fill="#976e4d" />
+      <path d="M107 18V76L-37 184V126Z" fill="url(#panel)" />
+      <path d="M98 18H107L-37 126H-46Z" fill="#ffebcb" />
+      <path d="M-144 108L-136 102H-27L-35 108Z" fill="#fff0d4" />
+      <path d="M-35 108L-27 102V180L-35 186Z" fill="#ae845e" />
+      <use xlink:href="#box" x="-144" y="108" />
+    </g>
+  </g>
+  <!-- Folding stepladder -->
+  <g transform="translate(1034 530)">
+    <g fill="#354866" opacity=".32" filter="url(#close)">
+      <ellipse cx="-31" cy="245" rx="22" ry="6" />
+      <ellipse cx="87" cy="262" rx="22" ry="6" />
+      <ellipse cx="230" cy="177" rx="22" ry="6" />
+    </g>
+    <path d="M67 0l46 160M185 17l46 160" stroke="#123577" stroke-width="17" />
+    <path d="M92 88l116 17M106 137l117 17" stroke="#194696" stroke-width="12" />
+    <path d="M189 25l45 149" stroke="#477ad1" stroke-width="6" />
+    <path d="M134 134l78-46" stroke="#435169" stroke-width="8" />
+    <path d="M51 0l-82 242M169 17L87 259" stroke="#103979" stroke-width="20" />
+    <path d="M46 0l-82 242M164 17L82 259" stroke="#2866d5" stroke-width="14" />
+    <path d="M-28 227l-6 18M90 244l-6 18M226 161l5 17" stroke="#303946" stroke-width="22" />
+    <use xlink:href="#step" transform="translate(-27 195)" />
+    <use xlink:href="#step" transform="translate(-10 145)" />
+    <use xlink:href="#step" x="7" y="95" />
+    <use xlink:href="#step" x="24" y="45" />
+    <path d="M30 0l131 18 49-29-131-18Z" fill="#a5c9ff" />
+    <path d="M30 0l131 18v17L30 17Z" fill="#1853c6" />
+    <path d="M161 18l49-29V6l-49 29Z" fill="#103979" />
+    <path d="M30 0l131 18 49-29" stroke="#d9eaff" stroke-width="3" fill="none" />
+    <circle cx="183" cy="14" r="4" fill="#dae5ef" />
+  </g>
+</svg>
