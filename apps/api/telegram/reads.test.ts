@@ -299,7 +299,7 @@ describe(`/month in the Telegram bot`, () => {
 
     const lines = (await bot.ask(`/month`)).split(`\n`)
 
-    const rates = `Converted at each day's exchange rate, the latest from ${iso(RATE_DATE_TEXT)}`
+    const rates = `Latest exchange rate used here: ${iso(RATE_DATE_TEXT)}`
     expect(lines[lines.indexOf(`Income: ${usd(5_000)}`) + 1]).not.toBe(rates)
     expect(lines[lines.indexOf(`Spending: about ${usd(650)}`) + 1]).toBe(rates)
     expect(lines).toContain(`Net: about ${usd(4_350)}`)

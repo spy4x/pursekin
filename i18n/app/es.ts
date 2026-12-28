@@ -3392,7 +3392,7 @@ export default {
   "MoneyWidgets.incomeError": "No se pudieron cargar los ingresos.",
   "MoneyWidgets.spendingError": "No se pudieron cargar los gastos.",
   "MoneyWidgets.about": "aprox. {amount}",
-  "MoneyWidgets.rates": "Convertido al tipo de cambio de cada día, el más reciente del {date}",
+  "MoneyWidgets.rates": "Tipo de cambio más reciente usado aquí: {date}",
   "MoneyWidgets.netLeftOut": {
     "one":
       "No incluye ingresos y gastos en {currencies}: aún no hay tipo de cambio para esa moneda.",

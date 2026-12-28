@@ -114,9 +114,7 @@ describe("the overview's money widgets", () => {
   it("says about and names the newest rate date on a converted figure only (R6)", () => {
     const converted = card(spending, ledger({ spending: 12700, net: -12700, ...CONVERTED }))
     expect(converted.about).toBe("about €127.00")
-    expect(converted.line("rates")).toBe(
-      "Converted at each day's exchange rate, the latest from 14 Nov",
-    )
+    expect(converted.line("rates")).toBe("Latest exchange rate used here: 14 Nov")
     // The income was all in the base currency, so its card neither says about nor names a date.
     const plain = card(
       income,

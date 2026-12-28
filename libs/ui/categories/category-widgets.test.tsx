@@ -182,7 +182,7 @@ describe(`the overview's "Where did the money go?" widget`, () => {
     )
     expect(c.rows.map((r) => r.cells[0])).toEqual(["€400.00", "about €300.00", "€200.00"])
     expect(c.line("rates")).toBe(
-      "Converted at each day's exchange rate, the latest from 14 Nov",
+      "Latest exchange rate used here: 14 Nov",
     )
   })
 

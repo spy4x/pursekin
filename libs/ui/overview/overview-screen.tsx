@@ -204,14 +204,12 @@ export function periodLine(
 
 /**
  * The rate date the range row names for the cards, given the one each card would print (`null`:
- * none): the date most of them share, the newest on a tie, or `null` when no two agree.
+ * none): the newest, when at least two cards have a date, else `null`. A card with an older date
+ * prints its own.
  */
 export function sharedRateDate(dates: readonly (string | null)[]): string | null {
-  const counts = new Map<string, number>()
-  for (const date of dates) if (date !== null) counts.set(date, (counts.get(date) ?? 0) + 1)
-  const [top] = [...counts].filter(([, cards]) => cards > 1)
-    .sort(([a, first], [b, second]) => second - first || b.localeCompare(a))
-  return top?.[0] ?? null
+  const printed = dates.filter((date) => date !== null)
+  return printed.length > 1 ? printed.sort()[printed.length - 1] : null
 }
 
 /** The calendar day `now` falls on in `timeZone`, `YYYY-MM-DD`. */
@@ -476,7 +474,7 @@ export interface OverviewRangeRowProps {
   dataE2E?: string
   /** Keys the page binds to open the picker, shown and announced on its button. */
   keyshortcuts?: readonly string[]
-  /** The rate date most cards share ({@link sharedRateDate}), said here once; none, no line. */
+  /** The cards' newest rate date ({@link sharedRateDate}), said here once; none, no line. */
   rateDate?: string | null
 }
 

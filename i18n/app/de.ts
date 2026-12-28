@@ -3304,7 +3304,7 @@ export default {
   "MoneyWidgets.incomeError": "Die Einnahmen konnten nicht geladen werden.",
   "MoneyWidgets.spendingError": "Die Ausgaben konnten nicht geladen werden.",
   "MoneyWidgets.about": "rund {amount}",
-  "MoneyWidgets.rates": "Umgerechnet zum Wechselkurs des jeweiligen Tages, zuletzt vom {date}",
+  "MoneyWidgets.rates": "Neuester hier verwendeter Wechselkurs: {date}",
   "MoneyWidgets.netLeftOut": {
     "one": "Ohne Einnahmen und Ausgaben in {currencies}: noch kein Wechselkurs dafür.",
     "other": "Ohne Einnahmen und Ausgaben in {currencies}: noch keine Wechselkurse dafür.",

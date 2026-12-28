@@ -201,7 +201,7 @@ describe(`the overview's "Spending this month" widget`, () => {
     expect(c.line("sentence")).toBe(
       "By 8 Dec you spent about €240.00, about €80.00 less than by 8 Nov.",
     )
-    expect(c.line("rates")).toBe("Converted at each day's exchange rate, the latest from 7 Dec")
+    expect(c.line("rates")).toBe("Latest exchange rate used here: 7 Dec")
   })
 
   it("leaves its rate note to the range row only when both name the same date", () => {

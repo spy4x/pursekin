@@ -399,7 +399,7 @@ describe("BudgetsScreen", () => {
     expect(text("[data-e2e=budget-rent] [data-e2e=budget-spent]")).toBe("About €900.00 spent")
     expect(count("[data-e2e=budgets-rates]")).toBe(1)
     expect(text("[data-e2e=budgets-rates]"))
-      .toBe("Converted at each day's exchange rate, the latest from Nov 28, 2026")
+      .toBe("Latest exchange rate used here: Nov 28, 2026")
 
     await mount({
       budgets: converted([

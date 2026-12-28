@@ -3651,7 +3651,7 @@ export default {
   "MoneyWidgets.incomeError": "تعذّر تحميل الدخل.",
   "MoneyWidgets.spendingError": "تعذّر تحميل المصروفات.",
   "MoneyWidgets.about": "حوالي {amount}",
-  "MoneyWidgets.rates": "محوَّل بسعر صرف كل يوم، وأحدثه من {date}",
+  "MoneyWidgets.rates": "أحدث سعر صرف مستخدم هنا: {date}",
   "MoneyWidgets.netLeftOut": {
     "zero": "لا يشمل الصافي الدخل والمصروفات بعملات {currencies}: لا يتوفر بعد سعر صرف لها.",
     "one": "لا يشمل الصافي الدخل والمصروفات بعملة {currencies}: لا يتوفر بعد سعر صرف لها.",
