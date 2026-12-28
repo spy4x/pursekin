@@ -102,7 +102,9 @@ const PURSEKIN_POSTS: string[] = [
   `kak-vesti-semeynyy-byudzhet.md`,
   `kak-vesti-uchet-nalichnyh-deneg.md`,
   `kakeibo-atm-hikidashi.md`,
+  `qu-qian-zenme-jizhang.md`,
   `suivre-depenses-en-especes-retrait-budget.md`,
+  `tasjil-almasarif-sahb-naqdi.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
 
