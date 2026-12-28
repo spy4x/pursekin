@@ -250,7 +250,7 @@ export function PositionEditorScreen(props: PositionEditorScreenProps): JSX.Elem
           </fieldset>
           <ErrorState message={messageText(t, errors.form)} />
           {showFooter && (
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
               <Button
                 href={back.href}
                 navigate={navigate}
