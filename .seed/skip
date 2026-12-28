@@ -142,3 +142,4 @@ infra/scripts/seed-push-checks.test.sh
 apps/worker/demo/fake-cohorts.ts
 apps/worker/demo/fake-cohorts.test.ts
 tests/integration/demo-database.integration.test.ts
+libs/server/db/migrations/2027_02_09_0005_starter_data_language.sql

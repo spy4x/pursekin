@@ -112,6 +112,7 @@ async function buildApp(sql: postgres.Sql) {
       limitByIp: passThrough,
       limitByToken: passThrough,
       auditRefusal: (c, tokenId, reason) => tokens.auditRefusal(c, tokenId, reason),
+      countCall: () => Promise.resolve(),
       reportError: (_c, error) => {
         throw error
       },

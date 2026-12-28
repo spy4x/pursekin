@@ -212,6 +212,7 @@ export default define.page(function About({ state }) {
       <StillDeciding />
       <CtaBand
         ask="account"
+        lead={t.t(`CtaBand.seedLead`)}
         demoHref={demoHref(state)}
         signUpHref={`${state.spaOrigin}/sign-up`}
         from="about"
