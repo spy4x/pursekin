@@ -1437,6 +1437,34 @@ describe("the public website", () => {
     expect(text).toContain(`(${REPOSITORY_URL})`)
   })
 
+  // A browser may break a line after the hyphen, which splits the name as "AGPL-" and "3.0". A
+  // comparison table's cells and a contents list's links take plain text only.
+  it("puts the licence's name in an element of its own in a page's text", async () => {
+    const paths = [
+      "/features",
+      "/features/self-hosting",
+      "/for/families",
+      "/alternatives/firefly-iii",
+      "/ar/alternatives/firefly-iii",
+      "/ja/alternatives/actual-budget",
+      "/about",
+      "/terms",
+    ]
+    for (const path of paths) {
+      const { html } = await page(path)
+      const text = html
+        .slice(html.indexOf("<body"))
+        .replace(/<(script|table|title)\b[\s\S]*?<\/\1>/g, "")
+        .replace(/<a\b[^>]*href="#[\s\S]*?<\/a>/g, "")
+        .replace(/<[^>]*>/g, (tag) => tag.replaceAll("AGPL-3.0", ""))
+      expect(text, path).toContain("<footer")
+      const all = text.split("AGPL-3.0").length - 1
+      const own = text.split(">AGPL-3.0</span>").length - 1
+      expect(all, path).toBeGreaterThan(0)
+      expect(own, path).toBe(all)
+    }
+  })
+
   it("names the source code's licence in llms.txt as AGPL-3.0, Pursekin's own", async () => {
     const text = await (await handler(new Request(`${site}/llms.txt`), info)).text()
     expect(text).toContain(`Status: live, in the cloud and self-hosted.`)

@@ -7,7 +7,6 @@ import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
 import { BrandMark } from "@spy4x/preact-ui/brand-mark"
 import { Button } from "@spy4x/preact-ui/button"
 import { FormatContext } from "@spy4x/preact-ui/format"
-import { Rich } from "@spy4x/preact-ui/i18n"
 import { LanguagePicker } from "@spy4x/preact-ui/language-picker"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
@@ -372,7 +371,7 @@ export function demoHref(
 export function SiteFrame(
   { state, path, head, footerNewsletter = true, children }: SiteFrameProps,
 ): JSX.Element {
-  const { t, language, href } = useSite()
+  const { t, language, href, rich } = useSite()
   const og = head.og ?? `home`
   const blog = state.blog === true
   const origin = state.webAppOrigin
@@ -476,14 +475,11 @@ export function SiteFrame(
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <p>
               {/* Seed's own site: see docs/start-a-product.md */}
-              <Rich
-                parts={t.parts(`SiteFooter.builtBy`, { name: SITE_AUTHOR.name })}
-                tags={{
-                  author: (text) => (
-                    <a href={AUTHOR_URL} class="underline hover:text-foreground">{text}</a>
-                  ),
-                }}
-              />
+              {rich(`SiteFooter.builtBy`, {
+                author: (text) => (
+                  <a href={AUTHOR_URL} class="underline hover:text-foreground">{text}</a>
+                ),
+              }, { name: SITE_AUTHOR.name })}
             </p>
             <div data-e2e="site-languages">
               <LanguagePicker

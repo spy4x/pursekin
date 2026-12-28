@@ -4,7 +4,7 @@ import { LoopClip } from "../islands/videos.tsx"
 import { LOOP_SIZE, type LoopName, loopPosterSrcset, loopSources, loopThemes } from "../loops.ts"
 import { DARK_MEDIA } from "./shot.tsx"
 import { useSite } from "../use-site.tsx"
-import { shortcutKeys } from "./shortcut-keys.tsx"
+import { inlineText } from "./inline-text.tsx"
 
 /** The catalog keys of each loop: its short name, the sentence that names the video, its caption. */
 const LOOP_KEYS: Record<LoopName, { name: string; title: string; caption: string }> = {
@@ -44,7 +44,7 @@ export function FeatureLoop(
   const dark = loopThemes(loop).includes(`dark`)
   return (
     <div data-e2e={`loop-${loop}`}>
-      <WindowFrame variant="plain" caption={caption ? shortcutKeys(t.t(keys.caption)) : undefined}>
+      <WindowFrame variant="plain" caption={caption ? inlineText(t.t(keys.caption)) : undefined}>
         <LoopClip
           poster={{
             src: `/video/${loop}-loop-light-${LOOP_SIZE.width}.webp`,

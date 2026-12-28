@@ -29,6 +29,7 @@ import {
 } from "../../site.tsx"
 import { useSite } from "../../use-site.tsx"
 import { define, type State } from "../../utils.ts"
+import { inlineText } from "../../components/inline-text.tsx"
 
 /**
  * The day this page's wording last changed: the hero's "Updated" line and the sitemap's `lastmod`,
@@ -221,7 +222,7 @@ export default define.page(function Pricing({ state }) {
           : t.t(`PricingHero.title`, householdValues(language))}
         lead={lifetime
           ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
-          : t.t(`PricingHero.lead`, householdValues(language))}
+          : inlineText(t.t(`PricingHero.lead`, householdValues(language)))}
         author={SITE_AUTHOR}
         updated={priceUpdated(PRICING_UPDATED, lifetime)}
       />

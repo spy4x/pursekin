@@ -298,7 +298,7 @@ export default {
     "Schreib innerhalb von {days} Tagen nach der ersten Abo-Zahlung oder nach der Einmalzahlung an {email}, und du bekommst alles erstattet.",
   "PricingPromise.keepTitle": "Nicht mehr zahlen, Daten behalten",
   "PricingPromise.keepText":
-    "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen, Budgetlimits setzen und einem Mitglied eine höhere Rolle geben geht erst wieder, wenn du zahlst.",
+    "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Erst wenn du wieder zahlst, kannst du Konten, Buchungen, Umbuchungen, Kategorien und wiederkehrende Einträge anlegen, Mitglieder einladen, Budgetlimits setzen und einem Mitglied eine höhere Rolle geben.",
   "PricingPromise.moveTitle": "Auf den eigenen Server umziehen",
   "PricingPromise.moveText":
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",

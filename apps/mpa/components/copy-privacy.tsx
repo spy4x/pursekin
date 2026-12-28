@@ -185,7 +185,8 @@ export function CopyPrivacy({ state }: { state: State }) {
 
       <h2 id="source">Source code</h2>
       <p>
-        Pursekin is free software under AGPL-3.0. Its source code is{" "}
+        Pursekin is free software under{" "}
+        <span class="whitespace-nowrap">AGPL-3.0</span>. Its source code is{" "}
         <a href={REPOSITORY_URL}>on GitHub</a>.
       </p>
     </LegalPage>

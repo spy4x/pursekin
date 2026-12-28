@@ -72,7 +72,7 @@ Deno.test(`i18n ru: no screen puts a full stop right after a date`, async () => 
   expect(doubled).toEqual([])
 })
 
-// The website's font has no U+2011 (`libs/ui/brand.css`), so one would be drawn in another font.
+// The website's font files have no glyph for U+2011, so one would be drawn in another font.
 Deno.test(`i18n site: no text has a non-breaking hyphen`, async () => {
   const found: string[] = []
   for (const [language, catalog] of Object.entries(await allCatalogs(`site`))) {

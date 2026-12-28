@@ -147,8 +147,8 @@ can change.
   range; a balance past it is shown as too large, never rounded. Each coin gets only the decimals
   its price needs, so a real holding fits in 8 decimals without bigint (the owner asked whether 8
   decimals is enough: "Whatever makes more sense.").
-- The statement formats of the first version: CSV, PDF, and the four standard formats banks
-  export (OFX, QIF, CAMT.053 and MT940).
+- The statement formats of the first version: CSV and the four standard formats banks export
+  (OFX, QIF, CAMT.053 and MT940).
 - No trial, as the decisions table says: the owner asked the lead to choose.
 - Referral without limits (2026-11-04): no yearly cap, any group may share a link, and founding
   testers and family earn credit like everyone else. The owner asked why each limit was there
