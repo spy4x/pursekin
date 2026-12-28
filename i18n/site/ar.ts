@@ -617,6 +617,7 @@ export default {
   "FeaturePage.readMore": "اقرأ المزيد عن {name}",
   "FeaturePage.all": "كل الميزات",
   "FeaturePage.demo": "جرّبه في النسخة التجريبية، دون إنشاء حساب",
+  "FeaturePage.demoLook": "تجوّل في النسخة التجريبية، دون إنشاء حساب",
   "FeaturePageMultiCurrency.name": "عملات متعددة",
   "FeaturePageMultiCurrency.title": "تتبّع أموالك بعدة عملات في مجموع واحد",
   "FeaturePageMultiCurrency.description":

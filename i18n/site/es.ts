@@ -637,6 +637,7 @@ export default {
   "FeaturePage.readMore": "Más sobre {name}",
   "FeaturePage.all": "Todas las funciones",
   "FeaturePage.demo": "Pruébalo en la demo, sin registrarte",
+  "FeaturePage.demoLook": "Echa un vistazo a la demo, sin registrarte",
   "FeaturePageMultiCurrency.name": "Varias monedas",
   "FeaturePageMultiCurrency.title": "Tu dinero en varias monedas, en un solo total",
   "FeaturePageMultiCurrency.description":

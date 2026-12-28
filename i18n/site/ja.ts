@@ -618,6 +618,7 @@ export default {
   "FeaturePage.readMore": "{name}について詳しく読む",
   "FeaturePage.all": "すべての機能",
   "FeaturePage.demo": "デモで試す（アカウント登録不要）",
+  "FeaturePage.demoLook": "デモを見てみる（アカウント登録不要）",
   "FeaturePageMultiCurrency.name": "複数通貨",
   "FeaturePageMultiCurrency.title": "複数通貨のお金をひとつの合計で管理できる家計簿",
   "FeaturePageMultiCurrency.description":

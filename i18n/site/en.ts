@@ -630,6 +630,7 @@ export default {
   "FeaturePage.readMore": "Read more about {name}",
   "FeaturePage.all": "All features",
   "FeaturePage.demo": "Try it in the demo, no account needed",
+  "FeaturePage.demoLook": "Look around the demo, no account needed",
   "FeaturePageMultiCurrency.name": "Several currencies",
   "FeaturePageMultiCurrency.title": "Track money in several currencies as one total",
   "FeaturePageMultiCurrency.description":

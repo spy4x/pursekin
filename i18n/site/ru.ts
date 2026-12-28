@@ -626,6 +626,7 @@ export default {
   "FeaturePage.readMore": "Подробнее: {name}",
   "FeaturePage.all": "Все возможности",
   "FeaturePage.demo": "Попробовать в демо — аккаунт не нужен",
+  "FeaturePage.demoLook": "Посмотреть демо — аккаунт не нужен",
   "FeaturePageMultiCurrency.name": "Несколько валют",
   "FeaturePageMultiCurrency.title": "Учёт финансов в разных валютах с общим итогом",
   "FeaturePageMultiCurrency.description":

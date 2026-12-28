@@ -565,6 +565,7 @@ export default {
   "FeaturePage.readMore": "进一步了解{name}",
   "FeaturePage.all": "所有功能",
   "FeaturePage.demo": "在演示版中试用，无需账号",
+  "FeaturePage.demoLook": "看看演示版，无需账号",
   "FeaturePageMultiCurrency.name": "多币种",
   "FeaturePageMultiCurrency.title": "多币种记账：所有货币汇总成一个总额",
   "FeaturePageMultiCurrency.description":
