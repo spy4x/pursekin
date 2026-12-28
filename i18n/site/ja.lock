@@ -1134,7 +1134,7 @@ Pricing.titleOnce	00582815aa5d2ae5
 PricingFaq.cancelAnswer	3f483731324606fe
 PricingFaq.cancelAnswerOnce	543819c219cb77c7
 PricingFaq.cancelQuestion	803926a28a956a56
-PricingFaq.lifetimeAnswer	838ce5467a204604
+PricingFaq.lifetimeAnswer	4bb18577b727af30
 PricingFaq.lifetimeQuestion	78ac961f18d391bd
 PricingFaq.moveAnswer	2f0ae17b2ed515a8
 PricingFaq.moveQuestion	a9c39709be77f65c
@@ -1184,7 +1184,6 @@ PricingPromise.refundText	2015f21f617cb8da
 PricingPromise.refundTextOnce	f3a6d7d154354a7f
 PricingPromise.refundTitle	f9fc25111e190253
 PricingSelfHost.data	3931767110fa7946
-PricingSelfHost.deploy	f4f2b386699115c3
 PricingSelfHost.description	ee1761d69239f5a6
 PricingSelfHost.github	3efb204f6e5c93cd
 PricingSelfHost.name	37a5d04181b5d8c4
@@ -1246,7 +1245,7 @@ SecurityWhere.entry	29b2f26e4b083903
 SecurityWhere.privacy	c5430a1354dcd925
 SecurityWhere.server	e55fa1a2b058af20
 SecurityWhere.title	5f899c33bc980d97
-SecurityWho.aiText	ed80f9a099e3ab10
+SecurityWho.aiText	eaa25240c2349b2b
 SecurityWho.aiTitle	11fb682be0a0233d
 SecurityWho.companies	207725a3a8e60cf0
 SecurityWho.householdText	e14993b72c17aa5b

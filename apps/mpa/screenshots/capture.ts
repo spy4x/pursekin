@@ -98,8 +98,8 @@ export interface OgCard {
 export const OG_CARDS: OgCard[] = [
   {
     file: "home",
-    eyebrow: "Finance tracker",
-    title: "A finance tracker for every currency you use.",
+    eyebrow: "Multi-currency budget app",
+    title: "All your money in one total, in any currency.",
     sub: "Pursekin · free to self-host · AGPL-3.0 · live",
     shot: "shots/for-expats-dark-780.webp",
     // Starts at the total and ends after the Salary account, so no row's words are cut.

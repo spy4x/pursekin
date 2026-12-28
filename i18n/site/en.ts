@@ -220,7 +220,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "What does “lifetime” mean?",
   "PricingFaq.lifetimeAnswer":
-    "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an e-mail at least 90 days before, and you can export your data and import it into the free self-hosted version.",
+    "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an email at least 90 days before, and you can export your data and import it into the free self-hosted version.",
   "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
   "PricingFaq.switchAnswer":
     "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
@@ -265,7 +265,6 @@ export default {
   "PricingSelfHost.server": "Runs on one Linux server with Docker Compose",
   "PricingSelfHost.data": "Your data stays on your server",
   "PricingSelfHost.github": "Read the code on GitHub",
-  "PricingSelfHost.deploy": "Read the deploy guide",
   "PricingPromise.membersTitle": "Up to {members} members",
   "PricingPromise.membersText": "Inviting your partner costs nothing more.",
   "PricingPromise.refundTitle": "{days}-day money-back guarantee",
@@ -1768,7 +1767,7 @@ export default {
     "An operator can also open files you uploaded. Opening one in the admin panel is recorded. The small previews there are not, and neither is a file opened inside the read-only view.",
   "SecurityWho.aiTitle": "AI",
   "SecurityWho.aiText":
-    "AI reads a bank statement only when you ask it to. The AI review sends income and spending figures and category names to an AI provider. It is off until an admin or the owner turns it on for the household.",
+    "Pursekin's cloud uses no AI today. Once it does, AI will read a bank statement only when you ask it to. The AI review will send income and spending figures and category names to an AI provider. It will stay off until an admin or the owner turns it on for the household.",
   "SecurityWho.companies": "See which companies handle your data",
   "SecurityLimits.title": "What Pursekin does not have",
   "SecurityLimits.intro": "Better to read it here than to find out later.",

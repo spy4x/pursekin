@@ -242,7 +242,6 @@ export default {
   "PricingSelfHost.server": "一台 Linux 服务器加 Docker Compose 即可运行",
   "PricingSelfHost.data": "数据始终留在你的服务器上",
   "PricingSelfHost.github": "在 GitHub 上查看代码",
-  "PricingSelfHost.deploy": "阅读部署指南",
   "PricingPromise.membersTitle": "最多 {members} 名成员",
   "PricingPromise.membersText": "邀请另一半不额外收费。",
   "PricingPromise.refundTitle": "{days} 天无理由退款",
@@ -1639,7 +1638,7 @@ export default {
     "运营人员也可以打开你上传的文件。在管理后台打开文件会留下记录。后台里的小预览图不会记录，在只读查看中打开的文件也不会记录。",
   "SecurityWho.aiTitle": "AI",
   "SecurityWho.aiText":
-    "只有在你要求时，AI 才会读取银行对账单。AI 分析会把收入、支出金额和分类名称发送给 AI 服务商，默认关闭，需由管理员或所有者为家庭开启。",
+    "Pursekin 云端目前不使用任何 AI。以后启用时，也只有在你要求时，AI 才会读取银行对账单。AI 分析会把收入、支出金额和分类名称发送给 AI 服务商，默认关闭，需由管理员或所有者为家庭开启。",
   "SecurityWho.companies": "查看哪些公司处理你的数据",
   "SecurityLimits.title": "Pursekin 没有什么",
   "SecurityLimits.intro": "在这里读到，总比以后才发现好。",

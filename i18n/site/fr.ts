@@ -279,7 +279,6 @@ export default {
   "PricingSelfHost.server": "Tourne sur un seul serveur Linux avec Docker Compose",
   "PricingSelfHost.data": "Vos données restent sur votre serveur",
   "PricingSelfHost.github": "Voir le code sur GitHub",
-  "PricingSelfHost.deploy": "Lire le guide de déploiement",
   "PricingPromise.membersTitle": "Jusqu’à {members} membres",
   "PricingPromise.membersText": "Inviter votre conjoint ne coûte rien de plus.",
   "PricingPromise.refundTitle": "Satisfait ou remboursé {days} jours",
@@ -1847,7 +1846,7 @@ export default {
     "Un opérateur peut aussi ouvrir les fichiers que vous avez importés. Chaque ouverture dans le panneau d’administration est enregistrée. Les petits aperçus de ce panneau ne le sont pas, ni un fichier ouvert dans la vue en lecture seule.",
   "SecurityWho.aiTitle": "IA",
   "SecurityWho.aiText":
-    "L’IA ne lit un relevé bancaire que si vous le lui demandez. L’analyse par IA envoie des montants de revenus et de dépenses, ainsi que des noms de catégories, à un fournisseur d’IA. Elle est désactivée tant qu’un administrateur ou le propriétaire ne l’a pas activée pour le foyer.",
+    "Le cloud de Pursekin n’utilise aucune IA aujourd’hui. Quand il en utilisera une, l’IA ne lira un relevé bancaire que si vous le lui demandez. L’analyse par IA enverra des montants de revenus et de dépenses, ainsi que des noms de catégories, à un fournisseur d’IA. Elle restera désactivée tant qu’un administrateur ou le propriétaire ne l’aura pas activée pour le foyer.",
   "SecurityWho.companies": "Voir quelles entreprises traitent vos données",
   "SecurityLimits.title": "Ce que Pursekin n’a pas",
   "SecurityLimits.intro": "Mieux vaut le lire ici que le découvrir plus tard.",

@@ -277,7 +277,6 @@ export default {
   "PricingSelfHost.server": "Läuft auf einem Linux-Server mit Docker Compose",
   "PricingSelfHost.data": "Deine Daten bleiben auf deinem Server",
   "PricingSelfHost.github": "Code auf GitHub ansehen",
-  "PricingSelfHost.deploy": "Zur Anleitung fürs Deployment",
   "PricingPromise.membersTitle": "Bis zu {members} Mitglieder",
   "PricingPromise.membersText": "Deinen Partner einzuladen kostet nichts extra.",
   "PricingPromise.refundTitle": "{days} Tage Geld-zurück-Garantie",
@@ -1829,7 +1828,7 @@ export default {
     "Ein Operator kann auch Dateien öffnen, die du hochgeladen hast. Wird eine im Adminbereich geöffnet, wird das protokolliert. Die kleinen Vorschaubilder dort werden es nicht, und auch keine Datei, die in der schreibgeschützten Ansicht geöffnet wird.",
   "SecurityWho.aiTitle": "KI",
   "SecurityWho.aiText":
-    "KI liest einen Kontoauszug nur, wenn du sie darum bittest. Die KI-Auswertung schickt Einnahmen, Ausgaben und Kategorienamen an einen KI-Anbieter. Sie ist aus, bis ein Admin oder der Inhaber sie für den Haushalt einschaltet.",
+    "Die Pursekin-Cloud nutzt derzeit keine KI. Sobald sie es tut, liest KI einen Kontoauszug nur, wenn du sie darum bittest. Die KI-Auswertung schickt dann Einnahmen, Ausgaben und Kategorienamen an einen KI-Anbieter. Sie bleibt aus, bis ein Admin oder der Inhaber sie für den Haushalt einschaltet.",
   "SecurityWho.companies": "Welche Firmen deine Daten verarbeiten",
   "SecurityLimits.title": "Was Pursekin nicht hat",
   "SecurityLimits.intro": "Besser, du liest es hier, als dass du es später herausfindest.",

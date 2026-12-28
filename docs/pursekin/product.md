@@ -34,7 +34,7 @@ with positions, is in (https://github.com/spy4x/pursekin/issues/118).
 - Tags on entries, and a filter of the entries by tag.
 - Savings goals: a target, what is saved so far and an optional date, per household.
 - The month view: income, expenses and what is left, in the household's base currency.
-- Bank statement import: CSV in any bank's layout, OFX, QIF, CAMT.053, MT940 and PDF, with AI
+- Bank statement import: CSV in any bank's layout, OFX, QIF, CAMT.053 and MT940, with AI
   help for a layout Pursekin has not seen.
 - Investment accounts with positions: what you hold, its value and the date of its price.
 - Recurring transactions, and the Telegram bot for quick entry and balances.
@@ -120,14 +120,14 @@ description the option carried, or the owner's words.
 | Demo, self-hosting and the guarantee replace the trial | "I like this." |
 | AI providers: any OpenAI-compatible one, at least the three most used; DeepSeek allowed | "Can. We need to support OpenAI API-compatible providers, at least top 3 most popular. I'm ok with deepSeek [...]" |
 | hi@pursekin.com on the owner's existing mail server, which the lead found possible and light | "If it's technically possible to have hi@financy.dev there and it makes sense - I would love to reuse existing server [...]" |
-| The first deploy runs on the home server that also runs Seed's live demo, and reuses its Traefik and shared monitoring; what runs on the cloud server is open for the owner to decide, and the move to Pursekin's own server is set by the decision of 2026-11-06 below | "yes, we can use my [...] home server for now (same as for Seed) and something from cloud's server." |
+| The first deploy ran on the home server that also runs Seed's live demo, and reused its Traefik and shared monitoring; the decision of 2026-11-06 below sets the move to Pursekin's own server | "yes, we can use my [...] home server for now (same as for Seed) and something from cloud's server." |
 | Family free as a gift, friends a free year as founding testers, a founding price of $3 or $30 for the first 100 kept while subscribed, no fake scarcity (2026-11-04; its "no lifetime deals" was replaced on 2026-12-27) | "I like and agree with what you wrote in Family, friends and launch offers - let's keep those decisions as strategy." |
 | A lifetime plan paid once, with a New Year price, sold through Stripe Managed Payments (2026-12-27) | "make a decision about lifetime subscription price and add it to the app. [...] And I want to do some Christmas/New Year sales, so count that in. If managed payments from Stripe are good and cheap, then yeah, sure, let's go." |
 | Referral not held back until 30 households; the lead sets its priority and milestone (2026-11-04) | "`It should be built after launch, once about 30 households are past the 30-day guarantee.` Just set correct priority and milestone. No need to limit." |
 | Stripe Tax for EU and UK VAT (2026-11-04) | "`Stripe Tax at about $0.02 per $4 charge.` sounds fair, i pick this." |
 | Individuals, households and small businesses, with a plain note that it is not double-entry (2026-11-04) | "We don't have to only focus marketing on households. Individuals are welcomed too! And small businesses (just note that it's not double entry)." |
 | Each group picks its budgeting method (2026-11-04) | "I want to support multiple different systems, so user could pick per group. Makes sense?" |
-| Home server in Singapore first; a Hetzner dedicated server at 10 paying customers; backups only in Singapore and Vietnam until then (2026-11-06) | "We run at home server in SG for now, we move to Hetzner's Dedicated server as soon as we get first 10 paying customers." and "Can limit to Singapore, and Vietnam atm, and only Hetzner's S3-solution after deploy to there." |
+| Home server in Singapore first; a Hetzner dedicated server at 10 paying customers; backups only in Singapore and Vietnam until then (2026-11-06; since 2026-12-02 the server and all backups are in Vietnam, see "Where it runs") | "We run at home server in SG for now, we move to Hetzner's Dedicated server as soon as we get first 10 paying customers." and "Can limit to Singapore, and Vietnam atm, and only Hetzner's S3-solution after deploy to there." |
 | No EU representative until EU customers cover its cost (2026-11-06; 10 households, https://github.com/spy4x/pursekin/issues/141) | "we'll have a EU representative once we have 50 clients from EU (or how many clients would cover the costs?)" |
 | Statement AI: DeepSeek in the cloud, or the household's own key and provider address, or a local model (2026-11-06) | "DeepSeek or BYOK (and provider base url with it) or local AI - your choice." |
 | A renewal refund: 14 days if the app was not used since, 5 days if it was (2026-11-06) | "If less than 14 days passed from the renewal and you did not use the app - full refund, no worries. If you used the app - 5 days." |
