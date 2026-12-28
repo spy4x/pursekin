@@ -95,6 +95,8 @@ export interface FeaturePage {
   questions: readonly FeatureQuestion[]
   /** The real screen the page describes; its `alt` and `caption` are catalog keys too. */
   shot: PhoneShot
+  /** A demo guest cannot do what the page describes, so its link offers a look around instead. */
+  demoLookOnly?: true
   /** The day this page's words last changed: its "Last updated" line and the sitemap's `lastmod`. */
   updated: string
 }
@@ -186,6 +188,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageHouseholds.alt`,
       caption: `FeaturePageHouseholds.caption`,
     },
+    demoLookOnly: true,
     updated: `2026-11-18`,
   },
   {
@@ -238,6 +241,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     summary: `FeaturePageSelfHosting.summary`,
     how: [`FeaturePageSelfHosting.how1`, `FeaturePageSelfHosting.how2`],
     guide: SELF_HOST_GUIDE,
+    demoLookOnly: true,
     questions: [
       {
         id: `faq-same-features`,
@@ -453,6 +457,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageTelegramBot.alt`,
       caption: `FeaturePageTelegramBot.caption`,
     },
+    demoLookOnly: true,
     updated: `2026-12-05`,
   },
   {
@@ -500,6 +505,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageImport.alt`,
       caption: `FeaturePageImport.caption`,
     },
+    demoLookOnly: true,
     updated: `2026-12-28`,
   },
   {
@@ -546,6 +552,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageNoBankLogin.alt`,
       caption: `FeaturePageNoBankLogin.caption`,
     },
+    demoLookOnly: true,
     updated: `2026-12-28`,
   },
 ]

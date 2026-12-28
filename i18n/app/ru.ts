@@ -3452,7 +3452,8 @@ export default {
   "AccountEditor.save": "Сохранить счёт",
   "AccountEditor.saving": "Сохраняем…",
   "AccountEditor.startingBalance": "Начальный баланс",
-  "AccountEditor.startingBalanceHint": "Сколько было на счёте, когда вы начали его вести.",
+  "AccountEditor.startingBalanceHint":
+    "Сколько было на счёте, когда вы начали его вести. Если импортируете выписку, укажите баланс до первой операции в ней.",
   "AccountEditor.title": "Счёт",
   "AccountKinds.asset": "Актив",
   "AccountKinds.bank": "Банк",

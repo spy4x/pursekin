@@ -2659,7 +2659,8 @@ export default {
   "AccountEditor.save": "保存账户",
   "AccountEditor.saving": "正在保存…",
   "AccountEditor.startingBalance": "初始余额",
-  "AccountEditor.startingBalanceHint": "开始记录时账户里的金额。",
+  "AccountEditor.startingBalanceHint":
+    "开始记录时账户里的金额。如果要导入对账单，请填写其中第一笔交易之前的余额。",
   "AccountEditor.title": "账户",
   "AccountKinds.asset": "资产",
   "AccountKinds.bank": "银行",
