@@ -29,7 +29,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-28`,
+  updated: `2026-12-29`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -348,6 +348,12 @@ export default define.page(function Privacy({ state }) {
         your profile and settings, and your feedback with its replies. What you entered in a
         household someone else owns stays there, shown as entered by "Deleted user".
       </p>
+      <p>
+        A household you had already deleted is the exception if its 30 days have not ended when your
+        account is deleted for good. If another member is an admin there with an active account, it
+        passes to them, or to the longest-standing one if there are several, and they can restore it
+        until the 30 days end. Otherwise it is deleted with your account.
+      </p>
 
       <CookiesSection />
 
@@ -437,6 +443,10 @@ export default define.page(function Privacy({ state }) {
         <li>
           28 December 2026: a linked Telegram chat also receives every notification the app sends
           you, bill reminders and the daily budget message with their amounts included.
+        </li>
+        <li>
+          29 December 2026: what happens to a household you had already deleted when you delete your
+          account.
         </li>
       </ul>
       <p>

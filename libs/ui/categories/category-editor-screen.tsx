@@ -446,7 +446,7 @@ function Footer(props: CategoryEditorScreenProps): JSX.Element {
   const { category, saving, navigate } = props
   const size = "min-h-11 w-full sm:min-h-9 sm:w-auto"
   return (
-    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
       {category
         ? (
           <Button

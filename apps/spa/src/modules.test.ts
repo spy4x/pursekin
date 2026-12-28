@@ -33,6 +33,7 @@ import {
 const realFetch = globalThis.fetch
 const realWebSocket = globals.WebSocket
 const signedOut = sessionState.value
+const user = (id: number) => ({ id }) as SessionUser
 
 /** Lets `ms` pass, timers included. */
 function pause(ms: number): Promise<void> {
@@ -192,7 +193,6 @@ describe("a page with no socket", () => {
 })
 
 describe("the queue of writes", () => {
-  const user = (id: number) => ({ id }) as SessionUser
   const port = { command: () => Promise.resolve(), query: () => Promise.resolve() }
 
   it("may be sent only while its user is the one signed in on a started page", () => {
@@ -344,6 +344,7 @@ describe("the start-up reads of a page whose socket module is on", () => {
   beforeEach(() => {
     pageWithSockets()
     configureModules({ realtime: true, offline: false })
+    sessionState.value = { ...signedOut, user: user(7) }
     globalThis.fetch = (() => Promise.resolve(Response.json({ id: 7 }))) as typeof fetch
   })
 
@@ -581,7 +582,7 @@ describe("the start-up reads of a page whose socket module is on", () => {
       groups,
       advance: advanceGroupCursor,
       flushOutbox: refresh,
-      selection: { refresh },
+      selection: { refresh, groupId: signal<string | null>(null) },
       notifications: { refresh },
       profile: { refresh: () => Promise.resolve(void marker++) },
       members: { groupId: signal(null), refresh },

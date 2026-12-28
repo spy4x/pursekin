@@ -86,9 +86,10 @@ queues the starter-data job in its own transaction, and the worker runs it withi
 the demo is on, the job writes the sample households in one database transaction. If a write
 fails, the database rolls back all the sample households so the retry can create them all.
 The job then adds the welcome note when notes are on and sets up the starter categories.
-A slow or failed job does not stop sign-up. In the demo, a guest waits up to 3 seconds for the
+A slow or failed job does not stop sign-up. In the demo, a guest waits up to 10 seconds for the
 job so `/try` can open a sample household. If the job takes longer, it finishes after the page
-opens. Sign-up and guest start outside the demo never wait for it.
+opens, and its commit tells the open page, which then moves to the sample household. Sign-up and
+guest start outside the demo never wait for it.
 An account that is in any group besides its first one has its sample groups already and gets
 nothing more, so a retry or a second sign-in adds nothing. The population's fake people get none.
 
@@ -233,9 +234,8 @@ updates the demo in the same PR:
   adds three sample links (`libs/server/contact-links/sample-links.ts`).
 - **Feedback is wiped and seeded again.** The wipe empties `feedback` and `feedback_replies` like
   every other table, and the seed writes four messages from the fake people
-  (`apps/worker/demo/feedback.ts`): two new and two done, one of them with the consent to be
-  quoted under its sender's name and one with a reply shown as sent, so the admin Feedback list
-  shows both of its filters.
+  (`apps/worker/demo/feedback.ts`). Two are new and two are done. One has the sender's consent
+  to be quoted by name and operator approval as a testimonial. Another has a reply shown as sent.
   Nobody can reply in a demo: the form opens, and the send is refused to every administrator. The
   public administrator sees only these seeded messages, even when a real sender uses an example
   address. In development a done item names the administrator.
@@ -289,6 +289,9 @@ updates the demo in the same PR:
   `billing_*`, `subscriber*`, `user_totp`, `backup_status`); fix it there. The seed dates rows after
   writing them, so it then renumbers the `audit_events` and `auth_audits` rows written since it
   started to follow their times (`orderIdsByTime`), because feeds sort by id.
+- **The token API's call counts** (`api_calls_daily`, [token-api.md](token-api.md)) are demo data:
+  the wipe empties them, and the seed gives three themed groups calls on the last 30 UTC days, one
+  of them thousands a day (`apps/worker/demo/api-calls.ts`).
 - **Imports** (`imports`, `import_records`, [imports.md](imports.md)) are demo data: the wipe
   empties both, and the seed writes one saved notes import in the first themed group, whose
   batch is a few of its owner's notes (`fromFile` in `fake-data.ts`, `seedImport` in `seed.ts`).

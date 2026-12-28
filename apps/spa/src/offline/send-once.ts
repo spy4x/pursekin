@@ -3,17 +3,21 @@ import { createMemoryOutboxStore, type OutboxStore } from "@spy4x/realtime/outbo
 import { createIndexedDbOutboxStore } from "@spy4x/realtime/outbox-indexeddb"
 import type { NoteItem } from "../state/notes.ts"
 import type { TagItem } from "../state/tags.ts"
-import { type OfflineStorage, type OfflineTransport, withBrowserLock } from "./index.ts"
-import { createMemoryNotesCache, databasePrefix, type NotePayload } from "./notes-cache.ts"
-import { notesCollection } from "./notes-collection.ts"
-import { createMemoryTagsCache, type TagPayload, tagsQueueDatabase } from "./tags-cache.ts"
-import { TAGS_COLLECTION, tagsCollection } from "./tags-collection.ts"
-import { createMemoryTransactionsCache } from "./memory-transactions-cache.ts"
-import { transactionsQueueDatabase } from "./transactions-cache.ts"
-import { TRANSACTIONS_COLLECTION, transactionsCollection } from "./transactions-collection.ts"
-import { createMemoryTransfersCache } from "./memory-transfers-cache.ts"
-import { transfersQueueDatabase } from "./transfers-cache.ts"
-import { TRANSFERS_COLLECTION, transfersCollection } from "./transfers-collection.ts"
+import type { TransactionItem } from "../state/transactions.ts"
+import type { TransferItem } from "../state/transfers.ts"
+import {
+  browserStorage,
+  type OfflineStorage,
+  type OfflineTransport,
+  withBrowserLock,
+} from "./index.ts"
+import type { NotePayload } from "./notes-cache.ts"
+import type { TagPayload } from "./tags-cache.ts"
+import { TAGS_COLLECTION } from "./tags-collection.ts"
+import type { TransactionPayload } from "./transactions-cache.ts"
+import { TRANSACTIONS_COLLECTION } from "./transactions-collection.ts"
+import type { TransferPayload } from "./transfers-cache.ts"
+import { TRANSFERS_COLLECTION } from "./transfers-collection.ts"
 
 /** The IndexedDB databases a device holds, by name, as far as the queue needs them. */
 export interface QueueDatabases {
@@ -68,10 +72,7 @@ type QueueStorage = Pick<
 
 /** Where a user's queue lies on the device, and which of its databases exist. */
 interface FoundQueue {
-  notesName: string
-  tagsName: string
-  transactionsName: string
-  transfersName: string
+  definitions: ReturnType<typeof browserStorage.writableCollections>
   hasNotes: boolean
   hasTags: boolean
   hasTransactions: boolean
@@ -88,21 +89,15 @@ async function findQueue(
   userId: number,
   databases: QueueDatabases,
 ): Promise<FoundQueue | undefined> {
-  const notesName = `${databasePrefix(userId)}:outbox`
-  const tagsName = tagsQueueDatabase(userId)
-  const transactionsName = transactionsQueueDatabase(userId)
-  const transfersName = transfersQueueDatabase(userId)
   const names = await databases.list()
   if (!names) return undefined
+  const definitions = browserStorage.writableCollections(userId)
   return {
-    notesName,
-    tagsName,
-    transactionsName,
-    transfersName,
-    hasNotes: names.includes(notesName),
-    hasTags: names.includes(tagsName),
-    hasTransactions: names.includes(transactionsName),
-    hasTransfers: names.includes(transfersName),
+    definitions,
+    hasNotes: names.includes(definitions.notes.database),
+    hasTags: names.includes(definitions.tags.database),
+    hasTransactions: names.includes(definitions.transactions.database),
+    hasTransfers: names.includes(definitions.transfers.database),
   }
 }
 
@@ -111,7 +106,7 @@ function openQueue(
   userId: number,
   transport: OfflineTransport,
   storage: QueueStorage,
-  { hasNotes, hasTags, hasTransactions, hasTransfers }: FoundQueue,
+  { definitions, hasNotes, hasTags, hasTransactions, hasTransfers }: FoundQueue,
 ) {
   // The absent queue stays in memory, so no database is created for it.
   const tagsStore: OutboxStore<TagPayload, TagItem> | undefined = hasTags
@@ -120,26 +115,15 @@ function openQueue(
   const notesStore: OutboxStore<NotePayload, NoteItem> | undefined = hasNotes
     ? storage.openQueue?.(userId)
     : createMemoryOutboxStore()
-  const tagsDefinition = tagsCollection({
-    userId,
-    cache: createMemoryTagsCache(),
-    store: tagsStore,
-  })
-  const notesDefinition = notesCollection({
-    userId,
-    cache: createMemoryNotesCache(),
-    store: notesStore,
-  })
-  const transactionsDefinition = transactionsCollection({
-    userId,
-    cache: createMemoryTransactionsCache(),
-    store: hasTransactions ? storage.openTransactionsQueue?.(userId) : createMemoryOutboxStore(),
-  })
-  const transfersDefinition = transfersCollection({
-    userId,
-    cache: createMemoryTransfersCache(),
-    store: hasTransfers ? storage.openTransfersQueue?.(userId) : createMemoryOutboxStore(),
-  })
+  const transactionsStore: OutboxStore<TransactionPayload, TransactionItem> | undefined =
+    hasTransactions ? storage.openTransactionsQueue?.(userId) : createMemoryOutboxStore()
+  const transfersStore: OutboxStore<TransferPayload, TransferItem> | undefined = hasTransfers
+    ? storage.openTransfersQueue?.(userId)
+    : createMemoryOutboxStore()
+  const tagsDefinition = { ...definitions.tags, store: tagsStore }
+  const notesDefinition = { ...definitions.notes, store: notesStore }
+  const transactionsDefinition = { ...definitions.transactions, store: transactionsStore }
+  const transfersDefinition = { ...definitions.transfers, store: transfersStore }
   const collections = createCollections({
     collections: [tagsDefinition, notesDefinition, transactionsDefinition, transfersDefinition],
     calls: transport.calls,
@@ -173,18 +157,20 @@ export async function countQueueOnce(
   // Read without the queue's lock: counting changes nothing, and a layer whose own read of the
   // queue stalls holds the lock.
   const notes = found.hasNotes
-    ? storage.openQueue?.(userId) ?? createIndexedDbOutboxStore({ name: found.notesName })
+    ? storage.openQueue?.(userId) ??
+      createIndexedDbOutboxStore({ name: found.definitions.notes.database })
     : undefined
   const tags = found.hasTags
-    ? storage.openTagsQueue?.(userId) ?? createIndexedDbOutboxStore({ name: found.tagsName })
+    ? storage.openTagsQueue?.(userId) ??
+      createIndexedDbOutboxStore({ name: found.definitions.tags.database })
     : undefined
   const transactions = found.hasTransactions
     ? storage.openTransactionsQueue?.(userId) ??
-      createIndexedDbOutboxStore({ name: found.transactionsName })
+      createIndexedDbOutboxStore({ name: found.definitions.transactions.database })
     : undefined
   const transfers = found.hasTransfers
     ? storage.openTransfersQueue?.(userId) ??
-      createIndexedDbOutboxStore({ name: found.transfersName })
+      createIndexedDbOutboxStore({ name: found.definitions.transfers.database })
     : undefined
   const counts = await Promise.all(
     [notes, tags, transactions, transfers].map(async (queue) =>
@@ -210,6 +196,7 @@ export async function sendQueueOnce(
   // A browser that cannot list its databases cannot tell without creating one; it keeps the queue.
   if (!found) return { done: false, refused: [] }
   if (!hasAny(found)) return { done: true, refused: [] }
+  const { definitions } = found
   if (!transport.canSend()) return { done: false, refused: [] }
 
   const { collections, tags, notes, transactions, transfers } = openQueue(
@@ -257,10 +244,10 @@ export async function sendQueueOnce(
   // version change.
   for (
     const name of [
-      found.hasTags && found.tagsName,
-      found.hasNotes && found.notesName,
-      found.hasTransactions && found.transactionsName,
-      found.hasTransfers && found.transfersName,
+      found.hasTags && definitions.tags.database,
+      found.hasNotes && definitions.notes.database,
+      found.hasTransactions && definitions.transactions.database,
+      found.hasTransfers && definitions.transfers.database,
     ]
   ) {
     if (name) await databases.delete(name)

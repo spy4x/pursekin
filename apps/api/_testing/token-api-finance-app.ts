@@ -452,6 +452,7 @@ export async function buildFinanceApp(
     limitByIp: limits.failuresByIp,
     limitByToken: limits.byToken,
     auditRefusal: () => Promise.resolve(),
+    countCall: () => Promise.resolve(),
     reportError: (_c, error) => {
       throw error
     },

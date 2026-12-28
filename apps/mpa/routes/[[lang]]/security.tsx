@@ -208,6 +208,7 @@ export default define.page(function Security({ state }) {
       </div>
       <CtaBand
         ask="account"
+        lead={t.t(`CtaBand.seedLead`)}
         demoHref={demoHref(state)}
         signUpHref={`${state.spaOrigin}/sign-up`}
         from="security"
