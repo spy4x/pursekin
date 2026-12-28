@@ -20,6 +20,8 @@ newsletter: false
 devto: false
 ---
 
+Só veio pelo arquivo? [Pegue a planilha aqui (.xlsx, grátis)](/files/multi-currency-budget-spreadsheet.xlsx). Logo abaixo eu conto como ela funciona.
+
 ![A aba Month de dezembro de 2026, em inglês: entrou 4.500,00, saiu 1.818,72, sobraram 2.681,28 dólares. Embaixo, orçamento e gasto real por categoria. Comer fora passou 6,84 do limite, em vermelho. O lámen valeu cada centavo.](/shots/blog-sheet-month.webp)
 
 Esta planilha de gastos mensais soma um mês de dólares, euros e ienes, e vai dar o mesmo resultado daqui a

@@ -20,6 +20,8 @@ newsletter: false
 devto: false
 ---
 
+Only here for the file? [Get the spreadsheet (.xlsx, free)](/files/multi-currency-budget-spreadsheet.xlsx). How it works is right below.
+
 ![The Month sheet for December 2026: income 4,500.00, spent 1,818.72, left over 2,681.28 dollars. Below, budget against actual for each category, with eating out 6.84 over, in red. The ramen was worth it.](/shots/blog-sheet-month.webp)
 
 This multi-currency budget spreadsheet adds up a month of dollars, euros and yen, and gives the same

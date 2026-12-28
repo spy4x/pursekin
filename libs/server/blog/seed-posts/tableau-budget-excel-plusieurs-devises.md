@@ -20,6 +20,8 @@ newsletter: false
 devto: false
 ---
 
+Vous venez juste pour le fichier ? [Voici le tableau (.xlsx, gratuit)](/files/multi-currency-budget-spreadsheet.xlsx). Le mode d’emploi est plus bas.
+
 ![La feuille Month de décembre 2026, en anglais : 4 500,00 de revenus, 1 818,72 de dépenses, reste 2 681,28 dollars. En dessous, le budget et le réel par catégorie. Les restaurants dépassent de 6,84, en rouge. Les ramens le valaient bien.](/shots/blog-sheet-month.webp)
 
 Ce tableau de budget Excel additionne un mois de dollars, d’euros et de yens, et donnera la même réponse

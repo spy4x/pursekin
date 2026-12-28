@@ -20,6 +20,8 @@ newsletter: false
 devto: false
 ---
 
+Du willst nur die Datei? [Hier ist die Vorlage (.xlsx, kostenlos)](/files/multi-currency-budget-spreadsheet.xlsx). Wie sie funktioniert, steht weiter unten.
+
 ![Das Blatt Month für Dezember 2026, auf Englisch: 4.500,00 eingenommen, 1.818,72 ausgegeben, 2.681,28 Dollar übrig. Darunter Budget und tatsächliche Ausgaben je Kategorie. Essen gehen liegt 6,84 drüber, in Rot. Die Ramen waren es wert.](/shots/blog-sheet-month.webp)
 
 Diese Haushaltsbuch-Vorlage für Excel rechnet einen Monat aus Dollar, Euro und Yen zusammen und kommt

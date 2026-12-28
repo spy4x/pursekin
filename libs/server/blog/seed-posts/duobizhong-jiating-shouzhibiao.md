@@ -20,6 +20,8 @@ newsletter: false
 devto: false
 ---
 
+只想要文件？[表格在这里（.xlsx，免费）](/files/multi-currency-budget-spreadsheet.xlsx)。用法往下看。
+
 ![2026 年 12 月的 Month 工作表（英文）：收入 4,500.00，支出 1,818.72，剩余 2,681.28 美元。下面是各类别的预算和实际支出，下馆子超了 6.84，标成红色。那碗拉面值这个价。](/shots/blog-sheet-month.webp)
 
 这份多币种家庭收支表能把美元、欧元和日元混在一起的一个月算清楚，明年再打开，答案还是一样。原因很简单：每笔支出都记着自己那天的汇率。

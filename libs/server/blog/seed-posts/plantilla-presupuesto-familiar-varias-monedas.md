@@ -20,6 +20,8 @@ newsletter: false
 devto: false
 ---
 
+¿Solo vienes por el archivo? [Aquí tienes la plantilla (.xlsx, gratis)](/files/multi-currency-budget-spreadsheet.xlsx). Más abajo te cuento cómo funciona.
+
 ![La hoja Month de diciembre de 2026, en inglés: ingresos, 4.500,00; gastado, 1.818,72; sobran 2.681,28 dólares. Debajo, presupuesto y gasto real por categoría. Comer fuera se pasa en 6,84, en rojo. El ramen lo valía.](/shots/blog-sheet-month.webp)
 
 Esta plantilla de presupuesto familiar suma un mes de dólares, euros y yenes, y dentro de un año
