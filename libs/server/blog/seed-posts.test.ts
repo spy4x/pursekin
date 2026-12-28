@@ -95,6 +95,7 @@ const PURSEKIN_POSTS: string[] = [
   `envelope-vs-zero-based-budgeting.md`,
   `finanzguru-alternative-open-source.md`,
   `haushaltsbuch-selbst-hosten.md`,
+  `how-to-track-atm-withdrawals-in-a-budget.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
