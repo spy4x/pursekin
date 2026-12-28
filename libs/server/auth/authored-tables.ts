@@ -31,7 +31,64 @@ export interface AuthoredTable {
   deletedWithUser?: boolean
 }
 
+/** Pursekin's sequenced tables whose every row is the person's own work. */
+const FINANCE_TABLES = [
+  `accounts`,
+  `account_positions`,
+  `transactions`,
+  `transfers`,
+  `recurring_rules`,
+  `goals`,
+  `budgets`,
+  `budget_methods`,
+] as const
+
 export const AUTHORED_TABLES: readonly AuthoredTable[] = [
+  ...FINANCE_TABLES.map((table): AuthoredTable => ({
+    table,
+    authorColumns: [`created_by_user_id`, `updated_by_user_id`],
+    hasChangeSequence: true,
+    keepsGuest: true,
+  })),
+  {
+    table: `budget_moves`,
+    authorColumns: [`created_by_user_id`],
+    hasChangeSequence: true,
+    keepsGuest: true,
+  },
+  {
+    table: `categories`,
+    authorColumns: [`created_by_user_id`, `updated_by_user_id`],
+    hasChangeSequence: true,
+    // The starter categories, still as the worker wrote them in the guest's name. Their ids begin
+    // with the timestamp of the request's id (`starterCategoryId`).
+    keepsGuest: (sql) =>
+      sql`categories.version = 1 AND left(categories.id::text, 13) IN (
+        SELECT left(starter_data_requests.id::text, 13) FROM starter_data_requests
+        WHERE starter_data_requests.user_id = users.id
+      )`,
+  },
+  {
+    // A household's one row of choices, such as its currency, made before anything is entered.
+    table: `household_settings`,
+    authorColumns: [`updated_by_user_id`],
+    hasChangeSequence: false,
+    keepsGuest: false,
+  },
+  {
+    // Learnt from transactions, which keep the guest themselves.
+    table: `payee_memory`,
+    authorColumns: [`updated_by_user_id`],
+    hasChangeSequence: false,
+    keepsGuest: false,
+  },
+  {
+    // Saved with an import's transactions, which keep the guest themselves.
+    table: `statement_formats`,
+    authorColumns: [`updated_by_user_id`],
+    hasChangeSequence: false,
+    keepsGuest: false,
+  },
   {
     table: `notes`,
     authorColumns: [`created_by_user_id`, `updated_by_user_id`],

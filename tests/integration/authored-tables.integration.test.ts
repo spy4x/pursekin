@@ -248,6 +248,8 @@ const NOT_AUTHORED = [
   `billing_handed_over_customers`,
   `billing_duplicate_subscriptions`,
   `billing_replaced_subscriptions`,
+  // A log of the budget messages one person was sent, which goes with them.
+  `budget_messages_sent`,
 ]
 
 Deno.test(`every table with a group and a user is in the authored list or excepted`, async () => {
