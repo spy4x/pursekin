@@ -619,8 +619,8 @@ describe("AccountsScreen", () => {
 
     const row = `[data-e2e=account-${long.id}]`
     const name = find(`${row} [data-e2e=account-name]`)
-    expect(name.className).toMatch(/\bline-clamp-2\b/)
-    expect(name.className).not.toMatch(/\btruncate\b/)
+    expect(name.className).not.toMatch(/\b(line-clamp-2|truncate)\b/)
+    expect(name.firstElementChild?.className).toMatch(/\bline-clamp-2\b/)
     // Nothing else shares the name's line: the badges sit with the currency code under it.
     expect(name.textContent).toBe(long.name)
     const meta = find(`${row} [data-e2e=account-meta]`)
