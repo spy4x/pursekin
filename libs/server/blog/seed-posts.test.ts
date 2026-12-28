@@ -92,11 +92,13 @@ function postWith(body: string, intro?: string): SeedPost {
 const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps.md`,
   `does-ynab-support-multiple-currencies.md`,
+  `duobizhong-jiating-shouzhibiao.md`,
   `envelope-vs-zero-based-budgeting.md`,
   `finanzguru-alternative-open-source.md`,
   `gaika-taio-kakeibo-template.md`,
   `haushaltsbuch-excel-vorlage-mehrere-waehrungen.md`,
   `haushaltsbuch-selbst-hosten.md`,
+  `jadwal-almasarif-alshahriya-excel.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
   `multi-currency-budget-spreadsheet.md`,
   `planilha-de-gastos-em-varias-moedas.md`,
