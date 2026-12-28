@@ -3305,6 +3305,7 @@ export default {
   "Transactions.allTags": "所有标签",
   "Transactions.kind": "类型",
   "Transactions.anyKind": "所有类型",
+  "Transactions.countedAs": "计入",
   "Transactions.expenses": "支出",
   "Transactions.income": "收入",
   "Transactions.from": "开始日期",

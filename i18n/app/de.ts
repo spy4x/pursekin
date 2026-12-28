@@ -3974,6 +3974,7 @@ export default {
   "Transactions.allTags": "Alle Tags",
   "Transactions.kind": "Art",
   "Transactions.anyKind": "Alle Arten",
+  "Transactions.countedAs": "Gezählt als",
   "Transactions.expenses": "Ausgaben",
   "Transactions.income": "Einnahmen",
   "Transactions.from": "Ab Datum",

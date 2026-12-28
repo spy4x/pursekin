@@ -4278,6 +4278,7 @@ export default {
   "Transactions.allTags": "Все метки",
   "Transactions.kind": "Тип",
   "Transactions.anyKind": "Все типы",
+  "Transactions.countedAs": "Учтено как",
   "Transactions.expenses": "Расходы",
   "Transactions.income": "Доходы",
   "Transactions.from": "Дата с",

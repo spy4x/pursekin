@@ -312,7 +312,7 @@ describe("the overview's money widgets", () => {
 
     root.querySelector("[data-e2e=money-widget-link]")!.dispatchEvent(click as unknown as Event)
 
-    expect(opened).toEqual(["/transactions?group=g-a&kind=2&from=2026-11-01&to=2026-11-30"])
+    expect(opened).toEqual(["/transactions?group=g-a&counts=2&from=2026-11-01&to=2026-11-30"])
     expect(click.defaultPrevented).toBe(true)
     await act(() => render(null, root))
     root.remove()
@@ -321,8 +321,8 @@ describe("the overview's money widgets", () => {
   it("links each card to the overview's household's transactions of the same days, income, expenses or all, with a touch-sized target", () => {
     const month = ledger()
     const href = (id: string) => card(id, month).link.getAttribute("href")
-    expect(href(income)).toBe("/transactions?group=g-a&kind=2&from=2026-11-01&to=2026-11-30")
-    expect(href(spending)).toBe("/transactions?group=g-a&kind=1&from=2026-11-01&to=2026-11-30")
+    expect(href(income)).toBe("/transactions?group=g-a&counts=2&from=2026-11-01&to=2026-11-30")
+    expect(href(spending)).toBe("/transactions?group=g-a&counts=1&from=2026-11-01&to=2026-11-30")
     expect(href(net)).toBe("/transactions?group=g-a&from=2026-11-01&to=2026-11-30")
     expect(card(net, month).link.className.split(" ")).toEqual(
       expect.arrayContaining(["min-h-11", "sm:min-h-9"]),

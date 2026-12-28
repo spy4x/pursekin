@@ -3626,6 +3626,7 @@ export default {
   "Transactions.allTags": "すべてのタグ",
   "Transactions.kind": "種類",
   "Transactions.anyKind": "すべての種類",
+  "Transactions.countedAs": "集計区分",
   "Transactions.expenses": "支出",
   "Transactions.income": "収入",
   "Transactions.from": "開始日",

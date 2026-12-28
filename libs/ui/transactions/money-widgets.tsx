@@ -4,6 +4,7 @@ import { Link } from "@spy4x/preact-ui/link"
 import { WidgetStat } from "@spy4x/preact-ui/widget-card"
 import { formatMoneyParts } from "@spy4x/platform/universal/money"
 import type { Translator } from "@spy4x/platform/universal/i18n"
+import { CategoryKind } from "@domain/categories"
 import { type LedgerFigures, MONEY_WIDGET_IDS, type MoneyWidgetResult } from "@domain/transactions"
 import {
   previousPeriodName,
@@ -45,8 +46,15 @@ function sideOf(side: Side, ledger: LedgerFigures): SideFigures {
   return { amount: ledger.net, leftOut: ledger.leftOut, rateDate: ledger.rateDate }
 }
 
-/** The kind filter of the transactions list each card links to: `?kind=2` income, `1` expense. */
-const LINK_KIND: Record<Side, string | null> = { net: null, income: "2", spending: "1" }
+/**
+ * What the transactions list each card links to counts: entries in income categories (`?counts=2`)
+ * or in expense categories (`1`), as the ledger does, so a refund is listed with the spending.
+ */
+const LINK_COUNTS: Record<Side, CategoryKind | null> = {
+  net: null,
+  income: CategoryKind.INCOME,
+  spending: CategoryKind.EXPENSE,
+}
 
 /** The transactions list of household `groupId` (else the selected one) for `side` over the range. */
 export function moneyLinkHref(
@@ -56,8 +64,8 @@ export function moneyLinkHref(
 ): string {
   const query = new URLSearchParams()
   if (groupId) query.set(LINKED_GROUP_PARAM, groupId)
-  const kind = LINK_KIND[side]
-  if (kind) query.set(`kind`, kind)
+  const counts = LINK_COUNTS[side]
+  if (counts) query.set(`counts`, String(counts))
   query.set(`from`, range.from)
   query.set(`to`, range.to)
   return `${TRANSACTION_PATHS.list}?${query}`

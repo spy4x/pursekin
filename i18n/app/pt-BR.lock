@@ -3138,6 +3138,7 @@ Transactions.clearSearch	3b7ea51793e9d906
 Transactions.convertLater	5721e13756aaac3e
 Transactions.convertedIn	499509fb30a628ea
 Transactions.count	f0a11c1dae15710c
+Transactions.countedAs	4aab2dd7e9948d7c
 Transactions.deletedEmpty	b457f29cf5a1efe3
 Transactions.deletedHint	3fa32258d33efb84
 Transactions.deletedOn	70f59da17d453b6b

@@ -3753,6 +3753,7 @@ export default {
   "Transactions.allTags": "All tags",
   "Transactions.kind": "Kind",
   "Transactions.anyKind": "All kinds",
+  "Transactions.countedAs": "Counted as",
   "Transactions.expenses": "Expenses",
   "Transactions.income": "Income",
   "Transactions.from": "From date",

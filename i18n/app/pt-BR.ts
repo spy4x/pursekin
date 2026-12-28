@@ -4076,6 +4076,7 @@ export default {
   "Transactions.allTags": "Todas as etiquetas",
   "Transactions.kind": "Tipo",
   "Transactions.anyKind": "Todos os tipos",
+  "Transactions.countedAs": "Contado como",
   "Transactions.expenses": "Despesas",
   "Transactions.income": "Receitas",
   "Transactions.from": "Data inicial",

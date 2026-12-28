@@ -142,7 +142,7 @@ describe(`the overview's "Where did the money go?" widget`, () => {
     expect(c.rows).toHaveLength(5)
     expect(c.more?.textContent).toBe("And 3 more categories")
     expect(c.more?.getAttribute("href")).toBe(
-      "/transactions?group=g-a&kind=1&from=2026-11-01&to=2026-11-30",
+      "/transactions?group=g-a&counts=1&from=2026-11-01&to=2026-11-30",
     )
     expect(card(result({ more: 1 })).more?.textContent).toBe("And 1 more category")
   })

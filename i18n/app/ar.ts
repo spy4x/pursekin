@@ -4413,6 +4413,7 @@ export default {
   "Transactions.allTags": "كل الوسوم",
   "Transactions.kind": "النوع",
   "Transactions.anyKind": "كل الأنواع",
+  "Transactions.countedAs": "محتسبة ضمن",
   "Transactions.expenses": "المصروفات",
   "Transactions.income": "الدخل",
   "Transactions.from": "من تاريخ",

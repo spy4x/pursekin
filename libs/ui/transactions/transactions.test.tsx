@@ -24,6 +24,7 @@ import {
 import {
   byDay,
   filterTransactions,
+  hasFilters,
   NO_FILTERS,
   type TransactionCategory,
   type TransactionRow,
@@ -281,6 +282,54 @@ describe("filterTransactions", () => {
     expect(
       filterTransactions(rows, { ...NO_FILTERS, kind: TransactionKind.INCOME }).map((r) => r.id),
     ).toEqual([pay.id])
+  })
+
+  describe("counted as the ledger counts, by the kind of the category", () => {
+    // Groceries cost 200 and 50 was refunded into the same expense category; pay is income.
+    const bought = row({ id: "t-buy", categoryKinds: [CategoryKind.EXPENSE] })
+    const refund = row({
+      id: "t-refund",
+      kind: TransactionKind.INCOME,
+      categoryKinds: [CategoryKind.EXPENSE],
+    })
+    const salary = row({
+      id: "t-salary",
+      kind: TransactionKind.INCOME,
+      categoryKinds: [CategoryKind.INCOME],
+    })
+    const transfer = {
+      id: "t-move",
+      date: bought.date,
+      memo: "",
+      fromAccountId: euros.id,
+      toAccountId: dollars.id,
+    } as unknown as TransactionRow
+    const kept = (counts: CategoryKind) =>
+      filterTransactions([bought, refund, salary, transfer], { ...NO_FILTERS, counts })
+        .map((r) => r.id)
+
+    it("lists a refund with the spending", () => {
+      expect(kept(CategoryKind.EXPENSE)).toEqual(["t-buy", "t-refund"])
+    })
+
+    it("leaves a refund out of the income", () => {
+      expect(kept(CategoryKind.INCOME)).toEqual(["t-salary"])
+    })
+
+    it("lists a split entry under each side one of its parts counts on", () => {
+      const split = row({
+        id: "t-split",
+        kind: TransactionKind.INCOME,
+        categoryKinds: [CategoryKind.INCOME, CategoryKind.EXPENSE],
+      })
+      for (const counts of [CategoryKind.INCOME, CategoryKind.EXPENSE]) {
+        expect(filterTransactions([split], { ...NO_FILTERS, counts })).toEqual([split])
+      }
+    })
+
+    it("counts as a filter that Clear filters takes away", () => {
+      expect(hasFilters({ ...NO_FILTERS, counts: CategoryKind.EXPENSE })).toBe(true)
+    })
   })
 
   it("keeps only the entries that carry the chosen tag, and no transfer", () => {
@@ -556,6 +605,23 @@ describe("TransactionsScreen", () => {
     expect(has("[data-e2e=transactions-no-account]")).toBe(true)
     expect(document.querySelector("[data-e2e=transactions-add-account]")?.getAttribute("href"))
       .toBe("/accounts/new")
+  })
+
+  it("names the card's filter as a chip that can be taken off", async () => {
+    const changes: unknown[] = []
+    await mount(
+      <TransactionsScreen
+        {...listDefaults}
+        filters={{ ...NO_FILTERS, counts: CategoryKind.EXPENSE }}
+        onFiltersChange={(next) => changes.push(next)}
+      />,
+    )
+    const remove = document.querySelector("[aria-label='Remove the Spending filter']")!
+    expect(text(remove.parentElement)).toBe("Counted as: Spending")
+
+    await click(remove)
+
+    expect(changes).toEqual([{ counts: null }])
   })
 
   it("names the search that found nothing and clears it on Clear search", async () => {

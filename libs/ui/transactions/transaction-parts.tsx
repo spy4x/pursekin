@@ -38,6 +38,11 @@ export interface TransactionRow {
    * finds the entry by any of them; left out, the entry is not split.
    */
   partCategoryIds?: readonly string[]
+  /**
+   * The kind of each category the entry counts in (each part's when split), leaving out one the
+   * device does not know.
+   */
+  categoryKinds?: readonly CategoryKind[]
   /** Not on the server yet: it waits in this device's queue. */
   queued: boolean
   /**
@@ -143,6 +148,11 @@ export interface TransactionFilters {
   accountId: string | null
   categoryId: string | null
   kind: ListKind | null
+  /**
+   * What an overview card counts: the entries in categories of this kind, whatever the entry's
+   * own kind, so a refund is listed with the spending. Set by the card's link, not by a menu.
+   */
+  counts: CategoryKind | null
   /** One of the household's tags: only the entries that carry it show. */
   tagId: string | null
   /** `YYYY-MM-DD` or `""`, inclusive. */
@@ -155,6 +165,7 @@ export const NO_FILTERS: TransactionFilters = {
   accountId: null,
   categoryId: null,
   kind: null,
+  counts: null,
   tagId: null,
   from: "",
   to: "",
@@ -163,7 +174,7 @@ export const NO_FILTERS: TransactionFilters = {
 /** Whether any filter other than the search is set. */
 export function hasFilters(filters: TransactionFilters): boolean {
   return filters.accountId !== null || filters.categoryId !== null || filters.kind !== null ||
-    filters.tagId !== null || filters.from !== "" || filters.to !== ""
+    filters.counts !== null || filters.tagId !== null || filters.from !== "" || filters.to !== ""
 }
 
 /**
@@ -181,6 +192,7 @@ export function filterTransactions<Row extends ListRow>(
   return rows.filter((row) => {
     if (isTransfer(row)) {
       if (filters.categoryId !== null || filters.tagId !== null) return false
+      if (filters.counts !== null) return false
       if (filters.kind !== null && filters.kind !== TRANSFERS_KIND) return false
       if (
         filters.accountId !== null && row.fromAccountId !== filters.accountId &&
@@ -194,6 +206,7 @@ export function filterTransactions<Row extends ListRow>(
         !row.partCategoryIds?.includes(filters.categoryId)
       ) return false
       if (filters.kind !== null && row.kind !== filters.kind) return false
+      if (filters.counts !== null && !row.categoryKinds?.includes(filters.counts)) return false
       if (filters.tagId !== null && !row.tagIds?.includes(filters.tagId)) return false
     }
     if (filters.from !== "" && row.date < filters.from) return false
