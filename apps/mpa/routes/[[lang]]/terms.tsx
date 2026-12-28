@@ -209,8 +209,9 @@ export default define.page(function Terms({ state }) {
       <p>
         If you cancel a subscription or its payment fails, your household keeps its data. Everyone
         in it keeps the access they had, and the owner can export the data at any time. Nobody can
-        add accounts, transactions, transfers, categories or repeating entries, invite members or
-        set budget limits until you pay again or the owner deletes the household.
+        add accounts, transactions, transfers, categories or repeating entries, invite members, set
+        budget limits or raise a member's role until you pay again or the owner deletes the
+        household.
       </p>
 
       <h2 id="estimates">Converted totals are estimates</h2>

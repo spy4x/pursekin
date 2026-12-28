@@ -1,7 +1,8 @@
 # Writing the docs
 
-The reader is a developer who just made a product from Seed, or that developer's AI agent. Both
-scan first, then copy a command. Every page under `docs/` that the website publishes follows this.
+The reader is a person who keeps their household's money in Pursekin, one who runs their own copy
+of it, or a developer or AI agent working on the code. All scan first, then act. Every page under
+`docs/` that the website publishes follows this.
 
 ## The three sections
 
