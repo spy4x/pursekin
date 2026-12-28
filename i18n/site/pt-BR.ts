@@ -8,7 +8,7 @@ export default {
   "SiteFrame.skip": "Pular para o conteúdo",
   "SiteFooter.pitch":
     "Um app de orçamento de código aberto e em várias moedas para casais, famílias e quem cuida do dinheiro sozinho.",
-  "SiteFooter.builtBy": "Feito em público por <author>{name}</author>. Licença AGPL‑3.0.",
+  "SiteFooter.builtBy": "Feito em público por <author>{name}</author>. Licença AGPL-3.0.",
   "SiteFooter.contact": "Contato",
   "SiteFooter.product": "Produto",
   "SiteFooter.openSource": "Código aberto",
@@ -244,13 +244,13 @@ export default {
   "Pricing.title": "Preços do Pursekin: nuvem por {monthly} ao mês, auto-hospedado grátis",
   "Pricing.titleOnce": "Preços do Pursekin: {monthly} por mês ou pagamento único",
   "Pricing.description":
-    "A nuvem do Pursekin custa {monthly} por mês ou {yearly} por ano por família, até {members} pessoas, com garantia de reembolso de {days} dias. Hospedar você mesmo é grátis (AGPL‑3.0).",
+    "A nuvem do Pursekin custa {monthly} por mês ou {yearly} por ano por família, até {members} pessoas, com garantia de reembolso de {days} dias. Hospedar você mesmo é grátis (AGPL-3.0).",
   "Pricing.descriptionOnce":
     "Nuvem do Pursekin: {monthly} por mês, {yearly} por ano ou pagamento único vitalício, até {members} pessoas. Reembolso em até {days} dias. Hospedar você mesmo é grátis.",
   "PricingHero.title": "{monthly} por mês para a família toda",
   "PricingHero.titleOnce": "Preços para sua família",
   "PricingHero.lead":
-    "Ou {yearly} por ano, para até {members} pessoas, e convidar seu parceiro ou parceira nunca custa mais. Hospedar no seu próprio servidor é grátis com AGPL‑3.0.",
+    "Ou {yearly} por ano, para até {members} pessoas, e convidar seu parceiro ou parceira nunca custa mais. Hospedar no seu próprio servidor é grátis com AGPL-3.0.",
   "PricingHero.leadOnce":
     "{monthly} por mês, {yearly} por ano ou {once} uma única vez para até {members} pessoas. Após o cadastro, escolha como pagar em Cobrança.",
   "PricingHousehold.subscription": "Assinatura",
@@ -282,7 +282,7 @@ export default {
   "PricingHousehold.currency":
     "Preços em dólares americanos, com impostos incluídos. No pagamento, pode aparecer a opção de cobrar na sua moeda.",
   "PricingSelfHost.name": "Auto-hospedado",
-  "PricingSelfHost.description": "AGPL‑3.0, no seu próprio servidor",
+  "PricingSelfHost.description": "AGPL-3.0, no seu próprio servidor",
   "PricingSelfHost.price": "Grátis",
   "PricingSelfHost.sameCode": "O mesmo código da nuvem",
   "PricingSelfHost.noLimit": "Sem limite de membros",
@@ -424,7 +424,7 @@ export default {
   "FeatureDeploy.nav": "Hospedagem própria",
   "FeatureDeploy.title": "Roda no seu próprio servidor",
   "FeatureDeploy.lead":
-    "O Pursekin roda em qualquer servidor Linux, alugado ou seu, com Docker Compose. Hospedar você mesmo é grátis sob a licença AGPL‑3.0, e os dados da sua família ficam no seu servidor.",
+    "O Pursekin roda em qualquer servidor Linux, alugado ou seu, com Docker Compose. Hospedar você mesmo é grátis sob a licença AGPL-3.0, e os dados da sua família ficam no seu servidor.",
   "FeatureDeploy.fact1": "Traefik na frente, com certificados automáticos",
   "FeatureDeploy.fact2": "Postgres e Valkey ao lado dos apps",
   "FeatureDeploy.fact3": "Métricas, logs e alertas com VictoriaMetrics, VictoriaLogs e Grafana",
@@ -680,7 +680,7 @@ export default {
     "Rode o Pursekin para sua família num servidor alugado ou seu, com Docker Compose. Seus registros ficam no seu servidor, e você paga só pelo servidor.",
   "FeaturePageSelfHosting.h1": "Rode um app de controle financeiro no seu próprio servidor",
   "FeaturePageSelfHosting.answer":
-    "Sim. O Pursekin roda com Docker Compose num servidor Ubuntu alugado ou seu. Sob a licença AGPL‑3.0, você paga só pelo servidor, e os registros da sua família ficam nele.",
+    "Sim. O Pursekin roda com Docker Compose num servidor Ubuntu alugado ou seu. Sob a licença AGPL-3.0, você paga só pelo servidor, e os registros da sua família ficam nele.",
   "FeaturePageSelfHosting.summary": "Os registros da sua família no seu próprio servidor.",
   "FeaturePageSelfHosting.how1":
     "Você precisa de um servidor, um domínio e uma conta de e-mail para enviar os códigos a quem cria conta. Do seu computador, um único comando copia o Pursekin para o servidor, faz o build lá e o inicia. O certificado HTTPS é emitido e renovado sozinho.",
@@ -1794,7 +1794,7 @@ export default {
   "AboutCloses.export": "O dono da família pode exportar tudo para um arquivo quando quiser.",
   "AboutCloses.import": "Você pode importar esse arquivo no Pursekin do seu próprio servidor.",
   "AboutCloses.code":
-    "O código é público sob a licença AGPL‑3.0, então você pode continuar usando o Pursekin sem mim.",
+    "O código é público sob a licença AGPL-3.0, então você pode continuar usando o Pursekin sem mim.",
   "AboutCloses.notice":
     "Se eu decidir fechar a nuvem, aviso você por e-mail pelo menos {days} dias antes.",
   "AboutNext.title": "Ainda em dúvida?",

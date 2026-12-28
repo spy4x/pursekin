@@ -19,7 +19,6 @@ import { SectionIntro } from "../../components/section-intro.tsx"
 import { householdValues, lifetimeValues } from "../../household.ts"
 import { type LifetimeOffer, priceUpdated } from "../../lifetime.ts"
 import {
-  machineText,
   PERSON_JSON_LD,
   SELF_HOST_GUIDE,
   SITE_AUTHOR,
@@ -109,12 +108,10 @@ function pricingJsonLd(
   language: Language,
   lifetime: LifetimeOffer | undefined,
 ): unknown[] {
-  const faq = faqItems(t, lifetime)
-    .map((item) => ({ ...item, answerText: machineText(item.answerText) }))
   return [
     softwareJsonLd(origin, {}, { withPaidPlans: true, lifetime }),
     PERSON_JSON_LD,
-    faqPageJsonLd(faq),
+    faqPageJsonLd(faqItems(t, lifetime)),
     siteBreadcrumbsJsonLd(origin, `/pricing`, t.t(`Pricing.crumb`), language),
   ]
 }

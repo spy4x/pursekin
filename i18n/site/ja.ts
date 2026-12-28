@@ -8,7 +8,7 @@ export default {
   "SiteFrame.skip": "本文へスキップ",
   "SiteFooter.pitch":
     "カップル、家族、個人のための、複数通貨に対応したオープンソースの家計簿アプリ。",
-  "SiteFooter.builtBy": "<author>{name}</author> が公開で開発しています。AGPL‑3.0 ライセンス。",
+  "SiteFooter.builtBy": "<author>{name}</author> が公開で開発しています。AGPL-3.0 ライセンス。",
   "SiteFooter.contact": "お問い合わせ",
   "SiteFooter.product": "プロダクト",
   "SiteFooter.openSource": "オープンソース",
@@ -243,13 +243,13 @@ export default {
   "Pricing.title": "Pursekin の料金：クラウドは月 {monthly}、セルフホストは無料",
   "Pricing.titleOnce": "Pursekin の料金：月 {monthly}、または買い切り",
   "Pricing.description":
-    "Pursekin のクラウドは1世帯あたり月 {monthly} または年 {yearly}。最大 {members} 人で使え、{days} 日間の返金保証付きです。セルフホストは AGPL‑3.0 で無料です。",
+    "Pursekin のクラウドは1世帯あたり月 {monthly} または年 {yearly}。最大 {members} 人で使え、{days} 日間の返金保証付きです。セルフホストは AGPL-3.0 で無料です。",
   "Pricing.descriptionOnce":
     "Pursekin のクラウドは最大 {members} 人で月 {monthly} または年 {yearly}。1回のお支払いで使い続けられる買い切りプランもあります。{days} 日間の返金保証付き。セルフホストは無料です。",
   "PricingHero.title": "世帯まるごと月 {monthly}",
   "PricingHero.titleOnce": "ご家庭向けの料金",
   "PricingHero.lead":
-    "年払いなら {yearly}。最大 {members} 人まで使え、パートナーを招待しても料金は変わりません。セルフホストは AGPL‑3.0 で無料です。",
+    "年払いなら {yearly}。最大 {members} 人まで使え、パートナーを招待しても料金は変わりません。セルフホストは AGPL-3.0 で無料です。",
   "PricingHero.leadOnce":
     "最大 {members} 人まで、月額 {monthly}、年額 {yearly}、または買い切り {once}。登録後に「請求」で支払い方法を選べます。",
   "PricingHousehold.subscription": "定期購入",
@@ -276,7 +276,7 @@ export default {
   "PricingHousehold.currency":
     "価格は米ドル、税込みです。決済画面で、お使いの通貨での支払いを提示される場合があります。",
   "PricingSelfHost.name": "セルフホスト",
-  "PricingSelfHost.description": "AGPL‑3.0、ご自身のサーバーで",
+  "PricingSelfHost.description": "AGPL-3.0、ご自身のサーバーで",
   "PricingSelfHost.price": "無料",
   "PricingSelfHost.sameCode": "クラウド版と同じコード",
   "PricingSelfHost.noLimit": "メンバー数の上限なし",
@@ -413,7 +413,7 @@ export default {
   "FeatureDeploy.nav": "セルフホスト",
   "FeatureDeploy.title": "あなたのサーバーで動く",
   "FeatureDeploy.lead":
-    "Pursekin は、借りたサーバーでも自前のサーバーでも、Linux なら Docker Compose で動きます。セルフホストは AGPL‑3.0 ライセンスで無料で、世帯のデータはあなたのサーバーに残ります。",
+    "Pursekin は、借りたサーバーでも自前のサーバーでも、Linux なら Docker Compose で動きます。セルフホストは AGPL-3.0 ライセンスで無料で、世帯のデータはあなたのサーバーに残ります。",
   "FeatureDeploy.fact1": "前段に証明書を自動取得するTraefik",
   "FeatureDeploy.fact2": "アプリと並んで動くPostgresとValkey",
   "FeatureDeploy.fact3": "VictoriaMetrics、VictoriaLogs、Grafana によるメトリクス、ログ、アラート",
@@ -664,7 +664,7 @@ export default {
     "Docker Compose で、借りたサーバーや自前のサーバーで世帯の Pursekin を動かせます。記録は自分のサーバーに残り、かかるのはサーバー代だけです。",
   "FeaturePageSelfHosting.h1": "家計簿アプリを自分のサーバーで動かせますか？",
   "FeaturePageSelfHosting.answer":
-    "はい。Pursekin は、借りたサーバーでも自前のサーバーでも、Ubuntu なら Docker Compose で動きます。AGPL‑3.0 ライセンスなので費用はサーバー代だけで、世帯の記録はそのサーバーに残ります。",
+    "はい。Pursekin は、借りたサーバーでも自前のサーバーでも、Ubuntu なら Docker Compose で動きます。AGPL-3.0 ライセンスなので費用はサーバー代だけで、世帯の記録はそのサーバーに残ります。",
   "FeaturePageSelfHosting.summary": "世帯の記録を、自分のサーバーに。",
   "FeaturePageSelfHosting.how1":
     "必要なのはサーバー、ドメイン名、登録コードを送るためのメールアカウントです。自分のパソコンからコマンドをひとつ実行すると、Pursekin をサーバーにコピーし、そこでビルドして起動します。HTTPS 証明書は自動で発行・更新されます。",
@@ -1737,7 +1737,7 @@ export default {
   "AboutCloses.export": "世帯のオーナーは、いつでも世帯をファイルにエクスポートできます。",
   "AboutCloses.import": "そのファイルは、自分のサーバーの Pursekin にインポートできます。",
   "AboutCloses.code":
-    "コードは AGPL‑3.0 ライセンスで公開されているので、私がいなくても Pursekin を使い続けられます。",
+    "コードは AGPL-3.0 ライセンスで公開されているので、私がいなくても Pursekin を使い続けられます。",
   "AboutCloses.notice":
     "クラウドを終了すると決めたら、少なくとも{days}日前にメールでお知らせします。",
   "AboutNext.title": "まだ迷っていますか？",

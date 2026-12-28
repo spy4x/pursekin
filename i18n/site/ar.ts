@@ -7,7 +7,7 @@ export default {
   "HeaderAction.signUp": "إنشاء حساب",
   "SiteFrame.skip": "انتقل إلى المحتوى",
   "SiteFooter.pitch": "تطبيق ميزانية مفتوح المصدر ومتعدد العملات، للأزواج والأُسر والأفراد.",
-  "SiteFooter.builtBy": "يُبنى علنًا بيد <author>{name}</author>. رخصة AGPL‑3.0.",
+  "SiteFooter.builtBy": "يُبنى علنًا بيد <author>{name}</author>. رخصة AGPL-3.0.",
   "SiteFooter.contact": "تواصل",
   "SiteFooter.product": "المنتج",
   "SiteFooter.openSource": "مفتوح المصدر",
@@ -234,13 +234,13 @@ export default {
   "Pricing.title": "أسعار Pursekin: السحابة بـ{monthly} شهريًا، والاستضافة الذاتية مجانية",
   "Pricing.titleOnce": "أسعار Pursekin: {monthly} شهريًا أو دفعة واحدة",
   "Pricing.description":
-    "سحابة Pursekin تكلّف {monthly} شهريًا أو {yearly} سنويًا لكل أسرة، حتى {members} أشخاص، مع ضمان استرداد المبلغ خلال {days} يومًا. الاستضافة الذاتية مجانية بموجب AGPL‑3.0.",
+    "سحابة Pursekin تكلّف {monthly} شهريًا أو {yearly} سنويًا لكل أسرة، حتى {members} أشخاص، مع ضمان استرداد المبلغ خلال {days} يومًا. الاستضافة الذاتية مجانية بموجب AGPL-3.0.",
   "Pricing.descriptionOnce":
     "سحابة Pursekin: {monthly} شهريًا أو {yearly} سنويًا أو دفعة واحدة لخطة مدى الحياة، حتى {members} أشخاص. استرداد المبلغ خلال {days} يومًا. الاستضافة الذاتية مجانية.",
   "PricingHero.title": "{monthly} شهريًا لأسرتك كلها",
   "PricingHero.titleOnce": "الأسعار لأسرتك",
   "PricingHero.lead":
-    "أو {yearly} سنويًا، لما يصل إلى {members} أشخاص، ودعوة شريك حياتك لا تزيد السعر أبدًا. والاستضافة الذاتية مجانية بموجب AGPL‑3.0.",
+    "أو {yearly} سنويًا، لما يصل إلى {members} أشخاص، ودعوة شريك حياتك لا تزيد السعر أبدًا. والاستضافة الذاتية مجانية بموجب AGPL-3.0.",
   "PricingHero.leadOnce":
     "{monthly} شهريًا أو {yearly} سنويًا أو {once} مرة واحدة لما يصل إلى {members} أشخاص. اختر طريقة الدفع في قسم الفوترة بعد التسجيل.",
   "PricingHousehold.subscription": "اشتراك",
@@ -274,7 +274,7 @@ export default {
   "PricingHousehold.currency":
     "الأسعار بالدولار الأمريكي وتشمل الضريبة. قد تعرض عليك صفحة الدفع أن تدفع بعملتك.",
   "PricingSelfHost.name": "استضافة ذاتية",
-  "PricingSelfHost.description": "AGPL‑3.0، على خادمك الخاص",
+  "PricingSelfHost.description": "AGPL-3.0، على خادمك الخاص",
   "PricingSelfHost.price": "مجانًا",
   "PricingSelfHost.sameCode": "الشيفرة نفسها التي تعمل بها السحابة",
   "PricingSelfHost.noLimit": "دون حد لعدد الأعضاء",
@@ -410,7 +410,7 @@ export default {
   "FeatureDeploy.nav": "الاستضافة الذاتية",
   "FeatureDeploy.title": "يعمل على خادمك الخاص",
   "FeatureDeploy.lead":
-    "يعمل Pursekin على أي خادم Linux تستأجره أو تملكه، باستخدام Docker Compose. الاستضافة الذاتية مجانية بموجب رخصة AGPL‑3.0، وتبقى بيانات أسرتك على خادمك.",
+    "يعمل Pursekin على أي خادم Linux تستأجره أو تملكه، باستخدام Docker Compose. الاستضافة الذاتية مجانية بموجب رخصة AGPL-3.0، وتبقى بيانات أسرتك على خادمك.",
   "FeatureDeploy.fact1": "Traefik في الواجهة، مع شهادات تلقائية",
   "FeatureDeploy.fact2": "Postgres وValkey بجانب التطبيقات",
   "FeatureDeploy.fact3": "المقاييس والسجلات والتنبيهات عبر VictoriaMetrics وVictoriaLogs وGrafana",
@@ -659,7 +659,7 @@ export default {
     "شغّل Pursekin لأسرتك على خادم تستأجره أو تملكه، باستخدام Docker Compose. تبقى سجلاتك على خادمك، ولا تدفع إلا ثمن الخادم.",
   "FeaturePageSelfHosting.h1": "هل يمكنني تشغيل تطبيق ميزانية على خادمي الخاص؟",
   "FeaturePageSelfHosting.answer":
-    "نعم. يعمل Pursekin باستخدام Docker Compose على خادم Ubuntu تستأجره أو تملكه. وبموجب رخصة AGPL‑3.0 لا تدفع إلا ثمن الخادم، وتبقى سجلات أسرتك عليه.",
+    "نعم. يعمل Pursekin باستخدام Docker Compose على خادم Ubuntu تستأجره أو تملكه. وبموجب رخصة AGPL-3.0 لا تدفع إلا ثمن الخادم، وتبقى سجلات أسرتك عليه.",
   "FeaturePageSelfHosting.summary": "سجلات أسرتك على خادمك الخاص.",
   "FeaturePageSelfHosting.how1":
     "تحتاج إلى خادم واسم نطاق وحساب بريد لإرسال رموز إنشاء الحساب. ومن حاسوبك، ينسخ أمر واحد Pursekin إلى الخادم ويبنيه هناك ويشغّله. وتُصدَر شهادة HTTPS الخاصة به وتُجدَّد تلقائيًا.",
@@ -1595,7 +1595,7 @@ export default {
   "AudienceFamilies.name": "العائلات",
   "AudienceFamilies.title": "ميزانية الأسرة بعملات متعددة على خادمك الخاص",
   "AudienceFamilies.description":
-    "تريد ميزانية عائلتك على خادم تتحكم فيه؟ يعمل Pursekin عبر Docker Compose بموجب AGPL‑3.0، بكل الميزات ودون حد لعدد الأعضاء.",
+    "تريد ميزانية عائلتك على خادم تتحكم فيه؟ يعمل Pursekin عبر Docker Compose بموجب AGPL-3.0، بكل الميزات ودون حد لعدد الأعضاء.",
   "AudienceFamilies.h1": "تطبيق ميزانية تتشاركه عائلتك كلها على خادمك الخاص",
   "AudienceFamilies.answer":
     "تريد عائلتك ميزانية واحدة على خادم تتحكم فيه. يعمل Pursekin عبر Docker Compose بكل الميزات ودون حد لعدد الأعضاء، ويسجّل كل شخص الدخول بحساب المستخدم الخاص به وبدوره.",
@@ -1704,7 +1704,7 @@ export default {
   "AboutCloses.export": "يمكن لمالك الأسرة تصدير بياناتها إلى ملف في أي وقت.",
   "AboutCloses.import": "يمكنك استيراد ذلك الملف إلى Pursekin على خادمك الخاص.",
   "AboutCloses.code":
-    "الشيفرة متاحة للجميع بموجب رخصة AGPL‑3.0، فيمكنك الاستمرار في استخدام Pursekin من دوني.",
+    "الشيفرة متاحة للجميع بموجب رخصة AGPL-3.0، فيمكنك الاستمرار في استخدام Pursekin من دوني.",
   "AboutCloses.notice":
     "إذا قررت إغلاق السحابة، فسأراسلك بالبريد الإلكتروني قبل ذلك بما لا يقل عن {days} يومًا.",
   "AboutNext.title": "ما زلت تفكر؟",

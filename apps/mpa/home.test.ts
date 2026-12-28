@@ -129,7 +129,7 @@ describe(`the home page`, () => {
     expect(textOf(heroOf(html))).toContain(
       `${dollars(plan.amount)} a month or ${dollars(plan.yearlyAmount!)} a year for a household ` +
         `of up to ${plan.entitlements.limits.maxMembers}, tax included. ` +
-        `${plan.refundDays}\u2011day money-back guarantee.`,
+        `${plan.refundDays}-day money-back guarantee.`,
     )
     expect(mainOf(html)).toContain(`data-e2e="pricing-signup"`)
     expect(html.match(/<meta name="description" content="([^"]*)"/)![1])

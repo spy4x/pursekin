@@ -32,7 +32,7 @@ import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
 import { pageMiddleware } from "./middleware.ts"
 import { handler as optionalLanguageGuard } from "./routes/[[lang]]/_middleware.ts"
 import { handler as languageGuard } from "./routes/[lang]/_middleware.ts"
-import { machineText, ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
+import { ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
 import { NotYetList } from "./components/features-section.tsx"
 import { SiteLanguage } from "./use-site.tsx"
 import { SITE_PAGES, type SitePage } from "./pages.ts"
@@ -229,7 +229,7 @@ describe("the public website", () => {
     expect(html).toContain(`<title>${home.title}</title>`)
     expect(html).toContain(`<link rel="canonical" href="${site}/"`)
     expect(metaContent(html, "og:url")).toBe(`${site}/`)
-    expect(metaContent(html, "description")).toBe(machineText(home.description))
+    expect(metaContent(html, "description")).toBe(home.description)
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 
@@ -1417,7 +1417,7 @@ describe("the public website", () => {
     for (const { path, title, description } of SITE_PAGES) {
       const { html } = await page(path)
 
-      expect(metaContent(html, "description"), path).toBe(machineText(description))
+      expect(metaContent(html, "description"), path).toBe(description)
       const shown = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'")
       expect(shown.startsWith(title), `${path}: ${shown}`).toBe(true)
     }
@@ -1432,26 +1432,9 @@ describe("the public website", () => {
       /^# Pursekin\n\n> Pursekin is an open-source, multi-currency budget app for couples, families and individuals\./,
     )
     for (const { path, title, description } of SITE_PAGES) {
-      expect(text, path).toContain(`- [${title}](${site}${path}): ${machineText(description)}\n`)
+      expect(text, path).toContain(`- [${title}](${site}${path}): ${description}\n`)
     }
     expect(text).toContain(`(${REPOSITORY_URL})`)
-  })
-
-  it("keeps AGPL-3.0 on one line on the home, pricing and feature pages in every language, and gives machines its plain hyphen", async () => {
-    const pages = ["/", "/pricing", "/features", "/features/self-hosting"]
-    for (const language of SITE_LANGUAGES) {
-      for (const address of pages) {
-        const path = localePath(language, address)
-        const { html } = await page(path)
-        const [head, body] = html.split("<body")
-
-        expect(element(body, "main"), path).toContain("AGPL\u20113.0")
-        expect(body, path).not.toContain("AGPL-3.0")
-        expect(head, path).not.toContain("\u2011")
-      }
-    }
-    const llms = await (await handler(new Request(`${site}/llms.txt`), info)).text()
-    expect(llms).not.toContain("\u2011")
   })
 
   it("names the source code's licence in llms.txt as AGPL-3.0, Pursekin's own", async () => {

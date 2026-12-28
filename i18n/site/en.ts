@@ -8,7 +8,7 @@ export default {
   "SiteFrame.skip": "Skip to content",
   "SiteFooter.pitch":
     "An open-source, multi-currency budget app for couples, families and individuals.",
-  "SiteFooter.builtBy": "Built in public by <author>{name}</author>. AGPL‑3.0 licence.",
+  "SiteFooter.builtBy": "Built in public by <author>{name}</author>. AGPL-3.0 licence.",
   "SiteFooter.contact": "Contact",
   "SiteFooter.product": "Product",
   "SiteFooter.openSource": "Open source",
@@ -120,9 +120,9 @@ export default {
   "HomeHero.lead":
     "{definition} Each account keeps its own currency, and everyone you invite sees the same numbers live.",
   "HomeHero.price":
-    "{monthly} a month or {yearly} a year for a household of up to {members}, tax included. {days}‑day money-back guarantee.",
+    "{monthly} a month or {yearly} a year for a household of up to {members}, tax included. {days}-day money-back guarantee.",
   "HomeHero.priceOnce":
-    "{monthly} a month, {yearly} a year or {once} once for a household of up to {members}, tax included. {days}‑day money-back guarantee.",
+    "{monthly} a month, {yearly} a year or {once} once for a household of up to {members}, tax included. {days}-day money-back guarantee.",
   "HomeHero.selfHost": "Or self-host it for free",
   "HomeHero.alt":
     "Pursekin's accounts screen: one total in euros above sample accounts in Thai baht, British pounds, euros and US dollars.",
@@ -233,13 +233,13 @@ export default {
   "Pricing.title": "Pursekin pricing: cloud {monthly} a month, self-hosting free",
   "Pricing.titleOnce": "Pursekin pricing: {monthly} a month or a one-time purchase",
   "Pricing.description":
-    "The Pursekin cloud costs {monthly} a month or {yearly} a year per household, up to {members} members, with a {days}-day money-back guarantee. Self-hosting is free under AGPL‑3.0.",
+    "The Pursekin cloud costs {monthly} a month or {yearly} a year per household, up to {members} members, with a {days}-day money-back guarantee. Self-hosting is free under AGPL-3.0.",
   "Pricing.descriptionOnce":
     "The Pursekin cloud costs {monthly} a month or {yearly} a year for up to {members} people, or one payment for the lifetime plan. {days}-day refund. Self-hosting is free.",
   "PricingHero.title": "{monthly} a month for your whole household",
   "PricingHero.titleOnce": "Pricing for your household",
   "PricingHero.lead":
-    "Or {yearly} a year, for up to {members} people, and inviting your partner never costs more. Self-hosting is free under AGPL‑3.0.",
+    "Or {yearly} a year, for up to {members} people, and inviting your partner never costs more. Self-hosting is free under AGPL-3.0.",
   "PricingHero.leadOnce":
     "{monthly} a month, {yearly} a year or {once} once for up to {members} people. Choose how to pay in Billing after sign-up.",
   "PricingHousehold.subscription": "Subscription",
@@ -269,7 +269,7 @@ export default {
   "PricingHousehold.currency":
     "Prices in US dollars, tax included. Checkout may offer to charge you in your own currency.",
   "PricingSelfHost.name": "Self-host",
-  "PricingSelfHost.description": "AGPL‑3.0, on your own server",
+  "PricingSelfHost.description": "AGPL-3.0, on your own server",
   "PricingSelfHost.price": "Free",
   "PricingSelfHost.sameCode": "The same code as the cloud",
   "PricingSelfHost.noLimit": "No limit on members",
@@ -419,7 +419,7 @@ export default {
   "FeatureDeploy.nav": "Self-hosting",
   "FeatureDeploy.title": "Runs on your own server",
   "FeatureDeploy.lead":
-    "Pursekin runs on any Linux server you rent or own, with Docker Compose. Self-hosting is free under the AGPL‑3.0 licence, and your household's data stays on your server.",
+    "Pursekin runs on any Linux server you rent or own, with Docker Compose. Self-hosting is free under the AGPL-3.0 licence, and your household's data stays on your server.",
   "FeatureDeploy.fact1": "Traefik in front, with automatic certificates",
   "FeatureDeploy.fact2": "Postgres and Valkey beside the apps",
   "FeatureDeploy.fact3": "Metrics, logs and alerts with VictoriaMetrics, VictoriaLogs and Grafana",
@@ -674,7 +674,7 @@ export default {
     "Run Pursekin for your household on a server you rent or own, with Docker Compose. Your records stay on your server, and you pay only for the server.",
   "FeaturePageSelfHosting.h1": "Run a budget app on your own server",
   "FeaturePageSelfHosting.answer":
-    "Yes. Pursekin runs with Docker Compose on an Ubuntu server you rent or own. Under the AGPL‑3.0 licence you pay only for the server, and your household's records stay on it.",
+    "Yes. Pursekin runs with Docker Compose on an Ubuntu server you rent or own. Under the AGPL-3.0 licence you pay only for the server, and your household's records stay on it.",
   "FeaturePageSelfHosting.summary": "Your household's records on your own server.",
   "FeaturePageSelfHosting.how1":
     "You need a server, a domain name and a mail account for sending sign-up codes. From your own computer, one command copies Pursekin to the server, builds it there and starts it. Its HTTPS certificate is issued and renewed on its own.",
@@ -1739,7 +1739,7 @@ export default {
   "AboutCloses.export": "The household's owner can export it to a file at any time.",
   "AboutCloses.import": "You can import that file into Pursekin on your own server.",
   "AboutCloses.code":
-    "The code is public under the AGPL‑3.0 licence, so you can keep using Pursekin without me.",
+    "The code is public under the AGPL-3.0 licence, so you can keep using Pursekin without me.",
   "AboutCloses.notice":
     "If I decide to close the cloud, I will email you at least {days} days before.",
   "AboutNext.title": "Still deciding?",

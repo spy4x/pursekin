@@ -8,7 +8,7 @@ export default {
   "SiteFrame.skip": "Перейти к содержимому",
   "SiteFooter.pitch":
     "Приложение с открытым кодом для бюджета в разных валютах: для пар, семей и тех, кто ведёт его сам.",
-  "SiteFooter.builtBy": "Создаётся открыто, автор <author>{name}</author>. Лицензия AGPL‑3.0.",
+  "SiteFooter.builtBy": "Создаётся открыто, автор <author>{name}</author>. Лицензия AGPL-3.0.",
   "SiteFooter.contact": "Связаться",
   "SiteFooter.product": "Продукт",
   "SiteFooter.openSource": "Открытый код",
@@ -240,13 +240,13 @@ export default {
   "Pricing.title": "Цены Pursekin: облако за {monthly} в месяц, свой сервер бесплатно",
   "Pricing.titleOnce": "Цены Pursekin: {monthly} в месяц или разовая покупка",
   "Pricing.description":
-    "Облако Pursekin стоит {monthly} в месяц или {yearly} в год за семью до {members} человек, а в течение {days} дней можно вернуть деньги. На своём сервере — бесплатно по AGPL‑3.0.",
+    "Облако Pursekin стоит {monthly} в месяц или {yearly} в год за семью до {members} человек, а в течение {days} дней можно вернуть деньги. На своём сервере — бесплатно по AGPL-3.0.",
   "Pricing.descriptionOnce":
     "Облако Pursekin: {monthly} в месяц, {yearly} в год или один платёж за тариф навсегда, до {members} человек. Возврат в течение {days} дней. Свой сервер — бесплатно.",
   "PricingHero.title": "{monthly} в месяц за всю семью",
   "PricingHero.titleOnce": "Цены для всей семьи",
   "PricingHero.lead":
-    "Или {yearly} в год. До {members} человек в семье, и приглашение партнёра цену не меняет. На своём сервере Pursekin бесплатен по AGPL‑3.0.",
+    "Или {yearly} в год. До {members} человек в семье, и приглашение партнёра цену не меняет. На своём сервере Pursekin бесплатен по AGPL-3.0.",
   "PricingHero.leadOnce":
     "{monthly} в месяц, {yearly} в год или {once} один раз за семью до {members} человек. После регистрации выберите способ оплаты в разделе «Оплата».",
   "PricingHousehold.subscription": "Подписка",
@@ -278,7 +278,7 @@ export default {
   "PricingHousehold.currency":
     "Цены в долларах США, налоги включены. При оплате вам могут предложить списать сумму в вашей валюте.",
   "PricingSelfHost.name": "Свой сервер",
-  "PricingSelfHost.description": "AGPL‑3.0, на вашем сервере",
+  "PricingSelfHost.description": "AGPL-3.0, на вашем сервере",
   "PricingSelfHost.price": "Бесплатно",
   "PricingSelfHost.sameCode": "Тот же код, что и в облаке",
   "PricingSelfHost.noLimit": "Сколько угодно участников",
@@ -418,7 +418,7 @@ export default {
   "FeatureDeploy.nav": "Свой сервер",
   "FeatureDeploy.title": "Работает на вашем сервере",
   "FeatureDeploy.lead":
-    "Pursekin работает на любом Linux-сервере, арендованном или своём, через Docker Compose. На своём сервере он бесплатен по лицензии AGPL‑3.0, и данные семьи остаются у вас.",
+    "Pursekin работает на любом Linux-сервере, арендованном или своём, через Docker Compose. На своём сервере он бесплатен по лицензии AGPL-3.0, и данные семьи остаются у вас.",
   "FeatureDeploy.fact1": "Traefik на входе, с автоматическими сертификатами",
   "FeatureDeploy.fact2": "Postgres и Valkey рядом с приложениями",
   "FeatureDeploy.fact3": "Метрики, логи и оповещения на VictoriaMetrics, VictoriaLogs и Grafana",
@@ -672,7 +672,7 @@ export default {
     "Запустите Pursekin для семьи на арендованном или своём сервере через Docker Compose. Данные остаются у вас, а платите вы только за сервер.",
   "FeaturePageSelfHosting.h1": "Приложение для учёта бюджета на своём сервере",
   "FeaturePageSelfHosting.answer":
-    "Да. Pursekin запускается через Docker Compose на сервере с Ubuntu, арендованном или своём. По лицензии AGPL‑3.0 вы платите только за сервер, а данные семьи остаются на нём.",
+    "Да. Pursekin запускается через Docker Compose на сервере с Ubuntu, арендованном или своём. По лицензии AGPL-3.0 вы платите только за сервер, а данные семьи остаются на нём.",
   "FeaturePageSelfHosting.summary": "Данные семьи — на вашем собственном сервере.",
   "FeaturePageSelfHosting.how1":
     "Нужны сервер, доменное имя и почтовый аккаунт, чтобы отправлять коды при регистрации. Одна команда с вашего компьютера копирует Pursekin на сервер, собирает его там и запускает. HTTPS-сертификат выпускается и продлевается сам.",
@@ -1646,7 +1646,7 @@ export default {
   "AudienceFamilies.name": "Семьи",
   "AudienceFamilies.title": "Семейный бюджет: приложение на своём сервере",
   "AudienceFamilies.description":
-    "Хотите вести семейный бюджет на сервере, которым управляете сами? Pursekin работает через Docker Compose по AGPL‑3.0: все функции, без лимита участников.",
+    "Хотите вести семейный бюджет на сервере, которым управляете сами? Pursekin работает через Docker Compose по AGPL-3.0: все функции, без лимита участников.",
   "AudienceFamilies.h1": "Семейный бюджет: одно приложение на всех, на вашем сервере",
   "AudienceFamilies.answer":
     "Вашей семье нужен один бюджет на сервере, которым вы управляете сами. Pursekin запускается через Docker Compose со всеми функциями и без ограничения на число участников, а каждый входит под своим логином и со своей ролью.",
@@ -1764,7 +1764,7 @@ export default {
   "AboutCloses.export": "Владелец семьи может когда угодно выгрузить её данные в файл.",
   "AboutCloses.import": "Этот файл можно загрузить в Pursekin на своём сервере.",
   "AboutCloses.code":
-    "Код открыт под лицензией AGPL‑3.0, так что пользоваться Pursekin можно и без меня.",
+    "Код открыт под лицензией AGPL-3.0, так что пользоваться Pursekin можно и без меня.",
   "AboutCloses.notice":
     "Если я решу закрыть облако, то напишу вам на почту не позже чем за {days} дней до этого.",
   "AboutNext.title": "Ещё думаете?",

@@ -1,4 +1,4 @@
-AboutCloses.code	c3ce1961b110a383
+AboutCloses.code	cf8cb71b70232ba4
 AboutCloses.export	b0ceb68d32e05856
 AboutCloses.import	2910414ecd36ae21
 AboutCloses.intro	2061179a9528a951
@@ -617,7 +617,7 @@ FeatureDeploy.fact1	1a3ee353341b52f9
 FeatureDeploy.fact2	b0900c3f64658340
 FeatureDeploy.fact3	dee0bdb5d21d19c0
 FeatureDeploy.fact4	660f74042c055ac8
-FeatureDeploy.lead	582025567abf67ef
+FeatureDeploy.lead	f6abae372923184b
 FeatureDeploy.nav	b817cbd4d6dfb5d7
 FeatureDeploy.title	bc8830379dcc02e4
 FeatureExport.code	af6b3bd89e7e65e5
@@ -834,7 +834,7 @@ FeaturePageNoBankLogin.title	c81872d64c7cd0fa
 FeaturePageNoBankLogin.typingAnswer	409acc480b26c06f
 FeaturePageNoBankLogin.typingQuestion	4a71fab825223198
 FeaturePageSelfHosting.alt	ed045d59494d60f6
-FeaturePageSelfHosting.answer	880f25e8bccf7e89
+FeaturePageSelfHosting.answer	4c6d00e1b46bd458
 FeaturePageSelfHosting.backupAnswer	69aff69b6e008963
 FeaturePageSelfHosting.backupQuestion	541b515f63654d9a
 FeaturePageSelfHosting.caption	026ad31ac18c233d
@@ -1011,8 +1011,8 @@ HomeHero.caption	41e3aad5608ea076
 HomeHero.definition	80e9ae5de5dbeeee
 HomeHero.github	cfb4809746f64d28
 HomeHero.lead	cc8617332bebafab
-HomeHero.price	f7143b0702196a3f
-HomeHero.priceOnce	0dd71c4e85d99994
+HomeHero.price	2b5019dad1315fb9
+HomeHero.priceOnce	d9e7616778b6a8dd
 HomeHero.selfHost	fd586d7c790e2e9a
 HomeHero.status	2071602f223b34e9
 HomeHero.statusSelfHosted	64a5c0f7874e8a35
@@ -1141,7 +1141,7 @@ PostFigure.OfflineSyncDemo.write	ab0f84062e482605
 PostFigure.noScript	751908b16f740771
 PostFigure.rssLink	bb666393ffca6a4f
 Pricing.crumb	dfe95783edfef791
-Pricing.description	c66f5f9677aeadae
+Pricing.description	17312f284ed8e7b9
 Pricing.descriptionOnce	691e551d4aa56d80
 Pricing.title	d55fc175dab85bec
 Pricing.titleOnce	00582815aa5d2ae5
@@ -1169,7 +1169,7 @@ PricingFaq.title	8e60889316ca7835
 PricingFaq.trialAnswer	f1482e701e96e6dd
 PricingFaq.trialQuestion	76487af404477a76
 PricingHero.eyebrow	dfe95783edfef791
-PricingHero.lead	a93bccef25cdfd93
+PricingHero.lead	757519353ba8d2c2
 PricingHero.leadOnce	46fbc028cdbf6f2f
 PricingHero.title	ca3d5b6c1ab9e281
 PricingHero.titleOnce	13c58c9f4dd15587
@@ -1203,7 +1203,7 @@ PricingPromise.refundText	2015f21f617cb8da
 PricingPromise.refundTextOnce	f3a6d7d154354a7f
 PricingPromise.refundTitle	f9fc25111e190253
 PricingSelfHost.data	3931767110fa7946
-PricingSelfHost.description	ee1761d69239f5a6
+PricingSelfHost.description	4bf0fb27fcf01f22
 PricingSelfHost.github	3efb204f6e5c93cd
 PricingSelfHost.name	37a5d04181b5d8c4
 PricingSelfHost.noLimit	1d404a2594b6093c
@@ -1275,7 +1275,7 @@ SecurityWho.operatorTitle	8ebe4846658417b1
 SecurityWho.title	ec08ef892c93c829
 SiteFooter.about	7da4e009823a77c6
 SiteFooter.alternatives	41055f72edad1559
-SiteFooter.builtBy	4fa863a9f0d37a6c
+SiteFooter.builtBy	cbb9f65659d81c82
 SiteFooter.changelog	ead07c84baac57a9
 SiteFooter.company	de4743c879734dc3
 SiteFooter.contact	2b5c3d26721ae9c3

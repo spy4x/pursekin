@@ -1,6 +1,5 @@
 import { llmsTxt } from "@spy4x/platform/universal/seo"
 import { REPOSITORY_URL, SITE_NAME } from "../brand.ts"
-import { machineText } from "../site.tsx"
 import { blogPages } from "../blog.ts"
 import { CATALOG_HEAD, catalogPages } from "../catalog.ts"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
@@ -78,7 +77,7 @@ export const handler = define.handlers({
         },
       ],
     })
-    return new Response(machineText(body), {
+    return new Response(body, {
       headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-cache" },
     })
   },
