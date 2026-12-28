@@ -375,6 +375,7 @@ const editor: RecurringEditorScreenProps = {
   loading: false,
   notFound: false,
   rule: null,
+  progress: null,
   value,
   errors: NO_RECURRING_ERRORS,
   accounts: [euros],
@@ -385,6 +386,46 @@ const editor: RecurringEditorScreenProps = {
 }
 
 describe("RecurringEditorScreen", () => {
+  it("starts a new rule's preview at the selected date even in the past", async () => {
+    await mount(<RecurringEditorScreen {...editor} value={{ ...value, startDate: "2026-11-15" }} />)
+    expect(text("[data-e2e=recurring-preview]")).toBe(
+      "Next: November 15, 2026, December 15, 2026, January 15, 2027",
+    )
+  })
+
+  it("includes household today when a saved rule is behind", async () => {
+    const saved = {
+      ...editor,
+      rule: rows([rent]).rules[0],
+      progress: { today: TODAY, madeThrough: "2026-08-16", skippedDates: [] },
+      value: { ...value, startDate: "2026-01-16", monthDay: 16 },
+    }
+    await mount(<RecurringEditorScreen {...saved} />)
+    expect(text("[data-e2e=recurring-preview]")).toBe(
+      "Next: November 16, 2026, December 16, 2026, January 16, 2027",
+    )
+  })
+
+  it("previews edits after processed and skipped dates until the draft ends", async () => {
+    const saved = {
+      ...editor,
+      rule: rows([rent]).rules[0],
+      progress: { today: TODAY, madeThrough: "2026-12-15", skippedDates: ["2027-01-15"] },
+    }
+    await mount(<RecurringEditorScreen {...saved} />)
+    expect(text("[data-e2e=recurring-preview]")).toBe(
+      "Next: February 15, 2027, March 15, 2027, April 15, 2027",
+    )
+    const edited = { ...value, monthDay: 14, end: RepeatEnd.ON_DATE, endDate: "2027-01-14" }
+    await rerender(<RecurringEditorScreen {...saved} value={edited} />)
+    expect(text("[data-e2e=recurring-preview]")).toBe("Next: January 14, 2027")
+    await rerender(
+      <RecurringEditorScreen {...saved} value={{ ...edited, endDate: "2027-01-13" }} />,
+    )
+    expect(has("[data-e2e=recurring-preview]")).toBe(false)
+    expect(text("[data-e2e=recurring-sentence] p")).toContain("Monthly on day 14")
+  })
+
   it("offers days 1 to 28 and the last day of the month, never 29 to 31", async () => {
     expect(MONTH_DAYS).toHaveLength(29)
     await mount(<RecurringEditorScreen {...editor} />)

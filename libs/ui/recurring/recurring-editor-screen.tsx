@@ -37,6 +37,7 @@ import {
   previewDates,
   type RecurringEditorErrors,
   type RecurringEditorValue,
+  type RecurringProgress,
   type RecurringRuleRow,
   RepeatEnd,
   repeatSentence,
@@ -57,6 +58,7 @@ export interface RecurringEditorScreenProps {
   notFound: boolean
   /** The rule being edited, as the list draws it, or `null` on the create page. */
   rule: RecurringRuleRow | null
+  progress: RecurringProgress | null
   value: RecurringEditorValue
   onChange?: (next: Partial<RecurringEditorValue>) => void
   errors: RecurringEditorErrors
@@ -158,7 +160,7 @@ function Editor(props: Shown): JSX.Element {
   const groups = categoryGroups(value.kind, props.categories, value.categoryId)
   const weekdays = useMemo(() => weekdayChoices(locale), [locale])
   const sentence = repeatSentence(value, props.words)
-  const preview = previewDates(value, PREVIEW_DATES)
+  const preview = previewDates(value, PREVIEW_DATES, props.progress)
   const showFooter = rule === null || props.dirty
   // A refused save moves focus to the first field it newly names, top to bottom, as the
   // transaction editor does. A field whose error stays leaves the focus where it is.

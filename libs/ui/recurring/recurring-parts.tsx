@@ -162,8 +162,16 @@ export function ruleSentence(
   return describeRrule(series, words)
 }
 
-/** The next `max` dates the fields would make an entry on, from the start date. */
-export function previewDates(value: RecurringEditorValue, max: number): string[] {
+export interface RecurringProgress extends Pick<RecurringRule, `madeThrough` | `skippedDates`> {
+  today: string
+}
+
+/** Preview a saved rule's remaining dates, or a new rule from its selected start. */
+export function previewDates(
+  value: RecurringEditorValue,
+  max: number,
+  progress: RecurringProgress | null = null,
+): string[] {
   if (!repeatIsComplete(value) || !value.startDate) return []
   const rrule = formatRrule(repeatOf(value))
   if (!rrule.success) return []
@@ -173,10 +181,10 @@ export function previewDates(value: RecurringEditorValue, max: number): string[]
       startDate: value.startDate,
       endDate: value.end === RepeatEnd.ON_DATE && value.endDate ? value.endDate : null,
       count: value.end === RepeatEnd.AFTER_COUNT ? value.count : null,
-      skippedDates: [],
-      madeThrough: null,
+      skippedDates: progress?.skippedDates ?? [],
+      madeThrough: progress?.madeThrough ?? null,
     },
-    value.startDate,
+    progress?.today ?? value.startDate,
     max,
   )
 }
