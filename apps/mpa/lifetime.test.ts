@@ -27,14 +27,24 @@ const AFTER = `2027-01-11T00:00:00Z`
 
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
-/** The website, charging through a billing provider unless `billing` is off, selling `products`. */
-function website({ billing = true, products = PRODUCTS } = {}) {
+/**
+ * The website, charging through a billing provider unless `billing` is off, selling `products`,
+ * with the demo at `demoOrigin` when it has a host of its own.
+ */
+function website(
+  { billing = true, products = PRODUCTS, demoOrigin }: {
+    billing?: boolean
+    products?: typeof PRODUCTS
+    demoOrigin?: string
+  } = {},
+) {
   const config = {
     apiUrl: `http://api:8000`,
     webAppOrigin: SITE,
     apiOrigin: `https://app.example.com`,
     billing,
     products,
+    demoOrigin,
   }
   const ticketApi = () => Promise.resolve(Response.json({ ticket: `page-ticket` }))
   const app = new App<State>()
@@ -315,6 +325,27 @@ describe(`the lifetime plan on the website`, () => {
     expect(terms).toContain(`One household of up to ${HOUSEHOLD.entitlements.limits.maxMembers} `)
     expect(terms).toContain(`If you ask within ${HOUSEHOLD.refundDays} days of paying once`)
     expect(terms).toContain(`I email you at least 90 days before`)
+  })
+})
+
+describe(`the pricing page's demo button`, () => {
+  it(`follows the plan cards, leads to the demo's host and is described by its note`, async () => {
+    for (const products of [PRODUCTS, []]) {
+      const html = await body(
+        website({ products, demoOrigin: `https://demo.example.com` }),
+        `/pricing`,
+      )
+      const demo = html.match(/<a\b[^>]*data-e2e="pricing-demo"[^>]*>/)?.[0] ?? ``
+      const note = demo.match(/aria-describedby="([^"]+)"/)?.[1]
+
+      expect(demo).toContain(`href="https://demo.example.com/try"`)
+      expect(demo).toContain(`data-umami-event="try-demo"`)
+      expect(demo).toContain(`data-umami-event-from="pricing"`)
+      expect(demo).not.toContain(`bg-primary-fill`)
+      expect(html).toMatch(new RegExp(`<p id="${note}"[^>]*>Sample data, no account needed.</p>`))
+      expect(html.indexOf(demo)).toBeGreaterThan(html.lastIndexOf(`data-umami-event="sign-up"`))
+      expect(html.indexOf(demo)).toBeLessThan(html.indexOf(`id="faq"`))
+    }
   })
 })
 

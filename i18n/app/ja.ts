@@ -2934,7 +2934,8 @@ export default {
   "AccountEditor.save": "口座を保存",
   "AccountEditor.saving": "保存中…",
   "AccountEditor.startingBalance": "開始残高",
-  "AccountEditor.startingBalanceHint": "記録を始めた時点で口座にあった金額です。",
+  "AccountEditor.startingBalanceHint":
+    "記録を始めた時点で口座にあった金額です。明細をインポートする場合は、最初の取引より前の残高を入力してください。",
   "AccountEditor.title": "口座",
   "AccountKinds.asset": "資産",
   "AccountKinds.bank": "銀行",

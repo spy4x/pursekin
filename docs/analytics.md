@@ -59,7 +59,7 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 
 | Event                     | Properties                    | When                                                                                 |
 | ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
-| `try-demo`                | `from`                        | A link to the public demo (home hero and closing band, feature, audience and comparison pages, `/about`, `/security`) |
+| `try-demo`                | `from`                        | A link to the public demo (home hero and closing band, feature, audience and comparison pages, `/pricing`, `/about`, `/security`) |
 | `self-host`               | `from`                        | A click through to the self-hosting guide |
 | `blog-write-comment`      |                               | A click on the link to write a comment, before any comment is posted |
 | `contact`                 | `kind`                        | A link people write through on `/about`, `/security` or `/contact`. `kind` is `email`, `privacy`, `bug` or `security`; the message is never read |

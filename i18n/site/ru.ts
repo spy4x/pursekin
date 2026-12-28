@@ -626,6 +626,7 @@ export default {
   "FeaturePage.readMore": "Подробнее: {name}",
   "FeaturePage.all": "Все возможности",
   "FeaturePage.demo": "Попробовать в демо — аккаунт не нужен",
+  "FeaturePage.demoLook": "Посмотреть демо — аккаунт не нужен",
   "FeaturePageMultiCurrency.name": "Несколько валют",
   "FeaturePageMultiCurrency.title": "Учёт финансов в разных валютах с общим итогом",
   "FeaturePageMultiCurrency.description":
@@ -1731,6 +1732,7 @@ export default {
   "AudienceFamilies.alt":
     "Экран участников Pursekin: взрослые из демо-данных, у каждого своя роль.",
   "AudienceFamilies.caption": "Демо-данные. У каждого свой логин и роль.",
+  "AudienceFamilies.cloudLimit": "В облаке Pursekin в семье может быть до {members} участников.",
   "AudienceSmallBusiness.name": "Малый бизнес",
   "AudienceSmallBusiness.title": "Учёт расходов малого бизнеса в разных валютах",
   "AudienceSmallBusiness.description":

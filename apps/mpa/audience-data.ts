@@ -112,6 +112,11 @@ export interface AudiencePage {
    * also links `/pricing` as "Or pay once" and is dated by that price.
    */
   once?: { note: string; answers: Readonly<Record<string, string>> }
+  /**
+   * The cloud's member limit, for a page about running Pursekin yourself: the page then closes with
+   * the self-hosting guide first, and account creation last with this line under it.
+   */
+  cloudLimit?: string
 }
 
 /** The day the pages' words last changed. */
@@ -279,7 +284,8 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceFamilies.caption`,
     },
     features: [`self-hosting`, `households`],
-    updated: `2026-12-28`,
+    updated: `2026-12-29`,
+    cloudLimit: `AudienceFamilies.cloudLimit`,
   },
   {
     slug: `small-business`,
@@ -415,6 +421,7 @@ export function audiencePageIn(
     h1: t.t(keys.h1),
     answer: t.t(keys.answer),
     disclaimer: keys.disclaimer && t.t(keys.disclaimer),
+    cloudLimit: keys.cloudLimit && t.t(keys.cloudLimit, values),
     how: keys.how.map((key) => t.t(key)),
     block: blockIn(t, block, lifetime, billing),
     limits: keys.limits.map((key) => t.t(key)),

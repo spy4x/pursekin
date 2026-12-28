@@ -565,6 +565,7 @@ export default {
   "FeaturePage.readMore": "进一步了解{name}",
   "FeaturePage.all": "所有功能",
   "FeaturePage.demo": "在演示版中试用，无需账号",
+  "FeaturePage.demoLook": "看看演示版，无需账号",
   "FeaturePageMultiCurrency.name": "多币种",
   "FeaturePageMultiCurrency.title": "多币种记账：所有货币汇总成一个总额",
   "FeaturePageMultiCurrency.description":
@@ -1585,6 +1586,7 @@ export default {
     "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
   "AudienceFamilies.alt": "Pursekin 的成员页面：示例中的成年人各有自己的角色。",
   "AudienceFamilies.caption": "示例数据。每个人都有自己的账号和角色。",
+  "AudienceFamilies.cloudLimit": "Pursekin 云端每个家庭最多 {members} 名成员。",
   "AudienceSmallBusiness.name": "小微企业",
   "AudienceSmallBusiness.title": "自由职业者和小微企业的多币种支出记录",
   "AudienceSmallBusiness.description":

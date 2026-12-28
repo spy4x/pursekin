@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
-import { PLANS } from "@domain/billing"
+import { PLANS, PRO_PLAN_ID } from "@domain/billing"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import { handler as audience } from "./routes/[[lang]]/for/[slug].tsx"
@@ -11,7 +11,7 @@ import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { AUDIENCE_PAGES as KEYED, audiencePageIn, ECB_CURRENCIES } from "./audience-data.ts"
 import { FEATURE_PAGES } from "./features-data.tsx"
 import { SITE_PAGES } from "./pages.ts"
-import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
+import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
@@ -29,27 +29,31 @@ const info = {
 
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
-const handler = new App<State>()
-  .use(
-    pageMiddleware(
-      {
-        apiUrl: "http://api:8000",
-        webAppOrigin: site,
-        apiOrigin: "https://app.example.com",
-        billing: true,
-      },
-      () => Promise.reject(new Error("the page called the API")),
-      () => true,
-    ),
-  )
-  .appWrapper(view(AppWrapper))
-  .layout("*", view(Layout))
-  .get("/sitemap.xml", sitemap.GET!)
-  .get("{/:lang}?/for/:slug", audience.GET!)
-  .get("{/:lang}?/features/:slug", feature.GET!)
-  .handler()
+/** The website, charging through a billing provider unless `billing` is off. */
+const website = (billing: boolean) =>
+  new App<State>()
+    .use(
+      pageMiddleware(
+        {
+          apiUrl: "http://api:8000",
+          webAppOrigin: site,
+          apiOrigin: "https://app.example.com",
+          billing,
+        },
+        () => Promise.reject(new Error("the page called the API")),
+        () => true,
+      ),
+    )
+    .appWrapper(view(AppWrapper))
+    .layout("*", view(Layout))
+    .get("/sitemap.xml", sitemap.GET!)
+    .get("{/:lang}?/for/:slug", audience.GET!)
+    .get("{/:lang}?/features/:slug", feature.GET!)
+    .handler()
+const cloud = website(true)
+const selfHosted = website(false)
 
-async function get(path: string) {
+async function get(path: string, handler = cloud) {
   const response = await handler(new Request(`${site}${path}`), info)
   return { status: response.status, html: await response.text() }
 }
@@ -57,6 +61,11 @@ async function get(path: string) {
 function jsonLdGraph(html: string): Record<string, unknown>[] {
   return [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
     .flatMap((match) => JSON.parse(match[1])["@graph"])
+}
+
+/** The buttons a page closes with, in reading order. */
+function closingButtons(html: string): string[] {
+  return html.match(/<a[^>]*data-e2e="audience-[a-z-]+-end"[^>]*>/g) ?? []
 }
 
 /** Text as the HTML escapes it, for a match against the page. */
@@ -132,18 +141,20 @@ describe("the audience pages", () => {
         }
       })
 
-      it("closes with account creation as the filled button, then the demo", async () => {
-        const { html } = await get(`/for/${page.slug}`)
-        const signUp = html.match(/<a[^>]*data-e2e="audience-sign-up-end"[^>]*>/)?.[0] ?? ``
-        const demo = html.match(/<a[^>]*data-e2e="audience-demo-end"[^>]*>/)?.[0] ?? ``
+      if (page.slug !== `families`) {
+        it("closes with account creation as the filled button, then the demo", async () => {
+          const { html } = await get(`/for/${page.slug}`)
+          const signUp = html.match(/<a[^>]*data-e2e="audience-sign-up-end"[^>]*>/)?.[0] ?? ``
+          const demo = html.match(/<a[^>]*data-e2e="audience-demo-end"[^>]*>/)?.[0] ?? ``
 
-        expect(signUp).toContain(`href="https://app.example.com/sign-up"`)
-        expect(signUp).toContain(`bg-primary-fill`)
-        expect(signUp).toContain(`data-umami-event="sign-up"`)
-        expect(signUp).toContain(`data-umami-event-from="for-${page.slug}"`)
-        expect(demo).not.toContain(`bg-primary-fill`)
-        expect(html.indexOf(signUp)).toBeLessThan(html.indexOf(demo))
-      })
+          expect(signUp).toContain(`href="https://app.example.com/sign-up"`)
+          expect(signUp).toContain(`bg-primary-fill`)
+          expect(signUp).toContain(`data-umami-event="sign-up"`)
+          expect(signUp).toContain(`data-umami-event-from="for-${page.slug}"`)
+          expect(demo).not.toContain(`bg-primary-fill`)
+          expect(html.indexOf(signUp)).toBeLessThan(html.indexOf(demo))
+        })
+      }
 
       it("gives both demo buttons a 44 px touch target", async () => {
         const { html } = await get(`/for/${page.slug}`)
@@ -183,6 +194,47 @@ describe("the audience pages", () => {
       })
     })
   }
+
+  it("closes the families page with the self-hosting guide as the filled button, then the demo and account creation", async () => {
+    const { html } = await get(`/for/families`)
+    const [guide, demo, signUp, ...rest] = closingButtons(html)
+
+    expect(rest).toEqual([])
+    expect(guide).toContain(`href="/docs/self-host"`)
+    expect(guide).toContain(`bg-primary-fill`)
+    expect(guide).toContain(`data-umami-event="self-host"`)
+    expect(guide).toContain(`data-umami-event-from="for-families"`)
+    expect(demo).toContain(`data-e2e="audience-demo-end"`)
+    expect(demo).not.toContain(`bg-primary-fill`)
+    expect(signUp).toContain(`href="https://app.example.com/sign-up"`)
+    expect(signUp).toContain(`data-umami-event="sign-up"`)
+    expect(signUp).toContain(`data-umami-event-from="for-families"`)
+    expect(signUp).not.toContain(`bg-primary-fill`)
+  })
+
+  it("describes the families page's sign-up button by the plan's member limit, in every language", async () => {
+    const limit = PLANS.find(({ id }) => id === PRO_PLAN_ID)!.entitlements.limits.maxMembers!
+    for (const language of SITE_LANGUAGES) {
+      const { html } = await get(localePath(language, `/for/families`))
+      const signUp = closingButtons(html).at(-1)
+      const id = signUp?.match(/aria-describedby="([^"]+)"/)?.[1]
+      const line = html.match(new RegExp(`<p id="${id}"[^>]*>([^<]*)</p>`))?.[1]
+
+      expect(line, language).toMatch(new RegExp(`(?<!\\d)${limit}(?!\\d)`))
+    }
+  })
+
+  it("closes the families page with the guide and the demo alone while billing is off", async () => {
+    const { html } = await get(`/for/families`, selfHosted)
+    const [guide, demo, ...rest] = closingButtons(html)
+
+    expect(rest).toEqual([])
+    expect(guide).toContain(`href="/docs/self-host"`)
+    expect(guide).toContain(`bg-primary-fill`)
+    expect(demo).toContain(`data-e2e="audience-demo-end"`)
+    expect(demo).not.toContain(`bg-primary-fill`)
+    expect(html).not.toContain(`The Pursekin cloud allows`)
+  })
 
   it("says the small-business page is not accounting software right after the answer", async () => {
     const page = PAGES.find(({ slug }) => slug === `small-business`)!

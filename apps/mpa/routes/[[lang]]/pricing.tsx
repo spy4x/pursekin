@@ -14,11 +14,13 @@ import { HttpError } from "@spy4x/preact-server"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { ArrowLink } from "../../components/arrow-link.tsx"
 import { Band } from "../../components/band.tsx"
+import { DemoButton } from "../../components/demo-button.tsx"
 import { PlanCards } from "../../components/plan-cards.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
 import { householdValues, lifetimeValues } from "../../household.ts"
 import { type LifetimeOffer, priceUpdated } from "../../lifetime.ts"
 import {
+  demoHref,
   PERSON_JSON_LD,
   SELF_HOST_GUIDE,
   SITE_AUTHOR,
@@ -138,11 +140,12 @@ const PROMISES: readonly {
   { Icon: IconServer, title: `PricingPromise.moveTitle`, text: `PricingPromise.moveText` },
 ]
 
-/** The two ways to have Pursekin, then what a buyer is promised. */
+/** The two ways to have Pursekin, the demo, then what a buyer is promised. */
 function PricingPlans(
-  { state: { spaOrigin, lifetime } }: { state: Pick<State, "spaOrigin" | "lifetime"> },
+  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "lifetime"> },
 ): JSX.Element {
   const { t, href, language } = useSite()
+  const { spaOrigin, lifetime } = state
   const values = householdValues(language)
   const promises = PROMISES.map((promise) => ({
     ...promise,
@@ -171,6 +174,16 @@ function PricingPlans(
             </p>
           }
         />
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <DemoButton
+            demo={demoHref(state)}
+            from="pricing"
+            e2e="pricing-demo"
+            variant="outline"
+            describedBy="pricing-demo-note"
+          />
+          <p id="pricing-demo-note" class="text-sm text-muted">{t.t(`AudiencePage.demoNote`)}</p>
+        </div>
         <ul
           role="list"
           class="grid gap-6 border-t border-subtle pt-8 sm:grid-cols-2 lg:grid-cols-4"

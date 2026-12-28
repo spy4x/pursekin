@@ -3562,7 +3562,8 @@ export default {
   "AccountEditor.save": "حفظ الحساب",
   "AccountEditor.saving": "جارٍ الحفظ…",
   "AccountEditor.startingBalance": "الرصيد الافتتاحي",
-  "AccountEditor.startingBalanceHint": "ما كان في الحساب عندما بدأت تتابعه.",
+  "AccountEditor.startingBalanceHint":
+    "ما كان في الحساب عندما بدأت تتابعه. إذا كنت ستستورد كشف حساب، فاستخدم الرصيد السابق لأول معاملة فيه.",
   "AccountEditor.title": "الحساب",
   "AccountKinds.asset": "أصل",
   "AccountKinds.bank": "بنك",

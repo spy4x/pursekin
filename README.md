@@ -18,9 +18,10 @@
 </div>
 
 **Status: works today, before its launch release.** You can run it on your own server now,
-use the paid cloud at [app.pursekin.com](https://app.pursekin.com/sign-up), or try the
-[live demo](https://demo.pursekin.com). Pre-launch versions can still change how things look and
-work; the [launch milestone](https://github.com/spy4x/pursekin/milestone/9) shows what is left.
+use the paid cloud at [app.pursekin.com](https://app.pursekin.com/sign-up)
+([pricing](https://pursekin.com/pricing)), or try the [live demo](https://demo.pursekin.com).
+Pre-launch versions can still change how things look and work; the
+[launch milestone](https://github.com/spy4x/pursekin/milestone/9) shows what is left.
 
 ## What it does
 

@@ -632,6 +632,7 @@ export default {
   "FeaturePage.readMore": "Saiba mais sobre {name}",
   "FeaturePage.all": "Todos os recursos",
   "FeaturePage.demo": "Teste na demo, sem criar conta",
+  "FeaturePage.demoLook": "Dê uma olhada na demo, sem criar conta",
   "FeaturePageMultiCurrency.name": "Várias moedas",
   "FeaturePageMultiCurrency.title": "Finanças em várias moedas num total só",
   "FeaturePageMultiCurrency.description":
@@ -1758,6 +1759,7 @@ export default {
     "Tela de membros do Pursekin com adultos de exemplo, cada um com uma função.",
   "AudienceFamilies.caption":
     "Dados de exemplo. Cada pessoa tem o próprio login e a própria função.",
+  "AudienceFamilies.cloudLimit": "A nuvem do Pursekin permite até {members} membros por família.",
   "AudienceSmallBusiness.name": "Pequenas empresas",
   "AudienceSmallBusiness.title": "Gastos de pequenas empresas em várias moedas",
   "AudienceSmallBusiness.description":
