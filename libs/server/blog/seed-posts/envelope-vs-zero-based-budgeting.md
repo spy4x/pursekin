@@ -15,7 +15,7 @@ cover: covers/envelope-vs-zero-based-budgeting.svg
 coverAlt: "Five paper envelopes, harnessed like a team of sled dogs, tow a small blue car with its hood open and steam coming out."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2026-12-31T06:00:00Z
+publishAt: 2026-12-28T04:07:11Z
 newsletter: false
 devto: false
 ---
@@ -131,7 +131,8 @@ Pick by where your money goes missing.
 - **The plan is fine and nobody follows it:** envelopes. You need a stop sign more than a better plan.
 - **Your income changes every month:** zero-based, and assign only money that has already arrived.
 - **Two of you spend from the same groceries money:** envelopes, because the only number to check in
-  the shop is what is left.
+  the shop is what is left. If you also earn differently, here is
+  [how to split bills as a couple based on income](/blog/how-to-split-bills-as-a-couple-based-on-income).
 - **You are saving for several things at once:** both, so each goal has its own balance.
 
 The effort differs too. Zero-based asks for one planning session a month. Envelopes ask for a small

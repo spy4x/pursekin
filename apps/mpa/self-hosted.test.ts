@@ -30,6 +30,7 @@ import Home from "./routes/index.tsx"
 import { handler as llmsFull } from "./routes/llms-full.txt.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
+import { PERSON_JSON_LD } from "./site.tsx"
 import type { State } from "./utils.ts"
 
 const SITE = `https://www.example.com`
@@ -105,6 +106,10 @@ const OFFER: Record<(typeof SITE_LANGUAGES)[number], RegExp> = {
   "zh-CN": /无理由退款|终身套餐|一次性付款|Household 套餐/,
 }
 
+/** The cloud's plan, its Billing tab and the refund of a payment; a refunded purchase is neither. */
+const CLOUD_PLAN =
+  /\bplans?\b|Billing(?:\*\*|<\/strong>)? tab|the refund\b|payment back|money[- ]back/i
+
 /** `body` as it is read: entities and the invisible marks of right-to-left text taken out. */
 const readable = (body: string) =>
   body.replaceAll(/[\u2066-\u2069\u200e\u200f]/g, ``).replaceAll(`&#36;`, `$`)
@@ -129,7 +134,193 @@ function offersIn(body: string): string[] {
   })
 }
 
+/** The cloud by its name, in each language. */
+const CLOUD: Record<(typeof SITE_LANGUAGES)[number], RegExp> = {
+  en: /\bcloud\b/i,
+  ru: /облак|облач/i,
+  de: /\bCloud\b/i,
+  fr: /\bcloud\b/i,
+  es: /\bnube\b|\bcloud\b/i,
+  "pt-BR": /\bnuvem\b|\bcloud\b/i,
+  ar: /سحاب|\bcloud\b/i,
+  ja: /クラウド|\bcloud\b/i,
+  "zh-CN": /云|\bcloud\b/i,
+}
+
+/** Every address of the copy's sitemap. */
+async function sitemapOf(get: ReturnType<typeof website>): Promise<string[]> {
+  return [...(await (await get(`/sitemap.xml`)).text()).matchAll(/<loc>(.*?)<\/loc>/g)]
+    .map(([, address]) => new URL(address).pathname)
+}
+
 describe(`the website of a self-hosted copy, with billing off`, () => {
+  it(`names no NeatSoft but as the author's employer, and speaks of no cloud`, async () => {
+    const get = website()
+    const sitemap = await sitemapOf(get)
+    const guides = sitemap.filter((path) => path.startsWith(`/docs/`) && path !== `/docs/api`)
+    const pages = [
+      ...sitemap,
+      ...SITE_LANGUAGES.flatMap((language) => guides.map((path) => localePath(language, path))),
+      ...guides.map((path) => `${path}.md`),
+      `/llms.txt`,
+      `/llms-full.txt`,
+    ]
+    const missing = SITE_LANGUAGES.flatMap((language) =>
+      [`/pricing`, `/docs/nope`, `/nope/nope`].map((path) => localePath(language, path))
+    )
+    // The author's structured data says where he works, which is true on any copy.
+    const employer = JSON.stringify(PERSON_JSON_LD.worksFor)
+    const found: Record<string, string> = {}
+    for (const path of new Set([...pages, ...missing])) {
+      const response = await get(path)
+      expect(response.status, path).toBe(missing.includes(path) ? 404 : 200)
+      // Russian says of Firefly III, not of Pursekin, that its maker offers no cloud version.
+      const text = readable(await response.text()).replaceAll(employer, ``)
+        .replaceAll(`не предлагает облачную версию`, ``)
+        // The one thing a guide may say of the cloud: who joins a household by signing up.
+        .replaceAll(`and on the cloud that already puts them`, ``)
+      const language = SITE_LANGUAGES.find((entry) => path.split(`/`)[1] === entry) ?? `en`
+      // The changelog is the project's history.
+      const history = path.endsWith(`/changelog`)
+      for (const pattern of [/neatsoft/i, ...(history ? [] : [CLOUD[language]])]) {
+        const at = text.search(pattern)
+        if (at >= 0) found[path] = text.slice(Math.max(0, at - 70), at + 50)
+      }
+    }
+    expect(found).toEqual({})
+  })
+
+  it(`says on /privacy who decides about the data, and names no company of the cloud`, async () => {
+    const get = website()
+    const html = readable(await (await get(`/privacy`)).text())
+    expect(html).toContain(`Whoever runs this copy decides what happens to the data in it.`)
+    expect(html).not.toMatch(/NeatSoft|Stripe|Hetzner|Vietnam|Singapore|@pursekin\.com|\bLink,/)
+    for (const [, description] of html.matchAll(/name="description" content="([^"]*)"/g)) {
+      expect(description).toContain(`this self-hosted copy`)
+    }
+    expect(await (await get(`/llms.txt`)).text()).toContain(`Privacy on this copy of Pursekin`)
+  })
+
+  it(`names on /privacy what a copy may send out or keep, and when a download needs files`, async () => {
+    const html = readable(await (await website()(`/privacy`)).text())
+    for (
+      const words of [
+        `every notification the app sends you`,
+        `An error tracker`,
+        `count a few events in the app`,
+        `request logs`,
+        `subscribe to its newsletter`,
+        `if this copy has file storage`,
+      ]
+    ) expect(html).toContain(words)
+  })
+
+  it(`shows on /privacy the sections about stored data and cookies, as the cloud does`, async () => {
+    for (const billing of [false, true]) {
+      const html = await (await website(billing)(`/privacy`)).text()
+      for (
+        const words of [
+          `id="stores"`,
+          `Your browser&#39;s push address`,
+          `id="cookies"`,
+          `no advertising or tracking cookies`,
+        ]
+      ) expect(html, `billing ${billing}`).toContain(words)
+    }
+  })
+
+  it(`says on /privacy which notifications a linked Telegram chat receives, on a copy and the cloud`, async () => {
+    for (const billing of [false, true]) {
+      const html = readable(await (await website(billing)(`/privacy`)).text())
+      const connections = html.slice(html.indexOf(`>Connections</h3>`)).split(/<h[23]/)[0]
+      for (
+        const words of [
+          `carries every notification the app sends you`,
+          `bill reminders with the bill, its amount`,
+          `daily budget message`,
+          `unlink the bot`,
+        ]
+      ) expect(connections, `billing ${billing}`).toContain(words)
+    }
+  })
+
+  it(`says on /privacy that a blog post's pictures may load from another site`, async () => {
+    for (const billing of [false, true]) {
+      const html = readable(await (await website(billing)(`/privacy`)).text())
+      expect(html, `billing ${billing}`).toMatch(
+        /pictures may load from another site, which then sees your IP address/,
+      )
+    }
+  })
+
+  it(`starts the first guide with the currency, on the copy's own server first`, async () => {
+    const get = website()
+    for (const path of [`/docs/first-steps`, `/docs/first-steps.md`, `/llms-full.txt`]) {
+      const text = await (await get(path)).text()
+      expect(text, path).not.toMatch(/choose a plan|no paid plan|pay for a plan/i)
+      expect(text, path).toMatch(/whoever runs Pursekin for you, or on/)
+    }
+    const markdown = await (await get(`/docs/first-steps.md`)).text()
+    expect(markdown.match(/^\d+\. /gm)).toEqual([`1. `, `2. `, `3. `, `4. `])
+    expect(markdown).toContain(`\n1. Choose your main currency.`)
+  })
+
+  it(`says nothing of a plan in any guide, and keeps no marker`, async () => {
+    const get = website()
+    const guides = (await sitemapOf(get))
+      .filter((path) => path.startsWith(`/docs/`) && path !== `/docs/api`)
+    const found: Record<string, string> = {}
+    for (
+      const path of [`/docs`, ...guides, ...guides.map((path) => `${path}.md`), `/llms-full.txt`]
+    ) {
+      // CoinGecko's own plans, in the guide about exchange rates.
+      const text = readable(await (await get(path)).text())
+        .replaceAll(/<wbr[^>]*>/g, ``)
+        .replaceAll(/Demo\s+plan|the\s+plan\s+does\s+not/g, ``)
+      const at = text.search(CLOUD_PLAN)
+      if (at >= 0) found[path] = text.slice(Math.max(0, at - 70), at + 50)
+      expect(text, path).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
+    }
+    const list = await (await get(`/llms.txt`)).text()
+    const docs = list.split(/^## /m).find((section) => section.startsWith(`Docs\n`))
+    expect(docs).toContain(`/docs/export-and-leave`)
+    expect(docs).not.toMatch(CLOUD_PLAN)
+    expect(found).toEqual({})
+  })
+
+  it(`keeps what the guides say of the plan on the cloud, without the markers`, async () => {
+    const get = website(true)
+    for (const path of [`/docs/import-statement`, `/docs/import-statement.md`, `/llms-full.txt`]) {
+      const text = await (await get(path)).text()
+      expect(text, path).toContain(`On the cloud, the household needs a plan.`)
+      expect(text, path).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
+    }
+    for (const path of [`/docs`, `/llms.txt`]) {
+      expect(await (await get(path)).text(), path).toContain(`cancel the plan`)
+    }
+  })
+
+  it(`has no footer column with a single link`, async () => {
+    const html = await (await website()(`/`)).text()
+    const footer = html.slice(html.indexOf(`<footer`))
+    const columns = [...footer.matchAll(/<nav aria-label="([^"]*)"[\s\S]*?<\/nav>/g)]
+    expect(columns.length).toBeGreaterThan(1)
+    for (const [column, title] of columns) {
+      expect(column.match(/<li/g)!.length, title).toBeGreaterThan(1)
+    }
+    expect(footer).toContain(`href="/privacy"`)
+  })
+
+  it(`says a household holds up to 100 goals, and nothing of plans`, async () => {
+    for (const language of SITE_LANGUAGES) {
+      const address = localePath(language, `/features/goals`)
+      const html = await (await website()(address)).text()
+      const answer = siteTranslator(language).t(`FeaturePageGoals.answer`)
+      expect(html, address).toContain(`100`)
+      expect(html, address).not.toContain(answer.split(/(?<=[.。])\s*/).filter(Boolean).at(-1)!)
+    }
+  })
+
   it(`shows no price, no offer and no link to buy on any page of its sitemap`, async () => {
     const get = website()
     const addresses = [...(await (await get(`/sitemap.xml`)).text()).matchAll(/<loc>(.*?)<\/loc>/g)]
@@ -182,6 +373,10 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
         [`/features`, `FeatureBudgets.fact3`, `FeatureRecurring.fact3`],
         [`/features/budgets`, `FeaturePageBudgets.planQuestion`, `FeatureBudgets.fact3`],
         [`/features/goals`, `FeaturePageGoals.planQuestion`],
+        [`/features`, `FeatureGoals.fact3`, `FeatureAiReview.notYetCloud`],
+        [`/features/self-hosting`, `FeaturePageSelfHosting.moveQuestion`],
+        [`/for/families`, `AudienceFamilies.q3`, `AudienceFamilies.q4`],
+        [`/features/telegram-bot`, `FeaturePageTelegramBot.costAnswer`],
       ]
     ) {
       for (const language of SITE_LANGUAGES) {
@@ -191,7 +386,7 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
         )
         for (const key of keys) {
           // The words up to the first price, which the page fills in.
-          const words = siteTranslator(language).t(key).split(/[{<"&]/)[0]
+          const words = siteTranslator(language).t(key).split(/[{<"&']/)[0]
           expect(paid.includes(words), `the cloud's ${address} says "${words}"`).toBe(true)
           expect(free.includes(words), `a copy's ${address} says "${words}"`).toBe(false)
         }

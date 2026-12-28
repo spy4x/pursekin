@@ -58,7 +58,12 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 
 /** The website as it serves these pages, with the operator's contact `links`. */
 async function website(
-  { billing = true, products = [] as typeof PRODUCTS, links = [] as unknown[] } = {},
+  {
+    billing = true,
+    products = [] as typeof PRODUCTS,
+    links = [] as unknown[],
+    livePosts = new Set<string>(),
+  } = {},
 ) {
   const config = {
     apiUrl: `http://api:8000`,
@@ -76,6 +81,10 @@ async function website(
   const app = new App<State>()
     .use(pageMiddleware(config, api, () => true))
     .use(await contactLinksMiddleware(config, api))
+    .use((ctx) => {
+      ctx.state.livePosts = livePosts
+      return ctx.next()
+    })
     .appWrapper(view(AppWrapper))
     .layout(`*`, view(Layout))
     .route(`/`, { component: view(Home) })
@@ -290,6 +299,32 @@ describe(`the contact links`, () => {
 })
 
 describe(`the about page`, () => {
+  const original = `/blog/what-the-first-version-of-my-finance-app-got-wrong`
+  const story = async (get: Website, path: string) =>
+    (await body(get, path)).match(/<section[^>]* id="first-version"[\s\S]*?<\/section>/)![0]
+
+  it(`keeps the first version story without a link until the article is live`, async () => {
+    for (const livePosts of [new Set<string>(), new Set([`/blog/another-post`])]) {
+      const get = await website({ livePosts })
+      for (const path of [`/about`, `/de/about`]) {
+        const section = await story(get, path)
+        expect(section).toContain(`<p>`)
+        expect(hrefs(section)).toEqual([])
+      }
+    }
+  })
+
+  it(`links each live version at its own address before falling back to English`, async () => {
+    const livePosts = new Set([original, `/de${original}-de`, `/pt-BR${original}-pt-br`])
+    const get = await website({ livePosts })
+    expect(hrefs(await story(get, `/about`))).toEqual([original])
+    expect(hrefs(await story(get, `/de/about`))).toEqual([`/de${original}-de`])
+    expect(hrefs(await story(get, `/pt-BR/about`))).toEqual([`/pt-BR${original}-pt-br`])
+    const fallback = await story(get, `/fr/about`)
+    expect(hrefs(fallback)).toEqual([original])
+    expect(textOf(fallback)).toContain(`English`)
+  })
+
   it(`names the plan's prices, members and refund days from the catalog in every language`, async () => {
     const get = await website()
     for (const language of SITE_LANGUAGES) {

@@ -5,6 +5,7 @@ import { FEATURES_HEAD, FEATURES_UPDATED } from "./routes/[[lang]]/features.tsx"
 import { PRICING_UPDATED, pricingHead } from "./routes/[[lang]]/pricing.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
+import { COPY_PRIVACY_HEAD } from "./components/copy-privacy.tsx"
 import { SECURITY_UPDATED, securityHead } from "./routes/[[lang]]/security.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
@@ -79,21 +80,25 @@ function day(iso: string | undefined): string {
 }
 
 /** Every published guide, each English at every language's address. */
-const DOC_PAGES: readonly SitePage[] = DOC_SLUGS.map((slug) => {
-  const doc = readDoc(slug, (path) => path)!
-  return sitePage(
-    `${DOCS_PATH}/${slug}`,
-    { title: docTitle(doc.title), description: doc.description },
-    day(doc.updated),
-    true,
-  )
-})
+function docSitePages(billing: boolean): SitePage[] {
+  return DOC_SLUGS.map((slug) => {
+    const doc = readDoc(slug, (path) => path, true, billing)!
+    return sitePage(
+      `${DOCS_PATH}/${slug}`,
+      { title: docTitle(doc.title), description: doc.description },
+      day(doc.updated),
+      true,
+    )
+  })
+}
 
 /** Every feature page (`/features/<slug>`), with its English head and the day its words changed. */
-const FEATURE_SITE_PAGES: readonly SitePage[] = FEATURE_PAGES.map((keys) => {
-  const page = featurePageIn(siteEnglishText(), keys)
-  return sitePage(featurePath(page.slug), page, page.updated)
-})
+function featureSitePages(billing: boolean): SitePage[] {
+  return FEATURE_PAGES.map((keys) => {
+    const page = featurePageIn(siteEnglishText(), keys, billing)
+    return sitePage(featurePath(page.slug), page, page.updated)
+  })
+}
 
 /** Every audience page (`/for/<slug>`), with its English head and the day its words changed. */
 function audienceSitePages(lifetime: LifetimeOffer | undefined): SitePage[] {
@@ -127,7 +132,7 @@ const ALTERNATIVE_SITE_PAGES: readonly SitePage[] = [
 export const sitePages = (lifetime?: LifetimeOffer, billing = true): readonly SitePage[] => [
   sitePage(`/`, homeHead(siteEnglishText(), billing), priceUpdated(HOME_UPDATED, lifetime)),
   sitePage(`/features`, FEATURES_HEAD, FEATURES_UPDATED),
-  ...FEATURE_SITE_PAGES,
+  ...featureSitePages(billing),
   sitePage(
     `/pricing`,
     (t) => pricingHead(t, lifetime),
@@ -136,14 +141,19 @@ export const sitePages = (lifetime?: LifetimeOffer, billing = true): readonly Si
   ...audienceSitePages(lifetime),
   ...ALTERNATIVE_SITE_PAGES,
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),
-  sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),
-  ...DOC_PAGES,
+  sitePage(
+    DOCS_PATH,
+    DOCS_HEAD,
+    day(docSitePages(billing).map(({ updated }) => updated).sort().at(-1)),
+    true,
+  ),
+  ...docSitePages(billing),
   sitePage(CHANGELOG_PATH, CHANGELOG_HEAD, day(CHANGELOG.entries[0]?.date), true),
   sitePage(`/subscribe`, subscribeHead, SUBSCRIBE_UPDATED),
   sitePage(`/about`, aboutHead, ABOUT_UPDATED),
   sitePage(`/contact`, contactHead, CONTACT_UPDATED),
   sitePage(`/security`, securityHead, SECURITY_UPDATED),
-  sitePage(`/privacy`, PRIVACY_HEAD, PRIVACY_HEAD.updated, true),
+  sitePage(`/privacy`, billing ? PRIVACY_HEAD : COPY_PRIVACY_HEAD, PRIVACY_HEAD.updated, true),
   sitePage(`/terms`, TERMS_HEAD, TERMS_HEAD.updated, true),
 ]
 

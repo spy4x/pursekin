@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#d5e1e9" />
+      <stop offset="1" stop-color="#e9eff1" />
+    </linearGradient>
+    <linearGradient id="top" x2=".2" y2="1">
+      <stop stop-color="#f8e7ca" />
+      <stop offset="1" stop-color="#e3c6a0" />
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#dcb98f" />
+      <stop offset="1" stop-color="#b98f66" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".2" y2="1">
+      <stop stop-color="#6398ed" />
+      <stop offset=".6" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#103b94" />
+    </linearGradient>
+    <linearGradient id="gold" x2="1" y2="1">
+      <stop stop-color="#fbe59a" />
+      <stop offset=".5" stop-color="#e9bd4e" />
+      <stop offset="1" stop-color="#b98727" />
+    </linearGradient>
+    <linearGradient id="glass" x2="1">
+      <stop stop-color="#fff" stop-opacity=".75" />
+      <stop offset=".2" stop-color="#cfe2f2" stop-opacity=".3" />
+      <stop offset=".8" stop-color="#bdd6ea" stop-opacity=".3" />
+      <stop offset="1" stop-color="#8fb0cb" stop-opacity=".6" />
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#e9e2d3" />
+      <stop offset=".1" stop-color="#fffdf6" />
+      <stop offset="1" stop-color="#f3ecdd" />
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <filter id="close" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="6" />
+    </filter>
+    <g id="c">
+      <ellipse cy="6" rx="34" ry="13" fill="#a87a22" />
+      <ellipse rx="34" ry="13" fill="url(#gold)" />
+      <ellipse rx="23" ry="8" fill="none" stroke="#b98727" stroke-width="2.5" />
+    </g>
+    <g id="jar">
+      <path d="M-78-168h156q20 24 20 56v82q0 34-34 34h-128q-34 0-34-34v-82q0-32 20-56Z"
+        fill="url(#glass)" stroke="#8fb0cb" stroke-width="4" />
+      <ellipse cy="-170" rx="80" ry="17" fill="#eaf3fa" fill-opacity=".45" stroke="#8fb0cb"
+        stroke-width="5" />
+      <path d="M-80-118q-4 50 0 92" fill="none" stroke="#fff" stroke-width="9"
+        stroke-linecap="round" opacity=".8" />
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V900H0Z" />
+  <ellipse cx="800" cy="832" rx="470" ry="22" fill="#40516c" opacity=".28" filter="url(#soft)" />
+  <!-- table -->
+  <path d="M424 590h34l-8 240h-20ZM1142 590h34l-6 240h-20Z" fill="#b98f66" />
+  <path d="M404 490H1196L1236 580H364Z" fill="url(#top)" />
+  <path d="M364 580H1236V612H364Z" fill="url(#edge)" />
+  <path d="M364 581H1236" stroke="#fff1d6" stroke-width="3" />
+  <g fill="#6b4f38" opacity=".35" filter="url(#close)">
+    <ellipse cx="506" cy="548" rx="108" ry="12" />
+    <ellipse cx="1098" cy="548" rx="108" ry="12" />
+    <ellipse cx="802" cy="556" rx="162" ry="13" />
+  </g>
+  <!-- jars with coins -->
+  <g transform="translate(504 540)">
+    <use href="#c" x="-42" y="-18" />
+    <use href="#c" x="34" y="-16" />
+    <use href="#c" x="-6" y="-32" />
+    <use href="#c" x="46" y="-40" />
+    <use href="#c" x="-46" y="-46" />
+    <use href="#c" y="-60" />
+    <use href="#jar" />
+  </g>
+  <g transform="translate(1096 540)">
+    <use href="#c" x="-38" y="-18" />
+    <use href="#c" x="38" y="-16" />
+    <use href="#c" y="-34" />
+    <use href="#jar" />
+  </g>
+  <!-- the leap -->
+  <path d="M520 346C590 130 1010 110 1082 318" fill="none" stroke="#1853c6" stroke-width="7"
+    stroke-linecap="round" stroke-dasharray="2 24" opacity=".6" />
+  <g transform="translate(880 180) rotate(24)">
+    <ellipse cx="7" cy="5" rx="48" ry="52" fill="#a87a22" />
+    <ellipse rx="48" ry="52" fill="url(#gold)" />
+    <ellipse rx="35" ry="38" fill="none" stroke="#b98727" stroke-width="4" />
+    <path d="M-26-20q10-18 28-18" fill="none" stroke="#fff6d0" stroke-width="7"
+      stroke-linecap="round" />
+    <circle r="11" fill="#c99632" />
+  </g>
+  <!-- cash register -->
+  <path d="M742 330h116v52h-116Z" fill="#2c384d" />
+  <path d="M722 288h156q10 0 10 10v52q0 10-10 10H722q-10 0-10-10v-52q0-10 10-10Z" fill="#3d4c66" />
+  <path d="M728 302h144v44H728Z" fill="#bfe3d0" />
+  <path d="M806 324h48M786 324h8" stroke="#2f6b50" stroke-width="8" stroke-linecap="round" />
+  <path d="M700 376h200l38 92H662Z" fill="url(#blue)" />
+  <path d="M700 376h200" stroke="#c4ddff" stroke-width="4" />
+  <g fill="#fffaf0">
+    <path
+      d="M716 392h30l-4 17h-31ZM758 392h30l-1 17h-31ZM707 420h32l-4 18h-33ZM751 420h33l-1 18h-34Z" />
+  </g>
+  <g fill="#c4ddff">
+    <path d="M804 392h30l3 17h-32ZM804 420h34l3 18h-36Z" />
+  </g>
+  <path d="M852 392h36l18 46h-46Z" fill="#e9c462" />
+  <path d="M652 468h296v82q0 8-8 8H660q-8 0-8-8Z" fill="#164bb4" />
+  <path d="M652 468h296v10H652Z" fill="#6398ed" />
+  <path d="M672 494h256v48H672Z" fill="#103b94" />
+  <path d="M700 512h40" stroke="#c4ddff" stroke-width="7" stroke-linecap="round" />
+  <path d="M762 503h130v12H762Z" fill="#0a1f4e" />
+  <!-- the receipt: out of the slot, over the edge, down to the floor -->
+  <path d="M784 622h100v190h-100Z" fill="#40516c" opacity=".25" filter="url(#close)" />
+  <path d="M772 508h110l4 72H768Z" fill="#fffdf6" />
+  <path d="M768 580h118v226H768Z" fill="url(#paper)" />
+  <path d="M768 580h118" stroke="#d8cdb8" stroke-width="3" />
+  <path
+    d="M768 804h118c44 2 86-2 94-20 6-18-22-28-36-14-10 12 2 22 14 16-20 20-52 10-72 8-34-6-84-6-118 10Z"
+    fill="#fffdf6" stroke="#d8cdb8" stroke-width="3" />
+  <g stroke="#8c97a6" stroke-width="7" stroke-linecap="round">
+    <path
+      d="M786 530h50M786 552h36M784 612h54M784 636h40M784 660h58M784 684h34M784 732h48M784 756h58" />
+  </g>
+  <path d="M856 530h10M856 552h10M858 612h12M858 636h12M858 660h12M858 684h12M858 732h12M858 756h12"
+    stroke="#4a5a74" stroke-width="7" stroke-linecap="round" />
+  <path d="M784 708h86" stroke="#1853c6" stroke-width="4" stroke-dasharray="8 7" />
+</svg>

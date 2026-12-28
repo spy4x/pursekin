@@ -304,17 +304,37 @@ describe("AuthScreen in the browser", () => {
     expect(root!.querySelector("[data-e2e=demo-notice]")).toBeNull()
   })
 
-  it("says on sign-in and sign-up that the demo and its admin panel are public, wiped nightly and start with samples", async () => {
-    for (const screen of ["sign-in", "sign-up"] as const) {
+  it("says on sign-in and sign-up that the demo is public and wiped every day, and folds the rest away", async () => {
+    for (
+      const { screen, inviteOnly } of [
+        { screen: "sign-in", inviteOnly: false },
+        { screen: "sign-up", inviteOnly: false },
+        { screen: "sign-up", inviteOnly: true },
+      ] as const
+    ) {
       for (const guest of [false, true]) {
-        await mount(<AuthScreen {...authDefaults} screen={screen} guest={guest} demo />)
+        await mount(
+          <AuthScreen
+            {...authDefaults}
+            screen={screen}
+            inviteOnly={inviteOnly}
+            guest={guest}
+            demo
+          />,
+        )
         const notice = find("[data-e2e=demo-notice]")
+        const more = notice.querySelector("details")!
+        expect(more.open).toBe(false)
+        expect(more.querySelector("summary")!.textContent).toBe("More about the demo")
+        expect(more.textContent).toContain("sample households")
+        expect(more.textContent).toContain("deletes your account")
+        // Pursekin's demo runs no admin panel, so nobody else sees a visitor's address there.
+        expect(notice.textContent).not.toContain("admin panel")
+
+        more.remove()
         expect(notice.textContent).toContain("public demo")
-        expect(notice.textContent).toContain("wiped every night")
-        expect(notice.textContent).toContain("sample households")
-        // The public admin panel lists every account, so a visitor learns it before signing up.
-        expect(notice.textContent).toContain("admin panel is public")
-        expect(notice.textContent).toContain("your email address and IP address")
+        expect(notice.textContent).toContain("every day")
+        expect(notice.textContent).toContain("don't enter anything real")
       }
       await mount(<AuthScreen {...authDefaults} screen={screen} demo />)
       const notice = find("[data-e2e=demo-notice]")

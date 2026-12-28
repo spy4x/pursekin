@@ -153,6 +153,8 @@ export default {
   "HomeMaker.title": "Anton Shubin が公開で開発しています",
   "HomeMaker.text":
     "Anton です。2010年からソフトウェアを作っています。Pursekin のクラウドは、シンガポールの自分の会社 NeatSoft で運営しています。コードはすべて公開しているので、お金のデータの扱い方を確かめられます。<mail>{email}</mail> に書いていただければ、私が返事をします。",
+  "HomeMaker.textSelfHosted":
+    "Anton です。2010年からソフトウェアを作っていて、Pursekin は私が書きました。コードはすべて公開しているので、お金のデータの扱い方を確かめられます。",
   "HomeMaker.about": "私について",
   "HomeMaker.code": "GitHub でコードを読む",
   "HomeClosing.title": "決める前に、中を見てみませんか",
@@ -213,10 +215,12 @@ export default {
     "App Store と Google Play にはまだありません。スマートフォンのブラウザからインストールでき、オフラインでも開きます。",
   "HomeFaq.stopQuestion": "支払いをやめると、データはどうなりますか？",
   "HomeFaq.stopAnswer":
-    "残ります。これまでどおり開いて、編集し、削除し、書き出せます。新しく追加するには、もう一度プランが必要です。世帯を自分のサーバーに移すこともできます。",
+    "残ります。世帯の全員のアクセス権はこれまでと変わらず、書き出しはオーナーがいつでも行えます。新しく追加するには、もう一度プランが必要です。世帯を自分のサーバーに移すこともできます。",
   "HomeHero.github": "GitHub で開発を追う",
   "HomeHero.status":
     "公開中で、クラウドでもご自分のサーバーでもすぐ使えます。{date}更新。<status>現在の状況</status>",
+  "HomeHero.statusSelfHosted":
+    "公開中で、ご自分のサーバーですぐ使えます。{date}更新。<status>現在の状況</status>",
   "HomeQuickStart.terminal": "ターミナル",
   "HomeStatus.works": "現在使えるもの",
   "HomeStatus.notBuilt": "まだないもの",
@@ -289,7 +293,7 @@ export default {
     "サブスクリプションの初回のお支払い、または買い切りのお支払いから {days} 日以内に {email} までご連絡いただければ、全額返金します。",
   "PricingPromise.keepTitle": "支払いをやめても、データはそのまま",
   "PricingPromise.keepText":
-    "今あるデータは閲覧・編集・削除・書き出しができます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定は、再びお支払いいただくまでできません。",
+    "全員のアクセス権はこれまでと変わらず、書き出しはオーナーがいつでも行えます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定は、再びお支払いいただくまでできません。",
   "PricingPromise.moveTitle": "ご自身のサーバーへ移行",
   "PricingPromise.moveText": "世帯のデータを書き出して、ご自身のサーバーで取り込めます。",
   "PricingFaq.trialQuestion": "無料トライアルはありますか？",
@@ -300,9 +304,9 @@ export default {
     "上がりません。料金は1人ごとではなく1世帯ごとです。最大 {members} 人で1つのプランを共有でき、一人ひとりに自分のアカウントがあります。",
   "PricingFaq.stopQuestion": "支払いをやめるとどうなりますか？",
   "PricingFaq.stopAnswer":
-    "データは残ります。世帯の全員がこれまでどおり開いて、編集し、削除し、書き出せます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定には、再びプランが必要です。",
+    "データは残ります。世帯の全員のアクセス権はこれまでと変わらず、データを開けるほか、ロールに応じて編集や削除ができます。書き出しは、オーナーがいつでも行えます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定には、再びプランが必要です。",
   "PricingFaq.stopAnswerOnce":
-    "サブスクリプションの支払いをやめても、データは残ります。世帯の全員がこれまでどおり開いて、編集し、削除し、書き出せます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定には、再びプランが必要です。買い切りの場合、それ以上のお支払いはありません。",
+    "サブスクリプションの支払いをやめても、データは残ります。世帯の全員のアクセス権はこれまでと変わらず、データを開けるほか、ロールに応じて編集や削除ができます。書き出しは、オーナーがいつでも行えます。口座、取引、振替、カテゴリ、繰り返しの記録の追加、メンバーの招待、予算の上限設定には、再びプランが必要です。買い切りの場合、それ以上のお支払いはありません。",
   "PricingFaq.moveQuestion": "クラウドから自分のサーバーに移行できますか？",
   "PricingFaq.moveAnswer":
     "できます。世帯のオーナーがデータをファイルに書き出し、そのファイルをご自身のサーバーで新しい世帯として取り込みます。",
@@ -480,6 +484,53 @@ export default {
   "PostFigure.noScript":
     "記事の数値で表示しています。自分の数値で試すにはJavaScriptを有効にしてください。",
   "PostFigure.rssLink": "サイトで試す：{link}",
+  "PostFigure.BillSplit.title": "生活費を収入の割合で分けてみる",
+  "PostFigure.BillSplit.lead": "二人の手取りと、ひと月の共通の生活費を入力してください。",
+  "PostFigure.BillSplit.yourPay": "あなたの手取り月収",
+  "PostFigure.BillSplit.partnerPay": "パートナーの手取り月収",
+  "PostFigure.BillSplit.costs": "ひと月の共通の生活費（{currency}）",
+  "PostFigure.BillSplit.yourCurrency": "あなたの通貨",
+  "PostFigure.BillSplit.partnerCurrency": "パートナーの通貨",
+  "PostFigure.BillSplit.rate": "1 {partnerCurrency}あたりの{currency}",
+  "PostFigure.BillSplit.rateUnused": "為替レート",
+  "PostFigure.BillSplit.oneCurrency": "同じ通貨",
+  "PostFigure.BillSplit.byIncome": "収入の割合で分担",
+  "PostFigure.BillSplit.halfEach": "折半",
+  "PostFigure.BillSplit.share": "割合",
+  "PostFigure.BillSplit.pays": "負担額",
+  "PostFigure.BillSplit.keeps": "残り",
+  "PostFigure.BillSplit.you": "あなた",
+  "PostFigure.BillSplit.partner": "パートナー",
+  "PostFigure.BillSplit.youMore":
+    "割合で分けると、あなたの負担は折半より{difference}増えます。残りは、あなたが{youKeep}、パートナーが{partnerKeeps}です。",
+  "PostFigure.BillSplit.partnerMore":
+    "割合で分けると、あなたの負担は折半より{difference}減ります。残りは、あなたが{youKeep}、パートナーが{partnerKeeps}です。",
+  "PostFigure.BillSplit.same": "この場合は、どちらの分け方でも同じ金額になります。",
+  "PostFigure.BillSplit.partnerShort":
+    "折半だと、パートナーの負担が手取りを超えてしまいます。収入の割合で分けると、パートナーの残りは{partnerKeeps}です。",
+  "PostFigure.BillSplit.youShort":
+    "折半だと、あなたの負担が手取りを超えてしまいます。収入の割合で分けると、あなたの残りは{youKeep}です。",
+  "PostFigure.BillSplit.short":
+    "共通の生活費が、二人の手取りの合計を超えています。分け方では解決しないので、まず生活費を見直しましょう。",
+  "PostFigure.BillSplit.parts":
+    "負担額は、あなたが{youPay}、パートナーが{partnerPays}です。{sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "負担額は、あなたが{youPay}、パートナーが{partnerPays}（入力したレートで{inTheirs}）です。{sentence}",
+  "PostFigure.BillSplit.noYou": "あなたの手取り月収を入力してください。",
+  "PostFigure.BillSplit.noPartner": "パートナーの手取り月収を入力してください。",
+  "PostFigure.BillSplit.noCosts": "ひと月の共通の生活費を入力してください。",
+  "PostFigure.BillSplit.needsRate":
+    "1 {partnerCurrency}が何{currency}かを入力すると、分担額が表示されます。",
+  "PostFigure.BillSplit.invalid":
+    "金額は0以上の数で、小数はその通貨で使える桁数までにしてください。レートは0より大きい数を入力してください。",
+  "PostFigure.BillSplit.tooLarge":
+    "数が大きすぎて、正確に分けられません。もう少し小さい数でお試しください。",
+  "PostFigure.BillSplit.noIncome":
+    "どちらの収入も0なので、割合を計算できません。少なくとも一人分の手取りを入力してください。",
+  "PostFigure.BillSplit.caption":
+    "二人の負担額を足すと、必ず合計と一致します。端数の1円は、切り上げに近いほうが負担し、同じならあなたが負担します。入力した内容がこのページの外に送られることはありません。",
+  "PostFigure.BillSplit.fallback":
+    "手取りが{you}と{partner}、共通の生活費が{costs}の場合、収入の割合で分けると{youPay}と{partnerPays}、折半なら{youHalf}と{partnerHalf}です。",
   "PostFigure.OfflineSyncDemo.title": "ネットワークなしでメモを書く",
   "PostFigure.OfflineSyncDemo.lead":
     "オフラインでメモを書いてから、ネットワークを元に戻してください。",
@@ -755,9 +806,13 @@ export default {
   "FeaturePageGoals.title": "目標額と期限で貯金目標を管理する",
   "FeaturePageGoals.description":
     "目標額、これまでの貯金額、任意の期限を決めて貯金目標を作れます。貯金目標はすべてのプランで使えます。",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "目標額、これまでの貯金額、任意の期限を決めて貯金目標を作れます。",
   "FeaturePageGoals.h1": "Pursekin で貯金目標を管理できますか？",
   "FeaturePageGoals.answer":
     "はい。目標に名前と目標額をつけ、これまでの貯金額を入力し、必要なら期限も加えます。Pursekin は貯金した割合と残りをバーで表示し、世帯全員で共有できます。貯金目標はすべてのプランで使えます。",
+  "FeaturePageGoals.answerSelfHosted":
+    "はい。目標に名前と目標額をつけ、これまでの貯金額を入力し、必要なら期限も加えます。Pursekin は貯金した割合と残りをバーで表示し、世帯全員で共有できます。1 世帯で最大 100 件まで持てます。",
   "FeaturePageGoals.summary": "目標額、これまでの貯金額、任意の期限を、世帯全員で。",
   "FeaturePageGoals.how1":
     "「貯金目標」を開いて「新しい目標」を選びます。名前、目標額、これまでの貯金額を入力し、通貨（初期値は世帯の基準通貨）と、よければ達成したい期限を選びます。",
@@ -808,6 +863,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "ボットの利用に追加料金はかかりますか？",
   "FeaturePageTelegramBot.costAnswer":
     "いいえ。ボットは有料のアドオンではありません。チャットからの記録はアプリからの記録と同じように数えられるため、プランの取引数に空きがない世帯は、どちらからも追加できません。",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "いいえ。ボットは有料のアドオンではありません。",
   "FeaturePageTelegramBot.alt":
     "Pursekin の「Telegramと連携」ダイアログ。「Telegramを開く」ボタン、コピーできる1回限りの連携メッセージ、コードは10分間、1回だけ使えるという案内があります。",
   "FeaturePageTelegramBot.caption":
@@ -1056,6 +1112,8 @@ export default {
   "AlternativeMonarch.rowEurope": "ヨーロッパと英国で使える",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch：米国とカナダのみ。Pursekin：どこでもセルフホストでき、クラウドでも使えます。",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch：米国とカナダのみ。Pursekin：どこでもセルフホストできます。",
   "AlternativeMonarch.rowLogins": "世帯の一人ひとりが自分のアカウントでログインできる",
   "AlternativeMonarch.rowBankSync": "銀行との自動同期",
   "AlternativeMonarch.rowBankSyncNote": "Monarch：Plaid、Mastercard（Finicity）、MX を使います。",
@@ -1091,6 +1149,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Monarch Money はヨーロッパや英国で使えますか？",
   "AlternativeMonarch.europeAnswer":
     "使えません。Monarch の FAQ によると、使えるのは米国とカナダだけです。Pursekin はクラウドで使えるほか、セルフホストすればどこでも動きます。",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "使えません。Monarch の FAQ によると、使えるのは米国とカナダだけです。Pursekin はセルフホストすればどこでも動きます。",
   "AlternativeMonarch.dataQuestion": "Monarch のデータを Pursekin に移せますか？",
   "AlternativeMonarch.dataAnswer":
     "まだできません。現時点では、Monarch からエクスポートしたデータを Pursekin に取り込むことはできません。",
@@ -1111,6 +1171,8 @@ export default {
   "AlternativeCopilot.rowEurope": "ヨーロッパと英国で使える",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストでき、クラウドでも使えます。",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストできます。",
   "AlternativeCopilot.rowCurrencies": "複数の通貨の口座",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot は米ドルにしか対応していません。",
   "AlternativeCopilot.rowTotal": "1 つのメイン通貨に換算した合計",
@@ -1153,6 +1215,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Copilot Money はヨーロッパや英国で使えますか？",
   "AlternativeCopilot.europeAnswer":
     "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はクラウドで使えるほか、セルフホストすればどこでも動きます。",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はセルフホストすればどこでも動きます。",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money は複数通貨に対応していますか？",
   "AlternativeCopilot.currenciesAnswer":
     "対応していません。Copilot のヘルプセンターによると、対応しているのは米ドルだけで、外貨建ての取引も換算しません。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
@@ -1378,6 +1442,8 @@ export default {
   "Features.title": "Pursekin の機能：口座、世帯、同期、オフライン",
   "FeaturesHero.lead":
     "Pursekinは公開中で、クラウドでもセルフホストでも使えます。今できること：どの通貨の口座も、カテゴリ、取引（必要ならカテゴリ別に分割）、口座間の振替、月ごとの予算、貯蓄目標、タグ、投資のポジション、銀行明細の取り込み、Telegramボット。その土台として、個人用APIトークン、ログイン、役割つきの共有、リアルタイム更新、オフライン対応アプリ、エクスポート、9言語、自分のサーバーがあります。各セクションから該当のコードに移動できます。",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekinは公開中です。今できること：どの通貨の口座も、カテゴリ、取引（必要ならカテゴリ別に分割）、口座間の振替、月ごとの予算、貯蓄目標、タグ、投資のポジション、銀行明細の取り込み、Telegramボット。その土台として、個人用APIトークン、ログイン、役割つきの共有、リアルタイム更新、オフライン対応アプリ、エクスポート、9言語、自分のサーバーがあります。各セクションから該当のコードに移動できます。",
   "Catalog.title": "カタログ",
   "Catalog.intro": "販売中のすべての商品を、価格・サイズ・カラーとあわせて掲載しています。",
   "Catalog.categories": "カテゴリ",
@@ -1425,6 +1491,7 @@ export default {
     "メンバー全員が閲覧でき、編集できるメンバーが変更できる。1 世帯で最大 100 件",
   "FeatureGoals.fact3":
     "無料プランを含むすべてのプランで利用可。一覧はネットワークがなくても表示され、変更には接続が必要",
+  "FeatureGoals.fact3SelfHosted": "一覧はネットワークがなくても表示され、変更には接続が必要",
   "FeatureGoals.notYetBalance": "口座の残高に連動する貯金額",
   "FeatureGoals.code": "貯金目標のコードを読む",
   "FeatureRecurring.nav": "定期取引",
@@ -1624,8 +1691,11 @@ export default {
   "AudienceFamilies.a2":
     "いいえ。Pursekin に子ども用アカウントやお小遣いの機能はありません。参加した人は通常のメンバーとなり、閲覧者のロールでも世帯のすべての口座と取引が見えます。その点を踏まえて判断してください。",
   "AudienceFamilies.q3": "1つの世帯に7人以上で参加できますか？",
+  "AudienceFamilies.q3SelfHosted": "1つの世帯には何人まで参加できますか？",
   "AudienceFamilies.a3":
     "はい。自分のサーバーなら、Pursekin にメンバー数の上限はありません。Pursekin のクラウドでは、1世帯あたり最大6人までです。",
+  "AudienceFamilies.a3SelfHosted":
+    "何人でも参加できます。自分のサーバーなら、Pursekin にメンバー数の上限はありません。",
   "AudienceFamilies.q4": "世帯を Pursekin のクラウドから自分のサーバーに移せますか？",
   "AudienceFamilies.a4":
     "はい。世帯のオーナーがファイルに書き出し、そのファイルを自分のサーバーで新しい世帯として取り込みます。",

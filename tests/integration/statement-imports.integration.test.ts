@@ -1400,6 +1400,25 @@ const TO_SAVINGS = statement([
   [`2026-01-11`, `Coffee Bar`, -450],
 ])
 
+Deno.test("statement transfers: after 5000 candidates the excess stays unmatched and another amount gets a turn", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const other = await typed(sql, h, h.savings, 450, `2026-01-12`)
+    await typed(sql, h, h.savings, 25_000, `2026-01-11`)
+    await sql`
+      INSERT INTO transactions (id, group_id, account_id, category_id, kind, account_amount,
+        amount, currency, date, change_sequence)
+      SELECT uuidv7(), ${h.groupId}, ${h.savings}, ${h.salary}, 2, 25000,
+        25000, 'EUR', '2026-01-07', n FROM generate_series(1, 4999) n
+    `
+    const file = statement([
+      [`2026-01-10`, `Coffee`, -450],
+      [`2026-01-11`, `To savings`, -25_000],
+    ])
+    expect((await proposed(sql, h, file)).transfers).toEqual([other, null])
+  })
+})
+
 Deno.test("statement transfers: an accepted proposal saves one transfer out of the account, ignores the row's category and deletes the other entry; Undo brings the entry back", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)

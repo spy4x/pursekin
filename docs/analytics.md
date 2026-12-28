@@ -57,6 +57,8 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 | Event                     | Properties                    | When                                                                                 |
 | ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
 | `try-demo`                | `from`                        | A link to the public demo (home hero, feature, audience and comparison pages, `/about`, `/security`) |
+| `self-host`               | `from`                        | A click through to the self-hosting guide |
+| `blog-write-comment`      |                               | A click on the link to write a comment, before any comment is posted |
 | `contact`                 | `kind`                        | A link people write through on `/about`, `/security` or `/contact`. `kind` is `email`, `privacy`, `bug` or `security`; the message is never read |
 | `sign-in`                 | `from`                        | A link to the app's sign-in: the header's "Log in"                                    |
 | `sign-up`                 | `from`, optional `plan`       | A link to sign-up. Only the lifetime card sends `plan=lifetime`. The event records a click. |
@@ -78,19 +80,22 @@ nearest element that has one.
 
 ## Goals and funnels
 
-These exist in the Umami of seedsaas.com. A product built on Seed creates its own.
+The daily website goal in `.env.signals` is `sign-up`. It measures clicks through to sign-up.
+For completed registrations, read `signed-up` on the app's separate Umami website. The two
+counts cannot tell you which visitors finished signing up. Likewise, `try-demo` counts a click.
+The public demo sends no app events.
 
-| Report                                                  | What it counts                                    |
-| ------------------------------------------------------- | ------------------------------------------------- |
-| Goal: `try-demo`                                        | Clicks on "Try the demo", from every place        |
-| Goal: `github`                                          | Clicks through to the repository                  |
-| Goal: `newsletter-sent`                                 | Newsletter sign-ups the API accepted              |
-| Goal: `newsletter-confirmed`                            | Newsletter sign-ups confirmed from the mail       |
-| Funnel: any page (`/*`) → `try-demo`, 60 minutes        | Of all visitors, how many try the demo            |
+Pursekin has 22 saved Umami reports. Each event listed under goals has its own report. Each
+destination listed for a starting point has its own two-step funnel.
 
-The demo's sign-up page is not a funnel step: the SPA loads no tracker script and sends no page
-views, so the website's Umami never sees the visit. `try-demo` is the last step the website can
-see. The app's own events are separate ([below](#the-apps-events)).
+| Umami website | Reports | Events or steps |
+| --- | --- | --- |
+| `pursekin.com` | 9 goals | `sign-up`, `try-demo`, `self-host`, `github`, `contact`, `newsletter-subscribe`, `newsletter-sent`, `newsletter-confirmed`, `blog-write-comment` |
+| `pursekin.com` | 3 funnels | Any entry page → `sign-up`, `try-demo` or `self-host` |
+| `pursekin.com` | 3 funnels | Blog article in any supported language → `sign-up`, `try-demo` or `newsletter-sent` |
+| `pursekin.com` | 1 funnel | `newsletter-sent` → `newsletter-confirmed` |
+| `app.pursekin.com` | 4 goals | `signed-up`, `first-note`, `invited-member`, `upgraded` |
+| `app.pursekin.com` | 2 funnels | `signed-up` → `invited-member` or `upgraded` |
 
 ## Stats in the admin app
 
@@ -153,8 +158,8 @@ Do Not Track (`navigator.doNotTrack` is `1`), as the website's tracker does.
    app sends nothing and makes no request. The content security policy then allows that origin in
    `connect-src` ([security-headers.md](security-headers.md)). An address with a path works: only
    its origin is used, as on the website.
-3. Update the privacy page (`apps/mpa/routes/[[lang]]/privacy.tsx`): it says the demo counts
-   nothing, which is no longer true once the app sends these events.
+3. Leave the demo's app id empty to keep demo activity out of the reports. Update the
+   [privacy page](../apps/mpa/routes/[[lang]]/privacy.tsx) if your deployment differs.
 4. To see them in the admin app, set `UMAMI_API_URL` and `UMAMI_API_TOKEN` too
    ([Stats in the admin app](#stats-in-the-admin-app)). The token's user must be able to view the
    app's website.

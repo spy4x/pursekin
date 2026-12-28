@@ -152,6 +152,8 @@ export default {
   "HomeMaker.title": "Développé au grand jour par Anton Shubin",
   "HomeMaker.text":
     "Je m’appelle Anton. Je crée des logiciels depuis 2010 et je gère le cloud de Pursekin avec NeatSoft, ma société à Singapour. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent. Écrivez à <mail>{email}</mail>, je réponds.",
+  "HomeMaker.textSelfHosted":
+    "Je m’appelle Anton. Je crée des logiciels depuis 2010 et j’ai écrit Pursekin. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent.",
   "HomeMaker.about": "À propos de moi",
   "HomeMaker.code": "Lire le code sur GitHub",
   "HomeClosing.title": "Faites le tour avant de décider",
@@ -212,10 +214,12 @@ export default {
     "Pas encore sur l’App Store ni sur Google Play. Vous pouvez installer Pursekin depuis le navigateur de votre téléphone, et il s’ouvre sans connexion.",
   "HomeFaq.stopQuestion": "Que deviennent mes données si j’arrête de payer ?",
   "HomeFaq.stopAnswer":
-    "Elles restent. Vous pouvez toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter quoi que ce soit, il faut reprendre le forfait. Vous pouvez aussi déplacer votre foyer sur votre propre serveur.",
+    "Elles restent. Chaque membre du foyer garde l’accès qu’il avait, et le propriétaire peut les exporter à tout moment. Pour ajouter quoi que ce soit, il faut reprendre le forfait. Vous pouvez aussi déplacer votre foyer sur votre propre serveur.",
   "HomeHero.github": "Suivre le développement sur GitHub",
   "HomeHero.status":
     "En ligne et utilisable, dans le cloud ou sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
+  "HomeHero.statusSelfHosted":
+    "En ligne et utilisable, sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Fonctionne aujourd’hui",
   "HomeStatus.notBuilt": "Pas encore développé",
@@ -297,7 +301,7 @@ export default {
     "Écrivez à {email} dans les {days} jours suivant le premier paiement de votre abonnement, ou votre paiement unique, pour être remboursé en totalité.",
   "PricingPromise.keepTitle": "Vous arrêtez de payer, vous gardez vos données",
   "PricingPromise.keepText":
-    "Vous pouvez tout lire, modifier, supprimer et exporter. Ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget redevient possible dès que vous payez à nouveau.",
+    "Chacun garde l’accès qu’il avait, et le propriétaire peut tout exporter à tout moment. Ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget redevient possible dès que vous payez à nouveau.",
   "PricingPromise.moveTitle": "Passez sur votre propre serveur",
   "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
@@ -308,9 +312,9 @@ export default {
     "Non. Le prix est par foyer, pas par personne. Jusqu’à {members} personnes partagent un forfait, chacune avec son compte utilisateur.",
   "PricingFaq.stopQuestion": "Que se passe-t-il si j’arrête de payer ?",
   "PricingFaq.stopAnswer":
-    "Vos données restent. Tout le foyer peut toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait.",
+    "Vos données restent. Chaque membre du foyer garde l’accès qu’il avait : il peut les ouvrir, et modifier ou supprimer ce que son rôle permet. Le propriétaire peut les exporter à tout moment. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait.",
   "PricingFaq.stopAnswerOnce":
-    "Si vous avez un abonnement et arrêtez de payer, vos données restent. Tout le foyer peut toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait. Si vous avez payé une seule fois, il n’y a plus rien à payer.",
+    "Si vous avez un abonnement et arrêtez de payer, vos données restent. Chaque membre du foyer garde l’accès qu’il avait : il peut les ouvrir, et modifier ou supprimer ce que son rôle permet. Le propriétaire peut les exporter à tout moment. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait. Si vous avez payé une seule fois, il n’y a plus rien à payer.",
   "PricingFaq.moveQuestion": "Puis-je passer du cloud à mon propre serveur ?",
   "PricingFaq.moveAnswer":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",
@@ -502,6 +506,53 @@ export default {
   "PostFigure.noScript":
     "Affiché avec les chiffres de l’article. Activez JavaScript pour essayer les vôtres.",
   "PostFigure.rssLink": "Essayez-le sur le site : {link}",
+  "PostFigure.BillSplit.title": "Partagez les dépenses communes au prorata des revenus",
+  "PostFigure.BillSplit.lead":
+    "Saisissez vos deux salaires nets et ce que vous partagez en un mois.",
+  "PostFigure.BillSplit.yourPay": "Votre salaire net par mois",
+  "PostFigure.BillSplit.partnerPay": "Le salaire net de votre partenaire",
+  "PostFigure.BillSplit.costs": "Dépenses communes par mois ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Votre devise",
+  "PostFigure.BillSplit.partnerCurrency": "Devise de votre partenaire",
+  "PostFigure.BillSplit.rate": "{currency} pour un {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Taux de change",
+  "PostFigure.BillSplit.oneCurrency": "Même devise",
+  "PostFigure.BillSplit.byIncome": "Au prorata",
+  "PostFigure.BillSplit.halfEach": "Moitié-moitié",
+  "PostFigure.BillSplit.share": "Part",
+  "PostFigure.BillSplit.pays": "À payer",
+  "PostFigure.BillSplit.keeps": "Il reste",
+  "PostFigure.BillSplit.you": "Vous",
+  "PostFigure.BillSplit.partner": "Votre partenaire",
+  "PostFigure.BillSplit.youMore":
+    "Vous gagnez plus : au prorata, vous payez {difference} de plus que la moitié. Il vous reste {youKeep}, et {partnerKeeps} à votre partenaire.",
+  "PostFigure.BillSplit.partnerMore":
+    "Votre partenaire gagne plus : au prorata, vous payez {difference} de moins que la moitié. Il vous reste {youKeep}, et {partnerKeeps} à votre partenaire.",
+  "PostFigure.BillSplit.same": "Ici, les deux méthodes donnent le même résultat.",
+  "PostFigure.BillSplit.partnerShort":
+    "Moitié-moitié, votre partenaire devrait payer plus que son salaire. Au prorata, il lui reste {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "Moitié-moitié, vous devriez payer plus que votre salaire. Au prorata, il vous reste {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "Les dépenses communes dépassent vos deux salaires réunis. Aucun partage n’y changera rien : commencez par les dépenses.",
+  "PostFigure.BillSplit.parts": "Vous payez {youPay}, votre partenaire {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Vous payez {youPay}, votre partenaire {partnerPays} ({inTheirs} à votre taux). {sentence}",
+  "PostFigure.BillSplit.noYou": "Saisissez votre salaire net par mois.",
+  "PostFigure.BillSplit.noPartner": "Saisissez le salaire net de votre partenaire.",
+  "PostFigure.BillSplit.noCosts": "Saisissez vos dépenses communes du mois.",
+  "PostFigure.BillSplit.needsRate":
+    "Saisissez combien de {currency} vaut un {partnerCurrency} pour voir le partage.",
+  "PostFigure.BillSplit.invalid":
+    "Saisissez chaque montant sous forme d’un nombre de 0 ou plus, sans plus de décimales que n’en a sa devise, et un taux supérieur à 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Ces nombres sont trop grands pour un partage exact. Essayez-en de plus petits.",
+  "PostFigure.BillSplit.noIncome":
+    "Sans aucun salaire, il n’y a pas de prorata à calculer. Saisissez-en au moins un.",
+  "PostFigure.BillSplit.caption":
+    "Les deux parts font toujours le total. Le centime qui reste va à la part la plus proche du centime suivant, et à vous en cas d’égalité. Rien de ce que vous saisissez ne quitte cette page.",
+  "PostFigure.BillSplit.fallback":
+    "Avec des salaires nets de {you} et {partner} et {costs} de dépenses communes, le prorata donne {youPay} et {partnerPays}. Moitié-moitié, c’est {youHalf} et {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Écrire une note sans réseau",
   "PostFigure.OfflineSyncDemo.lead": "Écrivez une note hors ligne, puis rallumez le réseau.",
   "PostFigure.OfflineSyncDemo.network": "Réseau",
@@ -792,9 +843,13 @@ export default {
   "FeaturePageGoals.title": "Objectifs d’épargne avec un montant et une date",
   "FeaturePageGoals.description":
     "Fixez un objectif d’épargne avec un montant visé, la somme déjà épargnée et une date facultative. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Fixez un objectif d’épargne avec un montant visé, la somme déjà épargnée et une date facultative.",
   "FeaturePageGoals.h1": "Puis-je suivre des objectifs d’épargne dans Pursekin ?",
   "FeaturePageGoals.answer":
     "Oui. Donnez à un objectif un nom et un montant visé, indiquez ce que vous avez déjà épargné et ajoutez une date si vous le souhaitez. Pursekin affiche une barre avec le pourcentage épargné et ce qui reste, pour tout le foyer. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Oui. Donnez à un objectif un nom et un montant visé, indiquez ce que vous avez déjà épargné et ajoutez une date si vous le souhaitez. Pursekin affiche une barre avec le pourcentage épargné et ce qui reste, pour tout le foyer. Un foyer peut en avoir jusqu’à 100.",
   "FeaturePageGoals.summary":
     "Un montant visé, la somme déjà épargnée et une date facultative, pour tout le foyer.",
   "FeaturePageGoals.how1":
@@ -850,6 +905,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Le bot est-il facturé en supplément ?",
   "FeaturePageTelegramBot.costAnswer":
     "Non. Le bot n’est pas une option payante. Une opération ajoutée depuis la conversation compte comme une opération ajoutée dans l’app : si le forfait d’un foyer n’a plus de place pour d’autres opérations, elle est refusée aux deux endroits.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "Non. Le bot n’est pas une option payante.",
   "FeaturePageTelegramBot.alt":
     "La fenêtre Associer Telegram de Pursekin, avec un bouton Ouvrir Telegram, un message d’association à usage unique à copier et une note précisant que le code fonctionne une fois, pendant 10 minutes.",
   "FeaturePageTelegramBot.caption":
@@ -1108,6 +1164,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Disponible en Europe et au Royaume-Uni",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch : États-Unis et Canada uniquement. Pursekin : auto-hébergeable partout, ou dans le cloud.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch : États-Unis et Canada uniquement. Pursekin : auto-hébergeable partout.",
   "AlternativeMonarch.rowLogins": "Chaque membre du foyer se connecte avec son propre identifiant",
   "AlternativeMonarch.rowBankSync": "Synchronisation bancaire automatique",
   "AlternativeMonarch.rowBankSyncNote": "Monarch : via Plaid, Mastercard (Finicity) et MX.",
@@ -1144,6 +1202,8 @@ export default {
     "Monarch Money est-il disponible en Europe ou au Royaume-Uni ?",
   "AlternativeMonarch.europeAnswer":
     "Non. D’après la FAQ de Monarch, il n’est disponible qu’aux États-Unis et au Canada. Pursekin fonctionne dans le cloud, ou partout où vous l’hébergez.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "Non. D’après la FAQ de Monarch, il n’est disponible qu’aux États-Unis et au Canada. Pursekin fonctionne partout où vous l’hébergez.",
   "AlternativeMonarch.dataQuestion": "Puis-je importer mes données Monarch dans Pursekin ?",
   "AlternativeMonarch.dataAnswer":
     "Pas encore. Aujourd’hui, Pursekin ne peut pas importer un export de Monarch.",
@@ -1165,6 +1225,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Disponible en Europe et au Royaume-Uni",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot : banques américaines et App Store américain uniquement. Pursekin : auto-hébergeable partout, ou dans le cloud.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot : banques américaines et App Store américain uniquement. Pursekin : auto-hébergeable partout.",
   "AlternativeCopilot.rowCurrencies": "Des comptes dans plusieurs devises",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot ne gère que le dollar américain.",
   "AlternativeCopilot.rowTotal": "Un total converti dans une devise principale",
@@ -1208,6 +1270,8 @@ export default {
     "Copilot Money est-il disponible en Europe ou au Royaume-Uni ?",
   "AlternativeCopilot.europeAnswer":
     "Non. D’après son centre d’aide, Copilot ne gère que les établissements financiers américains et n’est présent que sur l’App Store américain. Pursekin fonctionne dans le cloud, ou partout où vous l’hébergez.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "Non. D’après son centre d’aide, Copilot ne gère que les établissements financiers américains et n’est présent que sur l’App Store américain. Pursekin fonctionne partout où vous l’hébergez.",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money gère-t-il plusieurs devises ?",
   "AlternativeCopilot.currenciesAnswer":
     "Non. Son centre d’aide indique qu’il ne gère que le dollar américain et ne convertit pas les opérations en devises étrangères. Pursekin conserve chaque compte dans sa propre devise et affiche un total unique, en nommant toute devise pour laquelle il n’a pas de taux de change.",
@@ -1441,6 +1505,8 @@ export default {
   "Features.title": "Fonctions de Pursekin : comptes, foyers, synchro",
   "FeaturesHero.lead":
     "Pursekin est en ligne, dans le cloud et en auto-hébergement. Ce qui marche aujourd’hui : des comptes dans n’importe quelle devise, leurs catégories, des transactions (réparties entre plusieurs catégories si vous voulez), des virements entre comptes, des budgets mensuels, des objectifs d’épargne, des étiquettes, des positions d’investissement, l’import de relevés bancaires et un bot Telegram, et le socle dessous : jetons d’API personnels, connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, l’export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin est en ligne. Ce qui marche aujourd’hui : des comptes dans n’importe quelle devise, leurs catégories, des transactions (réparties entre plusieurs catégories si vous voulez), des virements entre comptes, des budgets mensuels, des objectifs d’épargne, des étiquettes, des positions d’investissement, l’import de relevés bancaires et un bot Telegram, et le socle dessous : jetons d’API personnels, connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, l’export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
   "Catalog.title": "Catalogue",
   "Catalog.intro": "Tout ce que nous vendons, avec les prix, les tailles et les couleurs.",
   "Catalog.categories": "Catégories",
@@ -1491,6 +1557,8 @@ export default {
     "Tous les membres voient les objectifs et qui peut modifier les change ; jusqu’à 100 objectifs par foyer",
   "FeatureGoals.fact3":
     "Dans tous les forfaits, le gratuit compris ; la liste s’affiche sans réseau, les changements demandent une connexion",
+  "FeatureGoals.fact3SelfHosted":
+    "La liste s’affiche sans réseau, les changements demandent une connexion",
   "FeatureGoals.notYetBalance": "Une somme épargnée qui suit le solde d’un compte",
   "FeatureGoals.code": "Lire le code source des objectifs",
   "FeatureRecurring.nav": "Opérations récurrentes",
@@ -1702,8 +1770,11 @@ export default {
   "AudienceFamilies.a2":
     "Non. Pursekin ne propose ni comptes enfants ni argent de poche. Toute personne qui rejoint le foyer est un membre ordinaire, et même le rôle de lecteur montre tous les comptes et toutes les opérations du foyer : décidez en connaissance de cause.",
   "AudienceFamilies.q3": "Plus de six personnes peuvent-elles rejoindre un même foyer ?",
+  "AudienceFamilies.q3SelfHosted": "Combien de personnes peuvent rejoindre un même foyer ?",
   "AudienceFamilies.a3":
     "Oui, sur votre propre serveur, où Pursekin n’a aucune limite de membres. Le cloud Pursekin accepte jusqu’à 6 membres par foyer.",
+  "AudienceFamilies.a3SelfHosted":
+    "Autant que vous voulez : sur votre propre serveur, Pursekin n’a aucune limite de membres.",
   "AudienceFamilies.q4": "Puis-je déplacer notre foyer du cloud Pursekin vers mon propre serveur ?",
   "AudienceFamilies.a4":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",

@@ -153,6 +153,8 @@ export default {
   "HomeMaker.title": "Offen entwickelt von Anton Shubin",
   "HomeMaker.text":
     "Ich bin Anton. Ich entwickle seit 2010 Software und betreibe die Cloud von Pursekin über NeatSoft, meine Firma in Singapur. Der gesamte Code ist öffentlich, du kannst also prüfen, wie Pursekin mit deinem Geld umgeht. Schreib an <mail>{email}</mail>, ich antworte.",
+  "HomeMaker.textSelfHosted":
+    "Ich bin Anton. Ich entwickle seit 2010 Software und habe Pursekin geschrieben. Der gesamte Code ist öffentlich, du kannst also prüfen, wie Pursekin mit deinem Geld umgeht.",
   "HomeMaker.about": "Über mich",
   "HomeMaker.code": "Den Code auf GitHub lesen",
   "HomeClosing.title": "Sieh dich um, bevor du dich entscheidest",
@@ -213,10 +215,12 @@ export default {
     "Noch nicht im App Store oder bei Google Play. Du kannst Pursekin aus dem Browser deines Handys installieren, und es öffnet sich auch ohne Verbindung.",
   "HomeFaq.stopQuestion": "Was passiert mit meinen Daten, wenn ich nicht mehr zahle?",
   "HomeFaq.stopAnswer":
-    "Sie bleiben. Du kannst sie weiter öffnen, bearbeiten, löschen und exportieren. Um Neues hinzuzufügen, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
+    "Sie bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten, und der Inhaber kann sie jederzeit exportieren. Um Neues hinzuzufügen, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
   "HomeHero.github": "Die Entwicklung auf GitHub verfolgen",
   "HomeHero.status":
     "Läuft und ist nutzbar, in der Cloud oder auf deinem eigenen Server. Stand: {date}. <status>Zum aktuellen Stand</status>",
+  "HomeHero.statusSelfHosted":
+    "Läuft und ist nutzbar, auf deinem eigenen Server. Stand: {date}. <status>Zum aktuellen Stand</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Funktioniert heute",
   "HomeStatus.notBuilt": "Noch nicht gebaut",
@@ -295,7 +299,7 @@ export default {
     "Schreib innerhalb von {days} Tagen nach der ersten Abo-Zahlung oder nach der Einmalzahlung an {email}, und du bekommst alles erstattet.",
   "PricingPromise.keepTitle": "Nicht mehr zahlen, Daten behalten",
   "PricingPromise.keepText":
-    "Du kannst alles lesen, bearbeiten, löschen und exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
+    "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
   "PricingPromise.moveTitle": "Auf den eigenen Server umziehen",
   "PricingPromise.moveText":
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
@@ -307,9 +311,9 @@ export default {
     "Nein. Der Preis gilt pro Haushalt, nicht pro Person. Bis zu {members} Personen teilen sich einen Tarif, jede mit eigenem Benutzerkonto.",
   "PricingFaq.stopQuestion": "Was passiert, wenn ich nicht mehr zahle?",
   "PricingFaq.stopAnswer":
-    "Deine Daten bleiben. Alle im Haushalt können sie weiter öffnen, bearbeiten, löschen und exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder.",
+    "Deine Daten bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder.",
   "PricingFaq.stopAnswerOnce":
-    "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt können sie weiter öffnen, bearbeiten, löschen und exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
+    "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
   "PricingFaq.moveQuestion": "Kann ich von der Cloud auf meinen eigenen Server umziehen?",
   "PricingFaq.moveAnswer":
     "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
@@ -491,6 +495,53 @@ export default {
   "PostFigure.noScript":
     "Gezeigt mit den Zahlen des Beitrags. Schalte JavaScript ein, um deine eigenen auszuprobieren.",
   "PostFigure.rssLink": "Auf der Website ausprobieren: {link}",
+  "PostFigure.BillSplit.title": "Gemeinsame Kosten nach Einkommen aufteilen",
+  "PostFigure.BillSplit.lead":
+    "Gib beide Nettogehälter ein und was ihr im Monat gemeinsam ausgebt.",
+  "PostFigure.BillSplit.yourPay": "Dein Nettogehalt im Monat",
+  "PostFigure.BillSplit.partnerPay": "Nettogehalt der anderen Person",
+  "PostFigure.BillSplit.costs": "Gemeinsame Kosten im Monat ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Deine Währung",
+  "PostFigure.BillSplit.partnerCurrency": "Währung der anderen Person",
+  "PostFigure.BillSplit.rate": "{currency} für einen {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Wechselkurs",
+  "PostFigure.BillSplit.oneCurrency": "Gleiche Währung",
+  "PostFigure.BillSplit.byIncome": "Nach Einkommen",
+  "PostFigure.BillSplit.halfEach": "Halbe-halbe",
+  "PostFigure.BillSplit.share": "Anteil",
+  "PostFigure.BillSplit.pays": "Zahlt",
+  "PostFigure.BillSplit.keeps": "Behält",
+  "PostFigure.BillSplit.you": "Du",
+  "PostFigure.BillSplit.partner": "Andere Person",
+  "PostFigure.BillSplit.youMore":
+    "Du verdienst mehr, also zahlst du nach Einkommen {difference} mehr als die Hälfte. Dir bleiben {youKeep}, der anderen Person {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "Die andere Person verdient mehr, also zahlst du nach Einkommen {difference} weniger als die Hälfte. Dir bleiben {youKeep}, der anderen Person {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "Hier kommt bei beiden Wegen dasselbe heraus.",
+  "PostFigure.BillSplit.partnerShort":
+    "Bei halbe-halbe müsste die andere Person mehr zahlen, als sie verdient. Nach Einkommen behält sie {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "Bei halbe-halbe müsstest du mehr zahlen, als du verdienst. Nach Einkommen behältst du {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "Die gemeinsamen Kosten sind höher als eure beiden Gehälter zusammen. Daran ändert keine Aufteilung etwas, fangt also bei den Kosten an.",
+  "PostFigure.BillSplit.parts": "Du zahlst {youPay}, die andere Person {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Du zahlst {youPay}, die andere Person {partnerPays} ({inTheirs} zu deinem Kurs). {sentence}",
+  "PostFigure.BillSplit.noYou": "Gib dein Nettogehalt im Monat ein.",
+  "PostFigure.BillSplit.noPartner": "Gib das Nettogehalt der anderen Person ein.",
+  "PostFigure.BillSplit.noCosts": "Gib eure gemeinsamen Kosten im Monat ein.",
+  "PostFigure.BillSplit.needsRate":
+    "Gib ein, wie viele {currency} ein {partnerCurrency} kostet, dann erscheint die Aufteilung.",
+  "PostFigure.BillSplit.invalid":
+    "Gib jeden Betrag als Zahl ab 0 ein, mit höchstens so vielen Nachkommastellen, wie die Währung hat, und einen Kurs über 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Diese Zahlen sind zu groß, um sie genau aufzuteilen. Versuch es mit kleineren.",
+  "PostFigure.BillSplit.noIncome":
+    "Ohne Gehalt auf beiden Seiten gibt es kein Einkommen, nach dem sich aufteilen lässt. Gib mindestens eines ein.",
+  "PostFigure.BillSplit.caption":
+    "Beide Teile ergeben zusammen immer die Summe. Ein übriger Cent geht an den Teil, der näher am nächsten Cent liegt, bei Gleichstand an dich. Nichts, was du eingibst, verlässt diese Seite.",
+  "PostFigure.BillSplit.fallback":
+    "Bei Nettogehältern von {you} und {partner} und gemeinsamen Kosten von {costs} ergibt die Aufteilung nach Einkommen {youPay} und {partnerPays}. Halbe-halbe sind es {youHalf} und {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Eine Notiz ohne Netz schreiben",
   "PostFigure.OfflineSyncDemo.lead":
     "Schreib offline eine Notiz und schalte das Netz dann wieder ein.",
@@ -779,9 +830,13 @@ export default {
   "FeaturePageGoals.title": "Sparziele mit Zielbetrag und Datum verfolgen",
   "FeaturePageGoals.description":
     "Lege ein Sparziel mit Zielbetrag, bisher Gespartem und optionalem Datum fest. Sparziele gibt es in jedem Tarif.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Lege ein Sparziel mit Zielbetrag, bisher Gespartem und optionalem Datum fest.",
   "FeaturePageGoals.h1": "Kann ich in Pursekin Sparziele verfolgen?",
   "FeaturePageGoals.answer":
     "Ja. Gib einem Sparziel einen Namen und einen Zielbetrag, trage ein, was du bisher gespart hast, und füge bei Bedarf ein Datum hinzu. Pursekin zeigt für den ganzen Haushalt einen Balken mit dem gesparten Prozentsatz und dem, was noch fehlt. Sparziele gibt es in jedem Tarif.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Ja. Gib einem Sparziel einen Namen und einen Zielbetrag, trage ein, was du bisher gespart hast, und füge bei Bedarf ein Datum hinzu. Pursekin zeigt für den ganzen Haushalt einen Balken mit dem gesparten Prozentsatz und dem, was noch fehlt. Ein Haushalt kann bis zu 100 Sparziele haben.",
   "FeaturePageGoals.summary":
     "Ein Zielbetrag, das bisher Gesparte und ein optionales Datum, für den ganzen Haushalt.",
   "FeaturePageGoals.how1":
@@ -836,6 +891,8 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Kostet der Bot extra?",
   "FeaturePageTelegramBot.costAnswer":
     "Nein. Der Bot ist keine kostenpflichtige Zusatzfunktion. Eine Buchung aus dem Chat zählt wie eine aus der App: Hat der Tarif eines Haushalts keinen Platz für weitere Buchungen, geht es an beiden Stellen nicht.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted":
+    "Nein. Der Bot ist keine kostenpflichtige Zusatzfunktion.",
   "FeaturePageTelegramBot.alt":
     "Der Dialog „Telegram verknüpfen“ in Pursekin mit der Schaltfläche „Telegram öffnen“, einer einmaligen Nachricht zum Kopieren und dem Hinweis, dass der Code einmal und 10 Minuten lang gilt.",
   "FeaturePageTelegramBot.caption":
@@ -1092,6 +1149,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Verfügbar in Europa und Großbritannien",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: nur USA und Kanada. Pursekin: überall selbst hosten oder die Cloud nutzen.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: nur USA und Kanada. Pursekin: überall selbst hosten.",
   "AlternativeMonarch.rowLogins": "Jede Person im Haushalt meldet sich mit eigenem Login an",
   "AlternativeMonarch.rowBankSync": "Automatische Synchronisierung mit der Bank",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: über Plaid, Mastercard (Finicity) und MX.",
@@ -1127,6 +1186,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Gibt es Monarch Money in Europa oder Großbritannien?",
   "AlternativeMonarch.europeAnswer":
     "Nein. Laut den FAQ von Monarch ist es nur in den USA und Kanada verfügbar. Pursekin läuft in der Cloud oder überall, wo du es hostest.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "Nein. Laut den FAQ von Monarch ist es nur in den USA und Kanada verfügbar. Pursekin läuft überall, wo du es hostest.",
   "AlternativeMonarch.dataQuestion": "Kann ich meine Daten aus Monarch zu Pursekin mitnehmen?",
   "AlternativeMonarch.dataAnswer":
     "Noch nicht. Pursekin kann einen Export aus Monarch derzeit nicht importieren.",
@@ -1147,6 +1208,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Verfügbar in Europa und Großbritannien",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: nur US-Banken und nur im US-App-Store. Pursekin: überall selbst hosten oder die Cloud nutzen.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: nur US-Banken und nur im US-App-Store. Pursekin: überall selbst hosten.",
   "AlternativeCopilot.rowCurrencies": "Konten in mehreren Währungen",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot unterstützt nur US-Dollar.",
   "AlternativeCopilot.rowTotal": "Eine Gesamtsumme, umgerechnet in eine Hauptwährung",
@@ -1189,6 +1252,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Gibt es Copilot Money in Europa oder Großbritannien?",
   "AlternativeCopilot.europeAnswer":
     "Nein. Laut Hilfecenter unterstützt Copilot nur US-Finanzinstitute und ist nur im US-App-Store erhältlich. Pursekin läuft in der Cloud oder überall, wo du es hostest.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "Nein. Laut Hilfecenter unterstützt Copilot nur US-Finanzinstitute und ist nur im US-App-Store erhältlich. Pursekin läuft überall, wo du es hostest.",
   "AlternativeCopilot.currenciesQuestion": "Unterstützt Copilot Money mehrere Währungen?",
   "AlternativeCopilot.currenciesAnswer":
     "Nein. Laut Hilfecenter unterstützt Copilot nur US-Dollar und rechnet Buchungen in Fremdwährung nicht um. Pursekin führt jedes Konto in seiner eigenen Währung und zeigt eine Gesamtsumme; jede Währung ohne Wechselkurs wird dabei genannt.",
@@ -1420,6 +1485,8 @@ export default {
   "Features.title": "Pursekin-Funktionen: Konten, Haushalte, Sync, offline",
   "FeaturesHero.lead":
     "Pursekin läuft bereits, in der Cloud und selbst gehostet. Was heute funktioniert: Konten in jeder Währung, ihre Kategorien, Buchungen (auf Wunsch auf mehrere Kategorien verteilt), Umbuchungen, Monatsbudgets, Sparziele, Tags, Depotpositionen, der Import von Kontoauszügen und ein Telegram-Bot, und das Fundament darunter: persönliche API-Tokens, Anmeldung, Teilen mit Rollen, Änderungen in Echtzeit, eine Offline-App, Export, neun Sprachen und dein eigener Server. Jeder Abschnitt verlinkt den Code dahinter.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin läuft bereits. Was heute funktioniert: Konten in jeder Währung, ihre Kategorien, Buchungen (auf Wunsch auf mehrere Kategorien verteilt), Umbuchungen, Monatsbudgets, Sparziele, Tags, Depotpositionen, der Import von Kontoauszügen und ein Telegram-Bot, und das Fundament darunter: persönliche API-Tokens, Anmeldung, Teilen mit Rollen, Änderungen in Echtzeit, eine Offline-App, Export, neun Sprachen und dein eigener Server. Jeder Abschnitt verlinkt den Code dahinter.",
   "Catalog.title": "Katalog",
   "Catalog.intro": "Alles, was wir verkaufen, mit Preisen, Größen und Farben.",
   "Catalog.categories": "Kategorien",
@@ -1470,6 +1537,8 @@ export default {
     "Alle Mitglieder sehen Sparziele, wer bearbeiten darf, ändert sie; bis zu 100 Sparziele pro Haushalt",
   "FeatureGoals.fact3":
     "In jedem Tarif, auch im kostenlosen; die Liste erscheint auch ohne Netz, Änderungen brauchen eine Verbindung",
+  "FeatureGoals.fact3SelfHosted":
+    "Die Liste erscheint auch ohne Netz, Änderungen brauchen eine Verbindung",
   "FeatureGoals.notYetBalance": "Ein gesparter Betrag, der dem Kontostand eines Kontos folgt",
   "FeatureGoals.code": "Code der Sparziele lesen",
   "FeatureRecurring.nav": "Wiederkehrende Buchungen",
@@ -1681,8 +1750,11 @@ export default {
   "AudienceFamilies.a2":
     "Nein. Pursekin hat keine Benutzerkonten für Kinder und kein Taschengeld. Wer beitritt, ist ein normales Mitglied, und selbst die Rolle Betrachter zeigt alle Konten und Buchungen des Haushalts. Bedenke das bei deiner Entscheidung.",
   "AudienceFamilies.q3": "Können mehr als sechs Personen einem Haushalt beitreten?",
+  "AudienceFamilies.q3SelfHosted": "Wie viele Personen können einem Haushalt beitreten?",
   "AudienceFamilies.a3":
     "Ja, auf deinem eigenen Server, denn dort hat Pursekin kein Mitgliederlimit. In der Pursekin-Cloud sind bis zu 6 Mitglieder pro Haushalt möglich.",
+  "AudienceFamilies.a3SelfHosted":
+    "So viele du willst: Auf deinem eigenen Server hat Pursekin kein Mitgliederlimit.",
   "AudienceFamilies.q4":
     "Kann ich unseren Haushalt aus der Pursekin-Cloud auf meinen eigenen Server umziehen?",
   "AudienceFamilies.a4":

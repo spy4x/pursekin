@@ -1302,7 +1302,7 @@ describe("the public website", () => {
 
     expect(html).toContain(`$4 a month or $40 a year, in US dollars, per household of up to 6`)
     expect(html).toContain(`The price includes any VAT or sales tax`)
-    expect(html).toContain(`You can still read, edit, delete and export what it has`)
+    expect(html).toContain(`the owner can export the data at any time`)
     expect(html).toContain(`28 December 2026`)
     expect(html).toContain(`sold through Link, Stripe&#39;s merchant of record service`)
     expect(html).toContain(`LINK.COM*`)
@@ -1553,17 +1553,35 @@ describe("the public website", () => {
   it("says on the privacy page that visits are counted in a self-hosted Umami without cookies, and what it records", async () => {
     const { html } = await page("/privacy", withAnalytics)
 
-    expect(html).toContain(`<h2 id="website">This website and its statistics</h2>`)
+    expect(html).toContain(`<h2 id="website">Website and app statistics</h2>`)
     expect(html).toContain("counts visits with Umami, which I host myself")
     expect(html).toContain("It sets no cookies")
     expect(html).toContain("If your browser sends Do Not Track, nothing is counted.")
     expect(html).not.toContain("There are no advertising cookies, no analytics")
   })
 
+  it(`discloses the four optional cloud app events and what stays out of analytics`, async () => {
+    const { html } = await page(`/privacy`, withAnalytics)
+    const text = html.split(`<h2 id="website">`)[1].split(`<h2`)[0].replace(/\s+/g, ` `)
+    for (
+      const detail of [
+        `When app statistics are enabled`,
+        `create an account`,
+        `write your first note`,
+        `invite a member`,
+        `or upgrade`,
+        `never the actual page address`,
+        `no financial data`,
+        `The public demo sends none of these events`,
+      ]
+    ) expect(text).toContain(detail)
+    expect(text).not.toContain(`The app counts nothing`)
+  })
+
   it("says on the privacy page that no visits are counted while analytics is off", async () => {
     const { html } = await page("/privacy")
 
-    expect(html).toContain("This website keeps no visitor statistics, and neither does the app.")
+    expect(html).toContain(`This website keeps no visitor statistics.`)
     expect(html).not.toContain("Umami")
   })
 
@@ -1584,13 +1602,21 @@ describe("the public website", () => {
   it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
     const { html } = await page("/pricing")
 
-    expect(html).toContain("Read, edit, delete and export what you have.")
+    expect(html).toContain("the owner can export everything at any time")
     expect(html).toContain(
       "You cannot add accounts, transactions, transfers, categories or repeating entries, " +
         "invite members or set budget limits until you pay again.",
     )
-    expect(html).toContain("open it, edit it, delete it and export it")
+    expect(html).toContain("The owner can export it at any time.")
+    expect(html).not.toContain("delete it and export it")
     expect(html).toContain("inviting members and setting budget limits need the plan again")
+  })
+
+  it("says on the home page that only the owner can export when you stop paying", async () => {
+    const { html } = await page("/")
+
+    expect(html).toContain("the owner can export it at any time")
+    expect(html).not.toContain("delete and export it")
   })
 })
 

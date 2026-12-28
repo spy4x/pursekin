@@ -21,6 +21,8 @@ export interface PublishedDoc {
   summary: string
   /** Its Markdown, imported `with { type: "text" }`. */
   text: string
+  /** `text` reworded for a copy with billing off, where leaving out a passage is not enough. */
+  selfHosted?: (text: string) => string
   /** The SVG pictures it draws, by file name in `docs/`, each imported `with { type: "text" }`. */
   pictures?: Readonly<Record<string, string>>
 }
@@ -154,12 +156,40 @@ function docBody(source: string): string {
 }
 
 /**
- * A guide's Markdown, without the sentence that links the cloud's pricing page while billing is off
- * (`State.billing`): a self-hosted copy sells nothing.
+ * A guide's Markdown as a copy shows it. A passage only the cloud needs stands between
+ * `<!-- cloud -->` and `<!-- /cloud -->`, which GitHub hides. With billing on only the markers go.
+ * With billing off (`State.billing`) a self-hosted copy sells nothing, so the passage goes too.
  */
-export function guideText({ text }: PublishedDoc, billing: boolean): string {
-  return billing ? text : text.replace(/\s+[^.]*\]\(https:\/\/pursekin\.com\/pricing\)[^.]*\./g, ``)
+export function guideText({ text, selfHosted }: PublishedDoc, billing: boolean): string {
+  return cloudText(billing ? text : selfHosted?.(text) ?? text, billing)
 }
+
+/** `markdown` with its cloud-only passages resolved, as {@link guideText} reads them. */
+export function cloudText(markdown: string, billing: boolean): string {
+  // A passage cut from between list items leaves one marker line, which closes the gap below.
+  const marked = billing ? markdown : markdown.replace(CLOUD_PASSAGE, `<!-- cloud -->`)
+  const text = marked.replace(MARKER_LINES, (lines, at: number) => {
+    // `deno fmt` puts blank lines around a marker line, which would split a list in two.
+    const inList = LIST_LINE.test(marked.slice(0, at).split(`\n`).at(-1)!) &&
+      LIST_ITEM.test(marked.slice(at + lines.length))
+    return at + lines.length === marked.length ? `\n` : inList ? `\n` : `\n\n`
+  }).replace(MARKER, ``)
+  if (billing) return text
+  return text.replace(ORDERED_LIST, (list) => {
+    let step = 0
+    return list.replace(/^\d+(?=\. )/gm, () => `${++step}`)
+  })
+}
+
+const CLOUD_PASSAGE = /<!-- cloud -->[\s\S]*?<!-- \/cloud -->/g
+/** Marker lines of their own, with the blank lines around them. */
+const MARKER_LINES = /\n*(?:^<!-- \/?cloud -->$\n*)+/gm
+const MARKER = /<!-- \/?cloud -->/g
+const LIST_ITEM = /^(?:[-*+]|\d+\.) /
+/** A list item or the indented rest of one. */
+const LIST_LINE = /^(?:[-*+] |\d+\. | {2})/
+/** A numbered list: its first item, then every line that is another item or belongs to one. */
+const ORDERED_LIST = /^\d+\. .*(?:\n+(?:\d+\. | {2}).*)*/gm
 
 const HEADINGS = new Map<string, MarkdownHeading[]>()
 
@@ -211,7 +241,8 @@ export function readDoc(
   if (cached) return cached
   const group = PUBLISHED_DOCS.find((entry) => entry.docs.some((doc) => doc.slug === slug))!
   const guide = group.docs.find((entry) => entry.slug === slug)!
-  const { file, summary } = guide
+  const { file } = guide
+  const summary = cloudText(guide.summary, billing)
   const text = guideText(guide, billing)
   const title = /^# (.+)$/m.exec(text)?.[1].trim() ?? slug
   const body = docBody(text)

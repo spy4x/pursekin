@@ -130,6 +130,8 @@ export default {
   "HomeMaker.title": "由 Anton Shubin 公开开发",
   "HomeMaker.text":
     "我是 Anton，从 2010 年开始做软件，通过我在新加坡的公司 NeatSoft 运营 Pursekin 云端。Pursekin 的全部代码都是公开的，你可以查看它如何处理你的账目。写信到 <mail>{email}</mail>，我会回复。",
+  "HomeMaker.textSelfHosted":
+    "我是 Anton，从 2010 年开始做软件，Pursekin 是我写的。Pursekin 的全部代码都是公开的，你可以查看它如何处理你的账目。",
   "HomeMaker.about": "关于我",
   "HomeMaker.code": "在 GitHub 上阅读代码",
   "HomeClosing.title": "先看看，再决定",
@@ -184,10 +186,12 @@ export default {
     "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
   "HomeFaq.stopQuestion": "停止付费后，我的数据会怎样？",
   "HomeFaq.stopAnswer":
-    "数据会保留。你仍然可以打开、编辑、删除和导出，但要添加新内容，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器。",
+    "数据会保留。家庭里每个人的权限不变，所有者随时可以导出，但要添加新内容，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器。",
   "HomeHero.github": "在 GitHub 上关注开发进展",
   "HomeHero.status":
     "已上线，可以直接使用，云端或自己的服务器均可。更新于 {date}。<status>当前进展</status>",
+  "HomeHero.statusSelfHosted":
+    "已上线，可以直接使用，用自己的服务器即可。更新于 {date}。<status>当前进展</status>",
   "HomeQuickStart.terminal": "终端",
   "HomeStatus.works": "目前可用",
   "HomeStatus.notBuilt": "尚未完成",
@@ -258,7 +262,7 @@ export default {
     "订阅首次付款后，或一次性付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "PricingPromise.keepTitle": "停止付费，数据照样保留",
   "PricingPromise.keepText":
-    "已有数据仍可查看、编辑、删除和导出。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员或设置预算限额。",
+    "每个人的权限不变，所有者随时可以导出全部数据。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员或设置预算限额。",
   "PricingPromise.moveTitle": "迁移到你自己的服务器",
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
@@ -269,9 +273,9 @@ export default {
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",
   "PricingFaq.stopQuestion": "停止付费后会怎样？",
   "PricingFaq.stopAnswer":
-    "数据都还在。家庭里的每个人仍然可以打开、编辑、删除和导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。",
+    "数据都还在。家庭里每个人的权限不变：都可以打开，并按各自的角色编辑或删除。所有者随时可以导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。",
   "PricingFaq.stopAnswerOnce":
-    "如果你是订阅用户，停止付费后数据都还在。家庭里的每个人仍然可以打开、编辑、删除和导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。如果你是一次性付款，就不用再付任何费用。",
+    "如果你是订阅用户，停止付费后数据都还在。家庭里每个人的权限不变：都可以打开，并按各自的角色编辑或删除。所有者随时可以导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。如果你是一次性付款，就不用再付任何费用。",
   "PricingFaq.moveQuestion": "可以从云端迁移到自己的服务器吗？",
   "PricingFaq.moveAnswer":
     "可以。家庭的所有者把数据导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
@@ -434,6 +438,51 @@ export default {
   "Blog.breadcrumb": "面包屑导航",
   "PostFigure.noScript": "显示的是文章中的数字。开启 JavaScript 即可试试你自己的数字。",
   "PostFigure.rssLink": "在网站上试一试：{link}",
+  "PostFigure.BillSplit.title": "按收入分摊共同开销",
+  "PostFigure.BillSplit.lead": "输入两个人的税后工资和每月的共同开销。",
+  "PostFigure.BillSplit.yourPay": "你的税后月薪",
+  "PostFigure.BillSplit.partnerPay": "伴侣的税后月薪",
+  "PostFigure.BillSplit.costs": "每月共同开销（{currency}）",
+  "PostFigure.BillSplit.yourCurrency": "你的货币",
+  "PostFigure.BillSplit.partnerCurrency": "伴侣的货币",
+  "PostFigure.BillSplit.rate": "1 {partnerCurrency} 兑 {currency}",
+  "PostFigure.BillSplit.rateUnused": "汇率",
+  "PostFigure.BillSplit.oneCurrency": "货币相同",
+  "PostFigure.BillSplit.byIncome": "按收入分摊",
+  "PostFigure.BillSplit.halfEach": "各付一半",
+  "PostFigure.BillSplit.share": "比例",
+  "PostFigure.BillSplit.pays": "承担",
+  "PostFigure.BillSplit.keeps": "剩余",
+  "PostFigure.BillSplit.you": "你",
+  "PostFigure.BillSplit.partner": "伴侣",
+  "PostFigure.BillSplit.youMore":
+    "你的收入更高，所以按收入分摊，你要比一半多付 {difference}。你剩下 {youKeep}，伴侣剩下 {partnerKeeps}。",
+  "PostFigure.BillSplit.partnerMore":
+    "伴侣的收入更高，所以按收入分摊，你比一半少付 {difference}。你剩下 {youKeep}，伴侣剩下 {partnerKeeps}。",
+  "PostFigure.BillSplit.same": "这种情况下，两种分法结果一样。",
+  "PostFigure.BillSplit.partnerShort":
+    "各付一半的话，伴侣要付的比工资还多。按收入分摊，伴侣剩下 {partnerKeeps}。",
+  "PostFigure.BillSplit.youShort":
+    "各付一半的话，你要付的比工资还多。按收入分摊，你剩下 {youKeep}。",
+  "PostFigure.BillSplit.short":
+    "共同开销超过了两个人的工资总和。怎么分都解决不了，先从开销入手吧。",
+  "PostFigure.BillSplit.parts": "你付 {youPay}，伴侣付 {partnerPays}。{sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "你付 {youPay}，伴侣付 {partnerPays}（按你输入的汇率是 {inTheirs}）。{sentence}",
+  "PostFigure.BillSplit.noYou": "请输入你的税后月薪。",
+  "PostFigure.BillSplit.noPartner": "请输入伴侣的税后月薪。",
+  "PostFigure.BillSplit.noCosts": "请输入每月的共同开销。",
+  "PostFigure.BillSplit.needsRate":
+    "输入 1 {partnerCurrency} 可以兑换多少 {currency}，就能看到分摊结果。",
+  "PostFigure.BillSplit.invalid":
+    "每个金额请输入不小于 0 的数字，小数位数不要超过该货币的位数；汇率要大于 0。",
+  "PostFigure.BillSplit.tooLarge": "数字太大，无法精确分摊。请换小一点的数字。",
+  "PostFigure.BillSplit.noIncome":
+    "两个人都没有工资，就没有收入可以用来计算比例。请至少输入一份工资。",
+  "PostFigure.BillSplit.caption":
+    "两部分相加总是等于总额。多出的一分钱归更接近下一分的那一方，如果相同则归你。你输入的内容不会离开这个页面。",
+  "PostFigure.BillSplit.fallback":
+    "税后工资为 {you} 和 {partner}，共同开销为 {costs} 时，按收入分摊是 {youPay} 和 {partnerPays}，各付一半是 {youHalf} 和 {partnerHalf}。",
   "PostFigure.OfflineSyncDemo.title": "断网时写一条笔记",
   "PostFigure.OfflineSyncDemo.lead": "先在离线状态下写一条笔记，再把网络打开。",
   "PostFigure.OfflineSyncDemo.network": "网络",
@@ -691,9 +740,12 @@ export default {
   "FeaturePageGoals.title": "用目标金额和日期跟踪储蓄目标",
   "FeaturePageGoals.description":
     "设置储蓄目标：目标金额、已存金额和可选的截止日期。所有套餐都有储蓄目标。",
+  "FeaturePageGoals.descriptionSelfHosted": "设置储蓄目标：目标金额、已存金额和可选的截止日期。",
   "FeaturePageGoals.h1": "能在 Pursekin 里跟踪储蓄目标吗？",
   "FeaturePageGoals.answer":
     "可以。给目标起个名字、定一个目标金额，填上已存金额，需要的话再加一个截止日期。Pursekin 会用进度条显示已存的百分比和还差多少，全家人都能看到。所有套餐都有储蓄目标。",
+  "FeaturePageGoals.answerSelfHosted":
+    "可以。给目标起个名字、定一个目标金额，填上已存金额，需要的话再加一个截止日期。Pursekin 会用进度条显示已存的百分比和还差多少，全家人都能看到。每个家庭最多可以有 100 个目标。",
   "FeaturePageGoals.summary": "目标金额、已存金额和可选的截止日期，全家共享。",
   "FeaturePageGoals.how1":
     "打开“储蓄目标”，选择“新建目标”。填写名称、目标金额和已存金额，选择币种（默认是家庭的基准币种），需要的话再选一个截止日期。",
@@ -743,6 +795,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "机器人要额外收费吗？",
   "FeaturePageTelegramBot.costAnswer":
     "不用。机器人不是付费附加功能。在聊天中添加的交易和在应用中添加的计数方式相同，所以家庭的套餐没有空间添加更多交易时，两边都无法再添加。",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "不用。机器人不是付费附加功能。",
   "FeaturePageTelegramBot.alt":
     "Pursekin 的“关联 Telegram”对话框，包含“打开 Telegram”按钮、一条可复制的一次性关联消息，以及验证码只能使用一次、10 分钟内有效的提示。",
   "FeaturePageTelegramBot.caption": "示例页面。在这里关联一次，之后就能在 Telegram 聊天中记账。",
@@ -976,6 +1029,8 @@ export default {
   "AlternativeMonarch.rowEurope": "在欧洲和英国可用",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch：仅限美国和加拿大。Pursekin：可在任何地方自托管，也可使用云服务。",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch：仅限美国和加拿大。Pursekin：可在任何地方自托管。",
   "AlternativeMonarch.rowLogins": "家里每个人都用自己的账号登录",
   "AlternativeMonarch.rowBankSync": "自动银行同步",
   "AlternativeMonarch.rowBankSyncNote": "Monarch：通过 Plaid、Mastercard（Finicity）和 MX。",
@@ -1010,6 +1065,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Monarch Money 在欧洲或英国能用吗？",
   "AlternativeMonarch.europeAnswer":
     "不能。Monarch 的常见问题说，它目前只在美国和加拿大可用。Pursekin 可以在云端使用，部署在哪里也都能运行。",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "不能。Monarch 的常见问题说，它目前只在美国和加拿大可用。Pursekin 部署在哪里都能运行。",
   "AlternativeMonarch.dataQuestion": "我能把 Monarch 的数据迁移到 Pursekin 吗？",
   "AlternativeMonarch.dataAnswer": "暂时不行。目前 Pursekin 还不能导入 Monarch 的导出文件。",
   "AlternativeMonarch.costQuestion": "两者各要多少钱？",
@@ -1029,6 +1086,8 @@ export default {
   "AlternativeCopilot.rowEurope": "在欧洲和英国可用",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot：仅支持美国银行，且只在美国 App Store 上架。Pursekin：可在任何地方自托管，也可使用云服务。",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot：仅支持美国银行，且只在美国 App Store 上架。Pursekin：可在任何地方自托管。",
   "AlternativeCopilot.rowCurrencies": "多种货币的账户",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot 只支持美元。",
   "AlternativeCopilot.rowTotal": "换算成一种主货币的总额",
@@ -1070,6 +1129,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Copilot Money 在欧洲或英国能用吗？",
   "AlternativeCopilot.europeAnswer":
     "不能。Copilot 的帮助中心说，它只支持美国的金融机构，也只在美国 App Store 上架。Pursekin 可以在云端使用，部署在哪里也都能运行。",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "不能。Copilot 的帮助中心说，它只支持美国的金融机构，也只在美国 App Store 上架。Pursekin 部署在哪里都能运行。",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money 支持多种货币吗？",
   "AlternativeCopilot.currenciesAnswer":
     "不支持。Copilot 的帮助中心说，它只支持美元，也不会换算外币交易。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
@@ -1282,6 +1343,8 @@ export default {
   "Features.title": "Pursekin 功能：账户、家庭、同步、离线",
   "FeaturesHero.lead":
     "Pursekin 已上线，可用云服务，也可自托管。目前可用的功能：任意币种的账户、分类、交易（需要时可拆分到多个分类）、账户间转账、月度预算、储蓄目标、标签、投资持仓、银行对账单导入和 Telegram 机器人，以及底层能力：个人 API 令牌、登录、带角色的共享访问、实时更新、可离线使用的应用、导出、九种语言和你自己的服务器。每个部分都链接到对应的代码。",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin 已上线。目前可用的功能：任意币种的账户、分类、交易（需要时可拆分到多个分类）、账户间转账、月度预算、储蓄目标、标签、投资持仓、银行对账单导入和 Telegram 机器人，以及底层能力：个人 API 令牌、登录、带角色的共享访问、实时更新、可离线使用的应用、导出、九种语言和你自己的服务器。每个部分都链接到对应的代码。",
   "Catalog.title": "商品目录",
   "Catalog.intro": "在售的全部商品，附价格、尺码和颜色。",
   "Catalog.categories": "分类",
@@ -1323,6 +1386,7 @@ export default {
   "FeatureGoals.fact1": "已存金额达到目标金额即为达成；进度条显示百分比的整数部分",
   "FeatureGoals.fact2": "所有成员都能查看目标，有编辑权限的成员可以修改；每个家庭最多 100 个目标",
   "FeatureGoals.fact3": "所有套餐都有，免费套餐也有；没有网络也能看到列表，修改需要联网",
+  "FeatureGoals.fact3SelfHosted": "没有网络也能看到列表，修改需要联网",
   "FeatureGoals.notYetBalance": "跟随账户余额变化的已存金额",
   "FeatureGoals.code": "阅读储蓄目标代码",
   "FeatureRecurring.nav": "定期交易",
@@ -1511,8 +1575,10 @@ export default {
   "AudienceFamilies.a2":
     "不可以。Pursekin 没有儿童账号或零花钱功能。加入的人都是普通成员，即使是查看者角色，也能看到家庭里的每个账户和每笔交易，请想清楚再决定。",
   "AudienceFamilies.q3": "一个家庭可以超过六个人吗？",
+  "AudienceFamilies.q3SelfHosted": "一个家庭可以加入多少人？",
   "AudienceFamilies.a3":
     "可以，但要在你自己的服务器上，那里的 Pursekin 没有成员人数限制。Pursekin 云端每个家庭最多 6 名成员。",
+  "AudienceFamilies.a3SelfHosted": "人数不限：在你自己的服务器上，Pursekin 没有成员人数限制。",
   "AudienceFamilies.q4": "可以把家庭从 Pursekin 云端迁移到自己的服务器吗？",
   "AudienceFamilies.a4":
     "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",

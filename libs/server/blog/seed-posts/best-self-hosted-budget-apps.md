@@ -15,7 +15,7 @@ cover: covers/best-self-hosted-budget-apps.svg
 coverAlt: "A contest of money boxes on a long table. One of the contestants, a purse, sits in the judge's chair with a gavel, and its own podium stands empty."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2026-12-28T06:00:00Z
+publishAt: 2026-12-28T04:07:11Z
 newsletter: false
 devto: false
 ---

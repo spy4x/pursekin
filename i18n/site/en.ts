@@ -143,6 +143,8 @@ export default {
   "HomeMaker.title": "Made in the open by Anton Shubin",
   "HomeMaker.text":
     "I'm Anton. I have built software since 2010, and I run Pursekin's cloud through NeatSoft, my company in Singapore. All of Pursekin's code is public, so you can check how it handles your money. Write to <mail>{email}</mail> and I answer.",
+  "HomeMaker.textSelfHosted":
+    "I'm Anton. I have built software since 2010, and I wrote Pursekin. All of Pursekin's code is public, so you can check how it handles your money.",
   "HomeMaker.about": "About me",
   "HomeMaker.code": "Read the code on GitHub",
   "HomeClosing.title": "Look around before you decide",
@@ -201,10 +203,12 @@ export default {
     "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
   "HomeFaq.stopQuestion": "What happens to my data if I stop paying?",
   "HomeFaq.stopAnswer":
-    "It stays. You can still open, edit, delete and export it. To add anything new, you need the plan again. You can also move your household to your own server.",
+    "It stays. Everyone in the household keeps the access they had, and the owner can export it at any time. To add anything new, you need the plan again. You can also move your household to your own server.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
     "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",
+  "HomeHero.statusSelfHosted":
+    "Live and ready to use, on your own server. Updated {date}. <status>Where it stands</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Works today",
   "HomeStatus.notBuilt": "Not built yet",
@@ -282,7 +286,7 @@ export default {
     "Email {email} within {days} days of your first subscription payment, or of paying once, for a full refund.",
   "PricingPromise.keepTitle": "Stop paying, keep your data",
   "PricingPromise.keepText":
-    "Read, edit, delete and export what you have. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
+    "Everyone keeps the access they had, and the owner can export everything at any time. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
   "PricingPromise.moveTitle": "Move to your own server",
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
@@ -293,9 +297,9 @@ export default {
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",
   "PricingFaq.stopQuestion": "What happens if I stop paying?",
   "PricingFaq.stopAnswer":
-    "Your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
+    "Your data stays. Everyone in the household keeps the access they had: they can open it, and edit or delete what their role allows. The owner can export it at any time. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
   "PricingFaq.stopAnswerOnce":
-    "If you subscribe and stop paying, your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again. If you paid once, there is nothing more to pay.",
+    "If you subscribe and stop paying, your data stays. Everyone in the household keeps the access they had: they can open it, and edit or delete what their role allows. The owner can export it at any time. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again. If you paid once, there is nothing more to pay.",
   "PricingFaq.moveQuestion": "Can I move from the cloud to my own server?",
   "PricingFaq.moveAnswer":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",
@@ -438,6 +442,8 @@ export default {
   "FeaturesHero.title": "What Pursekin does today, and what comes next",
   "FeaturesHero.lead":
     "Pursekin is live, in the cloud and self-hosted. What works today: accounts in any currency, their categories, transactions (split across categories if you like), transfers between accounts, monthly budgets, savings goals, tags, investment positions, bank statement import and a Telegram bot, and the ground under them: personal API tokens, sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin is live. What works today: accounts in any currency, their categories, transactions (split across categories if you like), transfers between accounts, monthly budgets, savings goals, tags, investment positions, bank statement import and a Telegram bot, and the ground under them: personal API tokens, sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
   "FeaturesFaq.title": "Can Pursekin do that?",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "For developers",
@@ -490,6 +496,52 @@ export default {
   "Blog.breadcrumb": "Breadcrumb",
   "PostFigure.noScript": "Shown with the post's numbers. Turn on JavaScript to try your own.",
   "PostFigure.rssLink": "Try it on the website: {link}",
+  "PostFigure.BillSplit.title": "How to split your shared costs by income",
+  "PostFigure.BillSplit.lead": "Type both take-home salaries and what you share in a month.",
+  "PostFigure.BillSplit.yourPay": "Your monthly pay",
+  "PostFigure.BillSplit.partnerPay": "Your partner's monthly pay",
+  "PostFigure.BillSplit.costs": "Shared costs a month ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Your currency",
+  "PostFigure.BillSplit.partnerCurrency": "Partner's currency",
+  "PostFigure.BillSplit.rate": "{currency} for one {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Exchange rate",
+  "PostFigure.BillSplit.oneCurrency": "Same currency",
+  "PostFigure.BillSplit.byIncome": "By income",
+  "PostFigure.BillSplit.halfEach": "Half each",
+  "PostFigure.BillSplit.share": "Share",
+  "PostFigure.BillSplit.pays": "To pay",
+  "PostFigure.BillSplit.keeps": "Left over",
+  "PostFigure.BillSplit.you": "You",
+  "PostFigure.BillSplit.partner": "Your partner",
+  "PostFigure.BillSplit.youMore":
+    "You earn more, so by income you pay {difference} more than half. You keep {youKeep} and your partner keeps {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "Your partner earns more, so by income you pay {difference} less than half. You keep {youKeep} and your partner keeps {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "Both ways come out the same here.",
+  "PostFigure.BillSplit.partnerShort":
+    "Half each asks your partner for more than they bring home. By income they keep {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "Half each asks you for more than you bring home. By income you keep {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "The shared costs are more than you both bring home. No way of splitting fixes that, so start with the costs.",
+  "PostFigure.BillSplit.parts": "You pay {youPay}, your partner {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "You pay {youPay}, your partner {partnerPays} ({inTheirs} at your rate). {sentence}",
+  "PostFigure.BillSplit.noYou": "Type your monthly pay.",
+  "PostFigure.BillSplit.noPartner": "Type your partner's monthly pay.",
+  "PostFigure.BillSplit.noCosts": "Type the costs you share in a month.",
+  "PostFigure.BillSplit.needsRate":
+    "Type how many {currency} one {partnerCurrency} buys, and the parts will appear.",
+  "PostFigure.BillSplit.invalid":
+    "Type each amount as a number of 0 or more, with no more decimals than its currency has, and a rate above 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "These numbers are too large to split exactly. Try smaller ones.",
+  "PostFigure.BillSplit.noIncome":
+    "With no pay on either side, there is no income to split by. Type at least one salary.",
+  "PostFigure.BillSplit.caption":
+    "The two parts always add up to the total. An odd cent goes to the part that is closest to the next cent, and to you if it is a tie. Nothing you type leaves this page.",
+  "PostFigure.BillSplit.fallback":
+    "With take-home pay of {you} and {partner} and {costs} of shared costs, splitting by income makes it {youPay} and {partnerPays}. Half each makes it {youHalf} and {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Write a note with the network off",
   "PostFigure.OfflineSyncDemo.lead": "Write a note while offline, then turn the network back on.",
   "PostFigure.OfflineSyncDemo.network": "Network",
@@ -764,9 +816,13 @@ export default {
   "FeaturePageGoals.title": "Track savings goals with a target and a date",
   "FeaturePageGoals.description":
     "Set a savings goal with a target, the amount saved so far and an optional date. Goals are on every plan.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Set a savings goal with a target, the amount saved so far and an optional date.",
   "FeaturePageGoals.h1": "Can I track savings goals in Pursekin?",
   "FeaturePageGoals.answer":
     "Yes. Give a goal a name and a target, say what you have saved so far and add a date if you want one. Pursekin shows a bar with the percent saved and what is left, for the whole household. Goals are on every plan.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Yes. Give a goal a name and a target, say what you have saved so far and add a date if you want one. Pursekin shows a bar with the percent saved and what is left, for the whole household. A household holds up to 100 goals.",
   "FeaturePageGoals.summary":
     "A target, what is saved so far and an optional date, for the whole household.",
   "FeaturePageGoals.how1":
@@ -820,6 +876,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Does the bot cost extra?",
   "FeaturePageTelegramBot.costAnswer":
     "No. The bot is not a paid add-on. An entry from the chat counts like one from the app, so a household whose plan has no room for more transactions cannot add one in either place.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "No. The bot is not a paid add-on.",
   "FeaturePageTelegramBot.alt":
     "Pursekin's Link Telegram dialog, with an Open Telegram button, a one-time link message to copy and a note that the code works once, for 10 minutes.",
   "FeaturePageTelegramBot.caption":
@@ -1071,6 +1128,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Available in Europe and the UK",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: the US and Canada only. Pursekin: self-host it anywhere, or use the cloud.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: the US and Canada only. Pursekin: self-host it anywhere.",
   "AlternativeMonarch.rowLogins": "Each person in the household signs in with their own login",
   "AlternativeMonarch.rowBankSync": "Automatic bank sync",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: through Plaid, Mastercard (Finicity) and MX.",
@@ -1106,6 +1165,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Is Monarch Money available in Europe or the UK?",
   "AlternativeMonarch.europeAnswer":
     "No. Monarch's FAQ says it is only available in the US and Canada. Pursekin runs in the cloud, or wherever you host it.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "No. Monarch's FAQ says it is only available in the US and Canada. Pursekin runs wherever you host it.",
   "AlternativeMonarch.dataQuestion": "Can I bring my Monarch data to Pursekin?",
   "AlternativeMonarch.dataAnswer": "Not yet. Pursekin cannot import a Monarch export today.",
   "AlternativeMonarch.costQuestion": "What does each cost?",
@@ -1125,6 +1186,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Available in Europe and the UK",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere, or use the cloud.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere.",
   "AlternativeCopilot.rowCurrencies": "Accounts in several currencies",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot supports only US dollars.",
   "AlternativeCopilot.rowTotal": "A total converted to one main currency",
@@ -1166,6 +1229,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Is Copilot Money available in Europe or the UK?",
   "AlternativeCopilot.europeAnswer":
     "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs in the cloud, or wherever you host it.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs wherever you host it.",
   "AlternativeCopilot.currenciesQuestion": "Does Copilot Money support multiple currencies?",
   "AlternativeCopilot.currenciesAnswer":
     "No. Copilot's help center says it supports only US dollars and does not convert foreign currency transactions. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
@@ -1423,6 +1488,8 @@ export default {
     "Every member reads goals and an editor or above changes them; up to 100 goals per household",
   "FeatureGoals.fact3":
     "On every plan, free included; the list still shows with no network, while changes need a connection",
+  "FeatureGoals.fact3SelfHosted":
+    "The list still shows with no network, while changes need a connection",
   "FeatureGoals.notYetBalance": "A saved amount that follows an account's balance",
   "FeatureGoals.code": "Read the goals domain",
   "FeatureRecurring.nav": "Repeating entries",
@@ -1628,8 +1695,11 @@ export default {
   "AudienceFamilies.a2":
     "No. Pursekin has no child accounts or allowances. Anyone who joins is an ordinary member, and even the viewer role shows every account and transaction in the household, so decide with that in mind.",
   "AudienceFamilies.q3": "Can more than six people join one household?",
+  "AudienceFamilies.q3SelfHosted": "How many people can join one household?",
   "AudienceFamilies.a3":
     "Yes, on your own server, where Pursekin has no member limit. The Pursekin cloud allows up to 6 members per household.",
+  "AudienceFamilies.a3SelfHosted":
+    "As many as you like: Pursekin has no member limit on your own server.",
   "AudienceFamilies.q4": "Can I move our household from the Pursekin cloud to my own server?",
   "AudienceFamilies.a4":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",

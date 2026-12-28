@@ -149,6 +149,8 @@ export default {
   "HomeMaker.title": "Hecho en abierto por Anton Shubin",
   "HomeMaker.text":
     "Soy Anton. Creo software desde 2010 y llevo la nube de Pursekin a través de NeatSoft, mi empresa en Singapur. Todo el código de Pursekin es público, así que puedes comprobar cómo trata tu dinero. Escribe a <mail>{email}</mail> y te respondo.",
+  "HomeMaker.textSelfHosted":
+    "Soy Anton. Creo software desde 2010 y he escrito Pursekin. Todo el código de Pursekin es público, así que puedes comprobar cómo trata tu dinero.",
   "HomeMaker.about": "Sobre mí",
   "HomeMaker.code": "Lee el código en GitHub",
   "HomeClosing.title": "Echa un vistazo antes de decidir",
@@ -208,10 +210,12 @@ export default {
     "Todavía no está en el App Store ni en Google Play. Puedes instalar Pursekin desde el navegador del móvil, y se abre sin conexión.",
   "HomeFaq.stopQuestion": "¿Qué pasa con mis datos si dejo de pagar?",
   "HomeFaq.stopAnswer":
-    "Se quedan. Puedes seguir abriéndolos, editándolos, eliminándolos y exportándolos. Para añadir algo nuevo, necesitas volver a tener el plan. También puedes llevar tu hogar a tu propio servidor.",
+    "Se quedan. Todos en el hogar conservan el acceso que tenían, y el propietario puede exportarlos en cualquier momento. Para añadir algo nuevo, necesitas volver a tener el plan. También puedes llevar tu hogar a tu propio servidor.",
   "HomeHero.github": "Sigue el desarrollo en GitHub",
   "HomeHero.status":
     "Ya funciona y puedes usarlo, en la nube o en tu propio servidor. Actualizado el {date}. <status>Cómo va</status>",
+  "HomeHero.statusSelfHosted":
+    "Ya funciona y puedes usarlo, en tu propio servidor. Actualizado el {date}. <status>Cómo va</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Funciona hoy",
   "HomeStatus.notBuilt": "Aún no está hecho",
@@ -293,7 +297,7 @@ export default {
     "Escribe a {email} en los {days} días siguientes al primer pago de tu suscripción, o a tu pago único, y te devolvemos todo.",
   "PricingPromise.keepTitle": "Si dejas de pagar, tus datos siguen ahí",
   "PricingPromise.keepText":
-    "Puedes leer, editar, eliminar y exportar lo que tienes. No puedes añadir cuentas, movimientos, transferencias, categorías ni movimientos recurrentes, invitar miembros ni fijar límites de presupuesto hasta que vuelvas a pagar.",
+    "Todos conservan el acceso que tenían, y el propietario puede exportarlo todo en cualquier momento. No puedes añadir cuentas, movimientos, transferencias, categorías ni movimientos recurrentes, invitar miembros ni fijar límites de presupuesto hasta que vuelvas a pagar.",
   "PricingPromise.moveTitle": "Pásate a tu propio servidor",
   "PricingPromise.moveText": "Exporta tu hogar e impórtalo en tu propio servidor.",
   "PricingFaq.trialQuestion": "¿Hay una prueba gratis?",
@@ -304,9 +308,9 @@ export default {
     "No. El precio es por hogar, no por persona. Hasta {members} personas comparten un plan, cada una con su propia cuenta de usuario.",
   "PricingFaq.stopQuestion": "¿Qué pasa si dejo de pagar?",
   "PricingFaq.stopAnswer":
-    "Tus datos se quedan. Todos en el hogar pueden seguir abriéndolos, editándolos, eliminándolos y exportándolos. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan.",
+    "Tus datos se quedan. Todos en el hogar conservan el acceso que tenían: pueden abrirlos, y editar o eliminar lo que su rol permite. El propietario puede exportarlos en cualquier momento. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan.",
   "PricingFaq.stopAnswerOnce":
-    "Si tienes una suscripción y dejas de pagar, tus datos se quedan. Todos en el hogar pueden seguir abriéndolos, editándolos, eliminándolos y exportándolos. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan. Si pagaste una sola vez, no hay nada más que pagar.",
+    "Si tienes una suscripción y dejas de pagar, tus datos se quedan. Todos en el hogar conservan el acceso que tenían: pueden abrirlos, y editar o eliminar lo que su rol permite. El propietario puede exportarlos en cualquier momento. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan. Si pagaste una sola vez, no hay nada más que pagar.",
   "PricingFaq.moveQuestion": "¿Puedo pasar de la nube a mi propio servidor?",
   "PricingFaq.moveAnswer":
     "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",
@@ -498,6 +502,52 @@ export default {
   "PostFigure.noScript":
     "Se muestra con las cifras de la entrada. Activa JavaScript para probar las tuyas.",
   "PostFigure.rssLink": "Pruébalo en la web: {link}",
+  "PostFigure.BillSplit.title": "Reparte los gastos comunes según lo que gana cada uno",
+  "PostFigure.BillSplit.lead": "Escribe los dos sueldos netos y lo que compartís en un mes.",
+  "PostFigure.BillSplit.yourPay": "Tu sueldo neto al mes",
+  "PostFigure.BillSplit.partnerPay": "El sueldo neto de tu pareja",
+  "PostFigure.BillSplit.costs": "Gastos comunes al mes ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Tu moneda",
+  "PostFigure.BillSplit.partnerCurrency": "La moneda de tu pareja",
+  "PostFigure.BillSplit.rate": "{currency} por un {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Tipo de cambio",
+  "PostFigure.BillSplit.oneCurrency": "Misma moneda",
+  "PostFigure.BillSplit.byIncome": "Según ingresos",
+  "PostFigure.BillSplit.halfEach": "A medias",
+  "PostFigure.BillSplit.share": "Parte",
+  "PostFigure.BillSplit.pays": "Paga",
+  "PostFigure.BillSplit.keeps": "Le queda",
+  "PostFigure.BillSplit.you": "Tú",
+  "PostFigure.BillSplit.partner": "Tu pareja",
+  "PostFigure.BillSplit.youMore":
+    "Ganas más, así que en proporción pagas {difference} más que a medias. A ti te quedan {youKeep} y a tu pareja, {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "Tu pareja gana más, así que en proporción pagas {difference} menos que a medias. A ti te quedan {youKeep} y a tu pareja, {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "Aquí las dos formas dan lo mismo.",
+  "PostFigure.BillSplit.partnerShort":
+    "A medias, a tu pareja le toca pagar más de lo que cobra. En proporción le quedan {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "A medias, te toca pagar más de lo que cobras. En proporción te quedan {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "Los gastos comunes superan lo que cobráis entre los dos. Ningún reparto arregla eso: empezad por los gastos.",
+  "PostFigure.BillSplit.parts": "Tú pagas {youPay} y tu pareja, {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Tú pagas {youPay} y tu pareja, {partnerPays} ({inTheirs} con tu tipo de cambio). {sentence}",
+  "PostFigure.BillSplit.noYou": "Escribe tu sueldo neto al mes.",
+  "PostFigure.BillSplit.noPartner": "Escribe el sueldo neto de tu pareja.",
+  "PostFigure.BillSplit.noCosts": "Escribe los gastos comunes de un mes.",
+  "PostFigure.BillSplit.needsRate":
+    "Escribe cuántos {currency} vale un {partnerCurrency} y aparecerá el reparto.",
+  "PostFigure.BillSplit.invalid":
+    "Escribe cada importe como un número de 0 o más, sin más decimales de los que tiene su moneda, y un tipo de cambio mayor que 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Son números demasiado grandes para repartirlos con exactitud. Prueba con otros más pequeños.",
+  "PostFigure.BillSplit.noIncome":
+    "Sin ningún sueldo no hay ingresos con los que calcular la proporción. Escribe al menos uno.",
+  "PostFigure.BillSplit.caption":
+    "Las dos partes siempre suman el total. El céntimo suelto va a la parte que esté más cerca del céntimo siguiente y, si hay empate, a la tuya. Nada de lo que escribes sale de esta página.",
+  "PostFigure.BillSplit.fallback":
+    "Con sueldos netos de {you} y {partner} y {costs} de gastos comunes, en proporción tocan {youPay} y {partnerPays}. A medias, {youHalf} y {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Escribe una nota sin conexión",
   "PostFigure.OfflineSyncDemo.lead":
     "Escribe una nota sin conexión y luego vuelve a activar la red.",
@@ -783,9 +833,13 @@ export default {
   "FeaturePageGoals.title": "Metas de ahorro con un objetivo y una fecha",
   "FeaturePageGoals.description":
     "Crea una meta de ahorro con su objetivo, lo ahorrado hasta ahora y una fecha opcional. Las metas están en todos los planes.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Crea una meta de ahorro con su objetivo, lo ahorrado hasta ahora y una fecha opcional.",
   "FeaturePageGoals.h1": "¿Puedo seguir metas de ahorro en Pursekin?",
   "FeaturePageGoals.answer":
     "Sí. Dale a una meta un nombre y un objetivo, indica lo que llevas ahorrado y añade una fecha si quieres. Pursekin muestra una barra con el porcentaje ahorrado y lo que falta, para todo el hogar. Las metas están en todos los planes.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Sí. Dale a una meta un nombre y un objetivo, indica lo que llevas ahorrado y añade una fecha si quieres. Pursekin muestra una barra con el porcentaje ahorrado y lo que falta, para todo el hogar. Un hogar puede tener hasta 100 metas.",
   "FeaturePageGoals.summary":
     "Un objetivo, lo ahorrado hasta ahora y una fecha opcional, para todo el hogar.",
   "FeaturePageGoals.how1":
@@ -839,6 +893,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "¿El bot tiene un coste adicional?",
   "FeaturePageTelegramBot.costAnswer":
     "No. El bot no es un complemento de pago. Un movimiento desde el chat cuenta igual que uno desde la app, así que un hogar cuyo plan no admite más movimientos no puede añadirlo en ninguno de los dos sitios.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "No. El bot no es un complemento de pago.",
   "FeaturePageTelegramBot.alt":
     "Diálogo Vincular Telegram de Pursekin, con un botón Abrir Telegram, un mensaje de vinculación de un solo uso para copiar y un aviso de que el código funciona una vez, durante 10 minutos.",
   "FeaturePageTelegramBot.caption":
@@ -1099,6 +1154,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Disponible en Europa y el Reino Unido",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: solo EE. UU. y Canadá. Pursekin: alójalo donde quieras, o usa la nube.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: solo EE. UU. y Canadá. Pursekin: alójalo donde quieras.",
   "AlternativeMonarch.rowLogins": "Cada persona del hogar entra con su propio acceso",
   "AlternativeMonarch.rowBankSync": "Sincronización automática con el banco",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: a través de Plaid, Mastercard (Finicity) y MX.",
@@ -1134,6 +1191,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "¿Monarch Money está disponible en Europa o el Reino Unido?",
   "AlternativeMonarch.europeAnswer":
     "No. La FAQ de Monarch dice que solo está disponible en EE. UU. y Canadá. Pursekin funciona en la nube, o donde lo alojes.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "No. La FAQ de Monarch dice que solo está disponible en EE. UU. y Canadá. Pursekin funciona donde lo alojes.",
   "AlternativeMonarch.dataQuestion": "¿Puedo llevar mis datos de Monarch a Pursekin?",
   "AlternativeMonarch.dataAnswer":
     "Todavía no. Hoy Pursekin no puede importar una exportación de Monarch.",
@@ -1154,6 +1213,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Disponible en Europa y el Reino Unido",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: solo bancos de EE. UU. y la App Store de EE. UU. Pursekin: alójalo donde quieras, o usa la nube.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: solo bancos de EE. UU. y la App Store de EE. UU. Pursekin: alójalo donde quieras.",
   "AlternativeCopilot.rowCurrencies": "Cuentas en varias monedas",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot solo admite dólares estadounidenses.",
   "AlternativeCopilot.rowTotal": "Un total convertido a una moneda principal",
@@ -1195,6 +1256,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "¿Copilot Money está disponible en Europa o el Reino Unido?",
   "AlternativeCopilot.europeAnswer":
     "No. El centro de ayuda de Copilot dice que solo admite entidades financieras de EE. UU. y que solo está en la App Store de EE. UU. Pursekin funciona en la nube, o donde lo alojes.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "No. El centro de ayuda de Copilot dice que solo admite entidades financieras de EE. UU. y que solo está en la App Store de EE. UU. Pursekin funciona donde lo alojes.",
   "AlternativeCopilot.currenciesQuestion": "¿Copilot Money admite varias monedas?",
   "AlternativeCopilot.currenciesAnswer":
     "No. El centro de ayuda de Copilot dice que solo admite dólares estadounidenses y que no convierte las transacciones en moneda extranjera. Pursekin mantiene cada cuenta en su propia moneda, muestra un único total e indica qué monedas no tienen tipo de cambio.",
@@ -1423,6 +1486,8 @@ export default {
   "Features.title": "Funciones de Pursekin: cuentas, hogares, sincronización",
   "FeaturesHero.lead":
     "Pursekin ya funciona, en la nube y en tu propio servidor. Lo que funciona hoy: cuentas en cualquier moneda, sus categorías, transacciones (repartidas entre categorías si quieres), transferencias entre cuentas, presupuestos mensuales, metas de ahorro, etiquetas, posiciones de inversión, importación de extractos bancarios y un bot de Telegram, y lo que hay debajo: tokens de API personales, inicio de sesión, acceso compartido con roles, actualizaciones en vivo, una app sin conexión, exportación, nueve idiomas y tu propio servidor. Cada sección enlaza a su código.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin ya funciona. Lo que funciona hoy: cuentas en cualquier moneda, sus categorías, transacciones (repartidas entre categorías si quieres), transferencias entre cuentas, presupuestos mensuales, metas de ahorro, etiquetas, posiciones de inversión, importación de extractos bancarios y un bot de Telegram, y lo que hay debajo: tokens de API personales, inicio de sesión, acceso compartido con roles, actualizaciones en vivo, una app sin conexión, exportación, nueve idiomas y tu propio servidor. Cada sección enlaza a su código.",
   "Catalog.title": "Catálogo",
   "Catalog.intro": "Todo lo que vendemos, con precios, tallas y colores.",
   "Catalog.categories": "Categorías",
@@ -1473,6 +1538,7 @@ export default {
     "Todos los miembros ven las metas y quien puede editar las cambia; hasta 100 metas por hogar",
   "FeatureGoals.fact3":
     "En todos los planes, también el gratuito; la lista se ve sin red, y los cambios necesitan conexión",
+  "FeatureGoals.fact3SelfHosted": "La lista se ve sin red, y los cambios necesitan conexión",
   "FeatureGoals.notYetBalance": "Una cantidad ahorrada que siga el saldo de una cuenta",
   "FeatureGoals.code": "Ver el código de las metas",
   "FeatureRecurring.nav": "Movimientos recurrentes",
@@ -1683,8 +1749,11 @@ export default {
   "AudienceFamilies.a2":
     "No. Pursekin no tiene cuentas de usuario para niños ni dinero de bolsillo. Quien se une es un miembro normal, e incluso el rol de lector muestra todas las cuentas y movimientos del hogar, así que tenlo en cuenta al decidir.",
   "AudienceFamilies.q3": "¿Pueden unirse más de seis personas a un hogar?",
+  "AudienceFamilies.q3SelfHosted": "¿Cuántas personas pueden unirse a un hogar?",
   "AudienceFamilies.a3":
     "Sí, en tu propio servidor, donde Pursekin no tiene límite de miembros. La nube de Pursekin permite hasta 6 miembros por hogar.",
+  "AudienceFamilies.a3SelfHosted":
+    "Las que quieras: en tu propio servidor, Pursekin no tiene límite de miembros.",
   "AudienceFamilies.q4": "¿Puedo pasar nuestro hogar de la nube de Pursekin a mi propio servidor?",
   "AudienceFamilies.a4":
     "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",

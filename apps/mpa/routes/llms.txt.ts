@@ -9,6 +9,11 @@ import { DOCS_PATH } from "../docs-site.ts"
 import { livePages, type SitePage } from "../pages.ts"
 import { define } from "../utils.ts"
 
+/** What Pursekin is and where it stands, in English: the summary under the title. */
+const llmsSummary = (billing: boolean) =>
+  `${siteEnglishText().t(`HomeHero.definition`)} ` +
+  `Status: live${billing ? `, in the cloud and self-hosted` : ``}.`
+
 /**
  * The website for AI assistants (llmstxt.org): what Pursekin is, in the home page's entity sentence
  * and with its status, then every public page with its
@@ -17,10 +22,6 @@ import { define } from "../utils.ts"
  * is live or the API cannot answer. A Catalog section names the catalog's page and each category's,
  * and is left out while the catalog is off, has no published item, or the API cannot answer.
  */
-/** What Pursekin is and where it stands, in English: the summary under the title. */
-export const LLMS_SUMMARY = `${siteEnglishText().t(`HomeHero.definition`)} ` +
-  `Status: live, in the cloud and self-hosted.`
-
 export const handler = define.handlers({
   async GET(ctx) {
     const [blog, catalog] = await Promise.all([
@@ -35,7 +36,7 @@ export const handler = define.handlers({
     })
     const body = llmsTxt({
       title: SITE_NAME,
-      summary: LLMS_SUMMARY,
+      summary: llmsSummary(ctx.state.billing),
       sections: [
         {
           title: `Pages`,

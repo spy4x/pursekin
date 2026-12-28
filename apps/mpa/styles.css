@@ -54,6 +54,11 @@
 .dark :is(.blog-cover, .blog-covers img) {
   filter: brightness(0.6) contrast(1.15);
 }
+/* The drawings in a post's text have the same pale ground. They are the SVG files: a screenshot is
+   a raster file and keeps its own colours. */
+.dark [data-e2e="blog-post-body"] > .pc-prose img[src$=".svg"] {
+  filter: brightness(0.6) contrast(1.15);
+}
 
 /* A dark screenshot in a post's text melts into the near-black canvas, so the dark theme gives the
    body's pictures a hairline edge. Only the Markdown chunks: a live figure and the cover draw their

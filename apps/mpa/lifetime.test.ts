@@ -189,6 +189,14 @@ describe(`the lifetime plan on the website`, () => {
     }
   })
 
+  it(`says on the pricing page that only the owner can export when you stop paying`, async () => {
+    const html = textOf(await at(BEFORE, () => body(website(), `/pricing`)))
+
+    expect(html).toContain(`If you subscribe and stop paying, your data stays.`)
+    expect(html).toContain(`The owner can export it at any time.`)
+    expect(html).not.toContain(`delete it and export it`)
+  })
+
   it(`answers how it compares with the subscription from the prices of that moment`, async () => {
     const get = website()
 
