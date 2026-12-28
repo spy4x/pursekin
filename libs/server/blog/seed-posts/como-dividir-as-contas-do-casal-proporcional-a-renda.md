@@ -105,7 +105,7 @@ A cotação muda todo dia, então qual delas vale? **Escolham um dia do mês, co
 essa cotação até o mês seguinte**, tanto no salário quanto nas contas.
 
 O dia faz muita diferença? Se o dólar fosse de R$ 5,00 para R$ 5,20, o salário de Cris contaria como R$ 6.240 e a parte seria de
-R$ 3.046,88. São R$ 46,88 a mais. Merece uma regra, mas não uma noite de discussão.
+R$ 3.046,87. São R$ 46,87 a mais. Merece uma regra, mas não uma noite de discussão.
 
 ![Dardos espetados na parede, em um abajur e em um cacto, em volta de um calendário em branco. Só um acertou o calendário.](/shots/blog-split-calendar-darts.svg)
 

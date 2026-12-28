@@ -3,7 +3,7 @@ slug: como-dividir-los-gastos-en-pareja-segun-ingresos
 language: es
 translationOf: how-to-split-bills-as-a-couple-based-on-income
 title: "Cómo dividir los gastos en pareja según los ingresos"
-seoTitle: "Cómo dividir los gastos en pareja según los ingresos: calculadora"
+seoTitle: "Cómo dividir gastos en pareja: calculadora por ingresos"
 description: "Sumad los dos sueldos netos: quien trae el 60 % paga el 60 % de los gastos. Con calculadora, un mes completo, las pagas extra y sueldos en dos monedas."
 tldr:
   - "Tu parte de los gastos es tu parte de los ingresos: quien trae el 60 % del dinero paga el 60 %."
