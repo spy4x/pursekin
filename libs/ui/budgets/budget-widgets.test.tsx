@@ -248,6 +248,13 @@ describe("the overview's budgets widget", () => {
       .toContain("28 Nov")
   })
 
+  it("draws a copy saved before months carried a rate date, with no rates line", () => {
+    const saved = result([limitRow(FOOD, 100, 500)])
+    delete (saved.budgets as Partial<BudgetMonth>).rateDate
+
+    expect(card(saved, { ...CONTEXT, sharedRateDate: null }).line("rates")).toBe(null)
+  })
+
   it("counts an envelope with less than nothing left as over, in the main currency", () => {
     const envelope = (available: number, assigned = 0) => ({
       assigned,

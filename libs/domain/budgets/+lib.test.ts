@@ -1465,7 +1465,7 @@ describe("how a month's budgets stand", () => {
     expect(standing.over).toEqual([{ categoryId: food, amount: 100, currency: "USD" }])
   })
 
-  it("says nothing of a parent whose children's sum left a currency out once it counts it", () => {
+  it("names the currency a parent's summed limit left out once that parent is counted", () => {
     const standing = budgetStanding(month([
       limitRow(food, 400, 300, { source: BudgetLimitSource.CHILDREN, leftOut: ["THB"] }),
     ]))

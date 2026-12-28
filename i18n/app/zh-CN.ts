@@ -1152,7 +1152,7 @@ export default {
   "OverviewScreen.rangeTooLong": "请选择一年以内的范围。",
   "OverviewScreen.asOf": "截至{time}",
   "OverviewScreen.zoneNote": "{city}时间",
-  "OverviewScreen.rates": "其他货币按每日汇率换算，最新汇率为 {date}",
+  "OverviewScreen.rates": "其他货币按每日汇率换算，最新汇率日期为 {date}",
   "OverviewScreen.hide": "隐藏小组件",
   "OverviewView.opening": "正在打开概览…",
   "OverviewView.saveFailed": "没能保存你的布局。请检查网络连接后重试。",
@@ -2728,7 +2728,7 @@ export default {
   "MoneyWidgets.incomeError": "无法加载收入。",
   "MoneyWidgets.spendingError": "无法加载支出。",
   "MoneyWidgets.about": "约 {amount}",
-  "MoneyWidgets.rates": "按每日汇率换算，最新汇率为 {date}",
+  "MoneyWidgets.rates": "按每日汇率换算，最新汇率日期为 {date}",
   "MoneyWidgets.netLeftOut": {
     "other": "未计入 {currencies} 的收入和支出：暂无汇率。",
   },

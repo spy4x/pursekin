@@ -79,7 +79,7 @@ const LINK_CLASS = `pc-link inline-flex min-h-11 items-center self-start text-sm
  */
 function printedRateDate(budgets: BudgetMonth): string | null {
   const limits = budgets.method !== BudgetMethod.ENVELOPES && budgetStanding(budgets).total > 0
-  return limits ? budgets.rateDate : null
+  return limits ? budgets.rateDate ?? null : null
 }
 
 /** The card's body: the month, the sentence, the bars and the link to the Budgets screen. */
