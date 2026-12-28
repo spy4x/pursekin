@@ -581,6 +581,7 @@ function OverviewWidgetCard(
     })
     : null
   const savedAt = load.status === "ready" ? load.savedAt : null
+  const asOf = savedAt !== null && t.t(`OverviewScreen.asOf`, { time: format.time(savedAt) })
   return (
     <WidgetCard
       // Fills its grid cell, so the cards of a row share one height and their figures line up.
@@ -590,9 +591,10 @@ function OverviewWidgetCard(
       // needs less than its widget's height says so.
       size={drawing?.size ?? (drawing?.status === "empty" ? "stat" : widget.size)}
       status={drawing ? drawing.status : load.status === "error" ? "error" : "loading"}
-      caption={savedAt === null
-        ? drawing?.caption
-        : t.t(`OverviewScreen.asOf`, { time: format.time(savedAt) })}
+      // A saved copy keeps the widget's own caption; the no-break space keeps the dot with it.
+      caption={asOf && drawing?.caption
+        ? <>{drawing.caption}{`\u00a0· `}{asOf}</>
+        : asOf || drawing?.caption}
       loadingLabel={t.t(view.loadingKey)}
       errorMessage={t.t(view.errorKey)}
       onRetry={onRetry}

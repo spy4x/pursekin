@@ -267,7 +267,6 @@ const outboxLane = (kinds: OutboxKindFilter) =>
     demo
       ? (userId) =>
         seedWorkspace(
-          new AppDbBase({ sql }),
           sql,
           userId,
           demoDataSeed(new Date()),

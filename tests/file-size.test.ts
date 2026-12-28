@@ -18,7 +18,7 @@ import { fromFileUrl } from "@std/path"
 export const LIMIT = 800
 
 /** Source files over `LIMIT` lines today. Lower it when a change splits one; never raise it. */
-export const LARGE_SOURCE_FILES = 10
+export const LARGE_SOURCE_FILES = 9
 
 /** Test files over `LIMIT` lines today. Lower it when a change splits one; never raise it. */
 export const LARGE_TEST_FILES = 60
