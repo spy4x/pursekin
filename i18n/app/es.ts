@@ -1492,6 +1492,7 @@ export default {
   "OverviewScreen.rangeTooLong": "Elige un rango de un año como máximo.",
   "OverviewScreen.asOf": "Actualizado a las {time}",
   "OverviewScreen.zoneNote": "hora de {city}",
+  "OverviewScreen.rates": "Otras divisas al tipo de cambio de cada día, el más reciente del {date}",
   "OverviewScreen.hide": "Ocultar widget",
   "OverviewView.opening": "Abriendo el resumen…",
   "OverviewView.saveFailed":

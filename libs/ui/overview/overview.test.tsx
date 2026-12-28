@@ -22,7 +22,11 @@ import {
   type OverviewScreenProps,
   type OverviewWidget,
   type OverviewWidgetLoad,
+  sharedRateDate,
 } from "./overview-screen.tsx"
+import { MONEY_WIDGET_IDS, MONEY_WIDGETS, MONTH_WIDGETS } from "@domain/transactions"
+import { MONEY_WIDGET_VIEWS } from "../transactions/money-widgets.tsx"
+import { MONTH_WIDGET_VIEWS } from "../transactions/month-widgets.tsx"
 import { AdminGroupOverview, type AdminOverviewWidget } from "../admin/group-overview.tsx"
 import { NOTE_WIDGET_VIEWS } from "../notes/note-widgets.tsx"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
@@ -791,6 +795,80 @@ describe("the group overview in another language", () => {
     text = document.body.textContent ?? ""
     expect(text).toContain(PSEUDO.t("OverviewScreen.rangeTooLong"))
     expect(text).toContain(PSEUDO.t("OverviewScreen.customRange"))
+  })
+})
+
+describe("the rate date the range row names for the cards", () => {
+  it("is the date most cards share, the newest on a tie, and none unless two agree", () => {
+    const old = "2026-12-18"
+    const fresh = "2026-12-22"
+
+    expect(sharedRateDate([old, fresh, old, old, fresh])).toBe(old)
+    expect(sharedRateDate([old, fresh, old, fresh])).toBe(fresh)
+    expect(sharedRateDate([old, null, null])).toBe(null)
+    expect(sharedRateDate([old, fresh])).toBe(null)
+    expect(sharedRateDate([])).toBe(null)
+  })
+
+  /** The overview with a converted Spending and a converted "Spending this month" card. */
+  async function mountMoney(shown: readonly string[]) {
+    const data: Record<string, unknown> = {
+      [MONEY_WIDGET_IDS.spending]: {
+        current: {
+          currency: "EUR",
+          from: LAST_30.range.from,
+          to: LAST_30.range.to,
+          income: 0,
+          spending: 12700,
+          net: -12700,
+          leftOut: [],
+          incomeLeftOut: [],
+          spendingLeftOut: [],
+          rateDate: "2026-10-18",
+          incomeRateDate: null,
+          spendingRateDate: "2026-10-18",
+          tooLarge: false,
+        },
+        previous: null,
+      },
+      [MONEY_WIDGET_IDS.month]: {
+        currency: "EUR",
+        today: "2026-10-21",
+        days: DAYS,
+        current: [100, 200, 300],
+        previousDays: [],
+        previous: null,
+        compare: null,
+        converted: true,
+        spendingLeftOut: [],
+        spendingRateDate: "2026-10-18",
+        tooLarge: false,
+      },
+    }
+    const widgets: OverviewWidget[] = [...MONEY_WIDGETS, ...MONTH_WIDGETS]
+      .filter((widget) => shown.includes(widget.id))
+      .map((widget) => ({
+        ...widget,
+        load: { status: "ready", data: data[widget.id], savedAt: null },
+      }))
+    await mount(READY, { widgets, views: { ...MONEY_WIDGET_VIEWS, ...MONTH_WIDGET_VIEWS } })
+  }
+
+  it("says it once under the period line, and on the cards no more", async () => {
+    await mountMoney([MONEY_WIDGET_IDS.spending, MONEY_WIDGET_IDS.month])
+
+    expect(text("[data-e2e=overview-rates]").replaceAll(/[\u2068\u2069]/g, "")).toBe(
+      "Other currencies converted at daily rates, latest 18 Oct",
+    )
+    expect(document.querySelector("[data-e2e=money-widget-rates]") === null).toBe(true)
+    expect(document.querySelector("[data-e2e=month-widget-rates]") === null).toBe(true)
+  })
+
+  it("leaves the note on the card when only one converted card is shown", async () => {
+    await mountMoney([MONEY_WIDGET_IDS.spending])
+
+    expect(document.querySelector("[data-e2e=overview-rates]") === null).toBe(true)
+    expect(text("[data-e2e=money-widget-rates]")).toContain("18 Oct")
   })
 })
 

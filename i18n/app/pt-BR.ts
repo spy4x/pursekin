@@ -1487,6 +1487,8 @@ export default {
   "OverviewScreen.rangeTooLong": "Escolha um período de até um ano.",
   "OverviewScreen.asOf": "Atualizado às {time}",
   "OverviewScreen.zoneNote": "horário de {city}",
+  "OverviewScreen.rates":
+    "Outras moedas convertidas pela cotação de cada dia, a mais recente de {date}",
   "OverviewScreen.hide": "Ocultar widget",
   "OverviewView.opening": "Abrindo a visão geral…",
   "OverviewView.saveFailed":

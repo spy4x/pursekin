@@ -1422,6 +1422,7 @@ export default {
   "OverviewScreen.rangeTooLong": "Choose a range of a year or less.",
   "OverviewScreen.asOf": "As of {time}",
   "OverviewScreen.zoneNote": "{city} time",
+  "OverviewScreen.rates": "Other currencies converted at daily rates, latest {date}",
   "OverviewScreen.hide": "Hide widget",
   "OverviewView.opening": "Opening the overview…",
   "OverviewView.saveFailed": "We could not save your layout. Check your connection and try again.",

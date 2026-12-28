@@ -167,6 +167,13 @@ function isAllLeftOut(side: Side, ledger: LedgerFigures, figures: SideFigures): 
   return side === "net" ? ledger.income === 0 && ledger.spending === 0 : figures.amount === 0
 }
 
+/** The newest rate date the card of `side` prints, or `null` when it prints none. */
+function printedRateDate(side: Side, ledger: LedgerFigures): string | null {
+  const figures = sideOf(side, ledger)
+  const noFigure = ledger.tooLarge || figures.amount === null || isAllLeftOut(side, ledger, figures)
+  return noFigure ? null : figures.rateDate
+}
+
 /** One money card's body: the sentence, the figure and its muted lines, then the link. */
 export function MoneyBody(
   { side, result, context }: {
@@ -203,10 +210,11 @@ export function MoneyBody(
         </span>,
       )
     }
-    if (figures.rateDate !== null) {
+    const rateDate = printedRateDate(side, ledger)
+    if (rateDate !== null && rateDate !== context.sharedRateDate) {
       lines.push(
         <span data-e2e="money-widget-rates">
-          {t.t(`MoneyWidgets.rates`, { date: rateDay(context, figures.rateDate) })}
+          {t.t(`MoneyWidgets.rates`, { date: rateDay(context, rateDate) })}
         </span>,
       )
     }
@@ -259,7 +267,10 @@ export function MoneyBody(
 }
 
 /** A rate's calendar day as the overview writes days: with its year only when the range's differs. */
-export function rateDay({ format, days, periods }: WidgetDrawContext, iso: string): string {
+export function rateDay(
+  { format, days, periods }: Pick<WidgetDrawContext, "format" | "days" | "periods">,
+  iso: string,
+): string {
   const at = `${iso}T00:00:00Z`
   const utc = days ?? format.utc()
   return iso.slice(0, 4) === periods.current.to.slice(0, 4) ? utc.dayMonth(at) : utc.date(at)
@@ -273,6 +284,7 @@ function view(side: Side): WidgetView {
       status: "ready",
       content: <MoneyBody side={side} result={data as MoneyWidgetResult} context={context} />,
     }),
+    rateDate: (data) => printedRateDate(side, (data as MoneyWidgetResult).current),
   }
 }
 

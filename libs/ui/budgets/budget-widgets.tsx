@@ -73,6 +73,15 @@ export function budgetSentence(
 
 const LINK_CLASS = `pc-link inline-flex min-h-11 items-center self-start text-sm sm:min-h-9`
 
+/**
+ * The newest rate date the card prints, or `null` when it prints none. Envelope figures are left
+ * out of the rate date, as on the Budgets screen.
+ */
+function printedRateDate(budgets: BudgetMonth): string | null {
+  const limits = budgets.method !== BudgetMethod.ENVELOPES && budgetStanding(budgets).total > 0
+  return limits ? budgets.rateDate : null
+}
+
 /** The card's body: the month, the sentence, the bars and the link to the Budgets screen. */
 export function BudgetBody(
   { result, context }: { result: BudgetWidgetResult; context: WidgetDrawContext },
@@ -101,6 +110,7 @@ export function BudgetBody(
     )
   }
   const sentence = budgetSentence(t, result, context.format.locale)
+  const rateDate = printedRateDate(budgets)
   // The bars the Budgets screen draws with a limit; a row with none only says what was spent there.
   const drawn = envelopes ? [] : budgets.rows.filter((row) => row.limit !== null)
   const named = new Map(
@@ -135,10 +145,9 @@ export function BudgetBody(
           <BudgetBars rows={drawn} named={named} flush />
         </ul>
       )}
-      {/* Envelope figures are left out of the rate date, as on the Budgets screen. */}
-      {!envelopes && budgets.rateDate && (
+      {rateDate !== null && rateDate !== context.sharedRateDate && (
         <p class="text-sm text-muted" data-e2e="budget-widget-rates">
-          {t.t(`MoneyWidgets.rates`, { date: rateDay(context, budgets.rateDate) })}
+          {t.t(`MoneyWidgets.rates`, { date: rateDay(context, rateDate) })}
         </p>
       )}
       <Link
@@ -223,5 +232,6 @@ export const BUDGET_WIDGET_VIEWS: Readonly<Record<string, WidgetView>> = {
         content: <BudgetBody result={result} context={context} />,
       }
     },
+    rateDate: (data) => printedRateDate((data as BudgetWidgetResult).budgets),
   },
 }

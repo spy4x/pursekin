@@ -1595,6 +1595,7 @@ export default {
   "OverviewScreen.rangeTooLong": "Выберите период не длиннее года.",
   "OverviewScreen.asOf": "Данные на {time}",
   "OverviewScreen.zoneNote": "часовой пояс: {city}",
+  "OverviewScreen.rates": "Другие валюты — по курсу каждого дня, последний — на {date}",
   "OverviewScreen.hide": "Скрыть виджет",
   "OverviewView.opening": "Открываем обзор…",
   "OverviewView.saveFailed":

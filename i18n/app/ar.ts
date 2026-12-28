@@ -1716,6 +1716,7 @@ export default {
   "OverviewScreen.rangeTooLong": "اختر فترة لا تتجاوز سنة.",
   "OverviewScreen.asOf": "حتى {time}",
   "OverviewScreen.zoneNote": "بتوقيت {city}",
+  "OverviewScreen.rates": "العملات الأخرى محوَّلة بسعر صرف كل يوم، وأحدثه من {date}",
   "OverviewScreen.hide": "إخفاء الأداة",
   "OverviewView.opening": "جارٍ فتح النظرة العامة…",
   "OverviewView.saveFailed": "تعذّر حفظ التخطيط. تحقّق من اتصالك وحاول مجددًا.",

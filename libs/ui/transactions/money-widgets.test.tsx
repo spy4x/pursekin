@@ -68,8 +68,13 @@ const CONVERTED = {
 }
 
 /** The card body of widget `id` for `current` and `previous`, drawn and read as a person reads it. */
-function card(id: string, current: LedgerFigures, previous: LedgerFigures | null = null) {
-  const drawing = MONEY_WIDGET_VIEWS[id].draw({ current, previous }, CONTEXT)
+function card(
+  id: string,
+  current: LedgerFigures,
+  previous: LedgerFigures | null = null,
+  context = CONTEXT,
+) {
+  const drawing = MONEY_WIDGET_VIEWS[id].draw({ current, previous }, context)
   expect(drawing.status).toBe("ready")
   const html = renderToString(
     <I18nContext.Provider value={ENGLISH}>{drawing.content}</I18nContext.Provider>,
@@ -297,6 +302,29 @@ describe("the overview's money widgets", () => {
     )
   })
 
+  it("leaves a card's rate note out only when the range row names that same date", () => {
+    const month = ledger({ spending: 12700, net: -12700, ...CONVERTED })
+    const shared = (date: string) =>
+      card(spending, month, null, { ...CONTEXT, sharedRateDate: date })
+
+    expect(shared("2026-11-14").line("rates")).toBe(null)
+    expect(shared("2026-11-14").about).toBe("about €127.00")
+    expect(shared("2026-11-20").line("rates")).toContain("14 Nov")
+  })
+
+  it("tells the overview the rate date a card prints, and none when it prints none", () => {
+    const date = (id: string, current: LedgerFigures) =>
+      MONEY_WIDGET_VIEWS[id].rateDate!({ current, previous: null })
+
+    const month = ledger({ income: 5000, spending: 100, net: 4900, ...CONVERTED })
+    expect(date(income, month)).toBe("2026-11-12")
+    expect(date(net, month)).toBe("2026-11-14")
+    expect(date(income, ledger({ income: 5000, net: 5000 }))).toBe(null)
+    expect(date(income, ledger({ income: null, tooLarge: true, ...CONVERTED }))).toBe(null)
+    // All the spending lacked a rate, so there is no figure and no note.
+    expect(date(spending, ledger({ spendingLeftOut: ["THB"], ...CONVERTED }))).toBe(null)
+  })
+
   it("follows a card's link through the app's navigate, not a page load", async () => {
     const opened: string[] = []
     const drawing = MONEY_WIDGET_VIEWS[income].draw(
@@ -321,6 +349,7 @@ describe("the overview's money widgets", () => {
   it("links each card to the overview's household's transactions of the same days, income, expenses or all, with a touch-sized target", () => {
     const month = ledger()
     const href = (id: string) => card(id, month).link.getAttribute("href")
+    // By the kind of the category, as the ledger counts, so a refund is listed with the spending.
     expect(href(income)).toBe("/transactions?group=g-a&counts=2&from=2026-11-01&to=2026-11-30")
     expect(href(spending)).toBe("/transactions?group=g-a&counts=1&from=2026-11-01&to=2026-11-30")
     expect(href(net)).toBe("/transactions?group=g-a&from=2026-11-01&to=2026-11-30")

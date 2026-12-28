@@ -1428,6 +1428,8 @@ export default {
   "OverviewScreen.rangeTooLong": "Wähle einen Zeitraum von höchstens einem Jahr.",
   "OverviewScreen.asOf": "Stand: {time}",
   "OverviewScreen.zoneNote": "Ortszeit {city}",
+  "OverviewScreen.rates":
+    "Andere Währungen zum jeweiligen Tageskurs umgerechnet, zuletzt vom {date}",
   "OverviewScreen.hide": "Widget ausblenden",
   "OverviewView.opening": "Übersicht wird geöffnet …",
   "OverviewView.saveFailed":
