@@ -98,6 +98,7 @@ const JOBS: Mirror[] = [
     // A job container's first process reaps nothing, so a killed process would stay visible to the
     // tests of the capture runner (infra/scripts/test-capture.test.ts).
     options: `--init`,
+    minutes: 40,
     env: PULL_REQUEST,
     first: [SAFE_DIRECTORY, ...ci.steps.install.commands!],
   },

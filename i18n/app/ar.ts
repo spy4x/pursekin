@@ -1846,6 +1846,7 @@ export default {
   "GuestScreens.tryFromSignInDemo": "ستحصل على حساب مستخدم جديد فيه بيانات تجريبية لتستكشفها.",
   "GuestScreens.demoWipe": "عرض تجريبي عام، يُمسح كل يوم عند {time}.",
   "GuestScreens.createRealAccount": "أنشئ حساب المستخدم الحقيقي",
+  "GuestScreens.demoTask": "جرّب: <task>افتح ملاحظة نموذجية</task>",
   "GuestScreens.banner":
     "حساب المستخدم هذا موجود في هذا المتصفح فقط، وإذا مُسحت بيانات المتصفح فسيضيع. أضف طريقة تسجيل دخول لتحتفظ به.",
   "GuestScreens.hide": "إخفاء هذه الرسالة",

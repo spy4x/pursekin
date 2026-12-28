@@ -63,6 +63,10 @@ start. Sign-in and sign-up links stay on the production app.
 guest's banner there with a link, "Create your real account". Unset means no link. Anything but an
 http(s) address stops the API at start.
 
+The demo's banner also gives a guest one thing to try, "Try it: Open a sample note" (from
+`apps/spa/src/guest-task.ts`), once the group's notes are loaded. Opening a note hides that line in
+that browser for good.
+
 ## What it does
 
 | Part | Where | What |
@@ -186,6 +190,8 @@ updates the demo in the same PR:
   none: a secret is shown once, so seeded ones could connect nothing.
 - **Replaced subscriptions** (`billing_replaced_subscriptions`) are wiped with their holders.
   The seed gives nobody a previous subscription.
+- **Founding places** (`billing_founding_places`) are wiped like the rest, and the seed writes
+  none, because Seed's plans have no founding rate.
 - **Personal plans** (`user_subscriptions`, `user_billing_customers`) are wiped like the rest, and
   the seed writes none, because Seed ships no plan a person pays for.
 - **Search counts** (`search_counts`, [Search insights](search-insights.md)) are wiped like the

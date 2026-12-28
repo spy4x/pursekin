@@ -9,7 +9,8 @@ function bill(amount: number, currency: string): string {
     payload: { groupName: `Family`, title: `Rent`, amount, currency, days: 3 },
     language: `en`,
     locale: `en-US`,
-  })
+    firstLocale: null,
+  }).text
 }
 
 describe("notificationSentence for a budget message", () => {
@@ -19,7 +20,8 @@ describe("notificationSentence for a budget message", () => {
       payload: { groupName: `Family`, amount, currency },
       language: `en`,
       locale: `en-US`,
-    })
+      firstLocale: null,
+    }).text
 
   it("writes what is left with the currency's decimals", () => {
     expect(budget(4500, `EUR`)).toBe(`€45.00 left to spend this month in “Family”.`)
