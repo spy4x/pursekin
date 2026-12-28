@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#d5e1e9" />
+      <stop offset="1" stop-color="#e9eff1" />
+    </linearGradient>
+    <linearGradient id="room" x2="0" y2="1">
+      <stop stop-color="#fbecd0" />
+      <stop offset="1" stop-color="#eed3a9" />
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#e6caa5" />
+      <stop offset="1" stop-color="#cfa97f" />
+    </linearGradient>
+    <linearGradient id="trim" x2="1">
+      <stop stop-color="#fffdf6" />
+      <stop offset="1" stop-color="#ddd3c1" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".1" y2="1">
+      <stop stop-color="#6398ed" />
+      <stop offset=".6" stop-color="#1f5bce" />
+      <stop offset="1" stop-color="#103b94" />
+    </linearGradient>
+    <linearGradient id="seat" x2="0" y2="1">
+      <stop stop-color="#85b0f3" />
+      <stop offset="1" stop-color="#2c67d4" />
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#f3dab4" />
+      <stop offset="1" stop-color="#c79f75" />
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#f4f7f9" />
+      <stop offset="1" stop-color="#9aa8b6" />
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="12" />
+    </filter>
+    <clipPath id="in">
+      <path d="M0 0H912V900H0Z" />
+    </clipPath>
+  </defs>
+  <path fill="url(#wall)" d="M0 0H1600V900H0Z" />
+  <path d="M0 730H1600V900H0Z" fill="url(#floor)" />
+  <path d="M0 800H1600M0 856H1600" stroke="#b98f66" stroke-width="2" opacity=".5" />
+  <path d="M0 706H1600V730H0Z" fill="#fffaf0" />
+  <path d="M0 728H1600" stroke="#c9bda8" stroke-width="4" />
+  <!-- opening -->
+  <path d="M612 150H912V730H612Z" fill="url(#room)" />
+  <path d="M612 690H912V732H612Z" fill="#cfa97f" />
+  <path d="M700 250h110v130H700Z" fill="#fffaf0" />
+  <path d="M710 260h90v110h-90Z" fill="#bcd6ec" />
+  <path d="M755 260v110" stroke="#fffaf0" stroke-width="6" />
+  <path d="M580 118H944V150H580ZM580 118H612V732H580Z" fill="url(#trim)" />
+  <ellipse cx="600" cy="772" rx="190" ry="16" fill="#40516c" opacity=".4" filter="url(#soft)" />
+  <!-- sofa, wedged -->
+  <g clip-path="url(#in)">
+    <g transform="translate(748 478) rotate(-38)">
+      <path d="M-270 108h26l-5 44h-16ZM238 108h26l-5 44h-16Z" fill="#8a6748" />
+      <path d="M-268-132q0-34 34-34H234q34 0 34 34V60H-268Z" fill="url(#blue)" />
+      <path d="M-240-160H238" stroke="#c4ddff" stroke-width="5" stroke-linecap="round" />
+      <path d="M0-160V-10" stroke="#103b94" stroke-width="5" />
+      <g fill="#103b94">
+        <circle cx="-124" cy="-94" r="7" />
+        <circle cx="124" cy="-94" r="7" />
+      </g>
+      <path d="M-256 38H256V112H-256Z" fill="#1449ae" />
+      <rect x="-244" y="-26" width="242" height="72" rx="20" fill="url(#seat)" />
+      <rect x="2" y="-26" width="242" height="72" rx="20" fill="url(#seat)" />
+      <path d="M-222-18h196M24-18h196" stroke="#d5e6ff" stroke-width="4" stroke-linecap="round" />
+      <rect x="-314" y="-70" width="76" height="186" rx="32" fill="url(#blue)" />
+      <rect x="238" y="-70" width="76" height="186" rx="32" fill="url(#blue)" />
+      <path d="M-296-54q18-14 38 0" fill="none" stroke="#c4ddff" stroke-width="5"
+        stroke-linecap="round" />
+      <rect x="-214" y="-104" width="96" height="88" rx="18" transform="rotate(-10 -166 -60)"
+        fill="#f6e3c0" />
+      <path d="M-196-86l58 48M-150-98l-32 62" stroke="#d9b985" stroke-width="4" />
+    </g>
+  </g>
+  <path d="M912 118H944V732H912Z" fill="url(#trim)" />
+  <path d="M912 150V730" stroke="#b9ad98" stroke-width="4" />
+  <!-- strain marks -->
+  <g stroke="#1853c6" stroke-width="8" stroke-linecap="round">
+    <path d="M964 268l28-14M968 300h32M964 332l28 14" />
+    <path d="M562 372l-30-12M566 336l-22-24" />
+  </g>
+  <!-- stool and saw -->
+  <ellipse cx="1096" cy="806" rx="112" ry="13" fill="#40516c" opacity=".4" filter="url(#soft)" />
+  <path d="M1036 640l-26 164h20l30-164ZM1156 640l26 164h-20l-30-164Z" fill="#b98f66" />
+  <path d="M1026 734h140v13h-140Z" fill="#a37b54" />
+  <path d="M1066 640l-8 140h16l10-140ZM1126 640l8 140h-16l-10-140Z" fill="#9b744e" />
+  <ellipse cx="1096" cy="638" rx="98" ry="20" fill="#b98f66" />
+  <ellipse cx="1096" cy="628" rx="98" ry="20" fill="url(#wood)" />
+  <g transform="translate(1000 600) rotate(-5)">
+    <path
+      d="M62-18L258 14v10l-6 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4-8-4-8 4Z"
+      fill="url(#steel)" stroke="#6f7f90" stroke-width="2.5" />
+    <path
+      d="M64-30q12 26 8 58-34 14-62 0-14-34 6-54 24-12 48-4ZM26-8q-8 12-2 24 14 4 26 0 2-14-2-26-12-4-22 2Z"
+      fill="#c98a4a" fill-rule="evenodd" stroke="#97602c" stroke-width="3" />
+    <circle cx="66" cy="-10" r="4" fill="#fbe59a" />
+    <circle cx="68" cy="14" r="4" fill="#fbe59a" />
+  </g>
+</svg>
