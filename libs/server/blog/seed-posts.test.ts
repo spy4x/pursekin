@@ -97,10 +97,12 @@ const PURSEKIN_POSTS: string[] = [
   `does-ynab-support-multiple-currencies.md`,
   `envelope-vs-zero-based-budgeting.md`,
   `finanzguru-alternative-open-source.md`,
+  `gemeinsames-haushaltsbuch-ohne-alles-zu-teilen.md`,
   `haushaltsbuch-selbst-hosten.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
   `kakeibo-fufu-kyoyu-betsu-saifu.md`,
   `share-a-budget-without-sharing-every-transaction.md`,
+  `sovmestnyy-byudzhet-i-lichnye-raskhody.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
 
