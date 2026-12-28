@@ -36,6 +36,16 @@ export const DOCS_INDEX = {
     `How to add accounts, import a bank statement, set a budget and share it, and how to run Pursekin on your own server. The same guides as the repository's \`docs\` folder.`,
 }
 
+/** First steps on a copy that sells nothing: no plan to choose, and the copy's own server first. */
+function firstStepsSelfHosted(text: string): string {
+  return text
+    .replace(/(\[app\.pursekin\.com\]\([^)]*\)), or on (the server of\s+[^.]+)\./, `$2, or on $1.`)
+    .replace(/^1\. On the cloud, .*\n(?: .*\n)*/m, ``)
+    .replace(/^[2-9](?=\. )/gm, (step) => `${Number(step) - 1}`)
+    .replace(/^- \*\*The app says the group has no paid plan.*\n(?: .*\n)*/m, ``)
+    .replace(`invite people, pay for a plan or link`, `invite people or link`)
+}
+
 /**
  * The guides the website publishes, in reading order. Every other file under `docs/` stays in the
  * repository only. A file listed here needs its import above, its line in `.dockerignore` and
@@ -50,6 +60,7 @@ export const PUBLISHED_DOCS: readonly PublishedDocGroup[] = [
         file: `docs/pursekin/first-steps.md`,
         slug: `first-steps`,
         text: firstSteps,
+        selfHosted: firstStepsSelfHosted,
         summary: `Choose your currency, add an account and write down an expense.`,
       },
       {

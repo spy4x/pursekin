@@ -3,6 +3,7 @@
 // English does not, so it is not translated. The frame around it is.
 import { Fragment } from "preact"
 import { TldrBox } from "@spy4x/preact-ui/tldr-box"
+import { CopyPrivacy } from "../../components/copy-privacy.tsx"
 import { LegalPage, REPOSITORY_URL } from "../../site.tsx"
 import { define } from "../../utils.ts"
 
@@ -32,7 +33,7 @@ export const PRIVACY_HEAD = {
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
-const GROUP = `mt-2 font-semibold`
+export const GROUP = `mt-2 font-semibold`
 
 /** The "In short" points, each with the section that proves it. */
 const SUMMARY = [
@@ -56,10 +57,14 @@ const SUMMARY = [
 ] as const
 
 /** A link in the summary, which sits outside the article that styles links. */
-const LINK = `text-primary underline`
+export const LINK = `text-primary underline`
 
-/** What Pursekin's cloud, its website and its demo keep about a household, and why. */
+/**
+ * What Pursekin's cloud, its website and its demo keep about a household, and why. With billing off
+ * the site is someone else's copy, which has a page of its own ({@link CopyPrivacy}).
+ */
 export default define.page(function Privacy({ state }) {
+  if (!state.billing) return <CopyPrivacy state={state} />
   const app = new URL(state.spaOrigin).host
   return (
     <LegalPage
@@ -113,138 +118,7 @@ export default define.page(function Privacy({ state }) {
         Pursekin on your own server, which shares nothing with NeatSoft.
       </p>
 
-      <h2 id="stores">What Pursekin stores</h2>
-      <h3 class={GROUP}>Your account</h3>
-      <ul>
-        <li>
-          How you sign in: your email address, the password as a salted hash only (never the
-          password itself), your passkeys, the second-factor secret if you turn it on, and the
-          Google or GitHub account you linked, if you sign in with one.
-        </li>
-        <li>
-          API tokens, if you create any: the name, the household, what the token may do, when it
-          expires and when it was last used. The token itself is kept only as a keyed hash.
-        </li>
-        <li>
-          Apps you approve, such as an AI assistant: the app's name and address, the household, what
-          it may do, when access ends and when it was last used.
-        </li>
-        <li>
-          Credentials you create for an app: the name you give them, the app's redirect address, the
-          Client ID and when you created them. The Client secret is kept only as a hash. They are
-          kept until you delete them or your account.
-        </li>
-        <li>Your name and profile picture, if you add them.</li>
-        <li>
-          A record of each sign-in, with the time, your IP address and your browser's user agent,
-          and a record of changes with the time, so problems and break-ins can be traced.
-        </li>
-        <li>
-          Each device you are signed in on: a name taken from your browser's user agent, your IP
-          address with its last part hidden, and when it was last used.
-        </li>
-        <li>
-          Your preferences: the theme, the region format, the time zone, the clock and the first day
-          of the week, and your notifications inside the app. A read notification is deleted 90 days
-          later. The time zone and language of the first device you signed in on are kept too.
-        </li>
-        <li>Your browser's push address, only if you allow notifications.</li>
-        <li>
-          Your weekly digest setting, only if you turn it on: the weekday, the hour and your time
-          zone. It is kept until you turn it off or delete your account.
-        </li>
-        <li>
-          Feedback you send from the app: the message, the rating if you give one, and the page you
-          sent it from, stored with your account. Ticking "You may quote me on the website" is
-          optional. If you do, Pursekin also keeps the name you want shown, if any, and whether your
-          profile picture may appear. Even then, nothing you send is shown publicly unless I approve
-          it first.
-        </li>
-        <li>
-          Comments you write under a blog post. An operator reads each one before it appears; once
-          approved, it is public with your name.
-        </li>
-      </ul>
-      <h3 class={GROUP}>Your household</h3>
-      <ul>
-        <li>Its name and base currency, who is in it, each member's role, and its invitations.</li>
-        <li>An activity log: who changed what in the household and when, kept for a year.</li>
-        <li>
-          Whether the AI review is turned on, and how many AI reviews and shop-page reads were asked
-          for each month.
-        </li>
-      </ul>
-      <h3 class={GROUP}>Your finances</h3>
-      <ul>
-        <li>
-          Accounts and their balances, crypto holdings among them, and every transaction: the
-          amount, the currency, the date, the category, the memo, who added it, and the converted
-          amount next to the original. A deleted transaction is kept for 30 days so it can be
-          restored, then removed for good.
-        </li>
-        <li>
-          Every transfer between your accounts: the two accounts, the amount sent and the amount
-          received, the date, the memo and who added it.
-        </li>
-        <li>Categories, monthly budgets and recurring transactions.</li>
-        <li>
-          Savings goals: the name, the target, the amount saved so far, the currency, the target
-          date and who added it. A deleted goal is kept until its household is deleted.
-        </li>
-        <li>
-          Investment positions: the ticker, the exchange, the quantity, the currency, the average
-          cost and who added it. A deleted position is kept until its account is removed for good or
-          its household is deleted.
-        </li>
-      </ul>
-      <h3 class={GROUP}>Imports</h3>
-      <ul>
-        <li>
-          A bank statement you upload, until its import is saved or fails. Then the file is deleted.
-          A file whose import is never saved is deleted, with everything read from it, by the
-          nightly cleanup once it is a day old, so within two days of the upload. There is no button
-          that deletes it sooner. A backup made while the file was waiting keeps it until that
-          backup expires.
-        </li>
-        <li>
-          Each import's own record, which stays after the file is gone so that Undo import keeps
-          working: the file's name and size, its column names, its first 20 rows as Pursekin read
-          them, the account and the default categories you chose, your choice for each row, how many
-          rows were saved or skipped, and when each step happened. It is deleted with its household,
-          or with the member who uploaded it.
-        </li>
-        <li>
-          Every entry an import saves, like any other, with the bank's own reference for that
-          payment and which import it came from, so a second import of the same statement skips it
-          and Undo import removes exactly that import. A transfer an import makes from a row records
-          the import too.
-        </li>
-        <li>
-          The payee memory: for each payee, with card and reference numbers removed from its name,
-          the category last chosen for it and who chose it, so the next statement suggests it. It is
-          deleted with its household.
-        </li>
-        <li>
-          In the admin panel, the operators see each import's household, who uploaded it, its
-          status, its row counts, its times and why it failed, never the file, its name or its rows.
-        </li>
-      </ul>
-      <h3 class={GROUP}>Connections</h3>
-      <ul>
-        <li>
-          If you link the Telegram bot: your Telegram account's id and the messages the bot sends
-          you, so it can add transactions and answer with balances. For each entry the bot saves,
-          Pursekin also notes that it came from the bot: its kind (expense, income or transfer) and
-          when, with no amount, name or household. That note stays when the entry is deleted.
-        </li>
-        <li>
-          What you type to the bot and what it answers pass through Telegram's servers: the amounts
-          you send, your household's name, the account and category names on its buttons and in its
-          replies, and your balances and the month's totals in its answers. Telegram, not Pursekin,
-          keeps that chat history, under Telegram's own privacy policy. Deleting an entry in
-          Pursekin does not remove it from the chat.
-        </li>
-      </ul>
+      <StoredData />
       <h3 class={GROUP}>Payments</h3>
       <ul>
         <li>
@@ -418,11 +292,9 @@ export default define.page(function Privacy({ state }) {
         converts currencies and reads statements for you. That is why the previous section lists
         exactly who else can.
       </p>
-      {state.billing && (
-        <p>
-          <a href="/security">How your data is protected</a>, with everything that is still missing.
-        </p>
-      )}
+      <p>
+        <a href="/security">How your data is protected</a>, with everything that is still missing.
+      </p>
 
       <h2 id="retention">How long it is kept</h2>
       <ul>
@@ -476,30 +348,7 @@ export default define.page(function Privacy({ state }) {
         household someone else owns stays there, shown as entered by "Deleted user".
       </p>
 
-      <h2 id="cookies">Cookies and your browser</h2>
-      <p>
-        While you are signed in, the app keeps two cookies. Signing out removes them; otherwise they
-        last two months, counted again from each day you use the app.
-      </p>
-      <ul>
-        <li>A signed session cookie that scripts cannot read. It keeps you signed in.</li>
-        <li>
-          <code>user_id</code>, which holds your account number and which the app's scripts can
-          read, so the app knows who is signed in before it asks the server.
-        </li>
-      </ul>
-      <p>
-        While you sign in or sign up, short-lived cookies hold the step you are on: a signed
-        reference to the code we sent you (never the code itself), or the Google or GitHub sign-in
-        in progress with the name, address and picture that account shared. Each expires when its
-        step's time runs out.
-      </p>
-      <p>
-        There are no advertising or tracking cookies. So that the app opens without a network, it
-        keeps a copy of your household's data in your browser's own storage, with who is signed in
-        and the household you last chose. The app's search looks through that copy on your device:
-        what you type into it is never sent to Pursekin or anyone else.
-      </p>
+      <CookiesSection />
 
       <h2 id="self-hosted">Self-hosting and the demo</h2>
       <p>
@@ -585,3 +434,175 @@ export default define.page(function Privacy({ state }) {
     </LegalPage>
   )
 })
+
+/** What the software keeps, on the cloud and on any copy. `approval` is who publishes feedback. */
+export function StoredData({ approval = `I approve` }: { approval?: string }) {
+  return (
+    <>
+      <h2 id="stores">What Pursekin stores</h2>
+      <h3 class={GROUP}>Your account</h3>
+      <ul>
+        <li>
+          How you sign in: your email address, the password as a salted hash only (never the
+          password itself), your passkeys, the second-factor secret if you turn it on, and the
+          Google or GitHub account you linked, if you sign in with one.
+        </li>
+        <li>
+          API tokens, if you create any: the name, the household, what the token may do, when it
+          expires and when it was last used. The token itself is kept only as a keyed hash.
+        </li>
+        <li>
+          Apps you approve, such as an AI assistant: the app's name and address, the household, what
+          it may do, when access ends and when it was last used.
+        </li>
+        <li>
+          Credentials you create for an app: the name you give them, the app's redirect address, the
+          Client ID and when you created them. The Client secret is kept only as a hash. They are
+          kept until you delete them or your account.
+        </li>
+        <li>Your name and profile picture, if you add them.</li>
+        <li>
+          A record of each sign-in, with the time, your IP address and your browser's user agent,
+          and a record of changes with the time, so problems and break-ins can be traced.
+        </li>
+        <li>
+          Each device you are signed in on: a name taken from your browser's user agent, your IP
+          address with its last part hidden, and when it was last used.
+        </li>
+        <li>
+          Your preferences: the theme, the region format, the time zone, the clock and the first day
+          of the week, and your notifications inside the app. A read notification is deleted 90 days
+          later. The time zone and language of the first device you signed in on are kept too.
+        </li>
+        <li>Your browser's push address, only if you allow notifications.</li>
+        <li>
+          Your weekly digest setting, only if you turn it on: the weekday, the hour and your time
+          zone. It is kept until you turn it off or delete your account.
+        </li>
+        <li>
+          Feedback you send from the app: the message, the rating if you give one, and the page you
+          sent it from, stored with your account. Ticking "You may quote me on the website" is
+          optional. If you do, Pursekin also keeps the name you want shown, if any, and whether your
+          profile picture may appear. Even then, nothing you send is shown publicly unless{" "}
+          {approval} it first.
+        </li>
+        <li>
+          Comments you write under a blog post. An operator reads each one before it appears; once
+          approved, it is public with your name.
+        </li>
+      </ul>
+      <h3 class={GROUP}>Your household</h3>
+      <ul>
+        <li>Its name and base currency, who is in it, each member's role, and its invitations.</li>
+        <li>An activity log: who changed what in the household and when, kept for a year.</li>
+        <li>
+          Whether the AI review is turned on, and how many AI reviews and shop-page reads were asked
+          for each month.
+        </li>
+      </ul>
+      <h3 class={GROUP}>Your finances</h3>
+      <ul>
+        <li>
+          Accounts and their balances, crypto holdings among them, and every transaction: the
+          amount, the currency, the date, the category, the memo, who added it, and the converted
+          amount next to the original. A deleted transaction is kept for 30 days so it can be
+          restored, then removed for good.
+        </li>
+        <li>
+          Every transfer between your accounts: the two accounts, the amount sent and the amount
+          received, the date, the memo and who added it.
+        </li>
+        <li>Categories, monthly budgets and recurring transactions.</li>
+        <li>
+          Savings goals: the name, the target, the amount saved so far, the currency, the target
+          date and who added it. A deleted goal is kept until its household is deleted.
+        </li>
+        <li>
+          Investment positions: the ticker, the exchange, the quantity, the currency, the average
+          cost and who added it. A deleted position is kept until its account is removed for good or
+          its household is deleted.
+        </li>
+      </ul>
+      <h3 class={GROUP}>Imports</h3>
+      <ul>
+        <li>
+          A bank statement you upload, until its import is saved or fails. Then the file is deleted.
+          A file whose import is never saved is deleted, with everything read from it, by the
+          nightly cleanup once it is a day old, so within two days of the upload. There is no button
+          that deletes it sooner. A backup made while the file was waiting keeps it until that
+          backup expires.
+        </li>
+        <li>
+          Each import's own record, which stays after the file is gone so that Undo import keeps
+          working: the file's name and size, its column names, its first 20 rows as Pursekin read
+          them, the account and the default categories you chose, your choice for each row, how many
+          rows were saved or skipped, and when each step happened. It is deleted with its household,
+          or with the member who uploaded it.
+        </li>
+        <li>
+          Every entry an import saves, like any other, with the bank's own reference for that
+          payment and which import it came from, so a second import of the same statement skips it
+          and Undo import removes exactly that import. A transfer an import makes from a row records
+          the import too.
+        </li>
+        <li>
+          The payee memory: for each payee, with card and reference numbers removed from its name,
+          the category last chosen for it and who chose it, so the next statement suggests it. It is
+          deleted with its household.
+        </li>
+        <li>
+          In the admin panel, the operators see each import's household, who uploaded it, its
+          status, its row counts, its times and why it failed, never the file, its name or its rows.
+        </li>
+      </ul>
+      <h3 class={GROUP}>Connections</h3>
+      <ul>
+        <li>
+          If you link the Telegram bot: your Telegram account's id and the messages the bot sends
+          you, so it can add transactions and answer with balances. For each entry the bot saves,
+          Pursekin also notes that it came from the bot: its kind (expense, income or transfer) and
+          when, with no amount, name or household. That note stays when the entry is deleted.
+        </li>
+        <li>
+          What you type to the bot and what it answers pass through Telegram's servers: the amounts
+          you send, your household's name, the account and category names on its buttons and in its
+          replies, and your balances and the month's totals in its answers. Telegram, not Pursekin,
+          keeps that chat history, under Telegram's own privacy policy. Deleting an entry in
+          Pursekin does not remove it from the chat.
+        </li>
+      </ul>
+    </>
+  )
+}
+
+/** The cookies and browser storage the software uses, on the cloud and on any copy. */
+export function CookiesSection() {
+  return (
+    <>
+      <h2 id="cookies">Cookies and your browser</h2>
+      <p>
+        While you are signed in, the app keeps two cookies. Signing out removes them; otherwise they
+        last two months, counted again from each day you use the app.
+      </p>
+      <ul>
+        <li>A signed session cookie that scripts cannot read. It keeps you signed in.</li>
+        <li>
+          <code>user_id</code>, which holds your account number and which the app's scripts can
+          read, so the app knows who is signed in before it asks the server.
+        </li>
+      </ul>
+      <p>
+        While you sign in or sign up, short-lived cookies hold the step you are on: a signed
+        reference to the code we sent you (never the code itself), or the Google or GitHub sign-in
+        in progress with the name, address and picture that account shared. Each expires when its
+        step's time runs out.
+      </p>
+      <p>
+        There are no advertising or tracking cookies. So that the app opens without a network, it
+        keeps a copy of your household's data in your browser's own storage, with who is signed in
+        and the household you last chose. The app's search looks through that copy on your device:
+        what you type into it is never sent to Pursekin or anyone else.
+      </p>
+    </>
+  )
+}

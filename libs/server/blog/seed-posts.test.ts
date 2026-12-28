@@ -96,6 +96,7 @@ const PURSEKIN_POSTS: string[] = [
   `finanzguru-alternative-open-source.md`,
   `haushaltsbuch-selbst-hosten.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
+  `multi-currency-budget-spreadsheet.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
 
