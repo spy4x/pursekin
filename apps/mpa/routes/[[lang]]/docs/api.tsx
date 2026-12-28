@@ -27,7 +27,7 @@ export const handler = define.handlers({
  * `docs/token-api.md`, so the repository and the website say the same thing.
  */
 export default define.page(function ApiDocs({ state }) {
-  const rendered = renderApiDocs(state.spaOrigin)
+  const rendered = renderApiDocs(state.spaOrigin, state.billing)
   const headings = rendered.headings
   // Its links to other docs point at their pages on the site, or at the file on GitHub.
   const html = rewriteDocLinks(rendered.html, (path) => localePath(state.language, path))

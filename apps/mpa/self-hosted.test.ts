@@ -288,6 +288,30 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
     expect(found).toEqual({})
   })
 
+  /** A page as read, its long codes' break points taken out. */
+  const reference = async (get: ReturnType<typeof website>, path: string) =>
+    readable(await (await get(path)).text()).replaceAll(/<wbr[^>]*>/g, ``)
+
+  it(`names no plan in the API reference, in any language`, async () => {
+    const get = website()
+    for (const language of SITE_LANGUAGES) {
+      const address = localePath(language, `/docs/api`)
+      const html = await reference(get, address)
+      expect(html, address).toContain(`TOKEN_INVALID`)
+      expect(html, address).not.toContain(`PLAN_LIMIT_REACHED`)
+      const at = html.search(CLOUD_PLAN)
+      expect(at < 0 ? `` : html.slice(Math.max(0, at - 70), at + 50), address).toBe(``)
+    }
+  })
+
+  it(`keeps the plan's limit in the cloud's API reference, without the markers`, async () => {
+    const html = await reference(website(true), `/docs/api`)
+    expect(html).toContain(`PLAN_LIMIT_REACHED`)
+    expect(html).toContain(`what its plan allows`)
+    expect(html).toContain(`whatever the group&#39;s plan`)
+    expect(html).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
+  })
+
   it(`keeps what the guides say of the plan on the cloud, without the markers`, async () => {
     const get = website(true)
     for (const path of [`/docs/import-statement`, `/docs/import-statement.md`, `/llms-full.txt`]) {
