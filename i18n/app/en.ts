@@ -1382,7 +1382,6 @@ export default {
   "OnboardingCard.goTo": "Go to {place}",
   "OnboardingCard.goToHighlighted": "Go to the highlighted control",
   "OnboardingCard.title": "Get started",
-  "OnboardingCard.firstSteps": "First steps",
   "OnboardingCard.tourOffer": "New here? Take a quick tour.",
   "OnboardingCard.tourStart": "Take the tour",
   "OnboardingCard.tourSkip": "Skip the tour",
