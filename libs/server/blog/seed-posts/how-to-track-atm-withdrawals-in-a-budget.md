@@ -82,7 +82,7 @@ café that closed. So once a week, take the cash out and count it:
 Copy it into a spreadsheet with the heading in row 1, and let it do the sums in the last column. "Should
 be there" is `=C2+C3-C4`, and "Missing" is `=C5-C6`.
 
-![A trail of coins leads from an open blue wallet across a table to a plate with a croissant that has one big bite missing.](/shots/blog-cash-crumbs.svg)
+![A trail of coins leads from an open blue wallet across a table to a plate with a croissant that has one big bite missing, next to a cup of coffee.](/shots/blog-cash-crumbs.svg)
 
 You remember a coffee? Add $5 to coffee. You remember nothing? Add $5 to a category called "Cash, no
 idea" and move on with your life. Either way it is an expense from the wallet, which brings the wallet to
@@ -170,7 +170,7 @@ cash purchase "takes a lot of work", and suggests noting the ones with receipts 
 adjusting the balance to match the wallet.
 [Goodbudget's help](https://goodbudget.com/help/using-accounts/cash-account/) tells people on its free plan with
 one account to treat withdrawals as expenses and leave the cash purchases out, and recommends a cash
-account to everyone who wants a closer look. I read both on 28 December 2026.
+account to people on its paid plan who want a closer look. I read both on 28 December 2026.
 
 The one thing that never works is a bit of each, because that is how you get $127. If you want to
 switch, do it right before a withdrawal, when the wallet is as good as empty.
@@ -183,6 +183,8 @@ They follow the same rule: ask which column the money went to.
   $20 transfer to the wallet. With the allowance, the $20 is an expense under "Cash".
 - **Cash you pay in.** With a wallet, it is a transfer back to the bank. Nothing was spent, nothing was earned.
 - **A bank statement you import.** Each withdrawal arrives as one line that looks like any other payment.
-  Turn it into a transfer, or put it under "Cash", before you trust the total.
+  Turn it into a transfer, or put it under "Cash", before you trust the total. In Pursekin, add the transfer
+  first ([guide](/docs/transfers#moving-cash)) and the import skips that line. If it is already there as an
+  expense, delete it and add the transfer.
 
 And if the count comes out exactly right the first time, check the coat pockets. Something is up.

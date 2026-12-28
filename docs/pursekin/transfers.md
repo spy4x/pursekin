@@ -35,6 +35,10 @@ its own.
 Taking 100 out of a cash machine is a transfer too: from your bank account to a **Cash** account. It
 becomes spending only when you spend the cash.
 
+If you import bank statements, add the transfer first: the import then skips the withdrawal's line,
+as long as the amount is the same and the dates are at most 3 days apart. If the withdrawal is
+already there as an expense, delete the expense and add the transfer.
+
 ## When something goes wrong
 
 - **There is no "New transfer".** You are a viewer in this group. Ask an admin or the owner to make

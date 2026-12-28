@@ -2,7 +2,7 @@
 slug: control-de-gastos-en-efectivo-retiros-cajero
 language: es
 translationOf: how-to-track-atm-withdrawals-in-a-budget
-title: "Control de gastos en efectivo: ¿cómo apunto lo que saco del cajero?"
+title: "Control de gastos en efectivo: ¿cómo apunto el cajero?"
 seoTitle: "Control de gastos en efectivo: cómo apuntar el cajero"
 description: "Apunta la retirada como transferencia a tu cartera y solo las compras como gasto. Un ejemplo con 100 € y una tabla para copiar que encuentra lo que falta."
 tldr:
@@ -81,7 +81,7 @@ cerró. Así que, una vez por semana, saca los billetes y cuéntalos:
 Cópiala en una hoja de cálculo, con los títulos en la fila 1, y que la última columna haga las cuentas. «Debería
 haber» es `=C2+C3-C4` y «Falta» es `=C5-C6`.
 
-![Un rastro de monedas va de una cartera azul abierta hasta un plato con un cruasán al que le falta un buen bocado.](/shots/blog-cash-crumbs.svg)
+![Un rastro de monedas va de una cartera azul abierta hasta un plato con un cruasán al que le falta un buen bocado, junto a una taza de café.](/shots/blog-cash-crumbs.svg)
 
 ¿Recuerdas un café? Suma 5 € a cafés. ¿No recuerdas nada? Suma 5 € a una categoría llamada «Efectivo, ni idea» y
 sigue con tu vida. En los dos casos es un gasto que sale de la cartera: quedan 68 € y el gasto sube a 32 €. El banco
@@ -166,8 +166,8 @@ Con cualquiera de los dos vas bien acompañado. El
 [manual de GnuCash](https://lists.gnucash.org/docs/C/gnucash-guide/cbook-withdrawals1.html), en inglés, dice que anotar
 cada compra en efectivo da mucho trabajo, y propone apuntar las que tengan tique y ajustar el saldo a lo que hay en la
 cartera. La [ayuda de Goodbudget](https://goodbudget.com/help/using-accounts/cash-account/), también en inglés, aconseja a quien
-usa su plan gratuito con una sola cuenta que trate la retirada como gasto y no anote las compras. A quien quiera más
-detalle le recomienda una cuenta de efectivo. Leí las dos páginas el 28 de diciembre de 2026.
+usa su plan gratuito con una sola cuenta que trate la retirada como gasto y no anote las compras. A quien tenga el
+plan de pago y quiera más detalle le recomienda una cuenta de efectivo. Leí las dos páginas el 28 de diciembre de 2026.
 
 Lo único que no funciona nunca es un poco de cada, porque de ahí salen los 127 €. Si quieres cambiar de método, hazlo justo
 antes de sacar dinero, con la cartera casi vacía.
@@ -180,7 +180,8 @@ La regla es la misma: pregúntate a qué columna fue el dinero.
   transferencia de 20 € a la cartera. Con el método de la paga, esos 20 € son un gasto en «Efectivo».
 - **Un ingreso en el banco.** Si llevas la cartera, es una transferencia de vuelta. Ni has gastado ni has ganado nada.
 - **Un extracto importado.** Cada retirada llega como una línea que parece un pago cualquiera. Conviértela en
-  transferencia, o ponla en «Efectivo», antes de fiarte del total. En Pursekin, los pasos están en
-  [la guía de transferencias](/es/docs/transfers#moving-cash), en inglés.
+  transferencia, o ponla en «Efectivo», antes de fiarte del total. En Pursekin, crea antes la transferencia
+  ([guía](/es/docs/transfers#moving-cash), en inglés) y la importación se saltará esa línea. Si ya la importaste
+  como gasto, bórrala y añade la transferencia.
 
 Y si el primer recuento te cuadra al céntimo, mira en los bolsillos del abrigo. Ahí hay algo raro.

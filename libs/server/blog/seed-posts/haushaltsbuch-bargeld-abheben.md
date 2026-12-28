@@ -81,7 +81,7 @@ deshalb einmal pro Woche Kassensturz:
 Kopier sie in eine Tabellenkalkulation, die Überschriften in Zeile 1, und lass die letzte Spalte rechnen. „Müsste da sein“ ist
 `=C2+C3-C4`, „Fehlt“ ist `=C5-C6`.
 
-![Eine Spur aus Münzen führt von einem offenen blauen Portemonnaie zu einem Teller mit einem Croissant, dem ein großer Bissen fehlt.](/shots/blog-cash-crumbs.svg)
+![Eine Spur aus Münzen führt von einem offenen blauen Portemonnaie zu einem Teller mit einem Croissant, dem ein großer Bissen fehlt. Daneben steht eine Tasse Kaffee.](/shots/blog-cash-crumbs.svg)
 
 Dir fällt ein Kaffee ein? 5 € zu Kaffee. Dir fällt nichts ein? 5 € in eine Kategorie namens „Bar, keine Ahnung“, und weiter im Leben. Beides ist
 eine Ausgabe aus dem Portemonnaie: Dort bleiben 68 €, und die Ausgaben steigen auf 32 €. Das Konto bleibt bei 400 €, die Bank hat damit nichts zu
@@ -164,9 +164,9 @@ In guter Gesellschaft bist du mit beidem. Das
 [GnuCash-Handbuch](https://lists.gnucash.org/docs/C/gnucash-guide/cbook-withdrawals1.html) (englisch) warnt, dass es viel Arbeit macht, jeden Bareinkauf einzutragen. Es
 schlägt vor, die Einkäufe mit Kassenbon zu notieren und den Kontostand dann an das Portemonnaie anzupassen. Die
 [Hilfe von Goodbudget](https://goodbudget.com/help/using-accounts/cash-account/) (englisch) rät im kostenlosen Tarif mit nur einem Konto, Abhebungen als Ausgabe zu behandeln und
-Bareinkäufe wegzulassen. Wer es genauer wissen will, dem empfiehlt sie ein Bargeldkonto. Beides habe ich am 28. Dezember 2026 gelesen.
+Bareinkäufe wegzulassen. Wer den Bezahltarif hat und es genauer wissen will, dem empfiehlt sie ein Bargeldkonto. Beides habe ich am 28. Dezember 2026 gelesen.
 
-Nie funktioniert nur ein bisschen von beidem, denn so entstehen die 127 €. Wechsle den Weg am besten kurz vor dem nächsten Abheben, wenn das Portemonnaie fast leer
+Das Einzige, was nie funktioniert, ist ein bisschen von beidem, denn so entstehen die 127 €. Wechsle den Weg am besten kurz vor dem nächsten Abheben, wenn das Portemonnaie fast leer
 ist.
 
 ## Was ist mit Abheben an der Supermarktkasse und mit Einzahlungen?
@@ -177,6 +177,7 @@ Es gilt dieselbe Frage: In welche Spalte ist das Geld gewandert?
   Taschengeld sind die 20 € eine Ausgabe unter „Bargeld“.
 - **Bargeld einzahlen.** Führst du das Portemonnaie mit, ist das eine Umbuchung zurück aufs Konto. Nichts ausgegeben, nichts verdient.
 - **Importierter Kontoauszug.** Jede Abhebung kommt als Zeile an, die wie jede andere Zahlung aussieht. Mach daraus eine Umbuchung oder leg sie unter „Bargeld“ ab,
-  bevor du der Summe glaubst. Für Pursekin stehen die Schritte im [Leitfaden zu Umbuchungen](/de/docs/transfers#moving-cash) (englisch).
+  bevor du der Summe glaubst. In Pursekin legst du zuerst die Umbuchung an ([Anleitung](/de/docs/transfers#moving-cash), englisch), dann überspringt
+  der Import die Zeile. Ist sie schon als Ausgabe importiert, lösch sie und trag die Umbuchung ein.
 
 Und falls der erste Kassensturz auf den Cent genau stimmt: Schau in die Manteltaschen. Da ist was faul.

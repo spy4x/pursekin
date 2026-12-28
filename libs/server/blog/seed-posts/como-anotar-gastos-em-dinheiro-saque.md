@@ -81,7 +81,7 @@ semana, tire as notas e conte:
 Copie para uma planilha, com os títulos na linha 1, e deixe a última coluna fazer as contas. "Deveria ter" é
 `=C2+C3-C4` e "Falta" é `=C5-C6`.
 
-![Uma trilha de moedas sai de uma carteira azul aberta e chega a um prato com um croissant sem um bom pedaço.](/shots/blog-cash-crumbs.svg)
+![Uma trilha de moedas sai de uma carteira azul aberta e chega a um prato com um croissant sem um bom pedaço, ao lado de uma xícara de café.](/shots/blog-cash-crumbs.svg)
 
 Lembrou de um lanche? Some R$ 10 em lanches. Não lembrou de nada? Some R$ 10 numa categoria chamada "Dinheiro, sei lá" e siga a vida.
 Nos dois casos é uma despesa paga pela carteira: ficam R$ 136 nela, e o gasto sobe para R$ 64. O banco continua com R$ 800, porque não
@@ -164,7 +164,7 @@ Nos dois casos você está bem acompanhado. O
 [manual do GnuCash](https://lists.gnucash.org/docs/C/gnucash-guide/cbook-withdrawals1.html), em inglês, avisa que anotar toda compra em dinheiro dá muito trabalho,
 e sugere lançar as que têm recibo e depois ajustar o saldo ao que há na carteira. A
 [ajuda do Goodbudget](https://goodbudget.com/help/using-accounts/cash-account/), também em inglês, orienta quem usa o plano gratuito com uma conta só a tratar
-o saque como despesa e a não lançar as compras. Para quem quer enxergar melhor, ela recomenda uma conta de dinheiro. Li as duas páginas em 28 de dezembro de 2026.
+o saque como despesa e a não lançar as compras. Para quem tem o plano pago e quer enxergar melhor, ela recomenda uma conta de dinheiro. Li as duas páginas em 28 de dezembro de 2026.
 
 O que nunca funciona é um pouco de cada, porque é daí que saem os R$ 254. Se quiser trocar de jeito, troque logo antes de um saque, com a carteira quase
 vazia.
@@ -179,6 +179,7 @@ A regra é a mesma: pergunte em qual coluna o dinheiro foi parar.
 - **Pix Saque.** Sem compra nenhuma, é um saque como outro qualquer.
 - **Depósito.** Se você controla a carteira, é uma transferência de volta para o banco. Ninguém gastou, ninguém ganhou.
 - **Extrato importado.** Cada saque chega como uma linha igual às outras. Troque para transferência, ou coloque em "Dinheiro", antes de confiar no total. No Pursekin,
-  os passos estão no [guia de transferências](/pt-BR/docs/transfers#moving-cash), em inglês.
+  crie antes a transferência ([guia](/pt-BR/docs/transfers#moving-cash), em inglês) e a importação pula essa linha. Se ela já entrou como despesa,
+  apague-a e adicione a transferência.
 
 E se a primeira contagem bater certinho, olhe os bolsos do casaco. Tem coisa aí.

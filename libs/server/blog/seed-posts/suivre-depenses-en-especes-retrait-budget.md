@@ -22,7 +22,7 @@ devto: false
 
 Un retrait d’espèces se note dans le budget comme un virement de votre compte vers votre portefeuille. Seuls
 les achats payés avec ces billets sont des dépenses. Le retrait lui-même ne coûte rien : vous aviez 100 € à la
-banque, vous les avez maintenant en poche. Si la banque prend des frais, eux sont une dépense.
+banque, vous les avez maintenant en poche. Si la banque prend des frais, ces frais, eux, sont une dépense.
 
 Trop d’écritures pour un sandwich ? Il existe une méthode plus paresseuse qui tombe juste aussi. Elle est
 [un peu plus bas](#et-si-je-ne-veux-pas-noter-chaque-cafe), et je ne le répéterai à personne.
@@ -81,7 +81,7 @@ par semaine, sortez donc les billets et comptez :
 Copiez-le dans une feuille de calcul, les titres en ligne 1, et laissez la dernière colonne calculer. « Il devrait
 rester », c’est `=C2+C3-C4`, et « Il manque », c’est `=C5-C6`.
 
-![Une traînée de pièces part d’un portefeuille bleu ouvert et mène à une assiette où il manque une belle bouchée au croissant.](/shots/blog-cash-crumbs.svg)
+![Une traînée de pièces part d’un portefeuille bleu ouvert et mène à une assiette où il manque une belle bouchée au croissant, à côté d’une tasse de café.](/shots/blog-cash-crumbs.svg)
 
 Un café vous revient ? Ajoutez 5 € aux cafés. Rien ne vous revient ? Ajoutez 5 € à une catégorie « Espèces, aucune idée »
 et passez à autre chose. Dans les deux cas, c’est une dépense payée par le portefeuille : il y reste 68 €, et les dépenses montent à
@@ -95,7 +95,7 @@ plus un oubli, c’est un loisir.
 
 ## Où mettre les frais de retrait ?
 
-Les frais sont une dépense, le jour où vous les payez. Ils n’arrivent jamais dans votre poche, donc gardez-les hors du virement. Voici
+Les frais sont une dépense, le jour où vous les payez. Ils n’arrivent jamais dans votre poche, donc ne les incluez pas dans le virement. Voici
 la même semaine, avec une banque qui prend 1 € pour un retrait dans un distributeur concurrent :
 
 | Ce qui se passe | Banque | Poche | Dépensé |
@@ -166,8 +166,8 @@ Vous serez en bonne compagnie dans les deux cas. Le
 [manuel de GnuCash](https://lists.gnucash.org/docs/C/gnucash-guide/cbook-withdrawals1.html), en anglais, prévient que noter chaque achat
 en espèces demande beaucoup de travail, et propose de noter ceux qui ont un ticket, puis d’ajuster le solde à ce que contient le
 portefeuille. L’[aide de Goodbudget](https://goodbudget.com/help/using-accounts/cash-account/), en anglais elle aussi, conseille à ceux
-qui ont la version gratuite et un seul compte de traiter le retrait comme une dépense, sans noter les achats. À ceux qui veulent y voir plus
-clair, elle recommande un compte d’espèces. J’ai lu ces deux pages le 28 décembre 2026.
+qui ont la version gratuite et un seul compte de traiter le retrait comme une dépense, sans noter les achats. À ceux qui ont la version
+payante et veulent y voir plus clair, elle recommande un compte d’espèces. J’ai lu ces deux pages le 28 décembre 2026.
 
 La seule méthode qui ne marche jamais, c’est un peu des deux : elle donne 127 €. Pour changer, attendez le moment
 juste avant un retrait, quand le portefeuille est à peu près vide.
@@ -180,6 +180,7 @@ Même règle : demandez-vous dans quelle colonne l’argent est arrivé.
   20 € vers le portefeuille. Avec l’argent de poche, les 20 € sont une dépense « Espèces ».
 - **Un dépôt à la banque.** Si vous suivez le portefeuille, c’est un virement en sens inverse. Rien n’est dépensé, rien n’est gagné.
 - **Un relevé importé.** Chaque retrait y ressemble à n’importe quel paiement. Changez-le en virement, ou rangez-le dans « Espèces »,
-  avant de croire le total. Pour Pursekin, les étapes sont dans [le guide des virements](/fr/docs/transfers#moving-cash), en anglais.
+  avant de croire le total. Dans Pursekin, créez d’abord le virement ([guide](/fr/docs/transfers#moving-cash), en anglais)
+  et l’import ignorera cette ligne. Si elle est déjà importée comme dépense, supprimez-la, puis ajoutez le virement.
 
 Et si le premier comptage tombe juste au centime près, vérifiez les poches du manteau. C’est louche.
