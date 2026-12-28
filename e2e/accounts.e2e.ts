@@ -1,4 +1,6 @@
 import { type APIRequestContext, type Locator, type Page } from "@playwright/test"
+import { AxeBuilder } from "@axe-core/playwright"
+import { expectFitsInLanguages, expectNotCovered } from "@jsr/spy4x__preact-playwright"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
@@ -158,6 +160,79 @@ test.describe("accounts", () => {
     }
   })
 
+  test("the last account previews on hover or i, passes axe in both themes and keeps touch navigation", async ({ browser, request }) => {
+    test.setTimeout(180_000)
+    const email = `e2e-accounts-preview-${uuidV7().slice(-8)}@example.com`
+    const context = await browser.newContext({ baseURL: apiBase, hasTouch: true })
+    try {
+      await signUp(request, email)
+      const page = await context.newPage()
+      await signInOnline(page, email)
+      await household(page, request, "Family")
+      await openAccounts(page, "Family")
+      for (const prefix of ["A", "Z"]) {
+        await createAccount(page, {
+          name: prefix + " حساب العائلة " + "x".repeat(40),
+          currency: "EUR",
+          balance: "1234567.89",
+        })
+      }
+      const names = page.locator("[data-e2e=account-name]")
+      await expect(names).toHaveCount(2)
+      const last = names.last()
+      const card = page.locator("[data-hover-card]:popover-open")
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await last.hover()
+      await expect(card.locator("bdi")).toHaveText(await last.innerText())
+      await expect(card).toContainText("Bank")
+      await page.mouse.move(0, 0)
+      await expect(card).toHaveCount(0)
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme })
+        await last.press("i")
+        await expect(card.getByRole("link").first()).toBeFocused()
+        const axe = await new AxeBuilder({ page }).include("[data-hover-card]")
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()
+        expect(axe.violations, colorScheme).toEqual([])
+        await page.keyboard.press("Escape")
+        await expect(card).toHaveCount(0)
+        await expect(last).toBeFocused()
+      }
+      await page.setViewportSize({ width: 390, height: 844 })
+      await expectFitsInLanguages(page, {
+        languages: ["en", "ru", "es", "de", "pt-BR", "fr", "ja", "zh-CN", "ar"],
+        open: async (language) => {
+          if (language !== "en") {
+            await page.goto("/profile/region")
+            await page.locator("[data-e2e=preferences-language-change]").click()
+            await page.locator(`[data-e2e=language-dialog] [data-value="${language}"]`).click()
+            await expect(page.locator("html")).toHaveAttribute("lang", language)
+            await page.locator("[data-e2e=language-dialog-done]").click()
+            await page.goto("/accounts")
+          }
+          await expect(page.locator("html")).toHaveAttribute("lang", language)
+          await expect(names).toHaveCount(2)
+          await last.scrollIntoViewIfNeeded()
+          await last.press("i")
+          await expect(card.getByRole("link")).toHaveCount(3)
+          for (const link of await card.getByRole("link").all()) await expectNotCovered(link)
+        },
+        target: () => page.locator("[data-hover-card]:popover-open > div"),
+      })
+      await page.keyboard.press("Escape")
+      const menu = page.locator("[data-e2e=account-menu]").last()
+      await expectNotCovered(menu)
+      await menu.tap()
+      await expect(page.locator("[data-e2e=account-menu-add]:visible")).toBeVisible()
+      await page.keyboard.press("Escape")
+      await last.tap()
+      await expect(page).toHaveURL(ACCOUNT_URL)
+    } finally {
+      await context.close()
+      await cleanup(request, email)
+    }
+  })
+
   test("an account created, edited and archived by the owner shows in a viewer's open tab without a reload, and the viewer gets no way to change it", async ({ browser, request }) => {
     const owner = "e2e_accounts_live_owner@example.com"
     const viewer = "e2e_accounts_live_viewer@example.com"
@@ -189,9 +264,17 @@ test.describe("accounts", () => {
       await expect(ownerNames).toHaveText(["Wallet"])
       await expect(viewerNames).toHaveText(["Wallet"], { timeout: 5_000 })
       await expect(viewerPage.locator("[data-e2e=account-balance]")).toContainText("25.50")
-      // The viewer's row is text, with no menu and no link to the editor.
+      // A viewer can inspect transactions but cannot change the account.
       await expect(viewerPage.locator("a[data-e2e=account-name]")).toHaveCount(0)
-      await expect(viewerPage.locator("[data-e2e=account-menu]")).toHaveCount(0)
+      await viewerNames.press("i")
+      const preview = viewerPage.getByRole("dialog", { name: "Wallet" })
+      await expect(preview.getByRole("link")).toHaveText(["Transactions"])
+      await expect(preview.getByRole("button")).toHaveCount(0)
+      await viewerPage.keyboard.press("Escape")
+      await expect(viewerNames).toBeFocused()
+      await viewerPage.locator("[data-e2e=account-menu]").click()
+      await expect(viewerPage.getByRole("menuitem")).toHaveText(["Transactions"])
+      await viewerPage.keyboard.press("Escape")
 
       // Edit: the name and the starting balance, and the balance follows.
       await ownerPage.getByRole("link", { name: "Wallet" }).click()
