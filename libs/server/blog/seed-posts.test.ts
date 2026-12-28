@@ -91,6 +91,8 @@ function postWith(body: string, intro?: string): SeedPost {
 /** Every post file of Pursekin's, sorted; a new post adds its own line. */
 const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps.md`,
+  `budget-commun-en-couple-sans-tout-montrer.md`,
+  `como-llevar-las-cuentas-en-pareja-sin-compartirlo-todo.md`,
   `does-ynab-support-multiple-currencies.md`,
   `envelope-vs-zero-based-budgeting.md`,
   `finanzguru-alternative-open-source.md`,
