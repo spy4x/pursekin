@@ -257,6 +257,10 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
       if (at >= 0) found[path] = text.slice(Math.max(0, at - 70), at + 50)
       expect(text, path).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
     }
+    const list = await (await get(`/llms.txt`)).text()
+    const docs = list.split(/^## /m).find((section) => section.startsWith(`Docs\n`))
+    expect(docs).toContain(`/docs/export-and-leave`)
+    expect(docs).not.toMatch(CLOUD_PLAN)
     expect(found).toEqual({})
   })
 
@@ -267,7 +271,9 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
       expect(text, path).toContain(`On the cloud, the household needs a plan.`)
       expect(text, path).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
     }
-    expect(await (await get(`/docs`)).text()).toContain(`cancel the plan`)
+    for (const path of [`/docs`, `/llms.txt`]) {
+      expect(await (await get(path)).text(), path).toContain(`cancel the plan`)
+    }
   })
 
   it(`has no footer column with a single link`, async () => {

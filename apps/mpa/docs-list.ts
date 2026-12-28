@@ -102,7 +102,7 @@ export const PUBLISHED_DOCS: readonly PublishedDocGroup[] = [
         slug: `export-and-leave`,
         text: exportAndLeave,
         summary:
-          `Download everything<!-- cloud -->, cancel the plan<!-- /cloud -->, delete the account.`,
+          `Download everything<!-- cloud -->, cancel the plan<!-- /cloud -->, then delete the account.`,
       },
     ],
   },
