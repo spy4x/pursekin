@@ -1585,6 +1585,7 @@ export default {
     "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
   "AudienceFamilies.alt": "Pursekin 的成员页面：示例中的成年人各有自己的角色。",
   "AudienceFamilies.caption": "示例数据。每个人都有自己的账号和角色。",
+  "AudienceFamilies.cloudLimit": "Pursekin 云端每个家庭最多 {members} 名成员。",
   "AudienceSmallBusiness.name": "小微企业",
   "AudienceSmallBusiness.title": "自由职业者和小微企业的多币种支出记录",
   "AudienceSmallBusiness.description":

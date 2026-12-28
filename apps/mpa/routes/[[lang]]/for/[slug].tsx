@@ -29,6 +29,7 @@ import {
   demoHref,
   PERSON_JSON_LD,
   sectionLinks,
+  SELF_HOST_GUIDE,
   SITE_NAME,
   SiteFrame,
   softwareId,
@@ -133,7 +134,8 @@ function Block({ block }: { block: AudienceBlock }): JSX.Element {
 /**
  * The page in its fixed order: trail, heading, answer, the demo, the date, the screenshot, then How
  * it works, the page's own block, What Pursekin does not do, Questions, then account creation (with
- * `signUp`) and the demo. From 1280 px "On this page" stands beside the body, as on a feature page.
+ * `signUp`) and the demo, or, with `cloudLimit`, the self-hosting guide, the demo and account
+ * creation. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AudienceBody(
   { page, demo, signUp, live }: {
@@ -151,6 +153,20 @@ function AudienceBody(
     { id: `limits`, label: t.t(`AudiencePage.limits`) },
     { id: `questions`, label: t.t(`FeaturePage.questions`) },
   ]
+  const signUpButton = signUp && (
+    <Button
+      href={signUp}
+      size="lg"
+      variant={page.cloudLimit ? `outline` : undefined}
+      class="w-full sm:w-auto"
+      aria-describedby={page.cloudLimit && `cloud-limit`}
+      data-e2e="audience-sign-up-end"
+      data-umami-event="sign-up"
+      data-umami-event-from={`for-${page.slug}`}
+    >
+      {t.t(`PricingHousehold.action`)}
+    </Button>
+  )
   return (
     <>
       <article
@@ -208,26 +224,34 @@ function AudienceBody(
             />
           </Section>
           <div class="flex flex-col gap-4">
-            <div class="flex flex-col gap-3 sm:flex-row">
-              {signUp && (
-                <Button
-                  href={signUp}
-                  size="lg"
-                  class="w-full sm:w-auto"
-                  data-e2e="audience-sign-up-end"
-                  data-umami-event="sign-up"
-                  data-umami-event-from={`for-${page.slug}`}
-                >
-                  {t.t(`PricingHousehold.action`)}
-                </Button>
-              )}
+            <div
+              class={`flex flex-col gap-3 sm:flex-row${page.cloudLimit ? ` sm:flex-wrap` : ``}`}
+            >
+              {page.cloudLimit
+                ? (
+                  <Button
+                    href={href(SELF_HOST_GUIDE)}
+                    size="lg"
+                    class="w-full sm:w-auto"
+                    data-e2e="audience-self-host-end"
+                    data-umami-event="self-host"
+                    data-umami-event-from={`for-${page.slug}`}
+                  >
+                    {t.t(`HomeCost.guide`)}
+                  </Button>
+                )
+                : signUpButton}
               <DemoButton
                 demo={demo}
                 from={`for-${page.slug}`}
                 e2e="audience-demo-end"
-                variant={signUp ? `outline` : undefined}
+                variant={signUp || page.cloudLimit ? `outline` : undefined}
               />
+              {page.cloudLimit && signUpButton}
             </div>
+            {signUp && page.cloudLimit && (
+              <p id="cloud-limit" class="-mt-2 text-sm text-pretty text-muted">{page.cloudLimit}</p>
+            )}
             {page.once && (
               <a href={href(`/pricing`)} class={`${LINK} self-start`} data-e2e="pay-once">
                 {t.t(`PricingHousehold.payOnce`)}{" "}

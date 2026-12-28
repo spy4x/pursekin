@@ -1675,6 +1675,7 @@ export default {
     "نعم. يصدّر مالك الأسرة بياناتها إلى ملف، ثم تستورد ذلك الملف على خادمك كأسرة جديدة.",
   "AudienceFamilies.alt": "شاشة الأعضاء في Pursekin تعرض بالغين تجريبيين، لكل منهم دور.",
   "AudienceFamilies.caption": "بيانات تجريبية. لكل شخص حساب مستخدم ودور خاصّان به.",
+  "AudienceFamilies.cloudLimit": "تسمح سحابة Pursekin بما يصل إلى {members} أعضاء لكل أسرة.",
   "AudienceSmallBusiness.name": "الأعمال الصغيرة",
   "AudienceSmallBusiness.title": "مصاريف العمل الحر والشركات الصغيرة بعدة عملات",
   "AudienceSmallBusiness.description":

@@ -1765,6 +1765,8 @@ export default {
     "Die Mitgliederansicht von Pursekin mit erwachsenen Beispielpersonen, jede mit einer Rolle.",
   "AudienceFamilies.caption":
     "Beispieldaten. Jede Person hat ihr eigenes Login und ihre eigene Rolle.",
+  "AudienceFamilies.cloudLimit":
+    "In der Pursekin-Cloud sind bis zu {members} Mitglieder pro Haushalt möglich.",
   "AudienceSmallBusiness.name": "Kleinunternehmen",
   "AudienceSmallBusiness.title": "Kleinunternehmen: Ausgaben in mehreren Währungen",
   "AudienceSmallBusiness.description":

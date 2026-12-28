@@ -1782,6 +1782,7 @@ export default {
   "AudienceFamilies.alt":
     "L’écran des membres de Pursekin avec des adultes d’exemple, chacun avec son rôle.",
   "AudienceFamilies.caption": "Données d’exemple. Chacun a son propre identifiant et son rôle.",
+  "AudienceFamilies.cloudLimit": "Le cloud Pursekin accepte jusqu’à {members} membres par foyer.",
   "AudienceSmallBusiness.name": "Petites entreprises",
   "AudienceSmallBusiness.title": "Dépenses multidevises pour freelances et TPE",
   "AudienceSmallBusiness.description":

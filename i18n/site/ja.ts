@@ -1703,6 +1703,7 @@ export default {
   "AudienceFamilies.alt":
     "Pursekin のメンバー画面。サンプルの大人がそれぞれのロールとともに並んでいます。",
   "AudienceFamilies.caption": "サンプルデータです。一人ひとりに自分のログインとロールがあります。",
+  "AudienceFamilies.cloudLimit": "Pursekin のクラウドでは、1世帯あたり最大{members}人までです。",
   "AudienceSmallBusiness.name": "小規模事業",
   "AudienceSmallBusiness.title": "フリーランスと小規模事業の外貨支出管理",
   "AudienceSmallBusiness.description":

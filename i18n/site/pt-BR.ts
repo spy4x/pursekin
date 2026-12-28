@@ -1758,6 +1758,7 @@ export default {
     "Tela de membros do Pursekin com adultos de exemplo, cada um com uma função.",
   "AudienceFamilies.caption":
     "Dados de exemplo. Cada pessoa tem o próprio login e a própria função.",
+  "AudienceFamilies.cloudLimit": "A nuvem do Pursekin permite até {members} membros por família.",
   "AudienceSmallBusiness.name": "Pequenas empresas",
   "AudienceSmallBusiness.title": "Gastos de pequenas empresas em várias moedas",
   "AudienceSmallBusiness.description":
