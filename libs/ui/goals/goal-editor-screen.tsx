@@ -256,7 +256,7 @@ function Editor(props: Shown): JSX.Element {
           </div>
           <ErrorState message={messageText(t, errors.form)} />
           {showFooter && (
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
               <Button
                 href={props.back.href}
                 navigate={navigate}

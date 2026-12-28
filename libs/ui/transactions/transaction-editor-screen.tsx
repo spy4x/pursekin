@@ -326,7 +326,7 @@ function Editor(props: Shown): JSX.Element {
     : `min-h-11 w-full sm:min-h-9 sm:w-auto`
   const actions = (
     <div
-      class={props.stickyFooter ? `flex flex-row gap-2` : `flex flex-col-reverse gap-2 sm:flex-row`}
+      class={props.stickyFooter ? `flex flex-row gap-2` : `flex flex-col gap-2 sm:flex-row`}
     >
       {props.onCancel
         ? (

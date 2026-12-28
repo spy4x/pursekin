@@ -106,6 +106,7 @@ function buildApp(options: AppOptions = {}) {
     limitByIp: (_c, next) => next(),
     limitByToken: (_c, next) => next(),
     auditRefusal: () => Promise.resolve(),
+    countCall: () => Promise.resolve(),
     reportError: () => {},
   }, resources)
   const app = new Hono<APIContext>().basePath(`/api`)

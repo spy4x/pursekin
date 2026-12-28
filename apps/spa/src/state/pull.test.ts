@@ -23,6 +23,8 @@ function harness(
     goals?: string | null
     positions?: string | null
     tags?: string | null
+    /** The selected group the server answers; left out, "home". */
+    selected?: string
     /** The copy pull of a group that is not open; omitted, the pull has no `copies`. */
     copy?: (groupId: string) => Promise<void>
   },
@@ -35,12 +37,20 @@ function harness(
   }])
   const advanced: [string, number][] = []
   const open = signal(options.open)
+  const selected = signal<string | null>("home")
   const pull = createPull({
     advance: (id, sequence) => advanced.push([id, sequence]),
     userId: USER,
     flushOutbox: () => Promise.resolve(void calls.push("flush")),
     profile: { refresh: () => Promise.resolve(void calls.push("profile")) },
-    selection: { refresh: () => Promise.resolve(void calls.push("selection")) },
+    selection: {
+      groupId: selected,
+      refresh: () => {
+        calls.push("selection")
+        selected.value = options.selected ?? "home"
+        return Promise.resolve()
+      },
+    },
     groups: {
       groups,
       refresh: () => {
@@ -251,7 +261,7 @@ describe("the pull after a hint", () => {
       userId: USER,
       flushOutbox: () => Promise.resolve(),
       profile: { refresh: () => Promise.resolve() },
-      selection: { refresh: () => Promise.resolve() },
+      selection: { groupId: signal(null), refresh: () => Promise.resolve() },
       groups: { groups, refresh: () => Promise.resolve() },
       notes: { groupId: signal(null), refresh: () => Promise.resolve() },
       transactions: {
@@ -309,6 +319,19 @@ describe("the pull after a hint", () => {
     await pull({ groupId: userChangeGroupId(USER) })
 
     expect([...calls].sort()).toEqual(["profile", "selection"])
+  })
+
+  it("reads the groups for this person's own hint when the selected group is not in the list", async () => {
+    const { pull, calls } = harness({
+      open: null,
+      selected: "sample",
+      groupsAfterRead: ["home", "team", "sample"],
+    })
+
+    await pull({ groupId: userChangeGroupId(USER) })
+
+    expect(calls.filter((call) => call === "groups")).toHaveLength(1)
+    expect(calls.indexOf("groups")).toBeGreaterThan(calls.indexOf("selection"))
   })
 
   it("reads the first-steps checklist again for the person's own hint, and not for a group's", async () => {
@@ -425,7 +448,10 @@ function checkHarness(
     userId: USER,
     flushOutbox: () => Promise.resolve(void calls.push("flush")),
     profile: { refresh: () => Promise.resolve(void calls.push("profile")) },
-    selection: { refresh: () => Promise.resolve(void calls.push("selection")) },
+    selection: {
+      groupId: signal<string | null>(null),
+      refresh: () => Promise.resolve(void calls.push("selection")),
+    },
     groups: {
       groups,
       refresh: () => {
@@ -682,7 +708,7 @@ async function secondTab() {
     userId: USER,
     flushOutbox: () => Promise.resolve(),
     profile: { refresh: () => Promise.resolve() },
-    selection: { refresh: () => Promise.resolve() },
+    selection: { groupId: signal(null), refresh: () => Promise.resolve() },
     groups: {
       groups,
       refresh: () => {

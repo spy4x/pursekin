@@ -374,7 +374,7 @@ const PLAN_ROTA: readonly (`active` | `canceled` | `ending` | `past_due` | `tria
 ]
 
 /** The seeded helpers every builder draws from. */
-function randomTools(seed: number) {
+export function randomTools(seed: number) {
   const random = seededRandom(seed)
   const int = (min: number, max: number) => min + Math.floor(random() * (max - min + 1))
   const pick = <T>(items: readonly T[]): T => items[int(0, items.length - 1)]

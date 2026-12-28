@@ -14,13 +14,9 @@ import {
 import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
-import {
-  clearUnfitParts,
-  formParts,
-  partLacksCategory,
-  partsPayload,
-  sameParts,
-} from "./transaction-parts.ts"
+import { clearUnfitParts, partLacksCategory, partsPayload } from "./transaction-parts.ts"
+import { fieldsOf, sameFields } from "./transaction-fields.ts"
+import { sentVersion } from "./sent-version.ts"
 import { splitTypedEntry } from "./typed-entry.ts"
 import { accountsStore } from "./accounts.ts"
 import { categoriesStore } from "./categories.ts"
@@ -113,6 +109,8 @@ export interface TransactionsDependencies {
   delete(input: Versioned): Promise<void>
   restore(input: { groupId: string; id: string }): Promise<{ transaction: TransactionItem }>
   newId(): string
+  /** The row as the server last answered it, or undefined while a write of it waits here. */
+  readSent?(groupId: string, id: string): Promise<TransactionItem | undefined>
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
@@ -255,39 +253,9 @@ function transactionCode(error: unknown): string | null {
   return typeof code === "string" ? code : null
 }
 
-function fieldsOf(entry: TransactionItem, references: TransactionReferences): TransactionFormValue {
-  const sameCurrency = entry.currency === references.accountCurrency(entry.accountId)
-  return {
-    kind: entry.kind,
-    amount: Math.abs(entry.amount),
-    currency: entry.currency,
-    // A converted amount is the server's: the field stays empty, so an unchanged save keeps it. A
-    // stated one is the person's own rate and shows.
-    accountAmount: entry.converted || sameCurrency ? null : Math.abs(entry.accountAmount),
-    accountId: entry.accountId,
-    categoryId: entry.categoryId,
-    date: entry.date,
-    memo: entry.memo,
-    tagIds: [...entry.tagIds],
-    parts: formParts(entry.parts),
-  }
-}
-
-/** Whether two tag sets hold the same tags, in any order. */
-function sameTags(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((id) => b.includes(id))
-}
-
 function formOf(entry: TransactionItem, references: TransactionReferences): TransactionForm {
   const base = fieldsOf(entry, references)
   return { id: entry.id, ...base, version: entry.version, base }
-}
-
-function sameFields(a: TransactionFormValue, b: TransactionFormValue): boolean {
-  return a.kind === b.kind && a.amount === b.amount && a.currency === b.currency &&
-    a.accountAmount === b.accountAmount && a.accountId === b.accountId &&
-    a.categoryId === b.categoryId && a.date === b.date && a.memo === b.memo &&
-    sameTags(a.tagIds, b.tagIds) && sameParts(a.parts, b.parts)
 }
 
 /** What the store reads of the household's accounts and categories, which other stores keep. */
@@ -545,7 +513,11 @@ export function createTransactionsStore(
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
-          version: current.version,
+          version: await sentVersion(
+            current.version,
+            dependencies.readSent?.(forGroup, current.id),
+            (row) => sameFields(fieldsOf(row, references), current.base),
+          ),
           parts: [],
           ...fields,
         })
@@ -631,7 +603,12 @@ export function createTransactionsStore(
     pendingId.value = id
     listError.value = null
     try {
-      await dependencies.delete({ groupId: forGroup, id, version: entry.version })
+      const version = await sentVersion(
+        entry.version,
+        dependencies.readSent?.(forGroup, id),
+        (row) => sameFields(fieldsOf(row, references), fieldsOf(entry, references)),
+      )
+      await dependencies.delete({ groupId: forGroup, id, version })
       transactions.value = transactions.value.filter((other) => other.id !== id)
       if (form.value?.id === id) closeForm()
       undo.value = { id, transaction: entry, until: Date.now() + UNDO_MS }
