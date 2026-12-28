@@ -1,32 +1,25 @@
 import { expect } from "@std/expect"
 import { afterEach, beforeEach, describe, it } from "@std/testing/bdd"
-import { IDBFactory } from "fake-indexeddb"
-import { createMemoryOutboxStore } from "@spy4x/realtime/outbox"
-import { createReadCache } from "@spy4x/realtime/read-cache"
-import { createNotesStore, type NoteItem, type NotesDependencies } from "../state/notes.ts"
-import { createTagsStore, type TagItem, type TagsDependencies } from "../state/tags.ts"
+import { createNotesStore } from "../state/notes.ts"
+import { createTagsStore } from "../state/tags.ts"
 import { createChangeCheck, createPull } from "../state/pull.ts"
-import { localReads, notesOnDeviceVersion, pullCopy } from "../modules.ts"
-import { GroupRole } from "@domain/groups"
-import {
-  createGroupsStore,
-  type GroupsDependencies,
-  groupsOnDevice,
-  onlineGroups,
-} from "../state/groups.ts"
-import { sessionState, type SessionUser } from "../state/session.ts"
+import { pullCopy } from "../modules.ts"
 import { signal } from "@preact/signals"
-import { deviceCopy, openChangesCopy } from "./device-copy.ts"
 import {
-  currentLayer,
-  type OfflineStorage,
-  readsDatabase,
-  startOffline,
-  stopOffline,
-} from "./index.ts"
-import type { NotePayload } from "./notes-cache.ts"
+  browser,
+  changes,
+  groupId,
+  note,
+  pendingServer,
+  settle,
+  settleNever,
+  signIn,
+  stamps,
+  tag,
+  until,
+} from "./device-copies-fixture.ts"
+import { currentLayer, startOffline, stopOffline } from "./index.ts"
 import { offlineNotes } from "./notes-collection.ts"
-import type { TagPayload } from "./tags-cache.ts"
 import { offlineTags } from "./tags-collection.ts"
 
 /**
@@ -34,145 +27,6 @@ import { offlineTags } from "./tags-collection.ts"
  * (`openChangesCopy`), on the IndexedDB of `fake-indexeddb`. The other unit tests of the layer run
  * on the in-memory copy, which has no sign-out rule of its own.
  */
-
-const groupId = "g-1"
-const stamps = {
-  version: 1,
-  changeSequence: "1",
-  createdByUserId: 7,
-  updatedByUserId: 7,
-  createdAt: "2026-10-02T00:00:00.000Z",
-  updatedAt: "2026-10-02T00:00:00.000Z",
-}
-
-function note(id: string, group = groupId, more: Partial<NoteItem> = {}): NoteItem {
-  return {
-    id,
-    groupId: group,
-    title: `Private note ${id}`,
-    body: "",
-    tagIds: [],
-    ...stamps,
-    ...more,
-  }
-}
-
-function tag(id: string, group = groupId): TagItem {
-  return { id, groupId: group, name: `Tag ${id}`, color: "#4b5563", ...stamps }
-}
-
-/** The server's answer to `group.changes`: the changes in `(after, through]`, all on one page. */
-function changes(
-  after: number,
-  through: number,
-  rows: { notes?: NoteItem[]; tags?: TagItem[]; gone?: { kind: "notes" | "tags"; id: string }[] } =
-    {},
-): unknown {
-  return {
-    status: "changes",
-    after,
-    through,
-    current: through,
-    more: false,
-    upserts: { notes: rows.notes ?? [], tags: rows.tags ?? [] },
-    tombstones: rows.gone ?? [],
-  }
-}
-
-/** One browser: its IndexedDB, and the storage the layer opens on it. The queues are in memory. */
-function browser() {
-  const indexedDB = new IDBFactory() as unknown as globalThis.IDBFactory
-  const storage: OfflineStorage = {
-    openReads: (userId) => createReadCache({ name: readsDatabase(userId), indexedDB }),
-    openCopy: (userId) => openChangesCopy(userId, indexedDB),
-    openQueue: () => createMemoryOutboxStore<NotePayload, NoteItem>(),
-    openTagsQueue: () => createMemoryOutboxStore<TagPayload, TagItem>(),
-    openTransactionsQueue: () => createMemoryOutboxStore(),
-    openTransfersQueue: () => createMemoryOutboxStore(),
-  }
-  /** The user's copy with the pull answered by `answers`, one per pull, in order. */
-  const copyOf = (userId: number, answers: unknown[] = []) => {
-    const asked: number[] = []
-    const copy = deviceCopy({
-      copy: storage.openCopy(userId),
-      fetch: (_group, after) => {
-        asked.push(after)
-        const next = answers.shift()
-        return next ? Promise.resolve(next) : Promise.reject(new TypeError("Failed to fetch"))
-      },
-    })
-    return Object.assign(copy, { asked })
-  }
-  return {
-    storage,
-    copyOf,
-    /** What the device holds for the user, read by a copy opened just now, as the next start does. */
-    notesOf: (userId: number, group = groupId) => copyOf(userId).notes.read(group),
-    tagsOf: (userId: number, group = groupId) => copyOf(userId).tags.read(group),
-  }
-}
-
-/** A server whose answer to each read the test gives when it chooses. */
-function pendingServer() {
-  const answers: ((value: unknown) => void)[] = []
-  const pending = <T>() =>
-    new Promise<T>((resolve) => answers.push(resolve as (v: unknown) => void))
-  const never = () => Promise.reject(new Error("the test does not call this"))
-  const notes: NotesDependencies = {
-    fetchPage: never,
-    get: () => pending<{ note: NoteItem }>(),
-    create: never,
-    update: never,
-    delete: never,
-    restore: never,
-    move: never,
-    newId: () => "id",
-  }
-  const tags: TagsDependencies = {
-    fetchList: never,
-    create: never,
-    update: never,
-    delete: never,
-    newId: () => "id",
-  }
-  return {
-    notes,
-    tags,
-    /** The `group.changes` call of the layer. */
-    query: () => pending<unknown>(),
-    /** Whether a call is waiting for its answer. */
-    asked: () => answers.length > 0,
-    answer: (value: unknown) => answers.shift()!(value),
-  }
-}
-
-/** Lets IndexedDB and the promises behind a call finish. */
-function settle(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 20))
-}
-
-/**
- * Waits until `done` holds, such as a call reaching the server, however slow the machine is. A fixed
- * wait failed under load in CI. Throws after 5 seconds.
- */
-async function until(done: () => boolean): Promise<void> {
-  for (const deadline = Date.now() + 5_000; !done(); await settle()) {
-    if (Date.now() > deadline) throw new Error(`waited 5 s for ${done}`)
-  }
-}
-
-/** Starts the layer of user 7 with a server that takes no queued write and answers no read. */
-function signIn(
-  storage: OfflineStorage,
-  command: () => Promise<unknown> = () => settleNever(),
-  query: () => Promise<unknown> = () => settleNever(),
-) {
-  return startOffline(7, { calls: { command, query }, canSend: () => true }, storage)
-}
-
-function settleNever(): Promise<never> {
-  return Promise.reject(new TypeError("Failed to fetch"))
-}
 
 describe("the notes and tags a device keeps in IndexedDB", () => {
   it("holds a group's notes and tags for the next start", async () => {
@@ -549,160 +403,6 @@ describe("device reads across sync and sign-out", () => {
   afterEach(async () => {
     await stopOffline()
     delete globals.document
-  })
-
-  describe("pruning after a groups read", () => {
-    const signedOut = sessionState.value
-    const empty = { groups: [], nextCursor: null }
-    const listed = {
-      id: "kept",
-      name: "Team",
-      role: GroupRole.OWNER,
-      authorizationRevision: "1",
-      ...stamps,
-    }
-    let device: ReturnType<typeof browser>
-    beforeEach(async () => {
-      sessionState.value = { ...signedOut, user: { id: 7 } as SessionUser }
-      device = browser()
-      for (const id of [groupId, listed.id]) {
-        await device.copyOf(7, [changes(0, 1, { notes: [note(id, id)], tags: [tag(id, id)] })])
-          .pull(id)
-      }
-      signIn(device.storage)
-    })
-    afterEach(() => {
-      sessionState.value = signedOut
-    })
-
-    function store(fetchPage: GroupsDependencies["fetchPage"]) {
-      return createGroupsStore(groupsOnDevice({
-        ...onlineGroups,
-        fetchPage,
-        fetchDeleted: () => Promise.resolve(empty),
-        advance: () => {},
-      }, localReads))
-    }
-
-    for (const via of ["rest", "socket"] as const) {
-      it(`drops only lost copies after the last ${via} page, including on reopen`, async () => {
-        const version = notesOnDeviceVersion()
-        await store((cursor) =>
-          Promise.resolve(
-            cursor
-              ? { groups: [listed, listed], nextCursor: null }
-              : { groups: [], nextCursor: "next" },
-          )
-        ).refresh(via)
-        expect(await device.notesOf(7)).toEqual([])
-        expect(await device.tagsOf(7)).toEqual([])
-        expect(await device.storage.openCopy(7).cursor(groupId)).toBeUndefined()
-        expect(await device.notesOf(7, listed.id)).toHaveLength(1)
-        expect(await device.tagsOf(7, listed.id)).toHaveLength(1)
-        expect(notesOnDeviceVersion()).toBeGreaterThan(version)
-      })
-
-      it(`keeps copies at the ${via} page cap with a cursor`, async () => {
-        await store(() => Promise.resolve({ groups: [], nextCursor: "next" })).refresh(via)
-        expect(await device.notesOf(7)).toHaveLength(1)
-      })
-    }
-
-    it("drops every copy on an empty answer and keeps both queues", async () => {
-      const layer = currentLayer()!
-      await layer.loaded
-      await layer.tags.outbox.submit({
-        kind: "create",
-        entityId: "tag",
-        payload: { groupId, name: "New", color: "#4b5563" },
-      })
-      await layer.notes.outbox.submit({
-        kind: "create",
-        entityId: "note",
-        payload: { groupId, title: "New", body: "", tagIds: [] },
-      })
-      await store(() => Promise.resolve(empty)).refresh()
-      expect(await device.storage.openCopy(7).groupIds!()).toEqual([])
-      expect(layer.entries.value.map((e) => e.entityId)).toEqual(["note"])
-      expect(layer.tagEntries.value.map((e) => e.entityId)).toEqual(["tag"])
-    })
-
-    it("keeps copies for the early local list and cached fallback", async () => {
-      await localReads.through("groups", () => Promise.resolve([listed]))
-      const pending = Promise.withResolvers<never>()
-      const groups = store(() => pending.promise)
-      const reading = groups.refresh()
-      await until(() => groups.groups.value.length > 0)
-      expect(await device.notesOf(7)).toHaveLength(1)
-      pending.reject(new TypeError("Failed to fetch"))
-      await reading
-      expect(await device.notesOf(7)).toHaveLength(1)
-    })
-
-    for (const page of [1, 2]) {
-      it(`keeps copies when page ${page} fails`, async () => {
-        const groups = store((cursor) =>
-          !cursor && page === 2
-            ? Promise.resolve({ groups: [], nextCursor: "next" })
-            : settleNever()
-        )
-        await expect(groups.refresh()).rejects.toThrow("Failed to fetch")
-        expect(await device.notesOf(7)).toHaveLength(1)
-      })
-    }
-
-    for (const change of ["session", "layer", "disabled", "different user"]) {
-      it(`keeps copies after a change of context (${change})`, async () => {
-        if (change === "disabled") await stopOffline()
-        if (change === "different user") {
-          sessionState.value = { ...signedOut, user: { id: 8 } as SessionUser }
-        }
-        await store(async () => {
-          if (change === "session") sessionState.value = signedOut
-          if (change === "layer") {
-            await stopOffline()
-            signIn(device.storage)
-          }
-          return empty
-        }).refresh()
-        expect(await device.notesOf(7)).toHaveLength(1)
-      })
-    }
-
-    it("drops rows written by an earlier pull that is still running", async () => {
-      await stopOffline()
-      const server = pendingServer()
-      const layer = signIn(device.storage, undefined, server.query)
-      const pulling = layer.copy.pull("late")
-      await until(server.asked)
-      const groups = store(() => Promise.resolve({ groups: [listed], nextCursor: null }))
-      const prune = layer.pruneCopies
-      let requested = false
-      layer.pruneCopies = (...args) => {
-        requested = true
-        return prune(...args)
-      }
-      const reading = groups.refresh()
-      await until(() => requested || !groups.loading.value)
-      server.answer(changes(0, 1, { notes: [note("late", "late")] }))
-      await Promise.all([pulling, reading])
-      expect(await device.notesOf(7, "late")).toEqual([])
-    })
-
-    it("keeps a successful answer when cleanup fails", async () => {
-      await stopOffline()
-      const copy = device.storage.openCopy(7)
-      let attempts = 0
-      copy.drop = () => {
-        attempts++
-        return Promise.reject(new Error("blocked"))
-      }
-      signIn({ ...device.storage, openCopy: () => copy })
-      const groups = store(() => Promise.resolve({ groups: [listed], nextCursor: null }))
-      await groups.refresh()
-      expect(attempts).toBe(1)
-      expect(groups.groups.value).toEqual([listed])
-    })
   })
 
   it("rejects a background pull that kept an old copy", async () => {
