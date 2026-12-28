@@ -15,7 +15,7 @@ cover: covers/haushaltsbuch-selbst-hosten.svg
 coverAlt: "Ein kleiner Server wächst wie eine Zimmerpflanze aus einem Blumentopf. Statt einer Blüte trägt er ein aufgeschlagenes Haushaltsbuch, daneben steht eine Gießkanne."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2027-01-04T06:00:00Z
+publishAt: 2026-12-28T04:07:11Z
 newsletter: false
 devto: false
 ---
@@ -278,9 +278,11 @@ deno task compose run --rm -e PGDATABASE=<db>_restore_test backup restore <snaps
 deno task compose exec db psql -d <db>_restore_test -c '\dt'
 ```
 
-Der zweite Befehl listet die Sicherungen auf, aus der Liste nimmst du die `<snapshot id>`. Zeigt der
-letzte dieselben Tabellen wie deine echte Datenbank, funktioniert dein Backup. Bis dahin hast du nur
-ein gutes Gefühl. Zum Schluss räumst du auf:
+Der zweite Befehl listet die Sicherungen auf, aus der Liste nimmst du die `<snapshot id>`. Der letzte
+Befehl zeigt, welche Tabellen in der Testdatenbank angekommen sind. Vergleiche auch ein paar
+Buchungen und Summen mit dem Original. Hochgeladene Dateien liegen getrennt. Prüfe sie in einer
+Testumgebung mit der [Anleitung zum Dateispeicher](https://github.com/spy4x/pursekin/blob/main/docs/restore.md#the-file-store).
+Öffne dort eine wiederhergestellte Datei. Zum Schluss löschst du die Testdatenbank:
 
 ```sh
 deno task compose exec db psql -d postgres -c 'DROP DATABASE "<db>_restore_test"'

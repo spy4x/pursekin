@@ -15,7 +15,7 @@ cover: covers/envelope-vs-zero-based-budgeting.svg
 coverAlt: "Five paper envelopes, harnessed like a team of sled dogs, tow a small blue car with its hood open and steam coming out."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2026-12-31T06:00:00Z
+publishAt: 2026-12-28T04:07:11Z
 newsletter: false
 devto: false
 ---

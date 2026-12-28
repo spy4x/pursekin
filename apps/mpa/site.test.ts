@@ -1553,17 +1553,35 @@ describe("the public website", () => {
   it("says on the privacy page that visits are counted in a self-hosted Umami without cookies, and what it records", async () => {
     const { html } = await page("/privacy", withAnalytics)
 
-    expect(html).toContain(`<h2 id="website">This website and its statistics</h2>`)
+    expect(html).toContain(`<h2 id="website">Website and app statistics</h2>`)
     expect(html).toContain("counts visits with Umami, which I host myself")
     expect(html).toContain("It sets no cookies")
     expect(html).toContain("If your browser sends Do Not Track, nothing is counted.")
     expect(html).not.toContain("There are no advertising cookies, no analytics")
   })
 
+  it(`discloses the four optional cloud app events and what stays out of analytics`, async () => {
+    const { html } = await page(`/privacy`, withAnalytics)
+    const text = html.split(`<h2 id="website">`)[1].split(`<h2`)[0].replace(/\s+/g, ` `)
+    for (
+      const detail of [
+        `When app statistics are enabled`,
+        `create an account`,
+        `write your first note`,
+        `invite a member`,
+        `or upgrade`,
+        `never the actual page address`,
+        `no financial data`,
+        `The public demo sends none of these events`,
+      ]
+    ) expect(text).toContain(detail)
+    expect(text).not.toContain(`The app counts nothing`)
+  })
+
   it("says on the privacy page that no visits are counted while analytics is off", async () => {
     const { html } = await page("/privacy")
 
-    expect(html).toContain("This website keeps no visitor statistics, and neither does the app.")
+    expect(html).toContain(`This website keeps no visitor statistics.`)
     expect(html).not.toContain("Umami")
   })
 
