@@ -36,7 +36,12 @@ function siteWith(newsletter: () => boolean) {
   return new App<State>()
     .use(
       pageMiddleware(
-        { apiUrl: "http://api:8000", webAppOrigin: site, apiOrigin: "https://app.example.com" },
+        {
+          apiUrl: "http://api:8000",
+          webAppOrigin: site,
+          apiOrigin: "https://app.example.com",
+          billing: true,
+        },
         () => Promise.resolve(Response.json({ ticket: "page-ticket" })),
         newsletter,
       ),

@@ -48,7 +48,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = audiencePageIn(t, keys, ctx.state.lifetime)
+    const page = audiencePageIn(t, keys, ctx.state.lifetime, ctx.state.billing)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -63,7 +63,7 @@ export const handler = define.handlers({
         <AudienceBody
           page={page}
           demo={demoHref(ctx.state)}
-          signUp={`${ctx.state.spaOrigin}/sign-up`}
+          signUp={ctx.state.billing ? `${ctx.state.spaOrigin}/sign-up` : undefined}
           live={ctx.state.livePosts}
         />
       </SiteFrame>,
@@ -131,14 +131,14 @@ function Block({ block }: { block: AudienceBlock }): JSX.Element {
 
 /**
  * The page in its fixed order: trail, heading, answer, the demo, the date, the screenshot, then How
- * it works, the page's own block, What Pursekin does not do, Questions, then account creation and
- * the demo. From 1280 px "On this page" stands beside the body, as on a feature page.
+ * it works, the page's own block, What Pursekin does not do, Questions, then account creation (with
+ * `signUp`) and the demo. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AudienceBody(
   { page, demo, signUp, live }: {
     page: AudiencePage
     demo: string
-    signUp: string
+    signUp?: string
     live: State[`livePosts`]
   },
 ): JSX.Element {
@@ -208,21 +208,23 @@ function AudienceBody(
           </Section>
           <div class="flex flex-col gap-4">
             <div class="flex flex-col gap-3 sm:flex-row">
-              <Button
-                href={signUp}
-                size="lg"
-                class="w-full sm:w-auto"
-                data-e2e="audience-sign-up-end"
-                data-umami-event="sign-up"
-                data-umami-event-from={`for-${page.slug}`}
-              >
-                {t.t(`PricingHousehold.action`)}
-              </Button>
+              {signUp && (
+                <Button
+                  href={signUp}
+                  size="lg"
+                  class="w-full sm:w-auto"
+                  data-e2e="audience-sign-up-end"
+                  data-umami-event="sign-up"
+                  data-umami-event-from={`for-${page.slug}`}
+                >
+                  {t.t(`PricingHousehold.action`)}
+                </Button>
+              )}
               <DemoButton
                 demo={demo}
                 from={`for-${page.slug}`}
                 e2e="audience-demo-end"
-                variant="outline"
+                variant={signUp ? `outline` : undefined}
               />
             </div>
             {page.once && (

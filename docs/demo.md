@@ -303,7 +303,7 @@ updates the demo in the same PR:
   revoked one with a failed credit, one the worker refused and two pending ones. The admin app's
   billing page lists them.
 - **One-time purchases** ([billing.md](billing.md#one-time-purchases)) are demo data: the wipe
-  empties `billing_purchases` and `billing_refunds`. Pursekin sells no product, so the seed writes
+  empties `billing_purchases` and `billing_refunds`. The demo sells no product, so the seed writes
   no purchases.
 - **The tests**: `tests/integration/demo-*.integration.test.ts` check that the wipe leaves
   every table but the kept ones empty, that the seed's counts match the fake data, what a new

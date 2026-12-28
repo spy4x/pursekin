@@ -39,9 +39,10 @@ export interface Tier extends Omit<FeatureTierProps, "children"> {
  * budgets and Telegram bot sections on 2026-11-19, and the statement import section on
  * 2026-12-01, and the Telegram bot section again on 2026-12-05, and the goals section on
  * 2026-12-16, and the AI review section on 2026-12-22, and the no bank login section on
- * 2026-12-28; the "where in the code" link of each section points at it.
+ * 2026-12-28; the "where in the code" link of each section points at it. Without `billing`
+ * (`State.billing`) the facts about the paid plan are left out.
  */
-export function tiers({ t, language }: Site): readonly Tier[] {
+export function tiers({ t, language }: Site, billing = true): readonly Tier[] {
   return [
     {
       id: `settled`,
@@ -116,7 +117,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           facts: [
             t.t(`FeatureBudgets.fact1`),
             t.t(`FeatureBudgets.fact2`),
-            t.t(`FeatureBudgets.fact3`),
+            ...(billing ? [t.t(`FeatureBudgets.fact3`)] : []),
             t.t(`FeatureBudgets.fact4`),
           ],
           code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
@@ -142,7 +143,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           facts: [
             t.t(`FeatureRecurring.fact1`),
             t.t(`FeatureRecurring.fact2`),
-            t.t(`FeatureRecurring.fact3`),
+            ...(billing ? [t.t(`FeatureRecurring.fact3`)] : []),
           ],
           code: { label: t.t(`FeatureRecurring.code`), href: source(`libs/domain/recurring/`) },
         },

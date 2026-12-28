@@ -66,12 +66,13 @@ export interface AudienceColumn {
 
 /**
  * The block only this page has: a paragraph, a list of terms with an optional closing paragraph,
- * or two columns. `id` is the section's anchor.
+ * or two columns. `id` is the section's anchor. While billing is off, `selfHostedBody` replaces a
+ * body that names the paid cloud, and `note`, which is about its price, is left out.
  */
 export type AudienceBlock =
   & { id: string; title: string }
   & (
-    | { kind: `text`; body: string }
+    | { kind: `text`; body: string; selfHostedBody?: string }
     | { kind: `terms`; terms: readonly AudienceTerm[]; note?: string }
     | { kind: `columns`; columns: readonly AudienceColumn[] }
   )
@@ -134,11 +135,17 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       title: `AudienceIndividuals.blockTitle`,
       kind: `text`,
       body: `AudienceIndividuals.blockBody`,
+      selfHostedBody: `AudienceIndividuals.blockBodySelfHosted`,
     },
     limits: [`AudienceIndividuals.limit1`, `AudienceIndividuals.limit2`],
     questions: [
       { id: `alone`, question: `AudienceIndividuals.q1`, answer: `AudienceIndividuals.a1` },
-      { id: `free`, question: `AudienceIndividuals.q2`, answer: `AudienceIndividuals.a2` },
+      {
+        id: `free`,
+        question: `AudienceIndividuals.q2`,
+        answer: `AudienceIndividuals.a2`,
+        billing: true,
+      },
       { id: `statements`, question: `AudienceIndividuals.q3`, answer: `AudienceIndividuals.a3` },
       { id: `add-partner`, question: `AudienceIndividuals.q4`, answer: `AudienceIndividuals.a4` },
     ],
@@ -204,7 +211,12 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
     questions: [
       { id: `hide-account`, question: `AudienceCouples.q1`, answer: `AudienceCouples.a1` },
       { id: `second-household`, question: `AudienceCouples.q2`, answer: `AudienceCouples.a2` },
-      { id: `second-plan`, question: `AudienceCouples.q3`, answer: `AudienceCouples.a3` },
+      {
+        id: `second-plan`,
+        question: `AudienceCouples.q3`,
+        answer: `AudienceCouples.a3`,
+        billing: true,
+      },
       { id: `split-bills`, question: `AudienceCouples.q4`, answer: `AudienceCouples.a4` },
     ],
     shot: {
@@ -341,13 +353,17 @@ function blockIn(
   t: Translator<string>,
   block: AudienceBlock,
   lifetime: LifetimeOffer | undefined,
+  billing: boolean,
 ): AudienceBlock {
   const values = {
     ...valuesIn(t, lifetime),
     codes: new Intl.ListFormat(t.language, { style: `long` }).format(ECB_CURRENCIES),
   }
   const title = t.t(block.title)
-  if (block.kind === `text`) return { ...block, title, body: t.t(block.body, values) }
+  if (block.kind === `text`) {
+    const body = !billing && block.selfHostedBody || block.body
+    return { ...block, title, body: t.t(body, values) }
+  }
   if (block.kind === `columns`) {
     const columns = block.columns.map((column) => ({
       title: t.t(column.title),
@@ -359,15 +375,19 @@ function blockIn(
     ...block,
     title,
     terms: block.terms.map(({ term, detail }) => ({ term: t.t(term), detail: t.t(detail) })),
-    note: block.note && t.t(block.note, values),
+    note: billing && block.note ? t.t(block.note, values) : undefined,
   }
 }
 
-/** The page `keys` in the language of `t`, as it reads with `lifetime` (`State.lifetime`). */
+/**
+ * The page `keys` in the language of `t`, as it reads with `lifetime` (`State.lifetime`) and
+ * `billing` (`State.billing`): without it the page sells nothing.
+ */
 export function audiencePageIn(
   t: Translator<string>,
   keys: AudiencePage,
   lifetime?: LifetimeOffer,
+  billing = true,
 ): AudiencePage {
   const values = valuesIn(t, lifetime)
   const once = lifetime && keys.once
@@ -385,9 +405,11 @@ export function audiencePageIn(
     answer: t.t(keys.answer),
     disclaimer: keys.disclaimer && t.t(keys.disclaimer),
     how: keys.how.map((key) => t.t(key)),
-    block: blockIn(t, block, lifetime),
+    block: blockIn(t, block, lifetime, billing),
     limits: keys.limits.map((key) => t.t(key)),
-    questions: keys.questions.map(({ id, question, answer }) => ({
+    questions: keys.questions.filter((entry) => billing || !entry.billing).map((
+      { id, question, answer },
+    ) => ({
       id,
       question: t.t(question),
       answer: t.t(once?.answers[id] ?? answer, values),

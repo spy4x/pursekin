@@ -55,7 +55,7 @@ export type OgImageKey =
  */
 export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> = {
   home: {
-    headline: `A finance tracker for every currency you use.`,
+    headline: `All your money in one total, in any currency.`,
     line: `Pursekin · free to self-host · AGPL-3.0 · live`,
   },
   features: {
@@ -678,7 +678,8 @@ export function sectionLinks(
 /**
  * The footer's link columns: the product, the source, the company and its rules, and, once the
  * operator has added any, the contact links. The Blog link is there once a post is live, and
- * Pricing and the pages about the cloud (`/about`, `/contact`, `/security`) while billing is on.
+ * Pricing and the pages about the cloud (`/about`, `/contact`, `/security`, `/terms`) while billing
+ * is on.
  * "Source code" is on every page, so a copy run as a network service offers its source (AGPL-3.0,
  * section 13).
  */
@@ -728,7 +729,7 @@ function footerGroups(
           ]
           : []),
         { label: t.t(`SiteFooter.privacy`), href: href(`/privacy`) },
-        { label: t.t(`SiteFooter.terms`), href: href(`/terms`) },
+        ...(live.billing ? [{ label: t.t(`SiteFooter.terms`), href: href(`/terms`) }] : []),
       ],
     },
     ...contact,

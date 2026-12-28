@@ -16,8 +16,10 @@ Only the group's owner can do this. It works without a plan too.
    categories, budgets and savings goals. Excel, Google Sheets and Numbers open them.
 4. Choose **Export as JSON** as well if you are moving to your own Pursekin server, or may come back
    later. To bring the file in, there or on app.pursekin.com, choose **All groups**, **More
-   actions**, then **Import a group…**. It becomes a new group with your accounts, entries,
-   transfers, budgets and goals, but without its members, its activity log or anything you deleted.
+   actions**, then **Import a group…**. It becomes a new group with your accounts, investment
+   positions, entries, repeating entries, transfers, categories, tags, budgets and goals, but
+   without its members, its activity log or anything you deleted. Every entry then shows the person
+   who imported the file as the one who added it.
    On app.pursekin.com you can open and export it without a plan; adding anything new needs one.
 
 ![Part of the group's More actions menu: Export as JSON, Export as spreadsheets and Move all data](/shots/help-export.webp)

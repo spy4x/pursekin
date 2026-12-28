@@ -66,7 +66,7 @@ import { applyMigrations, migrationNames } from "./migrations.ts"
 import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
 import { fromFileUrl } from "@std/path"
 
-/** The post files the Lighthouse run serves, the only post files Pursekin keeps. */
+/** The post files the Lighthouse run serves; Pursekin's own are in `SEED_POSTS_DIR`. */
 const FIXTURE_POSTS_DIR = fromFileUrl(new URL(`../../apps/mpa/lighthouse/posts/`, import.meta.url))
 
 /**
@@ -1233,7 +1233,7 @@ Deno.test(`blog: the post files load only when turned on, and loading twice writ
       expect(posts).toBe(0)
     })
 
-    // Pursekin keeps no post files, so the load reads the Lighthouse run's fixture folder.
+    // The Lighthouse run's fixture folder; Pursekin's own posts load the same way.
     const posts = { enabled: true, fs: denoFileSystem, dir: FIXTURE_POSTS_DIR }
     const files = await readSeedPosts(denoFileSystem, FIXTURE_POSTS_DIR)
     await t.step(`on loads every file, with its author and no account`, async () => {

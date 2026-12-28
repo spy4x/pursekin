@@ -118,7 +118,7 @@ export default define.page(function Features({ state }) {
     og: `features`,
     jsonLd: featuresJsonLd(site, state.webAppOrigin),
   }
-  const sections = tiers(site)
+  const sections = tiers(site, state.billing)
   const nav = [
     ...sections.flatMap((tier) =>
       tier.features.map((feature) => ({ label: feature.nav, href: `#${feature.id}` }))
