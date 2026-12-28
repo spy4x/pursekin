@@ -492,17 +492,18 @@ export default {
   "PostFigure.BillSplit.you": "أنت",
   "PostFigure.BillSplit.partner": "شريك حياتك",
   "PostFigure.BillSplit.youMore":
-    "دخلك أعلى، لذا تدفع حسب الدخل أكثر من النصف بمقدار {difference}. يتبقى لك {youKeep} ولشريك حياتك {partnerKeeps}.",
+    "دخلك أعلى، لذا تدفع حسب الدخل {difference} فوق النصف. يتبقى لك {youKeep} ولشريك حياتك {partnerKeeps} بعد الدفع.",
   "PostFigure.BillSplit.partnerMore":
-    "دخل شريك حياتك أعلى، لذا تدفع حسب الدخل أقل من النصف بمقدار {difference}. يتبقى لك {youKeep} ولشريك حياتك {partnerKeeps}.",
+    "دخل شريك حياتك أعلى، لذا ينقص ما تدفعه حسب الدخل {difference} عن النصف. يتبقى لك {youKeep} ولشريك حياتك {partnerKeeps} بعد الدفع.",
   "PostFigure.BillSplit.same": "هنا تعطي الطريقتان النتيجة نفسها.",
   "PostFigure.BillSplit.partnerShort":
-    "مناصفةً، على شريك حياتك أن يدفع أكثر من راتبه. أما حسب الدخل فيتبقى له {partnerKeeps}.",
+    "مناصفةً، على شريك حياتك أن يدفع أكثر من راتبه. أما حسب الدخل فيتبقى له {partnerKeeps} بعد الدفع.",
   "PostFigure.BillSplit.youShort":
-    "مناصفةً، عليك أن تدفع أكثر من راتبك. أما حسب الدخل فيتبقى لك {youKeep}.",
+    "مناصفةً، عليك أن تدفع أكثر من راتبك. أما حسب الدخل فيتبقى لك {youKeep} بعد الدفع.",
   "PostFigure.BillSplit.short":
     "المصاريف المشتركة أكبر من الراتبين معًا. لا تحل ذلك أي طريقة تقسيم، فابدآ بالمصاريف نفسها.",
-  "PostFigure.BillSplit.parts": "تدفع أنت {youPay} ويدفع شريك حياتك {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.parts":
+    "تدفع أنت {youPay} ويدفع شريك حياتك {partnerPays} من المصاريف المشتركة. {sentence}",
   "PostFigure.BillSplit.partsInTheirs":
     "تدفع أنت {youPay} ويدفع شريك حياتك {partnerPays} (أي {inTheirs} بسعر الصرف الذي كتبته). {sentence}",
   "PostFigure.BillSplit.noYou": "اكتب صافي راتبك الشهري.",
@@ -515,9 +516,9 @@ export default {
   "PostFigure.BillSplit.noIncome":
     "لا يوجد راتب لدى أي منكما، فلا دخل يُحسب التقسيم على أساسه. اكتب راتبًا واحدًا على الأقل.",
   "PostFigure.BillSplit.caption":
-    "مجموع الحصتين يساوي الإجمالي دائمًا. يذهب السنت الزائد إلى الحصة الأقرب إلى السنت التالي، وإليك عند التعادل. لا يغادر هذه الصفحة شيء مما تكتبه.",
+    "مجموع الحصتين يساوي الإجمالي دائمًا. وإذا بقي جزء صغير لا يُقسم (سنت أو هللة)، يذهب إلى الحصة الأقرب إلى الوحدة التالية، وإليك عند التعادل. لا يغادر هذه الصفحة شيء مما تكتبه.",
   "PostFigure.BillSplit.fallback":
-    "براتبين صافيين {you} و{partner} ومصاريف مشتركة {costs}، يكون التقسيم حسب الدخل {youPay} و{partnerPays}. ومناصفةً {youHalf} و{partnerHalf}.",
+    "براتبين صافيين {you} و{partner} ومصاريف مشتركة {costs}، يكون التقسيم حسب الدخل {youPay} و{partnerPays} على الترتيب. ومناصفةً يدفع أحدكما {youHalf} والآخر {partnerHalf} في الشهر.",
   "PostFigure.OfflineSyncDemo.title": "اكتب ملاحظة دون اتصال بالشبكة",
   "PostFigure.OfflineSyncDemo.lead": "اكتب ملاحظة دون اتصال، ثم أعد تشغيل الشبكة.",
   "PostFigure.OfflineSyncDemo.network": "الشبكة",
