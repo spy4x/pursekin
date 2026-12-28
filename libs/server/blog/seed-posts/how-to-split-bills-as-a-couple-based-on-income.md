@@ -15,7 +15,7 @@ cover: covers/how-to-split-bills-as-a-couple-based-on-income.svg
 coverAlt: "A bear and a hedgehog walk one behind the other with the same blue rucksack in two sizes, each packed to fit its owner. Both have one drop of sweat on their forehead."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2027-01-03T06:00:00Z
+publishAt: 2026-12-28T04:00:00Z
 newsletter: false
 devto: false
 ---

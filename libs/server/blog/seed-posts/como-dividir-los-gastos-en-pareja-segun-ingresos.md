@@ -15,7 +15,7 @@ intro: "Dos sueldos, un alquiler y una cuenta que a nadie le apetece hacer en vo
 coverAlt: "Un oso y un erizo caminan en fila con la misma mochila azul en dos tamaños, cada una a la medida de quien la lleva. Los dos tienen una gota de sudor en la frente."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2027-01-05T06:00:00Z
+publishAt: 2026-12-28T04:00:00Z
 newsletter: false
 devto: false
 ---

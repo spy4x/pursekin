@@ -15,7 +15,7 @@ intro: "Dois salários, um aluguel e uma conta que ninguém quer fazer em voz al
 coverAlt: "Um urso e um ouriço caminham em fila com a mesma mochila azul em dois tamanhos, cada uma na medida de quem carrega. Os dois têm uma gota de suor na testa."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2027-01-07T06:00:00Z
+publishAt: 2026-12-28T04:00:00Z
 newsletter: false
 devto: false
 ---

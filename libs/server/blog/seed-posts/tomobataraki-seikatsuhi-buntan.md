@@ -15,7 +15,7 @@ intro: "手取りの違う二人が、生活費をどう分けるか。収入の
 coverAlt: "クマとハリネズミが、同じデザインの青いリュックを背負って一列に歩いている。リュックはそれぞれの体に合った大きさで、どちらの額にも汗が一粒ずつ浮かんでいる。"
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2027-01-08T06:00:00Z
+publishAt: 2026-12-28T04:00:00Z
 newsletter: false
 devto: false
 ---

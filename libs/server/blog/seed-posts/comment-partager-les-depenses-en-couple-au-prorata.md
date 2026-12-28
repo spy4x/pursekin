@@ -15,7 +15,7 @@ intro: "Deux salaires, un loyer et un calcul que personne n’a envie de faire �
 coverAlt: "Un ours et un hérisson marchent l’un derrière l’autre avec le même sac à dos bleu en deux tailles, chacun à la mesure de son porteur. Tous deux ont une goutte de sueur au front."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2027-01-06T06:00:00Z
+publishAt: 2026-12-28T04:00:00Z
 newsletter: false
 devto: false
 ---
