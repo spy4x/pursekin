@@ -376,3 +376,17 @@ Deno.test(`seed posts: a translation whose original is skipped or missing is ski
     })
   })
 })
+
+Deno.test(`seed posts: the next load puts a post file's own words back over an admin edit`, async () => {
+  await withSchema(async (sql) => {
+    const file = seedPost(`hello`)
+    await upsertSeedPosts(sql, [file])
+    const [{ id, version }] = await posts(sql)
+    const edit = { ...file.fields, title: `Edited in the admin panel` }
+    await new PostgresBlogRepository(sql).update(id, version, edit, false, await operator(sql))
+    expect((await posts(sql))[0].title).toBe(`Edited in the admin panel`)
+
+    expect(await upsertSeedPosts(sql, [file])).toBe(1)
+    expect(await posts(sql)).toMatchObject([{ id, title: `Post hello` }])
+  })
+})
