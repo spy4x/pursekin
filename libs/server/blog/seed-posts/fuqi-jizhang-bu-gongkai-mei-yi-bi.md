@@ -2,8 +2,8 @@
 slug: fuqi-jizhang-bu-gongkai-mei-yi-bi
 language: zh-CN
 translationOf: share-a-budget-without-sharing-every-transaction
-title: "夫妻一起记账，能不能不公开每一笔？"
-seoTitle: "夫妻一起记账，能不能不公开每一笔？"
+title: "夫妻共同记账怎么做才不用公开每一笔？"
+seoTitle: "夫妻共同记账怎么做才不用公开每一笔？"
 description: "可以：家里的开销记一本共同账，自己的钱各记一本。拿一张 220 元的小票逐行拆开，看谁能看到什么、两本账怎么对上，以及银行流水会泄露什么。"
 tldr:
   - "可以。共同开销记在共同账本，各自的钱记在各自的账本。"
