@@ -95,12 +95,14 @@ const PURSEKIN_POSTS: string[] = [
   `envelope-vs-zero-based-budgeting.md`,
   `finanzguru-alternative-open-source.md`,
   `gaika-taio-kakeibo-template.md`,
+  `haushaltsbuch-excel-vorlage-mehrere-waehrungen.md`,
   `haushaltsbuch-selbst-hosten.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
   `multi-currency-budget-spreadsheet.md`,
   `planilha-de-gastos-em-varias-moedas.md`,
   `plantilla-presupuesto-familiar-varias-monedas.md`,
   `tableau-budget-excel-plusieurs-devises.md`,
+  `tablica-ucheta-rashodov-v-raznyh-valyutah.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
 
