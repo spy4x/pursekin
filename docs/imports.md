@@ -376,7 +376,9 @@ from the bytes, never the file name.
   from this one, saved from that account's statement or typed by hand. Each entry is proposed for
   one row, and each row takes the nearest one still free. One query reads the candidates for the
   whole file: the household's live entries in the file's dates plus 3 days on each side, with one of
-  the file's amounts.
+  the file's amounts. Proposals use at most 5,000 entries across the file. Each opposite amount
+  gets its earliest entry (by date, then id) before any amount gets its second, and so on.
+  Entries beyond that limit stay unmatched. The limit does not apply to saved transfer checks.
 - **Choices.** `category` per row; without one, a row takes the upload's expense or income
   category by its sign. An income may take an expense category, as a refund. Payee memory
   (below) suggests a row's category. `transfer` per row: the review's proposal is taken unless the
