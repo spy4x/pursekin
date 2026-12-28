@@ -1820,7 +1820,7 @@ export default {
     "Un opérateur peut aussi ouvrir les fichiers que vous avez importés. Chaque ouverture dans le panneau d’administration est enregistrée. Les petits aperçus de ce panneau ne le sont pas, ni un fichier ouvert dans la vue en lecture seule.",
   "SecurityWho.aiTitle": "IA",
   "SecurityWho.aiText":
-    "Le cloud de Pursekin n’utilise aucune IA aujourd’hui. Quand ce sera le cas, l’IA ne lira un relevé bancaire que si vous le lui demandez. L’analyse par IA enverra des montants de revenus et de dépenses, ainsi que des noms de catégories, à un fournisseur d’IA. Elle restera désactivée tant qu’un administrateur ou le propriétaire ne l’aura pas activée pour le foyer.",
+    "Le cloud de Pursekin n’utilise aucune IA aujourd’hui. Quand il en utilisera une, l’IA ne lira un relevé bancaire que si vous le lui demandez. L’analyse par IA enverra des montants de revenus et de dépenses, ainsi que des noms de catégories, à un fournisseur d’IA. Elle restera désactivée tant qu’un administrateur ou le propriétaire ne l’aura pas activée pour le foyer.",
   "SecurityWho.companies": "Voir quelles entreprises traitent vos données",
   "SecurityLimits.title": "Ce que Pursekin n’a pas",
   "SecurityLimits.intro": "Mieux vaut le lire ici que le découvrir plus tard.",

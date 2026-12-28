@@ -340,8 +340,8 @@ export default define.page(function Privacy({ state }) {
         <li>
           <strong>DeepSeek</strong>{" "}
           (China): receives nothing, because Pursekin's cloud uses no AI today. When it does,
-          DeepSeek reads a masked sample of a bank statement Pursekin does not recognise, writes the
-          AI review from category names and totals, and reads the text of shop pages sent for a
+          DeepSeek will read a masked sample of a bank statement Pursekin does not recognise, write
+          the AI review from category names and totals, and read the text of shop pages sent for a
           draft expense. See <a href="#ai">What AI providers receive</a>.
         </li>
       </ul>
