@@ -50,13 +50,14 @@ comptes, et que fait-elle d’une deuxième devise ?
 
 | Application                | Fichier Zenmoney                                                                  | Virements internes                                                   | Deux devises                                                   | Licence  |
 | -------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- | -------- |
-| [Actual Budget][act]       | [CSV, un compte à la fois][act-imp], colonnes à associer                          | [À relier à la main][act-tr]                                         | [Ne distingue pas les devises][act-cur]                        | MIT      |
+| [Actual Budget][act]       | [CSV, un compte à la fois][act-imp], colonnes à associer                          | [Peut reconnaître la contrepartie à l’import][act-tr]                | [Ne distingue pas les devises][act-cur]                        | MIT      |
 | [Firefly III][ff]          | [CSV via le Data Importer, à part][ff-file], avec [un rôle par colonne][ff-roles] | [Reconnus si les deux comptes existent déjà comme les vôtres][ff-tr] | [Garde les deux montants][ff-cur]                              | AGPL-3.0 |
 | [Pursekin][pk] (la mienne) | [Reconnu tel quel](/fr/features/import)                                           | Reconnus si la ligne indique les deux comptes                        | Garde les deux montants si les comptes ont des noms différents | AGPL-3.0 |
 
 **Actual Budget** est un très bon choix si vous vivez dans une seule devise et aimez la méthode des
 enveloppes. Il faudra découper le fichier par compte et, pour chaque virement, ne garder que le côté
-du compte dans lequel vous importez.
+du compte dans lequel vous importez. Importez le premier compte, marquez l’opération comme virement,
+puis importez le second compte.
 
 **Firefly III** convient à ceux qui aiment écrire des règles et qui ont un serveur par plaisir. Créez
 vos comptes d’abord. S’il ignore que l’épargne est à vous, chaque virement vers elle devient une
@@ -95,16 +96,20 @@ change, c’est encore mieux.
 1. Dans la copie, gardez la première ligne, celle des noms de colonnes, et les lignes de ce mois.
    Enregistrez en CSV.
 2. Sur vos relevés bancaires, notez le solde de chaque compte au début et à la fin du mois.
-3. Importez la copie. Dans Pursekin : « Comptes », menu à trois points, « Importer depuis une autre
-   application ». Chaque ligne s’affiche avant l’enregistrement.
+3. Dans Pursekin, choisissez un foyer vide. Dans « Comptes », ouvrez le menu à trois points, puis «
+   Importer depuis une autre application ». Sélectionnez la copie. Avant d’enregistrer, vérifiez
+   l’aperçu et les lignes que Pursekin prévoit d’ignorer.
 4. Indiquez le solde initial de chaque compte. Les colonnes que lit Pursekin n’en contiennent pas,
    et les nouveaux comptes partent donc de zéro.
 5. Contrôlez le mois avec le tableau ci-dessous.
 
+Notez les écarts. « Annuler l’import » retire les opérations importées. Les écritures manuelles et
+les modifications du solde initial des comptes qui existaient déjà restent en place. Attendez
+d’avoir importé tout l’historique pour faire les corrections.
+
 Faites l’essai aujourd’hui sur cette copie, Zenmoney ne bouge pas pendant ce temps. Pursekin est
 gratuit sur [votre propre serveur](/fr/docs/self-host) ; dans le cloud, l’import demande une
-[formule payante](/fr/pricing). Si le résultat vous déplaît, « Annuler l’import » retire les
-opérations, ainsi que les comptes créés que vous n’avez pas utilisés depuis.
+[formule payante](/fr/pricing).
 
 ## Pourquoi les soldes sont-ils justes et les dépenses fausses ?
 
@@ -141,8 +146,9 @@ compte, puis le total des dépenses.
 
 ![Une pièce saute d’un bocal à l’autre. Entre les deux, la caisse enregistreuse a déjà imprimé un ticket qui traîne par terre.](/shots/blog-pereezd-chek.svg)
 
-Pour réparer, supprimez les deux opérations et saisissez un seul virement. S’il y en a des dizaines,
-reliez-les dans Zenmoney avant l’export.
+Dans Actual, ouvrez « All accounts », cochez le débit et le crédit du même montant et choisissez
+[Make transfer][act-tr]. Dans Pursekin, une fois tout l’historique importé, remplacez les deux
+opérations par un seul virement. S’il y en a des dizaines, reliez-les dans Zenmoney avant l’export.
 
 ## Que se passe-t-il avec deux devises ou des frais ?
 
@@ -159,8 +165,8 @@ L’import de Pursekin a ici un [défaut connu][bug]. Voici ce qu’ont donné m
   et 100 dollars rattachés au même compte en roubles, une ligne que l’import ignore parce que la
   devise ne correspond pas. D’où le changement de nom.
 - **La banque prélève des frais.** 10 100 roubles quittent la carte, 10 000 arrivent. Pursekin
-  enregistre un virement de 10 100 et l’épargne affiche 100 de trop. Corrigez le virement à 10 000 et
-  ajoutez une dépense de 100.
+  enregistre un virement de 10 100 et l’épargne affiche 100 de trop. Après l’import complet,
+  corrigez le virement à 10 000 et ajoutez une dépense de 100.
 
 ![Deux valises bleues identiques sur un tapis à bagages. L’une s’est ouverte sur des bottes de feutre, l’autre sur des tongs et un masque de plongée.](/shots/blog-pereezd-chemodany.svg)
 
@@ -180,8 +186,9 @@ Annulez l’essai avant de tout charger. Le solde initial change aussi : il s’
 contenait le compte avant la toute première opération du fichier. Avec celui de novembre, tous les
 soldes seraient faux.
 
-Pursekin donne le numéro des lignes qu’il ne sait pas lire et importe les autres. Les opérations sans
-catégorie vont dans « Uncategorized ».
+Pour chaque fichier, additionnez les lignes enregistrées et les lignes ignorées. Vérifiez que le
+total correspond au nombre de lignes de données du CSV et cherchez la cause de chaque omission. Les
+opérations sans catégorie vont dans « Uncategorized ».
 
 ## Quand supprimer Zenmoney ?
 

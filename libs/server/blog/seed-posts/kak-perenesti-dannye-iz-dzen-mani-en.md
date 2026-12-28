@@ -49,13 +49,14 @@ And what does it do with a second currency?
 
 | App                   | Zenmoney's file                                                                            | Transfers                                                   | Two currencies                                  | Licence  |
 | --------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------- | -------- |
-| [Actual Budget][act]  | [CSV into one account at a time][act-imp], you map the columns                             | [You link them by hand][act-tr]                             | [Has no notion of currency][act-cur]            | MIT      |
+| [Actual Budget][act]  | [CSV into one account at a time][act-imp], you map the columns                             | [Can match the second entry on import][act-tr]              | [Has no notion of currency][act-cur]            | MIT      |
 | [Firefly III][ff]     | [CSV through the separate Data Importer][ff-file], you [give each column a role][ff-roles] | [Recognised if both accounts already exist as yours][ff-tr] | [Keeps both amounts of a transfer][ff-cur]      | AGPL-3.0 |
 | [Pursekin][pk] (mine) | [Recognised as it is](/features/import)                                                    | Recognised when the row names both accounts                 | Keeps both amounts, if the account names differ | AGPL-3.0 |
 
 **Actual Budget** is a lovely choice if you live in one currency and like envelope budgeting. You'll
 have to cut the file up by account and, in each transfer row, keep only the side that belongs to the
-account you're importing into.
+account you're importing into. Import the first account and mark the transaction as a transfer
+before you import the second account.
 
 **Firefly III** suits people who enjoy writing rules and own a server on purpose. Create your
 accounts first. If it doesn't know that Savings is yours, moving money there becomes an expense.
@@ -89,16 +90,17 @@ currency exchange in it is a bonus.
 
 1. In the copy, keep the first row with the column names and that month's rows. Save it as CSV.
 2. From your bank statements, write down what each account held at the start and the end of the month.
-3. Import the copy. In Pursekin, open Accounts, then the three-dot menu, then "Import from another
-   app". It shows you every row before it saves anything.
+3. In an empty Pursekin household, open Accounts, then the three-dot menu, then "Import from another
+   app". Choose the copy. Check the preview and the rows marked for skipping before you save.
 4. Set each account's starting balance. The columns Pursekin reads don't hold one, so new accounts
    begin at zero.
 5. Compare the month using the worksheet below.
 
+Note any discrepancies. "Undo import" removes the imported entries but leaves manual entries and any
+changes to opening balances on existing accounts. Make corrections only after the full import.
+
 Try it with that copy today; Zenmoney stays exactly where it is. Pursekin is free on
-[your own server](/docs/self-host), and importing in the cloud needs a [paid plan](/pricing). If you
-don't like what you see, "Undo import" takes the entries out again, along with any accounts it
-created that you haven't used since.
+[your own server](/docs/self-host), and importing in the cloud needs a [paid plan](/pricing).
 
 ## Why do the balances match when the spending is wrong?
 
@@ -135,8 +137,9 @@ the month's spending.
 
 ![A coin hops from one glass jar to another. Between them, a cash register has already printed a receipt that reaches the floor.](/shots/blog-pereezd-chek.svg)
 
-To repair a pair, delete both entries and record one transfer. If you have dozens, link them in
-Zenmoney before you export.
+In Actual, select the matching debit and credit in All accounts and choose [Make transfer][act-tr].
+In Pursekin, replace the two entries with a single transfer after the full import. For dozens of
+pairs, link them in Zenmoney before exporting.
 
 ## What goes wrong with two currencies and fees?
 
@@ -152,8 +155,8 @@ Pursekin's importer has a [known bug][bug] in this area. This is what my test fi
   dollars land on the same ruble account, where the import skips them for being in the wrong currency.
   Hence the renaming.
 - **The bank took a fee.** 10,100 rubles left the card and 10,000 arrived. Pursekin records a
-  transfer of 10,100, so savings has 100 too many. Change the transfer to 10,000 and add a 100 ruble
-  expense.
+  transfer of 10,100, so savings has 100 too many. After the full import, change the transfer to
+  10,000 and add a 100 ruble expense.
 
 ![Two identical blue suitcases on an airport carousel. One has burst open to show felt winter boots, the other flip-flops and a diving mask.](/shots/blog-pereezd-chemodany.svg)
 
@@ -172,8 +175,8 @@ Undo the test before you load everything. The starting balance changes too: it's
 held before the very first transaction in the file. Leave November's number there and every balance
 will be off.
 
-Rows Pursekin can't read are listed by line number, and the others still go in. Entries with no
-category go to one called Uncategorized.
+For each file, check that the saved and skipped rows add up to the number of data rows in the CSV.
+Investigate any skips. Entries without a category go to Uncategorized.
 
 ## When can you delete Zenmoney?
 

@@ -50,13 +50,14 @@ cuentas y qué hace con una segunda moneda.
 
 | App                     | Archivo de Zenmoney                                                                       | Transferencias                                               | Dos monedas                                               | Licencia |
 | ----------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------- | -------- |
-| [Actual Budget][act]    | [CSV, una cuenta cada vez][act-imp]; tú asignas las columnas                              | [Las enlazas a mano][act-tr]                                 | [No distingue monedas][act-cur]                           | MIT      |
+| [Actual Budget][act]    | [CSV, una cuenta cada vez][act-imp]; tú asignas las columnas                              | [Puede reconocer el otro movimiento al importar][act-tr]     | [No distingue monedas][act-cur]                           | MIT      |
 | [Firefly III][ff]       | [CSV con el Data Importer, que va aparte][ff-file], y [una función por columna][ff-roles] | [Las reconoce si ambas cuentas ya constan como tuyas][ff-tr] | [Guarda los dos importes][ff-cur]                         | AGPL-3.0 |
 | [Pursekin][pk] (la mía) | [Lo reconoce tal cual](/es/features/import)                                               | Las reconoce si la fila trae las dos cuentas                 | Guarda los dos importes si las cuentas se llaman distinto | AGPL-3.0 |
 
-**Actual Budget** es muy buena opción si vives en una sola moneda y te gusta el método de los sobres.
-Tendrás que partir el archivo por cuentas y dejar, en cada transferencia, solo el lado de la cuenta en
-la que importas.
+**Actual Budget** es muy buena opción si vives en una sola moneda y te gusta el método de los
+sobres. Tendrás que partir el archivo por cuentas y dejar, en cada transferencia, solo el lado de la
+cuenta en la que importas. Importa la primera cuenta, marca el movimiento como transferencia y luego
+importa la segunda cuenta.
 
 **Firefly III** es para quien disfruta escribiendo reglas y tiene un servidor por gusto. Crea antes
 tus cuentas. Si no sabe que los ahorros son tuyos, cada vez que ahorres lo contará como un gasto.
@@ -94,16 +95,20 @@ hubo un cambio de moneda, perfecto.
    como CSV.
 2. Mira en el extracto del banco cuánto había en cada cuenta al empezar y al acabar el mes, y
    apúntalo.
-3. Importa la copia. En Pursekin: «Cuentas», menú de tres puntos, «Importar desde otra app». Verás
-   todas las filas antes de guardar.
+3. En Pursekin, elige un hogar vacío. Abre «Cuentas», pulsa el menú de tres puntos y elige «Importar
+   desde otra app». Selecciona la copia. Antes de guardar, revisa la vista previa y las filas que se
+   van a omitir.
 4. Pon el saldo inicial de cada cuenta. Las columnas que lee Pursekin no lo traen, así que las cuentas
    nuevas empiezan en cero.
 5. Comprueba el mes con la tabla de más abajo.
 
+Apunta las diferencias. «Deshacer la importación» quita las operaciones importadas. Se conservan las
+que hayas añadido a mano y los cambios en los saldos iniciales de las cuentas que ya existían. Haz
+las correcciones solo después de importar todo el historial.
+
 Pruébalo hoy con esa copia; Zenmoney se queda donde está. Pursekin es gratis en
 [tu propio servidor](/es/docs/self-host), y en la nube necesitas un [plan de pago](/es/pricing) para
-importar. Si no te convence, «Deshacer la importación» quita las operaciones y también las cuentas que
-creó y que no hayas usado desde entonces.
+importar.
 
 ## ¿Por qué cuadran los saldos si los gastos están mal?
 
@@ -140,8 +145,9 @@ cuenta y el total de gastos.
 
 ![Una moneda salta de un tarro de cristal a otro. En medio, la caja registradora ya le ha sacado un tique que llega al suelo.](/shots/blog-pereezd-chek.svg)
 
-Para arreglarlo, borra las dos operaciones y apunta una sola transferencia. Si son decenas, enlázalas
-en Zenmoney antes de exportar.
+En Actual, selecciona en «All accounts» el cargo y el abono del mismo importe y pulsa
+[Make transfer][act-tr]. En Pursekin, sustituye las dos operaciones por una transferencia después de
+importar todo el historial. Si son decenas, enlázalas en Zenmoney antes de exportar.
 
 ## ¿Qué falla con dos monedas o con comisiones?
 
@@ -156,9 +162,9 @@ La importación de Pursekin tiene aquí un [fallo conocido][bug]. Esto hicieron 
 - **Las dos cuentas se llaman «Tarjeta».** No hay transferencia. Aparece un gasto de 9.000 rublos, y
   los 100 dólares van a la misma cuenta en rublos, donde la importación se salta la fila porque la
   moneda no coincide. De ahí lo de cambiar los nombres.
-- **El banco cobra comisión.** De la tarjeta salen 10.100 rublos y llegan 10.000. Pursekin guarda una
-  transferencia de 10.100, y en los ahorros sobran 100. Cambia la transferencia a 10.000 y añade un
-  gasto de 100.
+- **El banco cobra comisión.** De la tarjeta salen 10.100 rublos y llegan 10.000. Pursekin guarda
+  una transferencia de 10.100, y en los ahorros sobran 100. Una vez importado todo el historial,
+  cambia la transferencia a 10.000 y añade un gasto de 100.
 
 ![Dos maletas azules idénticas en la cinta de equipajes. Una se ha abierto y lleva botas de fieltro; la otra, chanclas y unas gafas de buceo.](/shots/blog-pereezd-chemodany.svg)
 
@@ -176,8 +182,9 @@ a las 100 categorías, quizá la mudanza que necesitas sea otra.
 Deshaz la prueba antes de cargarlo todo. El saldo inicial también cambia: ahora es lo que había en la
 cuenta antes de la primera operación del archivo. Si dejas el de noviembre, no cuadrará ningún saldo.
 
-Pursekin te dice el número de las filas que no puede leer e importa las demás. Lo que no tiene
-categoría va a una llamada «Uncategorized».
+En cada archivo, comprueba que las filas guardadas y las omitidas sumen tantas como filas de datos
+tenga el CSV. Averigua por qué se omitió cada una. Las operaciones sin categoría van a
+«Uncategorized».
 
 ## ¿Cuándo puedes borrar Zenmoney?
 

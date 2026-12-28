@@ -50,13 +50,14 @@ eigenen Konten erkennt und was sie mit einer zweiten Währung anstellt.
 
 | App                    | Datei aus Zenmoney                                                                          | Umbuchungen                                                       | Zwei Währungen                                              | Lizenz   |
 | ---------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- | -------- |
-| [Actual Budget][act]   | [CSV, immer nur in ein Konto][act-imp], Spalten ordnest du zu                               | [Verknüpfst du von Hand][act-tr]                                  | [Kennt keine Währungen][act-cur]                            | MIT      |
+| [Actual Budget][act]   | [CSV, immer nur in ein Konto][act-imp], Spalten ordnest du zu                               | [Kann die Gegenbuchung beim Import erkennen][act-tr]              | [Kennt keine Währungen][act-cur]                            | MIT      |
 | [Firefly III][ff]      | [CSV über den separaten Data Importer][ff-file], jede Spalte [bekommt eine Rolle][ff-roles] | [Erkannt, wenn beide Konten schon als deine angelegt sind][ff-tr] | [Speichert beide Beträge der Umbuchung][ff-cur]             | AGPL-3.0 |
 | [Pursekin][pk] (meine) | [Wird direkt erkannt](/de/features/import)                                                  | Erkannt, wenn in der Zeile beide Konten stehen                    | Speichert beide Beträge, wenn die Konten verschieden heißen | AGPL-3.0 |
 
 **Actual Budget** passt gut, wenn du nur eine Währung hast und die Umschlagmethode magst. Du musst
 die Datei nach Konten zerlegen und bei Umbuchungen jeweils nur die Seite des Kontos stehen lassen,
-in das du importierst.
+in das du importierst. Importiere das erste Konto und markiere die Buchung als Umbuchung. Importiere
+dann das zweite Konto.
 
 **Firefly III** ist etwas für Leute, die gern Regeln schreiben und freiwillig einen Server betreiben.
 Leg zuerst deine Konten an. Weiß die App nicht, dass das Sparkonto dir gehört, wird aus jeder
@@ -93,16 +94,20 @@ deinen Konten. Ein Währungstausch darin wäre ideal.
 1. Behalte in der Kopie die erste Zeile mit den Spaltennamen und die Zeilen dieses Monats. Speichere
    sie als CSV.
 2. Notiere aus dem Kontoauszug, was am Monatsanfang und am Monatsende auf jedem Konto lag.
-3. Importiere die Kopie. In Pursekin geht das unter „Konten“, Drei-Punkte-Menü, „Aus einer anderen
-   App importieren“. Vor dem Speichern siehst du jede Zeile.
+3. Wähle in Pursekin einen leeren Haushalt. Öffne unter „Konten“ das Drei-Punkte-Menü und wähle „Aus
+   einer anderen App importieren“. Lade die Kopie hoch. Prüfe vor dem Speichern die Vorschau und die
+   Zeilen, die übersprungen werden sollen.
 4. Trag bei jedem Konto den Anfangsbestand ein. In den Spalten, die Pursekin liest, steht keiner,
    deshalb beginnen neue Konten bei null.
 5. Vergleich den Monat mit der Tabelle unten.
 
+Notiere Abweichungen. „Import rückgängig machen“ entfernt die importierten Buchungen. Manuelle
+Buchungen und geänderte Anfangsbestände bestehender Konten bleiben erhalten. Korrigiere Fehler erst
+nach dem vollständigen Import.
+
 Mach das heute mit der Kopie, Zenmoney läuft derweil unverändert weiter. Pursekin ist auf dem
 [eigenen Server](/de/docs/self-host) kostenlos, für den Import in der Cloud brauchst du einen
-[bezahlten Tarif](/de/pricing). Gefällt es dir nicht, nimmt „Import rückgängig machen“ die Buchungen
-wieder heraus, samt den neu angelegten Konten, die du seither nicht benutzt hast.
+[bezahlten Tarif](/de/pricing).
 
 ## Warum stimmen die Kontostände, aber die Ausgaben nicht?
 
@@ -140,8 +145,9 @@ dürfte. Prüf deshalb beides: den Stand jedes Kontos und die Summe der Ausgaben
 
 ![Eine Münze springt von einem Einmachglas ins andere. Die Kasse dazwischen hat dafür schon einen Bon gedruckt, der bis auf den Boden reicht.](/shots/blog-pereezd-chek.svg)
 
-Beheben lässt sich das leicht: beide Buchungen löschen, eine Umbuchung anlegen. Sind es Dutzende
-Paare, verknüpf sie vor dem Export in Zenmoney.
+Markiere in Actual unter „All accounts“ die Abbuchung und die gleich hohe Gutschrift und wähle
+[Make transfer][act-tr]. In Pursekin ersetzt du beide Buchungen nach dem vollständigen Import durch
+eine Umbuchung. Sind es Dutzende Paare, verknüpf sie vor dem Export in Zenmoney.
 
 ## Was passiert bei zwei Währungen und Gebühren?
 
@@ -157,8 +163,8 @@ Der Import von Pursekin hat an dieser Stelle einen [bekannten Fehler][bug]. Das 
   100 Dollar landen auf demselben Rubelkonto. Weil die Währung nicht passt, überspringt der Import
   diese Zeile. Darum das Umbenennen vor dem Export.
 - **Die Bank nimmt eine Gebühr.** Von der Karte gehen 10.100 Rubel ab, 10.000 kommen an. Pursekin
-  speichert eine Umbuchung über 10.100, auf dem Sparkonto liegen also 100 zu viel. Ändere die
-  Umbuchung auf 10.000 und leg eine Ausgabe über 100 an.
+  speichert eine Umbuchung über 10.100, auf dem Sparkonto liegen also 100 zu viel. Ändere nach dem
+  vollständigen Import die Umbuchung auf 10.000 und leg eine Ausgabe über 100 an.
 
 ![Zwei gleiche blaue Koffer auf dem Gepäckband. Aus dem einen quellen Filzstiefel, aus dem anderen Badelatschen und eine Taucherbrille.](/shots/blog-pereezd-chemodany.svg)
 
@@ -179,8 +185,9 @@ Mach den Probeimport rückgängig, bevor du alles lädst. Auch der Anfangsbestan
 zählt, was vor der allerersten Buchung in der Datei auf dem Konto lag. Mit dem Wert vom November
 wären alle Stände falsch.
 
-Zeilen, die Pursekin nicht lesen kann, nennt es mit Nummer, die übrigen importiert es. Buchungen ohne
-Kategorie landen unter „Uncategorized“.
+Prüfe für jede Datei, ob die gespeicherten und die übersprungenen Zeilen zusammen alle Datenzeilen
+der CSV ergeben. Kläre jeden ausgelassenen Posten. Buchungen ohne Kategorie landen unter
+„Uncategorized“.
 
 ## Wann kann ich Zenmoney löschen?
 
