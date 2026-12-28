@@ -383,7 +383,7 @@ describe(`the security page`, () => {
     for (const language of SITE_LANGUAGES) {
       const html = await body(get, localePath(language, `/security`))
       const limits = html.match(/<section[^>]* id="limits"[\s\S]*?<\/section>/)![0]
-      expect(limits.match(/<h3/g), language).toHaveLength(8)
+      expect(limits.match(/<h3/g), language).toHaveLength(7)
     }
   })
 
