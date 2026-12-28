@@ -53,6 +53,11 @@ export const POST_LINES = {
     before: `Still choosing what to host? Here you can`,
     link: `compare the best self-hosted budget apps`,
   },
+  "/features/telegram-bot": {
+    slug: `track-expenses-in-a-telegram-bot`,
+    before: `Rather use another bot, or none? Read`,
+    link: `how to track expenses in a Telegram bot`,
+  },
   "/for/couples": {
     slug: `how-to-split-bills-as-a-couple-based-on-income`,
     before: `Two different salaries? Read`,
@@ -171,6 +176,48 @@ export const POST_LINES = {
     slug: `haushaltsbuch-selbst-hosten`,
     before: `Du überlegst noch? Hier steht,`,
     link: `was es kostet, ein Haushaltsbuch selbst zu hosten`,
+  },
+  "/es/features/telegram-bot": {
+    slug: `bot-de-telegram-para-gastos`,
+    before: `¿Otro bot, o ninguno? Lee`,
+    link: `cómo llevar tus gastos con un bot de Telegram`,
+  },
+  "/fr/features/telegram-bot": {
+    slug: `bot-telegram-budget-depenses`,
+    before: `Un autre bot, ou aucun ? Voyez`,
+    link: `comment suivre son budget avec un bot Telegram`,
+  },
+  "/pt-BR/features/telegram-bot": {
+    slug: `bot-de-gastos-no-telegram`,
+    before: `Outro bot, ou nenhum? Leia`,
+    link: `como controlar os gastos com um bot no Telegram`,
+  },
+  "/ja/features/telegram-bot": {
+    slug: `telegram-kakeibo-bot`,
+    before: `ほかのボットや、ボットなしの方法も知りたい方は、`,
+    link: `Telegramのボットで家計簿をつける方法`,
+    after: `をどうぞ。`,
+  },
+  "/de/features/telegram-bot": {
+    slug: `ausgaben-tracken-telegram-bot`,
+    before: `Lieber ein anderer Bot oder gar keiner? Lies,`,
+    link: `wie du Ausgaben mit einem Telegram-Bot trackst`,
+  },
+  "/ru/features/telegram-bot": {
+    slug: `telegram-bot-dlya-ucheta-rashodov`,
+    before: `Нужен другой бот или никакой? Прочитайте,`,
+    link: `как выбрать телеграм-бота для учёта расходов`,
+  },
+  "/ar/features/telegram-bot": {
+    slug: `tasjil-almasarif-bot-telegram`,
+    before: `تفضّل بوتًا آخر، أو لا بوت أصلًا؟ اقرأ`,
+    link: `كيف تسجّل المصاريف في بوت تيليجرام`,
+  },
+  "/zh-CN/features/telegram-bot": {
+    slug: `telegram-jizhang-jiqiren`,
+    before: `想用别的机器人，或者干脆不用？看看 `,
+    link: `Telegram 记账机器人怎么选`,
+    after: `。`,
   },
 } as const satisfies Readonly<Record<string, PostLine>>
 
