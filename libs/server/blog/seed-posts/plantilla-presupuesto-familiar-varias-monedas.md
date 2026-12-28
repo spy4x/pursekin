@@ -27,7 +27,7 @@ devto: false
 Esta plantilla de presupuesto familiar suma un mes de dólares, euros y yenes, y dentro de un año
 seguirá dando el mismo resultado. El truco es que cada pago guarda el tipo de cambio de su propio día.
 
-**[Descargar la plantilla (.xlsx, 190 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
+**[Descargar la plantilla (.xlsx, 200 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
 
 De momento el archivo solo existe en inglés. Tiene seis hojas, y aquí las llamo por su nombre con la
 traducción al lado: así las encuentras sin diccionario.

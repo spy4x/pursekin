@@ -27,7 +27,7 @@ Só veio pelo arquivo? [Pegue a planilha aqui (.xlsx, grátis)](/files/multi-cur
 Esta planilha de gastos mensais soma um mês de dólares, euros e ienes, e vai dar o mesmo resultado daqui a
 um ano. O segredo é que cada pagamento guarda a cotação do seu próprio dia.
 
-**[Baixar a planilha (.xlsx, 190 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
+**[Baixar a planilha (.xlsx, 200 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
 
 Por enquanto o arquivo só existe em inglês. São seis abas, e eu traduzo o nome de cada uma na primeira vez
 que ela aparece. Dá para se virar com o inglês do videogame.
