@@ -1551,7 +1551,6 @@ export default {
   "OnboardingCard.goTo": "Перейти: {place}",
   "OnboardingCard.goToHighlighted": "Перейти к выделенному",
   "OnboardingCard.title": "С чего начать",
-  "OnboardingCard.firstSteps": "Первые шаги",
   "OnboardingCard.tourOffer": "Впервые здесь? Пройдите короткую экскурсию.",
   "OnboardingCard.tourStart": "Начать экскурсию",
   "OnboardingCard.tourSkip": "Пропустить",
