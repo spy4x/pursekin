@@ -240,6 +240,14 @@ export default {
   "PricingFaq.switchQuestion": "Ya tengo una suscripción. ¿Puedo pasar al pago único?",
   "PricingFaq.switchAnswer":
     "Sí. El propietario del hogar paga una sola vez en la pestaña «Facturación». La suscripción termina sola al final del periodo en curso y no se vuelve a cobrar. Lo que ya pagaste por la suscripción no se descuenta del precio.",
+  "Founding.month": "{price} al mes",
+  "Founding.year": "{price} al año",
+  "Founding.memberMonth": "{price} por miembro al mes",
+  "Founding.memberYear": "{price} por miembro al año",
+  "Founding.either": "{month} o {year}",
+  "Founding.faqQuestion": "¿Qué es el precio fundador?",
+  "Founding.faqAnswer":
+    "Los primeros {places} hogares de pago pagan {price}, en lugar de {regular}. Conservan ese precio mientras sigan suscritos. Se pierde para siempre si la suscripción termina o si cambian entre pago mensual y anual. El número de plazas libres es el real. Un pago abierto reserva una plaza durante {minutes} minutos, así que el número puede volver a subir.",
   "Pricing.title": "Precios de Pursekin: nube a {monthly} al mes, autoalojado gratis",
   "Pricing.titleOnce": "Precios de Pursekin: {monthly} al mes o un pago único",
   "Pricing.description":

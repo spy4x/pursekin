@@ -39,6 +39,7 @@ import {
   readyDataExportFile,
   requestDataExport,
 } from "@server/auth/data-export.ts"
+import { OpenUploads } from "./middlewares/open-uploads.ts"
 import { mountAdminArea } from "./routes/admin/mount.ts"
 import { PASSWORD_METHOD } from "@spy4x/server/auth/password"
 import { PUBLIC_DEMO_ADMIN } from "@server/auth/demo-accounts.ts"
@@ -362,6 +363,9 @@ const scopedTokenOptions = {
   logError: (message: string, error: unknown) => log(message, error),
 } satisfies BlogUploadTokensOptions
 const mcpOptions = createMcpOptions(tokenRateLimits, errorReporter)
+// One for every route that reads a file, so its limits hold across them.
+const uploads = new OpenUploads()
+const isGuest = (userId: number) => db.guests.isGuest(userId)
 const telegramSetup = readTelegramSetup(processEnv, config.isDev ? "dev" : "prod")
 // Mounts every `/admin` route. A new one goes there, where a test finds routes that hide others.
 mountAdminArea(app, {
@@ -372,6 +376,7 @@ mountAdminArea(app, {
     billing: billingSetup,
     resetByAddress: rateLimits.resetByAddress,
     limit: rateLimits.normal,
+    uploads,
     now: () => new Date(),
     cacheConnected: isCacheConnected,
     fileStoreReachable: config.files ? files.isReachable : null,
@@ -457,6 +462,8 @@ mountFeatureRoutes(app, {
   expectedOrigin,
   notes: config.notes,
   remindGuest: (userId, kind) => signIn.guests.remind(userId, kind),
+  uploads,
+  isGuest,
 })
 mountTokenApi(app, {
   sql,
@@ -586,6 +593,8 @@ app.route(
     check: (query) => queryBus.execute(query),
     importGroup: (command) => commandBus.execute(command),
     rateLimits: groupFileRateLimits,
+    uploads,
+    isGuest,
     expectedOrigin,
   }),
 )

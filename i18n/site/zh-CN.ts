@@ -212,6 +212,14 @@ export default {
   "PricingFaq.switchQuestion": "我已经订阅了，可以改为一次性付款吗？",
   "PricingFaq.switchAnswer":
     "可以。由家庭的所有者在“账单”页一次性付款。之后订阅会在当前周期结束时自动终止，不再扣款。之前为订阅付的钱不会从价格中扣除。",
+  "Founding.month": "每月 {price}",
+  "Founding.year": "每年 {price}",
+  "Founding.memberMonth": "每位成员每月 {price}",
+  "Founding.memberYear": "每位成员每年 {price}",
+  "Founding.either": "{month}或{year}",
+  "Founding.faqQuestion": "什么是创始价？",
+  "Founding.faqAnswer":
+    "前 {places} 个付费家庭支付{price}，而不是{regular}。只要持续订阅，就保持这个价格。订阅结束，或在按月和按年付款之间切换后，创始价将永久失效。剩余名额是真实数量。打开的付款页面会保留一个名额 {minutes} 分钟，所以数量可能再次增加。",
   "Pricing.title": "Pursekin 价格：云端每月 {monthly}，自托管免费",
   "Pricing.titleOnce": "Pursekin 价格：每月 {monthly}，或一次性买断",
   "Pricing.description":

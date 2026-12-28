@@ -232,6 +232,14 @@ export default {
   "PricingFaq.switchQuestion": "لديّ اشتراك بالفعل. هل يمكنني الدفع مرة واحدة بدلًا منه؟",
   "PricingFaq.switchAnswer":
     "نعم. يدفع مالك الأسرة مرة واحدة من تبويب «الفوترة». ثم ينتهي الاشتراك تلقائيًا بنهاية الفترة الحالية ولا يُحصَّل ثمنه مرة أخرى. وما دفعته من قبل مقابل الاشتراك لا يُخصم من السعر.",
+  "Founding.month": "{price} شهريًا",
+  "Founding.year": "{price} سنويًا",
+  "Founding.memberMonth": "{price} لكل عضو شهريًا",
+  "Founding.memberYear": "{price} لكل عضو سنويًا",
+  "Founding.either": "{month} أو {year}",
+  "Founding.faqQuestion": "ما هو السعر التأسيسي؟",
+  "Founding.faqAnswer":
+    "تدفع أولى الأسر المشتركة (وعددها {places}) {price} بدلًا من {regular}. وتحتفظ بهذا السعر ما دامت مشتركة. وينتهي نهائيًا إذا انتهى الاشتراك أو تم التبديل بين الدفع الشهري والسنوي. عدد الأماكن المتبقية حقيقي. تحجز صفحة الدفع المفتوحة مكانًا لمدة {minutes} دقيقة، لذا قد يرتفع العدد من جديد.",
   "Pricing.title": "أسعار Pursekin: السحابة بـ{monthly} شهريًا، والاستضافة الذاتية مجانية",
   "Pricing.titleOnce": "أسعار Pursekin: {monthly} شهريًا أو دفعة واحدة",
   "Pricing.description":

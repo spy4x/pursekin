@@ -244,6 +244,14 @@ export default {
   "PricingFaq.switchQuestion": "J’ai déjà un abonnement. Puis-je passer au paiement unique ?",
   "PricingFaq.switchAnswer":
     "Oui. Le propriétaire du foyer paie une seule fois dans l’onglet « Facturation ». L’abonnement s’arrête ensuite tout seul à la fin de la période en cours et n’est plus débité. Ce que vous avez déjà payé pour l’abonnement n’est pas déduit du prix.",
+  "Founding.month": "{price} par mois",
+  "Founding.year": "{price} par an",
+  "Founding.memberMonth": "{price} par membre et par mois",
+  "Founding.memberYear": "{price} par membre et par an",
+  "Founding.either": "{month} ou {year}",
+  "Founding.faqQuestion": "Qu’est-ce que le tarif fondateur ?",
+  "Founding.faqAnswer":
+    "Les {places} premiers foyers payants paient {price}, au lieu de {regular}. Ils gardent ce tarif tant qu’ils restent abonnés. Il prend fin définitivement si l’abonnement s’arrête ou s’ils passent du mensuel à l’annuel ou l’inverse. Le nombre de places restantes est le vrai. Un paiement en cours réserve une place pendant {minutes} minutes ; le nombre peut donc remonter.",
   "Pricing.title": "Tarifs Pursekin : cloud à {monthly} par mois, auto-hébergé gratuit",
   "Pricing.titleOnce": "Tarifs Pursekin : {monthly} par mois ou un paiement unique",
   "Pricing.description":

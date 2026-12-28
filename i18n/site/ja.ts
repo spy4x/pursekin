@@ -241,6 +241,14 @@ export default {
   "PricingFaq.switchQuestion": "すでにサブスクリプションを利用中です。買い切りに変更できますか？",
   "PricingFaq.switchAnswer":
     "できます。世帯のオーナーが「請求」タブで買い切りのお支払いをします。サブスクリプションは現在の期間の終わりに自動で終了し、その後の請求はありません。サブスクリプションでお支払い済みの分は、買い切りの価格から差し引かれません。",
+  "Founding.month": "月額{price}",
+  "Founding.year": "年額{price}",
+  "Founding.memberMonth": "メンバー1人あたり月額{price}",
+  "Founding.memberYear": "メンバー1人あたり年額{price}",
+  "Founding.either": "{month}または{year}",
+  "Founding.faqQuestion": "創業メンバー価格とは何ですか？",
+  "Founding.faqAnswer":
+    "先着{places}の有料世帯は、{regular}のところ、{price}で利用できます。契約を続ける限りこの価格のままです。契約が終了するか、月払いと年払いを切り替えると、二度と適用されません。残り枠は実際の数です。開いている支払い画面は{minutes}分間枠を確保するため、残り枠が再び増えることがあります。",
   "Pricing.title": "Pursekin の料金：クラウドは月 {monthly}、セルフホストは無料",
   "Pricing.titleOnce": "Pursekin の料金：月 {monthly}、または買い切り",
   "Pricing.description":

@@ -46,6 +46,7 @@ import {
   createImportCommitHandler,
   createImportCreateHandler,
   createImportGetHandler,
+  createImportMayCreateHandler,
   createImportOptionsHandler,
   createImportUndoHandler,
   type ImportHandlerDependencies,
@@ -53,6 +54,7 @@ import {
 } from "../../apps/api/features/imports/handlers.ts"
 import { Hono } from "hono"
 import type { APIContext } from "../../apps/api/_types.ts"
+import { OpenUploads } from "../../apps/api/middlewares/open-uploads.ts"
 import { apiError } from "../../apps/api/_testing/api-error.ts"
 import { buildAuthData } from "../../apps/api/_testing/fake-auth.ts"
 import { createImportsRoute } from "../../apps/api/routes/imports.ts"
@@ -92,6 +94,7 @@ function handlers(sql: postgres.Sql) {
   }
   return {
     create: createImportCreateHandler(dependencies),
+    mayCreate: createImportMayCreateHandler(dependencies),
     get: createImportGetHandler(dependencies),
     check: createImportCheckHandler(dependencies),
     commit: createImportCommitHandler(dependencies),
@@ -1861,6 +1864,9 @@ function route(sql: postgres.Sql, userId: number) {
   hono.route(
     `/groups/:groupId/imports`,
     createImportsRoute({
+      uploads: new OpenUploads(),
+      isGuest: () => Promise.resolve(false),
+      mayCreate: api.mayCreate,
       create: api.create,
       list: () => Promise.reject(new Error(`not used`)),
       get: api.get,
