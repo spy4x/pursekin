@@ -1582,24 +1582,29 @@ describe("the public website", () => {
     expect(renewal).toContain("converted again at each renewal and can differ")
   })
 
-  it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
+  it("says on the pricing page that deleting stays, and inviting, budget limits and role raises stop, when you stop paying", async () => {
     const { html } = await page("/pricing")
 
     expect(html).toContain("the owner can export everything at any time")
     expect(html).toContain(
       "You cannot add accounts, transactions, transfers, categories or repeating entries, " +
-        "invite members or set budget limits until you pay again.",
+        "invite members, set budget limits or raise a member's role until you pay again.",
     )
     expect(html).toContain("The owner can export it at any time.")
     expect(html).not.toContain("delete it and export it")
-    expect(html).toContain("inviting members and setting budget limits need the plan again")
+    expect(html).toContain(
+      "inviting members, setting budget limits and raising a member's role need the plan again",
+    )
   })
 
-  it("says on the home page that only the owner can export when you stop paying", async () => {
+  it("says on the home page that only the owner can export, and a role raise needs the plan", async () => {
     const { html } = await page("/")
 
     expect(html).toContain("the owner can export it at any time")
     expect(html).not.toContain("delete and export it")
+    expect(html).toContain(
+      "set budget limits or raise a member's role, you need the plan again.",
+    )
   })
 })
 

@@ -215,7 +215,7 @@ export default {
     "Noch nicht im App Store oder bei Google Play. Du kannst Pursekin aus dem Browser deines Handys installieren, und es öffnet sich auch ohne Verbindung.",
   "HomeFaq.stopQuestion": "Was passiert mit meinen Daten, wenn ich nicht mehr zahle?",
   "HomeFaq.stopAnswer":
-    "Sie bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten, und der Inhaber kann sie jederzeit exportieren. Um Neues hinzuzufügen, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
+    "Sie bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten, und der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen oder einem Mitglied eine höhere Rolle zu geben, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
   "HomeHero.github": "Die Entwicklung auf GitHub verfolgen",
   "HomeHero.status":
     "Läuft und ist nutzbar, in der Cloud oder auf deinem eigenen Server. Stand: {date}. <status>Zum aktuellen Stand</status>",
@@ -298,7 +298,7 @@ export default {
     "Schreib innerhalb von {days} Tagen nach der ersten Abo-Zahlung oder nach der Einmalzahlung an {email}, und du bekommst alles erstattet.",
   "PricingPromise.keepTitle": "Nicht mehr zahlen, Daten behalten",
   "PricingPromise.keepText":
-    "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
+    "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen, Budgetlimits setzen und einem Mitglied eine höhere Rolle geben geht erst wieder, wenn du zahlst.",
   "PricingPromise.moveTitle": "Auf den eigenen Server umziehen",
   "PricingPromise.moveText":
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
@@ -310,9 +310,9 @@ export default {
     "Nein. Der Preis gilt pro Haushalt, nicht pro Person. Bis zu {members} Personen teilen sich einen Tarif, jede mit eigenem Benutzerkonto.",
   "PricingFaq.stopQuestion": "Was passiert, wenn ich nicht mehr zahle?",
   "PricingFaq.stopAnswer":
-    "Deine Daten bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder.",
+    "Deine Daten bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen und einem Mitglied eine höhere Rolle zu geben, braucht ihr den Tarif wieder.",
   "PricingFaq.stopAnswerOnce":
-    "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
+    "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen und einem Mitglied eine höhere Rolle zu geben, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
   "PricingFaq.moveQuestion": "Kann ich von der Cloud auf meinen eigenen Server umziehen?",
   "PricingFaq.moveAnswer":
     "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
