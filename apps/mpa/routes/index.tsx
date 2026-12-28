@@ -12,6 +12,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { BLOG_PATH, postAddress } from "../blog.ts"
 import { listCoverImage } from "../blog-covers.ts"
+import { ArrowLink } from "../components/arrow-link.tsx"
 import { Band, type BandTone } from "../components/band.tsx"
 import { CtaBand } from "../components/cta-band.tsx"
 import { DemoButton } from "../components/demo-button.tsx"
@@ -20,6 +21,7 @@ import { FeatureSection } from "../components/features-section.tsx"
 import { PlanCards } from "../components/plan-cards.tsx"
 import { SectionIntro } from "../components/section-intro.tsx"
 import { ShotFigure } from "../components/shot.tsx"
+import { TrustGrid, type TrustItem } from "../components/trust-grid.tsx"
 import { WhoBuilds } from "../components/who-builds.tsx"
 import { AUTHOR_URL, CONTACT_EMAIL, REPOSITORY_URL } from "../brand.ts"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
@@ -51,8 +53,11 @@ function homeHead(
   }
 }
 
-/** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-27`
+/**
+ * The day the home page's words last changed: the sitemap's `lastmod`, until the lifetime plan's
+ * price changes after it (`priceUpdated`). Change it with them.
+ */
+export const HOME_UPDATED = `2026-12-28`
 
 /** The home page's head in English, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead(siteEnglishText(), true)
@@ -89,12 +94,12 @@ const ENTRIES = [
 ] as const
 
 /** What a careful person asks before trusting the product with money, by catalog key. */
-const TRUST = [
+const TRUST: readonly TrustItem[] = [
   { title: `HomeTrust.bankTitle`, text: `HomeTrust.bankText` },
   { title: `HomeTrust.seeTitle`, text: `HomeTrust.seeText` },
   { title: `HomeTrust.leaveTitle`, text: `HomeTrust.leaveText` },
   { title: `HomeTrust.stopTitle`, text: `HomeTrust.stopText` },
-] as const
+]
 
 /**
  * The questions by their catalog keys, each written out so the catalog test finds it. One with
@@ -149,7 +154,7 @@ function faqItems(t: Translator<string>, billing: boolean) {
 function homeJsonLd(
   t: Translator<string>,
   origin: string,
-  billing: boolean,
+  { billing, lifetime }: Pick<State, "billing" | "lifetime">,
   contactLinks: readonly PublicContactLink[],
 ): unknown[] {
   const organization = organizationJsonLd(origin, contactLinks)
@@ -167,7 +172,7 @@ function homeJsonLd(
     softwareJsonLd(
       origin,
       { description: t.t(`HomeHero.definition`) },
-      { withPaidPlans: billing },
+      { withPaidPlans: billing, lifetime },
     ),
     PERSON_JSON_LD,
     faqPageJsonLd(faqItems(t, billing)),
@@ -235,7 +240,10 @@ function Hero(
   )
 }
 
-/** What the product does, a picture of the real app beside each part. */
+/**
+ * What the product does, a picture of the real app beside each part. Beside two lines of text, the
+ * tall stills are narrower than on a phone, so the desktop rows stay dense.
+ */
 function Rows({ tone }: { tone: BandTone }): JSX.Element {
   const { t, href } = useSite()
   return (
@@ -248,15 +256,17 @@ function Rows({ tone }: { tone: BandTone }): JSX.Element {
           lead={t.t(`HomeRows.currencyText`)}
           more={{ href: href(`/features/multi-currency`) }}
           visual={
-            <ShotFigure
-              lazy
-              shot={{
-                name: `for-expats`,
-                height: 1268,
-                alt: t.t(`FeaturePageMultiCurrency.alt`),
-                caption: t.t(`FeaturePageMultiCurrency.caption`),
-              }}
-            />
+            <div class="xl:mx-auto xl:max-w-xs">
+              <ShotFigure
+                lazy
+                shot={{
+                  name: `for-expats`,
+                  height: 1268,
+                  alt: t.t(`FeaturePageMultiCurrency.alt`),
+                  caption: t.t(`FeaturePageMultiCurrency.caption`),
+                }}
+              />
+            </div>
           }
         />
         <FeatureSection
@@ -273,15 +283,17 @@ function Rows({ tone }: { tone: BandTone }): JSX.Element {
           lead={t.t(`HomeRows.budgetText`)}
           more={{ href: href(`/features/budgets`) }}
           visual={
-            <ShotFigure
-              lazy
-              shot={{
-                name: `feature-budgets`,
-                height: 880,
-                alt: t.t(`FeaturePageBudgets.alt`),
-                caption: t.t(`FeaturePageBudgets.caption`),
-              }}
-            />
+            <div class="xl:mx-auto xl:max-w-xs">
+              <ShotFigure
+                lazy
+                shot={{
+                  name: `feature-budgets`,
+                  height: 880,
+                  alt: t.t(`FeaturePageBudgets.alt`),
+                  caption: t.t(`FeaturePageBudgets.caption`),
+                }}
+              />
+            </div>
           }
         />
         <a
@@ -326,7 +338,12 @@ function Entries({ tone }: { tone: BandTone }): JSX.Element {
 }
 
 /** The plans of `/pricing`, with the self-hosting guide and the comparisons under the free one. */
-function Cost({ tone, spaOrigin }: { tone: BandTone; spaOrigin: string }): JSX.Element {
+function Cost(
+  { tone, state: { spaOrigin, lifetime } }: {
+    tone: BandTone
+    state: Pick<State, "spaOrigin" | "lifetime">
+  },
+): JSX.Element {
   const { t, language, href } = useSite()
   const noteLink = `inline-flex min-h-11 items-center underline underline-offset-2 ` +
     `hover:text-foreground sm:min-h-8`
@@ -338,6 +355,7 @@ function Cost({ tone, spaOrigin }: { tone: BandTone; spaOrigin: string }): JSX.E
           spaOrigin={spaOrigin}
           from={{ signUp: `cloud`, github: `ways` }}
           payment={t.t(`HomeCost.payment`, householdValues(language))}
+          lifetime={lifetime}
           headingLevel={3}
           selfHostNotes={
             <ul role="list" class="flex flex-col">
@@ -369,27 +387,21 @@ function Cost({ tone, spaOrigin }: { tone: BandTone; spaOrigin: string }): JSX.E
   )
 }
 
-function Trust({ tone }: { tone: BandTone }): JSX.Element {
-  const { t } = useSite()
+function Trust({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
+  const { t, href } = useSite()
   return (
     <Band tone={tone} id="trust" labelledBy="trust-title">
       <div class="flex flex-col gap-8">
         <SectionIntro id="trust-title" title={t.t(`HomeTrust.title`)} />
-        <div class="grid gap-8 md:grid-cols-2 md:gap-x-12">
-          {TRUST.map(({ title, text }) => (
-            <div key={title} class="flex max-w-lg flex-col gap-2">
-              <h3 class="text-lg font-semibold">{t.t(title)}</h3>
-              <p class="text-muted text-pretty">{t.t(text)}</p>
-            </div>
-          ))}
-        </div>
+        <TrustGrid items={TRUST} />
+        {billing && <ArrowLink href={href(`/security`)}>{t.t(`SecurityHero.title`)}</ArrowLink>}
       </div>
     </Band>
   )
 }
 
-function Maker({ tone }: { tone: BandTone }): JSX.Element {
-  const { t, rich } = useSite()
+function Maker({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
+  const { t, rich, href } = useSite()
   return (
     <WhoBuilds
       tone={tone}
@@ -402,7 +414,7 @@ function Maker({ tone }: { tone: BandTone }): JSX.Element {
         ),
       }, { email: CONTACT_EMAIL })}
       links={[
-        { label: t.t(`HomeMaker.about`), href: AUTHOR_URL },
+        { label: t.t(`HomeMaker.about`), href: billing ? href(`/about`) : AUTHOR_URL },
         {
           label: t.t(`HomeMaker.code`),
           href: REPOSITORY_URL,
@@ -475,17 +487,15 @@ export default define.page(function Home({ state }) {
   const head: SitePageHead = {
     ...homeHead(t, state.billing),
     og: `home`,
-    jsonLd: homeJsonLd(t, state.webAppOrigin, state.billing, state.contactLinks ?? []),
+    jsonLd: homeJsonLd(t, state.webAppOrigin, state, state.contactLinks ?? []),
   }
   const posts = (state.blogPosts ?? []).slice(0, POSTS_SHOWN)
   const bands: ((tone: BandTone) => JSX.Element)[] = [
     (tone) => <Rows tone={tone} />,
     (tone) => <Entries tone={tone} />,
-    ...(state.billing
-      ? [(tone: BandTone) => <Cost tone={tone} spaOrigin={state.spaOrigin} />]
-      : []),
-    (tone) => <Trust tone={tone} />,
-    (tone) => <Maker tone={tone} />,
+    ...(state.billing ? [(tone: BandTone) => <Cost tone={tone} state={state} />] : []),
+    (tone) => <Trust tone={tone} billing={state.billing} />,
+    (tone) => <Maker tone={tone} billing={state.billing} />,
     ...(posts.length > 0 ? [(tone: BandTone) => <Posts tone={tone} posts={posts} />] : []),
     (tone) => <Questions tone={tone} billing={state.billing} />,
   ]

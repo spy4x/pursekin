@@ -10,8 +10,9 @@ import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { PhoneShot } from "./components/shot.tsx"
 import type { FeatureQuestion } from "./features-data.tsx"
-import { householdValues } from "./household.ts"
+import { householdValues, lifetimeValues } from "./household.ts"
 import { DEFAULT_LANGUAGE, localePath } from "./languages.ts"
+import { type LifetimeOffer, priceUpdated } from "./lifetime.ts"
 
 /**
  * The currencies the European Central Bank publishes a daily rate for, and the euro they are
@@ -104,6 +105,12 @@ export interface AudiencePage {
   features: readonly [string, string]
   /** The day this page's words last changed: its "Last updated" line and the sitemap's `lastmod`. */
   updated: string
+  /**
+   * The words that name the lifetime plan's price, for a page that names the plan's: they replace
+   * the block's note and an answer, by its question's id, while that plan is sold. The page then
+   * also links `/pricing` as "Or pay once" and is dated by that price.
+   */
+  once?: { note: string; answers: Readonly<Record<string, string>> }
 }
 
 /** The day the pages' words last changed. */
@@ -207,7 +214,11 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceCouples.caption`,
     },
     features: [`households`, `live-sync`],
-    updated: `2026-12-27`,
+    updated: `2026-12-28`,
+    once: {
+      note: `AudienceCouples.blockNoteOnce`,
+      answers: { "second-plan": `AudienceCouples.a3Once` },
+    },
   },
   {
     slug: `families`,
@@ -240,12 +251,12 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
     ],
     shot: {
       name: `for-families`,
-      height: 880,
+      height: 1000,
       alt: `AudienceFamilies.alt`,
       caption: `AudienceFamilies.caption`,
     },
     features: [`self-hosting`, `households`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-28`,
   },
   {
     slug: `small-business`,
@@ -306,7 +317,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceSmallBusiness.caption`,
     },
     features: [`multi-currency`, `households`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-28`,
   },
 ]
 
@@ -320,10 +331,19 @@ export function audiencePath(slug: string, language: Language = DEFAULT_LANGUAGE
   return localePath(language, `/for/${slug}`)
 }
 
+/** The numbers a page's messages name, with the lifetime plan's while it is sold. */
+function valuesIn(t: Translator<string>, lifetime: LifetimeOffer | undefined) {
+  return lifetime ? lifetimeValues(lifetime, t.language) : householdValues(t.language)
+}
+
 /** The block of a page in the language of `t`, with the values its messages name. */
-function blockIn(t: Translator<string>, block: AudienceBlock): AudienceBlock {
+function blockIn(
+  t: Translator<string>,
+  block: AudienceBlock,
+  lifetime: LifetimeOffer | undefined,
+): AudienceBlock {
   const values = {
-    ...householdValues(t.language),
+    ...valuesIn(t, lifetime),
     codes: new Intl.ListFormat(t.language, { style: `long` }).format(ECB_CURRENCIES),
   }
   const title = t.t(block.title)
@@ -343,11 +363,21 @@ function blockIn(t: Translator<string>, block: AudienceBlock): AudienceBlock {
   }
 }
 
-/** The page `keys` in the language of `t`. */
-export function audiencePageIn(t: Translator<string>, keys: AudiencePage): AudiencePage {
-  const values = householdValues(t.language)
+/** The page `keys` in the language of `t`, as it reads with `lifetime` (`State.lifetime`). */
+export function audiencePageIn(
+  t: Translator<string>,
+  keys: AudiencePage,
+  lifetime?: LifetimeOffer,
+): AudiencePage {
+  const values = valuesIn(t, lifetime)
+  const once = lifetime && keys.once
+  const block = once && keys.block.kind === `terms`
+    ? { ...keys.block, note: once.note }
+    : keys.block
   return {
     ...keys,
+    once,
+    updated: once ? priceUpdated(keys.updated, lifetime) : keys.updated,
     name: t.t(keys.name),
     title: t.t(keys.title),
     description: t.t(keys.description),
@@ -355,12 +385,12 @@ export function audiencePageIn(t: Translator<string>, keys: AudiencePage): Audie
     answer: t.t(keys.answer),
     disclaimer: keys.disclaimer && t.t(keys.disclaimer),
     how: keys.how.map((key) => t.t(key)),
-    block: blockIn(t, keys.block),
+    block: blockIn(t, block, lifetime),
     limits: keys.limits.map((key) => t.t(key)),
     questions: keys.questions.map(({ id, question, answer }) => ({
       id,
       question: t.t(question),
-      answer: t.t(answer, values),
+      answer: t.t(once?.answers[id] ?? answer, values),
     })),
     shot: { ...keys.shot, alt: t.t(keys.shot.alt), caption: t.t(keys.shot.caption) },
   }

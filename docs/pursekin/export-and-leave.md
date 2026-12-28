@@ -14,11 +14,16 @@ Only the group's owner can do this. It works without a plan too.
 2. Open **More actions** at the top.
 3. Choose **Export as spreadsheets**. You get a CSV file each for accounts, transactions, transfers,
    categories, budgets and savings goals. Excel, Google Sheets and Numbers open them.
-4. Choose **Export as JSON** as well if you are moving to your own Pursekin server: import the file
-   there. The file can be up to 5 MB. For now, app.pursekin.com cannot import it, so do not delete a
-   household there if you may come back to it.
+4. Choose **Export as JSON** as well if you are moving to your own Pursekin server, or may come back
+   later. To bring the file in, there or on app.pursekin.com, choose **All groups**, **More
+   actions**, then **Import a group…**. It becomes a new group with your accounts, entries,
+   transfers, budgets and goals, but without its members, its activity log or anything you deleted.
+   On app.pursekin.com you can open and export it without a plan; adding anything new needs one.
 
 ![Part of the group's More actions menu: Export as JSON, Export as spreadsheets and Move all data](/shots/help-export.webp)
+
+**Check the size of the JSON file before you delete a household.** An import takes a file of up to
+5 MB. If yours is larger, Pursekin cannot take it back, so keep the household.
 
 ## Get a copy of your own data
 

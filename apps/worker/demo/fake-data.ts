@@ -113,14 +113,13 @@ export interface FakeAccount {
 
 /**
  * The accounts every demo household starts with, in three currencies with different smallest
- * units (euro and dollar cents, and whole dong, which has none) and a bitcoin wallet in satoshi,
- * 100,000,000 to the coin, funded by a purchase from euros ({@link withTransfers}).
+ * units (euro and dollar cents, and whole dong, which has none), each with a demo rate
+ * ({@link fakeRates}), so the household's total leaves no account out.
  */
 export const DEMO_ACCOUNTS: readonly Omit<FakeAccount, "author" | "createdAgo">[] = [
   { name: `Everyday account`, kind: AccountKind.BANK, currency: `EUR`, startingBalance: 248_350 },
   { name: `Travel card`, kind: AccountKind.CARD, currency: `USD`, startingBalance: 52_000 },
   { name: `Cash in Hanoi`, kind: AccountKind.CASH, currency: `VND`, startingBalance: 1_500_000 },
-  { name: `Bitcoin wallet`, kind: AccountKind.CRYPTO, currency: `BTC`, startingBalance: 0 },
 ]
 
 /** One category of a demo household, with its children; `archived` ones show under "Show archived". */
@@ -1050,7 +1049,9 @@ export function fakeDemoData(seed: number, now: Date): FakeDemoData {
       withGoals(
         withBudgets(
           budgetTools,
-          withSplitBill(withTransfers(transferTools, withEntries(entryTools, group))),
+          withSplitBill(
+            withTransfers(transferTools, withEntries(entryTools, group, now), now),
+          ),
           now,
         ),
         now,
@@ -1114,8 +1115,9 @@ function addPasskeys(tools: ReturnType<typeof randomTools>, users: FakeUser[]): 
 /**
  * The sample groups of a new account (`you`), built from `seed`: one it owns and two of fake
  * people's where it is an editor and a viewer, so every role shows somewhere. Members are fake
- * people by index into the population of {@link fakeDemoData}; the groups are one to six weeks
- * old, and the account joined the two it does not own just now. `now` sets the month their limits
+ * people by index into the population of {@link fakeDemoData}; the groups are older than their
+ * {@link ENTRY_MONTHS} months of entries, so no month misses its income, and the account joined
+ * the two it does not own just now. `now` dates the months' rows and sets the month their limits
  * start in and size against; the rest depends on `seed` alone.
  */
 export function fakeWorkspace(seed: number, now: Date = new Date()): FakeGroup[] {
@@ -1133,7 +1135,7 @@ export function fakeWorkspace(seed: number, now: Date = new Date()): FakeGroup[]
       THEMES[index],
       people,
       () => Infinity,
-      tools.int(7, 40) * DAY + tools.int(0, DAY),
+      tools.int(100, 130) * DAY + tools.int(0, DAY),
       role,
       taken,
     ))
@@ -1143,7 +1145,9 @@ export function fakeWorkspace(seed: number, now: Date = new Date()): FakeGroup[]
       withGoals(
         withBudgets(
           budgetTools,
-          withSplitBill(withTransfers(transferTools, withEntries(entryTools, group))),
+          withSplitBill(
+            withTransfers(transferTools, withEntries(entryTools, group, now), now),
+          ),
           now,
         ),
         now,
@@ -1195,20 +1199,45 @@ function withSampleFiles(group: FakeGroup): FakeGroup {
 /** Entries draw from a stream of their own, so adding them moved no other fake row. */
 const ENTRY_SEED_OFFSET = 333
 
-/** How many months of entries a demo household holds, each {@link ENTRY_MONTH} long. */
+/** How many calendar months of entries a demo household holds, the current one included. */
 export const ENTRY_MONTHS = 3
 
-/** One month of entries, in minutes. */
+/** A month as a repeating entry's start counts it, in minutes. */
 export const ENTRY_MONTH = 30 * DAY
+
+/**
+ * The household's {@link ENTRY_MONTHS} calendar months in its `timeZone`, the current one first.
+ * `start` and `end` are the minutes before `now` of the month's first midnight and of the next
+ * month's, so the current month's `end` is below zero.
+ */
+function entryMonths(now: Date, timeZone: string): { start: number; end: number }[] {
+  const [year, month] = isoDateInTz(now, timeZone).split(`-`).map(Number)
+  const firstOf = (back: number) => {
+    const day = new Date(Date.UTC(year, month - 1 - back, 1)).toISOString().slice(0, 10)
+    return Math.floor((now.getTime() - zonedDateTime(day, `00:00`, timeZone).getTime()) / 60_000)
+  }
+  return Array.from(
+    { length: ENTRY_MONTHS },
+    (_, back) => ({ start: firstOf(back), end: firstOf(back - 1) }),
+  )
+}
+
+/** A time from `from` down to `to` minutes ago; below zero it is still to come. */
+function within(tools: Tools, from: number, to: number): number {
+  return Math.round(from - (from - to) * tools.random())
+}
 
 /**
  * What a demo household books each month: an account by index into {@link DEMO_ACCOUNTS}, a
  * category of the right kind, how many entries (`per`, both ends included) and their amounts in
- * steps of `step`. Each income comes first in its month and is more than its account spends in
- * one, and each starting balance covers a month's spending, so no balance ever drops below zero,
- * even in an account made mid-month that missed that month's income. The dollar card has no
- * income: the monthly top-up from euros pays for it ({@link withTransfers}). Both hold with the
- * transfers counted as spending, so a month's spending in euros includes its top-up.
+ * steps of `step`. An account's income in a month is more than it spends in one, and each starting
+ * balance covers a month's spending, so no balance ever drops below zero, even in an account made
+ * mid-month that missed an income. Euros are paid twice, on the 1st and the 15th: the first covers
+ * the rent and the month's spending, so the calendar month is ahead from its first day, and the
+ * second covers the spending alone, so the last 30 days are ahead on a 31st too, when they hold no
+ * 1st. The dollar card has no income: the monthly top-up from euros pays for it
+ * ({@link withTransfers}). Both hold with the transfers counted as spending, so a month's spending
+ * in euros includes its top-up.
  */
 export const ENTRY_PLANS: readonly {
   account: number
@@ -1218,6 +1247,8 @@ export const ENTRY_PLANS: readonly {
   per: readonly [number, number]
   amount: readonly [number, number]
   step: number
+  /** The day of the month the entry is dated, at about 01:00; see {@link withEntries}. */
+  day?: number
 }[] = [
   {
     account: 0,
@@ -1225,7 +1256,7 @@ export const ENTRY_PLANS: readonly {
     kind: TransactionKind.INCOME,
     memos: [`Monthly salary`],
     per: [1, 1],
-    amount: [3_400_00, 4_100_00],
+    amount: [2_600_00, 3_000_00],
     step: 100,
   },
   {
@@ -1291,30 +1322,42 @@ export const ENTRY_PLANS: readonly {
     amount: [50_000, 300_000],
     step: 1_000,
   },
+  {
+    account: 0,
+    category: `Salary`,
+    kind: TransactionKind.INCOME,
+    memos: [`Second salary`],
+    per: [1, 1],
+    amount: [1_200_00, 1_500_00],
+    step: 100,
+    day: 15,
+  },
 ]
 
 /**
  * `group` with {@link ENTRY_MONTHS} months of entries by {@link ENTRY_PLANS}, each by a writer
- * who was a member by then (the account's author when none was) and dropped when it would be
- * older than its account, so a young household has only its last days. Every draw happens either
- * way, so a group's age changes no other group's entries.
+ * who was a member by then (the account's author when none was). A plan with a `day` is dated
+ * that day, other income and the rent the month's first day, spending anywhere in the month. A row
+ * is dropped when it is still to come or would be older than its account. Every draw happens either
+ * way, so neither a group's age nor the moment changes another row's draws.
  */
-function withEntries(tools: Tools, group: FakeGroup): FakeGroup {
+function withEntries(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
   const authorAt = authorPicker(group)
   const entries: FakeEntry[] = []
-  for (let month = 0; month < ENTRY_MONTHS; month++) {
+  for (const { start, end } of entryMonths(now, group.timeZone)) {
     for (const plan of ENTRY_PLANS) {
       const account = group.accounts[plan.account]
+      const onFirst = plan.kind === TransactionKind.INCOME || plan.category === DEMO_RENT.category
       for (let left = tools.int(plan.per[0], plan.per[1]); left > 0; left--) {
-        // Income comes in the month's first three days, spending after them.
-        const payday = (month + 1) * ENTRY_MONTH - 3 * DAY
-        const ago = plan.kind === TransactionKind.INCOME
-          ? tools.between(payday + 3 * DAY - 1, payday)
-          : tools.between(payday - 1, month * ENTRY_MONTH + 5)
+        const ago = plan.day
+          ? start - (plan.day - 1) * DAY - 60
+          : onFirst
+          ? start
+          : within(tools, start - 1, end + 1)
         const steps = tools.int(plan.amount[0] / plan.step, plan.amount[1] / plan.step)
         const memo = tools.pick(plan.memos)
         const share = tools.random()
-        if (ago >= account.createdAgo) continue
+        if (ago < 0 || ago >= account.createdAgo) continue
         const author = authorAt(ago, share, account.author)
         const { category, kind } = plan
         const amount = steps * plan.step
@@ -1340,9 +1383,6 @@ function authorPicker(group: FakeGroup) {
   }
 }
 
-/** The demo's coin purchase: 0.01 BTC in satoshi for 600.00 euros in cents, two weeks ago. */
-export const BTC_PURCHASE = { euros: 600_00, satoshi: 1_000_000, ago: 14 * DAY } as const
-
 /** Transfers draw from a stream of their own, so adding them moved no other fake row. */
 const TRANSFER_SEED_OFFSET = 444
 
@@ -1352,12 +1392,10 @@ const TRANSFER_SEED_OFFSET = 444
  * withdrawals of dong cash from the card at 25,000 to 25,500 dong a dollar, so every transfer
  * crosses currencies. The top-up lands after the month's euro income and the withdrawals after
  * the top-up, and both fit the balances {@link ENTRY_PLANS} leaves, so no balance drops below
- * zero. Authors and dropped rows as in {@link withEntries}: a transfer older than either of its
- * accounts is dropped, and every draw happens either way. A household whose euro account had the
- * latest month's income also buys 0.01 BTC for 600 euros two weeks ago with no draw, so the rows
- * above stay as they were; that month's euro spending, the purchase included, fits its income.
+ * zero. Authors and dropped rows as in {@link withEntries}: a transfer still to come or older
+ * than either of its accounts is dropped, and every draw happens either way.
  */
-function withTransfers(tools: Tools, group: FakeGroup): FakeGroup {
+function withTransfers(tools: Tools, group: FakeGroup, now: Date): FakeGroup {
   const authorAt = authorPicker(group)
   const transfers: FakeTransfer[] = []
   const add = (
@@ -1370,28 +1408,24 @@ function withTransfers(tools: Tools, group: FakeGroup): FakeGroup {
     share: number,
   ) => {
     const [source, target] = [group.accounts[from], group.accounts[to]]
-    if (ago >= source.createdAgo || ago >= target.createdAgo) return
+    if (ago <= 0 || ago >= source.createdAgo || ago >= target.createdAgo) return
     const author = authorAt(ago, share, source.author)
     transfers.push({ from, to, sentAmount, receivedAmount, memo, author, ago })
   }
-  for (let month = 0; month < ENTRY_MONTHS; month++) {
-    // In the first half of the month's spending, after its income (ENTRY_PLANS).
-    const spendingFrom = (month + 1) * ENTRY_MONTH - 3 * DAY - 1
-    const topUpAgo = tools.between(spendingFrom, month * ENTRY_MONTH + 15 * DAY)
+  for (const { start, end } of entryMonths(now, group.timeZone)) {
+    // In the month's first half, after its income (ENTRY_PLANS).
+    const topUpAgo = within(tools, start - 1, start - 15 * DAY)
     const euros = tools.int(35, 50) * 10_00
     const dollarsPerEuro = tools.int(10_500, 11_200)
     const topUp = Math.round(euros * dollarsPerEuro / 10_000)
     add(0, 1, euros, topUp, `Top up travel card`, topUpAgo, tools.random())
     for (let left = tools.int(1, 2); left > 0; left--) {
-      const ago = tools.between(topUpAgo - 1, month * ENTRY_MONTH + 5)
+      const ago = within(tools, topUpAgo - 1, end + 1)
       const dong = tools.int(2, 5) * 500_000
       const dongPerDollar = tools.int(25_000, 25_500)
       const cents = Math.ceil(dong * 100 / dongPerDollar)
       add(1, 2, cents, dong, `ATM withdrawal`, ago, tools.random())
     }
-  }
-  if (group.accounts[0].createdAgo > ENTRY_MONTH) {
-    add(0, 3, BTC_PURCHASE.euros, BTC_PURCHASE.satoshi, `Bitcoin purchase`, BTC_PURCHASE.ago, 0)
   }
   return { ...group, transfers: transfers.sort((a, b) => b.ago - a.ago) }
 }
@@ -1401,13 +1435,12 @@ const BUDGET_SEED_OFFSET = 555
 
 /**
  * Food's own limit, in euro cents, so its bar does not add up its children's limits and turn red
- * with Eating out. A calendar month touches the spending days of at most two of the
- * {@link ENTRY_MONTH}s, so by {@link ENTRY_PLANS} Food spends at most 2 x 6 x 95.00 = 1,140.00
- * euros of groceries, 2 x 3 x 32.00 = 192.00 dollars of eating out (or one {@link DEMO_OVER}
- * coffee instead) and 2 x 3 x 300,000 dong of groceries. The dollars are at most 192 euros while
- * a euro buys a dollar or more (the demo's rate is 1.1172), and the dong at most 72 euros while a
- * euro buys 25,000 or more (the demo's rate is 28,831): at most 1,404 euros, 70 % of this limit,
- * so Food stays green.
+ * with Eating out. By {@link ENTRY_PLANS} Food spends at most 6 x 95.00 = 570.00 euros of
+ * groceries in a month, 3 x 32.00 = 96.00 dollars of eating out (or one {@link DEMO_OVER} coffee
+ * instead) and 3 x 300,000 dong of groceries. The dollars are at most 96 euros while a euro buys
+ * a dollar or more (the demo's rate is 1.1172), and the dong at most 36 euros while a euro buys
+ * 25,000 or more (the demo's rate is 28,831): at most 702 euros, 36 % of this limit, so Food
+ * stays green.
  */
 export const FOOD_LIMIT = 2_000_00
 
@@ -1430,8 +1463,8 @@ export const DEMO_OVER = {
 /**
  * The euros an envelope household assigns this month besides {@link DEMO_NEAR}'s and
  * {@link DEMO_OVER}'s envelopes, so only Eating out is overspent. Groceries and Transport cover
- * the most a calendar month can spend on them: 2 x 6 x 95.00 = 1,140.00 euros of groceries and
- * 2 x 25.00 dollars of taxis, with the dong left out (the ECB does not quote it). Food's own
+ * the most a calendar month can spend on them: 6 x 95.00 = 570.00 euros of groceries and
+ * 25.00 dollars of taxis, with the dong left out (the ECB does not quote it). Food's own
  * envelope spends nothing and gives {@link DEMO_MOVE} away.
  */
 export const DEMO_ENVELOPES = [
@@ -1583,11 +1616,11 @@ function withGoals(group: FakeGroup, now: Date): FakeGroup {
 /** Repeating entries draw from a stream of their own, so adding them moved no other fake row. */
 const RECURRING_SEED_OFFSET = 666
 
-/** The rent {@link withRecurring} repeats: {@link ENTRY_PLANS}' rent, on one of the first days. */
+/** The rent {@link withRecurring} repeats: {@link ENTRY_PLANS}' rent, on the month's first day. */
 export const DEMO_RENT = {
   ...ENTRY_PLANS.find((plan) => plan.memos.includes(`Rent`))!,
   memo: `Rent`,
-  days: [1, 5],
+  days: [1, 1],
 } as const
 
 /** The subscription {@link withRecurring} repeats on the dollar card, at x.99 dollars. */
@@ -1646,10 +1679,10 @@ function withRecurring(tools: Tools, group: FakeGroup): FakeGroup {
 }
 
 /**
- * How many working days of exchange rates the demo holds: five weeks, longer than any month, so
- * every entry of the current month converts, the Lisbon family's dollars of Eating out included.
+ * How many working days of exchange rates the demo holds: fourteen weeks, longer than
+ * {@link ENTRY_MONTHS} calendar months, so every entry a sample household shows converts.
  */
-export const FAKE_RATE_DAYS = 25
+export const FAKE_RATE_DAYS = 70
 
 /**
  * The demo's exchange rates: the recorded rates of one day, the ECB's and, for the currencies it

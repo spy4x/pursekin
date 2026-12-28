@@ -26,12 +26,16 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 
 const YNAB = `does-ynab-support-multiple-currencies`
 const SELF_HOSTED = `best-self-hosted-budget-apps`
+const ENVELOPES = `envelope-vs-zero-based-budgeting`
+const FINANZGURU = `finanzguru-alternative-open-source`
+const FAMILY_BUDGET = `kak-vesti-semeynyy-byudzhet`
+const HAUSHALTSBUCH = `haushaltsbuch-selbst-hosten`
 
-/** Reads the post line of a page while the blog's API lists `slugs` as live English posts. */
-async function siteWith(slugs: string[]) {
+/** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
+async function siteWith(slugs: string[], language = `en`) {
   const posts = slugs.map((slug) => ({
     slug,
-    language: `en`,
+    language,
     title: slug,
     description: slug,
     topic: null,
@@ -67,11 +71,13 @@ async function siteWith(slugs: string[]) {
   }
 }
 
+type EnglishPath = Exclude<keyof typeof POST_LINES, `/${`de` | `ru`}/${string}`>
+
 describe(`the lines that send a reader to a blog post`, () => {
   it(`link the post from each page where a reader would want it`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED])
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES])
 
-    const expected: Record<keyof typeof POST_LINES, { text: string; slug: string }> = {
+    const expected: Record<EnglishPath, { text: string; slug: string }> = {
       "/alternatives": {
         text: `Want to host it yourself? Read about the best self-hosted budget apps.`,
         slug: SELF_HOSTED,
@@ -93,9 +99,19 @@ describe(`the lines that send a reader to a blog post`, () => {
         text: `From the blog: does YNAB support multiple currencies?`,
         slug: YNAB,
       },
+      "/features/budgets": {
+        text: `Not sure which method suits you? ` +
+          `Compare envelope budgeting vs zero-based budgeting.`,
+        slug: ENVELOPES,
+      },
       "/features/self-hosting": {
         text: `Still choosing what to host? Here you can compare the best self-hosted budget apps.`,
         slug: SELF_HOSTED,
+      },
+      "/for/couples": {
+        text: `Sharing one grocery budget? ` +
+          `See how envelopes and zero-based budgeting handle the same month.`,
+        slug: ENVELOPES,
       },
       "/for/expats": {
         text: `From the blog: budgeting in two currencies with YNAB.`,
@@ -110,11 +126,60 @@ describe(`the lines that send a reader to a blog post`, () => {
     }
   })
 
-  it(`are absent on a German page, because the posts are in English`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED])
+  it(`link a German post from the German pages only`, async () => {
+    const lines = await siteWith([FINANZGURU, HAUSHALTSBUCH], `de`)
+    const href = `/de/blog/${FINANZGURU}`
+
+    expect(await lines(`/de/alternatives`)).toEqual([{
+      text: `Du kommst von einer deutschen App? ` +
+        `Lies den Vergleich: Finanzguru-Alternativen mit Open Source.`,
+      href,
+    }])
+    expect(await lines(`/de/for/couples`)).toEqual([{
+      text: `Ihr nutzt heute Finanzguru? Hier stehen die Finanzguru-Alternativen im Vergleich.`,
+      href,
+    }])
+    const hosting = `/de/blog/${HAUSHALTSBUCH}`
+    expect(await lines(`/de/alternatives/firefly-iii-vs-actual-budget-vs-sure`)).toEqual([{
+      text: `Was Strom und Server im Monat kosten, steht hier: Haushaltsbuch selbst hosten.`,
+      href: hosting,
+    }])
+    expect(await lines(`/de/features/self-hosting`)).toEqual([{
+      text: `Du überlegst noch? Hier steht, was es kostet, ein Haushaltsbuch selbst zu hosten.`,
+      href: hosting,
+    }])
+    expect(await lines(`/alternatives`)).toEqual([])
+    expect(await lines(`/for/couples`)).toEqual([])
+    expect(await lines(`/features/self-hosting`)).toEqual([])
+  })
+
+  it(`link a Russian post from the Russian pages only`, async () => {
+    const lines = await siteWith([FAMILY_BUDGET], `ru`)
+    const href = `/ru/blog/${FAMILY_BUDGET}`
+
+    expect(await lines(`/ru/features/budgets`)).toEqual([{
+      text: `Не знаете, какие лимиты поставить? ` +
+        `Прочитайте, как вести семейный бюджет, с таблицей и примером на месяц.`,
+      href,
+    }])
+    expect(await lines(`/ru/for/couples`)).toEqual([{
+      text: `Доходы разные? Вот три способа складываться на общие расходы, с расчётом.`,
+      href,
+    }])
+    expect(await lines(`/ru/for/families`)).toEqual([{
+      text: `Начинаете с нуля? Посмотрите, как вести семейный бюджет в таблице.`,
+      href,
+    }])
+    expect(await lines(`/for/couples`)).toEqual([])
+    expect(await lines(`/for/families`)).toEqual([])
+  })
+
+  it(`are absent on a German page while only the English posts are live`, async () => {
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES])
 
     for (const path of Object.keys(POST_LINES)) {
-      expect({ path, lines: await lines(`/de${path}`) }).toEqual({ path, lines: [] })
+      const german = `/de${path.replace(/^\/(de|ru)\//, `/`)}`
+      expect({ german, lines: await lines(german) }).toEqual({ german, lines: [] })
     }
   })
 

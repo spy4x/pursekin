@@ -1,13 +1,14 @@
 import type { ComponentChildren, JSX } from "preact"
 import { IconGitHub } from "@spy4x/preact-icons"
 import { PlanCard } from "@spy4x/preact-ui/billing"
-import { HOUSEHOLD, householdValues } from "../household.ts"
+import { HOUSEHOLD, householdValues, lifetimeEnds, lifetimeValues } from "../household.ts"
+import type { LifetimeOffer } from "../lifetime.ts"
 import { REPOSITORY_URL } from "../brand.ts"
 import { useSite } from "../use-site.tsx"
 
 // 44 px to tap in a line of 20 px: the negative margin keeps the card's height.
 const NOTE_LINK =
-  `-my-3 inline-flex min-h-11 items-center underline underline-offset-2 hover:text-foreground`
+  `-mb-3 inline-flex min-h-11 items-center underline underline-offset-2 hover:text-foreground`
 
 export interface PlanCardsProps {
   /** The app's origin, where "Create an account" leads. */
@@ -18,16 +19,19 @@ export interface PlanCardsProps {
   payment: string
   /** The links under the self-host card's button. */
   selfHostNotes: ComponentChildren
+  /** The lifetime plan (`State.lifetime`), the Household card's second price while it is sold. */
+  lifetime: LifetimeOffer | undefined
   /** The level of the two plan names: 3 below a section heading. Default 2. */
   headingLevel?: 2 | 3
 }
 
 /** The two ways to have Pursekin, side by side: the Household cloud plan and self-hosting. */
 export function PlanCards(
-  { spaOrigin, from, payment, selfHostNotes, headingLevel = 2 }: PlanCardsProps,
+  { spaOrigin, from, payment, selfHostNotes, lifetime, headingLevel = 2 }: PlanCardsProps,
 ): JSX.Element {
   const { t, href, language } = useSite()
   const values = householdValues(language)
+  const ends = lifetime && lifetimeEnds(lifetime, language)
   // Declared apart: `ButtonLinkProps` passes `data-*` through, but an object literal written in
   // place would fail TypeScript's excess-property check on the hyphenated names.
   const signUp = {
@@ -56,6 +60,13 @@ export function PlanCards(
         description={t.t(`PricingHousehold.description`)}
         price={t.t(`PricingHousehold.price`, values)}
         priceNote={t.t(`PricingHousehold.yearly`, values)}
+        secondPrice={lifetime && {
+          price: t.t(`PricingHousehold.once`, lifetimeValues(lifetime, language)),
+          notes: [
+            t.t(`PricingHousehold.onceNote`),
+            ...(ends ? [t.t(`PricingHousehold.onceEnds`, ends)] : []),
+          ],
+        }}
         features={[
           t.t(`PricingHousehold.members`, values),
           t.t(`PricingHousehold.partner`),
@@ -71,9 +82,10 @@ export function PlanCards(
           <>
             <p>{payment}</p>
             <p>{t.t(`PricingHousehold.currency`)}</p>
-            <p class="flex gap-4">
+            <p class="flex flex-wrap gap-x-4 gap-y-6">
               <a class={NOTE_LINK} href={href(`/terms`)}>{t.t(`SiteFooter.terms`)}</a>
               <a class={NOTE_LINK} href={href(`/privacy`)}>{t.t(`SiteFooter.privacy`)}</a>
+              <a class={NOTE_LINK} href={href(`/security`)}>{t.t(`SiteFooter.security`)}</a>
             </p>
           </>
         }

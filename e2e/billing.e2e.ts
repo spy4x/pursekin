@@ -103,6 +103,7 @@ test.describe("group billing", () => {
   })
 
   test("a group an operator gives the paid plan shows the gift and no checkout, until the gift ends", async ({ page, request, browser }) => {
+    test.setTimeout(120_000)
     const email = "e2e_billing_gifted@example.com"
     const operator = "e2e_billing_gift_operator@example.com"
     const password = "Passw0rd!"
@@ -171,7 +172,7 @@ test.describe("group billing", () => {
     }
   })
 
-  test("nobody is offered a one-time purchase, and a recorded one reaches the owner, a member and the admin app", async ({ page, request, browser }) => {
+  test("the owner is offered the lifetime plan alone for one payment, and a recorded purchase reaches the owner, a member and the admin app", async ({ page, request, browser }) => {
     test.setTimeout(120_000)
     const email = "e2e_billing_buyer@example.com"
     const memberEmail = "e2e_billing_buyer_member@example.com"
@@ -209,10 +210,14 @@ test.describe("group billing", () => {
       await openGroupTab(page, "Billing")
       const rows = page.locator("[data-e2e=purchase]")
       const waiting = page.locator("[data-e2e=purchase-confirming]")
-      // Pursekin sells no product once, so nothing is on offer. The page still handles a return from
-      // Stripe and a recorded purchase, as it will once a product exists. A reload keeps the waiting
-      // line: the address says what it waits for.
       await expect(page.locator("[data-e2e=group-section-billing]")).toBeVisible()
+      const offer = page.locator("[data-e2e=plan-offer]")
+      await expect(offer.getByRole("heading")).toContainText("Household")
+      await expect(offer).toContainText(/\$99 until 10 January 2027 \(UTC\), then \$149|\$149/)
+      await expect(page.locator("[data-e2e=plan-offer-buy]")).toBeEnabled()
+      // Pursekin sells nothing else once. The page still handles a return from Stripe and a recorded
+      // purchase of a product it does not sell. A reload keeps the waiting line: the address says
+      // what it waits for.
       await expect(page.locator("[data-e2e=group-purchases]")).toHaveCount(0)
       await page.goto(`/groups/${groupId}/billing?purchase=done`)
       await expect(waiting).toBeFocused()

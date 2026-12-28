@@ -20,7 +20,6 @@ import { OnThisPage, type OnThisPageLink } from "@spy4x/preact-ui/on-this-page"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { currencyDecimals } from "@spy4x/platform/universal/money"
 import { breadcrumbListJsonLd } from "@spy4x/platform/universal/seo"
-import { createFormatters, type Formatters } from "@spy4x/time/format"
 import { FORM_ACTIONS } from "@ui/shell/progressive.tsx"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { BLOG_PATH, RSS_PATH } from "./blog.ts"
@@ -28,6 +27,9 @@ import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME } from "./brand.ts"
 import { CHANGELOG_FORMAT, CHANGELOG_PATH } from "./changelog.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
+import { HOUSEHOLD, lastMoment } from "./household.ts"
+import type { LifetimeOffer } from "./lifetime.ts"
+import { siteFormat } from "./site-format.ts"
 import {
   DEFAULT_LANGUAGE,
   isSiteLanguage,
@@ -134,11 +136,12 @@ export function softwareId(origin: string): string {
 
 /**
  * What Pursekin costs, as JSON-LD offers: self-hosting at no cost, then, with `withPaidPlans`, each
- * paid plan of the catalog (`PAID_PLANS`) once per period it is sold for, its price in the
- * currency's main unit, tax included.
+ * paid plan of the catalog (`PAID_PLANS`) once per period it is sold for, and `lifetime`, the
+ * lifetime plan at today's price alone, until the last second that price holds. Each price is in
+ * the currency's main unit, tax included.
  */
-function softwareOffers(withPaidPlans: boolean): unknown[] {
-  const paid = PAID_PLANS.flatMap((plan) =>
+function softwareOffers(withPaidPlans: boolean, lifetime: LifetimeOffer | undefined): unknown[] {
+  const paid: unknown[] = PAID_PLANS.flatMap((plan) =>
     periodsOf(plan).map((period) => {
       const yearly = period === BillingPeriod.Yearly
       const price = priceOf(plan, period)! / 10 ** currencyDecimals(plan.currency)
@@ -158,6 +161,26 @@ function softwareOffers(withPaidPlans: boolean): unknown[] {
       }
     })
   )
+  if (lifetime) {
+    const price = lifetime.amount / 10 ** currencyDecimals(lifetime.currency)
+    paid.push({
+      "@type": `Offer`,
+      name: `${HOUSEHOLD.name}, lifetime (one payment)`,
+      description: `The ${HOUSEHOLD.name} plan for one payment, with no renewal, for as long as ` +
+        `${SITE_NAME}'s cloud runs.`,
+      price,
+      priceCurrency: lifetime.currency,
+      ...(lifetime.until
+        ? { priceValidUntil: lastMoment(lifetime.until).toISOString().replace(`.000`, ``) }
+        : {}),
+      priceSpecification: {
+        "@type": `PriceSpecification`,
+        price,
+        priceCurrency: lifetime.currency,
+        valueAddedTaxIncluded: true,
+      },
+    })
+  }
   return [{
     "@type": `Offer`,
     name: `Self-hosted`,
@@ -172,12 +195,13 @@ function softwareOffers(withPaidPlans: boolean): unknown[] {
  * Pursekin as one JSON-LD entity: free software and its source code under one id. Every page that
  * describes the product draws this node, so all copies agree; `extra` adds what only that page
  * shows, such as the feature list or the description in the page's language. The node offers only
- * free self-hosting; `withPaidPlans` adds the paid plans, for a page that shows their prices.
+ * free self-hosting; `withPaidPlans` adds the paid plans, with `lifetime` as the lifetime plan, for
+ * a page that shows their prices.
  */
 export function softwareJsonLd(
   origin: string,
   extra: Record<string, unknown> = {},
-  { withPaidPlans = false } = {},
+  { withPaidPlans = false, lifetime }: { withPaidPlans?: boolean; lifetime?: LifetimeOffer } = {},
 ): unknown {
   return {
     "@type": [`SoftwareApplication`, `SoftwareSourceCode`],
@@ -192,7 +216,7 @@ export function softwareJsonLd(
     programmingLanguage: `TypeScript`,
     runtimePlatform: [`Deno`, `Node.js`, `Bun`],
     author: { "@id": PERSON_JSON_LD["@id"] },
-    offers: softwareOffers(withPaidPlans),
+    offers: softwareOffers(withPaidPlans, lifetime),
     ...extra,
   }
 }
@@ -320,7 +344,7 @@ export const SELF_HOST_GUIDE = `${DOCS_PATH}/self-host`
 
 /**
  * The header's links, in display order, by catalog key. The Blog link joins them once a post is
- * live, and "Log in" to the app comes last.
+ * live, Pricing while billing is on, and "Log in" to the app comes last.
  */
 export const NAV_LINKS = [
   { label: `SiteNav.features`, href: `/features` },
@@ -361,7 +385,9 @@ export function SiteFrame(
   const og = head.og ?? `home`
   const blog = state.blog === true
   const origin = state.webAppOrigin
-  const navLinks = blog ? NAV_LINKS : NAV_LINKS.filter((link) => link.href !== BLOG_PATH)
+  const navLinks = NAV_LINKS
+    .filter((link) => blog || link.href !== BLOG_PATH)
+    .filter((link) => state.billing || link.href !== `/pricing`)
   // This page in another language: its translated version, or where the page says to go instead;
   // the home page in place of another language's blog index while it has no posts.
   const languageHref = (tag: string) => {
@@ -428,7 +454,8 @@ export function SiteFrame(
         ]}
         actions={
           <>
-            <div data-e2e="site-header-languages">
+            {/* A phone narrower than 375 px has no room for it; the footer lists every language. */}
+            <div class="max-[374px]:hidden" data-e2e="site-header-languages">
               <LanguagePicker
                 mode="menu"
                 languages={SITE_LANGUAGES}
@@ -450,7 +477,7 @@ export function SiteFrame(
             <p class="text-sm text-muted">{t.t(`SiteFooter.pitch`)}</p>
           </div>
         }
-        groups={footerGroups(t, href, blog, state.contactLinks ?? [])}
+        groups={footerGroups(t, href, { blog, billing: state.billing }, state.contactLinks ?? [])}
         aside={state.formTicket && footerNewsletter
           ? <FooterNewsletter ticket={state.formTicket} />
           : undefined}
@@ -502,21 +529,6 @@ function HeaderAction({ spaOrigin }: { spaOrigin: string }): JSX.Element {
     </Button>
   )
 }
-
-/**
- * How the website writes a date and a number in `language`, in UTC, so the server's own locale and
- * zone never change what a page says. English is British English, like its prose: `16 Oct 2026`.
- */
-function siteFormat(language: Language): Formatters {
-  let format = SITE_FORMATS.get(language)
-  if (!format) {
-    format = createFormatters({ locale: language === `en` ? `en-GB` : language, timeZone: `UTC` })
-    SITE_FORMATS.set(language, format)
-  }
-  return format
-}
-
-const SITE_FORMATS = new Map<Language, Formatters>()
 
 /** What a legal page hands {@link LegalPage}: its frame's props, with its title and summary. */
 export interface LegalPageProps extends Omit<SiteFrameProps, "head"> {
@@ -664,15 +676,16 @@ export function sectionLinks(
 }
 
 /**
- * The footer's link columns: the product, the source, the person and rules behind it, and, once the
- * operator has added any, the contact links. The Blog link is there once a post is live. "Source
- * code" is on every page, so a copy run as a network service offers its source (AGPL-3.0, section
- * 13).
+ * The footer's link columns: the product, the source, the company and its rules, and, once the
+ * operator has added any, the contact links. The Blog link is there once a post is live, and
+ * Pricing and the pages about the cloud (`/about`, `/contact`, `/security`) while billing is on.
+ * "Source code" is on every page, so a copy run as a network service offers its source (AGPL-3.0,
+ * section 13).
  */
 function footerGroups(
   t: Translator<string>,
   href: (path: string) => string,
-  blog: boolean,
+  live: { blog: boolean; billing: boolean },
   contactLinks: readonly PublicContactLink[],
 ): SiteFooterGroup[] {
   const contact: SiteFooterGroup[] = contactLinks.length > 0
@@ -683,7 +696,7 @@ function footerGroups(
       title: t.t(`SiteFooter.product`),
       links: [
         { label: t.t(`SiteNav.features`), href: href(`/features`) },
-        { label: t.t(`Pricing.crumb`), href: href(`/pricing`) },
+        ...(live.billing ? [{ label: t.t(`Pricing.crumb`), href: href(`/pricing`) }] : []),
         { label: t.t(`SiteFooter.alternatives`), href: href(`/alternatives`) },
         // Written out: `audience-data.ts` reads the prices from a page that imports this file.
         { label: t.t(`AudienceIndividuals.name`), href: href(`/for/individuals`) },
@@ -691,7 +704,7 @@ function footerGroups(
         { label: t.t(`AudienceCouples.name`), href: href(`/for/couples`) },
         { label: t.t(`AudienceFamilies.name`), href: href(`/for/families`) },
         { label: t.t(`AudienceSmallBusiness.name`), href: href(`/for/small-business`) },
-        ...(blog ? [{ label: t.t(`SiteNav.blog`), href: href(BLOG_PATH) }] : []),
+        ...(live.blog ? [{ label: t.t(`SiteNav.blog`), href: href(BLOG_PATH) }] : []),
       ],
     },
     {
@@ -707,12 +720,13 @@ function footerGroups(
       // Seed's own site: see docs/start-a-product.md
       title: t.t(`SiteFooter.company`),
       links: [
-        {
-          label: t.t(`SiteFooter.about`),
-          href: AUTHOR_URL,
-          external: true,
-          externalHint: t.t(`SiteFooter.aboutHint`),
-        },
+        ...(live.billing
+          ? [
+            { label: t.t(`SiteFooter.about`), href: href(`/about`) },
+            { label: t.t(`SiteFooter.contact`), href: href(`/contact`) },
+            { label: t.t(`SiteFooter.security`), href: href(`/security`) },
+          ]
+          : []),
         { label: t.t(`SiteFooter.privacy`), href: href(`/privacy`) },
         { label: t.t(`SiteFooter.terms`), href: href(`/terms`) },
       ],

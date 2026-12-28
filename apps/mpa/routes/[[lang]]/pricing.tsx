@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentType, JSX } from "preact"
 import type { Language } from "@domain/identity"
 import {
   IconArrowRight,
@@ -10,12 +10,14 @@ import {
 import { FaqList } from "@spy4x/preact-ui/faq-list"
 import { PageHero } from "@spy4x/preact-ui/page-hero"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
+import { HttpError } from "@spy4x/preact-server"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { ArrowLink } from "../../components/arrow-link.tsx"
 import { Band } from "../../components/band.tsx"
 import { PlanCards } from "../../components/plan-cards.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
-import { householdValues } from "../../household.ts"
+import { householdValues, lifetimeValues } from "../../household.ts"
+import { type LifetimeOffer, priceUpdated } from "../../lifetime.ts"
 import {
   machineText,
   PERSON_JSON_LD,
@@ -27,77 +29,138 @@ import {
   softwareJsonLd,
 } from "../../site.tsx"
 import { useSite } from "../../use-site.tsx"
-import { define } from "../../utils.ts"
+import { define, type State } from "../../utils.ts"
 
 /**
- * The day this page's prices or wording last changed: the hero's "Updated" line and the sitemap's
- * `lastmod`. Change it with them.
+ * The day this page's wording last changed: the hero's "Updated" line and the sitemap's `lastmod`,
+ * until the lifetime plan's price changes after it (`priceUpdated`). Change it with the wording.
  */
-export const PRICING_UPDATED = `2026-12-27`
+export const PRICING_UPDATED = `2026-12-28`
 
-/** The page's title and description in the language of `t`. */
-export function pricingHead(t: Translator<string>): { title: string; description: string } {
+/**
+ * The page's title and description in the language of `t`. With `lifetime` they say the plan can be
+ * paid once and never for how much: a search result can show an old price for days.
+ */
+export function pricingHead(
+  t: Translator<string>,
+  lifetime: LifetimeOffer | undefined,
+): { title: string; description: string } {
   const values = householdValues(t.language)
   return {
-    title: t.t(`Pricing.title`, values),
-    description: t.t(`Pricing.description`, values),
+    title: t.t(lifetime ? `Pricing.titleOnce` : `Pricing.title`, values),
+    description: t.t(lifetime ? `Pricing.descriptionOnce` : `Pricing.description`, values),
   }
 }
 
-/** The page's head in English, for the page list. */
-export const PRICING_HEAD = pricingHead(siteEnglishText())
+/** A question of the page by its catalog keys; `answerOnce` answers it while a lifetime plan is sold. */
+interface PricingQuestion {
+  id: string
+  question: string
+  answer: string
+  answerOnce?: string
+}
+
+/** The questions that open the list while the lifetime plan is sold. */
+const LIFETIME_FAQ: readonly PricingQuestion[] = [
+  { id: `faq-once`, question: `PricingFaq.onceQuestion`, answer: `PricingFaq.onceAnswer` },
+  {
+    id: `faq-lifetime`,
+    question: `PricingFaq.lifetimeQuestion`,
+    answer: `PricingFaq.lifetimeAnswer`,
+  },
+  { id: `faq-switch`, question: `PricingFaq.switchQuestion`, answer: `PricingFaq.switchAnswer` },
+]
 
 /** The questions by their catalog keys, each written out so the catalog test finds it. */
-const FAQ = [
+const FAQ: readonly PricingQuestion[] = [
   { id: `faq-trial`, question: `PricingFaq.trialQuestion`, answer: `PricingFaq.trialAnswer` },
   { id: `faq-partner`, question: `PricingFaq.partnerQuestion`, answer: `PricingFaq.partnerAnswer` },
-  { id: `faq-stop`, question: `PricingFaq.stopQuestion`, answer: `PricingFaq.stopAnswer` },
+  {
+    id: `faq-stop`,
+    question: `PricingFaq.stopQuestion`,
+    answer: `PricingFaq.stopAnswer`,
+    answerOnce: `PricingFaq.stopAnswerOnce`,
+  },
   { id: `faq-move`, question: `PricingFaq.moveQuestion`, answer: `PricingFaq.moveAnswer` },
   { id: `faq-self`, question: `PricingFaq.selfQuestion`, answer: `PricingFaq.selfAnswer` },
-  { id: `faq-cancel`, question: `PricingFaq.cancelQuestion`, answer: `PricingFaq.cancelAnswer` },
+  {
+    id: `faq-cancel`,
+    question: `PricingFaq.cancelQuestion`,
+    answer: `PricingFaq.cancelAnswer`,
+    answerOnce: `PricingFaq.cancelAnswerOnce`,
+  },
   { id: `faq-tax`, question: `PricingFaq.taxQuestion`, answer: `PricingFaq.taxAnswer` },
-] as const
+]
 
 /** The questions in the language of `t`, each answer as plain text for the structured data. */
-function faqItems(t: Translator<string>) {
-  const values = householdValues(t.language)
-  return FAQ.map(({ id, question, answer }) => ({
-    id,
-    question: t.t(question, values),
-    answerText: t.t(answer, values),
+function faqItems(t: Translator<string>, lifetime: LifetimeOffer | undefined) {
+  const values = lifetime ? lifetimeValues(lifetime, t.language) : householdValues(t.language)
+  return [...(lifetime ? LIFETIME_FAQ : []), ...FAQ].map((item) => ({
+    id: item.id,
+    question: t.t(item.question, values),
+    answerText: t.t((lifetime && item.answerOnce) ?? item.answer, values),
   }))
 }
 
 /** The page's structured data: the software with its offers, its author, the questions and the trail. */
-function pricingJsonLd(t: Translator<string>, origin: string, language: Language): unknown[] {
-  const faq = faqItems(t).map((item) => ({ ...item, answerText: machineText(item.answerText) }))
+function pricingJsonLd(
+  t: Translator<string>,
+  origin: string,
+  language: Language,
+  lifetime: LifetimeOffer | undefined,
+): unknown[] {
+  const faq = faqItems(t, lifetime)
+    .map((item) => ({ ...item, answerText: machineText(item.answerText) }))
   return [
-    softwareJsonLd(origin, {}, { withPaidPlans: true }),
+    softwareJsonLd(origin, {}, { withPaidPlans: true, lifetime }),
     PERSON_JSON_LD,
     faqPageJsonLd(faq),
     siteBreadcrumbsJsonLd(origin, `/pricing`, t.t(`Pricing.crumb`), language),
   ]
 }
 
-/** The four promises under the cards, each an icon, a short title and one line. */
-const PROMISES = [
+/**
+ * The four promises under the cards, each an icon, a short title and one line; `textOnce` is the
+ * line while the lifetime plan is sold.
+ */
+const PROMISES: readonly {
+  Icon: ComponentType<{ class?: string }>
+  title: string
+  text: string
+  textOnce?: string
+}[] = [
   { Icon: IconUsers, title: `PricingPromise.membersTitle`, text: `PricingPromise.membersText` },
-  { Icon: IconShieldCheck, title: `PricingPromise.refundTitle`, text: `PricingPromise.refundText` },
+  {
+    Icon: IconShieldCheck,
+    title: `PricingPromise.refundTitle`,
+    text: `PricingPromise.refundText`,
+    textOnce: `PricingPromise.refundTextOnce`,
+  },
   { Icon: IconDownload, title: `PricingPromise.keepTitle`, text: `PricingPromise.keepText` },
   { Icon: IconServer, title: `PricingPromise.moveTitle`, text: `PricingPromise.moveText` },
-] as const
+]
 
 /** The two ways to have Pursekin, then what a buyer is promised. */
-function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
+function PricingPlans(
+  { state: { spaOrigin, lifetime } }: { state: Pick<State, "spaOrigin" | "lifetime"> },
+): JSX.Element {
   const { t, href, language } = useSite()
   const values = householdValues(language)
+  const promises = PROMISES.map((promise) => ({
+    ...promise,
+    text: lifetime && promise.textOnce ? promise.textOnce : promise.text,
+  }))
   return (
     <Band id="plans">
       <div class="flex max-w-5xl flex-col gap-12">
         <PlanCards
           spaOrigin={spaOrigin}
           from={{ signUp: `pricing`, github: `pricing` }}
-          payment={t.t(`PricingHousehold.payment`, values)}
+          payment={t.t(
+            lifetime ? `PricingHousehold.paymentOnce` : `PricingHousehold.payment`,
+            values,
+          )}
+          lifetime={lifetime}
           selfHostNotes={
             <p>
               <a
@@ -114,7 +177,7 @@ function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
           role="list"
           class="grid gap-6 border-t border-subtle pt-8 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {PROMISES.map(({ Icon, title, text }) => (
+          {promises.map(({ Icon, title, text }) => (
             <li key={title} class="flex items-start gap-3">
               <span class="flex h-6 shrink-0 items-center">
                 <Icon class="size-5 text-primary" aria-hidden="true" />
@@ -131,29 +194,39 @@ function PricingPlans({ spaOrigin }: { spaOrigin: string }): JSX.Element {
   )
 }
 
+/** With billing off nothing is sold, so there is no price to show and no page. */
+export const handler = define.handlers({
+  GET({ state }) {
+    if (!state.billing) throw new HttpError(404)
+    return { data: undefined }
+  },
+})
+
 /**
  * The pricing page: the Household cloud plan and free self-hosting, then what a buyer is promised
  * and the questions about the price.
  */
 export default define.page(function Pricing({ state }) {
-  const { t, language } = useSite()
-  const values = householdValues(language)
+  const { t, language, href } = useSite()
+  const { lifetime } = state
   const head: SitePageHead = {
-    ...pricingHead(t),
+    ...pricingHead(t, lifetime),
     og: `pricing`,
-    jsonLd: pricingJsonLd(t, state.webAppOrigin, language),
+    jsonLd: pricingJsonLd(t, state.webAppOrigin, language, lifetime),
   }
   return (
     <SiteFrame state={state} path="/pricing" head={head}>
       <PageHero
         class="site-glow"
         eyebrow={t.t(`PricingHero.eyebrow`)}
-        title={t.t(`PricingHero.title`, values)}
-        lead={t.t(`PricingHero.lead`, values)}
+        title={t.t(`PricingHero.title`, householdValues(language))}
+        lead={lifetime
+          ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
+          : t.t(`PricingHero.lead`, householdValues(language))}
         author={SITE_AUTHOR}
-        updated={PRICING_UPDATED}
+        updated={priceUpdated(PRICING_UPDATED, lifetime)}
       />
-      <PricingPlans spaOrigin={state.spaOrigin} />
+      <PricingPlans state={state} />
       <Band id="faq" labelledBy="faq-title" width="3xl">
         <div class="flex flex-col gap-8">
           <SectionIntro
@@ -162,10 +235,19 @@ export default define.page(function Pricing({ state }) {
             title={t.t(`PricingFaq.title`)}
           />
           <FaqList
-            items={faqItems(t).map((item) => ({
+            items={faqItems(t, lifetime).map((item) => ({
               id: item.id,
               question: item.question,
-              answer: <p>{item.answerText}</p>,
+              answer: item.id === `faq-stop`
+                ? (
+                  <>
+                    <p>{item.answerText}</p>
+                    <ArrowLink href={`${href(`/about`)}#if-it-closes`}>
+                      {t.t(`AboutCloses.title`)}
+                    </ArrowLink>
+                  </>
+                )
+                : <p>{item.answerText}</p>,
             }))}
           />
         </div>

@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="wall" cx=".46" cy=".4" r=".72">
+      <stop stop-color="#f0f4f6" />
+      <stop offset="1" stop-color="#ccdbe5" />
+    </radialGradient>
+    <linearGradient id="wood" x2=".2" y2="1">
+      <stop stop-color="#fff8e7" />
+      <stop offset="1" stop-color="#e7d8c2" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".24" y2="1">
+      <stop stop-color="#4785ed" />
+      <stop offset=".6" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#113d99" />
+    </linearGradient>
+    <filter id="blur" x="-.5" y="-.5" width="2" height="2">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+    <linearGradient id="oak" x2=".15" y2="1">
+      <stop stop-color="#f6e7ce" />
+      <stop offset="1" stop-color="#d4b691" />
+    </linearGradient>
+    <linearGradient id="china">
+      <stop stop-color="#d6cec0" />
+      <stop offset=".21" stop-color="#fffdf4" />
+      <stop offset=".65" stop-color="#f6f0e3" />
+      <stop offset="1" stop-color="#ada797" />
+    </linearGradient>
+    <linearGradient id="ink" x2=".85" y2=".5">
+      <stop stop-color="#414c5b" />
+      <stop offset="1" stop-color="#262d39" />
+    </linearGradient>
+    <linearGradient id="lid" x2=".6" y2="1">
+      <stop stop-color="#85909e" />
+      <stop offset="1" stop-color="#505d6b" />
+    </linearGradient>
+    <linearGradient id="sage" x2=".2" y2="1">
+      <stop stop-color="#b2c5a6" />
+      <stop offset="1" stop-color="#70947d" />
+    </linearGradient>
+    <linearGradient id="leaf" x2=".4" y2="1">
+      <stop stop-color="#87a68c" />
+      <stop offset="1" stop-color="#486e60" />
+    </linearGradient>
+    <linearGradient id="enamel">
+      <stop stop-color="#2057bf" />
+      <stop offset=".21" stop-color="#508bf0" />
+      <stop offset=".58" stop-color="#1853c6" />
+      <stop offset=".93" stop-color="#103b96" />
+      <stop offset="1" stop-color="#1a4eb4" />
+    </linearGradient>
+    <linearGradient id="paper">
+      <stop stop-color="#fff9eb" />
+      <stop offset=".35" stop-color="#fffef7" />
+      <stop offset=".5" stop-color="#e1dacb" />
+      <stop offset=".62" stop-color="#fffdf4" />
+      <stop offset="1" stop-color="#fff7e5" />
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#dcfbff" />
+      <stop offset=".22" stop-color="#67d0ff" />
+      <stop offset=".4" stop-color="#247bff" />
+      <stop offset="1" stop-color="#1853c6" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="mouth">
+      <ellipse cx="695" cy="506" rx="164" ry="48" />
+    </clipPath>
+  </defs>
+  <path fill="url(#wall)" d="M0 0H1600V900H0Z" />
+  <path fill="url(#oak)" stroke="#fff1db" stroke-width="5" d="M-5 574L1605 504V905H-5Z" />
+  <g stroke="#bc926a" stroke-width="3" opacity=".27" fill="none">
+    <path d="M0 701L1600 619M0 868L1600 771" />
+    <path
+      d="M0 636Q138 621 226 624T479 611M23 646Q172 630 305 633M124 788Q343 765 462 770T688 757M237 791L451 779M1220 687Q1386 666 1600 671M1305 690Q1430 677 1570 681M915 875Q1113 851 1390 849" />
+  </g>
+  <g filter="url(#blur)" fill="#634a38">
+    <ellipse cx="751" cy="719" rx="209" ry="49" opacity=".26" />
+    <ellipse cx="699" cy="718" rx="140" ry="41" opacity=".46" />
+    <ellipse cx="1031" cy="700" rx="146" ry="35" opacity=".31" />
+    <ellipse cx="986" cy="705" rx="97" ry="29" opacity=".43" />
+  </g>
+  <!-- Glazed planter -->
+  <path fill="url(#china)" d="M527 520L561 707C571 767 819 767 829 707L863 520Z" />
+  <path fill="#776954" opacity=".24"
+    d="M530 541C553 618 836 618 860 541L855 572C805 642 560 625 535 569Z" />
+  <path fill="url(#china)" d="M514 506V541C514 618 876 618 876 541V506Z" />
+  <ellipse cx="695" cy="506" rx="181" ry="59" fill="url(#wood)" stroke="#fffef7" stroke-width="4" />
+  <g clip-path="url(#mouth)">
+    <ellipse cx="695" cy="506" rx="164" ry="48" fill="#aa9985" />
+    <ellipse cx="695" cy="523" rx="168" ry="51" fill="#56463c" />
+    <path fill="#392f2b"
+      d="M546 506Q608 468 716 483Q814 480 846 505L825 531Q771 558 656 542T546 506" />
+    <!-- Server -->
+    <path fill="#1b212b" d="M573 366L830 365V517L762 546L573 513Z" />
+  </g>
+  <path fill="#1c222c" d="M752 397L830 359V505Q830 510 825 512L763 541L749 529Z" />
+  <path fill="url(#ink)" d="M573 365L765 398V541L573 508Z" />
+  <path fill="url(#lid)"
+    d="M573 365Q573 360 580 357L636 327Q641 324 650 326L822 353Q837 356 825 364L773 397Q766 402 757 400L581 370Q573 369 573 365" />
+  <path fill="none" stroke="#9ba6b1" stroke-width="2.5"
+    d="M575 367Q578 369 587 371L756 400Q766 402 773 397L826 363" />
+  <path fill="#495464" d="M765 402L768 399L767 535L763 537L762 402Z" />
+  <g transform="matrix(1 .17 0 1 573 367)">
+    <path d="M82 47H166M82 69H166" stroke-linecap="round" stroke-width="11" stroke="#626d7a" />
+    <path d="M82 45H166M82 67H166" stroke-linecap="round" stroke-width="11" stroke="#121821" />
+    <circle cx="39" cy="56" r="26" fill="url(#light)" />
+    <circle cx="39" cy="56" r="8" fill="#80daff" stroke="#297aff" stroke-width="3" />
+    <circle cx="39" cy="56" r="5" fill="#e3faff" />
+  </g>
+  <g clip-path="url(#mouth)">
+    <path fill="#514136"
+      d="M521 519Q546 502 568 504Q579 495 599 506Q628 502 645 516Q670 511 697 524Q709 517 725 527Q745 524 755 533Q777 526 793 527Q806 515 818 516Q833 501 861 507V566H521Z" />
+    <path fill="#736051"
+      d="M552 516q12 -14 25 0q-10 6 -25 0M607 521q8 -11 18 0q-7 4 -18 0M678 537q12 -12 20 0q-7 5 -20 0M791 536q9 -14 21 -4q-6 6 -21 4M819 517q8 -11 17 -2q-8 6 -17 2" />
+    <path fill="#352d29"
+      d="M585 529q10 -11 21 1q-9 4 -21 -1M638 537q6 -11 17 0q-9 4 -17 0M722 543q10 -14 23 0q-10 6 -23 0" />
+  </g>
+  <!-- Two shoots -->
+  <g fill="#303a40" stroke="#919ca6" stroke-width="2">
+    <ellipse cx="664" cy="357" rx="19" ry="7" />
+    <ellipse cx="740" cy="369" rx="19" ry="7" />
+  </g>
+  <g fill="none" stroke="#507560" stroke-width="14">
+    <path d="M664 358Q660 287 566 261M740 370C721 310 778 291 765 219" />
+    <path stroke-width="9" d="M650 310Q615 287 559 313M739 332Q777 278 850 290" />
+  </g>
+  <path fill="none" stroke="#96b291" stroke-linecap="round" stroke-width="4"
+    d="M660 356Q657 305 604 280M736 368C721 309 779 283 761 228" />
+  <path fill="url(#sage)" d="M609 280C521 300 504 228 448 185C522 168 611 186 609 280Z" />
+  <path fill="url(#leaf)" d="M609 280C521 300 504 228 448 185C492 210 562 214 609 280Z" />
+  <g transform="translate(-17 -9)">
+    <path fill="url(#sage)" d="M603 310C561 273 464 302 432 386C514 376 578 397 603 310Z" />
+    <path fill="url(#leaf)" d="M603 310C558 323 487 332 432 386C514 376 578 397 603 310Z" />
+    <path fill="none" stroke="#c7d5b7" stroke-width="3" stroke-linecap="round"
+      d="M598 311Q514 330 476 354" />
+  </g>
+  <path fill="url(#sage)" d="M798 293C855 222 956 275 992 347C921 327 845 394 798 293Z" />
+  <path fill="url(#leaf)" d="M798 293C862 287 938 311 992 347C921 327 845 394 798 293Z" />
+  <path fill="none" stroke="#c7d5b7" stroke-width="3" stroke-linecap="round"
+    d="M604 274Q568 226 493 204M802 292Q869 288 944 321" />
+  <!-- Ledger -->
+  <g transform="translate(766 242) rotate(-6)">
+    <path fill="#113d99" stroke="#113d99" stroke-width="9" stroke-linejoin="round"
+      d="M-151 -124L0 -100L151 -124V-13L17 4Q0 20 -17 4L-151 -13Z" />
+    <path fill="url(#blue)" stroke="#1853c6" stroke-width="8" stroke-linejoin="round"
+      d="M-151 -129L0 -105L151 -129V-19L16 -2Q0 14 -16 -2L-151 -19Z" />
+    <path fill="#d8ceba" d="M-140 -126H140V-26Q65 -33 0 -4Q-61 -33 -140 -26Z" />
+    <path fill="none" stroke="#fffef7" stroke-width="3" d="M-139 -32Q-60 -41 0 -7Q63 -41 139 -32" />
+    <path fill="url(#paper)" stroke="#ddd6c9" stroke-width="2"
+      d="M-137 -139Q-54 -152 0 -116Q54 -152 137 -139V-38Q54 -51 0 -12Q-54 -51 -137 -38Z" />
+    <g fill="none" stroke="#abc1de" stroke-width="2">
+      <path
+        d="M-120 -102Q-62 -108 -15 -84M-120 -86Q-62 -92 -15 -68M-120 -70Q-62 -76 -15 -52M-120 -54Q-62 -60 -15 -36M-56 -111V-46" />
+      <path
+        d="M120 -102Q62 -108 15 -84M120 -86Q62 -92 15 -68M120 -70Q62 -76 15 -52M120 -54Q62 -60 15 -36M84 -120V-56" />
+      <path stroke="#4079d8" stroke-width="5"
+        d="M-120 -118Q-62 -124 -15 -100M120 -118Q62 -124 15 -100" />
+    </g>
+    <path fill="#1853c6" d="M91 -44L107 -42V8L99 1L91 9Z" />
+  </g>
+  <!-- Watering can -->
+  <g fill="none">
+    <path stroke="#123e99" stroke-width="26" d="M937 575C816 489 784 645 925 675" />
+    <path stroke="url(#blue)" stroke-width="19" d="M937 572C816 486 784 642 925 672" />
+    <path stroke="#8fbafa" stroke-width="3" d="M937 566C816 480 784 636 925 666" />
+  </g>
+  <path fill="url(#blue)" d="M1025 631Q1081 601 1155 471L1172 481Q1118 628 1044 691Z" />
+  <path fill="#113e99" d="M1040 670Q1110 611 1172 481Q1118 628 1044 691Z" />
+  <path fill="none" stroke="#83b3ff" stroke-width="4" d="M1062 606Q1106 560 1155 478" />
+  <g transform="translate(1165 473) rotate(31)">
+    <path fill="url(#enamel)" d="M-11 14L-29 -14H29L11 14Z" />
+    <ellipse cy="-14" rx="30" ry="11" fill="#adcafa" stroke="#17499f" stroke-width="5" />
+    <g fill="#133877">
+      <ellipse cx="-17" cy="-14" rx="3" ry="2" />
+      <ellipse cx="17" cy="-14" rx="3" ry="2" />
+      <ellipse cy="-14" rx="3" ry="2" />
+      <ellipse cx="-8" cy="-19" rx="3" ry="2" />
+      <ellipse cx="8" cy="-19" rx="3" ry="2" />
+      <ellipse cx="-8" cy="-9" rx="3" ry="2" />
+      <ellipse cx="8" cy="-9" rx="3" ry="2" />
+    </g>
+  </g>
+  <path fill="url(#enamel)" d="M893 551V696C893 743 1079 743 1079 696V551Z" />
+  <path fill="none" stroke="#103b90" stroke-width="5" d="M895 690C895 736 1077 736 1077 690" />
+  <path fill="none" stroke="#80aff5" stroke-width="2" opacity=".66"
+    d="M895 686C895 732 1077 732 1077 686" />
+  <ellipse cx="986" cy="551" rx="93" ry="34" fill="url(#blue)" stroke="#7da9ee" stroke-width="3" />
+  <ellipse cx="983" cy="548" rx="45" ry="21" fill="#102e68" stroke="#85b3ff" stroke-width="3" />
+  <path fill="none" stroke="#133f9c" stroke-width="19" d="M926 548C926 417 1044 417 1044 548" />
+  <path fill="none" stroke="url(#blue)" stroke-width="14" d="M923 548C923 417 1041 417 1041 548" />
+  <path fill="none" stroke="#9fc5ff" stroke-width="3" stroke-linecap="round"
+    d="M919 548C919 412 1045 412 1045 548" />
+</svg>

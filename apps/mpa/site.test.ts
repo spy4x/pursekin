@@ -12,6 +12,9 @@ import { handler as audiencePage } from "./routes/[[lang]]/for/[slug].tsx"
 import { handler as alternativesHub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as alternativePage } from "./routes/[[lang]]/alternatives/[slug].tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
+import About, { ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
+import Contact, { CONTACT_UPDATED } from "./routes/[[lang]]/contact.tsx"
+import Security, { SECURITY_UPDATED } from "./routes/[[lang]]/security.tsx"
 import Pricing, { PRICING_UPDATED } from "./routes/[[lang]]/pricing.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
@@ -88,6 +91,9 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .get("{/:lang}?/alternatives", alternativesHub.GET!)
     .get("{/:lang}?/alternatives/:slug", alternativePage.GET!)
     .route("{/:lang}?/pricing", { component: view(Pricing) }, guarded)
+    .route("{/:lang}?/about", { component: view(About) }, guarded)
+    .route("{/:lang}?/security", { component: view(Security) }, guarded)
+    .route("{/:lang}?/contact", { component: view(Contact) }, guarded)
     .route("{/:lang}?/privacy", { component: view(Privacy) }, guarded)
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
@@ -470,12 +476,10 @@ describe("the public website", () => {
     }
   })
 
-  it("says where the footer's link to antonshubin.com goes, and offers no hire link", async () => {
+  it("tells who makes it from the footer, on a page of its own, and offers no hire link", async () => {
     const footer = element((await page("/")).html, "footer")!
 
-    expect(hrefOf(linkNamed(footer, "About Anton (opens antonshubin.com)"))).toBe(
-      "https://antonshubin.com",
-    )
+    expect(hrefOf(linkNamed(footer, "About Pursekin"))).toBe("/about")
     expect(linkNamed(footer, "Hire me")).toBeUndefined()
   })
 
@@ -1020,6 +1024,9 @@ describe("the public website", () => {
         "/fr/subscribe",
         "/ja/subscribe",
         "/zh-CN/subscribe",
+        ...["/about", "/contact", "/security"].flatMap((path) =>
+          SITE_LANGUAGES.map((language) => localePath(language, path))
+        ),
         "/privacy",
         "/terms",
       ]
@@ -1036,7 +1043,7 @@ describe("the public website", () => {
 
     // Every language of a page carries the English page's date: the translation says the same.
     expect(lastmods["/de/subscribe"]).toBe("2026-11-04T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-12-27T00:00:00.000Z")
+    expect(lastmods["/ar"]).toBe("2026-12-28T00:00:00.000Z")
     expect(lastmods["/ar/alternatives/monarch-money-europe"]).toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/de/alternatives/copilot-money-android-europe"])
       .toBe("2026-12-20T00:00:00.000Z")
@@ -1051,8 +1058,8 @@ describe("the public website", () => {
       Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
     )
     expect(english).toEqual({
-      "/": "2026-12-27T00:00:00.000Z",
-      "/features": "2026-12-27T00:00:00.000Z",
+      "/": "2026-12-28T00:00:00.000Z",
+      "/features": "2026-12-28T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
@@ -1060,6 +1067,9 @@ describe("the public website", () => {
         AUDIENCE_PAGES.map(({ slug, updated }) => [`/for/${slug}`, `${updated}T00:00:00.000Z`]),
       ),
       "/pricing": `${PRICING_UPDATED}T00:00:00.000Z`,
+      "/about": `${ABOUT_UPDATED}T00:00:00.000Z`,
+      "/contact": `${CONTACT_UPDATED}T00:00:00.000Z`,
+      "/security": `${SECURITY_UPDATED}T00:00:00.000Z`,
       "/alternatives": `${ALTERNATIVES_UPDATED}T00:00:00.000Z`,
       ...Object.fromEntries(
         ALTERNATIVES.map(({ slug, checked }) => [
@@ -1075,7 +1085,7 @@ describe("the public website", () => {
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
       "/privacy": "2026-12-28T00:00:00.000Z",
-      "/terms": "2026-12-27T00:00:00.000Z",
+      "/terms": "2026-12-28T00:00:00.000Z",
     })
   })
 
@@ -1098,7 +1108,8 @@ describe("the public website", () => {
         "the language code",
         "income, spending and savings rate for the last 12 months and the 12 before",
         "Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a company in China",
-        "even if your household uses its own key for statements",
+        "only when you press the button for that file, after showing you the exact text it would send",
+        "Pursekin's cloud does not offer this yet",
         "never receives a memo, a bank's reference, the payee memory, an account's name, or a member's name or address",
         "the text of a shop page",
         "stay after the household is deleted, with its internal id and no name",
@@ -1163,7 +1174,6 @@ describe("the public website", () => {
         `A deleted position is kept until its account is removed for good or its household`,
         `A bank statement you upload, until its import is saved or fails`,
         `your Telegram account&#39;s id`,
-        `Stripe&#39;s customer and subscription numbers`,
       ]
     ) expect(html).toContain(record)
     expect(html).toContain(`Frankfurter`)
@@ -1191,6 +1201,20 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
+  it("says on the privacy page what is kept about a payment, a one-time purchase included", async () => {
+    const { html } = await page("/privacy")
+    const payments = html.slice(html.indexOf(`>Payments</h3>`), html.indexOf(`id="who-sees"`))
+    const text = payments.replace(/\s+/g, ` `).replaceAll(`&#39;`, `'`)
+
+    for (
+      const fact of [
+        `Stripe's customer, subscription and payment numbers, never your card`,
+        `your plan with its dates`,
+        `the amount, the date and any refund`,
+      ]
+    ) expect(text).toContain(fact)
+  })
+
   it("says on the privacy page what a statement import keeps and when its file is deleted", async () => {
     const { html } = await page("/privacy")
     const imports = html.slice(html.indexOf(`>Imports</h3>`), html.indexOf(`>Connections</h3>`))
@@ -1209,17 +1233,17 @@ describe("the public website", () => {
     ) expect(text).toContain(fact)
   })
 
-  it("says on the privacy page that a deleted household stays restorable for 30 days and leaves the backups about seven months after the delete", async () => {
+  it("says on the privacy page that a deleted household stays restorable for 30 days and in older backups for longer", async () => {
     const { html } = await page("/privacy")
     const summary = html.slice(html.indexOf(`data-e2e="tldr-box"`), html.indexOf(`</section>`))
 
     expect(html).not.toContain(`leaves the live database at once`)
     expect(html).toContain(`stays restorable for 30 days and is then removed for good`)
     expect(html).toContain(`deleted for good 7 days later`)
-    expect(html).toContain(`gone from them about seven months after the delete`)
+    expect(html).toContain(`stays in older backups for some time after that`)
     expect(html).toContain(`activity log is kept for a year, and outlives a deleted household`)
     expect(summary).toContain(
-      `can be restored for 30 days and is gone from the backups about seven months`,
+      `can be restored for 30 days, and older backups keep it for some time after that`,
     )
   })
 
@@ -1274,7 +1298,7 @@ describe("the public website", () => {
     expect(html).toContain(`$4 a month or $40 a year, in US dollars, per household of up to 6`)
     expect(html).toContain(`The price includes any VAT or sales tax`)
     expect(html).toContain(`You can still read, edit, delete and export what it has`)
-    expect(html).toContain(`27 December 2026`)
+    expect(html).toContain(`28 December 2026`)
     expect(html).toContain(`sold through Link, Stripe&#39;s merchant of record service`)
     expect(html).toContain(`LINK.COM*`)
     expect(html).toContain(`Checkout may offer to charge it in your own currency`)
@@ -1282,13 +1306,15 @@ describe("the public website", () => {
     expect(html).toContain(`href="https://link.com/terms"`)
     expect(html).toContain(`your agreement for using Pursekin itself is with NeatSoft`)
     expect(html).toContain(
-      `Link, through which the subscription is sold, may also refund a payment within 60 days`,
+      `Link, through which every plan is sold, may also refund a payment within 60 days`,
     )
     expect(html).not.toContain(`you pay exactly`)
     expect(html).toContain(`$40 today, then $40 every year until you cancel.`)
     expect(html).toContain(`$4 today, then $4 every month until you cancel.`)
     expect(html).toContain(`If you are a consumer in Germany`)
-    expect(html).toContain(`If you ask within 30 days of your first payment, I refund it in full`)
+    expect(html).toContain(
+      `within 30 days of your first subscription payment, monthly or yearly, or of`,
+    )
     expect(html).toContain(
       `Your rights under the consumer law of the country you live in come on top of these`,
     )
@@ -1313,9 +1339,8 @@ describe("the public website", () => {
     expect(html).toContain(
       `Your data is encrypted on its way to Pursekin and in backups. It is not end-to-end encrypted.`,
     )
-    expect(html).toContain(`Pursekin&#39;s cloud uses DeepSeek, a company in China.`)
     expect(html).toContain(`<strong>DeepSeek</strong> (China)`)
-    expect(html).toContain(`own API key for another AI provider, with the API address`)
+    expect(html).not.toMatch(/your household (can enter|brings) its own (API )?key/)
     expect(html).toContain(`href="mailto:privacy@pursekin.com"`)
   })
 

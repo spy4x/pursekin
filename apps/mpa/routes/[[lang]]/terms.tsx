@@ -3,6 +3,7 @@
 // English does not, so it is not translated. The frame around it is.
 import { Fragment } from "preact"
 import { TldrBox } from "@spy4x/preact-ui/tldr-box"
+import { CLOSING_NOTICE_DAYS } from "../../household.ts"
 import { LegalPage, REPOSITORY_URL } from "../../site.tsx"
 import { define } from "../../utils.ts"
 
@@ -12,6 +13,7 @@ const TERMS_SECTIONS = [
   { label: `What Pursekin is`, href: `#what` },
   { label: `Price and payment`, href: `#price` },
   { label: `Renewal and cancelling`, href: `#renewal` },
+  { label: `The lifetime plan`, href: `#lifetime` },
   { label: `Money-back guarantee and refunds`, href: `#refunds` },
   { label: `When you stop paying`, href: `#stop-paying` },
   { label: `Converted totals are estimates`, href: `#estimates` },
@@ -29,17 +31,26 @@ export const TERMS_HEAD = {
   title: `Terms: price, renewal and refunds`,
   description: `What Pursekin's cloud costs, how renewal, cancelling and the 30-day money-back ` +
     `guarantee work, and what Pursekin is not: financial advice.`,
-  updated: `2026-12-27`,
+  updated: `2026-12-28`,
 } as const
 
 /** The "In short" points, each with the section that proves it. */
 const SUMMARY = [
-  [`Pursekin's cloud costs $4 a month or $40 a year per household, for up to 6 members.`, `#price`],
   [
-    `A plan renews until you cancel, and Stripe e-mails you before each yearly renewal.`,
+    `Pursekin's cloud costs $4 a month or $40 a year per household, for up to 6 members, or one ` +
+    `payment for the lifetime plan.`,
+    `#price`,
+  ],
+  [
+    `A subscription renews until you cancel, and Link, Stripe's company, e-mails you before each ` +
+    `yearly renewal. The lifetime plan never renews.`,
     `#renewal`,
   ],
-  [`You get your money back if you ask within 30 days of your first payment.`, `#refunds`],
+  [
+    `You get your money back if you ask within 30 days of your first subscription payment, or of ` +
+    `paying once.`,
+    `#refunds`,
+  ],
   [`If you stop paying, you keep read access to your data and its export.`, `#stop-paying`],
   [
     `Pursekin keeps records; it gives no financial advice, and converted totals are estimates.`,
@@ -95,12 +106,12 @@ export default define.page(function Terms({ state }) {
         next.
       </p>
       <p>
-        You create an account, then choose a monthly or yearly plan and pay. There is no free trial:
-        the public demo shows Pursekin with sample data and no account, and the money-back guarantee
-        below covers the rest. Pursekin never sees your card.
+        You create an account, then choose a monthly or yearly plan, or pay once, and pay. There is
+        no free trial: the public demo shows Pursekin with sample data and no account, and the
+        money-back guarantee below covers the rest. Pursekin never sees your card.
       </p>
       <p>
-        The subscription is sold through Link, Stripe's merchant of record service: Link takes the
+        Every plan is sold through Link, Stripe's merchant of record service: Link takes the
         payment, sends the receipt and, in the countries it covers, collects and files the tax. Your
         card statement shows a line starting with LINK.COM*. The purchase is also subject to{" "}
         <a href="https://link.com/terms">Link's terms</a>, and your agreement for using Pursekin
@@ -114,7 +125,7 @@ export default define.page(function Terms({ state }) {
       <h2 id="renewal">Renewal and cancelling</h2>
       <p>
         $40 today, then $40 every year until you cancel. A yearly plan renews automatically on the
-        day you first paid, every year, and Stripe e-mails you before each renewal.
+        day you first paid, every year, and Link, Stripe's company, e-mails you before each renewal.
       </p>
       <p>
         $4 today, then $4 every month until you cancel. A monthly plan renews the same way each
@@ -134,10 +145,37 @@ export default define.page(function Terms({ state }) {
         cancellation takes effect.
       </p>
 
+      <h2 id="lifetime">The lifetime plan</h2>
+      <p>
+        You can pay once instead of subscribing. The lifetime plan costs $149, or $99 if you open
+        the checkout by the end of 10 January 2027 (UTC). Both prices are in US dollars and include
+        any VAT or sales tax.
+      </p>
+      <p>
+        "Lifetime" means the lifetime of Pursekin's cloud, not yours. One household of up to 6
+        members has the Household plan for as long as I run the cloud, with no renewal and nothing
+        more to pay for it. The plan belongs to that household and stays with it if its owner
+        changes.
+      </p>
+      <p>
+        If I decide to close the cloud, I e-mail you at least {CLOSING_NOTICE_DAYS}{" "}
+        days before. The lifetime plan ends with it. You can export your data and import it into the
+        self-hosted version, which is free.
+      </p>
+      <p>
+        If you already subscribe when you pay once, your subscription ends at the end of the current
+        period and does not renew. If a subscription payment had already failed, Stripe may still
+        try to collect it until then. What you paid for the subscription is not taken off the price.
+      </p>
+      <p>
+        If you ask within 30 days of paying once, I refund that payment in full and the lifetime
+        plan ends. A subscription that was set to end still ends, and you can subscribe again.
+      </p>
+
       <h2 id="refunds">Money-back guarantee and refunds</h2>
       <p>
-        If you ask within 30 days of your first payment, I refund it in full, no questions asked.
-        The guarantee covers a household's first payment, monthly or yearly.
+        If you ask within 30 days of your first subscription payment, monthly or yearly, or of
+        paying once for the lifetime plan, I refund that payment in full, no questions asked.
       </p>
       <p>
         Forgot to cancel before a renewal? If you have not used Pursekin since the renewal, ask
@@ -146,8 +184,8 @@ export default define.page(function Terms({ state }) {
         Telegram, ask within 5 days of the charge and I still refund it in full.
       </p>
       <p>
-        Link, through which the subscription is sold, may also refund a payment within 60 days of
-        it, in some cases and by its own rules.
+        Link, through which every plan is sold, may also refund a payment within 60 days of it, in
+        some cases and by its own rules.
       </p>
       <p>
         Your rights under the consumer law of the country you live in come on top of these, and
@@ -156,10 +194,10 @@ export default define.page(function Terms({ state }) {
 
       <h2 id="stop-paying">When you stop paying</h2>
       <p>
-        If you cancel or a payment fails, your household keeps its data. You can still read, edit,
-        delete and export what it has, but you cannot add accounts, transactions, transfers,
-        categories or repeating entries, invite members or set budget limits, until you pay again or
-        the owner deletes the household.
+        If you cancel a subscription or its payment fails, your household keeps its data. You can
+        still read, edit, delete and export what it has, but you cannot add accounts, transactions,
+        transfers, categories or repeating entries, invite members or set budget limits, until you
+        pay again or the owner deletes the household.
       </p>
 
       <h2 id="estimates">Converted totals are estimates</h2>
@@ -200,9 +238,9 @@ export default define.page(function Terms({ state }) {
         always up. Keep your own export of anything you cannot afford to lose.
       </p>
       <p>
-        As far as the law allows, my liability to you is limited to what you paid for Pursekin in
-        the 12 months before the claim. Nothing here limits liability that the law does not let me
-        limit.
+        As far as the law allows, my liability to you is limited. The limit is what you paid in the
+        last 12 months or, if you have the lifetime plan, the price you paid for it, whichever is
+        higher. Nothing here limits liability that the law does not let me limit.
       </p>
 
       <h2 id="code">Self-hosting and the AGPL-3.0 licence</h2>
@@ -221,6 +259,9 @@ export default define.page(function Terms({ state }) {
 
       <h2 id="changes">Changes and questions</h2>
       <ul>
+        <li>
+          28 December 2026: the lifetime plan, paid once, and what "lifetime" means.
+        </li>
         <li>
           27 December 2026: the price includes any VAT or sales tax and checkout may offer your
           currency, the subscription is sold through Stripe's Link, which may also refund a payment,
