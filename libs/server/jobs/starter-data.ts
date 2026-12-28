@@ -2,7 +2,7 @@ import type postgres from "postgres"
 import { entitlementsOf, groupPlanId, type Plan, PlanError } from "@domain/billing"
 import { NoteError } from "@domain/notes"
 import { CategoryError, STARTER_CATEGORIES, type StarterCategory } from "@domain/categories"
-import { isLanguage } from "@domain/identity"
+import type { Language } from "@domain/identity"
 import { PostgresCategoryRepository } from "../categories/postgres-category-repository.ts"
 import { readMailReader } from "../mail/reader.ts"
 import { translatorFor } from "../mail/mail.ts"
@@ -30,19 +30,16 @@ export const WELCOME_NOTE_BODY = [
  * Records that a new account is owed its starter data and queues the job that gives it, both in the
  * caller's transaction, the sign-up's own. The job runs in the worker, so a slow or failing job
  * never holds up or undoes a sign-up. The outbox names a job by a UUID, so the job points at this
- * row rather than at the user. `language` is the sign-up page's, kept for the starter categories'
- * names; only a language the apps offer is kept.
+ * row rather than at the user. `language` is the sign-up's, kept for the starter categories' names.
  */
 export async function scheduleStarterData(
   tx: postgres.Sql | postgres.TransactionSql,
   userId: number,
-  language: string | null = null,
+  language?: Language,
 ): Promise<void> {
   const id = uuidV7()
-  await tx`
-    INSERT INTO starter_data_requests (id, user_id, language)
-    VALUES (${id}, ${userId}, ${isLanguage(language) ? language : null})
-  `
+  await tx`INSERT INTO starter_data_requests (id, user_id, language)
+    VALUES (${id}, ${userId}, ${language ?? null})`
   await enqueueJob(tx, STARTER_DATA_JOB, id, { inMs: 0 })
 }
 

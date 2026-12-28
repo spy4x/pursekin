@@ -114,7 +114,8 @@ export default {
     "Para saber quando {site} mudar, acompanhe as releases no GitHub. Ou veja o que {site} já faz hoje.",
   "NewsletterOff.releases": "Releases no GitHub",
   "CtaBand.title": "Veja funcionando em um minuto",
-  "CtaBand.lead":
+  "CtaBand.lead": "Explore à vontade e veja se é o que você procura.",
+  "CtaBand.seedLead":
     "Abra a demo sem criar conta: sua conta de visitante já começa com dados de exemplo.",
   "CtaBand.signUp": "Criar conta",
   "SiteNav.logIn": "Entrar",
