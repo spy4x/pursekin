@@ -15,7 +15,8 @@ is committed: the website serves the files, nothing builds them at deploy time.
 1. Start the development stack with the admin panel (`admin` in `COMPOSE_PROFILES`): run
    `deno task proxy:start` and `deno task dev` from the repository root. The script talks to
    `http://app.localhost` and `http://admin.localhost`; `SHOTS_APP_URL` and `SHOTS_ADMIN_URL` change
-   them.
+   them. `SHOTS_DB_URL` must name that stack's Postgres (`postgres://user:password@host:port/db`),
+   never a production one: the run deletes its exchange rates and stores the sample ones.
 2. Have `cwebp` (libwebp), `magick` (ImageMagick 7) and `tar` on the `PATH`.
 3. From `apps/mpa`: `deno task screenshots`.
    `deno task screenshots --og-only` renders only the social cards, from the shots already there.
@@ -40,14 +41,15 @@ A screen that fails is listed at the end and the run exits 1; the others are sti
   the run fails, through the development route `/api/test/cleanup-user`.
 - Builds the group "Sample household" through the API: four adults, accounts in EUR, USD, GBP and
   THB, transactions, one transfer and three budgets. Every id it makes is a UUID version 7.
-- Signs Linus in to the admin panel as an operator and runs the `rates.fetch` job, so a fresh stack
-  has the day's rates. A screen that says a rate is missing fails the run.
+- Takes the money, the date and the exchange rates from `sample.ts`, so every picture and clip shows
+  the same total. `sample.test.ts` checks its arithmetic. A screen that says a rate is missing fails
+  the run.
 - Records a finished backup through the development route `/api/test/record-backup`, so the admin
   panel's System page can report that everything is working.
 - Answers the app's two Telegram requests in the browser, because a development stack has no bot.
 - Photographs each screen in light and dark on a 390×844 phone at device scale 3, with reduced
-  motion, a hidden caret, no transitions, and a clock fixed a few minutes after the data was made,
-  so every time reads "3 minutes ago".
+  motion, a hidden caret, no transitions, and a clock fixed at `sample.ts`'s date. The members and
+  System screens show times the server set, so their clock is the real one plus 3 minutes.
 - Fails the run when a number the website's words quote is not on the screen, or when a screen's
   content reaches past its crop.
 
@@ -58,7 +60,7 @@ Every screen is delivered at 780 and 390 px wide.
 | `home-accounts`        | `/`                                       | Accounts, below its title  | 1072          |
 | `for-expats`           | `/for/expats`, `/features/multi-currency` | Accounts                   | 1268          |
 | `for-couples`          | `/for/couples`                            | Overview                   | 1268          |
-| `for-families`         | `/for/families`, `/features/households`   | Members                    | 880           |
+| `for-families`         | `/for/families`, `/features/households`   | Members                    | 1000          |
 | `for-small-business`   | `/for/small-business`                     | Transactions               | 1096          |
 | `feature-live-sync`    | `/features/live-sync`                     | Transactions               | 1096          |
 | `feature-self-hosting` | `/features/self-hosting`                  | System, in the admin panel | 1408          |
@@ -76,11 +78,12 @@ is measured from the dialog, so only its height in `features-data.tsx` is writte
 
 `loops.ts` (`deno task loops`, or `deno task loops offline` for one) records the three silent
 loops `/features` and the live sync page play: realtime sync, offline editing and the keyboard
-shortcuts, once, in the light theme, which the site shows in both of its themes. It needs the same
-running stack, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
+shortcuts. The realtime loop, which the home page plays, is recorded in both themes; the others only
+in the light theme, which the site shows in both. It needs the same running stack and
+`SHOTS_DB_URL`, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
 
 - It signs up the same four people as `capture.ts`, seeds the same household with its accounts,
-  categories and budgets, and fetches the exchange rates as the admin (`rates.fetch`).
+  categories and budgets, at the same date and fixed rates.
 - Live sync: Margaret adds a €64.50 Travel expense on the left and Ada's Travel budget grows on
   the right. Offline entries: Ada adds a 240 baht expense with no connection, and the cut skips the
   wait until it is sent and converted. Keyboard shortcuts: `T` adds an expense, then `Ctrl+K` finds
@@ -90,8 +93,8 @@ running stack, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
   at device scale 2, with a drawn pointer moved at a person's pace and key caps for shortcuts.
 - Chromium's screencast is played back at 15 frames a second. The clip ends with a half-second
   fade into its own first frame, so it loops without a jump.
-- It writes `media/video/<name>-loop-light.webm` (AV1) and `.mp4` (H.264), each under 600 KB, and
-  the first frame as `static/video/<name>-loop-light-<720|1440>.webp`, the poster.
+- It writes `media/video/<name>-loop-<light|dark>.webm` (AV1) and `.mp4` (H.264), each under 600 KB, and
+  the first frame as `static/video/<name>-loop-<light|dark>-<720|1440>.webp`, the poster.
 
 ## Help pictures
 
