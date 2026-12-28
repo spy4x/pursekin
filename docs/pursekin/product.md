@@ -93,8 +93,8 @@ server's Traefik and shared monitoring. Production has run in Vietnam since 2026
 backups have been there since 2026-12-02; before that, production was in Singapore and its backups
 in Singapore and Vietnam. Once 10 households pay, Pursekin moves to a Hetzner
 dedicated server in the EU with encrypted disks, and its backups to Hetzner's object storage
-(https://github.com/spy4x/pursekin/issues/140). The public demo is a separate deployment with its own database. The new Pursekin
-starts with an empty database: nothing moves from the old one.
+(https://github.com/spy4x/pursekin/issues/140). The public demo is a separate deployment with its
+own database. The new Pursekin starts with an empty database: nothing moves from the old one.
 
 ## The owner's decisions
 
@@ -140,8 +140,8 @@ Not the owner's decisions: defaults the lead took on 2026-11-03 and 2026-11-04, 
 can change.
 
 - NeatSoft PTE LTD as the data controller, since it contracts and invoices for the owner. Where
-  Pursekin runs is the owner's decision of 2026-11-06: the owner's own server first (now in Vietnam), then a
-  Hetzner dedicated server in the EU once 10 households pay
+  Pursekin runs is the owner's decision of 2026-11-06: the owner's own server first (now in
+  Vietnam), then a Hetzner dedicated server in the EU once 10 households pay
   (https://github.com/spy4x/pursekin/issues/140).
 - Every sum and conversion throws instead of rounding when it passes JavaScript's safe-integer
   range; a balance past it is shown as too large, never rounded. Each coin gets only the decimals
