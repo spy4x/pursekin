@@ -46,8 +46,8 @@ test("a page loads the tracker from the Umami origin and the website's own event
   expect(violations).toEqual([])
 })
 
-// The header's and the footer's links name no event of their own, so `/analytics.js` names them by
-// where they go.
+// Most of the header's and the footer's links name no event of their own, so `/analytics.js` names
+// them by where they go.
 test("counts a header link and the footer's source code link by where they stand", async ({ page }) => {
   await page.goto("/")
   await stayOnPage(page, "click")

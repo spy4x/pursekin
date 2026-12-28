@@ -40,8 +40,8 @@
     if (event.key === " " && !event.repeat) pressed(event.target)
   }, true)
 
-  // A link that names no event of its own, such as the header's and the footer's, which the shared
-  // components draw. Links inside `data-umami-event` are Umami's to count.
+  // A link that names no event of its own, such as most of the header's and the footer's, which the
+  // shared components draw. Links inside `data-umami-event` are Umami's to count.
   document.addEventListener("click", (event) => {
     if (pressed(event.target)) return
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null

@@ -444,7 +444,7 @@ export function SiteFrame(
         ]}
         actions={
           <>
-            {/* A phone narrower than 375 px has no room for it; the footer lists every language. */}
+            {/* A phone narrower than 374 px has no room for it; the footer lists every language. */}
             <div class="max-[374px]:hidden" data-e2e="site-header-languages">
               <LanguagePicker
                 mode="menu"
