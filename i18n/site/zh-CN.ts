@@ -130,6 +130,8 @@ export default {
   "HomeMaker.title": "由 Anton Shubin 公开开发",
   "HomeMaker.text":
     "我是 Anton，从 2010 年开始做软件，通过我在新加坡的公司 NeatSoft 运营 Pursekin 云端。Pursekin 的全部代码都是公开的，你可以查看它如何处理你的账目。写信到 <mail>{email}</mail>，我会回复。",
+  "HomeMaker.textSelfHosted":
+    "我是 Anton，从 2010 年开始做软件，Pursekin 是我写的。Pursekin 的全部代码都是公开的，你可以查看它如何处理你的账目。",
   "HomeMaker.about": "关于我",
   "HomeMaker.code": "在 GitHub 上阅读代码",
   "HomeClosing.title": "先看看，再决定",
@@ -188,6 +190,8 @@ export default {
   "HomeHero.github": "在 GitHub 上关注开发进展",
   "HomeHero.status":
     "已上线，可以直接使用，云端或自己的服务器均可。更新于 {date}。<status>当前进展</status>",
+  "HomeHero.statusSelfHosted":
+    "已上线，可以直接使用，用自己的服务器即可。更新于 {date}。<status>当前进展</status>",
   "HomeQuickStart.terminal": "终端",
   "HomeStatus.works": "目前可用",
   "HomeStatus.notBuilt": "尚未完成",
@@ -690,9 +694,12 @@ export default {
   "FeaturePageGoals.title": "用目标金额和日期跟踪储蓄目标",
   "FeaturePageGoals.description":
     "设置储蓄目标：目标金额、已存金额和可选的截止日期。所有套餐都有储蓄目标。",
+  "FeaturePageGoals.descriptionSelfHosted": "设置储蓄目标：目标金额、已存金额和可选的截止日期。",
   "FeaturePageGoals.h1": "能在 Pursekin 里跟踪储蓄目标吗？",
   "FeaturePageGoals.answer":
     "可以。给目标起个名字、定一个目标金额，填上已存金额，需要的话再加一个截止日期。Pursekin 会用进度条显示已存的百分比和还差多少，全家人都能看到。所有套餐都有储蓄目标。",
+  "FeaturePageGoals.answerSelfHosted":
+    "可以。给目标起个名字、定一个目标金额，填上已存金额，需要的话再加一个截止日期。Pursekin 会用进度条显示已存的百分比和还差多少，全家人都能看到。每个家庭最多可以有 100 个目标。",
   "FeaturePageGoals.summary": "目标金额、已存金额和可选的截止日期，全家共享。",
   "FeaturePageGoals.how1":
     "打开“储蓄目标”，选择“新建目标”。填写名称、目标金额和已存金额，选择币种（默认是家庭的基准币种），需要的话再选一个截止日期。",
@@ -742,6 +749,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "机器人要额外收费吗？",
   "FeaturePageTelegramBot.costAnswer":
     "不用。机器人不是付费附加功能。在聊天中添加的交易和在应用中添加的计数方式相同，所以家庭的套餐没有空间添加更多交易时，两边都无法再添加。",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "不用。机器人不是付费附加功能。",
   "FeaturePageTelegramBot.alt":
     "Pursekin 的“关联 Telegram”对话框，包含“打开 Telegram”按钮、一条可复制的一次性关联消息，以及验证码只能使用一次、10 分钟内有效的提示。",
   "FeaturePageTelegramBot.caption": "示例页面。在这里关联一次，之后就能在 Telegram 聊天中记账。",
@@ -975,6 +983,8 @@ export default {
   "AlternativeMonarch.rowEurope": "在欧洲和英国可用",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch：仅限美国和加拿大。Pursekin：可在任何地方自托管，也可使用云服务。",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch：仅限美国和加拿大。Pursekin：可在任何地方自托管。",
   "AlternativeMonarch.rowLogins": "家里每个人都用自己的账号登录",
   "AlternativeMonarch.rowBankSync": "自动银行同步",
   "AlternativeMonarch.rowBankSyncNote": "Monarch：通过 Plaid、Mastercard（Finicity）和 MX。",
@@ -1009,6 +1019,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Monarch Money 在欧洲或英国能用吗？",
   "AlternativeMonarch.europeAnswer":
     "不能。Monarch 的常见问题说，它目前只在美国和加拿大可用。Pursekin 可以在云端使用，部署在哪里也都能运行。",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "不能。Monarch 的常见问题说，它目前只在美国和加拿大可用。Pursekin 部署在哪里都能运行。",
   "AlternativeMonarch.dataQuestion": "我能把 Monarch 的数据迁移到 Pursekin 吗？",
   "AlternativeMonarch.dataAnswer": "暂时不行。目前 Pursekin 还不能导入 Monarch 的导出文件。",
   "AlternativeMonarch.costQuestion": "两者各要多少钱？",
@@ -1028,6 +1040,8 @@ export default {
   "AlternativeCopilot.rowEurope": "在欧洲和英国可用",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot：仅支持美国银行，且只在美国 App Store 上架。Pursekin：可在任何地方自托管，也可使用云服务。",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot：仅支持美国银行，且只在美国 App Store 上架。Pursekin：可在任何地方自托管。",
   "AlternativeCopilot.rowCurrencies": "多种货币的账户",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot 只支持美元。",
   "AlternativeCopilot.rowTotal": "换算成一种主货币的总额",
@@ -1069,6 +1083,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Copilot Money 在欧洲或英国能用吗？",
   "AlternativeCopilot.europeAnswer":
     "不能。Copilot 的帮助中心说，它只支持美国的金融机构，也只在美国 App Store 上架。Pursekin 可以在云端使用，部署在哪里也都能运行。",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "不能。Copilot 的帮助中心说，它只支持美国的金融机构，也只在美国 App Store 上架。Pursekin 部署在哪里都能运行。",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money 支持多种货币吗？",
   "AlternativeCopilot.currenciesAnswer":
     "不支持。Copilot 的帮助中心说，它只支持美元，也不会换算外币交易。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
@@ -1281,6 +1297,8 @@ export default {
   "Features.title": "Pursekin 功能：账户、家庭、同步、离线",
   "FeaturesHero.lead":
     "Pursekin 已上线，可用云服务，也可自托管。目前可用的功能：任意币种的账户、分类、交易（需要时可拆分到多个分类）、账户间转账、月度预算、储蓄目标、标签、投资持仓、银行对账单导入和 Telegram 机器人，以及底层能力：个人 API 令牌、登录、带角色的共享访问、实时更新、可离线使用的应用、导出、九种语言和你自己的服务器。每个部分都链接到对应的代码。",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin 已上线。目前可用的功能：任意币种的账户、分类、交易（需要时可拆分到多个分类）、账户间转账、月度预算、储蓄目标、标签、投资持仓、银行对账单导入和 Telegram 机器人，以及底层能力：个人 API 令牌、登录、带角色的共享访问、实时更新、可离线使用的应用、导出、九种语言和你自己的服务器。每个部分都链接到对应的代码。",
   "Catalog.title": "商品目录",
   "Catalog.intro": "在售的全部商品，附价格、尺码和颜色。",
   "Catalog.categories": "分类",
@@ -1322,6 +1340,7 @@ export default {
   "FeatureGoals.fact1": "已存金额达到目标金额即为达成；进度条显示百分比的整数部分",
   "FeatureGoals.fact2": "所有成员都能查看目标，有编辑权限的成员可以修改；每个家庭最多 100 个目标",
   "FeatureGoals.fact3": "所有套餐都有，免费套餐也有；没有网络也能看到列表，修改需要联网",
+  "FeatureGoals.fact3SelfHosted": "没有网络也能看到列表，修改需要联网",
   "FeatureGoals.notYetBalance": "跟随账户余额变化的已存金额",
   "FeatureGoals.code": "阅读储蓄目标代码",
   "FeatureRecurring.nav": "定期交易",
@@ -1510,8 +1529,10 @@ export default {
   "AudienceFamilies.a2":
     "不可以。Pursekin 没有儿童账号或零花钱功能。加入的人都是普通成员，即使是查看者角色，也能看到家庭里的每个账户和每笔交易，请想清楚再决定。",
   "AudienceFamilies.q3": "一个家庭可以超过六个人吗？",
+  "AudienceFamilies.q3SelfHosted": "一个家庭可以加入多少人？",
   "AudienceFamilies.a3":
     "可以，但要在你自己的服务器上，那里的 Pursekin 没有成员人数限制。Pursekin 云端每个家庭最多 6 名成员。",
+  "AudienceFamilies.a3SelfHosted": "人数不限：在你自己的服务器上，Pursekin 没有成员人数限制。",
   "AudienceFamilies.q4": "可以把家庭从 Pursekin 云端迁移到自己的服务器吗？",
   "AudienceFamilies.a4":
     "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
