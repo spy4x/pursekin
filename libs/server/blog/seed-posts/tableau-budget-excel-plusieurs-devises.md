@@ -85,7 +85,7 @@ sur un pays à point décimal, séparez les arguments par des virgules.
 Votre banque a appliqué son propre taux ? Écrivez-le par-dessus la formule, dans cette ligne seulement. Les autres
 n’en sauront rien.
 
-## Pourquoi une case « taux du jour » réécrit-elle le mois dernier ?
+## Pourquoi une case « taux du jour » réécrit‑elle le mois dernier ?
 
 Parce que tous les anciens paiements regardent cette case. Vous la mettez à jour en janvier, et décembre est
 recalculé avec un taux qui n’existait pas en décembre.
@@ -99,7 +99,7 @@ façons :
 | Quand vous regardez               | Un seul taux | Le taux de chaque jour |
 | --------------------------------- | -----------: | ---------------------: |
 | Le 8 janvier, avec un euro à 1,16 |   1 891,44 $ |             1 818,72 $ |
-| Un jour plus tard, un euro à 1,25 |   2 019,01 $ |             1 818,72 $ |
+| Plus tard, avec un euro à 1,25    |   2 019,01 $ |             1 818,72 $ |
 
 Voilà 200 $ de dépenses en plus dans un mois déjà terminé. Vous n’avez rien acheté. L’euro a monté, et votre loyer
 du 1er décembre avec lui, sur le papier seulement.
@@ -184,10 +184,10 @@ La feuille Month additionne quand même les virements : −&#8288;23,00 $. C�
 propre argent. Ce jour-là, 1 500 € valaient 1 665 $ et vous en avez payé 1 680, donc 15 $ sont restés au
 bureau de change. Les yens ont coûté les 8 $ restants.
 
-## Quand un tableur vaut-il mieux qu’une appli ?
+## Quand un tableur vaut‑il mieux qu’une appli ?
 
 Quand une seule personne tient les comptes, fait quelques paiements par jour et aime voir comment tombent les
-totaux. Un tableur vous appartient comme aucune appli ne le fera. Envie d’une colonne « je regrette » ? Ajoutez-la.
+totaux. Un tableur vous appartient comme aucune appli ne vous appartiendra jamais. Envie d’une colonne « je regrette » ? Ajoutez-la.
 
 ![Une petite niche a gagné une tour, un balcon, un escalier en colimaçon et une antenne parabolique. Le chien est assis dehors, car il n’y a plus de place pour un chien.](/shots/blog-sheet-dog-house.svg)
 

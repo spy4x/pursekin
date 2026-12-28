@@ -154,7 +154,7 @@ nada. Aparecen en
 (en inglés), que también explica que los fines de semana se saltan. Si el texto no funciona, el anuncio
 propone convertir antes el par al tipo de datos Cotizaciones.
 
-El [tipo de datos Monedas](https://support.microsoft.com/es-es/excel/get-a-currency-exchange-rate) de Excel
+El [tipo de datos Divisas](https://support.microsoft.com/es-es/excel/get-a-currency-exchange-rate) de Excel
 también requiere Microsoft 365 y da el cambio actual. Para el mes pasado es la respuesta perfecta a otra
 pregunta.
 
@@ -189,7 +189,7 @@ con los yenes.
 
 ## ¿Cuándo es mejor una hoja de cálculo que una aplicación?
 
-Cuando una sola persona lleva las cuentas, hay pocos pagos al día y gusta ver cómo salen los números. La
+Cuando una sola persona lleva las cuentas, hace pocos pagos al día y disfruta viendo cómo salen los números. La
 hoja es tuya como no lo es ninguna aplicación. ¿Quieres una columna «me arrepiento»? Pues la pones.
 
 ![A una caseta de perro le han salido una torre, un balcón, una escalera de caracol y una antena parabólica. El perro está sentado fuera, porque dentro ya no cabe un perro.](/shots/blog-sheet-dog-house.svg)

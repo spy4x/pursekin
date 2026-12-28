@@ -194,7 +194,7 @@ Weh tut es, sobald:
 
 - ihr zu zweit hineinschreibt, einer nur eine Spalte sortiert und die Miete jetzt am Tag der Ramen fällig war;
 - du an der Kasse denkst „trag ich heute Abend ein“ und am Sonntagabend vor einem Berg Kassenzettel sitzt;
-- die Bank dir einen Auszug mit 200 Zeilen gibt und die Importfunktion du bist;
+- die Bank dir einen Auszug mit 200 Zeilen gibt und du die Importfunktion bist;
 - eine dritte und eine vierte Währung jede Woche ihren Kurs wollen und du nebenbei auch noch Zentralbank bist.
 
 Auch die Datei hat Wände: 15 Konten, 8 Währungen neben der Hauptwährung, 20 Kategorien und 1.000 Buchungen. Bei drei

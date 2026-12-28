@@ -122,7 +122,7 @@ Excel 的[货币数据类型](https://support.microsoft.com/zh-cn/excel/get-a-cu
 
 ### 任何软件：手动填
 
-主货币是人民币的话，国家外汇管理局有[人民币汇率中间价](https://www.safe.gov.cn/safe/rmbhlzjj/index.html)可以查。那里大多数外币按 100 个单位报价，填表前先除以 100。
+主货币是人民币的话，国家外汇管理局有[人民币汇率中间价](https://www.safe.gov.cn/safe/rmbhlzjj/index.html)可以查。美元、欧元、日元、港元、英镑等 10 种货币报的是 100 外币折合多少人民币，填表前除以 100。韩元、泰铢等其余货币正好相反，报的是 100 元人民币折合多少外币，要用 100 除以那个数字。
 
 另一个来源是欧洲央行的[参考汇率](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)（英文页面），工作日欧洲中部时间 16:00 左右更新，说的是 1 欧元值多少，人民币也在列。欧元汇率直接抄，美元汇率用人民币的数字除以美元的数字：1 欧元等于 8 元人民币或 1.16 美元，就填 `=8/1.16`。
 

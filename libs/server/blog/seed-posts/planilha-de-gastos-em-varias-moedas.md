@@ -171,19 +171,19 @@ chegou. Nenhuma delas é gasto, nem renda.
 
 ![Um peixinho dourado pula de um aquário para outro. Ao lado de cada aquário há um gato de guardanapo no pescoço, certo de que o jantar é dele.](/shots/blog-sheet-leaping-goldfish.svg)
 
-No exemplo, US$ 1.680 saem da conta em dólar e 1.500 € chegam à conta em euro. Esses 1.500 € depois pagam o mercado e o
+No exemplo, US$ 1.680 saem da conta em dólar e € 1.500 chegam à conta em euro. Esses € 1.500 depois pagam o mercado e o
 aluguel seguinte.
 
 Se a transferência entrar como gasto, você paga o mesmo mercado duas vezes: quando os dólares saem e quando os
 euros saem. Com as duas transferências do exemplo, dezembro mostraria US$ 3.698,72 no lugar de US$ 1.818,72.
 
 A aba Month soma as transferências mesmo assim: −&#8288;US$ 23,00. É o que custou trocar o seu próprio dinheiro.
-Naquele dia, 1.500 € valiam US$ 1.665 e você pagou US$ 1.680, então US$ 15 ficaram na casa de câmbio. Os ienes
+Naquele dia, € 1.500 valiam US$ 1.665 e você pagou US$ 1.680, então US$ 15 ficaram na casa de câmbio. Os ienes
 levaram os outros US$ 8.
 
 ## Quando a planilha é melhor que um app?
 
-Quando uma pessoa só cuida das contas, com poucos pagamentos por dia, e gosta de ver o total fechar. A
+Quando uma só pessoa cuida das contas, faz poucos pagamentos por dia e gosta de ver o total fechar. A
 planilha é sua de um jeito que nenhum app vai ser. Quer uma coluna “me arrependi”? É só criar.
 
 ![Uma casinha de cachorro ganhou uma torre, uma varanda, uma escada caracol e uma antena parabólica. O cachorro está sentado do lado de fora, porque lá dentro já não cabe um cachorro.](/shots/blog-sheet-dog-house.svg)

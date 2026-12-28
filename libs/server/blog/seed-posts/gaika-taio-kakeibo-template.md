@@ -96,7 +96,7 @@ Googleスプレッドシートなら`GOOGLEFINANCE`、Excelなら`STOCKHISTORY`�
 
 ![ソムリエのエプロンをつけたアナグマが、瓶をろうそくの明かりにかざし、中の硬貨が何年ものか、目を細めて見極めようとしている。](/shots/blog-sheet-coin-cellar.svg)
 
-ファイル内の式は、2026年12月28日にLibreOffice 26.8とGnumeric 1.12の2つで動かし、合計が一致することを確かめました。使っているのは`SUMIFS`や`MATCH`のような、昔からある普通の関数です。ExcelにもGoogleスプレッドシートにもありますが、この2つではまだファイルを開いていません。下の2つの式は、それぞれGoogleスプレッドシートとExcelにしかない関数です。同じ日にGoogleとMicrosoftのページを読んで組み立てたもので、実行はしていません。
+ファイル内の式は、2026年12月28日にLibreOffice 26.8とGnumeric 1.12の2つで動かし、合計が一致することを確かめました。使っているのは`SUMIFS`や`MATCH`のような、昔からある普通の関数です。ExcelにもGoogleスプレッドシートにもありますが、この2つではまだファイルを開いていません。下の2つの式で使う関数は、それぞれGoogleスプレッドシートとExcelにしかありません。同じ日にGoogleとMicrosoftのページを読んで組み立てたもので、実行はしていません。
 
 ### Googleスプレッドシート：GOOGLEFINANCEで日付を指定
 
