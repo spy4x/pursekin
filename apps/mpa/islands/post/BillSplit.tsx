@@ -306,7 +306,7 @@ function WayTable(
   const percent = new Intl.NumberFormat(t.language, { style: `percent`, maximumFractionDigits: 1 })
   const cell = `py-2 ps-2 text-end font-normal first:ps-0 first:text-start`
   return (
-    <table class="w-full text-sm tabular-nums text-foreground group-data-stale:text-muted">
+    <table class="w-full text-xs tabular-nums text-foreground group-data-stale:text-muted @xs:text-sm">
       <caption class="pb-1 text-start text-base font-semibold">{title}</caption>
       <thead class="align-bottom text-muted">
         <tr>
@@ -433,8 +433,12 @@ export default function BillSplit(
       }
     >
       <div class="@container">
+        {/* A tab stop with a name: amounts of many digits scroll sideways on a small phone. */}
         <div
           class="group space-y-6 overflow-x-auto"
+          role="group"
+          tabIndex={0}
+          aria-label={t.t(`PostFigure.BillSplit.title`)}
           data-stale={problem !== null || undefined}
         >
           <WayTable
