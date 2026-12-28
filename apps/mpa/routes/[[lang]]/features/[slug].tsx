@@ -60,7 +60,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = featurePageIn(t, keys)
+    const page = featurePageIn(t, keys, ctx.state.billing)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -72,7 +72,12 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(t, ctx.state.webAppOrigin, page, language),
         }}
       >
-        <FeaturePageBody page={page} demo={demoHref(ctx.state)} live={ctx.state.livePosts} />
+        <FeaturePageBody
+          page={page}
+          demo={demoHref(ctx.state)}
+          live={ctx.state.livePosts}
+          billing={ctx.state.billing}
+        />
       </SiteFrame>,
     )
   },
@@ -111,8 +116,8 @@ function pageJsonLd(
 }
 
 /** The feature `slug` as `/features` draws it, in the page's language. */
-function useFeature(slug: string): Feature {
-  const feature = tiers(useSite()).flatMap((tier) => tier.features)
+function useFeature(slug: string, billing: boolean): Feature {
+  const feature = tiers(useSite(), billing).flatMap((tier) => tier.features)
     .find((f) => f.id === slug)
   if (!feature) throw new Error(`The feature page "${slug}" has no feature in tiers()`)
   return feature
@@ -147,10 +152,15 @@ function CodePath({ path }: { path: string }) {
  * demo's address, linked under the answer.
  */
 function FeaturePageBody(
-  { page, demo, live }: { page: FeaturePage; demo: string; live: State[`livePosts`] },
+  { page, demo, live, billing }: {
+    page: FeaturePage
+    demo: string
+    live: State[`livePosts`]
+    billing: boolean
+  },
 ): JSX.Element {
   const { t, href, rich } = useSite()
-  const feature = useFeature(page.feature ?? page.slug)
+  const feature = useFeature(page.feature ?? page.slug, billing)
   const format = useFormat().utc()
   const sections = featurePageSections(t, page, feature)
   const code = page.code ?? feature.code.href

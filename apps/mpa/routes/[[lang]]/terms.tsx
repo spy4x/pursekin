@@ -2,6 +2,7 @@
 // This page is English at every language's address: a translated contract could say something the
 // English does not, so it is not translated. The frame around it is.
 import { Fragment } from "preact"
+import { HttpError } from "@spy4x/preact-server"
 import { TldrBox } from "@spy4x/preact-ui/tldr-box"
 import { CLOSING_NOTICE_DAYS } from "../../household.ts"
 import { LegalPage, REPOSITORY_URL } from "../../site.tsx"
@@ -62,6 +63,14 @@ const SUMMARY = [
 const LINK = `text-primary underline`
 
 /** The terms of Pursekin's paid cloud: price, renewal, refunds and the rules. */
+/** The page is the contract of the paid cloud, so a copy that sells nothing has none of it. */
+export const handler = define.handlers({
+  GET({ state }) {
+    if (!state.billing) throw new HttpError(404)
+    return { data: undefined }
+  },
+})
+
 export default define.page(function Terms({ state }) {
   return (
     <LegalPage

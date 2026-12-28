@@ -9,7 +9,6 @@ import { PageHero } from "@spy4x/preact-ui/page-hero"
 import { PostList } from "@spy4x/preact-ui/post-list"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { BLOG_PATH, postAddress } from "../blog.ts"
 import { listCoverImage } from "../blog-covers.ts"
 import { ArrowLink } from "../components/arrow-link.tsx"
@@ -41,7 +40,7 @@ import { useSite } from "../use-site.tsx"
 import { define, type State } from "../utils.ts"
 
 /** The home page's title and description in the language of `t`: the price only with `billing`. */
-function homeHead(
+export function homeHead(
   t: Translator<string>,
   billing: boolean,
 ): { title: string; description: string } {
@@ -58,9 +57,6 @@ function homeHead(
  * price changes after it (`priceUpdated`). Change it with them.
  */
 export const HOME_UPDATED = `2026-12-28`
-
-/** The home page's head in English, for the page list and `llms.txt`. */
-export const HOME_HEAD = homeHead(siteEnglishText(), true)
 
 /** How many of the newest posts the page shows. */
 const POSTS_SHOWN = 3

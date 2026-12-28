@@ -44,6 +44,7 @@ Alternative.sources	caf85b0888d78f1f
 AlternativeActual.answer	f391e060f36b4f42
 AlternativeActual.better	c51d7dad976a170d
 AlternativeActual.costAnswer	7e9c423b81154c74
+AlternativeActual.costAnswerSelfHosted	b2ee8143ee742e3e
 AlternativeActual.costQuestion	efcc71bf843cda92
 AlternativeActual.currenciesAnswer	9ae6d7bd2fc501f7
 AlternativeActual.currenciesQuestion	70d6bf91d4680301
@@ -85,6 +86,7 @@ AlternativeCoinkeeper.better	99c273342d6d5de8
 AlternativeCoinkeeper.computerAnswer	84031605414b8957
 AlternativeCoinkeeper.computerQuestion	00c5c99c20458db2
 AlternativeCoinkeeper.costAnswer	0924dd2290a0870d
+AlternativeCoinkeeper.costAnswerSelfHosted	d6b8a3306f36d03d
 AlternativeCoinkeeper.dataAnswer	70b0aab89ed1647c
 AlternativeCoinkeeper.dataQuestion	3a5aa09cc37ea91b
 AlternativeCoinkeeper.description	ac54202a62fa3d61
@@ -109,6 +111,7 @@ AlternativeCopilot.androidQuestion	78d4336199fc19d8
 AlternativeCopilot.answer	6393a92fef2ba08c
 AlternativeCopilot.better	f13d5649525bdf76
 AlternativeCopilot.costAnswer	adaefc2c29b283c5
+AlternativeCopilot.costAnswerSelfHosted	c168f105bb46da32
 AlternativeCopilot.costQuestion	efcc71bf843cda92
 AlternativeCopilot.currenciesAnswer	7c18e79fa6908d4e
 AlternativeCopilot.currenciesQuestion	a5860bbd3fa56937
@@ -137,6 +140,7 @@ AlternativeCopilot.rowOpenSource	a1e836a08a66b45b
 AlternativeCopilot.rowOpenSourceNote	c6f349160da0e330
 AlternativeCopilot.rowPrice	93bedc78fda18bc0
 AlternativeCopilot.rowPriceNote	98c4c7ad990dce6e
+AlternativeCopilot.rowPriceNoteSelfHosted	81ad22f151eeff04
 AlternativeCopilot.rowTotal	727bdcb40f51c145
 AlternativeCopilot.rowTotalNote	e99763f9f5f15829
 AlternativeCopilot.sourceCurrencies	5ac041ff10d4820b
@@ -150,6 +154,7 @@ AlternativeCopilot.title	bd8a8c3812d07a89
 AlternativeFirefly.answer	d35d93d2eadc2109
 AlternativeFirefly.better	7259a083d1fca8c7
 AlternativeFirefly.costAnswer	908ab71467d34e64
+AlternativeFirefly.costAnswerSelfHosted	1d9e7a6a6df85502
 AlternativeFirefly.costQuestion	efcc71bf843cda92
 AlternativeFirefly.dataAnswer	598ff0a92cbcfe4a
 AlternativeFirefly.dataQuestion	c4ab22ccbae7941c
@@ -183,6 +188,7 @@ AlternativeFireflyActualSure.answer	75cff2ac847e2c8c
 AlternativeFireflyActualSure.better	a54759bc06d5bcbb
 AlternativeFireflyActualSure.caption	c6a1a08da34d4c72
 AlternativeFireflyActualSure.costAnswer	4129b115c7a0c2ac
+AlternativeFireflyActualSure.costAnswerSelfHosted	b83bb22082da1dc8
 AlternativeFireflyActualSure.costQuestion	efcc71bf843cda92
 AlternativeFireflyActualSure.currenciesAnswer	105e07c0d53c159f
 AlternativeFireflyActualSure.currenciesQuestion	76848fdc93bc1937
@@ -220,6 +226,7 @@ AlternativeFireflyActualSure.title	6d6a1a19e2086383
 AlternativeMaybe.answer	e2e812a89d28289c
 AlternativeMaybe.better	dc3b01cc257c50d9
 AlternativeMaybe.costAnswer	3e884eb567e40520
+AlternativeMaybe.costAnswerSelfHosted	07538a2cc3d0088b
 AlternativeMaybe.costQuestion	efcc71bf843cda92
 AlternativeMaybe.dataAnswer	0de2a3851a986c7f
 AlternativeMaybe.dataQuestion	16e46dd30111ed59
@@ -251,6 +258,7 @@ AlternativeMaybe.title	ead4865569827f68
 AlternativeMonarch.answer	d1c1eec43446c3cf
 AlternativeMonarch.better	f0c361c3cfb78954
 AlternativeMonarch.costAnswer	22dda990edf1353f
+AlternativeMonarch.costAnswerSelfHosted	c8b1e9d42dad3afd
 AlternativeMonarch.costQuestion	efcc71bf843cda92
 AlternativeMonarch.currenciesAnswer	49c252ad9b84bc25
 AlternativeMonarch.currenciesQuestion	465d0b65087642d6
@@ -276,6 +284,7 @@ AlternativeMonarch.rowOpenSource	a1e836a08a66b45b
 AlternativeMonarch.rowOpenSourceNote	c69a8d6ad118071f
 AlternativeMonarch.rowPrice	93bedc78fda18bc0
 AlternativeMonarch.rowPriceNote	a3aad7800130978c
+AlternativeMonarch.rowPriceNoteSelfHosted	d7e3d66dd42c763d
 AlternativeMonarch.rowTotal	727bdcb40f51c145
 AlternativeMonarch.rowTotalNote	a8caba91ee32941c
 AlternativeMonarch.sourceCurrencies	78a216beb6f873fa
@@ -289,6 +298,7 @@ AlternativeMonarch.title	8beda4bd53a45373
 AlternativeYnab.answer	2d671d11e43957c9
 AlternativeYnab.better	8f75d936661676d3
 AlternativeYnab.costAnswer	142944d8ed5c2d9d
+AlternativeYnab.costAnswerSelfHosted	9b2516c22e948049
 AlternativeYnab.costQuestion	efcc71bf843cda92
 AlternativeYnab.currenciesAnswer	326b99be551cd270
 AlternativeYnab.currenciesQuestion	4c31d9b4024cc34f
@@ -307,6 +317,7 @@ AlternativeYnab.rowCurrencies	0ef7001da6ace5c4
 AlternativeYnab.rowCurrenciesNote	bee08cf4b16d3a0a
 AlternativeYnab.rowPrice	93bedc78fda18bc0
 AlternativeYnab.rowPriceNote	36cbd9d9c11cb9f8
+AlternativeYnab.rowPriceNoteSelfHosted	67d9b1299e11b1fe
 AlternativeYnab.rowSharing	edfc720ce8c94977
 AlternativeYnab.rowTotal	727bdcb40f51c145
 AlternativeYnab.rowTotalNote	c6e9e8d3bb9b28fa
@@ -322,6 +333,7 @@ AlternativeZenmoney.better	d4127af8c9c5debb
 AlternativeZenmoney.computerAnswer	195b4c12c305f265
 AlternativeZenmoney.computerQuestion	e01a24e55ac2657d
 AlternativeZenmoney.costAnswer	f38dfe3f9aaa69ff
+AlternativeZenmoney.costAnswerSelfHosted	6735c9c1093de262
 AlternativeZenmoney.dataAnswer	8786159507c142d4
 AlternativeZenmoney.dataQuestion	644a617969f9abaf
 AlternativeZenmoney.description	e88768be52e86019
@@ -434,6 +446,7 @@ AudienceIndividuals.a4	c6405bab1cbfbd70
 AudienceIndividuals.alt	0126e89ce0ea86ce
 AudienceIndividuals.answer	75cc4f97c3b9a5dc
 AudienceIndividuals.blockBody	04236cf92ac81c37
+AudienceIndividuals.blockBodySelfHosted	3a5e06836fa15793
 AudienceIndividuals.blockTitle	965db9c3a4cc3339
 AudienceIndividuals.caption	0f050b914b6bf896
 AudienceIndividuals.description	48a21b2c1ba7868c

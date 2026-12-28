@@ -926,6 +926,8 @@ export default {
   "AlternativeYnab.rowPrice": "Стоит меньше $50 в год",
   "AlternativeYnab.rowPriceNote":
     "Pursekin: бесплатно на своём сервере; облако стоит $40 в год, налоги включены. YNAB: $109 в год, плюс налог там, где он применяется.",
+  "AlternativeYnab.rowPriceNoteSelfHosted":
+    "Pursekin: бесплатно на своём сервере. YNAB: $109 в год, плюс налог там, где он применяется.",
   "AlternativeYnab.sourceFaq": "FAQ YNAB о ценах",
   "AlternativeYnab.sourceCurrencies": "Справка YNAB: несколько валют",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -951,6 +953,8 @@ export default {
   "AlternativeYnab.costQuestion": "Сколько они стоят?",
   "AlternativeYnab.costAnswer":
     "YNAB стоит $109 в год, плюс налог там, где он применяется. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeYnab.costAnswerSelfHosted":
+    "YNAB стоит $109 в год, плюс налог там, где он применяется. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeActual.title": "Аналог Actual Budget: учёт в нескольких валютах",
   "AlternativeActual.description":
     "Actual Budget пока не поддерживает несколько валют. В Pursekin счета могут быть в любой валюте, а в итог входят валюты, для которых есть курс.",
@@ -1002,6 +1006,8 @@ export default {
   "AlternativeActual.costQuestion": "Сколько они стоят?",
   "AlternativeActual.costAnswer":
     "Оба бесплатны на своём сервере. Actual Budget распространяется под лицензией MIT, а Pursekin — под AGPL-3.0. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeActual.costAnswerSelfHosted":
+    "Оба бесплатны на своём сервере. Actual Budget распространяется под лицензией MIT, а Pursekin — под AGPL-3.0.",
   "AlternativeFirefly.title": "Аналог Firefly III для семейного бюджета",
   "AlternativeFirefly.description":
     "В Firefly III на один учёт — один логин. В Pursekin пара ведёт общий семейный бюджет: у каждого свой логин, валюты любые.",
@@ -1047,6 +1053,8 @@ export default {
   "AlternativeFirefly.costQuestion": "Сколько они стоят?",
   "AlternativeFirefly.costAnswer":
     "Оба бесплатны на своём сервере под AGPL-3.0. Как сказано в FAQ Firefly III, его автор не предлагает облачную версию. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeFirefly.costAnswerSelfHosted":
+    "Оба бесплатны на своём сервере под AGPL-3.0. Как сказано в FAQ Firefly III, его автор не предлагает облачную версию.",
   "AlternativeMonarch.title": "Аналог Monarch Money для Европы",
   "AlternativeMonarch.description":
     "Monarch Money работает только в США и Канаде, в долларах. В Pursekin счета могут быть в любой валюте, а в итог входят валюты, для которых есть курс.",
@@ -1074,6 +1082,8 @@ export default {
   "AlternativeMonarch.rowPrice": "Стоит меньше $50 в год",
   "AlternativeMonarch.rowPriceNote":
     "Pursekin: бесплатно на своём сервере; облако стоит $40 в год, налоги включены. Monarch: от $99,99 в год.",
+  "AlternativeMonarch.rowPriceNoteSelfHosted":
+    "Pursekin: бесплатно на своём сервере. Monarch: от $99,99 в год.",
   "AlternativeMonarch.sourceCurrencies": "Справка Monarch: валюты",
   "AlternativeMonarch.sourceFaq": "FAQ Monarch",
   "AlternativeMonarch.sourceHouseholds": "Справка Monarch: семья",
@@ -1101,6 +1111,8 @@ export default {
   "AlternativeMonarch.costQuestion": "Сколько они стоят?",
   "AlternativeMonarch.costAnswer":
     "Тариф Core в Monarch стоит $99,99 в год или $14,99 в месяц, а Plus — $199,99 в год. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeMonarch.costAnswerSelfHosted":
+    "Тариф Core в Monarch стоит $99,99 в год или $14,99 в месяц, а Plus — $199,99 в год. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeCopilot.title": "Аналог Copilot Money для Android и Европы",
   "AlternativeCopilot.description":
     "Copilot Money — только для техники Apple и банков США, в долларах. Pursekin работает на Android, в Европе и Великобритании, со счетами в любой валюте.",
@@ -1130,6 +1142,8 @@ export default {
   "AlternativeCopilot.rowPrice": "Стоит меньше $50 в год",
   "AlternativeCopilot.rowPriceNote":
     "Pursekin: бесплатно на своём сервере; облако стоит $40 в год, налоги включены. Copilot: $18 в месяц или $109 в год по временной акции вместо $119.",
+  "AlternativeCopilot.rowPriceNoteSelfHosted":
+    "Pursekin: бесплатно на своём сервере. Copilot: $18 в месяц или $109 в год по временной акции вместо $119.",
   "AlternativeCopilot.sourceWeb": "Справка Copilot: веб-версия",
   "AlternativeCopilot.sourceCurrencies": "Справка Copilot: иностранные валюты",
   "AlternativeCopilot.sourceHouseholds": "Справка Copilot: семья",
@@ -1160,6 +1174,8 @@ export default {
   "AlternativeCopilot.costQuestion": "Сколько они стоят?",
   "AlternativeCopilot.costAnswer":
     "Copilot Money стоит $18 в месяц или $109 в год по временной акции вместо $119. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeCopilot.costAnswerSelfHosted":
+    "Copilot Money стоит $18 в месяц или $109 в год по временной акции вместо $119. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeMaybe.title": "Аналоги Maybe Finance: Sure и Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance в архиве. Его продолжает Sure, форк от сообщества, а Pursekin — ещё один вариант для своего сервера. Факты со ссылками и датой проверки.",
@@ -1208,6 +1224,8 @@ export default {
   "AlternativeMaybe.costQuestion": "Сколько они стоят?",
   "AlternativeMaybe.costAnswer":
     "Оба можно бесплатно развернуть на своём сервере под AGPL-3.0. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeMaybe.costAnswerSelfHosted":
+    "Оба можно бесплатно развернуть на своём сервере под AGPL-3.0.",
   "AlternativeZenmoney.title": "Аналог Zenmoney (Дзен-мани) с открытым кодом",
   "AlternativeZenmoney.description":
     "Сравнение Дзен-мани и Pursekin: синхронизация с банками, приложения, работа на компьютере, несколько валют и цена. Факты со ссылками и датой проверки.",
@@ -1252,6 +1270,8 @@ export default {
     "У обоих есть приложения для iPhone и Android и бесплатный тариф. В бесплатной версии Дзен-мани синхронизируются банки русскоязычного сегмента, кроме бизнес-банков, а платная подписка добавляет европейские банки. CoinKeeper загружает операции из перечисленных российских банков в платном тарифе Platinum, а в Platinum PLUS ещё разбирает выписку в PDF или скриншот из банка, и вести общий бюджет там могут до пяти человек. Если вам нужна бесплатная синхронизация с банками или вы живёте не в России, лучше подойдёт Дзен-мани. Если нужен учёт с открытым кодом для всех валют семьи на своём сервере, выбирайте Pursekin.",
   "AlternativeZenmoney.costAnswer":
     "В Дзен-мани есть бесплатный тариф, и в нём уже синхронизируются банки русскоязычного сегмента. Платная подписка добавляет европейские банки и стоит немного по-разному в разных странах. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeZenmoney.costAnswerSelfHosted":
+    "В Дзен-мани есть бесплатный тариф, и в нём уже синхронизируются банки русскоязычного сегмента. Платная подписка добавляет европейские банки и стоит немного по-разному в разных странах. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeCoinkeeper.title": "Аналог CoinKeeper на ПК и в браузере",
   "AlternativeCoinkeeper.description":
     "Сравнение CoinKeeper и Pursekin: загрузка из Сбера и Т-Банка, приложения, учёт на компьютере, несколько валют, семья и цена. Факты со ссылками.",
@@ -1295,6 +1315,8 @@ export default {
     "Пока нет. Сейчас Pursekin не умеет импортировать выгрузку из CoinKeeper.",
   "AlternativeCoinkeeper.costAnswer":
     "CoinKeeper бесплатен до 10 категорий. Platinum стоит 1 490 ₽ в год, Platinum PLUS — 3 990 ₽ в год; за каждый можно также платить помесячно или один раз навсегда. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeCoinkeeper.costAnswerSelfHosted":
+    "CoinKeeper бесплатен до 10 категорий. Platinum стоит 1 490 ₽ в год, Platinum PLUS — 3 990 ₽ в год; за каждый можно также платить помесячно или один раз навсегда. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III, Actual Budget или Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget и Sure рядом с Pursekin: валюты, логины для семьи, синхронизация с банком и импорт. Факты со ссылками и датой проверки.",
@@ -1351,6 +1373,8 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "Сколько стоит каждое из них?",
   "AlternativeFireflyActualSure.costAnswer":
     "Все четыре можно бесплатно развернуть на своём сервере. Firefly III, Sure и Pursekin распространяются под AGPL-3.0, а Actual Budget — под MIT. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeFireflyActualSure.costAnswerSelfHosted":
+    "Все четыре можно бесплатно развернуть на своём сервере. Firefly III, Sure и Pursekin распространяются под AGPL-3.0, а Actual Budget — под MIT.",
   "HomeFaq.bankQuestion": "Pursekin подключается к моему банку?",
   "FeatureAccounts.code": "Код счетов",
   "FeatureAccounts.fact1":
@@ -1497,6 +1521,8 @@ export default {
   "AudienceIndividuals.blockTitle": "Бесплатно на вашем сервере",
   "AudienceIndividuals.blockBody":
     "Pursekin можно поставить на свой сервер через Docker Compose, бесплатно и со всеми функциями, или платить за облако Pursekin. Сначала можно попробовать демо.",
+  "AudienceIndividuals.blockBodySelfHosted":
+    "Pursekin можно поставить на свой сервер через Docker Compose, бесплатно и со всеми функциями. Сначала можно попробовать демо.",
   "AudienceIndividuals.limit1":
     "Подключаться к банку: операции вы добавляете сами или загружаете файл банка.",
   "AudienceIndividuals.limit2": "Давать финансовые и налоговые советы.",
