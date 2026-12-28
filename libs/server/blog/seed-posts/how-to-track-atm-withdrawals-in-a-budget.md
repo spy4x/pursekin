@@ -25,7 +25,7 @@ with the cash as spending. The withdrawal itself costs nothing: you had $100 in 
 have $100 in your pocket. If the machine charges a fee, the fee is spending too.
 
 If that sounds like too much typing for a sandwich, there is a lazier way that also adds up. It is
-[further down](#what-if-you-dont-want-to-write-down-every-coffee), and I won't tell anyone.
+[further down](#what-if-you-don-t-want-to-write-down-every-coffee), and I won't tell anyone.
 
 ## What does it look like, row by row?
 
