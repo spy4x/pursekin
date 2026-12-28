@@ -37,6 +37,7 @@ import {
 import { useSite } from "../../../use-site.tsx"
 import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
+import { inlineText } from "../../../components/inline-text.tsx"
 
 /**
  * One audience page, built from {@link AUDIENCE_PAGES}, in the address's language; an unknown slug,
@@ -202,7 +203,7 @@ function AudienceBody(
               items={page.questions.map(({ id, question, answer }) => ({
                 id,
                 question,
-                answer: <p>{answer}</p>,
+                answer: <p>{inlineText(answer)}</p>,
               }))}
             />
           </Section>

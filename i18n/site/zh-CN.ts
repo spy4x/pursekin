@@ -7,7 +7,7 @@ export default {
   "HeaderAction.signUp": "注册账号",
   "SiteFrame.skip": "跳到正文",
   "SiteFooter.pitch": "支持多币种的开源记账应用，适合情侣、家庭和个人使用。",
-  "SiteFooter.builtBy": "由 <author>{name}</author> 公开构建。AGPL‑3.0 许可证。",
+  "SiteFooter.builtBy": "由 <author>{name}</author> 公开构建。AGPL-3.0 许可证。",
   "SiteFooter.contact": "联系",
   "SiteFooter.product": "产品",
   "SiteFooter.openSource": "开源",
@@ -186,7 +186,7 @@ export default {
     "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
   "HomeFaq.stopQuestion": "停止付费后，我的数据会怎样？",
   "HomeFaq.stopAnswer":
-    "数据会保留。家庭里每个人的权限不变，所有者随时可以导出，但要添加新内容，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器。",
+    "数据会保留。家庭里每个人的权限不变，所有者随时可以导出，但要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，提升成员角色，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器。",
   "HomeHero.github": "在 GitHub 上关注开发进展",
   "HomeHero.status":
     "已上线，可以直接使用，云端或自己的服务器均可。更新于 {date}。<status>当前进展</status>",
@@ -214,13 +214,13 @@ export default {
   "Pricing.title": "Pursekin 价格：云端每月 {monthly}，自托管免费",
   "Pricing.titleOnce": "Pursekin 价格：每月 {monthly}，或一次性买断",
   "Pricing.description":
-    "Pursekin 云端每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人使用，{days} 天内不满意可全额退款。自托管免费，采用 AGPL‑3.0 许可。",
+    "Pursekin 云端每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人使用，{days} 天内不满意可全额退款。自托管免费，采用 AGPL-3.0 许可。",
   "Pricing.descriptionOnce":
     "Pursekin 云端每月 {monthly} 或每年 {yearly}，最多 {members} 人使用；也可以一次付清，买下终身套餐。{days} 天内可全额退款。自托管免费。",
   "PricingHero.title": "每月 {monthly}，全家一起用",
   "PricingHero.titleOnce": "家庭定价",
   "PricingHero.lead":
-    "或每年 {yearly}，最多 {members} 人，邀请另一半也不多花一分钱。自托管免费，采用 AGPL‑3.0 许可。",
+    "或每年 {yearly}，最多 {members} 人，邀请另一半也不多花一分钱。自托管免费，采用 AGPL-3.0 许可。",
   "PricingHero.leadOnce":
     "每月 {monthly}、每年 {yearly} 或一次性付 {once}，最多 {members} 人使用。注册后在“账单”中选择付款方式。",
   "PricingHousehold.subscription": "订阅",
@@ -246,7 +246,7 @@ export default {
     "先创建账户，再到家庭的“账单”页选择按月、按年或一次性付款，通过 Stripe 旗下的 Link 支付。{days} 天内不满意可全额退款。",
   "PricingHousehold.currency": "价格以美元计，含税。结账时可能会提供以你的本地货币付款的选项。",
   "PricingSelfHost.name": "自托管",
-  "PricingSelfHost.description": "AGPL‑3.0，运行在你自己的服务器上",
+  "PricingSelfHost.description": "AGPL-3.0，运行在你自己的服务器上",
   "PricingSelfHost.price": "免费",
   "PricingSelfHost.sameCode": "与云端完全相同的代码",
   "PricingSelfHost.noLimit": "成员人数不限",
@@ -261,7 +261,7 @@ export default {
     "订阅首次付款后，或一次性付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "PricingPromise.keepTitle": "停止付费，数据照样保留",
   "PricingPromise.keepText":
-    "每个人的权限不变，所有者随时可以导出全部数据。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员或设置预算限额。",
+    "每个人的权限不变，所有者随时可以导出全部数据。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员、设置预算限额或提升成员角色。",
   "PricingPromise.moveTitle": "迁移到你自己的服务器",
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
@@ -272,9 +272,9 @@ export default {
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",
   "PricingFaq.stopQuestion": "停止付费后会怎样？",
   "PricingFaq.stopAnswer":
-    "数据都还在。家庭里每个人的权限不变：都可以打开，并按各自的角色编辑或删除。所有者随时可以导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。",
+    "数据都还在。家庭里每个人的权限不变：都可以打开，并按各自的角色编辑或删除。所有者随时可以导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，提升成员角色，需要重新开通套餐。",
   "PricingFaq.stopAnswerOnce":
-    "如果你是订阅用户，停止付费后数据都还在。家庭里每个人的权限不变：都可以打开，并按各自的角色编辑或删除。所有者随时可以导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。如果你是一次性付款，就不用再付任何费用。",
+    "如果你是订阅用户，停止付费后数据都还在。家庭里每个人的权限不变：都可以打开，并按各自的角色编辑或删除。所有者随时可以导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，提升成员角色，需要重新开通套餐。如果你是一次性付款，就不用再付任何费用。",
   "PricingFaq.moveQuestion": "可以从云端迁移到自己的服务器吗？",
   "PricingFaq.moveAnswer":
     "可以。家庭的所有者把数据导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
@@ -373,7 +373,7 @@ export default {
   "FeatureDeploy.nav": "自托管",
   "FeatureDeploy.title": "运行在你自己的服务器上",
   "FeatureDeploy.lead":
-    "Pursekin 可以通过 Docker Compose 运行在你租用或自有的任何 Linux 服务器上。自托管依据 AGPL‑3.0 许可证免费，家庭数据留在你的服务器上。",
+    "Pursekin 可以通过 Docker Compose 运行在你租用或自有的任何 Linux 服务器上。自托管依据 AGPL-3.0 许可证免费，家庭数据留在你的服务器上。",
   "FeatureDeploy.fact1": "Traefik 作为入口，自动签发证书",
   "FeatureDeploy.fact2": "Postgres 和 Valkey 与应用一起运行",
   "FeatureDeploy.fact3": "用 VictoriaMetrics、VictoriaLogs 和 Grafana 提供指标、日志和告警",
@@ -649,7 +649,7 @@ export default {
     "用 Docker Compose 在你租用或自有的服务器上为家庭运行 Pursekin。记录留在你的服务器上，你只需为服务器付费。",
   "FeaturePageSelfHosting.h1": "在自己的服务器上运行记账应用",
   "FeaturePageSelfHosting.answer":
-    "是的。Pursekin 通过 Docker Compose 运行在你租用或自有的 Ubuntu 服务器上。依据 AGPL‑3.0 许可证，你只需为服务器付费，家庭的记录都保存在上面。",
+    "是的。Pursekin 通过 Docker Compose 运行在你租用或自有的 Ubuntu 服务器上。依据 AGPL-3.0 许可证，你只需为服务器付费，家庭的记录都保存在上面。",
   "FeaturePageSelfHosting.summary": "家庭的记录，保存在你自己的服务器上。",
   "FeaturePageSelfHosting.how1":
     "你需要一台服务器、一个域名，以及一个用于发送注册验证码的邮箱账号。在你自己的电脑上，一条命令就能把 Pursekin 复制到服务器、在那里构建并启动。HTTPS 证书会自动签发和续期。",
@@ -1550,7 +1550,7 @@ export default {
   "AudienceFamilies.name": "家庭",
   "AudienceFamilies.title": "家庭多币种记账软件，可自托管",
   "AudienceFamilies.description":
-    "想把家庭账本放在自己掌控的服务器上？Pursekin 通过 Docker Compose 运行，采用 AGPL‑3.0 许可，功能齐全，成员人数不限。",
+    "想把家庭账本放在自己掌控的服务器上？Pursekin 通过 Docker Compose 运行，采用 AGPL-3.0 许可，功能齐全，成员人数不限。",
   "AudienceFamilies.h1": "全家共用的多币种记账软件，可自托管在你自己的服务器上",
   "AudienceFamilies.answer":
     "你的家人想共用一本账，并放在你们自己掌控的服务器上。Pursekin 通过 Docker Compose 运行，功能齐全，成员人数不限，每个人都用自己的账号和角色登录。",
@@ -1658,7 +1658,7 @@ export default {
   "AboutCloses.intro": "不必等到那一天，你现在就有退路：",
   "AboutCloses.export": "家庭的所有者可以随时把家庭数据导出为文件。",
   "AboutCloses.import": "你可以把这个文件导入自己服务器上的 Pursekin。",
-  "AboutCloses.code": "代码以 AGPL‑3.0 许可证公开，没有我你也可以继续使用 Pursekin。",
+  "AboutCloses.code": "代码以 AGPL-3.0 许可证公开，没有我你也可以继续使用 Pursekin。",
   "AboutCloses.notice": "如果我决定关闭云端，会至少提前 {days} 天发邮件告诉你。",
   "AboutNext.title": "还在考虑？",
   "AboutNext.text": "看看你的数据如何受到保护，或者向我提问。",

@@ -7,7 +7,6 @@ import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
 import { BrandMark } from "@spy4x/preact-ui/brand-mark"
 import { Button } from "@spy4x/preact-ui/button"
 import { FormatContext } from "@spy4x/preact-ui/format"
-import { Rich } from "@spy4x/preact-ui/i18n"
 import { LanguagePicker } from "@spy4x/preact-ui/language-picker"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
@@ -119,15 +118,6 @@ export const SITE_AUTHOR = { name: PERSON_JSON_LD.name, href: AUTHOR_URL } as co
 
 /** What the product is, in the home page's first sentence, for the product's structured data. */
 const SOFTWARE_DESCRIPTION = siteEnglishText().t(`HomeHero.definition`)
-
-/**
- * `text` for search engines and AI assistants: the catalogs write the licence as `AGPL‑3.0`, with a
- * non-breaking hyphen (U+2011) so a line never breaks inside it, and machines get the plain
- * `AGPL-3.0` that people type.
- */
-export function machineText(text: string): string {
-  return text.replaceAll(`\u2011`, `-`)
-}
 
 /** The id of the product's one entity, which every page's structured data points at. */
 export function softwareId(origin: string): string {
@@ -381,7 +371,7 @@ export function demoHref(
 export function SiteFrame(
   { state, path, head, footerNewsletter = true, children }: SiteFrameProps,
 ): JSX.Element {
-  const { t, language, href } = useSite()
+  const { t, language, href, rich } = useSite()
   const og = head.og ?? `home`
   const blog = state.blog === true
   const origin = state.webAppOrigin
@@ -401,8 +391,8 @@ export function SiteFrame(
     <>
       <Head>
         <SEOHead
-          title={machineText(pageTitle(head.title))}
-          description={machineText(head.description)}
+          title={pageTitle(head.title)}
+          description={head.description}
           canonical={`${origin}${localePath(head.oneLanguage ? DEFAULT_LANGUAGE : language, path)}`}
           ogType={head.ogType}
           ogImage={head.image?.url ?? `${origin}${asset(`/og/${og}.png`)}`}
@@ -412,7 +402,7 @@ export function SiteFrame(
           siteName={SITE_NAME}
           locale={ogLocale(language)}
           noindex={head.noindex}
-          jsonLd={head.jsonLd && JSON.parse(machineText(JSON.stringify(head.jsonLd)))}
+          jsonLd={head.jsonLd}
           alternates={languageAlternates(origin, path, head)
             .map(({ hreflang, href }) => ({ lang: hreflang, url: href }))}
         />
@@ -485,14 +475,11 @@ export function SiteFrame(
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <p>
               {/* Seed's own site: see docs/start-a-product.md */}
-              <Rich
-                parts={t.parts(`SiteFooter.builtBy`, { name: SITE_AUTHOR.name })}
-                tags={{
-                  author: (text) => (
-                    <a href={AUTHOR_URL} class="underline hover:text-foreground">{text}</a>
-                  ),
-                }}
-              />
+              {rich(`SiteFooter.builtBy`, {
+                author: (text) => (
+                  <a href={AUTHOR_URL} class="underline hover:text-foreground">{text}</a>
+                ),
+              }, { name: SITE_AUTHOR.name })}
             </p>
             <div data-e2e="site-languages">
               <LanguagePicker

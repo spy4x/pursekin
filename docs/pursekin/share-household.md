@@ -26,8 +26,9 @@ same accounts, transactions and budgets, live.
 Your partner opens the link. If they already have an account, they sign in and press **Accept
 invitation**. If they are new, they sign up<!-- cloud -->, and on the cloud that already puts them
 in the household<!-- /cloud -->. On your own server, signing up puts them in the household when only
-invited people may sign up (`SIGN_UP=invite`). When anyone may sign up, they press **Accept
-invitation** after signing up. They have an account of their own, so nobody shares a password.
+invited people may sign up (`SIGN_UP=invite`). If anyone may sign up on your server, they press
+**Accept invitation** after signing up. They have an account of their own, so nobody shares a
+password.
 
 ## What each role can do
 

@@ -72,6 +72,18 @@ Deno.test(`i18n ru: no screen puts a full stop right after a date`, async () => 
   expect(doubled).toEqual([])
 })
 
+// The website's font files have no glyph for U+2011, so one would be drawn in another font.
+Deno.test(`i18n site: no text has a non-breaking hyphen`, async () => {
+  const found: string[] = []
+  for (const [language, catalog] of Object.entries(await allCatalogs(`site`))) {
+    for (const [key, message] of Object.entries(catalog)) {
+      const text = typeof message === `string` ? message : Object.values(message).join(`\n`)
+      if (text.includes(`\u2011`)) found.push(`${language}: ${key}`)
+    }
+  }
+  expect(found).toEqual([])
+})
+
 // German keyboards print Ctrl as "Strg" (TRANSLATING.md), so a German shortcut hint says that.
 Deno.test(`i18n de: every Ctrl key is written Strg`, async () => {
   const english: string[] = []

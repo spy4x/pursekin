@@ -41,6 +41,7 @@ import { FEATURES_UPDATED } from "../features.tsx"
 import { useSite } from "../../../use-site.tsx"
 import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
+import { inlineText } from "../../../components/inline-text.tsx"
 
 /**
  * One comparison, built from {@link alternative}, in the address's language; an unknown slug,
@@ -163,7 +164,7 @@ function AlternativeBody(
             }, { date: format.date(page.checked) })}
           </p>
           <p class="text-lg text-pretty text-foreground" data-e2e="alternative-answer">
-            {page.answer}
+            {inlineText(page.answer)}
           </p>
           <p class="flex items-start gap-2 text-sm text-muted">
             <StatusMark status="wip" label="" class="mt-1" />
@@ -232,7 +233,7 @@ function AlternativeBody(
               items={page.questions.map(({ id, question, answer }) => ({
                 id,
                 question,
-                answer: <p>{answer}</p>,
+                answer: <p>{inlineText(answer)}</p>,
               }))}
             />
           </Section>

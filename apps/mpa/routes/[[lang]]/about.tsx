@@ -26,6 +26,7 @@ import {
 } from "../../site.tsx"
 import { useSite } from "../../use-site.tsx"
 import { define, type State } from "../../utils.ts"
+import { inlineText } from "../../components/inline-text.tsx"
 
 /** The day this page's words last changed: the sitemap's `lastmod`. Change it with them. */
 export const ABOUT_UPDATED = `2026-12-28`
@@ -147,7 +148,7 @@ function IfItCloses(): JSX.Element {
           <ul class="list-disc space-y-2 ps-6">
             <li>{t.t(`AboutCloses.export`)}</li>
             <li>{t.t(`AboutCloses.import`)}</li>
-            <li>{t.t(`AboutCloses.code`)}</li>
+            <li>{inlineText(t.t(`AboutCloses.code`))}</li>
           </ul>
           <p>{t.t(`AboutCloses.notice`, { days: CLOSING_NOTICE_DAYS })}</p>
         </div>
