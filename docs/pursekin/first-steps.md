@@ -22,8 +22,13 @@ opens the groups, and your initials at the bottom open the profile. On a phone, 
 The app calls a household a **group**. Your first one is made when you sign up, and it is called
 "Personal".
 
+<!-- cloud -->
+
 1. On the cloud, choose a plan. The overview shows **Choose a plan** until the household has one.
    The price and the refund are on the [pricing page](https://pursekin.com/pricing).
+
+<!-- /cloud -->
+
 2. Choose your main currency. On the overview, the **Get started** card has **Choose currency**. It
    opens your group's **General** tab. Under **Money**, press **Change** next to **Main currency**,
    pick one and press **Use** with its name. Every total is shown in this currency. It is the euro
@@ -50,12 +55,17 @@ Do these when you need them, in any order:
 
 ## When something goes wrong
 
+<!-- cloud -->
+
 - **The app says the group has no paid plan.** On the cloud, a household without a plan can read,
   change and export what it has, but it can't add anything. Only the group's owner can choose the
   plan, on the group's **Billing** tab. A server you run yourself has no such limit.
+
+<!-- /cloud -->
+
 - **You pressed "Try it now" and have no login.** You are using a guest account. It keeps your
-  records in this browser, but it can't import files, invite people, pay for a plan or link
-  Telegram. Press **Keep your account** and add an email or another way to sign in.
+  records in this browser, but it can't import files, invite people<!-- cloud -->, pay for a plan<!-- /cloud --> or
+  link Telegram. Press **Keep your account** and add an email or another way to sign in.
 - **You are in the public demo.** It is wiped every night, so don't type anything real there.
 - **You chose the wrong main currency.** Change it at any time. No amount changes, only the totals
   are converted again.

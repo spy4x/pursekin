@@ -512,15 +512,16 @@ async function reviewStatement(
       AND date BETWEEN ${from}::date - ${TRANSFER_MATCH_DAYS}::int
         AND ${to}::date + ${TRANSFER_MATCH_DAYS}::int
   `
-  const sidesOfAmount = groupByAmount(sides)
+  const takeSide = transferMatcher(sides)
   values.forEach((value, index) => {
     if (skips[index] !== null) return
-    const side = takeNearest(sidesOfAmount.get(String(value.amount)), dayOf(value.date))
+    const side = takeSide(String(value.amount), dayOf(value.date))
     if (side) skips[index] = SKIP_TRANSFER
   })
   // A row left is proposed as a transfer when another live account of the household in the same
   // currency has a live entry of the opposite amount within three days: the other side, which that
-  // account's statement or a person saved as an entry. One query for the whole file.
+  // account's statement or a person saved as an entry. Give every amount a turn before repeats,
+  // keeping date and id order within each amount. Only proposals share this limit, never skips.
   const left = values.filter((_, index) => skips[index] === null)
   const opposite = [...new Set(left.map((value) => String(-value.amount)))]
   const candidates = left.length === 0
@@ -536,13 +537,14 @@ async function reviewStatement(
       AND transactions.account_amount = ANY(${opposite}::bigint[])
       AND transactions.date BETWEEN ${from}::date - ${TRANSFER_MATCH_DAYS}::int
         AND ${to}::date + ${TRANSFER_MATCH_DAYS}::int
-    ORDER BY transactions.date, transactions.id
+    ORDER BY row_number() OVER (
+      PARTITION BY transactions.account_amount ORDER BY transactions.date, transactions.id
+    ), transactions.account_amount
+    LIMIT ${BANK_STATEMENT_IMPORT_KIND.maxRows}
   `
-  const candidatesOfAmount = groupByAmount(candidates)
+  const takeCandidate = transferMatcher(candidates)
   const transfers = values.map((value, index) =>
-    skips[index] === null
-      ? takeNearest(candidatesOfAmount.get(String(-value.amount)), dayOf(value.date))?.id
-      : undefined
+    skips[index] === null ? takeCandidate(String(-value.amount), dayOf(value.date))?.id : undefined
   )
   const keys = values.map((value) => memoryKey(value.payee))
   const memory = await rememberedCategories(tx, groupId, keys)
@@ -565,31 +567,32 @@ function dayOf(date: string): number {
   return parseIsoDate(date) / 86_400_000
 }
 
-/** Each of `items`, by its amount, in their order. */
-function groupByAmount<T extends { amount: string }>(items: readonly T[]): Map<string, T[]> {
-  const byAmount = new Map<string, T[]>()
-  for (const item of items) byAmount.set(item.amount, [...byAmount.get(item.amount) ?? [], item])
-  return byAmount
-}
-
 /**
- * Takes out of `items` the one nearest to `day`, at most {@link TRANSFER_MATCH_DAYS} days away,
- * and answers it; the first of equally near ones. `undefined` when none is that near.
+ * Index input positions by amount and day. Each call consumes the nearest free item, breaking
+ * ties by input order. Only the head of each day's queue within the match window can win.
  */
-export function takeNearest<T extends { day: number }>(
-  items: T[] | undefined,
-  day: number,
-): T | undefined {
-  if (!items) return undefined
-  let nearest = -1
-  for (let at = 0; at < items.length; at++) {
-    const distance = Math.abs(items[at].day - day)
-    if (
-      distance <= TRANSFER_MATCH_DAYS &&
-      (nearest === -1 || distance < Math.abs(items[nearest].day - day))
-    ) nearest = at
+function transferMatcher<T extends { amount: string; day: number }>(items: readonly T[]) {
+  const amounts = new Map<string, Map<number, number[]>>()
+  // Build backwards so pop() takes the first item without moving the rest.
+  for (let index = items.length - 1; index >= 0; index--) {
+    const { amount, day } = items[index]
+    const days = amounts.get(amount) ?? new Map<number, number[]>()
+    amounts.set(amount, days)
+    const positions = days.get(day) ?? []
+    positions.push(index)
+    days.set(day, positions)
   }
-  return nearest === -1 ? undefined : items.splice(nearest, 1)[0]
+  return (amount: string, day: number): T | undefined => {
+    const days = amounts.get(amount)
+    if (!days) return undefined
+    for (let distance = 0; distance <= TRANSFER_MATCH_DAYS; distance++) {
+      const before = days.get(day - distance)
+      const after = days.get(day + distance)
+      const queue = (before?.at(-1) ?? Infinity) < (after?.at(-1) ?? Infinity) ? before : after
+      const index = queue?.pop()
+      if (index !== undefined) return items[index]
+    }
+  }
 }
 
 /** An entry of another account chosen as a row's other side, as the save reads it. */

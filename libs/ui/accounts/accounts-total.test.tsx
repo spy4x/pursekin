@@ -14,11 +14,16 @@ import { AccountKind, type HouseholdTotal } from "@domain/accounts"
 import { AccountsScreen, type AccountsScreenProps } from "./accounts-screen.tsx"
 
 const window = new Window({ url: "http://app.localhost/" })
-const own = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle }
+const own = {
+  document: globalThis.document,
+  HTMLElement: globalThis.HTMLElement,
+  getComputedStyle: globalThis.getComputedStyle,
+}
 
 beforeAll(() => {
   Object.assign(globalThis, {
     document: window.document,
+    HTMLElement: window.HTMLElement,
     getComputedStyle: window.getComputedStyle.bind(window),
   })
 })

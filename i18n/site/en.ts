@@ -203,7 +203,7 @@ export default {
     "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
   "HomeFaq.stopQuestion": "What happens to my data if I stop paying?",
   "HomeFaq.stopAnswer":
-    "It stays. You can still open, edit, delete and export it. To add anything new, you need the plan again. You can also move your household to your own server.",
+    "It stays. Everyone in the household keeps the access they had, and the owner can export it at any time. To add anything new, you need the plan again. You can also move your household to your own server.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
     "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",
@@ -285,7 +285,7 @@ export default {
     "Email {email} within {days} days of your first subscription payment, or of paying once, for a full refund.",
   "PricingPromise.keepTitle": "Stop paying, keep your data",
   "PricingPromise.keepText":
-    "Read, edit, delete and export what you have. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
+    "Everyone keeps the access they had, and the owner can export everything at any time. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
   "PricingPromise.moveTitle": "Move to your own server",
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
@@ -296,9 +296,9 @@ export default {
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",
   "PricingFaq.stopQuestion": "What happens if I stop paying?",
   "PricingFaq.stopAnswer":
-    "Your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
+    "Your data stays. Everyone in the household keeps the access they had: they can open it, and edit or delete what their role allows. The owner can export it at any time. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
   "PricingFaq.stopAnswerOnce":
-    "If you subscribe and stop paying, your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again. If you paid once, there is nothing more to pay.",
+    "If you subscribe and stop paying, your data stays. Everyone in the household keeps the access they had: they can open it, and edit or delete what their role allows. The owner can export it at any time. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again. If you paid once, there is nothing more to pay.",
   "PricingFaq.moveQuestion": "Can I move from the cloud to my own server?",
   "PricingFaq.moveAnswer":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",

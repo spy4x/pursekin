@@ -22,6 +22,7 @@ import { type AccountRow, AccountsScreen, type AccountsScreenProps } from "./acc
 const window = new Window({ url: "http://app.localhost/" })
 const own = {
   document: globalThis.document,
+  HTMLElement: globalThis.HTMLElement,
   FormData: globalThis.FormData,
   location: globalThis.location,
   getComputedStyle: globalThis.getComputedStyle,
@@ -32,6 +33,7 @@ beforeAll(() => {
   // only on the page's own origin, and a dropdown reads styles.
   Object.assign(globalThis, {
     document: window.document,
+    HTMLElement: window.HTMLElement,
     FormData: window.FormData,
     location: window.location,
     getComputedStyle: window.getComputedStyle.bind(window),
@@ -623,7 +625,7 @@ describe("AccountsScreen", () => {
     expect(name.textContent).toBe(long.name)
     const meta = find(`${row} [data-e2e=account-meta]`)
     // The name sits in a column with the value date, and the meta line follows that column.
-    expect(name.parentElement?.nextElementSibling === meta).toBe(true)
+    expect(meta.previousElementSibling?.contains(name)).toBe(true)
     expect(meta.textContent).toContain("EUR")
     expect(meta.textContent).toContain("Default")
     expect(meta.textContent).toContain("Archived")
@@ -666,13 +668,15 @@ describe("AccountsScreen", () => {
     expect(empty.className).not.toMatch(/\bbg-primary-fill\b/)
   })
 
-  it("gives a viewer no New button, no row menu and no links to the editor", async () => {
+  it("gives viewers only transaction links in row menus and no New or editor links", async () => {
     await mount(
       <AccountsScreen {...listDefaults} group={viewerOfHome} accounts={[wallet, checking]} />,
     )
 
     expect(count("[data-e2e=account-new]")).toBe(0)
-    expect(count("[data-e2e=account-menu]")).toBe(0)
+    expect(count("[data-e2e=account-menu]")).toBe(2)
+    expect(count("li a[href^='/transactions?account=']")).toBe(2)
+    expect(count("li a")).toBe(2)
     expect(count("a[data-e2e=account-name]")).toBe(0)
     expect(count("[data-e2e=accounts-read-only]")).toBe(1)
   })
@@ -766,6 +770,7 @@ describe("AccountsScreen", () => {
     )
 
     expect(count(`[data-e2e=account-trash] [data-e2e=account-${loan.id}]`)).toBe(1)
+    expect(count("[data-e2e=account-trash] [tabindex], [data-e2e=account-trash] a")).toBe(0)
     expect(count(`[data-e2e=account-${wallet.id}]`)).toBe(0)
     await act(() => {
       find("[data-e2e=account-restore]").dispatchEvent(

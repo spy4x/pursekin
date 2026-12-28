@@ -8,10 +8,10 @@ import {
   type Counterpart,
   counterpartFits,
   createStatementImportKind,
+  SKIP_TRANSFER,
   statementImportKind,
   type StatementOptions,
   type StatementValue,
-  takeNearest,
   transferSides,
 } from "./statement-import.ts"
 import {
@@ -351,6 +351,32 @@ const OTHER: Counterpart = {
   open: true,
 }
 
+const day = Date.parse(ROW.date) / 86_400_000
+
+/** Supply the review's stored entries, saved transfer sides and proposals in query order. */
+async function reviewTransfers(
+  rows: StatementValue[],
+  candidates: { id: string; day: number; amount: string }[],
+  sides: { day: number; amount: string }[] = [],
+) {
+  const results = [[], sides, candidates]
+  const tx = (() => Promise.resolve(results.shift())) as unknown as ImportReadContext[`tx`]
+  return await statementImportKind.review!(tx, rows, {
+    ...CONTEXT,
+    options: EUR,
+    role: GroupRole.EDITOR,
+  })
+}
+
+Deno.test("statement transfer: reviewing thousands of repeated amounts finishes within one second", async () => {
+  const sides = Array.from({ length: 40_000 }, () => ({ day, amount: String(ROW.amount) }))
+  const rows = Array.from({ length: 5_000 }, () => ROW)
+  const start = performance.now()
+  const reviews = await reviewTransfers(rows, [], sides)
+  expect(performance.now() - start).toBeLessThan(1000)
+  expect(reviews.filter((review) => review.skip === SKIP_TRANSFER)).toHaveLength(rows.length)
+})
+
 Deno.test("statement transfer: the kind offers a transfer choice per row", () => {
   expect(statementImportKind.fields.find((field) => field.key === `transfer`)).toEqual({
     key: `transfer`,
@@ -359,17 +385,49 @@ Deno.test("statement transfer: the kind offers a transfer choice per row", () =>
   })
 })
 
-Deno.test("statement transfer: the nearest item within three days is taken out, the first of equally near ones", () => {
-  const items = [{ day: 6, id: `a` }, { day: 14, id: `b` }, { day: 12, id: `c` }, {
-    day: 8,
-    id: `d`,
-  }]
-  expect(takeNearest(items, 10)?.id).toBe(`c`)
-  expect(takeNearest(items, 10)?.id).toBe(`d`)
-  expect(takeNearest(items, 10)?.id).toBe(undefined)
-  expect(items.map((item) => item.id)).toEqual([`a`, `b`])
-  expect(takeNearest(items, 3)?.id).toBe(`a`)
-  expect(takeNearest(undefined, 3)).toBe(undefined)
+const candidate = { id: SAVINGS, day, amount: String(-ROW.amount) }
+
+Deno.test("statement transfer: no candidates leaves the row unmatched", async () => {
+  const [row] = await reviewTransfers([ROW], [])
+  expect(row.suggestions.transfer).toBeUndefined()
+})
+
+Deno.test("statement transfer: four days away is too far in either direction", async () => {
+  const [row] = await reviewTransfers([ROW], [
+    { ...candidate, day: day - 4 },
+    { ...candidate, day: day + 4, id: OTHER.id },
+  ])
+  expect(row.suggestions.transfer).toBeUndefined()
+})
+
+Deno.test("statement transfer: three days away still matches", async () => {
+  const [row] = await reviewTransfers([ROW], [{ ...candidate, day: day - 3 }])
+  expect(row.suggestions.transfer).toBe(SAVINGS)
+})
+
+Deno.test("statement transfer: the nearest wins, then the first of equally near entries", async () => {
+  const rows = await reviewTransfers([ROW, ROW, ROW], [
+    { ...candidate, day: day + 2 },
+    { ...candidate, day: day - 2, id: OTHER.id },
+    { ...candidate, id: EUR.accountId },
+  ])
+  expect(rows.map((row) => row.suggestions.transfer)).toEqual([EUR.accountId, SAVINGS, OTHER.id])
+})
+
+Deno.test("statement transfer: entries of the same day are consumed once in order", async () => {
+  const rows = await reviewTransfers([ROW, ROW, ROW], [candidate, { ...candidate, id: OTHER.id }])
+  expect(rows.map((row) => row.suggestions.transfer)).toEqual([SAVINGS, OTHER.id, undefined])
+})
+
+Deno.test("statement transfer: a different amount leaves the candidate for the next row", async () => {
+  const rows = await reviewTransfers([{ ...ROW, amount: -1 }, ROW], [candidate])
+  expect(rows.map((row) => row.suggestions.transfer)).toEqual([undefined, SAVINGS])
+})
+
+Deno.test("statement transfer: a skipped row does not take the next row's proposal", async () => {
+  const rows = await reviewTransfers([ROW, ROW], [candidate], [{ day, amount: String(ROW.amount) }])
+  expect(rows.map((row) => row.skip)).toEqual([SKIP_TRANSFER, null])
+  expect(rows.map((row) => row.suggestions.transfer)).toEqual([undefined, SAVINGS])
 })
 
 Deno.test("statement transfer: an entry fits a row only in another open account of the currency, with the opposite amount, within three days", () => {

@@ -21,6 +21,7 @@ import { type AccountRow, AccountsScreen, type AccountsScreenProps } from "./acc
 const window = new Window({ url: "http://app.localhost/" })
 const own = {
   document: globalThis.document,
+  HTMLElement: globalThis.HTMLElement,
   FormData: globalThis.FormData,
   location: globalThis.location,
   getComputedStyle: globalThis.getComputedStyle,
@@ -31,6 +32,7 @@ beforeAll(() => {
   // only on the page's own origin, and a dropdown reads styles.
   Object.assign(globalThis, {
     document: window.document,
+    HTMLElement: window.HTMLElement,
     FormData: window.FormData,
     location: window.location,
     getComputedStyle: window.getComputedStyle.bind(window),
