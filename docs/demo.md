@@ -64,7 +64,8 @@ guest's banner there with a link, "Create your real account". Unset means no lin
 http(s) address stops the API at start.
 
 The demo's banner also gives a guest one thing to try, "Try it: Find the monthly rent" (from
-`apps/spa/src/guest-task.ts`), once the group's overview is loaded. Opening the repeating entries
+`apps/spa/src/guest-task.ts`), once the household's overview is loaded and its repeating entries
+hold a rent, as every sample household's do. Opening the repeating entries with the rent among them
 hides that line in that browser for good.
 
 ## What it does
