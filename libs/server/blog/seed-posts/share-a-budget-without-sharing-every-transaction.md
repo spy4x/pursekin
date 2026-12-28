@@ -33,11 +33,11 @@ let's take one apart.
 Sam goes out for groceries and pays $64 with their own card. $46 of it is food for the household. The
 other $18 is a pair of socks with dots on them, which nobody had planned, Sam included.
 
-| Line              |  Amount | Record | Sam sees it | Alex sees it |
-| ----------------- | ------: | ------ | ----------- | ------------ |
-| Food              |     $46 | Shared | Yes         | Yes          |
-| Socks             |     $18 | Sam's  | Yes         | No           |
-| **Receipt total** | **$64** |        | Yes         | No           |
+| Line              |  Amount | Record | Who sees it  |
+| ----------------- | ------: | ------ | ------------ |
+| Food              |     $46 | Shared | Sam and Alex |
+| Socks             |     $18 | Sam's  | Sam          |
+| **Whole receipt** | **$64** |        | Sam          |
 
 Alex sees that Sam spent $46 on food that day. The shared grocery budget goes down by $46, which is
 what the food cost. Put the whole $64 there, and dinner looks $18 more expensive than it was.
