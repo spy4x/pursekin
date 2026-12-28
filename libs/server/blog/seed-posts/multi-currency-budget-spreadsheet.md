@@ -59,12 +59,12 @@ The amount, its currency, and the rate on the day. Everything else can be worked
 
 ![A three-legged stool with only two legs holds up a tall stack of coins. A tortoise stands in for the third leg and has clearly been there a while.](/shots/blog-sheet-two-legged-stool.svg)
 
-| Date   | Amount | Currency | Rate   | In USD    |
-| ------ | ------ | -------- | ------ | --------- |
-| 1 Dec  | -1,100 | EUR      | 1.10   | -1,210.00 |
-| 5 Dec  | -86.40 | EUR      | 1.11   | -95.90    |
-| 14 Dec | -4,800 | JPY      | 0.0064 | -30.72    |
-| 26 Dec | -58.00 | EUR      | 1.14   | -66.12    |
+| Dec | Paid   | Code | Rate   | In USD    |
+| --- | ------ | ---- | ------ | --------- |
+| 1   | -1,100 | EUR  | 1.10   | -1,210.00 |
+| 5   | -86.40 | EUR  | 1.11   | -95.90    |
+| 14  | -4,800 | JPY  | 0.0064 | -30.72    |
+| 26  | -58.00 | EUR  | 1.14   | -66.12    |
 
 The rate column looks for the last rate on or before the payment's date. The 5th was a Saturday, so
 it got Friday's rate. Take away the checks for empty cells and the formula in row 9 of Transactions
