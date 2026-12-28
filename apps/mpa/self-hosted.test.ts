@@ -420,7 +420,10 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
 
   it(`still names what another tool costs, and says Pursekin is free to self-host`, async () => {
     const html = await (await website()(`/alternatives/ynab-multiple-currencies`)).text()
-    const text = html.replace(/<script[\s\S]*?<\/script>/g, ` `).replace(/<[^>]+>/g, ` `)
+    const text = html
+      .replace(/<script[\s\S]*?<\/script>/g, ` `)
+      .replace(/<\/?span\b[^>]*>/g, ``)
+      .replace(/<[^>]+>/g, ` `)
     const about = (words: string) => text.slice(text.lastIndexOf(words)).slice(0, 80)
     expect(about(`Pursekin: free`)).toContain(`Pursekin: free to self-host. YNAB: $109 a year`)
     expect(about(`Pursekin is free`)).toMatch(/^Pursekin is free to self-host under AGPL-3\.0\.\s/)
