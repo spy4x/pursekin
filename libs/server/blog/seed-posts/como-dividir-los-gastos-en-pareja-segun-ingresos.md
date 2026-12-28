@@ -34,13 +34,13 @@ La cuenta se hace en un minuto. Probad con vuestros números y comparad con ir a
 Álex cobra 2100 € netos al mes y Noa, 1400 €. Entre los dos suman 3500 €: el 60 % es de Álex y el
 40 %, de Noa. En la calculadora, «Tú» es Álex.
 
-| Gasto común              |         Mes | Álex, 60 % | Noa, 40 % |
-| ------------------------ | ----------: | ---------: | --------: |
-| Alquiler                 |       850 € |      510 € |     340 € |
-| Compra                   |       380 € |      228 € |     152 € |
-| Luz, agua, gas, internet |       150 € |       90 € |      60 € |
-| Transporte               |        80 € |       48 € |      32 € |
-| Limpieza y streaming     |        40 € |       24 € |      16 € |
+| Gasto común              |        Mes | Álex, 60 % | Noa, 40 % |
+| ------------------------ | ---------: | ---------: | --------: |
+| Alquiler                 |      850 € |      510 € |     340 € |
+| Compra                   |      380 € |      228 € |     152 € |
+| Luz, agua, gas, internet |      150 € |       90 € |      60 € |
+| Transporte               |       80 € |       48 € |      32 € |
+| Limpieza y streaming     |       40 € |       24 € |      16 € |
 | **Total**                | **1500 €** |  **900 €** | **600 €** |
 
 Copiad la tabla en una hoja de cálculo y cambiad la primera columna de números. Tampoco hace falta
@@ -55,9 +55,9 @@ Son las tres formas clásicas, y cada una es justa a su manera. Este es el mismo
 
 | Forma         | Paga Álex | Paga Noa | Le queda a Álex | Le queda a Noa |
 | ------------- | --------: | -------: | --------------: | -------------: |
-| A medias      |     750 € |    750 € |         1350 € |          650 € |
-| En proporción |     900 € |    600 € |         1200 € |          800 € |
-| Un solo bote  |   1100 € |    400 € |         1000 € |        1000 € |
+| A medias      |     750 € |    750 € |          1350 € |          650 € |
+| En proporción |     900 € |    600 € |          1200 € |          800 € |
+| Un solo bote  |    1100 € |    400 € |          1000 € |         1000 € |
 
 **A medias** es la forma de los pisos compartidos. Es rápida, no obliga a hablar de sueldos y, si cobráis
 parecido, cuesta mejorarla. Con sueldos muy distintos, los mismos 750 € son el 36 % de un sueldo y el 54 %
