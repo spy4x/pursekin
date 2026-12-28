@@ -42,7 +42,7 @@ const SUMMARY = [
     `#price`,
   ],
   [
-    `A subscription renews until you cancel, and Link, Stripe's company, e-mails you before each ` +
+    `A subscription renews until you cancel, and Link, Stripe's company, emails you before each ` +
     `yearly renewal. The lifetime plan never renews.`,
     `#renewal`,
   ],
@@ -118,14 +118,14 @@ export default define.page(function Terms({ state }) {
         itself is with NeatSoft, on this page.
       </p>
       <p>
-        If the price changes, I e-mail you at least 30 days before, and the new price applies from
+        If the price changes, I email you at least 30 days before, and the new price applies from
         your next renewal after that. You can cancel before it does.
       </p>
 
       <h2 id="renewal">Renewal and cancelling</h2>
       <p>
         $40 today, then $40 every year until you cancel. A yearly plan renews automatically on the
-        day you first paid, every year, and Link, Stripe's company, e-mails you before each renewal.
+        day you first paid, every year, and Link, Stripe's company, emails you before each renewal.
       </p>
       <p>
         $4 today, then $4 every month until you cancel. A monthly plan renews the same way each
@@ -158,7 +158,7 @@ export default define.page(function Terms({ state }) {
         changes.
       </p>
       <p>
-        If I decide to close the cloud, I e-mail you at least {CLOSING_NOTICE_DAYS}{" "}
+        If I decide to close the cloud, I email you at least {CLOSING_NOTICE_DAYS}{" "}
         days before. The lifetime plan ends with it. You can export your data and import it into the
         self-hosted version, which is free.
       </p>
@@ -271,7 +271,7 @@ export default define.page(function Terms({ state }) {
       </ul>
       <p>
         When these terms change, the new text appears here with its date, and a paying household
-        gets an e-mail before a change that affects it takes effect. The full history is{" "}
+        gets an email before a change that affects it takes effect. The full history is{" "}
         <a href={`${REPOSITORY_URL}/commits/main/apps/mpa/routes/%5B%5Blang%5D%5D/terms.tsx`}>
           on GitHub
         </a>. Questions and refund requests go to me at{" "}

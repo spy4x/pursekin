@@ -23,8 +23,11 @@ same accounts, transactions and budgets, live.
 
 ![The New invitation form with the Editor role chosen and an optional email](/shots/help-share-household.webp)
 
-Your partner opens the link, signs up or signs in, and presses **Accept invitation**. They have an
-account of their own, so nobody shares a password.
+Your partner opens the link. If they already have an account, they sign in and press **Accept
+invitation**. If they are new, they sign up, and on the cloud that already puts them in the
+household. It is the same on your own server when only invited people may sign up
+(`SIGN_UP=invite`). On a server where anyone may sign up, they press **Accept invitation** after
+signing up. They have an account of their own, so nobody shares a password.
 
 ## What each role can do
 
