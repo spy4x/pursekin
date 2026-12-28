@@ -215,8 +215,8 @@ export const POST_LINES = {
   },
   "/zh-CN/features/telegram-bot": {
     slug: `telegram-jizhang-jiqiren`,
-    before: `想用别的机器人，或者干脆不用？看看`,
-    link: `用 Telegram 机器人记账怎么选`,
+    before: `想用别的机器人，或者干脆不用？看看 `,
+    link: `Telegram 记账机器人怎么选`,
     after: `。`,
   },
 } as const satisfies Readonly<Record<string, PostLine>>

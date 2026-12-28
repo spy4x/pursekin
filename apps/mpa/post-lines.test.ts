@@ -314,7 +314,7 @@ describe(`the lines that send a reader to a blog post`, () => {
         slug: `tasjil-almasarif-bot-telegram`,
       },
       "zh-CN": {
-        text: `想用别的机器人，或者干脆不用？看看用 Telegram 机器人记账怎么选。`,
+        text: `想用别的机器人，或者干脆不用？看看 Telegram 记账机器人怎么选。`,
         slug: `telegram-jizhang-jiqiren`,
       },
     }

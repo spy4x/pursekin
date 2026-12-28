@@ -34,11 +34,11 @@ und nimm [den Weg ohne Bot](#geht-das-auch-ganz-ohne-bot) in dem Messenger, den 
 
 Es gibt drei, und von außen sehen sie gleich aus:
 
-| Bot       | Deine Arbeit       | Daten liegen      | Wie raus?           |
-| --------- | ------------------ | ----------------- | ------------------- |
-| Fertig    | Ein Tipp           | Beim Betreiber    | Falls er exportiert |
-| Eigener   | Ein Abend + Pflege | In deiner Tabelle | Schon bei dir       |
-| Einer App | Anmelden, koppeln  | In der App        | Export der App      |
+| Bot       | Dein Aufwand       | Daten liegen      | Wie raus?      |
+| --------- | ------------------ | ----------------- | -------------- |
+| Fertig    | Ein Tipp           | Beim Betreiber    | Falls möglich  |
+| Eigener   | Ein Abend + Pflege | In deiner Tabelle | Schon bei dir  |
+| Einer App | Anmelden, koppeln  | In der App        | Export der App |
 
 ![Eine Wand mit drei gleichen blauen Briefschlitzen. Hinter dem ersten steht ein fremder Schrank mit Vorhängeschloss, hinter dem zweiten ein Tisch mit leerem Kassenbuch und Ölkännchen, hinter dem dritten eine blaue Kommode mit sortierten Münzen.](/shots/blog-telegram-three-slots.svg)
 
