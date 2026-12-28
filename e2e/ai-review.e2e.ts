@@ -143,7 +143,8 @@ test.describe("the AI review", () => {
       expect(await axeViolations(page)).toEqual([])
       await page.setViewportSize({ width: 360, height: 844 })
       expect(await overflow(page)).toBeLessThanOrEqual(0)
-      await page.setViewportSize({ width: 1280, height: 720 })
+      // Give the virtual list room to render all nine transactions and their day headings.
+      await page.setViewportSize({ width: 1280, height: 2400 })
 
       const lastDay = new Date(Date.parse(`${month(0)}-01`) - 86_400_000).toISOString().slice(0, 10)
       const rows = page.locator("[data-e2e=transaction-row] [data-e2e=transaction-category]")
