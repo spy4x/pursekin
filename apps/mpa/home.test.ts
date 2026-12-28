@@ -8,6 +8,7 @@ import { blogLinkMiddleware } from "./blog.ts"
 import type { MpaConfig } from "./config.ts"
 import { householdValues } from "./household.ts"
 import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
+import { LOOP_FILES } from "./loops.ts"
 import { pageMiddleware } from "./middleware.ts"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
@@ -248,6 +249,16 @@ describe(`the home page`, () => {
       .toContain(`href="https://app.example.com/sign-in"`)
     expect(html.match(/<form\b[^>]*data-analytics-submit="newsletter-subscribe"/g)).toHaveLength(1)
     expect(html.indexOf(`footer-subscribe-email`)).toBeGreaterThan(html.indexOf(`</main>`))
+  })
+
+  it(`gives the clip a dark still for a dark page, its dark files on disk`, async () => {
+    const dark = (await home()).match(/<source[^>]*realtime-loop-dark-720\.webp[^>]*>/)?.[0] ?? ``
+
+    expect(dark).toContain(`prefers-color-scheme: dark`)
+    for (const name of [`realtime-loop-dark.webm`, `realtime-loop-dark.mp4`]) {
+      expect(LOOP_FILES).toContain(name)
+      expect((await Deno.stat(new URL(`./media/video/${name}`, import.meta.url))).isFile).toBe(true)
+    }
   })
 
   it(`keeps a price left to right in Arabic`, async () => {

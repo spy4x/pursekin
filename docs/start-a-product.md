@@ -198,7 +198,7 @@ provider with the product's translator.
 | ------------------------ | ----------------------------------------- | -------------------------------------------- |
 | Website screenshots      | `static/shots/`                           | `screenshots/capture.ts`                     |
 | The admin video          | `media/video/admin-panel.*`, `static/video/admin-panel-*` | `deno task video:admin`      |
-| The three feature loops  | `media/video/*-loop-light.*`, `static/video/*-loop-light-*` | `deno task loops` in `apps/mpa` (`screenshots/loops.ts`) |
+| The three feature loops  | `media/video/*-loop-*.*`, `static/video/*-loop-*` | `deno task loops` in `apps/mpa` (`screenshots/loops.ts`) |
 | The home page's demo video | `media/demo/` at the repository's root, also the README's | `deno task demo-video` |
 | README pictures          | `docs/screenshots/*.png`, `*.webp`, `*.gif` | `docs/screenshots/record.ts`               |
 

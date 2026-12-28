@@ -11,7 +11,7 @@
  * 1. Off camera: starts the development stack of this checkout apart from any other one here
  *    (`stack.ts`), builds the website's sample household with the helpers of
  *    `apps/mpa/screenshots/capture.ts` (four people, accounts in four currencies, budgets), adds
- *    Ada's taxi in baht so her next entry starts on the Bangkok account, fetches the day's
+ *    Ada's taxi in baht so her next entry starts on the Thai bank, fetches the day's
  *    exchange rates, and keeps Ada's and Grace's signed-in sessions. No password is ever on screen.
  * 2. On camera, as Ada, in the light theme: the accounts and their total, a transfer from euros to
  *    baht converted at the day's rate, a dinner in baht added with the `t` shortcut, Grace's
@@ -51,9 +51,9 @@ const CLAIM = `A finance tracker for a person or a family, in any currency`
 const END = `github.com/spy4x/pursekin`
 
 /** What the video types and picks: made up, like the household. */
-const TRANSFER = { from: `Salary account`, to: `Bangkok account`, sent: `200` }
+const TRANSFER = { from: `Salary account`, to: `Thai bank`, sent: `200` }
 const DINNER = {
-  account: `Bangkok account`,
+  account: `Thai bank`,
   currency: `THB`,
   amount: `1250`,
   category: `Travel`,
@@ -61,7 +61,7 @@ const DINNER = {
 }
 /**
  * Ada's entry before the take, in satang: ฿180. The editor starts on the account, currency and
- * category of her newest entry, so the dinner's form opens on the Bangkok account in baht.
+ * category of her newest entry, so the dinner's form opens on the Thai bank in baht.
  */
 const TAXI = { amount: 18_000, memo: `Taxi from the airport` }
 /** Grace's entry, in cents of euro: €38.20. */
@@ -310,7 +310,7 @@ async function takePart(take: Take, browser: Browser, seeded: Seeded, userAgent:
     await sleep(800)
     await take.readPrevious(0.3)
 
-    await take.caption(`Send €200 from Salary to the Bangkok account`)
+    await take.caption(`Send €200 from Salary to the Thai bank`)
     await clickLike(page, p, rail(page, `/transactions`), { scroll: false })
     const menu = page.locator(`[data-e2e=transactions-menu]`)
     await take.within(ANSWER_S, () => menu.first().waitFor())
@@ -365,7 +365,7 @@ async function takePart(take: Take, browser: Browser, seeded: Seeded, userAgent:
     const amount = page.locator(`[data-e2e=transaction-amount-field] input[type=text]`)
     await take.within(ANSWER_S, () => amount.first().waitFor())
     await sleep(500)
-    // The form starts on Ada's newest entry, the taxi: the Bangkok account, in baht, in Travel.
+    // The form starts on Ada's newest entry, the taxi: the Thai bank, in baht, in Travel.
     const account = await chosen(page.locator(`[data-e2e=transaction-account]`))
     const currency = await page.locator(`[data-e2e=transaction-currency-field] input`).first()
       .inputValue()

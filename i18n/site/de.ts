@@ -603,7 +603,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "Nein. Mehr als 150 Währungen haben einen kostenlosen Tageskurs: den der Europäischen Zentralbank, wo sie einen veröffentlicht, und für die übrigen, etwa den vietnamesischen Dong, einen Mischkurs aus amtlichen Quellen. Eine Währung ohne Kurs fehlt in den Summen, und das steht dabei.",
   "FeaturePageMultiCurrency.alt":
-    "Die Kontenansicht von Pursekin mit einer Gesamtsumme in Euro über vier Beispielkonten: Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 und Dollar savings US$12,500.00.",
+    "Die Kontenansicht von Pursekin mit einer Gesamtsumme in Euro über vier Beispielkonten: Thai bank THB 104,750.00, London account £1,840.00, Salary account €5,965.80 und Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "Beispieldaten. Jedes Konto behält seine eigene Währung, die Gesamtsumme steht in Euro.",
   "FeaturePageHouseholds.name": "Haushalte",

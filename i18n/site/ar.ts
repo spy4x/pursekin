@@ -585,7 +585,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "لا. لأكثر من 150 عملة سعر صرف يومي مجاني: سعر البنك المركزي الأوروبي للعملات التي ينشرها، ومزيج من مصادر رسمية لباقي العملات، مثل الدونغ الفيتنامي. والعملة التي لا سعر لها تُستبعد من المجاميع، وتذكر المجاميع ذلك.",
   "FeaturePageMultiCurrency.alt":
-    "شاشة الحسابات في Pursekin تعرض إجماليًا واحدًا باليورو فوق أربعة حسابات تجريبية: Bangkok account بمبلغ THB 104,750.00، وLondon account بمبلغ £1,840.00، وSalary account بمبلغ €5,965.80، وDollar savings بمبلغ US$12,500.00.",
+    "شاشة الحسابات في Pursekin تعرض إجماليًا واحدًا باليورو فوق أربعة حسابات تجريبية: Thai bank بمبلغ THB 104,750.00، وLondon account بمبلغ £1,840.00، وSalary account بمبلغ €5,965.80، وDollar savings بمبلغ US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "بيانات تجريبية. يحتفظ كل حساب بعملته، ويظهر الإجمالي باليورو.",
   "FeaturePageHouseholds.name": "الأُسر",

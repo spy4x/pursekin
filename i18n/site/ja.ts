@@ -586,7 +586,7 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
     "いいえ。無料の日次レートがあるのは150通貨以上です。欧州中央銀行が公表する通貨は同行のレート、ベトナムドンなどそれ以外の通貨は複数の公的機関のレートを合成した値を使います。レートのない通貨は合計から外し、そのことを表示します。",
   "FeaturePageMultiCurrency.alt":
-    "Pursekin の口座画面。ユーロの合計の下に、サンプルの口座が4つ並んでいます。Bangkok account THB 104,750.00、London account £1,840.00、Salary account €5,965.80、Dollar savings US$12,500.00。",
+    "Pursekin の口座画面。ユーロの合計の下に、サンプルの口座が4つ並んでいます。Thai bank THB 104,750.00、London account £1,840.00、Salary account €5,965.80、Dollar savings US$12,500.00。",
   "FeaturePageMultiCurrency.caption":
     "サンプルデータです。口座はそれぞれの通貨のままで、合計はユーロで表示します。",
   "FeaturePageHouseholds.name": "世帯",
