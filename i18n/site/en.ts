@@ -201,7 +201,7 @@ export default {
     "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
   "HomeFaq.stopQuestion": "What happens to my data if I stop paying?",
   "HomeFaq.stopAnswer":
-    "It stays. You can still open, edit, delete and export it. To add anything new, you need the plan again. You can also move your household to your own server.",
+    "It stays. Everyone in the household keeps the access they had, and the owner can export it at any time. To add anything new, you need the plan again. You can also move your household to your own server.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
     "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",
@@ -281,7 +281,7 @@ export default {
     "Email {email} within {days} days of your first subscription payment, or of paying once, for a full refund.",
   "PricingPromise.keepTitle": "Stop paying, keep your data",
   "PricingPromise.keepText":
-    "Read, edit, delete and export what you have. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
+    "Everyone keeps the access they had, and the owner can export everything at any time. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members or set budget limits until you pay again.",
   "PricingPromise.moveTitle": "Move to your own server",
   "PricingPromise.moveText": "Export your household and import it on your own server.",
   "PricingFaq.trialQuestion": "Is there a free trial?",

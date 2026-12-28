@@ -1302,7 +1302,7 @@ describe("the public website", () => {
 
     expect(html).toContain(`$4 a month or $40 a year, in US dollars, per household of up to 6`)
     expect(html).toContain(`The price includes any VAT or sales tax`)
-    expect(html).toContain(`You can still read, edit, delete and export what it has`)
+    expect(html).toContain(`the owner can export the data at any time`)
     expect(html).toContain(`28 December 2026`)
     expect(html).toContain(`sold through Link, Stripe&#39;s merchant of record service`)
     expect(html).toContain(`LINK.COM*`)
@@ -1584,7 +1584,7 @@ describe("the public website", () => {
   it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
     const { html } = await page("/pricing")
 
-    expect(html).toContain("Read, edit, delete and export what you have.")
+    expect(html).toContain("the owner can export everything at any time")
     expect(html).toContain(
       "You cannot add accounts, transactions, transfers, categories or repeating entries, " +
         "invite members or set budget limits until you pay again.",
@@ -1592,6 +1592,13 @@ describe("the public website", () => {
     expect(html).toContain("The owner can export it at any time.")
     expect(html).not.toContain("delete it and export it")
     expect(html).toContain("inviting members and setting budget limits need the plan again")
+  })
+
+  it("says on the home page that only the owner can export when you stop paying", async () => {
+    const { html } = await page("/")
+
+    expect(html).toContain("the owner can export it at any time")
+    expect(html).not.toContain("delete and export it")
   })
 })
 

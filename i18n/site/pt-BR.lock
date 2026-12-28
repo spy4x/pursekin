@@ -990,7 +990,7 @@ HomeFaq.phoneAnswer	6fcb25fc2e7f93b7
 HomeFaq.phoneQuestion	8147970704cbda8a
 HomeFaq.ratesAnswer	f7a0289f0e5c2403
 HomeFaq.ratesQuestion	3650f801708db1f2
-HomeFaq.stopAnswer	3bcc2dd409b5d7d0
+HomeFaq.stopAnswer	c5fda55ceb8cf80f
 HomeFaq.stopQuestion	f17e3eaa33090098
 HomeFaq.title	74e492d5d0df0bab
 HomeFaq.trialAnswer	fbb9c8e16ce0bb24
@@ -1180,7 +1180,7 @@ PricingHousehold.price	3862e2292997723a
 PricingHousehold.renewal	cceffd5f569bc4ea
 PricingHousehold.subscription	4999c6c6c7badf45
 PricingHousehold.yearly	392fa725dac37e8b
-PricingPromise.keepText	bbc75b88dbecd9a4
+PricingPromise.keepText	704ea6fba9656946
 PricingPromise.keepTitle	c8bab3ab50e7e5fd
 PricingPromise.membersText	285c2ade227d91a1
 PricingPromise.membersTitle	5567619347006fb3
