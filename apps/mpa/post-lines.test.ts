@@ -31,6 +31,7 @@ const FINANZGURU = `finanzguru-alternative-open-source`
 const FAMILY_BUDGET = `kak-vesti-semeynyy-byudzhet`
 const HAUSHALTSBUCH = `haushaltsbuch-selbst-hosten`
 const SPLIT_BILLS = `how-to-split-bills-as-a-couple-based-on-income`
+const TELEGRAM_BOT = `track-expenses-in-a-telegram-bot`
 const SPREADSHEET = `multi-currency-budget-spreadsheet`
 
 /** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
@@ -80,7 +81,14 @@ type EnglishPath = Exclude<
 
 describe(`the lines that send a reader to a blog post`, () => {
   it(`link the post from each page where a reader would want it`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS, SPREADSHEET])
+    const lines = await siteWith([
+      YNAB,
+      SELF_HOSTED,
+      ENVELOPES,
+      SPLIT_BILLS,
+      TELEGRAM_BOT,
+      SPREADSHEET,
+    ])
 
     const expected: Record<EnglishPath, { text: string; slug: string }> = {
       "/alternatives": {
@@ -112,6 +120,10 @@ describe(`the lines that send a reader to a blog post`, () => {
       "/features/self-hosting": {
         text: `Still choosing what to host? Here you can compare the best self-hosted budget apps.`,
         slug: SELF_HOSTED,
+      },
+      "/features/telegram-bot": {
+        text: `Rather use another bot, or none? Read how to track expenses in a Telegram bot.`,
+        slug: TELEGRAM_BOT,
       },
       "/for/couples": {
         text: `Two different salaries? Read how to split bills as a couple based on income.`,
@@ -268,8 +280,64 @@ describe(`the lines that send a reader to a blog post`, () => {
     }
   })
 
+  it(`link the post on Telegram bots from the bot's page of each language that has it`, async () => {
+    const expected = {
+      es: {
+        text: `¿Otro bot, o ninguno? Lee cómo llevar tus gastos con un bot de Telegram.`,
+        slug: `bot-de-telegram-para-gastos`,
+      },
+      fr: {
+        text: `Un autre bot, ou aucun ? Voyez comment suivre son budget avec un bot Telegram.`,
+        slug: `bot-telegram-budget-depenses`,
+      },
+      "pt-BR": {
+        text: `Outro bot, ou nenhum? Leia como controlar os gastos com um bot no Telegram.`,
+        slug: `bot-de-gastos-no-telegram`,
+      },
+      ja: {
+        text:
+          `ほかのボットや、ボットなしの方法も知りたい方は、Telegramのボットで家計簿をつける方法をどうぞ。`,
+        slug: `telegram-kakeibo-bot`,
+      },
+      de: {
+        text:
+          `Lieber ein anderer Bot oder gar keiner? Lies, wie du Ausgaben mit einem Telegram-Bot trackst.`,
+        slug: `ausgaben-tracken-telegram-bot`,
+      },
+      ru: {
+        text:
+          `Нужен другой бот или никакой? Прочитайте, как выбрать телеграм-бота для учёта расходов.`,
+        slug: `telegram-bot-dlya-ucheta-rashodov`,
+      },
+      ar: {
+        text: `تفضّل بوتًا آخر، أو لا بوت أصلًا؟ اقرأ كيف تسجّل المصاريف في بوت تيليجرام.`,
+        slug: `tasjil-almasarif-bot-telegram`,
+      },
+      "zh-CN": {
+        text: `想用别的机器人，或者干脆不用？看看 Telegram 记账机器人怎么选。`,
+        slug: `telegram-jizhang-jiqiren`,
+      },
+    }
+    for (const [language, { text, slug }] of Object.entries(expected)) {
+      const lines = await siteWith([slug], language)
+      const path = `/${language}/features/telegram-bot`
+      expect({ path, lines: await lines(path) }).toEqual({
+        path,
+        lines: [{ text, href: `/${language}/blog/${slug}` }],
+      })
+      expect(await lines(`/features/telegram-bot`)).toEqual([])
+    }
+  })
+
   it(`are absent on a German page while only the English posts are live`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS, SPREADSHEET])
+    const lines = await siteWith([
+      YNAB,
+      SELF_HOSTED,
+      ENVELOPES,
+      SPLIT_BILLS,
+      TELEGRAM_BOT,
+      SPREADSHEET,
+    ])
 
     for (const path of Object.keys(POST_LINES)) {
       const german = `/de${path.replace(/^\/(de|ru|es|fr|pt-BR|ja|ar|zh-CN)\//, `/`)}`

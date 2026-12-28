@@ -90,6 +90,7 @@ function postWith(body: string, intro?: string): SeedPost {
 
 /** Every post file of Pursekin's, sorted; a new post adds its own line. */
 const PURSEKIN_POSTS: string[] = [
+  `ausgaben-tracken-telegram-bot.md`,
   `best-self-hosted-budget-apps-ar.md`,
   `best-self-hosted-budget-apps-de.md`,
   `best-self-hosted-budget-apps-es.md`,
@@ -99,6 +100,9 @@ const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps-ru.md`,
   `best-self-hosted-budget-apps-zh-cn.md`,
   `best-self-hosted-budget-apps.md`,
+  `bot-de-gastos-no-telegram.md`,
+  `bot-de-telegram-para-gastos.md`,
+  `bot-telegram-budget-depenses.md`,
   `budget-commun-en-couple-sans-tout-montrer.md`,
   `comment-partager-les-depenses-en-couple-au-prorata.md`,
   `como-anotar-gastos-em-dinheiro-saque.md`,
@@ -187,8 +191,13 @@ const PURSEKIN_POSTS: string[] = [
   `tableau-budget-excel-plusieurs-devises.md`,
   `tablica-ucheta-rashodov-v-raznyh-valyutah.md`,
   `taqsim-almasarif-bayn-alzawjayn.md`,
+  `tasjil-almasarif-bot-telegram.md`,
   `tasjil-almasarif-sahb-naqdi.md`,
+  `telegram-bot-dlya-ucheta-rashodov.md`,
+  `telegram-jizhang-jiqiren.md`,
+  `telegram-kakeibo-bot.md`,
   `tomobataraki-seikatsuhi-buntan.md`,
+  `track-expenses-in-a-telegram-bot.md`,
   `what-the-first-version-of-my-finance-app-got-wrong-ar.md`,
   `what-the-first-version-of-my-finance-app-got-wrong-de.md`,
   `what-the-first-version-of-my-finance-app-got-wrong-es.md`,

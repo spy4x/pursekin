@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600"
+  height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="air" cx=".46" cy=".38" r=".73">
+      <stop stop-color="#edf2f3" />
+      <stop offset="1" stop-color="#cfdee8" />
+    </radialGradient>
+    <linearGradient id="plaster" x2=".2" y2="1">
+      <stop stop-color="#fffcf2" />
+      <stop offset="1" stop-color="#e7e1d5" />
+    </linearGradient>
+    <linearGradient id="ash" x2=".9" y2=".4">
+      <stop stop-color="#dad9d1" />
+      <stop offset="1" stop-color="#b2b3b0" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".2" y2="1">
+      <stop stop-color="#427dec" />
+      <stop offset="1" stop-color="#1853c6" />
+    </linearGradient>
+    <linearGradient id="navy" x2="0" y2="1">
+      <stop stop-color="#102951" />
+      <stop offset="1" stop-color="#133e90" />
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#737c88" />
+      <stop offset=".26" stop-color="#f5f5ef" />
+      <stop offset=".62" stop-color="#c1c6c7" />
+      <stop offset="1" stop-color="#75808e" />
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#a59373" />
+      <stop offset=".22" stop-color="#fff1ce" />
+      <stop offset=".52" stop-color="#c4ad86" />
+      <stop offset="1" stop-color="#8f7f68" />
+    </linearGradient>
+    <linearGradient id="coin" x2=".85" y2=".6">
+      <stop stop-color="#fff9e5" />
+      <stop offset="1" stop-color="#e0cda6" />
+    </linearGradient>
+    <filter id="shade" x="-.4" y="-.6" width="1.8" height="2.2">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <filter id="soft" x="-.4" y="-.6" width="1.8" height="2.2">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <g id="piece">
+      <path d="M-26 0a26 13 0 0 0 52 0v8a26 13 0 0 1-52 0Z" fill="url(#rim)" stroke="#8b785e"
+        stroke-width="1.4" />
+      <path d="M-23 7v6m4-4v6m5-4v6m5-5v6m6-5v6m6-6v6m6-7v6m5-7v6m5-8v6m4-8v6" fill="none"
+        stroke="#8d785c" opacity=".65" stroke-width="1.5" />
+      <ellipse rx="26" ry="13" fill="url(#coin)" stroke="#b39c77" stroke-width="1.5" />
+      <ellipse rx="20" ry="9" fill="none" stroke="#baa27b" stroke-width="1.6" />
+      <path d="M-23 3C-29-6-11-13 5-12M-16 6Q-4 12 12 8" fill="none" stroke="#fff9e7"
+        stroke-width="2" />
+    </g>
+    <g id="stack">
+      <use xlink:href="#piece" />
+      <use xlink:href="#piece" y="-8" />
+      <use xlink:href="#piece" y="-16" />
+    </g>
+    <g id="plate">
+      <rect x="-73" y="-21" width="153" height="57" rx="9" fill="#685e50" opacity=".23"
+        filter="url(#soft)" />
+      <rect x="-76" y="-25" width="152" height="54" rx="8" fill="#103880" />
+      <rect x="-78" y="-22" width="152" height="54" rx="8" fill="url(#blue)" />
+      <path d="M-77-13Q-77-21-69-21H65" fill="none" stroke="#89b6ff" stroke-width="2" />
+      <rect x="-58" y="-8" width="112" height="25" rx="5" fill="#649aff" />
+      <rect x="-58" y="-9" width="112" height="24" rx="4" fill="#0e3174" />
+      <path d="M-54-9H50Q54-9 54-5V9H-54Z" fill="#101f38" />
+      <path d="M-58 15l4-6H54l-3 6Z" fill="#113d95" />
+      <g stroke="#133f92" stroke-width="2" fill="#a8caff">
+        <circle cx="-68" cy="4" r="3.7" />
+        <circle cx="64" cy="4" r="3.7" />
+      </g>
+      <path d="M-70 6l4-4M62 6l4-4" stroke="#31548c" stroke-width="1.6" />
+    </g>
+    <g id="payment">
+      <ellipse cx="6" cy="10" rx="30" ry="14" filter="url(#soft)" fill="#594d3c" opacity=".37" />
+      <use xlink:href="#piece" />
+    </g>
+    <g id="drawer">
+      <rect width="148" height="54" rx="4" fill="#103983" />
+      <rect y="-3" width="148" height="54" rx="4" fill="url(#blue)" />
+      <path d="M4-2H144" stroke="#83b1ff" stroke-width="2" />
+      <rect x="40" y="9" width="68" height="30" rx="4" fill="#10397f" />
+      <rect x="39" y="7" width="68" height="29" rx="3" fill="#c0c9d1" />
+      <rect x="44" y="11" width="58" height="19" rx="1" fill="#fff9eb" />
+      <path d="M52 31H94L91 39H49Z" fill="#68798d" />
+      <path d="M52 30H94L91 35H49Z" fill="#f2f1e7" />
+    </g>
+    <g id="grid" fill="none" stroke="#93acc9" stroke-width="1.7">
+      <path d="M0 0H61V108H0ZM0 14H61M0 30H61M0 46H61M0 62H61M0 78H61M0 94H61M29 0V108M45 0V108" />
+      <path d="M0 14H61" stroke="#4976b5" stroke-width="2.4" />
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#air)" />
+  <g transform="matrix(1 .09 0 1 0 -72)" stroke-linejoin="round">
+    <!-- Foundation and cutaway floor -->
+    <path d="M439 680L520 507H1184L1205 540L1134 697H473Z" fill="#385678" opacity=".24"
+      filter="url(#shade)" />
+    <path d="M443 675H1115L1189 499H517Z" fill="#5f7284" opacity=".38" stroke="#647389"
+      stroke-width="10" filter="url(#soft)" />
+    <path d="M443 500L517 324H1189L1115 500Z" fill="#c5c3ba" />
+    <path d="M1115 500L1189 324V500L1115 676Z" fill="#a3a5a3" />
+    <path d="M1115 500L1189 324V343L1115 519Z" fill="#c2c1b9" />
+    <path d="M1115 660L1189 484V500L1115 676Z" fill="#8d9191" />
+    <path
+      d="M484 483L543 349H707L650 487ZM680 485L732 350H989L930 490ZM950 478L1013 328H1182L1119 477Z"
+      fill="#565968" opacity=".38" filter="url(#soft)" />
+    <!-- Cupboard -->
+    <path d="M491 448H651V485H491Z" fill="#626973" />
+    <path d="M651 485L686 402V375L651 458Z" fill="#464e5c" />
+    <path d="M657 256L692 173V390L657 473Z" fill="#858b91" />
+    <path d="M484 256L519 173H692L657 256Z" fill="#f5f2e8" stroke="#d3d5ce" stroke-width="1.5" />
+    <path d="M484 256H657V473H484Z" fill="#939897" />
+    <path d="M484 256H657V466H484Z" fill="url(#ash)" />
+    <path d="M485 464V257H656" fill="none" stroke="#faf8ef" stroke-width="3" />
+    <rect x="493" y="266" width="155" height="190" rx="3" fill="#646a70" />
+    <rect x="494" y="267" width="74" height="186" rx="2" fill="url(#ash)" />
+    <rect x="573" y="267" width="74" height="186" rx="2" fill="url(#ash)" />
+    <path d="M495 451V268H567M574 451V268H646" fill="none" stroke="#f2efe5" stroke-width="2" />
+    <path d="M493 286v23m0 101v23M647 286v23m0 101v23" stroke="#727a82" stroke-width="7" />
+    <path d="M492 286v21m0 103v21M646 286v21m0 103v21" stroke="#dee0dd" stroke-width="3" />
+    <path d="M545 355V332a31 31 0 0 1 62 0V355H624V419H536V355Z" fill="#384255" opacity=".26"
+      filter="url(#soft)" />
+    <rect x="521" y="328" width="99" height="22" rx="4" fill="#737a80" />
+    <rect x="520" y="326" width="99" height="20" rx="4" fill="#a1a5a4" stroke="#82878a"
+      stroke-width="2" />
+    <circle cx="530" cy="336" r="3" fill="#626670" />
+    <circle cx="609" cy="336" r="3" fill="#626670" />
+    <path d="M544 356V328a25 25 0 0 1 50 0V356" fill="none" stroke="#343d4b" stroke-width="17" />
+    <path d="M543 356V327a25 25 0 0 1 50 0V356" fill="none" stroke="url(#steel)"
+      stroke-width="11" />
+    <path d="M540 335V326Q541 304 563 300" fill="none" stroke="#fffcf3" stroke-width="3"
+      stroke-linecap="round" />
+    <rect x="529" y="344" width="86" height="65" rx="10" fill="#202b3b" />
+    <rect x="525" y="350" width="86" height="65" rx="10" fill="#404b5a" />
+    <path d="M526 379V360Q526 351 536 351H601" stroke="#647180" stroke-width="2" fill="none" />
+    <path d="M564 383a10 10 0 1 1 8 0L575 398H561Z" fill="#131f31" stroke="#64717c"
+      stroke-width="1.5" />
+    <!-- Workbench -->
+    <path d="M693 418H719V495H693ZM884 416H912V490H884Z" fill="#877e70" />
+    <path d="M719 495L728 474V424H719ZM912 490L921 469V424H912Z" fill="#595954" />
+    <path d="M694 433H909V460H694Z" fill="#b3a58f" />
+    <path d="M683 423H924V443H683Z" fill="#d6c5a8" />
+    <path d="M924 423L987 273V293L924 443Z" fill="#9c8d76" />
+    <path d="M683 423L746 273H987L924 423Z" fill="#f4e7ce" />
+    <path d="M684 423H923" stroke="#fffaf0" stroke-width="3" />
+    <!-- Bound ledger -->
+    <g transform="matrix(1 0 -.42 1 747 286)">
+      <rect x="3" y="6" width="159" height="130" rx="5" fill="#786c57" opacity=".35"
+        filter="url(#soft)" />
+      <rect y="4" width="159" height="129" rx="4" fill="#132e5e" />
+      <rect width="159" height="130" rx="4" fill="#1853c6" />
+      <rect x="4" y="5" width="151" height="121" rx="2" fill="#c6c6bc" />
+      <path d="M4 2Q42-3 79 4Q115-3 154 2V122Q115 118 79 124Q45 118 4 122Z" fill="#fffef5" />
+      <path d="M73 3L79 4L85 3V123L79 124L73 123Z" fill="#e0e0d8" />
+      <path d="M79 4V123" stroke="#b2b8ba" stroke-width="2" />
+      <use xlink:href="#grid" x="10" y="8" />
+      <use xlink:href="#grid" x="87" y="8" />
+      <path d="M79 104V137L83 133L87 137V104Z" fill="#1853c6" />
+    </g>
+    <!-- Oil can -->
+    <g transform="translate(-9 -11)">
+      <ellipse cx="941" cy="319" rx="30" ry="11" fill="#675844" opacity=".29" filter="url(#soft)" />
+      <path d="M949 275C983 261 975 310 950 305" fill="none" stroke="#284978" stroke-width="7" />
+      <path d="M917 289V314C917 328 957 328 957 314V289L946 274H927Z" fill="url(#blue)" />
+      <ellipse cx="937" cy="289" rx="20" ry="8" fill="#6499f2" />
+      <path d="M917 289L928 272H946L957 289Q936 301 917 289" fill="#548bef" />
+      <path d="M919 310Q938 319 955 310" stroke="#94baff" fill="none" stroke-width="3" />
+      <path d="M930 274L908 238L887 229L889 225L914 232L941 272Z" fill="#515e6c" />
+      <path d="M935 270L911 235L890 228" stroke="#a9b4b8" fill="none" stroke-width="3" />
+      <rect x="926" y="265" width="22" height="11" rx="3" fill="#244475" />
+      <path d="M938 265V254H951" stroke="#303e51" stroke-width="5" fill="none"
+        stroke-linecap="round" />
+    </g>
+    <!-- Screwdriver -->
+    <g transform="translate(925 328) rotate(26)">
+      <path d="M5 3V91" stroke="#786d5a" stroke-width="12" opacity=".36" filter="url(#soft)" />
+      <path d="M-3 0H3V54L5 63H-5L-3 54Z" fill="url(#steel)" stroke="#626875" stroke-width="1.3" />
+      <rect x="-10" y="49" width="20" height="51" rx="9" fill="#163e85" />
+      <rect x="-10" y="45" width="20" height="51" rx="9" fill="url(#blue)" />
+      <rect x="-11" y="44" width="22" height="8" rx="3" fill="#303d50" />
+      <path d="M-4 59V86" stroke="#80aaff" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <!-- Filing chest -->
+    <path d="M982 389H1130V423H982Z" fill="#143373" />
+    <path d="M1130 389L1161 315V349L1130 423Z" fill="#112952" />
+    <g transform="translate(0 -21)">
+      <path d="M977 405H1135L1166 331V346L1135 420H977Z" fill="#17325b" />
+      <path d="M974 222L1005 148H1169L1138 222Z" fill="#79a9f9" />
+      <path d="M1138 222L1169 148V337L1138 411Z" fill="url(#navy)" />
+      <rect x="974" y="222" width="164" height="189" fill="#1648a4" />
+      <path d="M975 408V223H1137" stroke="#8cbaff" stroke-width="3" fill="none" />
+      <rect x="980" y="229" width="152" height="178" rx="3" fill="#0d2550" />
+      <use xlink:href="#drawer" x="982" y="233" />
+      <use xlink:href="#drawer" x="982" y="293" />
+      <path d="M982 351H1130L1098 427H950Z" fill="#132f65" />
+      <path d="M950 427L982 351H989L957 427Z" fill="#76a8f3" />
+      <path d="M1098 427L1130 351V404L1098 480Z" fill="#0d3887" />
+      <path d="M1091 427L1123 351H1130L1098 427Z" fill="#76a8f3" />
+      <g transform="matrix(1 0 -.42 1 982 351)" fill="#5389db">
+        <path d="M49 0H54V76H49ZM94 0H99V76H94Z" />
+        <path d="M7 34H141V39H7Z" />
+      </g>
+      <g transform="translate(1002 374) scale(.66)">
+        <use xlink:href="#stack" />
+      </g>
+      <g transform="translate(1046 374) scale(.66)">
+        <use xlink:href="#piece" />
+        <use xlink:href="#piece" y="-8" />
+      </g>
+      <g transform="translate(1091 374) scale(.66)">
+        <use xlink:href="#stack" />
+        <use xlink:href="#piece" y="-24" />
+      </g>
+      <g transform="translate(987 413) scale(.66)">
+        <use xlink:href="#piece" />
+        <use xlink:href="#piece" y="-8" />
+      </g>
+      <g transform="translate(1030 413) scale(.66)">
+        <use xlink:href="#stack" />
+        <use xlink:href="#piece" y="-24" />
+      </g>
+      <g transform="translate(1075 413) scale(.66)">
+        <use xlink:href="#stack" />
+      </g>
+      <use xlink:href="#drawer" x="950" y="429" />
+    </g>
+    <!-- Wall and sill -->
+    <path d="M443 500L457 467H1129L1115 500Z" fill="#fffcf2" />
+    <path d="M443 500H1115V676H443Z" fill="url(#plaster)" />
+    <path d="M444 501H1114" stroke="#fff" stroke-width="3" />
+    <path d="M443 660H1115V676H443Z" fill="#ccc7bd" />
+    <path d="M443 632H1115V651H443Z" fill="#b2aa99" opacity=".46" />
+    <use xlink:href="#plate" x="555" y="551" />
+    <use xlink:href="#plate" x="779" y="551" />
+    <use xlink:href="#plate" x="1003" y="551" />
+    <path d="M443 604H1115L1093 656H421Z" fill="#fdf8e9" />
+    <path d="M421 656H1093V672H421Z" fill="#ddd6c6" />
+    <path d="M1093 656L1115 604V620L1093 672Z" fill="#979891" />
+    <path d="M422 656H1092" stroke="#fffef6" stroke-width="3" />
+    <use xlink:href="#payment" x="544" y="626" />
+    <use xlink:href="#payment" x="768" y="626" />
+    <use xlink:href="#payment" x="992" y="626" />
+  </g>
+</svg>
