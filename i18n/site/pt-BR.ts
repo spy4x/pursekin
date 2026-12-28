@@ -212,7 +212,7 @@ export default {
     "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
   "HomeFaq.stopQuestion": "O que acontece com meus dados se eu parar de pagar?",
   "HomeFaq.stopAnswer":
-    "Eles ficam. Você continua podendo abrir, editar, excluir e exportar. Para adicionar algo novo, precisa assinar o plano de novo. Também pode levar sua família para o seu próprio servidor.",
+    "Eles ficam. Todo mundo da família mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Para adicionar algo novo, precisa assinar o plano de novo. Também pode levar sua família para o seu próprio servidor.",
   "HomeHero.github": "Acompanhe a construção no GitHub",
   "HomeHero.status":
     "No ar e pronto para usar, na nuvem ou no seu próprio servidor. Atualizado em {date}. <status>Como está</status>",
@@ -298,7 +298,7 @@ export default {
     "Mande um e-mail para {email} em até {days} dias depois do primeiro pagamento da assinatura, ou do pagamento único, e devolvemos tudo.",
   "PricingPromise.keepTitle": "Parou de pagar, os dados continuam seus",
   "PricingPromise.keepText":
-    "Você pode ler, editar, excluir e exportar o que já tem. Só não dá para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros ou definir limites de orçamento até voltar a pagar.",
+    "Todo mundo mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Só não dá para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros ou definir limites de orçamento até voltar a pagar.",
   "PricingPromise.moveTitle": "Mude para o seu próprio servidor",
   "PricingPromise.moveText": "Exporte os dados da família e importe no seu próprio servidor.",
   "PricingFaq.trialQuestion": "Tem teste grátis?",
@@ -309,9 +309,9 @@ export default {
     "Não. O preço é por família, não por pessoa. Até {members} pessoas dividem um plano, cada uma com sua conta de usuário.",
   "PricingFaq.stopQuestion": "O que acontece se eu parar de pagar?",
   "PricingFaq.stopAnswer":
-    "Seus dados ficam. Todo mundo da família continua podendo abrir, editar, excluir e exportar. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano.",
+    "Seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano.",
   "PricingFaq.stopAnswerOnce":
-    "Se você assina e para de pagar, seus dados ficam. Todo mundo da família continua podendo abrir, editar, excluir e exportar. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
+    "Se você assina e para de pagar, seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
   "PricingFaq.moveQuestion": "Posso sair da nuvem e ir para o meu próprio servidor?",
   "PricingFaq.moveAnswer":
     "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova.",
