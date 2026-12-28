@@ -2737,7 +2737,7 @@ export default {
   "MoneyWidgets.incomeError": "无法加载收入。",
   "MoneyWidgets.spendingError": "无法加载支出。",
   "MoneyWidgets.about": "约 {amount}",
-  "MoneyWidgets.rates": "按每日汇率换算，最新汇率日期为 {date}",
+  "MoneyWidgets.rates": "此处使用的最新汇率日期：{date}",
   "MoneyWidgets.netLeftOut": {
     "other": "未计入 {currencies} 的收入和支出：暂无汇率。",
   },

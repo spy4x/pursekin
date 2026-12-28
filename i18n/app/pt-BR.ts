@@ -3372,7 +3372,7 @@ export default {
   "MoneyWidgets.incomeError": "Não foi possível carregar as receitas.",
   "MoneyWidgets.spendingError": "Não foi possível carregar as despesas.",
   "MoneyWidgets.about": "cerca de {amount}",
-  "MoneyWidgets.rates": "Convertido pela cotação de cada dia, a mais recente de {date}",
+  "MoneyWidgets.rates": "Cotação mais recente usada aqui: {date}",
   "MoneyWidgets.netLeftOut": {
     "one":
       "Ficam de fora receitas e despesas em {currencies}: ainda não há cotação para essa moeda.",

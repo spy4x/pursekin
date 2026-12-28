@@ -3541,7 +3541,7 @@ export default {
   "MoneyWidgets.incomeError": "Не удалось загрузить доходы.",
   "MoneyWidgets.spendingError": "Не удалось загрузить расходы.",
   "MoneyWidgets.about": "около {amount}",
-  "MoneyWidgets.rates": "По курсу каждого дня, последний — на {date}",
+  "MoneyWidgets.rates": "Последний использованный здесь курс: {date}",
   "MoneyWidgets.netLeftOut": {
     "one": "Не учтены доходы и расходы в {currencies}: для этой валюты пока нет курса.",
     "few": "Не учтены доходы и расходы в {currencies}: для этих валют пока нет курса.",

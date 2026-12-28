@@ -3016,7 +3016,7 @@ export default {
   "MoneyWidgets.incomeError": "収入を読み込めませんでした。",
   "MoneyWidgets.spendingError": "支出を読み込めませんでした。",
   "MoneyWidgets.about": "約{amount}",
-  "MoneyWidgets.rates": "各日の為替レートで換算（最新は{date}）",
+  "MoneyWidgets.rates": "ここで使った最新の為替レート：{date}",
   "MoneyWidgets.netLeftOut": {
     "other": "{currencies}の為替レートがまだないため、その収入と支出は含まれていません。",
   },

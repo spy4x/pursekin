@@ -206,7 +206,7 @@ describe("the overview's budgets widget", () => {
     expect(more.line("sentence")).toBe(
       "0 of 3 budgets on track; Rent is about US$300.00 over, and 2 more.",
     )
-    expect(one.line("rates")).toBe("Converted at each day's exchange rate, the latest from 28 Nov")
+    expect(one.line("rates")).toBe("Latest exchange rate used here: 28 Nov")
     expect(one.root.querySelector(`[data-e2e=budget-${FOOD}] [role=meter] p`)?.textContent)
       .toBe("About $80.00 over the limit")
   })

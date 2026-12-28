@@ -353,7 +353,7 @@ describe("BudgetsScreen in envelope mode", () => {
   it("says which day's rate its converted figures rest on, and nothing when none converted (#525)", async () => {
     await mount({ budgets: month({ rateDate: "2026-11-27" }) })
     expect(text("[data-e2e=budgets-rates]"))
-      .toBe("Converted at each day's exchange rate, the latest from Nov 27, 2026")
+      .toBe("Latest exchange rate used here: Nov 27, 2026")
 
     await mount()
     expect(count("[data-e2e=budgets-rates]")).toBe(0)

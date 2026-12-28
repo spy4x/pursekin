@@ -804,14 +804,18 @@ describe("the group overview in another language", () => {
 })
 
 describe("the rate date the range row names for the cards", () => {
-  it("is the date most cards share, the newest on a tie, and none unless two agree", () => {
+  it("is the newest date when two or more cards have one, and none for fewer", () => {
     const old = "2026-12-18"
     const fresh = "2026-12-22"
 
-    expect(sharedRateDate([old, fresh, old, old, fresh])).toBe(old)
-    expect(sharedRateDate([old, fresh, old, fresh])).toBe(fresh)
+    // Different dates: the newest, however many cards print an older one.
+    expect(sharedRateDate([old, fresh, old, old])).toBe(fresh)
+    expect(sharedRateDate([old, fresh])).toBe(fresh)
+    // The same date, another year, one converted card and no conversion.
+    expect(sharedRateDate([old, old, null])).toBe(old)
+    expect(sharedRateDate(["2025-12-31", "2026-01-02"])).toBe("2026-01-02")
     expect(sharedRateDate([old, null, null])).toBe(null)
-    expect(sharedRateDate([old, fresh])).toBe(null)
+    expect(sharedRateDate([null, null])).toBe(null)
     expect(sharedRateDate([])).toBe(null)
   })
 

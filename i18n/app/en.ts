@@ -2528,7 +2528,7 @@ export default {
   "MoneyWidgets.incomeError": "The income could not be loaded.",
   "MoneyWidgets.spendingError": "The spending could not be loaded.",
   "MoneyWidgets.about": "about {amount}",
-  "MoneyWidgets.rates": "Converted at each day's exchange rate, the latest from {date}",
+  "MoneyWidgets.rates": "Latest exchange rate used here: {date}",
   "MoneyWidgets.netLeftOut": {
     "one": "Leaves out income and spending in {currencies}: no exchange rate for it yet.",
     "other": "Leaves out income and spending in {currencies}: no exchange rate for them yet.",
