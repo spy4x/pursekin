@@ -90,6 +90,7 @@ function postWith(body: string, intro?: string): SeedPost {
 
 /** Every post file of Pursekin's, sorted; a new post adds its own line. */
 const PURSEKIN_POSTS: string[] = [
+  `ausgaben-tracken-telegram-bot.md`,
   `best-self-hosted-budget-apps-ar.md`,
   `best-self-hosted-budget-apps-de.md`,
   `best-self-hosted-budget-apps-es.md`,
@@ -191,6 +192,7 @@ const PURSEKIN_POSTS: string[] = [
   `tablica-ucheta-rashodov-v-raznyh-valyutah.md`,
   `taqsim-almasarif-bayn-alzawjayn.md`,
   `tasjil-almasarif-sahb-naqdi.md`,
+  `telegram-bot-dlya-ucheta-rashodov.md`,
   `telegram-kakeibo-bot.md`,
   `tomobataraki-seikatsuhi-buntan.md`,
   `track-expenses-in-a-telegram-bot.md`,
