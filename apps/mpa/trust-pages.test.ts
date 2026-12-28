@@ -41,6 +41,19 @@ const HOME: Record<(typeof SITE_LANGUAGES)[number], RegExp> = {
   "zh-CN": /家里|家中|在家|我家|公寓|住宅|住所/u,
 }
 
+/** The sentence that says Pursekin's cloud uses no AI today, in each language. */
+const NO_AI_TODAY: Record<(typeof SITE_LANGUAGES)[number], string> = {
+  en: `Pursekin's cloud uses no AI today.`,
+  ru: `Сейчас облако Pursekin не использует ИИ.`,
+  es: `Hoy la nube de Pursekin no usa IA.`,
+  de: `Die Pursekin-Cloud nutzt derzeit keine KI.`,
+  "pt-BR": `Hoje a nuvem do Pursekin não usa IA.`,
+  ar: `لا تستخدم سحابة Pursekin أي ذكاء اصطناعي اليوم.`,
+  fr: `Le cloud de Pursekin n’utilise aucune IA aujourd’hui.`,
+  ja: `Pursekin のクラウドは現在、AI を使っていません。`,
+  "zh-CN": `Pursekin 云端目前不使用任何 AI。`,
+}
+
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
 /** The website as it serves these pages, with the operator's contact `links`. */
@@ -315,11 +328,20 @@ describe(`the about page`, () => {
 
   it(`promises the notice before the cloud closes that the terms promise`, async () => {
     const get = await website()
-    const notice = /close the cloud, I (?:will email|e-mail) you at least (\d+) days before/
+    const notice = /close the cloud, I (?:will )?email you at least (\d+) days before/
     const [, onAbout] = textOf(await body(get, `/about`)).match(notice)!
     const [, inTerms] = textOf(await body(get, `/terms`)).match(notice)!
 
     expect(onAbout).toBe(inTerms)
+  })
+})
+
+describe(`the English pages`, () => {
+  it(`write "email", never "e-mail"`, async () => {
+    const get = await website({ products: PRODUCTS })
+    for (const path of [`/`, ...TRUST_PAGES, `/pricing`, `/privacy`, `/terms`]) {
+      expect(await body(get, path), path).not.toMatch(/e-mail/i)
+    }
   })
 })
 
@@ -331,6 +353,27 @@ describe(`the demo button of the trust pages`, () => {
         .filter(({ event }) => event === `try-demo`)
       expect(demo.map((link) => link.from), path).toEqual([from])
     }
+  })
+})
+
+describe(`the pages about AI`, () => {
+  it(`say on /security, in every language, that Pursekin's cloud uses no AI today`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const html = await body(get, localePath(language, `/security`))
+      expect(textOf(part(html, `main`)), language).toContain(NO_AI_TODAY[language])
+    }
+  })
+
+  it(`say the same on /privacy, and list DeepSeek apart from what a person turns on`, async () => {
+    const html = await body(await website(), `/privacy`)
+    const groups = html.split(/<h[23]/)
+    const turnedOn = groups.find((group) => group.includes(`Only when you turn it on`))!
+    const deepSeek = groups.find((group) => group.includes(`<strong>DeepSeek</strong>`))!
+
+    expect(turnedOn).toContain(`<strong>Telegram</strong>`)
+    expect(turnedOn).not.toContain(`DeepSeek`)
+    expect(textOf(deepSeek)).toContain(`receives nothing, because ${NO_AI_TODAY.en}`)
   })
 })
 

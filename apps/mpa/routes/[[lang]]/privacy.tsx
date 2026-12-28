@@ -323,13 +323,6 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Only when you turn it on</h3>
       <ul>
         <li>
-          <strong>DeepSeek</strong>{" "}
-          (China): receives nothing today, because Pursekin's cloud offers no AI feature yet. When
-          it does, DeepSeek reads a masked sample of a bank statement Pursekin does not recognise,
-          writes the AI review from category names and totals, and reads the text of shop pages sent
-          for a draft expense. See <a href="#ai">What AI providers receive</a>.
-        </li>
-        <li>
           <strong>Google or GitHub</strong>: confirms who you are, if you sign in with them. They
           learn that you signed in to Pursekin, never your finances.
         </li>
@@ -340,6 +333,16 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>
           <strong>Telegram</strong>: carries your messages with the Pursekin bot, if you link it.
+        </li>
+      </ul>
+      <h3 class={GROUP}>Not used today</h3>
+      <ul>
+        <li>
+          <strong>DeepSeek</strong>{" "}
+          (China): receives nothing, because Pursekin's cloud uses no AI today. When it does,
+          DeepSeek will read a masked sample of a bank statement Pursekin does not recognise, write
+          the AI review from category names and totals, and read the text of shop pages sent for a
+          draft expense. See <a href="#ai">What AI providers receive</a>.
         </li>
       </ul>
 
@@ -452,7 +455,7 @@ export default define.page(function Privacy({ state }) {
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
         of JSON and CSV files with your account, settings, sign-in methods and the feedback you sent
-        with any reply to it, and tells you by e-mail and in the app when it is ready. You can ask
+        with any reply to it, and tells you by email and in the app when it is ready. You can ask
         for one a day. The household's owner can also export all of the household's finances as CSV.
       </p>
       <p>
@@ -464,7 +467,7 @@ export default define.page(function Privacy({ state }) {
       <p>
         Without the app, write to <a href="mailto:privacy@pursekin.com">privacy@pursekin.com</a>
         {" "}
-        from the e-mail address of your account and ask for it to be deleted. I delete it within 30
+        from the email address of your account and ask for it to be deleted. I delete it within 30
         days, by the same rules as the deletion in the app, and reply when it is done.
       </p>
       <p>

@@ -18,6 +18,7 @@ import {
   docNeighbours,
   DOCS_PATH,
   docsNavGroups,
+  guideText,
   PUBLISHED_GUIDES,
   PUBLISHED_IMAGES,
   readDoc,
@@ -70,13 +71,13 @@ export const handler = define.handlers({
     if (slug.endsWith(`.md`)) {
       const guide = PUBLISHED_GUIDES.find((guide) => `${guide.slug}.md` === slug)
       return guide
-        ? new Response(guide.text, {
+        ? new Response(guideText(guide, ctx.state.billing), {
           headers: { "content-type": `text/markdown; charset=utf-8` },
         })
         : renderNotFound(ctx)
     }
     const localize = (path: string) => localePath(ctx.state.language, path)
-    const doc = readDoc(slug, localize, apiDocsOn(ctx.state.notes))
+    const doc = readDoc(slug, localize, apiDocsOn(ctx.state.notes), ctx.state.billing)
     if (!doc) return renderNotFound(ctx)
     const path = `${DOCS_PATH}/${slug}`
     return ctx.render(

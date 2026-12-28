@@ -40,6 +40,7 @@ const config = {
   apiUrl: "http://api:8000",
   webAppOrigin: "https://www.example.com",
   apiOrigin: "https://app.example.com",
+  billing: true,
 }
 const site = config.webAppOrigin
 const info = {
