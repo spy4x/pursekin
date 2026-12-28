@@ -158,7 +158,7 @@ function plainText(text: string): string {
 /** What bank pages write for a currency besides its code and `Intl`'s symbols. */
 const LOCAL_WORDS: Record<string, string[]> = { JPY: [`円`], CNY: [`元`], RUB: [`руб.`, `руб`] }
 
-/** The signs `currency` may carry, longest first: "US$" before "$". Many pages write a bare sign. */
+/** The signs `currency` may carry, longest first: "US$" before "$". */
 function currencySigns(currency: string, language: string): string[] {
   const symbols = [language, `en`].flatMap((locale) =>
     ([`symbol`, `narrowSymbol`] as const).flatMap((currencyDisplay) =>
@@ -168,7 +168,7 @@ function currencySigns(currency: string, language: string): string[] {
     )
   )
   const own = [`${currency.slice(0, 2)}$`, ...symbols, ...LOCAL_WORDS[currency] ?? []]
-  return [...own, `$`, `€`, `¥`].sort((a, b) => b.length - a.length)
+  return own.sort((a, b) => b.length - a.length)
 }
 
 /** `text` without the first of `names` that it starts or ends with. */

@@ -152,7 +152,7 @@ describe(`readAmount`, () => {
   })
 
   it(`takes an amount pasted with its currency, on either side`, () => {
-    expect(readAmount(`€1,200`, `USD`, `en`)).toBe(120000)
+    expect(readAmount(`€1,200`, `EUR`, `en`)).toBe(120000)
     expect(readAmount(`US$ 1,200.50`, `USD`, `en`)).toBe(120050)
     expect(readAmount(`1.140 €`, `EUR`, `es`)).toBe(114000)
     expect(readAmount(`1.163 EUR`, `EUR`, `de`)).toBe(116300)
@@ -198,9 +198,14 @@ describe(`readAmount`, () => {
       expect(readAmount(`100 CN¥`, `CNY`, language)).toBe(10000)
       expect(readAmount(`R$100`, `ZAR`, language)).toBe(`invalid`)
       expect(readAmount(`€$5`, `EUR`, language)).toBe(`invalid`)
-      for (const sign of [`$`, `€`, `¥`]) {
-        expect(readAmount(`${sign}100`, `USD`, language)).toBe(10000)
-      }
+      expect(readAmount(`$100`, `USD`, language)).toBe(10000)
+      expect(readAmount(`$100`, `MXN`, language)).toBe(10000)
+      expect(readAmount(`€100`, `EUR`, language)).toBe(10000)
+      expect(readAmount(`¥100`, `CNY`, language)).toBe(10000)
+      expect(readAmount(`¥100`, `JPY`, language)).toBe(100)
+      expect(readAmount(`€100`, `USD`, language)).toBe(`invalid`)
+      expect(readAmount(`¥100`, `USD`, language)).toBe(`invalid`)
+      expect(readAmount(`$100`, `EUR`, language)).toBe(`invalid`)
     }
     expect(readAmount(`1200 kr`, `SEK`, `en`)).toBe(120000)
     expect(readAmount(`1200 kr`, `USD`, `en`)).toBe(`invalid`)
