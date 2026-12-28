@@ -394,13 +394,22 @@ export default {
   "FeatureImport.title": "Kontoauszug einfach importieren",
   "FeatureImport.lead":
     "Lade die Datei hoch, die deine Bank für ein Konto exportiert, prüfe jede Zeile und speichere alles als einen Import, den du rückgängig machen kannst.",
-  "FeatureImport.fact1": "Liest CSV bekannter Banken, OFX, QFX, QIF, CAMT.053 und MT940",
+  "FeatureImport.fact1": "Liest CSV, OFX, QFX, QIF, CAMT.053 und MT940",
   "FeatureImport.fact2": "Zeilen, die schon im Konto stehen, werden übersprungen: nichts doppelt",
   "FeatureImport.fact3":
     "Jede Zeile bekommt die Kategorie ihres Empfängers, ein Gegenstück in einem anderen Konto wird zur Umbuchung",
   "FeatureImport.fact4": "Ein Klick auf Rückgängig entfernt den ganzen Import",
-  "FeatureImport.notYetPdf": "PDF-Auszüge und Bankformate, die Pursekin nicht kennt",
+  "FeatureImport.notYetPdf": "Kontoauszüge als PDF",
   "FeatureImport.code": "Code des Kontoauszug-Imports lesen",
+  "FeatureNoBankLogin.nav": "Ohne Bank-Login",
+  "FeatureNoBankLogin.title": "Geld im Blick, ohne dein Bankkonto zu verknüpfen",
+  "FeatureNoBankLogin.lead":
+    "Trag eine Buchung beim Bezahlen ein oder lade die Datei hoch, die du bei deiner Bank herunterlädst. Von allein kommt nichts, deine Kontostände sind also so aktuell wie dein letzter Import.",
+  "FeatureNoBankLogin.fact1": "Fragt nie nach deinen Bankzugangsdaten",
+  "FeatureNoBankLogin.fact2":
+    "Liest die CSV-, OFX-, QFX-, QIF-, CAMT.053- oder MT940-Datei, die du herunterlädst",
+  "FeatureNoBankLogin.fact3": "Du prüfst jede Zeile, bevor sie gespeichert wird",
+  "FeatureNoBankLogin.code": "Nachlesen, welche Dateien es annimmt",
   "FeatureDeploy.nav": "Selbst hosten",
   "FeatureDeploy.title": "Läuft auf deinem eigenen Server",
   "FeatureDeploy.lead":
@@ -857,6 +866,39 @@ export default {
     "Die Buchungsansicht von Pursekin mit Beispielausgaben, darunter eine Zahlung in einer anderen Währung mit beiden Beträgen.",
   "FeaturePageImport.caption":
     "Beispieldaten. Importierte Zeilen landen bei deinen Buchungen, wie jede Buchung, die du eintippst.",
+  "FeaturePageNoBankLogin.name": "Ohne Bank-Login",
+  "FeaturePageNoBankLogin.title": "Haushaltsbuch-App ohne Kontoanbindung",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin fragt nie nach deinem Bank-Login. Trag Buchungen selbst ein oder importiere die Datei deiner Bank, in jeder Währung, und prüfe jede Zeile.",
+  "FeaturePageNoBankLogin.h1": "Gibt es eine Haushaltsbuch-App ohne Kontoanbindung?",
+  "FeaturePageNoBankLogin.answer":
+    "Ja. Pursekin fragt nie nach deinen Bankzugangsdaten und hat keine Verbindung zu deiner Bank. Du trägst Buchungen selbst ein oder importierst die Datei, die du bei deiner Bank herunterlädst, und prüfst jede Zeile, bevor sie gespeichert wird.",
+  "FeaturePageNoBankLogin.summary":
+    "Dein Bankpasswort bleibt bei dir: Buchungen eintragen oder die Datei deiner Bank importieren.",
+  "FeaturePageNoBankLogin.how1":
+    "Lade einen Kontoauszug auf der Website deiner Bank herunter und importiere ihn. Pursekin liest CSV-, OFX-, QFX-, QIF-, CAMT.053- und MT940-Dateien. Oder trag eine Buchung gleich beim Bezahlen ein. Für Miete und Gehalt gibt es wiederkehrende Buchungen, die Pursekin an ihrem Datum einträgt.",
+  "FeaturePageNoBankLogin.how2":
+    "Das kostet dich etwas Zeit. Von allein kommt nichts: Du lädst eine Datei herunter und prüfst ihre Zeilen, zum Beispiel einmal im Monat. Deine Kontostände sind nur so aktuell wie dein letzter Import oder deine letzte Buchung.",
+  "FeaturePageNoBankLogin.accessQuestion":
+    "Kann Pursekin mein Bankkonto einsehen oder mein Geld bewegen?",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "Nein. Es hat keine Verbindung zu deiner Bank, kennt also nur, was du einträgst oder importierst, und kann keine Zahlung auslösen.",
+  "FeaturePageNoBankLogin.banksQuestion": "Funktioniert es mit meiner Bank?",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "Ja. Es funktioniert mit jeder Bank, bei der du einen Kontoauszug als CSV, OFX, QFX, QIF, CAMT.053 oder MT940 herunterladen kannst. Kennt Pursekin die Spalten einer CSV-Datei nicht, wählst du aus, wo Datum, Betrag und Empfänger stehen, und es merkt sich das. Ein PDF allein reicht nicht.",
+  "FeaturePageNoBankLogin.typingQuestion": "Muss ich alles von Hand eintragen?",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "Nein. Ein Import übernimmt einen ganzen Kontoauszug, und Pursekin schlägt die Kategorie vor, die du demselben Empfänger schon einmal gegeben hast. Wiederkehrende Buchungen tragen Miete und Gehalt an ihrem Datum ein. Bargeld trägst du weiter selbst ein.",
+  "FeaturePageNoBankLogin.connectedQuestion": "Ist eine App mit Kontoanbindung für manche besser?",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "Ja. Nimm so eine App, wenn Buchungen von allein erscheinen sollen oder du weißt, dass du keine Datei herunterladen wirst. YNAB verbindet sich mit ausgewählten Banken in den USA, Kanada, Großbritannien und der EU. Sure, das du selbst hosten kannst, nutzt Anbieter wie Plaid und SimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "Ist das sicherer, als mein Bankkonto zu verbinden?",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "Ja. Es gibt keinen Verbindungsdienst zwischen deiner Bank und Pursekin, der deine Daten ebenfalls hat. Pursekin speichert trotzdem, was du importierst, und in der Datei mit dem Kontoauszug stehen deine Zahlungen. Bewahre sie also so sorgfältig auf wie einen Auszug auf Papier.",
+  "FeaturePageNoBankLogin.alt":
+    "Die Kontenansicht von Pursekin: eine Gesamtsumme in Euro über Beispielkonten in thailändischen Baht, britischen Pfund, Euro und US-Dollar.",
+  "FeaturePageNoBankLogin.caption":
+    "Beispieldaten. Die Kontostände ergeben sich aus den Buchungen, die du einträgst oder importierst.",
   "FeaturePageMissing.title": "Diese Funktionsseite gibt es hier nicht",
   "FeaturePageMissing.description":
     "Vielleicht ist sie umgezogen. Alle Funktionen findest du auf der Funktionsseite.",
@@ -1555,7 +1597,8 @@ export default {
     "In der Pursekin-Cloud hat jeder Haushalt seinen eigenen Tarif für {monthly} im Monat, {yearly} im Jahr oder einmalig {once}. Selbst hosten ist kostenlos.",
   "AudienceCouples.limit1": "Ein Konto in einem gemeinsamen Haushalt verbergen.",
   "AudienceCouples.limit2": "Kosten aufteilen oder ausrechnen, wer wem etwas schuldet.",
-  "AudienceCouples.limit3": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
+  "AudienceCouples.limit3":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceCouples.q1":
     "Kann ich in einem gemeinsamen Haushalt ein Konto vor meiner Partnerin oder meinem Partner verbergen?",
   "AudienceCouples.a1":
@@ -1595,7 +1638,8 @@ export default {
   "AudienceFamilies.ownerDetail": "Kann den Haushalt zusätzlich übertragen.",
   "AudienceFamilies.limit1": "Benutzerkonten für Kinder oder Taschengeld anbieten.",
   "AudienceFamilies.limit2": "Konten vor anderen Mitgliedern verbergen.",
-  "AudienceFamilies.limit3": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
+  "AudienceFamilies.limit3":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceFamilies.q1": "Fehlen dem selbst gehosteten Pursekin Funktionen?",
   "AudienceFamilies.a1":
     "Nein. Es ist derselbe Code, mit allen Funktionen und ohne Mitgliederlimit.",
@@ -1640,7 +1684,8 @@ export default {
   "AudienceSmallBusiness.limit1": "Bücher nach der doppelten Buchführung führen.",
   "AudienceSmallBusiness.limit2": "Rechnungen verschicken.",
   "AudienceSmallBusiness.limit3": "Steuerberichte erstellen.",
-  "AudienceSmallBusiness.limit4": "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein.",
+  "AudienceSmallBusiness.limit4":
+    "Sich mit deiner Bank verbinden: Du trägst Buchungen selbst ein oder importierst die Datei deiner Bank.",
   "AudienceSmallBusiness.q1": "Kann Pursekin meine Buchhaltungssoftware ersetzen?",
   "AudienceSmallBusiness.a1":
     "Nein. Pursekin ist keine Buchhaltungssoftware: Es gibt keine doppelte Buchführung, keine Rechnungen und keine Steuerberichte. Dafür behältst du das Programm deiner Buchhaltung.",
@@ -1652,7 +1697,7 @@ export default {
     "Ja. Lege für beides jeweils eine eigene Gruppe an, und mit einem Login wechselst du zwischen ihnen. Alle in einer Gruppe sehen sämtliche Konten und Buchungen.",
   "AudienceSmallBusiness.q4": "Verbindet sich Pursekin mit unserer Bank?",
   "AudienceSmallBusiness.a4":
-    "Nein. Pursekin hat keine Bankanbindung, du trägst Buchungen also selbst ein. Regelmäßige Zahlungen deckst du mit wiederkehrenden Buchungen ab.",
+    "Nein. Pursekin hat keine Bankanbindung, du trägst Buchungen also selbst ein oder importierst die Datei deiner Bank. Regelmäßige Zahlungen deckst du mit wiederkehrenden Buchungen ab.",
   "AudienceSmallBusiness.alt":
     "Die Buchungsansicht von Pursekin mit Beispielausgaben, darunter eine Zahlung in einer anderen Währung mit beiden Beträgen.",
   "AudienceSmallBusiness.caption":
@@ -1720,6 +1765,7 @@ export default {
   "SecurityBank.title": "Dein Bank-Login bleibt bei dir",
   "SecurityBank.files":
     "Pursekin verbindet sich nicht mit deiner Bank. Du lädst eine Datei hoch, die deine Bank exportiert, oder tippst deine Buchungen selbst ein.",
+  "SecurityBank.how": "So funktioniert Pursekin ohne Bank-Login",
   "SecurityBank.card":
     "Du zahlst über Stripe und dessen Dienst Link. Deine Kartennummer geht an sie, Pursekin sieht sie nie.",
   "SecurityWhere.title": "Wo deine Daten liegen",

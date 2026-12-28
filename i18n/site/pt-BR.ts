@@ -395,13 +395,21 @@ export default {
   "FeatureImport.title": "Importe seu extrato bancário",
   "FeatureImport.lead":
     "Envie o arquivo que seu banco exporta de uma conta, confira cada linha e salve tudo como uma única importação que você pode desfazer.",
-  "FeatureImport.fact1": "Lê CSV dos bancos que conhece, OFX, QFX, QIF, CAMT.053 e MT940",
+  "FeatureImport.fact1": "Lê CSV, OFX, QFX, QIF, CAMT.053 e MT940",
   "FeatureImport.fact2": "Linhas que já estão na conta são puladas, então nada é salvo duas vezes",
   "FeatureImport.fact3":
     "Cada linha recebe uma categoria pelo favorecido, e um par em outra conta vira transferência",
   "FeatureImport.fact4": "Um único Desfazer remove a importação inteira",
-  "FeatureImport.notYetPdf": "Extratos em PDF e formatos de banco que o Pursekin não conhece",
+  "FeatureImport.notYetPdf": "Extratos em PDF",
   "FeatureImport.code": "Ler o código da importação de extratos",
+  "FeatureNoBankLogin.nav": "Sem conectar o banco",
+  "FeatureNoBankLogin.title": "Controle seu dinheiro sem conectar o banco",
+  "FeatureNoBankLogin.lead":
+    "Anote um lançamento quando pagar ou envie o arquivo que seu banco deixa você baixar. Nada chega sozinho, então seus saldos estão tão em dia quanto a sua última importação.",
+  "FeatureNoBankLogin.fact1": "Nunca pede a senha do seu banco",
+  "FeatureNoBankLogin.fact2": "Lê o arquivo CSV, OFX, QFX, QIF, CAMT.053 ou MT940 que você baixa",
+  "FeatureNoBankLogin.fact3": "Você confere cada linha antes que ela seja salva",
+  "FeatureNoBankLogin.code": "Veja quais arquivos ele aceita",
   "FeatureDeploy.nav": "Hospedagem própria",
   "FeatureDeploy.title": "Roda no seu próprio servidor",
   "FeatureDeploy.lead":
@@ -853,6 +861,40 @@ export default {
     "A tela de lançamentos do Pursekin com despesas de exemplo, incluindo um pagamento em outra moeda com os dois valores.",
   "FeaturePageImport.caption":
     "Dados de exemplo. As linhas importadas vão para seus lançamentos, como qualquer um que você digita.",
+  "FeaturePageNoBankLogin.name": "Sem conectar o banco",
+  "FeaturePageNoBankLogin.title": "App de controle de gastos sem conectar o banco",
+  "FeaturePageNoBankLogin.description":
+    "Sem Open Finance e sem senha do banco. Anote seus gastos ou importe o arquivo do seu banco, em qualquer moeda, e confira cada linha antes.",
+  "FeaturePageNoBankLogin.h1": "Existe app de controle de gastos sem conectar o banco?",
+  "FeaturePageNoBankLogin.answer":
+    "Sim. O Pursekin nunca pede a senha do seu banco e não tem conexão com ele, nem por Open Finance. Você anota os lançamentos ou importa o arquivo que seu banco deixa você baixar, e confere cada linha antes que ela seja salva.",
+  "FeaturePageNoBankLogin.summary":
+    "A senha do banco fica com você: anote os lançamentos ou importe o arquivo do banco.",
+  "FeaturePageNoBankLogin.how1":
+    "Baixe um extrato no site do seu banco e importe. O Pursekin lê arquivos CSV, OFX, QFX, QIF, CAMT.053 e MT940. Ou anote um lançamento quando pagar. Aluguel e salário podem ser lançamentos recorrentes, que o Pursekin adiciona na data certa.",
+  "FeaturePageNoBankLogin.how2":
+    "Isso custa um pouco do seu tempo. Nada chega sozinho: você baixa um arquivo e confere as linhas, por exemplo uma vez por mês. Seus saldos só estão em dia até a última importação ou o último lançamento.",
+  "FeaturePageNoBankLogin.accessQuestion":
+    "O Pursekin consegue ver minha conta no banco ou mexer no meu dinheiro?",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "Não. Ele não tem conexão com o seu banco, então guarda só o que você anota ou importa, e não consegue fazer pagamentos.",
+  "FeaturePageNoBankLogin.banksQuestion": "Funciona com o meu banco?",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "Sim. Funciona com qualquer banco que deixe você baixar um extrato em CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Se o Pursekin não conhecer as colunas de um CSV, você escolhe quais têm a data, o valor e o favorecido, e ele lembra. Só o PDF não serve.",
+  "FeaturePageNoBankLogin.typingQuestion": "Vou ter que digitar tudo?",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "Não. Uma importação traz um extrato inteiro, e o Pursekin sugere a categoria que você já deu ao mesmo favorecido. Os lançamentos recorrentes adicionam aluguel e salário na data certa. O que você paga em dinheiro ainda precisa ser digitado.",
+  "FeaturePageNoBankLogin.connectedQuestion":
+    "Um app conectado ao banco é melhor para algumas pessoas?",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "Sim. Escolha um se você quer que os lançamentos apareçam sozinhos ou se sabe que não vai baixar um arquivo. O YNAB se conecta a alguns bancos dos EUA, do Canadá, do Reino Unido e da UE. O Sure, que você pode hospedar, se conecta por provedores como Plaid e SimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "É mais seguro do que conectar meu banco?",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "Sim. Não há um serviço de conexão entre o seu banco e o Pursekin que também guarde seus dados. Mesmo assim, o Pursekin armazena o que você importa, e o arquivo do extrato mostra seus pagamentos, então guarde-o com o mesmo cuidado que um extrato em papel.",
+  "FeaturePageNoBankLogin.alt":
+    "Tela de contas do Pursekin: um total só em euros acima de contas de exemplo em bahts tailandeses, libras esterlinas, euros e dólares americanos.",
+  "FeaturePageNoBankLogin.caption":
+    "Dados de exemplo. Os saldos vêm dos lançamentos que você anota ou importa.",
   "FeaturePageMissing.title": "Esta página de recurso não está aqui",
   "FeaturePageMissing.description":
     "Talvez tenha mudado de lugar. Todos os recursos estão na página de recursos.",
@@ -1554,7 +1596,7 @@ export default {
   "AudienceCouples.limit1": "Esconder uma conta dentro de um grupo compartilhado.",
   "AudienceCouples.limit2": "Dividir despesas ou calcular quem deve a quem.",
   "AudienceCouples.limit3":
-    "Conectar ao seu banco: você adiciona os lançamentos por conta própria.",
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceCouples.q1":
     "Posso esconder uma conta do meu parceiro ou parceira em um grupo compartilhado?",
   "AudienceCouples.a1":
@@ -1595,7 +1637,7 @@ export default {
   "AudienceFamilies.limit1": "Oferecer contas de usuário para crianças ou mesadas.",
   "AudienceFamilies.limit2": "Esconder contas de outros membros.",
   "AudienceFamilies.limit3":
-    "Conectar ao seu banco: você adiciona os lançamentos por conta própria.",
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceFamilies.q1": "Falta algum recurso no Pursekin auto-hospedado?",
   "AudienceFamilies.a1": "Não. É o mesmo código, com todos os recursos e sem limite de membros.",
   "AudienceFamilies.q2": "Meu filho ou minha filha pode ter conta de usuário própria ou mesada?",
@@ -1640,7 +1682,7 @@ export default {
   "AudienceSmallBusiness.limit2": "Emitir notas fiscais.",
   "AudienceSmallBusiness.limit3": "Preparar relatórios fiscais.",
   "AudienceSmallBusiness.limit4":
-    "Conectar ao seu banco: você adiciona os lançamentos por conta própria.",
+    "Conectar ao seu banco: você adiciona as transações ou importa o arquivo do banco.",
   "AudienceSmallBusiness.q1": "O Pursekin pode substituir meu software de contabilidade?",
   "AudienceSmallBusiness.a1":
     "Não. O Pursekin não é um software de contabilidade: não tem livro-razão de partidas dobradas, notas fiscais nem relatórios fiscais. Para isso, continue usando a ferramenta do seu contador.",
@@ -1652,7 +1694,7 @@ export default {
     "Sim. Coloque cada um no próprio grupo e alterne entre eles com um só login. Todos em um grupo veem todas as contas e todos os lançamentos dele.",
   "AudienceSmallBusiness.q4": "O Pursekin se conecta ao nosso banco?",
   "AudienceSmallBusiness.a4":
-    "Não. O Pursekin não sincroniza com bancos, então você adiciona os lançamentos por conta própria. Os lançamentos recorrentes cobrem os que se repetem.",
+    "Não. O Pursekin não sincroniza com bancos, então você adiciona os lançamentos por conta própria ou importa o arquivo do banco. Os lançamentos recorrentes cobrem os que se repetem.",
   "AudienceSmallBusiness.alt":
     "Tela de lançamentos do Pursekin com gastos de exemplo, incluindo um pagamento em outra moeda com os dois valores.",
   "AudienceSmallBusiness.caption":
@@ -1717,6 +1759,7 @@ export default {
   "SecurityBank.title": "A senha do seu banco fica com você",
   "SecurityBank.files":
     "O Pursekin não se conecta ao seu banco. Você envia um arquivo que o banco exporta ou digita os lançamentos por conta própria.",
+  "SecurityBank.how": "Como o Pursekin funciona sem conectar o banco",
   "SecurityBank.card":
     "Você paga pelo Stripe e pelo serviço dele, o Link. O número do cartão vai para eles, e o Pursekin nunca o vê.",
   "SecurityWhere.title": "Onde seus dados ficam",

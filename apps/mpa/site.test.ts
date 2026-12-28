@@ -1059,7 +1059,7 @@ describe("the public website", () => {
     )
     expect(english).toEqual({
       "/": "2026-12-28T00:00:00.000Z",
-      "/features": "2026-12-27T00:00:00.000Z",
+      "/features": "2026-12-28T00:00:00.000Z",
       ...Object.fromEntries(
         FEATURE_PAGES.map(({ slug, updated }) => [`/features/${slug}`, `${updated}T00:00:00.000Z`]),
       ),

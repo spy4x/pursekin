@@ -384,13 +384,22 @@ export default {
   "FeatureImport.title": "銀行明細をそのまま取り込む",
   "FeatureImport.lead":
     "銀行が口座ごとに書き出すファイルをアップロードし、1 行ずつ確認して、取り消しできる 1 回のインポートとして保存します。",
-  "FeatureImport.fact1": "対応銀行の CSV、OFX、QFX、QIF、CAMT.053、MT940 を読み込みます",
+  "FeatureImport.fact1": "CSV、OFX、QFX、QIF、CAMT.053、MT940 を読み込みます",
   "FeatureImport.fact2": "口座にすでにある行はスキップするので、二重に保存されません",
   "FeatureImport.fact3":
     "各行には支払先からカテゴリが付き、別の口座に対になる行があれば振替になります",
   "FeatureImport.fact4": "1 回の取り消しでインポート全体を元に戻せます",
-  "FeatureImport.notYetPdf": "PDF の明細や、Pursekin が知らない銀行の形式",
+  "FeatureImport.notYetPdf": "PDF の明細",
   "FeatureImport.code": "明細インポートのコードを読む",
+  "FeatureNoBankLogin.nav": "銀行連携なし",
+  "FeatureNoBankLogin.title": "銀行と連携せずに、お金を記録",
+  "FeatureNoBankLogin.lead":
+    "支払いのときに取引を入力するか、銀行からダウンロードしたファイルをアップロードします。自動では何も入らないので、残高は最後にインポートした時点のものです。",
+  "FeatureNoBankLogin.fact1": "銀行のログイン情報を求めることはありません",
+  "FeatureNoBankLogin.fact2":
+    "ダウンロードした CSV、OFX、QFX、QIF、CAMT.053、MT940 ファイルを読み込みます",
+  "FeatureNoBankLogin.fact3": "保存する前に、すべての行を確認できます",
+  "FeatureNoBankLogin.code": "対応するファイルをコードで確認",
   "FeatureDeploy.nav": "セルフホスト",
   "FeatureDeploy.title": "あなたのサーバーで動く",
   "FeatureDeploy.lead":
@@ -827,6 +836,39 @@ export default {
     "Pursekin の取引画面。サンプルの支出が並び、別の通貨での支払いは両方の金額で表示されています。",
   "FeaturePageImport.caption":
     "サンプルデータ。取り込んだ行は、手で入力した記録と同じように取引に並びます。",
+  "FeaturePageNoBankLogin.name": "銀行連携なし",
+  "FeaturePageNoBankLogin.title": "銀行連携なしで使える家計簿アプリ",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin が銀行のログイン情報を求めることはありません。取引を入力するか、銀行のファイルを取り込み、1 行ずつ確認して保存します。どの通貨でも使えます。",
+  "FeaturePageNoBankLogin.h1": "銀行連携なしで使える家計簿アプリはありますか？",
+  "FeaturePageNoBankLogin.answer":
+    "はい。Pursekin は銀行のログイン情報を求めず、銀行とも接続しません。取引を自分で入力するか、銀行からダウンロードしたファイルを取り込み、すべての行を確認してから保存します。",
+  "FeaturePageNoBankLogin.summary":
+    "銀行のパスワードは渡さずに、取引を入力するか、銀行のファイルを取り込めます。",
+  "FeaturePageNoBankLogin.how1":
+    "銀行のサイトで明細をダウンロードして取り込みます。Pursekin は CSV、OFX、QFX、QIF、CAMT.053、MT940 のファイルを読み込みます。支払いのときに取引を入力することもできます。家賃や給料は定期取引にすれば、Pursekin がその日付に追加します。",
+  "FeaturePageNoBankLogin.how2":
+    "その分、少し手間がかかります。自動では何も入らないため、たとえば月に 1 回、ファイルをダウンロードして行を確認します。残高は、最後にインポートまたは入力した時点のものです。",
+  "FeaturePageNoBankLogin.accessQuestion":
+    "Pursekin が銀行口座を見たり、お金を動かしたりすることはありますか？",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "いいえ。銀行とは接続していないため、Pursekin にあるのは入力または取り込んだ内容だけです。支払いを行うこともできません。",
+  "FeaturePageNoBankLogin.banksQuestion": "自分の銀行でも使えますか？",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "はい。明細を CSV、OFX、QFX、QIF、CAMT.053、MT940 のいずれかでダウンロードできる銀行なら使えます。Pursekin が知らない CSV の場合は、日付、金額、支払先の列を選ぶと、その設定を記憶します。PDF だけでは取り込めません。",
+  "FeaturePageNoBankLogin.typingQuestion": "すべて手で入力する必要がありますか？",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "いいえ。インポートすれば明細をまるごと取り込めます。以前に同じ支払先に付けたカテゴリも、Pursekin が提案します。家賃や給料は、定期取引がその日付に追加します。現金の支払いは自分で入力します。",
+  "FeaturePageNoBankLogin.connectedQuestion": "銀行連携のあるアプリのほうが合う人もいますか？",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "はい。取引が自動で入ってほしい方や、ファイルをダウンロードするのは続かないと思う方には、連携のあるアプリが合います。YNAB は米国、カナダ、英国、EU の一部の銀行と接続します。自分でホストできる Sure は、Plaid や SimpleFIN などのサービスを通じて接続します。",
+  "FeaturePageNoBankLogin.saferQuestion": "銀行と連携するより安全ですか？",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "はい。銀行と Pursekin の間に、あなたのデータを持つ接続サービスが入りません。ただし、取り込んだ内容は Pursekin に保存されます。明細のファイルには支払いの内容が載っているので、紙の明細と同じように大切に保管してください。",
+  "FeaturePageNoBankLogin.alt":
+    "Pursekin の口座画面。ユーロの合計がひとつあり、その下にタイバーツ、英ポンド、ユーロ、米ドルのサンプル口座が並んでいます。",
+  "FeaturePageNoBankLogin.caption":
+    "サンプルデータです。残高は、入力または取り込んだ取引から計算します。",
   "FeaturePageMissing.title": "この機能ページは見つかりません",
   "FeaturePageMissing.description":
     "ページが移動した可能性があります。すべての機能は機能ページにまとめています。",
@@ -1505,7 +1547,7 @@ export default {
     "Pursekin のクラウドでは、世帯ごとにプランが必要で、料金は月 {monthly}、年 {yearly}、または買い切り {once} です。セルフホストは無料です。",
   "AudienceCouples.limit1": "共有の世帯の中で、特定の口座を隠すこと。",
   "AudienceCouples.limit2": "割り勘や、誰がいくら払うべきかの計算。",
-  "AudienceCouples.limit3": "銀行との連携。取引はご自身で入力します。",
+  "AudienceCouples.limit3": "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceCouples.q1": "共有の世帯で、パートナーに口座を隠せますか？",
   "AudienceCouples.a1":
     "いいえ。世帯のメンバーは全員、その世帯のすべての口座と取引を見られます。分けておきたいお金は別の世帯に入れ、同じログインで切り替えてください。",
@@ -1543,7 +1585,7 @@ export default {
   "AudienceFamilies.ownerDetail": "世帯の譲渡もできます。",
   "AudienceFamilies.limit1": "子ども用アカウントやお小遣いの機能。",
   "AudienceFamilies.limit2": "ほかのメンバーから口座を隠すこと。",
-  "AudienceFamilies.limit3": "銀行との連携。取引はご自身で入力します。",
+  "AudienceFamilies.limit3": "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceFamilies.q1": "セルフホスト版の Pursekin に足りない機能はありますか？",
   "AudienceFamilies.a1": "いいえ。同じコードで、すべての機能が使え、メンバー数の上限もありません。",
   "AudienceFamilies.q2": "子どもに専用のアカウントを持たせたり、お小遣いを管理したりできますか？",
@@ -1584,7 +1626,8 @@ export default {
   "AudienceSmallBusiness.limit1": "複式簿記の帳簿をつけること。",
   "AudienceSmallBusiness.limit2": "請求書の送付。",
   "AudienceSmallBusiness.limit3": "税務レポートの作成。",
-  "AudienceSmallBusiness.limit4": "銀行との連携。取引はご自身で入力します。",
+  "AudienceSmallBusiness.limit4":
+    "銀行との接続：取引は自分で追加するか、銀行のファイルを取り込みます。",
   "AudienceSmallBusiness.q1": "Pursekin は会計ソフトの代わりになりますか？",
   "AudienceSmallBusiness.a1":
     "いいえ。Pursekin は会計ソフトではありません。複式簿記の帳簿、請求書、税務レポートの機能はありません。これらには、会計担当者が使うツールをお使いください。",
@@ -1596,7 +1639,7 @@ export default {
     "はい。それぞれを別のグループに入れれば、ひとつのログインで切り替えられます。グループのメンバーは全員、そのグループのすべての口座と取引を見られます。",
   "AudienceSmallBusiness.q4": "Pursekin は銀行と連携しますか？",
   "AudienceSmallBusiness.a4":
-    "いいえ。Pursekin に銀行との同期機能はないため、取引はご自身で入力します。繰り返す取引は、定期取引で記録できます。",
+    "いいえ。Pursekin に銀行との同期機能はないため、取引はご自身で入力するか、銀行のファイルを取り込みます。繰り返す取引は、定期取引で記録できます。",
   "AudienceSmallBusiness.alt":
     "Pursekin の取引画面。サンプルの支出が並び、別の通貨での支払いには両方の金額が表示されています。",
   "AudienceSmallBusiness.caption":
@@ -1661,6 +1704,7 @@ export default {
   "SecurityBank.title": "銀行のログイン情報は手元に残ります",
   "SecurityBank.files":
     "Pursekin は銀行に接続しません。銀行からエクスポートしたファイルをアップロードするか、取引を自分で入力します。",
+  "SecurityBank.how": "銀行連携なしで Pursekin を使う方法",
   "SecurityBank.card":
     "支払いには Stripe とそのサービス Link を使います。カード番号はそちらに送られ、Pursekin が見ることはありません。",
   "SecurityWhere.title": "データの保存場所",

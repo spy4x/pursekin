@@ -270,14 +270,15 @@ function FeaturePageBody(
 }
 
 /**
- * The three feature pages after this one as cards, wrapping round at the end so every page is
- * offered on three others, then the way to every feature.
+ * Three other feature pages as cards: the page's `related` one, if it names one, then the pages
+ * after it, wrapping round at the end so no page is left out. Then the way to every feature.
  */
 function OtherFeatures({ current }: { current: string }): JSX.Element {
   const { t, language, href } = useSite()
   const at = FEATURE_PAGES.findIndex(({ slug }) => slug === current)
-  const others = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
-    .map((other) => featurePageIn(t, other))
+  const next = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
+  const others = FEATURE_PAGES.filter(({ slug }) => slug === FEATURE_PAGES[at].related)
+    .concat(next).slice(0, 3).map((other) => featurePageIn(t, other))
   return (
     <Band id="other-features" labelledBy="other-features-title">
       <div class="flex flex-col gap-8">

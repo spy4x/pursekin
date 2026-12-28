@@ -21,6 +21,7 @@ const SECTIONS = [
   `live-sync`,
   `telegram-bot`,
   `import`,
+  `no-bank-login`,
   `export`,
   `languages`,
   `deploy`,
