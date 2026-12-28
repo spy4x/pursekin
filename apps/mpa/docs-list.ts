@@ -36,14 +36,12 @@ export const DOCS_INDEX = {
     `How to add accounts, import a bank statement, set a budget and share it, and how to run Pursekin on your own server. The same guides as the repository's \`docs\` folder.`,
 }
 
-/** First steps on a copy that sells nothing: no plan to choose, and the copy's own server first. */
+/** First steps on a copy that sells nothing names the copy's own server first. */
 function firstStepsSelfHosted(text: string): string {
-  return text
-    .replace(/(\[app\.pursekin\.com\]\([^)]*\)), or on (the server of\s+[^.]+)\./, `$2, or on $1.`)
-    .replace(/^1\. On the cloud, .*\n(?: .*\n)*/m, ``)
-    .replace(/^[2-9](?=\. )/gm, (step) => `${Number(step) - 1}`)
-    .replace(/^- \*\*The app says the group has no paid plan.*\n(?: .*\n)*/m, ``)
-    .replace(`invite people, pay for a plan or link`, `invite people or link`)
+  return text.replace(
+    /(\[app\.pursekin\.com\]\([^)]*\)), or on (the server of\s+[^.]+)\./,
+    `$2, or on $1.`,
+  )
 }
 
 /**
@@ -103,7 +101,8 @@ export const PUBLISHED_DOCS: readonly PublishedDocGroup[] = [
         file: `docs/pursekin/export-and-leave.md`,
         slug: `export-and-leave`,
         text: exportAndLeave,
-        summary: `Download everything, cancel the plan, delete the account.`,
+        summary:
+          `Download everything<!-- cloud -->, cancel the plan<!-- /cloud -->, then delete the account.`,
       },
     ],
   },

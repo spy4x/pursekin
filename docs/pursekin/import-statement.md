@@ -49,7 +49,7 @@ between two accounts in the same currency.
   **Undo import**. Its transactions move to the deleted ones, where you can restore them for 30
   days.
 - **You can't import at all.** The public demo and guest accounts can't import files, and neither
-  can a viewer. On the cloud, the household needs a plan.
+  can a viewer.<!-- cloud --> On the cloud, the household needs a plan.<!-- /cloud -->
 
 Moving from another app? On the Accounts page, open **More actions** and choose **Import from
 another app…** instead. It reads the exports of Firefly III, YNAB, Actual Budget and others.

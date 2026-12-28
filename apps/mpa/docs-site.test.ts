@@ -6,6 +6,7 @@ import { fromFileUrl } from "@std/path"
 import { renderApiDocs } from "./api-docs.ts"
 import { REPOSITORY_URL } from "./brand.ts"
 import {
+  cloudText,
   DOC_SLUGS,
   docNeighbours,
   firstSentence,
@@ -271,5 +272,61 @@ describe(`firstSentence`, () => {
     const cut = firstSentence(`${`word `.repeat(60)}end.`)!
     expect(cut.length).toBeLessThanOrEqual(155)
     expect(cut).toMatch(/word…$/)
+  })
+})
+
+/** The lines of a guide where a cloud marker is misspelt, unpaired or hides the line from GitHub. */
+function strayMarkers(markdown: string): string[] {
+  const stray: string[] = []
+  let open: { alone: boolean; line: string } | undefined
+  for (const line of markdown.split(`\n`)) {
+    for (const [comment] of line.matchAll(/<!--(?:.*?-->)?/g)) {
+      const alone = line === comment
+      // A line that starts with a comment is raw HTML to GitHub, so only a marker may fill one.
+      if (!alone && line.trimStart().startsWith(comment)) stray.push(line)
+      if (comment === `<!-- cloud -->` && !open) open = { alone, line }
+      else if (comment === `<!-- /cloud -->` && open && open.alone === alone) open = undefined
+      else stray.push(line)
+    }
+  }
+  return open ? [...stray, open.line] : stray
+}
+
+describe(`cloudText`, () => {
+  const cut = (markdown: string) => cloudText(markdown, false)
+  const keep = (markdown: string) => cloudText(markdown, true)
+
+  it(`drops an inline passage, or only its markers`, () => {
+    const text = `One.<!-- cloud --> Two,\nthree.<!-- /cloud --> Four.\n`
+    expect(cut(text)).toBe(`One. Four.\n`)
+    expect(keep(text)).toBe(`One. Two,\nthree. Four.\n`)
+  })
+
+  it(`drops a list item and numbers the rest from 1, in a list that stays in one piece`, () => {
+    const text = `Intro.\n\n<!-- cloud -->\n\n1. Plan.\n   More.\n\n<!-- /cloud -->\n\n` +
+      `2. Currency.\n3. Account.\n`
+    expect(cut(text)).toBe(`Intro.\n\n1. Currency.\n2. Account.\n`)
+    expect(keep(text)).toBe(`Intro.\n\n1. Plan.\n   More.\n2. Currency.\n3. Account.\n`)
+    const bullets = `- one\n\n<!-- cloud -->\n\n- paid\n\n<!-- /cloud -->\n\n- two\n`
+    expect(cut(bullets)).toBe(`- one\n- two\n`)
+    expect(keep(bullets)).toBe(`- one\n- paid\n- two\n`)
+  })
+
+  it(`drops a section, with one blank line left where it was`, () => {
+    const text = `Before.\n\n<!-- cloud -->\n\n## Plan\n\nText.\n\n<!-- /cloud -->\n\n## Next\n`
+    expect(cut(text)).toBe(`Before.\n\n## Next\n`)
+    expect(keep(text)).toBe(`Before.\n\n## Plan\n\nText.\n\n## Next\n`)
+    expect(cut(`Last.\n\n<!-- cloud -->\n\nPlan.\n\n<!-- /cloud -->\n`)).toBe(`Last.\n`)
+  })
+
+  it(`is marked with pairs that GitHub hides, in every guide and its summary`, () => {
+    for (const { slug, text, summary } of PUBLISHED_GUIDES) {
+      expect(strayMarkers(text), slug).toEqual([])
+      expect(strayMarkers(`x ${summary}`), slug).toEqual([])
+      for (const billing of [false, true]) {
+        const shown = cloudText(text, billing)
+        expect(shown, `${slug} ${billing}`).not.toMatch(/<!--|\n\n\n| \n/)
+      }
+    }
   })
 })

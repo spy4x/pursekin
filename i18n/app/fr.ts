@@ -1655,6 +1655,8 @@ export default {
   "GuestScreens.offText": "Ici, il n’est pas possible d’essayer l’application sans vous inscrire.",
   "GuestScreens.terms":
     "En continuant, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
+  "GuestScreens.privacyOnly":
+    "Lisez la <privacy>politique de confidentialité</privacy> pour savoir comment vos données sont utilisées.",
   "GuestScreens.tryNow": "Essayer maintenant",
   "GuestScreens.tryLine":
     "Pas besoin de vous inscrire. Ajoutez une méthode de connexion plus tard pour garder votre travail.",
@@ -1664,7 +1666,7 @@ export default {
     "Vous obtiendrez un nouveau compte utilisateur vide dans ce navigateur.",
   "GuestScreens.tryFromSignInDemo":
     "Vous obtiendrez un nouveau compte utilisateur avec des données d’exemple à explorer.",
-  "GuestScreens.demoWipe": "Démo publique, effacée chaque nuit à {time}.",
+  "GuestScreens.demoWipe": "Démo publique, effacée chaque jour à {time}.",
   "GuestScreens.createRealAccount": "Créez votre vrai compte utilisateur",
   "GuestScreens.banner":
     "Ce compte utilisateur n’existe que dans ce navigateur. Si les données du navigateur sont effacées, il disparaît. Ajoutez une méthode de connexion pour le garder.",
@@ -3133,9 +3135,12 @@ export default {
   "ApprovalPage.openCredentials": "Ouvrir les identifiants d’application",
   "ApprovalPage.openProduct": "Ouvrir {product}",
   "AuthScreen.demoNote":
-    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Les nouveaux comptes utilisateurs démarrent avec des foyers d’exemple à explorer. Le panneau d’administration de la démo est public lui aussi, donc jusqu’à la réinitialisation de la nuit, les autres visiteurs peuvent voir votre adresse e-mail et votre adresse IP.",
-  "AuthScreen.demoGuestNote":
-    "Ceci est une démo publique avec des données d’exemple. Tout est effacé chaque nuit, alors ne saisissez rien de réel. Chaque nouveau compte utilisateur, invité ou non, démarre avec des foyers d’exemple à explorer. Le panneau d’administration de la démo est public lui aussi, donc jusqu’à la réinitialisation de la nuit, les autres visiteurs peuvent voir votre adresse e-mail et votre adresse IP.",
+    "Cette démo publique est effacée chaque jour, alors ne saisissez rien de réel.",
+  "AuthScreen.demoMore": "En savoir plus sur la démo",
+  "AuthScreen.demoDetails":
+    "Les nouveaux comptes utilisateurs démarrent avec des foyers d’exemple à explorer. L’effacement quotidien supprime votre compte utilisateur et tout son contenu.",
+  "AuthScreen.demoGuestDetails":
+    "Chaque nouveau compte utilisateur, invité ou non, démarre avec des foyers d’exemple à explorer. L’effacement quotidien supprime votre compte utilisateur et tout son contenu.",
   "AuthScreen.tryFirst":
     "Essayez d’abord l’application, ou créez un compte avec votre adresse e-mail.",
   "AuthScreen.invitedTitle": "Vous êtes invité dans un groupe",

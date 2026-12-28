@@ -20,7 +20,7 @@ const PRIVACY_SECTIONS = [
   { label: `Your copy, corrections and deletion`, href: `#rights` },
   { label: `Cookies and your browser`, href: `#cookies` },
   { label: `Self-hosting and the demo`, href: `#self-hosted` },
-  { label: `This website and its statistics`, href: `#website` },
+  { label: `Website and app statistics`, href: `#website` },
   { label: `Changes and questions`, href: `#changes` },
 ] as const
 
@@ -189,8 +189,8 @@ export default define.page(function Privacy({ state }) {
         </li>
         {state.analytics && (
           <li>
-            <strong>Umami</strong>, on my own server: counts visits to this website, not to the app.
-            See <a href="#website">This website and its statistics</a>.
+            I use <strong>Umami</strong> on my own server for{" "}
+            <a href="#website">website and app statistics</a>.
           </li>
         )}
       </ul>
@@ -206,7 +206,8 @@ export default define.page(function Privacy({ state }) {
           receives your push address and the message, encrypted.
         </li>
         <li>
-          <strong>Telegram</strong>: carries your messages with the Pursekin bot, if you link it.
+          <strong>Telegram</strong>: carries your messages with the Pursekin bot and every
+          notification the app sends you, if you link the bot.
         </li>
       </ul>
       <h3 class={GROUP}>Not used today</h3>
@@ -360,12 +361,12 @@ export default define.page(function Privacy({ state }) {
         enter real finances there.
       </p>
 
-      <h2 id="website">This website and its statistics</h2>
+      <h2 id="website">Website and app statistics</h2>
       <p>
         {new URL(state.webAppOrigin).host}{" "}
         sets no cookies. The server keeps request logs, with your IP address, to run and fix the
         site. If you subscribe to the newsletter, it keeps your email address and when you confirmed
-        it; the unsubscribe link in any of its mails removes it. A blog post's pictures may load
+        it; the unsubscribe link in any of its emails removes it. A blog post's pictures may load
         from another site, which then sees your IP address, as any site you visit does.
       </p>
       {state.analytics
@@ -380,16 +381,26 @@ export default define.page(function Privacy({ state }) {
               For each page it records the address of the page, the site you came from, your
               browser, operating system, device type, screen size and language, your country, region
               and city, worked out from your IP address, and how fast the page loaded. It also
-              counts clicks on the main buttons and links, newsletter sign-ups and plans chosen on
-              the pricing page.
+              counts clicks on links and buttons, newsletter requests and confirmations. A sign-up
+              click can show that you chose the lifetime plan, but not whether you signed up.
+            </p>
+            <p>
+              When app statistics are enabled, the cloud app reports four actions separately to
+              Umami. It tells me when you create an account, write your first note, invite a member
+              or upgrade. The public demo sends none of these events.
+            </p>
+            <p>
+              The app sends the action, the app's domain and site identifier, your browser's
+              language and a fixed path of{" "}
+              <code>/</code>, never the actual page address. It sends no financial data, note text,
+              email address or household identifier to Umami.
             </p>
             <p>
               If your browser sends Do Not Track, nothing is counted. Known bots are not counted.
-              The app counts nothing.
             </p>
           </>
         )
-        : <p>This website keeps no visitor statistics, and neither does the app.</p>}
+        : <p>This website keeps no visitor statistics.</p>}
 
       <h2 id="changes">Changes and questions</h2>
       <ul>
@@ -421,6 +432,11 @@ export default define.page(function Privacy({ state }) {
           28 December 2026: a correction. This page said that reading a statement with AI has a
           household setting and can use your own key. It has neither: it asks you for each file, and
           Pursekin's cloud does not offer it yet.
+        </li>
+        <li>28 December 2026: which actions the cloud app can report and what it sends.</li>
+        <li>
+          28 December 2026: a linked Telegram chat also receives every notification the app sends
+          you, bill reminders and the daily budget message with their amounts included.
         </li>
       </ul>
       <p>
@@ -569,6 +585,17 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
           replies, and your balances and the month's totals in its answers. Telegram, not Pursekin,
           keeps that chat history, under Telegram's own privacy policy. Deleting an entry in
           Pursekin does not remove it from the chat.
+        </li>
+        <li>
+          Telegram also carries every notification the app sends you: invitations, changes to your
+          place in a household, a data download that is ready, bill reminders with the bill, its
+          amount and your household, and the daily budget message with your household and how much
+          is left or overspent this month.
+        </li>
+        <li>
+          Bill reminders and the budget message come only if you turn them on, and you can turn them
+          off again. To stop every notification in Telegram, unlink the bot: send it /unlink, or
+          press Unlink in your profile.
         </li>
       </ul>
     </>

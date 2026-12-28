@@ -37,11 +37,10 @@ export default define.page(function DocsIndex({ state }) {
   const groups = PUBLISHED_DOCS.map((group, index) => ({
     title: group.title,
     cards: [
-      ...group.docs.filter(({ slug }) => slug !== FIRST_DOC).map(({ slug, summary }): DocCard => ({
-        href: href(`${DOCS_PATH}/${slug}`),
-        title: readDoc(slug, href)!.title,
-        summary,
-      })),
+      ...group.docs.filter(({ slug }) => slug !== FIRST_DOC).map(({ slug }): DocCard => {
+        const { title, summary } = readDoc(slug, href, true, state.billing)!
+        return { href: href(`${DOCS_PATH}/${slug}`), title, summary }
+      }),
       ...(index === PUBLISHED_DOCS.length - 1 && apiDocsOn(state.notes)
         ? [{
           href: href(API_DOCS_PATH),

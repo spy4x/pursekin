@@ -1610,6 +1610,8 @@ export default {
   "GuestScreens.offText": "Aquí no se puede probar la app sin crear una cuenta.",
   "GuestScreens.terms":
     "Al continuar, aceptas los <terms>términos</terms> y el <privacy>aviso de privacidad</privacy>.",
+  "GuestScreens.privacyOnly":
+    "Lee el <privacy>aviso de privacidad</privacy> para saber cómo se usan tus datos.",
   "GuestScreens.tryNow": "Pruébala ahora",
   "GuestScreens.tryLine":
     "No hace falta crear una cuenta. Más tarde, añade un método de inicio de sesión para conservar tu trabajo.",
@@ -1618,7 +1620,7 @@ export default {
   "GuestScreens.tryFromSignIn": "Tendrás una cuenta de usuario nueva y vacía en este navegador.",
   "GuestScreens.tryFromSignInDemo":
     "Tendrás una cuenta de usuario nueva con datos de ejemplo para explorar.",
-  "GuestScreens.demoWipe": "Demo pública, se borra cada noche a las {time}.",
+  "GuestScreens.demoWipe": "Demo pública, se borra cada día a las {time}.",
   "GuestScreens.createRealAccount": "Crea tu cuenta de usuario real",
   "GuestScreens.banner":
     "Esta cuenta de usuario solo existe en este navegador. Si se borran los datos del navegador, se pierde. Añade un método de inicio de sesión para conservarla.",
@@ -3047,10 +3049,12 @@ export default {
   "ApprovalPage.openTokens": "Abrir tokens de API y apps",
   "ApprovalPage.openCredentials": "Abrir credenciales de apps",
   "ApprovalPage.openProduct": "Abrir {product}",
-  "AuthScreen.demoNote":
-    "Esta es una demo pública con datos de ejemplo. Se borra cada noche, así que no introduzcas nada real. Las cuentas de usuario nuevas empiezan con hogares de ejemplo para explorar. El panel de administración de la demo también es público, así que otros visitantes pueden ver tu correo electrónico y tu dirección IP hasta el reinicio de la noche.",
-  "AuthScreen.demoGuestNote":
-    "Esta es una demo pública con datos de ejemplo. Se borra cada noche, así que no introduzcas nada real. Todas las cuentas de usuario nuevas, de invitado o no, empiezan con hogares de ejemplo para explorar. El panel de administración de la demo también es público, así que otros visitantes pueden ver tu correo electrónico y tu dirección IP hasta el reinicio de la noche.",
+  "AuthScreen.demoNote": "Esta demo pública se borra cada día, así que no introduzcas nada real.",
+  "AuthScreen.demoMore": "Más sobre la demo",
+  "AuthScreen.demoDetails":
+    "Las cuentas de usuario nuevas empiezan con hogares de ejemplo para explorar. El borrado diario elimina tu cuenta de usuario y todo lo que contiene.",
+  "AuthScreen.demoGuestDetails":
+    "Cada cuenta de usuario nueva, de invitado o no, empieza con hogares de ejemplo para explorar. El borrado diario elimina tu cuenta de usuario y todo lo que contiene.",
   "AuthScreen.tryFirst": "Prueba la app primero o regístrate con tu correo electrónico.",
   "AuthScreen.invitedTitle": "Te invitaron a un grupo",
   "AuthScreen.invitedSignIn": "Inicia sesión para ver la invitación y unirte.",

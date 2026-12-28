@@ -1545,6 +1545,8 @@ export default {
   "GuestScreens.offText": "Ohne Benutzerkonto ausprobieren geht hier nicht.",
   "GuestScreens.terms":
     "Wenn du fortfährst, stimmst du den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
+  "GuestScreens.privacyOnly":
+    "Wie deine Daten verwendet werden, steht in der <privacy>Datenschutzerklärung</privacy>.",
   "GuestScreens.tryNow": "Jetzt ausprobieren",
   "GuestScreens.tryLine":
     "Kein Benutzerkonto nötig. Füge später eine Anmeldemethode hinzu, um deine Arbeit zu behalten.",
@@ -1553,7 +1555,7 @@ export default {
   "GuestScreens.tryFromSignIn": "Du bekommst ein neues, leeres Benutzerkonto in diesem Browser.",
   "GuestScreens.tryFromSignInDemo":
     "Du bekommst ein neues Benutzerkonto mit Beispieldaten zum Erkunden.",
-  "GuestScreens.demoWipe": "Öffentliche Demo, Löschung nachts um {time}.",
+  "GuestScreens.demoWipe": "Öffentliche Demo, wird täglich um {time} gelöscht.",
   "GuestScreens.createRealAccount": "Echtes Benutzerkonto erstellen",
   "GuestScreens.banner":
     "Dieses Benutzerkonto gibt es nur in diesem Browser. Werden die Browserdaten gelöscht, ist es weg. Füge eine Anmeldemethode hinzu, um es zu behalten.",
@@ -2958,9 +2960,12 @@ export default {
   "ApprovalPage.openCredentials": "App-Zugangsdaten öffnen",
   "ApprovalPage.openProduct": "{product} öffnen",
   "AuthScreen.demoNote":
-    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Neue Benutzerkonten starten mit Beispielhaushalten zum Ausprobieren. Auch der Adminbereich der Demo ist öffentlich: Bis zum nächtlichen Zurücksetzen sehen andere Besucher deine E-Mail-Adresse und deine IP-Adresse.",
-  "AuthScreen.demoGuestNote":
-    "Das ist eine öffentliche Demo mit Beispieldaten. Alles wird jede Nacht gelöscht, gib also nichts Echtes ein. Jedes neue Benutzerkonto, ob Gast oder nicht, startet mit Beispielhaushalten zum Ausprobieren. Auch der Adminbereich der Demo ist öffentlich: Bis zum nächtlichen Zurücksetzen sehen andere Besucher deine E-Mail-Adresse und deine IP-Adresse.",
+    "Diese öffentliche Demo wird täglich gelöscht, gib also nichts Echtes ein.",
+  "AuthScreen.demoMore": "Mehr über die Demo",
+  "AuthScreen.demoDetails":
+    "Neue Benutzerkonten starten mit Beispielhaushalten zum Ausprobieren. Bei der täglichen Löschung verschwinden dein Benutzerkonto und alles darin.",
+  "AuthScreen.demoGuestDetails":
+    "Jedes neue Benutzerkonto, ob Gast oder nicht, startet mit Beispielhaushalten zum Ausprobieren. Bei der täglichen Löschung verschwinden dein Benutzerkonto und alles darin.",
   "AuthScreen.tryFirst":
     "Probier die App erst aus oder registriere dich mit deiner E-Mail-Adresse.",
   "AuthScreen.invitedTitle": "Du bist in eine Gruppe eingeladen",

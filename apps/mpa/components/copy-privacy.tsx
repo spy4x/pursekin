@@ -99,7 +99,8 @@ export function CopyPrivacy({ state }: { state: State }) {
       <p>
         The server keeps request logs, which can include your IP address. If you subscribe to its
         newsletter, it keeps your email address and when you confirmed it; the unsubscribe link in
-        any of its mails removes it.
+        any of its emails removes it. A blog post's pictures may load from another site, which then
+        sees your IP address, as any site you visit does.
       </p>
 
       <h2 id="services">Outside services this copy can use</h2>
