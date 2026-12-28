@@ -2,7 +2,7 @@
 slug: envelope-vs-zero-based-budgeting-fr
 language: fr
 translationOf: envelope-vs-zero-based-budgeting
-title: "Budget base zéro ou enveloppes, comment payer une réparation imprévue ?"
+title: "Budget base zéro ou enveloppes, comment payer une réparation imprévue ?"
 description: "Le budget base zéro répartit tout le revenu, épargne comprise. Les enveloppes indiquent ce qu’il reste à dépenser dans chaque catégorie."
 tldr:
   - "Le budget base zéro répartit tout le revenu, épargne comprise. Les enveloppes indiquent ce qu’il reste à dépenser dans chaque catégorie."
@@ -17,7 +17,7 @@ newsletter: false
 devto: false
 ---
 
-Nous sommes le 17. Il reste 1 100 dollars sur le compte et le garagiste en demande 390. La facture passera, mais combien pourra-t-on mettre de côté ce mois-ci ?
+Nous sommes le 17. Il reste 1 100 dollars sur le compte et le garagiste en demande 390. La facture passera, mais combien pourra-t-on mettre de côté ce mois-ci ?
 
 ## Les comptes au 17 du mois
 
@@ -43,7 +43,7 @@ Passez les transports de 200 à 500 dollars. Retirez 220 de l’épargne prévue
 
 Gardons les 460 dollars d’épargne. Prenez 120 dans les vêtements et loisirs, 90 dans les restaurants, 60 dans les courses et 30 dans les dépenses des enfants. Il reste 200 pour les courses. Le prochain restaurant attendra le mois prochain.
 
-Dans les deux cas, il reste 710 dollars après la réparation. Renoncer aux sorties vaut-il les 220 dollars épargnés en plus ? On aurait aussi pu préserver l’épargne en refaisant le budget.
+Dans les deux cas, il reste 710 dollars après la réparation. Renoncer aux sorties vaut-il les 220 dollars épargnés en plus ? On aurait aussi pu préserver l’épargne en refaisant le budget.
 
 Dans [Pursekin](/fr/features/budgets), j’ai prévu des plafonds mensuels et des enveloppes dont le solde se reporte. Si un seul poste dérape, commencez par lui fixer un plafond.
 

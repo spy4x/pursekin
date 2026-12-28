@@ -2,7 +2,7 @@
 slug: best-self-hosted-budget-apps-fr
 language: fr
 translationOf: best-self-hosted-budget-apps
-title: "Quel logiciel de budget héberger chez soi ?"
+title: "Quel logiciel de budget héberger chez soi ?"
 description: "Pour une personne et une seule devise, je commencerais par Actual Budget. Il fonctionne sans serveur."
 tldr:
   - "Pour une personne et une seule devise, je commencerais par Actual Budget. Il fonctionne sans serveur."
@@ -19,7 +19,7 @@ devto: false
 
 Avant de louer un serveur, installez Actual Budget sur votre ordinateur et saisissez une semaine de dépenses. Cela vous suffira peut-être. Je développe Pursekin et je vends son hébergement. Pour les quatre autres, j’ai lu la documentation et le code le 27 décembre 2026, sans les installer.
 
-## Qu’est-ce qui change au quotidien ?
+## Qu’est-ce qui change au quotidien ?
 
 | Application                                                | Point fort                            | Limite à vérifier                             |
 | ---------------------------------------------------------- | ------------------------------------- | --------------------------------------------- |

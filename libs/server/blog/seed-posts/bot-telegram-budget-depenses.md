@@ -2,14 +2,14 @@
 slug: bot-telegram-budget-depenses
 language: fr
 translationOf: track-expenses-in-a-telegram-bot
-title: "Peut-on suivre son budget avec un bot Telegram ?"
-seoTitle: "Bot Telegram pour le budget : lequel choisir, que lui taire"
-description: "Oui : un bot note un achat en quelques secondes, mais relit mal un mois. Trois types comparés, ce qu’il ne faut jamais envoyer, et la méthode sans bot."
+title: "Peut-on suivre son budget avec un bot Telegram ?"
+seoTitle: "Bot Telegram pour le budget : lequel choisir, que lui taire"
+description: "Oui : un bot note un achat en quelques secondes, mais relit mal un mois. Trois types comparés, ce qu’il ne faut jamais envoyer, et la méthode sans bot."
 tldr:
-  - "Un bot Telegram est bon à une chose : noter un achat avant de l’oublier. Pour relire, corriger et prévoir, il faut un tableau ou une appli."
+  - "Un bot Telegram est bon à une chose : noter un achat avant de l’oublier. Pour relire, corriger et prévoir, il faut un tableau ou une appli."
   - "Lequel choisir ? Pour une simple liste, une discussion privée sans bot suffit. Pour bricoler, votre propre bot et votre tableur. Pour des soldes et des bilans, le bot d’une appli avec export."
   - "Celui qui gère le bot peut lire tout ce que vous lui écrivez. N’envoyez jamais de numéro de carte, de mot de passe ni de code de la banque."
-  - "Vous pouvez commencer ce soir sans bot : une ligne par achat dans une discussion privée, et dix minutes le dimanche pour faire le total."
+  - "Vous pouvez commencer ce soir sans bot : une ligne par achat dans une discussion privée, et dix minutes le dimanche pour faire le total."
 topic: Questions
 intro: "Un bot note le café avant qu’il ne refroidisse. Voici les trois sortes de bots, ce que chacun peut lire, et une semaine entière dans une simple discussion, sans aucun bot."
 coverAlt: "Un petit robot bleu, assis sur un tabouret à une table de café, écrit dans un carnet à côté d’une tasse fumante, de trois pièces et d’un avion en papier."
@@ -93,7 +93,8 @@ Et avant le premier achat, quatre questions :
 1. **Qui le gère ?** Cherchez un nom, un site, une politique de confidentialité. L’absence de réponse en est une.
 2. **Puis-je tout récupérer ?** Cherchez l’export et essayez-le dès la première semaine, quand vous n’avez que neuf lignes à perdre.
 3. **Puis-je tout effacer ?** Selon Telegram, chaque bot doit avoir une politique de confidentialité, et son développeur
-   doit supprimer vos données si vous le demandez. Sans politique propre,
+   doit supprimer vos données si vous le demandez, sauf celles que la loi l’autorise à garder,
+   par exemple pour les impôts. Sans politique propre,
    [la politique standard](https://telegram.org/privacy-tpa) s’applique, et elle permet aussi de demander une copie.
 4. **Et s’il s’arrête ?** Un bot fait par passion dure autant que la passion. Si la seule copie est chez lui, votre
    année 2026 part avec.
@@ -132,17 +133,17 @@ catégorie, avec les titres en ligne 1. Ensuite, `=SOMME.SI(D:D;"courses";B:B)` 
 
 | Catégorie   |        Total |
 | ----------- | -----------: |
-| Courses     |      85,80 € |
-| Sorties     |      60,30 € |
-| Transport   |       2,10 € |
-| Santé       |       9,40 € |
-| Maison      |       0,00 € |
-| **Semaine** | **157,60 €** |
+| Courses     |      85,80 € |
+| Sorties     |      60,30 € |
+| Transport   |       2,10 € |
+| Santé       |       9,40 € |
+| Maison      |       0,00 € |
+| **Semaine** | **157,60 €** |
 
 ![Une table de cuisine le dimanche : un gros minuteur bleu en forme d’œuf, un croissant, une tasse et un carnet ouvert. Sept petits avions en papier font la queue pour être notés.](/shots/blog-telegram-sunday-egg-timer.svg)
 
 Ce sont ces dix minutes qui servent. Personne n’apprend rien en tapant « 1,80 café ». On apprend le dimanche, quand les
-sorties font 60,30 € et qu’un seul resto en représente les trois quarts.
+sorties font 60,30 € et qu’un seul resto en représente les trois quarts.
 
 N’importe quel tableau convient. Si vous payez en plusieurs devises,
 [celui-ci](/fr/blog/tableau-budget-excel-plusieurs-devises) contient déjà les formules. Et pour garder la discussion
@@ -154,7 +155,7 @@ une soirée. Les deux vides : aucun bot n’y changera rien, et l’apprendre n
 ## Que fait le bot d’une appli de budget, et que ne fait-il pas ?
 
 J’en développe un, je peux donc être précis, même sur la partie ennuyeuse. Envoyez `/expense 12.50` au
-[bot de Pursekin](/fr/features/telegram-bot) : la dépense est enregistrée aussitôt, avec le compte et la catégorie de la
+[bot de Pursekin](/fr/features/telegram-bot) : la dépense est enregistrée aussitôt, avec le compte et la catégorie de la
 fois précédente. `/income` fait de même pour un revenu, `/transfer` déplace de l’argent entre vos comptes. `/balance` montre ce que
 vous avez, `/month` le mois en cours et ses cinq plus grosses catégories. Les notifications de l’appli arrivent au même
 endroit.

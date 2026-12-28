@@ -2,9 +2,9 @@
 slug: suivre-depenses-en-especes-retrait-budget
 language: fr
 translationOf: how-to-track-atm-withdrawals-in-a-budget
-title: "Retrait d’espèces : comment le noter dans son budget ?"
-seoTitle: "Retrait d’espèces : comment le noter dans son budget"
-description: "Notez le retrait comme un virement vers votre portefeuille, et seuls les achats comme dépenses. Un exemple sur 100 € et un tableau de caisse à copier."
+title: "Retrait d’espèces : comment le noter dans son budget ?"
+seoTitle: "Retrait d’espèces : comment le noter dans son budget"
+description: "Notez le retrait comme un virement vers votre portefeuille, et seuls les achats comme dépenses. Un exemple sur 100 € et un tableau de caisse à copier."
 tldr:
   - "Un retrait fait passer l’argent de la banque au portefeuille. La dépense commence quand vous payez quelque chose."
   - "100 € retirés et 27 € de courses, cela fait 27 € dépensés. Si votre budget affiche 127 €, il a compté les mêmes billets deux fois."
@@ -181,7 +181,7 @@ Même règle : demandez-vous dans quelle colonne l’argent est arrivé.
 - **Un dépôt à la banque.** Si vous suivez le portefeuille, c’est un virement en sens inverse. Rien n’est dépensé, rien n’est gagné.
 - **Un relevé importé.** Chaque retrait y ressemble à n’importe quel paiement. Changez-le en virement, ou rangez-le dans « Espèces »,
   avant de croire le total. Dans Pursekin, créez d’abord le virement ([guide](/fr/docs/transfers#moving-cash), en anglais)
-  et l’import ignorera cette ligne si le montant est le même. Une ligne qui inclut les frais ne correspondra pas : supprimez-la
+  et l’import ignorera cette ligne si le montant est le même. Une ligne qui inclut les frais ne correspondra pas : supprimez-la
   vous-même. Si le retrait est déjà importé comme dépense, supprimez-le, puis ajoutez le virement.
 
 Et si le premier comptage tombe juste au centime près, vérifiez les poches du manteau. C’est louche.

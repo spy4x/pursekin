@@ -20,27 +20,27 @@ devto: false
 
 Aucune de ces erreurs ne faisait planter l’application. Elle affichait un chiffre qu’on pouvait croire. Voici les cas que je vérifie désormais.
 
-## D’où venaient les dix millions de yens ?
+## D’où venaient les dix millions de yens ?
 
 Le formulaire utilisait deux décimales par défaut. Le test confirmait que 12 donnait 1 200. C’est juste pour les dollars. Le yen n’a pas de décimales. Aujourd’hui, un test saisit dans le vrai formulaire des yens, des dollars et des dinars de Bahreïn à trois décimales.
 
-## Combien coûtait un seul panier ?
+## Combien coûtait un seul panier ?
 
 Trois encadrés affichaient trois montants. L’un additionnait directement les yens et les dollars. Un autre utilisait un taux d’exemple de 110,5 yens par dollar quand le cours tournait autour de 154. Le calcul est désormais commun. Chaque opération est convertie au cours du jour de l’achat et arrondie une fois.
 
-## Pourquoi tous les budgets annuels étaient-ils dépassés ?
+## Pourquoi tous les budgets annuels étaient-ils dépassés ?
 
 Je comparais les courses de l’année entière au plafond d’un mois. Je vérifie maintenant que les deux montants couvrent la même période.
 
-## Où était passé le compte ?
+## Où était passé le compte ?
 
 Quand il manquait un taux de change, le compte disparaissait du total sans avertissement. Si le total est partiel, il faut le dire juste à côté.
 
-## Que se passait-il en modifiant un virement ?
+## Que se passait-il en modifiant un virement ?
 
 En relisant le code, j’ai vu que passer de 100 à 200 dollars aurait donné 20 000 yens en face. Le programme copiait le nombre de cents. Au cours de 154, on attendait 30 800 yens. Je conserve désormais les deux montants du relevé.
 
-## La réécriture a-t-elle suffi ?
+## La réécriture a-t-elle suffi ?
 
 Le nouvel import aurait lu Rp150,000 dans un export YNAB comme 150 roupies indonésiennes. Il prenait la virgule pour un séparateur décimal et divisait la somme par mille. Cette écriture a maintenant son test.
 

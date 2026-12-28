@@ -2,7 +2,7 @@
 slug: does-ynab-support-multiple-currencies-fr
 language: fr
 translationOf: does-ynab-support-multiple-currencies
-title: "Peut-on gérer plusieurs devises dans YNAB ?"
+title: "Peut-on gérer plusieurs devises dans YNAB ?"
 description: "YNAB accepte une devise par budget. Pour un salaire en dollars et un loyer en euros, son guide conseille deux budgets."
 tldr:
   - "YNAB accepte une devise par budget. Pour un salaire en dollars et un loyer en euros, son guide conseille deux budgets."
@@ -19,19 +19,19 @@ devto: false
 
 Après avoir viré de quoi payer mon loyer, je veux savoir combien il me reste sur mes deux comptes réunis. Avec deux budgets, je dois convertir les soldes et faire la somme moi-même.
 
-## Comment saisir le virement ?
+## Comment saisir le virement ?
 
 Réservez une catégorie au virement dans le budget en dollars et inscrivez-y le débit. Dans le budget en euros, répartissez la somme reçue après déduction des frais. En regroupant vos comptes, écartez ces deux écritures du calcul des revenus et des dépenses.
 
 Actual Budget propose une règle expérimentale avec un taux saisi à la main. À 1,10, les 2 400 euros valent 2 640 dollars dans le rapport. Si le cours passe à 1,15, il manque 120 dollars.
 
-## D’où viennent les 100 dollars ?
+## D’où viennent les 100 dollars ?
 
 Essayez avec 4 000 dollars et 2 000 euros. Faites passer le taux de 1,10 à 1,15. Le total passe de 6 200 à 6 300 dollars sans le moindre versement.
 
 <CurrencySwing />
 
-## Comment vérifier le mois entier ?
+## Comment vérifier le mois entier ?
 
 | Opération      | USD     | EUR     | USD/EUR | Valeur en USD |
 | -------------- | ------- | ------- | ------- | ------------- |

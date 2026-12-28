@@ -65,8 +65,8 @@ export const RECURRING_COUNT_MAX = 1000
 export const RECURRING_SKIPPED_MAX = 500
 
 /**
- * The most entries the job makes for one rule in one run. A rule that started long ago catches up
- * over several runs, so it never holds the job up.
+ * The most entries the job makes for one household in one run. Its rules share this limit
+ * and catch up over several runs.
  */
 export const RECURRING_MAKE_MAX = 100
 

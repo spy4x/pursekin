@@ -17,7 +17,7 @@ newsletter: false
 devto: false
 ---
 
-Combien chacun verse-t-il sur le compte joint ? Je commencerais par demander combien chacun souhaite garder pour lui. Dans cette famille fictive, la réponse change le versement de 20 000 roubles.
+Combien chacun verse-t-il sur le compte joint ? Je commencerais par demander combien chacun souhaite garder pour lui. Dans cette famille fictive, la réponse change le versement de 20 000 roubles.
 
 ## Préparer le premier mois
 
@@ -48,7 +48,7 @@ Le mois suivant, dupliquez la feuille et effacez uniquement C2:C3 et C5:C14. Gar
 
 Les 16 000 de dépenses irrégulières viennent du total annuel. Les vacances à 120 000, les cadeaux à 30 000, l’école à 24 000 et l’assurance à 18 000 donnent 192 000. Divisez par douze et mettez cette somme de côté chaque mois.
 
-## Combien verser à deux ?
+## Combien verser à deux ?
 
 Il faut 180 000 en commun. À 90 000 chacun, il manque 10 000 à Pavel. Au prorata des revenus, ils versent 108 000 et 72 000 et gardent 12 000 et 8 000. En versant 110 000 et 70 000, ils gardent chacun 10 000.
 

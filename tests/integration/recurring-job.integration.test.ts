@@ -482,6 +482,33 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
       expect(await datesOf(rule.id)).toHaveLength(5)
     })
 
+    await step(`shares new entries across pages per household and resumes next run`, async () => {
+      const h = await household()
+      const [existing, first, daily, last, other] = Array.from({ length: 5 }, () => uuidV7()).sort()
+      await h.rule({ id: existing })
+      await run(`2027-01-01T12:00:00Z`)
+      await sql`UPDATE recurring_rules SET made_through = NULL WHERE id = ${existing}`
+      await h.rule({ id: first })
+      await h.rule({ id: daily, rrule: `FREQ=DAILY;INTERVAL=1` })
+      await rules.skip({ groupId: h.groupId, id: daily, date: `2027-01-02` }, h.editor)
+      await h.rule({ id: last })
+      await (await household()).rule({ id: other })
+
+      const limits = { max: 2, batch: 1 }
+      const report = await run(`2027-01-03T12:00:00Z`, limits)
+      expect(report).toMatchObject({ made: 3, blocked: 0, failed: 0 })
+      for (const id of [existing, first, daily, other]) {
+        expect(await datesOf(id)).toEqual([`2027-01-01`])
+      }
+      expect((await state(daily)).madeThrough).toBe(`2027-01-01`)
+      expect((await state(last)).madeThrough).toBeNull()
+      expect(await datesOf(last)).toEqual([])
+
+      expect((await run(`2027-01-03T13:00:00Z`, limits)).made).toBe(2)
+      expect(await datesOf(daily)).toEqual([`2027-01-01`, `2027-01-03`])
+      expect(await datesOf(last)).toEqual([`2027-01-01`])
+    })
+
     await step(`reads due rules in batches until none are left`, async () => {
       const h = await household()
       const ids = []
