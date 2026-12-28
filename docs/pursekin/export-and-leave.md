@@ -2,12 +2,12 @@
 
 > Also on the website: [pursekin.com/docs/export-and-leave](https://pursekin.com/docs/export-and-leave).
 
-Download everything as spreadsheets, cancel the plan, then delete your account. You can stop after
-any of the three.
+Download everything as spreadsheets<!-- cloud -->, cancel the plan<!-- /cloud -->, then delete your
+account. You can stop after any step.
 
 ## Export the household
 
-Only the group's owner can do this. It works without a plan too.
+Only the group's owner can do this.<!-- cloud --> It works without a plan too.<!-- /cloud -->
 
 1. Open the group menu: the letter at the top of the menu on a computer, **Account** on a phone.
    Choose **All groups**, then your group.
@@ -19,8 +19,8 @@ Only the group's owner can do this. It works without a plan too.
    actions**, then **Import a group…**. It becomes a new group with your accounts, investment
    positions, entries, repeating entries, transfers, categories, tags, budgets and goals, but
    without its members, its activity log or anything you deleted. Every entry then shows the person
-   who imported the file as the one who added it.
-   On app.pursekin.com you can open and export it without a plan; adding anything new needs one.
+   who imported the file as the one who added it.<!-- cloud -->
+   On app.pursekin.com you can open and export it without a plan; adding anything new needs one.<!-- /cloud -->
 
 ![Part of the group's More actions menu: Export as JSON, Export as spreadsheets and Move all data](/shots/help-export.webp)
 
@@ -39,6 +39,8 @@ Everyone can do this, a viewer too.
 
 You can ask for one file a day.
 
+<!-- cloud -->
+
 ## Cancel the plan
 
 This is for the owner of a household on the cloud.
@@ -50,12 +52,14 @@ You keep the plan until the period you paid for ends. After that you can still r
 export what you have, but you can't add anything. The
 [pricing page](https://pursekin.com/pricing) says when you get your first payment back.
 
+<!-- /cloud -->
+
 ## Leave or delete
 
 - **Leave a household you don't own.** Open the group, then **More actions**, then **Leave group**.
   What you added stays there.
-- **Hand it to your partner.** The owner chooses **Transfer ownership** in the same menu. An active
-  plan has to be cancelled first.
+- **Hand it to your partner.** The owner chooses **Transfer ownership** in the same menu.<!-- cloud --> An active
+  plan has to be cancelled first.<!-- /cloud -->
 - **Delete the household.** The owner chooses **Delete group**. It can be restored for 30 days,
   under **All groups**.
 - **Delete your account.** Open your profile, then **Delete account**, and press **Delete**. Your
@@ -66,12 +70,13 @@ export what you have, but you can't add anything. The
 
 - **There is no export in the menu.** You are not the owner. Ask them, or download your own data.
 - **"You're offline".** You need a connection: the file is made on the server.
-- **Your account can't be deleted.** You own a group that other people still use, or one with a paid
-  plan. The page names it. Hand it over, remove the people, or cancel the plan and wait until it
-  ends.
+- **Your account can't be deleted.** You own a group that other people still use<!-- cloud -->, or
+  one with a paid plan<!-- /cloud -->.
+  The page names it. Remove the people or hand it over.<!-- cloud --> If it has a paid
+  plan, cancel the plan and wait until it ends.<!-- /cloud -->
 - **"Leave group" or "Delete group" is off.** It is your only group: delete your account instead, or
-  make another group first. "Delete group" is also off while the group's plan is active: cancel the
-  plan first.
+  make another group first.<!-- cloud --> "Delete group" is also off while the group's plan is
+  active: cancel the plan first.<!-- /cloud -->
 
 ## Next
 

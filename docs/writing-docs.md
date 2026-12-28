@@ -68,6 +68,10 @@ The website refuses to start without any of them.
 
 ## Mechanics
 
+- A passage that holds only where the cloud sells plans stands between `<!-- cloud -->` and
+  `<!-- /cloud -->`, which GitHub hides. A copy with billing off leaves it out. Inside a line, the
+  markers enclose the space or comma that goes with the text, and a marker never starts a line.
+  Around whole list items or sections, each marker has a line of its own.
 - A page has no "Also on the website" line under its heading: the sync copies docs into products,
   and a link to seedsaas.com would send their readers to Seed's site. `apps/mpa/docs-site.test.ts`
   fails when a doc has one.

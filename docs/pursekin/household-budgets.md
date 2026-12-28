@@ -51,8 +51,13 @@ It is off until you choose a time. Only you get it, so your partner chooses thei
 
 - **A category is missing.** Only expense categories have a budget. Income ones and archived ones
   don't.
+<!-- cloud -->
+
 - **Setting a limit asks for a plan.** On the cloud, budgets are part of the paid plan. A household
   without one still sees its spending and can remove limits.
+
+<!-- /cloud -->
+
 - **Spending in one currency is left out.** Pursekin has no exchange rate for it yet, and the page
   names the currency. The rest is converted.
 - **Money moved to savings doesn't show.** A [transfer](transfers.md) is no spending, so no budget
