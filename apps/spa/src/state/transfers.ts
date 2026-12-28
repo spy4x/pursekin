@@ -6,6 +6,7 @@ import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
 import { TRANSFER_MEMO_MAX_LENGTH } from "@domain/transfers"
 import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
+import { sentVersion } from "./sent-version.ts"
 import { byDate } from "./transaction-order.ts"
 import { type AccountItem, accountsStore } from "./accounts.ts"
 import type { TransactionFormValue } from "./transactions.ts"
@@ -74,6 +75,8 @@ export interface TransfersDependencies {
   delete(input: Versioned): Promise<void>
   restore(input: { groupId: string; id: string }): Promise<{ transfer: TransferItem }>
   newId(): string
+  /** The row as the server last answered it, or undefined while a write of it waits here. */
+  readSent?(groupId: string, id: string): Promise<TransferItem | undefined>
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
@@ -400,7 +403,11 @@ export function createTransfersStore(
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
-          version: current.version,
+          version: await sentVersion(
+            current.version,
+            dependencies.readSent?.(forGroup, current.id),
+            (row) => sameFields(fieldsOf(row, references), current.base),
+          ),
           ...fields,
         })
       if (groupId.value === forGroup) keep(transfer)
@@ -477,7 +484,12 @@ export function createTransfersStore(
     pendingId.value = id
     listError.value = null
     try {
-      await dependencies.delete({ groupId: forGroup, id, version: transfer.version })
+      const version = await sentVersion(
+        transfer.version,
+        dependencies.readSent?.(forGroup, id),
+        (row) => sameFields(fieldsOf(row, references), fieldsOf(transfer, references)),
+      )
+      await dependencies.delete({ groupId: forGroup, id, version })
       transfers.value = transfers.value.filter((other) => other.id !== id)
       if (form.value?.id === id) closeForm()
       undo.value = { id, transfer, until: Date.now() + TRANSFER_UNDO_MS }
