@@ -27,7 +27,7 @@ Only here for the file? [Get the spreadsheet (.xlsx, free)](/files/multi-currenc
 This multi-currency budget spreadsheet adds up a month of dollars, euros and yen, and gives the same
 answer next year. It can, because every payment keeps the exchange rate of its own day.
 
-**[Download the spreadsheet (.xlsx, 100 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
+**[Download the spreadsheet (.xlsx, 190 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
 
 It is a plain .xlsx, so Excel and LibreOffice open it as it is. In Google Sheets, start an empty spreadsheet and use
 [File, then Import](https://support.google.com/docs/answer/40608). It has no macros and no links to

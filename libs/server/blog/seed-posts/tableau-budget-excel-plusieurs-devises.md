@@ -27,7 +27,7 @@ Vous venez juste pour le fichier ? [Voici le tableau (.xlsx, gratuit)](/files/
 Ce tableau de budget Excel additionne un mois de dollars, d’euros et de yens, et donnera la même réponse
 l’an prochain. Son secret : chaque paiement garde le taux de change de son propre jour.
 
-**[Télécharger le tableau (.xlsx, 100 Ko)](/files/multi-currency-budget-spreadsheet.xlsx)**
+**[Télécharger le tableau (.xlsx, 190 Ko)](/files/multi-currency-budget-spreadsheet.xlsx)**
 
 Pour l’instant, le fichier n’existe qu’en anglais. Il a six feuilles, et je donne la traduction de chaque nom
 la première fois qu’il apparaît. Votre anglais du collège suffira largement.

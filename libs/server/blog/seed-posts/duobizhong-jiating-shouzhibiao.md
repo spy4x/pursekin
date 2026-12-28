@@ -26,7 +26,7 @@ devto: false
 
 这份多币种家庭收支表能把美元、欧元和日元混在一起的一个月算清楚，明年再打开，答案还是一样。原因很简单：每笔支出都记着自己那天的汇率。
 
-**[下载表格（.xlsx，100 KB）](/files/multi-currency-budget-spreadsheet.xlsx)**
+**[下载表格（.xlsx，190 KB）](/files/multi-currency-budget-spreadsheet.xlsx)**
 
 文件目前只有英文版，一共六张工作表。每张表的名字第一次出现时，我都在后面写了中文意思。
 

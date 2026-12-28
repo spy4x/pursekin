@@ -28,7 +28,7 @@ Diese Haushaltsbuch-Vorlage für Excel rechnet einen Monat aus Dollar, Euro und 
 auch nächstes Jahr noch auf dasselbe Ergebnis. Der Trick: Jede Zahlung behält den Wechselkurs ihres eigenen
 Tages.
 
-**[Vorlage herunterladen (.xlsx, 100 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
+**[Vorlage herunterladen (.xlsx, 190 KB)](/files/multi-currency-budget-spreadsheet.xlsx)**
 
 Die Datei gibt es bisher nur auf Englisch. Sie hat sechs Blätter, und bei jedem steht hier beim ersten
 Mal die Übersetzung dabei.

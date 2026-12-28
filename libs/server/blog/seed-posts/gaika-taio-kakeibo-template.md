@@ -26,7 +26,7 @@ devto: false
 
 この外貨対応の家計簿テンプレートは、ドルとユーロと円で暮らした1か月を合計します。来年開いても、答えは同じです。支払いの1件1件が、その日の為替レートを覚えているからです。
 
-**[テンプレートをダウンロード（.xlsx、100 KB）](/files/multi-currency-budget-spreadsheet.xlsx)**
+**[テンプレートをダウンロード（.xlsx、190 KB）](/files/multi-currency-budget-spreadsheet.xlsx)**
 
 ファイルは今のところ英語版だけです。シートは6枚あり、名前が初めて出てくるところに日本語の意味を添えました。
 
