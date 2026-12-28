@@ -1211,7 +1211,7 @@ export default {
   "GuestProfile.deleteSummary": "立即删除这个访客账号及其中的所有内容。",
   "GuestProfile.deleteTitle": "删除这个访客账号？",
   "GuestProfile.deleteText":
-    "这会立即删除它的笔记和群组，且无人能够找回：访客账号没有可用于恢复的登录方式。如果想保留一份副本，请先导出群组。",
+    "这会立即删除它的群组及其中的账户和交易，且无人能够找回：访客账号没有可用于恢复的登录方式。如果想保留一份副本，请先导出群组。",
   "GuestProfile.typeWord": "输入“{word}”以确认",
   "GuestProfile.deleteForGood": "永久删除",
   "GuestProfile.inviteTitle": "邀请他人需要登录方式",
@@ -1311,9 +1311,9 @@ export default {
     "other": "{count} 个群组",
   },
   "GuestScreens.confirmEmail":
-    "这会删除其中的 {notes} 和 {groups}，并让你登录 <email>{email}</email>。此操作无法撤销。",
+    "这会删除其中的 {groups}，包括所有账户和交易，并让你登录 <email>{email}</email>。此操作无法撤销。",
   "GuestScreens.confirmAccount":
-    "这会删除其中的 {notes} 和 {groups}，并让你登录那个账号。此操作无法撤销。",
+    "这会删除其中的 {groups}，包括所有账户和交易，并让你登录那个账号。此操作无法撤销。",
   "GuestScreens.signOutTitle": "退出访客账号？",
   "GuestScreens.signOutAnyway": "仍然退出",
   "GuestScreens.signOutText":

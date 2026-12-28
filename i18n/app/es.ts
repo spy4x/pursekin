@@ -1570,7 +1570,7 @@ export default {
   "GuestProfile.deleteSummary": "Elimina esta cuenta de invitado y todo su contenido, al instante.",
   "GuestProfile.deleteTitle": "¿Eliminar esta cuenta de invitado?",
   "GuestProfile.deleteText":
-    "Sus notas y grupos se eliminan al instante y nadie podrá recuperarlos: una cuenta de invitado no tiene ningún método de inicio de sesión con el que restaurarla. Si quieres una copia, exporta antes un grupo.",
+    "Sus grupos, con sus cuentas y movimientos, se eliminan al instante y nadie podrá recuperarlos: una cuenta de invitado no tiene ningún método de inicio de sesión con el que restaurarla. Si quieres una copia, exporta antes un grupo.",
   "GuestProfile.typeWord": "Escribe «{word}» para confirmar",
   "GuestProfile.deleteForGood": "Eliminar para siempre",
   "GuestProfile.inviteTitle": "Para invitar hace falta un método de inicio de sesión",
@@ -1696,9 +1696,9 @@ export default {
     "other": "{count} grupos",
   },
   "GuestScreens.confirmEmail":
-    "Se eliminarán sus {notes} y {groups}, y se iniciará sesión en <email>{email}</email>. No se puede deshacer.",
+    "Esto elimina {groups}, con todas sus cuentas y movimientos, e inicia sesión en <email>{email}</email>. No se puede deshacer.",
   "GuestScreens.confirmAccount":
-    "Se eliminarán sus {notes} y {groups}, y se iniciará sesión en esa cuenta de usuario. No se puede deshacer.",
+    "Esto elimina {groups}, con todas sus cuentas y movimientos, e inicia sesión en esa cuenta de usuario. No se puede deshacer.",
   "GuestScreens.signOutTitle": "¿Cerrar sesión en una cuenta de invitado?",
   "GuestScreens.signOutAnyway": "Cerrar sesión igualmente",
   "GuestScreens.signOutText":

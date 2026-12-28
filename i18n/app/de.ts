@@ -1502,7 +1502,7 @@ export default {
   "GuestProfile.deleteSummary": "Löscht dieses Gastkonto mit allem, was darin ist – sofort.",
   "GuestProfile.deleteTitle": "Dieses Gastkonto löschen?",
   "GuestProfile.deleteText":
-    "Damit werden seine Notizen und Gruppen sofort gelöscht, und niemand kann sie zurückholen: Ein Gastkonto hat keine Anmeldemethode, über die es sich wiederherstellen ließe. Exportiere vorher eine Gruppe, wenn du eine Kopie willst.",
+    "Damit werden seine Gruppen mit allen Konten und Buchungen sofort gelöscht, und niemand kann sie zurückholen: Ein Gastkonto hat keine Anmeldemethode, über die es sich wiederherstellen ließe. Exportiere vorher eine Gruppe, wenn du eine Kopie willst.",
   "GuestProfile.typeWord": "Gib „{word}“ zur Bestätigung ein",
   "GuestProfile.deleteForGood": "Endgültig löschen",
   "GuestProfile.inviteTitle": "Zum Einladen brauchst du eine Anmeldemethode",
@@ -1628,9 +1628,9 @@ export default {
     "other": "{count} Gruppen",
   },
   "GuestScreens.confirmEmail":
-    "Damit werden seine {notes} und {groups} gelöscht, und du wirst bei <email>{email}</email> angemeldet. Das lässt sich nicht rückgängig machen.",
+    "Das löscht {groups} mit allen Konten und Buchungen. Danach wirst du bei <email>{email}</email> angemeldet. Das lässt sich nicht rückgängig machen.",
   "GuestScreens.confirmAccount":
-    "Damit werden seine {notes} und {groups} gelöscht, und du wirst bei diesem Benutzerkonto angemeldet. Das lässt sich nicht rückgängig machen.",
+    "Das löscht {groups} mit allen Konten und Buchungen. Danach wirst du bei diesem Benutzerkonto angemeldet. Das lässt sich nicht rückgängig machen.",
   "GuestScreens.signOutTitle": "Vom Gastkonto abmelden?",
   "GuestScreens.signOutAnyway": "Trotzdem abmelden",
   "GuestScreens.signOutText":

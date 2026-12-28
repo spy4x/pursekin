@@ -282,7 +282,9 @@ describe("GuestTakenScreen", () => {
     await type("[data-e2e=taken-password]", "their password")
     await submit("[data-e2e=taken-submit]")
     expect(calls).toEqual([])
-    expect(find("[data-e2e=taken-confirm]").textContent).toContain("3 notes and 1 group")
+    expect(find("[data-e2e=taken-confirm]").textContent).toContain(
+      "1 group, with every account and entry",
+    )
     await click("[data-e2e=taken-confirm] [data-e2e=confirm-dialog-confirm]")
     expect(calls).toEqual([["delete", "their password", undefined]])
   })

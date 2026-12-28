@@ -1613,7 +1613,7 @@ export default {
   "GuestProfile.deleteSummary": "Supprime immédiatement ce compte invité et tout son contenu.",
   "GuestProfile.deleteTitle": "Supprimer ce compte invité ?",
   "GuestProfile.deleteText":
-    "Ses notes et ses groupes sont supprimés immédiatement, et personne ne pourra les récupérer : un compte invité n’a aucune méthode de connexion permettant de le restaurer. Exportez d’abord un groupe si vous voulez en garder une copie.",
+    "Ses groupes, avec leurs comptes et leurs opérations, sont supprimés immédiatement, et personne ne pourra les récupérer : un compte invité n’a aucune méthode de connexion permettant de le restaurer. Exportez d’abord un groupe si vous voulez en garder une copie.",
   "GuestProfile.typeWord": "Saisissez « {word} » pour confirmer",
   "GuestProfile.deleteForGood": "Supprimer définitivement",
   "GuestProfile.inviteTitle": "Inviter nécessite une méthode de connexion",
@@ -1744,9 +1744,9 @@ export default {
     "other": "{count} groupes",
   },
   "GuestScreens.confirmEmail":
-    "Cette action supprime ses {notes} et ses {groups}, puis vous connecte à <email>{email}</email>. Elle est irréversible.",
+    "Cette action supprime {groups}, avec tous les comptes et toutes les opérations qui s’y trouvent, puis vous connecte à <email>{email}</email>. Elle est irréversible.",
   "GuestScreens.confirmAccount":
-    "Cette action supprime ses {notes} et ses {groups}, puis vous connecte à ce compte utilisateur. Elle est irréversible.",
+    "Cette action supprime {groups}, avec tous les comptes et toutes les opérations qui s’y trouvent, puis vous connecte à ce compte utilisateur. Elle est irréversible.",
   "GuestScreens.signOutTitle": "Se déconnecter d’un compte invité ?",
   "GuestScreens.signOutAnyway": "Se déconnecter quand même",
   "GuestScreens.signOutText":

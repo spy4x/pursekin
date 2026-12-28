@@ -1543,7 +1543,7 @@ GuestProfile.commentTitle	c20b8d93affb0280
 GuestProfile.danger	fd8b8dae44216610
 GuestProfile.deleteForGood	1c92e637ec2ba65b
 GuestProfile.deleteSummary	f699d066c775376d
-GuestProfile.deleteText	318899fa452a22dd
+GuestProfile.deleteText	f060924ea20bbae2
 GuestProfile.deleteTitle	c6f0b6f0a5225531
 GuestProfile.guestAccount	99d3f87ab2ca5b02
 GuestProfile.inviteText	73375848360e80b3
@@ -1566,8 +1566,8 @@ GuestScreens.added	39d143b0c845768c
 GuestScreens.banner	6e93786ef15e3901
 GuestScreens.checking	ec963ffc911b8401
 GuestScreens.choose	181b25c535069100
-GuestScreens.confirmAccount	deeff8f7cf87e617
-GuestScreens.confirmEmail	32871d69d18c7078
+GuestScreens.confirmAccount	bc913030813f1be5
+GuestScreens.confirmEmail	dd8ba87a45d4d417
 GuestScreens.createAccount	86033f75a4c0876a
 GuestScreens.createInstead	3e813e794177914d
 GuestScreens.createRealAccount	a3e5827cc558d85c
