@@ -52,7 +52,11 @@ const SUMMARY = [
     `paying once.`,
     `#refunds`,
   ],
-  [`If you stop paying, you keep read access to your data and its export.`, `#stop-paying`],
+  [
+    `If you stop paying, everyone keeps the access they had, and the owner can export your data at ` +
+    `any time.`,
+    `#stop-paying`,
+  ],
   [
     `Pursekin keeps records; it gives no financial advice, and converted totals are estimates.`,
     `#what`,
