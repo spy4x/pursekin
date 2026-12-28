@@ -30,6 +30,8 @@ export interface FeatureQuestion {
   answer: string
   /** The answer while billing is off, when `answer` names the cloud's price. */
   selfHostedAnswer?: string
+  /** The question while billing is off, when `question` speaks of the cloud's limit. */
+  selfHostedQuestion?: string
   /** A question about paying for the cloud, left out while billing is off. */
   billing?: true
 }
@@ -41,9 +43,9 @@ export function questionsIn(
   billing: boolean,
 ): FeatureQuestion[] {
   return questions.filter((entry) => billing || !entry.billing)
-    .map(({ id, question, answer, selfHostedAnswer }) => ({
+    .map(({ id, question, answer, selfHostedQuestion, selfHostedAnswer }) => ({
       id,
-      question: t.t(question),
+      question: t.t(!billing && selfHostedQuestion || question),
       answer: t.t(!billing && selfHostedAnswer || answer),
     }))
 }
@@ -73,10 +75,14 @@ export interface FeaturePage {
    * puts "free" next to the cloud's price, since only self-hosting costs nothing.
    */
   description: string
+  /** The description while billing is off, when `description` speaks of plans. */
+  selfHostedDescription?: string
   /** The searcher's question, as a statement. */
   h1: string
   /** Two or three sentences: "Yes." and how, quotable on their own. */
   answer: string
+  /** The answer while billing is off, when `answer` speaks of plans. */
+  selfHostedAnswer?: string
   /** One sentence for this page's card on the other feature pages. */
   summary: string
   /** "How it works", one or two short paragraphs. Empty, the section is not drawn. */
@@ -247,6 +253,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-move`,
         question: `FeaturePageSelfHosting.moveQuestion`,
         answer: `FeaturePageSelfHosting.moveAnswer`,
+        billing: true,
       },
       {
         id: `faq-backup`,
@@ -361,8 +368,10 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     name: `FeaturePageGoals.name`,
     title: `FeaturePageGoals.title`,
     description: `FeaturePageGoals.description`,
+    selfHostedDescription: `FeaturePageGoals.descriptionSelfHosted`,
     h1: `FeaturePageGoals.h1`,
     answer: `FeaturePageGoals.answer`,
+    selfHostedAnswer: `FeaturePageGoals.answerSelfHosted`,
     summary: `FeaturePageGoals.summary`,
     how: [`FeaturePageGoals.how1`, `FeaturePageGoals.how2`],
     questions: [
@@ -435,6 +444,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-cost`,
         question: `FeaturePageTelegramBot.costQuestion`,
         answer: `FeaturePageTelegramBot.costAnswer`,
+        selfHostedAnswer: `FeaturePageTelegramBot.costAnswerSelfHosted`,
       },
     ],
     shot: {
@@ -553,9 +563,9 @@ export function featurePageIn(
     ...page,
     name: t.t(page.name),
     title: t.t(page.title),
-    description: t.t(page.description),
+    description: t.t(!billing && page.selfHostedDescription || page.description),
     h1: t.t(page.h1),
-    answer: t.t(page.answer),
+    answer: t.t(!billing && page.selfHostedAnswer || page.answer),
     summary: t.t(page.summary),
     how: page.how.map((key) => t.t(key)),
     questions: questionsIn(t, page.questions, billing),

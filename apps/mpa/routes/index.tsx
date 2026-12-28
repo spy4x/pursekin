@@ -414,7 +414,7 @@ function Maker({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Ele
       photo={{ src: `/anton/photo-64.webp`, name: PERSON_JSON_LD.name }}
       eyebrow={t.t(`HomeMaker.eyebrow`)}
       title={t.t(`HomeMaker.title`)}
-      text={rich(`HomeMaker.text`, {
+      text={rich(billing ? `HomeMaker.text` : `HomeMaker.textSelfHosted`, {
         mail: (text) => (
           <a href={`mailto:${CONTACT_EMAIL}`} class="text-primary underline">{text}</a>
         ),
