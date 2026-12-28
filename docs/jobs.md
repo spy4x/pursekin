@@ -109,7 +109,7 @@ and the weekly digest's queue (`notifications.weekly-digest-schedule`,
 [weekly-digest.md](weekly-digest.md)) at `5 * * * *`. The repeating entries
 (`recurring.make-entries`, `libs/server/jobs/recurring-entries.ts`) run every hour: each run makes
 the entries of repeating rules whose day has begun in their household's time zone, at most 100 per
-rule, as the rule's author. A unique key on the rule and the date makes a rerun write nothing twice.
+household, as the rule's author. A unique key on the rule and the date prevents duplicates.
 A rule whose author can no longer write, or whose account or category is archived, is paused with
 its reason, and a read-only or full household writes nothing that run; the missed dates are made
 once the cause is gone. A rule stopped by a missing rate is logged and tried again the next hour;

@@ -41,7 +41,7 @@ export interface RecurringEntriesDeps {
   log: (line: string) => void
   /** The clock; tests pass a fixed one. */
   now?: () => Date
-  /** The most entries one rule makes in one run, {@link RECURRING_MAKE_MAX} unless a test sets it. */
+  /** Entries per household per run, {@link RECURRING_MAKE_MAX} unless a test sets it. */
   max?: number
   /** Rules read per query, {@link RULE_BATCH} unless a test sets it. */
   batch?: number
@@ -114,7 +114,7 @@ export function recurringEntriesJob(deps: RecurringEntriesDeps): JobHandler {
 /**
  * Makes every repeating entry that is due: for each live rule whose next day to cover has begun
  * in its household's time zone, the occurrences after its `made_through` through today
- * ({@link dueOccurrences}), at most `max` of them, each in a transaction of its own:
+ * ({@link dueOccurrences}), at most `max` per household, each in a transaction of its own:
  *
  * - The household is locked and the author's role read again (`lockActorRole`), then the rule row
  *   (`FOR UPDATE`). A rule changed or deleted since it was read stops for this run.
@@ -140,6 +140,7 @@ export async function makeRecurringEntries(
   const billing = new PostgresBillingRepository(sql)
   /** Each household's `maxTransactions` this run; `0` is read-only. */
   const allowances = new Map<string, number | null>()
+  const remaining = new Map<string, number>()
   /** Households that may write nothing more this run. */
   const blocked = new Set<string>()
   const report: RecurringEntriesReport = {
@@ -236,11 +237,16 @@ export async function makeRecurringEntries(
     }
     const allowance = allowances.get(rule.groupId)!
     if (allowance === 0) return `blocked`
-    const due = dueOccurrences(rule, rule.today, max)
+    let left = remaining.get(rule.groupId) ?? max
+    if (left === 0) return null
+    const due = dueOccurrences(rule, rule.today, left)
     if (due === null) return null
     for (const date of due.dates) {
       const outcome = await makeOne(rule, date, allowance)
-      if (outcome === `made`) report.made++
+      if (outcome === `made`) {
+        report.made++
+        remaining.set(rule.groupId, --left)
+      }
       if (outcome !== `made` && outcome !== `existed`) return outcome
     }
     return await finish(rule, due.through)
