@@ -150,6 +150,27 @@ describe(`readAmount`, () => {
     expect(readAmount(`2.100`, `EUR`, `es`)).toBe(210000)
   })
 
+  it(`takes an amount pasted with its currency, on either side`, () => {
+    expect(readAmount(`€1,200`, `USD`, `en`)).toBe(120000)
+    expect(readAmount(`US$ 1,200.50`, `USD`, `en`)).toBe(120050)
+    expect(readAmount(`1.140 €`, `EUR`, `es`)).toBe(114000)
+    expect(readAmount(`1.163 EUR`, `EUR`, `de`)).toBe(116300)
+    expect(readAmount(`1\u202f140,50\u00a0€`, `EUR`, `fr`)).toBe(114050)
+    expect(readAmount(`\u200f1,140.00 ر.س.\u200f`, `SAR`, `ar`)).toBe(114000)
+    expect(readAmount(`280,000円`, `JPY`, `ja`)).toBe(280000)
+  })
+
+  it(`takes the full-width digits a Japanese keyboard types`, () => {
+    expect(readAmount(`１２００`, `JPY`, `ja`)).toBe(1200)
+    expect(readAmount(`￥２８０，０００`, `JPY`, `ja`)).toBe(280000)
+  })
+
+  it(`refuses a minus or a word next to the number, which would change the amount`, () => {
+    for (const text of [`-€5`, `€-5`, `4k`, `2 mil`, `2万`]) {
+      expect(readAmount(text, `USD`, `en`)).toBe(`invalid`)
+    }
+  })
+
   it(`tells a number too large to count from one that is not a number`, () => {
     expect(readAmount(`99999999999999`, `USD`, `en`)).toBe(`tooLarge`)
   })
@@ -162,6 +183,18 @@ describe(`readRate`, () => {
     expect(readRate(`0.007`, `es`)).toBe(`0.00700000`)
     expect(readRate(`25,400`, `en`)).toBe(`25400.00000000`)
     for (const text of [``, `0`, `-1.1`, `x`]) expect(readRate(text, `en`)).toBeNull()
+  })
+
+  it(`reads a point as the decimal mark in every language, where an amount groups by it`, () => {
+    for (const language of SITE_LANGUAGES) {
+      expect(`${language} ${readRate(`1.163`, language)}`).toBe(`${language} 1.16300000`)
+    }
+    expect(readAmount(`1.163`, `EUR`, `es`)).toBe(116300)
+    expect(readAmount(`1.163`, `EUR`, `de`)).toBe(116300)
+  })
+
+  it(`takes full-width digits`, () => {
+    expect(readRate(`１．１６`, `ja`)).toBe(`1.16000000`)
   })
 })
 
@@ -295,6 +328,16 @@ describe(`BillSplit`, () => {
       ],
     ])
     expect(html).toMatch(/role="status"[^>]*>You pay \$1,800, your partner \$1,200\. /)
+  })
+
+  it(`writes the percent sign as the Russian and Arabic posts do`, () => {
+    const shares = (language: `ru` | `ar`) =>
+      renderToString(
+        <BillSplit {...START} figure={{ id: `x`, language, messages: figureCatalog(language) }} />,
+      )
+    expect(shares(`ru`)).toContain(`>60%<`)
+    // The mark puts the sign to the left of the number, where it falls after an Arabic word.
+    expect(shares(`ar`)).toContain(`>\u061c60%<`)
   })
 
   it(`tells the feed both ways of splitting`, () => {

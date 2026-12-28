@@ -146,6 +146,29 @@ export function split(month: Values): Split | Problem {
   return { byIncome, halfEach, partnerPays: partnerPays.value, verdict }
 }
 
+/** `text` with full-width digits and marks as plain ones, and no direction marks or outer spaces. */
+function plainText(text: string): string {
+  return text.normalize(`NFKC`).replace(/[\u061c\u200e\u200f]/g, ``).trim()
+}
+
+/** A currency's sign, "US$" and "R$" included, or the word some languages write for it. */
+const CURRENCY_SIGN = /^([A-Z]{0,3}\p{Sc}|元|円|руб\.?)|(\p{Sc}|元|円|руб\.?)$/gu
+
+/**
+ * An amount as pasted from a bank page, without its currency: any sign, or `currency`'s own code
+ * and symbol. Another word stays, since it can change the amount: "4k", "2万".
+ */
+function withoutCurrency(text: string, currency: string, language: string): string {
+  const own = [
+    currency,
+    ...new Intl.NumberFormat(language, { style: `currency`, currency }).formatToParts(0)
+      .filter(({ type }) => type === `currency`).map(({ value }) => plainText(value)),
+  ]
+  const bare = plainText(text)
+  const name = own.find((name) => bare.startsWith(name) || bare.endsWith(name)) ?? ``
+  return bare.replace(name, ``).trim().replace(CURRENCY_SIGN, ``).trim()
+}
+
 /** A typed amount in `currency`'s smallest unit, or why it is none: only 0 and more counts. */
 export function readAmount(
   text: string,
@@ -153,23 +176,26 @@ export function readAmount(
   language: string,
 ): number | `empty` | `invalid` | `tooLarge` {
   if (text.trim() === ``) return `empty`
+  const bare = withoutCurrency(text, currency, language)
   // Some phone keypads offer one decimal mark, not always this language's. "4,200" stays grouped.
-  const typed = /^(\d+)[.,](\d{1,2})$/.exec(text.trim())
+  const typed = /^(\d+)[.,](\d{1,2})$/.exec(bare)
   const parsed = typed
     ? parseMoney(`${typed[1]}.${typed[2]}`, currency, `en`)
-    : parseMoney(text, currency, language)
+    : parseMoney(bare, currency, language)
   if (!parsed.ok) return parsed.error.type === `too-large` ? `tooLarge` : `invalid`
   return parsed.value < 0 ? `invalid` : parsed.value
 }
 
 /**
  * A typed rate as a plain decimal, or `null` unless it is above 0. Either mark is the decimal one,
- * except before exactly three digits: "25,400" is grouped where the language groups so.
+ * except a comma before exactly three digits: "25,400" is grouped where the language groups so.
  */
 export function readRate(text: string, language: string): string | null {
-  const typed = /^(\d+)[.,](\d+)$/.exec(text.trim())
-  const isDecimal = typed && (typed[2].length !== 3 || Number(typed[1]) === 0)
-  const [number, locale] = isDecimal ? [`${typed[1]}.${typed[2]}`, `en`] : [text, language]
+  const bare = plainText(text)
+  const typed = /^(\d+)([.,])(\d+)$/.exec(bare)
+  const isDecimal = typed &&
+    (typed[2] === `.` || typed[3].length !== 3 || Number(typed[1]) === 0)
+  const [number, locale] = isDecimal ? [`${typed[1]}.${typed[3]}`, `en`] : [bare, language]
   const parsed = parseMoney(number, `USD`, locale, { decimals: RATE_DECIMALS })
   return parsed.ok && parsed.value > 0 ? moneyDecimalString(parsed.value, RATE_DECIMALS) : null
 }
@@ -294,6 +320,17 @@ function cellMoney(amount: number, currency: string, language: string): string {
   return money(amount, currency, language).replace(/(?<!\p{Nd})\u00a0|\u00a0(?!\p{Nd})/gu, ` `)
 }
 
+/**
+ * A share with its percent sign where the posts write it: next to the number in Russian, and to
+ * the left of it in Arabic, as after an Arabic word.
+ */
+function sharePercent(share: number, language: string): string {
+  const text = new Intl.NumberFormat(language, { style: `percent`, maximumFractionDigits: 1 })
+    .format(share / WHOLE_SHARE)
+  if (language === `ru`) return text.replace(/\s/g, ``)
+  return language === `ar` ? `\u061c${plainText(text)}` : text
+}
+
 /** One way of splitting as a table: the share, the part to pay and what is left, for each person. */
 function WayTable(
   { title, way, currency, t }: {
@@ -303,12 +340,11 @@ function WayTable(
     t: Translator<string>
   },
 ): JSX.Element {
-  const percent = new Intl.NumberFormat(t.language, { style: `percent`, maximumFractionDigits: 1 })
   const cell = `py-2 ps-2 text-end font-normal first:ps-0 first:text-start`
   return (
     <table class="w-full text-xs tabular-nums text-foreground group-data-stale:text-muted @xs:text-sm">
       <caption class="pb-1 text-start text-base font-semibold">{title}</caption>
-      <thead class="align-bottom text-muted">
+      <thead class="bg-transparent! align-bottom text-muted">
         <tr>
           <td class={cell}></td>
           <th scope="col" class={cell}>{t.t(`PostFigure.BillSplit.share`)}</th>
@@ -320,7 +356,7 @@ function WayTable(
         {([`you`, `partner`] as const).map((person, index) => (
           <tr key={person} class="h-15 border-t border-subtle @md:h-auto">
             <th scope="row" class={cell}>{t.t(WORDS[person])}</th>
-            <td class={cell}>{percent.format(way.share[index] / WHOLE_SHARE)}</td>
+            <td class={cell}>{sharePercent(way.share[index], t.language)}</td>
             <td class={`${cell} font-semibold`}>
               {cellMoney(way.pays[index], currency, t.language)}
             </td>
@@ -363,7 +399,7 @@ export default function BillSplit(
       <Input
         inputMode="decimal"
         autocomplete="off"
-        maxLength={14}
+        maxLength={24}
         class="tabular-nums"
         value={fields[name]}
         onInput={(event) => {
@@ -435,7 +471,7 @@ export default function BillSplit(
       <div class="@container">
         {/* A tab stop with a name: amounts of many digits scroll sideways on a small phone. */}
         <div
-          class="group space-y-6 overflow-x-auto"
+          class="group space-y-6 overflow-x-auto rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
           role="group"
           tabIndex={0}
           aria-label={t.t(`PostFigure.BillSplit.title`)}
@@ -458,7 +494,7 @@ export default function BillSplit(
         <p
           id={sentenceId}
           role="status"
-          class="mt-4 min-h-[5lh] text-sm text-foreground @md:min-h-[4lh]"
+          class="mt-4 min-h-[7lh] text-sm text-foreground @md:min-h-[4lh]"
         >
           {sentence(state, t)}
         </p>
