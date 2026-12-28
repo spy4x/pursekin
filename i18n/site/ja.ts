@@ -495,12 +495,18 @@ export default {
     "割合で分けると、あなたの負担は折半より{difference}減ります。残りは、あなたが{youKeep}、パートナーが{partnerKeeps}です。",
   "PostFigure.BillSplit.same": "この場合は、どちらの分け方でも同じ金額になります。",
   "PostFigure.BillSplit.partnerShort":
-    "折半だと、パートナーの負担が手取りを超えてしまいます。収入の割合で分けると、パートナーの負担は{partnerPays}、残りは{partnerKeeps}です。",
+    "折半だと、パートナーの負担が手取りを超えてしまいます。収入の割合で分けると、パートナーの残りは{partnerKeeps}です。",
   "PostFigure.BillSplit.youShort":
-    "折半だと、あなたの負担が手取りを超えてしまいます。収入の割合で分けると、あなたの負担は{youPay}、残りは{youKeep}です。",
+    "折半だと、あなたの負担が手取りを超えてしまいます。収入の割合で分けると、あなたの残りは{youKeep}です。",
   "PostFigure.BillSplit.short":
     "共通の生活費が、二人の手取りの合計を超えています。分け方では解決しないので、まず生活費を見直しましょう。",
-  "PostFigure.BillSplit.inTheirs": "{sentence}パートナーの負担は、入力したレートで{amount}です。",
+  "PostFigure.BillSplit.parts":
+    "負担額は、あなたが{youPay}、パートナーが{partnerPays}です。{sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "負担額は、あなたが{youPay}、パートナーが{partnerPays}（入力したレートで{inTheirs}）です。{sentence}",
+  "PostFigure.BillSplit.noYou": "あなたの手取り月収を入力してください。",
+  "PostFigure.BillSplit.noPartner": "パートナーの手取り月収を入力してください。",
+  "PostFigure.BillSplit.noCosts": "ひと月の共通の生活費を入力してください。",
   "PostFigure.BillSplit.needsRate":
     "1 {partnerCurrency}が何{currency}かを入力すると、分担額が表示されます。",
   "PostFigure.BillSplit.invalid":

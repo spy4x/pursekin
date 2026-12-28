@@ -449,12 +449,17 @@ export default {
     "伴侣的收入更高，所以按收入分摊，你比一半少付 {difference}。你剩下 {youKeep}，伴侣剩下 {partnerKeeps}。",
   "PostFigure.BillSplit.same": "这种情况下，两种分法结果一样。",
   "PostFigure.BillSplit.partnerShort":
-    "各付一半的话，伴侣要付的比工资还多。按收入分摊，伴侣付 {partnerPays}，剩下 {partnerKeeps}。",
+    "各付一半的话，伴侣要付的比工资还多。按收入分摊，伴侣剩下 {partnerKeeps}。",
   "PostFigure.BillSplit.youShort":
-    "各付一半的话，你要付的比工资还多。按收入分摊，你付 {youPay}，剩下 {youKeep}。",
+    "各付一半的话，你要付的比工资还多。按收入分摊，你剩下 {youKeep}。",
   "PostFigure.BillSplit.short":
     "共同开销超过了两个人的工资总和。怎么分都解决不了，先从开销入手吧。",
-  "PostFigure.BillSplit.inTheirs": "{sentence}按你输入的汇率，伴侣按收入分摊的部分是 {amount}。",
+  "PostFigure.BillSplit.parts": "你付 {youPay}，伴侣付 {partnerPays}。{sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "你付 {youPay}，伴侣付 {partnerPays}（按你输入的汇率是 {inTheirs}）。{sentence}",
+  "PostFigure.BillSplit.noYou": "请输入你的税后月薪。",
+  "PostFigure.BillSplit.noPartner": "请输入伴侣的税后月薪。",
+  "PostFigure.BillSplit.noCosts": "请输入每月的共同开销。",
   "PostFigure.BillSplit.needsRate":
     "输入 1 {partnerCurrency} 可以兑换多少 {currency}，就能看到分摊结果。",
   "PostFigure.BillSplit.invalid":

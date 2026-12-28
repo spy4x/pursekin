@@ -506,13 +506,17 @@ export default {
     "Die andere Person verdient mehr, also zahlst du nach Einkommen {difference} weniger als die Hälfte. Dir bleiben {youKeep}, der anderen Person {partnerKeeps}.",
   "PostFigure.BillSplit.same": "Hier kommt bei beiden Wegen dasselbe heraus.",
   "PostFigure.BillSplit.partnerShort":
-    "Bei halbe-halbe müsste die andere Person mehr zahlen, als sie verdient. Nach Einkommen zahlt sie {partnerPays} und behält {partnerKeeps}.",
+    "Bei halbe-halbe müsste die andere Person mehr zahlen, als sie verdient. Nach Einkommen behält sie {partnerKeeps}.",
   "PostFigure.BillSplit.youShort":
-    "Bei halbe-halbe müsstest du mehr zahlen, als du verdienst. Nach Einkommen zahlst du {youPay} und behältst {youKeep}.",
+    "Bei halbe-halbe müsstest du mehr zahlen, als du verdienst. Nach Einkommen behältst du {youKeep}.",
   "PostFigure.BillSplit.short":
     "Die gemeinsamen Kosten sind höher als eure beiden Gehälter zusammen. Daran ändert keine Aufteilung etwas, fangt also bei den Kosten an.",
-  "PostFigure.BillSplit.inTheirs":
-    "{sentence} Zu deinem Kurs sind das für die andere Person nach Einkommen {amount}.",
+  "PostFigure.BillSplit.parts": "Du zahlst {youPay}, die andere Person {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Du zahlst {youPay}, die andere Person {partnerPays} ({inTheirs} zu deinem Kurs). {sentence}",
+  "PostFigure.BillSplit.noYou": "Gib dein Nettogehalt im Monat ein.",
+  "PostFigure.BillSplit.noPartner": "Gib das Nettogehalt der anderen Person ein.",
+  "PostFigure.BillSplit.noCosts": "Gib eure gemeinsamen Kosten im Monat ein.",
   "PostFigure.BillSplit.needsRate":
     "Gib ein, wie viele {currency} ein {partnerCurrency} kostet, dann erscheint die Aufteilung.",
   "PostFigure.BillSplit.invalid":

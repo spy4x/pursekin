@@ -512,13 +512,17 @@ export default {
     "Tu pareja gana más, así que en proporción pagas {difference} menos que a medias. A ti te quedan {youKeep} y a tu pareja, {partnerKeeps}.",
   "PostFigure.BillSplit.same": "Aquí las dos formas dan lo mismo.",
   "PostFigure.BillSplit.partnerShort":
-    "A medias, a tu pareja le toca pagar más de lo que cobra. En proporción paga {partnerPays} y le quedan {partnerKeeps}.",
+    "A medias, a tu pareja le toca pagar más de lo que cobra. En proporción le quedan {partnerKeeps}.",
   "PostFigure.BillSplit.youShort":
-    "A medias, te toca pagar más de lo que cobras. En proporción pagas {youPay} y te quedan {youKeep}.",
+    "A medias, te toca pagar más de lo que cobras. En proporción te quedan {youKeep}.",
   "PostFigure.BillSplit.short":
     "Los gastos comunes superan lo que cobráis entre los dos. Ningún reparto arregla eso: empezad por los gastos.",
-  "PostFigure.BillSplit.inTheirs":
-    "{sentence} Con tu tipo de cambio, la parte proporcional de tu pareja son {amount}.",
+  "PostFigure.BillSplit.parts": "Tú pagas {youPay} y tu pareja, {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Tú pagas {youPay} y tu pareja, {partnerPays} ({inTheirs} con tu tipo de cambio). {sentence}",
+  "PostFigure.BillSplit.noYou": "Escribe tu sueldo neto al mes.",
+  "PostFigure.BillSplit.noPartner": "Escribe el sueldo neto de tu pareja.",
+  "PostFigure.BillSplit.noCosts": "Escribe los gastos comunes de un mes.",
   "PostFigure.BillSplit.needsRate":
     "Escribe cuántos {currency} vale un {partnerCurrency} y aparecerá el reparto.",
   "PostFigure.BillSplit.invalid":

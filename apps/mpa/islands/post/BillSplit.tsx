@@ -72,11 +72,21 @@ interface Split {
 }
 
 /** Why there is no split to show. */
-type Problem = `invalid` | `needsRate` | `tooLarge` | `noIncome`
+type Problem =
+  | `invalid`
+  | `noYou`
+  | `noPartner`
+  | `noCosts`
+  | `needsRate`
+  | `tooLarge`
+  | `noIncome`
 
 /** The words for each outcome and person, spelled out so a search for a key finds its use. */
 const WORDS: Record<Problem | Verdict | `you` | `partner`, string> = {
   invalid: `PostFigure.BillSplit.invalid`,
+  noYou: `PostFigure.BillSplit.noYou`,
+  noPartner: `PostFigure.BillSplit.noPartner`,
+  noCosts: `PostFigure.BillSplit.noCosts`,
   needsRate: `PostFigure.BillSplit.needsRate`,
   tooLarge: `PostFigure.BillSplit.tooLarge`,
   noIncome: `PostFigure.BillSplit.noIncome`,
@@ -141,7 +151,8 @@ export function readAmount(
   text: string,
   currency: string,
   language: string,
-): number | `invalid` | `tooLarge` {
+): number | `empty` | `invalid` | `tooLarge` {
+  if (text.trim() === ``) return `empty`
   // Some phone keypads offer one decimal mark, not always this language's. "4,200" stays grouped.
   const typed = /^(\d+)[.,](\d{1,2})$/.exec(text.trim())
   const parsed = typed
@@ -209,6 +220,9 @@ function splitOf(fields: Fields, language: string): Split | Problem {
   const rate = readRate(fields.rate, language)
   if (you === `invalid` || partner === `invalid` || costs === `invalid`) return `invalid`
   if (fields.rate.trim() !== `` && rate === null) return `invalid`
+  if (you === `empty`) return `noYou`
+  if (partner === `empty`) return `noPartner`
+  if (costs === `empty`) return `noCosts`
   if (you === `tooLarge` || partner === `tooLarge` || costs === `tooLarge`) return `tooLarge`
   return split({ you, partner, costs, currency, partnerCurrency, rate })
 }
@@ -246,7 +260,10 @@ export function fallback(month: Month, t: Translator<string>): string {
   })
 }
 
-/** The sentence under the tables: what the split means, or what the fields still need. */
+/**
+ * The sentence under the tables: each person's part and what the split means, or what the fields
+ * still need. The parts come first, since a phone's keyboard hides the tables.
+ */
 export function sentence({ fields, shown, problem }: State, t: Translator<string>): string {
   if (problem) {
     return t.t(WORDS[problem], {
@@ -256,18 +273,25 @@ export function sentence({ fields, shown, problem }: State, t: Translator<string
   }
   const { currency, partnerCurrency, result: { byIncome, halfEach, partnerPays, verdict } } = shown
   const amount = (value: number) => money(value, currency, t.language)
+  const parts = { youPay: amount(byIncome.pays[0]), partnerPays: amount(byIncome.pays[1]) }
   const verdictWords = t.t(WORDS[verdict], {
     difference: amount(Math.abs(byIncome.pays[0] - halfEach.pays[0])),
-    youPay: amount(byIncome.pays[0]),
     youKeep: amount(byIncome.keeps[0]),
-    partnerPays: amount(byIncome.pays[1]),
     partnerKeeps: amount(byIncome.keeps[1]),
   })
-  if (currency === partnerCurrency) return verdictWords
-  return t.t(`PostFigure.BillSplit.inTheirs`, {
+  if (currency === partnerCurrency) {
+    return t.t(`PostFigure.BillSplit.parts`, { ...parts, sentence: verdictWords })
+  }
+  return t.t(`PostFigure.BillSplit.partsInTheirs`, {
+    ...parts,
     sentence: verdictWords,
-    amount: money(partnerPays, partnerCurrency, t.language),
+    inTheirs: money(partnerPays, partnerCurrency, t.language),
   })
+}
+
+/** An amount in a table: too narrow a cell breaks it next to the currency, never inside the number. */
+function cellMoney(amount: number, currency: string, language: string): string {
+  return money(amount, currency, language).replace(/(?<!\p{Nd})\u00a0|\u00a0(?!\p{Nd})/gu, ` `)
 }
 
 /** One way of splitting as a table: the share, the part to pay and what is left, for each person. */
@@ -280,7 +304,7 @@ function WayTable(
   },
 ): JSX.Element {
   const percent = new Intl.NumberFormat(t.language, { style: `percent`, maximumFractionDigits: 1 })
-  const cell = `py-2 ps-3 text-end font-normal first:ps-0 first:text-start`
+  const cell = `py-2 ps-2 text-end font-normal first:ps-0 first:text-start`
   return (
     <table class="w-full text-sm tabular-nums text-foreground group-data-stale:text-muted">
       <caption class="pb-1 text-start text-base font-semibold">{title}</caption>
@@ -294,13 +318,13 @@ function WayTable(
       </thead>
       <tbody>
         {([`you`, `partner`] as const).map((person, index) => (
-          <tr key={person} class="border-t border-subtle">
+          <tr key={person} class="h-15 border-t border-subtle @md:h-auto">
             <th scope="row" class={cell}>{t.t(WORDS[person])}</th>
             <td class={cell}>{percent.format(way.share[index] / WHOLE_SHARE)}</td>
-            <td class={`${cell} font-semibold wrap-anywhere`}>
-              {money(way.pays[index], currency, t.language)}
+            <td class={`${cell} font-semibold`}>
+              {cellMoney(way.pays[index], currency, t.language)}
             </td>
-            <td class={`${cell} wrap-anywhere`}>{money(way.keeps[index], currency, t.language)}</td>
+            <td class={cell}>{cellMoney(way.keeps[index], currency, t.language)}</td>
           </tr>
         ))}
       </tbody>
@@ -332,7 +356,7 @@ export default function BillSplit(
   const text = (
     name: AmountName | `rate`,
     label: string,
-    invalid: boolean,
+    state: `fine` | `empty` | `invalid`,
     more: { disabled?: boolean; placeholder?: string } = {},
   ) => (
     <Field id={`${figure.id}-${name}`} label={label}>
@@ -346,15 +370,20 @@ export default function BillSplit(
           const change = { [name]: event.currentTarget.value }
           setState((last) => edit(last, change, language))
         }}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? sentenceId : undefined}
+        aria-invalid={state === `invalid` || undefined}
+        aria-describedby={state === `fine` ? undefined : sentenceId}
         {...more}
       />
     </Field>
   )
   const amount = (name: AmountName, label: string) => {
     const currency = name === `partner` ? fields.partnerCurrency : fields.currency
-    return text(name, label, typeof readAmount(fields[name], currency, language) === `string`)
+    const read = readAmount(fields[name], currency, language)
+    return text(
+      name,
+      label,
+      typeof read === `number` ? `fine` : read === `empty` ? read : `invalid`,
+    )
   }
   const picker = (name: `currency` | `partnerCurrency`, label: string) => (
     <Field id={`${figure.id}-${name}`} label={label}>
@@ -386,7 +415,7 @@ export default function BillSplit(
           {picker(`partnerCurrency`, t.t(`PostFigure.BillSplit.partnerCurrency`))}
           {amount(`costs`, t.t(`PostFigure.BillSplit.costs`, { currency: fields.currency }))}
           {oneCurrency
-            ? text(`rate`, t.t(`PostFigure.BillSplit.rateUnused`), false, {
+            ? text(`rate`, t.t(`PostFigure.BillSplit.rateUnused`), `fine`, {
               disabled: true,
               placeholder: t.t(`PostFigure.BillSplit.oneCurrency`),
             })
@@ -396,14 +425,16 @@ export default function BillSplit(
                 currency: fields.currency,
                 partnerCurrency: fields.partnerCurrency,
               }),
-              fields.rate.trim() !== `` && readRate(fields.rate, language) === null,
+              fields.rate.trim() !== `` && readRate(fields.rate, language) === null
+                ? `invalid`
+                : `fine`,
             )}
         </div>
       }
     >
       <div class="@container">
         <div
-          class="group space-y-6"
+          class="group space-y-6 overflow-x-auto"
           data-stale={problem !== null || undefined}
         >
           <WayTable
@@ -423,7 +454,7 @@ export default function BillSplit(
         <p
           id={sentenceId}
           role="status"
-          class="mt-4 min-h-[5lh] text-sm text-foreground @md:min-h-[3lh]"
+          class="mt-4 min-h-[5lh] text-sm text-foreground @md:min-h-[4lh]"
         >
           {sentence(state, t)}
         </p>

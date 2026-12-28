@@ -497,13 +497,17 @@ export default {
     "دخل شريك حياتك أعلى، لذا تدفع حسب الدخل أقل من النصف بمقدار {difference}. يتبقى لك {youKeep} ولشريك حياتك {partnerKeeps}.",
   "PostFigure.BillSplit.same": "هنا تعطي الطريقتان النتيجة نفسها.",
   "PostFigure.BillSplit.partnerShort":
-    "مناصفةً، على شريك حياتك أن يدفع أكثر من راتبه. أما حسب الدخل فيدفع {partnerPays} ويتبقى له {partnerKeeps}.",
+    "مناصفةً، على شريك حياتك أن يدفع أكثر من راتبه. أما حسب الدخل فيتبقى له {partnerKeeps}.",
   "PostFigure.BillSplit.youShort":
-    "مناصفةً، عليك أن تدفع أكثر من راتبك. أما حسب الدخل فتدفع {youPay} ويتبقى لك {youKeep}.",
+    "مناصفةً، عليك أن تدفع أكثر من راتبك. أما حسب الدخل فيتبقى لك {youKeep}.",
   "PostFigure.BillSplit.short":
     "المصاريف المشتركة أكبر من الراتبين معًا. لا تحل ذلك أي طريقة تقسيم، فابدآ بالمصاريف نفسها.",
-  "PostFigure.BillSplit.inTheirs":
-    "{sentence} وبسعر الصرف الذي كتبته، حصة شريك حياتك حسب الدخل هي {amount}.",
+  "PostFigure.BillSplit.parts": "تدفع أنت {youPay} ويدفع شريك حياتك {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "تدفع أنت {youPay} ويدفع شريك حياتك {partnerPays} (أي {inTheirs} بسعر الصرف الذي كتبته). {sentence}",
+  "PostFigure.BillSplit.noYou": "اكتب صافي راتبك الشهري.",
+  "PostFigure.BillSplit.noPartner": "اكتب صافي راتب شريك حياتك.",
+  "PostFigure.BillSplit.noCosts": "اكتب المصاريف المشتركة في الشهر.",
   "PostFigure.BillSplit.needsRate": "اكتب كم {currency} يساوي كل {partnerCurrency} لتظهر الحصص.",
   "PostFigure.BillSplit.invalid":
     "اكتب كل مبلغ رقمًا لا يقل عن 0، دون منازل عشرية أكثر مما لعملته، وسعر صرف أكبر من 0.",

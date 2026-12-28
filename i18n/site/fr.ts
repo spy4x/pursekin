@@ -517,13 +517,17 @@ export default {
     "Votre partenaire gagne plus : au prorata, vous payez {difference} de moins que la moitié. Il vous reste {youKeep}, et {partnerKeeps} à votre partenaire.",
   "PostFigure.BillSplit.same": "Ici, les deux méthodes donnent le même résultat.",
   "PostFigure.BillSplit.partnerShort":
-    "Moitié-moitié, votre partenaire devrait payer plus que son salaire. Au prorata, sa part est de {partnerPays} et il lui reste {partnerKeeps}.",
+    "Moitié-moitié, votre partenaire devrait payer plus que son salaire. Au prorata, il lui reste {partnerKeeps}.",
   "PostFigure.BillSplit.youShort":
-    "Moitié-moitié, vous devriez payer plus que votre salaire. Au prorata, votre part est de {youPay} et il vous reste {youKeep}.",
+    "Moitié-moitié, vous devriez payer plus que votre salaire. Au prorata, il vous reste {youKeep}.",
   "PostFigure.BillSplit.short":
     "Les dépenses communes dépassent vos deux salaires réunis. Aucun partage n’y changera rien : commencez par les dépenses.",
-  "PostFigure.BillSplit.inTheirs":
-    "{sentence} À votre taux, la part de votre partenaire au prorata est de {amount}.",
+  "PostFigure.BillSplit.parts": "Vous payez {youPay}, votre partenaire {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Vous payez {youPay}, votre partenaire {partnerPays} ({inTheirs} à votre taux). {sentence}",
+  "PostFigure.BillSplit.noYou": "Saisissez votre salaire net par mois.",
+  "PostFigure.BillSplit.noPartner": "Saisissez le salaire net de votre partenaire.",
+  "PostFigure.BillSplit.noCosts": "Saisissez vos dépenses communes du mois.",
   "PostFigure.BillSplit.needsRate":
     "Saisissez combien de {currency} vaut un {partnerCurrency} pour voir le partage.",
   "PostFigure.BillSplit.invalid":

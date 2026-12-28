@@ -10,7 +10,7 @@ import BillSplit, {
   split,
   startState,
 } from "./islands/post/BillSplit.tsx"
-import { figureCatalog, siteTranslator } from "./languages.ts"
+import { figureCatalog, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 
 const START = { currency: `USD`, you: 420000, partner: 280000, costs: 300000 }
 const FIGURE = { id: `bill-split`, language: `en`, messages: figureCatalog(`en`) }
@@ -78,6 +78,19 @@ describe(`split`, () => {
       .toMatchObject({ byIncome: { pays: [180000, 120000] }, partnerPays: 171429 })
   })
 
+  it(`gives the parts the Brazilian post names, when the dollar goes from R$ 5.00 to R$ 5.20`, () => {
+    const post = { you: 400000, partner: 120000, costs: 500000 }
+    const pair = { currency: `BRL`, partnerCurrency: `USD` }
+    expect(split({ ...post, ...pair, rate: `5` })).toMatchObject({
+      byIncome: { pays: [200000, 300000] },
+      partnerPays: 60000,
+    })
+    // The exact part is R$ 3,046.875, and the tie gives the odd centavo to "you".
+    expect(split({ ...post, ...pair, rate: `5.20` })).toMatchObject({
+      byIncome: { pays: [195313, 304687] },
+    })
+  })
+
   it(`leaves all costs to the one who earns, when the other has no income`, () => {
     expect(month(420000, 0, 300000)).toMatchObject({
       byIncome: { share: [1000, 0], pays: [300000, 0], keeps: [120000, 0] },
@@ -121,10 +134,14 @@ describe(`readAmount`, () => {
     expect(readAmount(`280000`, `JPY`, `ja`)).toBe(280000)
     expect(readAmount(`1000.125`, `KWD`, `en`)).toBe(1000125)
     expect(readAmount(`0`, `USD`, `en`)).toBe(0)
-    for (const text of [``, `-1`, `1.0050`, `ten`]) {
+    for (const text of [`-1`, `1.0050`, `ten`]) {
       expect(readAmount(text, `USD`, `en`)).toBe(`invalid`)
     }
     expect(readAmount(`1.5`, `JPY`, `ja`)).toBe(`invalid`)
+  })
+
+  it(`tells an empty field from one with something else in it`, () => {
+    for (const text of [``, `  `]) expect(readAmount(text, `USD`, `en`)).toBe(`empty`)
   })
 
   it(`takes either decimal mark, since some phone keypads offer only one`, () => {
@@ -154,7 +171,7 @@ describe(`edit`, () => {
   const say = (...edits: Parameters<typeof edit>[1][]) =>
     sentence(edits.reduce((state, change) => edit(state, change, `en`), start), t)
 
-  it(`starts at the post's numbers and says who pays what more than half`, () => {
+  it(`starts at the post's numbers, and says who pays what before the difference`, () => {
     expect(start.fields).toEqual({
       currency: `USD`,
       partnerCurrency: `USD`,
@@ -164,29 +181,64 @@ describe(`edit`, () => {
       rate: ``,
     })
     expect(sentence(start, t)).toBe(
-      `You earn more, so by income you pay $300 more than half. ` +
+      `You pay $1,800, your partner $1,200. ` +
+        `You earn more, so by income you pay $300 more than half. ` +
         `You keep $2,400 and your partner keeps $1,600.`,
     )
   })
 
+  it(`starts with both parts in every language, in the partner's currency too when it differs`, () => {
+    for (const language of SITE_LANGUAGES) {
+      const translator = siteTranslator(language)
+      const words = (...edits: Parameters<typeof edit>[1][]) =>
+        sentence(
+          edits.reduce(
+            (state, change) => edit(state, change, language),
+            startState(START, language),
+          ),
+          translator,
+        ).replace(/[^\d]+/g, ` `).trim()
+      expect(`${language}: ${words()}`).toMatch(/: 1 ?800 1 ?200 300 /)
+      expect(
+        `${language}: ${
+          words({ partnerCurrency: `JPY` }, { partner: `400000` }, { rate: `0,007` })
+        }`,
+      )
+        .toMatch(/: 1 ?800 1 ?200 171 ?429 300 /)
+    }
+  })
+
   it(`answers every month in a calm sentence`, () => {
     expect(say({ you: `2800` }, { partner: `4200` })).toBe(
-      `Your partner earns more, so by income you pay $300 less than half. ` +
+      `You pay $1,200, your partner $1,800. ` +
+        `Your partner earns more, so by income you pay $300 less than half. ` +
         `You keep $1,600 and your partner keeps $2,400.`,
     )
-    expect(say({ you: `2800` })).toBe(`Both ways come out the same here.`)
+    expect(say({ you: `2800` })).toBe(
+      `You pay $1,500, your partner $1,500. Both ways come out the same here.`,
+    )
     expect(say({ partner: `1000` })).toBe(
-      `Half each asks your partner for more than they bring home. ` +
-        `By income they pay $576.92 and keep $423.08.`,
+      `You pay $2,423.08, your partner $576.92. ` +
+        `Half each asks your partner for more than they bring home. By income they keep $423.08.`,
     )
     expect(say({ you: `1000` })).toBe(
-      `Half each asks you for more than you bring home. ` +
-        `By income you pay $789.47 and keep $210.53.`,
+      `You pay $789.47, your partner $2,210.53. ` +
+        `Half each asks you for more than you bring home. By income you keep $210.53.`,
     )
-    expect(say({ costs: `8000` })).toMatch(/^The shared costs are more than you both bring home\./)
+    expect(say({ costs: `8000` })).toMatch(
+      /^You pay \$4,800, your partner \$3,200\. The shared costs are more than you both bring home\./,
+    )
     expect(say({ you: `0` }, { partner: `0` })).toMatch(/^With no pay on either side,/)
     expect(say({ you: `99999999999999` })).toMatch(/^These numbers are too large/)
-    expect(say({ costs: `` })).toMatch(/^Type each amount/)
+    expect(say({ costs: `ten` })).toMatch(/^Type each amount/)
+  })
+
+  it(`asks for the amount of an emptied field, unless another one holds no number`, () => {
+    expect(say({ you: `` })).toBe(`Type your monthly pay.`)
+    expect(say({ partner: `` })).toBe(`Type your partner's monthly pay.`)
+    expect(say({ costs: `` })).toBe(`Type the costs you share in a month.`)
+    expect(say({ you: `` }, { costs: `` })).toBe(`Type your monthly pay.`)
+    expect(say({ you: `` }, { costs: `ten` })).toMatch(/^Type each amount/)
   })
 
   it(`asks for a rate once the currencies differ, and then names the partner's part in theirs`, () => {
@@ -194,9 +246,9 @@ describe(`edit`, () => {
       `Type how many USD one EUR buys, and the parts will appear.`,
     )
     expect(say({ partnerCurrency: `EUR` }, { partner: `2500` }, { rate: `1.12` })).toBe(
-      `You earn more, so by income you pay $300 more than half. ` +
-        `You keep $2,400 and your partner keeps $1,600. ` +
-        `At your rate, your partner's part by income is €1,071.43.`,
+      `You pay $1,800, your partner $1,200 (€1,071.43 at your rate). ` +
+        `You earn more, so by income you pay $300 more than half. ` +
+        `You keep $2,400 and your partner keeps $1,600.`,
     )
   })
 
@@ -242,7 +294,7 @@ describe(`BillSplit`, () => {
         [`Your partner`, `50%`, `$1,500`, `$1,300`],
       ],
     ])
-    expect(html).toMatch(/role="status"[^>]*>You earn more,/)
+    expect(html).toMatch(/role="status"[^>]*>You pay \$1,800, your partner \$1,200\. /)
   })
 
   it(`tells the feed both ways of splitting`, () => {

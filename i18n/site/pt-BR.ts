@@ -509,12 +509,17 @@ export default {
     "Seu par ganha mais, então no proporcional você paga {difference} a menos que a metade. Sobram {youKeep} para você e {partnerKeeps} para o seu par.",
   "PostFigure.BillSplit.same": "Aqui os dois jeitos dão no mesmo.",
   "PostFigure.BillSplit.partnerShort":
-    "No meio a meio, seu par teria que pagar mais do que recebe. No proporcional, paga {partnerPays} e fica com {partnerKeeps}.",
+    "No meio a meio, seu par teria que pagar mais do que recebe. No proporcional, fica com {partnerKeeps}.",
   "PostFigure.BillSplit.youShort":
-    "No meio a meio, você teria que pagar mais do que recebe. No proporcional, paga {youPay} e fica com {youKeep}.",
+    "No meio a meio, você teria que pagar mais do que recebe. No proporcional, fica com {youKeep}.",
   "PostFigure.BillSplit.short":
     "As contas da casa passam do que vocês dois recebem juntos. Nenhuma divisão resolve isso: comecem pelas contas.",
-  "PostFigure.BillSplit.inTheirs": "{sentence} Na sua cotação, a parte do seu par é {amount}.",
+  "PostFigure.BillSplit.parts": "Você paga {youPay} e o seu par, {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Você paga {youPay} e o seu par, {partnerPays} ({inTheirs} na sua cotação). {sentence}",
+  "PostFigure.BillSplit.noYou": "Digite o seu salário líquido por mês.",
+  "PostFigure.BillSplit.noPartner": "Digite o salário líquido do seu par.",
+  "PostFigure.BillSplit.noCosts": "Digite as contas da casa de um mês.",
   "PostFigure.BillSplit.needsRate":
     "Digite quantos {currency} vale um {partnerCurrency} para ver a divisão.",
   "PostFigure.BillSplit.invalid":

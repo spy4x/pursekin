@@ -504,13 +504,17 @@ export default {
     "Ваша половина зарабатывает больше, поэтому по доходу вы платите на {difference} меньше половины расходов. У вас остаётся {youKeep}, у вашей половины — {partnerKeeps}.",
   "PostFigure.BillSplit.same": "Здесь оба способа дают одно и то же.",
   "PostFigure.BillSplit.partnerShort":
-    "При делении поровну ваша половина платит больше, чем получает. По доходу её часть — {partnerPays}, и остаётся {partnerKeeps}.",
+    "При делении поровну ваша половина платит больше, чем получает. По доходу у неё остаётся {partnerKeeps}.",
   "PostFigure.BillSplit.youShort":
-    "При делении поровну вы платите больше, чем получаете. По доходу ваша часть — {youPay}, и остаётся {youKeep}.",
+    "При делении поровну вы платите больше, чем получаете. По доходу у вас остаётся {youKeep}.",
   "PostFigure.BillSplit.short":
     "Общие расходы больше, чем вы получаете вдвоём. Никакой способ деления это не исправит, начните с самих расходов.",
-  "PostFigure.BillSplit.inTheirs":
-    "{sentence} По вашему курсу часть вашей половины по доходу — {amount}.",
+  "PostFigure.BillSplit.parts": "Вы платите {youPay}, ваша половина — {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Вы платите {youPay}, ваша половина — {partnerPays} ({inTheirs} по вашему курсу). {sentence}",
+  "PostFigure.BillSplit.noYou": "Введите вашу зарплату в месяц.",
+  "PostFigure.BillSplit.noPartner": "Введите зарплату вашей половины.",
+  "PostFigure.BillSplit.noCosts": "Введите общие расходы за месяц.",
   "PostFigure.BillSplit.needsRate":
     "Введите, сколько {currency} стоит один {partnerCurrency}, и появится расчёт.",
   "PostFigure.BillSplit.invalid":

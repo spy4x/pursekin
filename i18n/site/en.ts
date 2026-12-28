@@ -505,13 +505,17 @@ export default {
     "Your partner earns more, so by income you pay {difference} less than half. You keep {youKeep} and your partner keeps {partnerKeeps}.",
   "PostFigure.BillSplit.same": "Both ways come out the same here.",
   "PostFigure.BillSplit.partnerShort":
-    "Half each asks your partner for more than they bring home. By income they pay {partnerPays} and keep {partnerKeeps}.",
+    "Half each asks your partner for more than they bring home. By income they keep {partnerKeeps}.",
   "PostFigure.BillSplit.youShort":
-    "Half each asks you for more than you bring home. By income you pay {youPay} and keep {youKeep}.",
+    "Half each asks you for more than you bring home. By income you keep {youKeep}.",
   "PostFigure.BillSplit.short":
     "The shared costs are more than you both bring home. No way of splitting fixes that, so start with the costs.",
-  "PostFigure.BillSplit.inTheirs":
-    "{sentence} At your rate, your partner's part by income is {amount}.",
+  "PostFigure.BillSplit.parts": "You pay {youPay}, your partner {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "You pay {youPay}, your partner {partnerPays} ({inTheirs} at your rate). {sentence}",
+  "PostFigure.BillSplit.noYou": "Type your monthly pay.",
+  "PostFigure.BillSplit.noPartner": "Type your partner's monthly pay.",
+  "PostFigure.BillSplit.noCosts": "Type the costs you share in a month.",
   "PostFigure.BillSplit.needsRate":
     "Type how many {currency} one {partnerCurrency} buys, and the parts will appear.",
   "PostFigure.BillSplit.invalid":
