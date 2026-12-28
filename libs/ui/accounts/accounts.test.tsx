@@ -625,7 +625,7 @@ describe("AccountsScreen", () => {
     expect(name.textContent).toBe(long.name)
     const meta = find(`${row} [data-e2e=account-meta]`)
     // The name sits in a column with the value date, and the meta line follows that column.
-    expect(name.closest(".flex-col")?.nextElementSibling === meta).toBe(true)
+    expect(meta.previousElementSibling?.contains(name)).toBe(true)
     expect(meta.textContent).toContain("EUR")
     expect(meta.textContent).toContain("Default")
     expect(meta.textContent).toContain("Archived")
