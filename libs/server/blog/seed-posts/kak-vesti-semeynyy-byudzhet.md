@@ -296,5 +296,7 @@ devto: false
 [с Дзен-мани](/ru/alternatives/zenmoney-alternative) и
 [с CoinKeeper](/ru/alternatives/coinkeeper-alternative).
 
+А вот [как перенести операции из Дзен-мани](/ru/blog/kak-perenesti-dannye-iz-dzen-mani).
+
 Месяц в таблице пригодится в любом случае. После него вы знаете свои категории, свои настоящие цифры и
 кто в доме покупает фонарики.

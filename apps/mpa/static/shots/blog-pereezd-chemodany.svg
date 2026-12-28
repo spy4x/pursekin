@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#d5e1e9" />
+      <stop offset="1" stop-color="#e9eff1" />
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#f7fafb" />
+      <stop offset=".5" stop-color="#c3ced8" />
+      <stop offset="1" stop-color="#93a2b1" />
+    </linearGradient>
+    <linearGradient id="belt" x2="0" y2="1">
+      <stop stop-color="#4b5a72" />
+      <stop offset="1" stop-color="#2b364a" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".15" y2="1">
+      <stop stop-color="#6398ed" />
+      <stop offset=".55" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#103b94" />
+    </linearGradient>
+    <linearGradient id="lining" x2="0" y2="1">
+      <stop stop-color="#cdb18c" />
+      <stop offset="1" stop-color="#f3dfbd" />
+    </linearGradient>
+    <linearGradient id="felt" x2="1">
+      <stop stop-color="#a9a49c" />
+      <stop offset=".5" stop-color="#8b867e" />
+      <stop offset="1" stop-color="#66625c" />
+    </linearGradient>
+    <linearGradient id="lens" x2="1" y2="1">
+      <stop stop-color="#e4f4fb" />
+      <stop offset="1" stop-color="#7db4d6" />
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <filter id="close" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="6" />
+    </filter>
+    <g id="lid">
+      <path d="M-132 0V-176q0-26 26-26h212q26 0 26 26V0Z" fill="url(#blue)" />
+      <path d="M-114 0V-168q0-16 16-16H98q16 0 16 16V0Z" fill="url(#lining)" />
+      <path d="M-114-120L114-26M114-120L-114-26" stroke="#1853c6" stroke-width="9" opacity=".75" />
+      <path d="M-104-196H104" stroke="#c4ddff" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <g id="base">
+      <path d="M-140 0H140V86q0 26-26 26H-114q-26 0-26-26Z" fill="url(#blue)" />
+      <path d="M-140 0H140V12H-140Z" fill="#8fb8f6" />
+      <path d="M-84 12v100M84 12v100" stroke="#0f3a92" stroke-width="12" />
+      <path d="M-34 34v-4q0-10 10-10h48q10 0 10 10v4" fill="none" stroke="#2c384d" stroke-width="10"
+        transform="translate(0 18)" />
+      <path d="M-108 4h22v22h-22ZM86 4h22v22H86Z" fill="#e9c462" />
+      <path d="M-126 96q4 8 14 8" fill="none" stroke="#6398ed" stroke-width="4"
+        stroke-linecap="round" />
+    </g>
+    <g id="boot">
+      <path d="M-34-150H34V-46q6 14 42 20 26 8 22 38H-30q-10-40-4-60Z" fill="url(#felt)" />
+      <ellipse cy="-150" rx="34" ry="11" fill="#4c4843" />
+      <path d="M-34 12H98v12H-34Z" fill="#4c4843" />
+      <path d="M-20-120q-4 60 0 100" fill="none" stroke="#c4beb5" stroke-width="5"
+        stroke-linecap="round" opacity=".7" />
+    </g>
+    <g id="flop">
+      <path
+        d="M0-92c26 0 34 24 30 48-4 20-2 34-4 54-2 22-14 34-28 34s-24-12-26-32c-2-22 0-36-4-54C-36-68-26-92 0-92Z"
+        fill="#f3a13f" />
+      <path
+        d="M0-86c20 0 28 20 24 42-4 20-2 34-4 52-2 18-12 28-22 28S-20 26-22 8c-2-20 0-34-4-52C-30-66-20-86 0-86Z"
+        fill="#ffd18a" />
+      <path d="M-28-24Q-6-44 0-66 6-44 27-24" fill="none" stroke="#1853c6" stroke-width="10"
+        stroke-linecap="round" />
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V900H0Z" />
+  <ellipse cx="800" cy="782" rx="500" ry="22" fill="#40516c" opacity=".3" filter="url(#soft)" />
+  <!-- carousel -->
+  <path d="M340 590c0-66 100-100 460-100s460 34 460 100v96c0 60-100 96-460 96s-460-36-460-96Z"
+    fill="url(#steel)" />
+  <ellipse cx="800" cy="592" rx="460" ry="108" fill="#eef3f6" />
+  <ellipse cx="800" cy="592" rx="440" ry="98" fill="url(#belt)" />
+  <g stroke="#6b7b94" stroke-width="3" fill="none">
+    <path
+      d="M430 536l100 26M384 640l118-26M520 670l66-36M660 688l30-40M800 690v-40M940 688l-30-40M1080 670l-66-36M1216 640l-118-26M1170 536l-100 26M560 510l70 34M1040 510l-70 34M700 498l24 36M900 498l-24 36" />
+  </g>
+  <ellipse cx="800" cy="582" rx="250" ry="40" fill="#dfe6ea" />
+  <ellipse cx="800" cy="576" rx="250" ry="38" fill="#f7fafb" />
+  <path d="M340 686c0 60 100 96 460 96s460-36 460-96" fill="none" stroke="#7d8d9e"
+    stroke-width="5" />
+  <g fill="#10182a" opacity=".5" filter="url(#close)">
+    <ellipse cx="590" cy="652" rx="160" ry="14" />
+    <ellipse cx="1010" cy="652" rx="160" ry="14" />
+  </g>
+  <!-- the winter suitcase, burst open -->
+  <g transform="translate(590 538)">
+    <use href="#lid" transform="rotate(-9)" />
+    <use href="#boot" transform="translate(-54 20) rotate(-14)" />
+    <use href="#boot" transform="translate(44 16) rotate(13)" />
+    <use href="#base" />
+  </g>
+  <!-- the beach suitcase -->
+  <g transform="translate(1010 538)">
+    <use href="#lid" />
+    <use href="#flop" transform="translate(-78 -26) rotate(-12)" />
+    <use href="#flop" transform="translate(-14 -30) rotate(8)" />
+    <g transform="translate(72 -46) rotate(8)">
+      <path d="M-46-20C-70-70 60-76 50-16" fill="none" stroke="#2c384d" stroke-width="9" />
+      <path
+        d="M-54-26q0-14 14-14h80q14 0 14 14v30q0 22-24 22-16 0-22-16-6-10-12 0-6 16-24 16-26 0-26-22Z"
+        fill="#2c384d" />
+      <path
+        d="M-44-22q0-8 8-8h72q8 0 8 8v22q0 14-14 14-12 0-18-14-12-16-24 0-6 14-18 14-14 0-14-14Z"
+        fill="url(#lens)" />
+      <path d="M-32-20l16 0-14 18Z" fill="#fff" opacity=".8" />
+    </g>
+    <use href="#base" />
+  </g>
+</svg>
