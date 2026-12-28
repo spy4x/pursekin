@@ -93,11 +93,13 @@ const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps.md`,
   `budget-commun-en-couple-sans-tout-montrer.md`,
   `como-llevar-las-cuentas-en-pareja-sin-compartirlo-todo.md`,
+  `como-organizar-as-financas-do-casal-sem-mostrar-tudo.md`,
   `does-ynab-support-multiple-currencies.md`,
   `envelope-vs-zero-based-budgeting.md`,
   `finanzguru-alternative-open-source.md`,
   `haushaltsbuch-selbst-hosten.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
+  `kakeibo-fufu-kyoyu-betsu-saifu.md`,
   `share-a-budget-without-sharing-every-transaction.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
