@@ -1,18 +1,20 @@
 # Writing the docs
 
-The reader is a developer who just made a product from Seed, or that developer's AI agent. Both
-scan first, then copy a command. Every page under `docs/` that the website publishes follows this.
+The reader is a person who keeps their household's money in Pursekin, one who runs their own copy
+of it, or a developer or AI agent working on the code. All scan first, then act. Every page under
+`docs/` that the website publishes follows this.
 
-## The four sections
+## The three sections
 
-`apps/mpa/docs-list.ts` (`PUBLISHED_DOCS`) and `docs/README.md` list the guides in four groups:
+`apps/mpa/docs-list.ts` (`PUBLISHED_DOCS`) lists the website's guides in three groups:
 
-| Group       | What goes there                                                        |
-| ----------- | ---------------------------------------------------------------------- |
-| Get started | The first hour: what Seed is, starting a product, working with agents. |
-| Guides      | One task each, such as deploying, backups or turning on billing.       |
-| Concepts    | How a part works and why.                                              |
-| Reference   | Look-up tables: settings, API errors, security headers, the API.       |
+| Group          | What goes there                                                             |
+| -------------- | --------------------------------------------------------------------------- |
+| Using Pursekin | One task each for a person who uses the app, from the first steps to leaving. |
+| Self-hosting   | Running your own server: install, upgrade and back up.                      |
+| Reference      | Facts to look up, such as exchange rates. The index adds the API reference. |
+
+[docs/README.md](README.md) lists them too, under "Pursekin".
 
 A page split off another goes in the group of what it does, next to its parent.
 
@@ -72,9 +74,10 @@ The website refuses to start without any of them.
   `<!-- /cloud -->`, which GitHub hides. A copy with billing off leaves it out. Inside a line, the
   markers enclose the space or comma that goes with the text, and a marker never starts a line.
   Around whole list items or sections, each marker has a line of its own.
-- A page has no "Also on the website" line under its heading: the sync copies docs into products,
-  and a link to seedsaas.com would send their readers to Seed's site. `apps/mpa/docs-site.test.ts`
-  fails when a doc has one.
+- A Pursekin guide has an `> Also on the website:` line under its heading, with its address on
+  pursekin.com. The website's page leaves the line out; the `.md` copy keeps it. No doc points
+  such a line at seedsaas.com: the sync copies docs into products. `apps/mpa/docs-site.test.ts`
+  fails when one does.
 - A new published page needs its import and its `PUBLISHED_DOCS` entry in
   `apps/mpa/docs-list.ts`, and its line in `.dockerignore` and in `infra/deploy/include.txt`. For
   every page in `PUBLISHED_DOCS`, `apps/mpa/docs-site.test.ts` checks that the

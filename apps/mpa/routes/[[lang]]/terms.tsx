@@ -52,7 +52,11 @@ const SUMMARY = [
     `paying once.`,
     `#refunds`,
   ],
-  [`If you stop paying, you keep read access to your data and its export.`, `#stop-paying`],
+  [
+    `If you stop paying, everyone keeps the access they had, and the owner can export your data at ` +
+    `any time.`,
+    `#stop-paying`,
+  ],
   [
     `Pursekin keeps records; it gives no financial advice, and converted totals are estimates.`,
     `#what`,
@@ -205,8 +209,8 @@ export default define.page(function Terms({ state }) {
       <p>
         If you cancel a subscription or its payment fails, your household keeps its data. Everyone
         in it keeps the access they had, and the owner can export the data at any time. Nobody can
-        add accounts, transactions, transfers, categories or repeating entries, invite members or
-        set budget limits until you pay again or the owner deletes the household.
+        add accounts, transactions, transfers, categories or repeating entries, invite members, set
+        budget limits or raise a member's role until you pay again.
       </p>
 
       <h2 id="estimates">Converted totals are estimates</h2>
@@ -252,11 +256,14 @@ export default define.page(function Terms({ state }) {
         higher. Nothing here limits liability that the law does not let me limit.
       </p>
 
-      <h2 id="code">Self-hosting and the AGPL-3.0 licence</h2>
+      <h2 id="code">
+        Self-hosting and the <span class="whitespace-nowrap">AGPL-3.0</span> licence
+      </h2>
       <p>
-        Pursekin's source is on <a href={REPOSITORY_URL}>GitHub</a>{" "}
-        under the AGPL-3.0 licence. You may run it on your own server for free; that licence, not
-        this page, governs what you may do with the code, and these terms apply only to the cloud.
+        Pursekin's source is on <a href={REPOSITORY_URL}>GitHub</a> under the{" "}
+        <span class="whitespace-nowrap">AGPL-3.0</span>{" "}
+        licence. You may run it on your own server for free; that licence, not this page, governs
+        what you may do with the code, and these terms apply only to the cloud.
       </p>
 
       <h2 id="law">Law and courts</h2>

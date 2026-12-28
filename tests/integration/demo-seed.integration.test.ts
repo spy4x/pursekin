@@ -397,7 +397,6 @@ async function drainJobs(
   dataSeed = OPTIONS.dataSeed,
   files = fakeFiles(),
 ): Promise<void> {
-  const db = new AppDbBase({ sql })
   const mail = {
     store: createPostgresAuthStore(sql),
     sender: null,
@@ -411,7 +410,7 @@ async function drainJobs(
     null,
     0,
     true,
-    (userId) => seedWorkspace(db, sql, userId, dataSeed, new Date(), files),
+    (userId) => seedWorkspace(sql, userId, dataSeed, new Date(), files),
   )
   // One batch at a time, until every queued job ran: the population queues theirs too.
   for (;;) {
@@ -914,6 +913,22 @@ Deno.test("the demo seed run again writes nothing but the administrator's role",
     const admin = await accountOf(sql, DEV_ADMIN_EMAIL)
     expect(admin.role).toBe(UserRole.ADMIN)
     expect(admin.provenAt).not.toBeNull()
+  })
+})
+
+Deno.test("a sample group write that fails halfway leaves nothing, and the next try writes it all", async () => {
+  await withSchema(async (sql) => {
+    await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)
+    const userId = await signUpVisitor(sql, "visitor@example.net")
+    const broken = { put: () => Promise.reject(new Error("storage is down")) }
+
+    await expect(seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), broken))
+      .rejects.toThrow("storage is down")
+    expect((await workspaceOf(sql, userId)).groups).toHaveLength(1)
+
+    await seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), fakeFiles())
+    expect((await workspaceOf(sql, userId)).groups)
+      .toHaveLength(fakeWorkspace(OPTIONS.dataSeed).length + 1)
   })
 })
 
@@ -2022,7 +2037,7 @@ Deno.test("with notes off, a visitor's sample groups have members but no notes, 
     const userId = await signUpVisitor(sql, "visitor@example.net")
     const files = fakeFiles()
 
-    await seedWorkspace(db, sql, userId, OPTIONS.dataSeed, new Date(), files, NOTES_OFF)
+    await seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), files, NOTES_OFF)
 
     const { groups } = await workspaceOf(sql, userId)
     // The visitor's own first group and the three sample groups.

@@ -32,7 +32,7 @@ import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
 import { pageMiddleware } from "./middleware.ts"
 import { handler as optionalLanguageGuard } from "./routes/[[lang]]/_middleware.ts"
 import { handler as languageGuard } from "./routes/[lang]/_middleware.ts"
-import { machineText, ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
+import { ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
 import { NotYetList } from "./components/features-section.tsx"
 import { SiteLanguage } from "./use-site.tsx"
 import { SITE_PAGES, type SitePage } from "./pages.ts"
@@ -229,7 +229,7 @@ describe("the public website", () => {
     expect(html).toContain(`<title>${home.title}</title>`)
     expect(html).toContain(`<link rel="canonical" href="${site}/"`)
     expect(metaContent(html, "og:url")).toBe(`${site}/`)
-    expect(metaContent(html, "description")).toBe(machineText(home.description))
+    expect(metaContent(html, "description")).toBe(home.description)
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 
@@ -1417,7 +1417,7 @@ describe("the public website", () => {
     for (const { path, title, description } of SITE_PAGES) {
       const { html } = await page(path)
 
-      expect(metaContent(html, "description"), path).toBe(machineText(description))
+      expect(metaContent(html, "description"), path).toBe(description)
       const shown = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'")
       expect(shown.startsWith(title), `${path}: ${shown}`).toBe(true)
     }
@@ -1432,26 +1432,37 @@ describe("the public website", () => {
       /^# Pursekin\n\n> Pursekin is an open-source, multi-currency budget app for couples, families and individuals\./,
     )
     for (const { path, title, description } of SITE_PAGES) {
-      expect(text, path).toContain(`- [${title}](${site}${path}): ${machineText(description)}\n`)
+      expect(text, path).toContain(`- [${title}](${site}${path}): ${description}\n`)
     }
     expect(text).toContain(`(${REPOSITORY_URL})`)
   })
 
-  it("keeps AGPL-3.0 on one line on the home, pricing and feature pages in every language, and gives machines its plain hyphen", async () => {
-    const pages = ["/", "/pricing", "/features", "/features/self-hosting"]
-    for (const language of SITE_LANGUAGES) {
-      for (const address of pages) {
-        const path = localePath(language, address)
-        const { html } = await page(path)
-        const [head, body] = html.split("<body")
-
-        expect(element(body, "main"), path).toContain("AGPL\u20113.0")
-        expect(body, path).not.toContain("AGPL-3.0")
-        expect(head, path).not.toContain("\u2011")
-      }
+  // A browser may break a line after the hyphen, which splits the name as "AGPL-" and "3.0". A
+  // comparison table's cells and a contents list's links take plain text only.
+  it("puts the licence's name in an element of its own in a page's text", async () => {
+    const paths = [
+      "/features",
+      "/features/self-hosting",
+      "/for/families",
+      "/alternatives/firefly-iii",
+      "/ar/alternatives/firefly-iii",
+      "/ja/alternatives/actual-budget",
+      "/about",
+      "/terms",
+    ]
+    for (const path of paths) {
+      const { html } = await page(path)
+      const text = html
+        .slice(html.indexOf("<body"))
+        .replace(/<(script|table|title)\b[\s\S]*?<\/\1>/g, "")
+        .replace(/<a\b[^>]*href="#[\s\S]*?<\/a>/g, "")
+        .replace(/<[^>]*>/g, (tag) => tag.replaceAll("AGPL-3.0", ""))
+      expect(text, path).toContain("<footer")
+      const all = text.split("AGPL-3.0").length - 1
+      const own = text.split(">AGPL-3.0</span>").length - 1
+      expect(all, path).toBeGreaterThan(0)
+      expect(own, path).toBe(all)
     }
-    const llms = await (await handler(new Request(`${site}/llms.txt`), info)).text()
-    expect(llms).not.toContain("\u2011")
   })
 
   it("names the source code's licence in llms.txt as AGPL-3.0, Pursekin's own", async () => {
@@ -1599,24 +1610,29 @@ describe("the public website", () => {
     expect(renewal).toContain("converted again at each renewal and can differ")
   })
 
-  it("says on the pricing page that deleting stays, and inviting and budget limits stop, when you stop paying", async () => {
+  it("says on the pricing page that deleting stays, and inviting, budget limits and role raises stop, when you stop paying", async () => {
     const { html } = await page("/pricing")
 
     expect(html).toContain("the owner can export everything at any time")
     expect(html).toContain(
       "You cannot add accounts, transactions, transfers, categories or repeating entries, " +
-        "invite members or set budget limits until you pay again.",
+        "invite members, set budget limits or raise a member's role until you pay again.",
     )
     expect(html).toContain("The owner can export it at any time.")
     expect(html).not.toContain("delete it and export it")
-    expect(html).toContain("inviting members and setting budget limits need the plan again")
+    expect(html).toContain(
+      "inviting members, setting budget limits and raising a member's role need the plan again",
+    )
   })
 
-  it("says on the home page that only the owner can export when you stop paying", async () => {
+  it("says on the home page that only the owner can export, and a role raise needs the plan", async () => {
     const { html } = await page("/")
 
     expect(html).toContain("the owner can export it at any time")
     expect(html).not.toContain("delete and export it")
+    expect(html).toContain(
+      "set budget limits or raise a member's role, you need the plan again.",
+    )
   })
 })
 

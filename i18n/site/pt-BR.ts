@@ -8,7 +8,7 @@ export default {
   "SiteFrame.skip": "Pular para o conteúdo",
   "SiteFooter.pitch":
     "Um app de orçamento de código aberto e em várias moedas para casais, famílias e quem cuida do dinheiro sozinho.",
-  "SiteFooter.builtBy": "Feito em público por <author>{name}</author>. Licença AGPL‑3.0.",
+  "SiteFooter.builtBy": "Feito em público por <author>{name}</author>. Licença AGPL-3.0.",
   "SiteFooter.contact": "Contato",
   "SiteFooter.product": "Produto",
   "SiteFooter.openSource": "Código aberto",
@@ -212,7 +212,7 @@ export default {
     "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
   "HomeFaq.stopQuestion": "O que acontece com meus dados se eu parar de pagar?",
   "HomeFaq.stopAnswer":
-    "Eles ficam. Todo mundo da família mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Para adicionar algo novo, precisa assinar o plano de novo. Também pode levar sua família para o seu próprio servidor.",
+    "Eles ficam. Todo mundo da família mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento ou dar a um membro uma função mais alta, é preciso voltar a ter o plano. Também pode levar sua família para o seu próprio servidor.",
   "HomeHero.github": "Acompanhe a construção no GitHub",
   "HomeHero.status":
     "No ar e pronto para usar, na nuvem ou no seu próprio servidor. Atualizado em {date}. <status>Como está</status>",
@@ -244,13 +244,13 @@ export default {
   "Pricing.title": "Preços do Pursekin: nuvem por {monthly} ao mês, auto-hospedado grátis",
   "Pricing.titleOnce": "Preços do Pursekin: {monthly} por mês ou pagamento único",
   "Pricing.description":
-    "A nuvem do Pursekin custa {monthly} por mês ou {yearly} por ano por família, até {members} pessoas, com garantia de reembolso de {days} dias. Hospedar você mesmo é grátis (AGPL‑3.0).",
+    "A nuvem do Pursekin custa {monthly} por mês ou {yearly} por ano por família, até {members} pessoas, com garantia de reembolso de {days} dias. Hospedar você mesmo é grátis (AGPL-3.0).",
   "Pricing.descriptionOnce":
     "Nuvem do Pursekin: {monthly} por mês, {yearly} por ano ou pagamento único vitalício, até {members} pessoas. Reembolso em até {days} dias. Hospedar você mesmo é grátis.",
   "PricingHero.title": "{monthly} por mês para a família toda",
   "PricingHero.titleOnce": "Preços para sua família",
   "PricingHero.lead":
-    "Ou {yearly} por ano, para até {members} pessoas, e convidar seu parceiro ou parceira nunca custa mais. Hospedar no seu próprio servidor é grátis com AGPL‑3.0.",
+    "Ou {yearly} por ano, para até {members} pessoas, e convidar seu parceiro ou parceira nunca custa mais. Hospedar no seu próprio servidor é grátis com AGPL-3.0.",
   "PricingHero.leadOnce":
     "{monthly} por mês, {yearly} por ano ou {once} uma única vez para até {members} pessoas. Após o cadastro, escolha como pagar em Cobrança.",
   "PricingHousehold.subscription": "Assinatura",
@@ -283,7 +283,7 @@ export default {
   "PricingHousehold.currency":
     "Preços em dólares americanos, com impostos incluídos. No pagamento, pode aparecer a opção de cobrar na sua moeda.",
   "PricingSelfHost.name": "Auto-hospedado",
-  "PricingSelfHost.description": "AGPL‑3.0, no seu próprio servidor",
+  "PricingSelfHost.description": "AGPL-3.0, no seu próprio servidor",
   "PricingSelfHost.price": "Grátis",
   "PricingSelfHost.sameCode": "O mesmo código da nuvem",
   "PricingSelfHost.noLimit": "Sem limite de membros",
@@ -299,7 +299,7 @@ export default {
     "Mande um e-mail para {email} em até {days} dias depois do primeiro pagamento da assinatura, ou do pagamento único, e devolvemos tudo.",
   "PricingPromise.keepTitle": "Parou de pagar, os dados continuam seus",
   "PricingPromise.keepText":
-    "Todo mundo mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Só não dá para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros ou definir limites de orçamento até voltar a pagar.",
+    "Todo mundo mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Só não dá para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento ou dar a um membro uma função mais alta até voltar a pagar.",
   "PricingPromise.moveTitle": "Mude para o seu próprio servidor",
   "PricingPromise.moveText": "Exporte os dados da família e importe no seu próprio servidor.",
   "PricingFaq.trialQuestion": "Tem teste grátis?",
@@ -310,9 +310,9 @@ export default {
     "Não. O preço é por família, não por pessoa. Até {members} pessoas dividem um plano, cada uma com sua conta de usuário.",
   "PricingFaq.stopQuestion": "O que acontece se eu parar de pagar?",
   "PricingFaq.stopAnswer":
-    "Seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano.",
+    "Seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento e dar a um membro uma função mais alta é preciso voltar a ter o plano.",
   "PricingFaq.stopAnswerOnce":
-    "Se você assina e para de pagar, seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
+    "Se você assina e para de pagar, seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento e dar a um membro uma função mais alta é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
   "PricingFaq.moveQuestion": "Posso sair da nuvem e ir para o meu próprio servidor?",
   "PricingFaq.moveAnswer":
     "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova.",
@@ -425,7 +425,7 @@ export default {
   "FeatureDeploy.nav": "Hospedagem própria",
   "FeatureDeploy.title": "Roda no seu próprio servidor",
   "FeatureDeploy.lead":
-    "O Pursekin roda em qualquer servidor Linux, alugado ou seu, com Docker Compose. Hospedar você mesmo é grátis sob a licença AGPL‑3.0, e os dados da sua família ficam no seu servidor.",
+    "O Pursekin roda em qualquer servidor Linux, alugado ou seu, com Docker Compose. Hospedar você mesmo é grátis sob a licença AGPL-3.0, e os dados da sua família ficam no seu servidor.",
   "FeatureDeploy.fact1": "Traefik na frente, com certificados automáticos",
   "FeatureDeploy.fact2": "Postgres e Valkey ao lado dos apps",
   "FeatureDeploy.fact3": "Métricas, logs e alertas com VictoriaMetrics, VictoriaLogs e Grafana",
@@ -727,7 +727,7 @@ export default {
     "Rode o Pursekin para sua família num servidor alugado ou seu, com Docker Compose. Seus registros ficam no seu servidor, e você paga só pelo servidor.",
   "FeaturePageSelfHosting.h1": "Rode um app de controle financeiro no seu próprio servidor",
   "FeaturePageSelfHosting.answer":
-    "Sim. O Pursekin roda com Docker Compose num servidor Ubuntu alugado ou seu. Sob a licença AGPL‑3.0, você paga só pelo servidor, e os registros da sua família ficam nele.",
+    "Sim. O Pursekin roda com Docker Compose num servidor Ubuntu alugado ou seu. Sob a licença AGPL-3.0, você paga só pelo servidor, e os registros da sua família ficam nele.",
   "FeaturePageSelfHosting.summary": "Os registros da sua família no seu próprio servidor.",
   "FeaturePageSelfHosting.how1":
     "Você precisa de um servidor, um domínio e uma conta de e-mail para enviar os códigos a quem cria conta. Do seu computador, um único comando copia o Pursekin para o servidor, faz o build lá e o inicia. O certificado HTTPS é emitido e renovado sozinho.",
@@ -1841,7 +1841,7 @@ export default {
   "AboutCloses.export": "O dono da família pode exportar tudo para um arquivo quando quiser.",
   "AboutCloses.import": "Você pode importar esse arquivo no Pursekin do seu próprio servidor.",
   "AboutCloses.code":
-    "O código é público sob a licença AGPL‑3.0, então você pode continuar usando o Pursekin sem mim.",
+    "O código é público sob a licença AGPL-3.0, então você pode continuar usando o Pursekin sem mim.",
   "AboutCloses.notice":
     "Se eu decidir fechar a nuvem, aviso você por e-mail pelo menos {days} dias antes.",
   "AboutNext.title": "Ainda em dúvida?",

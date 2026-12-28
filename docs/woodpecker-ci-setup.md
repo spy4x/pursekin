@@ -117,8 +117,8 @@ the host with it.
   the same history. `runtimes` works in a copy of the checkout (with the checkout's `node_modules`)
   and `backup-restore` in a scratch folder
   ([#1179](https://github.com/spy4x/seed/issues/1179)).
-- `check` runs `deno task check` with four test workers, to stay inside the container's 8 GB:
-  format, lint, type check and unit tests. On a pull request or
+- `check` runs `deno task check` with four test workers per test group, to stay inside the
+  container's 8 GB: format, lint, type check and unit tests. On a pull request or
   its title edit, the unit tests and `integration` run only the test files whose imports reach a
   file the pull request changes, since the merge base with its target branch, and the log says how
   many ran and how many were skipped. A change the imports cannot show (`deno.lock`, a `deno.json`,
@@ -360,8 +360,8 @@ not share the agent). It builds the images with kaniko, scans each with
 cron starts it: no pull request or push does, so they take no longer.
 
 The scan covers the base image (`Dockerfile.base`) and both API images (`api-node` and `api-bun`).
-It also covers `mpa-node` and `mpa-bun`. Kaniko builds all five without a registry.
-The scan also covers the final nginx image for the SPA and the admin app, which crane pulls.
+It also covers `mpa-node` and `mpa-bun`. Kaniko builds all five and the SPA's `nginx-runtime`
+stage, which includes the same Alpine package upgrades as the admin app.
 The `api` and `mpa` images add only app files to the base, so the base's OS packages
 are theirs, and `deno audit` covers their JS dependencies.
 
