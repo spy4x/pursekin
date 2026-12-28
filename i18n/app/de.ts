@@ -3216,7 +3216,7 @@ export default {
   "AccountEditor.saving": "Wird gespeichert…",
   "AccountEditor.startingBalance": "Anfangsbestand",
   "AccountEditor.startingBalanceHint":
-    "Was auf dem Konto war, als du angefangen hast, es zu führen.",
+    "Was auf dem Konto war, als du angefangen hast, es zu führen. Wenn du einen Kontoauszug importierst, nimm den Kontostand vor der ersten Buchung darin.",
   "AccountEditor.title": "Konto",
   "AccountKinds.asset": "Vermögenswert",
   "AccountKinds.bank": "Bank",

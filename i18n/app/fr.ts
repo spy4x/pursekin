@@ -3394,7 +3394,7 @@ export default {
   "AccountEditor.saving": "Enregistrement…",
   "AccountEditor.startingBalance": "Solde initial",
   "AccountEditor.startingBalanceHint":
-    "Ce que contenait le compte quand vous commencez à le suivre.",
+    "Ce que contenait le compte quand vous commencez à le suivre. Si vous importez un relevé, indiquez le solde avant sa première opération.",
   "AccountEditor.title": "Compte",
   "AccountKinds.asset": "Actif",
   "AccountKinds.bank": "Banque",
