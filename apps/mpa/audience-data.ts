@@ -256,7 +256,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceFamilies.caption`,
     },
     features: [`self-hosting`, `households`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-28`,
   },
   {
     slug: `small-business`,
@@ -317,7 +317,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceSmallBusiness.caption`,
     },
     features: [`multi-currency`, `households`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-28`,
   },
 ]
 

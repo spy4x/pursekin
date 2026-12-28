@@ -13,6 +13,7 @@ import Contact, { handler as contact } from "./routes/[[lang]]/contact.tsx"
 import Pricing, { handler as pricing } from "./routes/[[lang]]/pricing.tsx"
 import Privacy from "./routes/[[lang]]/privacy.tsx"
 import Security, { handler as security } from "./routes/[[lang]]/security.tsx"
+import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
 import Terms from "./routes/[[lang]]/terms.tsx"
 import Home from "./routes/index.tsx"
 import { handler as llms } from "./routes/llms.txt.ts"
@@ -71,6 +72,7 @@ async function website(
     .route(`{/:lang}?/pricing`, { component: view(Pricing), handler: pricing })
     .route(`/privacy`, { component: view(Privacy) })
     .route(`/terms`, { component: view(Terms) })
+    .get(`{/:lang}?/features/:slug`, feature.GET!)
     .get(`/llms.txt`, llms.GET!)
     .get(`/sitemap.xml`, sitemap.GET!)
     .route(`/:lang`, { component: view(Home) })
@@ -218,6 +220,19 @@ describe(`the links to the trust pages`, () => {
     expect(hrefs(section(home, `cost`))).toContain(`/de/security`)
     expect(hrefs(section(await body(get, `/de/pricing`), `plans`))).toContain(`/de/security`)
     expect(hrefs(part(await body(get, `/privacy`), `main`))).toContain(`/security`)
+  })
+
+  it(`lead from the security page's bank section to the page on using no bank login`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const html = await body(get, localePath(language, `/security`))
+      const bank = html.match(/<section[^>]* id="bank"[\s\S]*?<\/section>/)?.[0] ?? ``
+      const page = localePath(language, `/features/no-bank-login`)
+      expect(hrefs(bank), language).toContain(page)
+      const response = await get(page)
+      await response.body?.cancel()
+      expect(response.status, page).toBe(200)
+    }
   })
 })
 

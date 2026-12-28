@@ -87,6 +87,7 @@ function SecurityText(): JSX.Element {
     <div class="flex min-w-0 max-w-3xl flex-col gap-12 text-pretty lg:col-span-3">
       <Section id="bank" label={t.t(`SecurityBank.title`)}>
         <p>{t.t(`SecurityBank.files`)}</p>
+        <ArrowLink href={href(`/features/no-bank-login`)}>{t.t(`SecurityBank.how`)}</ArrowLink>
         <p>{t.t(`SecurityBank.card`)}</p>
       </Section>
       <Section id="where" label={t.t(`SecurityWhere.title`)}>
