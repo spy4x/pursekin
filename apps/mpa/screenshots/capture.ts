@@ -639,8 +639,9 @@ const SCREENS: Screen[] = [
   },
   {
     name: "for-couples",
-    // From the title to the end of the spending card, below net and income.
-    clip: { x: 0, y: 0, width: 390, height: 634 },
+    // From the title to the end of the spending card, below net and income: the crop ends in the
+    // gap under it, before the next card starts.
+    clip: { x: 0, y: 0, width: 390, height: 612 },
     async open(page, seeded) {
       await gotoApp(
         page,
