@@ -317,8 +317,8 @@ the plan it sells.
 `availableUntil` the first moment it cannot, both UTC. The server decides with its own clock. A
 Stripe checkout page opened before the end can still be paid for up to 24 hours, and that purchase
 counts. For a launch price, give the first product an `availableUntil` and a second product with the
-same `grantsPlan` that `availableFrom`: the offer then reads "€99 until 10 January 2027 (UTC), then
-€149.", with the last day a buyer can buy. Two products that sell one plan at the same moment stop
+same `grantsPlan` that `availableFrom`: the offer then reads "$99 until 10 January 2027 (UTC), then
+$149.", with the last day a buyer can buy. Two products that sell one plan at the same moment stop
 the API and the worker from starting.
 
 **What happens around it.**
