@@ -97,6 +97,8 @@ const PURSEKIN_POSTS: string[] = [
   `haushaltsbuch-selbst-hosten.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
   `multi-currency-budget-spreadsheet.md`,
+  `plantilla-presupuesto-familiar-varias-monedas.md`,
+  `tableau-budget-excel-plusieurs-devises.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
 
