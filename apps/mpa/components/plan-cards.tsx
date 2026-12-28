@@ -77,7 +77,12 @@ export function PlanCards(
           headingLevel={headingLevel}
           description={t.t(`PricingHousehold.description`)}
           price={t.t(`PricingHousehold.once`, lifetimeValues(lifetime, language))}
-          priceNote={ends && t.t(`PricingHousehold.onceEnds`, ends)}
+          compare={ends &&
+            {
+              price: ends.later,
+              label: t.t(`PricingHousehold.laterPrice`),
+              note: t.t(`PricingHousehold.onceEnds`, ends),
+            }}
           features={[t.t(`PricingHousehold.onceNote`)]}
           highlighted
           subgrid

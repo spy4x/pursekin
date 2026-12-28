@@ -120,6 +120,7 @@ describe(`the lifetime plan on the website`, () => {
           expect(textOf(hero[0]), address).toContain(usd(price, language))
 
           expect(card, `${now} ${address}`).toContain(usd(price, language))
+          expect(cards[1].includes(`<s>`), address).toBe(later !== null)
           expect(card.includes(usd(14900, language)), `${now} ${address}`)
             .toBe(price === 14900 || later === 14900)
           expect(card.includes(`(UTC)`) || card.includes(`（UTC）`), `${now} ${address}`)

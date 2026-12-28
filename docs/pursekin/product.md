@@ -74,8 +74,8 @@ natural-language entry, and MCP tools for Pursekin's own records
   year free as founding testers, in exchange for feedback, then the founding price. The first
   100 paying groups get the founding price, $3 a month or $30 a year, kept while they stay
   subscribed and shown with a real count and no timer. The lifetime plan's New Year price ends on
-  its stated day and is not extended. No countdowns, crossed-out prices, fake deadlines or fake
-  scarcity.
+  its stated day and is not extended. Show the standard price struck through beside each offer.
+  State when it applies. No countdowns, fake deadlines or fake scarcity.
 - **Referral.** A free month for both groups. The friend's month comes after their first
   payment; the referrer's once that payment has cleared the 30-day refund window. Credit, never
   cash, with no yearly cap. Built once in Seed (https://github.com/spy4x/seed/issues/741).

@@ -257,6 +257,7 @@ export default {
   "PricingHousehold.yearly": { "other": "年払いなら {yearly}（{count}か月分お得）" },
   "PricingHousehold.once": "一括 {once}",
   "PricingHousehold.onceNote": "更新なし。Pursekin のクラウドが続くかぎり使えます。",
+  "PricingHousehold.laterPrice": "キャンペーン終了後の価格",
   "PricingHousehold.onceEnds": "{date}（UTC）までは {once}、その後は {later} です。",
   "PricingHousehold.members": "最大 {members} 人、一人ひとりに自分のアカウント",
   "PricingHousehold.partner": "パートナーを招待しても追加料金なし",

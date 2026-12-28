@@ -228,6 +228,7 @@ export default {
   "PricingHousehold.yearly": { "other": "或每年 {yearly}，相当于免费送 {count} 个月" },
   "PricingHousehold.once": "一次性付 {once}",
   "PricingHousehold.onceNote": "无需续费。只要 Pursekin 云服务仍在运行，就能继续使用。",
+  "PricingHousehold.laterPrice": "优惠结束后的价格",
   "PricingHousehold.onceEnds": "{date}（UTC）当天及之前为 {once}，之后为 {later}。",
   "PricingHousehold.members": "最多 {members} 人，每人都有自己的账号",
   "PricingHousehold.partner": "邀请另一半不额外收费",
