@@ -606,7 +606,7 @@
     "@spy4x/net": "jsr:@spy4x/net@1.165.0",
     "@spy4x/billing": "jsr:@spy4x/billing@1.165.0",
     "@spy4x/bank-statements": "jsr:@spy4x/bank-statements@1.165.0",
-    // preact-components 20.3.1 imports these as caret ranges (such as ^1.159.0), and other ts-libs
+    // preact-components 20.5.0 imports these as caret ranges (such as ^1.159.0), and other ts-libs
     // packages (server, bank-statements) ask caret ranges of time too, which resolve to this
     // version, so Seed's own imports and theirs share one copy and the screens' `Formatters` match
     // theirs. Keep them on a version inside those ranges.
@@ -618,7 +618,7 @@
     "@hectorm/otpauth": "jsr:@hectorm/otpauth@9.5.2",
 
     // client
-    // spy4x/preact-components 20.3.1. Every package is published at one version together, so all
+    // spy4x/preact-components 20.5.0. Every package is published at one version together, so all
     // seven move in one change, and so does the npm copy of `@spy4x/preact-system` further down
     // (the Playwright config imports it under that name). They take preact and the signals
     // packages as caret ranges, so the versions below are the one copy that loads. wouter-preact
