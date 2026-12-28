@@ -498,6 +498,52 @@ export default {
   "Blog.breadcrumb": "Trilha de navegação",
   "PostFigure.noScript": "Mostrado com os números do post. Ative o JavaScript para testar os seus.",
   "PostFigure.rssLink": "Teste no site: {link}",
+  "PostFigure.BillSplit.title": "Divida as contas da casa conforme a renda",
+  "PostFigure.BillSplit.lead": "Digite os dois salários líquidos e o que vocês dividem em um mês.",
+  "PostFigure.BillSplit.yourPay": "Seu salário líquido por mês",
+  "PostFigure.BillSplit.partnerPay": "Salário líquido do seu par",
+  "PostFigure.BillSplit.costs": "Contas da casa por mês ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Sua moeda",
+  "PostFigure.BillSplit.partnerCurrency": "Moeda do seu par",
+  "PostFigure.BillSplit.rate": "{currency} por um {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Cotação",
+  "PostFigure.BillSplit.oneCurrency": "Mesma moeda",
+  "PostFigure.BillSplit.byIncome": "Proporcional à renda",
+  "PostFigure.BillSplit.halfEach": "Meio a meio",
+  "PostFigure.BillSplit.share": "Parte",
+  "PostFigure.BillSplit.pays": "Paga",
+  "PostFigure.BillSplit.keeps": "Sobra",
+  "PostFigure.BillSplit.you": "Você",
+  "PostFigure.BillSplit.partner": "Seu par",
+  "PostFigure.BillSplit.youMore":
+    "Você ganha mais, então no proporcional paga {difference} a mais que a metade. Sobram {youKeep} para você e {partnerKeeps} para o seu par.",
+  "PostFigure.BillSplit.partnerMore":
+    "Seu par ganha mais, então no proporcional você paga {difference} a menos que a metade. Sobram {youKeep} para você e {partnerKeeps} para o seu par.",
+  "PostFigure.BillSplit.same": "Aqui os dois jeitos dão no mesmo.",
+  "PostFigure.BillSplit.partnerShort":
+    "No meio a meio, seu par teria que pagar mais do que recebe. No proporcional, fica com {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "No meio a meio, você teria que pagar mais do que recebe. No proporcional, fica com {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "As contas da casa passam do que vocês dois recebem juntos. Nenhuma divisão resolve isso: comecem pelas contas.",
+  "PostFigure.BillSplit.parts": "Você paga {youPay} e o seu par, {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Você paga {youPay} e o seu par, {partnerPays} ({inTheirs} na sua cotação). {sentence}",
+  "PostFigure.BillSplit.noYou": "Digite o seu salário líquido por mês.",
+  "PostFigure.BillSplit.noPartner": "Digite o salário líquido do seu par.",
+  "PostFigure.BillSplit.noCosts": "Digite as contas da casa de um mês.",
+  "PostFigure.BillSplit.needsRate":
+    "Digite quantos {currency} vale um {partnerCurrency} para ver a divisão.",
+  "PostFigure.BillSplit.invalid":
+    "Digite cada valor como um número de 0 ou mais, sem mais casas decimais do que a moeda tem, e uma cotação acima de 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Esses números são grandes demais para uma divisão exata. Tente números menores.",
+  "PostFigure.BillSplit.noIncome":
+    "Sem nenhum salário, não há renda para calcular a proporção. Digite pelo menos um.",
+  "PostFigure.BillSplit.caption":
+    "As duas partes sempre somam o total. O centavo que sobra vai para a parte mais próxima do centavo seguinte e, em caso de empate, para a sua. Nada do que você digita sai desta página.",
+  "PostFigure.BillSplit.fallback":
+    "Com salários líquidos de {you} e {partner} e {costs} de contas da casa, a divisão proporcional dá {youPay} e {partnerPays}. Meio a meio, {youHalf} e {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Escreva uma nota sem internet",
   "PostFigure.OfflineSyncDemo.lead": "Escreva uma nota offline e depois ligue a rede de novo.",
   "PostFigure.OfflineSyncDemo.network": "Rede",
