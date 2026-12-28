@@ -2,7 +2,7 @@
 slug: qinglv-tongju-feiyong-anshouru-fentan
 language: zh-CN
 translationOf: how-to-split-bills-as-a-couple-based-on-income
-title: "情侣同居费用怎么分？按收入比例分摊"
+title: "情侣开销怎么分？按收入比例分摊"
 seoTitle: "情侣同居费用怎么分？按收入比例分摊计算器"
 description: "把两个人的到手工资加起来，各自占多少比例，就承担多少共同开销。附计算器、一个月的完整算例，还有一人拿港元工资时的算法。"
 tldr:
