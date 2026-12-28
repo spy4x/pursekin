@@ -60,7 +60,7 @@ Every screen is delivered at 780 and 390 px wide.
 | ---------------------- | ----------------------------------------- | -------------------------- | ------------- |
 | `home-accounts`        | `/`                                       | Accounts, below its title  | 1072          |
 | `for-expats`           | `/for/expats`, `/features/multi-currency` | Accounts                   | 1268          |
-| `for-couples`          | `/for/couples`                            | Overview                   | 1268          |
+| `for-couples`          | `/for/couples`                            | Overview                   | 1224          |
 | `for-families`         | `/for/families`, `/features/households`   | Members                    | 1000          |
 | `for-small-business`   | `/for/small-business`                     | Transactions               | 1096          |
 | `feature-live-sync`    | `/features/live-sync`                     | Transactions               | 1096          |

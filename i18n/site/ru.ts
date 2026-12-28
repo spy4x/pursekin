@@ -916,7 +916,7 @@ export default {
     "Экран операций Pursekin с примером расходов, включая платёж в другой валюте с обеими суммами.",
   "FeaturePageImport.caption":
     "Пример данных. Импортированные строки попадают в ваши операции, как и любая запись, внесённая вручную.",
-  "FeaturePageNoBankLogin.name": "Без привязки к банку",
+  "FeaturePageNoBankLogin.name": "Без входа в банк",
   "FeaturePageNoBankLogin.title": "Учёт расходов без привязки к банку",
   "FeaturePageNoBankLogin.description":
     "Pursekin не спрашивает пароль от банка. Записывайте расходы сами или загружайте файл банка в любой валюте и проверяйте каждую строку.",
