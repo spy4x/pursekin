@@ -9,6 +9,7 @@ import type { FeatureSectionProps, FeatureTierProps } from "./components/feature
 import { DeployVisual } from "./components/features-visuals.tsx"
 import { FeatureLoop } from "./components/feature-loop.tsx"
 import { source } from "./features-data.tsx"
+import { inlineText } from "./components/inline-text.tsx"
 import { languageList } from "./languages.ts"
 import { REPOSITORY_URL } from "./site.tsx"
 import type { Site } from "./use-site.tsx"
@@ -309,7 +310,7 @@ export function tiers({ t, language }: Site, billing = true): readonly Tier[] {
           id: `deploy`,
           nav: t.t(`FeatureDeploy.nav`),
           title: t.t(`FeatureDeploy.title`),
-          lead: t.t(`FeatureDeploy.lead`),
+          lead: inlineText(t.t(`FeatureDeploy.lead`)),
           facts: [
             t.t(`FeatureDeploy.fact1`),
             t.t(`FeatureDeploy.fact2`),

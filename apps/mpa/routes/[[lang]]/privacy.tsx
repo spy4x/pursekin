@@ -318,8 +318,8 @@ export default define.page(function Privacy({ state }) {
           The monthly counts of AI reviews and shop-page reads also outlive a deleted household.
         </li>
         <li>
-          A household that stops paying keeps its data, read access and its export, until its owner
-          deletes it.
+          A household that stops paying keeps its data until its owner deletes it: everyone keeps
+          the access they had, and the owner can export the data at any time.
         </li>
         <li>A data download is deleted 7 days after it was made.</li>
       </ul>

@@ -21,10 +21,22 @@ export const API_DOCS_HEAD = {
 } as const
 
 /**
- * The reference as HTML, with the examples' origin replaced by `apiOrigin`, the host the API
- * answers on. The file's `#` heading is left out: the page draws its own.
+ * What the reference says about plans, which a copy with billing off leaves out. It is cut here, not
+ * between `<!-- cloud -->` markers in the file, whose lines have no room for them.
  */
-export function renderApiDocs(apiOrigin: string): RenderedMarkdown {
-  const body = source.replace(/^# .*\n/, ``).replaceAll(EXAMPLE_ORIGIN, apiOrigin)
+const PLAN_PASSAGES =
+  /\s+and what its plan allows|, whatever the group's plan,|^- \*\*402\*\* `PLAN_LIMIT_REACHED`:.*\n(?: {2}.*\n)*/gm
+
+/**
+ * The reference as HTML, with the examples' origin replaced by `apiOrigin`, the host the API
+ * answers on. The file's `#` heading is left out: the page draws its own. With `billing` off the
+ * passages about plans are left out.
+ */
+export function renderApiDocs(apiOrigin: string, billing = true): RenderedMarkdown {
+  const text = billing ? source : source.replace(PLAN_PASSAGES, ``)
+  const body = text.replace(/^# .*\n/, ``).replaceAll(
+    EXAMPLE_ORIGIN,
+    apiOrigin,
+  )
   return renderMarkdown(body)
 }

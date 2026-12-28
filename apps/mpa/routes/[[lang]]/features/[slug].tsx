@@ -18,7 +18,7 @@ import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
 import { FactList, NotYetList } from "../../../components/features-section.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
 import { PostLine } from "../../../components/post-line.tsx"
-import { shortcutKeys } from "../../../components/shortcut-keys.tsx"
+import { inlineText } from "../../../components/inline-text.tsx"
 import {
   FEATURE_PAGES,
   type FeaturePage,
@@ -190,7 +190,7 @@ function FeaturePageBody(
             }, { date: format.date(page.updated) })}
           </p>
           <p class="text-lg text-pretty text-foreground" data-e2e="feature-page-answer">
-            {shortcutKeys(page.answer)}
+            {inlineText(page.answer)}
           </p>
           <p>
             <a href={demo} rel="nofollow" class={LINK} data-e2e="feature-page-demo">
@@ -267,7 +267,7 @@ function FeaturePageBody(
                 items={page.questions.map(({ id, question, answer }) => ({
                   id,
                   question,
-                  answer: <p>{shortcutKeys(answer)}</p>,
+                  answer: <p>{inlineText(answer)}</p>,
                 }))}
               />
             </Section>

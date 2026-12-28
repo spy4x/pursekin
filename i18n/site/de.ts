@@ -8,7 +8,7 @@ export default {
   "SiteFrame.skip": "Zum Inhalt springen",
   "SiteFooter.pitch":
     "Ein Open-Source-Haushaltsbuch für mehrere Währungen, für Paare, Familien und Einzelpersonen.",
-  "SiteFooter.builtBy": "Öffentlich gebaut von <author>{name}</author>. AGPL‑3.0-Lizenz.",
+  "SiteFooter.builtBy": "Öffentlich gebaut von <author>{name}</author>. AGPL-3.0-Lizenz.",
   "SiteFooter.contact": "Kontakt",
   "SiteFooter.product": "Produkt",
   "SiteFooter.openSource": "Open Source",
@@ -215,7 +215,7 @@ export default {
     "Noch nicht im App Store oder bei Google Play. Du kannst Pursekin aus dem Browser deines Handys installieren, und es öffnet sich auch ohne Verbindung.",
   "HomeFaq.stopQuestion": "Was passiert mit meinen Daten, wenn ich nicht mehr zahle?",
   "HomeFaq.stopAnswer":
-    "Sie bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten, und der Inhaber kann sie jederzeit exportieren. Um Neues hinzuzufügen, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
+    "Sie bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten, und der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen oder einem Mitglied eine höhere Rolle zu geben, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
   "HomeHero.github": "Die Entwicklung auf GitHub verfolgen",
   "HomeHero.status":
     "Läuft und ist nutzbar, in der Cloud oder auf deinem eigenen Server. Stand: {date}. <status>Zum aktuellen Stand</status>",
@@ -245,13 +245,13 @@ export default {
   "Pricing.title": "Pursekin-Preise: Cloud {monthly} im Monat, selbst hosten gratis",
   "Pricing.titleOnce": "Pursekin-Preise: {monthly} im Monat oder einmalig zahlen",
   "Pricing.description":
-    "Die Pursekin-Cloud kostet {monthly} im Monat oder {yearly} im Jahr pro Haushalt, für bis zu {members} Personen, mit {days} Tagen Geld-zurück-Garantie. Selbst hosten ist kostenlos (AGPL‑3.0).",
+    "Die Pursekin-Cloud kostet {monthly} im Monat oder {yearly} im Jahr pro Haushalt, für bis zu {members} Personen, mit {days} Tagen Geld-zurück-Garantie. Selbst hosten ist kostenlos (AGPL-3.0).",
   "Pricing.descriptionOnce":
     "Pursekin-Cloud: {monthly} im Monat, {yearly} im Jahr oder einmalig für den Lifetime-Tarif, bis zu {members} Personen. {days} Tage Geld zurück. Selbst hosten ist gratis.",
   "PricingHero.title": "{monthly} im Monat für deinen ganzen Haushalt",
   "PricingHero.titleOnce": "Preise für deinen Haushalt",
   "PricingHero.lead":
-    "Oder {yearly} im Jahr, für bis zu {members} Personen, und deinen Partner einzuladen kostet nie mehr. Selbst hosten ist kostenlos unter AGPL‑3.0.",
+    "Oder {yearly} im Jahr, für bis zu {members} Personen, und deinen Partner einzuladen kostet nie mehr. Selbst hosten ist kostenlos unter AGPL-3.0.",
   "PricingHero.leadOnce":
     "{monthly} im Monat, {yearly} im Jahr oder einmalig {once} für bis zu {members} Personen. Nach der Anmeldung wählst du die Zahlungsweise unter „Abrechnung“.",
   "PricingHousehold.subscription": "Abo",
@@ -282,7 +282,7 @@ export default {
   "PricingHousehold.currency":
     "Preise in US-Dollar, inklusive Steuern. An der Kasse wird dir eventuell angeboten, in deiner eigenen Währung zu zahlen.",
   "PricingSelfHost.name": "Selbst hosten",
-  "PricingSelfHost.description": "AGPL‑3.0, auf deinem eigenen Server",
+  "PricingSelfHost.description": "AGPL-3.0, auf deinem eigenen Server",
   "PricingSelfHost.price": "Kostenlos",
   "PricingSelfHost.sameCode": "Derselbe Code wie in der Cloud",
   "PricingSelfHost.noLimit": "Beliebig viele Mitglieder",
@@ -298,7 +298,7 @@ export default {
     "Schreib innerhalb von {days} Tagen nach der ersten Abo-Zahlung oder nach der Einmalzahlung an {email}, und du bekommst alles erstattet.",
   "PricingPromise.keepTitle": "Nicht mehr zahlen, Daten behalten",
   "PricingPromise.keepText":
-    "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anlegen, Mitglieder einladen und Budgetlimits setzen geht erst wieder, wenn du zahlst.",
+    "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Erst wenn du wieder zahlst, kannst du Konten, Buchungen, Umbuchungen, Kategorien und wiederkehrende Einträge anlegen, Mitglieder einladen, Budgetlimits setzen und einem Mitglied eine höhere Rolle geben.",
   "PricingPromise.moveTitle": "Auf den eigenen Server umziehen",
   "PricingPromise.moveText":
     "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
@@ -310,9 +310,9 @@ export default {
     "Nein. Der Preis gilt pro Haushalt, nicht pro Person. Bis zu {members} Personen teilen sich einen Tarif, jede mit eigenem Benutzerkonto.",
   "PricingFaq.stopQuestion": "Was passiert, wenn ich nicht mehr zahle?",
   "PricingFaq.stopAnswer":
-    "Deine Daten bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder.",
+    "Deine Daten bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen und einem Mitglied eine höhere Rolle zu geben, braucht ihr den Tarif wieder.",
   "PricingFaq.stopAnswerOnce":
-    "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen und Budgetlimits zu setzen, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
+    "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen und einem Mitglied eine höhere Rolle zu geben, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
   "PricingFaq.moveQuestion": "Kann ich von der Cloud auf meinen eigenen Server umziehen?",
   "PricingFaq.moveAnswer":
     "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
@@ -424,7 +424,7 @@ export default {
   "FeatureDeploy.nav": "Selbst hosten",
   "FeatureDeploy.title": "Läuft auf deinem eigenen Server",
   "FeatureDeploy.lead":
-    "Pursekin läuft mit Docker Compose auf jedem Linux-Server, den du mietest oder besitzt. Selbst hosten ist unter der AGPL‑3.0-Lizenz kostenlos, und die Daten deines Haushalts bleiben auf deinem Server.",
+    "Pursekin läuft mit Docker Compose auf jedem Linux-Server, den du mietest oder besitzt. Selbst hosten ist unter der AGPL-3.0-Lizenz kostenlos, und die Daten deines Haushalts bleiben auf deinem Server.",
   "FeatureDeploy.fact1": "Traefik davor, mit automatischen Zertifikaten",
   "FeatureDeploy.fact2": "Postgres und Valkey direkt neben den Apps",
   "FeatureDeploy.fact3": "Metriken, Logs und Alarme mit VictoriaMetrics, VictoriaLogs und Grafana",
@@ -728,7 +728,7 @@ export default {
     "Betreibe Pursekin mit Docker Compose für deinen Haushalt auf einem gemieteten oder eigenen Server. Deine Daten bleiben dort, und du zahlst nur den Server.",
   "FeaturePageSelfHosting.h1": "Haushaltsbuch-App auf dem eigenen Server betreiben",
   "FeaturePageSelfHosting.answer":
-    "Ja. Pursekin läuft mit Docker Compose auf einem Ubuntu-Server, den du mietest oder besitzt. Unter der AGPL‑3.0-Lizenz zahlst du nur den Server, und die Daten deines Haushalts bleiben darauf.",
+    "Ja. Pursekin läuft mit Docker Compose auf einem Ubuntu-Server, den du mietest oder besitzt. Unter der AGPL-3.0-Lizenz zahlst du nur den Server, und die Daten deines Haushalts bleiben darauf.",
   "FeaturePageSelfHosting.summary": "Die Daten deines Haushalts auf deinem eigenen Server.",
   "FeaturePageSelfHosting.how1":
     "Du brauchst einen Server, einen Domainnamen und ein E-Mail-Postfach, über das die Codes zur Registrierung verschickt werden. Von deinem eigenen Computer aus kopiert ein Befehl Pursekin auf den Server, baut es dort und startet es. Das HTTPS-Zertifikat wird automatisch ausgestellt und erneuert.",
@@ -1723,7 +1723,7 @@ export default {
   "AudienceFamilies.name": "Familien",
   "AudienceFamilies.title": "Haushaltsbuch für die Familie, selbst gehostet",
   "AudienceFamilies.description":
-    "Das Familienbudget auf einem Server, den du kontrollierst? Pursekin läuft mit Docker Compose unter AGPL‑3.0, mit allen Funktionen, ohne Mitgliederlimit.",
+    "Das Familienbudget auf einem Server, den du kontrollierst? Pursekin läuft mit Docker Compose unter AGPL-3.0, mit allen Funktionen, ohne Mitgliederlimit.",
   "AudienceFamilies.h1": "Eine Budget-App für die ganze Familie, auf deinem eigenen Server",
   "AudienceFamilies.answer":
     "Deine Familie möchte ein gemeinsames Budget auf einem Server, den du kontrollierst. Pursekin läuft mit Docker Compose, mit allen Funktionen und ohne Mitgliederlimit, und jede Person meldet sich mit eigenem Login und eigener Rolle an.",
@@ -1849,7 +1849,7 @@ export default {
     "Wem der Haushalt gehört, der kann ihn jederzeit in eine Datei exportieren.",
   "AboutCloses.import": "Diese Datei kannst du in Pursekin auf deinem eigenen Server importieren.",
   "AboutCloses.code":
-    "Der Code ist unter der Lizenz AGPL‑3.0 öffentlich, du kannst Pursekin also auch ohne mich weiter nutzen.",
+    "Der Code ist unter der Lizenz AGPL-3.0 öffentlich, du kannst Pursekin also auch ohne mich weiter nutzen.",
   "AboutCloses.notice":
     "Falls ich beschließe, die Cloud zu schließen, schreibe ich dir mindestens {days} Tage vorher eine E-Mail.",
   "AboutNext.title": "Noch unentschlossen?",
@@ -1929,7 +1929,7 @@ export default {
     "Pursekin prüft hochgeladene Dateien, sucht darin aber nicht nach Viren.",
   "SecurityLimits.auditTitle": "Keine Prüfung von außen",
   "SecurityLimits.auditText":
-    "Keine unabhängige Firma hat die Sicherheit von Pursekin geprüft, und es gibt keinen SOC‑2‑Bericht.",
+    "Keine unabhängige Firma hat die Sicherheit von Pursekin geprüft, und es gibt keinen SOC-2-Bericht.",
   "SecurityLimits.uptimeTitle": "Keine zugesagte Verfügbarkeit",
   "SecurityLimits.uptimeText": "Die Cloud kann zeitweise nicht erreichbar sein.",
   "SecurityLimits.rewardTitle": "Kein Geld für gemeldete Sicherheitslücken",
