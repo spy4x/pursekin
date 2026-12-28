@@ -4,7 +4,7 @@ language: es
 translationOf: share-a-budget-without-sharing-every-transaction
 title: "Cómo llevar las cuentas en pareja sin compartir cada gasto"
 seoTitle: "Cómo llevar las cuentas en pareja sin compartirlo todo"
-description: "Una cuenta para lo común y otra para lo tuyo. Un tique de 64 € repartido línea a línea, quién ve cada una y qué delata un extracto del banco."
+description: "Un registro para lo común y otro para lo tuyo. Un tique de 64 € repartido línea a línea, quién ve cada una y qué delata un extracto del banco."
 tldr:
   - "Se puede: un registro común para los gastos de los dos y otro propio para el dinero de cada uno."
   - "El tique mixto se parte. De 64 €, los 46 € de comida van al registro común y los 18 € de tus cosas, al tuyo."
@@ -90,12 +90,12 @@ funciona en tu país y pruébalo antes con algo inofensivo.
 
 Más que la línea que has escrito tú. Esto es lo que descubre Noa según lo que le pase Álex:
 
-| Álex comparte           | Noa se entera de                                 |
-| ----------------------- | ------------------------------------------------ |
-| La línea de 46 €        | El día, el importe, la categoría y la nota       |
-| Una foto del tique      | Cada artículo, calcetines incluidos, y los 64 €  |
-| Ese cargo de la tarjeta | La tienda y los 64 €: hay 18 € que fueron a algo |
-| El extracto completo    | Los 64 € y todo lo demás que Álex pagó ese mes   |
+| Álex comparte           | Noa se entera de                                                            |
+| ----------------------- | --------------------------------------------------------------------------- |
+| La línea de 46 €        | El día, el importe, la categoría, la cuenta, la nota y quién hizo el apunte |
+| Una foto del tique      | Cada artículo, calcetines incluidos, y los 64 €                             |
+| Ese cargo de la tarjeta | La tienda y los 64 €: hay 18 € que fueron a algo                            |
+| El extracto completo    | Los 64 € y todo lo demás que Álex pagó ese mes                              |
 
 Con el extracto es con lo que se tropieza. Importar un archivo es más rápido que escribir, así que acaba en
 las cuentas comunes la tarjeta entera: la peluquería, la farmacia y la joyería, dos semanas antes del

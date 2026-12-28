@@ -93,12 +93,12 @@ l’application existe dans votre pays, et faites un essai avec un achat sans da
 
 Plus que la ligne que vous avez écrite. Voici ce que Charlie apprend selon ce que Camille partage :
 
-| Camille partage       | Charlie apprend                                     |
-| --------------------- | --------------------------------------------------- |
-| La ligne de 46 €      | Le jour, le montant, la catégorie et la note        |
-| Une photo du ticket   | Chaque article, chaussettes comprises, et les 64 €  |
-| Ce paiement par carte | Le magasin et 64 €, donc 18 € partis quelque part   |
-| Le relevé complet     | Les 64 € et tout ce que Camille a payé dans le mois |
+| Camille partage       | Charlie apprend                                                         |
+| --------------------- | ----------------------------------------------------------------------- |
+| La ligne de 46 €      | Le jour, le montant, la catégorie, le compte, la note et qui l’a saisie |
+| Une photo du ticket   | Chaque article, chaussettes comprises, et les 64 €                      |
+| Ce paiement par carte | Le magasin et 64 €, donc 18 € partis quelque part                       |
+| Le relevé complet     | Les 64 € et tout ce que Camille a payé dans le mois                     |
 
 C’est le relevé qui trahit le plus souvent. Importer un fichier va plus vite que taper, alors toute la carte
 se retrouve dans le budget commun : le coiffeur, la pharmacie, et la bijouterie deux semaines avant votre

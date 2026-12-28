@@ -2,7 +2,7 @@
 slug: gemeinsames-haushaltsbuch-ohne-alles-zu-teilen
 language: de
 translationOf: share-a-budget-without-sharing-every-transaction
-title: "Gemeinsames Haushaltsbuch führen, ohne jede Ausgabe zu teilen"
+title: "Gemeinsames Haushaltsbuch führen, ohne alles zu teilen"
 seoTitle: "Gemeinsames Haushaltsbuch, ohne alles zu teilen"
 description: "Ein Haushaltsbuch für beide, eins für jeden. Ein Bon über 64 €, Zeile für Zeile aufgeteilt: wer was sieht und was ein Kontoauszug verrät."
 tldr:
@@ -44,7 +44,7 @@ Mira sieht, dass Jonas an dem Tag 46 € für Lebensmittel ausgegeben hat. Das 
 und genau so viel hat das Essen gekostet. Mit den vollen 64 € sähe das Abendessen 18 € teurer aus, als es war.
 
 **Die Probe:** 46 € + 18 € = 64 €. Das muss zur Summe auf dem Bon passen und zur Abbuchung von der Karte. Die
-Probe macht Jonas, denn nur er kennt alle drei Zahlen. Mira kann ihre 46 € prüfen, indem sie den Kühlschrank
+Probe macht Jonas, denn Mira kennt nur die 46 €. Die kann sie prüfen, indem sie den Kühlschrank
 aufmacht.
 
 ![Eine riesige blaue Schere schneidet einen sehr langen Kassenbon durch. Auf dem langen Stück liegen Brot, Milch und Lauch, auf dem kurzen steht stolz ein Paar gepunktete Socken.](/shots/blog-private-receipt-scissors.svg)
@@ -67,7 +67,7 @@ es bei −46 €: So viel hat Jonas bisher für euch beide ausgelegt.
 
 ## Reicht es, wenn der andere nur lesen darf?
 
-Zum Verstecken reicht es nicht. Eine Rolle legt fest, wer eine Buchung **ändern** darf. Lesen dürfen sie alle.
+Zum Verstecken reicht es nicht. Eine Rolle legt fest, wer eine Buchung **ändern** darf. Lesen dürfen alle in der Gruppe.
 
 In Pursekin, der App, die ich baue, sieht ein Betrachter jedes Konto und jede Buchung der Gruppe, auch die von vor
 seiner Zeit, und kann keine davon ändern. Nachträglich löschen hilft erst mal auch nicht: 30 Tage lang findet jeder
@@ -93,12 +93,12 @@ gibt, und probier es zuerst mit etwas Harmlosem.
 
 Mehr als die Zeile, die du eingetippt hast. Das erfährt Mira, je nachdem, was Jonas teilt:
 
-| Jonas teilt              | Mira erfährt                                     |
-| ------------------------ | ------------------------------------------------ |
-| Die Zeile über 46 €      | Tag, Betrag, Kategorie und Notiz                 |
-| Ein Foto vom Bon         | Jeden Artikel samt Socken und die 64 €           |
-| Diese eine Kartenzahlung | Den Laden und 64 €, also gingen 18 € woandershin |
-| Den ganzen Kontoauszug   | Die 64 € und alles andere, was er bezahlt hat    |
+| Jonas teilt              | Mira erfährt                                                     |
+| ------------------------ | ---------------------------------------------------------------- |
+| Die Zeile über 46 €      | Tag, Betrag, Kategorie, Konto, Notiz und wer sie eingetragen hat |
+| Ein Foto vom Bon         | Jeden Artikel samt Socken und die 64 €                           |
+| Diese eine Kartenzahlung | Den Laden und 64 €, also gingen 18 € woandershin                 |
+| Den ganzen Kontoauszug   | Die 64 € und alles andere aus dem Monat                          |
 
 Am letzten Punkt scheitern die meisten guten Vorsätze. Eine Datei zu importieren geht schneller als Tippen, und schon
 steht das ganze Konto im gemeinsamen Haushaltsbuch: der Friseur, die Apotheke und zwei Wochen vor dem Jahrestag der

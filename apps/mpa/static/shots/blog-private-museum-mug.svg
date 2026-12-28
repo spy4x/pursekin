@@ -181,7 +181,7 @@
   <ellipse cx="621" cy="725" rx="27" ry="8" fill="#576879" opacity=".26" />
   <ellipse cx="620" cy="721" rx="23" ry="7" fill="#443632" />
   <path d="M598 720Q614 714 615 703H625Q626 714 642 720Q620 729 598 720" fill="url(#brass)" />
-  <path d="M620 707V538L600 534" stroke="#373435" stroke-width="9" fill="none" />
+  <path d="M620 707V544L604 540" stroke="#373435" stroke-width="9" fill="none" />
   <path d="M618 701V541" stroke="#ae8c5e" stroke-width="2" />
   <rect x="612" y="589" width="16" height="57" rx="8" fill="#543d32" />
   <path d="M612 591H628M612 644H628M613 698H627" stroke="#ceab71" stroke-width="6" />
@@ -222,7 +222,7 @@
     fill="#b78964" />
   <path d="M467 660L465 652M455 661L453 654" stroke="#794e38" stroke-width="3"
     stroke-linecap="round" />
-  <g transform="translate(577 551) rotate(-52)">
+  <g transform="translate(573 561) rotate(-46)">
     <defs>
       <g id="barrel">
         <path d="M0-10L59-19V19L0 10Z" fill="#242936" />
@@ -235,8 +235,8 @@
         <ellipse cx="65" cy="-6" rx="3" ry="7" fill="#96c5ec" />
       </g>
     </defs>
-    <use href="#barrel" x="16" y="-29" />
-    <path d="M25-20V-9" stroke="#bc965c" stroke-width="7" />
+    <use href="#barrel" x="22" y="-24" />
+    <path d="M31-17V-7" stroke="#bc965c" stroke-width="7" />
     <use href="#barrel" />
     <circle cx="28" cy="8" r="7" fill="url(#ball)" />
   </g>

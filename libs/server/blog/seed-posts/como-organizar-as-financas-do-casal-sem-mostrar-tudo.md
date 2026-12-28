@@ -67,9 +67,9 @@ que Duda já pagou pela casa até aqui.
 
 Aí a pessoa vê tudo. O papel define quem pode **alterar** um gasto e não diz nada sobre quem pode ler.
 
-No Pursekin, o aplicativo que eu faço, quem entra como Leitor vê todas as contas e todas as transações do grupo,
-inclusive as de antes de entrar, e não altera nenhuma. Apagar a linha também não resolve na hora: por 30 dias,
-qualquer Editor a encontra nas transações excluídas. No fim, Cris fica sabendo das meias e não pode nem corrigir
+No Pursekin, o aplicativo que eu faço, quem entra como Leitor vê todas as contas e todos os lançamentos do grupo,
+inclusive os de antes de entrar, e não altera nenhum. Apagar a linha também não resolve na hora: por 30 dias,
+qualquer Editor a encontra nos lançamentos excluídos. No fim, Cris fica sabendo das meias e não pode nem corrigir
 o erro de digitação.
 
 ![Um ouriço examina com um binóculo de teatro uma caneca comum, exposta num pedestal de museu atrás de um cordão de veludo. Um urso com quepe de guarda cochila num banquinho.](/shots/blog-private-museum-mug.svg)
@@ -90,12 +90,12 @@ seu país e teste antes com uma compra inofensiva.
 
 Mais do que a linha que você escreveu. Veja o que Cris descobre em cada caso:
 
-| Duda compartilha   | Cris descobre                                   |
-| ------------------ | ----------------------------------------------- |
-| A linha de R$ 230  | O dia, o valor, a categoria e a observação      |
-| Uma foto do cupom  | Cada item, meias inclusive, e os R$ 270         |
-| A compra no cartão | A loja e R$ 270, ou seja, R$ 40 foram para algo |
-| A fatura inteira   | Os R$ 270 e tudo o mais que Duda comprou no mês |
+| Duda compartilha   | Cris descobre                                                    |
+| ------------------ | ---------------------------------------------------------------- |
+| A linha de R$ 230  | O dia, o valor, a categoria, a conta, a observação e quem lançou |
+| Uma foto do cupom  | Cada item, meias inclusive, e os R$ 270                          |
+| A compra no cartão | A loja e R$ 270, ou seja, R$ 40 foram para algo                  |
+| A fatura inteira   | Os R$ 270 e tudo o mais que Duda comprou no mês                  |
 
 É na fatura que a gente escorrega. Importar o arquivo é mais rápido do que digitar, e o cartão inteiro vai parar
 no controle do casal: o cabeleireiro, a farmácia e a joalheria, duas semanas antes do Dia dos Namorados.

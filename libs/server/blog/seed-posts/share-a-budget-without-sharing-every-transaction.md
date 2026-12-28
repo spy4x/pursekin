@@ -92,12 +92,12 @@ first.
 
 More than the line you typed. Here is what Alex learns from each thing Sam could share:
 
-| Sam shares              | Alex learns                                         |
-| ----------------------- | --------------------------------------------------- |
-| The $46 line            | The day, the amount, the category and Sam's note    |
-| A photo of the receipt  | Every item, socks included, and the $64             |
-| That one card payment   | The shop and $64, so $18 went somewhere             |
-| The full card statement | The $64 and every other payment Sam made that month |
+| Sam shares              | Alex learns                                                     |
+| ----------------------- | --------------------------------------------------------------- |
+| The $46 line            | The day, amount, category, account, Sam's note and who added it |
+| A photo of the receipt  | Every item, socks included, and the $64                         |
+| That one card payment   | The shop and $64, so $18 went somewhere                         |
+| The full card statement | The $64 and every other payment Sam made that month             |
 
 The last one is where people slip. Importing a file is quicker than typing, so the whole card goes into
 the shared budget, and with it the haircut, the pharmacy and the jeweller's two weeks before an
