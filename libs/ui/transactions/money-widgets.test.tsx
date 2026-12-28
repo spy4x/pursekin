@@ -86,11 +86,10 @@ function card(
     element === null ? null : (element.textContent ?? "").replaceAll(/[⁨⁩]/g, "")
   return {
     html,
-    // A shortened or converted figure is printed (aria-hidden) beside the text a screen reader reads.
+    // A shortened figure is printed (aria-hidden) beside the text a screen reader reads.
     figure: read(
       root.querySelector("p.tabular-nums [aria-hidden]") ?? root.querySelector("p.tabular-nums"),
     ),
-    about: read(root.querySelector("p.tabular-nums .sr-only")),
     line: (name: string) => read(root.querySelector(`[data-e2e=money-widget-${name}]`)),
     link: root.querySelector<HTMLAnchorElement>("[data-e2e=money-widget-link]")!,
   }
@@ -106,21 +105,21 @@ describe("the overview's money widgets", () => {
   it("draws each card's figure from the ledger read for a month of EUR, USD and VND (legacy §4 item 2)", () => {
     const month = ledger({ income: 300000, spending: 12700, net: 287300, ...CONVERTED })
 
-    expect(card(income, month).figure).toBe("€3,000.00")
-    expect(card(spending, month).figure).toBe("€127.00")
-    expect(card(net, month).figure).toBe("€2,873.00")
+    expect(card(income, month).figure).toBe("about €3,000.00")
+    expect(card(spending, month).figure).toBe("about €127.00")
+    expect(card(net, month).figure).toBe("about €2,873.00")
   })
 
   it("says about and names the newest rate date on a converted figure only (R6)", () => {
     const converted = card(spending, ledger({ spending: 12700, net: -12700, ...CONVERTED }))
-    expect(converted.about).toBe("about €127.00")
+    expect(converted.figure).toBe("about €127.00")
     expect(converted.line("rates")).toBe("Latest exchange rate used here: 14 Nov")
     // The income was all in the base currency, so its card neither says about nor names a date.
     const plain = card(
       income,
       ledger({ income: 5000, net: 5000, rateDate: "2026-11-14", spendingRateDate: "2026-11-14" }),
     )
-    expect(plain.about).toBe(null)
+    expect(plain.figure).toBe("€50.00")
     expect(plain.line("rates")).toBe(null)
   })
 
@@ -306,7 +305,7 @@ describe("the overview's money widgets", () => {
       card(spending, month, null, { ...CONTEXT, sharedRateDate: date })
 
     expect(shared("2026-11-14").line("rates")).toBe(null)
-    expect(shared("2026-11-14").about).toBe("about €127.00")
+    expect(shared("2026-11-14").figure).toBe("about €127.00")
     expect(shared("2026-11-20").line("rates")).toContain("14 Nov")
   })
 

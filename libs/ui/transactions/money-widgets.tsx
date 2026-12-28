@@ -247,10 +247,9 @@ export function MoneyBody(
         ? lines.map((line, index) => <p key={index} class="text-sm text-muted">{line}</p>)
         : (
           <WidgetStat
-            value={value}
-            valueLabel={figures.rateDate === null
-              ? undefined
-              : t.t(`MoneyWidgets.about`, { amount: value })}
+            value={figures.rateDate === null ? value : t.t(`MoneyWidgets.about`, { amount: value })}
+            // The size follows the number, not the word.
+            sizeBy={value}
             lines={lines}
           />
         )}
