@@ -3285,7 +3285,7 @@ export default {
   "AccountEditor.saving": "Salvando…",
   "AccountEditor.startingBalance": "Saldo inicial",
   "AccountEditor.startingBalanceHint":
-    "Quanto a conta tinha quando você começou a acompanhá-la. Se for importar um extrato, use o saldo de antes do primeiro lançamento.",
+    "Quanto a conta tinha quando você começou a acompanhá-la. Se for importar um extrato, use o saldo anterior ao primeiro lançamento dele.",
   "AccountEditor.title": "Conta",
   "AccountKinds.asset": "Ativo",
   "AccountKinds.bank": "Banco",

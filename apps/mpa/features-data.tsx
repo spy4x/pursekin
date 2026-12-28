@@ -241,6 +241,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     summary: `FeaturePageSelfHosting.summary`,
     how: [`FeaturePageSelfHosting.how1`, `FeaturePageSelfHosting.how2`],
     guide: SELF_HOST_GUIDE,
+    demoLookOnly: true,
     questions: [
       {
         id: `faq-same-features`,
