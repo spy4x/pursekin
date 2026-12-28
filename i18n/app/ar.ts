@@ -4431,7 +4431,7 @@ export default {
   "Transactions.emptyHintNoKey": "المعاملة مال خرج أو دخل: قهوة، الإيجار، راتب.",
   "Transactions.emptyViewer": "لا معاملات بعد",
   "Transactions.noAccount": "أضف حسابًا أولًا",
-  "Transactions.noAccountHint": "كل معاملة تدخل في حساب: محفظة، حساب مصرفي، بطاقة.",
+  "Transactions.noAccountHint": "كل معاملة تدخل في حساب: محفظة، حساب بنكي، بطاقة.",
   "Transactions.addAccount": "إضافة حساب",
   "Transactions.filteredEmpty": "لا معاملات تطابق عوامل التصفية هذه",
   "Transactions.filteredEmptyHint": "جرّب فترة أوسع أو عوامل تصفية أقل.",
