@@ -30,6 +30,7 @@ const ENVELOPES = `envelope-vs-zero-based-budgeting`
 const FINANZGURU = `finanzguru-alternative-open-source`
 const FAMILY_BUDGET = `kak-vesti-semeynyy-byudzhet`
 const HAUSHALTSBUCH = `haushaltsbuch-selbst-hosten`
+const SPLIT_BILLS = `how-to-split-bills-as-a-couple-based-on-income`
 
 /** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
 async function siteWith(slugs: string[], language = `en`) {
@@ -71,11 +72,14 @@ async function siteWith(slugs: string[], language = `en`) {
   }
 }
 
-type EnglishPath = Exclude<keyof typeof POST_LINES, `/${`de` | `ru`}/${string}`>
+type EnglishPath = Exclude<
+  keyof typeof POST_LINES,
+  `/${`de` | `ru` | `es` | `fr` | `pt-BR` | `ja` | `ar` | `zh-CN`}/${string}`
+>
 
 describe(`the lines that send a reader to a blog post`, () => {
   it(`link the post from each page where a reader would want it`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES])
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS])
 
     const expected: Record<EnglishPath, { text: string; slug: string }> = {
       "/alternatives": {
@@ -109,9 +113,8 @@ describe(`the lines that send a reader to a blog post`, () => {
         slug: SELF_HOSTED,
       },
       "/for/couples": {
-        text: `Sharing one grocery budget? ` +
-          `See how envelopes and zero-based budgeting handle the same month.`,
-        slug: ENVELOPES,
+        text: `Two different salaries? Read how to split bills as a couple based on income.`,
+        slug: SPLIT_BILLS,
       },
       "/for/expats": {
         text: `From the blog: budgeting in two currencies with YNAB.`,
@@ -133,10 +136,6 @@ describe(`the lines that send a reader to a blog post`, () => {
     expect(await lines(`/de/alternatives`)).toEqual([{
       text: `Du kommst von einer deutschen App? ` +
         `Lies den Vergleich: Finanzguru-Alternativen mit Open Source.`,
-      href,
-    }])
-    expect(await lines(`/de/for/couples`)).toEqual([{
-      text: `Ihr nutzt heute Finanzguru? Hier stehen die Finanzguru-Alternativen im Vergleich.`,
       href,
     }])
     const hosting = `/de/blog/${HAUSHALTSBUCH}`
@@ -162,10 +161,6 @@ describe(`the lines that send a reader to a blog post`, () => {
         `Прочитайте, как вести семейный бюджет, с таблицей и примером на месяц.`,
       href,
     }])
-    expect(await lines(`/ru/for/couples`)).toEqual([{
-      text: `Доходы разные? Вот три способа складываться на общие расходы, с расчётом.`,
-      href,
-    }])
     expect(await lines(`/ru/for/families`)).toEqual([{
       text: `Начинаете с нуля? Посмотрите, как вести семейный бюджет в таблице.`,
       href,
@@ -174,11 +169,61 @@ describe(`the lines that send a reader to a blog post`, () => {
     expect(await lines(`/for/families`)).toEqual([])
   })
 
+  it(`link the post on splitting bills from the couples page of each language that has it`, async () => {
+    const expected = {
+      es: {
+        text:
+          `¿Cobráis distinto? Aquí tenéis cómo dividir los gastos en pareja según los ingresos.`,
+        slug: `como-dividir-los-gastos-en-pareja-segun-ingresos`,
+      },
+      fr: {
+        text:
+          `Deux salaires différents ? Voici comment partager les dépenses au prorata des revenus.`,
+        slug: `comment-partager-les-depenses-en-couple-au-prorata`,
+      },
+      "pt-BR": {
+        text:
+          `Salários diferentes? Veja como dividir as contas do casal de forma proporcional à renda.`,
+        slug: `como-dividir-as-contas-do-casal-proporcional-a-renda`,
+      },
+      ja: {
+        text: `手取りに差がある二人には、共働きの生活費を収入の割合で分担する計算方法をどうぞ。`,
+        slug: `tomobataraki-seikatsuhi-buntan`,
+      },
+      de: {
+        text:
+          `Ihr verdient unterschiedlich viel? So könnt ihr die Kosten als Paar nach Gehalt aufteilen.`,
+        slug: `kosten-aufteilen-paar-nach-gehalt`,
+      },
+      ru: {
+        text: `Доходы разные? Посчитайте, как делить расходы в паре по доходу.`,
+        slug: `kak-delit-rashody-po-dohodu`,
+      },
+      ar: {
+        text: `هل يختلف راتباكما؟ إليكما طريقة تقسيم المصاريف بين الزوجين حسب الدخل.`,
+        slug: `taqsim-almasarif-bayn-alzawjayn`,
+      },
+      "zh-CN": {
+        text: `两个人收入不一样？看看同居费用怎么按收入比例分摊。`,
+        slug: `qinglv-tongju-feiyong-anshouru-fentan`,
+      },
+    }
+    for (const [language, { text, slug }] of Object.entries(expected)) {
+      const lines = await siteWith([slug], language)
+      const path = `/${language}/for/couples`
+      expect({ path, lines: await lines(path) }).toEqual({
+        path,
+        lines: [{ text, href: `/${language}/blog/${slug}` }],
+      })
+      expect(await lines(`/for/couples`)).toEqual([])
+    }
+  })
+
   it(`are absent on a German page while only the English posts are live`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES])
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS])
 
     for (const path of Object.keys(POST_LINES)) {
-      const german = `/de${path.replace(/^\/(de|ru)\//, `/`)}`
+      const german = `/de${path.replace(/^\/(de|ru|es|fr|pt-BR|ja|ar|zh-CN)\//, `/`)}`
       expect({ german, lines: await lines(german) }).toEqual({ german, lines: [] })
     }
   })

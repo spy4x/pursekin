@@ -494,6 +494,53 @@ export default {
   "PostFigure.noScript":
     "Gezeigt mit den Zahlen des Beitrags. Schalte JavaScript ein, um deine eigenen auszuprobieren.",
   "PostFigure.rssLink": "Auf der Website ausprobieren: {link}",
+  "PostFigure.BillSplit.title": "Gemeinsame Kosten nach Einkommen aufteilen",
+  "PostFigure.BillSplit.lead":
+    "Gib beide Nettogehälter ein und was ihr im Monat gemeinsam ausgebt.",
+  "PostFigure.BillSplit.yourPay": "Dein Nettogehalt im Monat",
+  "PostFigure.BillSplit.partnerPay": "Nettogehalt der anderen Person",
+  "PostFigure.BillSplit.costs": "Gemeinsame Kosten im Monat ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Deine Währung",
+  "PostFigure.BillSplit.partnerCurrency": "Währung der anderen Person",
+  "PostFigure.BillSplit.rate": "{currency} für einen {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Wechselkurs",
+  "PostFigure.BillSplit.oneCurrency": "Gleiche Währung",
+  "PostFigure.BillSplit.byIncome": "Nach Einkommen",
+  "PostFigure.BillSplit.halfEach": "Halbe-halbe",
+  "PostFigure.BillSplit.share": "Anteil",
+  "PostFigure.BillSplit.pays": "Zahlt",
+  "PostFigure.BillSplit.keeps": "Behält",
+  "PostFigure.BillSplit.you": "Du",
+  "PostFigure.BillSplit.partner": "Andere Person",
+  "PostFigure.BillSplit.youMore":
+    "Du verdienst mehr, also zahlst du nach Einkommen {difference} mehr als die Hälfte. Dir bleiben {youKeep}, der anderen Person {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "Die andere Person verdient mehr, also zahlst du nach Einkommen {difference} weniger als die Hälfte. Dir bleiben {youKeep}, der anderen Person {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "Hier kommt bei beiden Wegen dasselbe heraus.",
+  "PostFigure.BillSplit.partnerShort":
+    "Bei halbe-halbe müsste die andere Person mehr zahlen, als sie verdient. Nach Einkommen behält sie {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "Bei halbe-halbe müsstest du mehr zahlen, als du verdienst. Nach Einkommen behältst du {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "Die gemeinsamen Kosten sind höher als eure beiden Gehälter zusammen. Daran ändert keine Aufteilung etwas, fangt also bei den Kosten an.",
+  "PostFigure.BillSplit.parts": "Du zahlst {youPay}, die andere Person {partnerPays}. {sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "Du zahlst {youPay}, die andere Person {partnerPays} ({inTheirs} zu deinem Kurs). {sentence}",
+  "PostFigure.BillSplit.noYou": "Gib dein Nettogehalt im Monat ein.",
+  "PostFigure.BillSplit.noPartner": "Gib das Nettogehalt der anderen Person ein.",
+  "PostFigure.BillSplit.noCosts": "Gib eure gemeinsamen Kosten im Monat ein.",
+  "PostFigure.BillSplit.needsRate":
+    "Gib ein, wie viele {currency} ein {partnerCurrency} kostet, dann erscheint die Aufteilung.",
+  "PostFigure.BillSplit.invalid":
+    "Gib jeden Betrag als Zahl ab 0 ein, mit höchstens so vielen Nachkommastellen, wie die Währung hat, und einen Kurs über 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Diese Zahlen sind zu groß, um sie genau aufzuteilen. Versuch es mit kleineren.",
+  "PostFigure.BillSplit.noIncome":
+    "Ohne Gehalt auf beiden Seiten gibt es kein Einkommen, nach dem sich aufteilen lässt. Gib mindestens eines ein.",
+  "PostFigure.BillSplit.caption":
+    "Beide Teile ergeben zusammen immer die Summe. Ein übriger Cent geht an den Teil, der näher am nächsten Cent liegt, bei Gleichstand an dich. Nichts, was du eingibst, verlässt diese Seite.",
+  "PostFigure.BillSplit.fallback":
+    "Bei Nettogehältern von {you} und {partner} und gemeinsamen Kosten von {costs} ergibt die Aufteilung nach Einkommen {youPay} und {partnerPays}. Halbe-halbe sind es {youHalf} und {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Eine Notiz ohne Netz schreiben",
   "PostFigure.OfflineSyncDemo.lead":
     "Schreib offline eine Notiz und schalte das Netz dann wieder ein.",

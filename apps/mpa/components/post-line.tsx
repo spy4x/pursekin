@@ -8,12 +8,14 @@ interface PostLine {
   slug: string
   before: string
   link: string
+  /** What ends the sentence, for a language without spaces between words; a full stop otherwise. */
+  after?: string
 }
 
 /**
- * The page addresses that name a blog post, and how. A German or Russian page has its own line
- * under its `/de` or `/ru` address. The words are not in the `site` catalog, because each post exists
- * in one language only.
+ * The page addresses that name a blog post, and how. A page in another language has its own
+ * line under its own address, such as `/de/for/couples`. The words are not in the `site` catalog,
+ * because most posts exist in one language only, and a translated one has its own slug.
  */
 export const POST_LINES = {
   "/alternatives": {
@@ -52,9 +54,9 @@ export const POST_LINES = {
     link: `compare the best self-hosted budget apps`,
   },
   "/for/couples": {
-    slug: `envelope-vs-zero-based-budgeting`,
-    before: `Sharing one grocery budget? See`,
-    link: `how envelopes and zero-based budgeting handle the same month`,
+    slug: `how-to-split-bills-as-a-couple-based-on-income`,
+    before: `Two different salaries? Read`,
+    link: `how to split bills as a couple based on income`,
   },
   "/for/expats": {
     slug: `does-ynab-support-multiple-currencies`,
@@ -67,9 +69,41 @@ export const POST_LINES = {
     link: `Finanzguru-Alternativen mit Open Source`,
   },
   "/de/for/couples": {
-    slug: `finanzguru-alternative-open-source`,
-    before: `Ihr nutzt heute Finanzguru? Hier stehen die`,
-    link: `Finanzguru-Alternativen im Vergleich`,
+    slug: `kosten-aufteilen-paar-nach-gehalt`,
+    before: `Ihr verdient unterschiedlich viel? So könnt ihr`,
+    link: `die Kosten als Paar nach Gehalt aufteilen`,
+  },
+  "/es/for/couples": {
+    slug: `como-dividir-los-gastos-en-pareja-segun-ingresos`,
+    before: `¿Cobráis distinto? Aquí tenéis`,
+    link: `cómo dividir los gastos en pareja según los ingresos`,
+  },
+  "/fr/for/couples": {
+    slug: `comment-partager-les-depenses-en-couple-au-prorata`,
+    before: `Deux salaires différents ? Voici`,
+    link: `comment partager les dépenses au prorata des revenus`,
+  },
+  "/pt-BR/for/couples": {
+    slug: `como-dividir-as-contas-do-casal-proporcional-a-renda`,
+    before: `Salários diferentes? Veja`,
+    link: `como dividir as contas do casal de forma proporcional à renda`,
+  },
+  "/ja/for/couples": {
+    slug: `tomobataraki-seikatsuhi-buntan`,
+    before: `手取りに差がある二人には、`,
+    link: `共働きの生活費を収入の割合で分担する計算方法`,
+    after: `をどうぞ。`,
+  },
+  "/ar/for/couples": {
+    slug: `taqsim-almasarif-bayn-alzawjayn`,
+    before: `هل يختلف راتباكما؟ إليكما`,
+    link: `طريقة تقسيم المصاريف بين الزوجين حسب الدخل`,
+  },
+  "/zh-CN/for/couples": {
+    slug: `qinglv-tongju-feiyong-anshouru-fentan`,
+    before: `两个人收入不一样？看看`,
+    link: `同居费用怎么按收入比例分摊`,
+    after: `。`,
   },
   "/ru/features/budgets": {
     slug: `kak-vesti-semeynyy-byudzhet`,
@@ -77,9 +111,9 @@ export const POST_LINES = {
     link: `как вести семейный бюджет, с таблицей и примером на месяц`,
   },
   "/ru/for/couples": {
-    slug: `kak-vesti-semeynyy-byudzhet`,
-    before: `Доходы разные? Вот`,
-    link: `три способа складываться на общие расходы, с расчётом`,
+    slug: `kak-delit-rashody-po-dohodu`,
+    before: `Доходы разные? Посчитайте,`,
+    link: `как делить расходы в паре по доходу`,
   },
   "/ru/for/families": {
     slug: `kak-vesti-semeynyy-byudzhet`,
@@ -113,11 +147,12 @@ export function PostLine(
   if (!live?.has(address)) return null
   return (
     <p class="text-pretty" data-e2e="post-line">
-      {line.before}{" "}
+      {line.before}
+      {line.after ? `` : ` `}
       <a href={address} class="font-medium text-primary underline underline-offset-4">
         {line.link}
       </a>
-      {line.link.endsWith(`?`) ? `` : `.`}
+      {line.after ?? (line.link.endsWith(`?`) ? `` : `.`)}
     </p>
   )
 }

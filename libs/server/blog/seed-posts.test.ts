@@ -91,11 +91,20 @@ function postWith(body: string, intro?: string): SeedPost {
 /** Every post file of Pursekin's, sorted; a new post adds its own line. */
 const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps.md`,
+  `comment-partager-les-depenses-en-couple-au-prorata.md`,
+  `como-dividir-as-contas-do-casal-proporcional-a-renda.md`,
+  `como-dividir-los-gastos-en-pareja-segun-ingresos.md`,
   `does-ynab-support-multiple-currencies.md`,
   `envelope-vs-zero-based-budgeting.md`,
   `finanzguru-alternative-open-source.md`,
   `haushaltsbuch-selbst-hosten.md`,
+  `how-to-split-bills-as-a-couple-based-on-income.md`,
+  `kak-delit-rashody-po-dohodu.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
+  `kosten-aufteilen-paar-nach-gehalt.md`,
+  `qinglv-tongju-feiyong-anshouru-fentan.md`,
+  `taqsim-almasarif-bayn-alzawjayn.md`,
+  `tomobataraki-seikatsuhi-buntan.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
 

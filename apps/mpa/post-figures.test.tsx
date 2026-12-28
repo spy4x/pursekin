@@ -139,6 +139,7 @@ describe(`feedHtml`, () => {
 
 /** One tag of each figure in islands/post, as a post's body holds it. */
 const FIGURE_TAGS = [
+  `<BillSplit currency="EUR" you={210000} partner={150000} costs={180000} />`,
   `<CostCalculator members={4} />`,
   `<CurrencySwing />`,
   `<HostingCost server="cx23" developers={1} />`,
