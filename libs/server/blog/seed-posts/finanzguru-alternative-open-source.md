@@ -15,7 +15,7 @@ cover: covers/finanzguru-alternative-open-source.svg
 coverAlt: "Ein Silbertablett mit angehobener Servierglocke. Darauf liegt ein aufgeschlitzter Umschlag mit einem Kontoauszug, drei Zeilen sind blau eingekreist. Der Butler hat sein Monokel darauf liegen lassen."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2026-12-30T06:00:00Z
+publishAt: 2026-12-28T04:07:11Z
 newsletter: false
 devto: false
 ---
