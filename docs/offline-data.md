@@ -66,6 +66,8 @@ Every store and view takes its ports from that file. `tests/realtime-removal.tes
   and overview widgets again only when the group's change sequence moved. It also pulls the copy of
   each other group whose sequence moved, one at a time in the background, and asks the inbox for
   anything new.
+  If the server is unreachable, cached notes and tags stay visible. The next check retries the
+  same sequence for the open list or the background copy, even if nothing else changed.
 - **Local data:** `localReads` (the level 2 copies), `offlineNotes` and the sync line. With the
   module off, `localReads` reads from the server and keeps nothing, so no store has a second code
   path.
@@ -108,6 +110,13 @@ answers from the copy.
   current cursor, never past it. Another member's change still arrives with the next pull.
 - **Refusals.** A pull the server refuses (the person left, or the group is gone) deletes that
   group's copy. An unreachable server leaves the copy as it is.
+- **Lost groups.** After a complete groups list arrives over REST or the socket, the device
+  deletes the notes, tags and cursor of each missing group, including copies from earlier visits.
+  An empty list removes them all. A local list, failed read or page limit with more pages left
+  removes none. A storage failure leaves the list usable and the next complete read tries again.
+  Both queues keep unsent writes, including conflicts. Members, invitations, activity, overview
+  widgets and billing have separate saved reads. They stay until replaced, cleared on sign-out
+  or deleted when the server refuses that particular cached read.
 - **Tabs.** One pull at a time across the browser's tabs (`navigator.locks`).
 - **Tags the copy does not hold.** A note or an entry is read with only the tags the copy holds,
   so a deleted tag never shows. A tag another device just made may not have arrived yet, so an

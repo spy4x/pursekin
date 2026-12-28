@@ -1796,7 +1796,7 @@ export default {
   "GuestProfile.deleteSummary": "يحذف حساب الضيف هذا وكل ما فيه فورًا.",
   "GuestProfile.deleteTitle": "حذف حساب الضيف هذا؟",
   "GuestProfile.deleteText":
-    "ستُحذف ملاحظاته ومجموعاته فورًا، ولن يستطيع أحد استعادتها، فحساب الضيف لا يملك طريقة تسجيل دخول تُستعاد بها. إن أردت نسخة، فصدّر المجموعة أولًا.",
+    "ستُحذف مجموعاته بما فيها من حسابات ومعاملات فورًا، ولن يستطيع أحد استعادتها، فحساب الضيف لا يملك طريقة تسجيل دخول تُستعاد بها. إن أردت نسخة، فصدّر المجموعة أولًا.",
   "GuestProfile.typeWord": "اكتب «{word}» للتأكيد",
   "GuestProfile.deleteForGood": "حذف نهائيًا",
   "GuestProfile.inviteTitle": "الدعوة تحتاج إلى طريقة تسجيل دخول",
@@ -1846,6 +1846,7 @@ export default {
   "GuestScreens.tryFromSignInDemo": "ستحصل على حساب مستخدم جديد فيه بيانات تجريبية لتستكشفها.",
   "GuestScreens.demoWipe": "عرض تجريبي عام، يُمسح كل يوم عند {time}.",
   "GuestScreens.createRealAccount": "أنشئ حساب المستخدم الحقيقي",
+  "GuestScreens.demoTask": "جرّب: <task>اعثر على الإيجار الشهري</task>",
   "GuestScreens.banner":
     "حساب المستخدم هذا موجود في هذا المتصفح فقط، وإذا مُسحت بيانات المتصفح فسيضيع. أضف طريقة تسجيل دخول لتحتفظ به.",
   "GuestScreens.hide": "إخفاء هذه الرسالة",
@@ -1928,9 +1929,9 @@ export default {
     "other": "{count} مجموعة",
   },
   "GuestScreens.confirmEmail":
-    "سيُحذف ما فيه من {notes} و{groups}، وستسجّل الدخول إلى <email>{email}</email>. لا يمكن التراجع عن ذلك.",
+    "سيُحذف ما فيه من {groups}، بكل الحسابات والمعاملات المسجّلة، وستسجّل الدخول إلى <email>{email}</email>. لا يمكن التراجع عن ذلك.",
   "GuestScreens.confirmAccount":
-    "سيُحذف ما فيه من {notes} و{groups}، وستسجّل الدخول إلى حساب المستخدم ذلك. لا يمكن التراجع عن ذلك.",
+    "سيُحذف ما فيه من {groups}، بكل الحسابات والمعاملات المسجّلة، وستسجّل الدخول إلى حساب المستخدم ذلك. لا يمكن التراجع عن ذلك.",
   "GuestScreens.signOutTitle": "تسجيل الخروج من حساب ضيف؟",
   "GuestScreens.signOutAnyway": "تسجيل الخروج على أي حال",
   "GuestScreens.signOutText":

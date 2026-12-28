@@ -11,6 +11,7 @@ import { configureAnalytics } from "./analytics.ts"
 import { billingOn, loadRuntimeConfig } from "./runtime-config.ts"
 import { install } from "./install.ts"
 import { configureModules } from "./modules.ts"
+import { readRentInDemo } from "./guest-task.ts"
 import { themeStore } from "./state/theme.ts"
 import { startBotCheck } from "./state/bot-check.ts"
 import {
@@ -43,6 +44,7 @@ const config = await loadRuntimeConfig()
 // Which optional modules run: the socket and the device copy, both on unless the file says no.
 configureModules(config)
 demoMode.value = config.demo === true
+if (demoMode.value) readRentInDemo()
 demoSignUpUrl.value = config.demoSignUpUrl ?? null
 devBuild.value = import.meta.env.DEV === true
 signUpMode.value = config.signUp ?? `open`

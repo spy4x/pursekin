@@ -64,6 +64,8 @@ const subscribed: GroupBilling = {
   notice: null,
   owned: false,
   seatPrice: null,
+  founding: false,
+  foundingOffer: null,
   period: null,
   gift: null,
   referralCode: null,

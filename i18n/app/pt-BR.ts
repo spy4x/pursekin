@@ -1566,7 +1566,7 @@ export default {
   "GuestProfile.deleteSummary": "Exclui esta conta de visitante e tudo o que há nela, na hora.",
   "GuestProfile.deleteTitle": "Excluir esta conta de visitante?",
   "GuestProfile.deleteText":
-    "As notas e os grupos dela são excluídos na hora, e ninguém consegue recuperá-los: uma conta de visitante não tem forma de entrar para isso. Se quiser uma cópia, exporte um grupo antes.",
+    "Os grupos dela, com as contas e os lançamentos, são excluídos na hora, e ninguém consegue recuperá-los: uma conta de visitante não tem forma de entrar para isso. Se quiser uma cópia, exporte um grupo antes.",
   "GuestProfile.typeWord": "Digite “{word}” para confirmar",
   "GuestProfile.deleteForGood": "Excluir de vez",
   "GuestProfile.inviteTitle": "Para convidar, adicione uma forma de entrar",
@@ -1620,6 +1620,7 @@ export default {
     "Você recebe uma conta de usuário nova com dados de exemplo para explorar.",
   "GuestScreens.demoWipe": "Demo pública, apagada todo dia às {time}.",
   "GuestScreens.createRealAccount": "Crie sua conta de usuário de verdade",
+  "GuestScreens.demoTask": "Experimente: <task>encontre o aluguel mensal</task>",
   "GuestScreens.banner":
     "Esta conta de usuário só existe neste navegador. Se os dados do navegador forem apagados, ela some. Adicione uma forma de entrar para não perdê-la.",
   "GuestScreens.hide": "Ocultar esta mensagem",
@@ -1692,9 +1693,9 @@ export default {
     "other": "{count} grupos",
   },
   "GuestScreens.confirmEmail":
-    "Isso exclui {notes} e {groups} desta conta de visitante e faz você entrar como <email>{email}</email>. Não dá para desfazer.",
+    "Isso exclui {groups} desta conta de visitante, com todas as contas e lançamentos, e faz você entrar como <email>{email}</email>. Não dá para desfazer.",
   "GuestScreens.confirmAccount":
-    "Isso exclui {notes} e {groups} desta conta de visitante e faz você entrar naquela conta de usuário. Não dá para desfazer.",
+    "Isso exclui {groups} desta conta de visitante, com todas as contas e lançamentos, e faz você entrar naquela conta de usuário. Não dá para desfazer.",
   "GuestScreens.signOutTitle": "Sair de uma conta de visitante?",
   "GuestScreens.signOutAnyway": "Sair mesmo assim",
   "GuestScreens.signOutText":
