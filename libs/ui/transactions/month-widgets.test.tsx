@@ -71,8 +71,8 @@ function result(extra: Partial<MonthWidgetResult> = {}): MonthWidgetResult {
 }
 
 /** The card for `data`, drawn and read as a person reads it. */
-function card(data: MonthWidgetResult) {
-  const drawing = MONTH_WIDGET_VIEWS[MONEY_WIDGET_IDS.month].draw(data, CONTEXT)
+function card(data: MonthWidgetResult, context = CONTEXT) {
+  const drawing = MONTH_WIDGET_VIEWS[MONEY_WIDGET_IDS.month].draw(data, context)
   const html = renderToString(
     <I18nContext.Provider value={ENGLISH}>{drawing.content}</I18nContext.Provider>,
   )
@@ -202,6 +202,20 @@ describe(`the overview's "Spending this month" widget`, () => {
       "By 8 Dec you spent about €240.00, about €80.00 less than by 8 Nov.",
     )
     expect(c.line("rates")).toBe("Converted at each day's exchange rate, the latest from 7 Dec")
+  })
+
+  it("leaves its rate note to the range row only when both name the same date", () => {
+    const data = result({ converted: true, spendingRateDate: "2026-12-07" })
+    const { rateDate } = MONTH_WIDGET_VIEWS[MONEY_WIDGET_IDS.month]
+
+    expect(rateDate!(data)).toBe("2026-12-07")
+    expect(rateDate!(result())).toBe(null)
+    expect(rateDate!({ ...data, tooLarge: true })).toBe(null)
+    const zeros = data.current.map(() => 0)
+    expect(rateDate!({ ...data, current: zeros, previous: null })).toBe(null)
+    expect(card(data, { ...CONTEXT, sharedRateDate: "2026-12-07" }).line("rates")).toBeNull()
+    expect(card(data, { ...CONTEXT, sharedRateDate: "2026-12-05" }).line("rates"))
+      .toContain("7 Dec")
   })
 
   it("names a currency it could not count instead of counting it as zero", () => {

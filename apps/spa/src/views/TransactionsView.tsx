@@ -7,6 +7,7 @@ import { useFormat } from "@spy4x/preact-ui/format"
 import { todayInTz } from "@spy4x/time/tz"
 import { canWrite, groupTimeZone } from "@domain/groups"
 import { hasFinePointer, singleKeys } from "@platform/shortcuts.ts"
+import { CategoryKind } from "@domain/categories"
 import { TransactionKind } from "@domain/transactions"
 import { TransactionsScreen } from "@ui/transactions/transactions-screen.tsx"
 import {
@@ -60,13 +61,19 @@ const KINDS: readonly (string | null)[] = [
   String(TRANSFERS_KIND),
 ]
 
+/** The values of an overview card's link: entries in expense or in income categories. */
+const COUNTS: readonly (string | null)[] = [
+  String(CategoryKind.EXPENSE),
+  String(CategoryKind.INCOME),
+]
+
 /**
  * Wires the transactions page to the stores for `/transactions`: the selected household's entries
  * from the device's copy, the accounts and categories that name them, and the members who added
  * them, with the household's transfers among the entries by date. The search and filters live in
- * the address (`?q=`, `?account=`, `?category=`, `?kind=1|2|3`, `?tag=`, `?from=` and `?to=`), and
- * `?deleted=1` shows the deleted entries and transfers. `?group=` opens a household other than the
- * selected one (`useLinkedGroup`).
+ * the address (`?q=`, `?account=`, `?category=`, `?kind=1|2|3`, `?tag=`, `?from=`, `?to=` and an
+ * overview card's `?counts=1|2`), and `?deleted=1` shows the deleted entries and transfers.
+ * `?group=` opens a household other than the selected one (`useLinkedGroup`).
  */
 export function TransactionsView() {
   const [, navigate] = useLocation()
@@ -90,6 +97,7 @@ export function TransactionsView() {
   const account = useSignal<string | number | null>("")
   const category = useSignal<string | number | null>("")
   const kind = useSignal<string | number | null>("")
+  const counts = useSignal<string | number | null>("")
   const tag = useSignal<string | number | null>("")
   const from = useSignal<string | number | null>("")
   const to = useSignal<string | number | null>("")
@@ -103,6 +111,12 @@ export function TransactionsView() {
       initialValue: "",
       parser: (value) => KINDS.includes(value) ? value : "",
     },
+    counts: {
+      signal: counts,
+      urlParam: "counts",
+      initialValue: "",
+      parser: (value) => COUNTS.includes(value) ? value : "",
+    },
     tag: { signal: tag, urlParam: "tag", initialValue: "" },
     from: { signal: from, urlParam: "from", initialValue: "", parser: isDate },
     to: { signal: to, urlParam: "to", initialValue: "", parser: isDate },
@@ -114,6 +128,7 @@ export function TransactionsView() {
     accountId: text(account.value) || null,
     categoryId: text(category.value) || null,
     kind: KINDS.includes(text(kind.value)) ? Number(kind.value) as ListKind : null,
+    counts: COUNTS.includes(text(counts.value)) ? Number(counts.value) as CategoryKind : null,
     // A tag that is gone filters nothing once the household's tags are read.
     tagId: text(tag.value) && (!tagsRead || tags.some((one) => one.id === text(tag.value)))
       ? text(tag.value)
@@ -196,6 +211,9 @@ export function TransactionsView() {
         if (next.accountId !== undefined) account.value = next.accountId ?? ""
         if (next.categoryId !== undefined) category.value = next.categoryId ?? ""
         if (next.kind !== undefined) kind.value = next.kind === null ? "" : String(next.kind)
+        if (next.counts !== undefined) {
+          counts.value = next.counts === null ? "" : String(next.counts)
+        }
         if (next.tagId !== undefined) tag.value = next.tagId ?? ""
         if (next.from !== undefined) from.value = next.from
         if (next.to !== undefined) to.value = next.to
@@ -205,6 +223,7 @@ export function TransactionsView() {
         account.value = ""
         category.value = ""
         kind.value = ""
+        counts.value = ""
         tag.value = ""
         from.value = ""
         to.value = ""

@@ -25,6 +25,7 @@ import app from "@i18n/app/en.ts"
 import { type OverviewPeriods, overviewPeriods } from "@domain/groups"
 import type { WidgetDrawContext, WidgetView } from "../notes/note-widgets.tsx"
 import { type Navigate, NOTE_PATHS, SCREEN_PATHS } from "../shell/progressive.tsx"
+import { rateDay } from "../transactions/money-widgets.tsx"
 import { useAppText } from "../shell/i18n.ts"
 
 /**
@@ -201,6 +202,18 @@ export function periodLine(
   })
 }
 
+/**
+ * The rate date the range row names for the cards, given the one each card would print (`null`:
+ * none): the date most of them share, the newest on a tie, or `null` when no two agree.
+ */
+export function sharedRateDate(dates: readonly (string | null)[]): string | null {
+  const counts = new Map<string, number>()
+  for (const date of dates) if (date !== null) counts.set(date, (counts.get(date) ?? 0) + 1)
+  const [top] = [...counts].filter(([, cards]) => cards > 1)
+    .sort(([a, first], [b, second]) => second - first || b.localeCompare(a))
+  return top?.[0] ?? null
+}
+
 /** The calendar day `now` falls on in `timeZone`, `YYYY-MM-DD`. */
 function today(now: Date, timeZone: string): string {
   return rangeForPreset("today", { now, timeZone }).to
@@ -251,6 +264,11 @@ export function OverviewScreen(props: OverviewScreenProps): JSX.Element {
     page.current.querySelector<HTMLElement>("[data-e2e=overview-menu]")?.focus()
   }, [props.customising])
   const t = useAppText()
+  const rateDate = sharedRateDate(
+    props.widgets.map(({ id, load }) =>
+      load.status === "ready" ? props.views[id].rateDate?.(load.data) ?? null : null
+    ),
+  )
   const hide = (id: string) => {
     hidden.current = props.widgets.findIndex((widget) => widget.id === id)
     props.onHide(id)
@@ -336,6 +354,7 @@ export function OverviewScreen(props: OverviewScreenProps): JSX.Element {
                 onRangeChange={props.onRangeChange}
                 dataE2E={props.rangeDataE2E}
                 keyshortcuts={props.singleKeys ? [`d`] : undefined}
+                rateDate={rateDate}
               />
               {props.emptyGroup && (
                 <Card data-e2e="overview-empty-group">
@@ -396,6 +415,7 @@ export function OverviewScreen(props: OverviewScreenProps): JSX.Element {
                     onHide={hide}
                     groupId={group.id}
                     navigate={navigate}
+                    sharedRateDate={rateDate}
                   />
                 )}
             </>
@@ -456,6 +476,8 @@ export interface OverviewRangeRowProps {
   dataE2E?: string
   /** Keys the page binds to open the picker, shown and announced on its button. */
   keyshortcuts?: readonly string[]
+  /** The rate date most cards share ({@link sharedRateDate}), said here once; none, no line. */
+  rateDate?: string | null
 }
 
 /**
@@ -492,16 +514,28 @@ export function OverviewRangeRow(props: OverviewRangeRowProps): JSX.Element {
         dataE2E={props.dataE2E ?? "overview-range"}
         keyshortcuts={props.keyshortcuts}
       />
-      <p class="text-sm text-muted" data-e2e="overview-period">
-        {periods ? periodLine(t, periods, format) : t.t(`OverviewScreen.rangeTooLong`)}
-        {props.viewerTimeZone && props.viewerTimeZone !== props.timeZone && (
-          <span data-e2e="overview-zone-note">
-            {/* A no-break space keeps the dot on the line before it, never starting a line. */}
-            {`\xa0· `}
-            {t.t(`OverviewScreen.zoneNote`, { city: isolate(zoneCity(props.timeZone)) })}
-          </span>
+      <div class="flex flex-col gap-1">
+        <p class="text-sm text-muted" data-e2e="overview-period">
+          {periods ? periodLine(t, periods, format) : t.t(`OverviewScreen.rangeTooLong`)}
+          {props.viewerTimeZone && props.viewerTimeZone !== props.timeZone && (
+            <span data-e2e="overview-zone-note">
+              {/* A no-break space keeps the dot on the line before it, never starting a line. */}
+              {`\xa0· `}
+              {t.t(`OverviewScreen.zoneNote`, { city: isolate(zoneCity(props.timeZone)) })}
+            </span>
+          )}
+        </p>
+        {periods && props.rateDate && (
+          <p class="text-sm text-muted" data-e2e="overview-rates">
+            {t.t(`OverviewScreen.rates`, {
+              date: rateDay(
+                { format, days: inLanguage(format, t.language), periods },
+                props.rateDate,
+              ),
+            })}
+          </p>
         )}
-      </p>
+      </div>
     </div>
   )
 }
@@ -522,6 +556,8 @@ export interface OverviewGridProps {
   groupId?: string
   /** Follows a widget's link without a page load. */
   navigate?: Navigate
+  /** The rate date the range row names; a card with that date says no note of its own. */
+  sharedRateDate?: string | null
 }
 
 /** The widgets' cards in their order: numbers share a row, a chart takes one. Nothing for a bad range. */
@@ -548,7 +584,11 @@ export function OverviewGrid(props: OverviewGridProps): JSX.Element | null {
             t={t}
             onRetry={() => props.onRetry(widget.id)}
             onHide={onHide && (() => onHide(widget.id))}
-            link={{ groupId: props.groupId, navigate: props.navigate }}
+            link={{
+              groupId: props.groupId,
+              navigate: props.navigate,
+              sharedRateDate: props.sharedRateDate,
+            }}
           />
         ),
       }))}
@@ -567,7 +607,7 @@ function OverviewWidgetCard(
     t: Translator<string>
     onRetry: () => void
     onHide?: () => void
-    link: Pick<WidgetDrawContext, "groupId" | "navigate">
+    link: Pick<WidgetDrawContext, "groupId" | "navigate" | "sharedRateDate">
   },
 ): JSX.Element {
   const { load } = widget

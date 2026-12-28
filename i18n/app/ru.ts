@@ -1595,6 +1595,8 @@ export default {
   "OverviewScreen.rangeTooLong": "Выберите период не длиннее года.",
   "OverviewScreen.asOf": "Данные на {time}",
   "OverviewScreen.zoneNote": "часовой пояс: {city}",
+  "OverviewScreen.rates":
+    "Другие валюты пересчитаны по курсу каждого дня, последний курс — на {date}",
   "OverviewScreen.hide": "Скрыть виджет",
   "OverviewView.opening": "Открываем обзор…",
   "OverviewView.saveFailed":
@@ -4283,6 +4285,7 @@ export default {
   "Transactions.allTags": "Все метки",
   "Transactions.kind": "Тип",
   "Transactions.anyKind": "Все типы",
+  "Transactions.countedAs": "Учтено как",
   "Transactions.expenses": "Расходы",
   "Transactions.income": "Доходы",
   "Transactions.from": "Дата с",

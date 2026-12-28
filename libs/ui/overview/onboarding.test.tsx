@@ -29,6 +29,7 @@ const NAMES = [
   "requestAnimationFrame",
   "cancelAnimationFrame",
   "HTMLElement",
+  "MutationObserver",
   "Element",
   "innerWidth",
   "innerHeight",
@@ -41,7 +42,9 @@ beforeAll(() => {
   // Preact draws into `document`. A link is routed only when it points at the page's own origin
   // (`location`). The library's tour reads its target's style, lays itself out in an animation
   // frame and asks `instanceof HTMLElement` when it puts focus back; it places itself in the window
-  // (`innerWidth`, `innerHeight`).
+  // (`innerWidth`, `innerHeight`), and watches the page for a target that comes later
+  // (`MutationObserver`). It asks what lies in front of a target, which happy-dom cannot answer.
+  Object.assign(window.document, { elementsFromPoint: () => [] })
   Object.assign(
     globalThis,
     Object.fromEntries(NAMES.map((name) => {

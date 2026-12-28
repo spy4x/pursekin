@@ -192,7 +192,7 @@ test.describe("group overview", () => {
       await expect(page.locator(`[data-e2e=overview-empty-group]`)).toHaveCount(0)
 
       await income.getByRole("link", { name: "See income transactions" }).click()
-      await expect(page).toHaveURL(/\/transactions\?kind=2&from=[\d-]+&to=[\d-]+$/)
+      await expect(page).toHaveURL(/\/transactions\?counts=2&from=[\d-]+&to=[\d-]+$/)
       await expect(page.getByText("Salary of Home")).toBeVisible()
     } finally {
       const response = await request.post(`${appBase}/api/test/cleanup-user`, {

@@ -1455,6 +1455,23 @@ describe("how a month's budgets stand", () => {
     expect(standing.over.map((item) => item.categoryId)).toEqual([groceries])
   })
 
+  it("counts a parent past its children's sum as over when none of its children is over", () => {
+    // Groceries has 300, 200 was spent on it and 200 on Food itself: Food holds 400 of 300.
+    const standing = budgetStanding(month([
+      limitRow(food, 400, 300, { source: BudgetLimitSource.CHILDREN }),
+      limitRow(groceries, 200, 300, { parentId: food }),
+    ]))
+    expect(standing).toMatchObject({ total: 2, onTrack: 1 })
+    expect(standing.over).toEqual([{ categoryId: food, amount: 100, currency: "USD" }])
+  })
+
+  it("names the currency a parent's summed limit left out once that parent is counted", () => {
+    const standing = budgetStanding(month([
+      limitRow(food, 400, 300, { source: BudgetLimitSource.CHILDREN, leftOut: ["THB"] }),
+    ]))
+    expect(standing.leftOut).toEqual(["THB"])
+  })
+
   it("names the currencies a counted budget left out, and says when a figure was too large", () => {
     expect(budgetStanding(month([limitRow(food, 100, 500, { leftOut: ["THB", "EUR"] })])).leftOut)
       .toEqual(["EUR", "THB"])
