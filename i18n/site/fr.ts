@@ -130,6 +130,8 @@ export default {
     "{definition} Chaque compte garde sa devise, et toutes les personnes que vous invitez voient les mêmes chiffres en direct.",
   "HomeHero.price":
     "{monthly} par mois ou {yearly} par an pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
+  "HomeHero.priceOnce":
+    "{monthly} par mois, {yearly} par an ou {once} en une fois pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
   "HomeHero.selfHost": "Ou hébergez-le gratuitement",
   "HomeHero.alt":
     "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
@@ -244,10 +246,15 @@ export default {
   "Pricing.descriptionOnce":
     "Le cloud Pursekin : {monthly} par mois, {yearly} par an ou un seul paiement à vie, jusqu’à {members} personnes. Remboursement sous {days} jours. Auto-hébergement gratuit.",
   "PricingHero.title": "{monthly} par mois pour tout votre foyer",
+  "PricingHero.titleOnce": "Tarifs pour votre foyer",
   "PricingHero.lead":
     "Ou {yearly} par an, jusqu’à {members} personnes, et inviter votre conjoint ne coûte jamais plus cher. L’auto-hébergement est gratuit sous AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Ou {yearly} par an, ou {once} une seule fois, jusqu’à {members} personnes. L’auto-hébergement est gratuit sous AGPL‑3.0.",
+    "{monthly} par mois, {yearly} par an ou {once} en une fois pour {members} personnes maximum. Après inscription, choisissez comment payer dans Facturation.",
+  "PricingHousehold.subscription": "Abonnement",
+  "PricingHousehold.included": "Inclus dans le cloud",
+  "PricingHousehold.lifetime": "À vie",
+  "PricingHousehold.renewal": "Renouvellement mensuel ou annuel. Résiliez à tout moment.",
   "PricingHousehold.description": "Le cloud, on s’occupe de tout",
   "PricingHousehold.price": "{monthly} par mois",
   "PricingHousehold.yearly": {
@@ -255,8 +262,9 @@ export default {
     "many": "ou {yearly} par an, soit {count} de mois offerts",
     "other": "ou {yearly} par an, soit {count} mois offerts",
   },
-  "PricingHousehold.once": "ou {once} une seule fois",
-  "PricingHousehold.onceNote": "Sans renouvellement, tant que le cloud Pursekin existe.",
+  "PricingHousehold.once": "{once} en une fois",
+  "PricingHousehold.onceNote":
+    "Sans renouvellement. L’accès dure tant que le cloud Pursekin fonctionne.",
   "PricingHousehold.onceEnds": "{once} jusqu’au {date} inclus (UTC), puis {later}.",
   "PricingHousehold.members": "Jusqu’à {members} personnes, chacune avec son compte utilisateur",
   "PricingHousehold.partner": "Inviter votre conjoint ne coûte jamais plus cher",

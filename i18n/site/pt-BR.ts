@@ -128,6 +128,8 @@ export default {
     "{definition} Cada conta mantém a própria moeda, e todo mundo que você convida vê os mesmos números na hora.",
   "HomeHero.price":
     "{monthly} por mês ou {yearly} por ano para uma família de até {members} pessoas, com impostos incluídos. Garantia de reembolso de {days} dias.",
+  "HomeHero.priceOnce":
+    "{monthly} por mês, {yearly} por ano ou {once} uma única vez para uma família de até {members} pessoas, com impostos incluídos. Garantia de reembolso de {days} dias.",
   "HomeHero.selfHost": "Ou hospede você mesmo, de graça",
   "HomeHero.alt":
     "Tela de contas do Pursekin: um total só em euros acima de contas de exemplo em bahts tailandeses, libras esterlinas, euros e dólares americanos.",
@@ -242,10 +244,15 @@ export default {
   "Pricing.descriptionOnce":
     "Nuvem do Pursekin: {monthly} por mês, {yearly} por ano ou pagamento único vitalício, até {members} pessoas. Reembolso em até {days} dias. Hospedar você mesmo é grátis.",
   "PricingHero.title": "{monthly} por mês para a família toda",
+  "PricingHero.titleOnce": "Preços para sua família",
   "PricingHero.lead":
     "Ou {yearly} por ano, para até {members} pessoas, e convidar seu parceiro ou parceira nunca custa mais. Hospedar no seu próprio servidor é grátis com AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Ou {yearly} por ano, ou {once} uma única vez, para até {members} pessoas. Hospedar no seu próprio servidor é grátis com AGPL‑3.0.",
+    "{monthly} por mês, {yearly} por ano ou {once} uma única vez para até {members} pessoas. Após o cadastro, escolha como pagar em Cobrança.",
+  "PricingHousehold.subscription": "Assinatura",
+  "PricingHousehold.included": "Incluído na nuvem",
+  "PricingHousehold.lifetime": "Acesso vitalício",
+  "PricingHousehold.renewal": "Renovação mensal ou anual. Cancele quando quiser.",
   "PricingHousehold.description": "A nuvem, e a gente cuida de tudo",
   "PricingHousehold.price": "{monthly} por mês",
   "PricingHousehold.yearly": {
@@ -253,8 +260,9 @@ export default {
     "many": "ou {yearly} por ano, {count} de meses grátis",
     "other": "ou {yearly} por ano, {count} meses grátis",
   },
-  "PricingHousehold.once": "ou {once} uma única vez",
-  "PricingHousehold.onceNote": "Sem renovação, enquanto a nuvem do Pursekin existir.",
+  "PricingHousehold.once": "{once} uma vez",
+  "PricingHousehold.onceNote":
+    "Sem renovação. O acesso dura enquanto a nuvem do Pursekin funcionar.",
   "PricingHousehold.onceEnds": "{once} até {date}, inclusive (UTC); depois, {later}.",
   "PricingHousehold.members": "Até {members} pessoas, cada uma com sua conta de usuário",
   "PricingHousehold.partner": "Convidar quem divide a casa com você nunca custa mais",

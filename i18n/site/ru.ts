@@ -124,6 +124,8 @@ export default {
     "{definition} У каждого счёта своя валюта, и все, кого вы пригласили, сразу видят одни и те же цифры.",
   "HomeHero.price":
     "{monthly} в месяц или {yearly} в год за семью до {members} человек, налоги включены. Деньги можно вернуть в течение {days} дней.",
+  "HomeHero.priceOnce":
+    "{monthly} в месяц, {yearly} в год или {once} один раз за семью до {members} человек, налоги включены. Деньги можно вернуть в течение {days} дней.",
   "HomeHero.selfHost": "Или бесплатно на своём сервере",
   "HomeHero.alt":
     "Экран счетов Pursekin: один итог в евро, под ним счета из демо-данных в тайских батах, британских фунтах, евро и долларах США.",
@@ -238,10 +240,15 @@ export default {
   "Pricing.descriptionOnce":
     "Облако Pursekin: {monthly} в месяц, {yearly} в год или один платёж за тариф навсегда, до {members} человек. Возврат в течение {days} дней. Свой сервер — бесплатно.",
   "PricingHero.title": "{monthly} в месяц за всю семью",
+  "PricingHero.titleOnce": "Цены для всей семьи",
   "PricingHero.lead":
     "Или {yearly} в год. До {members} человек в семье, и приглашение партнёра цену не меняет. На своём сервере Pursekin бесплатен по AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Или {yearly} в год, или {once} один раз. До {members} человек в семье. На своём сервере Pursekin бесплатен по AGPL‑3.0.",
+    "{monthly} в месяц, {yearly} в год или {once} один раз за семью до {members} человек. После регистрации выберите способ оплаты в разделе «Оплата».",
+  "PricingHousehold.subscription": "Подписка",
+  "PricingHousehold.included": "Что входит в облако",
+  "PricingHousehold.lifetime": "Разовая покупка",
+  "PricingHousehold.renewal": "Продлевается каждый месяц или год. Отменить можно в любой момент.",
   "PricingHousehold.description": "Облако, за которым следим мы",
   "PricingHousehold.price": "{monthly} в месяц",
   "PricingHousehold.yearly": {
@@ -250,8 +257,8 @@ export default {
     "many": "или {yearly} в год — {count} месяцев в подарок",
     "other": "или {yearly} в год — {count} месяца в подарок",
   },
-  "PricingHousehold.once": "или {once} один раз",
-  "PricingHousehold.onceNote": "Без продлений — пока работает облако Pursekin.",
+  "PricingHousehold.once": "{once} один раз",
+  "PricingHousehold.onceNote": "Без продлений. Доступ сохраняется, пока работает облако Pursekin.",
   "PricingHousehold.onceEnds": "{once} — по {date} включительно (UTC), затем {later}.",
   "PricingHousehold.members": "До {members} человек, у каждого свой аккаунт",
   "PricingHousehold.partner": "Пригласить партнёра — без доплаты",
