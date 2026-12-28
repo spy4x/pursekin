@@ -11,8 +11,11 @@ import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
 import type { CategoryKind } from "@domain/categories"
 import type { RecurringRuleRequestFields } from "@domain/recurring"
 import type { TransactionKind } from "@domain/transactions"
-import type { ErrorAnswer } from "@ui/message.ts"
-import type { TransactionAccount, TransactionCategory } from "@ui/transaction-parts.tsx"
+import type { ErrorAnswer, Message } from "@ui/shell/message.ts"
+import type {
+  TransactionAccount,
+  TransactionCategory,
+} from "@ui/transactions/transaction-parts.tsx"
 
 /** Where the extension sends its calls, as the person entered them when connecting. */
 export interface Connection {
@@ -53,6 +56,18 @@ export class ApiFailure extends Error {
     super(`The server refused the call: ${reason}`)
     this.name = `ApiFailure`
   }
+}
+
+/** The Clipper's own words for a refusal about the household, `null` for any other `reason`. */
+export function householdRefusal(reason: string | undefined): Message | null {
+  if (reason === `GROUP_NOT_FOUND`) return `Clipper.groupNotFound`
+  return reason === `PLAN_LIMIT_REACHED` ? `Clipper.planLimit` : null
+}
+
+/** What a screen says about `failure`. */
+export function failureMessage(failure: ApiFailure): Message {
+  return householdRefusal(failure.reason) ??
+    (failure.answer ? { error: failure.answer } : `Clipper.unreachable`)
 }
 
 /** How long a call may take before it counts as unreachable; a page read waits for the AI. */

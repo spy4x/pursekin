@@ -1,7 +1,7 @@
 import { useEffect } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { pageHeading } from "@spy4x/preact-system/route-announcer"
-import { ONBOARDING_FAILURE, OnboardingCard } from "@ui/onboarding-card.tsx"
+import { ONBOARDING_FAILURE, OnboardingCard } from "@ui/overview/onboarding-card.tsx"
 import { onboardingStore } from "../state/onboarding.ts"
 import { selectionStore } from "../state/selection.ts"
 import { isGuestSession } from "../state/guest.ts"
@@ -9,6 +9,7 @@ import { demoMode } from "../state/demo.ts"
 import { groupsStore } from "../state/groups.ts"
 import { canRename } from "@domain/groups"
 import { notesOn } from "../modules.ts"
+import { type PlanRefusalSources, usePlanRefusals } from "./plan-refusals.ts"
 
 /**
  * The first-steps card under the page header of the page a new account lands on: the notes list,
@@ -17,19 +18,31 @@ import { notesOn } from "../modules.ts"
  * come back, and follows hints only while it is on the page. After Dismiss the card leaves
  * and focus moves to the page's `<h1>`, the element a route change moves focus to.
  *
- * In the public demo (docs/demo.md) the invitation step starts done: every account owns a sample
- * group whose members are already in it, so "Invite someone" would read as a task left undone.
+ * In the public demo (docs/demo.md) a guest has no card: the sample household already shows what
+ * the steps ask for, and the account is deleted that night. A signed-up account's invitation step
+ * starts done there, since its sample group already has members.
+ *
+ * A step the selected group's plan refuses outright is left out (`usePlanRefusals`): the note step
+ * at a note cap of 0, where the group gets no welcome note, and the invitation at a member cap of 1.
  */
-export function OnboardingView({ store = onboardingStore }: { store?: typeof onboardingStore }) {
+export function OnboardingView(
+  { store = onboardingStore, planSources }: {
+    store?: typeof onboardingStore
+    /** Where the selected group's plan is read, whose refusals leave steps out; tests replace it. */
+    planSources?: PlanRefusalSources
+  },
+) {
   const [, navigate] = useLocation()
+  const refused = usePlanRefusals(selectionStore.groupId.value, planSources)
   useEffect(() => {
     // Without an answer there is no card; the next visit to the page asks again.
     void store.open().catch(() => {})
-    // A tour left by following one of its links is closed, and still offered on the next visit.
+    // A tour left open when the page closes is closed, and still offered on the next visit. Go to
+    // is not that: it ends the tour.
     return store.close
   }, [])
   const status = store.status.value
-  if (!status || !store.visible.value) return null
+  if (!status || !store.visible.value || (demoMode.value && isGuestSession())) return null
   const error = store.error.value
   const groupId = selectionStore.groupId.value
   const role = groupsStore.groups.value.find((group) => group.id === groupId)?.role
@@ -41,6 +54,7 @@ export function OnboardingView({ store = onboardingStore }: { store?: typeof onb
       guest={isGuestSession()}
       canChooseCurrency={role !== undefined && canRename(role)}
       notes={notesOn()}
+      refused={refused}
       onDismiss={() => {
         // The card hides at once, before the server answers, so focus moves now.
         void store.dismiss()

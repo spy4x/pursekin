@@ -1,31 +1,34 @@
 import type { JSX } from "preact"
+import type { PublicBlogPostSummary } from "@domain/blog"
 import type { PublicContactLink } from "@domain/contact-links"
-import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
-import {
-  IconArrowRight,
-  IconCheck,
-  IconCloudArrowUp,
-  IconGitHub,
-  IconServer,
-} from "@spy4x/preact-icons"
+import { IconArrowDownTray, IconArrowRight, IconPlus, IconTelegram } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
-import { Card } from "@spy4x/preact-ui/card"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
-import { useFormat } from "@spy4x/preact-ui/format"
-import { honeypotField } from "@spy4x/preact-ui/honeypot"
-import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
-import { Input } from "@spy4x/preact-ui/input"
-import { StatusMark } from "@spy4x/preact-ui/status-mark"
+import { FeatureCard } from "@spy4x/preact-ui/feature-card"
+import { PageHero } from "@spy4x/preact-ui/page-hero"
+import { PostList } from "@spy4x/preact-ui/post-list"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
-import { FORM_ACTIONS } from "@ui/progressive.tsx"
-import { Band } from "../components/band.tsx"
-import { ProofStrip } from "../components/proof-strip.tsx"
-import { TEST_FILE_COUNT } from "../repo-facts.ts"
+import type { Translator } from "@spy4x/platform/universal/i18n"
+import { BLOG_PATH, postAddress } from "../blog.ts"
+import { listCoverImage } from "../blog-covers.ts"
+import { ArrowLink } from "../components/arrow-link.tsx"
+import { Band, type BandTone } from "../components/band.tsx"
+import { CtaBand } from "../components/cta-band.tsx"
+import { DemoButton } from "../components/demo-button.tsx"
+import { FeatureLoop } from "../components/feature-loop.tsx"
+import { FeatureSection } from "../components/features-section.tsx"
+import { PlanCards } from "../components/plan-cards.tsx"
 import { SectionIntro } from "../components/section-intro.tsx"
+import { ShotFigure } from "../components/shot.tsx"
+import { TrustGrid, type TrustItem } from "../components/trust-grid.tsx"
+import { WhoBuilds } from "../components/who-builds.tsx"
+import { AUTHOR_URL, CONTACT_EMAIL, REPOSITORY_URL } from "../brand.ts"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
+import { householdValues, lifetimeValues } from "../household.ts"
+import { SITE_LANGUAGES } from "../languages.ts"
 import {
+  demoHref,
   PERSON_JSON_LD,
-  REPOSITORY_URL,
   SELF_HOST_GUIDE,
   SITE_NAME,
   SiteFrame,
@@ -33,89 +36,111 @@ import {
   softwareId,
   softwareJsonLd,
 } from "../site.tsx"
-import { SITE_LANGUAGES } from "../languages.ts"
 import { useSite } from "../use-site.tsx"
-import { define } from "../utils.ts"
-import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { define, type State } from "../utils.ts"
 
-/** The home page's title and description in the language of `t`. */
-export function homeHead(t: Translator<string>): { title: string; description: string } {
-  return { title: t.t(`Home.title`), description: t.t(`Home.description`) }
+/** The home page's title and description in the language of `t`: the price only with `billing`. */
+export function homeHead(
+  t: Translator<string>,
+  billing: boolean,
+): { title: string; description: string } {
+  return {
+    title: t.t(`Home.title`),
+    description: billing
+      ? t.t(`Home.description`, householdValues(t.language))
+      : t.t(`HomeHero.definition`),
+  }
 }
 
-/** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-15`
+/**
+ * The day the home page's words last changed: the sitemap's `lastmod`, until the lifetime plan's
+ * price changes after it (`priceUpdated`). Change it with them.
+ */
+export const HOME_UPDATED = `2026-12-28`
+
+/** How many of the newest posts the page shows. */
+const POSTS_SHOWN = 3
+
+/** The three ways a transaction gets in, by catalog key, each with the page that explains it. */
+const ENTRIES = [
+  {
+    id: `entry-file`,
+    Icon: IconArrowDownTray,
+    title: `HomeEntries.fileTitle`,
+    text: `HomeEntries.fileText`,
+    link: `HomeEntries.fileLink`,
+    path: `/features/import`,
+  },
+  {
+    id: `entry-hand`,
+    Icon: IconPlus,
+    title: `HomeEntries.handTitle`,
+    text: `HomeEntries.handText`,
+    link: `HomeEntries.handLink`,
+    path: `/features/live-sync`,
+  },
+  {
+    id: `entry-telegram`,
+    Icon: IconTelegram,
+    title: `HomeEntries.telegramTitle`,
+    text: `HomeEntries.telegramText`,
+    link: `HomeEntries.telegramLink`,
+    path: `/features/telegram-bot`,
+  },
+] as const
+
+/** What a careful person asks before trusting the product with money, by catalog key. */
+const TRUST: readonly TrustItem[] = [
+  { title: `HomeTrust.bankTitle`, text: `HomeTrust.bankText` },
+  { title: `HomeTrust.seeTitle`, text: `HomeTrust.seeText` },
+  { title: `HomeTrust.leaveTitle`, text: `HomeTrust.leaveText` },
+  { title: `HomeTrust.stopTitle`, text: `HomeTrust.stopText` },
+]
 
 /**
- * The day the rebuild's status (the hero's line and the "Where the rebuild stands" card) was last
- * checked against the issues. Change it whenever an item moves.
+ * The questions by their catalog keys, each written out so the catalog test finds it. One with
+ * `billing` shows only while billing is so: a copy that sells nothing never mentions paying.
  */
-export const STATUS_UPDATED = `2026-12-20`
-
-/** The home page's head in English, for the page list and `llms.txt`. */
-export const HOME_HEAD = homeHead(siteEnglishText())
-
-/**
- * Facts a visitor can check in the repository. A number is counted when the site is built
- * (`repo-facts.ts`), never typed here, and is left out when nothing counted it.
- */
-const PROOF = [
-  ...(TEST_FILE_COUNT === undefined
-    ? []
-    : [{ value: `${TEST_FILE_COUNT}`, label: `HomeProof.tests` }]),
-  { value: `AGPL‑3.0`, label: `HomeProof.licence` },
-  { value: `${SITE_LANGUAGES.length}`, label: `HomeProof.languages` },
-] as const
-
-/** What works today, by catalog key. */
-const WORKS_TODAY = [
-  `HomeStatus.accounts`,
-  `HomeStatus.categories`,
-  `HomeStatus.transactions`,
-  `HomeStatus.transfers`,
-  `HomeStatus.budgets`,
-  `HomeStatus.goals`,
-  `HomeStatus.import`,
-  `HomeStatus.splits`,
-  `HomeStatus.tags`,
-  `HomeStatus.positions`,
-  `HomeStatus.telegram`,
-  `HomeStatus.apiTokens`,
-  `HomeStatus.recurring`,
-  `HomeStatus.month`,
-  `HomeStatus.signIn`,
-  `HomeStatus.groups`,
-  `HomeStatus.realtime`,
-  `HomeStatus.export`,
-  `HomeStatus.languages`,
-  `HomeStatus.selfHost`,
-] as const
-
-/** Who Pursekin is for, by catalog key. */
-const WHO = [
-  { id: `who-keeper`, title: `HomeWho.keeperTitle`, text: `HomeWho.keeperText` },
-  { id: `who-partner`, title: `HomeWho.partnerTitle`, text: `HomeWho.partnerText` },
-  { id: `who-self-host`, title: `HomeWho.selfHostTitle`, text: `HomeWho.selfHostText` },
-] as const
-
-/** The questions by their catalog keys, each written out so the catalog test finds it. */
-const FAQ = [
-  { id: `faq-use`, question: `HomeFaq.useQuestion`, answer: `HomeFaq.useAnswer` },
-  { id: `faq-free`, question: `HomeFaq.freeQuestion`, answer: `HomeFaq.freeAnswer` },
-  { id: `faq-currencies`, question: `HomeFaq.currencyQuestion`, answer: `HomeFaq.currencyAnswer` },
-  { id: `faq-rates`, question: `HomeFaq.ratesQuestion`, answer: `HomeFaq.ratesAnswer` },
+const FAQ: readonly { id: string; question: string; answer: string; billing?: boolean }[] = [
   { id: `faq-bank`, question: `HomeFaq.bankQuestion`, answer: `HomeFaq.bankAnswer` },
-  { id: `faq-stops`, question: `HomeFaq.stopsQuestion`, answer: `HomeFaq.stopsAnswer` },
-] as const
+  { id: `faq-other`, question: `HomeFaq.otherQuestion`, answer: `HomeFaq.otherAnswer` },
+  { id: `faq-rates`, question: `HomeFaq.ratesQuestion`, answer: `HomeFaq.ratesAnswer` },
+  {
+    id: `faq-hide`,
+    question: `HomeFaq.hideQuestion`,
+    answer: `HomeFaq.hideAnswer`,
+    billing: false,
+  },
+  {
+    id: `faq-hide`,
+    question: `HomeFaq.hideQuestion`,
+    answer: `HomeFaq.hideAnswerPlan`,
+    billing: true,
+  },
+  {
+    id: `faq-trial`,
+    question: `HomeFaq.trialQuestion`,
+    answer: `HomeFaq.trialAnswer`,
+    billing: true,
+  },
+  { id: `faq-phone`, question: `HomeFaq.phoneQuestion`, answer: `HomeFaq.phoneAnswer` },
+  {
+    id: `faq-stop`,
+    question: `HomeFaq.stopQuestion`,
+    answer: `HomeFaq.stopAnswer`,
+    billing: true,
+  },
+]
 
 /** The questions in the language of `t`, each answer as plain text for the structured data. */
-function faqItems(t: Translator<string>) {
-  return FAQ.map(({ id, question, answer }) => ({
-    id,
-    question: t.t(question),
-    answerText: t.t(answer),
-  }))
+function faqItems(t: Translator<string>, billing: boolean) {
+  const values = householdValues(t.language)
+  return FAQ.filter((item) => item.billing === undefined || item.billing === billing)
+    .map(({ id, question, answer }) => ({
+      id,
+      question: t.t(question),
+      answerText: t.t(answer, values),
+    }))
 }
 
 /**
@@ -125,6 +150,7 @@ function faqItems(t: Translator<string>) {
 function homeJsonLd(
   t: Translator<string>,
   origin: string,
+  { billing, lifetime }: Pick<State, "billing" | "lifetime">,
   contactLinks: readonly PublicContactLink[],
 ): unknown[] {
   const organization = organizationJsonLd(origin, contactLinks)
@@ -139,147 +165,171 @@ function homeJsonLd(
       publisher: { "@id": organization ? organizationId(origin) : PERSON_JSON_LD["@id"] },
       about: { "@id": softwareId(origin) },
     },
-    softwareJsonLd(origin, { description: t.t(`HomeHero.title`) }),
+    softwareJsonLd(
+      origin,
+      { description: t.t(`HomeHero.definition`) },
+      { withPaidPlans: billing, lifetime },
+    ),
     PERSON_JSON_LD,
-    faqPageJsonLd(faqItems(t)),
+    faqPageJsonLd(faqItems(t, billing)),
     ...(organization ? [organization] : []),
   ]
 }
 
-/** A link styled as text in the brand colour, for links inside running text. */
-const TEXT_LINK = `font-medium text-primary underline`
-
-/**
- * The page's actions: "Self-host Pursekin" to its guide first, then "Get notified" to the form below
- * while the newsletter is on, else "Follow the build on GitHub".
- */
-function HeroActions({ newsletter }: { newsletter: boolean }): JSX.Element {
-  const { t, href } = useSite()
+/** What the product looks like, what it costs, and the demo as the one filled button. */
+function Hero(
+  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "billing" | "lifetime"> },
+): JSX.Element {
+  const { t, language, href } = useSite()
   return (
-    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-      <Button
+    <PageHero
+      size="home"
+      title={t.t(`HomeHero.title`)}
+      lead={t.t(`HomeHero.lead`, { definition: t.t(`HomeHero.definition`) })}
+      mediaPlacement="side"
+      media={
+        <ShotFigure
+          shot={{
+            name: `home-accounts`,
+            height: 1072,
+            alt: t.t(`HomeHero.alt`),
+            caption: t.t(`HomeHero.caption`),
+          }}
+        />
+      }
+    >
+      <div class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <DemoButton
+          demo={demoHref(state)}
+          from="hero"
+          e2e="home-demo"
+          describedBy="hero-demo-note"
+        />
+        {state.billing && (
+          <Button
+            href={`${state.spaOrigin}/sign-up`}
+            size="lg"
+            variant="outline"
+            class="w-full sm:w-auto"
+            data-e2e="home-sign-up"
+            data-umami-event="sign-up"
+            data-umami-event-from="hero"
+          >
+            {t.t(`PricingHousehold.action`)}
+          </Button>
+        )}
+      </div>
+      <p id="hero-demo-note" class="text-sm text-muted">{t.t(`AudiencePage.demoNote`)}</p>
+      {state.billing && (
+        <p class="max-w-lg text-pretty">
+          {state.lifetime
+            ? t.t(`HomeHero.priceOnce`, lifetimeValues(state.lifetime, language))
+            : t.t(`HomeHero.price`, householdValues(language))}
+        </p>
+      )}
+      <a
         href={href(SELF_HOST_GUIDE)}
-        size="lg"
+        class="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline"
         data-e2e="home-self-host"
         data-umami-event="self-host"
         data-umami-event-from="hero"
       >
-        <IconServer class="size-5" /> {t.t(`HomeHero.selfHost`)}
-      </Button>
-      {newsletter
-        ? (
-          <Button
-            href="#newsletter"
-            variant="outline"
-            size="lg"
-            data-e2e="home-notify"
-            data-umami-event="notify"
-            data-umami-event-from="hero"
-          >
-            {t.t(`HomeHero.notify`)}
-          </Button>
-        )
-        : (
-          <Button
-            href={REPOSITORY_URL}
-            variant="outline"
-            size="lg"
-            data-e2e="home-github"
-            data-umami-event="github"
-            data-umami-event-from="hero"
-          >
-            <IconGitHub class="size-5" /> {t.t(`HomeHero.github`)}
-          </Button>
-        )}
-    </div>
+        {t.t(`HomeHero.selfHost`)} <IconArrowRight class="size-4" />
+      </a>
+    </PageHero>
   )
 }
 
-/** "Where the rebuild stands": what works today, and the plan for what comes later. */
-function StatusCard(): JSX.Element {
-  const { t, rich } = useSite()
+/**
+ * What the product does, a picture of the real app beside each part. Beside two lines of text, the
+ * tall stills are narrower than on a phone, so the desktop rows stay dense.
+ */
+function Rows({ tone }: { tone: BandTone }): JSX.Element {
+  const { t, href } = useSite()
   return (
-    <Card
-      id="status"
-      role="region"
-      aria-labelledby="status-title"
-      class="scroll-mt-16 rounded-card bg-canvas p-6"
-      data-e2e="home-status"
-    >
-      <h2 id="status-title" class="text-lg font-semibold">{t.t(`HomeStatus.title`)}</h2>
-      <h3 class="mt-4 text-sm font-semibold">
-        <StatusMark status="ready" label={t.t(`HomeStatus.works`)} />
-      </h3>
-      <ul class="mt-3 flex flex-col gap-2 text-sm">
-        {WORKS_TODAY.map((item) => (
-          <li key={item} class="flex items-start gap-2">
-            <IconCheck class="mt-1 size-4 shrink-0 text-primary" />
-            <span class="text-pretty">{t.t(item)}</span>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-4 text-sm text-muted">
-        {rich(`HomeStatus.later`, {
-          plan: (text) => <a href={`${REPOSITORY_URL}/milestones`} class={TEXT_LINK}>{text}</a>,
-        })}
-      </p>
-    </Card>
-  )
-}
-
-function Hero({ newsletter }: { newsletter: boolean }): JSX.Element {
-  const { t, rich } = useSite()
-  const format = useFormat().utc()
-  return (
-    <section id="hero" aria-labelledby="hero-title" class="relative overflow-hidden">
-      <div aria-hidden="true" class="site-grid pointer-events-none absolute inset-0" />
-      <div class="site-glow relative">
-        <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-12 pt-12 sm:px-6 lg:grid-cols-12 lg:items-start lg:px-8 lg:pb-16 lg:pt-16">
-          <div class="flex flex-col items-start gap-6 lg:col-span-7">
-            <h1
-              id="hero-title"
-              class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl"
-            >
-              {t.t(`HomeHero.title`)}
-            </h1>
-            <HeroActions newsletter={newsletter} />
-            <p
-              class="flex items-start gap-2 text-sm text-muted text-pretty"
-              data-e2e="home-status-line"
-            >
-              <StatusMark status="ready" label="" class="mt-1" />
-              <span>
-                {rich(`HomeHero.status`, {
-                  status: (text) => <a href="#status" class={TEXT_LINK}>{text}</a>,
-                }, { date: format.date(STATUS_UPDATED) })}
-              </span>
-            </p>
-          </div>
-          <div class="lg:col-span-5">
-            <StatusCard />
-          </div>
-        </div>
+    <Band tone={tone} id="what" labelledBy="what-title">
+      <div class="flex flex-col gap-12">
+        <SectionIntro id="what-title" title={t.t(`HomeRows.title`)} />
+        <FeatureSection
+          id="currencies"
+          title={t.t(`HomeRows.currencyTitle`)}
+          lead={t.t(`HomeRows.currencyText`)}
+          more={{ href: href(`/features/multi-currency`) }}
+          visual={
+            <div class="xl:mx-auto xl:max-w-xs">
+              <ShotFigure
+                lazy
+                shot={{
+                  name: `for-expats`,
+                  height: 1268,
+                  alt: t.t(`FeaturePageMultiCurrency.alt`),
+                  caption: t.t(`FeaturePageMultiCurrency.caption`),
+                }}
+              />
+            </div>
+          }
+        />
+        <FeatureSection
+          id="household"
+          title={t.t(`HomeRows.householdTitle`)}
+          lead={t.t(`HomeRows.householdText`)}
+          more={{ href: href(`/features/households`) }}
+          visual={<FeatureLoop loop="realtime" />}
+          flip
+        />
+        <FeatureSection
+          id="budgets"
+          title={t.t(`HomeRows.budgetTitle`)}
+          lead={t.t(`HomeRows.budgetText`)}
+          more={{ href: href(`/features/budgets`) }}
+          visual={
+            <div class="xl:mx-auto xl:max-w-xs">
+              <ShotFigure
+                lazy
+                shot={{
+                  name: `feature-budgets`,
+                  height: 880,
+                  alt: t.t(`FeaturePageBudgets.alt`),
+                  caption: t.t(`FeaturePageBudgets.caption`),
+                }}
+              />
+            </div>
+          }
+        />
+        <a
+          href={href(`/features`)}
+          class="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline"
+        >
+          {t.t(`HomeRows.all`)} <IconArrowRight class="size-4" />
+        </a>
       </div>
-    </section>
+    </Band>
   )
 }
 
-function Who(): JSX.Element {
-  const { t } = useSite()
+function Entries({ tone }: { tone: BandTone }): JSX.Element {
+  const { t, href } = useSite()
   return (
-    <Band id="who" labelledBy="who-title">
+    <Band tone={tone} id="entries" labelledBy="entries-title">
       <div class="flex flex-col gap-8">
         <SectionIntro
-          id="who-title"
-          eyebrow={t.t(`HomeWho.eyebrow`)}
-          title={t.t(`HomeWho.title`)}
+          id="entries-title"
+          title={t.t(`HomeEntries.title`)}
+          lead={t.t(`HomeEntries.lead`)}
         />
-        <div class="grid gap-8 md:grid-cols-3">
-          {WHO.map(({ id, title, text }) => (
-            <div key={id} class="flex flex-col gap-2">
-              <h3 id={id} class="text-lg font-semibold">{t.t(title)}</h3>
-              <p class="text-muted text-pretty">{t.t(text)}</p>
-            </div>
+        <div class="grid gap-6 md:grid-cols-3">
+          {ENTRIES.map(({ id, Icon, title, text, link, path }) => (
+            <FeatureCard
+              key={id}
+              id={id}
+              Icon={Icon}
+              title={t.t(title)}
+              href={href(path)}
+              linkLabel={t.t(link)}
+              class="[&_a]:min-h-11"
+            >
+              {t.t(text)}
+            </FeatureCard>
           ))}
         </div>
       </div>
@@ -287,111 +337,141 @@ function Who(): JSX.Element {
   )
 }
 
-/** Self-host it today, or wait for the paid cloud: two cards with a text link each. */
-function Ways({ newsletter }: { newsletter: boolean }): JSX.Element {
-  const { t, href } = useSite()
+/** The plans of `/pricing`, with the self-hosting guide and the comparisons under the free one. */
+function Cost(
+  { tone, state: { spaOrigin, lifetime } }: {
+    tone: BandTone
+    state: Pick<State, "spaOrigin" | "lifetime">
+  },
+): JSX.Element {
+  const { t, language, href } = useSite()
+  const noteLink = `inline-flex min-h-11 items-center underline underline-offset-2 ` +
+    `hover:text-foreground sm:min-h-8`
   return (
-    <Band tone="alt" id="ways" labelledBy="ways-title">
+    <Band tone={tone} id="cost" labelledBy="cost-title">
       <div class="flex flex-col gap-8">
-        <SectionIntro id="ways-title" title={t.t(`HomeWays.title`)} />
-        <div class="grid gap-6 md:grid-cols-2">
-          <Card class="flex flex-col gap-3 rounded-card bg-canvas p-6">
-            <h3 class="flex items-center gap-2 text-lg font-semibold">
-              <IconServer class="size-5 text-primary" /> {t.t(`HomeWays.selfHostTitle`)}
-            </h3>
-            <p class="text-muted text-pretty">{t.t(`HomeWays.selfHostText`)}</p>
-            <a
-              href={href(SELF_HOST_GUIDE)}
-              class="mt-auto inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline sm:min-h-9"
-              data-umami-event="self-host"
-              data-umami-event-from="ways"
-            >
-              {t.t(`HomeWays.selfHostLink`)} <IconArrowRight class="size-4" />
-            </a>
-          </Card>
-          <Card class="flex flex-col gap-3 rounded-card bg-canvas p-6">
-            <h3 class="flex items-center gap-2 text-lg font-semibold">
-              <IconCloudArrowUp class="size-5 text-primary" /> {t.t(`HomeWays.cloudTitle`)}
-            </h3>
-            <p class="text-muted text-pretty">{t.t(`HomeWays.cloudText`)}</p>
-            <a
-              href={newsletter ? `#newsletter` : REPOSITORY_URL}
-              class="mt-auto inline-flex items-center gap-1 self-start font-medium text-primary hover:underline"
-              data-umami-event={newsletter ? `notify` : `github`}
-              data-umami-event-from="cloud"
-            >
-              {t.t(newsletter ? `HomeHero.notify` : `HomeHero.github`)}{" "}
-              <IconArrowRight class="size-4" />
-            </a>
-          </Card>
-        </div>
+        <SectionIntro
+          id="cost-title"
+          title={t.t(`HomeCost.title`)}
+          lead={lifetime
+            ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
+            : t.t(`HomeCost.lead`)}
+        />
+        <PlanCards
+          spaOrigin={spaOrigin}
+          from={{ signUp: `cloud`, github: `ways` }}
+          payment={t.t(`HomeCost.payment`, householdValues(language))}
+          lifetime={lifetime}
+          headingLevel={3}
+          selfHostNotes={
+            <ul role="list" class="flex flex-col">
+              <li>
+                <a
+                  class={noteLink}
+                  href={href(SELF_HOST_GUIDE)}
+                  data-umami-event="self-host"
+                  data-umami-event-from="ways"
+                >
+                  {t.t(`HomeCost.guide`)}
+                </a>
+              </li>
+              <li>
+                <a class={noteLink} href={href(`/alternatives/actual-budget`)}>
+                  {t.t(`HomeCost.compare`, { name: `Actual Budget` })}
+                </a>
+              </li>
+              <li>
+                <a class={noteLink} href={href(`/alternatives/firefly-iii`)}>
+                  {t.t(`HomeCost.compare`, { name: `Firefly III` })}
+                </a>
+              </li>
+            </ul>
+          }
+        />
       </div>
     </Band>
   )
 }
 
-/** `ticket` is the page view's `State.formTicket`: the API mails only for a form that carries one. */
-function Newsletter({ ticket }: { ticket?: string }): JSX.Element {
+function Trust({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
   const { t, href } = useSite()
   return (
-    <Band tone="alt" id="newsletter" labelledBy="newsletter-title" width="3xl">
-      <div class="flex flex-col gap-6">
-        <SectionIntro
-          id="newsletter-title"
-          title={t.t(`HomeNewsletter.title`, { site: SITE_NAME })}
-          lead={t.t(`HomeNewsletter.lead`)}
-        />
-        <form
-          method="post"
-          action={href(FORM_ACTIONS.subscribe)}
-          class="flex flex-col gap-2"
-          data-e2e="home-subscribe"
-          data-analytics-submit="newsletter-subscribe"
-        >
-          {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
-          <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
-          {ticket && <input type="hidden" name="ticket" value={ticket} />}
-          <label for="home-email" class="text-sm font-medium">{t.t(`NewsletterForm.email`)}</label>
-          <div class="flex flex-col gap-2 sm:flex-row">
-            <Input
-              id="home-email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              placeholder={t.t(`NewsletterForm.placeholder`)}
-              required
-              aria-describedby="home-email-hint"
-              data-e2e="home-subscribe-email"
-            />
-            <Button
-              type="submit"
-              class="shrink-0 whitespace-nowrap"
-              data-e2e="home-subscribe-submit"
-            >
-              {t.t(`HomeHero.notify`)}
-            </Button>
-          </div>
-          <p id="home-email-hint" class="text-sm text-muted">{t.t(`HomeNewsletter.hint`)}</p>
-        </form>
-        {/* Every "Get notified" link leads here: arriving puts the cursor in the email field. */}
-        <script defer src="/field-focus.js" data-hash="newsletter" data-field="home-email" />
+    <Band tone={tone} id="trust" labelledBy="trust-title">
+      <div class="flex flex-col gap-8">
+        <SectionIntro id="trust-title" title={t.t(`HomeTrust.title`)} />
+        <TrustGrid items={TRUST} />
+        {billing && <ArrowLink href={href(`/security`)}>{t.t(`SecurityHero.title`)}</ArrowLink>}
       </div>
     </Band>
   )
 }
 
-function Questions(): JSX.Element {
+function Maker({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
+  const { t, rich, href } = useSite()
+  return (
+    <WhoBuilds
+      tone={tone}
+      photo={{ src: `/anton/photo-64.webp`, name: PERSON_JSON_LD.name }}
+      eyebrow={t.t(`HomeMaker.eyebrow`)}
+      title={t.t(`HomeMaker.title`)}
+      text={rich(`HomeMaker.text`, {
+        mail: (text) => (
+          <a href={`mailto:${CONTACT_EMAIL}`} class="text-primary underline">{text}</a>
+        ),
+      }, { email: CONTACT_EMAIL })}
+      links={[
+        { label: t.t(`HomeMaker.about`), href: billing ? href(`/about`) : AUTHOR_URL },
+        {
+          label: t.t(`HomeMaker.code`),
+          href: REPOSITORY_URL,
+          "data-umami-event": `github`,
+          "data-umami-event-from": `maker`,
+        },
+      ]}
+    />
+  )
+}
+
+function Posts(
+  { tone, posts }: { tone: BandTone; posts: readonly PublicBlogPostSummary[] },
+): JSX.Element {
+  const { t, href } = useSite()
+  return (
+    <Band tone={tone} id="blog" labelledBy="blog-title">
+      <div class="flex flex-col gap-6">
+        <SectionIntro id="blog-title" title={t.t(`HomeBlog.title`)} />
+        <PostList
+          class="blog-covers lg:grid lg:grid-cols-3 lg:gap-x-8 lg:[container-type:normal]"
+          headingLevel={3}
+          posts={posts.map((post) => ({
+            href: postAddress(post),
+            title: post.title,
+            description: post.description,
+            publishedAt: post.publishedAt,
+            readMinutes: post.readingMinutes,
+            lang: post.language,
+            image: listCoverImage(post),
+          }))}
+        />
+        <a
+          href={href(BLOG_PATH)}
+          class="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline"
+        >
+          {t.t(`Blog.allPosts`)} <IconArrowRight class="size-4" />
+        </a>
+      </div>
+    </Band>
+  )
+}
+
+function Questions({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Element {
   const { t } = useSite()
   return (
-    <Band id="faq" labelledBy="faq-title" width="3xl">
+    <Band tone={tone} id="faq" labelledBy="faq-title" width="3xl">
       <div class="flex flex-col gap-8">
-        <SectionIntro
-          id="faq-title"
-          eyebrow={t.t(`HomeFaq.eyebrow`)}
-          title={t.t(`HomeFaq.title`)}
-        />
+        <SectionIntro id="faq-title" title={t.t(`HomeFaq.title`)} />
         <FaqList
-          items={faqItems(t).map((item) => ({
+          items={faqItems(t, billing).map((item) => ({
             id: item.id,
             question: item.question,
             answer: <p>{item.answerText}</p>,
@@ -403,27 +483,42 @@ function Questions(): JSX.Element {
 }
 
 /**
- * The home page: what Pursekin is, its main action (self-host it, by the guide; then get notified,
- * or follow the build when the newsletter is off), and an honest, dated account of where the rebuild
- * stands; then who it is for, how to run it, the questions and the newsletter. `/` in the default
- * language and `/<language>` in every other (`routes/[lang]/index.tsx`).
+ * The home page: what Pursekin looks like and costs, with the demo as its main action; then what it
+ * does, how transactions get in, the plans, what makes it safe to trust, who makes it, the newest
+ * posts, the questions and the demo again.
+ * `/` in the default language and `/<language>` in every other (`routes/[lang]/index.tsx`).
  */
 export default define.page(function Home({ state }) {
   const { t } = useSite()
-  const newsletter = Boolean(state.newsletter)
   const head: SitePageHead = {
-    ...homeHead(t),
+    ...homeHead(t, state.billing),
     og: `home`,
-    jsonLd: homeJsonLd(t, state.webAppOrigin, state.contactLinks ?? []),
+    jsonLd: homeJsonLd(t, state.webAppOrigin, state, state.contactLinks ?? []),
   }
+  const posts = (state.blogPosts ?? []).slice(0, POSTS_SHOWN)
+  const bands: ((tone: BandTone) => JSX.Element)[] = [
+    (tone) => <Rows tone={tone} />,
+    (tone) => <Entries tone={tone} />,
+    ...(state.billing ? [(tone: BandTone) => <Cost tone={tone} state={state} />] : []),
+    (tone) => <Trust tone={tone} billing={state.billing} />,
+    (tone) => <Maker tone={tone} billing={state.billing} />,
+    ...(posts.length > 0 ? [(tone: BandTone) => <Posts tone={tone} posts={posts} />] : []),
+    (tone) => <Questions tone={tone} billing={state.billing} />,
+  ]
   return (
-    <SiteFrame state={state} path="/" head={head} footerNewsletter={false}>
-      <Hero newsletter={newsletter} />
-      <ProofStrip facts={PROOF.map((fact) => ({ value: fact.value, label: t.t(fact.label) }))} />
-      <Who />
-      <Ways newsletter={newsletter} />
-      <Questions />
-      {newsletter && <Newsletter ticket={state.formTicket} />}
+    <SiteFrame state={state} path="/" head={head}>
+      <Hero state={state} />
+      {/* The hero is plain, so the tones alternate from `alt`, whichever bands are there. */}
+      {bands.map((band, index) => band(index % 2 === 0 ? `alt` : `plain`))}
+      <CtaBand
+        demoHref={demoHref(state)}
+        {...(state.billing
+          ? { ask: `account`, signUpHref: `${state.spaOrigin}/sign-up` }
+          : { ask: `demo` })}
+        title={t.t(`HomeClosing.title`)}
+        lead={t.t(`HomeClosing.lead`)}
+        from="closing"
+      />
     </SiteFrame>
   )
 })

@@ -19,9 +19,9 @@ import {
   CATEGORY_PATHS,
   TAG_PATHS,
   TRANSACTION_PATHS,
-} from "@ui/progressive.tsx"
-import type { PaletteRecord, PaletteRecordSource } from "@ui/search-palette.tsx"
-import { englishText } from "@ui/message.ts"
+} from "@ui/shell/progressive.tsx"
+import type { PaletteRecord, PaletteRecordSource } from "@ui/shell/search-palette.tsx"
+import { englishText } from "@ui/shell/message.ts"
 import type { AccountItem } from "../state/accounts.ts"
 import type { CategoryItem } from "../state/categories.ts"
 import type { PaletteData } from "../state/palette-data.ts"

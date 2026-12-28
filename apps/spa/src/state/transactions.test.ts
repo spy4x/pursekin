@@ -241,6 +241,50 @@ describe("text typed in the search palette", () => {
 })
 
 describe("reading the list", () => {
+  it("drops both answers when another refresh starts while the device is reading", async () => {
+    const device = Promise.withResolvers<void>()
+    const server = Promise.withResolvers<TransactionItem[]>()
+    const latest = Promise.withResolvers<TransactionItem[]>()
+    let reads = 0
+    const { store } = harness({
+      async fetchList(_id, publish) {
+        if (++reads > 1) return await latest.promise
+        await device.promise
+        publish?.([entry("saved")])
+        return await server.promise
+      },
+    })
+    const old = store.open(groupId)
+    const next = store.refresh()
+    device.resolve()
+    await device.promise
+    expect(store.transactions.value).toEqual([])
+    server.resolve([entry("old")])
+    await old
+    expect(store.transactions.value).toEqual([])
+    latest.resolve([entry("latest")])
+    await next
+    expect(store.transactions.value.map((row) => row.id)).toEqual(["latest"])
+  })
+
+  it("does not bring back an entry deleted during a refresh", async () => {
+    const server = Promise.withResolvers<TransactionItem[]>()
+    let reads = 0
+    const { store } = harness({
+      fetchList: () => {
+        reads++
+        if (reads === 2) return server.promise
+        return Promise.resolve(reads === 1 ? [entry("saved")] : [])
+      },
+    })
+    await store.open(groupId)
+    const refresh = store.refresh()
+    expect(await store.remove("saved")).toBe(true)
+    server.resolve([entry("saved")])
+    await refresh
+    expect(store.transactions.value).toEqual([])
+  })
+
   it("keeps the entries it has and says so when a later read fails", async () => {
     let fail = false
     const { store } = harness({

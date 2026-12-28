@@ -6,7 +6,7 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import { handler as audience } from "./routes/[[lang]]/for/[slug].tsx"
 import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
-import { householdValues, planPrice } from "./routes/[[lang]]/pricing.tsx"
+import { householdValues, planPrice } from "./household.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { AUDIENCE_PAGES as KEYED, audiencePageIn, ECB_CURRENCIES } from "./audience-data.ts"
 import { FEATURE_PAGES } from "./features-data.tsx"
@@ -14,7 +14,7 @@ import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 
 const english = siteEnglishText()
 /** The audience pages in English. */
@@ -32,7 +32,12 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 const handler = new App<State>()
   .use(
     pageMiddleware(
-      { apiUrl: "http://api:8000", webAppOrigin: site, apiOrigin: "https://app.example.com" },
+      {
+        apiUrl: "http://api:8000",
+        webAppOrigin: site,
+        apiOrigin: "https://app.example.com",
+        billing: true,
+      },
       () => Promise.reject(new Error("the page called the API")),
       () => true,
     ),
@@ -125,6 +130,19 @@ describe("the audience pages", () => {
           expect(button).toContain(`data-umami-event="try-demo"`)
           expect(button).toContain(`data-umami-event-from="for-${page.slug}"`)
         }
+      })
+
+      it("closes with account creation as the filled button, then the demo", async () => {
+        const { html } = await get(`/for/${page.slug}`)
+        const signUp = html.match(/<a[^>]*data-e2e="audience-sign-up-end"[^>]*>/)?.[0] ?? ``
+        const demo = html.match(/<a[^>]*data-e2e="audience-demo-end"[^>]*>/)?.[0] ?? ``
+
+        expect(signUp).toContain(`href="https://app.example.com/sign-up"`)
+        expect(signUp).toContain(`bg-primary-fill`)
+        expect(signUp).toContain(`data-umami-event="sign-up"`)
+        expect(signUp).toContain(`data-umami-event-from="for-${page.slug}"`)
+        expect(demo).not.toContain(`bg-primary-fill`)
+        expect(html.indexOf(signUp)).toBeLessThan(html.indexOf(demo))
       })
 
       it("gives both demo buttons a 44 px touch target", async () => {

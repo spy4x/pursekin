@@ -7,12 +7,18 @@ export const PAGE_TEXT_MAX_CHARS = 20_000
 /**
  * The page's visible text, cut to {@link PAGE_TEXT_MAX_CHARS}: what the person sees, never a
  * cookie, the address or what a form field holds. `innerText` has no `<input>`'s value, but it has
- * every option of a `<select>`, picked or not, and the text of an editable area. So dropdowns, text
- * areas and editable areas are hidden while it is read, and their `style` attributes are put back
- * before the page can paint. Runs in the shop's page through `executeScript`, which sends the
- * function's source alone: it may use nothing from outside its body, not even the constant.
+ * every option of a `<select>`, picked or not, and the text of an editable area. An editable page
+ * returns nothing, because hiding `body` would make Chromium fall back to `textContent`. Dropdowns,
+ * text areas and editable areas have transitions turned off and are hidden while it is read, and
+ * their `style` attributes are put back before the page can paint. Runs in the shop's page through
+ * `executeScript`, which sends the function's source alone: it may use nothing from outside its
+ * body, not even the constant.
  */
 export function readVisibleText(): string {
+  if (
+    !document.body || document.body.isContentEditable ||
+    document.body.matches(`[contenteditable]:not([contenteditable="false"])`)
+  ) return ``
   const styles = new Map<HTMLElement, string | null>()
   try {
     for (
@@ -21,6 +27,7 @@ export function readVisibleText(): string {
       )
     ) {
       styles.set(field, field.getAttribute(`style`))
+      field.style.setProperty(`transition`, `none`, `important`)
       field.style.setProperty(`display`, `none`, `important`)
     }
     return document.body.innerText.slice(0, 20_000)

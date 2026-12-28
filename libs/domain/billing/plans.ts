@@ -19,6 +19,14 @@ export const FREE_PLAN_ID = "free"
  */
 export const PRO_PLAN_ID = "pro"
 
+/**
+ * How many live groups on the {@link FREE_PLAN_ID free plan} one person may own while billing is
+ * on. The free caps count per group, so without this one person could make free room without end
+ * by making more groups. Creating, importing and restoring a group check it; a person's first
+ * group, a transfer and an accepted invitation do not. Paid and gifted groups do not count.
+ */
+export const FREE_GROUPS_PER_OWNER = 3
+
 // #region Entitlements
 /**
  * A feature a plan may include. A product adds its own keys here, and TypeScript then asks for the
@@ -106,10 +114,26 @@ export type EntitlementNeed = { feature: FeatureKey } | { limit: LimitKey }
  */
 export { BillingPeriod }
 
+/** Who pays for a plan, and so whom it lifts. */
+export enum PlanSubject {
+  /** A group pays, through its owner, and the plan lifts that group. */
+  Group = 1,
+  /**
+   * A person pays, and the plan is theirs, not a group's: only the personal checkout sells it
+   * (`personal.ts`), and every group path ignores it, so a group never gets it.
+   */
+  User = 2,
+}
+
 /** One plan of the catalog, as the pricing page shows it. */
 export interface Plan {
   id: string
   name: string
+  /**
+   * Who pays for the plan; left out, a group ({@link PlanSubject.Group}). A user plan is never per
+   * member, and the free plan is a group plan.
+   */
+  subject?: PlanSubject
   /** The monthly price, in the currency's smallest unit: `900` is €9.00. */
   amount: number
   /**
@@ -126,8 +150,8 @@ export interface Plan {
   /** The plan's {@link AttachmentRules}. */
   attachments: AttachmentRules
   /**
-   * Days of free trial this plan offers; `0` for none. Each person gets one trial, whichever group
-   * they first open a checkout for (docs/billing-lifecycle.md, "Trials").
+   * Days of free trial this plan offers; `0` for none. Each person gets one trial, for whichever
+   * group, or plan of their own, they first open a checkout for (docs/billing-lifecycle.md, "Trials").
    */
   trialDays: number
   /**
@@ -219,6 +243,19 @@ export function findPlan(id: string, plans: readonly Plan[] = PLANS): Plan | nul
   return plans.find((plan) => plan.id === id) ?? null
 }
 
+/**
+ * Whether a group can be on `plan`: it is in the catalog (not `null`, as {@link findPlan} gives
+ * for an id the catalog lacks) and a group pays for it ({@link PlanSubject.Group}).
+ */
+export function isGroupPlan(plan: Plan | null): plan is Plan {
+  return plan !== null && (plan.subject ?? PlanSubject.Group) === PlanSubject.Group
+}
+
+/** Whether a person can buy `plan` for their own account ({@link PlanSubject.User}). */
+export function isUserPlan(plan: Plan | null): plan is Plan {
+  return plan !== null && plan.subject === PlanSubject.User
+}
+
 /** The periods a plan is sold for: monthly always, yearly too when it has a yearly price. */
 export function periodsOf(plan: Plan): BillingPeriod[] {
   return plan.yearlyAmount === null
@@ -268,6 +305,23 @@ export function freePlanAllowsNothing(plans: readonly Plan[] = PLANS): boolean {
 }
 
 /**
+ * The caps an imported group's file must fit: the free plan's, which the new group starts on. When
+ * that plan {@link freePlanAllowsNothing allows nothing}, no export could ever be imported, so the
+ * rows are not capped: the group arrives as one that stopped paying, which keeps what it holds and
+ * adds nothing. Uploaded files stay capped, as they cost storage. `plans` is the catalog,
+ * {@link PLANS} unless a test passes its own.
+ */
+export function importLimitsOf(
+  billingEnabled: boolean,
+  plans: readonly Plan[] = PLANS,
+): Entitlements["limits"] {
+  const { limits } = entitlementsOf(FREE_PLAN_ID, billingEnabled, plans)
+  if (!freePlanAllowsNothing(plans)) return limits
+  const { maxAttachments, storageBytes } = limits
+  return { ...UNLIMITED.limits, maxAttachments, storageBytes }
+}
+
+/**
  * The file rules of a group's plan. With billing off every group has the free plan's: unlike the
  * caps of {@link entitlementsOf}, they are never lifted. `plans` is the catalog, {@link PLANS}
  * unless a test passes its own.
@@ -281,7 +335,7 @@ export function attachmentRulesOf(
 }
 
 /**
- * The longest trial any paid plan starts with, in days. `plans` is the catalog, {@link PLANS}
+ * The longest trial any plan in the catalog starts with, in days. `plans` is the catalog, {@link PLANS}
  * unless a test passes its own.
  */
 export function longestTrialDays(plans: readonly Plan[] = PLANS): number {

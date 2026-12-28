@@ -2,7 +2,7 @@
 
 # Pursekin
 
-**A free, open-source finance tracker for a person or a family, in any mix of currencies.**
+**An open-source, multi-currency budget app for couples, families and individuals.**
 
 [![CI](https://ci.antonshubin.com/api/badges/1/status.svg?events=push,cron)](https://ci.antonshubin.com/repos/1)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -17,10 +17,10 @@
 
 </div>
 
-**Status: works today, before its launch release.** You can run it on your own server now, or
-try the [live demo](https://demo.pursekin.com). Sign-up on pursekin.com is by invitation until the
-paid cloud opens. Pre-launch versions can still change how things look and work; the
-[launch milestone](https://github.com/spy4x/pursekin/milestone/9) shows what is left.
+**Status: works today, before its launch release.** You can run it on your own server now,
+use the paid cloud at [app.pursekin.com](https://app.pursekin.com/sign-up), or try the
+[live demo](https://demo.pursekin.com). Pre-launch versions can still change how things look and
+work; the [launch milestone](https://github.com/spy4x/pursekin/milestone/9) shows what is left.
 
 ## What it does
 

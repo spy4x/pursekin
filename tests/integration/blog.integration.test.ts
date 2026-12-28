@@ -8,6 +8,7 @@ import type { OutboxEvent } from "@spy4x/server/outbox"
 import {
   BLOG_AUDIT_KINDS,
   BLOG_CROSSPOST_JOB,
+  BLOG_FEED_COUNT,
   BLOG_INDEXNOW_JOB,
   BLOG_PUBLISH_JOB,
   BlogError,
@@ -33,7 +34,7 @@ import {
   readPublicPost,
 } from "@server/blog/public-blog.ts"
 import {
-  loadDemoBlogPosts,
+  loadBlogPostFiles,
   readSeedPosts,
   type SeedPost,
   upsertSeedPosts,
@@ -48,21 +49,28 @@ import {
   DevtoCrosspostError,
 } from "@server/blog/blog-crosspost-job.ts"
 import { cancelJob, runJobNow } from "@server/jobs/admin-jobs.ts"
-import { AdminJobActionOutcome, type Language } from "@domain/identity"
+import {
+  AdminJobActionOutcome,
+  DEFAULT_LANGUAGE,
+  isSiteLanguage,
+  type Language,
+  LANGUAGES,
+} from "@domain/identity"
 import { createPostgresAuthStore } from "@spy4x/server/auth/postgres"
 import { createListCrypto, type SubscribersSetup } from "@server/subscribers/subscribers.ts"
 import type { EmailMessage } from "@spy4x/email/message"
 import type { EmailSender } from "@spy4x/email/sender"
 import { blogBodyLength } from "@server/blog/render.ts"
 import { createAdminBlog } from "../../apps/api/routes/admin/blog.ts"
+import { applyMigrations, migrationNames } from "./migrations.ts"
 import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
 import { fromFileUrl } from "@std/path"
 
-/** The post files the Lighthouse run serves, the only post files Pursekin keeps. */
+/** The post files the Lighthouse run serves; Pursekin's own are in `SEED_POSTS_DIR`. */
 const FIXTURE_POSTS_DIR = fromFileUrl(new URL(`../../apps/mpa/lighthouse/posts/`, import.meta.url))
 
 /**
- * The blog (#395) against a real Postgres with every migration applied: the admin writes and
+ * The blog against a real Postgres with every migration applied: the admin writes and
  * their audit rows, version and slug checks, two operators at once, the public reads that never
  * show a draft or a scheduled post, and the `blog.publish` job that publishes at the time and
  * queues the newsletter issue once ever.
@@ -820,7 +828,8 @@ Deno.test(`blog: a save that makes an original a translation while another save 
       while (true) {
         const [{ waiting }] = await sql<{ waiting: number }[]>`
           SELECT COUNT(*)::int AS waiting FROM pg_stat_activity
-          WHERE wait_event_type = 'Lock' AND query LIKE '%FOR SHARE%'
+          WHERE datname = current_database() AND wait_event_type = 'Lock'
+            AND query LIKE '%FOR SHARE%'
         `
         if (waiting > 0) break
         if (Date.now() > deadline) throw new Error(`the save did not wait for the other one`)
@@ -879,6 +888,27 @@ Deno.test(`blog: the public reads leave out a post in a language the apps no lon
     expect(await readPublicPost(sql, `moin`)).toBeNull()
     expect((await readPublicPost(sql, `hello`))!.post.translations).toEqual([])
     expect((await listPublicFeed(sql)).map((post) => post.slug)).toEqual([`hello`])
+  })
+})
+
+Deno.test(`blog: newer posts in unserved languages take no place in the feed (#2757)`, async () => {
+  await withSchema(async (sql) => {
+    const blog = new PostgresBlogRepository(sql)
+    const maya = await operator(sql)
+    const publish = async (slug: string, language: Language) => {
+      const id = uuidV7()
+      await blog.create(id, fields(slug, { language }), maya)
+      await blog.publish(id, 1, null, null, maya)
+    }
+    const served = Array.from({ length: BLOG_FEED_COUNT }, (_, n) => `served-${n}`)
+    for (const slug of served) await publish(slug, DEFAULT_LANGUAGE)
+    // Newer than every served post: one no app ships, and each the website does not serve.
+    const unserved = [`nds` as Language, ...LANGUAGES.filter((l) => !isSiteLanguage(l))]
+    for (const language of unserved) await publish(`other-${language.toLowerCase()}`, language)
+
+    const newestFirst = served.toReversed()
+    expect((await listPublicFeed(sql)).map((post) => post.slug)).toEqual(newestFirst)
+    expect((await createPublicFeed(sql)()).map((post) => post.slug)).toEqual(newestFirst)
   })
 })
 
@@ -942,6 +972,43 @@ Deno.test(`blog: a scheduled post goes live through its job, and is emailed once
       expect(again.newsletterList).toBe(`news`)
       expect(await issues(sql, id)).toEqual(before)
     })
+  })
+})
+
+Deno.test(`blog: two runs of a post's job at once queue its newsletter once`, async () => {
+  await withSchema(async (sql) => {
+    const blog = new PostgresBlogRepository(sql)
+    const maya = await operator(sql)
+    const id = uuidV7()
+    await sql`INSERT INTO subscribers (list_id, email, key, subscribed_at)
+      VALUES ('news', 'ada@example.com', 'k1', now())`
+    await blog.create(id, fields(`launch`), maya)
+    await blog.publish(id, 1, null, `news`, maya)
+
+    // Both runs wait in the live check, between the job's two transactions, until both have
+    // reached it: then both enter the second one together, and only its row lock keeps the
+    // second run from reading `newsletter_sent_at` before the first has set it.
+    const site = liveSite(sql)
+    let waiting = 0
+    const bothAsked = Promise.withResolvers<void>()
+    const job = blogPublishJob({
+      sql,
+      fetch: async (input, init) => {
+        const response = await site(input, init)
+        if (++waiting === 2) bothAsked.resolve()
+        await bothAsked.promise
+        return response
+      },
+      brand: BRAND,
+      setup: SETUP,
+      log: () => {},
+    })
+
+    const runs = await Promise.allSettled([job(jobEvent(id)), job(jobEvent(id))])
+
+    expect(runs.map((run) => run.status)).toEqual([`fulfilled`, `fulfilled`])
+    expect(await issues(sql, id)).toEqual({ rows: 1, jobs: 1 })
+    expect((await blog.get(id))!.newsletterSentAt).not.toBeNull()
   })
 })
 
@@ -1146,33 +1213,32 @@ Deno.test(`blog: lost jobs come back once`, async () => {
   await withSchema(async (sql) => {
     await upsertSeedPosts(sql, [seedPost(`live`), seedPost(`later`, { publishAt: LATER() })])
 
-    // The demo's wipe empties the job table but keeps the posts.
     await sql`DELETE FROM outbox_events`
     expect(await queueDueBlogJobs(sql)).toBe(1)
     expect(await queueDueBlogJobs(sql)).toBe(0)
   })
 })
 
-Deno.test(`blog: Seed's post files load only in demo mode, and loading twice writes nothing (#621)`, async (t) => {
+Deno.test(`blog: the post files load only when turned on, and loading twice writes nothing (#621)`, async (t) => {
   await withSchema(async (sql) => {
-    await t.step(`demo off reads no file and loads nothing`, async () => {
+    await t.step(`off reads no file and loads nothing`, async () => {
       const untouchable = {
-        readDir: () => Promise.reject(new Error(`read a file with demo mode off`)),
-        readText: () => Promise.reject(new Error(`read a file with demo mode off`)),
+        readDir: () => Promise.reject(new Error(`read a file with the post files off`)),
+        readText: () => Promise.reject(new Error(`read a file with the post files off`)),
       }
-      expect(await loadDemoBlogPosts(sql, { demo: false, fs: untouchable })).toBe(0)
+      expect(await loadBlogPostFiles(sql, { enabled: false, fs: untouchable })).toBe(0)
       const [{ posts }] = await sql<
         { posts: number }[]
       >`SELECT COUNT(*)::int AS posts FROM blog_posts`
       expect(posts).toBe(0)
     })
 
-    // Pursekin keeps no post files, so the load reads the Lighthouse run's fixture folder.
-    const demo = { demo: true, fs: denoFileSystem, dir: FIXTURE_POSTS_DIR }
+    // The Lighthouse run's fixture folder; Pursekin's own posts load the same way.
+    const posts = { enabled: true, fs: denoFileSystem, dir: FIXTURE_POSTS_DIR }
     const files = await readSeedPosts(denoFileSystem, FIXTURE_POSTS_DIR)
-    await t.step(`demo on loads every file, with its author and no account`, async () => {
+    await t.step(`on loads every file, with its author and no account`, async () => {
       expect(files.length).toBeGreaterThan(0)
-      expect(await loadDemoBlogPosts(sql, demo)).toBe(files.length)
+      expect(await loadBlogPostFiles(sql, posts)).toBe(files.length)
       const [file] = files
       expect(await bySlug(sql, file.fields.slug)).toMatchObject({
         status: `published`,
@@ -1185,7 +1251,7 @@ Deno.test(`blog: Seed's post files load only in demo mode, and loading twice wri
 
     await t.step(`a second load writes nothing`, async () => {
       const before = await sql`SELECT * FROM blog_posts ORDER BY id`
-      expect(await loadDemoBlogPosts(sql, demo)).toBe(0)
+      expect(await loadBlogPostFiles(sql, posts)).toBe(0)
       expect(await sql`SELECT * FROM blog_posts ORDER BY id`).toEqual(before)
     })
   })
@@ -1310,7 +1376,7 @@ Deno.test(`blog: the admin reads the confirmed subscribers of every list, in eac
     await sql`INSERT INTO subscribers (list_id, email, key, subscribed_at, language)
       VALUES ('news', 'cat@example.com', 'k3', now(), 'de'), ('news', 'dan@example.com', 'k4', now(), 'en')`
 
-    // One with no language counts as the main language's, as the issue's send does (#527).
+    // One with no language counts as the main language's, as the issue's send does.
     expect(await createAdminBlog(sql).confirmedSubscribers()).toEqual([
       { list: `news`, byLanguage: { en: 2, de: 1 } },
     ])
@@ -1646,7 +1712,7 @@ async function crosspostOf(sql: postgres.Sql, id: string) {
   return row
 }
 
-/** A Dev.to channel with "Post automatically" on, which a cross-post needs (#839). */
+/** A Dev.to channel with "Post automatically" on, which a cross-post needs. */
 async function devtoChannel(sql: postgres.Sql, autoPost = true): Promise<void> {
   await sql`
     INSERT INTO blog_channels (id, name, kind, address, utm_source, languages, auto_post)
@@ -1808,6 +1874,86 @@ Deno.test(`blog: a Dev.to channel with Post automatically off gets no cross-post
     expect(devto.made).toHaveLength(0)
     expect((await crosspostOf(sql, id)).crosspostedAt).not.toBeNull()
   })
+})
+
+Deno.test(`blog: a cross-post another run holds is skipped, and posts once after (#809)`, async () => {
+  await withSchema(async (sql) => {
+    const blog = new PostgresBlogRepository(sql)
+    const maya = await operator(sql)
+    await devtoChannel(sql)
+    const devto = fakeDevto()
+    const id = uuidV7()
+    await blog.create(id, fields(`held`), maya)
+    await blog.publish(id, 1, null, null, maya)
+
+    let locked!: () => void
+    let release!: () => void
+    const isLocked = new Promise<void>((resolve) => locked = resolve)
+    const mayRelease = new Promise<void>((resolve) => release = resolve)
+    const holder = sql.begin(async (tx) => {
+      await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`blog.crosspost:${id}`}, 0))`
+      locked()
+      await mayRelease
+    })
+    const job = blogCrosspostJob({ sql, setup: devto.setup, log: () => {} })
+    try {
+      await isLocked
+      await job(crosspostEvent(id))
+      expect(devto.made).toHaveLength(0)
+      expect((await crosspostOf(sql, id)).crosspostedAt).toBeNull()
+    } finally {
+      release()
+      await holder
+    }
+
+    await job(crosspostEvent(id))
+    expect(devto.made).toHaveLength(1)
+    expect((await crosspostOf(sql, id)).crosspostedAt).not.toBeNull()
+  })
+})
+
+Deno.test(`blog: the publishing migration marks posts already live as cross-posted, and no others (#809)`, async () => {
+  const settings = buildPostgresOptions(requireDbConnection())
+  const admin = postgres({ ...settings, max: 1, onnotice: () => {} })
+  const schema = `blog_migration_test_${uuidV7().replaceAll(`-`, ``)}`
+  const sql = postgres({
+    ...settings,
+    max: 1,
+    transform: postgres.camel,
+    connection: { options: `-c search_path=${schema}` },
+    onnotice: () => {},
+  })
+  try {
+    await admin`CREATE SCHEMA ${admin(schema)}`
+    const names = migrationNames()
+    const at = names.indexOf(`2026_12_14_0004_blog_publishing.sql`)
+    expect(at).toBeGreaterThan(0)
+    await applyMigrations(sql, names.slice(0, at))
+
+    const [live, draft] = [uuidV7(), uuidV7()]
+    await sql`
+      INSERT INTO blog_posts (id, slug, title, description, language, status, publish_at, published_at)
+      VALUES (${live}, 'live', 'Live', 'd', 'en', 'published', now(), now())
+    `
+    await sql`
+      INSERT INTO blog_posts (id, slug, title, description, language, status)
+      VALUES (${draft}, 'draft', 'Draft', 'd', 'en', 'draft')
+    `
+
+    await applyMigrations(sql, names.slice(at))
+
+    const rows = await sql<{ id: string; crossposted: boolean }[]>`
+      SELECT id, crossposted_at IS NOT NULL AS crossposted FROM blog_posts
+    `
+    expect(Object.fromEntries(rows.map((row) => [row.id, row.crossposted]))).toEqual({
+      [live]: true,
+      [draft]: false,
+    })
+  } finally {
+    await sql.end({ timeout: 5 })
+    await admin`DROP SCHEMA IF EXISTS ${admin(schema)} CASCADE`
+    await admin.end({ timeout: 5 })
+  }
 })
 
 Deno.test(`blog: a post going live queues each automatic channel's job once, with the newsletter off (#839)`, async () => {

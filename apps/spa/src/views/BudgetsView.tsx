@@ -4,29 +4,31 @@ import { useLocation } from "wouter-preact"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { entitlementsOf } from "@domain/billing"
 import { BudgetMethod } from "@domain/budgets"
-import { canMutateNotes, canRename, groupTimeZone } from "@domain/groups"
+import { canRename, canWrite, groupTimeZone } from "@domain/groups"
 import { amountDecimals } from "@domain/money"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { formatMoney } from "@spy4x/platform/universal/money"
 import { currentPeriod, periodLabel, periodOf, PeriodUnit } from "@spy4x/time/period"
-import { type BudgetActions, BudgetsScreen } from "@ui/budgets-screen.tsx"
-import type { AssignActions } from "@ui/budget-envelopes.tsx"
-import type { MoveActions } from "@ui/budget-move.tsx"
-import { messageText } from "@ui/message.ts"
-import { CHOOSE_METHOD_QUERY } from "@ui/budget-method.tsx"
-import { GROUP_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { type BudgetActions, BudgetsScreen } from "@ui/budgets/budgets-screen.tsx"
+import type { AssignActions } from "@ui/budgets/budget-envelopes.tsx"
+import type { MoveActions } from "@ui/budgets/budget-move.tsx"
+import { messageText } from "@ui/shell/message.ts"
+import { CHOOSE_METHOD_QUERY } from "@ui/budgets/budget-method.tsx"
+import { GROUP_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { singleKeys } from "@platform/shortcuts.ts"
 import { billingStore } from "../state/billing.ts"
 import { budgetMethodStore } from "../state/budget-method.ts"
 import { type BudgetMoved, budgetsStore } from "../state/budgets.ts"
 import { categoriesStore } from "../state/categories.ts"
+import { siteOrigin } from "../state/demo.ts"
 import { groupsStore } from "../state/groups.ts"
 import { toasts } from "../state/toasts.ts"
 import { categoryRow } from "./CategoriesView.tsx"
 import { announceInterruption } from "./budget-interruption.ts"
 import { offersMove, zonedMonth } from "./budgets-month.ts"
+import { HELP_SLUGS, helpHref } from "./help-href.ts"
 import { useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
 import type { BudgetsPageActions } from "./shortcuts.ts"
 
@@ -93,7 +95,7 @@ export function BudgetsView() {
     budgetsMonthKeys.value = true
     return () => budgetsMonthKeys.value = false
   }, [hasGroup])
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const canChangeMethod = membership ? canRename(membership.role) : false
   const current = billingStore.current.value
   const billing = current?.groupId === groupId ? current.billing : null
@@ -104,7 +106,7 @@ export function BudgetsView() {
   const methodView = budgetMethodStore.groupId.value === groupId
     ? budgetMethodStore.view.value
     : null
-  const assignable = canWrite && budgets?.method === BudgetMethod.ENVELOPES &&
+  const assignable = writable && budgets?.method === BudgetMethod.ENVELOPES &&
     month >= thisMonth && store.savedAt.value === null
 
   const actions: BudgetActions = {
@@ -200,7 +202,7 @@ export function BudgetsView() {
   }
 
   const movable = offersMove({
-    canWrite,
+    canWrite: writable,
     envelopes: budgets?.method === BudgetMethod.ENVELOPES,
     month,
     thisMonth,
@@ -283,7 +285,7 @@ export function BudgetsView() {
 
   return (
     <BudgetsScreen
-      group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+      group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
       month={month}
       now={now}
       timeZone={timeZone}
@@ -301,14 +303,15 @@ export function BudgetsView() {
       }}
       form={store.form.value}
       saving={store.saving.value}
-      actions={canWrite ? actions : undefined}
+      actions={writable ? actions : undefined}
       assignForm={store.assignForm.value}
-      assignActions={canWrite && online.online.value ? assignActions : undefined}
+      assignActions={writable && online.online.value ? assignActions : undefined}
       assignSameFailure={store.sameFailure.value}
       moveForm={store.moveForm.value}
       moveActions={movable ? moveActions : undefined}
       currentMethod={methodView?.method ?? null}
       canChangeMethod={canChangeMethod}
+      helpHref={helpHref(siteOrigin.value, HELP_SLUGS.budgets)}
       navigate={navigate}
     />
   )

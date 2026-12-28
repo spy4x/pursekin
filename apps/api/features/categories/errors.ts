@@ -7,13 +7,19 @@ import {
 } from "@domain/categories"
 import { AccessError } from "@domain/identity"
 import type { APIContext } from "../../_types.ts"
-import { codeForStatus, errorResponse, fieldsOf } from "../../services/error-response.ts"
+import {
+  codeForStatus,
+  errorResponse,
+  fieldsOf,
+  VIEW_ONLY_MESSAGE,
+} from "../../services/error-response.ts"
 
 export type CategoryFeatureErrorCode =
   | CategoryErrorCode
   | "AUTH_REQUIRED"
   | "INTERNAL_ERROR"
   | "MFA_REQUIRED"
+  | "VIEW_ONLY"
 
 /** A refusal the REST route makes itself, before anything is dispatched. */
 export class CategoryFeatureError extends Error {
@@ -48,6 +54,7 @@ export const CATEGORY_ERROR_DEFINITIONS: Record<CategoryFeatureErrorCode, ErrorD
     message: "A category's kind is fixed once entries or repeating entries use it",
   },
   MFA_REQUIRED: { status: 401, message: "Complete MFA to access categories" },
+  VIEW_ONLY: { status: 403, message: VIEW_ONLY_MESSAGE },
   ROLE_INSUFFICIENT: { status: 403, message: "Only an editor can change categories" },
   VERSION_CONFLICT: { status: 409, message: "The category was changed by someone else" },
 }

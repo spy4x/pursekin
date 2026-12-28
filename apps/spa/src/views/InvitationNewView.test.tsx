@@ -18,6 +18,7 @@ import type { User } from "@domain/identity"
 import appEn from "@i18n/app/en.ts"
 import { billingStore } from "../state/billing.ts"
 import { groupsStore } from "../state/groups.ts"
+import { leaveGuard } from "../state/leave.ts"
 import { invitationsStore } from "../state/invitations.ts"
 import { sessionState } from "../state/session.ts"
 import { InvitationNewView } from "./InvitationNewView.tsx"
@@ -126,9 +127,15 @@ describe("InvitationNewView", () => {
       hasCustomer: false,
       trialEnd: null,
       notice: null,
+      owned: false,
       seatPrice: null,
       period: null,
       gift: null,
+      referralCode: null,
+      products: [],
+      purchases: [],
+      notesUsed: null,
+      membersUsed: null,
     })
     const hint = appEn["GroupInvitations.viewersOnly"]
 
@@ -156,9 +163,15 @@ describe("InvitationNewView", () => {
         hasCustomer: true,
         trialEnd: null,
         notice: null,
+        owned: false,
         seatPrice: { seats: 2, amount: 900, currency: "EUR", period: BillingPeriod.Monthly },
         period: BillingPeriod.Monthly,
         gift: null,
+        referralCode: null,
+        products: [],
+        purchases: [],
+        notesUsed: null,
+        membersUsed: null,
       },
     }
     const box = (html: string) => html.match(/<input[^>]*name="acceptSeatPrice"[^>]*>/)?.[0] ?? ""
@@ -181,6 +194,38 @@ describe("InvitationNewView", () => {
     const other = renderInvite(GroupRole.OWNER)
     expect(other).toContain("That address is not valid")
     expect(other).not.toContain(`id="invitation-seat-price-error"`)
+  })
+
+  it("shows an unreachable server, a lost role and a rate limit under the form, not at the address", () => {
+    const email = (html: string) => html.match(/<input[^>]*name="email"[^>]*>/)?.[0] ?? ""
+    const refusals = [
+      { message: { key: "GroupInvitations.unreachable" }, code: null },
+      { message: "Your role no longer lets you invite", code: "ROLE_INSUFFICIENT" },
+      { message: "Too many requests, wait a minute", code: "RATE_LIMITED" },
+    ]
+    for (const { message, code } of refusals) {
+      invitationsStore.createError.value = { message, code, plan: null, atEmail: false }
+      const html = renderInvite(GroupRole.OWNER)
+      const under = html.indexOf(`data-e2e="invitation-error"`)
+      expect(under).toBeGreaterThan(html.indexOf(`name="email"`))
+      expect(html.slice(under, html.indexOf(`data-e2e="invitation-create"`))).toContain(
+        typeof message === "string" ? message : appEn["GroupInvitations.unreachable"],
+      )
+      expect(email(html)).not.toContain("aria-invalid")
+    }
+  })
+
+  it("shows a refusal the API ties to the email field at the address", () => {
+    invitationsStore.createError.value = {
+      message: "The e-mail address is invalid",
+      code: "INVALID_REQUEST",
+      plan: null,
+      atEmail: true,
+    }
+    const html = renderInvite(GroupRole.OWNER)
+    expect(html.match(/<input[^>]*name="email"[^>]*>/)?.[0]).toContain("aria-invalid")
+    expect(html.match(/The e-mail address is invalid/g)).toHaveLength(1)
+    expect(html).not.toContain(`data-e2e="invitation-error"`)
   })
 
   it("shows a refusal for the creator's unverified address above the buttons with a way to the profile, not at the invitee's address", () => {
@@ -240,9 +285,15 @@ describe("InvitationNewView", () => {
           hasCustomer: true,
           trialEnd: null,
           notice: null,
+          owned: false,
           seatPrice: { seats: 2, amount: 900, currency: "EUR", period: BillingPeriod.Monthly },
           period: BillingPeriod.Monthly,
           gift: null,
+          referralCode: null,
+          products: [],
+          purchases: [],
+          notesUsed: null,
+          membersUsed: null,
         },
       }
     }
@@ -349,6 +400,29 @@ describe("InvitationNewView in the browser", () => {
     await act(() => draw(<InvitationNewView groupId={known.id} />, root!))
   }
 
+  it(`asks before a shortcut or the palette leaves an unsaved invitation`, async () => {
+    await mount()
+    await act(() => {
+      invitationsStore.draft.value = { ...invitationsStore.draft.value, email: `ann@example.com` }
+    })
+    const visits: string[] = []
+    const leave = () => act(() => leaveGuard.navigate(() => visits.push(`/profile`)))
+    await leave()
+    expect(visits).toEqual([])
+
+    await act(() =>
+      document.querySelector<HTMLElement>(`[data-e2e=confirm-dialog-cancel]`)!.click()
+    )
+    expect(visits).toEqual([])
+    expect(invitationsStore.draft.value.email).toBe(`ann@example.com`)
+
+    await leave()
+    await act(() =>
+      document.querySelector<HTMLElement>(`[data-e2e=confirm-dialog-confirm]`)!.click()
+    )
+    expect(visits).toEqual([`/profile`])
+  })
+
   it("forgets the new link and the form when the page is left, so the link is shown once", async () => {
     await mount()
     await act(() => {
@@ -387,9 +461,15 @@ describe("InvitationNewView in the browser", () => {
         hasCustomer: false,
         trialEnd: null,
         notice: null,
+        owned: false,
         seatPrice: null,
         period: null,
         gift: null,
+        referralCode: null,
+        products: [],
+        purchases: [],
+        notesUsed: null,
+        membersUsed: null,
       },
     }
     await mount()

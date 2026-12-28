@@ -3,6 +3,7 @@ import { describe, it } from "@std/testing/bdd"
 import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
 import { BLOG_INTRO_MAX_LENGTH } from "@domain/blog"
 import {
+  loadsBlogPostFiles,
   parseSeedPost,
   readSeedPosts,
   SEED_TLDR_MAX,
@@ -87,10 +88,30 @@ function postWith(body: string, intro?: string): SeedPost {
   return parseSeedPost(name, text.replace(`The body.\n`, body))
 }
 
+/** Every post file of Pursekin's, sorted; a new post adds its own line. */
+const PURSEKIN_POSTS: string[] = [
+  `best-self-hosted-budget-apps.md`,
+  `does-ynab-support-multiple-currencies.md`,
+  `envelope-vs-zero-based-budgeting.md`,
+  `finanzguru-alternative-open-source.md`,
+  `haushaltsbuch-selbst-hosten.md`,
+  `kak-vesti-semeynyy-byudzhet.md`,
+  `what-the-first-version-of-my-finance-app-got-wrong.md`,
+]
+
 describe(`Seed's post files`, () => {
-  it(`reads Pursekin's empty seed-posts/ as no posts, so a Seed sync brought none`, async () => {
-    // Pursekin writes its posts in the admin app; Seed's files stay out (`.seed/skip`).
-    await expect(readSeedPosts(denoFileSystem)).resolves.toEqual([])
+  it(`holds only the posts listed as Pursekin's, so a Seed sync brought none of Seed's`, async () => {
+    // `.seed/skip` keeps Seed's posts out; one that slipped in would go live on Pursekin's blog.
+    const posts = await readSeedPosts(denoFileSystem)
+    expect(posts.map((post) => post.file).sort()).toEqual(PURSEKIN_POSTS)
+  })
+
+  it(`load with BLOG_POST_FILES or DEMO_MODE set to exactly "true", and otherwise not`, () => {
+    expect(loadsBlogPostFiles({ BLOG_POST_FILES: `true`, DEMO_MODE: `` })).toBe(true)
+    expect(loadsBlogPostFiles({ BLOG_POST_FILES: ``, DEMO_MODE: `true` })).toBe(true)
+    for (const off of [undefined, ``, `false`, `1`, `TRUE`, `yes`]) {
+      expect(loadsBlogPostFiles({ BLOG_POST_FILES: off, DEMO_MODE: off }), String(off)).toBe(false)
+    }
   })
 
   it(`reads the front matter into the blog's fields, with newsletter off by default`, () => {
@@ -285,7 +306,6 @@ describe(`Seed's post files`, () => {
 
 describe(`A post's opening (#1155)`, () => {
   it(`no post file opens with a paragraph about the post itself`, async () => {
-    // Pursekin has no post files (`.seed/skip`), so this holds for any a later sync brings.
     const posts = await readSeedPosts(denoFileSystem)
     expect(posts.flatMap(selfDescriptions)).toEqual([])
   })

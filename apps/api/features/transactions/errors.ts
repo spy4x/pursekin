@@ -7,13 +7,19 @@ import {
 } from "@domain/transactions"
 import { AccessError } from "@domain/identity"
 import type { APIContext } from "../../_types.ts"
-import { codeForStatus, errorResponse, fieldsOf } from "../../services/error-response.ts"
+import {
+  codeForStatus,
+  errorResponse,
+  fieldsOf,
+  VIEW_ONLY_MESSAGE,
+} from "../../services/error-response.ts"
 
 export type TransactionFeatureErrorCode =
   | TransactionErrorCode
   | "AUTH_REQUIRED"
   | "INTERNAL_ERROR"
   | "MFA_REQUIRED"
+  | "VIEW_ONLY"
 
 /** A refusal the REST route makes itself, before anything is dispatched. */
 export class TransactionFeatureError extends Error {
@@ -45,6 +51,7 @@ const ERROR_DEFINITIONS: Record<TransactionFeatureErrorCode, ErrorDefinition> = 
   INVALID_CURSOR: { status: 400, message: "Entry list cursor is invalid" },
   INVALID_REQUEST: { status: 400, message: "Request is invalid" },
   MFA_REQUIRED: { status: 401, message: "Complete MFA to access entries" },
+  VIEW_ONLY: { status: 403, message: VIEW_ONLY_MESSAGE },
   NO_RATE: { status: 409, message: "No exchange rate is known for the entry's date" },
   ROLE_INSUFFICIENT: { status: 403, message: "Only an editor can change entries" },
   TRANSACTION_NOT_FOUND: { status: 404, message: "Entry not found" },

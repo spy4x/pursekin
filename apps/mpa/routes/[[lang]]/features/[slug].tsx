@@ -17,6 +17,7 @@ import { Band } from "../../../components/band.tsx"
 import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
 import { FactList, NotYetList } from "../../../components/features-section.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import { shortcutKeys } from "../../../components/shortcut-keys.tsx"
 import {
   FEATURE_PAGES,
@@ -59,7 +60,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = featurePageIn(t, keys)
+    const page = featurePageIn(t, keys, ctx.state.billing)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -71,7 +72,12 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(t, ctx.state.webAppOrigin, page, language),
         }}
       >
-        <FeaturePageBody page={page} demo={demoHref(ctx.state)} />
+        <FeaturePageBody
+          page={page}
+          demo={demoHref(ctx.state)}
+          live={ctx.state.livePosts}
+          billing={ctx.state.billing}
+        />
       </SiteFrame>,
     )
   },
@@ -110,8 +116,9 @@ function pageJsonLd(
 }
 
 /** The feature `slug` as `/features` draws it, in the page's language. */
-function useFeature(slug: string): Feature {
-  const feature = tiers(useSite()).flatMap((tier) => tier.features).find((f) => f.id === slug)
+function useFeature(slug: string, billing: boolean): Feature {
+  const feature = tiers(useSite(), billing).flatMap((tier) => tier.features)
+    .find((f) => f.id === slug)
   if (!feature) throw new Error(`The feature page "${slug}" has no feature in tiers()`)
   return feature
 }
@@ -144,9 +151,16 @@ function CodePath({ path }: { path: string }) {
  * 1280 px "On this page" stands beside the body, in the blog post's grid. `demo` is the public
  * demo's address, linked under the answer.
  */
-function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): JSX.Element {
+function FeaturePageBody(
+  { page, demo, live, billing }: {
+    page: FeaturePage
+    demo: string
+    live: State[`livePosts`]
+    billing: boolean
+  },
+): JSX.Element {
   const { t, href, rich } = useSite()
-  const feature = useFeature(page.feature ?? page.slug)
+  const feature = useFeature(page.feature ?? page.slug, billing)
   const format = useFormat().utc()
   const sections = featurePageSections(t, page, feature)
   const code = page.code ?? feature.code.href
@@ -239,6 +253,7 @@ function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): J
                   })}
                 </a>
               </div>
+              <PostLine path={featurePath(page.slug)} live={live} />
             </Section>
           )}
           {drawn.has(`limits`) && (
@@ -265,14 +280,15 @@ function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): J
 }
 
 /**
- * The three feature pages after this one as cards, wrapping round at the end so every page is
- * offered on three others, then the way to every feature.
+ * Three other feature pages as cards: the page's `related` one, if it names one, then the pages
+ * after it, wrapping round at the end so no page is left out. Then the way to every feature.
  */
 function OtherFeatures({ current }: { current: string }): JSX.Element {
   const { t, language, href } = useSite()
   const at = FEATURE_PAGES.findIndex(({ slug }) => slug === current)
-  const others = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
-    .map((other) => featurePageIn(t, other))
+  const next = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
+  const others = FEATURE_PAGES.filter(({ slug }) => slug === FEATURE_PAGES[at].related)
+    .concat(next).slice(0, 3).map((other) => featurePageIn(t, other))
   return (
     <Band id="other-features" labelledBy="other-features-title">
       <div class="flex flex-col gap-8">

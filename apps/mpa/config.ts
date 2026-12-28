@@ -1,6 +1,8 @@
-import { FORM_ACTIONS } from "@ui/progressive.tsx"
+import type { Product } from "@domain/billing"
+import { FORM_ACTIONS } from "@ui/shell/progressive.tsx"
 import { readIndexNowKey } from "@domain/blog"
 import { isDemoMode } from "@server/auth/demo-accounts.ts"
+import { lifetimePrices, pricedProducts } from "@server/billing/lifetime-prices.ts"
 import { readNotesSetup } from "@server/notes/setup.ts"
 
 /** What the MPA needs to know about its surroundings. */
@@ -40,6 +42,24 @@ export interface MpaConfig {
    * counts as on.
    */
   notes?: boolean
+  /**
+   * Whether the site names the price, offers an account and has the pages about the cloud
+   * (`CLOUD_PAGES` in `pages.ts`): on when
+   * `BILLING_PROVIDER` sells plans, as the API reads it (`readBillingSetup`). Missing counts as off.
+   */
+  billing?: boolean
+  /**
+   * The products the checkout can sell, so the lifetime plan is offered only at a price it has:
+   * those whose price id is set, read as the API reads them (`lifetimePrices`). None while billing
+   * is off. Missing counts as none.
+   */
+  products?: readonly Product[]
+  /**
+   * Whether `/pricing`, `/features` and the site's search name the referral reward: on when
+   * `BILLING_REFERRALS` is `true` and billing is on, as the API reads them (`readBillingSetup`).
+   * Missing counts as off.
+   */
+  referrals?: boolean
   /**
    * The bot check's public Turnstile site key, from `TURNSTILE_SITE_KEY` (docs/bot-check.md): the
    * subscribe form shows Cloudflare's widget, and the policy allows its script and frame.
@@ -83,10 +103,12 @@ export const ROBOTS_POLICY: RobotsPolicy = {
  * Reads the configuration from the environment: `ENV`, `DOMAIN` (as the API reads them), `API_URL`
  * and `MPA_DOMAIN`, the optional pair `MPA_UMAMI_ORIGIN` and `MPA_UMAMI_WEBSITE_ID`, and the
  * optional `INDEXNOW_KEY` and `DEMO_ORIGIN`, `DEMO_MODE` with `ADMIN_DOMAIN`, `NOTES` and
- * `TURNSTILE_SITE_KEY`. Throws when a
+ * `TURNSTILE_SITE_KEY`, `BILLING_PROVIDER`, `BILLING_REFERRALS` and the lifetime plan's
+ * `STRIPE_PRICE_PRO_LIFETIME_LAUNCH` and `STRIPE_PRICE_PRO_LIFETIME`. Throws when a
  * required one is missing, when `MPA_DOMAIN` carries a scheme (it would become the host `https`),
  * when only one of the Umami pair is set, when the IndexNow key is malformed, or when `DEMO_ORIGIN`
- * is not a bare `https:` origin, so a misconfigured MPA refuses to start.
+ * is not a bare `https:` origin, so a misconfigured MPA refuses to start. A bad billing value only
+ * leaves the prices and the referral reward unnamed: the API is the one that refuses it.
  */
 export function readMpaConfig(env: { get(name: string): string | undefined }): MpaConfig {
   const required = (name: string): string => {
@@ -98,6 +120,8 @@ export function readMpaConfig(env: { get(name: string): string | undefined }): M
   if (required("MPA_DOMAIN").includes("://")) {
     throw new Error("MPA_DOMAIN must be a host such as www.example.com, without a scheme")
   }
+  const provider = readBilling(env)
+  const billing = provider !== `off`
   const apiOrigin = new URL(`${scheme}://${required("DOMAIN")}`).origin
   return {
     apiUrl: new URL(required("API_URL")).origin,
@@ -111,7 +135,22 @@ export function readMpaConfig(env: { get(name: string): string | undefined }): M
     demoOrigin: readDemoOrigin(env.get("DEMO_ORIGIN")),
     notes: readNotesSetup(env).on,
     botCheckSiteKey: env.get("TURNSTILE_SITE_KEY")?.trim() || undefined,
+    billing,
+    products: billing ? pricedProducts(lifetimePrices(env, { fake: provider === `fake` })) : [],
+    referrals: billing && env.get("BILLING_REFERRALS") === `true`,
   }
+}
+
+/**
+ * Who `BILLING_PROVIDER` has take payments: `off` for a value that the API refuses. Missing Stripe
+ * keys stop the API only; the website never receives them.
+ */
+function readBilling(
+  env: { get(name: string): string | undefined },
+): "stripe" | "fake" | "off" {
+  const dev = env.get("ENV") === `dev`
+  const provider = env.get("BILLING_PROVIDER") || (dev ? `fake` : `off`)
+  return provider === `stripe` || (provider === `fake` && dev) ? provider : `off`
 }
 
 /** An `https:` origin and nothing more, or `undefined` when the setting is empty. */

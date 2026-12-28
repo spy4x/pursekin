@@ -37,8 +37,7 @@ Keywords are separated by commas with no space after them, and repeat no word of
 the App Store already searches.
 
 The texts claim only what the iOS app does today: sign-in with a password or an email code (not
-Google, GitHub or a passkey), no push notifications, offline after the first start, sign-up by
-invitation (`SIGN_UP=invite`), and nothing for sale in the app ([docs/ios.md](../ios.md), "Known
+Google, GitHub or a passkey), no push notifications, offline after the first start, and nothing for sale in the app ([docs/ios.md](../ios.md), "Known
 gaps"). They follow [google-play.md](google-play.md); the description drops "free" and lists bills
 where Play's lists subscriptions, so nothing on the page reads as a price or a plan. The privacy
 policy is English at every language's address, so the one URL serves every listing.
@@ -69,10 +68,10 @@ Keywords (98 bytes):
 expense,finance,household,shared,couple,expat,spending,bank,import,offline,exchange,crypto,planner
 ```
 
-Description (1976):
+Description (1935):
 
 ```text
-Pursekin is a finance tracker for a person or a family whose money lives in more than one currency. Every account keeps its own currency, and you see one honest total.
+Pursekin is an open-source, multi-currency budget app for couples, families and individuals. Every account keeps its own currency, and you see one honest total.
 
 • Accounts in any currency, crypto included. Every total shows in your household's main currency, converted at the rate of the day the money moved.
 • Income and expenses in a few taps, each with a category and a memo. The original amount stays next to the converted one.
@@ -92,7 +91,7 @@ Pursekin shows no ads and sells no data. Your household's accounts and transacti
 Open source
 Pursekin is open source under AGPL-3.0. This app connects to Pursekin's cloud at app.pursekin.com; you can also run Pursekin on your own server and use it in a browser.
 
-Sign-up is by invitation for now. In the app you sign in with your email and password, or with a code sent to your email.
+In the app you sign in with your email and password, or with a code sent to your email.
 ```
 
 ### Russian
@@ -121,7 +120,7 @@ Keywords (95 bytes):
 финансы,деньги,семья,траты,курс,доходы,лимит,экспат
 ```
 
-Description (1994):
+Description (1954):
 
 ```text
 Pursekin — учёт личных финансов для человека или семьи, у которых деньги лежат в разных валютах. Каждый счёт ведётся в своей валюте, а итог вы видите один.
@@ -144,7 +143,7 @@ Pursekin — учёт личных финансов для человека ил
 Открытый код
 Исходный код Pursekin открыт под лицензией AGPL-3.0. Это приложение работает с облаком Pursekin на app.pursekin.com; Pursekin можно также запустить на своём сервере и пользоваться им в браузере.
 
-Регистрация пока только по приглашению. В приложении вы входите по email и паролю или по коду, который придёт на почту.
+В приложении вы входите по email и паролю или по коду, который придёт на почту.
 ```
 
 ### Spanish (Spain)
@@ -173,7 +172,7 @@ Keywords (93 bytes):
 finanzas,ahorro,hogar,pareja,divisas,cuentas,dinero,expatriado,cartera,control,banco,ingresos
 ```
 
-Description (2057):
+Description (2011):
 
 ```text
 Pursekin es una app de finanzas personales para una persona o una familia cuyo dinero está en más de una moneda. Cada cuenta lleva su propia moneda y tú ves un único total.
@@ -196,7 +195,7 @@ Pursekin no muestra anuncios ni vende datos. Las cuentas y movimientos de tu hog
 Código abierto
 Pursekin es de código abierto, con licencia AGPL-3.0. Esta app se conecta a la nube de Pursekin en app.pursekin.com; también puedes instalar Pursekin en tu propio servidor y usarlo en el navegador.
 
-Por ahora el registro es solo por invitación. En la app entras con tu correo y contraseña, o con un código que te llega por correo.
+En la app entras con tu correo y contraseña, o con un código que te llega por correo.
 ```
 
 ### German
@@ -225,7 +224,7 @@ Keywords (95 bytes):
 budget,ausgaben,familie,paar,geld,konten,devisen,expat,einnahmen,sparen,finanzplaner,kassenbuch
 ```
 
-Description (2287):
+Description (2236):
 
 ```text
 Pursekin ist ein Haushaltsbuch für eine Person oder eine Familie, deren Geld in mehr als einer Währung liegt. Jedes Konto bleibt in seiner eigenen Währung, und du siehst eine ehrliche Summe.
@@ -248,7 +247,7 @@ Pursekin zeigt keine Werbung und verkauft keine Daten. Die Konten und Buchungen 
 Open Source
 Pursekin ist Open Source unter AGPL-3.0. Diese App verbindet sich mit Pursekins Cloud unter app.pursekin.com; du kannst Pursekin auch auf deinem eigenen Server betreiben und im Browser nutzen.
 
-Die Registrierung läuft vorerst nur auf Einladung. In der App meldest du dich mit E-Mail und Passwort an oder mit einem Code, den du per E-Mail bekommst.
+In der App meldest du dich mit E-Mail und Passwort an oder mit einem Code, den du per E-Mail bekommst.
 ```
 
 ### Portuguese (Brazil)
@@ -277,7 +276,7 @@ Keywords (96 bytes):
 orçamento,controle,despesas,casal,dinheiro,contas,câmbio,expatriado,carteira,planilha,receitas
 ```
 
-Description (2078):
+Description (2035):
 
 ```text
 O Pursekin é um app de controle financeiro para uma pessoa ou uma família com dinheiro em mais de uma moeda. Cada conta fica na própria moeda, e você vê um único total.
@@ -300,7 +299,7 @@ O Pursekin não mostra anúncios e não vende dados. As contas e os lançamentos
 Código aberto
 O Pursekin é de código aberto, sob a licença AGPL-3.0. Este app se conecta à nuvem do Pursekin em app.pursekin.com; você também pode rodar o Pursekin no seu próprio servidor e usá-lo no navegador.
 
-Por enquanto, o cadastro é só por convite. No app, você entra com e-mail e senha, ou com um código enviado para o seu e-mail.
+No app, você entra com e-mail e senha, ou com um código enviado para o seu e-mail.
 ```
 
 ### Arabic
@@ -329,7 +328,7 @@ Keywords (94 bytes):
 مصاريف,مالية,محفظة,دخل,حسابات,صرف,عائلة,ادخار,زوجين
 ```
 
-Description (1708):
+Description (1680):
 
 ```text
 Pursekin تطبيق لإدارة الأموال الشخصية لفرد أو أسرة تتوزع أموالها على أكثر من عملة. يحتفظ كل حساب بعملته، وترى أنت مجموعًا واحدًا.
@@ -352,7 +351,7 @@ Pursekin تطبيق لإدارة الأموال الشخصية لفرد أو أ�
 مفتوح المصدر
 Pursekin مفتوح المصدر بترخيص AGPL-3.0. يتصل هذا التطبيق بسحابة Pursekin على app.pursekin.com، ويمكنك أيضًا تشغيل Pursekin على خادمك الخاص واستخدامه في المتصفح.
 
-التسجيل حاليًا بالدعوة فقط. تسجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور، أو برمز يصلك على بريدك.
+تسجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور، أو برمز يصلك على بريدك.
 ```
 
 ### French
@@ -381,7 +380,7 @@ Keywords (99 bytes):
 finances,foyer,couple,argent,comptes,dépense,expatrié,portefeuille,revenus,épargne,banque,change
 ```
 
-Description (2247):
+Description (2182):
 
 ```text
 Pursekin est une app de finances personnelles pour une personne ou une famille dont l’argent est dans plusieurs devises. Chaque compte garde sa devise, et vous voyez un seul total.
@@ -404,7 +403,7 @@ Pursekin n’affiche aucune publicité et ne vend aucune donnée. Les comptes et
 Open source
 Pursekin est open source, sous licence AGPL-3.0. Cette app se connecte au cloud de Pursekin sur app.pursekin.com ; vous pouvez aussi installer Pursekin sur votre propre serveur et l’utiliser dans un navigateur.
 
-Pour l’instant, l’inscription se fait uniquement sur invitation. Dans l’app, vous vous connectez avec votre e-mail et votre mot de passe, ou avec un code reçu par e-mail.
+Dans l’app, vous vous connectez avec votre e-mail et votre mot de passe, ou avec un code reçu par e-mail.
 ```
 
 ### Japanese
@@ -433,7 +432,7 @@ Keywords (96 bytes):
 支出,収入,外貨,為替,夫婦,予算,口座,節約,海外在住,資産,お金,家族,共有
 ```
 
-Description (1005):
+Description (991):
 
 ```text
 Pursekin は、お金が複数の通貨にまたがる個人や家族のための家計簿アプリです。口座はそれぞれの通貨のまま、合計は一つにまとめて表示します。
@@ -456,7 +455,7 @@ Pursekin には広告がなく、データを販売することもありませ�
 オープンソース
 Pursekin はオープンソースソフトウェアです（AGPL-3.0）。このアプリは app.pursekin.com の Pursekin クラウドに接続します。自分のサーバーで Pursekin を動かし、ブラウザで使うこともできます。
 
-現在、新規登録は招待制です。アプリではメールアドレスとパスワード、またはメールに届くコードでサインインします。
+アプリではメールアドレスとパスワード、またはメールに届くコードでサインインします。
 ```
 
 ### Chinese (Simplified)
@@ -485,7 +484,7 @@ Keywords (97 bytes):
 理财,预算,汇率,外币,支出,收入,账本,夫妻,资产,钱包,海外,存钱,家人,共享
 ```
 
-Description (753):
+Description (744):
 
 ```text
 Pursekin 是一款记账应用，适合资金分布在多种货币中的个人或家庭。每个账户保留自己的币种，你看到的是一个统一的总额。
@@ -508,7 +507,7 @@ Pursekin 没有广告，也不出售数据。家庭的账户和交易只供家�
 开源
 Pursekin 是开源软件，采用 AGPL-3.0 许可证。此应用连接 app.pursekin.com 上的 Pursekin 云服务；你也可以在自己的服务器上运行 Pursekin，并在浏览器中使用。
 
-目前仅限受邀注册。在应用中，你可以用邮箱和密码登录，或使用发送到邮箱的验证码登录。
+在应用中，你可以用邮箱和密码登录，或使用发送到邮箱的验证码登录。
 ```
 
 ## URLs and copyright
@@ -563,9 +562,9 @@ is used for tracking.
 | Diagnostics: Other Diagnostic Data           | Yes       | App Functionality                                  | The server keeps request logs and metrics, with IP addresses, to run and fix the service (`#website`). Declared as linked, because a log line can be matched to a signed-in request.                                                                                           |
 | Surroundings, Body, Other Data Types         | No        |                                                    | None.                                                                                                                                                                                                                                                                            |
 
-Statement reading with AI (DeepSeek, or the household's own provider) is off unless a household
-turns it on, and it receives a masked sample with every letter and digit replaced (`#ai`): it names
-no person and holds none of the household's data, so it adds no data type.
+Pursekin's cloud offers no statement reading with AI yet. When it does, DeepSeek receives a masked
+sample with every letter and digit outside the header row replaced, only after a person sees it and
+sends it (`#ai`): it names no person and holds none of the household's data, so it adds no data type.
 
 ## Age rating
 
@@ -586,7 +585,7 @@ Answer the questionnaire like this; the result is 4+.
 
 ## App Review information
 
-**Sign-in required: yes.** Everything needs an account, and sign-up is by invitation. Before
+**Sign-in required: yes.** Everything needs an account. Before
 submitting, the owner creates an account for Apple's reviewers on app.pursekin.com that signs in with
 an email and a password, and adds it to a household with sample accounts and transactions. Its email
 and password go into App Store Connect, the version's "App Review Information", "Sign-In

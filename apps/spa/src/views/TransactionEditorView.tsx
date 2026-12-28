@@ -5,10 +5,17 @@ import { useFormat, When } from "@spy4x/preact-ui/format"
 import { Rich } from "@spy4x/preact-ui/i18n"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
-import { TransactionEditorScreen } from "@ui/transaction-editor-screen.tsx"
-import { readNext, RECURRING_PATHS, TRANSACTION_PATHS, TRANSFER_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { CategoryKind } from "@domain/categories"
+import { canWrite, groupTimeZone } from "@domain/groups"
+import { TransactionKind } from "@domain/transactions"
+import { TransactionEditorScreen } from "@ui/transactions/transaction-editor-screen.tsx"
+import {
+  readNext,
+  RECURRING_PATHS,
+  TRANSACTION_PATHS,
+  TRANSFER_PATHS,
+} from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -48,6 +55,8 @@ export function TransactionEditorView(
   const search = new URLSearchParams(useSearch())
   const back = readNext(search) ?? TRANSACTION_PATHS.list
   const field = search.get("field")
+  const accountId = search.get("account")
+  const categoryId = search.get("category")
   useEffect(() => network.watch(), [])
   useEffect(() => {
     if (!groupId) return
@@ -60,25 +69,47 @@ export function TransactionEditorView(
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const youId = sessionState.value.user?.id ?? null
   const entry = transactionId === null ? undefined : store.byId.value.get(transactionId)
   const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
+  const categoriesReady = !categoryId ||
+    (categoriesStore.groupId.value === groupId && !categoriesStore.loading.value)
   const entriesReady = store.groupId.value === groupId &&
     (store.loaded.value || !store.loading.value)
   const form = store.form.value
-  // The quick entry is prefilled once the accounts and the device's entries are read, so the last
-  // entry's account and category are there to take.
+  // Apply link choices only to a fresh form. A refresh must never replace a draft.
   useEffect(() => {
-    if (transactionId !== null || !membership || !accountsReady || !entriesReady) return
-    if (form?.id === null) return
-    store.startCreate(prefillEntry({
+    if (transactionId !== null || !membership || store.form.value?.id === null) return
+    if (!accountsReady || !categoriesReady || !entriesReady) return
+    const initial = prefillEntry({
       transactions: store.transactions.value,
       accounts: accountsStore.accounts.value,
       userId: youId,
       today: todayInTz(groupTimeZone(membership)),
-    }))
-  }, [transactionId, membership?.id, accountsReady, entriesReady])
+    })
+    const account = accountId && accountsStore.byId.value.get(accountId)
+    if (account && account.groupId === groupId && !account.archivedAt) {
+      initial.accountId = account.id
+      initial.currency = account.currency
+    }
+    const category = categoryId && categoriesStore.byId.value.get(categoryId)
+    if (category && category.groupId === groupId && !category.archivedAt) {
+      initial.categoryId = category.id
+      initial.kind = category.kind === CategoryKind.INCOME
+        ? TransactionKind.INCOME
+        : TransactionKind.EXPENSE
+    }
+    store.startCreate(initial)
+  }, [
+    transactionId,
+    membership?.id,
+    accountsReady,
+    categoriesReady,
+    entriesReady,
+    accountId,
+    categoryId,
+  ])
   useEffect(() => {
     if (transactionId !== null && entry) store.startEdit(entry.id)
   }, [transactionId, entry, form === null])
@@ -96,7 +127,7 @@ export function TransactionEditorView(
   return (
     <>
       <TransactionEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         loading={loading}
         notFound={transactionId !== null && !entry && entriesReady && !!membership}
         transaction={row}
@@ -160,12 +191,12 @@ export function TransactionEditorView(
             })
           }
         }}
-        onDelete={canWrite && entry
+        onDelete={writable && entry
           ? async () => {
             if (await store.remove(entry.id)) navigate(TRANSACTION_PATHS.list)
           }
           : undefined}
-        repeatHref={canWrite && entry ? RECURRING_PATHS.fromEntry(entry.id) : undefined}
+        repeatHref={writable && entry ? RECURRING_PATHS.fromEntry(entry.id) : undefined}
         pending={store.pendingId.value !== null}
         backHref={back}
         focusField={field === "account" || field === "category" ? field : null}
@@ -183,11 +214,11 @@ export function TransactionEditorView(
           }
           : undefined}
         recentCurrencies={accountsStore.currencies.value}
-        offline={canWrite && !network.online.value}
+        offline={writable && !network.online.value}
         navigate={navigate}
       />
       <UnsavedGuard
-        when={canWrite && store.unsaved.value}
+        when={writable && store.unsaved.value}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

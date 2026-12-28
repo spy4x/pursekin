@@ -72,14 +72,9 @@ const MAIL_BUDGETS = [
   `ratelimit-subscribe-ticket`,
 ]
 
-let ticketsIssued = 0
-
-/**
- * A ticket signed with `setup` as if issued `ageMs` before {@link START}. Each call stamps a
- * different millisecond, so no two share a ticket's budget.
- */
+/** A ticket signed with `setup` as if issued `ageMs` before {@link START}. */
 async function ticketAged(ageMs: number, setup = SETUP): Promise<string> {
-  const issuedAt = START - ageMs - ticketsIssued++
+  const issuedAt = START - ageMs
   return await (await createFormTickets(setup, () => issuedAt)).issue()
 }
 
@@ -301,6 +296,22 @@ describe(`POST /api/subscribers`, () => {
     )
   })
 
+  it(`spends none of the site's hourly share on an address over its own budget`, async () => {
+    const { app, confirmMails } = buildApp()
+    // One address asks as often as the whole site may mail, then as many strangers ask once each.
+    const emails = [
+      ...Array.from({ length: SUBSCRIBE_MAILS_SITE_WIDE }, () => `ada@example.com`),
+      ...Array.from({ length: SUBSCRIBE_MAILS_SITE_WIDE }, (_, n) => `stranger${n}@example.com`),
+    ]
+    for (const [attempt, email] of emails.entries()) {
+      const headers = { ...sameOriginWithoutCookieHeaders, "x-real-ip": `192.0.2.${attempt + 1}` }
+      await subscribe(app, { email, list: `news` }, headers)
+    }
+
+    const toStrangers = confirmMails.filter(([, email]) => email !== `ada@example.com`)
+    expect(toStrangers.length).toBe(SUBSCRIBE_MAILS_SITE_WIDE - SUBSCRIBE_MAILS_PER_RECIPIENT)
+  })
+
   it(`warns in the log, without an address, when the site's last confirm mail of the hour is queued`, async () => {
     const { app, confirmMails, logged } = buildApp()
     const logAfter: number[] = []
@@ -517,15 +528,22 @@ describe(`the subscribe form's ticket`, () => {
     expect({ status: answer.status, mails: answer.mails }).toEqual({ status: 202, mails: 1 })
   })
 
-  it(`stops mailing for one ticket after three uses in the hour, from any IP`, async () => {
-    const { app, confirmMails } = buildApp()
-    const ticket = await ticketAged(60_000)
-    for (let use = 0; use <= SUBSCRIBE_MAILS_PER_TICKET; use++) {
-      const headers = { ...sameOriginWithoutCookieHeaders, "x-real-ip": `192.0.2.${use + 1}` }
-      const body = { email: `person${use}@example.com`, list: `news`, ticket }
-      expect((await subscribe(app, body, headers)).status).toBe(202)
+  it(`gives tickets issued in the same millisecond three mails each across IPs`, async () => {
+    const { app, clock, confirmMails } = buildApp()
+    const issuer = await createFormTickets(SETUP, () => clock.at)
+    const tickets = await Promise.all([issuer.issue(), issuer.issue()])
+    expect(new Set(tickets).size).toBe(2)
+
+    clock.at += 2_000
+    for (const [index, ticket] of tickets.entries()) {
+      const before = confirmMails.length
+      for (let use = 0; use <= SUBSCRIBE_MAILS_PER_TICKET; use++) {
+        const headers = { ...sameOriginWithoutCookieHeaders, "x-real-ip": `192.0.2.${use + 1}` }
+        const body = { email: `person${index}-${use}@example.com`, list: `news`, ticket }
+        expect((await subscribe(app, body, headers)).status).toBe(202)
+        expect(confirmMails.length - before).toBe(Math.min(use + 1, 3))
+      }
     }
-    expect(confirmMails.length).toBe(SUBSCRIBE_MAILS_PER_TICKET)
   })
 
   it(`hands out an uncached ticket that a post accepts two seconds later, and not before`, async () => {

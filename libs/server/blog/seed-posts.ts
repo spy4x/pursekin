@@ -3,6 +3,7 @@ import { type } from "arktype"
 import { extract } from "@std/front-matter/yaml"
 import { fromFileUrl, join } from "@std/path"
 import type { FileSystemPort } from "@spy4x/platform/server"
+import { createLogger, type Logger } from "@spy4x/platform/universal/logger"
 import { hasUnstorableTextCharacters } from "@spy4x/platform/universal/text"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import {
@@ -15,14 +16,15 @@ import {
 } from "@domain/blog"
 import { LANGUAGES } from "@domain/identity"
 import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
+import { isDemoMode } from "@server/auth/demo-accounts.ts"
 import { queueDueBlogJobs } from "./blog-publish-job.ts"
 import { queueBlogIndexNow } from "./blog-indexnow-job.ts"
 import type { BlogPostRow } from "./postgres-blog-repository.ts"
 
 /**
  * Seed's own blog posts: Markdown files with YAML front matter in `seed-posts/`, loaded into
- * the blog's database only in demo mode, so a product built on Seed, which runs without it, never
- * gets them. The folder's README shows the format.
+ * the blog's database in demo mode, or with `BLOG_POST_FILES=true` in a product that keeps its own
+ * posts there. The folder's README shows the format.
  *
  * @module
  */
@@ -325,6 +327,7 @@ export async function upsertSeedPosts(
   sql: postgres.Sql,
   posts: readonly SeedPost[],
   now = new Date(),
+  log: Logger = createLogger({ fields: { service: `blog` } }),
 ): Promise<number> {
   const ordered = [...posts].sort((a, b) =>
     Number(a.translationOf !== null) - Number(b.translationOf !== null)
@@ -343,7 +346,7 @@ export async function upsertSeedPosts(
         FOR UPDATE
       `
       const skip = (why: string) => {
-        console.warn(`Seed post file "${post.file}" skipped: ${why}`)
+        log.warn(`Seed post file skipped`, { file: post.file, why })
         skipped.add(post.fields.slug)
       }
       if (!existing) {
@@ -447,19 +450,32 @@ export async function upsertSeedPosts(
 }
 
 /**
- * Loads Seed's post files into the blog when `demo` is on (`DEMO_MODE=true`), and does nothing,
- * reading no file, when it is off: a product built on Seed never gets Seed's posts. The worker
- * calls it at every start. Answers how many posts it wrote.
+ * Whether the worker loads the post files: on the public demo (`DEMO_MODE=true`), and in a product
+ * that keeps its own posts as files (`BLOG_POST_FILES=true`). Any other value is off.
  */
-export async function loadDemoBlogPosts(
+export function loadsBlogPostFiles(env: Record<string, string | undefined>): boolean {
+  return isDemoMode(env) || env.BLOG_POST_FILES === `true`
+}
+
+/**
+ * Loads the post files into the blog when `enabled` ({@link loadsBlogPostFiles}), and does nothing,
+ * reading no file, when not. The worker calls it at every start. Answers how many posts it wrote.
+ */
+export async function loadBlogPostFiles(
   sql: postgres.Sql,
   options: {
-    demo: boolean
+    enabled: boolean
     fs: Pick<FileSystemPort, `readDir` | `readText`>
     dir?: string
     now?: Date
+    log?: Logger
   },
 ): Promise<number> {
-  if (!options.demo) return 0
-  return await upsertSeedPosts(sql, await readSeedPosts(options.fs, options.dir), options.now)
+  if (!options.enabled) return 0
+  return await upsertSeedPosts(
+    sql,
+    await readSeedPosts(options.fs, options.dir),
+    options.now,
+    options.log,
+  )
 }

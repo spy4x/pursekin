@@ -1,4 +1,6 @@
 import { expect } from "@std/expect"
+import type postgres from "postgres"
+import { listenForInboxNews } from "./inbox-news.ts"
 import { describe, it } from "@std/testing/bdd"
 import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { RealtimeRequestError } from "@spy4x/realtime"
@@ -9,6 +11,8 @@ import { TagError, TagVersionConflictError } from "@domain/tags"
 import {
   AccessError,
   type Actor,
+  guestRefusal,
+  GuestRefusalError,
   parsePictureRequest,
   PictureError,
   pictureSignPayloadSchema,
@@ -100,6 +104,21 @@ describe("realtime socket service", () => {
     expect(socket.frames()).toEqual([
       { kind: "server.result", requestId: "r1", payload: { created: true } },
     ])
+    h.realtime.shutdown()
+  })
+
+  it("marks every call of a view-as socket as a view, so the command bus refuses its commands", async () => {
+    const h = harness()
+    const auth = { ...buildAuthData({ session: { id: 10 } }), viewAs: { operatorId: 7 } }
+    // The session as the hub reads it on each frame carries no view: the socket remembers it.
+    h.sessions.set(10, buildAuthData({ session: { id: 10 } }))
+    const socket = new FakeSocket("wss://app.example.com/api/ws")
+    socket.openFromPeer()
+    h.realtime.attach(socket, auth)
+
+    await send(socket, create("r1"))
+
+    expect(h.calls.map((call) => call.actor.viewAs)).toEqual([{ operatorId: 7 }])
     h.realtime.shutdown()
   })
 
@@ -373,6 +392,29 @@ describe("realtime socket revocation", () => {
     h.realtime.shutdown()
   })
 
+  it("starts no second sweep while the last one still runs", async () => {
+    const reads: Array<() => void> = []
+    const h = harness({
+      entitledSession: (id) =>
+        new Promise((resolve) => reads.push(() => resolve(h.sessions.get(id)!))),
+    })
+    connect(h, 1)
+    const stop = h.realtime.startRevalidation(15_000)
+
+    await h.clock.advance(45_000)
+    await drainMicrotasks()
+    expect(reads).toHaveLength(1)
+
+    reads[0]()
+    await drainMicrotasks()
+    await h.clock.advance(15_000)
+    await drainMicrotasks()
+    expect(reads).toHaveLength(2)
+
+    stop()
+    h.realtime.shutdown()
+  })
+
   it("keeps a socket open when its session cannot be read, and logs why", async () => {
     const h = harness({ entitledSession: () => Promise.reject(new Error("db down")) })
     const socket = connect(h, 1)
@@ -440,6 +482,125 @@ describe("realtime access loss", () => {
   })
 })
 
+/** Simulates Postgres dropping notifications during an outage and resubscribing without replay. */
+async function inbox(h: Harness) {
+  let online = true
+  let change!: (payload: string) => void
+  let subscribed!: () => void
+  const sql = {
+    listen(channel: string, message: typeof change, onListen: () => void) {
+      expect(channel).toBe("user_notification")
+      change = message
+      subscribed = onListen
+      subscribed()
+      // Like a reconnected client, retain both callbacks even after unlisten.
+      return Promise.resolve({ unlisten: () => Promise.resolve() })
+    },
+  } as postgres.Sql
+  const stop = await listenForInboxNews(sql, h.realtime)
+  return {
+    stop,
+    notify(userId: number) {
+      if (online) change(JSON.stringify({ userId }))
+    },
+    disconnect() {
+      online = false
+    },
+    reconnect() {
+      online = true
+      subscribed()
+    },
+  }
+}
+
+describe("inbox listener", () => {
+  it("recovers a missed inbox change with staggered hints to each user's own tabs", async () => {
+    const h = harness()
+    const first = connect(h, 1)
+    const second = connect(h, 1, 11)
+    const other = connect(h, 2)
+    const db = await inbox(h)
+    await h.clock.advance(3_000)
+    expect(first.frames()).toEqual([])
+    expect(other.frames()).toEqual([])
+
+    db.notify(1)
+    const hint = { kind: "change.hint", groupId: "user:1", aggregate: "user", sequence: 3_000 }
+    expect(first.frames()).toEqual([hint])
+    expect(second.frames()).toEqual([hint])
+    expect(other.frames()).toEqual([])
+    db.disconnect()
+    db.notify(2)
+    expect(other.frames()).toEqual([])
+    db.reconnect()
+    const newcomer = connect(h, 3)
+    await h.clock.advance(3_000)
+    expect(other.frames()).toEqual([{ ...hint, groupId: "user:2", sequence: 3_200 }])
+    expect(first.frames()).toEqual([hint, { ...hint, sequence: 3_100 }])
+    expect(second.frames()).toEqual(first.frames())
+    expect(newcomer.frames()).toEqual([])
+    await db.stop()
+    db.reconnect()
+    db.notify(3)
+    await h.clock.advance(3_000)
+    expect(newcomer.frames()).toEqual([])
+    h.realtime.shutdown()
+  })
+
+  it("refreshes 31 connected users within three seconds", async () => {
+    const h = harness()
+    const tabs = Array.from({ length: 31 }, (_, i) => connect(h, i + 1))
+    const db = await inbox(h)
+    db.reconnect()
+    await h.clock.advance(3_000)
+    for (const tab of tabs) expect(tab.frames()).toHaveLength(1)
+    await db.stop()
+    h.realtime.shutdown()
+  })
+
+  it("coalesces pending users and refreshes already served users after another gap", async () => {
+    const h = harness()
+    const first = connect(h, 1)
+    const other = connect(h, 2)
+    const db = await inbox(h)
+    const timers = h.clock.pendingTimers
+    db.reconnect()
+    await h.clock.advance(100)
+    expect(first.frames()).toHaveLength(1)
+    expect(other.frames()).toHaveLength(0)
+    db.reconnect()
+    db.reconnect()
+    expect(h.clock.pendingTimers).toBe(timers + 1)
+    await h.clock.advance(3_000)
+    expect(first.frames()).toHaveLength(2)
+    expect(other.frames()).toHaveLength(1)
+    expect(h.clock.pendingTimers).toBe(timers)
+    await db.stop()
+    h.realtime.shutdown()
+  })
+
+  it("skips empty and closed sockets and cancels pending hints on shutdown", async () => {
+    const h = harness()
+    const db = await inbox(h)
+    const timers = h.clock.pendingTimers
+    db.reconnect()
+    expect(h.clock.pendingTimers).toBe(timers)
+    const closed = connect(h, 1)
+    const live = connect(h, 2)
+    db.reconnect()
+    closed.close()
+    await h.clock.advance(3_000)
+    expect(closed.frames()).toEqual([])
+    expect(live.frames()).toHaveLength(1)
+    db.reconnect()
+    h.realtime.shutdown()
+    expect(h.clock.pendingTimers).toBe(0)
+    await h.clock.advance(3_000)
+    expect(live.frames()).toHaveLength(1)
+    await db.stop()
+  })
+})
+
 describe("realtime user hints", () => {
   it("hints every socket of the user who changed, and nobody else", async () => {
     const h = harness()
@@ -494,6 +655,7 @@ describe("toRequestError", () => {
     expect(code(new GroupError("ROLE_INSUFFICIENT", "x"))).toBe("forbidden")
     expect(code(new GroupError("USER_NOT_ACTIVE", "x"))).toBe("unauthorized")
     expect(code(new AccessError("MFA_REQUIRED", "x"))).toBe("unauthorized")
+    expect(code(new AccessError("VIEW_ONLY", "x"))).toBe("forbidden")
     expect(code(new IdempotencyError("KEY_REUSED", "x"))).toBe("conflict")
     expect(code(new IdempotencyError("IN_PROGRESS", "x"))).toBe("conflict")
     expect(code(new IdempotencyError("INVALID_KEY", "x"))).toBe("bad_request")
@@ -564,6 +726,13 @@ describe("toRequestError", () => {
       reason: "UPLOAD_BUDGET",
       details: { code: "UPLOAD_BUDGET", limit: null },
     })
+  })
+
+  it("answers a guest's refused command with the guest refusal REST sends", () => {
+    const { error } = guestRefusal("push")
+    expect(toRequestError(new GuestRefusalError("push"))).toEqual(
+      new RealtimeRequestError(error.code, error.message, error.details, error),
+    )
   })
 
   it("does not describe an unexpected failure", () => {

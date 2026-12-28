@@ -13,6 +13,7 @@ import {
 } from "@domain/goals"
 import type { Actor } from "@domain/identity"
 import type { Operations } from "@spy4x/realtime/operations"
+import type { OperationBuses } from "../operation-buses.ts"
 
 /** What the goal requests need from the app: the buses. */
 export interface GoalOperationDependencies {
@@ -20,6 +21,16 @@ export interface GoalOperationDependencies {
   update(command: GoalUpdateCommand): Promise<{ goal: Goal }>
   delete(command: GoalDeleteCommand): Promise<{ goal: Goal }>
   list(query: GoalListQuery): Promise<{ goals: Goal[] }>
+}
+
+/** {@link createGoalOperations} with each request dispatched on its bus. */
+export function goalOperationsOnBuses({ commandBus, queryBus }: OperationBuses): Operations<Actor> {
+  return createGoalOperations({
+    create: (command) => commandBus.execute(command),
+    update: (command) => commandBus.execute(command),
+    delete: (command) => commandBus.execute(command),
+    list: (query) => queryBus.execute(query),
+  })
 }
 
 /**

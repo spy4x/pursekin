@@ -28,6 +28,24 @@ export interface FeatureQuestion {
   id: string
   question: string
   answer: string
+  /** The answer while billing is off, when `answer` names the cloud's price. */
+  selfHostedAnswer?: string
+  /** A question about paying for the cloud, left out while billing is off. */
+  billing?: true
+}
+
+/** The questions in the language of `t`, as they read with `billing` (`State.billing`). */
+export function questionsIn(
+  t: Translator<string>,
+  questions: readonly FeatureQuestion[],
+  billing: boolean,
+): FeatureQuestion[] {
+  return questions.filter((entry) => billing || !entry.billing)
+    .map(({ id, question, answer, selfHostedAnswer }) => ({
+      id,
+      question: t.t(question),
+      answer: t.t(!billing && selfHostedAnswer || answer),
+    }))
 }
 
 /**
@@ -41,6 +59,8 @@ export interface FeaturePage {
   slug: string
   /** The feature's id in {@link tiers}, when it is not the slug. */
   feature?: string
+  /** The slug "Other features" offers first, when it is not one of the next three pages. */
+  related?: string
   /** The page's last crumb and its card's title under "Other features". */
   name: string
   /**
@@ -156,7 +176,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `for-families`,
-      height: 880,
+      height: 1000,
       alt: `FeaturePageHouseholds.alt`,
       caption: `FeaturePageHouseholds.caption`,
     },
@@ -285,7 +305,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `feature-transfers`,
-      height: 1504,
+      height: 576,
       alt: `FeaturePageTransfers.alt`,
       caption: `FeaturePageTransfers.caption`,
     },
@@ -325,6 +345,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-plan`,
         question: `FeaturePageBudgets.planQuestion`,
         answer: `FeaturePageBudgets.planAnswer`,
+        billing: true,
       },
     ],
     shot: {
@@ -369,6 +390,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-plan`,
         question: `FeaturePageGoals.planQuestion`,
         answer: `FeaturePageGoals.planAnswer`,
+        billing: true,
       },
     ],
     shot: {
@@ -417,7 +439,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `feature-telegram-bot`,
-      height: 802,
+      height: 883,
       alt: `FeaturePageTelegramBot.alt`,
       caption: `FeaturePageTelegramBot.caption`,
     },
@@ -468,12 +490,65 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageImport.alt`,
       caption: `FeaturePageImport.caption`,
     },
-    updated: `2026-12-01`,
+    updated: `2026-12-28`,
+  },
+  {
+    slug: `no-bank-login`,
+    related: `import`,
+    name: `FeaturePageNoBankLogin.name`,
+    title: `FeaturePageNoBankLogin.title`,
+    description: `FeaturePageNoBankLogin.description`,
+    h1: `FeaturePageNoBankLogin.h1`,
+    answer: `FeaturePageNoBankLogin.answer`,
+    summary: `FeaturePageNoBankLogin.summary`,
+    how: [`FeaturePageNoBankLogin.how1`, `FeaturePageNoBankLogin.how2`],
+    guide: `${DOCS_PATH}/import-statement`,
+    questions: [
+      {
+        id: `faq-access`,
+        question: `FeaturePageNoBankLogin.accessQuestion`,
+        answer: `FeaturePageNoBankLogin.accessAnswer`,
+      },
+      {
+        id: `faq-banks`,
+        question: `FeaturePageNoBankLogin.banksQuestion`,
+        answer: `FeaturePageNoBankLogin.banksAnswer`,
+      },
+      {
+        id: `faq-typing`,
+        question: `FeaturePageNoBankLogin.typingQuestion`,
+        answer: `FeaturePageNoBankLogin.typingAnswer`,
+      },
+      {
+        id: `faq-connected`,
+        question: `FeaturePageNoBankLogin.connectedQuestion`,
+        answer: `FeaturePageNoBankLogin.connectedAnswer`,
+      },
+      {
+        id: `faq-safer`,
+        question: `FeaturePageNoBankLogin.saferQuestion`,
+        answer: `FeaturePageNoBankLogin.saferAnswer`,
+      },
+    ],
+    shot: {
+      name: `home-accounts`,
+      height: 1072,
+      alt: `FeaturePageNoBankLogin.alt`,
+      caption: `FeaturePageNoBankLogin.caption`,
+    },
+    updated: `2026-12-28`,
   },
 ]
 
-/** One of {@link FEATURE_PAGES} in the language of `t`: every key replaced by its words. */
-export function featurePageIn(t: Translator<string>, page: FeaturePage): FeaturePage {
+/**
+ * One of {@link FEATURE_PAGES} in the language of `t`: every key replaced by its words, as the page
+ * reads with `billing` (`State.billing`).
+ */
+export function featurePageIn(
+  t: Translator<string>,
+  page: FeaturePage,
+  billing = true,
+): FeaturePage {
   return {
     ...page,
     name: t.t(page.name),
@@ -483,11 +558,7 @@ export function featurePageIn(t: Translator<string>, page: FeaturePage): Feature
     answer: t.t(page.answer),
     summary: t.t(page.summary),
     how: page.how.map((key) => t.t(key)),
-    questions: page.questions.map(({ id, question, answer }) => ({
-      id,
-      question: t.t(question),
-      answer: t.t(answer),
-    })),
+    questions: questionsIn(t, page.questions, billing),
     shot: { ...page.shot, alt: t.t(page.shot.alt), caption: t.t(page.shot.caption) },
   }
 }

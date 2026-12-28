@@ -21,7 +21,7 @@ import {
   type MonthWidgetResult,
 } from "@domain/transactions"
 import { RealtimeRequestError } from "@spy4x/realtime"
-import { OVERVIEW_PATHS } from "@ui/progressive.tsx"
+import { OVERVIEW_PATHS } from "@ui/shell/progressive.tsx"
 import { createAiReviewStore } from "../state/ai-review.ts"
 import { groupsStore } from "../state/groups.ts"
 import {

@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="wall" cx=".48" cy=".53" r=".69">
+      <stop stop-color="#f3f6f6" />
+      <stop offset="1" stop-color="#d2dfe7" />
+    </radialGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#f4e4c9" />
+      <stop offset="1" stop-color="#d6b793" />
+    </linearGradient>
+    <linearGradient id="blue">
+      <stop stop-color="#184ab0" />
+      <stop offset=".1" stop-color="#2866db" />
+      <stop offset=".27" stop-color="#3776e2" />
+      <stop offset=".52" stop-color="#1853c6" />
+      <stop offset=".9" stop-color="#123b91" />
+      <stop offset="1" stop-color="#163e89" />
+    </linearGradient>
+    <linearGradient id="loop" x2=".28" y2="1">
+      <stop stop-color="#78a6f4" />
+      <stop offset=".18" stop-color="#2669dd" />
+      <stop offset=".72" stop-color="#164cbc" />
+      <stop offset="1" stop-color="#103783" />
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#548ceb" />
+      <stop offset=".35" stop-color="#aacaff" />
+      <stop offset="1" stop-color="#457edc" />
+    </linearGradient>
+    <linearGradient id="brew" x2="0" y2="1">
+      <stop stop-color="#372a28" />
+      <stop offset="1" stop-color="#503930" />
+    </linearGradient>
+    <linearGradient id="dark">
+      <stop stop-color="#58423a" />
+      <stop offset=".25" stop-color="#48312b" />
+      <stop offset=".76" stop-color="#302522" />
+      <stop offset="1" stop-color="#201c1f" />
+    </linearGradient>
+    <linearGradient id="glass">
+      <stop stop-color="#788998" stop-opacity=".76" />
+      <stop offset=".055" stop-color="#e0ebf1" stop-opacity=".73" />
+      <stop offset=".19" stop-color="#fff" stop-opacity=".5" />
+      <stop offset=".42" stop-color="#f8fcff" stop-opacity=".16" />
+      <stop offset=".8" stop-color="#728597" stop-opacity=".23" />
+      <stop offset=".96" stop-color="#fbffff" stop-opacity=".6" />
+      <stop offset="1" stop-color="#738394" stop-opacity=".86" />
+    </linearGradient>
+    <linearGradient id="china" x2=".04" y2="1">
+      <stop stop-color="#ede4d3" />
+      <stop offset=".21" stop-color="#fffef6" />
+      <stop offset=".46" stop-color="#fcf8ec" />
+      <stop offset=".84" stop-color="#d7cbb7" />
+      <stop offset="1" stop-color="#b4a690" />
+    </linearGradient>
+    <linearGradient id="inside" x1=".75" y1="0" x2=".27" y2=".94">
+      <stop stop-color="#ab9d8a" />
+      <stop offset=".4" stop-color="#d6cbb9" />
+      <stop offset=".79" stop-color="#f7f0df" />
+      <stop offset="1" stop-color="#fffdf2" />
+    </linearGradient>
+    <filter id="shadow" x="-40%" y="-100%" width="180%" height="300%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <filter id="contact" x="-40%" y="-100%" width="180%" height="300%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <clipPath id="mouth">
+      <ellipse cx="574" cy="260" rx="165" ry="64" />
+    </clipPath>
+  </defs>
+  <path fill="url(#wall)" d="M0 0H1600V900H0Z" />
+  <path fill="url(#wood)" stroke="#fff4de" stroke-width="5" d="M-10 454L1610 366V910H-10Z" />
+  <g fill="none" stroke="#b68757" opacity=".23" stroke-width="3">
+    <path d="M0 579L1600 479M0 745L1600 633M0 944L1600 819" />
+    <path
+      d="M0 642Q143 630 316 621M0 652Q93 643 191 638M1261 544Q1446 528 1600 520M1314 549L1519 535M176 817Q462 788 709 773T1139 740M263 820Q372 809 516 798" />
+  </g>
+  <g fill="#574438" filter="url(#shadow)" opacity=".32">
+    <ellipse cx="611" cy="596" rx="193" ry="69" />
+    <ellipse cx="924" cy="648" rx="129" ry="51" />
+    <ellipse cx="1165" cy="648" rx="112" ry="36" transform="rotate(-19 1165 648)" />
+  </g>
+  <g fill="#463632" opacity=".36" filter="url(#contact)">
+    <ellipse cx="576" cy="586" rx="146" ry="56" />
+    <ellipse cx="895" cy="635" rx="102" ry="43" />
+    <ellipse cx="1174" cy="646" rx="83" ry="14" transform="rotate(-30 1174 646)" />
+  </g>
+  <!-- Stoneware -->
+  <path fill="#113984" d="M429 330C271 253 276 483 447 525L451 484C353 457 324 330 430 381Z" />
+  <path fill="url(#loop)" d="M420 320C257 257 290 489 440 518L439 485C337 452 316 316 426 366Z" />
+  <path fill="none" stroke="#93b9ff" stroke-width="6" stroke-linecap="round"
+    d="M395 317Q330 303 317 362" />
+  <path fill="#123885" d="M441 558L445 584A130 49 0 0 0 705 584L708 558Z" />
+  <path fill="url(#blue)"
+    d="M396 259C399 365 408 480 425 559C442 646 703 646 723 559C740 480 749 365 752 259Z" />
+  <path fill="#99c4ff" opacity=".18"
+    d="M425 318Q430 470 453 556Q460 568 475 574Q455 456 453 331Z" />
+  <ellipse cx="574" cy="260" rx="178" ry="76" fill="url(#rim)" />
+  <ellipse cx="574" cy="260" rx="165" ry="64" fill="#113775" />
+  <g clip-path="url(#mouth)">
+    <ellipse cx="574" cy="283" rx="168" ry="66" fill="#a97955" />
+    <ellipse cx="574" cy="287" rx="168" ry="66" fill="url(#brew)" />
+    <path d="M444 267C467 244 528 230 587 233" fill="none" stroke="#bf9979" stroke-width="5"
+      stroke-linecap="round" />
+    <g fill="#99755a">
+      <circle cx="674" cy="249" r="5" />
+      <circle cx="686" cy="255" r="3" />
+      <circle cx="663" cy="246" r="2.5" />
+    </g>
+  </g>
+  <path d="M410 236C431 210 492 190 561 190" fill="none" stroke="#d1e4ff" stroke-width="5"
+    stroke-linecap="round" />
+  <!-- Wide mouth preserving jar -->
+  <path fill="url(#glass)" stroke="#8595a0" stroke-width="3"
+    d="M810 355V394C810 410 786 410 786 440V626C786 695 1002 695 1002 626V440C1002 410 978 410 978 394V355C978 311 810 311 810 355Z" />
+  <ellipse cx="894" cy="624" rx="101" ry="44" fill="#a0a4a5" />
+  <ellipse cx="894" cy="620" rx="99" ry="42" fill="#ede7da" />
+  <path fill="url(#dark)" d="M796 503V615C796 672 992 672 992 615V503Z" />
+  <ellipse cx="894" cy="503" rx="98" ry="42" fill="#ac7955" />
+  <ellipse cx="894" cy="506" rx="97" ry="39" fill="url(#brew)" />
+  <path d="M817 494Q842 474 895 475" fill="none" stroke="#c69c79" stroke-width="4"
+    stroke-linecap="round" />
+  <path d="M790 443V622C790 681 998 681 998 622V443" fill="none" stroke="#fdfdf8" stroke-width="5"
+    opacity=".85" />
+  <path d="M816 406C816 419 800 420 800 445V609Q801 623 815 629V451C815 430 828 427 828 412Z"
+    fill="white" opacity=".42" />
+  <path d="M808 443V496M826 454V478" fill="none" stroke="white" stroke-width="7"
+    stroke-linecap="round" />
+  <path d="M966 417Q982 431 982 448V612Q980 625 964 631V450Z" fill="#d2e3ed" opacity=".22" />
+  <path d="M810 391C810 438 978 438 978 391" fill="none" stroke="#8e9ca3" stroke-width="7" />
+  <path d="M810 387C810 434 978 434 978 387" fill="none" stroke="#fff" stroke-width="5" />
+  <path d="M805 352V369C805 420 983 420 983 369V352C983 304 805 304 805 352Z" fill="url(#glass)"
+    stroke="#8d9da6" stroke-width="3" />
+  <ellipse cx="894" cy="353" rx="89" ry="38" fill="#eef5f9" fill-opacity=".48" stroke="#92a4b1"
+    stroke-width="3" />
+  <ellipse cx="894" cy="353" rx="81" ry="33" fill="url(#glass)" stroke="#fff" stroke-width="6" />
+  <path d="M809 367Q812 379 839 387" fill="none" stroke="white" stroke-width="6"
+    stroke-linecap="round" />
+  <!-- Demitasse -->
+  <g transform="translate(1100 617) rotate(-27)">
+    <path fill="#b8ab96" d="M36-61C34-143 127-116 98-44L81-48C104-97 55-112 54-58Z" />
+    <path fill="url(#china)" d="M31-63C29-146 122-119 93-46L77-50C100-99 50-114 49-60Z" />
+    <ellipse cx="124" cy="0" rx="27" ry="49" fill="#b8ac99" />
+    <path fill="url(#china)" d="M110-49H125C152-48 152 48 125 49H110Z" />
+    <path fill="url(#china)" d="M0-79Q66-77 110-56C146-39 146 39 110 56Q66 77 0 79Z" />
+    <ellipse rx="52" ry="79" fill="#fffef7" />
+    <ellipse rx="44" ry="70" fill="url(#inside)" />
+    <path d="M-9-67C29-74 49 3 24 52C53 14 44-74-9-67" fill="#a29482" opacity=".45" />
+  </g>
+  <ellipse cx="1113" cy="695" rx="17" ry="5" fill="#6a4430" opacity=".4" filter="url(#contact)" />
+  <path fill="url(#brew)"
+    d="M1104 671C1109 681 1116 678 1123 684C1136 696 1117 702 1108 696C1101 691 1106 682 1104 671Z" />
+  <ellipse cx="1113" cy="687" rx="4" ry="2" fill="#c49e7b" />
+</svg>

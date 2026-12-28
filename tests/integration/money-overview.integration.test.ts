@@ -21,7 +21,7 @@ import { team, withSchema } from "./group-team.ts"
  * The overview's money widgets (Net, Income, Spending) against a real Postgres built from
  * schema.sql: their read is the ledger read's, transfers never reach it (R11), another household's
  * rows never count, and the period before the range is read only when the household has live
- * entries that old. The drawing is in `libs/ui/money-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`,
+ * entries that old. The drawing is in `libs/ui/transactions/money-widgets.test.tsx`. Needs `DB_HOST`, `DB_USER`,
  * `DB_PASS` and `DB_NAME` (recipe in docs/handoff.md); it fails when they are missing rather than
  * skipping.
  */

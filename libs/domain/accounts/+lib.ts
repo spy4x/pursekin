@@ -2,8 +2,8 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -423,7 +423,7 @@ export function assertCanReadAccounts(role: GroupRole | null): void {
 /** Throws unless `role` may create, change, archive, set the default of or delete accounts. */
 export function assertCanWriteAccounts(role: GroupRole | null): void {
   assertCanReadAccounts(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new AccountError("ROLE_INSUFFICIENT", "Only an editor can change accounts")
   }
 }

@@ -20,6 +20,9 @@
         "http://127.0.0.1:48411/alternatives/coinkeeper-alternative",
         "http://127.0.0.1:48411/alternatives/firefly-iii-vs-actual-budget-vs-sure",
         "http://127.0.0.1:48411/pricing",
+        "http://127.0.0.1:48411/about",
+        "http://127.0.0.1:48411/security",
+        "http://127.0.0.1:48411/contact",
         "http://127.0.0.1:48411/privacy",
         "http://127.0.0.1:48411/docs",
         "http://127.0.0.1:48411/docs/self-host",
@@ -28,6 +31,7 @@
         "http://127.0.0.1:48411/subscribe",
         "http://127.0.0.1:48411/blog",
         "http://127.0.0.1:48411/blog/how-the-website-speed-check-works",
+        "http://127.0.0.1:48411/blog/how-the-speed-check-measures-a-live-figure",
         "http://127.0.0.1:48411/de",
         "http://127.0.0.1:48411/ar",
         "http://127.0.0.1:48411/ru/features",
@@ -40,39 +44,12 @@
       }
     },
     "assert": {
-      "assertMatrix": [
-        {
-          "matchingUrlPattern": ".*",
-          "assertions": {
-            "categories:performance": [
-              "error",
-              { "minScore": 0.95, "aggregationMethod": "median" }
-            ],
-            "categories:accessibility": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "categories:best-practices": ["error", { "minScore": 1, "aggregationMethod": "median" }]
-          }
-        },
-        {
-          "matchingUrlPattern": "^(?!.*/pricing$)",
-          "assertions": {
-            "categories:seo": ["error", { "minScore": 1, "aggregationMethod": "median" }]
-          }
-        },
-        {
-          "matchingUrlPattern": "/pricing$",
-          "assertions": {
-            "document-title": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "meta-description": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "http-status-code": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "link-text": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "crawlable-anchors": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "robots-txt": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "image-alt": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "hreflang": ["error", { "minScore": 1, "aggregationMethod": "median" }],
-            "canonical": ["error", { "minScore": 1, "aggregationMethod": "median" }]
-          }
-        }
-      ]
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.95, "aggregationMethod": "median" }],
+        "categories:accessibility": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+        "categories:best-practices": ["error", { "minScore": 1, "aggregationMethod": "median" }],
+        "categories:seo": ["error", { "minScore": 1, "aggregationMethod": "median" }]
+      }
     },
     "upload": { "target": "filesystem", "outputDir": ".lighthouseci/reports" }
   }

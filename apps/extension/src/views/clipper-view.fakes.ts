@@ -42,6 +42,7 @@ export function fakes(
 ) {
   const pageReads: number[] = []
   const tabs: string[] = []
+  const removedOrigins: string[] = []
   const sent: Sent[] = []
   Object.assign(globalThis, {
     chrome: {
@@ -65,7 +66,13 @@ export function fakes(
           return Promise.resolve([{ result: PAGE }])
         },
       },
-      permissions: { request: () => Promise.resolve(true) },
+      permissions: {
+        request: () => Promise.resolve(true),
+        remove: ({ origins }: { origins: string[] }) => {
+          removedOrigins.push(...origins)
+          return Promise.resolve(true)
+        },
+      },
     },
     fetch: async (url: string, init: RequestInit) => {
       const path = new URL(url).pathname.replace(`/api/v1/groups/${GROUP}`, "")
@@ -109,5 +116,5 @@ export function fakes(
       return refusal(404, "NOT_FOUND")
     },
   })
-  return { pageReads, tabs, sent }
+  return { pageReads, tabs, removedOrigins, sent }
 }

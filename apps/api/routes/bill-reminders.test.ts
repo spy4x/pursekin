@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { createKvStore, type RateLimitStore } from "@spy4x/platform/rate-limit"
+import { BILL_REMINDER_TOKEN_MAX_LENGTH } from "@domain/money"
 import { createRecipientLimitKey, type SubscribersSetup } from "@server/subscribers/subscribers.ts"
 import {
   type BillReminderTokens,
@@ -70,6 +71,18 @@ describe(`bill reminder unsubscribe route`, () => {
     expect(on.has(7)).toBe(false)
   })
 
+  it(`accepts a one-click link signed before the shared token factory`, async () => {
+    const { app, on } = build()
+    // Signed for user 7 with SETUP by the original bill reminder signer.
+    const token =
+      `eyJwdXJwb3NlIjoiYmlsbC1yZW1pbmRlci51bnN1YnNjcmliZSIsInZlcnNpb24iOjEsInBheWxvYWQiOnsidXNlcklkIjo3fX0.jzwlozp3GNA9gs9ldVnvVNRsglL2AzVJrJlmMocoAc4`
+    const response = await app.request(url(token), oneClick)
+    expect(response.status).toBe(200)
+    expect(response.headers.get(`cache-control`)).toBe(`no-store`)
+    expect(await response.json()).toEqual({ state: `done` })
+    expect(on.has(7)).toBe(false)
+  })
+
   it(`takes the app page's form post, whose token is in the body`, async () => {
     const { app, on } = build()
     const response = await app.request(`${API_URL}/bill-reminders/unsubscribe`, {
@@ -81,6 +94,8 @@ describe(`bill reminder unsubscribe route`, () => {
       },
       body: new URLSearchParams({ token: await sign(7) }).toString(),
     })
+    expect(response.status).toBe(200)
+    expect(response.headers.get(`cache-control`)).toBe(`no-store`)
     expect(await response.json()).toEqual({ state: `done` })
     expect(on.has(7)).toBe(false)
   })
@@ -117,15 +132,18 @@ describe(`bill reminder unsubscribe route`, () => {
       },
     })
     expect(response.status).toBe(403)
+    expect(response.headers.get(`cache-control`)).toBe(`no-store`)
     expect(on.has(7)).toBe(true)
   })
 
   it(`limits how many token posts one address makes`, async () => {
     const { app } = build({ strictLimit: 2 })
     const token = await sign(7)
-    const statuses = []
-    for (let i = 0; i < 3; i++) statuses.push((await app.request(url(token), oneClick)).status)
-    expect(statuses).toEqual([200, 200, 429])
+    for (const status of [200, 200, 429]) {
+      const response = await app.request(url(token), oneClick)
+      expect(response.status).toBe(status)
+      expect(response.headers.get(`cache-control`)).toBe(`no-store`)
+    }
   })
 
   it(`sends a person who opens the link to the app's confirm page, uncached`, async () => {
@@ -140,10 +158,15 @@ describe(`bill reminder unsubscribe route`, () => {
     expect(on.has(7)).toBe(true)
   })
 
-  it(`drops an oversize token from the redirect`, async () => {
+  it(`redirects without a query when the token is missing or too long`, async () => {
     const { app } = build()
-    const response = await app.request(url(`7.${`A`.repeat(500)}`))
-    expect(response.headers.get(`location`)).toBe(`${WEB_APP_URL}/reminders/unsubscribe`)
+    const oversize = url(`A`.repeat(BILL_REMINDER_TOKEN_MAX_LENGTH + 1))
+    for (const link of [`${API_URL}/bill-reminders/unsubscribe`, oversize]) {
+      const response = await app.request(link)
+      expect(response.status).toBe(303)
+      expect(response.headers.get(`cache-control`)).toBe(`no-store`)
+      expect(response.headers.get(`location`)).toBe(`${WEB_APP_URL}/reminders/unsubscribe`)
+    }
   })
 
   it(`answers 503 on both routes, uncached, when no secret signs the links`, async () => {

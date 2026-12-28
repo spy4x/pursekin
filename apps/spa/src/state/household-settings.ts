@@ -55,7 +55,7 @@ function conflictOf(cause: unknown): HouseholdSettings | null {
  * so the next "Use" saves over it.
  *
  * The settings are level 2, offline-readable (ADR 003): each read goes through `device`, which
- * keeps the last answer per group (main currency, latest ECB rates and coin prices with their
+ * keeps the last answer per group (main currency, latest free rates and coin prices with their
  * dates; fallback rates are never in it). With no server, that copy answers with no error; a
  * section with nothing yet paints it before the server answers. A save stays online only.
  */

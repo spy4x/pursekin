@@ -17,6 +17,7 @@ import { apiTokenRows } from "@server/api-tokens/api-tokens.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { GroupNotActiveError, lockActorRole, recordAccessChange } from "./group-change-log.ts"
 import {
+  accountFirstGroupName,
   assertActiveUser,
   auditGroupEvent,
   creatorTimeZone,
@@ -31,7 +32,6 @@ import {
   type MemberRow,
   recordTxGroupChange,
   type RenamedRow,
-  REPLACEMENT_GROUP_NAME,
   toSummary,
   withStampedSequence,
 } from "./group-store.ts"
@@ -114,15 +114,30 @@ export async function createFirstGroup(
 
 export async function ensureFirstGroup(
   sql: postgres.Sql,
-  input: FirstGroupInput,
+  input: { id: string; name?: string },
   userId: number,
 ): Promise<void> {
+  // Every signed-in request gets here and almost every person has a group, so look first without a
+  // transaction or a lock; only a person with no group pays for the transaction.
+  const [{ active, grouped }] = await sql<{ active: boolean; grouped: boolean }[]>`
+    SELECT
+      EXISTS (SELECT 1 FROM users WHERE users.id = ${userId} AND users.deleted_at IS NULL) AS active,
+      EXISTS (
+        SELECT 1
+        FROM group_members
+        INNER JOIN groups ON groups.id = group_members.group_id AND groups.deleted_at IS NULL
+        WHERE group_members.user_id = ${userId}
+      ) AS grouped
+  `
+  if (!active) throw new GroupError(`USER_NOT_ACTIVE`, `User is not active`)
+  if (grouped) return
   await sql.begin(async (transaction: postgres.TransactionSql) => {
-    // The lock on the user's row serialises two sign-ins of one person, so they cannot both see
-    // "no group" and each make one.
+    // The lock on the user's row serialises two sign-ins of one person with no group, so they
+    // cannot both see "no group" and each make one.
     await assertActiveUser(transaction, userId)
     if (await hasActiveGroup(transaction, userId)) return
-    await insertFirstGroup(transaction, input, userId)
+    const name = input.name ?? await accountFirstGroupName(transaction, userId)
+    await insertFirstGroup(transaction, { id: input.id, name }, userId)
   })
 }
 
@@ -212,7 +227,7 @@ export async function renameGroup(
 export async function updateGroupDetails(
   sql: postgres.Sql,
   groupId: string,
-  details: GroupDetails,
+  details: Partial<GroupDetails>,
   actorId: number,
   requestId?: string,
 ): Promise<GroupSummary | null> {
@@ -228,14 +243,20 @@ export async function updateGroupDetails(
         SELECT description, color, emoji, time_zone FROM groups WHERE id = ${groupId}
       `
     )[0]
-    const timeZone = details.timeZone ?? before.timeZone
+    // lockActorRole holds the group row until commit. Only omission keeps the locked value.
+    const {
+      description = before.description,
+      color = before.color,
+      emoji = before.emoji,
+      timeZone = before.timeZone,
+    } = details
     const updated = (
       await transaction<RenamedRow[]>`
         UPDATE groups
         SET
-          description = ${details.description},
-          color = ${details.color},
-          emoji = ${details.emoji},
+          description = ${description},
+          color = ${color},
+          emoji = ${emoji},
           time_zone = ${timeZone},
           updated_at = CURRENT_TIMESTAMP
         WHERE id = ${groupId}
@@ -255,8 +276,8 @@ export async function updateGroupDetails(
     // A zone change moves every member's days, so it has a line of its own in the activity, with
     // both zones. The other details keep theirs; a save that changed nothing still writes it.
     const zoneChanged = timeZone !== before.timeZone
-    const othersChanged = details.description !== before.description ||
-      details.color !== before.color || details.emoji !== before.emoji
+    const othersChanged = description !== before.description ||
+      color !== before.color || emoji !== before.emoji
     if (othersChanged || !zoneChanged) {
       await auditGroupEvent(transaction, groupId, actorId, GROUP_DETAILS_UPDATED_EVENT, requestId)
     }
@@ -341,7 +362,8 @@ export async function softDeleteGroup(
       ORDER BY group_members.user_id
     `
     for (const { userId } of stranded) {
-      await insertFirstGroup(transaction, { id: uuidV7(), name: REPLACEMENT_GROUP_NAME }, userId)
+      const name = await accountFirstGroupName(transaction, userId)
+      await insertFirstGroup(transaction, { id: uuidV7(), name }, userId)
     }
 
     // A deleted group's tokens are over for good: a restore brings the group back, not them.

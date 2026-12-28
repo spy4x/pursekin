@@ -15,6 +15,7 @@ import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/s
 import { Band } from "../../../components/band.tsx"
 import { DemoButton } from "../../../components/demo-button.tsx"
 import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import {
   type Alternative,
   alternative,
@@ -36,9 +37,9 @@ import {
   softwareId,
   softwareJsonLd,
 } from "../../../site.tsx"
-import { STATUS_UPDATED } from "../../index.tsx"
+import { FEATURES_UPDATED } from "../features.tsx"
 import { useSite } from "../../../use-site.tsx"
-import { define } from "../../../utils.ts"
+import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
 
 /**
@@ -51,7 +52,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = alternativeIn(t, keys)
+    const page = alternativeIn(t, keys, ctx.state.billing)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -66,7 +67,9 @@ export const handler = define.handlers({
         <AlternativeBody
           page={page}
           demo={demoHref(ctx.state)}
-          newsletter={ctx.state.newsletter}
+          signUp={ctx.state.billing ? `${ctx.state.spaOrigin}/sign-up` : undefined}
+          payOnce={page.payOnce === true && ctx.state.lifetime !== undefined}
+          live={ctx.state.livePosts}
         />
       </SiteFrame>,
     )
@@ -119,7 +122,13 @@ const SECTIONS = [
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AlternativeBody(
-  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+  { page, demo, signUp, payOnce, live }: {
+    page: Alternative
+    demo: string
+    signUp?: string
+    payOnce: boolean
+    live: State[`livePosts`]
+  },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
@@ -159,9 +168,9 @@ function AlternativeBody(
             <span>
               {rich(`HomeHero.status`, {
                 status: (text) => (
-                  <a href={`${href(`/`)}#status`} class="text-primary underline">{text}</a>
+                  <a href={href(`/features`)} class="text-primary underline">{text}</a>
                 ),
-              }, { date: format.date(STATUS_UPDATED) })}
+              }, { date: format.date(FEATURES_UPDATED) })}
             </span>
           </p>
           <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -200,6 +209,7 @@ function AlternativeBody(
                 ),
               )}
             </p>
+            <PostLine path={alternativePath(page.slug)} live={live} />
           </Section>
           <Section id="moving" label={label(`moving`)}>
             <p class="text-pretty">
@@ -226,7 +236,7 @@ function AlternativeBody(
           </Section>
         </div>
       </article>
-      <NextSteps page={page} demo={demo} newsletter={newsletter} />
+      <NextSteps page={page} demo={demo} signUp={signUp} payOnce={payOnce} />
     </>
   )
 }
@@ -264,19 +274,40 @@ function Sources({ page }: { page: Alternative }): JSX.Element {
 }
 
 /**
- * The demo and the self-hosting guide, while the newsletter is on a way to hear when the cloud
- * opens (the footer's form), the feature pages the comparison is about, every comparison.
+ * The demo and the self-hosting guide, sign-up on the cloud with `signUp`, paying once with
+ * `payOnce`, the feature pages the comparison is about, every comparison.
  */
 function NextSteps(
-  { page, demo, newsletter }: { page: Alternative; demo: string; newsletter: boolean },
+  { page, demo, signUp, payOnce }: {
+    page: Alternative
+    demo: string
+    signUp?: string
+    payOnce: boolean
+  },
 ): JSX.Element {
-  const { t, language, href, rich } = useSite()
+  const { t, language, href } = useSite()
   const features = page.features.map((slug) => featurePageIn(t, featurePage(slug)!))
   return (
     <Band id="next-steps" labelledBy="next-steps-title">
       <div class="flex flex-col gap-8">
         <h2 id="next-steps-title" class={HEADING}>{t.t(`Alternative.next`)}</h2>
         <p class="flex flex-wrap gap-x-6">
+          {signUp && (
+            <a
+              href={signUp}
+              class={LINK}
+              data-e2e="alternative-signup"
+              data-umami-event="sign-up"
+              data-umami-event-from={`alternative-${page.slug}`}
+            >
+              {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
+            </a>
+          )}
+          {payOnce && (
+            <a href={href(`/pricing`)} class={LINK} data-e2e="pay-once">
+              {t.t(`PricingHousehold.payOnce`)} <IconArrowRight class="size-4" aria-hidden="true" />
+            </a>
+          )}
           <a href={demo} rel="nofollow" class={LINK} data-e2e="alternative-band-demo">
             {t.t(`Alternative.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
@@ -284,15 +315,6 @@ function NextSteps(
             {t.t(`Alternative.selfHost`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
         </p>
-        {newsletter && (
-          <p class="text-pretty" data-e2e="alternative-notify">
-            {rich(`Alternative.notify`, {
-              notify: (text) => (
-                <a href="#footer-news" class="text-primary underline underline-offset-4">{text}</a>
-              ),
-            })}
-          </p>
-        )}
         <div class="grid gap-6 lg:grid-cols-2">
           {features.map((feature) => (
             <FeatureCard

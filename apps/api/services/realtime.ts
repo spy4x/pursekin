@@ -8,34 +8,28 @@ import {
   type ManagedSocket,
   NotifyStatus,
   RealtimeRequestError,
+  type TimerHandle,
 } from "@spy4x/realtime"
 import { createOperationDispatcher, type Operations } from "@spy4x/realtime/operations"
 import { GROUP_AGGREGATE, GroupError } from "@domain/groups"
-import { AccessError, type Actor, PictureError, userChangeGroupId } from "@domain/identity"
+import {
+  AccessError,
+  type Actor,
+  guestRefusal,
+  GuestRefusalError,
+  PictureError,
+  userChangeGroupId,
+} from "@domain/identity"
 import { AttachmentError } from "@domain/attachments"
 import { NoteError, NoteVersionConflictError } from "@domain/notes"
 import { TagError, TagVersionConflictError } from "@domain/tags"
-import { AccountError, AccountVersionConflictError } from "@domain/accounts"
-import { CategoryError, CategoryVersionConflictError } from "@domain/categories"
-import {
-  ClipError,
-  StatementAiError,
-  TransactionError,
-  TransactionVersionConflictError,
-} from "@domain/transactions"
-import { ImportError } from "@domain/imports"
-import { TransferError, TransferVersionConflictError } from "@domain/transfers"
-import { BudgetBoundError, BudgetError, BudgetVersionConflictError } from "@domain/budgets"
-import { GoalError, GoalVersionConflictError } from "@domain/goals"
-import { PositionError, PositionVersionConflictError } from "@domain/positions"
-import { RecurringRuleError, RecurringRuleVersionConflictError } from "@domain/recurring"
-import { HouseholdError, HouseholdVersionConflictError } from "@domain/money"
-import { InsightError } from "@domain/insights"
 import { PlanError, toPlanRefusal } from "@domain/billing"
+import { FeedbackError } from "@domain/feedback"
 import { IdempotencyError } from "@spy4x/server/idempotency"
 import { FilesOffError } from "@server/files/files.ts"
 import { actorFromAuth } from "../cqrs/actor.ts"
 import type { OperationCaller } from "../middlewares/operation-rate-limits.ts"
+import { financeRequestError } from "./finance-request-errors.ts"
 import type { AppAuthState } from "./sign-in.ts"
 
 /** WebSocket close code "policy violation": the session may no longer use the connection. */
@@ -71,6 +65,8 @@ interface LiveSocket {
   /** The client address the upgrade came from, as `signUpClient` reads it. */
   client?: string
   socket: ManagedSocket
+  /** The operator, when the socket's session is a read-only "view as" session: read at attach. */
+  viewAs?: { operatorId: number }
 }
 
 /**
@@ -107,116 +103,8 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
       fields: error.fields,
     })
   }
-  if (error instanceof AccountError) {
-    const details = error instanceof AccountVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : { code: error.code }
-    return new RealtimeRequestError(ACCOUNT_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof CategoryError) {
-    const details = error instanceof CategoryVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : { code: error.code }
-    return new RealtimeRequestError(CATEGORY_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof TransactionError) {
-    const details = error instanceof TransactionVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : { code: error.code }
-    return new RealtimeRequestError(TRANSACTION_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof TransferError) {
-    const details = error instanceof TransferVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : { code: error.code }
-    return new RealtimeRequestError(TRANSFER_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof BudgetError) {
-    // A bound refusal (R20) carries the bound, so the dialog can name the amount.
-    const details = error instanceof BudgetVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : error instanceof BudgetBoundError
-      ? { code: error.code, bound: error.bound }
-      : { code: error.code }
-    return new RealtimeRequestError(BUDGET_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof GoalError) {
-    const details = error instanceof GoalVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : { code: error.code }
-    return new RealtimeRequestError(GOAL_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof PositionError) {
-    const details = error instanceof PositionVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : { code: error.code }
-    return new RealtimeRequestError(POSITION_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof RecurringRuleError) {
-    const details = error instanceof RecurringRuleVersionConflictError
-      ? { code: error.code, currentVersion: error.currentVersion }
-      : { code: error.code }
-    return new RealtimeRequestError(
-      RECURRING_RULE_ERROR_CODES[error.code],
-      error.message,
-      details,
-      {
-        reason: error.code,
-        fields: error.fields,
-      },
-    )
-  }
-  if (error instanceof HouseholdError) {
-    // A conflict carries the settings as they are now, so the dialog can say what was chosen.
-    const details = error instanceof HouseholdVersionConflictError
-      ? { code: error.code, current: error.current }
-      : { code: error.code }
-    return new RealtimeRequestError(HOUSEHOLD_ERROR_CODES[error.code], error.message, details, {
-      reason: error.code,
-      fields: error.fields,
-    })
-  }
-  if (error instanceof InsightError) {
-    return new RealtimeRequestError(INSIGHT_ERROR_CODES[error.code], error.message, {
-      code: error.code,
-    }, { reason: error.code, fields: error.fields })
-  }
-  if (error instanceof StatementAiError) {
-    return new RealtimeRequestError(STATEMENT_AI_ERROR_CODES[error.code], error.message, {
-      code: error.code,
-    }, { reason: error.code, fields: error.fields })
-  }
-  if (error instanceof ClipError) {
-    return new RealtimeRequestError(CLIP_ERROR_CODES[error.code], error.message, {
-      code: error.code,
-    }, { reason: error.code, fields: error.fields })
-  }
-  if (error instanceof ImportError) {
-    return new RealtimeRequestError(IMPORT_ERROR_CODES[error.code], error.message, {
-      code: error.code,
-    }, { reason: error.code, fields: error.fields })
-  }
+  const finance = financeRequestError(error)
+  if (finance) return finance
   if (error instanceof AttachmentError) {
     return new RealtimeRequestError(ATTACHMENT_ERROR_CODES[error.code], error.message, {
       code: error.code,
@@ -225,6 +113,11 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
   }
   if (error instanceof PictureError) {
     return new RealtimeRequestError(PICTURE_ERROR_CODES[error.code], error.message, {
+      code: error.code,
+    }, { reason: error.code, fields: error.fields })
+  }
+  if (error instanceof FeedbackError) {
+    return new RealtimeRequestError(FEEDBACK_ERROR_CODES[error.code], error.message, {
       code: error.code,
     }, { reason: error.code, fields: error.fields })
   }
@@ -240,8 +133,14 @@ export function toRequestError(error: unknown): RealtimeRequestError | null {
       reason: error.code,
     })
   }
+  if (error instanceof GuestRefusalError) {
+    const { error: refusal } = guestRefusal(error.action)
+    return new RealtimeRequestError(refusal.code, refusal.message, refusal.details, refusal)
+  }
   if (error instanceof AccessError) {
-    return new RealtimeRequestError("unauthorized", error.message, { code: error.code }, {
+    // A view-as session stays signed in: only the write is refused.
+    const code = error.code === "VIEW_ONLY" ? "forbidden" : "unauthorized"
+    return new RealtimeRequestError(code, error.message, { code: error.code }, {
       reason: error.code,
     })
   }
@@ -267,6 +166,8 @@ const GROUP_ERROR_CODES: Record<
   GroupError["code"],
   "bad_request" | "unauthorized" | "forbidden" | "not_found" | "conflict"
 > = {
+  // A plan refusal, so `forbidden` as a `PlanError` is.
+  FREE_GROUP_LIMIT_REACHED: "forbidden",
   GROUP_NOT_FOUND: "not_found",
   GROUP_SUBSCRIBED: "conflict",
   ID_ALREADY_EXISTS: "conflict",
@@ -278,9 +179,9 @@ const GROUP_ERROR_CODES: Record<
   NAME_MISMATCH: "bad_request",
   NOTHING_TO_MOVE: "conflict",
   PASSWORD_INVALID: "bad_request",
+  PROVIDER_PROOF_REQUIRED: "bad_request",
   ROLE_INSUFFICIENT: "forbidden",
   SAME_GROUP: "bad_request",
-  SUBSCRIPTION_RENEWS: "conflict",
   USER_NOT_ACTIVE: "unauthorized",
 }
 
@@ -315,6 +216,17 @@ const ATTACHMENT_ERROR_CODES: Record<
   UPLOAD_NOT_FOUND: "not_found",
 }
 
+const FEEDBACK_ERROR_CODES: Record<
+  FeedbackError["code"],
+  "bad_request" | "not_found" | "conflict" | "rate_limited"
+> = {
+  INVALID_REQUEST: "bad_request",
+  FEEDBACK_NOT_FOUND: "not_found",
+  FEEDBACK_RATE_LIMITED: "rate_limited",
+  FEEDBACK_NO_ADDRESS: "conflict",
+  FEEDBACK_REPLY_ID_TAKEN: "conflict",
+}
+
 const PICTURE_ERROR_CODES: Record<
   PictureError["code"],
   "bad_request" | "not_found" | "conflict" | "rate_limited"
@@ -330,70 +242,6 @@ const PICTURE_ERROR_CODES: Record<
   UPLOAD_NOT_FOUND: "not_found",
 }
 
-const HOUSEHOLD_ERROR_CODES: Record<
-  HouseholdError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  GROUP_NOT_FOUND: "not_found",
-  INVALID_REQUEST: "bad_request",
-  ROLE_INSUFFICIENT: "forbidden",
-  VERSION_CONFLICT: "conflict",
-}
-
-/**
- * The review's refusals are `forbidden`, never `rate_limited`, and a failed provider call is
- * `conflict`, never `internal`: a client retries those two, a retry would spend another review,
- * and `internal` drops the reason the screen words its message with.
- */
-const INSIGHT_ERROR_CODES: Record<
-  InsightError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  GROUP_NOT_FOUND: "not_found",
-  INVALID_REQUEST: "bad_request",
-  AI_OFF: "forbidden",
-  AI_UNAVAILABLE: "forbidden",
-  HOUSEHOLD_LIMIT: "forbidden",
-  SERVER_LIMIT: "forbidden",
-  PROVIDER_FAILED: "conflict",
-}
-
-const STATEMENT_AI_ERROR_CODES: Record<
-  StatementAiError["code"],
-  "bad_request" | "forbidden" | "conflict"
-> = {
-  INVALID_REQUEST: "bad_request",
-  AI_UNAVAILABLE: "forbidden",
-  HOUSEHOLD_LIMIT: "forbidden",
-  SERVER_LIMIT: "forbidden",
-  PROVIDER_FAILED: "conflict",
-}
-
-/** The clip read's refusals, worded like the review's above for the same reasons. */
-const CLIP_ERROR_CODES: Record<ClipError["code"], "bad_request" | "forbidden" | "conflict"> = {
-  INVALID_REQUEST: "bad_request",
-  AI_OFF: "forbidden",
-  AI_UNAVAILABLE: "forbidden",
-  HOUSEHOLD_LIMIT: "forbidden",
-  SERVER_LIMIT: "forbidden",
-  PROVIDER_FAILED: "conflict",
-}
-
-/** The import's refusals, for the requests that act on an import over the socket. */
-const IMPORT_ERROR_CODES: Record<
-  ImportError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  GROUP_NOT_FOUND: "not_found",
-  ITEM_NOT_FOUND: "not_found",
-  INVALID_REQUEST: "bad_request",
-  IMPORT_REFUSED: "bad_request",
-  FILE_TOO_LARGE: "bad_request",
-  VERSION_CONFLICT: "conflict",
-  IMPORT_BUSY: "conflict",
-  ROLE_INSUFFICIENT: "forbidden",
-}
-
 const TAG_ERROR_CODES: Record<
   TagError["code"],
   "bad_request" | "forbidden" | "not_found" | "conflict"
@@ -405,131 +253,6 @@ const TAG_ERROR_CODES: Record<
   TAG_LIMIT_REACHED: "conflict",
   TAG_NAME_TAKEN: "conflict",
   TAG_NOT_FOUND: "not_found",
-  VERSION_CONFLICT: "conflict",
-}
-
-const ACCOUNT_ERROR_CODES: Record<
-  AccountError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  ACCOUNT_ARCHIVED: "conflict",
-  ACCOUNT_HAS_TRANSACTIONS: "conflict",
-  ACCOUNT_HAS_RECURRING_RULES: "conflict",
-  ACCOUNT_LIMIT_REACHED: "conflict",
-  ACCOUNT_NOT_FOUND: "not_found",
-  ACCOUNT_NOT_VALUED: "conflict",
-  CURRENCY_KIND_MISMATCH: "bad_request",
-  CURRENCY_LOCKED: "conflict",
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_REQUEST: "bad_request",
-  ROLE_INSUFFICIENT: "forbidden",
-  VERSION_CONFLICT: "conflict",
-}
-
-const CATEGORY_ERROR_CODES: Record<
-  CategoryError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  CATEGORY_LIMIT_REACHED: "conflict",
-  CATEGORY_NAME_TAKEN: "conflict",
-  CATEGORY_NOT_FOUND: "not_found",
-  CATEGORY_PARENT_ARCHIVED: "conflict",
-  CATEGORY_TREE_INVALID: "conflict",
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_REQUEST: "bad_request",
-  KIND_LOCKED: "conflict",
-  ROLE_INSUFFICIENT: "forbidden",
-  VERSION_CONFLICT: "conflict",
-}
-
-const TRANSACTION_ERROR_CODES: Record<
-  TransactionError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  ACCOUNT_NOT_FOUND: "not_found",
-  CATEGORY_KIND_MISMATCH: "bad_request",
-  CATEGORY_NOT_FOUND: "not_found",
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_CURSOR: "bad_request",
-  INVALID_REQUEST: "bad_request",
-  NO_RATE: "conflict",
-  ROLE_INSUFFICIENT: "forbidden",
-  TRANSACTION_NOT_FOUND: "not_found",
-  VERSION_CONFLICT: "conflict",
-}
-
-const TRANSFER_ERROR_CODES: Record<
-  TransferError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  ACCOUNT_NOT_FOUND: "not_found",
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_CURSOR: "bad_request",
-  INVALID_REQUEST: "bad_request",
-  NO_RATE: "conflict",
-  ROLE_INSUFFICIENT: "forbidden",
-  TRANSFER_NOT_FOUND: "not_found",
-  TRANSFER_SAME_ACCOUNT: "bad_request",
-  VERSION_CONFLICT: "conflict",
-}
-
-const RECURRING_RULE_ERROR_CODES: Record<
-  RecurringRuleError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_REQUEST: "bad_request",
-  RECURRING_RULE_NOT_FOUND: "not_found",
-  ROLE_INSUFFICIENT: "forbidden",
-  VERSION_CONFLICT: "conflict",
-}
-
-const BUDGET_ERROR_CODES: Record<
-  BudgetError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  BUDGET_INCOME_CATEGORY: "bad_request",
-  BUDGET_OVER_PARENT: "conflict",
-  BUDGET_UNDER_CHILDREN: "conflict",
-  CATEGORY_ARCHIVED: "conflict",
-  CATEGORY_NOT_FOUND: "not_found",
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_REQUEST: "bad_request",
-  ROLE_INSUFFICIENT: "forbidden",
-  VERSION_CONFLICT: "conflict",
-}
-
-const POSITION_ERROR_CODES: Record<
-  PositionError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_REQUEST: "bad_request",
-  POSITION_ACCOUNT_INVALID: "conflict",
-  POSITION_DUPLICATE: "conflict",
-  POSITION_LIMIT_REACHED: "conflict",
-  POSITION_NOT_FOUND: "not_found",
-  ROLE_INSUFFICIENT: "forbidden",
-  VERSION_CONFLICT: "conflict",
-}
-
-const GOAL_ERROR_CODES: Record<
-  GoalError["code"],
-  "bad_request" | "forbidden" | "not_found" | "conflict"
-> = {
-  GOAL_LIMIT_REACHED: "conflict",
-  GOAL_NOT_FOUND: "not_found",
-  GROUP_NOT_FOUND: "not_found",
-  ID_ALREADY_EXISTS: "conflict",
-  INVALID_REQUEST: "bad_request",
-  ROLE_INSUFFICIENT: "forbidden",
   VERSION_CONFLICT: "conflict",
 }
 
@@ -562,6 +285,9 @@ export class Realtime {
   readonly #clock: Clock
   readonly #live = new Map<string, LiveSocket>()
   readonly #notifier: AggregateNotifier
+  readonly #pendingInboxes = new Set<string>()
+  #inboxTimer?: TimerHandle
+  #inboxBatch = 0
 
   constructor(options: RealtimeOptions) {
     this.#options = options
@@ -606,7 +332,13 @@ export class Realtime {
   attach(socket: ManagedSocket, auth: AppAuthState, client?: string): boolean {
     const handle = this.registry.attach(String(auth.user.id), socket)
     if (!handle) return false
-    this.#live.set(handle.id, { sessionId: auth.session.id, userId: auth.user.id, client, socket })
+    this.#live.set(handle.id, {
+      sessionId: auth.session.id,
+      userId: auth.user.id,
+      client,
+      socket,
+      viewAs: auth.viewAs,
+    })
     return true
   }
 
@@ -641,9 +373,17 @@ export class Realtime {
     return closed
   }
 
-  /** Runs {@link revalidate} for everyone every `intervalMs`. Returns a function that stops it. */
+  /**
+   * Runs {@link revalidate} for everyone every `intervalMs`, skipping a tick while the last sweep
+   * still runs, so a slow database never piles sweeps up. Returns a function that stops it.
+   */
   startRevalidation(intervalMs: number): () => void {
-    const timer = this.#clock.setInterval(() => void this.revalidate(), intervalMs)
+    let running = false
+    const timer = this.#clock.setInterval(() => {
+      if (running) return
+      running = true
+      void this.revalidate().finally(() => running = false)
+    }, intervalMs)
     return () => this.#clock.clearInterval(timer)
   }
 
@@ -700,6 +440,33 @@ export class Realtime {
   }
 
   /**
+   * Postgres does not replay missed notifications. Spread the open users' pulls over up to
+   * three seconds. Another gap adds already served users back at the end without delaying
+   * those still waiting. The registry delivers only to sockets still open at send time.
+   */
+  refreshInboxes(): void {
+    const pending = this.#pendingInboxes
+    for (const id of this.registry.userIds()) pending.add(id)
+    this.#inboxBatch = Math.ceil(pending.size / 30)
+    if (!pending.size || this.#inboxTimer) return
+
+    const users = pending.values()
+    const timer = this.#clock.setInterval(() => {
+      for (let i = 0; i < this.#inboxBatch; i++) {
+        const { value: id, done } = users.next()
+        if (done) break
+        pending.delete(id)
+        this.notifyUserChange(Number(id))
+      }
+      if (!pending.size) {
+        this.#clock.clearInterval(timer)
+        this.#inboxTimer = undefined
+      }
+    }, 100)
+    this.#inboxTimer = timer
+  }
+
+  /**
    * A snapshot of one user's live sockets, found through the registry's per-user index instead of
    * a scan of every socket, or of everyone's when `userId` is omitted. A snapshot, because closing
    * a socket removes it from `#live` while the caller still iterates.
@@ -716,6 +483,8 @@ export class Realtime {
 
   /** Closes every socket and stops the registry's timers. */
   shutdown(): void {
+    if (this.#inboxTimer) this.#clock.clearInterval(this.#inboxTimer)
+    this.#pendingInboxes.clear()
     this.registry.shutdown()
   }
 
@@ -732,7 +501,7 @@ export class Realtime {
       this.#clock.setTimeout(() => live.socket.close(POLICY_CLOSE_CODE, REVOKED_REASON), 0)
       return null
     }
-    const actor = actorFromAuth(auth)
+    const actor = actorFromAuth({ ...auth, viewAs: live.viewAs })
     if (live.client === undefined) return actor
     const caller = { guest: Boolean(auth.user.guestSince), client: live.client }
     return this.#options.identify?.(actor, caller) ?? actor

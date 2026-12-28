@@ -1,3 +1,4 @@
+/// <reference lib="deno.ns" />
 import { expect, type Page, test } from "@playwright/test"
 import { watchCspViolations } from "../fixtures/csp.ts"
 
@@ -45,18 +46,18 @@ test("a page loads the tracker from the Umami origin and the website's own event
   expect(violations).toEqual([])
 })
 
-// The shared header takes no `data-umami-event`, so `/analytics.js` names its links by where they go.
-test("counts the shared header's GitHub and Docs links as clicked in the header", async ({ page }) => {
+// The header's and the footer's links name no event of their own, so `/analytics.js` names them by
+// where they go.
+test("counts a header link and the footer's source code link by where they stand", async ({ page }) => {
   await page.goto("/")
   await stayOnPage(page, "click")
   await page.getByRole("navigation", { name: "Main navigation" }).first()
-    .getByRole("link", { name: "GitHub" }).click()
-  await page.getByRole("navigation", { name: "Main navigation" }).first()
-    .getByRole("link", { name: "Docs" }).click()
+    .getByRole("link", { name: "Features" }).click()
+  await page.getByRole("contentinfo").getByRole("link", { name: "Source code" }).click()
 
   expect(await events(page)).toEqual([
-    { name: "github", data: { from: "header" } },
-    { name: "internal-link", data: { to: "/docs", from: "header" } },
+    { name: "internal-link", data: { to: "/features", from: "header" } },
+    { name: "github", data: { from: "footer" } },
   ])
 })
 
@@ -66,6 +67,17 @@ test("counts the 404 page once it has loaded", async ({ page }) => {
   await expect.poll(() => events(page)).toEqual([
     { name: "not-found", data: { path: "/no-such-page" } },
   ])
+})
+
+test("does not count the 404 page again on a reload", async ({ page }) => {
+  await page.goto("/no-such-page")
+  await expect.poll(() => events(page)).toEqual([
+    { name: "not-found", data: { path: "/no-such-page" } },
+  ])
+
+  await page.reload()
+
+  expect(await events(page)).toEqual([])
 })
 
 test("loads no tracker on a page whose address carries a newsletter token", async ({ page }) => {

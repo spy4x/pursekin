@@ -1,10 +1,10 @@
 /**
  * Records the website's three silent feature loops from the real SPA: live sync between two people,
- * an entry added with no connection, and the keyboard shortcuts. They are recorded in the light
- * theme only, the one most of Pursekin's households use (`loops.ts` beside the routes names them).
+ * an entry added with no connection, and the keyboard shortcuts, in the themes `loops.ts` beside
+ * the routes names for each.
  *
  * `deno task loops` in `apps/mpa`; README.md beside this file says what it needs. It signs up the
- * same four people as `capture.ts`, builds the same household, fetches the day's exchange rates,
+ * same four people as `capture.ts`, builds the same household at the same fixed rates and date,
  * plays each loop at 720×450 CSS px and device scale 2 with a drawn pointer moved at a person's
  * pace, and records Chromium's screencast. Each take adds the entries it needs and removes them
  * again, so no take sees another's. Each clip ends with a fade into its own first frame, so it loops
@@ -22,16 +22,16 @@ import {
   APP,
   cleanupPeople,
   expectOk,
-  fetchRates,
   type Household,
   MARGARET,
   operation,
   sameOrigin,
   seedHousehold,
-  signInToAdmin,
   signUpPeople,
+  storeSampleRates,
 } from "./capture.ts"
-import { LOOP_NAMES, LOOP_SIZE, type LoopName } from "../loops.ts"
+import { SAMPLE_NOW } from "./sample.ts"
+import { LOOP_NAMES, LOOP_SIZE, type LoopName, type LoopTheme, loopThemes } from "../loops.ts"
 
 type StorageState = Awaited<ReturnType<BrowserContext["storageState"]>>
 
@@ -40,6 +40,8 @@ interface Actor {
   page: Page
   id: number
   state: StorageState
+  /** The theme the take records their window in. */
+  theme: LoopTheme
 }
 
 /** What the loops need from the seeding. */
@@ -57,14 +59,14 @@ async function settle(page: Page, id: number, groupId: string): Promise<Actor> {
   })
   await expectOk(`selected household`, selected)
   await operation(page, id, `onboarding.dismiss`, null)
-  return { page, id, state: await page.context().storageState() }
+  return { page, id, state: await page.context().storageState(), theme: `light` }
 }
 
-/** Builds the website's household and fetches the rates an entry made offline converts with. */
+/** Builds the website's household and stores the rates an entry made offline converts with. */
 async function seed(browser: Browser, contexts: BrowserContext[], ada: Page): Promise<Seeded> {
   const { pages, ids } = await signUpPeople(browser, contexts, ada)
-  const household = await seedHousehold(ada, ids.get(ADA)!, new Date())
-  await fetchRates(await signInToAdmin(browser, contexts))
+  const household = await seedHousehold(ada, ids.get(ADA)!, SAMPLE_NOW)
+  await storeSampleRates()
   return {
     household,
     ada: await settle(ada, ids.get(ADA)!, household.householdId),
@@ -85,6 +87,7 @@ async function addTravel(
     accountId: household.salaryId,
     categoryId: household.travelId,
     kind: 1,
+    date: SAMPLE_NOW.toISOString().slice(0, 10),
     ...entry,
   })
   return id
@@ -157,13 +160,15 @@ async function openWindow(
   const context = await browser.newContext({
     baseURL: APP,
     storageState: actor.state,
-    colorScheme: `light`,
+    colorScheme: actor.theme,
     viewport,
     deviceScaleFactor: 2,
     locale: `en-GB`,
     timezoneId: `Europe/London`,
   })
   contexts.push(context)
+  // The app's "today" is the sample data's day; its timers still run.
+  await context.clock.setFixedTime(SAMPLE_NOW)
   // Pursekin runs without Seed's notes example (`SPA_NOTES=false`), but the development server
   // answers with the committed `apps/spa/public/config.json`, which keeps it on.
   await context.route(
@@ -525,18 +530,23 @@ async function posters(take: Take, firsts: string[], name: string): Promise<void
   }
 }
 
-/** Records one loop and writes its two videos and two posters. */
+/** Records one loop in one theme and writes its two videos and two posters. */
 async function record(
   browser: Browser,
   seeded: Seeded,
   loop: LoopName,
+  theme: LoopTheme,
 ): Promise<void> {
   const frames = await Deno.makeTempDir({ prefix: `loop-${loop}-` })
   const contexts: BrowserContext[] = []
   try {
-    const take = await CHOREOGRAPHY[loop](browser, contexts, seeded, frames)
+    const take = await CHOREOGRAPHY[loop](browser, contexts, {
+      ...seeded,
+      ada: { ...seeded.ada, theme },
+      margaret: { ...seeded.margaret, theme },
+    }, frames)
     const firsts = take.lists.map((list) => Deno.readTextFileSync(list).match(/^file '(.+)'$/m)![1])
-    const name = `${loop}-loop-light`
+    const name = `${loop}-loop-${theme}`
     const webm = await encode(take, firsts, `${VIDEO_DIR}/${name}.webm`, (crf) => [
       ...["-c:v", "libsvtav1", "-preset", "5", "-crf", String(crf), "-g", "150"],
       ...["-svtav1-params", "tune=0", "-pix_fmt", "yuv420p"],
@@ -546,7 +556,8 @@ async function record(
       ...["-level", "4.0", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
     ], [22, 25, 28, 31, 34])
     await posters(take, firsts, name)
-    console.log(`${name}: ${take.seconds.toFixed(1)} s, webm ${webm} B, mp4 ${mp4} B`)
+    // The fade ends `HOLD` after the take: `loopFilter` lays the still lane over its last `FADE`.
+    console.log(`${name}: ${(take.seconds + HOLD).toFixed(1)} s, webm ${webm} B, mp4 ${mp4} B`)
   } finally {
     for (const context of contexts) await context.close().catch(() => {})
     await Deno.remove(frames, { recursive: true })
@@ -567,7 +578,9 @@ async function main(): Promise<void> {
     await cleanupPeople(ada)
     try {
       const seeded = await seed(browser, contexts, ada)
-      for (const loop of loops) await record(browser, seeded, loop)
+      for (const loop of loops) {
+        for (const theme of loopThemes(loop)) await record(browser, seeded, loop, theme)
+      }
     } finally {
       await cleanupPeople(ada)
     }

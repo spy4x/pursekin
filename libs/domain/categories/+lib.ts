@@ -2,8 +2,8 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -266,7 +266,7 @@ export function assertCanReadCategories(role: GroupRole | null): void {
 /** Throws unless `role` may create, change or archive categories. */
 export function assertCanWriteCategories(role: GroupRole | null): void {
   assertCanReadCategories(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new CategoryError("ROLE_INSUFFICIENT", "Only an editor can change categories")
   }
 }

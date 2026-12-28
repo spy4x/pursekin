@@ -15,94 +15,24 @@ import {
 } from "./modules.ts"
 import { installLocalStorage } from "@spy4x/platform/browser/testing"
 import { userChangeGroupId } from "@domain/identity"
+import { GroupRole } from "@domain/groups"
+import { signal } from "@preact/signals"
+import { createGroupsStore, onlineGroups } from "./state/groups.ts"
+import { createPull } from "./state/pull.ts"
 import { sessionState, type SessionUser } from "./state/session.ts"
 import { aiReviewStore } from "./state/ai-review.ts"
+import {
+  acknowledge,
+  FakeWebSocket,
+  globals,
+  pageWithSockets,
+  until,
+  visiblePage,
+} from "./modules-fakes.ts"
 
 const realFetch = globalThis.fetch
-const globals = globalThis as { document?: unknown; location?: unknown; WebSocket?: unknown }
 const realWebSocket = globals.WebSocket
 const signedOut = sessionState.value
-
-/** The page as the sync runner reads it: visible, and able to hide and show itself. */
-function visiblePage() {
-  const listeners = new Set<() => void>()
-  const page = {
-    visibilityState: "visible",
-    addEventListener: (_type: string, listener: () => void) => void listeners.add(listener),
-    removeEventListener: (_type: string, listener: () => void) => void listeners.delete(listener),
-    /** Hides or shows the tab, as the browser does, and tells whoever listens. */
-    show(visible: boolean) {
-      page.visibilityState = visible ? "visible" : "hidden"
-      for (const listener of [...listeners]) listener()
-    },
-  }
-  globals.document = page
-  return page
-}
-
-/** A browser socket that opens and drops only when the test says so. */
-class FakeWebSocket {
-  static opened: FakeWebSocket[] = []
-  readyState = 0
-  #listeners = new Map<string, Set<(event: unknown) => void>>()
-  constructor(readonly url: string, readonly protocols?: string | string[]) {
-    FakeWebSocket.opened.push(this)
-  }
-  addEventListener(type: string, listener: (event: unknown) => void) {
-    this.#listeners.set(type, (this.#listeners.get(type) ?? new Set()).add(listener))
-  }
-  removeEventListener(type: string, listener: (event: unknown) => void) {
-    this.#listeners.get(type)?.delete(listener)
-  }
-  /** The frames the page sent, parsed. */
-  sent: Record<string, unknown>[] = []
-  send(data: string) {
-    this.sent.push(JSON.parse(data))
-  }
-  close() {
-    this.readyState = 3
-  }
-  #emit(type: string, event: unknown) {
-    for (const listener of [...this.#listeners.get(type) ?? []]) listener(event)
-  }
-  /** The server accepted the socket. */
-  accept() {
-    this.readyState = 1
-    this.#emit("open", {})
-  }
-  /** The server sent `frame`. */
-  receive(frame: unknown) {
-    this.#emit("message", { data: JSON.stringify(frame) })
-  }
-  /** The network dropped the socket. */
-  drop() {
-    this.readyState = 3
-    this.#emit("close", { code: 1006, reason: "", wasClean: false })
-  }
-}
-
-/** A page that can open sockets, all of them {@link FakeWebSocket}s. */
-function pageWithSockets() {
-  FakeWebSocket.opened = []
-  globals.location = { protocol: "https:", host: "app.example.com" }
-  globals.WebSocket = FakeWebSocket
-  return visiblePage()
-}
-
-/** Waits for `done`, one macrotask at a time; fails rather than wait for ever. */
-async function until(done: () => boolean): Promise<void> {
-  for (let turns = 0; !done(); turns++) {
-    if (turns > 200) throw new Error("the condition never held")
-    await new Promise((resolve) => setTimeout(resolve, 0))
-  }
-}
-
-/** Waits for the sync handshake on `socket`, then answers it as a server that adopted it. */
-async function acknowledge(socket: FakeWebSocket) {
-  await until(() => socket.sent.some((frame) => frame.kind === `client.sync`))
-  const frame = socket.sent.find((sent) => sent.kind === `client.sync`)
-  socket.receive({ kind: `server.ack`, ackId: frame?.id })
-}
 
 /** Lets `ms` pass, timers included. */
 function pause(ms: number): Promise<void> {
@@ -619,6 +549,161 @@ describe("the start-up reads of a page whose socket module is on", () => {
     await pause(30)
 
     expect(log).toEqual([`full`, `pull g1 5-9`])
+  })
+
+  /** Drive serialized hints through the socket, using an account hint as a completion marker. */
+  function groupHints() {
+    const requests: string[] = []
+    let marker = 0
+    let fail = false
+    let sequence = 7
+    const groups = createGroupsStore({
+      ...onlineGroups,
+      fetchPage() {
+        requests.push("groups")
+        return Promise.resolve({
+          groups: ["a", "b"].map((id) => ({
+            id,
+            name: id,
+            role: GroupRole.OWNER,
+            authorizationRevision: "1",
+            changeSequence: String(sequence),
+            updatedAt: "2026-01-01T00:00:00.000Z",
+          })),
+          nextCursor: null,
+        })
+      },
+      fetchDeleted: () => Promise.resolve({ groups: [] }),
+    })
+    const refresh = () => Promise.resolve()
+    const reads = {
+      userId: 7,
+      groups,
+      advance: advanceGroupCursor,
+      flushOutbox: refresh,
+      selection: { refresh },
+      notifications: { refresh },
+      profile: { refresh: () => Promise.resolve(void marker++) },
+      members: { groupId: signal(null), refresh },
+      notes: {
+        groupId: signal("b"),
+        refresh() {
+          requests.push("notes")
+          return fail ? Promise.reject(new Error("read failed")) : refresh()
+        },
+      },
+    }
+    const pull = createPull(reads)
+    startModules(7, { pull, check: refresh })
+    const socket = FakeWebSocket.opened[0]
+    socket.accept()
+    return {
+      ready: acknowledge(socket),
+      groups,
+      requests,
+      pull,
+      async send(ids: string[], hint = 7, reject = false) {
+        requests.length = 0
+        fail = reject
+        sequence = Math.max(sequence, hint)
+        const next = marker + 1
+        for (const groupId of ids) socket.receive({ kind: "change.hint", groupId, sequence: hint })
+        socket.receive({ kind: "change.hint", groupId: userChangeGroupId(7), sequence: next })
+        await until(() => marker === next)
+        return [...requests]
+      },
+    }
+  }
+
+  it("pulls B on reconnect after joining it between full reads", async () => {
+    ;(globalThis as { __REALTIME_BACKOFF__?: unknown }).__REALTIME_BACKOFF__ = {
+      baseMs: 1,
+      maxMs: 1,
+    }
+    try {
+      const hints = groupHints()
+      await hints.ready
+      await hints.groups.refreshFromUser()
+      FakeWebSocket.opened[0].drop()
+      await until(() => FakeWebSocket.opened.length === 2)
+      FakeWebSocket.opened[1].accept()
+      await until(() => hints.requests.includes("notes"))
+      expect(hints.requests).toEqual(["groups", "groups", "groups", "notes"])
+    } finally {
+      delete (globalThis as { __REALTIME_BACKOFF__?: unknown }).__REALTIME_BACKOFF__
+    }
+  })
+
+  it("reads open B after A and B change together (#2647)", async () => {
+    const hints = groupHints()
+    await hints.ready
+    expect(await hints.send(["a", "b"])).toEqual(["groups", "groups", "notes"])
+  })
+
+  it("retries B's hint after its notes failed", async () => {
+    const hints = groupHints()
+    await hints.ready
+    expect(await hints.send(["b"], 7, true)).toEqual(["groups", "notes"])
+    expect(await hints.send(["b"])).toEqual(["groups", "notes"])
+  })
+
+  it("skips hints through the successful read and reads a newer one", async () => {
+    const hints = groupHints()
+    await hints.ready
+    expect(await hints.send(["b"], 5)).toEqual(["groups", "notes"])
+    expect(await hints.send(["b"])).toEqual([])
+    expect(await hints.send(["b"], 8)).toEqual(["groups", "notes"])
+  })
+
+  it("skips B's repeat after a full pull", async () => {
+    const hints = groupHints()
+    await hints.ready
+    await hints.pull()
+    expect(await hints.send(["b"])).toEqual([])
+  })
+
+  it("a burst of hints costs one pull while it runs, and one more for a hint after it", async () => {
+    const log: string[] = []
+    let release = () => {}
+    const reads = {
+      // The hinted group's read finishes at sequence 10 when released.
+      pull: (gap?: GapReport) => {
+        if (!gap) return
+        log.push(`pull ${gap.groupId} ${gap.since}-${gap.received}`)
+        return new Promise<void>((resolve) => {
+          release = () => {
+            advanceGroupCursor(gap.groupId, 10)
+            resolve()
+          }
+        })
+      },
+      check: (full: boolean) => Promise.resolve(void log.push(full ? `full` : `check`)),
+    }
+    startModules(7, reads, {})
+    advanceGroupCursor(`g1`, 5)
+    const socket = FakeWebSocket.opened[0]
+    socket.accept()
+    await acknowledge(socket)
+    await until(() => log.length > 0)
+
+    for (const sequence of [6, 7, 8, 9, 10]) {
+      socket.receive({ kind: `change.hint`, groupId: `g1`, sequence })
+    }
+    await until(() => log.length > 1)
+    await pause(30)
+    const whileHeld = [...log]
+
+    release()
+    await pause(30)
+    const afterRelease = [...log]
+
+    socket.receive({ kind: `change.hint`, groupId: `g1`, sequence: 11 })
+    await until(() => log.length > 2)
+    await pause(30)
+
+    expect(whileHeld).toEqual([`full`, `pull g1 5-6`])
+    expect(afterRelease).toEqual([`full`, `pull g1 5-6`])
+    expect(log).toEqual([`full`, `pull g1 5-6`, `pull g1 10-11`])
   })
 
   it("pulls every held cursor after a reconnect that follows a warm start", async () => {

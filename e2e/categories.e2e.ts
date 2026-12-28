@@ -158,6 +158,7 @@ test.describe("categories", () => {
       await expect(ownerNames).toHaveCount(0)
       await expect(viewerNames).toHaveCount(0, { timeout: 5_000 })
       const archived = await serverCategories(ownerPage, groupId)
+      expect(archived.map((c) => c.name).sort()).toEqual(["Food", "Groceries"])
       expect(archived.every((c) => c.archivedAt !== null)).toBe(true)
 
       // Unarchiving Food brings Groceries back with it (D2).
@@ -167,6 +168,7 @@ test.describe("categories", () => {
       await ownerPage.locator("[data-e2e=category-unarchive]:visible").click()
       await expect(viewerNames).toHaveText(["Food", "Groceries"], { timeout: 5_000 })
       const back = await serverCategories(ownerPage, groupId)
+      expect(back.map((c) => c.name).sort()).toEqual(["Food", "Groceries"])
       expect(back.every((c) => c.archivedAt === null)).toBe(true)
 
       expect(viewerLoads).toBe(loadsBefore)
@@ -227,20 +229,22 @@ test.describe("categories", () => {
       await menu.click()
       await page.locator("[data-e2e=category-editor-archive]:visible").click()
       await expect(dialog).toContainText("Groceries")
-      // Focus starts inside the question, on its close button (the dialog's default).
-      await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused()
+      // Focus starts on Cancel so pressing Enter cannot archive the category by accident.
+      await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused()
       await page.keyboard.press("Escape")
       await expect(dialog).toHaveCount(0)
       await expect(menu).toBeFocused()
-      expect((await serverCategories(page, groupId)).every((c) => c.archivedAt === null))
-        .toBe(true)
+      const active = await serverCategories(page, groupId)
+      expect(active.map((c) => c.name).sort()).toEqual(["Food", "Groceries"])
+      expect(active.every((c) => c.archivedAt === null)).toBe(true)
 
       await menu.click()
       await page.locator("[data-e2e=category-editor-archive]:visible").click()
       await page.locator("[data-e2e=category-archive-confirm]").click()
       await expect(page.locator("[data-e2e=category-summary]")).toContainText("Archived")
-      expect((await serverCategories(page, groupId)).every((c) => c.archivedAt !== null))
-        .toBe(true)
+      const archived = await serverCategories(page, groupId)
+      expect(archived.map((c) => c.name).sort()).toEqual(["Food", "Groceries"])
+      expect(archived.every((c) => c.archivedAt !== null)).toBe(true)
     } finally {
       await cleanup(request, owner)
     }

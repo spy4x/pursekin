@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconArrowRight } from "@spy4x/preact-icons"
-import { ADMIN_TRANSFERS_PATH, AdminTransfersScreen } from "@ui/admin-transfers-screen.tsx"
+import { ADMIN_TRANSFERS_PATH, AdminTransfersScreen } from "@ui/admin/transfers-screen.tsx"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { createTransfersState, type TransfersModuleState } from "./state.ts"
 

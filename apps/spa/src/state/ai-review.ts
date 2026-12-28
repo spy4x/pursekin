@@ -2,7 +2,7 @@ import { signal } from "@preact/signals"
 import { type } from "arktype"
 import type { RetryOptions } from "@spy4x/realtime/calls"
 import { type InsightFinding, REVIEW_MAX_FINDINGS } from "@domain/insights"
-import type { AiReviewFailure, AiReviewResult } from "@ui/ai-review.tsx"
+import type { AiReviewFailure, AiReviewResult } from "@ui/transactions/ai-review.tsx"
 import { callQueryOverHttp } from "../modules.ts"
 import { refusalCode } from "./recurring-refusal.ts"
 

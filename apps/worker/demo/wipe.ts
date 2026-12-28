@@ -3,6 +3,8 @@ import { RATE_SOURCES } from "@domain/money"
 import recordedEcbRates from "../../../libs/server/money/fixtures/frankfurter-saturday-ecb.json" with {
   type: "json",
 }
+import { JOB_AGGREGATE } from "@server/jobs/jobs.ts"
+import { SUBSCRIBER_SEND_ISSUE_JOB } from "@server/jobs/subscriber-mail.ts"
 
 /**
  * The tables the nightly wipe keeps: what is real survives, the rest goes. Every other table in the
@@ -28,6 +30,11 @@ export const KEPT_TABLES: readonly string[] = [
   `post_videos`,
   `post_video_uploads`,
   `post_video_sends`,
+  // An image uploaded from the editor, and its widths: a post's body names them. The wipe deletes
+  // every other image itself (below). `blog_images.created_by` is no reference to `users`.
+  `images`,
+  `image_variants`,
+  `blog_images`,
   // The website's real contact channels.
   `contact_links`,
   // The website's sign-up is real: its subscribers, the replay guard of those who left and the send
@@ -35,7 +42,11 @@ export const KEPT_TABLES: readonly string[] = [
   `subscribers`,
   `subscriber_unsubscribes`,
   `subscriber_sends`,
-  // The stored files to delete: the wipe queues every attachment and picture here for the clean-up.
+  `subscriber_send_recipients`,
+  `subscriber_issue_content`,
+  `subscriber_send_failures`,
+  // The stored files to delete, those the wipe itself queues included: emptying it would leave
+  // their files on the storage for good.
   `file_deletions`,
   // Rate history is shared public data the daily job fetched, not any household's. Only the demo's
   // sample rates in it are deleted, by {@link wipeDatabase}.
@@ -50,21 +61,26 @@ export const KEPT_TABLES: readonly string[] = [
  */
 const LEGACY_SAMPLE_DAYS = { from: `2026-11-01`, until: `2026-12-01` } as const
 
-/** How long the wipe waits for a lock before it gives up, instead of stalling the worker. */
-const LOCK_TIMEOUT = `30s`
+/**
+ * How long the wipe waits for a lock before it gives up. `TRUNCATE` takes an exclusive lock, and
+ * every API query on those tables queues behind a waiting one, so a short wait keeps the API
+ * moving; the worker tries the reset again a minute later.
+ */
+const LOCK_TIMEOUT = `2s`
 
 /**
  * Empties every table of the current schema except {@link KEPT_TABLES}, and deletes the demo's
  * sample rates from the kept rate history, in one transaction, and answers the tables it emptied.
  * Identities are not restarted: a new row never gets an id an old row had, so nothing cached
  * under an old id (the API caches users by id) can describe a new one.
- * Running it twice leaves the same empty tables.
+ * Restores pending website jobs after truncation, including their claims and retry times.
+ * Running it twice leaves the same rows.
  */
 export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
   return await sql.begin(async (tx) => {
     await tx.unsafe(`SET LOCAL lock_timeout = '${LOCK_TIMEOUT}'`)
-    const rows = await tx<{ name: string }[]>`
-      SELECT tablename AS name FROM pg_tables
+    const rows = await tx<{ name: string; target: string }[]>`
+      SELECT tablename AS name, format('%I.%I', schemaname, tablename) AS target FROM pg_tables
       WHERE schemaname = current_schema() AND tablename NOT IN ${tx(KEPT_TABLES)}
       ORDER BY tablename
     `
@@ -92,9 +108,11 @@ export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
       SELECT 'pictures/' || picture_id FROM users WHERE picture_id IS NOT NULL
       ON CONFLICT DO NOTHING
     `
+    // A confirmed upload may have left its file with no row, and the ledger is emptied too.
     await tx`
       INSERT INTO file_deletions (object_key)
-      SELECT object_key FROM images UNION SELECT object_key FROM image_variants
+      SELECT CASE WHEN record_kind IS NULL THEN 'pictures/' ELSE 'attachments/' END || id
+      FROM file_uploads WHERE settled_at IS NOT NULL
       ON CONFLICT DO NOTHING
     `
     // The demo's sample rates go: the next seed writes them fresh for its own days, so the kept
@@ -121,9 +139,22 @@ export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
         AND stored.rate_date < ${LEGACY_SAMPLE_DAYS.until}::date
     `
     if (names.length > 0) {
-      const quoted = names.map((name) => `"${name.replaceAll(`"`, `""`)}"`)
-      await tx.unsafe(`TRUNCATE ${quoted.join(`, `)} CASCADE`)
+      // CASCADE reaches the outbox through users and groups. Take TRUNCATE's lock before
+      // copying so no enqueue, claim or completion can slip between the copy and the wipe.
+      await tx`LOCK TABLE outbox_events IN ACCESS EXCLUSIVE MODE`
+      await tx`
+        CREATE TEMP TABLE demo_website_jobs ON COMMIT DROP AS
+        SELECT * FROM outbox_events
+        WHERE aggregate_type = ${JOB_AGGREGATE} AND group_id IS NULL
+          AND processed_at IS NULL AND cancelled_at IS NULL
+          AND (event_kind LIKE 'blog.%' OR event_kind = ${SUBSCRIBER_SEND_ISSUE_JOB})
+      `
+      await tx.unsafe(`TRUNCATE ${rows.map((row) => row.target).join(`, `)} CASCADE`)
+      await tx`INSERT INTO outbox_events SELECT * FROM pg_temp.demo_website_jobs`
     }
+    // Every image but the blog's (profile pictures, catalog photos) goes row by row, so the
+    // deletion triggers of `images` and `image_variants` queue its original and its widths.
+    await tx`DELETE FROM images WHERE id NOT IN (SELECT id FROM blog_images)`
     return names
   })
 }

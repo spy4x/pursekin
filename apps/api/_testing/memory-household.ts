@@ -105,16 +105,17 @@ export class MemoryBudgetMessages implements BudgetMessageRepository {
 }
 
 /**
- * Rates in memory: `ecb` is what the ECB sent, `rated` every code with a rate, `coins` the stored
- * coin prices.
+ * Rates in memory: `served` is what a client may see, `rated` every code with a rate, `coins` the
+ * stored coin prices.
  */
 export function memoryRates(
-  ecb: ExchangeRate[],
+  served: ExchangeRate[],
   rated: string[],
   coins: CoinPrice[] = [],
 ): HouseholdRateReader {
   return {
-    latestEcbRates: (codes) => Promise.resolve(ecb.filter((rate) => codes.includes(rate.quote))),
+    latestServedRates: (codes) =>
+      Promise.resolve(served.filter((rate) => codes.includes(rate.quote))),
     ratedCurrencies: () => Promise.resolve(rated),
     coinPrices: () => Promise.resolve(coins),
   }

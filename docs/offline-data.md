@@ -1,7 +1,5 @@
 # How offline reads work
 
-> Also on the website: [seedsaas.com/docs/offline-data](https://seedsaas.com/docs/offline-data).
-
 This page explains what the SPA keeps on the device, how it reads with no network, and when it
 treats the server as unreachable.
 
@@ -15,6 +13,8 @@ from the shared library `@spy4x/realtime`.
 | ----------------------------- | ------------------------------------------------------------------------------------------- |
 | `offline/index.ts`            | Starts and stops the layer for a user: the read cache, the notes, tags, entries and transfers copy, the queues. |
 | `offline/device-copy.ts`      | The device copy of every group's notes, tags, entries, transfers and repeating rules, kept by the changes pull. |
+| `offline/aggregate-collection.ts` | What every kind shares: the queue's definition and the store wrapper's writes.          |
+| `offline/aggregate-cache.ts`  | The device cache every kind has, and its in-memory twin.                                    |
 | `offline/notes-collection.ts` | The notes' commands, error codes and wording for the shared queue.                          |
 | `offline/tags-collection.ts`  | The same for tags.                                                                          |
 | `offline/transactions-collection.ts` | The same for a household's entries (transactions).                                  |
@@ -37,7 +37,7 @@ the device keeps. [aggregates.md](aggregates.md#choosing-the-offline-level) has 
 | Level               | What works with no network                         | Which lists                                                                                                                                              |
 | ------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Online only      | Nothing: the screen says the server is unreachable | Deleted notes, transactions, transfers and groups, sign-in, two-factor set-up, every write but a note's, a tag's, a transaction's or a transfer's  |
-| 2. Offline-readable | The last list the server sent                      | Groups, your profile, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, signed-in devices, accounts, the household total, categories, budgets, the budget method, savings goals, investment positions, repeating rules, household settings (main currency, exchange rates and coin prices with their dates), the member's bill reminder |
+| 2. Offline-readable | The last list the server sent                      | Groups, your profile, members, invitations, notifications and the bell's count, activity, the overview's widgets, push devices, billing, API tokens, app credentials, signed-in devices, accounts, the household total, categories, budgets, the budget method, savings goals, investment positions, repeating rules, household settings (main currency, exchange rates and coin prices with their dates), the member's bill reminder |
 | 3. Offline-writable | The last list, and create, edit and delete         | Notes, tags, transactions, transfers                                                                                                                     |
 
 The selected group can be switched offline only among groups already on the device.
@@ -58,7 +58,9 @@ Every store and view takes its ports from that file. `tests/realtime-removal.tes
 - **Changes:** what triggers a fresh read. An open socket sends hints. Without one, the page reads
   on start, back online, when the tab shows again, after its own write, and every 30 seconds while
   visible. That check (`createChangeCheck`, `state/pull.ts`) reads the open group's notes, lists
-  and overview widgets again only when the group's change sequence moved.
+  and overview widgets again only when the group's change sequence moved. It also pulls the copy of
+  each other group whose sequence moved, one at a time in the background, and asks the inbox for
+  anything new.
 - **Local data:** `localReads` (the level 2 copies), `offlineNotes` and the sync line. With the
   module off, `localReads` reads from the server and keeps nothing, so no store has a second code
   path.
@@ -82,8 +84,8 @@ from `@spy4x/realtime/read-cache`, over one IndexedDB database per user (`reads:
 Search and filters run over the list the store holds, so they work the same on a copy. Every full
 read replaces the copy, so it cannot drift from the server.
 
-API tokens and signed-in devices say when their list comes from the device, with the time it was
-saved. Old copies of those can mislead: a revoked token is still listed.
+API tokens, app credentials and signed-in devices say when their list comes from the device, with
+the time it was saved. Old copies of those can mislead: a revoked token is still listed.
 
 ## Notes and tags: the changes pull
 
@@ -107,6 +109,20 @@ answers from the copy.
   offline edit of a note or an entry sends the tags the person picked plus those hidden ones, as
   long as the total stays within the tag limit (20): the edit never takes off a tag the person
   could not see. The server ignores the id of a tag that was really deleted.
+
+### A window of the newest notes
+
+By default a device keeps every note of a group. `SPA_OFFLINE_WINDOW` (config key `offlineWindow`)
+sets how many of the newest notes it keeps instead; unset, `0` or any value that is not a whole
+number from 1 to 100000 keeps all of them. The device sends `window` only on the pages of a full
+read (from `0`); the server then leaves out the notes below the sequence of the `window`-th newest
+live note, for the page ends too. A pull after the cursor never sends it. Tags are never windowed.
+Notes written together share one sequence, so a window may hold a few more than `window`. The
+window is off by default, and the list past the window and tag counts come in
+[#2198](https://github.com/spy4x/seed/issues/2198): until then, a device with a window shows only
+the notes it kept and counts tags from them. `GET /api/groups/:groupId/changes?after=0&window=<n>`
+and `group.changes` `{ groupId, after, window }` take the same value; out of range is
+`INVALID_REQUEST`.
 
 Without the layer, the notes store pages the REST list (`/api/groups/:groupId/notes`) instead.
 

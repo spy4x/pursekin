@@ -8,7 +8,7 @@
  *   `budgets` and `overview`: a 1280×800 window at device scale 2, cropped to the height of what
  *   the screen shows. A screen that does not show what the README says it shows fails the run.
  * - `add-transaction-dark-1280.gif`: Transactions at rest, T opens the editor, an amount in baht
- *   on "Bangkok account" is typed and saved, the new row holds on top, then a fade back to the
+ *   on "Thai bank" is typed and saved, the new row holds on top, then a fade back to the
  *   first frame.
  * - `social-preview-1280.png`: the dark Accounts still in the website's home card
  *   (`apps/mpa/screenshots/og.html`), at GitHub's 1280×640. Only the owner can upload it: GitHub's
@@ -19,7 +19,8 @@
  * through the development route `/api/test/cleanup-user` before the run and after it, also when it
  * fails. It needs the development stack (`ENV=dev`, `admin` in `COMPOSE_PROFILES`) at
  * http://app.localhost and http://admin.localhost (`SHOTS_APP_URL` and `SHOTS_ADMIN_URL` name
- * others), and `ffmpeg`, `cwebp` and `magick` on the PATH. The `recapture-shots` skill runs it:
+ * others), the stack's database at `SHOTS_DB_URL` (the sample's fixed exchange rates go there),
+ * and `ffmpeg`, `cwebp` and `magick` on the PATH. The `recapture-shots` skill runs it:
  *
  * ```sh
  * deno run -A docs/screenshots/record.ts
@@ -93,7 +94,7 @@ const SCREENS: Screen[] = [
     ready: (page) => page.locator(`[data-e2e=accounts-total-amount]`),
     async check(page) {
       await expectTexts(page.locator(`main`), [
-        `Bangkok account`,
+        `Thai bank`,
         `THB 104,750.00`,
         `London account`,
         `£1,840.00`,
@@ -380,7 +381,9 @@ async function recordGif(
     await page.waitForTimeout(300)
     // A native list draws outside the page, where no recording sees it: the pointer goes to the
     // field and the choice lands in it.
-    for (const [field, label] of [[`account`, `Bangkok account · THB`], [`category`, `Travel`]]) {
+    // The menu wraps the name and the currency in invisible direction marks.
+    const account = `\u2068Thai bank\u2069 · \u2068THB\u2069`
+    for (const [field, label] of [[`account`, account], [`category`, `Travel`]]) {
       const select = page.locator(`select[data-e2e=transaction-${field}]`)
       const box = await select.boundingBox()
       if (!box) throw new Error(`the editor has no ${field} field`)
@@ -495,6 +498,7 @@ async function main(): Promise<void> {
         groupId: seeded.householdId,
         accountId: seeded.salaryId,
         categoryId: seeded.groceriesId,
+        date: seeded.now.toISOString().slice(0, 10),
         kind: 1,
         ...GRACE_ENTRY,
       })

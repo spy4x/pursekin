@@ -368,11 +368,21 @@ test.describe("what a device keeps", () => {
     return { page, groupId, noteId, userId: await userIdOnDevice(page) }
   }
 
-  /** Puts `entry` into the user's queue the way the earlier version of the app wrote it. */
+  /**
+   * Puts `entry` into the user's queue the way the earlier version of the app wrote it: a queue
+   * database at version 1, made anew on a page without the app, which would hold the current
+   * version open. The app upgrades it when it opens next.
+   */
   async function queueAsEarlierVersion(page: Page, userId: number, entry: unknown): Promise<void> {
+    await page.goto("/api/health")
     await page.evaluate(async ({ name, entry }) => {
+      await new Promise<void>((resolve, reject) => {
+        const deleting = indexedDB.deleteDatabase(name)
+        deleting.onsuccess = () => resolve()
+        deleting.onerror = () => reject(deleting.error)
+      })
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const opening = indexedDB.open(name, 1)
+        const opening = indexedDB.open(name)
         opening.onupgradeneeded = () =>
           opening.result.createObjectStore("entries", { keyPath: "seq", autoIncrement: true })
         opening.onsuccess = () => resolve(opening.result)
@@ -574,13 +584,13 @@ test.describe("what a device keeps", () => {
         ...editQueuedLastWeek(groupId, noteId),
         attempted: true,
         status: "conflict",
-        conflict: { reason: "version" },
+        conflict: { reason: "rejected", message: `Not allowed.`, server: null },
       })
       await gotoApp(page, "/profile/security", page.locator("[data-e2e=session-current]"))
 
       await askToSignOut(page)
-      await page.locator("[data-e2e=unsent-review]").press("Enter")
-
+      await expect(page.locator("[data-e2e=unsent-review]")).toBeFocused() // the dialog has opened
+      await page.keyboard.press("Enter")
       await expect(page).toHaveURL(/\/notes$/)
       await expect(page.locator("[data-e2e=offline-status] [aria-labelledby] h2")).toBeFocused()
     } finally {
