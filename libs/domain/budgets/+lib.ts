@@ -1282,8 +1282,9 @@ export function countedEnvelopes(
 
 /**
  * How `month`'s budgets stand. Under monthly limits a budget is a category's own limit: a parent
- * whose limit is its children's sum is not counted again, as its children are. It is over when its
- * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
+ * whose limit is its children's sum is not counted again, as its children are, unless it is over
+ * while none of them is (spending on the parent itself). A budget is over when its spending is
+ * past the limit (band red). Under envelopes a budget is a top-level envelope (a
  * parent's holds its children's) that holds or moved money this month, or was spent from; it is
  * over when what is available is below zero. An archived category's envelope counts the same way
  * when it is top-level, so archiving an overspent one hides nothing; a live category whose parent
@@ -1296,6 +1297,7 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
   const over: (BudgetOver & { limit: number })[] = []
   let total = 0
   let tooLarge = false
+  const counted = month.method === BudgetMethod.ENVELOPES ? [...month.envelopeLeftOut ?? []] : []
   if (month.method === BudgetMethod.ENVELOPES) {
     for (const { categoryId, envelope: { available } } of countedEnvelopes(month)) {
       total++
@@ -1305,9 +1307,16 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
       }
     }
   } else {
+    const childOver = new Set(
+      month.rows.flatMap((row) => row.band === BudgetBand.RED ? row.parentId ?? [] : []),
+    )
     for (const row of month.rows) {
-      if (row.limit === null || row.source !== BudgetLimitSource.OWN) continue
+      // A parent's sum of its children's limits is counted only when nothing under it says so.
+      const sumOver = row.source === BudgetLimitSource.CHILDREN && row.band === BudgetBand.RED &&
+        !childOver.has(row.categoryId)
+      if (row.limit === null || (row.source !== BudgetLimitSource.OWN && !sumOver)) continue
       total++
+      counted.push(...row.leftOut)
       if (row.spending === null) tooLarge = true
       else if (row.band === BudgetBand.RED) {
         over.push({
@@ -1327,11 +1336,6 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
     return left === right ? 0 : left > right ? -1 : 1
   }
   over.sort(oneCurrency ? (a, b) => b.amount - a.amount : byShare)
-  const counted = month.method === BudgetMethod.ENVELOPES
-    ? month.envelopeLeftOut ?? []
-    : month.rows.flatMap((row) =>
-      row.limit !== null && row.source === BudgetLimitSource.OWN ? row.leftOut : []
-    )
   return {
     total,
     onTrack: total - over.length,
