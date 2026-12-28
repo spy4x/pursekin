@@ -124,7 +124,8 @@ describe(`the lifetime plan on the website`, () => {
           expect(struck ? textOf(struck[1]).trim() : null, address)
             .toBe(later === null ? null : usd(later, language))
           if (later !== null) {
-            expect(cards[1], address).toMatch(/class="sr-only">, [^<\s]+[^<]*<\/span><s>/)
+            const beforeStrike = textOf(cards[1].split(`<s>`)[0])
+            expect(beforeStrike, address).toMatch(/,\s+[^,\s][^,]*$/)
             expect(plain(cards[1].match(/<bdi>(.*?)<\/bdi>/)?.[1] ?? ``), address)
               .toBe(usd(price, language))
           }
