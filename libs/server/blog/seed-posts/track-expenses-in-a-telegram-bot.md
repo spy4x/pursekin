@@ -6,7 +6,7 @@ seoTitle: "Telegram bot expense tracker: which kind should you use?"
 description: "Yes: a bot is great at noting a purchase and poor at reviewing it. Three kinds compared, what never to send, and a way to do it with no bot at all."
 tldr:
   - "A Telegram bot is good for one thing: writing a purchase down before you forget it. Looking back, fixing and planning need a table or an app."
-  - "Choose by what sits behind the bot: a stranger's server, your own spreadsheet, or a budget app you can export from."
+  - "Which one? For a plain list, a private chat with no bot is enough. If you like to tinker, run your own bot and spreadsheet. For balances and reports, use the bot of a budget app that lets you export."
   - "Whoever runs the bot can read every message you send it. Never send card numbers, passwords or bank codes."
   - "You can start today with no bot: one line per purchase in a private chat, and ten minutes on Sunday to add it up."
 topic: Questions
@@ -50,7 +50,7 @@ answering for years. It just means nobody has promised to pick up the phone.
 **Your own bot, writing to a spreadsheet**, is the tinkerer's choice, and the data is yours from the first
 line. You don't have to begin from nothing.
 [This n8n template](https://n8n.io/workflows/20277-track-telegram-expenses-with-data-tables-and-monthly-reports/)
-logs expenses into n8n's own table, sends a monthly report and even has an `/undo`.
+logs expenses into n8n's own table, sends the month's report when you type `/report`, and even has an `/undo`.
 [This one for Google Sheets](https://github.com/R3D4NG3L/PersonalExpenseReport) runs on Apps Script and asks
 you not to rename its sheets and columns, which is exactly the sort of thing you will do in March.
 

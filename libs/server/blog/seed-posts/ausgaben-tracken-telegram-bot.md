@@ -7,7 +7,7 @@ seoTitle: "Ausgaben tracken per Telegram-Bot: welcher passt zu dir?"
 description: "Ja: Ein Bot notiert einen Einkauf in Sekunden, taugt aber wenig zum Auswerten. Drei Arten im Vergleich, was du nie schicken solltest, und ein Weg ohne Bot."
 tldr:
   - "Ein Telegram-Bot kann eine Sache gut: einen Einkauf notieren, bevor du ihn vergisst. Zum Auswerten, Korrigieren und Planen brauchst du eine Tabelle oder eine App."
-  - "Wähle nach dem, was dahintersteckt: der Server eines Fremden, deine eigene Tabelle oder eine Budget-App, aus der du exportieren kannst."
+  - "Welcher Bot passt? Für eine einfache Liste reicht ein privater Chat ohne Bot. Zum Basteln: ein eigener Bot mit eigener Tabelle. Für Kontostände und Berichte: der Bot einer Budget-App mit Export."
   - "Wer den Bot betreibt, kann alles lesen, was du ihm schickst. Schick nie Kartennummern, Passwörter oder Codes deiner Bank."
   - "Du kannst heute ohne Bot anfangen: eine Zeile pro Einkauf in einem privaten Chat, dazu zehn Minuten am Sonntag zum Zusammenrechnen."
 topic: Fragen
@@ -51,7 +51,7 @@ jahrelang. Es hat nur niemand versprochen, ans Telefon zu gehen.
 **Ein eigener Bot, der in eine Tabelle schreibt,** ist etwas für Bastler, und die Daten gehören dir ab der ersten Zeile. Du
 musst nicht bei null anfangen.
 [Diese n8n-Vorlage](https://n8n.io/workflows/20277-track-telegram-expenses-with-data-tables-and-monthly-reports/)
-schreibt Ausgaben in eine Tabelle in n8n, schickt einen Monatsbericht und kennt sogar ein `/undo`.
+schreibt Ausgaben in eine Tabelle in n8n, schickt auf `/report` den Monatsbericht und kennt sogar ein `/undo`.
 [Diese hier für Google Sheets](https://github.com/R3D4NG3L/PersonalExpenseReport) läuft mit Apps Script und bittet dich, Blätter und
 Spalten nicht umzubenennen. Also genau das, was du im März tun wirst.
 

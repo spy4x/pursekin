@@ -7,7 +7,7 @@ seoTitle: "用 Telegram 机器人记账靠谱吗？三种机器人怎么选"
 description: "可以用。机器人几秒钟就能记下一笔，但不适合回头看账。本文比较三种机器人，说明哪些内容绝不能发，还有一种完全不用机器人的记法。"
 tldr:
   - "记账机器人只擅长一件事：趁你还没忘，把这一笔记下来。回顾、改错、做计划，还得靠表格或记账软件。"
-  - "选机器人，要看它背后是什么：陌生人的服务器、你自己的表格，还是一个能导出数据的记账软件。"
+  - "该选哪一种？只想记个流水，私聊里写就够了，不用机器人；爱折腾，就自己搭一个，写进自己的表格；想看余额和报告，就用能导出数据的记账软件自带的机器人。"
   - "谁运营机器人，谁就能看到你发给它的每一条消息。卡号、密码、银行验证码，一律不要发。"
   - "今天就能开始，不用机器人也行：私聊里一笔写一行，周日花十分钟加一加。"
 topic: 常见问题
@@ -38,7 +38,7 @@ devto: false
 
 **现成的公开机器人**上手最快：搜到，点“开始”，写。不过动手之前，先弄清楚对面是谁。拿 [@ExpenseBot](https://t.me/ExpenseBot) 来说，它很坦白，页面上直接给出[源代码](https://github.com/muety/telegram-expense-bot)，存了些什么都能查到。只是 GitHub 上标明，这份代码从 2024 年 12 月 17 日起已归档，只能看，不再改。机器人也许还会回复你很多年，只不过没人保证过会接电话。
 
-**自己搭一个，写进自己的表格**，适合爱折腾的人，好处是从第一行起数据就归你。也不用从零写起，下面两个都是英文的现成方案。[这个 n8n 模板](https://n8n.io/workflows/20277-track-telegram-expenses-with-data-tables-and-monthly-reports/)把支出存进 n8n 自己的表，每月发一份报告，还能用 `/undo` 撤销。[这个用 Google 表格的](https://github.com/R3D4NG3L/PersonalExpenseReport)靠 Apps Script 运行，它请你别改工作表名和列名。放心，到三月份你一定会改。
+**自己搭一个，写进自己的表格**，适合爱折腾的人，好处是从第一行起数据就归你。也不用从零写起，下面两个都是英文的现成方案。[这个 n8n 模板](https://n8n.io/workflows/20277-track-telegram-expenses-with-data-tables-and-monthly-reports/)把支出存进 n8n 自己的表，发 `/report` 就能收到当月报告，还能用 `/undo` 撤销。[这个用 Google 表格的](https://github.com/R3D4NG3L/PersonalExpenseReport)靠 Apps Script 运行，它请你别改工作表名和列名。放心，到三月份你一定会改。
 
 还有一个细节要看：有些模板为了让你随便怎么写都行，会把消息转给 AI 模型。[比如这个](https://n8n.io/workflows/6970-track-expenses-from-telegram-to-google-sheets-with-gpt-41-mini/)，用的是 OpenAI 的模型。方便是方便，知道你喝了什么咖啡的公司也多了一家。
 
@@ -70,7 +70,7 @@ devto: false
 
 道理一样。说到在聊天软件里记账，很多人先想到的是微信。[微信的隐私保护指引](https://weixin.qq.com/cgi-bin/readtemplate?lang=zh_CN&t=weixin_agreement&s=privacy)（2026 年 12 月 28 日查看）写得很清楚：微信里的第三方服务由外部的第三方提供，你在那里产生的信息，微信自己也拿不到。也就是说，记账小程序的账，在做小程序的人手里。
 
-所以还是那四个问题。删除这一条，小程序有现成的入口：在小程序的设置页里，可以管理已经提供给开发者的信息，并让微信[通知开发者删除](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/miniprogram-intro.html)。如果你平时根本不开 Telegram，不必为了记账专门装一个，下面这个办法在哪个聊天软件里都能用。
+所以还是那四个问题。删除这一条，要分两种：小程序通过微信拿到的手机号、发票信息，可以在小程序的设置页里[通知开发者删除](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/miniprogram-intro.html)；你记的账，要按小程序隐私保护指引里的联系方式找开发者删。如果你平时根本不开 Telegram，不必为了记账专门装一个，下面这个办法在哪个聊天软件里都能用。
 
 ## 不用机器人，能记吗？
 

@@ -7,7 +7,7 @@ seoTitle: "Bot de gastos no Telegram: qual escolher e o que não enviar"
 description: "Dá: o bot anota a compra em segundos, mas é ruim para rever o mês. Comparo três tipos, digo o que nunca enviar e mostro como fazer sem bot nenhum."
 tldr:
   - "Um bot no Telegram é bom em uma coisa: anotar a compra antes que você esqueça. Para rever, corrigir e planejar, você precisa de uma planilha ou de um aplicativo."
-  - "Escolha pelo que está atrás do bot: o servidor de um desconhecido, a sua própria planilha ou um aplicativo que deixe exportar."
+  - "Qual escolher? Para uma simples lista, basta uma conversa privada, sem bot. Se você gosta de programar, monte o seu bot com planilha. Para saldos e relatórios, use o bot de um app que exporte dados."
   - "Quem cuida do bot pode ler tudo o que você escreve. Nunca envie número de cartão, senha nem código do banco."
   - "Você pode começar hoje sem bot: uma linha por compra numa conversa privada e dez minutos no domingo para somar."
 topic: Perguntas
@@ -48,7 +48,7 @@ anos. É que ninguém prometeu atender o telefone.
 **O seu próprio bot, ligado a uma planilha**, é a escolha de quem gosta de fuçar, e os dados são seus desde a primeira
 linha. Não precisa começar do zero.
 [Este modelo do n8n](https://n8n.io/workflows/20277-track-telegram-expenses-with-data-tables-and-monthly-reports/)
-guarda os gastos numa tabela do próprio n8n, manda um relatório por mês e tem até um `/undo` para desfazer.
+guarda os gastos numa tabela do próprio n8n, manda o relatório do mês quando você envia `/report` e tem até um `/undo` para desfazer.
 [Este outro, para o Google Planilhas](https://github.com/R3D4NG3L/PersonalExpenseReport), roda em Apps Script e pede que você não
 renomeie as abas nem as colunas, que é exatamente o que você vai fazer em março.
 
