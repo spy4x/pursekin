@@ -1114,7 +1114,6 @@ export default {
   "OnboardingCard.goTo": "前往{place}",
   "OnboardingCard.goToHighlighted": "前往高亮的控件",
   "OnboardingCard.title": "快速上手",
-  "OnboardingCard.firstSteps": "入门步骤",
   "OnboardingCard.tourOffer": "第一次来？快速了解一下吧。",
   "OnboardingCard.tourStart": "开始导览",
   "OnboardingCard.tourSkip": "跳过导览",

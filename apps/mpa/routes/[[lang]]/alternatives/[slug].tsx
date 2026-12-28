@@ -52,7 +52,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = alternativeIn(t, keys)
+    const page = alternativeIn(t, keys, ctx.state.billing)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -67,7 +67,8 @@ export const handler = define.handlers({
         <AlternativeBody
           page={page}
           demo={demoHref(ctx.state)}
-          signUp={`${ctx.state.spaOrigin}/sign-up`}
+          signUp={ctx.state.billing ? `${ctx.state.spaOrigin}/sign-up` : undefined}
+          billing={ctx.state.billing}
           payOnce={page.payOnce === true && ctx.state.lifetime !== undefined}
           live={ctx.state.livePosts}
         />
@@ -122,10 +123,11 @@ const SECTIONS = [
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AlternativeBody(
-  { page, demo, signUp, payOnce, live }: {
+  { page, demo, signUp, billing, payOnce, live }: {
     page: Alternative
     demo: string
-    signUp: string
+    signUp?: string
+    billing: boolean
     payOnce: boolean
     live: State[`livePosts`]
   },
@@ -166,7 +168,7 @@ function AlternativeBody(
           <p class="flex items-start gap-2 text-sm text-muted">
             <StatusMark status="wip" label="" class="mt-1" />
             <span>
-              {rich(`HomeHero.status`, {
+              {rich(billing ? `HomeHero.status` : `HomeHero.statusSelfHosted`, {
                 status: (text) => (
                   <a href={href(`/features`)} class="text-primary underline">{text}</a>
                 ),
@@ -274,14 +276,14 @@ function Sources({ page }: { page: Alternative }): JSX.Element {
 }
 
 /**
- * The demo and the self-hosting guide, sign-up on the cloud, paying once with `payOnce`, the
- * feature pages the comparison is about, every comparison.
+ * The demo and the self-hosting guide, sign-up on the cloud with `signUp`, paying once with
+ * `payOnce`, the feature pages the comparison is about, every comparison.
  */
 function NextSteps(
   { page, demo, signUp, payOnce }: {
     page: Alternative
     demo: string
-    signUp: string
+    signUp?: string
     payOnce: boolean
   },
 ): JSX.Element {
@@ -292,15 +294,17 @@ function NextSteps(
       <div class="flex flex-col gap-8">
         <h2 id="next-steps-title" class={HEADING}>{t.t(`Alternative.next`)}</h2>
         <p class="flex flex-wrap gap-x-6">
-          <a
-            href={signUp}
-            class={LINK}
-            data-e2e="alternative-signup"
-            data-umami-event="sign-up"
-            data-umami-event-from={`alternative-${page.slug}`}
-          >
-            {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
-          </a>
+          {signUp && (
+            <a
+              href={signUp}
+              class={LINK}
+              data-e2e="alternative-signup"
+              data-umami-event="sign-up"
+              data-umami-event-from={`alternative-${page.slug}`}
+            >
+              {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
+            </a>
+          )}
           {payOnce && (
             <a href={href(`/pricing`)} class={LINK} data-e2e="pay-once">
               {t.t(`PricingHousehold.payOnce`)} <IconArrowRight class="size-4" aria-hidden="true" />

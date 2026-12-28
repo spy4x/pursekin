@@ -100,6 +100,7 @@ const PURSEKIN_POSTS: string[] = [
   `haushaltsbuch-selbst-hosten.md`,
   `how-to-split-bills-as-a-couple-based-on-income.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
+  `multi-currency-budget-spreadsheet.md`,
   `tomobataraki-seikatsuhi-buntan.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]

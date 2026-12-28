@@ -81,14 +81,14 @@ function featuresJsonLd(site: Site, origin: string): unknown[] {
 }
 
 /** The hero: what works today and the code. */
-function Hero(): JSX.Element {
+function Hero({ billing }: { billing: boolean }): JSX.Element {
   const { t } = useSite()
   return (
     <PageHero
       class="site-glow"
       eyebrow={t.t(`SiteNav.features`)}
       title={t.t(`FeaturesHero.title`)}
-      lead={t.t(`FeaturesHero.lead`)}
+      lead={t.t(billing ? `FeaturesHero.lead` : `FeaturesHero.leadSelfHosted`)}
       author={SITE_AUTHOR}
       updated={FEATURES_UPDATED}
     >
@@ -118,7 +118,7 @@ export default define.page(function Features({ state }) {
     og: `features`,
     jsonLd: featuresJsonLd(site, state.webAppOrigin),
   }
-  const sections = tiers(site)
+  const sections = tiers(site, state.billing)
   const nav = [
     ...sections.flatMap((tier) =>
       tier.features.map((feature) => ({ label: feature.nav, href: `#${feature.id}` }))
@@ -127,7 +127,7 @@ export default define.page(function Features({ state }) {
   ]
   return (
     <SiteFrame state={state} path="/features" head={head}>
-      <Hero />
+      <Hero billing={state.billing} />
       <div class="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
         <div class="lg:col-span-3 xl:col-span-2">
           <OnThisPage links={sectionLinks(nav)} />

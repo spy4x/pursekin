@@ -195,8 +195,6 @@ export interface OnboardingCardProps {
   guest?: boolean
   /** The person may change the selected group's main currency, so its step is shown. */
   canChooseCurrency?: boolean
-  /** The public demo: a guest's card starts collapsed, with no step that keeps the account. */
-  demo?: boolean
   /** Whether the notes example is on; left out, it is. Off, no step or tour stop names notes. */
   notes?: boolean
   /** What the group's plan refuses outright: those steps are left out. Left out, nothing is. */
@@ -243,7 +241,6 @@ export function OnboardingCard(
     navigate,
     guest = false,
     canChooseCurrency = false,
-    demo = false,
     notes = true,
     refused,
     onDismiss,
@@ -282,7 +279,6 @@ export function OnboardingCard(
     refused,
     canChooseCurrency,
   )
-    .filter((step) => !(demo && step.id === "keep"))
   const checklist = (
     <OnboardingChecklist
       title={t.t(`OnboardingCard.title`)}
@@ -323,17 +319,7 @@ export function OnboardingCard(
   return (
     <div ref={card} data-e2e="onboarding">
       <Stack gap="sm">
-        {demo && guest && list.length > 0
-          ? (
-            // A Dismiss that was not saved brings the card back: it opens, so the card is seen.
-            <details class="group" open={error !== null || undefined}>
-              <summary class="cursor-pointer rounded-xl border border-subtle bg-surface px-4 py-3 text-sm font-medium group-open:mb-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus">
-                {t.t(`OnboardingCard.firstSteps`)}
-              </summary>
-              {checklist}
-            </details>
-          )
-          : checklist}
+        {checklist}
         <ErrorState
           message={error === ONBOARDING_FAILURE ? t.t(ONBOARDING_FAILURE) : error}
           dataE2E="onboarding-error"
