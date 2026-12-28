@@ -86,9 +86,9 @@ Geburtstagsgeschenk steht eine Woche zu früh auf dem Kontoauszug.
 Ihr könnt auch mischen. Am Zahltag überweist jeder seinen Anteil nach Einkommen auf ein Gemeinschaftskonto, von dort
 gehen Miete und Einkäufe ab. Was auf dem eigenen Konto bleibt, geht niemanden etwas an. Das ist das
 [Drei-Konten-Modell](https://www.zdfheute.de/ratgeber/finanzen-in-der-beziehung-gemeinschaftskonto-drei-konten-modell-einzelkonto-100.html),
-und allein seid ihr damit nicht: In einer
+und es wird beliebter: In einer
 [Umfrage der Postbank von 2023](https://www.postbank.de/dam/postbank/mediendienste/postbank/pdf/2023/Postbank-Mediendienst-1-23.pdf)
-sagten 45 % der Menschen in einer Beziehung, dass sie eigene Konten behalten und sich die gemeinsamen Ausgaben teilen.
+hatten sich 18 % der Menschen in einer Beziehung dafür entschieden, 2011 waren es 13 %.
 
 ## Was zählt als gemeinsam?
 
@@ -119,7 +119,7 @@ Im Rechner wählt ihr CHF als Währung der anderen Person und tippt den Kurs ein
 Der Kurs ändert sich täglich. Welcher gilt? **Sucht euch einen Tag im Monat aus, zum Beispiel den, an dem das zweite
 Gehalt kommt, und bleibt bis zum nächsten Monat bei diesem Kurs.** Er gilt fürs Gehalt und für die Kosten.
 
-Wie viel macht der Tag aus? Steigt der Franken von 1,04 € auf 1,08 €, zählt Miras Gehalt 3.375 €, und ihr Anteil
+Wie viel macht der Tag aus? Steigt der Franken von 1,04 € auf 1,08 €, zählt Miras Gehalt als 3.375 €, und ihr Anteil
 liegt bei 1.580,49 €. Das sind 20,49 € mehr. Das ist eine Regel wert, aber keinen Abend.
 
 ![Dartpfeile stecken in der Wand, in einem Lampenschirm und in einem Kaktus, rund um einen leeren Wandkalender. Einer hat den Kalender getroffen.](/shots/blog-split-calendar-darts.svg)
