@@ -1,5 +1,6 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
+import { FakeTime } from "@std/testing/time"
 import type postgres from "postgres"
 import { AccountKind } from "@domain/accounts"
 import { BillingStatus, type Plan, PRO_PLAN_ID } from "@domain/billing"
@@ -11,6 +12,7 @@ import { TransactionKind } from "@domain/transactions"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import type { JobHandler } from "@server/jobs/jobs.ts"
+import { sendBillReminders } from "@server/jobs/bill-reminders.ts"
 import {
   makeRecurringEntries,
   type RecurringEntriesDeps,
@@ -680,6 +682,88 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
         expect(await state(rule.id)).toEqual({ madeThrough: `2027-02-01`, pausedReason: null })
       },
     )
+
+    await step(
+      `an editor restarts a removed author's rule and reminders for future dates only`,
+      async () => {
+        const h = await household(`Asia/Tokyo`)
+        const rule = await h.rule()
+        const edit = { ...h.fields, id: rule.id, expectedVersion: 1 }
+        await run(`2027-01-01T12:00:00Z`)
+        const past = await made(rule.id)
+        expect(past[0].createdByUserId).toBe(h.editor)
+        await sql`DELETE FROM group_members WHERE group_id = ${h.groupId} AND user_id = ${h.editor}`
+        await run(`2027-02-01T12:00:00Z`)
+        const paused = await rules.get(h.groupId, rule.id)
+        expect(paused?.pausedReason).toBe(RecurringPauseReason.AUTHOR_CANNOT_WRITE)
+        const before = await sequenceOf(h.groupId)
+        await expect(rules.update(edit, h.viewer)).rejects.toMatchObject({
+          code: `ROLE_INSUFFICIENT`,
+        })
+        await expect(rules.update(edit, h.stranger)).rejects.toMatchObject({
+          code: `GROUP_NOT_FOUND`,
+        })
+        expect(await rules.get(h.groupId, rule.id)).toEqual(paused)
+
+        // March has already begun in Tokyo, so even March's rent must not be backfilled.
+        {
+          using _time = new FakeTime(`2027-02-28T16:00:00Z`)
+          const saved = await rules.update(edit, h.onlyHere)
+          expect(saved).toMatchObject({
+            createdByUserId: h.onlyHere,
+            updatedByUserId: h.onlyHere,
+            pausedReason: null,
+            madeThrough: `2027-03-01`,
+            version: 2,
+          })
+          await expect(rules.update(edit, h.owner)).rejects.toMatchObject({
+            code: `VERSION_CONFLICT`,
+          })
+          expect(await rules.get(h.groupId, rule.id)).toEqual(saved)
+        }
+        expect(await changesAfter(h.groupId, before)).toEqual([`recurring_rule.updated`])
+        await sql`INSERT INTO bill_reminder_settings (group_id, user_id, days_before)
+        VALUES (${h.groupId}, ${h.owner}, 1)`
+        expect(
+          await sendBillReminders({
+            sql,
+            log: (line) => lines.push(line),
+            now: () => new Date(`2027-03-31T01:00:00Z`),
+          }),
+        ).toEqual({ sent: 1 })
+        await run(`2027-04-01T12:00:00Z`)
+        await run(`2027-04-01T13:00:00Z`)
+        expect(await made(rule.id)).toEqual([
+          ...past,
+          expect.objectContaining({ date: `2027-04-01`, createdByUserId: h.onlyHere }),
+        ])
+      },
+    )
+
+    await step(`only the author pause transfers a rule and no save rewinds progress`, async () => {
+      const h = await household()
+      using _time = new FakeTime(`2027-02-01T12:00:00Z`)
+      for (
+        const pausedReason of [
+          null,
+          RecurringPauseReason.ACCOUNT_ARCHIVED,
+          RecurringPauseReason.CATEGORY_ARCHIVED,
+          RecurringPauseReason.AUTHOR_CANNOT_WRITE,
+        ]
+      ) {
+        const { id } = await h.rule()
+        const takeover = pausedReason === RecurringPauseReason.AUTHOR_CANNOT_WRITE
+        const madeThrough = takeover ? `2027-03-01` : `2027-01-01`
+        await sql`UPDATE recurring_rules SET paused_reason = ${pausedReason},
+          made_through = ${madeThrough}, created_by_user_id = ${takeover ? null : h.editor}
+          WHERE id = ${id}`
+        expect(await rules.update({ ...h.fields, id, expectedVersion: 1 }, h.owner)).toMatchObject({
+          createdByUserId: takeover ? h.owner : h.editor,
+          pausedReason: takeover ? null : pausedReason,
+          madeThrough,
+        })
+      }
+    })
 
     await step(`pauses the rule of an author who became a viewer`, async () => {
       const h = await household()

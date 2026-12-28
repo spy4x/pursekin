@@ -112,8 +112,10 @@ the entries of repeating rules whose day has begun in their household's time zon
 household, as the rule's author. A unique key on the rule and the date prevents duplicates.
 A rule whose author can no longer write, or whose account or category is archived, is paused with
 its reason, and a read-only or full household writes nothing that run; the missed dates are made
-once the cause is gone. A rule stopped by a missing rate is logged and tried again the next hour;
-only an error the job does not expect fails the run. The bill reminders (`recurring.bill-reminders`,
+once the cause is gone. If an editor saves a rule paused because its author cannot write, the
+editor becomes its author and reminders resume. The job skips missed dates through the day of
+the save in the household's time zone. A missing rate is logged and retried the next hour.
+Only an unexpected error fails the run. The bill reminders (`recurring.bill-reminders`,
 `libs/server/jobs/bill-reminders.ts`) run at `15 * * * *`: a member who chose a lead of 0, 1, 3 or 7
 days gets an inbox notification and a web push for each live, unpaused expense rule that falls on
 the household's date plus that lead, unless that date is skipped. A household's reminders go out in

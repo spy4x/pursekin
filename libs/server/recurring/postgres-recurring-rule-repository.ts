@@ -1,8 +1,10 @@
 import type postgres from "postgres"
+import { isoDateInTz } from "@spy4x/time/tz"
 import {
   assertCanWriteRecurringRules,
   assertRuleReferences,
   RECURRING_RULE_EVENTS,
+  RecurringPauseReason,
   type RecurringRule,
   type RecurringRuleCreateInput,
   type RecurringRuleDeleteInput,
@@ -166,9 +168,21 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
         throw new RecurringRuleVersionConflictError(current.version)
       }
       assertRuleReferences(input, await repository.references(input))
+      let takeover = transaction``
+      if (current.pausedReason === RecurringPauseReason.AUTHOR_CANNOT_WRITE) {
+        const [{ timeZone }] = await transaction<{ timeZone: string }[]>`
+          SELECT time_zone FROM groups WHERE id = ${input.groupId}
+        `
+        // The saver takes responsibility for future dates only, even across a time zone change.
+        const today = isoDateInTz(new Date(), timeZone)
+        takeover = transaction`
+          created_by_user_id = ${actorId}, paused_reason = NULL,
+          made_through = GREATEST(made_through, ${today}::date),
+        `
+      }
       await transaction`
         UPDATE recurring_rules
-        SET account_id = ${input.accountId}, category_id = ${input.categoryId},
+        SET ${takeover} account_id = ${input.accountId}, category_id = ${input.categoryId},
             kind = ${input.kind}, amount = ${input.amount},
             account_amount = ${input.accountAmount}, currency = ${input.currency},
             memo = ${input.memo}, rrule = ${input.rrule}, start_date = ${input.startDate}::date,

@@ -250,6 +250,8 @@ Rules:
   [`skipDate`](../../libs/domain/recurring/+lib.ts).
 - The job pauses a rule when its author cannot write, or its account or category is archived or
   gone: [`pauseReasonOf`](../../libs/domain/recurring/+lib.ts).
+  Saving a rule paused for its author's lost access transfers it to the person saving it.
+  Reminders resume immediately. The job skips dates through today in the household's time zone.
 - The next dates a screen lists are computed on the device:
   [`upcomingDates`](../../libs/domain/recurring/+lib.ts).
 
