@@ -1,9 +1,11 @@
 import type { JSX } from "preact"
 import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
+import { languageName } from "@spy4x/preact-ui/language-picker"
 import { PageHero } from "@spy4x/preact-ui/page-hero"
 import { TldrBox } from "@spy4x/preact-ui/tldr-box"
 import { HttpError } from "@spy4x/preact-server"
+import { postAddress } from "../../blog.ts"
 import { AUTHOR_URL } from "../../brand.ts"
 import { ArrowLink } from "../../components/arrow-link.tsx"
 import { Band } from "../../components/band.tsx"
@@ -23,7 +25,7 @@ import {
   webPageJsonLd,
 } from "../../site.tsx"
 import { useSite } from "../../use-site.tsx"
-import { define } from "../../utils.ts"
+import { define, type State } from "../../utils.ts"
 
 /** The day this page's words last changed: the sitemap's `lastmod`. Change it with them. */
 export const ABOUT_UPDATED = `2026-12-28`
@@ -71,8 +73,15 @@ function Maker(): JSX.Element {
   )
 }
 
-function FirstVersion(): JSX.Element {
-  const { t, href } = useSite()
+/** Prefer the published translation of the five bugs, then the English original. */
+function FirstVersion({ live }: { live: State[`livePosts`] }): JSX.Element {
+  const { t, language } = useSite()
+  const slug = `what-the-first-version-of-my-finance-app-got-wrong`
+  const original = postAddress({ language: `en`, slug })
+  const local = language === `en`
+    ? original
+    : postAddress({ language, slug: `${slug}-${language.toLowerCase()}` })
+  const address = live?.has(local) ? local : original
   return (
     <Band tone="alt" id="first-version" labelledBy="first-version-title">
       <div class="flex flex-col gap-6">
@@ -81,9 +90,12 @@ function FirstVersion(): JSX.Element {
           <p>{t.t(`AboutFirst.yen`)}</p>
           <p>{t.t(`AboutFirst.rules`)}</p>
         </div>
-        <ArrowLink href={href(`/blog/what-the-first-version-of-my-finance-app-got-wrong`)}>
-          {t.t(`AboutFirst.link`)}
-        </ArrowLink>
+        {live?.has(address) && (
+          <ArrowLink href={address} hrefLang={address === original ? `en` : language}>
+            {t.t(`AboutFirst.link`)}
+            {address !== local && <span lang="en">({languageName(`en`)})</span>}
+          </ArrowLink>
+        )}
       </div>
     </Band>
   )
@@ -193,7 +205,7 @@ export default define.page(function About({ state }) {
         />
       </PageHero>
       <Maker />
-      <FirstVersion />
+      <FirstVersion live={state.livePosts} />
       <Earns payOnce={state.lifetime !== undefined} />
       <IfItCloses />
       <StillDeciding />

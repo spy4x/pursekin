@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#d5e1e9" />
+      <stop offset="1" stop-color="#e9eff1" />
+    </linearGradient>
+    <linearGradient id="room" x2=".3" y2="1">
+      <stop stop-color="#fdf3df" />
+      <stop offset="1" stop-color="#f1dcba" />
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#edd1ac" />
+      <stop offset="1" stop-color="#c79f75" />
+    </linearGradient>
+    <linearGradient id="box" x2=".3" y2="1">
+      <stop stop-color="#e6c79f" />
+      <stop offset="1" stop-color="#c79d70" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".2" y2="1">
+      <stop stop-color="#6398ed" />
+      <stop offset=".6" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#103b94" />
+    </linearGradient>
+    <linearGradient id="roof" x2="0" y2="1">
+      <stop stop-color="#4a5a74" />
+      <stop offset="1" stop-color="#2c384d" />
+    </linearGradient>
+    <linearGradient id="fur" x2="0" y2="1">
+      <stop stop-color="#f5a860" />
+      <stop offset="1" stop-color="#de7f35" />
+    </linearGradient>
+    <linearGradient id="far" x2="0" y2="1">
+      <stop stop-color="#cf7430" />
+      <stop offset="1" stop-color="#bb6426" />
+    </linearGradient>
+    <linearGradient id="pot" x2="1">
+      <stop stop-color="#fffaf0" />
+      <stop offset="1" stop-color="#d9cdb9" />
+    </linearGradient>
+    <linearGradient id="leaf" x2="1" y2="1">
+      <stop stop-color="#7fb08a" />
+      <stop offset="1" stop-color="#3f7755" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff6d6" />
+      <stop offset="1" stop-color="#fff6d6" stop-opacity="0" />
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-150%" width="200%" height="400%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <filter id="close" x="-50%" y="-150%" width="200%" height="400%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <path id="l" d="M0 0C10-24 34-34 62-28 52-4 28 10 0 0Z" fill="url(#leaf)" />
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V900H0Z" />
+  <ellipse cx="800" cy="766" rx="470" ry="26" fill="#40516c" opacity=".3" filter="url(#soft)" />
+  <!-- the room, cut open -->
+  <path d="M800 300H1190V690H800Z" fill="url(#room)" />
+  <circle cx="1040" cy="400" r="150" fill="url(#glow)" />
+  <path d="M1040 300v62" stroke="#4a5a74" stroke-width="4" />
+  <path d="M1006 392q4-32 34-32t34 32Z" fill="url(#blue)" />
+  <ellipse cx="1040" cy="393" rx="15" ry="8" fill="#fff4c4" />
+  <g>
+    <path d="M1062 470h92v108h-92Z" fill="#fffaf0" />
+    <path d="M1070 478h76v92h-76Z" fill="#bcd6ec" />
+    <path d="M1070 570v-26q20-22 40-4t36-8v38Z" fill="#8db89a" />
+    <path d="M1108 478v92M1070 522h76" stroke="#fffaf0" stroke-width="6" />
+    <path d="M1054 578h108v9h-108Z" fill="#e4c8a0" />
+  </g>
+  <path d="M800 672H1190V690H800Z" fill="#dcbb90" />
+  <!-- the door, swung inwards -->
+  <path d="M816 398l98 24v256l-98 12Z" fill="url(#wood)" />
+  <path d="M828 422l72 17v100l-72 3ZM828 562l72-3v98l-72 8Z" fill="#a37b54" opacity=".45" />
+  <circle cx="906" cy="550" r="6" fill="#2c384d" />
+  <!-- wall, outer wall, floor, roof -->
+  <path d="M1180 300h26v404h-26Z" fill="#fffaf0" />
+  <path d="M1200 300h6v404h-6Z" fill="#d9cdb9" />
+  <path d="M790 296h28v98h-28Z" fill="#fffaf0" />
+  <path d="M790 296h7v98h-7Z" fill="#d9cdb9" />
+  <path d="M782 386h44v14h-44Z" fill="#e4c8a0" />
+  <path d="M722 316L998 130 1274 316 1258 340 998 166 738 340Z" fill="url(#roof)" />
+  <path d="M790 306L998 166l208 140Z" fill="#fff7e6" />
+  <circle cx="998" cy="246" r="28" fill="#bcd6ec" stroke="#e4c8a0" stroke-width="8" />
+  <path d="M998 218v56M970 246h56" stroke="#e4c8a0" stroke-width="5" />
+  <path d="M722 316L998 130l276 186" fill="none" stroke="#7d8ea8" stroke-width="4" />
+  <path d="M790 690h430v34H790Z" fill="#b9c3cd" />
+  <path d="M790 690h430v7H790Z" fill="#dfe6ea" />
+  <!-- the porch -->
+  <path d="M384 690H800V712H384Z" fill="url(#wood)" />
+  <path d="M384 690H800" stroke="#fbe7c8" stroke-width="4" />
+  <path d="M404 712h26v48h-26ZM586 712h26v48h-26Z" fill="#a98159" />
+  <path d="M790 724h430v36H790Z" fill="#94a1b0" />
+  <path d="M784 680h42v12h-42Z" fill="#b98f63" />
+  <path d="M784 680h42" stroke="#f3d8b2" stroke-width="3" />
+  <!-- boxes -->
+  <ellipse cx="478" cy="689" rx="92" ry="7" fill="#40516c" opacity=".35" filter="url(#close)" />
+  <path d="M400 576h142v112H400Z" fill="url(#box)" />
+  <path d="M460 576h22v112h-22Z" fill="#f3dfbd" opacity=".8" />
+  <path d="M400 576h142" stroke="#f6dfbb" stroke-width="4" />
+  <path d="M416 660h30M416 669h20" stroke="#96714b" stroke-width="4" stroke-linecap="round" />
+  <path d="M418 492h104v82H418Z" fill="url(#box)" />
+  <path d="M462 492h17v82h-17Z" fill="#8fb8f6" />
+  <path d="M418 492h104" stroke="#f6dfbb" stroke-width="4" />
+  <!-- the ficus -->
+  <g>
+    <ellipse cx="584" cy="689" rx="38" ry="6" fill="#40516c" opacity=".35" filter="url(#close)" />
+    <path
+      d="M584 636C580 580 590 530 580 440M584 570C600 550 604 530 606 508M583 540C570 524 562 510 560 492"
+      fill="none" stroke="#8a6748" stroke-width="7" stroke-linecap="round" />
+    <use href="#l" transform="translate(580 446) rotate(-50)" />
+    <use href="#l" transform="translate(580 452) rotate(-128)" />
+    <use href="#l" transform="translate(582 482) rotate(6)" />
+    <use href="#l" transform="translate(582 486) rotate(172) scale(1 -1)" />
+    <use href="#l" transform="translate(606 512) rotate(-24)" />
+    <use href="#l" transform="translate(605 528) rotate(28)" />
+    <use href="#l" transform="translate(562 500) rotate(-160)" />
+    <use href="#l" transform="translate(568 522) rotate(168) scale(1 -1)" />
+    <use href="#l" transform="translate(588 566) rotate(18) scale(.8)" />
+    <use href="#l" transform="translate(584 560) rotate(196) scale(.7)" />
+    <path d="M550 628h68l-9 60h-50Z" fill="url(#pot)" />
+    <path d="M545 622h78v14h-78Z" fill="#fffaf0" />
+  </g>
+  <!-- the cat -->
+  <ellipse cx="740" cy="689" rx="80" ry="6" fill="#40516c" opacity=".35" filter="url(#close)" />
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M678 610C672 640 692 650 690 676" fill="none" stroke="url(#far)" stroke-width="22" />
+    <path d="M690 680h12" stroke="#cf7430" stroke-width="17" />
+    <path d="M800 606C826 622 836 628 846 656" fill="none" stroke="#cf7430" stroke-width="21" />
+    <path d="M848 660h12" stroke="#fff3e0" stroke-width="17" />
+    <path d="M650 590C612 574 620 520 638 482 646 462 662 462 668 474" fill="none" stroke="#ea9048"
+      stroke-width="20" />
+    <path d="M661 466q6 1 7 8" fill="none" stroke="#fff3e0" stroke-width="20" />
+    <path
+      d="M642 602C640 556 676 546 722 550 762 552 786 536 812 524 846 540 840 604 812 626 772 640 712 636 676 640 654 640 643 626 642 602Z"
+      fill="url(#fur)" />
+    <path d="M690 551q8 14 2 32M718 551q8 14 2 30M746 550q8 12 3 28" fill="none" stroke="#c5672a"
+      stroke-width="8" />
+    <path d="M664 612C652 640 652 648 660 676" fill="none" stroke="#e48a40" stroke-width="28" />
+    <path d="M662 680h14" stroke="#fff3e0" stroke-width="17" />
+    <path d="M790 606C788 632 772 650 768 676" fill="none" stroke="#e98f47" stroke-width="25" />
+    <path d="M768 680h14" stroke="#fff3e0" stroke-width="17" />
+    <path d="M806 528C822 560 830 590 812 618 846 606 850 566 846 536Z" fill="#fff3e0" />
+    <path d="M796 470L796 420 832 446ZM856 444L890 418 892 468Z" fill="#e48a40" stroke="#e48a40"
+      stroke-width="6" />
+    <path d="M804 460v-26l18 14ZM868 446l16-14 1 26Z" fill="#f8c9b0" />
+    <path
+      d="M844 438C878 438 900 460 900 492 900 522 876 538 846 538 814 538 790 520 790 490 790 460 812 438 844 438Z"
+      fill="url(#fur)" />
+    <path d="M846 442v18M830 445l3 13M862 445l-3 13" stroke="#c5672a" stroke-width="7" />
+    <path d="M856 498c18-4 32 8 30 20-3 14-20 20-34 18-14-1-22-10-20-20 2-12 12-18 24-18Z"
+      fill="#fff3e0" />
+    <ellipse cx="832" cy="488" rx="7" ry="9" fill="#28303f" />
+    <ellipse cx="878" cy="486" rx="7" ry="9" fill="#28303f" />
+    <circle cx="834" cy="485" r="2.6" fill="#fff" />
+    <circle cx="880" cy="483" r="2.6" fill="#fff" />
+    <path d="M853 501h12l-6 7Z" fill="#c4574a" stroke="#c4574a" stroke-width="3" />
+    <path d="M826 512l-26-4M827 519l-25 5M888 510l24-5M888 517l24 4" stroke="#fffaf0"
+      stroke-width="2.5" />
+  </g>
+  <!-- the suitcase in the teeth -->
+  <path d="M838 548v-16q0-10 10-10h24q10 0 10 10v16" fill="none" stroke="#2c384d"
+    stroke-width="7" />
+  <path d="M846 519q14 9 28 0" fill="none" stroke="#c98a5a" stroke-width="4"
+    stroke-linecap="round" />
+  <rect x="816" y="546" width="88" height="62" rx="9" fill="url(#blue)" />
+  <path d="M836 546v62M884 546v62" stroke="#c4ddff" stroke-width="6" />
+  <path d="M822 551h76" stroke="#a9cbfb" stroke-width="3" stroke-linecap="round" />
+  <path d="M853 562h14v10h-14Z" fill="#e9c462" />
+</svg>

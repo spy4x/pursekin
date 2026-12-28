@@ -1,6 +1,13 @@
 import { expect } from "@std/expect"
 import { afterEach, describe, it } from "@std/testing/bdd"
-import { benchmarkOpen, demoMode, devBuild, guestsOffered, siteOriginOf } from "./demo.ts"
+import {
+  benchmarkOpen,
+  demoMode,
+  devBuild,
+  guestsOffered,
+  legalLinks,
+  siteOriginOf,
+} from "./demo.ts"
 
 describe("benchmarkOpen", () => {
   afterEach(() => {
@@ -39,5 +46,15 @@ describe("siteOriginOf", () => {
     expect(siteOriginOf("", "prod")).toBe(null)
     expect(siteOriginOf(undefined, "prod")).toBe(null)
     expect(siteOriginOf("https://www.example.com", "prod")).toBe(null)
+  })
+})
+
+describe("legalLinks", () => {
+  it("links the terms only when billing is on, because the website has no terms page without it", () => {
+    const site = "https://www.example.com"
+    const privacy = `${site}/privacy`
+    expect(legalLinks(site, true)).toEqual({ terms: `${site}/terms`, privacy })
+    expect(legalLinks(site, false)).toEqual({ terms: null, privacy })
+    expect(legalLinks(null, true)).toBe(null)
   })
 })

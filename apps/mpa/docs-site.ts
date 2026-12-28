@@ -21,6 +21,8 @@ export interface PublishedDoc {
   summary: string
   /** Its Markdown, imported `with { type: "text" }`. */
   text: string
+  /** `text` as a copy with billing off reads it, when the guide has a step only the cloud has. */
+  selfHosted?: (text: string) => string
   /** The SVG pictures it draws, by file name in `docs/`, each imported `with { type: "text" }`. */
   pictures?: Readonly<Record<string, string>>
 }
@@ -157,9 +159,19 @@ function docBody(source: string): string {
  * A guide's Markdown, without the sentence that links the cloud's pricing page while billing is off
  * (`State.billing`): a self-hosted copy sells nothing.
  */
-export function guideText({ text }: PublishedDoc, billing: boolean): string {
-  return billing ? text : text.replace(/\s+[^.]*\]\(https:\/\/pursekin\.com\/pricing\)[^.]*\./g, ``)
+export function guideText({ text, selfHosted }: PublishedDoc, billing: boolean): string {
+  if (billing) return text
+  return (selfHosted?.(text) ?? text).replace(PRICE_SENTENCE, ``)
 }
+
+/** One character of a sentence: it may wrap onto the next line, never leave its paragraph. */
+const IN_SENTENCE = /(?:[^.\n]|(?<!^#.*|\n)\n(?![\n#]))/.source
+
+/** The sentence that links the cloud's pricing page. */
+const PRICE_SENTENCE = new RegExp(
+  `${IN_SENTENCE}*\\]\\(https://pursekin\\.com/pricing\\)${IN_SENTENCE}*\\.`,
+  `gm`,
+)
 
 const HEADINGS = new Map<string, MarkdownHeading[]>()
 

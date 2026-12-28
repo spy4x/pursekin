@@ -131,6 +131,8 @@ export default {
     "{definition}口座はそれぞれの通貨のままで、招待した全員が同じ数字をリアルタイムで見られます。",
   "HomeHero.price":
     "月額 {monthly}、または年額 {yearly}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
+  "HomeHero.priceOnce":
+    "月額 {monthly}、年額 {yearly}、または買い切り {once}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
   "HomeHero.selfHost": "無料でセルフホストもできます",
   "HomeHero.alt":
     "Pursekin の口座画面。ユーロの合計がひとつあり、その下にタイバーツ、英ポンド、ユーロ、米ドルのサンプル口座が並んでいます。",
@@ -151,6 +153,8 @@ export default {
   "HomeMaker.title": "Anton Shubin が公開で開発しています",
   "HomeMaker.text":
     "Anton です。2010年からソフトウェアを作っています。Pursekin のクラウドは、シンガポールの自分の会社 NeatSoft で運営しています。コードはすべて公開しているので、お金のデータの扱い方を確かめられます。<mail>{email}</mail> に書いていただければ、私が返事をします。",
+  "HomeMaker.textSelfHosted":
+    "Anton です。2010年からソフトウェアを作っていて、Pursekin は私が書きました。コードはすべて公開しているので、お金のデータの扱い方を確かめられます。",
   "HomeMaker.about": "私について",
   "HomeMaker.code": "GitHub でコードを読む",
   "HomeClosing.title": "決める前に、中を見てみませんか",
@@ -215,6 +219,8 @@ export default {
   "HomeHero.github": "GitHub で開発を追う",
   "HomeHero.status":
     "公開中で、クラウドでもご自分のサーバーでもすぐ使えます。{date}更新。<status>現在の状況</status>",
+  "HomeHero.statusSelfHosted":
+    "公開中で、ご自分のサーバーですぐ使えます。{date}更新。<status>現在の状況</status>",
   "HomeQuickStart.terminal": "ターミナル",
   "HomeStatus.works": "現在使えるもの",
   "HomeStatus.notBuilt": "まだないもの",
@@ -241,14 +247,19 @@ export default {
   "Pricing.descriptionOnce":
     "Pursekin のクラウドは最大 {members} 人で月 {monthly} または年 {yearly}。1回のお支払いで使い続けられる買い切りプランもあります。{days} 日間の返金保証付き。セルフホストは無料です。",
   "PricingHero.title": "世帯まるごと月 {monthly}",
+  "PricingHero.titleOnce": "ご家庭向けの料金",
   "PricingHero.lead":
     "年払いなら {yearly}。最大 {members} 人まで使え、パートナーを招待しても料金は変わりません。セルフホストは AGPL‑3.0 で無料です。",
   "PricingHero.leadOnce":
-    "年払いなら {yearly}、買い切りなら {once}。最大 {members} 人まで使えます。セルフホストは AGPL‑3.0 で無料です。",
+    "最大 {members} 人まで、月額 {monthly}、年額 {yearly}、または買い切り {once}。登録後に「請求」で支払い方法を選べます。",
+  "PricingHousehold.subscription": "定期購入",
+  "PricingHousehold.included": "クラウドに含まれるもの",
+  "PricingHousehold.lifetime": "買い切り",
+  "PricingHousehold.renewal": "毎月または毎年更新されます。いつでも解約できます。",
   "PricingHousehold.description": "運用はおまかせのクラウド版",
   "PricingHousehold.price": "月 {monthly}",
   "PricingHousehold.yearly": { "other": "年払いなら {yearly}（{count}か月分お得）" },
-  "PricingHousehold.once": "または買い切り {once}",
+  "PricingHousehold.once": "一括 {once}",
   "PricingHousehold.onceNote": "更新なし。Pursekin のクラウドが続くかぎり使えます。",
   "PricingHousehold.onceEnds": "{date}（UTC）までは {once}、その後は {later} です。",
   "PricingHousehold.members": "最大 {members} 人、一人ひとりに自分のアカウント",
@@ -747,9 +758,13 @@ export default {
   "FeaturePageGoals.title": "目標額と期限で貯金目標を管理する",
   "FeaturePageGoals.description":
     "目標額、これまでの貯金額、任意の期限を決めて貯金目標を作れます。貯金目標はすべてのプランで使えます。",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "目標額、これまでの貯金額、任意の期限を決めて貯金目標を作れます。",
   "FeaturePageGoals.h1": "Pursekin で貯金目標を管理できますか？",
   "FeaturePageGoals.answer":
     "はい。目標に名前と目標額をつけ、これまでの貯金額を入力し、必要なら期限も加えます。Pursekin は貯金した割合と残りをバーで表示し、世帯全員で共有できます。貯金目標はすべてのプランで使えます。",
+  "FeaturePageGoals.answerSelfHosted":
+    "はい。目標に名前と目標額をつけ、これまでの貯金額を入力し、必要なら期限も加えます。Pursekin は貯金した割合と残りをバーで表示し、世帯全員で共有できます。1 世帯で最大 100 件まで持てます。",
   "FeaturePageGoals.summary": "目標額、これまでの貯金額、任意の期限を、世帯全員で。",
   "FeaturePageGoals.how1":
     "「貯金目標」を開いて「新しい目標」を選びます。名前、目標額、これまでの貯金額を入力し、通貨（初期値は世帯の基準通貨）と、よければ達成したい期限を選びます。",
@@ -800,6 +815,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "ボットの利用に追加料金はかかりますか？",
   "FeaturePageTelegramBot.costAnswer":
     "いいえ。ボットは有料のアドオンではありません。チャットからの記録はアプリからの記録と同じように数えられるため、プランの取引数に空きがない世帯は、どちらからも追加できません。",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "いいえ。ボットは有料のアドオンではありません。",
   "FeaturePageTelegramBot.alt":
     "Pursekin の「Telegramと連携」ダイアログ。「Telegramを開く」ボタン、コピーできる1回限りの連携メッセージ、コードは10分間、1回だけ使えるという案内があります。",
   "FeaturePageTelegramBot.caption":
@@ -1048,6 +1064,8 @@ export default {
   "AlternativeMonarch.rowEurope": "ヨーロッパと英国で使える",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch：米国とカナダのみ。Pursekin：どこでもセルフホストでき、クラウドでも使えます。",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch：米国とカナダのみ。Pursekin：どこでもセルフホストできます。",
   "AlternativeMonarch.rowLogins": "世帯の一人ひとりが自分のアカウントでログインできる",
   "AlternativeMonarch.rowBankSync": "銀行との自動同期",
   "AlternativeMonarch.rowBankSyncNote": "Monarch：Plaid、Mastercard（Finicity）、MX を使います。",
@@ -1083,6 +1101,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Monarch Money はヨーロッパや英国で使えますか？",
   "AlternativeMonarch.europeAnswer":
     "使えません。Monarch の FAQ によると、使えるのは米国とカナダだけです。Pursekin はクラウドで使えるほか、セルフホストすればどこでも動きます。",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "使えません。Monarch の FAQ によると、使えるのは米国とカナダだけです。Pursekin はセルフホストすればどこでも動きます。",
   "AlternativeMonarch.dataQuestion": "Monarch のデータを Pursekin に移せますか？",
   "AlternativeMonarch.dataAnswer":
     "まだできません。現時点では、Monarch からエクスポートしたデータを Pursekin に取り込むことはできません。",
@@ -1103,6 +1123,8 @@ export default {
   "AlternativeCopilot.rowEurope": "ヨーロッパと英国で使える",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストでき、クラウドでも使えます。",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot：米国の銀行と米国の App Store のみ。Pursekin：どこでもセルフホストできます。",
   "AlternativeCopilot.rowCurrencies": "複数の通貨の口座",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot は米ドルにしか対応していません。",
   "AlternativeCopilot.rowTotal": "1 つのメイン通貨に換算した合計",
@@ -1145,6 +1167,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Copilot Money はヨーロッパや英国で使えますか？",
   "AlternativeCopilot.europeAnswer":
     "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はクラウドで使えるほか、セルフホストすればどこでも動きます。",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "使えません。Copilot のヘルプセンターによると、対応しているのは米国の金融機関だけで、アプリも米国の App Store にしかありません。Pursekin はセルフホストすればどこでも動きます。",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money は複数通貨に対応していますか？",
   "AlternativeCopilot.currenciesAnswer":
     "対応していません。Copilot のヘルプセンターによると、対応しているのは米ドルだけで、外貨建ての取引も換算しません。Pursekin なら、口座ごとにそれぞれの通貨で管理し、為替レートのある通貨を 1 つの合計にまとめて表示します。為替レートのない通貨があれば、その通貨名を表示します。",
@@ -1370,6 +1394,8 @@ export default {
   "Features.title": "Pursekin の機能：口座、世帯、同期、オフライン",
   "FeaturesHero.lead":
     "Pursekinは公開中で、クラウドでもセルフホストでも使えます。今できること：どの通貨の口座も、カテゴリ、取引（必要ならカテゴリ別に分割）、口座間の振替、月ごとの予算、貯蓄目標、タグ、投資のポジション、銀行明細の取り込み、Telegramボット。その土台として、個人用APIトークン、ログイン、役割つきの共有、リアルタイム更新、オフライン対応アプリ、エクスポート、9言語、自分のサーバーがあります。各セクションから該当のコードに移動できます。",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekinは公開中です。今できること：どの通貨の口座も、カテゴリ、取引（必要ならカテゴリ別に分割）、口座間の振替、月ごとの予算、貯蓄目標、タグ、投資のポジション、銀行明細の取り込み、Telegramボット。その土台として、個人用APIトークン、ログイン、役割つきの共有、リアルタイム更新、オフライン対応アプリ、エクスポート、9言語、自分のサーバーがあります。各セクションから該当のコードに移動できます。",
   "Catalog.title": "カタログ",
   "Catalog.intro": "販売中のすべての商品を、価格・サイズ・カラーとあわせて掲載しています。",
   "Catalog.categories": "カテゴリ",
@@ -1417,6 +1443,7 @@ export default {
     "メンバー全員が閲覧でき、編集できるメンバーが変更できる。1 世帯で最大 100 件",
   "FeatureGoals.fact3":
     "無料プランを含むすべてのプランで利用可。一覧はネットワークがなくても表示され、変更には接続が必要",
+  "FeatureGoals.fact3SelfHosted": "一覧はネットワークがなくても表示され、変更には接続が必要",
   "FeatureGoals.notYetBalance": "口座の残高に連動する貯金額",
   "FeatureGoals.code": "貯金目標のコードを読む",
   "FeatureRecurring.nav": "定期取引",
@@ -1616,8 +1643,11 @@ export default {
   "AudienceFamilies.a2":
     "いいえ。Pursekin に子ども用アカウントやお小遣いの機能はありません。参加した人は通常のメンバーとなり、閲覧者のロールでも世帯のすべての口座と取引が見えます。その点を踏まえて判断してください。",
   "AudienceFamilies.q3": "1つの世帯に7人以上で参加できますか？",
+  "AudienceFamilies.q3SelfHosted": "1つの世帯には何人まで参加できますか？",
   "AudienceFamilies.a3":
     "はい。自分のサーバーなら、Pursekin にメンバー数の上限はありません。Pursekin のクラウドでは、1世帯あたり最大6人までです。",
+  "AudienceFamilies.a3SelfHosted":
+    "何人でも参加できます。自分のサーバーなら、Pursekin にメンバー数の上限はありません。",
   "AudienceFamilies.q4": "世帯を Pursekin のクラウドから自分のサーバーに移せますか？",
   "AudienceFamilies.a4":
     "はい。世帯のオーナーがファイルに書き出し、そのファイルを自分のサーバーで新しい世帯として取り込みます。",

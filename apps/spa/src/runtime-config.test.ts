@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { loadRuntimeConfig } from "./runtime-config.ts"
+import { billingOn, loadRuntimeConfig } from "./runtime-config.ts"
 import { startErrorReporting } from "@platform/error-reporting.ts"
 
 function serving(
@@ -44,6 +44,14 @@ describe("the SPA's runtime configuration", () => {
       const body = JSON.stringify({ env, billingProvider, referrals })
       expect((await loadRuntimeConfig(serving(body).fetcher)).referrals === true).toBe(expected)
     }
+  })
+
+  it("counts billing as on only for a real provider, or by default in development", () => {
+    expect(billingOn({ env: `prod`, billingProvider: `stripe` })).toBe(true)
+    expect(billingOn({ env: `dev`, billingProvider: `` })).toBe(true)
+    expect(billingOn({ env: `prod`, billingProvider: `` })).toBe(false)
+    expect(billingOn({ env: `dev`, billingProvider: `off` })).toBe(false)
+    expect(billingOn({})).toBe(false)
   })
 
   it("reads the environment label and the DSN from /config.json", async () => {

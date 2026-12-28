@@ -15,7 +15,7 @@ cover: covers/does-ynab-support-multiple-currencies.svg
 coverAlt: "Two piggy banks sit at opposite ends of a sofa, turned away from each other like a couple after an argument, with a pile of folded notes between them."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2026-12-28T06:00:00Z
+publishAt: 2026-12-28T04:07:11Z
 newsletter: false
 devto: false
 ---

@@ -116,6 +116,8 @@ export default {
   "HomeHero.lead": "{definition} يحتفظ كل حساب بعملته، ويرى كل من تدعوه الأرقام نفسها فورًا.",
   "HomeHero.price":
     "{monthly} شهريًا أو {yearly} سنويًا لأسرة تصل إلى {members} أشخاص، شاملًا الضريبة. ضمان استرداد المبلغ خلال {days} يومًا.",
+  "HomeHero.priceOnce":
+    "{monthly} شهريًا أو {yearly} سنويًا أو {once} مرة واحدة لأسرة تصل إلى {members} أشخاص، شاملًا الضريبة. ضمان استرداد المبلغ خلال {days} يومًا.",
   "HomeHero.selfHost": "أو استضفه بنفسك مجانًا",
   "HomeHero.alt":
     "شاشة الحسابات في Pursekin: إجمالي واحد باليورو فوق حسابات تجريبية بالبات التايلاندي والجنيه الإسترليني واليورو والدولار الأمريكي.",
@@ -134,6 +136,8 @@ export default {
   "HomeMaker.title": "يطوّره Anton Shubin في العلن",
   "HomeMaker.text":
     "أنا أنطون. أبني البرمجيات منذ 2010، وأدير سحابة Pursekin من خلال NeatSoft، شركتي في سنغافورة. شيفرة Pursekin كلها متاحة للجميع، فيمكنك التحقق من طريقة تعامله مع أموالك. راسلني على <mail>{email}</mail> وسأجيبك.",
+  "HomeMaker.textSelfHosted":
+    "أنا أنطون. أبني البرمجيات منذ 2010، وأنا من كتب Pursekin. شيفرة Pursekin كلها متاحة للجميع، فيمكنك التحقق من طريقة تعامله مع أموالك.",
   "HomeMaker.about": "عنّي",
   "HomeMaker.code": "اقرأ الشيفرة على GitHub",
   "HomeClosing.title": "ألقِ نظرة قبل أن تقرر",
@@ -196,6 +200,8 @@ export default {
   "HomeHero.github": "تابع التطوير على GitHub",
   "HomeHero.status":
     "يعمل الآن وجاهز للاستخدام، في السحابة أو على خادمك الخاص. آخر تحديث {date}. <status>أين وصلنا</status>",
+  "HomeHero.statusSelfHosted":
+    "يعمل الآن وجاهز للاستخدام، على خادمك الخاص. آخر تحديث {date}. <status>أين وصلنا</status>",
   "HomeQuickStart.terminal": "الطرفية",
   "HomeStatus.works": "يعمل اليوم",
   "HomeStatus.notBuilt": "لم يُبنَ بعد",
@@ -232,10 +238,15 @@ export default {
   "Pricing.descriptionOnce":
     "سحابة Pursekin: {monthly} شهريًا أو {yearly} سنويًا أو دفعة واحدة لخطة مدى الحياة، حتى {members} أشخاص. استرداد المبلغ خلال {days} يومًا. الاستضافة الذاتية مجانية.",
   "PricingHero.title": "{monthly} شهريًا لأسرتك كلها",
+  "PricingHero.titleOnce": "الأسعار لأسرتك",
   "PricingHero.lead":
     "أو {yearly} سنويًا، لما يصل إلى {members} أشخاص، ودعوة شريك حياتك لا تزيد السعر أبدًا. والاستضافة الذاتية مجانية بموجب AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "أو {yearly} سنويًا، أو {once} مرة واحدة، لما يصل إلى {members} أشخاص. والاستضافة الذاتية مجانية بموجب AGPL‑3.0.",
+    "{monthly} شهريًا أو {yearly} سنويًا أو {once} مرة واحدة لما يصل إلى {members} أشخاص. اختر طريقة الدفع في قسم الفوترة بعد التسجيل.",
+  "PricingHousehold.subscription": "اشتراك",
+  "PricingHousehold.included": "ما تشمله الخدمة السحابية",
+  "PricingHousehold.lifetime": "مدى الحياة",
+  "PricingHousehold.renewal": "يتجدد شهريًا أو سنويًا. يمكنك الإلغاء في أي وقت.",
   "PricingHousehold.description": "السحابة، ونحن نتولّى تشغيلها",
   "PricingHousehold.price": "{monthly} شهريًا",
   "PricingHousehold.yearly": {
@@ -246,8 +257,8 @@ export default {
     "many": "أو {yearly} سنويًا، أي {count} شهرًا مجانًا",
     "other": "أو {yearly} سنويًا، أي {count} شهر مجانًا",
   },
-  "PricingHousehold.once": "أو {once} مرة واحدة",
-  "PricingHousehold.onceNote": "دون أي تجديد، ما دامت سحابة Pursekin تعمل.",
+  "PricingHousehold.once": "{once} مرة واحدة",
+  "PricingHousehold.onceNote": "بلا تجديد. يستمر الوصول ما دامت سحابة Pursekin تعمل.",
   "PricingHousehold.onceEnds": "{once} حتى نهاية يوم {date} (UTC)، ثم {later}.",
   "PricingHousehold.members": "حتى {members} أشخاص، لكل منهم حساب مستخدم خاص",
   "PricingHousehold.partner": "دعوة شريك حياتك لا تزيد السعر أبدًا",
@@ -739,9 +750,13 @@ export default {
   "FeaturePageGoals.title": "تتبّع أهداف الادخار بمبلغ مستهدف وموعد",
   "FeaturePageGoals.description":
     "حدّد هدف ادخار بمبلغ مستهدف وما ادخرته حتى الآن وموعد اختياري. الأهداف متاحة في جميع الخطط.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "حدّد هدف ادخار بمبلغ مستهدف وما ادخرته حتى الآن وموعد اختياري.",
   "FeaturePageGoals.h1": "هل يمكنني تتبّع أهداف الادخار في Pursekin؟",
   "FeaturePageGoals.answer":
     "نعم. أعطِ الهدف اسمًا ومبلغًا مستهدفًا، واذكر ما ادخرته حتى الآن، وأضف موعدًا إن أردت. يعرض Pursekin شريطًا بنسبة المدّخر وما تبقّى، لكل من في الأسرة. الأهداف متاحة في جميع الخطط.",
+  "FeaturePageGoals.answerSelfHosted":
+    "نعم. أعطِ الهدف اسمًا ومبلغًا مستهدفًا، واذكر ما ادخرته حتى الآن، وأضف موعدًا إن أردت. يعرض Pursekin شريطًا بنسبة المدّخر وما تبقّى، لكل من في الأسرة. يمكن أن تضم الأسرة حتى 100 هدف.",
   "FeaturePageGoals.summary": "مبلغ مستهدف وما ادخرته حتى الآن وموعد اختياري، لكل من في الأسرة.",
   "FeaturePageGoals.how1":
     "افتح «أهداف الادخار» واختر «هدف جديد». اكتب الاسم والمبلغ المستهدف وما ادخرته حتى الآن، واختر العملة (عملة الأسرة الأساسية افتراضيًا)، وإن أردت فاختر موعدًا لبلوغ الهدف.",
@@ -792,6 +807,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "هل يكلّف البوت مالًا إضافيًا؟",
   "FeaturePageTelegramBot.costAnswer":
     "لا. البوت ليس إضافة مدفوعة. والمعاملة من المحادثة تُحتسب كأنها من التطبيق، فالأسرة التي لم تعد خطتها تتسع لمزيد من المعاملات لا تستطيع الإضافة من أيٍّ منهما.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "لا. البوت ليس إضافة مدفوعة.",
   "FeaturePageTelegramBot.alt":
     "نافذة ربط Telegram في Pursekin، وفيها زر فتح Telegram، ورسالة ربط لمرة واحدة يمكنك نسخها، وتنبيه بأن الرمز يعمل مرة واحدة خلال 10 دقائق.",
   "FeaturePageTelegramBot.caption":
@@ -1036,6 +1052,8 @@ export default {
   "AlternativeMonarch.rowEurope": "متاح في أوروبا والمملكة المتحدة",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: في الولايات المتحدة وكندا فقط. Pursekin: تستضيفه بنفسك في أي مكان، أو تستخدم السحابة.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: في الولايات المتحدة وكندا فقط. Pursekin: تستضيفه بنفسك في أي مكان.",
   "AlternativeMonarch.rowLogins": "يسجّل كل فرد في الأسرة الدخول بحساب المستخدم الخاص به",
   "AlternativeMonarch.rowBankSync": "مزامنة تلقائية مع البنك",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: عبر Plaid وMastercard (Finicity) وMX.",
@@ -1071,6 +1089,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "هل يتوفر Monarch Money في أوروبا أو المملكة المتحدة؟",
   "AlternativeMonarch.europeAnswer":
     "لا. تذكر الأسئلة الشائعة لـ Monarch أنه متاح في الولايات المتحدة وكندا فقط. أما Pursekin فيعمل في السحابة، أو أينما استضفته.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "لا. تذكر الأسئلة الشائعة لـ Monarch أنه متاح في الولايات المتحدة وكندا فقط. أما Pursekin فيعمل أينما استضفته.",
   "AlternativeMonarch.dataQuestion": "هل يمكنني نقل بياناتي من Monarch إلى Pursekin؟",
   "AlternativeMonarch.dataAnswer": "ليس بعد. لا يستطيع Pursekin اليوم استيراد ملف مُصدَّر من Monarch.",
   "AlternativeMonarch.costQuestion": "كم تكلفة كلٍّ منهما؟",
@@ -1090,6 +1110,8 @@ export default {
   "AlternativeCopilot.rowEurope": "متاح في أوروبا والمملكة المتحدة",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: البنوك الأمريكية وApp Store الأمريكي فقط. Pursekin: تستضيفه بنفسك في أي مكان، أو تستخدم السحابة.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: البنوك الأمريكية وApp Store الأمريكي فقط. Pursekin: تستضيفه بنفسك في أي مكان.",
   "AlternativeCopilot.rowCurrencies": "حسابات بعدة عملات",
   "AlternativeCopilot.rowCurrenciesNote": "لا يدعم Copilot إلا الدولار الأمريكي.",
   "AlternativeCopilot.rowTotal": "مجموع محوَّل إلى عملة رئيسية واحدة",
@@ -1131,6 +1153,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "هل يتوفر Copilot Money في أوروبا أو المملكة المتحدة؟",
   "AlternativeCopilot.europeAnswer":
     "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا المؤسسات المالية الأمريكية، وأنه متاح في App Store الأمريكي فقط. أما Pursekin فيعمل في السحابة، أو أينما استضفته.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا المؤسسات المالية الأمريكية، وأنه متاح في App Store الأمريكي فقط. أما Pursekin فيعمل أينما استضفته.",
   "AlternativeCopilot.currenciesQuestion": "هل يدعم Copilot Money عدة عملات؟",
   "AlternativeCopilot.currenciesAnswer":
     "لا. يذكر مركز مساعدة Copilot أنه لا يدعم إلا الدولار الأمريكي، ولا يحوّل المعاملات بالعملات الأجنبية. أما Pursekin فيحتفظ بكل حساب بعملته ويعرض مجموعًا واحدًا، مع ذكر اسم أي عملة لا يتوفر لها سعر صرف.",
@@ -1350,6 +1374,8 @@ export default {
   "Features.title": "ميزات Pursekin: الحسابات والأُسر والمزامنة",
   "FeaturesHero.lead":
     "Pursekin يعمل الآن، في السحابة وبالاستضافة الذاتية. ما يعمل اليوم: حسابات بأي عملة، وفئاتها، والمعاملات (ويمكن تقسيمها على عدة فئات)، والتحويلات بين الحسابات، والميزانيات الشهرية، وأهداف الادخار، والوسوم، ومراكز الاستثمار، واستيراد كشوف الحساب البنكية، وبوت تيليغرام، وتحتها الأساس: رموز API الشخصية، وتسجيل الدخول، والمشاركة بأدوار، والتحديثات الفورية، وتطبيق يعمل دون اتصال، والتصدير، وتسع لغات، وخادمك الخاص. كل قسم يقودك إلى شيفرته.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin يعمل الآن. ما يعمل اليوم: حسابات بأي عملة، وفئاتها، والمعاملات (ويمكن تقسيمها على عدة فئات)، والتحويلات بين الحسابات، والميزانيات الشهرية، وأهداف الادخار، والوسوم، ومراكز الاستثمار، واستيراد كشوف الحساب البنكية، وبوت تيليغرام، وتحتها الأساس: رموز API الشخصية، وتسجيل الدخول، والمشاركة بأدوار، والتحديثات الفورية، وتطبيق يعمل دون اتصال، والتصدير، وتسع لغات، وخادمك الخاص. كل قسم يقودك إلى شيفرته.",
   "Catalog.title": "الكتالوج",
   "Catalog.intro": "كل ما نبيعه، مع الأسعار والمقاسات والألوان.",
   "Catalog.categories": "الفئات",
@@ -1397,6 +1423,7 @@ export default {
   "FeatureGoals.fact2": "يقرأ الأهداف كل الأعضاء ويعدّلها من يملك صلاحية التحرير؛ حتى 100 هدف لكل أسرة",
   "FeatureGoals.fact3":
     "في جميع الخطط ومنها المجانية؛ تظهر القائمة بلا شبكة، أما التغييرات فتحتاج إلى اتصال",
+  "FeatureGoals.fact3SelfHosted": "تظهر القائمة بلا شبكة، أما التغييرات فتحتاج إلى اتصال",
   "FeatureGoals.notYetBalance": "مبلغ مدّخر يتبع رصيد حساب",
   "FeatureGoals.code": "اقرأ شيفرة الأهداف",
   "FeatureRecurring.nav": "المعاملات المتكررة",
@@ -1592,8 +1619,10 @@ export default {
   "AudienceFamilies.a2":
     "لا. لا يوفّر Pursekin حسابات للأطفال ولا مصروف جيب. كل من ينضم عضو عادي، وحتى دور القارئ يعرض كل حساب ومعاملة في الأسرة، فاتخذ قرارك وأنت تضع ذلك في الحسبان.",
   "AudienceFamilies.q3": "هل يمكن لأكثر من ستة أشخاص الانضمام إلى أسرة واحدة؟",
+  "AudienceFamilies.q3SelfHosted": "كم شخصًا يمكنه الانضمام إلى أسرة واحدة؟",
   "AudienceFamilies.a3":
     "نعم، على خادمك الخاص، حيث لا يضع Pursekin حدًّا لعدد الأعضاء. أما سحابة Pursekin فتسمح بما يصل إلى 6 أعضاء لكل أسرة.",
+  "AudienceFamilies.a3SelfHosted": "أي عدد تريده: لا يضع Pursekin حدًّا لعدد الأعضاء على خادمك الخاص.",
   "AudienceFamilies.q4": "هل يمكنني نقل أسرتنا من سحابة Pursekin إلى خادمي الخاص؟",
   "AudienceFamilies.a4":
     "نعم. يصدّر مالك الأسرة بياناتها إلى ملف، ثم تستورد ذلك الملف على خادمك كأسرة جديدة.",

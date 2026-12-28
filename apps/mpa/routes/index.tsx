@@ -24,7 +24,7 @@ import { TrustGrid, type TrustItem } from "../components/trust-grid.tsx"
 import { WhoBuilds } from "../components/who-builds.tsx"
 import { AUTHOR_URL, CONTACT_EMAIL, REPOSITORY_URL } from "../brand.ts"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
-import { householdValues } from "../household.ts"
+import { householdValues, lifetimeValues } from "../household.ts"
 import { SITE_LANGUAGES } from "../languages.ts"
 import {
   demoHref,
@@ -178,7 +178,7 @@ function homeJsonLd(
 
 /** What the product looks like, what it costs, and the demo as the one filled button. */
 function Hero(
-  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "billing"> },
+  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "billing" | "lifetime"> },
 ): JSX.Element {
   const { t, language, href } = useSite()
   return (
@@ -221,7 +221,11 @@ function Hero(
       </div>
       <p id="hero-demo-note" class="text-sm text-muted">{t.t(`AudiencePage.demoNote`)}</p>
       {state.billing && (
-        <p class="max-w-lg text-pretty">{t.t(`HomeHero.price`, householdValues(language))}</p>
+        <p class="max-w-lg text-pretty">
+          {state.lifetime
+            ? t.t(`HomeHero.priceOnce`, lifetimeValues(state.lifetime, language))
+            : t.t(`HomeHero.price`, householdValues(language))}
+        </p>
       )}
       <a
         href={href(SELF_HOST_GUIDE)}
@@ -345,8 +349,14 @@ function Cost(
     `hover:text-foreground sm:min-h-8`
   return (
     <Band tone={tone} id="cost" labelledBy="cost-title">
-      <div class="flex max-w-5xl flex-col gap-8">
-        <SectionIntro id="cost-title" title={t.t(`HomeCost.title`)} lead={t.t(`HomeCost.lead`)} />
+      <div class="flex flex-col gap-8">
+        <SectionIntro
+          id="cost-title"
+          title={t.t(`HomeCost.title`)}
+          lead={lifetime
+            ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
+            : t.t(`HomeCost.lead`)}
+        />
         <PlanCards
           spaOrigin={spaOrigin}
           from={{ signUp: `cloud`, github: `ways` }}
@@ -404,7 +414,7 @@ function Maker({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Ele
       photo={{ src: `/anton/photo-64.webp`, name: PERSON_JSON_LD.name }}
       eyebrow={t.t(`HomeMaker.eyebrow`)}
       title={t.t(`HomeMaker.title`)}
-      text={rich(`HomeMaker.text`, {
+      text={rich(billing ? `HomeMaker.text` : `HomeMaker.textSelfHosted`, {
         mail: (text) => (
           <a href={`mailto:${CONTACT_EMAIL}`} class="text-primary underline">{text}</a>
         ),

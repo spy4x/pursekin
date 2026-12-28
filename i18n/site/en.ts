@@ -121,6 +121,8 @@ export default {
     "{definition} Each account keeps its own currency, and everyone you invite sees the same numbers live.",
   "HomeHero.price":
     "{monthly} a month or {yearly} a year for a household of up to {members}, tax included. {days}‑day money-back guarantee.",
+  "HomeHero.priceOnce":
+    "{monthly} a month, {yearly} a year or {once} once for a household of up to {members}, tax included. {days}‑day money-back guarantee.",
   "HomeHero.selfHost": "Or self-host it for free",
   "HomeHero.alt":
     "Pursekin's accounts screen: one total in euros above sample accounts in Thai baht, British pounds, euros and US dollars.",
@@ -141,6 +143,8 @@ export default {
   "HomeMaker.title": "Made in the open by Anton Shubin",
   "HomeMaker.text":
     "I'm Anton. I have built software since 2010, and I run Pursekin's cloud through NeatSoft, my company in Singapore. All of Pursekin's code is public, so you can check how it handles your money. Write to <mail>{email}</mail> and I answer.",
+  "HomeMaker.textSelfHosted":
+    "I'm Anton. I have built software since 2010, and I wrote Pursekin. All of Pursekin's code is public, so you can check how it handles your money.",
   "HomeMaker.about": "About me",
   "HomeMaker.code": "Read the code on GitHub",
   "HomeClosing.title": "Look around before you decide",
@@ -203,6 +207,8 @@ export default {
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
     "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",
+  "HomeHero.statusSelfHosted":
+    "Live and ready to use, on your own server. Updated {date}. <status>Where it stands</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Works today",
   "HomeStatus.notBuilt": "Not built yet",
@@ -231,19 +237,24 @@ export default {
   "Pricing.descriptionOnce":
     "The Pursekin cloud costs {monthly} a month or {yearly} a year for up to {members} people, or one payment for the lifetime plan. {days}-day refund. Self-hosting is free.",
   "PricingHero.title": "{monthly} a month for your whole household",
+  "PricingHero.titleOnce": "Pricing for your household",
   "PricingHero.lead":
     "Or {yearly} a year, for up to {members} people, and inviting your partner never costs more. Self-hosting is free under AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Or {yearly} a year, or {once} once, for up to {members} people. Self-hosting is free under AGPL‑3.0.",
+    "{monthly} a month, {yearly} a year or {once} once for up to {members} people. Choose how to pay in Billing after sign-up.",
+  "PricingHousehold.subscription": "Subscription",
+  "PricingHousehold.included": "Included in the cloud",
+  "PricingHousehold.lifetime": "Lifetime",
+  "PricingHousehold.renewal": "Renews monthly or yearly. Cancel at any time.",
   "PricingHousehold.description": "The cloud, run for you",
   "PricingHousehold.price": "{monthly} a month",
   "PricingHousehold.yearly": {
     "one": "or {yearly} a year, {count} month free",
     "other": "or {yearly} a year, {count} months free",
   },
-  "PricingHousehold.once": "or {once} once",
-  "PricingHousehold.onceNote": "No renewals, for as long as Pursekin's cloud runs.",
-  "PricingHousehold.onceEnds": "{once} until {date} (UTC), then {later}.",
+  "PricingHousehold.once": "{once} once",
+  "PricingHousehold.onceNote": "No renewals. Access lasts as long as Pursekin's cloud runs.",
+  "PricingHousehold.onceEnds": "{once} through {date} (UTC), then {later}.",
   "PricingHousehold.members": "Up to {members} people, each with their own login",
   "PricingHousehold.partner": "Inviting your partner never costs more",
   "PricingHousehold.devices": "Live on every device, and readable offline",
@@ -430,6 +441,8 @@ export default {
   "FeaturesHero.title": "What Pursekin does today, and what comes next",
   "FeaturesHero.lead":
     "Pursekin is live, in the cloud and self-hosted. What works today: accounts in any currency, their categories, transactions (split across categories if you like), transfers between accounts, monthly budgets, savings goals, tags, investment positions, bank statement import and a Telegram bot, and the ground under them: personal API tokens, sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin is live. What works today: accounts in any currency, their categories, transactions (split across categories if you like), transfers between accounts, monthly budgets, savings goals, tags, investment positions, bank statement import and a Telegram bot, and the ground under them: personal API tokens, sign-in, shared access with roles, live updates, an offline app, export, nine languages and your own server. Each section links to its code.",
   "FeaturesFaq.title": "Can Pursekin do that?",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "For developers",
@@ -756,9 +769,13 @@ export default {
   "FeaturePageGoals.title": "Track savings goals with a target and a date",
   "FeaturePageGoals.description":
     "Set a savings goal with a target, the amount saved so far and an optional date. Goals are on every plan.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Set a savings goal with a target, the amount saved so far and an optional date.",
   "FeaturePageGoals.h1": "Can I track savings goals in Pursekin?",
   "FeaturePageGoals.answer":
     "Yes. Give a goal a name and a target, say what you have saved so far and add a date if you want one. Pursekin shows a bar with the percent saved and what is left, for the whole household. Goals are on every plan.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Yes. Give a goal a name and a target, say what you have saved so far and add a date if you want one. Pursekin shows a bar with the percent saved and what is left, for the whole household. A household holds up to 100 goals.",
   "FeaturePageGoals.summary":
     "A target, what is saved so far and an optional date, for the whole household.",
   "FeaturePageGoals.how1":
@@ -812,6 +829,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Does the bot cost extra?",
   "FeaturePageTelegramBot.costAnswer":
     "No. The bot is not a paid add-on. An entry from the chat counts like one from the app, so a household whose plan has no room for more transactions cannot add one in either place.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "No. The bot is not a paid add-on.",
   "FeaturePageTelegramBot.alt":
     "Pursekin's Link Telegram dialog, with an Open Telegram button, a one-time link message to copy and a note that the code works once, for 10 minutes.",
   "FeaturePageTelegramBot.caption":
@@ -1063,6 +1081,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Available in Europe and the UK",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: the US and Canada only. Pursekin: self-host it anywhere, or use the cloud.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: the US and Canada only. Pursekin: self-host it anywhere.",
   "AlternativeMonarch.rowLogins": "Each person in the household signs in with their own login",
   "AlternativeMonarch.rowBankSync": "Automatic bank sync",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: through Plaid, Mastercard (Finicity) and MX.",
@@ -1098,6 +1118,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Is Monarch Money available in Europe or the UK?",
   "AlternativeMonarch.europeAnswer":
     "No. Monarch's FAQ says it is only available in the US and Canada. Pursekin runs in the cloud, or wherever you host it.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "No. Monarch's FAQ says it is only available in the US and Canada. Pursekin runs wherever you host it.",
   "AlternativeMonarch.dataQuestion": "Can I bring my Monarch data to Pursekin?",
   "AlternativeMonarch.dataAnswer": "Not yet. Pursekin cannot import a Monarch export today.",
   "AlternativeMonarch.costQuestion": "What does each cost?",
@@ -1117,6 +1139,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Available in Europe and the UK",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere, or use the cloud.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: US banks and the US App Store only. Pursekin: self-host it anywhere.",
   "AlternativeCopilot.rowCurrencies": "Accounts in several currencies",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot supports only US dollars.",
   "AlternativeCopilot.rowTotal": "A total converted to one main currency",
@@ -1158,6 +1182,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Is Copilot Money available in Europe or the UK?",
   "AlternativeCopilot.europeAnswer":
     "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs in the cloud, or wherever you host it.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "No. Copilot's help center says it supports only US financial institutions and is only in the US App Store. Pursekin runs wherever you host it.",
   "AlternativeCopilot.currenciesQuestion": "Does Copilot Money support multiple currencies?",
   "AlternativeCopilot.currenciesAnswer":
     "No. Copilot's help center says it supports only US dollars and does not convert foreign currency transactions. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for.",
@@ -1415,6 +1441,8 @@ export default {
     "Every member reads goals and an editor or above changes them; up to 100 goals per household",
   "FeatureGoals.fact3":
     "On every plan, free included; the list still shows with no network, while changes need a connection",
+  "FeatureGoals.fact3SelfHosted":
+    "The list still shows with no network, while changes need a connection",
   "FeatureGoals.notYetBalance": "A saved amount that follows an account's balance",
   "FeatureGoals.code": "Read the goals domain",
   "FeatureRecurring.nav": "Repeating entries",
@@ -1620,8 +1648,11 @@ export default {
   "AudienceFamilies.a2":
     "No. Pursekin has no child accounts or allowances. Anyone who joins is an ordinary member, and even the viewer role shows every account and transaction in the household, so decide with that in mind.",
   "AudienceFamilies.q3": "Can more than six people join one household?",
+  "AudienceFamilies.q3SelfHosted": "How many people can join one household?",
   "AudienceFamilies.a3":
     "Yes, on your own server, where Pursekin has no member limit. The Pursekin cloud allows up to 6 members per household.",
+  "AudienceFamilies.a3SelfHosted":
+    "As many as you like: Pursekin has no member limit on your own server.",
   "AudienceFamilies.q4": "Can I move our household from the Pursekin cloud to my own server?",
   "AudienceFamilies.a4":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",

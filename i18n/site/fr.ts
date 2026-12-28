@@ -130,6 +130,8 @@ export default {
     "{definition} Chaque compte garde sa devise, et toutes les personnes que vous invitez voient les mêmes chiffres en direct.",
   "HomeHero.price":
     "{monthly} par mois ou {yearly} par an pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
+  "HomeHero.priceOnce":
+    "{monthly} par mois, {yearly} par an ou {once} en une fois pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
   "HomeHero.selfHost": "Ou hébergez-le gratuitement",
   "HomeHero.alt":
     "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
@@ -150,6 +152,8 @@ export default {
   "HomeMaker.title": "Développé au grand jour par Anton Shubin",
   "HomeMaker.text":
     "Je m’appelle Anton. Je crée des logiciels depuis 2010 et je gère le cloud de Pursekin avec NeatSoft, ma société à Singapour. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent. Écrivez à <mail>{email}</mail>, je réponds.",
+  "HomeMaker.textSelfHosted":
+    "Je m’appelle Anton. Je crée des logiciels depuis 2010 et j’ai écrit Pursekin. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent.",
   "HomeMaker.about": "À propos de moi",
   "HomeMaker.code": "Lire le code sur GitHub",
   "HomeClosing.title": "Faites le tour avant de décider",
@@ -214,6 +218,8 @@ export default {
   "HomeHero.github": "Suivre le développement sur GitHub",
   "HomeHero.status":
     "En ligne et utilisable, dans le cloud ou sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
+  "HomeHero.statusSelfHosted":
+    "En ligne et utilisable, sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Fonctionne aujourd’hui",
   "HomeStatus.notBuilt": "Pas encore développé",
@@ -244,10 +250,15 @@ export default {
   "Pricing.descriptionOnce":
     "Le cloud Pursekin : {monthly} par mois, {yearly} par an ou un seul paiement à vie, jusqu’à {members} personnes. Remboursement sous {days} jours. Auto-hébergement gratuit.",
   "PricingHero.title": "{monthly} par mois pour tout votre foyer",
+  "PricingHero.titleOnce": "Tarifs pour votre foyer",
   "PricingHero.lead":
     "Ou {yearly} par an, jusqu’à {members} personnes, et inviter votre conjoint ne coûte jamais plus cher. L’auto-hébergement est gratuit sous AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Ou {yearly} par an, ou {once} une seule fois, jusqu’à {members} personnes. L’auto-hébergement est gratuit sous AGPL‑3.0.",
+    "{monthly} par mois, {yearly} par an ou {once} en une fois pour {members} personnes maximum. Après inscription, choisissez comment payer dans Facturation.",
+  "PricingHousehold.subscription": "Abonnement",
+  "PricingHousehold.included": "Inclus dans le cloud",
+  "PricingHousehold.lifetime": "À vie",
+  "PricingHousehold.renewal": "Renouvellement mensuel ou annuel. Résiliez à tout moment.",
   "PricingHousehold.description": "Le cloud, on s’occupe de tout",
   "PricingHousehold.price": "{monthly} par mois",
   "PricingHousehold.yearly": {
@@ -255,8 +266,9 @@ export default {
     "many": "ou {yearly} par an, soit {count} de mois offerts",
     "other": "ou {yearly} par an, soit {count} mois offerts",
   },
-  "PricingHousehold.once": "ou {once} une seule fois",
-  "PricingHousehold.onceNote": "Sans renouvellement, tant que le cloud Pursekin existe.",
+  "PricingHousehold.once": "{once} en une fois",
+  "PricingHousehold.onceNote":
+    "Sans renouvellement. L’accès dure tant que le cloud Pursekin fonctionne.",
   "PricingHousehold.onceEnds": "{once} jusqu’au {date} inclus (UTC), puis {later}.",
   "PricingHousehold.members": "Jusqu’à {members} personnes, chacune avec son compte utilisateur",
   "PricingHousehold.partner": "Inviter votre conjoint ne coûte jamais plus cher",
@@ -783,9 +795,13 @@ export default {
   "FeaturePageGoals.title": "Objectifs d’épargne avec un montant et une date",
   "FeaturePageGoals.description":
     "Fixez un objectif d’épargne avec un montant visé, la somme déjà épargnée et une date facultative. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Fixez un objectif d’épargne avec un montant visé, la somme déjà épargnée et une date facultative.",
   "FeaturePageGoals.h1": "Puis-je suivre des objectifs d’épargne dans Pursekin ?",
   "FeaturePageGoals.answer":
     "Oui. Donnez à un objectif un nom et un montant visé, indiquez ce que vous avez déjà épargné et ajoutez une date si vous le souhaitez. Pursekin affiche une barre avec le pourcentage épargné et ce qui reste, pour tout le foyer. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Oui. Donnez à un objectif un nom et un montant visé, indiquez ce que vous avez déjà épargné et ajoutez une date si vous le souhaitez. Pursekin affiche une barre avec le pourcentage épargné et ce qui reste, pour tout le foyer. Un foyer peut en avoir jusqu’à 100.",
   "FeaturePageGoals.summary":
     "Un montant visé, la somme déjà épargnée et une date facultative, pour tout le foyer.",
   "FeaturePageGoals.how1":
@@ -841,6 +857,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Le bot est-il facturé en supplément ?",
   "FeaturePageTelegramBot.costAnswer":
     "Non. Le bot n’est pas une option payante. Une opération ajoutée depuis la conversation compte comme une opération ajoutée dans l’app : si le forfait d’un foyer n’a plus de place pour d’autres opérations, elle est refusée aux deux endroits.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "Non. Le bot n’est pas une option payante.",
   "FeaturePageTelegramBot.alt":
     "La fenêtre Associer Telegram de Pursekin, avec un bouton Ouvrir Telegram, un message d’association à usage unique à copier et une note précisant que le code fonctionne une fois, pendant 10 minutes.",
   "FeaturePageTelegramBot.caption":
@@ -1099,6 +1116,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Disponible en Europe et au Royaume-Uni",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch : États-Unis et Canada uniquement. Pursekin : auto-hébergeable partout, ou dans le cloud.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch : États-Unis et Canada uniquement. Pursekin : auto-hébergeable partout.",
   "AlternativeMonarch.rowLogins": "Chaque membre du foyer se connecte avec son propre identifiant",
   "AlternativeMonarch.rowBankSync": "Synchronisation bancaire automatique",
   "AlternativeMonarch.rowBankSyncNote": "Monarch : via Plaid, Mastercard (Finicity) et MX.",
@@ -1135,6 +1154,8 @@ export default {
     "Monarch Money est-il disponible en Europe ou au Royaume-Uni ?",
   "AlternativeMonarch.europeAnswer":
     "Non. D’après la FAQ de Monarch, il n’est disponible qu’aux États-Unis et au Canada. Pursekin fonctionne dans le cloud, ou partout où vous l’hébergez.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "Non. D’après la FAQ de Monarch, il n’est disponible qu’aux États-Unis et au Canada. Pursekin fonctionne partout où vous l’hébergez.",
   "AlternativeMonarch.dataQuestion": "Puis-je importer mes données Monarch dans Pursekin ?",
   "AlternativeMonarch.dataAnswer":
     "Pas encore. Aujourd’hui, Pursekin ne peut pas importer un export de Monarch.",
@@ -1156,6 +1177,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Disponible en Europe et au Royaume-Uni",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot : banques américaines et App Store américain uniquement. Pursekin : auto-hébergeable partout, ou dans le cloud.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot : banques américaines et App Store américain uniquement. Pursekin : auto-hébergeable partout.",
   "AlternativeCopilot.rowCurrencies": "Des comptes dans plusieurs devises",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot ne gère que le dollar américain.",
   "AlternativeCopilot.rowTotal": "Un total converti dans une devise principale",
@@ -1199,6 +1222,8 @@ export default {
     "Copilot Money est-il disponible en Europe ou au Royaume-Uni ?",
   "AlternativeCopilot.europeAnswer":
     "Non. D’après son centre d’aide, Copilot ne gère que les établissements financiers américains et n’est présent que sur l’App Store américain. Pursekin fonctionne dans le cloud, ou partout où vous l’hébergez.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "Non. D’après son centre d’aide, Copilot ne gère que les établissements financiers américains et n’est présent que sur l’App Store américain. Pursekin fonctionne partout où vous l’hébergez.",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money gère-t-il plusieurs devises ?",
   "AlternativeCopilot.currenciesAnswer":
     "Non. Son centre d’aide indique qu’il ne gère que le dollar américain et ne convertit pas les opérations en devises étrangères. Pursekin conserve chaque compte dans sa propre devise et affiche un total unique, en nommant toute devise pour laquelle il n’a pas de taux de change.",
@@ -1432,6 +1457,8 @@ export default {
   "Features.title": "Fonctions de Pursekin : comptes, foyers, synchro",
   "FeaturesHero.lead":
     "Pursekin est en ligne, dans le cloud et en auto-hébergement. Ce qui marche aujourd’hui : des comptes dans n’importe quelle devise, leurs catégories, des transactions (réparties entre plusieurs catégories si vous voulez), des virements entre comptes, des budgets mensuels, des objectifs d’épargne, des étiquettes, des positions d’investissement, l’import de relevés bancaires et un bot Telegram, et le socle dessous : jetons d’API personnels, connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, l’export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin est en ligne. Ce qui marche aujourd’hui : des comptes dans n’importe quelle devise, leurs catégories, des transactions (réparties entre plusieurs catégories si vous voulez), des virements entre comptes, des budgets mensuels, des objectifs d’épargne, des étiquettes, des positions d’investissement, l’import de relevés bancaires et un bot Telegram, et le socle dessous : jetons d’API personnels, connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, l’export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
   "Catalog.title": "Catalogue",
   "Catalog.intro": "Tout ce que nous vendons, avec les prix, les tailles et les couleurs.",
   "Catalog.categories": "Catégories",
@@ -1482,6 +1509,8 @@ export default {
     "Tous les membres voient les objectifs et qui peut modifier les change ; jusqu’à 100 objectifs par foyer",
   "FeatureGoals.fact3":
     "Dans tous les forfaits, le gratuit compris ; la liste s’affiche sans réseau, les changements demandent une connexion",
+  "FeatureGoals.fact3SelfHosted":
+    "La liste s’affiche sans réseau, les changements demandent une connexion",
   "FeatureGoals.notYetBalance": "Une somme épargnée qui suit le solde d’un compte",
   "FeatureGoals.code": "Lire le code source des objectifs",
   "FeatureRecurring.nav": "Opérations récurrentes",
@@ -1693,8 +1722,11 @@ export default {
   "AudienceFamilies.a2":
     "Non. Pursekin ne propose ni comptes enfants ni argent de poche. Toute personne qui rejoint le foyer est un membre ordinaire, et même le rôle de lecteur montre tous les comptes et toutes les opérations du foyer : décidez en connaissance de cause.",
   "AudienceFamilies.q3": "Plus de six personnes peuvent-elles rejoindre un même foyer ?",
+  "AudienceFamilies.q3SelfHosted": "Combien de personnes peuvent rejoindre un même foyer ?",
   "AudienceFamilies.a3":
     "Oui, sur votre propre serveur, où Pursekin n’a aucune limite de membres. Le cloud Pursekin accepte jusqu’à 6 membres par foyer.",
+  "AudienceFamilies.a3SelfHosted":
+    "Autant que vous voulez : sur votre propre serveur, Pursekin n’a aucune limite de membres.",
   "AudienceFamilies.q4": "Puis-je déplacer notre foyer du cloud Pursekin vers mon propre serveur ?",
   "AudienceFamilies.a4":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",

@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from "preact"
 import { IconGitHub } from "@spy4x/preact-icons"
 import { PlanCard } from "@spy4x/preact-ui/billing"
-import { HOUSEHOLD, householdValues, lifetimeEnds, lifetimeValues } from "../household.ts"
+import { householdValues, lifetimeEnds, lifetimeValues } from "../household.ts"
 import type { LifetimeOffer } from "../lifetime.ts"
 import { REPOSITORY_URL } from "../brand.ts"
 import { useSite } from "../use-site.tsx"
@@ -13,19 +13,19 @@ const NOTE_LINK =
 export interface PlanCardsProps {
   /** The app's origin, where "Create an account" leads. */
   spaOrigin: string
-  /** What the analytics events of the two buttons name as their place. */
+  /** Where the sign-up and GitHub events originate. */
   from: { signUp: string; github: string }
   /** How paying works, in this page's words. */
   payment: string
   /** The links under the self-host card's button. */
   selfHostNotes: ComponentChildren
-  /** The lifetime plan (`State.lifetime`), the Household card's second price while it is sold. */
+  /** Present only while the checkout sells the lifetime plan. */
   lifetime: LifetimeOffer | undefined
-  /** The level of the two plan names: 3 below a section heading. Default 2. */
+  /** The level of the plan names: 3 below a section heading. Default 2. */
   headingLevel?: 2 | 3
 }
 
-/** The two ways to have Pursekin, side by side: the Household cloud plan and self-hosting. */
+/** Household cloud offers share benefits and payment terms. Self-hosting is free. */
 export function PlanCards(
   { spaOrigin, from, payment, selfHostNotes, lifetime, headingLevel = 2 }: PlanCardsProps,
 ): JSX.Element {
@@ -41,6 +41,11 @@ export function PlanCards(
     "data-umami-event": `sign-up`,
     "data-umami-event-from": from.signUp,
   }
+  const lifetimeSignUp = {
+    ...signUp,
+    "data-e2e": `pricing-lifetime-signup`,
+    "data-umami-event-plan": `lifetime`,
+  }
   const github = {
     href: REPOSITORY_URL,
     children: (
@@ -53,59 +58,68 @@ export function PlanCards(
     "data-umami-event-from": from.github,
   }
   return (
-    <div class="grid gap-6 md:grid-cols-[3fr_2fr]">
+    <div class={`grid gap-6 ${lifetime ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
       <PlanCard
-        planName={HOUSEHOLD.name}
+        planName={t.t(`PricingHousehold.subscription`)}
         headingLevel={headingLevel}
         description={t.t(`PricingHousehold.description`)}
         price={t.t(`PricingHousehold.price`, values)}
         priceNote={t.t(`PricingHousehold.yearly`, values)}
-        secondPrice={lifetime && {
-          price: t.t(`PricingHousehold.once`, lifetimeValues(lifetime, language)),
-          notes: [
-            t.t(`PricingHousehold.onceNote`),
-            ...(ends ? [t.t(`PricingHousehold.onceEnds`, ends)] : []),
-          ],
-        }}
-        features={[
-          t.t(`PricingHousehold.members`, values),
-          t.t(`PricingHousehold.partner`),
-          t.t(`PricingHousehold.devices`),
-          t.t(`PricingHousehold.export`),
-          t.t(`PricingHousehold.noServer`),
-        ]}
-        highlighted
+        features={[t.t(`PricingHousehold.renewal`)]}
+        highlighted={!lifetime}
         subgrid
         locale={language}
         action={signUp}
-        notes={
-          <>
-            <p>{payment}</p>
-            <p>{t.t(`PricingHousehold.currency`)}</p>
-            <p class="flex flex-wrap gap-x-4 gap-y-6">
-              <a class={NOTE_LINK} href={href(`/terms`)}>{t.t(`SiteFooter.terms`)}</a>
-              <a class={NOTE_LINK} href={href(`/privacy`)}>{t.t(`SiteFooter.privacy`)}</a>
-              <a class={NOTE_LINK} href={href(`/security`)}>{t.t(`SiteFooter.security`)}</a>
-            </p>
-          </>
-        }
       />
+      {lifetime && (
+        <PlanCard
+          planName={t.t(`PricingHousehold.lifetime`)}
+          headingLevel={headingLevel}
+          description={t.t(`PricingHousehold.description`)}
+          price={t.t(`PricingHousehold.once`, lifetimeValues(lifetime, language))}
+          priceNote={ends && t.t(`PricingHousehold.onceEnds`, ends)}
+          features={[t.t(`PricingHousehold.onceNote`)]}
+          highlighted
+          subgrid
+          locale={language}
+          action={lifetimeSignUp}
+        />
+      )}
       <PlanCard
         planName={t.t(`PricingSelfHost.name`)}
         headingLevel={headingLevel}
         description={t.t(`PricingSelfHost.description`)}
         price={t.t(`PricingSelfHost.price`)}
+        priceNote={t.t(`PricingSelfHost.sameCode`)}
         features={[
-          t.t(`PricingSelfHost.sameCode`),
           t.t(`PricingSelfHost.noLimit`, values),
-          t.t(`PricingSelfHost.server`),
           t.t(`PricingSelfHost.data`),
         ]}
         subgrid
         locale={language}
         action={github}
-        notes={selfHostNotes}
       />
+      <div class={`flex flex-col gap-3 text-sm text-muted ${lifetime ? "lg:col-span-2" : ""}`}>
+        <strong class="text-foreground">{t.t(`PricingHousehold.included`)}</strong>
+        <ul role="list" class="grid gap-2 sm:grid-cols-2">
+          <li>{t.t(`PricingHousehold.members`, values)}</li>
+          <li>{t.t(`PricingHousehold.partner`)}</li>
+          <li>{t.t(`PricingHousehold.devices`)}</li>
+          <li>{t.t(`PricingHousehold.export`)}</li>
+          <li>{t.t(`PricingHousehold.noServer`)}</li>
+        </ul>
+        <p>{payment}</p>
+        <p>{t.t(`PricingHousehold.currency`)}</p>
+        <p class="flex flex-wrap gap-x-4 gap-y-6">
+          <a class={NOTE_LINK} href={href(`/terms`)}>{t.t(`SiteFooter.terms`)}</a>
+          <a class={NOTE_LINK} href={href(`/privacy`)}>{t.t(`SiteFooter.privacy`)}</a>
+          <a class={NOTE_LINK} href={href(`/security`)}>{t.t(`SiteFooter.security`)}</a>
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 text-sm text-muted">
+        <strong class="text-foreground">{t.t(`PricingSelfHost.server`)}</strong>
+        {selfHostNotes}
+      </div>
     </div>
   )
 }
