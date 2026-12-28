@@ -15,7 +15,7 @@ cover: covers/multi-currency-budget-spreadsheet.svg
 coverAlt: "An egg carton with a different coin in every cup: round, scalloped, seven-sided, one with a hole. In one cup a hedgehog is curled up, hoping to pass for a currency."
 author: Anton Shubin
 authorUrl: https://antonshubin.com/about
-publishAt: 2027-01-09T06:00:00Z
+publishAt: 2026-12-28T04:00:00Z
 newsletter: false
 devto: false
 ---
