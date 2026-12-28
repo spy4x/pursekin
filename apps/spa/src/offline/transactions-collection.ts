@@ -312,6 +312,13 @@ export function offlineTransactions(
       await pullOrKeep(layer, groupId, true)
       return await visible(layer, groupId)
     },
+    async readSent(groupId, id) {
+      const layer = current()
+      if (!layer) return undefined
+      // Asked before the read: the queue stores the server's row before it drops the entry.
+      const waiting = layer.transactions.outbox.entries().some((e) => e.entityId === id)
+      return waiting ? undefined : await visibleOne(layer, groupId, id)
+    },
     async create(input) {
       const layer = current()
       if (!layer) return await online.create(input)
