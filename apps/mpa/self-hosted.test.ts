@@ -231,7 +231,7 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
       const connections = html.slice(html.indexOf(`>Connections</h3>`)).split(/<h[23]/)[0]
       for (
         const words of [
-          `every notification`,
+          `carries every notification the app sends you`,
           `bill reminders with the bill, its amount`,
           `daily budget message`,
           `unlink the bot`,
