@@ -41,7 +41,7 @@ import { listProviders } from "../state/sign-in-methods.ts"
 import { lastSignIn, lastSignInHint } from "../state/last-sign-in.ts"
 import { takeHandedOffAddress } from "../state/address-handoff.ts"
 import { sessionState } from "../state/session.ts"
-import { demoMode, guestMode, signUpMode, siteOrigin } from "../state/demo.ts"
+import { demoMode, guestMode, legalPages, signUpMode } from "../state/demo.ts"
 import { appSignInAvailable, startAppSignIn, takeAppSignInRefusal } from "../app-sign-in.ts"
 
 /** How long an autofill passkey request waits before it starts again with a fresh challenge. */
@@ -293,9 +293,7 @@ export function AuthView({ screen }: { screen: AuthScreenKind }) {
       demo={demoMode.value}
       guest={guestMode.value}
       inviteOnly={signUpMode.value === `invite`}
-      legal={siteOrigin.value
-        ? { terms: `${siteOrigin.value}/terms`, privacy: `${siteOrigin.value}/privacy` }
-        : null}
+      legal={legalPages.value}
       onForgetLastSignIn={() => {
         lastSignIn.forget()
         setLast(null)
