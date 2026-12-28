@@ -371,8 +371,15 @@ function Row(
       ? [{ key: "edit", href: ACCOUNT_PATHS.account(account.id), label: t.t(`Accounts.edit`) }]
       : []),
   ]
+  // The clamp sits on an element of its own: on the tap area, which has a minimum height, it would
+  // hold the name at the top.
+  const label = (
+    <span class="min-w-0 line-clamp-2 break-words">
+      <bdi>{account.name}</bdi>
+    </span>
+  )
   const nameClass =
-    `min-w-0 min-h-11 sm:min-h-9 line-clamp-2 break-words rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus ${muted}`
+    `flex min-w-0 min-h-11 items-center sm:min-h-9 rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus ${muted}`
   const name = canWrite
     ? (
       <Link
@@ -381,16 +388,16 @@ function Row(
         class={nameClass}
         data-e2e="account-name"
       >
-        <bdi>{account.name}</bdi>
+        {label}
       </Link>
     )
     : (
       <span
         tabIndex={live ? 0 : undefined}
-        class={live ? nameClass : `min-w-0 line-clamp-2 break-words font-medium ${muted}`}
+        class={live ? nameClass : `min-w-0 font-medium ${muted}`}
         data-e2e="account-name"
       >
-        <bdi>{account.name}</bdi>
+        {label}
       </span>
     )
   return (
@@ -443,7 +450,7 @@ function Row(
           )}
         </div>
         <div
-          class="flex flex-wrap items-center gap-2 sm:ms-auto sm:shrink-0"
+          class="flex flex-wrap items-center gap-2 sm:ms-auto sm:shrink-0 empty:hidden"
           data-e2e="account-meta"
         >
           {!balanceShowsCode(account, format.locale) && (

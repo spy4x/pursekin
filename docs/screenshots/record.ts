@@ -448,7 +448,7 @@ async function toGif({ video, start, cut: [from, to], end }: Recording, dir: str
   const seek = [`-y`, `-loglevel`, `error`, `-ss`, start.toFixed(2), `-i`, video]
   await run(`ffmpeg`, [...seek, `-frames:v`, `1`, first])
   const length = end - start - (to - from)
-  for (const colors of [256, 192, 128, 96]) {
+  for (const colors of [256, 192, 128, 96, 64]) {
     const graph = [
       `[0:v]fps=${FPS},select='not(between(t,${(from - start).toFixed(2)},${
         (to - start).toFixed(2)

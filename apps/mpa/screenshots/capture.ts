@@ -620,7 +620,7 @@ const SCREENS: Screen[] = [
         `At the exchange rates of`,
         ...Object.keys(SAMPLE_BALANCES),
       ]),
-    last: (page) => page.locator(`main`).getByText(`Dollar savings`),
+    last: (page) => page.locator(`main`).getByText(`Dollar savings`).first(),
   },
   {
     // Also the multi-currency feature page's picture.
@@ -635,7 +635,7 @@ const SCREENS: Screen[] = [
         SAMPLE_TOTAL,
         ...Object.entries(SAMPLE_BALANCES).flat(),
       ]),
-    last: (page) => page.locator(`main`).getByText(`Dollar savings`),
+    last: (page) => page.locator(`main`).getByText(`Dollar savings`).first(),
   },
   {
     name: "for-couples",
