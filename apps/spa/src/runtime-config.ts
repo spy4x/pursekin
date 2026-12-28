@@ -92,6 +92,12 @@ export type RuntimeConfig = typeof RuntimeConfigSchema.infer
 /** Used when the file is missing or invalid: no error tracker, no environment label. */
 export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {}
 
+/** Whether billing is on, as `readBillingSetup` reads it: development alone defaults to `fake`. */
+export function billingOn(config: Pick<RuntimeConfig, `billingProvider` | `env`>): boolean {
+  const provider = config.billingProvider || (config.env === `dev` ? `fake` : `off`)
+  return provider === `stripe` || provider === `fake`
+}
+
 /**
  * Fetches and validates `/config.json` with `loadRuntimeConfig` of `@spy4x/platform/browser/runtime-config`: the
  * request skips the browser's HTTP cache, and a missing, unreachable or invalid file gives the
@@ -102,10 +108,5 @@ export async function loadRuntimeConfig(fetcher?: typeof fetch): Promise<Runtime
     defaults: DEFAULT_RUNTIME_CONFIG,
     fetcher,
   })
-  // Match readBillingSetup: development alone defaults to the fake provider.
-  const provider = config.billingProvider || (config.env === `dev` ? `fake` : `off`)
-  if (config.referrals && provider !== `stripe` && provider !== `fake`) {
-    return { ...config, referrals: false }
-  }
-  return config
+  return config.referrals && !billingOn(config) ? { ...config, referrals: false } : config
 }
