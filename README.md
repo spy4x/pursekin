@@ -12,7 +12,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/accounts-dark-1280.webp">
-  <img src="docs/screenshots/accounts-light-1280.webp" width="1280" alt="Pursekin's Accounts screen for a sample household: a total of about €22,382.76 at the exchange rates of 18 November 2026, above bank accounts in Thai baht, pounds and euros and a savings account in US dollars.">
+  <img src="docs/screenshots/accounts-light-1280.webp" width="1280" alt="Pursekin's Accounts screen for a sample household: a total of about €21,634.36 at the exchange rates of 15 December 2026, above bank accounts in pounds, euros and Thai baht and a savings account in US dollars.">
 </picture>
 
 </div>

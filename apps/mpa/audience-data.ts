@@ -221,7 +221,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
     ],
     shot: {
       name: `for-couples`,
-      height: 1268,
+      height: 1224,
       alt: `AudienceCouples.alt`,
       caption: `AudienceCouples.caption`,
     },
