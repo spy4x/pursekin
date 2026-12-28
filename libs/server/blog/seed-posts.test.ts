@@ -189,6 +189,7 @@ const PURSEKIN_POSTS: string[] = [
   `taqsim-almasarif-bayn-alzawjayn.md`,
   `tasjil-almasarif-sahb-naqdi.md`,
   `tomobataraki-seikatsuhi-buntan.md`,
+  `track-expenses-in-a-telegram-bot.md`,
   `what-the-first-version-of-my-finance-app-got-wrong-ar.md`,
   `what-the-first-version-of-my-finance-app-got-wrong-de.md`,
   `what-the-first-version-of-my-finance-app-got-wrong-es.md`,
