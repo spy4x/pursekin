@@ -7,6 +7,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { type CategoryWidgetResult, MONEY_WIDGET_IDS } from "@domain/transactions"
 import { moneyLinkHref, moneyText, rateDay } from "../transactions/money-widgets.tsx"
 import type { WidgetDrawContext, WidgetView } from "../notes/note-widgets.tsx"
+import { periodRange } from "../overview/overview-screen.tsx"
 import { LINKED_GROUP_PARAM, TRANSACTION_PATHS } from "../shell/progressive.tsx"
 import { useAppText } from "../shell/i18n.ts"
 
@@ -91,6 +92,18 @@ const LINK_CLASS = `pc-link inline-flex min-h-11 items-center self-start text-sm
  */
 const WHOLE_NAMES = `[&_.line-clamp-2]:line-clamp-none`
 
+/** The newest rate date the card prints, or `null` when it prints none. */
+function printedRateDate(result: CategoryWidgetResult): string | null {
+  const rows = !result.tooLarge && result.total !== null && result.top.length > 0
+  return rows && result.converted ? result.spendingRateDate : null
+}
+
+/** The days the card counts, under its title: "29 Nov – 28 Dec". */
+function Days({ context }: { context: WidgetDrawContext }): JSX.Element {
+  const t = useAppText()
+  return <>{periodRange(context.periods, context.format, t.language)}</>
+}
+
 /** The card's body: the sentence, the ranked rows, "and N more", then the muted lines. */
 export function CategoryBody(
   { result, context }: { result: CategoryWidgetResult; context: WidgetDrawContext },
@@ -101,10 +114,11 @@ export function CategoryBody(
   const tooLarge = result.tooLarge || result.total === null
   const shares = sharesShown(result)
   const lines: JSX.Element[] = []
-  if (!tooLarge && result.top.length > 0 && result.converted && result.spendingRateDate) {
+  const rateDate = printedRateDate(result)
+  if (rateDate !== null && rateDate !== context.sharedRateDate) {
     lines.push(
       <p class="text-sm text-muted" data-e2e="category-widget-rates">
-        {t.t(`MoneyWidgets.rates`, { date: rateDay(context, result.spendingRateDate) })}
+        {t.t(`MoneyWidgets.rates`, { date: rateDay(context, rateDate) })}
       </p>,
     )
   }
@@ -194,7 +208,9 @@ export const CATEGORY_WIDGET_VIEWS: Readonly<Record<string, WidgetView>> = {
     errorKey: `MoneyWidgets.categoriesError`,
     draw: (data, context) => ({
       status: "ready",
+      caption: <Days context={context} />,
       content: <CategoryBody result={data as CategoryWidgetResult} context={context} />,
     }),
+    rateDate: (data) => printedRateDate(data as CategoryWidgetResult),
   },
 }

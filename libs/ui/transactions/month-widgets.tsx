@@ -61,6 +61,11 @@ export function monthSentence(
   })
 }
 
+/** The newest rate date the card prints, or `null` when it prints none. */
+function printedRateDate(result: MonthWidgetResult): string | null {
+  return !result.tooLarge && result.converted && !isEmpty(result) ? result.spendingRateDate : null
+}
+
 /** The card's body: the sentence, the chart, then the muted lines. */
 export function MonthBody(
   { result, context }: { result: MonthWidgetResult; context: WidgetDrawContext },
@@ -68,10 +73,11 @@ export function MonthBody(
   const t = useAppText()
   const { locale } = context.format
   const lines: JSX.Element[] = []
-  if (!result.tooLarge && result.converted && result.spendingRateDate) {
+  const rateDate = printedRateDate(result)
+  if (rateDate !== null && rateDate !== context.sharedRateDate) {
     lines.push(
       <p class="text-sm text-muted" data-e2e="month-widget-rates">
-        {t.t(`MoneyWidgets.rates`, { date: rateDay(context, result.spendingRateDate) })}
+        {t.t(`MoneyWidgets.rates`, { date: rateDay(context, rateDate) })}
       </p>,
     )
   }
@@ -151,5 +157,6 @@ export const MONTH_WIDGET_VIEWS: Readonly<Record<string, WidgetView>> = {
         ? { status: "empty", emptyKey: `MoneyWidgets.monthEmpty` }
         : { status: "ready", content: <MonthBody result={result} context={context} /> }
     },
+    rateDate: (data) => printedRateDate(data as MonthWidgetResult),
   },
 }

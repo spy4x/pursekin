@@ -1492,6 +1492,7 @@ export default {
   "OverviewScreen.rangeTooLong": "Elige un rango de un año como máximo.",
   "OverviewScreen.asOf": "Actualizado a las {time}",
   "OverviewScreen.zoneNote": "hora de {city}",
+  "OverviewScreen.rates": "Otras divisas al tipo de cambio de cada día, el más reciente del {date}",
   "OverviewScreen.hide": "Ocultar widget",
   "OverviewView.opening": "Abriendo el resumen…",
   "OverviewView.saveFailed":
@@ -4108,6 +4109,7 @@ export default {
   "Transactions.allTags": "Todas las etiquetas",
   "Transactions.kind": "Tipo",
   "Transactions.anyKind": "Todos los tipos",
+  "Transactions.countedAs": "Contado como",
   "Transactions.expenses": "Gastos",
   "Transactions.income": "Ingresos",
   "Transactions.from": "Fecha desde",

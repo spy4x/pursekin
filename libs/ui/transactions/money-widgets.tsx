@@ -4,6 +4,7 @@ import { Link } from "@spy4x/preact-ui/link"
 import { WidgetStat } from "@spy4x/preact-ui/widget-card"
 import { formatMoneyParts } from "@spy4x/platform/universal/money"
 import type { Translator } from "@spy4x/platform/universal/i18n"
+import { CategoryKind } from "@domain/categories"
 import { type LedgerFigures, MONEY_WIDGET_IDS, type MoneyWidgetResult } from "@domain/transactions"
 import {
   previousPeriodName,
@@ -45,8 +46,15 @@ function sideOf(side: Side, ledger: LedgerFigures): SideFigures {
   return { amount: ledger.net, leftOut: ledger.leftOut, rateDate: ledger.rateDate }
 }
 
-/** The kind filter of the transactions list each card links to: `?kind=2` income, `1` expense. */
-const LINK_KIND: Record<Side, string | null> = { net: null, income: "2", spending: "1" }
+/**
+ * What the transactions list each card links to counts: entries in income categories (`?counts=2`)
+ * or in expense categories (`1`), as the ledger does, so a refund is listed with the spending.
+ */
+const LINK_COUNTS: Record<Side, CategoryKind | null> = {
+  net: null,
+  income: CategoryKind.INCOME,
+  spending: CategoryKind.EXPENSE,
+}
 
 /** The transactions list of household `groupId` (else the selected one) for `side` over the range. */
 export function moneyLinkHref(
@@ -56,8 +64,8 @@ export function moneyLinkHref(
 ): string {
   const query = new URLSearchParams()
   if (groupId) query.set(LINKED_GROUP_PARAM, groupId)
-  const kind = LINK_KIND[side]
-  if (kind) query.set(`kind`, kind)
+  const counts = LINK_COUNTS[side]
+  if (counts) query.set(`counts`, String(counts))
   query.set(`from`, range.from)
   query.set(`to`, range.to)
   return `${TRANSACTION_PATHS.list}?${query}`
@@ -77,7 +85,8 @@ export function moneyText(amount: number, currency: string, locale: string, sign
 /**
  * "You kept … of … (11%)." and its variants: the Net card's sentence, or `null` with none. A
  * currency left out of either side gets no sentence: "no income" or "100%" would be untrue, and the
- * card's left-out line already says what is missing.
+ * card's left-out line already says what is missing. Refunds larger than the spending get none
+ * either: more than all of the income cannot be kept.
  */
 export function netSentence(
   t: Translator<string>,
@@ -102,6 +111,7 @@ export function netSentence(
   if (net < 0) {
     return t.t(about ? `MoneyWidgets.netOverAbout` : `MoneyWidgets.netOver`, { over: money(-net) })
   }
+  if (spending < 0) return null
   // Rounded down, in integers: 99.9% is never "100%", and a sliver of a big income is "less than 1%".
   const percent = Number((BigInt(net) * 100n) / BigInt(income))
   if (percent < 1) {
@@ -157,6 +167,13 @@ function isAllLeftOut(side: Side, ledger: LedgerFigures, figures: SideFigures): 
   return side === "net" ? ledger.income === 0 && ledger.spending === 0 : figures.amount === 0
 }
 
+/** The newest rate date the card of `side` prints, or `null` when it prints none. */
+function printedRateDate(side: Side, ledger: LedgerFigures): string | null {
+  const figures = sideOf(side, ledger)
+  const noFigure = ledger.tooLarge || figures.amount === null || isAllLeftOut(side, ledger, figures)
+  return noFigure ? null : figures.rateDate
+}
+
 /** One money card's body: the sentence, the figure and its muted lines, then the link. */
 export function MoneyBody(
   { side, result, context }: {
@@ -176,8 +193,11 @@ export function MoneyBody(
   const shown = tooLarge || allLeftOut ? null : figures.amount
   const lines: JSX.Element[] = []
   if (shown !== null) {
-    const before = result.previous ? sideOf(side, result.previous).amount : null
-    if (before !== null && !result.previous?.tooLarge) {
+    const previous = result.previous ? sideOf(side, result.previous) : null
+    const before = previous?.amount ?? null
+    // A period with money left out on this side is not the whole period, so nothing compares to it.
+    const whole = figures.leftOut.length === 0 && previous?.leftOut.length === 0
+    if (whole && before !== null && !result.previous?.tooLarge) {
       const period = previousPeriodName(t, periods.days)
       lines.push(
         <span data-e2e="money-widget-change">
@@ -190,10 +210,11 @@ export function MoneyBody(
         </span>,
       )
     }
-    if (figures.rateDate !== null) {
+    const rateDate = printedRateDate(side, ledger)
+    if (rateDate !== null && rateDate !== context.sharedRateDate) {
       lines.push(
         <span data-e2e="money-widget-rates">
-          {t.t(`MoneyWidgets.rates`, { date: rateDay(context, figures.rateDate) })}
+          {t.t(`MoneyWidgets.rates`, { date: rateDay(context, rateDate) })}
         </span>,
       )
     }
@@ -246,7 +267,10 @@ export function MoneyBody(
 }
 
 /** A rate's calendar day as the overview writes days: with its year only when the range's differs. */
-export function rateDay({ format, days, periods }: WidgetDrawContext, iso: string): string {
+export function rateDay(
+  { format, days, periods }: Pick<WidgetDrawContext, "format" | "days" | "periods">,
+  iso: string,
+): string {
   const at = `${iso}T00:00:00Z`
   const utc = days ?? format.utc()
   return iso.slice(0, 4) === periods.current.to.slice(0, 4) ? utc.dayMonth(at) : utc.date(at)
@@ -260,6 +284,7 @@ function view(side: Side): WidgetView {
       status: "ready",
       content: <MoneyBody side={side} result={data as MoneyWidgetResult} context={context} />,
     }),
+    rateDate: (data) => printedRateDate(side, (data as MoneyWidgetResult).current),
   }
 }
 

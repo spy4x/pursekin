@@ -222,6 +222,39 @@ describe("the overview's budgets widget", () => {
     expect(none.line("rates")).toBe(null)
   })
 
+  it("does not say all on track above a parent's bar that is over its children's sum", () => {
+    // Food has no limit of its own, Groceries under it has $300.00, and $200.00 was spent on each.
+    const drawn = card(result([
+      limitRow(FOOD, 40000, 30000, { source: BudgetLimitSource.CHILDREN }),
+      limitRow(GROCERIES, 20000, 30000, { parentId: FOOD }),
+    ]))
+
+    expect(drawn.line("sentence")).toBe("1 of 2 budgets on track; Food is US$100.00 over.")
+  })
+
+  it("leaves its rate note to the range row only when both name the same date", () => {
+    const converted = { rateDate: "2026-11-28" }
+    const data = result([limitRow(FOOD, 58000, 50000, converted)], converted)
+    const { rateDate } = BUDGET_WIDGET_VIEWS[BUDGET_WIDGET_IDS.month]
+
+    expect(rateDate!(data)).toBe("2026-11-28")
+    expect(rateDate!(result([], converted))).toBe(null)
+    expect(rateDate!(result([limitRow(FOOD, 100, 500)]))).toBe(null)
+    expect(
+      rateDate!(result([], { ...converted, method: BudgetMethod.ENVELOPES })),
+    ).toBe(null)
+    expect(card(data, { ...CONTEXT, sharedRateDate: "2026-11-28" }).line("rates")).toBe(null)
+    expect(card(data, { ...CONTEXT, sharedRateDate: "2026-11-20" }).line("rates"))
+      .toContain("28 Nov")
+  })
+
+  it("draws a copy saved before months carried a rate date, with no rates line", () => {
+    const saved = result([limitRow(FOOD, 100, 500)])
+    delete (saved.budgets as Partial<BudgetMonth>).rateDate
+
+    expect(card(saved, { ...CONTEXT, sharedRateDate: null }).line("rates")).toBe(null)
+  })
+
   it("counts an envelope with less than nothing left as over, in the main currency", () => {
     const envelope = (available: number, assigned = 0) => ({
       assigned,

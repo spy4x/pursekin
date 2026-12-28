@@ -1270,6 +1270,7 @@ export default {
   "OverviewScreen.rangeTooLong": "1年以内の期間を選んでください。",
   "OverviewScreen.asOf": "{time}時点",
   "OverviewScreen.zoneNote": "{city}時間",
+  "OverviewScreen.rates": "他の通貨は各日の為替レートで換算（最新は{date}）",
   "OverviewScreen.hide": "ウィジェットを非表示",
   "OverviewView.opening": "概要を開いています…",
   "OverviewView.saveFailed":
@@ -3630,6 +3631,7 @@ export default {
   "Transactions.allTags": "すべてのタグ",
   "Transactions.kind": "種類",
   "Transactions.anyKind": "すべての種類",
+  "Transactions.countedAs": "集計区分",
   "Transactions.expenses": "支出",
   "Transactions.income": "収入",
   "Transactions.from": "開始日",

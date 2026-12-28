@@ -29,6 +29,8 @@ export interface WidgetDrawContext {
   groupId?: string
   /** Follows a widget's link without a page load; left out, a link is an ordinary one. */
   navigate?: Navigate
+  /** The rate date the range row names, so a widget whose date it is says no note of its own. */
+  sharedRateDate?: string | null
 }
 
 /** A widget drawn from its data: what its card shows when the data has arrived. */
@@ -52,6 +54,8 @@ export interface WidgetView {
   loadingKey: string
   errorKey: string
   draw(data: unknown, context: WidgetDrawContext): WidgetDrawing
+  /** The exchange-rate date the drawing of `data` names in a note, `null` when it names none. */
+  rateDate?(data: unknown): string | null
 }
 
 /**

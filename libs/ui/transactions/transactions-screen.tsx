@@ -19,6 +19,7 @@ import { relativeDayLabel } from "@spy4x/time/locale"
 import { formatMoney } from "@spy4x/platform/universal/money-core"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { PlanRefusal } from "@domain/billing"
+import { CategoryKind } from "@domain/categories"
 import { amountDecimals } from "@domain/money"
 import { TRANSACTION_RESTORE_DAYS, TransactionKind } from "@domain/transactions"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "../notes/notes-screen.tsx"
@@ -391,6 +392,20 @@ function TransactionsFilterBar(
     value: filters.kind === null ? null : String(filters.kind),
     onChange: (kind) => change({ kind: kind === null ? null : Number(kind) as ListKind }),
   })
+  // Only an overview card's link sets this, so it is offered only to be taken off again.
+  if (filters.counts !== null) {
+    menus.push({
+      id: "counts",
+      label: t.t(`Transactions.countedAs`),
+      options: [
+        { value: String(CategoryKind.EXPENSE), label: t.t(`MoneyWidgets.spendingTitle`) },
+        { value: String(CategoryKind.INCOME), label: t.t(`MoneyWidgets.incomeTitle`) },
+      ],
+      value: String(filters.counts),
+      onChange: (counts) =>
+        change({ counts: counts === null ? null : Number(counts) as CategoryKind }),
+    })
+  }
   return (
     <div class="flex flex-col gap-3" data-e2e="transactions-filter-bar">
       <FilterBar

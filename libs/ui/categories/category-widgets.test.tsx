@@ -124,6 +124,29 @@ describe(`the overview's "Where did the money go?" widget`, () => {
     )
   })
 
+  it("shows the days it counts as its caption", () => {
+    const drawing = CATEGORY_WIDGET_VIEWS[MONEY_WIDGET_IDS.categories].draw(result(), CONTEXT)
+    const root = document.createElement("div")
+    root.innerHTML = renderToString(
+      <I18nContext.Provider value={ENGLISH}>{drawing.caption}</I18nContext.Provider>,
+    )
+
+    expect(root.textContent).toBe("1 Nov – 30 Nov")
+  })
+
+  it("leaves its rate note to the range row only when both name the same date", () => {
+    const data = result({ converted: true, spendingRateDate: "2026-11-14" })
+    const { rateDate } = CATEGORY_WIDGET_VIEWS[MONEY_WIDGET_IDS.categories]
+
+    expect(rateDate!(data)).toBe("2026-11-14")
+    expect(rateDate!(result({ spendingRateDate: "2026-11-14" }))).toBe(null)
+    expect(rateDate!(result({ ...data, top: [] }))).toBe(null)
+    expect(rateDate!(result({ ...data, tooLarge: true }))).toBe(null)
+    expect(card(data, { ...CONTEXT, sharedRateDate: "2026-11-14" }).line("rates")).toBeNull()
+    expect(card(data, { ...CONTEXT, sharedRateDate: "2026-11-20" }).line("rates"))
+      .toContain("14 Nov")
+  })
+
   it("writes a sliver of spending as less than 1%, rounded down, never as 0%", () => {
     const c = card(result({
       total: 1_000_000,
@@ -142,7 +165,7 @@ describe(`the overview's "Where did the money go?" widget`, () => {
     expect(c.rows).toHaveLength(5)
     expect(c.more?.textContent).toBe("And 3 more categories")
     expect(c.more?.getAttribute("href")).toBe(
-      "/transactions?group=g-a&kind=1&from=2026-11-01&to=2026-11-30",
+      "/transactions?group=g-a&counts=1&from=2026-11-01&to=2026-11-30",
     )
     expect(card(result({ more: 1 })).more?.textContent).toBe("And 1 more category")
   })
