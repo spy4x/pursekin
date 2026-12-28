@@ -130,7 +130,7 @@ export function tiers({ t, language }: Site, billing = true): readonly Tier[] {
           facts: [
             t.t(`FeatureGoals.fact1`),
             t.t(`FeatureGoals.fact2`),
-            t.t(`FeatureGoals.fact3`),
+            t.t(billing ? `FeatureGoals.fact3` : `FeatureGoals.fact3SelfHosted`),
           ],
           notYet: [{ label: t.t(`FeatureGoals.notYetBalance`) }],
           code: { label: t.t(`FeatureGoals.code`), href: source(`libs/domain/goals/`) },
@@ -158,7 +158,7 @@ export function tiers({ t, language }: Site, billing = true): readonly Tier[] {
             t.t(`FeatureAiReview.fact3`),
             t.t(`FeatureAiReview.fact4`),
           ],
-          notYet: [{ label: t.t(`FeatureAiReview.notYetCloud`) }],
+          notYet: billing ? [{ label: t.t(`FeatureAiReview.notYetCloud`) }] : [],
           code: { label: t.t(`FeatureAiReview.code`), href: source(`libs/domain/insights/`) },
         },
         {

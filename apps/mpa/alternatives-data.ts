@@ -359,6 +359,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeMonarch.rowEurope`,
         values: [`yes`, `no`],
         note: `AlternativeMonarch.rowEuropeNote`,
+        selfHostedNote: `AlternativeMonarch.rowEuropeNoteSelfHosted`,
         source: { label: `AlternativeMonarch.sourceFaq`, href: MONARCH.faq },
       },
       {
@@ -407,6 +408,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-europe`,
         question: `AlternativeMonarch.europeQuestion`,
         answer: `AlternativeMonarch.europeAnswer`,
+        selfHostedAnswer: `AlternativeMonarch.europeAnswerSelfHosted`,
       },
       {
         id: `faq-bring-data`,
@@ -442,6 +444,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeCopilot.rowEurope`,
         values: [`yes`, `no`],
         note: `AlternativeCopilot.rowEuropeNote`,
+        selfHostedNote: `AlternativeCopilot.rowEuropeNoteSelfHosted`,
         source: { label: `AlternativeCopilot.sourceCurrencies`, href: COPILOT.currencies },
       },
       {
@@ -503,6 +506,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-europe`,
         question: `AlternativeCopilot.europeQuestion`,
         answer: `AlternativeCopilot.europeAnswer`,
+        selfHostedAnswer: `AlternativeCopilot.europeAnswerSelfHosted`,
       },
       {
         id: `faq-multiple-currencies`,

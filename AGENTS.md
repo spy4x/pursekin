@@ -91,6 +91,12 @@ file by file ([docs/aggregates.md](docs/aggregates.md)). Seed's example content 
 aggregate, the live demo, Seed's own marketing pages, posts and pictures) is replaced by
 Pursekin's as Pursekin's own lands; [docs/start-a-product.md](docs/start-a-product.md) lists it.
 
+## Publishing articles
+
+Write each Pursekin article in all nine site languages. Publish each version as soon as it passes
+review, even if other translations are still in progress. Set `publishAt` to the time the version
+is ready so the next deploy publishes it immediately. Never stagger finished articles.
+
 ## Taking Seed's changes
 
 Pursekin takes Seed's later changes with the sync in Seed's
