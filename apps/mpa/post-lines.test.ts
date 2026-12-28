@@ -74,7 +74,7 @@ async function siteWith(slugs: string[], language = `en`) {
 
 type EnglishPath = Exclude<
   keyof typeof POST_LINES,
-  `/${`de` | `ru` | `es` | `fr` | `pt-BR` | `ja`}/${string}`
+  `/${`de` | `ru` | `es` | `fr` | `pt-BR` | `ja` | `ar` | `zh-CN`}/${string}`
 >
 
 describe(`the lines that send a reader to a blog post`, () => {
@@ -138,10 +138,6 @@ describe(`the lines that send a reader to a blog post`, () => {
         `Lies den Vergleich: Finanzguru-Alternativen mit Open Source.`,
       href,
     }])
-    expect(await lines(`/de/for/couples`)).toEqual([{
-      text: `Ihr nutzt heute Finanzguru? Hier stehen die Finanzguru-Alternativen im Vergleich.`,
-      href,
-    }])
     const hosting = `/de/blog/${HAUSHALTSBUCH}`
     expect(await lines(`/de/alternatives/firefly-iii-vs-actual-budget-vs-sure`)).toEqual([{
       text: `Was Strom und Server im Monat kosten, steht hier: Haushaltsbuch selbst hosten.`,
@@ -163,10 +159,6 @@ describe(`the lines that send a reader to a blog post`, () => {
     expect(await lines(`/ru/features/budgets`)).toEqual([{
       text: `Не знаете, какие лимиты поставить? ` +
         `Прочитайте, как вести семейный бюджет, с таблицей и примером на месяц.`,
-      href,
-    }])
-    expect(await lines(`/ru/for/couples`)).toEqual([{
-      text: `Доходы разные? Вот три способа складываться на общие расходы, с расчётом.`,
       href,
     }])
     expect(await lines(`/ru/for/families`)).toEqual([{
@@ -198,6 +190,23 @@ describe(`the lines that send a reader to a blog post`, () => {
         text: `手取りに差がある二人には、共働きの生活費を収入の割合で分担する計算方法をどうぞ。`,
         slug: `tomobataraki-seikatsuhi-buntan`,
       },
+      de: {
+        text:
+          `Ihr verdient unterschiedlich viel? So könnt ihr die Kosten als Paar nach Gehalt aufteilen.`,
+        slug: `kosten-aufteilen-paar-nach-gehalt`,
+      },
+      ru: {
+        text: `Доходы разные? Посчитайте, как делить расходы в паре по доходу.`,
+        slug: `kak-delit-rashody-po-dohodu`,
+      },
+      ar: {
+        text: `هل يختلف راتباكما؟ إليكما طريقة تقسيم المصاريف بين الزوجين حسب الدخل.`,
+        slug: `taqsim-almasarif-bayn-alzawjayn`,
+      },
+      "zh-CN": {
+        text: `两个人收入不一样？看看同居费用怎么按收入比例分摊。`,
+        slug: `qinglv-tongju-feiyong-anshouru-fentan`,
+      },
     }
     for (const [language, { text, slug }] of Object.entries(expected)) {
       const lines = await siteWith([slug], language)
@@ -214,7 +223,7 @@ describe(`the lines that send a reader to a blog post`, () => {
     const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS])
 
     for (const path of Object.keys(POST_LINES)) {
-      const german = `/de${path.replace(/^\/(de|ru|es|fr|pt-BR|ja)\//, `/`)}`
+      const german = `/de${path.replace(/^\/(de|ru|es|fr|pt-BR|ja|ar|zh-CN)\//, `/`)}`
       expect({ german, lines: await lines(german) }).toEqual({ german, lines: [] })
     }
   })

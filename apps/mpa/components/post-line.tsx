@@ -69,9 +69,9 @@ export const POST_LINES = {
     link: `Finanzguru-Alternativen mit Open Source`,
   },
   "/de/for/couples": {
-    slug: `finanzguru-alternative-open-source`,
-    before: `Ihr nutzt heute Finanzguru? Hier stehen die`,
-    link: `Finanzguru-Alternativen im Vergleich`,
+    slug: `kosten-aufteilen-paar-nach-gehalt`,
+    before: `Ihr verdient unterschiedlich viel? So könnt ihr`,
+    link: `die Kosten als Paar nach Gehalt aufteilen`,
   },
   "/es/for/couples": {
     slug: `como-dividir-los-gastos-en-pareja-segun-ingresos`,
@@ -94,15 +94,26 @@ export const POST_LINES = {
     link: `共働きの生活費を収入の割合で分担する計算方法`,
     after: `をどうぞ。`,
   },
+  "/ar/for/couples": {
+    slug: `taqsim-almasarif-bayn-alzawjayn`,
+    before: `هل يختلف راتباكما؟ إليكما`,
+    link: `طريقة تقسيم المصاريف بين الزوجين حسب الدخل`,
+  },
+  "/zh-CN/for/couples": {
+    slug: `qinglv-tongju-feiyong-anshouru-fentan`,
+    before: `两个人收入不一样？看看`,
+    link: `同居费用怎么按收入比例分摊`,
+    after: `。`,
+  },
   "/ru/features/budgets": {
     slug: `kak-vesti-semeynyy-byudzhet`,
     before: `Не знаете, какие лимиты поставить? Прочитайте,`,
     link: `как вести семейный бюджет, с таблицей и примером на месяц`,
   },
   "/ru/for/couples": {
-    slug: `kak-vesti-semeynyy-byudzhet`,
-    before: `Доходы разные? Вот`,
-    link: `три способа складываться на общие расходы, с расчётом`,
+    slug: `kak-delit-rashody-po-dohodu`,
+    before: `Доходы разные? Посчитайте,`,
+    link: `как делить расходы в паре по доходу`,
   },
   "/ru/for/families": {
     slug: `kak-vesti-semeynyy-byudzhet`,
