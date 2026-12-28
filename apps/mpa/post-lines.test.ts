@@ -31,6 +31,7 @@ const FINANZGURU = `finanzguru-alternative-open-source`
 const FAMILY_BUDGET = `kak-vesti-semeynyy-byudzhet`
 const HAUSHALTSBUCH = `haushaltsbuch-selbst-hosten`
 const SPLIT_BILLS = `how-to-split-bills-as-a-couple-based-on-income`
+const SPREADSHEET = `multi-currency-budget-spreadsheet`
 
 /** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
 async function siteWith(slugs: string[], language = `en`) {
@@ -79,7 +80,7 @@ type EnglishPath = Exclude<
 
 describe(`the lines that send a reader to a blog post`, () => {
   it(`link the post from each page where a reader would want it`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS])
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS, SPREADSHEET])
 
     const expected: Record<EnglishPath, { text: string; slug: string }> = {
       "/alternatives": {
@@ -117,8 +118,8 @@ describe(`the lines that send a reader to a blog post`, () => {
         slug: SPLIT_BILLS,
       },
       "/for/expats": {
-        text: `From the blog: budgeting in two currencies with YNAB.`,
-        slug: YNAB,
+        text: `Prefer a spreadsheet? Take our free budget template for several currencies.`,
+        slug: SPREADSHEET,
       },
     }
     for (const [path, { text, slug }] of Object.entries(expected)) {
@@ -219,8 +220,56 @@ describe(`the lines that send a reader to a blog post`, () => {
     }
   })
 
+  it(`link the budget spreadsheet from the expats page of each language that has it`, async () => {
+    const expected = {
+      de: {
+        text:
+          `Lieber eine Tabelle? Hier ist eine kostenlose Haushaltsbuch-Vorlage für mehrere Währungen.`,
+        slug: `haushaltsbuch-excel-vorlage-mehrere-waehrungen`,
+      },
+      es: {
+        text:
+          `¿Prefieres una hoja de cálculo? Descarga la plantilla gratis de presupuesto familiar en varias monedas.`,
+        slug: `plantilla-presupuesto-familiar-varias-monedas`,
+      },
+      fr: {
+        text:
+          `Vous préférez un tableur ? Voici un tableau de budget Excel gratuit pour plusieurs devises.`,
+        slug: `tableau-budget-excel-plusieurs-devises`,
+      },
+      "pt-BR": {
+        text: `Prefere uma planilha? Baixe a planilha grátis de gastos mensais em várias moedas.`,
+        slug: `planilha-de-gastos-em-varias-moedas`,
+      },
+      ja: {
+        text: `表計算で管理したい方には、外貨対応の無料の家計簿テンプレートをどうぞ。`,
+        slug: `gaika-taio-kakeibo-template`,
+      },
+      ar: {
+        text: `هل تفضّل جدول Excel؟ إليك قالبًا مجانيًا للمصاريف الشهرية بعدة عملات.`,
+        slug: `jadwal-almasarif-alshahriya-excel`,
+      },
+      "zh-CN": {
+        text: `更习惯用表格？试试免费的多币种家庭收支表。`,
+        slug: `duobizhong-jiating-shouzhibiao`,
+      },
+      ru: {
+        text: `Привыкли к таблице? Возьмите бесплатный шаблон учёта расходов в разных валютах.`,
+        slug: `tablica-ucheta-rashodov-v-raznyh-valyutah`,
+      },
+    }
+    for (const [language, { text, slug }] of Object.entries(expected)) {
+      const lines = await siteWith([slug], language)
+      const path = `/${language}/for/expats`
+      expect({ path, lines: await lines(path) }).toEqual({
+        path,
+        lines: [{ text, href: `/${language}/blog/${slug}` }],
+      })
+    }
+  })
+
   it(`are absent on a German page while only the English posts are live`, async () => {
-    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS])
+    const lines = await siteWith([YNAB, SELF_HOSTED, ENVELOPES, SPLIT_BILLS, SPREADSHEET])
 
     for (const path of Object.keys(POST_LINES)) {
       const german = `/de${path.replace(/^\/(de|ru|es|fr|pt-BR|ja|ar|zh-CN)\//, `/`)}`
@@ -231,7 +280,8 @@ describe(`the lines that send a reader to a blog post`, () => {
   it(`are absent while the post they name is not live, whatever else the blog has`, async () => {
     const lines = await siteWith([YNAB])
 
-    expect(await lines(`/for/expats`)).toHaveLength(1)
+    expect(await lines(`/features/multi-currency`)).toHaveLength(1)
+    expect(await lines(`/for/expats`)).toEqual([])
     expect(await lines(`/features/self-hosting`)).toEqual([])
     expect(await lines(`/alternatives`)).toEqual([])
   })
