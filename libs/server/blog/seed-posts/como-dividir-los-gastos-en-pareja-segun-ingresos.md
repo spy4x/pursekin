@@ -7,7 +7,7 @@ seoTitle: "Cómo dividir gastos en pareja: calculadora por ingresos"
 description: "Sumad los dos sueldos netos: quien trae el 60 % paga el 60 % de los gastos. Con calculadora, un mes completo, las pagas extra y sueldos en dos monedas."
 tldr:
   - "Tu parte de los gastos es tu parte de los ingresos: quien trae el 60 % del dinero paga el 60 %."
-  - "Con 2.100 € y 1.400 € de sueldo y 1.500 € de gastos comunes, salen 900 € y 600 €. A medias serían 750 €, y a una de las dos personas le quedarían 650 € para todo el mes."
+  - "Con 2100 € y 1400 € de sueldo y 1500 € de gastos comunes, salen 900 € y 600 €. A medias serían 750 €, y a una de las dos personas le quedarían 650 € para todo el mes."
   - "Primero acordad qué es un gasto común. El porcentaje es la parte fácil."
   - "Rehaced la cuenta cuando cambie un sueldo. Si cobráis en dos monedas, fijad un día al mes para el tipo de cambio."
 topic: Preguntas
@@ -31,7 +31,7 @@ La cuenta se hace en un minuto. Probad con vuestros números y comparad con ir a
 
 ## ¿Cómo queda un mes completo?
 
-Álex cobra 2.100 € netos al mes y Noa, 1.400 €. Entre los dos suman 3.500 €: el 60 % es de Álex y el
+Álex cobra 2100 € netos al mes y Noa, 1400 €. Entre los dos suman 3500 €: el 60 % es de Álex y el
 40 %, de Noa. En la calculadora, «Tú» es Álex.
 
 | Gasto común              |         Mes | Álex, 60 % | Noa, 40 % |
@@ -41,7 +41,7 @@ La cuenta se hace en un minuto. Probad con vuestros números y comparad con ir a
 | Luz, agua, gas, internet |       150 € |       90 € |      60 € |
 | Transporte               |        80 € |       48 € |      32 € |
 | Limpieza y streaming     |        40 € |       24 € |      16 € |
-| **Total**                | **1.500 €** |  **900 €** | **600 €** |
+| **Total**                | **1500 €** |  **900 €** | **600 €** |
 
 Copiad la tabla en una hoja de cálculo y cambiad la primera columna de números. Tampoco hace falta
 multiplicar línea por línea: si repartís solo el total, sale lo mismo y os da tiempo a cenar.
@@ -55,9 +55,9 @@ Son las tres formas clásicas, y cada una es justa a su manera. Este es el mismo
 
 | Forma         | Paga Álex | Paga Noa | Le queda a Álex | Le queda a Noa |
 | ------------- | --------: | -------: | --------------: | -------------: |
-| A medias      |     750 € |    750 € |         1.350 € |          650 € |
-| En proporción |     900 € |    600 € |         1.200 € |          800 € |
-| Un solo bote  |   1.100 € |    400 € |         1.000 € |        1.000 € |
+| A medias      |     750 € |    750 € |         1350 € |          650 € |
+| En proporción |     900 € |    600 € |         1200 € |          800 € |
+| Un solo bote  |   1100 € |    400 € |         1000 € |        1000 € |
 
 **A medias** es la forma de los pisos compartidos. Es rápida, no obliga a hablar de sueldos y, si cobráis
 parecido, cuesta mejorarla. Con sueldos muy distintos, los mismos 750 € son el 36 % de un sueldo y el 54 %
@@ -66,7 +66,7 @@ del otro.
 ![Un oso y un erizo cargan dos mochilas azules enormes e idénticas, con una barra de pan asomando. El oso mira preocupado y el erizo está aplastado contra el suelo.](/shots/blog-split-same-rucksack.svg)
 
 **En proporción**, los gastos pesan igual: 43 céntimos de cada euro para los dos. Lo que queda sigue
-siendo distinto, 1.200 € y 800 €. A muchas parejas les parece bien, porque un sueldo más alto a menudo
+siendo distinto, 1200 € y 800 €. A muchas parejas les parece bien, porque un sueldo más alto a menudo
 trae también más horas. Otras miran las dos últimas columnas y notan una corriente de aire.
 
 **Un solo bote** significa que entran los dos sueldos, salen los gastos y lo que queda es de los dos. En la
@@ -103,15 +103,15 @@ tarde libre.
 ## ¿Y si cobráis en dos monedas?
 
 Pasad los dos sueldos a la moneda de los gastos y repartid como siempre. Pongamos que Noa trabaja para
-una empresa británica y cobra 1.250 £, con la libra a 1,12 € (un número redondo que me he inventado para
-el ejemplo). Son 1.400 €, el mismo mes de antes, y sus 600 € equivalen a 535,71 £. En la calculadora, elegid
+una empresa británica y cobra 1250 £, con la libra a 1,12 € (un número redondo que me he inventado para
+el ejemplo). Son 1400 €, el mismo mes de antes, y sus 600 € equivalen a 535,71 £. En la calculadora, elegid
 GBP como moneda de tu pareja y escribid el tipo de cambio.
 
 El cambio se mueve cada día, así que hay que decidir cuál vale. **Elegid un día al mes, por ejemplo cuando
 llega el segundo sueldo, y usad ese tipo de cambio hasta el mes siguiente**, tanto para el sueldo como para
 los gastos.
 
-¿Importa mucho el día? Si la libra pasara de 1,12 € a 1,16 €, el sueldo de Noa contaría como 1.450 € y su
+¿Importa mucho el día? Si la libra pasara de 1,12 € a 1,16 €, el sueldo de Noa contaría como 1450 € y su
 parte sería de 612,68 €. Son 12,68 € más. Da para una regla, no para una noche de discusión.
 
 ![Varios dardos clavados en la pared, en una lámpara y en un cactus, alrededor de un calendario en blanco. Uno ha acertado en el calendario.](/shots/blog-split-calendar-darts.svg)
@@ -123,12 +123,12 @@ las noticias es muy bonito, pero nadie os lo ha ofrecido.
 
 El porcentaje es la foto de un mes. Haced otra cuando cambie el paisaje:
 
-- **Un permiso o una reducción de jornada.** Si a Noa le entran 700 €, trae el 25 % de los 2.800 € y
-  paga 375 €. Álex paga 1.125 €. A medias le tocarían 750 €, 50 € más de lo que cobra.
+- **Un permiso o una reducción de jornada.** Si a Noa le entran 700 €, trae el 25 % de los 2800 € y
+  paga 375 €. Álex paga 1125 €. A medias le tocarían 750 €, 50 € más de lo que cobra.
 - **Quedarse sin trabajo.** Sin ingresos, la parte de Noa es cero, y lo que le queda para sus cosas, también.
   La fórmula ahí se calla, así que os toca hablar a vosotros. Pedir permiso para un café durante semanas no
   le sienta bien a nadie. Pasad una temporada al bote único o acordad una cantidad fija para cada uno.
-- **Un aumento.** Álex pasa de 2.100 € a 2.400 €. Su parte sube 47,37 € y los otros 252,63 € se los queda. Noa
+- **Un aumento.** Álex pasa de 2100 € a 2400 €. Su parte sube 47,37 € y los otros 252,63 € se los queda. Noa
   paga 47,37 € menos sin haber hecho nada y puede invitar al postre.
 
 ![Un tándem azul con un sillín muy alto y otro bajo. Entre los dos hay una sillita infantil con un oso de peluche atado, y debajo, una caja de herramientas abierta.](/shots/blog-split-tandem.svg)

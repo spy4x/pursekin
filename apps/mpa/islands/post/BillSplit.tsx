@@ -188,13 +188,14 @@ export function readAmount(
 
 /**
  * A typed rate as a plain decimal, or `null` unless it is above 0. Either mark is the decimal one,
- * except a comma before exactly three digits: "25,400" is grouped where the language groups so.
+ * except before exactly three digits: "25,400" and "25.400" are grouped where the language groups
+ * so. One digit and a point, as in "1.163", is a decimal in every language.
  */
 export function readRate(text: string, language: string): string | null {
   const bare = plainText(text)
   const typed = /^(\d+)([.,])(\d+)$/.exec(bare)
   const isDecimal = typed &&
-    (typed[2] === `.` || typed[3].length !== 3 || Number(typed[1]) === 0)
+    (typed[3].length !== 3 || Number(typed[1]) === 0 || typed[2] === `.` && typed[1].length === 1)
   const [number, locale] = isDecimal ? [`${typed[1]}.${typed[3]}`, `en`] : [bare, language]
   const parsed = parseMoney(number, `USD`, locale, { decimals: RATE_DECIMALS })
   return parsed.ok && parsed.value > 0 ? moneyDecimalString(parsed.value, RATE_DECIMALS) : null

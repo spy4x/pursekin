@@ -189,6 +189,9 @@ describe(`readRate`, () => {
     for (const language of SITE_LANGUAGES) {
       expect(`${language} ${readRate(`1.163`, language)}`).toBe(`${language} 1.16300000`)
     }
+    for (const language of [`es`, `de`, `pt-BR`]) {
+      expect(`${language} ${readRate(`25.400`, language)}`).toBe(`${language} 25400.00000000`)
+    }
     expect(readAmount(`1.163`, `EUR`, `es`)).toBe(116300)
     expect(readAmount(`1.163`, `EUR`, `de`)).toBe(116300)
   })
