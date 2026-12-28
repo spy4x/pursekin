@@ -59,9 +59,51 @@ export const POST_LINES = {
     link: `how to split bills as a couple based on income`,
   },
   "/for/expats": {
-    slug: `does-ynab-support-multiple-currencies`,
-    before: `From the blog:`,
-    link: `budgeting in two currencies with YNAB`,
+    slug: `multi-currency-budget-spreadsheet`,
+    before: `Prefer a spreadsheet? Take`,
+    link: `our free budget template for several currencies`,
+  },
+  "/de/for/expats": {
+    slug: `haushaltsbuch-excel-vorlage-mehrere-waehrungen`,
+    before: `Lieber eine Tabelle? Hier ist`,
+    link: `eine kostenlose Haushaltsbuch-Vorlage für mehrere Währungen`,
+  },
+  "/es/for/expats": {
+    slug: `plantilla-presupuesto-familiar-varias-monedas`,
+    before: `¿Prefieres una hoja de cálculo? Descarga`,
+    link: `la plantilla gratis de presupuesto familiar en varias monedas`,
+  },
+  "/fr/for/expats": {
+    slug: `tableau-budget-excel-plusieurs-devises`,
+    before: `Vous préférez un tableur ? Voici`,
+    link: `un tableau de budget Excel gratuit pour plusieurs devises`,
+  },
+  "/pt-BR/for/expats": {
+    slug: `planilha-de-gastos-em-varias-moedas`,
+    before: `Prefere uma planilha? Baixe`,
+    link: `o modelo grátis de gastos mensais em várias moedas`,
+  },
+  "/ja/for/expats": {
+    slug: `gaika-taio-kakeibo-template`,
+    before: `表計算で管理したい方には、`,
+    link: `外貨対応の無料の家計簿テンプレート`,
+    after: `をどうぞ。`,
+  },
+  "/ar/for/expats": {
+    slug: `jadwal-almasarif-alshahriya-excel`,
+    before: `هل تفضّل جدول Excel؟ إليك`,
+    link: `قالبًا مجانيًا للمصاريف الشهرية بعدة عملات`,
+  },
+  "/zh-CN/for/expats": {
+    slug: `duobizhong-jiating-shouzhibiao`,
+    before: `更习惯用表格？试试`,
+    link: `免费的多币种家庭收支表`,
+    after: `。`,
+  },
+  "/ru/for/expats": {
+    slug: `tablica-ucheta-rashodov-v-raznyh-valyutah`,
+    before: `Привыкли к таблицам? Возьмите`,
+    link: `бесплатный шаблон учёта расходов в разных валютах`,
   },
   "/de/alternatives": {
     slug: `finanzguru-alternative-open-source`,
