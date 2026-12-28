@@ -4,6 +4,7 @@ import { Button } from "@spy4x/preact-ui/button"
 import { Dropdown, DropdownItem } from "@spy4x/preact-ui/dropdown"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { useFormat } from "@spy4x/preact-ui/format"
+import { HoverCard } from "@spy4x/preact-ui/hover-card"
 import { Link } from "@spy4x/preact-ui/link"
 import { Stack } from "@spy4x/preact-ui/layout"
 import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
@@ -35,7 +36,12 @@ import {
 } from "./account-parts.tsx"
 import { AccountsTotal } from "./accounts-total.tsx"
 import { APP_HISTORY_IMPORT_KIND } from "@domain/transactions"
-import { ACCOUNT_PATHS, IMPORT_PATHS, type Navigate } from "../shell/progressive.tsx"
+import {
+  ACCOUNT_PATHS,
+  IMPORT_PATHS,
+  type Navigate,
+  TRANSACTION_PATHS,
+} from "../shell/progressive.tsx"
 import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 import { PlanRefusalNotice } from "../billing/plan-refusal.tsx"
@@ -239,19 +245,7 @@ function Live(props: Listed): JSX.Element {
               {rows.map((account) => (
                 <Row key={account.id} account={account} {...props} canWrite={canWrite}>
                   {canWrite && props.actions && (
-                    <Dropdown
-                      trigger={<IconEllipsisVertical class="size-5" />}
-                      triggerLabel={t.t(`Accounts.actions`, { name: account.name })}
-                      triggerClasses={MENU_TRIGGER_CLASSES}
-                      triggerDataE2E="account-menu"
-                    >
-                      <DropdownItem
-                        href={ACCOUNT_PATHS.account(account.id)}
-                        navigate={navigate}
-                        dataE2E="account-menu-edit"
-                      >
-                        {t.t(`Accounts.edit`)}
-                      </DropdownItem>
+                    <>
                       {!account.archived && isValuedKind(account.kind) &&
                         props.actions!.onUpdateValue && (
                         <DropdownItem
@@ -293,7 +287,7 @@ function Live(props: Listed): JSX.Element {
                       >
                         {t.t(`Accounts.delete`)}
                       </DropdownItem>
-                    </Dropdown>
+                    </>
                   )}
                 </Row>
               ))}
@@ -354,7 +348,7 @@ function balanceShowsCode(account: AccountRow, locale: string): boolean {
  * the name, which wraps to two lines, so neither the name nor the balance is cut to one word.
  */
 function Row(
-  { account, canWrite, navigate, children }: Listed & {
+  { account, canWrite, navigate, children, deleted, pendingId }: Listed & {
     account: AccountRow
     children?: ComponentChildren
   },
@@ -365,6 +359,40 @@ function Row(
   const muted = account.archived ? "text-muted" : ""
   const format = useFormat()
   const valueDate = valueDateLine(t, format, account)
+  const live = deleted === null
+  const writable = canWrite && pendingId !== account.id
+  const query = `?account=${account.id}`
+  const links = [
+    ...(writable && !account.archived
+      ? [{ key: "add", href: TRANSACTION_PATHS.new + query, label: t.t(`Transactions.add`) }]
+      : []),
+    { key: "entries", href: TRANSACTION_PATHS.list + query, label: t.t(`Transactions.title`) },
+    ...(writable
+      ? [{ key: "edit", href: ACCOUNT_PATHS.account(account.id), label: t.t(`Accounts.edit`) }]
+      : []),
+  ]
+  const nameClass =
+    `min-w-0 min-h-11 sm:min-h-9 line-clamp-2 break-words rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus ${muted}`
+  const name = canWrite
+    ? (
+      <Link
+        href={ACCOUNT_PATHS.account(account.id)}
+        navigate={navigate}
+        class={nameClass}
+        data-e2e="account-name"
+      >
+        <bdi>{account.name}</bdi>
+      </Link>
+    )
+    : (
+      <span
+        tabIndex={live ? 0 : undefined}
+        class={live ? nameClass : `min-w-0 line-clamp-2 break-words font-medium ${muted}`}
+        data-e2e="account-name"
+      >
+        <bdi>{account.name}</bdi>
+      </span>
+    )
   return (
     <li
       class="flex min-h-14 items-center gap-3 px-4 py-3 sm:px-6"
@@ -381,25 +409,35 @@ function Row(
             it says how old the balance on the right is. */
         }
         <div class="flex min-w-0 flex-col gap-1">
-          {canWrite
+          {live
             ? (
-              <Link
-                href={ACCOUNT_PATHS.account(account.id)}
-                navigate={navigate}
-                class={`min-w-0 line-clamp-2 break-words rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus ${muted}`}
-                data-e2e="account-name"
+              <HoverCard
+                key={String(canWrite)}
+                trigger={name}
+                label={account.name}
+                class="wrap-anywhere"
               >
-                <bdi>{account.name}</bdi>
-              </Link>
+                <p class="font-semibold">
+                  <bdi>{account.name}</bdi>
+                </p>
+                <p>{kindName(t, account.kind)}</p>
+                {valueDate !== null && <p class="text-muted">{valueDate}</p>}
+                <div class="mt-2 flex flex-wrap gap-1">
+                  {links.map(({ key, href, label }) => (
+                    <Button
+                      key={key}
+                      variant="ghost"
+                      class="min-h-11 max-w-full whitespace-normal sm:min-h-9"
+                      href={href}
+                      navigate={navigate}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </HoverCard>
             )
-            : (
-              <span
-                class={`min-w-0 line-clamp-2 break-words font-medium ${muted}`}
-                data-e2e="account-name"
-              >
-                <bdi>{account.name}</bdi>
-              </span>
-            )}
+            : name}
           {valueDate !== null && (
             <span class="text-sm text-muted" data-e2e="account-value-date">{valueDate}</span>
           )}
@@ -438,7 +476,32 @@ function Row(
           />
         )}
       </span>
-      {children && <div class="relative -my-2 -me-2 shrink-0">{children}</div>}
+      {(live || children) && (
+        <div class="relative -my-2 -me-2 shrink-0">
+          {live
+            ? (
+              <Dropdown
+                trigger={<IconEllipsisVertical class="size-5" />}
+                triggerLabel={t.t(`Accounts.actions`, { name: account.name })}
+                triggerClasses={MENU_TRIGGER_CLASSES}
+                triggerDataE2E="account-menu"
+              >
+                {links.map(({ key, href, label }) => (
+                  <DropdownItem
+                    key={key}
+                    href={href}
+                    navigate={navigate}
+                    dataE2E={`account-menu-${key}`}
+                  >
+                    {label}
+                  </DropdownItem>
+                ))}
+                {children}
+              </Dropdown>
+            )
+            : children}
+        </div>
+      )}
     </li>
   )
 }
