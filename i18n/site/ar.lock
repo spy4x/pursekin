@@ -119,6 +119,7 @@ AlternativeCopilot.dataAnswer	6408feb1ac644d04
 AlternativeCopilot.dataQuestion	1fa1c805dd0ff485
 AlternativeCopilot.description	7bc84952d7bdbad6
 AlternativeCopilot.europeAnswer	ef102b7988f0ff93
+AlternativeCopilot.europeAnswerSelfHosted	0589bfd4481f8064
 AlternativeCopilot.europeQuestion	e30682bb1aa9e611
 AlternativeCopilot.fit	e1140b0c88929e09
 AlternativeCopilot.h1	d5fb7d033ec1a2e2
@@ -132,6 +133,7 @@ AlternativeCopilot.rowCurrencies	34df2b486808a4c8
 AlternativeCopilot.rowCurrenciesNote	e2b6ff16e7259dc9
 AlternativeCopilot.rowEurope	c65d81f7c5b5a8f2
 AlternativeCopilot.rowEuropeNote	614d54dd6f602d79
+AlternativeCopilot.rowEuropeNoteSelfHosted	9ad7d0360831e5b0
 AlternativeCopilot.rowInvestments	831c355098a00fa7
 AlternativeCopilot.rowInvestmentsNote	c881d6ed37475c26
 AlternativeCopilot.rowLogins	cd878684c3e47d24
@@ -266,6 +268,7 @@ AlternativeMonarch.dataAnswer	ed350bfdf132c8a1
 AlternativeMonarch.dataQuestion	4d571f126124e8a0
 AlternativeMonarch.description	cd8f9d8ce876056e
 AlternativeMonarch.europeAnswer	b33d21143e5d7efa
+AlternativeMonarch.europeAnswerSelfHosted	ecfbf0af6702c6ad
 AlternativeMonarch.europeQuestion	d8cf8656dc782656
 AlternativeMonarch.fit	e1140b0c88929e09
 AlternativeMonarch.h1	072b2bca84ab1d89
@@ -277,6 +280,7 @@ AlternativeMonarch.rowCurrencies	34df2b486808a4c8
 AlternativeMonarch.rowCurrenciesNote	694cf76970cc1778
 AlternativeMonarch.rowEurope	c65d81f7c5b5a8f2
 AlternativeMonarch.rowEuropeNote	5d00f74a87471b8d
+AlternativeMonarch.rowEuropeNoteSelfHosted	acafe530330c7472
 AlternativeMonarch.rowInvestments	831c355098a00fa7
 AlternativeMonarch.rowInvestmentsNote	c881d6ed37475c26
 AlternativeMonarch.rowLogins	cd878684c3e47d24
@@ -415,6 +419,7 @@ AudienceExpats.title	bf5f9103d12c5a45
 AudienceFamilies.a1	993619b3ea2c1021
 AudienceFamilies.a2	f1bb2e1275c33da5
 AudienceFamilies.a3	0cff9bca256927a9
+AudienceFamilies.a3SelfHosted	258af96b86d88924
 AudienceFamilies.a4	2f0ae17b2ed515a8
 AudienceFamilies.adminDetail	d36b1924e1fa8c57
 AudienceFamilies.adminTerm	c1c224b03cd9bc7b
@@ -630,6 +635,7 @@ FeatureGoals.code	8d027ed19347ade6
 FeatureGoals.fact1	82638ef4e23e38b6
 FeatureGoals.fact2	3ab49289d3076f02
 FeatureGoals.fact3	530bd48ce1888b19
+FeatureGoals.fact3SelfHosted	06a25adb16bfb995
 FeatureGoals.lead	c777721b1af1f0a9
 FeatureGoals.nav	17ba2a1698eb41c5
 FeatureGoals.notYetBalance	f20f27632914f2b5
@@ -709,12 +715,14 @@ FeaturePageBudgets.warningAnswer	7aedd4ec3e022889
 FeaturePageBudgets.warningQuestion	ca67e2a4821b667f
 FeaturePageGoals.alt	d8b7d6c0a0a5bf36
 FeaturePageGoals.answer	1d15c631f1f3f459
+FeaturePageGoals.answerSelfHosted	ff90fc9b2c54f6bb
 FeaturePageGoals.balanceAnswer	c0c0d2453cc091a5
 FeaturePageGoals.balanceQuestion	5882b96351cb805b
 FeaturePageGoals.caption	9377ca5d0c44b85e
 FeaturePageGoals.currencyAnswer	ee3c602ca35231cc
 FeaturePageGoals.currencyQuestion	13c411f662def440
 FeaturePageGoals.description	5a5b6a787df18081
+FeaturePageGoals.descriptionSelfHosted	24c2d8a8eba365b5
 FeaturePageGoals.h1	374866b469fbb6c4
 FeaturePageGoals.how1	963f1607377a1ce1
 FeaturePageGoals.how2	68af1031eeed9985
@@ -952,6 +960,7 @@ FeaturesFaq.serverlessAnswer	18cbd31cfd6b4653
 FeaturesFaq.serverlessQuestion	dd793b6c696e7048
 FeaturesFaq.title	a53452512b7a2ceb
 FeaturesHero.lead	a6b3192143270811
+FeaturesHero.leadSelfHosted	0dbf1bd7f95d4f7e
 FeaturesHero.title	3ab9a752a4f5700e
 FooterNewsletter.lead	6a7d30d6b0103052
 FooterNewsletter.title	f84ca2e7716bec94
@@ -1004,11 +1013,13 @@ HomeHero.price	f7143b0702196a3f
 HomeHero.priceOnce	0dd71c4e85d99994
 HomeHero.selfHost	fd586d7c790e2e9a
 HomeHero.status	2071602f223b34e9
+HomeHero.statusSelfHosted	64a5c0f7874e8a35
 HomeHero.title	fc897e74421e26f8
 HomeMaker.about	1359ec883b211e72
 HomeMaker.code	3efb204f6e5c93cd
 HomeMaker.eyebrow	1b4dda3fa3ceab2c
 HomeMaker.text	acf3a451d75cc1cf
+HomeMaker.textSelfHosted	c3bb67f4f906eebe
 HomeMaker.title	841b006886caaa0a
 HomeQuickStart.terminal	e0926fdac700b094
 HomeRows.all	71f9bd30bc57b0a8

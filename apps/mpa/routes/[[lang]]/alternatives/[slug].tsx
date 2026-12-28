@@ -68,6 +68,7 @@ export const handler = define.handlers({
           page={page}
           demo={demoHref(ctx.state)}
           signUp={ctx.state.billing ? `${ctx.state.spaOrigin}/sign-up` : undefined}
+          billing={ctx.state.billing}
           payOnce={page.payOnce === true && ctx.state.lifetime !== undefined}
           live={ctx.state.livePosts}
         />
@@ -122,10 +123,11 @@ const SECTIONS = [
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AlternativeBody(
-  { page, demo, signUp, payOnce, live }: {
+  { page, demo, signUp, billing, payOnce, live }: {
     page: Alternative
     demo: string
     signUp?: string
+    billing: boolean
     payOnce: boolean
     live: State[`livePosts`]
   },
@@ -166,7 +168,7 @@ function AlternativeBody(
           <p class="flex items-start gap-2 text-sm text-muted">
             <StatusMark status="wip" label="" class="mt-1" />
             <span>
-              {rich(`HomeHero.status`, {
+              {rich(billing ? `HomeHero.status` : `HomeHero.statusSelfHosted`, {
                 status: (text) => (
                   <a href={href(`/features`)} class="text-primary underline">{text}</a>
                 ),

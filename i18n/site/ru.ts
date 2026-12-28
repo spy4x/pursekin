@@ -145,6 +145,8 @@ export default {
   "HomeMaker.title": "Открыто разрабатывает Антон Шубин",
   "HomeMaker.text":
     "Меня зовут Антон. Я пишу программы с 2010 года, а облако Pursekin держу через NeatSoft, свою компанию в Сингапуре. Весь код открыт, так что можно проверить, как Pursekin обращается с вашими деньгами. Пишите на <mail>{email}</mail>, я отвечаю.",
+  "HomeMaker.textSelfHosted":
+    "Меня зовут Антон. Я пишу программы с 2010 года, и Pursekin написал я. Весь код открыт, так что можно проверить, как Pursekin обращается с вашими деньгами.",
   "HomeMaker.about": "Обо мне",
   "HomeMaker.code": "Код на GitHub",
   "HomeClosing.title": "Осмотритесь, прежде чем решать",
@@ -208,6 +210,8 @@ export default {
   "HomeHero.github": "Следить за разработкой на GitHub",
   "HomeHero.status":
     "Уже работает, можно пользоваться: в облаке или на своём сервере. Обновлено {date} <status>Что уже готово</status>",
+  "HomeHero.statusSelfHosted":
+    "Уже работает, можно пользоваться: на своём сервере. Обновлено {date} <status>Что уже готово</status>",
   "HomeQuickStart.terminal": "Терминал",
   "HomeStatus.works": "Уже работает",
   "HomeStatus.notBuilt": "Ещё не сделано",
@@ -765,9 +769,13 @@ export default {
   "FeaturePageGoals.title": "Цели накоплений с суммой и датой",
   "FeaturePageGoals.description":
     "Задайте цель накоплений: нужную сумму, уже накопленное и необязательную дату. Цели есть на всех тарифах.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Задайте цель накоплений: нужную сумму, уже накопленное и необязательную дату.",
   "FeaturePageGoals.h1": "Можно ли вести цели накоплений в Pursekin?",
   "FeaturePageGoals.answer":
     "Да. Дайте цели название и нужную сумму, укажите, сколько уже накоплено, и добавьте дату, если она нужна. Pursekin показывает полосу с накопленным процентом и тем, сколько осталось, для всего домохозяйства. Цели есть на всех тарифах.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Да. Дайте цели название и нужную сумму, укажите, сколько уже накоплено, и добавьте дату, если она нужна. Pursekin показывает полосу с накопленным процентом и тем, сколько осталось, для всего домохозяйства. В домохозяйстве может быть до 100 целей.",
   "FeaturePageGoals.summary":
     "Нужная сумма, уже накопленное и необязательная дата для всего домохозяйства.",
   "FeaturePageGoals.how1":
@@ -1076,6 +1084,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Работает в Европе и Великобритании",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: только США и Канада. Pursekin: на своём сервере где угодно или в облаке.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: только США и Канада. Pursekin: на своём сервере где угодно.",
   "AlternativeMonarch.rowLogins": "Каждый в семье входит под своим логином",
   "AlternativeMonarch.rowBankSync": "Автоматическая синхронизация с банком",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: через Plaid, Mastercard (Finicity) и MX.",
@@ -1111,6 +1121,8 @@ export default {
   "AlternativeMonarch.europeQuestion": "Работает ли Monarch Money в Европе или Великобритании?",
   "AlternativeMonarch.europeAnswer":
     "Нет. В FAQ Monarch сказано, что он доступен только в США и Канаде. Pursekin работает в облаке или там, где вы его развернёте.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "Нет. В FAQ Monarch сказано, что он доступен только в США и Канаде. Pursekin работает там, где вы его развернёте.",
   "AlternativeMonarch.dataQuestion": "Можно ли перенести данные из Monarch в Pursekin?",
   "AlternativeMonarch.dataAnswer":
     "Пока нет. Сейчас Pursekin не умеет импортировать выгрузку из Monarch.",
@@ -1131,6 +1143,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Работает в Европе и Великобритании",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: только банки США и только американский App Store. Pursekin: на своём сервере где угодно или в облаке.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: только банки США и только американский App Store. Pursekin: на своём сервере где угодно.",
   "AlternativeCopilot.rowCurrencies": "Счета в разных валютах",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot поддерживает только доллары США.",
   "AlternativeCopilot.rowTotal": "Итог, пересчитанный в одну основную валюту",
@@ -1171,6 +1185,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Работает ли Copilot Money в Европе или Великобритании?",
   "AlternativeCopilot.europeAnswer":
     "Нет. В справке Copilot сказано, что он поддерживает только финансовые организации США и есть только в американском App Store. Pursekin работает в облаке или там, где вы его развернёте.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "Нет. В справке Copilot сказано, что он поддерживает только финансовые организации США и есть только в американском App Store. Pursekin работает там, где вы его развернёте.",
   "AlternativeCopilot.currenciesQuestion": "Поддерживает ли Copilot Money несколько валют?",
   "AlternativeCopilot.currenciesAnswer":
     "Нет. В справке Copilot сказано, что он поддерживает только доллары США и не пересчитывает операции в иностранной валюте. Pursekin ведёт каждый счёт в его валюте и показывает один общий итог по валютам, для которых есть курс, а валюты без курса называет.",
@@ -1398,6 +1414,8 @@ export default {
   "Features.title": "Возможности Pursekin: счета, семья, синхронизация, офлайн",
   "FeaturesHero.lead":
     "Pursekin уже работает, в облаке и на своём сервере. Что работает сегодня: счета в любой валюте, их категории, операции (при желании разбитые по категориям), переводы между счетами, месячные бюджеты, цели накоплений, метки, инвестиционные позиции, импорт банковских выписок и бот в Telegram, и основа под ними — личные токены API, вход, общий доступ с ролями, обновления в реальном времени, офлайн-приложение, экспорт, девять языков и ваш собственный сервер. Каждый раздел ведёт к своему коду.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin уже работает. Что работает сегодня: счета в любой валюте, их категории, операции (при желании разбитые по категориям), переводы между счетами, месячные бюджеты, цели накоплений, метки, инвестиционные позиции, импорт банковских выписок и бот в Telegram, и основа под ними — личные токены API, вход, общий доступ с ролями, обновления в реальном времени, офлайн-приложение, экспорт, девять языков и ваш собственный сервер. Каждый раздел ведёт к своему коду.",
   "Catalog.title": "Каталог",
   "Catalog.intro": "Всё, что есть в продаже: цены, размеры и цвета.",
   "Catalog.categories": "Категории",
@@ -1447,6 +1465,7 @@ export default {
     "Цели видят все участники, а меняет тот, кто может редактировать; до 100 целей на домохозяйство",
   "FeatureGoals.fact3":
     "На всех тарифах, включая бесплатный; список виден без сети, а для изменений нужно соединение",
+  "FeatureGoals.fact3SelfHosted": "Список виден без сети, а для изменений нужно соединение",
   "FeatureGoals.notYetBalance": "Накопленная сумма, которая следует за остатком на счёте",
   "FeatureGoals.code": "Код целей",
   "FeatureRecurring.nav": "Регулярные операции",
@@ -1654,6 +1673,8 @@ export default {
   "AudienceFamilies.q3": "Могут ли в одну семью войти больше шести человек?",
   "AudienceFamilies.a3":
     "Да, на вашем сервере: там у Pursekin нет ограничения на число участников. В облаке Pursekin в семье может быть до 6 участников.",
+  "AudienceFamilies.a3SelfHosted":
+    "Да, на вашем сервере: там у Pursekin нет ограничения на число участников.",
   "AudienceFamilies.q4": "Можно ли перенести семью из облака Pursekin на свой сервер?",
   "AudienceFamilies.a4":
     "Да. Владелец семьи выгружает её в файл, а вы импортируете этот файл на своём сервере как новую семью.",

@@ -150,6 +150,8 @@ export default {
   "HomeMaker.title": "Feito às claras por Anton Shubin",
   "HomeMaker.text":
     "Eu sou o Anton. Crio software desde 2010 e cuido da nuvem do Pursekin pela NeatSoft, minha empresa em Singapura. Todo o código do Pursekin é público, então você pode conferir como ele trata o seu dinheiro. Escreva para <mail>{email}</mail> e eu respondo.",
+  "HomeMaker.textSelfHosted":
+    "Eu sou o Anton. Crio software desde 2010 e escrevi o Pursekin. Todo o código do Pursekin é público, então você pode conferir como ele trata o seu dinheiro.",
   "HomeMaker.about": "Sobre mim",
   "HomeMaker.code": "Leia o código no GitHub",
   "HomeClosing.title": "Dê uma olhada antes de decidir",
@@ -214,6 +216,8 @@ export default {
   "HomeHero.github": "Acompanhe a construção no GitHub",
   "HomeHero.status":
     "No ar e pronto para usar, na nuvem ou no seu próprio servidor. Atualizado em {date}. <status>Como está</status>",
+  "HomeHero.statusSelfHosted":
+    "No ar e pronto para usar, no seu próprio servidor. Atualizado em {date}. <status>Como está</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Já funciona",
   "HomeStatus.notBuilt": "Ainda não existe",
@@ -773,9 +777,13 @@ export default {
   "FeaturePageGoals.title": "Acompanhe metas de economia com valor e data",
   "FeaturePageGoals.description":
     "Crie uma meta com o valor a alcançar, o que já foi guardado e uma data opcional. As metas estão em todos os planos.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Crie uma meta com o valor a alcançar, o que já foi guardado e uma data opcional.",
   "FeaturePageGoals.h1": "Posso acompanhar metas de economia no Pursekin?",
   "FeaturePageGoals.answer":
     "Sim. Dê a uma meta um nome e um valor, informe quanto você já guardou e inclua uma data se quiser. O Pursekin mostra uma barra com a porcentagem guardada e o que falta, para toda a casa. As metas estão em todos os planos.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Sim. Dê a uma meta um nome e um valor, informe quanto você já guardou e inclua uma data se quiser. O Pursekin mostra uma barra com a porcentagem guardada e o que falta, para toda a casa. Uma casa pode ter até 100 metas.",
   "FeaturePageGoals.summary":
     "Um valor a alcançar, o que já foi guardado e uma data opcional, para toda a casa.",
   "FeaturePageGoals.how1":
@@ -1088,6 +1096,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Disponível na Europa e no Reino Unido",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: só EUA e Canadá. Pursekin: hospede você mesmo em qualquer lugar, ou use a nuvem.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: só EUA e Canadá. Pursekin: hospede você mesmo em qualquer lugar.",
   "AlternativeMonarch.rowLogins": "Cada pessoa da família entra com o próprio login",
   "AlternativeMonarch.rowBankSync": "Sincronização automática com o banco",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: via Plaid, Mastercard (Finicity) e MX.",
@@ -1124,6 +1134,8 @@ export default {
     "O Monarch Money está disponível na Europa ou no Reino Unido?",
   "AlternativeMonarch.europeAnswer":
     "Não. O FAQ do Monarch diz que ele só está disponível nos EUA e no Canadá. O Pursekin funciona na nuvem, ou onde você hospedar.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "Não. O FAQ do Monarch diz que ele só está disponível nos EUA e no Canadá. O Pursekin funciona onde você hospedar.",
   "AlternativeMonarch.dataQuestion": "Posso trazer meus dados do Monarch para o Pursekin?",
   "AlternativeMonarch.dataAnswer":
     "Ainda não. Hoje o Pursekin não consegue importar uma exportação do Monarch.",
@@ -1144,6 +1156,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Disponível na Europa e no Reino Unido",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: só bancos dos EUA e só na App Store americana. Pursekin: hospede você mesmo em qualquer lugar, ou use a nuvem.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: só bancos dos EUA e só na App Store americana. Pursekin: hospede você mesmo em qualquer lugar.",
   "AlternativeCopilot.rowCurrencies": "Contas em várias moedas",
   "AlternativeCopilot.rowCurrenciesNote": "O Copilot só aceita dólares americanos.",
   "AlternativeCopilot.rowTotal": "Um total convertido para uma moeda principal",
@@ -1186,6 +1200,8 @@ export default {
     "O Copilot Money está disponível na Europa ou no Reino Unido?",
   "AlternativeCopilot.europeAnswer":
     "Não. A central de ajuda do Copilot diz que ele só aceita instituições financeiras dos EUA e só está na App Store americana. O Pursekin funciona na nuvem, ou onde você hospedar.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "Não. A central de ajuda do Copilot diz que ele só aceita instituições financeiras dos EUA e só está na App Store americana. O Pursekin funciona onde você hospedar.",
   "AlternativeCopilot.currenciesQuestion": "O Copilot Money funciona com várias moedas?",
   "AlternativeCopilot.currenciesAnswer":
     "Não. A central de ajuda do Copilot diz que ele só aceita dólares americanos e não converte transações em moeda estrangeira. O Pursekin mantém cada conta na própria moeda e mostra um total único, informando o nome de qualquer moeda sem cotação.",
@@ -1417,6 +1433,8 @@ export default {
   "Features.title": "Recursos do Pursekin: contas, famílias, sincronização",
   "FeaturesHero.lead":
     "O Pursekin já está no ar, na nuvem e no seu próprio servidor. O que funciona hoje: contas em qualquer moeda, suas categorias, transações (divididas entre categorias, se você quiser), transferências entre contas, orçamentos mensais, metas de economia, etiquetas, posições de investimento, importação de extratos bancários e um bot do Telegram, e a base por baixo: tokens de API pessoais, login, acesso compartilhado com funções, atualizações em tempo real, um app offline, exportação, nove idiomas e o seu próprio servidor. Cada seção leva ao seu código.",
+  "FeaturesHero.leadSelfHosted":
+    "O Pursekin já está no ar. O que funciona hoje: contas em qualquer moeda, suas categorias, transações (divididas entre categorias, se você quiser), transferências entre contas, orçamentos mensais, metas de economia, etiquetas, posições de investimento, importação de extratos bancários e um bot do Telegram, e a base por baixo: tokens de API pessoais, login, acesso compartilhado com funções, atualizações em tempo real, um app offline, exportação, nove idiomas e o seu próprio servidor. Cada seção leva ao seu código.",
   "Catalog.title": "Catálogo",
   "Catalog.intro": "Tudo o que vendemos, com preços, tamanhos e cores.",
   "Catalog.categories": "Categorias",
@@ -1466,6 +1484,7 @@ export default {
     "Todos os membros veem as metas e quem pode editar as altera; até 100 metas por casa",
   "FeatureGoals.fact3":
     "Em todos os planos, inclusive o gratuito; a lista aparece sem rede, e as alterações exigem conexão",
+  "FeatureGoals.fact3SelfHosted": "A lista aparece sem rede, e as alterações exigem conexão",
   "FeatureGoals.notYetBalance": "Um valor guardado que acompanhe o saldo de uma conta",
   "FeatureGoals.code": "Ler o código das metas",
   "FeatureRecurring.nav": "Lançamentos recorrentes",
@@ -1679,6 +1698,8 @@ export default {
   "AudienceFamilies.q3": "Mais de seis pessoas podem entrar na mesma família?",
   "AudienceFamilies.a3":
     "Sim, no seu próprio servidor, onde o Pursekin não tem limite de membros. A nuvem do Pursekin permite até 6 membros por família.",
+  "AudienceFamilies.a3SelfHosted":
+    "Sim, no seu próprio servidor, onde o Pursekin não tem limite de membros.",
   "AudienceFamilies.q4":
     "Posso levar nossa família da nuvem do Pursekin para o meu próprio servidor?",
   "AudienceFamilies.a4":
