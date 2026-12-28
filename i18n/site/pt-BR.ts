@@ -277,7 +277,6 @@ export default {
   "PricingSelfHost.server": "Roda em um servidor Linux com Docker Compose",
   "PricingSelfHost.data": "Seus dados ficam no seu servidor",
   "PricingSelfHost.github": "Ver o código no GitHub",
-  "PricingSelfHost.deploy": "Ler o guia de implantação",
   "PricingPromise.membersTitle": "Até {members} membros",
   "PricingPromise.membersText": "Convidar quem divide a casa com você não custa nada a mais.",
   "PricingPromise.refundTitle": "Garantia de reembolso de {days} dias",
@@ -1797,7 +1796,7 @@ export default {
     "Um operador também pode abrir arquivos que você enviou. Abrir um deles no painel de administração fica registrado. As miniaturas desse painel não ficam, nem um arquivo aberto dentro da visualização somente leitura.",
   "SecurityWho.aiTitle": "IA",
   "SecurityWho.aiText":
-    "A IA só lê um extrato bancário quando você pede. A revisão por IA envia valores de receitas e gastos e nomes de categorias a um provedor de IA. Ela fica desativada até que um administrador ou o dono a ative para a família.",
+    "Hoje a nuvem do Pursekin não usa IA. Quando usar, a IA só vai ler um extrato bancário se você pedir. A revisão por IA vai enviar valores de receitas e gastos e nomes de categorias a um provedor de IA. Ela vai ficar desativada até que um administrador ou o dono a ative para a família.",
   "SecurityWho.companies": "Veja quais empresas lidam com seus dados",
   "SecurityLimits.title": "O que o Pursekin não tem",
   "SecurityLimits.intro": "Melhor ler aqui do que descobrir depois.",

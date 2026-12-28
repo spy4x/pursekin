@@ -68,10 +68,10 @@ Keywords (98 bytes):
 expense,finance,household,shared,couple,expat,spending,bank,import,offline,exchange,crypto,planner
 ```
 
-Description (1942):
+Description (1935):
 
 ```text
-Pursekin is a finance tracker for a person or a family whose money lives in more than one currency. Every account keeps its own currency, and you see one honest total.
+Pursekin is an open-source, multi-currency budget app for couples, families and individuals. Every account keeps its own currency, and you see one honest total.
 
 • Accounts in any currency, crypto included. Every total shows in your household's main currency, converted at the rate of the day the money moved.
 • Income and expenses in a few taps, each with a category and a memo. The original amount stays next to the converted one.

@@ -272,7 +272,6 @@ export default {
   "PricingSelfHost.server": "Linux サーバー1台と Docker Compose で動作",
   "PricingSelfHost.data": "データはご自身のサーバーから出ません",
   "PricingSelfHost.github": "GitHub でコードを見る",
-  "PricingSelfHost.deploy": "デプロイガイドを読む",
   "PricingPromise.membersTitle": "最大 {members} 人のメンバー",
   "PricingPromise.membersText": "パートナーを招待しても追加料金はかかりません。",
   "PricingPromise.refundTitle": "{days} 日間の返金保証",
@@ -1742,7 +1741,7 @@ export default {
     "オペレーターは、アップロードされたファイルも開けます。管理画面でファイルを開くと記録されます。管理画面の小さなプレビューと、閲覧専用の表示の中で開いたファイルは記録されません。",
   "SecurityWho.aiTitle": "AI",
   "SecurityWho.aiText":
-    "AI が銀行の明細を読むのは、頼んだときだけです。AIレビューは、収入と支出の金額、カテゴリ名を AI プロバイダーに送ります。管理者かオーナーが世帯でオンにするまではオフです。",
+    "Pursekin のクラウドは現在、AI を使っていません。使うようになっても、AI が銀行の明細を読むのは、頼んだときだけです。AIレビューは、収入と支出の金額、カテゴリ名を AI プロバイダーに送るようになります。管理者かオーナーが世帯でオンにするまではオフのままです。",
   "SecurityWho.companies": "データを扱う会社を見る",
   "SecurityLimits.title": "Pursekin にないもの",
   "SecurityLimits.intro": "あとで気づくより、ここで読んでおくほうがいいはずです。",

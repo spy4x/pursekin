@@ -362,10 +362,14 @@ describe("the public website", () => {
     }
   })
 
-  it("opens the self-hosting guide from Read the deploy guide on /pricing", async () => {
+  it("opens the self-hosting guide from Read the self-hosting guide on /pricing", async () => {
     const { html } = await page("/pricing")
 
-    expect(hrefOf(linkNamed(html, "Read the deploy guide"))).toBe("/docs/self-host")
+    expect(hrefOf(linkNamed(html, "Read the self-hosting guide"))).toBe("/docs/self-host")
+  })
+
+  it("says the home page's heading in the home page's link preview", () => {
+    expect(ogImageAlt("home")).toContain(siteTranslator("en").t("HomeHero.title"))
   })
 
   it("starts every page with a link that skips to the main content, then one header, main and footer", async () => {
@@ -1288,7 +1292,7 @@ describe("the public website", () => {
     )
 
     expect(rights).toContain(`href="mailto:privacy@pursekin.com"`)
-    expect(rights).toContain(`from the e-mail address of your account`)
+    expect(rights).toContain(`from the email address of your account`)
     expect(rights).toContain(`within 30 days`)
   })
 
