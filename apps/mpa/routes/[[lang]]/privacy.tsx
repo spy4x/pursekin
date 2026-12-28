@@ -206,7 +206,8 @@ export default define.page(function Privacy({ state }) {
           receives your push address and the message, encrypted.
         </li>
         <li>
-          <strong>Telegram</strong>: carries your messages with the Pursekin bot, if you link it.
+          <strong>Telegram</strong>: carries your messages with the Pursekin bot and every
+          notification the app sends you, if you link the bot.
         </li>
       </ul>
       <h3 class={GROUP}>Not used today</h3>
@@ -422,6 +423,10 @@ export default define.page(function Privacy({ state }) {
           household setting and can use your own key. It has neither: it asks you for each file, and
           Pursekin's cloud does not offer it yet.
         </li>
+        <li>
+          28 December 2026: a linked Telegram chat also receives every notification the app sends
+          you, bill reminders with their amounts included.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is
@@ -569,6 +574,14 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
           replies, and your balances and the month's totals in its answers. Telegram, not Pursekin,
           keeps that chat history, under Telegram's own privacy policy. Deleting an entry in
           Pursekin does not remove it from the chat.
+        </li>
+        <li>
+          Telegram also carries every notification the app sends you: invitations, changes to your
+          place in a household, a data download that is ready, bill reminders with the bill, its
+          amount and your household, and the daily budget message with your household and how much
+          is left or overspent this month. Bill reminders and the budget message come only if you
+          turn them on, and you can turn them off again. To stop the others in Telegram, unlink the
+          bot.
         </li>
       </ul>
     </>
