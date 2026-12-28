@@ -206,7 +206,8 @@ export default define.page(function Privacy({ state }) {
           receives your push address and the message, encrypted.
         </li>
         <li>
-          <strong>Telegram</strong>: carries your messages with the Pursekin bot, if you link it.
+          <strong>Telegram</strong>: carries your messages with the Pursekin bot and every
+          notification the app sends you, if you link the bot.
         </li>
       </ul>
       <h3 class={GROUP}>Not used today</h3>
@@ -365,7 +366,7 @@ export default define.page(function Privacy({ state }) {
         {new URL(state.webAppOrigin).host}{" "}
         sets no cookies. The server keeps request logs, with your IP address, to run and fix the
         site. If you subscribe to the newsletter, it keeps your email address and when you confirmed
-        it; the unsubscribe link in any of its mails removes it. A blog post's pictures may load
+        it; the unsubscribe link in any of its emails removes it. A blog post's pictures may load
         from another site, which then sees your IP address, as any site you visit does.
       </p>
       {state.analytics
@@ -433,6 +434,10 @@ export default define.page(function Privacy({ state }) {
           Pursekin's cloud does not offer it yet.
         </li>
         <li>28 December 2026: which actions the cloud app can report and what it sends.</li>
+        <li>
+          28 December 2026: a linked Telegram chat also receives every notification the app sends
+          you, bill reminders and the daily budget message with their amounts included.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is
@@ -580,6 +585,17 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
           replies, and your balances and the month's totals in its answers. Telegram, not Pursekin,
           keeps that chat history, under Telegram's own privacy policy. Deleting an entry in
           Pursekin does not remove it from the chat.
+        </li>
+        <li>
+          Telegram also carries every notification the app sends you: invitations, changes to your
+          place in a household, a data download that is ready, bill reminders with the bill, its
+          amount and your household, and the daily budget message with your household and how much
+          is left or overspent this month.
+        </li>
+        <li>
+          Bill reminders and the budget message come only if you turn them on, and you can turn them
+          off again. To stop every notification in Telegram, unlink the bot: send it /unlink, or
+          press Unlink in your profile.
         </li>
       </ul>
     </>

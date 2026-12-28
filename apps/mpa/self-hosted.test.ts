@@ -229,6 +229,30 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
     }
   })
 
+  it(`says on /privacy which notifications a linked Telegram chat receives, on a copy and the cloud`, async () => {
+    for (const billing of [false, true]) {
+      const html = readable(await (await website(billing)(`/privacy`)).text())
+      const connections = html.slice(html.indexOf(`>Connections</h3>`)).split(/<h[23]/)[0]
+      for (
+        const words of [
+          `carries every notification the app sends you`,
+          `bill reminders with the bill, its amount`,
+          `daily budget message`,
+          `unlink the bot`,
+        ]
+      ) expect(connections, `billing ${billing}`).toContain(words)
+    }
+  })
+
+  it(`says on /privacy that a blog post's pictures may load from another site`, async () => {
+    for (const billing of [false, true]) {
+      const html = readable(await (await website(billing)(`/privacy`)).text())
+      expect(html, `billing ${billing}`).toMatch(
+        /pictures may load from another site, which then sees your IP address/,
+      )
+    }
+  })
+
   it(`starts the first guide with the currency, on the copy's own server first`, async () => {
     const get = website()
     for (const path of [`/docs/first-steps`, `/docs/first-steps.md`, `/llms-full.txt`]) {
