@@ -184,7 +184,8 @@ They follow the same rule: ask which column the money went to.
 - **Cash you pay in.** With a wallet, it is a transfer back to the bank. Nothing was spent, nothing was earned.
 - **A bank statement you import.** Each withdrawal arrives as one line that looks like any other payment.
   Turn it into a transfer, or put it under "Cash", before you trust the total. In Pursekin, add the transfer
-  first ([guide](/docs/transfers#moving-cash)) and the import skips that line. If it is already there as an
-  expense, delete it and add the transfer.
+  first ([guide](/docs/transfers#moving-cash)) and the import skips that line when the amount is the same.
+  A line with the fee included won't match, so delete that one yourself. If the withdrawal is already there as
+  an expense, delete it and add the transfer.
 
 And if the count comes out exactly right the first time, check the coat pockets. Something is up.

@@ -179,7 +179,7 @@ A regra é a mesma: pergunte em qual coluna o dinheiro foi parar.
 - **Pix Saque.** Sem compra nenhuma, é um saque como outro qualquer.
 - **Depósito.** Se você controla a carteira, é uma transferência de volta para o banco. Ninguém gastou, ninguém ganhou.
 - **Extrato importado.** Cada saque chega como uma linha igual às outras. Troque para transferência, ou coloque em "Dinheiro", antes de confiar no total. No Pursekin,
-  crie antes a transferência ([guia](/pt-BR/docs/transfers#moving-cash), em inglês) e a importação pula essa linha. Se ela já entrou como despesa,
-  apague-a e adicione a transferência.
+  crie antes a transferência ([guia](/pt-BR/docs/transfers#moving-cash), em inglês) e a importação pula essa linha se o valor for o mesmo.
+  Uma linha com a tarifa embutida não vai bater, então apague essa você mesmo. Se o saque já entrou como despesa, apague-o e adicione a transferência.
 
 E se a primeira contagem bater certinho, olhe os bolsos do casaco. Tem coisa aí.

@@ -181,6 +181,7 @@ Même règle : demandez-vous dans quelle colonne l’argent est arrivé.
 - **Un dépôt à la banque.** Si vous suivez le portefeuille, c’est un virement en sens inverse. Rien n’est dépensé, rien n’est gagné.
 - **Un relevé importé.** Chaque retrait y ressemble à n’importe quel paiement. Changez-le en virement, ou rangez-le dans « Espèces »,
   avant de croire le total. Dans Pursekin, créez d’abord le virement ([guide](/fr/docs/transfers#moving-cash), en anglais)
-  et l’import ignorera cette ligne. Si elle est déjà importée comme dépense, supprimez-la, puis ajoutez le virement.
+  et l’import ignorera cette ligne si le montant est le même. Une ligne qui inclut les frais ne correspondra pas : supprimez-la
+  vous-même. Si le retrait est déjà importé comme dépense, supprimez-le, puis ajoutez le virement.
 
 Et si le premier comptage tombe juste au centime près, vérifiez les poches du manteau. C’est louche.

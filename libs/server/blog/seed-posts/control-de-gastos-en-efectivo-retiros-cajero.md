@@ -181,7 +181,8 @@ La regla es la misma: pregúntate a qué columna fue el dinero.
 - **Un ingreso en el banco.** Si llevas la cartera, es una transferencia de vuelta. Ni has gastado ni has ganado nada.
 - **Un extracto importado.** Cada retirada llega como una línea que parece un pago cualquiera. Conviértela en
   transferencia, o ponla en «Efectivo», antes de fiarte del total. En Pursekin, crea antes la transferencia
-  ([guía](/es/docs/transfers#moving-cash), en inglés) y la importación se saltará esa línea. Si ya la importaste
-  como gasto, bórrala y añade la transferencia.
+  ([guía](/es/docs/transfers#moving-cash), en inglés) y la importación se saltará esa línea si el importe es
+  el mismo. Una línea con la comisión incluida no coincidirá: bórrala tú después. Si ya importaste la retirada como
+  gasto, bórrala y añade la transferencia.
 
 Y si el primer recuento te cuadra al céntimo, mira en los bolsillos del abrigo. Ahí hay algo raro.

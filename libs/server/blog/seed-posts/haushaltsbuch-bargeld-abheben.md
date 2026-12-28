@@ -178,6 +178,7 @@ Es gilt dieselbe Frage: In welche Spalte ist das Geld gewandert?
 - **Bargeld einzahlen.** Führst du das Portemonnaie mit, ist das eine Umbuchung zurück aufs Konto. Nichts ausgegeben, nichts verdient.
 - **Importierter Kontoauszug.** Jede Abhebung kommt als Zeile an, die wie jede andere Zahlung aussieht. Mach daraus eine Umbuchung oder leg sie unter „Bargeld“ ab,
   bevor du der Summe glaubst. In Pursekin legst du zuerst die Umbuchung an ([Anleitung](/de/docs/transfers#moving-cash), englisch), dann überspringt
-  der Import die Zeile. Ist sie schon als Ausgabe importiert, lösch sie und trag die Umbuchung ein.
+  der Import die Zeile, wenn der Betrag gleich ist. Eine Zeile mit eingerechneter Gebühr passt nicht dazu, die löschst du selbst. Ist die Abhebung schon als
+  Ausgabe importiert, lösch sie und trag die Umbuchung ein.
 
 Und falls der erste Kassensturz auf den Cent genau stimmt: Schau in die Manteltaschen. Da ist was faul.
