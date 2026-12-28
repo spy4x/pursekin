@@ -1744,7 +1744,7 @@ export default {
   "SecurityWhere.entry":
     "リクエストはまず、NeatSoft が Hetzner から借りているシンガポールのサーバーに届きます。そこから Pursekin のサーバーへ渡されます。その際、暗号化を一瞬だけ解き、もう一度暗号化します。",
   "SecurityWhere.backup":
-    "Pursekin は毎晩、暗号化されたバックアップを作ります。2つのコピーを NeatSoft 所有のマシンに保存しています。",
+    "Pursekin は毎晩、暗号化されたバックアップを作ります。2つのコピーを NeatSoft 所有のマシンに、1つをクラウドストレージ事業者に保存しています。事業者は中身を読めません。",
   "SecurityWhere.privacy": "プライバシーのページを読む",
   "SecurityProtection.title": "データを守るしくみ",
   "SecurityProtection.wayTitle": "通信中",
@@ -1783,9 +1783,6 @@ export default {
   "SecurityLimits.diskTitle": "サーバーのディスクはまだ暗号化されていません",
   "SecurityLimits.diskText":
     "ディスクが盗まれると、中身を読まれるおそれがあります。バックアップは暗号化されています。",
-  "SecurityLimits.placeTitle": "別の場所のバックアップはありません",
-  "SecurityLimits.placeText":
-    "2つのコピーは同じ場所にあるため、そこで災害が1度起きれば両方とも失われるおそれがあります。",
   "SecurityLimits.deletedTitle": "削除したデータがバックアップから消える日は決まっていません",
   "SecurityLimits.deletedText":
     "削除したデータは、古いバックアップにしばらく残ります。正確な日数はまだお伝えできません。",

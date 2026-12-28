@@ -1801,7 +1801,7 @@ export default {
   "SecurityWhere.entry":
     "Suas requisições chegam primeiro a um servidor em Singapura que a NeatSoft aluga da Hetzner. Ele as repassa ao servidor do Pursekin. Para isso, abre a criptografia por um momento e depois criptografa tudo de novo.",
   "SecurityWhere.backup":
-    "Toda noite, o Pursekin faz um backup criptografado. Duas cópias ficam em máquinas próprias da NeatSoft.",
+    "Toda noite, o Pursekin faz um backup criptografado. Duas cópias ficam em máquinas próprias da NeatSoft e uma em um provedor de armazenamento em nuvem que não consegue lê-la.",
   "SecurityWhere.privacy": "Leia a página de privacidade",
   "SecurityProtection.title": "O que os protege",
   "SecurityProtection.wayTitle": "No caminho",
@@ -1840,9 +1840,6 @@ export default {
   "SecurityLimits.diskTitle": "O disco do servidor ainda não é criptografado",
   "SecurityLimits.diskText":
     "Quem roubasse o disco poderia ler o que está nele. Os backups são criptografados.",
-  "SecurityLimits.placeTitle": "Sem backup em um segundo lugar",
-  "SecurityLimits.placeText":
-    "As duas cópias ficam no mesmo lugar, então um único desastre ali poderia destruir as duas.",
   "SecurityLimits.deletedTitle": "Sem data exata para dados excluídos nos backups",
   "SecurityLimits.deletedText":
     "Os dados que você exclui continuam por algum tempo nos backups antigos. Ainda não consigo dizer um número exato de dias.",

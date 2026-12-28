@@ -1561,11 +1561,18 @@ describe("the public website", () => {
     expect(html).toContain(`data-analytics-submit="newsletter-subscribe"`)
   })
 
+  it("says on the security page that a cloud storage provider keeps an encrypted copy of the backups", async () => {
+    const { html } = await page("/security")
+
+    expect(html).toContain(`and one with a cloud storage provider that cannot read it.`)
+    expect(html).not.toContain(`No backup in a second location`)
+  })
+
   it("says on the privacy page that visits are counted in a self-hosted Umami without cookies, and what it records", async () => {
     const { html } = await page("/privacy", withAnalytics)
 
     expect(html).toContain(`<h2 id="website">This website and its statistics</h2>`)
-    expect(html).toContain("counts visits with Umami, which I host myself")
+    expect(html).toContain("which I host myself, and I share the numbers with no one")
     expect(html).toContain("It sets no cookies")
     expect(html).toContain("If your browser sends Do Not Track, nothing is counted.")
     expect(html).not.toContain("There are no advertising cookies, no analytics")

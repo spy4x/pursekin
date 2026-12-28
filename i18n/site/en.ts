@@ -1745,7 +1745,7 @@ export default {
   "SecurityWhere.entry":
     "Your requests first reach a server in Singapore that NeatSoft rents from Hetzner. That server passes them on to Pursekin's server. To do that, it opens the encryption for a moment and then encrypts them again.",
   "SecurityWhere.backup":
-    "Every night, Pursekin makes an encrypted backup. Two copies are kept on NeatSoft's own machines.",
+    "Every night, Pursekin makes an encrypted backup. Two copies are kept on NeatSoft's own machines, and one with a cloud storage provider that cannot read it.",
   "SecurityWhere.privacy": "Read the privacy page",
   "SecurityProtection.title": "What protects it",
   "SecurityProtection.wayTitle": "On the way",
@@ -1784,9 +1784,6 @@ export default {
   "SecurityLimits.diskTitle": "No encryption on the server's disk yet",
   "SecurityLimits.diskText":
     "Someone who stole the disk could read what is on it. The backups are encrypted.",
-  "SecurityLimits.placeTitle": "No backup in a second location",
-  "SecurityLimits.placeText":
-    "Both copies are in the same place, so one disaster there could destroy both.",
   "SecurityLimits.deletedTitle": "No exact date for deleted data in backups",
   "SecurityLimits.deletedText":
     "Data you delete stays in older backups for some time. I cannot give you an exact number of days yet.",

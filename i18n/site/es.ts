@@ -1805,7 +1805,7 @@ export default {
   "SecurityWhere.entry":
     "Tus peticiones llegan primero a un servidor en Singapur que NeatSoft alquila a Hetzner. Ese servidor las pasa al de Pursekin. Para hacerlo, abre el cifrado un momento y luego las vuelve a cifrar.",
   "SecurityWhere.backup":
-    "Cada noche, Pursekin hace una copia de seguridad cifrada. Se guardan dos copias en máquinas propias de NeatSoft.",
+    "Cada noche, Pursekin hace una copia de seguridad cifrada. Se guardan dos copias en máquinas propias de NeatSoft y una en un proveedor de almacenamiento en la nube que no puede leerla.",
   "SecurityWhere.privacy": "Lee la página de privacidad",
   "SecurityProtection.title": "Qué los protege",
   "SecurityProtection.wayTitle": "En el camino",
@@ -1844,9 +1844,6 @@ export default {
   "SecurityLimits.diskTitle": "El disco del servidor aún no está cifrado",
   "SecurityLimits.diskText":
     "Si alguien robara el disco, podría leer lo que contiene. Las copias de seguridad están cifradas.",
-  "SecurityLimits.placeTitle": "Sin copia de seguridad en otro lugar",
-  "SecurityLimits.placeText":
-    "Las dos copias están en el mismo sitio, así que un solo desastre allí podría destruir ambas.",
   "SecurityLimits.deletedTitle": "Sin fecha exacta para los datos eliminados en las copias",
   "SecurityLimits.deletedText":
     "Los datos que eliminas siguen un tiempo en las copias antiguas. Todavía no puedo darte un número exacto de días.",

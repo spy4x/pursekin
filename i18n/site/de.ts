@@ -1807,7 +1807,7 @@ export default {
   "SecurityWhere.entry":
     "Deine Anfragen erreichen zuerst einen Server in Singapur, den NeatSoft bei Hetzner mietet. Er gibt sie an den Server von Pursekin weiter. Dafür öffnet er die Verschlüsselung für einen Moment und verschlüsselt die Anfragen dann wieder.",
   "SecurityWhere.backup":
-    "Jede Nacht macht Pursekin ein verschlüsseltes Backup. Zwei Kopien liegen auf eigenen Rechnern von NeatSoft.",
+    "Jede Nacht macht Pursekin ein verschlüsseltes Backup. Zwei Kopien liegen auf eigenen Rechnern von NeatSoft und eine bei einem Cloud-Speicheranbieter, der sie nicht lesen kann.",
   "SecurityWhere.privacy": "Datenschutzseite lesen",
   "SecurityProtection.title": "Was sie schützt",
   "SecurityProtection.wayTitle": "Unterwegs",
@@ -1846,9 +1846,6 @@ export default {
   "SecurityLimits.diskTitle": "Festplatte des Servers noch nicht verschlüsselt",
   "SecurityLimits.diskText":
     "Wer die Festplatte stiehlt, könnte lesen, was darauf ist. Die Backups sind verschlüsselt.",
-  "SecurityLimits.placeTitle": "Kein Backup an einem zweiten Ort",
-  "SecurityLimits.placeText":
-    "Beide Kopien liegen am selben Ort, ein einziges Unglück dort könnte also beide zerstören.",
   "SecurityLimits.deletedTitle": "Kein genaues Datum für gelöschte Daten in Backups",
   "SecurityLimits.deletedText":
     "Daten, die du löschst, bleiben noch eine Zeit lang in älteren Backups. Eine genaue Zahl von Tagen kann ich dir noch nicht nennen.",

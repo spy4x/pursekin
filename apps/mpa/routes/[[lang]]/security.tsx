@@ -71,7 +71,6 @@ const PROTECTIONS: readonly TrustItem[] = [
 const LIMITS: readonly TrustItem[] = [
   { title: `SecurityLimits.endToEndTitle`, text: `SecurityLimits.endToEndText` },
   { title: `SecurityLimits.diskTitle`, text: `SecurityLimits.diskText` },
-  { title: `SecurityLimits.placeTitle`, text: `SecurityLimits.placeText` },
   { title: `SecurityLimits.deletedTitle`, text: `SecurityLimits.deletedText` },
   { title: `SecurityLimits.virusTitle`, text: `SecurityLimits.virusText` },
   { title: `SecurityLimits.auditTitle`, text: `SecurityLimits.auditText` },

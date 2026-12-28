@@ -1212,8 +1212,6 @@ SecurityLimits.diskTitle	a54e686ba9e621f8
 SecurityLimits.endToEndText	3b44e02436ff1d40
 SecurityLimits.endToEndTitle	c6d3aa82315d463a
 SecurityLimits.intro	b615a7d074f282f1
-SecurityLimits.placeText	a44ab0f00ab2b019
-SecurityLimits.placeTitle	d7d21daa5ca50562
 SecurityLimits.rewardText	aa4652e975f65af4
 SecurityLimits.rewardTitle	f8ff52c69dc10d6b
 SecurityLimits.self	c9d90f080492913b
@@ -1246,7 +1244,7 @@ SecurityReport.what	863fd8ef5f20c51d
 SecuritySummary.bank	6ef5bfe3d3c63b68
 SecuritySummary.limits	cc49dd1ad0a164ef
 SecuritySummary.where	39fd6f40cc417b9f
-SecurityWhere.backup	cb61c5017be1c87b
+SecurityWhere.backup	038648609b644d06
 SecurityWhere.entry	29b2f26e4b083903
 SecurityWhere.privacy	c5430a1354dcd925
 SecurityWhere.server	e55fa1a2b058af20

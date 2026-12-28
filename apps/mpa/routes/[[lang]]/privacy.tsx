@@ -528,8 +528,8 @@ export default define.page(function Privacy({ state }) {
         ? (
           <>
             <p>
-              This website counts visits with Umami, which I host myself, so the numbers reach no
-              other company. It sets no cookies and stores nothing that names you: no IP address, no
+              This website counts visits with Umami, which I host myself, and I share the numbers
+              with no one. It sets no cookies and stores nothing that names you: no IP address, no
               email address, and nothing that follows you to other sites.
             </p>
             <p>
@@ -568,9 +568,9 @@ export default define.page(function Privacy({ state }) {
         <li>27 December 2026: feedback, blog comments and the apps you approve.</li>
         <li>28 December 2026: how long backups keep deleted data has no exact number yet.</li>
         <li>
-          28 December 2026: the server and its backups are in Vietnam, not in Singapore as this page
-          said before; Cloudflare's bot check; what a bill reminder by email holds; and the
-          read-only view an operator can open to help you.
+          28 December 2026: the server is in Vietnam, not in Singapore as this page said before;
+          Cloudflare's bot check; what a bill reminder by email holds; and the read-only view an
+          operator can open to help you.
         </li>
         <li>28 December 2026: what is kept about a payment, a one-time purchase included.</li>
         <li>
