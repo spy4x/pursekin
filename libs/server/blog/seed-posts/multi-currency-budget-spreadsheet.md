@@ -50,7 +50,8 @@ The currency, the rate and the converted amount fill themselves in. The Month sh
 income, spending and what is left of each budget.
 
 Your main currency is one cell on the first sheet. Pick yen and the totals lose their decimals,
-because you can't pay with half a yen.
+because you can't pay with half a yen. The example's rates are in dollars, so type new ones when you
+change it.
 
 ## Which three columns does a multi-currency budget need?
 
@@ -97,8 +98,8 @@ That is $200 of extra spending in a month that is already over. You didn't buy a
 went up, and your rent from 1 December went up with it, on paper only.
 
 You can do this yourself. The last sheet, The trap, holds both versions. Change its euro rate to
-1.25 and watch which column moves. Then add a new row with 1.25 to Rates: December stays
-at $1,818.72, and only Accounts moves.
+1.25 and watch which column moves. Then add a row to Rates dated 15 January 2027, with 1.25 for the
+euro and 0.0062 for the yen: December stays at $1,818.72, and only Accounts moves.
 
 Accounts is supposed to move. "What do I have today?" is a question for today's rate. "What did I
 spend in December?" is a question for December's.
@@ -109,10 +110,11 @@ In Google Sheets with `GOOGLEFINANCE`, in Excel with `STOCKHISTORY`, and anywher
 
 ![A badger in a sommelier's apron holds a bottle up to the candlelight and squints at the coin inside, trying to tell the year.](/shots/blog-sheet-coin-cellar.svg)
 
-I ran every formula inside the file in two programs, LibreOffice 26.8 and Gnumeric 1.12, on 28
+Every formula inside the file was run in two programs, LibreOffice 26.8 and Gnumeric 1.12, on 28
 December 2026, and the totals matched. They are old, common functions such as `SUMIFS` and `MATCH`,
-which Excel and Google Sheets have too, but I haven't opened the file there. The two formulas below exist only in Google Sheets and Excel.
-I put them together from Google's and Microsoft's pages, read the same day, and have not run them.
+which Excel and Google Sheets have too, but the file has not been opened in either of them yet. The
+two formulas below exist only in Google Sheets and Excel. They are put together from Google's and
+Microsoft's pages, read the same day, and have not been run.
 
 ### Google Sheets: currency conversion on a date
 
@@ -140,7 +142,8 @@ This asks for one day's closing rate without the header row. Microsoft's
 says it needs Microsoft 365 Personal, Family, Business Standard or Business Premium. Currency pairs
 aren't on that page. They are in
 [the Excel team's announcement](https://techcommunity.microsoft.com/blog/excelblog/announcing-stockhistory/1404338),
-which also says weekends are skipped.
+which also says weekends are skipped. If the text form fails, the announcement suggests turning the
+pair into the Stocks data type first.
 
 Excel's [Currencies data type](https://support.microsoft.com/en-us/excel/get-a-currency-exchange-rate)
 needs Microsoft 365 as well, and gives you the current rate. For last month that is the wrong
@@ -153,8 +156,8 @@ The European Central Bank publishes
 on working days, around 16:00 Central European Time. They say what 1 euro is worth. If euro is your
 main currency, turn them around: for a dollar at 1.16 per euro, type `=1/1.16`.
 
-One row a week is plenty for a household. Always add a new row, and leave the old ones alone. December
-still needs them.
+One row a week is plenty for a household. Always add the new row at the bottom, and leave the old
+ones alone. December still needs them.
 
 ## How do you move money between your own accounts?
 
@@ -195,7 +198,7 @@ This file has edges of its own: 15 accounts, 8 currencies besides the main one, 
 
 If you recognise yourself in that list, Pursekin keeps the same three things for every payment and
 [finds the rate of the day itself](/features/multi-currency). It writes
-[a transfer once, with both amounts](/features/transfers). If you budget in YNAB, there is
+a transfer once, with both amounts. If you budget in YNAB, there is
 [a workaround for two currencies](/blog/does-ynab-support-multiple-currencies) there too.
 
 And if the doghouse still fits the dog, keep the doghouse.
