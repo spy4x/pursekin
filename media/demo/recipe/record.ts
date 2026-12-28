@@ -47,7 +47,7 @@ const MAX_SECONDS = 60
 
 const TITLE = `Pursekin`
 /** The encoder takes one line of at most 64 characters. */
-const CLAIM = `A finance tracker for a person or a family, in any currency`
+const CLAIM = `Multi-currency budget app for couples, families and individuals`
 const END = `github.com/spy4x/pursekin`
 
 /** What the video types and picks: made up, like the household. */

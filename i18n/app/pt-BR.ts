@@ -1443,7 +1443,6 @@ export default {
   "OnboardingCard.goTo": "Ir para {place}",
   "OnboardingCard.goToHighlighted": "Ir para o item destacado",
   "OnboardingCard.title": "Primeiros passos",
-  "OnboardingCard.firstSteps": "Primeiros passos",
   "OnboardingCard.tourOffer": "Chegou agora? Faça um tour rápido.",
   "OnboardingCard.tourStart": "Fazer o tour",
   "OnboardingCard.tourSkip": "Pular o tour",

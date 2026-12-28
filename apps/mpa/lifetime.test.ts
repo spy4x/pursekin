@@ -267,7 +267,7 @@ describe(`the lifetime plan on the website`, () => {
     )
     expect(terms).toContain(`One household of up to ${HOUSEHOLD.entitlements.limits.maxMembers} `)
     expect(terms).toContain(`If you ask within ${HOUSEHOLD.refundDays} days of paying once`)
-    expect(terms).toContain(`I e-mail you at least 90 days before`)
+    expect(terms).toContain(`I email you at least 90 days before`)
   })
 })
 

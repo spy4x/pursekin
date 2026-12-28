@@ -167,7 +167,7 @@ function PricingPlans(
                 class="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
                 href={href(SELF_HOST_GUIDE)}
               >
-                {t.t(`PricingSelfHost.deploy`)}
+                {t.t(`HomeCost.guide`)}
                 <IconArrowRight class="size-4" aria-hidden="true" />
               </a>
             </p>
