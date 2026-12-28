@@ -66,7 +66,7 @@ async function settle(page: Page, id: number, groupId: string): Promise<Actor> {
 async function seed(browser: Browser, contexts: BrowserContext[], ada: Page): Promise<Seeded> {
   const { pages, ids } = await signUpPeople(browser, contexts, ada)
   const household = await seedHousehold(ada, ids.get(ADA)!, SAMPLE_NOW)
-  await storeSampleRates()
+  await storeSampleRates(household.householdId)
   return {
     household,
     ada: await settle(ada, ids.get(ADA)!, household.householdId),

@@ -15,8 +15,9 @@ is committed: the website serves the files, nothing builds them at deploy time.
 1. Start the development stack with the admin panel (`admin` in `COMPOSE_PROFILES`): run
    `deno task proxy:start` and `deno task dev` from the repository root. The script talks to
    `http://app.localhost` and `http://admin.localhost`; `SHOTS_APP_URL` and `SHOTS_ADMIN_URL` change
-   them. `SHOTS_DB_URL` must name that stack's Postgres (`postgres://user:password@host:port/db`),
-   never a production one: the run deletes its exchange rates and stores the sample ones.
+   them. `SHOTS_DB_URL` must name that stack's Postgres on this machine
+   (`postgres://user:password@localhost:port/db`): the run deletes its exchange rates and stores the
+   sample ones, and refuses a database that does not hold the household it just made.
 2. Have `cwebp` (libwebp), `magick` (ImageMagick 7) and `tar` on the `PATH`.
 3. From `apps/mpa`: `deno task screenshots`.
    `deno task screenshots --og-only` renders only the social cards, from the shots already there.
