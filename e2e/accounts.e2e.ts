@@ -203,12 +203,12 @@ test.describe("accounts", () => {
         languages: ["en", "ru", "es", "de", "pt-BR", "fr", "ja", "zh-CN", "ar"],
         open: async (language) => {
           if (language !== "en") {
-            await page.goto("/profile/region")
-            await page.locator("[data-e2e=preferences-language-change]").click()
+            await page.keyboard.press("Escape")
+            await page.locator("[data-e2e=rail-shell-more]").click()
+            await page.locator("[data-e2e=app-shell-sheet-language]").click()
             await page.locator(`[data-e2e=language-dialog] [data-value="${language}"]`).click()
             await expect(page.locator("html")).toHaveAttribute("lang", language)
             await page.locator("[data-e2e=language-dialog-done]").click()
-            await page.goto("/accounts")
           }
           await expect(page.locator("html")).toHaveAttribute("lang", language)
           await expect(names).toHaveCount(2)
