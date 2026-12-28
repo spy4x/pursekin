@@ -10,6 +10,7 @@ import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
+import { useState } from "preact/hooks"
 import { act } from "preact/test-utils"
 import type { GuestSwitchState, OnboardingSteps } from "@domain/identity"
 import { FormatContext } from "@spy4x/preact-ui/format"
@@ -281,7 +282,9 @@ describe("GuestTakenScreen", () => {
     await type("[data-e2e=taken-password]", "their password")
     await submit("[data-e2e=taken-submit]")
     expect(calls).toEqual([])
-    expect(find("[data-e2e=taken-confirm]").textContent).toContain("3 notes and 1 group")
+    expect(find("[data-e2e=taken-confirm]").textContent).toContain(
+      "1 group, with every account and entry",
+    )
     await click("[data-e2e=taken-confirm] [data-e2e=confirm-dialog-confirm]")
     expect(calls).toEqual([["delete", "their password", undefined]])
   })
@@ -387,6 +390,99 @@ describe("GuestBanner", () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
     expect(hidden).toBe(true)
     expect(document.activeElement?.tagName).toBe("H1")
+  })
+
+  const task = { href: "/notes/1", message: "GuestScreens.demoTask" }
+  const demoWipe = new Date("2026-01-16T08:00:00Z")
+  const withTask = async (wipeAt: Date | null, address: string | null) => {
+    await mount(
+      <GuestBanner wipeAt={wipeAt} signUpUrl={address} task={task} onDismiss={() => {}} />,
+    )
+    return [...find("[data-e2e=guest-banner]").querySelectorAll("a, button")].map((control) => [
+      control.textContent || control.getAttribute("aria-label"),
+      control.getAttribute("href"),
+    ])
+  }
+
+  it("offers the demo's task after the real sign-up link and before Hide", async () => {
+    expect(await withTask(demoWipe, signUpUrl)).toEqual([
+      ["Create your real account", signUpUrl],
+      ["Find the monthly rent", "/notes/1"],
+      ["Hide this message", null],
+    ])
+    expect(find("[data-e2e=guest-banner]").textContent).toContain(
+      "Create your real account Try it: Find the monthly rent",
+    )
+  })
+
+  it("offers the demo's task alone without the real product's address", async () => {
+    expect(await withTask(demoWipe, null)).toEqual([
+      ["Find the monthly rent", "/notes/1"],
+      ["Hide this message", null],
+    ])
+  })
+
+  it("offers no task outside the demo", async () => {
+    expect((await withTask(null, signUpUrl)).map(([label]) => label)).toEqual([
+      "Keep your account",
+      "Hide this message",
+    ])
+  })
+
+  /** The banner over a page whose heading `navigate` replaces, as a route change does. */
+  const overPages = async () => {
+    const visited: string[] = []
+    function Pages() {
+      const [path, setPath] = useState("/notes")
+      const navigate = (href: string) => {
+        visited.push(href)
+        setPath(href)
+      }
+      return (
+        <>
+          <GuestBanner
+            wipeAt={demoWipe}
+            signUpUrl={null}
+            task={task}
+            navigate={navigate}
+            onDismiss={() => {}}
+          />
+          <main>
+            <h1 key={path}>{path}</h1>
+          </main>
+        </>
+      )
+    }
+    await mount(<Pages />)
+    return visited
+  }
+  const clickTask = async (modifiers: { ctrlKey?: boolean } = {}) => {
+    const event = new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ...modifiers,
+    }) as unknown as MouseEvent
+    await act(() => {
+      find("a[href='/notes/1']").dispatchEvent(event)
+    })
+    return event.defaultPrevented
+  }
+
+  it("follows the task in the app and focuses the new page's heading", async () => {
+    const visited = await overPages()
+    expect(await clickTask()).toBe(true)
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(visited).toEqual(["/notes/1"])
+    expect(document.activeElement?.textContent).toBe("/notes/1")
+  })
+
+  it("leaves a modified click on the task to the browser", async () => {
+    const visited = await overPages()
+    const before = document.activeElement
+    expect(await clickTask({ ctrlKey: true })).toBe(false)
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(visited).toEqual([])
+    expect(document.activeElement === before).toBe(true)
   })
 })
 

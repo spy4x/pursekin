@@ -1489,7 +1489,7 @@ export default {
   "GuestProfile.deleteSummary": "Deletes this guest account and everything in it, right away.",
   "GuestProfile.deleteTitle": "Delete this guest account?",
   "GuestProfile.deleteText":
-    "This deletes its notes and groups right away, and nobody can bring them back: a guest account has no sign-in method to restore it with. Export a group first if you want a copy.",
+    "This deletes its groups, with their accounts and entries, right away, and nobody can bring them back: a guest account has no sign-in method to restore it with. Export a group first if you want a copy.",
   "GuestProfile.typeWord": "Type “{word}” to confirm",
   "GuestProfile.deleteForGood": "Delete for good",
   "GuestProfile.inviteTitle": "Inviting needs a sign-in method",
@@ -1540,6 +1540,7 @@ export default {
   "GuestScreens.tryFromSignInDemo": "You'll get a new account with sample data to explore.",
   "GuestScreens.demoWipe": "Public demo, wiped every day at {time}.",
   "GuestScreens.createRealAccount": "Create your real account",
+  "GuestScreens.demoTask": "Try it: <task>Find the monthly rent</task>",
   "GuestScreens.banner":
     "This account lives only in this browser. If the browser's data is cleared, it's gone. Add a sign-in method to keep it.",
   "GuestScreens.hide": "Hide this message",
@@ -1606,9 +1607,9 @@ export default {
     "other": "{count} groups",
   },
   "GuestScreens.confirmEmail":
-    "This deletes its {notes} and {groups} and signs you in to <email>{email}</email>. You can't undo this.",
+    "This deletes its {groups}, with every account and entry, and signs you in to <email>{email}</email>. You can't undo this.",
   "GuestScreens.confirmAccount":
-    "This deletes its {notes} and {groups} and signs you in to that account. You can't undo this.",
+    "This deletes its {groups}, with every account and entry, and signs you in to that account. You can't undo this.",
   "GuestScreens.signOutTitle": "Sign out of a guest account?",
   "GuestScreens.signOutAnyway": "Sign out anyway",
   "GuestScreens.signOutText":

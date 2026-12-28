@@ -1334,7 +1334,7 @@ export default {
   "GuestProfile.deleteSummary": "このゲストアカウントと、その中のすべてをすぐに削除します。",
   "GuestProfile.deleteTitle": "このゲストアカウントを削除しますか？",
   "GuestProfile.deleteText":
-    "メモとグループがすぐに削除され、誰にも元に戻せません。ゲストアカウントには、復元に使えるログイン方法がないためです。コピーを残したい場合は、先にグループをエクスポートしてください。",
+    "グループが、口座と取引も含めてすぐに削除され、誰にも元に戻せません。ゲストアカウントには、復元に使えるログイン方法がないためです。コピーを残したい場合は、先にグループをエクスポートしてください。",
   "GuestProfile.typeWord": "確認のため「{word}」と入力してください",
   "GuestProfile.deleteForGood": "完全に削除",
   "GuestProfile.inviteTitle": "招待するにはログイン方法が必要です",
@@ -1388,6 +1388,7 @@ export default {
   "GuestScreens.tryFromSignInDemo": "見て回れるサンプルデータ入りの新しいアカウントが作られます。",
   "GuestScreens.demoWipe": "公開デモです。毎日{time}に消去されます。",
   "GuestScreens.createRealAccount": "本番のアカウントを作成",
+  "GuestScreens.demoTask": "お試し：<task>毎月の家賃を見つける</task>",
   "GuestScreens.banner":
     "このアカウントはこのブラウザの中にしかありません。ブラウザのデータが消去されると、なくなってしまいます。残すには、ログイン方法を追加してください。",
   "GuestScreens.hide": "このメッセージを非表示",
@@ -1449,9 +1450,9 @@ export default {
     "other": "グループ{count}件",
   },
   "GuestScreens.confirmEmail":
-    "{notes}と{groups}を削除し、<email>{email}</email>でログインします。この操作は元に戻せません。",
+    "{groups}を、口座と取引もすべて含めて削除し、<email>{email}</email>でログインします。この操作は元に戻せません。",
   "GuestScreens.confirmAccount":
-    "{notes}と{groups}を削除し、そのアカウントでログインします。この操作は元に戻せません。",
+    "{groups}を、口座と取引もすべて含めて削除し、そのアカウントでログインします。この操作は元に戻せません。",
   "GuestScreens.signOutTitle": "ゲストアカウントからログアウトしますか？",
   "GuestScreens.signOutAnyway": "ログアウトする",
   "GuestScreens.signOutText":

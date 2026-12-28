@@ -127,7 +127,8 @@ from these steps.
    `recordQueued` from `noteAttachmentsStore`'s kind.
 7. In `apps/spa/src/state/tags.ts`, delete the `currentLayer` and `offlineTags` imports, and export
    `createTagsStore(onlineTags)`. Its optional `readSent` dependency can go as the notes' one
-   does.
+   does. In `apps/spa/src/state/groups.ts`, delete the `currentLayer` import, the layer lookup
+   and the `if` block that calls `pruneCopies`.
 8. In `apps/spa/src/state/transactions.ts`, delete the `currentLayer` and `offlineTransactions`
    imports, and pass `onlineTransactions` to `createTransactionsStore` as it is. In
    `apps/spa/src/state/transfers.ts`, delete the `currentLayer` and `offlineTransfers` imports, and
