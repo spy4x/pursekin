@@ -265,6 +265,7 @@ export default {
   "PricingHousehold.once": "{once} una sola vez",
   "PricingHousehold.onceNote":
     "Sin renovaciones. Tendrás acceso mientras funcione la nube de Pursekin.",
+  "PricingHousehold.laterPrice": "precio después de la oferta",
   "PricingHousehold.onceEnds": "{once} hasta el {date} inclusive (UTC); después, {later}.",
   "PricingHousehold.members": "Hasta {members} personas, cada una con su propia cuenta de usuario",
   "PricingHousehold.partner": "Invitar a tu pareja nunca cuesta más",

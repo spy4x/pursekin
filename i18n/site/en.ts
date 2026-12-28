@@ -254,6 +254,7 @@ export default {
   },
   "PricingHousehold.once": "{once} once",
   "PricingHousehold.onceNote": "No renewals. Access lasts as long as Pursekin's cloud runs.",
+  "PricingHousehold.laterPrice": "price after the offer",
   "PricingHousehold.onceEnds": "{once} through {date} (UTC), then {later}.",
   "PricingHousehold.members": "Up to {members} people, each with their own login",
   "PricingHousehold.partner": "Inviting your partner never costs more",

@@ -259,6 +259,7 @@ export default {
   },
   "PricingHousehold.once": "{once} مرة واحدة",
   "PricingHousehold.onceNote": "بلا تجديد. يستمر الوصول ما دامت سحابة Pursekin تعمل.",
+  "PricingHousehold.laterPrice": "السعر بعد انتهاء العرض",
   "PricingHousehold.onceEnds": "{once} حتى نهاية يوم {date} (UTC)، ثم {later}.",
   "PricingHousehold.members": "حتى {members} أشخاص، لكل منهم حساب مستخدم خاص",
   "PricingHousehold.partner": "دعوة شريك حياتك لا تزيد السعر أبدًا",

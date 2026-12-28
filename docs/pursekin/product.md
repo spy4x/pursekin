@@ -74,8 +74,8 @@ natural-language entry, and MCP tools for Pursekin's own records
   year free as founding testers, in exchange for feedback, then the founding price. The first
   100 paying groups get the founding price, $3 a month or $30 a year, kept while they stay
   subscribed and shown with a real count and no timer. The lifetime plan's New Year price ends on
-  its stated day and is not extended. No countdowns, crossed-out prices, fake deadlines or fake
-  scarcity.
+  its stated day and is not extended. Show the standard price struck through beside each offer.
+  State when it applies. No countdowns, fake deadlines or fake scarcity.
 - **Referral.** A free month for both groups. The friend's month comes after their first
   payment; the referrer's once that payment has cleared the 30-day refund window. Credit, never
   cash, with no yearly cap. Built once in Seed (https://github.com/spy4x/seed/issues/741).
@@ -93,8 +93,8 @@ server's Traefik and shared monitoring. Production has run in Vietnam since 2026
 backups have been there since 2026-12-02; before that, production was in Singapore and its backups
 in Singapore and Vietnam. Once 10 households pay, Pursekin moves to a Hetzner
 dedicated server in the EU with encrypted disks, and its backups to Hetzner's object storage
-(https://github.com/spy4x/pursekin/issues/140). The public demo is a separate deployment with its own database. The new Pursekin
-starts with an empty database: nothing moves from the old one.
+(https://github.com/spy4x/pursekin/issues/140). The public demo is a separate deployment with its
+own database. The new Pursekin starts with an empty database: nothing moves from the old one.
 
 ## The owner's decisions
 
@@ -140,8 +140,8 @@ Not the owner's decisions: defaults the lead took on 2026-11-03 and 2026-11-04, 
 can change.
 
 - NeatSoft PTE LTD as the data controller, since it contracts and invoices for the owner. Where
-  Pursekin runs is the owner's decision of 2026-11-06: the owner's own server first (now in Vietnam), then a
-  Hetzner dedicated server in the EU once 10 households pay
+  Pursekin runs is the owner's decision of 2026-11-06: the owner's own server first (now in
+  Vietnam), then a Hetzner dedicated server in the EU once 10 households pay
   (https://github.com/spy4x/pursekin/issues/140).
 - Every sum and conversion throws instead of rounding when it passes JavaScript's safe-integer
   range; a balance past it is shown as too large, never rounded. Each coin gets only the decimals

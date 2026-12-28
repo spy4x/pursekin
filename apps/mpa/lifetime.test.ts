@@ -120,6 +120,15 @@ describe(`the lifetime plan on the website`, () => {
           expect(textOf(hero[0]), address).toContain(usd(price, language))
 
           expect(card, `${now} ${address}`).toContain(usd(price, language))
+          const struck = cards[1].match(/<s>(.*?)<\/s>/)
+          expect(struck ? textOf(struck[1]).trim() : null, address)
+            .toBe(later === null ? null : usd(later, language))
+          if (later !== null) {
+            const beforeStrike = textOf(cards[1].split(`<s>`)[0])
+            expect(beforeStrike, address).toMatch(/,\s+[^,\s][^,]*$/)
+            expect(plain(cards[1].match(/<bdi>(.*?)<\/bdi>/)?.[1] ?? ``), address)
+              .toBe(usd(price, language))
+          }
           expect(card.includes(usd(14900, language)), `${now} ${address}`)
             .toBe(price === 14900 || later === 14900)
           expect(card.includes(`(UTC)`) || card.includes(`（UTC）`), `${now} ${address}`)
@@ -154,7 +163,7 @@ describe(`the lifetime plan on the website`, () => {
     const get = website()
 
     expect(textOf(cardsOf(await at(BEFORE, () => body(get, `/pricing`)))[1]))
-      .toContain(`$99 through 10 January 2027 (UTC), then $149.`)
+      .toContain(`$99 once through 10 January 2027 (UTC), then $149.`)
     expect(textOf(await at(AFTER, () => body(get, `/pricing`)))).not.toMatch(/\$99|January 2027 \(/)
   })
 

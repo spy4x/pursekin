@@ -263,6 +263,7 @@ export default {
   },
   "PricingHousehold.once": "{once} один раз",
   "PricingHousehold.onceNote": "Без продлений. Доступ сохраняется, пока работает облако Pursekin.",
+  "PricingHousehold.laterPrice": "цена после акции",
   "PricingHousehold.onceEnds": "{once} — по {date} включительно (UTC), затем {later}.",
   "PricingHousehold.members": "До {members} человек, у каждого свой аккаунт",
   "PricingHousehold.partner": "Пригласить партнёра — без доплаты",

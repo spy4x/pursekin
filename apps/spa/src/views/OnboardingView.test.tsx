@@ -34,8 +34,8 @@ const NAMES = [
   "requestAnimationFrame",
   "cancelAnimationFrame",
   "HTMLElement",
-  "MutationObserver",
   "Element",
+  "MutationObserver",
   "innerWidth",
   "innerHeight",
 ] as const
@@ -46,7 +46,6 @@ const own = Object.fromEntries(
 beforeAll(() => {
   // Preact draws into `document`, the router reads `location` and `history`, and the library's
   // tour needs the rest (see `libs/ui/overview/onboarding.test.tsx`).
-  Object.assign(window.document, { elementsFromPoint: () => [] })
   Object.assign(
     globalThis,
     Object.fromEntries(NAMES.map((name) => {
