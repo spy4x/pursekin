@@ -14,9 +14,10 @@ export const accountDependencies: AccountHandlerDependencies = {
 }
 
 /**
- * The household total runs on the accounts, the household settings and the rates tables. Today is
- * the server's UTC date: the rate job stores rates by the ECB's date, which is a UTC day too.
- * "How much do we have?" on the overview is the same read.
+ * The household total runs on the accounts, their positions and stored security prices, the
+ * household settings and the rates tables. Today is the server's UTC date: the rate job stores
+ * rates by the ECB's date, which is a UTC day too. "How much do we have?" on the overview is the
+ * same read.
  */
 export const accountTotalDependencies = {
   ...accountDependencies,
