@@ -36,7 +36,7 @@ signing up. They have an account of their own, so nobody shares a password.
 | Viewer | See everything, change nothing.                                         |
 | Editor | Also add and change accounts, transactions, categories and budgets.     |
 | Admin  | Also invite people, change roles and change the household's settings.   |
-| Owner  | Also pay for the plan, export the data, and hand over or delete the group. |
+| Owner  | Also <!-- cloud -->pay for the plan, <!-- /cloud -->export the data, and hand over or delete the group. |
 
 To change a role, open the menu next to the person on the **Members** tab, and choose **Make
 Editor** or another one. **Remove from group** is in the same menu.
@@ -44,8 +44,8 @@ Editor** or another one. **Remove from group** is in the same menu.
 ## What they will see
 
 Everyone in a group sees all of its accounts and transactions. There is no hidden account. To keep
-something to yourself, make a second group with **New group** and put it there. On the cloud, each
-group needs a plan of its own.
+something to yourself, make a second group with **New group** and put it there.<!-- cloud --> On the
+cloud, each group needs a plan of its own.<!-- /cloud -->
 
 ## When something goes wrong
 
@@ -55,8 +55,13 @@ group needs a plan of its own.
   Create a new one.
 - **"This invitation was sent to a different email".** They signed in with another address. They can
   add yours to their profile and verify it, or you create an invitation without an email.
+<!-- cloud -->
+
 - **The group is full or has no plan.** The cloud plan covers up to 6 people, and inviting someone
   costs nothing extra. Without a plan, only the owner fits.
+
+<!-- /cloud -->
+
 - **You can't invite anyone.** Guest accounts and the public demo can't. Neither can a viewer or an
   editor.
 
