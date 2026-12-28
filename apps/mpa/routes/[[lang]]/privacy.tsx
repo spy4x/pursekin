@@ -348,6 +348,12 @@ export default define.page(function Privacy({ state }) {
         your profile and settings, and your feedback with its replies. What you entered in a
         household someone else owns stays there, shown as entered by "Deleted user".
       </p>
+      <p>
+        A household you had already deleted, still within its 30 days, is the exception. If another
+        member is an admin there with an active account, it passes to them, or to the
+        longest-standing one if there are several, and they can restore it until the 30 days end.
+        Otherwise it is deleted with your account.
+      </p>
 
       <CookiesSection />
 
