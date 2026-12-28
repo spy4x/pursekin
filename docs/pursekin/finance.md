@@ -243,7 +243,7 @@ Rules:
 - The rule's account and category are checked like an entry's:
   [`assertRuleReferences`](../../libs/domain/recurring/+lib.ts).
 - The job makes the dates after the last one made, through today, skipped dates left out, at most
-  100 at a time: [`dueOccurrences`](../../libs/domain/recurring/+lib.ts).
+  100 per household per run: [`dueOccurrences`](../../libs/domain/recurring/+lib.ts).
 - A rule with a count that is used up is never due again:
   [`countUsedUp`](../../libs/domain/recurring/+lib.ts).
 - A date can be skipped only if it is an occurrence:
