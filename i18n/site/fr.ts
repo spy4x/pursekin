@@ -1849,7 +1849,7 @@ export default {
   "SecurityWhere.entry":
     "Vos requêtes arrivent d’abord sur un serveur à Singapour que NeatSoft loue à Hetzner. Il les transmet au serveur de Pursekin. Pour cela, il ouvre le chiffrement un instant, puis chiffre de nouveau les requêtes.",
   "SecurityWhere.backup":
-    "Chaque nuit, Pursekin fait une sauvegarde chiffrée. Deux copies sont conservées sur des machines qui appartiennent à NeatSoft.",
+    "Chaque nuit, Pursekin fait une sauvegarde chiffrée. Deux copies sont conservées sur des machines qui appartiennent à NeatSoft, et une chez un fournisseur de stockage en ligne qui ne peut pas la lire.",
   "SecurityWhere.privacy": "Lire la page de confidentialité",
   "SecurityProtection.title": "Ce qui les protège",
   "SecurityProtection.wayTitle": "En chemin",
@@ -1888,9 +1888,6 @@ export default {
   "SecurityLimits.diskTitle": "Le disque du serveur n’est pas encore chiffré",
   "SecurityLimits.diskText":
     "Une personne qui volerait le disque pourrait lire ce qu’il contient. Les sauvegardes, elles, sont chiffrées.",
-  "SecurityLimits.placeTitle": "Pas de sauvegarde dans un deuxième lieu",
-  "SecurityLimits.placeText":
-    "Les deux copies sont au même endroit : un seul sinistre là-bas pourrait détruire les deux.",
   "SecurityLimits.deletedTitle":
     "Pas de date exacte pour les données supprimées dans les sauvegardes",
   "SecurityLimits.deletedText":

@@ -1331,7 +1331,18 @@ describe("the public website", () => {
     const { html } = await page("/privacy")
 
     expect(html).toContain(`stored in Vietnam, on a server NeatSoft runs itself`)
-    expect(html).toContain(`NeatSoft&#39;s own machines, in Vietnam too`)
+    expect(html).toContain(`so no hosting company holds the live data.`)
+    expect(html).toContain(
+      `Its backups are encrypted before they leave that server and kept on NeatSoft&#39;s own ` +
+        `machines and with a cloud storage provider, which cannot read them.`,
+    )
+    expect(html).toContain(
+      `<strong>A cloud storage provider</strong>: keeps a copy of the backups, encrypted before ` +
+        `they arrive, so it cannot read them.`,
+    )
+    expect(html).toContain(
+      `28 December 2026: an encrypted copy of the backups with a cloud storage provider.`,
+    )
     expect(html).toContain(`the EU has not recognised the data protection law of Vietnam`)
     expect(html).not.toContain(`stored in Singapore`)
     expect(html).toContain(`<strong>Cloudflare</strong>`)
@@ -1550,11 +1561,18 @@ describe("the public website", () => {
     expect(html).toContain(`data-analytics-submit="newsletter-subscribe"`)
   })
 
+  it("says on the security page that a cloud storage provider keeps an encrypted copy of the backups", async () => {
+    const { html } = await page("/security")
+
+    expect(html).toContain(`and one with a cloud storage provider that cannot read it.`)
+    expect(html).not.toContain(`No backup in a second location`)
+  })
+
   it("says on the privacy page that visits are counted in a self-hosted Umami without cookies, and what it records", async () => {
     const { html } = await page("/privacy", withAnalytics)
 
     expect(html).toContain(`<h2 id="website">This website and its statistics</h2>`)
-    expect(html).toContain("counts visits with Umami, which I host myself")
+    expect(html).toContain("which I host myself, and I share the numbers with no one")
     expect(html).toContain("It sets no cookies")
     expect(html).toContain("If your browser sends Do Not Track, nothing is counted.")
     expect(html).not.toContain("There are no advertising cookies, no analytics")

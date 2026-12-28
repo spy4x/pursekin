@@ -1637,7 +1637,7 @@ export default {
   "SecurityWhere.entry":
     "你的请求先到达新加坡的一台服务器，它由 NeatSoft 向 Hetzner 租用，再转交给 Pursekin 的服务器。为此，它会短暂解开加密，然后重新加密这些请求。",
   "SecurityWhere.backup":
-    "每天晚上，Pursekin 都会做一份加密备份。两份副本保存在归 NeatSoft 所有的机器上。",
+    "每天晚上，Pursekin 都会做一份加密备份。两份副本保存在归 NeatSoft 所有的机器上，另一份存放在一家无法读取其内容的云存储服务商那里。",
   "SecurityWhere.privacy": "阅读隐私页面",
   "SecurityProtection.title": "靠什么保护",
   "SecurityProtection.wayTitle": "传输途中",
@@ -1674,8 +1674,6 @@ export default {
   "SecurityLimits.endToEndText": "服务器需要读取你的数据来计算总额，所以运营服务器的人也能读到。",
   "SecurityLimits.diskTitle": "服务器的磁盘还没有加密",
   "SecurityLimits.diskText": "如果有人偷走磁盘，就能读到上面的内容。备份是加密的。",
-  "SecurityLimits.placeTitle": "没有存放在另一个地点的备份",
-  "SecurityLimits.placeText": "两份副本在同一个地点，那里的一场灾难就可能毁掉两份。",
   "SecurityLimits.deletedTitle": "已删除的数据何时从备份中消失，没有确切日期",
   "SecurityLimits.deletedText":
     "你删除的数据还会在较早的备份里保留一段时间。我还不能告诉你确切的天数。",

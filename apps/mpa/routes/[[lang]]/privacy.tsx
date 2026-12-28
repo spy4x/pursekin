@@ -98,7 +98,8 @@ export default define.page(function Privacy({ state }) {
       </p>
       <p>
         Your household's data is stored in Vietnam, on a server NeatSoft runs itself, so no hosting
-        company holds it. Its encrypted backups are kept on NeatSoft's own machines, in Vietnam too.
+        company holds the live data. Its backups are encrypted before they leave that server and
+        kept on NeatSoft's own machines and with a cloud storage provider, which cannot read them.
         Your requests reach that server through one that NeatSoft rents from Hetzner in Singapore,
         which passes them on. Once Pursekin has more paying households, it moves to a dedicated
         server at Hetzner in the European Union, and this page changes before it does.
@@ -186,6 +187,10 @@ export default define.page(function Privacy({ state }) {
           <strong>Exchange-rate sources</strong>: Frankfurter, which publishes the rates of the
           European Central Bank and other official sources, and a rate provider for the currencies
           those lack. They receive currency codes and dates, never amounts.
+        </li>
+        <li>
+          <strong>A cloud storage provider</strong>: keeps a copy of the backups, encrypted before
+          they arrive, so it cannot read them.
         </li>
         {state.analytics && (
           <li>
@@ -372,8 +377,8 @@ export default define.page(function Privacy({ state }) {
         ? (
           <>
             <p>
-              This website counts visits with Umami, which I host myself, so the numbers reach no
-              other company. It sets no cookies and stores nothing that names you: no IP address, no
+              This website counts visits with Umami, which I host myself, and I share the numbers
+              with no one. It sets no cookies and stores nothing that names you: no IP address, no
               email address, and nothing that follows you to other sites.
             </p>
             <p>
@@ -412,15 +417,18 @@ export default define.page(function Privacy({ state }) {
         <li>27 December 2026: feedback, blog comments and the apps you approve.</li>
         <li>28 December 2026: how long backups keep deleted data has no exact number yet.</li>
         <li>
-          28 December 2026: the server and its backups are in Vietnam, not in Singapore as this page
-          said before; Cloudflare's bot check; what a bill reminder by email holds; and the
-          read-only view an operator can open to help you.
+          28 December 2026: the server is in Vietnam, not in Singapore as this page said before;
+          Cloudflare's bot check; what a bill reminder by email holds; and the read-only view an
+          operator can open to help you.
         </li>
         <li>28 December 2026: what is kept about a payment, a one-time purchase included.</li>
         <li>
           28 December 2026: a correction. This page said that reading a statement with AI has a
           household setting and can use your own key. It has neither: it asks you for each file, and
           Pursekin's cloud does not offer it yet.
+        </li>
+        <li>
+          28 December 2026: an encrypted copy of the backups with a cloud storage provider.
         </li>
       </ul>
       <p>
