@@ -942,6 +942,8 @@ export default {
   "AlternativeYnab.rowPrice": "Cuesta menos de $50 al año",
   "AlternativeYnab.rowPriceNote":
     "Pursekin: gratis si lo alojas tú; la nube cuesta $40 al año, impuestos incluidos. YNAB: $109 al año, más impuestos donde corresponda.",
+  "AlternativeYnab.rowPriceNoteSelfHosted":
+    "Pursekin: gratis si lo alojas tú. YNAB: $109 al año, más impuestos donde corresponda.",
   "AlternativeYnab.sourceFaq": "FAQ de precios de YNAB",
   "AlternativeYnab.sourceCurrencies": "Ayuda de YNAB: varias monedas",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -967,6 +969,8 @@ export default {
   "AlternativeYnab.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeYnab.costAnswer":
     "YNAB cuesta $109 al año, más impuestos donde corresponda. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeYnab.costAnswerSelfHosted":
+    "YNAB cuesta $109 al año, más impuestos donde corresponda. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0.",
   "AlternativeActual.title": "Alternativa a Actual Budget con varias monedas",
   "AlternativeActual.description":
     "Actual Budget aún no admite varias monedas. Pursekin lleva cuentas en cualquier moneda y suma las que tienen tipo de cambio.",
@@ -1018,6 +1022,8 @@ export default {
   "AlternativeActual.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeActual.costAnswer":
     "Los dos son gratis si los alojas tú. Actual Budget tiene licencia MIT y Pursekin, AGPL-3.0. La nube de Pursekin cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeActual.costAnswerSelfHosted":
+    "Los dos son gratis si los alojas tú. Actual Budget tiene licencia MIT y Pursekin, AGPL-3.0.",
   "AlternativeFirefly.title": "Alternativa a Firefly III para parejas",
   "AlternativeFirefly.description":
     "Firefly III da un solo acceso por administración. En Pursekin la pareja lleva un presupuesto común, cada uno con su acceso, en cualquier moneda.",
@@ -1067,6 +1073,8 @@ export default {
   "AlternativeFirefly.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeFirefly.costAnswer":
     "Los dos son gratis si los alojas tú, con licencia AGPL-3.0. Según la FAQ de Firefly III, su creador no ofrece una versión alojada. La nube de Pursekin cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeFirefly.costAnswerSelfHosted":
+    "Los dos son gratis si los alojas tú, con licencia AGPL-3.0. Según la FAQ de Firefly III, su creador no ofrece una versión alojada.",
   "AlternativeMonarch.title": "Alternativa a Monarch Money para Europa",
   "AlternativeMonarch.description":
     "Monarch Money solo funciona en EE. UU. y Canadá, en dólares. Pursekin lleva cuentas en cualquier moneda y suma las que tienen tipo de cambio.",
@@ -1094,6 +1102,8 @@ export default {
   "AlternativeMonarch.rowPrice": "Cuesta menos de $50 al año",
   "AlternativeMonarch.rowPriceNote":
     "Pursekin: gratis si lo alojas tú; la nube cuesta $40 al año, impuestos incluidos. Monarch: desde $99,99 al año.",
+  "AlternativeMonarch.rowPriceNoteSelfHosted":
+    "Pursekin: gratis si lo alojas tú. Monarch: desde $99,99 al año.",
   "AlternativeMonarch.sourceCurrencies": "Ayuda de Monarch: monedas",
   "AlternativeMonarch.sourceFaq": "FAQ de Monarch",
   "AlternativeMonarch.sourceHouseholds": "Ayuda de Monarch: hogares",
@@ -1121,6 +1131,8 @@ export default {
   "AlternativeMonarch.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeMonarch.costAnswer":
     "El plan Core de Monarch cuesta $99,99 al año o $14,99 al mes, y el Plus $199,99 al año. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeMonarch.costAnswerSelfHosted":
+    "El plan Core de Monarch cuesta $99,99 al año o $14,99 al mes, y el Plus $199,99 al año. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0.",
   "AlternativeCopilot.title": "Alternativa a Copilot Money en Android y Europa",
   "AlternativeCopilot.description":
     "Copilot Money es solo para Apple y bancos de EE. UU., en dólares. Pursekin funciona en Android, en Europa y Reino Unido, con cuentas en cualquier moneda.",
@@ -1151,6 +1163,8 @@ export default {
   "AlternativeCopilot.rowPrice": "Cuesta menos de $50 al año",
   "AlternativeCopilot.rowPriceNote":
     "Pursekin: gratis si lo alojas tú; la nube cuesta $40 al año, impuestos incluidos. Copilot: $109 al año en una oferta por tiempo limitado en lugar de $119, o $18 al mes.",
+  "AlternativeCopilot.rowPriceNoteSelfHosted":
+    "Pursekin: gratis si lo alojas tú. Copilot: $109 al año en una oferta por tiempo limitado en lugar de $119, o $18 al mes.",
   "AlternativeCopilot.sourceWeb": "Ayuda de Copilot: FAQ de la web",
   "AlternativeCopilot.sourceCurrencies": "Ayuda de Copilot: monedas internacionales",
   "AlternativeCopilot.sourceHouseholds": "Ayuda de Copilot: hogares",
@@ -1181,6 +1195,8 @@ export default {
   "AlternativeCopilot.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeCopilot.costAnswer":
     "Copilot Money cuesta $18 al mes, o $109 al año en una oferta por tiempo limitado en lugar de $119. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeCopilot.costAnswerSelfHosted":
+    "Copilot Money cuesta $18 al mes, o $109 al año en una oferta por tiempo limitado en lugar de $119. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0.",
   "AlternativeMaybe.title": "Alternativas a Maybe Finance: Sure y Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance está archivado. Sure, su fork comunitario, toma el relevo, y Pursekin es otra opción autoalojada. Datos citados y fechados, cara a cara.",
@@ -1228,6 +1244,8 @@ export default {
   "AlternativeMaybe.costQuestion": "¿Cuánto cuesta cada uno?",
   "AlternativeMaybe.costAnswer":
     "Los dos son gratis si los alojas tú, con licencia AGPL-3.0. La nube de Pursekin cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeMaybe.costAnswerSelfHosted":
+    "Los dos son gratis si los alojas tú, con licencia AGPL-3.0.",
   "AlternativeZenmoney.title": "Alternativa de código abierto a Zenmoney",
   "AlternativeZenmoney.description":
     "Zenmoney y Pursekin frente a frente: sincronización bancaria, apps, ordenador, monedas y precio. Datos con fuente y fecha, y cuándo quedarte en Zenmoney.",
@@ -1272,6 +1290,8 @@ export default {
     "Los dos tienen apps para iPhone y Android y un plan gratis. El plan gratis de Zenmoney sincroniza los bancos del segmento de habla rusa, excepto los bancos para empresas, y su plan de pago añade los bancos europeos. CoinKeeper importa de los bancos rusos que enumera con su plan de pago Platinum; Platinum PLUS además lee un extracto en PDF o una captura de pantalla del banco, y permite que hasta cinco personas compartan un presupuesto. Si quieres sincronizar tus bancos gratis o vives fuera de Rusia, te conviene más Zenmoney. Si quieres un gestor de código abierto para las monedas de tu hogar en tu propio servidor, elige Pursekin.",
   "AlternativeZenmoney.costAnswer":
     "Zenmoney es gratis, y su plan gratis ya sincroniza los bancos del segmento de habla rusa. Su suscripción añade los bancos europeos y cuesta algo distinto en cada país. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeZenmoney.costAnswerSelfHosted":
+    "Zenmoney es gratis, y su plan gratis ya sincroniza los bancos del segmento de habla rusa. Su suscripción añade los bancos europeos y cuesta algo distinto en cada país. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0.",
   "AlternativeCoinkeeper.title": "Alternativa a CoinKeeper para tu ordenador",
   "AlternativeCoinkeeper.description":
     "CoinKeeper y Pursekin frente a frente: importación de bancos rusos, apps, ordenador, monedas, familia y precio, con datos con fuente y fecha.",
@@ -1315,6 +1335,8 @@ export default {
     "Todavía no. Hoy Pursekin no puede importar una exportación de CoinKeeper.",
   "AlternativeCoinkeeper.costAnswer":
     "CoinKeeper es gratis hasta 10 categorías. Platinum cuesta 1490 ₽ al año y Platinum PLUS 3990 ₽ al año; los dos también se pueden pagar al mes o una sola vez. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeCoinkeeper.costAnswerSelfHosted":
+    "CoinKeeper es gratis hasta 10 categorías. Platinum cuesta 1490 ₽ al año y Platinum PLUS 3990 ₽ al año; los dos también se pueden pagar al mes o una sola vez. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget y Sure frente a Pursekin: monedas, un acceso por persona, sincronización bancaria e importación, con datos citados y fechados.",
@@ -1373,6 +1395,8 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "¿Cuánto cuesta cada una?",
   "AlternativeFireflyActualSure.costAnswer":
     "Las cuatro son gratis si las alojas tú. Firefly III, Sure y Pursekin tienen licencia AGPL-3.0, y Actual Budget, MIT. La nube de Pursekin cuesta $40 al año por hogar, impuestos incluidos.",
+  "AlternativeFireflyActualSure.costAnswerSelfHosted":
+    "Las cuatro son gratis si las alojas tú. Firefly III, Sure y Pursekin tienen licencia AGPL-3.0, y Actual Budget, MIT.",
   "HomeFaq.bankQuestion": "¿Pursekin se conecta a mi banco?",
   "FeatureAccounts.code": "Ver el código de las cuentas",
   "FeatureAccounts.fact1":
@@ -1523,6 +1547,8 @@ export default {
   "AudienceIndividuals.blockTitle": "Gratis en tu propio servidor",
   "AudienceIndividuals.blockBody":
     "Puedes alojar Pursekin en tu propio servidor con Docker Compose, gratis y con todas las funciones, o pagar la nube de Pursekin. Antes puedes probar la demo.",
+  "AudienceIndividuals.blockBodySelfHosted":
+    "Puedes alojar Pursekin en tu propio servidor con Docker Compose, gratis y con todas las funciones. Antes puedes probar la demo.",
   "AudienceIndividuals.limit1":
     "Conectarse a tu banco: tú añades las transacciones o importas el archivo de tu banco.",
   "AudienceIndividuals.limit2": "Dar asesoramiento financiero o fiscal.",

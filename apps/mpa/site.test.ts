@@ -11,7 +11,7 @@ import { handler as featurePage } from "./routes/[[lang]]/features/[slug].tsx"
 import { handler as audiencePage } from "./routes/[[lang]]/for/[slug].tsx"
 import { handler as alternativesHub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as alternativePage } from "./routes/[[lang]]/alternatives/[slug].tsx"
-import Home, { HOME_HEAD } from "./routes/index.tsx"
+import Home, { homeHead } from "./routes/index.tsx"
 import About, { ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
 import Contact, { CONTACT_UPDATED } from "./routes/[[lang]]/contact.tsx"
 import Security, { SECURITY_UPDATED } from "./routes/[[lang]]/security.tsx"
@@ -215,6 +215,7 @@ function heroActions(html: string): [string, string | undefined, string][] {
 describe("the public website", () => {
   it("answers the home page with its promise as the heading, the public demo first, then account creation and self-hosting, and its head tags", async () => {
     const { status, html } = await page("/")
+    const home = homeHead(siteTranslator("en"), true)
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe(
@@ -225,10 +226,10 @@ describe("the public website", () => {
       ["home-sign-up", `${spa}/sign-up`, "outline"],
       ["home-self-host", "/docs/self-host", "other"],
     ])
-    expect(html).toContain(`<title>${HOME_HEAD.title}</title>`)
+    expect(html).toContain(`<title>${home.title}</title>`)
     expect(html).toContain(`<link rel="canonical" href="${site}/"`)
     expect(metaContent(html, "og:url")).toBe(`${site}/`)
-    expect(metaContent(html, "description")).toBe(machineText(HOME_HEAD.description))
+    expect(metaContent(html, "description")).toBe(machineText(home.description))
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 

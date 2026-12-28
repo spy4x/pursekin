@@ -835,6 +835,8 @@ export default {
   "AlternativeYnab.rowPrice": "每年费用低于 $50",
   "AlternativeYnab.rowPriceNote":
     "Pursekin：可免费自托管；云服务每年 $40，含税。YNAB：每年 $109，适用税费另计。",
+  "AlternativeYnab.rowPriceNoteSelfHosted":
+    "Pursekin：可免费自托管。YNAB：每年 $109，适用税费另计。",
   "AlternativeYnab.sourceFaq": "YNAB 价格常见问题",
   "AlternativeYnab.sourceCurrencies": "YNAB 帮助：多币种",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -858,6 +860,8 @@ export default {
   "AlternativeYnab.costQuestion": "两者各要多少钱？",
   "AlternativeYnab.costAnswer":
     "YNAB 每年 $109，适用税费另计。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeYnab.costAnswerSelfHosted":
+    "YNAB 每年 $109，适用税费另计。Pursekin 基于 AGPL-3.0，可免费自托管。",
   "AlternativeActual.title": "Actual Budget 多币种替代方案",
   "AlternativeActual.description":
     "Actual Budget 暂不支持多币种。Pursekin 的账户支持任意币种，有汇率的币种会汇总成一个总额。",
@@ -904,6 +908,8 @@ export default {
   "AlternativeActual.costQuestion": "两者各要多少钱？",
   "AlternativeActual.costAnswer":
     "两者都可免费自托管。Actual Budget 采用 MIT 许可证，Pursekin 采用 AGPL-3.0。Pursekin 的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeActual.costAnswerSelfHosted":
+    "两者都可免费自托管。Actual Budget 采用 MIT 许可证，Pursekin 采用 AGPL-3.0。",
   "AlternativeFirefly.title": "适合伴侣共同记账的 Firefly III 替代",
   "AlternativeFirefly.description":
     "Firefly III 每个账本只对应一个账号。Pursekin 让伴侣共享家庭记账，每人用自己的账号登录，支持任意多种货币。",
@@ -946,6 +952,8 @@ export default {
   "AlternativeFirefly.costQuestion": "两者各要多少钱？",
   "AlternativeFirefly.costAnswer":
     "两者都基于 AGPL-3.0，可免费自托管。根据 Firefly III 的常见问题，它的作者不提供托管版本。Pursekin 的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeFirefly.costAnswerSelfHosted":
+    "两者都基于 AGPL-3.0，可免费自托管。根据 Firefly III 的常见问题，它的作者不提供托管版本。",
   "AlternativeMonarch.title": "适合欧洲用户的 Monarch Money 替代方案",
   "AlternativeMonarch.description":
     "Monarch Money 只在美国和加拿大可用，只认美元和加元。Pursekin 的账户支持任意币种，有汇率的币种会汇总成一个总额。",
@@ -972,6 +980,7 @@ export default {
   "AlternativeMonarch.rowPrice": "每年费用低于 $50",
   "AlternativeMonarch.rowPriceNote":
     "Pursekin：可免费自托管；云服务每年 $40，含税。Monarch：每年 $99.99 起。",
+  "AlternativeMonarch.rowPriceNoteSelfHosted": "Pursekin：可免费自托管。Monarch：每年 $99.99 起。",
   "AlternativeMonarch.sourceCurrencies": "Monarch 帮助：货币",
   "AlternativeMonarch.sourceFaq": "Monarch 常见问题",
   "AlternativeMonarch.sourceHouseholds": "Monarch 帮助：家庭",
@@ -998,6 +1007,8 @@ export default {
   "AlternativeMonarch.costQuestion": "两者各要多少钱？",
   "AlternativeMonarch.costAnswer":
     "Monarch 的 Core 套餐每年 $99.99 或每月 $14.99，Plus 套餐每年 $199.99。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeMonarch.costAnswerSelfHosted":
+    "Monarch 的 Core 套餐每年 $99.99 或每月 $14.99，Plus 套餐每年 $199.99。Pursekin 基于 AGPL-3.0，可免费自托管。",
   "AlternativeCopilot.title": "适合 Android 和欧洲用户的 Copilot Money 替代方案",
   "AlternativeCopilot.description":
     "Copilot Money 只支持 Apple 设备和美国银行，只用美元。Pursekin 能在 Android 上用，欧洲和英国都能用，账户支持任意币种。",
@@ -1028,6 +1039,8 @@ export default {
   "AlternativeCopilot.rowPrice": "每年费用低于 $50",
   "AlternativeCopilot.rowPriceNote":
     "Pursekin：可免费自托管；云服务每年 $40，含税。Copilot：限时优惠每年 $109（原价 $119），或每月 $18。",
+  "AlternativeCopilot.rowPriceNoteSelfHosted":
+    "Pursekin：可免费自托管。Copilot：限时优惠每年 $109（原价 $119），或每月 $18。",
   "AlternativeCopilot.sourceWeb": "Copilot 帮助：网页版常见问题",
   "AlternativeCopilot.sourceCurrencies": "Copilot 帮助：国际货币",
   "AlternativeCopilot.sourceHouseholds": "Copilot 帮助：家庭",
@@ -1057,6 +1070,8 @@ export default {
   "AlternativeCopilot.costQuestion": "两者各要多少钱？",
   "AlternativeCopilot.costAnswer":
     "Copilot Money 每月 $18，或限时优惠每年 $109（原价 $119）。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeCopilot.costAnswerSelfHosted":
+    "Copilot Money 每月 $18，或限时优惠每年 $109（原价 $119）。Pursekin 基于 AGPL-3.0，可免费自托管。",
   "AlternativeMaybe.title": "Maybe Finance 替代方案：Sure 与 Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance 已归档停更，社区分支 Sure 接手继续开发，Pursekin 是另一款可自托管的选择。带来源和核对日期的事实并排对比。",
@@ -1102,6 +1117,7 @@ export default {
   "AlternativeMaybe.costQuestion": "两者各要多少钱？",
   "AlternativeMaybe.costAnswer":
     "两者都基于 AGPL-3.0，可免费自托管。Pursekin 的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeMaybe.costAnswerSelfHosted": "两者都基于 AGPL-3.0，可免费自托管。",
   "AlternativeZenmoney.title": "开源的 Zenmoney 替代品",
   "AlternativeZenmoney.description":
     "Zenmoney 与 Pursekin 对比：银行同步、应用、电脑、货币和价格。每条事实都有来源和核对日期，也说明何时留在 Zenmoney 更好。",
@@ -1143,6 +1159,8 @@ export default {
     "两者都有 iPhone 和 Android 应用以及免费方案。Zenmoney 的免费方案可同步俄语区的银行（面向企业的银行除外），付费方案再加上欧洲银行。CoinKeeper 在付费的 Platinum 方案中从它列出的俄罗斯银行导入交易；Platinum PLUS 还能读取银行的 PDF 对账单或截图，最多五人可以共用一个预算。如果你想免费同步银行，或者住在俄罗斯以外，Zenmoney 更合适。如果你想在自己的服务器上用一个能管理全家各种货币的开源记账工具，就选 Pursekin。",
   "AlternativeZenmoney.costAnswer":
     "Zenmoney 免费，免费方案已能同步俄语区的银行。订阅再加上欧洲银行，在不同国家价格略有不同。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeZenmoney.costAnswerSelfHosted":
+    "Zenmoney 免费，免费方案已能同步俄语区的银行。订阅再加上欧洲银行，在不同国家价格略有不同。Pursekin 基于 AGPL-3.0，可免费自托管。",
   "AlternativeCoinkeeper.title": "能在电脑上用的 CoinKeeper 替代品",
   "AlternativeCoinkeeper.description":
     "CoinKeeper 与 Pursekin 对比：俄罗斯银行导入、应用、电脑、货币、家庭和价格。每条事实都有来源和核对日期。",
@@ -1183,6 +1201,8 @@ export default {
   "AlternativeCoinkeeper.dataAnswer": "暂时不行。目前 Pursekin 还不能导入 CoinKeeper 的导出文件。",
   "AlternativeCoinkeeper.costAnswer":
     "CoinKeeper 在 10 个分类以内免费。Platinum 每年 1,490 ₽，Platinum PLUS 每年 3,990 ₽，两者也可以按月付费或一次性买断。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeCoinkeeper.costAnswerSelfHosted":
+    "CoinKeeper 在 10 个分类以内免费。Platinum 每年 1,490 ₽，Platinum PLUS 每年 3,990 ₽，两者也可以按月付费或一次性买断。Pursekin 基于 AGPL-3.0，可免费自托管。",
   "AlternativeFireflyActualSure.title": "Firefly III、Actual Budget 与 Sure 对比",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget 和 Sure 与 Pursekin 并排对比：货币、家庭成员登录、银行同步和导入，每条事实都有来源和核对日期。",
@@ -1238,6 +1258,8 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "各自要花多少钱？",
   "AlternativeFireflyActualSure.costAnswer":
     "四款都可免费自托管。Firefly III、Sure 和 Pursekin 采用 AGPL-3.0，Actual Budget 采用 MIT。Pursekin 的云服务按每个家庭每年 $40 收费，含税。",
+  "AlternativeFireflyActualSure.costAnswerSelfHosted":
+    "四款都可免费自托管。Firefly III、Sure 和 Pursekin 采用 AGPL-3.0，Actual Budget 采用 MIT。",
   "HomeFaq.bankQuestion": "Pursekin 会连接我的银行吗？",
   "FeatureAccounts.code": "阅读账户代码",
   "FeatureAccounts.fact1": "服务器在每次读取时计算余额，从不存储，因此余额不会偏差",
@@ -1364,6 +1386,8 @@ export default {
   "AudienceIndividuals.blockTitle": "在自己的服务器上免费使用",
   "AudienceIndividuals.blockBody":
     "你可以用 Docker Compose 把 Pursekin 部署在自己的服务器上，免费，功能完整；也可以付费使用 Pursekin 云端。你可以先试试演示。",
+  "AudienceIndividuals.blockBodySelfHosted":
+    "你可以用 Docker Compose 把 Pursekin 部署在自己的服务器上，免费，功能完整。你可以先试试演示。",
   "AudienceIndividuals.limit1": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceIndividuals.limit2": "提供财务或税务建议。",
   "AudienceIndividuals.q1": "用 Pursekin 一定要有伴侣或家人吗？",

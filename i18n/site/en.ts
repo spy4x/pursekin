@@ -921,6 +921,8 @@ export default {
   "AlternativeYnab.rowPrice": "Costs under $50 a year",
   "AlternativeYnab.rowPriceNote":
     "Pursekin: free to self-host; the cloud is $40 a year, tax included. YNAB: $109 a year, plus tax where applicable.",
+  "AlternativeYnab.rowPriceNoteSelfHosted":
+    "Pursekin: free to self-host. YNAB: $109 a year, plus tax where applicable.",
   "AlternativeYnab.sourceFaq": "YNAB pricing FAQ",
   "AlternativeYnab.sourceCurrencies": "YNAB help: multiple currencies",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -944,6 +946,8 @@ export default {
   "AlternativeYnab.costQuestion": "What does each cost?",
   "AlternativeYnab.costAnswer":
     "YNAB costs $109 a year, plus tax where applicable. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
+  "AlternativeYnab.costAnswerSelfHosted":
+    "YNAB costs $109 a year, plus tax where applicable. Pursekin is free to self-host under AGPL-3.0.",
   "AlternativeActual.title": "Actual Budget alternative for many currencies",
   "AlternativeActual.description":
     "Actual Budget does not support multiple currencies yet. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
@@ -992,6 +996,8 @@ export default {
   "AlternativeActual.costQuestion": "What does each cost?",
   "AlternativeActual.costAnswer":
     "Both are free to self-host. Actual Budget is MIT-licensed and Pursekin is AGPL-3.0. Pursekin's cloud costs $40 a year per household, tax included.",
+  "AlternativeActual.costAnswerSelfHosted":
+    "Both are free to self-host. Actual Budget is MIT-licensed and Pursekin is AGPL-3.0.",
   "AlternativeFirefly.title": "Firefly III alternative for couples",
   "AlternativeFirefly.description":
     "Firefly III gives each administration one login. Pursekin lets partners share one household, each with a login, in any mix of currencies.",
@@ -1040,6 +1046,8 @@ export default {
   "AlternativeFirefly.costQuestion": "What does each cost?",
   "AlternativeFirefly.costAnswer":
     "Both are free to self-host under AGPL-3.0. Firefly III's FAQ says its maker runs no hosted version. Pursekin's cloud costs $40 a year per household, tax included.",
+  "AlternativeFirefly.costAnswerSelfHosted":
+    "Both are free to self-host under AGPL-3.0. Firefly III's FAQ says its maker runs no hosted version.",
   "AlternativeMonarch.title": "Monarch Money alternative for Europe",
   "AlternativeMonarch.description":
     "Monarch Money works only in the US and Canada, in dollars. Pursekin keeps accounts in any currency and totals those with an exchange rate.",
@@ -1067,6 +1075,8 @@ export default {
   "AlternativeMonarch.rowPrice": "Costs under $50 a year",
   "AlternativeMonarch.rowPriceNote":
     "Pursekin: free to self-host; the cloud is $40 a year, tax included. Monarch: from $99.99 a year.",
+  "AlternativeMonarch.rowPriceNoteSelfHosted":
+    "Pursekin: free to self-host. Monarch: from $99.99 a year.",
   "AlternativeMonarch.sourceCurrencies": "Monarch help: currency",
   "AlternativeMonarch.sourceFaq": "Monarch FAQs",
   "AlternativeMonarch.sourceHouseholds": "Monarch help: households",
@@ -1093,6 +1103,8 @@ export default {
   "AlternativeMonarch.costQuestion": "What does each cost?",
   "AlternativeMonarch.costAnswer":
     "Monarch's Core plan costs $99.99 a year or $14.99 a month, and Plus $199.99 a year. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
+  "AlternativeMonarch.costAnswerSelfHosted":
+    "Monarch's Core plan costs $99.99 a year or $14.99 a month, and Plus $199.99 a year. Pursekin is free to self-host under AGPL-3.0.",
   "AlternativeCopilot.title": "Copilot Money alternative for Android and Europe",
   "AlternativeCopilot.description":
     "Copilot Money is for Apple devices and US banks, in dollars. Pursekin runs on Android, in Europe and the UK, with accounts in any currency.",
@@ -1123,6 +1135,8 @@ export default {
   "AlternativeCopilot.rowPrice": "Costs under $50 a year",
   "AlternativeCopilot.rowPriceNote":
     "Pursekin: free to self-host; the cloud is $40 a year, tax included. Copilot: $109 a year on a limited-time offer instead of $119, or $18 a month.",
+  "AlternativeCopilot.rowPriceNoteSelfHosted":
+    "Pursekin: free to self-host. Copilot: $109 a year on a limited-time offer instead of $119, or $18 a month.",
   "AlternativeCopilot.sourceWeb": "Copilot help: web FAQ",
   "AlternativeCopilot.sourceCurrencies": "Copilot help: international currency",
   "AlternativeCopilot.sourceHouseholds": "Copilot help: households",
@@ -1152,6 +1166,8 @@ export default {
   "AlternativeCopilot.costQuestion": "What does each cost?",
   "AlternativeCopilot.costAnswer":
     "Copilot Money costs $18 a month, or $109 a year on a limited-time offer instead of $119. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
+  "AlternativeCopilot.costAnswerSelfHosted":
+    "Copilot Money costs $18 a month, or $109 a year on a limited-time offer instead of $119. Pursekin is free to self-host under AGPL-3.0.",
   "AlternativeMaybe.title": "Maybe Finance alternatives: Sure and Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance is archived. Sure, its community fork, carries it on, and Pursekin is another self-hosted pick. Sourced, dated facts side by side.",
@@ -1199,6 +1215,7 @@ export default {
   "AlternativeMaybe.costQuestion": "What does each cost?",
   "AlternativeMaybe.costAnswer":
     "Both are free to self-host under AGPL-3.0. Pursekin's cloud costs $40 a year per household, tax included.",
+  "AlternativeMaybe.costAnswerSelfHosted": "Both are free to self-host under AGPL-3.0.",
   "AlternativeZenmoney.title": "Open-source Zenmoney alternative",
   "AlternativeZenmoney.description":
     "Zenmoney and Pursekin side by side: bank sync, apps, a computer, currencies and price. Sourced, dated facts, and when to stay on Zenmoney.",
@@ -1243,6 +1260,8 @@ export default {
     "Both have iPhone and Android apps and a free plan. Zenmoney's free plan syncs banks of the Russian-language segment, except business banks, and its paid plan adds European banks. CoinKeeper imports from the Russian banks it lists on its paid Platinum plan; Platinum PLUS also reads a bank statement PDF or a screenshot and lets up to five people share a budget. If you want your banks synced for free, or you live outside Russia, Zenmoney fits better. If you want an open-source tracker for your household's currencies on your own server, choose Pursekin.",
   "AlternativeZenmoney.costAnswer":
     "Zenmoney is free, and its free plan already syncs banks of the Russian-language segment. Its subscription adds European banks and costs a little differently in each country. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
+  "AlternativeZenmoney.costAnswerSelfHosted":
+    "Zenmoney is free, and its free plan already syncs banks of the Russian-language segment. Its subscription adds European banks and costs a little differently in each country. Pursekin is free to self-host under AGPL-3.0.",
   "AlternativeCoinkeeper.title": "CoinKeeper alternative for your computer",
   "AlternativeCoinkeeper.description":
     "CoinKeeper and Pursekin side by side: Russian bank import, apps, a computer, currencies, family and price, with sourced, dated facts.",
@@ -1284,6 +1303,8 @@ export default {
   "AlternativeCoinkeeper.dataAnswer": "Not yet. Pursekin cannot import a CoinKeeper export today.",
   "AlternativeCoinkeeper.costAnswer":
     "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
+  "AlternativeCoinkeeper.costAnswerSelfHosted":
+    "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget and Sure side by side with Pursekin: currencies, household logins, bank sync and import, with sourced, dated facts.",
@@ -1342,6 +1363,8 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "What does each cost?",
   "AlternativeFireflyActualSure.costAnswer":
     "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT. Pursekin's cloud costs $40 a year per household, tax included.",
+  "AlternativeFireflyActualSure.costAnswerSelfHosted":
+    "All four are free to self-host. Firefly III, Sure and Pursekin are AGPL-3.0, and Actual Budget is MIT.",
   "HomeFaq.bankQuestion": "Does Pursekin connect to my bank?",
   "Catalog.title": "Catalog",
   "Catalog.intro": "Everything for sale, with prices, sizes and colours.",
@@ -1472,6 +1495,8 @@ export default {
   "AudienceIndividuals.blockTitle": "Free on your own server",
   "AudienceIndividuals.blockBody":
     "You can run Pursekin on your own server with Docker Compose, free and with every feature, or pay for the Pursekin cloud. You can try the demo first.",
+  "AudienceIndividuals.blockBodySelfHosted":
+    "You can run Pursekin on your own server with Docker Compose, free and with every feature. You can try the demo first.",
   "AudienceIndividuals.limit1":
     "Connect to your bank: you add transactions yourself or import your bank's file.",
   "AudienceIndividuals.limit2": "Give financial or tax advice.",
