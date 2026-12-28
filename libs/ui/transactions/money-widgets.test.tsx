@@ -267,6 +267,36 @@ describe("the overview's money widgets", () => {
     expect(noRateSpending.line("left-out")).not.toBe(null)
   })
 
+  it("compares neither figure when either period has money without a rate on that card's side", () => {
+    // €12.00 of spending now, and last period €10.00 plus spending in THB that has no rate.
+    const whole = ledger({ income: 5000, spending: 1200, net: 3800 })
+    const partial = ledger({
+      income: 5000,
+      spending: 1000,
+      net: 4000,
+      leftOut: ["THB"],
+      spendingLeftOut: ["THB"],
+    })
+
+    for (const id of [spending, net]) {
+      expect(card(id, whole, partial).line("change")).toBe(null)
+      expect(card(id, partial, whole).line("change")).toBe(null)
+    }
+    // The income was whole in both periods, so it still compares.
+    expect(card(income, whole, partial).line("change")).toBe("No change vs previous 30 days")
+  })
+
+  it("never says more than all the income was kept when refunds were larger than the spending", () => {
+    // €1,000.00 of income and a €200.00 refund: €1,200.00 net of €1,000.00.
+    const refunded = card(net, ledger({ income: 100000, spending: -20000, net: 120000 }))
+    expect(refunded.figure).toBe("€1,200.00")
+    expect(refunded.line("sentence")).toBe(null)
+    // Nothing spent at all is exactly 100%, which is true.
+    expect(card(net, ledger({ income: 100000, net: 100000 })).line("sentence")).toBe(
+      "You kept €1,000.00 of €1,000.00 (100%).",
+    )
+  })
+
   it("follows a card's link through the app's navigate, not a page load", async () => {
     const opened: string[] = []
     const drawing = MONEY_WIDGET_VIEWS[income].draw(

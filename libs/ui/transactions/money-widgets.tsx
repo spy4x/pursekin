@@ -77,7 +77,8 @@ export function moneyText(amount: number, currency: string, locale: string, sign
 /**
  * "You kept … of … (11%)." and its variants: the Net card's sentence, or `null` with none. A
  * currency left out of either side gets no sentence: "no income" or "100%" would be untrue, and the
- * card's left-out line already says what is missing.
+ * card's left-out line already says what is missing. Refunds larger than the spending get none
+ * either: more than all of the income cannot be kept.
  */
 export function netSentence(
   t: Translator<string>,
@@ -102,6 +103,7 @@ export function netSentence(
   if (net < 0) {
     return t.t(about ? `MoneyWidgets.netOverAbout` : `MoneyWidgets.netOver`, { over: money(-net) })
   }
+  if (spending < 0) return null
   // Rounded down, in integers: 99.9% is never "100%", and a sliver of a big income is "less than 1%".
   const percent = Number((BigInt(net) * 100n) / BigInt(income))
   if (percent < 1) {
@@ -176,8 +178,11 @@ export function MoneyBody(
   const shown = tooLarge || allLeftOut ? null : figures.amount
   const lines: JSX.Element[] = []
   if (shown !== null) {
-    const before = result.previous ? sideOf(side, result.previous).amount : null
-    if (before !== null && !result.previous?.tooLarge) {
+    const previous = result.previous ? sideOf(side, result.previous) : null
+    const before = previous?.amount ?? null
+    // A period with money left out on this side is not the whole period, so nothing compares to it.
+    const whole = figures.leftOut.length === 0 && previous?.leftOut.length === 0
+    if (whole && before !== null && !result.previous?.tooLarge) {
       const period = previousPeriodName(t, periods.days)
       lines.push(
         <span data-e2e="money-widget-change">
