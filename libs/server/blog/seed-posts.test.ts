@@ -91,6 +91,7 @@ function postWith(body: string, intro?: string): SeedPost {
 /** Every post file of Pursekin's, sorted; a new post adds its own line. */
 const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps.md`,
+  `como-anotar-gastos-em-dinheiro-saque.md`,
   `control-de-gastos-en-efectivo-retiros-cajero.md`,
   `does-ynab-support-multiple-currencies.md`,
   `envelope-vs-zero-based-budgeting.md`,
@@ -98,6 +99,7 @@ const PURSEKIN_POSTS: string[] = [
   `haushaltsbuch-selbst-hosten.md`,
   `how-to-track-atm-withdrawals-in-a-budget.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
+  `kakeibo-atm-hikidashi.md`,
   `suivre-depenses-en-especes-retrait-budget.md`,
   `what-the-first-version-of-my-finance-app-got-wrong.md`,
 ]
