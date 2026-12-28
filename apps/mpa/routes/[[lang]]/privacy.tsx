@@ -425,7 +425,7 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>
           28 December 2026: a linked Telegram chat also receives every notification the app sends
-          you, bill reminders with their amounts included.
+          you, bill reminders and the daily budget message with their amounts included.
         </li>
       </ul>
       <p>
@@ -579,9 +579,12 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
           Telegram also carries every notification the app sends you: invitations, changes to your
           place in a household, a data download that is ready, bill reminders with the bill, its
           amount and your household, and the daily budget message with your household and how much
-          is left or overspent this month. Bill reminders and the budget message come only if you
-          turn them on, and you can turn them off again. To stop the others in Telegram, unlink the
-          bot.
+          is left or overspent this month.
+        </li>
+        <li>
+          Bill reminders and the budget message come only if you turn them on, and you can turn them
+          off again. To stop every notification in Telegram, unlink the bot: send it /unlink, or
+          press Unlink in your profile.
         </li>
       </ul>
     </>
