@@ -174,6 +174,9 @@ updates the demo in the same PR:
   no guests, because every visitor who presses "Try it now" makes one). A table that must
   survive the night goes into `KEPT_TABLES`, with the reason, and references no table the wipe
   empties: `TRUNCATE ... CASCADE` would empty it too.
+- **Transaction receipts** (`transaction_attachments`) are wiped with their entries. The wipe
+  finds the table by its deletion trigger and queues its files before truncating it. The seed
+  leaves it empty until receipt uploads can supply real sample files (#1050).
 - **MCP OAuth** records (`mcp_oauth`) and the approvals they belong to (rows of `api_tokens` with an
   `oauth_client_id`) are wiped every night. The seed writes neither, because only a visitor can
   authorize an assistant. App credentials (`app_credentials`) are wiped too, and the seed writes
