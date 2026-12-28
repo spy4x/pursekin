@@ -20,7 +20,7 @@ const PRIVACY_SECTIONS = [
   { label: `Your copy, corrections and deletion`, href: `#rights` },
   { label: `Cookies and your browser`, href: `#cookies` },
   { label: `Self-hosting and the demo`, href: `#self-hosted` },
-  { label: `This website and its statistics`, href: `#website` },
+  { label: `Website and app statistics`, href: `#website` },
   { label: `Changes and questions`, href: `#changes` },
 ] as const
 
@@ -189,8 +189,8 @@ export default define.page(function Privacy({ state }) {
         </li>
         {state.analytics && (
           <li>
-            <strong>Umami</strong>, on my own server: counts visits to this website, not to the app.
-            See <a href="#website">This website and its statistics</a>.
+            I use <strong>Umami</strong> on my own server for{" "}
+            <a href="#website">website and app statistics</a>.
           </li>
         )}
       </ul>
@@ -361,7 +361,7 @@ export default define.page(function Privacy({ state }) {
         enter real finances there.
       </p>
 
-      <h2 id="website">This website and its statistics</h2>
+      <h2 id="website">Website and app statistics</h2>
       <p>
         {new URL(state.webAppOrigin).host}{" "}
         sets no cookies. The server keeps request logs, with your IP address, to run and fix the
@@ -381,16 +381,26 @@ export default define.page(function Privacy({ state }) {
               For each page it records the address of the page, the site you came from, your
               browser, operating system, device type, screen size and language, your country, region
               and city, worked out from your IP address, and how fast the page loaded. It also
-              counts clicks on the main buttons and links, newsletter sign-ups and plans chosen on
-              the pricing page.
+              counts clicks on links and buttons, newsletter requests and confirmations. A sign-up
+              click can show that you chose the lifetime plan, but not whether you signed up.
+            </p>
+            <p>
+              When app statistics are enabled, the cloud app reports four actions separately to
+              Umami. It tells me when you create an account, write your first note, invite a member
+              or upgrade. The public demo sends none of these events.
+            </p>
+            <p>
+              The app sends the action, the app's domain and site identifier, your browser's
+              language and a fixed path of{" "}
+              <code>/</code>, never the actual page address. It sends no financial data, note text,
+              email address or household identifier to Umami.
             </p>
             <p>
               If your browser sends Do Not Track, nothing is counted. Known bots are not counted.
-              The app counts nothing.
             </p>
           </>
         )
-        : <p>This website keeps no visitor statistics, and neither does the app.</p>}
+        : <p>This website keeps no visitor statistics.</p>}
 
       <h2 id="changes">Changes and questions</h2>
       <ul>
@@ -427,6 +437,7 @@ export default define.page(function Privacy({ state }) {
           28 December 2026: a linked Telegram chat also receives every notification the app sends
           you, bill reminders and the daily budget message with their amounts included.
         </li>
+        <li>28 December 2026: which actions the cloud app can report and what it sends.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is
