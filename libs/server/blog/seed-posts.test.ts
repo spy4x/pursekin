@@ -99,6 +99,8 @@ const PURSEKIN_POSTS: string[] = [
   `best-self-hosted-budget-apps-ru.md`,
   `best-self-hosted-budget-apps-zh-cn.md`,
   `best-self-hosted-budget-apps.md`,
+  `bot-de-telegram-para-gastos.md`,
+  `bot-telegram-budget-depenses.md`,
   `budget-commun-en-couple-sans-tout-montrer.md`,
   `comment-partager-les-depenses-en-couple-au-prorata.md`,
   `como-anotar-gastos-em-dinheiro-saque.md`,
