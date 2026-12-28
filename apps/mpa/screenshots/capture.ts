@@ -20,7 +20,6 @@ import { gotoApp } from "../../../e2e/fixtures/app.ts"
 import { stripeSignature, subscriptionEvent } from "../../../e2e/fixtures/billing.ts"
 import { signUpWithCode } from "../../../e2e/fixtures/sign-up.ts"
 import { ANDROID_APP_MARKER, IOS_APP_MARKER } from "../../spa/src/native-app.ts"
-import postgres from "postgres"
 import {
   SAMPLE_ACCOUNTS,
   SAMPLE_BALANCES,
@@ -31,6 +30,7 @@ import {
   SAMPLE_TOTAL,
   SAMPLE_TRANSFER,
 } from "./sample.ts"
+import { replaceRates } from "./rates-db.ts"
 
 export const APP = Deno.env.get("SHOTS_APP_URL") ?? "http://app.localhost"
 const ADMIN = Deno.env.get("SHOTS_ADMIN_URL") ?? "http://admin.localhost"
@@ -414,28 +414,21 @@ export async function fetchRates(admin: Page): Promise<void> {
 
 /**
  * Makes `SAMPLE_RATES` the only exchange rates of the stack, so no picture depends on the day it
- * was taken. It writes to the database `SHOTS_DB_URL` names, which must be a development one.
+ * was taken. It writes to the database `SHOTS_DB_URL` names, and only when that database holds
+ * `householdId`, which {@link seedHousehold} made (`rates-db.ts`).
  */
-export async function storeSampleRates(): Promise<void> {
+export async function storeSampleRates(householdId: string): Promise<void> {
   const url = Deno.env.get(`SHOTS_DB_URL`)
   if (!url) throw new Error(`SHOTS_DB_URL is not set: screenshots/README.md says what to put in it`)
-  const sql = postgres(url, { onnotice: () => {} })
-  try {
-    const rows = Object.entries(SAMPLE_RATES).map(([quote, rate]) => ({
-      id: uuidV7(),
-      base: `EUR`,
-      quote,
-      rate,
-      rate_date: SAMPLE_NOW.toISOString().slice(0, 10),
-      source: `frankfurter:ECB`,
-    }))
-    await sql.begin(async (tx) => {
-      await tx`DELETE FROM exchange_rates`
-      await tx`INSERT INTO exchange_rates ${tx(rows)}`
-    })
-  } finally {
-    await sql.end()
-  }
+  const rows = Object.entries(SAMPLE_RATES).map(([quote, rate]) => ({
+    id: uuidV7(),
+    base: `EUR`,
+    quote,
+    rate,
+    rate_date: SAMPLE_NOW.toISOString().slice(0, 10),
+    source: `frankfurter:ECB`,
+  }))
+  await replaceRates(url, householdId, rows)
 }
 
 /** Builds everything the screens show. Each person has a browser context of their own. */
@@ -452,7 +445,7 @@ export async function seed(
   const household = await seedHousehold(ada, adaId, now)
 
   const admin = await signInToAdmin(browser, contexts)
-  await storeSampleRates()
+  await storeSampleRates(household.householdId)
   // The System page reports an error while no backup was ever recorded.
   const backup = await admin.request.post(`${APP}/api/test/record-backup`)
   await expectOk(`the recorded backup`, backup)
