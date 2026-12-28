@@ -305,9 +305,9 @@ export default {
     "Não. O preço é por família, não por pessoa. Até {members} pessoas dividem um plano, cada uma com sua conta de usuário.",
   "PricingFaq.stopQuestion": "O que acontece se eu parar de pagar?",
   "PricingFaq.stopAnswer":
-    "Seus dados ficam. Todo mundo da família continua podendo abrir, editar, excluir e exportar. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano.",
+    "Seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano.",
   "PricingFaq.stopAnswerOnce":
-    "Se você assina e para de pagar, seus dados ficam. Todo mundo da família continua podendo abrir, editar, excluir e exportar. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
+    "Se você assina e para de pagar, seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros e definir limites de orçamento é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
   "PricingFaq.moveQuestion": "Posso sair da nuvem e ir para o meu próprio servidor?",
   "PricingFaq.moveAnswer":
     "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova.",

@@ -1589,7 +1589,8 @@ describe("the public website", () => {
       "You cannot add accounts, transactions, transfers, categories or repeating entries, " +
         "invite members or set budget limits until you pay again.",
     )
-    expect(html).toContain("open it, edit it, delete it and export it")
+    expect(html).toContain("The owner can export it at any time.")
+    expect(html).not.toContain("delete it and export it")
     expect(html).toContain("inviting members and setting budget limits need the plan again")
   })
 })

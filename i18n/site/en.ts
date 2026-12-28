@@ -292,9 +292,9 @@ export default {
     "No. The price is per household, not per person. Up to {members} people share one plan, each with their own login.",
   "PricingFaq.stopQuestion": "What happens if I stop paying?",
   "PricingFaq.stopAnswer":
-    "Your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
+    "Your data stays. Everyone in the household keeps the access they had: they can open it, and edit or delete what their role allows. The owner can export it at any time. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again.",
   "PricingFaq.stopAnswerOnce":
-    "If you subscribe and stop paying, your data stays. Everyone in the household can still open it, edit it, delete it and export it. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again. If you paid once, there is nothing more to pay.",
+    "If you subscribe and stop paying, your data stays. Everyone in the household keeps the access they had: they can open it, and edit or delete what their role allows. The owner can export it at any time. Adding accounts, transactions, transfers, categories or repeating entries, inviting members and setting budget limits need the plan again. If you paid once, there is nothing more to pay.",
   "PricingFaq.moveQuestion": "Can I move from the cloud to my own server?",
   "PricingFaq.moveAnswer":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",

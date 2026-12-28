@@ -303,9 +303,9 @@ export default {
     "No. El precio es por hogar, no por persona. Hasta {members} personas comparten un plan, cada una con su propia cuenta de usuario.",
   "PricingFaq.stopQuestion": "¿Qué pasa si dejo de pagar?",
   "PricingFaq.stopAnswer":
-    "Tus datos se quedan. Todos en el hogar pueden seguir abriéndolos, editándolos, eliminándolos y exportándolos. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan.",
+    "Tus datos se quedan. Todos en el hogar conservan el acceso que tenían: pueden abrirlos, y editar o eliminar lo que su rol permite. El propietario puede exportarlos en cualquier momento. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan.",
   "PricingFaq.stopAnswerOnce":
-    "Si tienes una suscripción y dejas de pagar, tus datos se quedan. Todos en el hogar pueden seguir abriéndolos, editándolos, eliminándolos y exportándolos. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan. Si pagaste una sola vez, no hay nada más que pagar.",
+    "Si tienes una suscripción y dejas de pagar, tus datos se quedan. Todos en el hogar conservan el acceso que tenían: pueden abrirlos, y editar o eliminar lo que su rol permite. El propietario puede exportarlos en cualquier momento. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros y fijar límites de presupuesto hace falta volver a tener el plan. Si pagaste una sola vez, no hay nada más que pagar.",
   "PricingFaq.moveQuestion": "¿Puedo pasar de la nube a mi propio servidor?",
   "PricingFaq.moveAnswer":
     "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",
