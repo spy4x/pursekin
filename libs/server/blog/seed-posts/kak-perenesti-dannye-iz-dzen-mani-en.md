@@ -175,8 +175,8 @@ Undo the test before you load everything. The starting balance changes too: it's
 held before the very first transaction in the file. Leave November's number there and every balance
 will be off.
 
-For each file, check that the saved and skipped rows add up to the number of data rows in the CSV.
-Investigate any skips. Entries without a category go to Uncategorized.
+For each file, compare the number saved with the number of data rows in the CSV. Investigate any
+difference. Entries without a category go to Uncategorized.
 
 ## When can you delete Zenmoney?
 

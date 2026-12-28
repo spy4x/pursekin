@@ -185,9 +185,8 @@ Mach den Probeimport rückgängig, bevor du alles lädst. Auch der Anfangsbestan
 zählt, was vor der allerersten Buchung in der Datei auf dem Konto lag. Mit dem Wert vom November
 wären alle Stände falsch.
 
-Prüfe für jede Datei, ob die gespeicherten und die übersprungenen Zeilen zusammen alle Datenzeilen
-der CSV ergeben. Kläre jeden ausgelassenen Posten. Buchungen ohne Kategorie landen unter
-„Uncategorized“.
+Vergleiche für jede Datei die Zahl der gespeicherten Buchungen mit der Zahl der Datenzeilen in der
+CSV-Datei. Kläre jede Abweichung. Buchungen ohne Kategorie landen unter „Uncategorized“.
 
 ## Wann kann ich Zenmoney löschen?
 

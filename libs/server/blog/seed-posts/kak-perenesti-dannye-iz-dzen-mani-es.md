@@ -182,9 +182,8 @@ a las 100 categorías, quizá la mudanza que necesitas sea otra.
 Deshaz la prueba antes de cargarlo todo. El saldo inicial también cambia: ahora es lo que había en la
 cuenta antes de la primera operación del archivo. Si dejas el de noviembre, no cuadrará ningún saldo.
 
-En cada archivo, comprueba que las filas guardadas y las omitidas sumen tantas como filas de datos
-tenga el CSV. Averigua por qué se omitió cada una. Las operaciones sin categoría van a
-«Uncategorized».
+En cada archivo, compara el número de operaciones guardadas con el de filas de datos del CSV. Si las
+cifras no cuadran, averigua por qué. Las operaciones sin categoría van a «Uncategorized».
 
 ## ¿Cuándo puedes borrar Zenmoney?
 

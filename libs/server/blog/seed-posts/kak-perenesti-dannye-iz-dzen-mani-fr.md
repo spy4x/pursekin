@@ -186,9 +186,8 @@ Annulez l’essai avant de tout charger. Le solde initial change aussi : il s’
 contenait le compte avant la toute première opération du fichier. Avec celui de novembre, tous les
 soldes seraient faux.
 
-Pour chaque fichier, additionnez les lignes enregistrées et les lignes ignorées. Vérifiez que le
-total correspond au nombre de lignes de données du CSV et cherchez la cause de chaque omission. Les
-opérations sans catégorie vont dans « Uncategorized ».
+Pour chaque fichier, comparez le nombre d’opérations enregistrées au nombre de lignes de données du
+CSV. Cherchez la cause de tout écart. Les opérations sans catégorie vont dans « Uncategorized ».
 
 ## Quand supprimer Zenmoney ?
 

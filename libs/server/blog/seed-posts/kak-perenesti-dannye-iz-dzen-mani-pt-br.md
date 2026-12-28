@@ -180,9 +180,8 @@ Quem chega perto da centésima já deve ter uma só para tampa de pote.
 Desfaça o teste antes de carregar tudo. O saldo inicial também muda: agora é o que havia na conta antes
 da primeira operação do arquivo. Se ficar o de novembro, nenhum saldo vai bater.
 
-Para cada arquivo, some as linhas salvas e as ignoradas. Confira se o total bate com o número de
-linhas de dados do CSV e descubra por que cada linha foi ignorada. Os lançamentos sem categoria vão
-para "Uncategorized".
+Para cada arquivo, compare o número de lançamentos salvos com o de linhas de dados do CSV. Se os
+números não baterem, descubra por quê. Os lançamentos sem categoria vão para "Uncategorized".
 
 ## Quando apagar o Zenmoney?
 
