@@ -66,7 +66,6 @@ const SUMMARY = [
 /** A link in the summary, which sits outside the article that styles links. */
 const LINK = `text-primary underline`
 
-/** The terms of Pursekin's paid cloud: price, renewal, refunds and the rules. */
 /** The page is the contract of the paid cloud, so a copy that sells nothing has none of it. */
 export const handler = define.handlers({
   GET({ state }) {
@@ -75,6 +74,7 @@ export const handler = define.handlers({
   },
 })
 
+/** The terms of Pursekin's paid cloud: price, renewal, refunds and the rules. */
 export default define.page(function Terms({ state }) {
   return (
     <LegalPage
