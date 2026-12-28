@@ -169,6 +169,21 @@ describe("the feature pages", () => {
     }
   })
 
+  it("invites to try a feature in the demo only where a demo guest can use it", async () => {
+    // A guest uploads no file, invites nobody and hosts nothing.
+    const lookOnly = [`households`, `telegram-bot`, `import`, `no-bank-login`, `self-hosting`]
+    for (const page of FEATURE_PAGES) {
+      const { html } = await get(`/features/${page.slug}`)
+      const link = html.match(/data-e2e="feature-page-demo"[^>]*>([^<]*)</)?.[1].trim()
+
+      expect(link, page.slug).toBe(
+        lookOnly.includes(page.slug)
+          ? `Look around the demo, no account needed`
+          : `Try it in the demo, no account needed`,
+      )
+    }
+  })
+
   it("sends the demo link to the demo's own host when one is set", async () => {
     const withDemo = new App<State>()
       .use(

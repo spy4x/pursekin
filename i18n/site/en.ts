@@ -638,6 +638,7 @@ export default {
   "FeaturePage.readMore": "Read more about {name}",
   "FeaturePage.all": "All features",
   "FeaturePage.demo": "Try it in the demo, no account needed",
+  "FeaturePage.demoLook": "Look around the demo, no account needed",
   "FeaturePageMultiCurrency.name": "Several currencies",
   "FeaturePageMultiCurrency.title": "Track money in several currencies as one total",
   "FeaturePageMultiCurrency.description":
@@ -1715,6 +1716,7 @@ export default {
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",
   "AudienceFamilies.alt": "Pursekin's members screen with sample adults, each with a role.",
   "AudienceFamilies.caption": "Sample data. Each person has their own login and role.",
+  "AudienceFamilies.cloudLimit": "The Pursekin cloud allows up to {members} members per household.",
   "AudienceSmallBusiness.name": "Small business",
   "AudienceSmallBusiness.title": "Small-business spending in several currencies",
   "AudienceSmallBusiness.description":

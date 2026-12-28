@@ -649,6 +649,7 @@ export default {
   "FeaturePage.readMore": "En savoir plus : {name}",
   "FeaturePage.all": "Toutes les fonctionnalités",
   "FeaturePage.demo": "Essayez dans la démo, sans créer de compte",
+  "FeaturePage.demoLook": "Parcourez la démo, sans créer de compte",
   "FeaturePageMultiCurrency.name": "Plusieurs devises",
   "FeaturePageMultiCurrency.title": "Votre argent en plusieurs devises, un seul total",
   "FeaturePageMultiCurrency.description":
@@ -1790,6 +1791,7 @@ export default {
   "AudienceFamilies.alt":
     "L’écran des membres de Pursekin avec des adultes d’exemple, chacun avec son rôle.",
   "AudienceFamilies.caption": "Données d’exemple. Chacun a son propre identifiant et son rôle.",
+  "AudienceFamilies.cloudLimit": "Le cloud Pursekin accepte jusqu’à {members} membres par foyer.",
   "AudienceSmallBusiness.name": "Petites entreprises",
   "AudienceSmallBusiness.title": "Dépenses multidevises pour freelances et TPE",
   "AudienceSmallBusiness.description":

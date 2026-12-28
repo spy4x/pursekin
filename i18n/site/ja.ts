@@ -626,6 +626,7 @@ export default {
   "FeaturePage.readMore": "{name}について詳しく読む",
   "FeaturePage.all": "すべての機能",
   "FeaturePage.demo": "デモで試す（アカウント登録不要）",
+  "FeaturePage.demoLook": "デモを見てみる（アカウント登録不要）",
   "FeaturePageMultiCurrency.name": "複数通貨",
   "FeaturePageMultiCurrency.title": "複数通貨のお金をひとつの合計で管理できる家計簿",
   "FeaturePageMultiCurrency.description":
@@ -1711,6 +1712,7 @@ export default {
   "AudienceFamilies.alt":
     "Pursekin のメンバー画面。サンプルの大人がそれぞれのロールとともに並んでいます。",
   "AudienceFamilies.caption": "サンプルデータです。一人ひとりに自分のログインとロールがあります。",
+  "AudienceFamilies.cloudLimit": "Pursekin のクラウドでは、1世帯あたり最大{members}人までです。",
   "AudienceSmallBusiness.name": "小規模事業",
   "AudienceSmallBusiness.title": "フリーランスと小規模事業の外貨支出管理",
   "AudienceSmallBusiness.description":
