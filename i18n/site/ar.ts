@@ -116,6 +116,8 @@ export default {
   "HomeHero.lead": "{definition} يحتفظ كل حساب بعملته، ويرى كل من تدعوه الأرقام نفسها فورًا.",
   "HomeHero.price":
     "{monthly} شهريًا أو {yearly} سنويًا لأسرة تصل إلى {members} أشخاص، شاملًا الضريبة. ضمان استرداد المبلغ خلال {days} يومًا.",
+  "HomeHero.priceOnce":
+    "{monthly} شهريًا أو {yearly} سنويًا أو {once} مرة واحدة لأسرة تصل إلى {members} أشخاص، شاملًا الضريبة. ضمان استرداد المبلغ خلال {days} يومًا.",
   "HomeHero.selfHost": "أو استضفه بنفسك مجانًا",
   "HomeHero.alt":
     "شاشة الحسابات في Pursekin: إجمالي واحد باليورو فوق حسابات تجريبية بالبات التايلاندي والجنيه الإسترليني واليورو والدولار الأمريكي.",
@@ -232,10 +234,15 @@ export default {
   "Pricing.descriptionOnce":
     "سحابة Pursekin: {monthly} شهريًا أو {yearly} سنويًا أو دفعة واحدة لخطة مدى الحياة، حتى {members} أشخاص. استرداد المبلغ خلال {days} يومًا. الاستضافة الذاتية مجانية.",
   "PricingHero.title": "{monthly} شهريًا لأسرتك كلها",
+  "PricingHero.titleOnce": "الأسعار لأسرتك",
   "PricingHero.lead":
     "أو {yearly} سنويًا، لما يصل إلى {members} أشخاص، ودعوة شريك حياتك لا تزيد السعر أبدًا. والاستضافة الذاتية مجانية بموجب AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "أو {yearly} سنويًا، أو {once} مرة واحدة، لما يصل إلى {members} أشخاص. والاستضافة الذاتية مجانية بموجب AGPL‑3.0.",
+    "{monthly} شهريًا أو {yearly} سنويًا أو {once} مرة واحدة لما يصل إلى {members} أشخاص. اختر طريقة الدفع في قسم الفوترة بعد التسجيل.",
+  "PricingHousehold.subscription": "اشتراك",
+  "PricingHousehold.included": "ما تشمله الخدمة السحابية",
+  "PricingHousehold.lifetime": "مدى الحياة",
+  "PricingHousehold.renewal": "يتجدد شهريًا أو سنويًا. يمكنك الإلغاء في أي وقت.",
   "PricingHousehold.description": "السحابة، ونحن نتولّى تشغيلها",
   "PricingHousehold.price": "{monthly} شهريًا",
   "PricingHousehold.yearly": {
@@ -246,8 +253,8 @@ export default {
     "many": "أو {yearly} سنويًا، أي {count} شهرًا مجانًا",
     "other": "أو {yearly} سنويًا، أي {count} شهر مجانًا",
   },
-  "PricingHousehold.once": "أو {once} مرة واحدة",
-  "PricingHousehold.onceNote": "دون أي تجديد، ما دامت سحابة Pursekin تعمل.",
+  "PricingHousehold.once": "{once} مرة واحدة",
+  "PricingHousehold.onceNote": "بلا تجديد. يستمر الوصول ما دامت سحابة Pursekin تعمل.",
   "PricingHousehold.onceEnds": "{once} حتى نهاية يوم {date} (UTC)، ثم {later}.",
   "PricingHousehold.members": "حتى {members} أشخاص، لكل منهم حساب مستخدم خاص",
   "PricingHousehold.partner": "دعوة شريك حياتك لا تزيد السعر أبدًا",

@@ -110,6 +110,8 @@ export default {
   "HomeHero.lead": "{definition}每个账户保留自己的币种，你邀请的每个人都能实时看到同样的数字。",
   "HomeHero.price":
     "每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人，含税。{days} 天内不满意可全额退款。",
+  "HomeHero.priceOnce":
+    "每个家庭每月 {monthly}、每年 {yearly} 或一次性付 {once}，最多 {members} 人，含税。{days} 天内不满意可全额退款。",
   "HomeHero.selfHost": "也可以免费自托管",
   "HomeHero.alt":
     "Pursekin 的账户页面：顶部是以欧元显示的总额，下方是泰铢、英镑、欧元和美元的示例账户。",
@@ -212,15 +214,20 @@ export default {
   "Pricing.descriptionOnce":
     "Pursekin 云端每月 {monthly} 或每年 {yearly}，最多 {members} 人使用；也可以一次付清，买下终身套餐。{days} 天内可全额退款。自托管免费。",
   "PricingHero.title": "每月 {monthly}，全家一起用",
+  "PricingHero.titleOnce": "家庭定价",
   "PricingHero.lead":
     "或每年 {yearly}，最多 {members} 人，邀请另一半也不多花一分钱。自托管免费，采用 AGPL‑3.0 许可。",
   "PricingHero.leadOnce":
-    "或每年 {yearly}，或一次性付 {once}，最多 {members} 人使用。自托管免费，采用 AGPL‑3.0 许可。",
+    "每月 {monthly}、每年 {yearly} 或一次性付 {once}，最多 {members} 人使用。注册后在“账单”中选择付款方式。",
+  "PricingHousehold.subscription": "订阅",
+  "PricingHousehold.included": "云端服务包含",
+  "PricingHousehold.lifetime": "终身使用",
+  "PricingHousehold.renewal": "按月或按年自动续订，可随时取消。",
   "PricingHousehold.description": "云端服务，由我们来运维",
   "PricingHousehold.price": "每月 {monthly}",
   "PricingHousehold.yearly": { "other": "或每年 {yearly}，相当于免费送 {count} 个月" },
-  "PricingHousehold.once": "或一次性付 {once}",
-  "PricingHousehold.onceNote": "无需续费，Pursekin 云端运行多久就能用多久。",
+  "PricingHousehold.once": "一次性付 {once}",
+  "PricingHousehold.onceNote": "无需续费。只要 Pursekin 云服务仍在运行，就能继续使用。",
   "PricingHousehold.onceEnds": "{date}（UTC）当天及之前为 {once}，之后为 {later}。",
   "PricingHousehold.members": "最多 {members} 人，每人都有自己的账号",
   "PricingHousehold.partner": "邀请另一半不额外收费",

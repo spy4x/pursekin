@@ -121,6 +121,8 @@ export default {
     "{definition} Each account keeps its own currency, and everyone you invite sees the same numbers live.",
   "HomeHero.price":
     "{monthly} a month or {yearly} a year for a household of up to {members}, tax included. {days}‑day money-back guarantee.",
+  "HomeHero.priceOnce":
+    "{monthly} a month, {yearly} a year or {once} once for a household of up to {members}, tax included. {days}‑day money-back guarantee.",
   "HomeHero.selfHost": "Or self-host it for free",
   "HomeHero.alt":
     "Pursekin's accounts screen: one total in euros above sample accounts in Thai baht, British pounds, euros and US dollars.",
@@ -231,19 +233,24 @@ export default {
   "Pricing.descriptionOnce":
     "The Pursekin cloud costs {monthly} a month or {yearly} a year for up to {members} people, or one payment for the lifetime plan. {days}-day refund. Self-hosting is free.",
   "PricingHero.title": "{monthly} a month for your whole household",
+  "PricingHero.titleOnce": "Pricing for your household",
   "PricingHero.lead":
     "Or {yearly} a year, for up to {members} people, and inviting your partner never costs more. Self-hosting is free under AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Or {yearly} a year, or {once} once, for up to {members} people. Self-hosting is free under AGPL‑3.0.",
+    "{monthly} a month, {yearly} a year or {once} once for up to {members} people. Choose how to pay in Billing after sign-up.",
+  "PricingHousehold.subscription": "Subscription",
+  "PricingHousehold.included": "Included in the cloud",
+  "PricingHousehold.lifetime": "Lifetime",
+  "PricingHousehold.renewal": "Renews monthly or yearly. Cancel at any time.",
   "PricingHousehold.description": "The cloud, run for you",
   "PricingHousehold.price": "{monthly} a month",
   "PricingHousehold.yearly": {
     "one": "or {yearly} a year, {count} month free",
     "other": "or {yearly} a year, {count} months free",
   },
-  "PricingHousehold.once": "or {once} once",
-  "PricingHousehold.onceNote": "No renewals, for as long as Pursekin's cloud runs.",
-  "PricingHousehold.onceEnds": "{once} until {date} (UTC), then {later}.",
+  "PricingHousehold.once": "{once} once",
+  "PricingHousehold.onceNote": "No renewals. Access lasts as long as Pursekin's cloud runs.",
+  "PricingHousehold.onceEnds": "{once} through {date} (UTC), then {later}.",
   "PricingHousehold.members": "Up to {members} people, each with their own login",
   "PricingHousehold.partner": "Inviting your partner never costs more",
   "PricingHousehold.devices": "Live on every device, and readable offline",
