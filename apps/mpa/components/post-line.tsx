@@ -81,7 +81,7 @@ export const POST_LINES = {
   "/pt-BR/for/expats": {
     slug: `planilha-de-gastos-em-varias-moedas`,
     before: `Prefere uma planilha? Baixe`,
-    link: `a planilha grátis de gastos mensais em várias moedas`,
+    link: `o modelo grátis de gastos mensais em várias moedas`,
   },
   "/ja/for/expats": {
     slug: `gaika-taio-kakeibo-template`,
@@ -102,7 +102,7 @@ export const POST_LINES = {
   },
   "/ru/for/expats": {
     slug: `tablica-ucheta-rashodov-v-raznyh-valyutah`,
-    before: `Привыкли к таблице? Возьмите`,
+    before: `Привыкли к таблицам? Возьмите`,
     link: `бесплатный шаблон учёта расходов в разных валютах`,
   },
   "/de/alternatives": {

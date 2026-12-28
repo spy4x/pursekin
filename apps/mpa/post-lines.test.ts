@@ -238,7 +238,7 @@ describe(`the lines that send a reader to a blog post`, () => {
         slug: `tableau-budget-excel-plusieurs-devises`,
       },
       "pt-BR": {
-        text: `Prefere uma planilha? Baixe a planilha grátis de gastos mensais em várias moedas.`,
+        text: `Prefere uma planilha? Baixe o modelo grátis de gastos mensais em várias moedas.`,
         slug: `planilha-de-gastos-em-varias-moedas`,
       },
       ja: {
@@ -254,7 +254,7 @@ describe(`the lines that send a reader to a blog post`, () => {
         slug: `duobizhong-jiating-shouzhibiao`,
       },
       ru: {
-        text: `Привыкли к таблице? Возьмите бесплатный шаблон учёта расходов в разных валютах.`,
+        text: `Привыкли к таблицам? Возьмите бесплатный шаблон учёта расходов в разных валютах.`,
         slug: `tablica-ucheta-rashodov-v-raznyh-valyutah`,
       },
     }
