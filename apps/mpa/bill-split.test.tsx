@@ -4,6 +4,7 @@ import { renderToString } from "preact-render-to-string"
 import BillSplit, {
   edit,
   fallback,
+  rateEquation,
   readAmount,
   readRate,
   sentence,
@@ -171,6 +172,41 @@ describe(`readAmount`, () => {
     }
   })
 
+  it(`refuses a footnote mark after the number, never reading it as a digit`, () => {
+    expect(readAmount(`1200¹`, `USD`, `en`)).toBe(`invalid`)
+  })
+
+  it(`takes the no-break spaces that group thousands in French and Russian`, () => {
+    for (const language of [`fr`, `ru`]) {
+      for (const space of [`\u00a0`, `\u202f`]) {
+        expect(readAmount(`1${space}200`, `EUR`, language)).toBe(120000)
+      }
+    }
+  })
+
+  it(`takes a sign with letters only for the picked currency`, () => {
+    for (const language of SITE_LANGUAGES) {
+      expect(readAmount(`US$100`, `USD`, language)).toBe(10000)
+      expect(readAmount(`R$100`, `BRL`, language)).toBe(10000)
+      expect(readAmount(`CN¥100`, `CNY`, language)).toBe(10000)
+      expect(readAmount(`US$100`, `EUR`, language)).toBe(`invalid`)
+      expect(readAmount(`K€5`, `EUR`, language)).toBe(`invalid`)
+      expect(readAmount(`M$5`, `USD`, language)).toBe(`invalid`)
+      expect(readAmount(`M$5`, `MXN`, language)).toBe(`invalid`)
+      expect(readAmount(`100円`, `USD`, language)).toBe(`invalid`)
+      expect(readAmount(`$100 MXN`, `MXN`, language)).toBe(10000)
+      expect(readAmount(`100 CN¥`, `CNY`, language)).toBe(10000)
+      expect(readAmount(`R$100`, `ZAR`, language)).toBe(`invalid`)
+      expect(readAmount(`€$5`, `EUR`, language)).toBe(`invalid`)
+      for (const sign of [`$`, `€`, `¥`]) {
+        expect(readAmount(`${sign}100`, `USD`, language)).toBe(10000)
+      }
+    }
+    expect(readAmount(`1200 kr`, `SEK`, `en`)).toBe(120000)
+    expect(readAmount(`1200 kr`, `USD`, `en`)).toBe(`invalid`)
+    expect(readAmount(`1200 руб.`, `RUB`, `ru`)).toBe(120000)
+  })
+
   it(`tells a number too large to count from one that is not a number`, () => {
     expect(readAmount(`99999999999999`, `USD`, `en`)).toBe(`tooLarge`)
   })
@@ -198,6 +234,27 @@ describe(`readRate`, () => {
 
   it(`takes full-width digits`, () => {
     expect(readRate(`１．１６`, `ja`)).toBe(`1.16000000`)
+  })
+})
+
+describe(`rateEquation`, () => {
+  const equation = (language: string, rate: string, partnerCurrency = `USD`) =>
+    [{ partnerCurrency }, { rate }].reduce(
+      (state, change) => edit(state, change, language),
+      startState({ ...START, currency: `COP` }, language),
+    )
+
+  it(`shows the rate as the sum used it, so a misread point is seen`, () => {
+    expect(rateEquation(equation(`es`, `4.100`), `es`)).toBe(`1 USD = 4,1 COP`)
+    expect(rateEquation(equation(`es`, `25.400`), `es`)).toBe(`1 USD = 25.400 COP`)
+    expect(rateEquation(equation(`en`, `0.00012345`), `en`)).toBe(`1 USD = 0.00012345 COP`)
+  })
+
+  it(`shows nothing without a valid rate, or with one currency`, () => {
+    for (const rate of [``, `0`, `x`]) {
+      expect(rateEquation(equation(`en`, rate), `en`)).toBe(``)
+    }
+    expect(rateEquation(equation(`en`, `2`, `COP`), `en`)).toBe(``)
   })
 })
 

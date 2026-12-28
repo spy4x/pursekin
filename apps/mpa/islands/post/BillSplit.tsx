@@ -146,27 +146,44 @@ export function split(month: Values): Split | Problem {
   return { byIncome, halfEach, partnerPays: partnerPays.value, verdict }
 }
 
-/** `text` with full-width digits and marks as plain ones, and no direction marks or outer spaces. */
+/**
+ * `text` with full-width characters and all spaces as plain ones, and no direction marks or outer
+ * spaces. Anything else stays: the raised one of "1200¹" is no digit.
+ */
 function plainText(text: string): string {
-  return text.normalize(`NFKC`).replace(/[\u061c\u200e\u200f]/g, ``).trim()
+  return text.replace(/[\uff01-\uffe6\s]/g, (char) => char.normalize(`NFKC`))
+    .replace(/[\u061c\u200e\u200f]/g, ``).trim()
 }
 
-/** A currency's sign, "US$" and "R$" included, or the word some languages write for it. */
-const CURRENCY_SIGN = /^([A-Z]{0,3}\p{Sc}|元|円|руб\.?)|(\p{Sc}|元|円|руб\.?)$/gu
+/** What bank pages write for a currency besides its code and `Intl`'s symbols. */
+const LOCAL_WORDS: Record<string, string[]> = { JPY: [`円`], CNY: [`元`], RUB: [`руб.`, `руб`] }
+
+/** The signs `currency` may carry, longest first: "US$" before "$". Many pages write a bare sign. */
+function currencySigns(currency: string, language: string): string[] {
+  const symbols = [language, `en`].flatMap((locale) =>
+    ([`symbol`, `narrowSymbol`] as const).flatMap((currencyDisplay) =>
+      new Intl.NumberFormat(locale, { style: `currency`, currency, currencyDisplay })
+        .formatToParts(0)
+        .filter(({ type }) => type === `currency`).map(({ value }) => plainText(value))
+    )
+  )
+  const own = [`${currency.slice(0, 2)}$`, ...symbols, ...LOCAL_WORDS[currency] ?? []]
+  return [...own, `$`, `€`, `¥`].sort((a, b) => b.length - a.length)
+}
+
+/** `text` without the first of `names` that it starts or ends with. */
+function withoutName(text: string, names: string[]): string {
+  const name = names.find((name) => text.startsWith(name) || text.endsWith(name)) ?? ``
+  return text.replace(name, ``).trim()
+}
 
 /**
- * An amount as pasted from a bank page, without its currency: any sign, or `currency`'s own code
- * and symbol. Another word stays, since it can change the amount: "4k", "2万".
+ * An amount as pasted from a bank page, without its code and one sign: "$100 MXN". Anything else
+ * stays, since it can change the amount ("4k", "2万", "K€5") or name another currency ("US$100" in
+ * euros).
  */
 function withoutCurrency(text: string, currency: string, language: string): string {
-  const own = [
-    currency,
-    ...new Intl.NumberFormat(language, { style: `currency`, currency }).formatToParts(0)
-      .filter(({ type }) => type === `currency`).map(({ value }) => plainText(value)),
-  ]
-  const bare = plainText(text)
-  const name = own.find((name) => bare.startsWith(name) || bare.endsWith(name)) ?? ``
-  return bare.replace(name, ``).trim().replace(CURRENCY_SIGN, ``).trim()
+  return withoutName(withoutName(plainText(text), [currency]), currencySigns(currency, language))
 }
 
 /** A typed amount in `currency`'s smallest unit, or why it is none: only 0 and more counts. */
@@ -287,6 +304,16 @@ export function fallback(month: Month, t: Translator<string>): string {
   })
 }
 
+/** The rate as the sum used it, "1 USD = 4,1 COP", or nothing while there is none to use. */
+export function rateEquation({ fields }: State, language: string): string {
+  const { currency, partnerCurrency } = fields
+  const rate = readRate(fields.rate, language)
+  if (currency === partnerCurrency || rate === null) return ``
+  const number = new Intl.NumberFormat(language, { maximumFractionDigits: RATE_DECIMALS })
+    .format(rate as `${number}`)
+  return `1 ${partnerCurrency} = ${number} ${currency}`
+}
+
 /**
  * The sentence under the tables: each person's part and what the split means, or what the fields
  * still need. The parts come first, since a phone's keyboard hides the tables.
@@ -355,7 +382,7 @@ function WayTable(
       </thead>
       <tbody>
         {([`you`, `partner`] as const).map((person, index) => (
-          <tr key={person} class="h-15 border-t border-subtle @md:h-auto">
+          <tr key={person} class="h-15 border-t border-subtle @md:h-auto rtl:@max-md:h-17">
             <th scope="row" class={cell}>{t.t(WORDS[person])}</th>
             <td class={cell}>{sharePercent(way.share[index], t.language)}</td>
             <td class={`${cell} font-semibold`}>
@@ -390,11 +417,13 @@ export default function BillSplit(
   const [state, setState] = useState(() => startState(month, language))
   const { fields, shown, problem } = state
   const sentenceId = `${figure.id}-sentence`
+  const equationId = `${figure.id}-equation`
+  const equation = rateEquation(state, language)
   const text = (
     name: AmountName | `rate`,
     label: string,
     state: `fine` | `empty` | `invalid`,
-    more: { disabled?: boolean; placeholder?: string } = {},
+    more: { disabled?: boolean; placeholder?: string; "aria-describedby"?: string } = {},
   ) => (
     <Field id={`${figure.id}-${name}`} label={label}>
       <Input
@@ -465,7 +494,17 @@ export default function BillSplit(
               fields.rate.trim() !== `` && readRate(fields.rate, language) === null
                 ? `invalid`
                 : `fine`,
+              equation ? { "aria-describedby": equationId } : {},
             )}
+          {/* Always drawn, so the caption below stays put when the equation comes and goes. */}
+          <p
+            id={equationId}
+            role="status"
+            dir="ltr"
+            class="col-span-2 -mt-2 min-h-[1lh] text-end text-sm tabular-nums text-muted rtl:text-start"
+          >
+            {equation}
+          </p>
         </div>
       }
     >
