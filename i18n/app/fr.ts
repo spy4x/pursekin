@@ -1670,7 +1670,7 @@ export default {
     "Vous obtiendrez un nouveau compte utilisateur avec des données d’exemple à explorer.",
   "GuestScreens.demoWipe": "Démo publique, effacée chaque jour à {time}.",
   "GuestScreens.createRealAccount": "Créez votre vrai compte utilisateur",
-  "GuestScreens.demoTask": "Essayez\u00a0: <task>ouvrez une note d’exemple</task>",
+  "GuestScreens.demoTask": "Essayez\u00a0: <task>trouvez le loyer mensuel</task>",
   "GuestScreens.banner":
     "Ce compte utilisateur n’existe que dans ce navigateur. Si les données du navigateur sont effacées, il disparaît. Ajoutez une méthode de connexion pour le garder.",
   "GuestScreens.hide": "Masquer ce message",

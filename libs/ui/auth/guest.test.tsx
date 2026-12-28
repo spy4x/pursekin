@@ -405,17 +405,17 @@ describe("GuestBanner", () => {
   it("offers the demo's task after the real sign-up link and before Hide", async () => {
     expect(await withTask(demoWipe, signUpUrl)).toEqual([
       ["Create your real account", signUpUrl],
-      ["Open a sample note", "/notes/1"],
+      ["Find the monthly rent", "/notes/1"],
       ["Hide this message", null],
     ])
     expect(find("[data-e2e=guest-banner]").textContent).toContain(
-      "Create your real account Try it: Open a sample note",
+      "Create your real account Try it: Find the monthly rent",
     )
   })
 
   it("offers the demo's task alone without the real product's address", async () => {
     expect(await withTask(demoWipe, null)).toEqual([
-      ["Open a sample note", "/notes/1"],
+      ["Find the monthly rent", "/notes/1"],
       ["Hide this message", null],
     ])
   })

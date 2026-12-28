@@ -1,26 +1,24 @@
 /**
- * The one thing the demo's banner asks a guest to try. A product replaces this file with its own
- * task: its page, its sentence and whether the data it needs is there.
- *
- * Seed's: open one of the sample notes. The list is the app's first page, so the task's own page
- * is a note's, not the list.
+ * The one thing the demo's banner asks a guest to try: find the monthly rent. Every sample
+ * household has a rent among its repeating entries (`apps/worker/demo/fake-data.ts`), so their page
+ * is the task's own.
  *
  * @module
  */
 
-import { NOTE_PATHS } from "@ui/shell/progressive.tsx"
-import { notesOn } from "./modules.ts"
+import { RECURRING_PATHS } from "@ui/shell/progressive.tsx"
 import type { GuestTask } from "./state/guest.ts"
-import { notesStore } from "./state/notes.ts"
+import { overviewStore } from "./state/overview.ts"
 import { selectionStore } from "./state/selection.ts"
 
 export const guestTask: GuestTask = {
-  isPage: (path) => path.startsWith(`${NOTE_PATHS.list}/`) && path !== NOTE_PATHS.new,
+  isPage: (path) => path === RECURRING_PATHS.list,
   read() {
     const groupId = selectionStore.groupId.value
-    // Only what the notes pages already loaded: the banner starts no read of its own.
-    const note = notesStore.groupId.value === groupId ? notesStore.notes.value[0] : undefined
-    if (!notesOn() || !groupId || !note) return null
-    return { href: NOTE_PATHS.note(note.id), message: `GuestScreens.demoTask` }
+    // Only what the overview already loaded: the banner starts no read of its own.
+    const loaded = overviewStore.groupId.value === groupId &&
+      Object.values(overviewStore.loads.value).some((load) => load.status === `ready`)
+    if (!groupId || !loaded) return null
+    return { href: RECURRING_PATHS.list, message: `GuestScreens.demoTask` }
   },
 }

@@ -1624,7 +1624,7 @@ export default {
     "Tendrás una cuenta de usuario nueva con datos de ejemplo para explorar.",
   "GuestScreens.demoWipe": "Demo pública, se borra cada día a las {time}.",
   "GuestScreens.createRealAccount": "Crea tu cuenta de usuario real",
-  "GuestScreens.demoTask": "Pruébalo: <task>abre una nota de ejemplo</task>",
+  "GuestScreens.demoTask": "Pruébalo: <task>encuentra el alquiler mensual</task>",
   "GuestScreens.banner":
     "Esta cuenta de usuario solo existe en este navegador. Si se borran los datos del navegador, se pierde. Añade un método de inicio de sesión para conservarla.",
   "GuestScreens.hide": "Ocultar este mensaje",
