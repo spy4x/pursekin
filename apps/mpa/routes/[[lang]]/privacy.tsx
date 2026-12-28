@@ -366,7 +366,7 @@ export default define.page(function Privacy({ state }) {
         {new URL(state.webAppOrigin).host}{" "}
         sets no cookies. The server keeps request logs, with your IP address, to run and fix the
         site. If you subscribe to the newsletter, it keeps your email address and when you confirmed
-        it; the unsubscribe link in any of its mails removes it. A blog post's pictures may load
+        it; the unsubscribe link in any of its emails removes it. A blog post's pictures may load
         from another site, which then sees your IP address, as any site you visit does.
       </p>
       {state.analytics
