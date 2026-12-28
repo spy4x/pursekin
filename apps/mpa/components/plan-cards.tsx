@@ -76,12 +76,15 @@ export function PlanCards(
           planName={t.t(`PricingHousehold.lifetime`)}
           headingLevel={headingLevel}
           description={t.t(`PricingHousehold.description`)}
-          price={t.t(`PricingHousehold.once`, lifetimeValues(lifetime, language))}
+          price={ends?.once ?? t.t(`PricingHousehold.once`, lifetimeValues(lifetime, language))}
           compare={ends &&
             {
               price: ends.later,
               label: t.t(`PricingHousehold.laterPrice`),
-              note: t.t(`PricingHousehold.onceEnds`, ends),
+              note: t.t(`PricingHousehold.onceEnds`, {
+                ...ends,
+                once: t.t(`PricingHousehold.once`, ends),
+              }),
             }}
           features={[t.t(`PricingHousehold.onceNote`)]}
           highlighted

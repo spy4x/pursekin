@@ -229,7 +229,7 @@ export default {
   "PricingHousehold.once": "一次性付 {once}",
   "PricingHousehold.onceNote": "无需续费。只要 Pursekin 云服务仍在运行，就能继续使用。",
   "PricingHousehold.laterPrice": "优惠结束后的价格",
-  "PricingHousehold.onceEnds": "{date}（UTC）当天及之前为 {once}，之后为 {later}。",
+  "PricingHousehold.onceEnds": "{date}（UTC）当天及之前{once}，之后为 {later}。",
   "PricingHousehold.members": "最多 {members} 人，每人都有自己的账号",
   "PricingHousehold.partner": "邀请另一半不额外收费",
   "PricingHousehold.devices": "所有设备实时同步，离线也能查看",
